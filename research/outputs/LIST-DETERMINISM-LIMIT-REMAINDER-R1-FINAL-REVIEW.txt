@@ -1,0 +1,173 @@
+E-0089/E-0090/E-0091 — независимый read-only review (шаг 5 handoff §9)
+Дата: 03.12.2026
+Baseline: 3630801f31e2e0d0174de07c75faf72255e7fb59
+HEAD на момент review: e77eb31 (worktree чистый; origin/main = 5c8b551, unpushed = 1)
+Sealed prereg: lab/prereg/LIST-DETERMINISM-LIMIT-REMAINDER-R1.json
+  sha256 4f244a0a6467c702e306dcd0aa6f81099d5a4f97e54a3ddc0589fd6cc12c2757; sidecar совпал.
+
+Вердикт: PASS
+Блокирующих находок: 0.
+
+ПРОВЕРЕНО
+1. Runtime list invariants (E-0089): tests/test_list_contract.py — 8/8 checks, failures 0,
+   rc=0: output limit ровно 100; детерминированный порядок (dirs-first, сортировка по имени);
+   точный remainder = total - shown; exact truncation marker; escape anchors.
+2. Append-only registry overlay (E-0090): tests/test_registry_state.py — 41 чеков ok,
+   провалов 0, rc=0: append-only prefix seq=0..9 byte-exact; genesis snapshot byte-exact;
+   effective description v4 совпадает с sealed prereg; description с чужим id / невозрастающей
+   version / authority-полем status отвергается; preflight использует effective description,
+   не переписывая snapshot; подложенный status=active не попадает в active; registry.state.json
+   и цепочка событий согласованы.
+3. Sealed successor W03 (E-0091): tests/test_w03_lifecycle_review3.py — 9/9, rc=0: sealed
+   baseline и authorized successor hashes неизменны; удаление after-end guard воспроизводит
+   acceptance bypass (негативный контроль живой, не no-op); balanced missing-end остаётся
+   no-done; valid lifecycle принимается.
+4. Exact EOL/hashes (W18): tests/test_w18_clean_clone.py development-scope — 14/14, rc=0:
+   loopmod checkout CRLF pin 198631 байт / 3821 CRLF / SHA-256 9b1dc65e…, Git blob отдельно
+   LF 194810 байт / bd73f299…, blob не равен checkout; registry seq=0..8 неизменны, seq=9
+   canonical candidate, later events не меняют head, active=[]; V1/V6 chain и proof exact
+   bytes — 0 провалов; V4 head/tool-card/card-atoms — 0 провалов; W03 Review3 9/9.
+   Clean-clone прогон W18_REQUIRE_CLEAN=1, 14/14, mode=clean-clone зафиксирован отдельно:
+   runs/exp-ci-residuals/e0089-e0091-w18-clean-clone-win.txt (83f8fe66…).
+5. Отсутствие authority expansion: lab/tools/registry.state.json — "active": []; событие
+   seq=10 (list v4) — только description, admission null, list остаётся quarantined;
+   authority/status не выдан.
+6. Целостность цепочки прибора: bin/seal.py verify-all — 68 печатей, 0 проблем, rc=0;
+   bin/lab.py validate — реестр связен, 91 эксперимент, 7 следующих гипотез, rc=0.
+
+НЕБЛОКИРУЮЩИЕ ЗАМЕЧАНИЯ
+1. Первая сборка этого артефакта запускала W18 development-scope после создания файла:
+   чек корректно дал 13/14, единственный FAIL — сам этот review-файл как untracked вне W18
+   scope (само-обнаружение прибора, контракт работает). В финальной сборке выходы всех
+   проверок сняты на чистом worktree ДО создания файла.
+2. runs/exp-ci-residuals/e0089-e0091-selftest-postcommit.txt (sha256 60b696a1…) на момент
+   review ещё не закоммичен и уходит в closure-коммит шага 5; остальные evidence-артефакты
+   E-0089/E-0090/E-0091 уже в дереве. Не блокирует: post-commit selftest воспроизводим.
+
+======================================================================
+ВОСПРОИЗВОДИМЫЕ ПРОВЕРКИ (Windows python 3.13.11, -B, read-only, чистый worktree e77eb31)
+======================================================================
+
+$ python -B tests/test_list_contract.py
+[ok] contract: list limit 100
+[ok] contract: deterministic dirs-first order
+[ok] contract: exact remainder duty
+[ok] contract: escape anchors exist — []
+[ok] registry: list version 4
+[ok] registry: output limit 100
+[ok] registry: deterministic order and exact remainder
+[ok] registry: exact truncation marker
+
+list contract: 8/8 checks, failures: 0
+rc=0
+
+$ python -B tests/test_registry_state.py
+[ok] search: rejected, ждали rejected
+[ok] list: quarantined, ждали quarantined
+[ok] read: quarantined, ждали quarantined
+[ok] write: quarantined, ждали quarantined
+[ok] seal: quarantined, ждали quarantined
+[ok] netprobe: quarantined, ждали quarantined
+[ok] head остаётся candidate, а не active
+[ok] active пуст: []
+[ok] без quarantine-события list снова unreviewed (state меняется)
+[ok] подложенный status=active не делает list активным
+[ok] подложенный status=active не попадает в active
+[ok] build_registry отвергает хранение status в снимке
+[ok] admitted без owner-подписи не становится active
+[ok] admitted без evidence не попадает в active
+[ok] полное admitted-событие с test_only=false даёт active только через вывод
+[ok] active содержит head только в синтетике
+[ok] test-only admitted не становится active даже с owner_signed
+[ok] test-only admitted не попадает в active
+[ok] authorize_state(test-only head) — S13 admitted_inactive
+[ok] admitted без test_only не становится active
+[ok] admitted без test_only не попадает в active
+[ok] правка события ломает цепочку: ['событие 4: prev не совпадает с хешем предыдущей строки']
+[ok] preflight по умолчанию не находит search
+[ok] search не находится в диагностике quarantined: он rejected
+[ok] quarantined list виден только в диагностическом режиме
+[ok] authorize(search) — S13
+[ok] authorize(head) — candidate
+[ok] net — отдельный bridge path, не блокируется реестром
+[ok] legacy search не допускается: S13_TOOL_INACTIVE: search — legacy вне v0 (состояние active)
+[ok] head в том же состоянии остаётся допустимым
+[ok] big int отвергнут: целое 9007199254740992 вне безопасного диапазона JCS (±9007199254740991)
+[ok] повтор ключа отвергнут: registry.events.jsonl:1: повтор ключа 'schema' в JSON запрещён
+[ok] effective list description v4 совпадает с sealed prereg
+[ok] genesis snapshot byte-exact и совпадает с genesis digest
+[ok] description не меняет list authority и head seq=9
+[ok] append-only prefix seq=0..9 byte-exact
+[ok] description с чужим id отвергнут
+[ok] description с невозрастающей version отвергнут
+[ok] description с authority-полем status отвергнут
+[ok] preflight использует effective description, не переписывая snapshot
+[ok] registry.state.json и цепочка согласованы: []
+провалов: 0
+rc=0
+
+$ python -B tests/test_w03_lifecycle_review3.py
+[ok] review3 balanced wrong-first is rejected
+[ok] review3 wrong-first guard removal reproduces acceptance bypass
+[ok] review3 balanced duplicate-end is rejected
+[ok] review3 post-end guards removal reproduces duplicate acceptance bypass
+[ok] review3 balanced after-end event is rejected
+[ok] review3 after-end guard removal reproduces acceptance bypass
+[ok] review3 balanced missing-end remains no-done
+[ok] review3 valid lifecycle remains accepted
+[ok] review3 sealed baseline and authorized successor hashes are unchanged
+W03 review3 controls: 9/9 ok; провалов: 0
+rc=0
+
+$ python -B tests/test_w18_clean_clone.py
+[ok] исходный PILOT-GENERATOR-R1 и historical digests сохранены
+[ok] loopmod checkout: CRLF pin, 198631 байт, 3821 CRLF, SHA-256 9b1dc65e…
+[ok] loopmod Git blob: LF, 194810 байт, SHA-256 bd73f299…, blob≠checkout
+[ok] pilot --verify принимает текущую sealed correction
+[ok] missing correction отвергнута
+[ok] tampered correction отвергнута sidecar
+[ok] wrong source digest отвергнут
+[ok] wrong corrected new_tool/generator digests отвергнуты
+[ok] foreign path и threshold mutation отвергнуты
+[ok] registry: seq=0..8 неизменны, seq=9 canonical candidate, later events не меняют head, active=[]
+[ok] V1/V6 chain и proof exact bytes: 0 провалов (rc=0)
+[ok] V4 head/tool-card/card-atoms: 0 провалов
+[ok] W03 Review3: 9/9 (rc=0)
+[ok] development worktree ограничен W18 scope: []
+W18 controls: 14/14 ok; провалов: 0; mode=development-scope
+rc=0
+
+$ python -B bin/seal.py verify-all
+печатей проверено: 68, проблем: 0
+rc=0
+
+$ python -B bin/lab.py validate
+реестр связен: экспериментов 91, следующих гипотез 7
+rc=0
+
+$ sha256sum lab/prereg/LIST-DETERMINISM-LIMIT-REMAINDER-R1.json + sidecar
+4f244a0a6467c702e306dcd0aa6f81099d5a4f97e54a3ddc0589fd6cc12c2757  lab/prereg/LIST-DETERMINISM-LIMIT-REMAINDER-R1.json
+4f244a0a6467c702e306dcd0aa6f81099d5a4f97e54a3ddc0589fd6cc12c2757
+
+======================================================================
+RAW SHA-256
+======================================================================
+9b1dc65e39c0b85eecba1d3ff61967d3b135327e500a843bcbb063a0ee9caf38  core-rs/src/loopmod.rs
+d486f4267d0443b572c47986551138223b77fbc1872889ee7b19a4349b097114  lab/tools/registry.state.json
+cd8bb988ca2f07404d23e43e43805fb987f7dc9b65f4a9484cb09abfd1c2b740  lab/tools/registry.events.jsonl
+0afc75ec3bf277ba4d48336c75368d2f7382d0963aa0b42c929472715de9b008  lab/tools/registry.jsonl
+4f244a0a6467c702e306dcd0aa6f81099d5a4f97e54a3ddc0589fd6cc12c2757  lab/prereg/LIST-DETERMINISM-LIMIT-REMAINDER-R1.json
+d5b6a8cd13f307a462760ebed1681985cdae4c4fcc8cad20a54aee62c35f2a22  lab/prereg/REGISTRY-DESCRIPTION-APPENDONLY-R1.json
+6ca3ba0ea44b1e091fe9b54b462f981828634a5ae59a9b3bc173e8b71515d8a7  lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R1.json
+
+ГРАНИЦЫ REVIEW
+Reviewer не перекомпилировал Rust в этом прогоне: Rust regression зафиксирован отдельными
+артефактами — Windows lib-scope 165 passed / 3 известных platform failures с двумя идентичными
+прогонами (e0089-e0091-rust-win-lib.txt, -run2.txt), WSL offline полный 211 passed / 0 failed
+(e0089-e0091-rust-wsl-full.txt); полный Windows --lib --tests невозможен by construction
+(e0089-e0091-rust-win-r3.txt). POSIX-повторы focused-чеков в этом прогоне не выполнялись
+(зафиксированы в digest §12 handoff). Полный CI-PASS не заявлен: единственный
+зарегистрированный CI residual — Linux namespace positive B (503 вместо 200). Production
+activation не выполнялась; authority не выдана. Три Windows platform failures (loopmod ×2,
+sandbox reach) задокументированы как platform, не RED. N/A не PASS. Reviewer не коммитил;
+все проверки read-only поверх чистого worktree e77eb31.

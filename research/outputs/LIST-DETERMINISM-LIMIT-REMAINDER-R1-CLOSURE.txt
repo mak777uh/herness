@@ -1,0 +1,131 @@
+E-0089 / W12 — LIST-DETERMINISM-LIMIT-REMAINDER-R1 closure
+(общий closure-цикл E-0089/E-0090/E-0091, шаг 5 handoff §9)
+Дата: 03.12.2026
+Claim: C-0364
+Экспериментальный baseline: 3630801f31e2e0d0174de07c75faf72255e7fb59
+Sealed prereg: lab/prereg/LIST-DETERMINISM-LIMIT-REMAINDER-R1.json
+  sha256 4f244a0a6467c702e306dcd0aa6f81099d5a4f97e54a3ddc0589fd6cc12c2757; sidecar совпал.
+
+Вердикт: PASS
+Focused controls: Rust list 8/8 Windows и 8/8 POSIX; провалов: 0. Registry state: 41 чек ok, провалов 0, и list contract 8/8 на Windows/POSIX; W03 Review3 9/9 Windows/POSIX.
+Independent review: PASS — research/outputs/LIST-DETERMINISM-LIMIT-REMAINDER-R1-FINAL-REVIEW.txt (sha256 f8008b5d35a71d6a621eb9af27e42534e6b490c514ef4624bb2f62c709ed1e92), блокирующих findings 0.
+
+======================================================================
+ЧТО ЗАКРЫТО
+======================================================================
+1. E-0089: runtime list детерминирован — dirs-first с сортировкой по имени, limit ровно 100,
+   точный remainder = total - shown, exact truncation marker; весь каталог не хранится в
+   памяти (bounded top-k, раздельные dirs/files heaps, общий total count).
+2. E-0090: effective registry description v4 — append-only overlay из quarantined события
+   seq=10; genesis snapshot и prefix seq=0..9 byte-exact; authority не выдана (active=[]),
+   list остаётся quarantined; preflight использует effective description, не переписывая
+   snapshot; malformed/monotonicity/чужой-id/status-контроли fail-closed.
+3. E-0091: sealed successor для единственного изменённого production-файла
+   core-rs/src/loopmod.rs (checkout CRLF pin 9b1dc65e…); W03 Review3 9/9; исторические
+   sealed W03 файлы (E-0070/E-0072) не переписаны.
+4. Инструментальный фикс W11 (отдельный коммит e77eb31, не шаг исследования): retry/backoff
+   очистка disposable-копий на Windows; W11 16/16 ×3, post-commit selftest 0 failed.
+
+======================================================================
+КРИТЕРИИ И РЕЗУЛЬТАТЫ
+======================================================================
+Baseline RED до кода (сохранены, не переписаны):
+- red-python: runs/exp-ci-residuals/e0089-list-red-python.txt
+  sha256 96dc13e4172728c6b84716e78e834841a8775a45b6ee98bf50b31601700a896e (8 checks, 1 passed/7 failed, rc=1)
+- red-rust-windows: runs/exp-ci-residuals/e0089-list-red-rust-windows.txt
+  sha256 df7f047bbae7dfe6cfafd05227a0e4cbb7a86456da573541b29138fac06c258c (rc=1)
+- red-rust-posix: runs/exp-ci-residuals/e0089-list-red-rust-posix.txt
+  sha256 042850265c52475d1375df9b041d2c05762b0dc8a4f72f8980d0ca37bf808e5f (rc=1)
+Focused green (кандидат 3630801):
+- Rust list: 8/8 Windows (e0089-list-green-rust-windows.txt, 6c6aa8e3…), 8/8 POSIX
+  (e0089-list-green-rust-posix.txt, 5a5cbf1e…)
+- Registry state: провалов 0 Windows/POSIX (e0090-registry-description-green-windows.txt
+  960e3a28…, -posix.txt 16d318a3…); list contract: 8/8 Windows/POSIX
+  (e0090-list-contract-green-windows.txt ad2cb0b6…, -posix.txt 6dbf7b91…)
+- W03 Review3: 9/9 Windows/POSIX (e0091-w03-successor-green-windows.txt c0e1d3f6…,
+  -posix.txt e4179b12…)
+Regression после нового embedded registry state (E-0090):
+- WSL Ubuntu offline полный --lib --tests: rc=0, 211 passed / 0 failed
+  (e0089-e0091-rust-wsl-full.txt, f362bfbb…)
+- Windows native lib-scope: 165 passed / 3 известных platform failures; детерминизм доказан
+  двумя идентичными прогонами (e0089-e0091-rust-win-lib.txt 035f476b…, -run2.txt d811bbb1…)
+- Windows native полный --lib --tests невозможен by construction: бинари head_slice_host/main
+  Linux-only (libc::sync/iopl/reboot/RB_POWER_OFF/utsname без cfg-гейта), E0425
+  (e0089-e0091-rust-win-r3.txt, f5bd9177…)
+Gates r2: auto 31/33 ok, 2 N/A (журналы, индекс прогонов), rc=0
+  (e0089-e0091-gates-r2.txt, bc8c29ea…)
+W18 clean-clone: W18_REQUIRE_CLEAN=1, 14/14 ok, mode=clean-clone
+  (e0089-e0091-w18-clean-clone-win.txt, 83f8fe66…)
+Selftest post-commit: rc=0, 85 ok + 3 Linux N/A, 0 failed; W11 16/16; W18 14/14
+  development-scope (e0089-e0091-selftest-postcommit.txt, 60b696a1…; закоммичен этим closure)
+Инструмент W11-фикс: test_gates_w11 ×3 — 3/3 rc=0, 16/16 checks, 0 утечек hs-gates-copy
+  (e0089-e0091-gates-w11-fix-verify-r2.txt, c2fa0fcb…)
+Independent review: PASS, 0 блокирующих findings (см. выше).
+
+======================================================================
+ФИНАЛЬНЫЕ RAW SHA-256
+======================================================================
+core-rs/src/loopmod.rs
+  9b1dc65e39c0b85eecba1d3ff61967d3b135327e500a843bcbb063a0ee9caf38
+lab/tools/registry.state.json
+  d486f4267d0443b572c47986551138223b77fbc1872889ee7b19a4349b097114
+lab/tools/registry.events.jsonl
+  cd8bb988ca2f07404d23e43e43805fb987f7dc9b65f4a9484cb09abfd1c2b740
+lab/prereg/LIST-DETERMINISM-LIMIT-REMAINDER-R1.json
+  4f244a0a6467c702e306dcd0aa6f81099d5a4f97e54a3ddc0589fd6cc12c2757
+research/outputs/LIST-DETERMINISM-LIMIT-REMAINDER-R1-FINAL-REVIEW.txt
+  f8008b5d35a71d6a621eb9af27e42534e6b490c514ef4624bb2f62c709ed1e92
+runs/exp-ci-residuals/e0089-e0091-selftest-postcommit.txt
+  60b696a10b1852323c1fe4f30ab706400c56d7d388bf7b935d5c79ce4c7b2bef
+
+======================================================================
+EVIDENCE
+======================================================================
+research/outputs/LIST-DETERMINISM-LIMIT-REMAINDER-R1-FINAL-REVIEW.txt
+lab/prereg/LIST-DETERMINISM-LIMIT-REMAINDER-R1.json (+ .sha256)
+lab/prereg/REGISTRY-DESCRIPTION-APPENDONLY-R1.json (+ .sha256)
+lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R1.json (+ .sha256)
+runs/exp-ci-residuals/e0089-list-red-python.txt
+runs/exp-ci-residuals/e0089-list-red-rust-windows.txt
+runs/exp-ci-residuals/e0089-list-red-rust-posix.txt
+runs/exp-ci-residuals/e0089-list-green-rust-windows.txt
+runs/exp-ci-residuals/e0089-list-green-rust-posix.txt
+runs/exp-ci-residuals/e0090-registry-description-green-windows.txt
+runs/exp-ci-residuals/e0090-registry-description-green-posix.txt
+runs/exp-ci-residuals/e0090-list-contract-green-windows.txt
+runs/exp-ci-residuals/e0090-list-contract-green-posix.txt
+runs/exp-ci-residuals/e0091-w03-successor-green-windows.txt
+runs/exp-ci-residuals/e0091-w03-successor-green-posix.txt
+runs/exp-ci-residuals/e0089-e0091-rust-wsl-full.txt
+runs/exp-ci-residuals/e0089-e0091-rust-win-lib.txt
+runs/exp-ci-residuals/e0089-e0091-rust-win-lib-run2.txt
+runs/exp-ci-residuals/e0089-e0091-rust-win-r3.txt
+runs/exp-ci-residuals/e0089-e0091-gates-r2.txt
+runs/exp-ci-residuals/e0089-e0091-w18-clean-clone-win.txt
+runs/exp-ci-residuals/e0089-e0091-selftest-postcommit.txt
+runs/exp-ci-residuals/e0089-e0091-gates-w11-fix-verify-r2.txt
+
+======================================================================
+ЧТО ЭТО НЕ ДОКАЗЫВАЕТ (ГРАНИЦА)
+======================================================================
+- N/A не PASS: 2 N/A gates (журналы, индекс прогонов) и 3 Linux N/A suite остаются N/A.
+- Полный CI-PASS не заявлен: зарегистрированный residual — Linux namespace positive B
+  (503 вместо 200, net.py не исполнился); CI после этого closure не прогонялся, пуш не
+  выполнялся (отдельное решение владельца).
+- Production activation не выполнялась; authority не выдана (active=[]), list остаётся
+  quarantined.
+- Три Windows platform failures (loopmod ×2, sandbox reach) задокументированы как
+  platform, не RED; Windows native полный --lib --tests невозможен by construction.
+- Полный W12 enforcement matrix, generator/registry slices, Lean↔Rust equivalence,
+  Windows directory durability и внешняя польза этим closure не закрыты.
+
+======================================================================
+CLOSURE CHECKS
+======================================================================
+check_artifacts.py C-0364: C-0364: ожидание '(?s)Вердикт: PASS.*Focused controls: Rust list 8/8.*Independent review: PASS' найдено в свидетельстве (rc=0).
+verify_claims.py --fast:         C-0363: ожидание '(?s)Вердикт: PASS.*Focused controls: 15/15; провалов: 0.*Independent review: PASS' найдено в свидетельстве.
+coverage.py CLAIMS.md: 357/357 closed, anchored 1.00; strict 206 = 0.582 (ANCHORED_WEAK); claims-coverage.json пересчитан.
+audit.py: утверждений: 357 (дублей 0) · ядро: 17; FAIL-инварианты: - нет.
+lab.py validate: реестр связен: экспериментов 91, следующих гипотез 7.
+seal.py verify-all: печатей проверено: 68, проблем: 0.
+prereg.py check: чувствительность: есть у 80 из 80; исторические открытые prereg перечислены отдельно и не превращены в PASS.
