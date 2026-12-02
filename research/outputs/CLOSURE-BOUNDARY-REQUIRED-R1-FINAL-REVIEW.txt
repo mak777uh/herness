@@ -1,0 +1,68 @@
+E-0092 — независимый read-only review (CLOSURE-BOUNDARY-REQUIRED-R1)
+Дата: 03.12.2026
+Baseline: 23b98b222f8c0b0bb426a84fca07f782f54e8db8
+HEAD на момент review: 0a4fcf5 (worktree чистый; origin/main = 0a4fcf5, запушен)
+Sealed prereg: lab/prereg/CLOSURE-BOUNDARY-REQUIRED-R1.json
+  sha256 f332c70cd0338eec5e00206d91ff358e8c8e7281d1ffe6439b1bfa06d64e6bd1; sidecar совпал.
+
+Вердикт: PASS
+Блокирующих находок: 0.
+
+ПРОВЕРЕНО
+1. Sealed baseline не переписан: prereg baseline_sha256 сверен с деревом 23b98b2 —
+   bin/check_artifacts.py a38e9b11…, CLAIMS.md 7aded823… (не менялся весь срез),
+   tests/test-manifest.json 30b63565…, lab/registry.json 3d6c6b86…; baseline_test_tree:
+   tests/test_closure_boundary.py 76639f4d…, tests/test-manifest.json dd7b2b04….
+2. RED сохранён и не переписан: red-python 093d9b5b… (8 checks, 6 passed / 2 failed, rc=1),
+   red-posix f132e89f… (8 checks, 6 passed / 2 failed, rc=1) — оба артефакта в дереве;
+   до implementation падали ровно два негативных контроля (closure без границы не
+   отвергался; отказ не называл границу), остальные 6 checks были зелёными.
+3. Focused candidate: suite 8/8 Windows (e0092-closure-boundary-green-windows.txt,
+   affb5a7a…) и 8/8 POSIX (…-posix.txt, 4f301a74…), rc=0; ровно 8 checks, состав совпадает
+   с sensitivity prereg: 2 позитивных контроля маркеров («ЧТО ЭТО НЕ ДОКАЗЫВАЕТ (ГРАНИЦА)»,
+   markdown «Границы» в нижнем регистре), 2 негативных (отвержение closure без границы +
+   диагностика с «границ»), 3 инварианта неизменности (старый closure валиден, обычный
+   claim не затронут, expect обязателен) и rc=2 на неизвестном id.
+4. Реальные claims не задеты: check_artifacts C-0363 rc=0 (exempt по дате 25.11.2026),
+   C-0364 rc=0 (единственный claim, подпадающий под cutover 03.12.2026; маркер
+   «ЧТО ЭТО НЕ ДОКАЗЫВАЕТ (ГРАНИЦА)» присутствует в его closure-артефакте);
+   verify_claims --fast: 325 утверждений, 0 провалено, rc=0
+   (e0092-verify-fast-candidate.txt, 191283ae…).
+5. Правило реализовано ровно в заявленном scope: candidate diff (12 файлов) —
+   bin/check_artifacts.py (BOUNDARY_RE, CUTOVER=(2026,12,3), is_closure, date_tuple,
+   boundary_required; row() отдаёт date), tests/test_closure_boundary.py, manifest +1
+   (89 Python + 4 Rust), prereg + sidecar, registry E-0092, 6 runs-артефактов. verify_claims,
+   gates, thresholds, sealed history, существующие closure-артефакты и CLAIMS-строки не
+   менялись. Дата в формате DD.MM.YYYY сравнивается как (год, месяц, день); неразборная
+   дата у closure-claim трактуется fail-closed (требование применяется), старые даты
+   остаются валидны — история не переписывается.
+6. Инструментальная целостность: seal.py verify-all — 69 печатей, 0 проблем, rc=0;
+   lab.py validate — реестр связен, 92 эксперимента, 7 следующих гипотез, rc=0;
+   prereg.py — 81/81 sensitivity, rc=0; test_manifest.py --check — 89 Python + 4 Rust,
+   rc=0; gates --profile auto — 31/33 evaluated, 2 N/A, rc=0
+   (e0092-gates-candidate-windows.txt, bc8c29ea…).
+7. W18 clean-clone: W18_REQUIRE_CLEAN=1, 14/14 ok, mode=clean-clone, HEAD 0a4fcf5,
+   status_before/after пусты (e0092-w18-clean-clone-win.txt).
+8. CI candidate run 46988880345 (№515) на 0a4fcf5: test_closure_boundary.py в CI — 8/8
+   checks, rc=0; пять jobs success (допуск/test-only, Rust-тесты ядра, плагин HSJ2, гейты
+   auto, утверждения); единственный failed job — «негативные тесты инструмента», единственный
+   failed suite — прежний test_bridge_net_namespace.py positive B (503 вместо 200, net.py не
+   исполнился; C/D fail-closed прошли) — тот же residual, что у baseline 45640185351 и всех
+   closure с C-0358. Raw failed log: runs/exp-ci-residuals/e0092-candidate-0a4fcf5-ci-failed.log
+   (aa794496…).
+
+НЕБЛОКИРУЮЩИЕ ЗАМЕЧАНИЯ
+1. Локальный Windows selftest (hs.py selftest) на чистом дереве 0a4fcf5 запущен параллельно
+   этому review и не входит в него: полный manifest уже прогнан в CI на том же коммите
+   (п.8, suite зелёный, единственный провал — зарегистрированный residual), а selftest не
+   входит в sealed success_criteria E-0092. Если артефакт завершится до closure-коммита,
+   он уходит в closure evidence.
+2. Правило требует наличие маркера границы, но не проверяет истинность перечисленного в
+   секции — это явно заявлено в not_claimed prereg.
+
+ГРАНИЦЫ REVIEW
+Reviewer не перекомпилировал Rust: срез не менял Rust-код, Rust job CI №515 success.
+POSIX-повтор verify_claims/gates не выполнялся (обе проверки запускались на Windows;
+focused suite гонялся на обеих поверхностях, W18 — Windows). Полный CI-PASS не заявлен:
+единственный зарегистрированный residual — Linux namespace positive B. N/A не PASS.
+Reviewer не коммитил; все проверки read-only поверх чистого worktree 0a4fcf5.

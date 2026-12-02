@@ -1,0 +1,159 @@
+E-0092 / W12 — CLOSURE-BOUNDARY-REQUIRED-R1 closure
+Дата: 03.12.2026
+Claim: C-0365
+Экспериментальный baseline: 23b98b222f8c0b0bb426a84fca07f782f54e8db8
+Candidate commit: 0a4fcf573c2e795da0b211882f87d80daa3552f3 (запушен в origin/main)
+Sealed prereg: lab/prereg/CLOSURE-BOUNDARY-REQUIRED-R1.json
+  sha256 f332c70cd0338eec5e00206d91ff358e8c8e7281d1ffe6439b1bfa06d64e6bd1; sidecar совпал.
+
+Вердикт: PASS
+Focused controls: 8/8 Windows и 8/8 POSIX; провалов: 0.
+Independent review: PASS — research/outputs/CLOSURE-BOUNDARY-REQUIRED-R1-FINAL-REVIEW.txt, блокирующих findings 0.
+
+======================================================================
+ЧТО ЗАКРЫТО
+======================================================================
+1. bin/check_artifacts.py требует секцию границы для closure-claim'ов: если колонка
+   артефакта содержит CLOSURE в имени, а дата CLAIMS-строки не раньше CUTOVER
+   (2026, 12, 3), свидетельство обязано содержать строку-маркер границы — строку,
+   начинающуюся с «что это не доказывает» или «граница/границы» (регистронезависимо,
+   допускается markdown-заголовок #). Отказ rc=1 называет границу в диагностике.
+2. История не переписывается: claims, закрытые раньше cutover, остаются валидны без
+   секции (проверено на C-0363 и на фиксре старого closure 02.12.2026); обычные claims
+   без границы правилом не затрагиваются; неразборная дата у closure-claim трактуется
+   fail-closed (требование применяется — старина не доказана).
+3. Неизменность контракта: expect-регулярка по-прежнему обязательна (closure с границей,
+   но без совпадения с ожиданием, отвергается rc=1); неизвестный id по-прежнему rc=2;
+   row() дополнительно отдаёт date, остальные потребители check_artifacts не менялись.
+4. Новый suite tests/test_closure_boundary.py (ровно 8 checks) зарегистрирован в
+   test manifest: 89 Python + 4 Rust; в CI №515 на candidate — 8/8 rc=0.
+5. C-0364 — единственный существующий claim, подпадающий под cutover; его closure-артефакт
+   секцию «ЧТО ЭТО НЕ ДОКАЗЫВАЕТ (ГРАНИЦА)» уже имеет, поэтому verify_claims --fast
+   остался 325/0. Этот closure (C-0365) — первый, для которого правило работает
+   вперёд: настоящий артефакт обязан содержать секцию границы, иначе check_artifacts
+   C-0365 не пройдёт.
+
+======================================================================
+КРИТЕРИИ И РЕЗУЛЬТАТЫ
+======================================================================
+Baseline RED до кода (сохранён, не переписан):
+- red-python: runs/exp-ci-residuals/e0092-closure-boundary-red-python.txt
+  sha256 093d9b5b3d13a7031008ff767f02f1db678f9bdd5c915de8632965dd9ba71451
+  (8 checks, 6 passed / 2 failed, rc=1; Windows python)
+- red-posix: runs/exp-ci-residuals/e0092-closure-boundary-red-posix.txt
+  sha256 f132e89f8349a831273fa247310f4d7969982cb20e9c48e21f0bd979c4c3bb53
+  (8 checks, 6 passed / 2 failed, rc=1; WSL python3)
+- Падали ровно два негативных контроля: «closure без границы (дата >= 03.12.2026)
+  отвергается» и «отказ называет границу в диагностике».
+Focused green (candidate 0a4fcf5):
+- Windows: 8/8, rc=0 (e0092-closure-boundary-green-windows.txt, affb5a7a…)
+- POSIX: 8/8, rc=0 (e0092-closure-boundary-green-posix.txt, 4f301a74…)
+Реальные claims:
+- check_artifacts C-0363 rc=0 (exempt по дате 25.11.2026);
+- check_artifacts C-0364 rc=0 (enforced, маркер присутствует);
+- verify_claims --fast: 325 утверждений, 0 провалено, rc=0
+  (e0092-verify-fast-candidate.txt, 191283ae…).
+Инструментальный батч candidate:
+- gates --profile auto: 31/33 evaluated, 2 N/A, rc=0
+  (e0092-gates-candidate-windows.txt, bc8c29ea…)
+- seal.py verify-all: 69 печатей, 0 проблем, rc=0
+- lab.py validate: реестр связен, 92 эксперимента, 7 следующих гипотез, rc=0
+- prereg.py: 81/81 sensitivity, rc=0
+- test_manifest.py --check: 89 Python + 4 Rust, rc=0
+W18 clean-clone: W18_REQUIRE_CLEAN=1, 14/14 ok, mode=clean-clone, HEAD 0a4fcf5,
+  status_before/after пусты (e0092-w18-clean-clone-win.txt).
+
+======================================================================
+ФИНАЛЬНЫЕ RAW SHA-256
+======================================================================
+bin/check_artifacts.py
+  6a64b0fcca9873a5c2d03f5beac01d455eefb274ac2efa3828233609413b59dd
+tests/test_closure_boundary.py
+  76639f4d7d8bce254b75a2822b2b8a71d525de63efc8f9db80cfbfc26b655a5d
+tests/test-manifest.json
+  dd7b2b04d4be91e1bf312ea33e0b9f4a935ffb066c378e44969412f66470ab67
+lab/prereg/CLOSURE-BOUNDARY-REQUIRED-R1.json
+  f332c70cd0338eec5e00206d91ff358e8c8e7281d1ffe6439b1bfa06d64e6bd1
+runs/exp-ci-residuals/e0092-closure-boundary-red-python.txt
+  093d9b5b3d13a7031008ff767f02f1db678f9bdd5c915de8632965dd9ba71451
+runs/exp-ci-residuals/e0092-closure-boundary-red-posix.txt
+  f132e89f8349a831273fa247310f4d7969982cb20e9c48e21f0bd979c4c3bb53
+runs/exp-ci-residuals/e0092-candidate-0a4fcf5-ci-failed.log
+  aa794496a737cbb8cc9cfb4631758d2afc75b50b8a9dc669a2dfeb13030ff88f
+
+======================================================================
+EVIDENCE
+======================================================================
+research/outputs/CLOSURE-BOUNDARY-REQUIRED-R1-FINAL-REVIEW.txt
+lab/prereg/CLOSURE-BOUNDARY-REQUIRED-R1.json (+ .sha256)
+runs/exp-ci-residuals/e0092-closure-boundary-red-python.txt
+runs/exp-ci-residuals/e0092-closure-boundary-red-posix.txt
+runs/exp-ci-residuals/e0092-closure-boundary-green-windows.txt
+runs/exp-ci-residuals/e0092-closure-boundary-green-posix.txt
+runs/exp-ci-residuals/e0092-verify-fast-candidate.txt
+runs/exp-ci-residuals/e0092-gates-candidate-windows.txt
+runs/exp-ci-residuals/e0092-w18-clean-clone-win.txt
+runs/exp-ci-residuals/e0092-candidate-0a4fcf5-ci-failed.log
+
+======================================================================
+ЧТО ЭТО НЕ ДОКАЗЫВАЕТ (ГРАНИЦА)
+======================================================================
+- N/A не PASS: 2 N/A gates (журналы, индекс прогонов) остаются N/A.
+- Полный CI-PASS не заявлен: зарегистрированный residual — Linux namespace positive B
+  (503 вместо 200, net.py не исполнился); CI run 46988880345 (№515) на candidate —
+  completed/failure с единственным failed suite из этого residual.
+- Правило требует наличие маркера границы, но не проверяет истинность или полноту
+  перечисленного в секции: артефакт может формально содержать секцию и быть пустым
+  по содержанию; это заявлено в not_claimed prereg.
+- Retro-применение не выполнялось: claims, закрытые до 03.12.2026, не проверяются
+  (история не переписывается); два старых closure-артефакта (C-0359, C-0360) имеют
+  границу только в прозе, не строкой-маркером, и остаются валидными.
+- Полный W12 enforcement matrix, gate recall exam, generator/registry slices,
+  Lean↔Rust equivalence, Windows directory durability и внешняя польза этим closure
+  не закрыты.
+- Production activation не выполнялась; authority не выдана; sealed history, thresholds
+  и corpora не менялись.
+
+======================================================================
+ФАКТИЧЕСКИЙ CI CANDIDATE
+======================================================================
+Candidate commit 0a4fcf573c2e795da0b211882f87d80daa3552f3 отправлен в origin/main;
+CI run 46988880345 (№515) завершён completed/failure: пять jobs success (допуск и
+test-only репетиция, Rust-тесты ядра, плагин HSJ2, гейты auto, утверждения и их
+ожидания); единственный failed job — «негативные тесты инструмента», единственный
+failed step — Selftest. В CI зелёные: test_closure_boundary.py 8/8 rc=0 (новый suite),
+test_gates_w11 16/16, test_list_contract 8/8, test_registry_state 41/0,
+test_w03_lifecycle_review3 9/9, test_w18_clean_clone 14/14 dev-scope,
+test_policy_canonical 15/15. Единственный failed suite — прежний
+test_bridge_net_namespace.py positive B (503 вместо 200, net.py не исполнился,
+PID-namespace positive control отсутствует; C/D fail-closed прошли) — тот же residual,
+что у baseline 45640185351 и всех closure с C-0358. Полный CI-PASS не заявлен.
+Raw failed log: runs/exp-ci-residuals/e0092-candidate-0a4fcf5-ci-failed.log;
+sha256 aa794496a737cbb8cc9cfb4631758d2afc75b50b8a9dc669a2dfeb13030ff88f.
+
+======================================================================
+CLOSURE CHECKS (коммит closure, Windows python, дерево 0a4fcf5)
+======================================================================
+- check_artifacts.py C-0365: rc=0 (правило приняло собственный closure-артефакт,
+  секция границы найдена после совпадения expect).
+- verify_claims --fast: утверждений 326, провалено 0, rc=0
+  (runs/exp-ci-residuals/e0092-verify-fast-closure.txt).
+- coverage.py CLAIMS.md: 358/358 закрытых, покрытие 1.00 якорено, строгое
+  207/355 = 0.58 ANCHORED_WEAK, битых строк 0; claims-coverage.json записан.
+- audit.py: FAIL-секция «- нет», rc=0; WARN прежние (344 артефакта без ссылок,
+  30/33 гейтов с пробой, 125 слабых ожиданий, 32 артефакта-описания, нет
+  runs/index.json, TODO 1).
+- lab validate: экспериментов 92, следующих гипотез 7, rc=0.
+- seal verify-all: печатей проверено 69, проблем 0.
+- prereg check: пре-регистраций 81, чувствительность 81/81.
+- manifest --check: 89 Python + 4 Rust, ok.
+- readme_numbers.py --fix: README обновлён (утверждений 358, строгое покрытие 0.58).
+- W18 clean-clone: 14/14, mode=clean-clone, HEAD 0a4fcf5
+  (runs/exp-ci-residuals/e0092-w18-clean-clone-win.txt).
+- Independent review: PASS, 0 блокирующих
+  (research/outputs/CLOSURE-BOUNDARY-REQUIRED-R1-FINAL-REVIEW.txt,
+  sha256 e4442b5a30b4c246f252dfa931c411c15e026b91146e118e673535c287a9e7d5).
+- CI selftest (run №515): test_closure_boundary.py 8/8 rc=0; локальный selftest
+  на чистом дереве запущен, в sealed success_criteria E-0092 не входит.
+
+Вердикт: PASS.

@@ -962,8 +962,10 @@
    "title": "CLOSURE-BOUNDARY-REQUIRED-R1: обязательная секция границы в closure-артефактах новых claims",
    "hypothesis": "Правило в check_artifacts — closure-claim (артефакт содержит CLOSURE) с датой не раньше 03.12.2026 обязан иметь в свидетельстве строку-маркер границы («что это не доказывает»/«граница/границы») — закроет пропуск границы без переписывания истории: старые closure и обычные claims остаются валидны, новые closure без границы отвергаются.",
    "prereg": "lab/prereg/CLOSURE-BOUNDARY-REQUIRED-R1.json",
-   "status": "open",
-   "note": "Baseline 23b98b2; refs search NOT PROVIDED (rc=2); до implementation получен RED: Python 8 checks, 6 passed/2 failed (негативные контроли: closure без границы не отвергается, отказ не называет границу), rc=1 на Windows и POSIX. C-0364 — единственный claim, подпадающий под cutover 03.12.2026; его артефакт секцию границы имеет.",
+   "status": "closed",
+   "claim": "C-0365",
+   "conclusion": "research/outputs/CLOSURE-BOUNDARY-REQUIRED-R1-CLOSURE.txt",
+   "note": "Baseline 23b98b2; refs search NOT PROVIDED (rc=2); до implementation получен RED: Python 8 checks, 6 passed/2 failed (негативные контроли: closure без границы не отвергается, отказ не называет границу), rc=1 на Windows и POSIX. Candidate 0a4fcf5: boundary_required в check_artifacts (CLOSURE в артефакте + дата не раньше 03.12.2026 => строка-маркер «что это не доказывает»/«граница/границы» обязательна), focused 8/8 Windows/POSIX; C-0363/C-0364 rc=0, verify_claims --fast 325/0; gates auto 31/33 + 2 N/A; W18 clean-clone 14/14; seals 69/69; lab 92/7; manifest 89 Python + 4 Rust. Independent review PASS, 0 блокирующих findings. Closure C-0365 03.12.2026: первый closure, для которого правило работает вперёд (артефакт содержит секцию «ЧТО ЭТО НЕ ДОКАЗЫВАЕТ (ГРАНИЦА)»). Пуш 03.12: candidate 0a4fcf5 в origin/main; CI run 46988880345 (№515) — пять jobs success, test_closure_boundary 8/8 в CI, единственный failed suite прежний test_bridge_net_namespace.py positive B; полный CI-PASS не заявлен.",
    "updated": "2026-12-03"
   }
  ]
