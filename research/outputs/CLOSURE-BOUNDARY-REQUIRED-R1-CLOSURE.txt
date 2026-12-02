@@ -157,3 +157,25 @@ CLOSURE CHECKS (коммит closure, Windows python, дерево 0a4fcf5)
   на чистом дереве запущен, в sealed success_criteria E-0092 не входит.
 
 Вердикт: PASS.
+
+======================================================================
+ФАКТИЧЕСКИЙ CI CLOSURE COMMIT
+======================================================================
+Closure commit 2a03ec66c5c8897cd8bad8eea5e42c1c228c91dd (11 файлов,
++1044/−11, автор mak777uh) отправлен в origin/main; CI run 46992144659
+(№516) на 2a03ec6 — attempt 1 completed/failure с ДВУМЯ failed jobs:
+(1) «негативные тесты инструмента»/Selftest — прежний residual
+test_bridge_net_namespace.py positive B (503 вместо 200; C/D fail-closed
+прошли); test_closure_boundary.py в CI 8/8 rc=0;
+(2) «утверждения и их ожидания» — единственный провал C-0147 (мост выхода):
+OSError [Errno 107] Transport endpoint is not connected — инфраструктурный
+отказ раннера, классифицирован как void, не RED: closure-коммит docs-only
+(код не менялся), на candidate №515 тот же claim был зелёный; C-0364 и
+C-0365 в этом же прогоне ok. Rerun --failed (attempt 2): «утверждения и их
+ожидания» success (326/0), «негативные тесты инструмента» — тот же
+единственный residual, test_closure_boundary.py 8/8 rc=0.
+Полный CI-PASS не заявлен. Raw logs:
+runs/exp-ci-residuals/e0092-closure-2a03ec6-ci-failed.log
+(sha256 aad0077f68eb0112dd186e0f6d1e597e0a5ba9e501aa0117fc784adfb16f9e52),
+runs/exp-ci-residuals/e0092-closure-2a03ec6-ci-failed-attempt2.log
+(sha256 8351b82119b72b24af341d0666bb72bc1a1f1db7b5132ec5ed0c6d6c5f7025d2).
