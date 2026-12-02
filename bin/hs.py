@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import ctypes
+import errno
 import hashlib
 import importlib.util
 import json
@@ -153,12 +154,33 @@ def load_gate_module(root: Path, relative: str):
 
 
 def remove_disposable(path: Path) -> None:
-    """Удалить только нашу temp-копию, включая read-only файлы Windows checkout."""
+    """Удалить только нашу temp-копию, включая read-only файлы Windows checkout.
+
+    Краткие Windows locks (WinError 5/32/33/145: AV/индексатор держит свежий
+    каталог после git/python subprocess) отрабатываются ограниченным по времени
+    retry; устойчивый lock остаётся ошибкой, а не маскируется успехом.
+    """
     def make_writable(function, filename, _exc_info):
         os.chmod(filename, stat.S_IWRITE | stat.S_IREAD)
         function(filename)
 
-    shutil.rmtree(path, onerror=make_writable)
+    deadline = time.monotonic() + 10.0
+    delay = 0.02
+    while True:
+        try:
+            shutil.rmtree(path, onerror=make_writable)
+            return
+        except FileNotFoundError:
+            return
+        except OSError as exc:
+            winerror = getattr(exc, "winerror", None)
+            transient = winerror in {5, 32, 33, 145} or exc.errno in {
+                errno.EACCES, errno.EPERM, errno.EBUSY,
+            }
+            if not transient or time.monotonic() >= deadline:
+                raise
+            time.sleep(delay)
+            delay = min(delay * 2, 0.2)
 
 
 def cleanup_disposable(path: Path, primary: BaseException, remover=None) -> None:

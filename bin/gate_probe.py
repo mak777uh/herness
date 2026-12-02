@@ -73,7 +73,9 @@ def remove_disposable(path: Path) -> None:
         os.chmod(filename, stat.S_IWRITE | stat.S_IREAD)
         function(filename)
 
-    deadline = time.monotonic() + 3.0
+    # Выровнен с hs.remove_disposable: AV/индексатор может держать свежий
+    # большой каталог дольше 3 с; устойчивый lock всё равно остаётся ошибкой.
+    deadline = time.monotonic() + 10.0
     delay = 0.02
     while True:
         try:

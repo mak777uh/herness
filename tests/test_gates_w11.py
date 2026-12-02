@@ -395,7 +395,7 @@ def test_coverage_tempfile_is_outside_root() -> None:
 
 
 def test_claims_run_uses_disposable_copy() -> None:
-    with tempfile.TemporaryDirectory(prefix="w11-claims-") as tmp:
+    with robust_temp_dir("w11-claims-") as tmp:
         root = Path(tmp)
         init_git(root)
         copy_scripts(root, ["verify_claims.py"])
@@ -484,7 +484,7 @@ def test_claims_run_uses_disposable_copy() -> None:
 
 
 def test_gate_loop_disables_subprocess_bytecode() -> None:
-    with tempfile.TemporaryDirectory(prefix="w11-bytecode-") as tmp:
+    with robust_temp_dir("w11-bytecode-") as tmp:
         root = Path(tmp)
         write(root, "bin/helper.py", "VALUE = 'ok'\n")
         write(root, "bin/core_claims.py", "from helper import VALUE\nprint(VALUE)\n")
@@ -537,7 +537,9 @@ def test_gate_loop_disables_subprocess_bytecode() -> None:
                 [sys.executable, str(partial_root / "bin/hs.py"), "gates",
                  "--root", str(partial_root), "--circuit", "a", "--profile", "full"],
                 cwd=str(partial_root), env=hs.gate_env(), capture_output=True, text=True,
-                encoding="utf-8", errors="replace", timeout=240,
+                # 600 с: full-profile gates в копии выросшего репо на Windows DrvFs
+                # не укладывается в прежние 240 с; это таймаут прибора, не бюджет гейтов.
+                encoding="utf-8", errors="replace", timeout=600,
             )
             cli_stdout, cli_stderr = cli.stdout, cli.stderr
         finally:
@@ -679,8 +681,18 @@ def test_probe_lock_blocks_second_runner() -> None:
               f"second runner blocked={blocked}, child_rc={child.returncode}")
 
 
+@contextlib.contextmanager
+def robust_temp_dir(prefix: str):
+    """TemporaryDirectory с retry-очисткой: stdlib не переживает краткие WinError 32."""
+    path = Path(tempfile.mkdtemp(prefix=prefix))
+    try:
+        yield path
+    finally:
+        gate_probe.remove_disposable(path)
+
+
 def test_probe_exception_cleanup_and_weak_gate() -> None:
-    with tempfile.TemporaryDirectory(prefix="w11-cleanup-") as tmp:
+    with robust_temp_dir("w11-cleanup-") as tmp:
         root = Path(tmp)
         made = []
 
@@ -764,7 +776,8 @@ def test_probe_exception_cleanup_and_weak_gate() -> None:
         retried = len(attempts) == 2 and not retry_dir.exists()
 
         persistent_dir = Path(tempfile.mkdtemp(prefix="w11-persistent-"))
-        clock = iter((0.0, 4.0))
+        # Часы фикстуры под deadline 10.0: первый retry разрешён, вторая отметка за deadline.
+        clock = iter((0.0, 11.0))
 
         def always_busy(*_args, **_kwargs):
             busy = PermissionError(errno.EACCES, "persistent sharing violation")
@@ -803,9 +816,10 @@ def test_probe_exception_cleanup_and_weak_gate() -> None:
 
         def observe_primary(operation, target, message):
             """Устойчивый cleanup не должен заменять первичную ошибку."""
-            clock = iter((0.0, 4.0))
+            # Часы фикстуры под deadline 10.0: после исчерпания — отметка за deadline.
+            clock = iter((0.0, 11.0))
             gate_probe.shutil.rmtree = always_busy
-            gate_probe.time.monotonic = lambda: next(clock, 4.0)
+            gate_probe.time.monotonic = lambda: next(clock, 11.0)
             gate_probe.time.sleep = lambda _delay: None
             try:
                 operation()

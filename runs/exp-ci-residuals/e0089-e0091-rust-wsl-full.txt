@@ -1,0 +1,313 @@
+# WSL Ubuntu, offline, release, полная чистка stale core artifacts (DrvFs)
+# дата: 2026-12-02T23:29:02+03:00 HEAD=5c8b55177ce78aa330278d6ca2950178c5d77ffd
+# cargo: cargo 1.85.0 (d73d2caf9 2024-12-31)
+   Compiling hs-core v0.1.0 (/mnt/c/Users/Admin/Documents/Qoder/2026-11-23/59e41fc7/herness/core-rs)
+warning: variable `result_tag` is assigned to, but never used
+    --> src/loopmod.rs:1926:25
+     |
+1926 |                 let mut result_tag = "err";
+     |                         ^^^^^^^^^^
+     |
+     = note: consider using `_result_tag` instead
+     = note: `#[warn(unused_variables)]` on by default
+
+warning: value assigned to `result_tag` is never read
+    --> src/loopmod.rs:1931:25
+     |
+1931 |                         result_tag = "ok";
+     |                         ^^^^^^^^^^
+     |
+     = help: maybe it is overwritten before being read?
+     = note: `#[warn(unused_assignments)]` on by default
+
+warning: variable does not need to be mutable
+   --> src/model.rs:992:13
+    |
+992 |         let mut link = HttpBridge::new("127.0.0.1", 9, "local-tk\r\nX: y", "m");
+    |             ----^^^^
+    |             |
+    |             help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` on by default
+
+warning: function `шаг_без_метки_TOOL_но_с_именем_инструмента_принимается` should have a snake case name
+    --> src/loopmod.rs:3017:8
+     |
+3017 |     fn шаг_без_метки_TOOL_но_с_именем_инструмента_принимается() {
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `шаг_без_метки_tool_но_с_именем_инструмента_принимается`
+     |
+     = note: `#[warn(non_snake_case)]` on by default
+
+warning: function `стаб_заканчивается_как_End_а_не_как_ошибка` should have a snake case name
+    --> src/model.rs:1210:8
+     |
+1210 |     fn стаб_заканчивается_как_End_а_не_как_ошибка() {
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `стаб_заканчивается_как_end_а_не_как_ошибка`
+
+warning: function `недоступный_мост_это_Error_а_не_End` should have a snake case name
+    --> src/model.rs:1255:8
+     |
+1255 |     fn недоступный_мост_это_Error_а_не_End() {
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `недоступный_мост_это_error_а_не_end`
+
+warning: `hs-core` (lib) generated 2 warnings
+warning: `hs-core` (lib test) generated 6 warnings (2 duplicates) (run `cargo fix --lib -p hs-core --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 35.53s
+     Running unittests src/lib.rs (target/release/deps/hs_core-b7add760f2fe9504)
+
+running 201 tests
+test admission::tests::digest_file_detects_one_byte_change ... ok
+test admission::tests::parse_document_rejects_big_int ... ok
+test admission::tests::canonical_json_rejects_float ... ok
+test admission::tests::canonical_json_rejects_big_int_and_keeps_boundary ... ok
+test admission::tests::duplicate_keys_are_rejected_before_signature ... ok
+test admission::tests::canonical_json_matches_contract_subset ... ok
+test admission::tests::test_only_requires_explicit_permission ... ok
+test admission::tests::expired_and_not_yet_valid_are_k11 ... ok
+test admission::tests::missing_anchor_or_signature_is_k11 ... ok
+test admission::tests::revoked_epoch_and_min_epoch_are_k11 ... ok
+test admission::tests::one_changed_byte_in_manifest_breaks_signature ... ok
+test admission::tests::wrong_anchor_wrong_prev_and_bad_signature_are_k11 ... ok
+test admission::tests::accepts_signed_test_only_manifest ... ok
+test admission::tests::python_generated_vector_verifies_in_rust ... ok
+test head::tests::fixture_above_hash_cap_is_k4_without_reading ... ok
+test head::tests::empty_file_is_eof_and_empty_line_is_a_line ... ok
+test head::tests::classes_are_fail_closed ... ok
+test head::tests::invalid_utf8_in_unemitted_partial_is_not_s12 ... ok
+test head::tests::invalid_utf8_is_s12 ... ok
+test head::tests::invalid_utf8_final_partial_at_eof_is_s12 ... ok
+test head::tests::line_count_and_max_are_schema_checked_before_path ... ok
+test head::tests::huge_line_is_output_cap_not_k4 ... ok
+test head::tests::cap_below_first_line_is_k4 ... ok
+test head::tests::line_exactly_output_cap_is_emitted ... ok
+test head::tests::duplicate_fixture_manifest_key_is_s1 ... ok
+test head::tests::partial_line_at_byte_cap_is_not_emitted ... ok
+test head::tests::byte_cap_never_exceeds_limit ... ok
+test head::tests::eof_proves_untruncated_and_preserves_cr ... ok
+test host_event::tests::host_event_review_vector ... ok
+test host_event::tests::host_event_vector ... ok
+test host_event::tests::w03_host_projection_rejects_nested_calls ... ok
+test head::tests::lone_cr_is_preserved_and_not_a_separator ... ok
+test journal::tests::bad_magic_is_reported ... ok
+test head::tests::output_cap_stops_without_exceeding_and_without_k4 ... ok
+test head::tests::missing_declared_file_is_s10_and_directory_is_s11 ... ok
+test head::tests::multibyte_utf8_split_across_chunks_stays_whole ... ok
+test head::tests::partial_line_at_eof_is_emitted_once_and_not_truncated ... ok
+test head::tests::outside_root_and_dotdot_are_s6 ... ok
+test head::tests::same_size_different_bytes_is_k11_sha256 ... ok
+test head::tests::size_mismatch_with_manifest_is_k11 ... ok
+test head::tests::exact_cap_at_line_boundary_respects_line_cap_first ... ok
+test loopmod::tests::head_разрешён_только_в_fixtures ... ok
+test loopmod::tests::legacy_и_head_не_запускаются_без_допуска ... ok
+test head::tests::positive_control_returns_first_three_lines ... ok
+test loopmod::tests::net_есть_в_списке_инструментов ... ok
+test head::tests::three_repeats_are_deterministic ... ok
+test head::tests::missing_or_mismatched_admission_is_k11 ... ok
+test loopmod::tests::net_разрешён_только_к_мосту ... ok
+test loopmod::tests::policy_запрещает_вне_корня_и_похожий_префикс ... ok
+test loopmod::tests::net_не_перекрыт_общим_запретом ... ok
+test loopmod::tests::policy_не_смешивает_схемы ... ok
+test loopmod::tests::policy_понимает_дополнение ... ok
+test loopmod::tests::policy_разбирается_целиком ... ok
+test loopmod::tests::policy_с_битым_правилом_закрывает_всё ... ok
+test loopmod::tests::review1_exact_grant_refusal ... ok
+test loopmod::tests::review1_order_state_machine ... ok
+test loopmod::tests::review1_unknown_cost_parity ... ok
+test loopmod::tests::run_end_не_последним_это_дефект ... ok
+test loopmod::tests::review2_order_oracles ... ok
+test loopmod::tests::w03_grant_refusal_is_structured ... ok
+test loopmod::tests::w03_differential_corpus ... ok
+test journal::tests::hsj2_frame_cross_vector_matches_python ... ok
+test head::tests::symlink_outside_and_inside_are_s6 ... ok
+test loopmod::tests::w12_list_100_has_no_marker ... ok
+test loopmod::tests::w12_list_101_reports_remainder_one ... ok
+test loopmod::tests::w12_list_empty_has_no_marker ... ok
+test loopmod::tests::w12_list_99_has_no_marker ... ok
+test loopmod::tests::w12_list_201_reports_remainder_one_hundred_one ... ok
+test loopmod::tests::w12_list_200_reports_remainder_one_hundred ... ok
+test loopmod::tests::абсолютный_путь_наружу_отклонён ... ok
+test loopmod::tests::w12_list_is_identical_under_creation_permutation ... ok
+test loopmod::tests::выдача_различает_missing_valid_и_invalid ... ok
+test loopmod::tests::вызов_без_результата_это_дефект ... ok
+test journal::tests::kind_flip_is_detected ... ok
+test journal::tests::file_starts_with_magic ... ok
+test journal::tests::append_and_recover ... ok
+test journal::tests::commit_boundary_counts ... ok
+test journal::tests::torn_tail_is_detected_not_repaired ... ok
+test journal::tests::corrupted_record_stops_reading ... ok
+test loopmod::tests::инструменты_не_выходят_из_рабочего_каталога ... ok
+test journal::tests::append_to_existing_keeps_prefix ... ok
+test loopmod::tests::запись_работает_только_внутри_корня ... ok
+test loopmod::tests::общее_слово_не_считается_опорой ... ok
+test loopmod::tests::опора_находит_имя_файла_без_расширения ... ok
+test loopmod::tests::review1_fresh_disk_proof ... ok
+test loopmod::tests::запись_в_подкаталог_проходит ... ok
+test loopmod::tests::обычная_запись_внутри_корня_проходит ... ok
+test loopmod::tests::печать_считается_в_процессе ... ok
+test loopmod::tests::подсказка_несёт_задачу_историю_и_последний_результат ... ok
+test loopmod::tests::перезапись_существующего_файла_отклонена ... ok
+test loopmod::tests::повторная_запись_после_создания_отклонена ... ok
+test loopmod::tests::поиск_идёт_и_по_одному_файлу ... ok
+test loopmod::tests::поиск_без_совпадений_говорит_об_этом_числом ... ok
+test loopmod::tests::поиск_находит_в_файлах_и_подкаталогах ... ok
+test loopmod::tests::поиск_отбивает_короткую_иголку_и_не_каталог ... ok
+test loopmod::tests::поиск_не_режет_строку_по_чужой_позиции ... ok
+test loopmod::tests::поиск_показывает_само_совпадение_в_длинной_строке ... ok
+test loopmod::tests::правильный_порядок_проходит ... ok
+test loopmod::tests::бюджет_времени_останавливает_до_первого_шага ... ok
+test loopmod::tests::w12_list_selects_sorted_dirs_then_files ... ok
+test loopmod::tests::поиск_называет_нечитаемые_файлы ... ok
+test loopmod::tests::поиск_показывает_совпадение_в_середине_строки ... ok
+test loopmod::tests::бюджет_шагов_режет_длинный_сценарий ... ok
+test loopmod::tests::мусор_от_провайдера_порядок_остаётся_целым ... ok
+test loopmod::tests::денежный_бюджет_останавливает_прогон ... ok
+test loopmod::tests::оборванный_хвост_виден_при_чтении_файла ... ok
+test loopmod::tests::закрытый_прогон_не_продолжается ... ok
+test loopmod::tests::неизвестный_инструмент_даёт_ошибку_в_результате ... ok
+test loopmod::tests::пустая_выдача_запрещает_даже_активный_net ... ok
+test loopmod::tests::пустой_журнал_событий_это_дефект ... ok
+test loopmod::tests::разбор_шага_завершение ... ok
+test loopmod::tests::разбор_шага_инструмент ... ok
+test loopmod::tests::разбор_шага_мусор_это_ошибка_а_не_пропуск ... ok
+test loopmod::tests::разбор_шага_нужен_человек_и_делать_нечего ... ok
+test loopmod::tests::результат_без_вызова_это_дефект ... ok
+test loopmod::tests::путь_с_двумя_точками_наружу_отклонён ... ok
+test journal::tests::open_quarantines_torn_tail_without_losing_prefix ... ok
+test loopmod::tests::событие_хосту_без_моста_это_ошибка_а_не_тишина ... ok
+test loopmod::tests::симлинк_внутри_корня_тоже_отклонён ... ok
+test loopmod::tests::симлинк_на_файл_снаружи_отклонён ... ok
+test loopmod::tests::список_перечисляет_имена_и_типы ... ok
+test loopmod::tests::симлинк_на_каталог_снаружи_отклонён ... ok
+test loopmod::tests::симлинк_на_несуществующий_файл_снаружи_отклонён ... ok
+test loopmod::tests::стадия_выводится_из_журнала_одним_правилом ... ok
+test loopmod::tests::только_active_даёт_допуск_предикату ... ok
+test loopmod::tests::утверждение_с_опорой_считается_подтверждённым ... ok
+test loopmod::tests::число_словом_находится_в_любом_регистре ... ok
+test loopmod::tests::список_явно_отказывает_на_не_каталоге ... ok
+test loopmod::tests::чтение_не_переполняется_одной_строкой ... ok
+test loopmod::tests::чтение_даёт_номера_строк ... ok
+test loopmod::tests::шаг_без_метки_TOOL_но_с_именем_инструмента_принимается ... ok
+test loopmod::tests::цепочка_симлинков_отклонена ... ok
+test loopmod::tests::чтение_называет_объектные_отказы ... ok
+test loopmod::tests::чтение_продолжается_с_указанной_строки ... ok
+test loopmod::tests::порядок_читается_из_файла_после_прогона ... ok
+test loopmod::tests::чтение_останавливается_до_потолка_выдачи ... ok
+test loopmod::tests::прогон_пишет_журнал_и_соблюдает_порядок ... ok
+test loopmod::tests::провайдер_с_нулевым_расходом_даёт_done ... ok
+test model::tests::emit_chat_exact ... ok
+test loopmod::tests::провайдер_без_завершения_даёт_no_done ... ok
+test model::tests::emit_journal_receipt_bad_hash ... ok
+test loopmod::tests::провайдер_без_расхода_даёт_unknown_cost_а_не_done ... ok
+test model::tests::emit_journal_receipt_duplicate_seq ... ok
+test model::tests::emit_journal_exact ... ok
+test model::tests::emit_journal_receipt_extra_field ... ok
+test model::tests::emit_journal_receipt_exact ... ok
+test model::tests::emit_rejects_empty_token ... ok
+test model::tests::emit_journal_receipt_missing_hash ... ok
+test model::tests::emit_rejects_port_zero ... ok
+test model::tests::emit_rejects_host_crlf ... ok
+test model::tests::emit_rejects_path_query ... ok
+test model::tests::emit_rejects_token_crlf ... ok
+test model::tests::emit_rejects_unknown_path ... ok
+test model::tests::emit_net_exact ... ok
+test model::tests::hardening_default_response_timeout_remains_180_seconds ... ok
+test model::tests::response_accepts_canonical_200 ... ok
+test model::tests::response_accepts_canonical_empty_error ... ok
+test model::tests::emit_journal_receipt_zero_seq ... ok
+test model::tests::response_rejects_3xx ... ok
+test model::tests::response_rejects_bad_status_line ... ok
+test model::tests::journal_propagates_incomplete_response ... ok
+test model::tests::response_rejects_duplicate_content_length ... ok
+test model::tests::emit_rejects_host_authority_in_path ... ok
+test model::tests::response_rejects_http_10 ... ok
+test model::tests::response_accepts_canonical_error ... ok
+test model::tests::net_propagates_incomplete_response ... ok
+test model::tests::hardening_client_half_closes_before_response ... ok
+test model::tests::response_rejects_missing_content_length ... ok
+test model::tests::response_rejects_chunked_body ... ok
+test model::tests::response_rejects_short_body ... ok
+test model::tests::response_rejects_trailing_body_byte ... ok
+test model::tests::response_rejects_plus_content_length ... ok
+test model::tests::response_rejects_transfer_encoding ... ok
+test model::tests::response_rejects_leading_zero_content_length ... ok
+test model::tests::response_rejects_lf_only ... ok
+test loopmod::tests::продолжение_читает_шаги_задачу_и_расход ... ok
+test model::tests::review_response_accepts_policy_statuses ... ok
+test model::tests::review_emit_rejects_dns_hostname ... ok
+test model::tests::review_response_rejects_obs_text ... ok
+test model::tests::review_response_rejects_non_policy_statuses ... ok
+test model::tests::review_response_requires_header_separator ... ok
+test model::tests::review_emit_rejects_empty_body ... ok
+test model::tests::review_response_requires_json_content_type ... ok
+test model::tests::usage_without_allowance_remains_unknown ... ok
+test model::tests::разбор_ответа_без_choices_это_ошибка ... ok
+test model::tests::разбор_ответа_видит_код_ошибки ... ok
+test model::tests::разбор_ответа_достаёт_текст ... ok
+test model::tests::недоступный_мост_это_Error_а_не_End ... ok
+test model::tests::стаб_заканчивается_как_End_а_не_как_ошибка ... ok
+test sandbox::reach_tests::неразбираемый_адрес_даёт_ошибку_а_не_панику ... ok
+test model::tests::мост_получает_наш_токен_и_модель_и_возвращает_текст ... ok
+test sandbox::reach_tests::мёртвый_адрес_недоступен ... ok
+test sandbox::reach_tests::живой_адрес_доступен ... ok
+test model::tests::response_rejects_oversized_response ... ok
+test loopmod::tests::пустой_ответ_модели_это_ошибка_формата ... ok
+test loopmod::tests::fresh_и_resume_применяют_пустую_выдачу_одинаково ... ok
+test loopmod::tests::продолжение_учитывает_прежние_шаги_и_не_ломает_порядок ... ok
+test model::tests::hardening_response_inside_custom_deadline_is_accepted ... ok
+test head::tests::byte_invariants_hold_on_generated_inputs ... ok
+test loopmod::tests::w03_final_known_cost_overspend_is_not_done ... ok
+test model::tests::hardening_custom_response_deadline_rejects_late_response ... ok
+
+test result: ok. 201 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+
+     Running unittests src/bin/canonical_check.rs (target/release/deps/canonical_check-494d89b60679771c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/head_slice_host.rs (target/release/deps/head_slice_host-4fad049fa1eabfcc)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/release/deps/hs_core-241cc6990e4a3e81)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/external_taint.rs (target/release/deps/external_taint-74942b056844b49c)
+
+running 2 tests
+test успешный_ответ_помечен_как_внешний ... ok
+test отказ_сети_тоже_помечен_как_внешний ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/grants_fail_closed.rs (target/release/deps/grants_fail_closed-8817cc698afb37de)
+
+running 1 test
+test grants_check_has_nonzero_missing_and_invalid_and_valid_deny_all ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/head_slice.rs (target/release/deps/head_slice-2b87e486267bece5)
+
+running 3 tests
+test symlink_outside_is_refused_and_canary_never_appears ... ok
+test positive_is_exactly_three_lines_and_144_bytes ... ok
+test missing_admission_is_k11_before_reading ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/vectors.rs (target/release/deps/vectors-47133425e7848afb)
+
+running 3 tests
+test crlf_and_lf_agree ... ok
+test journal_chain_matches_python ... ok
+test seal_matches_python ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
