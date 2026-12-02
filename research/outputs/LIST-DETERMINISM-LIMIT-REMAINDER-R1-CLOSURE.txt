@@ -129,3 +129,21 @@ audit.py: утверждений: 357 (дублей 0) · ядро: 17; FAIL-и�
 lab.py validate: реестр связен: экспериментов 91, следующих гипотез 7.
 seal.py verify-all: печатей проверено: 68, проблем: 0.
 prereg.py check: чувствительность: есть у 80 из 80; исторические открытые prereg перечислены отдельно и не превращены в PASS.
+
+======================================================================
+ФАКТИЧЕСКИЙ CI CLOSURE COMMIT (добавлено 03.12.2026 после прогона)
+======================================================================
+Closure commit 023487be517f83bb43cc7306731e030d33ca33a7 отправлен в origin/main (пуш
+выполнен по решению владельца; фраза «пуш не выполнялся» в разделе «ГРАНИЦА» выше
+написана до пуша и отражает момент написания, фактический пуш зафиксирован здесь).
+CI run 46984351030 (№513) завершён completed/failure: пять jobs success (плагин HSJ2,
+допуск/test-only, Rust-тесты ядра, гейты auto, утверждения); единственный failed job —
+«негативные тесты инструмента», единственный failed step — Selftest. В CI зелёные:
+test_gates_w11 16/16, test_list_contract 8/8, test_registry_state 41/0,
+test_w03_lifecycle_review3 9/9, test_w18_clean_clone 14/14 development-scope,
+test_policy_canonical 15/15. Единственный failed suite — прежний
+test_bridge_net_namespace.py positive B (503 вместо 200, net.py не исполнился,
+PID-namespace positive control отсутствует; C/D fail-closed прошли) — тот же residual,
+что у baseline 45640185351 и всех closure с C-0358. Полный CI-PASS не заявлен.
+Raw failed log: runs/exp-ci-residuals/e0089-e0091-closure-023487b-ci-failed.log;
+подробности — research/outputs/LIST-DETERMINISM-LIMIT-REMAINDER-R1-CI-REVIEW.txt.

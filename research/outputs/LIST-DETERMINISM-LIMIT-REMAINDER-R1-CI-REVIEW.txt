@@ -1,0 +1,45 @@
+E-0089/E-0090/E-0091 / C-0364 — фактический CI closure-коммита
+Дата: 03.12.2026
+Closure commit: 023487be517f83bb43cc7306731e030d33ca33a7 (main, отправлен 03.12.2026)
+CI run: 46984351030 (№513), завершён completed/failure.
+
+JOBS
+Пять jobs success:
+- плагин (кадры HSJ2) — 11 с;
+- допуск и test-only репетиция — 39 с;
+- Rust-тесты ядра — 24 с;
+- гейты (профиль auto) — 47 с;
+- утверждения и их ожидания — 51 с.
+Единственный failed job — «негативные тесты инструмента» (1m52s); единственный failed
+step — Selftest; шаги Linux namespace capability diagnostic / propagation candidate /
+mapping candidate в этом job прошли успешно.
+
+SELFTEST В CI (ключевые сьюты этого closure-цикла)
+- test_gates_w11.py: 16/16, rc=0 — W11 retry-фикс e77eb31 работает в CI;
+- test_list_contract.py: 8/8, rc=0;
+- test_registry_state.py: 41 чек, провалов 0, rc=0;
+- test_w03_lifecycle.py 32/32, review1 16/16, review2 11/11, review3 9/9, rc=0;
+- test_w18_clean_clone.py: 14/14, mode=development-scope, rc=0;
+- test_policy_canonical.py: 15/15, rc=0;
+- test_manifest_platform_na.py 18/18, test_portable_brief_links.py 8/8, test_prereg.py 8/8, rc=0.
+
+ЕДИНСТВЕННЫЙ FAILED SUITE
+test_bridge_net_namespace.py: 12/1 checks, rc=1, ВЕРДИКТ: FAIL — /v1/net не изолирован
+или fail-closed не сработал. Positive B: ответ /v1/net 200 (получено 503); подставной
+net.py не исполнился (вывод пуст, маркер исполнения не создан); ребёнок не видит
+HS_BRIDGE_KEY в /proc (PID-namespace positive control отсутствует). C/D fail-closed
+прошли; «в выводе нет свидетельства утечки через /proc» — ok.
+Это тот же residual, что у baseline run 45640185351 и всех closure-прогонов с C-0358
+(d4a9f7f/45683121454, 1076297/45698232164, 98629da/45699781649); production
+bridge/namespace test в этом closure не менялся.
+
+RAW FAILED LOG
+runs/exp-ci-residuals/e0089-e0091-closure-023487b-ci-failed.log
+sha256 d4725e40c4c6a758881ad602e506d6465d53734fae5984880f5f8affcf937d57
+
+ГРАНИЦА
+Полный CI-PASS не заявлен: единственный residual — Linux namespace positive B.
+N/A не PASS. Production activation не выполнялась; authority не выдана (active=[],
+list остаётся quarantined). CI-лог получен через gh (аккаунт mak777uh) 03.12.2026;
+локальный Windows selftest и clean-clone W18 зафиксированы отдельными артефактами
+и этим CI-прогоном не заменяются и не противоречат ему.

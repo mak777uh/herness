@@ -932,7 +932,7 @@
    "status": "closed",
    "claim": "C-0364",
    "conclusion": "research/outputs/LIST-DETERMINISM-LIMIT-REMAINDER-R1-CLOSURE.txt",
-   "note": "Baseline e233dad; refs search NOT PROVIDED (rc=2); runtime list читает до 200 до сортировки и не сообщает remainder. До implementation получен semantic RED: Windows/WSL Rust 8 tests, 3 passed/5 failed; Python 8 checks, 1 passed/7 failed. Prereg, suites, manifest 88 Python + 4 Rust и RED evidence зафиксированы отдельным baseline commit. Runtime candidate 3630801: bounded deterministic list 8/8 Windows/POSIX; frozen registry correction вынесена в E-0090. Closure C-0364 03.12.2026: independent review PASS, 0 блокирующих findings; regression после E-0090 state — WSL полный 211/0, Windows lib-scope 165 passed / 3 platform (детерминизм повтором), gates auto 31/33 + 2 N/A, W18 clean-clone 14/14, selftest 85 ok + 3 Linux N/A. Полный CI-PASS не заявлен; пуш не выполнялся.",
+   "note": "Baseline e233dad; refs search NOT PROVIDED (rc=2); runtime list читает до 200 до сортировки и не сообщает remainder. До implementation получен semantic RED: Windows/WSL Rust 8 tests, 3 passed/5 failed; Python 8 checks, 1 passed/7 failed. Prereg, suites, manifest 88 Python + 4 Rust и RED evidence зафиксированы отдельным baseline commit. Runtime candidate 3630801: bounded deterministic list 8/8 Windows/POSIX; frozen registry correction вынесена в E-0090. Closure C-0364 03.12.2026: independent review PASS, 0 блокирующих findings; regression после E-0090 state — WSL полный 211/0, Windows lib-scope 165 passed / 3 platform (детерминизм повтором), gates auto 31/33 + 2 N/A, W18 clean-clone 14/14, selftest 85 ok + 3 Linux N/A. Пуш 03.12: e77eb31 + 023487b в origin/main; CI run 46984351030 — пять jobs success, единственный failed suite прежний test_bridge_net_namespace.py positive B; полный CI-PASS не заявлен.",
    "updated": "2026-12-03"
   },
   {
@@ -943,7 +943,7 @@
    "status": "closed",
    "claim": "C-0364",
    "conclusion": "research/outputs/LIST-DETERMINISM-LIMIT-REMAINDER-R1-CLOSURE.txt",
-   "note": "Baseline 3630801; refs search NOT PROVIDED (rc=2); baseline RED: 40 registry checks/5 failures и list contract 4/8 на Windows/POSIX. Candidate: seq=10 quarantined description v4, strict resolver/preflight, focused registry 40/40 и list contract 8/8; genesis 0afc75ec… и prefix 70a85691… сохранены, list quarantined, active=[]. Closure C-0364 03.12.2026: W18/gates/selftest/review выполнены — gates auto 31/33 + 2 N/A, W18 clean-clone 14/14, independent review PASS (append-only overlay: prefix seq=0..9 byte-exact, description-only seq=10, authority не выдана, active=[]). Полный CI-PASS не заявлен; пуш не выполнялся.",
+   "note": "Baseline 3630801; refs search NOT PROVIDED (rc=2); baseline RED: 40 registry checks/5 failures и list contract 4/8 на Windows/POSIX. Candidate: seq=10 quarantined description v4, strict resolver/preflight, focused registry 40/40 и list contract 8/8; genesis 0afc75ec… и prefix 70a85691… сохранены, list quarantined, active=[]. Closure C-0364 03.12.2026: W18/gates/selftest/review выполнены — gates auto 31/33 + 2 N/A, W18 clean-clone 14/14, independent review PASS (append-only overlay: prefix seq=0..9 byte-exact, description-only seq=10, authority не выдана, active=[]). Пуш 03.12: e77eb31 + 023487b в origin/main; CI run 46984351030 — пять jobs success, единственный failed suite прежний test_bridge_net_namespace.py positive B; полный CI-PASS не заявлен.",
    "updated": "2026-12-03"
   },
   {
@@ -954,7 +954,7 @@
    "status": "closed",
    "claim": "C-0364",
    "conclusion": "research/outputs/LIST-DETERMINISM-LIMIT-REMAINDER-R1-CLOSURE.txt",
-   "note": "Baseline 3630801; refs search NOT PROVIDED (rc=2); W03 R09 RED 8/9 Windows/POSIX из-за pre-E-0089 loopmod hash. Candidate разрешает только sealed E-0090 successor 9b1dc65e… для loopmod.rs; W03 9/9 Windows/POSIX, W18 development 14/14. Исторические E-0070/E-0072 не переписаны. Closure C-0364 03.12.2026: включён в общий closure, independent review PASS (sealed baseline и successor hashes неизменны, Review3 9/9). Полный CI-PASS не заявлен; пуш не выполнялся.",
+   "note": "Baseline 3630801; refs search NOT PROVIDED (rc=2); W03 R09 RED 8/9 Windows/POSIX из-за pre-E-0089 loopmod hash. Candidate разрешает только sealed E-0090 successor 9b1dc65e… для loopmod.rs; W03 9/9 Windows/POSIX, W18 development 14/14. Исторические E-0070/E-0072 не переписаны. Closure C-0364 03.12.2026: включён в общий closure, independent review PASS (sealed baseline и successor hashes неизменны, Review3 9/9). Пуш 03.12: e77eb31 + 023487b в origin/main; CI run 46984351030 — пять jobs success, единственный failed suite прежний test_bridge_net_namespace.py positive B; полный CI-PASS не заявлен.",
    "updated": "2026-12-03"
   }
  ]
