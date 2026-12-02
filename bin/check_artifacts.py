@@ -7,6 +7,11 @@
 
 Читает строку из CLAIMS.md, берёт колонку «артефакт» (файл или каталог прогона) и колонку
 «ожидание» (регулярное выражение), ищет ожидание в свидетельстве. Выход 1, если не нашлось.
+
+E-0092 (принцип 5 marfagenez): claim с артефактом-закрытием (имя файла содержит CLOSURE)
+и датой не раньше CUTOVER обязан иметь в свидетельстве секцию границы — строку,
+начинающуюся с «что это не доказывает» или «граница/границы». История не переписывается:
+claims, закрытые раньше CUTOVER, остаются валидны без секции.
 """
 
 from __future__ import annotations
@@ -17,6 +22,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CLAIMS = ROOT / "CLAIMS.md"
+CUTOVER = (2026, 12, 3)
+BOUNDARY_RE = re.compile(r"(?im)^\s*(?:#+\s*)?(что это не доказывает|границ[аы])(?![а-яё])")
 
 
 def row(claim_id: str) -> dict | None:
@@ -26,7 +33,12 @@ def row(claim_id: str) -> dict | None:
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         if len(cells) < 6:
             return None
-        return {"id": cells[0], "artifact": cells[4], "expect": cells[6].strip("`") if len(cells) > 6 else ""}
+        return {
+            "id": cells[0],
+            "artifact": cells[4],
+            "date": cells[5] if len(cells) > 5 else "",
+            "expect": cells[6].strip("`") if len(cells) > 6 else "",
+        }
     return None
 
 
@@ -42,6 +54,35 @@ def evidence_text(artifact: str) -> str:
                 if path.is_file() and path.suffix in {".txt", ".jsonl", ".json", ".md", ".log", ".sql"}:
                     chunks.append(path.read_text(encoding="utf-8", errors="replace"))
     return "\n".join(chunks)
+
+
+def is_closure(artifact: str) -> bool:
+    """Артефакт-закрытие: хотя бы одна часть колонки содержит CLOSURE в имени."""
+    return any("CLOSURE" in part for part in re.split(r"[,;]\s*", artifact))
+
+
+def date_tuple(date: str) -> tuple[int, int, int] | None:
+    """Дата CLAIMS в формате DD.MM.YYYY → (год, месяц, день); иначе None."""
+    parts = date.strip().split(".")
+    if len(parts) != 3:
+        return None
+    try:
+        day, month, year = (int(part) for part in parts)
+    except ValueError:
+        return None
+    return (year, month, day)
+
+
+def boundary_required(claim: dict) -> bool:
+    """Граница обязательна для closure-claim'ов, закрытых не раньше CUTOVER.
+
+    Дата, которую не удалось разобрать, не доказывает старину — требование
+    применяется (fail-closed); строки, закрытые раньше CUTOVER, остаются валидны.
+    """
+    if not is_closure(claim["artifact"]):
+        return False
+    parsed = date_tuple(claim.get("date", ""))
+    return parsed is None or parsed >= CUTOVER
 
 
 def main(argv: list[str]) -> int:
@@ -61,11 +102,16 @@ def main(argv: list[str]) -> int:
     if not text:
         print(f"{claim['id']}: свидетельство не найдено ({claim['artifact']})", file=sys.stderr)
         return 1
-    if re.search(pattern, text, re.IGNORECASE):
-        print(f"{claim['id']}: ожидание {pattern!r} найдено в свидетельстве")
-        return 0
-    print(f"{claim['id']}: ожидание {pattern!r} НЕ найдено в свидетельстве", file=sys.stderr)
-    return 1
+    if not re.search(pattern, text, re.IGNORECASE):
+        print(f"{claim['id']}: ожидание {pattern!r} НЕ найдено в свидетельстве", file=sys.stderr)
+        return 1
+    if boundary_required(claim) and not BOUNDARY_RE.search(text):
+        print(f"{claim['id']}: closure-артефакт без секции границы — нужна строка, начинающаяся "
+              f"с «что это не доказывает» или «граница/границы» (claims с датой не раньше 03.12.2026)",
+              file=sys.stderr)
+        return 1
+    print(f"{claim['id']}: ожидание {pattern!r} найдено в свидетельстве")
+    return 0
 
 
 if __name__ == "__main__":

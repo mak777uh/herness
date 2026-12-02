@@ -956,6 +956,15 @@
    "conclusion": "research/outputs/LIST-DETERMINISM-LIMIT-REMAINDER-R1-CLOSURE.txt",
    "note": "Baseline 3630801; refs search NOT PROVIDED (rc=2); W03 R09 RED 8/9 Windows/POSIX из-за pre-E-0089 loopmod hash. Candidate разрешает только sealed E-0090 successor 9b1dc65e… для loopmod.rs; W03 9/9 Windows/POSIX, W18 development 14/14. Исторические E-0070/E-0072 не переписаны. Closure C-0364 03.12.2026: включён в общий closure, independent review PASS (sealed baseline и successor hashes неизменны, Review3 9/9). Пуш 03.12: e77eb31 + 023487b в origin/main; CI run 46984351030 — пять jobs success, единственный failed suite прежний test_bridge_net_namespace.py positive B; полный CI-PASS не заявлен.",
    "updated": "2026-12-03"
+  },
+  {
+   "id": "E-0092",
+   "title": "CLOSURE-BOUNDARY-REQUIRED-R1: обязательная секция границы в closure-артефактах новых claims",
+   "hypothesis": "Правило в check_artifacts — closure-claim (артефакт содержит CLOSURE) с датой не раньше 03.12.2026 обязан иметь в свидетельстве строку-маркер границы («что это не доказывает»/«граница/границы») — закроет пропуск границы без переписывания истории: старые closure и обычные claims остаются валидны, новые closure без границы отвергаются.",
+   "prereg": "lab/prereg/CLOSURE-BOUNDARY-REQUIRED-R1.json",
+   "status": "open",
+   "note": "Baseline 23b98b2; refs search NOT PROVIDED (rc=2); до implementation получен RED: Python 8 checks, 6 passed/2 failed (негативные контроли: closure без границы не отвергается, отказ не называет границу), rc=1 на Windows и POSIX. C-0364 — единственный claim, подпадающий под cutover 03.12.2026; его артефакт секцию границы имеет.",
+   "updated": "2026-12-03"
   }
  ]
 }
