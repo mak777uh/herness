@@ -1,0 +1,11 @@
+[FAIL] инструмент bin/enforcement_matrix.py существует; запечатанная матрица полна (ImportError: cannot import name 'enforcement_matrix' from 'bin' (unknown location))
+[FAIL] чистая матрица: rc=0, 11 лимитов, статусы 2/5/4, declarative перечислены (AttributeError: 'NoneType' object has no attribute 'run_audit')
+[FAIL] дрейф значения карточки → rc=1 (line_count) (AttributeError: 'NoneType' object has no attribute 'run_audit')
+[FAIL] дрейф константы runtime → rc=1 (MAX_LINES) (AttributeError: 'NoneType' object has no attribute 'run_audit')
+[FAIL] расхождение привязки карточка↔runtime → rc=1 (OUTPUT_BYTES) (AttributeError: 'NoneType' object has no attribute 'run_audit')
+[FAIL] потолок: memory_bytes < MAX_HASH_BYTES → rc=1 (AttributeError: 'NoneType' object has no attribute 'run_audit')
+[FAIL] неизвестный и отсутствующий лимит → rc=1 (fail-closed) (AttributeError: 'NoneType' object has no attribute 'run_audit')
+[FAIL] негативный контроль исчез из runtime → rc=1 (AttributeError: 'NoneType' object has no attribute 'run_audit')
+[FAIL] wall_ms вне allowlist → rc=1; allowlist не красит (AttributeError: 'NoneType' object has no attribute 'run_audit')
+[FAIL] живое дерево не мутируется; dirt-контроль; отчёт только --write (AttributeError: 'NoneType' object has no attribute 'run_audit')
+проверок: 10; провалов: 10

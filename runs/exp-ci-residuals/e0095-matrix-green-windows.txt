@@ -1,0 +1,11 @@
+[ok] инструмент существует; 11 лимитов, разбиение {'enforced_runtime': 2, 'enforced_construction': 5, 'declarative': 4} без пересечений; констант runtime 6
+[ok] чистая матрица rc=0, строк лимитов 11, проблем 0
+[ok] дрейф карточки line_count → rc=1
+[ok] дрейф runtime MAX_LINES → rc=1
+[ok] привязка output_bytes↔OUTPUT_BYTES разошлась → rc=1
+[ok] потолок пробит (memory_bytes 1 MiB < 8 MiB) → rc=1
+[ok] неизвестный лимит rc=1, отсутствующий rc=1
+[ok] негативный контроль удалён из head.rs → rc=1
+[ok] подделка wall_ms в timeout_shim.py → rc=1; без неё rc=0
+[ok] дерево не мутируется; dirt: чистое None/грязное True; грязная инструментация → VOID rc=2; отчёт без --write: не пишется
+проверок: 10; провалов: 0
