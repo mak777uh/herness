@@ -1006,18 +1006,22 @@
    "title": "ACTIVATION-CLAIM-GUARD-R1: механический consumer матрицы enforcement — activation-утверждения, цитирующие declarative лимиты как принуждаемые, краснеют",
    "hypothesis": "Guard требует зелёной матрицы E-0095, покрытия матрицей каждого активного инструмента и краснеет на declarative-как-prinуждаемый в activation-поверхностях реестра (state/events/production admission); честная формулировка не краснит; битый state и грязная инструментация — fail-closed/VOID.",
    "prereg": "lab/prereg/ACTIVATION-CLAIM-GUARD-R1.json",
-   "status": "open",
-   "note": "Преемник E-0095 (not_claimed «механический consumer для activation gate»); EXT-33 критерий: declarative блокирует соответствующий activation claim; реестр сегодня active=[]",
-   "updated": "2026-12-03"
+   "status": "closed",
+   "note": "PASS: механический consumer матрицы E-0095 закрыт; заявленный прогон на чистом HEAD 71cd02b rc=0 «проблем: 0» «активных: 0» «матрица: зелёная»; focused 10/10 Win/POSIX; guard не активирует инструменты и не выдаёт K9_proven. Противоречие prereg устранено sealed correction E-0097.",
+   "updated": "2026-12-03",
+   "claim": "C-0369",
+   "conclusion": "research/outputs/ACTIVATION-CLAIM-GUARD-R1-CLOSURE.txt"
   },
   {
    "id": "E-0097",
    "title": "ACTIVATION-CLAIM-GUARD-R1-MATRIX-ALLOWLIST-CORRECTION: устранение противоречия sealed prereg E-0096 (allowlist матрицы += activation_guard.py)",
    "hypothesis": "Противоречие критерия (11) prereg E-0096 («матрица не меняется») с критерием (1) (SEALED guard'а == классификации матрицы, литеральные токены) устранено отдельной запечатанной correction: wall_ms_allowlist матрицы расширен ровно на activation_guard.py — consumer, цитирующий declarative-токены для полицирования, не заявляющий принуждение; классификация, thresholds, негативные контроли не меняются; suite E-0095 10/10 Win/POSIX сохранён.",
    "prereg": "lab/prereg/ACTIVATION-CLAIM-GUARD-R1-MATRIX-ALLOWLIST-CORRECTION.json",
-   "status": "open",
-   "note": "Обнаружено при реализации E-0096: fake-token скан матрицы красил сам guard (5/10 focused-провалов), guard требует зелёной матрицы — заявленный прогон неустранимо RED без correction. Исходный prereg E-0096 не редактировался (sha aebb129c… сохранён, seal verify ok). Прецедент — E-0067 (W03 metric correction).",
-   "updated": "2026-12-03"
+   "status": "closed",
+   "note": "PASS в составе closure E-0096: исходный prereg E-0096 не редактировался (sha aebb129c… сохранён, seal verify ok); enforcement_matrix.py изменён ровно одним полем wall_ms_allowlist (+ activation_guard.py) и комментарием; suite E-0095 10/10 Win/POSIX сохранён; живая матрица «проблем: 0». Correction запечатана до заявленного прогона.",
+   "updated": "2026-12-03",
+   "claim": "C-0369",
+   "conclusion": "research/outputs/ACTIVATION-CLAIM-GUARD-R1-CLOSURE.txt"
   }
  ]
 }

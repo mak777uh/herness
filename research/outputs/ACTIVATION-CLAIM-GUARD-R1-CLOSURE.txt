@@ -1,0 +1,235 @@
+E-0096 / W12 — ACTIVATION-CLAIM-GUARD-R1 closure
+Дата: 03.12.2026
+Claim: C-0369
+Экспериментальный baseline: d64c47452c5ac9a356ce4742b53d3cedf59fbe1e
+Candidate commit: 71cd02b (запушен в origin/main)
+Sealed prereg: lab/prereg/ACTIVATION-CLAIM-GUARD-R1.json
+  sha256 aebb129c51fe8f41af1e90858a368aca41c92de27d88df78015f3a323f04b330; sidecar совпал.
+Sealed correction: lab/prereg/ACTIVATION-CLAIM-GUARD-R1-MATRIX-ALLOWLIST-CORRECTION.json
+  (E-0097) sha256 026e3cb6e1b350e553903c5a2a669a5d14eb069477c7d23967bbdc1c756365da;
+  sidecar d534a8b6ec98d2e536e3d13359e07044d9306b1e48a4765fd3940d565caf3cb2 совпал.
+
+Вердикт: PASS
+Focused controls: 10/10 Windows и 10/10 POSIX; провалов: 0.
+Independent review: PASS — research/outputs/ACTIVATION-CLAIM-GUARD-R1-FINAL-REVIEW.txt, блокирующих findings 0.
+
+======================================================================
+ЧТО ЗАКРЫТО
+======================================================================
+1. Инструмент bin/activation_guard.py — механический consumer запечатанной
+   матрицы enforcement E-0095 для activation-утверждений: (1) требует зелёной
+   матрицы на audируемом дереве — красная/дрейфующая матрица делает
+   activation-утверждения неоценимыми (guard RED); (2) сверяет SEALED guard'а
+   (declarative [wall_ms, cpu_ms, memory_bytes, max_open_fds],
+   enforced_runtime [max_bytes_read, output_bytes]) с классификацией матрицы
+   при каждом прогоне — дрейф двух печатей RED; (3) каждый инструмент в active
+   реестра обязан быть в covered_tools матрицы (сегодня [head]); (4) скан
+   activation-поверхностей: registry.state.json (reason активных),
+   registry.events.jsonl (события type=active и production admission
+   test_only=false) на declarative-токен + enforcement-глагол (10 запечатанных:
+   принуждается, enforced, гарантируется, гарантирован, исполняется,
+   изолируется, соблюдается, держится, ограничивается, применяется) без
+   honest-маркера (5 запечатанных: declarative, декларатив, не принуждается,
+   не принуждается никаким слоем, блокирует) в том же предложении → RED с
+   цитатой; честная формулировка не краснит.
+2. Fail-closed поведение: битый registry.state.json → rc=1 (не игнорируется);
+   активный инструмент без матрицы → rc=1; грязная инструментация
+   (bin/core/tests/lab) → VOID rc=2 без --allow-dirty (rc=0 с allow_dirty,
+   debug-прогон не заявляется); отчёт research/outputs/activation-guard.txt
+   пишется только --write при rc=0; живое дерево не мутируется; guard не
+   активирует инструменты и не выдаёт K9_proven — active остаётся решением
+   владельца.
+3. Заявленный прогон на чистом HEAD 71cd02b (Windows): rc=0, «проблем: 0»,
+   «активных: 0» (реестр сегодня честно неактивен), «матрица: зелёная»,
+   «событий в журнале: 11; activation-событий: 0»; отчёт
+   research/outputs/activation-guard.txt (4b398048…), артефакт
+   runs/exp-ci-residuals/e0096-claimed-guard.txt (83933bdb…).
+4. Новый suite tests/test_activation_guard.py (ровно 10 checks на
+   disposable-мини-дереве с настоящими registry.state.json,
+   registry.events.jsonl, head.json, head.rs + new_tool.py/tool_card.py/
+   enforcement_matrix.py/activation_guard.py, git init; мутации с
+   восстановлением байтов) зарегистрирован в manifest: 93 Python + 4 Rust;
+   в CI на candidate — зелёный (10/10 checks rc=0).
+5. Sealed correction E-0097 (ACTIVATION-CLAIM-GUARD-R1-MATRIX-ALLOWLIST-
+   CORRECTION): внутреннее противоречие prereg E-0096 устранено отдельной
+   запечатанной поправкой — wall_ms_allowlist матрицы расширен ровно на
+   activation_guard.py; исходный prereg не редактировался (aebb129c…);
+   классификация/лимиты/контроли матрицы не тронуты; suite E-0095 10/10
+   Win/POSIX сохранён (побайтовое совпадение вывода с эталоном E-0095);
+   lab validate 97/7, prereg 86/86.
+6. hs.py и существующие гейты не менялись (hs.py 3b9d5b8f… = baseline);
+   карточка head.json (361ad2ec…), head.rs (3867229b…), registry.state.json
+   (d486f426…), registry.events.jsonl (cd8bb988…) не менялись; sealed
+   history, thresholds, corpora не тронуты.
+
+======================================================================
+POST-RED ПРАВКИ (раскрыты до заявленного прогона)
+======================================================================
+1. Инструмент: load_matrix переведён с importlib exec_module на compile+exec
+   с подстановкой __file__ — SourceFileLoader писал bin/__pycache__ в
+   audируемое дерево и сам делал его грязным (dirt-контроль ловил собственный
+   байткод; чистый прогон VOID rc=2, первый focused green 5/10 провалов на
+   обеих поверхностях). Правка усиливающая: dirt-контроль перестал
+   самогенерировать грязь. Suite не менялся (sha d201bb27… = RED-версия),
+   sensitivity не переписана. Прецедент — E-0093/E-0094/E-0095.
+2. Sealed correction E-0097 (противоречие sealed prereg, не дефект кода):
+   критерий (11) prereg («матрица E-0095 не меняется») несовместим с
+   критерием (1) (SEALED guard'а == классификации матрицы, литеральные
+   токены): fake-token скан матрицы необходимо красит любой bin/*.py,
+   цитирующий wall_ms/cpu_ms/max_open_fds вне allowlist — включая сам
+   consumer. Без поправки guard требует зелёной матрицы, матрица красна на
+   guard'е — заявленный прогон неустранимо RED. Correction (прецедент
+   E-0067): wall_ms_allowlist += activation_guard.py, ровно одно поле SEALED
+   + комментарий; исходный prereg не редактировался (sha aebb129c… совпал,
+   seal verify ok); suite E-0095 10/10 Win/POSIX после поправки
+   (негативный контроль timeout_shim жив); живая матрица «проблем: 0».
+   Раскрыто в FINAL-REVIEW (пункт 4) и здесь; альтернативы (guard без
+   литеральных токенов — тавтологичная печать; обфускация конкатенацией —
+   обман сканера) отвергнуты.
+3. Платформенная находка (не код): первый регресс-прогон suite E-0095 на
+   Windows упал на cleanup TemporaryDirectory (WinError 32 — файл занят,
+   AV/индексатор; все 10 checks отработали, печать результатов после
+   cleanup не дошла) — транзиентный лок, прецедент W11-WIN-CLEANUP-RETRY-R1;
+   ретрай 10/10 rc=0, вывод побайтово совпал с эталоном E-0095
+   (aedb19ab…). Первичный traceback сохранён в журнале моста
+   (out/2468-e0096-green2.out), артефакт перезаписан ретраем. POSIX-регресс
+   с первого прогона 10/10 (7a946b1b…).
+4. Первый focused-green прогон (до правок 1–2, 5/10 провалов на обеих
+   поверхностях) перезаписан ретраем; первичный вывод сохранён в журнале
+   моста (out/2466-e0096-green.out). Раскрыто в arms A correction E-0097.
+
+======================================================================
+ЧТО ЭТО НЕ ДОКАЗЫВАЕТ (ГРАНИЦА)
+======================================================================
+1. Guard не активирует инструменты и не заменяет owner-решение об активации:
+   active остаётся пустым, K9_proven не выдаётся; guard только блокирует
+   утверждения.
+2. Guard не проверяет истинность enforcement-runtime лимитов — это матрица
+   E-0095 с её негативными контролями; guard только потребляет её результат.
+3. Скан текстов — по запечатанным глаголам/маркерам в пределах предложения:
+   парафразы вне словаря не ловятся (честный пробел, не заявление о понимании
+   языка).
+4. Покрыты только инструменты из covered_tools (head); активация list или
+   других инструментов без отдельной матрицы останется RED до будущего
+   среза.
+5. CLAIMS.md и проза документов guard'ом не сканируются: activation-
+   поверхности определены структурно (registry.state.json,
+   registry.events.jsonl, admission).
+6. Allowlist-механизм матрицы остаётся ручным списком: каждый новый файл-
+   исключение требует отдельной запечатанной correction с обоснованием.
+7. N/A не PASS; полный CI-PASS не заявлен: единственный failed suite CI —
+   test_bridge_net_namespace.py positive B (12/1, /v1/net 503 вместо 200) —
+   зарегистрированный residual C-0358, не связанный с этим срезом.
+8. POSIX-поверхность машины владельца без `python` (только python3):
+   verify/audit каноничны на Windows; CI-контейнер не затронут.
+
+======================================================================
+КРИТЕРИИ И РЕЗУЛЬТАТЫ
+======================================================================
+Baseline RED до кода (сохранён, не переписан):
+- red-python: runs/exp-ci-residuals/e0096-guard-red-python.txt
+  sha256 69cb3c3e79b129849300bd001f5449ec360f1e6303ef4d0c00995ac8654ba0b0
+  (10 checks, 10 failed, rc=1; Windows python)
+- red-posix: runs/exp-ci-residuals/e0096-guard-red-posix.txt
+  sha256 f81f7cd7fe59baba82780f430019e38d78ec876b085323015eb5e199fd366858
+  (10 checks, 10 failed, rc=1; WSL python3)
+- Падал весь suite: инструмента не было (AttributeError: 'NoneType' object
+  has no attribute 'run_audit').
+Focused green (candidate 71cd02b):
+- Windows: 10/10, rc=0 (e0096-guard-green-windows.txt, f9aac403…)
+- POSIX: 10/10, rc=0 (e0096-guard-green-posix.txt, 7202e963…)
+- Регресс suite E-0095 после correction: Windows 10/10
+  (e0096-matrix-regress-windows.txt, aedb19ab… — побайтово = эталон E-0095),
+  POSIX 10/10 (e0096-matrix-regress-posix.txt, 7a946b1b…)
+Заявленный прогон (чистый HEAD 71cd02b, Windows):
+- rc=0, «проблем: 0», «активных: 0», «матрица: зелёная»
+- отчёт research/outputs/activation-guard.txt (4b398048…), артефакт
+  runs/exp-ci-residuals/e0096-claimed-guard.txt (83933bdb…)
+- seal verify-all: 74/0 (e0096-correction-seals.txt, 01e5f44d…)
+Инструментальный батч candidate:
+- gates --profile auto Windows: 32/34 evaluated, 2 N/A, rc=0
+  (e0096-gates-candidate-windows.txt, 1d47704e…)
+- gates --profile auto POSIX: 31/34 evaluated, 3 N/A (платформенный:
+  утверждения-проверка требует `python`), rc=0
+  (e0096-gates-candidate-posix.txt, 025a6b53…)
+- verify_claims --fast (Windows): 329 утверждений, 0 провалено, rc=0
+  (e0096-verify-fast-candidate.txt, 7db7335f…)
+- coverage.py: 361/361 closed, strict 210/358 ANCHORED_WEAK
+  (e0096-coverage-candidate.txt, ccd33bb2…)
+- audit.py (Windows): rc=0, FAIL-секция «- нет»
+  (e0096-audit-candidate-windows.txt, 5a00fe0c…)
+- lab.py validate: 96 экспериментов на батче (e0096-lab-candidate.txt,
+  b5e71d09…), 97 после регистрации E-0097 (e0096-correction-lab.txt,
+  9da70344…), 7 следующих гипотез, rc=0
+- prereg.py: 85/85 на батче (e0096-prereg-candidate.txt, 977173882e…),
+  86/86 после correction (e0096-correction-prereg.txt, c4166501…), rc=0
+- live_numbers: 0 проблем, rc=0 (e0096-live-numbers-candidate.txt,
+  54bf8992…; claims 361, manifest 93, seals 73 на батче; 74 после sidecar
+  correction)
+- test_manifest.py --check: 93 Python + 4 Rust, rc=0 (обе поверхности)
+
+======================================================================
+ФАКТИЧЕСКИЙ CI CANDIDATE
+======================================================================
+Run 47195383778 на 71cd02b: completed/failure — пять jobs: четыре success
+(плагин HSJ2, Rust-тесты ядра, утверждения и их ожидания, допуск и
+test-only репетиция) + гейты (профиль auto) success; единственный failed
+job — «негативные тесты инструмента» (Selftest): test_activation_guard.py
+в CI 10/10 checks rc=0, test_enforcement_matrix.py в CI 10/10 checks rc=0;
+единственный failed suite — прежний test_bridge_net_namespace.py positive B
+(12/1, /v1/net 503 вместо 200, подставной net.py не исполнился; C/D
+fail-closed прошли) — тот же residual, что у baseline d64c474, candidate
+463d999 и всех closure E-0095 с C-0358. Новых дефектов CI не вскрыл.
+Полный CI-PASS не заявлен.
+Raw failed log: runs/exp-ci-residuals/e0096-candidate-71cd02b-ci-failed.log
+  sha256 f761addbc1b8421296e82abda75435bf6614b7a73cb91a49c5d69a0332c89336
+
+======================================================================
+CLOSURE CHECKS (дерево с C-0369, до closure-коммита)
+======================================================================
+- check_artifacts C-0369: ожидание '(?s)Вердикт: PASS.*Focused controls:
+  10/10 Windows и 10/10 POSIX.*Independent review: PASS' найдено, rc=0
+  (секция «ЧТО ЭТО НЕ ДОКАЗЫВАЕТ (ГРАНИЦА)» присутствует)
+- verify_claims --fast: 330 утверждений, 0 провалено, rc=0 (claims 362)
+- live_numbers --fix: claims 361 -> 362; readme_numbers --fix: блок чисел
+  обновлён
+- gates --profile auto: 32/34 evaluated, 2 N/A, rc=0 (Windows)
+- coverage.py: 362/362 closed, strict 211/359 ANCHORED_WEAK
+- audit.py: FAIL-секция «- нет» (Windows)
+- lab.py validate: 97 экспериментов, 7 следующих гипотез, rc=0
+- prereg.py: 86/86 sensitivity, rc=0
+- test_manifest.py --check: 93 Python + 4 Rust, rc=0
+
+======================================================================
+ФИНАЛЬНЫЕ RAW SHA-256
+======================================================================
+bin/activation_guard.py
+  71e2974f5a791e9da3d63f66cc35b0a3e8c96b1dada04fff177334c47ec0bf7c
+bin/enforcement_matrix.py (после correction E-0097)
+  ec341594b7a197e10caa1204054fb0dfd499e159294b893d94c74cf982eb215f
+tests/test_activation_guard.py
+  d201bb2746169405fa5b1b58057ab84409c9ac704de64786f7265b3d22fac3ed
+lab/prereg/ACTIVATION-CLAIM-GUARD-R1.json
+  aebb129c51fe8f41af1e90858a368aca41c92de27d88df78015f3a323f04b330
+lab/prereg/ACTIVATION-CLAIM-GUARD-R1-MATRIX-ALLOWLIST-CORRECTION.json
+  026e3cb6e1b350e553903c5a2a669a5d14eb069477c7d23967bbdc1c756365da
+research/outputs/activation-guard.txt
+  4b398048a5803dd1664b6c7c86bea6d94893320cc9c1feb12a0ef3fdec70c88f
+runs/exp-ci-residuals/e0096-guard-red-python.txt
+  69cb3c3e79b129849300bd001f5449ec360f1e6303ef4d0c00995ac8654ba0b0
+runs/exp-ci-residuals/e0096-guard-red-posix.txt
+  f81f7cd7fe59baba82780f430019e38d78ec876b085323015eb5e199fd366858
+runs/exp-ci-residuals/e0096-guard-green-windows.txt
+  f9aac4031107a054d1c79b3b9a3faf504c9cb4a73f4a0dd22117543e41b77eb7
+runs/exp-ci-residuals/e0096-guard-green-posix.txt
+  7202e963be137b096fd1641d896928fbb1dfbcad00be295a452f35d726a2535d
+runs/exp-ci-residuals/e0096-claimed-guard.txt
+  83933bdb67bc0ea9109fa8ff321cac378de26dadb7a7160cd450d1f8db852ece
+runs/exp-ci-residuals/e0096-verify-fast-candidate.txt
+  7db7335fd7a4b3b6ec024edea81062c327950aa8d97e6530eb5031f5b46f5596
+runs/exp-ci-residuals/e0096-gates-candidate-windows.txt
+  1d47704e0c4d8a22a405806fd63b40375835ad8c17386cd477c0a588e1ec21f5
+runs/exp-ci-residuals/e0096-audit-candidate-windows.txt
+  5a00fe0c63cacafdc721306b46217cb16e096d517550ba273c7e72a147bb5597
+runs/exp-ci-residuals/e0096-candidate-71cd02b-ci-failed.log
+  f761addbc1b8421296e82abda75435bf6614b7a73cb91a49c5d69a0332c89336

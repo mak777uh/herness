@@ -1,0 +1,1 @@
+C-0369: ожидание '(?s)Вердикт: PASS.*Focused controls: 10/10 Windows и 10/10 POSIX.*Independent review: PASS' найдено в свидетельстве

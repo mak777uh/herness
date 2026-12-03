@@ -1,0 +1,6 @@
+дерево: claims 362, policy_rules 23, experiments 97, hypotheses 7, prereg 86, seals 74, failures 87, gates 34, probes 35, manifest_python 93, manifest_rust 4, claims_audit 128 слабых из 362
+исправлено: README.md: 361 утверждений -> 362
+исправлено: README.md: 128 слабых из 361 -> 128 слабых из 362
+исправлений: 2
+дерево: claims 362, policy_rules 23, experiments 97, hypotheses 7, prereg 86, seals 74, failures 87, gates 34, probes 35, manifest_python 93, manifest_rust 4, claims_audit 128 слабых из 362
+проблем: 0

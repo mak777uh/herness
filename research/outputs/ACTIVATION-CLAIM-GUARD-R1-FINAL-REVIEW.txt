@@ -1,0 +1,151 @@
+E-0096 — независимый read-only review (ACTIVATION-CLAIM-GUARD-R1)
+Дата: 03.12.2026
+Baseline: d64c47452c5ac9a356ce4742b53d3cedf59fbe1e
+HEAD на момент review: 71cd02b (candidate; origin/main = 71cd02b, запушен)
+Sealed prereg: lab/prereg/ACTIVATION-CLAIM-GUARD-R1.json
+  sha256 aebb129c51fe8f41af1e90858a368aca41c92de27d88df78015f3a323f04b330; sidecar совпал.
+Sealed correction: lab/prereg/ACTIVATION-CLAIM-GUARD-R1-MATRIX-ALLOWLIST-CORRECTION.json
+  sha256 026e3cb6e1b350e553903c5a2a669a5d14eb069477c7d23967bbdc1c756365da; sidecar совпал.
+
+Вердикт: PASS
+Блокирующих находок: 0.
+
+ПРОВЕРЕНО
+1. Sealed baseline не переписан: prereg baseline_sha256 сверен с деревом d64c474 —
+   bin/hs.py 3b9d5b8f…, bin/gate_probe.py fe0bc683…, bin/gate_selfdefense.py
+   726dd35d…, CLAIMS.md 01f321eb…, REQUIREMENTS.md 88df54f7…, README.md 9899d044…
+   (CRLF; git-show LF d37283e6…), lab/registry.json a1745ea4… (до среза),
+   research/outputs/claims-audit.txt 7d42e2bf… (CRLF; LF f09dcff0…),
+   research/claims-coverage.json 39328590…, lab/tools/cards/head.json 361ad2ec…,
+   core-rs/src/head.rs 3867229b…, lab/tools/registry.state.json d486f426…,
+   lab/tools/registry.events.jsonl cd8bb988… — все совпали. Карточка, runtime,
+   реестр инструментов и hs.py срезом не менялись (hs.py 3b9d5b8f… = baseline,
+   критерий (11) в части hs.py/гейтов/sealed history выполнен).
+2. RED сохранён и не переписан: red-python
+   runs/exp-ci-residuals/e0096-guard-red-python.txt 69cb3c3e79b129849300bd001f5449ec360f1e6303ef4d0c00995ac8654ba0b0
+   (10 checks, 10 failed, rc=1; Windows python), red-posix
+   e0096-guard-red-posix.txt f81f7cd7fe59baba82780f430019e38d78ec876b085323015eb5e199fd366858
+   (10 checks, 10 failed, rc=1; WSL python3) — оба артефакта в дереве; до
+   implementation весь suite падал (AttributeError: 'NoneType' object has no
+   attribute 'run_audit' — инструмента не было), ровно как записано в sensitivity
+   prereg. baseline_test_tree: suite d201bb2746169405fa5b1b58057ab84409c9ac704de64786f7265b3d22fac3ed
+   — suite после RED НЕ менялся (сравнение с текущим деревом побайтово).
+3. Post-RED правка инструмента №1 (раскрыта до заявленного прогона; suite не
+   менялся): load_matrix переведён с importlib exec_module на compile+exec с
+   подстановкой __file__. Причина: SourceFileLoader писал bin/__pycache__ в
+   audируемое дерево и сам делал его грязным — dirt-контроль ловил собственный
+   байткод, чистый прогон давал VOID rc=2 (первый focused green: 5/10 провалов
+   на обеих поверхностях, в т.ч. «чистый guard rc=2» и «dirt: чистое
+   '?? bin/__pycache__/'»). Правка усиливающая: dirt-контроль перестал
+   самогенерировать грязь; заявленный прогон на чистом HEAD даёт rc=0 без
+   посторонних артефактов. Suite sha неизменен (d201bb27…), число проверок 10 —
+   sensitivity не переписана. Первичный вывод 5/10 сохранён в журнале моста
+   (out/2466-e0096-green.out); артефакты focused-green перезаписаны ретраем.
+4. Post-RED правка №2 — sealed correction E-0097 (главная находка среза,
+   раскрыта до заявленного прогона): prereg E-0096 содержит внутреннее
+   противоречие — критерий (11) и stopping rule требуют «матрица E-0095 не
+   меняется», но критерий (1) требует SEALED guard'а, в точности равного
+   классификации матрицы (литеральные токены wall_ms/cpu_ms/memory_bytes/
+   max_open_fds), а fake-token скан матрицы необходимо красит любой bin/*.py,
+   цитирующий эти токены вне allowlist («подделка enforcement: activation_guard.py
+   упоминает ['wall_ms', 'cpu_ms', 'max_open_fds'] вне allowlist»). Без поправки
+   guard требует зелёной матрицы, матрица красна на самом guard'е — заявленный
+   прогон неустранимо RED. Устранено отдельной запечатанной correction
+   (прецедент E-0067, W03 metric correction): wall_ms_allowlist матрицы расширен
+   ровно на activation_guard.py — consumer, цитирующий declarative-токены для их
+   полицирования, не заявляющий их принуждение. Проверено по критерию correction:
+   исходный prereg E-0096 не редактировался (sha aebb129c… совпал, seal verify
+   ok); bin/enforcement_matrix.py a6f85f8e… → ec341594…, diff = ровно одно поле
+   SEALED (wall_ms_allowlist: + activation_guard.py) + комментарий; классификация,
+   лимиты, входы, константы, потолок, привязки, негативные контроли, fake_tokens,
+   os_tokens не изменены; suite E-0095 10/10 Windows (e0096-matrix-regress-windows.txt,
+   aedb19ab… — побайтово совпал с эталоном E-0095, детерминизм) и 10/10 POSIX
+   (7a946b1b…), негативный контроль timeout_shim жив; живая матрица «проблем: 0»;
+   correction запечатана (026e3cb6…, sidecar d534a8b6…) до заявленного прогона;
+   E-0097 зарегистрирован в lab/registry.json (lab validate 97/7 rc=0, артефакт
+   e0096-correction-lab.txt 9da70344…); prereg 86/86 rc=0 (e0096-correction-prereg.txt,
+   c4166501…); seal verify-all 74/0 (e0096-correction-seals.txt, 01e5f44d…).
+   Расширение не ослабляет скан: все прочие bin/*.py с fake-токенами по-прежнему
+   краснеют; гейты не тронуты (gates auto на candidate 32/34 + 2 N/A rc=0, как
+   на baseline). Формальное нарушение критерия (11) в части «матрица не меняется»
+   раскрыто здесь и в closure; альтернатива (guard без литеральных токенов или
+   обфускация конкатенацией) ломала бы критерий (1) или честность прибора.
+5. Focused candidate: suite 10/10 Windows (e0096-guard-green-windows.txt,
+   f9aac403…) и 10/10 POSIX (e0096-guard-green-posix.txt, 7202e963…), rc=0;
+   ровно 10 checks, состав совпадает с sensitivity prereg (SEALED полна:
+   declarative 4 == матрице, enforced_runtime 2 == матрице, verbs 10, honest 5,
+   covered [head], states [active]; чистый прогон rc=0 «проблем: 0» «активных: 0»
+   «матрица: зелёная»; дрейф карточки → rc=1; active=[list] → rc=1;
+   active=[head] честно → rc=0 «активных: 1»; «wall_ms принуждается» → rc=1 с
+   цитатой; «wall_ms не принуждается» → rc=0; событие active «memory_bytes
+   гарантируется» → rc=1; production admission непокрытого → rc=1, покрытого
+   честно → rc=0; битый state → rc=1, дерево не мутируется, dirt None/True,
+   VOID rc=2 без --allow-dirty и rc=0 с allow_dirty, отчёт без --write не
+   пишется); py_compile ок (Windows + WSL python3).
+6. Интеграция на candidate 71cd02b: gates --profile auto Windows 32/34 + 2 N/A,
+   rc=0 (e0096-gates-candidate-windows.txt, 1d47704e…); POSIX 31/34 + 3 N/A rc=0
+   (e0096-gates-candidate-posix.txt, 025a6b53…) — платформенный N/A: гейт
+   «утверждения-проверка» требует `python`, которого в WSL нет (python3 only),
+   прецедент MANIFEST-PLATFORM-NA-R1, каноническая поверхность Windows;
+   verify_claims --fast 329/0 rc=0 через Windows python
+   (e0096-verify-fast-candidate.txt, 7db7335f…); coverage 361/361 closed, strict
+   210/358 ANCHORED_WEAK (e0096-coverage-candidate.txt, ccd33bb2…); audit Windows
+   rc=0, FAIL-секция «- нет» (e0096-audit-candidate-windows.txt, 5a00fe0c…);
+   lab validate 96/7 rc=0 на момент батча (e0096-lab-candidate.txt, b5e71d09…),
+   после регистрации E-0097 — 97/7 rc=0 (e0096-correction-lab.txt, 9da70344…);
+   prereg 85/85 rc=0 на момент батча (e0096-prereg-candidate.txt, 977173882e…),
+   после correction — 86/86 rc=0; live_numbers 0 проблем
+   (e0096-live-numbers-candidate.txt, 54bf8992…: claims 361, manifest 93,
+   seals 73 на момент батча; после correction sidecar seals 74, README счётчики
+   печатей не цитирует); test_manifest --check 93 Python + 4 Rust rc=0 (обе
+   поверхности). Гейты не ослаблены: состав 34, auto-профиль 32/34 + 2 N/A —
+   как на baseline d64c474.
+7. Заявленный прогон на чистом HEAD 71cd02b (activation_guard --write, Windows):
+   rc=0, «проблем: 0», «активных: 0», «матрица: зелёная», «событий в журнале:
+   11; activation-событий: 0», «инструментация: чиста», поверхности
+   state/events/production admission перечислены, declarative-токены и honest-
+   формулировки перечислены, «guard не активирует инструменты и не выдаёт
+   K9_proven»; отчёт research/outputs/activation-guard.txt (4b398048…), артефакт
+   runs/exp-ci-residuals/e0096-claimed-guard.txt (83933bdb…). Инструментация на
+   момент прогона чиста (bin/core/tests/lab закоммичены в 71cd02b; проверено
+   git status до прогона); debug-прогоны (--allow-dirty) не заявляются.
+   Критерий (12) prereg выполнен. seal verify-all 74/0.
+8. CI candidate run 47195383778 на 71cd02b: пять jobs — четыре success (плагин
+   HSJ2, Rust-тесты ядра, утверждения и их ожидания, допуск и test-only
+   репетиция) + гейты (профиль auto) success; единственный failed job —
+   «негативные тесты инструмента» (Selftest), в нём test_activation_guard.py
+   10/10 checks rc=0 и test_enforcement_matrix.py 10/10 checks rc=0 — оба новых
+   сьюта зелёные в CI; единственный failed suite — прежний residual
+   test_bridge_net_namespace.py 12/1 rc=1 (positive B: /v1/net 503 вместо 200,
+   подставной net.py не исполнился; C/D fail-closed прошли) — тот же residual
+   с C-0358, что у baseline d64c474, candidate 463d999 и всех closure E-0095.
+   Новых дефектов CI не вскрыл. Raw failed log:
+   runs/exp-ci-residuals/e0096-candidate-71cd02b-ci-failed.log (f761addb…).
+9. Поведение guard'а запечатано и не ослаблено: красная/дрейфующая матрица →
+   RED (activation-утверждения неоценимы); активный инструмент без матрицы →
+   RED; declarative-токен + enforcement-глагол без honest-маркера в предложении
+   → RED с цитатой (state reason, события active, production admission
+   test_only=false); битый registry.state.json → RED (fail-closed); честная
+   формулировка (declarative / не принуждается) не краснит; грязная
+   инструментация → VOID rc=2 без --allow-dirty; отчёт только --write при
+   rc=0; живое дерево не мутируется. Guard не активирует инструменты и не
+   выдаёт K9_proven (not_claimed prereg отражён в отчёте).
+
+НЕБЛОКИРУЮЩИЕ ЗАМЕЧАНИЯ
+1. Скан текстов — по запечатанным глаголам/маркерам в пределах предложения:
+   парафразы вне словаря не ловятся (честный пробел, not_claimed prereg).
+2. Покрыты только инструменты из covered_tools (head); активация list или
+   других инструментов без отдельной матрицы останется RED до будущего среза
+   (not_claimed prereg).
+3. CLAIMS.md и проза документов guard'ом не сканируются: activation-поверхности
+   определены структурно (registry.state.json, registry.events.jsonl,
+   admission) — not_claimed prereg.
+4. Allowlist-механизм матрицы остаётся ручным списком: каждый новый файл-
+   исключение требует отдельной запечатанной correction с обоснованием
+   (stopping rule correction E-0097).
+5. POSIX-поверхность машины владельца без `python` (только python3):
+   verify/audit каноничны на Windows; CI-контейнер имеет python и не затронут.
+6. Первый focused-green прогон (5/10, до двух post-RED правок) перезаписан
+   ретраем; первичный вывод сохранён только в журнале моста
+   (out/2466-e0096-green.out), не отдельным runs-артефактом — раскрыто здесь,
+   в arms A correction E-0097 и в closure.
