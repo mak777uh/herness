@@ -1,0 +1,196 @@
+E-0098 — независимый read-only review (W12-LIST-CARD-MATRIX-R1)
+Дата: 04.12.2026
+Baseline: 186eb66bff54b36318de561b68c295f8decf4941
+HEAD на момент review: 01db7e2 (candidate; origin/main = 01db7e2, запушен)
+Sealed prereg: lab/prereg/W12-LIST-CARD-MATRIX-R1.json
+  sha256 1f5c78bfb7daeb8eadf8a64f7d27a14ba73ad8807c5fae6057c20162a0c887ec; sidecar совпал.
+
+Вердикт: PASS
+Блокирующих находок: 0.
+
+ПРОВЕРЕНО
+1. Sealed baseline не переписан: prereg baseline_sha256 сверен с деревом
+   186eb66 — bin/hs.py 3b9d5b8f…, bin/enforcement_matrix.py ec341594… (до
+   среза), bin/tool_card.py eecb950b…, bin/activation_guard.py 71e2974f…,
+   bin/gate_probe.py fe0bc683…, bin/gate_selfdefense.py 726dd35d…,
+   README.md 3ea95411… (worktree CRLF; git-show LF-вариант
+   95c0648a… — прозаическое примечание prereg о LF-варианте неточно:
+   запечатанный sha фиксирует worktree-байты baseline), REQUIREMENTS.md
+   88df54f7…, tests/test-manifest.json 4dfbbb8a… (до среза),
+   tests/test_head_cards.py b755de5f… (до среза),
+   tests/test_enforcement_matrix.py 59f56870…,
+   tests/test_activation_guard.py d201bb27…, lab/registry.json 82b2e0f2…
+   (до среза), lab/tools/cards/head.json 361ad2ec…, core-rs/src/head.rs
+   3867229b…, core-rs/src/loopmod.rs 9b1dc65e…,
+   lab/tools/registry.state.json d486f426…,
+   lab/tools/registry.events.jsonl cd8bb988…,
+   research/outputs/claims-audit.txt 7d42e2bf… (git-show LF-вариант,
+   прецеденты E-0093/E-0094/E-0095/E-0096), research/claims-coverage.json
+   1ebcb043… — сверка выполнена скриптом правок среза: нетронутые файлы
+   побайтово по worktree, изменённые срезом — по git show 186eb66; все
+   совпали. Карточка list.json, list-секция матрицы и suite E-0098 на
+   baseline не существовали (RED подтверждает CARD+SECTION-ABSENT); hs.py,
+   гейты, thresholds, corpora, sealed history срезом не менялись.
+2. RED сохранён и не переписан: red-python
+   runs/exp-ci-residuals/e0098-list-card-red-python.txt
+   113bdd9872a1166ce4c5b4bb971d2aee464e178b9ca7bf37204d72fa3fb75fc5
+   (10 checks, 10 failed, rc=1; Windows python, полный прогон со второй
+   попытки — транзиентный WinError 32, прецедент W11-WIN-CLEANUP-RETRY-R1),
+   red-posix e0098-list-card-red-posix.txt
+   57bbcf858f8f3b4bf23a9c97e2ad2040290aeff2f66270c3eb4f519348b4af3d
+   (10 checks, 10 failed, rc=1; WSL python3) — оба артефакта в дереве и
+   запечатаны в prereg baseline_red. Метод RED: git-archive-снапшот HEAD
+   186eb66 (байт-идентичен зафиксированному дереву) с единственным
+   добавленным файлом tests/test_list_card_matrix.py — worktree на момент
+   RED уже содержал незакоммиченную candidate-реализацию, снапшот её
+   исключает, инструментация снапшота не менялась. baseline_test_tree:
+   suite 5024da26b1ea00bba3ea366a23f074abe5954634ba226790c3295eaf3d5ae563
+   — финальная редакция suite после RED не менялась (сравнение с текущим
+   деревом побайтово).
+3. Post-RED правка suite (главный урок среза, раскрыта до заявленного
+   прогона; формальное нарушение критерия (1) «suite после RED не
+   меняется» первой редакцией — раскрыто здесь, в prereg iteration_note и
+   в closure): первая редакция suite
+   a3aa88a351686feb06b730b1df611802e9bc01de6dc3670fd22737485d09a7bb уже
+   давала RED 10/10 на обеих поверхностях (первые артефакты
+   red-python dbb3dbea…, red-posix 8f31a351… перезаписаны финальной
+   редакцией, первичный вывод сохранён в журнале моста
+   out/2486-e0098-list-red2.out), но на focused-прогоне живого дерева
+   падала на POSIX 9/10: check 8 (head-only мини-дерево) восстанавливал
+   карточку через unlink+recreate, на DrvFs /mnt/c это меняло mode файла
+   755→644 (shutil.copy копирует с mode 777, git мини-дерева коммитит
+   100755, recreate даёт 644 по umask) — check 10 ловил остаточную
+   « M lab/tools/cards/list.json» при побайтово идентичном контенте
+   (git diff: только old mode 100755 / new mode 100644; диагностика
+   воспроизведена в журнале моста out/2489-e0098-dirt-repro.out и
+   out/2490-e0098-dirt-diag.out: inode сохраняется, blob равен, diff
+   только mode). Фикс: restore через rename (сохраняет inode/mode) —
+   правка усиливающая: check 8 перестал самогенерировать mode-грязь в
+   мини-дереве; финальный focused 10/10 Win/POSIX. RED перегнан финальной
+   редакцией на обеих поверхностях (10/10 FAIL); prereg перепечатан до
+   заявленного прогона (baseline_test_tree 5024da26…, baseline_red
+   113bdd98…/57bbcf85…, iteration_note; sha 1f5c78bf…, sidecar совпал).
+   Windows-поверхность репо не задета (NTFS без exec-бита;
+   core.filemode=false: candidate-коммит записал list.json как 100644,
+   как и CI-checkout).
+4. Карточка запечатана и валидна: lab/tools/cards/list.json 3489 байт,
+   sha256 2cce4b7d33a8851e5a0c122dbd29484243bac9beb42c4b9b51d7ffe15589e661
+   (запечатан в suite check 9 и в prereg), tool-card-v1,
+   kind=directory_read, template dir_list_stream v1, слот path_ref;
+   11 лимитов, выход entries bounded_list max 100 + remainder
+   bounded_int + truncated; effects fs_list root_ref room:input;
+   preconditions path_within_root; postconditions output_truncated_if_more;
+   frame no_side_effects; отказы S6_CLOSURE_BREACH, S13_TOOL_INACTIVE;
+   determinism lexicographic; 4 примера (normal/subdirectory/outside-root/
+   dotdot). bin/tool_card.py --check rc=0 на Windows и POSIX («карточка
+   list полна: замыкание в комнате, отказы из словаря, примеров 4»);
+   provenance-дайджесты сверены инструментом; живая карточка проверена
+   suite check 9 (точные байты + jsonschema Draft202012 + семантика, 0
+   проблем). Генератор карточки в первой попытке падал на dict-литерале
+   true/false (python требует True/False) — исправлено до запечатания,
+   байты карточки не менялись (2cce4b7d…).
+5. Матрица: SEALED-секция list_card добавлена в bin/enforcement_matrix.py
+   (ec341594… → b46abf5b…): card_rel, runtime_rel, card_limits 11,
+   output_bounds entries=100, runtime_consts LIST_LIMIT=100, bindings
+   [(outputs.entries.max, LIST_LIMIT)], классификация 12 позиций без
+   пересечений — enforced_runtime [max_entries] (8 негативных контролов
+   w12_list_*: empty/99/100/101/200/201/permutation/dirs-first в
+   core-rs/src/loopmod.rs, константа LIST_LIMIT=100, const, не pub),
+   enforced_construction [max_bytes_read, max_files, max_depth,
+   max_processes, write_bytes, broker_requests] (строение tool_list_in:
+   без рекурсии/спавна/записи/бриджа), declarative [wall_ms, cpu_ms,
+   memory_bytes, output_bytes, max_open_fds] (не принуждаются,
+   блокируют activation-утверждения через guard E-0096),
+   construction_evidence, LIST_CONST_RE, audit_list() (только при
+   наличии карточки: head-only дерево валидно — контракт suite E-0095),
+   render_list() (секция «карточка list» в отчёт). Секция head побайтово
+   не меняется: suite E-0095 10/10 Win/POSIX, вывод побайтово равен
+   эталонам E-0095/E-0096 (aedb19ab…/7a946b1b…; регресс перегнан в
+   closure-батче, первый Windows-прогон в батче candidate печатал 10/10,
+   но rc=1 из-за транзиентного WinError 32 на cleanup — ретрай по
+   прецеденту W11-WIN-CLEANUP-RETRY-R1).
+6. Focused candidate: suite E-0098 10/10 Windows и 10/10 POSIX (rc=0
+   обе поверхности), ровно 10 checks, состав совпадает с sensitivity
+   prereg: SEALED полна (11 лимитов, разбиение 1/6/5 без пересечений,
+   8 контролей, LIST_LIMIT=100, привязка outputs.entries.max=LIST_LIMIT,
+   карточка в живом дереве); чистая матрица rc=0 «проблем: 0» с
+   list-секцией и статусами 1/6/5; дрейф wall_ms карточки → rc=1; дрейф
+   LIST_LIMIT в loopmod.rs → rc=1; расхождение привязки → rc=1;
+   исчезновение негативного контроля w12_list_101_reports_remainder_one
+   → rc=1; неизвестный (shards) и отсутствующий (wall_ms) лимит → rc=1;
+   head-only мини-дерево rc=0 без list-секции (rename-restore); живая
+   карточка sha256 побайтово + validate 0 проблем; дерево не мутируется,
+   dirt различает чистое/грязное, VOID rc=2 без --allow-dirty, отчёт без
+   --write не пишется, list-секция в отчёте. test_head_cards 17/17
+   Win/POSIX: v1-allowlist ровно {head.json, list.json} (эволюция
+   раскрыта: было len(v1_cards)==1), head остаётся единственной canonical
+   head, substance-проверки (дубликаты, drafts, точные байты head) не
+   тронуты. test_activation_guard 10/10 POSIX; Windows-прогон полный
+   ретраем в closure-батче (первый rc=1 — транзиентный WinError 32 на
+   cleanup после печати 10/10).
+7. Интеграция на candidate 01db7e2: test_manifest --check 94 Python +
+   4 Rust rc=0 (tests/test_list_card_matrix.py добавлен: runner
+   custom-main, minimum_checks 10, алфавитный порядок до
+   test_list_contract.py); gates --profile auto Windows 32/34 + 2 N/A
+   rc=0, POSIX 31/34 + 3 N/A rc=0 (платформенный N/A: в WSL нет `python`,
+   прецедент MANIFEST-PLATFORM-NA-R1, каноническая поверхность Windows);
+   verify_claims --fast 330/0 rc=0; coverage 362/362 closed, strict
+   211/359 ANCHORED_WEAK; audit Windows rc=0, FAIL-секция «- нет»;
+   lab validate 98/7 rc=0; prereg 87/87 rc=0; live_numbers 0 проблем
+   (claims 362, manifest_python 94, seals 75 — README счётчики
+   манифеста/печатей не цитирует, дрейфа нет); W18 development-scope
+   13/14 — check 14 FAIL ровно по контракту: незакоммиченные E-0098-файлы
+   вне W18 scope, чинится candidate-коммитом (маркеры .done остаются вне
+   scope — известная граница, W18 в claim не входит). Гейты не ослаблены:
+   состав 34, auto-профиль 32/34 + 2 N/A на Windows — как на baseline.
+8. Заявленный прогон на чистом HEAD 01db7e2 (Windows): instrumentation
+   чиста (git status bin/core/tests/lab пуст до прогона);
+   bin/enforcement_matrix.py --write rc=0, «проблем: 0», отчёт
+   research/outputs/enforcement-matrix.txt
+   (1588dca718fa4bef4e34ed9a44e5c736ffbf51e32ed453b0e3983b790d1eb303)
+   содержит секцию «карточка list (E-0098)» с разбиением 1/6/5;
+   POSIX-поверхность матрицы rc=0 «проблем: 0»
+   (e0098-claimed-matrix-posix.txt 795087ae…);
+   bin/activation_guard.py --write rc=0, «матрица: зелёная»,
+   «активных: 0», «проблем: 0» (отчёт 2c3dd04d…, артефакт
+   e0098-claimed-guard.txt 169015c0…); seal verify-all 75/0
+   (e0098-claimed-seals.txt 220b552b…). Критерий (12) выполнен;
+   debug-прогоны не заявляются.
+9. CI candidate run 47221633467 на 01db7e2: единственный failed job —
+   «негативные тесты инструмента» (Selftest), в нём test_head_cards.py
+   17/17 rc=0 и test_list_card_matrix.py 10/10 rc=0 — оба сьюта среза
+   зелёные в CI; единственный failed suite — прежний residual
+   test_bridge_net_namespace.py 12/1 rc=1 (positive B: /v1/net 503 —
+   C-0358), тот же residual, что у baseline 186eb66 и всех срезов
+   E-0095..E-0097; новых дефектов CI не вскрыл. Raw failed log:
+   runs/exp-ci-residuals/e0098-candidate-01db7e2-ci-failed.log
+   (29141cb5…). Полный CI-PASS не заявляется.
+10. Поведение запечатано и не ослаблено: секция list аудируется только
+   при наличии карточки (удаление list.json не краснит матрицу — граница
+   запечатана в stopping_rule prereg; наличие карточки запечатано
+   отдельно в suite check 1/9 по живому дереву и точным байтам); каждый
+   дрейф list-секции (карточка/константа/привязка/контроль/неизвестный
+   лимит) → rc=1; head-only дерево остаётся rc=0; карточка не вписана в
+   реестр (list остаётся quarantined, active=[], admission/K9_proven не
+   заявляются); declarative-лимиты list (5, вкл. output_bytes 8000) не
+   принуждаются и блокируют activation-утверждения через guard E-0096.
+
+НЕБЛОКИРУЮЩИЕ ЗАМЕЧАНИЯ
+1. Guard E-0096 covered_tools остаётся [head]: матрица теперь покрывает
+   list, но guard при активации list краснел бы «инструмент без матрицы
+   enforcement» — избыточно строгая (fail-closed) блокировка в безопасную
+   сторону; обновление covered_tools — будущий срез (not_claimed).
+2. Секция list аудируется только при наличии карточки: удаление
+   list.json не краснит матрицу само по себе (наличие запечатано в suite
+   по живому дереву и точным байтам карточки).
+3. Карточка не вписана в реестр инструментов (поле card у list-entry —
+   будущий registry slice); реестр: list=quarantined, active=[].
+4. Первые RED-артефакты первой редакции suite (dbb3dbea…/8f31a351…)
+   перезаписаны финальной редакцией; первичный вывод сохранён только в
+   журнале моста (out/2486-e0098-list-red2.out).
+5. POSIX-поверхность машины владельца без `python` (только python3):
+   verify/audit каноничны на Windows; CI-контейнер имеет python и не
+   затронут.
+6. W18 development-scope 13/14 на незакоммиченном дереве — контракт
+   (check 14); после candidate-коммита вне scope остаются только
+   маркеры .done — W18 в claim C-0370 не входит.

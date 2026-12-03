@@ -1,6 +1,6 @@
 # Activation guard: механический consumer матрицы enforcement (W12, ACTIVATION-CLAIM-GUARD-R1)
 
-дата: 03.12.2026
+дата: 04.12.2026
 источник: C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness
 инструментация: чиста (bin/core/tests/lab закоммичены)
 матрица: зелёная

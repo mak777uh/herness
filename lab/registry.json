@@ -1028,9 +1028,11 @@
    "title": "W12-LIST-CARD-MATRIX-R1: карточка list (tool-card-v1) + секция list_card в матрице enforcement — лимиты list либо принуждаются runtime (LIST_LIMIT + негативные контроли), либо помечены declarative",
    "hypothesis": "Карточка list (tool-card-v1, kind=directory_read) валидна против pinned schema; матрица получает SEALED-секцию list_card: 11 лимитов + выход max_entries классифицируются 1 enforced_runtime (LIST_LIMIT=100, 8 негативных контролов w12_list_*) / 6 enforced_construction / 5 declarative; дрейф/исчезнувший контроль/неизвестный лимит → rc=1; секция head не меняется; head-only дерево остаётся валидным; карточка не активирует list и не вписывается в реестр.",
    "prereg": "lab/prereg/W12-LIST-CARD-MATRIX-R1.json",
-   "status": "open",
-   "note": "Открыт 04.12.2026: RED 10/10 Win/POSIX (CARD+SECTION-ABSENT, артефакты e0098-list-card-red-*.txt); карточка запечатана в suite точными байтами; секция head побайтово не меняется.",
-   "updated": "2026-12-04"
+   "status": "closed",
+   "note": "PASS: карточка list (tool-card-v1, 2cce4b7d…) + секция list_card матрицы enforcement закрыты; классификация 1 enforced_runtime (LIST_LIMIT=100, 8 контролей w12_list_*) / 6 enforced_construction / 5 declarative; секция head побайтово не меняется; head-only дерево валидно; заявленный прогон на чистом HEAD 01db7e2 rc=0 «проблем: 0»; list остаётся quarantined, карточка не в реестре.",
+   "updated": "2026-12-04",
+   "claim": "C-0370",
+   "conclusion": "research/outputs/W12-LIST-CARD-MATRIX-R1-CLOSURE.txt"
   }
  ]
 }

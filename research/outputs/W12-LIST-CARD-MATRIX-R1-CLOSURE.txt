@@ -1,0 +1,125 @@
+E-0098 / W12 — W12-LIST-CARD-MATRIX-R1 closure
+Дата: 04.12.2026
+Claim: C-0370
+Экспериментальный baseline: 186eb66bff54b36318de561b68c295f8decf4941
+Candidate commit: 01db7e2 (запушен в origin/main)
+Sealed prereg: lab/prereg/W12-LIST-CARD-MATRIX-R1.json
+  sha256 1f5c78bfb7daeb8eadf8a64f7d27a14ba73ad8807c5fae6057c20162a0c887ec; sidecar совпал.
+
+Вердикт: PASS
+Focused controls: 10/10 Windows и 10/10 POSIX; провалов: 0.
+Independent review: PASS — research/outputs/W12-LIST-CARD-MATRIX-R1-FINAL-REVIEW.txt, блокирующих findings 0.
+
+======================================================================
+ЧТО ЗАКРЫТО
+======================================================================
+1. Карточка lab/tools/cards/list.json — первый инструмент кроме head с
+   запечатанной карточкой tool-card-v1 (3489 байт, sha256 2cce4b7d…,
+   запечатан в suite и prereg): kind=directory_read, template
+   dir_list_stream v1, 11 лимитов, выход entries bounded_list max 100 +
+   remainder + truncated, effects fs_list root_ref room:input,
+   preconditions path_within_root, postconditions output_truncated_if_more,
+   frame no_side_effects, отказы S6_CLOSURE_BREACH/S13_TOOL_INACTIVE,
+   determinism lexicographic, 4 примера; bin/tool_card.py --check rc=0
+   Windows и POSIX.
+2. Секция list_card в матрице enforcement (bin/enforcement_matrix.py,
+   SEALED, ec341594… → b46abf5b…): 11 лимитов карточки + выход max_entries
+   классифицированы без пересечений — enforced_runtime 1 (max_entries:
+   LIST_LIMIT=100 в core-rs/src/loopmod.rs, 8 негативных контролов
+   w12_list_*: empty/99/100/101/200/201/permutation/dirs-first),
+   enforced_construction 6 (max_bytes_read, max_files, max_depth,
+   max_processes, write_bytes, broker_requests — строение tool_list_in
+   без рекурсии/спавна/записи/бриджа), declarative 5 (wall_ms, cpu_ms,
+   memory_bytes, output_bytes, max_open_fds — не принуждаются, блокируют
+   activation-утверждения через guard E-0096); привязка
+   outputs.entries.max == LIST_LIMIT; каждый дрейф (карточка wall_ms,
+   LIST_LIMIT, привязка, исчезнувший контроль w12_list_101, неизвестный
+   лимит shards, отсутствующий wall_ms) → rc=1; секция head побайтово не
+   меняется (suite E-0095 10/10 Win/POSIX, вывод = эталон E-0095/E-0096);
+   head-only дерево остаётся rc=0 — контракт suite E-0095 сохранён.
+3. test_head_cards эволюционировал раскрыто: v1-карточки ровно
+   {head.json, list.json} (было len(v1_cards)==1), head остаётся
+   единственной canonical head, substance-проверки (дубликаты, drafts,
+   точные байты head) не тронуты; 17/17 Win/POSIX. Манифест 94 Python:
+   tests/test_list_card_matrix.py (runner custom-main, minimum_checks 10).
+4. Метод RED: git-archive-снапшот baseline 186eb66 + единственный файл
+   suite (worktree содержал candidate-реализацию, снапшот байт-идентичен
+   зафиксированному дереву) — 10/10 FAIL на обеих поверхностях,
+   артефакты запечатаны в prereg (red-python 113bdd98…, red-posix
+   57bbcf85…).
+
+======================================================================
+POST-RED ПРАВКИ (раскрыты до заявленного прогона)
+======================================================================
+1. Suite check 8: unlink+recreate → rename-restore. Причина: на DrvFs
+   /mnt/c shutil.copy даёт файлу mode 777 (git мини-дерева коммитит
+   100755), recreate — 644; check 10 ловил остаточную « M list.json» при
+   побайтово идентичном контенте (git diff только mode; диагностика в
+   журнале моста out/2489/out/2490). Правка усиливающая; RED перегнан
+   финальной редакцией suite (5024da26…, 10/10 FAIL Win/POSIX); prereg
+   перепечатан до заявленного прогона с iteration_note (1f5c78bf…).
+   Формальное нарушение критерия (1) «suite после RED не меняется»
+   раскрыто здесь и в review.
+2. Транзиентный WinError 32 (очистка Windows temp) у отдельных прогонов
+   (RED Windows, регресс E-0095 Windows, guard suite Windows) — ретраи
+   до полного прогона (прецедент W11-WIN-CLEANUP-RETRY-R1).
+3. Генератор карточки: первая попытка падала на dict-литерале
+   true/false (python требует True/False) — исправлено до запечатания,
+   байты карточки не менялись (2cce4b7d…).
+
+======================================================================
+ЧТО ЭТО НЕ ДОКАЗЫВАЕТ (ГРАНИЦА)
+======================================================================
+1. Секция list аудируется только при наличии карточки: удаление
+   lab/tools/cards/list.json не краснит матрицу; наличие карточки
+   запечатано отдельно (suite check 1/9 — живое дерево и точные байты).
+2. Карточка не вписана в реестр инструментов (поле card у list-entry —
+   будущий registry slice); list остаётся quarantined, active=[],
+   admission/K9_proven не заявляются.
+3. Declarative-лимиты list (5, вкл. output_bytes 8000) не принуждаются
+   runtime; guard E-0096 блокирует их цитирование как принуждаемых в
+   activation-контексте, но covered_tools guard'а остаётся [head] —
+   активация list краснела бы избыточно (fail-closed); обновление
+   covered_tools — будущий срез.
+4. Скан матрицы — по запечатанным структурам (списки лимитов, константы,
+   контроли, привязки): парафразы и незапечатанные свойства не ловятся.
+5. Полный CI-PASS не заявлен: единственный failed suite — прежний
+   residual test_bridge_net_namespace positive B (C-0358); N/A не PASS.
+6. Windows directory durability, Lean↔Rust equivalence и карточки
+   остальных инструментов — вне среза.
+
+======================================================================
+КРИТЕРИИ И РЕЗУЛЬТАТЫ
+======================================================================
+Baseline RED до кода (сохранён, не переписан): red-python
+e0098-list-card-red-python.txt 113bdd98… (10/10 FAIL, rc=1, Windows,
+ретрай после WinError 32), red-posix e0098-list-card-red-posix.txt
+57bbcf85… (10/10 FAIL, rc=1, WSL python3); метод — git-archive-снапшот
+186eb66 + единственный файл suite; suite финальный 5024da26… после RED
+не менялся.
+Focused green (candidate 01db7e2): suite E-0098 10/10 Win/POSIX rc=0;
+test_head_cards 17/17 Win/POSIX; suite E-0095 регресс 10/10 Win/POSIX,
+вывод побайтово = эталон E-0095/E-0096; test_activation_guard 10/10
+POSIX и 10/10 Windows ретраем (WinError 32 cleanup).
+Заявленный прогон (чистый HEAD 01db7e2, Windows): enforcement_matrix
+--write rc=0 «проблем: 0», отчёт 1588dca7… с list-секцией 1/6/5;
+activation_guard --write rc=0 «матрица: зелёная» «активных: 0»
+(2c3dd04d…); POSIX-матрица rc=0 «проблем: 0»; seal verify-all 75/0.
+Инструментальный батч candidate: manifest 94 Python + 4 Rust; gates auto
+Windows 32/34 + 2 N/A, POSIX 31/34 + 3 N/A (платформенный); verify --fast
+330/0; coverage 362/362 strict 211/359 ANCHORED_WEAK; audit FAIL «- нет»;
+lab 98/7; prereg 87/87; live_numbers 0 проблем (claims 362, seals 75);
+W18 dev-scope 13/14 (контракт: незакоммиченные файлы, чинится коммитом).
+
+ФАКТИЧЕСКИЙ CI CANDIDATE
+CI run 47221633467 на 01db7e2: test_head_cards 17/17 и
+test_list_card_matrix 10/10 зелёные в CI; единственный failed suite —
+прежний residual test_bridge_net_namespace positive B (C-0358).
+Полный CI-PASS не заявляется. Raw failed log:
+runs/exp-ci-residuals/e0098-candidate-01db7e2-ci-failed.log (29141cb5…).
+
+CLOSURE CHECKS (дерево с C-0370, до closure-коммита)
+[выполняется closure-батчем — числа фиксируются до коммита]
+
+ФИНАЛЬНЫЕ RAW SHA-256
+[выполняется closure-батчем — фиксируется до коммита]
