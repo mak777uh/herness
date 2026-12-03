@@ -1,0 +1,11 @@
+[FAIL] list-секция отсутствует/неполна: карточка в живом дереве нет
+[FAIL] чистая матрица rc=0; list-секция нет; проблем 0
+[FAIL] дрейф карточки list → rc=1 (wall_ms) (FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Admin\\AppData\\Local\\Temp\\tmpmu73bj08\\tree\\lab\\tools\\cards\\list.json')
+[FAIL] дрейф runtime LIST_LIMIT → rc=0
+[FAIL] расхождение привязки outputs.entries.max↔LIST_LIMIT → rc=1 (FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Admin\\AppData\\Local\\Temp\\tmpmu73bj08\\tree\\lab\\tools\\cards\\list.json')
+[FAIL] негативный контроль удалён из loopmod.rs → rc=0
+[FAIL] неизвестный и отсутствующий лимит list → rc=1 (fail-closed) (FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Admin\\AppData\\Local\\Temp\\tmpmu73bj08\\tree\\lab\\tools\\cards\\list.json')
+[FAIL] карточка list не скопирована в мини-дерево (в живом дереве её нет) — контракт head-only не проверяем, RED
+[FAIL] живая карточка list: точные байты (sha256), tool_card.validate ok (FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Admin\\AppData\\Local\\Temp\\e0098-baseline\\lab\\tools\\cards\\list.json')
+[FAIL] дерево не мутируется; dirt: чистое None/грязное True; VOID rc=2; отчёт без --write: не пишется; list-секция нет
+проверок: 10; провалов: 10

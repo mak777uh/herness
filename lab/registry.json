@@ -1022,6 +1022,15 @@
    "updated": "2026-12-03",
    "claim": "C-0369",
    "conclusion": "research/outputs/ACTIVATION-CLAIM-GUARD-R1-CLOSURE.txt"
+  },
+  {
+   "id": "E-0098",
+   "title": "W12-LIST-CARD-MATRIX-R1: карточка list (tool-card-v1) + секция list_card в матрице enforcement — лимиты list либо принуждаются runtime (LIST_LIMIT + негативные контроли), либо помечены declarative",
+   "hypothesis": "Карточка list (tool-card-v1, kind=directory_read) валидна против pinned schema; матрица получает SEALED-секцию list_card: 11 лимитов + выход max_entries классифицируются 1 enforced_runtime (LIST_LIMIT=100, 8 негативных контролов w12_list_*) / 6 enforced_construction / 5 declarative; дрейф/исчезнувший контроль/неизвестный лимит → rc=1; секция head не меняется; head-only дерево остаётся валидным; карточка не активирует list и не вписывается в реестр.",
+   "prereg": "lab/prereg/W12-LIST-CARD-MATRIX-R1.json",
+   "status": "open",
+   "note": "Открыт 04.12.2026: RED 10/10 Win/POSIX (CARD+SECTION-ABSENT, артефакты e0098-list-card-red-*.txt); карточка запечатана в suite точными байтами; секция head побайтово не меняется.",
+   "updated": "2026-12-04"
   }
  ]
 }

@@ -75,8 +75,9 @@ def main() -> int:
                 for path, data in parsed_cards
                 if data.get("id") == "head" and data.get("schema_version") == "tool-card-v1"]
     v1_cards = [path for path, data in parsed_cards if data.get("schema_version") == "tool-card-v1"]
-    check(v1_heads == ["lab/tools/cards/head.json"] and len(v1_cards) == 1,
-          f"canonical — единственная tool-card-v1 head: {v1_heads}")
+    v1_names = sorted(path.name for path in v1_cards)
+    check(v1_heads == ["lab/tools/cards/head.json"] and v1_names == ["head.json", "list.json"],
+          f"canonical — единственная tool-card-v1 head: {v1_heads}; v1-карточки: {v1_names}")
     check(drafts == [], f"drafts пуст: {[str(path) for path in drafts]}")
     check(schemas == [SCHEMA], f"schema единственная: {[str(path) for path in schemas]}")
 

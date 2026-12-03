@@ -1,0 +1,82 @@
+{
+ "id": "E-0098",
+ "title": "W12-LIST-CARD-MATRIX-R1: карточка list (tool-card-v1) + секция list_card в матрице enforcement — каждый лимит list либо принуждается runtime (LIST_LIMIT + негативные контроли), либо помечен declarative",
+ "date": "2026-12-04",
+ "baseline_commit": "186eb66bff54b36318de561b68c295f8decf4941",
+ "baseline_head": "186eb66bff54b36318de561b68c295f8decf4941",
+ "status": "open",
+ "schema": 2,
+ "question": "Можно ли распространить матрицу enforcement (E-0095) на второй инструмент list: запечатать карточку tool-card-v1 для list, сверить её лимиты с runtime loopmod.rs (LIST_LIMIT=100, 8 негативных контролов w12_list_*) и классифицировать каждый лимит enforced_runtime/enforced_construction/declarative, не меняя запечатанную секцию head, не ослабляя гейты и не активируя инструмент?",
+ "hypothesis": "Карточка lab/tools/cards/list.json (tool-card-v1, kind=directory_read, 11 лимитов + выход entries <= 100) валидна против pinned schema и семантики bin/tool_card.py (provenance digests == источникам); bin/enforcement_matrix.py получает SEALED-секцию list_card: card_limits 11 (wall_ms 200, cpu_ms 200, memory_bytes 8388608, output_bytes 8000, max_bytes_read 0, max_files 1, max_depth 0, max_open_fds 16, max_processes 1, write_bytes 0, broker_requests 0), output_bounds entries=100, runtime_consts LIST_LIMIT=100, привязка outputs.entries.max == LIST_LIMIT, классификация 12 лимитов без пересечений: enforced_runtime 1 (max_entries — 8 негативных контролов w12_list_* в loopmod.rs), enforced_construction 6 (max_bytes_read, max_files, max_depth, max_processes, write_bytes, broker_requests — строение tool_list_in), declarative 5 (wall_ms, cpu_ms, memory_bytes, output_bytes, max_open_fds — не принуждаются, блокируют activation-утверждения); дрейф карточки/константы/привязки, исчезнувший негативный контроль, неизвестный/отсутствующий лимит → rc=1; карточка без runtime → rc=1; секция head и её SEALED не меняются (suite E-0095 10/10, вывод побайтово = эталон); head-only дерево (без list.json) остаётся rc=0 — контракт мини-дерева suite E-0095; секция list аудируется только при наличии карточки (граница: удаление карточки не краснит матрицу; наличие карточки запечатано в suite E-0098 точными байтами и проверкой живого дерева); test_head_cards эволюционирует раскрыто: v1-карточки ровно {head.json, list.json}, head остаётся единственной canonical head; activation_guard (consumer матрицы) на живом дереве зелёный; карточка не вписывается в реестр и не активирует list (quarantined, admission не заявляется).",
+ "criterion": "PASS только если: (1) RED на baseline 186eb66: suite 10/10 провалов на Windows и POSIX (карточка и list-секция отсутствуют), артефакты сохранены, suite после RED не меняется; (2) карточка валидна: bin/tool_card.py --check lab/tools/cards/list.json rc=0; (3) матрица зелёная на чистом HEAD: rc=0, «проблем: 0», отчёт содержит секцию list, разбиение 1/6/5, привязка entries<->LIST_LIMIT; (4) секция head не изменилась: suite E-0095 10/10 Windows/POSIX, вывод побайтово равен эталону E-0095; (5) activation_guard rc=0 на чистом HEAD («проблем: 0», «матрица: зелёная»); (6) fail-closed list-секции: дрейф wall_ms карточки → rc=1; дрейф LIST_LIMIT → rc=1; расхождение привязки → rc=1; исчезновение w12_list_101_reports_remainder_one → rc=1; неизвестный лимит (shards) и отсутствующий (wall_ms) → rc=1; (7) head-only мини-дерево → rc=0 без секции list (контракт suite E-0095 сохранён); (8) test_head_cards: 0 провалов, v1-карточки ровно {head.json, list.json}, head единственная canonical head, точные байты head не изменились; (9) живое дерево не мутируется; dirt-контроль различает чистое/грязное; VOID rc=2 без --allow-dirty; отчёт без --write не пишется; (10) suite E-0098 10/10 на Windows и POSIX; (11) интеграция без новых RED: verify_claims --fast, gates auto, coverage anchored, audit, lab validate, prereg, manifest 94 Python + 4 Rust; hs.py, гейты, thresholds, corpora, sealed history не меняются; изменение test_head_cards ограничено v1-allowlist-ом и раскрыто в review; (12) заявленный прогон на чистом HEAD после candidate-коммита; debug-прогоны не заявляются. Любое смягчение гейтов или подмена заявленного прогона отладочным означает RED.",
+ "arms": [
+  "baseline 186eb66 без карточки и без list-секции: suite обязан быть RED (10/10, CARD+SECTION-ABSENT — второй инструмент матрицей не покрыт)",
+  "candidate: lab/tools/cards/list.json (tool-card-v1, точные байты запечатаны в suite), bin/enforcement_matrix.py + SEALED list_card (аудит при наличии карточки, head не меняется), tests/test_head_cards.py (v1-allowlist {head, list}, раскрыто), tests/test_list_card_matrix.py (10 checks), manifest 94 Python",
+  "real run: матрица --write на чистом HEAD (секция list в отчёте, «проблем: 0») + activation_guard rc=0"
+ ],
+ "sensitivity": "Python suite содержит ровно 10 checks: (1) SEALED list-секция полна (11 лимитов, разбиение 1/6/5 без пересечений, 8 негативных контролов, LIST_LIMIT=100, привязка outputs.entries.max=LIST_LIMIT, output_bounds entries=100, карточка в живом дереве); (2) чистая матрица rc=0 «проблем: 0» с list-секцией и статусами 1/6/5; (3) дрейф wall_ms list-карточки → rc=1; (4) дрейф LIST_LIMIT в loopmod.rs → rc=1; (5) расхождение привязки outputs.entries.max<->LIST_LIMIT → rc=1; (6) исчезновение негативного контроля w12_list_101_reports_remainder_one → rc=1; (7) неизвестный (shards) и отсутствующий (wall_ms) лимит → rc=1; (8) head-only мини-дерево rc=0 без list-секции — требует карточку в мини-дереве, на baseline RED; (9) живая карточка: sha256 побайтово + tool_card.validate 0 проблем (jsonschema Draft202012 + семантика + provenance); (10) дерево не мутируется, dirt различает чистое/грязное, VOID rc=2 без --allow-dirty, отчёт без --write не пишется, list-секция в отчёте. Baseline ожидает ровно 10/10 failures (CARD+SECTION-ABSENT) и rc=1 на Windows и POSIX; PASS требует 10/10 на обоих поверхностях.",
+ "unit_of_analysis": "один лимит карточки list против одного прогона матрицы на disposable-мини-дереве (настоящие head.json, head.rs, list.json, loopmod.rs, bin-инструменты + git init)",
+ "primary_metric": "проблем 0 на чистом HEAD (живое число: list-секция в отчёте, разбиение 1/6/5) + каждый дрейф list-секции краснит rc=1 + секция head побайтово неизменна (suite E-0095 = эталон)",
+ "test": "python tests/test_list_card_matrix.py на Windows и POSIX; python bin/tool_card.py --check lab/tools/cards/list.json; python bin/enforcement_matrix.py --write на чистом HEAD; python bin/activation_guard.py на чистом HEAD; python tests/test_enforcement_matrix.py; python tests/test_head_cards.py; python tests/test_activation_guard.py; python bin/hs.py gates --profile auto; python bin/verify_claims.py --fast; python bin/coverage.py CLAIMS.md; python bin/audit.py; python bin/lab.py validate; python bin/prereg.py; python bin/test_manifest.py --check",
+ "stopping_rule": "Не ослаблять существующие гейты и thresholds; не менять SEALED-секцию head матрицы, SEALED guard'а E-0096 и sealed history; карточка не активирует инструмент: list остаётся quarantined, admission/K9_proven не заявляются; карточка не вписывается в реестр (поле card у list-entry — будущий registry slice); секция list аудируется только при наличии карточки — граница честно фиксируется в closure; suite после RED не меняется; заявленный прогон только на чистом дереве.",
+ "predecessor": "C-0369 (E-0096) закрыт 03.12.2026: activation guard — механический consumer матрицы E-0095; not_claimed E-0095/E-0096: «матрица только для карточки head; карточки кроме head — будущий срез»; реестр: active=[], head=candidate, list=quarantined (description v4: limit 100, output_bytes 8000, time_ms 200, memory_mb 8); runtime list: LIST_LIMIT=100, 8 негативных контролов w12_list_* в core-rs/src/loopmod.rs",
+ "refs_search": {
+  "command": "python bin/hs.py refs search \"list card enforcement matrix\"",
+  "result": "NOT PROVIDED",
+  "exit_code": 2,
+  "detail": "справочника нет: refs sync (пусто ≠ успех)"
+ },
+ "baseline_sha256": {
+  "bin/hs.py": "3b9d5b8fe211ccc1f453b23fcf59d44f0adb22746f1143553c772c14ab98dcf0",
+  "bin/enforcement_matrix.py": "ec341594b7a197e10caa1204054fb0dfd499e159294b893d94c74cf982eb215f",
+  "bin/tool_card.py": "eecb950b8758c22ad92c82565dd85072c0ea1f7eb1d62ea29bb27ce9b44ca54c",
+  "bin/activation_guard.py": "71e2974f5a791e9da3d63f66cc35b0a3e8c96b1dada04fff177334c47ec0bf7c",
+  "bin/gate_probe.py": "fe0bc68369831190504f7fcd67d241654046dd37b445a4d60bf85204273831a8",
+  "bin/gate_selfdefense.py": "726dd35d55a409bb83c9ad4ce9ecc63bdd876f2e3fa4410eff961bef677731aa",
+  "CLAIMS.md": "5c1b8fa48b1ac331f2475ada9db8fea6eb74ee85358a847329778ec6bc9a0650",
+  "README.md": "3ea95411ef190aa4a6675935fba9eb4e8a04e20c080cf0296eff0d44e0689519",
+  "REQUIREMENTS.md": "88df54f762a6cfba0f682591bb906bf712ac49a4157f57973aed5cdcaff96ab8",
+  "tests/test-manifest.json": "4dfbbb8a79fc863f98bc13c047cc67ba1368789c9f333dd89a520ab7090555c0",
+  "tests/test_head_cards.py": "b755de5f1273df60e5d84772faa51670c3d188d1a43a39c7e545c3d9d1f63957",
+  "tests/test_enforcement_matrix.py": "59f56870fcdfd2c6c38fd8d722e1b5188435c2fbe9e0bfdb7861210115efb8db",
+  "tests/test_activation_guard.py": "d201bb2746169405fa5b1b58057ab84409c9ac704de64786f7265b3d22fac3ed",
+  "lab/registry.json": "82b2e0f2bc8b388bea7d78d5265a66c8aac049dbea90526b04dc57598b2d55d8",
+  "lab/tools/cards/head.json": "361ad2ecd421fae57f7ec3ae4c5e7e5bc8befd4d6d21b68573c23a70e699fe97",
+  "core-rs/src/head.rs": "3867229b6079087063969523b9258ffbf4c1fba7d54a69d3f052d5a4f3471bc4",
+  "core-rs/src/loopmod.rs": "9b1dc65e39c0b85eecba1d3ff61967d3b135327e500a843bcbb063a0ee9caf38",
+  "lab/tools/registry.state.json": "d486f4267d0443b572c47986551138223b77fbc1872889ee7b19a4349b097114",
+  "lab/tools/registry.events.jsonl": "cd8bb988ca2f07404d23e43e43805fb987f7dc9b65f4a9484cb09abfd1c2b740",
+  "research/outputs/claims-audit.txt": "7d42e2bf9cdbf8d6e6aa74375651ede57fb8b41255b94351ef0659af17c4594f",
+  "research/claims-coverage.json": "1ebcb043af1d703dc0cc797db71a527fe0ff24082d6b7cccb8941c03886a1dd2"
+ },
+ "baseline_hash_verification": "Все baseline hashes измерены на дереве 186eb66 (git status: только untracked-маркеры .e0096-*.done, новый tests/test_list_card_matrix.py и два RED-артефакта в runs/exp-ci-residuals — инструментация bin/core/lab не менялась до RED-прогона; карточка list.json и list-секция матрицы не существовали — RED подтверждает CARD+SECTION-ABSENT). RED прогнан на git-archive-снапшоте HEAD 186eb66 (байт-идентичен зафиксированному дереву) с единственным добавленным файлом tests/test_list_card_matrix.py; инструментация bin/core/lab снапшота не менялась. README.md и research/outputs/claims-audit.txt записаны в worktree-кодировке CRLF (git-show LF-варианты: README.md 3ea95411ef190aa4…, claims-audit.txt 7d42e2bf9cdbf8d6… — прецеденты E-0093/E-0094/E-0095/E-0096).",
+ "baseline_test_tree_sha256": {
+  "tests/test_list_card_matrix.py": "5024da26b1ea00bba3ea366a23f074abe5954634ba226790c3295eaf3d5ae563"
+ },
+ "baseline_red": {
+  "date": "2026-12-04",
+  "status": "RED",
+  "implementation_started": false,
+  "method": "RED прогнан на чистом снапшоте baseline 186eb66 (git archive HEAD, байт-идентичен зафиксированному дереву): к снапшоту добавлен единственный файл tests/test_list_card_matrix.py; карточка list.json и list-секция матрицы в снапшоте отсутствуют",
+  "python_windows": {
+   "command": "python -B tests/test_list_card_matrix.py",
+   "exit_code": 1,
+   "checks": 10,
+   "passed": 0,
+   "failed": 10,
+   "artifact": "runs/exp-ci-residuals/e0098-list-card-red-python.txt",
+   "sha256": "113bdd9872a1166ce4c5b4bb971d2aee464e178b9ca7bf37204d72fa3fb75fc5"
+  },
+  "python_posix": {
+   "command": "python3 -B tests/test_list_card_matrix.py",
+   "exit_code": 1,
+   "checks": 10,
+   "passed": 0,
+   "failed": 10,
+   "artifact": "runs/exp-ci-residuals/e0098-list-card-red-posix.txt",
+   "sha256": "57bbcf858f8f3b4bf23a9c97e2ad2040290aeff2f66270c3eb4f519348b4af3d"
+  },
+  "failure_mode": "CARD+SECTION-ABSENT: карточки lab/tools/cards/list.json и SEALED-секции list_card нет на baseline; все 10 checks FAIL на обеих поверхностях",
+  "iteration_note": "Первая редакция suite (sha a3aa88a3…) падала на POSIX 9/10: check 8 делал unlink+recreate карточки в мини-дереве, на DrvFs /mnt/c файл скопирован с mode 777 (git в мини-дереве коммитит 755), recreate давал 644 — git status видел M при побайтово идентичном контенте (blob равен, diff только mode). Фикс: restore через rename (inode/mode сохраняются). RED перегнан финальной редакцией suite на обеих поверхностях; урок раскрыт в review. Windows-попытки с транзиентным WinError 32 (очистка temp) повторялись до полного прогона — прецедент W11-WIN-CLEANUP-RETRY-R1."
+ }
+}

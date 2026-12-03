@@ -29,6 +29,12 @@ Fail-closed:
 Отчёт research/outputs/enforcement-matrix.txt пишется только заявленным
 прогоном (--write, rc=0).
 
+E-0098 (W12-LIST-CARD-MATRIX-R1): секция list_card — второй инструмент.
+Аудируется только при наличии карточки lab/tools/cards/list.json: head-only
+дерево остаётся валидным (контракт мини-дерева suite E-0095); отсутствие
+карточки не краснит матрицу — граница задокументирована в closure E-0098,
+наличие карточки на живом дереве запечатано в suite E-0098 точными байтами.
+
     python bin/enforcement_matrix.py            # напечатать матрицу
     python bin/enforcement_matrix.py --write    # + записать отчёт
     python bin/enforcement_matrix.py --list
@@ -132,6 +138,57 @@ SEALED = {
     "fake_tokens": ["wall_ms", "cpu_ms", "max_open_fds"],
     # Появление OS-принуждения делает declarative-классификацию устаревшей.
     "os_tokens": ["setrlimit", "RLIMIT_"],
+    # E-0098: второй инструмент — list. Аудируется только при наличии карточки
+    # (head-only дерево валидно — контракт suite E-0095); значения запечатаны
+    # в prereg W12-LIST-CARD-MATRIX-R1 до заявленного прогона.
+    "list_card": {
+        "card_rel": "lab/tools/cards/list.json",
+        "runtime_rel": "core-rs/src/loopmod.rs",
+        "card_limits": {
+            "wall_ms": 200,
+            "cpu_ms": 200,
+            "memory_bytes": 8388608,
+            "output_bytes": 8000,
+            "max_bytes_read": 0,
+            "max_files": 1,
+            "max_depth": 0,
+            "max_open_fds": 16,
+            "max_processes": 1,
+            "write_bytes": 0,
+            "broker_requests": 0,
+        },
+        "output_bounds": {"entries": 100},
+        "runtime_consts": {"LIST_LIMIT": 100},
+        "bindings": [("outputs.entries.max", "LIST_LIMIT")],
+        "classification": {
+            "enforced_runtime": ["max_entries"],
+            "enforced_construction": ["max_bytes_read", "max_files", "max_depth",
+                                      "max_processes", "write_bytes",
+                                      "broker_requests"],
+            "declarative": ["wall_ms", "cpu_ms", "memory_bytes", "output_bytes",
+                            "max_open_fds"],
+        },
+        "negative_controls": {
+            "max_entries": [
+                "w12_list_empty_has_no_marker",
+                "w12_list_99_has_no_marker",
+                "w12_list_100_has_no_marker",
+                "w12_list_101_reports_remainder_one",
+                "w12_list_200_reports_remainder_one_hundred",
+                "w12_list_201_reports_remainder_one_hundred_one",
+                "w12_list_is_identical_under_creation_permutation",
+                "w12_list_selects_sorted_dirs_then_files",
+            ],
+        },
+        "construction_evidence": {
+            "max_bytes_read": "содержимое файлов не открывается: только dirent и metadata",
+            "max_files": "один resolve_in -> один read_dir",
+            "max_depth": "рекурсии нет: один уровень вглубь",
+            "max_processes": "spawn в tool_list_in отсутствует",
+            "write_bytes": "write-пути отсутствуют",
+            "broker_requests": "bridge-вызовов в tool_list_in нет",
+        },
+    },
 }
 
 CONST_RE = re.compile(r"pub const ([A-Z_]+): (?:usize|u64) = ([^;]+);")
@@ -169,6 +226,137 @@ def _consts(head_text: str) -> tuple[dict, list[str]]:
             continue
         values[name] = int(eval(expression, {"__builtins__": {}}, {}))  # noqa: S307
     return values, problems
+
+
+LIST_CONST_RE = re.compile(r"const LIST_LIMIT: usize = ([0-9]+);")
+
+
+def audit_list(root: Path, problems: list[str]) -> dict | None:
+    """Карточка list (E-0098) <-> runtime loopmod.rs; только при наличии карточки.
+
+    Отсутствие карточки — не проблема (head-only дерево валидно, контракт
+    suite E-0095); отсутствие runtime при наличии карточки — RED.
+    """
+    sealed = SEALED["list_card"]
+    card_path = root / sealed["card_rel"]
+    if not card_path.is_file():
+        return None
+    runtime_path = root / sealed["runtime_rel"]
+    if not runtime_path.is_file():
+        problems.append("list: runtime loopmod.rs отсутствует при наличии "
+                        "карточки (fail-closed)")
+        return None
+    card = json.loads(card_path.read_text(encoding="utf-8"))
+    runtime = runtime_path.read_text(encoding="utf-8")
+
+    limits = card.get("limits") if isinstance(card, dict) else None
+    if not isinstance(limits, dict):
+        problems.append("list: в карточке нет блока limits")
+        return {"card": card, "consts": {}}
+    sealed_limits = sealed["card_limits"]
+    for name in sorted(set(limits) - set(sealed_limits)):
+        problems.append(f"list: неизвестный лимит карточки: {name} (fail-closed)")
+    for name in sorted(set(sealed_limits) - set(limits)):
+        problems.append(f"list: лимит карточки отсутствует: {name}")
+    for name, value in sealed_limits.items():
+        if name in limits and limits[name] != value:
+            problems.append(
+                f"list: дрейф карточки: {name}={limits[name]!r}, "
+                f"запечатано {value!r}")
+
+    outputs = {item.get("name"): item for item in card.get("outputs", [])
+               if isinstance(item, dict)}
+    for name, expected in sealed["output_bounds"].items():
+        item = outputs.get(name)
+        if item is None:
+            problems.append(f"list: выход {name} отсутствует в карточке")
+        elif item.get("max") != expected:
+            problems.append(
+                f"list: дрейф выхода {name}: max={item.get('max')!r}, "
+                f"запечатано {expected!r}")
+
+    consts: dict[str, int] = {}
+    for name, expected in sealed["runtime_consts"].items():
+        match = LIST_CONST_RE.search(runtime)
+        if match is None:
+            problems.append(f"list: константа runtime {name} не найдена в loopmod.rs")
+        else:
+            consts[name] = int(match.group(1))
+            if consts[name] != expected:
+                problems.append(
+                    f"list: дрейф runtime: {name}={consts[name]}, "
+                    f"запечатано {expected}")
+
+    for dotted, const in sealed["bindings"]:
+        card_side = _card_value(card, dotted)
+        runtime_side = consts.get(const)
+        if card_side is None:
+            problems.append(f"list: привязка {dotted}: нет значения в карточке")
+        elif runtime_side is None:
+            problems.append(f"list: привязка {dotted}: константа {const} не найдена")
+        elif card_side != runtime_side:
+            problems.append(
+                f"list: привязка разошлась: {dotted}={card_side}, "
+                f"{const}={runtime_side}")
+
+    for limit, names in sealed["negative_controls"].items():
+        for name in names:
+            if f"fn {name}(" not in runtime:
+                problems.append(
+                    f"list: негативный контроль исчез из runtime: {name} ({limit})")
+
+    union = [item for group in sealed["classification"].values() for item in group]
+    expected_union = sorted(set(sealed_limits) | {"max_entries"})
+    if sorted(union) != expected_union or len(union) != len(set(union)):
+        problems.append("list: классификация не покрывает лимиты без пересечений")
+
+    return {"card": card, "consts": consts}
+
+
+def render_list(lines: list[str], facts: dict) -> None:
+    """Секция list в отчёт матрицы (E-0098); только при наличии карточки."""
+    sealed = SEALED["list_card"]
+    card = facts.get("card", {})
+    consts = facts.get("consts", {})
+    limits = card.get("limits", {})
+    lines.append("## Матрица enforcement: карточка list (E-0098, W12-LIST-CARD-MATRIX-R1)")
+    lines.append("")
+    lines.append(f"карточка: {sealed['card_rel']}; runtime: {sealed['runtime_rel']} (tool_list_in)")
+    lines.append("слои: карточка (закон) -> schema tool-card-v1 -> runtime loopmod.rs -> OS/launcher")
+    lines.append("")
+    lines.append("| лимит | карточка | runtime | OS/launcher | статус | негативный контроль |")
+    lines.append("|---|---|---|---|---|---|")
+    controls = sealed["negative_controls"]
+    for name in sorted(sealed["card_limits"]):
+        value = limits.get(name, "—")
+        status = next(key for key, group in sealed["classification"].items()
+                      if name in group)
+        if status == "enforced_runtime":
+            runtime = ", ".join(controls.get(name, [])) or "—"
+            control = runtime
+        elif status == "enforced_construction":
+            runtime = sealed["construction_evidence"].get(name, "строение кода")
+            control = "— (строение кода; ревью)"
+        else:
+            runtime = "—"
+            control = "—"
+        lines.append(f"| {name} | {value} | {runtime} | нет | {status} | {control} |")
+    lines.append(
+        f"| max_entries (выход entries) | <= {sealed['output_bounds']['entries']} "
+        f"| LIST_LIMIT={consts.get('LIST_LIMIT', '—')} | нет | enforced_runtime "
+        f"| {', '.join(controls['max_entries'])} |")
+    lines.append("")
+    lines.append("по статусам (list):")
+    for status, group in sealed["classification"].items():
+        lines.append(f"- list {status}: {len(group)} ({', '.join(group)})")
+    lines.append("")
+    lines.append("привязки list: " + "; ".join(
+        f"{dotted}={const}" for dotted, const in sealed["bindings"]))
+    lines.append(
+        "list declarative: wall_ms, cpu_ms, memory_bytes, output_bytes, max_open_fds — "
+        "не принуждаются никаким слоем; activation-утверждения, цитирующие их как "
+        "принуждаемые, блокируются этой матрицей; max_entries принуждается runtime "
+        "(LIST_LIMIT) и измеряется негативными контролями")
 
 
 def instrumentation_dirt(source: Path) -> str | None:
@@ -279,7 +467,9 @@ def audit(root: Path) -> tuple[list[str], dict]:
         problems.append(
             f"OS-принуждение появилось, классификация declarative устарела: {os_hits}")
 
-    return problems, {"card": card, "consts": consts, "os_hits": os_hits}
+    facts = {"card": card, "consts": consts, "os_hits": os_hits,
+             "list": audit_list(root, problems)}
+    return problems, facts
 
 
 def render(source: Path, facts: dict, problems: list[str]) -> str:
@@ -353,6 +543,10 @@ def render(source: Path, facts: dict, problems: list[str]) -> str:
         "declarative: wall_ms, cpu_ms, memory_bytes, max_open_fds — не принуждаются "
         "никаким слоем; activation-утверждения, цитирующие их как принуждаемые, "
         "блокируются этой матрицей")
+    list_facts = facts.get("list")
+    if list_facts:
+        lines.append("")
+        render_list(lines, list_facts)
     lines.append("")
     lines.append(f"проблем: {len(problems)}")
     for item in problems:

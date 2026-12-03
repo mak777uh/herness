@@ -350,6 +350,12 @@
    ]
   },
   {
+   "id": "test_list_card_matrix.py",
+   "path": "tests/test_list_card_matrix.py",
+   "runner": "custom-main",
+   "minimum_checks": 10
+  },
+  {
    "id": "test_list_contract.py",
    "path": "tests/test_list_contract.py",
    "runner": "custom-main",

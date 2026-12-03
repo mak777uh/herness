@@ -1,0 +1,3 @@
+=== manifest-check ===
+[ok] manifest: 94 Python + 4 Rust entries
+manifest-check rc=0 (marker)

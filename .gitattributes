@@ -38,6 +38,9 @@ runs/exp-ci-residuals/e0091-w03-successor-red-windows.txt text eol=lf
 runs/exp-ci-residuals/e0091-w03-successor-red-posix.txt text eol=lf
 runs/exp-ci-residuals/e0091-w03-successor-green-windows.txt text eol=lf
 runs/exp-ci-residuals/e0091-w03-successor-green-posix.txt text eol=lf
+# E-0098 RED evidence: sha256 в prereg считается по исходным LF-байтам
+runs/exp-ci-residuals/e0098-list-card-red-python.txt text eol=lf
+runs/exp-ci-residuals/e0098-list-card-red-posix.txt text eol=lf
 # Остальные E-0089/E-0090/E-0091 evidence сохраняются как точные LF-байты.
 # Часть файлов историческая (включая устаревший contract-green и linker RED),
 # но digest не должен меняться от checkout/EOL.

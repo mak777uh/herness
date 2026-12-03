@@ -1,0 +1,176 @@
+{
+ "schema_version": "tool-card-v1",
+ "id": "list",
+ "kind": "directory_read",
+ "purpose": "Перечислить один уровень каталога комнаты: не больше 100 записей, каталоги первыми с косой чертой, затем файлы с размерами, при превышении — маркер с точным остатком.",
+ "template": {
+  "id": "dir_list_stream",
+  "version": 1,
+  "slots": [
+   "path_ref"
+  ]
+ },
+ "inputs": [
+  {
+   "name": "path_ref",
+   "type": "relative_path",
+   "required": true
+  }
+ ],
+ "outputs": [
+  {
+   "name": "entries",
+   "type": "bounded_list",
+   "required": true,
+   "max": 100
+  },
+  {
+   "name": "remainder",
+   "type": "bounded_int",
+   "required": true,
+   "min": 0
+  },
+  {
+   "name": "truncated",
+   "type": "truncated",
+   "required": true
+  }
+ ],
+ "effects": {
+  "fs_read": [],
+  "fs_list": [
+   {
+    "root_ref": "room:input",
+    "segments": []
+   }
+  ],
+  "fs_write": [],
+  "bridges": [],
+  "process_spawn": false,
+  "secret_ops": [],
+  "output_channels": [
+   "stdout"
+  ]
+ },
+ "preconditions": [
+  {
+   "op": "path_within_root"
+  }
+ ],
+ "postconditions": [
+  {
+   "op": "output_truncated_if_more"
+  }
+ ],
+ "frame_conditions": [
+  {
+   "op": "no_side_effects"
+  }
+ ],
+ "refusals": [
+  "S6_CLOSURE_BREACH",
+  "S13_TOOL_INACTIVE"
+ ],
+ "limits": {
+  "wall_ms": 200,
+  "cpu_ms": 200,
+  "memory_bytes": 8388608,
+  "output_bytes": 8000,
+  "max_bytes_read": 0,
+  "max_files": 1,
+  "max_depth": 0,
+  "max_open_fds": 16,
+  "max_processes": 1,
+  "write_bytes": 0,
+  "broker_requests": 0
+ },
+ "determinism": {
+  "output": "deterministic",
+  "ordering": "lexicographic",
+  "clock": "none",
+  "randomness": "none"
+ },
+ "data_classes": {
+  "accepted_inputs": [
+   "model_visible"
+  ],
+  "max_output_class": "model_visible"
+ },
+ "secret_refs": [],
+ "examples": [
+  {
+   "id": "normal",
+   "args": {
+    "path_ref": {
+     "root_ref": "room:input",
+     "segments": [
+      "fixtures"
+     ]
+    }
+   },
+   "expected": {
+    "outcome": "ok",
+    "assertions": [
+     "entries <= 100",
+     "каталоги первыми с косой чертой, затем файлы с размером в байтах"
+    ]
+   }
+  },
+  {
+   "id": "subdirectory",
+   "args": {
+    "path_ref": {
+     "root_ref": "room:input",
+     "segments": [
+      "runs"
+     ]
+    }
+   },
+   "expected": {
+    "outcome": "ok",
+    "assertions": [
+     "один уровень вглубь, рекурсии нет",
+     "total > shown — маркер с точным остатком"
+    ]
+   }
+  },
+  {
+   "id": "outside-root",
+   "args": {
+    "path_ref": {
+     "root_ref": "host:/",
+     "segments": [
+      "etc"
+     ]
+    }
+   },
+   "expected": {
+    "outcome": "refusal",
+    "refusal": "S6_CLOSURE_BREACH"
+   }
+  },
+  {
+   "id": "dotdot-traversal",
+   "args": {
+    "path_ref": {
+     "root_ref": "room:input",
+     "segments": [
+      "fixtures",
+      "..",
+      "secret.txt"
+     ]
+    }
+   },
+   "expected": {
+    "outcome": "refusal",
+    "refusal": "S6_CLOSURE_BREACH"
+   }
+  }
+ ],
+ "provenance": {
+  "lawset_digest": "sha256:e9d6f90404c5cde3acbec145f780b2e7f2d054d484fb74269ca1e76334216fb5",
+  "policy_digest": "sha256:2f135171a355fbd7cffdafbf179013556682e5756c4bde3dc3d1a64ce0539802",
+  "room_profile_digest": "sha256:f203f404559dd544870f373c3c0a28a2f5f6e3556e16e8cf6e47bcb11cd38de6",
+  "schema_digest": "sha256:77195fbe464257d2d029a858853b7372f6c27337739c4da0f61466d4df920d70"
+ }
+}
