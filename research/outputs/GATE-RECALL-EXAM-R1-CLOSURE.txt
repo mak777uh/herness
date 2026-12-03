@@ -199,3 +199,19 @@ runs/exp-ci-residuals/e0094-candidate-f94fd60-ci-failed.log
   785c0068b18b322ce72c657f6728cdcf64a4b4f20c153ada62327074af9fc656
 runs/exp-ci-residuals/e0094-followup-b53b1a3-ci-failed.log
   b761579233e66b8b2fcbb4263e5690d6c2d1017df427c8e48df3fc46b5acc44e
+
+======================================================================
+ФАКТИЧЕСКИЙ CI CLOSURE COMMIT
+======================================================================
+Closure-коммит a957d95 запушен (b53b1a3..a957d95). CI run 47163453654 на нём:
+completed/failure — пять jobs success (допуск и test-only репетиция, Rust-тесты
+ядра, плагин HSJ2, гейты auto, утверждения и их ожидания); единственный failed
+job — «негативные тесты инструмента» (Selftest): test_gate_recall.py 10/10,
+test_gates_readonly.py 9/9, test_gates_w11.py 16/16, test_live_numbers.py
+10/10, test_closure_boundary.py 8/8 — все rc=0; единственный failed suite —
+прежний test_bridge_net_namespace.py positive B (12/1, /v1/net 503 вместо 200,
+подставной net.py не исполнился) — тот же residual, что у baseline 50169e1,
+candidate f94fd60, follow-up b53b1a3 и всех closure с C-0358. Полный CI-PASS
+не заявлен.
+Raw failed log: runs/exp-ci-residuals/e0094-closure-a957d95-ci-failed.log
+  sha256 f8826c9af8347bc3d6d8705d1ae4c3b3745d5567ce9b08a8c00c681bc7281b99
