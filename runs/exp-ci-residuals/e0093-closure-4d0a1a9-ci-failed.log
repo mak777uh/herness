@@ -1,0 +1,133 @@
+негативные тесты инструмента	Selftest	﻿2026-12-03T00:39:14.7863945Z ##[group]Run python bin/hs.py selftest
+негативные тесты инструмента	Selftest	2026-12-03T00:39:14.7864198Z ^[[36;1mpython bin/hs.py selftest^[[0m
+негативные тесты инструмента	Selftest	2026-12-03T00:39:14.7893183Z shell: /usr/bin/bash -e {0}
+негативные тесты инструмента	Selftest	2026-12-03T00:39:14.7893343Z env:
+негативные тесты инструмента	Selftest	2026-12-03T00:39:14.7893513Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+негативные тесты инструмента	Selftest	2026-12-03T00:39:14.7893770Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+негативные тесты инструмента	Selftest	2026-12-03T00:39:14.7894051Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+негативные тесты инструмента	Selftest	2026-12-03T00:39:14.7908455Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+негативные тесты инструмента	Selftest	2026-12-03T00:39:14.7908742Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+негативные тесты инструмента	Selftest	2026-12-03T00:39:14.7908994Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+негативные тесты инструмента	Selftest	2026-12-03T00:39:14.7909205Z   CARGO_HOME: /home/runner/.cargo
+негативные тесты инструмента	Selftest	2026-12-03T00:39:14.7909357Z   CARGO_INCREMENTAL: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:39:14.7909495Z   CARGO_TERM_COLOR: always
+негативные тесты инструмента	Selftest	2026-12-03T00:39:14.7909636Z ##[endgroup]
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4821029Z [ok] детектор секретов ловит посаженный ключ (найдено 1)
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4821679Z [ok] линтер утверждений отбивает «доказано» без proof (найдено 2)
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4822031Z [ok] проверка ссылок ловит битую
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4822322Z [ok] проба гейта возвращает точные байты каталога (CRLF)
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4822644Z [ok] проба гейта возвращает точные байты файла (CRLF)
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4823020Z [ok] CLI-резолвер отбивает несуществующий путь
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4823353Z [ok] test_accept.py: 40/1 checks, rc=0: провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4823694Z [ok] test_anchor.py: 13/1 checks, rc=0: провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4824039Z [ok] test_assert_bound.py: 6/1 checks, rc=0: провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4824405Z [ok] test_audit.py: 5/1 checks, rc=0: аудит: 5/5 ok
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4824751Z [ok] test_binary_version.py: 4/1 checks, rc=0: провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4825281Z [ok] test_bridge.py: 11/1 checks, rc=0: upstream отклонён: http:// допустим только для явного test-only loopback
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4825950Z [ok] test_bridge_key_isolation.py: 7/1 checks, rc=0: ВЕРДИКТ: PASS — дочерний процесс /v1/net не получает ключ из окружения
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4826797Z [FAIL] test_bridge_net_namespace.py: 12/1 checks, rc=1: ВЕРДИКТ: FAIL — /v1/net не изолирован или fail-closed не сработал
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4827327Z    | канарейка: sha256:06ad2e9c937f8bb3 (значение не печатается)
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4827639Z    | B: вывод подставного net.py:
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4827866Z    | (пусто)
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4828101Z    | [FAIL] B: ответ /v1/net 200 (получено 503)
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4828437Z    | [FAIL] B: подставной net.py выполнился (положительный контроль)
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4828835Z    | [FAIL] B: ребёнок не видит HS_BRIDGE_KEY в /proc (PID-namespace)
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4829188Z    | [ok] B: в выводе нет свидетельства утечки через /proc
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4829489Z    | [FAIL] B: маркер исполнения net.py создан
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4829783Z    | [ok] B: канарейка не попала в ответ /v1/net
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4830075Z    | [ok] B: канарейка не попала в bridge.log
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4830382Z    | [ok] B: канарейка не попала в stdout/stderr моста
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4830706Z    | [ok] C: без unshare мост отказывает 503 (получено 503)
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4831040Z    | [ok] C: причина отказа — unshare не найден, а не другое
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4831377Z    | [ok] C: net.py не исполнен без unshare (fail-closed)
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4831674Z    | [ok] C: канарейка не попала в отказ
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4831970Z    | [ok] D: нерабочий unshare отвергнут 503 (получено 503)
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4832296Z    | [ok] D: причина отказа — unshare не работает, а не не найден
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4832896Z    | [ok] D: net.py не исполнен при нерабочем unshare
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4833180Z    | [ok] D: канарейка не попала в отказ
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4833411Z    | провалов: 4
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4833687Z    | ВЕРДИКТ: FAIL — /v1/net не изолирован или fail-closed не сработал
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4834209Z [ok] test_bridge_redirects.py: 62/1 checks, rc=0: ВЕРДИКТ: PASS — upstream redirects запрещены, ключ не перенесён
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4834954Z [ok] test_bridge_http_subset.py: 79/79 checks, rc=0: проверок: 79; провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4835400Z [ok] test_bridge_http_review.py: 8/8 checks, rc=0: проверок: 8; провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4835852Z [ok] test_bridge_http_hardening.py: 3/3 checks, rc=0: проверок: 3; провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4836466Z [N/A] test_bridge_win_isolation.py: N/A: suite не выполнялся (platforms=['win32'], host=linux)
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4836910Z [ok] test_browser_search.py: 6/1 checks, rc=0: провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4837242Z [ok] test_budget.py: 5/1 checks, rc=0: провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4837613Z [ok] test_capabilities.py: 4/1 checks, rc=0: способности: 4/4 ok
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4838010Z [ok] test_card_atoms.py: 34/1 checks, rc=0: проверок: 33, провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4838361Z [ok] test_chain.py: 43/1 checks, rc=0: провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4838726Z [ok] test_ci_rust_prefetch.py: 5/5 checks, rc=0: проверок: 5; провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4839199Z [ok] test_claim_platform_artifact.py: 5/5 checks, rc=0: проверок: 5; провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4839648Z [ok] test_closure_boundary.py: 8/8 checks, rc=0: проверок: 8; провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4840022Z [ok] test_compile.py: 1/1 checks, rc=0: провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4840371Z [ok] test_contracts.py: 20/1 checks, rc=0: контракты: 20/20 ok
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4840714Z [ok] test_coverage.py: 5/1 checks, rc=0: провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4841037Z [ok] test_evidence.py: 8/1 checks, rc=0: провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4841366Z [ok] test_failures.py: 3/1 checks, rc=0: отказы: 3/3 ok
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4841809Z [ok] test_false_done.py: 1/1 checks, rc=0: [ok] контрольный набор различает ложное и честное готово
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4842270Z [ok] test_gates_readonly.py: 9/9 checks, rc=0: проверок: 9; провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4842675Z [ok] test_gates_w11.py: 16/16 checks, rc=0: 16 checks, 0 failures
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4843122Z [ok] test_forgery.py: 2/1 checks, rc=0: [ok] подделка с пересчитанным CRC ловится сверкой с хостом
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4843670Z [ok] test_frame_vector.py: 5/1 checks, rc=0: [ok] кросс-вектор HSJ2-кадра: Python-сторона сходится
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4844166Z [ok] test_head_cards.py: 17/1 checks, rc=0: проверок: 17, провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4844523Z [ok] test_hohfeld.py: 5/1 checks, rc=0: провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4844874Z [ok] test_host_journal.py: 34/34 checks, rc=0: провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4845389Z [ok] test_host_journal_review.py: 10/10 checks, rc=0: host journal review: 10/11 ok; N/A 1; провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4846301Z [ok] test_host_journal_tip.py: 12/12 checks, rc=0: host journal tip: 12/12 ok; N/A 0; провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4846929Z [ok] test_host_journal_tip_review.py: 4/2 checks, rc=0: host journal durability: 4/4 ok; N/A 0; провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4847596Z [ok] test_host_journal_authority.py: 14/14 checks, rc=0: host journal authority: 14/14 ok; N/A 0; провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4848445Z [ok] test_host_journal_authority_review.py: 7/7 checks, rc=0: host journal authority review: 7/7 ok; N/A 0; провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4849179Z [ok] test_host_journal_accept_integrity.py: 6/6 checks, rc=0: host journal accept integrity: 6/6 ok; N/A 0; провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4849909Z [ok] test_host_journal_accept_review3.py: 7/7 checks, rc=0: host journal accept review3: 7/7 ok; N/A 0; провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4850622Z [ok] test_host_journal_accept_review4.py: 7/7 checks, rc=0: host journal accept review4: 7/7 ok; N/A 0; провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4851328Z [ok] test_host_journal_accept_review5.py: 9/9 checks, rc=0: host journal accept review5: 9/9 ok; N/A 0; провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4852114Z [ok] test_host_journal_accept_review6.py: 16/16 checks, rc=0: host journal accept review6: 16/16 ok; N/A 0; провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4852847Z [ok] test_host_journal_accept_review7.py: 9/9 checks, rc=0: host journal accept review7: 9/9 ok; N/A 0; провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4853587Z [ok] test_host_journal_accept_review8.py: 7/7 checks, rc=0: host journal accept review8: 7/7 ok; N/A 0; провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4854331Z [ok] test_host_journal_accept_review9.py: 12/12 checks, rc=0: host journal accept review9: 12/12 ok; N/A 0; провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4854919Z [ok] test_http_provider.py: 5/1 checks, rc=0: сеть провайдера: 5/5 ok
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4855343Z [ok] test_journal_chain.py: 4/1 checks, rc=0: провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4855699Z [ok] test_lean_imports.py: 5/1 checks, rc=0: провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4856155Z [ok] test_live.py: 4/1 checks, rc=0: провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4856532Z [ok] test_live_numbers.py: 10/10 checks, rc=0: проверок: 10; провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4856959Z [ok] test_list_contract.py: 8/8 checks, rc=0: list contract: 8/8 checks, failures: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4857404Z [ok] test_loop_budget.py: 1/1 checks, rc=0: провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4857786Z [ok] test_loop_flail.py: 4/1 checks, rc=0: цикл: 4/4 ok
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4858208Z [ok] test_m1_journal.py: 5/1 checks, rc=0: провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4858857Z [ok] test_net_fs_write_barrier.py: 27/1 checks, rc=0: ВЕРДИКТ: PASS — запись внешнего ограничена runs/net (в т.ч. fd на 9p); старый ABI отвергнут до сети
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4859634Z [ok] test_linux_netns_diagnostics.py: 10/10 checks, rc=0: netns diagnostics: 10/10 ok; провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4860288Z [ok] test_linux_netns_mapping.py: 9/9 checks, rc=0: netns map-root candidate: 9/9 ok; провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4860941Z [ok] test_linux_netns_propagation.py: 9/9 checks, rc=0: netns propagation candidate: 9/9 ok; провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4861447Z [ok] test_net_policy.py: 25/25 checks, rc=0: 25 passed in 0.05s
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4861859Z [ok] test_new_criterion.py: 6/1 checks, rc=0: провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4862430Z [ok] test_new_tool.py: 19/1 checks, rc=0: [FAIL] вывод вне lab/candidates: /home/runner/work/herness/herness/lab/tools
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4863027Z [ok] test_policy_canonical.py: 15/15 checks, rc=0: проверок: 15; провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4863547Z [ok] test_portable_brief_links.py: 8/8 checks, rc=0: проверок: 8; провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4864013Z [ok] test_prereg.py: 8/8 checks, rc=0: проверок: 8; провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4864403Z [ok] test_propagation.py: 5/1 checks, rc=0: перенос: 5/5 ok
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4864785Z [ok] test_provider.py: 5/1 checks, rc=0: провайдер: 5/5 ok
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4865192Z [ok] test_r8_repros.py: 18/1 checks, rc=0: проверок: 18, провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4865600Z [ok] test_registry_state.py: 41/1 checks, rc=0: провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4866263Z [ok] test_reply.py: 6/1 checks, rc=0: тип ответа: 6/6 ok
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4866632Z [ok] test_report.py: 5/1 checks, rc=0: отчёт: 5/5 ok
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4867078Z [ok] test_manifest_platform_na.py: 18/18 checks, rc=0: проверок: 18; провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4867465Z [ok] test_runner.py: 2/2 checks, rc=0: OK
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4867993Z [ok] test_rust_tests_summary.py: 4/1 checks, rc=0: ВЕРДИКТ: PASS — провалы суммируются по всем тестовым бинарникам
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4868632Z [ok] test_seal.py: 6/1 checks, rc=0: провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4868978Z [ok] test_selfref.py: 6/1 checks, rc=0: провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4869414Z [ok] test_selftest_diagnostics.py: 6/6 checks, rc=0: проверок: 6; провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4869824Z [ok] test_store.py: 7/1 checks, rc=0: провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4870214Z [ok] test_test_manifest.py: 17/17 checks, rc=0: проверок: 17; провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4870668Z [ok] test_tool_card.py: 27/1 checks, rc=0: проверок: 27, провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4871070Z [ok] test_tools.py: 6/1 checks, rc=0: провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4871397Z [ok] test_verify_repo.py: 19/1 checks, rc=0: провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4871760Z [ok] test_vsock_probe.py: 5/5 checks, rc=0: проверок: 5; провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4872144Z [ok] test_webfetch.py: 6/1 checks, rc=0: провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4872622Z [ok] test_w03_lifecycle.py: 32/32 checks, rc=0: W03 controls: 32/32 ok; провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4873220Z [ok] test_w03_lifecycle_review1.py: 16/16 checks, rc=0: W03 review1 controls: 16/16 ok; провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4873859Z [ok] test_w03_lifecycle_review2.py: 11/11 checks, rc=0: W03 review2 controls: 11/11 ok; провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4874481Z [ok] test_w03_lifecycle_review3.py: 9/9 checks, rc=0: W03 review3 controls: 9/9 ok; провалов: 0
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4875152Z [ok] test_w18_clean_clone.py: 14/14 checks, rc=0: W18 controls: 14/14 ok; провалов: 0; mode=development-scope
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4875706Z [ok] реестр критериев отбивает строку без способа установления (3 замечаний)
+негативные тесты инструмента	Selftest	2026-12-03T00:40:30.4954636Z ##[error]Process completed with exit code 1.

@@ -156,6 +156,20 @@ CLOSURE CHECKS (дерево с C-0366, до closure-коммита)
 - README (руками, числа без юнита): «208 из 356 активных» (strict coverage)
 
 ======================================================================
+ФАКТИЧЕСКИЙ CI CLOSURE COMMIT
+======================================================================
+Closure-коммит 4d0a1a9 запушен (da058bf..4d0a1a9). CI run 47004992605 на нём:
+completed/failure — пять jobs success (допуск и test-only репетиция, Rust-тесты
+ядра, плагин HSJ2, гейты auto, утверждения и их ожидания); единственный failed
+job — «негативные тесты инструмента» (Selftest): test_live_numbers.py в CI
+10/10 checks rc=0; единственный failed suite — прежний test_bridge_net_namespace.py
+positive B (12/1, /v1/net 503 вместо 200, подставной net.py не исполнился) —
+тот же residual, что у baseline 4b641a3, candidate da058bf и всех closure
+с C-0358. Полный CI-PASS не заявлен.
+Raw failed log: runs/exp-ci-residuals/e0093-closure-4d0a1a9-ci-failed.log
+  sha256 8cfe5f9b0bd2731d85042627c5e1542399c60e0a9f54f7d38499f8cab1856a2d
+
+======================================================================
 ФИНАЛЬНЫЕ RAW SHA-256
 ======================================================================
 bin/live_numbers.py
