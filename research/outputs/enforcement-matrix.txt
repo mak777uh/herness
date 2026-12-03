@@ -1,0 +1,40 @@
+# Матрица enforcement: карточка head ↔ слои (W12, EXT-33)
+
+дата: 03.12.2026
+источник: C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness
+инструментация: чиста (bin/core/tests/lab закоммичены)
+карточка: lab/tools/cards/head.json (sha256 361ad2ecd421fae5…)
+runtime: core-rs/src/head.rs (sha256 3867229b60790870…)
+слои: карточка (закон) → schema tool-card-v1 → runtime head.rs → OS/launcher
+
+| лимит | карточка | runtime | OS/launcher | статус | негативный контроль |
+|---|---|---|---|---|---|
+| broker_requests | 0 | bridge-вызовов в head.rs нет | нет | enforced_construction | — (строение кода; ревью) |
+| cpu_ms | 1000 | — | нет | declarative | — |
+| max_bytes_read | 65536 | byte_cap_never_exceeds_limit,cap_below_first_line_is_k4,line_count_and_max_are_schema_checked_before_path | нет | enforced_runtime | byte_cap_never_exceeds_limit, cap_below_first_line_is_k4, line_count_and_max_are_schema_checked_before_path |
+| max_depth | 0 | RESOLVE_BENEATH|NO_SYMLINKS|NO_MAGICLINKS|NO_XDEV | нет | enforced_construction | — (строение кода; ревью) |
+| max_files | 1 | один path_ref → один openat2 | нет | enforced_construction | — (строение кода; ревью) |
+| max_open_fds | 16 | — | нет | declarative | — |
+| max_processes | 1 | spawn в head.rs отсутствует (grep Command/exec: 0) | нет | enforced_construction | — (строение кода; ревью) |
+| memory_bytes | 67108864 | — | нет | declarative | — |
+| output_bytes | 8192 | output_cap_stops_without_exceeding_and_without_k4,huge_line_is_output_cap_not_k4,line_exactly_output_cap_is_emitted | нет | enforced_runtime | output_cap_stops_without_exceeding_and_without_k4, huge_line_is_output_cap_not_k4, line_exactly_output_cap_is_emitted |
+| wall_ms | 2000 | — | нет | declarative | — |
+| write_bytes | 0 | O_RDONLY; write-пути отсутствуют | нет | enforced_construction | — (строение кода; ревью) |
+| вход line_count | 1..200 | MAX_LINES=200, S1_SCHEMA | нет | enforced_runtime | line_count_and_max_are_schema_checked_before_path |
+| вход max_bytes_read | 1..65536 | MAX_MAX_BYTES=65536, S1_SCHEMA | нет | enforced_runtime | byte_cap_never_exceeds_limit, cap_below_first_line_is_k4, line_count_and_max_are_schema_checked_before_path |
+| MAX_HASH_BYTES (потолок сверки) | ≤ 67108864 (limits.memory_bytes) | K4_RESOURCE_LIMIT | нет | enforced_runtime | fixture_above_hash_cap_is_k4_without_reading |
+
+по статусам:
+- enforced_runtime: 2 (max_bytes_read, output_bytes)
+- enforced_construction: 5 (max_files, max_depth, max_processes, write_bytes, broker_requests)
+- declarative: 4 (wall_ms, cpu_ms, memory_bytes, max_open_fds)
+- входы line_count/max_bytes_read и потолок MAX_HASH_BYTES: enforced_runtime
+
+привязки: limits.output_bytes=OUTPUT_BYTES; limits.max_bytes_read=MAX_MAX_BYTES; inputs.line_count.max=MAX_LINES; inputs.max_bytes_read.max=MAX_MAX_BYTES
+потолок: MAX_HASH_BYTES 8388608 ≤ limits.memory_bytes 67108864
+OS-принуждение: setrlimit/RLIMIT_ в core-rs не найдены (prctl/seccomp в sandbox.rs — сетевой фильтр моста, не лимиты карточки)
+wall_ms-подделка: wall_ms/cpu_ms/max_open_fds в bin/ только в new_tool.py, tool_card.py, enforcement_matrix.py (декларативный контекст); общий timeout инструмента за wall_ms не выдаётся
+
+declarative: wall_ms, cpu_ms, memory_bytes, max_open_fds — не принуждаются никаким слоем; activation-утверждения, цитирующие их как принуждаемые, блокируются этой матрицей
+
+проблем: 0

@@ -1,0 +1,113 @@
+E-0095 — независимый read-only review (W12-ENFORCEMENT-MATRIX-R1)
+Дата: 03.12.2026
+Baseline: 313599e54a57f94b8ef6a9423012b50527f5d6d7
+HEAD на момент review: 463d999 (candidate; origin/main = 463d999, запушен)
+Sealed prereg: lab/prereg/W12-ENFORCEMENT-MATRIX-R1.json
+  sha256 615e7ea8751c54daa29327c0c127066aeb01114367940c057cc26eab58adce28; sidecar совпал.
+
+Вердикт: PASS
+Блокирующих находок: 0.
+
+ПРОВЕРЕНО
+1. Sealed baseline не переписан: prereg baseline_sha256 сверен с деревом 313599e —
+   bin/hs.py 3b9d5b8f…, bin/gate_probe.py fe0bc683…, bin/gate_selfdefense.py 726dd35d…,
+   CLAIMS.md deb5691b…, REQUIREMENTS.md 88df54f7…, tests/test-manifest.json 8fb24ee8…,
+   lab/registry.json 0feedd13… — все совпали; README.md 734847d9… (хеш рабочей копии
+   CRLF; git-show LF-вариант 9a50abc2… — то же содержимое baseline, прецеденты
+   E-0093/E-0094); research/outputs/claims-audit.txt 7d42e2bf… (CRLF; git-show LF
+   f09dcff0… — та же ситуация EOL); research/claims-coverage.json 87d48f5b…;
+   lab/tools/cards/head.json 361ad2ec…; core-rs/src/head.rs 3867229b…. Карточка и
+   runtime срезом не менялись.
+2. RED сохранён и не переписан: red-python 6e908f39… (10 checks, 10 failed, rc=1),
+   red-posix 336f0d67… (10 checks, 10 failed, rc=1) — оба артефакта в дереве; до
+   implementation весь suite падал (AttributeError: 'NoneType' object has no
+   attribute 'run_audit' — инструмента не было), ровно как записано в sensitivity
+   prereg; инструмент на момент запечатывания отсутствовал в дереве (вынесен до RED,
+   возвращён после — dirty-окно RED зафиксировано в prereg
+   baseline_hash_verification). baseline_test_tree: suite 59f56870… (RED-версия;
+   suite после RED не менялся).
+3. Post-RED правка инструмента (раскрыта, до заявленного прогона; suite не менялся):
+   _card_value научен ходить по списку inputs (элемент по полю name) — раньше
+   привязки inputs.line_count.max и inputs.max_bytes_read.max не разрешались
+   («нет значения в карточке», 2 ложные проблемы на чистом дереве, focused green
+   3 провала на обеих поверхностях). Правка усиливающая: привязки входов реально
+   начинают сверяться с MAX_LINES/MAX_MAX_BYTES; дрейф входа ловится и привязкой, а
+   не только input_bounds. Подтверждено: focused green после фикса 10/10 Win/POSIX;
+   заявленный прогон «проблем: 0». Suite sha неизменен (59f56870…), число
+   проверок 10 — sensitivity не переписана. Прецедент post-RED правки — E-0093
+   (инструмент), E-0094 (инструмент + suite).
+4. Focused candidate: suite 10/10 Windows (e0095-matrix-green-windows.txt,
+   aedb19ab…) и 10/10 POSIX (…-posix.txt, 7a946b1b…), rc=0; ровно 10 checks, состав
+   совпадает с sensitivity prereg (SEALED полна: 11 лимитов, разбиение 2/5/4 без
+   пересечений, 6 констант; чистая матрица rc=0 «проблем: 0» 11 строк; дрейфы
+   карточки/runtime/привязки/потолка → rc=1; unknown/missing → rc=1; негативный
+   контроль исчез → rc=1; wall_ms вне allowlist → rc=1, без него rc=0; дерево не
+   мутируется, dirt None/True, VOID rc=2 без --allow-dirty и rc=0 с allow_dirty,
+   отчёт без --write не пишется); py_compile ок.
+5. Интеграция на candidate 463d999: gates --profile auto Windows 32/34 + 2 N/A,
+   rc=0 (e0095-gates-candidate-windows.txt, b4479e27…); POSIX 31/34 + 3 N/A rc=0
+   (e0095-gates-candidate-posix.txt, 232d2a34…) — платформенный N/A: гейт
+   «утверждения-проверка» требует `python`, которого в WSL нет (python3 only),
+   прецедент MANIFEST-PLATFORM-NA-R1, каноническая поверхность Windows;
+   verify_claims --fast 328/0 rc=0 через Windows python
+   (e0095-verify-fast-candidate.txt, 8d462251…); coverage 360/360 closed, strict
+   209/357 ANCHORED_WEAK (e0095-coverage-candidate.txt, bb92ec77…); audit Windows
+   rc=0, FAIL-секция «- нет» (e0095-audit-candidate-windows.txt, 619b38bd…);
+   lab validate 95/7 rc=0 (d804f08b…); prereg 84/84 sensitivity rc=0 (6a42fc51…);
+   live_numbers 0 проблем (332af582…: claims 360, manifest 92, seals 72);
+   test_manifest --check 92 Python + 4 Rust rc=0. Критерий (9) prereg: hs.py не
+   менялся (3b9d5b8f… = baseline), ни один существующий гейт не ослаблен — gates
+   auto на candidate 32/34 + 2 N/A rc=0, как на baseline.
+6. Платформенная находка POSIX-audit (раскрыта, не дефект кода): POSIX-прогон
+   audit.py записал в research/outputs/audit-report.txt FAIL «гейты не зелёные» —
+   каскад того же платформенного N/A (гейт «утверждения-проверка» не зелёный в
+   WSL без `python`). Канонический Windows-прогон audit.py вернул FAIL-секцию
+   «- нет» и перезаписал audit-report.txt обратно; оба прогона сохранены как
+   артефакты (POSIX d50a3813…, Windows 619b38bd…); исправленный audit-report.txt
+   идёт в closure-коммит. POSIX-артефакт verify --fast (326 провалов, `python:
+   not found`) не заявляется — окружение WSL, не код; канонический артефакт
+   Windows 328/0.
+7. Заявленный прогон на чистом HEAD 463d999 (enforcement_matrix --write, Windows):
+   rc=0, «проблем: 0», 11 строк матрицы, разбиение enforced_runtime: 2 /
+   enforced_construction: 5 / declarative: 4, секции «привязки:» (4 привязки),
+   «потолок: MAX_HASH_BYTES 8388608 ≤ limits.memory_bytes 67108864»,
+   «OS-принуждение» (setrlimit/RLIMIT_ не найдены; prctl/seccomp — сетевой фильтр
+   моста), wall_ms-подделка (allowlist new_tool.py, tool_card.py,
+   enforcement_matrix.py); отчёт research/outputs/enforcement-matrix.txt
+   (370d9929…), артефакт runs/exp-ci-residuals/e0095-claimed-matrix.txt
+   (6511c06f…). Инструментация на момент прогона чиста (bin/core/tests/lab
+   закоммичены в 463d999); debug-прогоны (--allow-dirty) не заявляются. Критерий
+   (10) prereg выполнен.
+8. CI candidate run 47171751540 на 463d999: пять jobs — четыре success (плагин
+   HSJ2, Rust-тесты ядра, утверждения и их ожидания, допуск и test-only
+   репетиция) + гейты (профиль auto) success; единственный failed job —
+   «негативные тесты инструмента» (Selftest), в нём единственный failed suite —
+   прежний residual test_bridge_net_namespace.py 12/1 rc=1 (positive B: /v1/net
+   503 вместо 200, подставной net.py не исполнился) — тот же residual с C-0358,
+   что у baseline 313599e и всех closure E-0094. Новых дефектов CI не вскрыл;
+   test_enforcement_matrix.py в CI прошёл (Selftest-джоба: suites зелёные кроме
+   residual). Raw failed log: e0095-candidate-463d999-ci-failed.log.
+9. Классификация лимитов запечатана и не ослаблена: enforced_runtime
+   {max_bytes_read, output_bytes} + входы line_count/max_bytes_read + потолок
+   MAX_HASH_BYTES — runtime-константы + 10 sealed негативных контролов head.rs;
+   enforced_construction {max_files, max_depth, max_processes, write_bytes,
+   broker_requests} — строение кода, верифицируется ревью (свидетельства
+   construction_evidence), не выдаётся за runtime-принуждение; declarative
+   {wall_ms, cpu_ms, memory_bytes, max_open_fds} — блокируют activation-утверждения,
+   за enforcement не выдаются; общий timeout инструмента за wall_ms не выдаётся
+   (fake_tokens за пределами allowlist — RED). OS-принуждение (setrlimit/RLIMIT_)
+   в core-rs отсутствует и не заявляется; его появление — RED (классификация
+   устарела).
+
+НЕБЛОКИРУЮЩИЕ ЗАМЕЧАНИЯ
+1. Матрица покрывает только карточку head (not_claimed prereg); карточки других
+   инструментов (cat, ls, …) — будущий срез.
+2. enforced_construction верифицируется ревью строения кода, не отдельным
+   негативным контролем (not_claimed prereg); «строение кода» — суждение по
+   свидетельствам, не механическая гарантия.
+3. POSIX-поверхность машины владельца без `python` (только python3): verify/audit
+   каноничны на Windows; CI-контейнер имеет python и не затронут.
+4. Механический consumer матрицы для activation gate (автоматическая блокировка
+   activation-утверждений, цитирующих declarative лимиты как принуждаемые) —
+   будущий срез; матрица краснит дрейф, но activation-проверка других карточек
+   этим экспериментом не автоматизирована.

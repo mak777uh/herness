@@ -995,9 +995,11 @@
    "title": "W12-ENFORCEMENT-MATRIX-R1: единая матрица enforcement — каждый лимит карточки head либо принуждается слоем, либо блокирует activation-утверждения",
    "hypothesis": "Единый инструмент с запечатанной SEALED-спецификацией даст живую матрицу card field → validator → runtime → OS enforcer → negative control → evidence: чистое дерево rc=0 проблем 0, любой дрейф/unknown/missing/подделка → rc=1, грязная инструментация → VOID; enforced_construction верифицируется ревью, declarative блокирует activation-утверждения, timeout не выдаётся за wall_ms.",
    "prereg": "lab/prereg/W12-ENFORCEMENT-MATRIX-R1.json",
-   "status": "open",
-   "note": "EXT-33: card limits → runtime mapping; 11 лимитов head, разбиение enforced_runtime 2 / enforced_construction 5 / declarative 4",
-   "updated": "2026-12-03"
+   "status": "closed",
+   "note": "C-0368: единая матрица enforcement карточки head (11 лимитов, разбиение enforced_runtime 2 / enforced_construction 5 / declarative 4); заявленный прогон на чистом HEAD 463d999 rc=0 «проблем: 0»; focused 10/10 Win/POSIX; independent review PASS",
+   "updated": "2026-12-03",
+   "claim": "C-0368",
+   "conclusion": "research/outputs/W12-ENFORCEMENT-MATRIX-R1-CLOSURE.txt"
   }
  ]
 }
