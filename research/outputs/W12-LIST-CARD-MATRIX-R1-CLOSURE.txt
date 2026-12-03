@@ -123,3 +123,11 @@ CLOSURE CHECKS (дерево с C-0370, до closure-коммита)
 
 ФИНАЛЬНЫЕ RAW SHA-256
 [выполняется closure-батчем — фиксируется до коммита]
+## ФАКТИЧЕСКИЙ CI CLOSURE COMMIT
+
+CI run 47230609232 на closure-коммите 128bd94 (repo mak777uh/harness).
+Пять jobs; единственный failed job — «негативные тесты инструмента»/Selftest;
+единственный failed suite — прежний residual test_bridge_net_namespace.py
+positive B (C-0358); test_list_card_matrix и test_head_cards зелёные.
+Raw failed log: runs/exp-ci-residuals/e0098-closure-128bd94-ci-failed.log
+(sha256 d162483cd3275d77…). Полный CI-PASS не заявлен; N/A не PASS.
