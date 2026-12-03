@@ -185,17 +185,17 @@ runs/exp-ci-residuals/e0095-gates-candidate-windows.txt
   b4479e27a5120c9b1941e4d2fc85a566efa10de4adfe1d99fa5923ccd445c83e
 runs/exp-ci-residuals/e0095-audit-candidate-windows.txt
   619b38bde0d55c4e739a27aeb576bf20e7c7a84a8082f325a375187d67f97142
-
-======================================================================
-ФАКТИЧЕСКИЙ CI CLOSURE COMMIT
-======================================================================
-Closure-коммит 02ed582 запушен (463d999..02ed582). CI run 47176933154 на нём:
-completed/failure — пять jobs: четыре success (плагин HSJ2, Rust-тесты ядра,
-утверждения и их ожидания, допуск и test-only репетиция) + гейты (профиль auto)
-success; единственный failed job — «негативные тесты инструмента» (Selftest):
-test_enforcement_matrix.py в CI 10/10 checks rc=0; единственный failed suite —
-прежний test_bridge_net_namespace.py positive B (12/1, /v1/net 503 вместо 200,
-подставной net.py не исполнился) — тот же residual, что у baseline 313599e,
-candidate 463d999 и всех closure E-0094 с C-0358. Полный CI-PASS не заявлен.
-Raw failed log: runs/exp-ci-residuals/e0095-closure-02ed582-ci-failed.log
-  sha256 a55264e095279f28bf384d1fa8b9695680ab37e68c477931caddee3644813537
+
+======================================================================
+ФАКТИЧЕСКИЙ CI CLOSURE COMMIT
+======================================================================
+Closure-коммит 02ed582 запушен (463d999..02ed582). CI run 47176933154 на нём:
+completed/failure — пять jobs: четыре success (плагин HSJ2, Rust-тесты ядра,
+утверждения и их ожидания, допуск и test-only репетиция) + гейты (профиль auto)
+success; единственный failed job — «негативные тесты инструмента» (Selftest):
+test_enforcement_matrix.py в CI 10/10 checks rc=0; единственный failed suite —
+прежний test_bridge_net_namespace.py positive B (12/1, /v1/net 503 вместо 200,
+подставной net.py не исполнился) — тот же residual, что у baseline 313599e,
+candidate 463d999 и всех closure E-0094 с C-0358. Полный CI-PASS не заявлен.
+Raw failed log: runs/exp-ci-residuals/e0095-closure-02ed582-ci-failed.log
+  sha256 a55264e095279f28bf384d1fa8b9695680ab37e68c477931caddee3644813537
