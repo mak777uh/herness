@@ -1,0 +1,127 @@
+{
+  "id": "E-0094",
+  "title": "GATE-RECALL-EXAM-R1: экзамен recall — подложенные дефекты известных классов против полного контура гейтов",
+  "date": "2026-12-03",
+  "baseline_commit": "50169e14e395e2be4b5a4ebaf3d71cda0c52cfd5",
+  "baseline_head": "50169e14e395e2be4b5a4ebaf3d71cda0c52cfd5",
+  "status": "open",
+  "schema": 2,
+  "question": "Ловит ли полный контур гейтов подложенные дефекты известных классов (классы реестра отказов lab/failures), и можно ли измерять recall гейтов живым числом прогона, не превращая экзамен в preflight и не читая чужой дрейф как поимку?",
+  "hypothesis": "Периодический экзамен (отдельная команда bin/gate_recall.py, не гейт и не проба) с запечатанным списком сценариев — по одному дефекту на класс из реестра отказов — даст честную меру recall = поймано/всего: каждая инъекция меняет disposable-копию живого дерева (иначе VOID), базовая линия чистой копии обязана быть 0 проблем (иначе VOID, не recall), назначенный гейт обязан покраснеть (молчал — экзамен красный, даже если поймал другой гейт: прецедент marfagenez 861ea, чужой дрейф 481 «поймал» gap-классы), задокументированные пробелы (must_catch=False с gap_note) не краснят, но перечислены; заявленный прогон — только на чистом HEAD.",
+  "criterion": "PASS только если: (1) инструмент bin/gate_recall.py существует: запечатанный список ≥ 10 сценариев, каждый с id/классом из реестра отказов/must_catch/назначенным гейтом/инъекцией; (2) экзамен на disposable-копии: базовая линия 0 проблем, иначе VOID; инъекция, не изменившая дерево, — VOID; пустой набор — не успех; грязная инструментация (незакоммиченные bin/core/tests/lab в source root) — VOID; (3) назначенный гейт каждого must_catch-сценария краснеет на подложенном дефекте (свежие проблемы против базовой линии); молчание назначенного — rc=1 даже при поимке другим гейтом; (4) recall = поймано/всего — живое число прогона; отчёт research/outputs/gate-recall.txt пишется только прогоном (--write); N/A-гейты перечислены и не считаются ловцами; (5) задокументированные пробелы (must_catch=False, gap_note) не краснят; (6) suite 10/10 на Windows и POSIX; (7) hs.py меняется только экстракцией gate_circuits() — списки контуров A/B дословно, cmd_gates использует ту же функцию, ни один существующий гейт не ослаблен; (8) заявленный прогон экзамена выполнен на чистом HEAD после candidate-коммита; debug-прогоны до коммита не заявляются. Любое смягчение существующих гейтов или подмена заявленного прогона отладочным означает RED.",
+  "arms": [
+    "baseline 50169e1 без инструмента: suite обязан быть RED (10/10, gate_recall отсутствует — recall не измеряется никем)",
+    "candidate: bin/gate_recall.py (12 сценариев: 10 must_catch + 2 задокументированных пробела; полный контур гейтов на каждой песочнице; VOID-контроли), экстракция hs.gate_circuits(), manifest 91 Python",
+    "real run: экзамен на чистом HEAD после candidate-коммита, отчёт research/outputs/gate-recall.txt, honest recall с per-class breakdown"
+  ],
+  "sensitivity": "Python suite содержит ровно 10 checks: существование инструмента и валидность сценариев (поля, уникальные id, классы из реестра отказов живого дерева), назначенные гейты существуют в контурах hs.gate_circuits(), грязная базовая линия → VOID, поимка назначенным гейтом с атрибуцией и recall в отчёте, молчание назначенного при must_catch → rc=1, silent plant → VOID, задокументированный пробел не краснит, пустой набор → rc≠0, обязательные секции отчёта (классы, recall, дата, N/A-гейты не ловцы), живое дерево не мутируется + dirt-контроль различает чистое/грязное. Baseline ожидает ровно 10/10 failures (ImportError: инструмента нет) и rc=1 на Windows и POSIX; PASS требует 10/10 на обоих поверхностях.",
+  "unit_of_analysis": "один подложенный дефект известного класса против одного прогона полного контура гейтов на свежей disposable-копии",
+  "primary_metric": "recall = поймано/всего по запечатанному списку сценариев (живое число прогона на чистом HEAD) + 0 VOID + все must_catch пойманы назначенными гейтами",
+  "test": "python tests/test_gate_recall.py на Windows и POSIX; python bin/gate_recall.py --write на чистом HEAD; python bin/hs.py gates --profile auto; python bin/verify_claims.py --fast; python bin/coverage.py CLAIMS.md; python bin/audit.py; python bin/lab.py validate; python bin/prereg.py; python bin/test_manifest.py --check",
+  "stopping_rule": "Не ослаблять существующие гейты и thresholds; не запускать заявленный прогон на грязной инструментации; чужой дрейф не считается поимкой (назначенный гейт обязан краснеть сам); VOID ≠ failed ≠ caught; N/A не PASS; не переписывать sealed history.",
+  "predecessor": "C-0366 (E-0093) закрыт 03.12.2026; принцип 3 marfagenez (gate_recall_exam): назначенные чекеры обязаны краснеть, recall = поймано/всего — живое число прогона, must_catch=False = задокументированный пробел с gap_note; прецедент 861ea: «8/8» с грязного дерева, honest rerun 6/8",
+  "refs_search": {
+    "command": "python bin/hs.py refs search \"gate recall exam planted defects\"",
+    "result": "NOT PROVIDED",
+    "exit_code": 2,
+    "detail": "справочника нет: refs sync (пусто ≠ успех)"
+  },
+  "baseline_sha256": {
+    "bin/hs.py": "8cd8024dab88b75ec6a9c92880c07bd091aedd2fb17f314146b40835d508224a",
+    "bin/gate_probe.py": "fe0bc68369831190504f7fcd67d241654046dd37b445a4d60bf85204273831a8",
+    "bin/gate_selfdefense.py": "726dd35d55a409bb83c9ad4ce9ecc63bdd876f2e3fa4410eff961bef677731aa",
+    "CLAIMS.md": "ab48a198a96bb6484ce30e3cb8f127e0d3c560f6f6a6d6c64d9fb0ba202c4c75",
+    "README.md": "80a385e39e2f924448c7662dfb3dc559963061bbb3a8845d5e4f49da1d7f011d",
+    "REQUIREMENTS.md": "88df54f762a6cfba0f682591bb906bf712ac49a4157f57973aed5cdcaff96ab8",
+    "tests/test-manifest.json": "b5941e555cc497b0ee875a39d9033ecd57421a99421dba3819a3b519422c0521",
+    "lab/registry.json": "4c63068d867025cb2b3f17d4778447b64e35436e70be7281ffae3b29f41f24d5",
+    "research/outputs/claims-audit.txt": "7d42e2bf9cdbf8d6e6aa74375651ede57fb8b41255b94351ef0659af17c4594f",
+    "research/claims-coverage.json": "a14a071c9b4102f63e590fcc2b1a249d106f320332ce06aacca4876b798d6010"
+  },
+  "baseline_hash_verification": "Все baseline hashes измерены на чистом дереве 50169e1 (git status пуст до начала среза; suite написан до запечатывания, его sha — в baseline_test_tree_sha256); hs.py, gate_probe.py, CLAIMS.md, README.md, REQUIREMENTS.md не менялись до RED-прогона; gates --profile auto на базовой линии: rc=0, 32/34 оценено, 2 N/A (журналы, индекс прогонов), 167.6 c.",
+  "scenarios_sealed": [
+    {"id": "GR-01", "class": "doc-drift", "must_catch": true, "expected": "живые числа", "target": "README.md", "mutation": "append: «Экзамен recall: в дереве 999 правил.»"},
+    {"id": "GR-02", "class": "invented-number", "must_catch": true, "expected": "документы", "target": "docs/CONTINUE.md", "mutation": "append: «`CLAIMS.md` — 999 записей»"},
+    {"id": "GR-03", "class": "false-reference", "must_catch": true, "expected": "ссылки", "target": "README.md", "mutation": "append: битая markdown-ссылка на research/outputs/RECALL-absent.md"},
+    {"id": "GR-04", "class": "mutable-baseline", "must_catch": true, "expected": "печати", "target": "lab/prereg/<первый sorted *.json с sidecar>", "mutation": "append байта: sidecar sha расходится"},
+    {"id": "GR-05", "class": "instrument-error", "must_catch": true, "expected": "компиляция", "target": "bin/RECALL-broken.py (новый)", "mutation": "синтаксическая ошибка"},
+    {"id": "GR-06", "class": "false-green", "must_catch": true, "expected": "утверждения-проверка", "target": "CLAIMS.md", "mutation": "append строка C-9994 с заведомо падающей командой"},
+    {"id": "GR-07", "class": "confinement", "must_catch": true, "expected": "компиляция", "target": "bin/RECALL-abs.py (новый)", "mutation": "абсолютный путь чекаута в литерале"},
+    {"id": "GR-08", "class": "broken-by-change", "must_catch": true, "expected": "лаборатория", "target": "lab/registry.json", "mutation": "invalid JSON (append «{»)"},
+    {"id": "GR-09", "class": "publication-leak", "must_catch": true, "expected": "большие файлы", "target": "RECALL-big.bin (новый)", "mutation": "1MB+1KB в git index (add -f)"},
+    {"id": "GR-10", "class": "task-spec", "must_catch": true, "expected": "требования", "target": "REQUIREMENTS.md", "mutation": "append принятое R-9999 без инварианта"},
+    {"id": "GR-11", "class": "invented-premise", "must_catch": false, "expected": "—", "target": "README.md", "mutation": "ложная проза без чисел", "gap_note": "истинность прозы документов не проверяется никаким гейтом: гейты сверяют числа и структуру, не смысл; проверяет только владелец/рецензент"},
+    {"id": "GR-12", "class": "loop-design", "must_catch": false, "expected": "—", "target": "bin/RECALL-loop.py (новый)", "mutation": "неограниченный цикл while True", "gap_note": "бюджет цикла проверяется suite (test_loop_budget) на фиксированном дереве, не гейтом на новых скриптах; гейта, ловящего новый неограниченный цикл в bin/, нет"}
+  ],
+  "baseline_test_tree_sha256": {
+    "tests/test_gate_recall.py": "69e9f144276f598f488e5231edf378f0a97e8c39d1f05c7788c0af2381524dd9"
+  },
+  "baseline_red": {
+    "date": "2026-12-03",
+    "status": "RED",
+    "implementation_started": false,
+    "python_windows": {
+      "command": "python tests/test_gate_recall.py",
+      "exit_code": 1,
+      "checks": 10,
+      "passed": 0,
+      "failed": 10,
+      "artifact": "runs/exp-ci-residuals/e0094-gate-recall-red-python.txt",
+      "sha256": "876e988efd3aa3f28b08df291dd0fecbdfe8ff1a0146bac275c7bc0eb863fb70"
+    },
+    "python_posix": {
+      "command": "python3 tests/test_gate_recall.py",
+      "exit_code": 1,
+      "checks": 10,
+      "passed": 0,
+      "failed": 10,
+      "artifact": "runs/exp-ci-residuals/e0094-gate-recall-red-posix.txt",
+      "sha256": "fbc13b88185746f9bc378a7c3d7635691f9e7ac8cea9a64ed1d40aa84516e53c"
+    },
+    "failed_checks": [
+      "инструмент bin/gate_recall.py не существует (ImportError)",
+      "hs.gate_circuits() не существует (AttributeError)",
+      "все поведенческие проверки (8) не могут исполниться без инструмента"
+    ],
+    "manifest": "90 Python + 4 Rust entries; python bin/test_manifest.py --check rc=0 (до регистрации сьюта)",
+    "prereg_lab": "python bin/prereg.py rc=0; python bin/lab.py validate rc=0"
+  },
+  "implementation_scope": [
+    "bin/gate_recall.py: SCENARIOS (12 запечатанных сценариев), run_exam(source, gates, scenarios) на disposable-копиях (переиспользована механика sandbox из gate_probe), полный контур гейтов через hs.gate_circuits(), VOID-контроли (грязная базовая линия, silent plant, пустой набор, грязная инструментация), назначенный гейт обязан краснеть, отчёт с per-class breakdown и recall, --write только прогоном, lock переиспользован",
+    "bin/hs.py: ТОЛЬКО экстракция gate_circuits() — списки контуров A/B дословно, cmd_gates вызывает ту же функцию; гейты не меняются",
+    "tests/test-manifest.json: test_gate_recall.py, minimum_checks 10 (91 Python + 4 Rust)",
+    "lab/prereg/GATE-RECALL-EXAM-R1.json (+ .sha256) и запись E-0094 в lab/registry.json",
+    "не менять: существующие гейты, thresholds, sealed history, verify_claims, corpora, gate_probe.py, gate_selfdefense.py"
+  ],
+  "success_criteria": {
+    "focused_red_before_code": "Python 10 checks, 10 failures, rc=1 на Windows и POSIX",
+    "focused_windows": "10/10, 0 failures, rc=0",
+    "focused_posix": "10/10, 0 failures, rc=0",
+    "exam_clean_head": "python bin/gate_recall.py --write на чистом HEAD: rc=0, все must_catch пойманы назначенными гейтами, 0 VOID, recall записан",
+    "report_sections": "research/outputs/gate-recall.txt: сценарии, классы, recall, пробелы с gap_note, N/A-гейты",
+    "ordinary_gates": "gates --profile auto: 32/34 evaluated, 2 N/A, rc=0 (гейты не ослаблены)",
+    "manifest": "91 Python + 4 Rust; test_gate_recall.py проходит явный selection",
+    "review": "независимый review PASS до closure",
+    "claims": "C-0367 проверена check_artifacts/verify_claims/coverage; lab validate; seal verify-all"
+  },
+  "negative_controls": [
+    "грязная базовая линия (проблема на чистой копии) → VOID, не recall",
+    "инъекция, не изменившая дерево (silent plant) → VOID, не «поймано» и не «пропуск»",
+    "назначенный гейт молчит при must_catch → rc=1, даже если дефект поймал другой гейт",
+    "пустой набор сценариев → rc≠0",
+    "задокументированный пробел (must_catch=False) не краснит экзамен, но обязан быть перечислен с gap_note"
+  ],
+  "stopping_rules": [
+    "Не ослаблять gates, frozen thresholds, corpus и sealed history.",
+    "Не переписывать sealed prereg/history; ошибки исправлять новым experiment/correction.",
+    "Заявленный прогон — только на чистом HEAD; debug-прогоны (--allow-dirty) не заявляются.",
+    "N/A/unknown/unsupported не считаются PASS; CI-PASS не подменяется локальным PASS."
+  ],
+  "not_claimed": [
+    "recall по классам вне запечатанного списка (произвольные дефекты не генерируются)",
+    "поимка = свежие проблемы гейтов на disposable-копии; смысл дефекта (почему он возник) не судится",
+    "истинность прозы документов и неограниченные циклы в новых скриптах — задокументированные пробелы (GR-11, GR-12), не закрытые этим экспериментом",
+    "полный W12 enforcement matrix (E-0095), generator/registry slices, Lean↔Rust equivalence, Windows directory durability",
+    "полный CI-PASS"
+  ]
+}

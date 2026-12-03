@@ -1,0 +1,11 @@
+[FAIL] инструмент bin/gate_recall.py существует; сценарии и поля валидны (ImportError: cannot import name 'gate_recall' from 'bin' (unknown location))
+[FAIL] назначенные гейты существуют в контурах hs.gate_circuits() (AttributeError: module 'bin.hs' has no attribute 'gate_circuits')
+[FAIL] грязная базовая линия → VOID, не recall (AttributeError: 'NoneType' object has no attribute 'run_exam')
+[FAIL] дефект ловится назначенным гейтом; атрибуция и recall в отчёте (AttributeError: 'NoneType' object has no attribute 'run_exam')
+[FAIL] назначенный гейт молчит при must_catch → rc=1, даже если поймал другой (AttributeError: 'NoneType' object has no attribute 'run_exam')
+[FAIL] silent plant → VOID, не «поймано» и не «пропуск» (AttributeError: 'NoneType' object has no attribute 'run_exam')
+[FAIL] задокументированный пробел (must_catch=False) не краснит (AttributeError: 'NoneType' object has no attribute 'run_exam')
+[FAIL] пустой набор сценариев — не успех (AttributeError: 'NoneType' object has no attribute 'run_exam')
+[FAIL] отчёт содержит классы, recall, дату и N/A-гейты (N/A — не ловец) (AttributeError: 'NoneType' object has no attribute 'run_exam')
+[FAIL] живое дерево не мутируется; dirt-контроль отличает чистое от грязного (AttributeError: 'NoneType' object has no attribute 'run_exam')
+проверок: 10; провалов: 10

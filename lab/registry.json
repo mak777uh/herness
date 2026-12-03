@@ -978,6 +978,15 @@
    "updated": "2026-12-03",
    "claim": "C-0366",
    "conclusion": "research/outputs/LIVE-NUMBERS-DOCS-R1-CLOSURE.txt"
+  },
+  {
+   "id": "E-0094",
+   "title": "GATE-RECALL-EXAM-R1: экзамен recall — подложенные дефекты известных классов против полного контура гейтов",
+   "hypothesis": "Периодический экзамен (bin/gate_recall.py, не гейт и не проба) с запечатанным списком сценариев — по одному дефекту на класс из реестра отказов — даёт честную меру recall = поймано/всего: каждая инъекция меняет disposable-копию живого дерева (иначе VOID), базовая линия чистой копии обязана быть 0 проблем (иначе VOID), назначенный гейт обязан краснеть (молчал — экзамен красный, даже если поймал другой), задокументированные пробелы (must_catch=False с gap_note) не краснят; заявленный прогон — только на чистом HEAD.",
+   "prereg": "lab/prereg/GATE-RECALL-EXAM-R1.json",
+   "status": "open",
+   "note": "Baseline 50169e1; refs search NOT PROVIDED (rc=2); до implementation получен RED: Python 10 checks, 10 failed (gate_recall и hs.gate_circuits отсутствуют), rc=1 на Windows и POSIX. 12 запечатанных сценариев: 10 must_catch (doc-drift, invented-number, false-reference, mutable-baseline, instrument-error, false-green, confinement, broken-by-change, publication-leak, task-spec) + 2 задокументированных пробела (invented-premise, loop-design). gates auto на baseline: rc=0, 32/34, 2 N/A (журналы, индекс прогонов), 167.6 c — экзамен из 13 прогонов контура feasible.",
+   "updated": "2026-12-03"
   }
  ]
 }

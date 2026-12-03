@@ -28,6 +28,7 @@
     {"id": "test_evidence.py", "path": "tests/test_evidence.py", "runner": "custom-main", "minimum_checks": 1},
     {"id": "test_failures.py", "path": "tests/test_failures.py", "runner": "custom-main", "minimum_checks": 1},
     {"id": "test_false_done.py", "path": "tests/test_false_done.py", "runner": "custom-main", "minimum_checks": 1},
+    {"id": "test_gate_recall.py", "path": "tests/test_gate_recall.py", "runner": "custom-main", "minimum_checks": 10},
     {"id": "test_gates_readonly.py", "path": "tests/test_gates_readonly.py", "runner": "custom-main", "minimum_checks": 9},
     {"id": "test_gates_w11.py", "path": "tests/test_gates_w11.py", "runner": "custom-main", "minimum_checks": 16},
     {"id": "test_forgery.py", "path": "tests/test_forgery.py", "runner": "custom-main", "minimum_checks": 1},
