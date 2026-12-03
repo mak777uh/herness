@@ -82,8 +82,12 @@ def snapshot(root: Path) -> dict[str, tuple[str, int]]:
 
 @contextlib.contextmanager
 def quiet_gates(overrides=None):
+    # gate_env и gate_circuits — не гейты (окружение и оркестрация списка
+    # гейтов); их патчить нельзя: cmd_gates вызывает gate_circuits() без
+    # аргументов, а lambda(_root) ломала бы вызов (TypeError в CI f94fd60).
     names = [name for name, value in vars(hs).items()
-             if name.startswith("gate_") and name != "gate_env" and callable(value)]
+             if name.startswith("gate_") and name != "gate_env"
+             and name != "gate_circuits" and callable(value)]
     saved = {name: getattr(hs, name) for name in names}
     try:
         for name in names:
