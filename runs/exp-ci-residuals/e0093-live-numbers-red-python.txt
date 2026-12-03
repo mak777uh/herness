@@ -1,0 +1,11 @@
+[FAIL] инструмент bin/live_numbers.py существует и импортируется (ImportError: cannot import name 'live_numbers' from 'bin' (unknown location))
+[FAIL] здоровое дерево даёт 0 проблем (AttributeError: 'NoneType' object has no attribute 'collect_problems')
+[FAIL] подложенный дрейф ловится по каждому юниту (AttributeError: 'NoneType' object has no attribute 'collect_problems')
+[FAIL] маркер «на тот момент» в том же предложении освобождает (AttributeError: 'NoneType' object has no attribute 'collect_problems')
+[FAIL] маркер в другом предложении не освобождает (специфичность) (AttributeError: 'NoneType' object has no attribute 'collect_problems')
+[FAIL] проза CLAIMS проверяется, строки-утверждения и WHERE — нет (AttributeError: 'NoneType' object has no attribute 'collect_problems')
+[FAIL] --fix заменяет только число, «инструментов» не юнит (AttributeError: 'NoneType' object has no attribute 'fix_numbers')
+[FAIL] спец-паттерны «N Python + M Rust» и «M слабых из N» проверяются (AttributeError: 'NoneType' object has no attribute 'collect_problems')
+[FAIL] gate_live_numbers ловит дрейф на переданном корне (AttributeError: module 'bin.hs' has no attribute 'gate_live_numbers')
+[FAIL] tree_counts на реальном дереве согласован с audit (AttributeError: 'NoneType' object has no attribute 'tree_counts')
+проверок: 10; провалов: 10

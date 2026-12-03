@@ -967,6 +967,15 @@
    "conclusion": "research/outputs/CLOSURE-BOUNDARY-REQUIRED-R1-CLOSURE.txt",
    "note": "Baseline 23b98b2; refs search NOT PROVIDED (rc=2); до implementation получен RED: Python 8 checks, 6 passed/2 failed (негативные контроли: closure без границы не отвергается, отказ не называет границу), rc=1 на Windows и POSIX. Candidate 0a4fcf5: boundary_required в check_artifacts (CLOSURE в артефакте + дата не раньше 03.12.2026 => строка-маркер «что это не доказывает»/«граница/границы» обязательна), focused 8/8 Windows/POSIX; C-0363/C-0364 rc=0, verify_claims --fast 325/0; gates auto 31/33 + 2 N/A; W18 clean-clone 14/14; seals 69/69; lab 92/7; manifest 89 Python + 4 Rust. Independent review PASS, 0 блокирующих findings. Closure C-0365 03.12.2026: первый closure, для которого правило работает вперёд (артефакт содержит секцию «ЧТО ЭТО НЕ ДОКАЗЫВАЕТ (ГРАНИЦА)»). Пуш 03.12: candidate 0a4fcf5 в origin/main; CI run 46988880345 (№515) — пять jobs success, test_closure_boundary 8/8 в CI, единственный failed suite прежний test_bridge_net_namespace.py positive B; полный CI-PASS не заявлен. Closure-коммит 2a03ec6 запушен; CI №516 (run 46992144659) на нём: attempt 1 — Selftest с прежним residual (test_closure_boundary 8/8) плюс claims-job с единственным провалом C-0147 (OSError 107, инфраструктурный, void: docs-only коммит, на candidate тот же claim зелёный); rerun attempt 2 — claims-job success 326/0, residual только прежний test_bridge_net_namespace positive B; полный CI-PASS не заявлен.",
    "updated": "2026-12-03"
+  },
+  {
+   "id": "E-0093",
+   "title": "LIVE-NUMBERS-DOCS-R1: счётчики «N <юнит>» в живых доках сверяются с деревом",
+   "hypothesis": "Правило «N <юнит>» в живом доке (README, AGENTS, NOT-CLAIMED, REQUIREMENTS, проза CLAIMS до таблицы) обязан совпадать с деревом или быть помечен историей («на тот момент» в том же предложении) — закроет класс дрейфа счётчиков инструментом live_numbers + гейтом + пробой, с fail-closed границами: WHERE-I-STOPPED (датированный журнал), строки-утверждения CLAIMS (sealed history) и «инструментов» (неоднозначный юнит) не проверяются.",
+   "prereg": "lab/prereg/LIVE-NUMBERS-DOCS-R1.json",
+   "status": "open",
+   "note": "Baseline 4b641a3; refs search NOT PROVIDED (rc=2); до implementation получен RED: Python 10 checks, 10 failed (инструмент и гейт отсутствуют — дрейф не ловится никем), rc=1 на Windows и POSIX. Реальные дрейфы базового дерева: README «19 правил» при 23 в policy.json, «356 утверждений» при 358, «125 слабых из 357» при живом пересчёте 128 из 358, «шести инструментов» при 8 в loopmod, REQUIREMENTS «30 из 30 гейтов» при 33; claims-audit.txt был stale (305/114), перегенерирован (358/128).",
+   "updated": "2026-12-03"
   }
  ]
 }

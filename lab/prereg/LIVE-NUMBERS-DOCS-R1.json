@@ -1,0 +1,123 @@
+{
+  "id": "E-0093",
+  "title": "LIVE-NUMBERS-DOCS-R1: счётчики «N <юнит>» в доках сверяются с деревом",
+  "date": "2026-12-03",
+  "baseline_commit": "4b641a3c32e1f6c439db307dae4dc646ec8121a6",
+  "baseline_head": "4b641a3c32e1f6c439db307dae4dc646ec8121a6",
+  "status": "open",
+  "schema": 2,
+  "question": "Можно ли механически сверять счётчики в живых доках (README, AGENTS, NOT-CLAIMED, REQUIREMENTS, проза CLAIMS до таблицы) с деревом, чтобы дрейф чисел ловился гейтом, а не глазами владельца?",
+  "hypothesis": "Правило «N <юнит>» в живом доке обязан совпадать с деревом (или быть помечен историей «на тот момент» в том же предложении) закроет класс дрейфа счётчиков: инструмент live_numbers с явным словарём юнитов и fail-closed границами (WHERE-I-STOPPED — датированный журнал; строки-утверждения CLAIMS — sealed history; «инструментов» — неоднозначный юнит, не проверяется) + гейт + проба подложенным дефектом.",
+  "criterion": "PASS только если: (1) инструмент bin/live_numbers.py существует: --check rc=0 на синхронизированном дереве, rc=1 на подложенном дрейфе; (2) все юниты словаря сверяются со своими источниками (утверждения/правила/эксперименты/гипотезы/пре-регистрации/печати/отказы/гейты/пробы/suite/«N Python + M Rust»/«M слабых из N»); (3) исторический маркер «на тот момент» в том же предложении освобождает, в другом предложении — нет; (4) WHERE-I-STOPPED и строки-утверждения CLAIMS не проверяются, проза CLAIMS до первой строки — проверяется; (5) --fix заменяет только число; «инструментов» никогда не флагается и не пишется; (6) гейт gate_live_numbers в контуре B ловит дрейф на переданном корне; проба «живые числа» в gate_probe.py ловит подложенный дефект; (7) suite 10/10 на Windows и POSIX; (8) реальные дрейфы базового дерева исправлены: README «19 правил»→23, «356 утверждений»→358, «125 слабых из 357»→«128 слабых из 358», «шести инструментов»→восьми (loopmod: 8 инструментов), REQUIREMENTS «30 из 30 гейтов»→фактические числа; claims-audit.txt перегенерирован (было stale 305/114). Любое ложное срабатывание на sealed history или изменение thresholds означает RED.",
+  "arms": [
+    "baseline 4b641a3 без инструмента: suite обязан быть RED (10/10, инструмент и гейт отсутствуют — дрейф не ловится никем)",
+    "candidate: bin/live_numbers.py (словарь юнитов, спец-паттерны, история, --fix), gate_live_numbers в hs.py контур B, probe_live_numbers в gate_probe.py (FAST), manifest 90 Python",
+    "real integration: README/REQUIREMENTS синхронизированы, claims-audit.txt перегенерирован, focused 10/10 Win/POSIX, gates auto, полный probe-прогон, verify_claims --fast, coverage, audit, lab validate, prereg check, manifest --check, W18 clean-clone"
+  ],
+  "sensitivity": "Python suite содержит ровно 10 checks: существование инструмента, здоровое дерево 0 проблем, дрейф по каждому юниту, исторический маркер в том же предложении, маркер в другом предложении (специфичность), границы sealed history (WHERE/строки CLAIMS exempt, проза CLAIMS живая), --fix только число и «инструментов» не юнит, спец-паттерны «N Python + M Rust» и «M слабых из N», гейт на переданном корне, согласованность tree_counts с audit на реальном дереве. Baseline ожидает ровно 10/10 failures (ImportError/AttributeError: инструмента и гейта нет) и rc=1 на Windows и POSIX; PASS требует 10/10 на обоих поверхностях.",
+  "unit_of_analysis": "одно упоминание «N <юнит>» в живом доке против одного счётчика дерева",
+  "primary_metric": "число checks без failures в focused suite + 0 проблем live_numbers --check на синхронизированном дереве",
+  "test": "python tests/test_live_numbers.py на Windows и POSIX; python bin/live_numbers.py; python bin/gate_probe.py --only «живые числа»; python bin/hs.py gates --profile auto; python bin/verify_claims.py --fast; python bin/coverage.py CLAIMS.md; python bin/audit.py; python bin/lab.py validate; python bin/prereg.py; python bin/test_manifest.py --check",
+  "stopping_rule": "Не ослаблять существующие гейты и thresholds; не переписывать sealed history (WHERE-I-STOPPED, строки CLAIMS, старые closure); ложное срабатывание на истории — RED инструмента, а не правка истории; неоднозначные счётчики не угадываются; N/A не PASS.",
+  "predecessor": "C-0365 (E-0092) закрыт 03.12.2026; принцип 17 marfagenez (doc_numbers): счётчики в доках обязаны совпадать с деревом; прецедент marfagenez checks/doc_numbers.py (юнит-числа, «на тот момент» в том же предложении, --write только число)",
+  "refs_search": {
+    "command": "python bin/hs.py refs search \"live numbers docs drift\"",
+    "result": "NOT PROVIDED",
+    "exit_code": 2,
+    "detail": "справочника нет: refs sync (пусто ≠ успех)"
+  },
+  "baseline_sha256": {
+    "bin/hs.py": "8b84b43f8b2c3b3eba24eb4f1b813d53196788a05cf09b3bafef2a9dc4d1f2f4",
+    "bin/gate_probe.py": "4172e9f13122b4381e09eb778253139f8dc6c27b22aff46ce1f1bbff8272f720",
+    "bin/gate_selfdefense.py": "167fdf4f4e17a10d376f4d024b17609637855b2bd57a3f3bbdb14572d084c34b",
+    "CLAIMS.md": "ae4aee6af0d524c217f17b808a7185ada3f05f9b10664e0f15fee0f4ba09f878",
+    "README.md": "034a5fd8e6e2cc9e5fa2ff70aac24610346b2afb981732076f755a6e1c61d333",
+    "REQUIREMENTS.md": "c21fc25625e8fd91526aa6702e83e246e0a5e7669819c0083aed62507fd17c52",
+    "tests/test-manifest.json": "dd7b2b04d4be91e1bf312ea33e0b9f4a935ffb066c378e44969412f66470ab67",
+    "lab/registry.json": "8b3b55a1a20c22675de9829963a25861918fc25b11024941635baffe6baa71e3",
+    "research/outputs/claims-audit.txt": "7d42e2bf9cdbf8d6e6aa74375651ede57fb8b41255b94351ef0659af17c4594f"
+  },
+  "baseline_hash_verification": "Все baseline hashes измерены на чистом дереве 4b641a3 (git status пуст до начала среза); claims-audit.txt перегенерирован до запечатывания (stale 305/114 → фактические 358/128), его послегенерационный хеш записан здесь; hs.py, gate_probe.py, CLAIMS.md, README.md и REQUIREMENTS.md не менялись до RED-прогона.",
+  "baseline_test_tree_sha256": {
+    "tests/test_live_numbers.py": "7a955356f7eb6efc4b8bf6fc9071aa695cc189f8f2b28bdf665e72c7b401dc0a"
+  },
+  "baseline_red": {
+    "date": "2026-12-03",
+    "status": "RED",
+    "implementation_started": false,
+    "python_windows": {
+      "command": "python tests/test_live_numbers.py",
+      "exit_code": 1,
+      "checks": 10,
+      "passed": 0,
+      "failed": 10,
+      "artifact": "runs/exp-ci-residuals/e0093-live-numbers-red-python.txt",
+      "sha256": "5ee98dc91695f8b6e8fea6ddbafe13ed5ef65831d3d97eb5f87a19341bdc4901"
+    },
+    "python_posix": {
+      "command": "python3 tests/test_live_numbers.py",
+      "exit_code": 1,
+      "checks": 10,
+      "passed": 0,
+      "failed": 10,
+      "artifact": "runs/exp-ci-residuals/e0093-live-numbers-red-posix.txt",
+      "sha256": "bc16022d849dc9eec25460493397953f585653cbb247fccb122f492cba55479e"
+    },
+    "failed_checks": [
+      "инструмент bin/live_numbers.py существует и импортируется",
+      "гейт gate_live_numbers существует в hs.py",
+      "все поведенческие проверки (8) не могут исполниться без инструмента"
+    ],
+    "manifest": "89 Python + 4 Rust entries; python bin/test_manifest.py --check rc=0 (до регистрации сьюта)",
+    "prereg_lab": "python bin/prereg.py rc=0; python bin/lab.py validate rc=0"
+  },
+  "known_baseline_failures": [
+    "README: «19 правил для шести инструментов» — в дереве 23 правила и 8 субъектов политики (loopmod.rs: seal, netprobe, net, search, list, read, write, head)",
+    "README: «Все 356 утверждений имеют команду» — строк CLAIMS 358",
+    "README: «125 слабых из 357» — живой пересчёт claims_audit: 128 слабых из 358; артефакт claims-audit.txt был stale (305/114)",
+    "REQUIREMENTS R-0009: «30 из 30 гейтов ловят подложенный дефект» — гейтов 33 (станет 34 с новым гейтом)",
+    "README: «33 гейта», «34 пробы» — числа меняются с добавлением гейта «живые числа» и пробы"
+  ],
+  "implementation_scope": [
+    "bin/live_numbers.py: словарь юнитов (утверждени/правил/эксперимент/гипотез/пре-регистраци/печат/отказов/гейт/проб/suite/сьют), спец-паттерны «N Python + M Rust» и «M слабых из N», исторический маркер «на тот момент» в том же предложении, MAX_ARTEFACT 5000, --check/--fix, fix заменяет только число",
+    "bin/hs.py: gate_live_numbers (контур B) — код инструмента из ROOT, данные из переданного root",
+    "bin/gate_probe.py: probe_live_numbers (подложенный «999 правил» в README копии) + FAST",
+    "bin/gate_selfdefense.py: («живые числа», «gate_live_numbers») в списке гейтов",
+    "tests/test-manifest.json: test_live_numbers.py, minimum_checks 10 (90 Python + 4 Rust)",
+    "README.md и REQUIREMENTS.md: синхронизация реальных дрейфов (23 правила, восьми инструментов, 358 утверждений, 128 слабых из 358, 34 гейта, 35 проб, 33/33, 31/34)",
+    "research/outputs/claims-audit.txt: перегенерирован (358/128)",
+    "lab/prereg/LIVE-NUMBERS-DOCS-R1.json (+ .sha256) и запись E-0093 в lab/registry.json",
+    "не менять thresholds, sealed history, существующие гейты, verify_claims, corpora"
+  ],
+  "success_criteria": {
+    "focused_red_before_code": "Python 10 checks, 10 failures, rc=1 на Windows и POSIX",
+    "focused_windows": "10/10, 0 failures, rc=0",
+    "focused_posix": "10/10, 0 failures, rc=0",
+    "live_check_clean": "python bin/live_numbers.py rc=0 на синхронизированном дереве",
+    "gate_and_probe": "gates --profile auto: гейт «живые числа» ok; gate_probe --only «живые числа» — поймал",
+    "invariants": "WHERE-I-STOPPED и строки-утверждения CLAIMS не флагаются; «инструментов» не юнит; --fix только числа",
+    "manifest": "90 Python + 4 Rust; test_live_numbers.py проходит явный selection",
+    "ordinary_gates": "gates --profile auto: 32/34 evaluated, 2 N/A, rc=0",
+    "review": "независимый review PASS до closure",
+    "claims": "C-0366 проверена check_artifacts/verify_claims/coverage; lab validate; seal verify-all"
+  },
+  "negative_controls": [
+    "подложенный дрейф «999 правил» в README обязан флагаться (проба гейта)",
+    "подложенный дрейф в WHERE-I-STOPPED обязан НЕ флагаться (датированная история)",
+    "подложенный дрейф в строке-утверждении CLAIMS обязан НЕ флагаться (sealed history)",
+    "«999 инструментов» обязан НЕ флагаться (неоднозначный юнит, fail-closed)"
+  ],
+  "stopping_rules": [
+    "Не ослаблять gates, frozen thresholds, corpus и sealed history.",
+    "Не переписывать sealed prereg/history; ошибки исправлять новым experiment/correction.",
+    "Ложное срабатывание на истории — дефект инструмента, не повод править историю.",
+    "N/A/unknown/unsupported не считаются PASS; CI-PASS не подменяется локальным PASS."
+  ],
+  "not_claimed": [
+    "проверка чисел вне словаря юнитов (полный log_check всех чисел не заявлен)",
+    "проверка содержания утверждений — только совпадение счётчика с деревом",
+    "WHERE-I-STOPPED.md и другие датированные журналы — exempt by design",
+    "gate recall exam (E-0094), полный W12 enforcement matrix (E-0095), generator/registry slices, Lean↔Rust equivalence, Windows directory durability",
+    "полный CI-PASS"
+  ]
+}

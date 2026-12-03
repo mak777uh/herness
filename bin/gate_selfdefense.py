@@ -35,6 +35,7 @@ GATES = [
     ("печати", "gate_seals"), ("отсутствие", "gate_absence"), ("компиляция", "gate_compile"),
     ("векторы", "gate_vectors"), ("покрытие", "gate_coverage"),
     ("большие файлы", "gate_bigfiles"), ("индекс прогонов", "gate_runs_index"),
+    ("живые числа", "gate_live_numbers"),
 ]
 
 

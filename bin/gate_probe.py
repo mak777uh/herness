@@ -376,6 +376,16 @@ def probe_readme_numbers(root: Path) -> None:
     )
 
 
+def probe_live_numbers(root: Path) -> None:
+    # Дрейф счётчика в живом доке: число перестало совпадать с деревом.
+    # «999 правил» заведомо меньше MAX_ARTEFACT и заведомо не равно дереву;
+    # если гейт молчит — счётчики в доках никто не сверяет.
+    path = root / "README.md"
+    path.write_text(
+        path.read_text(encoding="utf-8").rstrip("\n") + "\n\nПроба: 999 правил.\n", encoding="utf-8"
+    )
+
+
 def probe_models(root: Path) -> None:
     path = root / "profiles.json"
     data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
@@ -582,6 +592,7 @@ PROBES = {
     "отсутствие": (hs.gate_absence, probe_absence),
     "формулировки": (hs.gate_wording, probe_wording),
     "README": (hs.gate_readme_numbers, probe_readme_numbers),
+    "живые числа": (hs.gate_live_numbers, probe_live_numbers),
     "модели": (hs.gate_models, probe_models),
     "самоссылка": (hs.gate_selfref, probe_selfref),
     "компиляция": (hs.gate_compile, probe_compile),
@@ -620,6 +631,7 @@ FAST = [
     "процедуры",
     "формулировки",
     "README",
+    "живые числа",
     "самоссылка",
     "компиляция",
     "переносимость",

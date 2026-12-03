@@ -1498,6 +1498,23 @@ def gate_readme_numbers(root: Path) -> list[str]:
 PINNED_MODEL = "deepseek-v4.1-flash"
 
 
+def gate_live_numbers(root: Path) -> list[str]:
+    """Живые числа: «N <юнит>» в доках обязан совпадать с деревом (принцип 17 marfagenez).
+
+    README «19 правил» при 23 в policy.json и «356 утверждений» при 358 строках —
+    дрейф, который ловился только глазами владельца. Код инструмента — из ROOT
+    (этого репозитория), данные — из переданного root: disposable копии W18
+    и probe-sandbox проверяются тем же кодом на своих файлах.
+    """
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    try:
+        from bin.live_numbers import collect_problems
+    except ImportError as exc:
+        return [f"нет bin/live_numbers.py ({exc})"]
+    return collect_problems(root)
+
+
 def gate_models(root: Path) -> list[str]:
     """Модель закреплена: любая другая в профилях или умолчаниях — находка."""
     problems = []
@@ -2011,7 +2028,8 @@ def cmd_gates(args) -> int:
                  ("пре-регистрация", gate_prereg), ("лаборатория", gate_lab),
                  ("печати", gate_seals), ("отсутствие", gate_absence),
                  ("покрытие", gate_coverage), ("большие файлы", gate_bigfiles),
-                 ("индекс прогонов", gate_runs_index), ("документы", gate_docs)]
+                 ("индекс прогонов", gate_runs_index), ("документы", gate_docs),
+                 ("живые числа", gate_live_numbers)]
     which = getattr(args, "circuit", "all")
     if which == "a":
         checks = circuit_a
