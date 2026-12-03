@@ -1,0 +1,103 @@
+E-0093 — независимый read-only review (LIVE-NUMBERS-DOCS-R1)
+Дата: 03.12.2026
+Baseline: 4b641a3c32e1f6c439db307dae4dc646ec8121a6
+HEAD на момент review: da058bf (worktree чистый; origin/main = da058bf, запушен)
+Sealed prereg: lab/prereg/LIVE-NUMBERS-DOCS-R1.json
+  sha256 ca7ddfe3d6919fd9d0c29b29ea76a828dcef1e390846c4bb124b4aa282f470ad; sidecar совпал.
+
+Вердикт: PASS
+Блокирующих находок: 0.
+
+ПРОВЕРЕНО
+1. Sealed baseline не переписан: prereg baseline_sha256 сверен с деревом 4b641a3 —
+   bin/hs.py 8b84b43f…, bin/gate_probe.py 4172e9f1…, bin/gate_selfdefense.py 167fdf4f…,
+   CLAIMS.md ae4aee6a…, REQUIREMENTS.md c21fc256…, tests/test-manifest.json dd7b2b04…,
+   lab/registry.json 8b3b55a1…; README.md 034a5fd8… (хеш рабочей копии CRLF;
+   git-show LF-вариант 6b870ed2… — то же содержимое baseline); claims-audit.txt 7d42e2bf… —
+   послегенерационный хеш, записан в prereg явно (baseline_hash_verification: stale
+   305/114 → фактические 358/128 перегенерированы до запечатывания). baseline_test_tree:
+   tests/test_live_numbers.py 7a955356… (RED-версия сьюта).
+2. RED сохранён и не переписан: red-python 5ee98dc9… (10 checks, 10 failed, rc=1),
+   red-posix bc16022d… (10 checks, 10 failed, rc=1) — оба артефакта в дереве; до
+   implementation весь suite падал (ImportError/AttributeError: инструмента и гейта
+   не было), ровно как записано в sensitivity prereg.
+3. Focused candidate: suite 10/10 Windows (e0093-live-numbers-green-windows.txt,
+   6bc1781a…) и 10/10 POSIX (…-posix.txt, 24a6108e…), rc=0; ровно 10 checks, состав
+   совпадает с sensitivity prereg. Примечание: check 7 («--fix заменяет только число,
+   «инструментов» не юнит») исправлен после RED — ожидание чека противоречило
+   sealed-дизайну (требовало смену слова «правил»→«правила», тогда как --fix по
+   критерию (5) prereg меняет только число); фикс выровнял ожидание с дизайном
+   («23 правил»), число проверок (10) и негативные контроли не изменились; suite sha
+   после фикса 22422326… (в RED-артефактах — версия 7a955356…).
+4. Реальные дрейфы базового дерева пойманы и исправлены: до правки live_numbers на
+   дереве ловил ровно 10 дрейфов (README: «19 правил»→23, «33 гейта»×2 и «34 пробы»,
+   «356 утверждений»→358, «125 слабых из 357»→128/358, «33 гейтов»→34; REQUIREMENTS:
+   «30 гейтов»→34). Синхронизировано: README — 23 правила для восьми инструментов
+   (loopmod.rs: seal, netprobe, net, search, list, read, write, head), таблица
+   «Инструменты и их замыкания» дополнена строками net и head (8 строк), 34 гейта,
+   35 проб, 33/33 оценённых поймали, 2 N/A, аудит 31/34 гейтов с пробой, 358
+   утверждений, 128 слабых из 358, строгое покрытие 207/355; REQUIREMENTS R-0009 —
+   35 проб, каждая оценённая (33 из 33) ловит, 2 N/A. После синхронизации live_numbers:
+   0 проблем, rc=0.
+5. C-0241 (отчёт проб): гейт «утверждения-проверка» честно поймал дрейф ожидания
+   до правки («набор: 34 проб» НЕ найдено в свидетельстве; verify --fast 326/1,
+   gates rc=1); строка обновлена (ожидание «набор: 35 проб»; проза: 31 из 34 гейтов
+   с контролем, 33 оценённые пробы, 2 N/A); после — check_artifacts C-0241 rc=0,
+   verify --fast 326/0 rc=0, gates auto 32/34 + 2 N/A rc=0.
+6. Инструмент и границы: словарь юнитов сверяется с источниками дерева (claims 358,
+   policy_rules 23, experiments 93, hypotheses 7, prereg 82, seals 70, failures 87,
+   gates 34, probes 35, manifest 90 Python + 4 Rust, claims_audit 128 слабых из 358);
+   маркер «на тот момент» в том же предложении освобождает, в другом — нет;
+   WHERE-I-STOPPED и строки-утверждения CLAIMS exempt, проза CLAIMS до таблицы живая;
+   «инструментов» не юнит (fail-closed); --fix заменяет только число; MAX_ARTEFACT 5000.
+7. Проба и гейт: gate_probe --only «живые числа» — поймал (0→1); полный probe-прогон:
+   35 проб, 33/33 поймали, 2 N/A (журналы, индекс прогонов), rc=0; gate-probes.txt
+   перегенерирован полным прогоном.
+8. Инструментальная целостность: verify_claims --fast 326/0 rc=0
+   (e0093-verify-fast-candidate.txt, f995d8bb…); coverage 358/358 closed, anchored
+   1.00, strict 207/355 = 0.58 ANCHORED_WEAK; audit FAIL-секция «- нет», гейтов с
+   контролем 31/34; lab validate 93 эксперимента / 7 гипотез rc=0; prereg 82/82
+   sensitivity rc=0; manifest 90 Python + 4 Rust rc=0; readme_numbers --fix (гейтов 34,
+   проб 33 из 33); seal verify-all 70/70 rc=0.
+9. W18 clean-clone: W18_REQUIRE_CLEAN=1, 14/14 ok, mode=clean-clone, HEAD da058bf,
+   worktree чист до/после (e0093-w18-clean-clone-win.txt, 668a8e13…). Первый прогон
+   на грязном дереве честно упал (13/14, «clean worktree») — fail-closed подтверждён.
+10. CI candidate run 47002210310 на da058bf: test_live_numbers.py в CI — 10/10 checks,
+   rc=0; пять jobs success (допуск/test-only, Rust-тесты ядра, плагин HSJ2, гейты
+   auto, утверждения); единственный failed job — «негативные тесты инструмента»
+   (Selftest), единственный failed suite — прежний test_bridge_net_namespace.py
+   (12/1, /v1/net 503 вместо 200) — тот же residual, что у baseline и всех коммитов
+   с C-0358. Raw failed log: runs/exp-ci-residuals/e0093-candidate-da058bf-ci-failed.log
+   (4d8f40b5…).
+
+НЕБЛОКИРУЮЩИЕ ЗАМЕЧАНИЯ
+1. live_numbers проверяет только числа при юнитах словаря и два спец-паттерна
+   («N Python + M Rust», «M слабых из N»); числа без юнита («207 из 355 активных»,
+   «125 ожиданий», «32 артефакта») гейтом не защищены — синхронизированы вручную
+   в этом срезе.
+2. --only-прогон gate_probe перезаписывает канонический gate-probes.txt («набор: 1
+   проб»); полный прогон восстанавливает. Отдельный отчёт для --only — кандидат в
+   будущий срез.
+3. Гейт сверяет счётчики с деревом, но не проверяет истинность содержания
+   утверждений: «0 проблем» — совпадение чисел, а не доказательство правильности
+   доков.
+
+======================================================================
+ДОБАВЛЕНИЕ ПОСЛЕ REVIEW (03.12.2026, до closure-коммита)
+======================================================================
+Closure-батч вскрыл дефект candidate-версии, не видимый в review: fix_numbers
+писал замены по всему файлу CLAIMS.md, включая строки-утверждения (sealed
+history), которые collect_problems корректно exempt-ит. На дереве с
+добавленной C-0366 --fix переписал 38 исторических чисел; verify_claims --fast
+дал 327/4 rc=1 (C-0216/C-0218/C-0243/C-0350: ожидания перестали совпадать с
+неизменными артефактами). Переписанное не коммитилось и в origin/main не
+попадало; CLAIMS.md восстановлен из HEAD (da058bf).
+Исправление: _doc_windows (голова/хвост для CLAIMS.md); fix_numbers правит
+только то же окно, что проверяет collect_problems, и пишет голову+хвост.
+Верификация: focused 10/10 Windows (ea202709…) и 10/10 POSIX (c32df6b2…)
+после фикса; live_numbers --fix 0 исправлений, 0 проблем; verify --fast 327/0
+rc=0; gates auto 32/34 + 2 N/A rc=0; audit FAIL «- нет». Suite этот дефект не
+ловил (мини-дерево без строк-утверждений) — в п.3 review отмечено только
+расхождение ожидания чека 7; негативный контроль «--fix не пишет в
+строки-утверждения» — кандидат в будущий срез. Вердикт review сохраняется:
+PASS с учётом исправления; дефект задокументирован в closure-артефакте.

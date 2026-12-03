@@ -174,23 +174,28 @@ def _is_historical(text: str, start: int, end: int) -> bool:
     return "на тот момент" in sentence
 
 
-def _doc_texts(root: Path) -> list[tuple[str, str]]:
-    """Живые тексты: DOCS целиком; CLAIMS — только проза до первой строки-утверждения."""
+def _doc_windows(root: Path) -> list[tuple[str, str, str]]:
+    """Живые окна: DOCS целиком (tail — пустая строка); CLAIMS — проза до первой
+    строки-утверждения, строки-утверждения (sealed history) уходят в tail и
+    никогда не проверяются и не пишутся."""
     root = Path(root)
-    texts = []
+    windows = []
     for rel in DOCS:
         path = root / rel
         if path.exists():
-            texts.append((rel, _read(path)))
+            text = _read(path)
+            windows.append((rel, text, ""))
     claims_path = root / CLAIMS
     if claims_path.exists():
-        lines = []
-        for line in _read(claims_path).splitlines(keepends=True):
-            if line.startswith("| C-"):
-                break
-            lines.append(line)
-        texts.append((CLAIMS, "".join(lines)))
-    return texts
+        lines = _read(claims_path).splitlines(keepends=True)
+        cut = next((i for i, line in enumerate(lines) if line.startswith("| C-")),
+                   len(lines))
+        windows.append((CLAIMS, "".join(lines[:cut]), "".join(lines[cut:])))
+    return windows
+
+
+def _doc_texts(root: Path) -> list[tuple[str, str]]:
+    return [(rel, text) for rel, text, _tail in _doc_windows(root)]
 
 
 def collect_problems(root: Path) -> list[str]:
@@ -241,16 +246,17 @@ def fix_numbers(root: Path) -> list[str]:
     """Синхронизировать числа на месте. Заменяется ТОЛЬКО число.
 
     Возвращается список изменений «документ: было → стало». Исторические
-    помеченные числа, неоднозначные юниты и формулировки не пишутся никогда.
+    помеченные числа, неоднозначные юниты и формулировки не пишутся никогда;
+    строки-утверждения CLAIMS (sealed history) не пишутся: правится только то же
+    окно, что проверяет collect_problems (DOCS целиком, проза CLAIMS до таблицы).
     """
     root = Path(root)
     counts = tree_counts(root)
     audit_rows, audit_weak = claims_audit_counts(root)
     changed: list[str] = []
 
-    for rel, _ in _doc_texts(root):
+    for rel, text, tail in _doc_windows(root):
         path = root / rel
-        text = _read(path)
         original = text
 
         def sub_count(m: re.Match) -> str:
@@ -288,7 +294,7 @@ def fix_numbers(root: Path) -> list[str]:
         text = WEAK_OF.sub(sub_weak, text)
 
         if text != original:
-            path.write_text(text, encoding="utf-8", newline="")
+            path.write_text(text + tail, encoding="utf-8", newline="")
     return changed
 
 

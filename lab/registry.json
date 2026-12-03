@@ -973,9 +973,11 @@
    "title": "LIVE-NUMBERS-DOCS-R1: счётчики «N <юнит>» в живых доках сверяются с деревом",
    "hypothesis": "Правило «N <юнит>» в живом доке (README, AGENTS, NOT-CLAIMED, REQUIREMENTS, проза CLAIMS до таблицы) обязан совпадать с деревом или быть помечен историей («на тот момент» в том же предложении) — закроет класс дрейфа счётчиков инструментом live_numbers + гейтом + пробой, с fail-closed границами: WHERE-I-STOPPED (датированный журнал), строки-утверждения CLAIMS (sealed history) и «инструментов» (неоднозначный юнит) не проверяются.",
    "prereg": "lab/prereg/LIVE-NUMBERS-DOCS-R1.json",
-   "status": "open",
-   "note": "Baseline 4b641a3; refs search NOT PROVIDED (rc=2); до implementation получен RED: Python 10 checks, 10 failed (инструмент и гейт отсутствуют — дрейф не ловится никем), rc=1 на Windows и POSIX. Реальные дрейфы базового дерева: README «19 правил» при 23 в policy.json, «356 утверждений» при 358, «125 слабых из 357» при живом пересчёте 128 из 358, «шести инструментов» при 8 в loopmod, REQUIREMENTS «30 из 30 гейтов» при 33; claims-audit.txt был stale (305/114), перегенерирован (358/128).",
-   "updated": "2026-12-03"
+   "status": "closed",
+   "note": "Baseline 4b641a3; refs search NOT PROVIDED (rc=2); до implementation получен RED: Python 10 checks, 10 failed (инструмент и гейт отсутствуют), rc=1 на Windows и POSIX. Candidate da058bf: bin/live_numbers.py (словарь юнитов, спец-паттерны, история «на тот момент» в том же предложении, --fix только число, MAX_ARTEFACT 5000), gate_live_numbers (контур B), probe «живые числа» (FAST, поймала 0→1), manifest 90 Python + 4 Rust. Реальные дрейфы исправлены: 10 дрейфов (README 19 правил→23, 33 гейта→34, 34 пробы→35, 356 утверждений→358, 125 слабых из 357→128 из 358; REQUIREMENTS 30 гейтов→34) + словоформы (восьми инструментов, таблица +net +head) + R-0009 честно переписан; C-0241 синхронизирован гейтом до правки (набор: 35 проб). Focused 10/10 Win/POSIX; полный probe-прогон 35 проб 33/33, 2 N/A; verify --fast 326/0; gates auto 32/34 + 2 N/A; coverage 358/358 strict 207/355; audit FAIL «- нет»; lab 93/7; prereg 82/82; seals 70/70; W18 clean-clone 14/14 HEAD da058bf (первый прогон на грязном дереве честно упал 13/14 — fail-closed). CI run 47002210310 на candidate: test_live_numbers 10/10 в CI, пять jobs success, единственный failed suite прежний test_bridge_net_namespace positive B (residual C-0358); полный CI-PASS не заявлен. Independent review PASS, 0 блокирующих findings. Closure C-0366 03.12.2026 (артефакт с секцией «ЧТО ЭТО НЕ ДОКАЗЫВАЕТ (ГРАНИЦА)»).",
+   "updated": "2026-12-03",
+   "claim": "C-0366",
+   "conclusion": "research/outputs/LIVE-NUMBERS-DOCS-R1-CLOSURE.txt"
   }
  ]
 }

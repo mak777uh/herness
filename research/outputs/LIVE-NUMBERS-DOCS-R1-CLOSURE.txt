@@ -1,0 +1,188 @@
+E-0093 / W12 — LIVE-NUMBERS-DOCS-R1 closure
+Дата: 03.12.2026
+Claim: C-0366
+Экспериментальный baseline: 4b641a3c32e1f6c439db307dae4dc646ec8121a6
+Candidate commit: da058bf91237694a02655da5036095a18eaa919e (запушен в origin/main)
+Sealed prereg: lab/prereg/LIVE-NUMBERS-DOCS-R1.json
+  sha256 ca7ddfe3d6919fd9d0c29b29ea76a828dcef1e390846c4bb124b4aa282f470ad; sidecar совпал.
+
+Вердикт: PASS
+Focused controls: 10/10 Windows и 10/10 POSIX; провалов: 0.
+Independent review: PASS — research/outputs/LIVE-NUMBERS-DOCS-R1-FINAL-REVIEW.txt, блокирующих findings 0.
+
+======================================================================
+ЧТО ЗАКРЫТО
+======================================================================
+1. Инструмент bin/live_numbers.py сверяет счётчики «N <юнит>» в живых доках
+   (README.md, AGENTS.md, NOT-CLAIMED.md, REQUIREMENTS.md, проза CLAIMS до таблицы)
+   с деревом: утверждени→claims, правил→policy_rules, эксперимент→experiments,
+   гипотез→hypotheses, пре-регистраци→prereg, печат→seals, отказов→failures,
+   гейт→gates, проб→probes, suite/сьют→manifest_python; спец-паттерны «N Python +
+   M Rust» и «M слабых из N» (живой пересчёт через bin.claim_strength.looks_checkable).
+2. Границы fail-closed: WHERE-I-STOPPED.md — датированный журнал, exempt целиком;
+   строки-утверждения CLAIMS — sealed history, проверяется только проза до первой
+   строки «| C-»; исторический маркер «на тот момент» освобождает только в ТОМ ЖЕ
+   предложении; «инструментов» — неоднозначный юнит, не флагается и не пишется;
+   MAX_ARTEFACT 5000; --fix заменяет только число и только в проверяемом окне
+   (DOCS целиком, проза CLAIMS до таблицы; строки-утверждения не пишутся).
+3. Гейт gate_live_numbers (контур B, после «документы») и проба «живые числа»
+   (FAST, подложенный «999 правил»): гейт ловит дрейф на переданном корне, проба
+   поймала (0→1). Полный probe-прогон: 35 проб, 33/33 поймали, 2 N/A.
+4. Реальные дрейфы базового дерева исправлены: 10 дрейфов (README «19 правил»→23,
+   «33 гейта»×2, «34 пробы»→35, «356 утверждений»→358, «125 слабых из 357»→128/358,
+   «33 гейтов»→34; REQUIREMENTS «30 гейтов»→34) + словоформы руками («шести»→«восьми»
+   инструментов по loopmod.rs: seal, netprobe, net, search, list, read, write, head;
+   таблица инструментов дополнена net и head) + REQUIREMENTS R-0009 переписан честно
+   (35 проб, 33 из 33 оценённых, 2 N/A). После синхронизации live_numbers: 0 проблем.
+5. Дрейф ожидания C-0241 пойман существующим гейтом «утверждения-проверка» до правки
+   («набор: 34 проб» не найдено) — строка синхронизирована (ожидание «набор: 35
+   проб», проза 31 из 34 гейтов с контролем), verify --fast 326/0, gates rc=0.
+6. Новый suite tests/test_live_numbers.py (ровно 10 checks) зарегистрирован в
+   test manifest: 90 Python + 4 Rust; в CI на candidate — 10/10 rc=0.
+
+======================================================================
+ЧТО ЭТО НЕ ДОКАЗЫВАЕТ (ГРАНИЦА)
+======================================================================
+1. Совпадение счётчика с деревом — не истинность утверждения: гейт ловит дрейф чисел,
+   но не ложные или бессодержательные утверждения, чьи числа совпали.
+2. Числа без юнита из словаря не защищены: «207 из 355 активных», «125 ожиданий»,
+   «32 артефакта» синхронизированы вручную и могут дрейфовать незамеченными.
+3. Словоформы и согласования («восьми инструментов», «35 проб») инструментом не
+   проверяются: --fix меняет только число, остальное — руки владельца.
+4. WHERE-I-STOPPED и строки-утверждения CLAIMS exempt by design: дрейф в датированной
+   истории не флагается — это граница против переписывания истории, не слепота.
+5. Полный CI-PASS не заявлен: единственный failed job CI (Selftest,
+   test_bridge_net_namespace.py, /v1/net 503) — зарегистрированный residual C-0358,
+   не связанный с этим срезом; N/A (журналы, индекс прогонов) — не PASS.
+
+======================================================================
+ДЕФЕКТ ИНСТРУМЕНТА, НАЙДЕННЫЙ ПРИ CLOSURE (исправлен до коммита)
+======================================================================
+Первый closure-батч (до коммита) вскрыл дефект candidate-версии: fix_numbers
+читал файл целиком и применял замены ко всему CLAIMS.md, включая
+строки-утверждения (sealed history), которые collect_problems корректно
+exempt-ит. Итог прогона на дереве с добавленной C-0366: 38 переписанных чисел
+в исторических строках (C-0216 «56 отказов»→«87», C-0218 «56 отказов на 6»→
+«87 отказов на 6», C-0243 «набор: 17 проб»→«35», C-0350 «87 suites»→«90» и
+др.), из-за чего verify_claims --fast дал 327/4 rc=1: ожидания четырёх
+исторических claims перестали совпадать со своими (неизменными) артефактами.
+Ни один артефакт при этом не менялся; переписанные строки не были закоммичены
+и не попали в origin/main.
+Исправление (до closure-коммита): _doc_windows отдаёт для CLAIMS.md голову
+(проза до первой строки «| C-») и хвост (строки-утверждения); fix_numbers
+правит только голову и пишет голову+хвост — то же окно, что проверяет
+collect_problems. Прочие DOCS пишутся целиком, как раньше.
+Верификация фикса: CLAIMS.md восстановлен из HEAD (da058bf) и строка C-0366
+добавлена заново; focused перегнан после фикса — 10/10 Windows
+(e0093-live-numbers-green-r2-windows.txt, ea202709…) и 10/10 POSIX
+(…-posix.txt, c32df6b2…); live_numbers --fix на closure-дереве: 0 исправлений
+(раньше 40), 0 проблем; verify_claims --fast 327/0 rc=0
+(e0093-verify-fast-closure.txt, accd4f3f…); gates auto 32/34 + 2 N/A rc=0
+(e0093-gates-closure-windows.txt, d3b53cf2…); audit FAIL «- нет».
+Граница: дефект существовал в candidate-коммите da058bf (инструмент мог
+переписывать sealed history по --fix), но ни одно историческое утверждение в
+origin/main не затронуто; фикс входит в closure-коммит. Suite не ловил этот
+дефект (мини-дерево чеков не содержит строк-утверждений) — кандидату на будущий
+срез: негативный контроль «--fix не пишет в строки-утверждения CLAIMS».
+
+======================================================================
+КРИТЕРИИ И РЕЗУЛЬТАТЫ
+======================================================================
+Baseline RED до кода (сохранён, не переписан):
+- red-python: runs/exp-ci-residuals/e0093-live-numbers-red-python.txt
+  sha256 5ee98dc91695f8b6e8fea6ddbafe13ed5ef65831d3d97eb5f87a19341bdc4901
+  (10 checks, 10 failed, rc=1; Windows python)
+- red-posix: runs/exp-ci-residuals/e0093-live-numbers-red-posix.txt
+  sha256 bc16022d849dc9eec25460493397953f585653cbb247fccb122f492cba55479e
+  (10 checks, 10 failed, rc=1; WSL python3)
+- Падал весь suite: инструмента и гейта не было (ImportError/AttributeError).
+Focused green (candidate da058bf):
+- Windows: 10/10, rc=0 (e0093-live-numbers-green-windows.txt, 6bc1781a…)
+- POSIX: 10/10, rc=0 (e0093-live-numbers-green-posix.txt, 24a6108e…)
+Реальные дрейфы и синхронизация:
+- live_numbers на дереве до правки: ровно 10 дрейфов; после: 0 проблем, rc=0
+- gate_probe --only «живые числа»: поймал (0→1); полный прогон 35 проб, 33/33, 2 N/A
+- C-0241: гейт поймал дрейф до правки; после — check_artifacts C-0241 rc=0
+Инструментальный батч candidate:
+- gates --profile auto: 32/34 evaluated, 2 N/A, rc=0
+  (e0093-gates-candidate-windows.txt, d3b53cf2…)
+- verify_claims --fast: 326 утверждений, 0 провалено, rc=0
+  (e0093-verify-fast-candidate.txt, f995d8bb…)
+- coverage.py: 358/358 closed, anchored 1.00, strict 207/355 = 0.58 ANCHORED_WEAK
+- audit.py: FAIL-секция «- нет»; гейтов с контролем 31/34
+- lab.py validate: 93 эксперимента, 7 следующих гипотез, rc=0
+- prereg.py: 82/82 sensitivity, rc=0
+- test_manifest.py --check: 90 Python + 4 Rust, rc=0
+- readme_numbers.py --fix: блок чисел обновлён (гейтов 34, проб 33 из 33)
+- seal.py verify-all: 70 печатей, 0 проблем, rc=0
+W18 clean-clone: W18_REQUIRE_CLEAN=1, 14/14 ok, mode=clean-clone, HEAD da058bf,
+  worktree чист до/после (e0093-w18-clean-clone-win.txt, 668a8e13…).
+  Прогон на грязном дереве до коммита честно упал (13/14, clean worktree) —
+  fail-closed подтверждён.
+
+======================================================================
+ФАКТИЧЕСКИЙ CI CANDIDATE
+======================================================================
+Run 47002210310 на da058bf: completed/failure — пять jobs success (допуск и
+test-only репетиция, Rust-тесты ядра, плагин HSJ2, гейты auto, утверждения и их
+ожидания); единственный failed job — «негативные тесты инструмента» (Selftest):
+test_live_numbers.py в CI 10/10 rc=0; единственный failed suite — прежний
+test_bridge_net_namespace.py (12/1 checks, /v1/net 503 вместо 200) — тот же
+residual, что у baseline 4b641a3 и всех коммитов с C-0358.
+Raw failed log: runs/exp-ci-residuals/e0093-candidate-da058bf-ci-failed.log
+  sha256 4d8f40b5b7b71bf90fee7842832dbbd861b9a6b74e6ad205b288366858929401
+
+======================================================================
+CLOSURE CHECKS (дерево с C-0366, до closure-коммита)
+======================================================================
+- check_artifacts C-0366: ожидание '(?s)Вердикт: PASS.*Focused controls: 10/10
+  Windows и 10/10 POSIX.*Independent review: PASS' найдено, rc=0 (секция
+  «ЧТО ЭТО НЕ ДОКАЗЫВАЕТ (ГРАНИЦА)» присутствует — правило C-0365 работает)
+- live_numbers: claims 359, 128 слабых из 359; 0 проблем, rc=0; --fix: 0
+  исправлений (после фикса инструмента; до фикса было 40, все в sealed history)
+- verify_claims --fast: 327 утверждений, 0 провалено, rc=0
+  (e0093-verify-fast-closure.txt, accd4f3f…)
+- gates --profile auto: 32/34 evaluated, 2 N/A, rc=0
+  (e0093-gates-closure-windows.txt, d3b53cf2…)
+- coverage.py: 359/359 closed, anchored 1.00, strict 208/356 = 0.58
+  ANCHORED_WEAK
+- audit.py: FAIL-секция «- нет»; гейтов с контролем 31/34; артефактов 541
+- lab.py validate: 93 эксперимента, 7 следующих гипотез, rc=0
+- prereg.py: 82/82 sensitivity, rc=0
+- test_manifest.py --check: 90 Python + 4 Rust, rc=0
+- readme_numbers.py --fix: блок чисел обновлён (утверждений 359, гейтов 34,
+  проб 33 из 33)
+- seal.py verify-all: 70 печатей, 0 проблем, rc=0
+- README (руками, числа без юнита): «208 из 356 активных» (strict coverage)
+
+======================================================================
+ФИНАЛЬНЫЕ RAW SHA-256
+======================================================================
+bin/live_numbers.py
+  dbd72ded8929db37c34a0a2280ab67d5af7f99744e18c230329d6fc21cd92129
+tests/test_live_numbers.py
+  224223264a6addbc3b93aaa0ce425c2e10bf8fa4e771900c26f4f6f977a691c1
+lab/prereg/LIVE-NUMBERS-DOCS-R1.json
+  ca7ddfe3d6919fd9d0c29b29ea76a828dcef1e390846c4bb124b4aa282f470ad
+runs/exp-ci-residuals/e0093-live-numbers-red-python.txt
+  5ee98dc91695f8b6e8fea6ddbafe13ed5ef65831d3d97eb5f87a19341bdc4901
+runs/exp-ci-residuals/e0093-live-numbers-red-posix.txt
+  bc16022d849dc9eec25460493397953f585653cbb247fccb122f492cba55479e
+runs/exp-ci-residuals/e0093-live-numbers-green-windows.txt
+  6bc1781a09f01af1f5b292de4cdb35128f23aa726ba2cbaa2b2810dd96000aef
+runs/exp-ci-residuals/e0093-live-numbers-green-posix.txt
+  24a6108e1fb2977b5d5ba0b028bab2926613e7f00a6c4b65015c5c8da8b6506d
+runs/exp-ci-residuals/e0093-live-numbers-green-r2-windows.txt
+  ea202709ff573b8d04e115985a47d267baacda8bb85f22b90db85501b44be9c8
+runs/exp-ci-residuals/e0093-live-numbers-green-r2-posix.txt
+  c32df6b207ab8c03db830d7ca2b8803f6e61fcbf8d788ca1c44c022203afab69
+runs/exp-ci-residuals/e0093-verify-fast-candidate.txt
+  f995d8bb265fe6f397563e29db8d0282e86ea69b766e511ba9b45b384606b3ea
+runs/exp-ci-residuals/e0093-verify-fast-closure.txt
+  accd4f3fadd2b46434059c9d7d5c4a455d12fec591b8110d5c8f9c9f7ec93a3d
+runs/exp-ci-residuals/e0093-gates-candidate-windows.txt
+  d3b53cf2b367eb71e6d0fbfd4e9f8b9fce3bddc601be73337fd72e4dd3e4556c
+runs/exp-ci-residuals/e0093-gates-closure-windows.txt
+  d3b53cf2b367eb71e6d0fbfd4e9f8b9fce3bddc601be73337fd72e4dd3e4556c
+runs/exp-ci-residuals/e0093-w18-clean-clone-win.txt
+  668a8e133f0ded32f3ffd8d2a99fd19c91133d5e5b7676e6ae91be656d9d5231
