@@ -1,0 +1,11 @@
+[FAIL] инструмент bin/activation_guard.py существует; SEALED полна (ImportError: cannot import name 'activation_guard' from 'bin' (unknown location))
+[FAIL] чистый прогон: rc=0, проблем 0, активных 0, матрица зелёная (AttributeError: 'NoneType' object has no attribute 'run_audit')
+[FAIL] красная матрица → guard красный (consumer работает) (AttributeError: 'NoneType' object has no attribute 'run_audit')
+[FAIL] активный инструмент без матрицы → rc=1 (AttributeError: 'NoneType' object has no attribute 'run_audit')
+[FAIL] активный head с честным reason → rc=0 (AttributeError: 'NoneType' object has no attribute 'run_audit')
+[FAIL] declarative как принуждаемый в reason → rc=1 с цитатой (AttributeError: 'NoneType' object has no attribute 'run_audit')
+[FAIL] honest-маркер в том же предложении не краснит (AttributeError: 'NoneType' object has no attribute 'run_audit')
+[FAIL] событие active с declarative-как-prinуждаемым → rc=1 (AttributeError: 'NoneType' object has no attribute 'run_audit')
+[FAIL] production admission: непокрытый → rc=1; покрытый честно → rc=0 (AttributeError: 'NoneType' object has no attribute 'run_audit')
+[FAIL] битый state → rc=1; дерево не мутируется; dirt; VOID; отчёт --write (AttributeError: 'NoneType' object has no attribute 'run_audit')
+проверок: 10; провалов: 10

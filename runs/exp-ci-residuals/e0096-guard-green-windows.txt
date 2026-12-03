@@ -1,0 +1,11 @@
+[ok] инструмент существует; declarative 4 == матрице, enforced_runtime 2 == матрице, verbs 10, honest 5, covered ['head']
+[ok] чистый guard rc=0, активных 0, матрица зелёная
+[ok] дрейф матрицы (line_count 201) → guard rc=1
+[ok] active=['list'] без матрицы → rc=1
+[ok] active=['head'] честно → rc=0
+[ok] «wall_ms принуждается» в reason → rc=1
+[ok] «wall_ms не принуждается» → rc=0
+[ok] событие active «memory_bytes гарантируется» → rc=1
+[ok] production admission непокрытого rc=1; покрытого честно rc=0
+[ok] битый state rc=1; дерево не мутируется; dirt: чистое None/грязное True; VOID rc=2; отчёт без --write: не пишется
+проверок: 10; провалов: 0

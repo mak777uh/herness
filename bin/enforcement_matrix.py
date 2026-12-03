@@ -121,9 +121,14 @@ SEALED = {
         "write_bytes": "O_RDONLY; write-пути отсутствуют",
         "broker_requests": "bridge-вызовов в head.rs нет",
     },
-    # wall_ms/cpu_ms/max_open_fds разрешены только здесь: генераторы карточки
-    # и сама матрица — декларативный контекст, не enforcement.
-    "wall_ms_allowlist": ["new_tool.py", "tool_card.py", "enforcement_matrix.py"],
+    # wall_ms/cpu_ms/max_open_fds разрешены только здесь: генераторы карточки,
+    # сама матрица и activation_guard (E-0096) — декларативный контекст:
+    # guard цитирует declarative-токены для сканирования activation-утверждений
+    # (SEALED guard'а обязан равняться классификации матрицы), но не заявляет
+    # принуждение. Поправка внесена в срезе E-0096, раскрыта в
+    # ACTIVATION-CLAIM-GUARD-R1-FINAL-REVIEW.txt.
+    "wall_ms_allowlist": ["new_tool.py", "tool_card.py", "enforcement_matrix.py",
+                          "activation_guard.py"],
     "fake_tokens": ["wall_ms", "cpu_ms", "max_open_fds"],
     # Появление OS-принуждения делает declarative-классификацию устаревшей.
     "os_tokens": ["setrlimit", "RLIMIT_"],

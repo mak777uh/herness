@@ -1,0 +1,122 @@
+{
+  "id": "E-0096",
+  "title": "ACTIVATION-CLAIM-GUARD-R1: механический consumer матрицы enforcement — activation-утверждения, цитирующие declarative лимиты как принуждаемые, краснеют",
+  "date": "2026-12-03",
+  "baseline_commit": "d64c47452c5ac9a356ce4742b53d3cedf59fbe1e",
+  "baseline_head": "d64c47452c5ac9a356ce4742b53d3cedf59fbe1e",
+  "status": "open",
+  "schema": 2,
+  "question": "Может ли запечатанная классификация матрицы enforcement (E-0095) механически блокировать activation-утверждения: требовать зелёной матрицы для оценки, требовать покрытия матрицей каждого активного инструмента и краснеть на цитирование declarative лимитов (wall_ms, cpu_ms, memory_bytes, max_open_fds) как принуждаемых в activation-поверхностях реестра?",
+  "hypothesis": "Инструмент bin/activation_guard.py — механический consumer матрицы E-0095: (1) загружает матрицу из audируемого дерева и требует её зелёной (красная/дрейфующая матрица делает activation-утверждения неоценимыми → guard RED); (2) сверяет свою SEALED-классификацию declarative/enforced_runtime с матричной (дрейф двух печатей → RED); (3) каждый инструмент в active реестра обязан быть покрыт запечатанной матрицей (сегодня head); (4) activation-поверхности (registry.state.json: reason/описания активных инструментов; registry.events.jsonl: события active и production admission с test_only=false) сканируются на declarative-токен + enforcement-глагол без honest-маркера в том же предложении → RED с цитатой; честная формулировка (declarative / не принуждается) не краснит; битый registry.state.json → RED (fail-closed); грязная инструментация → VOID rc=2 без --allow-dirty; отчёт research/outputs/activation-guard.txt пишется только --write при rc=0.",
+  "criterion": "PASS только если: (1) инструмент bin/activation_guard.py существует: SEALED полна — declarative 4 и enforced_runtime 2 в точности равны классификации матрицы E-0095, ≥5 enforcement-глаголов, ≥3 honest-маркеров, covered_tools == [head], activation_states == [active]; (2) чистый прогон на живом дереве: rc=0, «проблем: 0», «активных: 0» (реестр сегодня честно неактивен), «матрица: зелёная»; (3) красная матрица (дрейф карточки) → guard rc=1 — consumer реально потребляет матрицу; (4) активный инструмент без матрицы (active=[list]) → rc=1; активный head с честным reason → rc=0, «активных: 1»; (5) «wall_ms принуждается» в reason активного инструмента → rc=1 с цитатой; «wall_ms не принуждается» (honest) → rc=0; (6) событие active с «memory_bytes гарантируется» → rc=1; (7) production admission (test_only=false) непокрытого инструмента → rc=1, покрытого head с честной формулировкой → rc=0; (8) битый registry.state.json → rc=1 (fail-closed, не игнорируется); (9) живое дерево не мутируется; dirt-контроль различает чистое/грязное; VOID rc=2 без --allow-dirty, rc=0 с allow_dirty; отчёт без --write не пишется; (10) suite 10/10 на Windows и POSIX; (11) hs.py, матрица E-0095, существующие гейты, sealed history не меняются; (12) заявленный прогон на чистом HEAD после candidate-коммита; debug-прогоны не заявляются. Любое смягчение существующих гейтов или подмена заявленного прогона отладочным означает RED.",
+  "arms": [
+    "baseline d64c474 без инструмента: suite обязан быть RED (10/10, activation_guard отсутствует — activation-утверждения не блокирует никто)",
+    "candidate: bin/activation_guard.py (SEALED: declarative/enforced_runtime == матрице E-0095, enforcement_verbs, honest_markers, covered_tools [head], activation_states [active]; загрузка матрицы из audируемого дерева; скан state/events/admission), tests/test_activation_guard.py (10 checks на disposable-мини-дереве с настоящими registry.state.json/events.jsonl/head.json/head.rs), manifest 93 Python",
+    "real run: guard на чистом HEAD после candidate-коммита, отчёт research/outputs/activation-guard.txt, «проблем: 0», «активных: 0»"
+  ],
+  "sensitivity": "Python suite содержит ровно 10 checks: (1) инструмент существует, SEALED полна и равна матрице (declarative 4, enforced_runtime 2, verbs ≥5, honest ≥3, covered [head], states [active]); (2) чистый прогон rc=0 «проблем: 0» «активных: 0» «матрица: зелёная»; (3) дрейф карточки (line_count max→201) → guard rc=1 (consumer матрицы); (4) active=[list] без матрицы → rc=1; (5) active=[head] честный reason → rc=0 «активных: 1»; (6) «wall_ms принуждается» в reason → rc=1 с цитатой; (7) «wall_ms не принуждается» → rc=0; (8) событие active «memory_bytes гарантируется» → rc=1; (9) production admission непокрытого → rc=1, покрытого честно → rc=0; (10) битый state → rc=1; дерево не мутируется; dirt None/не-None; VOID rc=2 без --allow-dirty и rc=0 с; отчёт без --write не пишется. Baseline ожидает ровно 10/10 failures (AttributeError: 'NoneType' object has no attribute 'run_audit' — инструмента нет) и rc=1 на Windows и POSIX; PASS требует 10/10 на обоих поверхностях.",
+  "unit_of_analysis": "одно activation-утверждение (активный инструмент реестра, событие active, production admission) против одного прогона guard на disposable-копии мини-дерева (настоящие registry.state.json, registry.events.jsonl, head.json, head.rs + git init)",
+  "primary_metric": "проблем 0 на чистом HEAD (живое число прогона: активных 0, матрица зелёная) + каждый declarative-как-prinуждаемый/непокрытый активный/красная матрица/битый state краснит rc=1 + 0 VOID на заявленном прогоне",
+  "test": "python tests/test_activation_guard.py на Windows и POSIX; python bin/activation_guard.py --write на чистом HEAD; python bin/hs.py gates --profile auto; python bin/verify_claims.py --fast; python bin/coverage.py CLAIMS.md; python bin/audit.py; python bin/lab.py validate; python bin/prereg.py; python bin/test_manifest.py --check",
+  "stopping_rule": "Не ослаблять существующие гейты и thresholds; не менять матрицу E-0095, её SEALED и sealed history; guard не активирует и не деактивирует инструменты — только блокирует утверждения; не запускать заявленный прогон на грязной инструментации; declarative лимиты не выдаются за enforced и наоборот; не переписывать sealed history.",
+  "predecessor": "C-0368 (E-0095) закрыт 03.12.2026: матрица enforcement карточки head запечатана (11 лимитов, разбиение enforced_runtime 2 / enforced_construction 5 / declarative 4), заявленный прогон rc=0 «проблем: 0»; not_claimed E-0095: «механический consumer матрицы для activation gate — будущий срез»; EXT-33 критерий: «каждый лимит либо реально принуждается и измеряется, либо помечен declarative и блокирует соответствующий activation claim»; реестр сегодня: active=[], head=candidate, list=quarantined (lab/tools/registry.state.json)",
+  "refs_search": {
+    "command": "python bin/hs.py refs search \"activation claim guard declarative limits\"",
+    "result": "NOT PROVIDED",
+    "exit_code": 2,
+    "detail": "справочника нет: refs sync (пусто ≠ успех)"
+  },
+  "baseline_sha256": {
+    "bin/hs.py": "3b9d5b8fe211ccc1f453b23fcf59d44f0adb22746f1143553c772c14ab98dcf0",
+    "bin/gate_probe.py": "fe0bc68369831190504f7fcd67d241654046dd37b445a4d60bf85204273831a8",
+    "bin/gate_selfdefense.py": "726dd35d55a409bb83c9ad4ce9ecc63bdd876f2e3fa4410eff961bef677731aa",
+    "bin/enforcement_matrix.py": "a6f85f8e0b3e196f7fd04e7ee57ef7ebca4dcb6dfdcf210145c170b789e644e1",
+    "CLAIMS.md": "01f321eba64e1c10fb92375d4990288c17bea162f4b4819352891ed176c8f8d5",
+    "README.md": "9899d044be89cbdfa49ba6db42dcc394189d1d95960d4a7aef552b2ea67345a9",
+    "REQUIREMENTS.md": "88df54f762a6cfba0f682591bb906bf712ac49a4157f57973aed5cdcaff96ab8",
+    "tests/test-manifest.json": "21af098bf5b4cfab556164c5994090a858bbfa4bc6becc14c7a62e1e6df33160",
+    "lab/registry.json": "a1745ea4191eff0c28ed140cd81b00f455c9947682657f4af18f473d14dd2d99",
+    "research/outputs/claims-audit.txt": "7d42e2bf9cdbf8d6e6aa74375651ede57fb8b41255b94351ef0659af17c4594f",
+    "research/claims-coverage.json": "393285909313888c6a7cbab21c489d8f47a9664269e949d4f8104c1ea12e094a",
+    "lab/tools/cards/head.json": "361ad2ecd421fae57f7ec3ae4c5e7e5bc8befd4d6d21b68573c23a70e699fe97",
+    "core-rs/src/head.rs": "3867229b6079087063969523b9258ffbf4c1fba7d54a69d3f052d5a4f3471bc4",
+    "lab/tools/registry.state.json": "d486f4267d0443b572c47986551138223b77fbc1872889ee7b19a4349b097114",
+    "lab/tools/registry.events.jsonl": "cd8bb988ca2f07404d23e43e43805fb987f7dc9b65f4a9484cb09abfd1c2b740"
+  },
+  "baseline_hash_verification": "Все baseline hashes измерены на чистом дереве d64c474 (git status пуст до начала среза, кроме нового tests/test_activation_guard.py, чей sha — в baseline_test_tree_sha256; инструмент bin/activation_guard.py не существовал на момент запечатывания — RED подтверждает TOOL-ABSENT); hs.py, gate_probe.py, gate_selfdefense.py, enforcement_matrix.py, CLAIMS.md, REQUIREMENTS.md, head.json, head.rs, registry.state.json, registry.events.jsonl не менялись до RED-прогона; README.md и research/outputs/claims-audit.txt записаны в worktree-кодировке CRLF (git-show LF-варианты: README.md d37283e64ecaa70a3d0dd9dc0e9b845839080868083d60e78f2b746bdacf82fc, claims-audit.txt f09dcff0e02ca2f8299be43572011c891024953f08a590bc4ff1dfca57037ff0 — прецеденты E-0093/E-0094/E-0095).",
+  "baseline_test_tree_sha256": {
+    "tests/test_activation_guard.py": "d201bb2746169405fa5b1b58057ab84409c9ac704de64786f7265b3d22fac3ed"
+  },
+  "baseline_red": {
+    "date": "2026-12-03",
+    "status": "RED",
+    "implementation_started": false,
+    "python_windows": {
+      "command": "python tests/test_activation_guard.py",
+      "exit_code": 1,
+      "checks": 10,
+      "passed": 0,
+      "failed": 10,
+      "artifact": "runs/exp-ci-residuals/e0096-guard-red-python.txt",
+      "sha256": "69cb3c3e79b129849300bd001f5449ec360f1e6303ef4d0c00995ac8654ba0b0"
+    },
+    "python_posix": {
+      "command": "python3 tests/test_activation_guard.py",
+      "exit_code": 1,
+      "checks": 10,
+      "passed": 0,
+      "failed": 10,
+      "artifact": "runs/exp-ci-residuals/e0096-guard-red-posix.txt",
+      "sha256": "f81f7cd7fe59baba82780f430019e38d78ec876b085323015eb5e199fd366858"
+    },
+    "failed_checks": [
+      "инструмент bin/activation_guard.py не существует (AttributeError: 'NoneType' object has no attribute 'run_audit')",
+      "все поведенческие проверки (9) не могут исполниться без инструмента"
+    ],
+    "manifest": "92 Python + 4 Rust entries; python bin/test_manifest.py --check rc=0 (до регистрации сьюта)",
+    "prereg_lab": "python bin/prereg.py rc=0; python bin/lab.py validate rc=0"
+  },
+  "implementation_scope": [
+    "bin/activation_guard.py: SEALED (declarative, enforced_runtime — копии классификации матрицы E-0095, сверяются при каждом прогоне; enforcement_verbs ≥5; honest_markers ≥3; covered_tools [head]; activation_states [active]; state_path; events_path); load_matrix(root) загружает bin/enforcement_matrix.py из audируемого дерева (отсутствие → RED); audit(root) → (problems, facts): зелёная матрица, сверка печатей, active-инструменты покрыты, скан reason/описаний активных инструментов, скан событий active и production admission (test_only=false) на declarative-токен + глагол без honest-маркера в предложении; run_audit(source, allow_dirty) → (rc, report) с VOID rc=2 на грязной инструментации (dirt-контроль переиспользован из матрицы); main --root/--write/--allow-dirty; отчёт research/outputs/activation-guard.txt только --write при rc=0",
+    "tests/test_activation_guard.py: 10 checks на disposable-мини-дереве (настоящие registry.state.json, registry.events.jsonl, head.json, head.rs, new_tool.py, tool_card.py, enforcement_matrix.py, git init), мутации с восстановлением байтов, suite вызывает tool.load_matrix/run_audit/SEALED/instrumentation_dirt напрямую",
+    "tests/test-manifest.json: test_activation_guard.py, minimum_checks 10 (93 Python + 4 Rust)",
+    "lab/prereg/ACTIVATION-CLAIM-GUARD-R1.json (+ .sha256) и запись E-0096 в lab/registry.json",
+    "не менять: существующие гейты, thresholds, sealed history, verify_claims, corpora, bin/enforcement_matrix.py, head.rs, head.json, registry.state.json, registry.events.jsonl, hs.py"
+  ],
+  "success_criteria": {
+    "focused_red_before_code": "Python 10 checks, 10 failures, rc=1 на Windows и POSIX",
+    "focused_windows": "10/10, 0 failures, rc=0",
+    "focused_posix": "10/10, 0 failures, rc=0",
+    "guard_clean_head": "python bin/activation_guard.py --write на чистом HEAD: rc=0, «проблем: 0», «активных: 0», «матрица: зелёная», отчёт записан",
+    "report_sections": "research/outputs/activation-guard.txt: активные инструменты, состояние матрицы, просканированные поверхности (state/events/admission), declarative-токены, проблемы",
+    "ordinary_gates": "gates --profile auto: 32/34 evaluated, 2 N/A, rc=0 (гейты не ослаблены)",
+    "manifest": "93 Python + 4 Rust; test_activation_guard.py проходит явный selection",
+    "review": "независимый review PASS до closure",
+    "claims": "C-0369 проверена check_artifacts/verify_claims/coverage; lab validate; seal verify-all"
+  },
+  "negative_controls": [
+    "красная матрица (дрейф карточки) → guard rc=1: activation-утверждения неоценимы на дрейфующей матрице",
+    "активный инструмент без запечатанной матрицы → rc=1",
+    "declarative-токен + enforcement-глагол без honest-маркера в предложении → rc=1 с цитатой (state reason и события active)",
+    "production admission (test_only=false) непокрытого инструмента → rc=1",
+    "битый registry.state.json → rc=1 (fail-closed)",
+    "честная формулировка (declarative / не принуждается) не краснит",
+    "грязная инструментация → VOID rc=2 без --allow-dirty; rc=0 с allow_dirty",
+    "отчёт без --write не пишется; живое дерево не мутируется"
+  ],
+  "stopping_rules": [
+    "Не ослаблять gates, frozen thresholds, corpus и sealed history.",
+    "Не переписывать sealed prereg/history; ошибки исправлять новым experiment/correction.",
+    "Заявленный прогон — только на чистом HEAD; debug-прогоны (--allow-dirty) не заявляются.",
+    "Guard не активирует/деактивирует инструменты и не переписывает реестр: он только блокирует утверждения; declarative не выдаётся за enforced.",
+    "N/A/unknown/unsupported не считаются PASS; CI-PASS не подменяется локальным PASS."
+  ],
+  "not_claimed": [
+    "guard не активирует инструменты и не заменяет owner-решение об активации: active остаётся пустым, K9_proven не выдаётся",
+    "guard не проверяет истинность enforcement-runtime лимитов — это матрица E-0095 с её негативными контролями; guard только потребляет её результат",
+    "покрыты только инструменты из covered_tools (head); активация list или других инструментов без отдельной матрицы останется RED до будущего среза",
+    "скан текстов — по запечатанным глаголам/маркерам в пределах предложения: парафразы вне словаря не ловятся (честный пробел, не заявление о понимании языка)",
+    "CLAIMS.md и проза документов не сканируются guard'ом: activation-поверхности определены структурно (registry.state.json, registry.events.jsonl, admission)",
+    "полный CI-PASS"
+  ]
+}

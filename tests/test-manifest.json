@@ -8,6 +8,12 @@
    "minimum_checks": 1
   },
   {
+   "id": "test_activation_guard.py",
+   "path": "tests/test_activation_guard.py",
+   "runner": "custom-main",
+   "minimum_checks": 10
+  },
+  {
    "id": "test_anchor.py",
    "path": "tests/test_anchor.py",
    "runner": "custom-main",

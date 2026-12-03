@@ -1000,6 +1000,24 @@
    "updated": "2026-12-03",
    "claim": "C-0368",
    "conclusion": "research/outputs/W12-ENFORCEMENT-MATRIX-R1-CLOSURE.txt"
+  },
+  {
+   "id": "E-0096",
+   "title": "ACTIVATION-CLAIM-GUARD-R1: механический consumer матрицы enforcement — activation-утверждения, цитирующие declarative лимиты как принуждаемые, краснеют",
+   "hypothesis": "Guard требует зелёной матрицы E-0095, покрытия матрицей каждого активного инструмента и краснеет на declarative-как-prinуждаемый в activation-поверхностях реестра (state/events/production admission); честная формулировка не краснит; битый state и грязная инструментация — fail-closed/VOID.",
+   "prereg": "lab/prereg/ACTIVATION-CLAIM-GUARD-R1.json",
+   "status": "open",
+   "note": "Преемник E-0095 (not_claimed «механический consumer для activation gate»); EXT-33 критерий: declarative блокирует соответствующий activation claim; реестр сегодня active=[]",
+   "updated": "2026-12-03"
+  },
+  {
+   "id": "E-0097",
+   "title": "ACTIVATION-CLAIM-GUARD-R1-MATRIX-ALLOWLIST-CORRECTION: устранение противоречия sealed prereg E-0096 (allowlist матрицы += activation_guard.py)",
+   "hypothesis": "Противоречие критерия (11) prereg E-0096 («матрица не меняется») с критерием (1) (SEALED guard'а == классификации матрицы, литеральные токены) устранено отдельной запечатанной correction: wall_ms_allowlist матрицы расширен ровно на activation_guard.py — consumer, цитирующий declarative-токены для полицирования, не заявляющий принуждение; классификация, thresholds, негативные контроли не меняются; suite E-0095 10/10 Win/POSIX сохранён.",
+   "prereg": "lab/prereg/ACTIVATION-CLAIM-GUARD-R1-MATRIX-ALLOWLIST-CORRECTION.json",
+   "status": "open",
+   "note": "Обнаружено при реализации E-0096: fake-token скан матрицы красил сам guard (5/10 focused-провалов), guard требует зелёной матрицы — заявленный прогон неустранимо RED без correction. Исходный prereg E-0096 не редактировался (sha aebb129c… сохранён, seal verify ok). Прецедент — E-0067 (W03 metric correction).",
+   "updated": "2026-12-03"
   }
  ]
 }

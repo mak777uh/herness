@@ -1,0 +1,4 @@
+=== live-numbers ===
+дерево: claims 361, policy_rules 23, experiments 96, hypotheses 7, prereg 85, seals 73, failures 87, gates 34, probes 35, manifest_python 93, manifest_rust 4, claims_audit 128 слабых из 361
+проблем: 0
+live-numbers rc=0 (marker)
