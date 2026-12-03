@@ -1,0 +1,105 @@
+E-0094 — независимый read-only review (GATE-RECALL-EXAM-R1)
+Дата: 03.12.2026
+Baseline: 50169e14e395e2be4b5a4ebaf3d71cda0c52cfd5
+HEAD на момент review: b53b1a3 (follow-up поверх candidate f94fd60; origin/main = b53b1a3, запушен)
+Sealed prereg: lab/prereg/GATE-RECALL-EXAM-R1.json
+  sha256 3c6baa43dcb086a481b2cca6b08d1deda97910760a3d31da5c038845220f1387; sidecar совпал.
+
+Вердикт: PASS
+Блокирующих находок: 0.
+
+ПРОВЕРЕНО
+1. Sealed baseline не переписан: prereg baseline_sha256 сверен с деревом 50169e1 —
+   bin/hs.py 8cd8024d…, bin/gate_probe.py fe0bc683…, bin/gate_selfdefense.py 726dd35d…,
+   CLAIMS.md ab48a198…, REQUIREMENTS.md 88df54f7…, tests/test-manifest.json b5941e55…,
+   lab/registry.json 4c63068d… — все совпали; README.md 80a385e3… (хеш рабочей копии
+   CRLF; git-show LF-вариант be0fa1b8… — то же содержимое baseline, прецедент E-0093);
+   research/outputs/claims-audit.txt 7d42e2bf… (CRLF; git-show LF f09dcff0… — та же
+   ситуация EOL); research/claims-coverage.json a14a071c….
+2. RED сохранён и не переписан: red-python 876e988e… (10 checks, 10 failed, rc=1),
+   red-posix fbc13b88… (10 checks, 10 failed, rc=1) — оба артефакта в дереве; до
+   implementation весь suite падал (ImportError: инструмента и hs.gate_circuits()
+   не было), ровно как записано в sensitivity prereg. baseline_test_tree: suite
+   69e9f144… (RED-версия).
+3. Post-RED изменения инструмента (раскрыты, оба до заявленного прогона):
+   (a) run_exam: исход «пропущен» (must_catch, назначенный гейт молчит, дефект не
+   пойман никем) теперь краснит экзамен (rc=1) — раньше краснел только «молчит»
+   при поимке чужим гейтом, беззвучный полный пропуск давал rc=0 ошибочно; путь
+   покрыт негативным контролем prereg «назначенный гейт молчит при must_catch →
+   rc=1».
+   (b) inject_mutable_baseline: дописывает b"x" вместо b"\n" — canonical() в
+   bin/seal.py делает rstrip, "\n" был ноопом (sidecar не расходился, сценарий
+   GR-04 невоспроизводим, гейт «печати» честно молчал); после фикса sidecar
+   расходится и назначенные гейты ловят. Подтверждено debug-экзаменом r3
+   (--allow-dirty, грязное дерево, НЕ заявляется): GR-04 пойман («утверждения-
+   проверка, пре-регистрация, печати»), все 10 must_catch пойманы назначенными
+   гейтами, артефакт e0094-debug-exam-r3.txt не коммитится по правилу prereg.
+4. Post-RED усиление сьюта: чек 5 дополнен вторым mini-exam'ом
+   gates=[("молчун", …)] без ловца — ожидание rc != 0 и «пропущен» в отчёте;
+   покрыт путь «пропущен» из п.3(a); число проверок осталось ровно 10; suite sha
+   после a573730d… (в RED-артефактах — версия 69e9f144…). Прецедент post-RED правки
+   ожидания чека — E-0093 (чек 7).
+5. Focused candidate: suite 10/10 Windows (e0094-gate-recall-green-windows.txt,
+   66ab725a…) и 10/10 POSIX (…-posix.txt, eaa75466…), rc=0; ровно 10 checks, состав
+   совпадает с sensitivity prereg; компиляция ок.
+6. Интеграция на candidate f94fd60: gates --profile auto 32/34 + 2 N/A, rc=0
+   (e0094-gates-candidate-windows.txt, d3b53cf2…); verify_claims --fast 327/0 rc=0
+   (e0094-verify-fast-candidate.txt, 14383008…); coverage 359/359 closed, strict
+   208/356 ANCHORED_WEAK; audit FAIL-секция «- нет»; lab validate 94/7; prereg
+   83/83; manifest 91 Python + 4 Rust; live_numbers 0 проблем; seals verify-all
+   71/71. Критерий (7) prereg: hs.py менялся только экстракцией gate_circuits()
+   (списки контуров A/B дословно, cmd_gates вызывает ту же функцию), ни один
+   существующий гейт не ослаблен — gates auto на candidate 32/34 + 2 N/A rc=0,
+   как на baseline.
+7. Заявленный экзамен на чистом HEAD f94fd60 (gate_recall --write, 19:28-19:59,
+   12 сценариев + baseline, ~30 мин): recall 10/12, must_catch 10/10 назначенными
+   гейтами, void 0, rc=0; базовая линия чистой копии 0 проблем; отчёт
+   research/outputs/gate-recall.txt (06b92989…), артефакт
+   runs/exp-ci-residuals/e0094-claimed-exam.txt (ca42d18d…). GR-01..GR-10 пойманы
+   назначенными гейтами (совпадает с expected prereg: GR-01 живые числа, GR-02
+   утверждения-проверка/документы, GR-03 ссылки, GR-04 утверждения-проверка/
+   пре-регистрация/печати, GR-05 компиляция, GR-06 утверждения-проверка/покрытие/
+   живые числа, GR-07 утверждения-проверка/компиляция, GR-08 утверждения-проверка/
+   лаборатория, GR-09 большие файлы, GR-10 требования); GR-11 invented-premise и
+   GR-12 loop-design — задокументированные пробелы с gap_note, перечислены и не
+   краснят; N/A-гейты (журналы, индекс прогонов) перечислены и не ловцы.
+   Критерий (8) prereg выполнен: заявленный прогон только на чистом HEAD,
+   debug-прогоны (--allow-dirty) не заявляются.
+8. CI candidate run 47150816982 на f94fd60: test_gate_recall.py в CI — 10/10
+   checks rc=0; пять jobs success; единственный failed job — Selftest, в нём
+   ДЕФЕКТ candidate: test_gates_readonly 2/9 (7× TypeError: quiet_gates.<lambda>
+   missing argument '_root') и test_gates_w11 15/16 (тот же TypeError в
+   test_gate_loop_disables_subprocess_bytecode); плюс прежний residual
+   test_bridge_net_namespace 12/1 (positive B, 503). Raw failed log:
+   e0094-candidate-f94fd60-ci-failed.log (785c0068…). Причина: quiet_gates в
+   обоих сьютах патчит по префиксу gate_* все callables, кроме gate_env; новая
+   функция gate_circuits (оркестрация списка гейтов, не гейт) попала под патч
+   lambda(_root), а cmd_gates вызывает gate_circuits() без аргументов.
+   Переименовать gate_circuits нельзя — sealed prereg называет hs.gate_circuits().
+9. Follow-up b53b1a3 (новый коммит поверх f94fd60, без amend — история не
+   переписывается): фикс quiet_gates в tests/test_gates_readonly.py и
+   tests/test_gates_w11.py — исключение gate_circuits из патча (как gate_env), с
+   объясняющим комментарием; это не ослабление: gate_circuits — не гейт, патчить
+   её никогда не было интентом тестов; состав проверок не изменился (9 и 16).
+   Focused после фикса: readonly 9/9 Windows (c9ecccc6…) и 9/9 POSIX (b07af055…);
+   w11 16/16 Windows (cc158380…) и 16/16 POSIX (d25505bf…,
+   e0094-followup-w11-posix-safe.txt, с GIT_CONFIG safe.directory; без него 15/16
+   — environmental dubious-ownership WSL-гита на /mnt/c, не дефект кода: в
+   CI-контейнере проходит 16/16); gate_recall 10/10 Windows (4d041e33…) и 10/10
+   POSIX (419ceb46…). CI run 47159794425 на b53b1a3: test_gates_readonly 9/9,
+   test_gates_w11 16/16, test_gate_recall 10/10 — все rc=0; единственный failed
+   suite — прежний residual test_bridge_net_namespace 12/1 (positive B, 503) —
+   тот же с C-0358. Raw failed log: e0094-followup-b53b1a3-ci-failed.log
+   (b7615792…).
+
+НЕБЛОКИРУЮЩИЕ ЗАМЕЧАНИЯ
+1. Экзамен измеряет recall только по запечатанным 12 сценариям известных классов
+   (реестр отказов); неизвестные классы и произвольные дефекты не генерируются
+   (not_claimed prereg).
+2. GR-11/GR-12 — честные пробелы контура (истинность прозы документов;
+   неограниченные циклы в новых скриптах); их закрытие — отдельные будущие срезы.
+3. POSIX-прогон test_gates_w11 локально требует GIT_CONFIG safe.directory
+   (dubious ownership WSL-гита на /mnt/c) — окружение машины владельца, не код;
+   CI проходит без этого.
+4. Экзамен длительный (~2.5 мин/сценарий) и не входит в обычный gates-профиль;
+   периодичность назначает владелец.

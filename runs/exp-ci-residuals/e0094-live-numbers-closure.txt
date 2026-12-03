@@ -1,0 +1,4 @@
+дерево: claims 360, policy_rules 23, experiments 94, hypotheses 7, prereg 83, seals 71, failures 87, gates 34, probes 35, manifest_python 91, manifest_rust 4, claims_audit 128 слабых из 360
+исправлено: README.md: 359 утверждений -> 360
+исправлено: README.md: 128 слабых из 359 -> 128 слабых из 360
+исправлений: 2

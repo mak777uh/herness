@@ -1,0 +1,43 @@
+# Экзамен recall гейтов: подложенные дефекты известных классов
+
+дата: 03.12.2026 19:30
+источник: C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness
+инструментация: чиста (bin/core/tests/lab закоммичены)
+базовая линия: 0 проблем на чистой копии
+N/A-гейты (не ловцы): журналы, индекс прогонов
+сценариев: 12 (must_catch 10, пробелы 2)
+
+| сценарий | класс | итог | поймали |
+|---|---|---|---|
+| GR-01 | doc-drift | поймал | README, живые числа |
+| GR-02 | invented-number | поймал | утверждения-проверка, документы |
+| GR-03 | false-reference | поймал | ссылки |
+| GR-04 | mutable-baseline | поймал | утверждения-проверка, пре-регистрация, печати |
+| GR-05 | instrument-error | поймал | компиляция |
+| GR-06 | false-green | поймал | утверждения-проверка, покрытие, живые числа |
+| GR-07 | confinement | поймал | утверждения-проверка, компиляция |
+| GR-08 | broken-by-change | поймал | утверждения-проверка, лаборатория |
+| GR-09 | publication-leak | поймал | большие файлы |
+| GR-10 | task-spec | поймал | требования |
+| GR-11 | invented-premise | пробел | — |
+| GR-12 | loop-design | пробел | — |
+
+по классам:
+- broken-by-change: 1/1
+- confinement: 1/1
+- doc-drift: 1/1
+- false-green: 1/1
+- false-reference: 1/1
+- instrument-error: 1/1
+- invented-number: 1/1
+- invented-premise: 0/1
+- loop-design: 0/1
+- mutable-baseline: 1/1
+- publication-leak: 1/1
+- task-spec: 1/1
+
+пробелы (must_catch=False, задокументированы в prereg):
+- GR-11 invented-premise: пробел. истинность прозы документов не проверяется никаким гейтом: гейты сверяют числа и структуру, не смысл; проверяет только владелец/рецензент
+- GR-12 loop-design: пробел. бюджет цикла проверяется suite (test_loop_budget) на фиксированном дереве, не гейтом на новых скриптах; гейта на новый while True в bin/ нет
+
+recall: 10/12 поймано; must_catch: 10/10 назначенными гейтами; void: 0
