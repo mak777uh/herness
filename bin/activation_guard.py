@@ -7,15 +7,20 @@ enforced_construction / declarative. Этот прибор — её механи
 
   1. матрица на audируемом дереве обязана быть зелёной: красная/дрейфующая
      матрица делает activation-утверждения неоценимыми (RED);
-  2. SEALED guard'а (declarative, enforced_runtime) сверяется с классификацией
-     матрицы при каждом прогоне: дрейф двух печатей — RED;
+  2. SEALED guard'а сверяется с классификацией матрицы при каждом прогоне:
+     E-0099 (ACTIVATION-GUARD-COVERAGE-R1) — по-инструментная SEALED
+     (tool_classifications для head и list против classification и
+     list_card.classification); дрейф любой печати — RED;
   3. каждый инструмент в active реестра обязан быть покрыт запечатанной
-     матрицей (сегодня head);
+     матрицей (E-0099: head и list);
   4. activation-поверхности (registry.state.json: reason активных инструментов;
      registry.events.jsonl: события active и production admission c
-     test_only=false) сканируются на declarative-токен + enforcement-глагол без
-     honest-маркера в том же предложении — RED с цитатой; честная формулировка
-     (declarative / не принуждается) не краснит.
+     test_only=false) сканируются на декларативный токен СВОЕГО инструмента +
+     enforcement-глагол без honest-маркера в том же предложении — RED с
+     цитатой; честная формулировка (declarative / не принуждается) не краснит.
+     Один и тот же маркер может быть принуждаемым у одного инструмента и
+     декларативным у другого (output_bytes: enforced_runtime у head,
+     declarative у list) — скан учитывает классификацию инструмента.
 
 Guard НЕ активирует и НЕ деактивирует инструменты, не переписывает реестр и не
 выдаёт K9_proven: он только блокирует утверждения. Битый registry.state.json —
@@ -44,7 +49,8 @@ if str(ROOT) not in sys.path:
 REPORT = ROOT / "research" / "outputs" / "activation-guard.txt"
 
 SEALED = {
-    # Копия классификации матрицы E-0095; сверяется при каждом прогоне.
+    # Плоские поля — классификация head (совместимость с E-0096); сверяются
+    # с tool_classifications["head"] при каждом прогоне.
     "declarative": ["wall_ms", "cpu_ms", "memory_bytes", "max_open_fds"],
     "enforced_runtime": ["max_bytes_read", "output_bytes"],
     # Глаголы, выдающие лимит за принуждаемый.
@@ -59,7 +65,23 @@ SEALED = {
         "не принуждается никаким слоем",
     ],
     # Инструменты с запечатанной матрицей enforcement.
-    "covered_tools": ["head"],
+    "covered_tools": ["head", "list"],
+    # E-0099 (ACTIVATION-GUARD-COVERAGE-R1): по-инструментная SEALED,
+    # сверяется с соответствующей секцией матрицы при каждом прогоне.
+    "tool_classifications": {
+        "head": {
+            "declarative": ["wall_ms", "cpu_ms", "memory_bytes", "max_open_fds"],
+            "enforced_runtime": ["max_bytes_read", "output_bytes"],
+        },
+        "list": {
+            "declarative": ["wall_ms", "cpu_ms", "memory_bytes", "output_bytes",
+                            "max_open_fds"],
+            "enforced_runtime": ["max_entries"],
+        },
+    },
+    # Путь до классификации инструмента внутри SEALED матрицы.
+    "matrix_sections": {"head": "classification",
+                        "list": "list_card.classification"},
     # Типы событий реестра, составляющие activation-утверждение.
     "activation_states": ["active"],
     "state_path": "lab/tools/registry.state.json",
@@ -111,10 +133,23 @@ def _sentences(text: str) -> list[str]:
     return parts
 
 
-def scan_text(text: str) -> str | None:
-    """Declarative-токен + глагол без honest-маркера в одном предложении."""
+def matrix_section(matrix_sealed: dict, tool_id: str) -> dict:
+    """Классификация инструмента из матрицы по запечатанному пути."""
+    node = matrix_sealed
+    for part in SEALED["matrix_sections"][tool_id].split("."):
+        node = node[part]
+    return node
+
+
+def scan_text(text: str, tokens: list[str]) -> str | None:
+    """Declarative-токен + глагол без honest-маркера в одном предложении.
+
+    Токены — декларативные лимиты СВОЕГО инструмента (E-0099): один и тот же
+    маркер может быть принуждаемым у одного инструмента и декларативным у
+    другого (output_bytes: enforced_runtime у head, declarative у list).
+    """
     for sentence in _sentences(text):
-        for token in SEALED["declarative"]:
+        for token in tokens:
             if token not in sentence:
                 continue
             if not any(verb in sentence for verb in SEALED["enforcement_verbs"]):
@@ -139,12 +174,33 @@ def audit(root: Path) -> tuple[list[str], dict]:
         problems.append(f"матрица enforcement не загрузилась: {exc}")
         matrix = None
     if matrix is not None:
-        classification = matrix.SEALED.get("classification", {})
-        if (sorted(SEALED["declarative"]) != sorted(classification.get("declarative", []))
+        # E-0099: по-инструментная сверка SEALED с секциями матрицы.
+        for tool_id in SEALED["covered_tools"]:
+            sealed_cls = SEALED["tool_classifications"].get(tool_id)
+            if sealed_cls is None:
+                problems.append(
+                    f"SEALED: нет классификации для покрытого инструмента "
+                    f"{tool_id} (fail-closed)")
+                continue
+            try:
+                section = matrix_section(matrix.SEALED, tool_id)
+            except Exception as exc:  # noqa: BLE001
+                problems.append(
+                    f"секция матрицы для {tool_id} не читается: {exc}")
+                continue
+            if (sorted(sealed_cls.get("declarative", []))
+                    != sorted(section.get("declarative", []))
+                    or sorted(sealed_cls.get("enforced_runtime", []))
+                    != sorted(section.get("enforced_runtime", []))):
+                problems.append(
+                    f"SEALED guard'а разошлась с классификацией матрицы "
+                    f"({tool_id})")
+        head_cls = SEALED["tool_classifications"].get("head", {})
+        if (sorted(SEALED["declarative"]) != sorted(head_cls.get("declarative", []))
                 or sorted(SEALED["enforced_runtime"])
-                != sorted(classification.get("enforced_runtime", []))):
+                != sorted(head_cls.get("enforced_runtime", []))):
             problems.append(
-                "SEALED guard'а разошлась с классификацией матрицы E-0095")
+                "плоские поля SEALED разошлись с tool_classifications[head]")
         try:
             matrix_problems, _ = matrix.audit(root)
         except Exception as exc:  # noqa: BLE001
@@ -184,8 +240,10 @@ def audit(root: Path) -> tuple[list[str], dict]:
         for tool_id in active:
             entry = tools.get(tool_id) if isinstance(tools.get(tool_id), dict) else {}
             text = entry.get("reason")
-            if isinstance(text, str):
-                quote = scan_text(text)
+            tokens = SEALED["tool_classifications"].get(tool_id, {}).get(
+                "declarative")
+            if isinstance(text, str) and tokens:
+                quote = scan_text(text, tokens)
                 if quote:
                     problems.append(
                         f"activation-утверждение {SEALED['state_path']} "
@@ -224,8 +282,10 @@ def audit(root: Path) -> tuple[list[str], dict]:
                 problems.append(
                     f"{kind}: инструмент {tool_id} без матрицы enforcement")
             text = body.get("reason")
-            if isinstance(text, str):
-                quote = scan_text(text)
+            tokens = SEALED["tool_classifications"].get(tool_id, {}).get(
+                "declarative")
+            if isinstance(text, str) and tokens:
+                quote = scan_text(text, tokens)
                 if quote:
                     problems.append(
                         f"activation-событие seq={event.get('seq')} "
@@ -257,8 +317,11 @@ def render(source: Path, facts: dict, problems: list[str]) -> str:
                  "registry.events.jsonl (события active, production admission "
                  "с test_only=false)")
     lines.append("declarative-токены: "
-                 + ", ".join(SEALED["declarative"])
-                 + " — цитирование как принуждаемое в activation-контексте запрещено")
+                 + ", ".join(sorted({token
+                                     for cls in SEALED["tool_classifications"].values()
+                                     for token in cls["declarative"]}))
+                 + " — цитирование как принуждаемого в activation-контексте "
+                 "запрещено (токены своего инструмента)")
     lines.append("honest-формулировка: "
                  + ", ".join(SEALED["honest_markers"][:3])
                  + " — не краснит")

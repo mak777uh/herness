@@ -1,0 +1,11 @@
+[FAIL] SEALED по-инструментная: covered [head, list], обе классификации == матрице (KeyError: 'tool_classifications')
+[FAIL] живой guard rc=2, 'покрыты матрицей: head, list' НЕТ
+[FAIL] active=['list'] честно -> rc=1
+[FAIL] covered без классификации (ghost) -> rc=1 fail-closed (AssertionError: нет строки covered в копии guard)
+[FAIL] дрейф list-классификации матрицы -> rc=0
+[FAIL] list rc=1 (цитата НЕТ); head rc=0
+[FAIL] honest list -> rc=1
+[FAIL] события list/ghost -> rc=1
+[FAIL] битый state -> rc=1
+[FAIL] VOID rc=2 (отчёт не пишется); чистый --write: НЕТ
+проверок: 10; провалов: 10

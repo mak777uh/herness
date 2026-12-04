@@ -124,13 +124,19 @@ def main() -> int:
                 == sorted(matrix.SEALED["classification"]["enforced_runtime"])
                 and len(sealed["enforcement_verbs"]) >= 5
                 and len(sealed["honest_markers"]) >= 3
-                and sealed["covered_tools"] == ["head"]
+                and sealed["covered_tools"] == ["head", "list"]
+                and sealed["tool_classifications"]["head"]["declarative"]
+                == sealed["declarative"]
+                and sorted(sealed["tool_classifications"]["list"]["declarative"])
+                == sorted(matrix.SEALED["list_card"]["classification"]["declarative"])
+                and sealed["matrix_sections"]["list"] == "list_card.classification"
                 and sealed["activation_states"] == ["active"],
                 f"инструмент существует; declarative {len(sealed['declarative'])} "
                 f"== матрице, enforced_runtime {len(sealed['enforced_runtime'])} "
                 f"== матрице, verbs {len(sealed['enforcement_verbs'])}, "
                 f"honest {len(sealed['honest_markers'])}, covered "
-                f"{sealed['covered_tools']}",
+                f"{sealed['covered_tools']} (E-0099: по-инструментная SEALED "
+                f"для {sorted(sealed['tool_classifications'])})",
             )
 
         build_tree(base)
@@ -161,12 +167,14 @@ def main() -> int:
             card_path(base).write_bytes(orig_card)
 
         with step("активный инструмент без матрицы → rc=1"):
+            # E-0099 (correction): list покрыт матрицей; сценарий «непокрытый
+            # → RED» переносится на sentinel ghost вне covered_tools.
             state = load_state(base)
-            state["active"] = ["list"]
+            state["active"] = ["ghost"]
             save_state(base, state)
             rc, report = tool.run_audit(base, allow_dirty=True)
-            check(rc != 0 and "list" in report and "матриц" in report,
-                  f"active=['list'] без матрицы → rc={rc}")
+            check(rc != 0 and "ghost" in report and "матриц" in report,
+                  f"active=['ghost'] без матрицы → rc={rc}")
             state_path(base).write_bytes(orig_state)
 
         with step("активный head с честным reason → rc=0"):
@@ -214,8 +222,10 @@ def main() -> int:
             events_path(base).write_bytes(orig_events)
 
         with step("production admission: непокрытый → rc=1; покрытый честно → rc=0"):
+            # E-0099 (correction): list покрыт матрицей; «непокрытый» —
+            # sentinel ghost вне covered_tools.
             event = {"schema": "herness-registry-event-v1", "seq": 12,
-                     "tool_id": "list", "type": "active",
+                     "tool_id": "ghost", "type": "active",
                      "body": {"admission": {"test_only": False},
                               "reason": "production допуск"}}
             with events_path(base).open("a", encoding="utf-8") as handle:
@@ -228,7 +238,7 @@ def main() -> int:
                 handle.write(json.dumps(event, ensure_ascii=False) + "\n")
             rc_ok, report_ok = tool.run_audit(base, allow_dirty=True)
             events_path(base).write_bytes(orig_events)
-            check(rc_bad != 0 and "list" in report_bad
+            check(rc_bad != 0 and "ghost" in report_bad
                   and rc_ok == 0 and "проблем: 0" in report_ok,
                   f"production admission непокрытого rc={rc_bad}; "
                   f"покрытого честно rc={rc_ok}")

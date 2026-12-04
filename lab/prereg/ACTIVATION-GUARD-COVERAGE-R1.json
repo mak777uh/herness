@@ -1,0 +1,49 @@
+{
+ "id": "E-0099",
+ "title": "ACTIVATION-GUARD-COVERAGE-R1: covered_tools guard'а [head] -> [head, list] — по-инструментные классификации SEALED и скан activation-утверждений по декларативным токенам своего инструмента",
+ "date": "2026-12-04",
+ "baseline_commit": "618769ae4bbf104ad1e57b8c1813bb051c706f6a",
+ "baseline_head": "618769ae4bbf104ad1e57b8c1813bb051c706f6a",
+ "status": "open",
+ "schema": 2,
+ "question": "Можно ли снять зафиксированное в границе E-0098 избыточно fail-closed ограничение guard'а (covered_tools [head]): распространить механический consumer матрицы на второй инструмент list — SEALED guard'а становится по-инструментным (head: declarative 4 / enforced_runtime 2; list: declarative 5 / enforced_runtime 1, каждая сверяется со своей секцией матрицы), скан activation-поверхностей использует декларативные токены своего инструмента (output_bytes у head принуждается и не красит, у list декларативен и красит), не активируя list, не меняя матрицу и не ослабляя гейты?",
+ "hypothesis": "Guard E-0096 (bin/activation_guard.py) получает в SEALED карту tool_classifications {head: {declarative 4, enforced_runtime 2}, list: {declarative 5 [wall_ms, cpu_ms, memory_bytes, output_bytes, max_open_fds], enforced_runtime 1 [max_entries]}} и covered_tools [head, list]; при каждом прогоне каждая классификация сверяется со своей секцией матрицы (head: SEALED['classification'], list: SEALED['list_card']['classification']; отсутствующая секция — RED fail-closed); плоские поля declarative/enforced_runtime сохраняются как head-совместимость и обязаны равняться head-классификации (самосогласованность); скан scan_text параметризуется токенами инструмента: для list output_bytes — декларативный токен (цитирование как принуждаемого красит), для head — нет; активный list с честным reason перестаёт давать 'активный инструмент без матрицы enforcement' (снятие избыточного fail-closed), но неизвестный/непокрытый инструмент по-прежнему RED; матрица, гейты, thresholds, sealed history и реестр (list остаётся quarantined, active решает владелец) не меняются.",
+ "criterion": "PASS только если: (1) RED на baseline 618769a: новый suite 10/10 провалов на Windows и POSIX (covered без list, tool_classifications отсутствует), артефакты сохранены с sha256, suite после RED не меняется; (2) SEALED guard'а: covered == [head, list], tool_classifications обеих == соответствующим секциям матрицы, плоские поля == head-классификации; (3) заявленный прогон guard --write на чистом HEAD: rc=0, 'проблем: 0', 'активных: 0', 'матрица: зелёная', 'покрыты матрицей: head, list'; (4) снятие избыточного fail-closed: мини-дерево с active=[list] и честным reason -> rc=0; (5) регрессия защиты сохранена: guard с covered [head] (симуляция старого) + active=[list] -> rc=1 'без матрицы enforcement'; (6) дрейф классификации list в матрице мини-дерева -> rc=1 'SEALED разошлась'; (7) скан по инструменту: reason list 'output_bytes принуждается' -> rc=1 с цитатой; reason head 'output_bytes принуждается' -> не красит; honest-маркер ('declarative, не принуждается') не красит; (8) событие active и production admission (test_only=false) непокрытого инструмента -> rc=1; (9) битый registry.state.json -> rc=1; грязная инструментация -> VOID rc=2 без --allow-dirty; отчёт без --write не пишется, --write при rc=0 пишет; (10) suite 10/10 на Windows и POSIX; регрессии без новых провалов: test_activation_guard (эволюция check 1 раскрыто), test_enforcement_matrix, test_list_card_matrix, test_head_cards; интеграция без новых RED: verify_claims --fast, gates auto, coverage, audit, lab validate, prereg, manifest (95 Python + 4 Rust); hs.py, гейты, thresholds, corpora, sealed history, матрица не меняются; (11) list не активируется: active реестра не меняется, K9_proven не выдаётся; (12) заявленный прогон только на чистом дереве; debug-прогоны не заявляются. Любое смягчение гейтов или подмена заявленного прогона отладочным означает RED.",
+ "arms": [
+  "baseline 618769a: guard с covered [head] и плоской SEALED — новый suite обязан быть RED (10/10: COVERED-TOO-NARROW, NO-TOOL-CLASSIFICATIONS)",
+  "candidate: bin/activation_guard.py с tool_classifications {head, list} и covered [head, list]; tests/test_activation_guard_coverage.py (10 checks); tests/test_activation_guard.py check 1 эволюционирует раскрыто (covered [head, list], обе классификации == матрице); manifest 95 Python",
+  "real run: guard --write на чистом HEAD (rc=0, 'покрыты матрицей: head, list') + регрессии четырёх сьютов"
+ ],
+ "sensitivity": "Python suite содержит ровно 10 checks: (1) SEALED полна: covered == [head, list], tool_classifications.head == плоским полям == классификации head матрицы, tool_classifications.list == list_card.classification матрицы (на baseline RED: ключа нет); (2) чистый прогон на живом дереве rc=0, 'покрыты матрицей: head, list' (на baseline RED: list не в covered и отчёт другой); (3) мини-дерево active=[list] с честным reason -> rc=0 (на baseline RED: 'активный инструмент без матрицы enforcement: list'); (4) симуляция старого guard'а (covered [head]) + active=[list] -> rc=1 (регрессия защиты); (5) дрейф list_card.classification в матрице мини-дерева (max_entries -> declarative) -> rc=1 'SEALED разошлась'; (6) пер-инструментный скан: list reason 'output_bytes принуждается слоем' -> rc=1 с цитатой; head reason с тем же текстом -> rc=0 (на baseline RED: плоский скан не различает); (7) honest-маркер list 'output_bytes declarative, не принуждается' -> rc=0; (8) событие active list 'wall_ms гарантирован' -> rc=1 с цитатой; production admission для непокрытого ghost -> rc=1; (9) битый state -> rc=1; (10) dirty мини-дерево -> VOID rc=2; отчёт без --write не пишется. Baseline ожидает ровно 10/10 failures и rc=1 на Windows и POSIX; PASS требует 10/10 на обоих.",
+ "unit_of_analysis": "один activation-контекст (registry.state.json + registry.events.jsonl мини-дерева с настоящими карточками и рантаймами) против одного прогона guard'а",
+ "primary_metric": "проблем 0 на чистом HEAD (живое число: 'покрыты матрицей: head, list') + каждый сценарий краснит по назначению + активный list с честным reason больше не краснит",
+ "test": "python tests/test_activation_guard_coverage.py на Windows и POSIX; python bin/activation_guard.py --write на чистом HEAD; python tests/test_activation_guard.py; python tests/test_enforcement_matrix.py; python tests/test_list_card_matrix.py; python tests/test_head_cards.py; python bin/hs.py gates --profile auto; python bin/verify_claims.py --fast; python bin/coverage.py CLAIMS.md; python bin/audit.py; python bin/lab.py validate; python bin/prereg.py; python bin/test_manifest.py --check",
+ "stopping_rule": "Не ослаблять существующие гейты и thresholds; не менять SEALED матрицы (обе секции), sealed history, реестр инструментов (list остаётся quarantined; active решает владелец); guard не активирует инструменты и не выдаёт K9_proven; эволюция test_activation_guard ограничена check 1 (covered/классификации) и раскрыто в review; suite E-0099 после RED не меняется; заявленный прогон только на чистом дереве.",
+ "predecessor": "C-0370 (E-0098) закрыт 04.12.2026: матрица enforcement покрывает list (1/6/5); граница E-0098: covered_tools guard'а остаётся [head] — активация list избыточно fail-closed, обновление — будущий срез; C-0369 (E-0096): guard — механический consumer матрицы, плоская SEALED head",
+ "refs_search": {
+  "command": "python bin/hs.py refs search \"activation guard coverage list\"",
+  "result": "NOT PROVIDED",
+  "exit_code": 2,
+  "detail": "справочника нет: refs sync (пусто != успех)"
+ },
+ "baseline_sha256": {
+  "bin/hs.py": "3b9d5b8fe211ccc1f453b23fcf59d44f0adb22746f1143553c772c14ab98dcf0",
+  "bin/activation_guard.py": "71e2974f5a791e9da3d63f66cc35b0a3e8c96b1dada04fff177334c47ec0bf7c",
+  "bin/enforcement_matrix.py": "b46abf5b49662c3541d9a253f1e77261e30c653ac8c3f78d074644e6a7ce465d",
+  "bin/seal.py": "46956b414a72c89cf8b23f5f871b733bb6c8b074684f3cfbb99aace5024da1e9",
+  "tests/test_activation_guard.py": "d201bb2746169405fa5b1b58057ab84409c9ac704de64786f7265b3d22fac3ed",
+  "tests/test_enforcement_matrix.py": "59f56870fcdfd2c6c38fd8d722e1b5188435c2fbe9e0bfdb7861210115efb8db",
+  "tests/test_list_card_matrix.py": "5024da26b1ea00bba3ea366a23f074abe5954634ba226790c3295eaf3d5ae563",
+  "tests/test_head_cards.py": "0d3c4f368f39ce5260f48f847fc1425ad1fb34fe34c5f7ccb2032a3488f6faed",
+  "lab/registry.json": "9a72b9bc5a8be67bbf354eaf201a54ef6a80a8e48609b91b9bc5c6a9083bfa25",
+  "lab/tools/registry.state.json": "d486f4267d0443b572c47986551138223b77fbc1872889ee7b19a4349b097114",
+  "lab/tools/registry.events.jsonl": "cd8bb988ca2f07404d23e43e43805fb987f7dc9b65f4a9484cb09abfd1c2b740",
+  "lab/tools/cards/head.json": "361ad2ecd421fae57f7ec3ae4c5e7e5bc8befd4d6d21b68573c23a70e699fe97",
+  "lab/tools/cards/list.json": "2cce4b7d33a8851e5a0c122dbd29484243bac9beb42c4b9b51d7ffe15589e661",
+  "core-rs/src/head.rs": "3867229b6079087063969523b9258ffbf4c1fba7d54a69d3f052d5a4f3471bc4",
+  "core-rs/src/loopmod.rs": "9b1dc65e39c0b85eecba1d3ff61967d3b135327e500a843bcbb063a0ee9caf38",
+  "CLAIMS.md": "202abbfacace1d6818e2cacfe8d10a88071ecb1183db4db5d77b27056fd63c42",
+  "README.md": "92de65b0bd7baaf6bddbe6422e1fe5c786e5a0c7ad8085ddc51f071694c9805d",
+  "tests/test-manifest.json": "52c5af3f712a2424e0dfb6bf6b9759821a2efd3d840c0782e8263120155c294b"
+ }
+}

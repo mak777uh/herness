@@ -1033,6 +1033,17 @@
    "updated": "2026-12-04",
    "claim": "C-0370",
    "conclusion": "research/outputs/W12-LIST-CARD-MATRIX-R1-CLOSURE.txt"
+  },
+  {
+   "id": "E-0099",
+   "title": "ACTIVATION-GUARD-COVERAGE-R1: covered_tools guard'а [head] -> [head, list] — по-инструментные классификации SEALED и скан activation-утверждений по декларативным токенам своего инструмента",
+   "hypothesis": "Guard E-0096 получает в SEALED карту tool_classifications {head: declarative 4 / enforced_runtime 2, list: declarative 5 / enforced_runtime 1}, каждая сверяется со своей секцией матрицы; covered [head, list]; скан activation-поверхностей по токенам своего инструмента (output_bytes: у head не красит, у list красит); активный list с честным reason перестаёт быть 'без матрицы'; матрица/гейты/реестр не меняются, list остаётся quarantined.",
+   "prereg": "lab/prereg/ACTIVATION-GUARD-COVERAGE-R1.json",
+   "status": "open",
+   "note": "открыт 2026-12-04: prereg запечатан до RED; снятие избыточно fail-closed covered [head] из границы E-0098",
+   "updated": "2026-12-04",
+   "claim": null,
+   "conclusion": null
   }
  ]
 }
