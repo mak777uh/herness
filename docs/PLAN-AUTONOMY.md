@@ -2,9 +2,9 @@
 
 Обновлён 04.12.2026. Владелец: ilia vladimirov (mak777uh). Ведущий агент: Vibe (Mistral/GLM).
 Актуальный полный список задач ведётся агентом вне репо (сквозная нумерация 1–56, фазы A–K);
-в репо его зеркала — носители состояния: [lab/registry.json](lab/registry.json) (реестр
-экспериментов со статусами), [docs/WHERE-I-STOPPED.md](docs/WHERE-I-STOPPED.md) (блок на каждый
-закрытый C-claim, новейший сверху), [docs/PROBLEMS.md](docs/PROBLEMS.md). Этот документ — сжатая
+в репо его зеркала — носители состояния: `lab/registry.json` (`lab/registry.json`) (реестр
+экспериментов со статусами), `docs/WHERE-I-STOPPED.md` (`docs/WHERE-I-STOPPED.md`) (блок на каждый
+закрытый C-claim, новейший сверху), `docs/PROBLEMS.md` (`docs/PROBLEMS.md`). Этот документ — сжатая
 карта для внешнего аудитора: что делается, в каком порядке, чем проверяется и где смотреть
 свидетельства.
 
@@ -12,12 +12,12 @@
 
 | Что смотреть | Файл |
 | --- | --- |
-| Реестр утверждений (366 шт.) | [CLAIMS.md](CLAIMS.md) — каждая строка = тип свидетельства + артефакт + машинное ожидание (`python bin/check_artifacts.py C-XXXX`) |
-| Реестр экспериментов (102) | [lab/registry.json](lab/registry.json) + лабораторные прогоны |
-| Пре-регистрации (91) | [lab/prereg/](lab/prereg/) — критерий/arms/sensitivity/stopping_rule; запечатано 79/91 sha256-sidecar'ами, 12 без печати — открытый триаж (фаза J, SEAL-COVERAGE-R1; печать после закрытия не доказывает «ДО RED») |
-| Артефакты закрытий | [research/outputs/](research/outputs/) — `*-CLOSURE.txt` (вердикт + граница «что это не доказывает») + `*-FINAL-REVIEW.txt` + паспорта проверки `*.verification-record.json` (E-0102) |
-| Где остановились | [docs/WHERE-I-STOPPED.md](docs/WHERE-I-STOPPED.md) — блок на каждый C-claim, новейший сверху |
-| Производный реестр инструментов | [lab/tools/registry.state.json](lab/tools/registry.state.json) — выведен из append-only [registry.events.jsonl](lab/tools/registry.events.jsonl), допуск ≠ JSON-поле |
+| Реестр утверждений (366 шт.) | `CLAIMS.md` (`CLAIMS.md`) — каждая строка = тип свидетельства + артефакт + машинное ожидание (`python bin/check_artifacts.py C-XXXX`) |
+| Реестр экспериментов (102) | `lab/registry.json` (`lab/registry.json`) + лабораторные прогоны |
+| Пре-регистрации (91) | `lab/prereg/` (`lab/prereg/`) — критерий/arms/sensitivity/stopping_rule; запечатано 79/91 sha256-sidecar'ами, 12 без печати — открытый триаж (фаза J, SEAL-COVERAGE-R1; печать после закрытия не доказывает «ДО RED») |
+| Артефакты закрытий | `research/outputs/` (`research/outputs/`) — `*-CLOSURE.txt` (вердикт + граница «что это не доказывает») + `*-FINAL-REVIEW.txt` + паспорта проверки `*.verification-record.json` (E-0102) |
+| Где остановились | `docs/WHERE-I-STOPPED.md` (`docs/WHERE-I-STOPPED.md`) — блок на каждый C-claim, новейший сверху |
+| Производный реестр инструментов | `lab/tools/registry.state.json` (`lab/tools/registry.state.json`) — выведен из append-only `registry.events.jsonl` (`lab/tools/registry.events.jsonl`), допуск ≠ JSON-поле |
 | Полный цикл проверок | `python bin/hs.py selftest`, `python bin/verify_claims.py --fast` (334/0: быстрый контур — только claims с дешёвыми командами, остальные покрыты гейтами/coverage), `python bin/hs.py gates auto windows` |
 
 Инвариант: ни один зелёный вердикт не публикуется без запечатанной prereg, RED-прогона,
@@ -32,7 +32,7 @@
 - HEAD: см. `git log` — цепочка baseline → candidate → closure → follow-up на каждый срез.
 - CI: единственный стабильный failed suite — residual C-0358 (test_bridge_net_namespace,
   положительный контроль B в CI-контейнере); новых дефектов нет; raw failed логи коммитятся
-  follow-up'ами в [runs/exp-ci-residuals/](runs/exp-ci-residuals/).
+  follow-up'ами в `runs/exp-ci-residuals/` (`runs/exp-ci-residuals/`).
 
 ## План (фазы A–K; детальный список у агента, артефакты статусов в репо)
 
