@@ -23,6 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CLAIMS = ROOT / "CLAIMS.md"
 CUTOVER = (2026, 12, 3)
+RECORD_CUTOVER = (2026, 12, 4)
 BOUNDARY_RE = re.compile(r"(?im)^\s*(?:#+\s*)?(что это не доказывает|границ[аы])(?![а-яё])")
 
 
@@ -85,6 +86,42 @@ def boundary_required(claim: dict) -> bool:
     return parsed is None or parsed >= CUTOVER
 
 
+def record_required(claim: dict) -> bool:
+    """Паспорт проверки (E-0102) обязателен для closure-claims не раньше RECORD_CUTOVER.
+
+    Дата, которую не удалось разобрать, — fail-closed: требование применяется.
+    """
+    if not is_closure(claim["artifact"]):
+        return False
+    parsed = date_tuple(claim.get("date", ""))
+    return parsed is None or parsed >= RECORD_CUTOVER
+
+
+def check_record(claim: dict) -> int:
+    """Валидация паспорта проверки рядом с closure-артефактом; 0 — ок, 1 — провал."""
+    from bin import verification_record as vr  # локальный импорт: без паспорта не нужен
+
+    parts = re.split(r"[,;]\s*", claim["artifact"])
+    candidates: list[Path] = []
+    for part in parts:
+        path = (ROOT / part.strip()).resolve()
+        if path.is_file():
+            candidates.append(path.with_name(path.stem + vr.RECORD_SUFFIX))
+        elif path.is_dir():
+            candidates.extend(sorted(path.rglob("*" + vr.RECORD_SUFFIX)))
+    if not candidates:
+        print(f"{claim['id']}: closure-артефакт без паспорта проверки "
+              f"(E-0102, claims с датой не раньше 04.12.2026) — нужен "
+              f"*.verification-record.json рядом с артефактом")
+        return 1
+    for candidate in candidates:
+        relative = candidate.relative_to(ROOT).as_posix()
+        if vr.check(relative) != 0:
+            return 1
+    print(f"{claim['id']}: паспорт проверки валиден ({candidates[0].name})")
+    return 0
+
+
 def main(argv: list[str]) -> int:
     if not argv:
         print("укажите id утверждения", file=sys.stderr)
@@ -109,6 +146,8 @@ def main(argv: list[str]) -> int:
         print(f"{claim['id']}: closure-артефакт без секции границы — нужна строка, начинающаяся "
               f"с «что это не доказывает» или «граница/границы» (claims с датой не раньше 03.12.2026)",
               file=sys.stderr)
+        return 1
+    if record_required(claim) and check_record(claim) != 0:
         return 1
     print(f"{claim['id']}: ожидание {pattern!r} найдено в свидетельстве")
     return 0

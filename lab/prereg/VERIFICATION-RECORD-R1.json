@@ -1,0 +1,61 @@
+{
+ "id": "E-0102",
+ "title": "VERIFICATION-RECORD-R1: машиночитаемый паспорт проверки при closure-артефакте — commit, версии интерпретатора/toolchain, живые числа; check_artifacts требует и валидирует паспорт (fail-closed), сам паспорт запечатан self-seal sha256",
+ "date": "2026-12-04",
+ "baseline_commit": "aa435743d2788aeb281e8f27f3b9b06820d49d65",
+ "baseline_head": "aa435743d2788aeb281e8f27f3b9b06820d49d65",
+ "status": "open",
+ "schema": 2,
+ "question": "Можно ли прикрепить к closure-артефакту машиночитаемый паспорт проверки (verification-record-v1: commit, interpreter, toolchain, живые числа claims/prereg/seals/manifest, дата генерации), запечатанный self-seal sha256 канонического JSON, так чтобы check_artifacts для closure-claims с датой не раньше 04.12.2026 требовал паспорт и валидировал его (отсутствие/тампер/неполнота — rc=1), не сломав ни одного существующего claim (backfill паспортов для closure-claims 04.12.2026) и не ослабив пороги?",
+ "hypothesis": "bin/verification_record.py (build/check/check-all) + требование в check_artifacts (RECORD_CUTOVER 04.12.2026) дают: (1) валидный паспорт строится на живом дереве и самопоследователен; (2) tamper любого поля красит check через self-seal; (3) check_artifacts красит closure-claim без паспорта и зелёный с паспортом; (4) non-closure и старые (до cutover) claims не затронуты; (5) все closure-claims живого дерева после cutover покрыты валидными паспортами (backfill C-0370/0371/0372).",
+ "scope_in": [
+  "bin/verification_record.py (новый): build/check/check-all, canonical JSON, self-seal",
+  "bin/check_artifacts.py: record_required (closure, дата >= 04.12.2026, fail-closed на неразобранной дате) + check_record",
+  "tests/test_verification_record.py (10 checks) + tests/test-manifest.json",
+  "backfill: паспорта для closure-артефактов C-0370/C-0371/C-0372 (честная generated_at, без переписывания истории)"
+ ],
+ "scope_out": [
+  "переписывание существующих closure-артефактов (CI-секции и вердикты не меняются)",
+  "retroactive-обязательность для claims до 04.12.2026",
+  "усложнение CLAIMS.md (колонки не меняются)",
+  "привязка паспорта к sha closure-артефакта (артефакт может дополняться CI-секцией follow-up'ом; паспорт привязан к commit/числам, не к байтам артефакта)"
+ ],
+ "plan": [
+  "RED: git-archive-снапшот baseline aa43574, suite в снапшоте, ожидание >=1 FAIL (паспортов нет, check_artifacts не требует)",
+  "candidate: инструмент + патч check_artifacts + suite + manifest + backfill паспортов, suite 10/10 Win и POSIX",
+  "интеграционный батч на чистом HEAD: verify_claims --fast, coverage, audit, lab validate, prereg, test_manifest --check, seal verify-all, live_numbers, check-all",
+  "closure: CLAIMS C-0373, реестр E-0102, WHERE-I-STOPPED, closure-артефакт + FINAL-REVIEW + паспорт",
+  "коммиты candidate/closure/follow-up, CI по якорю заголовка"
+ ],
+ "success_criteria": [
+  "RED на baseline: suite падает (паспортов нет, check_artifacts молчит о паспортах)",
+  "GREEN: 10/10 Win и POSIX на candidate",
+  "check_artifacts C-0370/C-0371/C-0372 rc=0 с backfill-паспортами; без паспорта — rc=1",
+  "tamper паспорта -> check rc=1; проверка живого дерева check-all rc=0",
+  "интеграционный батч зелёный без ослабления порогов; claims 366"
+ ],
+ "threshold": {
+  "red": "хотя бы 1 FAIL на baseline",
+  "green": "10/10 обе платформы",
+  "drift": "любой tamper паспорта красит check rc=1"
+ },
+ "negative_controls": [
+  "tamper commit в паспорте -> self-seal не сходится, rc=1",
+  "удалённое обязательное поле -> rc=1",
+  "несуществующий паспорт -> rc=1",
+  "closure-claim без паспорта -> check_artifacts rc=1",
+  "неразобранная дата closure-claim -> требование применяется (fail-closed)",
+  "non-closure claim -> паспорт не требуется"
+ ],
+ "criterion": "PASS только если: (1) RED на baseline aa43574: suite в git-archive-снапшоте падает; (2) GREEN: 10/10 Windows и 10/10 POSIX; (3) check_artifacts требует и валидирует паспорт для closure-claims с датой >= 04.12.2026 (без — rc=1, с валидным — rc=0, до cutover — rc=0 без паспорта); (4) tamper/неполнота/отсутствие паспорта красят check (fail-closed); (5) все closure-claims живого дерева после cutover покрыты валидными паспортами (check-all rc=0); (6) существующие claims C-0017..C-0372 не сломаны (verify_claims --fast 0 провалов); (7) интеграционный батч зелёный без ослабления порогов.",
+ "arms": [
+  "baseline aa43574: check_artifacts проверяет только ожидание и границу; паспортов нет, check_all отсутствует — suite RED",
+  "candidate: bin/verification_record.py + record_required/check_record в check_artifacts + tests/test_verification_record.py (10 checks) + manifest 97 Python + 4 Rust + backfill-паспорта"
+ ],
+ "sensitivity": "Suite содержит ровно 10 checks: (1) build пишет валидный паспорт verification-record-v1 (baseline: модуля нет); (2) self-seal сходится (baseline: нет); (3) tamper commit красит check (baseline: нет); (4) удалённое поле красит check (baseline: нет); (5) несуществующий паспорт rc=1 (baseline: нет); (6) closure-claim 04.12 без паспорта -> check_artifacts rc=1 (baseline: rc=0 — молчит); (7) с валидным паспортом rc=0 (baseline: rc=0 без паспорта); (8) non-closure не требует паспорта (обе); (9) closure до cutover без паспорта rc=0 (обе); (10) живой check-all rc=0 (baseline: FAIL — паспортов нет). 7 из 10 check'ов не могут быть зелёными на baseline по построению.",
+ "unit_of_analysis": "один closure-claim с артефактом + паспорт (зеркало в temp против живого CLAIMS.md) против одного прогона check_artifacts/verification_record",
+ "primary_metric": "10/10 check'ов на candidate обеих платформ + tamper -> rc=1 + check-all rc=0 + verify_claims --fast 0 провалов (claims 366)",
+ "test": "python tests/test_verification_record.py на Windows (miniconda 3.13) и POSIX (python3 3.14); python bin/verification_record.py build/check/check-all; python bin/check_artifacts.py C-0372; python bin/prereg.py; python bin/hs.py lab validate; python bin/verify_claims.py --fast; python bin/coverage.py; python bin/claims_audit.py; python bin/test_manifest.py --check; python bin/seal.py verify-all; python bin/live_numbers.py",
+ "stopping_rule": "Не ослаблять существующие гейты и thresholds; не переписывать существующие closure-артефакты и CLAIMS-строки; не требовать паспорта от claims до 04.12.2026; prereg не редактируется после запечатывания.",
+ "boundary_note": "Паспорт фиксирует условия прогона (commit/версии/числа) и запечатан self-seal, но не доказывает корректность closure-артефакта: содержимое вердиктов остаётся прозой; паспорт не привязан к sha артефакта (артефакт дополняется CI-секцией follow-up'ом); числа controls — снимок на момент генерации, не непрерывный мониторинг."
+}

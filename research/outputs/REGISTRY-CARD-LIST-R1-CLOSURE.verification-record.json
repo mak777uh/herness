@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/REGISTRY-CARD-LIST-R1-CLOSURE.txt",
+ "claim": "C-0372",
+ "experiment": "PRE-E0102",
+ "commit": "aa435743d2788aeb281e8f27f3b9b06820d49d65",
+ "generated_at": "2026-12-04T04:45:04Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.14.4",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0"
+ },
+ "controls": {
+  "claims_total": 365,
+  "prereg_total": 91,
+  "seals_total": 79,
+  "manifest_python": 97,
+  "manifest_rust": 4,
+  "experiments_registered": 101
+ },
+ "record_sha256": "sha256:a4af5cf0adb6ef7b610b8e6a77945ea080d5740d28a8c8ae60b35d16d5d2612b"
+}

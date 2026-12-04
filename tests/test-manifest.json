@@ -471,6 +471,12 @@
    "minimum_checks": 10
   },
   {
+   "id": "test_verification_record.py",
+   "path": "tests/test_verification_record.py",
+   "runner": "custom-main",
+   "minimum_checks": 10
+  },
+  {
    "id": "test_registry_state.py",
    "path": "tests/test_registry_state.py",
    "runner": "custom-main",
