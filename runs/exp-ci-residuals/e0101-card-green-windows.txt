@@ -1,0 +1,11 @@
+[ok] card привязана: card='lab/tools/cards/list.json', sha=sha256:2cce4b7d3…
+[ok] list изолирован: state=quarantined, active=[], history=['unreviewed', 'quarantined', 'quarantined', 'quarantined', 'quarantined']
+[ok] неверный дайджест отвергнут: card: реестр и карта расходятся: событие sha256:00000000000000000000000000000000
+[ok] card вне снимка отвергнут: card: id 'list' не совпадает с tool_id 'nonexistent-tool'
+[ok] card без файла отвергнута: card: нет файла lab/tools/cards/missing.json
+[ok] чужая карта отвергнута: card: id 'head' не совпадает с tool_id 'list'
+[ok] tamper карты красит check_files: ['card: lab/tools/cards/list.json не валидна: ["jsonschema kind: \'directory_reaX\' is not one of [\'file_read\', \'directory_read\', \'file_write\', \'digest\', \'bridge_request\']"]']
+[ok] зеркало согласовано после отката tamper: []
+[ok] authorize(list) остаётся S13: S13_TOOL_INACTIVE: list — legacy вне v0 (состояние quarantined)
+[ok] живое дерево --check rc=0: [ok] реестр: снимок заморожен, цепочка событий цела, active производный и пуст
+проверок: 10; провалов: 0
