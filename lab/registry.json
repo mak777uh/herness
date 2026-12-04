@@ -1099,6 +1099,17 @@
    "claim": "C-0375",
    "conclusion": "research/outputs/SEAL-COVERAGE-R1-CLOSURE.txt",
    "note": "PASS: RED 24 проблемы (12 closed_unsealed + 12 нет disposition) на снапшоте e40a23d, GREEN closed_unsealed=0, 93/93 печатей (12 ретроактивно), посадки 3/3; NC-020: ретро-печать не восстанавливает «ДО RED»; граница: coverage проверяет покрытие и словарь, не качество вердиктов закрытий"
+  },
+  {
+   "id": "E-0107",
+   "title": "POINTER-DOMAIN-R1: гейт ссылок + backtick-пути и bare-ячейки таблиц, конвенция «от корня», S_PATH_AMBIGUOUS (∀), храповик битых указателей research/pointer-ratchet.json, data-зоны/плейсхолдеры/ID/приват-зоны → N/A со счётчиком",
+   "hypothesis": "Класс «документация указывает на файлы путём в backticks/ячейке таблицы, конвенция резолва не зафиксирована» был невидим: гейт ссылок видел только markdown-ссылки и резолвил их от документа (инцидент 04.12.2026 — 12 корне-относительных ссылок легли в CI как «битые», ad98608). На baseline 0a74c3d в скоупе 259 проблем (3 docrel + 6 каталогов + 107 broken + 22 elsewhere + N/A-остаток); ∀-двусмысленность + храповик делают каждый экземпляр видимым (RED: 3 S_PATH_AMBIGUOUS, rc=1).",
+   "prereg": "lab/prereg/POINTER-DOMAIN-R1.json",
+   "status": "closed",
+   "conclusion": "research/outputs/POINTER-DOMAIN-R1-CLOSURE.txt",
+   "claim": "C-0376",
+   "note": "PASS: RED 3 × S_PATH_AMBIGUOUS + excess interim-храповика 172/107 на снапшоте 0a74c3d (гейт «ссылки» FAIL, rc=1); GREEN ambiguous=0, храповик broken 167 / exists_elsewhere 22 на checkout-поверхности (батч 2615; Windows-живьём скрывает case-несовпадения — 41 токен docs/cycle.md), pointers --check rc=0, gates circuit b ok, lab 105/7, claims 336/0, печати 96/0, посадки 4/4 + база 0/0, selftest 2 новые пробы ok и 0 новых провалов против HEAD. Триаж остатка: NC-021; храповик обязан убывать. Граница: гейт проверяет резолвимость и конвенцию «от корня», не истинность прозы; bare-токены без резолва — проза; полный CI-PASS не заявлен (residual C-0358).",
+   "updated": "2026-12-04"
   }
  ]
 }

@@ -655,7 +655,11 @@ WINDOWS_ABSOLUTE_RE = re.compile(r"^[A-Za-z]:[\\/]")
 
 
 def gate_links(root: Path) -> list[str]:
-    """Ссылки: markdown-ссылки в *.md резолвятся (обратные кавычки/таблицы — J-03).
+    """Ссылки и указатели: markdown-ссылки в *.md резолвятся; backtick-пути и bare-ячейки
+    таблиц проверяет bin/pointers.py (J-03 POINTER-DOMAIN-R1): конвенция — пути ОТ КОРНЯ,
+    двусмысленность резолва — S_PATH_AMBIGUOUS (∀, вне храповика), битые указатели —
+    храповик research/pointer-ratchet.json, data-зоны/плейсхолдеры/ID/приват-зоны —
+    N/A со счётчиком; нет храповика — MissingData, не вакуумный PASS.
     Область прибора (J-01/ADR-0063): domain: fs; quantifier: ∀; empty: N/A.
     """
     problems = []
@@ -682,6 +686,10 @@ def gate_links(root: Path) -> list[str]:
             resolved = (path.parent / target).resolve()
             if not resolved.exists():
                 problems.append(f"{path.relative_to(root)}: битая ссылка -> {target}")
+    # J-03: указатели подключаются там, где есть модуль (в мини-деревьях негативных
+    # тестов его нет — там гейт деградирует до md-ссылок, без исключения).
+    if (root / "bin" / "pointers.py").exists():
+        problems.extend(load_gate_module(root, "bin/pointers.py").problems(root))
     return problems
 
 
@@ -2222,6 +2230,19 @@ def cmd_selftest(args) -> int:
         (tmpdir / "a.md").write_text("[битая](nope.md)\n", encoding="utf-8")
         hits = [p for p in gate_links(tmpdir) if "nope.md" in p]
         results.append((len(hits) == 1, "проверка ссылок ловит битую"))
+
+        # J-03: двусмысленная конвенция указателя красит всегда (∀), отсутствие
+        # храповика — MissingData, а не вакуумный зелёный.
+        (tmpdir / "bin").mkdir()
+        shutil.copy2(ROOT / "bin" / "pointers.py", tmpdir / "bin" / "pointers.py")
+        sub = tmpdir / "docs"
+        sub.mkdir()
+        (sub / "doc.md").write_text("см. `../notes.md`\n", encoding="utf-8")
+        (tmpdir / "notes.md").write_text("цель\n", encoding="utf-8")
+        hits = [p for p in gate_links(tmpdir) if "S_PATH_AMBIGUOUS" in p]
+        results.append((len(hits) == 1, f"проверка указателей ловит docrel-двусмысленность (найдено {len(hits)})"))
+        hits = [p for p in gate_links(tmpdir) if "MissingData" in p]
+        results.append((len(hits) == 1, "проверка указателей требует храповик (MissingData при отсутствии)"))
 
     # Проба гейта правит настоящий файл и откатывает. Текстовый откат нормализует CRLF в LF
     # и меняет digest замороженного файла — возврат обязан быть байт-в-байт.

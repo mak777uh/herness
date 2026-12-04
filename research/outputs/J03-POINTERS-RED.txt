@@ -1,0 +1,44 @@
+J-03 POINTER-DOMAIN-R1 (E-0107): RED-свидетельство
+====================================================
+Дата: 04.12.2026. Baseline: 0a74c3d (HEAD=origin/main на момент эксперимента).
+Прибор подложен в git-archive-снапшот 0a74c3d: bin/pointers.py (кандидат) +
+патч bin/hs.py gate_links (делегация) + interim-храповик (broken 107 / exists_elsewhere 22,
+снят с живого Windows-дерева до разбора поверхностей).
+
+## Команда
+
+python3 bin/pointers.py --check    # в /tmp/j03-red (снапшот 0a74c3d)
+python3 bin/hs.py gates --circuit b  # там же
+
+## Результат (мост, батч 2613, сырой вывод)
+
+docs/DECISIONS-R5-2026-11-16.md: S_PATH_AMBIGUOUS -> research/external/README.md (резолвится не от корня; конвенция репозитория — от корня)
+docs/PROPOSAL-0002-net-pid-namespace.md: S_PATH_AMBIGUOUS -> ../research/outputs/PROC-ISOLATION-R1-2026-11-18.txt (резолвится не от корня; конвенция репозитория — от корня)
+docs/PROPOSAL-0002-net-pid-namespace.md: S_PATH_AMBIGUOUS -> ../research/outputs/BRIDGE-NET-NAMESPACE-R1-2026-11-18.txt (резолвится не от корня; конвенция репозитория — от корня)
+храповик указателей: broken 172 против baseline 107 (долг битых указателей вырос)
+проблем: 4
+RED_CHECK_RC=1
+
+[FAIL] ссылки: 4 проблем
+   - (те же 4 строки)
+[ok] остальные гейты контура B; [N/A] индекс прогонов (нет runs/accept/*.bin в клоне — норма клона);
+[FAIL] большие файлы: git ls-files вернул ошибку (в снапшоте нет .git — свойство снапшота, не дефект дерева).
+RED_GATES_RC=1
+
+## Разбор
+
+1. Класс дефекта подтверждён на baseline: 3 docrel-двусмысленности (PROPOSAL-0002 ×2,
+   DECISIONS-R5 ×1) красят всегда (S_PATH_AMBIGUOUS, ∀, вне храповика). Гейт «ссылки» FAIL.
+2. Расхождение храповика 107 (живое дерево) против 172 (checkout) разобрано батчем 2614:
+   64 указателя резолвятся живьём только за счёт case-несовпадений (docs/cycle.md vs
+   docs/CYCLE.md, 41 токен: Linux-CI их видит битыми) и gitignored-каталогов
+   (core-rs/target, core-rs/boot — переведены в data-зону N/A правилом компоненты).
+   Урок: baseline храповика обязан сниматься с checkout-поверхности, не с живого
+   Windows-дерева; итоговый baseline (см. research/pointer-ratchet.json) измерен на
+   /tmp/j03-fix (git archive HEAD + кандидат-прибор).
+
+## Вывод
+
+RED до фикса: класс реален, гейт v2 красен на baseline, rc=1. Посадочный механизм — см.
+POINTER-DOMAIN-R1-CLOSURE.txt (посадки 4/4). Граница: RED фиксирует двусмысленность
+конвенции и рост долга битых указателей; истинность прозы вокруг указателей не проверяется.

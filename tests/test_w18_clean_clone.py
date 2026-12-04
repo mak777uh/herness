@@ -53,6 +53,25 @@ DEV_FILES = {
     "tests/test_w03_lifecycle_review3.py",
     "tests/test_w18_clean_clone.py",
     "tests/test-manifest.json",
+    # Сессия J-02/J-03 (04.12.2026): untracked .done-маркеры прогонов и грязь
+    # разработки гейта указателей. Чистый clone (W18_REQUIRE_CLEAN=1) всё это
+    # запрещает; development run — только явный список.
+    ".e0096-audit-windows.done", ".e0096-coverage.done", ".e0096-gates-windows.done",
+    ".e0096-lab.done", ".e0096-live-numbers.done", ".e0096-prereg.done", ".e0096-verify-fast.done",
+    ".e0098-audit-windows.done", ".e0098-coverage.done", ".e0098-gates-windows.done",
+    ".e0098-lab.done", ".e0098-live-numbers.done", ".e0098-manifest-check.done",
+    ".e0098-prereg.done", ".e0098-verify-fast.done",
+    "NOT-CLAIMED.md", "CLAIMS.md", "README.md",
+    "bin/hs.py", "bin/pointers.py",
+    "docs/DECISIONS-R5-2026-11-16.md", "docs/PROPOSAL-0002-net-pid-namespace.md",
+    "docs/PLAN-AND-PREREGS-2026-12-04.md", "docs/PLAN-AUTONOMY.md", "docs/WHERE-I-STOPPED.md",
+    "lab/prereg/POINTER-DOMAIN-R1.json", "lab/prereg/POINTER-DOMAIN-R1.json.sha256",
+    "research/pointer-ratchet.json",
+    "research/outputs/J03-POINTERS-RED.txt", "research/outputs/J03-POINTERS-RED.txt.sha256",
+    "research/outputs/POINTER-DOMAIN-R1-CLOSURE.txt",
+    "research/outputs/POINTER-DOMAIN-R1-CLOSURE.txt.sha256",
+    "research/outputs/POINTER-DOMAIN-R1-CLOSURE.txt.verification-record.json",
+    "research/outputs/POINTER-DOMAIN-R1-CLOSURE.txt.verification-record.json.sha256",
 }
 
 

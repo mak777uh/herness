@@ -1,0 +1,64 @@
+{
+ "id": "E-0107",
+ "title": "POINTER-DOMAIN-R1: гейт ссылок + backtick-пути и bare-ячейки таблиц, конвенция «от корня», S_PATH_AMBIGUOUS при двусмысленности (∀), храповик битых указателей research/pointer-ratchet.json, data-зоны/плейсхолдеры/ID/приват-зоны → N/A со счётчиком",
+ "date": "2026-12-04",
+ "baseline_commit": "0a74c3d",
+ "baseline_head": "0a74c3d",
+ "status": "open",
+ "schema": 2,
+ "question": "Можно ли расширить гейт ссылок (J-01/ADR-0063) до полного прибора указателей (J-03): backtick-пути в *.md и bare-токены ячеек таблиц проверяются по конвенции «от корня»; путь, резолвящийся только от документа (или от корня и от документа в разные цели), красит всегда (S_PATH_AMBIGUOUS, ∀, вне храповика); битые указатели (не резолвятся нигде) — храповик research/pointer-ratchet.json: больше baseline красит, меньше — можно; каталоги (хвостовой /) — резолв от корня; data-зоны (runs/, parts/, target/, proofs/), плейсхолдеры (lab/prereg/H-XXXX, диапазоны lab/failures/F-0001..F-0015), приват-зоны (room/, home/), ID-ссылки (docs/ADR-NNN, lab/experiments/E-NNN) и внешние хосты — N/A со счётчиком; нет храповика — MissingData rc=1 (не вакуумный PASS); cross-audit/, parts/, docs/research/external/ — исключённые скоупы со счётчиком (внешние ревью других репо, субпроекты, сырые свидетельства)?",
+ "hypothesis": "Класс дефекта «документация указывает на файлы не markdown-ссылкой, а путём в backticks или ячейке таблицы, и конвенция резолва не зафиксирована» существовал незаметно: гейт ссылок видел только markdown-ссылки и резолвил их от документа (инцидент 04.12.2026 — 12 корне-относительных ссылок docs/PLAN-AUTONOMY.md легли в CI как «битые», устранено ad98608 переходом на root-rel). На baseline 0a74c3d в скоупе 259 проблем: 3 docrel-двусмысленности (PROPOSAL-0002 ×2, DECISIONS-R5 ×1), 6 каталогов-двусмысленностей (research/, evidence/, proofs/ ×4), 107 битых и 22 «битых в другое место» указателей; основной остаток — плейсхолдеры отчётов прогонов (193) и исторические/чужие-репо указатели. Явная конвенция «от корня» + ∀-двусмысленность + храповик делают каждый экземпляр класса видимым: на baseline гейт v2 красен (3 S_PATH_AMBIGUOUS), после триажа и храповика — зелён.",
+ "scope_in": [
+  "bin/pointers.py (новый): скан backtick-указателей и bare-ячеек таблиц, строгий тест указателя, классификация (ok_rootrel / ambiguous / broken / exists_elsewhere / N/A-классы со счётчиками), храповик + MissingData, CLI --report/--check",
+  "bin/hs.py: gate_links делегирует bin/pointers.py там, где модуль есть (мини-деревья негативных тестов деградируют до md-ссылок, без исключения); docstring-декларация уточнена (J-03), домен/квантор/empty не менялись — гейтов осталось 35",
+  "research/pointer-ratchet.json (новый): храповик, baseline 04.12.2026 — broken 107, exists_elsewhere 22",
+  "исправлены 3 docrel-двусмысленности: docs/PROPOSAL-0002 (×2 → research/outputs/* от корня, href не тронут), docs/DECISIONS-R5 (→ docs/research/external/README.md)",
+  "bin/hs.py selftest: +2 негативные пробы (docrel-двусмысленность ловится; отсутствие храповика — MissingData)",
+  "NOT-CLAIMED.md: NC-021 — остаток храповика (чужие репо/удалённые черновики/плановые инструменты/приват-зоны) не триажит целостность истории; храповик обязан убывать"
+ ],
+ "scope_out": [
+  "редактирование исторических документов ради остатка храповика (append-only; остаток принят в baseline с NC-021, не чинился молча)",
+  "новые гейты (число гейтов 35 не меняется), Rust-часть, workflow CI, печати существующих prereg",
+  "указатели вне *.md (проза .py/.json/.rs не сканируется: код резолвится импортом, не текстом)",
+  "аудит истинности каждого исторического указателя: гейт проверяет резолвимость и однозначность конвенции, не качество прозы"
+ ],
+ "plan": [
+  "prereg запечатать до RED",
+  "замер baseline (мост, 2609–2611): 259 проблем в скоупе (3 docrel + 6 каталогов + 107 broken + 22 elsewhere + 121 N/A-плейсхолдер), ok_rootrel 3176 — выполнен до прибора, до правок",
+  "RED: git-archive-снапшот 0a74c3d с подложенным прибором (pointers.py + патч hs.py gate_links + candidate-храповик) → 3 S_PATH_AMBIGUOUS, rc=1, гейт «ссылки» FAIL в контуре B; артефакт research/outputs/J03-POINTERS-RED.txt запечатан",
+  "fix: 3 docrel-двусмысленности исправлены (PROPOSAL-0002 ×2, DECISIONS-R5 ×1); каталоги сняты правилом «от корня»; храповик broken 107 / exists_elsewhere 22 по живому отчёту",
+  "GREEN: pointers --check rc=0, gates circuit b «ссылки ok», selftest (2 новые пробы зелёные), verify_claims --fast (WINGPY), lab validate, seal verify-all, instrument_domains --check, live_numbers",
+  "посадки 3/3 на /tmp-снапшоте: docrel-указатель в живой doc → rc=1 (S_PATH_AMBIGUOUS); битый указатель сверх храповика → rc=1; удалить research/pointer-ratchet.json → rc=1 (MissingData)",
+  "closure: артефакт + паспорт проверки, CLAIMS C-0376, реестр E-0107, носители чисел одним коммитом (README, PLAN-AUTONOMY, PLAN-AND-PREREGS, WHERE-I-STOPPED), CI по якорю"
+ ],
+ "success_criteria": [
+  "RED: на снапшоте 0a74c3d гейт v2 красен — 3 S_PATH_AMBIGUOUS, rc=1, гейт «ссылки» FAIL в контуре B",
+  "GREEN: ambiguous=0, храповик broken 107 / exists_elsewhere 22 зафиксирован, pointers --check rc=0, gates circuit b ok, selftest зелён",
+  "посадка 3/3: docrel-двусмысленность → rc=1; битый указатель сверх храповика → rc=1; нет храповика → MissingData rc=1",
+  "существующие claims не сломаны (verify_claims --fast 0 провалов); печати гейтов (число 35) и матрица областей без дрейфа",
+  "порог не ослаблен: храповик только ужесточает (меньше baseline — можно, больше — красит), двусмысленность вне храповика красит всегда"
+ ],
+ "threshold": {
+  "red": "S_PATH_AMBIGUOUS=3, broken>baseline-неизвестно, rc=1",
+  "green": "ambiguous=0, broken=107, exists_elsewhere=22, rc=0",
+  "drift": "любой S_PATH_AMBIGUOUS; broken>107 или exists_elsewhere>22; битый или нечитаемый pointer-ratchet.json — rc=1"
+ },
+ "negative_controls": [
+  "docrel-указатель (`../notes.md` из docs/x.md при наличии notes.md) → S_PATH_AMBIGUOUS, rc=1 (посадка)",
+  "битый указатель (`nope/new.py`) в живой doc сверх храповика → broken 108, rc=1 (посадка)",
+  "удалить research/pointer-ratchet.json → MissingData, rc=1 (посадка; не вакуумный PASS)",
+  "каталог `lab/tools/` при отсутствии → broken (правило каталогов), rc=1 (посадка)",
+  "храповик с уменьшенным baseline не красит — убывающий храповик не гейт (N/A, задокументировано)"
+ ],
+ "criterion": "PASS только если: (1) RED до фикса: на git-archive-снапшоте 0a74c3d с подложенным прибором гейт v2 красен — 3 S_PATH_AMBIGUOUS, rc=1, гейт «ссылки» FAIL в контуре B; (2) GREEN: ambiguous=0, храповик broken 107 / exists_elsewhere 22 зафиксирован в research/pointer-ratchet.json, pointers --check rc=0, gates circuit b «ссылки ok», selftest зелён (обе новые пробы), verify_claims --fast 0 провалов, lab validate без новых нарушений, seal verify-all 0 проблем; (3) посадка 3/3 на /tmp-снапшоте (docrel → rc=1; сверх храповика → rc=1; нет храповика → MissingData rc=1); (4) триаж и остаток зафиксированы честно: NC-021 в NOT-CLAIMED.md, исторические указатели приняты в baseline, не переписаны; (5) пороги не ослаблены: ∀-двусмысленность вне храповика, храповик обязан убывать; (6) матрица областей == живому пересчёту (instrument_domains --check rc=0).",
+ "arms": [
+  "baseline 0a74c3d: гейт ссылок — только markdown-ссылки от документа; в скоупе 259 проблем (3 docrel + 6 каталогов + 107 broken + 22 elsewhere + N/A-остаток), ok_rootrel 3176 — гейт v2 красен",
+  "candidate: конвенция «от корня», S_PATH_AMBIGUOUS=0, храповик broken 107 / exists_elsewhere 22, N/A-классы 453 указателя, посадки красят, MissingData работает"
+ ],
+ "sensitivity": "Каждый класс красит независимо: docrel-двусмысленность — всегда (∀, вне храповика), битый указатель — ростом сверх храповика (посадка на одном экземпляре показывает механизм), отсутствие храповика — MissingData (не вакуумный зелёный); каталоги/плейсхолдеры/ID/приват-зоны/data-зоны/внешние хосты — N/A со счётчиком, поэтому правки текста не прячут класс; проверка на /tmp-снапшоте, а не только на живом дереве.",
+ "unit_of_analysis": "один backtick-токен или bare-ячейка таблицы в одном *.md (запись: класс, резолв, скоуп) против одного прогона bin/pointers.py scan/problems",
+ "primary_metric": "S_PATH_AMBIGUOUS: 9 (RED, до правила каталогов) → 0 (GREEN); храповик broken: неизвестно → 107; exists_elsewhere: неизвестно → 22; посадок: 3/3; N/A-счётчик: 453",
+ "test": "python bin/pointers.py --check; python bin/pointers.py --report; python bin/hs.py gates --circuit b; python bin/hs.py selftest; WINGPY: python bin/verify_claims.py --fast; python bin/hs.py lab validate; python bin/seal.py verify-all; python bin/instrument_domains.py --check; python bin/live_numbers.py",
+ "stopping_rule": "Не ослаблять существующие гейты; ∀-двусмысленность не переводить в храповик; храповик не ретроградный (только убывает); исторические документы ради остатка не переписывать (NC-021); prereg не редактируется после запечатывания; >2 ч без ambiguous=0 — остановиться, записать остаток.",
+ "boundary_note": "Гейт проверяет резолвимость и однозначность конвенции указателей, а не истинность прозы вокруг них: битый указатель может быть честной исторической ссылкой на удалённый файл или чужое репо (NC-021) — храповик фиксирует долг и не даёт ему расти, но не утверждает, что весь он чинится. bare-токены вне таблиц и без резолва считаются прозой: строгий тест указателя требует / и известного расширения или верхней компоненты, неразрешимые bare-токены не считаются указателями (иначе ложные срабатывания на соотношениях вроде 20/20 и run/end). backtick-токен внутри markdown-ссылки проверяется дважды (как ссылка и как указатель) — это не двойной счёт: классы разные. Гейт не запрещает будущие незапечатанные указатели — он требует резолва от корня и храповика на битые."
+}

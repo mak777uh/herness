@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/POINTER-DOMAIN-R1-CLOSURE.txt",
+ "claim": "C-0376",
+ "experiment": "E-0107",
+ "commit": "0a74c3dab189e7994793b72c453d7e7da79c5ec6",
+ "generated_at": "2026-12-04T11:00:58Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.13.11",
+  "platform": "Windows-11-10.0.26300-SP0"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0.windows.1"
+ },
+ "controls": {
+  "claims_total": 369,
+  "prereg_total": 94,
+  "seals_total": 94,
+  "manifest_python": 97,
+  "manifest_rust": 4,
+  "experiments_registered": 105
+ },
+ "record_sha256": "sha256:d61aa7f82d4773484d1f2b2755219c3f43c72b532e6ffb678a08b5e1d1d83b5f"
+}

@@ -2,8 +2,8 @@
 
 Дата: 2026-11-18. Статус: **принято владельцем (вариант A), реализовано в C-0328**.
 Измерение: `PROC-ISOLATION-R1` / C-0327,
-[`../research/outputs/PROC-ISOLATION-R1-2026-11-18.txt`](../research/outputs/PROC-ISOLATION-R1-2026-11-18.txt).
-Реализация: [`../research/outputs/BRIDGE-NET-NAMESPACE-R1-2026-11-18.txt`](../research/outputs/BRIDGE-NET-NAMESPACE-R1-2026-11-18.txt),
+[`research/outputs/PROC-ISOLATION-R1-2026-11-18.txt`](../research/outputs/PROC-ISOLATION-R1-2026-11-18.txt).
+Реализация: [`research/outputs/BRIDGE-NET-NAMESPACE-R1-2026-11-18.txt`](../research/outputs/BRIDGE-NET-NAMESPACE-R1-2026-11-18.txt),
 тест `tests/test_bridge_net_namespace.py`.
 
 ## Зачем

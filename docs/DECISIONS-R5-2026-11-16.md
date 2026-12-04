@@ -21,7 +21,7 @@
 | Q7 | Генератор отделён от promotion; owner-подпись + host-side promoter; Unix-разделение — второй слой | принято направление | пре-регистрация, R6 |
 | Q8 | `search` в первом срезе отвергнут | принято | пре-регистрация среза |
 | Q9 | Scorecard B — черновик пре-регистрации пилота, не закон | принято | [`PILOT-SCORECARD-2026-11-16.md`](PILOT-SCORECARD-2026-11-16.md) |
-| Q10 | Сырые ответы A/B остаются в репозитории с хешами | принято | [`research/external/README.md`](research/external/README.md) |
+| Q10 | Сырые ответы A/B остаются в репозитории с хешами | принято | [`docs/research/external/README.md`](research/external/README.md) |
 
 ---
 

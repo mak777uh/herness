@@ -1,0 +1,10 @@
+{
+ "schema": "pointer-ratchet-v1",
+ "updated": "2026-12-04",
+ "experiment": "E-0107 POINTER-DOMAIN-R1",
+ "note": "Храповик битых backtick-указателей (J-03). Больше baseline — гейт красит; меньше — можно (чинить историю не запрещено). Класс ambiguous (S_PATH_AMBIGUOUS) вне храповика: красит всегда при любом числе. Baseline снят с checkout-поверхности (git archive HEAD 0a74c3d + кандидат-прибор), потому что CI видит только закоммиченное: живое Windows-дерево скрывает case-несовпадения (docs/cycle.md vs CYCLE.md, 41 токен) и gitignored-каталоги (core-rs/target, core-rs/boot — теперь data-зона N/A). Остаток — триаж NC-021 (чужие репо, case-несовпадения, плановые инструменты фаз K/L, удалённые черновики, приват-зоны). Храповик обязан убывать.",
+ "buckets": {
+  "broken": 167,
+  "exists_elsewhere": 22
+ }
+}

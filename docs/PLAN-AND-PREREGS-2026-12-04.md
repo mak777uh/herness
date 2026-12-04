@@ -96,6 +96,9 @@ L-05+K-00 (живой красный CI, срез доверия сразу по
 - **J-03 POINTER-DOMAIN-R1** (№47): gate_links + backtick-пути и ячейки таблиц, конвенция от
   корня, S_PATH_AMBIGUOUS при двусмысленности, data-зоны (runs/, parts/, target/, proofs/.lake/)
   → N/A со счётчиком. Двухшагово: замер baseline без порога → триаж → порог.
+  Выполнен 04.12.2026 (E-0107, C-0376; RED 3 × S_PATH_AMBIGUOUS на 0a74c3d, храповик
+  указателей research/pointer-ratchet.json broken 167 / exists_elsewhere 22 на
+  checkout-поверхности, посадки 4/4 + база 0/0, триаж NC-021, гейтов осталось 35).
 - **J-04 VACUOUS-ZERO-R1** (№49): инвентаризация команд долга; пустая область → «N/A: область
   пуста (причина)» + отдельный код; посадка: клон без runs/ не печатает «0 долгов» как успех.
 - **J-05 PUBLISHED-SCAN-R1** (№48): второй проход gate_secrets по `git ls-files -c -z`;
