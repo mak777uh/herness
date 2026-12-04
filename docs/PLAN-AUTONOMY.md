@@ -12,9 +12,9 @@
 
 | Что смотреть | Файл |
 | --- | --- |
-| Реестр утверждений (366 шт.) | `CLAIMS.md` (`CLAIMS.md`) — каждая строка = тип свидетельства + артефакт + машинное ожидание (`python bin/check_artifacts.py C-XXXX`) |
-| Реестр экспериментов (102) | `lab/registry.json` (`lab/registry.json`) + лабораторные прогоны |
-| Пре-регистрации (91) | `lab/prereg/` (`lab/prereg/`) — критерий/arms/sensitivity/stopping_rule; запечатано 79/91 sha256-sidecar'ами, 12 без печати — открытый триаж (фаза J, SEAL-COVERAGE-R1; печать после закрытия не доказывает «ДО RED») |
+| Реестр утверждений (368 шт.) | `CLAIMS.md` (`CLAIMS.md`) — каждая строка = тип свидетельства + артефакт + машинное ожидание (`python bin/check_artifacts.py C-XXXX`) |
+| Реестр экспериментов (104) | `lab/registry.json` (`lab/registry.json`) + лабораторные прогоны |
+| Пре-регистрации (93) | `lab/prereg/` (`lab/prereg/`) — критерий/arms/sensitivity/stopping_rule; запечатано 93/93 sha256-sidecar'ами, из них 12 ретроактивно 04.12.2026 — триаж J-02 SEAL-COVERAGE-R1 выполнен (disposition sealed-retro в `lab/prereg-coverage.json`, код NC-020 в NOT-CLAIMED.md; ретро-печать не восстанавливает «ДО RED») |
 | Артефакты закрытий | `research/outputs/` (`research/outputs/`) — `*-CLOSURE.txt` (вердикт + граница «что это не доказывает») + `*-FINAL-REVIEW.txt` + паспорта проверки `*.verification-record.json` (E-0102) |
 | Где остановились | `docs/WHERE-I-STOPPED.md` (`docs/WHERE-I-STOPPED.md`) — блок на каждый C-claim, новейший сверху |
 | Производный реестр инструментов | `lab/tools/registry.state.json` (`lab/tools/registry.state.json`) — выведен из append-only `registry.events.jsonl` (`lab/tools/registry.events.jsonl`), допуск ≠ JSON-поле |

@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import sys
 from pathlib import Path
 
@@ -67,6 +68,82 @@ def verify_all(root: Path = ROOT) -> list[str]:
         ok, message = verify(target)
         if not ok:
             problems.append(message)
+    return problems
+
+
+COVERAGE_REL = "lab/prereg-coverage.json"
+DISPOSITIONS = ("sealed-retro", "open", "withdrawn")
+
+
+def registry_statuses(root: Path) -> dict[str, str]:
+    """Имя файла prereg -> статус связанного эксперимента реестра (J-02)."""
+    path = root / "lab" / "registry.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    statuses: dict[str, str] = {}
+    for exp in data.get("experiments", []):
+        prereg = str(exp.get("prereg", "")).replace("lab/prereg/", "")
+        if prereg:
+            statuses[prereg] = str(exp.get("status", ""))
+    return statuses
+
+
+def coverage(root: Path = ROOT) -> list[str]:
+    """Покрытие печатями пре-регистраций (J-02 SEAL-COVERAGE-R1).
+
+    Знаменатель — lab/prereg/*.json. Семантика ∀ (ADR-0063, flip gate_seals):
+    закрытый эксперимент обязан иметь печать (closed_unsealed красит); незапечатанный
+    prereg обязан иметь disposition {sealed-retro, open, withdrawn} в
+    lab/prereg-coverage.json с кодом, присутствующим в NOT-CLAIMED.md (молчаливое
+    допечатывание запрещено); sealed-retro без sidecar и open/withdrawn при наличии
+    sidecar — противоречие. Пустая область — MissingData, не вакуумный PASS.
+    """
+    directory = root / "lab" / "prereg"
+    preregs = sorted(directory.glob("*.json"))
+    if not preregs:
+        return ["MissingData: lab/prereg пуст — знаменатель печатей нулевой, проверка не состоялась"]
+    statuses = registry_statuses(root)
+    triage_path = root / COVERAGE_REL
+    triage: dict = {}
+    if triage_path.exists():
+        try:
+            data = json.loads(triage_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            return [f"{COVERAGE_REL}: не читается ({exc}) — триаж обязан быть машиночитаемым"]
+        if isinstance(data, dict):
+            items = data.get("items", {})
+            if isinstance(items, dict):
+                triage = items
+    not_claimed = (root / "NOT-CLAIMED.md").read_text(encoding="utf-8", errors="replace")
+    problems = []
+    for path in preregs:
+        name = path.name
+        if sidecar(path).exists():
+            continue  # сходимость хеша уже проверена verify_all
+        if statuses.get(name) == "closed":
+            problems.append(f"closed_unsealed: {name} — эксперимент закрыт, печати нет")
+        item = triage.get(name)
+        if item is None:
+            problems.append(f"{name}: нет disposition в {COVERAGE_REL} (триаж J-02)")
+            continue
+        if item.get("disposition") not in DISPOSITIONS:
+            problems.append(f"{name}: disposition вне словаря {list(DISPOSITIONS)}")
+        code = str(item.get("not_claimed", ""))
+        if code and code not in not_claimed:
+            problems.append(f"{name}: код {code} не найден в NOT-CLAIMED.md")
+    for name, item in sorted(triage.items()):
+        path = directory / name
+        if not path.exists():
+            problems.append(f"triage stale: {name} — файла prereg нет")
+            continue
+        has_seal = sidecar(path).exists()
+        disposition = item.get("disposition")
+        if disposition == "sealed-retro" and not has_seal:
+            problems.append(f"{name}: disposition sealed-retro без печати — запечатай или смени disposition")
+        if has_seal and disposition in ("open", "withdrawn"):
+            problems.append(f"{name}: disposition {disposition} противоречит наличию печати")
     return problems
 
 

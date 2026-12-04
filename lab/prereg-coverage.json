@@ -1,0 +1,19 @@
+{
+ "vocabulary": ["sealed-retro", "open", "withdrawn"],
+ "updated": "2026-12-04",
+ "note": "Триаж незапечатанных пре-регистраций (J-02 SEAL-COVERAGE-R1, claim C-0375, E-0106). disposition обязателен для каждого prereg без sidecar; sealed-retro = печать поставлена ретроактивно и НЕ восстанавливает статус «ДО RED» (эпистемическое понижение типа свидетельства, NC-020 в NOT-CLAIMED.md); open = работа продолжается без запечатанного критерия; withdrawn = prereg отозван. Молчаливое допечатывание запрещено: каждая ретро-печать проходит через эту запись.",
+ "items": {
+  "BRIDGE-KEY-ISOLATION-R1.json": {"disposition": "sealed-retro", "experiment": "E-0032", "claim": "C-0324", "reason": "эксперимент закрыт до введения обязательной печати prereg; печать ретроактивна, «ДО RED» не восстанавливается", "not_claimed": "NC-020"},
+  "BRIDGE-NET-NAMESPACE-R1.json": {"disposition": "sealed-retro", "experiment": "E-0036", "claim": "C-0328", "reason": "эксперимент закрыт до введения обязательной печати prereg; печать ретроактивна, «ДО RED» не восстанавливается", "not_claimed": "NC-020"},
+  "BRIDGE-NET-NAMESPACE-R2.json": {"disposition": "sealed-retro", "experiment": "E-0037", "claim": "C-0329", "reason": "эксперимент закрыт до введения обязательной печати prereg; печать ретроактивна, «ДО RED» не восстанавливается", "not_claimed": "NC-020"},
+  "BRIDGE-REDIRECT-AUTH-R1.json": {"disposition": "sealed-retro", "experiment": "E-0043", "claim": "C-0335", "reason": "эксперимент закрыт до введения обязательной печати prereg; печать ретроактивна, «ДО RED» не восстанавливается", "not_claimed": "NC-020"},
+  "HEAD-CARD-CANONICAL-R1.json": {"disposition": "sealed-retro", "experiment": "E-0044", "claim": "C-0336", "reason": "эксперимент закрыт до введения обязательной печати prereg; печать ретроактивна, «ДО RED» не восстанавливается", "not_claimed": "NC-020"},
+  "K9-COMPOSITION-R1.json": {"disposition": "sealed-retro", "experiment": "E-0040", "claim": "C-0332", "reason": "эксперимент закрыт до введения обязательной печати prereg; печать ретроактивна, «ДО RED» не восстанавливается", "not_claimed": "NC-020"},
+  "NET-FS-WRITE-BARRIER-R1.json": {"disposition": "sealed-retro", "experiment": "E-0039", "claim": "C-0331", "reason": "эксперимент закрыт до введения обязательной печати prereg; печать ретроактивна, «ДО RED» не восстанавливается", "not_claimed": "NC-020"},
+  "PILOT-GENERATOR-R1.json": {"disposition": "sealed-retro", "experiment": "E-0031", "claim": "", "reason": "эксперимент закрыт до введения обязательной печати prereg (утверждения в CLAIMS.md не оставил); печать ретроактивна, «ДО RED» не восстанавливается", "not_claimed": "NC-020"},
+  "PROC-ISOLATION-R1.json": {"disposition": "sealed-retro", "experiment": "E-0035", "claim": "C-0327", "reason": "эксперимент закрыт до введения обязательной печати prereg; печать ретроактивна, «ДО RED» не восстанавливается", "not_claimed": "NC-020"},
+  "V1-METHODS-R1.json": {"disposition": "sealed-retro", "experiment": "E-0041", "claim": "C-0333", "reason": "эксперимент закрыт до введения обязательной печати prereg; печать ретроактивна, «ДО RED» не восстанавливается", "not_claimed": "NC-020"},
+  "V6-PROOF-BINDING-R1.json": {"disposition": "sealed-retro", "experiment": "E-0042", "claim": "C-0334", "reason": "эксперимент закрыт до введения обязательной печати prereg; печать ретроактивна, «ДО RED» не восстанавливается", "not_claimed": "NC-020"},
+  "WINDOWS-NET-LOWIL-R1.json": {"disposition": "sealed-retro", "experiment": "E-0038", "claim": "C-0330", "reason": "эксперимент закрыт до введения обязательной печати prereg; печать ретроактивна, «ДО RED» не восстанавливается", "not_claimed": "NC-020"}
+ }
+}

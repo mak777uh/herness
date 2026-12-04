@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/SEAL-COVERAGE-R1-CLOSURE.txt",
+ "claim": "C-0375",
+ "experiment": "E-0106",
+ "commit": "e40a23d5935ca453b831f5c90db231222ca1af84",
+ "generated_at": "2026-12-04T09:01:44Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.13.11",
+  "platform": "Windows-11-10.0.26300-SP0"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0.windows.1"
+ },
+ "controls": {
+  "claims_total": 368,
+  "prereg_total": 93,
+  "seals_total": 93,
+  "manifest_python": 97,
+  "manifest_rust": 4,
+  "experiments_registered": 104
+ },
+ "record_sha256": "sha256:cf6efceb67fa6fe2d6dd2a0073ca5d184684053eba1f7fdf8dd1ef12b1ba8b5e"
+}

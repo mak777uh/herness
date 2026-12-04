@@ -1,0 +1,63 @@
+{
+ "id": "E-0106",
+ "title": "SEAL-COVERAGE-R1: ∀-семантика печатей пре-регистраций — закрытый эксперимент обязан иметь печать; bin/seal.py coverage(); триаж 12 незапечатанных (sealed-retro + NC-020); flip gate_seals self-traces/∃ → registry/∀",
+ "date": "2026-12-04",
+ "baseline_commit": "e40a23d5935ca453b831f5c90db231222ca1af84",
+ "baseline_head": "e40a23d5935ca453b831f5c90db231222ca1af84",
+ "status": "open",
+ "schema": 2,
+ "question": "Можно ли заменить ∃-семантику гейта печатей на ∀ (J-02, ADR-0063): знаменатель lab/prereg/*.json, closed_unsealed=0 (каждый закрытый эксперимент реестра обязан иметь печать prereg), каждый незапечатанный prereg обязан иметь disposition {sealed-retro|open|withdrawn} в lab/prereg-coverage.json с кодом в NOT-CLAIMED.md, пустая область даёт MissingData (не вакуумный PASS), а удаление печати у закрытого эксперимента красит гейт?",
+ "hypothesis": "Класс дефекта «печать необязательна для закрытого эксперимента» существовал незаметно: на baseline e40a23d 12 из 92 пре-регистраций закрытых экспериментов (E-0031..E-0044) не имели печати, а гейт печатей требовал лишь «хотя бы одна запечатана» (∃). Явная ∀-семантика + триаж с эпистемическим понижением типа делают каждый экземпляр класса видимым: на baseline coverage красен (12 closed_unsealed + 12 без disposition).",
+ "scope_in": [
+  "bin/seal.py: coverage(root) + registry_statuses(root) — знаменатель lab/prereg/*.json, closed_unsealed, словарь disposition, проверка NOT-CLAIMED-кода, MissingData на пустой области, stale/противоречия триажа",
+  "bin/hs.py: gate_seals flip — verify_all + coverage; docstring-декларация registry/∀/N/A (была self-traces/∃/N/A)",
+  "lab/prereg-coverage.json (новый): триаж 12 незапечатанных prereg, disposition sealed-retro, reason, not_claimed NC-020",
+  "NOT-CLAIMED.md: NC-020 — ретро-печать не восстанавливает «ДО RED», вердикты C-0324/C-0327–C-0336 пониженного типа свидетельства",
+  "ретроактивные печати 12 prereg (sidecar'ы) — явно, через записи триажа, не молча",
+  "матрица областей research/instrument-domains.json + таблица docs/VERIFICATION-METHODS.md перегенерированы тем же коммитом (flip декларации gate_seals)"
+ ],
+ "scope_out": [
+  "редактирование текстов 12 исторических prereg и строк C-0324/C-0327–C-0336 в CLAIMS.md (append-only; понижение типа фиксирует NC-020, история не переписывается)",
+  "перевод статусов экспериментов реестра (retro/case/open/running) — триаж не трогает статусы",
+  "новые гейты (число гейтов 35 не меняется), Rust-часть, workflow CI",
+  "аудит содержания закрытий E-0031..E-0044: coverage проверяет покрытие и словарь, не качество вердиктов"
+ ],
+ "plan": [
+  "prereg запечатать до RED",
+  "RED: coverage() на git-archive-снапшоте baseline e40a23d с подложенным прибором (до триажа и ретро-печатей) → 12 closed_unsealed + 12 нет disposition, rc=1; gates circuit b на живом дереве → «печати» FAIL; артефакт J02-SEALS-RED.txt + sidecar",
+  "fix: lab/prereg-coverage.json (12 × sealed-retro + NC-020), ретро-печати 12 prereg, NOT-CLAIMED NC-020",
+  "GREEN: coverage rc=0, gates circuit b ok, instrument_domains --write (матрица+таблица после flip), verify_claims --fast (WINGPY), lab validate, live_numbers",
+  "посадка 3/3 на /tmp-снапшоте: снять sidecar закрытого → rc=1 (closed_unsealed); сменить disposition sealed-retro→open при наличии печати → rc=1 (противоречие); пустая lab/prereg → MissingData rc=1",
+  "closure: артефакт + паспорт проверки, CLAIMS C-0375, реестр E-0106, носители чисел одним коммитом (README, PLAN-AUTONOMY, claims-coverage, audit-report), CI по якорю"
+ ],
+ "success_criteria": [
+  "RED: до триажа coverage rc=1, 12 closed_unsealed, гейт «печати» FAIL в контуре B",
+  "GREEN: closed_unsealed=0, 12/12 с disposition sealed-retro, все 93 prereg с печатью, coverage rc=0, gates circuit b ok",
+  "посадка 3/3: снятие печати закрытого → rc=1; противоречие disposition/печать → rc=1; пустая область → MissingData rc=1",
+  "матрица областей == живому пересчёту после flip (instrument_domains --check rc=0)",
+  "существующие claims не сломаны (verify_claims --fast 0 провалов); seal verify-all без новых нарушений"
+ ],
+ "threshold": {
+  "red": "closed_unsealed=12, rc=1",
+  "green": "closed_unsealed=0, 12/12 disposition sealed-retro, 93/93 печатей, rc=0",
+  "drift": "любое closed_unsealed>0, disposition вне словаря, sealed-retro без печати, open/withdrawn с печатью, stale-запись, отсутствие NC-кода — rc=1"
+ },
+ "negative_controls": [
+  "снятие sidecar у закрытого эксперимента → closed_unsealed, rc=1 (посадка)",
+  "disposition open при наличии печати → противоречие, rc=1 (посадка)",
+  "пустая lab/prereg → MissingData, rc=1 (посадка; не вакуумный PASS)",
+  "disposition вне словаря → rc=1",
+  "код not_claimed, отсутствующий в NOT-CLAIMED.md → rc=1"
+ ],
+ "criterion": "PASS только если: (1) RED до триажа: coverage rc=1, 12 closed_unsealed, гейт «печати» FAIL; (2) GREEN: closed_unsealed=0, 12/12 с disposition sealed-retro в lab/prereg-coverage.json, 93/93 prereg запечатаны, coverage rc=0, gates circuit b «печати ok», матрица областей == пересчёту; (3) посадка 3/3 на /tmp-снапшоте (снятие печати закрытого → rc=1; противоречие disposition → rc=1; пустая область → MissingData rc=1); (4) эпистемическое обязательство зафиксировано: NC-020 в NOT-CLAIMED.md, ретро-печать не восстанавливает «ДО RED»; (5) существующие claims не сломаны (verify_claims --fast 0 провалов); (6) порог не ослаблен (∃-проверка «хотя бы одна запечатана» заменена ∀ без уменьшения покрытия).",
+ "arms": [
+  "baseline e40a23d: 92 prereg, 80 запечатано, 12 закрытых экспериментов без печати — coverage красен",
+  "candidate: 93 prereg (с этим), 93 запечатано (12 ретроактивно с NC-020), coverage зелён, посадки красят"
+ ],
+ "sensitivity": "Каждый из 12 классов нарушений красит независимо (посадка на одном показывает механизм); closed_unsealed не зависит от числа открытых экспериментов; MissingData ловит вакуумный зелёный на пустом знаменателе; словарь disposition закрыт — новый токен красит; проверка NOT-CLAIMED-кода связывает машинный триаж с человеческим носителем; проверка на /tmp-снапшоте, а не только на живом дереве.",
+ "unit_of_analysis": "один файл lab/prereg/*.json (запись: имя, печать, статус эксперимента, disposition) против одного прогона seal.coverage/gate_seals",
+ "primary_metric": "closed_unsealed: 12 (RED) → 0 (GREEN); покрытие печатей: 80/92 → 93/93; посадок: 3/3; проблем coverage: 24 (RED) → 0 (GREEN)",
+ "test": "python bin/seal.py verify-all; python bin/hs.py gates --circuit b; python bin/instrument_domains.py --check; python bin/verify_claims.py --fast; python bin/prereg.py; python bin/live_numbers.py; python bin/coverage.py",
+ "stopping_rule": "Не ослаблять существующие гейты; печатям закрытых экспериментов не возвращать ∃-семантику; prereg не редактируется после запечатывания; ретро-печать не восстанавливает «ДО RED» (NC-020); тексты исторических prereg и строк CLAIMS не править; >2 ч без closed_unsealed=0 — остановиться, записать остаток.",
+ "boundary_note": "Ретроактивная печать фиксирует текст prereg от изменений, но не доказывает, что он существовал до прогона: зелёные вердикты закрытий на незапечатанных prereg имеют пониженный тип свидетельства (NC-020). coverage проверяет покрытие печатей и словарь dispositions, а не качество самих экспериментов и их вердиктов; disposition open/withdrawn проходят только структурный аудит. Гейт не запрещает будущие незапечатанные закрытия — он требует для них явного disposition и NOT-CLAIMED-записи."
+}

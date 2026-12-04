@@ -1882,18 +1882,18 @@ def cmd_lab(args) -> int:
 
 
 def gate_seals(root: Path) -> list[str]:
-    """Печати: sidecar обязан сходиться с каноническим префиксом файла (fail-closed).
-    Область прибора (J-01/ADR-0063): domain: self-traces; quantifier: ∃; empty: N/A.
+    """Печати: sidecar обязан сходиться с каноническим префиксом файла (fail-closed);
+    ∀ (J-02): закрытый эксперимент обязан иметь печать (closed_unsealed красит),
+    незапечатанный prereg — disposition {sealed-retro/open/withdrawn} в
+    lab/prereg-coverage.json с кодом в NOT-CLAIMED; пустая область — MissingData.
+    Область прибора (J-02/ADR-0063): domain: registry; quantifier: ∀; empty: N/A.
     """
     try:
-        verify_all = load_gate_module(root, "bin/seal.py").verify_all
+        seal_mod = load_gate_module(root, "bin/seal.py")
     except Exception as exc:  # noqa: BLE001
         return [f"проверка печатей недоступна: {type(exc).__name__}"]
-    problems = verify_all(root)
-    sealed = sorted(path.name for path in (root / "lab" / "prereg").glob("*.json")
-                    if (root / "lab" / "prereg" / (path.name + ".sha256")).exists())
-    if not sealed:
-        problems.append("ни одна пре-регистрация не запечатана")
+    problems = seal_mod.verify_all(root)
+    problems += seal_mod.coverage(root)
     return problems
 
 

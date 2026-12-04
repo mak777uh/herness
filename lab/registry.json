@@ -1088,6 +1088,17 @@
    "claim": "C-0374",
    "conclusion": "research/outputs/J01-DOMAINS-CLOSURE.txt",
    "note": "PASS: RED 1/35 (102 проблемы, rc=1) на 78530eb, GREEN 35/35 rc=0, посадки 3/3 (нет domain / empty:PASS / tamper матрицы — все rc=1); ADR-0063; матрица research/instrument-domains.json + таблица в docs/VERIFICATION-METHODS.md; гейтов 34->35; граница: декларация не доказывает правильность области, gate_seals честно задекларирован self-traces/∃/N/A (чинит J-02)"
+  },
+  {
+   "id": "E-0106",
+   "title": "SEAL-COVERAGE-R1: ∀-семантика печатей prereg (closed ⇒ печать), bin/seal.py coverage(), триаж 12 незапечатанных (sealed-retro + NC-020), flip gate_seals self-traces/∃ → registry/∀",
+   "hypothesis": "Класс «печать необязательна для закрытого эксперимента» был невидим (∃-семантика «хотя бы одна запечатана»): на baseline 12 из 92 prereg закрытых экспериментов без печати; ∀-семантика + триаж делают каждый экземпляр видимым (RED: 24 проблемы, rc=1).",
+   "prereg": "lab/prereg/SEAL-COVERAGE-R1.json",
+   "status": "closed",
+   "updated": "2026-12-04",
+   "claim": "C-0375",
+   "conclusion": "research/outputs/SEAL-COVERAGE-R1-CLOSURE.txt",
+   "note": "PASS: RED 24 проблемы (12 closed_unsealed + 12 нет disposition) на снапшоте e40a23d, GREEN closed_unsealed=0, 93/93 печатей (12 ретроактивно), посадки 3/3; NC-020: ретро-печать не восстанавливает «ДО RED»; граница: coverage проверяет покрытие и словарь, не качество вердиктов закрытий"
   }
  ]
 }

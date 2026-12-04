@@ -1,0 +1,58 @@
+=== J-02 SEAL-COVERAGE-R1: RED ===
+Дата: 2026-12-04; baseline e40a23d5935ca453b831f5c90db231222ca1af84
+Поверхность: git-archive-снапшот /tmp/j02-red с подложенным прибором (bin/seal.py coverage, bin/hs.py gate_seals), POSIX python 3.14
+
+=== COVERAGE НА СНАПШОТЕ (до триажа и ретро-печатей) ===
+проблем: 24
+[FAIL] closed_unsealed: BRIDGE-KEY-ISOLATION-R1.json — эксперимент закрыт, печати нет
+[FAIL] BRIDGE-KEY-ISOLATION-R1.json: нет disposition в lab/prereg-coverage.json (триаж J-02)
+[FAIL] closed_unsealed: BRIDGE-NET-NAMESPACE-R1.json — эксперимент закрыт, печати нет
+[FAIL] BRIDGE-NET-NAMESPACE-R1.json: нет disposition в lab/prereg-coverage.json (триаж J-02)
+[FAIL] closed_unsealed: BRIDGE-NET-NAMESPACE-R2.json — эксперимент закрыт, печати нет
+[FAIL] BRIDGE-NET-NAMESPACE-R2.json: нет disposition в lab/prereg-coverage.json (триаж J-02)
+[FAIL] closed_unsealed: BRIDGE-REDIRECT-AUTH-R1.json — эксперимент закрыт, печати нет
+[FAIL] BRIDGE-REDIRECT-AUTH-R1.json: нет disposition в lab/prereg-coverage.json (триаж J-02)
+[FAIL] closed_unsealed: HEAD-CARD-CANONICAL-R1.json — эксперимент закрыт, печати нет
+[FAIL] HEAD-CARD-CANONICAL-R1.json: нет disposition в lab/prereg-coverage.json (триаж J-02)
+[FAIL] closed_unsealed: K9-COMPOSITION-R1.json — эксперимент закрыт, печати нет
+[FAIL] K9-COMPOSITION-R1.json: нет disposition в lab/prereg-coverage.json (триаж J-02)
+[FAIL] closed_unsealed: NET-FS-WRITE-BARRIER-R1.json — эксперимент закрыт, печати нет
+[FAIL] NET-FS-WRITE-BARRIER-R1.json: нет disposition в lab/prereg-coverage.json (триаж J-02)
+[FAIL] closed_unsealed: PILOT-GENERATOR-R1.json — эксперимент закрыт, печати нет
+[FAIL] PILOT-GENERATOR-R1.json: нет disposition в lab/prereg-coverage.json (триаж J-02)
+[FAIL] closed_unsealed: PROC-ISOLATION-R1.json — эксперимент закрыт, печати нет
+[FAIL] PROC-ISOLATION-R1.json: нет disposition в lab/prereg-coverage.json (триаж J-02)
+[FAIL] closed_unsealed: V1-METHODS-R1.json — эксперимент закрыт, печати нет
+[FAIL] V1-METHODS-R1.json: нет disposition в lab/prereg-coverage.json (триаж J-02)
+[FAIL] closed_unsealed: V6-PROOF-BINDING-R1.json — эксперимент закрыт, печати нет
+[FAIL] V6-PROOF-BINDING-R1.json: нет disposition в lab/prereg-coverage.json (триаж J-02)
+[FAIL] closed_unsealed: WINDOWS-NET-LOWIL-R1.json — эксперимент закрыт, печати нет
+[FAIL] WINDOWS-NET-LOWIL-R1.json: нет disposition в lab/prereg-coverage.json (триаж J-02)
+
+=== GATES CIRCUIT B НА ЖИВОМ ДЕРЕВЕ (триаж записан, печати ещё не поставлены) ===
+[FAIL] печати: 24 проблем
+   - closed_unsealed: BRIDGE-KEY-ISOLATION-R1.json — эксперимент закрыт, печати нет
+   - closed_unsealed: BRIDGE-NET-NAMESPACE-R1.json — эксперимент закрыт, печати нет
+   - closed_unsealed: BRIDGE-NET-NAMESPACE-R2.json — эксперимент закрыт, печати нет
+   - closed_unsealed: BRIDGE-REDIRECT-AUTH-R1.json — эксперимент закрыт, печати нет
+   - closed_unsealed: HEAD-CARD-CANONICAL-R1.json — эксперимент закрыт, печати нет
+   - closed_unsealed: K9-COMPOSITION-R1.json — эксперимент закрыт, печати нет
+   - closed_unsealed: NET-FS-WRITE-BARRIER-R1.json — эксперимент закрыт, печати нет
+   - closed_unsealed: PILOT-GENERATOR-R1.json — эксперимент закрыт, печати нет
+   - closed_unsealed: PROC-ISOLATION-R1.json — эксперимент закрыт, печати нет
+   - closed_unsealed: V1-METHODS-R1.json — эксперимент закрыт, печати нет
+   - closed_unsealed: V6-PROOF-BINDING-R1.json — эксперимент закрыт, печати нет
+   - closed_unsealed: WINDOWS-NET-LOWIL-R1.json — эксперимент закрыт, печати нет
+   - BRIDGE-KEY-ISOLATION-R1.json: disposition sealed-retro без печати — запечатай или смени disposition
+   - BRIDGE-NET-NAMESPACE-R1.json: disposition sealed-retro без печати — запечатай или смени disposition
+   - BRIDGE-NET-NAMESPACE-R2.json: disposition sealed-retro без печати — запечатай или смени disposition
+   - BRIDGE-REDIRECT-AUTH-R1.json: disposition sealed-retro без печати — запечатай или смени disposition
+   - HEAD-CARD-CANONICAL-R1.json: disposition sealed-retro без печати — запечатай или смени disposition
+   - K9-COMPOSITION-R1.json: disposition sealed-retro без печати — запечатай или смени disposition
+   - NET-FS-WRITE-BARRIER-R1.json: disposition sealed-retro без печати — запечатай или смени disposition
+   - PILOT-GENERATOR-R1.json: disposition sealed-retro без печати — запечатай или смени disposition
+[FAIL] области приборов: 2 проблем
+   - research/instrument-domains.json: гейт «печати»: domain 'self-traces' != живой пересчёт 'registry'
+   - research/instrument-domains.json: гейт «печати»: quantifier '∃' != живой пересчёт '∀'
+
+Ожидание RED (prereg lab/prereg/SEAL-COVERAGE-R1.json): closed_unsealed=12, rc=1, гейт «печати» FAIL — ВЫПОЛНЕНО, если выше [FAIL] и rc=1.

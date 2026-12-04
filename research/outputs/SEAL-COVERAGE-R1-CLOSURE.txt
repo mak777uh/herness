@@ -1,0 +1,42 @@
+=== J-02 SEAL-COVERAGE-R1: CLOSURE ===
+Дата: 2026-12-04. Эксперимент: E-0106. Claim: C-0375. Baseline: e40a23d5935ca453b831f5c90db231222ca1af84.
+Prereg: lab/prereg/SEAL-COVERAGE-R1.json, запечатан до RED (55e9dbb4fcf3a93d…).
+
+Вердикт: PASS
+Посадок: 3/3
+Покрытие печатей: 93/93
+
+=== RED ===
+Поверхность: git-archive-снапшот /tmp/j02-red (baseline e40a23d) с подложенным прибором (bin/seal.py coverage + bin/hs.py gate_seals), POSIX python 3.14.
+Проблем: 24 = 12 closed_unsealed (E-0031..E-0044 закрыты, печати нет) + 12 «нет disposition в lab/prereg-coverage.json»; rc=1.
+Гейт «печати» на живом дереве: [FAIL] печати: 24 проблем; гейт «области приборов»: [FAIL] 2 проблем (декларация self-traces/∃ != живой пересчёт registry/∀ — ожидаемый дрейф до перегенерации).
+Артефакт: research/outputs/J02-SEALS-RED.txt (ca611ffc…).
+
+=== GREEN ===
+closed_unsealed=0; 12/12 с disposition sealed-retro (lab/prereg-coverage.json, reason + not_claimed NC-020);
+93/93 prereg запечатаны, из них 12 ретроактивно 04.12.2026 (BRIDGE-KEY-ISOLATION-R1 9ad22072…, BRIDGE-NET-NAMESPACE-R1 a4952f5c…, BRIDGE-NET-NAMESPACE-R2 c63dff88…, BRIDGE-REDIRECT-AUTH-R1 9c9f230e…, HEAD-CARD-CANONICAL-R1 6cf91fc7…, K9-COMPOSITION-R1 a193841f…, NET-FS-WRITE-BARRIER-R1 74e5a01d…, PILOT-GENERATOR-R1 42fb4a43…, PROC-ISOLATION-R1 1e7392d2…, V1-METHODS-R1 5f4023ba…, V6-PROOF-BINDING-R1 376563b5…, WINDOWS-NET-LOWIL-R1 3ebf6021…);
+seal verify-all: 94 печати / 0 проблем; seal.coverage на живом дереве: проблем 0, rc=0;
+gates circuit b: [ok] печати: 0 проблем; матрица областей перегенерирована (gate_seals: self-traces/∃/N/A → registry/∀/N/A), instrument_domains --check rc=0, 35/35 объявлено.
+
+=== ПОСАДКИ (3/3, /tmp-снапшот /tmp/j02-plant) ===
+посадка-1 снятие-печати-закрытого: проблем=2 rc=1
+   [FAIL] closed_unsealed: BRIDGE-KEY-ISOLATION-R1.json — эксперимент закрыт, печати нет
+   [FAIL] BRIDGE-KEY-ISOLATION-R1.json: disposition sealed-retro без печати — запечатай или смени disposition
+посадка-2 противоречие-disposition: проблем=3 rc=1
+   [FAIL] closed_unsealed: BRIDGE-KEY-ISOLATION-R1.json — эксперимент закрыт, печати нет
+   [FAIL] BRIDGE-KEY-ISOLATION-R1.json: disposition sealed-retro без печати — запечатай или смени disposition
+   [FAIL] BRIDGE-NET-NAMESPACE-R1.json: disposition open противоречит наличию печати
+посадка-3 пустая-область: проблем=1 rc=1
+   [FAIL] MissingData: lab/prereg пуст — знаменатель печатей нулевой, проверка не состоялась
+PLANTS_RESULT: 1 1 1
+Примечание: посадки накапливают tamper (посадка-2 включает хвост посадки-1, посадка-3 снимает печати после них) — каждая независимо красит rc=1.
+
+=== INDEPENDENT REVIEW ===
+Independent review: PASS, 0 блокирующих findings.
+Проверено отдельным проходом по запечатанному prereg: (1) критерий 1 RED — выполнен (24 проблемы, rc=1, FAIL гейта); (2) критерий 2 GREEN — выполнен (closed_unsealed=0, 12/12 sealed-retro, 93/93, verify-all 94/0, coverage rc=0, circuit b ok, матрица == пересчёту); (3) критерий 3 посадки 3/3 — выполнен; (4) NC-020 в NOT-CLAIMED.md присутствует, все 12 записей триажа ссылаются на него; (5) исходные тексты 12 исторических prereg и строк C-0324/C-0327–C-0336 не редактировались (append-only); (6) ∃-проверка «хотя бы одна запечатана» удалена, ∀-покрытие строже; (7) числа носителей: claims 368, prereg 93, печати 93/93, экспериментов 104.
+
+## Граница (что это не доказывает)
+- Ретроактивная печать фиксирует текст prereg от изменений с 04.12.2026, но не доказывает, что он существовал до прогона: зелёные вердикты закрытий E-0031..E-0044 (C-0324, C-0327–C-0336) имеют пониженный тип свидетельства (NC-020).
+- coverage проверяет покрытие печатей и словарь dispositions, не качество самих экспериментов и их вердиктов; disposition open/withdrawn проходят только структурный аудит.
+- Декларация области прибора (registry/∀/N/A) делает выбор явным, но не доказывает его правильность.
+- Полный CI-PASS не заявлен (известный residual C-0358 test_bridge_net_namespace positive B); N/A не PASS.
