@@ -1,0 +1,61 @@
+{
+ "id": "E-0108",
+ "title": "VACUOUS-ZERO-R1: команды долга — пустая область это N/A с причиной и отдельным кодом (rc=3, EMPTY_AREA), а не «0 долгов» с успехом; пустой lab/prereg — MissingData (rc=1)",
+ "date": "2026-12-04",
+ "baseline_commit": "aff970d",
+ "baseline_head": "aff970d",
+ "status": "open",
+ "schema": 2,
+ "question": "Можно ли устранить класс вакуумного нуля в командах долга (J-04, F10 внешнего аудита): в чистом клоне runs/ отсутствует (.gitignore:7), и `prereg debt` печатал «экспериментов без регистрации: 0» с rc=0 — вакуумно, область пуста; фиксы: prereg.debt при отсутствующем/пустом runs/ выводит «N/A: область пуста (причина)» с отдельным кодом rc=3 (EMPTY_AREA), при пустом lab/prereg — MissingData rc=1 (согласовано с seal.py coverage из J-02), то же для prereg check; review_debt при CLAIMS.md без строк-утверждений — N/A rc=3; честный ноль сохраняется при непустой области (все зарегистрированы / все upheld); инвентаризация команд долга: audit.py уже честно WARN-ит «нет runs/index.json», hs.py/pointers.py/gate_probe.py — «долг» только в прозе, scan-области непусты на checkout-поверхности?",
+ "hypothesis": "Класс «пустая область сканера долга → вакуумный зелёный ноль» был невидим, потому что разработка велась на полном дереве, где runs/ существует: знаменатель (каталоги exp*/batch*) пуст в клоне, но команда отвечала кодом успеха. Явная трихотомия ok/N-A/MissingData с отдельным кодом N/A делает состояние области видимым: RED — на git-archive-снапшоте baseline (клон без runs/ по построению) команда печатает «экспериментов без регистрации: 0» с rc=0; GREEN — та же поверхность даёт «N/A: область пуста (runs/ отсутствует)», rc=3, а честный ноль на полном дереве остаётся rc=0.",
+ "scope_in": [
+  "bin/prereg.py: area_state (ok | missing_runs | empty_runs), EMPTY_AREA_CODES с причинами; debt-команда: пустой lab/prereg → MissingData rc=1, пустая область → «N/A: область пуста (причина)» + код EMPTY_AREA rc=3; check-команда: пустой lab/prereg → MissingData rc=1; docstring-декларация кодов",
+  "bin/review_debt.py: CLAIMS.md без строк-утверждений → «N/A: область пуста (CLAIMS.md не содержит строк-утверждений)» rc=3 (до вычисления долга)",
+  "tests/test_vacuous_zero.py (новый, 10 checks, custom-main): мини-дерево с копиями prereg.py/review_debt.py, мутация состояния области между проверками",
+  "tests/test-manifest.json: +test_vacuous_zero.py (minimum_checks 10)",
+  "инвентаризация команд долга зафиксирована в prereg (audit.py честен; hs.py/pointers.py/gate_probe.py — проза, scan-области непусты)"
+ ],
+ "scope_out": [
+  "новые гейты (число гейтов 35 не меняется) и контуры; threshold-словарь J-02 не редактируется",
+  "audit.py (уже честен: WARN «нет runs/index.json»), другие сканеры вне команд долга",
+  "изменение семантики «незарегистрированный эксперимент» в debt (информационный rc=0 сохраняется — красит lab validate и prereg check, не debt)",
+  "Rust-часть, workflow CI, печати существующих prereg, ретро-правка исторических прогонов"
+ ],
+ "plan": [
+  "prereg запечатать до RED",
+  "RED: git-archive-снапшот aff970d (клон без runs/ по построению) с подложенным candidate-suite → test_vacuous_zero красен (проверки 1–4, 7–8: baseline печатает вакуумный «0» с rc=0); прямой прогон `prereg debt` на снапшоте показывает «экспериментов без регистрации: 0» rc=0; артефакт research/outputs/J04-VACUOUS-RED.txt запечатан",
+  "GREEN: candidate-фиксы в рабочем дереве → test_vacuous_zero 10/10 Win (WINGPY) и POSIX (python3); прямой прогон debt на снапшоте с candidate-прибором → N/A rc=3",
+  "посадки 4/4 + база 0/0 на /tmp-снапшоте с candidate-прибором: (П1) клон без runs/ → N/A rc=3, вакуумного «: 0» нет; (П2) runs/ пуст → N/A rc=3; (П3) lab/prereg пуст → MissingData rc=1; (П4) CLAIMS без строк-утверждений → review_debt N/A rc=3; база: полное дерево, всё зарегистрировано → rc=0 честный ноль",
+  "closure: артефакт + паспорт проверки, CLAIMS C-0377, реестр E-0108, носители чисел одним коммитом (README, PLAN-AUTONOMY, PLAN-AND-PREREGS, WHERE-I-STOPPED), CI по якорю"
+ ],
+ "success_criteria": [
+  "RED: на снапшоте aff970d candidate--suite красен по вакуумному нулю (дефект воспроизведён), прямой прогон debt на снапшоте — «экспериментов без регистрации: 0» rc=0",
+  "GREEN: test_vacuous_zero 10/10 на обеих платформах; debt на клоне без runs/ даёт «N/A: область пуста» rc=3 и никогда не печатает «экспериментов без регистрации: 0» на пустой области",
+  "посадка 4/4 + база 0/0: П1–П4 красят по классу (rc=3/rc=1, не 0), база честного нуля на полном дереве rc=0",
+  "существующие claims не сломаны (verify_claims --fast 0 провалов); гейтов осталось 35; lab validate / seal verify-all / instrument_domains --check / live_numbers без дрейфа",
+  "честный ноль не сломан: при непустой области debt остаётся rc=0 (порог не ужесточён ложными срабатываниями, N/A не приравнен к PASS)"
+ ],
+ "threshold": {
+  "red": "suite-провалы по проверкам вакуумного нуля (≥5 из 10) на снапшоте; прямой прогон debt: «экспериментов без регистрации: 0» rc=0",
+  "green": "10/10; debt на клоне: N/A rc=3; debt на полном дереве: rc=0",
+  "drift": "любой вывод «экспериментов без регистрации: 0» при отсутствующем/пустом runs/; любой rc=0 на пустой области; утрата MissingData на пустом lab/prereg"
+ },
+ "negative_controls": [
+  "клон без runs/ → N/A rc=3, вакуумного «: 0» нет (посадка П1)",
+  "runs/ пуст → N/A rc=3 (посадка П2)",
+  "lab/prereg пуст → MissingData rc=1, не N/A и не PASS (посадка П3)",
+  "CLAIMS без строк-утверждений → review_debt N/A rc=3 (посадка П4)",
+  "полное дерево, всё зарегистрировано → rc=0 честный ноль (база, посадка не красит)"
+ ],
+ "criterion": "PASS только если: (1) RED до фикса: на git-archive-снапшоте aff970d candidate-suite test_vacuous_zero красен (вакуумный ноль воспроизведён), прямой прогон `prereg debt` на снапшоте печатает «экспериментов без регистрации: 0» с rc=0; (2) GREEN: candidate-фиксы дают test_vacuous_zero 10/10 на Windows (WINGPY) и POSIX (python3), debt на клоне без runs/ — «N/A: область пуста (причина)» + код EMPTY_AREA, rc=3; (3) посадка 4/4 + база 0/0 на /tmp-снапшоте с candidate-прибором; (4) честный ноль сохранён: при непустой области и полной регистрации debt rc=0 (база), «0» не запрещён сам по себе — запрещён только на пустой области; (5) существующие claims не сломаны (verify_claims --fast 0 провалов), число гейтов 35 не менялось, lab validate / seal verify-all / instrument_domains --check / live_numbers без новых провалов; (6) инвентаризация команд долга зафиксирована (audit.py честен; области остальных — непусты на checkout-поверхности).",
+ "arms": [
+  "baseline aff970d: debt на клоне без runs/ — «экспериментов без регистрации: 0» rc=0 (вакуумно); suite-проверок вакуумного нуля нет; check на пустом lab/prereg — «пре-регистраций: 0» rc=0 (вакуумно)",
+  "candidate: debt на клоне — «N/A: область пуста (runs/ отсутствует — клон; .gitignore; долгов в этой области не видно)» rc=3 EMPTY_AREA; пустой lab/prereg — MissingData rc=1 (debt и check); review_debt без строк-утверждений — N/A rc=3; честный ноль на полном дереве — rc=0"
+ ],
+ "sensitivity": "Каждый класс красит независимо: пустая область (runs/ нет; runs/ без exp*/batch*) — N/A rc=3 с причиной; пустой lab/prereg — MissingData rc=1 (debt и check независимо); пустой CLAIMS — review_debt N/A rc=3; посадки на одном экземпляре показывают механизм на /tmp-снапшоте, а не только на живом дереве; честный ноль отличим от вакуумного состоянием области (area_state), выводимым в причину.",
+ "unit_of_analysis": "один прогон команды долга (prereg debt / prereg check / review_debt) на одном дереве (запись: rc, наличие N/A-строки, отсутствие вакуумного «: 0» на пустой области)",
+ "primary_metric": "vacuous-zero прогонов: 2 (RED: debt и check на пустых областях отвечают «0» rc=0) → 0 (GREEN); посадок: 4/4; база честного нуля: rc=0; suite-проверок: 10",
+ "test": "python bin/prereg.py debt; python bin/prereg.py check; python bin/review_debt.py; python -m pytest tests/test_vacuous_zero.py (или custom-main); WINGPY: python tests/test_vacuous_zero.py; python bin/verify_claims.py --fast; python bin/hs.py lab validate; python bin/seal.py verify-all; python bin/instrument_domains.py --check; python bin/live_numbers.py",
+ "stopping_rule": "Не ослаблять существующие гейты; не переводить MissingData в N/A и обратно без причины; честный ноль на непустой области не запрещать (иначе ложные срабатывания); prereg не редактируется после запечатывания; >1.5 ч без GREEN — остановиться, записать остаток.",
+ "boundary_note": "Фикс устраняет вакуумный ноль только в командах долга prereg.debt/prereg.check/review_debt: N/A честно говорит «долгов в этой области не видно», но не утверждает, что долгов нет (область клона — не область полного дерева). Информационный rc=0 debt при незарегистрированных экспериментах сохранён намеренно: долг виден в списке и красится prereg check / lab validate, debt-команда — отчёт, не гейт. N/A ≠ PASS: потребитель кода выхода обязан различать 0 и 3. Инвентаризация остальных команд долга — разовая на 04.12.2026; новые команды долга обязаны повторять трихотомию ok/N-A/MissingData (уровень suite, гейта нет)."
+}

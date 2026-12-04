@@ -1110,6 +1110,17 @@
    "claim": "C-0376",
    "note": "PASS: RED 3 × S_PATH_AMBIGUOUS + excess interim-храповика 172/107 на снапшоте 0a74c3d (гейт «ссылки» FAIL, rc=1); GREEN ambiguous=0, храповик broken 167 / exists_elsewhere 22 на checkout-поверхности (батч 2615; Windows-живьём скрывает case-несовпадения — 41 токен docs/cycle.md), pointers --check rc=0, gates circuit b ok, lab 105/7, claims 336/0, печати 96/0, посадки 4/4 + база 0/0, selftest 2 новые пробы ok и 0 новых провалов против HEAD. Триаж остатка: NC-021; храповик обязан убывать. Граница: гейт проверяет резолвимость и конвенцию «от корня», не истинность прозы; bare-токены без резолва — проза; полный CI-PASS не заявлен (residual C-0358).",
    "updated": "2026-12-04"
+  },
+  {
+   "id": "E-0108",
+   "title": "VACUOUS-ZERO-R1: команды долга — пустая область N/A rc=3 (EMPTY_AREA с причиной), а не «0 долгов» с успехом; пустой lab/prereg — MissingData rc=1 (debt и check); review_debt на пустом CLAIMS — N/A rc=3",
+   "hypothesis": "Класс «пустая область сканера долга → вакуумный зелёный ноль» был невидим: разработка велась на полном дереве, где runs/ существует; в клоне (runs/ в .gitignore) prereg.debt печатал нулевой счётчик долгов с кодом успеха. Трихотомия ok/N-A/MissingData делает состояние области видимым (RED: suite 8 провалов из 12 на снапшоте aff970d).",
+   "prereg": "lab/prereg/VACUOUS-ZERO-R1.json",
+   "status": "closed",
+   "updated": "2026-12-04",
+   "claim": "C-0377",
+   "conclusion": "research/outputs/VACUOUS-ZERO-R1-CLOSURE.txt",
+   "note": "PASS: RED 8 провалов из 12 (мини-дерево клона без runs/ на baseline-приборе aff970d — вакуумный нулевой счётчик с rc=0; прямой прогон на снапшоте — честный ноль: runs/exp-ci-residuals tracked через git add -f, зафиксировано в RED-артефакте), GREEN suite 12/12 Win (WINGPY 3.13) + POSIX (3.14), посадки 4/4 + база 2/2 (клон без runs/ → N/A rc=3 EMPTY_AREA; пустой runs/ → rc=3; пустой lab/prereg → MissingData rc=1 в debt и check; CLAIMS без строк-утверждений → review_debt N/A rc=3; база: зарегистрированный runs/exp-a → rc=0 честный ноль, suite-проверки честного нуля). Инвентаризация команд долга: audit.py уже честен (WARN «нет runs/index.json»); hs.py/pointers.py/gate_probe.py — «долг» только в прозе. Граница: инвентаризация на 04.12.2026 — не полный список будущих команд; новые команды долга обязаны повторять трихотомию ok/N-A/MissingData (уровень suite, гейта нет — число гейтов не менялось); N/A ≠ PASS; полный CI-PASS не заявлен (residual C-0358)."
   }
  ]
 }

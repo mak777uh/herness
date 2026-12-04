@@ -471,6 +471,12 @@
    "minimum_checks": 10
   },
   {
+   "id": "test_vacuous_zero.py",
+   "path": "tests/test_vacuous_zero.py",
+   "runner": "custom-main",
+   "minimum_checks": 10
+  },
+  {
    "id": "test_verification_record.py",
    "path": "tests/test_verification_record.py",
    "runner": "custom-main",

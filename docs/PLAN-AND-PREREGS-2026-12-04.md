@@ -100,7 +100,7 @@ L-05+K-00 (живой красный CI, срез доверия сразу по
   указателей research/pointer-ratchet.json broken 167 / exists_elsewhere 22 на
   checkout-поверхности, посадки 4/4 + база 0/0, триаж NC-021, гейтов осталось 35).
 - **J-04 VACUOUS-ZERO-R1** (№49): инвентаризация команд долга; пустая область → «N/A: область
-  пуста (причина)» + отдельный код; посадка: клон без runs/ не печатает «0 долгов» как успех.
+  пуста (причина)» + отдельный код; посадка: клон без runs/ не печатает «0 долгов» как успех. **Выполнен 04.12.2026** (E-0108, C-0377: prereg.debt/check + review_debt N/A rc=3 EMPTY_AREA / MissingData rc=1, suite test_vacuous_zero 12/12 Win+POSIX, RED 8/12, посадок 4/4 + база 2/2).
 - **J-05 PUBLISHED-SCAN-R1** (№48): второй проход gate_secrets по `git ls-files -c -z`;
   parts/ исключён с причиной; решающий опыт: синтетический ключ в runs/exp-ci-residuals/ →
   ловится 1/1; правило «closure-артефакт tracked» (git ls-files --error-uncatch).

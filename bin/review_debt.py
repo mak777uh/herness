@@ -2,6 +2,9 @@
 
 Показывает, что именно рецензент счёл недоказанным, и почему. Не блокирует гейты: решение о правке
 утверждения — отдельное действие, а не автоматика.
+
+Vacuous-zero (J-04): если CLAIMS.md не содержит строк-утверждений, «0 долгов» вакуумен —
+выводится N/A с причиной и отдельным кодом (rc=3).
 """
 
 from __future__ import annotations
@@ -42,6 +45,10 @@ def main() -> int:
 
     claims = [line for line in (ROOT / "CLAIMS.md").read_text(encoding="utf-8").splitlines()
               if line.startswith("| C-")]
+    if not claims:
+        print("N/A: область пуста (CLAIMS.md не содержит строк-утверждений) — долгов не видно")
+        print("код: EMPTY_AREA — N/A, не PASS и не FAIL")
+        return 3
     total = len(claims)
     reviewed = len(latest)
     unreviewed = max(0, total - reviewed)

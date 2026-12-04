@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/VACUOUS-ZERO-R1-CLOSURE.txt",
+ "claim": "C-0377",
+ "experiment": "E-0108",
+ "commit": "aff970d509b9223243aaa6a520a287607201f59f",
+ "generated_at": "2026-12-04T11:37:06Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.13.11",
+  "platform": "Windows-11-10.0.26300-SP0"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0.windows.1"
+ },
+ "controls": {
+  "claims_total": 369,
+  "prereg_total": 95,
+  "seals_total": 95,
+  "manifest_python": 98,
+  "manifest_rust": 4,
+  "experiments_registered": 105
+ },
+ "record_sha256": "sha256:1367bbb4fd4494e3e8d1237f7764804fb71b53e1d35d7a6c9e840d0f2a514fe8"
+}

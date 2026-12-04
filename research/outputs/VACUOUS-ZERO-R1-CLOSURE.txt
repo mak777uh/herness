@@ -1,0 +1,60 @@
+VACUOUS-ZERO-R1-CLOSURE — артефакт закрытия эксперимента E-0108 (claim C-0377)
+Дата: 2026-12-04. Baseline: aff970d509b9223243aaa6a520a287607201f59f.
+Прибор: bin/prereg.py (area_state + EMPTY_AREA_CODES, debt/check N/A и MissingData),
+bin/review_debt.py (N/A на пустом CLAIMS.md), suite tests/test_vacuous_zero.py (12 проверок,
+custom-main), prereg lab/prereg/VACUOUS-ZERO-R1.json (запечатан до RED: e9c7ff48bda70f10…).
+
+## Протокол
+
+1. Prereg запечатан ДО RED (батч 2628, печать e9c7ff48…).
+2. RED (батчи 2630–2631): git archive aff970d -> /tmp/j04-red; candidate-suite подложен.
+   Замечание о поверхности: снапшот содержит tracked runs/exp-ci-residuals (git add -f),
+   поэтому прямой прогон baseline-debt на снапшоте — «пре-регистраций: 94 |
+   экспериментов без регистрации: 0», rc=0 — это честный ноль непустой области, не вакуумная
+   демонстрация; она зафиксирована в артефакте как протокол, не как RED-сторона.
+   Вакуумная сторона: мини-дерево suite без runs/ на baseline-приборе — 8 провалов из 12
+   (rc=1), в том числе «debt без runs/ печатает „экспериментов без регистрации: 0“ с rc=0».
+   RED-артефакт: research/outputs/J04-VACUOUS-RED.txt (25005eb86ce4546b…).
+3. GREEN (батчи 2628–2629): candidate-фиксы; suite 12/12 на Windows (WINGPY 3.13) и
+   POSIX (WSL python3 3.14); прямой прогон debt на полном дереве — rc=0 честный ноль.
+4. Посадки (батчи 2632–2633): /tmp/j04-plant = git archive aff970d + candidate-прибор;
+   см. «Посадок: 4/4» ниже.
+5. Инвентаризация команд долга (prereg E-0108): audit.py уже честен (WARN «нет
+   runs/index.json», bin/audit.py:129); hs.py/pointers.py/gate_probe.py/review_debt.py —
+   «долг» в прозе либо scan-области непусты на checkout-поверхности; дефектные команды:
+   prereg.debt (вакуумный «0» на клоне) и prereg.check (вакуумный «0 пре-регистраций» на
+   пустом lab/prereg) — починены; review_debt.py получил N/A-защиту превентивно.
+
+## Числа закрытия
+
+- RED: 8 провалов из 12 проверок suite на baseline-приборе (вакуумный ноль воспроизведён).
+- GREEN: suite 12/12 на Windows и POSIX; живое дерево: prereg check rc=0 (95), debt rc=0
+  честный ноль, review_debt rc=0.
+- Посадок: 4/4 — П1 клон без runs/ -> «N/A: область пуста (runs/ отсутствует)» rc=3
+  EMPTY_AREA, вакуумного «: 0» нет; П2 runs/ пуст -> N/A rc=3; П3 lab/prereg пуст ->
+  MissingData rc=1 (debt и check); П4 CLAIMS без строк-утверждений -> review_debt N/A rc=3.
+- База честного нуля: 2/2 — suite-проверки 5/10 (полное дерево rc=0 «: 0»; все upheld rc=0
+  при 2 утверждениях) на обеих платформах + прямая база-2 на /tmp/j04-plant (runs/exp-a
+  зарегистрирован -> «экспериментов без регистрации: 0» rc=0, BASE2_HONEST_ZERO_OK).
+- Коды: 0 ok / 1 проблемы и MissingData / 3 N/A (EMPTY_AREA с причиной); гейтов осталось 35.
+
+## Вердикт: PASS
+
+Класс «пустая область долга -> вакуумный зелёный ноль» устранён в командах долга
+prereg.debt, prereg.check, review_debt: пустая область теперь даёт «N/A: область пуста
+(причина)» с отдельным кодом rc=3 (EMPTY_AREA), пустой lab/prereg — MissingData rc=1,
+честный ноль на непустой области сохранён (rc=0). RED до фикса, GREEN после, посадки 4/4,
+существующие claims не сломаны (verify_claims --fast 0 провалов на момент closure).
+Vacuous-zero прогонов в командах долга: 0 (было: debt и check на пустых областях отвечали
+нулевым счётчиком с кодом успеха).
+
+## Граница (что это не доказывает)
+
+Фикс покрывает команды долга, перечисленные в инвентаризации на 04.12.2026 (prereg.debt,
+prereg.check, review_debt; audit.py уже честен), и не является полным перечислением будущих
+команд: новая команда долга обязана повторять трихотомию ok/N-A/MissingData на уровне suite
+(гейта нет — число гейтов 35 не менялось). N/A ≠ PASS: «долгов в этой области не видно» не
+значит «долгов нет» — область клона не равна области полного дерева. Информационный rc=0
+debt при незарегистрированных экспериментах сохранён намеренно: долг виден в списке и
+красится prereg check / lab validate; debt-команда — отчёт, не гейт. Полный CI-PASS не
+заявляется: известный residual C-0358 (test_bridge_net_namespace positive B) вне скоупа.

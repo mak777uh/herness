@@ -2,6 +2,9 @@
 
 Правило взято у Morphogenesis: гипотеза и критерий фиксируются до запуска, а «разница между плечами»
 не запускается, пока не посчитана арифметика, которая эту разницу создаёт.
+
+Vacuous-zero (J-04): пустая область долга — не «0 долгов», а N/A (rc=3, код EMPTY_AREA
+с причиной); пустой lab/prereg — MissingData (rc=1). Коды: 0 ok, 1 проблемы, 3 N/A.
 """
 
 from __future__ import annotations
@@ -114,6 +117,22 @@ def experiment_dirs(root: Path = ROOT) -> list[Path]:
     return sorted(path for path in runs.iterdir() if path.is_dir() and path.name.startswith(("exp", "batch")))
 
 
+def area_state(root: Path = ROOT) -> str:
+    """Состояние области долга: ok | missing_runs (runs/ нет — клон) | empty_runs (пуста)."""
+    runs = root / "runs"
+    if not runs.exists():
+        return "missing_runs"
+    if not experiment_dirs(root):
+        return "empty_runs"
+    return "ok"
+
+
+EMPTY_AREA_CODES = {
+    "missing_runs": "runs/ отсутствует (клон: .gitignore) — долгов в этой области не видно",
+    "empty_runs": "runs/ есть, каталогов exp*/batch* нет — долгов в этой области не видно",
+}
+
+
 def debt(items: list[dict], root: Path = ROOT) -> list[str]:
     registered = {run for item in items for run in item.get("runs", [])}
     result = []
@@ -129,12 +148,23 @@ def main(argv: list[str], root: Path = ROOT) -> int:
     items, problems = entries(root / "lab" / "prereg", root)
 
     if command == "debt":
+        if not items:
+            print("[FAIL] MissingData: lab/prereg пуст — долги не вычислимы, вакуумный «0» запрещён")
+            return 1
+        state = area_state(root)
+        if state != "ok":
+            print(f"N/A: область пуста ({EMPTY_AREA_CODES[state]})")
+            print("код: EMPTY_AREA — N/A, не PASS и не FAIL")
+            return 3
         missing = debt(items, root)
         print(f"пре-регистраций: {len(items)} | экспериментов без регистрации: {len(missing)}")
         for path in missing[:20]:
             print(" ", path)
         return 0
 
+    if not items:
+        print("[FAIL] MissingData: lab/prereg пуст — вакуумный «0 пре-регистраций» запрещён")
+        return 1
     print(f"пре-регистраций: {len(items)}")
     with_sensitivity = sum(1 for item in items if item.get("sensitivity"))
     print(f"чувствительность: есть у {with_sensitivity} из {len(items)}")
