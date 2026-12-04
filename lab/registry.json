@@ -1066,6 +1066,17 @@
    "claim": "C-0372",
    "conclusion": "research/outputs/REGISTRY-CARD-LIST-R1-CLOSURE.txt",
    "note": "PASS: карта list (2cce4b7d…) привязана событием seq=11; RED 6/10 на снапшоте baseline 8ad2908 Win+POSIX, GREEN 10/10 Win/POSIX; list остаётся quarantined (S13), active пуст; граница: card pointer — не допуск, head без дайджест-пина"
+  },
+  {
+   "id": "E-0102",
+   "title": "VERIFICATION-RECORD-R1: машиночитаемый паспорт проверки при closure-артефакте — commit, версии, живые числа; check_artifacts требует и валидирует паспорт (fail-closed), self-seal sha256",
+   "hypothesis": "bin/verification_record.py + требование в check_artifacts (RECORD_CUTOVER 04.12.2026) дают: валидный самозапечатанный паспорт; tamper красит; closure-claim без паспорта красит; существующие claims не сломаны (backfill C-0370/71/72).",
+   "prereg": "lab/prereg/VERIFICATION-RECORD-R1.json",
+   "status": "closed",
+   "updated": "2026-12-04",
+   "claim": "C-0373",
+   "conclusion": "research/outputs/VERIFICATION-RECORD-R1-CLOSURE.txt",
+   "note": "PASS: RED 8/10 на снапшоте baseline aa43574 Win+POSIX, GREEN 10/10 Win/POSIX (bc56ba2); backfill C-0370/71/72; check-all 4/0; граница: паспорт — условия прогона, не корректность артефакта; привязка к commit/числам, не к байтам"
   }
  ]
 }

@@ -99,7 +99,12 @@ def record_required(claim: dict) -> bool:
 
 def check_record(claim: dict) -> int:
     """Валидация паспорта проверки рядом с closure-артефактом; 0 — ок, 1 — провал."""
-    from bin import verification_record as vr  # локальный импорт: без паспорта не нужен
+    try:
+        from bin import verification_record as vr  # пакетный импорт (suite/импорт модуля)
+    except ModuleNotFoundError:
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0, str(ROOT))
+        from bin import verification_record as vr  # запуск скриптом: sys.path[0]=bin/
 
     parts = re.split(r"[,;]\s*", claim["artifact"])
     candidates: list[Path] = []

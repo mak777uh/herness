@@ -1,0 +1,30 @@
+VERIFICATION-RECORD-R1 (E-0102) — INDEPENDENT FINAL REVIEW
+
+Вердикт: PASS. Блокирующих findings: 0.
+
+Проверено по живому коду/дереву:
+1) self-seal честный: record_sha256 = sha256 канонического JSON (sorted keys, separators,
+   ensure_ascii=False) без поля record_sha256; пересчитан независимо в suite check 2 —
+   сходится; tamper commit (check 3) и удаление controls (check 4) красят check rc=1.
+2) build fail-closed: отсутствующий артефакт — RuntimeError; недоступный git — RuntimeError
+   («toolchain недоступен»), тихой деградации в unknown нет; commit валидируется regex
+   [0-9a-f]{40} при каждой проверке.
+3) check_artifacts: record_required — только closure-claims с датой >= 04.12.2026;
+   неразобранная дата красит (fail-closed); non-closure и до-cutover claims не тронуты
+   (suite checks 8–9); паспорт ищется рядом с артефактом, для каталога — rglob.
+4) Паспорт НЕ привязан к sha closure-артефакта: осознанно (CI-секция follow-up дописывает
+   артефакт после записи паспорта); привязка — commit + числа + self-seal. Задокументировано
+   в prereg scope_out и в границе closure-артефакта.
+5) RED честный: 8/10 провалов на снапшоте baseline aa43574 Win+POSIX (одинаково), suite
+   подложен в снапшот, патч check_artifacts и модуль паспорта отсутствуют в снапшоте.
+   GREEN 10/10 Win (miniconda 3.13) и POSIX (python3 3.14) на кандидате bc56ba2.
+6) Backfill C-0370/C-0371/C-0372: паспорта сгенерированы инструментом на живом дереве,
+   experiment=PRE-E0102, история closure-артефактов не переписана; check-all 4/0 после
+   добавления паспорта C-0373.
+7) Числа закрытия пересобраны readme_numbers --fix из артефактов проверок; claims 366.
+
+Замечания (неблокирующие): (a) controls пересчитываются при каждом build — паспорт,
+сгенерированный раньше следующего закрытия, навсегда хранит старые числа (снимок, не
+мониторинг — граница зафиксирована); (b) ПЕРЕ-E0102 как experiment-метка backfill —
+маркировка честности, не реестровый id; (c) cutover 04.12.2026 покрывает ровно три
+прошлых claims — расширение на более старые не проводилось и не заявляется.

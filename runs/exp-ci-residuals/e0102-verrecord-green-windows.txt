@@ -1,0 +1,12 @@
+[ok] build пишет валидный паспорт: rc=0, schema=verification-record-v1, commit=40
+[ok] self-seal сходится: sha256:9bf8fdf0… == sha256:9bf8fdf0…
+[ok] tamper паспорта красит check: rc=1
+[ok] паспорт без поля красит check: rc=1
+[ok] несуществующий паспорт — rc=1
+[ok] closure-claim без паспорта — rc=1: [FAIL] паспорт не найден: research/outputs/X-CLOSURE.verification-record.json
+[ok] closure-claim с паспортом — rc=0: [ok] паспорт X-CLOSURE.verification-record.json: schema/commit/interpreter/contr
+[ok] non-closure без паспорта — rc=0: C-9002: ожидание 'Вердикт: PASS' найдено в свидетельстве
+[ok] closure до cutover без паспорта — rc=0: C-9003: ожидание 'Вердикт: PASS' найдено в свидетельстве
+[ok] живое дерево check-all rc=0: OSURE.verification-record.json: schema/commit/interpreter/controls, self-seal sha256:a4af5cf0…
+паспортов: 3; провалов: 0
+проверок: 10; провалов: 0

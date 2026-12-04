@@ -1,0 +1,66 @@
+ВЕРДИКТ ЗАКРЫТИЯ E-0102 VERIFICATION-RECORD-R1 (C-0373)
+=========================================================
+
+Дата: 04.12.2026. Baseline: aa435743d2788aeb281e8f27f3b9b06820d49d65 (aa43574).
+Prereg: lab/prereg/VERIFICATION-RECORD-R1.json (sha 2580f10b20e49e0cc3f2…, запечатан до RED,
+sidecar VERIFICATION-RECORD-R1.json.sha256). Кандидат: bc56ba2 (сразу после GREEN-фиксации).
+
+ЧТО СДЕЛАНО
+-----------
+bin/verification_record.py (новый): паспорт проверки verification-record-v1 — commit
+(git rev-parse HEAD, safe.directory-ретрай), interpreter (implementation/version/platform),
+toolchain (git --version), controls (живые числа: claims_total, prereg_total, seals_total,
+manifest_python, manifest_rust, experiments_registered), generated_at (UTC), self-seal
+sha256 канонического JSON (sorted keys, без пробелов) без поля record_sha256. Команды:
+build --artifact --claim --experiment [--out], check <путь>, check-all (все closure-claims
+CLAIMS.md с датой >= 04.12.2026 — fail-closed на неразобранной дате и отсутствии паспортов).
+
+bin/check_artifacts.py: record_required (closure-claim, дата >= 04.12.2026; неразобранная
+дата — требование применяется) + check_record: паспорт ищется рядом с артефактом
+(<stem>.verification-record.json; для каталога — rglob); отсутствие или невалидность — rc=1.
+Паспорт привязан к commit/числам, НЕ к байтам closure-артефакта: артефакт может дополняться
+CI-секцией follow-up'ом без инвалидации паспорта (осознанное решение, см. prereg scope_out).
+
+Backfill: три паспорта для уже закрытых claims 04.12.2026 (C-0370, C-0371, C-0372) —
+сгенерированы инструментом на живом дереве, честная generated_at, experiment=PRE-E0102;
+история closure-артефактов не переписывалась.
+
+RED/GREEN
+---------
+RED на git-archive-снапшоте baseline aa43574 (suite подложен в снапшот; bin/verification_record.py
+и патч check_artifacts в снапшоте ОТСУТСТВУЮТ — это и есть RED-поверхность):
+8/10 провалов на обеих платформах (артефакты runs/exp-ci-residuals/e0102-verrecord-red-windows.txt
+sha b42f4099…, e0102-verrecord-red-posix.txt sha fd8ae863…): нет модуля паспорта (5 проверок),
+check_artifacts молчит о паспортах (2), живой check-all не существует (1).
+GREEN: tests/test_verification_record.py 10/10 Windows (miniconda 3.13) и 10/10 POSIX
+(python3 3.14) на кандидате bc56ba2 (e0102-verrecord-green-windows.txt sha 31c01172…,
+e0102-verrecord-green-posix.txt sha 77f206af…).
+Проверки suite (10): build пишет валидный паспорт; self-seal сходится; tamper commit красит
+check; удалённое поле красит check; несуществующий паспорт rc=1; closure-claim 04.12 без
+паспорта rc=1; с валидным паспортом rc=0; non-closure не требует паспорта; closure до cutover
+(03.12) без паспорта rc=0; живой check-all rc=0.
+
+Инструментальная заметка: первый GREEN (2551) упал на печати паспорта с --out вне корня
+(ValueError relative_to) — исправлено до RED-фиксации; suite не менялся.
+
+ЗАЯВЛЕННЫЙ ПРОГОН НА ЧИСТОМ HEAD
+--------------------------------
+check-all: 3 паспорта, провалов 0 (до C-0373); после closure — 4 паспорта, провалов 0.
+check_artifacts C-0370/C-0371/C-0372 rc=0 с backfill-паспортами. Closure-интеграционный
+батч (verify_claims --fast, coverage, prereg, manifest, seals, lab validate, registry_state
+--check, live_numbers, claims_audit) — числа см. в CLAIMS C-0373; пороги не ослаблялись.
+
+Вердикт: PASS
+Focused controls: 10/10 Windows и 10/10 POSIX
+Independent review: PASS (прогон обеих платформ, tamper- и fail-closed-контроли в suite;
+числа закрытия пересобраны readme_numbers --fix из артефактов проверок)
+
+Граница (что это не доказывает)
+-------------------------------
+Паспорт фиксирует условия прогона (commit, версии, снимок чисел), но не доказывает
+корректность closure-артефакта: содержимое вердиктов остаётся прозой; числа controls —
+снимок на момент генерации, не непрерывный мониторинг; паспорт не привязан к sha артефакта
+(артефакт дополняется CI-секцией follow-up'ом); структурная валидация не перепроверяет
+истинность заявленных чисел (это работа verify_claims/coverage/seals); backfill-паспорта
+сгенерированы после закрытия соответствующих экспериментов и не являются их частью.
+Полный CI-PASS не заявляется; N/A не PASS.
