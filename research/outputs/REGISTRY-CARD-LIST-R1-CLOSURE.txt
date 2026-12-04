@@ -59,3 +59,12 @@ card pointer — НЕ допуск: активация list по-прежнем�
 ловит валидность/владельца карты раньше дайджеста: тампер, сохраняющий валидность, но
 меняющий байты, красит через digest; тампер schema-полей красит раньше. Полный CI-PASS
 не заявляется; N/A не PASS.
+
+ФАКТИЧЕСКИЙ CI CLOSURE COMMIT
+Коммит 8be05e4 (родитель 67a1baa, пуш 04.12.2026), CI run 47266583936,
+conclusion: failure, длительность 2m5s. Единственный failed suite:
+test_bridge_net_namespace.py 12/1 checks rc=1 — известный CI-residual C-0358
+(в CI-контейнере /v1/net не изолирован; тот же единственный failed suite
+в CI closure E-0098 и E-0099). Новых дефектов нет.
+Полный CI-PASS не заявляется; N/A не PASS.
+Raw failed log: runs/exp-ci-residuals/e0101-closure-8be05e4-ci-failed.log (sha 46e30d2f…).
