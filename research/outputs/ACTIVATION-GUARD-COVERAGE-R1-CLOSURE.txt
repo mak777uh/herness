@@ -1,0 +1,117 @@
+E-0099 / W12 — ACTIVATION-GUARD-COVERAGE-R1 closure
+Дата: 04.12.2026
+Claim: C-0371
+Экспериментальный baseline: 618769ae4bbf104ad1e57b8c1813bb051c706f6a (follow-up E-0098)
+Candidate commit: acad1de1d1a02a8a7fb728fc128f2717cb177fe8 (amend 2950d74, родитель 618769a;
+в origin/main попадает вместе с closure-коммитом)
+Sealed prereg: lab/prereg/ACTIVATION-GUARD-COVERAGE-R1.json
+  sha256 9166e1f7390dd2267ac89afb4adb7b449eb55984ebeedeb6d32fce92a8559f4c; sidecar совпал.
+Sealed correction prereg (E-0100):
+  lab/prereg/ACTIVATION-GUARD-COVERAGE-R1-SUITE-CHECKS-CORRECTION.json
+  sha256 65d88e16539f878d403245193835c63a61f2991993c61af15345d1dd95459db4; исходный prereg
+  не редактировался.
+
+Вердикт: PASS
+Focused controls: 10/10 Windows и 10/10 POSIX; провалов: 0.
+Independent review: PASS — research/outputs/ACTIVATION-GUARD-COVERAGE-R1-FINAL-REVIEW.txt,
+блокирующих findings 0.
+
+======================================================================
+ЧТО ЗАКРЫТО
+======================================================================
+1. Guard E-0096 (bin/activation_guard.py, 5d30c086…) становится по-инструментным:
+   SEALED['covered_tools'] = [head, list]; SEALED['tool_classifications'] =
+   {head: declarative 4 / enforced_runtime 2, list: declarative 5 [wall_ms, cpu_ms,
+   memory_bytes, output_bytes, max_open_fds] / enforced_runtime 1 [max_entries]};
+   matrix_sections {head: 'classification', list: 'list_card.classification'} — при
+   каждом прогоне каждая классификация сверяется со своей секцией матрицы
+   (bin/enforcement_matrix.py), отсутствующая секция — RED fail-closed; плоские поля
+   declarative/enforced_runtime сохранены как head-совместимость и обязаны равняться
+   head-классификации (самосогласованность).
+2. Скан activation-поверхностей параметризован токенами своего инструмента (scan_text):
+   output_bytes у head — принуждаемый (цитирование не краснит), у list — декларативный
+   (цитирование как принуждаемого в activation-контексте красит с цитатой); honest-маркер
+   («declarative, не принуждается») снимает краснение для своего инструмента.
+3. Снято избыточное fail-closed ограничение из границы E-0098: мини-дерево с
+   active=[list] и честным reason даёт rc=0 (раньше — rc=1 «активный инструмент без
+   матрицы enforcement»); матрица, гейты, thresholds, sealed history и реестр не менялись;
+   list остаётся quarantined (active=[], K9_proven не заявляется).
+4. Регрессия защиты сохранена и расширена: старый suite test_activation_guard.py —
+   check'и 1 и 2 переведены с list на sentinel ghost (инструмент вне covered_tools,
+   карточек и классификаций): непокрытый ghost, активный и в state, и в production
+   admission, краснит по-прежнему (10/10 Win+POSIX); неизвестный инструмент → RED.
+5. Новый suite tests/test_activation_guard_coverage.py (377437f7…): 10 checks —
+   SEALED по-инструментная, живой guard на чистом дереве, честный active=[list] → rc=0,
+   ghost → rc=1 fail-closed, дрейф list-классификации матрицы → rc=1, скан по токенам
+   (list красит, head не красит, honest не красит), события журнала, битый state → rc=1,
+   VOID на грязной инструментации + --write только при rc=0.
+
+======================================================================
+POST-RED ПРАВКИ (раскрыты до заявленного прогона)
+======================================================================
+1. Эволюция старого suite шире плана prereg: prereg E-0099 предполагал эволюцию только
+   check 1, реализация показала — check'и «активный инструмент без матрицы» и «production
+   admission непокрытого» кодировали covered=[head] через tool_id=list; оба переведены
+   на sentinel ghost с полным сохранением защитной семантики. Оформлено запечатанной
+   correction E-0100 (SUITE-CHECKS-CORRECTION, 65d88e16…, прецедент E-0097/E-0067);
+   исходный prereg не редактировался (9166e1f7…); suite E-0099 после RED не менялся
+   (377437f7…); регресс старого suite 10/10 Win+POSIX.
+2. Транзиентный WinError 32 (очистка Windows temp) у отдельных прогонов — ретраи
+   (прецедент W11-WIN-CLEANUP-RETRY-R1).
+3. Упрощённый черновик closure-артефакта (промежуточный, 04.12) заменён этим полным
+   артефактом до коммита; черновик не коммитился.
+
+======================================================================
+ЧТО ЭТО НЕ ДОКАЗЫВАЕТ (ГРАНИЦА)
+======================================================================
+1. Guard не активирует list и не деактивирует head: active остаётся решением владельца;
+   K9_proven не выдаётся — list остаётся quarantined (admission/K9_proven не заявляются).
+2. Guard блокирует activation-утверждения, он не принуждает runtime: declarative-лимиты
+   list (5) не принуждаются runtime-слоем — только матричной классификацией и сканом.
+3. Скан по запечатанным токенам своего инструмента: парафразы и незапечатанные
+   свойства не ловятся (граница скана prereg E-0099).
+4. Плоские поля SEALED сверяются с head-классификацией (самосогласованность), но
+   head-классификация сверяется с матрицей, а не с runtime напрямую — привязки
+   head ↔ матрица закрыты срезом E-0095, здесь не перепроверяются.
+5. Полный CI-PASS не заявлен: единственный failed suite — прежний residual
+   test_bridge_net_namespace positive B (C-0358); N/A не PASS.
+6. Windows directory durability, Lean↔Rust equivalence, карточки остальных инструментов
+   и full mediation net/read/write/seal/netprobe — вне среза.
+
+======================================================================
+КРИТЕРИИ И РЕЗУЛЬТАТЫ
+======================================================================
+Baseline RED до кода (сохранён, не переписан): red-windows
+runs/exp-ci-residuals/e0099-coverage-red-windows.txt f9731d2f… (10/10 FAIL, rc=1,
+Windows, ретрай после транзиентного WinError 32), red-posix
+runs/exp-ci-residuals/e0099-coverage-red-posix.txt 60746f35… (10/10 FAIL, rc=1,
+WSL python3); baseline 618769a — suite E-0099 отсутствует, guard без
+tool_classifications (KeyError), list-секция не покрыта.
+Focused green (candidate acad1de): suite E-0099 10/10 Win/POSIX rc=0
+(green-windows 357ec9c4…, green-posix 6506f495…); регресс старого suite
+test_activation_guard.py 10/10 Win+POSIX (check'и 1–2 на sentinel ghost).
+Заявленный прогон (чистый HEAD acad1de, Windows): activation_guard --write rc=0,
+«проблем: 0», «активных: 0», «матрица: зелёная», «покрыты матрицей: head, list»;
+отчёт research/outputs/activation-guard.txt ae1b5672…, артефакт
+runs/exp-ci-residuals/e0099-claimed-guard.txt (тот же sha).
+
+CLOSURE CHECKS (дерево с C-0371, до closure-коммита)
+Батч-прогон на дереве с закрытыми E-0099/E-0100 (до closure-коммита):
+live_numbers --fix: 2 исправления README (claims 363->364, "128 слабых из 364");
+check_artifacts C-0371 rc=0; verify_claims --fast 332/0; coverage 364/364,
+strict 213/361, вердикт порога ANCHORED_WEAK; audit FAIL "- нет" (0);
+gates auto Windows 32/34 + 2 N/A; lab validate 100 экспериментов / 7 гипотез;
+prereg 89/89; test_manifest 95 Python + 4 Rust; seal verify-all 77/0.
+Артефакты секций: runs/exp-ci-residuals/e0099-closure-coverage.txt,
+runs/exp-ci-residuals/e0099-closure-audit.txt.
+
+ФИНАЛЬНЫЕ RAW SHA-256
+prereg lab/prereg/ACTIVATION-GUARD-COVERAGE-R1.json: 9166e1f7390dd2267ac89afb4adb7b449eb55984ebeedeb6d32fce92a8559f4c
+correction lab/prereg/ACTIVATION-GUARD-COVERAGE-R1-SUITE-CHECKS-CORRECTION.json: 65d88e16539f878d403245193835c63a61f2991993c61af15345d1dd95459db4
+suite tests/test_activation_guard_coverage.py: 377437f7d7e3916f7b08e6661c74db0e932e076818ace392e2c9e54001362e16
+guard bin/activation_guard.py: 5d30c086999495b7890eab2393163f16e8a091ceb3c6c27d369b74f687c8bf15
+final review research/outputs/ACTIVATION-GUARD-COVERAGE-R1-FINAL-REVIEW.txt: c98f46b50310a119eabad3a3b4f6521a57d0b054937f1d7381c0d7a3a78c09c9
+claimed-guard runs/exp-ci-residuals/e0099-claimed-guard.txt: ae1b5672bf2a2246ab9badb8eb22e4fba4eb0312648db57200693e885ba40695
+lab/registry.json (E-0099/E-0100 closed): f19c6cc2fa9b1ec901997b9bd568c6d3f9365951dd62c9f666da4d8a4b518436
+runs/exp-ci-residuals/e0099-closure-coverage.txt: e2b94d792155fa1330d492e66ea4675d3c66be870f082725a44037af620f23f0
+runs/exp-ci-residuals/e0099-closure-audit.txt: 36190e7e2b9fd80702b63c41c6974f74cecb2a264058194be0f696ac4b048cd9

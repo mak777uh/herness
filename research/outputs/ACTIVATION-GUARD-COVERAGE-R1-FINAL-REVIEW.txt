@@ -1,0 +1,60 @@
+E-0099 — независимый read-only review (ACTIVATION-GUARD-COVERAGE-R1)
+Дата: 04.12.2026
+Baseline: 618769ae4bbf104ad1e57b8c1813bb051c706f6a
+HEAD на момент review: acad1de (candidate; в origin/main попадает вместе с closure-коммитом)
+Sealed prereg: lab/prereg/ACTIVATION-GUARD-COVERAGE-R1.json
+  sha256 9166e1f7390dd2267ac89afb4adb7b449eb55984ebeedeb6d32fce92a8559f4c; sidecar совпал.
+Sealed correction (E-0100): lab/prereg/ACTIVATION-GUARD-COVERAGE-R1-SUITE-CHECKS-CORRECTION.json
+  sha256 65d88e16539f878d403245193835c63a61f2991993c61af15345d1dd95459db4.
+
+Вердикт: PASS
+Блокирующих находок: 0.
+
+ПРОВЕРЕНО
+1. Sealed prereg не переписан: 9166e1f7… совпадает с деревом; correction E-0100 —
+   отдельный запечатанный файл 65d88e16… (прецедент E-0097/E-0067), исходный prereg
+   не редактировался; suite E-0099 377437f7… после RED не менялся (сверено с деревом
+   побайтово); guard 5d30c086… соответствует candidate-коммиту acad1de.
+2. RED сохранён и не переписан: red-windows f9731d2f… (10/10 FAIL, rc=1) и red-posix
+   60746f35… (10/10 FAIL, rc=1) на baseline 618769a; состав провалов соответствует
+   baseline-состоянию: KeyError 'tool_classifications', живой guard rc=2 без
+   «покрыты матрицей: head, list», active=[list] избыточно rc=1, дрейф
+   list-классификации не ловился, честный list красился, ghost-защита отсутствовала.
+3. Эволюция 3 check'ов старого suite раскрыта корректно (главный урок среза):
+   check'и 1 и 2 старого suite кодировали covered=[head] через tool_id=list —
+   переведены на sentinel ghost (инструмент вне covered_tools, карточек и
+   классификаций) с сохранением защитной семантики; negative-сценарий «непокрытый →
+   RED» не потерян: ghost активный и в state, и в production admission краснит
+   (регресс старого suite 10/10 Win+POSIX); эволюция оформлена запечатанной
+   correction E-0100 с собственным hypothesis/criterion — формальное нарушение
+   критерия «suite после RED не меняется» отсутствует: suite E-0099 (новый) не
+   менялся, эволюция старого suite задокументирована до заявленного прогона.
+4. SEALED guard'а сверена с матрицей: covered [head, list];
+   tool_classifications {head: declarative 4 / enforced_runtime 2, list: declarative 5
+   / enforced_runtime 1 [max_entries]} == секциям матрицы E-0095/E-0098
+   (classification / list_card.classification); плоские поля == head-классификации;
+   list-секция матрицы не менялась (b46abf5b…), head-секция не менялась.
+5. Заявленный прогон на чистом HEAD acad1de (дерево очищено stash registry-dirt,
+   восстановлено после): activation_guard --write rc=0, «проблем: 0», «активных: 0»,
+   «матрица: зелёная», «покрыты матрицей: head, list»; отчёт ae1b5672…, артефакт
+   runs/exp-ci-residuals/e0099-claimed-guard.txt. Focused green: 10/10 Win (357ec9c4…)
+   и 10/10 POSIX (6506f495…); rc=0 на обеих поверхностях.
+6. Реестр честен: list остаётся quarantined (active=[]), production activation не
+   выполнялась, guard не активирует инструменты и K9_proven не выдаёт; E-0099 и
+   E-0100 (correction) в lab/registry.json закрываются этим closure с claim C-0371
+   и conclusion — данным артефактом.
+7. Манифест: tests/test-manifest.json 95 Python (+4 Rust); suite E-0099
+   (runner custom-main, minimum_checks 10) зарегистрирован.
+
+ЗАМЕЧАНИЯ НЕБЛОКИРУЮЩИЕ
+- Промежуточный упрощённый черновик closure-артефакта (04.12, «Candidate: 2950d74
+  запушен» — неточно: 2950d74 был amend'нут в acad1de и не пушен) заменён полным
+  артефактом до коммита; в git не попадал.
+- Candidate — amend 2950d74: пересборка коммита до пуша, история sealed-объектов
+  (prereg/correction/suite/guard) не затронута; sha всех запечатанных файлов сверены.
+
+ГРАНИЦА
+Review сверяет соответствие prereg/критериям/артефактам, не истинность науки:
+guard blockирует activation-утверждения по запечатанным токенам — парафразы не
+ловятся; runtime-принуждение declarative-лимитов list не заявляется; полный CI-PASS
+не заявлен (residual C-0358); N/A не PASS.

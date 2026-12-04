@@ -1,0 +1,17 @@
+# Activation guard: механический consumer матрицы enforcement (W12, ACTIVATION-CLAIM-GUARD-R1)
+
+дата: 04.12.2026
+источник: C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness
+инструментация: чиста (bin/core/tests/lab закоммичены)
+матрица: зелёная
+активных: 0
+событий в журнале: 11; activation-событий: 0
+
+поверхности: registry.state.json (active, reason активных), registry.events.jsonl (события active, production admission с test_only=false)
+declarative-токены: cpu_ms, max_open_fds, memory_bytes, output_bytes, wall_ms — цитирование как принуждаемого в activation-контексте запрещено (токены своего инструмента)
+honest-формулировка: declarative, декларатив, не принуждается — не краснит
+покрыты матрицей: head, list
+
+guard не активирует инструменты и не выдаёт K9_proven: он блокирует утверждения; active остаётся решением владельца
+
+проблем: 0

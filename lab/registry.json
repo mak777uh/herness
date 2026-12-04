@@ -1039,11 +1039,22 @@
    "title": "ACTIVATION-GUARD-COVERAGE-R1: covered_tools guard'а [head] -> [head, list] — по-инструментные классификации SEALED и скан activation-утверждений по декларативным токенам своего инструмента",
    "hypothesis": "Guard E-0096 получает в SEALED карту tool_classifications {head: declarative 4 / enforced_runtime 2, list: declarative 5 / enforced_runtime 1}, каждая сверяется со своей секцией матрицы; covered [head, list]; скан activation-поверхностей по токенам своего инструмента (output_bytes: у head не красит, у list красит); активный list с честным reason перестаёт быть 'без матрицы'; матрица/гейты/реестр не меняются, list остаётся quarantined.",
    "prereg": "lab/prereg/ACTIVATION-GUARD-COVERAGE-R1.json",
-   "status": "open",
+   "status": "closed",
    "note": "открыт 2026-12-04: prereg запечатан до RED; снятие избыточно fail-closed covered [head] из границы E-0098",
    "updated": "2026-12-04",
-   "claim": null,
-   "conclusion": null
+   "claim": "C-0371",
+   "conclusion": "research/outputs/ACTIVATION-GUARD-COVERAGE-R1-CLOSURE.txt"
+  },
+  {
+   "id": "E-0100",
+   "title": "ACTIVATION-GUARD-COVERAGE-R1-SUITE-CHECKS-CORRECTION: correction prereg E-0099 — граница эволюции suite (3 check'а вместо 1)",
+   "hypothesis": "Prereg E-0099 предполагал эволюцию только check 1 старого suite, но реализация показала: checks «активный инструмент без матрицы» и «production admission непокрытого» кодируют covered=[head] через tool_id=list; оба переводятся на sentinel ghost с сохранением защитной семантики (непокрытый → RED, честный list → rc=0), исходный prereg E-0099 не редактируется.",
+   "prereg": "lab/prereg/ACTIVATION-GUARD-COVERAGE-R1-SUITE-CHECKS-CORRECTION.json",
+   "status": "closed",
+   "updated": "2026-12-04",
+   "claim": "C-0371",
+   "conclusion": "research/outputs/ACTIVATION-GUARD-COVERAGE-R1-CLOSURE.txt",
+   "note": "PASS в составе closure E-0099: исходный prereg E-0099 не редактировался (sha 9166e1f7… сохранён, seal verify ok); эволюция check'ов 1–2 старого suite (list → sentinel ghost) задокументирована до заявленного прогона; suite E-0099 377437f7… после RED не менялся; регресс старого suite 10/10 Win+POSIX."
   }
  ]
 }

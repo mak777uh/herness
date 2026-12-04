@@ -1,0 +1,11 @@
+[ok] covered ['head', 'list']; head ok, list ok
+[ok] живой guard rc=0, 'покрыты матрицей: head, list' есть
+[ok] active=['list'] честно -> rc=0
+[ok] covered c ghost без классификации -> rc=1
+[ok] дрейф list-классификации матрицы -> rc=1
+[ok] list rc=1 (цитата есть); head rc=0
+[ok] honest list -> rc=0
+[ok] события list/ghost -> rc=1
+[ok] битый state -> rc=1
+[ok] VOID rc=2 (отчёт не пишется); чистый --write: ок
+проверок: 10; провалов: 0
