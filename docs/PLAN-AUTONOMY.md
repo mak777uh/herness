@@ -1,21 +1,24 @@
 # План автономной разработки herness (для внешних аудитов)
 
 Обновлён 04.12.2026. Владелец: ilia vladimirov (mak777uh). Ведущий агент: Vibe (Mistral/GLM).
-Актуальный полный список задач с журналом закрытий: [TASKS.md](TASKS.md) (сквозная нумерация 1–37,
-9 фаз A–I). Этот документ — сжатая карта для внешнего аудитора: что делается, в каком порядке,
-чем проверяется и где смотреть свидетельства.
+Актуальный полный список задач ведётся агентом вне репо (сквозная нумерация 1–56, фазы A–K);
+в репо его зеркала — носители состояния: [lab/registry.json](lab/registry.json) (реестр
+экспериментов со статусами), [docs/WHERE-I-STOPPED.md](docs/WHERE-I-STOPPED.md) (блок на каждый
+закрытый C-claim, новейший сверху), [docs/PROBLEMS.md](docs/PROBLEMS.md). Этот документ — сжатая
+карта для внешнего аудитора: что делается, в каком порядке, чем проверяется и где смотреть
+свидетельства.
 
 ## Как читать репо за 10 минут
 
 | Что смотреть | Файл |
 | --- | --- |
-| Реестр утверждений (364–365 шт.) | [CLAIMS.md](CLAIMS.md) — каждая строка = тип свидетельства + артефакт + машинное ожидание (`python bin/check_artifacts.py C-XXXX`) |
-| Реестр экспериментов (101) | [lab/registry.json](lab/registry.json) + лабораторные прогоны |
-| Пре-регистрации (90) | [lab/prereg/](lab/prereg/) — критерий/arms/sensitivity/stopping_rule запечатаны sha256-sidecar'ами ДО RED |
-| Артефакты закрытий | [research/outputs/](research/outputs/) — `*-CLOSURE.txt` (вердикт + граница «что это не доказывает») + `*-FINAL-REVIEW.txt` |
-| Где остановились | [WHERE-I-STOPPED.md](WHERE-I-STOPPED.md) — блок на каждый C-claim, новейший сверху |
+| Реестр утверждений (366 шт.) | [CLAIMS.md](CLAIMS.md) — каждая строка = тип свидетельства + артефакт + машинное ожидание (`python bin/check_artifacts.py C-XXXX`) |
+| Реестр экспериментов (102) | [lab/registry.json](lab/registry.json) + лабораторные прогоны |
+| Пре-регистрации (91) | [lab/prereg/](lab/prereg/) — критерий/arms/sensitivity/stopping_rule; запечатано 79/91 sha256-sidecar'ами, 12 без печати — открытый триаж (фаза J, SEAL-COVERAGE-R1; печать после закрытия не доказывает «ДО RED») |
+| Артефакты закрытий | [research/outputs/](research/outputs/) — `*-CLOSURE.txt` (вердикт + граница «что это не доказывает») + `*-FINAL-REVIEW.txt` + паспорта проверки `*.verification-record.json` (E-0102) |
+| Где остановились | [docs/WHERE-I-STOPPED.md](docs/WHERE-I-STOPPED.md) — блок на каждый C-claim, новейший сверху |
 | Производный реестр инструментов | [lab/tools/registry.state.json](lab/tools/registry.state.json) — выведен из append-only [registry.events.jsonl](lab/tools/registry.events.jsonl), допуск ≠ JSON-поле |
-| Полный цикл проверок | `python bin/hs.py selftest`, `python bin/verify_claims.py --fast` (333/0), `python bin/hs.py gates auto windows` |
+| Полный цикл проверок | `python bin/hs.py selftest`, `python bin/verify_claims.py --fast` (334/0: быстрый контур — только claims с дешёвыми командами, остальные покрыты гейтами/coverage), `python bin/hs.py gates auto windows` |
 
 Инвариант: ни один зелёный вердикт не публикуется без запечатанной prereg, RED-прогона,
 негативных контролов и артефакта с границей. Полный CI-PASS не заявляется; N/A ≠ PASS;
@@ -31,9 +34,9 @@
   положительный контроль B в CI-контейнере); новых дефектов нет; raw failed логи коммитятся
   follow-up'ами в [runs/exp-ci-residuals/](runs/exp-ci-residuals/).
 
-## План (фазы A–I, полный текст в [TASKS.md](TASKS.md))
+## План (фазы A–K; детальный список у агента, артефакты статусов в репо)
 
-1. **A. Текущее** — закрываемое сейчас (E-0101 закрыт; далее №2–6).
+1. **A. Текущее** — закрываемое сейчас (E-0101, E-0102 закрыты; далее №4–6).
 2. **B. Срезы (№2–6)** — E-0101 REGISTRY-CARD-LIST-R1 (✅), E-0102 VERIFICATION-RECORD-R1
    (машиночитаемый паспорт проверки в артефактах закрытия), E-0104 ALLOWLIST-AUTOMATION-R1,
    E-0103 PARAPHRASE-RECALL-R1 (парафраз-мутации recall-экзамена), негативный контроль
@@ -50,6 +53,14 @@
    «происхождение»).
 8. **H. Владелец/blocked (№30–33)** — QUESTIONS A1–A16, роадмап, OWNER-KEY, REPLAY.
 9. **I. Паттерны (№34–37)** — из обзора Agent Harnesses.
+10. **J. Приборы: область, квантор, свежесть (№45–56)** — из внешнего аудита
+   04.12 (`cross-audit/2026-12-04-principles-and-instruments-audit.md`): класс
+   «область прибора ≠ область предмета» (домены/кванторы/empty-семантика 34
+   гейтов, печати ∀, указатели, вакуумный ноль, скан `runs/`, калибровка
+   гейтов, независимость свидетельств, синтез-индекс, subject_hash, оси
+   автономии, мосты). План и prereg: `docs/PLAN-AND-PREREGS-2026-12-04.md`.
+   Волны: 0+1 ≈ 13 ч, 2 ≈ 13 ч, 3 ≈ 20 ч; волны 2–3 не начинать до закрытия
+   волны 1.
 
 ## Канал моделей (внешние LLM, НЕ входят в запечатанный периметр)
 
@@ -74,7 +85,7 @@ Qwen Coder — реже). Использование: (1) источники р�
 
 ```bash
 python bin/hs.py selftest                 # все suite'ы манифеста (96 Python + 4 Rust)
-python bin/verify_claims.py --fast        # сверка 365 утверждений с артефактами
+python bin/verify_claims.py --fast        # сверка 366 утверждений с артефактами
 python bin/coverage.py                    # покрытие утверждений live-числами
 python bin/hs.py gates auto windows       # гейты (32/34 + 2 N/A платформенных)
 python bin/registry_state.py --check      # цепочка событий + привязка карт
