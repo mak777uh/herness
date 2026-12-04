@@ -1,0 +1,11 @@
+[FAIL] card привязана: card=None, sha=None…
+[ok] list изолирован: state=quarantined, active=[], history=['unreviewed', 'quarantined', 'quarantined', 'quarantined']
+[FAIL] неверный card_sha256 принят derive
+[FAIL] card для инструмента вне снимка принят
+[FAIL] card без файла принята
+[FAIL] карта с чужим id принята
+[FAIL] tamper карты красит check_files: []
+[ok] зеркало согласовано после отката tamper: []
+[ok] authorize(list) остаётся S13: S13_TOOL_INACTIVE: list — legacy вне v0 (состояние quarantined)
+[ok] живое дерево --check rc=0: [ok] реестр: снимок заморожен, цепочка событий цела, active производный и пуст
+проверок: 10; провалов: 6

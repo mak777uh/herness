@@ -1,8 +1,8 @@
 {
  "active": [],
  "epoch": 1,
- "events_digest": "sha256:313bd83335dd765bf050d348a8858e486b0204d946c86efb229240a2a01a7533",
- "head_seq": 10,
+ "events_digest": "sha256:94234412eaa5f67d7126f9987675751ad160b36b80c0e3e4c7bc1752decd093b",
+ "head_seq": 11,
  "schema": "herness-registry-state-v1",
  "snapshot_digest": "sha256:0afc75ec3bf277ba4d48336c75368d2f7382d0963aa0b42c929472715de9b008",
  "tools": {
@@ -18,6 +18,8 @@
    "state": "candidate"
   },
   "list": {
+   "card": "lab/tools/cards/list.json",
+   "card_sha256": "sha256:2cce4b7d33a8851e5a0c122dbd29484243bac9beb42c4b9b51d7ffe15589e661",
    "description": {
     "at": "2026-11-25T21:30:00Z",
     "closure": {
@@ -58,10 +60,11 @@
    "history": [
     "unreviewed",
     "quarantined",
+    "quarantined",
     "quarantined"
    ],
-   "reason": "E-0090: description-only revision v4; genesis сохранён, admission не выдан",
-   "seq": 10,
+   "reason": "E-0101 REGISTRY-CARD-LIST-R1: карта list привязана к реестру; допуск не меняется, list остаётся quarantined (S13)",
+   "seq": 11,
    "state": "quarantined"
   },
   "netprobe": {

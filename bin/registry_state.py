@@ -317,6 +317,50 @@ def _description_problem(event: dict[str, Any], current_version: Any) -> str | N
     return None
 
 
+def _validate_card_pointer(tool_id: Any, card_path: str, card_sha: Any) -> None:
+    """Карта привязана к реестру: путь/файл/валидность/владелец/дайджест сходятся.
+
+    Расхождение реестр<->карта ловится здесь при каждом чтении состояния, а не
+    при ад-хок осмотре: тампер карточки красит derive, --check и всё поверх него.
+    """
+    try:
+        from bin import tool_card  # type: ignore
+    except ImportError:  # прямой запуск bin/registry_state.py
+        import tool_card  # type: ignore
+    if (
+        not isinstance(card_path, str)
+        or not card_path
+        or card_path.startswith("/")
+        or "\\" in card_path
+    ):
+        raise RegistryError(f"card: путь {card_path!r} должен быть относительным без обратных косых")
+    if not card_path.startswith("lab/tools/cards/"):
+        raise RegistryError(f"card: путь {card_path!r} вне lab/tools/cards/")
+    path = ROOT / card_path
+    if not path.is_file():
+        raise RegistryError(f"card: нет файла {card_path}")
+    try:
+        card = json.loads(path.read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        raise RegistryError(f"card: {card_path} не читается: {exc}") from exc
+    if not isinstance(card, dict):
+        raise RegistryError(f"card: {card_path} не объект")
+    if card.get("id") != tool_id:
+        raise RegistryError(f"card: id {card.get('id')!r} не совпадает с tool_id {tool_id!r}")
+    if card.get("schema_version") != "tool-card-v1":
+        raise RegistryError(f"card: schema_version {card.get('schema_version')!r} не tool-card-v1")
+    issues = tool_card.validate(card)
+    if issues:
+        raise RegistryError(f"card: {card_path} не валидна: {issues[:3]}")
+    if not isinstance(card_sha, str) or not DIGEST_RE.match(card_sha):
+        raise RegistryError("card_sha256: нет корректного sha256-дайджеста")
+    actual = digest_file(path)
+    if card_sha != actual:
+        raise RegistryError(
+            f"card: реестр и карта расходятся: событие {card_sha}, файл {actual}"
+        )
+
+
 def derive(
     snapshot_rows: list[dict[str, Any]],
     events: list[tuple[bytes, dict[str, Any]]],
@@ -382,6 +426,12 @@ def derive(
             versions[tool_id] = description["version"]
         if kind == "candidate":
             record["card"] = (event.get("body") or {}).get("card")
+        body_card = body.get("card")
+        if body_card is not None and kind != "candidate":
+            _validate_card_pointer(event["tool_id"], body_card, body.get("card_sha256"))
+            record["card"] = body_card
+            if body.get("card_sha256") is not None:
+                record["card_sha256"] = body["card_sha256"]
         if kind == "admitted":
             record["admission_digest"] = (event.get("body") or {}).get("admission_digest")
             record["evidence_digest"] = (event.get("body") or {}).get("evidence_digest")
@@ -452,6 +502,37 @@ def check_files() -> list[str]:
     else:
         if actual != state_bytes(state):
             problems.append("registry.state.json устарел: запустить --write")
+    try:
+        from bin import tool_card  # type: ignore
+    except ImportError:  # прямой запуск bin/registry_state.py
+        import tool_card  # type: ignore
+    for tool_id in sorted(state["tools"]):
+        record = state["tools"][tool_id]
+        card_path = record.get("card")
+        if not isinstance(card_path, str) or not card_path:
+            continue
+        card_file = ROOT / card_path
+        if not card_file.is_file():
+            problems.append(f"{tool_id}: карта {card_path} отсутствует")
+            continue
+        if record.get("card_sha256"):
+            actual = digest_file(card_file)
+            if actual != record["card_sha256"]:
+                problems.append(
+                    f"{tool_id}: реестр и карта расходятся: событие {record['card_sha256']}, файл {actual}"
+                )
+        else:
+            # карта без запечатанного дайджеста (head): проверяем форму и владельца
+            try:
+                card = json.loads(card_file.read_text(encoding="utf-8"))
+                issues = tool_card.validate(card)
+            except Exception as exc:  # noqa: BLE001
+                problems.append(f"{tool_id}: карта {card_path} не читается: {exc}")
+            else:
+                if card.get("id") != tool_id or issues:
+                    problems.append(
+                        f"{tool_id}: карта {card_path} не валидна: id={card.get('id')!r}, {issues[:3]}"
+                    )
     source = (ROOT / "core-rs" / "src" / "loopmod.rs").read_text(encoding="utf-8")
     if 'include_str!("../../lab/tools/registry.state.json")' not in source:
         problems.append("loopmod.rs не встраивает registry.state.json")

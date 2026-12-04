@@ -1,0 +1,55 @@
+{
+ "id": "E-0101",
+ "title": "REGISTRY-CARD-LIST-R1: карта list привязана к реестру инструментов — событие card в append-only цепочке, state остаётся quarantined, --check ловит расхождение реестр<->карта",
+ "date": "2026-12-04",
+ "baseline_commit": "8ad2908505079a8936a42a2270004a6a1a78a431",
+ "baseline_head": "8ad2908505079a8936a42a2270004a6a1a78a431",
+ "status": "open",
+ "schema": 2,
+ "question": "Можно ли привязать карточку lab/tools/cards/list.json к производному реестру инструментов (поле card + card_sha256 в list-entry) через append-only событие, не меняя допуск (list остаётся quarantined, S13_TOOL_INACTIVE не ослабевает) и получив механическую проверку расхождения реестр<->карта в registry_state --check?",
+ "hypothesis": "Добавление в registry_state.derive чтения body.card/body.card_sha256 из событий любого типа (кроме сохранённого candidate-пути head) с валидацией (путь внутри lab/tools/cards/, файл существует, schema_version=tool-card-v1, id==tool_id, tool_card.validate пуст, card_sha256==sha256 файла) даёт: (1) tools.list.card/card_sha256 в registry.state.json после пересборки; (2) tamper карточки красит registry_state --check rc=1 до и после включения в include_str! Rust-ядра; (3) head-механика (candidate-event) не меняется; (4) authorize(list) остаётся S13.",
+ "scope_in": [
+  "bin/registry_state.py: derive (card из non-candidate событий), _validate_card_pointer, check_files (существование/валидация/дайджест карты)",
+  "lab/tools/registry.events.jsonl: append события seq=11 (type=quarantined, body card+card_sha256+reason) для list",
+  "lab/tools/registry.state.json: пересборка --write (производный, не ручной)",
+  "tests/test_registry_card_list.py (10 checks) + tests/test-manifest.json"
+ ],
+ "scope_out": [
+  "допуск list (admitted/owner-подпись не выдаются), активация list в loopmod",
+  "карточки других инструментов (read/write/seal/netprobe/search — без карт)",
+  "head: card_sha256-пин не добавляется (candidate-событие историческое; байты head.json запечатаны в test_head_cards)",
+  "Rust-код не меняется (include_str! перечитает state при следующей сборке)"
+ ],
+ "plan": [
+  "RED: git-archive-снапшот baseline, suite в снапшоте, ожидание >=1 FAIL (карта не привязана)",
+  "candidate: правки + событие + state --write, suite 10/10 Win и POSIX",
+  "интеграционный батч на чистом HEAD: verify_claims --fast, gates auto, coverage, audit, lab validate, prereg, test_manifest --check, seal verify-all, live_numbers",
+  "closure: CLAIMS C-0372, реестр E-0101, WHERE-I-STOPPED, closure-артефакт + FINAL-REVIEW",
+  "коммиты candidate/closure/follow-up, CI по якорю заголовка"
+ ],
+ "success_criteria": [
+  "RED на baseline: suite падает (карта не привязана, drift не красит)",
+  "GREEN: 10/10 Win и POSIX на candidate",
+  "registry_state --check rc=0 на дереве с событием card; tamper list.json -> rc=1",
+  "list state остаётся quarantined; authorize(list) -> S13_TOOL_INACTIVE",
+  "интеграционный батч зелёный без ослабления порогов; claims 365"
+ ],
+ "threshold": {
+  "red": "хотя бы 1 FAIL на baseline",
+  "green": "10/10 обе платформы",
+  "drift": "любой tamper list.json красит --check rc=1"
+ },
+ "negative_controls": [
+  "неверный card_sha256 в событии -> RegistryError",
+  "card для инструмента вне снимка -> RegistryError",
+  "card без файла -> RegistryError",
+  "card с чужим id -> RegistryError",
+  "tamper файла карты -> check_files problem (drift)",
+  "authorize(list) -> S13_TOOL_INACTIVE после привязки"
+ ],
+ "card_pointer": "lab/tools/cards/list.json",
+ "card_sha256": "sha256:2cce4b7d33a8851e5a0c122dbd29484243bac9beb42c4b9b51d7ffe15589e661",
+ "event_prev": "sha256:313bd83335dd765bf050d348a8858e486b0204d946c86efb229240a2a01a7533",
+ "event_seq": 11,
+ "boundary_note": "Карта привязана к реестру, но не активирует list: card pointer — описание поверхности, не допуск; admission остаётся за owner-событием с подписью. Head без card_sha256-пина — расхождение head-карты ловится suite-пином байтов (test_head_cards), не реестром."
+}

@@ -465,6 +465,12 @@
    "minimum_checks": 1
   },
   {
+   "id": "test_registry_card_list.py",
+   "path": "tests/test_registry_card_list.py",
+   "runner": "custom-main",
+   "minimum_checks": 10
+  },
+  {
    "id": "test_registry_state.py",
    "path": "tests/test_registry_state.py",
    "runner": "custom-main",
