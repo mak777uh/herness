@@ -1,0 +1,60 @@
+{
+ "id": "E-0105",
+ "title": "INSTRUMENT-DOMAIN-MATRIX-R1: у каждого гейта объявлены domain:/quantifier:/empty:; bin/instrument_domains.py генерирует матрицу; новый гейт «области приборов» в контуре B красит необъявленное, словарь вне домена и empty:PASS",
+ "date": "2026-12-04",
+ "baseline_commit": "78530eb30f138b380b48a467d77da9ad02f7ca70",
+ "baseline_head": "78530eb30f138b380b48a467d77da9ad02f7ca70",
+ "status": "open",
+ "schema": 2,
+ "question": "Можно ли зафиксировать для всех гейтов обоих контуров объявленную область прибора (domain: git|fs|registry|self-traces), квантор (∀|∃) и поведение на пустой области (empty: N/A|FAIL; PASS запрещён), так чтобы новый гейт «области приборов» красил: необъявленное поле, значение вне словаря, empty:PASS и дрейф закоммиченной матрицы research/instrument-domains.json относительно живого пересчёта?",
+ "hypothesis": "Класс дефекта «область прибора ≠ область предмета» (cross-audit 04.12: печати ∃ вместо ∀, gate_links видит только markdown-ссылки, prereg.debt — вакуумный ноль, gate_secrets не сканирует runs/) остаётся незамеченным, потому что ни у одного гейта не объявлена область и поведение на пустой области. Явная декларация + гейт на декларации делают каждый экземпляр класса видимым: на baseline 0 гейтов объявлено, гейт «области приборов» красен.",
+ "scope_in": [
+  "bin/instrument_domains.py (новый): collect/problems/--check/--write, знаменатель из gate_circuits(), дрейф против research/instrument-domains.json",
+  "bin/hs.py: gate_domains + контур B («области приборов»); docstring-декларации domain:/quantifier:/empty: у всех гейтов",
+  "research/instrument-domains.json + генерируемая таблица в docs/VERIFICATION-METHODS.md (маркеры begin/end)",
+  "носители чисел гейтов 34→35 в том же коммите: README, docs/STATUS.md, CLAIMS о числе гейтов, bin/gate_recall.py, bin/check_probe_coverage.py, tests/test-manifest.json (если содержат число)"
+ ],
+ "scope_out": [
+  "смена семантики существующих гейтов (печати ∀, ссылки по таблицам и т.п.) — это J-02/J-03, декларация лишь фиксирует текущее состояние честно (gate_seals: ∃, domain: self-traces)",
+  "новые реестры вне research/ и docs/VERIFICATION-METHODS.md",
+  "Rust-часть и workflow CI"
+ ],
+ "plan": [
+  "prereg запечатать до RED",
+  "RED: bin/instrument_domains.py --check на живом дереве до docstring-деклараций → 0 объявлено, rc=1; gates circuit b → «области приборов» FAIL",
+  "fix: docstring-декларации у 34 гейтов (+ gate_domains объявляет себя)",
+  "GREEN: --check rc=0, gates circuit b ok, --write матрица + таблица",
+  "посадка: git-archive-снапшот: убрать domain у одного гейта → rc=1; empty:PASS → rc=1; правка матрицы → дрейф rc=1",
+  "closure: CLAIMS, реестр E-0105, ADR-0063, число гейтов 34→35 во всех носителях одним коммитом, CI по якорю"
+ ],
+ "success_criteria": [
+  "RED: до деклараций --check rc=1 (0/34 объявлено), гейт «области приборов» FAIL с ~34 проблемами",
+  "GREEN: все гейты обоих контуров (34 на RED, 35 после добавления нового) объявлены; 0 empty:PASS; --check rc=0; gates circuit b ok",
+  "матрица == живой пересчёт (драйф-проверка зелёная)",
+  "посадка: удаление domain у одного гейта → rc=1; empty:PASS → rc=1; tamper матрицы → rc=1",
+  "число гейтов 34→35 обновлено во всех носителях; verify_claims --fast 0 провалов; seal verify-all без новых нарушений"
+ ],
+ "threshold": {
+  "red": "0/34 объявлено, rc=1",
+  "green": "все/все объявлено, 0 empty:PASS, rc=0",
+  "drift": "любое расхождение матрицы с живым пересчётом — rc=1"
+ },
+ "negative_controls": [
+  "гейт без docstring-декларации → rc=1 (посадка)",
+  "empty: PASS в docstring → rc=1 (посадка)",
+  "значение domain вне словаря → rc=1 (парсер не знает токена)",
+  "правка research/instrument-domains.json без правки гейтов → дрейф rc=1",
+  "дубликат гейта в контурах → rc=1"
+ ],
+ "criterion": "PASS только если: (1) RED до деклараций: --check rc=1, 0/34, гейт красен; (2) GREEN: 35/35 объявлено (34 старых + сам новый гейт), 0 empty:PASS, gates circuit b ok, матрица == пересчёту; (3) посадка 3/3 на git-archive-снапшоте (нет domain → rc=1; empty:PASS → rc=1; tamper матрицы → rc=1); (4) число гейтов 34→35 обновлено во всех носителях; (5) существующие claims не сломаны (verify_claims --fast 0 провалов); (6) порог не ослаблен.",
+ "arms": [
+  "baseline 78530eb: гейтов 35 (с новым), объявлено 0 — гейт «области приборов» красен",
+  "candidate: 35/35 объявлено, матрица сгенерирована и совпадает с пересчётом, посадки красят"
+ ],
+ "sensitivity": "Парсер ловит ровно три поля по словарю: любой из 35 гейтов без декларации красит (посадка на одном показывает механизм для всех); empty:PASS запрещён явно; дрейф-проверка не зависит от числа гейтов (добавление/удаление гейта красит устаревшую матрицу); проверка на git-archive-снапшоте, а не только на живом дереве.",
+ "unit_of_analysis": "один гейт обоих контуров (запись матрицы: name/circuit/domain/quantifier/empty) против одного прогона instrument_domains/gate_domains",
+ "primary_metric": "доля гейтов с объявленной областью: 0/34 (RED) → 35/35 (GREEN); empty:PASS = 0; дрейф = 0",
+ "test": "python bin/instrument_domains.py --check; python bin/instrument_domains.py --write; python bin/hs.py gates --circuit b; python bin/hs.py gates --profile auto; python bin/verify_claims.py --fast; python bin/seal.py verify-all; python bin/prereg.py",
+ "stopping_rule": "Не ослаблять существующие гейты; декларация gate_seals честно фиксирует текущую ∃-семантику (починка — J-02, не здесь); prereg не редактируется после запечатывания; >2 ч без 35/35 — остановиться, записать остаток.",
+ "boundary_note": "Объявление области не доказывает, что область выбрана верно: декларация делает выбор явным и проверяемым, но правильность domain/quantifier для каждого гейта — предмет последующих срезов (J-02/J-03). Матрица не заменяет посадочных проб и не проверяет качество самих проверок — только их объявленную геометрию."
+}

@@ -599,6 +599,9 @@ def iter_files(root: Path):
 
 
 def gate_secrets(root: Path) -> list[str]:
+    """Секреты: запрещённые паттерны в файлах дерева (runs/ и parts/ вне обхода — J-05).
+    Область прибора (J-01/ADR-0063): domain: fs; quantifier: ∀; empty: FAIL.
+    """
     problems = []
     for path in iter_files(root):
         try:
@@ -614,6 +617,9 @@ def gate_secrets(root: Path) -> list[str]:
 
 
 def gate_claims(root: Path) -> list[str]:
+    """Утверждения: структура строк CLAIMS.md.
+    Область прибора (J-01/ADR-0063): domain: registry; quantifier: ∀; empty: FAIL.
+    """
     claims = root / "CLAIMS.md"
     if not claims.exists():
         return ["CLAIMS.md отсутствует"]
@@ -649,6 +655,9 @@ WINDOWS_ABSOLUTE_RE = re.compile(r"^[A-Za-z]:[\\/]")
 
 
 def gate_links(root: Path) -> list[str]:
+    """Ссылки: markdown-ссылки в *.md резолвятся (обратные кавычки/таблицы — J-03).
+    Область прибора (J-01/ADR-0063): domain: fs; quantifier: ∀; empty: N/A.
+    """
     problems = []
     for path in iter_files(root):
         if path.suffix.lower() != ".md":
@@ -677,6 +686,9 @@ def gate_links(root: Path) -> list[str]:
 
 
 def gate_criteria(root: Path) -> list[str]:
+    """Критерии: обязательные поля критериев проверки (core/criteria.py).
+    Область прибора (J-01/ADR-0063): domain: registry; quantifier: ∀; empty: FAIL.
+    """
     return load_gate_module(root, "core/criteria.py").problems(root)
 
 
@@ -786,6 +798,9 @@ def cmd_criteria(args) -> int:
 
 
 def gate_audit(root: Path) -> list[str]:
+    """Аудит: core/audit.py по research-файлам аудита.
+    Область прибора (J-01/ADR-0063): domain: fs; quantifier: ∀; empty: N/A.
+    """
     return load_gate_module(root, "core/audit.py").problems(root)
 
 
@@ -887,6 +902,9 @@ def cmd_ping(args) -> int:
 
 
 def gate_failures(root: Path) -> list[str]:
+    """Отказы: runs/failures — отказ обязан быть назван и классифицирован.
+    Область прибора (J-01/ADR-0063): domain: fs; quantifier: ∀; empty: N/A.
+    """
     return load_gate_module(root, "core/failures.py").problems(root)
 
 
@@ -937,7 +955,9 @@ def cmd_execute(args) -> int:
 
 
 def gate_journals(root: Path) -> list[str]:
-    """Цепочка журналов не должна быть нарушена: иначе свидетельствам нельзя верить."""
+    """Цепочка журналов не должна быть нарушена: иначе свидетельствам нельзя верить.
+    Область прибора (J-01/ADR-0063): domain: fs; quantifier: ∀; empty: N/A.
+    """
     try:
         verify_run = load_gate_module(root, "bin/verify_journal.py").verify_run
     except Exception as exc:  # noqa: BLE001
@@ -1433,6 +1453,9 @@ def cmd_plan(args) -> int:
     return 0
 
 def gate_procs(root: Path) -> list[str]:
+    """Процедуры: procedures.json — обязательные поля каждой процедуры.
+    Область прибора (J-01/ADR-0063): domain: registry; quantifier: ∀; empty: FAIL.
+    """
     path = root / "procedures.json"
     if not path.exists():
         return ["нет procedures.json"]
@@ -1454,6 +1477,7 @@ def gate_wording(root: Path) -> list[str]:
 
     Правило взято из портфеля (docs/CLAIMS.md в spec и flowguard-spec): утверждение не может быть
     сформулировано сильнее, чем позволяет тип свидетельства.
+    Область прибора (J-01/ADR-0063): domain: registry; quantifier: ∀; empty: FAIL.
     """
     claims = root / "CLAIMS.md"
     if not claims.exists():
@@ -1476,6 +1500,7 @@ def gate_readme_numbers(root: Path) -> list[str]:
 
     Механизм из портфеля (VecDHT check-status-claims): строка, утверждающая наличие, требует
     доказательства; строка, которая сильнее дерева, — находка.
+    Область прибора (J-01/ADR-0063): domain: registry; quantifier: ∀; empty: FAIL.
     """
     readme = root / "README.md"
     claims = root / "CLAIMS.md"
@@ -1505,6 +1530,7 @@ def gate_live_numbers(root: Path) -> list[str]:
     дрейф, который ловился только глазами владельца. Код инструмента — из ROOT
     (этого репозитория), данные — из переданного root: disposable копии W18
     и probe-sandbox проверяются тем же кодом на своих файлах.
+    Область прибора (J-01/ADR-0063): domain: fs; quantifier: ∀; empty: N/A.
     """
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
@@ -1516,7 +1542,9 @@ def gate_live_numbers(root: Path) -> list[str]:
 
 
 def gate_models(root: Path) -> list[str]:
-    """Модель закреплена: любая другая в профилях или умолчаниях — находка."""
+    """Модель закреплена: любая другая в профилях или умолчаниях — находка.
+    Область прибора (J-01/ADR-0063): domain: registry; quantifier: ∀; empty: N/A.
+    """
     problems = []
     profiles_path = root / "profiles.json"
     if profiles_path.exists():
@@ -1537,6 +1565,7 @@ def gate_claims_run(root: Path) -> list[str]:
     Аудит 29.10: «0 провалов держится на том, что запускать некому». Гейт запускает проверку сам;
     сетевые и тяжёлые команды в быстром режиме пропускаются, полный прогон остаётся в CI.
     Некоторые fast commands пересобирают производные файлы, поэтому source root не исполняет их.
+    Область прибора (J-01/ADR-0063): domain: registry; quantifier: ∀; empty: FAIL.
     """
     script = root / "bin" / "verify_claims.py"
     if not script.exists():
@@ -1572,7 +1601,9 @@ def gate_claims_run(root: Path) -> list[str]:
 
 
 def gate_harnesses(root: Path) -> list[str]:
-    """Реестр харнессов: обязательные поля, уникальные id, разбираемые даты."""
+    """Реестр харнессов: обязательные поля, уникальные id, разбираемые даты.
+    Область прибора (J-01/ADR-0063): domain: registry; quantifier: ∀; empty: N/A.
+    """
     path = root / "harnesses.json"
     if not path.exists():
         return []
@@ -1593,7 +1624,9 @@ def gate_harnesses(root: Path) -> list[str]:
 
 
 def gate_core_claims(root: Path) -> list[str]:
-    """Ядро утверждений: каждый id существует, ядро не меньше 15 (docs/AUDIT-PLAN.md P0.3)."""
+    """Ядро утверждений: каждый id существует, ядро не меньше 15 (docs/AUDIT-PLAN.md P0.3).
+    Область прибора (J-01/ADR-0063): domain: registry; quantifier: ∀; empty: FAIL.
+    """
     import subprocess
 
     script = root / "bin" / "core_claims.py"
@@ -1609,7 +1642,9 @@ def gate_core_claims(root: Path) -> list[str]:
 
 
 def gate_adoptions(root: Path) -> list[str]:
-    """Механизм нельзя внедрить без источника и отрицательного контроля (docs/TOP-REVIEW.md §5)."""
+    """Механизм нельзя внедрить без источника и отрицательного контроля (docs/TOP-REVIEW.md §5).
+    Область прибора (J-01/ADR-0063): domain: registry; quantifier: ∀; empty: N/A.
+    """
     import subprocess
 
     script = root / "bin" / "check_adoptions.py"
@@ -1630,7 +1665,9 @@ def gate_adoptions(root: Path) -> list[str]:
 
 
 def gate_autonomy(root: Path) -> list[str]:
-    """Правила автономии: структура и защищённые пути в индексе без записи в журнале решений."""
+    """Правила автономии: структура и защищённые пути в индексе без записи в журнале решений.
+    Область прибора (J-01/ADR-0063): domain: registry; quantifier: ∀; empty: FAIL.
+    """
     import subprocess
 
     script = root / "bin" / "check_autonomy.py"
@@ -1653,6 +1690,7 @@ def gate_docs(root: Path) -> list[str]:
     В docs/CONTINUE.md стояло «NOT-CLAIMED.md — 29 записей» при 14 живых, и
     «45 решений» при 53 ADR. Гейт README сверяет число с CLAIMS.md, но не с
     файлом; здесь сверка идёт с самими реестрами.
+    Область прибора (J-01/ADR-0063): domain: registry; quantifier: ∀; empty: FAIL.
     """
     import io
 
@@ -1678,6 +1716,7 @@ def gate_rust(root: Path) -> list[str]:
     артефакт — тесты тогда исполняются над прежним кодом, и это ложное зелёное.
     Полный прогон в WSL — отдельно: python bin/gate_rust.py --rust (около 70 с,
     поэтому не в каждом прогоне гейтов).
+    Область прибора (J-01/ADR-0063): domain: fs; quantifier: ∀; empty: N/A.
     """
     try:
         problems = load_gate_module(root, "bin/gate_rust.py").check_fresh(root)
@@ -1703,6 +1742,7 @@ def gate_policy_parity(root: Path) -> list[str]:
 
     Отдельный гейт, потому что до R8 `policy_sync.py` игнорировал `implied`-правила:
     сравнивал 14 из 19 и был зелёным, пока пять запретов не проверялись.
+    Область прибора (J-01/ADR-0063): domain: registry; quantifier: ∀; empty: FAIL.
     """
     result = subprocess.run(
         [sys.executable, str(root / "bin" / "check_policy_parity.py"), "--check"],
@@ -1717,7 +1757,9 @@ def gate_policy_parity(root: Path) -> list[str]:
 
 
 def gate_requirements(root: Path) -> list[str]:
-    """У каждого принятого требования есть инвариант или явное «не проверяется»."""
+    """У каждого принятого требования есть инвариант или явное «не проверяется».
+    Область прибора (J-01/ADR-0063): domain: registry; quantifier: ∀; empty: N/A.
+    """
     import subprocess
 
     script = root / "bin" / "gate_requirements.py"
@@ -1732,7 +1774,9 @@ def gate_requirements(root: Path) -> list[str]:
 
 
 def gate_depths(root: Path) -> list[str]:
-    """Карта глубин должна покрывать все решения: каждый ADR упомянут в depths.json."""
+    """Карта глубин должна покрывать все решения: каждый ADR упомянут в depths.json.
+    Область прибора (J-01/ADR-0063): domain: registry; quantifier: ∀; empty: FAIL.
+    """
     path = root / "depths.json"
     if not path.exists():
         return ["нет depths.json"]
@@ -1746,7 +1790,9 @@ def gate_depths(root: Path) -> list[str]:
 
 
 def gate_capabilities(root: Path) -> list[str]:
-    """Карта способностей не должна расходиться с кодом: иначе привязка проверяет вымысел."""
+    """Карта способностей не должна расходиться с кодом: иначе привязка проверяет вымысел.
+    Область прибора (J-01/ADR-0063): domain: registry; quantifier: ∀; empty: FAIL.
+    """
     path = root / "capabilities.json"
     if not path.exists():
         return ["нет capabilities.json"]
@@ -1765,7 +1811,9 @@ def gate_capabilities(root: Path) -> list[str]:
 
 
 def gate_reviews(root: Path) -> list[str]:
-    """Рецензии: поля на месте, вердикт из словаря, индекс не разошёлся с файлами."""
+    """Рецензии: поля на месте, вердикт из словаря, индекс не разошёлся с файлами.
+    Область прибора (J-01/ADR-0063): domain: registry; quantifier: ∀; empty: N/A.
+    """
     try:
         collect = load_gate_module(root, "bin/build_reviews_index.py").collect
         entries, problems = collect(root)
@@ -1784,7 +1832,9 @@ def gate_reviews(root: Path) -> list[str]:
 
 
 def gate_prereg(root: Path) -> list[str]:
-    """Пре-регистрация: обязательные поля на месте, закрытие — только с выводом."""
+    """Пре-регистрация: обязательные поля на месте, закрытие — только с выводом.
+    Область прибора (J-01/ADR-0063): domain: fs; quantifier: ∀; empty: N/A.
+    """
     try:
         entries = load_gate_module(root, "bin/prereg.py").entries
         _items, problems = entries(root / "lab" / "prereg", root)
@@ -1794,7 +1844,9 @@ def gate_prereg(root: Path) -> list[str]:
 
 
 def gate_lab(root: Path) -> list[str]:
-    """Реестр программы: фаза, следующие гипотезы, связь экспериментов с отчётами и утверждениями."""
+    """Реестр программы: фаза, следующие гипотезы, связь экспериментов с отчётами и утверждениями.
+    Область прибора (J-01/ADR-0063): domain: registry; quantifier: ∀; empty: FAIL.
+    """
     if not (root / "lab" / "registry.json").exists():
         return ["нет lab/registry.json"]
     try:
@@ -1830,7 +1882,9 @@ def cmd_lab(args) -> int:
 
 
 def gate_seals(root: Path) -> list[str]:
-    """Печати: sidecar обязан сходиться с каноническим префиксом файла (fail-closed)."""
+    """Печати: sidecar обязан сходиться с каноническим префиксом файла (fail-closed).
+    Область прибора (J-01/ADR-0063): domain: self-traces; quantifier: ∃; empty: N/A.
+    """
     try:
         verify_all = load_gate_module(root, "bin/seal.py").verify_all
     except Exception as exc:  # noqa: BLE001
@@ -1844,7 +1898,9 @@ def gate_seals(root: Path) -> list[str]:
 
 
 def gate_absence(root: Path) -> list[str]:
-    """Утверждение об отсутствии обязано иметь артефакт попыток проверки."""
+    """Утверждение об отсутствии обязано иметь артефакт попыток проверки.
+    Область прибора (J-01/ADR-0063): domain: registry; quantifier: ∀; empty: N/A.
+    """
     problems = []
     for line in (root / "CLAIMS.md").read_text(encoding="utf-8").splitlines():
         if not line.startswith("| C-"):
@@ -1867,6 +1923,7 @@ def gate_compile(root: Path) -> list[str]:
 
     Синтаксис ломается незаметно, а абсолютный путь к своему каталогу ломает тише:
     код зелёный, но проверяет другой репозиторий (F-0092, F-0093).
+    Область прибора (J-01/ADR-0063): domain: fs; quantifier: ∀; empty: FAIL.
     """
     problems = []
     for path in sorted(list((root / "bin").glob("*.py")) + list((root / "core").glob("*.py"))):
@@ -1883,7 +1940,9 @@ def gate_compile(root: Path) -> list[str]:
 
 
 def gate_vectors(root: Path) -> list[str]:
-    """Замороженные векторы должны воспроизводиться: иначе контракт для Rust сломан."""
+    """Замороженные векторы должны воспроизводиться: иначе контракт для Rust сломан.
+    Область прибора (J-01/ADR-0063): domain: fs; quantifier: ∀; empty: N/A.
+    """
     import hashlib
 
     canonical = load_gate_module(root, "bin/seal.py").canonical
@@ -1920,7 +1979,9 @@ def gate_vectors(root: Path) -> list[str]:
 
 
 def gate_coverage(root: Path) -> list[str]:
-    """Артефакт покрытия обязан совпадать с живым пересчётом по CLAIMS.md."""
+    """Артефакт покрытия обязан совпадать с живым пересчётом по CLAIMS.md.
+    Область прибора (J-01/ADR-0063): domain: registry; quantifier: ∀; empty: FAIL.
+    """
     artifact = root / "research" / "claims-coverage.json"
     claims = root / "CLAIMS.md"
     if not claims.exists():
@@ -1949,7 +2010,9 @@ def gate_coverage(root: Path) -> list[str]:
 
 
 def gate_selfref(root: Path) -> list[str]:
-    """Храповик самоссылочных утверждений: новых быть не может, старые обязаны убывать."""
+    """Храповик самоссылочных утверждений: новых быть не может, старые обязаны убывать.
+    Область прибора (J-01/ADR-0063): domain: registry; quantifier: ∀; empty: N/A.
+    """
     return load_gate_module(root, "bin/selfref.py").problems(root)
 
 
@@ -1958,6 +2021,7 @@ def gate_bigfiles(root: Path) -> list[str]:
 
     Зачем: образ диска на 64 МБ попал в коммит и раздул историю (F-0023). Гейт смотрит только
     то, что реально в индексе, а не всё, что лежит в рабочем каталоге.
+    Область прибора (J-01/ADR-0063): domain: git; quantifier: ∀; empty: N/A.
     """
     import subprocess
     limit = 1024 * 1024
@@ -1983,7 +2047,9 @@ def gate_bigfiles(root: Path) -> list[str]:
 
 
 def gate_runs_index(root: Path) -> list[str]:
-    """Индекс прогонов: у каждого журнала есть запись, у каждой записи — существующий критерий."""
+    """Индекс прогонов: у каждого журнала есть запись, у каждой записи — существующий критерий.
+    Область прибора (J-01/ADR-0063): domain: fs; quantifier: ∀; empty: N/A.
+    """
     import subprocess
 
     # Индексировать нечего, если журналов нет: runs/ не в git, а тесты кладут туда
@@ -2002,6 +2068,21 @@ def gate_runs_index(root: Path) -> list[str]:
         return []
     return [line.strip(" -") for line in (result.stdout or "").splitlines() if line.strip().startswith("-")][:10] \
         or ["индекс прогонов не сходится"]
+
+
+def gate_domains(root: Path) -> list[str]:
+    """Области приборов: у каждого гейта объявлены domain:/quantifier:/empty: (J-01, ADR-0063).
+
+    Класс дефекта «область прибора ≠ область предмета»: прибор без объявленной области
+    строит знаменатель из собственных следов и даёт вакуумный зелёный на пустой области.
+    Знаменатель — gate_circuits() этого файла; дрейф research/instrument-domains.json
+    против живого пересчёта красит. Область прибора: domain: fs; quantifier: ∀; empty: FAIL.
+    """
+    try:
+        domains = load_gate_module(root, "bin/instrument_domains.py")
+    except Exception as exc:  # noqa: BLE001
+        return [f"проверка областей приборов недоступна: {type(exc).__name__}: {exc}"]
+    return domains.problems(root)
 
 
 def gate_circuits() -> tuple[list[tuple[str, object]], list[tuple[str, object]]]:
@@ -2034,7 +2115,8 @@ def gate_circuits() -> tuple[list[tuple[str, object]], list[tuple[str, object]]]
                  ("печати", gate_seals), ("отсутствие", gate_absence),
                  ("покрытие", gate_coverage), ("большие файлы", gate_bigfiles),
                  ("индекс прогонов", gate_runs_index), ("документы", gate_docs),
-                 ("живые числа", gate_live_numbers)]
+                 ("живые числа", gate_live_numbers),
+                 ("области приборов", gate_domains)]
     return circuit_a, circuit_b
 
 

@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/J01-DOMAINS-CLOSURE.txt",
+ "claim": "C-0374",
+ "experiment": "E-0105",
+ "commit": "78530eb30f138b380b48a467d77da9ad02f7ca70",
+ "generated_at": "2026-12-04T06:04:01Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.13.11",
+  "platform": "Windows-11-10.0.26300-SP0"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0.windows.1"
+ },
+ "controls": {
+  "claims_total": 367,
+  "prereg_total": 92,
+  "seals_total": 80,
+  "manifest_python": 97,
+  "manifest_rust": 4,
+  "experiments_registered": 103
+ },
+ "record_sha256": "sha256:083e2974c0e99633e533cdcb37004d6d57d12ee6c4bc342acdec199f072df57c"
+}

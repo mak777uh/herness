@@ -134,3 +134,51 @@
 соответствие кода модели.
 
 **И то же, что говорит книга (стр. 268):** описание — не описываемое.
+
+<!-- instrument-domains:begin (генерируется bin/instrument_domains.py --write) -->
+
+## Области приборов (J-01 INSTRUMENT-DOMAIN-MATRIX-R1, ADR-0063)
+
+Каждый гейт объявляет: `domain:` (откуда множество предметов: git/fs/registry/self-traces),
+`quantifier:` (∀/∃), `empty:` (N/A/FAIL; PASS запрещён). Знаменатель — gate_circuits() в
+bin/hs.py. Машиночитаемая матрица: research/instrument-domains.json. Гейт «области
+приборов» красит дрейф матрицы относительно живого пересчёта.
+
+| Гейт | Контур | domain | quantifier | empty |
+|---|---|---|---|---|
+| секреты | A | fs | ∀ | FAIL |
+| критерии | A | registry | ∀ | FAIL |
+| отказы | A | fs | ∀ | N/A |
+| политика | A | registry | ∀ | FAIL |
+| модели | A | registry | ∀ | N/A |
+| утверждения-проверка | A | registry | ∀ | FAIL |
+| самоссылка | A | registry | ∀ | N/A |
+| журналы | A | fs | ∀ | N/A |
+| автономия | A | registry | ∀ | FAIL |
+| способности | A | registry | ∀ | FAIL |
+| компиляция | A | fs | ∀ | FAIL |
+| векторы | A | fs | ∀ | N/A |
+| требования | A | registry | ∀ | N/A |
+| rust | A | fs | ∀ | N/A |
+| утверждения | B | registry | ∀ | FAIL |
+| ссылки | B | fs | ∀ | N/A |
+| аудит | B | fs | ∀ | N/A |
+| процедуры | B | registry | ∀ | FAIL |
+| формулировки | B | registry | ∀ | FAIL |
+| README | B | registry | ∀ | FAIL |
+| харнессы | B | registry | ∀ | N/A |
+| глубины | B | registry | ∀ | FAIL |
+| решения | B | registry | ∀ | N/A |
+| ядро утверждений | B | registry | ∀ | FAIL |
+| рецензии | B | registry | ∀ | N/A |
+| пре-регистрация | B | fs | ∀ | N/A |
+| лаборатория | B | registry | ∀ | FAIL |
+| печати | B | self-traces | ∃ | N/A |
+| отсутствие | B | registry | ∀ | N/A |
+| покрытие | B | registry | ∀ | FAIL |
+| большие файлы | B | git | ∀ | N/A |
+| индекс прогонов | B | fs | ∀ | N/A |
+| документы | B | registry | ∀ | FAIL |
+| живые числа | B | fs | ∀ | N/A |
+| области приборов | B | fs | ∀ | FAIL |
+<!-- instrument-domains:end -->

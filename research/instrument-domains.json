@@ -1,0 +1,252 @@
+{
+ "generated_by": "bin/instrument_domains.py",
+ "experiment": "E-0105",
+ "note": "области/кванторы/empty-семантика всех гейтов; знаменатель — gate_circuits()",
+ "gates": [
+  {
+   "name": "секреты",
+   "circuit": "A",
+   "domain": "fs",
+   "quantifier": "∀",
+   "empty": "FAIL"
+  },
+  {
+   "name": "критерии",
+   "circuit": "A",
+   "domain": "registry",
+   "quantifier": "∀",
+   "empty": "FAIL"
+  },
+  {
+   "name": "отказы",
+   "circuit": "A",
+   "domain": "fs",
+   "quantifier": "∀",
+   "empty": "N/A"
+  },
+  {
+   "name": "политика",
+   "circuit": "A",
+   "domain": "registry",
+   "quantifier": "∀",
+   "empty": "FAIL"
+  },
+  {
+   "name": "модели",
+   "circuit": "A",
+   "domain": "registry",
+   "quantifier": "∀",
+   "empty": "N/A"
+  },
+  {
+   "name": "утверждения-проверка",
+   "circuit": "A",
+   "domain": "registry",
+   "quantifier": "∀",
+   "empty": "FAIL"
+  },
+  {
+   "name": "самоссылка",
+   "circuit": "A",
+   "domain": "registry",
+   "quantifier": "∀",
+   "empty": "N/A"
+  },
+  {
+   "name": "журналы",
+   "circuit": "A",
+   "domain": "fs",
+   "quantifier": "∀",
+   "empty": "N/A"
+  },
+  {
+   "name": "автономия",
+   "circuit": "A",
+   "domain": "registry",
+   "quantifier": "∀",
+   "empty": "FAIL"
+  },
+  {
+   "name": "способности",
+   "circuit": "A",
+   "domain": "registry",
+   "quantifier": "∀",
+   "empty": "FAIL"
+  },
+  {
+   "name": "компиляция",
+   "circuit": "A",
+   "domain": "fs",
+   "quantifier": "∀",
+   "empty": "FAIL"
+  },
+  {
+   "name": "векторы",
+   "circuit": "A",
+   "domain": "fs",
+   "quantifier": "∀",
+   "empty": "N/A"
+  },
+  {
+   "name": "требования",
+   "circuit": "A",
+   "domain": "registry",
+   "quantifier": "∀",
+   "empty": "N/A"
+  },
+  {
+   "name": "rust",
+   "circuit": "A",
+   "domain": "fs",
+   "quantifier": "∀",
+   "empty": "N/A"
+  },
+  {
+   "name": "утверждения",
+   "circuit": "B",
+   "domain": "registry",
+   "quantifier": "∀",
+   "empty": "FAIL"
+  },
+  {
+   "name": "ссылки",
+   "circuit": "B",
+   "domain": "fs",
+   "quantifier": "∀",
+   "empty": "N/A"
+  },
+  {
+   "name": "аудит",
+   "circuit": "B",
+   "domain": "fs",
+   "quantifier": "∀",
+   "empty": "N/A"
+  },
+  {
+   "name": "процедуры",
+   "circuit": "B",
+   "domain": "registry",
+   "quantifier": "∀",
+   "empty": "FAIL"
+  },
+  {
+   "name": "формулировки",
+   "circuit": "B",
+   "domain": "registry",
+   "quantifier": "∀",
+   "empty": "FAIL"
+  },
+  {
+   "name": "README",
+   "circuit": "B",
+   "domain": "registry",
+   "quantifier": "∀",
+   "empty": "FAIL"
+  },
+  {
+   "name": "харнессы",
+   "circuit": "B",
+   "domain": "registry",
+   "quantifier": "∀",
+   "empty": "N/A"
+  },
+  {
+   "name": "глубины",
+   "circuit": "B",
+   "domain": "registry",
+   "quantifier": "∀",
+   "empty": "FAIL"
+  },
+  {
+   "name": "решения",
+   "circuit": "B",
+   "domain": "registry",
+   "quantifier": "∀",
+   "empty": "N/A"
+  },
+  {
+   "name": "ядро утверждений",
+   "circuit": "B",
+   "domain": "registry",
+   "quantifier": "∀",
+   "empty": "FAIL"
+  },
+  {
+   "name": "рецензии",
+   "circuit": "B",
+   "domain": "registry",
+   "quantifier": "∀",
+   "empty": "N/A"
+  },
+  {
+   "name": "пре-регистрация",
+   "circuit": "B",
+   "domain": "fs",
+   "quantifier": "∀",
+   "empty": "N/A"
+  },
+  {
+   "name": "лаборатория",
+   "circuit": "B",
+   "domain": "registry",
+   "quantifier": "∀",
+   "empty": "FAIL"
+  },
+  {
+   "name": "печати",
+   "circuit": "B",
+   "domain": "self-traces",
+   "quantifier": "∃",
+   "empty": "N/A"
+  },
+  {
+   "name": "отсутствие",
+   "circuit": "B",
+   "domain": "registry",
+   "quantifier": "∀",
+   "empty": "N/A"
+  },
+  {
+   "name": "покрытие",
+   "circuit": "B",
+   "domain": "registry",
+   "quantifier": "∀",
+   "empty": "FAIL"
+  },
+  {
+   "name": "большие файлы",
+   "circuit": "B",
+   "domain": "git",
+   "quantifier": "∀",
+   "empty": "N/A"
+  },
+  {
+   "name": "индекс прогонов",
+   "circuit": "B",
+   "domain": "fs",
+   "quantifier": "∀",
+   "empty": "N/A"
+  },
+  {
+   "name": "документы",
+   "circuit": "B",
+   "domain": "registry",
+   "quantifier": "∀",
+   "empty": "FAIL"
+  },
+  {
+   "name": "живые числа",
+   "circuit": "B",
+   "domain": "fs",
+   "quantifier": "∀",
+   "empty": "N/A"
+  },
+  {
+   "name": "области приборов",
+   "circuit": "B",
+   "domain": "fs",
+   "quantifier": "∀",
+   "empty": "FAIL"
+  }
+ ]
+}

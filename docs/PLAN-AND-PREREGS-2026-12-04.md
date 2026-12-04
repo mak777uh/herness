@@ -48,6 +48,34 @@ Preflight перед каждым коммитом: `python bin/check_autonomy.p
 локальным контекстом и готовым prereg-скелетом; агент — эпистемический триаж, сквозные
 инварианты (паспорт, политика, CI), задачи с риском ослабления порогов.
 
+## 1b. Фаза K (№57–65): из третьего внешнего аудита 04.12 (4 ракурса)
+
+Полный каталог с И/В/П на каждый пункт и решениями: `cross-audit/2026-12-04-external-review-3lenses.md`.
+Приняты: K-00 CI-RESIDUAL-BADGE-R1 (зелёный CI или честный known-residual у бейджа, приоритет 1),
+K-01 HSJ3-CHAIN-R1 (digest-цепочка + хост-якорь, 2 пробы), K-02 LAWS-COMPAT-TYPE-R1 (Compatible
+как тип), K-03 SSRF-HARDEN-R1 (pinning IP, ревалидация хопов), K-04 POLICY-SINGLE-SOURCE-RECON
+(только разведка), K-05 STRICT-RATCHET-R1 (strict-доля не убывает), K-06 TRUTH-CELL-R1 (ADR
+границы эпислогоя), K-07 VERIFY-LEADERBOARD-R1 (30–50 чужих README с квитанциями, data-зона),
+K-08 OWN-README-DEMO-R1 (свой README проходит verify_repo). Отклонены: численная самооценка
+15–20/100 (метрика без прибора), оффер ревьюера оформить артефакт. Порядок K-0→K-08 → K-01 →
+K-08 → K-07 → K-03 → K-05 → K-02 → K-06/K-04; волны K не начинаются до закрытия волны 1 J.
+
+## 1c. Фаза L (№66–75): из четвёртого внешнего аудита 04.12 (CI-скорость)
+
+Полный каталог с И/В/П, решениями и запретами: `cross-audit/2026-12-04-ci-speedup-review.md`.
+Рамка фазы — L-00 DETECTION-RATCHET-R1 (№66): каждое ускорение = гипотеза «detection не упал»;
+храповик min_detection_rate, раздельные бейджи fast/full, расхождение fast vs full красит.
+Затем: L-01 CI-CACHES-R1 (кэши pip/cargo/node), L-02 GATES-PARALLEL-R1 (общий readonly-снапшот,
+детерминированный порядок), L-03 INCREMENTAL-GATES-R1 (только как fast-профиль с явным
+N/A-счётчиком, paths в матрице J-01), L-04 COVERAGE-CACHE-R1 (хэш пересчёта + negative control),
+L-05 SELFTEST-SPLIT-R1 (negative-only в push, netns → non-blocking + known-residual, вместе
+с K-00), L-06 ADMISSION-DIFF-R1, L-07 CI-PROFILES-R1 (fast/core/full), L-08 COPY-ON-WRITE-R1,
+L-09 DERIVED-CACHE-R1. Запреты (в stopping_rule всех задач): QEMU smoke не убирать (F-0085),
+runs/accept/*.bin не кешировать, disposable_copy не убирать (E-0087), бейджи fast/full не
+смешивать. Числовые утверждения ревьюера (тайминги, «нет кэшей», 4 CPU) — входы, проверяются
+замерами в задачах, не факты. Фаза L не открывается до закрытия волны 1 J; исключение —
+L-05+K-00 (живой красный CI, срез доверия сразу после волны 1 J).
+
 ## 2. Карточки (кратко; полные — в cross-audit §IV и prereg-файлах при старте)
 
 - **J-00 DOC-MAP-RECONCILE** (№45): только `docs/PLAN-AUTONOMY.md`: указатель TASKS.md →

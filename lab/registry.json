@@ -1077,6 +1077,17 @@
    "claim": "C-0373",
    "conclusion": "research/outputs/VERIFICATION-RECORD-R1-CLOSURE.txt",
    "note": "PASS: RED 8/10 на снапшоте baseline aa43574 Win+POSIX, GREEN 10/10 Win/POSIX (bc56ba2); backfill C-0370/71/72; check-all 4/0; граница: паспорт — условия прогона, не корректность артефакта; привязка к commit/числам, не к байтам"
+  },
+  {
+   "id": "E-0105",
+   "title": "INSTRUMENT-DOMAIN-MATRIX-R1: у каждого гейта объявлены domain:/quantifier:/empty:; bin/instrument_domains.py генерирует матрицу; гейт «области приборов» (контур B) красит необъявленное, вне словаря, empty:PASS и дрейф матрицы",
+   "hypothesis": "Класс «область прибора != область предмета» остаётся невидимым без декларации; явные поля + гейт на декларации делают каждый экземпляр видимым (RED: 1/35, 102 проблемы; GREEN: 35/35, 0 проблем, посадки 3/3 красят).",
+   "prereg": "lab/prereg/INSTRUMENT-DOMAIN-MATRIX-R1.json",
+   "status": "closed",
+   "updated": "2026-12-04",
+   "claim": "C-0374",
+   "conclusion": "research/outputs/J01-DOMAINS-CLOSURE.txt",
+   "note": "PASS: RED 1/35 (102 проблемы, rc=1) на 78530eb, GREEN 35/35 rc=0, посадки 3/3 (нет domain / empty:PASS / tamper матрицы — все rc=1); ADR-0063; матрица research/instrument-domains.json + таблица в docs/VERIFICATION-METHODS.md; гейтов 34->35; граница: декларация не доказывает правильность области, gate_seals честно задекларирован self-traces/∃/N/A (чинит J-02)"
   }
  ]
 }
