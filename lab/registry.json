@@ -1055,6 +1055,17 @@
    "claim": "C-0371",
    "conclusion": "research/outputs/ACTIVATION-GUARD-COVERAGE-R1-CLOSURE.txt",
    "note": "PASS в составе closure E-0099: исходный prereg E-0099 не редактировался (sha 9166e1f7… сохранён, seal verify ok); эволюция check'ов 1–2 старого suite (list → sentinel ghost) задокументирована до заявленного прогона; suite E-0099 377437f7… после RED не менялся; регресс старого suite 10/10 Win+POSIX."
+  },
+  {
+   "id": "E-0101",
+   "title": "REGISTRY-CARD-LIST-R1: карта list привязана к реестру инструментов — событие card в append-only цепочке, state остаётся quarantined, --check ловит расхождение реестр<->карта",
+   "hypothesis": "Добавление в registry_state.derive чтения body.card/body.card_sha256 из событий любого типа (кроме сохранённого candidate-пути head) с валидацией (путь внутри lab/tools/cards/, schema tool-card-v1, id==tool_id, tool_card.validate пуст, card_sha256==sha256 файла) даёт: (1) tools.list.card/card_sha256 после --write; (2) tamper карточки красит registry_state --check rc=1; (3) head-механика не меняется; (4) authorize(list) остаётся S13.",
+   "prereg": "lab/prereg/REGISTRY-CARD-LIST-R1.json",
+   "status": "closed",
+   "updated": "2026-12-04",
+   "claim": "C-0372",
+   "conclusion": "research/outputs/REGISTRY-CARD-LIST-R1-CLOSURE.txt",
+   "note": "PASS: карта list (2cce4b7d…) привязана событием seq=11; RED 6/10 на снапшоте baseline 8ad2908 Win+POSIX, GREEN 10/10 Win/POSIX; list остаётся quarantined (S13), active пуст; граница: card pointer — не допуск, head без дайджест-пина"
   }
  ]
 }

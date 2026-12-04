@@ -51,5 +51,21 @@
  "card_sha256": "sha256:2cce4b7d33a8851e5a0c122dbd29484243bac9beb42c4b9b51d7ffe15589e661",
  "event_prev": "sha256:313bd83335dd765bf050d348a8858e486b0204d946c86efb229240a2a01a7533",
  "event_seq": 11,
- "boundary_note": "Карта привязана к реестру, но не активирует list: card pointer — описание поверхности, не допуск; admission остаётся за owner-событием с подписью. Head без card_sha256-пина — расхождение head-карты ловится suite-пином байтов (test_head_cards), не реестром."
+ "boundary_note": "Карта привязана к реестру, но не активирует list: card pointer — описание поверхности, не допуск; admission остаётся за owner-событием с подписью. Head без card_sha256-пина — расхождение head-карты ловится suite-пином байтов (test_head_cards), не реестром.",
+ "criterion": "PASS только если: (1) RED на baseline 8ad2908: suite в git-archive-снапшоте падает (карта не привязана, tamper-детекция отсутствует); (2) GREEN: 10/10 Windows и 10/10 POSIX; (3) событие seq=11 канонично (JCS, prev-цепочка, seq, UTC), derive валидирует привязку, tamper list.json красит registry_state --check rc=1; (4) list остаётся quarantined: authorize -> S13_TOOL_INACTIVE недопустим: authorize(list) -> S13_TOOL_INACTIVE, active пуст; (5) head-механика candidate-события не меняется; (6) интеграционный батч зелёный без ослабления порогов; (7) registry_state --check rc=0 на живом дереве.",
+ "arms": [
+  "baseline 8ad2908: derive игнорирует body.card в non-candidate событиях, check_files не смотрит карты — suite RED (6/10 провалов: NO-CARD-BINDING, NO-DRIFT-DETECTION)",
+  "candidate: bin/registry_state.py с _validate_card_pointer + card в derive + card-блок в check_files; событие seq=11; tests/test_registry_card_list.py (10 checks); tests/test-manifest.json 96+4"
+ ],
+ "sensitivity": "Suite содержит ровно 10 checks: (1) card+card_sha256 в state после события (на baseline RED: поля нет); (2) изоляция: quarantined, active пуст, history без candidate/active; (3) неверный card_sha256 -> RegistryError «расходятся» (baseline: молча принимает); (4) card вне снимка -> RegistryError (baseline: молча); (5) card без файла -> RegistryError (baseline: молча); (6) чужой id -> RegistryError (baseline: молча); (7) tamper файла карты -> check_files красит (baseline: не красит); (8) зеркало согласовано после отката; (9) authorize(list) -> S13_TOOL_INACTIVE; (10) живое --check rc=0. 6 из 10 check'ов не могут быть зелёными на baseline по построению.",
+ "unit_of_analysis": "один производный реестр инструментов (registry.state.json + события, зеркало в temp) против одного прогона derive/check_files",
+ "primary_metric": "10/10 check'ов на candidate обеих платформ + tamper -> rc=1 + authorize(list) -> S13 + реестр связен (lab validate 101/7)",
+ "test": "python tests/test_registry_card_list.py на Windows (miniconda 3.13) и POSIX (python3 3.14); python bin/registry_state.py --write/--check/--authorize list; python bin/prereg.py; python bin/hs.py lab validate; python bin/hs.py gates auto windows; python bin/verify_claims.py --fast; python bin/coverage.py; python bin/claims_audit.py; python bin/test_manifest.py --check; python bin/seal.py verify-all; python bin/live_numbers.py",
+ "stopping_rule": "Не ослаблять существующие гейты и thresholds; не менять candidate-механику head (seq=9); list остаётся quarantined (active решает владелец); карты других инструментов не создаются; Rust-код не меняется; prereg не редактируется после запечатывания, кроме формальной достройки обязательных полей schema-2 (см. amendment).",
+ "prereg_amendment": {
+  "date": "2026-12-04",
+  "reason": "добор обязательных полей schema-2 (criterion/arms/sensitivity/unit_of_analysis/primary_metric/test/stopping_rule), пропущенных при первичном запечатывании; prereg.py красил «нет полей»",
+  "original_sha256": "9166e1f7390dd2267ac89afb4adb7b449eb55984ebeedeb6d32fce92a8559f4c",
+  "original_note": "оригинал (7337ed81…) запечатан до RED и закоммичен в candidate d77c2cc1 d7c2cc1; правка ТОЛЬКО формальная: критерии, план, пороги и границы не менялись; RED 6/10 Win+POSIX уже был получен и не зависит от добора полей"
+ }
 }

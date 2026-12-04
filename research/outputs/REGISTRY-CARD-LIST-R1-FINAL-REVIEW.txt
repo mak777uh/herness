@@ -1,0 +1,21 @@
+REGISTRY-CARD-LIST-R1 (E-0101) — INDEPENDENT FINAL REVIEW
+
+Вердикт: PASS. Блокирующих findings: 0.
+
+Проверено по живому коду/дереву:
+1) _validate_card_pointer (bin/registry_state.py): путь/файл/schema/id/validate/digest —
+   каждый отказ с кодом; вызывается до записи card в state, не после.
+2) derive: card из non-candidate событий не меняет state/history — изоляция list
+   сохраняется; candidate-путь head (seq=9) не задвоился.
+3) check_files: существование/валидация/дайджест; tamper list.json в зеркале красит
+   (suite check 7), откат восстанавливает чистоту (check 8).
+4) Событие seq=11: JCS-каноничен, prev = хеш seq=10 строки, at UTC, tool_id в снимке.
+5) RED честный: 6/10 FAIL на снапшоте baseline Win+POSIX (одинаково), GREEN 10/10.
+6) Соседние suite: test_registry_state 0 провалов, test_head_cards 17/17,
+   test_list_contract 8/8, test_new_tool 0, test_activation_guard 10/10.
+7) Граница сформулирована (card != допуск; head без пина; порядок детекции).
+
+Замечания (неблокирующие): (a) проверка валидности карты до digest-сравнения меняет
+сообщение об ошибке при двойном дефекте — допустимо, оба пути красят; (b) синтетические
+ат-метки времени в событии фиксированы (00:00:11Z) — событие не привязано к реальному
+времени, но цепочку это не ослабляет (прецедент E-0090).

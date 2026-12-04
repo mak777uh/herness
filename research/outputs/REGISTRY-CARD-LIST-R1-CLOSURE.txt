@@ -1,0 +1,61 @@
+REGISTRY-CARD-LIST-R1 (E-0101) — CLOSURE
+
+Вердикт: PASS
+Focused controls: 10/10 Windows и 10/10 POSIX (tests/test_registry_card_list.py: привязка, изоляция, 4 отрицательные валидации, tamper-детекция, согласованность зеркала, authorize-S13, живое --check)
+Independent review: PASS, 0 блокирующих findings — research/outputs/REGISTRY-CARD-LIST-R1-FINAL-REVIEW.txt
+
+ЗАЯВЛЕНИЕ
+Карта list (lab/tools/cards/list.json, tool-card-v1, 3489 байт) привязана к производному
+реестру инструментов: append-only событие seq=11 (type=quarantined, body card+card_sha256+reason)
+даёт tools.list.card='lab/tools/cards/list.json' + card_sha256 (sha256:2cce4b7d…). Привязка
+валидируется при каждом чтении состояния; расхождение реестр<->карта красит
+registry_state --check rc=1. Допуск не меняется: list остаётся quarantined.
+
+МЕТОД
+bin/registry_state.py: derive читает body.card/body.card_sha256 из событий любого типа
+(кроме сохранённого candidate-пути head) через _validate_card_pointer: путь относительный,
+внутри lab/tools/cards/, файл существует, schema_version=tool-card-v1, id==tool_id,
+tool_card.validate пуст, card_sha256==sha256 файла. check_files дополнительно проверяет
+существование карты, валидацию/владельца (карты без дайджеста, как head) и дайджест-пин.
+Событие в цепочке JCS: prev=хеш последней строки, seq=11, at UTC.
+
+RED / GREEN
+RED на git-archive-снапшоте baseline 8ad2908 (карта не привязана): 6 из 10 check'ов FAIL
+Win (e0101-card-red-windows) и POSIX (e0101-card-red-posix); suite падает, rc=1.
+GREEN на candidate d7c2cc1: 10/10 Win (e0101-card-green-windows) и 10/10 POSIX
+(e0101-card-green-posix). Suite tests/test_registry_card_list.py: привязка, изоляция,
+4 отрицательные валидации, tamper-детекция, согласованность зеркала, authorize-S13,
+живое --check. Manifest 96 Python + 4 Rust.
+
+CLOSURE CHECKS (дерево с C-0372, до closure-коммита)
+Интеграционный батч на дереве с C-0372 (до closure-коммита):
+prereg 90/90 (чувствительность есть у всех; первичный prereg 7337ed81… добор полей schema-2
+amendment c581faeb… — формальный, критерии не менялись); live_numbers --fix: 2 исправления
+README (claims 364->365, «128 слабых из 365»), проблем: 0; check_artifacts C-0372 rc=0;
+verify_claims --fast 333/0; coverage 365/365, strict ANCHORED_WEAK; claims_audit FAIL «- нет»;
+lab validate: экспериментов 101, гипотез 7; test_manifest 96 Python + 4 Rust; seal verify-all 78/0;
+registry_state --check rc=0 (цепочка с событием card цела); authorize(list) -> S13_TOOL_INACTIVE.
+
+ФИНАЛЬНЫЕ RAW SHA-256
+prereg lab/prereg/REGISTRY-CARD-LIST-R1.json (после amendment): c581faebbca10716f50fd06a3b2ac231acad161a4e13a9359764de519e8ea00b
+sidecar lab/prereg/REGISTRY-CARD-LIST-R1.json.sha256: 397f144648159fda220ac8ad75dfa5e8d48773759aef85204818a949eefa25c4
+instrument bin/registry_state.py: bb35f291ca04959e9ce3f68ca908df81b35a47fd49d1cabf083d89f1ff1f5278
+events lab/tools/registry.events.jsonl (seq=11 card): c7c5dac9bece9e3ab6f5a7bca6357b8c5135fd5cb8608ecbbd2e4c8de7da5d43
+state lab/tools/registry.state.json (--write): 27685f9224db8a8b45f52cdfaf5f303907a56b70c2ab2c18955c6e3d9ed2c93f
+suite tests/test_registry_card_list.py: d80fa906fb24d5cade9a4bdf336ab1c41bb523ba0a52a3ad4f93c16e16f62549
+manifest tests/test-manifest.json (96+4): 6b74779d0aafa7ce14c787a2d4c2b0faef0aa6b2db34797859e6c0084589cb92
+final review research/outputs/REGISTRY-CARD-LIST-R1-FINAL-REVIEW.txt: 8ae1319c78b40aba25cc8c5694d00f178166eb473b446288a3364141b8bca887
+red-windows runs/exp-ci-residuals/e0101-card-red-windows.txt: 954c31d6e0df63a2ecd40b423e75926a8b5cb86b85816570f49e4d0320e44807
+red-posix runs/exp-ci-residuals/e0101-card-red-posix.txt: 6320b0eacd706dee7ee93ac2ae493e56c96fc638059b29c6537cf400450786b9
+green-windows runs/exp-ci-residuals/e0101-card-green-windows.txt: 3af4e827f114e2ef950a4c846a6170abd42d108c788469ecb421f7f9ac353612
+green-posix runs/exp-ci-residuals/e0101-card-green-posix.txt: 4247c63f6018cc1e32dc0763bac8fab092fb5b045d977fb8375a49cbabdad699
+card lab/tools/cards/list.json: 2cce4b7d33a8851e5a0c122dbd29484243bac9beb42c4b9b51d7ffe15589e661
+
+ЧТО ЭТО НЕ ДОКАЗЫВАЕТ (ГРАНИЦА)
+card pointer — НЕ допуск: активация list по-прежнему требует owner-admitted события с
+подписью (authorize(list) -> S13_TOOL_INACTIVE, history без candidate/active). Карта head
+без card_sha256-пина: расхождение head-карты ловится suite-пином байтов (test_head_cards),
+не реестром — механический пин head возможен только исправляющим событием. check_files
+ловит валидность/владельца карты раньше дайджеста: тампер, сохраняющий валидность, но
+меняющий байты, красит через digest; тампер schema-полей красит раньше. Полный CI-PASS
+не заявляется; N/A не PASS.
