@@ -115,3 +115,14 @@ claimed-guard runs/exp-ci-residuals/e0099-claimed-guard.txt: ae1b5672bf2a2246ab9
 lab/registry.json (E-0099/E-0100 closed): f19c6cc2fa9b1ec901997b9bd568c6d3f9365951dd62c9f666da4d8a4b518436
 runs/exp-ci-residuals/e0099-closure-coverage.txt: e2b94d792155fa1330d492e66ea4675d3c66be870f082725a44037af620f23f0
 runs/exp-ci-residuals/e0099-closure-audit.txt: 36190e7e2b9fd80702b63c41c6974f74cecb2a264058194be0f696ac4b048cd9
+
+ФАКТИЧЕСКИЙ CI CLOSURE COMMIT
+Коммит c08983d (родитель acad1de, пуш 04.12.2026), CI run 47257052706,
+conclusion: failure, длительность 2m10s. Единственный failed suite:
+test_bridge_net_namespace.py 12/1 checks rc=1 — положительный контроль B
+«ответ /v1/net 200 (получено 503)» + 4 строки контроля B; это известный
+CI-residual C-0358 (в CI-контейнере /v1/net не изолирован; тот же единственный
+failed suite в CI closure E-0098, run 47230911626). Новых дефектов нет;
+suite test_activation_guard_coverage.py 10/10 в CI зелёные.
+Полный CI-PASS не заявляется; N/A не PASS.
+Raw failed log: runs/exp-ci-residuals/e0099-closure-c08983d-ci-failed.log (sha f43a0116…).
