@@ -1,5 +1,43 @@
 # ГДЕ ОСТАНОВИЛСЯ — 26.11.2026 (rolling-карта смены)
 
+> **Закрытие 05.12.2026, WRITE-CLOSURE-R1 (E-0118 → closed, claim C-0387).**
+> Фаза C №11 PLAN-AUTONOMY; спека утеряна — скоуп восстановлен из кода/recon:
+> closure_probe (E-0114) судит write-маркеры только в телах tool-функций
+> против реестра, production-записи комнаты вне инструментных тел не измерял
+> никто. Baseline e82c67a: ровно 10 инфра-функций (journal.rs
+> open/append/quarantine, loopmod.rs write_beneath/run_task_resume, main.rs
+> capabilities/export_journal/journal_durability/init_mode, relay.rs run),
+> учёт 0, prereg-таблица 10:10, печать a67187f5 (schema 2, до кода). RED
+> TOOL-ABSENT (артефакт WRITE-CLOSURE-R1-RED.txt, печать ef3b79a4):
+> candidate-suite 0/10 на git-archive-снапшоте e82c67a, чисто с первого
+> раза (проверки substring-safe). Реализация 5ab7727 (+13 файлов):
+> манифест lab/write-closure.jsonl (10 строк {key, kind, reason, date}),
+> прибор bin/write_closure.py (WRITE_MARKERS импортируется из
+> closure_probe — единственное определение записи; классификация
+> use-импорты/тесты/tool-тела; ключ — пара (relpath, fn); fail-closed в
+> обе стороны; --root/--manifest), гейт «замыкание записи» (контур A,
+> 40-й гейт, git/∀/FAIL), regen матрицы областей (40), suite
+> tests/test_write_closure.py 10/10 POSIX+Windows, манифест 105→106
+> Python, registry E-0118. Инциденты GREEN (все пойманы до коммита, RED
+> не затронут): suite 2/10 — temp-корни без closure_probe и его
+> зависимости build_registry; составной cfg-атрибут head.rs
+> #[cfg(all(test, target_os = "linux"))] не ловился регэкспом (17
+> тест-функций в находках); байтовый литерал admission.rs с непарной }
+> и многострочная raw-строка loopmod.rs преждевременно закрывали
+> тест-модуль; регэксп-путь raw-строк давал ложные начала (r в конце
+> обычного литерала) — регэкспы заменены конечным автоматом
+> _strip_literals (литералы атомарно, времена жизни не литералы).
+> CI candidate 5ab7727 success с первого раза (run 47566333193).
+> Gates auto Windows-питон 38/40 оценено 0 FAIL (N/A 2). Closure
+> WRITE-CLOSURE-R1-CLOSURE.txt (PASS + ГРАНИЦА: записи легализованы, не
+> устранены; прибор судит учёт call-сайтов в git-дереве, не исполнение;
+> определение записи делегировано WRITE_MARKERS; манифест не запечатан)
+> + claim C-0387. Числа: claims 380, experiments 118 (открытых 0),
+> prereg 107, gates 40, probes 35, manifest 106 Python + 4 Rust.
+> Residual: C-0358 netns (non-blocking), N/A не PASS. Следующий срез:
+> фаза C №12 RULE-GENESIS-R1 (последний прибор фазы C), затем волны D–L
+> по PLAN-AUTONOMY.
+
 > **Закрытие 05.12.2026, BRIDGE-POLICY-R1 (E-0117 → closed, claim C-0386).**
 > Фаза C №10 PLAN-AUTONOMY; спека утеряна с агентом-2 — скоуп восстановлен из
 > кода/recon (policy.json net-правила, loopmod.rs/main.rs default-копии,

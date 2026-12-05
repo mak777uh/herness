@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/WRITE-CLOSURE-R1-CLOSURE.txt",
+ "claim": "C-0387",
+ "experiment": "E-0118",
+ "commit": "5ab772717fcaf0fd677ccf10294382186ae1d278",
+ "generated_at": "2026-12-05T20:42:32Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.14.4",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0"
+ },
+ "controls": {
+  "claims_total": 380,
+  "prereg_total": 107,
+  "seals_total": 107,
+  "manifest_python": 106,
+  "manifest_rust": 4,
+  "experiments_registered": 118
+ },
+ "record_sha256": "sha256:25d6bdb7c1a15de0dd4b7881d833f218f51142e4a62324e9b9493c232f1716ac"
+}

@@ -1254,9 +1254,11 @@
    "title": "WRITE-CLOSURE-R1: production-записи комнаты вне инструментных замыканий становятся учтёнными — манифест lab/write-closure.jsonl + прибор bin/write_closure.py + гейт «замыкание записи»",
    "hypothesis": "Замыкание инструментов измеряет closure_probe, но только тела fn tool_* против реестра; production-записи комнаты вне инструментных тел (журнал прогона, писатель печатей, resume-обрезка, инфраструктура main, релей моста) не измеряет никто — 10 инфра-функций, учёт 0. R1 требует взаимно-точного соответствия манифеста находкам (запись = closure_probe.WRITE_MARKERS), fail-closed в обе стороны.",
    "prereg": "lab/prereg/WRITE-CLOSURE-R1.json",
-   "status": "open",
+   "status": "closed",
    "updated": "2026-12-05",
-   "note": "Открыт 05.12.2026: prereg запечатан до кода (a67187f5add2f0f4…), RED TOOL-ABSENT на снапшоте e82c67a (suite 0/10)."
+   "note": "Закрыт 05.12.2026: production-записи комнаты вне инструментных тел учтены — манифест lab/write-closure.jsonl (10 строк) + прибор bin/write_closure.py + гейт «замыкание записи» (контур A, 40 гейтов), fail-closed в обе стороны; suite 10/10 POSIX+Windows, живой прогон PASS 10:10 (маркер-строк 91, тестовых 73), prereg запечатан до кода (a67187f5, счёт 10:10), RED TOOL-ABSENT на e82c67a (печать ef3b79a4), CI 5ab7727 success с первого раза (47566333193). Инциденты GREEN (все до коммита, RED не затронут): temp-корни без closure_probe/build_registry (suite 2/10), составной cfg-атрибут head.rs вне регэкспа, непарная } в байтовом литерале admission.rs и многострочная raw-строка loopmod.rs (преждевременное закрытие тест-модуля), ложные начала raw-регэкспа — регэкспы заменены конечным автоматом _strip_literals. Записи легализованы, не устранены; консолидация инфра-писателей — решение владельца.",
+   "claim": "C-0387",
+   "conclusion": "research/outputs/WRITE-CLOSURE-R1-CLOSURE.txt"
   }
  ]
 }
