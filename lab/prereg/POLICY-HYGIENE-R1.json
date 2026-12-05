@@ -1,0 +1,53 @@
+{
+ "id": "E-0115",
+ "title": "POLICY-HYGIENE-R1: асимметрии политики становятся учтёнными — каждая находка согласованности (правило вне production-запросов, инструмент вне реестра или вне диспетчера) обязана иметь строку-легализацию в манифесте lab/policy-hygiene.jsonl",
+ "date": "2026-12-05",
+ "baseline_commit": "db6f0ba",
+ "baseline_head": "db6f0ba",
+ "status": "open",
+ "schema": 2,
+ "question": "Политика (23 правила, lab/tools/policy.json) проверяется статически (bin/policy.py: противоречия, неявные разрешения, циклы, приоритет, уровни) и на паритет с карточкой head (bin/check_policy_parity.py), но согласованность политики с production-поверхностью не проверяет никто: правила, чья пара (tool, action) не запрашивается policy_allows вне assert-строк, инструменты, диспетчеризуемые run_tool_g, но отсутствующие в реестре инструментов (net), и инструменты, известные KNOWN_TOOLS и реестру, но не диспетчеризуемые loopmod-циклом (head, исполняется отдельным бинарём head_slice_host), — невидимы. Recon на baseline db6f0ba: 12 правил из 23 не запрашиваются production-кодом, net вне реестра, head вне диспетчера — 14 асимметрий, не учтённых ничем. Тот же класс, что T-034 №1: закрыто дисциплиной, не прибором. Может ли эта слепота стать учтённой?",
+ "hypothesis": "Текущий учёт асимметрий политики — нулевой: ни прибор, ни данные не требуют объяснять, почему правило никогда не запрашивается или почему инструмент отсутствует в реестре. R1 превращает их в данные+прибор: манифест lab/policy-hygiene.jsonl (key, kind, reason, date) и прибор bin/policy_hygiene.py (+гейт «гигиена политики» в контуре A) пересчитывают живые находки тремя источниками (production call-сайты policy_allows в core-rs/src/loopmod.rs без assert-строк, руки диспетчера run_tool_g, KNOWN_TOOLS, реестр lab/tools/registry.state.json, правила+делегирование policy.json) и требуют взаимно-точного соответствия манифеста находкам. Fail-closed в обе стороны: нелегализованная находка, устаревшая/битая/дублирующая строка, неизвестный kind, отсутствие манифеста или политики — провал; честное дерево — PASS с явными счётчиками.",
+ "scope_in": [
+  "lab/policy-hygiene.jsonl — манифест легализаций: строка {key, kind, reason, date} на каждую живую находку; kinds: rule_not_queried (key = id правила), tool_outside_registry (key = инструмент), registry_tool_uncovered (key = инструмент), tool_not_dispatched (key = инструмент), rule_tool_unknown (key = инструмент), delegation_unknown (key = субъект); на baseline находок 14: 12 rule_not_queried + tool_outside_registry(net) + tool_not_dispatched(head)",
+  "bin/policy_hygiene.py — прибор: production-запросы = policy_allows(\"tool\", \"action\" вне assert-строк core-rs/src/loopmod.rs; диспетчер = руки match name в run_tool_g; KNOWN_TOOLS = pub const KNOWN_TOOLS; реестр = tools лабораторного registry.state.json; правила и делегирование = policy.json; сверка с манифестом в обе стороны; rc 0/1; --root для мутантов на копиях; счётчики (правила, production-пары, находки, строки) печатаются явно",
+  "bin/hs.py: гейт gate_policy_hygiene (контур A, сразу после «политики») с объявленной областью прибора domain: fs; quantifier: ∀; empty: FAIL (пустая политика — провал, не вакуумный PASS); load_gate_module — тот же паттерн, что у gate_domains/gate_allowlist",
+  "regen research/instrument-domains.json + docs/VERIFICATION-METHODS.md (bin/instrument_domains.py --write) — матрица областей обязана включить новый гейт (36→37)",
+  "tests/test_policy_hygiene.py — новый suite (манифест 102→103 Python): нелегализованная находка краснит; легализованная зелёная; устаревшая строка краснит; битая строка краснит; неизвестный kind краснит; дублирующая строка краснит; нет манифеста — краснит; нет policy.json — краснит; реестровый инструмент без правил краснит; негативный контроль — assert-строка не считается production-запросом",
+  "RED-свидетельство: TOOL-ABSENT на git-archive-снапшоте baseline db6f0ba — candidate-suite красен (модуля нет), живая разведка фиксирует 14 неучтённых асимметрий (research/outputs/POLICY-HYGIENE-R1-RED.txt)"
+ ],
+ "scope_out": [
+  "изменение lab/tools/policy.json: правила, эффекты, делегирование остаются как есть (срез учитывает асимметрии, не чинит их в политике)",
+  "добавление net в реестр инструментов (admission-семантика примитива моста — отдельное решение владельца, не приборный срез)",
+  "перенос диспетчеризации head в loopmod-цикл (архитектура head_slice_host — отдельный слой, promoter/admission)",
+  "проверка семантики matcher (deny-wins, parse fail-closed) — это policy.py/parity/Rust-тесты; прибор судит учёт, не исполнение",
+  "судейство причин reason на правдивость (reason — обязательное непустое поле, его содержание не верифицируется)",
+  "гейт в контуре B или перенос «политики» (дословность имён контуров — контракт gate_recall)"
+ ],
+ "plan": [
+  "prereg запечатать до кода (sidecar)",
+  "RED: git archive db6f0ba + candidate-suite → красный (модуль отсутствует); живая разведка baseline → 14 асимметрий записаны в research/outputs/POLICY-HYGIENE-R1-RED.txt + печать",
+  "манифест lab/policy-hygiene.jsonl (14 строк baseline) + bin/policy_hygiene.py + гейт в hs.py + regen матрицы областей + suite + tests/test-manifest.json (+1, minimum_checks 10) + registry E-0115 open",
+  "GREEN: suite 10/10, живой прогон policy_hygiene PASS (находки 14, строки 14), gates --profile auto 0 FAIL (гейтов 37), live_numbers/readme_numbers согласованы",
+  "closure + claim C-0384, registry E-0115 closed, WHERE-I-STOPPED, coverage, push, CI"
+ ],
+ "criterion": "Подтверждение: после R1 (а) удаление строки манифеста краснит прибор (нелегализованная находка); (б) легализованная находка проходит; (в) устаревшая строка (находка исчезла) краснит; (г) живое дерево PASS с соответствием манифеста находкам 14:14; (д) suite 10/10; (е) gates --profile auto 0 FAIL. Опровержение: любая нелегализованная асимметрия проходит прибор, либо устаревшая строка не краснит, либо живое дерево краснит — критерий не выполнен.",
+ "arms": [
+  "A (было): асимметрии политики невидимы — ни прибор, ни данные не требуют объяснения (recon 05.12: 14 асимметрий, учёт 0)",
+  "B (стало): асимметрия = строка манифеста с причиной; соответствие проверяется прибором в обе стороны, новые асимметрии без строки краснят"
+ ],
+ "sensitivity": "Мутанты покрывают классы несоответствия по одному: нелегализованная находка (строка манифеста удалена), устаревшая строка (находки нет), битая jsonl-строка, неизвестный kind, дублирующая (key, kind), отсутствие манифеста, отсутствие policy.json, реестровый инструмент без правил, делегирование неизвестному субъекту. Негативные контроли: правило с production-запросом и инструмент в реестре не требуют строки; assert-строка loopmod не считается production-запросом (правило, покрываемое только assert-ом, всё ещё требует легализации).",
+ "unit_of_analysis": "одна находка согласованности (kind, key) против одной строки манифеста lab/policy-hygiene.jsonl",
+ "runs": [
+  "git archive db6f0ba + python3 tests/test_policy_hygiene.py — RED TOOL-ABSENT",
+  "grep-разведка baseline: policy_allows вне assert, руки run_tool_g, KNOWN_TOOLS, реестр, правила — 14 асимметрий",
+  "python tests/test_policy_hygiene.py",
+  "python bin/policy_hygiene.py",
+  "python bin/hs.py gates --profile auto"
+ ],
+ "primary_metric": "число нелегализованных находок и число устаревших/битых/дублирующих/неизвестных строк манифеста — оба обязаны быть 0; счётчики (правила, production-пары, находки, строки) печатаются явно",
+ "stopping_rule": "прогон завершается при rc=0 suite, rc=0 живого policy_hygiene и 0 FAIL gates auto; verdict PASS только если все 9 мутант-классов дают предписанный исход и честное дерево 14:14. Таблица исходов зафиксирована здесь до прогона, не подгоняется.",
+ "test": "python tests/test_policy_hygiene.py; python bin/policy_hygiene.py; python bin/hs.py gates --profile auto",
+ "predecessor": "PLAN-AUTONOMY фаза C №8 (приборы); спека детального списка утеряна с агентом-2 — скоуп восстановлен из кода и recon 05.12 (policy.py 5 проверок, check_policy_parity, policy_sync, 23 правила, 7 production call-сайтов, 8 KNOWN_TOOLS, 7 реестровых инструментов). Класс-предшественник по механике: E-0104 ALLOWLIST-AUTOMATION-R1 (учёт подавлений манифестом легализаций, claim C-0383).",
+ "closed": false
+}

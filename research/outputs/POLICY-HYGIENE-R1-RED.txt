@@ -1,0 +1,48 @@
+POLICY-HYGIENE-R1 — RED-свидетельство (E-0115)
+Дата: 2026-12-05. Baseline: db6f0ba (HEAD = origin/main на момент снятия).
+Метод: git archive db6f0ba в чистый снапшот /tmp/e0115-red; candidate-suite
+tests/test_policy_hygiene.py подложен в снапшот; прибор bin/policy_hygiene.py
+и манифест lab/policy-hygiene.jsonl на baseline отсутствуют (TOOL-ABSENT).
+
+1. Слепота задокументирована прогоном: candidate-suite на baseline — 0/10,
+   все 10 проверок красные (прибора нет, манифеста нет):
+
+   [FAIL] C1 живое дерево: rc=2, ожидался PASS с 14 находками и 14 строками
+   [FAIL] C2 чистое мини-дерево: rc=2, ожидался PASS с 8 находками
+   [FAIL] C3 нелегализованная: rc=2, ожидался 1 с нелегализованной находкой
+   [FAIL] C4 устаревшая: rc=2, ожидался 1 с устаревшей строкой
+   [FAIL] C5 битая строка: rc=2, ожидался 1 с битой строкой
+   [FAIL] C6 неизвестный kind: rc=2, ожидался 1 с неизвестным kind
+   [FAIL] C7 дублирующая: rc=2, ожидался 1 с дублирующей строкой
+   [FAIL] C8 нет манифеста: rc=2, ожидался 1 с отсутствием манифеста
+   [FAIL] C9 нет политики: rc=2, ожидался 1 с отсутствующим источником
+   [FAIL] C10 пустая политика: rc=2, ожидался 1 с пустой политикой
+   итог: 0/10, suite rc=1
+
+2. Независимая разведка baseline (не прибором, а прямыми командами):
+   production call-сайты policy_allows вне assert-строк loopmod.rs — 7 пар:
+   (seal,seal), (net,net), (netprobe,net), (search,read), (list,list),
+   (read,read), (write,write); диспетчер run_tool_g — 7 инструментов
+   (head отсутствует); KNOWN_TOOLS — 8; реестр — 7 инструментов
+   (net отсутствует); правил политики — 23; делегирование — пусто.
+
+   Находки согласованности (класс T-034 №1 — «дисциплина вместо прибора»):
+   - rule_not_queried, 12 правил из 23: read-deny-write, read-deny-net,
+     head-allow, head-deny-outside, head-deny-write, head-deny-net,
+     search-deny-write, search-deny-net, list-deny-write, write-deny-net,
+     netprobe-deny-fs, net-deny-fs — пары (tool, action) не запрашиваются
+     production-кодом; assert-строки — тестовая поверхность;
+   - tool_outside_registry: net — диспетчеризуется run_tool_g и подчиняется
+     политике, но в реестре инструментов отсутствует;
+   - tool_not_dispatched: head — в KNOWN_TOOLS и реестре (candidate), но
+     в диспетчер run_tool_g не входит (исполняется бинарём head_slice_host).
+   ИТОГО асимметрий: 14. Учтённые (манифест/прибор/гейт): 0.
+
+3. Вердикт RED: слепая зона согласованности политики задокументирована
+   прогоном на baseline ДО правки кода. Прибор, гейт и манифест
+   появляются после этого свидетельства; критерий опровержения и таблица
+   исходов — в запечатанной prereg lab/prereg/POLICY-HYGIENE-R1.json
+   (3c45dab5…, schema 2, снята до кода).
+
+Инциденты: нет. Снапшот чистый (git archive), candidate-suite подложен
+в снапшот целиком; живое дерево в RED не менялось.

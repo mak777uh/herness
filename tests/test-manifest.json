@@ -626,6 +626,12 @@
    "path": "tests/test_allowlist_audit.py",
    "runner": "custom-main",
    "minimum_checks": 8
+  },
+  {
+   "id": "test_policy_hygiene.py",
+   "path": "tests/test_policy_hygiene.py",
+   "runner": "custom-main",
+   "minimum_checks": 10
   }
  ],
  "rust": [

@@ -1865,6 +1865,28 @@ def gate_policy_parity(root: Path) -> list[str]:
     return lines or [f"проверка политики завершилась с кодом {result.returncode}"]
 
 
+def gate_policy_hygiene(root: Path) -> list[str]:
+    """Гигиена политики (E-0115 POLICY-HYGIENE-R1): асимметрии политики учтены.
+
+    Согласованность политики с production-поверхностью (call-сайты policy_allows
+    вне assert-строк, диспетчер run_tool_g, KNOWN_TOOLS, реестр инструментов)
+    не проверялась никем: 12 правил из 23 не запрашиваются production-кодом,
+    net вне реестра, head вне диспетчера — RED @ db6f0ba задокументировал
+    14 асимметрий с нулевым учётом (класс T-034 №1 — «дисциплина вместо
+    прибора»). Каждая находка обязана иметь строку-легализацию {key, kind,
+    reason, date} в lab/policy-hygiene.jsonl; каждая строка обязана
+    соответствовать живой находке. Fail-closed в обе стороны: нелегализованная
+    находка, устаревшая/битая/дублирующая строка, неизвестный kind, отсутствие
+    манифеста/политики, пустая политика — провал.
+    Область прибора (J-01/ADR-0063): domain: fs; quantifier: ∀; empty: FAIL.
+    """
+    try:
+        mod = load_gate_module(root, "bin/policy_hygiene.py")
+    except Exception as exc:  # noqa: BLE001
+        return [f"аудит гигиены политики недоступен: {type(exc).__name__}: {exc}"]
+    return mod.problems(root)
+
+
 def gate_requirements(root: Path) -> list[str]:
     """У каждого принятого требования есть инвариант или явное «не проверяется».
     Область прибора (J-01/ADR-0063): domain: registry; quantifier: ∀; empty: N/A.
@@ -2233,7 +2255,7 @@ def gate_circuits() -> tuple[list[tuple[str, object]], list[tuple[str, object]]]
     гейта здесь молча ломает назначенных ловцов экзамена.
     """
     circuit_a = [("секреты", gate_secrets), ("критерии", gate_criteria), ("отказы", gate_failures),
-                 ("политика", gate_policy_parity),
+                 ("политика", gate_policy_parity), ("гигиена политики", gate_policy_hygiene),
                  ("модели", gate_models), ("утверждения-проверка", gate_claims_run),
                  ("самоссылка", gate_selfref), ("журналы", gate_journals),
                  ("автономия", gate_autonomy), ("способности", gate_capabilities),

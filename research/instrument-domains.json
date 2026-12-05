@@ -32,6 +32,13 @@
    "empty": "FAIL"
   },
   {
+   "name": "гигиена политики",
+   "circuit": "A",
+   "domain": "fs",
+   "quantifier": "∀",
+   "empty": "FAIL"
+  },
+  {
    "name": "модели",
    "circuit": "A",
    "domain": "registry",
