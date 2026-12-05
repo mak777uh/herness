@@ -152,6 +152,7 @@ bin/hs.py. Машиночитаемая матрица: research/instrument-doma
 | политика | A | registry | ∀ | FAIL |
 | гигиена политики | A | fs | ∀ | FAIL |
 | типизация журнала | A | registry | ∀ | FAIL |
+| политика моста | A | git | ∀ | FAIL |
 | модели | A | registry | ∀ | N/A |
 | утверждения-проверка | A | registry | ∀ | FAIL |
 | самоссылка | A | registry | ∀ | N/A |

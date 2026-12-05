@@ -1,0 +1,90 @@
+BRIDGE-POLICY-R1 — RED-свидетельство (E-0117)
+Дата: 2026-12-05. Baseline: 87baf40 (HEAD = origin/main на момент снятия).
+Метод: git archive 87baf40 в чистый снапшот; candidate-suite
+tests/test_bridge_policy.py подложен в снапшот; прибор bin/bridge_policy.py
+и манифест lab/bridge-policy.jsonl на baseline отсутствуют (TOOL-ABSENT).
+
+1. Слепота задокументирована прогоном: candidate-suite на baseline — 0/10,
+   все 10 проверок красные (прибора нет, манифеста нет):
+
+   [FAIL] соответствие 3:3 зелёное (rc=2)
+   [FAIL] нелегализованная копия краснит
+   [FAIL] устаревшая строка манифеста краснит
+   [FAIL] битая строка манифеста краснит
+   [FAIL] неизвестный kind краснит
+   [FAIL] дублирующая строка краснит
+   [FAIL] отсутствие манифеста краснит
+   [FAIL] отсутствие policy.json краснит
+   [FAIL] новая копия адреса без строки краснит
+   [FAIL] assert-строка и адрес вне семейства не требуют строки (rc=2)
+   итог: 0/10, suite rc=1
+
+2. Независимая разведка baseline (не прибором, а прямыми командами; git grep
+   10.0.2.2/10.0.2.15 по дереву, исключая assert-строки и docs/):
+   политика lab/tools/policy.json разрешает ровно один сетевой адрес —
+   net:10.0.2.2:8790 (net-allow-bridge, netprobe-allow; запреты
+   netprobe-deny-other net:!10.0.2.2:8790, net-deny-fs), но адрес
+   размножен копиями по production-дереву:
+
+   Копии адреса моста 10.0.2.2 (address_copy, 8 файлов):
+   - core-rs/src/loopmod.rs — 3 production-копии: default хоста env-фолбэком
+     «10.0.2.2» в net-контуре (~407) и journal-контуре (~1335), hard-coded
+     «10.0.2.2:8790» в tool_netprobe (~438); assert-строки (~2309, ~2366-2367,
+     ~2383) — тестовая поверхность, не считаются;
+   - core-rs/src/main.rs — default хоста моста unwrap_or_else (~1076) +
+     комменты ADR-0046 (~726, ~1068-1069);
+   - bin/check_net_policy.py — константа BRIDGE «net:10.0.2.2:8790» (~23);
+   - bin/build_registry.py — черновики карточек net/netprobe (~122, ~127);
+   - bin/check_policy_parity.py — фикстуры паритета (~38, ~165, ~179, ~181);
+   - bin/contract.py — фикстуры контракта (~173, ~187);
+   - bin/make_initramfs.py — комменты restrict-режима (~68);
+   - bin/policy_diff.py — фикстура ожидаемых net-правил (~103).
+
+   Адресы семейства, не разрешённые политикой (address_not_allowed,
+   3 файла): restrict-гость 10.0.2.15 упомянут в bin/make_initramfs.py (~68),
+   core-rs/src/loopmod.rs (~400, ~1328), core-rs/src/main.rs (~1068-1069) —
+   режим restrict этапа 1.3 (инцидент F-0084), политика его не разрешает.
+
+   Полный pathspec (первый recon 2793 шёл по bin+core-rs и пропустил
+   тестовую поверхность) добавляет на baseline:
+   - tests/test_card_atoms.py (~28, ~116) — фикстуры атомов карточек,
+     net-allow списки воспроизводят разрешённый адрес;
+   - tests/test_r8_repros.py (~81) — репро-фикстура R8, строка описания
+     дефекта resource_matches с net:!10.0.2.2:8790;
+   - bin/make_initramfs.py (~61) — nameserver 10.0.2.3 в фикстуре
+     resolv.conf initramfs: DNS-резолвер QEMU user-mode в госте ходит
+     на адрес семейства, политикой не разрешённый (функциональная
+     асимметрия: политика разрешает только мост 10.0.2.2:8790).
+
+   Паритет check_policy_parity.py судит только карточку head; карточек
+   net/netprobe в lab/tools/cards/ нет.
+   ИТОГО асимметрий baseline: 14 (10 копий + 4 вне политики).
+   Учтённые (манифест/прибор/гейт): 0. После R1 живое дерево несёт
+   20 находок: 14 baseline + 6 самоупоминаний прибора/гейта/suite
+   (bin/bridge_policy.py, bin/hs.py, tests/test_bridge_policy.py —
+   каждый с 10.0.2.2 и 10.0.2.15 в докстрингах/фикстурах).
+
+3. Вердикт RED: слепая зона соответствия production-копий адреса моста
+   политике задокументирована прогоном на baseline ДО правки кода. Прибор,
+   гейт и манифест появляются после этого свидетельства; критерий
+   опровержения и таблица исходов — в запечатанной prereg
+   lab/prereg/BRIDGE-POLICY-R1.json (schema 2, снята до кода; sha256
+   см. sidecar lab/prereg/BRIDGE-POLICY-R1.json.sha256).
+   Поверхность production — git-дерево (.py/.rs вне docs/, runs/, research/,
+   evidence/, сборок; assert-строки исключены), зафиксировано в prereg.
+
+Инциденты: (1) первый прогон RED (2795) дал 1/10 — проверка «отсутствие
+policy.json краснит» ложно зелёная: подстрока «policy» входила в сообщение
+TOOL-ABSENT (FileNotFoundError: bin/bridge_policy.py). Проверка уточнена
+до «policy.json» ДО появления прибора, RED переснят начисто (2796): 0/10.
+(2) Первый recon (2793) шёл с pathspec bin+core-rs и насчитал 11
+асимметрий; полный pathspec и живой прогон прибора на surface-эквиваленте
+нашли 14 baseline (добавлены test_card_atoms.py, test_r8_repros.py,
+nameserver 10.0.2.3 в make_initramfs.py). Prereg перепечатан с честным
+счётом (14 baseline / 20 живых после R1, domain: git по словарю
+instrument_domains git|fs|registry|self-traces) ДО первого коммита
+среза: коммитов среза ещё нет, первая печать prereg (08903656…) и первая
+печать этого артефакта (e15dc595…) аннулированы перепечатками;
+suite-прогоны RED (2795/2796, 0/10 TOOL-ABSENT) не менялись.
+Снапшот чистый (git archive), candidate-suite подложен в снапшот целиком;
+живое дерево в RED не менялось.

@@ -1237,6 +1237,15 @@
    "note": "Закрыт 05.12.2026: асимметрии типизации журналов учтены — манифест lab/journal-typed.jsonl (15 строк baseline) + прибор bin/journal_typed.py + гейт «типизация журнала» (контур A, 38 гейтов), fail-closed в обе стороны; suite 10/10 POSIX+Windows, живой прогон PASS 15/15, prereg запечатан до кода (cdab07df), RED TOOL-ABSENT на ed4c4ad, CI 6a255b8 success (47556232091); candidate c7a7577 красный selftest (формат вывода suite вне контракта custom-main), fix 6a255b8 зелёный. Словари TYPES/EVENT_TYPES и контракт host-журнала v2 не менялись: вакансии легализованы, не устранены.",
    "claim": "C-0385",
    "conclusion": "research/outputs/JOURNAL-TYPED-R1-CLOSURE.txt"
+  },
+  {
+   "id": "E-0117",
+   "title": "BRIDGE-POLICY-R1: копии адреса моста и нелегализованные сетевые адреса становятся учтёнными — манифест lab/bridge-policy.jsonl + прибор bin/bridge_policy.py + гейт «политика моста»",
+   "hypothesis": "Соответствие production-копий адреса моста политике не проверяется никем: адрес net:10.0.2.2:8790 размножен по 8 файлам (default-фолбэки loopmod.rs/main.rs, константа check_net_policy.py, фикстуры и черновики карточек), restrict-гость 10.0.2.15 в коде политикой не разрешён — 11 асимметрий, учёт 0. R1 требует взаимно-точного соответствия манифеста находкам (семейство и разрешения выводятся из policy.json), fail-closed в обе стороны.",
+   "prereg": "lab/prereg/BRIDGE-POLICY-R1.json",
+   "status": "open",
+   "updated": "2026-12-05",
+   "note": "Открыт 05.12.2026: prereg запечатан до кода (089036560088ef20…), RED TOOL-ABSENT на снапшоте 87baf40 (suite 0/10, артефакт запечатан e15dc595d51686ac…)."
   }
  ]
 }

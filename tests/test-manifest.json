@@ -638,6 +638,12 @@
    "path": "tests/test_journal_typed.py",
    "runner": "custom-main",
    "minimum_checks": 10
+  },
+  {
+   "id": "test_bridge_policy.py",
+   "path": "tests/test_bridge_policy.py",
+   "runner": "custom-main",
+   "minimum_checks": 10
   }
  ],
  "rust": [

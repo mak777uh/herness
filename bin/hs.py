@@ -1912,6 +1912,30 @@ def gate_journal_typed(root: Path) -> list[str]:
     return mod.problems(root)
 
 
+def gate_bridge_policy(root: Path) -> list[str]:
+    """Политика моста (E-0117 BRIDGE-POLICY-R1): копии адреса моста учтены.
+
+    Политика сети разрешает ровно один адрес — net:10.0.2.2:8790, но
+    сам адрес размножен копиями по production-дереву без прибора сверки
+    (default-фолбэки core-rs/src/loopmod.rs и main.rs, константа
+    bin/check_net_policy.py, фикстуры и черновики карточек), а restrict-гость
+    10.0.2.15 упомянут в коде, но политикой не разрешён — RED @ 87baf40
+    задокументировал 11 асимметрий с нулевым учётом (класс E-0115 —
+    «дисциплина вместо прибора»). Каждая находка обязана иметь
+    строку-легализацию {key, kind, reason, date} в lab/bridge-policy.jsonl;
+    каждая строка обязана соответствовать живой находке. Fail-closed
+    в обе стороны: нелегализованная находка, устаревшая/битая/
+    дублирующая строка, неизвестный kind, отсутствие манифеста,
+    policy.json или net-правил, пустая поверхность — провал.
+    Область прибора (J-01/ADR-0063): domain: git; quantifier: ∀; empty: FAIL.
+    """
+    try:
+        mod = load_gate_module(root, "bin/bridge_policy.py")
+    except Exception as exc:  # noqa: BLE001
+        return [f"аудит политики моста недоступен: {type(exc).__name__}: {exc}"]
+    return mod.problems(root)
+
+
 def gate_requirements(root: Path) -> list[str]:
     """У каждого принятого требования есть инвариант или явное «не проверяется».
     Область прибора (J-01/ADR-0063): domain: registry; quantifier: ∀; empty: N/A.
@@ -2282,6 +2306,7 @@ def gate_circuits() -> tuple[list[tuple[str, object]], list[tuple[str, object]]]
     circuit_a = [("секреты", gate_secrets), ("критерии", gate_criteria), ("отказы", gate_failures),
                  ("политика", gate_policy_parity), ("гигиена политики", gate_policy_hygiene),
                  ("типизация журнала", gate_journal_typed),
+                 ("политика моста", gate_bridge_policy),
                  ("модели", gate_models), ("утверждения-проверка", gate_claims_run),
                  ("самоссылка", gate_selfref), ("журналы", gate_journals),
                  ("автономия", gate_autonomy), ("способности", gate_capabilities),
