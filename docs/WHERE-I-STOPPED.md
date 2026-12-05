@@ -1,5 +1,28 @@
 # ГДЕ ОСТАНОВИЛСЯ — 26.11.2026 (rolling-карта смены)
 
+> **Закрытие 05.12.2026, CLOSURE-PROBE-R2 (E-0114 → closed, claim C-0382).**
+> Фаза C №7 PLAN-AUTONOMY: прибор closure_probe переведён с fail-open на
+> fail-closed — потеря покрытия (тело не найдено, пустой реестр, нет
+> loopmod.rs, нет реестра) краснит rc=1 с именованной причиной, а не даёт
+> «0 нарушений» rc=0. Prereg запечатан ДО реализации (c82a1f98…); RED
+> старого прибора @ 3a0df0c на мутантах минимального корня
+> (CLOSURE-PROBE-R2-RED.txt): M1/M2/M5 — ложный зелёный rc=0 при потерянном
+> покрытии, M3/M4 — rc=1 traceback'ом без имени. Реализация 4287f9a
+> (--loop/--registry/--out, examined обязателен, suite
+> tests/test_closure_probe_r2.py, манифест 100→101 Python). Инцидент:
+> битый prereg-JSON (склейка predecessor конкатенацией) покрасил CI
+> gates#575 (пре-регистрация 1, утверждения-проверка 2, C-0082) —
+> починен в 338c759, фактический CI success (run 47539757862). GREEN:
+> suite 7/7 (M0–M6; M6 write-в-обёртке — усиление из RED-находки),
+> живой прогон rc=0 покрытие 6/6 нарушений 0 (closure-check.txt),
+> prereg check 102/102 без [FAIL]. Closure CLOSURE-PROBE-R2-CLOSURE.txt
+> (PASS + ГРАНИЦА) + verification-record, запечатано 999acf98….
+> Числа: claims 375, experiments 113, prereg 102, seals 119, manifest
+> 101+4 Rust, claims_audit 132/375, live_numbers 0 проблем. Открытых
+> экспериментов в реестре 0. Residual: C-0358 netns (non-blocking), N/A
+> не PASS. Следующий срез: E-0104 ALLOWLIST-AUTOMATION-R1 (нужен recon)
+> или фаза C приборы №8–12, волны D–L.
+
 > **Закрытие 05.12.2026, PARAPHRASE-RECALL-R1 (E-0103 → closed, claim C-0381).**
 > Prereg lab/prereg/PARAPHRASE-RECALL-R1.json запечатан ДО реализации
 > парафраз-набора (09f93631…); в bin/gate_recall.py добавлены 10

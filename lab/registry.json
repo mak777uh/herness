@@ -1199,11 +1199,11 @@
    "title": "CLOSURE-PROBE-R2: fail-open → fail-closed — потеря покрытия краснит прибор",
    "hypothesis": "closure_probe отдаёт rc=0 при потере покрытия (тело не найдено пропускается); R2 делает покрытие обязательным для успеха.",
    "prereg": "lab/prereg/CLOSURE-PROBE-R2.json",
-   "status": "open",
+   "status": "closed",
    "updated": "2026-12-05",
-   "claim": null,
-   "conclusion": null,
-   "note": "Фаза C №7 PLAN-AUTONOMY. Prereg sealed."
+   "claim": "C-0382",
+   "conclusion": "research/outputs/CLOSURE-PROBE-R2-CLOSURE.txt",
+   "note": "Закрыт 05.12.2026: suite 7/7 (M0-M6), живой прогон rc=0 покрытие 6/6 нарушений 0; RED зафиксировал fail-open старого прибора (M1/M2/M5 rc=0 при потере покрытия). Прибор остаётся периодическим, в selftest-манифест не входит."
   }
  ]
 }
