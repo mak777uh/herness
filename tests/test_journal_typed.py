@@ -180,8 +180,8 @@ def main() -> int:
 
     passed = sum(1 for ok, _ in RESULTS if ok)
     for ok, message in RESULTS:
-        print(f"{'ok' if ok else 'FAIL'}: {message}")
-    print(f"пройдено: {passed} из {len(RESULTS)}")
+        print(f"[{'ok' if ok else 'FAIL'}] {message}")
+    print(f"итог: {passed}/{len(RESULTS)}")
     return 0 if passed == len(RESULTS) else 1
 
 
