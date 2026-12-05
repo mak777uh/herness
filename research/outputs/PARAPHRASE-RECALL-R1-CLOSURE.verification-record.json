@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/PARAPHRASE-RECALL-R1-CLOSURE.txt",
+ "claim": "C-0381",
+ "experiment": "E-0103",
+ "commit": "36390166784e7a5808aab05982496653cd9bac5c",
+ "generated_at": "2026-12-05T15:10:47Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.13.11",
+  "platform": "Windows-11-10.0.26300-SP0"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0.windows.1"
+ },
+ "controls": {
+  "claims_total": 373,
+  "prereg_total": 101,
+  "seals_total": 101,
+  "manifest_python": 100,
+  "manifest_rust": 4,
+  "experiments_registered": 112
+ },
+ "record_sha256": "sha256:f858a71d163b6f8e71fd5405e1359a43864c56d4a50ea9eb15695120ef271f2c"
+}

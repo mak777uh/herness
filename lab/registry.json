@@ -1188,11 +1188,11 @@
    "title": "PARAPHRASE-RECALL-R1: парафраз-мутации recall-экзамена — те же 10 must_catch классов, иная подача",
    "hypothesis": "Дословный экзамен измеряет связку гейт×инъекция, а не гейт×класс; парафраз-сет покажет литеральные привязки, которые дословность маскирует.",
    "prereg": "lab/prereg/PARAPHRASE-RECALL-R1.json",
-   "status": "open",
+   "status": "closed",
    "updated": "2026-12-05",
-   "claim": null,
-   "conclusion": null,
-   "note": "Фаза B срез №5 (PLAN-AUTONOMY). Prereg sealed 09f93631."
+   "claim": "C-0381",
+   "conclusion": "research/outputs/PARAPHRASE-RECALL-R1-CLOSURE.txt",
+   "note": "Закрыт 05.12.2026: парафраз-экзамен 7/10 must_catch, void 0. 3 dropped-класса (doc-drift, invented-number, task-spec) — литеральная привязка гейтов, названы F-PGR-1/2/3; парафраз-набор остаётся в gate_recall.py --paraphrase как регрессия."
   }
  ]
 }

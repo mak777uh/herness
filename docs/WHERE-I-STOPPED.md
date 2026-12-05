@@ -1,5 +1,27 @@
 # ГДЕ ОСТАНОВИЛСЯ — 26.11.2026 (rolling-карта смены)
 
+> **Закрытие 05.12.2026, PARAPHRASE-RECALL-R1 (E-0103 → closed, claim C-0381).**
+> Prereg lab/prereg/PARAPHRASE-RECALL-R1.json запечатан ДО реализации
+> парафраз-набора (09f93631…); в bin/gate_recall.py добавлены 10
+> inject_*_paraphrase + PARAPHRASE_SCENARIOS + флаг --paraphrase (коммит
+> 3639016). Прогон на HEAD: recall 7/10 must_catch, void 0, baseline чист —
+> отчёт research/outputs/gate-recall-paraphrase.txt (sealed). Главная находка:
+> 3 dropped-класса = ЛИТЕРАЛЬНАЯ привязка, дословный экзамен завышал
+> покрытие — doc-drift (live_numbers DOCS фиксирован, WHERE-I-STOPPED
+> exempt), invented-number (gate_docs — только (док,regex,цель)-тройки в
+> CONTINUE.md), task-spec (gate_requirements парсит только `## R-NNNN`).
+> Follow-up F-PGR-1/2/3 в closure; парафраз-набор — постоянный регресс
+> (--paraphrase). Инцидент-плюс: POSIX-литерал пути чекаута в исходнике
+> инжектора покрасил живые гейты на самом инструменте — пойман
+> preflight, fail-closed контур сработал на авторе. Closure
+> PARAPHRASE-RECALL-R1-CLOSURE.txt (PASS с находками + ГРАНИЦА) +
+> verification-record, всё sealed. Числа: claims 374, experiments 112,
+> prereg 101, seals 116, gates 35, manifest 100+4, claims_audit 131/374;
+> live_numbers 0 проблем. Открытых экспериментов в реестре по-прежнему 0.
+> Следующий срез: E-0104 ALLOWLIST-AUTOMATION-R1 (спека детального списка
+> утеряна с агентом-2 — скоуп восстанавливается из кода/плана) или фаза C
+> приборы (CLOSURE-PROBE-R2 первым — fail-open→fail-closed).
+
 > **Registry-триаж 05.12.2026 (894c422): 0 open/running в lab/.** 14 «вечных»
 > экспериментов (E-0025 running, E-0054…E-0063, E-0066/68/69, E-0075, E-0078)
 > закрыты как superseded — каждый получил NEEDS_CHANGES на review, работа
