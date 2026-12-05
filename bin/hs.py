@@ -1969,7 +1969,12 @@ def gate_seals(root: Path) -> list[str]:
     except Exception as exc:  # noqa: BLE001
         return [f"проверка печатей недоступна: {type(exc).__name__}"]
     problems = seal_mod.verify_all(root)
-    problems += seal_mod.coverage(root)
+    coverage_fn = getattr(seal_mod, "coverage", None)
+    if coverage_fn is None:
+        # fail-closed: неполный seal.py — это красный гейт, а не краш прибора
+        problems.append("seal.py: нет coverage(root) — гейт печатей неполон")
+    else:
+        problems += coverage_fn(root)
     return problems
 
 

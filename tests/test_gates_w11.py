@@ -173,6 +173,7 @@ def test_dual_root_docs() -> None:
         a, b = Path(tmp) / "a", Path(tmp) / "b"
         for root, count in ((a, 1), (b, 2)):
             make_gate_root(root)
+            write(root, "NOT-CLAIMED.md", "")
             write(root, "CLAIMS.md", "".join(f"| C-{i:04d} | x | test | `true` | README.md | 25.11.2026 | `x` |\n"
                                                for i in range(1, count + 1)))
             write(root, "docs/CONTINUE.md", "`CLAIMS.md` — 1 запис\n")
@@ -228,7 +229,7 @@ def test_dual_root_docs() -> None:
             criteria_origin = hs.gate_criteria(b)
             seal_origin = hs.gate_seals(b)
         roots_ok = all(left == [] and bool(right) for left, right in verdicts.values())
-        origin_ok = criteria_origin == ["criteria-code-B"] and seal_origin == ["seal-code-B"]
+        origin_ok = criteria_origin == ["criteria-code-B"] and "seal-code-B" in seal_origin
 
         # Timestamp-valid .pyc не должен подменять новые source bytes: прежний код
         # имел тот же размер и mtime, поэтому обычный SourceFileLoader прочитал бы его.
@@ -500,6 +501,7 @@ def test_gate_loop_disables_subprocess_bytecode() -> None:
                      "gate_requirements.py", "runs_index.py"):
             write(root, f"bin/{name}", "VALUE = 1\n")
         write(root, "runs/accept/a.bin", "x")
+        write(root, "NOT-CLAIMED.md", "")
         with quiet_gates({"gate_core_claims": hs.gate_core_claims}):
             rc = run_gates(root)
         before_direct = snapshot(root)
