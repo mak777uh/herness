@@ -105,6 +105,16 @@ impl Journal {
     }
 
     pub fn append(&mut self, payload: &[u8], kind: Kind) -> std::io::Result<u64> {
+        // K02-1 (ADR-K02-1): контракт «payload всегда UTF-8» — enforce на записи.
+        // Python-парсер требует UTF-8; невалидный payload создавал бы журнал,
+        // который Rust принимает, а Python обрывает хвостом (расхождение оракулов).
+        // Legacy-файлы с не-UTF8 читаются walk() как байты — контракт только записи.
+        if std::str::from_utf8(payload).is_err() {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                "payload журнала должен быть валидным UTF-8",
+            ));
+        }
         self.seq += 1;
         let mut body = Vec::with_capacity(RECORD_HEADER + payload.len());
         body.extend_from_slice(&(payload.len() as u32).to_le_bytes());
@@ -295,6 +305,18 @@ mod tests {
         assert_eq!(report.committed, 1);
         assert!(!report.torn_tail);
         assert_eq!(report.status, "ок");
+    }
+
+    #[test]
+    fn append_rejects_invalid_utf8() {
+        let path = tmp("hsj_utf8.bin");
+        let _ = fs::remove_file(&path);
+        let mut journal = Journal::open(&path).unwrap();
+        let err = journal.append(b"step 2\xff", Kind::Data).unwrap_err();
+        assert_eq!(err.kind(), std::io::ErrorKind::InvalidData);
+        // отказ до записи: seq не съеден, журнал остался валидным (0 записей)
+        let report = inspect(&fs::read(&path).unwrap());
+        assert_eq!(report.records, 0);
     }
 
     #[test]
@@ -511,6 +533,12 @@ mod tests {
             assert_eq!(crc, m["crc"].as_str().expect("crc"), "CRC кадра расходится с Python");
             prev_crc = digest[..4].try_into().unwrap();
         }
+
+        // 2b. Голова цепочки (K02-HEAD-R1): chain_head walk() == crc-поле последней
+        // валидной записи — то же значение, что Python parse_journal().chain_head.
+        let expected_head = vec["chain_head"].as_str().expect("chain_head");
+        assert_eq!(hex::encode(walked.chain_head), expected_head,
+                   "chain_head расходится с Python-вектором");
 
         // 3. Замороженный негативный контроль: переворот kind без пересчёта CRC — отказ.
         let kf = &vec["kind_flip"];

@@ -60,10 +60,14 @@ class JournalRecords(list[tuple[int, str]]):
     не сохранил их отдельно. Вручную сконструированный список считается чистым.
     """
 
-    def __init__(self, records=(), *, tail: int = 0, problems: list[str] | None = None):
+    def __init__(self, records=(), *, tail: int = 0, problems: list[str] | None = None,
+                 chain_head: bytes = b""):
         super().__init__(records)
         self.tail = tail
         self.problems = list(problems or [])
+        # K02-HEAD-R1: crc-поле последней ВАЛИДНОЙ записи (как Walk.chain_head в Rust);
+        # b"" — валидных записей нет. На обрыве не отравляется невалидным хвостом.
+        self.chain_head = chain_head
 
     @property
     def complete(self) -> bool:
@@ -88,6 +92,7 @@ def parse_journal(data: bytes) -> tuple[list[tuple[int, str]], int, list[str]]:
     expected_seq = 1
     prev_crc = b"\x00\x00\x00\x00"  # HSJ3: crc первой записи не имеет предыдущего
     records: list[tuple[int, str]] = []
+    chain_head = b""
     while pos < len(data):
         if len(data) - pos < RECORD_HEADER:
             break
@@ -114,11 +119,13 @@ def parse_journal(data: bytes) -> tuple[list[tuple[int, str]], int, list[str]]:
         records.append((kind, text))
         expected_seq += 1
         prev_crc = crc.to_bytes(4, "little")
+        chain_head = prev_crc
         pos = end
     tail = len(data) - pos
     if tail:
         problems.append(f"оборванный хвост {tail} байт")
-    return (JournalRecords(records, tail=tail, problems=problems), tail, problems)
+    return (JournalRecords(records, tail=tail, problems=problems, chain_head=chain_head),
+            tail, problems)
 
 
 def events(records: list[tuple[int, str]]) -> list[tuple[str, str]]:

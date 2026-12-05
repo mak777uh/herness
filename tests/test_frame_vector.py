@@ -37,6 +37,31 @@ def main() -> int:
     clean_ok = records == want and tail == 0 and not problems
     print(f"[{'ok' if clean_ok else 'FAIL'}] разбор кадра: {records} (хвост {tail}, проблем {len(problems)})")
 
+    # 1b. K02-HEAD-R1: chain_head = crc-поле последней валидной записи (= векторному
+    # chain_head); Rust Walk.chain_head читает то же значение.
+    want_head = bytes.fromhex(vec["chain_head"])
+    head_ok = records.chain_head == want_head
+    print(f"[{'ok' if head_ok else 'FAIL'}] chain_head: {records.chain_head.hex()} "
+          f"(вектор {vec['chain_head']})")
+
+    # 1c. Негатив: обрезка после 2-й записи → chain_head = crc 2-й, tail > 0.
+    cut = 8
+    for m in records_meta[:2]:
+        cut += 17 + len(m["payload"].encode("utf-8"))
+    rec_cut, tail_cut, _ = accept.parse_journal(data[:cut])
+    want_cut_head = bytes.fromhex(records_meta[1]["crc"])
+    cut_ok = (rec_cut.chain_head == want_cut_head and tail_cut == 0
+              and len(rec_cut) == 2)
+    # хвост обрезаем ВНУТРИ 3-го кадра: оставляем часть его заголовка
+    rec_torn, tail_torn, probs_torn = accept.parse_journal(
+        data[:cut] + data[cut:cut + 5])
+    torn_ok = (rec_torn.chain_head == want_cut_head and tail_torn > 0
+               and len(rec_torn) == 2)
+    print(f"[{'ok' if cut_ok else 'FAIL'}] обрезка после 2-й: chain_head "
+          f"{rec_cut.chain_head.hex()}, записей {len(rec_cut)}")
+    print(f"[{'ok' if torn_ok else 'FAIL'}] обрыв внутри 3-го кадра: chain_head "
+          f"{rec_torn.chain_head.hex()}, хвост {tail_torn}, проблем {len(probs_torn)}")
+
     # 2. CRC каждого кадра, пересчитанный Python sha256, совпадает с замороженным литералом.
     crc_ok = True
     pos = 8
@@ -68,7 +93,7 @@ def main() -> int:
     print(f"[{'ok' if flip_ok else 'FAIL'}] переворот kind: записей {len(rec2)}, хвост {tail2} "
           f"({'отвергнут' if rejected else 'ПРОШЁЛ — дефект'})")
 
-    good = clean_ok and crc_ok and flip_ok
+    good = clean_ok and crc_ok and flip_ok and head_ok and cut_ok and torn_ok
     print(f"[{'ok' if good else 'FAIL'}] кросс-вектор HSJ2-кадра: Python-сторона сходится")
     return 0 if good else 1
 
