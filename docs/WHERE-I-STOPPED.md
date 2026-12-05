@@ -1,5 +1,17 @@
 # ГДЕ ОСТАНОВИЛСЯ — 26.11.2026 (rolling-карта смены)
 
+> **Registry-триаж 05.12.2026 (894c422): 0 open/running в lab/.** 14 «вечных»
+> экспериментов (E-0025 running, E-0054…E-0063, E-0066/68/69, E-0075, E-0078)
+> закрыты как superseded — каждый получил NEEDS_CHANGES на review, работа
+> завершена в successor-цепочках (C-0346…C-0354); conclusion →
+> research/outputs/REGISTRY-OPEN-TRIAGE.txt (карта поглощения + граница:
+> вердикты не пересмотрены, NEEDS_CHANGES ≠ PASS). Все 14 prereg уже были
+> запечатаны — покрытие gate «печати» сохранено (113/0). Открытый вопрос
+> семантики: в словаре статусов нет void/failed — если владелец хочет
+> отличать «superseded/NEEDS_CHANGES» от «closed-PASS», это отдельный срез
+> схемы реестра. Числа: experiments 111 (100 closed/7 retro/4 case), seals 113,
+> claims 373, prereg 100; live_numbers 0 проблем.
+
 > **Закрытие 05.12.2026, GATE-SECRETS-V2-R1 / J-05b (E-0113 → closed, claim C-0380).**
 > Prereg lab/prereg/GATE-SECRETS-V2-R1.json запечатан ДО канонического RED-прогона
 > (3ea89cbd…, допечатан d7dd9b51 после добавления полей схемы primary_metric/
