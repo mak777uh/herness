@@ -1,5 +1,22 @@
 # ГДЕ ОСТАНОВИЛСЯ — 26.11.2026 (rolling-карта смены)
 
+> **Обновление 05.12.2026, пост-ревизия L-05+K-00 (62556fc, 1a9825e; проверки агента-2 T-001/T-003/T-006).**
+> Независимое ревью агента-2 нашло два дефекта L-05+K-00: (а) N/A-строка `--skip` была мёртвой —
+> `only=` исключал suite из run_manifest, поэтому цикл печати known-residual в hs.py не срабатывал;
+> (б) регрессия tests/test_ci_rust_prefetch.py — точный матч `run: python bin/hs.py selftest`
+> сломан добавлением `--skip test_bridge_net_namespace.py` в gates.yml. Коммит 62556fc: печать
+> N/A-строки skipped-suite перенесена до run_manifest, prefetch-тест матчит run по префиксу,
+> удалена дубль-строка NC-001 в NOT-CLAIMED.md:32. Отдельно закрыт AttributeError в
+> test_dual_root_docs (runs/exp-ci-residuals/t003-w11-full-2623.txt): gate_seals дёргал
+> `seal_mod.coverage(root)` напрямую — на stub'е bin/seal.py без coverage падал краш прибора
+> вместо красного гейта; 1a9825e — getattr-guard + fail-closed строка «seal.py: нет
+> coverage(root) — гейт печатей неполон», origin-чек dual_root_docs терпим к добавочной проблеме
+> (`"seal-code-B" in seal_origin`), NOT-CLAIMED.md добавлен в w11-фикстуры test_dual_root_docs
+> и test_gate_loop_disables_subprocess_bytecode. Независимая проверка агента-2 на HEAD:
+> tests/test_gates_w11.py — 16 checks, 0 failures. CI: success run 47493284792 (gates, 1м30с).
+> Живые числа после правок: claims 371, prereg 97 (HSJ3-CHAIN-R1 запечатан, печать d371dd7e…),
+> seals 105, experiments 107, failures 87, gates 35, probes 35, manifest 99+4; live_numbers — 0 проблем.
+
 > **Обновление 05.12.2026, L-05+K-00 SELFTEST-SPLIT-R1 / CI-RESIDUAL-BADGE-R1.** Selftest в CI
 > разделён: блокирующая часть — `hs.py selftest --skip test_bridge_net_namespace.py` (негативные
 > тесты прибора), известный residual netns (C-0358, positive B) вынесен в отдельный non-blocking

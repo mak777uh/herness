@@ -95,8 +95,20 @@ def save_card(base: Path, data: dict) -> None:
                                encoding="utf-8")
 
 
+@contextmanager
+def robust_temp_dir(prefix: str):
+    """mkdtemp + hs.remove_disposable: stdlib TemporaryDirectory не переживает
+    краткие WinError 5/32 на Windows (AV/индексатор/git-потомки держат каталог)."""
+    path = Path(tempfile.mkdtemp(prefix=prefix))
+    try:
+        yield path
+    finally:
+        from bin.hs import remove_disposable  # noqa: PLC0415
+        remove_disposable(path)
+
+
 def main() -> int:
-    with tempfile.TemporaryDirectory() as tmp:
+    with robust_temp_dir("em-") as tmp:
         base = Path(tmp) / "tree"
         base.mkdir()
         tool = None
