@@ -1,5 +1,25 @@
 # ГДЕ ОСТАНОВИЛСЯ — 26.11.2026 (rolling-карта смены)
 
+> **Закрытие 05.12.2026, GATE-SECRETS-V2-R1 / J-05b (E-0113 → closed, claim C-0380).**
+> Prereg lab/prereg/GATE-SECRETS-V2-R1.json запечатан ДО канонического RED-прогона
+> (3ea89cbd…); RED-артефакт research/outputs/J05B-SECRETS-RED.txt + closure
+> GATE-SECRETS-V2-R1-CLOSURE.txt (PASS + ГРАНИЦА) + verification-record, всё sealed
+> (печати 109→112). Числа: baseline d7aa1f0 — 0/11 новых классов и 0/5 новых расширений
+> при 22 инъекциях (+3 ложных срабатывания на allowlist-зонах); candidate — 19/19 с
+> верным pattern_id, allowlist чист; suite test_published_scan.py 38/38; живое дерево
+> gate_secrets 0 проблем; CI 47524920540 success. Понижение типа свидетельства
+> зафиксировано честно: реализация влита до prereg (663df05, fe1ec4e) — критерий до
+> RED-прогона, не до реализации (ср. NC-020). Урок механики: verify_claims матчит
+> ожидание по stdout команды (эхо check_artifacts), не по тексту артефакта —
+> expectation без экранированных скобок (фикс 33e54bb); claims-coverage.json
+> регенерируется coverage.py --out при каждом новом claim. Живые числа: claims 373,
+> experiments 111, prereg 100, seals 112, gates 35, manifest 100+4, claims_audit
+> 130/373; live_numbers 0 проблем, lab validate связен (111), check_artifacts
+> C-0380/C-0379 ok, seal verify-all 112/0. Все HSJ3- и J-05-линии закрыты; в реестре
+> остаются 13 open + 1 running экспериментов ранних волн (E-0054…E-0078 — отдельный
+> разбор, не блокер CI). Следующая работа по PLAN-AUTONOMY фазы B/C
+> (срезы №2–6, приборы №7–12) требует новых prereg.
+
 > **Закрытие 05.12.2026, HSJ3-CHAIN-R1 (E-0110 → closed, claim C-0379; агенты нет — координатор
 > работает один).** Closure-пакет: research/outputs/HSJ3-CHAIN-R1-CLOSURE.txt (PASS + ГРАНИЦА)
 > + HSJ3-CHAIN-RED.txt (RED-свидетельство T-005, перенесено из C:\111\agent2\workspace\hsj3-red)
