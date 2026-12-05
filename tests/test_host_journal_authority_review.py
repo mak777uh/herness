@@ -95,7 +95,7 @@ def _():
                 forged = hsj2.journal([
                     (hsj2.DATA, b"run/start task: " + bytes([bad_byte])),
                     (hsj2.DATA, b"run/end done"),
-                ])
+                ], allow_non_utf8=True)  # фикстура чужого журнала: writer-контракт обойдён сознательно (K02-1)
                 records, tail, problems = accept.parse_journal(forged)
                 criteria = {"host_run": RUN, "host_session": SESSION, "host_match": True}
                 ok, rows = accept.check(criteria, records, show_hidden=True)

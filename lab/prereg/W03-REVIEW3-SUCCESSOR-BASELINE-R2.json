@@ -29,7 +29,7 @@
  "baseline_sha256": {
   "bin/accept.py": "90807a4e0242251dd16b225319ced6e2233d450864ff6728a3d7ff97e13dcc2c",
   "core-rs/src/loopmod.rs": "9b1dc65e39c0b85eecba1d3ff61967d3b135327e500a843bcbb063a0ee9caf38",
-  "lab/prereg/HSJ3-ACCEPT-BASELINE-R1.json": "afab73eff5edd10d0807ba0426c18806d2ea8863405997357db263ee3bb367a9",
+  "lab/prereg/HSJ3-ACCEPT-BASELINE-R1.json": "c5e1b042fe73d082f5b2720e90d0d3a9eaca93c73e0108695824c774a5cd47fc",
   "lab/prereg/HSJ3-ACCEPT-BASELINE-R1.json.sha256": "f159de58e0798ebffd5ff1d96c9d769015541baa510514765137718a4b1979b6"
  },
  "baseline_red": {
