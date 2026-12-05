@@ -1,11 +1,14 @@
 """hsj2 — сборка кадров журнала для проверок (зеркало `core-rs/src/journal.rs`).
 
-Зачем: проверки плагина и хоста должны строить журнал **тем же** форматом, что пишет комната.
-Иначе получается старая болезнь: прибор проверяет формат, которого уже нет (F-0087).
+Имя модуля историческое (формат рос HSJ1→HSJ2→HSJ3); текущий формат — HSJ3
+(HSJ3-CHAIN-R1). Зачем: проверки плагина и хоста должны строить журнал **тем же**
+форматом, что пишет комната. Иначе получается старая болезнь: прибор проверяет
+формат, которого уже нет (F-0087).
 
-    файл:  "HSJ2" + version u32 LE
+    файл:  "HSJ3" + version u32 LE
     кадр:  len u32 | seq u64 | crc u32 | kind u8 | payload[len]
-    crc = первые 4 байта SHA-256 от len || seq || kind || payload
+    crc = первые 4 байта SHA-256 от len || seq || prev_crc || kind || payload
+    prev_crc первой записи — 4 нулевых байта (цепочка записей).
 """
 
 from __future__ import annotations
@@ -13,26 +16,31 @@ from __future__ import annotations
 import hashlib
 import struct
 
-MAGIC = b"HSJ2"
-VERSION = 2
+MAGIC = b"HSJ3"
+VERSION = 3
 DATA = 1
 COMMIT = 2
 
+ZERO_CRC = b"\x00\x00\x00\x00"
 
-def frame(seq: int, kind: int, payload: bytes) -> bytes:
+
+def frame(seq: int, kind: int, payload: bytes, prev: bytes = ZERO_CRC) -> bytes:
     if kind not in (DATA, COMMIT):
         raise ValueError(f"kind {kind}: ожидался 1 (Data) или 2 (Commit)")
     head = struct.pack("<I", len(payload)) + struct.pack("<Q", seq)
-    digest = hashlib.sha256(head + bytes([kind]) + payload).digest()
+    digest = hashlib.sha256(head + prev + bytes([kind]) + payload).digest()
     crc = struct.unpack("<I", digest[:4])[0]
     return head + struct.pack("<I", crc) + bytes([kind]) + payload
 
 
 def journal(events: list[tuple[int, str | bytes]]) -> bytes:
     out = MAGIC + struct.pack("<I", VERSION)
+    prev = ZERO_CRC
     for index, (kind, payload) in enumerate(events, start=1):
         raw = payload.encode("utf-8") if isinstance(payload, str) else payload
-        out += frame(index, kind, raw)
+        raw_frame = frame(index, kind, raw, prev)
+        out += raw_frame
+        prev = raw_frame[12:16]  # crc-поле кадра: head(12) + crc(4), до kind/payload
     return out
 
 

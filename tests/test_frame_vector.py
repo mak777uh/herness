@@ -40,18 +40,21 @@ def main() -> int:
     # 2. CRC каждого кадра, пересчитанный Python sha256, совпадает с замороженным литералом.
     crc_ok = True
     pos = 8
+    prev_crc = b"\x00\x00\x00\x00"  # HSJ3: crc первой записи не имеет предыдущего
     for m in records_meta:
         length = int.from_bytes(data[pos : pos + 4], "little")
         seq = int.from_bytes(data[pos + 4 : pos + 12], "little")
         kind = data[pos + 16]
         payload = data[pos + 17 : pos + 17 + length]
         head = length.to_bytes(4, "little") + seq.to_bytes(8, "little")
-        crc = hashlib.sha256(head + bytes([kind]) + payload).digest()[:4].hex()
+        # HSJ3 (HSJ3-CHAIN-R1): в пересчёт входит prev_crc (crc предыдущей записи; для первой — 4 нуля).
+        crc = hashlib.sha256(head + prev_crc + bytes([kind]) + payload).digest()[:4].hex()
         frame_crc = data[pos + 12 : pos + 16].hex()
         match = crc == m["crc"] == frame_crc
         crc_ok = crc_ok and match
         print(f"[{'ok' if match else 'FAIL'}] CRC seq={seq} kind={kind}: пересчёт {crc}, "
               f"кадр {frame_crc}, вектор {m['crc']}")
+        prev_crc = bytes.fromhex(frame_crc)
         pos += 17 + length
 
     # 3. Замороженный негативный контроль: переворот kind без пересчёта CRC — отказ.

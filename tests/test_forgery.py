@@ -40,13 +40,19 @@ FORGED = [
 
 
 def journal_bytes(events: list[str]) -> bytes:
-    """Собрать журнал с ПРАВИЛЬНЫМИ CRC и seq — как это сделал бы знающий формат."""
-    out = bytearray(b"HSJ2" + (2).to_bytes(4, "little"))
+    """Собрать журнал с ПРАВИЛЬНЫМИ CRC и seq — как это сделал бы знающий формат.
+
+    HSJ3 (HSJ3-CHAIN-R1): crc каждой записи покрывает prev_crc (crc предыдущей;
+    для первой — 4 нулевых байта). Хелпер и accept.parse_journal обновляются синхронно.
+    """
+    out = bytearray(b"HSJ3" + (3).to_bytes(4, "little"))
     records = [(1, text.encode()) for text in events] + [(2, b"commit")]
+    prev = b"\x00\x00\x00\x00"
     for seq, (kind, payload) in enumerate(records, start=1):
         head = len(payload).to_bytes(4, "little") + seq.to_bytes(8, "little")
-        crc = int.from_bytes(hashlib.sha256(head + bytes([kind]) + payload).digest()[:4], "little")
+        crc = int.from_bytes(hashlib.sha256(head + prev + bytes([kind]) + payload).digest()[:4], "little")
         out += head + crc.to_bytes(4, "little") + bytes([kind]) + payload
+        prev = crc.to_bytes(4, "little")
     return bytes(out)
 
 

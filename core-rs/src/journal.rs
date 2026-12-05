@@ -15,8 +15,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use sha2::{Digest, Sha256};
 
-pub const MAGIC: &[u8; 4] = b"HSJ2";
-pub const VERSION: u32 = 2;
+pub const MAGIC: &[u8; 4] = b"HSJ3";
+pub const VERSION: u32 = 3;
 /// Длина заголовка записи: len(u32) + seq(u64) + crc(u32) + kind(u8).
 /// HSJ2 (ADR-0056): crc покрывает len+seq+kind+payload; раскладка записи не изменилась.
 pub const RECORD_HEADER: usize = 17;
@@ -67,6 +67,9 @@ pub struct Journal {
     seq: u64,
     pending: usize,
     dirty: bool,
+    /// HSJ3: crc последней дописанной записи (для цепочки в append). Нулевая
+    /// до первой записи — совпадает с prev_crc первой записи в walk().
+    prev_crc: [u8; 4],
 }
 
 impl Journal {
@@ -92,8 +95,12 @@ impl Journal {
             // Существующий журнал: писать можно только в конец, иначе затрём историю.
             file.seek(SeekFrom::End(0))?;
         }
-        let mut journal = Journal { path, file, seq: 0, pending: 0, dirty: false };
+        let mut journal = Journal { path: path.clone(), file, seq: 0, pending: 0, dirty: false, prev_crc: [0u8; 4] };
         journal.seq = journal.report()?.records as u64;
+        // HSJ3: восстановить голову цепочки из последней записи — иначе append после
+        // переоткрытия посчитает crc с нулевым prev_crc и порвёт цепочку.
+        let walked = walk(&fs::read(&path)?).unwrap_or_default();
+        journal.prev_crc = walked.chain_head;
         Ok(journal)
     }
 
@@ -104,6 +111,7 @@ impl Journal {
         body.extend_from_slice(&self.seq.to_le_bytes());
         let mut hasher = Sha256::new();
         hasher.update(&body); // len + seq (12 байт)
+        hasher.update(self.prev_crc); // HSJ3: цепочка — crc покрывает crc предыдущей записи
         hasher.update([kind.byte()]); // HSJ2: kind входит в CRC (ADR-0056)
         hasher.update(payload);
         let digest = hasher.finalize();
@@ -111,6 +119,7 @@ impl Journal {
         body.extend_from_slice(&crc.to_le_bytes());
         body.push(kind.byte());
         body.extend_from_slice(payload);
+        self.prev_crc = crc.to_le_bytes();
         self.file.write_all(&body)?;
         self.pending += 1;
         self.dirty = true;
@@ -158,6 +167,8 @@ pub struct Entry {
 pub struct Walk {
     pub entries: Vec<Entry>,
     pub tail_bytes: usize,
+    /// HSJ3: crc последней валидной записи (голова цепочки). [0;4], если записей нет.
+    pub chain_head: [u8; 4],
 }
 
 /// Разобрать журнал до первой невалидной записи.
@@ -167,7 +178,7 @@ pub struct Walk {
 /// восстановлении, мы не «чиним» и не гадаем.
 pub fn walk(bytes: &[u8]) -> Result<Walk, String> {
     if bytes.len() < 8 || &bytes[..4] != MAGIC {
-        return Err("нет заголовка HSJ2".to_string());
+        return Err("нет заголовка HSJ3".to_string());
     }
     let version = u32::from_le_bytes([bytes[4], bytes[5], bytes[6], bytes[7]]);
     if version != VERSION {
@@ -177,6 +188,7 @@ pub fn walk(bytes: &[u8]) -> Result<Walk, String> {
     let mut pos = 8usize;
     let mut entries: Vec<Entry> = Vec::new();
     let mut expected_seq = 1u64;
+    let mut prev_crc = [0u8; 4]; // HSJ3: crc первой записи не имеет предыдущего
     while pos < bytes.len() {
         if bytes.len() - pos < RECORD_HEADER {
             break;
@@ -196,6 +208,7 @@ pub fn walk(bytes: &[u8]) -> Result<Walk, String> {
         let payload = &bytes[pos + RECORD_HEADER..end];
         let mut hasher = Sha256::new();
         hasher.update(&bytes[pos..pos + 12]); // len + seq
+        hasher.update(prev_crc); // HSJ3: цепочка — crc покрывает crc предыдущей записи
         hasher.update([kind_byte]); // HSJ2: kind входит в CRC (ADR-0056)
         hasher.update(payload);
         let digest = hasher.finalize();
@@ -206,10 +219,11 @@ pub fn walk(bytes: &[u8]) -> Result<Walk, String> {
         }
         entries.push(Entry { kind, payload: payload.to_vec() });
         expected_seq += 1;
+        prev_crc = crc.to_le_bytes();
         pos = end;
     }
 
-    Ok(Walk { entries, tail_bytes: bytes.len() - pos })
+    Ok(Walk { entries, tail_bytes: bytes.len() - pos, chain_head: prev_crc })
 }
 
 /// Проверка байтов журнала: префикс, коммиты, хвост.
@@ -332,7 +346,7 @@ mod tests {
     fn bad_magic_is_reported() {
         let report = inspect(b"XXXX\x01\x00\x00\x00");
         assert_eq!(report.records, 0);
-        assert!(report.status.contains("HSJ2"));
+        assert!(report.status.contains("HSJ3"));
     }
 
     #[test]
@@ -359,7 +373,7 @@ mod tests {
         journal.append(b"payload", Kind::Data).unwrap();
         journal.sync().unwrap();
         let bytes = fs::read(&path).unwrap();
-        assert_eq!(&bytes[..4], MAGIC, "файл должен начинаться с HSJ2");
+        assert_eq!(&bytes[..4], MAGIC, "файл должен начинаться с HSJ3");
         assert_eq!(&bytes[4..8], &VERSION.to_le_bytes(), "после magic идёт версия");
     }
 
@@ -478,6 +492,8 @@ mod tests {
         }
 
         // 2. CRC каждого кадра, пересчитанный Rust sha2, совпадает с замороженным литералом.
+        // HSJ3: в хеш входит prev_crc (crc предыдущей записи; для первой — 4 нулевых байта).
+        let mut prev_crc = [0u8; 4];
         for m in records {
             let seq = m["seq"].as_u64().expect("seq");
             let kind = m["kind"].as_u64().expect("kind") as u8;
@@ -487,11 +503,13 @@ mod tests {
             head.extend_from_slice(&seq.to_le_bytes());
             let mut hasher = Sha256::new();
             hasher.update(&head);
+            hasher.update(prev_crc);
             hasher.update([kind]);
             hasher.update(payload);
             let digest = hasher.finalize();
             let crc = hex::encode(&digest[..4]);
             assert_eq!(crc, m["crc"].as_str().expect("crc"), "CRC кадра расходится с Python");
+            prev_crc = digest[..4].try_into().unwrap();
         }
 
         // 3. Замороженный негативный контроль: переворот kind без пересчёта CRC — отказ.

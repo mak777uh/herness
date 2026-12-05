@@ -25,18 +25,20 @@ def case(name: str):
 
 def journal_bytes(events: list[str], *, break_seq: int | None = None,
                   torn: bytes = b"", commit: bool = True) -> bytes:
-    """Собрать журнал HSJ2 по правилам Rust-ядра: len, seq, crc(sha256 c kind), kind, payload."""
-    out = bytearray(b"HSJ2" + (2).to_bytes(4, "little"))
+    """Собрать журнал HSJ3 по правилам Rust-ядра: len, seq, crc(sha256 c prev_crc и kind), kind, payload."""
+    out = bytearray(b"HSJ3" + (3).to_bytes(4, "little"))
     records = [(1, text.encode("utf-8")) for text in events]
     if commit:
         records.append((2, b""))
+    prev = b"\x00\x00\x00\x00"
     for seq, (kind, payload) in enumerate(records, start=1):
         head = len(payload).to_bytes(4, "little") + seq.to_bytes(8, "little")
-        fragment = hashlib.sha256(head + bytes([kind]) + payload).digest()
+        fragment = hashlib.sha256(head + prev + bytes([kind]) + payload).digest()
         crc = int.from_bytes(fragment[:4], "little")
         if break_seq is not None and seq == break_seq:
             crc ^= 0xFFFF
         out += head + crc.to_bytes(4, "little") + bytes([kind]) + payload
+        prev = crc.to_bytes(4, "little")
     out += torn
     return bytes(out)
 

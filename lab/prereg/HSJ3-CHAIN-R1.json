@@ -1,0 +1,20 @@
+{
+ "id": "HSJ3-CHAIN-R1",
+ "date": "2026-12-05",
+ "question": "Делает ли digest-цепочка (CRC каждой записи покрывает CRC предыдущей) хвостовой rollback и recompute-forgery журнала комнаты обнаруживаемыми парсером без внешнего якоря, и принимают ли Rust-walk и Python-приёмка одни и те же байты",
+ "hypothesis": "Если crc = sha256(len_le ++ seq_le ++ [kind] ++ prev_crc ++ payload), то (1) перестановка/удаление/дописывание любой записи ломает CRC всех последующих (каскад), (2) подмена payload с пересчётом только своего CRC не проходит, (3) walk() в Rust и parse_journal в Python отвергают одни и те же байты на замороженном кросс-векторе journal_frame_v3.json",
+ "criterion": "Подтверждение: (а) честный журнал проходит walk() и parse_journal без хвоста и проблем; (б) rollback (усечение N-2 валидного префикса), recompute-forgery (полная перепись с валидными per-record CRC), битый байт без пересчёта и переворот kind без пересчёта — все четыре пробы отвергаются в ОБОИХ парсерах с названной причиной; (в) кросс-вектор journal_frame_v3.json зелёный в Rust #[cfg(test)] и Python; (г) существующие journal-suite (test_frame_vector, test_forgery, test_false_done, test_journal_chain, test_accept) зелёные без ослабления проверок; (д) HSJ2-файлы отвергаются fail-closed по версии. Опровержение: хотя бы одна проба принимается парсером, или расхождение Rust/Python на векторе, или ослабление существующих проверок",
+ "arms": [
+  "A (baseline): HSJ2 как есть — уже показано RED (T-005: forgery и rollback принимаются парсером)",
+  "B (candidate): HSJ3 — crc = sha256(len ++ seq ++ [kind] ++ prev_crc ++ payload), prev_crc первой записи = 4 нулевых байта; reject-причина в walk/parse_journal называет номер первой битой записи"
+ ],
+ "sensitivity": "Класс различается одним фактом: валиден ли цепочный CRC хвоста. Негативные контроли обязательны и различимы: битый байт payload (CRC не пересчитан), rollback хвоста, recompute-forgery, HSJ2-файл (отказ версии), переворот kind (наследие ADR-0056)",
+ "unit_of_analysis": "один журнал одного прогона (runs/accept/*.bin) против walk()/parse_journal",
+ "runs": [
+  "runs/accept/"
+ ],
+ "test": "python tests/test_frame_vector.py (вектор v3), python tests/test_journal_chain.py (новый: rollback/forgery/битый байт/HSJ2-отказ), cargo test --lib (Rust-сторона journal.rs), python tests/test_forgery.py, python tests/test_false_done.py, python tests/test_accept.py",
+ "predecessor": "ADR-0056 (HSJ2-KIND-R1), T-005 RED-базис (агент-2), T-010 рекогносцировка journal.rs",
+ "scope_note": "host_journal.py (хостовый журнал прогона) не объект правки; musl-пересборка hs-core — отдельный ручной шаг, не в этом срезе; HSJ2-улики не мигрируют (fail-closed отказ версии)",
+ "closed": false
+}

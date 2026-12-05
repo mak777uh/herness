@@ -47,9 +47,9 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-MAGIC = b"HSJ2"
+MAGIC = b"HSJ3"
 RECORD_HEADER = 17
-VERSION = 2  # HSJ2 (ADR-0056): CRC покрывает len+seq+kind+payload; старые HSJ1 отвергаются
+VERSION = 3  # HSJ3 (HSJ3-CHAIN-R1): CRC покрывает len+seq+prev_crc+kind+payload; старые HSJ1/HSJ2 отвергаются
 
 
 class JournalRecords(list[tuple[int, str]]):
@@ -77,15 +77,16 @@ def parse_journal(data: bytes) -> tuple[list[tuple[int, str]], int, list[str]]:
     """
     problems: list[str] = []
     if len(data) < 8 or data[:4] != MAGIC:
-        problems = ["нет заголовка HSJ2"]
+        problems = ["нет заголовка HSJ3"]
         return (JournalRecords(tail=len(data), problems=problems), len(data), problems)
     version = int.from_bytes(data[4:8], "little")
     if version != VERSION:
-        problems = [f"версия {version} не поддерживается (нужен HSJ2)"]
+        problems = [f"версия {version} не поддерживается (нужен HSJ3)"]
         return (JournalRecords(tail=len(data), problems=problems), len(data), problems)
 
     pos = 8
     expected_seq = 1
+    prev_crc = b"\x00\x00\x00\x00"  # HSJ3: crc первой записи не имеет предыдущего
     records: list[tuple[int, str]] = []
     while pos < len(data):
         if len(data) - pos < RECORD_HEADER:
@@ -100,8 +101,8 @@ def parse_journal(data: bytes) -> tuple[list[tuple[int, str]], int, list[str]]:
         if end > len(data):
             break
         payload = data[pos + RECORD_HEADER : end]
-        # HSJ2 (ADR-0056): kind входит в CRC — порядок len+seq, kind, payload (как в Rust).
-        digest = hashlib.sha256(data[pos : pos + 12] + bytes([kind]) + payload).digest()
+        # HSJ3 (HSJ3-CHAIN-R1): порядок len+seq, prev_crc, kind, payload (как в Rust).
+        digest = hashlib.sha256(data[pos : pos + 12] + prev_crc + bytes([kind]) + payload).digest()
         expected_crc = int.from_bytes(digest[:4], "little")
         if expected_crc != crc or seq != expected_seq or kind not in (1, 2):
             break
@@ -112,6 +113,7 @@ def parse_journal(data: bytes) -> tuple[list[tuple[int, str]], int, list[str]]:
             break
         records.append((kind, text))
         expected_seq += 1
+        prev_crc = crc.to_bytes(4, "little")
         pos = end
     tail = len(data) - pos
     if tail:
