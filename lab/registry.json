@@ -1210,11 +1210,11 @@
    "title": "ALLOWLIST-AUTOMATION-R1: слепой квадрант секретов становится учтённым — манифест легализаций lab/secrets-allowlist.jsonl + прибор bin/allowlist_audit.py + гейт allowlist",
    "hypothesis": "Подавление секрет-паттерна в allowlist-зонах невидимо и бесплатно (T-034 №1: дисциплина вместо прибора); R1 требует взаимно-точного соответствия манифеста и живых подавлений, fail-closed в обе стороны.",
    "prereg": "lab/prereg/ALLOWLIST-AUTOMATION-R1.json",
-   "status": "open",
+   "status": "closed",
    "updated": "2026-12-05",
-   "claim": null,
-   "conclusion": null,
-   "note": "Фаза B №4 PLAN-AUTONOMY; скоуп восстановлен из кода/отчётов (T-021 §3, T-034 №1, T-037, recon 05.12: подавленных совпадений на дереве 1). Prereg sealed d57916f0; RED снят (1119799c)."
+   "claim": "C-0383",
+   "conclusion": "research/outputs/ALLOWLIST-AUTOMATION-R1-CLOSURE.txt",
+   "note": "Закрыт 05.12.2026: слепой квадрант секретов учтён — манифест lab/secrets-allowlist.jsonl + прибор bin/allowlist_audit.py + гейт allowlist (контур B, 36 гейтов), fail-closed в обе стороны; suite 8/8, живой прогон PASS 1/1, CI 7129b0d success. Слепота легализована, не устранена (граница в closure)."
   }
  ]
 }

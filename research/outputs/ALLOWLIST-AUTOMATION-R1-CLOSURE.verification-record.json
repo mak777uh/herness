@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/ALLOWLIST-AUTOMATION-R1-CLOSURE.txt",
+ "claim": "C-0383",
+ "experiment": "E-0104",
+ "commit": "7129b0d2f03e967791f4c9d2f0f4ab391065e593",
+ "generated_at": "2026-12-05T17:04:52Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.14.4",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0"
+ },
+ "controls": {
+  "claims_total": 376,
+  "prereg_total": 103,
+  "seals_total": 103,
+  "manifest_python": 102,
+  "manifest_rust": 4,
+  "experiments_registered": 114
+ },
+ "record_sha256": "sha256:74e4f3bea317101d45bd36263c49cf5a8122c25981bb4b8aff9b660e21186938"
+}

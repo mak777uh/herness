@@ -1,5 +1,30 @@
 # ГДЕ ОСТАНОВИЛСЯ — 26.11.2026 (rolling-карта смены)
 
+> **Закрытие 05.12.2026, ALLOWLIST-AUTOMATION-R1 (E-0104 → closed, claim C-0383).**
+> Фаза B №4 PLAN-AUTONOMY; спека среза была утеряна с агентом-2 — скоуп
+> восстановлен из кода/отчётов (T-021 §3, T-034 №1, T-037, recon). Слепой
+> квадрант секретов (allowlist tests/, lab/fixtures/, hn-корпус) учтён:
+> подавление = строка-легализация {path, pattern_id, reason, date} в
+> lab/secrets-allowlist.jsonl; прибор bin/allowlist_audit.py + гейт «allowlist»
+> (контур B, 36-й гейт, domain fs/∀/N/A) требуют взаимно-точного соответствия
+> манифеста живым подавлениям, fail-closed в обе стороны. Prereg sealed
+> d57916f0 (schema 2, до кода). RED @ 2e56ac4: bare gho_-токен в tests/ —
+> 0 проблем gate_secrets (слепота прогоном), в docs/ — пойман gh_token;
+> инцидент-протокол: первая редакция RED смешала корни — переснята чистыми,
+> печать перепечатана. Реализация 7129b0d (+397/−3, 13 файлов): манифест (1
+> строка baseline), прибор (--root/--hs), гейт, regen матрицы областей (36),
+> suite tests/test_allowlist_audit.py (манифест 101→102 Python) 8/8, живой
+> прогон PASS 1 пара 1 строка, gates auto 33/36 оценено 0 FAIL. Фактический
+> CI 7129b0d: success (run 47544945155, все 6 job'ов). Closure
+> ALLOWLIST-AUTOMATION-R1-CLOSURE.txt (PASS + ГРАНИЦА: слепота легализована,
+> не устранена; reason не судится на правдивость; пары, не строки; зоны
+> остались константой) + verification-record. Числа: claims 376, experiments
+> 114, prereg 103, seals 121+, gates 36, manifest 102+4 Rust, live_numbers
+> 0 проблем. Открытых экспериментов 0. Residual: C-0358 netns (non-blocking),
+> N/A не PASS. Следующий срез: фаза C приборы №8–12 (POLICY-HYGIENE-R1,
+> JOURNAL-TYPED-R1, BRIDGE-POLICY-R1, WRITE-CLOSURE-R1, RULE-GENESIS-R1) или
+> волны D–L по PLAN-AUTONOMY.
+
 > **Закрытие 05.12.2026, CLOSURE-PROBE-R2 (E-0114 → closed, claim C-0382).**
 > Фаза C №7 PLAN-AUTONOMY: прибор closure_probe переведён с fail-open на
 > fail-closed — потеря покрытия (тело не найдено, пустой реестр, нет
