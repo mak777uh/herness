@@ -632,6 +632,12 @@
    "path": "tests/test_policy_hygiene.py",
    "runner": "custom-main",
    "minimum_checks": 10
+  },
+  {
+   "id": "test_journal_typed.py",
+   "path": "tests/test_journal_typed.py",
+   "runner": "custom-main",
+   "minimum_checks": 10
   }
  ],
  "rust": [

@@ -1,0 +1,61 @@
+JOURNAL-TYPED-R1 — RED-свидетельство (E-0116)
+Дата: 2026-12-05. Baseline: ed4c4ad (HEAD = origin/main на момент снятия).
+Метод: git archive ed4c4ad в чистый снапшот /tmp/jt-red; candidate-suite
+tests/test_journal_typed.py подложен в снапшот; прибор bin/journal_typed.py
+и манифест lab/journal-typed.jsonl на baseline отсутствуют (TOOL-ABSENT).
+
+1. Слепота задокументирована прогоном: candidate-suite на baseline — 0/10,
+   все 10 проверок красные (прибора нет, манифеста нет):
+
+   [FAIL] соответствие 4:4 зелёное (rc=2)
+   [FAIL] нелегализованная находка краснит
+   [FAIL] устаревшая строка манифеста краснит
+   [FAIL] битая строка манифеста краснит
+   [FAIL] неизвестный kind краснит
+   [FAIL] дублирующая строка краснит
+   [FAIL] отсутствие манифеста краснит
+   [FAIL] отсутствие core-писателя краснит
+   [FAIL] новый производимый тип без строки краснит
+   [FAIL] тип в словаре не требует строки (rc=2)
+   итог: 0/10, suite rc=1
+
+2. Независимая разведка baseline (не прибором, а прямыми командами):
+   production-типы писателя — литералы call-сайтов self._append("…") в
+   core/journal.py и journal.event("…") в core/loop.py — 8:
+   run/start, tool/call, tool/result, assistant/message, run/end,
+   run/snapshot, run/flail, run/budget (писатель принимает любой kind,
+   словаря у писателя нет — fail-open);
+   словарь проекции bin/journal_event.py TYPES — 11 типов;
+   словарь реестра registry_state.EVENT_TYPES — 7, фактически в
+   lab/tools/registry.events.jsonl встречаются 4 (genesis, candidate,
+   quarantined, rejected); bin/host_journal.py _validate_event проверяет
+   только непустую строку ≤64КБ — словаря значений event нет.
+
+   Находки типизации (тот же класс, что E-0115 — «дисциплина вместо
+   прибора»):
+   - run_type_untyped, 4: assistant/message, run/budget, run/flail,
+     run/snapshot — производятся писателем, словарь проекции их не знает
+     (validate отказал бы в «unknown event type»);
+   - dictionary_type_never_produced, 7: claim/anchored, claim/unverified,
+     model/reply, run/blocked, run/no-work, step, step/error — заявлены
+     словарём, не производятся ни одним call-сайтом;
+   - registry_type_never_used, 3: admitted, expired, revoked — заявлены
+     EVENT_TYPES, в журнале реестра не встречаются;
+   - host_event_untyped, 1: host-journal-v2 — поле event хост-журнала
+     v2 не типизировано (произвольная непустая строка).
+   ИТОГО асимметрий: 15. Учтённые (манифест/прибор/гейт): 0.
+
+3. Вердикт RED: слепая зона типизации журналов задокументирована
+   прогоном на baseline ДО правки кода. Прибор, гейт и манифест
+   появляются после этого свидетельства; критерий опровержения и таблица
+   исходов — в запечатанной prereg lab/prereg/JOURNAL-TYPED-R1.json
+   (schema 2, снята до кода; поверхность production — call-сайты писателя
+   в git-дереве; данные runs/**/events.jsonl — untracked, поверхностью
+   не являются, зафиксировано в scope_out prereg).
+
+Инциденты: первый срез разведки (2761) мерил производство по данным
+runs/**/events.jsonl и нашёл 0 типов в снапшоте — прогоны untracked и в
+git-дерево не входят; поверхность переопределена на call-сайты писателя
+ДО запечатывания prereg (sidecar пересоздан, коммитов среза ещё не было).
+Снапшот чистый (git archive), candidate-suite подложен в снапшот целиком;
+живое дерево в RED не менялось.

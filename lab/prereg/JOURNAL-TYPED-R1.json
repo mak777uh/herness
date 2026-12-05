@@ -1,0 +1,55 @@
+{
+ "id": "E-0116",
+ "title": "JOURNAL-TYPED-R1: типизация журналов становится учтённой — каждая асимметрия словарей типов событий (тип писателя вне словаря проекции, вакансия словаря, неиспользуемый тип реестра, нетипизированное поле event хост-журнала) обязана иметь строку-легализацию в манифесте lab/journal-typed.jsonl",
+ "date": "2026-12-05",
+ "baseline_commit": "ed4c4ad",
+ "baseline_head": "ed4c4ad",
+ "status": "open",
+ "schema": 2,
+ "question": "Журналы дерева защищены целостностью (verify_journal.py: хеш-цепочка прогонов; host_journal.py W07A: fail-closed хост-журнал v2 с fsync и per-run lock; registry_state.py: validate_events по EVENT_TYPES; плагин HSJ2: кадры с CRC), но согласованность СЛОВАРЕЙ ТИПОВ событий с production-поверхностью не проверяет никто: писатель прогонного журнала core/journal.py и цикл core/loop.py производят литералы kind (run/start, tool/call, tool/result, assistant/message, run/end, run/snapshot, run/flail, run/budget) без словаря — fail-open писатель; потребитель-проекция bin/journal_event.py держит закрытый TYPES из 11 типов, не знающий 4 производимых (assistant/message, run/snapshot, run/flail, run/budget) и содержащий 7 вакансий, не производимых никем (run/blocked, run/no-work, step/error, model/reply, claim/anchored, claim/unverified, step); поле event хост-журнала v2 — произвольная непустая строка без словаря; registry_state.EVENT_TYPES содержит admitted, revoked, expired, не встречающиеся в lab/tools/registry.events.jsonl. Recon на baseline ed4c4ad: 15 асимметрий, учёт 0. Тот же класс, что E-0115 POLICY-HYGIENE-R1: слепота закрыта дисциплиной, не прибором. Может ли эта слепота стать учтённой?",
+ "hypothesis": "Текущий учёт асимметрий типизации журналов — нулевой: ни прибор, ни данные не требуют объяснять, почему тип производится вне словаря проекции, почему словарь содержит вакансию, почему тип реестра не используется, почему поле event не типизировано. R1 превращает их в данные+прибор: манифест lab/journal-typed.jsonl (key, kind, reason, date) и прибор bin/journal_typed.py (+гейт «типизация журнала» в контуре A) пересчитывают живые находки четырьмя источниками (production-типы = литералы call-сайтов self._append(\"…\") и journal.event(\"…\") в core/*.py; словарь TYPES из исходника bin/journal_event.py; словарь EVENT_TYPES из bin/registry_state.py и события lab/tools/registry.events.jsonl; отсутствие словаря значений event в bin/host_journal.py) и требуют взаимно-точного соответствия манифеста находкам. Fail-closed в обе стороны: нелегализованная находка, устаревшая/битая/дублирующая строка, неизвестный kind, отсутствие манифеста или источников — провал; пустые словари — провал, не вакуумный PASS; счётчики печатаются явно.",
+ "scope_in": [
+  "lab/journal-typed.jsonl — манифест легализаций: строка {key, kind, reason, date} на каждую живую находку; kinds: run_type_untyped (key = тип, производимый call-сайтами писателя core/*.py, отсутствующий в словаре проекции journal_event.TYPES), dictionary_type_never_produced (key = тип словаря TYPES, не производимый ни одним call-сайтом), registry_type_never_used (key = тип EVENT_TYPES, отсутствующий в lab/tools/registry.events.jsonl), host_event_untyped (key = идентификатор нетипизированного поля хост-журнала); на baseline находок 15: 4 run_type_untyped (assistant/message, run/budget, run/flail, run/snapshot) + 7 dictionary_type_never_produced (claim/anchored, claim/unverified, model/reply, run/blocked, run/no-work, step, step/error) + 3 registry_type_never_used (admitted, expired, revoked) + 1 host_event_untyped (host-journal-v2)",
+  "bin/journal_typed.py — прибор: production-типы = строковые литералы call-сайтов self._append(\"…\") и journal.event(\"…\") во всех core/*.py (production-поверхность писателя, детерминированная в git-дереве; данные runs/**/events.jsonl — untracked, поверхностью не считаются); словарь проекции = frozenset TYPES из исходника bin/journal_event.py (парсинг, единственный источник списка); словарь реестра = EVENT_TYPES из bin/registry_state.py; фактические события реестра = значения \"type\" lab/tools/registry.events.jsonl; нетипизированность хост-журнала = отсутствие словаря допустимых значений event в bin/host_journal.py (TYPES/EVENT_TYPES-константы); сверка с манифестом в обе стороны; rc 0/1; --root для мутантов на копиях; счётчики (production-типы, словарь TYPES, события реестра, находки, строки) печатаются явно",
+  "bin/hs.py: гейт gate_journal_typed «типизация журнала» (контур A, сразу после «гигиены политики») с объявленной областью прибора domain: registry; quantifier: ∀; empty: FAIL (пустой словарь или отсутствие источников — провал, не вакуумный PASS); load_gate_module — тот же паттерн, что у gate_policy_hygiene",
+  "regen research/instrument-domains.json + docs/VERIFICATION-METHODS.md (bin/instrument_domains.py --write) — матрица областей обязана включить новый гейт (37→38)",
+  "tests/test_journal_typed.py — новый suite (манифест 103→104 Python): нелегализованная находка краснит; легализованная зелёная; устаревшая строка краснит; битая строка краснит; неизвестный kind краснит; дублирующая строка краснит; нет манифеста — краснит; нет core-писателя — краснит (fail-closed источники); новый производимый тип без строки краснит; негативный контроль — тип, входящий в словарь и производимый, не требует строки",
+  "RED-свидетельство: TOOL-ABSENT на git-archive-снапшоте baseline ed4c4ad — candidate-suite красен (модуля нет), живая разведка фиксирует 15 неучтённых асимметрий (research/outputs/JOURNAL-TYPED-R1-RED.txt)"
+ ],
+ "scope_out": [
+  "изменение словаря journal_event.TYPES или EVENT_TYPES: вакансии легализуются, не устраняются (сужение словаря — отдельное решение владельца)",
+  "типизация поля event хост-журнала v2 (host-journal-record-v2 — форматный контракт W07A с hash-привязкой; словарь значений — отдельный срез)",
+  "добавление словаря типов в писатель core/journal.py (изменение формата v1 — миграция legacy, отдельное решение)",
+  "данные runs/**/events.jsonl как поверхность: прогоны untracked и не воспроизводимы из git-дерева; production-поверхность — call-сайты писателя в коде",
+  "проверка целостности цепочек (verify_journal, host_journal.verify, HSJ2 кадры, registry validate_events) — прибор судит учёт словарей, не целостность",
+  "судейство причин reason на правдивость (reason — обязательное непустое поле, его содержание не верифицируется)",
+  "кадры плагина HSJ2 (CRC/версия/непрерывность держатся собственным CI-джобом и своим форматом)",
+  "гейт в контуре B или перенос «гигиены политики» (дословность имён контуров — контракт gate_recall)"
+ ],
+ "plan": [
+  "prereg запечатать до кода (sidecar)",
+  "RED: git archive ed4c4ad + candidate-suite → красный (модуль отсутствует); живая разведка baseline → 15 асимметрий записаны в research/outputs/JOURNAL-TYPED-R1-RED.txt + печать",
+  "манифест lab/journal-typed.jsonl (15 строк baseline) + bin/journal_typed.py + гейт в hs.py + regen матрицы областей + suite + tests/test-manifest.json (+1, minimum_checks 10) + registry E-0116 open",
+  "GREEN: suite 10/10, живой прогон journal_typed PASS (находки 15, строки 15), gates --profile auto 0 FAIL (гейтов 38), live_numbers/readme_numbers согласованы",
+  "closure + claim C-0385, registry E-0116 closed, WHERE-I-STOPPED, coverage, push, CI"
+ ],
+ "criterion": "Подтверждение: после R1 (а) удаление строки манифеста краснит прибор (нелегализованная находка); (б) легализованная находка проходит; (в) устаревшая строка (находка исчезла) краснит; (г) живое дерево PASS с соответствием манифеста находкам 15:15; (д) suite 10/10; (е) gates --profile auto 0 FAIL. Опровержение: любая нелегализованная асимметрия проходит прибор, либо устаревшая строка не краснит, либо живое дерево краснит — критерий не выполнен.",
+ "arms": [
+  "A (было): асимметрии типизации журналов невидимы — писатель принимает любой kind, словари держат вакансии, поле event не типизировано, никто не требует объяснения (recon 05.12: 15 асимметрий, учёт 0)",
+  "B (стало): асимметрия = строка манифеста с причиной; соответствие проверяется прибором в обе стороны, новые асимметрии без строки краснят"
+ ],
+ "sensitivity": "Мутанты покрывают классы несоответствия по одному: нелегализованная находка (строка манифеста удалена), устаревшая строка (находки нет), битая jsonl-строка, неизвестный kind, дублирующая (key, kind), отсутствие манифеста, отсутствие core-писателя (нет ни одного core/*.py), новый производимый тип без строки. Негативные контроли: тип, входящий в словарь и производимый (run/start, tool/call, run/end, tool/result), не требует строки; тип реестра, встречающийся в журнале (genesis, candidate, quarantined, rejected), не требует строки.",
+ "unit_of_analysis": "одна находка типизации (kind, key) против одной строки манифеста lab/journal-typed.jsonl",
+ "runs": [
+  "git archive ed4c4ad + python3 tests/test_journal_typed.py — RED TOOL-ABSENT",
+  "разведка baseline: литералы call-сайтов core/*.py, словарь TYPES, EVENT_TYPES, события registry.events.jsonl, валидатор host_journal — 15 асимметрий",
+  "python tests/test_journal_typed.py",
+  "python bin/journal_typed.py",
+  "python bin/hs.py gates --profile auto"
+ ],
+ "primary_metric": "число нелегализованных находок и число устаревших/битых/дублирующих/неизвестных строк манифеста — оба обязаны быть 0; счётчики (production-типы, словарь TYPES, события реестра, находки, строки) печатаются явно",
+ "stopping_rule": "прогон завершается при rc=0 suite, rc=0 живого journal_typed и 0 FAIL gates auto; verdict PASS только если все мутант-классы дают предписанный исход и честное дерево 15:15. Таблица исходов зафиксирована здесь до прогона, не подгоняется.",
+ "test": "python tests/test_journal_typed.py; python bin/journal_typed.py; python bin/hs.py gates --profile auto",
+ "predecessor": "PLAN-AUTONOMY фаза C №9 (приборы); спека детального списка утеряна с агентом-2 — скоуп восстановлен из кода и recon 05.12 (core/journal.py и core/loop.py: 8 производимых литералов kind без словаря, journal_event.TYPES 11 типов, registry_state.EVENT_TYPES 7 против 4 фактических, host_journal._validate_event — только длина). Класс-предшественник по механике: E-0115 POLICY-HYGIENE-R1 (учёт асимметрий манифестом легализаций, claim C-0384).",
+ "closed": false
+}

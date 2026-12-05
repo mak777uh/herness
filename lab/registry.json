@@ -1226,6 +1226,15 @@
    "note": "Закрыт 05.12.2026: асимметрии политики учтены — манифест lab/policy-hygiene.jsonl (14 строк baseline) + прибор bin/policy_hygiene.py + гейт «гигиена политики» (контур A, 37 гейтов), fail-closed в обе стороны; suite 10/10 POSIX+Windows, живой прогон PASS 14/14, CI 0402305 success (47551738881). Асимметрии легализованы, не устранены (граница в closure).",
    "claim": "C-0384",
    "conclusion": "research/outputs/POLICY-HYGIENE-R1-CLOSURE.txt"
+  },
+  {
+   "id": "E-0116",
+   "title": "JOURNAL-TYPED-R1: асимметрии словарей типов событий (тип писателя вне словаря проекции, вакансии словарей, нетипизированное поле event хост-журнала) становятся учтёнными — манифест lab/journal-typed.jsonl + прибор bin/journal_typed.py + гейт «типизация журнала»",
+   "hypothesis": "Согласованность словарей типов событий с production-поверхностью (call-сайты писателя core/*.py, словарь TYPES проекции, EVENT_TYPES реестра, словарь значений event хост-журнала) не проверяется никем: 4 производимых типа вне словаря проекции, 7 вакансий словаря, 3 вакансии реестра, нетипизированный event — невидимы. R1 требует взаимно-точного соответствия манифеста находкам, fail-closed в обе стороны.",
+   "prereg": "lab/prereg/JOURNAL-TYPED-R1.json",
+   "status": "open",
+   "updated": "2026-12-05",
+   "note": "Открыт 05.12.2026: prereg запечатан до кода, RED TOOL-ABSENT на снапшоте ed4c4ad задокументировал 15 неучтённых асимметрий (research/outputs/JOURNAL-TYPED-R1-RED.txt)."
   }
  ]
 }

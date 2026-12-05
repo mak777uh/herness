@@ -1887,6 +1887,31 @@ def gate_policy_hygiene(root: Path) -> list[str]:
     return mod.problems(root)
 
 
+def gate_journal_typed(root: Path) -> list[str]:
+    """Типизация журнала (E-0116 JOURNAL-TYPED-R1): асимметрии словарей типов учтены.
+
+    Согласованность словарей типов событий с production-поверхностью не
+    проверял никто: писатель core/*.py производит литералы kind без словаря
+    (fail-open), потребитель-проекция bin/journal_event.py держит закрытый
+    TYPES, не знающий 4 производимых типа (assistant/message, run/budget,
+    run/flail, run/snapshot) и содержащий 7 вакансий, поле event хост-журнала
+    v2 — произвольная строка, EVENT_TYPES реестра держит 3 неиспользуемых
+    типа — RED @ ed4c4ad задокументировал 15 асимметрий с нулевым учётом
+    (класс E-0115 — «дисциплина вместо прибора»). Каждая находка обязана
+    иметь строку-легализацию {key, kind, reason, date} в
+    lab/journal-typed.jsonl; каждая строка обязана соответствовать живой
+    находке. Fail-closed в обе стороны: нелегализованная находка, устаревшая/
+    битая/дублирующая строка, неизвестный kind, отсутствие манифеста или
+    источников, пустые словари — провал.
+    Область прибора (J-01/ADR-0063): domain: registry; quantifier: ∀; empty: FAIL.
+    """
+    try:
+        mod = load_gate_module(root, "bin/journal_typed.py")
+    except Exception as exc:  # noqa: BLE001
+        return [f"аудит типизации журнала недоступен: {type(exc).__name__}: {exc}"]
+    return mod.problems(root)
+
+
 def gate_requirements(root: Path) -> list[str]:
     """У каждого принятого требования есть инвариант или явное «не проверяется».
     Область прибора (J-01/ADR-0063): domain: registry; quantifier: ∀; empty: N/A.
@@ -2256,6 +2281,7 @@ def gate_circuits() -> tuple[list[tuple[str, object]], list[tuple[str, object]]]
     """
     circuit_a = [("секреты", gate_secrets), ("критерии", gate_criteria), ("отказы", gate_failures),
                  ("политика", gate_policy_parity), ("гигиена политики", gate_policy_hygiene),
+                 ("типизация журнала", gate_journal_typed),
                  ("модели", gate_models), ("утверждения-проверка", gate_claims_run),
                  ("самоссылка", gate_selfref), ("журналы", gate_journals),
                  ("автономия", gate_autonomy), ("способности", gate_capabilities),

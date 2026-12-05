@@ -39,6 +39,13 @@
    "empty": "FAIL"
   },
   {
+   "name": "типизация журнала",
+   "circuit": "A",
+   "domain": "registry",
+   "quantifier": "∀",
+   "empty": "FAIL"
+  },
+  {
    "name": "модели",
    "circuit": "A",
    "domain": "registry",
