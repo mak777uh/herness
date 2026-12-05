@@ -9,7 +9,9 @@ residual-протоколов J-02/J-04) — published-поверхность о
 Протокол RED (воспроизводим):
   git archive bfe67c4 | tar -x -C /tmp/j05-red   # снапшот без candidate-кода
   cd /tmp/j05-red && git init -q . && git add -A -f
-  printf 'token = "ghp_aaa…36×a"\n' > runs/exp-ci-residuals/synthetic.txt
+  записать в runs/exp-ci-residuals/synthetic.txt строку-присваивание с синтетическим
+  GitHub-токеном (префикс ghp_ и 36 букв «a»; literal в артефакт не приводится — гейт
+  секретов честно ловит даже собственный протокол, см. follow-up 31f7a8e)
   git add -f runs/exp-ci-residuals/synthetic.txt  # tracked: 5055 файлов
   python3 bin/hs.py gate_secrets (baseline, без tracked-скана)
   → подложить candidate bin/hs.py → повторить
