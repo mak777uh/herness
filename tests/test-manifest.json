@@ -650,6 +650,12 @@
    "path": "tests/test_write_closure.py",
    "runner": "custom-main",
    "minimum_checks": 10
+  },
+  {
+   "id": "test_rule_genesis.py",
+   "path": "tests/test_rule_genesis.py",
+   "runner": "custom-main",
+   "minimum_checks": 12
   }
  ],
  "rust": [

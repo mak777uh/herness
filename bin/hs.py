@@ -1964,6 +1964,35 @@ def gate_write_closure(root: Path) -> list[str]:
     return mod.problems(root)
 
 
+def gate_rule_genesis(root: Path) -> list[str]:
+    """Генезис правил (E-0119 RULE-GENESIS-R1): происхождение стен и отказов учтено.
+
+    Приборы фазы C сверяют стены с копиями, журнал с типами, адреса с
+    политикой, записи с замыканиями — но генезис самой стены не
+    измерял никто: 23 правила policy.json и 12 кодов отказа core-rs
+    существуют без размеченного происхождения (recon 05.12:
+    35 субъектов, разметка 0, класс E-0115 — «дисциплина вместо
+    прибора»). Каждый субъект обязан иметь строку манифеста
+    {key, subject: rule|code, genesis: reactive|constructive, origin,
+    reason, date} в lab/rule-genesis.jsonl; реактивный исток обязан
+    быть живым F-случаем корпуса отказов lab/failures (трассируется
+    к конкретной F-XXXX — «стена из страха»), конструктивный —
+    выведен из объявленной функции ячейки («граница из понимания»)
+    и F-случаем быть не обязан. Fail-closed в обе стороны:
+    нелегализованный субъект, устаревшая/битая/дублирующая строка,
+    неизвестный subject/genesis, реактивный исток без живого
+    F-случая, конструктивный с F-origin, отсутствие манифеста,
+    policy.json, core-rs/src, write_closure (конвенции тест-регионов),
+    0 правил или 0 кодов на поверхности — провал.
+    Область прибора (J-01/ADR-0063): domain: git; quantifier: ∀; empty: FAIL.
+    """
+    try:
+        mod = load_gate_module(root, "bin/rule_genesis.py")
+    except Exception as exc:  # noqa: BLE001
+        return [f"аудит генезиса правил недоступен: {type(exc).__name__}: {exc}"]
+    return mod.problems(root)
+
+
 def gate_requirements(root: Path) -> list[str]:
     """У каждого принятого требования есть инвариант или явное «не проверяется».
     Область прибора (J-01/ADR-0063): domain: registry; quantifier: ∀; empty: N/A.
@@ -2336,6 +2365,7 @@ def gate_circuits() -> tuple[list[tuple[str, object]], list[tuple[str, object]]]
                  ("типизация журнала", gate_journal_typed),
                  ("политика моста", gate_bridge_policy),
                  ("замыкание записи", gate_write_closure),
+                 ("генезис правил", gate_rule_genesis),
                  ("модели", gate_models), ("утверждения-проверка", gate_claims_run),
                  ("самоссылка", gate_selfref), ("журналы", gate_journals),
                  ("автономия", gate_autonomy), ("способности", gate_capabilities),

@@ -1,0 +1,81 @@
+RULE-GENESIS-R1 — RED-СВИДЕТЕЛЬСТВО (E-0119, baseline 02a02bc)
+
+Дата: 06.12.2026. Prereg lab/prereg/RULE-GENESIS-R1.json запечатан ДО кода:
+sha256 a633f3a96bb1e8f9d556e7a21a6779ef2174ee0039beefa47278088c7245f0c2
+(sidecar lab/prereg/RULE-GENESIS-R1.json.sha256). Прогноз классификации
+зафиксирован в prereg до прогона: правила 23 — 0 реактивных / 23
+конструктивных; коды 12 — 2 реактивных (S14_ALREADY_EXISTS и
+S6_CLOSURE_BREACH, исток F-0083: запись шла по симлинку наружу и молча
+перезаписывала существующий файл, fix 96470e9 породил create-new отказ
+S14 и closure-breach отказы S6 для EXDEV/ELOOP/ENOTDIR) / 10
+конструктивных. Счёт субъектов: 35:35 (23 правила policy.json + 12
+кодов отказа не-тестового core-rs/src).
+
+ЧТО СДЕЛАНО
+Git-archive-снапшот baseline 02a02bc (чистое дерево коммита),
+candidate-suite tests/test_rule_genesis.py скопирован в снапшот,
+python3 tests/test_rule_genesis.py — rc=1, TOOL-ABSENT 0/12: прибора
+bin/rule_genesis.py на baseline не существует, манифеста
+lab/rule-genesis.jsonl нет. Все 12 проверок красные (подстроки
+уникальны, урок E-0117), ложных зелёных нет.
+
+ВЫВОД SUITE (полный, без правок):
+--- BEGIN SUITE OUTPUT ---
+[FAIL] соответствие 4:4 зелёное, тест-код исключён (rc=2)
+[FAIL] нелегализованное правило краснит
+[FAIL] нелегализованный код краснит
+[FAIL] устаревшая строка (правило и код) краснит
+[FAIL] битая строка манифеста краснит
+[FAIL] неизвестный subject/genesis краснит
+[FAIL] дублирующая строка краснит
+[FAIL] реактивный исток без живого F-случая краснит
+[FAIL] отсутствие манифеста краснит
+[FAIL] отсутствие policy.json краснит
+[FAIL] отсутствие core-rs/src краснит
+[FAIL] конструктивное с F-origin краснит
+итог: 0/12
+--- END SUITE OUTPUT ---
+
+РАЗВЕДКА BASELINE (recon 05.12, числа из git-дерева 02a02bc):
+- правила: lab/tools/policy.json version 1, principle «запрет сильнее
+  разрешения; неявных разрешений нет; кто не назван — тот не может»,
+  23 правила с id (read-allow … net-deny-fs, из них 8 implied).
+  Происхождение: ee74f2f (07.11, переход на три уровня, 17 правил),
+  df501f3 (09.11, net через мост), d95c533 (17.11, matcher с ! и
+  сегментами).
+- коды отказа: не-тестовый core-rs/src/*.rs, регэксп
+  \b[SKW]\d{1,2}_[A-Z][A-Z_]+\b, ровно 12 уникальных: S1_SCHEMA,
+  S5_POLICY_DRIFT, S6_CLOSURE_BREACH, S10_NOT_FOUND, S11_NOT_REGULAR,
+  S12_ENCODING, S13_TOOL_INACTIVE, S14_ALREADY_EXISTS,
+  K4_RESOURCE_LIMIT, K6_DATA_CLASS_UNKNOWN, K6_SECRET_EGRESS,
+  K11_ADMISSION_REQUIRED (все 12 живут вне тест-регионов; loopmod
+  test-регион после строки 2265 исключён разведкой). Происхождение:
+  8d1f542 (head slice), 318eb9e (legacy read), e82dc22 (решение R8),
+  96470e9 (fix write: O_EXCL/RESOLVE_NO_XDEV), f790ef5 (admission v0).
+- корпус отказов: lab/failures/F-0001..F-0094, 87 живых F-файлов,
+  поля id/date/what/class/principle.
+- реактивный исток: F-0083 (11.11, confinement: tool_write_in
+  канонизировал родителя, а не цель — запись шла по симлинку наружу;
+  fix через openat2 RESOLVE_NO_SYMLINKS, продолжение 96470e9).
+- учёт генезиса на baseline: 0 из 35 субъектов — ни одно правило и
+  ни один код отказа не имеют размеченного происхождения
+  (реактивное/конструктивное), истоки не трассируются прибором.
+  Класс слепоты E-0115/E-0116/E-0117/E-0118: «дисциплина вместо
+  прибора».
+
+ИНЦИДЕНТЫ: первая печать RED (f2c46b3e) аннулирована перепечаткой до
+первого коммита — candidate-suite содержал баг make_root (mkdir без
+exist_ok: блок policy уже создал lab, блок манифеста упал
+FileExistsError на проверке 1, вывод — traceback вместо честного
+0/12). Исправлено exist_ok=True, повторный прогон на том же
+снапшоте 02a02bc — чистый TOOL-ABSENT 0/12 rc=1. Prereg не менялся,
+GREEN-кода не существовало, RED-свидетельство перепечатано до
+какого-либо коммита.
+
+ВЕРДИКТ: RED подтверждён — candidate-suite на baseline 02a02bc даёт
+0/12 TOOL-ABSENT rc=1; генезис 35 субъектов не учтён ничем.
+
+ГРАНИЦА: RED не утверждает ничего о будущем приборе (GREEN), о
+правильности прогноза классификации (сверяется при закрытии) и о
+метриках живых срабатываний («мёртвая толщина», «живой отказ» —
+корпус трекнутых прогонов runs/** в git-дерево не входит).
