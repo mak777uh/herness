@@ -1,0 +1,77 @@
+# CLOSURE-PROBE-R2 RED: старый closure_probe @ 3a0df0c на мутантах
+# Минимальный корень: bin/{__init__,closure_probe,build_registry}.py + lab/tools/registry.jsonl
+# + core-rs/src/loopmod.rs. Ожидание по prereg: потеря покрытия → rc!=0, причина названа.
+# Оценка: M1/M2/M5 — ложный зелёный (rc=0): M1 потеря покрытия search, M2 пустой реестр,
+# M5 write-маркер в impl-теле tool_read_in невидим (body_of берёт только первое совпадение —
+# обёртку); M3/M4 — rc=1 случайно через traceback без имени причины; M0 — честный rc=0.
+
+M0 honest tree: rc=0
+  # Соответствие кода инструментов объявленному замыканию
+  search     нарушений нет
+  list       нарушений нет
+  read       нарушений нет
+  write      нарушений нет
+  seal       нарушений нет
+  netprobe   нарушений нет
+  контроль   поймано
+  нарушений: 0
+
+M1 rename fn tool_search* (покрытие search потеряно): rc=0
+  # Соответствие кода инструментов объявленному замыканию
+  search     тело не найдено в loopmod.rs
+  list       нарушений нет
+  read       нарушений нет
+  write      нарушений нет
+  seal       нарушений нет
+  netprobe   нарушений нет
+  контроль   поймано
+  нарушений: 0
+
+M2 empty registry: rc=0
+  # Соответствие кода инструментов объявленному замыканию
+  контроль   поймано
+  нарушений: 0
+
+M3 missing loopmod.rs: rc=1
+      sys.exit(main())
+               ~~~~^^
+    File "C:\Users\Admin\AppData\Local\Temp\cprobe-red-5gi6zurx\bin\closure_probe.py", line 71, in main
+      source = LOOP.read_text(encoding="utf-8")
+    File "C:\Users\Admin\miniconda3\Lib\pathlib\_local.py", line 546, in read_text
+      return PathBase.read_text(self, encoding, errors, newline)
+             ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "C:\Users\Admin\miniconda3\Lib\pathlib\_abc.py", line 632, in read_text
+      with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "C:\Users\Admin\miniconda3\Lib\pathlib\_local.py", line 537, in open
+      return io.open(self, mode, buffering, encoding, errors, newline)
+             ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Admin\\AppData\\Local\\Temp\\cprobe-red-5gi6zurx\\core-rs\\src\\loopmod.rs'
+
+M4 missing registry: rc=1
+               ~~~~^^
+    File "C:\Users\Admin\AppData\Local\Temp\cprobe-red-pnrkgh12\bin\closure_probe.py", line 70, in main
+      rows = [json.loads(line) for line in reg.REGISTRY.read_text(encoding="utf-8").splitlines() if line.strip()]
+                                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+    File "C:\Users\Admin\miniconda3\Lib\pathlib\_local.py", line 546, in read_text
+      return PathBase.read_text(self, encoding, errors, newline)
+             ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "C:\Users\Admin\miniconda3\Lib\pathlib\_abc.py", line 632, in read_text
+      with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "C:\Users\Admin\miniconda3\Lib\pathlib\_local.py", line 537, in open
+      return io.open(self, mode, buffering, encoding, errors, newline)
+             ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Admin\\AppData\\Local\\Temp\\cprobe-red-pnrkgh12\\lab\\tools\\registry.jsonl'
+
+M5 write-marker в теле tool_read_in (имплементация, не обёртка): rc=0
+  # Соответствие кода инструментов объявленному замыканию
+  search     нарушений нет
+  list       нарушений нет
+  read       нарушений нет
+  write      нарушений нет
+  seal       нарушений нет
+  netprobe   нарушений нет
+  контроль   поймано
+  нарушений: 0
+

@@ -1193,6 +1193,17 @@
    "claim": "C-0381",
    "conclusion": "research/outputs/PARAPHRASE-RECALL-R1-CLOSURE.txt",
    "note": "Закрыт 05.12.2026: парафраз-экзамен 7/10 must_catch, void 0. 3 dropped-класса (doc-drift, invented-number, task-spec) — литеральная привязка гейтов, названы F-PGR-1/2/3; парафраз-набор остаётся в gate_recall.py --paraphrase как регрессия."
+  },
+  {
+   "id": "E-0114",
+   "title": "CLOSURE-PROBE-R2: fail-open → fail-closed — потеря покрытия краснит прибор",
+   "hypothesis": "closure_probe отдаёт rc=0 при потере покрытия (тело не найдено пропускается); R2 делает покрытие обязательным для успеха.",
+   "prereg": "lab/prereg/CLOSURE-PROBE-R2.json",
+   "status": "open",
+   "updated": "2026-12-05",
+   "claim": null,
+   "conclusion": null,
+   "note": "Фаза C №7 PLAN-AUTONOMY. Prereg sealed."
   }
  ]
 }

@@ -614,6 +614,12 @@
    "path": "tests/test_webfetch.py",
    "runner": "custom-main",
    "minimum_checks": 1
+  },
+  {
+   "id": "test_closure_probe_r2.py",
+   "path": "tests/test_closure_probe_r2.py",
+   "runner": "custom-main",
+   "minimum_checks": 7
   }
  ],
  "rust": [
