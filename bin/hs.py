@@ -595,7 +595,7 @@ SECRET_PATTERNS = {
     "sendgrid": re.compile(r"\bSG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}"),
     "npm_token": re.compile(r"\bnpm_[A-Za-z0-9]{30,}"),
     "pypi_token": re.compile(r"\bpypi-[A-Za-z0-9_-]{20,}"),
-    "age_key": re.compile(r"\bage1[0-9A-Z]{50,}"),
+    "age_key": re.compile(r"\bage1[02-9ac-hj-np-z]{50,}"),
 }
 
 # J-05b allowlist: (path_prefix, pattern_id | "*") — pattern_id = ключ SECRET_PATTERNS.

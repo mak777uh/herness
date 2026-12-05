@@ -181,6 +181,54 @@ def main() -> int:
     check(len(out_hits) == 1 and "provider_key" in out_hits[0],
           f"J-05b RED-контроль slug вне allowlist: пойман (найдено {len(out_hits)}: {out_hits[:1]})")
 
+    # --- T-037: покрытие pattern_id (10 новых + generic_secret + evm_key) ---
+    # Инъекции в docs/ (вне allowlist); токены голые, без keyword-контекста —
+    # иначе generic_secret (раньше в dict) перехватит id.
+
+    j05b_cases = [
+        ("gh.txt", "gho_" + "a1" * 18, "gh_token"),          # gho_ + 36
+        ("gl.txt", "glpat-" + "B2c3" * 6, "gitlab_pat"),       # glpat- + 24
+        ("gapi.txt", "AIza" + "Xy9_" * 8 + "Xy9", "google_api"),  # AIza + 35
+        ("xapp.txt", "xapp-1-" + "Ab3" * 5, "slack_app"),      # xapp- + 19
+        ("shp.txt", "shpat_" + "Zz9" * 7, "shopify_token"),    # shpat_ + 21
+        ("do.txt", "dop_v1_" + "ab" * 32, "do_token"),         # dop_v1_ + 64 hex
+        ("sg.txt", "SG." + "aB3" * 6 + "." + "xY9" * 6, "sendgrid"),
+        ("npm.txt", "npm_" + "Qw7" * 11, "npm_token"),         # npm_ + 33
+        ("pypi.txt", "pypi-" + "Ag8" * 7, "pypi_token"),       # pypi- + 21
+        ("age.txt", "age1" + "qpzry9x8" * 7, "age_key"),       # age1 + 56 bech32
+        ("evm.txt", "0x" + "f" * 64, "evm_key"),
+        ("gen.txt", 'api_key = "' + "s3cr3t-" * 3 + '"', "generic_secret"),
+    ]
+    for fname, payload, pid in j05b_cases:
+        (repo / "docs" / fname).write_text("leak: " + payload + "\n", encoding="utf-8")
+        git(repo, "add", "-f", f"docs/{fname}")
+        hits = [p for p in hs.gate_secrets(repo) if p.startswith(f"docs/{fname}")]
+        check(len(hits) == 1 and f"({pid})" in hits[0],
+              f"T-037 RED {pid}: пойман (найдено {len(hits)}: {hits[:1]})")
+
+    # --- T-037: граничные кейсы длины (квант±1) ---
+    boundary = [
+        # (fname, payload, expected_id or None)
+        ("b1.txt", "github_pat_" + "A" * 22, "github_pat_fine"),   # ровно 22 → RED
+        ("b2.txt", "github_pat_" + "A" * 21, None),                  # 21 → GREEN
+        ("b3.txt", "ghp_" + "a" * 20, "github_pat_legacy"),          # ровно 20 → RED
+        ("b4.txt", "ghp_" + "a" * 19, None),                         # 19 → GREEN
+        ("b5.txt", "sk-" + "short", None),                           # provider_key короткий → GREEN
+        ("b6.txt", "glpat-" + "x" * 19, None),                       # glpat- 19 < 20 → GREEN
+        ("b7.txt", "glpat-" + "x" * 20, "gitlab_pat"),               # ровно 20 → RED
+        ("b8.txt", "age1" + "q" * 49, None),                          # bech32 49 < 50 → GREEN
+        ("b9.txt", "age1" + "q" * 50, "age_key"),                     # ровно 50 → RED
+    ]
+    for fname, payload, pid in boundary:
+        (repo / "docs" / fname).write_text("note " + payload + " end\n", encoding="utf-8")
+        git(repo, "add", "-f", f"docs/{fname}")
+        hits = [p for p in hs.gate_secrets(repo) if p.startswith(f"docs/{fname}")]
+        if pid is None:
+            check(hits == [], f"T-037 GREEN {fname} ({payload[:20]}…): чисто (получено {hits[:1]})")
+        else:
+            check(len(hits) == 1 and f"({pid})" in hits[0],
+                  f"T-037 RED {pid} {fname}: пойман (найдено {len(hits)}: {hits[:1]})")
+
     shutil.rmtree(base, ignore_errors=True)
 
     failed = [message for ok, message in RESULTS if not ok]
