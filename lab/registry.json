@@ -1232,9 +1232,11 @@
    "title": "JOURNAL-TYPED-R1: асимметрии словарей типов событий (тип писателя вне словаря проекции, вакансии словарей, нетипизированное поле event хост-журнала) становятся учтёнными — манифест lab/journal-typed.jsonl + прибор bin/journal_typed.py + гейт «типизация журнала»",
    "hypothesis": "Согласованность словарей типов событий с production-поверхностью (call-сайты писателя core/*.py, словарь TYPES проекции, EVENT_TYPES реестра, словарь значений event хост-журнала) не проверяется никем: 4 производимых типа вне словаря проекции, 7 вакансий словаря, 3 вакансии реестра, нетипизированный event — невидимы. R1 требует взаимно-точного соответствия манифеста находкам, fail-closed в обе стороны.",
    "prereg": "lab/prereg/JOURNAL-TYPED-R1.json",
-   "status": "open",
+   "status": "closed",
    "updated": "2026-12-05",
-   "note": "Открыт 05.12.2026: prereg запечатан до кода, RED TOOL-ABSENT на снапшоте ed4c4ad задокументировал 15 неучтённых асимметрий (research/outputs/JOURNAL-TYPED-R1-RED.txt)."
+   "note": "Закрыт 05.12.2026: асимметрии типизации журналов учтены — манифест lab/journal-typed.jsonl (15 строк baseline) + прибор bin/journal_typed.py + гейт «типизация журнала» (контур A, 38 гейтов), fail-closed в обе стороны; suite 10/10 POSIX+Windows, живой прогон PASS 15/15, prereg запечатан до кода (cdab07df), RED TOOL-ABSENT на ed4c4ad, CI 6a255b8 success (47556232091); candidate c7a7577 красный selftest (формат вывода suite вне контракта custom-main), fix 6a255b8 зелёный. Словари TYPES/EVENT_TYPES и контракт host-журнала v2 не менялись: вакансии легализованы, не устранены.",
+   "claim": "C-0385",
+   "conclusion": "research/outputs/JOURNAL-TYPED-R1-CLOSURE.txt"
   }
  ]
 }

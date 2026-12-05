@@ -1,5 +1,43 @@
 # ГДЕ ОСТАНОВИЛСЯ — 26.11.2026 (rolling-карта смены)
 
+> **Закрытие 05.12.2026, JOURNAL-TYPED-R1 (E-0116 → closed, claim C-0385).**
+> Фаза C №9 PLAN-AUTONOMY; спека утеряна с агентом-2 — скоуп восстановлен из
+> кода/recon (core/journal.py писатель, journal_event.py TYPES, registry_state
+> EVENT_TYPES, host_journal валидатор, session_types протокол). Слепая зона
+> типизации журналов (класс E-0115): писатель core/*.py производит литералы
+> kind без словаря (fail-open), словарь проекции TYPES не знает 4 производимых
+> типа и держит 7 вакансий, поле event хост-журнала v2 — произвольная строка,
+> EVENT_TYPES держит 3 неиспользуемых. Recon на baseline ed4c4ad: 15
+> асимметрий (4 run_type_untyped: assistant/message, run/budget, run/flail,
+> run/snapshot; 7 dictionary_type_never_produced; 3 registry_type_never_used:
+> admitted, expired, revoked; 1 host_event_untyped), учёт 0. Инцидент
+> разведки: первый срез мерил производство по данным runs/**/events.jsonl —
+> прогоны untracked, поверхностью не являются; переопределено на call-сайты
+> писателя ДО запечатывания prereg. Prereg sealed cdab07df (schema 2, до
+> кода). RED TOOL-ABSENT (артефакт, печать 5232704f): candidate-suite 0/10 на
+> git-archive-снапшоте ed4c4ad, разведка прогоном. Реализация c7a7577
+> (+12 файлов): манифест lab/journal-typed.jsonl (15 строк {key, kind,
+> reason, date}), прибор bin/journal_typed.py (fail-closed в обе стороны,
+> production = call-сайты core/*.py, --root/--manifest), гейт «типизация
+> журнала» (контур A, 38-й гейт, registry/∀/FAIL), regen матрицы областей
+> (38), suite tests/test_journal_typed.py 10/10 POSIX+Windows, манифест
+> 103→104 Python, registry E-0116. CI candidate c7a7577 красный шаг Selftest:
+> вывод suite вне контракта custom-main (ok:/пройдено вместо [ok]-маркеров,
+> 0/10 checks при rc=0) → fix 6a255b8 (формат как test_policy_hygiene.py),
+> CI success (run 47556232091). Gates auto Windows-питон 36/38 оценено 0
+> FAIL (N/A 2). Closure JOURNAL-TYPED-R1-CLOSURE.txt (PASS + ГРАНИЦА:
+> словари TYPES/EVENT_TYPES и контракт host-журнала v2 не менялись —
+> вакансии легализованы, миграция решение владельца; прибор судит учёт,
+> не целостность; данные runs/**/events.jsonl вне git-поверхности; манифест
+> не запечатан) + verification-record fd9a285e + печать 60163f92 + claim
+> C-0385. Числа: claims 378, experiments 116 (открытых 0), prereg 105,
+> seals 128, gates 38, probes 35, manifest 104 Python + 4 Rust,
+> claims_audit 135/378, verify_claims --fast 346/0, seal verify-all 128/0,
+> live_numbers 0 проблем (README 37→38 гейтов). Residual: C-0358 netns
+> (non-blocking), N/A не PASS. Следующий срез: фаза C №10–12
+> (BRIDGE-POLICY-R1, WRITE-CLOSURE-R1, RULE-GENESIS-R1) или волны D–L
+> по PLAN-AUTONOMY.
+
 > **Закрытие 05.12.2026, POLICY-HYGIENE-R1 (E-0115 → closed, claim C-0384).**
 > Фаза C №8 PLAN-AUTONOMY; спека утеряна с агентом-2 — скоуп восстановлен из
 > кода/recon (policy.py, check_policy_parity, policy_sync, loopmod.rs). Слепая

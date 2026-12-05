@@ -1,0 +1,102 @@
+JOURNAL-TYPED-R1 — ЗАКРЫТИЕ (E-0116, claim C-0385)
+Дата: 2026-12-05. Prereg: lab/prereg/JOURNAL-TYPED-R1.json (schema 2, печать
+cdab07df…, снята до кода). Baseline: ed4c4ad. Candidate: c7a7577 (+ fix 6a255b8).
+
+ЧТО СДЕЛАНО
+- Recon до запечатывания prereg (независимые команды, не прибором):
+  production-типы писателя — литералы call-сайтов self._append("…") в
+  core/journal.py и journal.event("…") в core/loop.py — 8 (run/start,
+  tool/call, tool/result, assistant/message, run/end, run/snapshot,
+  run/flail, run/budget); словарь проекции bin/journal_event.py TYPES — 11;
+  словарь реестра registry_state.EVENT_TYPES — 7, фактически в
+  lab/tools/registry.events.jsonl — 4 (genesis, candidate, quarantined,
+  rejected); bin/host_journal.py _validate_event — только непустая строка
+  ≤64КБ, словаря значений event нет. Находок типизации 15:
+  4 run_type_untyped (assistant/message, run/budget, run/flail,
+  run/snapshot) + 7 dictionary_type_never_produced (claim/anchored,
+  claim/unverified, model/reply, run/blocked, run/no-work, step, step/error)
+  + 3 registry_type_never_used (admitted, expired, revoked) +
+  1 host_event_untyped (host-journal-v2). Учёт на baseline: 0.
+  Класс — тот же, что E-0115 POLICY-HYGIENE-R1: закрыто дисциплиной,
+  не прибором.
+- RED (JOURNAL-TYPED-R1-RED.txt): TOOL-ABSENT — candidate-suite 0/10 на
+  git-archive-снапшоте ed4c4ad, независимая разведка зафиксировала 15
+  неучтённых асимметрий. Снято до правки кода. Инцидент разведки: первый
+  срез мерил производство по данным runs/**/events.jsonl — прогоны
+  untracked, в git-дерево не входят (0 типов в снапшоте); поверхность
+  переопределена на call-сайты писателя ДО запечатывания prereg.
+- Реализация (candidate c7a7577): манифест lab/journal-typed.jsonl —
+  15 строк {key, kind, reason, date} на каждую живую находку; прибор
+  bin/journal_typed.py (источники: core/*.py production-типы, TYPES
+  journal_event.py, EVENT_TYPES registry_state.py, события
+  registry.events.jsonl, отсутствие словаря в host_journal.py; fail-closed
+  в обе стороны: нелегализованная находка, устаревшая/битая/дублирующая
+  строка, неизвестный kind, нет манифеста/источников, пустые словари или
+  пустое производство; счётчики печатаются явно; --root/--manifest для
+  мутантов); гейт «типизация журнала» в bin/hs.py (контур A, после
+  «гигиены политики», 38-й гейт, domain registry/quantifier ∀/empty FAIL,
+  load_gate_module); regen матрицы областей
+  (research/instrument-domains.json + docs/VERIFICATION-METHODS.md,
+  38 гейтов); suite tests/test_journal_typed.py 10 проверок;
+  tests/test-manifest.json +1 (minimum_checks 10, манифест 103→104
+  Python); registry E-0116 open.
+
+ВЕРИФИКАЦИЯ (на candidate c7a7577 + fix 6a255b8)
+- Suite: 10/10 POSIX (python3) и 10/10 Windows (miniconda 3.13). Классы
+  мутантов по одному: нелегализованная находка rc=1, устаревшая строка
+  rc=1, битая строка rc=1, неизвестный kind rc=1, дублирующая строка
+  rc=1, нет манифеста rc=1, нет core-писателя rc=1, новый производимый
+  тип без строки rc=1; негативные контроли: чистое мини-дерево rc=0
+  (4 находки = 4 строки), тип в словаре и производимый не требует строки.
+- Живой прогон: rc=0 — production-типов 8, словарь TYPES 11, EVENT_TYPES
+  7, фактических событий реестра 4, находок 15, строк манифеста 15.
+- Gates --profile auto, канонический Windows-питон: 36/38 оценено,
+  0 FAIL, N/A 2 (журналы, индекс прогонов); новый гейт «типизация
+  журнала»: 0 проблем.
+- prereg check: 105/105, [FAIL] нет. Манифест: 104 Python + 4 Rust.
+  live_numbers: 0 проблем (2 исправления README: 37→38 гейтов).
+- Фактический CI: candidate c7a7577 — failure (run 47555247258, шаг
+  Selftest: suite печатал ok:/пройдено — вне контракта custom-main,
+  selftest насчитал 0/10 checks при rc=0); fix 6a255b8 — success
+  (run 47556232091).
+
+POST-RED РАСКРЫТИЕ
+- Поверхность производства переопределена между разведкой и
+  запечатыванием prereg (runs → call-сайты писателя): зафиксировано в
+  RED-артефакте, prereg перепечатан до кода (cdab07df), коммитов среза
+  до этого не было; запечатанные свидетельства не затронуты.
+- После candidate и до fix: вывод suite приведён к контракту custom-main
+  ([ok]/[FAIL]-маркеры, итог N/M — как test_policy_hygiene.py); прибор,
+  манифест и запечатанный prereg не менялись; RED TOOL-ABSENT не затронут
+  (на baseline модуля нет, все 10 проверок красные независимо от формата).
+- Инструмент bin/journal_typed.py после RED не менялся.
+
+ЧИСЛА ДЕРЕВА (на closure-коммите)
+claims 378 (с C-0385), experiments 116 (E-0116 closed), prereg 105,
+гейтов 38, probes 35, манифест 104 Python + 4 Rust; печати и
+claims_audit — по факту seal verify-all и coverage на этом коммите.
+
+Вердикт: PASS
+
+ГРАНИЦА: ЧТО ЭТО НЕ ДЕЛАЕТ
+- Асимметрии не устранены, а легализованы: правдивость reason не судится,
+  только наличие, класс и соответствие живой находке.
+- Словари не менялись: journal_event.TYPES (4 производимых типа вне
+  словаря, 7 вакансий) и EVENT_TYPES (3 вакансии) остаются как есть;
+  сужение/расширение словарей и миграция проекции — отдельные решения
+  владельца, не приборный срез.
+- Поле event хост-журнала v2 остаётся нетипизированным: форматный
+  контракт W07A (hash-привязка v/seq/at/run/event/prev) не тронут;
+  словарь допустимых значений — отдельный срез.
+- Данные runs/**/events.jsonl поверхностью не являются: прогоны
+  untracked и невоспроизводимы из git-дерева; прибор судит
+  production-поверхность писателя в коде, не артефакты прогонов.
+- Прибор судит учёт, не целостность: хеш-цепочки, fsync, кадры HSJ2 и
+  validate_events держат verify_journal.py, host_journal.py, плагин и
+  registry_state.py.
+- Учёт парами (kind, key): строки не индивидуализируются; манифест
+  не запечатан — живые данные, целостность держит гейт; новая асимметрия
+  без строки краснит, но появление асимметрии само по себе не
+  блокируется — блокируется молчание о ней.
+- Полный CI-PASS не заявлен (residual C-0358 netns, non-blocking шаг
+  CI); N/A не PASS.
