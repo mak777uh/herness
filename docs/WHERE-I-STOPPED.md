@@ -1,5 +1,32 @@
 # ГДЕ ОСТАНОВИЛСЯ — 26.11.2026 (rolling-карта смены)
 
+> **Закрытие 05.12.2026, POLICY-HYGIENE-R1 (E-0115 → closed, claim C-0384).**
+> Фаза C №8 PLAN-AUTONOMY; спека утеряна с агентом-2 — скоуп восстановлен из
+> кода/recon (policy.py, check_policy_parity, policy_sync, loopmod.rs). Слепая
+> зона согласованности политики (класс T-034 №1): правила, чья пара (tool,
+> action) не запрашивается policy_allows вне assert-строк, инструмент вне
+> реестра или вне диспетчера — никем не проверялись. Recon на baseline db6f0ba:
+> 14 асимметрий (12 rule_not_queried, tool_outside_registry net,
+> tool_not_dispatched head), учёт 0. Prereg sealed 3c45dab5 (schema 2, до
+> кода). RED TOOL-ABSENT (артефакт, печать 126894c8): candidate-suite 0/10 на
+> git-archive-снапшоте, разведка прогоном. Реализация 0402305 (+13 файлов):
+> манифест lab/policy-hygiene.jsonl (14 строк {key, kind, reason, date}),
+> прибор bin/policy_hygiene.py (fail-closed в обе стороны, счётчики явно,
+> --root/--manifest), гейт «гигиена политики» (контур A, 37-й гейт,
+> fs/∀/FAIL), regen матрицы областей (37), suite tests/test_policy_hygiene.py
+> 10/10 POSIX+Windows (post-RED: UTF-8-декод выхода прибора — Windows locale
+> cp1251 давал ложные FAIL подстрок, сиблинг E-0104 тот же артефакт, раскрыто),
+> манифест 102→103 Python, registry E-0115. Gates auto Windows-питон 35/37
+> оценено 0 FAIL (N/A 2). CI 0402305 success (run 47551738881, все job'ы).
+> Closure POLICY-HYGIENE-R1-CLOSURE.txt (PASS + ГРАНИЦА: асимметрии
+> легализованы, не устранены; прибор судит учёт, не исполнение; policy.json
+> не менялся; net/head остались — решения владельца) + verification-record +
+> claim C-0384. Числа: claims 377, experiments 115 (открытых 0), prereg 104,
+> seals 125, gates 37, probes 35, manifest 103 Python + 4 Rust, claims_audit
+> 134/377, live_numbers 0 проблем. Residual: C-0358 netns (non-blocking), N/A
+> не PASS. Следующий срез: фаза C №9–12 (JOURNAL-TYPED-R1, BRIDGE-POLICY-R1,
+> WRITE-CLOSURE-R1, RULE-GENESIS-R1) или волны D–L по PLAN-AUTONOMY.
+
 > **Закрытие 05.12.2026, ALLOWLIST-AUTOMATION-R1 (E-0104 → closed, claim C-0383).**
 > Фаза B №4 PLAN-AUTONOMY; спека среза была утеряна с агентом-2 — скоуп
 > восстановлен из кода/отчётов (T-021 §3, T-034 №1, T-037, recon). Слепой

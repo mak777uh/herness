@@ -1221,9 +1221,11 @@
    "title": "POLICY-HYGIENE-R1: асимметрии политики (правила вне production-запросов, инструменты вне реестра/диспетчера) становятся учтёнными — манифест lab/policy-hygiene.jsonl + прибор bin/policy_hygiene.py + гейт «гигиена политики»",
    "hypothesis": "Согласованность политики с production-поверхностью (call-сайты policy_allows, диспетчер run_tool_g, KNOWN_TOOLS, реестр инструментов) не проверяется никем: 12 правил из 23 не запрашиваются production-кодом, net вне реестра, head вне диспетчера — невидимы. R1 требует взаимно-точного соответствия манифеста находкам, fail-closed в обе стороны.",
    "prereg": "lab/prereg/POLICY-HYGIENE-R1.json",
-   "status": "open",
+   "status": "closed",
    "updated": "2026-12-05",
-   "note": "Открыт 05.12.2026, фаза C №8 PLAN-AUTONOMY; спека восстановлена из кода/recon (утеряна с агентом-2). Baseline db6f0ba: 14 асимметрий, учёт 0."
+   "note": "Закрыт 05.12.2026: асимметрии политики учтены — манифест lab/policy-hygiene.jsonl (14 строк baseline) + прибор bin/policy_hygiene.py + гейт «гигиена политики» (контур A, 37 гейтов), fail-closed в обе стороны; suite 10/10 POSIX+Windows, живой прогон PASS 14/14, CI 0402305 success (47551738881). Асимметрии легализованы, не устранены (граница в closure).",
+   "claim": "C-0384",
+   "conclusion": "research/outputs/POLICY-HYGIENE-R1-CLOSURE.txt"
   }
  ]
 }

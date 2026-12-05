@@ -1,0 +1,77 @@
+POLICY-HYGIENE-R1 — ЗАКРЫТИЕ (E-0115, claim C-0384)
+Дата: 2026-12-05. Prereg: lab/prereg/POLICY-HYGIENE-R1.json (schema 2, печать
+3c45dab5…, снята до кода). Baseline: db6f0ba. Candidate: 0402305.
+
+ЧТО СДЕЛАНО
+- Recon до prereg (независимые команды, не прибором): production call-сайты
+  policy_allows вне assert-строк core-rs/src/loopmod.rs — 7 пар (tool, action);
+  диспетчер run_tool_g — 7 инструментов (head отсутствует); KNOWN_TOOLS — 8;
+  реестр lab/tools/registry.state.json — 7 инструментов (net отсутствует);
+  правил политики 23; делегирование пусто. Находок согласованности 14:
+  12 rule_not_queried (правила, чья пара не запрашивается production-кодом) +
+  tool_outside_registry(net) + tool_not_dispatched(head). Учёт на baseline: 0.
+  Класс — тот же, что T-034 №1: закрыто дисциплиной, не прибором.
+- RED (POLICY-HYGIENE-R1-RED.txt, печать 126894c8…): TOOL-ABSENT —
+  candidate-suite 0/10 на git-archive-снапшоте db6f0ba, независимая разведка
+  зафиксировала 14 неучтённых асимметрий. Снято до правки кода.
+- Реализация (candidate 0402305): манифест lab/policy-hygiene.jsonl — 14 строк
+  {key, kind, reason, date} на каждую живую находку; прибор bin/policy_hygiene.py
+  (источники: loopmod.rs production-поверхность, registry.state.json, policy.json;
+  fail-closed в обе стороны: нелегализованная находка, устаревшая/битная/
+  дублирующая строка, неизвестный kind, нет манифеста/политики, пустая политика;
+  счётчики печатаются явно; --root/--manifest для мутантов); гейт «гигиена
+  политики» в bin/hs.py (контур A, после «политики», 37-й гейт,
+  domain fs/quantifier ∀/empty FAIL, load_gate_module); regen матрицы областей
+  (research/instrument-domains.json + docs/VERIFICATION-METHODS.md, 37 гейтов);
+  suite tests/test_policy_hygiene.py 10 проверок; tests/test-manifest.json +1
+  (minimum_checks 10, манифест 102→103 Python); registry E-0115 open.
+
+ВЕРИФИКАЦИЯ (на candidate 0402305)
+- Suite: 10/10 POSIX (python3) и 10/10 Windows (miniconda 3.13). Классы
+  мутантов по одному: нелегализованная находка rc=1, устаревшая строка rc=1,
+  битая строка rc=1, неизвестный kind rc=1, дублирующая строка rc=1,
+  нет манифеста rc=1, нет policy.json rc=1, пустая политика rc=1; негативные
+  контроли: чистое мини-дерево rc=0 (8 находок = 8 строк), assert-строка не
+  считается production-запросом.
+- Живой прогон: rc=0 — правил 23, production-пар 7, находок 14, строк
+  манифеста 14.
+- Gates --profile auto, канонический Windows-питон: 35/37 оценено, 0 FAIL,
+  N/A 2 (журналы, индекс прогонов); новый гейт «гигиена политики»: 0 проблем.
+- prereg check: 104/104, [FAIL] нет. Печати verify-all: 124/0. live_numbers:
+  0 проблем (2 исправления README: 36→37 гейтов). verify_claims --fast
+  (Windows-питон): 344/0.
+- Фактический CI candidate 0402305: success (run 47551738881, gates #580).
+
+POST-RED РАСКРЫТИЕ
+- Suite усилен после RED и до candidate-коммита: выход прибора декодируется
+  UTF-8 явно — на Windows locale-декод cp1251 давал mojibake и ложные FAIL
+  русских подстрок (тот же артефакт у сиблинг-suite E-0104: 0/8 на Windows);
+  прибор и запечатанные свидетельства не менялись, RED TOOL-ABSENT не затронут.
+- Инструмент bin/policy_hygiene.py после RED не менялся.
+
+ЧИСЛА ДЕРЕВА (на closure-коммите)
+claims 377 (с C-0384), experiments 115 (E-0115 closed), prereg 104,
+seals 125 (включая печать этого артефакта), гейтов 37, probes 35,
+манифест 103 Python + 4 Rust, claims_audit 134/377.
+
+Вердикт: PASS
+
+ГРАНИЦА: ЧТО ЭТО НЕ ДЕЛАЕТ
+- Асимметрии не устранены, а легализованы: правдивость reason не судится,
+  только наличие, класс и соответствие живой находке.
+- Прибор судит учёт, не исполнение: семантика matcher (deny-wins, parse
+  fail-closed, паритет карточки) остаётся на policy.py, check_policy_parity.py
+  и Rust-тестах.
+- policy.json не менялся: 12 правил вне production-запросов остаются
+  декларативной границей по построению кода; их исполнение (мост/диспетчер) —
+  будущие срезы, не этот.
+- net вне реестра и head вне диспетчера остались как есть: admission-семантика
+  примитива моста и архитектура head_slice_host — решения владельца; прибор
+  требует только явной легализации с причиной.
+- Учёт парами (kind, key): строки файлов не индивидуализируются; assert-строки
+  — тестовая поверхность, production-запросом не считаются.
+- Манифест не запечатан: живые данные, целостность держит гейт; новая
+  асимметрия без строки краснит, но появление асимметрии само по себе
+  не блокируется — блокируется молчание о ней.
+- Полный CI-PASS не заявлен (residual C-0358 netns, non-blocking шаг CI);
+  N/A не PASS.
