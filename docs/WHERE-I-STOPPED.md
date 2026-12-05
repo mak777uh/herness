@@ -2,7 +2,9 @@
 
 > **Закрытие 05.12.2026, GATE-SECRETS-V2-R1 / J-05b (E-0113 → closed, claim C-0380).**
 > Prereg lab/prereg/GATE-SECRETS-V2-R1.json запечатан ДО канонического RED-прогона
-> (3ea89cbd…); RED-артефакт research/outputs/J05B-SECRETS-RED.txt + closure
+> (3ea89cbd…, допечатан d7dd9b51 после добавления полей схемы primary_metric/
+> stopping_rule — критерии не менялись, урок: prereg schema 2 требует эти поля);
+> RED-артефакт research/outputs/J05B-SECRETS-RED.txt + closure
 > GATE-SECRETS-V2-R1-CLOSURE.txt (PASS + ГРАНИЦА) + verification-record, всё sealed
 > (печати 109→112). Числа: baseline d7aa1f0 — 0/11 новых классов и 0/5 новых расширений
 > при 22 инъекциях (+3 ложных срабатывания на allowlist-зонах); candidate — 19/19 с
