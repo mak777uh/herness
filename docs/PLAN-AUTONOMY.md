@@ -29,6 +29,9 @@
 - Закрыты: E-0096 (activation guard), E-0098 (карточка list + матрица enforcement), E-0099
   (guard покрывает head+list, covered_tools, по-инструментные классификации), E-0101 (карта list
   привязана к реестру инструментов: событие card, tamper-детекция rc=1, list остаётся quarantined).
+- L-05+K-00 (05.12.2026): selftest в CI разделён — known-residual netns (C-0358) прогоняется
+  отдельным non-blocking шагом с честной меткой; hs.py selftest получил `--skip ID`
+  (исключённый suite честно печатается как N/A-строка). Бейдж gates у заголовка README.
 - HEAD: см. `git log` — цепочка baseline → candidate → closure → follow-up на каждый срез.
 - CI: единственный стабильный failed suite — residual C-0358 (test_bridge_net_namespace,
   положительный контроль B в CI-контейнере); новых дефектов нет; raw failed логи коммитятся

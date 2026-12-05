@@ -1,5 +1,8 @@
 # herness
 
+[![гейты](https://github.com/mak777uh/harness/actions/workflows/gates.yml/badge.svg)](https://github.com/mak777uh/harness/actions/workflows/gates.yml)
+known-residual: netns positive B (C-0358) — non-blocking шаг, не смешивается с блокирующим контуром.
+
 Харнесс — не один репозиторий, а **сеть атомарных безопасных ячеек**. Ячейка — это изолированная
 комната с объявленными границами; отношения между ячейками **формально доказаны**, поэтому части
 взаимозаменяемы: ядро можно вынуть и заменить, сохранив остальное. Мост между двумя ячейками

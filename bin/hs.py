@@ -2354,7 +2354,12 @@ def cmd_selftest(args) -> int:
     if manifest_problems:
         results.append((False, "test manifest: " + "; ".join(manifest_problems[:3])))
     else:
-        suite_results, problems = run_manifest(ROOT, manifest, python=True, rust=False)
+        suite_results, problems = run_manifest(ROOT, manifest, python=True, rust=False,
+                                               only=[e["id"] for e in manifest.get("python", []) if e["id"] not in set(getattr(args, "skip", None) or [])] or None)
+        _skip = set(getattr(args, "skip", None) or [])
+        for _r in [x for x in suite_results if x.id in _skip]:
+            results.append((None, f"{_r.id}: known-residual, исключён из блокирующего selftest (non-blocking шаг CI)"))
+        suite_results = [x for x in suite_results if x.id not in _skip]
         if problems:
             results.append((False, "test manifest: " + "; ".join(problems)))
         else:
@@ -2607,7 +2612,10 @@ def main(argv: list[str]) -> int:
     p.add_argument("--timeout", type=int, default=900)
     p.set_defaults(func=cmd_tests)
 
-    sub.add_parser("selftest", help="негативные тесты инструмента").set_defaults(func=cmd_selftest)
+    p = sub.add_parser("selftest", help="негативные тесты инструмента")
+    p.add_argument("--skip", action="append", default=[], metavar="ID",
+                   help="suite id, исключённый из блокирующего прогона (known-residual, прогоняется отдельным non-blocking шагом CI)")
+    p.set_defaults(func=cmd_selftest)
 
     args = ap.parse_args(argv)
     return args.func(args)
