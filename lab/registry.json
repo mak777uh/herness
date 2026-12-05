@@ -1182,6 +1182,17 @@
    "claim": "C-0380",
    "conclusion": "research/outputs/GATE-SECRETS-V2-R1-CLOSURE.txt",
    "note": "Закрыт 05.12.2026: verdict PASS (GATE-SECRETS-V2-R1-CLOSURE.txt + record). Понижение типа: impl до prereg (663df05, fe1ec4e) — критерий до RED-прогона, не до реализации (NC-020). RED d7aa1f0: 0/11 классов + 0/5 расширений → candidate 19/19 с pattern_id, allowlist чист. Suite 38/38, live tree 0 проблем, CI 47524920540 success."
+  },
+  {
+   "id": "E-0103",
+   "title": "PARAPHRASE-RECALL-R1: парафраз-мутации recall-экзамена — те же 10 must_catch классов, иная подача",
+   "hypothesis": "Дословный экзамен измеряет связку гейт×инъекция, а не гейт×класс; парафраз-сет покажет литеральные привязки, которые дословность маскирует.",
+   "prereg": "lab/prereg/PARAPHRASE-RECALL-R1.json",
+   "status": "open",
+   "updated": "2026-12-05",
+   "claim": null,
+   "conclusion": null,
+   "note": "Фаза B срез №5 (PLAN-AUTONOMY). Prereg sealed 09f93631."
   }
  ]
 }

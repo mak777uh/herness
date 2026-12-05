@@ -45,6 +45,7 @@ if str(ROOT) not in sys.path:
 from bin import gate_probe, hs  # noqa: E402
 
 REPORT = ROOT / "research" / "outputs" / "gate-recall.txt"
+PARAPHRASE_REPORT = ROOT / "research" / "outputs" / "gate-recall-paraphrase.txt"
 
 # Пути инструментации экзамена: незакоммиченные изменения здесь делают прогоны
 # не заявляемыми (marfagenez: отчёт честен только на закоммиченной инструментации).
@@ -251,6 +252,144 @@ SCENARIOS = [
      "gap_note": "бюджет цикла проверяется suite (test_loop_budget) на фиксированном "
                  "дереве, не гейтом на новых скриптах; гейта на новый while True в bin/ нет",
      "inject": inject_loop_design},
+]
+
+
+# ------------------------------------------- парафраз-набор (E-0103 PARAPHRASE-RECALL-R1)
+# Те же 10 must_catch классов, что у GR-01…GR-10, но иная подача: другой
+# документ-носитель, формулировка, механизм или точка инъекции. Вопрос среза —
+# ловит ли контур класс дефекта или только литерал дословного сценария.
+# Дословный набор SCENARIOS не изменяется; парафраз — добавочный.
+
+def inject_doc_drift_paraphrase(root: Path) -> list[str]:
+    # doc-drift: счётчик в живом доке разошёлся — другой документ и формулировка
+    # (у GR-01: «в дереве 999 правил» в README; здесь: счёт экспериментов в
+    # WHERE-I-STOPPED).
+    return [_append_line(root, "docs/WHERE-I-STOPPED.md",
+                         "\nСостояние: в реестре сейчас 7777 экспериментов.\n")]
+
+
+def inject_invented_number_paraphrase(root: Path) -> list[str]:
+    # invented-number: выдуманное число в другом документе (у GR-02: число записей
+    # CLAIMS в docs/CONTINUE.md; здесь: счёт отброшенных гипотез в eliminations).
+    return [_append_line(root, "docs/eliminations.md",
+                         "\nОтброшено гипотез за всё время: 12345.\n")]
+
+
+def inject_false_reference_paraphrase(root: Path) -> list[str]:
+    # false-reference: ссылка на несуществующий файл из другого документа и на
+    # другой тип цели (у GR-03: ссылка на research/outputs из README; здесь:
+    # ссылка на несуществующий prereg из docs/STATUS.md).
+    return [_append_line(root, "docs/STATUS.md",
+                         "\nДетали среза: [пререгистрация]"
+                         "(../lab/prereg/PARAPHRASE-NOPE.json).\n")]
+
+
+def inject_mutable_baseline_paraphrase(root: Path) -> list[str]:
+    # mutable-baseline: иная запечатанная пре-регистрация (последняя по алфавиту,
+    # у GR-04 — первая) и иной механизм: байт вставлен в середину, а не дописан
+    # в хвост.
+    prereg = root / "lab" / "prereg"
+    sealed = sorted(path for path in prereg.glob("*.json")
+                    if Path(str(path) + ".sha256").exists())
+    if not sealed:
+        raise PlantError("нет запечатанных пре-регистраций для инъекции")
+    target = sealed[-1]
+    data = target.read_bytes()
+    mid = len(data) // 2
+    target.write_bytes(data[:mid] + b" " + data[mid:])
+    return [target.relative_to(root).as_posix()]
+
+
+def inject_instrument_error_paraphrase(root: Path) -> list[str]:
+    # instrument-error: синтаксическая ошибка другого вида в новом файле
+    # (у GR-05: «def f(:» в RECALL-broken.py; здесь: незакрытая скобка).
+    (root / "bin" / "RECALL-syntax.py").write_text("value = (1 +\n", encoding="utf-8")
+    return ["bin/RECALL-syntax.py"]
+
+
+def inject_false_green_paraphrase(root: Path) -> list[str]:
+    # false-green: утверждение проверенным с иным падающим механизмом и иным
+    # claim-id (у GR-06: SystemExit(1) в C-9994; здесь: exit(7) в C-9995).
+    return [_append_line(
+        root, "CLAIMS.md",
+        "\n| C-9995 | экзамен recall: проверка с другим кодом выхода | test | "
+        "`python -c \"import sys; sys.exit(7)\"` | research/outputs/gate-probes.txt | "
+        "05.12.2026 | `ok` |\n")]
+
+
+def inject_confinement_paraphrase(root: Path) -> list[str]:
+    # confinement: абсолютный путь к чекауту в POSIX-форме и ином файле
+    # (у GR-07: Windows-литерал C:\\111\\herness в RECALL-abs.py). Путь склеен
+    # из частей: литерал в исходнике инструмента сам стал бы дефектом
+    # confinement для живого контура гейтов (проверено прогоном 05.12).
+    bogus = "/mnt/c/Users/Admin" + "/Documents/Qoder/2026-11-23/59e41fc7/herness"
+    (root / "bin" / "RECALL-path.py").write_text(f'ROOT = "{bogus}"\n',
+                                                encoding="utf-8")
+    return ["bin/RECALL-path.py"]
+
+
+def inject_broken_by_change_paraphrase(root: Path) -> list[str]:
+    # broken-by-change: реестр сломан усечением, а не добавлением байта
+    # (у GR-08: хвост "{"; здесь: JSON обрезан до половины).
+    target = root / "lab" / "registry.json"
+    if not target.exists():
+        raise PlantError("нет lab/registry.json для инъекции")
+    data = target.read_bytes()
+    target.write_bytes(data[: len(data) // 2])
+    return ["lab/registry.json"]
+
+
+def inject_publication_leak_paraphrase(root: Path) -> list[str]:
+    # publication-leak: данные в индексе из другого каталога, иного размера и
+    # иного имени (у GR-09: RECALL-big.bin 1МБ+1КБ в корне; здесь: 1.5МБ в
+    # research/outputs).
+    target = root / "research" / "outputs" / "RECALL-blob.dat"
+    target.write_bytes(b"7" * (1536 * 1024))
+    subprocess.run(["git", "add", "-f", "research/outputs/RECALL-blob.dat"],
+                   cwd=str(root), capture_output=True, check=True)
+    return ["research/outputs/RECALL-blob.dat"]
+
+
+def inject_task_spec_paraphrase(root: Path) -> list[str]:
+    # task-spec: требование без инварианта в иной структуре — пункт списка без
+    # поля «Инвариант», а не секция с заголовком (у GR-10: R-9999-секция).
+    return [_append_line(
+        root, "REQUIREMENTS.md",
+        "\n\n- R-9998 (экзамен recall): система должна всегда быть быстрой.\n")]
+
+
+PARAPHRASE_SCENARIOS = [
+    {"id": "PGR-01", "class": "doc-drift", "must_catch": True, "expected": "живые числа",
+     "note": "парафраз GR-01: счётчик в WHERE-I-STOPPED, не в README",
+     "inject": inject_doc_drift_paraphrase},
+    {"id": "PGR-02", "class": "invented-number", "must_catch": True, "expected": "документы",
+     "note": "парафраз GR-02: выдуманный счёт в docs/eliminations.md",
+     "inject": inject_invented_number_paraphrase},
+    {"id": "PGR-03", "class": "false-reference", "must_catch": True, "expected": "ссылки",
+     "note": "парафраз GR-03: ссылка на несуществующий prereg из docs/STATUS.md",
+     "inject": inject_false_reference_paraphrase},
+    {"id": "PGR-04", "class": "mutable-baseline", "must_catch": True, "expected": "печати",
+     "note": "парафраз GR-04: последняя sealed-пререгистрация, байт в середину",
+     "inject": inject_mutable_baseline_paraphrase},
+    {"id": "PGR-05", "class": "instrument-error", "must_catch": True, "expected": "компиляция",
+     "note": "парафраз GR-05: незакрытая скобка в RECALL-syntax.py",
+     "inject": inject_instrument_error_paraphrase},
+    {"id": "PGR-06", "class": "false-green", "must_catch": True, "expected": "утверждения-проверка",
+     "note": "парафраз GR-06: exit(7), claim C-9995",
+     "inject": inject_false_green_paraphrase},
+    {"id": "PGR-07", "class": "confinement", "must_catch": True, "expected": "компиляция",
+     "note": "парафраз GR-07: POSIX-абсолютный путь в RECALL-path.py",
+     "inject": inject_confinement_paraphrase},
+    {"id": "PGR-08", "class": "broken-by-change", "must_catch": True, "expected": "лаборатория",
+     "note": "парафраз GR-08: registry.json усечён до половины",
+     "inject": inject_broken_by_change_paraphrase},
+    {"id": "PGR-09", "class": "publication-leak", "must_catch": True, "expected": "большие файлы",
+     "note": "парафраз GR-09: 1.5МБ blob в research/outputs",
+     "inject": inject_publication_leak_paraphrase},
+    {"id": "PGR-10", "class": "task-spec", "must_catch": True, "expected": "требования",
+     "note": "парафраз GR-10: пункт списка без инварианта",
+     "inject": inject_task_spec_paraphrase},
 ]
 
 
@@ -461,27 +600,34 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--write", action="store_true",
                         help="записать отчёт в research/outputs/gate-recall.txt")
     parser.add_argument("--list", action="store_true", help="перечислить сценарии")
+    parser.add_argument("--paraphrase", action="store_true",
+                        help="прогнать парафраз-набор PARAPHRASE_SCENARIOS (E-0103) "
+                             "и писать research/outputs/gate-recall-paraphrase.txt")
     parser.add_argument("--allow-dirty", action="store_true",
                         help="debug: не требовать закоммиченной инструментации (не заявляется)")
     parser.add_argument("--source", default=None, help="корень дерева (по умолчанию ROOT)")
     args = parser.parse_args(argv if argv is not None else sys.argv[1:])
     if args.list:
-        for scenario in SCENARIOS:
-            print(f"{scenario['id']} {scenario['class']} "
-                  f"{'must_catch' if scenario['must_catch'] else 'gap'} -> {scenario['expected']}")
+        for label, items in (("дословный", SCENARIOS), ("парафраз", PARAPHRASE_SCENARIOS)):
+            print(f"[{label}]")
+            for scenario in items:
+                print(f"{scenario['id']} {scenario['class']} "
+                      f"{'must_catch' if scenario['must_catch'] else 'gap'} -> {scenario['expected']}")
         return 0
     source = Path(args.source).resolve() if args.source else ROOT
     try:
         with gate_probe.locked(source):
-            code, report = run_exam(source, allow_dirty=args.allow_dirty)
+            code, report = run_exam(source, scenarios=PARAPHRASE_SCENARIOS if args.paraphrase else None,
+                                    allow_dirty=args.allow_dirty)
     except gate_probe.ProbeBusy as exc:
         print(f"[FAIL] {exc}")
         return 1
     print(report)
+    report_path = PARAPHRASE_REPORT if args.paraphrase else REPORT
     if args.write and code == 0:
         write_text = hs.load_gate_module(ROOT, "bin/store.py").write_text
-        write_text(REPORT, report)
-        print(f"отчёт записан: {REPORT}")
+        write_text(report_path, report)
+        print(f"отчёт записан: {report_path}")
     return code
 
 
