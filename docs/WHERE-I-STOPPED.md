@@ -1,5 +1,38 @@
 # ГДЕ ОСТАНОВИЛСЯ — 26.11.2026 (rolling-карта смены)
 
+> **Закрытие 06.12.2026, RULE-GENESIS-R1 (E-0119 → closed, claim C-0388).**
+> Фаза C №12 PLAN-AUTONOMY — последний срез фазы C; спека восстановлена
+> из модели (TASKS.md п.12: генезис правил — реактивные/конструктивные,
+> трассировка к живой F-XXXX или вывод из объявленной функции ячейки).
+> Baseline 02a02bc: 23 правила policy.json + 12 кодов отказа core-rs
+> (S1_SCHEMA, S5_POLICY_DRIFT, S6_CLOSURE_BREACH, S10_NOT_FOUND,
+> S11_NOT_REGULAR, S12_ENCODING, S13_TOOL_INACTIVE, S14_ALREADY_EXISTS,
+> K4_RESOURCE_LIMIT, K6_DATA_CLASS_UNKNOWN, K6_SECRET_EGRESS,
+> K11_ADMISSION_REQUIRED) = 35 субъектов, разметка генезиса 0. Прогноз
+> prereg (печать a633f3a9, schema 2, до кода) зафиксирован ДО прогона:
+> правила 0/23 реактивных, коды 2/10 (S14/S6 → F-0083: запись по
+> симлинку наружу и молчаливая перезапись, fix 96470e9) — и
+> подтвердился ровно (доли 0.00/0.17). RED TOOL-ABSENT (артефакт
+> RULE-GENESIS-R1-RED.txt, печать 29ca8f85): candidate-suite 0/12 на
+> git-archive-снапшоте 02a02bc; первая печать f2c46b3e аннулирована
+> перепечаткой до первого коммита (баг mkdir в make_root —
+> FileExistsError на проверке 1). Реализация 940cc7a: манифест
+> lab/rule-genesis.jsonl (35 строк), прибор bin/rule_genesis.py
+> (правила — id из policy.json fail-closed; коды — сырой регэксп вне
+> тест-регионов, конвенции импортируются из write_closure; реактивный
+> исток валидируется живым F-случаем lab/failures; конструктивный с
+> F-origin краснит), гейт «генезис правил» (контур A, 41-й,
+> git/∀/FAIL), regen матрицы областей (41), suite
+> tests/test_rule_genesis.py 12/12 POSIX+Windows, манифест 106→107
+> Python, registry E-0119. Инциденты GREEN (все до коммита): подстрока
+> F-случая в suite (родительный падеж), мутант проверки 12 — дубликат
+> маскировал origin-валидацию, переделан в замену строки; RED после
+> фиксов побайтово идентичен запечатанному. CI candidate 940cc7a
+> success с первого раза (run 47574420185). Метрики живых
+> срабатываний («мёртвая толщина», «живой отказ») не измеряются —
+> runs/** untracked, открытый вопрос владельцу. Фаза C закрыта — далее
+> волны D–L PLAN-AUTONOMY (docs/PLAN-AUTONOMY.md).
+
 > **Закрытие 05.12.2026, WRITE-CLOSURE-R1 (E-0118 → closed, claim C-0387).**
 > Фаза C №11 PLAN-AUTONOMY; спека утеряна — скоуп восстановлен из кода/recon:
 > closure_probe (E-0114) судит write-маркеры только в телах tool-функций

@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/RULE-GENESIS-R1-CLOSURE.txt",
+ "claim": "C-0388",
+ "experiment": "E-0119",
+ "commit": "940cc7a83a11d623906243d38b671424e8ba7bb5",
+ "generated_at": "2026-12-05T22:14:00Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.14.4",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0"
+ },
+ "controls": {
+  "claims_total": 381,
+  "prereg_total": 108,
+  "seals_total": 108,
+  "manifest_python": 107,
+  "manifest_rust": 4,
+  "experiments_registered": 119
+ },
+ "record_sha256": "sha256:b2f9c7d44fef8a48ed5aae9a1d7e136b0eceea879c562181baa7dff3eccad627"
+}
