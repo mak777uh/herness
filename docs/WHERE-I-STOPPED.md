@@ -1,5 +1,43 @@
 # ГДЕ ОСТАНОВИЛСЯ — 26.11.2026 (rolling-карта смены)
 
+> **Закрытие 05.12.2026, BRIDGE-POLICY-R1 (E-0117 → closed, claim C-0386).**
+> Фаза C №10 PLAN-AUTONOMY; спека утеряна с агентом-2 — скоуп восстановлен из
+> кода/recon (policy.json net-правила, loopmod.rs/main.rs default-копии,
+> check_net_policy.py константа BRIDGE, фикстуры/черновики карточек,
+> make_initramfs resolv.conf). Слепая зона соответствия копий адреса моста
+> политике (класс E-0115/E-0116): политика разрешает ровно один net-адрес
+> (мост net:10.0.2.2:8790), но адрес размножен по дереву (8 production
+> файлов), restrict-гость 10.0.2.15 и nameserver 10.0.2.3 (DNS-резолвер
+> initramfs) в коде политикой не разрешены; паритет судит только карточку
+> head. Recon: первый срез (2793) с pathspec bin+core-rs дал 11; полный
+> pathspec — 14 асимметрий baseline (10 копий 10.0.2.2 + 4 адреса вне
+> политики), учёт 0. Prereg sealed 69c65717 (schema 2, до кода; первая
+> печать 08903656 аннулирована перепечаткой до первого коммита среза —
+> честный счёт 14/20, domain: git по словарю матрицы областей). RED
+> TOOL-ABSENT (артефакт, печать 74487102): candidate-suite 0/10 на
+> git-archive-снапшоте 87baf40 (первый прогон 1/10 — подстрока «policy» в
+> TOOL-ABSENT сообщении, проверка уточнена до «policy.json», переснято
+> начисто). Реализация 321c9e8 (+13 файлов): манифест
+> lab/bridge-policy.jsonl (20 строк {key, kind, reason, date}: 14 baseline
+> + 6 самоупоминаний прибора/гейта/suite), прибор bin/bridge_policy.py
+> (семейство и разрешения выводятся из policy.json, поверхность .py/.rs
+> вне docs/runs/research/evidence/сборок/policy.json, assert-строки
+> исключены, адреса вне /24-семейства вне домена, ключ «relpath|host»,
+> fail-closed в обе стороны, --root/--manifest), гейт «политика моста»
+> (контур A, 39-й гейт, git/∀/FAIL), regen матрицы областей (39), suite
+> tests/test_bridge_policy.py 10/10 POSIX+Windows (контракт custom-main
+> применён с первого коммита), манифест 104→105 Python, registry E-0117.
+> CI candidate 321c9e8 success с первого раза (run 47561278594).
+> Gates auto Windows-питон 37/39 оценено 0 FAIL (N/A 2). Closure
+> BRIDGE-POLICY-R1-CLOSURE.txt (PASS + ГРАНИЦА: копии и нелегализованные
+> адреса легализованы, не устранены; консолидация, разрешение
+> 10.0.2.15/10.0.2.3, restrict-этап 1.3 — решения владельца; прибор судит
+> учёт в git-дереве, не исполнение сети; манифест не запечатан) + claim
+> C-0386. Числа: claims 379, experiments 117 (открытых 0), prereg 106,
+> gates 39, probes 35, manifest 105 Python + 4 Rust. Residual: C-0358
+> netns (non-blocking), N/A не PASS. Следующий срез: фаза C №11–12
+> (WRITE-CLOSURE-R1, RULE-GENESIS-R1), затем волны D–L по PLAN-AUTONOMY.
+
 > **Закрытие 05.12.2026, JOURNAL-TYPED-R1 (E-0116 → closed, claim C-0385).**
 > Фаза C №9 PLAN-AUTONOMY; спека утеряна с агентом-2 — скоуп восстановлен из
 > кода/recon (core/journal.py писатель, journal_event.py TYPES, registry_state

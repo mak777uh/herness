@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/BRIDGE-POLICY-R1-CLOSURE.txt",
+ "claim": "C-0386",
+ "experiment": "E-0117",
+ "commit": "321c9e8e5c0c7ecd76227b185419d9093324c75b",
+ "generated_at": "2026-12-05T19:49:46Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.14.4",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0"
+ },
+ "controls": {
+  "claims_total": 379,
+  "prereg_total": 106,
+  "seals_total": 106,
+  "manifest_python": 105,
+  "manifest_rust": 4,
+  "experiments_registered": 117
+ },
+ "record_sha256": "sha256:5f850bbb5cf7c1993e1dd6d0cb365dabbd6c0ea9b70b50b945ceab0d175500ae"
+}

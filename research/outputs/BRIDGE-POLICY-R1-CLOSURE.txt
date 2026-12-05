@@ -1,0 +1,119 @@
+BRIDGE-POLICY-R1 — ЗАКРЫТИЕ (E-0117, claim C-0386)
+Дата: 2026-12-05. Prereg: lab/prereg/BRIDGE-POLICY-R1.json (schema 2, печать
+69c65717b86ba758…, снята до кода; первая печать 08903656… аннулирована
+перепечаткой до первого коммита среза — см. POST-RED РАСКРЫТИЕ). Baseline:
+87baf40. Candidate: 321c9e8.
+
+ЧТО СДЕЛАНО
+- Recon до запечатывания prereg (независимые команды, не прибором):
+  политика lab/tools/policy.json разрешает ровно один net-адрес — мост
+  net:10.0.2.2:8790 (net-allow-bridge, netprobe-allow; запреты
+  netprobe-deny-other net:!10.0.2.2:8790, net-deny-fs); адрес размножен
+  копиями по дереву: core-rs/src/loopmod.rs (default env-фолбэком в
+  net-контуре ~407 и journal-контуре ~1335, hard-coded «10.0.2.2:8790» в
+  tool_netprobe ~438; assert-строки ~2309/~2366-2367/~2383 — тестовая
+  поверхность), core-rs/src/main.rs (default ~1076 + комменты ADR-0046
+  ~726, ~1068-1069), bin/check_net_policy.py (константа BRIDGE ~23),
+  bin/build_registry.py (~122, ~127), bin/check_policy_parity.py (~38,
+  ~165, ~179, ~181), bin/contract.py (~173, ~187), bin/make_initramfs.py
+  (~68), bin/policy_diff.py (~103); restrict-гость 10.0.2.15 в
+  bin/make_initramfs.py, core-rs/src/loopmod.rs, core-rs/src/main.rs —
+  политикой не разрешён; nameserver 10.0.2.3 в resolv.conf-фикстуре
+  bin/make_initramfs.py (~61) — DNS-резолвер гостя на адресе семейства,
+  политикой не разрешён. Полный baseline: 10 копий 10.0.2.2 + 4 адреса
+  вне политики = 14 асимметрий, учёт 0. Класс — тот же, что E-0115/E-0116:
+  закрыто дисциплиной, не прибором. Паритет check_policy_parity.py судит
+  только карточку head; карточек net/netprobe в lab/tools/cards/ нет.
+- RED (BRIDGE-POLICY-R1-RED.txt, печать 744871020e123ad7…): TOOL-ABSENT —
+  candidate-suite 0/10 на git-archive-снапшоте 87baf40, разведка
+  зафиксировала 14 неучтённых асимметрий baseline. Снято до правки кода.
+- Реализация (candidate 321c9e8): манифест lab/bridge-policy.jsonl —
+  20 строк {key, kind, reason, date} (14 baseline + 6 самоупоминаний
+  прибора/гейта/suite); прибор bin/bridge_policy.py (источники: net-правила
+  policy.json — единственный источник семейства и разрешений; поверхность
+  .py/.rs вне docs/, runs/, research/, evidence/, сборок и самого
+  policy.json; assert-строки исключены; адреса вне /24-семейства моста
+  вне домена; ключ = пара (relpath, host); fail-closed в обе стороны:
+  нелегализованная находка, устаревшая/битая/дублирующая строка,
+  неизвестный kind, нет манифеста, нет policy.json или net-правил,
+  пустая поверхность; счётчики печатаются явно; --root/--manifest для
+  мутантов); гейт «политика моста» в bin/hs.py (контур A, после
+  «типизации журнала», 39-й гейт, domain git/quantifier ∀/empty FAIL,
+  load_gate_module); regen матрицы областей
+  (research/instrument-domains.json + docs/VERIFICATION-METHODS.md,
+  39 гейтов); suite tests/test_bridge_policy.py 10 проверок;
+  tests/test-manifest.json +1 (minimum_checks 10, манифест 104→105
+  Python); registry E-0117 open.
+
+ВЕРИФИКАЦИЯ (на candidate 321c9e8)
+- Suite: 10/10 POSIX (python3) и 10/10 Windows (miniconda 3.13).
+  Классы мутантов по одному: нелегализованная копия rc=1, устаревшая
+  строка rc=1, битая строка rc=1, неизвестный kind rc=1, дублирующая
+  строка rc=1, нет манифеста rc=1, нет policy.json rc=1, новая копия
+  адреса без строки rc=1; негативные контроли: чистое мини-дерево rc=0
+  (3 находки = 3 строки), assert-строка с адресом семейства и loopback
+  127.0.0.1 вне домена — не требуют строки. Контракт custom-main:
+  [ok]/[FAIL]-маркеры + «итог: N/M» (урок E-0116 применён, manifest
+  --run --only: 10/10 checks).
+- Живой прогон: rc=0 — разрешённых net-хостов 1, семейств 1, файлов
+  поверхности 687, находок 20, строк манифеста 20 (20:20).
+- Gates --profile auto, канонический Windows-питон: 37/39 оценено,
+  0 FAIL, N/A 2 (журналы, индекс прогонов); новый гейт «политика
+  моста»: 0 проблем.
+- prereg check: 106/106, [FAIL] нет. Манифест: 105 Python + 4 Rust.
+  live_numbers: 0 проблем (2 исправления README: 38→39 гейтов).
+- Фактический CI: candidate 321c9e8 — success (run 47561278594),
+  красного fix-коммита не потребовалось.
+
+POST-RED РАСКРЫТИЕ
+- Первый recon (2793) шёл с pathspec bin+core-rs и насчитал 11
+  асимметрий; полный pathspec и первый живой прогон прибора нашли
+  14 baseline (добавлены фикстуры tests/test_card_atoms.py,
+  tests/test_r8_repros.py и nameserver 10.0.2.3 в bin/make_initramfs.py)
+  плюс 6 самоупоминаний прибора/гейта/suite — живое дерево 20.
+  Prereg перепечатан с честным счётом (14 baseline / 20 живых) ДО
+  первого коммита среза: коммитов среза до этого не было, suite-прогоны
+  RED (0/10 TOOL-ABSENT) не менялись; первая печать prereg (08903656…)
+  и первая печать RED-артефакта (e15dc595…) аннулированы перепечатками.
+- Domain прибора объявлен git (словарь instrument_domains:
+  git|fs|registry|self-traces): множество предметов — вхождения
+  адресов в git-дереве; первый вариант prereg писал domain: net — вне
+  словаря матрицы областей, исправлено до запечатывания.
+- Первый прогон RED (2795) дал 1/10: проверка «отсутствие policy.json
+  краснит» ложно зелёная из-за подстроки «policy» в сообщении
+  TOOL-ABSENT; проверка уточнена до «policy.json», RED переснят
+  начисто (2796): 0/10.
+- Инструмент bin/bridge_policy.py после GREEN-прогона не менялся.
+
+ЧИСЛА ДЕРЕВА (на closure-коммите)
+claims 379 (с C-0386), experiments 117 (E-0117 closed), prereg 106,
+гейтов 39, probes 35, манифест 105 Python + 4 Rust; печати и
+claims_audit — по факту seal verify-all и coverage на этом коммите.
+
+Вердикт: PASS
+
+ГРАНИЦА: ЧТО ЭТО НЕ ДЕЛАЕТ
+- Копии адреса и нелегализованные адреса не устранены, а легализованы:
+  правдивость reason не судится, только наличие, класс и соответствие
+  живой находке; консолидация копий в единый конфиг-модуль, разрешение
+  restrict-гостя 10.0.2.15 и DNS-резолвера 10.0.2.3 политикой, активация
+  restrict-режима (этап 1.3) — отдельные решения владельца.
+- Политика не менялась: policy.json (net-allow-bridge/netprobe-allow,
+  запреты) остаётся как есть; прибор судит соответствие копий политике,
+  не саму политику.
+- Поведение сети на прогоне не проверяется: исполнение держат гейты
+  политики (gate_policy_parity, gate_policy_hygiene), netns-джобы CI
+  и residual C-0358; прибор судит учёт копий в git-дереве.
+- Проза docs/ и свидетельства research/, evidence/ вне поверхности:
+  прибор судит production-код и фикстуры (.py/.rs), не документацию;
+  адреса вне /24-семейства моста (loopback 127.0.0.1, внешние) вне
+  домена прибора.
+- Карточки net/netprobe в lab/tools/cards/: прибор судит код и
+  policy.json, не карточки; паритет судит карточку head.
+- Учёт парами (kind, «relpath|host»): строки не индивидуализируются
+  по номерам строк (ключ стабилен к сдвигу строк — это желаемое
+  поведение); манифест не запечатан — живые данные, целостность держит
+  гейт; новая копия или адрес без строки краснит, но появление копии
+  само по себе не блокируется — блокируется молчание о ней.
+- Полный CI-PASS не заявлен (residual C-0358 netns, non-blocking шаг
+  CI); N/A не PASS.
