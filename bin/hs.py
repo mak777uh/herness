@@ -2184,6 +2184,25 @@ def gate_runs_index(root: Path) -> list[str]:
         or ["индекс прогонов не сходится"]
 
 
+def gate_allowlist(root: Path) -> list[str]:
+    """Allowlist-манифест секретов (E-0104 ALLOWLIST-AUTOMATION-R1): слепой квадрант
+    T-034 №1 перестаёт быть безусловным. Каждое подавленное allowlist-ом совпадение
+    (tests/, lab/fixtures/, hn-корпус) обязано иметь строку-легализацию {path,
+    pattern_id, reason, date} в lab/secrets-allowlist.jsonl; каждая строка обязана
+    соответствовать живому подавлению. Fail-closed в обе стороны: нелегализованный
+    секрет в tests/ краснит; устаревшая/битая/внезонная строка краснит; нет
+    манифеста — провал. Зоны и паттерны — из SECRET_ALLOWLIST/SECRET_PATTERNS этого
+    файла (единственный источник, без второй копии списка).
+    Область прибора (J-01/ADR-0063): domain: fs; quantifier: ∀; empty: N/A
+    (0 подавлений и пустой манифест печатаются явно как 0/0, не вакуумный PASS).
+    """
+    try:
+        mod = load_gate_module(root, "bin/allowlist_audit.py")
+    except Exception as exc:  # noqa: BLE001
+        return [f"аудит allowlist недоступен: {type(exc).__name__}: {exc}"]
+    return mod.problems(root)
+
+
 def gate_domains(root: Path) -> list[str]:
     """Области приборов: у каждого гейта объявлены domain:/quantifier:/empty: (J-01, ADR-0063).
 
@@ -2226,6 +2245,7 @@ def gate_circuits() -> tuple[list[tuple[str, object]], list[tuple[str, object]]]
                  ("глубины", gate_depths), ("решения", gate_adoptions),
                  ("ядро утверждений", gate_core_claims), ("рецензии", gate_reviews),
                  ("пре-регистрация", gate_prereg), ("лаборатория", gate_lab),
+                 ("allowlist", gate_allowlist),
                  ("печати", gate_seals), ("отсутствие", gate_absence),
                  ("покрытие", gate_coverage), ("большие файлы", gate_bigfiles),
                  ("индекс прогонов", gate_runs_index), ("документы", gate_docs),

@@ -1204,6 +1204,17 @@
    "claim": "C-0382",
    "conclusion": "research/outputs/CLOSURE-PROBE-R2-CLOSURE.txt",
    "note": "Закрыт 05.12.2026: suite 7/7 (M0-M6), живой прогон rc=0 покрытие 6/6 нарушений 0; RED зафиксировал fail-open старого прибора (M1/M2/M5 rc=0 при потере покрытия). Прибор остаётся периодическим, в selftest-манифест не входит."
+  },
+  {
+   "id": "E-0104",
+   "title": "ALLOWLIST-AUTOMATION-R1: слепой квадрант секретов становится учтённым — манифест легализаций lab/secrets-allowlist.jsonl + прибор bin/allowlist_audit.py + гейт allowlist",
+   "hypothesis": "Подавление секрет-паттерна в allowlist-зонах невидимо и бесплатно (T-034 №1: дисциплина вместо прибора); R1 требует взаимно-точного соответствия манифеста и живых подавлений, fail-closed в обе стороны.",
+   "prereg": "lab/prereg/ALLOWLIST-AUTOMATION-R1.json",
+   "status": "open",
+   "updated": "2026-12-05",
+   "claim": null,
+   "conclusion": null,
+   "note": "Фаза B №4 PLAN-AUTONOMY; скоуп восстановлен из кода/отчётов (T-021 §3, T-034 №1, T-037, recon 05.12: подавленных совпадений на дереве 1). Prereg sealed d57916f0; RED снят (1119799c)."
   }
  ]
 }

@@ -193,6 +193,13 @@
    "empty": "FAIL"
   },
   {
+   "name": "allowlist",
+   "circuit": "B",
+   "domain": "fs",
+   "quantifier": "∀",
+   "empty": "N/A"
+  },
+  {
    "name": "печати",
    "circuit": "B",
    "domain": "registry",

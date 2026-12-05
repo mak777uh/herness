@@ -620,6 +620,12 @@
    "path": "tests/test_closure_probe_r2.py",
    "runner": "custom-main",
    "minimum_checks": 7
+  },
+  {
+   "id": "test_allowlist_audit.py",
+   "path": "tests/test_allowlist_audit.py",
+   "runner": "custom-main",
+   "minimum_checks": 8
   }
  ],
  "rust": [
