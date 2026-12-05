@@ -1,14 +1,15 @@
 /**
- * journal.js — проверка кадров HSJ2 в плагине.
+ * journal.js — проверка кадров HSJ3 в плагине.
  *
  * Зачем. До этого плагин читал журнал как текст (latin1) и искал в нём `run/end`.
  * Такой журнал можно испортить или подделать одной правкой байтов, и ответ всё равно
  * прошёл бы: CRC кадра никто не сверял. Здесь кадр проверяется по той же раскладке,
  * что в `core-rs/src/journal.rs`:
  *
- *   файл:   "HSJ2" (4) + version u32 LE (4)
+ *   файл:   "HSJ3" (4) + version u32 LE (4)
  *   кадр:   len u32 | seq u64 | crc u32 | kind u8 | payload[len]
- *   crc  = первые 4 байта SHA-256 от len || seq || kind || payload (u32 LE)
+ *   crc  = первые 4 байта SHA-256 от len || seq || prev_crc || kind || payload (u32 LE)
+ *   prev_crc = crc-поле предыдущего кадра (4 байта как на проводе); у первой — 4 нуля
  *   kind = 1 (Data) | 2 (Commit)
  *
  * Правило: сомнение трактуется как «журнала нет». Пустой ответ даёт UNKNOWN
@@ -17,18 +18,19 @@
 
 import { createHash } from "node:crypto";
 
-export const MAGIC = "HSJ2";
-export const VERSION = 2;
+export const MAGIC = "HSJ3";
+export const VERSION = 3;
 export const FILE_HEADER = 8;
 export const RECORD_HEADER = 17;
 const KINDS = new Set([1, 2]);
 
-function crcOf(len, seqBig, kind, payload) {
+function crcOf(len, seqBig, prevCrc, kind, payload) {
   const head = Buffer.alloc(12);
   head.writeUInt32LE(len, 0);
   head.writeBigUInt64LE(seqBig, 4);
   const digest = createHash("sha256")
     .update(head)
+    .update(prevCrc)
     .update(Buffer.from([kind]))
     .update(payload)
     .digest();
@@ -55,6 +57,7 @@ export function verifyJournal(buffer) {
   const records = [];
   let pos = FILE_HEADER;
   let expected = 1;
+  let prevCrc = Buffer.alloc(4);
   while (pos < buffer.length) {
     if (buffer.length - pos < RECORD_HEADER) {
       return { ok: false, records, reason: `оборванный кадр: ${buffer.length - pos} байт вместо ${RECORD_HEADER}` };
@@ -74,7 +77,7 @@ export function verifyJournal(buffer) {
     if (seq !== expected) {
       return { ok: false, records, reason: `разрыв последовательности: ждали ${expected}, в кадре ${seq}` };
     }
-    const actual = crcOf(len, seqBig, kind, payload);
+    const actual = crcOf(len, seqBig, prevCrc, kind, payload);
     if (actual !== crc) {
       return {
         ok: false,
@@ -83,6 +86,7 @@ export function verifyJournal(buffer) {
       };
     }
     records.push({ seq, kind, payload });
+    prevCrc = buffer.subarray(pos + 12, pos + 16);
     expected += 1;
     pos += RECORD_HEADER + len;
   }

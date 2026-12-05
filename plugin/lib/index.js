@@ -93,7 +93,7 @@ export function answerFromJournal(journalPath, task = "", startedAt = 0) {
   } catch {
     return "";
   }
-  // F-ROOM-4: журнал читается не «как текст», а как кадры HSJ2. Пока CRC не сходится,
+  // F-ROOM-4: журнал читается не «как текст», а как кадры HSJ3. Пока CRC не сходится,
   // ответа нет: подделанный или испорченный кадр иначе прошёл бы как обычная строка.
   const checked = verifyJournal(buffer);
   if (!checked.ok) {

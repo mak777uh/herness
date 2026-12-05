@@ -99,8 +99,10 @@ def _():
 
 @case("exact-utf8-direct-callers")
 def _():
-    clean = data_journal(LINES)
-    damaged = clean + hsj2.frame(8, hsj2.DATA, b"step 2\xff")
+    damaged = hsj2.journal(
+        [(hsj2.DATA, line) for line in LINES]
+        + [(hsj2.COMMIT, b""), (hsj2.DATA, b"step 2\xff")]
+    )
     records, tail, problems = accept.parse_journal(damaged)
     assert tail > 0 and problems, (tail, problems)
     assert any("invalid UTF-8" in problem for problem in problems), problems

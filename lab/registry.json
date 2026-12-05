@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "updated_at": "2026-12-03",
+ "updated_at": "2026-12-05",
  "program": {
   "name": "herness",
   "phase": "M0: прибор собран, внешних задач нет; идёт проверка предпосылки ядра",
@@ -1132,6 +1132,17 @@
    "claim": "C-0378",
    "conclusion": "research/outputs/PUBLISHED-SCAN-R1-CLOSURE.txt",
    "note": "PASS: канонический RED на снапшоте bfe67c4 — baseline gate_secrets 0 находок в runs/ при tracked-ключе (5055 tracked-файлов, слепота published-поверхности; J05-PUBLISHED-RED.txt), candidate tracked_scan 1/1; suite tests/test_published_scan.py 11/11 (баг прибора «scanned не инкрементируется» найден suite-проверкой и починен); посадки 3/3 + база 0 (tracked в runs/ → 1/1; дедуп docs/ → ровно 1; git сломан → fail-closed) + отрицательные контроли 2/2 (untracked вне скана; parts/ skipped_parts, не красит); gates «секреты ok», manifest 99+4, печати 102/0, домены 35/35. NC-023: parts/ вне сканера (оба прохода), скан published-поверхности не история git. Граница: untracked и >1МБ/не-текстовые пропущены со счётчиками; na (нет .git) — не PASS; полный CI-PASS не заявлен (residual C-0358)."
+  },
+  {
+   "id": "E-0110",
+   "title": "HSJ3-CHAIN-R1: digest-цепочка журнала комнаты — crc записи покрывает prev_crc предыдущей; rollback/recompute-forgery обнаруживаются парсером без внешнего якоря",
+   "hypothesis": "Если crc = sha256(len_le ++ seq_le ++ prev_crc ++ kind ++ payload), то перестановка/удаление/дописывание записи ломает CRC всех последующих (каскад), подмена payload с пересчётом только своего CRC не проходит, и walk() в Rust и parse_journal в Python отвергают одни и те же байты на замороженном кросс-векторе journal_frame_v3.json.",
+   "prereg": "lab/prereg/HSJ3-CHAIN-R1.json",
+   "status": "open",
+   "updated": "2026-12-05",
+   "claim": null,
+   "conclusion": null,
+   "note": "Реализация влита коммитом b85de20 (accept.py, hsj2.py, journal.rs, вектор journal_frame.json, suite). RED-базис до реализации: T-005 агента-2 (forged.bin и rollback.bin принимались parse_journal, corrupt.bin отвергнут). Печать prereg: sidecar sha256 (T-007). Статус open: CI run 47503202598 на b85de20 — FAILURE; регрессии миграции HSJ3 закрываются отдельными срезами (plugin/lib/journal.js → HSJ3, W03 sealed baseline accept.py, test_host_journal_accept_review3 utf8-case); experiment не закрывается до зелёного CI и conclusion-файла."
   }
  ]
 }
