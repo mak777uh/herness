@@ -1,0 +1,70 @@
+{
+ "id": "E-0111",
+ "title": "HSJ3-ACCEPT-BASELINE-R1: sealed hash-carrier для разрешённого изменения bin/accept.py (K-01 HSJ3-CHAIN-R1 + K02-HEAD-R1 chain_head)",
+ "date": "2026-12-05",
+ "baseline_commit": "b85de20f7dad75f9bab11c3acf8810cddbd35a78",
+ "baseline_head": "b85de20f7dad75f9bab11c3acf8810cddbd35a78",
+ "status": "open",
+ "schema": 2,
+ "question": "Как зафиксировать разрешённый новый baseline bin/accept.py после K-01 HSJ3-CHAIN-R1 (prev_crc-цепочка) и K02-HEAD-R1 (экспорт chain_head), не переписывая sealed W03-LIFECYCLE-R1-REVIEW3 baseline_sha256?",
+ "hypothesis": "Отдельный sealed hash-carrier prereg с baseline_sha256[\"bin/accept.py\"] = фактическому SHA-256 checkout-байтов даст W03 Review3 R09 точку successor-сверки, сохранив исходный sealed baseline нетронутым.",
+ "criterion": "PASS только если SHA-256 байтов bin/accept.py в checkout равен 90807a4e0242251dd16b225319ced6e2233d450864ff6728a3d7ff97e13dcc2c, sealed W03 prereg/correction файлы не изменены и не перепечатаны, production-семантика accept.check не ослаблена, а W03 Review3 остаётся 9/9 после instrument-сверки successor. Любое расхождение хеша, печати или числа controls означает RED.",
+ "arms": [
+  "baseline b85de20 + worktree: W03 R09 даёт 8/9 — исторический accept.py hash 83983535… отличается от фактического",
+  "candidate: sealed carrier E-0111 несёт разрешённый hash; successor-correction E-0112 авторизует ровно bin/accept.py",
+  "real integration: W03 Review3 9/9 Windows/POSIX, W18 14/14, seal verify-all, lab validate, gates auto"
+ ],
+ "sensitivity": "Разрешён ровно один successor — bin/accept.py. Все остальные protected artifacts (loopmod.rs, W03 prereg/correction файлы, vector) обязаны совпадать с исходным baseline. Подмена hash, изменение другого protected file или снижение числа controls = RED.",
+ "unit_of_analysis": "один protected artifact bin/accept.py после авторизованных изменений K-01/K02-HEAD",
+ "primary_metric": "W03 Review3 controls=9, failures=0; accept.py sha256=90807a4e…cc2c; source_prereg_changed=0; threshold_changed=0",
+ "test": "python tests/test_w03_lifecycle_review3.py; python tests/test_w18_clean_clone.py; python bin/seal.py verify-all; python bin/lab.py validate; python bin/hs.py gates auto",
+ "stopping_rule": "Не переписывать и не перепечатывать sealed W03-LIFECYCLE-R1-REVIEW3.json, W03-LIFECYCLE-R1-REVIEW3-BASELINE-CORRECTION.json, W03-REVIEW3-SUCCESSOR-BASELINE-R1.json и их sidecar; не расширять successor allowlist; не ослаблять checks. При любом расхождении hash/seal/9-9/W18 остановить closure как RED.",
+ "predecessor": "K-01 HSJ3-CHAIN-R1 (b85de20) изменил bin/accept.py: parse_journal перешёл на prev_crc-цепочку; K02-HEAD-R1 добавил JournalRecords.chain_head. Оба изменения авторизованы своими prereg (HSJ3-CHAIN-R1, K02-HEAD-R1), но W03 R09 защищает файл по историческому baseline.",
+ "refs_search": {
+  "command": "python bin/hs.py refs search \"W03 successor baseline accept.py authorized change\"",
+  "result": "NOT PROVIDED",
+  "exit_code": 2,
+  "detail": "справочника нет: refs sync (пусто ≠ успех)"
+ },
+ "baseline_sha256": {
+  "bin/accept.py": "90807a4e0242251dd16b225319ced6e2233d450864ff6728a3d7ff97e13dcc2c"
+ },
+ "baseline_red": {
+  "date": "2026-12-05",
+  "status": "RED",
+  "run": "CI 47503202598 на b85de20: test_w03_lifecycle_review3.py 8/9 — ('bin/accept.py', '83983535a3b579ae…', '1af04c87e19b4151…'); после T-028 (chain_head) фактический hash worktree — 90807a4e…"
+ },
+ "known_limits": [
+  "Хэш покрывает worktree-состояние bin/accept.py на 2026-12-05 включая незакоммиченный K02-HEAD-R1 chain_head; любое дальнейшее изменение accept.py до коммита требует пересчёта и перепечатки carrier",
+  "Carrier не закрывает эксперимент и не меняет W03 criteria; он только фиксирует разрешённый baseline",
+  "Полный CI-PASS не заявлен (residual C-0358)"
+ ],
+ "implementation_scope": [
+  "lab/prereg/HSJ3-ACCEPT-BASELINE-R1.json: этот carrier",
+  "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R2.json: successor-correction, ссылающийся на carrier",
+  "lab/registry.json: записи E-0111/E-0112",
+  "tests/test_w03_lifecycle_review3.py: R09 читает R2 successor для bin/accept.py (instrument, авторизован E-0112)"
+ ],
+ "success_criteria": {
+  "focused": "test_w03_lifecycle_review3.py 9/9 на Windows и POSIX",
+  "cascade": "test_w18_clean_clone.py 14/14",
+  "seals": "seal verify-all без проблем; lab validate «реестр связен»",
+  "regressions": "gates auto: секреты/утверждения/лаборатория без новых проблем"
+ },
+ "negative_controls": [
+  "изменение bin/accept.py после печати carrier ломает successor-сверку (hash mismatch → RED)",
+  "изменение любого другого protected artifact не покрыто successor и остаётся RED",
+  "подмена authorized_successor.sha256 в R2 противоречит carrier baseline_sha256 → assert",
+  "снятие/повреждение sidecar carrier → method_seal.verify fail"
+ ],
+ "stopping_rules": [
+  "Не редактировать sealed prereg W03-LIFECYCLE-R1-REVIEW3* и W03-REVIEW3-SUCCESSOR-BASELINE-R1*.",
+  "Не считать carrier разрешением на новые изменения accept.py — только на зафиксированный hash.",
+  "N/A/unknown не считаются PASS; CI-PASS не подменяется локальным."
+ ],
+ "not_claimed": [
+  "полный CI-PASS",
+  "отсутствие будущих изменений bin/accept.py",
+  "production-приёмка HSJ3 за пределами заявленных контролей"
+ ]
+}

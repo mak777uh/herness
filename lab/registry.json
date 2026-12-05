@@ -1143,6 +1143,28 @@
    "claim": null,
    "conclusion": null,
    "note": "Реализация влита коммитом b85de20 (accept.py, hsj2.py, journal.rs, вектор journal_frame.json, suite). RED-базис до реализации: T-005 агента-2 (forged.bin и rollback.bin принимались parse_journal, corrupt.bin отвергнут). Печать prereg: sidecar sha256 (T-007). Статус open: CI run 47503202598 на b85de20 — FAILURE; регрессии миграции HSJ3 закрываются отдельными срезами (plugin/lib/journal.js → HSJ3, W03 sealed baseline accept.py, test_host_journal_accept_review3 utf8-case); experiment не закрывается до зелёного CI и conclusion-файла."
+  },
+  {
+   "id": "E-0111",
+   "title": "HSJ3-ACCEPT-BASELINE-R1: sealed hash-carrier для разрешённого изменения bin/accept.py (K-01 HSJ3-CHAIN-R1 + K02-HEAD-R1 chain_head)",
+   "hypothesis": "Отдельный sealed hash-carrier prereg с baseline_sha256[\"bin/accept.py\"] = фактическому SHA-256 checkout-байтов даст W03 Review3 R09 точку successor-сверки, сохранив исходный sealed baseline нетронутым.",
+   "prereg": "lab/prereg/HSJ3-ACCEPT-BASELINE-R1.json",
+   "status": "open",
+   "updated": "2026-12-05",
+   "claim": null,
+   "conclusion": null,
+   "note": "Hash-carrier для W03 successor: accept.py изменён K-01 (b85de20, prev_crc-цепочка) и K02-HEAD-R1 (chain_head, T-028). Фактический hash 90807a4e…cc2c. Статус open до зелёного W03/W18 прогона."
+  },
+  {
+   "id": "E-0112",
+   "title": "W03-REVIEW3-SUCCESSOR-BASELINE-R2: sealed successor для разрешённого изменения bin/accept.py",
+   "hypothesis": "R09, читающий sealed E-0112 successor только для bin/accept.py по образцу E-0091/loopmod.rs, сохранит 9/9 controls: все прежние protected artifacts проверяются по исходному baseline, а accept.py — по sealed carrier hash.",
+   "prereg": "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R2.json",
+   "status": "open",
+   "updated": "2026-12-05",
+   "claim": null,
+   "conclusion": null,
+   "note": "Successor-correction по прецеденту E-0091: authorized_successor → E-0111 carrier, path bin/accept.py, sha256 90807a4e…cc2c. Instrument-правка R09 авторизована этим prereg. Статус open до 9/9 + W18 14/14."
   }
  ]
 }

@@ -190,11 +190,29 @@ def _():
         actual = hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
         assert actual == expected, (name, expected, actual)
 
+    # E-0112 разрешает successor только для bin/accept.py и только из sealed E-0111.
+    # Loopmod successor E-0091 выше продолжает действовать без изменений.
+    successor2_correction_path = ROOT / "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R2.json"
+    successor2_correction = json.loads(successor2_correction_path.read_text(encoding="utf-8"))
+    successor2_path = ROOT / successor2_correction["authorized_successor"]["prereg"]
+    sealed, message = method_seal.verify(successor2_path)
+    assert sealed, message
+    sealed, message = method_seal.verify(successor2_correction_path)
+    assert sealed, message
+    successor2 = json.loads(successor2_path.read_text(encoding="utf-8"))
+    accept_hash = successor2["baseline_sha256"]["bin/accept.py"]
+    assert accept_hash == successor2_correction["authorized_successor"]["sha256"]
+    for name, expected in successor2_correction["baseline_sha256"].items():
+        actual = hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
+        assert actual == expected, (name, expected, actual)
+
     baseline = dict(prereg["baseline_sha256"])
     baseline.update(correction["corrected_baseline_sha256"])
     for name, expected in baseline.items():
         if name == "core-rs/src/loopmod.rs":
             expected = successor_hash
+        if name == "bin/accept.py":
+            expected = accept_hash
         actual = hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
         assert actual == expected, (name, expected, actual)
 
