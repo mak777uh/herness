@@ -501,6 +501,12 @@
    "minimum_checks": 1
   },
   {
+   "id": "test_repo_digest.py",
+   "path": "tests/test_repo_digest.py",
+   "runner": "custom-main",
+   "minimum_checks": 6
+  },
+  {
    "id": "test_report.py",
    "path": "tests/test_report.py",
    "runner": "custom-main",

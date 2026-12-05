@@ -6,7 +6,6 @@ lifecycle, so removing its guard must produce both an empty helper and acceptanc
 
 from __future__ import annotations
 
-import hashlib
 import inspect
 import json
 import sys
@@ -15,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
-from bin import accept, seal as method_seal  # noqa: E402
+from bin import accept, repo_digest, seal as method_seal  # noqa: E402
 from test_accept import journal_bytes  # noqa: E402
 
 CASES: list[tuple[str, callable]] = []
@@ -187,7 +186,7 @@ def _():
     for name, expected in successor_correction["baseline_sha256"].items():
         if name == "tests/test_w03_lifecycle_review3.py":
             continue  # этот instrument меняется по E-0091; его baseline запечатан в prereg
-        actual = hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
+        actual = repo_digest.repo_file_digest(ROOT / name)
         assert actual == expected, (name, expected, actual)
 
     # E-0112 разрешает successor только для bin/accept.py и только из sealed E-0111.
@@ -203,7 +202,7 @@ def _():
     accept_hash = successor2["baseline_sha256"]["bin/accept.py"]
     assert accept_hash == successor2_correction["authorized_successor"]["sha256"]
     for name, expected in successor2_correction["baseline_sha256"].items():
-        actual = hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
+        actual = repo_digest.repo_file_digest(ROOT / name)
         assert actual == expected, (name, expected, actual)
 
     baseline = dict(prereg["baseline_sha256"])
@@ -213,7 +212,7 @@ def _():
             expected = successor_hash
         if name == "bin/accept.py":
             expected = accept_hash
-        actual = hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
+        actual = repo_digest.repo_file_digest(ROOT / name)
         assert actual == expected, (name, expected, actual)
 
 

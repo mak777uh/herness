@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 import subprocess
 import sys
@@ -14,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from bin import netns_candidate_probe as candidate  # noqa: E402
+from bin import netns_candidate_probe as candidate, repo_digest  # noqa: E402
 
 
 class Runner:
@@ -114,7 +113,7 @@ def manifest_workflow_and_frozen_production():
         "tests/test_bridge_net_namespace.py": "c8efc7e10d5587a8e9402c076014464818aab5596664cbc53b6329f6b5caa958",
     }
     for relative, expected in frozen.items():
-        assert hashlib.sha256((ROOT / relative).read_bytes()).hexdigest() == expected
+        assert repo_digest.repo_file_digest(ROOT / relative) == expected
 
 
 def main():

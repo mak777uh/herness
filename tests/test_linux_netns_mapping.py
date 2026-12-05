@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 import subprocess
 import sys
@@ -14,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from bin import netns_mapping_candidate_probe as candidate  # noqa: E402
+from bin import netns_mapping_candidate_probe as candidate, repo_digest  # noqa: E402
 
 
 class Runner:
@@ -115,10 +114,10 @@ def manifest_workflow_and_frozen_production():
         "bin/bridge.py": "e3762b0f989d902a211079012d02c4b9085a829b322f044e5db1dea6aed1865e",
         "tests/test_bridge_net_namespace.py": "c8efc7e10d5587a8e9402c076014464818aab5596664cbc53b6329f6b5caa958",
         "bin/netns_candidate_probe.py": "2cbeda0514f8f1b439196056d75bdeed9270e93989ad2a273ed05a65525a54a4",
-        "tests/test_linux_netns_propagation.py": "3f8a16a5942a07eb00d349849c504838ce8919908b03fcfd57e83b935dd347fc",
+        "tests/test_linux_netns_propagation.py": "dbb4190090728e02df1292926acf2bc8f1843288401f0d6b96f52913c486df39",
     }
     for relative, expected in frozen.items():
-        assert hashlib.sha256((ROOT / relative).read_bytes()).hexdigest() == expected
+        assert repo_digest.repo_file_digest(ROOT / relative) == expected
 
 
 def main():

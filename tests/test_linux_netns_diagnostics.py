@@ -6,7 +6,6 @@ Windows и POSIX: 10/10 без N/A; production bridge и namespace corpus неи
 
 from __future__ import annotations
 
-import hashlib
 import io
 import json
 import os
@@ -20,7 +19,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from bin import netns_diagnostics as diagnostics  # noqa: E402
+from bin import netns_diagnostics as diagnostics, repo_digest  # noqa: E402
 
 CASES: list[tuple[str, callable]] = []
 CANARY = "netns-secret-canary-7f43a9"
@@ -191,7 +190,7 @@ def _():
         "tests/test_bridge_net_namespace.py": "c8efc7e10d5587a8e9402c076014464818aab5596664cbc53b6329f6b5caa958",
     }
     for name, digest in expected.items():
-        assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest, name
+        assert repo_digest.repo_file_digest(ROOT / name) == digest, name
     workflow = (ROOT / ".github/workflows/gates.yml").read_text(encoding="utf-8")
     diagnostic = workflow.split("- name: Linux namespace capability diagnostic", 1)[1].split("- name: Selftest", 1)[0]
     assert "github.event.pull_request.head.repo.full_name == github.repository" in diagnostic

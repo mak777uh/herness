@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from bin import build_registry, preflight, registry_state as rs  # noqa: E402
+from bin import repo_digest  # noqa: E402
 
 RESULTS: list[tuple[bool, str]] = []
 
@@ -243,7 +244,7 @@ def main() -> int:
     )
     prefix = b"".join(rs.EVENTS.read_bytes().splitlines(keepends=True)[:10])
     check(
-        hashlib.sha256(prefix).hexdigest() == prereg["baseline_registry_prefix_sha256"],
+        hashlib.sha256(repo_digest.canon(prefix, "lab/tools/registry.jsonl")).hexdigest() == prereg["baseline_registry_prefix_sha256"],
         "append-only prefix seq=0..9 byte-exact",
     )
 
