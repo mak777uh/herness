@@ -1,0 +1,40 @@
+HSJ3-CHAIN-R1 — RED-свидетельство (baseline HSJ2-парсер, агент-2, задача T-005)
+Дата прогона: 2026-12-05. Рабочие файлы: C:/111/agent2/workspace/hsj3-red/ (honest.bin, forged.bin, rollback.bin, corrupt.bin, probe_parse.py).
+Метод: handcrafted .bin-журналы формата HSJ2 (MAGIC HSJ2/v2, per-record CRC без цепочки) прогнаны через bin/accept.py parse_journal baseline-коммита до реализации HSJ3.
+
+=== probe-run-1.txt: результаты parse_journal на baseline ===
+{"file": "honest.bin", "bytes": 322, "records": 6, "kinds": [1, 1, 1, 1, 1, 2], "tail": 0, "problems": [], "parser_accepts": true}
+{"file": "honest2.bin", "bytes": 409, "records": 8, "kinds": [1, 1, 1, 1, 1, 1, 1, 2], "tail": 0, "problems": [], "parser_accepts": true}
+{"file": "forged.bin", "bytes": 314, "records": 6, "kinds": [1, 1, 1, 1, 1, 2], "tail": 0, "problems": [], "parser_accepts": true}
+{"file": "rollback.bin", "bytes": 305, "records": 6, "kinds": [1, 1, 1, 1, 1, 1], "tail": 0, "problems": [], "parser_accepts": true}
+{"file": "corrupt.bin", "bytes": 322, "records": 1, "kinds": [1], "tail": 260, "problems": ["оборванный хвост 260 байт"], "parser_accepts": false}
+
+=== decoded-probes.txt: декодированные записи проб ===
+=== forged.bin records: 6
+  kind=1 run/start task: найти statistics
+  kind=1 tool/call read /mnt/NOT-CLAIMED.md
+  kind=1 tool/result ok найдено 1: C-0021
+  kind=1 step 1, потрачено 0.00010000
+  kind=1 claim/anchored C-0021
+  kind=2 run/end C-0021 — тип statistics
+=== rollback.bin records: 6
+  kind=1 run/start task: прочитать README
+  kind=1 tool/call read /mnt/README.md
+  kind=1 tool/result ok 120 строк
+  kind=1 step 1, потрачено 0.00005000
+  kind=1 tool/call write /mnt/out.txt
+  kind=1 tool/result ok записано
+
+=== gen_v3_run.txt: кросс-вектор journal_frame_v3 (HSJ3-формат, самопроверка генератора) ===
+journal_frame_v3.json: 182 байт payload-файла
+sha256: 0141d44a7b83dc09bb15985f172cb627d2e17e1458430adebbe91659c74bb514
+  seq=1 kind=1 crc=e5a13c16 payload='run/start task: найти статистику' frame=64B
+  seq=2 kind=1 crc=37002fa3 payload='tool/call read /mnt/CLAIMS.md statistics' frame=57B
+  seq=3 kind=2 crc=f1afd2b6 payload='run/end C-0001 — тип statistics' frame=53B
+
+негативные пробы (HSJ3-верификатор этого скрипта):
+  bit_flip_no_recrc: records=1 reason='CRC/seq/kind mismatch на записи seq=2' -> REJECT
+  rollback_prefix: records=1 reason='ok' -> REJECT
+  recompute_forgery: records=3 reason='ok' -> ACCEPT
+  hsj2_file: records=0 reason='нет заголовка HSJ3' -> REJECT
+  honest: records=3 reason='ok'

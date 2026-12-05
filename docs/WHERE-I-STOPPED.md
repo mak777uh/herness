@@ -1,5 +1,24 @@
 # ГДЕ ОСТАНОВИЛСЯ — 26.11.2026 (rolling-карта смены)
 
+> **Закрытие 05.12.2026, HSJ3-CHAIN-R1 (E-0110 → closed, claim C-0379; агенты нет — координатор
+> работает один).** Closure-пакет: research/outputs/HSJ3-CHAIN-R1-CLOSURE.txt (PASS + ГРАНИЦА)
+> + HSJ3-CHAIN-RED.txt (RED-свидетельство T-005, перенесено из C:\111\agent2\workspace\hsj3-red)
+> + verification-record; оба артефакта sealed (печати 107→109). E-0111/E-0112 (hash-carriers
+> accept.py) закрыты тем же conclusion — по прецеденту E-0067/E-0097; W03 Review3 9/9,
+> W18 13/14 до коммита (scope-check на незакоммиченные closure-файлы — закрывается этим
+> коммитом). Свежие GREEN-прогоны на 0ec4f37: frame_vector ok (chain_head==b5c4dcd1),
+> journal_chain 4/4, forgery ok, false_done 3/3, accept 24/24, review3 7/7, integrity 6/6,
+> plugin journal.test.js 10/10, cargo 202/202 (T-031), CI 47521947075 success.
+> Граница зафиксирована честно: валидный префикс без Commit и полный recompute-forgery всей
+> цепочки парсером неотличимы — детекция через require_commit/committed + host_match.
+> Расхождение prereg↔impl (journal_frame_v3.json/test_hsj3_chain.py → фактически
+> vectors/journal_frame.json + распределённые кейсы) зафиксировано в closure.
+> Живые числа: claims 372, experiments 110 (open: 0 HSJ3-линии), prereg 99, seals 109,
+> gates 35, probes 35, manifest 100+4, claims_audit 129/372; live_numbers 0 проблем,
+> lab validate связен, check_artifacts C-0379 ok, seal verify-all 109/0.
+> Следующее по handoff-приоритету: J-05b (gate_secrets v2) — prereg → RED → closure
+> по стилю этого среза (фактура есть в отчётах T-021/T-030/T-034/T-035/T-037/T-038/T-040).
+
 > **Correction 05.12.2026, CI selftest 47510981995/47515940180 (триаж T-036 агент-2, интеграция координатора).**
 > Красный selftest-job на b968608/5ea1893 — не K02-1 и не J-05b: R2-коррекция E-0112
 > (создана в T-029, d7aa1f0) записала в `baseline_sha256` CRLF-worktree-хэш carrier

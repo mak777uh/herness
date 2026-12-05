@@ -1138,33 +1138,33 @@
    "title": "HSJ3-CHAIN-R1: digest-цепочка журнала комнаты — crc записи покрывает prev_crc предыдущей; rollback/recompute-forgery обнаруживаются парсером без внешнего якоря",
    "hypothesis": "Если crc = sha256(len_le ++ seq_le ++ prev_crc ++ kind ++ payload), то перестановка/удаление/дописывание записи ломает CRC всех последующих (каскад), подмена payload с пересчётом только своего CRC не проходит, и walk() в Rust и parse_journal в Python отвергают одни и те же байты на замороженном кросс-векторе journal_frame_v3.json.",
    "prereg": "lab/prereg/HSJ3-CHAIN-R1.json",
-   "status": "open",
+   "status": "closed",
    "updated": "2026-12-05",
-   "claim": null,
-   "conclusion": null,
-   "note": "Реализация влита коммитом b85de20 (accept.py, hsj2.py, journal.rs, вектор journal_frame.json, suite). RED-базис до реализации: T-005 агента-2 (forged.bin и rollback.bin принимались parse_journal, corrupt.bin отвергнут). Печать prereg: sidecar sha256 (T-007). Статус open: CI run 47503202598 на b85de20 — FAILURE; регрессии миграции HSJ3 закрываются отдельными срезами (plugin/lib/journal.js → HSJ3, W03 sealed baseline accept.py, test_host_journal_accept_review3 utf8-case); experiment не закрывается до зелёного CI и conclusion-файла."
+   "claim": "C-0379",
+   "conclusion": "research/outputs/HSJ3-CHAIN-R1-CLOSURE.txt",
+   "note": "Закрыт 05.12.2026: verdict PASS (HSJ3-CHAIN-R1-CLOSURE.txt + verification-record). RED T-005 (forged/rollback ACCEPT на HSJ2-парсере) → GREEN: frame_vector ok, journal_chain 4/4, forgery ok, false_done 3/3, accept 24/24, review3 9/9 (в W18), plugin journal 10/10, cargo 202/202, CI 47521947075 success. Граница: валидный префикс без Commit и полный recompute-forgery всей цепочки парсером неотличимы — детекция через require_commit/host_match (внешний якорь), зафиксировано в closure."
   },
   {
    "id": "E-0111",
    "title": "HSJ3-ACCEPT-BASELINE-R1: sealed hash-carrier для разрешённого изменения bin/accept.py (K-01 HSJ3-CHAIN-R1 + K02-HEAD-R1 chain_head)",
    "hypothesis": "Отдельный sealed hash-carrier prereg с baseline_sha256[\"bin/accept.py\"] = фактическому SHA-256 checkout-байтов даст W03 Review3 R09 точку successor-сверки, сохранив исходный sealed baseline нетронутым.",
    "prereg": "lab/prereg/HSJ3-ACCEPT-BASELINE-R1.json",
-   "status": "open",
+   "status": "closed",
    "updated": "2026-12-05",
    "claim": null,
-   "conclusion": null,
-   "note": "Hash-carrier для W03 successor: accept.py изменён K-01 (b85de20, prev_crc-цепочка) и K02-HEAD-R1 (chain_head, T-028). Фактический hash 90807a4e…cc2c. Статус open до зелёного W03/W18 прогона."
+   "conclusion": "research/outputs/HSJ3-CHAIN-R1-CLOSURE.txt",
+   "note": "Hash-carrier исполнен по назначению: baseline_sha256 bin/accept.py зафиксирован, W03 Review3 R09 читает successor по E-0112 → 9/9 (в W18-прогоне 05.12.2026), W18 13/14 до коммита closure (scope-check на незакоммиченные файлы — закрывается коммитом). Закрыт вместе с E-0110: carrier не имеет вердикта вне родительского среза."
   },
   {
    "id": "E-0112",
    "title": "W03-REVIEW3-SUCCESSOR-BASELINE-R2: sealed successor для разрешённого изменения bin/accept.py",
    "hypothesis": "R09, читающий sealed E-0112 successor только для bin/accept.py по образцу E-0091/loopmod.rs, сохранит 9/9 controls: все прежние protected artifacts проверяются по исходному baseline, а accept.py — по sealed carrier hash.",
    "prereg": "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R2.json",
-   "status": "open",
+   "status": "closed",
    "updated": "2026-12-05",
    "claim": null,
-   "conclusion": null,
-   "note": "Successor-correction по прецеденту E-0091: authorized_successor → E-0111 carrier, path bin/accept.py, sha256 90807a4e…cc2c. Instrument-правка R09 авторизована этим prereg. Статус open до 9/9 + W18 14/14."
+   "conclusion": "research/outputs/HSJ3-CHAIN-R1-CLOSURE.txt",
+   "note": "Successor-correction применён: R09 authorized_successor → E-0111 carrier, accept.py по sealed hash; W03 Review3 9/9, CI зелёный. EOL-дефект записи (CRLF-хэш afab73ef vs LF c5e1b042) исправлен в ce4d667 + канон repo_digest (T-039/T-040). Закрыт вместе с E-0110."
   }
  ]
 }

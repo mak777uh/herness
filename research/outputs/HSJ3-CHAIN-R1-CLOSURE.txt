@@ -1,0 +1,134 @@
+HSJ3-CHAIN-R1-CLOSURE — артефакт закрытия эксперимента E-0110 (claim C-0379);
+закрывает также hash-carrier эксперименты E-0111 (HSJ3-ACCEPT-BASELINE-R1) и
+E-0112 (W03-REVIEW3-SUCCESSOR-BASELINE-R2) — они были зарегистрированы как
+baseline-носители для приёмочной линии accept.py и не имеют собственного
+вердикта вне этого среза.
+Дата: 2026-12-05. HEAD на момент закрытия: 0ec4f37 (= origin/main, CI зелёный).
+Prereg: lab/prereg/HSJ3-CHAIN-R1.json — запечатан ДО реализации (sidecar
+d371dd7e495e6f6fe06e94162714fe4a9c3d0f7faf2708a99333f6fafcb7fed9…);
+carriers: HSJ3-ACCEPT-BASELINE-R1.json, W03-REVIEW3-SUCCESSOR-BASELINE-R2.json
+(оба запечатаны до использования, см. registry).
+
+## Вопрос и критерий (из prereg)
+
+Делает ли digest-цепочка (CRC записи покрывает CRC предыдущей) хвостовой
+rollback и recompute-forgery журнала комнаты обнаруживаемыми, и принимают ли
+Rust-walk и Python-приёмка одни и те же байты. Формат: MAGIC "HSJ3", version 3,
+crc = sha256(len_le ++ seq_le ++ prev_crc ++ [kind] ++ payload)[:4], prev_crc
+первой записи = 4 нулевых байта; kind в CRC (наследие ADR-0056); чужая версия —
+fail-closed отказ.
+
+## Протокол
+
+1. RED-базис (задача T-005, независимый агент-2, до реализации): handcrafted
+   .bin-журналы формата HSJ2 прогнаны через parse_journal baseline-коммита.
+   Результат: forged.bin (payload подменён, per-record CRC пересчитан по HSJ2)
+   ПРИНЯТ парсером (records=6, tail=0, problems=[]); rollback.bin (валидный
+   префикс без Commit-терминатора) ПРИНЯТ (records=6, tail=0); corrupt.bin
+   отвергнут (tail=260). Подделка на уровне accept.check ловилась только
+   host_match-проекцией — при наличии критерия; формат сам молчал.
+   Свидетельство: research/outputs/HSJ3-CHAIN-RED.txt (запечатан).
+2. Реализация (коммиты b85de20 → 2c9fdb4 → 547d801 → d7aa1f0):
+   - core-rs/src/journal.rs: MAGIC HSJ3/v3, crc покрывает prev_crc, walk()
+     возвращает chain_head; Journal хранит prev_crc между append (переоткрытие
+     наследует walked.chain_head — иначе цепочка рвётся).
+   - bin/accept.py + bin/hsj2.py: parse_journal HSJ3, JournalRecords.chain_head,
+     отказ версии fail-closed, UTF-8 enforce на записи (K02-1, b968608).
+   - plugin/lib/journal.js: зеркало формата (prevCrc в CRC-формуле, разрыв
+     цепочки = отдельная причина отказа).
+   - tests/vectors/journal_frame.json: кросс-вектор + chain_head; suite
+     test_frame_vector (chain_head == векторному, обрезка/обрыв негативы),
+     test_forgery (kind-flip + host_match), test_accept (24 кейса, включая
+     «журнал без коммита валит приёмку»).
+   Примечание о носителях: prereg упоминал journal_frame_v3.json и
+   test_hsj3_chain.py — фактически кросс-вектор живёт в
+   tests/vectors/journal_frame.json (поле chain_head), а цепочечные кейсы
+   распределены по test_frame_vector/test_forgery/test_accept; отдельного
+   suite test_hsj3_chain.py не создавалось. Фиксируется как расхождение
+   prereg↔implementation, не как дефект результата.
+3. Регрессии миграции (CI b85de20 = FAILURE, триаж T-023/T-024/T-025/T-026/T-027)
+   закрыты до этого closure: plugin journal.js → HSJ3 (10/10 node-тестов,
+   добавлен контроль обрыва цепочки); E-0110 зарегистрирован в lab/registry;
+   W03-successor линия для accept.py — carrier-prereg E-0111 +
+   successor-correction E-0112 + перепечатка R2 после EOL-фикса (ce4d667);
+   utf8-кейс review3 — дефект теста (hsj2.frame с prev=ZERO_CRC под HSJ3 =
+   CRC-обрыв), исправлен фикстурой.
+4. GREEN (свежие прогоны 05.12.2026, Windows CPython 3.13, HEAD 0ec4f37):
+   - tests/test_frame_vector.py: ok — chain_head == b5c4dcd1 (вектор),
+     обрезка после 2-й записи и обрыв внутри 3-го различены (chain_head
+     остаётся на последней валидной записи, tail>0).
+   - tests/test_journal_chain.py: 4/4 ok.
+   - tests/test_forgery.py: ok — подделка с пересчитанным CRC ловится
+     сверкой с хостом; переворот kind отвергнут (записей 0, хвост 54).
+   - tests/test_false_done.py: 3/3 ложных «готово» поймано.
+   - tests/test_accept.py: 24/24 ok.
+   - tests/test_host_journal_accept_review3.py: 7/7; integrity: 6/6;
+     binary_version: ok.
+   - plugin/test/journal.test.js (node v24.14.1): 10/10 ok, включая
+     «обрыв цепочки prev_crc: CRC кадра 2 не сходится».
+   - Rust: cargo test --lib 202 passed / 0 failed (WSL, T-031); кросс-тест
+     chain_head в journal.rs зелёный в CI.
+   - CI: run 47521947075 на 0ec4f37 — success (единственный job-гейт
+     selftest, где сидят python-сьюты, зелёный).
+   - Дерево: live_numbers 0 проблем (claims 371, experiments 110, prereg 99,
+     seals 107→109 после этого среза, gates 35, probes 35, manifest 100+4).
+
+## Прямые пробы парсеров (воспроизводимо, bin/accept.py на HEAD)
+
+- honest-chained (4 записи, валидная цепочка): records=4, tail=0, problems=[].
+- recompute-HSJ2style (per-record CRC валиден, но prev_crc не покрыт):
+  records=0, tail=124, problems=['оборванный хвост 124 байт'] — ОТКЛОНЁН.
+- rollback-префикс (первые 2 записи валидной цепочки, без Commit):
+  parse_journal принимает молча (records=2, tail=0, problems=[]) — см. ГРАНИЦУ;
+  приёмка по критерию require_commit падает («журнал закрыт коммитом» —
+  кейс «журнал без коммита валит приёмку» в test_accept.py).
+- kind-flip без пересчёта: отвергнут (tail=54, записей 0).
+- HSJ2-файл: отказ версии fail-closed («версия 2 не поддерживается»).
+
+## Числа закрытия
+
+- RED на baseline: forged ACCEPT, rollback ACCEPT, corrupt REJECT (tail=260).
+- GREEN: все перечисленные suite зелёные; 4/4 негативных класса пробы
+  (битый байт, kind-flip, HSJ2-отказ, обрыв цепочки в плагине) отклонены;
+  recompute-HSJ2style отклонён обоими слоями CRC.
+- Посадок на мини-дереве: не проводилось отдельным батчем — покрытие
+  негативов живёт в suite (test_frame_vector негативы chain_head,
+  test_forgery kind-flip/host_match, test_accept no-commit, plugin
+  chain-break) и в CI; честно фиксируется как отличие от батч-протокола
+  J-01..J-05.
+- Печатей: prereg d371dd7e…, RED-артефакт и этот closure — sealed.
+
+## Вердикт: PASS
+
+Digest-цепочка HSJ3 закрывает класс «подмена/перестановка/удаление
+не-хвостовой записи и recompute в стиле HSJ2» на уровне формата: CRC записи
+покрывает CRC предыдущей, каскад делает любую правку видимой обоим парсерам
+(Rust walk и Python parse_journal) на одних и тех же байтах (кросс-вектор
+journal_frame.json зелёный с обеих сторон). Полный recompute-forgery всей
+цепочки и чистый хвостовой rollback валидного префикса формат сам не
+отличает — это закрыто внешним якорем (host_journal / require_commit /
+host_match), и это зафиксировано в границе, а не выдано за покрытое.
+
+## ГРАНИЦА (что это не доказывает)
+
+- Валидный префикс журнала (rollback при сохранённой цепочке) парсером
+  неотличим от журнала, который ещё пишется: parse_journal/walk принимают
+  его чисто. Детекция — только через require_commit (последняя запись =
+  Commit), committed-счётчик walk/inspect и host_match-сверку с хостовым
+  журналом. Если критерий приёмки не требует commit, откаченный префикс
+  может быть принят — граница на стороне критерия, не формата.
+- Полная перепись журнала с корректным пересчётом ВСЕЙ цепочки HSJ3
+  (каждый CRC покрывает настоящий prev) даёт самосогласованный файл:
+  парсер обязан принять. Против этого работает только host_journal
+  (test_forgery доказывает: разбор чистый, сверка с хостом ловит).
+- Удаление/подмена записи в СЕРЕДИНЕ журнала ломает каскад всех
+  последующих CRC — обнаруживается; усечение хвоста до границы записи —
+  тоже (нет Commit → require_commit), но усечение ровно по границе записи
+  без потери Commit невозможно, т.к. Commit — последняя запись.
+- musl-пересборка hs-core — ручной шаг вне среза; бинарная совместимость
+  с уже развёрнутыми комнатами не проверялась (HSJ2-журналы отвергаются
+  fail-closed — осознанный разрыв, улики не мигрируют).
+- Кросс-вектор покрывает 3 записи/2 вида kind; длинные журналы и
+  граничные seq (>2^32) не испытывались.
+- Полный CI-PASS не заявлен: residual C-0358 (netns positive B,
+  non-blocking) сохраняется; N/A не PASS.

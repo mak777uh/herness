@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/HSJ3-CHAIN-R1-CLOSURE.txt",
+ "claim": "C-0379",
+ "experiment": "E-0110",
+ "commit": "0ec4f370fe90841a208743e0e87d644d6b486914",
+ "generated_at": "2026-12-05T13:13:18Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.13.11",
+  "platform": "Windows-11-10.0.26300-SP0"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0.windows.1"
+ },
+ "controls": {
+  "claims_total": 371,
+  "prereg_total": 99,
+  "seals_total": 99,
+  "manifest_python": 100,
+  "manifest_rust": 4,
+  "experiments_registered": 110
+ },
+ "record_sha256": "sha256:06daaaba96ca652b3317a1a4e16dcc95883d3e042c1a27dee23a67bcf4c74227"
+}
