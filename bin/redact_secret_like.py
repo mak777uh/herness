@@ -19,7 +19,7 @@ from bin.hs import SECRET_PATTERNS  # noqa: E402
 
 def redact(text: str) -> tuple[str, int]:
     count = 0
-    for pattern in SECRET_PATTERNS:
+    for pattern in SECRET_PATTERNS.values():
         def replace(match: re.Match) -> str:
             nonlocal count
             count += 1

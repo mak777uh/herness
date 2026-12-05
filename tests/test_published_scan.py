@@ -125,6 +125,62 @@ def main() -> int:
     check(len(run_hits) == 1 and "[tracked]" in run_hits[0],
           f"решающий опыт: гейт ловит tracked-секрет в runs/ 1/1 (найдено {len(run_hits)})")
 
+    # --- J-05b (T-030): новые паттерны, TEXT_EXT, allowlist ---
+
+    # 11. RED: github_pat_ в temp-файле → проблема с pattern_id
+    (repo / "docs" / "pat.md").write_text("token = github_pat_" + "A1b2" * 8 + "\n", encoding="utf-8")
+    git(repo, "add", "-f", "docs/pat.md")
+    total11 = hs.gate_secrets(repo)
+    pat_hits = [p for p in total11 if p.startswith("docs/pat.md")]
+    check(len(pat_hits) == 1 and "github_pat_fine" in pat_hits[0],
+          f"J-05b RED github_pat_: пойман с id (найдено {len(pat_hits)}: {pat_hits[:1]})")
+
+    # 12. RED: .jsonl с AKIA — новое расширение TEXT_EXT ловится первым проходом
+    (repo / "docs" / "events.jsonl").write_text('AKIA' + 'IOSFODNN7EXAMPLE' + '\n', encoding="utf-8")
+    git(repo, "add", "-f", "docs/events.jsonl")
+    total12 = hs.gate_secrets(repo)
+    j_hits = [p for p in total12 if p.startswith("docs/events.jsonl")]
+    check(len(j_hits) == 1 and "aws_key" in j_hits[0],
+          f"J-05b RED .jsonl+AKIA: пойман (найдено {len(j_hits)}: {j_hits[:1]})")
+
+    # 13. RED: .log в runs/ с PRIVATE KEY — ловится tracked-проходом (SKIP_DIRS первого)
+    (repo / "runs" / "exp-z").mkdir(parents=True, exist_ok=True)
+    (repo / "runs" / "exp-z" / "trace.log").write_text(
+        "-----BEGIN RSA PRIVATE KEY-----\nMIIBOg==\n", encoding="utf-8")
+    git(repo, "add", "-f", "runs/exp-z/trace.log")
+    total13 = hs.gate_secrets(repo)
+    log_hits = [p for p in total13 if p.startswith("runs/exp-z/trace.log")]
+    check(len(log_hits) == 1 and "[tracked]" in log_hits[0] and "private_key" in log_hits[0],
+          f"J-05b RED runs/*.log PRIVATE KEY: пойман tracked-проходом (найдено {len(log_hits)}: {log_hits[:1]})")
+
+    # 14. GREEN: slug вида sk-… в research/hn-reports/ — allowlist provider_key, чисто
+    (repo / "research" / "hn-reports").mkdir(parents=True, exist_ok=True)
+    slug = "sk-" + "article" * 4 + "title"  # имитация slug из внешнего корпуса
+    (repo / "research" / "hn-reports" / "idx.json").write_text(
+        f'"{slug}-' + "a" * 20 + '"\n', encoding="utf-8")
+    git(repo, "add", "-f", "research/hn-reports/idx.json")
+    total14 = hs.gate_secrets(repo)
+    slug_hits = [p for p in total14 if "hn-reports" in p]
+    check(slug_hits == [],
+          f"J-05b GREEN slug в research/hn-reports/: чисто (проблем {slug_hits[:2]})")
+
+    # 15. GREEN: секрет-подобная строка в tests/ — allowlist "*", чисто
+    (repo / "tests").mkdir(exist_ok=True)
+    (repo / "tests" / "fixture.py").write_text(synthetic_key(), encoding="utf-8")
+    git(repo, "add", "-f", "tests/fixture.py")
+    total15 = hs.gate_secrets(repo)
+    fix_hits = [p for p in total15 if p.startswith("tests/fixture.py")]
+    check(fix_hits == [],
+          f"J-05b GREEN файл в tests/: чисто (проблем {fix_hits[:2]})")
+
+    # 16. RED-контроль к GREEN: тот же slug ВНЕ allowlist-зоны — ловится
+    (repo / "docs" / "slug.md").write_text(f"{slug}-" + "a" * 20 + "\n", encoding="utf-8")
+    git(repo, "add", "-f", "docs/slug.md")
+    total16 = hs.gate_secrets(repo)
+    out_hits = [p for p in total16 if p.startswith("docs/slug.md")]
+    check(len(out_hits) == 1 and "provider_key" in out_hits[0],
+          f"J-05b RED-контроль slug вне allowlist: пойман (найдено {len(out_hits)}: {out_hits[:1]})")
+
     shutil.rmtree(base, ignore_errors=True)
 
     failed = [message for ok, message in RESULTS if not ok]

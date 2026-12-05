@@ -573,20 +573,53 @@ def cmd_bench(args) -> int:
 
 # ---------------------------------------------------------------- gates
 
-SECRET_PATTERNS = [
-    re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
+SECRET_PATTERNS = {
+    "private_key": re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
     # Ключи провайдеров часто имеют дефис после префикса: sk-proj-…, sk-ant-…, sk-or-v1-…
     # Старый шаблон требовал буквенно-цифрового хвоста и такие ключи пропускал (F-0048).
-    re.compile(r"\b(?:sk|pk|rk)-(?:[A-Za-z0-9]+-)*[A-Za-z0-9]{20,}"),
-    re.compile(r"\bghp_[A-Za-z0-9]{20,}"),
-    re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}"),
-    re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
-    re.compile(r"(?i)\b(?:api[_-]?key|secret|passwd|password|token)\b\s*[:=]\s*['\"][^'\"]{12,}['\"]"),
-    re.compile(r"\b0x[0-9a-fA-F]{64}\b"),
-]
+    "provider_key": re.compile(r"\b(?:sk|pk|rk)-(?:[A-Za-z0-9]+-)*[A-Za-z0-9]{20,}"),
+    "github_pat_legacy": re.compile(r"\bghp_[A-Za-z0-9]{20,}"),
+    "slack_token": re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}"),
+    "aws_key": re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
+    "generic_secret": re.compile(r"(?i)\b(?:api[_-]?key|secret|passwd|password|token)\b\s*[:=]\s*['\"][^'\"]{12,}['\"]"),
+    "evm_key": re.compile(r"\b0x[0-9a-fA-F]{64}\b"),
+    # J-05b: паттерны высокой точности (T-016/T-021). JWT и ssh_pub сознательно
+    # не включены: JWT — не секрет, публичные ssh-ключи — отдельный класс аномалий.
+    "github_pat_fine": re.compile(r"\bgithub_pat_[A-Za-z0-9_]{22,}"),
+    "gh_token": re.compile(r"\bgh[ousr]_[A-Za-z0-9]{20,}"),
+    "gitlab_pat": re.compile(r"\bglpat-[A-Za-z0-9_-]{20,}"),
+    "google_api": re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b"),
+    "slack_app": re.compile(r"\bxapp-[A-Za-z0-9-]{10,}"),
+    "shopify_token": re.compile(r"\bshp(?:at|ca|pa)_[A-Za-z0-9]{20,}"),
+    "do_token": re.compile(r"\bdop_v1_[a-f0-9]{64}\b"),
+    "sendgrid": re.compile(r"\bSG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}"),
+    "npm_token": re.compile(r"\bnpm_[A-Za-z0-9]{30,}"),
+    "pypi_token": re.compile(r"\bpypi-[A-Za-z0-9_-]{20,}"),
+    "age_key": re.compile(r"\bage1[0-9A-Z]{50,}"),
+}
+
+# J-05b allowlist: (path_prefix, pattern_id | "*") — pattern_id = ключ SECRET_PATTERNS.
+# "*" — все паттерны. Применяется в gate_secrets и tracked_scan до problems.append.
+SECRET_ALLOWLIST = {
+    # Внешний корпус: slug'и вида sk-intelligence-… — данные, не ключи (T-016).
+    ("research/hn-reports/", "provider_key"),
+    ("research/hn-reports-index.json", "provider_key"),
+    ("research/hackernoon-reports.json", "provider_key"),
+    # Фикстуры/векторы: синтетические ключи легальны (нужен allowlist до расширения).
+    ("tests/", "*"),
+    ("lab/fixtures/", "*"),
+}
+
+
+def _allowlisted(rel: str, pattern_id: str) -> bool:
+    return any(rel.startswith(prefix) and (pid == "*" or pid == pattern_id)
+               for prefix, pid in SECRET_ALLOWLIST)
+
 
 SKIP_DIRS = {".git", "node_modules", "home", "runs", "refs-cache", "__pycache__", ".venv", "dist", "build", "sessions", "out", ".secrets", "parts"}
-TEXT_EXT = {".md", ".py", ".ts", ".js", ".json", ".yml", ".yaml", ".toml", ".txt", ".ps1", ".sh", ".cfg", ".ini"}
+TEXT_EXT = {".md", ".py", ".ts", ".js", ".json", ".yml", ".yaml", ".toml", ".txt", ".ps1", ".sh", ".cfg", ".ini",
+            # J-05b: закрытие дыры — jsonl/log/out/csv/tsv тоже текстовая published-поверхность
+            ".jsonl", ".log", ".out", ".csv", ".tsv"}
 
 
 def iter_files(root: Path):
@@ -618,9 +651,9 @@ def gate_secrets(root: Path) -> list[str]:
         except OSError:
             continue
         for lineno, line in enumerate(text.splitlines(), 1):
-            for pat in SECRET_PATTERNS:
-                if pat.search(line):
-                    problems.append(f"{rel}:{lineno}: подозрение на секрет ({pat.pattern[:28]}…)")
+            for pattern_id, pat in SECRET_PATTERNS.items():
+                if pat.search(line) and not _allowlisted(rel, pattern_id):
+                    problems.append(f"{rel}:{lineno}: подозрение на секрет ({pattern_id})")
                     seen.add((rel, lineno))
                     break
     tracked_problems, _report = tracked_scan(root, seen)
@@ -677,9 +710,9 @@ def tracked_scan(root: Path, seen: set[tuple[str, int]] | None = None) -> tuple[
         for lineno, line in enumerate(text.splitlines(), 1):
             if (rel, lineno) in seen:
                 continue
-            for pat in SECRET_PATTERNS:
-                if pat.search(line):
-                    problems.append(f"{rel}:{lineno}: подозрение на секрет [tracked] ({pat.pattern[:28]}…)")
+            for pattern_id, pat in SECRET_PATTERNS.items():
+                if pat.search(line) and not _allowlisted(rel, pattern_id):
+                    problems.append(f"{rel}:{lineno}: подозрение на секрет [tracked] ({pattern_id})")
                     break
     return problems, report
 
