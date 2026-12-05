@@ -46,10 +46,11 @@ def case(name: str):
     return wrap
 
 
-def data_journal(lines: list[str], *, commit: bytes = b"") -> bytes:
+def data_journal(lines: list[str], *, commit: bytes = b"",
+                 allow_non_utf8: bool = False) -> bytes:
     records = [(hsj2.DATA, line) for line in lines]
     records.append((hsj2.COMMIT, commit))
-    return hsj2.journal(records)
+    return hsj2.journal(records, allow_non_utf8=allow_non_utf8)
 
 
 @contextmanager
@@ -86,13 +87,13 @@ def assert_damaged(data: bytes, host_lines: list[str]) -> None:
 @case("trailing-invalid-utf8-data")
 def _():
     first = hsj2.frame(1, hsj2.DATA, LINES[0].encode("utf-8"))
-    invalid = hsj2.frame(2, hsj2.DATA, b"step 1\xff")
+    invalid = hsj2.frame(2, hsj2.DATA, b"step 1\xff", allow_non_utf8=True)  # фикстура чужого журнала
     assert_damaged(first + invalid, [LINES[0]])
 
 
 @case("trailing-invalid-utf8-commit")
 def _():
-    assert_damaged(data_journal(LINES, commit=b"commit\xfe"), LINES)
+    assert_damaged(data_journal(LINES, commit=b"commit\xfe", allow_non_utf8=True), LINES)
 
 
 @case("trailing-bad-crc")
@@ -110,7 +111,7 @@ def _():
 
 @case("direct-callers")
 def _():
-    damaged = data_journal(LINES) + hsj2.frame(7, hsj2.DATA, b"step 2\xff")
+    damaged = data_journal(LINES) + hsj2.frame(7, hsj2.DATA, b"step 2\xff", allow_non_utf8=True)
     with tempfile.TemporaryDirectory() as tmp:
         directory = Path(tmp)
         journal = directory / "p27-probe.bin"

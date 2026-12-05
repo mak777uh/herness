@@ -101,7 +101,8 @@ def _():
 def _():
     damaged = hsj2.journal(
         [(hsj2.DATA, line) for line in LINES]
-        + [(hsj2.COMMIT, b""), (hsj2.DATA, b"step 2\xff")]
+        + [(hsj2.COMMIT, b""), (hsj2.DATA, b"step 2\xff")],
+        allow_non_utf8=True,  # фикстура чужого журнала: writer-контракт обойдён сознательно
     )
     records, tail, problems = accept.parse_journal(damaged)
     assert tail > 0 and problems, (tail, problems)

@@ -24,21 +24,32 @@ COMMIT = 2
 ZERO_CRC = b"\x00\x00\x00\x00"
 
 
-def frame(seq: int, kind: int, payload: bytes, prev: bytes = ZERO_CRC) -> bytes:
+def frame(seq: int, kind: int, payload: bytes, prev: bytes = ZERO_CRC,
+          *, allow_non_utf8: bool = False) -> bytes:
     if kind not in (DATA, COMMIT):
         raise ValueError(f"kind {kind}: ожидался 1 (Data) или 2 (Commit)")
+    # K02-1 (ADR-K02-1): контракт «payload всегда UTF-8» — enforce на записи,
+    # зеркало Journal::append в journal.rs. Legacy-файлы с не-UTF8 читаются
+    # парсером как обрыв — контракт касается только сборки. allow_non_utf8 —
+    # только для тестовых фикстур, симулирующих чужие/legacy журналы.
+    if not allow_non_utf8:
+        try:
+            payload.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            raise ValueError(f"payload кадра {seq} не UTF-8: {exc}") from exc
     head = struct.pack("<I", len(payload)) + struct.pack("<Q", seq)
     digest = hashlib.sha256(head + prev + bytes([kind]) + payload).digest()
     crc = struct.unpack("<I", digest[:4])[0]
     return head + struct.pack("<I", crc) + bytes([kind]) + payload
 
 
-def journal(events: list[tuple[int, str | bytes]]) -> bytes:
+def journal(events: list[tuple[int, str | bytes]], *,
+            allow_non_utf8: bool = False) -> bytes:
     out = MAGIC + struct.pack("<I", VERSION)
     prev = ZERO_CRC
     for index, (kind, payload) in enumerate(events, start=1):
         raw = payload.encode("utf-8") if isinstance(payload, str) else payload
-        raw_frame = frame(index, kind, raw, prev)
+        raw_frame = frame(index, kind, raw, prev, allow_non_utf8=allow_non_utf8)
         out += raw_frame
         prev = raw_frame[12:16]  # crc-поле кадра: head(12) + crc(4), до kind/payload
     return out
