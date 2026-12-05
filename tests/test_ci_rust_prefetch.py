@@ -51,7 +51,7 @@ def selftest_steps(workflow: str) -> list[dict[str, str]]:
 
 def valid_prefetch(steps: list[dict[str, str]]) -> bool:
     selftests = [index for index, step in enumerate(steps)
-                 if step.get("run") == "python bin/hs.py selftest"]
+                 if step.get("run", "").startswith("python bin/hs.py selftest")]
     fetches = [index for index, step in enumerate(steps)
                if step.get("run") == "cargo fetch --locked"
                and step.get("working-directory") == "core-rs"]

@@ -2354,12 +2354,13 @@ def cmd_selftest(args) -> int:
     if manifest_problems:
         results.append((False, "test manifest: " + "; ".join(manifest_problems[:3])))
     else:
-        suite_results, problems = run_manifest(ROOT, manifest, python=True, rust=False,
-                                               only=[e["id"] for e in manifest.get("python", []) if e["id"] not in set(getattr(args, "skip", None) or [])] or None)
         _skip = set(getattr(args, "skip", None) or [])
-        for _r in [x for x in suite_results if x.id in _skip]:
-            results.append((None, f"{_r.id}: known-residual, исключён из блокирующего selftest (non-blocking шаг CI)"))
-        suite_results = [x for x in suite_results if x.id not in _skip]
+        # L-05: skipped suite исчезают из suite_results (only= их не выбирает),
+        # поэтому честная N/A-строка печатается из списка skip до run_manifest.
+        for _sid in sorted(_skip):
+            results.append((None, f"{_sid}: known-residual, исключён из блокирующего selftest (non-blocking шаг CI)"))
+        suite_results, problems = run_manifest(ROOT, manifest, python=True, rust=False,
+                                               only=[e["id"] for e in manifest.get("python", []) if e["id"] not in _skip] or None)
         if problems:
             results.append((False, "test manifest: " + "; ".join(problems)))
         else:
