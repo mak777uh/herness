@@ -261,8 +261,10 @@
    "title": "PHASE0-CI-GREEN: профили гейтов auto/full — чистый клон получает зелёный вердикт без ослабления full",
    "hypothesis": "Красный CI объясняется смешением классов проверок (состояние репозитория против состояния машины), а не дефектами механизма",
    "prereg": "lab/prereg/PHASE0-CI-GREEN.json",
-   "status": "running",
-   "note": "Красных групп на HEAD 2d556ee — 6: утверждения-проверка (7 утверждений без свидетельств в клоне), журналы, rust, покрытие, индекс прогонов, пробы(rust). Порог запечатан ДО прогона: lab/prereg/PHASE0-CI-GREEN.json (sidecar .sha256)."
+   "status": "closed",
+   "note": "Красных групп на HEAD 2d556ee — 6: утверждения-проверка (7 утверждений без свидетельств в клоне), журналы, rust, покрытие, индекс прогонов, пробы(rust). Порог запечатан ДО прогона: lab/prereg/PHASE0-CI-GREEN.json (sidecar .sha256). | Triage 05.12.2026: статус закрыт как superseded — работа завершена через successor практика CI (зелёные раны 05.12); вердикт этого prereg — NEEDS_CHANGES/исторический RED, не PASS (см. REGISTRY-OPEN-TRIAGE.txt).",
+   "conclusion": "research/outputs/REGISTRY-OPEN-TRIAGE.txt",
+   "updated": "2026-12-05"
   },
   {
    "id": "E-0026",
@@ -553,33 +555,33 @@
    "title": "HOST-JOURNAL-SAFETY-W07B-AUTHORITY: host-issued run/session и refs-only события",
    "hypothesis": "Host-issued expected run/session, expiry и strict refs-only schema закроют произвольный run/event и canary sinks; host_match через event digests сохранит полное сравнение без сырого содержимого.",
    "prereg": "lab/prereg/HOST-JOURNAL-SAFETY-W07B-AUTHORITY.json",
-   "status": "open",
-   "conclusion": null,
+   "status": "closed",
+   "conclusion": "research/outputs/REGISTRY-OPEN-TRIAGE.txt",
    "claim": null,
-   "note": "Зарегистрировано до RED. refs search: NOT PROVIDED. Windows/POSIX 14/14, но независимый review вернул NEEDS_CHANGES; E-0054 остаётся open без conclusion/claim. W07A durability thresholds остаются обязательными.",
-   "updated": "2026-11-24"
+   "note": "Зарегистрировано до RED. refs search: NOT PROVIDED. Windows/POSIX 14/14, но независимый review вернул NEEDS_CHANGES; E-0054 остаётся open без conclusion/claim. W07A durability thresholds остаются обязательными. | Triage 05.12.2026: статус закрыт как superseded — работа завершена через successor E-0057…E-0065 (C-0346…C-0349); вердикт этого prereg — NEEDS_CHANGES/исторический RED, не PASS (см. REGISTRY-OPEN-TRIAGE.txt).",
+   "updated": "2026-12-05"
   },
   {
    "id": "E-0055",
    "title": "HOST-JOURNAL-SAFETY-W07B-REVIEW: strict UTF-8, exact projection, isolated binding и receipt shape",
    "hypothesis": "Отдельные correction controls закроют пять findings независимого W07B review без изменения исходного 14-control corpus и прежних W07A/W07B порогов.",
    "prereg": "lab/prereg/HOST-JOURNAL-SAFETY-W07B-REVIEW.json",
-   "status": "open",
-   "conclusion": null,
+   "status": "closed",
+   "conclusion": "research/outputs/REGISTRY-OPEN-TRIAGE.txt",
    "claim": null,
-   "note": "Зарегистрировано до RED. refs search: NOT PROVIDED. Независимый correction review вернул NEEDS_CHANGES: valid prefix + invalid UTF-8 tail всё ещё даёт direct accept.check() PASS, потому что tail/problems не передаются в records. E-0055 остаётся open без conclusion/claim; corpus не переписывается.",
-   "updated": "2026-11-24"
+   "note": "Зарегистрировано до RED. refs search: NOT PROVIDED. Независимый correction review вернул NEEDS_CHANGES: valid prefix + invalid UTF-8 tail всё ещё даёт direct accept.check() PASS, потому что tail/problems не передаются в records. E-0055 остаётся open без conclusion/claim; corpus не переписывается. | Triage 05.12.2026: статус закрыт как superseded — работа завершена через successor E-0056→E-0057; вердикт этого prereg — NEEDS_CHANGES/исторический RED, не PASS (см. REGISTRY-OPEN-TRIAGE.txt).",
+   "updated": "2026-12-05"
   },
   {
    "id": "E-0056",
    "title": "HOST-JOURNAL-SAFETY-W07B-REVIEW2: fail-closed parse metadata для damaged journal tail",
    "hypothesis": "Сохранение tail/problems в records и обязательная проверка complete в accept.check/host_match закроют trailing-tail обход без зависимости от CLI или памяти прямых callers.",
    "prereg": "lab/prereg/HOST-JOURNAL-SAFETY-W07B-REVIEW2.json",
-   "status": "open",
-   "conclusion": null,
+   "status": "closed",
+   "conclusion": "research/outputs/REGISTRY-OPEN-TRIAGE.txt",
    "claim": null,
-   "note": "Зарегистрировано до RED. refs search: NOT PROVIDED. Независимый correction review вернул NEEDS_CHANGES: tail-fix работает, но integrity row создаёт metadata-only PASS, а direct-callers fixture останавливается на seq до UTF-8. E-0056 остаётся open без conclusion/claim; correction вынесена в E-0057, sealed corpus не переписывается.",
-   "updated": "2026-11-24"
+   "note": "Зарегистрировано до RED. refs search: NOT PROVIDED. Независимый correction review вернул NEEDS_CHANGES: tail-fix работает, но integrity row создаёт metadata-only PASS, а direct-callers fixture останавливается на seq до UTF-8. E-0056 остаётся open без conclusion/claim; correction вынесена в E-0057, sealed corpus не переписывается. | Triage 05.12.2026: статус закрыт как superseded — работа завершена через successor E-0057 (C-0346); вердикт этого prereg — NEEDS_CHANGES/исторический RED, не PASS (см. REGISTRY-OPEN-TRIAGE.txt).",
+   "updated": "2026-12-05"
   },
   {
    "id": "E-0057",
@@ -608,55 +610,55 @@
    "title": "HOST-JOURNAL-SAFETY-W07B-CLOSURE: финальная сверка накопленной correction chain",
    "hypothesis": "Если финальный код на commit 5719247 проходит все accumulated controls и один независимый final review не находит substantive findings, W07B можно закрыть в заявленных границах, сохранив E-0054/E-0055/E-0056 как open historical experiments.",
    "prereg": "lab/prereg/HOST-JOURNAL-SAFETY-W07B-CLOSURE.json",
-   "status": "open",
-   "conclusion": null,
+   "status": "closed",
+   "conclusion": "research/outputs/REGISTRY-OPEN-TRIAGE.txt",
    "claim": null,
-   "note": "NEEDS_CHANGES: accumulated controls прошли, но независимый final review нашёл новый malformed-hidden fail-open (string/list/int/bool дают PASS рядом с visible positive; воспроизведено Windows/POSIX). E-0059 остаётся open без conclusion/claim; W07B closure запрещена. Sealed prereg/corpus не переписываются; review: research/outputs/HOST-JOURNAL-SAFETY-W07B-CLOSURE-review.txt. refs search: NOT PROVIDED.",
-   "updated": "2026-11-24"
+   "note": "NEEDS_CHANGES: accumulated controls прошли, но независимый final review нашёл новый malformed-hidden fail-open (string/list/int/bool дают PASS рядом с visible positive; воспроизведено Windows/POSIX). E-0059 остаётся open без conclusion/claim; W07B closure запрещена. Sealed prereg/corpus не переписываются; review: research/outputs/HOST-JOURNAL-SAFETY-W07B-CLOSURE-review.txt. refs search: NOT PROVIDED. | Triage 05.12.2026: статус закрыт как superseded — работа завершена через successor E-0065 CLOSURE-FINAL (C-0349); вердикт этого prereg — NEEDS_CHANGES/исторический RED, не PASS (см. REGISTRY-OPEN-TRIAGE.txt).",
+   "updated": "2026-12-05"
   },
   {
    "id": "E-0060",
    "title": "HOST-JOURNAL-SAFETY-W07B-REVIEW5: present-but-malformed hidden fail-closed",
    "hypothesis": "Явная проверка присутствия и object type hidden закроет новый malformed-hidden fail-open: present string/list/int/bool/null будут давать FAIL рядом с visible positive, при этом no-leak, CLI refusal и валидные hidden positives сохранятся.",
    "prereg": "lab/prereg/HOST-JOURNAL-SAFETY-W07B-REVIEW5.json",
-   "status": "open",
-   "conclusion": null,
+   "status": "closed",
+   "conclusion": "research/outputs/REGISTRY-OPEN-TRIAGE.txt",
    "claim": null,
-   "note": "NEEDS_CHANGES: Windows/POSIX RED 2/9, GREEN 9/9; полный manifest 70/1209/0, gates 31/33 (2 N/A), seals 37/37. Независимый review нашёл ещё четыре substantive findings: nested hidden, duplicate hidden JSON keys, non-finite numeric threshold и hidden sentinel в traceback. E-0060 остаётся open без conclusion/claim; sealed prereg/corpus не переписываются. Review: research/outputs/HOST-JOURNAL-SAFETY-W07B-REVIEW5-review.txt. refs search: NOT PROVIDED (rc=2).",
-   "updated": "2026-11-24"
+   "note": "NEEDS_CHANGES: Windows/POSIX RED 2/9, GREEN 9/9; полный manifest 70/1209/0, gates 31/33 (2 N/A), seals 37/37. Независимый review нашёл ещё четыре substantive findings: nested hidden, duplicate hidden JSON keys, non-finite numeric threshold и hidden sentinel в traceback. E-0060 остаётся open без conclusion/claim; sealed prereg/corpus не переписываются. Review: research/outputs/HOST-JOURNAL-SAFETY-W07B-REVIEW5-review.txt. refs search: NOT PROVIDED (rc=2). | Triage 05.12.2026: статус закрыт как superseded — работа завершена через successor E-0064 REVIEW9 (C-0348)→E-0065; вердикт этого prereg — NEEDS_CHANGES/исторический RED, не PASS (см. REGISTRY-OPEN-TRIAGE.txt).",
+   "updated": "2026-12-05"
   },
   {
    "id": "E-0061",
    "title": "HOST-JOURNAL-SAFETY-W07B-REVIEW6: strict criterion JSON/schema fail-closed",
    "hypothesis": "Strict loader и schema validation известных полей закроют nested hidden, duplicate JSON keys, non-finite thresholds и hidden exception/traceback утечки, сохранив валидные visible/hidden критерии.",
    "prereg": "lab/prereg/HOST-JOURNAL-SAFETY-W07B-REVIEW6.json",
-   "status": "open",
-   "conclusion": null,
+   "status": "closed",
+   "conclusion": "research/outputs/REGISTRY-OPEN-TRIAGE.txt",
    "claim": null,
-   "note": "NEEDS_CHANGES: Windows/POSIX RED 4/16, GREEN 16/16; regex OverflowError/RecursionError probes прошли без traceback/leak; полный manifest 71/1225/0, gates 31/33 (2 N/A), seals 38/38, coverage 340/340 strict 0.57. Независимый review подтвердил закрытие исходных обходов, но нашёл Unicode surrogate traceback, false-green duplicate-visible oracle и неполный combined positive. E-0061 остаётся open без conclusion/claim; sealed corpus не меняется. Review: research/outputs/HOST-JOURNAL-SAFETY-W07B-REVIEW6-review.txt. Исправления вынесены в E-0062; W07B closure запрещена.",
-   "updated": "2026-11-24"
+   "note": "NEEDS_CHANGES: Windows/POSIX RED 4/16, GREEN 16/16; regex OverflowError/RecursionError probes прошли без traceback/leak; полный manifest 71/1225/0, gates 31/33 (2 N/A), seals 38/38, coverage 340/340 strict 0.57. Независимый review подтвердил закрытие исходных обходов, но нашёл Unicode surrogate traceback, false-green duplicate-visible oracle и неполный combined positive. E-0061 остаётся open без conclusion/claim; sealed corpus не меняется. Review: research/outputs/HOST-JOURNAL-SAFETY-W07B-REVIEW6-review.txt. Исправления вынесены в E-0062; W07B closure запрещена. | Triage 05.12.2026: статус закрыт как superseded — работа завершена через successor E-0062→E-0064; вердикт этого prereg — NEEDS_CHANGES/исторический RED, не PASS (см. REGISTRY-OPEN-TRIAGE.txt).",
+   "updated": "2026-12-05"
   },
   {
    "id": "E-0062",
    "title": "HOST-JOURNAL-SAFETY-W07B-REVIEW7: Unicode-safe criterion и строгий duplicate oracle",
    "hypothesis": "UTF-8/scalar validation criterion keys/values, dedicated duplicate-loader oracle и полный combined fixture закроют три findings E-0061 без ослабления прежних W07A/W07B criteria.",
    "prereg": "lab/prereg/HOST-JOURNAL-SAFETY-W07B-REVIEW7.json",
-   "status": "open",
-   "conclusion": null,
+   "status": "closed",
+   "conclusion": "research/outputs/REGISTRY-OPEN-TRIAGE.txt",
    "claim": null,
-   "note": "NEEDS_CHANGES: Windows/POSIX RED 5/9, GREEN 9/9; Unicode real-subprocess probes прошли, full combined 19/19 passed; manifest 72/1234/0, gates 31/33 (2 N/A), seals 39/39, coverage 340/340 strict 0.57. Независимый review подтвердил production fix, но нашёл false-green duplicate oracle: прямой 0→4 отсутствует, а broad except AssertionError принимает semantic FAIL. E-0062 остаётся open без conclusion/claim; sealed Review7 corpus не меняется. Review: research/outputs/HOST-JOURNAL-SAFETY-W07B-REVIEW7-review.txt. Исправление вынесено в E-0063; W07B closure запрещена.",
-   "updated": "2026-11-24"
+   "note": "NEEDS_CHANGES: Windows/POSIX RED 5/9, GREEN 9/9; Unicode real-subprocess probes прошли, full combined 19/19 passed; manifest 72/1234/0, gates 31/33 (2 N/A), seals 39/39, coverage 340/340 strict 0.57. Независимый review подтвердил production fix, но нашёл false-green duplicate oracle: прямой 0→4 отсутствует, а broad except AssertionError принимает semantic FAIL. E-0062 остаётся open без conclusion/claim; sealed Review7 corpus не меняется. Review: research/outputs/HOST-JOURNAL-SAFETY-W07B-REVIEW7-review.txt. Исправление вынесено в E-0063; W07B closure запрещена. | Triage 05.12.2026: статус закрыт как superseded — работа завершена через successor E-0063→E-0064; вердикт этого prereg — NEEDS_CHANGES/исторический RED, не PASS (см. REGISTRY-OPEN-TRIAGE.txt).",
+   "updated": "2026-12-05"
   },
   {
    "id": "E-0063",
    "title": "HOST-JOURNAL-SAFETY-W07B-REVIEW8: strict duplicate loader oracle",
    "hypothesis": "Новый Review8 suite с прямыми controls обоих duplicate порядков и exact semantic-FAIL mutation checks закроет false-green E-0062 без изменения production и sealed Review7 corpus.",
    "prereg": "lab/prereg/HOST-JOURNAL-SAFETY-W07B-REVIEW8.json",
-   "status": "open",
-   "conclusion": null,
+   "status": "closed",
+   "conclusion": "research/outputs/REGISTRY-OPEN-TRIAGE.txt",
    "claim": null,
-   "note": "NEEDS_CHANGES: Windows/POSIX RED 4/7, GREEN 7/7; manifest 73/1241/0, gates 31/33 (2 N/A), seals 40/40, coverage 340/340 strict 0.57. Независимый review подтвердил production/Unicode и накопленные thresholds, но нашёл два метаконтрольных false-green: asymmetric resolver не проверяет отказ 4→0, а удаление exact rc=2 или diagnostic проверки внутри helper оставляет suite зелёным. E-0063 остаётся open без conclusion/claim; sealed Review8 corpus не меняется. Review: research/outputs/HOST-JOURNAL-SAFETY-W07B-REVIEW8-review.txt. Исправление вынесено в E-0064; W07B closure запрещена.",
-   "updated": "2026-11-24"
+   "note": "NEEDS_CHANGES: Windows/POSIX RED 4/7, GREEN 7/7; manifest 73/1241/0, gates 31/33 (2 N/A), seals 40/40, coverage 340/340 strict 0.57. Независимый review подтвердил production/Unicode и накопленные thresholds, но нашёл два метаконтрольных false-green: asymmetric resolver не проверяет отказ 4→0, а удаление exact rc=2 или diagnostic проверки внутри helper оставляет suite зелёным. E-0063 остаётся open без conclusion/claim; sealed Review8 corpus не меняется. Review: research/outputs/HOST-JOURNAL-SAFETY-W07B-REVIEW8-review.txt. Исправление вынесено в E-0064; W07B closure запрещена. | Triage 05.12.2026: статус закрыт как superseded — работа завершена через successor E-0064 REVIEW9 (C-0348); вердикт этого prereg — NEEDS_CHANGES/исторический RED, не PASS (см. REGISTRY-OPEN-TRIAGE.txt).",
+   "updated": "2026-12-05"
   },
   {
    "id": "E-0064",
@@ -685,9 +687,10 @@
    "title": "W03-LIFECYCLE-R1: единый статус, строгие токены и batch fail-closed",
    "hypothesis": "Общий Python↔Rust corpus, structured S6_CLOSURE_BREACH, строгая call/result пара и явный one-shot lifecycle устраняют ложный PASS без потери положительного done с известной стоимостью.",
    "prereg": "lab/prereg/W03-LIFECYCLE-R1.json",
-   "status": "open",
-   "note": "Зарегистрировано до production-изменений. refs search NOT PROVIDED. Требуются RED, 32/32 Python controls, 4/4 Rust W03 tests на Windows/POSIX и независимый review; corpus и пороги после RED не меняются. Несогласованность описательной метрики 41/32 устранена отдельной sealed instrument correction E-0067 без изменения исходного prereg.",
-   "updated": "2026-11-24"
+   "status": "closed",
+   "note": "Зарегистрировано до production-изменений. refs search NOT PROVIDED. Требуются RED, 32/32 Python controls, 4/4 Rust W03 tests на Windows/POSIX и независимый review; corpus и пороги после RED не меняются. Несогласованность описательной метрики 41/32 устранена отдельной sealed instrument correction E-0067 без изменения исходного prereg. | Triage 05.12.2026: статус закрыт как superseded — работа завершена через successor E-0067/70/71/72→C-0350; вердикт этого prereg — NEEDS_CHANGES/исторический RED, не PASS (см. REGISTRY-OPEN-TRIAGE.txt).",
+   "updated": "2026-12-05",
+   "conclusion": "research/outputs/REGISTRY-OPEN-TRIAGE.txt"
   },
   {
    "id": "E-0067",
@@ -705,18 +708,20 @@
    "title": "W03-LIFECYCLE-R1-REVIEW1: correction substantive review findings",
    "hypothesis": "Exact pending-tool refusal, общий unknown-cost marker, строгий call→result→step lifecycle и on-disk fresh proof закроют воспроизведённые обходы независимых review без изменения исходного W03 corpus и порогов.",
    "prereg": "lab/prereg/W03-LIFECYCLE-R1-REVIEW1.json",
-   "status": "open",
-   "note": "Зарегистрировано до correction production-правок после двух независимых verdict FAIL/NEEDS_CHANGES. Требуются 16/16 Python controls на Windows/POSIX, 4/4 Rust review1 tests и новый независимый review. Исходный corpus/prereg/thresholds не меняются; batch scope и native Windows linker остаются явными ограничениями. Независимый review2 вернул NEEDS_CHANGES по трём oracle findings; исправления вынесены в E-0069. refs search NOT PROVIDED (rc=2).",
-   "updated": "2026-11-24"
+   "status": "closed",
+   "note": "Зарегистрировано до correction production-правок после двух независимых verdict FAIL/NEEDS_CHANGES. Требуются 16/16 Python controls на Windows/POSIX, 4/4 Rust review1 tests и новый независимый review. Исходный corpus/prereg/thresholds не меняются; batch scope и native Windows linker остаются явными ограничениями. Независимый review2 вернул NEEDS_CHANGES по трём oracle findings; исправления вынесены в E-0069. refs search NOT PROVIDED (rc=2). | Triage 05.12.2026: статус закрыт как superseded — работа завершена через successor E-0070 REVIEW3 (C-0350); вердикт этого prereg — NEEDS_CHANGES/исторический RED, не PASS (см. REGISTRY-OPEN-TRIAGE.txt).",
+   "updated": "2026-12-05",
+   "conclusion": "research/outputs/REGISTRY-OPEN-TRIAGE.txt"
   },
   {
    "id": "E-0069",
    "title": "W03-LIFECYCLE-R1-REVIEW2: exact lifecycle diagnostics и wrong-first guard",
    "hypothesis": "Отдельные balanced fixtures с exact diagnostics, four branch-removal metakontrol и Python first-event guard закроют три oracle findings review2 без изменения sealed W03/Review1 corpus и порогов.",
    "prereg": "lab/prereg/W03-LIFECYCLE-R1-REVIEW2.json",
-   "status": "open",
-   "note": "Зарегистрировано до RED и production-правок после независимого verdict NEEDS_CHANGES. Требуются 11/11 Python Review2 и 1/1 Rust Review2 на Windows/POSIX без N/A; sealed W03 corpus/prereg/Review1 и исходные thresholds неизменны. refs search NOT PROVIDED (rc=2). Следующий независимый review3 вернул NEEDS_CHANGES: wrong-first metakontrol не доказывал acceptance bypass, Q03/Q06 расходились с prereg, exact_diagnostics=4 противоречил Q01–Q05. Исправления прибора вынесены в E-0070/E-0071; исходный E-0069 не переписывается.",
-   "updated": "2026-11-24"
+   "status": "closed",
+   "note": "Зарегистрировано до RED и production-правок после независимого verdict NEEDS_CHANGES. Требуются 11/11 Python Review2 и 1/1 Rust Review2 на Windows/POSIX без N/A; sealed W03 corpus/prereg/Review1 и исходные thresholds неизменны. refs search NOT PROVIDED (rc=2). Следующий независимый review3 вернул NEEDS_CHANGES: wrong-first metakontrol не доказывал acceptance bypass, Q03/Q06 расходились с prereg, exact_diagnostics=4 противоречил Q01–Q05. Исправления прибора вынесены в E-0070/E-0071; исходный E-0069 не переписывается. | Triage 05.12.2026: статус закрыт как superseded — работа завершена через successor E-0070 REVIEW3 (C-0350); вердикт этого prereg — NEEDS_CHANGES/исторический RED, не PASS (см. REGISTRY-OPEN-TRIAGE.txt).",
+   "updated": "2026-12-05",
+   "conclusion": "research/outputs/REGISTRY-OPEN-TRIAGE.txt"
   },
   {
    "id": "E-0070",
@@ -778,9 +783,10 @@
    "title": "PREREG-CORRECTION-OVERLAY-R1: hash-verified inheritance для sealed correction",
    "hypothesis": "Prereg checker сможет наследовать отсутствующие schema-v2 поля correction-overlay только из hash-verified source, сохраняя явные поля overlay и fail-closed для несвязанных неполных prereg.",
    "prereg": "lab/prereg/PREREG-CORRECTION-OVERLAY-R1.json",
-   "status": "open",
-   "note": "Исторический R1 RED: реализация наследовала только REQUIRED_V2 и оставила E-0074 без arms/sensitivity; focused 5/8, prereg 63/64. Исходные E-0074/source/sidecars не переписываются. Scope не расширяется задним числом; продолжение — E-0076.",
-   "updated": "2026-11-25"
+   "status": "closed",
+   "note": "Исторический R1 RED: реализация наследовала только REQUIRED_V2 и оставила E-0074 без arms/sensitivity; focused 5/8, prereg 63/64. Исходные E-0074/source/sidecars не переписываются. Scope не расширяется задним числом; продолжение — E-0076. | Triage 05.12.2026: статус закрыт как superseded — работа завершена через successor E-0076 OVERLAY-R2 (C-0352); вердикт этого prereg — NEEDS_CHANGES/исторический RED, не PASS (см. REGISTRY-OPEN-TRIAGE.txt).",
+   "updated": "2026-12-05",
+   "conclusion": "research/outputs/REGISTRY-OPEN-TRIAGE.txt"
   },
   {
    "id": "E-0076",
@@ -809,10 +815,10 @@
    "title": "CI-RUST-OFFLINE-R1: locked prefetch для offline controls",
    "hypothesis": "Один cargo fetch --locked перед selftest наполнит cargo cache отдельного CI job и устранит missing dependency без изменения offline semantics.",
    "prereg": "lab/prereg/CI-RUST-OFFLINE-R1.json",
-   "status": "open",
-   "conclusion": "research/outputs/CI-RUST-OFFLINE-R1-RED.txt",
-   "note": "Исторический RED по буквальному критерию: focused post-correction 5/5 на Windows/POSIX, но пустой WSL CARGO_HOME дал 3 failures на missing `hex`, а prereg требовал `ed25519-dalek`. Fetch rc=0, post-fetch authority 14/14 и review 7/7, lockfile неизменён. Sealed prereg/sidecar не переписаны; продолжение — E-0079.",
-   "updated": "2026-11-25"
+   "status": "closed",
+   "conclusion": "research/outputs/REGISTRY-OPEN-TRIAGE.txt",
+   "note": "Исторический RED по буквальному критерию: focused post-correction 5/5 на Windows/POSIX, но пустой WSL CARGO_HOME дал 3 failures на missing `hex`, а prereg требовал `ed25519-dalek`. Fetch rc=0, post-fetch authority 14/14 и review 7/7, lockfile неизменён. Sealed prereg/sidecar не переписаны; продолжение — E-0079. | Triage 05.12.2026: статус закрыт как superseded — работа завершена через successor E-0079 CI-RUST-OFFLINE-R2 (C-0354); вердикт этого prereg — NEEDS_CHANGES/исторический RED, не PASS (см. REGISTRY-OPEN-TRIAGE.txt).",
+   "updated": "2026-12-05"
   },
   {
    "id": "E-0079",

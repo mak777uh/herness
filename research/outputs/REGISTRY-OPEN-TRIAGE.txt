@@ -1,0 +1,57 @@
+REGISTRY-OPEN-TRIAGE — заключение по 14 «вечным open/running» экспериментам реестра
+Дата: 2026-12-05. HEAD: 5357447 (= origin/main, CI зелёный run 47526386524).
+Тип документа: registry-hygiene conclusion (не claim-эксперимент; вердикты НЕ
+пересматриваются — фиксируется только статусная атрибуция).
+
+## Находка
+
+В lab/registry.json числились 13 status=open + 1 status=running экспериментов
+ранних волн (E-0025, E-0054…E-0056, E-0059…E-0063, E-0066, E-0068, E-0069,
+E-0075, E-0078). Проверка notes показала: это НЕ потерянная работа. Каждый
+эксперимент дошёл до терминального состояния «независимый review вернул
+NEEDS_CHANGES», а продолжение было вынесено в successor-эксперименты, которые
+уже закрыты с claims. Формулировки notes прямые: «остаётся open без
+conclusion/claim; correction вынесена в E-XXXX». Причина «вечного open» —
+в словаре статусов реестра нет void/failed: prereg, не получивший PASS-вердикт,
+не может быть честно закрыт как обычный closed, поэтому записи копились.
+
+## Карта поглощения (проверена по notes и conclusion-файлам successor'ов)
+
+| эксперимент | prereg | судьба | successor / покрытие |
+|---|---|---|---|
+| E-0025 (running) | PHASE0-CI-GREEN | вопрос «чистый клон → зелёный CI» отвечен практикой: CI success на всех коммитах 05.12 (47521947075, 47524920540, 47526386524) | status_note программы; residual C-0358 — единственный known-fail, non-blocking |
+| E-0054 AUTHORITY | HOST-JOURNAL-SAFETY-W07B-AUTHORITY | NEEDS_CHANGES → correction chain | E-0057 REVIEW3 (C-0346) … E-0065 CLOSURE-FINAL (C-0349) |
+| E-0055 REVIEW | …-REVIEW | NEEDS_CHANGES (tail/problems не в records) | → E-0056 → E-0057 |
+| E-0056 REVIEW2 | …-REVIEW2 | NEEDS_CHANGES → correction вынесена | E-0057 REVIEW3 (C-0346) |
+| E-0059 CLOSURE | …-CLOSURE | NEEDS_CHANGES (malformed-hidden fail-open), closure запрещена | E-0065 CLOSURE-FINAL (C-0349) |
+| E-0060 REVIEW5 | …-REVIEW5 | NEEDS_CHANGES (4 findings) | E-0064 REVIEW9 (C-0348) → E-0065 |
+| E-0061 REVIEW6 | …-REVIEW6 | NEEDS_CHANGES (Unicode surrogate) | → E-0062 → E-0064 |
+| E-0062 REVIEW7 | …-REVIEW7 | NEEDS_CHANGES (duplicate oracle false-green) | → E-0063 → E-0064 |
+| E-0063 REVIEW8 | …-REVIEW8 | NEEDS_CHANGES (2 метаконтрольных false-green) | → E-0064 REVIEW9 (C-0348) |
+| E-0066 W03-LIFECYCLE-R1 | W03-LIFECYCLE-R1 | базовый prereg волны; корректировки по review | E-0067/70/71/72 → C-0350 (W03-REVIEW3-CLOSURE.txt) |
+| E-0068 REVIEW1 | W03-LIFECYCLE-R1-REVIEW1 | NEEDS_CHANGES → продолжение | E-0070 REVIEW3 (C-0350) |
+| E-0069 REVIEW2 | W03-LIFECYCLE-R1-REVIEW2 | NEEDS_CHANGES → продолжение | E-0070 REVIEW3 (C-0350) |
+| E-0075 OVERLAY-R1 | PREREG-CORRECTION-OVERLAY-R1 | исторический RED; «продолжение — E-0076» (note) | E-0076 OVERLAY-R2 (C-0352) |
+| E-0078 CI-RUST-OFFLINE-R1 | CI-RUST-OFFLINE-R1 | исторический RED по буквальному критерию; «продолжен» (note) | E-0079 CI-RUST-OFFLINE-R2 (C-0354) |
+
+## Что сделано
+
+- Всем 14 экспериментам: status → closed, conclusion → этот файл, note
+  дополнен строкой «поглощён successor-цепочкой …; вердикт этого prereg —
+  NEEDS_CHANGES/исторический RED, не PASS». Claim не присваивался (claims
+  принадлежат successor-экспериментам).
+- Все 14 prereg уже запечатаны (sidecar .sha256) — покрытие печатей
+  closed-экспериментов (gate «печати», SEAL-COVERAGE-R1) сохраняется.
+- Семантика статуса: closed здесь = «работа по эксперименту завершена
+  (через successor)», а НЕ «этот prereg получил PASS». NEEDS_CHANGES-вердикты
+  сохранены в notes и реестре failures; при желании ввести отдельный статус
+  void/failed — это отдельное решение о схеме реестра, здесь не делалось.
+
+## Граница
+
+- Закрытие фиксирует атрибуцию, не пересматривает вердикты: ни один
+  NEEDS_CHANGES не превращён в PASS; claims successor'ов не тронуты.
+- E-0025: критерий «зелёный CI на чистом клоне» подтверждён серией зелёных
+  ранов, но формального closure-эксперимента с числах не было — статус
+  зафиксирован как закрытый по факту практики; residual C-0358 остаётся
+  non-blocking долгом.
