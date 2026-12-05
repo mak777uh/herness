@@ -42,8 +42,6 @@
  "primary_metric": "rc и examined/total по mutant-таблице: потеря покрытия обязана давать rc=1",
  "stopping_rule": "прогон завершается при rc=0 suite и rc=0 живого дерева; verdict PASS только если все 5 мутантов дают предписанный исход и suite зелёный. Таблица исходов зафиксирована здесь до прогона, не подгоняется.",
  "test": "python tests/test_closure_probe_r2.py; python bin/closure_probe.py",
- "predecessor": "PLAN-AUTONOMY фаза C №7 «починка прибора замыканий CLOSURE-PROBE-R2 (fail-open → fail-closed, "
-  "\"0 нарушений = дефект прибора\")»; инструмент bin/closure_probe.py существовал до экспериментальной дисциплины; "
-  "прецедент fail-closed — gate_recall VOID-семантика и CLOSURE-BOUNDARY-REQUIRED-R1 (E-0092)",
+ "predecessor": "PLAN-AUTONOMY фаза C №7 «починка прибора замыканий CLOSURE-PROBE-R2 (fail-open → fail-closed, \"0 нарушений = дефект прибора\")»; инструмент bin/closure_probe.py существовал до экспериментальной дисциплины; прецедент fail-closed — gate_recall VOID-семантика и CLOSURE-BOUNDARY-REQUIRED-R1 (E-0092)",
  "closed": false
 }
