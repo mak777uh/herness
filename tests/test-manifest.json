@@ -644,6 +644,12 @@
    "path": "tests/test_bridge_policy.py",
    "runner": "custom-main",
    "minimum_checks": 10
+  },
+  {
+   "id": "test_write_closure.py",
+   "path": "tests/test_write_closure.py",
+   "runner": "custom-main",
+   "minimum_checks": 10
   }
  ],
  "rust": [

@@ -1936,6 +1936,34 @@ def gate_bridge_policy(root: Path) -> list[str]:
     return mod.problems(root)
 
 
+def gate_write_closure(root: Path) -> list[str]:
+    """Замыкание записи (E-0118 WRITE-CLOSURE-R1): production-записи комнаты учтены.
+
+    Замыкание инструментов измеряет closure_probe (E-0114 R2) — но только
+    тела fn tool_<name>\\w* против объявленных замыканий реестра.
+    Production-записи комнаты ВНЕ инструментных тел не измерял никто:
+    журнал прогона (journal.rs open/append/quarantine), атомарный писатель
+    печатей write_beneath, обрезка оборванного хвоста run_task_resume,
+    инфраструктура main.rs (capabilities, export_journal,
+    journal_durability, init_mode) и релей моста (relay.rs) — RED @
+    e82c67a задокументировал 10 инфра-функций с нулевым учётом (класс
+    E-0115 — «дисциплина вместо прибора»). Каждая находка обязана иметь
+    строку-легализацию {key, kind, reason, date} в lab/write-closure.jsonl;
+    каждая строка обязана соответствовать живой находке. Запись
+    определяется маркерами closure_probe.WRITE_MARKERS (единственное
+    определение); инструментные тела и тесты исключены. Fail-closed в обе
+    стороны: нелегализованная находка, устаревшая/битая/дублирующая
+    строка, неизвестный kind, отсутствие манифеста, core-rs/src или
+    closure_probe, ноль маркеров на поверхности — провал.
+    Область прибора (J-01/ADR-0063): domain: git; quantifier: ∀; empty: FAIL.
+    """
+    try:
+        mod = load_gate_module(root, "bin/write_closure.py")
+    except Exception as exc:  # noqa: BLE001
+        return [f"аудит замыкания записи недоступен: {type(exc).__name__}: {exc}"]
+    return mod.problems(root)
+
+
 def gate_requirements(root: Path) -> list[str]:
     """У каждого принятого требования есть инвариант или явное «не проверяется».
     Область прибора (J-01/ADR-0063): domain: registry; quantifier: ∀; empty: N/A.
@@ -2307,6 +2335,7 @@ def gate_circuits() -> tuple[list[tuple[str, object]], list[tuple[str, object]]]
                  ("политика", gate_policy_parity), ("гигиена политики", gate_policy_hygiene),
                  ("типизация журнала", gate_journal_typed),
                  ("политика моста", gate_bridge_policy),
+                 ("замыкание записи", gate_write_closure),
                  ("модели", gate_models), ("утверждения-проверка", gate_claims_run),
                  ("самоссылка", gate_selfref), ("журналы", gate_journals),
                  ("автономия", gate_autonomy), ("способности", gate_capabilities),

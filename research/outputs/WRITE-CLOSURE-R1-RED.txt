@@ -1,0 +1,77 @@
+WRITE-CLOSURE-R1 — RED-свидетельство (E-0118)
+Дата: 2026-12-05. Baseline: e82c67a (HEAD = origin/main на момент снятия).
+Метод: git archive e82c67a в чистый снапшот; candidate-suite
+tests/test_write_closure.py подложен в снапшот; прибор bin/write_closure.py
+и манифест lab/write-closure.jsonl на baseline отсутствуют (TOOL-ABSENT).
+
+1. Слепота задокументирована прогоном: candidate-suite на baseline — 0/10,
+   все 10 проверок красные (прибора нет, манифеста нет):
+
+   [FAIL] соответствие 2:2 зелёное (rc=2)
+   [FAIL] нелегализованная запись краснит
+   [FAIL] устаревшая строка манифеста краснит
+   [FAIL] битая строка манифеста краснит
+   [FAIL] неизвестный kind краснит
+   [FAIL] дублирующая строка краснит
+   [FAIL] отсутствие манифеста краснит
+   [FAIL] отсутствие core-rs/src краснит
+   [FAIL] новая инфра-запись без строки краснит
+   [FAIL] исключённые записи не требуют строки (rc=2)
+   итог: 0/10, suite rc=1
+
+2. Независимая разведка baseline (не прибором, а прямыми командами;
+   write-маркеры closure_probe.WRITE_MARKERS — File::create, OpenOptions,
+   fs::write, write_all, create_dir — по core-rs/src/*.rs с классификацией
+   по enclosing fn, #[cfg(test)]/mod tests и use-импортам):
+   closure_probe (E-0114 R2) судит ТОЛЬКО тела fn tool_<name>\w* против
+   объявленных замыканий реестра (examined = все строки реестра);
+   production-записи комнаты вне инструментных тел не измеряет никто:
+
+   Инфра-функции с записью (10):
+   - core-rs/src/journal.rs|open (~79, ~82): OpenOptions read+write+create —
+     создание журнала прогона, HSJ2-заголовок (ADR-0056), fsync;
+   - core-rs/src/journal.rs|append (~133): write_all тела записи — аппендер,
+     CRC с kind, prev_crc-цепочка HSJ2;
+   - core-rs/src/journal.rs|quarantine (~283): fs::write tail-<stamp>.bin —
+     карантин оборванного хвоста;
+   - core-rs/src/loopmod.rs|write_beneath (~1310-1314): OpenOptions create_new +
+     write_all — атомарный писатель печатей под корнем (симлинк-отказ),
+     используется tool_seal, сам не tool_-функция;
+   - core-rs/src/loopmod.rs|run_task_resume (~1785): OpenOptions write + set_len —
+     отрезание оборванного хвоста при продолжении прогона;
+   - core-rs/src/main.rs|capabilities (~71-74): File::create /cap.tmp +
+     write_all + sync — проба fsync при старте;
+   - core-rs/src/main.rs|export_journal (~207): fs::write target + libc::sync —
+     вынос журнала на хост после приёмки;
+   - core-rs/src/main.rs|journal_durability (~298-299): OpenOptions append +
+     write_all половины заголовка — инъекция обрыва (tear-испытание);
+   - core-rs/src/main.rs|init_mode (~683, ~910, ~1025): sysctl
+     /proc/sys/kernel/perf_event_paranoid=3 (стена) + контрольные обрывы
+     /journal.bin (set_len -4) в init-сценариях;
+   - core-rs/src/relay.rs|run (~30, ~46): write_all сокет→stdout и
+     stdin→сокет — релей моста (ADR-0046).
+
+   Исключённые поверхности (не находки): инструментные тела fn tool_\w*
+   (территория closure_probe: tool_write_in, tool_seal_in и др.);
+   тестовые модули (#[cfg(test)] в admission/host_event/journal/loopmod/
+   model/sandbox; head.rs держит mod tests без атрибута — обе конвенции
+   дерева); use-импорты (journal.rs:11).
+
+   ИТОГО инфра-записей baseline: 10. Учтённые (манифест/прибор/гейт): 0.
+
+3. Вердикт RED: слепая зона production-записей комнаты вне инструментных
+   замыканий задокументирована прогоном на baseline ДО правки кода. Прибор,
+   гейт и манифест появляются после этого свидетельства; критерий
+   опровержения и таблица исходов — в запечатанной prereg
+   lab/prereg/WRITE-CLOSURE-R1.json (schema 2, снята до кода; sha256
+   см. sidecar lab/prereg/WRITE-CLOSURE-R1.json.sha256).
+   Поверхность — core-rs/src/*.rs (исполняемая комната) с определением
+   записи из closure_probe.WRITE_MARKERS (единственное, без второй копии),
+   зафиксировано в prereg.
+
+Инциденты: нет. Спека среза утеряна с агентом-2 — скоуп восстановлен из
+модели TRANSITION-0001 (A/B/C: замыкание измеряется, не доказывается) и
+recon 05.12 (closure_probe судит только tool-тела); recon полной
+поверхности (2812/2813) выполнен до запечатывания prereg, счёт 10
+подтверждён классификацией по enclosing fn. Снапшот чистый (git archive),
+candidate-suite подложен в снапшот целиком; живое дерево в RED не менялось.

@@ -1,0 +1,54 @@
+{
+ "id": "E-0118",
+ "title": "WRITE-CLOSURE-R1: production-записи комнаты вне инструментных замыканий становятся учтёнными — каждый write call site в core-rs вне fn tool_*-тел и вне тестов обязан иметь строку-легализацию в манифесте lab/write-closure.jsonl",
+ "date": "2026-12-05",
+ "baseline_commit": "e82c67a",
+ "baseline_head": "e82c67a",
+ "status": "open",
+ "schema": 2,
+ "question": "Трёхуровневая модель (TRANSITION-0001): A политика (policy.json, доказуемо), B посредник (loopmod.rs, доказуемо), C замыкание (registry.jsonl closure, измеряется). Замыкание инструментов измеряет closure_probe (E-0114 R2, fail-closed): каждый write/net-маркер в телах fn tool_<name>\\w* сверен с объявленным замыканием. Но production-записи комнаты ВНЕ инструментных тел не измеряет никто: журнал прогона (journal.rs: open — создание+заголовок HSJ2, append — аппендер с CRC-цепочкой, quarantine — карантин оборванного хвоста), атомарный писатель под корнем write_beneath (loopmod.rs, create_new + симлинк-отказ, используется tool_seal), отрезание оборванного хвоста run_task_resume, инфраструктура main.rs (capabilities — проба fsync /cap.tmp, export_journal — вынос журнала на хост, journal_durability — инъекция обрыва, init_mode — sysctl perf_event_paranoid=3 и контрольные обрывы /journal.bin), релей моста (relay.rs run — stdout и сокет). Recon на baseline e82c67a: 10 функций с production-записью вне tool-тел, учёт 0 («дисциплина вместо прибора», класс E-0115/E-0116/E-0117). Может ли эта слепота стать учтённой?",
+ "hypothesis": "Текущий учёт production-записей комнаты вне инструментных замыканий — нулевой: никто не требует объяснять, почему инфраструктурная функция пишет, что и куда она пишет, почему запись не прошла через инструментное замыкание. R1 превращает их в данные+прибор: манифест lab/write-closure.jsonl (key, kind, reason, date) и прибор bin/write_closure.py (+гейт «замыкание записи» в контуре A) сканируют core-rs/src/*.rs (исполняемая комната; единственная поверхность среза), определяют «запись» маркерами closure_probe.WRITE_MARKERS (единственное определение записи в проекте, без второй копии), исключают тестовую поверхность (модули #[cfg(test)] и mod tests — оба конвента дерева; head.rs держит mod tests без атрибута) и инструментные тела (fn tool_\\w* — территория closure_probe), и требуют взаимно-точного соответствия манифеста находкам. Fail-closed в обе стороны: нелегализованная находка, устаревшая/битая/дублирующая строка, неизвестный kind, отсутствие манифеста, отсутствие core-rs/src или closure_probe (источник определения маркеров), ноль write-маркеров на всей поверхности — провал, не вакуумный PASS; счётчики печатаются явно.",
+ "scope_in": [
+  "lab/write-closure.jsonl — манифест легализаций: строка {key, kind, reason, date} на каждую живую находку; kind: infra_write (key = «relpath|fn»: production-функция core-rs с write-маркером вне fn tool_\\w*-тел и вне тестовой поверхности); на baseline находок 10: core-rs/src/journal.rs|open, core-rs/src/journal.rs|append, core-rs/src/journal.rs|quarantine, core-rs/src/loopmod.rs|write_beneath, core-rs/src/loopmod.rs|run_task_resume, core-rs/src/main.rs|capabilities, core-rs/src/main.rs|export_journal, core-rs/src/main.rs|journal_durability, core-rs/src/main.rs|init_mode, core-rs/src/relay.rs|run",
+  "bin/write_closure.py — прибор: поверхность = core-rs/src/*.rs (исполняемая комната; harness bin/*.py вне среза); запись = маркеры WRITE_MARKERS, импортированные из bin/closure_probe.py (File::create, OpenOptions, fs::write, write_all, create_dir — единственное определение, без второй копии; отсутствие closure_probe — провал); строки use-импортов исключены; тестовая поверхность = от #[cfg(test)] или mod tests до конца модуля (обе конвенции дерева, head.rs — mod tests без атрибута); инструментные тела fn tool_\\w* исключены (территория closure_probe E-0114: examined = все строки реестра); key = «relpath|fn» (стабилен к сдвигу строк); сверка с манифестом в обе стороны; rc 0/1; --root/--manifest для мутантов; счётчики (файлы, маркер-строки, исключённые tool/test/use, находки, строки) печатаются явно",
+  "bin/hs.py: гейт gate_write_closure «замыкание записи» (контур A, сразу после «политики моста») с объявленной областью прибора domain: git; quantifier: ∀; empty: FAIL (нет core-rs/src, нет closure_probe или ноль write-маркеров на поверхности — провал, не вакуумный PASS); load_gate_module — тот же паттерн, что у gate_bridge_policy",
+  "regen research/instrument-domains.json + docs/VERIFICATION-METHODS.md (bin/instrument_domains.py --write) — матрица областей обязана включить новый гейт (39→40)",
+  "tests/test_write_closure.py — новый suite (манифест 105→106 Python, custom-main контракт: маркеры [ok]/[FAIL] + «итог: N/M»): нелегализованная запись краснит; легализованная зелёная; устаревшая строка краснит; битая строка краснит; неизвестный kind краснит; дублирующая строка краснит; нет манифеста — краснит; нет core-rs/src — краснит (fail-closed поверхность); новая инфра-запись без строки краснит; негативный контроль — записи в tool-телах, в #[cfg(test)]/mod tests и use-импортах не требуют строки (пустой манифест при 0 находок зелёный)",
+  "RED-свидетельство: TOOL-ABSENT на git-archive-снапшоте baseline e82c67a — candidate-suite красен (модуля нет), живая разведка фиксирует 10 неучтённых инфра-записей (research/outputs/WRITE-CLOSURE-R1-RED.txt)"
+ ],
+ "scope_out": [
+  "инструментные тела fn tool_\\w* (запись инструмента против объявленного замыкания — территория closure_probe E-0114 R2: examined = все строки реестра; дублирования нет)",
+  "исполнение записи на прогоне (fsync-семантика, атомарность, права): прибор судит учёт call-сайтов в git-дереве, не runtime; поведение держат CI-прогоны, HSJ2-кадры, verify_journal, netns-джобы",
+  "записи harness bin/*.py (печати, артефакты, манифесты): хост-инструментарий, не комната; отдельная поверхность, если появится срез",
+  "макросы write!/writeln! и производные (не входят в WRITE_MARKERS closure_probe — определение записи единое, расширение словаря = изменение closure_probe, отдельное решение)",
+  "причина reason не судится на правдивость (обязательное непустое поле; содержание не верифицируется)",
+  "правильность выбора цели записи (journal.bin, /cap.tmp, sysctl, карантин): прибор фиксирует наличие учтённой записи, не проектное решение; решения — ADR (0056 и др.)",
+  "гейт в контуре B или перенос «политики моста» (дословность имён контуров — контракт gate_recall)"
+ ],
+ "plan": [
+  "prereg запечатать до кода (sidecar)",
+  "RED: git archive e82c67a + candidate-suite → красный (модуль отсутствует); живая разведка baseline → 10 инфра-записей записаны в research/outputs/WRITE-CLOSURE-R1-RED.txt + печать",
+  "манифест lab/write-closure.jsonl (10 строк baseline) + bin/write_closure.py + гейт в hs.py + regen матрицы областей + suite + tests/test-manifest.json (+1, minimum_checks 10) + registry E-0118 open",
+  "GREEN: suite 10/10, живой прогон write_closure PASS (находки 10, строки 10), gates --profile auto 0 FAIL (гейтов 40), live_numbers/readme_numbers согласованы",
+  "closure + claim C-0387, registry E-0118 closed, WHERE-I-STOPPED, coverage, push, CI"
+ ],
+ "criterion": "Подтверждение: после R1 (а) удаление строки манифеста краснит прибор (нелегализованная запись); (б) легализованная запись проходит; (в) устаревшая строка (функция исчезла) краснит; (г) живое дерево PASS с соответствием манифеста находкам 10:10; (д) suite 10/10; (е) gates --profile auto 0 FAIL. Опровержение: любая нелегализованная инфра-запись проходит прибор, либо устаревшая строка не краснит, либо живое дерево краснит — критерий не выполнен.",
+ "arms": [
+  "A (было): production-записи комнаты вне инструментных тел невидимы — журнал, писатель печатей, resume-обрезка, инфраструктура main и релей пишут без объявленных замыканий и без учёта; closure_probe видит только tool-тела (recon 05.12: 10 функций, учёт 0)",
+  "B (стало): инфра-запись = строка манифеста с причиной; соответствие проверяется прибором в обе стороны, новые инфра-записи без строки краснят"
+ ],
+ "sensitivity": "Мутанты покрывают классы несоответствия по одному: нелегализованная запись (строка манифеста удалена), устаревшая строка (функции нет), битая jsonl-строка, неизвестный kind, дублирующая (key, kind), отсутствие манифеста, отсутствие core-rs/src (fail-closed поверхность), новая инфра-запись без строки. Негативные контроли: запись в fn tool_\\w*-теле, в #[cfg(test)]/mod tests и в use-импорте не требуют строки; пустой манифест при нулевых находках (все записи исключены) зелёный; ноль write-маркеров на всей поверхности краснит (определение сломано, fail-closed).",
+ "unit_of_analysis": "одна находка (infra_write, «relpath|fn») против одной строки манифеста lab/write-closure.jsonl",
+ "runs": [
+  "git archive e82c67a + python3 tests/test_write_closure.py — RED TOOL-ABSENT",
+  "разведка baseline: write-маркеры closure_probe.WRITE_MARKERS по core-rs/src/*.rs с классификацией tool-тело / тест / use / инфра — 10 инфра-функций",
+  "python tests/test_write_closure.py",
+  "python bin/write_closure.py",
+  "python bin/hs.py gates --profile auto"
+ ],
+ "primary_metric": "число нелегализованных находок и число устаревших/битых/дублирующих/неизвестных строк манифеста — оба обязаны быть 0; счётчики (файлы, маркер-строки, исключения, находки, строки) печатаются явно",
+ "stopping_rule": "прогон завершается при rc=0 suite, rc=0 живого write_closure и 0 FAIL gates auto; verdict PASS только если все мутант-классы дают предписанный исход и честное дерево 10:10. Таблица исходов зафиксирована здесь до прогона, не подгоняется.",
+ "test": "python tests/test_write_closure.py; python bin/write_closure.py; python bin/hs.py gates --profile auto",
+ "predecessor": "PLAN-AUTONOMY фаза C №11 (приборы); спека детального списка утеряна с агентом-2 — скоуп восстановлен из модели TRANSITION-0001 (A/B/C: замыкание измеряется) и recon 05.12: closure_probe судит только fn tool_\\w*-тела, 10 production-функций с записью вне tool-тел (journal.rs open/append/quarantine, loopmod.rs write_beneath/run_task_resume, main.rs capabilities/export_journal/journal_durability/init_mode, relay.rs run) не измеряет никто. Класс-предшественник по механике: E-0117 BRIDGE-POLICY-R1 (учёт манифестом легализаций, claim C-0386).",
+ "closed": false
+}
