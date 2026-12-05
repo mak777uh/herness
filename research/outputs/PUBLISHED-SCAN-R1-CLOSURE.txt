@@ -1,0 +1,69 @@
+PUBLISHED-SCAN-R1-CLOSURE — артефакт закрытия эксперимента E-0109 (claim C-0378)
+Дата: 2026-12-05. Baseline: aff970d (J-04) / HEAD на момент RED: bfe67c4.
+Прибор: bin/hs.py tracked_scan (второй проход gate_secrets по git ls-files -c -z, дедуп
+по (путь, строка), отчёт tracked/scanned/skipped_parts/skipped_filtered, na/fail-closed),
+suite tests/test_published_scan.py (11 проверок, custom-main, манифест 99 Python + 4 Rust),
+prereg lab/prereg/PUBLISHED-SCAN-R1.json (запечатан ДО канонического RED: 1ed03ea6f9ed7a3a…).
+
+## Протокол
+
+1. Диагностический RED (батч 2636): снапшот aff970d + git init + git add -A -f +
+   tracked-ключ в runs/exp-ci-residuals/ — baseline gate_secrets 0 находок в runs/
+   (tracked 5055), candidate 1/1. Воспроизведено каноническим прогоном (батч 2637).
+2. Канонический RED (батч 2637, после печати prereg): снапшот bfe67c4, тот же протокол:
+   baseline gate_secrets: проблем=0, находок в runs/=0 (слепота published-поверхности);
+   candidate gate_secrets: проблем=1, находок в runs/=1 —
+   runs/exp-ci-residuals/synthetic.txt:1: подозрение на секрет [tracked].
+   RED-артефакт: research/outputs/J05-PUBLISHED-RED.txt (запечатан).
+3. Suite-проверка нашла баг прибора: report["scanned"] не инкрементировался — починен
+   (счётчик реально просканированных файлов); suite 11/11 после фикса.
+4. GREEN (батч 2637): suite 11/11 rc=0; gates «секреты: 0 проблем»; manifest validate
+   99 Python + 4 Rust rc=0; seal verify-all 102/0; instrument_domains --check 35/35 rc=0;
+   гейтов 35 — число не менялось (второй проход внутри gate_secrets).
+   Замечание о поверхности WSL: гейт «утверждения-проверка» в контуре a краснеет на
+   /mnt/c по платформенной причине («python: not found» — в WSL нет python-алиаса,
+   claims исполняются в CI, где python есть); это пре-существующее свойство среды,
+   не дефект J-05; claims проверены WINGPY (--fast) отдельно.
+5. Посадки (батч 2639): /tmp/j05-plant = git archive bfe67c4 + candidate bin/hs.py +
+   git init + git add -A -f. База чистого снапшота: 0 tracked-проблем.
+   - П1: tracked-секрет в runs/exp-ci-residuals/ → находок в runs/=1 (1/1, гейт красит).
+   - П2: tracked-секрет в docs/note.md → ровно 1 проблема на файл (дедуп двух проходов
+     не удваивает и не прячет).
+   - П3: git сломан (rc=128) → проблема «published-scan: git ls-files rc=128» —
+     fail-closed, не вакуумный зелёный.
+   - Отрицательный контроль 1: untracked-секрет в runs/exp-y/ → 0 находок (контракт:
+     второй проход сканирует ровно tracked).
+   - Отрицательный контроль 2: tracked parts/sub/README.md с ключом → 0 находок,
+     skipped_parts=1191 (исключение с причиной, NC-023).
+
+## Числа закрытия
+
+- RED: baseline 0 находок в runs/ при tracked-ключе (5055 tracked-файлов) → candidate 1/1.
+- Suite: 11 проверок, 11/11 после фикса scanned (2 провала до фикса: scanned=0 и
+  накопленный секрет из п.1 — оба дефекта теста/прибора, устранены).
+- Посадок: 3/3, база 0/0, отрицательные контроли 2/2.
+- Печатей: 102 проверено, 0 проблем (prereg + RED-артефакт + closure + record).
+- Манифест: 99 Python + 4 Rust (test_published_scan.py, minimum_checks 10).
+- Гейтов: 35 (не менялось), матрица областей 35/35.
+
+## Вердикт: PASS
+
+Класс «принудительно-отслеживаемый файл в SKIP_DIRS-каталоге невидим сканеру секретов»
+существовал на baseline (F9) и закрыт вторым проходом: published-поверхность
+(runs/exp-ci-residuals и любые иные git add -f каталоги) теперь сканируется, сломанный
+git красит (fail-closed), пустая/недоступная поверхность честно различается
+(na — не PASS, проблема — не молчание).
+
+Vacuous-zero прогонов в командах долга: 0 — второй проход не печатает «0 секретов» как
+успех на несостоявшемся скане: нет .git → ключ na, сломан git → проблема.
+
+## Граница (что это не доказывает)
+
+Второй проход сканирует published-поверхность (tracked-файлы рабочего дерева), а не
+историю git: ключ, удалённый из HEAD, но живущий в старых коммитах, не ловится (для
+этого нужен отдельный эксперимент по git log -p / gitleaks). parts/ исключён полностью
+(оба прохода, NC-023): субпроекты с чужими примерами ключей — N/A с причиной, это не
+гарантия отсутствия секретов в parts/. Untracked-файлы вне контракта. na (нет .git) —
+не PASS. Полный CI-PASS не заявлен (residual C-0358, test_bridge_net_namespace positive B).
+Дедуп по (путь, строка) прячет только точные совпадения: находка первого прохода не
+маскирует вторую на другой строке.

@@ -1121,6 +1121,17 @@
    "claim": "C-0377",
    "conclusion": "research/outputs/VACUOUS-ZERO-R1-CLOSURE.txt",
    "note": "PASS: RED 8 провалов из 12 (мини-дерево клона без runs/ на baseline-приборе aff970d — вакуумный нулевой счётчик с rc=0; прямой прогон на снапшоте — честный ноль: runs/exp-ci-residuals tracked через git add -f, зафиксировано в RED-артефакте), GREEN suite 12/12 Win (WINGPY 3.13) + POSIX (3.14), посадки 4/4 + база 2/2 (клон без runs/ → N/A rc=3 EMPTY_AREA; пустой runs/ → rc=3; пустой lab/prereg → MissingData rc=1 в debt и check; CLAIMS без строк-утверждений → review_debt N/A rc=3; база: зарегистрированный runs/exp-a → rc=0 честный ноль, suite-проверки честного нуля). Инвентаризация команд долга: audit.py уже честен (WARN «нет runs/index.json»); hs.py/pointers.py/gate_probe.py — «долг» только в прозе. Граница: инвентаризация на 04.12.2026 — не полный список будущих команд; новые команды долга обязаны повторять трихотомию ok/N-A/MissingData (уровень suite, гейта нет — число гейтов не менялось); N/A ≠ PASS; полный CI-PASS не заявлен (residual C-0358)."
+  },
+  {
+   "id": "E-0109",
+   "title": "PUBLISHED-SCAN-R1: второй проход gate_secrets по ровно tracked-файлам (git ls-files -c) — runs/exp-ci-residuals (git add -f) и прочие принудительно-отслеживаемые каталоги из SKIP_DIRS обязаны сканироваться; parts/ исключён с причиной; нет .git — na; git сломан — fail-closed",
+   "hypothesis": "Класс «принудительно-отслеживаемый файл в SKIP_DIRS-каталоге невидим сканеру секретов» (F9): первый проход не обходит runs/, но runs/exp-ci-residuals tracked через git add -f — published-поверхность оставалась слепой. На снапшоте bfe67c4 с tracked-ключом в runs/exp-ci-residuals/ baseline молчит (0 находок при 5055 tracked-файлах), candidate ловит 1/1.",
+   "prereg": "lab/prereg/PUBLISHED-SCAN-R1.json",
+   "status": "closed",
+   "updated": "2026-12-05",
+   "claim": "C-0378",
+   "conclusion": "research/outputs/PUBLISHED-SCAN-R1-CLOSURE.txt",
+   "note": "PASS: канонический RED на снапшоте bfe67c4 — baseline gate_secrets 0 находок в runs/ при tracked-ключе (5055 tracked-файлов, слепота published-поверхности; J05-PUBLISHED-RED.txt), candidate tracked_scan 1/1; suite tests/test_published_scan.py 11/11 (баг прибора «scanned не инкрементируется» найден suite-проверкой и починен); посадки 3/3 + база 0 (tracked в runs/ → 1/1; дедуп docs/ → ровно 1; git сломан → fail-closed) + отрицательные контроли 2/2 (untracked вне скана; parts/ skipped_parts, не красит); gates «секреты ok», manifest 99+4, печати 102/0, домены 35/35. NC-023: parts/ вне сканера (оба прохода), скан published-поверхности не история git. Граница: untracked и >1МБ/не-текстовые пропущены со счётчиками; na (нет .git) — не PASS; полный CI-PASS не заявлен (residual C-0358)."
   }
  ]
 }

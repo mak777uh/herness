@@ -1,16 +1,16 @@
 # Аудит (вычислен, не написан)
 
-утверждений: 370 (дублей 0) · ядро: 17
-покрытие: 1.0 (якорено) · строгое: 0.597 · вердикт: ANCHORED_WEAK
+утверждений: 371 (дублей 0) · ядро: 17
+покрытие: 1.0 (якорено) · строгое: 0.598 · вердикт: ANCHORED_WEAK
 отказов: 87 · гейтов: 35 · проб: 33 · гейтов с контролем: 31
-артефактов: 581 · без ссылок: 370
+артефактов: 586 · без ссылок: 373
 решений в складе: 45
 
 ## FAIL (инварианты)
 - гейты не зелёные
 
 ## WARN (долги, вычисляются каждый запуск)
-- артефактов без ссылок в утверждениях: 370 (ACTIVATION-CLAIM-GUARD-R1-FINAL-REVIEW.txt, ACTIVATION-GUARD-COVERAGE-R1-CLOSURE.verification-record.json, ACTIVATION-GUARD-COVERAGE-R1-FINAL-REVIEW.txt, ADMISSION-R8-2026-11-17.txt, ARCH-BRIEF-V04-CODE-AUDIT-2026-11-24.txt)
+- артефактов без ссылок в утверждениях: 373 (ACTIVATION-CLAIM-GUARD-R1-FINAL-REVIEW.txt, ACTIVATION-GUARD-COVERAGE-R1-CLOSURE.verification-record.json, ACTIVATION-GUARD-COVERAGE-R1-FINAL-REVIEW.txt, ADMISSION-R8-2026-11-17.txt, ARCH-BRIEF-V04-CODE-AUDIT-2026-11-24.txt)
 - гейтов с пробой: 31 из 35; без пробы: журналы, индекс прогонов, области приборов, политика
 - строгое покрытие < anchored: слабых ожиданий 125, артефактов-описаний 32 (anchored 1.00 ≠ проверяемо; ADR-0058)
 - нет runs/index.json: метрики определяют задачу по имени журнала (план P0.2)

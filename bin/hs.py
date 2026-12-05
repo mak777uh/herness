@@ -599,11 +599,20 @@ def iter_files(root: Path):
 
 
 def gate_secrets(root: Path) -> list[str]:
-    """Секреты: запрещённые паттерны в файлах дерева (runs/ и parts/ вне обхода — J-05).
+    """Секреты: запрещённые паттерны в файлах дерева; второй проход (J-05
+    PUBLISHED-SCAN-R1) — ровно tracked-файлы (git ls-files -c), включая runs/ и прочие
+    каталоги из SKIP_DIRS, добавленные в git принудительно (git add -f, практика
+    runs/exp-ci-residuals): F9 — первый проход их не видит, а published-поверхность
+    обязана сканироваться. parts/ исключён с причиной (субпроекты, чужая поверхность,
+    счётчик); нет .git (снапшот git archive, мини-дерево selftest) — второй проход
+    не состоится (первый продолжает работать); git сломан на дереве с .git — проблема
+    (fail-closed, не вакуумный PASS).
     Область прибора (J-01/ADR-0063): domain: fs; quantifier: ∀; empty: FAIL.
     """
     problems = []
+    seen = set()
     for path in iter_files(root):
+        rel = path.relative_to(root).as_posix()
         try:
             text = path.read_text(encoding="utf-8", errors="ignore")
         except OSError:
@@ -611,9 +620,68 @@ def gate_secrets(root: Path) -> list[str]:
         for lineno, line in enumerate(text.splitlines(), 1):
             for pat in SECRET_PATTERNS:
                 if pat.search(line):
-                    problems.append(f"{path.relative_to(root)}:{lineno}: подозрение на секрет ({pat.pattern[:28]}…)")
+                    problems.append(f"{rel}:{lineno}: подозрение на секрет ({pat.pattern[:28]}…)")
+                    seen.add((rel, lineno))
                     break
+    tracked_problems, _report = tracked_scan(root, seen)
+    problems.extend(tracked_problems)
     return problems
+
+
+def tracked_scan(root: Path, seen: set[tuple[str, int]] | None = None) -> tuple[list[str], dict]:
+    """J-05: скан published-поверхности (git ls-files -c -z) теми же SECRET_PATTERNS.
+
+    Дедупликация против первого прохода по (путь, строка). Возвращает (проблемы, отчёт
+    со счётчиками: tracked/scanned/skipped_parts/skipped_filtered; при недоступности —
+    ключ na с причиной). .git нет → ([], {na: …}); git не найден/сломан → проблема
+    (fail-closed). runs/ и parts/ сканируются, если tracked, кроме parts/ — исключён
+    с причиной: субпроекты (например, VecDHT) — не наша published-поверхность, их
+    документация содержит чужие примеры ключей.
+    """
+    seen = seen or set()
+    report = {"tracked": 0, "scanned": 0, "skipped_parts": 0, "skipped_filtered": 0}
+    if not (root / ".git").exists():
+        report["na"] = "нет .git (снапшот/мини-дерево) — второй проход не состоялся"
+        return [], report
+    git = shutil.which("git") or shutil.which("git.exe")
+    if not git:
+        return ["published-scan: git недоступен — второй проход не состоялся (fail-closed)"], report
+    try:
+        proc = subprocess.run([git, "-C", str(root), "ls-files", "-c", "-z"],
+                              capture_output=True, timeout=60)
+    except subprocess.TimeoutExpired:
+        return ["published-scan: git ls-files превысил 60 с — второй проход не состоялся"], report
+    if proc.returncode != 0:
+        detail = proc.stderr.decode("utf-8", "replace")[:120].strip()
+        return [f"published-scan: git ls-files rc={proc.returncode}: {detail}"], report
+    problems = []
+    for raw in proc.stdout.split(b"\0"):
+        if not raw:
+            continue
+        rel = raw.decode("utf-8", "replace").replace("\\", "/")
+        report["tracked"] += 1
+        if rel.startswith("parts/"):
+            report["skipped_parts"] += 1
+            continue
+        path = root / rel
+        try:
+            if not path.exists():
+                continue
+            if path.suffix.lower() not in TEXT_EXT or path.stat().st_size >= 1_000_000:
+                report["skipped_filtered"] += 1
+                continue
+            text = path.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+        report["scanned"] += 1
+        for lineno, line in enumerate(text.splitlines(), 1):
+            if (rel, lineno) in seen:
+                continue
+            for pat in SECRET_PATTERNS:
+                if pat.search(line):
+                    problems.append(f"{rel}:{lineno}: подозрение на секрет [tracked] ({pat.pattern[:28]}…)")
+                    break
+    return problems, report
 
 
 def gate_claims(root: Path) -> list[str]:

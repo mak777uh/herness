@@ -19,6 +19,32 @@
 > работу только после нового разрешения владельца; DSH/`app.asar`/`~/.dsh`, sealed history, gates,
 > thresholds, corpora и production activation не трогать.
 
+> **Обновление 05.12.2026, C-0378 CLOSURE (E-0109 J-05 PUBLISHED-SCAN-R1).** Слепая зона F9 устранена:
+> первый проход gate_secrets не обходит SKIP_DIRS (runs/, parts/), но runs/exp-ci-residuals добавлен в
+> git принудительно (git add -f) — published-поверхность оставалась вне сканера секретов. Прибор:
+> `tracked_scan(root, seen)` в bin/hs.py — второй проход по ровно tracked-файлам (git ls-files -c -z)
+> теми же SECRET_PATTERNS с дедупликацией по (путь, строка); отчёт tracked/scanned/skipped_parts/
+> skipped_filtered; нет .git (снапшот git archive, мини-дерево selftest) → na с причиной (не PASS);
+> git не найден/сломан/превысил 60 с на дереве с .git → проблема fail-closed (не вакуумный зелёный);
+> parts/ исключён с причиной (счётчик skipped_parts, NC-023); untracked вне контракта. Suite
+> tests/test_published_scan.py (11 проверок, манифест 99 Python + 4 Rust, minimum_checks 10):
+> suite нашёл баг прибора (report.scanned не инкрементировался) — починен. Prereg E-0109 запечатан ДО
+> канонического RED (1ed03ea6…). RED: снапшот bfe67c4 + git init + git add -A -f + tracked-ключ в
+> runs/exp-ci-residuals/ — baseline gate_secrets 0 находок в runs/ при 5055 tracked-файлах (слепота),
+> candidate 1/1 (research/outputs/J05-PUBLISHED-RED.txt, 9496046b…). GREEN: suite 11/11 rc=0; gates
+> «секреты: 0 проблем»; instrument_domains 35/35; гейтов 35 (не менялось). Посадки 3/3 + база 0/0 на
+> /tmp/j05-plant (батч 2639): tracked-секрет в runs/ → 1/1; tracked-секрет в docs/ → ровно 1 проблема
+> (дедуп не удваивает); git сломан → fail-closed проблема; отрицательные контроли 2/2: untracked в
+> runs/ → 0 находок, tracked parts/ → 0 находок и skipped_parts++ (не красит). Closure
+> research/outputs/PUBLISHED-SCAN-R1-CLOSURE.txt (0a464bf4…; Вердикт: PASS, Посадок: 3/3, секция
+> «Граница (что это не доказывает)») + паспорт проверки (sha256:901021b6…); NC-023 в NOT-CLAIMED.md.
+> Замечание о поверхности WSL: гейт «утверждения-проверка» в контуре a краснеет на /mnt/c
+> платформенно («python: not found» — нет python-алиаса; в CI python есть) — пре-существующее
+> свойство среды, не дефект J-05; claims проверены WINGPY --fast отдельно. Граница: скан
+> published-поверхности, не история git (ключ из старых коммитов — отдельный эксперимент); parts/
+> вне сканера (NC-023) — N/A с причиной, не гарантия; na не PASS; полный CI-PASS не заявлен
+> (residual C-0358).
+>
 > **Обновление 04.12.2026, C-0377 CLOSURE (E-0108 J-04 VACUOUS-ZERO-R1).** Класс «пустая область
 > долга → вакуумный зелёный ноль» устранён: в чистом клоне runs/ отсутствует (.gitignore), и prereg.debt
 > печатал нулевой счётчик долгов с кодом успеха (F10 внешнего аудита). Теперь: пустая область →

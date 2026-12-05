@@ -1,0 +1,62 @@
+{
+ "id": "E-0109",
+ "title": "PUBLISHED-SCAN-R1: второй проход gate_secrets по ровно tracked-файлам (git ls-files -c) — runs/exp-ci-residuals (git add -f) и прочие принудительно-отслеживаемые каталоги из SKIP_DIRS обязаны сканироваться; parts/ исключён с причиной; нет .git — na; git сломан — fail-closed",
+ "date": "2026-12-05",
+ "baseline_commit": "aff970d",
+ "baseline_head": "bfe67c4",
+ "status": "open",
+ "schema": 2,
+ "question": "Можно ли закрыть слепую зону F9 (J-05): первый проход gate_secrets не обходит runs/ и parts/ (SKIP_DIRS), но runs/exp-ci-residuals добавлен в git принудительно (git add -f, практика residual-протоколов J-02/J-04) — published-поверхность оставалась вне сканера секретов. Второй проход сканирует ровно tracked-файлы (git ls-files -c -z) теми же SECRET_PATTERNS с дедупликацией против первого прохода по (путь, строка); parts/ исключён с причиной (субпроекты с чужими примерами ключей, счётчик skipped_parts); нет .git (снапшот git archive, мини-дерево selftest) — второй проход не состоялся с ключом na; git не найден/сломан/превысил 60 с на дереве с .git — проблема fail-closed (не вакуумный PASS)?",
+ "hypothesis": "Класс дефекта «принудительно-отслеживаемый файл в SKIP_DIRS-каталоге невидим сканеру секретов» существовал: runs/exp-ci-residuals/*.txt tracked через git add -f (там лежат CI-логи с потенциальными токенами), первый проход их не сканирует. На снапшоте aff970d с tracked-синтетическим ключом в runs/exp-ci-residuals/ baseline gate_secrets молчит (0 находок при 5055 tracked-файлах), candidate ловит 1/1. Второй проход делает published-поверхность видимой, сохраняя контракт «скан = tracked» (untracked черновики — вне published-скана).",
+ "scope_in": [
+  "bin/hs.py: tracked_scan(root, seen) — git ls-files -c -z, те же SECRET_PATTERNS, дедуп по (rel, lineno), отчёт {tracked, scanned, skipped_parts, skipped_filtered, na}; gate_secrets вызывает его после первого прохода; docstring gate_seals-стиля обновлён (J-05), декларация domain/quantifier/empty не менялась — гейтов 35",
+  "bin/hs.py selftest: без изменений числа гейтов; негативные пробы второго прохода живут в suite",
+  "tests/test_published_scan.py (новый, 11 проверок): tracked-секрет в runs/ ловится 1/1, untracked не входит, нет .git — na, git сломан — fail-closed, parts/ исключён с причиной, дедуп 1 проблема ровно, пустой tracked-набор 0/0, не-текстовый и >1МБ пропущены со счётчиком, решающий опыт через gate_secrets 1/1",
+  "tests/test-manifest.json: +test_published_scan.py (custom-main, minimum_checks 10)",
+  "NOT-CLAIMED.md: NC-022 — parts/ полностью вне сканера секретов (оба прохода): субпроекты с чужими примерами ключей не наша published-поверхность"
+ ],
+ "scope_out": [
+  "скан untracked-файлов (контракт второго прохода — ровно tracked; локальные черновики не published)",
+  "новые гейты (35 не меняется), Rust, CI-workflow",
+  "скан бинарных/больших файлов (те же фильтры TEXT_EXT/<1МБ со счётчиком)",
+  "аудит реальных ключей в истории git (только рабочее дерево и индекс)"
+ ],
+ "plan": [
+  "prereg запечатать до канонического RED",
+  "диагностический RED (батч 2636): на снапшоте aff970d + git init + git add -A -f + tracked-ключ в runs/exp-ci-residuals/ baseline gate_secrets = 0 находок в runs/ (tracked 5055), candidate tracked_scan = 1/1",
+  "канонический RED: повтор на чистом снапшоте bfe67c4 тем же протоколом, вывод в research/outputs/J05-PUBLISHED-RED.txt, запечатать",
+  "GREEN: suite 11/11 (WINGPY и POSIX), gates circuit a «секреты ok», verify_claims --fast, lab validate, seal verify-all, manifest validate, live_numbers, instrument_domains --check",
+  "посадки 3/3 на /tmp-снапшоте с candidate-прибором: tracked-секрет в runs/ → rc=1; tracked-секрет в docs/ → ровно 1 проблема (дедуп); git сломан → fail-closed проблема; отрицательные контроли: untracked не красит, parts/ tracked не красит (счётчик)",
+  "closure: артефакт + паспорт проверки, CLAIMS C-0378, реестр E-0109, носители чисел одним коммитом (README, PLAN-AUTONOMY, WHERE-I-STOPPED), push, CI по якорю PUBLISHED-SCAN"
+ ],
+ "success_criteria": [
+  "RED: baseline gate_secrets на снапшоте с tracked-ключом в runs/ — 0 находок в runs/; candidate — 1/1",
+  "GREEN: suite 11/11 на обеих платформах, gates «секреты ok», rest проверок без новых провалов",
+  "посадка 3/3: tracked-секрет красит, дедуп не удваивает, сломанный git — fail-closed; untracked и parts/ не красят (контракт)",
+  "число гейтов 35 не менялось; матрица областей без дрейфа",
+  "существующие claims не сломаны (verify_claims --fast 0 провалов)"
+ ],
+ "threshold": {
+  "red": "baseline: находок в runs/=0 при tracked-ключе (слепота); candidate: 1/1",
+  "green": "suite 11/11, «секреты ok», дедуп: любая находка ровно один раз",
+  "drift": "tracked-секрет вне parts/ не пойманный вторым проходом — дефект прибора; сломанный git с .git — обязана быть проблема (fail-closed)"
+ },
+ "negative_controls": [
+  "tracked-секрет в runs/exp-ci-residuals/ → гейт красит 1/1 (посадка)",
+  "tracked-секрет в docs/ → ровно 1 проблема (дедуп двух проходов, посадка)",
+  "git сломан на дереве с .git → проблема published-scan fail-closed (посадка)",
+  "untracked-секрет в runs/ → не красит (контракт published-скана)",
+  "tracked parts/ с ключом → не красит, skipped_parts++ (исключение с причиной)"
+ ],
+ "criterion": "PASS только если: (1) RED: baseline gate_secrets на снапшоте aff970d/bfe67c4 с tracked-синтетическим ключом в runs/exp-ci-residuals/ молчит в runs/ (0 находок), candidate tracked_scan ловит 1/1; (2) GREEN: suite 11/11 (WINGPY 3.13 и POSIX 3.14), gates «секреты ok», verify_claims --fast 0 провалов, lab validate без новых провалов, seal verify-all 0 проблем, manifest validate ok, live_numbers ok, instrument_domains --check 35/35; (3) посадки: tracked-секрет в runs/ → rc=1; tracked-секрет в docs/ → ровно 1 проблема (дедуп); git сломан → fail-closed; untracked и parts/ не красят (контракт с причиной); (4) NC-022 зафиксирован (parts/ вне сканера); (5) порог не ослаблен: второй проход только добавляет поверхность, дедуп не прячет находки; (6) гейтов 35, матрица без дрейфа.",
+ "arms": [
+  "baseline aff970d/bfe67c4: gate_secrets = первый проход по TEXT_EXT<1МБ вне SKIP_DIRS; tracked-ключ в runs/ невидим (RED-опыт 2636: 0 находок при 5055 tracked)",
+  "candidate: + второй проход по git ls-files -c (дедуп, отчёт, na/fail-closed); tracked-ключ в runs/ ловится 1/1, suite 11 проверок"
+ ],
+ "sensitivity": "Второй проход ловит ровно тот файл, который первый пропускает по каталогу (runs/), — дифференциальная посадка показывает механизм; дедуп по (путь, строка) не даёт удвоения и не прячет находки; na/fail-closed различают «скан не состоялся» (нет .git) от «git сломан» (проблема) — вакуумный зелёный на сломанном приборе исключён; фильтры (TEXT_EXT, <1МБ) считаются skipped_filtered, не исчезают молча.",
+ "unit_of_analysis": "один tracked-файл (запись: rel, суффикс, размер, находки паттернов) против одного прогона tracked_scan/gate_secrets",
+ "primary_metric": "находок в runs/ на tracked-ключе: baseline 0 → candidate 1/1; suite: 11 проверок, 2 провала (баг scanned) → 0; посадок 3/3; гейтов 35 (не менялось)",
+ "test": "python tests/test_published_scan.py; python bin/hs.py gates --circuit a; python bin/hs.py selftest; WINGPY: python bin/verify_claims.py --fast; python bin/hs.py lab validate; python bin/seal.py verify-all; python bin/test_manifest.py --check; python bin/live_numbers.py; python bin/instrument_domains.py --check",
+ "stopping_rule": "Не ослаблять первый проход; untracked-поверхность не добавлять в этом эксперименте (контракт); parts/ не возвращать в скан без отдельного эксперимента; prereg не редактируется после запечатывания; >2 ч без 11/11 — остановиться, записать остаток.",
+ "boundary_note": "Второй проход сканирует published-поверхность (tracked-файлы рабочего дерева), не историю git: ключ, удалённый из HEAD, но живущий в старых коммитах, не ловится (нужен отдельный эксперимент по git log -p/gitleaks). parts/ исключён полностью (оба прохода): субпроекты содержат чужие примеры ключей — это N/A с причиной, не гарантия отсутствия секретов в parts/. na (нет .git) — не PASS: скан не состоялся. Дедуп прячет только точные совпадения (путь, строка) — находка первого прохода не маскирует вторую на другой строке."
+}

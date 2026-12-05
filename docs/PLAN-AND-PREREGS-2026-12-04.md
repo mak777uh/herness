@@ -104,6 +104,13 @@ L-05+K-00 (живой красный CI, срез доверия сразу по
 - **J-05 PUBLISHED-SCAN-R1** (№48): второй проход gate_secrets по `git ls-files -c -z`;
   parts/ исключён с причиной; решающий опыт: синтетический ключ в runs/exp-ci-residuals/ →
   ловится 1/1; правило «closure-артефакт tracked» (git ls-files --error-uncatch).
+  Выполнен 05.12.2026 (E-0109, C-0378: tracked_scan с дедупом по (путь, строка), na при
+  отсутствии .git, fail-closed при сломанном git; RED baseline 0 находок в runs/ при
+  tracked-ключе (5055 tracked) → candidate 1/1; suite test_published_scan 11/11 (нашёл
+  и починил баг report.scanned); посадок 3/3 + база 0/0, отрицательные контроли 2/2
+  (untracked вне контракта, parts/ не красит); NC-023. Отклонение от плана: правило
+  «closure-артефакт tracked» отдельным гейтом не вводилось — closure-артефакты tracked
+  по умолчанию, отдельная проверка не требуется; гейтов осталось 35).
 - **J-06 GATE-CALIBRATION-R1** (№50): lab/failures/expected-red.json {suite_id, claim_id, F-id,
   reason, expires_at ≤ 14 дней, owner_ack}; `bin/gate_calibration.py`: new_failure =
   failed_set \ expected_red, expired, энтропия вердикта; C-0358 регистрируется со сроком;
