@@ -1,0 +1,67 @@
+SCAN-COVERAGE-R1 — RED-СВИДЕТЕЛЬСТВО (E-0120, baseline e6a6f9c)
+
+Дата: 06.12.2026. Prereg lab/prereg/SCAN-COVERAGE-R1.json запечатан ДО кода:
+sha256 504af897d82c1603d8425d0bfb0051fb14395b659666c5ec8d3ed4a6e8ef1b6c
+(sidecar lab/prereg/SCAN-COVERAGE-R1.json.sha256). Прогноз зафиксирован в
+prereg до прогона: 8 scan_coverage-тестов после внедрения, старые тесты не
+ломаются, коды 12→13 (S15_SCAN_PARTIAL constructive), на baseline suite
+2/6 (2 зелёных — старые rust-тесты, отрицательный контроль регресса; 4
+красных — слепота в новом измерении).
+
+ЧТО СДЕЛАНО
+Git-archive-снапшот baseline e6a6f9c (чистое дерево коммита),
+candidate-suite tests/test_scan_coverage.py скопирован в снапшот,
+python3 tests/test_scan_coverage.py — rc=1, итог 2/6:
+- scan_coverage-тестов на baseline 0 (кода нет) — красная;
+- полный lib-прогон и интеграционный: зелёные (старые тесты живы —
+  это отрицательный контроль: GREEN обязан их сохранить);
+- rule_genesis: 12 кодов, S15_SCAN_PARTIAL не существует — красная;
+- манифест тестов не знает suite — красная;
+- строки генезиса S15_SCAN_PARTIAL нет — красная.
+
+ВЫВОД SUITE (полный, без правок):
+--- BEGIN SUITE OUTPUT ---
+[FAIL] scan_coverage-тестов 0/8, провалено 0 (rc=0)
+[ok] полный lib-прогон без провалов (rc=0, failed=0)
+[ok] интеграционный прогон без провалов (rc=0, failed=0)
+[FAIL] rule_genesis PASS с 13 кодами (rc=0)
+[FAIL] манифест знает suite (minimum_checks 6): False
+[FAIL] S15_SCAN_PARTIAL: одна конструктивная строка генезиса (найдено 0)
+итог: 2/6
+--- END SUITE OUTPUT ---
+
+РАЗВЕДКА BASELINE (recon 06.12, якоря код-ревью 04.12 подтверждены):
+- loopmod.rs:465 pub const MAX_FILES=500, :466 MAX_DEPTH=4, :473-476
+  skip_dir (.git/target/node_modules/__pycache__/.venv), :477-520
+  collect_files с ранним return (483: depth>MAX_DEPTH||len>=MAX_FILES,
+  504: len>=MAX_FILES) — счётчиков покрытия нет, выдача об обрезке молчит;
+- :819 tool_search_in вызывает collect_files, «найдено 0 в N файлах»
+  (:914) без указания, что N — подмножество; при 0 совпадений и полной
+  обрезке текст неотличим от полного просмотра;
+- :988-1045 tool_list_in: человеческая строка «… (обрезано: показано N,
+  осталось M)» (:1039), машинного хвоста нет;
+- claim-контур: claim_anchor (:1539) ищет опору во ВСЕХ результатах
+  прогона — отрицательный результат обрезанного скана полноценная
+  опора; статусного словаря «просмотрено не всё» нет (derive_status
+  :1349-1403: blocked/no-work/unrecorded/budget-money/budget-time/
+  unknown-cost/no-done/unverified/done/done-без-опоры);
+- словарь кодов core-rs (rule_genesis, 12) не знает S15_SCAN_PARTIAL;
+  критерий S15 существует как провал проверки (bin/oracle_cases.py:
+  ложные отказы/ложные принятия 18–59%), статусного выражения нет;
+- приёмка: accept/*.json require_status «done» — обрезанный
+  отрицательный скан проходит как done (ложное готово).
+
+ИНЦИДЕНТЫ: нет — suite отработал на снапшоте с первого раза, все
+6 проверок дали предписанный исход (2/6, rc=1), Cargo-контур офлайн
+(CARGO_NET_OFFLINE, кэш крейтов), старые тесты зелёные как
+отрицательный контроль.
+
+ВЕРДИКТ: RED подтверждён — на baseline e6a6f9c покрытие скана не
+измеряется, отрицательный обрезанный скан служит опорой, статус
+partial-scan и маркер S15_SCAN_PARTIAL не существуют; candidate-suite
+2/6 rc=1.
+
+ГРАНИЦА: RED не утверждает ничего о будущем приборе (GREEN), о
+метриках живой серии (pass@1/ложные готово пересчитываются только
+живым прогоном, артефакты заморожены) и о соседних срезах волны D
+(PATH-MATRIX №14, CLAIM-REPLAY №15).

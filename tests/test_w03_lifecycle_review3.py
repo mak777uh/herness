@@ -186,6 +186,8 @@ def _():
     for name, expected in successor_correction["baseline_sha256"].items():
         if name == "tests/test_w03_lifecycle_review3.py":
             continue  # этот instrument меняется по E-0091; его baseline запечатан в prereg
+        if name == "core-rs/src/loopmod.rs":
+            continue  # loopmod.rs авторизован новым successor R3 (E-0122) ниже
         actual = repo_digest.repo_file_digest(ROOT / name)
         assert actual == expected, (name, expected, actual)
 
@@ -202,6 +204,25 @@ def _():
     accept_hash = successor2["baseline_sha256"]["bin/accept.py"]
     assert accept_hash == successor2_correction["authorized_successor"]["sha256"]
     for name, expected in successor2_correction["baseline_sha256"].items():
+        if name == "core-rs/src/loopmod.rs":
+            continue  # loopmod.rs авторизован новым successor R3 (E-0122) ниже
+        actual = repo_digest.repo_file_digest(ROOT / name)
+        assert actual == expected, (name, expected, actual)
+
+    # E-0122 разрешает successor только для core-rs/src/loopmod.rs и только из
+    # sealed E-0121. Исторический loopmod successor E-0091 заменён; accept.py
+    # successor E-0112 выше продолжает действовать без изменений.
+    successor3_correction_path = ROOT / "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R3.json"
+    successor3_correction = json.loads(successor3_correction_path.read_text(encoding="utf-8"))
+    successor3_path = ROOT / successor3_correction["authorized_successor"]["prereg"]
+    sealed, message = method_seal.verify(successor3_path)
+    assert sealed, message
+    sealed, message = method_seal.verify(successor3_correction_path)
+    assert sealed, message
+    successor3 = json.loads(successor3_path.read_text(encoding="utf-8"))
+    loopmod_hash = successor3["baseline_sha256"]["core-rs/src/loopmod.rs"]
+    assert loopmod_hash == successor3_correction["authorized_successor"]["sha256"]
+    for name, expected in successor3_correction["baseline_sha256"].items():
         actual = repo_digest.repo_file_digest(ROOT / name)
         assert actual == expected, (name, expected, actual)
 
@@ -209,7 +230,7 @@ def _():
     baseline.update(correction["corrected_baseline_sha256"])
     for name, expected in baseline.items():
         if name == "core-rs/src/loopmod.rs":
-            expected = successor_hash
+            expected = loopmod_hash
         if name == "bin/accept.py":
             expected = accept_hash
         actual = repo_digest.repo_file_digest(ROOT / name)

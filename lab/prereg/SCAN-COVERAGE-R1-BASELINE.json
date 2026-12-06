@@ -1,0 +1,71 @@
+{
+ "id": "E-0121",
+ "title": "SCAN-COVERAGE-R1-BASELINE: sealed hash-carrier для разрешённого изменения core-rs/src/loopmod.rs (E-0120 SCAN-COVERAGE-R1)",
+ "date": "2026-12-06",
+ "baseline_commit": "e6a6f9cc8c711d051f4086054a63992be28bc071",
+ "baseline_head": "e6a6f9cc8c711d051f4086054a63992be28bc071",
+ "status": "open",
+ "schema": 2,
+ "question": "Как зафиксировать разрешённый новый baseline core-rs/src/loopmod.rs после E-0120 SCAN-COVERAGE-R1 (машинные хвосты search/list, S15_SCAN_PARTIAL, claim_verdict, статус partial-scan), не переписывая sealed W03-LIFECYCLE-R1-REVIEW3 baseline_sha256?",
+ "hypothesis": "Отдельный sealed hash-carrier prereg с baseline_sha256[\"core-rs/src/loopmod.rs\"] = фактическому SHA-256 checkout-байтов даст W03 Review3 R09 точку successor-сверки, сохранив исходный sealed baseline нетронутым.",
+ "criterion": "PASS только если SHA-256 байтов core-rs/src/loopmod.rs в checkout равен d4b740706b610ddf8e2690f7d6ed146808f980543651429c0236ae9c5c66e36d, sealed W03 prereg/correction файлы не изменены и не перепечатаны, production-семантика lifecycle/приёмки не ослаблена, а W03 Review3 остаётся 9/9 после instrument-сверки successor. Любое расхождение хеша, печати или числа controls означает RED.",
+ "arms": [
+  "baseline e6a6f9c + worktree: W03 R09 даёт 8/9 — исторический loopmod.rs hash 9b1dc65e… (successor E-0091) отличается от фактического d4b74070…",
+  "candidate: sealed carrier E-0121 несёт разрешённый hash; successor-correction E-0122 авторизует ровно core-rs/src/loopmod.rs",
+  "real integration: W03 Review3 9/9 Windows/POSIX, W18 14/14 на новом HEAD, seal verify-all, lab validate, gates auto"
+ ],
+ "sensitivity": "Разрешен ровно один successor — core-rs/src/loopmod.rs. Все остальные protected artifacts (bin/accept.py, W03 prereg/correction файлы, vector) обязаны совпадать с действующим baseline (accept.py — successor E-0112). Подмена hash, изменение другого protected file или снижение числа controls = RED.",
+ "unit_of_analysis": "один protected artifact core-rs/src/loopmod.rs после авторизованного изменения E-0120 SCAN-COVERAGE-R1",
+ "primary_metric": "W03 Review3 controls=9, failures=0; loopmod.rs sha256=d4b74070…e36d; source_prereg_changed=0; threshold_changed=0",
+ "test": "python tests/test_w03_lifecycle_review3.py; python tests/test_w18_clean_clone.py; python bin/seal.py verify-all; python bin/lab.py validate; python bin/hs.py gates auto",
+ "stopping_rule": "Не переписывать и не перепечатывать sealed W03-LIFECYCLE-R1-REVIEW3.json, W03-LIFECYCLE-R1-REVIEW3-BASELINE-CORRECTION.json, W03-REVIEW3-SUCCESSOR-BASELINE-R1.json, W03-REVIEW3-SUCCESSOR-BASELINE-R2.json, HSJ3-ACCEPT-BASELINE-R1.json и их sidecar; не расширять successor allowlist; не ослаблять checks. При любом расхождении hash/seal/9-9/W18 остановить closure как RED.",
+ "predecessor": "E-0120 SCAN-COVERAGE-R1 изменил core-rs/src/loopmod.rs: ScanCoverage в collect_files (file_capped/depth_capped/skipped), машинные хвосты search/list, маркер S15_SCAN_PARTIAL, claim_verdict со стадией partial-scan, derive_status-ветка claim/partial-scan, 8 новых тестов scan_coverage_* и обновление 8 тестов w12_list_* под контракт хвоста. W03 R09 защищает loopmod.rs по successor-базовой линии E-0091 (9b1dc65e…); W18 пинит checkout и blob константами.",
+ "refs_search": {
+  "command": "python bin/hs.py refs search \"W03 successor baseline loopmod.rs authorized change scan coverage\"",
+  "result": "NOT PROVIDED",
+  "exit_code": 2,
+  "detail": "справочника нет: refs sync (пусто ≠ успех)"
+ },
+ "baseline_sha256": {
+  "core-rs/src/loopmod.rs": "d4b740706b610ddf8e2690f7d6ed146808f980543651429c0236ae9c5c66e36d"
+ },
+ "baseline_red": {
+  "date": "2026-12-06",
+  "status": "RED",
+  "run": "WINGPY canonical suite на worktree e6a6f9c+: test_w03_lifecycle_review3.py 8/9 — ('core-rs/src/loopmod.rs', '9b1dc65e39c0b85eecba1d3ff61967d3b135327e500a843bcbb063a0ee9caf38', 'd4b740706b610ddf8e2690f7d6ed146808f980543651429c0236ae9c5c66e36d'); test_w18_clean_clone.py 11/14 — checkout pin и blob pin расходятся"
+ },
+ "known_limits": [
+  "Хэш покрывает worktree-состояние core-rs/src/loopmod.rs на 2026-12-06 включая незакоммиченный E-0120; любое дальнейшее изменение loopmod.rs до коммита требует пересчёта и перепечатки carrier",
+  "Carrier не закрывает эксперимент и не меняет W03 criteria; он только фиксирует разрешённый baseline",
+  "Полный CI-PASS не заявлен (residual C-0358)"
+ ],
+ "implementation_scope": [
+  "lab/prereg/SCAN-COVERAGE-R1-BASELINE.json: этот carrier",
+  "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R3.json: successor-correction, ссылающийся на carrier",
+  "lab/registry.json: записи E-0121/E-0122",
+  "tests/test_w03_lifecycle_review3.py: R09 читает R3 successor для loopmod.rs (instrument, авторизован E-0122); loops E-0091/E-0112 пропускают loopmod.rs",
+  "tests/test_w18_clean_clone.py: константы checkout/blob обновлены на новый утверждённый HEAD (по прецеденту E-0091 known_baseline_failures)"
+ ],
+ "success_criteria": {
+  "focused": "test_w03_lifecycle_review3.py 9/9 на Windows и POSIX",
+  "cascade": "test_w18_clean_clone.py 14/14 на новом HEAD",
+  "seals": "seal verify-all без проблем; lab validate «реестр связен»",
+  "regressions": "gates auto: секреты/утверждения/лаборатория без новых проблем"
+ },
+ "negative_controls": [
+  "изменение loopmod.rs после печати carrier ломает successor-сверку (hash mismatch → RED)",
+  "изменение любого другого protected artifact не покрыто successor и остаётся RED",
+  "подмена authorized_successor.sha256 в R3 противоречит carrier baseline_sha256 → assert",
+  "снятие/повреждение sidecar carrier → method_seal.verify fail"
+ ],
+ "stopping_rules": [
+  "Не редактировать sealed prereg W03-LIFECYCLE-R1-REVIEW3* и W03-REVIEW3-SUCCESSOR-BASELINE-R1*/R2*.",
+  "Не считать carrier разрешением на новые изменения loopmod.rs — только на зафиксированный hash.",
+  "N/A/unknown не считаются PASS; CI-PASS не подменяется локальным."
+ ],
+ "not_claimed": [
+  "полный CI-PASS",
+  "отсутствие будущих изменений core-rs/src/loopmod.rs",
+  "production-активация scan-семантики за пределами заявленных контролей"
+ ]
+}

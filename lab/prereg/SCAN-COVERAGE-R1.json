@@ -1,0 +1,53 @@
+{
+ "id": "E-0120",
+ "title": "SCAN-COVERAGE-R1: отрицательный ответ search/list становится sound — покрытие скана измеряется и печатается машинно, «найдено 0» при обрезанном скане помечается S15_SCAN_PARTIAL, опора только на обрезанный скан даёт статус partial-scan (не done/blocked)",
+ "date": "2026-12-06",
+ "baseline_commit": "e6a6f9c",
+ "baseline_head": "e6a6f9c",
+ "status": "open",
+ "schema": 2,
+ "question": "Волна D №13 (PLAN-AUTONOMY, «честная семантика», строго до Main Experiment): код-ревью ядра 04.12 подтвердило — collect_files обрезает выдачу молча (loopmod.rs: MAX_FILES=500, MAX_DEPTH=4, skip_dir .git/target/node_modules/__pycache__/.venv, ранний return без счётчиков), признаков обрезки в выдаче нет. «Искал, но нет» неотличимо от «нет в просмотренном подмножестве» — отрицательный ответ цикла не sound, это бьёт по pass@1 и «ложным готовым» сильнее остального. Может ли слепота стать измеренной и честной?",
+ "hypothesis": "Покрытие скана на baseline e6a6f9c не измеряется никем: collect_files не возвращает счётчиков, выдача search не сообщает об обрезке, list печатает человеческую строку об обрезке, но не машинную, статусный словарь не имеет состояния «просмотрено не всё», claim_anchor считает отрицательный результат обрезанного скана полноценной опорой, словарь кодов core-rs не знает S15_SCAN_PARTIAL. R1 чинит семантику, не прибор-обёртку: (1) ScanCoverage {visited, file_capped, depth_capped, skipped} в collect_files; (2) машинный хвост в выдаче search (scan: visited=N file_capped=0|1 depth_capped=0|1 skipped=N) и list (list: total=N shown=N truncated=0|1); (3) «найдено 0» при file_capped||depth_capped → маркер S15_SCAN_PARTIAL в тексте результата: «скан обрезан — „нет“ значит „нет в просмотренном подмножестве“»; skip_dir — объявленный скоуп комнаты, в partial НЕ входит (решение зафиксировано здесь до прогона); (4) claim-контур: S15_SCAN_PARTIAL-результаты исключаются из пула опор claim_anchor; если без них опоры нет, а с ними была — событие claim/partial-scan (деталь S15_SCAN_PARTIAL), derive_status → «partial-scan»; положительный результат и чистая опора → done без изменений (нет ложных даунгрейдов: любой чистый якорь сильнее); (5) статус partial-scan проваливает accept-критерии с require_status done — механизм снятия «ложных готово» без изменения приёмки. Прогноз зафиксирован здесь ДО прогона.",
+ "scope_in": [
+  "core-rs/src/loopmod.rs: struct ScanCoverage + collect_files(coverage) + машинные хвосты search/list + S15_SCAN_PARTIAL на отрицательном обрезанном скане + claim_verdict (фильтрация пула опор, второй проход claim_anchor) + derive_status «partial-scan» + 8 unit-тестов scan_coverage_* (file_cap 600 файлов → visited=500 file_capped=1; depth_cap цепочка глубже 4; skip .git → skipped=1 без partial; отрицательный полный скан без маркера; положительный обрезанный без маркера; list-хвост total/shown/truncated; claim_verdict anchored/partial/unverified; derive_status приоритеты)",
+  "tests/test_scan_coverage.py — новый suite (custom-main, 6 проверок): фильтрованный cargo-прогон ровно 8 scan_coverage-тестов; полный lib-прогон 0 провалов (старые 91+ тестов не сломаны — на baseline этот прогон зелёный и остаётся); интеграционный прогон 0 провалов; rule_genesis живой PASS с 13 кодами; контракт манифеста (minimum_checks 6); строка генезиса S15_SCAN_PARTIAL конструктивная без F-origin. Rust-контур единый: CLEAN из bin/rust_tests.py + CARGO_NET_OFFLINE + rustup, Windows через WSL (как manifest)",
+  "lab/rule-genesis.jsonl: +1 строка S15_SCAN_PARTIAL (subject code, genesis constructive, origin — спека волны D №13, НЕ F-случай: граница из понимания, объявлена до реализации)",
+  "tests/test-manifest.json: 107→108 Python (+test_scan_coverage.py, minimum_checks 6)",
+  "RED-свидетельство на git-archive-снапшоте baseline e6a6f9c: candidate-suite красный (scan_coverage-тестов 0, кодов 12, манифест не знает suite, генезиса S15 нет) — старые rust-тесты при этом зелёные (2/6): слепота именно в новом измерении, артефакт research/outputs/SCAN-COVERAGE-R1-RED.txt"
+ ],
+ "scope_out": [
+  "пере-прогон живой серии (pass@1, серия 50 задач, ложные готово): меряется живыми прогонами с моделью-каналом — замороженные артефакты (acceptance-metrics.txt, series50.txt) не пересчитываются задним числом; падение ожидается при СЛЕДУЮЩЕЙ живой серии (прогноз ниже), измерение — у владельца",
+  "PATH-MATRIX-R1 (№14: единая семантика симлинков) и CLAIM-REPLAY-R1 (№15: опора с токена на цитату) — отдельные срезы волны D",
+  "MAX_MATCHES/MAX_FILE/MAX_FILE-потолки и «(обрезано)» в search: уже объявлены в выдаче, честные; не меняются",
+  "skip_dir (.git/target/node_modules/__pycache__/.venv): объявленный скоуп комнаты, остаётся; counted в skipped, в partial-условие НЕ входит (иначе каждый отрицательный search над рабочим деревом стал бы partial; решение объявлено здесь до прогона)",
+  "list как источник опоры: положительный, детерминированный (наименьшие имена), не исключается из пула опор",
+  "параллельный скан/индексация/кэш: производительность вне среза; пороги MAX_FILES/MAX_DEPTH не меняются",
+  "полный CI-PASS не заявляется (residual C-0358); QEMU запрещён (F-0085)"
+ ],
+ "plan": [
+  "prereg запечатать до кода (sidecar)",
+  "RED: git archive e6a6f9c + candidate-suite → 4/6 красных (scan 0, коды 12, манифест, генезис), 2/6 зелёных (старые rust-тесты) + артефакт + печать",
+  "GREEN: правки loopmod.rs (ScanCoverage, хвосты, маркер, claim_verdict, derive_status, 8 тестов) + строка rule-genesis + manifest 108 + registry E-0120 open",
+  "POSIX suite+cargo через мост, WINGPY-батч: suite 6/6, rule_genesis 13/23, gates auto 0 FAIL, manifest contract, numbers --fix",
+  "candidate commit+push, CI success; closure + claim C-0389, артефакт, WHERE-I-STOPPED, claims-audit follow-up, Knowledge"
+ ],
+ "criterion": "Подтверждение: (а) search над 600-файловой фикстурой без совпадений печатает S15_SCAN_PARTIAL и хвост scan: visited=500 file_capped=1 depth_capped=0 skipped=0; (б) отрицательный полный скан — без маркера, с хвостом; (в) положительный обрезанный — без маркера; (г) claim с опорой только в обрезанном скане → claim/partial-scan → статус partial-scan; (д) любой чистый якорь → done без изменений (старые тесты зелёные); (е) suite 6/6, cargo 0 провалов, rule_genesis PASS 13 кодов; (ж) gates auto 0 FAIL; (з) CI success. Опровержение: обрезанный отрицательный скан проходит как опора (done), либо старые тесты ломаются, либо хвост/маркер не печатаются.",
+ "arms": [
+  "A (было): collect_files обрезает молча, «найдено 0» = «в дереве нет» в глазах приёмки, статусного состояния «просмотрено не всё» нет, отрицательный ответ не sound",
+  "B (стало): обрезка измеряется и печатается машинно, отрицательный обрезанный скан помечен и не служит опорой, опора только в нём → partial-scan, приёмка честно проваливается"
+ ],
+ "sensitivity": "Мутанты и негативные контроли: 600 файлов плоско → file_capped; цепочка глубже MAX_DEPTH → depth_capped, файл глубины 5 не виден; .git с иглой → skipped=1, игла не найдена, partial НЕ ставится; малое дерево без иглы → нет маркера; игла в первом файле обрезанного скана → найдено, нет маркера; claim «0 совпадений» при единственном S15-результате → partial-scan; claim при чистом результате → anchored; claim без опор → unverified; claim/partial-scan + run/blocked → blocked (приоритет терминальных исходов); положительные результаты обрезанного скана остаются опорами (нет ложных даунгрейдов). На baseline suite даёт 2/6 (старые тесты зелёные — отрицательный контроль против регресса), 4 красных — слепота задокументирована прогоном.",
+ "unit_of_analysis": "один search/list-выдача над живым деревом против машинного хвоста покрытия; один claim против пула опор (чистые против S15_SCAN_PARTIAL-результатов)",
+ "runs": [
+  "git archive e6a6f9c + python3 tests/test_scan_coverage.py — RED (4/6 красных, 2 зелёных)",
+  "cargo test --release --lib scan_coverage (8 тестов) + полный lib + --tests — через WSL, offline",
+  "python tests/test_scan_coverage.py",
+  "python bin/rule_genesis.py (13 кодов)",
+  "python bin/hs.py gates --profile auto"
+ ],
+ "primary_metric": "число silent-обрезок (0 после среза: каждая обрезка видна в хвосте) и число статусов partial-scan на синтетических мутантах (ровно по предписанию); доля ложных готово и pass@1 — падение ПРИ СЛЕДУЮЩЕЙ ЖИВОЙ СЕРИИ (прогноз объявлен здесь: рост невозможен, т.к. единственное изменение семантики — downgrade done→partial-scan на обрезанных отрицательных опорах; старые замороженные артефакты не пересчитываются)",
+ "stopping_rule": "прогон завершается при rc=0 suite (6/6), 0 провалов всех cargo-прогонов, rule_genesis PASS 13 кодов и 0 FAIL gates auto; verdict PASS только если все мутанты дают предписанный исход и старые тесты остаются зелёными. Таблица исходов зафиксирована здесь до прогона, не подгоняется.",
+ "test": "python tests/test_scan_coverage.py; python bin/rule_genesis.py; python bin/hs.py gates --profile auto",
+ "predecessor": "PLAN-AUTONOMY волна D №13 (первый срез волны D «честная семантика», строго до Main Experiment). Источник: код-ревью ядра 04.12 (якоря подтверждены: loopmod.rs:465–466 MAX_FILES/MAX_DEPTH, 473 skip_dir, 477–520 collect_files, 819 caller, 988+ tool_list_in). Соседние срезы: №14 PATH-MATRIX-R1, №15 CLAIM-REPLAY-R1. Критерий S15: bin/oracle_cases.py (ложные отказы проверки 18–59%). Предшественник по механике статусов: derive_status (одно правило из журнала, H-0008), словарь отказов v3 (решение R8). Manifest-контур Rust: bin/test_manifest.py + bin/rust_tests.py (CLEAN, DrvFs mtime, F-BUILD-1).",
+ "closed": false
+}

@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "updated_at": "2026-12-06T01:13:59+03:00",
+ "updated_at": "2026-12-06T08:18:44+03:00",
  "program": {
   "name": "herness",
   "phase": "M0: прибор собран, внешних задач нет; идёт проверка предпосылки ядра",
@@ -1270,6 +1270,37 @@
    "note": "Закрыт 06.12.2026: генезис правил и кодов отказа учтён — манифест lab/rule-genesis.jsonl (35 строк: 23 правила + 12 кодов) + прибор bin/rule_genesis.py + гейт «генезис правил» (контур A, 41 гейтов), fail-closed в обе стороны; реактивный исток валидируется живым F-случаем корпуса отказов, конструктивный с F-origin краснит. Прогноз prereg (a633f3a9, до кода) подтверждён ровно: правила 0/23 реактивных, коды 2/10 (S14_ALREADY_EXISTS и S6_CLOSURE_BREACH, исток F-0083 — запись по симлинку наружу, fix 96470e9). RED TOOL-ABSENT на 02a02bc (печать 29ca8f85; первая печать f2c46b3e аннулирована перепечаткой до первого коммита — баг mkdir в suite). suite 12/12 POSIX+Windows, live PASS 35:35 (доли реактивных 0.00 правил / 0.17 кодов), manifest 106→107 Python, матрица областей 41. CI candidate 940cc7a success с первого раза (run 47574420185). Инциденты GREEN (пост-RED подгонка suite, до коммита): подстрока F-случая (падеж), мутант проверки 12 — дубликат маскировал origin-валидацию, переделан в замену строки; RED после фиксов побайтово идентичен запечатанному. Фаза C закрыта (последний срез №12); метрики живых срабатываний (мёртвая толщина) — открытый вопрос владельцу (runs/** untracked).",
    "claim": "C-0388",
    "conclusion": "research/outputs/RULE-GENESIS-R1-CLOSURE.txt"
+  },
+  {
+   "id": "E-0120",
+   "title": "SCAN-COVERAGE-R1: отрицательный ответ search/list sound — покрытие скана машинно, S15_SCAN_PARTIAL, статус partial-scan для опоры на обрезанный скан",
+   "hypothesis": "collect_files обрезает выдачу молча (MAX_FILES=500/MAX_DEPTH=4), «найдено 0» неотличимо от «нет в просмотренном подмножестве», отрицательный ответ не sound. R1: ScanCoverage + машинные хвосты search/list + маркер S15_SCAN_PARTIAL на отрицательном обрезанном скане + исключение таких результатов из пула опор (claim/partial-scan → статус partial-scan), fail-closed к ложным готово.",
+   "prereg": "lab/prereg/SCAN-COVERAGE-R1.json",
+   "status": "open",
+   "updated": "2026-12-06",
+   "note": "Открыт 06.12.2026. Волна D №13 (первый срез честной семантики, до Main Experiment). Recon 06.12: якоря код-ревью 04.12 подтверждены по живому коду (loopmod.rs:465/466/473/477-520/819/988+), WSL cargo 1.85 доступен, WINGPY гоняет rust через wsl -d Ubuntu (CLEAN + CARGO_NET_OFFLINE + rustup). Прогноз prereg: 8 scan_coverage-тестов, старые тесты не ломаются, коды 12→13 (S15_SCAN_PARTIAL constructive), partial-scan провалит require_status done при следующей живой серии."
+  },
+  {
+   "id": "E-0121",
+   "title": "SCAN-COVERAGE-R1-BASELINE: sealed hash-carrier для разрешённого изменения core-rs/src/loopmod.rs (E-0120 SCAN-COVERAGE-R1)",
+   "hypothesis": "Отдельный sealed hash-carrier prereg с baseline_sha256[\"core-rs/src/loopmod.rs\"] = фактическому SHA-256 checkout-байтов даст W03 Review3 R09 точку successor-сверки, сохранив исходный sealed baseline нетронутым.",
+   "prereg": "lab/prereg/SCAN-COVERAGE-R1-BASELINE.json",
+   "status": "open",
+   "updated": "2026-12-06",
+   "claim": null,
+   "conclusion": null,
+   "note": "Hash-carrier применён: loopmod.rs d4b74070… запечатан до successor-correction E-0122. Закрывается вместе с E-0120: conclusion-артефакт появится в closure-коммите."
+  },
+  {
+   "id": "E-0122",
+   "title": "W03-REVIEW3-SUCCESSOR-BASELINE-R3: sealed successor для разрешённого изменения core-rs/src/loopmod.rs",
+   "hypothesis": "R09, читающий sealed E-0122 successor только для core-rs/src/loopmod.rs по образцу E-0091/E-0112, сохранит 9/9 controls: все прежние protected artifacts проверяются по исходному baseline, accept.py — по sealed E-0111, а loopmod.rs — по sealed carrier hash E-0121.",
+   "prereg": "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R3.json",
+   "status": "open",
+   "updated": "2026-12-06",
+   "claim": null,
+   "conclusion": null,
+   "note": "Successor-correction применён: R09 authorized_successor → E-0121 carrier, loopmod.rs по sealed hash; loops E-0091/E-0112 пропускают loopmod.rs. Закрывается вместе с E-0120: conclusion-артефакт появится в closure-коммите."
   }
  ]
 }

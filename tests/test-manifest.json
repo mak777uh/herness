@@ -656,6 +656,12 @@
    "path": "tests/test_rule_genesis.py",
    "runner": "custom-main",
    "minimum_checks": 12
+  },
+  {
+   "id": "test_scan_coverage.py",
+   "path": "tests/test_scan_coverage.py",
+   "runner": "custom-main",
+   "minimum_checks": 6
   }
  ],
  "rust": [

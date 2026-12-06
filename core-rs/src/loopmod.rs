@@ -474,13 +474,33 @@ fn skip_dir(name: &str) -> bool {
     matches!(name, ".git" | "target" | "node_modules" | "__pycache__" | ".venv")
 }
 
+/// Покрытие скана (SCAN-COVERAGE-R1, E-0120): «искал, но нет» обязан отличаться
+/// от «нет в просмотренном подмножестве». Раньше обрезка молчала: выдача не
+/// сообщала, что MAX_FILES/MAX_DEPTH срезали дерево, и отрицательный ответ
+/// звучал как утверждение о всём дереве. Счётчики печатает инструмент в
+/// машинном хвосте; file_capped/depth_capped вдобавок помечают отрицательный
+/// результат S15_SCAN_PARTIAL. skip_dir — объявленный скоуп комнаты (не
+/// обрезка), считается в skipped, в partial-условие не входит.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct ScanCoverage {
+    pub file_capped: bool,
+    pub depth_capped: bool,
+    pub skipped: usize,
+}
+
 fn collect_files(
     dir: &Path,
     depth: usize,
     out: &mut Vec<std::path::PathBuf>,
     problems: &mut Vec<String>,
+    coverage: &mut ScanCoverage,
 ) {
-    if depth > MAX_DEPTH || out.len() >= MAX_FILES {
+    if out.len() >= MAX_FILES {
+        coverage.file_capped = true;
+        return;
+    }
+    if depth > MAX_DEPTH {
+        coverage.depth_capped = true;
         return;
     }
     let entries = match std::fs::read_dir(dir) {
@@ -502,6 +522,7 @@ fn collect_files(
     items.sort_by_key(|entry| entry.file_name());
     for entry in items {
         if out.len() >= MAX_FILES {
+            coverage.file_capped = true;
             return;
         }
         let path = entry.path();
@@ -509,7 +530,9 @@ fn collect_files(
         match entry.file_type() {
             Ok(kind) if kind.is_dir() => {
                 if !skip_dir(&name) {
-                    collect_files(&path, depth + 1, out, problems);
+                    collect_files(&path, depth + 1, out, problems, coverage);
+                } else {
+                    coverage.skipped += 1;
                 }
             }
             Ok(kind) if kind.is_file() => out.push(path),
@@ -815,8 +838,12 @@ fn tool_search_in(arg: &str, workspace: &Path) -> Result<String, String> {
     // Ошибки обхода не растворяются в «0 найдено»: каждая попадает в отдельную строку ответа.
     let mut problems: Vec<String> = Vec::new();
     let mut files = Vec::new();
+    // SCAN-COVERAGE-R1 (E-0120): обрезка обязана быть видимой. dir-скан считает
+    // покрытие; файл-случай ничего не обрезает.
+    let mut coverage = ScanCoverage::default();
+    let scanned_dir = root.is_dir();
     if root.is_dir() {
-        collect_files(&root, 0, &mut files, &mut problems);
+        collect_files(&root, 0, &mut files, &mut problems, &mut coverage);
     } else if root.is_file() {
         files.push(root.clone());
     } else {
@@ -913,8 +940,27 @@ fn tool_search_in(arg: &str, workspace: &Path) -> Result<String, String> {
         let shown = problems.iter().take(8).cloned().collect::<Vec<_>>().join(" | ");
         errors = format!("\nошибки ({}): {shown}", problems.len());
     }
+    // SCAN-COVERAGE-R1 (E-0120): «найдено 0» при обрезанном скане — не «в дереве нет»,
+    // а «нет в просмотренном подмножестве». Маркер S15_SCAN_PARTIAL исключает такой
+    // результат из пула опор claim-контура: отрицательный ответ, опирающийся только
+    // на него, получает статус partial-scan, а не done.
     if matches.is_empty() {
-        return Ok(format!("найдено 0 в {scanned} файлах{errors}"));
+        let capped = coverage.file_capped || coverage.depth_capped;
+        let partial = if capped {
+            "; S15_SCAN_PARTIAL: скан обрезан — «нет» значит «нет в просмотренном подмножестве»"
+        } else {
+            ""
+        };
+        let mut out = format!("найдено 0 в {scanned} файлах{partial}{errors}");
+        if scanned_dir {
+            out.push_str(&format!(
+                "\nscan: visited={scanned} file_capped={} depth_capped={} skipped={}",
+                coverage.file_capped as usize,
+                coverage.depth_capped as usize,
+                coverage.skipped
+            ));
+        }
+        return Ok(out);
     }
     // Сводка по файлам: при 20 файлах модели нужно сначала понять, какие читать, иначе она
     // листает подряд и тратит шаги (замер: 5 из 6 задач MuSiQue не дошли до ответа).
@@ -953,6 +999,16 @@ fn tool_search_in(arg: &str, workspace: &Path) -> Result<String, String> {
         out.push_str(&line);
     }
     out.push_str(&errors);
+    if scanned_dir {
+        // Машинный хвост и у положительного ответа: сколько просмотрено — часть
+        // ответа, а не деталь реализации (SCAN-COVERAGE-R1, E-0120).
+        out.push_str(&format!(
+            "\nscan: visited={scanned} file_capped={} depth_capped={} skipped={}",
+            coverage.file_capped as usize,
+            coverage.depth_capped as usize,
+            coverage.skipped
+        ));
+    }
     Ok(out)
 }
 
@@ -1044,6 +1100,13 @@ fn tool_list_in(arg: &str, workspace: &Path) -> Result<String, String> {
             total - shown
         ));
     }
+    // SCAN-COVERAGE-R1 (E-0120): машинный хвост — обрезка видна и машине, а не
+    // только человеку; список детерминирован (наименьшие имена), поэтому
+    // положительный ответ остаётся опорой — хвост лишь честно сообщает подмножество.
+    lines.push(format!(
+        "list: total={total} shown={shown} truncated={}",
+        (total > shown) as usize
+    ));
     Ok(lines.join("\n"))
 }
 
@@ -1374,6 +1437,12 @@ pub fn derive_status(events: &[Event]) -> &'static str {
     if error_with("не сообщил расход") {
         return "unknown-cost";
     }
+    // SCAN-COVERAGE-R1 (E-0120): опора есть, но вся — из обрезанного скана
+    // (S15_SCAN_PARTIAL): «просмотрено не всё» — не «готово» и не «не проверено»,
+    // отдельная стадия, которую приёмка с require_status done честно провалит.
+    if has("claim/partial-scan") {
+        return "partial-scan";
+    }
     if !has("run/end") {
         return "no-done";
     }
@@ -1639,6 +1708,29 @@ fn referenced_anchor(final_text: &str, tool_results: &[String]) -> Option<String
         }
     }
     None
+}
+
+/// Вердикт опоры финального ответа (SCAN-COVERAGE-R1, E-0120).
+///
+/// Отрицательный результат обрезанного скана («найдено 0» + S15_SCAN_PARTIAL)
+/// не свидетельство об дереве, а о просмотренном подмножестве — опорой он быть
+/// не может. Правило без ложных даунгрейдов: сначала опора ищется в чистых
+/// результатах (S15-результаты исключены из пула); любой чистый якорь даёт
+/// «anchored» как раньше. Если чистой опоры нет, а с S15-результатами она была —
+/// опора существует ТОЛЬКО в обрезанном скане: вердикт «partial-scan» (в журнале
+/// claim/partial-scan, статус «partial-scan», приёмка с require_status done
+/// честно проваливается). Нет ни той, ни другой — «unverified».
+fn claim_verdict(final_text: &str, tool_results: &[String]) -> (Option<String>, bool) {
+    let solid: Vec<String> = tool_results
+        .iter()
+        .filter(|result| !result.contains("S15_SCAN_PARTIAL"))
+        .cloned()
+        .collect();
+    if let Some(found) = claim_anchor(final_text, &solid) {
+        return (Some(found), false);
+    }
+    let partial = claim_anchor(final_text, tool_results).is_some();
+    (None, partial)
 }
 
 /// Проверка порядка событий — чистая функция, чтобы её можно было проверить тестом.
@@ -2041,11 +2133,23 @@ fn run_task_from(
                         .filter(|event| event.kind == "tool/result")
                         .map(|event| event.detail.clone()),
                 );
-                anchor = claim_anchor(&text, &results);
+                // SCAN-COVERAGE-R1 (E-0120): опора ищется сначала в чистых
+                // результатах; S15_SCAN_PARTIAL-результаты исключены из пула.
+                // Чистая опора → anchored (как раньше, без ложных даунгрейдов);
+                // опора только в обрезанном скане → claim/partial-scan (статус
+                // partial-scan, не done/blocked: отрицательный ответ о подмножестве).
+                let (found, partial_scan) = claim_verdict(&text, &results);
+                anchor = found;
                 match &anchor {
                     Some(found) => {
                         record(&mut journal, &mut events, "claim/anchored", found.clone())?
                     }
+                    None if partial_scan => record(
+                        &mut journal,
+                        &mut events,
+                        "claim/partial-scan",
+                        "S15_SCAN_PARTIAL: отрицательный ответ опирается только на обрезанный скан".to_string(),
+                    )?,
                     None => record(
                         &mut journal,
                         &mut events,
@@ -2053,7 +2157,13 @@ fn run_task_from(
                         "в ответе нет ни одного элемента из результатов инструментов".to_string(),
                     )?,
                 }
-                status = if anchor.is_some() { "done" } else { "unverified" };
+                status = if anchor.is_some() {
+                    "done"
+                } else if partial_scan {
+                    "partial-scan"
+                } else {
+                    "unverified"
+                };
                 // Неизвестный расход — не ноль (план этап 1.5). Событие пишется здесь, а статус
                 // из него выводит `derive_status`: одно правило вместо переменной (H-0008).
                 if cost_unknown {
@@ -3340,6 +3450,144 @@ mod tests {
         std::fs::remove_dir_all(&dir).ok();
     }
 
+    // --- SCAN-COVERAGE-R1 (E-0120): честная семантика отрицательного ответа ---
+
+    fn scan_fixture(tag: &str, files: usize, needle_in_first: bool) -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!("hs-scc-{}-{}", std::process::id(), tag));
+        std::fs::create_dir_all(&dir).unwrap();
+        for index in 0..files {
+            let body = if index == 0 && needle_in_first {
+                "ИГЛА здесь\n"
+            } else {
+                "заполнение без совпадений\n"
+            };
+            std::fs::write(dir.join(format!("f{index:03}.txt")), body).unwrap();
+        }
+        dir
+    }
+
+    #[test]
+    fn scan_coverage_file_cap_marks_partial() {
+        // 600 файлов при MAX_FILES=500: «найдено 0» обязан заявить, что просмотрено
+        // подмножество, а не всё дерево — иначе молчаливая обрезка звучит как факт.
+        let dir = scan_fixture("cap", 600, false);
+        let out = tool_search_in(". ИГЛА", &dir).unwrap();
+        assert!(out.contains("S15_SCAN_PARTIAL"), "{out}");
+        assert!(
+            out.contains("scan: visited=500 file_capped=1 depth_capped=0 skipped=0"),
+            "{out}"
+        );
+        assert!(out.contains("найдено 0 в 500 файлах"), "{out}");
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn scan_coverage_depth_cap_marks_partial() {
+        // Игла на глубине 5 при MAX_DEPTH=4: скан не дошёл до неё, и ответ обязан
+        // сказать об этом, а не «в дереве нет».
+        let dir = std::env::temp_dir().join(format!("hs-scc-{}-depth", std::process::id()));
+        std::fs::create_dir_all(dir.join("d1/d2/d3/d4/d5")).unwrap();
+        std::fs::write(dir.join("d1/d2/d3/d4/d5/needle.txt"), "ИГЛА\n").unwrap();
+        let out = tool_search_in(". ИГЛА", &dir).unwrap();
+        assert!(out.contains("S15_SCAN_PARTIAL"), "{out}");
+        assert!(out.contains("depth_capped=1"), "{out}");
+        assert!(out.contains("найдено 0"), "{out}");
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn scan_coverage_skip_dir_reported_not_partial() {
+        // .git — объявленный скоуп комнаты: пропуск — не обрезка. Хвост честно
+        // называет skipped=1, но partial-статуса не даёт: скоуп пуст по объявлению,
+        // «нет» означает «нет в комнате», а не «нет в подмножестве».
+        let dir = std::env::temp_dir().join(format!("hs-scc-{}-skip", std::process::id()));
+        std::fs::create_dir_all(dir.join(".git")).unwrap();
+        std::fs::write(dir.join(".git/secret.txt"), "ИГЛА\n").unwrap();
+        std::fs::write(dir.join("a.txt"), "без совпадений\n").unwrap();
+        let out = tool_search_in(". ИГЛА", &dir).unwrap();
+        assert!(!out.contains("S15_SCAN_PARTIAL"), "{out}");
+        assert!(out.contains("skipped=1"), "{out}");
+        assert!(out.contains("найдено 0"), "{out}");
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn scan_coverage_full_scan_negative_has_tail_no_partial() {
+        // Полный просмотр трёх файлов: отрицательный ответ — утверждение обо всём
+        // подмножестве; хвост подтверждает это нулями, маркера нет.
+        let dir = scan_fixture("full", 3, false);
+        let out = tool_search_in(". ИГЛА", &dir).unwrap();
+        assert!(out.contains("найдено 0 в 3 файлах"), "{out}");
+        assert!(
+            out.contains("scan: visited=3 file_capped=0 depth_capped=0 skipped=0"),
+            "{out}"
+        );
+        assert!(!out.contains("S15_SCAN_PARTIAL"), "{out}");
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn scan_coverage_positive_capped_no_partial_marker() {
+        // Совпадение найдено в обрезанном скане: положительный ответ остаётся
+        // опорой, маркер S15 не вешается — обрезка честно видна в хвосте.
+        let dir = scan_fixture("pos", 600, true);
+        let out = tool_search_in(". ИГЛА", &dir).unwrap();
+        assert!(out.contains("найдено 1"), "{out}");
+        assert!(!out.contains("S15_SCAN_PARTIAL"), "{out}");
+        assert!(out.contains("file_capped=1"), "{out}");
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn scan_coverage_list_tail_reports_truncation() {
+        let dir = std::env::temp_dir().join(format!("hs-scc-{}-list", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        for index in 0..150 {
+            std::fs::write(dir.join(format!("l{index:03}.txt")), "x\n").unwrap();
+        }
+        let out = tool_list_in(".", &dir).unwrap();
+        assert!(out.contains("list: total=150 shown=100 truncated=1"), "{out}");
+        let small = scan_fixture("small", 3, false);
+        let out = tool_list_in(".", &small).unwrap();
+        assert!(out.contains("list: total=3 shown=3 truncated=0"), "{out}");
+        std::fs::remove_dir_all(&dir).ok();
+        std::fs::remove_dir_all(&small).ok();
+    }
+
+    #[test]
+    fn scan_coverage_claim_verdict_partial() {
+        let partial = [
+            "найдено 0 в 500 файлах; S15_SCAN_PARTIAL: скан обрезан — «нет» значит «нет в просмотренном подмножестве»\nscan: visited=500 file_capped=1 depth_capped=0 skipped=0".to_string(),
+        ];
+        let (found, partial_only) = claim_verdict("совпадений 0", &partial);
+        assert!(found.is_none() && partial_only, "опора только в обрезанном скане → partial-scan");
+
+        let clean = ["найдено 3 в 5 файлах:\na.md:2: ИГЛА".to_string()];
+        let mut pool = partial.to_vec();
+        pool.extend(clean.iter().cloned());
+        let (found, partial_only) = claim_verdict("3 совпадения", &pool);
+        assert!(found.is_some() && !partial_only, "чистая опора сильнее: даунгрейда нет");
+
+        let plain = ["найдено 0 в 5 файлах".to_string()];
+        let (found, partial_only) = claim_verdict("что-то совсем другое", &plain);
+        assert!(found.is_none() && !partial_only, "опоры нет нигде → unverified");
+    }
+
+    #[test]
+    fn scan_coverage_derive_status_partial() {
+        let events = vec![event("run/start"), event("claim/partial-scan"), event("run/end")];
+        assert_eq!(derive_status(&events), "partial-scan");
+        let blocked = vec![
+            event("run/start"),
+            event("run/blocked"),
+            event("claim/partial-scan"),
+            event("run/end"),
+        ];
+        assert_eq!(derive_status(&blocked), "blocked");
+        let anchored = vec![event("run/start"), event("claim/anchored"), event("run/end")];
+        assert_eq!(derive_status(&anchored), "done");
+    }
+
     #[test]
     fn поиск_отбивает_короткую_иголку_и_не_каталог() {
         let dir = fixture("short");
@@ -3494,10 +3742,17 @@ mod tests {
         format!("… (обрезано: показано 100, осталось {remainder})")
     }
 
+    /// SCAN-COVERAGE-R1 (E-0120): машинный хвост list — часть контракта выдачи:
+    /// обрезка видна и машине, а не только человеку. Тесты W12 обновлены под
+    /// новый контракт (хвост печатается всегда), смысл проверок прежний.
+    fn w12_list_tail(total: usize, shown: usize, truncated: usize) -> String {
+        format!("list: total={total} shown={shown} truncated={truncated}")
+    }
+
     #[test]
     fn w12_list_empty_has_no_marker() {
         let dir = W12ListFixture::new("w12-list-empty");
-        assert_eq!(tool_list_in(".", dir.path()).unwrap(), "");
+        assert_eq!(tool_list_in(".", dir.path()).unwrap(), w12_list_tail(0, 0, 0));
     }
 
     #[test]
@@ -3506,7 +3761,9 @@ mod tests {
         let out = tool_list_in(".", dir.path()).unwrap();
         let lines: Vec<&str> = out.lines().collect();
         let expected: Vec<String> = (0..99).map(w12_file_line).collect();
-        assert_eq!(lines, expected, "{out}");
+        assert_eq!(lines.len(), 100, "{out}");
+        assert_eq!(&lines[..99], expected.iter().map(String::as_str).collect::<Vec<_>>(), "{out}");
+        assert_eq!(lines[99], w12_list_tail(99, 99, 0), "{out}");
         assert!(!out.contains("обрезано"), "{out}");
     }
 
@@ -3516,7 +3773,9 @@ mod tests {
         let out = tool_list_in(".", dir.path()).unwrap();
         let lines: Vec<&str> = out.lines().collect();
         let expected: Vec<String> = (0..100).map(w12_file_line).collect();
-        assert_eq!(lines, expected, "{out}");
+        assert_eq!(lines.len(), 101, "{out}");
+        assert_eq!(&lines[..100], expected.iter().map(String::as_str).collect::<Vec<_>>(), "{out}");
+        assert_eq!(lines[100], w12_list_tail(100, 100, 0), "{out}");
         assert!(!out.contains("обрезано"), "{out}");
     }
 
@@ -3526,9 +3785,10 @@ mod tests {
         let out = tool_list_in(".", dir.path()).unwrap();
         let lines: Vec<&str> = out.lines().collect();
         let expected: Vec<String> = (0..100).map(w12_file_line).collect();
-        assert_eq!(lines.len(), 101, "{out}");
+        assert_eq!(lines.len(), 102, "{out}");
         assert_eq!(&lines[..100], expected.iter().map(String::as_str).collect::<Vec<_>>(), "{out}");
         assert_eq!(lines[100], w12_list_marker(1), "{out}");
+        assert_eq!(lines[101], w12_list_tail(101, 100, 1), "{out}");
     }
 
     #[test]
@@ -3536,10 +3796,11 @@ mod tests {
         let dir = w12_list_files("w12-list-200", 200, false);
         let out = tool_list_in(".", dir.path()).unwrap();
         let lines: Vec<&str> = out.lines().collect();
-        assert_eq!(lines.len(), 101, "{out}");
+        assert_eq!(lines.len(), 102, "{out}");
         assert_eq!(lines[0], w12_file_line(0), "{out}");
         assert_eq!(lines[99], w12_file_line(99), "{out}");
         assert_eq!(lines[100], w12_list_marker(100), "{out}");
+        assert_eq!(lines[101], w12_list_tail(200, 100, 1), "{out}");
     }
 
     #[test]
@@ -3547,10 +3808,11 @@ mod tests {
         let dir = w12_list_files("w12-list-201", 201, false);
         let out = tool_list_in(".", dir.path()).unwrap();
         let lines: Vec<&str> = out.lines().collect();
-        assert_eq!(lines.len(), 101, "{out}");
+        assert_eq!(lines.len(), 102, "{out}");
         assert_eq!(lines[0], w12_file_line(0), "{out}");
         assert_eq!(lines[99], w12_file_line(99), "{out}");
         assert_eq!(lines[100], w12_list_marker(101), "{out}");
+        assert_eq!(lines[101], w12_list_tail(201, 100, 1), "{out}");
     }
 
     #[test]
@@ -3561,10 +3823,11 @@ mod tests {
         let right = tool_list_in(".", reverse.path()).unwrap();
         assert_eq!(left, right);
         let lines: Vec<&str> = left.lines().collect();
-        assert_eq!(lines.len(), 101, "{left}");
+        assert_eq!(lines.len(), 102, "{left}");
         assert_eq!(lines[0], w12_file_line(0), "{left}");
         assert_eq!(lines[99], w12_file_line(99), "{left}");
         assert_eq!(lines[100], w12_list_marker(50), "{left}");
+        assert_eq!(lines[101], w12_list_tail(150, 100, 1), "{left}");
     }
 
     #[test]
@@ -3576,7 +3839,7 @@ mod tests {
         }
         let out = tool_list_in(".", dir.path()).unwrap();
         let lines: Vec<&str> = out.lines().collect();
-        assert_eq!(lines.len(), 101, "{out}");
+        assert_eq!(lines.len(), 102, "{out}");
         for index in 0..60 {
             assert_eq!(lines[index], format!("d{index:03}/\tкаталог"), "{out}");
         }
@@ -3584,6 +3847,7 @@ mod tests {
             assert_eq!(lines[60 + index], w12_file_line(index), "{out}");
         }
         assert_eq!(lines[100], w12_list_marker(20), "{out}");
+        assert_eq!(lines[101], w12_list_tail(120, 100, 1), "{out}");
     }
 
     #[test]
