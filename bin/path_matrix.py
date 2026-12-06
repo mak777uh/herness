@@ -23,13 +23,15 @@ openat2 (read_beneath, тот же RESOLVE-набор, что у write), search/
     не совпадает с policy.json»);
   - ровно 8 инструментов в правилах: read, head, search, list, write,
     seal, netprobe, net — матрица без строки/столбца слепа;
-  - механизм каждого path-инструмента в core-rs/src/loopmod.rs:
-    read/seal — read_beneath с RESOLVE_NO_SYMLINKS (как write),
+  - механизм каждого path-инструмента: тела в core-rs/src/loopmod.rs зовут
+    Granted (ADMIT-R1, E-0129: read/seal — admit+read_capped, write —
+    admit+create_new); обёртки read_beneath/write_beneath с RESOLVE_NO_SYMLINKS
+    живут в core-rs/src/admit.rs;
     search/list — deny_symlink_arg + честный счёт пропущенных симлинков;
   - head не активен (производный реестр): его вердикт на любом классе
     один — S13_TOOL_INACTIVE;
-  - net/netprobe не имеют файловой семантики (нет resolve_in/read_beneath
-    в телах): их вердикт на любом классе один — «не-путь».
+  - net/netprobe не имеют файловой семантики (нет resolve_in/read_capped/
+    create_new в телах): их вердикт на любом классе один — «не-путь».
 
 Единственная фикстура классов путей определена здесь как данные (один
 источник, не вторая копия в тестах): обычный путь — allow, остальные
@@ -56,6 +58,7 @@ from pathlib import Path
 POLICY_REL = "lab/tools/policy.json"
 SEMANTICS_REL = "lab/tools/path-semantics.json"
 LOOPMOD_REL = "core-rs/src/loopmod.rs"
+ADMIT_REL = "core-rs/src/admit.rs"
 REGISTRY_REL = "lab/tools/registry.state.json"
 
 EXPECTED_TOOLS = {"read", "head", "search", "list", "write", "seal", "netprobe", "net"}
@@ -77,10 +80,12 @@ CLASSES: tuple[tuple[str, str], ...] = (
 # Статическая поверхность механизма: инструмент → маркеры, обязательные
 # в теле функции core-rs/src/loopmod.rs. Маркер про резолв-флаги проверяется
 # отдельно в теле самого механизма (read_beneath/write_beneath).
+# ADMIT-R1 (E-0129): инструментальные тела зовут методы Granted (допуск выдан
+# admit()); сами обёртки read_beneath/write_beneath живут в core-rs/src/admit.rs.
 TOOL_MECHANISM: dict[str, list[tuple[str, list[str]]]] = {
-    "read": [("tool_read_in", ["read_beneath("])],
-    "seal": [("tool_seal_in", ["read_beneath("])],
-    "write": [("tool_write_in", ["write_beneath("])],
+    "read": [("tool_read_in", ["admit(", "read_capped("])],
+    "seal": [("tool_seal_in", ["admit(", "read_capped("])],
+    "write": [("tool_write_in", ["admit(", "create_new("])],
     "search": [
         ("tool_search_in", ["deny_symlink_arg(", "симлинк-записей пропущено"]),
         ("collect_files", ["is_symlink()"]),
@@ -94,7 +99,7 @@ MECHANISM_FLAGS = {
     "write_beneath": ["RESOLVE_NO_SYMLINKS"],
 }
 NET_TOOLS = ("net", "netprobe")
-NET_FORBIDDEN = ("resolve_in(", "read_beneath(", "write_beneath(", "deny_symlink_arg(")
+NET_FORBIDDEN = ("resolve_in(", "read_capped(", "create_new(", "deny_symlink_arg(")
 
 
 def fn_body(source: str, name: str) -> str:
@@ -164,10 +169,16 @@ def main(root: Path) -> int:
             for marker in markers:
                 if marker not in body:
                     problems.append(f"{tool}: fn {fn_name} не содержит маркер {marker!r}")
+    admit_path = root / ADMIT_REL
+    if not admit_path.exists():
+        problems.append(f"{ADMIT_REL} отсутствует — переносчик механизмов (ADMIT-R1)")
+        admit_source = ""
+    else:
+        admit_source = admit_path.read_text(encoding="utf-8")
     for fn_name, markers in MECHANISM_FLAGS.items():
-        body = fn_body(source, fn_name)
+        body = fn_body(admit_source, fn_name)
         if not body:
-            problems.append(f"механизм {fn_name} не найден в {LOOPMOD_REL}")
+            problems.append(f"механизм {fn_name} не найден в {ADMIT_REL}")
             continue
         for marker in markers:
             if marker not in body:
