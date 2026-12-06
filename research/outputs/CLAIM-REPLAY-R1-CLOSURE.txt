@@ -1,0 +1,132 @@
+CLAIM-REPLAY-R1 — ЗАКРЫТИЕ (E-0126, claim C-0391)
+
+Срез волны D №15 «опора с токена на цитату». Гипотеза prereg (a28c28c1, sealed до кода):
+опора — форма (токен встретился), а не значение (цитата сверена); перевранная строка
+давала anchored, и никто это не измерял. R1 переводит DONE-вердикт на цитату-тройку.
+
+ЧТО СДЕЛАНО
+
+1. Цитата-тройка в ядре (core-rs/src/loopmod.rs): guillemet_quotes/parse_citations
+   разбирают из DONE «путь:строка» + «точную подстроку» в той же строке ответа
+   (путь ≥ 3, строка цифры > 0, цитата ≥ 3 символов); citation_touched/citation_verified_in
+   сверяют тройку по журналу (read — аргумент вызова со стемом p01↔p01.md и строка
+   «N: текст», search — строки «путь:N: текст»), живая ФС не читается; claim_citation
+   даёт Verified{detail «path:line:quote», partial} или Misquoted; done_verdict:
+   Anchored / PartialScan (S15-контур E-0120 сохранён) / Misquoted / Unanchored.
+2. Вердикты в журнале и статусах: события claim/anchored (деталь-тройка),
+   claim/partial-scan (текст прежний), claim/misquoted, claim/unanchored («в ответе
+   нет сверяемой ссылки-цитаты: путь, строка и точная подстрока обязательны»);
+   derive_status: done → misquoted → unanchored → unverified (старые журналы);
+   decode_event и resume_state (Resumed.pairs) пополнились новыми видами,
+   partial-scan не тронут; accept.py (bin/accept.py): стадии misquoted/unanchored
+   перед unverified, схема приёмки расходится с ядром только через sealed контракт.
+3. read печатает sha256: дайджест читается тем же стримом до EOF, хвост
+   «sha256:16hex» в обеих ветках (полной и обрезанной) — цитата связана с
+   содержанием файла в журнале; промпт DONE (compose_prompt) требует путь, строку
+   и точную подстроку и предупреждает о misquoted/unanchored.
+4. Прибор bin/claims_replay.py (fail-closed, J-01/ADR-0063): статические маркеры
+   механизма в loopmod, манифест, корпус citation-случаев 4 классов с предписанными
+   вердиктами через модель bin/oracle_anchor.py (синхронную рантайму), дробь
+   replay_verified_fraction = сверенные/заявленные с явными знаменателями, рядом
+   anchored и strict claims-coverage; дробь = 1 при живых misquoted — провал.
+5. Корпус и метрика: lab/oracle/cases.json 199 → 210 (citation-verified 3,
+   citation-misquoted 3, citation-no-citation 3, citation-unread 2; шестое поле
+   call — пара «вызов-результат»); bin/oracle_run.py печатает
+   replay_verified_fraction рядом с FNR/FPR: 37.5 % (3/8) — misquoted и unread
+   заявляют цитату, но не сверяются: лесть опоры снята числом, а не обещанием.
+6. 8 Rust-тестов claims_replay_* (чистые функции + tool_read_in на temp-фикстуре):
+   сверена → anchored с деталью, подмена слова → misquoted, три невалидных формы
+   без цитаты → unanchored, файл не читался → unanchored, токен без цитаты —
+   не опора (контраст: claim_verdict его находит, done_verdict отвергает),
+   S15-цитата → partial-scan, стем p01 без расширения, sha256 в обеих ветках read.
+
+ВЕРИФИКАЦИЯ
+
+- RED на baseline e5c3f06 (prereg a28c28c1 sealed до кода, артефакт 5fcc8faf):
+  suite 3/6 ровно по прогнозу — зелёные lib 0 провалов, --tests 0, rule_genesis
+  13 кодов (отрицательный контроль регресса); красные: 0 claims_replay-тестов,
+  манифест, прибор. Полный lib зелёный на baseline — старые тесты не ломались
+  до правок, все дальнейшие смены ожиданий сознательные и раскрыты ниже.
+- GREEN на HEAD 6dd740e: suite 6/6 POSIX и WINGPY (8/8 тестов, lib 0, --tests 0),
+  manifest --run --only test_claims_replay.py 6/6, rule_genesis PASS 13 кодов/36
+  строк (срез не вводит кодов: misquoted/unanchored — статусы и события),
+  манифест 109 → 110 Python, gates auto 39/41, 0 FAIL (N/A 2: журналы, индекс
+  прогонов), review3 9/9, seals 151/0 до closure-печати.
+- Governance: successor E-0127 (carrier CLAIM-REPLAY-R1-BASELINE, печать 866d290d,
+  loopmod 17a0c0f0 + accept.py 35cd1696) + E-0128 (R5, печать c07555e2);
+  review3 successor5-блок читает sealed carrier, loops R1–R4 пропускают оба
+  авторизованных пути; W18: checkout 269948 байта/5068 CRLF/17a0c0f0, blob LF
+  264880/a2f3d43a.
+
+POST-RED РАСКРЫТИЕ
+
+1. Загадка quarantined-тестов решена диагностика-пробой (zzz_probe на baseline):
+   «TOOL list /» в quarantined даёт S13, но w03_final known-zero и zero-cost
+   тесты были зелёные на baseline — почему? Ответ: LATENT BUG пустого токена.
+   «готово: a.md» содержит «: » — два разделителя подряд; Rust split рождает
+   пустую часть «»; vacuumное "".chars().all(is_ascii_digit) == true проходит
+   looks_specific; во втором канале candidate.contains("") == true матчит ЛЮБОЙ
+   результат длиной ≥ 4. Текст об ошибке quarantined-инструмента («S13_TOOL_INACTIVE…»)
+   «опорил» ответ без единой реальной опоры: claim/anchored с ПУСТОЙ деталью,
+   статус done. Тесты проходили не потому, что семантика верна, а потому что
+   дыра закрывала отказ инструмента. Эмпирика: zzz_probe на /tmp/hs-red-e0126
+   (git archive e5c3f06) — ZZZ_STATUS=done, ZZZ_EVENT claim/anchored | (пусто),
+   ZZZ3_ANCHOR=Some(""). После среза done_verdict игнорирует токен-канал для
+   DONE: known-zero → unanchored, zero-cost → unanchored (тест переименован в
+   провайдер_с_нулевым_расходом_без_цитаты_даёт_unanchored, нулевой расход
+   остаётся нулевым — не unknown-cost); вектор tests/vectors/w03-lifecycle.json
+   НЕ менялся (замороженный контракт стоимостного измерения, Python-читатель
+   валидирует его на синтетических журналах), Rust-сторона сравнивает
+   loop_succeeded с (expected == "done") — принят прогон со свeренной цитатой,
+   а не с нулевым расходом.
+2. Сознательные смены ожиданий старых DONE-тестов (все — POST-RED, с диагнозом
+   в комментариях): неизвестный_инструмент и прогон_пишет_журнал unverified →
+   unanchored (DONE без сверяемой цитаты; claim/unverified остаётся для старых
+   журналов не-DONE путей); w03_final known-zero done → unanchored; zero-cost
+   done → unanchored; комментарий провайдер_без_расхода «Опора есть (имя файла
+   из результата)» исправлен — опоры там не было и на baseline (тот же пустой
+   токен), но статус определялся unknown-cost раньше опоры.
+3. Пустой токен НЕ чинился в claim_anchor (замороженный контракт + зеркало
+   oracle_anchor.py): канал токенов больше не влияет на DONE (done_verdict
+   берёт из claim_verdict только partial-флаг), дыра закрыта на уровне вердикта,
+   а не подменой замороженной функции.
+4. Двойное открытие read не повторилось: компилятор поймал удаление старой
+   строки File::open (borrow checker), до RED-GREEN; урок цикла 18 подтверждён.
+5. journal_typed-легализация не потребовалась: прибор bin/claims_replay.py судит
+   core/*.py только по манифесту, loopmod.rs — статические маркеры; core/*.py
+   не менялись.
+6. Дробь корпуса 3/8 = 37.5 %: no-citation-случаи не заявляют цитату
+   (в знаменатель не входят), misquoted и unread заявляют — но не сверяются.
+   На токен-семантике baseline эти 5 из 8 принимались бы токенами —
+   replay-дробь впервые измеряет разницу.
+
+ЧИСЛА ДЕРЕВА
+
+claims 384 (C-0391 добавлен), experiments 128 (E-0126/E-0127/E-0128 закрыты,
+открытых 0), prereg 117 (115 на старте среза, включая запечатанный
+CLAIM-REPLAY-R1; + BASELINE + R5), seals 152/0
+(148 + RED + carrier + R5 + closure), gates 41 (auto 39/41, N/A 2: журналы,
+индекс прогонов), probes 35, манифест 110 Python + 4 Rust, rule-genesis 36 строк
+(23 правила + 13 кодов — не вырос), verify_claims --fast 352/0, claims_audit
+141/384, coverage 384/384 ANCHORED_WEAK, корпус оракула 210 случаев
+(FNR 1.4 %, FPR 9.4 %, replay 37.5 %), path_matrix 72/72 (срез E-0123 не тронут).
+
+Вердикт: PASS
+
+ГРАНИЦА: ЧТО ЭТО НЕ ДЕЛАЕТ
+
+- Сверка цитаты идёт по ЖУРНАЛУ прогона, а не по живой ФС: если результат
+  инструмента сам был подменён до записи в журнал, цитатная сверка этого не
+  видит (граница «журнал — единственный свидетель» заявлена в prereg).
+- misquoted ловит только перевранную ПОДСТРОКУ в адресуемой строке: неверная
+  строка с верной подстрокой из ДРУГОЙ строки файла не различается от
+  misquoted-по-номеру (проверяется «N: »-префикс, не семантика нумерации).
+- Цитата не проверяет ИСТИННОСТЬ утверждения: верная цитата из существующей
+  строки может поддерживать ложный вывод — это claim/anchored, а не истина;
+  strict/replay-дроби измеряют опору, не корректность.
+- Токен-канал остаётся для не-DONE статусов и заморожен как есть (включая
+  латентный пустой токен) — закрыт только вход в DONE-вердикт.
+- replay_verified_fraction посчитана на корпусе 210 случаев (8 заявленных
+  цитат), не на живых прогонах комнаты; pass@1 не пересчитан.
+- Полный CI-PASS не заявляется (residual C-0358 test_bridge_net_namespace);
+  N/A не считается PASS.

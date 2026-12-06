@@ -1,32 +1,63 @@
 # ГДЕ ОСТАНОВИЛСЯ — 26.11.2026 (rolling-карта смены)
 
-> **Открыт 06.12.2026 (день), E-0126 CLAIM-REPLAY-R1 (волна D №15, открыт, prereg
-> запечатан ДО кода).** Опора с токена на цитату: claim_anchor = пересечение
-> токенов (loopmod.rs:1822, F10 ревью 04.12) — модель называет верный источник
-> и перевирает содержание, вердикт anchored; точная подстрока не проверяется
-> нигде. Prereg lab/prereg/CLAIM-REPLAY-R1.json запечатан a28c28c1 (schema 2,
-> baseline e5c3f06, прогнозы до кода): DONE-вердикт из тройки (путь, строка,
-> точная подстрока), сверка ТОЛЬКО по журналу (корреляция tool/call→tool/result),
-> вердикты misquoted/unanchored, read печатает sha256 в хвосте, промпт DONE
-> требует цитату, прибор bin/claims_replay.py печатает anchored/strict/
-> replay_verified_fraction (ожидание < 1 на токен-семантике — лесть опоры
-> снята числом). F10-тест p01↔p01.md принят за фиксацию (стем-контур —
-> резолвер кандидатов). №33 REPLAY-R1 слит по дизайну, запуск blocked до
-> №32 OWNER-KEY (ключ у владельца). Recon-якоря: referenced_anchor :1897,
-> claim_verdict :1937, DONE-обработчик :2353-2380, tool_read_in :1224
-> (хвост :1303-1313), pending-паттерн :287, compose_prompt :177 (DONE уже
-> требует путь:строку), accept.py :284-287, oracle bin/oracle_anchor.py +
-> lab/oracle/cases.json + bin/oracle_run.py. ДАЛЬШЕ (порядок): (1) сверка
-> фиксации p01↔p01.md-тестов; (2) suite tests/test_claims_replay.py (6
-> проверок) + прибор bin/claims_replay.py → RED 3/6 на git-archive e5c3f06
-> (артефакт + печать); (3) GREEN: loopmod (claim_citation, вердикты,
-> derive_status, sha256, промпт) + accept.py + oracle (модель + citation-
-> случаи) + manifest 109→110 + 8 Rust-тестов claims_replay_*; (4) successor
-> E-0127/E-0128 (R5) ПОСЛЕ финальных правок loopmod + W18 константы;
-> (5) WINGPY-батч, candidate commit+push, CI, closure C-0391. Не запечатано
-> в successor: loopmod ещё НЕ финален (правки придут). Файлы в worktree:
-> lab/prereg/CLAIM-REPLAY-R1.json + .sha256, lab/registry.json (E-0126
-> open) — идут в candidate-коммит.
+> **Закрытие 06.12.2026, CLAIM-REPLAY-R1 (E-0126 → closed, claim C-0391;
+> successor E-0127/E-0128 → closed).** Волна D №15 — третий срез «честной
+> семантики»: опора DONE с токена на цитату. Baseline e5c3f06: claim_anchor =
+> пересечение токенов (loopmod.rs:1822, F10 ревью 04.12) — перевранная
+> строка давала anchored, точная подстрока не проверялась нигде, мерила
+> опоры не существовало. ЛАТЕНТНАЯ ДЫРА baseline (найдена диагностикой
+> zzz_probe на git-archive e5c3f06): «: » в ответе («готово: a.md») рождает
+> в split пустой токен, вакуумное "".all(is_ascii_digit) пропускает его
+> как «чистое число», а contains с пустым паттерном матчит любой результат —
+> quarantined-отказ S13 «опорил» ответ без единой реальной опоры:
+> claim/anchored с ПУСТОЙ деталью, статус done; тесты w03_final known-zero и
+> zero-cost были зелёные на baseline именно из-за дыры (ZZZ3_ANCHOR=
+> Some("")). R1: цитата-тройка (путь, строка, точная подстрока) из DONE
+> (guillemet_quotes/parse_citations), сверка ТОЛЬКО по журналу
+> (корреляция tool/call→tool/result по pending-паттерну; стем p01↔p01.md,
+> read «N: текст», search «путь:N: текст»; живая ФС не читается);
+> вердикты claim/anchored (деталь path:line:quote), claim/misquoted
+> (перевранная подстрока при читанном файле), claim/unanchored (нет
+> сверяемой ссылки-цитаты — заменяет claim/unverified для DONE; S15-контур
+> E-0120 сохранён: partial-scan), derive_status: done → misquoted →
+> unanchored → unverified (старые журналы); read печатает sha256-хвост в
+> обеих ветках (дайджест тем же стримом до EOF); промпт DONE требует
+> точную подстроку; accept.py — стадии misquoted/unanchored перед
+> unverified; decode_event/Resumed.pairs/resume_state пополнились,
+> partial-scan не тронут. Сознательные смены ожиданий старых тестов
+> (POST-RED, с диагнозом в комментариях): неизвестный_инструмент и
+> прогон_пишет_журнал unverified→unanchored, w03_final known-zero и
+> zero-cost done→unanchored (вектор tests/vectors/w03-lifecycle.json
+> заморожен; loop_succeeded сравнивается с (expected==done) — принят прогон
+> со свeренной цитатой, а не с нулевым расходом). Прибор bin/claims_replay.py
+> (fail-closed): статические маркеры механизма, манифест, корпус
+> citation-случаев с предписанными вердиктами через модель
+> bin/oracle_anchor.py (синхронную рантайму), replay_verified_fraction с
+> явными знаменателями, anchored/strict рядом; дробь 1 при живых
+> misquoted — провал. Корпус 199→210 (citation-verified 3, citation-
+> misquoted 3, citation-no-citation 3, citation-unread 2; шестое поле
+> call), oracle_run печатает replay 37.5% (3/8) рядом с FNR 1.4% и FPR
+> 9.4% — 5 из 8 заявленных цитат на токен-семантике принимались бы
+> токенами, теперь измерены. RED 3/6 @ e5c3f06 (prereg a28c28c1 до кода,
+> артефакт 5fcc8faf: lib 0 провалов, --tests 0, rule_genesis 13 —
+> отрицательный контроль регресса; красные: 0 claims_replay-тестов,
+> манифест, прибор). GREEN @ 6dd740e: suite 6/6 POSIX+WINGPY (8/8
+> claims_replay, lib 0, --tests 0), manifest --run --only 6/6,
+> rule_genesis 13 кодов/36 строк (не вырос), gates auto 39/41 0 FAIL
+> (N/A 2: журналы, индекс прогонов), review3 9/9 (successor5 E-0128
+> c07555e2, carrier E-0127 866d290d: loopmod 17a0c0f0 + accept.py
+> 35cd1696; loops R1–R4 пропускают оба пути), W18 пины checkout
+> 269948 байта/5068 CRLF/17a0c0f0, blob LF 264880/a2f3d43a, seals 152/0,
+> verify_claims --fast 352/0, claims_audit 141/384, манифест 110 Python
+> + 4 Rust, CI candidate success с первого раза (run 47632441935).
+> Граница: сверка по журналу, не по живой ФС; цитата не проверяет
+> истинность утверждения (anchored ≠ истина); токен-канал заморожен как
+> есть (дыра закрыта только для входа в DONE-вердикт); replay на корпусе
+> 210 случаев, не на живых прогонах; pass@1 не пересчитан; полный
+> CI-PASS не заявлен (residual C-0358). ДАЛЬШЕ: волна D 3/3 закрыта
+> (№13 SCAN-COVERAGE, №14 PATH-MATRIX, №15 CLAIM-REPLAY); следующий
+> срез — №16 ADMIT-R1 (E-волна/компилятор: допущение у Tools Room на
+> утверждение владельца; №33 blocked до №32 OWNER-KEY).
 
 > **Закрытие 06.12.2026, PATH-MATRIX-R1 (E-0123 → closed, claim C-0390).**
 > Волна D №14 PLAN-AUTONOMY — второй срез «честной семантики» (до Main

@@ -1342,24 +1342,31 @@
    "title": "CLAIM-REPLAY-R1: опора с токена на цитату — тройка (путь, строка, точная подстрока), сверка по журналу, вердикты misquoted/unanchored, sha256 у read, метрика replay_verified_fraction",
    "hypothesis": "Опора — форма (токен встретился), а не значение (цитата сверена), и никто это не измеряет. R1: DONE-вердикт из тройки (путь, строка, точная подстрока), сверка только по журналу (корреляция tool/call→tool/result), вердикты misquoted/unanchored, read печатает sha256, промпт требует цитату, прибор bin/claims_replay.py печатает anchored/strict/replay_verified_fraction; replay_verified_fraction < 1 на токен-семантике — лесть опоры снята числом.",
    "prereg": "lab/prereg/CLAIM-REPLAY-R1.json",
-   "status": "open",
-   "updated": "2026-12-06"
+   "status": "closed",
+   "updated": "2026-12-06",
+   "note": "Закрыт 06.12.2026: RED 3/6 @ e5c3f06 (prereg a28c28c1 до кода, артефакт 5fcc8faf), GREEN 6/6 POSIX+WINGPY @ 6dd740e (8 claims_replay-тестов, lib 0, --tests 0, manifest --only 6/6), rule_genesis 13 кодов (не вырос), корпус оракула 199→210 (replay 37.5% = 3/8, FNR 1.4%, FPR 9.4%), gates auto 39/41 0 FAIL, review3 9/9, W18 пины 269948/5068/17a0c0f0 + blob 264880/a2f3d43a, CI success (run 47632441935). POST-RED раскрытие: латентная дыра baseline — пустой токен из «: » проходил looks_specific вакуумно и содержит-матчился на любой результат, quarantined-отказ S13 «опорил» ответ (known-zero/zero-cost тесты были зелёные из-за дыры); после среза known-zero и zero-cost честно unanchored (вектор заморожен, loop_succeeded = (expected==done)); токен-канал для DONE закрыт на уровне вердикта, claim_anchor заморожен.",
+   "claim": "C-0391",
+   "conclusion": "research/outputs/CLAIM-REPLAY-R1-CLOSURE.txt"
   },
   {
    "id": "E-0127",
    "title": "CLAIM-REPLAY-R1-BASELINE: sealed hash-carrier для разрешённого изменения core-rs/src/loopmod.rs и bin/accept.py (E-0126)",
    "hypothesis": "Отдельный sealed hash-carrier prereg с фактическими SHA-256 checkout-байтов даст W03 Review3 R09 точку successor-сверки, сохранив исходный sealed baseline нетронутым (по прецеденту E-0121/E-0122/E-0124).",
    "prereg": "lab/prereg/CLAIM-REPLAY-R1-BASELINE.json",
-   "status": "open",
-   "updated": "2026-12-06"
+   "status": "closed",
+   "updated": "2026-12-06",
+   "note": "Закрыт 06.12.2026 вместе с E-0126: successor-цепочка запечатана до candidate-коммита (carrier 866d290d, R5 c07555e2), review3 9/9 через successor5-блок, W18 на новом HEAD 6dd740e.",
+   "conclusion": "research/outputs/CLAIM-REPLAY-R1-CLOSURE.txt"
   },
   {
    "id": "E-0128",
    "title": "W03-REVIEW3-SUCCESSOR-BASELINE-R5: sealed successor для разрешённого изменения core-rs/src/loopmod.rs и bin/accept.py",
    "hypothesis": "R09, читающий sealed E-0128 successor для loopmod.rs и accept.py по образцу E-0091/E-0112/E-0122/E-0125, сохранит 9/9 controls: все прежние protected artifacts по исходному baseline, loopmod.rs и accept.py — по sealed carrier hash E-0127.",
    "prereg": "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R5.json",
-   "status": "open",
-   "updated": "2026-12-06"
+   "status": "closed",
+   "updated": "2026-12-06",
+   "note": "Закрыт 06.12.2026 вместе с E-0126: successor-цепочка запечатана до candidate-коммита (carrier 866d290d, R5 c07555e2), review3 9/9 через successor5-блок, W18 на новом HEAD 6dd740e.",
+   "conclusion": "research/outputs/CLAIM-REPLAY-R1-CLOSURE.txt"
   }
  ]
 }
