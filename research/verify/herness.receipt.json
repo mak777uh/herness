@@ -1,0 +1,12 @@
+{
+ "tool": "verify_repo 0.2.0",
+ "target": "herness",
+ "input_sha256": "7f1b02861c12d35a3b55dd86be374eb7cf64c3cd6b0da6045020e9fff246c541",
+ "generated_at": "2026-12-06T22:50:46+03:00",
+ "total": 2,
+ "with_command": 2,
+ "share": 1.0,
+ "broad_total": 15,
+ "broad_with_command": 9,
+ "how_to_check": "python bin/verify_repo.py <тот же вход> — json должен совпасть, кроме generated_at"
+}

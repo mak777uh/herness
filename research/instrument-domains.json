@@ -193,6 +193,13 @@
    "empty": "FAIL"
   },
   {
+   "name": "витрина",
+   "circuit": "B",
+   "domain": "fs",
+   "quantifier": "∀",
+   "empty": "FAIL"
+  },
+  {
    "name": "харнессы",
    "circuit": "B",
    "domain": "registry",

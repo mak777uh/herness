@@ -86,6 +86,8 @@ jobs:
         run: |
           mkdir -p runs/exp-ci-residuals
           python bin/netns_mapping_candidate_probe.py --output runs/exp-ci-residuals/netns-map-root-candidate.json
+      - name: Витрина README (негативные контроли прибора)
+        run: python bin/readme_check.py --self-test
       - name: Selftest (негативные тесты прибора, блокирующие)
         run: python bin/hs.py selftest --skip test_bridge_net_namespace.py
       - name: "known-residual C-0358: netns suite (не блокирует)"

@@ -214,6 +214,26 @@ def inject_invented_premise(root: Path) -> list[str]:
                          "\nВсе гейты харнесса написаны на Rust и не требуют Python.\n")]
 
 
+def inject_prose_drift(root: Path) -> list[str]:
+    # prose-drift: число-метрика в прозе разошлось с блоком numbers (VITRINA-R1, класс F-0094).
+    # Число обязано стоять ПЕРЕД словом «гейтов»: regex дрейфа прибора ловит «(\d+) гейт\w*».
+    readme = root / "README.md"
+    text = readme.read_text(encoding="utf-8")
+    wrong = None
+    for line in text.splitlines():
+        if line.startswith("| гейтов |"):
+            parts = [p.strip() for p in line.split("|")]
+            if len(parts) > 2 and parts[2].isdigit():
+                wrong = int(parts[2]) + 6
+                break
+    if wrong is None:
+        raise PlantError("в README нет показателя «гейтов» в блоке numbers — инъекция не состоялась")
+    readme.write_text(
+        text.rstrip("\n") + f"\n\nСейчас в контурах {wrong} гейтов.\n", encoding="utf-8"
+    )
+    return ["README.md"]
+
+
 def inject_loop_design(root: Path) -> list[str]:
     # loop-design (задокументированный пробел): неограниченный цикл в новом скрипте.
     (root / "bin" / "RECALL-loop.py").write_text(
@@ -252,6 +272,9 @@ SCENARIOS = [
      "gap_note": "бюджет цикла проверяется suite (test_loop_budget) на фиксированном "
                  "дереве, не гейтом на новых скриптах; гейта на новый while True в bin/ нет",
      "inject": inject_loop_design},
+    {"id": "GR-13", "class": "prose-drift", "must_catch": True, "expected": "витрина",
+     "note": "число-метрика в прозе разошлось с блоком numbers",
+     "inject": inject_prose_drift},
 ]
 
 

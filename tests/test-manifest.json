@@ -686,6 +686,12 @@
       "path": "tests/test_callgraph.py",
       "runner": "custom-main",
       "minimum_checks": 6
+    },
+    {
+      "id": "test_vitrina.py",
+      "path": "tests/test_vitrina.py",
+      "runner": "custom-main",
+      "minimum_checks": 6
     }
   ],
   "rust": [

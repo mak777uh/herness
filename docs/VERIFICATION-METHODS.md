@@ -173,6 +173,7 @@ bin/hs.py. Машиночитаемая матрица: research/instrument-doma
 | процедуры | B | registry | ∀ | FAIL |
 | формулировки | B | registry | ∀ | FAIL |
 | README | B | registry | ∀ | FAIL |
+| витрина | B | fs | ∀ | FAIL |
 | харнессы | B | registry | ∀ | N/A |
 | глубины | B | registry | ∀ | FAIL |
 | решения | B | registry | ∀ | N/A |

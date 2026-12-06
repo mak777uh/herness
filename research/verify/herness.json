@@ -1,0 +1,56 @@
+{
+ "tool": "verify_repo 0.2.0",
+ "target": "herness",
+ "input_sha256": "7f1b02861c12d35a3b55dd86be374eb7cf64c3cd6b0da6045020e9fff246c541",
+ "generated_at": "2026-12-06T22:50:46+03:00",
+ "readme": "README.md",
+ "total": 2,
+ "with_command": 2,
+ "share": 1.0,
+ "broad_total": 15,
+ "broad_with_command": 9,
+ "claims": [
+  {
+   "line": 220,
+   "text": "Аудит покрытия проб сам ошибался (`F-0088`) — прибор прибора `python bin/check_probe_coverage.py`",
+   "has_command": true
+  },
+  {
+   "line": 280,
+   "text": "4. **Коды отказа** — 23 кода (словарь v2), серия размечена; 19 — исторический снимок `C-0280`",
+   "has_command": true
+  }
+ ],
+ "broad_without_command": [
+  {
+   "line": 13,
+   "text": "Подробно — `docs/VISION-0001-harness-as-cell.md`.",
+   "has_command": false
+  },
+  {
+   "line": 25,
+   "text": "- Известные остатки: netns positive B (`C-0358`) — non-blocking шаг, не смешивается с блокирующим",
+   "has_command": false
+  },
+  {
+   "line": 26,
+   "text": "контуром; `guestfwd`/`restrict=on` на Windows канал не поднимает (`F-0084`).",
+   "has_command": false
+  },
+  {
+   "line": 187,
+   "text": "и в git. `guestfwd`/`restrict=on` на Windows канал не поднимает (`F-0084`) — изоляция сети",
+   "has_command": false
+  },
+  {
+   "line": 293,
+   "text": "можно менять, включая ядро (`docs/VISION-0001-harness-as-cell.md`).",
+   "has_command": false
+  },
+  {
+   "line": 297,
+   "text": "Подробно о переходе — `docs/TRANSITION-0001-policy-mediator-closure.md`; где остановились —",
+   "has_command": false
+  }
+ ]
+}

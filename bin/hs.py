@@ -1629,6 +1629,19 @@ def gate_readme_numbers(root: Path) -> list[str]:
     return problems
 
 
+def gate_readme_policy(root: Path) -> list[str]:
+    """Витрина под контрактом: скелет README, проза не расходится с блоком чисел,
+    числа-метрики с командой рядом (собственная мерка verify_repo, F-0094),
+    команды ссылаются на существующие скрипты (docs/README-POLICY.md, R0–R10).
+    Область прибора (J-01/ADR-0063): domain: fs; quantifier: ∀; empty: FAIL.
+    """
+    try:
+        mod = load_gate_module(root, "bin/readme_check.py")
+    except Exception as exc:  # noqa: BLE001 — прибор недоступен = красный, не N/A
+        return [f"проверка витрины недоступна: {type(exc).__name__}: {exc}"]
+    return mod.problems(root)
+
+
 PINNED_MODEL = "deepseek-v4.1-flash"
 
 
@@ -2426,7 +2439,9 @@ def gate_circuits() -> tuple[list[tuple[str, object]], list[tuple[str, object]]]
                  ("требования", gate_requirements), ("rust", gate_rust)]
     circuit_b = [("утверждения", gate_claims), ("ссылки", gate_links), ("аудит", gate_audit),
                  ("процедуры", gate_procs), ("формулировки", gate_wording),
-                 ("README", gate_readme_numbers), ("харнессы", gate_harnesses),
+                 ("README", gate_readme_numbers),
+                 ("витрина", gate_readme_policy),
+                 ("харнессы", gate_harnesses),
                  ("глубины", gate_depths), ("решения", gate_adoptions),
                  ("ядро утверждений", gate_core_claims), ("рецензии", gate_reviews),
                  ("пре-регистрация", gate_prereg), ("лаборатория", gate_lab),

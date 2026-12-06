@@ -376,6 +376,26 @@ def probe_readme_numbers(root: Path) -> None:
     )
 
 
+def probe_readme_policy(root: Path) -> None:
+    # Проза разошлась с блоком numbers: живая метрика в прозе против блока (VITRINA-R1).
+    # Число обязано стоять ПЕРЕД словом «гейтов»: regex дрейфа прибора ловит «(\d+) гейт\w*»
+    # (prereg: «подложить «41 гейтов» в прозу при блоке 35 → гейт красный»).
+    path = root / "README.md"
+    text = path.read_text(encoding="utf-8")
+    wrong = None
+    for line in text.splitlines():
+        if line.startswith("| гейтов |"):
+            parts = [p.strip() for p in line.split("|")]
+            if len(parts) > 2 and parts[2].isdigit():
+                wrong = int(parts[2]) + 6
+                break
+    if wrong is None:
+        raise RuntimeError("в README нет показателя «гейтов» в блоке numbers — проба не состоялась")
+    path.write_text(
+        text.rstrip("\n") + f"\n\nСейчас в контурах {wrong} гейтов.\n", encoding="utf-8"
+    )
+
+
 def probe_live_numbers(root: Path) -> None:
     # Дрейф счётчика в живом доке: число перестало совпадать с деревом.
     # «999 правил» заведомо меньше MAX_ARTEFACT и заведомо не равно дереву;
@@ -592,6 +612,7 @@ PROBES = {
     "отсутствие": (hs.gate_absence, probe_absence),
     "формулировки": (hs.gate_wording, probe_wording),
     "README": (hs.gate_readme_numbers, probe_readme_numbers),
+    "витрина": (hs.gate_readme_policy, probe_readme_policy),
     "живые числа": (hs.gate_live_numbers, probe_live_numbers),
     "модели": (hs.gate_models, probe_models),
     "самоссылка": (hs.gate_selfref, probe_selfref),
@@ -631,6 +652,7 @@ FAST = [
     "процедуры",
     "формулировки",
     "README",
+    "витрина",
     "живые числа",
     "самоссылка",
     "компиляция",
