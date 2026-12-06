@@ -1,0 +1,93 @@
+ADMIT-R1 — ЗАКРЫТИЕ (E-0129, claim C-0392)
+
+Срез волны E №16 «посредничество на уровне компилятора». Гипотеза prereg
+(lab/prereg/ADMIT-R1.json, sealed до кода, baseline b9425da, CI 47637792677):
+если доступ инструментов к ФС/сети пройдёт через тип Granted, выдаваемый
+только admit() (единственная точка private policy_allows), а прямые
+std::fs/std::net/env::var/libc-вызовы вне занумерованных allow-зонов
+запретить clippy deny и ловить прибором с baseline-данными (храповик),
+то новый инструмент, полезший мимо посредника, НЕ СОБИРАЕТСЯ, а обход через
+новый allow красит гейт «посредник»; регресс зелёный, тексты отказов неизменны.
+
+ЧТО СДЕЛАНО
+
+1. Переносчик core-rs/src/admit.rs: pub fn admit(tool, action, resource) —
+   единственная точка private policy_allows (include_str lab/tools/policy.json
+   переехал туда же); Granted с private-полями, без pub fn new; методы
+   read_capped (openat2 RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS, потолок
+   чтения), create_new (O_EXCL), connect (HttpBridge через политику),
+   read_dir/metadata-семейство; cfg-фоллбеки сохранены.
+2. loopmod.rs: 7 инструментальных входов (seal, net, netprobe, search, list,
+   read, write) начинаются с admit(); pub fn policy_allows удалена; тексты
+   отказов не изменены (path_matrix 72/72, scan_coverage, claims_replay
+   зелёные); env::var + /bridge-host собраны в bridge_config() с allow+reason.
+3. Запрет на уровне компилятора: core-rs/clippy.toml (disallowed-methods/
+   types: std::fs::*, std::net::*, env::var/var_os, libc-функции) +
+   Cargo.toml [lints] (unsafe_code=deny, clippy deny); allow-зоны занумерованы
+   с reason: admit.rs, sandbox.rs (диагностика netprobe), model.rs (транспорт
+   моста), head.rs (свой admission-контур), main.rs + bin/*.rs (PID1,
+   host-утилиты).
+4. build.rs печатает HS_POLICY_SHA256 (digest замороженного policy.json
+   2f135171), маркер env!() в loopmod; bin/policy_binary.py (по образцу
+   binary_version.py, C-0308) сверяет hs-core с текущим дайджестом политики —
+   встроен в гейт rust (N/A без бинарника).
+5. Прибор bin/admit_allowlist.py (fail-closed, 3 слоя): маркеры посредника,
+   allow-зоны против lab/tools/admit-allowlist.json (baseline-данные, снятые
+   --dump с GREEN-дерева), храповик прямых вызовов DIRECT_RE вне зон; гейт
+   «посредник» в контуре A (гейтов 41 → 42), регистрация в
+   research/instrument-domains.json.
+6. 8 Rust-тестов admit_r1_* (отказ вне /mnt, потолок чтения, O_EXCL на
+   существующем, connect только через политику и др.) + suite
+   tests/test_admit.py 6/6 (custom-main); манифест 110 → 111 Python.
+7. Прибор path_matrix адаптирован к переносчику (фикс 875074f после CI
+   47650565425): маркеры тел — admit(/read_capped(/create_new(, механики
+   read_beneath/write_beneath судятся в admit.rs; 72/72 uniform,
+   Вердикт PASS, suite 6/6.
+
+ВЕРИФИКАЦИЯ
+
+- RED на baseline b9425da (prereg sealed до кода, артефакт
+  research/outputs/ADMIT-R1-RED.txt): suite 3/6 ровно по прогнозу — зелёные
+  lib 0 провалов, --tests 0, rule_genesis 13 кодов (отрицательный контроль
+  регресса), clippy baseline rc=0 (линтов посредника на baseline нет);
+  красные: 0 admit_r1-тестов, манифест, прибор fail-closed.
+- GREEN на candidate 22b2948: suite 6/6 POSIX (8/8 admit_r1, полный lib
+  226/0, --tests 0), clippy 0 deny-предупреждений, прибор PASS, gates auto
+  40/42 0 FAIL (N/A 2: журналы, индекс прогонов), verify_claims --fast 352/0,
+  numbers --fix 0, seals 156/0.
+- CI: candidate 22b2948 (run 47650565425) красил единственный job selftest:
+  path_matrix 5/6 — прибор пинил старые маркеры (read_beneath/write_beneath
+  в loopmod), переехавшие в admit.rs. Фикс 875074f: прибор PASS 72/72,
+  suite 6/6, selftest все suite зелёные (W18 development-scope красный до
+  closure-коммита — ожидаемо). CI run 47651901064 на 875074f: success
+  (сверка conclusion+headSha на одной записи).
+- Governance: successor E-0130 (carrier ADMIT-R1-BASELINE.json, печать
+  56b1df96, sidecar 7b733385) + E-0131 (R6 W03-REVIEW3-SUCCESSOR-BASELINE-
+  R6.json, печать 9e07dca8); review3 R6 9/9; W18: checkout 252463 байта /
+  4671 CRLF / 63ead296, blob LF 247792 / d42d398a.
+- hash_golden: имени hash_golden в дереве нет (grep по дереву подтверждён) —
+  зафиксировано отсутствием, а не выдумано.
+
+ЧИСЛА ДЕРЕВА
+
+claims 385 (C-0392 добавлен), experiments 131 (E-0129/E-0130/E-0131 закрыты,
+открытых 0), prereg 120, seals 157/0 (156 + closure), gates 42 (auto 40/42,
+N/A 2: журналы, индекс прогонов), probes 35, манифест 111 Python + 4 Rust,
+verify_claims --fast 353/0, claims_audit 142/385, coverage 385/385,
+path_matrix 72/72.
+
+Вердикт: PASS
+
+ГРАНИЦА: ЧТО ЭТО НЕ ДЕЛАЕТ
+
+- clippy-запрет статичен: обход через трейт или макрос-обёртку не ловится
+  (заявлено честно; следующий срез №17 CALLGRAPH).
+- allow-зоны (sandbox.rs, model.rs, head.rs, main.rs) доверены по
+  перечислению: посредник не покрывает диагностику netprobe и транспорт
+  моста; расширение зоны — сознательный акт, видимый в diff.
+- head.rs — отдельный admission-контур (HEAD-SLICE-R1), на Granted не
+  переведён.
+- HS_POLICY_SHA256 доказывает, что бинарник собран с данным policy.json,
+  а не семантику политики.
+- Полный CI-PASS не заявляется (residual C-0358 test_bridge_net_namespace);
+  N/A не считается PASS.

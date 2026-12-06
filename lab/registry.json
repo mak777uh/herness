@@ -1373,30 +1373,30 @@
    "title": "ADMIT-R1: единственный путь к syscalls — Granted без публичного конструктора, admit() единственная точка policy_allows, clippy-запрет + allowlist-гейт, build.rs-дайджест политики",
    "hypothesis": "Если доступ инструментов к ФС/сети пройдёт через тип Granted, выдаваемый только admit() (единственная точка private policy_allows), а прямые std::fs/std::net/env::var/libc-вызовы вне занумерованных allow-зон запретить clippy deny и ловить прибором с baseline-данными (храповик), то новый инструмент, полезший мимо посредника, НЕ СОБИРАЕТСЯ, а обход через новый allow красит гейт «посредник»; регресс path_matrix/scan_coverage/claims_replay зелёный, тексты отказов неизменны.",
    "prereg": "lab/prereg/ADMIT-R1.json",
-   "status": "open",
+   "status": "closed",
    "updated": "2026-12-06",
-   "note": "Открыт 06.12.2026: волна E №16, baseline b9425da (CI зелёный run 47637792677). Successor-механика loopmod E-0130/E-0131 (R6) после финальных правок. №17 CALLGRAPH — следующий; обход через трейт — честная граница.",
-   "conclusion": ""
+   "note": "Закрыт 06.12.2026: GREEN candidate 22b2948, CI 47650565425 красил только selftest/path_matrix (маркеры переехали в admit.rs), фикс 875074f (CI 47651901064 success); suite 6/6, admit_r1 8/8, lib 226/0, clippy 0 deny, прибор PASS, гейт «посредник» (гейтов 42).",
+   "conclusion": "research/outputs/ADMIT-R1-CLOSURE.txt"
   },
   {
    "id": "E-0130",
    "title": "ADMIT-R1-BASELINE: sealed hash-carrier для разрешённого изменения core-rs/src/loopmod.rs (E-0129 ADMIT-R1)",
    "hypothesis": "Отдельный sealed hash-carrier prereg с baseline_sha256 по фактическим SHA-256 checkout-байтов даст W03 Review3 R09 точку successor-сверки R6, сохранив исходный sealed baseline и R5 нетронутыми (по прецеденту E-0127/E-0128).",
    "prereg": "lab/prereg/ADMIT-R1-BASELINE.json",
-   "status": "open",
+   "status": "closed",
    "updated": "2026-12-06",
-   "note": "Открыт 06.12.2026: carrier фактического hash loopmod.rs после E-0129 (checkout 63ead296…, CRLF 4671, blob LF d42d398a…, 247792 байт); successor R6 — E-0131.",
-   "conclusion": ""
+   "note": "Закрыт 06.12.2026 вместе с E-0129: carrier-печати валидны (loopmod.rs не менялся после successor), фикс path_matrix прибор не тронул.",
+   "conclusion": "research/outputs/ADMIT-R1-CLOSURE.txt"
   },
   {
    "id": "E-0131",
    "title": "W03-REVIEW3-SUCCESSOR-BASELINE-R6: sealed successor для разрешённого изменения core-rs/src/loopmod.rs",
    "hypothesis": "R09, читающий sealed E-0131 successor для loopmod.rs по образцу E-0091/E-0112/E-0122/E-0125/E-0128, сохранит 9/9 controls: прежние protected artifacts по исходному baseline, loopmod.rs — по sealed carrier hash E-0130, bin/accept.py — по действующему R5 (E-0128), чей hash не менялся.",
    "prereg": "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R6.json",
-   "status": "open",
+   "status": "closed",
    "updated": "2026-12-06",
-   "note": "Открыт 06.12.2026: successor-correction для loopmod.rs (замена R5/E-0128 для этого пути); accept.py остаётся по R5. R09 9/9 ожидается после патча tests/test_w03_lifecycle_review3.py.",
-   "conclusion": ""
+   "note": "Закрыт 06.12.2026 вместе с E-0129: R6 9/9 (review3 suite зелёный в selftest), accept.py по R5 не менялся.",
+   "conclusion": "research/outputs/ADMIT-R1-CLOSURE.txt"
   }
  ]
 }

@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/ADMIT-R1-CLOSURE.txt",
+ "claim": "C-0392",
+ "experiment": "E-0129",
+ "commit": "875074f7c2bdfea385b4a9427b62f2e0804e6a18",
+ "generated_at": "2026-12-06T13:06:28Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.14.4",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0"
+ },
+ "controls": {
+  "claims_total": 385,
+  "prereg_total": 120,
+  "seals_total": 120,
+  "manifest_python": 111,
+  "manifest_rust": 4,
+  "experiments_registered": 131
+ },
+ "record_sha256": "sha256:906254e135ce6c0842978c8ce7daf0ff966b7b28e6648d902781eca6707edf49"
+}
