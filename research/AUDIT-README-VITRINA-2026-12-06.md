@@ -32,6 +32,12 @@
 Перед коммитом T1 блок перегенерируется `python bin/readme_numbers.py --fix` из
 артефактов машины; сверка 41/35 — задача T4 (исполнить, не выбирать правдоподобное).
 
+**Правка досье от репо** (единственная, 06.12.2026): в артефакте 1 бейдж лицензии
+`[![license](…)](LICENSE)` заменён на абсолютную ссылку
+`https://github.com/mak777uh/harness/blob/main/LICENSE` — относительный `(LICENSE)`
+из research/ не резолвится и красит гейт «ссылки» (блок `plan`-коммита fc0752e,
+run 47635962748); в корневом README обе формы работают одинаково.
+
 ## Артефакты (4 файла, применяются одним коммитом T1)
 
 ### Артефакт 1 — `README.md` (замена целиком)
@@ -41,7 +47,7 @@
 
 [![гейты](https://github.com/mak777uh/herness/actions/workflows/gates.yml/badge.svg)](https://github.com/mak777uh/herness/actions/workflows/gates.yml)
 [![release](https://img.shields.io/github/v/release/mak777uh/harness)](https://github.com/mak777uh/harness/releases)
-[![license](https://img.shields.io/github/license/mak777uh/harness)](LICENSE)
+[![license](https://img.shields.io/github/license/mak777uh/harness)](https://github.com/mak777uh/harness/blob/main/LICENSE)
 
 Харнесс — не один репозиторий, а **сеть атомарных безопасных ячеек**. Ячейка — это изолированная
 комната с объявленными границами; отношения между ячейками **формально доказаны**, поэтому части
