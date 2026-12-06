@@ -1,5 +1,33 @@
 # ГДЕ ОСТАНОВИЛСЯ — 26.11.2026 (rolling-карта смены)
 
+> **Открыт 06.12.2026 (день), E-0126 CLAIM-REPLAY-R1 (волна D №15, открыт, prereg
+> запечатан ДО кода).** Опора с токена на цитату: claim_anchor = пересечение
+> токенов (loopmod.rs:1822, F10 ревью 04.12) — модель называет верный источник
+> и перевирает содержание, вердикт anchored; точная подстрока не проверяется
+> нигде. Prereg lab/prereg/CLAIM-REPLAY-R1.json запечатан a28c28c1 (schema 2,
+> baseline e5c3f06, прогнозы до кода): DONE-вердикт из тройки (путь, строка,
+> точная подстрока), сверка ТОЛЬКО по журналу (корреляция tool/call→tool/result),
+> вердикты misquoted/unanchored, read печатает sha256 в хвосте, промпт DONE
+> требует цитату, прибор bin/claims_replay.py печатает anchored/strict/
+> replay_verified_fraction (ожидание < 1 на токен-семантике — лесть опоры
+> снята числом). F10-тест p01↔p01.md принят за фиксацию (стем-контур —
+> резолвер кандидатов). №33 REPLAY-R1 слит по дизайну, запуск blocked до
+> №32 OWNER-KEY (ключ у владельца). Recon-якоря: referenced_anchor :1897,
+> claim_verdict :1937, DONE-обработчик :2353-2380, tool_read_in :1224
+> (хвост :1303-1313), pending-паттерн :287, compose_prompt :177 (DONE уже
+> требует путь:строку), accept.py :284-287, oracle bin/oracle_anchor.py +
+> lab/oracle/cases.json + bin/oracle_run.py. ДАЛЬШЕ (порядок): (1) сверка
+> фиксации p01↔p01.md-тестов; (2) suite tests/test_claims_replay.py (6
+> проверок) + прибор bin/claims_replay.py → RED 3/6 на git-archive e5c3f06
+> (артефакт + печать); (3) GREEN: loopmod (claim_citation, вердикты,
+> derive_status, sha256, промпт) + accept.py + oracle (модель + citation-
+> случаи) + manifest 109→110 + 8 Rust-тестов claims_replay_*; (4) successor
+> E-0127/E-0128 (R5) ПОСЛЕ финальных правок loopmod + W18 константы;
+> (5) WINGPY-батч, candidate commit+push, CI, closure C-0391. Не запечатано
+> в successor: loopmod ещё НЕ финален (правки придут). Файлы в worktree:
+> lab/prereg/CLAIM-REPLAY-R1.json + .sha256, lab/registry.json (E-0126
+> open) — идут в candidate-коммит.
+
 > **Закрытие 06.12.2026, PATH-MATRIX-R1 (E-0123 → closed, claim C-0390).**
 > Волна D №14 PLAN-AUTONOMY — второй срез «честной семантики» (до Main
 > Experiment): единая семантика путей. Baseline 4d8e25d: три политики

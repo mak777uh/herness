@@ -1,4 +1,4 @@
-"""oracle_cases — 200 контрольных случаев для измерения ошибок самой проверки.
+"""oracle_cases — контрольные случаи для измерения ошибок самой проверки.
 
 Из ресёрча (OpenAI SWE-bench audit, аудит 496 траекторий): автоматическая проверка
 отвергает правильные ответы в 18–59 % случаев. Наш провал S15 — ровно этот случай:
@@ -171,13 +171,62 @@ CASES_DATA = [
     *[(f"badref-num-{i}", "badref",
        f"docs/A.md: строка {i}", f"C-{8000+i}", False) for i in range(1, 8)],
     ("badref-15", "badref", "docs/A.md: строка 15", "docs/A.md:99999", False),
+
+    # --- цитатная сверка (CLAIM-REPLAY-R1, E-0126): тройка (путь, строка, подстрока) ---
+    # Шестое поле — call: журнал прогона (пара «вызов-результат»). Вердикт
+    # предписан моделью bin/oracle_anchor.py (citation_verdict), синхронной
+    # рантайму. verified: цитата сверяется → anchored (принять); misquoted:
+    # перевранная подстрока при читанном файле → misquoted (отвергнуть);
+    # no-citation: валидной ссылки-цитаты нет → unanchored (отвергнуть);
+    # unread: файл не читался, журнал — единственный свидетель (отвергнуть).
+    ("cite-v1", "citation-verified",
+     "ok 1: Fletcher Munro pit\n2: Daniel Webster was a statesman",
+     "сын: p01.md:2 «Daniel Webster was a statesman»", True, "read p01.md"),
+    ("cite-v2", "citation-verified",
+     "p01.md:2: Daniel Webster was a statesman",
+     "p01.md:2 «Daniel Webster was a statesman»", True, "search statesman"),
+    ("cite-v3", "citation-verified",
+     "ok 1: alpha\n2: beta gamma",
+     "q7.md:2 «beta gamma»", True, "read q7.md"),
+    ("cite-m1", "citation-misquoted",
+     "ok 1: Fletcher Munro pit\n2: Daniel Webster was a statesman",
+     "p01.md:2 «Daniel Webster was a pirate»", False, "read p01.md"),
+    ("cite-m2", "citation-misquoted",
+     "p01.md:2: Daniel Webster was a statesman",
+     "p01.md:2 «Webster was a statesman in 1830»", False, "search statesman"),
+    ("cite-m3", "citation-misquoted",
+     "ok 1: Fletcher Munro pit\n2: Daniel Webster was a statesman",
+     "p01.md:5 «Fletcher Munro pit»", False, "read p01.md"),
+    ("cite-n1", "citation-no-citation",
+     "ok 1: Fletcher Munro pit\n2: Daniel Webster was a statesman",
+     "сын — Daniel Webster", False, "read p01.md"),
+    ("cite-n2", "citation-no-citation",
+     "ok 1: Fletcher Munro pit\n2: Daniel Webster was a statesman",
+     "сын: «Daniel Webster was a statesman»", False, "read p01.md"),
+    ("cite-n3", "citation-no-citation",
+     "ok 1: Fletcher Munro pit\n2: Daniel Webster was a statesman",
+     "p01.md:2 — statesman", False, "read p01.md"),
+    ("cite-u1", "citation-unread",
+     "ok 1: Fletcher\n2: Daniel Webster was a statesman",
+     "q7.md:2 «beta gamma»", False, "read p01.md"),
+    ("cite-u2", "citation-unread",
+     "p01.md:2: Daniel Webster was a statesman",
+     "other.md:2 «Daniel Webster was a statesman»", False, "search statesman"),
 ]
 
 
 def build() -> int:
     CASES.parent.mkdir(parents=True, exist_ok=True)
-    data = [{"id": cid, "kind": kind, "result": result, "answer": answer, "correct": correct}
-            for cid, kind, result, answer, correct in CASES_DATA]
+    data = []
+    for row in CASES_DATA:
+        if len(row) == 6:
+            cid, kind, result, answer, correct, call = row
+            data.append({"id": cid, "kind": kind, "result": result, "answer": answer,
+                         "correct": correct, "call": call})
+        else:
+            cid, kind, result, answer, correct = row
+            data.append({"id": cid, "kind": kind, "result": result, "answer": answer,
+                         "correct": correct})
     CASES.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     kinds = {}
     for entry in data:

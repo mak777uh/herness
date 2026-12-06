@@ -282,6 +282,13 @@ def _rows(criteria: dict, evs: list[tuple[str, str]], kinds: list[str],
         if any(kind == "run/end" and rest.startswith("шаги кончились") for kind, rest in evs):
             return "no-done"
         anchored = "claim/anchored" in kinds
+        # CLAIM-REPLAY-R1 (E-0126): перевранная цитата и отсутствие сверяемой
+        # ссылки-цитаты — отдельные стадии приёмки; claim/unverified остаётся
+        # для старых журналов (не-DONE пути статуса).
+        if "claim/misquoted" in kinds and not anchored:
+            return "misquoted"
+        if "claim/unanchored" in kinds and not anchored:
+            return "unanchored"
         if "claim/unverified" in kinds and not anchored:
             return "unverified"
         return "done" if anchored else "done-без-опоры"

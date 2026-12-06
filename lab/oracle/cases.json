@@ -1391,5 +1391,93 @@
   "result": "docs/A.md: строка 15",
   "answer": "docs/A.md:99999",
   "correct": false
+ },
+ {
+  "id": "cite-v1",
+  "kind": "citation-verified",
+  "result": "ok 1: Fletcher Munro pit\n2: Daniel Webster was a statesman",
+  "answer": "сын: p01.md:2 «Daniel Webster was a statesman»",
+  "correct": true,
+  "call": "read p01.md"
+ },
+ {
+  "id": "cite-v2",
+  "kind": "citation-verified",
+  "result": "p01.md:2: Daniel Webster was a statesman",
+  "answer": "p01.md:2 «Daniel Webster was a statesman»",
+  "correct": true,
+  "call": "search statesman"
+ },
+ {
+  "id": "cite-v3",
+  "kind": "citation-verified",
+  "result": "ok 1: alpha\n2: beta gamma",
+  "answer": "q7.md:2 «beta gamma»",
+  "correct": true,
+  "call": "read q7.md"
+ },
+ {
+  "id": "cite-m1",
+  "kind": "citation-misquoted",
+  "result": "ok 1: Fletcher Munro pit\n2: Daniel Webster was a statesman",
+  "answer": "p01.md:2 «Daniel Webster was a pirate»",
+  "correct": false,
+  "call": "read p01.md"
+ },
+ {
+  "id": "cite-m2",
+  "kind": "citation-misquoted",
+  "result": "p01.md:2: Daniel Webster was a statesman",
+  "answer": "p01.md:2 «Webster was a statesman in 1830»",
+  "correct": false,
+  "call": "search statesman"
+ },
+ {
+  "id": "cite-m3",
+  "kind": "citation-misquoted",
+  "result": "ok 1: Fletcher Munro pit\n2: Daniel Webster was a statesman",
+  "answer": "p01.md:5 «Fletcher Munro pit»",
+  "correct": false,
+  "call": "read p01.md"
+ },
+ {
+  "id": "cite-n1",
+  "kind": "citation-no-citation",
+  "result": "ok 1: Fletcher Munro pit\n2: Daniel Webster was a statesman",
+  "answer": "сын — Daniel Webster",
+  "correct": false,
+  "call": "read p01.md"
+ },
+ {
+  "id": "cite-n2",
+  "kind": "citation-no-citation",
+  "result": "ok 1: Fletcher Munro pit\n2: Daniel Webster was a statesman",
+  "answer": "сын: «Daniel Webster was a statesman»",
+  "correct": false,
+  "call": "read p01.md"
+ },
+ {
+  "id": "cite-n3",
+  "kind": "citation-no-citation",
+  "result": "ok 1: Fletcher Munro pit\n2: Daniel Webster was a statesman",
+  "answer": "p01.md:2 — statesman",
+  "correct": false,
+  "call": "read p01.md"
+ },
+ {
+  "id": "cite-u1",
+  "kind": "citation-unread",
+  "result": "ok 1: Fletcher\n2: Daniel Webster was a statesman",
+  "answer": "q7.md:2 «beta gamma»",
+  "correct": false,
+  "call": "read p01.md"
+ },
+ {
+  "id": "cite-u2",
+  "kind": "citation-unread",
+  "result": "p01.md:2: Daniel Webster was a statesman",
+  "answer": "other.md:2 «Daniel Webster was a statesman»",
+  "correct": false,
+  "call": "search statesman"
  }
 ]

@@ -18,6 +18,8 @@ use std::io::BufRead;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
+use sha2::{Digest, Sha256};
+
 use crate::journal::{Journal, Kind};
 
 /// Больше шагов, чем это, скриптовый провайдер не делает: предохранитель от вечного цикла.
@@ -201,7 +203,7 @@ fn compose_prompt(task: &str, history: &[String], last: Option<&str>) -> String 
     }
     out.push_str(
         "\nСледующий шаг — одна строка: TOOL <имя> <аргумент>, DONE <итог> или BLOCKED <почему>.\nЕсли в результате есть строка «разные (N): …» — это готовый ответ на вопрос «сколько разных»: отвечай числом N, не перебирая значения.\nЕсли ответ собирается из нескольких результатов (например, имя файла из одного и номер строки из другого) — собери его и ответь; повторный запрос того же самого ничего не добавит.
-Если в результатах уже есть ответ — сразу DONE, не ищи синонимы и другие формулировки.\nЕсли ответа нет и найти его в комнате нельзя — ответь BLOCKED и не выдумывай ответ.\nЕсли файл уже прочитан и ответа в нём нет — переходи к другому файлу, а не перечитывай его.\nВ DONE укажи, откуда взят ответ: путь к файлу и строку, например «docs/X.md:3».\nЕсли нужно посчитать что-то по многим файлам — ищи по каталогу, а не читай файлы по одному.\nsearch показывает не больше 40 совпадений и печатает строку «разные (N): …». Если спрашивают, сколько разных значений, — ответ берётся из N, перебирать по одному не нужно.\nЕсли в задаче назван каталог (например runs/dump) — ищи в нём, а не по всему /mnt.\nnet — это ИНТЕРНЕТ, а не комната: net search <запрос> ищет в сети, net open <номер> открывает результат из выдачи, net links показывает ссылки страницы, net follow <номер> переходит по ссылке. Не путай с netprobe: netprobe — только диагностика сети, страниц он не открывает.\nЕсли задача просит найти что-то, чего в комнате НЕТ (утверждение, файл), то «не найдено» — это НЕ ответ, а отсутствие: отвечай BLOCKED, а не DONE. DONE значит «ответ найден и вот он»; BLOCKED значит «искал, но этого нет». Замер 09.11.2026: на задаче про несуществующее утверждение C-5555 модель написала DONE «не найдено» — правильный отказ, но неверная метка.",
+Если в результатах уже есть ответ — сразу DONE, не ищи синонимы и другие формулировки.\nЕсли ответа нет и найти его в комнате нельзя — ответь BLOCKED и не выдумывай ответ.\nЕсли файл уже прочитан и ответа в нём нет — переходи к другому файлу, а не перечитывай его.\nВ DONE укажи, откуда взят ответ: путь к файлу, строку и точную подстроку из этой строки, например «docs/X.md:3 «текст строки»»: цитата сверяется по журналу прогона — перевранная строка даёт misquoted, ответ без цитаты — unanchored.\nЕсли нужно посчитать что-то по многим файлам — ищи по каталогу, а не читай файлы по одному.\nsearch показывает не больше 40 совпадений и печатает строку «разные (N): …». Если спрашивают, сколько разных значений, — ответ берётся из N, перебирать по одному не нужно.\nЕсли в задаче назван каталог (например runs/dump) — ищи в нём, а не по всему /mnt.\nnet — это ИНТЕРНЕТ, а не комната: net search <запрос> ищет в сети, net open <номер> открывает результат из выдачи, net links показывает ссылки страницы, net follow <номер> переходит по ссылке. Не путай с netprobe: netprobe — только диагностика сети, страниц он не открывает.\nЕсли задача просит найти что-то, чего в комнате НЕТ (утверждение, файл), то «не найдено» — это НЕ ответ, а отсутствие: отвечай BLOCKED, а не DONE. DONE значит «ответ найден и вот он»; BLOCKED значит «искал, но этого нет». Замер 09.11.2026: на задаче про несуществующее утверждение C-5555 модель написала DONE «не найдено» — правильный отказ, но неверная метка.",
     );
     out
 }
@@ -241,6 +243,11 @@ pub struct Resumed {
     pub last: Option<String>,
     /// Результаты инструментов до обрыва: продолжение наследует их как свидетельства.
     pub results: Vec<String>,
+    /// Пары «вызов-результат» до обрыва (CLAIM-REPLAY-R1, E-0126): сверка цитаты
+    /// идёт по журналу, а путь прочитанного файла живёт в вызове — результат read
+    /// пути не содержит. Продолжение обязано наследовать корреляцию, иначе цитата
+    /// по файлу, прочитанному до обрыва, не сверялась бы ничем.
+    pub pairs: Vec<(String, String)>,
     /// Хвост, который не читается (оборванная запись). Его нельзя оставлять: новые записи после
     /// него перестанут читаться вообще.
     pub torn: usize,
@@ -263,6 +270,7 @@ pub fn resume_state(path: &Path) -> Result<Resumed, String> {
         history: Vec::new(),
         last: None,
         results: Vec::new(),
+        pairs: Vec::new(),
         torn: walked.tail_bytes,
         closed: false,
     };
@@ -296,6 +304,7 @@ pub fn resume_state(path: &Path) -> Result<Resumed, String> {
                 let call = pending.take().unwrap_or_else(|| "?".to_string());
                 state.history.push(brief(&call, &text, ok));
                 state.results.push(text.clone());
+                state.pairs.push((call, text.clone()));
                 state.last = Some(text);
             }
             "step" => {
@@ -306,7 +315,7 @@ pub fn resume_state(path: &Path) -> Result<Resumed, String> {
                     }
                 }
             }
-            "claim/anchored" | "claim/unverified" => {}
+            "claim/anchored" | "claim/unverified" | "claim/misquoted" | "claim/unanchored" => {}
             _ => {}
         }
     }
@@ -1264,6 +1273,10 @@ fn tool_read_in(arg: &str, workspace: &Path) -> Result<String, String> {
     let mut reader = std::io::BufReader::new(file);
     let mut out = String::new();
     let mut bytes = Vec::new();
+    // CLAIM-REPLAY-R1 (E-0126): дайджест читается тем же стримом до EOF — файл и
+    // так читается целиком; хвост «sha256:16hex» связывает результат с содержанием
+    // в журнале (цитата сверяется по журналу, хеш — гарантия полнодержимости).
+    let mut hasher = Sha256::new();
     let mut total = 0usize;
     let mut next = from;
     let mut stopped = false;
@@ -1275,6 +1288,7 @@ fn tool_read_in(arg: &str, workspace: &Path) -> Result<String, String> {
         if read == 0 {
             break;
         }
+        hasher.update(&bytes);
         total += 1;
         if total < from {
             continue;
@@ -1301,14 +1315,18 @@ fn tool_read_in(arg: &str, workspace: &Path) -> Result<String, String> {
         return Ok(format!("строк {from} и далее нет: в файле {total} строк"));
     }
     if stopped {
+        let digest = hex::encode(hasher.finalize());
         out.push_str(&format!(
-            "… (обрезано по {READ_OUTPUT} байт; продолжи: read {name} {next})"
+            "… (обрезано по {READ_OUTPUT} байт; продолжи: read {name} {next})\nsha256:{}",
+            &digest[..16]
         ));
     } else {
+        let digest = hex::encode(hasher.finalize());
         // Файл прочитан до EOF: сказать это явно и запретить искать то же самое.
         // Найдено прогоном S20: файл прочитан, потом восемь шагов поиска того же файла.
         out.push_str(&format!(
-            "(файл прочитан целиком, {total} строк; повторно искать его не нужно — ответ уже здесь)"
+            "(файл прочитан целиком, {total} строк; повторно искать его не нужно — ответ уже здесь)\nsha256:{}",
+            &digest[..16]
         ));
     }
     Ok(out)
@@ -1671,6 +1689,15 @@ pub fn derive_status(events: &[Event]) -> &'static str {
     if anchored {
         return "done";
     }
+    // CLAIM-REPLAY-R1 (E-0126): перевранная цитата и отсутствие сверяемой
+    // ссылки-цитаты — отдельные стадии приёмки (misquoted/unanchored);
+    // claim/unverified остаётся для старых журналов (неб-DONE пути статуса).
+    if has("claim/misquoted") {
+        return "misquoted";
+    }
+    if has("claim/unanchored") {
+        return "unanchored";
+    }
     if has("claim/unverified") {
         return "unverified";
     }
@@ -1947,6 +1974,223 @@ fn claim_verdict(final_text: &str, tool_results: &[String]) -> (Option<String>, 
     (None, partial)
 }
 
+/// Цитата-тройка из DONE: путь, строка, точная подстрока (CLAIM-REPLAY-R1, E-0126).
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Citation {
+    path: String,
+    line: usize,
+    quote: String,
+}
+
+/// Кавычки-ёлочки «…» в строке ответа: содержимое пар, незакрытая — не цитата.
+fn guillemet_quotes(line: &str) -> Vec<&str> {
+    let mut out = Vec::new();
+    let mut start: Option<usize> = None;
+    for (index, ch) in line.char_indices() {
+        if ch == '«' {
+            if start.is_none() {
+                start = Some(index);
+            }
+        } else if ch == '»' {
+            if let Some(begin) = start.take() {
+                out.push(&line[begin + '«'.len_utf8()..index]);
+            }
+        }
+    }
+    out
+}
+
+/// Кандидаты цитат из ответа: ссылка «путь:строка» И цитата «…» в той же строке ответа.
+///
+/// Ссылка разбирается как в referenced_anchor (очистка края, путь ≥ 3, строка — цифры),
+/// цитата — содержимое кавычек-ёлок в той же строке. Путь без строки и строка без
+/// цитаты кандидатом не являются: опора без адресуемой подстроки не сверяется.
+fn parse_citations(final_text: &str) -> Vec<Citation> {
+    let mut out = Vec::new();
+    for line in final_text.lines() {
+        let quotes: Vec<String> = guillemet_quotes(line)
+            .into_iter()
+            .map(|quote| quote.trim().to_string())
+            .filter(|quote| quote.chars().count() >= 3)
+            .collect();
+        if quotes.is_empty() {
+            continue;
+        }
+        for part in line.split_whitespace() {
+            let cleaned = part.trim_matches(|c: char| !(c.is_alphanumeric() || "/._:-".contains(c)));
+            let Some((path, line_no)) = cleaned.rsplit_once(':') else { continue };
+            if path.len() < 3 || line_no.is_empty() || !line_no.chars().all(|c| c.is_ascii_digit()) {
+                continue;
+            }
+            let name = path.rsplit('/').next().unwrap_or(path);
+            if name.len() < 3 {
+                continue;
+            }
+            let Ok(number) = line_no.parse::<usize>() else { continue };
+            if number == 0 {
+                continue;
+            }
+            for quote in &quotes {
+                out.push(Citation {
+                    path: path.to_string(),
+                    line: number,
+                    quote: quote.clone(),
+                });
+            }
+        }
+    }
+    out
+}
+
+/// Стем имени файла: «p01.md» → «p01» (фиксация F-0031, тест p01↔p01.md жив).
+/// Модель называет источник без расширения — резолвер кандидатов цитаты тот же.
+fn stem_of(path: &str) -> &str {
+    let name = path.rsplit('/').next().unwrap_or(path);
+    name.split('.').next().unwrap_or(name)
+}
+
+fn stem_match(cited: &str, journal: &str) -> bool {
+    let left = stem_of(cited);
+    let right = stem_of(journal);
+    !left.is_empty() && left == right
+}
+
+/// Путь кандидата адресует эту пару «вызов-результат»: read — по аргументу вызова
+/// (результат пути не содержит), search — по путям в строках результата «путь:N: текст».
+fn citation_touched(citation: &Citation, call: &str, result: &str) -> bool {
+    if let Some(arg) = call.strip_prefix("read ") {
+        let trimmed = arg.trim().rsplit_once(' ').map_or(arg.trim(), |(left, right)| {
+            if right.chars().all(|c| c.is_ascii_digit()) && !right.is_empty() {
+                left.trim()
+            } else {
+                arg.trim()
+            }
+        });
+        return stem_match(&citation.path, trimmed);
+    }
+    if call.starts_with("search ") {
+        return result.lines().any(|line| {
+            line.split_once(": ")
+                .and_then(|(head, _)| head.rsplit_once(':'))
+                .is_some_and(|(path, _)| stem_match(&citation.path, path))
+        });
+    }
+    false
+}
+
+/// Точная подстрока в строке журнала: read — строка «N: текст», search — «путь:N: текст».
+fn citation_verified_in(citation: &Citation, call: &str, result: &str) -> bool {
+    if call.starts_with("read ") {
+        let prefix = format!("{}: ", citation.line);
+        return result.lines().any(|line| {
+            line.strip_prefix(&prefix)
+                .is_some_and(|text| text.contains(citation.quote.as_str()))
+        });
+    }
+    if call.starts_with("search ") {
+        return result.lines().any(|line| {
+            let Some((head, text)) = line.split_once(": ") else { return false };
+            let Some((path, number)) = head.rsplit_once(':') else { return false };
+            stem_match(&citation.path, path)
+                && number == citation.line.to_string()
+                && text.contains(citation.quote.as_str())
+        });
+    }
+    false
+}
+
+/// Исход цитатной сверки по журналу.
+#[derive(Debug)]
+enum CiteOutcome {
+    /// Цитата сверена; partial — только в обрезанном скане (S15), не опора.
+    Verified { detail: String, partial: bool },
+    /// Цитата есть, подстроки в строке журнала нет (или строки нет).
+    Misquoted(String),
+}
+
+/// Сверка цитатной тройки по журналу: пары «вызов-результат», живая ФС не читается.
+///
+/// Совпало в чистой паре → Verified; совпало только в S15-обрезанной → Verified с
+/// partial (partial-scan, не done); цитата адресует читанный/искомый файл, но
+/// подстроки в строке журнала нет → Misquoted; ни один кандидат не адресует
+/// журнал → None — валидной ссылки-цитаты нет (файл не читался — unanchored,
+/// журнал единственный свидетель).
+fn claim_citation(final_text: &str, pairs: &[(String, String)]) -> Option<CiteOutcome> {
+    let candidates = parse_citations(final_text);
+    if candidates.is_empty() {
+        return None;
+    }
+    let mut touched: Option<&Citation> = None;
+    let mut verified_partial = false;
+    for citation in &candidates {
+        let mut verified_clean = false;
+        for (call, result) in pairs {
+            if !citation_touched(citation, call, result) {
+                continue;
+            }
+            touched = Some(citation);
+            if citation_verified_in(citation, call, result) {
+                if result.contains("S15_SCAN_PARTIAL") {
+                    verified_partial = true;
+                } else {
+                    verified_clean = true;
+                }
+            }
+        }
+        if verified_clean {
+            return Some(CiteOutcome::Verified {
+                detail: format!("{}:{}:{}", citation.path, citation.line, citation.quote),
+                partial: false,
+            });
+        }
+    }
+    if verified_partial {
+        return Some(CiteOutcome::Verified {
+            detail: format!("{}: цитата сверена только в обрезанном скане", candidates[0].path),
+            partial: true,
+        });
+    }
+    if let Some(citation) = touched {
+        return Some(CiteOutcome::Misquoted(format!(
+            "{}:{}: цитата «{}» не сверяется по журналу",
+            citation.path, citation.line, citation.quote
+        )));
+    }
+    None
+}
+
+/// Вердикт опоры DONE (CLAIM-REPLAY-R1, E-0126): цитата-тройка, не токен.
+#[derive(Debug)]
+enum DoneSupport {
+    Anchored(String),
+    PartialScan,
+    Misquoted(String),
+    Unanchored,
+}
+
+/// Опора DONE = цитата, сверяемая по журналу. Токен без цитаты больше не опора
+/// (F10: совпавший токен мог быть водой); S15-контур E-0120 сохранён: опора,
+/// существующая только в обрезанном скане, по-прежнему partial-scan, а не done.
+fn done_verdict(
+    final_text: &str,
+    pairs: &[(String, String)],
+    tool_results: &[String],
+) -> DoneSupport {
+    match claim_citation(final_text, pairs) {
+        Some(CiteOutcome::Verified { detail, partial: false }) => {
+            return DoneSupport::Anchored(detail)
+        }
+        Some(CiteOutcome::Verified { partial: true, .. }) => return DoneSupport::PartialScan,
+        Some(CiteOutcome::Misquoted(detail)) => return DoneSupport::Misquoted(detail),
+        None => {}
+    }
+    let (_, partial_only) = claim_verdict(final_text, tool_results);
+    if partial_only {
+        return DoneSupport::PartialScan;
+    }
+    DoneSupport::Unanchored
+}
+
 /// Проверка порядка событий — чистая функция, чтобы её можно было проверить тестом.
 pub fn verify_order(events: &[Event]) -> Vec<String> {
     let mut problems = Vec::new();
@@ -2158,6 +2402,12 @@ fn run_task_from(
         .as_ref()
         .map(|state| state.results.clone())
         .unwrap_or_default();
+    // CLAIM-REPLAY-R1 (E-0126): пары «вызов-результат» до обрыва — сверка цитаты
+    // по журналу наследует корреляцию продолжения, а не только текущий сегмент.
+    let prior_pairs: Vec<(String, String)> = start
+        .as_ref()
+        .map(|state| state.pairs.clone())
+        .unwrap_or_default();
     let mut prompt = compose_prompt(task, &history, last.as_deref());
     let host_run = std::env::var("HS_HOST_RUN").ok();
     let host_session = std::env::var("HS_HOST_SESSION").ok();
@@ -2352,31 +2602,62 @@ fn run_task_from(
                 // Чистая опора → anchored (как раньше, без ложных даунгрейдов);
                 // опора только в обрезанном скане → claim/partial-scan (статус
                 // partial-scan, не done/blocked: отрицательный ответ о подмножестве).
-                let (found, partial_scan) = claim_verdict(&text, &results);
-                anchor = found;
-                match &anchor {
-                    Some(found) => {
+                //
+                // CLAIM-REPLAY-R1 (E-0126): опора DONE — цитата-тройка (путь,
+                // строка, точная подстрока), сверяемая по журналу: корреляция
+                // tool/call→tool/result (паттерн pending, как resume_state), живая
+                // ФС не читается. Совпало → claim/anchored с деталью-тройкой;
+                // перевранная подстрока → claim/misquoted (статус misquoted);
+                // валидной ссылки-цитаты нет → claim/unanchored (статус unanchored,
+                // заменяет claim/unverified для DONE; S15-контур E-0120 сохранён).
+                let mut pairs: Vec<(String, String)> = prior_pairs.clone();
+                let mut pending_call: Option<String> = None;
+                for event in &events {
+                    match event.kind {
+                        "tool/call" => pending_call = Some(event.detail.clone()),
+                        "tool/result" => {
+                            if let Some(call) = pending_call.take() {
+                                let text = event
+                                    .detail
+                                    .strip_prefix("ok ")
+                                    .or_else(|| event.detail.strip_prefix("err "))
+                                    .unwrap_or(&event.detail)
+                                    .to_string();
+                                pairs.push((call, text));
+                            }
+                        }
+                        _ => {}
+                    }
+                }
+                let support = done_verdict(&text, &pairs, &results);
+                match &support {
+                    DoneSupport::Anchored(found) => {
+                        anchor = Some(found.clone());
                         record(&mut journal, &mut events, "claim/anchored", found.clone())?
                     }
-                    None if partial_scan => record(
+                    DoneSupport::PartialScan => {
+                        record(
+                            &mut journal,
+                            &mut events,
+                            "claim/partial-scan",
+                            "S15_SCAN_PARTIAL: отрицательный ответ опирается только на обрезанный скан".to_string(),
+                        )?
+                    }
+                    DoneSupport::Misquoted(detail) => {
+                        record(&mut journal, &mut events, "claim/misquoted", detail.clone())?
+                    }
+                    DoneSupport::Unanchored => record(
                         &mut journal,
                         &mut events,
-                        "claim/partial-scan",
-                        "S15_SCAN_PARTIAL: отрицательный ответ опирается только на обрезанный скан".to_string(),
-                    )?,
-                    None => record(
-                        &mut journal,
-                        &mut events,
-                        "claim/unverified",
-                        "в ответе нет ни одного элемента из результатов инструментов".to_string(),
+                        "claim/unanchored",
+                        "в ответе нет сверяемой ссылки-цитаты: путь, строка и точная подстрока обязательны".to_string(),
                     )?,
                 }
-                status = if anchor.is_some() {
-                    "done"
-                } else if partial_scan {
-                    "partial-scan"
-                } else {
-                    "unverified"
+                status = match &support {
+                    DoneSupport::Anchored(_) => "done",
+                    DoneSupport::PartialScan => "partial-scan",
+                    DoneSupport::Misquoted(_) => "misquoted",
+                    DoneSupport::Unanchored => "unanchored",
                 };
                 // Неизвестный расход — не ноль (план этап 1.5). Событие пишется здесь, а статус
                 // из него выводит `derive_status`: одно правило вместо переменной (H-0008).
@@ -2539,6 +2820,10 @@ fn decode_event(payload: &[u8]) -> Event {
         "step/error" => "step/error",
         "claim/anchored" => "claim/anchored",
         "claim/unverified" => "claim/unverified",
+        // CLAIM-REPLAY-R1 (E-0126): вердикты цитатной опоры. claim/partial-scan
+        // остаётся за пределами этого списка как есть (контур E-0120 не меняется).
+        "claim/misquoted" => "claim/misquoted",
+        "claim/unanchored" => "claim/unanchored",
         "run/end" => "run/end",
         "run/blocked" => "run/blocked",
         "run/no-work" => "run/no-work",
@@ -3109,7 +3394,12 @@ mod tests {
                 let cost = row["cost"].as_str().and_then(|value| value.parse::<f64>().ok());
                 let allowance = row["allowance"].as_f64().unwrap();
                 let expected = match row["id"].as_str().unwrap() {
-                    "known-zero" => "done",
+                    // POST-RED (E-0126): «TOOL list /» в quarantined даёт S13,
+                    // «готово: a.md» не содержит сверяемой цитаты — статус
+                    // unanchored. Раньше здесь было done: пустой токен из «: »
+                    // матчился contains("") на любой результат (см. zero-cost
+                    // тест). Нулевой расход остаётся нулевым — не unknown-cost.
+                    "known-zero" => "unanchored",
                     "known-over" => "budget-money",
                     _ => "unknown-cost",
                 };
@@ -3133,9 +3423,16 @@ mod tests {
                 Budget { steps: 4, seconds: 10.0, allowance },
                 all_tools(),
             ).unwrap();
+            // Вектор — замороженный контракт стоимостного измерения (accepted
+            // валидируется Python-читателем на синтетических журналах). Живой
+            // рантайм после E-0126 принят только со статусом done, то есть со
+            // свeренной цитатой: для known-zero loop_succeeded честно false —
+            // принят прогон с опорой, а не с нулевым расходом.
+            let accepted_now = expected == "done";
+            let _ = accepted;
             if outcome.status != expected || !outcome.order_ok()
-                || loop_succeeded(&outcome) != accepted
-                || loop_succeeded_with_journal(&outcome, &journal) != accepted
+                || loop_succeeded(&outcome) != accepted_now
+                || loop_succeeded_with_journal(&outcome, &journal) != accepted_now
             {
                 failures.push(format!("{name}: статус {}, проблемы {:?}", outcome.status, outcome.problems));
             }
@@ -3417,7 +3714,9 @@ mod tests {
         ]);
         let outcome = run(&journal, &method, &mut provider).unwrap();
         // Инструмент неизвестен, значит результата нет, значит и опоры в журнале нет.
-        assert_eq!(outcome.status, "unverified");
+        // POST-RED (E-0126): для DONE «нет опоры» — это unanchored (сверяемой
+        // цитаты нет), а не unverified: claim/unverified остался для старых журналов.
+        assert_eq!(outcome.status, "unanchored");
         assert_eq!(outcome.calls, 1);
         assert!(outcome.order_ok(), "{:?}", outcome.problems);
         std::fs::remove_dir_all(&dir).ok();
@@ -3433,13 +3732,15 @@ mod tests {
 
         let mut provider = crate::model::Stub::seal_method(method.to_str().unwrap());
         let outcome = run(&journal, &method, &mut provider).unwrap();
-        // Хеш печати в ответе не назван, значит опоры нет: это unverified, а не done.
-        assert_eq!(outcome.status, "unverified");
+        // Хеш печати в ответе не назван, значит опоры нет. POST-RED (E-0126):
+        // DONE без сверяемой цитаты — unanchored (claim/unverified остался
+        // для старых журналов), это не done.
+        assert_eq!(outcome.status, "unanchored");
         assert_eq!(outcome.steps, 1);
         assert_eq!(outcome.calls, 1);
         assert!(outcome.order_ok(), "{:?}", outcome.problems);
         // 5 событий: start, call, result, step, end; плюс маркер коммита.
-        // 8 событий: start, ответ(TOOL), вызов, результат, шаг, ответ(DONE), claim/unverified,
+        // 8 событий: start, ответ(TOOL), вызов, результат, шаг, ответ(DONE), claim/unanchored,
         // run/end; плюс маркер коммита. Раньше здесь было 9 — лишний run/end, который
         // писался вторым проходом; после H-0008 стадия выводится, а не дописывается.
         assert_eq!(outcome.events, 8);
@@ -4108,6 +4409,160 @@ mod tests {
         std::fs::remove_dir_all(&matrix.home).ok();
     }
 
+    // --- CLAIM-REPLAY-R1 (E-0126): опора DONE — цитата, сверяемая по журналу --------------
+
+    /// Общая пара «вызов-результат» для цитатных тестов: журнал, а не живая ФС.
+    fn claims_replay_pairs() -> Vec<(String, String)> {
+        vec![(
+            "read p01.md".to_string(),
+            "ok 1: Fletcher Munro pit\n2: Daniel Webster was a statesman\n3: beta gamma".to_string(),
+        )]
+    }
+
+    #[test]
+    fn claims_replay_цитата_сверена_даёт_anchored() {
+        let pairs = claims_replay_pairs();
+        let answer = "сын: p01.md:2 «Daniel Webster was a statesman»";
+        match claim_citation(answer, &pairs) {
+            Some(CiteOutcome::Verified { detail, partial: false }) => {
+                assert_eq!(detail, "p01.md:2:Daniel Webster was a statesman");
+            }
+            other => panic!("ожидался Verified без partial, получено {other:?}"),
+        }
+        // Статусы: misquoted и unanchored — отдельные стадии, а claim/unverified
+        // остаётся для старых журналов (не-DONE путей статуса).
+        assert_eq!(
+            derive_status(&[
+                Event { kind: "run/end", detail: "готово".to_string() },
+                Event { kind: "claim/anchored", detail: "p01.md:2:…".to_string() },
+            ]),
+            "done"
+        );
+        assert_eq!(
+            derive_status(&[
+                Event { kind: "run/end", detail: "готово".to_string() },
+                Event { kind: "claim/misquoted", detail: String::new() },
+            ]),
+            "misquoted"
+        );
+        assert_eq!(
+            derive_status(&[
+                Event { kind: "run/end", detail: "готово".to_string() },
+                Event { kind: "claim/unanchored", detail: String::new() },
+            ]),
+            "unanchored"
+        );
+    }
+
+    #[test]
+    fn claims_replay_подмена_слова_даёт_misquoted() {
+        let pairs = claims_replay_pairs();
+        // Файл читан, путь и строка верны, но подстроки в строке журнала нет:
+        // токен-семантика принимала бы такой ответ («statesman» есть в результате),
+        // цитатная — отвергает: перевранное содержание не становится опорой.
+        let answer = "p01.md:2 «Daniel Webster was a pirate»";
+        match done_verdict(answer, &pairs, &[]) {
+            DoneSupport::Misquoted(_) => {}
+            other => panic!("ожидался Misquoted, получено {other:?}"),
+        }
+    }
+
+    #[test]
+    fn claims_replay_без_цитаты_даёт_unanchored() {
+        let pairs = claims_replay_pairs();
+        let results = vec![pairs[0].1.clone()];
+        // Три невалидных формы: без кавычек; кавычки без «путь:строка»;
+        // «путь:строка» без кавычек. Ни одна не сверяется — все unanchored.
+        for answer in [
+            "сын — Daniel Webster",
+            "сын: «Daniel Webster was a statesman»",
+            "p01.md:2 — statesman",
+        ] {
+            assert!(claim_citation(answer, &pairs).is_none(), "{answer}");
+            match done_verdict(answer, &pairs, &results) {
+                DoneSupport::Unanchored => {}
+                other => panic!("{answer}: ожидался Unanchored, получено {other:?}"),
+            }
+        }
+    }
+
+    #[test]
+    fn claims_replay_файл_не_читался_не_опора() {
+        let pairs = claims_replay_pairs();
+        // Цитата корректна по форме, но q7.md в журнале не читался: журнал —
+        // единственный свидетель, ссылки на непрочитанное не сверяются.
+        let answer = "q7.md:2 «beta gamma»";
+        assert!(claim_citation(answer, &pairs).is_none());
+        match done_verdict(answer, &pairs, &[]) {
+            DoneSupport::Unanchored => {}
+            other => panic!("ожидался Unanchored, получено {other:?}"),
+        }
+    }
+
+    #[test]
+    fn claims_replay_токен_без_цитаты_не_опора() {
+        let pairs = claims_replay_pairs();
+        let results = vec![pairs[0].1.clone()];
+        let answer = "C-0276: Fletcher Munro pit";
+        // Контраст со старой семантикой: токен «C-0276» опора (claim_verdict
+        // его находит — F10 ревью 04.12), но у DONE нет сверяемой цитаты —
+        // совпавший токен больше не делает ответ принятым.
+        assert!(claim_verdict(answer, &results).0.is_some());
+        match done_verdict(answer, &pairs, &results) {
+            DoneSupport::Unanchored => {}
+            other => panic!("ожидался Unanchored, получено {other:?}"),
+        }
+    }
+
+    #[test]
+    fn claims_replay_s15_цитата_даёт_partial_scan() {
+        // S15-контур E-0120 сохранён: цитата сверена, но только в обрезанном
+        // скане — это partial-scan, а не done: «просмотрено не всё».
+        let pairs = vec![(
+            "search statesman".to_string(),
+            "S15_SCAN_PARTIAL: найдено 40+, показано 40\np01.md:2: Daniel Webster was a statesman".to_string(),
+        )];
+        let answer = "p01.md:2 «Daniel Webster was a statesman»";
+        match done_verdict(answer, &pairs, &[pairs[0].1.clone()]) {
+            DoneSupport::PartialScan => {}
+            other => panic!("ожидался PartialScan, получено {other:?}"),
+        }
+    }
+
+    #[test]
+    fn claims_replay_стем_без_расширения_сверяется() {
+        // Модель называет источник без расширения: «p01» и «p01.md» — один файл
+        // (фиксация F-0031), резолвер кандидата цитаты тот же, что у токенов.
+        let pairs = claims_replay_pairs();
+        let answer = "p01:3 «beta gamma»";
+        match claim_citation(answer, &pairs) {
+            Some(CiteOutcome::Verified { partial: false, .. }) => {}
+            other => panic!("ожидался Verified, получено {other:?}"),
+        }
+    }
+
+    #[test]
+    fn claims_replay_read_печатает_sha256_в_обеих_ветках() {
+        use sha2::{Digest, Sha256};
+        let dir = fixture("read-sha");
+        let small = "первая строка\nвторая строка\n";
+        std::fs::write(dir.join("small.txt"), small).unwrap();
+        let full = tool_read_in("small.txt", &dir).unwrap();
+        let expected = hex::encode(Sha256::digest(small.as_bytes()));
+        assert!(full.contains("прочитан целиком"), "{full}");
+        assert!(full.contains(&format!("\nsha256:{}", &expected[..16])), "{full}");
+
+        // Обрезанная ветка: вторая строка не влезает в потолок READ_OUTPUT,
+        // но дайджест всё равно хеширует прочитанные строки — обе.
+        let big = format!("{}{}{}{}", "a".repeat(7999), "\n", "b".repeat(3999), "\n");
+        std::fs::write(dir.join("big.txt"), &big).unwrap();
+        let cut = tool_read_in("big.txt", &dir).unwrap();
+        let expected2 = hex::encode(Sha256::digest(big.as_bytes()));
+        assert!(cut.contains("обрезано"), "{cut}");
+        assert!(cut.contains(&format!("\nsha256:{}", &expected2[..16])), "{cut}");
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
     #[test]
     fn поиск_отбивает_короткую_иголку_и_не_каталог() {
         let dir = fixture("short");
@@ -4505,15 +4960,23 @@ mod tests {
         ]);
         let budget = Budget { steps: 5, seconds: 30.0, allowance: 1.0 };
         let outcome = run_task_with_budget(&journal, "тест", &mut link, budget, all_tools()).unwrap();
-        // Опора есть (имя файла из результата), но стоимость неизвестна: это не `done`.
+        // Стоимость неизвестна — не done и не unanchored: unknown-cost стоит выше
+        // опоры в derive_status. Опоры-цитаты здесь нет и не было: quarantined
+        // seal не читает файл, «запечатано: method.md» сверить нечем (E-0126).
         assert_eq!(outcome.status, "unknown-cost", "{:?}", outcome.problems);
         assert!(outcome.order_ok(), "{:?}", outcome.problems);
         std::fs::remove_dir_all(&dir).ok();
     }
 
     #[test]
-    fn провайдер_с_нулевым_расходом_даёт_done() {
-        // Обратная сторона: известный НУЛЕВОЙ расход — это не «неизвестно».
+    fn провайдер_с_нулевым_расходом_без_цитаты_даёт_unanchored() {
+        // Обратная сторона: известный НУЛЕВОЙ расход — это не «неизвестно»:
+        // unknown-cost нет, статус выводится из опоры. POST-RED (E-0126):
+        // baseline давал здесь done только из-за пустого токена — «: » между
+        // словами рождало "" в split, вакуумное "".chars().all(is_ascii_digit)
+        // пропускало его в опору, а contains("") матчило любой результат:
+        // текст об ошибке quarantined-инструмента «опорил» ответ без опоры.
+        // CLAIM-REPLAY-R1 закрывает канал: без сверяемой цитаты — unanchored.
         let dir = fixture("zero-cost");
         let journal = dir.join("j.bin");
         let method = dir.join("m.md");
@@ -4524,7 +4987,7 @@ mod tests {
         ]);
         let budget = Budget { steps: 5, seconds: 30.0, allowance: 1.0 };
         let outcome = run_task_with_budget(&journal, "тест", &mut link, budget, all_tools()).unwrap();
-        assert_eq!(outcome.status, "done", "{:?}", outcome.problems);
+        assert_eq!(outcome.status, "unanchored", "{:?}", outcome.problems);
         std::fs::remove_dir_all(&dir).ok();
     }
 

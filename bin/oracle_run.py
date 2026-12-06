@@ -26,7 +26,7 @@ def main() -> int:
     # Проверка опоры реализована в Rust и в комнате. Здесь — её точная модель на Python:
     # те же правила, что в claim_anchor (токены, числа словами, вхождение).
     sys.path.insert(0, str(ROOT))
-    from bin.oracle_anchor import anchor
+    from bin.oracle_anchor import anchor, citation_verdict, parse_citations
 
     lines = ["# Проверка опоры: измерение ошибок", ""]
     lines.append("Правильность ответа записана заранее и не зависит от проверки.")
@@ -36,10 +36,22 @@ def main() -> int:
     undecided = 0
     by_kind: dict[str, dict[str, int]] = {}
 
+    # Цитатная сверка (CLAIM-REPLAY-R1, E-0126): cases с call проходят через
+    # модель citation_verdict, синхронную рантайму. Дробь = (цитаты, сверенные
+    # по журналу) / (ответы с заявленной цитатой): лесть опоры снята числом.
+    replay_claimed = 0
+    replay_verified = 0
+
     for case in data:
         verdict = anchor(case["answer"], [case["result"]])
         accepted = verdict is not None
         correct = case["correct"]
+        if case.get("call"):
+            if parse_citations(str(case["answer"])):
+                replay_claimed += 1
+                if citation_verdict(str(case["answer"]),
+                                    [(str(case["call"]), str(case["result"]))]) == "anchored":
+                    replay_verified += 1
         stats = by_kind.setdefault(case["kind"], {"tp": 0, "fp": 0, "tn": 0, "fn": 0})
         if accepted and correct:
             tp += 1
@@ -71,6 +83,9 @@ def main() -> int:
     fpr = fp / (fp + tn) if (fp + tn) else 0.0
     lines.append(f"**FNR (доля правильных, отвергнутых): {fnr:.1%}**")
     lines.append(f"**FPR (доля неправильных, принятых): {fpr:.1%}**")
+    replay = replay_verified / replay_claimed if replay_claimed else 0.0
+    lines.append(f"**replay_verified_fraction (цитаты, сверенные по журналу, "
+                 f"от заявленных): {replay:.1%} ({replay_verified}/{replay_claimed})**")
     lines.append("")
     lines.append("## По классам")
     lines.append("")

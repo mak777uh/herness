@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "updated_at": "2026-12-06T10:34:17+03:00",
+ "updated_at": "2026-12-06T11:16:33+03:00",
  "program": {
   "name": "herness",
   "phase": "M0: прибор собран, внешних задач нет; идёт проверка предпосылки ядра",
@@ -1336,6 +1336,30 @@
    "claim": null,
    "conclusion": "research/outputs/PATH-MATRIX-R1-CLOSURE.txt",
    "note": "Successor-correction применён: R09 authorized_successor → E-0124 carrier, loopmod.rs по sealed hash; loops E-0091/E-0112/E-0122 пропускают loopmod.rs. Закрывается вместе с E-0123: conclusion-артефакт появится в closure-коммите."
+  },
+  {
+   "id": "E-0126",
+   "title": "CLAIM-REPLAY-R1: опора с токена на цитату — тройка (путь, строка, точная подстрока), сверка по журналу, вердикты misquoted/unanchored, sha256 у read, метрика replay_verified_fraction",
+   "hypothesis": "Опора — форма (токен встретился), а не значение (цитата сверена), и никто это не измеряет. R1: DONE-вердикт из тройки (путь, строка, точная подстрока), сверка только по журналу (корреляция tool/call→tool/result), вердикты misquoted/unanchored, read печатает sha256, промпт требует цитату, прибор bin/claims_replay.py печатает anchored/strict/replay_verified_fraction; replay_verified_fraction < 1 на токен-семантике — лесть опоры снята числом.",
+   "prereg": "lab/prereg/CLAIM-REPLAY-R1.json",
+   "status": "open",
+   "updated": "2026-12-06"
+  },
+  {
+   "id": "E-0127",
+   "title": "CLAIM-REPLAY-R1-BASELINE: sealed hash-carrier для разрешённого изменения core-rs/src/loopmod.rs и bin/accept.py (E-0126)",
+   "hypothesis": "Отдельный sealed hash-carrier prereg с фактическими SHA-256 checkout-байтов даст W03 Review3 R09 точку successor-сверки, сохранив исходный sealed baseline нетронутым (по прецеденту E-0121/E-0122/E-0124).",
+   "prereg": "lab/prereg/CLAIM-REPLAY-R1-BASELINE.json",
+   "status": "open",
+   "updated": "2026-12-06"
+  },
+  {
+   "id": "E-0128",
+   "title": "W03-REVIEW3-SUCCESSOR-BASELINE-R5: sealed successor для разрешённого изменения core-rs/src/loopmod.rs и bin/accept.py",
+   "hypothesis": "R09, читающий sealed E-0128 successor для loopmod.rs и accept.py по образцу E-0091/E-0112/E-0122/E-0125, сохранит 9/9 controls: все прежние protected artifacts по исходному baseline, loopmod.rs и accept.py — по sealed carrier hash E-0127.",
+   "prereg": "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R5.json",
+   "status": "open",
+   "updated": "2026-12-06"
   }
  ]
 }

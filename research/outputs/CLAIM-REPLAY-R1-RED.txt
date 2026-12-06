@@ -1,0 +1,77 @@
+CLAIM-REPLAY-R1 — RED-СВИДЕТЕЛЬСТВО (E-0126, baseline e5c3f06)
+
+Дата: 06.12.2026. Prereg lab/prereg/CLAIM-REPLAY-R1.json запечатан ДО кода:
+sha256 a28c28c13d88b96b5067a162c9a8544d1567346860a4ea530d4031373cf3d5ef
+(sidecar lab/prereg/CLAIM-REPLAY-R1.json.sha256). Прогноз зафиксирован в
+prereg до прогона: 8 claims_replay-тестов после внедрения, старые тесты
+не ломаются (сознательные смены ожиданий раскрыты в POST-RED), кодов
+отказа 13 (срез новых не вводит: misquoted/unanchored — статусы и
+события, не коды), на baseline suite 3/6 (3 зелёных — полный lib,
+интеграционный, rule_genesis 13 кодов: отрицательный контроль регресса;
+3 красных — слепота в новом измерении).
+
+ЧТО СДЕЛАНО
+Git-archive-снапшот baseline e5c3f06 (чистое дерево коммита),
+candidate-файлы tests/test_claims_replay.py и bin/claims_replay.py
+скопированы в снапшот, python3 tests/test_claims_replay.py — rc=1:
+- claims_replay-тестов на baseline 0 (кода нет) — красная;
+- полный lib-прогон и интеграционный: зелёные (старые тесты живы —
+  это отрицательный контроль: GREEN обязан их сохранить, сознательные
+  смены ожиданий старых DONE-тестов — только с раскрытием);
+- rule_genesis: 13 кодов, PASS — зелёная (срез не вводит новых кодов:
+  misquoted/unanchored — статусы/события, не коды; прогноз «не
+  сдвинулся» подтверждён уже на baseline);
+- манифест тестов не знает suite — красная;
+- живой прибор claims_replay: нет fn claim_citation, нет вердиктов
+  claim/misquoted/claim/unanchored, нет sha256-хвоста read, промпт
+  DONE не требует точную подстроку — красный; replay_verified_fraction
+  не существует как число.
+
+ВЫВОД SUITE (полный, без правок):
+--- BEGIN SUITE OUTPUT ---
+[FAIL] claims_replay-тестов 0/8, провалено 0 (rc=0)
+[ok] полный lib-прогон без провалов (rc=0, failed=0)
+[ok] интеграционный прогон без провалов (rc=0, failed=0)
+[ok] rule_genesis PASS с 13 кодами (rc=0)
+[FAIL] манифест знает suite (minimum_checks 6): False
+[FAIL] claims_replay-прибор PASS (rc=1)
+итог: 3/6
+SUITE_RC=1
+--- END SUITE OUTPUT ---
+
+РАЗВЕДКА BASELINE (recon 06.12, якоря F10 ревью 04.12 подтверждены):
+- loopmod.rs:1822 claim_anchor: опора = пересечение токенов ответа и
+  результатов; точная подстрока не проверяется нигде;
+- loopmod.rs:1897 referenced_anchor: «путь:строка» — лишь третий канал,
+  подтверждается вхождением имени/строки в результат, не содержанием;
+- loopmod.rs:1937 claim_verdict + DONE-обработчик :2353-2380: вердикты
+  только anchored/unverified/partial-scan; перевранная строка даёт
+  anchored, цитатной сверки нет;
+- loopmod.rs:1224 tool_read_in, хвост :1303-1313: без sha256 — результат
+  read не связан с содержанием файла хешем;
+- loopmod.rs:204 compose_prompt: DONE требует путь:строку, не требует
+  точную подстроку из неё;
+- accept.py:284-287: статусная решётка знает только
+  anchored/unverified (+partial-scan), misquoted/unanchored не
+  существует;
+- метрики anchored/strict (coverage.py) — о форме полей, не о значении
+  цитаты; replay_verified_fraction не измеряется никем.
+
+ИНЦИДЕНТЫ: нет — suite отработал на снапшоте с первого раза, все 6
+проверок дали предписанный исход (3/6, rc=1), Cargo-контур офлайн
+(CARGO_NET_OFFLINE, кэш крейтов), старые тесты зелёные как отрицательный
+контроль.
+
+ВЕРДИКТ: RED подтверждён — на baseline e5c3f06 опора — форма (токен
+встретился), а не значение (цитата сверена): модель называет верный
+источник и перевирает содержание строки — вердикт anchored; DONE без
+опоры отличим только как unverified; misquoted/unanchored не существует;
+sha256 у read нет; replay_verified_fraction не существует как число;
+candidate-suite 3/6 rc=1.
+
+ГРАНИЦА: RED не утверждает ничего о будущем приборе (GREEN), о pass@1 и
+замороженной серии (артефакты не пересчитываются) и о живых прогонах
+(runs/ untracked). №33 REPLAY-R1 (перепрогон внешним ключом владельца)
+запускается отдельно и blocked до №32 OWNER-KEY-R1 — этот RED его не
+заменяет и не запускает. Сверка по журналу не читает живую ФС: RED
+фиксирует слепоту, а не TOCTOU-окно read-side.

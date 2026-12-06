@@ -1,0 +1,73 @@
+{
+ "id": "E-0127",
+ "title": "CLAIM-REPLAY-R1-BASELINE: sealed hash-carrier для разрешённого изменения core-rs/src/loopmod.rs и bin/accept.py (E-0126 CLAIM-REPLAY-R1)",
+ "date": "2026-12-06",
+ "baseline_commit": "e5c3f06e3b37679acdbddde03141ea5bbdd09531",
+ "baseline_head": "e5c3f06e3b37679acdbddde03141ea5bbdd09531",
+ "status": "open",
+ "schema": 2,
+ "question": "Как зафиксировать разрешённый новый baseline core-rs/src/loopmod.rs и bin/accept.py после E-0126 CLAIM-REPLAY-R1 (цитата-тройка вместо токена: claim_citation/done_verdict, вердикты misquoted/unanchored, sha256-хвост read, 8 тестов claims_replay_*; accept.py — стадии misquoted/unanchored), не переписывая sealed W03-LIFECYCLE-R1-REVIEW3 baseline_sha256?",
+ "hypothesis": "Отдельный sealed hash-carrier prereg с baseline_sha256 по фактическим SHA-256 checkout-байтов даст W03 Review3 R09 точку successor-сверки, сохранив исходный sealed baseline нетронутым (по прецеденту E-0121/E-0122/E-0124).",
+ "criterion": "PASS только если SHA-256 байтов core-rs/src/loopmod.rs в checkout равен 17a0c0f00831305f5b9993ff32a57aba8f53ef4114881d8f74f2f1d781e6fb3b, SHA-256 байтов bin/accept.py равен 35cd1696a4cfb7cd5288b6e0ef917d99baa70f9c2ba317f812f6d1acc126d117, sealed W03 prereg/correction файлы не изменены и не перепечатаны, production-семантика lifecycle/приёмки не ослаблена, а W03 Review3 остаётся 9/9 после instrument-сверки successor R5 (E-0128). Любое расхождение хеша, печати или числа controls означает RED.",
+ "arms": [
+  "baseline e5c3f06 + worktree: W03 R09 даёт 8/9 — действующий loopmod.rs successor R4 (E-0125, 9182f0f6…) и accept.py successor E-0112 (90807a4e…) отличаются от фактических 17a0c0f0…/35cd1696…",
+  "candidate: sealed carrier E-0127 несёт разрешённые hash; successor-correction E-0128 авторизует ровно core-rs/src/loopmod.rs и bin/accept.py",
+  "real integration: W03 Review3 9/9 Windows/POSIX, W18 на новом HEAD, seal verify-all, lab validate, gates auto"
+ ],
+ "sensitivity": "Разрешены ровно два successor — core-rs/src/loopmod.rs и bin/accept.py (первый случай двух путей в одном carrier: оба изменены одним срезом E-0126, verдикты accept.py — производные статусов журнала). Все остальные protected artifacts (W03 prereg/correction файлы, vector) обязаны совпадать с действующим baseline. Подмена hash, изменение другого protected file или снижение числа controls = RED.",
+ "unit_of_analysis": "два protected artifact (core-rs/src/loopmod.rs, bin/accept.py) после авторизованного изменения E-0126 CLAIM-REPLAY-R1",
+ "primary_metric": "W03 Review3 controls=9, failures=0; loopmod.rs sha256=17a0c0f0…fb3b; accept.py sha256=35cd1696…d117; source_prereg_changed=0; threshold_changed=0",
+ "test": "python tests/test_w03_lifecycle_review3.py; python tests/test_w18_clean_clone.py; python bin/seal.py verify-all; python bin/hs.py gates --profile auto",
+ "stopping_rule": "Не переписывать и не перепечатывать sealed W03-LIFECYCLE-R1-REVIEW3*, W03-REVIEW3-SUCCESSOR-BASELINE-R1*/R2*/R3*/R4*, HSJ3-ACCEPT-BASELINE-R1*, PATH-MATRIX-R1-BASELINE* и их sidecar; не расширять successor allowlist; не ослаблять checks. При любом расхождении hash/seal/9-9/W18 остановить closure как RED.",
+ "predecessor": "E-0126 CLAIM-REPLAY-R1 изменил core-rs/src/loopmod.rs: парсер цитат (guillemet_quotes/parse_citations), сверка по журналу (citation_touched/citation_verified_in/claim_citation/done_verdict), вердикты claim/misquoted и claim/unanchored в DONE-контуре и derive_status, sha256-хвост read в обеих ветках, промпт DONE требует точную подстроку, 8 тестов claims_replay_*, сознательные смены ожиданий старых DONE-тестов (empty-token bug: «: » рождало вакуумно-специфичный пустой токен, contains с пустым паттерном матчил любой результат — статус known-zero и zero-cost тестов честно переведён в unanchored). bin/accept.py: стадии misquoted/unanchored перед unverified. W03 R09 защищает loopmod.rs по successor R4 (E-0125, 9182f0f6…) и accept.py по E-0112 (90807a4e…); W18 пинит checkout и blob константами.",
+ "refs_search": {
+  "command": "python bin/hs.py refs search \"W03 successor baseline loopmod.rs accept.py authorized change claim replay\"",
+  "result": "NOT PROVIDED",
+  "exit_code": 2,
+  "detail": "справочника нет: refs sync (пусто ≠ успех)"
+ },
+ "baseline_sha256": {
+  "core-rs/src/loopmod.rs": "17a0c0f00831305f5b9993ff32a57aba8f53ef4114881d8f74f2f1d781e6fb3b",
+  "bin/accept.py": "35cd1696a4cfb7cd5288b6e0ef917d99baa70f9c2ba317f812f6d1acc126d117"
+ },
+ "baseline_red": {
+  "date": "2026-12-06",
+  "status": "RED",
+  "run": "W03 R09 successor-сверка на worktree e5c3f06+: loopmod.rs фактический 17a0c0f0… ≠ действующий successor R4 9182f0f6… (E-0125); accept.py фактический 35cd1696… ≠ successor E-0112 90807a4e… — 8/9 до successor-correction E-0128"
+ },
+ "known_limits": [
+  "Хэш покрывает worktree-состояние на 2026-12-06 включая незакоммиченный E-0126; любое дальнейшее изменение loopmod.rs или accept.py до коммита требует пересчёта и перепечатки carrier",
+  "Carrier не закрывает эксперимент и не меняет W03 criteria; он только фиксирует разрешённый baseline",
+  "Полный CI-PASS не заявляется (residual C-0358)"
+ ],
+ "implementation_scope": [
+  "lab/prereg/CLAIM-REPLAY-R1-BASELINE.json: этот carrier",
+  "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R5.json: successor-correction, ссылающийся на carrier",
+  "lab/registry.json: записи E-0127/E-0128",
+  "tests/test_w03_lifecycle_review3.py: R09 читает R5 successor для loopmod.rs и accept.py (instrument, авторизован E-0128); loops R1/R2/R3/R4 пропускают оба пути",
+  "tests/test_w18_clean_clone.py: константы checkout/blob обновлены на новый утверждённый HEAD"
+ ],
+ "success_criteria": {
+  "focused": "test_w03_lifecycle_review3.py 9/9 на Windows и POSIX",
+  "cascade": "test_w18_clean_clone.py 14/14 на новом HEAD",
+  "seals": "seal verify-all без проблем; lab validate «реестр связен»",
+  "regressions": "gates auto: секреты/утверждения/лаборатория без новых проблем"
+ },
+ "negative_controls": [
+  "изменение loopmod.rs или accept.py после печати carrier ломает successor-сверку (hash mismatch → RED)",
+  "изменение любого другого protected artifact не покрыто successor и остаётся RED",
+  "подмена authorized_successor.sha256 в R5 противоречит carrier baseline_sha256 → assert",
+  "снятие/повреждение sidecar carrier → method_seal.verify fail"
+ ],
+ "stopping_rules": [
+  "Не редактировать sealed prereg W03-LIFECYCLE-R1-REVIEW3* и W03-REVIEW3-SUCCESSOR-BASELINE-R1*/R2*/R3*/R4*.",
+  "Не считать carrier разрешением на новые изменения — только на зафиксированные hash.",
+  "N/A/unknown не считаются PASS; CI-PASS не подменяется локальным."
+ ],
+ "not_claimed": [
+  "полный CI-PASS",
+  "отсутствие будущих изменений core-rs/src/loopmod.rs или bin/accept.py",
+  "production-активация цитатной семантики за пределами заявленных контролей"
+ ],
+ "closed": false
+}
