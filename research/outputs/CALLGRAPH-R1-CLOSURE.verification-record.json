@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/CALLGRAPH-R1-CLOSURE.txt",
+ "claim": "C-0393",
+ "experiment": "E-0132",
+ "commit": "2efbace3d55bc3fbaddd89cbbc8ee30316ac7b91",
+ "generated_at": "2026-12-06T15:24:51Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.14.4",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0"
+ },
+ "controls": {
+  "claims_total": 385,
+  "prereg_total": 121,
+  "seals_total": 121,
+  "manifest_python": 112,
+  "manifest_rust": 4,
+  "experiments_registered": 132
+ },
+ "record_sha256": "sha256:d15839d36012e9c4042dc0eb7f2273cc823a15995ccc7088c98cd4809aaf9be2"
+}

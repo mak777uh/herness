@@ -1403,10 +1403,10 @@
    "title": "CALLGRAPH-R1: замыкание как достижимость — dev-крейт tools/callgraph (syn+visit, офлайн), JSON-граф из AST, sink-набор из clippy.toml, свойство «мимо посредника недостижимо», гейт «граф» в контуре A",
    "hypothesis": "Если замыкание инструментов на посредника проверять свойством достижимости на статическом графе вызовов из syn-AST (рёбра path/bare/method/macro-вызовов, sink-набор из disallowed clippy.toml, корни 7 tool-входов, удаление узлов admit.rs разрывает все root→sink пути), то in-tree обход через обёртку/трейт-метод становится видимым нарушением, а не чистой подстрокой; core-rs не меняется, регресс зелёный, гейт «граф» (контур A) краснеет на любом непоследованном пути.",
    "prereg": "lab/prereg/CALLGRAPH-R1.json",
-   "status": "open",
+   "status": "closed",
    "updated": "2026-12-06",
-   "note": "Открыт 06.12.2026: волна E №17, baseline 5ac044d (CI 47653745193 success). core-rs не меняется — successor не требуется (loopmod нетронут). Остаточные границы (макрос-тела, use-переименования, fn-указатели) — ADR-0067.",
-   "conclusion": ""
+   "note": "Закрыт 06.12.2026: candidate 2efbace (CI 47666303240 success), RED 3/6 по прогнозу (артефакт f5edf7fb), GREEN suite 6/6, прибор PASS 7 корней 0 нарушений, детерминизм bf46879a, gates auto 41/43 0 FAIL. Prereg v2 schema 2 (reseal 3d892c68; v1 98fc3408 без 5 полей схемы — раскрыто в closure). Остаточные границы — ADR-0067 и ГРАНИЦА closure-артефакта.",
+   "conclusion": "research/outputs/CALLGRAPH-R1-CLOSURE.txt"
   }
  ]
 }
