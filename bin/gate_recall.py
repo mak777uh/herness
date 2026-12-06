@@ -215,7 +215,8 @@ def inject_invented_premise(root: Path) -> list[str]:
 
 
 def inject_prose_drift(root: Path) -> list[str]:
-    # prose-drift: число-метрика в прозе разошлось с блоком numbers (VITRINA-R1, класс F-0094).
+    # doc-drift: число-метрика в прозе разошлось с блоком numbers (VITRINA-R1, класс F-0094;
+    # класс обязан существовать в реестре отказов lab/failures, иначе suite test_gate_recall красит сценарий).
     # Число обязано стоять ПЕРЕД словом «гейтов»: regex дрейфа прибора ловит «(\d+) гейт\w*».
     readme = root / "README.md"
     text = readme.read_text(encoding="utf-8")
@@ -272,7 +273,7 @@ SCENARIOS = [
      "gap_note": "бюджет цикла проверяется suite (test_loop_budget) на фиксированном "
                  "дереве, не гейтом на новых скриптах; гейта на новый while True в bin/ нет",
      "inject": inject_loop_design},
-    {"id": "GR-13", "class": "prose-drift", "must_catch": True, "expected": "витрина",
+    {"id": "GR-13", "class": "doc-drift", "must_catch": True, "expected": "витрина",
      "note": "число-метрика в прозе разошлось с блоком numbers",
      "inject": inject_prose_drift},
 ]
