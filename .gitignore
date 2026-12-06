@@ -48,6 +48,8 @@ core-rs/boot/
 core-rs/wasm-probe/target/
 core-rs/tls-cost/target/
 core-rs/tls-base/target/
+# E-0132 CALLGRAPH-R1: dev-крейт графа замыкания — артефакты сборки, не код
+tools/callgraph/target/
 
 # рабочий образ и его staging — данные, а не код
 share/
