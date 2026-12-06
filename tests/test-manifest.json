@@ -662,6 +662,12 @@
    "path": "tests/test_scan_coverage.py",
    "runner": "custom-main",
    "minimum_checks": 6
+  },
+  {
+   "id": "test_path_matrix.py",
+   "path": "tests/test_path_matrix.py",
+   "runner": "custom-main",
+   "minimum_checks": 6
   }
  ],
  "rust": [

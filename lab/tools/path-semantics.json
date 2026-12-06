@@ -1,0 +1,6 @@
+{
+ "symlink": "deny",
+ "symlink_why": "единая семантика путей (E-0123 PATH-MATRIX-R1): симлинк в аргументе любого инструмента — отказ; read/seal открывают через openat2 RESOLVE_BENEATH|NO_SYMLINKS как write, search/list проверяют компоненты (deny_symlink_arg) и честно считают пропущенные симлинк-записи. Это объявление — данные; механизм проверяет прибор bin/path_matrix.py. Объявление живёт здесь, а не в policy.json: policy.json побайтово заморожен genesis-событием реестра (lab/tools/registry.events.jsonl, policy_digest в событии 0), и изменение любого его байта ломает computed_state комнаты — открыто прогоном W18 06.12.2026 («genesis: policy_digest не совпадает с policy.json»)",
+ "experiment": "E-0123",
+ "date": "2026-12-06"
+}

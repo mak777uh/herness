@@ -1,0 +1,72 @@
+{
+ "id": "E-0124",
+ "title": "PATH-MATRIX-R1-BASELINE: sealed hash-carrier для разрешённого изменения core-rs/src/loopmod.rs (E-0123 PATH-MATRIX-R1)",
+ "date": "2026-12-06",
+ "baseline_commit": "4d8e25d6c71a1238cf695109ac305dc8d426511f",
+ "baseline_head": "4d8e25d6c71a1238cf695109ac305dc8d426511f",
+ "status": "open",
+ "schema": 2,
+ "question": "Как зафиксировать разрешённый новый baseline core-rs/src/loopmod.rs после E-0123 PATH-MATRIX-R1 (объявление symlink: deny, read_beneath/deny_symlink_arg, честный счёт пропусков, 8 тестов path_matrix_*), не переписывая sealed W03-LIFECYCLE-R1-REVIEW3 baseline_sha256?",
+ "hypothesis": "Отдельный sealed hash-carrier prereg с baseline_sha256[\"core-rs/src/loopmod.rs\"] = фактическому SHA-256 checkout-байтов даст W03 Review3 R09 точку successor-сверки, сохранив исходный sealed baseline нетронутым (по прецеденту E-0121/E-0122).",
+ "criterion": "PASS только если SHA-256 байтов core-rs/src/loopmod.rs в checkout равен 9182f0f6932058fb6b12227e0b3bfb2af554d90121327dd01165fd82da238bea, sealed W03 prereg/correction файлы не изменены и не перепечатаны, production-семантика lifecycle/приёмки не ослаблена, а W03 Review3 остаётся 9/9 после instrument-сверки successor R4 (E-0125). Любое расхождение хеша, печати или числа controls означает RED.",
+ "arms": [
+  "baseline 4d8e25d + worktree: W03 R09 даёт 8/9 — действующий loopmod.rs successor R3 (E-0122, d4b74070…) отличается от фактического 9182f0f6…",
+  "candidate: sealed carrier E-0124 несёт разрешённый hash; successor-correction E-0125 авторизует ровно core-rs/src/loopmod.rs",
+  "real integration: W03 Review3 9/9 Windows/POSIX, W18 на новом HEAD, seal verify-all, lab validate, gates auto"
+ ],
+ "sensitivity": "Разрешен ровно один successor — core-rs/src/loopmod.rs. Все остальные protected artifacts (bin/accept.py, W03 prereg/correction файлы, vector) обязаны совпадать с действующим baseline (accept.py — successor E-0112). Подмена hash, изменение другого protected file или снижение числа controls = RED.",
+ "unit_of_analysis": "один protected artifact core-rs/src/loopmod.rs после авторизованного изменения E-0123 PATH-MATRIX-R1",
+ "primary_metric": "W03 Review3 controls=9, failures=0; loopmod.rs sha256=9182f0f6…8bea; source_prereg_changed=0; threshold_changed=0",
+ "test": "python tests/test_w03_lifecycle_review3.py; python tests/test_w18_clean_clone.py; python bin/seal.py verify-all; python bin/hs.py gates --profile auto",
+ "stopping_rule": "Не переписывать и не перепечатывать sealed W03-LIFECYCLE-R1-REVIEW3*, W03-REVIEW3-SUCCESSOR-BASELINE-R1*/R2*/R3*, HSJ3-ACCEPT-BASELINE-R1* и их sidecar; не расширять successor allowlist; не ослаблять checks. При любом расхождении hash/seal/9-9/W18 остановить closure как RED.",
+ "predecessor": "E-0123 PATH-MATRIX-R1 изменил core-rs/src/loopmod.rs: read_beneath (openat2 O_RDONLY + RESOLVE_BENEATH|NO_SYMLINKS|NO_MAGICLINKS|NO_XDEV), read_refusal, deny_symlink_arg, tool_read_in/tool_seal_in на лексический ресурс + read_beneath, search/list deny_symlink_arg + честный счёт пропущенных симлинк-записей, 8 новых тестов path_matrix_*. W03 R09 защищает loopmod.rs по successor-базовой линии R3 (E-0122, d4b74070…); W18 пинит checkout и blob константами.",
+ "refs_search": {
+  "command": "python bin/hs.py refs search \"W03 successor baseline loopmod.rs authorized change path matrix\"",
+  "result": "NOT PROVIDED",
+  "exit_code": 2,
+  "detail": "справочника нет: refs sync (пусто ≠ успех)"
+ },
+ "baseline_sha256": {
+  "core-rs/src/loopmod.rs": "9182f0f6932058fb6b12227e0b3bfb2af554d90121327dd01165fd82da238bea"
+ },
+ "baseline_red": {
+  "date": "2026-12-06",
+  "status": "RED",
+  "run": "W03 R09 successor-сверка на worktree 4d8e25d+: loopmod.rs фактический 9182f0f6… ≠ действующий successor R3 d4b74070… (E-0122) — 8/9 до successor-correction E-0125"
+ },
+ "known_limits": [
+  "Хэш покрывает worktree-состояние core-rs/src/loopmod.rs на 2026-12-06 включая незакоммиченный E-0123; любое дальнейшее изменение loopmod.rs до коммита требует пересчёта и перепечатки carrier",
+  "Carrier не закрывает эксперимент и не меняет W03 criteria; он только фиксирует разрешённый baseline",
+  "Полный CI-PASS не заявляется (residual C-0358)"
+ ],
+ "implementation_scope": [
+  "lab/prereg/PATH-MATRIX-R1-BASELINE.json: этот carrier",
+  "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R4.json: successor-correction, ссылающийся на carrier",
+  "lab/registry.json: записи E-0124/E-0125",
+  "tests/test_w03_lifecycle_review3.py: R09 читает R4 successor для loopmod.rs (instrument, авторизован E-0125); loops R1/R2/R3 пропускают loopmod.rs",
+  "tests/test_w18_clean_clone.py: константы checkout/blob обновлены на новый утверждённый HEAD (по прецеденту E-0091 known_baseline_failures)"
+ ],
+ "success_criteria": {
+  "focused": "test_w03_lifecycle_review3.py 9/9 на Windows и POSIX",
+  "cascade": "test_w18_clean_clone.py 14/14 на новом HEAD",
+  "seals": "seal verify-all без проблем; lab validate «реестр связен»",
+  "regressions": "gates auto: секреты/утверждения/лаборатория без новых проблем"
+ },
+ "negative_controls": [
+  "изменение loopmod.rs после печати carrier ломает successor-сверку (hash mismatch → RED)",
+  "изменение любого другого protected artifact не покрыто successor и остаётся RED",
+  "подмена authorized_successor.sha256 в R4 противоречит carrier baseline_sha256 → assert",
+  "снятие/повреждение sidecar carrier → method_seal.verify fail"
+ ],
+ "stopping_rules": [
+  "Не редактировать sealed prereg W03-LIFECYCLE-R1-REVIEW3* и W03-REVIEW3-SUCCESSOR-BASELINE-R1*/R2*/R3*.",
+  "Не считать carrier разрешением на новые изменения loopmod.rs — только на зафиксированный hash.",
+  "N/A/unknown не считаются PASS; CI-PASS не подменяется локальным."
+ ],
+ "not_claimed": [
+  "полный CI-PASS",
+  "отсутствие будущих изменений core-rs/src/loopmod.rs",
+  "production-активация path-семантики за пределами заявленных контролей"
+ ],
+ "closed": false
+}

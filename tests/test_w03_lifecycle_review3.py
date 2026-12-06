@@ -223,6 +223,25 @@ def _():
     loopmod_hash = successor3["baseline_sha256"]["core-rs/src/loopmod.rs"]
     assert loopmod_hash == successor3_correction["authorized_successor"]["sha256"]
     for name, expected in successor3_correction["baseline_sha256"].items():
+        if name == "core-rs/src/loopmod.rs":
+            continue  # loopmod.rs авторизован новым successor R4 (E-0125) ниже
+        actual = repo_digest.repo_file_digest(ROOT / name)
+        assert actual == expected, (name, expected, actual)
+
+    # E-0125 разрешает successor только для core-rs/src/loopmod.rs и только из
+    # sealed E-0124. Исторический loopmod successor R3 (E-0122) заменён; accept.py
+    # successor E-0112 выше продолжает действовать без изменений.
+    successor4_correction_path = ROOT / "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R4.json"
+    successor4_correction = json.loads(successor4_correction_path.read_text(encoding="utf-8"))
+    successor4_path = ROOT / successor4_correction["authorized_successor"]["prereg"]
+    sealed, message = method_seal.verify(successor4_path)
+    assert sealed, message
+    sealed, message = method_seal.verify(successor4_correction_path)
+    assert sealed, message
+    successor4 = json.loads(successor4_path.read_text(encoding="utf-8"))
+    loopmod_hash = successor4["baseline_sha256"]["core-rs/src/loopmod.rs"]
+    assert loopmod_hash == successor4_correction["authorized_successor"]["sha256"]
+    for name, expected in successor4_correction["baseline_sha256"].items():
         actual = repo_digest.repo_file_digest(ROOT / name)
         assert actual == expected, (name, expected, actual)
 

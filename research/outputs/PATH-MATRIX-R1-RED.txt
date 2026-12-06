@@ -1,0 +1,76 @@
+PATH-MATRIX-R1 — RED-СВИДЕТЕЛЬСТВО (E-0123, baseline 4d8e25d)
+
+Дата: 06.12.2026. Prereg lab/prereg/PATH-MATRIX-R1.json запечатан ДО кода:
+sha256 f526446062afb9c232a866cae4bc0e6618daa051a00653edffd82f7ac04d893e
+(sidecar lab/prereg/PATH-MATRIX-R1.json.sha256). Прогноз зафиксирован в
+prereg до прогона: 8 path_matrix-тестов после внедрения, старые тесты не
+ломаются, кодов отказа 13 (срез новых не вводит: S6-семейство
+переиспользуется), на baseline suite 3/6 (3 зелёных — полный lib, интеграционный,
+rule_genesis 13 кодов: отрицательный контроль регресса и доказательство, что
+словарь не сдвинулся; 3 красных — слепота в новом измерении).
+
+ЧТО СДЕЛАНО
+Git-archive-снапшот baseline 4d8e25d (чистое дерево коммита),
+candidate-файлы tests/test_path_matrix.py и bin/path_matrix.py скопированы
+в снапшот, python3 tests/test_path_matrix.py — rc=1:
+- path_matrix-тестов на baseline 0 (кода нет) — красная;
+- полный lib-прогон и интеграционный: зелёные (старые тесты живы —
+  это отрицательный контроль: GREEN обязан их сохранить);
+- rule_genesis: 13 кодов, PASS — зелёная (срез не вводит новых кодов:
+  S6_CLOSURE_BREACH-семейство переиспользуется, прогноз «не сдвинулся»
+  подтверждён уже на baseline);
+- манифест тестов не знает suite — красная;
+- живой прибор path_matrix: нет объявления "symlink": "deny" в policy.json
+  (top-level отсутствует), нет read_beneath/deny_symlink_arg в loopmod.rs,
+  collect_files молча пропускает симлинки — красная.
+
+ВЫВОД SUITE (полный, без правок):
+--- BEGIN SUITE OUTPUT ---
+[FAIL] path_matrix-тестов 0/8, провалено 0 (rc=0)
+[ok] полный lib-прогон без провалов (rc=0, failed=0)
+[ok] интеграционный прогон без провалов (rc=0, failed=0)
+[ok] rule_genesis PASS с 13 кодами (rc=0)
+[FAIL] манифест знает suite (minimum_checks 6): False
+[FAIL] path_matrix-прибор PASS 72/72 (rc=1)
+итог: 3/6
+--- END SUITE OUTPUT ---
+
+РАЗВЕДКА BASELINE (recon 06.12, якоря код-ревью 04.12 подтверждены):
+- loopmod.rs:763-786 resolve_in: canonicalize(joined) СЛЕДУЕТ симлинкам,
+  затем starts_with(root) — симлинк внутрь канонизируется в обычный путь
+  корня, сам факт симлинка стирается из решения; наружу — S6;
+- :370-389 tool_seal_in и :1123-1189 tool_read_in читают через resolve_in +
+  metadata/File::open (TOCTOU-окно между resolve и open латентно,
+  process_spawn=false), симлинк-внутрь разрешён;
+- :1278-1352 write_beneath: openat2 O_WRONLY|O_CREAT|O_EXCL +
+  RESOLVE_BENEATH|NO_SYMLINKS|NO_MAGICLINKS|NO_XDEV — у write политика
+  другая: симлинк-внутрь отклонён (тест :3356+), отказ ELOOP →
+  «S6_CLOSURE_BREACH: симлинк запрещён» (write_refusal);
+- :491-541 collect_files: match entry.file_type() — `Ok(_) => {}` молча
+  пропускает симлинк-записи (lstat-тип: не dir, не file), скан их не
+  считает и не печатает;
+- :1044-1123 tool_list_in: file_type() без follow, но entry.metadata()
+  СЛЕДУЕТ целям для всех не-dir записей — симлинк-файл показан как файл
+  (размер цели), симлинк-каталог не виден как каталог, висячий симлинк
+  валит весь листинг отказом метаданных;
+- policy.json (lab/tools/policy.json): 23 правила, top-level объявления
+  symlink-семантики нет; словарь кодов (rule_genesis, 13) S6 знает, новых
+  нет; единая матрица «инструмент × класс пути» не существует ни прибором,
+  ни тестом.
+
+ИНЦИДЕНТЫ: нет — suite отработал на снапшоте с первого раза, все 6
+проверок дали предписанный исход (3/6, rc=1), Cargo-контур офлайн
+(CARGO_NET_OFFLINE, кэш крейтов), старые тесты зелёные как отрицательный
+контроль.
+
+ВЕРДИКТ: RED подтверждён — на baseline 4d8e25d семантика симлинков у
+инструментов расходится (read/seal разрешают симлинк-внутрь, write
+отказывает, search/list молча пропускают симлинк-записи, list следует
+целям), объявления symlink: deny нет, матрица 8×9 не измеряется никем;
+candidate-suite 3/6 rc=1.
+
+ГРАНИЦА: RED не утверждает ничего о будущем приборе (GREEN), о
+pass@1/живой серии (замороженные артефакты не пересчитываются) и о
+соседних срезах волны D (CLAIM-REPLAY №15). TOCTOU-окно read-side
+объявлено латентным (declaring, not alarm: process_spawn=false), а не
+закрытым этим RED.

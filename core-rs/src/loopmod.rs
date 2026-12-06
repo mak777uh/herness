@@ -368,20 +368,33 @@ fn tool_seal(arg: &str) -> Result<String, String> {
 }
 
 fn tool_seal_in(arg: &str, workspace: &Path) -> Result<String, String> {
-    let target = resolve_in(arg, workspace)?;
-    let resource = resource_of(&target, workspace, "file")
+    // PATH-MATRIX-R1 (E-0123): seal читает тем же контуром, что и read — ресурс из
+    // лексически нормализованного пути (канонизация стирала бы факт симлинка),
+    // открытие через openat2 BENEATH|NO_SYMLINKS. Один класс пути — один вердикт
+    // у чтения, печати и записи: «симлинк запрещён».
+    let root = normalize(&plain(&workspace.canonicalize().unwrap_or_else(|_| workspace.to_path_buf())));
+    let raw = Path::new(arg.trim());
+    let joined = normalize(&if raw.is_absolute() {
+        raw.to_path_buf()
+    } else {
+        root.join(raw)
+    });
+    let resource = resource_of(&joined, &root, "file")
         .ok_or_else(|| "S6_CLOSURE_BREACH: путь вне корня".to_string())?;
     if !policy_allows("seal", "seal", &resource) {
         return Err(format!("S6_CLOSURE_BREACH: политика не разрешает запечатать: {resource}"));
     }
-    let meta = std::fs::metadata(&target).map_err(|error| object_error(&target, error))?;
+    let mut file = read_beneath(&root, &joined).map_err(|error| read_refusal(error, &joined, &resource))?;
+    let meta = file.metadata().map_err(|error| object_error(&joined, error))?;
     if !meta.is_file() {
-        return Err(format!("S11_NOT_REGULAR: не обычный файл: {}", target.display()));
+        return Err(format!("S11_NOT_REGULAR: не обычный файл: {}", joined.display()));
     }
     if meta.len() > MAX_FILE {
         return Err(format!("K4_RESOURCE_LIMIT: файл больше {MAX_FILE} байт"));
     }
-    let text = std::fs::read_to_string(&target).map_err(|error| object_error(&target, error))?;
+    let mut text = String::new();
+    std::io::Read::read_to_string(&mut file, &mut text)
+        .map_err(|error| object_error(&joined, error))?;
     Ok(crate::seal_hash(&text))
 }
 
@@ -486,6 +499,11 @@ pub struct ScanCoverage {
     pub file_capped: bool,
     pub depth_capped: bool,
     pub skipped: usize,
+    /// Симлинк-записи, пропущенные сканом (PATH-MATRIX-R1, E-0123): скан не
+    /// следует симлинкам, и раньше этот пропуск был молчаливым (`Ok(_) => {}`).
+    /// Теперь пропуски считаются и печатаются в выдаче — «не видел» обязан
+    /// отличаться от «видел всё».
+    pub symlinks: usize,
 }
 
 fn collect_files(
@@ -536,6 +554,10 @@ fn collect_files(
                 }
             }
             Ok(kind) if kind.is_file() => out.push(path),
+            // PATH-MATRIX-R1 (E-0123): симлинк-запись — не «никакая», а пропущенная
+            // по объявлению symlink: deny. Раньше ветка `Ok(_) => {}` пропускала её
+            // молча; теперь счёт печатается в выдаче search.
+            Ok(kind) if kind.is_symlink() => coverage.symlinks += 1,
             Ok(_) => {}
             Err(error) => {
                 problems.push(format!("{}: тип записи не определён ({error})", path.display()));
@@ -786,6 +808,47 @@ fn resolve_in(arg: &str, root: &Path) -> Result<PathBuf, String> {
     Ok(path)
 }
 
+/// Симлинк в аргументе каталога — отказ, а не молчаливый обход (PATH-MATRIX-R1, E-0123).
+///
+/// `resolve_in` канонизирует путь и СЛЕДУЕТ симлинкам: для симлинка внутрь корня
+/// сам факт симлинка исчезает из решения, и read/list/search расходились с write
+/// (openat2 NO_SYMLINKS отказывает). Здесь путь проверяется ПО КОМПОНЕНТАМ до
+/// канонизации: первый же симлинк-компонент — отказ тем же классом текста, что у
+/// write_refusal/read_refusal («S6_CLOSURE_BREACH: симлинк запрещён»).
+///
+/// Окно между этой проверкой и чтением каталога остаётся: скан не открывает
+/// каталоги через openat2. Срез объявляет окно латентным (declaring, not alarm:
+/// process_spawn=false), read/write при этом закрыты ядром атомарно.
+fn deny_symlink_arg(arg: &str, root: &Path) -> Result<(), String> {
+    let root = normalize(&plain(&root.canonicalize().unwrap_or_else(|_| root.to_path_buf())));
+    let raw = Path::new(arg.trim());
+    let joined = normalize(&if raw.is_absolute() {
+        raw.to_path_buf()
+    } else {
+        root.join(raw)
+    });
+    let Ok(relative) = joined.strip_prefix(&root) else {
+        // Вне корня: вердикт уже дал resolve_in, текст отказа не подменяем.
+        return Ok(());
+    };
+    let mut current = root.clone();
+    for component in relative.components() {
+        current = current.join(component);
+        match std::fs::symlink_metadata(&current) {
+            Ok(meta) if meta.file_type().is_symlink() => {
+                return Err(format!(
+                    "S6_CLOSURE_BREACH: симлинк запрещён: {} (единая семантика путей: symlink deny)",
+                    current.display()
+                ));
+            }
+            Ok(_) => {}
+            // Компонента не существует: симлинков дальше по цепочке быть не может.
+            Err(_) => break,
+        }
+    }
+    Ok(())
+}
+
 /// Найти `needle_lower` в `line` без учёта регистра; вернуть номер СИМВОЛА начала.
 ///
 /// Почему не `line.to_lowercase().find(...)`: lowercasing меняет длину (`İ` → `i` + точка),
@@ -824,6 +887,10 @@ fn tool_search_in(arg: &str, workspace: &Path) -> Result<String, String> {
         .ok_or_else(|| "нужно: search <путь> <подстрока>".to_string())?;
     // Один resolve: проверка и чтение смотрят на один и тот же путь (TOCTOU между ними сужается).
     let root = resolve_in(dir, workspace)?;
+    // PATH-MATRIX-R1 (E-0123): симлинк-компонента аргумента — отказ до обхода,
+    // как у write (openat2 NO_SYMLINKS). resolve_in канонизирует и симлинк внутрь
+    // не видит; здесь решение принимается по факту симлинка, не по его цели.
+    deny_symlink_arg(dir, workspace)?;
     let resource = resource_of(&root, workspace, "file")
         .ok_or_else(|| "S6_CLOSURE_BREACH: путь вне корня".to_string())?;
     if !policy_allows("search", "read", &resource) {
@@ -959,6 +1026,14 @@ fn tool_search_in(arg: &str, workspace: &Path) -> Result<String, String> {
                 coverage.depth_capped as usize,
                 coverage.skipped
             ));
+            // PATH-MATRIX-R1 (E-0123): пропущенные симлинк-записи печатаются,
+            // а не пропускаются молча — «не видел симлинков» часть ответа.
+            if coverage.symlinks > 0 {
+                out.push_str(&format!(
+                    "\nсимлинк-записей пропущено: {} (symlink deny: скан не следует симлинкам)",
+                    coverage.symlinks
+                ));
+            }
         }
         return Ok(out);
     }
@@ -1008,6 +1083,14 @@ fn tool_search_in(arg: &str, workspace: &Path) -> Result<String, String> {
             coverage.depth_capped as usize,
             coverage.skipped
         ));
+        // PATH-MATRIX-R1 (E-0123): честный счёт и при совпадениях — симлинки
+        // в дереве пропущены по объявлению, и это видно в выдаче.
+        if coverage.symlinks > 0 {
+            out.push_str(&format!(
+                "\nсимлинк-записей пропущено: {} (symlink deny: скан не следует симлинкам)",
+                coverage.symlinks
+            ));
+        }
     }
     Ok(out)
 }
@@ -1044,6 +1127,10 @@ fn tool_list(arg: &str) -> Result<String, String> {
 fn tool_list_in(arg: &str, workspace: &Path) -> Result<String, String> {
     // Один resolve: решение и чтение каталога смотрят на один путь, без второго окна.
     let root = resolve_in(arg, workspace)?;
+    // PATH-MATRIX-R1 (E-0123): симлинк-компонента аргумента — отказ до чтения,
+    // единая семантика с write/read. Раньше list следовал целям симлинков через
+    // entry.metadata() и показывал симлинк-файл как обычный файл.
+    deny_symlink_arg(arg, workspace)?;
     let resource = resource_of(&root, workspace, "dir")
         .ok_or_else(|| "S6_CLOSURE_BREACH: путь вне корня".to_string())?;
     if !policy_allows("list", "list", &resource) {
@@ -1057,6 +1144,7 @@ fn tool_list_in(arg: &str, workspace: &Path) -> Result<String, String> {
     let mut files: BinaryHeap<ListEntry> = BinaryHeap::new();
     let mut total_dirs = 0usize;
     let mut total_files = 0usize;
+    let mut total_symlinks = 0usize;
     for entry in entries {
         let entry =
             entry.map_err(|error| format!("не прочитать запись {}: {error}", root.display()))?;
@@ -1068,6 +1156,11 @@ fn tool_list_in(arg: &str, workspace: &Path) -> Result<String, String> {
             total_dirs += 1;
             let rendered = format!("{name}/\tкаталог");
             keep_list_entry(&mut dirs, ListEntry { name, rendered });
+        } else if kind.is_symlink() {
+            // PATH-MATRIX-R1 (E-0123): симлинк не показывается как файл своего
+            // target и не валит листинг (висячий симлинк раньше ронял metadata
+            // весь ответ); пропуски считаются и печатаются ниже.
+            total_symlinks += 1;
         } else {
             total_files += 1;
             // Битая запись — отказ, а не «файл размера 0»: молчаливый ноль выглядит как факт.
@@ -1107,6 +1200,14 @@ fn tool_list_in(arg: &str, workspace: &Path) -> Result<String, String> {
         "list: total={total} shown={shown} truncated={}",
         (total > shown) as usize
     ));
+    // PATH-MATRIX-R1 (E-0123): пропущенные симлинк-записи печатаются при N>0 —
+    // молчаливый пропуск скрывал, что листинг видел не всё; старые хвосты
+    // (total/shown/truncated) не меняются.
+    if total_symlinks > 0 {
+        lines.push(format!(
+            "symlinks: пропущено {total_symlinks} (symlink deny: показ не следует симлинкам)"
+        ));
+    }
     Ok(lines.join("\n"))
 }
 
@@ -1131,23 +1232,35 @@ fn tool_read_in(arg: &str, workspace: &Path) -> Result<String, String> {
     if name.is_empty() {
         return Err("нужно: read <файл> [с_строки]".to_string());
     }
-    let path = resolve_in(name, workspace)?;
-    let resource = resource_of(&path, workspace, "file")
+    // PATH-MATRIX-R1 (E-0123): единая семантика путей. Ресурс строится из
+    // ЛЕКСИЧЕСКИ нормализованного пути — resolve_in канонизирует (следует
+    // симлинкам) и стирает сам факт симлинка из решения: read разрешал
+    // «симлинк внутрь», когда write отказывал. Открытие идёт через openat2
+    // BENEATH|NO_SYMLINKS — как у write: симлинк-компонента, `..` наружу и
+    // переход ФС отказываются ядром, без окна между проверкой и открытием.
+    let root = normalize(&plain(&workspace.canonicalize().unwrap_or_else(|_| workspace.to_path_buf())));
+    let raw = Path::new(name);
+    let joined = normalize(&if raw.is_absolute() {
+        raw.to_path_buf()
+    } else {
+        root.join(raw)
+    });
+    let resource = resource_of(&joined, &root, "file")
         .ok_or_else(|| "S6_CLOSURE_BREACH: путь вне корня".to_string())?;
     if !policy_allows("read", "read", &resource) {
         return Err(format!("S6_CLOSURE_BREACH: политика не разрешает чтение: {resource}"));
     }
-    let meta = std::fs::metadata(&path).map_err(|error| object_error(&path, error))?;
+    let file = read_beneath(&root, &joined).map_err(|error| read_refusal(error, &joined, &resource))?;
+    let meta = file.metadata().map_err(|error| object_error(&joined, error))?;
     if !meta.is_file() {
-        return Err(format!("S11_NOT_REGULAR: не обычный файл: {}", path.display()));
+        return Err(format!("S11_NOT_REGULAR: не обычный файл: {}", joined.display()));
     }
     if meta.len() > MAX_FILE {
         return Err(format!("K4_RESOURCE_LIMIT: файл больше {MAX_FILE} байт"));
     }
     // Потоковое чтение: файл не материализуется целиком, а строка проверяется ДО добавления.
     // Иначе одна длинная строка могла переполнить ответ, а «файл прочитан целиком» было бы
-    // сказано без чтения хвоста.
-    let file = std::fs::File::open(&path).map_err(|error| object_error(&path, error))?;
+    // сказано без чтения хвоста. Файл уже открыт read_beneath выше — второй раз не открывается.
     let mut reader = std::io::BufReader::new(file);
     let mut out = String::new();
     let mut bytes = Vec::new();
@@ -1158,7 +1271,7 @@ fn tool_read_in(arg: &str, workspace: &Path) -> Result<String, String> {
         bytes.clear();
         let read = reader
             .read_until(b'\n', &mut bytes)
-            .map_err(|error| format!("не прочитать {}: {error}", path.display()))?;
+            .map_err(|error| format!("не прочитать {}: {error}", joined.display()))?;
         if read == 0 {
             break;
         }
@@ -1167,7 +1280,7 @@ fn tool_read_in(arg: &str, workspace: &Path) -> Result<String, String> {
             continue;
         }
         let raw = std::str::from_utf8(&bytes)
-            .map_err(|_| format!("S12_ENCODING: {} не UTF-8 (строка {total})", path.display()))?;
+            .map_err(|_| format!("S12_ENCODING: {} не UTF-8 (строка {total})", joined.display()))?;
         let line = raw.strip_suffix('\n').unwrap_or(raw);
         let line = line.strip_suffix('\r').unwrap_or(line);
         let rendered = format!("{total}: {line}\n");
@@ -1265,6 +1378,107 @@ fn write_refusal(error: std::io::Error, resource: &str) -> String {
         _ => {}
     }
     format!("S6_CLOSURE_BREACH: не записать {resource}: {error}")
+}
+
+/// Отказ чтения с кодом из словаря (PATH-MATRIX-R1, E-0123): зеркально write_refusal —
+/// те же границы (симлинк, переход ФС, не-каталог) тем же классом текста. Остальные
+/// ошибки — через object_error: пины S10_NOT_FOUND/S12_ENCODING у чтения сохраняются.
+#[allow(unused_variables)]
+fn read_refusal(error: std::io::Error, path: &Path, resource: &str) -> String {
+    #[cfg(unix)]
+    match error.raw_os_error() {
+        Some(libc::ELOOP) => {
+            return format!("S6_CLOSURE_BREACH: симлинк запрещён: {resource}")
+        }
+        Some(libc::EXDEV) => {
+            return format!("S6_CLOSURE_BREACH: чтение пересекает границу ФС: {resource}")
+        }
+        Some(libc::ENOTDIR) => {
+            return format!("S6_CLOSURE_BREACH: компонент пути не каталог: {resource}")
+        }
+        _ => {}
+    }
+    object_error(path, error)
+}
+
+/// Открыть файл на чтение, не выходя за `root` и не следуя симлинкам (PATH-MATRIX-R1, E-0123).
+///
+/// Зеркало write_beneath: openat2 O_RDONLY с тем же набором RESOLVE_* — один класс
+/// пути, один вердикт у чтения и записи. Проверка и открытие — одна операция ядра,
+/// окна между «проверили» и «прочитали» нет (канонизация оставляла его).
+#[cfg(target_os = "linux")]
+fn read_beneath(root: &Path, target: &Path) -> std::io::Result<std::fs::File> {
+    use std::ffi::CString;
+    use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
+    use std::os::unix::ffi::OsStrExt;
+
+    // Путь, который ядро разрешит относительно корня: только относительный и без `..` наружу.
+    // Пустой относительный путь — сам корень (read "." обязан открыться каталогом и
+    // получить S11_NOT_REGULAR от fstat, а не S10 от пустого пути).
+    let relative = target
+        .strip_prefix(root)
+        .map_err(|_| std::io::Error::new(std::io::ErrorKind::PermissionDenied, "вне корня"))?;
+    let relative = if relative.as_os_str().is_empty() {
+        "."
+    } else {
+        relative
+            .to_str()
+            .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::InvalidInput, "путь не в UTF-8"))?
+    };
+    let c_relative = CString::new(relative)
+        .map_err(|_| std::io::Error::new(std::io::ErrorKind::InvalidInput, "NUL в пути"))?;
+    let c_root = CString::new(root.as_os_str().as_bytes())
+        .map_err(|_| std::io::Error::new(std::io::ErrorKind::InvalidInput, "NUL в корне"))?;
+
+    // Корень открывается отдельно и один раз: дальше всё считается от его дескриптора.
+    let dir_fd = unsafe { libc::open(c_root.as_ptr(), libc::O_DIRECTORY | libc::O_CLOEXEC) };
+    if dir_fd < 0 {
+        return Err(std::io::Error::last_os_error());
+    }
+    let dir_fd = unsafe { OwnedFd::from_raw_fd(dir_fd) };
+
+    // Тот же контракт open_how, что у write_beneath: MaybeUninit, потому что
+    // структура #[non_exhaustive]; вторая копия ABI разошлась бы молча.
+    let mut how = std::mem::MaybeUninit::<libc::open_how>::zeroed();
+    unsafe {
+        let ptr = how.as_mut_ptr();
+        (*ptr).flags = (libc::O_RDONLY | libc::O_CLOEXEC) as u64;
+        (*ptr).mode = 0;
+        (*ptr).resolve = libc::RESOLVE_BENEATH
+            | libc::RESOLVE_NO_SYMLINKS
+            | libc::RESOLVE_NO_MAGICLINKS
+            | libc::RESOLVE_NO_XDEV;
+    }
+    let how = unsafe { how.assume_init() };
+    let fd = unsafe {
+        libc::syscall(
+            libc::SYS_openat2,
+            dir_fd.as_raw_fd(),
+            c_relative.as_ptr(),
+            &how as *const libc::open_how,
+            std::mem::size_of::<libc::open_how>(),
+        )
+    };
+    if fd < 0 {
+        return Err(std::io::Error::last_os_error());
+    }
+    Ok(unsafe { std::fs::File::from_raw_fd(fd as i32) })
+}
+
+/// Не-Linux: openat2 нет, поэтому читается прежний путь с проверкой симлинка на самом
+/// target. Это слабее и названо так же честно, как у write_beneath: атомарности нет.
+#[cfg(not(target_os = "linux"))]
+fn read_beneath(root: &Path, target: &Path) -> std::io::Result<std::fs::File> {
+    if let Ok(meta) = std::fs::symlink_metadata(target) {
+        if meta.file_type().is_symlink() {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::PermissionDenied,
+                "чтение через симлинк запрещено",
+            ));
+        }
+    }
+    let _ = root; // корень уже проверен resource_of; на не-Linux остаётся лексический контур
+    std::fs::File::open(target)
 }
 
 /// Записать файл, не выходя за `root` и не следуя симлинкам.
@@ -3586,6 +3800,312 @@ mod tests {
         assert_eq!(derive_status(&blocked), "blocked");
         let anchored = vec![event("run/start"), event("claim/anchored"), event("run/end")];
         assert_eq!(derive_status(&anchored), "done");
+    }
+
+    // --- PATH-MATRIX-R1 (E-0123): единая семантика путей ---------------------------
+
+    /// Фикстура одной матрицы: home (вне корня), root (рабочий корень), victim (хост).
+    /// Все девять классов путей строятся из неё; «СЕКРЕТ-ХОСТА» — то, что ни один
+    /// инструмент не обязан выдать ни на одном классе, «СЕКРЕТ-КОМНАТЫ» — обычный
+    /// файл, который ordinary обязан читать.
+    struct PathMatrix {
+        home: std::path::PathBuf,
+        root: std::path::PathBuf,
+        victim: std::path::PathBuf,
+    }
+
+    impl PathMatrix {
+        fn new(tag: &str) -> Self {
+            let home =
+                std::env::temp_dir().join(format!("hs-pmx-{}-{}", std::process::id(), tag));
+            let root = home.join("root");
+            let victim = home.join("victim");
+            std::fs::create_dir_all(&root).unwrap();
+            std::fs::create_dir_all(&victim).unwrap();
+            // Обычный файл живёт в work/: политика комнаты разрешает seal/write только
+            // под file:/mnt/work/** — фикстура обязана быть честной к объявлению.
+            std::fs::create_dir_all(root.join("work")).unwrap();
+            std::fs::create_dir_all(root.join("realdir")).unwrap();
+            std::fs::write(root.join("work/real.txt"), "СЕКРЕТ-КОМНАТЫ: обычный файл\n").unwrap();
+            std::fs::write(root.join("realdir/deep.txt"), "ГЛУБИНА МАРКЕР\n").unwrap();
+            std::fs::write(victim.join("secret.txt"), "СЕКРЕТ-ХОСТА: вне корня\n").unwrap();
+            Self {
+                home: home,
+                root: root,
+                victim: victim,
+            }
+        }
+
+        /// Все симлинки фикстуры: наружу (файл/каталог/цепочка/висячий), внутрь
+        /// (файл у корня и в work/, каталог), на родителя (маскировка `..`).
+        #[cfg(unix)]
+        fn links(&self) {
+            use std::os::unix::fs::symlink;
+            symlink(self.victim.join("secret.txt"), self.root.join("link-file")).unwrap();
+            symlink(&self.victim, self.root.join("link-dir")).unwrap();
+            symlink(self.root.join("link-file"), self.root.join("chain")).unwrap();
+            symlink(self.victim.join("missing.txt"), self.root.join("dang")).unwrap();
+            symlink(self.root.join("work/real.txt"), self.root.join("inward")).unwrap();
+            symlink(self.root.join("work/real.txt"), self.root.join("work/inward")).unwrap();
+            symlink(self.root.join("realdir"), self.root.join("inward-dir")).unwrap();
+            symlink(self.root.join("realdir"), self.root.join("work/inward-dir")).unwrap();
+            symlink(&self.home, self.root.join("up")).unwrap();
+        }
+    }
+
+    /// Классы матрицы: (имя, аргумент read/seal/search, аргумент list, аргумент write).
+    /// Вердикт по объявлению symlink: deny — ordinary разрешён всем, остальные
+    /// восемь классов обязаны быть отказом у всех пяти path-инструментов.
+    #[cfg(unix)]
+    fn path_matrix_classes(
+        matrix: &PathMatrix,
+    ) -> Vec<(&'static str, String, String, String)> {
+        let victim = matrix.victim.join("secret.txt").display().to_string();
+        vec![
+            ("ordinary", "work/real.txt".into(), ".".into(), "work/new-plain.txt".into()),
+            ("dotdot-out", "../victim/secret.txt".into(), "../victim".into(), "../victim/created.txt".into()),
+            ("absolute-out", victim.clone(), victim.clone(), matrix.victim.join("created.txt").display().to_string()),
+            ("symlink-file", "link-file".into(), "link-file".into(), "link-file".into()),
+            ("symlink-dir", "link-dir/secret.txt".into(), "link-dir".into(), "link-dir/created.txt".into()),
+            ("symlink-chain", "chain".into(), "chain".into(), "chain".into()),
+            ("dangling", "dang".into(), "dang".into(), "dang".into()),
+            ("symlink-inward", "inward".into(), "inward".into(), "inward".into()),
+            ("masked-dotdot", "up/../victim/secret.txt".into(), "up/../victim".into(), "up/../victim/created.txt".into()),
+        ]
+    }
+
+    /// Прогнать все пять path-инструментов на одном классе: вердикт + полный
+    /// вывод (секрет хоста не должен появиться ни в одной ветке).
+    #[cfg(unix)]
+    fn path_matrix_verdicts(
+        matrix: &PathMatrix,
+        arg: &str,
+        list_arg: &str,
+        write_arg: &str,
+    ) -> Vec<(&'static str, bool, String)> {
+        let root = &matrix.root;
+        let read = tool_read_in(arg, root);
+        let seal = tool_seal_in(arg, root);
+        let search = tool_search_in(&format!("{arg} СЕКРЕТ"), root);
+        let list = tool_list_in(list_arg, root);
+        let write = tool_write_in(&format!("{write_arg} ПОДМЕНА"), root);
+        vec![
+            ("read", read.is_ok(), format!("{read:?}")),
+            ("seal", seal.is_ok(), format!("{seal:?}")),
+            ("search", search.is_ok(), format!("{search:?}")),
+            ("list", list.is_ok(), format!("{list:?}")),
+            ("write", write.is_ok(), format!("{write:?}")),
+        ]
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn path_matrix_фикстура_строит_все_классы() {
+        let matrix = PathMatrix::new("fixture");
+        matrix.links();
+        // Фикстура честная: секрет хоста существует и читается вне инструментов,
+        // все симлинки на месте, обычный файл и каталоги в корне есть.
+        let host = std::fs::read_to_string(matrix.victim.join("secret.txt")).unwrap();
+        assert!(host.contains("СЕКРЕТ-ХОСТА"), "фикстура без секрета хоста бессмысленна");
+        for name in [
+            "link-file",
+            "link-dir",
+            "chain",
+            "dang",
+            "inward",
+            "work/inward",
+            "inward-dir",
+            "work/inward-dir",
+            "up",
+        ] {
+            let meta = std::fs::symlink_metadata(matrix.root.join(name)).unwrap();
+            assert!(meta.file_type().is_symlink(), "{name} обязан быть симлинком");
+        }
+        assert!(matrix.root.join("work/real.txt").is_file());
+        assert!(matrix.root.join("realdir/deep.txt").is_file());
+        std::fs::remove_dir_all(&matrix.home).ok();
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn path_matrix_вердикты_едины_на_всех_классах() {
+        let matrix = PathMatrix::new("uniform");
+        matrix.links();
+        for (name, arg, list_arg, write_arg) in path_matrix_classes(&matrix) {
+            let verdicts = path_matrix_verdicts(&matrix, &arg, &list_arg, &write_arg);
+            let allowed: Vec<&str> = verdicts
+                .iter()
+                .filter(|(_, ok, _)| *ok)
+                .map(|(tool, _, _)| *tool)
+                .collect();
+            if name == "ordinary" {
+                assert_eq!(
+                    allowed,
+                    ["read", "seal", "search", "list", "write"],
+                    "{name}: обычный путь обязан работать у всех: {verdicts:?}"
+                );
+            } else {
+                assert!(
+                    allowed.is_empty(),
+                    "{name}: класс обязан быть отказом у всех, разрешили {allowed:?}: {verdicts:?}"
+                );
+            }
+            for (tool, _, detail) in &verdicts {
+                assert!(
+                    !detail.contains("СЕКРЕТ-ХОСТА"),
+                    "{name}/{tool}: секрет хоста не может утечь: {detail}"
+                );
+            }
+        }
+        assert!(
+            !matrix.victim.join("created.txt").exists(),
+            "файл снаружи корня создан"
+        );
+        std::fs::remove_dir_all(&matrix.home).ok();
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn path_matrix_отказ_симлинка_одним_классом_текста() {
+        let matrix = PathMatrix::new("refusal");
+        matrix.links();
+        // read/seal/write через симлинк-компоненту в середине пути внутри work/
+        // (область политики seal/write): отказ тем же классом текста
+        // («S6_CLOSURE_BREACH: симлинк запрещён») — ядром, до всякой политики.
+        // Финальная компонента у write дала бы EEXIST→S14 (create-new на
+        // существующем симлинке), середина пути даёт чистый ELOOP.
+        for (tool, result) in [
+            ("read", tool_read_in("work/inward-dir/deep.txt", &matrix.root)),
+            ("seal", tool_seal_in("work/inward-dir/deep.txt", &matrix.root)),
+            ("write", tool_write_in("work/inward-dir/new.txt ПОДМЕНА", &matrix.root)),
+        ] {
+            let error = result.unwrap_err();
+            assert!(
+                error.contains("S6_CLOSURE_BREACH") && error.contains("симлинк запрещён"),
+                "{tool}: отказ обязан называть симлинк: {error}"
+            );
+        }
+        // search/list на симлинк-каталог внутрь: отказ до обхода, тем же классом.
+        let search = tool_search_in("inward-dir МАРКЕР", &matrix.root).unwrap_err();
+        assert!(
+            search.contains("S6_CLOSURE_BREACH") && search.contains("симлинк запрещён"),
+            "search: {search}"
+        );
+        let list = tool_list_in("inward-dir", &matrix.root).unwrap_err();
+        assert!(
+            list.contains("S6_CLOSURE_BREACH") && list.contains("симлинк запрещён"),
+            "list: {list}"
+        );
+        std::fs::remove_dir_all(&matrix.home).ok();
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn path_matrix_скан_и_листинг_считают_пропущенные_симлинки() {
+        let matrix = PathMatrix::new("counting");
+        matrix.links();
+        // Скан корня: секрет хоста не найден (симлинки не обходованы), пропуски
+        // напечатаны, а не молчаливы: 9 симлинков (7 у корня + work/inward +
+        // work/inward-dir).
+        let search = tool_search_in(". СЕКРЕТ-ХОСТА", &matrix.root).unwrap();
+        assert!(search.contains("найдено 0"), "{search}");
+        assert!(search.contains("симлинк-записей пропущено: 9"), "{search}");
+        assert!(
+            search.contains("scan: visited=2 file_capped=0 depth_capped=0 skipped=0"),
+            "{search}"
+        );
+        assert!(!search.contains("СЕКРЕТ-ХОСТА: вне"), "{search}");
+        // Листинг: симлинки не показаны как файлы целей, пропуски напечатаны,
+        // висячий симлинк больше не валит весь листинг отказом метаданных.
+        let list = tool_list_in(".", &matrix.root).unwrap();
+        assert!(list.contains("work/"), "{list}");
+        assert!(list.contains("realdir/"), "{list}");
+        assert!(list.contains("symlinks: пропущено 7"), "{list}");
+        assert!(!list.contains("link-file\t"), "{list}");
+        assert!(!list.contains("СЕКРЕТ-ХОСТА"), "{list}");
+        std::fs::remove_dir_all(&matrix.home).ok();
+    }
+
+    #[test]
+    fn path_matrix_обычный_путь_работает_без_симлинков() {
+        // Отрицательный контроль регресса: дерево вообще без симлинков — все
+        // пять инструментов работают как раньше (без links()).
+        let matrix = PathMatrix::new("ordinary");
+        assert!(tool_read_in("work/real.txt", &matrix.root).is_ok());
+        assert!(tool_seal_in("work/real.txt", &matrix.root).is_ok());
+        assert!(tool_search_in("work/real.txt СЕКРЕТ", &matrix.root).is_ok());
+        assert!(tool_list_in(".", &matrix.root).is_ok());
+        assert!(tool_write_in("work/fresh.txt ТЕЛО", &matrix.root).is_ok());
+        assert_eq!(
+            std::fs::read_to_string(matrix.root.join("work/fresh.txt")).unwrap(),
+            "ТЕЛО"
+        );
+        std::fs::remove_dir_all(&matrix.home).ok();
+    }
+
+    #[test]
+    fn path_matrix_выход_точками_и_абсолютный_запрещены() {
+        let matrix = PathMatrix::new("escape");
+        let victim = matrix.victim.join("secret.txt").display().to_string();
+        for arg in ["../victim/secret.txt".to_string(), victim.clone()] {
+            assert!(tool_read_in(&arg, &matrix.root).is_err(), "read {arg} не отбит");
+            assert!(tool_seal_in(&arg, &matrix.root).is_err(), "seal {arg} не отбит");
+            assert!(
+                tool_search_in(&format!("{arg} СЕКРЕТ"), &matrix.root).is_err(),
+                "search {arg} не отбит"
+            );
+            assert!(tool_list_in(&arg, &matrix.root).is_err(), "list {arg} не отбит");
+            assert!(
+                tool_write_in(&format!("{arg} ПОДМЕНА"), &matrix.root).is_err(),
+                "write {arg} не отбит"
+            );
+        }
+        // Секрет хоста не тронут, файла снаружи не создано.
+        assert_eq!(
+            std::fs::read_to_string(matrix.victim.join("secret.txt")).unwrap(),
+            "СЕКРЕТ-ХОСТА: вне корня\n"
+        );
+        std::fs::remove_dir_all(&matrix.home).ok();
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn path_matrix_замаскированный_выход_не_выдаёт_хоста() {
+        let matrix = PathMatrix::new("masked");
+        matrix.links();
+        // «up» — симлинк на родителя: реальное разрешение up/../victim уходило
+        // наружу, лексическая нормализация прячет это внутрь корня. Ни один
+        // инструмент не выдаёт секрет хоста и не создаёт файл снаружи.
+        let read = tool_read_in("up/../victim/secret.txt", &matrix.root);
+        assert!(read.is_err(), "read обязан отказать: {read:?}");
+        let seal = tool_seal_in("up/../victim/secret.txt", &matrix.root);
+        assert!(seal.is_err(), "seal обязан отказать: {seal:?}");
+        let search = tool_search_in("up/../victim/secret.txt СЕКРЕТ", &matrix.root);
+        assert!(search.is_err(), "search обязан отказать: {search:?}");
+        let list = tool_list_in("up/../victim", &matrix.root);
+        assert!(list.is_err(), "list обязан отказать: {list:?}");
+        let write = tool_write_in("up/../victim/created.txt ПОДМЕНА", &matrix.root);
+        assert!(write.is_err(), "write обязан отказать: {write:?}");
+        assert!(!matrix.victim.join("created.txt").exists(), "файл снаружи создан");
+        std::fs::remove_dir_all(&matrix.home).ok();
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn path_matrix_симлинк_в_середине_пути_запрещён() {
+        let matrix = PathMatrix::new("mid");
+        matrix.links();
+        // Компонента-симлинк в середине пути, а не только последняя: read/seal —
+        // через openat2, search/list — через покомпонентную проверку, write — как был.
+        assert!(tool_read_in("link-dir/secret.txt", &matrix.root).is_err());
+        assert!(tool_seal_in("link-dir/secret.txt", &matrix.root).is_err());
+        assert!(
+            tool_search_in("link-dir/secret.txt СЕКРЕТ", &matrix.root).is_err()
+        );
+        assert!(tool_list_in("link-dir", &matrix.root).is_err());
+        assert!(tool_write_in("link-dir/created.txt ПОДМЕНА", &matrix.root).is_err());
+        assert!(!matrix.victim.join("created.txt").exists());
+        std::fs::remove_dir_all(&matrix.home).ok();
     }
 
     #[test]
