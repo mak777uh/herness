@@ -34,8 +34,14 @@ def main(argv: list[str] | None = None) -> int:
     checks: list[tuple[str, bool]] = []
 
     source = RUST.read_text(encoding="utf-8")
-    checks.append(("Rust встраивает policy.json", INCLUDE in source))
-    checks.append(("в Rust нет ручной копии POLICY", "pub const POLICY" not in source))
+    # ADMIT-R1 (E-0129): policy.json встраивает посредник admit.rs; loopmod ходит
+    # через admit(); POLICY_DIGEST (маркер build.rs) — не копия политики.
+    carrier = (ROOT / "core-rs" / "src" / "admit.rs").read_text(encoding="utf-8")
+    import re as _re
+    checks.append(("Rust встраивает policy.json", INCLUDE in carrier))
+    checks.append(("в Rust нет ручной копии POLICY",
+                   not _re.search(r"pub\s+const\s+POLICY\b", source)
+                   and not _re.search(r"pub\s+const\s+POLICY\b", carrier)))
 
     data = json.loads(args.policy.read_text(encoding="utf-8"))
     rules = list(data["rules"])

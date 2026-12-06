@@ -2,8 +2,8 @@
 """policy_hygiene — учёт асимметрий политики (E-0115 POLICY-HYGIENE-R1).
 
 Согласованность политики с production-поверхностью не проверял никем:
-правила, чья пара (tool, action) не запрашивается policy_allows вне
-assert-строк, инструменты, диспетчеризуемые run_tool_g, но отсутствующие
+правила, чья пара (tool, action) не запрашивается production-кодом
+(policy_allows или посредник admit, ADMIT-R1) вне assert-строк, инструменты, диспетчеризуемые run_tool_g, но отсутствующие
 в реестре, и инструменты, известные KNOWN_TOOLS и реестру, но не входящие
 в диспетчер loopmod-цикла, — невидимы. Recon 05.12 (baseline db6f0ba):
 12 правил из 23 не запрашиваются production-кодом, net вне реестра,
@@ -14,7 +14,8 @@ lab/policy-hygiene.jsonl; каждая строка обязана соотве�
 находке.
 
 Источники (единственные, без второй копии списков):
-  - core-rs/src/loopmod.rs: production call-сайты policy_allows("…", "…")
+  - core-rs/src/loopmod.rs: production call-сайты policy_allows(“…”)
+    и посредника admit(“tool”, “action”, …) (ADMIT-R1: допуски идут через посредника)
     вне assert-строк; руки match name диспетчера run_tool_g; KNOWN_TOOLS;
   - lab/tools/registry.state.json: инструменты реестра;
   - lab/tools/policy.json: правила и делегирование.
@@ -49,6 +50,9 @@ KINDS = ("rule_not_queried", "tool_outside_registry", "registry_tool_uncovered",
          "tool_not_dispatched", "rule_tool_unknown", "delegation_unknown")
 
 CALL_RE = re.compile(r'policy_allows\(\s*"([^"]+)"\s*,\s*"([^"]+)"')
+# ADMIT-R1 (E-0129): допуск идёт через посредника admit("tool", "action", …) —
+# это и есть production-запрос пары правил политики.
+ADMIT_RE = re.compile(r'\badmit\(\s*"([^"]+)"\s*,\s*"([^"]+)"')
 ARM_RE = re.compile(r'^\s*"(\w+)"\s*=>\s*tool_\w+\(')
 KNOWN_RE = re.compile(r'pub\s+const\s+KNOWN_TOOLS[^=]*=\s*\[(.*?)\]', re.S)
 
@@ -65,6 +69,8 @@ def scan_loopmod(text: str) -> tuple[set[tuple[str, str]], set[str], set[str]]:
     for line in text.splitlines():
         if not line.lstrip().startswith("assert"):
             for match in CALL_RE.finditer(line):
+                queried.add((match.group(1), match.group(2)))
+            for match in ADMIT_RE.finditer(line):
                 queried.add((match.group(1), match.group(2)))
         arm = ARM_RE.match(line)
         if arm:

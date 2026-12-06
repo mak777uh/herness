@@ -1,0 +1,17 @@
+ADMIT-R1 RED (E-0129): предписанный исход на baseline b9425da6d427f898af63247f514d38382736aa1f (прогон v2, канонический)
+дата: 2026-12-06; прибор: bin/admit_allowlist.py; suite: tests/test_admit.py (custom-main, 6, v2)
+v1 -> v2: clippy-шаг без -D warnings; deny-уровень наших линтов задаётся [lints] Cargo.toml;
+v1 с -D warnings красил baseline за чужие предупреждения (rc_clippy=101), не за посредника.
+ожидание: красные 1 (admit_r1 0 тестов), 5 (манифест), 6 (прибор fail-closed: нет admit.rs, нет allowlist-данных);
+зелёные: 2 (полный lib), 3 (--tests), 4 (rule_genesis 13), clippy baseline rc=0 (на baseline нет clippy.toml/[lints]).
+итог 3/6, rc=1. Прогон v1 зафиксирован в этом артефакте ниже: 3/6 при rc_clippy=101.
+== ВЫВОД SUITE v2 (git archive b9425da6d427f898af63247f514d38382736aa1f + кандидатная инструментация v2) ==
+[FAIL] admit_r1-тестов 0/8, провалено 0 (rc=0)
+[ok] полный lib-прогон без провалов (rc=0, failed=0)
+[ok] интеграционный прогон без провалов (rc=0, failed=0)
+[ok] rule_genesis PASS с 13 кодами (rc=0)
+[FAIL] манифест знает suite (minimum_checks 6): False
+[FAIL] прибор посредника PASS + clippy без deny-предупреждений (rc_instr=1, rc_clippy=0)
+итог: 3/6
+== CLIPPY BASELINE (сводка) ==
+rc=0 warnings=23 errors=0 (на baseline нет clippy.toml и [lints]: линтов посредника нет)

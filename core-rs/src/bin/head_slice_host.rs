@@ -7,6 +7,8 @@
 //! с маркером `HEAD-SLICE-R1`.
 //! В гостевом режиме после job бинарь выключает машину (`reboot(RB_POWER_OFF)`);
 //! сеть/диск/host mounts не нужны и не запрашиваются.
+#![allow(unsafe_code, clippy::disallowed_methods, clippy::disallowed_types)]
+// ADMIT-R1 (E-0129): allow-зона — host-утилита head-среза (занумерована в lab/tools/admit-allowlist.json).
 
 use std::collections::BTreeMap;
 use std::io::{Read, Seek, SeekFrom, Write};

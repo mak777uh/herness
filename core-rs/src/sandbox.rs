@@ -10,6 +10,8 @@
 //!
 //! Чего это правило НЕ делает: не мешает использовать уже открытые дескрипторы, переданные
 //! процессу, и не запрещает `socketpair`. Это следующий слой (и он должен проверяться отдельно).
+#![allow(unsafe_code, clippy::disallowed_methods, clippy::disallowed_types)]
+// ADMIT-R1 (E-0129): allow-зона — диагностика сокетов netprobe (unsafe-пробы) (занумерована в lab/tools/admit-allowlist.json).
 
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 mod platform {

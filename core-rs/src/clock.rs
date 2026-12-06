@@ -1,5 +1,7 @@
 //! Время: на Linux — монотонные секунды с загрузки ядра, на хосте — секунды с запуска процесса.
 //! Нужно, чтобы один и тот же код собирался и проверялся и в нашей системе, и на Windows.
+#![allow(unsafe_code, clippy::disallowed_methods, clippy::disallowed_types)]
+// ADMIT-R1 (E-0129): allow-зона (занумерована в lab/tools/admit-allowlist.json).
 
 use std::sync::OnceLock;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};

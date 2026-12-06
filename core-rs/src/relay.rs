@@ -6,6 +6,8 @@
 //!
 //! Что этот режим НЕ делает: не проверяет, кто пришёл, не ограничивает объём, не умеет
 //! нескольких соединений. Он обслуживает один канал к мосту и запускается только из `guestfwd`.
+#![allow(unsafe_code, clippy::disallowed_methods, clippy::disallowed_types)]
+// ADMIT-R1 (E-0129): allow-зона — транспорт событий хосту (занумерована в lab/tools/admit-allowlist.json).
 
 use std::io::{Read, Write};
 use std::net::TcpStream;

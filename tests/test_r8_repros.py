@@ -18,6 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LOOP = ROOT / "core-rs" / "src" / "loopmod.rs"
+ADMIT = ROOT / "core-rs" / "src" / "admit.rs"
 POLICY_JSON = ROOT / "lab" / "tools" / "policy.json"
 SCHEMA = ROOT / "lab" / "tools" / "tool-card-v1.schema.json"
 CARD = ROOT / "lab" / "tools" / "cards" / "head.json"
@@ -38,12 +39,17 @@ def source() -> str:
     return LOOP.read_text(encoding="utf-8")
 
 
-def body(src: str, name: str) -> str:
+def admit_source() -> str:
+    """Переносчик политики (ADMIT-R1, E-0129): движок и обёртки живут в admit.rs."""
+    return ADMIT.read_text(encoding="utf-8")
+
+
+def body(src: str, name: str, where: str = "loopmod.rs") -> str:
     """Тело одной top-level функции: от `fn name` до следующей top-level строки."""
     start = src.find(f"fn {name}(")
     if start < 0:
         start = src.find(f"fn {name}<")
-    assert start >= 0, f"в loopmod.rs нет функции {name}"
+    assert start >= 0, f"в {where} нет функции {name}"
     rest = src[start + 1:]
     stops = [m.start() for m in re.finditer(r"(?m)^(?:pub )?(?:fn|const|impl|enum|struct|#\[cfg)", rest)]
     end = start + 1 + stops[0] if stops else len(src)
@@ -61,10 +67,13 @@ def policy_rules() -> list[dict]:
 
 @check("REPRO-POLICY-COUNT")
 def policy_count() -> str:
-    src = source()
+    # ADMIT-R1 (E-0129): policy.json встраивает посредник admit.rs; loopmod ходит
+    # через admit(); pub const POLICY_DIGEST (маркер build.rs) — не копия политики.
+    src = admit_source()
     assert 'include_str!("../../lab/tools/policy.json")' in src, \
         "Rust не встраивает policy.json через include_str!"
-    assert "pub const POLICY" not in src, "в Rust осталась ручная копия POLICY — два источника"
+    assert not re.search(r"pub\s+const\s+POLICY\b", src), \
+        "в Rust осталась ручная копия POLICY — два источника"
     assert not re.search(r'Rule\s*\{\s*tool:\s*"', src), \
         "в Rust есть литеральные Rule { tool: \"...\" } — ручная копия политики"
     rules = policy_rules()
@@ -76,7 +85,7 @@ def policy_count() -> str:
 
 @check("REPRO-POLICY-BANG")
 def policy_bang() -> str:
-    fn = body(source(), "resource_matches")
+    fn = body(admit_source(), "resource_matches", where="admit.rs")
     assert "strip_prefix('!')" in fn or 'strip_prefix("!")' in fn, \
         "resource_matches не понимает `!` (дополнение): file:!/mnt/** и net:!10.0.2.2:8790 не работают"
     return "`!` реализован"
@@ -92,7 +101,7 @@ def resolve_read() -> str:
 
 @check("REPRO-WRITE-TRUNC")
 def write_trunc() -> str:
-    fn = code_only(body(source(), "write_beneath"))
+    fn = code_only(body(admit_source(), "write_beneath", where="admit.rs"))
     assert "O_TRUNC" not in fn, "write_beneath использует O_TRUNC: существующий файл перезаписывается"
     assert "O_EXCL" in fn, "write_beneath не использует O_EXCL: create-new не обеспечен"
     return "create-new через O_EXCL"
@@ -100,7 +109,7 @@ def write_trunc() -> str:
 
 @check("REPRO-WRITE-XDEV")
 def write_xdev() -> str:
-    fn = code_only(body(source(), "write_beneath"))
+    fn = code_only(body(admit_source(), "write_beneath", where="admit.rs"))
     assert "RESOLVE_NO_XDEV" in fn, "write_beneath не запрещает переход на другую ФС"
     assert "RESOLVE_NO_MAGICLINKS" in fn, "write_beneath не запрещает magic links"
     return "NO_XDEV и NO_MAGICLINKS стоят"

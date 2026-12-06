@@ -1,4 +1,6 @@
 //! Сверка с замороженными векторами эталонной реализации на Python.
+#![allow(unsafe_code, clippy::disallowed_methods, clippy::disallowed_types)]
+// ADMIT-R1 (E-0129): фикстуры интеграционных тестов — прибор судит не-тестовый код.
 
 use serde_json::Value;
 use std::fs;

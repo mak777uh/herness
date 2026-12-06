@@ -3,6 +3,8 @@
 //! `canonical` читает JSON из stdin и печатает hex канонических байтов.
 //! `verify` проверяет manifest/sig/anchor и печатает JSON с полями допуска.
 //! Любая ошибка — код 2 и `K11_...` в stderr; успех — код 0.
+#![allow(unsafe_code, clippy::disallowed_methods, clippy::disallowed_types)]
+// ADMIT-R1 (E-0129): allow-зона — host-утилита проверки канонизации (занумерована в lab/tools/admit-allowlist.json).
 
 use std::io::Read;
 use std::path::Path;

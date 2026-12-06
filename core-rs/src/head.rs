@@ -20,6 +20,8 @@
 //! Верхняя граница `MAX_HASH_BYTES` не даёт превратить сверку в неограниченное
 //! чтение: файл больше границы отвергается K4, а не читается частично.
 //! Целостность комнаты по-прежнему должна обеспечиваться снаружи head.
+#![allow(unsafe_code, clippy::disallowed_methods, clippy::disallowed_types)]
+// ADMIT-R1 (E-0129): allow-зона — свой admission-контур HEAD-SLICE-R1 (VerifiedAdmission, вне политики loopmod) (занумерована в lab/tools/admit-allowlist.json).
 
 use std::collections::BTreeMap;
 use std::fmt;

@@ -1,0 +1,70 @@
+{
+ "id": "E-0131",
+ "title": "W03-REVIEW3-SUCCESSOR-BASELINE-R6: sealed successor для разрешённого изменения core-rs/src/loopmod.rs",
+ "date": "2026-12-06",
+ "baseline_commit": "b9425da6d427f898af63247f514d38382736aa1f",
+ "baseline_head": "b9425da6d427f898af63247f514d38382736aa1f",
+ "status": "open",
+ "schema": 2,
+ "question": "Как сохранить исторический W03 R09 и допустить только уже запечатанный successor hash core-rs/src/loopmod.rs из E-0130, не объявляя прежний baseline неизменным и не ослабляя остальные controls?",
+ "hypothesis": "R09, читающий sealed E-0131 successor для core-rs/src/loopmod.rs по образцу E-0091/E-0112/E-0122/E-0125/E-0128, сохранит 9/9 controls: все прежние protected artifacts проверяются по исходному baseline, loopmod.rs — по sealed carrier hash E-0130, bin/accept.py — по действующему R5 (E-0128), чей hash не менялся.",
+ "criterion": "PASS только если W03 Review3 остаётся 9/9 на Windows и POSIX; R09 проверяет все прежние protected artifacts по исходному baseline, для loopmod.rs требует байт-в-байт hash из sealed E-0130 baseline_sha256, для bin/accept.py — hash R5 (E-0128). Исходные E-0070/E-0072/E-0090/E-0091/E-0111/E-0121/E-0122/E-0124/E-0127 prereg, их sidecar, corpus, thresholds и production Python не меняются. Любая подмена successor hash, повреждение seal, изменение другого protected file или снижение числа controls означает RED.",
+ "arms": [
+  "baseline b9425da + worktree: W03 R09 даёт 8/9, потому что действующий successor hash loopmod.rs (R5/E-0128, 17a0c0f0…) отличается от фактического 63ead296…",
+  "candidate: R09 читает sealed E-0131 successor для loopmod.rs; остальные protected hashes остаются исходными; accept.py остаётся по R5",
+  "real integration: W03 9/9 Windows/POSIX, W18 на новом HEAD, ordinary gates и чистый disposable selftest"
+ ],
+ "sensitivity": "Ровно 9 controls сохраняются. R09 обязан проверить seal и hash carrier E-0130 и этого prereg, исходные hash E-0070/E-0072, все прежние successor-цепочки (E-0091/E-0112/E-0122/E-0125/E-0128) и все protected files; новый разрешённый successor — core-rs/src/loopmod.rs (замена R5/E-0128 для этого пути; accept.py successor R5 продолжает действовать без изменений). Балансированные lifecycle fixtures и acceptance-bypass метаконтроль не меняются.",
+ "unit_of_analysis": "один W03 Review3 hash-integrity control R09 после разрешённого successor commit для loopmod.rs",
+ "primary_metric": "W03 Review3 controls=9, failures=0, platform_na=0, source_prereg_changed=0, production_python_changed=0",
+ "test": "python tests/test_w03_lifecycle_review3.py на Windows и POSIX; python tests/test_w18_clean_clone.py; python bin/seal.py verify-all; python bin/hs.py gates --profile auto",
+ "stopping_rule": "Не переписывать sealed E-0070/E-0072/E-0090/E-0091/E-0111/E-0121/E-0122/E-0124/E-0127/E-0128; не расширять successor allowlist; при любом расхождении hash, seal, 9/9, W18 или gates остановить closure как RED.",
+ "predecessor": "E-0129 ADMIT-R1 изменил core-rs/src/loopmod.rs (посредник: admit() с Granted, движок политики в admit.rs, POLICY_DIGEST из build.rs, 8 тестов admit_r1_*). E-0130 запечатал разрешённый hash до registry correction. W03 R09 ещё ссылается на successor R5 17a0c0f0… (E-0128) для loopmod.rs; accept.py 35cd1696… не менялся с R5.",
+ "refs_search": {
+  "command": "python bin/hs.py refs search «W03 successor baseline hash authorized loopmod.rs admit mediator»",
+  "result": "NOT PROVIDED",
+  "exit_code": 2,
+  "detail": "справочника нет: refs sync (пусто ≠ успех)"
+ },
+ "baseline_sha256": {
+  "core-rs/src/loopmod.rs": "63ead29653e7fb05fb64f7db7dfdf6baffd363eebd6f39ca0f02902f261e8430",
+  "bin/accept.py": "35cd1696a4cfb7cd5288b6e0ef917d99baa70f9c2ba317f812f6d1acc126d117",
+  "lab/prereg/ADMIT-R1-BASELINE.json": "56b1df96f43631b9eceb713a1be5393d34330851c4ecc5790ba901e4441d66ae",
+  "lab/prereg/ADMIT-R1-BASELINE.json.sha256": "7b733385ee86f69647c0220bf9e757b668edc62ead0527169636935a1407920a"
+ },
+ "baseline_red": {
+  "date": "2026-12-06",
+  "status": "RED",
+  "run": "W03 R09 successor-сверка на worktree b9425da+: loopmod.rs фактический 63ead296… ≠ действующий successor R5 17a0c0f0… (E-0128) — 8/9 до этого correction"
+ },
+ "authorized_successor": {
+  "prereg": "lab/prereg/ADMIT-R1-BASELINE.json",
+  "baseline_commit": "b9425da6d427f898af63247f514d38382736aa1f",
+  "path": "core-rs/src/loopmod.rs",
+  "sha256": "63ead29653e7fb05fb64f7db7dfdf6baffd363eebd6f39ca0f02902f261e8430",
+  "representation": "CRLF checkout согласно .gitattributes; Git blob LF имеет отдельный hash"
+ },
+ "known_limits": [
+  "Successor покрывает только зафиксированный hash; дальнейшие изменения loopmod.rs требуют нового successor",
+  "Не закрывает W03 эксперимент и не меняет его criteria",
+  "Полный CI-PASS не заявляется (residual C-0358)"
+ ],
+ "implementation_scope": [
+  "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R6.json: этот correction",
+  "lab/registry.json: запись E-0131",
+  "tests/test_w03_lifecycle_review3.py: R09 читает R6 successor для loopmod.rs (instrument, авторизован этим prereg); accept.py остаётся по R5; loops R1-R5 пропускают loopmod.rs",
+  "tests/test_w18_clean_clone.py: константы checkout/blob обновлены на новый утверждённый HEAD"
+ ],
+ "success_criteria": {
+  "focused": "test_w03_lifecycle_review3.py 9/9 на Windows и POSIX",
+  "cascade": "test_w18_clean_clone.py 14/14 на новом HEAD",
+  "seals": "seal verify-all без проблем; lab validate «реестр связен»",
+  "regressions": "gates auto без новых проблем; suite tests/test_admit.py 6/6"
+ },
+ "negative_controls": [
+  "изменение loopmod.rs после печати этого correction ломает сверку (hash mismatch → RED)",
+  "изменение любого другого protected artifact не покрыто successor и остаётся RED",
+  "подмена authorized_successor.sha256 противоречит carrier E-0130 baseline_sha256 → assert",
+  "снятие/повреждение sidecar → method_seal.verify fail"
+ ]
+}

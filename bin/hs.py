@@ -1845,6 +1845,15 @@ def gate_rust(root: Path) -> list[str]:
         problems.append(str(exc))
     return problems
 
+    # ADMIT-R1 (E-0129): дайджест политики вшит в бинарник тем же build.rs-мостом
+    # (HS_POLICY_SHA256): бинарник, собранный не из этой политики, — отставание исполнителя.
+    try:
+        policy_problems = load_gate_module(root, "bin/policy_binary.py").problems
+        problems += policy_problems(root, missing_data=MissingData)
+    except MissingData as exc:
+        problems.append(str(exc))
+    return problems
+
 
 def gate_policy_parity(root: Path) -> list[str]:
     """Политика: один источник, карточка не шире правил, provenance не устарел.
@@ -2346,6 +2355,24 @@ def gate_domains(root: Path) -> list[str]:
     return domains.problems(root)
 
 
+def gate_admit(root: Path) -> list[str]:
+    """Посредник как свойство кода (E-0129 ADMIT-R1): инструментальные входы loopmod
+    идут через admit(), прямые вызовы std::fs/std::net/env вне зон красят, allow-места
+    заперты baseline-потолком lab/tools/admit-allowlist.json. До среза допуск и
+    исполнение жили в одном файле: обойти политику значило дописать вызов рядом.
+    Прибор bin/admit_allowlist.py судит три слоя: маркеры компиляции (build.rs,
+    clippy.toml, Cargo [lints], отсутствие pub-конструктора у Granted), allow-зоны
+    с reason и храповик прямых вызовов. Данные — не код: рост потолка требует
+    новой записи с reason, а не правки прибора.
+    Область прибора (J-01/ADR-0063): domain: fs; quantifier: ∀; empty: FAIL.
+    """
+    try:
+        mod = load_gate_module(root, "bin/admit_allowlist.py")
+    except Exception as exc:  # noqa: BLE001
+        return [f"прибор посредника недоступен: {type(exc).__name__}: {exc}"]
+    return mod.problems(root)
+
+
 def gate_circuits() -> tuple[list[tuple[str, object]], list[tuple[str, object]]]:
     """Контуры гейтов: A — механизм, B — целостность репозитория.
 
@@ -2365,6 +2392,7 @@ def gate_circuits() -> tuple[list[tuple[str, object]], list[tuple[str, object]]]
                  ("типизация журнала", gate_journal_typed),
                  ("политика моста", gate_bridge_policy),
                  ("замыкание записи", gate_write_closure),
+                 ("посредник", gate_admit),
                  ("генезис правил", gate_rule_genesis),
                  ("модели", gate_models), ("утверждения-проверка", gate_claims_run),
                  ("самоссылка", gate_selfref), ("журналы", gate_journals),

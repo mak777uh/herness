@@ -7,6 +7,8 @@
 //!
 //! Три исхода ответа, а не два: текст, «сценарий кончился» и ошибка. Смешивать последние два
 //! нельзя — иначе «модель не ответила» станет неотличимо от «мы закончили».
+#![allow(unsafe_code, clippy::disallowed_methods, clippy::disallowed_types)]
+// ADMIT-R1 (E-0129): allow-зона — транспорт моста: адрес/порт решает политика через Granted::connect (занумерована в lab/tools/admit-allowlist.json).
 
 use std::fmt;
 use std::io::{Read, Write};

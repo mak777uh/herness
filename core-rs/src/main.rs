@@ -1,6 +1,8 @@
 //! Минимальный CLI ядра: печать файла, проверка цепочки журнала и режим init.
 //! Без аргументов (как PID 1) работает инициализатором: проверяет песочницу и меряет порождение
 //! процессов — чтобы решение «VM или голое железо» опиралось на числа, а не на вкус.
+#![allow(unsafe_code, clippy::disallowed_methods, clippy::disallowed_types)]
+// ADMIT-R1 (E-0129): allow-зона PID1/host-утилит (занумерована в lab/tools/admit-allowlist.json).
 
 use std::env;
 use std::ffi::CStr;
@@ -111,6 +113,9 @@ fn capabilities() {
         yes(eventfd_ok),
         yes(memfd_ok)
     );
+    // ADMIT-R1 (E-0129): бинарник несёт дайджест политики (build.rs, C-0308);
+    // сверка бинарника с файлом — bin/policy_binary.py, гейт rust.
+    println!("политика: дайджест {}", hs_core::loopmod::POLICY_DIGEST);
 }
 
 /// Цена порождения процесса: fork+exec себя же с короткой командой.

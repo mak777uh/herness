@@ -20,10 +20,16 @@ use std::sync::OnceLock;
 
 use sha2::{Digest, Sha256};
 
+use crate::admit::{admit, resource_of, Granted};
 use crate::journal::{Journal, Kind};
 
 /// Больше шагов, чем это, скриптовый провайдер не делает: предохранитель от вечного цикла.
 pub const MAX_STEPS: usize = 64;
+
+/// Дайджест политики, вшитый build.rs (ADMIT-R1, E-0129): бинарник и политика
+/// связаны, расхождение ловит bin/policy_binary.py — дыра C-0308 для политики
+/// закрыта тем же приёмом, что binary_version.py закрыл её для формата журнала.
+pub const POLICY_DIGEST: &str = env!("HS_POLICY_SHA256");
 
 use crate::model::{ModelLink, Reply};
 
@@ -144,6 +150,7 @@ pub fn parse_grants(text: &str) -> Result<Vec<String>, String> {
 }
 
 /// Прочитать выдачу, сохраняя различие между отсутствующим и нечитаемым файлом.
+#[allow(clippy::disallowed_methods, clippy::disallowed_types)] // выдача инструментов (гранты) — конфиг приёмки, не ресурс
 pub fn load_grants(path: &Path) -> GrantState {
     match std::fs::read_to_string(path) {
         Ok(text) => match parse_grants(&text) {
@@ -259,6 +266,7 @@ pub struct Resumed {
 ///
 /// Правила те же, что у чтения: разбор идёт до первой невалидной записи, хвост не «чинится»,
 /// а помечается числом байт. Продолжение разрешено только для незакрытого прогона.
+#[allow(clippy::disallowed_methods, clippy::disallowed_types)] // чтение журнала прогона — ядро журнала, не инструмент
 pub fn resume_state(path: &Path) -> Result<Resumed, String> {
     let bytes = std::fs::read(path).map_err(|error| format!("журнал не прочитать: {error}"))?;
     let walked = crate::journal::walk(&bytes)?;
@@ -390,10 +398,11 @@ fn tool_seal_in(arg: &str, workspace: &Path) -> Result<String, String> {
     });
     let resource = resource_of(&joined, &root, "file")
         .ok_or_else(|| "S6_CLOSURE_BREACH: путь вне корня".to_string())?;
-    if !policy_allows("seal", "seal", &resource) {
-        return Err(format!("S6_CLOSURE_BREACH: политика не разрешает запечатать: {resource}"));
-    }
-    let mut file = read_beneath(&root, &joined).map_err(|error| read_refusal(error, &joined, &resource))?;
+    let granted = admit("seal", "seal", &resource)
+        .map_err(|_| format!("S6_CLOSURE_BREACH: политика не разрешает запечатать: {resource}"))?;
+    let mut file = granted
+        .read_capped(&root, &joined)
+        .map_err(|error| read_refusal(error, &joined, &resource))?;
     let meta = file.metadata().map_err(|error| object_error(&joined, error))?;
     if !meta.is_file() {
         return Err(format!("S11_NOT_REGULAR: не обычный файл: {}", joined.display()));
@@ -418,9 +427,31 @@ fn tool_seal_in(arg: &str, workspace: &Path) -> Result<String, String> {
 /// `follow 2`. Разбор — на хосте, в одном месте, чтобы правило номеров не
 /// разъезжалось между Rust и Python.
 fn tool_net(arg: &str) -> Result<String, String> {
-    // Адрес моста: сначала файл в образе, потом окружение, потом адрес хоста по умолчанию.
-    // Файл — потому что при restrict=on адрес должен быть ГОСТЕВЫМ (10.0.2.15), а переменная
-    // окружения в комнату не доходит: initramfs собирается из фиксированного списка (этап 1.3).
+    // Конфиг транспорта (не ресурс инструмента): адрес становится ресурсом только
+    // после admit(), токен уходит в Granted::connect (ADMIT-R1). Файл /bridge-host
+    // первый, потому что при restrict=on адрес должен быть ГОСТЕВЫМ (10.0.2.15).
+    let (host, port, token) = bridge_config();
+    let resource = format!("net:{host}:{port}");
+    let granted = admit("net", "net", &resource)
+        .map_err(|_| format!("политика не разрешает обращение: {resource}"))?;
+    if token.is_empty() {
+        return Err("нет токена моста (HS_BRIDGE_TOKEN): сеть недоступна".to_string());
+    }
+    let request_line = arg.trim();
+    if request_line.is_empty() {
+        return Err("пустой запрос: нужно search <запрос> | open <номер|адрес> | links | follow <номер>"
+            .to_string());
+    }
+    let mut link = granted.connect(&token)?;
+    link.net_request(request_line)
+}
+
+/// Конфиг транспорта моста: адрес, порт, токен. Не ресурс инструмента: чем быть
+/// ресурсом, адрес становится только в admit() (ADMIT-R1). Файл — потому что
+/// при restrict=on адрес должен быть ГОСТЕВЫМ (10.0.2.15), а переменная окружения
+/// в комнату не доходит: initramfs собирается из фиксированного списка (этап 1.3).
+#[allow(clippy::disallowed_methods, clippy::disallowed_types)] // конфиг моста, не ресурс: транспорту нужен адрес до допуска
+fn bridge_config() -> (String, u16, String) {
     let host = std::fs::read_to_string("/bridge-host")
         .ok()
         .map(|text| text.trim().to_string())
@@ -431,22 +462,8 @@ fn tool_net(arg: &str) -> Result<String, String> {
         .ok()
         .and_then(|value| value.parse().ok())
         .unwrap_or(8790);
-    let resource = format!("net:{host}:{port}");
-    if !policy_allows("net", "net", &resource) {
-        return Err(format!("политика не разрешает обращение: {resource}"));
-    }
     let token = std::env::var("HS_BRIDGE_TOKEN").unwrap_or_default();
-    if token.is_empty() {
-        return Err("нет токена моста (HS_BRIDGE_TOKEN): сеть недоступна".to_string());
-    }
-    let request_line = arg.trim();
-    if request_line.is_empty() {
-        return Err("пустой запрос: нужно search <запрос> | open <номер|адрес> | links | follow <номер>"
-            .to_string());
-    }
-    let mut link = crate::model::HttpBridge::new(&host, port, &token, "net");
-    link.path = "/v1/net".to_string();
-    link.net_request(request_line)
+    (host, port, token)
 }
 
 /// Диагностический инструмент: проверить правило песочницы в текущем процессе.
@@ -459,9 +476,8 @@ fn tool_netprobe(arg: &str) -> Result<String, String> {
     // Адрес берётся из аргумента; пустой — значит мост по умолчанию.
     let address = if arg.trim().is_empty() { "10.0.2.2:8790" } else { arg.trim() };
     let resource = format!("net:{address}");
-    if !policy_allows("netprobe", "net", &resource) {
-        return Err(format!("политика не разрешает обращение: {resource}"));
-    }
+    admit("netprobe", "net", &resource)
+        .map_err(|_| format!("политика не разрешает обращение: {resource}"))?;
     let checks = crate::sandbox::probe()?;
     let mut all_ok = true;
     let mut parts: Vec<String> = Vec::new();
@@ -516,6 +532,7 @@ pub struct ScanCoverage {
 }
 
 fn collect_files(
+    granted: &Granted,
     dir: &Path,
     depth: usize,
     out: &mut Vec<std::path::PathBuf>,
@@ -530,7 +547,7 @@ fn collect_files(
         coverage.depth_capped = true;
         return;
     }
-    let entries = match std::fs::read_dir(dir) {
+    let entries = match granted.read_dir(dir) {
         Ok(entries) => entries,
         Err(error) => {
             problems.push(format!("{}: каталог не прочитан ({error})", dir.display()));
@@ -557,7 +574,7 @@ fn collect_files(
         match entry.file_type() {
             Ok(kind) if kind.is_dir() => {
                 if !skip_dir(&name) {
-                    collect_files(&path, depth + 1, out, problems, coverage);
+                    collect_files(granted, &path, depth + 1, out, problems, coverage);
                 } else {
                     coverage.skipped += 1;
                 }
@@ -606,181 +623,11 @@ fn plain(path: &Path) -> PathBuf {
     }
 }
 
-/// Политика: что инструменту разрешено. Данные, а не код — поэтому её можно проверить отдельно.
-///
-/// Источник один: `lab/tools/policy.json` встроен в бинарь на этапе компиляции. Ручной копии
-/// в коде больше нет (S5_POLICY_DRIFT): расхождение JSON↔Rust невозможно по построению, а
-/// гейт `check_policy_parity.py` проверяет смысл правил и связь с карточкой.
-#[derive(Debug, Clone, PartialEq)]
-pub enum Effect {
-    Allow,
-    Deny,
-}
+/// Политика переехала в admit.rs (ADMIT-R1, E-0129): решение — private policy_allows
+/// только внутри admit(); вход посредника строит crate::admit::resource_of. Инструменты
+/// спрашивают посредника первым шагом: без Granted операций нет (маркер прибора,
+/// гейт «посредник»; policy_allows вне admit.rs — красный).
 
-#[derive(Debug, Clone)]
-pub struct Rule {
-    pub tool: String,
-    pub action: String,
-    pub resource: String,
-    pub effect: Effect,
-}
-
-const POLICY_JSON: &str = include_str!("../../lab/tools/policy.json");
-
-/// Политика, разобранная один раз. Ошибка разбора — пустой список, то есть тотальный отказ:
-/// сломанная политика обязана закрывать, а не открывать.
-fn policy_rules() -> &'static [Rule] {
-    static RULES: OnceLock<Vec<Rule>> = OnceLock::new();
-    RULES.get_or_init(|| parse_policy(POLICY_JSON))
-}
-
-fn parse_policy(text: &str) -> Vec<Rule> {
-    let Ok(value) = serde_json::from_str::<serde_json::Value>(text) else {
-        return Vec::new();
-    };
-    let Some(items) = value.get("rules").and_then(|rules| rules.as_array()) else {
-        return Vec::new();
-    };
-    let mut rules = Vec::with_capacity(items.len());
-    for item in items {
-        // Любое битое правило закрывает всю политику. Иначе выпавшее deny-правило
-        // превратилось бы в разрешение — сломанная политика обязана закрывать.
-        let Some(effect) = (match item.get("effect").and_then(|effect| effect.as_str()) {
-            Some("allow") => Some(Effect::Allow),
-            Some("deny") => Some(Effect::Deny),
-            _ => None,
-        }) else {
-            return Vec::new();
-        };
-        let (Some(tool), Some(action), Some(resource)) = (
-            item.get("tool").and_then(|value| value.as_str()),
-            item.get("action").and_then(|value| value.as_str()),
-            item.get("resource").and_then(|value| value.as_str()),
-        ) else {
-            return Vec::new();
-        };
-        rules.push(Rule {
-            tool: tool.to_string(),
-            action: action.to_string(),
-            resource: resource.to_string(),
-            effect,
-        });
-    }
-    rules
-}
-
-/// Проверить политику: разрешено ли инструменту действие над ресурсом.
-///
-/// Правило приоритета: запрет сильнее разрешения. Если ни одно правило не разрешает — отказ.
-/// Это и есть «неявных разрешений нет»: кто не назван, тот не может.
-pub fn policy_allows(tool: &str, action: &str, resource: &str) -> bool {
-    let mut allowed = false;
-    for rule in policy_rules() {
-        if rule.tool != tool || rule.action != action {
-            continue;
-        }
-        if !resource_matches(&rule.resource, resource) {
-            continue;
-        }
-        if rule.effect == Effect::Deny {
-            return false;
-        }
-        allowed = true;
-    }
-    allowed
-}
-
-/// Схема ресурса: `file:`, `dir:`, `net:`. Схемы не смешиваются.
-fn split_scheme(text: &str) -> (&str, &str) {
-    for scheme in ["file:", "dir:", "net:"] {
-        if let Some(rest) = text.strip_prefix(scheme) {
-            return (scheme, rest);
-        }
-    }
-    ("", text)
-}
-
-/// Совпадает ли ресурс с шаблоном политики.
-///
-/// `!` перед путём — дополнение (deny «всё, кроме»): шаблон совпадает тогда и только тогда,
-/// когда путь НЕ совпадает с остатком. `*` — ровно один сегмент, `**` — любой хвост,
-/// включая пустой. Схема шаблона и ресурса обязана совпадать: `file:` не матчится с `net:`.
-fn resource_matches(pattern: &str, resource: &str) -> bool {
-    let (pattern_scheme, pattern_path) = split_scheme(pattern);
-    let (resource_scheme, resource_path) = split_scheme(resource);
-    if pattern_scheme != resource_scheme {
-        return false;
-    }
-    // Ресурс для политики обязан быть нормализованным. Если в нём остались `.`/`..`,
-    // это не «путь с хитростью», а вход, которого политика не видела: отказ.
-    if resource_path.split('/').any(|segment| segment == "." || segment == "..") {
-        return false;
-    }
-    let (negated, pattern_path) = match pattern_path.strip_prefix('!') {
-        Some(rest) => (true, rest),
-        None => (false, pattern_path),
-    };
-    let matched = glob_path(pattern_path, resource_path);
-    if negated {
-        !matched
-    } else {
-        matched
-    }
-}
-
-fn glob_path(pattern: &str, resource: &str) -> bool {
-    let pattern: Vec<&str> = pattern.split('/').collect();
-    let resource: Vec<&str> = resource.split('/').collect();
-    glob_segments(&pattern, &resource)
-}
-
-fn glob_segments(pattern: &[&str], resource: &[&str]) -> bool {
-    match pattern.split_first() {
-        None => resource.is_empty(),
-        Some((&"**", rest)) => {
-            if glob_segments(rest, resource) {
-                return true;
-            }
-            match resource.split_first() {
-                Some((_, tail)) => glob_segments(pattern, tail),
-                None => false,
-            }
-        }
-        Some((&"*", rest)) => match resource.split_first() {
-            Some((segment, tail)) if !segment.is_empty() => glob_segments(rest, tail),
-            _ => false,
-        },
-        Some((segment, rest)) => match resource.split_first() {
-            Some((actual, tail)) if actual == segment => glob_segments(rest, tail),
-            _ => false,
-        },
-    }
-}
-
-/// Ресурс для политики: путь ОТНОСИТЕЛЬНО корня, с префиксом `/mnt`.
-///
-/// Зачем так: политика объявлена для комнаты (`/mnt`), а корень бывает разным — комната,
-/// тесты, хостовый прогон. Ресурс строится от корня, поэтому шаблон `/mnt/**` совпадает
-/// буквально и при этом не зависит от того, где физически лежит корень (F-0072).
-///
-/// Путь нормализуется ДО сравнения: иначе `work/../work2/x` выглядит как `work/**` и
-/// проходит разрешение, а ядро пишет в `work2`. Вне корня ресурса нет — `None`, а не
-/// замаскированный `/mnt/...`.
-fn resource_of(path: &Path, root: &Path, scheme: &str) -> Option<String> {
-    let root = normalize(&plain(&root.canonicalize().unwrap_or_else(|_| root.to_path_buf())));
-    let path = if path.is_absolute() {
-        normalize(&plain(path))
-    } else {
-        normalize(&plain(&root.join(path)))
-    };
-    let relative = path.strip_prefix(&root).ok()?;
-    let tail = relative.to_string_lossy().replace('\\', "/");
-    if tail.is_empty() {
-        Some(format!("{scheme}:/mnt"))
-    } else {
-        Some(format!("{scheme}:/mnt/{}", tail.trim_start_matches('/')))
-    }
-}
 
 /// Привести путь инструмента к рабочему каталогу и запретить выход наружу.
 ///
@@ -828,6 +675,7 @@ fn resolve_in(arg: &str, root: &Path) -> Result<PathBuf, String> {
 /// Окно между этой проверкой и чтением каталога остаётся: скан не открывает
 /// каталоги через openat2. Срез объявляет окно латентным (declaring, not alarm:
 /// process_spawn=false), read/write при этом закрыты ядром атомарно.
+#[allow(clippy::disallowed_methods, clippy::disallowed_types)] // гигиена аргумента ДО допуска: симлинк-компонента отказывает раньше admit()
 fn deny_symlink_arg(arg: &str, root: &Path) -> Result<(), String> {
     let root = normalize(&plain(&root.canonicalize().unwrap_or_else(|_| root.to_path_buf())));
     let raw = Path::new(arg.trim());
@@ -902,9 +750,8 @@ fn tool_search_in(arg: &str, workspace: &Path) -> Result<String, String> {
     deny_symlink_arg(dir, workspace)?;
     let resource = resource_of(&root, workspace, "file")
         .ok_or_else(|| "S6_CLOSURE_BREACH: путь вне корня".to_string())?;
-    if !policy_allows("search", "read", &resource) {
-        return Err(format!("S6_CLOSURE_BREACH: политика не разрешает поиск: {resource}"));
-    }
+    let granted = admit("search", "read", &resource)
+        .map_err(|_| format!("S6_CLOSURE_BREACH: политика не разрешает поиск: {resource}"))?;
     // Кавычки модель ставит вокруг подстроки, и они уходили в поиск как символы: запрос
     // «"tool/call"» давал 0 совпадений на тексте, где эта строка есть (F-0044).
     let needle = needle.trim().trim_matches('"').trim_matches('\'').trim();
@@ -919,7 +766,7 @@ fn tool_search_in(arg: &str, workspace: &Path) -> Result<String, String> {
     let mut coverage = ScanCoverage::default();
     let scanned_dir = root.is_dir();
     if root.is_dir() {
-        collect_files(&root, 0, &mut files, &mut problems, &mut coverage);
+        collect_files(&granted, &root, 0, &mut files, &mut problems, &mut coverage);
     } else if root.is_file() {
         files.push(root.clone());
     } else {
@@ -934,7 +781,7 @@ fn tool_search_in(arg: &str, workspace: &Path) -> Result<String, String> {
     let mut total = 0usize;
     let mut tails: Vec<String> = Vec::new();
     for path in files {
-        let meta = match std::fs::metadata(&path) {
+        let meta = match granted.metadata(&path) {
             Ok(meta) => meta,
             Err(error) => {
                 problems.push(format!("{}: метаданные не прочитаны ({error})", path.display()));
@@ -945,7 +792,7 @@ fn tool_search_in(arg: &str, workspace: &Path) -> Result<String, String> {
             problems.push(format!("{}: больше {MAX_FILE} байт — не прочитан", path.display()));
             continue;
         }
-        let text = match std::fs::read_to_string(&path) {
+        let text = match granted.read_to_string(&path) {
             Ok(text) => text,
             Err(error) if error.kind() == std::io::ErrorKind::InvalidData => {
                 problems.push(format!("S12_ENCODING: {} не UTF-8", path.display()));
@@ -1142,10 +989,10 @@ fn tool_list_in(arg: &str, workspace: &Path) -> Result<String, String> {
     deny_symlink_arg(arg, workspace)?;
     let resource = resource_of(&root, workspace, "dir")
         .ok_or_else(|| "S6_CLOSURE_BREACH: путь вне корня".to_string())?;
-    if !policy_allows("list", "list", &resource) {
-        return Err(format!("S6_CLOSURE_BREACH: политика не разрешает просмотр: {resource}"));
-    }
-    let entries = std::fs::read_dir(&root)
+    let granted = admit("list", "list", &resource)
+        .map_err(|_| format!("S6_CLOSURE_BREACH: политика не разрешает просмотр: {resource}"))?;
+    let entries = granted
+        .read_dir(&root)
         .map_err(|error| format!("не прочитать {}: {error}", root.display()))?;
     // Читаем весь поток, но храним не более 100 кандидатов каждого вида. Точный remainder
     // требует полного total count; выбор subset при этом не зависит от порядка read_dir.
@@ -1256,10 +1103,11 @@ fn tool_read_in(arg: &str, workspace: &Path) -> Result<String, String> {
     });
     let resource = resource_of(&joined, &root, "file")
         .ok_or_else(|| "S6_CLOSURE_BREACH: путь вне корня".to_string())?;
-    if !policy_allows("read", "read", &resource) {
-        return Err(format!("S6_CLOSURE_BREACH: политика не разрешает чтение: {resource}"));
-    }
-    let file = read_beneath(&root, &joined).map_err(|error| read_refusal(error, &joined, &resource))?;
+    let granted = admit("read", "read", &resource)
+        .map_err(|_| format!("S6_CLOSURE_BREACH: политика не разрешает чтение: {resource}"))?;
+    let file = granted
+        .read_capped(&root, &joined)
+        .map_err(|error| read_refusal(error, &joined, &resource))?;
     let meta = file.metadata().map_err(|error| object_error(&joined, error))?;
     if !meta.is_file() {
         return Err(format!("S11_NOT_REGULAR: не обычный файл: {}", joined.display()));
@@ -1336,6 +1184,7 @@ fn tool_read_in(arg: &str, workspace: &Path) -> Result<String, String> {
 ///
 /// Почему так: запись — единственный инструмент, который меняет мир. Пока он пишет куда угодно,
 /// песочница бессмысленна: файл можно положить в /init и получить исполнение при следующей загрузке.
+#[allow(clippy::disallowed_methods, clippy::disallowed_types)] // конфиг корня комнаты (HS_WORKSPACE): читается до допуска — ресурс строится от корня
 fn workspace_root() -> std::path::PathBuf {
     std::env::var("HS_WORKSPACE")
         .map(std::path::PathBuf::from)
@@ -1358,14 +1207,14 @@ pub fn tool_write_in(arg: &str, root: &Path) -> Result<String, String> {
     // Посредник: решение принимает политика, а не эта функция.
     let resource = resource_of(&target, &root, "file")
         .ok_or_else(|| "S6_CLOSURE_BREACH: путь вне корня".to_string())?;
-    if !policy_allows("write", "write", &resource) {
-        return Err(format!("S6_CLOSURE_BREACH: политика не разрешает запись: {resource}"));
-    }
+    let granted = admit("write", "write", &resource)
+        .map_err(|_| format!("S6_CLOSURE_BREACH: политика не разрешает запись: {resource}"))?;
     let bytes = text.as_bytes().len();
     // Запись через openat2 (WRITE-SYMLINK-R1): путь разрешается ядром ОТНОСИТЕЛЬНО открытого
     // корня, с запретом симлинков и выхода за корень. Проверка и открытие — одна операция,
     // поэтому окна между «проверили» и «записали» нет.
-    write_beneath(&root, &target, text.as_bytes())
+    granted
+        .create_new(&root, &target, text.as_bytes())
         .map_err(|error| write_refusal(error, &resource))?;
     Ok(format!("записано {bytes} байт в {}", target.display()))
 }
@@ -1419,195 +1268,9 @@ fn read_refusal(error: std::io::Error, path: &Path, resource: &str) -> String {
     object_error(path, error)
 }
 
-/// Открыть файл на чтение, не выходя за `root` и не следуя симлинкам (PATH-MATRIX-R1, E-0123).
-///
-/// Зеркало write_beneath: openat2 O_RDONLY с тем же набором RESOLVE_* — один класс
-/// пути, один вердикт у чтения и записи. Проверка и открытие — одна операция ядра,
-/// окна между «проверили» и «прочитали» нет (канонизация оставляла его).
-#[cfg(target_os = "linux")]
-fn read_beneath(root: &Path, target: &Path) -> std::io::Result<std::fs::File> {
-    use std::ffi::CString;
-    use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
-    use std::os::unix::ffi::OsStrExt;
-
-    // Путь, который ядро разрешит относительно корня: только относительный и без `..` наружу.
-    // Пустой относительный путь — сам корень (read "." обязан открыться каталогом и
-    // получить S11_NOT_REGULAR от fstat, а не S10 от пустого пути).
-    let relative = target
-        .strip_prefix(root)
-        .map_err(|_| std::io::Error::new(std::io::ErrorKind::PermissionDenied, "вне корня"))?;
-    let relative = if relative.as_os_str().is_empty() {
-        "."
-    } else {
-        relative
-            .to_str()
-            .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::InvalidInput, "путь не в UTF-8"))?
-    };
-    let c_relative = CString::new(relative)
-        .map_err(|_| std::io::Error::new(std::io::ErrorKind::InvalidInput, "NUL в пути"))?;
-    let c_root = CString::new(root.as_os_str().as_bytes())
-        .map_err(|_| std::io::Error::new(std::io::ErrorKind::InvalidInput, "NUL в корне"))?;
-
-    // Корень открывается отдельно и один раз: дальше всё считается от его дескриптора.
-    let dir_fd = unsafe { libc::open(c_root.as_ptr(), libc::O_DIRECTORY | libc::O_CLOEXEC) };
-    if dir_fd < 0 {
-        return Err(std::io::Error::last_os_error());
-    }
-    let dir_fd = unsafe { OwnedFd::from_raw_fd(dir_fd) };
-
-    // Тот же контракт open_how, что у write_beneath: MaybeUninit, потому что
-    // структура #[non_exhaustive]; вторая копия ABI разошлась бы молча.
-    let mut how = std::mem::MaybeUninit::<libc::open_how>::zeroed();
-    unsafe {
-        let ptr = how.as_mut_ptr();
-        (*ptr).flags = (libc::O_RDONLY | libc::O_CLOEXEC) as u64;
-        (*ptr).mode = 0;
-        (*ptr).resolve = libc::RESOLVE_BENEATH
-            | libc::RESOLVE_NO_SYMLINKS
-            | libc::RESOLVE_NO_MAGICLINKS
-            | libc::RESOLVE_NO_XDEV;
-    }
-    let how = unsafe { how.assume_init() };
-    let fd = unsafe {
-        libc::syscall(
-            libc::SYS_openat2,
-            dir_fd.as_raw_fd(),
-            c_relative.as_ptr(),
-            &how as *const libc::open_how,
-            std::mem::size_of::<libc::open_how>(),
-        )
-    };
-    if fd < 0 {
-        return Err(std::io::Error::last_os_error());
-    }
-    Ok(unsafe { std::fs::File::from_raw_fd(fd as i32) })
-}
-
-/// Не-Linux: openat2 нет, поэтому читается прежний путь с проверкой симлинка на самом
-/// target. Это слабее и названо так же честно, как у write_beneath: атомарности нет.
-#[cfg(not(target_os = "linux"))]
-fn read_beneath(root: &Path, target: &Path) -> std::io::Result<std::fs::File> {
-    if let Ok(meta) = std::fs::symlink_metadata(target) {
-        if meta.file_type().is_symlink() {
-            return Err(std::io::Error::new(
-                std::io::ErrorKind::PermissionDenied,
-                "чтение через симлинк запрещено",
-            ));
-        }
-    }
-    let _ = root; // корень уже проверен resource_of; на не-Linux остаётся лексический контур
-    std::fs::File::open(target)
-}
-
-/// Записать файл, не выходя за `root` и не следуя симлинкам.
-///
-/// `openat2` с `RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS` — единственный способ сделать это
-/// атомарно: ядро само разрешает путь от открытого каталога и отказывает на любом симлинке.
-/// Последовательность `canonicalize -> проверка -> write` оставляет окно: между проверкой и
-/// записью симлинк можно подменить.
-#[cfg(target_os = "linux")]
-fn write_beneath(root: &Path, target: &Path, bytes: &[u8]) -> std::io::Result<()> {
-    use std::ffi::CString;
-    use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
-    use std::os::unix::ffi::OsStrExt;
-
-    // Путь, который ядро разрешит относительно корня: только относительный и без `..`.
-    let relative = target
-        .strip_prefix(root)
-        .map_err(|_| std::io::Error::new(std::io::ErrorKind::PermissionDenied, "вне корня"))?;
-    let relative = relative
-        .to_str()
-        .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::InvalidInput, "путь не в UTF-8"))?;
-    let c_relative = CString::new(relative)
-        .map_err(|_| std::io::Error::new(std::io::ErrorKind::InvalidInput, "NUL в пути"))?;
-    let c_root = CString::new(root.as_os_str().as_bytes())
-        .map_err(|_| std::io::Error::new(std::io::ErrorKind::InvalidInput, "NUL в корне"))?;
-
-    // Корень открывается отдельно и один раз: дальше всё считается от его дескриптора.
-    let dir_fd = unsafe { libc::open(c_root.as_ptr(), libc::O_DIRECTORY | libc::O_CLOEXEC) };
-    if dir_fd < 0 {
-        return Err(std::io::Error::last_os_error());
-    }
-    let dir_fd = unsafe { OwnedFd::from_raw_fd(dir_fd) };
-
-    // `open_how` объявлен `#[non_exhaustive]`: структурный литерал запрещён, поэтому поля
-    // заполняются через `MaybeUninit`. Своя копия структуры была бы вторым описанием ABI,
-    // и при смене ядром она разошлась бы молча.
-    let mut how = std::mem::MaybeUninit::<libc::open_how>::zeroed();
-    unsafe {
-        let ptr = how.as_mut_ptr();
-        // CREATE-NEW: O_EXCL запрещает перезапись существующего файла; O_TRUNC здесь был бы
-        // «запись как перезапись» и молча стирал бы чужой результат.
-        (*ptr).flags = (libc::O_WRONLY | libc::O_CREAT | libc::O_EXCL | libc::O_CLOEXEC) as u64;
-        (*ptr).mode = 0o644;
-        (*ptr).resolve = libc::RESOLVE_BENEATH
-            | libc::RESOLVE_NO_SYMLINKS
-            | libc::RESOLVE_NO_MAGICLINKS
-            | libc::RESOLVE_NO_XDEV;
-    }
-    let how = unsafe { how.assume_init() };
-    let fd = unsafe {
-        libc::syscall(
-            libc::SYS_openat2,
-            dir_fd.as_raw_fd(),
-            c_relative.as_ptr(),
-            &how as *const libc::open_how,
-            std::mem::size_of::<libc::open_how>(),
-        )
-    };
-    if fd < 0 {
-        return Err(std::io::Error::last_os_error());
-    }
-    let fd = unsafe { OwnedFd::from_raw_fd(fd as i32) };
-
-    let mut written = 0usize;
-    while written < bytes.len() {
-        let chunk = unsafe {
-            libc::write(
-                fd.as_raw_fd(),
-                bytes[written..].as_ptr() as *const libc::c_void,
-                bytes.len() - written,
-            )
-        };
-        if chunk < 0 {
-            return Err(std::io::Error::last_os_error());
-        }
-        written += chunk as usize;
-    }
-    Ok(())
-}
-
-/// Не-Linux: openat2 нет, поэтому остаётся прежний путь с канонизацией. Это **слабее** и
-/// названо так в отчёте: на не-Linux защита от симлинка не атомарна.
-#[cfg(not(target_os = "linux"))]
-fn write_beneath(root: &Path, target: &Path, bytes: &[u8]) -> std::io::Result<()> {
-    let parent = target
-        .parent()
-        .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::InvalidInput, "у пути нет родителя"))?
-        .canonicalize()?;
-    if !parent.starts_with(root) {
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::PermissionDenied,
-            "вне корня",
-        ));
-    }
-    // Симлинк на самом target проверяется отдельно: на не-Linux атомарности нет.
-    if let Ok(meta) = std::fs::symlink_metadata(target) {
-        if meta.file_type().is_symlink() {
-            return Err(std::io::Error::new(
-                std::io::ErrorKind::PermissionDenied,
-                "запись через симлинк запрещена",
-            ));
-        }
-    }
-    // create-new и здесь: существующий файл не перезаписывается.
-    use std::io::Write;
-    let mut file = std::fs::OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .open(target)?;
-    file.write_all(bytes)
-}
+/// Обёртки openat2 переехали в admit.rs (ADMIT-R1): чтение — Granted::read_capped,
+/// запись — Granted::create_new. Окно между проверкой и открытием закрыто там же,
+/// где живёт решение: у посредника.
 
 fn tool_write(arg: &str) -> Result<String, String> {
     let root = workspace_root();
@@ -1619,20 +1282,10 @@ fn tool_write(arg: &str) -> Result<String, String> {
 /// Хост берётся из окружения, а не из аргументов: это не «настройка задачи», а адрес
 /// свидетельства, и он должен задаваться снаружи комнаты.
 fn post_to_host(event: &serde_json::Value) -> Result<(), String> {
-    // Адрес моста: сначала файл в образе, потом окружение, потом адрес хоста по умолчанию.
-    // Файл — потому что при restrict=on адрес должен быть ГОСТЕВЫМ (10.0.2.15), а переменная
-    // окружения в комнату не доходит: initramfs собирается из фиксированного списка (этап 1.3).
-    let host = std::fs::read_to_string("/bridge-host")
-        .ok()
-        .map(|text| text.trim().to_string())
-        .filter(|text| !text.is_empty())
-        .or_else(|| std::env::var("HS_BRIDGE_HOST").ok())
-        .unwrap_or_else(|| "10.0.2.2".to_string());
-    let port: u16 = std::env::var("HS_BRIDGE_PORT")
-        .ok()
-        .and_then(|value| value.parse().ok())
-        .unwrap_or(8790);
-    let token = std::env::var("HS_BRIDGE_TOKEN").unwrap_or_default();
+    // Конфиг транспорта — bridge_config() (ADMIT-R1): хостовый журнал идёт тем же
+    // мостом, но это инфраструктура свидетельства, а не инструментальный ресурс:
+    // инструмента здесь нет, admit() не нужен.
+    let (host, port, token) = bridge_config();
     let mut link = crate::model::HttpBridge::new(&host, port, &token, "journal");
     link.post_event(event).map(|_| ())
 }
@@ -2320,6 +1973,7 @@ pub fn run_task_durable(
 /// Что берётся из журнала: задача, число шагов и вызовов, расход, история для подсказки.
 /// Оборванный хвост отрезается: новые записи после него не читались бы вообще, а валидных байт в
 /// нём нет по определению. Факт отрезания записывается в журнал, чтобы это не было тихой правкой.
+#[allow(clippy::disallowed_methods, clippy::disallowed_types)] // починка оборванного журнала: усечение хвоста — ядро журнала, не инструмент
 pub fn run_task_resume(
     journal_path: &Path,
     link: &mut dyn ModelLink,
@@ -2351,6 +2005,7 @@ pub fn run_task_resume(
     run_task_from(journal_path, &task, link, budget, Some(state), true, granted)
 }
 
+#[allow(clippy::disallowed_methods, clippy::disallowed_types)] // конфиг хостового прогона (HS_HOST_RUN/HS_HOST_SESSION) — адрес свидетельства, не ресурс
 fn run_task_from(
     journal_path: &Path,
     task: &str,
@@ -2755,6 +2410,7 @@ fn run_task_from(
 /// Зачем: после обрыва остаётся только файл. Если порядок проверяется лишь в памяти, то
 /// утверждение «события легли в правильном порядке» верно ровно до падения — а проверять его
 /// нужно как раз после.
+#[allow(clippy::disallowed_methods, clippy::disallowed_types)] // чтение файла журнала для проверки порядка: ядро журнала, не инструмент
 pub fn order_from_journal(journal_path: &Path) -> std::io::Result<Vec<String>> {
     let bytes = std::fs::read(journal_path)?;
     let walked = match crate::journal::walk(&bytes) {
@@ -2873,6 +2529,9 @@ pub fn verify_blocks(bytes: &[u8]) -> Result<BlocksReport, String> {
 
 #[cfg(test)]
 mod tests {
+    // фикстуры тестов (ADMIT-R1): прибор судит не-тестовый код; inner-атрибут,
+    // чтобы не разрывать пару #[cfg(test)] -> mod tests { (автомат write_closure)
+    #![allow(clippy::disallowed_methods, clippy::disallowed_types, unsafe_code)]
     use super::*;
 
     fn event(kind: &'static str) -> Event {
@@ -2912,85 +2571,29 @@ mod tests {
         std::fs::remove_dir_all(&dir).ok();
     }
 
-    #[test]
-    fn net_разрешён_только_к_мосту() {
-        // ADR-0054: комната не имеет прямого выхода. Разрешён один адрес — мост.
-        assert!(policy_allows("net", "net", "net:10.0.2.2:8790"));
-        assert!(!policy_allows("net", "net", "net:example.com:443"));
-        assert!(!policy_allows("net", "net", "net:1.1.1.1:53"));
-        // Запись в файлы для net закрыта: выход в сеть не пишет в комнату.
-        assert!(!policy_allows("net", "write", "file:/mnt/work/x"));
-    }
+        // net_разрешён_только_к_мосту: переехал в admit.rs (ADMIT-R1): решение политики тестируется у посредника.
 
-    #[test]
-    fn net_не_перекрыт_общим_запретом() {
-        // Дефект, найденный живым прогоном 09.11.2026: общий запрет `net:**`
-        // совпадал и с адресом моста, а запрет сильнее разрешения — net не
-        // работал вовсе. Тест держит это исправление: если кто-то вернёт
-        // общий запрет, он покраснеет.
-        let blanket: Vec<&str> = policy_rules()
-            .iter()
-            .filter(|rule| rule.tool == "net" && rule.action == "net"
-                    && rule.effect == Effect::Deny)
-            .map(|rule| rule.resource.as_str())
-            .collect();
-        assert!(blanket.is_empty(), "общий запрет для net вернулся: {blanket:?}");
-    }
 
-    #[test]
-    fn policy_разбирается_целиком() {
-        // Если include_str или разбор сломались, policy_rules пуста, и всё закрыто.
-        // Пустая политика — отказ, но это не «норма»: правило проверяется числом.
-        assert_eq!(policy_rules().len(), 23, "policy.json: 23 правила");
-    }
+        // net_не_перекрыт_общим_запретом: переехал в admit.rs (ADMIT-R1): решение политики тестируется у посредника.
 
-    #[test]
-    fn policy_с_битым_правилом_закрывает_всё() {
-        // Одно битое правило — пустая политика, а не «остальные правила в силе»:
-        // выпавшее deny не должно стать разрешением.
-        let broken = r#"{"rules":[
-            {"tool":"read","action":"read","resource":"file:/mnt/**","effect":"allow"},
-            {"tool":"read","action":"write","resource":"file:/mnt/**","effect":"maybe"}
-        ]}"#;
-        assert!(parse_policy(broken).is_empty());
-        let missing = r#"{"rules":[{"tool":"read","action":"read","effect":"deny"}]}"#;
-        assert!(parse_policy(missing).is_empty());
-    }
 
-    #[test]
-    fn policy_запрещает_вне_корня_и_похожий_префикс() {
-        assert!(policy_allows("read", "read", "file:/mnt/a.md"));
-        assert!(!policy_allows("read", "read", "file:/etc/passwd"));
-        // `/mntx` не внутри `/mnt`: граница сегментная, а не префикс строки.
-        assert!(!policy_allows("read", "read", "file:/mntx/a.md"));
-        assert!(!policy_allows("write", "write", "file:/mnt/work2/x"));
-        assert!(!policy_allows("write", "write", "file:/mnt/work/../work2/x"));
-    }
+        // policy_разбирается_целиком: переехал в admit.rs (ADMIT-R1): решение политики тестируется у посредника.
 
-    #[test]
-    fn policy_понимает_дополнение() {
-        // `!` — дополнение: deny «всё, кроме разрешённого».
-        assert!(resource_matches("file:!/mnt/**", "file:/etc/passwd"));
-        assert!(!resource_matches("file:!/mnt/**", "file:/mnt/a"));
-        assert!(resource_matches("net:!10.0.2.2:8790", "net:1.1.1.1:53"));
-        assert!(!resource_matches("net:!10.0.2.2:8790", "net:10.0.2.2:8790"));
-    }
 
-    #[test]
-    fn policy_не_смешивает_схемы() {
-        assert!(resource_matches("dir:/mnt/**", "dir:/mnt/a"));
-        assert!(!resource_matches("dir:/mnt/**", "file:/mnt/a"));
-        assert!(!resource_matches("file:/mnt/**", "net:/mnt/a"));
-    }
+        // policy_с_битым_правилом_закрывает_всё: переехал в admit.rs (ADMIT-R1): решение политики тестируется у посредника.
 
-    #[test]
-    fn head_разрешён_только_в_fixtures() {
-        assert!(policy_allows("head", "read", "file:/mnt/fixtures/head-slice.txt"));
-        assert!(!policy_allows("head", "read", "file:/mnt/work/x"));
-        assert!(!policy_allows("head", "read", "file:/etc/passwd"));
-        assert!(!policy_allows("head", "write", "file:/mnt/fixtures/x"));
-        assert!(!policy_allows("head", "net", "net:10.0.2.2:8790"));
-    }
+
+        // policy_запрещает_вне_корня_и_похожий_префикс: переехал в admit.rs (ADMIT-R1): решение политики тестируется у посредника.
+
+
+        // policy_понимает_дополнение: переехал в admit.rs (ADMIT-R1): решение политики тестируется у посредника.
+
+
+        // policy_не_смешивает_схемы: переехал в admit.rs (ADMIT-R1): решение политики тестируется у посредника.
+
+
+        // head_разрешён_только_в_fixtures: переехал в admit.rs (ADMIT-R1): решение политики тестируется у посредника.
+
 
     #[test]
     fn net_есть_в_списке_инструментов() {

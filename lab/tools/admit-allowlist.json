@@ -1,0 +1,94 @@
+{
+ "schema": 1,
+ "id": "admit-allowlist",
+ "experiment": "E-0129",
+ "title": "baseline-данные посредника (ADMIT-R1): потолок долга allow-мест, храповик",
+ "updated": "2026-12-06",
+ "note": "Данные, не код: новое allow-место или прямой вызов вне зон красит прибор и гейт «посредник». direct_calls зоны — факт на дату записи с reason; рост allow_places — красный. Тесты (#[cfg(test)]) прибор не судит.",
+ "zones": [
+  {
+   "file": "core-rs/src/admission.rs",
+   "lint": "unsafe_code+disallowed_methods+disallowed_types",
+   "allow_places": 1,
+   "direct_calls": 2,
+   "reason": "выдача инструментов (гранты): конфиг приёмки"
+  },
+  {
+   "file": "core-rs/src/admit.rs",
+   "lint": "unsafe_code+disallowed_methods+disallowed_types",
+   "allow_places": 3,
+   "direct_calls": 27,
+   "reason": "сам посредник: обёртки openat2/TcpStream живут здесь; снятие allow ломает компиляцию методов Granted"
+  },
+  {
+   "file": "core-rs/src/bin/canonical_check.rs",
+   "lint": "unsafe_code+disallowed_methods+disallowed_types",
+   "allow_places": 1,
+   "direct_calls": 1,
+   "reason": "host-утилита проверки канонизации"
+  },
+  {
+   "file": "core-rs/src/bin/head_slice_host.rs",
+   "lint": "unsafe_code+disallowed_methods+disallowed_types",
+   "allow_places": 1,
+   "direct_calls": 5,
+   "reason": "host-утилита head-среза"
+  },
+  {
+   "file": "core-rs/src/clock.rs",
+   "lint": "unsafe_code+disallowed_methods+disallowed_types",
+   "allow_places": 1,
+   "direct_calls": 0,
+   "reason": "unsafe чтение часов через libc: не ресурс инструмента"
+  },
+  {
+   "file": "core-rs/src/head.rs",
+   "lint": "unsafe_code+disallowed_methods+disallowed_types",
+   "allow_places": 1,
+   "direct_calls": 47,
+   "reason": "свой admission-контур HEAD-SLICE-R1 (VerifiedAdmission), вне политики loopmod"
+  },
+  {
+   "file": "core-rs/src/journal.rs",
+   "lint": "unsafe_code+disallowed_methods+disallowed_types",
+   "allow_places": 1,
+   "direct_calls": 4,
+   "reason": "ядро журнала (HSJ3): формат и чтение записей, не инструмент"
+  },
+  {
+   "file": "core-rs/src/loopmod.rs",
+   "lint": "unsafe_code+disallowed_methods+disallowed_types",
+   "allow_places": 8,
+   "direct_calls": 14,
+   "reason": "журнал/конфиг/гигиена пути ДО допуска: точечные allow с reason, не ресурсный доступ"
+  },
+  {
+   "file": "core-rs/src/main.rs",
+   "lint": "unsafe_code+disallowed_methods+disallowed_types",
+   "allow_places": 1,
+   "direct_calls": 10,
+   "reason": "PID1/host-контур: boot-диагностика и режимы утилит"
+  },
+  {
+   "file": "core-rs/src/model.rs",
+   "lint": "unsafe_code+disallowed_methods+disallowed_types",
+   "allow_places": 1,
+   "direct_calls": 1,
+   "reason": "транспорт моста: адрес/порт решает политика через Granted::connect"
+  },
+  {
+   "file": "core-rs/src/relay.rs",
+   "lint": "unsafe_code+disallowed_methods+disallowed_types",
+   "allow_places": 1,
+   "direct_calls": 1,
+   "reason": "транспорт событий хосту"
+  },
+  {
+   "file": "core-rs/src/sandbox.rs",
+   "lint": "unsafe_code+disallowed_methods+disallowed_types",
+   "allow_places": 1,
+   "direct_calls": 2,
+   "reason": "диагностика сокетов netprobe (unsafe-пробы правил песочницы)"
+  }
+ ]
+}

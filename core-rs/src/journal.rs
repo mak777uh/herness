@@ -7,6 +7,8 @@
 //! - восстановление читает непрерывный валидный префикс и останавливается на первой невалидной
 //!   записи; хвост не «починяется», а помещается в карантин;
 //! - подтверждение вызывающему — только после fsync (политика задаётся снаружи).
+#![allow(unsafe_code, clippy::disallowed_methods, clippy::disallowed_types)]
+// ADMIT-R1 (E-0129): allow-зона — ядро журнала: формат и чтение записей, не инструмент (занумерована в lab/tools/admit-allowlist.json).
 
 use std::fs::{self, File, OpenOptions};
 use std::io::{Read, Seek, SeekFrom, Write};

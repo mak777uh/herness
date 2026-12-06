@@ -8,6 +8,8 @@
 //! digest-полей. Полная семантика карточки — на promoter (Q11). Любая ошибка
 //! возвращается как `K11_ADMISSION_REQUIRED: ...`; частично проверенный манифест
 //! не становится допуском.
+#![allow(unsafe_code, clippy::disallowed_methods, clippy::disallowed_types)]
+// ADMIT-R1 (E-0129): allow-зона — выдача инструментов (гранты): конфиг приёмки (занумерована в lab/tools/admit-allowlist.json).
 
 use std::collections::BTreeMap;
 use std::fmt::{self, Write as _};

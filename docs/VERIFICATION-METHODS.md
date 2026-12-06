@@ -154,6 +154,7 @@ bin/hs.py. Машиночитаемая матрица: research/instrument-doma
 | типизация журнала | A | registry | ∀ | FAIL |
 | политика моста | A | git | ∀ | FAIL |
 | замыкание записи | A | git | ∀ | FAIL |
+| посредник | A | fs | ∀ | FAIL |
 | генезис правил | A | git | ∀ | FAIL |
 | модели | A | registry | ∀ | N/A |
 | утверждения-проверка | A | registry | ∀ | FAIL |

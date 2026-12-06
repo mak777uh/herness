@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -29,6 +30,9 @@ CARD = ROOT / "lab" / "tools" / "cards" / "head.json"
 CODES = ROOT / "lab" / "refusal-codes.json"
 
 INCLUDE = 'include_str!("../../lab/tools/policy.json")'
+# ADMIT-R1 (E-0129): точная граница — POLICY и POLICY_DIGEST разные имена;
+# подстрочный матч ловил pub const POLICY_DIGEST (маркер дайджеста) как «копию».
+POLICY_COPY_RE = re.compile(r"pub\s+const\s+POLICY\b")
 
 # Запреты, удаление которых обязано валить гейт: это не «пример», а граница.
 REQUIRED_DENIES = {
@@ -92,10 +96,13 @@ def allows(rules: list[dict], tool: str, action: str, resource: str) -> bool:
 def check() -> list[str]:
     problems: list[str] = []
     source = LOOP.read_text(encoding="utf-8")
-    if INCLUDE not in source:
-        problems.append(f"loopmod.rs не встраивает policy.json через {INCLUDE}")
-    if "pub const POLICY" in source:
-        problems.append("в loopmod.rs осталась ручная копия POLICY: два источника политики")
+    # ADMIT-R1 (E-0129): единственный встраиватель policy.json — посредник admit.rs;
+    # loopmod допускает инструменты через admit(), ручной копии политики быть не должно.
+    carrier = (ROOT / "core-rs" / "src" / "admit.rs").read_text(encoding="utf-8")
+    if INCLUDE not in carrier:
+        problems.append(f"admit.rs (посредник ADMIT-R1) не встраивает policy.json через {INCLUDE}")
+    if POLICY_COPY_RE.search(source) or POLICY_COPY_RE.search(carrier):
+        problems.append("ручная копия POLICY в loopmod.rs/admit.rs: два источника политики")
 
     rules = load_policy()
     if len(rules) != 23:

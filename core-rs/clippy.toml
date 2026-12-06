@@ -1,0 +1,54 @@
+# ADMIT-R1 (E-0129): прямой доступ к ФС/сети/env вне allow-зон не собирается.
+# Зоны: admit.rs (сам посредник), sandbox/model/head/journal/admission/relay/main/bin
+# (инфраструктура, занумерована в lab/tools/admit-allowlist.json), loopmod — только
+# точечные allow с reason. Счёт мест сверяет bin/admit_allowlist.py с baseline-данными
+# (храповик: новый allow или прямой вызов — красный).
+# Честная граница (№17 CALLGRAPH): обход через трейт/макрос и пути вне списка
+# (canonicalize, Path::is_dir и пр.) этим срезом НЕ заявляется закрытым.
+
+disallowed-methods = [
+  { path = "std::fs::read", reason = "через admit(): Granted::read_to_string" },
+  { path = "std::fs::read_to_string", reason = "через admit(): Granted::read_to_string" },
+  { path = "std::fs::write", reason = "через admit(): Granted::create_new" },
+  { path = "std::fs::read_dir", reason = "через admit(): Granted::read_dir" },
+  { path = "std::fs::metadata", reason = "через admit(): Granted::metadata" },
+  { path = "std::fs::symlink_metadata", reason = "гигиена путей до допуска — точечный allow" },
+  { path = "std::fs::copy", reason = "копирование — операция, только через посредника" },
+  { path = "std::fs::rename", reason = "переименование — операция, только через посредника" },
+  { path = "std::fs::remove_file", reason = "удаление — операция, только через посредника" },
+  { path = "std::fs::remove_dir", reason = "удаление — операция, только через посредника" },
+  { path = "std::fs::remove_dir_all", reason = "удаление — операция, только через посредника" },
+  { path = "std::fs::create_dir", reason = "создание — операция, только через посредника" },
+  { path = "std::fs::create_dir_all", reason = "создание — операция, только через посредника" },
+  { path = "std::fs::read_link", reason = "через посредника" },
+  { path = "std::fs::set_permissions", reason = "через посредника" },
+  { path = "std::fs::File::open", reason = "через admit(): Granted::read_capped" },
+  { path = "std::fs::File::create", reason = "через admit(): Granted::create_new" },
+  { path = "std::fs::OpenOptions::new", reason = "через admit(): Granted::create_new" },
+  { path = "std::fs::OpenOptions::open", reason = "через admit()" },
+  { path = "std::net::TcpStream::connect", reason = "через admit(): Granted::connect" },
+  { path = "std::net::TcpListener::bind", reason = "слушающий сокет — не инструментальный путь" },
+  { path = "std::net::UdpSocket::bind", reason = "сокет — только диагностика sandbox (зона)" },
+  { path = "std::env::var", reason = "конфиг — bridge_config()/точечные allow, не ресурс" },
+  { path = "std::env::var_os", reason = "конфиг — точечные allow, не ресурс" },
+  { path = "std::env::set_var", reason = "окружение — не инструментальный путь" },
+  { path = "std::env::remove_var", reason = "окружение — не инструментальный путь" },
+  { path = "libc::open", reason = "openat2 в admit.rs (зона посредника)" },
+  { path = "libc::openat", reason = "openat2 в admit.rs (зона посредника)" },
+  { path = "libc::read", reason = "через Granted" },
+  { path = "libc::write", reason = "через Granted::create_new" },
+  { path = "libc::close", reason = "через Granted" },
+  { path = "libc::socket", reason = "диагностика sandbox (зона)" },
+  { path = "libc::connect", reason = "через Granted::connect" },
+  { path = "libc::bind", reason = "диагностика sandbox (зона)" },
+  { path = "libc::accept", reason = "слушающий сокет — не инструментальный путь" },
+  { path = "libc::syscall", reason = "openat2/пробы — admit.rs и sandbox.rs (зоны)" },
+]
+
+disallowed-types = [
+  { path = "std::net::TcpStream", reason = "только transport моста model.rs (зона)" },
+  { path = "std::net::TcpListener", reason = "не инструментальный путь" },
+  { path = "std::net::UdpSocket", reason = "только диагностика sandbox.rs (зона)" },
+  { path = "std::fs::OpenOptions", reason = "через Granted::create_new" },
+  { path = "std::fs::ReadDir", reason = "через Granted::read_dir" },
+]

@@ -3,6 +3,8 @@
 //! Это не QEMU-прогон; измерительная комната и хост/гость — `bin/head_slice.py`.
 //! Здесь фиксируется, что публичный API `head` держит положительный контроль и
 //! границу symlink/root без доступа к приватным тестовым помощникам.
+#![allow(unsafe_code, clippy::disallowed_methods, clippy::disallowed_types)]
+// ADMIT-R1 (E-0129): фикстуры интеграционных тестов — прибор судит не-тестовый код.
 
 #![cfg(target_os = "linux")]
 
