@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/PATH-MATRIX-R1-CLOSURE.txt",
+ "claim": "C-0390",
+ "experiment": "E-0123",
+ "commit": "614bd5aa2458bdeb837e502303864fa52ade68dd",
+ "generated_at": "2026-12-06T07:34:17Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.14.4",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0"
+ },
+ "controls": {
+  "claims_total": 383,
+  "prereg_total": 114,
+  "seals_total": 114,
+  "manifest_python": 109,
+  "manifest_rust": 4,
+  "experiments_registered": 125
+ },
+ "record_sha256": "sha256:c1894eed7e7c7cbdc9c2a3ccd03581b4340e7d7d8f048096f1284b172747d1c9"
+}

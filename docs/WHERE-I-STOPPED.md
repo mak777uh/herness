@@ -1,5 +1,39 @@
 # ГДЕ ОСТАНОВИЛСЯ — 26.11.2026 (rolling-карта смены)
 
+> **Закрытие 06.12.2026, PATH-MATRIX-R1 (E-0123 → closed, claim C-0390).**
+> Волна D №14 PLAN-AUTONOMY — второй срез «честной семантики» (до Main
+> Experiment): единая семантика путей. Baseline 4d8e25d: три политики
+> симлинков в одной комнате — read/list/search/seal канонизировали путь
+> (resolve_in следует симлинкам, «симлинк внутрь» разрешал), write
+> открывал через openat2 RESOLVE_BENEATH+NO_SYMLINKS (отказ), search/list
+> молча пропускали симлинк-записи, list следовал целям и висячий симлинк
+> валил листинг целиком; один класс пути — разные вердикты, матрицы
+> «инструмент × класс» не существовало. Prereg f5264460 (schema 2, до
+> кода). RED (артефакт, печать 41c9dd09): candidate-suite 3/6 на
+> git-archive-снапшоте 4d8e25d — 0 path_matrix-тестов, манифест и прибор
+> красные, полный lib, --tests и rule_genesis 13 зелёные (отрицательный
+> контроль регресса). GREEN 614bd5a: read_beneath (openat2 O_RDONLY +
+> RESOLVE-набор write) у read/seal (лексический ресурс без canonicalize,
+> read_refusal ELOOP→S6), deny_symlink_arg у search/list + честный счёт
+> пропущенных симлинк-записей, висячий симлинк больше не валит листинг;
+> 8 Rust-тестов path_matrix_*, прибор bin/path_matrix.py 8×9=72
+> fail-closed, suite 6/6 POSIX+WINGPY, rule_genesis 13 кодов (не вырос),
+> манифест 108→109 Python, гейты 39/41 0 FAIL. ГЛАВНОЕ ОТКРЫТИЕ СРЕЗА:
+> policy.json побайтово заморожен genesis-событием реестра (policy_digest
+> 2f135171 в событии 0) — правка policy.json из prereg ломала
+> computed_state комнаты (W18 «genesis: policy_digest не совпадает с
+> policy.json», list_contract красный); объявление symlink:deny
+> перенесено в незамороженный lab/tools/path-semantics.json, policy.json
+> восстановлен побайтово (2f135171), прибор на новом источнике
+> fail-closed, отклонение от prereg раскрыто в closure (prereg не
+> перепечатывался). Governance loopmod: successor E-0124 (carrier
+> 2e60ba18) + E-0125 (R4 dba1aaeb), W03 Review3 9/9, W18 14/14
+> (checkout 244819 байта/4605 CRLF/9182f0f6, blob LF 240214/e5a62e8b).
+> CI candidate 614bd5a success с первого раза (run 47622753586).
+> Граница: TOCTOU read-side у search/list латентен (declaring, not
+> alarm), pass@1 не пересчитан, смена политики — отдельный
+> governance-срез. Далее волна D: №15 CLAIM-REPLAY-R1.
+
 > **Закрытие 06.12.2026, SCAN-COVERAGE-R1 (E-0120 → closed, claim C-0389).**
 > Волна D №13 PLAN-AUTONOMY — первый срез «честной семантики» (до Main
 > Experiment): sound отрицательный ответ search/list. Baseline e6a6f9c:

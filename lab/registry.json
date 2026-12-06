@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "updated_at": "2026-12-06T10:06:54+03:00",
+ "updated_at": "2026-12-06T10:34:17+03:00",
  "program": {
   "name": "herness",
   "phase": "M0: прибор собран, внешних задач нет; идёт проверка предпосылки ядра",
@@ -1309,21 +1309,21 @@
    "title": "PATH-MATRIX-R1: единая семантика путей (волна D №14): объявление symlink: deny в policy.json, read/seal через openat2 RESOLVE_NO_SYMLINKS (read_beneath, как write), search/list deny_symlink_arg + честный счёт пропущенных симлинк-записей, прибор bin/path_matrix.py 8 инструментов × 9 классов",
    "hypothesis": "Три политики симлинков в одной комнате (канонизация read/list/search/seal, openat2 у write, молчаливый пропуск search/list) сходятся в одну объявленную symlink: deny; матрица 8 инструментов × 9 классов из одной фикстуры измеряется прибором (статическая поверхность + объявление) и cargo-контуром (8 path_matrix-тестов: одинаковый вердикт на каждый класс).",
    "prereg": "lab/prereg/PATH-MATRIX-R1.json",
-   "status": "open",
+   "status": "closed",
    "updated": "2026-12-06",
-   "note": null,
-   "claim": null,
-   "conclusion": null
+   "note": "Закрыт 06.12.2026: RED 3/6 TOOL-ABSENT @ 4d8e25d (артефакт 41c9dd09), GREEN 6/6 POSIX+WINGPY, 8 path_matrix-тестов, rule_genesis 13 кодов (не вырос), прибор 72/72 divergent=0, CI candidate 614bd5a success (run 47622753586) с первого раза. Governance loopmod: successor E-0124 (carrier 2e60ba18) + E-0125 (R4 dba1aaeb), W03 Review3 9/9, W18 14/14. POST-RED раскрытие: policy.json побайтово заморожен genesis-событием реестра — объявление symlink:deny перенесено в lab/tools/path-semantics.json, policy.json восстановлен (2f135171), computed_state зелёный; write на финальную симлинк-компоненту даёт S14 EEXIST (текст-тест на mid-компоненту); фикстура под политику комнаты seal/write=file:/mnt/work/**.",
+   "claim": "C-0390",
+   "conclusion": "research/outputs/PATH-MATRIX-R1-CLOSURE.txt"
   },
   {
    "id": "E-0124",
    "title": "PATH-MATRIX-R1-BASELINE: sealed hash-carrier для разрешённого изменения core-rs/src/loopmod.rs (E-0123 PATH-MATRIX-R1)",
    "hypothesis": "Отдельный sealed hash-carrier prereg с baseline_sha256[\"core-rs/src/loopmod.rs\"] = фактическому SHA-256 checkout-байтов даст W03 Review3 R09 точку successor-сверки, сохранив исходный sealed baseline нетронутым.",
    "prereg": "lab/prereg/PATH-MATRIX-R1-BASELINE.json",
-   "status": "open",
+   "status": "closed",
    "updated": "2026-12-06",
    "claim": null,
-   "conclusion": null,
+   "conclusion": "research/outputs/PATH-MATRIX-R1-CLOSURE.txt",
    "note": "Hash-carrier применён: loopmod.rs 9182f0f6… запечатан до successor-correction E-0125. Закрывается вместе с E-0123: conclusion-артефакт появится в closure-коммите."
   },
   {
@@ -1331,10 +1331,10 @@
    "title": "W03-REVIEW3-SUCCESSOR-BASELINE-R4: sealed successor для разрешённого изменения core-rs/src/loopmod.rs",
    "hypothesis": "R09, читающий sealed E-0125 successor только для core-rs/src/loopmod.rs по образцу E-0091/E-0112/E-0122, сохранит 9/9 controls: все прежние protected artifacts проверяются по исходному baseline, accept.py — по sealed E-0111, а loopmod.rs — по sealed carrier hash E-0124.",
    "prereg": "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R4.json",
-   "status": "open",
+   "status": "closed",
    "updated": "2026-12-06",
    "claim": null,
-   "conclusion": null,
+   "conclusion": "research/outputs/PATH-MATRIX-R1-CLOSURE.txt",
    "note": "Successor-correction применён: R09 authorized_successor → E-0124 carrier, loopmod.rs по sealed hash; loops E-0091/E-0112/E-0122 пропускают loopmod.rs. Закрывается вместе с E-0123: conclusion-артефакт появится в closure-коммите."
   }
  ]

@@ -1,0 +1,134 @@
+PATH-MATRIX-R1 — ЗАКРЫТИЕ (E-0123, claim C-0390)
+
+Дата: 06.12.2026. Волна D №14 — второй срез «честной семантики» (единая
+семантика путей), до Main Experiment. Baseline 4d8e25d, candidate 614bd5a.
+
+ЧТО СДЕЛАНО
+Prereg lab/prereg/PATH-MATRIX-R1.json запечатан ДО кода (sha256
+f526446062afb9c232a866cae4bc0e6618daa051a00653edffd82f7ac04d893e).
+RED на git-archive-снапшоте baseline 4d8e25d: candidate-suite
+tests/test_path_matrix.py — 3/6 rc=1 (артефакт запечатан 41c9dd09):
+полный lib и интеграционный прогоны зелёные (отрицательный контроль
+регресса), rule_genesis 13 кодов; красные: path_matrix-тестов 0, манифест
+suite не знает, прибор FAIL — объявления нет, механизма нет, матрицы нет.
+Слепота baseline подтверждена: read/list/search/seal канонизировали путь
+(resolve_in следует симлинкам), write открывал через openat2
+RESOLVE_NO_SYMLINKS, search/list молча пропускали симлинк-записи
+(collect_files `Ok(_) => {}`), list следовал целям и висячий симлинк валил
+листинг целиком — один класс пути, разные вердикты, никто не измерял.
+
+GREEN (candidate 614bd5a):
+- core-rs/src/loopmod.rs: read_beneath (Linux openat2 O_RDONLY|O_CLOEXEC +
+  RESOLVE_BENEATH|NO_SYMLINKS|NO_MAGICLINKS|NO_XDEV, MaybeUninit<open_how>,
+  пустой relative -> "." чтобы read "." давал S11, не S10; не-Linux fallback
+  зеркалит write_beneath и назван слабее честно); read_refusal (ELOOP ->
+  S6 «симлинк запрещён», EXDEV/ENOTDIR -> S6, остальное object_error с
+  сохранением пинов S10/S12); tool_read_in и tool_seal_in — лексический
+  ресурс (normalize+plain, без canonicalize) + read_beneath + fstat;
+  deny_symlink_arg (покомпонентный lstat-walk нормализованного joined,
+  вне корня Ok — вердикт уже дал resolve_in) в tool_search_in и
+  tool_list_in; collect_files — coverage.symlinks (Ok(kind) if
+  kind.is_symlink()); search печатает «симлинк-записей пропущено N (symlink
+  deny: скан не следует симлинкам)» в обеих ветках при N>0; list — ветка
+  is_symlink() (не следует целям, висячий симлинк больше не валит
+  листинг) и хвост «symlinks: пропущено N» при N>0; формат старых хвостов
+  scan:/list: не изменился (пины цикла 17 живы);
+- lab/tools/path-semantics.json: объявление «symlink»: «deny» —
+  единственный источник данных (см. POST-RED РАСКРЫТИЕ п.1);
+- 8 Rust-тестов path_matrix_* (фикстура PathMatrix: home/root/victim,
+  9 симлинков — link-file, link-dir, chain, dang, inward, work/inward,
+  inward-dir, work/inward-dir, up; 9 классов): фикстура-санитарность,
+  вердикты едины на всех классах (ordinary allow у всех пяти, остальные
+  deny у всех пяти, «СЕКРЕТ-ХОСТА» не в выдаче, файл снаружи не создан),
+  отказ симлинка одним классом текста, скан и листинг считают
+  (visited=2 symlinks=9 / symlinks=7), обычный путь без симлинков, выход
+  точками и абсолютный, замаскированный up/.., симлинк в середине пути;
+- bin/path_matrix.py — прибор (fail-closed): объявление, ровно 8
+  инструментов в правилах, механизм каждого path-инструмента по маркерам
+  в fn-телах (top-level «}»-граница, CRLF-нормализация), head неактивен,
+  net/netprobe без файловой семантики; матрица 8×9=72 из единой фикстуры;
+- tests/test-manifest.json: 109-я Python-запись, custom-main,
+  minimum_checks 6.
+
+Governance loopmod.rs: successor-цепочка по прецеденту E-0121/E-0122:
+- E-0124 PATH-MATRIX-R1-BASELINE — sealed hash-carrier (2e60ba18),
+  baseline_sha256 loopmod = 9182f0f6 (CRLF checkout, 244819 байт,
+  4605 CRLF);
+- E-0125 W03-REVIEW3-SUCCESSOR-BASELINE-R4 — sealed successor-correction
+  (dba1aaeb), authorized_successor -> carrier; baseline_sha256 защищает
+  accept.py (90807a4e, successor E-0122 действует) и carrier-файлы;
+- tests/test_w03_lifecycle_review3.py: R3-блок пропускает loopmod.rs,
+  successor4-блок читает R4 и сверяет baseline_sha256 с E-0124;
+- tests/test_w18_clean_clone.py: константы на новый утверждённый HEAD
+  (checkout 244819 байт, 4605 CRLF, 9182f0f6; Git blob LF 240214 байт,
+  e5a62e8b) — по прецеденту E-0125 known_baseline_failures.
+
+ВЕРИФИКАЦИЯ
+- suite tests/test_path_matrix.py: 6/6 rc=0 POSIX (python3, 3 cargo-прогона
+  offline): 8/8 filtered path_matrix без провалов, полный lib и --tests без
+  провалов, rule_genesis PASS «кодов отказа: 13», манифест знает suite,
+  прибор PASS 72/72 (divergent=0);
+- WINGPY (miniconda через WSL): manifest --run --only test_path_matrix.py
+  6/6, rule_genesis PASS (13 кодов, 36 строк манифеста), gates --profile
+  auto: 39/41 оценено, 0 FAIL, N/A 2 (журналы, индекс прогонов);
+- tests/test_w03_lifecycle_review3.py: 9/9 rc=0 — successor R4 сверен,
+  seals E-0124/E-0125 валидны, protected artifacts неизменны;
+- tests/test_w18_clean_clone.py: 14/14 на HEAD 614bd5a (checkout pin,
+  blob pin, clean worktree в scope);
+- tests/test_list_contract.py: 8/8 (computed_state жив после возврата
+  policy.json);
+- numbers --fix: claims 382 (до C-0390), experiments 125, prereg 114,
+  seals 146, gates 41, manifest 109 Python + 4 Rust;
+- CI candidate 614bd5a: success с первого раза (run 47622753586).
+
+POST-RED РАСКРЫТИЕ
+1. ГЛАВНОЕ ОТКРЫТИЕ СРЕЗА: policy.json побайтово заморожен
+   genesis-событием реестра (lab/tools/registry.events.jsonl, событие 0,
+   policy_digest sha256:2f135171…): правка policy.json из prereg
+   (top-level «symlink») ломает computed_state комнаты — прогон W18
+   06.12 дал «genesis: policy_digest не совпадает с policy.json»,
+   test_list_contract падал. Объявление перенесено в новый незамороженный
+   файл lab/tools/path-semantics.json (единственный источник данных),
+   policy.json восстановлен побайтово из HEAD (sha256 2f135171
+   подтверждён), прибор переведён на новый источник, fail-closed
+   сохранён (отсутствие path-semantics.json — FAIL). Критерий (д) prereg
+   исполнен по существу — объявление единое, прибор судит, отсутствие
+   или иное значение — провал, — но в другом файле: prereg не
+   перепечатывался, отклонение раскрыто здесь, а не замолчено.
+   Замороженность policy.json — сама граница комнаты (снимок полномочий
+   в genesis), срез её не обошёл и не сломал: computed_state всех
+   потребителей (list_contract, W18, preflight, canary) снова зелёный.
+   Смена самой политики — отдельный governance-срез, не этот.
+2. Фикстура адаптирована под политику комнаты: seal/write разрешают
+   file:/mnt/work/** — обычный файл в work/, симлинк-внутрь для
+   текстовых отказов тоже в work/; состав классов (9) и вердикты не
+   изменились.
+3. write на финальную симлинк-компоненту даёт S14 EEXIST
+   (O_CREAT|O_EXCL), не ELOOP «симлинк запрещён»: текст-тест переведён
+   на симлинк в середине пути (work/inward-dir/deep.txt -> ELOOP -> S6).
+4. Двойное открытие read (старая File::open осталась после read_beneath)
+   поймано компилятором до RED-GREEN (rc=101), не тестом.
+
+ЧИСЛА ДЕРЕВА (после закрытия)
+claims 383 (C-0390), experiments 125 (открытых 0), prereg 114, seals 147
+(146 + closure), gates 41, probes 35, manifest 109 Python + 4 Rust,
+rule-genesis 36 строк (23 правила + 13 кодов — не вырос), claims_audit
+140/383, verify_claims --fast 351/0, coverage 383/383 (ANCHORED_WEAK).
+
+Вердикт: PASS — семантика путей одна и измерена: 9/9 классов единообразны
+у всех пяти path-инструментов (72/72 клеток, divergent=0), симлинк в
+аргументе denies всеми, секрет хоста не достигается ни выдачей, ни
+созданием файла; объявление единое и fail-closed, механизм машинный;
+RED снят приборно, отрицательный контроль регресса зелёный, CI зелёный
+с первого раза.
+
+ГРАНИЦА: ЧТО ЭТО НЕ ДЕЛАЕТ
+TOCTOU read-side: deny_symlink_arg у search/list имеет окно
+проверки-чтения (lstat-walk до обхода) — process_spawn=false, declaring,
+not alarm; read/seal/write закрыты openat2 атомарно. Не-Linux fallback
+слабее (зеркалит write_beneath, назван так честно). pass@1 не
+пересчитан: замороженные артефакты не пересчитываются. policy.json
+остаётся замороженным: смена политики требует собственного
+governance-среза (объявление живёт в path-semantics.json, digest
+policy.json в цепочке событий не менялся). Волна D №15 CLAIM-REPLAY-R1
+не начат. Полный CI-PASS не заявлен (residual C-0358); N/A не PASS.
