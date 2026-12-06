@@ -1,5 +1,38 @@
 # ГДЕ ОСТАНОВИЛСЯ — 26.11.2026 (rolling-карта смены)
 
+> **Закрытие 06.12.2026, SCAN-COVERAGE-R1 (E-0120 → closed, claim C-0389).**
+> Волна D №13 PLAN-AUTONOMY — первый срез «честной семантики» (до Main
+> Experiment): sound отрицательный ответ search/list. Baseline e6a6f9c:
+> collect_files обрезал выдачу молча (MAX_FILES=500/MAX_DEPTH=4, ранний
+> return), «найдено 0» неотличим от «нет в просмотренном подмножестве»,
+> claim_anchor опирался на обрезанный отрицательный скан как на
+> свидетельство, статуса «просмотрено не всё» не существовало, приёмка
+> require_status done пропускала ложное готово. Prereg 504af897 (schema 2,
+> до кода). RED (артефакт, печать 6ce5c279): candidate-suite 2/6 на
+> git-archive-снапшоте e6a6f9c — 0 scan_coverage-тестов, полный lib и
+> интеграционный зелёные (отрицательный контроль регресса), rule_genesis
+> 12 кодов, манифест и генезис красные. GREEN 63390a2: ScanCoverage
+> (file_capped/depth_capped/skipped) в collect_files, машинные хвосты
+> scan:/list:, маркер S15_SCAN_PARTIAL, claim_verdict со стадией
+> partial-scan (S15-результаты исключены из пула опор, чистая опора
+> сильнее), событие claim/partial-scan, статус partial-scan в
+> derive_status; 8 Rust-тестов scan_coverage_*, suite 6/6 POSIX+Windows,
+> rule_genesis 13 кодов (S15 constructive, origin — спека волны D),
+> манифест 107→108 Python, гейты 39/41 0 FAIL. Governance loopmod
+> (первое изменение с E-0089): successor-цепочка E-0121 (hash-carrier
+> ddabaa65) + E-0122 (W03-REVIEW3-SUCCESSOR-BASELINE-R3, c869d172) по
+> прецеденту E-0091/E-0112 — W03 Review3 9/9, константы W18 (checkout
+> 214302 байта/4085 CRLF/d4b74070, blob LF 210217/57f8b79e) обновлены.
+> POST-RED раскрытие: прогноз «старые тесты не ломаются» неточен в узком
+> смысле — 8 тестов w12_list пинировали точную строку выдачи list, хвост
+> меняет контракт намеренно, тесты обновлены с сохранением смысла. CI
+> candidate 63390a2 success с первого раза (run 47615719749). Residual
+> вне среза: journal-фикстуры /tmp/hsj_*.bin (фиксированные имена,
+> кросс-пользовательские в WSL), allowlist suite Windows-mojibake в
+> subprocess capture (POSIX 8/8 зелёный); живые срабатывания S15 не
+> измеряются — нужна живая серия. Далее волна D: №14 PATH-MATRIX-R1,
+> №15 CLAIM-REPLAY-R1.
+
 > **Закрытие 06.12.2026, RULE-GENESIS-R1 (E-0119 → closed, claim C-0388).**
 > Фаза C №12 PLAN-AUTONOMY — последний срез фазы C; спека восстановлена
 > из модели (TASKS.md п.12: генезис правил — реактивные/конструктивные,

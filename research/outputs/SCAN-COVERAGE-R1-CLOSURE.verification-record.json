@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/SCAN-COVERAGE-R1-CLOSURE.txt",
+ "claim": "C-0389",
+ "experiment": "E-0120",
+ "commit": "63390a2edea60db8b2ea4ad399097cc49f990ca0",
+ "generated_at": "2026-12-06T06:13:17Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.14.4",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0"
+ },
+ "controls": {
+  "claims_total": 382,
+  "prereg_total": 111,
+  "seals_total": 111,
+  "manifest_python": 108,
+  "manifest_rust": 4,
+  "experiments_registered": 122
+ },
+ "record_sha256": "sha256:039c4dff96c84b67388dcfc0852f68aae916b9c595c0e71af63fe711f867da9b"
+}

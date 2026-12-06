@@ -1,0 +1,116 @@
+SCAN-COVERAGE-R1 — ЗАКРЫТИЕ (E-0120, claim C-0389)
+
+Дата: 06.12.2026. Волна D №13 — первый срез честной семантики (sound
+отрицательный ответ), до Main Experiment. Baseline e6a6f9c, candidate 63390a2.
+
+ЧТО СДЕЛАНО
+Prereg lab/prereg/SCAN-COVERAGE-R1.json запечатан ДО кода (sha256
+504af897d82c1603d8425d0bfb0051fb14395b659666c5ec8d3ed4a6e8ef1b6c), прогноз
+зафиксирован до прогона. RED на git-archive-снапшоте baseline e6a6f9c:
+candidate-suite tests/test_scan_coverage.py — 2/6 rc=1 (артефакт запечатан
+6ce5c279): scan_coverage-тестов 0 (кода нет), полный lib и интеграционный
+прогоны зелёные (отрицательный контроль регресса), rule_genesis 12 кодов
+(S15_SCAN_PARTIAL не существует), манифест suite не знает, строки генезиса
+нет. Слепота baseline подтверждена приборно: collect_files обрезал выдачу
+молча (MAX_FILES=500:465, MAX_DEPTH=4:466, skip_dir:473, ранний return),
+«найдено 0» был неотличим от «нет в просмотренном подмножестве»,
+claim_anchor (:1539) опирался на отрицательный обрезанный скан как на
+полноценное свидетельство, статусного словаря «просмотрено не всё» в
+derive_status не было, приёмка accept/*.json require_status done пропускала
+ложное готово.
+
+GREEN (candidate 63390a2):
+- core-rs/src/loopmod.rs: ScanCoverage {file_capped, depth_capped, skipped}
+  в collect_files (оба ранних return и skip_dir считаются; поле visited
+  убрано как мёртвое — хвост печатает scanned); машинный хвост
+  «scan: visited=N file_capped=B depth_capped=B skipped=N» у search в обеих
+  ветках (только при dir-скане); «; S15_SCAN_PARTIAL: скан обрезан — «нет»
+  значит «нет в просмотренном подмножестве»» при 0 совпадений и обрезке;
+  машинный хвост «list: total=N shown=N truncated=N» у list всегда;
+  claim_verdict(final_text, results) -> (Option, bool): сначала опора в
+  чистых результатах (S15-результаты исключены), любой чистый якорь даёт
+  anchored без ложных даунгрейдов; иначе опора только в обрезанном скане —
+  событие claim/partial-scan, статус partial-scan; derive_status-ветка
+  claim/partial-scan после unknown-cost, до run/end;
+- 8 Rust-тестов scan_coverage_* (file_cap 600@500, depth_cap цепочка d1-d5,
+  skip_dir .git не partial, полный скан с нулевым хвостом, положительный
+  обрезанный без маркера, list-хвост 150@100 и малое дерево, claim_verdict
+  три исхода, derive_status partial/blocked/done);
+- lab/rule-genesis.jsonl: 36-я строка S15_SCAN_PARTIAL, subject code,
+  genesis constructive, origin — спека волны D №13 (критерий S15
+  bin/oracle_cases.py), origin НЕ F-случай;
+- tests/test-manifest.json: 108-я Python-запись, custom-main, minimum_checks 6.
+
+Governance loopmod.rs (изменён впервые с E-0089): successor-цепочка по
+прецеденту E-0090/E-0091 (loopmod) и E-0111/E-0112 (accept.py):
+- E-0121 SCAN-COVERAGE-R1-BASELINE — sealed hash-carrier (ddabaa65),
+  baseline_sha256 loopmod = d4b74070 (CRLF checkout);
+- E-0122 W03-REVIEW3-SUCCESSOR-BASELINE-R3 — sealed successor-correction
+  (c869d172), authorized_successor -> carrier; baseline_sha256 защищает
+  accept.py (90807a4e, successor E-0112 действует) и carrier-файлы;
+- tests/test_w03_lifecycle_review3.py: R3-блок читает successor из sealed
+  E-0121; loops E-0091/E-0112 пропускают loopmod.rs (заменён R3);
+- tests/test_w18_clean_clone.py: константы обновлены на новый
+  утверждённый HEAD (checkout 214302 байта, 4085 CRLF, d4b74070; Git blob
+  LF 210217 байт, 57f8b79e) — по прецеденту E-0091 known_baseline_failures.
+
+ВЕРИФИКАЦИЯ
+- suite tests/test_scan_coverage.py: 6/6 rc=0 POSIX (python3, 3 cargo-прогона)
+  И Windows (miniconda python через wsl -d Ubuntu): 8/8 filtered scan_coverage
+  без провалов, полный lib и --tests без провалов, rule_genesis PASS
+  «кодов отказа: 13», манифест знает suite, S15-строка генезиса одна
+  constructive;
+- tests/test_w03_lifecycle_review3.py: 9/9 rc=0 (POSIX) — successor R3
+  сверен, seals E-0121/E-0122 валидны, protected artifacts неизменны;
+- tests/test_w18_clean_clone.py: checkout pin и Review3 9/9 зелёные
+  локально; blob pin и clean worktree — на HEAD 63390a2 (CI);
+- rule_genesis: правил 23 (0 реактивных), кодов 13 (S15 constructive),
+  строк манифеста 36;
+- bin/hs.py gates --profile auto (Windows-питон): 39/41 оценено, 0 FAIL,
+  N/A 2 (журналы, индекс прогонов);
+- канонический манифест: 108 Python + 4 Rust, numbers --fix: claims 381
+  (до C-0389), experiments 122, prereg 111, seals 141;
+- CI candidate 63390a2: success с первого раза (run 47615719749) — полный
+  canonical suite зелёный на коммитнутом дереве, включая W18 14/14,
+  review3 9/9, allowlist 8/8 (Linux), activation guard на чистом дереве.
+
+POST-RED РАСКРЫТИЕ
+1. Прогноз prereg «старые тесты не ломаются» неточен в узком смысле: 8
+   тестов w12_list_* пинировали точную строку выдачи list; машинный хвост
+   list меняет контракт выдачи намеренно (это и есть цель среза). Тесты
+   обновлены под новый контракт с сохранением смысла проверок (предел 100,
+   remainder, детерминизм, каталоги первыми) — раскрыто здесь, не замолчено.
+2. Изменение loopmod.rs вскрыло governance-цепочку: W03 R09 защищает файл
+   по successor-базовой линии, W18 пинит checkout/blob константами.
+   Преодолено successor-цепочкой E-0121/E-0122 по прецеденту, а не
+   ослаблением проверок.
+3. Экологические residual (вне среза, CI зелёный, кандидаты в будущие
+   волны): (а) journal-тесты используют фиксированные имена /tmp/hsj_*.bin
+   без pid-тега — между пользователями WSL (root моста против default user
+   wsl.exe) дают PermissionDenied; локально лечится чисткой /tmp/hsj_*,
+   CI однопользовательский; (б) test_allowlist_audit.py на Windows-питоне
+   ловит mojibake в subprocess text-capture (0/8) при зелёном POSIX 8/8 —
+   кодировка локали, не логика прибора.
+
+ЧИСЛА ДЕРЕВА (после закрытия)
+claims 382 (C-0389), experiments 122 (открытых 0), prereg 111, seals 142
+(+RED +closure к 139 базовым +carrier +R3), gates 41, probes 35,
+manifest 108 Python + 4 Rust, rule-genesis 36 строк (23 правила + 13 кодов),
+claims_audit 139/382, verify_claims --fast 350/0, coverage 382/382
+(ANCHORED_WEAK без изменений).
+
+Вердикт: PASS — отрицательный ответ search/list sound: обрезка видна
+машинно, маркер S15_SCAN_PARTIAL исключает обрезанный скан из пула опор,
+статус partial-scan честно проваливает require_status done; RED снят
+приборно, отрицательный контроль регресса зелёный, CI зелёный с первого
+раза.
+
+ГРАНИЦА: ЧТО ЭТО НЕ ДЕЛАЕТ
+Живые срабатывания S15 не измеряются: частота partial-scan, пересчёт
+pass@1/ложных готово и замороженных артефактов требует живой серии (runs
+в git-дерево не входят). skip_dir — объявленный скоуп комнаты, в partial не
+входит. Search по одиночному файлу (не dir-скан) хвоста не имеет — файл
+не обрезается. Метрики генезиса (мёртвая толщина, живой отказ) — E-0119,
+не здесь. Экологические residual (journal /tmp, Windows mojibake allowlist
+suite) не чинятся этим срезом. Полный CI-PASS не заявлен (residual C-0358);
+N/A не PASS.
