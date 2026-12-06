@@ -1397,6 +1397,16 @@
    "updated": "2026-12-06",
    "note": "Закрыт 06.12.2026 вместе с E-0129: R6 9/9 (review3 suite зелёный в selftest), accept.py по R5 не менялся.",
    "conclusion": "research/outputs/ADMIT-R1-CLOSURE.txt"
+  },
+  {
+   "id": "E-0132",
+   "title": "CALLGRAPH-R1: замыкание как достижимость — dev-крейт tools/callgraph (syn+visit, офлайн), JSON-граф из AST, sink-набор из clippy.toml, свойство «мимо посредника недостижимо», гейт «граф» в контуре A",
+   "hypothesis": "Если замыкание инструментов на посредника проверять свойством достижимости на статическом графе вызовов из syn-AST (рёбра path/bare/method/macro-вызовов, sink-набор из disallowed clippy.toml, корни 7 tool-входов, удаление узлов admit.rs разрывает все root→sink пути), то in-tree обход через обёртку/трейт-метод становится видимым нарушением, а не чистой подстрокой; core-rs не меняется, регресс зелёный, гейт «граф» (контур A) краснеет на любом непоследованном пути.",
+   "prereg": "lab/prereg/CALLGRAPH-R1.json",
+   "status": "open",
+   "updated": "2026-12-06",
+   "note": "Открыт 06.12.2026: волна E №17, baseline 5ac044d (CI 47653745193 success). core-rs не меняется — successor не требуется (loopmod нетронут). Остаточные границы (макрос-тела, use-переименования, fn-указатели) — ADR-0067.",
+   "conclusion": ""
   }
  ]
 }

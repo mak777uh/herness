@@ -67,6 +67,13 @@
    "empty": "FAIL"
   },
   {
+   "name": "граф",
+   "circuit": "A",
+   "domain": "fs",
+   "quantifier": "∀",
+   "empty": "FAIL"
+  },
+  {
    "name": "генезис правил",
    "circuit": "A",
    "domain": "git",

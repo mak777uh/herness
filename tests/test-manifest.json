@@ -680,6 +680,12 @@
       "path": "tests/test_admit.py",
       "runner": "custom-main",
       "minimum_checks": 6
+    },
+    {
+      "id": "test_callgraph.py",
+      "path": "tests/test_callgraph.py",
+      "runner": "custom-main",
+      "minimum_checks": 6
     }
   ],
   "rust": [

@@ -1,0 +1,16 @@
+CALLGRAPH-R1 RED (E-0132): предписанный исход на baseline 5ac044dc9bb6b62b7c880e740bacfd1e7dfc0c88
+дата: 2026-12-06; прибор: tools/callgraph (syn-граф вызовов); suite: tests/test_callgraph.py (custom-main, 6)
+прогноз запечатан в lab/prereg/CALLGRAPH-R1.json (sha256 98fc3408...) ДО кода; прогон после инструментации:
+в базлайн-архив копируется ТОЛЬКО suite, без крейта и без правок hs.py/манифеста.
+ожидание (из prereg): красные 1 (0 из 8 callgraph-тестов — крейт отсутствует), 5 (манифест не знает suite),
+6 (живой прибор fail-closed); зелёные: 2 (полный lib — регресс старых тестов был бы потерей),
+3 (--tests), 4 (rule_genesis 13 — срез не вводит кодов отказа).
+== ВЫВОД SUITE (git archive 5ac044d + только tests/test_callgraph.py) ==
+[FAIL] callgraph-тестов 0/8, провалено 0 (rc=3)
+[ok] полный lib-прогон без провалов (rc=0, failed=0)
+[ok] интеграционный прогон без провалов (rc=0, failed=0)
+[ok] rule_genesis PASS с 13 кодами (rc=0)
+[FAIL] манифест знает suite (minimum_checks 6): False
+[FAIL] прибор PASS: корней ?/7, нарушений ? (rc=3)
+итог: 3/6
+итог 3/6, rc=1 — ровно по прогнозу prereg (три красных: крейт, манифест, прибор; три зелёных: lib, tests, rule_genesis).

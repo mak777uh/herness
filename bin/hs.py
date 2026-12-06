@@ -2373,6 +2373,30 @@ def gate_admit(root: Path) -> list[str]:
     return mod.problems(root)
 
 
+def gate_callgraph(root: Path) -> list[str]:
+    """Граф замыкания: инструментальные входы не достигают sink (E-0132 CALLGRAPH-R1).
+
+    ADMIT-R1 запер посредник маркерами вызовов и храповиком allow-зон, но судил
+    подстроки: обход через обёртку или трейт-метод в неавторизованном коде слепую
+    зону не закрывал. Прибор tools/callgraph (ADR-0067) строит граф вызовов по
+    syn-AST, берёт sink-набор из disallowed-methods core-rs/clippy.toml (данные,
+    не код) и проверяет достижимость от 7 инструментальных входов loopmod до sink
+    после удаления авторизованных функций (файловые и точечные allow с
+    unsafe_code/disallowed_methods/disallowed_types). Гейт: живой прогон прибора
+    (offline-first, при сетевой ошибке ретрай без --offline), вердикт PASS,
+    7 корней, 0 нарушений и байт-в-байт совпадение свежего отчёта с закоммиченным
+    research/outputs/callgraph-report.json (рэтчет детерминизма). Недоступность
+    cargo — провал, а не N/A: свойство заявлено о дереве, «проверить нечем»
+    не имеет права звучать зелёным.
+    Область прибора (J-01/ADR-0063): domain: fs; quantifier: ∀; empty: FAIL.
+    """
+    try:
+        mod = load_gate_module(root, "bin/callgraph_gate.py")
+    except Exception as exc:  # noqa: BLE001
+        return [f"прибор графа замыкания недоступен: {type(exc).__name__}: {exc}"]
+    return mod.problems(root)
+
+
 def gate_circuits() -> tuple[list[tuple[str, object]], list[tuple[str, object]]]:
     """Контуры гейтов: A — механизм, B — целостность репозитория.
 
@@ -2393,6 +2417,7 @@ def gate_circuits() -> tuple[list[tuple[str, object]], list[tuple[str, object]]]
                  ("политика моста", gate_bridge_policy),
                  ("замыкание записи", gate_write_closure),
                  ("посредник", gate_admit),
+                 ("граф", gate_callgraph),
                  ("генезис правил", gate_rule_genesis),
                  ("модели", gate_models), ("утверждения-проверка", gate_claims_run),
                  ("самоссылка", gate_selfref), ("журналы", gate_journals),
