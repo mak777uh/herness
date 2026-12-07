@@ -1427,6 +1427,15 @@
    "updated": "2026-12-07",
    "note": "Закрыт 07.12.2026: prereg sealed 342f8cf5f4fcec6e3b2e23e32d843f20fe11381807261a685aff71bc92e9277e (ДО кода), RED ровно 0/6 по прогнозу на git-archive baseline 9e3a9f0 (артефакт 2237f426 sealed, suite финальный), candidate c86dd33 CI 47773945979 success с первого прогона — два дефекта GREEN пойманы локальной батареей ДО candidate: (а) regex тела decode_event без re.S (однострочное предположение — словарь не извлекался никогда, прибор+suite), (б) маркер generated claim/unanchored однострочником против многострочного record( в loopmod.rs (фикс DoneSupport::Unanchored => record(, строк 4/4: 18→19). GREEN: suite 6/6, self-test 10/10, словарь decode_event 13/13 (обе стороны), S-коды 9/9 (S5_POLICY_DRIFT в дереве есть — заметка recon про отсутствие S5 была неточной, карта отражает фактические), ссылки 1.0, MonitoringGap 10 объявленных разрывов (все с reason/source, молчаливых 0), манифест 113→114, gates 44/пробы 36 без изменений (правило №56: без нового гейта), claims 389→391 (C-0397, C-0398), seals 163→166, паспорта 25→26, prereg 122→123, core-rs не менялся ни на байт. Остаточные границы — ГРАНИЦА closure-артефакта.",
    "conclusion": "research/outputs/OBSERVABILITY-MAP-R1-CLOSURE.txt"
+  },
+  {
+   "id": "E-0135",
+   "title": "PREDICTION-CONTRACT-R1 (№59, EPI-02, P0): предсказательный контракт — артефакт прогноза lab/predictions/PRED-*.json (schema 1: prediction_id, run_id, model_version, context, expected_events ⊆ словарь decode_event 13 ∪ S-коды 9 — связка №58, predicted_outcomes, uncertainty {aleatoric/epistemic/observability}, limitations, created_before_run | retrospective маркировка), печать sha256 = неизменяемость после запечатывания, запрет полей прав (Authorization ≠ PredictionConfidence), прибор bin/prediction_contract.py (--check fail-closed, --self-test 10), suite 6 (RED 0/6), манифест 114→115, без нового гейта (№56) и без второго журнала (прогнозы — артефакты, события — HSJ3)",
+   "hypothesis": "Прогноз становится машинно-проверяемым артефактом: создан до прогона (или честно маркирован ретроспективным), неизменяем после запечатывания (sha256), события только из словаря наблюдаемости №58, неопределённость типизирована {aleatoric/epistemic/observability}, ограничения объявлены, поля полномочий красные. RED 0/6 на baseline 991050f (отсутствие инструментации), GREEN: --check rc=0 (PRED-0001 ретроспективный маркированный), expected_events ⊆ 13 ∪ 9/9, suite 6/6, манифест 115; прогноз не заменяет проверку посредником.",
+   "prereg": "lab/prereg/PREDICTION-CONTRACT-R1.json",
+   "status": "open",
+   "updated": "2026-12-07",
+   "note": "Открыт 07.12.2026 (блок Л, №59 по §19 аудита после №58). Recon завершён: prediction-кода в дереве нет (bin/core-rs/lab чисто), HSJ3 идентифицирует прогоны run/start с «task: …», ModelLink абстрагирует модель без поля версии — model_version контрактное поле прогноза, не журнала; ids E-0135/C-0399/C-0400/PRED-0001 свободны, lab/predictions/ не существует, refs search: справочник пуст (sync недоступен, пусто ≠ успех), дубликатов нет."
   }
  ]
 }
