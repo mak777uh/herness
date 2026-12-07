@@ -1447,6 +1447,15 @@
    "updated": "2026-12-07",
    "note": "Закрыт 07.12.2026: prereg sealed 311fc2e6152efc0ed7ec4323e90a18808dab4146f38c0cfd80453b69b7e08c54 (ДО кода), RED ровно 0/6 по прогнозу на git-archive baseline 2f5b277 (артефакт запечатан 481da491, suite финальный после фиксов seen-set/восстановления негатива), GREEN: suite 6/6, self-test 10/10, --check rc=0 (датасетов 1 SEQ-0001 из синтетической фикстуры RUN-0001.bin, событий 8, вне словаря 0, секретов 0, хеш исходника сходится 1/1, иммутабельность 0 нарушений). Candidate 90e4993 CI 47827718623 success с первого раза — GR-13 упреждён синхронным поднятием пинов №58/№59. Манифест 115→116, claims 393→395 (C-0401, C-0402), seals 170→174 (prereg + сайдкар SEQ-0001 + RED + closure — по механизму счётчика, урок №59), паспорта 27→28, prereg 124→125, experiments 135→136, gates 44/пробы 36 без изменений (правило №56: без нового гейта, датасет — артефакт, не второй журнал), core-rs не менялся ни на байт. Транспортный дефект: WSL git push лайвлок (прокси в Windows), решено Windows git.exe push. Остаточные границы — ГРАНИЦА closure-артефакта.",
    "conclusion": "research/outputs/HSJ3-SEQUENCE-DATASET-R1-CLOSURE.txt"
+  },
+  {
+   "id": "E-0137",
+   "title": "UNCERTAINTY-TAXONOMY-R1 (№65, EPI-09, P1): таксономия информационного состояния — артефакт lab/uncertainty/UNC-*.json schema 1 (assessment_id, subject, status ∈ {KNOWN/INFERRED/ASSUMED/UNKNOWN/CONFLICTED/UNOBSERVABLE} — классификация, не полномочия; uncertainty_type ∈ 6 типов, evidence/basis/sources/conflict/observation_mechanism по матрице, limitations), запись запечатана sha256; прибор bin/uncertainty_taxonomy.py (--check fail-closed правила 1–6 §9, --self-test 10), suite 6 (RED 0/6), манифест 116→117, пины №58/№59/№60 синхронно, без нового гейта (№56) и без второго журнала (запись — артефакт оценки, не журнал)",
+   "hypothesis": "Информационное состояние становится машинно-проверяемым артефактом: шесть статусов с обязательной матрицей (KNOWN — свидетельство, ASSUMED — предпосылка, CONFLICTED — ≥2 источника, UNOBSERVABLE — механизм наблюдения), ASSUMED не выдаётся за KNOWN, UNKNOWN не разрешение (поля прав красные), UNOBSERVABLE не «отсутствие нарушения» (вердикт-поля красные), epistemic ≠ observability (тип из шести), запись неизменяема после запечатывания; RED 0/6 на baseline 1842370 (отсутствие инструментации), GREEN: --check rc=0 (UNC-0001 KNOWN), suite 6/6, манифест 117.",
+   "prereg": "lab/prereg/UNCERTAINTY-TAXONOMY-R1.json",
+   "status": "open",
+   "updated": "2026-12-07",
+   "note": "Открыт 07.12.2026 (блок Л, №65 по списку аудита после №60; №61/№62/№63/№64 blocked — B17 корпус и цепочка зависимостей — блокировка №61 B17 сверена при старте: живых прогонов в дереве нет, единственный .bin — синтетическая фикстура №60). Recon завершён: статусы CONFLICTED/UNOBSERVABLE в bin/tests не встречаются, lab/uncertainty не существует, lab/ содержит predictions/datasets (прецеденты №59/№60); правила 1–6 §9 аудита и шесть типов §3 зафиксированы; дубликатов имени нет (только аудит и TASKS), id E-0137/C-0403/C-0404 свободны."
   }
  ]
 }
