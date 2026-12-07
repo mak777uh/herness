@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/PREDICTION-CONTRACT-R1-CLOSURE.txt",
+ "claim": "C-0399",
+ "experiment": "E-0135",
+ "commit": "43e869632fcbd27f23c60b925f9cb07208829d15",
+ "generated_at": "2026-12-07T09:49:44Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.14.4",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0"
+ },
+ "controls": {
+  "claims_total": 393,
+  "prereg_total": 124,
+  "seals_total": 124,
+  "manifest_python": 115,
+  "manifest_rust": 4,
+  "experiments_registered": 135
+ },
+ "record_sha256": "sha256:eeee71ed8edcd86eba0aa3b3644841aa44839c1279a6b2208322a0f40ff012d9"
+}
