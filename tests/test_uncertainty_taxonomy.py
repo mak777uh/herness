@@ -10,7 +10,7 @@ GREEN 6/6: прибор в дереве (self-test 10/10, 8 негативных
 честная предпосылка, не апгрейд), CONFLICTED (1 источник → red,
 восстановление негатива перед позитивом, 2 источника → зелёный — урок №60),
 правила R2/R4 (поле прав allowed → red; UNOBSERVABLE + violation_absent →
-red), манифест 119 (custom-main).
+red), манифест 120 (custom-main).
 
 Структура: def main() + __main__-гейт — контракт custom-main манифеста тестов.
 
@@ -153,7 +153,7 @@ def main() -> int:
     else:
         check(False, "правила R2/R4: прибор существует (fail-closed)")
 
-    # 6. манифест: suite зарегистрирован (custom-main), 119 Python
+    # 6. манифест: suite зарегистрирован (custom-main), 120 Python
     entry = None
     count = None
     try:
@@ -164,9 +164,9 @@ def main() -> int:
     except (json.JSONDecodeError, KeyError):
         pass
     check(entry is not None and entry.get("runner") == "custom-main"
-          and entry.get("minimum_checks") == 6 and count == 119,
+          and entry.get("minimum_checks") == 6 and count == 120,
           f"манифест: test_uncertainty_taxonomy.py custom-main minimum_checks 6, "
-          f"Python {count}/119")
+          f"Python {count}/120")
 
     failed = sum(0 if flag else 1 for flag, _ in RESULTS)
     for flag, message in RESULTS:

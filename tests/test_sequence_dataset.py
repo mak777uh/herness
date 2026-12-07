@@ -9,7 +9,7 @@ GREEN 6/6: прибор в дереве (self-test 10/10, 8 негативных
 sequences ⊆ decode_event живого loopmod.rs (чужое событие → red; тот же
 re.S-regex, что №58/№59), хеш исходника (порча source после build → red) и
 иммутабельность датасета (порча после запечатывания → red), скраб B18 (секрет
-в payload не попадает в датасет; секрет в данных датасета → red), манифест 119
+в payload не попадает в датасет; секрет в данных датасета → red), манифест 120
 (custom-main).
 
 Структура: def main() + __main__-гейт — контракт custom-main манифеста тестов.
@@ -179,7 +179,7 @@ def main() -> int:
     else:
         check(False, "скраб B18: прибор существует (fail-closed)")
 
-    # 6. манифест: suite зарегистрирован (custom-main), 119 Python
+    # 6. манифест: suite зарегистрирован (custom-main), 120 Python
     entry = None
     count = None
     try:
@@ -190,8 +190,8 @@ def main() -> int:
     except (json.JSONDecodeError, KeyError):
         pass
     check(entry is not None and entry.get("runner") == "custom-main"
-          and entry.get("minimum_checks") == 6 and count == 119,
-          f"манифест: test_sequence_dataset.py custom-main minimum_checks 6, Python {count}/119")
+          and entry.get("minimum_checks") == 6 and count == 120,
+          f"манифест: test_sequence_dataset.py custom-main minimum_checks 6, Python {count}/120")
 
     failed = sum(0 if flag else 1 for flag, _ in RESULTS)
     for flag, message in RESULTS:

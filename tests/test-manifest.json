@@ -728,6 +728,12 @@
    "path": "tests/test_existence_map.py",
    "runner": "custom-main",
    "minimum_checks": 6
+  },
+  {
+   "id": "test_viability_metrics.py",
+   "path": "tests/test_viability_metrics.py",
+   "runner": "custom-main",
+   "minimum_checks": 6
   }
  ],
  "rust": [
