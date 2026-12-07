@@ -1,0 +1,25 @@
+OBSERVABILITY-MAP-R1 — RED-свидетельство (E-0134, срез №58, EPI-01, блок Л, цикл 25)
+
+Baseline: 9e3a9f0 (CI 47723550708 success). Снапшот: git archive 9e3a9f0 + ТОЛЬКО
+tests/test_observability.py — кандидатный suite; прибор bin/observability_map.py,
+карта lab/tools/observability-map.json и регистрация suite в манифесте (113 без
+test_observability.py) на baseline отсутствуют. Прогноз prereg (запечатан
+342f8cf5f4fcec6e3b2e23e32d843f20fe11381807261a685aff71bc92e9277e ДО кода): 0/6
+rc=1; все шесть красные — отсутствие инструментации среза (fail-closed, не N/A).
+В отличие от VITRINA-R1, здесь нет красных «дефектов самого дерева»:
+наблюдаемость была неявной, а не сломанной — это исход, который карта обязана
+сделать явным.
+
+=== вывод suite (дословно) ===
+[FAIL] прибор bin/observability_map.py существует (fail-closed)
+[FAIL] словарь decode_event 13/13 покрыт картой (в словаре 13, нет в карте: ['claim/anchored', 'claim/misquoted', 'claim/unanchored', 'claim/unverified', 'model/reply', 'run/blocked', 'run/end', 'run/no-work', 'run/start', 'step', 'step/error', 'tool/call', 'tool/result'], чужих: —)
+[FAIL] прибор --check зелёный на живом дереве
+[FAIL] MonitoringGap-честность: карта наблюдаемости существует
+[FAIL] негативные контроли прибора (прибор существует)
+[FAIL] манифест: test_observability.py custom-main minimum_checks 6, Python 113/114
+проверок: 6; провалов: 6
+
+rc suite = 1 (прогноз 0/6 rc=1; сверка: см. строку «проверок: 6; провалов: 6» выше)
+RED не угадывался: suite читает только дерево baseline, данных не меняет. Словарь
+decode_event в baseline извлекается честно (13 событий) — красный прочтения карты,
+а не дефект чтения; прибор и карта отсутствуют — fail-closed.

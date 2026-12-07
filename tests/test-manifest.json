@@ -692,6 +692,12 @@
       "path": "tests/test_vitrina.py",
       "runner": "custom-main",
       "minimum_checks": 6
+    },
+    {
+      "id": "test_observability.py",
+      "path": "tests/test_observability.py",
+      "runner": "custom-main",
+      "minimum_checks": 6
     }
   ],
   "rust": [
