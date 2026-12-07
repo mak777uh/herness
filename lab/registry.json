@@ -1417,6 +1417,15 @@
    "updated": "2026-12-06",
    "note": "Закрыт 06.12.2026: candidate f2ed145 (CI 47696814732 failure — контракт custom-main suite) → fix1 47497ef (CI 47698636350 failure — класс GR-13 prose-drift вне реестра lab/failures) → fix2 ee076b3 (CI 47702048619 success). RED 0/6 по прогнозу (артефакт af763257 sealed), GREEN suite 6/6, пробы 34 из 34 (набор 36, 2 N/A; fast 19), доля verify_repo 1.0 (квитанция e04e638f), gates auto 42/44 0 FAIL, гейтов 44, claims 386→389 (C-0394…C-0396), манифест 113 Python + 4 Rust. Остаточные границы — ГРАНИЦА closure-артефакта.",
    "conclusion": "research/outputs/VITRINA-R1-CLOSURE.txt"
+  },
+  {
+   "id": "E-0134",
+   "title": "OBSERVABILITY-MAP-R1 (№58, EPI-01, P0): матрица наблюдаемости «событие × (генерируется / в журнал / проверяется / отрицательная проба)» — карта lab/tools/observability-map.json (ссылки, не предположения), прибор bin/observability_map.py (--check fail-closed, --self-test 10), MonitoringGap-список, suite 6 (RED 0/6), манифест 113→114, без нового гейта (правило №56) и без второго журнала (правило блока Л)",
+   "hypothesis": "Словарь decode_event (13 событий) + отказ-коды (S1/S6/S10–S15) + claim-статусы + resume W18 + partial-scan E-0120 + quarantine E-0101 + ошибки мостов + переходы комнаты можно связать картой, где каждая ячейка — машинно разрешимая ссылка на код/тест/эксперимент; прибор сверяет словарь с decode_event, разрешает ссылки, запрещает молчаливые пустые колонки (только объявленный MonitoringGap); RED 0/6 на baseline 9e3a9f0 (отсутствие инструментации), GREEN: словарь 13/13, ссылки 1.0, suite 6/6, манифест 114; epistemic gap ≠ observability gap.",
+   "prereg": "lab/prereg/OBSERVABILITY-MAP-R1.json",
+   "status": "open",
+   "updated": "2026-12-07",
+   "note": "Открыт 07.12.2026 (блок Л, старт с №58 по §19 аудита). Recon завершён: словарь decode_event 13 событий (run/start, model/reply, tool/call, tool/result, step, step/error, claim/anchored, claim/unverified, claim/misquoted, claim/unanchored, run/end, run/blocked, run/no-work), S-коды S1/S6/S10–S15 (S5 в дереве нет — задача упоминала S5, карта отражает фактические), refs search: справочник пуст (sync недоступен, пусто ≠ успех), дубликатов в дереве нет."
   }
  ]
 }
