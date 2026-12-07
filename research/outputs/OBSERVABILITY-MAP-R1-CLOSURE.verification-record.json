@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/OBSERVABILITY-MAP-R1-CLOSURE.txt",
+ "claim": "C-0397",
+ "experiment": "E-0134",
+ "commit": "c86dd336a4d6073db18b9400d5b0d4bd9d72121e",
+ "generated_at": "2026-12-07T07:51:08Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.14.4",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0"
+ },
+ "controls": {
+  "claims_total": 391,
+  "prereg_total": 123,
+  "seals_total": 123,
+  "manifest_python": 114,
+  "manifest_rust": 4,
+  "experiments_registered": 134
+ },
+ "record_sha256": "sha256:32e2413ab79e20619441ef91a536637984af82294ed59606a2624df91031cd10"
+}
