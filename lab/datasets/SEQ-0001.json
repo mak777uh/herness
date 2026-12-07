@@ -1,0 +1,42 @@
+{
+ "dataset_id": "SEQ-0001",
+ "source": {
+  "path": "lab/datasets/sources/RUN-0001.bin",
+  "sha256": "08da4a3a9c957a5579c8c2401d19d5da5f6cd4223484afcd309efeb6fc75e1e7",
+  "bytes": 494,
+  "records": 9,
+  "complete": true
+ },
+ "sequences": [
+  [
+   "run/start",
+   "step",
+   "tool/call",
+   "tool/result",
+   "step",
+   "claim/anchored",
+   "step",
+   "run/end"
+  ]
+ ],
+ "scrub": {
+  "policy": "B18",
+  "features": [
+   "event",
+   "order"
+  ],
+  "forbidden_features": [
+   "payload-details",
+   "bridge-host",
+   "env",
+   "paths",
+   "receipts",
+   "channel-keys"
+  ]
+ },
+ "limitations": [
+  "датасет извлечён из синтетической фикстуры, не из живого прогона: живых журналов с цепочками в дереве нет",
+  "признаки — только вид события и порядок: payload-детали не извлекаются (скраб B18 по построению)",
+  "скан секретов — паттерны B18 по известным классам, не гарантия от неизвестных форматов секрета"
+ ]
+}
