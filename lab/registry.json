@@ -1467,6 +1467,15 @@
    "updated": "2026-12-07",
    "note": "Закрыт 07.12.2026: prereg sealed b073bf7754da414c19b53dea06e1bc6cd8e185c21f610819a163186a9b785184 (ДО кода), RED ровно 0/6 по прогнозу на git-archive baseline 075264d (артефакт запечатан cc5e8e8a), GREEN: suite 6/6, self-test 10/10, --check rc=0 (контрактов 1 MST-0001, контролей 8, fail-closed нарушений 0, прав-полей 0). Candidate 4bd8ebe CI 47883657210 success с первого раза — дефектов GREEN не было, GR-13 упреждён синхронным поднятием пинов №58/№59/№60/№65 (117→118). Манифест 117→118, claims 397→399 (C-0405, C-0406), seals 178→182 (prereg + сайдкар MST-0001 + RED + closure — по механизму счётчика), паспорта 29→30, prereg 126→127, experiments 137→138, coverage 399/399 = 1.0, gates 44/пробы 36 без изменений (правило №56: без нового гейта, контракт — артефакт описания, не второй журнал), core-rs не менялся ни на байт. №61 EPI-BASELINE остаётся blocked(B17). Остаточные границы — ГРАНИЦА closure-артефакта.",
    "conclusion": "research/outputs/EPI-MONITOR-SELFTEST-R1-CLOSURE.txt"
+  },
+  {
+   "id": "E-0139",
+   "title": "EXISTENCE-MAP-R1 (№38, блок J, M1, P0): карта существования — класс lab/existence/EX-*.json schema 1 (entry_id, function, components [{name, ref}], mechanisms [{name, ref}], evidence, cycle_closure ∈ {CLOSED, DRAWN} — CLOSED требует evidence, DRAWN — честно пуст, failure_scenario + recovery_scenario обязательны (приёмка этапа 0), limitations), запись запечатана sha256; прибор bin/existence_map.py (--check fail-closed R1–R6, --self-test 10), suite 6 (RED 0/6), манифест 118→119, пины №58/№59/№60/№65/№66 синхронно, без нового гейта (№56) и без второго журнала (карта — артефакт описания, не журнал)",
+   "hypothesis": "Карта существования становится машинно-проверяемым артефактом: функция с обязательными компонентами и механизмами, замкнутость циклов строго отделена от нарисованных (CLOSED требует свидетельств, DRAWN — честно пуст), проверяемые сценарии отказа и восстановления обязательны, вердикты и права запрещены, запись неизменяема; RED 0/6 на baseline 2fdccde (отсутствие инструментации), GREEN: --check rc=0 (записей 2: EX-0001 иммутабельность печатей, EX-0002 W18 clean-clone), suite 6/6, манифест 119.",
+   "prereg": "lab/prereg/EXISTENCE-MAP-R1.json",
+   "status": "open",
+   "updated": "2026-12-07",
+   "note": "Открыт 07.12.2026 (блок J, №38 — этап 0 программы universal organization, M1 Самоподдержание, P0; строить поверх №3 — done; блок Л исчерпан: №61 blocked(B17 корпус), №62–№64 и №67–№71 blocked по цепочкам — сверено при старте цикла 30, следующий незаблокированный P0). Recon завершён: lab/existence не существует, bin/existence_map.py нет, cycle_closure в bin/tests не инструментирован; дубликатов имени нет (только RESEARCH-UNIVERSAL-ORGANIZATION.md, processing и TASKS), id E-0139/C-0407/C-0408 свободны."
   }
  ]
 }
