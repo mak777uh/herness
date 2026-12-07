@@ -1,0 +1,35 @@
+PREDICTION-CONTRACT-R1 — RED-свидетельство (E-0135, срез №59, EPI-02, блок Л, цикл 26)
+
+Baseline: 991050f (CI 47777295320 success). Снапшот: git archive 991050f + ТОЛЬКО
+tests/test_prediction.py — кандидатный suite; прибор bin/prediction_contract.py,
+прогноз lab/predictions/PRED-0001.json и регистрация suite в манифесте (114 без
+test_prediction.py) на baseline отсутствуют. Прогноз prereg (запечатан
+712eca247ae6ca56698135a7a623990db549f1087ec6d7a083413c4a4f910166 ДО кода): 0/6
+rc=1; все шесть красные — отсутствие инструментации среза (fail-closed, не N/A).
+В отличие от №58 (OBSERVABILITY-MAP-R1), здесь нет красных «дефектов самого
+дерева»: прогнозов как класса не существовало — контракт создаёт класс, а не
+чинит сломанное.
+
+Честная хронология: первый RED-прогон (0/6 rc=1) сделан до обнаружения дефекта
+GREEN в самом suite (write_text в несозданный каталог lab/predictions мини-дерева,
+FileNotFoundError в проверке 2 — traceback, а не вердикт). Suite исправлен
+(mkdir parents в write_sealed), RED перегнан заново с финальным suite: итог не
+изменился — 0/6 rc=1, шесть чистых строк FAIL без traceback. RED-дефект прибора
+не маскирует: на baseline проверки 1–5 не доходят до песочницы (fail-closed по
+отсутствию прибора), проверка 6 красная по манифесту 114/115.
+
+=== вывод suite (дословно, финальный suite) ===
+[FAIL] прибор bin/prediction_contract.py существует (fail-closed)
+[FAIL] схема песочницы: прибор существует (fail-closed)
+[FAIL] словарь expected_events: прибор существует (fail-closed)
+[FAIL] иммутабельность: прибор существует (fail-closed)
+[FAIL] запрет прав/маркировка: прибор существует (fail-closed)
+[FAIL] манифест: test_prediction.py custom-main minimum_checks 6, Python 114/115
+проверок: 6; провалов: 6
+
+rc suite = 1 (прогноз 0/6 rc=1; сверка: см. строку «проверок: 6; провалов: 6» выше)
+RED не угадывался: suite читает только дерево baseline, данных не меняет.
+Fail-closed: отсутствие прибора — красный, а не N/A; пропуск поля model_version,
+чужое событие run/ghost, порча печати, поле прав allowed и немаркированная
+ретроспектива ловятся только живым прибором — на baseline это отсутствие
+инструментации, а не нейтральное состояние.

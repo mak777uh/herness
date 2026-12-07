@@ -1,0 +1,45 @@
+{
+ "prediction_id": "PRED-0001",
+ "run_id": "vitrina-r1-closure",
+ "model_version": "glm-5.3 (vibe desktop agent)",
+ "context": "Ретроспективный прогноз исходов закрытого среза №45 VITRINA-R1 (E-0133): исходы известны из closure-артефакта research/outputs/VITRINA-R1-CLOSURE.txt и claims C-0394–C-0396. Контракт-носитель предсказательного контракта №59: демонстрирует схему и маркировку, не предиктивную силу.",
+ "expected_events": [
+  "run/start",
+  "step",
+  "claim/anchored",
+  "run/end"
+ ],
+ "predicted_outcomes": [
+  {
+   "event": "RED suite на baseline efb9eac",
+   "outcome": "0/6 rc=1 по прогнозу prereg (артефакт af763257 sealed)"
+  },
+  {
+   "event": "GREEN suite test_vitrina",
+   "outcome": "6/6 rc=0, манифест 113, гейт «витрина» контура B"
+  },
+  {
+   "event": "CI closure-коммита",
+   "outcome": "success после двух fix-коммитов (живая цепочка, не гладкая)"
+  }
+ ],
+ "uncertainty": {
+  "aleatoric": [],
+  "epistemic": [
+   "ретроспектива: исходы известны, epistemic-неопределённость нулевая только для записи; предиктивная сила не заявляется",
+   "на момент фактического прогона исходы не были известны заранее: два дефекта GREEN (custom-main контракт, класс GR-13) проявились только в CI"
+  ],
+  "observability": [
+   "карта наблюдаемости №58 на момент среза №45 не существовала: наблюдаемость была неявным свойством 116 suite-файлов",
+   "residual C-0358 не входил в область наблюдения среза №45"
+  ]
+ },
+ "limitations": [
+  "ретроспективный прогноз: предиктивной силы не имеет, исходы взяты из закрытых артефактов",
+  "не доказывает качество прогнозирования — только демонстрирует контракт schema 1 и ретроспективную маркировку",
+  "события expected_events — из словаря decode_event живого дерева (связка №58), исходы — свободные строки"
+ ],
+ "created_before_run": false,
+ "retrospective": true,
+ "run_completed": true
+}
