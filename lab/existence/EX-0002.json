@@ -1,0 +1,40 @@
+{
+ "entry_id": "EX-0002",
+ "function": "воспроизводимость чистого клона: clean worktree в HEAD — то, что запушено, то и проверяется (W18)",
+ "components": [
+  {
+   "name": "suite чистого клона tests/test_w18_clean_clone.py",
+   "ref": "tests/test_w18_clean_clone.py"
+  },
+  {
+   "name": "git-дерево репозитория (HEAD main)",
+   "ref": "main@2fdccde — HEAD цикла 29"
+  }
+ ],
+ "mechanisms": [
+  {
+   "name": "W18_REQUIRE_CLEAN=1 — режим clean-clone: проверка клона HEAD, не рабочей копии",
+   "ref": "W18 controls 14/14 ok, mode=clean-clone (closure 2fdccde)"
+  }
+ ],
+ "evidence": [
+  {
+   "kind": "run",
+   "ref": "W18 controls: 14/14 ok; провалов: 0; mode=clean-clone; clean worktree: пусто (HEAD=2fdccde4d1a2fdf077d1c5abef04e5cf0320e555)",
+   "note": "прогон в closure-коммите цикла 29"
+  },
+  {
+   "kind": "claim",
+   "ref": "closure-claim E-0138 (W18 14/14 заявлен в closure 2fdccde)",
+   "note": "свидетельство закреплено закрытием №66"
+  }
+ ],
+ "cycle_closure": "CLOSED",
+ "failure_scenario": "dirty worktree / незакоммиченные файлы: W18 красный (прецедент: mtime-шум двойного запуска watcher цикла 28/29 — работа вне контракта публикации ловится)",
+ "recovery_scenario": "коммит по явному списку файлов + push Windows git.exe → clean worktree → W18 14/14 (порядок срезов №58–№66)",
+ "limitations": [
+  "W18 проверяет чистоту HEAD и контуры клона, не семантику коммита: содержание проверяется своими suite",
+  "свидетельства датированы циклом 29 (07.12.2026): переоценка при смене контура W18",
+  "карта фиксирует функцию и её опору, не полноту корпуса критических функций"
+ ]
+}

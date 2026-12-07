@@ -10,7 +10,7 @@ GREEN 6/6: прибор в дереве (self-test 10/10, 8 негативных
 expected_events ⊆ decode_event живого loopmod.rs (мини-прогноз с run/ghost → red;
 тот же re.S-regex, что в №58 — урок цикла 25), иммутабельность (порча запечатанного
 файла → red), запрет полей прав (Authorization ≠ PredictionConfidence) +
-ретроспективная маркировка (retrospective без run_completed → red), манифест 118
+ретроспективная маркировка (retrospective без run_completed → red), манифест 119
 (custom-main).
 
 Структура: def main() + __main__-гейт — контракт custom-main манифеста тестов.
@@ -179,7 +179,7 @@ def main() -> int:
     else:
         check(False, "запрет прав/маркировка: прибор существует (fail-closed)")
 
-    # 6. манифест: suite зарегистрирован (custom-main), 118 Python
+    # 6. манифест: suite зарегистрирован (custom-main), 119 Python
     entry = None
     count = None
     try:
@@ -189,8 +189,8 @@ def main() -> int:
     except (json.JSONDecodeError, KeyError):
         pass
     check(entry is not None and entry.get("runner") == "custom-main"
-          and entry.get("minimum_checks") == 6 and count == 118,
-          f"манифест: test_prediction.py custom-main minimum_checks 6, Python {count}/118")
+          and entry.get("minimum_checks") == 6 and count == 119,
+          f"манифест: test_prediction.py custom-main minimum_checks 6, Python {count}/119")
 
     failed = sum(0 if flag else 1 for flag, _ in RESULTS)
     for flag, message in RESULTS:
