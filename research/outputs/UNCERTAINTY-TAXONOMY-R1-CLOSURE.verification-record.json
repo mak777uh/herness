@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/UNCERTAINTY-TAXONOMY-R1-CLOSURE.txt",
+ "claim": "C-0403",
+ "experiment": "E-0137",
+ "commit": "9415e44b87ad3480cf48bb469adbddaab6ba38e9",
+ "generated_at": "2026-12-07T14:42:59Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.14.4",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0"
+ },
+ "controls": {
+  "claims_total": 397,
+  "prereg_total": 126,
+  "seals_total": 126,
+  "manifest_python": 117,
+  "manifest_rust": 4,
+  "experiments_registered": 137
+ },
+ "record_sha256": "sha256:fbcb7d02507afbc6722577cf24366b70c3d13b14d28a11646e9f4b4d39fd63bf"
+}
