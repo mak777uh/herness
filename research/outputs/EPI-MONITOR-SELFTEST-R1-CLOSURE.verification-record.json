@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/EPI-MONITOR-SELFTEST-R1-CLOSURE.txt",
+ "claim": "C-0405",
+ "experiment": "E-0138",
+ "commit": "4bd8ebed38ed54fac301b6445083c68d9cf198df",
+ "generated_at": "2026-12-07T17:54:48Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.14.4",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0"
+ },
+ "controls": {
+  "claims_total": 399,
+  "prereg_total": 127,
+  "seals_total": 127,
+  "manifest_python": 118,
+  "manifest_rust": 4,
+  "experiments_registered": 138
+ },
+ "record_sha256": "sha256:0a66087939ece9fb1535db6350389cf8b12f66351971a1258b5d36f4ef1d3571"
+}
