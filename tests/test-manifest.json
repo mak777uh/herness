@@ -716,6 +716,12 @@
    "path": "tests/test_uncertainty_taxonomy.py",
    "runner": "custom-main",
    "minimum_checks": 6
+  },
+  {
+   "id": "test_monitor_selftest.py",
+   "path": "tests/test_monitor_selftest.py",
+   "runner": "custom-main",
+   "minimum_checks": 6
   }
  ],
  "rust": [
