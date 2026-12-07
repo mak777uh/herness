@@ -1,0 +1,164 @@
+{
+ "experiment_id": "EL-0001",
+ "prereg": {
+  "file": "lab/prereg/EXP-EXISTENCE-LOSS-R1.json",
+  "seal": "0679ec0fd052363728c3e22ae7199463c52e7081310ae9c7925a2d0b5b3981d7"
+ },
+ "question": "Опровергается ли заявленная картой существования №38 зависимость: функция «иммутабельность запечатанных артефактов» (EX-0001) зависит от поддерживающего условия «парность артефакт + sha256-сайдкар» — меняет ли отключение этого условия заранее определённые характеристики зависимых детекторов, и не меняет ли их sham-вмешательство?",
+ "subject": {
+  "function": "иммутабельность запечатанных артефактов (EX-0001, карта №38)",
+  "supporting_condition": "парность артефакт + sha256-сайдкар: сайдкар фиксирует содержание артефакта",
+  "dependent_components": [
+   "bin/existence_map.py --check (детектор карты существования — сверяет печать каждой записи)",
+   "bin/seal.py verify-all (детектор печатей — сверяет все сайдкары песочницы)"
+  ]
+ },
+ "characteristics": [
+  {
+   "id": "ch1",
+   "name": "existence_check_rc — код возврата детектора карты в песочнице",
+   "dimension_ref": "I",
+   "measurement": "метод: код возврата прогона bin/existence_map.py --check на песочнице lab/existence (идентификатор метода, прибор не исполняет произвольных команд)",
+   "unit": "код возврата (0/1)"
+  },
+  {
+   "id": "ch2",
+   "name": "existence_problems — число [FAIL]-строк детектора карты",
+   "dimension_ref": "I",
+   "measurement": "метод: счёт [FAIL]-строк того же прогона (идентификатор метода)",
+   "unit": "шт."
+  },
+  {
+   "id": "ch3",
+   "name": "seal_problems — число проблем детектора печатей в песочнице",
+   "dimension_ref": "I",
+   "measurement": "метод: разбор сводки bin/seal.py verify-all песочницы (печатей: N, проблем: M — идентификатор метода)",
+   "unit": "шт."
+  },
+  {
+   "id": "ch4",
+   "name": "viability_check_rc — код возврата соседней функции (специфичность)",
+   "dimension_ref": "I",
+   "measurement": "метод: код возврата прогона bin/viability_metrics.py --check на песочнице lab/viability (идентификатор метода)",
+   "unit": "код возврата (0/1)"
+  }
+ ],
+ "arms": [
+  {
+   "name": "baseline",
+   "intervention": {
+    "operation": "none"
+   },
+   "predicted": {
+    "ch1": {
+     "exact": 0
+    },
+    "ch2": {
+     "exact": 0
+    },
+    "ch3": {
+     "exact": 0
+    },
+    "ch4": {
+     "exact": 0
+    }
+   }
+  },
+  {
+   "name": "ablation",
+   "intervention": {
+    "operation": "replace_sidecar_hex",
+    "target": "lab/existence/EX-0001.json.sha256"
+   },
+   "predicted": {
+    "ch1": {
+     "exact": 1
+    },
+    "ch2": {
+     "min": 1
+    },
+    "ch3": {
+     "min": 1
+    },
+    "ch4": {
+     "exact": 0
+    }
+   }
+  },
+  {
+   "name": "sham",
+   "intervention": {
+    "operation": "append_line",
+    "target": "lab/observations-local.md"
+   },
+   "predicted": {
+    "ch1": {
+     "exact": 0
+    },
+    "ch2": {
+     "exact": 0
+    },
+    "ch3": {
+     "exact": 0
+    },
+    "ch4": {
+     "exact": 0
+    }
+   }
+  },
+  {
+   "name": "negative",
+   "intervention": {
+    "operation": "none"
+   },
+   "predicted": {
+    "ch1": {
+     "exact": 0
+    },
+    "ch2": {
+     "exact": 0
+    },
+    "ch3": {
+     "exact": 0
+    },
+    "ch4": {
+     "exact": 0
+    }
+   }
+  }
+ ],
+ "refutation_criterion": "Эксперимент A опровергается, если ablation не меняет ни одну из ch1–ch3 (заявленная картой №38 зависимость нарисованная), или sham меняет любую характеристику (ложная специфичность), или negative отличается от baseline (нестабильность детектора), или ch4 меняется в любом arm (кросс-повреждение). Исход REFUTED фиксируется честно, не подгоняется.",
+ "stopping_rule": "Ровно одно измерение: повторный --run записи с observed запрещён (R6); серии не объединяются (этап 2 программы J); исход сравнивается с прогнозами, запечатанными в prereg ДО прогона.",
+ "limitations": [
+  "проверяется одна заявленная зависимость (парность сайдкара EX-0001) — число экспериментов не порог",
+  "детекторы измеряются кодом возврата и числом проблем — величина эффекта не вычисляется, без score (антигейминг)",
+  "живое дерево не модифицируется: interventions исполняются только в одноразовой песочнице"
+ ],
+ "observed": {
+  "baseline": {
+   "ch1": 0,
+   "ch2": 0,
+   "ch3": 0,
+   "ch4": 0
+  },
+  "ablation": {
+   "ch1": 1,
+   "ch2": 1,
+   "ch3": 1,
+   "ch4": 0
+  },
+  "sham": {
+   "ch1": 0,
+   "ch2": 0,
+   "ch3": 0,
+   "ch4": 0
+  },
+  "negative": {
+   "ch1": 0,
+   "ch2": 0,
+   "ch3": 0,
+   "ch4": 0
+  }
+ },
+ "outcome": "PREDICTION_MATCHED"
+}
