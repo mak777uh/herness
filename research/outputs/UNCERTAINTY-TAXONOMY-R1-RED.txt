@@ -1,0 +1,38 @@
+UNCERTAINTY-TAXONOMY-R1 — RED-свидетельство (E-0137, срез №65, EPI-09, P1, блок Л, цикл 28)
+
+Baseline: 1842370 (CI 47835338926 success). Снапшот: git archive 1842370 + ТОЛЬКО
+tests/test_uncertainty_taxonomy.py — кандидатный suite; прибор bin/uncertainty_taxonomy.py,
+запись lab/uncertainty/UNC-0001.json и регистрация suite в манифесте (116 без
+test_uncertainty_taxonomy.py) на baseline отсутствуют. Прогноз prereg (запечатан
+19799f02848154667434dc406e74e5bb88765b3a1d1df06bfb4f7ca09db74f28 ДО кода): 0/6 rc=1;
+все шесть красные — отсутствие инструментации среза (fail-closed, не N/A). Таксономии
+как класса не существовало: статусы CONFLICTED/UNOBSERVABLE в bin/tests не
+инструментированы, lab/uncertainty не существует — контракт создаёт класс, а не чинит
+сломанное.
+
+Честная хронология: дефектов GREEN в этом срезе не было — прибор и suite прошли
+контрольную батарею с первого прогона (self-test 10/10, --check rc=0 записей 1
+KNOWN=1, suite 6/6; пины №58/№59/№60 подняты 116→117 синхронно до коммита — класс GR-13
+упреждён уроками №59/№60). RED прогнан один раз на финальном suite: 0/6 rc=1, шесть
+чистых строк FAIL без traceback. Уроки, применённые до первого прогона: вставка
+манифеста меняет id И path (урок №60); suite-негатив CONFLICTED восстанавливается
+перед позитивом (урок №60); записи пишутся в песочницу прибора, не в CWD (урок №60);
+права FORBIDDEN_RIGHTS красные во всех статусах, вердикт-поля — по R4 в
+UNKNOWN/UNOBSERVABLE (как заявлено в запечатанном prereg).
+
+=== вывод suite (дословно, финальный suite) ===
+[FAIL] прибор bin/uncertainty_taxonomy.py существует (fail-closed)
+[FAIL] песочница --check: прибор существует (fail-closed)
+[FAIL] статусная матрица: прибор существует (fail-closed)
+[FAIL] CONFLICTED R3: прибор существует (fail-closed)
+[FAIL] правила R2/R4: прибор существует (fail-closed)
+[FAIL] манифест: test_uncertainty_taxonomy.py custom-main minimum_checks 6, Python 116/117
+проверок: 6; провалов: 6
+
+rc suite = 1 (прогноз 0/6 rc=1; сверка: см. строку «проверок: 6; провалов: 6» выше)
+RED не угадывался: suite читает только дерево baseline, данных не меняет.
+Fail-closed: отсутствие прибора — красный, а не N/A; KNOWN без свидетельства,
+UNKNOWN с basis, CONFLICTED с одним источником, поле прав allowed,
+UNOBSERVABLE с violation_absent, битый JSON и дубликат assessment_id ловятся
+только живым прибором — на baseline это отсутствие инструментации, а не
+нейтральное состояние.

@@ -710,6 +710,12 @@
    "path": "tests/test_sequence_dataset.py",
    "runner": "custom-main",
    "minimum_checks": 6
+  },
+  {
+   "id": "test_uncertainty_taxonomy.py",
+   "path": "tests/test_uncertainty_taxonomy.py",
+   "runner": "custom-main",
+   "minimum_checks": 6
   }
  ],
  "rust": [
