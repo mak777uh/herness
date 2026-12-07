@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/EXISTENCE-MAP-R1-CLOSURE.txt",
+ "claim": "C-0407",
+ "experiment": "E-0139",
+ "commit": "69405dd3bd739e032e58ace072d649d4e137cea1",
+ "generated_at": "2026-12-07T18:39:21Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.14.4",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0"
+ },
+ "controls": {
+  "claims_total": 401,
+  "prereg_total": 128,
+  "seals_total": 128,
+  "manifest_python": 119,
+  "manifest_rust": 4,
+  "experiments_registered": 139
+ },
+ "record_sha256": "sha256:78c320fdfc09209c24e81b615528edda9d05fbfc824f7e92534586b8e694766c"
+}
