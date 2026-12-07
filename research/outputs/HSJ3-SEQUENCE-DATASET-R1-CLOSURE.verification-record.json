@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/HSJ3-SEQUENCE-DATASET-R1-CLOSURE.txt",
+ "claim": "C-0401",
+ "experiment": "E-0136",
+ "commit": "90e4993cbd00d5aaa1b648b37ce05dd21ae10d5a",
+ "generated_at": "2026-12-07T13:14:58Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.14.4",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0"
+ },
+ "controls": {
+  "claims_total": 395,
+  "prereg_total": 125,
+  "seals_total": 125,
+  "manifest_python": 116,
+  "manifest_rust": 4,
+  "experiments_registered": 136
+ },
+ "record_sha256": "sha256:4aa1cb04b64ea4dffe61258b7a494e449d2deffb841ca3f6f6caeb374c4a8191"
+}
