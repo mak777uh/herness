@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/VIABILITY-METRICS-R1-CLOSURE.txt",
+ "claim": "C-0409",
+ "experiment": "E-0140",
+ "commit": "908768eabf6b16b9971a9da3b96b23984a173eb0",
+ "generated_at": "2026-12-07T19:51:49Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.14.4",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0"
+ },
+ "controls": {
+  "claims_total": 403,
+  "prereg_total": 129,
+  "seals_total": 129,
+  "manifest_python": 120,
+  "manifest_rust": 4,
+  "experiments_registered": 140
+ },
+ "record_sha256": "sha256:8e74c39844d425544b0308cdafea2a85d0cf28c50f11046edc8d0ac2f02ba0f6"
+}
