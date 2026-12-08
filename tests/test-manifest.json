@@ -800,6 +800,12 @@
    "path": "tests/test_policy_diff_templates.py",
    "runner": "custom-main",
    "minimum_checks": 6
+  },
+  {
+   "id": "test_resource_guard.py",
+   "path": "tests/test_resource_guard.py",
+   "runner": "custom-main",
+   "minimum_checks": 8
   }
  ],
  "rust": [

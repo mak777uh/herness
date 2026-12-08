@@ -1,0 +1,19 @@
+# RESOURCE-GUARD-R1 RED-свидетельство (E-0152, №72, волна 0)
+Дата: 2026-12-09 00:56:48
+Baseline: 1c738342b4ae482e2be19f532bda2382a0e2f535 (git archive, копия ТОЛЬКО tests/test_resource_guard.py)
+Прогноз prereg (запечатан ДО кода, seal sidecar рядом с prereg): ровно 0/8 rc=1 —
+все восемь красные отсутствием инструментации среза: приборов нет, реестра нет,
+suite в манифесте отсутствует (131).
+
+## Полный вывод прогона
+[FAIL] resource_guard --self-test: rc=2, нет вывода
+[FAIL] deferred_lanes --self-test: rc=2, нет вывода
+[FAIL] песочница guard: модуль недоступен (FileNotFoundError: [Errno 2] No such file or directory: '/tmp/rg-red/bin/resource_guard.py')
+[FAIL] deferred --check живое дерево: rc=2, лейнов 0 (>=20), поля False, дубли 0
+[FAIL] статика: области J-01 (False), пороги 2048/2 + /mnt/c DrVfs (False), сетевых вызовов 0 (True)
+[FAIL] обязательные лейны: 0/22 присутствуют, нет: cslib-probe, mathlib-theorems, lean-social-choice-port, verus-z3, kani-cbmc
+[FAIL] живой guard-контракт: rc=2 (0 хост / 2 N/A CI, не тихий: False); deferred --check повтор байт-в-байт (True)
+[FAIL] манифест: test_resource_guard.py custom-main minimum_checks 8, Python 131/132
+проверок: 8; провалов: 8
+
+Вердикт: RED подтверждён (0/8, rc=1)
