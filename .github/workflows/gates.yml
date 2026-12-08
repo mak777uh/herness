@@ -153,3 +153,24 @@ jobs:
           node-version: "22"
       - name: "Кадры журнала: CRC, версия, непрерывность"
         run: node plugin/test/journal.test.js
+
+  lean:
+    name: Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # ПОЛИТИКА ТУЛЧЕЙНА (LEAN-CI-NEGATIVE-R1, явная): единственный источник пина —
+      # proofs/lean-toolchain (точная версия leanprover/lean4:vX.Y.Z[-rcN]; «none»/floating
+      # красные по bin/lean_ci_negative.py --check). Апгрейд тулчейна (rc→stable, минорная
+      # версия) — только предрегистрированным срезом с RED/GREEN и CI; мимоходное
+      # обновление в чужом срезе запрещено. Workflow версию НЕ хардкодит: пин читается
+      # из файла.
+      - name: Установка elan (без дефолтного тулчейна)
+        run: |
+          set -e
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Пин тулчейна из proofs/lean-toolchain (единый источник)
+        run: elan toolchain install "$(cat proofs/lean-toolchain)"
+      - name: "Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)"
+        run: python3 bin/lean_ci_negative.py --run

@@ -198,9 +198,9 @@ def main() -> int:
     except (json.JSONDecodeError, KeyError):
         pass
     check(entry is not None and entry.get("runner") == "custom-main"
-          and entry.get("minimum_checks") == 6 and count == 125,
+          and entry.get("minimum_checks") == 6 and count == 126,
           f"манифест: test_viability_metrics.py custom-main minimum_checks 6, "
-          f"Python {count}/125")
+          f"Python {count}/126")
 
     failed = sum(0 if flag else 1 for flag, _ in RESULTS)
     for flag, message in RESULTS:
