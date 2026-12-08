@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/EXP-REDUNDANCY-R1-CLOSURE.txt",
+ "claim": "C-0415",
+ "experiment": "E-0143",
+ "commit": "34ae24c5d19b1f6197eb22c7d01aa1c863b8b13e",
+ "generated_at": "2026-12-08T09:30:23Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.14.4",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0"
+ },
+ "controls": {
+  "claims_total": 409,
+  "prereg_total": 132,
+  "seals_total": 132,
+  "manifest_python": 123,
+  "manifest_rust": 4,
+  "experiments_registered": 143
+ },
+ "record_sha256": "sha256:7008f3c9e7208f5e04e90546591b1349817f79712ff6f0e74289f4349b769213"
+}
