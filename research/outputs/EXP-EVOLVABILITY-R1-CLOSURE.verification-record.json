@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/EXP-EVOLVABILITY-R1-CLOSURE.txt",
+ "claim": "C-0417",
+ "experiment": "E-0144",
+ "commit": "a7f633cc3560ec00fd551f4f50fc4a65d57b17cd",
+ "generated_at": "2026-12-08T10:17:35Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.14.4",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0"
+ },
+ "controls": {
+  "claims_total": 411,
+  "prereg_total": 133,
+  "seals_total": 133,
+  "manifest_python": 124,
+  "manifest_rust": 4,
+  "experiments_registered": 144
+ },
+ "record_sha256": "sha256:e6bd7612f7554e2fed193cc42ea343dca5959973cb03a70f887be57e8729fefb"
+}
