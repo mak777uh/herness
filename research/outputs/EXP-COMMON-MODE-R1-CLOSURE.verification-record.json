@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/EXP-COMMON-MODE-R1-CLOSURE.txt",
+ "claim": "C-0413",
+ "experiment": "E-0142",
+ "commit": "a3dde5ef6a087964d33f3f0ae1db26dcc056480e",
+ "generated_at": "2026-12-08T07:37:26Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.14.4",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0"
+ },
+ "controls": {
+  "claims_total": 407,
+  "prereg_total": 131,
+  "seals_total": 131,
+  "manifest_python": 122,
+  "manifest_rust": 4,
+  "experiments_registered": 142
+ },
+ "record_sha256": "sha256:79d860bcc83eaa4356ef4713119b8aaebf2f416327da177c7e2aeaed908fe910"
+}
