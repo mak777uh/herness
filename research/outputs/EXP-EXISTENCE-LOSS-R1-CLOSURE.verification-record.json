@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/EXP-EXISTENCE-LOSS-R1-CLOSURE.txt",
+ "claim": "C-0411",
+ "experiment": "E-0141",
+ "commit": "bf0a219b60488319b98fd599cb031b0487c5d6c0",
+ "generated_at": "2026-12-07T22:45:03Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.14.4",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0"
+ },
+ "controls": {
+  "claims_total": 405,
+  "prereg_total": 130,
+  "seals_total": 130,
+  "manifest_python": 121,
+  "manifest_rust": 4,
+  "experiments_registered": 141
+ },
+ "record_sha256": "sha256:d2b8db4b4eb81568a018d13b1b9a939ce80b68112e033288df95bbbbc21c7eed"
+}
