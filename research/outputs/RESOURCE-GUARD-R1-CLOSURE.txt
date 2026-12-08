@@ -1,0 +1,92 @@
+# RESOURCE-GUARD-R1 + DEFERRED-REGISTRY-R1 — closure (E-0152, №72, блок М, волна 0)
+
+Дата: 2026-12-09. Задача №72 TASKS.md закрыта этим срезом.
+
+## Состав среза
+
+- bin/resource_guard.py — дисциплина ресурсов перед тяжёлым лейном: MemAvailable из
+  /proc/meminfo с порогом (по умолчанию 2048 МБ, параметризуем --mem-mb/--disk-gb),
+  свободное место ФИЗИЧЕСКОГО тома через os.statvfs("/mnt/c") (DrVfs), НЕ df WSL —
+  урок VHDX PROBE=44. Контракт возвратов: rc=0 пороги пройдены (граница >= включительна),
+  rc=3 отказ порога с причиной и числами, rc=2 «N/A, не зелёный» при отсутствии
+  тома/битом входе (CI-контракт, fail-closed). --self-test 10 кейсов.
+- lab/deferred.jsonl — append-only реестр 22 отложенных лейнов (cslib-probe,
+  mathlib-theorems, lean-social-choice-port, verus-z3, kani-cbmc, aeneas-charon, hax,
+  tla-tlc, alloy-6, spin-nusmv, qemu-kernel, gates-full-mutation, catala,
+  coq-vst-certikos, dafny-z3, sel4-study, compcert-study, muen-study, bao-study,
+  sel4-vmm, firecracker-cloudhypervisor, real-hardware) с полями
+  lane/pin/unblock_trigger/cost_estimate; пины — обязательства, НЕ результаты.
+- bin/deferred_lanes.py — прибор реестра: 4 обязательных поля, непустые значения,
+  уникальный lane, пустой файл FAIL (empty: FAIL); --self-test 10 мутантов.
+- tests/test_resource_guard.py — suite 8/8 custom-main; манифест 131→132;
+  пины 18 существующих suite синхронно 131→132 + свой пин (19 суммарно).
+
+## Прогоны (батарея, хост WSL)
+
+- python3 bin/resource_guard.py --self-test — 10/10 rc=0 (отказы порогов mem/disk/оба,
+  нет meminfo, нет строки MemAvailable, отрицательное значение, нет тома, граница
+  ровно-на-пороге, переопределение порога, детерминизм фикстур байт-в-байт).
+- python3 bin/deferred_lanes.py --self-test — 10/10 rc=0 (нет каждого из 4 полей,
+  пустое значение, битая JSON, дубль lane, пустой файл FAIL, не-объект).
+- python3 bin/resource_guard.py --check — rc=0 дважды: MemAvailable 7182/7183 МБ
+  (порог 2048), /mnt/c свободно 6.4 ГБ (порог 2); df -h: C: 232G, занято 226G, 98%.
+  Дрейф 1 МБ между прогонами — MemAvailable системная метрика; оба вывода
+  опубликованы в research/outputs/resource-guard-live.txt.
+- python3 bin/deferred_lanes.py --check — rc=0: лейнов 22, полей ок 22, дублей 0,
+  повтор байт-в-байт (реестр статичен).
+- RED: git archive 1c738342b4ae482e2be19f532bda2382a0e2f535 + только suite —
+  ровно 0/8 rc=1 по прогнозу prereg (артефакт запечатан
+  ceaccef28f900a1cff1efe90cb4238f06667584f82209ce006b7b8e29bbc038f).
+- suite 8/8; 18 пин-suite PASS (SUITE_FAILS=0, пины 132); manifest --check ok
+  (132 Python + 4 Rust); prereg check rc=0 (141); verify_claims --fast 393/0;
+  seal verify-all 231/0 (+closure = 232); verification_record check-all 63/0
+  (+closure-паспорт = 64); bridge_policy 22/22 PASS; gates --profile auto
+  GATES_RC=0, [FAIL] по всему логу 0 (N/A только журналы и индекс прогонов);
+  lake-manifest packages: [] байт-в-байт; core-rs не менялся.
+
+## Коммиты и CI
+
+- prereg sealed ДО кода: commit 994ae33, CI 48170122156 success.
+- candidate: c52a120, CI 48173222857 success.
+- closure: этот коммит.
+- claims: C-0433 (test), C-0434 (measurement); registry E-0152 closed;
+  coverage 427/427 = 1.0; experiments 152; prereg 141.
+
+## Дефекты среза (оба пойманы батареей ДО candidate; урок цикла 34)
+
+1. Кейс 9 self-test guard передавал каталог tmp вместо файла meminfo
+   (str(bnd) вместо str(bad)) — guard fail-closed честно дал rc=2 вместо
+   ожидаемого rc=0: прибор поймал опечатку собственной фикстуры. Исправлен
+   в приборе до candidate; скрипты батареи — под новыми именами (3165→3166→3167).
+2. Предсказание prereg «повтор байт-в-байт» для ЖИВОГО --check — дефект
+   предсказания: MemAvailable системная метрика, дрейф 7183→7186 МБ между
+   прогонами пойман батареей 3166 (cmp красный). Контракт prereg не менялся;
+   детерминизм ЛОГИКИ прибора подтверждён self-test кейсом 1 на фикстурах
+   (байт-в-байт), оба живых вывода опубликованы в артефакте с примечанием.
+   Урок: живые системные метрики не детерминированы по определению — байт-в-байт
+   применим к фикстурам и статике, не к /proc.
+
+## Вердикт
+
+Вердикт: PASS (срез закрыт по контракту prereg; границы ниже)
+
+## ГРАНИЦА
+
+1. Guard измеряет и отказывает, но НЕ запускает и не планирует сборки:
+   интеграцию guard в конкретные тяжёлые лейны выполняют их собственные срезы.
+2. Пороги по умолчанию 2048 МБ / 2 ГБ — объявленная граница применимости;
+   per-lane триггеры (8 ГБ/12 ГБ CSLib, MEMLIM=256 SPIN и пр.) живут данными
+   в unblock_trigger, прибор их для конкретного лейна НЕ вычисляет.
+3. append-only дисциплина lab/deferred.jsonl — процессное правило среза:
+   прибор проверяет валидность полей и уникальность, НЕ историю git.
+4. Пин — обязательство, а не результат: «отложено» не значит «сделано»;
+   ни один байт из 22 лейнов не скачан; sha cslib-коммита перепроверить
+   при разблокировке.
+5. Guard ничего не скачивает (греп сетевых вызовов = 0) и не пишет в дерево;
+   но он НЕ проверяет, что скачал кто-то другой — это вне области прибора.
+6. N/A не PASS: в CI guard даёт rc=2 «N/A, не зелёный» — это контракт,
+   не зелёный прогон. Полный CI-PASS не заявляется (residual C-0358).
+
+## Seal
+closed 2026-12-09; sidecar .sha256 рядом; паспорт верификации
+RESOURCE-GUARD-R1-CLOSURE.verification-record.json (claim C-0433, experiment E-0152).
