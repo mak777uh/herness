@@ -164,9 +164,9 @@ def main() -> int:
     except (json.JSONDecodeError, KeyError):
         pass
     check(entry is not None and entry.get("runner") == "custom-main"
-          and entry.get("minimum_checks") == 6 and count == 129,
+          and entry.get("minimum_checks") == 6 and count == 130,
           f"манифест: test_uncertainty_taxonomy.py custom-main minimum_checks 6, "
-          f"Python {count}/129")
+          f"Python {count}/130")
 
     failed = sum(0 if flag else 1 for flag, _ in RESULTS)
     for flag, message in RESULTS:

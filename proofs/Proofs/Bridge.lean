@@ -61,8 +61,8 @@ public theorem address_ignores_request (cfg : Config) (a b : Request) :
 
 /-! ## T2. Токен не выходит -/
 
-/-- Токен не входит в ответ: его нет ни в теле, ни в заголовках. -/
-public theorem token_not_in_body (cfg : Config) (body : String) :
+/-- Равенство тела ответа поданному телу: respond возвращает тело без изменений; отсутствие секрета — свойство сигнатуры respond, не теоремы. -/
+public theorem respond_body_eq (cfg : Config) (body : String) :
     (respond body).body = body := by
   rfl
 

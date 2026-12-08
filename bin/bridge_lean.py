@@ -91,8 +91,8 @@ public theorem address_ignores_request (cfg : Config) (a b : Request) :
 
 /-! ## T2. Токен не выходит -/
 
-/-- Токен не входит в ответ: его нет ни в теле, ни в заголовках. -/
-public theorem token_not_in_body (cfg : Config) (body : String) :
+/-- Равенство тела ответа поданному телу: respond возвращает тело без изменений; отсутствие секрета — свойство сигнатуры respond, не теоремы. -/
+public theorem respond_body_eq (cfg : Config) (body : String) :
     (respond body).body = body := by
   rfl
 
@@ -165,7 +165,7 @@ def check() -> int:
 
     probe = PROOFS / "BridgeProbe.lean"
     theorems = ["address_from_config", "address_ignores_request",
-                "token_not_in_body", "token_not_in_headers",
+                "respond_body_eq", "token_not_in_headers",
                 "body_preserved", "body_sent_as_is"]
     probe.write_text("module\n\nimport Proofs.Bridge\n" + "\n".join(f"#print axioms {t}" for t in theorems) + "\n",
                      encoding="utf-8")
