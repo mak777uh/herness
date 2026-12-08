@@ -167,8 +167,8 @@ def main() -> int:
     entry = next((r for r in data["python"]
                   if r.get("id") == "test_redundancy.py"), None)
     check(entry is not None and entry.get("runner") == "custom-main"
-          and entry.get("minimum_checks") == 6 and count == 128,
-          f"манифест: test_redundancy.py custom-main minimum_checks 6, Python {count}/128")
+          and entry.get("minimum_checks") == 6 and count == 129,
+          f"манифест: test_redundancy.py custom-main minimum_checks 6, Python {count}/129")
 
     failed = sum(0 if flag else 1 for flag, _ in RESULTS)
     for flag, message in RESULTS:

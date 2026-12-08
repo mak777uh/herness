@@ -772,6 +772,12 @@
    "minimum_checks": 6
   },
   {
+   "id": "test_refuse_gate.py",
+   "path": "tests/test_refuse_gate.py",
+   "runner": "custom-main",
+   "minimum_checks": 6
+  },
+  {
    "id": "test_existence_map.py",
    "path": "tests/test_existence_map.py",
    "runner": "custom-main",

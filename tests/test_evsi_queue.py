@@ -171,7 +171,7 @@ def main() -> int:
     except (json.JSONDecodeError, KeyError):
         pass
     ok_manifest = (entry is not None and entry.get("runner") == "custom-main"
-                   and entry.get("minimum_checks") == 6 and count == 128)
+                   and entry.get("minimum_checks") == 6 and count == 129)
     ok_rank = False
     if INSTRUMENT.exists() and (ROOT / "lab" / "evsi" / "EVSI-0001.json").is_file():
         proc = run([str(INSTRUMENT), "--rank"], ROOT)
@@ -179,7 +179,7 @@ def main() -> int:
                    and "1. EVSI-0001 priority=1.050000" in proc.stdout)
     check(ok_manifest and ok_rank,
           f"манифест: test_evsi_queue.py custom-main minimum_checks 6, "
-          f"Python {count}/128; живая EVSI-0001 --rank priority=1.050000 ({ok_rank})")
+          f"Python {count}/129; живая EVSI-0001 --rank priority=1.050000 ({ok_rank})")
 
     failed = sum(0 if flag else 1 for flag, _ in RESULTS)
     for flag, message in RESULTS:

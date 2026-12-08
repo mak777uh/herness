@@ -5,3 +5,4 @@ import Proofs.Composition
 import Proofs.ChainInstances
 import Proofs.Compose
 import Proofs.ThreeCell
+import Proofs.Refuse
