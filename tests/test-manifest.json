@@ -706,6 +706,12 @@
    "minimum_checks": 6
   },
   {
+   "id": "test_redundancy.py",
+   "path": "tests/test_redundancy.py",
+   "runner": "custom-main",
+   "minimum_checks": 6
+  },
+  {
    "id": "test_sequence_dataset.py",
    "path": "tests/test_sequence_dataset.py",
    "runner": "custom-main",
