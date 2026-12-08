@@ -3,3 +3,4 @@ import Proofs.Bridge
 import Proofs.PartBridge
 import Proofs.Composition
 import Proofs.ChainInstances
+import Proofs.Compose

@@ -760,6 +760,12 @@
    "minimum_checks": 6
   },
   {
+   "id": "test_compose_algebra.py",
+   "path": "tests/test_compose_algebra.py",
+   "runner": "custom-main",
+   "minimum_checks": 6
+  },
+  {
    "id": "test_existence_map.py",
    "path": "tests/test_existence_map.py",
    "runner": "custom-main",
