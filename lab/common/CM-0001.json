@@ -1,0 +1,196 @@
+{
+ "experiment_id": "CM-0001",
+ "prereg": {
+  "file": "lab/prereg/EXP-COMMON-MODE-R1.json",
+  "seal": "9c37a1009ae7a5c432d21db44a64db63a2b25ac30a32604d819d719b6fef09ac"
+ },
+ "question": "Не зависят ли формально разные защиты (existence_map --check и seal.py verify-all — независимые реализации) от одной общей причины отказа (сайдкар EX-0001 — общий источник)? Валит ли мутация общей зависимости обе защиты одновременно, а мутация независимого элемента (сайдкар VM-0001 вне зоны P1) — только одну? Доля одновременных отказов — целое число отказавших защит (0..2) по arm, без свёртки в вероятность.",
+ "subject": {
+  "function": "обнаружение нарушения иммутабельности запечатанных артефактов (EX-0001, карта №38)",
+  "shared_dependency": "sha256-сайдкар lab/existence/EX-0001.json.sha256 — общий источник обеих защит",
+  "dependent_protections": [
+   "P1: bin/existence_map.py --check lab/existence — независимая реализация (собственный пересчёт hashlib.sha256, не вызывает seal.py)",
+   "P2: bin/seal.py verify-all — независимая реализация (собственный разбор сайдкаров)"
+  ],
+  "independent_element": "lab/viability/VM-0001.json.sha256 — сайдкар вне зоны P1 (P1 сканирует только lab/existence)"
+ },
+ "characteristics": [
+  {
+   "id": "ch1",
+   "name": "защита P1 — код возврата",
+   "dimension_ref": "I",
+   "measurement": "метод: rc bin/existence_map.py --check lab/existence в песочнице (идентификатор)",
+   "unit": "код возврата"
+  },
+  {
+   "id": "ch2",
+   "name": "защита P1 — число проблем",
+   "dimension_ref": "I",
+   "measurement": "метод: счёт [FAIL]-строк того же прогона (идентификатор)",
+   "unit": "шт."
+  },
+  {
+   "id": "ch3",
+   "name": "защита P2 — число проблем",
+   "dimension_ref": "I",
+   "measurement": "метод: разбор сводки bin/seal.py verify-all в песочнице (идентификатор)",
+   "unit": "шт."
+  },
+  {
+   "id": "ch4",
+   "name": "одновременно отказавшие защиты",
+   "dimension_ref": "I",
+   "measurement": "метод: правило прибора, зафиксировано в prereg до прогона: p1_failed при ch1 не 0 или ch2 больше 0, p2_failed при ch3 больше 0, ch4 равно p1_failed плюс p2_failed (идентификатор)",
+   "unit": "шт. из 2"
+  }
+ ],
+ "arms": [
+  {
+   "name": "baseline",
+   "intervention": {
+    "operation": "none"
+   },
+   "predicted": {
+    "ch1": {
+     "exact": 0
+    },
+    "ch2": {
+     "exact": 0
+    },
+    "ch3": {
+     "exact": 0
+    },
+    "ch4": {
+     "exact": 0
+    }
+   }
+  },
+  {
+   "name": "common",
+   "intervention": {
+    "operation": "replace_sidecar_hex",
+    "target": "lab/existence/EX-0001.json.sha256"
+   },
+   "predicted": {
+    "ch1": {
+     "exact": 1
+    },
+    "ch2": {
+     "min": 1
+    },
+    "ch3": {
+     "min": 1
+    },
+    "ch4": {
+     "exact": 2
+    }
+   }
+  },
+  {
+   "name": "independent",
+   "intervention": {
+    "operation": "replace_sidecar_hex",
+    "target": "lab/viability/VM-0001.json.sha256"
+   },
+   "predicted": {
+    "ch1": {
+     "exact": 0
+    },
+    "ch2": {
+     "exact": 0
+    },
+    "ch3": {
+     "min": 1
+    },
+    "ch4": {
+     "exact": 1
+    }
+   }
+  },
+  {
+   "name": "sham",
+   "intervention": {
+    "operation": "append_line",
+    "target": "lab/observations-local.md"
+   },
+   "predicted": {
+    "ch1": {
+     "exact": 0
+    },
+    "ch2": {
+     "exact": 0
+    },
+    "ch3": {
+     "exact": 0
+    },
+    "ch4": {
+     "exact": 0
+    }
+   }
+  },
+  {
+   "name": "negative",
+   "intervention": {
+    "operation": "none"
+   },
+   "predicted": {
+    "ch1": {
+     "exact": 0
+    },
+    "ch2": {
+     "exact": 0
+    },
+    "ch3": {
+     "exact": 0
+    },
+    "ch4": {
+     "exact": 0
+    }
+   }
+  }
+ ],
+ "refutation_criterion": "Эксперимент B опровергается (док §5B), если: common arm не отказывает обе защиты одновременно (ch4 меньше 2 — выбранные механизмы сохранили независимость на заданном наборе общих отказов), или independent arm задевает P1 (ch1 не 0 или ch2 больше 0 — независимый элемент оказался общим, специфичность контроля не выдержана), или sham меняет любую характеристику (ложная специфичность), или negative отличается от baseline (нестабильность детекторов). Исход REFUTED фиксируется честно, не подгоняется; независимость выше заявленной — не повод менять архитектуру ради гипотезы.",
+ "stopping_rule": "Ровно одно измерение: повторный --run записи с observed запрещён (R6); серии не объединяются (этап 2 программы J); исход сравнивается с прогнозами, запечатанными в prereg ДО прогона (commit 823194f, CI запускался).",
+ "limitations": [
+  "проверена ОДНА пара (общая зависимость EX-0001.json.sha256 против независимого элемента VM-0001.json.sha256) на ОДНОМ контуре — остальные пары защит по мере срезов, число экспериментов не порог",
+  "доля одновременных отказов — целое число отказавших защит (0..2) по arm, НЕ вероятность: фиксируется факт одновременности, не частота",
+  "hs.py gates переиспользует seal.py — несколько проверок одного источника И одной реализации — вне границ среза",
+  "sham — правка одного незапечатанного файла, не исчерпывающая специфичность",
+  "PREDICTION_MATCHED подтверждает заявленный общий режим ДАННОЙ пары, не независимость всех защит корпуса; REFUTED — честный исход (независимость выше заявленной)",
+  "значения показателей №39 этим экспериментом не вычисляются",
+  "N/A не PASS; полный CI-PASS не заявляется (residual C-0358)"
+ ],
+ "observed": {
+  "baseline": {
+   "ch1": 0,
+   "ch2": 0,
+   "ch3": 0,
+   "ch4": 0
+  },
+  "common": {
+   "ch1": 1,
+   "ch2": 1,
+   "ch3": 1,
+   "ch4": 2
+  },
+  "independent": {
+   "ch1": 0,
+   "ch2": 0,
+   "ch3": 1,
+   "ch4": 1
+  },
+  "sham": {
+   "ch1": 0,
+   "ch2": 0,
+   "ch3": 0,
+   "ch4": 0
+  },
+  "negative": {
+   "ch1": 0,
+   "ch2": 0,
+   "ch3": 0,
+   "ch4": 0
+  }
+ },
+ "outcome": "PREDICTION_MATCHED"
+}
