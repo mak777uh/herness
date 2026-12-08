@@ -794,6 +794,12 @@
    "path": "tests/test_viability_metrics.py",
    "runner": "custom-main",
    "minimum_checks": 6
+  },
+  {
+   "id": "test_policy_diff_templates.py",
+   "path": "tests/test_policy_diff_templates.py",
+   "runner": "custom-main",
+   "minimum_checks": 6
   }
  ],
  "rust": [

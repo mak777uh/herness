@@ -1,0 +1,36 @@
+POLICY-DIFF-TEMPLATES-R1 — RED-свидетельство (E-0151, срез №48-хвост,
+задача №48 закрывается, дополнение к №25/E-0150, M)
+
+Baseline: 4013dbb (docs-батч 3153/3155, CI 48120817341 success).
+Снапшот: git archive 4013dbb79e43c05210077a9ee71f90f415f3dfe2 + ТОЛЬКО
+tests/test_policy_diff_templates.py — кандидатный suite; режимов
+--templates/--self-test в приборе bin/policy_diff.py нет, фикстур
+stub-песочницы нет, suite в манифесте отсутствует (130 без
+test_policy_diff_templates.py).
+
+Прогноз prereg (запечатан ДО кода; seal
+87499ad2591a4fd8bf5dc1eee71757679489d6689a7a8b3a97032af5977b13dd,
+prereg commit a222166, CI 48128158760 success): 0/6 rc=1; все шесть
+красные — отсутствие инструментации среза (fail-closed, не N/A).
+Шаблонной сверки Rust↔Lean не существовало: policy_diff сверял только
+точные правила (2 из 23), матчер в Lean-ядре (E-0150) не использовался
+живым оракулом. Срез создаёт машинный контур, а не чинит сломанное.
+
+Прогон RED: python3 tests/test_policy_diff_templates.py в снапшоте —
+rc=1, «проверок: 6; провалов: 6» — совпало с запечатанным прогнозом
+prereg (RED_OK; прогон выполнен скриптом 3282 секция B до candidate).
+Все шесть сообщений — отсутствие инструментации среза:
+
+[FAIL] прибор policy_diff.py: self-test 5/5 rc=0 (rc=2)
+[FAIL] статика: прибор несёт матрицу среза (AttributeError:
+       module 'bin.policy_diff' has no attribute 'template_pairs')
+[FAIL] артефакт-разделение: policy-diff-templates.txt в приборе,
+       старый policy-diff.txt «Lean недоступен» не тронут (False);
+       match_gate --check rc=0 (True); lean_ci_negative --check rc=0 (True)
+[FAIL] песочница: прибор несёт режим --templates (AttributeError:
+       _fixture_sandbox)
+[FAIL] негатив-контроль: фикстуры прибора доступны (AttributeError:
+       HAND_EXPECTED)
+[FAIL] манифест: test_policy_diff_templates.py custom-main
+       minimum_checks 6, Python 130/131; Proofs.lean импортирует Match (True)
+проверок: 6; провалов: 6 — RED_RC=1

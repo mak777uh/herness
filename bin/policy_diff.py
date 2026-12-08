@@ -1,22 +1,45 @@
-"""policy_diff — сверка политики в Rust и в Lean на конечном множестве запросов.
+"""policy_diff — сверка политики в Rust и Lean.
 
-Обе реализации — чистые функции над списком правил. Значит их можно сравнить на
-запросах, которые модель различает. Это НЕ доказательство равенства функций: Lean-модель
-умеет только точное совпадение строк, поэтому в сверку берутся только литеральные правила
-(без `*`, `**`, `!`). Шаблоны и дополнения проверяются `check_policy_parity.py` и
-Rust-тестами; здесь они были бы сравнением разных моделей, а не кода.
+Два режима:
 
-Модель сравнения берётся буквально из Rust (`policy_allows` + `resource_matches`), а не
-переписывается «как кажется правильным» — иначе сверка сравнивала бы два мнения.
+1. Литеральный (без аргументов, исторический): обе реализации — чистые функции над
+списком правил, сравнение на запросах, которые различает ТОЧНАЯ модель
+(policyAllows): только литеральные правила, без `*`, `**`, `!`. Артефакт
+research/outputs/policy-diff.txt; этот режим и его артефакт НЕ меняются и НЕ
+переписываются (append-only, C-0277).
+
+2. `--templates [ROOT]` (E-0151, №48-хвост): после E-0150 glob-матчер живёт в
+Lean-ядре (proofs/Proofs/Match.lean, namespace Match), поэтому шаблонные правила
+(`**`, `*`, `!` и implied) сверяются с живым Lean-оракулом `Match.policyAllowsG`
+на ПОЛНОЙ политике (все правила из policy.json, включая implied): фиксированная
+матрица пар (tool, action) × ресурсов, артефакт
+research/outputs/policy-diff-templates.txt. rc=0 — совпадение, rc=1 — расхождение
+(опубликовано в артефакте), rc=2 — lean недоступен или неверное число значений
+(«N/A, не зелёный», fail-closed, НЕ тихий зелёный).
+
+`--self-test`: 5 кейсов на песочнице со stub-lean. Значения stub вычислены
+ВРУЧНУЮ по семантике admit.rs, НЕ зеркалом — иначе сверка сравнивала бы два
+мнения прибора.
+
+Модель сравнения берётся буквально из Rust (`policy_allows` + `resource_matches`
+из core-rs/src/admit.rs; политика переехала туда из loopmod.rs в ADMIT-R1/E-0129 —
+устаревшая ссылка исправлена), а не переписывается «как кажется правильным».
+Соответствие Rust-кода Lean-модели НЕ доказывается: конечная матрица — mechanical
+check, не proof (граница C-0303/C-0277; Verus и дифф-fuzz — пути (а)/(в) из №48,
+вне среза).
 
     python bin/policy_diff.py
+    python bin/policy_diff.py --templates [ROOT]
+    python bin/policy_diff.py --self-test
 """
 
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,7 +62,7 @@ def split_scheme(text: str) -> tuple[str, str]:
 
 
 def resource_matches(pattern: str, resource: str) -> bool:
-    """Дословный перенос `resource_matches` из core-rs/src/loopmod.rs (после R8)."""
+    """Дословный перенос `resource_matches` из core-rs/src/admit.rs (ADMIT-R1, E-0129)."""
     p_scheme, p_path = split_scheme(pattern)
     r_scheme, r_path = split_scheme(resource)
     if p_scheme != r_scheme:
@@ -65,7 +88,7 @@ def glob(pattern: list[str], resource: list[str]) -> bool:
 
 
 def policy_allows(rules: list[dict], tool: str, action: str, resource: str) -> bool:
-    """Дословный перенос `policy_allows` из core-rs/src/loopmod.rs."""
+    """Дословный перенос `policy_allows` из core-rs/src/admit.rs (ADMIT-R1, E-0129)."""
     allowed = False
     for rule in rules:
         if rule["tool"] != tool or rule["action"] != action:
@@ -79,7 +102,7 @@ def policy_allows(rules: list[dict], tool: str, action: str, resource: str) -> b
 
 
 def exact_rules(rules: list[dict]) -> list[dict]:
-    """Только правила, которые Lean-модель умеет сравнивать: точные строки."""
+    """Только правила, которые ТОЧНАЯ модель умеет сравнивать: точные строки."""
     out = []
     for rule in rules:
         if rule.get("implied"):
@@ -144,7 +167,273 @@ def lean_values(rules: list[dict], queries_: list[tuple[str, str, str]]) -> list
     return [line.strip() == "true" for line in out.splitlines() if line.strip() in ("true", "false")]
 
 
-def main() -> int:
+# ---- режим --templates (E-0151, №48-хвост): полная политика под матчером ----
+
+# 12 ресурсов матрицы match_gate (E-0150) + 4 производных от рабочей политики.
+TEMPLATE_RESOURCES = [
+    "file:/mnt/a.md",       # R1
+    "file:/mnt/b.md",       # R2
+    "file:/mnt/x/y.md",     # R3: двойная глубина
+    "file:/mnt",            # R4: сам каталог
+    "file:/etc/passwd",     # R5: другой путь
+    "net:10.0.2.2:8790",    # R6: единственный разрешённый адрес моста
+    "net:1.1.1.1:53",       # R7: другой net
+    "file:/mnt/../a.md",    # R8: .. — отказ до матчера
+    "file:./x",             # R9: . — отказ до матчера
+    "file:/x/a.md",         # R10
+    "dir:/work",            # R11
+    "dir:/work/deep",       # R12: глубже R11
+    "file:/mnt/fixtures/a.md",   # производное: head-allow file:/mnt/fixtures/**
+    "file:/mnt/work/x.md",       # производное: write-allow file:/mnt/work/**
+    "dir:/mnt/work",             # производное: list-allow dir:/mnt/**
+    "file:/mnt/work/deep/x.md",  # производное: глубокий хвост под ** рабочей политики
+]
+
+
+def template_pairs(rules: list[dict]) -> list[tuple[str, str]]:
+    """Различные пары (tool, action) из policy.json, порядок детерминирован."""
+    seen: list[tuple[str, str]] = []
+    for rule in rules:
+        key = (rule["tool"], rule["action"])
+        if key not in seen:
+            seen.append(key)
+    return seen
+
+
+def lean_full_policy(rules: list[dict]) -> str:
+    """Полная политика (ВСЕ правила, включая implied) в форме Lean под Match."""
+    items = []
+    for rule in rules:
+        effect = "Policy.Effect.allow" if rule["effect"] == "allow" else "Policy.Effect.deny"
+        items.append(
+            f'  ⟨"{rule["tool"]}", "{rule["action"]}", "{rule["resource"]}", {effect}⟩'
+        )
+    return ("def fullPolicy : List Policy.Rule :=\n  [\n"
+            + ",\n".join(items) + "\n  ]\n")
+
+
+def resolve_lean() -> Path | None:
+    """Lean-бинарник из lean_paths (HERNES_LEAN_BIN override) — lean/lean.exe."""
+    bindir = lean_bin()
+    for name in ("lean", "lean.exe"):
+        candidate = bindir / name
+        if candidate.exists():
+            return candidate
+    return None
+
+
+def lean_eval_templates(root: Path, rules: list[dict],
+                        qs: list[tuple[str, str, str]]) -> list[bool]:
+    """Живой Lean-оракул: #eval Match.policyAllowsG на полной политике.
+
+    Зонд пишется в ProbeTemplates.lean (НЕ в tracked proofs/Probe.lean —
+    тот принадлежит литеральной истории и не трогается) и удаляется после.
+    """
+    lines = ["import Proofs.Match", "", lean_full_policy(rules), ""]
+    for tool, action, resource in qs:
+        lines.append(
+            f'#eval Match.policyAllowsG fullPolicy "{tool}" "{action}" "{resource}"')
+    probe = root / "proofs" / "ProbeTemplates.lean"
+    probe.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    env = dict(os.environ)
+    env["LEAN_PATH"] = str(root / "proofs" / ".lake" / "build" / "lib" / "lean")
+    try:
+        result = subprocess.run([str(resolve_lean()), "ProbeTemplates.lean"],
+                                cwd=str(root / "proofs"),
+                                capture_output=True, text=True, encoding="utf-8",
+                                errors="replace", env=env, timeout=600)
+    finally:
+        probe.unlink(missing_ok=True)
+    out = (result.stdout or "") + (result.stderr or "")
+    return [line.strip() == "true" for line in out.splitlines()
+            if line.strip() in ("true", "false")]
+
+
+def _write_artifact(out_path: Path, lines: list[str]) -> str:
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    text = "\n".join(lines) + "\n"
+    out_path.write_text(text, encoding="utf-8")
+    print(text)
+    return text
+
+
+def run_templates(root: Path) -> int:
+    """Сверка шаблонных правил: Python-зеркало (admit.rs) против живого Lean."""
+    policy_path = root / "lab" / "tools" / "policy.json"
+    out_path = root / "research" / "outputs" / "policy-diff-templates.txt"
+    lines = ["# Сверка политики на шаблонах: Python-зеркало (admit.rs) и живой Lean (Match.policyAllowsG)", ""]
+    if not policy_path.is_file():
+        lines.append(f"policy.json не найден: {policy_path} — сверка не сделана (это N/A, не зелёный)")
+        _write_artifact(out_path, lines)
+        return 2
+    data = json.loads(policy_path.read_text(encoding="utf-8"))
+    rules = data["rules"]
+    for rule in rules:
+        if rule.get("effect") not in ("allow", "deny"):
+            lines.append(f"правило с неизвестным effect: {rule.get('id', rule)} — сверка не сделана (это N/A, не зелёный)")
+            _write_artifact(out_path, lines)
+            return 2
+    # Матрица ресурсов: у живой политики — константа прибора; синтетические
+    # фикстуры self-test несут свою матрицу в ключе diff_resources (фикстура
+    # меньше, ручные значения посчитаны для неё; живой policy.json ключа не
+    # имеет и не меняется).
+    resources = data.get("diff_resources") or TEMPLATE_RESOURCES
+    if not isinstance(resources, list) or not resources or not all(
+            isinstance(r, str) for r in resources):
+        lines.append("diff_resources обязателен как непустой список строк — сверка не сделана (это N/A, не зелёный)")
+        _write_artifact(out_path, lines)
+        return 2
+    exact = len(exact_rules(rules))
+    pairs = template_pairs(rules)
+    qs = [(tool, action, resource) for (tool, action) in pairs
+          for resource in resources]
+    lines.append(f"правил: {len(rules)} (точных {exact}, шаблонных/дополнений {len(rules) - exact})")
+    lines.append(f"пар (tool, action): {len(pairs)}; ресурсов: {len(resources)}; запросов: {len(qs)}")
+    lines.append("")
+
+    if resolve_lean() is None:
+        lines.append(f"Lean недоступен: {lean_bin()} — сверка не сделана (это N/A, не зелёный)")
+        _write_artifact(out_path, lines)
+        return 2
+
+    values = lean_eval_templates(root, rules, qs)
+    if len(values) != len(qs):
+        lines.append(f"Lean вернул {len(values)} значений вместо {len(qs)} — сверка не сделана (это N/A, не зелёный)")
+        _write_artifact(out_path, lines)
+        return 2
+
+    lines.append("| инструмент | действие | ресурс | Python | Lean | совпало |")
+    lines.append("|---|---|---|---|---|---|")
+    same = 0
+    for (tool, action, resource), lean_value in zip(qs, values):
+        py_value = policy_allows(rules, tool, action, resource)
+        match = py_value == lean_value
+        same += 1 if match else 0
+        lines.append(f"| {tool} | {action} | {resource} | {py_value} | {lean_value} | {'да' if match else 'НЕТ'} |")
+
+    lines += [
+        "",
+        f"совпало: {same} из {len(qs)}",
+        "",
+        "# Что это доказывает: на фиксированной матрице пар (tool, action) x ресурсов",
+        "# Python-зеркало (дословный перенос policy_allows/resource_matches из",
+        "# core-rs/src/admit.rs) и живой Lean-оракул Match.policyAllowsG (полная",
+        "# политика, шаблоны **/*/! и implied) дают одинаковый вердикт.",
+        "",
+        "# Что это НЕ доказывает: это конечная матрица (mechanical check), не",
+        "# доказательство равенства функций; соответствие Rust-кода Lean-модели",
+        "# остаётся за этой матрицей, Rust-тестами и check_policy_parity.py",
+        "# (граница C-0303/C-0277); расхождение означало бы разрыв сверки, его",
+        "# отсутствие на матрице — не свойство всех запросов.",
+    ]
+    _write_artifact(out_path, lines)
+    return 0 if same == len(qs) else 1
+
+
+# ---- --self-test: песочница со stub-lean, значения вычислены ВРУЧНУЮ ----
+
+FIXTURE_RULES = [
+    {"tool": "read", "action": "read", "resource": "file:/mnt/**", "effect": "allow"},
+    {"tool": "read", "action": "write", "resource": "file:/mnt/**", "effect": "deny"},
+    {"tool": "read", "action": "read", "resource": "file:!/mnt/fixtures/**", "effect": "deny"},
+    {"tool": "net", "action": "net", "resource": "net:10.0.2.2:8790", "effect": "allow"},
+]
+FIXTURE_RESOURCES = [
+    "file:/mnt/a.md",
+    "file:/mnt/fixtures/a.md",
+    "file:/mnt/x/y.md",
+    "net:10.0.2.2:8790",
+    "net:1.1.1.1:53",
+    "file:/etc/passwd",
+]
+# Ручной расчёт по семантике admit.rs (3 пары x 6 ресурсов = 18).
+# ВАЖНО: deny-правило фикстуры — file:!/mnt/fixtures/** (дополнение ВНЕ
+# fixtures), поэтому read/read разрешён ТОЛЬКО внутри /mnt/fixtures:
+# /mnt/a.md и /mnt/x/y.md подпадают под запрет (deny бьёт allow), внутри
+# fixtures — разрешён, net-ресурсы и /etc/passwd не названы — отказ.
+# read/write: deny file:/mnt/** на всех file-ресурсах; net не назван — отказ.
+# net/net: разрешён только адрес моста.
+HAND_EXPECTED = [
+    False, True, False, False, False, False,  # read/read
+    False, False, False, False, False, False,  # read/write
+    False, False, False, True, False, False,   # net/net
+]
+
+
+def _fixture_sandbox(base: Path) -> Path:
+    root = base / "tree"
+    (root / "lab" / "tools").mkdir(parents=True, exist_ok=True)
+    (root / "lab" / "tools" / "policy.json").write_text(
+        json.dumps({"rules": FIXTURE_RULES,
+                    "diff_resources": FIXTURE_RESOURCES}, ensure_ascii=False),
+        encoding="utf-8")
+    (root / "proofs").mkdir(exist_ok=True)
+    (root / "research" / "outputs").mkdir(parents=True, exist_ok=True)
+    return root
+
+
+def _stub_lean(bindir: Path, values: list[bool]) -> None:
+    """Stub-оракул: печатает заданные значения построчно, аргументы игнорирует."""
+    bindir.mkdir(parents=True, exist_ok=True)
+    body = "#!/bin/sh\n" + "".join(
+        ("echo true\n" if v else "echo false\n") for v in values)
+    stub = bindir / "lean"
+    stub.write_text(body, encoding="utf-8")
+    os.chmod(stub, 0o755)
+
+
+def _run_stub_case(base: Path, stub_values: list[bool] | None,
+                  no_lean: bool = False) -> tuple[int, str]:
+    root = _fixture_sandbox(base)
+    env = dict(os.environ)
+    if no_lean:
+        empty = base / "nolean-bin"
+        empty.mkdir(exist_ok=True)
+        env["HERNESS_LEAN_BIN"] = str(empty)
+    else:
+        stubdir = base / "stub-bin"
+        _stub_lean(stubdir, stub_values if stub_values is not None else HAND_EXPECTED)
+        env["HERNESS_LEAN_BIN"] = str(stubdir)
+    proc = subprocess.run(
+        [sys.executable, str(Path(__file__).resolve()), "--templates", str(root)],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        env=env, timeout=180)
+    return proc.returncode, (proc.stdout or "") + (proc.stderr or "")
+
+
+def self_test() -> int:
+    checks: list[tuple[bool, str]] = []
+    with tempfile.TemporaryDirectory(prefix="policy-diff-templates-") as base0:
+        base = Path(base0)
+        rc, out = _run_stub_case(base / "c1", HAND_EXPECTED)
+        checks.append((rc == 0 and "совпало: 18 из 18" in out,
+                       f"зелёный контракт: rc=0, совпало 18/18 (rc={rc})"))
+        _, out2 = _run_stub_case(base / "c2", HAND_EXPECTED)
+        checks.append((out == out2, "детерминизм: повтор байт-в-байт"))
+        rcf, outf = _run_stub_case(base / "c3", [not HAND_EXPECTED[0]] + HAND_EXPECTED[1:])
+        checks.append((rcf == 1 and "НЕТ" in outf,
+                       f"переворот значения → rc=1, расхождение опубликовано (rc={rcf})"))
+        rcc, outc = _run_stub_case(base / "c4", HAND_EXPECTED[:-1])
+        checks.append((rcc == 2,
+                       f"неверное число значений (17 вместо 18) → rc=2 (rc={rcc})"))
+        rcn, outn = _run_stub_case(base / "c5", None, no_lean=True)
+        checks.append((rcn == 2 and "N/A, не зелёный" in outn,
+                       f"lean отсутствует → rc=2, честный N/A (rc={rcn})"))
+    failed = sum(0 if ok else 1 for ok, _ in checks)
+    for ok, message in checks:
+        print(f"[{'ok' if ok else 'FAIL'}] {message}")
+    print(f"проверок: {len(checks)}; провалов: {failed}")
+    return 1 if failed else 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] == "--self-test":
+        return self_test()
+    if argv and argv[0] == "--templates":
+        root = Path(argv[1]).resolve() if len(argv) > 1 and argv[1] else ROOT
+        return run_templates(root)
+
     data = json.loads(POLICY.read_text(encoding="utf-8"))
     rules = data["rules"]
     qs = queries(rules)
@@ -182,11 +471,10 @@ def main() -> int:
         "# Что это доказывает: на точных (литеральных) правилах обе реализации дают одно",
         "# и то же на конечном множестве запросов.",
         "",
-        "# Что это НЕ доказывает и почему: Lean-модель сравнивает ресурс точно и не умеет",
-        "# `**`, `*` или `!`. Поэтому шаблонные правила сюда не входят, и это не доказательство",
-        "# равенства функций. Шаблоны и дополнения проверяются Rust-тестами и",
-        "# `bin/check_policy_parity.py`; теоремы Lean доказывают свойства логики",
-        "# (запрет сильнее разрешения, нет неявных разрешений).",
+        "# Шаблонные правила (`**`, `*`, `!`) и implied-правила сверяются отдельным",
+        "# режимом `--templates` (E-0151) живым Lean-оракулом Match.policyAllowsG",
+        "# (E-0150) на полной политике; свойства логики (запрет сильнее разрешения,",
+        "# нет неявных разрешений) доказаны теоремами MT1–MT4 в proofs/Proofs/Match.lean.",
     ]
     text = "\n".join(lines) + "\n"
     OUT.write_text(text, encoding="utf-8")
