@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/POLICY-DIFF-TEMPLATES-R1-CLOSURE.txt",
+ "claim": "C-0431",
+ "experiment": "E-0151",
+ "commit": "a38e93728b89e966b1fbba7d5d7637e0e5678771",
+ "generated_at": "2026-12-08T21:23:45Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.14.4",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0"
+ },
+ "controls": {
+  "claims_total": 425,
+  "prereg_total": 140,
+  "seals_total": 140,
+  "manifest_python": 131,
+  "manifest_rust": 4,
+  "experiments_registered": 151
+ },
+ "record_sha256": "sha256:4ac9a7941ecd0a0b77f069d7b3d2023251c68683e9ad0613a9c70495a7eb72f0"
+}
