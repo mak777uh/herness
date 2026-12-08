@@ -1,0 +1,165 @@
+REFINEMENT-CLOSURE-R1 — ЗАКРЫТИЕ (E-0150, claim C-0429…C-0430)
+
+Срез №48 «Закрытие refinement gap: glob-матчер внутрь Lean-ядра»
+(M, дополнение к №25) из ревью политик 06.12
+(research/AUDIT-EXTERNAL-2026-12-06-PROCESSING.md: matcher (glob)
+вне Lean-ядра теорем Policy.lean, policy_diff 15/18 — 3 расхождения
+как потенциальный обход; три пути: Verus / glob в Lean / дифф-fuzz)
+и задачи №48 TASKS.md (плюс фиксация token_not_in_body из аудита).
+До среза matcher жил только в Rust (core-rs/src/admit.rs) и в
+дословном Python-переносе (bin/policy_diff.py), а Lean-модель Policy
+сравнивала ресурс ТОЧНО: шаблоны `**`, `*`, `!` оставались вне
+ядра теорем. Выбран путь (б) — glob-матчинг в Lean (маленький,
+computable-first по дайджесту CSLib 08.12); Verus (путь а) и
+дифф-fuzz (путь в) — вне среза.
+
+Гипотеза prereg (lab/prereg/REFINEMENT-CLOSURE-R1.json, schema 2,
+seal a659f9c32d8a58021a1496f5288a8469792b6f6ccf8667e823d1d9c0b79b3be5,
+prereg commit 82488b2, CI 48090089745 success): glob-матчер
+переносим в Lean как вычислимые функции (сегменты-строки, beq/decEq,
+Char-списки для схемы и разбиения) с теоремами MT1 glob_match_refl
+(точное совпадение — частный случай матчера: refinement-связь, новая
+модель обобщает старую, ничего не теряя), MT2 deny_beats_allow_glob,
+MT3 no_allow_means_denied_glob, MT4 empty_policy_denies_glob (перенос
+трёх теорем Policy на шаблоны); 14 decide-примеров на реальных
+шаблонах политики вычисляются ядром; rename token_not_in_body →
+respond_body_eq согласован в Bridge.lean и bin/bridge_lean.py;
+детерминированное зеркало 6×12 с публикацией доли отсеянного;
+мутанты exact/bypass/implicit/empty ловятся; пятый Lean-негатив НЕ
+добавляется (инвариант цикла 37). Опровергается, если теоремы не
+собираются, ядро не вычисляет decide-примеры, зеркало
+недетерминировано, мутант проходит проверку, пятый негатив нужен.
+
+ЧТО СДЕЛАНО
+
+1. Lean proofs/Proofs/Match.lean (namespace Match, import
+   Proofs.Policy; шапка по прецеденту ChainInstances.lean — import
+   первой строкой, без module-ключевого слова, имена Policy только
+   с префиксом пространства): splitSchemeC/splitSegments/dropPrefix
+   на List Char, segmentsOf через String.ofList, hasDotSegments,
+   globMatch (`**` — любой хвост, `*` — ровно один непустой сегмент,
+   иначе литерал), matchesPathC (отрицание `!`), resourceMatches
+   (схемы не смешиваются), ruleMatchesG/hasAllowG/hasDenyG/
+   policyAllowsG; теоремы MT1–MT4; 14 decide-примеров; Proofs.lean
+   += import Proofs.Match — модуль в агрегате.
+2. Rename token_not_in_body → respond_body_eq в
+   proofs/Proofs/Bridge.lean и bin/bridge_lean.py (MODEL_SOURCE +
+   theorems): имя обещает ровно равенство из утверждения теоремы;
+   body_preserved не тронут; старый evidence
+   research/outputs/bridge-lean.txt не переписывался (append-only).
+3. Прибор bin/match_gate.py fail-closed: --check (маркеры MT1–MT4 и
+   импорт, sorry, rename-гварды, ровно 4 негативных файла,
+   lakefile defaultTargets); --runs детерминированное зеркало
+   фиксированной матрицы 6 шаблонов × 12 ресурсов (законы MT1
+   10/10, MT2 14/14, MT3 4/4, MT4 12/12; отсеяно 58/72 — мера
+   фильтрации публикуется, не только успех); --self-test 11 кейсов
+   (2 позитивных + 4 мутанта exact/bypass/implicit/empty + 5
+   fail-closed; отсеяно 9/11 публикуется).
+4. Suite tests/test_match_gate.py 6/6 custom-main; манифест
+   129→130; пины ШЕСТНАДЦАТИ suite №38/№39/№40/№41/№42/№43/№44/№46/
+   №47.1/№47.2/№47.3/№58/№59/№60/№65/№66 синхронно (GR-13,
+   STALE_129=0).
+
+ЧЕСТНО
+
+Прогон: self-test 11/11 rc=0; --check rc=0 (rename-гварды зелёные);
+--runs rc=0 детерминированно (повтор байт-в-байт, отсеяно 58/72
+публикуется); lake build агрегата rc=0 (Match в агрегате);
+lean_ci_negative --check rc=0 и --run rc=0 РЕАЛЬНЫЙ WSL rc2 (lake из
+/root/.elan): агрегат с Match собран, 4/4 негатива (Proofs.Negative,
+Proofs.BridgeNegative, Proofs.PartBridgeNegative,
+Proofs.CompositionNegative) отвергнуты — контур цикла 37 жив;
+suite №48 6/6; suite №47.3 refuse 6/6; №47.2 three_cell 6/6; №47.1
+compose 6/6 (пин 130 не сломал соседние срезы); suite
+test_bridge_policy.py 10/10 (легализация address_copy: находок
+22/строк 22); манифест 130; prereg check rc=0 (139); RED ровно 0/6
+rc=1 на git-archive baseline 31a3410 + только suite по
+запечатанному прогнозу (артефакт запечатан
+a24d92c77ae46d7ab0d757438ee6e8303d106f05f78c8e4e7b5fe25cd6a46754).
+
+Дефекты (все пойманы проверками, исправлены под НОВЫМИ именами —
+урок цикла 33):
+(1) ТРИ корневых дефекта GREEN в Match.lean (3148: lake build rc=1,
+lean_ci_negative --run rc=1): (a) String.drop в v4.36.0-rc2
+возвращает String.Slice, не String; (b) show без скобок — `&&`
+слабее `=`, decide облепил не тот операнд; (c) ГЛАВНОЕ —
+String.startsWith/splitOn ядром Lean НЕ редуцируются (kernel stuck
+на decide-примерах). Исправлено 3148d (после диагностики 3148b и
+пробника 3148c): разбор строк на List Char (splitSchemeC/
+splitSegments/dropPrefix — ядро вычисляет Char-сравнения напрямую),
+segmentsOf через String.ofList, show-строки MT1 удалены (rw [ih] +
+rfl/simp — цель после if_pos/if_neg уже йота-редуцирована); 14
+decide-примеров остались и вычисляются ядром (beq/decEq на
+литералах и сконструированных строках). Имена теорем MT1–MT4,
+маркеры прибора, suite, манифест, пины — не менялись.
+(2) Candidate 34ae5d0 CI 48095406266 красный — джоба «гейты
+(профиль auto)», гейт «политика моста»: нелегализованная находка
+address_copy bin/match_gate.py|10.0.2.2 (шаблон P4
+net:10.0.2.2:8790 и ресурс R6 фиксированной матрицы законов MT1–MT4
+— зеркало единственного разрешённого политикой net-адреса моста,
+класс находки как у фикстур policy_diff/contract/
+check_policy_parity/test_r8_repros). Локально пропущено батареей:
+гейт «политика моста» гонялся только в CI — урок цикла 41: новые
+.py с адресом моста требуют локального прогона bridge_policy ДО
+push. Легализовано 22-й строкой lab/bridge-policy.jsonl (fail-closed
+в обе стороны: строка соответствует живой находке, находок
+22/строк 22), fix ad02975 CI 48098243281 success — дерево
+кандидата на момент closure = ad02975. Match.lean, прибор, suite,
+манифест тестов, core-rs — НЕ менялись; менялся только учёт копий
+адреса.
+(3) 3149c убит watcher-таймаутом на ПОЛНЫХ гейтах (hs.py gates на
+/mnt/c вне бюджета одного вызова) ПОСЛЕ дописки легализующей
+строки, ДО коммита; повторный запуск ложно вышел по гварду «строка
+в jsonl» — урок цикла 41: гвард идемпотентности обязан проверять
+ЗАВЕРШЁННОЕ состояние (коммит в истории), не промежуточный эффект
+скрипта в дереве. Исправлен 3149d (гвард по коммиту ad02975).
+Полные гейты локально НЕ гоняются (вне бюджета вызова; авторитетно
+их гоняет CI — локально bridge_policy rc=0, suite
+test_bridge_policy.py 10/10).
+
+Прогноз не подгонялся: RED прогнан на финальном suite, совпал с
+запечатанным. Публикация доли отсеянного (58/72 пар матрицы, 9/11
+негатив-кейсов self-test) — мера фильтрации метода рядом с
+успехом, не только успех.
+
+Числа: prereg commit 82488b2 CI 48090089745 success; candidate
+34ae5d0 CI 48095406266 красный (гейт «политика моста», легализовано);
+fix ad02975 CI 48098243281 success; claims 421→423 (C-0429,
+C-0430), verify_claims --fast 389→391/0, seals 223→226 (prereg +
+RED + closure — по механизму счётчика), паспорта 41→42 (check-all
+59→61), манифест 129→130, prereg 138→139, experiments 149→150,
+coverage 423/423 = 1.0, гейты 44/пробы 36 без изменений, core-rs
+байт-в-байт (lab/tools/policy.json тоже).
+
+Вердикт: PASS — срез закрыт: матчер MT1–MT4 в Lean-агрегате
+собран и вычисляется ядром (14 decide-примеров), rename согласован,
+зеркало детерминировано, все 4 мутанта ловятся, RED 0/6 по прогнозу,
+контур цикла 37 жив на дереве с Match, дефекты пойманы проверками и
+исправлены под новыми именами, кандидат (ad02975) зелёный в CI,
+батарея зелёная, все числа сошлись; refinement gap из ревью 06.12
+закрыт путём (б).
+
+ГРАНИЦА
+
+1. Законы MT1–MT4 и матчер проверяются на Lean-модели
+   (сегменты-строки, beq/decEq, Char-списки для схемы/разбиения) —
+   model_checked, НЕ соответствие Rust-кода моделям
+   (C-0303/C-0277); core-rs/src/admit.rs и lab/tools/policy.json
+   не менялись ни на байт.
+2. Расширение bin/policy_diff.py на шаблонные правила (сверка
+   Rust↔Lean-матчера на живой политике) — следующий шаг по №48/№25,
+   НЕ этот срез; Verus (путь а) и дифф-fuzz (путь в) — вне среза.
+3. Теорема замены (A ⊑ C, B ⊑ C ⇒ инварианты сети;
+   simulation/refinement, assume-guarantee) и критерий ацикличности
+   — из №25, вне среза.
+4. Rename token_not_in_body → respond_body_eq — правка ИМЕНИ под
+   утверждение теоремы; сама теорема (равенство тела) не менялась;
+   отсутствие секрета — свойство сигнатуры respond, не теоремы.
+5. Пятый Lean-негатив НЕ добавлялся: инвариант цикла 37 (ровно 4
+   негативных файла) соблюдён; отрицательный контроль среза —
+   Python-мутанты в self-test прибора, не Lean-негатив.
+6. Зеркало --runs — модельная арифметика на фиксированной матрице
+   кейсов, не свойство кода; детерминизм повтором байт-в-байт.
+7. Fail-closed: нет прибора/модуля/маркера/импорта/негатива =
+   красный, НЕ N/A; N/A не PASS; полный CI-PASS не заявляется
+   (residual C-0358); core-rs не менялся ни на байт.
