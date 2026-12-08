@@ -1,18 +1,18 @@
 # Аудит (вычислен, не написан)
 
-утверждений: 411 (дублей 0) · ядро: 17
-покрытие: 1.0 (якорено) · строгое: 0.539 · вердикт: ANCHORED_WEAK
+утверждений: 413 (дублей 0) · ядро: 17
+покрытие: 1.0 (якорено) · строгое: 0.537 · вердикт: ANCHORED_WEAK
 отказов: 87 · гейтов: 44 · проб: 34 · гейтов с контролем: 32
-артефактов: 724 · без ссылок: 483
+артефактов: 729 · без ссылок: 487
 решений в складе: 45
 
 ## FAIL (инварианты)
 - нет
 
 ## WARN (долги, вычисляются каждый запуск)
-- артефактов без ссылок в утверждениях: 483 (ACTIVATION-CLAIM-GUARD-R1-FINAL-REVIEW.txt, ACTIVATION-GUARD-COVERAGE-R1-CLOSURE.verification-record.json, ACTIVATION-GUARD-COVERAGE-R1-FINAL-REVIEW.txt, ADMISSION-R8-2026-11-17.txt, ADMIT-R1-CLOSURE.txt.sha256)
+- артефактов без ссылок в утверждениях: 487 (ACTIVATION-CLAIM-GUARD-R1-FINAL-REVIEW.txt, ACTIVATION-GUARD-COVERAGE-R1-CLOSURE.verification-record.json, ACTIVATION-GUARD-COVERAGE-R1-FINAL-REVIEW.txt, ADMISSION-R8-2026-11-17.txt, ADMIT-R1-CLOSURE.txt.sha256)
 - гейтов с пробой: 32 из 44; без пробы: allowlist, генезис правил, гигиена политики, граф, журналы, замыкание записи, индекс прогонов, области приборов, политика, политика моста, посредник, типизация журнала
-- строгое покрытие < anchored: слабых ожиданий 165, артефактов-описаний 32 (anchored 1.00 ≠ проверяемо; ADR-0058)
+- строгое покрытие < anchored: слабых ожиданий 167, артефактов-описаний 32 (anchored 1.00 ≠ проверяемо; ADR-0058)
 - нет runs/index.json: метрики определяют задачу по имени журнала (план P0.2)
 - следы незавершённости: TODO 1
 
