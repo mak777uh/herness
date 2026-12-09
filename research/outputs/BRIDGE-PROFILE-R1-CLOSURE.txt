@@ -1,0 +1,181 @@
+# BRIDGE-PROFILE-R1 closure-свидетельство (E-0160, №10, волна 0)
+
+Дата: 09.12.2026. Задача №10 (TASKS.md блок C): судить контракты
+объявленного моста ДО прогона — профиль комнаты ∩ allow-множества
+net ∧ netprobe; имя BRIDGE-POLICY-R1 занято E-0117 (прибор
+bin/bridge_policy.py + манифест lab/bridge-policy.jsonl) — срез
+переименован в BRIDGE-PROFILE-R1 (прецедент POLICY-HYGIENE-R1→
+POLICY-CONTRACT-R1 №8; переименование раскрыто в prereg и candidate).
+
+Prereg: lab/prereg/BRIDGE-PROFILE-R1.json, schema 2, запечатан ДО кода в
+commit bce7bb4ffd454a412c53725ee82331334d18316c (CI 48244371055
+completed success, печать seal.py
+cf5775e9a57cdc52a1bdb56b124ffad14dddb7b039e77c2bd18911d8b21557ff),
+baseline a0d15f32c7d3fae34c8232dd6818d5902e3187ad.
+
+RED: итог 1/12 rc=1 по прогнозу prereg (git archive baseline a0d15f3 +
+копия ТОЛЬКО tests/test_bridge_profile_r1.py; артефакт
+research/outputs/BRIDGE-PROFILE-R1-RED.txt запечатан sha256 см.
+research/outputs/BRIDGE-PROFILE-R1-RED.txt.sha256). 11 красных: T2-T11
+мутации контрактов — на baseline функций v2 в приборе нет, suite красит
+по ожидаемым маркерам без traceback; T12 манифест 137 (нужно 138) +
+entry suite в манифесте нет. T1 ЗЕЛЁНЫЙ — регрессия копи-аудита v1
+(E-0117: 22/22 живое дерево rc=0; зелёный и на baseline, и на GREEN —
+раскрыт в prereg, не маскируется под 0/12).
+
+## Состав среза
+
+- bin/bridge_policy.py v2 (внутри СУЩЕСТВУЮЩЕГО гейта «политика моста»
+  hs.py gate_bridge_policy, №56, БЕЗ нового гейта): копи-аудит v1
+  сохранён целиком (KINDS, манифест lab/bridge-policy.jsonl, ранние
+  return, счётчики — 22/22); новые контракты ДО прогона:
+  (a) load_policy_pairs выводит allow-пары net/netprobe из той же
+  политики policy.json (единственный источник, файл байт-в-байт);
+  (b) profile_contract: lab/tools/room-profile-v0.json (schema
+  room-profile-v0, заморожен room_profile_digest provenance — файл
+  не менялся, контракт проходит на нём честно: no-network): комната
+  с сетью ОБЯЗАНА объявлять bridge_host (IPv4; bridge_port опционален,
+  default 8790, int 1..65535) и мост обязан входить в allow-множества
+  ОБЕИХ инструментов — иначе «профиль объявил мост … вне
+  allow-множества … — прогон умрёт молча»; комната без сети мост не
+  объявляет («комната без сети не объявляет мост»); отсутствующий/
+  битый профиль, чужой schema, network не bool — красный fail-closed
+  (N/A ≠ PASS);
+  (c) code_default_contract: fn bridge_config в core-rs/src/loopmod.rs —
+  ровно 1 unwrap_or_else-хост + ровно 1 unwrap_or-порт, пара ∈ allow
+  net; fn tool_netprobe — ровно 1 литерал «IP:PORT» ∈ allow netprobe;
+  0 или >1 совпадений регэкспов — красный fail-closed; иначе «код и
+  политика разошлись»; разбор по телу функции (до первого «\n}»),
+  ровно 1 совпадение (прецедент known_tools E-0158); runtime-цепочка
+  /bridge-host → env HS_BRIDGE_HOST → дефолт кода: при restrict=on
+  хост обязан быть гостевым (guestfwd), расхождение runtime
+  ловится декларацией профиля (комната с сетью обязана объявлять
+  bridge_host);
+  (d) релей core-rs/src/main.rs bridge_host() вне tool-policy (копия
+  легализована E-0117); CLI += --profile; вывод += allow-пары
+  net/netprobe, «профиль комнаты: STATE», «дефолт моста кода: PAIR».
+- tests/test_bridge_profile_r1.py: НОВЫЙ, custom-main, 12 проверок
+  (T1 живое дерево rc=0 — регрессия копи-аудита v1, зелёный и на
+  baseline; T2 маркеры контрактов в ok-строке; T3 объявленный мост вне
+  allow; T4 комната без сети с мостом; T5 комната с сетью без моста;
+  T6 битый профиль; T7 отсутствующий профиль; T8 порт вне allow;
+  T9 удалённый netprobe-allow; T10 дефолт-хост кода вне allow;
+  T11 маркеры «код и политика разошлись»/«обязана объявлять
+  bridge_host»; T12 манифест 138 + entry minimum_checks 12 + jsonl
+  22 строки + адресов моста в файле suite нет — IP собирается из
+  частей PFX+".2"/".15", порт из частей, прецедент E-0158 T9,
+  манифест легализаций не растёт); importlib-загрузка прибора,
+  MOD_OK-гвард; T1/T2 subprocess на живом ROOT, T3-T11 прямые вызовы
+  bridge_contracts на мини-деревьях.
+- tests/test_bridge_policy.py: фикстуры v2 (MINI_POLICY +=
+  netprobe-allow/netprobe-deny-other; MINI_LOOPMOD новый с fn
+  bridge_config/tool_netprobe; MINI_PROFILE network=false; make_root
+  пишет профиль + loopmod.rs; MINI_FINDINGS += core-rs/src/loopmod.rs
+  с адресом из частей → находки 3→4; проверка 1 теперь
+  «соответствие 4:4»); 10 проверок, форматы, entry без изменений —
+  иначе v2 красил бы мини-деревья fail-closed (файл LF как исходный).
+- lab/prereg/BRIDGE-PROFILE-R1.json: schema 2, все поля prereg-контракта.
+- lab/registry.json: E-0160 open → closed (conclusion = путь артефакта
+  research/outputs/BRIDGE-PROFILE-R1-CLOSURE.txt, контракт bin/lab.py:
+  exists обязателен; проза итога в note).
+- lab/assumptions-map.json + docs/ASSUMPTIONS.md: C-0445/C-0446
+  assumption-free → строк 439, assumption_free 396→398, mapped 41 без
+  изменений (урок описки №8), ссылок 58.
+- tests/test-manifest.json: entry test_bridge_profile_r1.py после
+  test_bridge_policy.py, minimum_checks 12; манифест 137 -> 138 Python
+  (+4 Rust).
+- пины 24 существующих suite синхронно 138 (22 шаблонных
+  «count == 137»/«{count}/137» + вне-шаблонные живые:
+  EXPECTED_MANIFEST_PYTHON в tests/test_journal_usage.py, пины
+  closure_probe_r3, пин T9 test_policy_contract_r1 — урок
+  E-0148/E-0155; STALE_137=0; E-0137 в test_uncertainty_taxonomy и
+  исторические тексты не тронуты) + свой (25 на 138).
+
+## Прогоны (батарея, хост WSL)
+
+- разведка ДО запечатания (fast 3342): staged v2 rc=0 с маркерами +
+  копи-аудит 22/22; все 9 мутаций красные с точными маркерами
+  (гостевой хост вне allow, network=false+host, без host, битый
+  профиль, отсутствующий профиль, порт вне allow, удалённый
+  netprobe-allow, дефолт-хост кода вне allow) + объявленный мост
+  зелёный; staged оба suite: новый 12/12 + старый 10/10 на манифесте
+  138; baseline-стейджинг итог 1/12 rc=1 без traceback. Дефектов
+  разведки НЕТ (15/15).
+- код-шаг 3214: прибор rc=0 с маркерами, новый suite 12/12, старый
+  10/10, манифест --check 138 Python + 4 Rust, 4 затронутых suite
+  зелёные (journal_usage, closure_probe_r3, policy_contract_r1,
+  uncertainty_taxonomy), STALE_137=0.
+- RED 3213: итог 1/12 rc=1, артефакт запечатан, seal verify-all 251/0.
+- батарея 3215: прибор rc=0 (allow-пары net: 1, netprobe: 1, профиль
+  комнаты: no-network, дефолт моста кода: 10.0.2.2:8790, копи-аудит
+  22/22), новый suite 12/12 + старый 10/10, 28 suite PASS (22
+  пин-suite на 138 + closure_probe_r3 + policy_contract_r1 +
+  tool_card/gates_w11/policy_canonical/r8_repros), манифест --check
+  138 Python + 4 Rust, prereg 149, verify_claims --fast 405/0, seals
+  251/0, паспорта 75/0, build_registry --check, rule_genesis PASS
+  (правил 23 — policy.json не менялся ни на байт), policy_hygiene
+  PASS (находки не сдвинулись), path_matrix PASS (room-profile-v0.json
+  не менялся), lake-manifest packages: []; замороженные пути не
+  тронуты (policy.json, core-rs, proofs, registry.state.json,
+  room-profile-v0.json, bridge-policy.jsonl).
+- closure-прогоны: assumptions_registry --docs (439) + --check rc=0,
+  suite 12/12 + старый 10/10, verify_claims --fast 407/0, seal
+  verify-all 252/0, паспорта 77/0 (счётчик verification_record
+  check-all считает CLOSURE-строки CLAIMS: срез добавляет обе строки
+  C-0445/C-0446), prereg check 149, манифест --check 138 Python +
+  4 Rust, bridge_policy (гейт) 22/22, gates auto rc=0 ([FAIL] 0 по
+  всему логу), audit инварианты «- нет», W18 информационно.
+
+## Коммиты и CI
+
+- prereg bce7bb4ffd454a412c53725ee82331334d18316c (CI 48244371055
+  completed success);
+- candidate 993f13feccffa7892cced31f1601fe92200fdeae (CI 48247463058
+  completed success; первая проверка NORUN — run ещё не зарегистрирован
+  сразу после push, статус добран fast-полосой 3344);
+- closure — этот коммит (CI добирается fast-полосой).
+
+## Дефекты среза
+
+1. Дефектов скриптов не зафиксировано: разведка (fast 3342) — 15/15
+   с первого прогона; RED 3213, код-шаг 3214, батарея 3215, candidate
+   3216 — все с первого прогона, гварды не срабатывали, перезапусков
+   под новыми номерами не было.
+2. Дефектов разведки нет (уроки №8 учтены до запечатания: адреса
+   моста в suite собираются из частей, тексты маркеров сверены со
+   suite до prereg).
+3. Дрейфов счётчиков нет: паспорта 75/0 в батарее совпали с прогнозом
+   prereg (после closure 77/0 — счётчик verification_record check-all
+   считает CLOSURE-строки CLAIMS, срез добавляет обе строки
+   C-0445/C-0446, оговорка в prereg); mapped 41 без изменений (урок
+   описки №8), assumption_free 396→398 по контракту среза;
+   CI_FIRST=NORUN в candidate — run ещё не зарегистрирован сразу
+   после push, статус добран fast-полосой (не дефект, оговорён).
+
+## Вердикт
+
+Вердикт: PASS (срез закрыт по контракту prereg; границы ниже)
+
+## ГРАНИЦА
+
+1. Гейт судит СТАТИЧЕСКИЕ декларации дерева (профиль комнаты, дефолты
+   кода loopmod.rs, политика policy.json); runtime-поведение на
+   прогоне (/bridge-host, env HS_BRIDGE_HOST/HS_BRIDGE_PORT,
+   guestfwd-канал) держат netns-джобы CI и свои гейты — декларация
+   профиля ловит расхождение только при restrict=on.
+2. Разбор регэкспами (тела fn bridge_config / fn tool_netprobe до
+   первого «\n}», ровно 1 совпадение, fail-closed): определение,
+   спрятанное в макрос или генерацию, парсер не видит — но 0 или >1
+   совпадений красят гейт, молча не проходит.
+3. Релей core-rs/src/main.rs bridge_host() вне домена прибора (копия
+   легализована E-0117); декларативный bridge_host не активирует
+   сеть — комната остаётся network=false.
+4. Полный CI-PASS не заявляется: residual C-0358 (netns non-blocking)
+   остаётся; T1 — регрессия копи-аудита v1, зелёный обязан быть
+   зелёным (граница покрытия, а не свойство).
+
+## Seal
+
+closed 2026-12-09; sidecar .sha256 рядом; паспорт верификации
+BRIDGE-PROFILE-R1-CLOSURE.verification-record.json (claim C-0445,
+experiment E-0160).

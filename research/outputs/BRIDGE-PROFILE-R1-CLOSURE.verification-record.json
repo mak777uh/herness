@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/BRIDGE-PROFILE-R1-CLOSURE.txt",
+ "claim": "C-0445",
+ "experiment": "E-0160",
+ "commit": "993f13feccffa7892cced31f1601fe92200fdeae",
+ "generated_at": "2026-12-09T07:00:10Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.14.4",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0"
+ },
+ "controls": {
+  "claims_total": 439,
+  "prereg_total": 149,
+  "seals_total": 149,
+  "manifest_python": 138,
+  "manifest_rust": 4,
+  "experiments_registered": 160
+ },
+ "record_sha256": "sha256:3b1c80c5427786792436456da46d8444a6d9123478b00f890722c0b57e3a2ba7"
+}
