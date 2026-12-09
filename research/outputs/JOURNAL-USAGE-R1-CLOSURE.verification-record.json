@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/JOURNAL-USAGE-R1-CLOSURE.txt",
+ "claim": "C-0439",
+ "experiment": "E-0155",
+ "commit": "7c54163d93705d1133c2e2ef221cff016045c643",
+ "generated_at": "2026-12-09T03:16:29Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.14.4",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0"
+ },
+ "controls": {
+  "claims_total": 433,
+  "prereg_total": 146,
+  "seals_total": 146,
+  "manifest_python": 135,
+  "manifest_rust": 4,
+  "experiments_registered": 157
+ },
+ "record_sha256": "sha256:d22cc6528ba5769b74c6fac51688498062eb8d0f8fb81c8f71011d6edac44998"
+}

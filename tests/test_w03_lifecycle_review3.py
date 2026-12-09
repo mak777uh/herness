@@ -291,6 +291,28 @@ def _():
     # accept.py не менялся с R5: accept_hash остаётся из successor5 выше;
     # неизменность accept.py проверяет baseline_sha256 этого correction ниже.
     for name, expected in successor6_correction["baseline_sha256"].items():
+        if name == "core-rs/src/loopmod.rs":
+            continue  # loopmod.rs авторизован новым successor R7 (E-0157) ниже
+        actual = repo_digest.repo_file_digest(ROOT / name)
+        assert actual == expected, (name, expected, actual)
+
+    # E-0157 разрешает successor только для core-rs/src/loopmod.rs и только из
+    # sealed E-0156 (JOURNAL-USAGE-R1-BASELINE). Исторический loopmod successor
+    # R6 (E-0131) заменён; accept.py successor R5 (E-0128) продолжает действовать
+    # без изменений (hash R5 перепринят в baseline_sha256 R7 и проверяется ниже).
+    successor7_correction_path = ROOT / "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R7.json"
+    successor7_correction = json.loads(successor7_correction_path.read_text(encoding="utf-8"))
+    successor7_path = ROOT / successor7_correction["authorized_successor"]["prereg"]
+    sealed, message = method_seal.verify(successor7_path)
+    assert sealed, message
+    sealed, message = method_seal.verify(successor7_correction_path)
+    assert sealed, message
+    successor7 = json.loads(successor7_path.read_text(encoding="utf-8"))
+    loopmod_hash = successor7["baseline_sha256"]["core-rs/src/loopmod.rs"]
+    assert loopmod_hash == successor7_correction["authorized_successor"]["sha256"]
+    # accept.py не менялся с R5: accept_hash остаётся из successor5 выше;
+    # неизменность accept.py и carrier E-0156 проверяет baseline_sha256 ниже.
+    for name, expected in successor7_correction["baseline_sha256"].items():
         actual = repo_digest.repo_file_digest(ROOT / name)
         assert actual == expected, (name, expected, actual)
 

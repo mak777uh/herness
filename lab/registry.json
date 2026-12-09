@@ -1633,8 +1633,30 @@
    "title": "JOURNAL-USAGE-R1 (№9, S, блок C, волна 0): числа структурой, не прозой — типизированная usage-запись {\"step\":N,\"spent\":X} в журнале прогона + resume fail-closed (битый JSON → Err «resume refused», не молчаливый 0 — молчаливый 0 удваивал бюджет; шаги без usage → Err) + механика подписи кадра owner-ключом ownersig.rs (ed25519 без новых зависимостей; ключ не создаётся — №32 blocked, NC-019 остаётся) + suite tests/test_journal_usage.py 7 (RED 2/7), манифест 134→135, пины 21 suite синхронно + свой (22), без нового гейта (№56)",
    "hypothesis": "Бюджет продолжения восстанавливается парсингом русской прозы (split(\"потрачено \") в if let без else — смена формулировки → молчаливый 0 → удвоение бюджета), единственный носитель — проза записи step; подписи кадра owner-ключом нет даже как механики. Гипотеза: usage JSON рядом с прозой (проза — контракт accept.py, F-MONEY-2) + типизированное fail-closed чтение resume + no-op в порядке журнала + ownersig (sign/verify кадра, подмена/чужой ключ → false) дают числа структурой; тест-дефект: переименованная проза → тот же spent. RED ровно 2/7 rc=1 по прогнозу на git-archive baseline c9757b9 (зелёные: регресс-контроль полного lib и типизация журнала — их зелёность ДО правки и есть предмет). N/A ≠ PASS; №56; lake-manifest packages: [] байт-в-байт; proofs/ не трогаются.",
    "prereg": "lab/prereg/JOURNAL-USAGE-R1.json",
-   "status": "open",
-   "updated": "2026-12-09"
+   "status": "closed",
+   "updated": "2026-12-09",
+   "note": "Закрыт 09.12.2026: prereg sealed ДО кода (commit 8008150, CI 48214449892 success), RED ровно 2/7 rc=1 по прогнозу на git-archive baseline c9757b9 (артефакт запечатан f86819897497858c5f8419a04e78adf5110562b9f7f24b8f4fa689830d97c5b6), GREEN: suite 7/7, filtered journal_usage_r1 5/5 + ownersig_r1 3/3, полный lib 234 passed 0 failed, 21 пин-suite PASS (пины 135, STALE_134=0, PINS_135=22), gates auto GATES_RC=0 ([FAIL] по всему логу 0; гейт «граф» поймал смену дерева core-rs на 3192 — рэтчет callgraph регенерирован прибором 3193: PASS 7 корней 0 нарушений, файлов 14->15, функций 278->280, рёбер 551->550), observability: словарь decode_event 13->14, карта получила строку usage (4 колонки машинно разрешимы), пин suite 13/13->14/14, suite 6/6, bridge_policy 22/22, candidate 7c54163 CI 48218568594 FAILURE — процессный дефект среза: successor-авторизация loopmod.rs (W03 Review3 R09 / W18 пины) не была подготовлена в candidate-батче, поймана CI (W03 8/9, W18 11/14) ДО closure и закрыта carrier E-0156 + successor R7 E-0157 + пины W18 в fix-коммите до closure. ДЕФЕКТЫ пойманы ДО candidate и опубликованы честно: (1) процессная ошибка порядка — правки кода до prereg-коммита, гвард 3180 ABORT «посторонние изменения», фикс git stash push -u (3308) -> prereg-коммит 3181 -> stash pop (3309), 3180 ушёл в .rejected watcher-а, перезапуск под новым именем; (2) писатель: serde_json::json! сортировал ключи usage-записи алфавитом ({\"spent\":..,\"step\":..}) — фикс ручного байт-в-байт детерминированного формата (батарея 3190 красная, 3189 зелёный после фикса); (3) writer-тест требовал статус done при quarantined read (S13: инструменты в unit-контуре неисполнимы) — переработан по прецеденту unanchored, статус misquoted зафиксирован честно; сознательная смена старого теста events 8->9 раскрыта в candidate. ДРЕЙФ ПРОГНОЗА prereg опубликован честно (прецедент E-0152/E-0154): прогноз «verify_claims 397->399» писался по числам до закрытия №80; живые числа: 399/0 до closure (совпадает с записью E-0154), 401/0 после; seals 240/0 -> 241/0; паспорта 69/0 -> 71/0 (прогноз с оговоркой дедупа CLOSURE-строк CLAIMS). Манифест 134->135 (entry между test_journal_chain и test_kernel_profile), пины 21 существующих suite синхронно + свой (22), claims 431->433 (C-0439, C-0440 — обе assumption-free), карта: mapped 41 / assumption-free 392 / строк 433 / ссылок 58, docs/ASSUMPTIONS.md регенерирован (433), prereg 144, experiments 155, coverage 433/433 = 1.0, гейты 44/пробы 36 без изменений (№56), lab/journal-typed.jsonl и lab/tools/policy.json не меняются, lake-manifest packages: [] байт-в-байт, ничего не скачано. Остаточные границы — ГРАНИЦА closure-артефакта.",
+   "conclusion": "research/outputs/JOURNAL-USAGE-R1-CLOSURE.txt"
+  },
+  {
+   "id": "E-0156",
+   "title": "JOURNAL-USAGE-R1-BASELINE: sealed hash-carrier для разрешённого изменения core-rs/src/loopmod.rs (E-0155 JOURNAL-USAGE-R1)",
+   "hypothesis": "Отдельный sealed hash-carrier prereg с baseline_sha256 по фактическим SHA-256 checkout-байтов даст W03 Review3 R09 точку successor-сверки R7, сохранив исходный sealed baseline и R6 нетронутыми (по прецеденту E-0130).",
+   "prereg": "lab/prereg/JOURNAL-USAGE-R1-BASELINE.json",
+   "status": "closed",
+   "updated": "2026-12-09",
+   "note": "Закрыт 09.12.2026 вместе с fix-батчем E-0155: carrier запечатан 642e0462…, loopmod.rs checkout d19ff2f…; процессный дефект (carrier не запечатан до candidate) раскрыт в predecessor и пойман CI 48218568594 (failure) ДО closure.",
+   "conclusion": "research/outputs/JOURNAL-USAGE-R1-CLOSURE.txt"
+  },
+  {
+   "id": "E-0157",
+   "title": "W03-REVIEW3-SUCCESSOR-BASELINE-R7: sealed successor для разрешённого изменения core-rs/src/loopmod.rs",
+   "hypothesis": "R09, читающий sealed E-0157 successor для loopmod.rs по образцу E-0091/E-0112/E-0122/E-0125/E-0128/E-0131, сохранит 9/9 controls: прежние protected artifacts по исходному baseline, loopmod.rs — по sealed carrier hash E-0156, bin/accept.py — по действующему R5 (E-0128), чей hash не менялся.",
+   "prereg": "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R7.json",
+   "status": "closed",
+   "updated": "2026-12-09",
+   "note": "Закрыт 09.12.2026 вместе с fix-батчем E-0155: R7 9/9 (review3 suite зелёный), W18 14/14 на новом HEAD (checkout 264658 байт / 4836 CRLF / d19ff2f…, blob 259822 байт / c9e84fc…), accept.py по R5 не менялся.",
+   "conclusion": "research/outputs/JOURNAL-USAGE-R1-CLOSURE.txt"
   }
  ]
 }

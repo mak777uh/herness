@@ -1,0 +1,61 @@
+{
+ "id": "E-0156",
+ "title": "JOURNAL-USAGE-R1-BASELINE: sealed hash-carrier для разрешённого изменения core-rs/src/loopmod.rs (E-0155 JOURNAL-USAGE-R1)",
+ "date": "2026-12-09",
+ "baseline_commit": "7c54163d93705d1133c2e2ef221cff016045c643",
+ "baseline_head": "7c54163d93705d1133c2e2ef221cff016045c643",
+ "status": "open",
+ "schema": 2,
+ "question": "Как зафиксировать разрешённый новый baseline core-rs/src/loopmod.rs после E-0155 JOURNAL-USAGE-R1 (писатель кладёт типизированную usage-запись {\"step\":N,\"spent\":S} сразу за прозаической step-записью; resume_state читает расход ТОЛЬКО из типизированной записи fail-closed; prose-парсер удалён; decode_event знает \"usage\"; 5 тестов journal_usage_r1_*), не переписывая sealed W03-LIFECYCLE-R1-REVIEW3 baseline_sha256 и действующий successor R6 (E-0131)?",
+ "hypothesis": "Отдельный sealed hash-carrier prereg с baseline_sha256 по фактическим SHA-256 checkout-байтов даст W03 Review3 R09 точку successor-сверки R7, сохранив исходный sealed baseline и R6 нетронутыми (по прецеденту E-0121/E-0122/E-0124/E-0127/E-0128/E-0130/E-0131).",
+ "criterion": "PASS только если SHA-256 байтов core-rs/src/loopmod.rs в checkout равен d19ff2ff30f64ca09fbc2e154c907e578d6d7af1d90943b3903df35a3e5948fe, sealed W03 prereg/correction файлы (включая carrier E-0130 и R6) не изменены и не перепечатаны, production-семантика инструментов не ослаблена (тексты отказов неизменны), а W03 Review3 остаётся 9/9 после successor R7 (E-0157). Любое расхождение хеша, печати или числа controls означает RED.",
+ "arms": [
+  "candidate 7c54163: W03 R09 даёт 8/9 и W18 11/14 — фактический loopmod.rs d19ff2f… отличается от действующего successor R6 63ead29… (E-0131); поймано CI 48218568594 (failure) ДО closure",
+  "fix: sealed carrier E-0156 несёт разрешённый hash; successor-correction E-0157 авторизует ровно core-rs/src/loopmod.rs; W18 пины обновлены на новый утверждённый HEAD",
+  "real integration: W03 Review3 9/9 Windows/POSIX, W18 14/14 на новом HEAD, seal verify-all, gates auto, suite tests/test_journal_usage.py 7/7"
+ ],
+ "sensitivity": "Разрешён ровно один successor — core-rs/src/loopmod.rs (изменён срезом E-0155 JOURNAL-USAGE-R1). Все остальные protected artifacts (W03 prereg/correction файлы, bin/accept.py из R5, вектор) обязаны совпадать с действующим baseline. Подмена hash, изменение другого protected file или снижение числа controls = RED.",
+ "unit_of_analysis": "один protected artifact (core-rs/src/loopmod.rs) после авторизованного изменения E-0155 JOURNAL-USAGE-R1",
+ "primary_metric": "W03 Review3 controls=9, failures=0; loopmod.rs sha256=d19ff2f…5948fe; source_prereg_changed=0; threshold_changed=0",
+ "test": "python tests/test_w03_lifecycle_review3.py; python tests/test_w18_clean_clone.py; python bin/seal.py verify-all; python bin/hs.py gates --profile auto",
+ "stopping_rule": "Не переписывать и не перепечатывать sealed W03-LIFECYCLE-R1-REVIEW3*, W03-REVIEW3-SUCCESSOR-BASELINE-R1*/R2*/R3*/R4*/R5*/R6*, ADMIT-R1-BASELINE* и их sidecar; не расширять successor allowlist; не ослаблять checks. При любом расхождении hash/seal/9-9/W18 остановить closure как RED.",
+ "predecessor": "E-0155 JOURNAL-USAGE-R1 изменил core-rs/src/loopmod.rs: типизированная usage-запись за прозаической step-записью (проза — контракт accept.py F-MONEY-2, сохранена ДОСЛОВНО), resume fail-closed (шаги без usage → Err), decode_event знает \"usage\", 5 тестов journal_usage_r1_*, ownersig.rs новый (вне successor: не protected). Candidate 7c54163 закоммичен и запушен БЕЗ successor-авторизации — процессный дефект среза, пойман CI 48218568594 (W03 8/9, W18 11/14) ДО closure; фикс — этот carrier + correction E-0157 + пины W18, опубликовано честно в closure E-0155.",
+ "refs_search": {
+  "command": "python bin/hs.py refs search «W03 successor baseline loopmod.rs authorized change journal usage»",
+  "result": "NOT PROVIDED",
+  "exit_code": 2,
+  "detail": "справочника нет: refs sync (пусто ≠ успех)"
+ },
+ "baseline_sha256": {
+  "core-rs/src/loopmod.rs": "d19ff2ff30f64ca09fbc2e154c907e578d6d7af1d90943b3903df35a3e5948fe"
+ },
+ "baseline_red": {
+  "date": "2026-12-09",
+  "status": "RED",
+  "run": "CI candidate 48218568594 failure на 7c54163: W03 R09 8/9 (loopmod.rs фактический d19ff2f… ≠ действующий successor R6 63ead29… E-0131), W18 11/14 (checkout CRLF pin и Git blob pin не совпадают) — successor-авторизация не была подготовлена в candidate-батче"
+ },
+ "known_limits": [
+  "Хэш покрывает committed-состояние 7c54163; carrier запечатан ПОСЛЕ candidate-коммита (процессный дефект порядка, раскрыт в predecessor), любое дальнейшее изменение loopmod.rs до closure требует пересчёта и перепечатки carrier",
+  "Carrier не закрывает эксперимент и не меняет W03 criteria; он только фиксирует разрешённый baseline",
+  "Полный CI-PASS не заявляется (residual C-0358)"
+ ],
+ "implementation_scope": [
+  "lab/prereg/JOURNAL-USAGE-R1-BASELINE.json: этот carrier",
+  "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R7.json: successor-correction, ссылающийся на carrier",
+  "lab/registry.json: записи E-0156/E-0157",
+  "tests/test_w03_lifecycle_review3.py: R09 читает R7 successor для loopmod.rs (instrument, авторизован E-0157); accept.py остаётся по R5 (E-0128); loops R1-R6 пропускают loopmod.rs",
+  "tests/test_w18_clean_clone.py: константы checkout/blob обновлены на новый утверждённый HEAD"
+ ],
+ "success_criteria": {
+  "focused": "test_w03_lifecycle_review3.py 9/9 на Windows и POSIX",
+  "cascade": "test_w18_clean_clone.py 14/14 на новом HEAD",
+  "seals": "seal verify-all без проблем",
+  "regressions": "gates auto без новых проблем; suite tests/test_journal_usage.py 7/7"
+ },
+ "negative_controls": [
+  "изменение loopmod.rs после печати этого carrier ломает сверку (hash mismatch → RED)",
+  "изменение любого другого protected artifact не покрыто successor и остаётся RED",
+  "подмена authorized_successor.sha256 противоречит carrier E-0156 baseline_sha256 → assert",
+  "снятие/повреждение sidecar → method_seal.verify fail"
+ ]
+}
