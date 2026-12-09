@@ -1,0 +1,27 @@
+# INTERCHANGE-R1 RED-свидетельство (E-0162, №74, блок М планов 08.12, T4 = теорема замены, волна 2)
+Дата: 2026-12-09 16:18:08
+Baseline: 2e85f3871a00fa33e5d504c75bf72e5d28a1ab4c (git archive, копия ТОЛЬКО tests/test_interchange_r1.py)
+Prereg: E-0162, запечатан в 20343ccf701aa37ff4981b7be05a13423996a9e8 ДО кода (печать 67259e2d68e411fb37b0a0f1a3ca18592600279ec311a24fff3721cca2159f20).
+Прогноз prereg: итог 0/6 rc=1 — ровно 6 красных, зелёных нет (прецедент E-0139/E-0146/№73):
+  T1 живое --check: прибора bin/interchange.py на baseline не существует —
+     exists-гвард красит честно, не исключением;
+  T2 мини-дерево без Interchangeability.lean: прибора нет — красный fail-closed;
+  T3 агрегат без import Proofs.Interchangeability: прибора нет — красный (сирота
+     check_lean_imports на baseline не видит Proofs.Interchangeability);
+  T4 различающий шаг при ожидании ok: прибора нет — красный, «не воспроизводит»
+     не печатается;
+  T5 детектор напрямую: importlib-загрузка невозможна — MOD_OK-гвард
+     красит отсутствием модуля без traceback;
+  T6 манифест baseline: 139 python-entries (не 140), entry
+     test_interchange_r1.py отсутствует.
+
+## Прогон suite на baseline (полный вывод)
+[FAIL] T1 живое --check: прибора bin/interchange.py нет (baseline)
+[FAIL] T2 Interchangeability.lean отсутствует → красный: прибора нет (baseline)
+[FAIL] T3 агрегат без импорта → красный: прибора нет (baseline)
+[FAIL] T4 различающий шаг при ожидании ok → красный: прибора нет (baseline)
+[FAIL] T5 детектор напрямую: модуль прибора не загружается (baseline — прибора нет)
+[FAIL] T6 манифест (140 Python) + entry + статика прибора: python-entries 139 ≠ 140; нет entry test_interchange_r1.py; entry не сразу после test_norms_priority_r1.py; прибора нет (baseline)
+итог: 0/6
+
+## Вердикт: RED итог 0/6 rc=1 по прогнозу prereg — срез не писал зелёного о baseline (на baseline нет ни прибора, ни модели, ни entry — все 6 проверок красные честно).

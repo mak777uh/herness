@@ -1,0 +1,123 @@
+{
+ "schema": "interchange-examples/1",
+ "examples": [
+  {
+   "name": "ok-reindex",
+   "a": {
+    "states": ["x0", "x1", "x2"],
+    "start": "x0",
+    "edges": [
+     {"src": "x0", "label": "read", "dst": "x1"},
+     {"src": "x1", "label": "write", "dst": "x2"}
+    ]
+   },
+   "b": {
+    "states": ["y0", "y1", "y2"],
+    "start": "y0",
+    "edges": [
+     {"src": "y0", "label": "read", "dst": "y1"},
+     {"src": "y1", "label": "write", "dst": "y2"}
+    ]
+   },
+   "expect": {"verdict": "ok"}
+  },
+  {
+   "name": "ok-chain",
+   "a": {
+    "states": ["c0", "c1", "c2", "c3"],
+    "start": "c0",
+    "edges": [
+     {"src": "c0", "label": "read", "dst": "c1"},
+     {"src": "c1", "label": "write", "dst": "c2"},
+     {"src": "c2", "label": "done", "dst": "c3"}
+    ]
+   },
+   "b": {
+    "states": ["d0", "d1", "d2", "d3"],
+    "start": "d0",
+    "edges": [
+     {"src": "d0", "label": "read", "dst": "d1"},
+     {"src": "d1", "label": "write", "dst": "d2"},
+     {"src": "d2", "label": "done", "dst": "d3"}
+    ]
+   },
+   "expect": {"verdict": "ok"}
+  },
+  {
+   "name": "refuse-differ-one-step",
+   "a": {
+    "states": ["a0", "a1", "a2"],
+    "start": "a0",
+    "edges": [
+     {"src": "a0", "label": "read", "dst": "a1"},
+     {"src": "a1", "label": "write", "dst": "a2"}
+    ]
+   },
+   "b": {
+    "states": ["b0", "b1", "b2"],
+    "start": "b0",
+    "edges": [
+     {"src": "b0", "label": "read", "dst": "b1"},
+     {"src": "b1", "label": "drop", "dst": "b2"}
+    ]
+   },
+   "expect": {"verdict": "refuse", "reason_contains": "различающий шаг"}
+  },
+  {
+   "name": "refuse-nondet",
+   "a": {
+    "states": ["x0", "x1", "x2"],
+    "start": "x0",
+    "edges": [
+     {"src": "x0", "label": "go", "dst": "x1"},
+     {"src": "x0", "label": "go", "dst": "x2"}
+    ]
+   },
+   "b": {
+    "states": ["y0", "y1"],
+    "start": "y0",
+    "edges": [
+     {"src": "y0", "label": "go", "dst": "y1"}
+    ]
+   },
+   "expect": {"verdict": "refuse", "reason_contains": "не детерминирована"}
+  },
+  {
+   "name": "refuse-broken",
+   "a": {
+    "states": ["x0", "x1"],
+    "start": "x-nope",
+    "edges": [
+     {"src": "x0", "label": "go", "dst": "x1"}
+    ]
+   },
+   "b": {
+    "states": ["y0", "y1"],
+    "start": "y0",
+    "edges": [
+     {"src": "y0", "label": "go", "dst": "y1"}
+    ]
+   },
+   "expect": {"verdict": "refuse", "reason_contains": "битая ячейка"}
+  },
+  {
+   "name": "refuse-ghost-branch",
+   "a": {
+    "states": ["x0", "x1", "x-ghost"],
+    "start": "x0",
+    "edges": [
+     {"src": "x0", "label": "go", "dst": "x1"},
+     {"src": "x-ghost", "label": "boo", "dst": "x1"}
+    ]
+   },
+   "b": {
+    "states": ["y0", "y1"],
+    "start": "y0",
+    "edges": [
+     {"src": "y0", "label": "go", "dst": "y1"}
+    ]
+   },
+   "expect": {"verdict": "refuse", "reason_contains": "недостижим"}
+  }
+ ]
+}

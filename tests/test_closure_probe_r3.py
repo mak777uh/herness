@@ -159,7 +159,7 @@ def main() -> int:
           and "read_to_string" in out,
           f"T8 F6 transitive: rc={rc}, ожидалось 1 net/запрещает чтение/read_to_string")
 
-    # T9: манифест 139 с этим suite (minimum_checks 9); прибор без сети;
+    # T9: манифест 140 с этим suite (minimum_checks 9); прибор без сети;
     #     WRITE_MARKERS байт-в-байт (контракт E-0118); адресов моста нет.
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     entry = next((e for e in manifest["python"]
@@ -171,7 +171,7 @@ def main() -> int:
     bridge_prefix = "10.0.2" + "."
     write_markers_line = ('WRITE_MARKERS = ("File::create", "OpenOptions", '
                           '"fs::write", "write_all", "create_dir")')
-    check(len(manifest["python"]) == 139
+    check(len(manifest["python"]) == 140
           and entry is not None and entry.get("minimum_checks") == 9
           and "import socket" not in probe_src and "socket." not in probe_src
           and "urllib" not in probe_src and "requests" not in probe_src
@@ -179,7 +179,7 @@ def main() -> int:
           and write_markers_line in probe_src
           and bridge_prefix not in probe_src and bridge_prefix not in suite_src,
           f"T9 manifest/statics: python={len(manifest['python'])} "
-          f"(ожидалось 139), entry={entry is not None}")
+          f"(ожидалось 140), entry={entry is not None}")
 
     failed = [name for ok, name in RESULTS if not ok]
     for ok, name in RESULTS:

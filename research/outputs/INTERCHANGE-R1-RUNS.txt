@@ -1,0 +1,32 @@
+# INTERCHANGE-R1 RUNS-свидетельство (E-0162, №74, блок М планов 08.12, T4 = теорема замены, волна 2)
+Дата: 2026-12-09 16:32:36
+Baseline: 2e85f3871a00fa33e5d504c75bf72e5d28a1ab4c; prereg-коммит: 20343ccf701aa37ff4981b7be05a13423996a9e8
+Prereg: E-0162, запечатан ДО кода (lab/prereg/INTERCHANGE-R1.json, печать 67259e2d68e411fb37b0a0f1a3ca18592600279ec311a24fff3721cca2159f20).
+Дисциплина Lean-срезов блока М (PROBE=45,0): пик RSS на Lean-файл /usr/bin/time -v,
+порог 900 МБ — не влезает, план пересобирается, не продавливается;
+лейны строго последовательно; никаких Mathlib-загрузок; packages: [] инвариант;
+systemd-run MemoryMax=1500M: только если systemd в WSL — иначе N/A с причиной
+(N/A ≠ PASS, фиксируется причиной, не зелёным).
+systemd в WSL: НЕТ (N/A): systemd-run вне прибора, прибор измеряет фактический пик RSS /usr/bin/time -v
+
+## Полный вывод python3 bin/interchange.py --runs (живое дерево)
+# INTERCHANGE-R1: --runs (живая сборка + ресурсная дисциплина блока М)
+
+## Статика: OK
+MemAvailable: 7277 МБ (порог 2048 МБ): ок
+Диск /mnt/c: свободно 12.2 ГБ (порог 2 ГБ): ок
+Вердикт: PASS (тяжёлый лейн разрешён)
+## lake build Proofs.Interchangeability: rc=0
+   Build completed successfully (5 jobs).
+## Пик RSS: 110 МБ (порог 900 МБ): ок
+## Аксиомы теорем среза (допустимо только propext/Classical.choice/Quot.sound)
+- Interchange.ic1_interchange: Classical.choice, Quot.sound, propext
+- Interchange.ic2_bisim_traceEq: Classical.choice, Quot.sound, propext
+- Interchange.ic3_negative: Classical.choice, Quot.sound, propext
+- Interchange.interchangeability: Classical.choice, Quot.sound, propext
+- Interchange.sim_preserves_trace_safety: Classical.choice, Quot.sound, propext
+- Interchange.acyclic_priority_singleton: Classical.choice, Quot.sound, propext
+## Детектор примеров: 6 — OK (статикой выше)
+итог: --runs OK (сборка + RSS + аксиомы + детектор)
+
+## Вердикт: PASS — --runs зелёный на живом дереве (сборка + пик RSS в пороге + аксиомы только propext/Classical.choice/Quot.sound + детектор примеров).
