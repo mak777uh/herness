@@ -1,0 +1,174 @@
+# POLICY-CONTRACT-R1 closure-свидетельство (E-0159, №8, волна 0)
+
+Дата: 09.12.2026. Задача №8 («гигиена политики», TASKS.md блок C): имя
+POLICY-HYGIENE-R1 занято E-0115 (прибор bin/policy_hygiene.py + манифест
+lab/policy-hygiene.jsonl) — срез переименован в POLICY-CONTRACT-R1
+(прецедент JOURNAL-TYPED-R1→JOURNAL-USAGE-R1; переименование раскрыто в
+prereg и candidate).
+
+Prereg: lab/prereg/POLICY-CONTRACT-R1.json, schema 2, запечатан ДО кода в
+commit f0913e265f0dfa68096aaea018460a24ddd2a6b7 (CI 48232330917 completed
+success), baseline be2778dbfdb78d3c36d73d64455a3129c76a49c5.
+
+RED: итог 1/9 rc=1 по прогнозу prereg (git archive baseline be2778db +
+копия ТОЛЬКО tests/test_policy_contract_r1.py; артефакт
+research/outputs/POLICY-CONTRACT-R1-RED.txt запечатан
+c0d810222be4a18dc33c5cb6fbaee52b3ea61b22972de76fee1e4a68adefeac6).
+8 красных: T1 нет конвергенции «контракт Rust=Lean=JSON» в ok-строке,
+T2-T5 маркеры контракта v1 не пишет (rc=1 только от digest-побочных:
+genesis policy_digest, provenance карточки), T6/T7 rc=0 — мутации
+admit.rs/Policy.lean никем не проверялись, T9 манифест 136/контракта
+нет/магическое число в приборе. T8 ЗЕЛЁНЫЙ — регрессия обязательных
+запретов (REQUIRED_DENIES v1 ловит и обязан ловить; зелёный и на
+baseline, и на GREEN — раскрыто в prereg, не маскируется под 0/9).
+
+## Состав среза
+
+- bin/check_policy_parity.py v2 (замена v1 внутри гейта «политика»):
+  магическое число «правил ровно 23» удалено — вместо него
+  содержательные границы known_tools_problems: правило обязано
+  ссылаться на инструмент из KNOWN_TOOLS (разбор loopmod.rs регэкспом
+  KNOWN_TOOLS_RE, ровно 1 совпадение, fail-closed) и каждый инструмент
+  KNOWN_TOOLS обязан быть покрыт хотя бы одним правилом (живое дерево
+  8/8); счётчик печатается производным в ok-строке с конвергенцией
+  «контракт Rust=Lean=JSON» (бывший хардкод «23 правила» в main()
+  заменён f-строкой от len(rules));
+  contract_problems (E-0159): поля каждого правила и ключи верхнего
+  уровня policy.json ⊆ контракта (новое поле без записи = дрейф,
+  красный с именем поля), struct Rule admit.rs == effective
+  (RUST_RULE_RE/RUST_FIELD_RE, ровно 1 совпадение, fail-closed),
+  structure Rule Policy.lean == effective (LEAN_RULE_RE/LEAN_FIELD_RE,
+  ровно 1), delegation == [] (движок и модель его не читают, контракт
+  объявляет non-effective); контракт нечитаем/битый — красный, не
+  молчание; REQUIRED_DENIES, таблицы allows, фикстуры, provenance,
+  registry_state — без изменений; hs.py не тронут (интерфейс --check
+  сохранён, гейт «политика» без изменений в реестре гейтов).
+- lab/tools/policy-contract.json: НОВЫЙ, schema
+  «herness-policy-contract-v1», отдельный незамороженный файл
+  (policy.json побайтово заморожен genesis policy_digest события 0 —
+  изменение байта ломает computed_state; прецедент path-semantics.json
+  E-0123): effective [tool,action,resource,effect],
+  metadata [id,subject,level,why,implied], toplevel_effective [rules],
+  toplevel_metadata [principle,version],
+  toplevel_non_effective [delegation], delegation_effect
+  «non-effective», why с раскрытой причиной.
+- tests/test_policy_contract_r1.py: НОВЫЙ, custom-main, 9 проверок
+  (T1 живое дерево rc=0/производный счётчик/конвергенция; T2
+  необъявленное поле — дрейф; T3 неизвестный инструмент; T4
+  непокрытый инструмент; T5 delegation != []; T6 лишнее поле struct
+  Rule admit.rs; T7 изменённая structure Rule Policy.lean; T8
+  удалённый обязательный запрет — регрессия, зелёный на baseline;
+  T9 манифест 137 + статика: «len(rules) != 23» и «!= 23» в приборе
+  нет, контракт schema/delegation_effect/effective на месте, адресов
+  моста в suite нет — префикс /24-семейства собирается из частей,
+  удаление запрета в T8 по startswith("net:!")). make_root условно
+  копирует контракт: на baseline его нет — RED честный по подстрокам,
+  без traceback.
+- tests/test-manifest.json: entry после test_policy_canonical.py,
+  minimum_checks 9; манифест 136 -> 137 Python (+4 Rust).
+- пины 23 существующих suite синхронно 137 (22 шаблонных
+  «count == 136»/«{count}/136» + вне-шаблонные живые:
+  EXPECTED_MANIFEST_PYTHON в tests/test_journal_usage.py и
+  собственный пин len==136 в suite r3 — урок E-0148/E-0155, grep
+  всех живых «136»; STALE_136=0; E-0131 и исторические тексты не
+  тронуты) + свой (24 на 137).
+
+## Прогоны (батарея, хост WSL)
+
+- разведка ДО запечатания (fast 3331/3332/3333): v2 на чистом дереве
+  rc=0; 7 мутаций красные с точными маркерами; staged suite 9/9 на
+  манифесте 137; baseline-стейджинг итог 1/9 rc=1 без traceback.
+- код-шаг 3204: suite 9/9, манифест --check 137 Python + 4 Rust,
+  гейт rc=0 с конвергенцией, 5 затронутых suite зелёные (test_tool_card
+  27/0, test_gates_w11 16/0, test_bridge_policy 10/10,
+  test_policy_canonical 15/0, test_r8_repros 18/0), STALE_136=0.
+- RED 3205: итог 1/9 rc=1, артефакт запечатан, seals 248/0.
+- батарея 3206: гейт rc=0 (производный счётчик, конвергенция), suite
+  9/9, suite r3 9/9 на пине 137, 27 suite PASS (22 пин-suite + 5
+  затронутых), prereg 148, verify_claims --fast 403/0, seals 248/0,
+  паспорта 73/0, bridge_policy 22/22, build_registry --check,
+  rule_genesis PASS (правил 23 — policy.json не менялся),
+  policy_hygiene PASS (находки не сдвинулись), path_matrix PASS,
+  lake-manifest packages: [].
+- closure-прогоны: assumptions_registry --docs (437) + --check rc=0,
+  suite 9/9, verify_claims --fast 405/0, seal verify-all 249/0,
+  паспорта 75/0 (счётчик verification_record check-all считает
+  CLOSURE-строки CLAIMS: срез добавляет обе строки C-0443/C-0444),
+  prereg check 148, манифест --check 137 Python +
+  4 Rust, bridge_policy 22/22, gates auto rc=0 ([FAIL] 0 по всему
+  логу), audit инварианты «- нет», W18 информационно.
+
+## Коммиты и CI
+
+- prereg f0913e265f0dfa68096aaea018460a24ddd2a6b7 (CI 48232330917
+  completed success);
+- candidate b76344a480f8611dad305c74147f8e2d056c01a2 (CI 48238638049
+  completed success);
+- closure — этот коммит (CI добирается fast-полосой).
+
+## Дефекты среза
+
+1. jq-переформатирование lab/registry.json: серверный jq (без
+   --indent) при добавлении записи E-0159 ДО prereg-коммита удвоил
+   отступы всего файла — откачено внутри prereg-скрипта 3203 (git
+   checkout -- + аккуратный append python json indent=1, хвостовой
+   перевод строки сохранён); diff prereg-коммита содержит только
+   новую запись E-0159, формат файла не изменён.
+2. Дефекты разведки (до запечатания, fast 3331/3332/3333): литерал
+   «len(rules) != 23» в докстринге v2 красил честное дерево статикой
+   T9; текст сообщения неизвестного инструмента («нет в KNOWN_TOOLS»)
+   разошёлся с ожиданием suite («не входит в KNOWN_TOOLS») — оба
+   устранены до prereg, prereg запечатан над исправленным драфтом.
+3. Описка счёта в тексте prereg: «mapped 41→43» — фактически mapped
+   41 (без изменений): C-0443/C-0444 assumption-free по контракту
+   среза, идут в assumption_free 394→396. Прогноз был опиской,
+   честное число опубликовано здесь и в commit message closure.
+4. Дрейф паспортов: прогноз prereg 72→73, живой счётчик 73 до
+   closure; после closure 75/0 — счётчик (verification_record
+   check-all) считает CLOSURE-строки CLAIMS после cutover, срез
+   добавляет обе строки C-0443/C-0444 (прецедент E-0152/E-0154/
+   E-0155, оговорка в prereg; живое число опубликовано).
+5. staging 3208: двойные CR в closure-артефакте (исходник staging уже
+   CRLF, sed s/$/\r/ добавил второй) и CRLF-концы двух новых строк
+   CLAIMS.md — оба исправлены до seal/коммита (артефакт пересобран
+   tr -d '\r' | sed, строки нормализованы в LF; файл был чистым LF);
+   проверка check_artifacts в staging упала по конструкции (паспорт
+   строится только в closure) — гвард остановил скрипт без коммита.
+6. conclusion-как-текст: в staging-версии записи E-0159 поле
+   conclusion было заполнено прозой итога вместо пути файла вывода —
+   verify_claims (C-0084, «файла вывода нет») поймал ДО коммита,
+   closure 3209 ABORT exit 2 на гварде прогонов; conclusion =
+   research/outputs/POLICY-CONTRACT-R1-CLOSURE.txt (контракт bin/lab.py:
+   closed-эксперимент обязан иметь файл вывода), проза итога живёт в
+   note записи и здесь; перезапуск под новым номером 3210.
+
+## Вердикт
+
+Вердикт: PASS (срез закрыт по контракту prereg; границы ниже)
+
+## ГРАНИЦА
+
+1. Контракт сверяет РЕГЭКСП-разбор источников (struct Rule в
+   admit.rs, structure Rule в Policy.lean, KNOWN_TOOLS в loopmod.rs;
+   требование ровно 1 совпадения, fail-closed): определение,
+   спрятанное в макрос или генерацию, парсер не видит — но 0 или >1
+   совпадений красят гейт, молча не проходит.
+2. Контракт объявляет, но не меняет policy.json (заморожен genesis
+   policy_digest события 0): новое поле правила в policy.json
+   остаётся красным дрейфом до записи в policy-contract.json;
+   расширение effective (новое действующее поле) — отдельный срез:
+   движок, модель и контракт обязаны сдвинуться синхронно.
+3. Магическое число убрано из прибора; исторические тексты
+   реконструкции (bin/hs.py:1994, bin/path_matrix.py:121) не
+   переписаны — «23 правила» там остаётся историей, счётчик v2
+   производный.
+4. T8 — регрессия обязательных запретов: REQUIRED_DENIES без
+   изменений, зелёный и на baseline; покрытие KNOWN_TOOLS 8/8 на
+   живом дереве: следующий инструмент без правила политики покраснеет
+   (граница, а не свойство).
+
+## Seal
+
+closed 2026-12-09; sidecar .sha256 рядом; паспорт верификации
+POLICY-CONTRACT-R1-CLOSURE.verification-record.json (claim C-0443,
+experiment E-0159).

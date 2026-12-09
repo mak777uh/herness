@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/POLICY-CONTRACT-R1-CLOSURE.txt",
+ "claim": "C-0443",
+ "experiment": "E-0159",
+ "commit": "b76344a480f8611dad305c74147f8e2d056c01a2",
+ "generated_at": "2026-12-09T05:58:49Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.14.4",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0"
+ },
+ "controls": {
+  "claims_total": 437,
+  "prereg_total": 148,
+  "seals_total": 148,
+  "manifest_python": 137,
+  "manifest_rust": 4,
+  "experiments_registered": 159
+ },
+ "record_sha256": "sha256:be5db727b89b3b81971210b0839e39c2d4a3396560523c5e18e00f677c4aaf2e"
+}
