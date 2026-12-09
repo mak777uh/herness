@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/NORM-PRIORITY-R1-CLOSURE.txt",
+ "claim": "C-0447",
+ "experiment": "E-0161",
+ "commit": "96a90c4101ced14d403e971e38b071a53f48c95d",
+ "generated_at": "2026-12-09T11:52:13Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.14.4",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0"
+ },
+ "controls": {
+  "claims_total": 441,
+  "prereg_total": 150,
+  "seals_total": 150,
+  "manifest_python": 139,
+  "manifest_rust": 4,
+  "experiments_registered": 161
+ },
+ "record_sha256": "sha256:14e26cb70c39cda3bf2d952f69a6fabeaa98a7ed55a3529a55ec56e5564b4235"
+}
