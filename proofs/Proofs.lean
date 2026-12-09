@@ -7,3 +7,4 @@ import Proofs.Compose
 import Proofs.ThreeCell
 import Proofs.Refuse
 import Proofs.Match
+import Proofs.Norms

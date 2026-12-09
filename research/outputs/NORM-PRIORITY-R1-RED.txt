@@ -1,0 +1,27 @@
+# NORM-PRIORITY-R1 RED-свидетельство (E-0161, №73, блок М планов 08.12, T3, волна 2)
+Дата: 2026-12-09 14:30:24
+Baseline: bf437215308386532f50fb4e15839347b257f31a (git archive, копия ТОЛЬКО tests/test_norms_priority_r1.py)
+Prereg: E-0161, запечатан в 4973661b8abd55393fd8a71f65a0f149d4261ab3 ДО кода.
+Прогноз prereg: итог 0/6 rc=1 — ровно 6 красных, зелёных нет (прецедент E-0139/E-0146):
+  T1 живое --check: прибора bin/norms_priority.py на baseline не существует —
+     exists-гвард красит честно, не исключением;
+  T2 мини-дерево без Norms.lean: прибора нет — красный fail-closed;
+  T3 агрегат без import Proofs.Norms: прибора нет — красный (сирота
+     check_lean_imports на baseline не видит Proofs.Norms);
+  T4 дубликат id при ожидании ok: прибора нет — красный «дубликат»
+     не печатается;
+  T5 детектор напрямую: importlib-загрузка невозможна — MOD_OK-гвард
+     красит отсутствием модуля без traceback;
+  T6 манифест baseline: 138 python-entries (не 139), entry
+     test_norms_priority_r1.py отсутствует.
+
+## Прогон suite на baseline (полный вывод)
+[FAIL] T1 живое --check: прибора bin/norms_priority.py нет (baseline)
+[FAIL] T2 Norms.lean отсутствует → красный: прибора нет (baseline)
+[FAIL] T3 агрегат без импорта → красный: прибора нет (baseline)
+[FAIL] T4 дубликат id в примере → красный: прибора нет (baseline)
+[FAIL] T5 детектор обязан отказать на цикле: модуль прибора не загружается (baseline — прибора нет)
+[FAIL] T6 манифест 139 + entry + статика прибора: python-entries 138 ≠ 139; нет entry test_norms_priority_r1.py; entry не сразу после test_monitor_selftest.py; прибора нет (baseline)
+итог: 0/6
+
+## Вердикт: RED итог 0/6 rc=1 по прогнозу prereg — срез не писал зелёного о baseline (на baseline нет ни прибора, ни модели, ни entry — все 6 проверок красные честно).

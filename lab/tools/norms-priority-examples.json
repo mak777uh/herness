@@ -1,0 +1,60 @@
+{
+ "schema": "norms-priority-examples/1",
+ "slice": "NORM-PRIORITY-R1",
+ "experiment": "E-0161",
+ "note": "Двойная реализация семантики (суть среза): базы cycle3/delCycle3 совпадают с decide-примерами proofs/Proofs/Norms.lean (Norms.cycle3, Norms.delCycle3) поле-в-поле; детектор обязан отказать на циклах/ничьих/дубликатах id (fail-closed, N/A != PASS).",
+ "examples": [
+  {
+   "name": "acyclic-two",
+   "base": [
+    {"id": "n-1", "applies": true, "higher": ["n-2"], "delegates": []},
+    {"id": "n-2", "applies": true, "higher": [], "delegates": []}
+   ],
+   "expect": {"verdict": "ok", "winners": ["n-1"]}
+  },
+  {
+   "name": "acyclic-chain3-transitive",
+   "base": [
+    {"id": "n-a", "applies": true, "higher": ["n-b", "n-c"], "delegates": []},
+    {"id": "n-b", "applies": true, "higher": ["n-c"], "delegates": []},
+    {"id": "n-c", "applies": true, "higher": [], "delegates": []}
+   ],
+   "expect": {"verdict": "ok", "winners": ["n-a"]}
+  },
+  {
+   "name": "cycle3",
+   "base": [
+    {"id": "n-a", "applies": true, "higher": ["n-b"], "delegates": []},
+    {"id": "n-b", "applies": true, "higher": ["n-c"], "delegates": []},
+    {"id": "n-c", "applies": true, "higher": ["n-a"], "delegates": []}
+   ],
+   "expect": {"verdict": "refuse", "reason_contains": "цикл"}
+  },
+  {
+   "name": "delCycle3-translated",
+   "base": [
+    {"id": "d-a", "applies": true, "higher": [], "delegates": ["d-b"]},
+    {"id": "d-b", "applies": true, "higher": [], "delegates": ["d-c"]},
+    {"id": "d-c", "applies": true, "higher": [], "delegates": ["d-a"]}
+   ],
+   "translate": true,
+   "expect": {"verdict": "refuse", "reason_contains": "цикл"}
+  },
+  {
+   "name": "tie-undeclared-pair",
+   "base": [
+    {"id": "n-x", "applies": true, "higher": [], "delegates": []},
+    {"id": "n-y", "applies": true, "higher": [], "delegates": []}
+   ],
+   "expect": {"verdict": "refuse", "reason_contains": "ничья"}
+  },
+  {
+   "name": "duplicate-id",
+   "base": [
+    {"id": "n-dup", "applies": true, "higher": [], "delegates": []},
+    {"id": "n-dup", "applies": true, "higher": [], "delegates": []}
+   ],
+   "expect": {"verdict": "refuse", "reason_contains": "дубликат"}
+  }
+ ]
+}
