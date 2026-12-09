@@ -1,0 +1,17 @@
+# ASSUMPTIONS-REGISTRY-R1 RED-свидетельство (E-0153, №78, волна 0)
+Дата: 2026-12-09 03:01:36
+Baseline: 45a1deff58d7ac93106e33368ef8a9406499ece7 (git archive, копия ТОЛЬКО tests/test_assumptions_registry.py)
+Прогноз prereg (запечатан ДО кода, seal sidecar рядом с prereg): ровно 0/6 rc=1 —
+все шесть красные отсутствием инструментации среза: прибора нет, реестра
+допущений нет, карты нет, docs нет, suite в манифесте отсутствует (132).
+
+## Полный вывод прогона
+[FAIL] прибор bin/assumptions_registry.py существует (fail-closed)
+[FAIL] живой --check rc=0: допущений 6; строк ? (>= 427); mapped x + assumption-free y == строк; docs сверка ок (rc=2)
+[FAIL] песочница: фикстуры прибора доступны (ModuleNotFoundError: No module named 'bin.assumptions_registry')
+[FAIL] docs/N/A-контроль: фикстуры прибора доступны (ModuleNotFoundError: No module named 'bin.assumptions_registry')
+[FAIL] статика: области J-01 объявлены (False); сетевых вызовов 0 (0); сид 6 записей A-0001..A-0006 по порядку (False)
+[FAIL] манифест: test_assumptions_registry.py custom-main minimum_checks 6, Python 132/133
+проверок: 6; провалов: 6
+
+Вердикт: RED подтверждён (0/6, rc=1)

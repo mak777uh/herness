@@ -1,0 +1,8 @@
+# assumptions-registry-live — живой прогон прибора E-0153 (№78, волна 0)
+Дата: 2026-12-09 02:54:02; HEAD 3c1d1a7
+## python3 bin/assumptions_registry.py --check (прогон 1, rc=0)
+допущений: 6; строк: 427; mapped: 40; assumption-free: 387; ссылок: 57; docs: сверка ок
+Вердикт: PASS (реестр под контрактом; границы — docs/ASSUMPTIONS.md)
+## прогон 2 — байт-в-байт с прогоном 1 (cmp)
+## docs/ASSUMPTIONS.md сгенерирован --docs и сверен --check;
+## артефакт не запечатывается (как live E-0151/E-0152); запечатаны RED и closure.

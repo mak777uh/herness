@@ -806,6 +806,12 @@
    "path": "tests/test_resource_guard.py",
    "runner": "custom-main",
    "minimum_checks": 8
+  },
+  {
+   "id": "test_assumptions_registry.py",
+   "path": "tests/test_assumptions_registry.py",
+   "runner": "custom-main",
+   "minimum_checks": 6
   }
  ],
  "rust": [
