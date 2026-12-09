@@ -1,0 +1,17 @@
+# KERNEL-PROFILE-R1 RED-свидетельство (E-0154, №80, волна 0)
+Дата: 2026-12-09 04:54:25
+Baseline: cfc36025bd10ecbc7e9849c433468fec53019400 (git archive, копия ТОЛЬКО tests/test_kernel_profile.py)
+Прогноз prereg (запечатан ДО кода, seal sidecar рядом с prereg): ровно 0/6 rc=1 —
+все шесть красные отсутствием инструментации среза: прибора нет, профиля
+ядра нет, docs/KERNEL-SWAP.md нет, suite в манифесте отсутствует (133).
+
+## Полный вывод прогона
+[FAIL] прибор bin/kernel_profile_probe.py существует (fail-closed)
+[FAIL] живой --check rc=0: syscall ?; источников ?; стен ?; конфигов ?; матрица «?»; docs сверка ок (rc=2)
+[FAIL] песочница: фикстуры прибора доступны (ModuleNotFoundError: No module named 'bin.kernel_profile_probe')
+[FAIL] docs/N/A-контроль: фикстуры прибора доступны (ModuleNotFoundError: No module named 'bin.kernel_profile_probe')
+[FAIL] статика: области J-01 объявлены (False); сетевых импортов 0 (0; имя «socket» в приборе — данные алфавита, не импорт); сид: 20 syscall-имён сортированы (False); флаги 4 по порядку (False)
+[FAIL] манифест: test_kernel_profile.py custom-main minimum_checks 6, Python 133/134
+проверок: 6; провалов: 6
+
+Вердикт: RED подтверждён (0/6, rc=1)

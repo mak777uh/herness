@@ -323,6 +323,12 @@
    "minimum_checks": 1
   },
   {
+   "id": "test_kernel_profile.py",
+   "path": "tests/test_kernel_profile.py",
+   "runner": "custom-main",
+   "minimum_checks": 6
+  },
+  {
    "id": "test_lean_imports.py",
    "path": "tests/test_lean_imports.py",
    "runner": "custom-main",

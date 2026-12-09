@@ -1,0 +1,278 @@
+{
+  "schema": 1,
+  "kernel": "6.18.60 (гость комнаты; hard-серия конфигов)",
+  "reference_config": "config-6.18.60-hardened2",
+  "configs": [
+    "config-6.18.60-hardened",
+    "config-6.18.60-hardened2",
+    "config-6.18.60-minimal",
+    "config-6.18.60-net",
+    "config-6.18.60-rng"
+  ],
+  "syscalls": [
+    {
+      "name": "clock_gettime",
+      "call_sites": [{"loc": "clock.rs:18", "token": "libc::clock_gettime("}],
+      "note": "CLOCK_MONOTONIC — часы цикла комнаты"
+    },
+    {
+      "name": "close",
+      "call_sites": [{"loc": "sandbox.rs:103", "token": "libc::close("}],
+      "note": "закрытие пробного дескриптора сокета"
+    },
+    {
+      "name": "epoll_create1",
+      "call_sites": [{"loc": "main.rs:101", "token": "libc::epoll_create1("}],
+      "note": "проба готовности очереди событий"
+    },
+    {
+      "name": "eventfd",
+      "call_sites": [{"loc": "main.rs:102", "token": "libc::eventfd("}],
+      "note": "проба eventfd"
+    },
+    {
+      "name": "fstat",
+      "call_sites": [{"loc": "head.rs:453", "token": "libc::fstat("}, {"loc": "head.rs:516", "token": "libc::fstat("}],
+      "note": "метаданные открытого файла head-среза"
+    },
+    {
+      "name": "getrandom",
+      "call_sites": [{"loc": "main.rs:86", "token": "libc::getrandom("}],
+      "note": "GRND_NONBLOCK — источник энтропии"
+    },
+    {
+      "name": "landlock_create_ruleset",
+      "call_sites": [
+        {"loc": "main.rs:26", "token": "SYS_LANDLOCK_CREATE_RULESET"},
+        {"loc": "main.rs:30", "token": "libc::syscall("},
+        {"loc": "main.rs:31", "token": "SYS_LANDLOCK_CREATE_RULESET"}
+      ],
+      "note": "ABI-проба Landlock: номер 444 напрямую, VERSION_FLAG"
+    },
+    {
+      "name": "memfd_create",
+      "call_sites": [{"loc": "main.rs:103", "token": "libc::memfd_create("}],
+      "note": "проба memfd"
+    },
+    {
+      "name": "mount",
+      "call_sites": [{"loc": "main.rs:147", "token": "libc::mount("}],
+      "note": "initramfs-цикл: монтирование тома"
+    },
+    {
+      "name": "open",
+      "call_sites": [
+        {"loc": "admit.rs:313", "token": "libc::open("},
+        {"loc": "admit.rs:388", "token": "libc::open("},
+        {"loc": "head.rs:395", "token": "libc::open("}
+      ],
+      "note": "O_DIRECTORY|O_CLOEXEC — открытие корня контура"
+    },
+    {
+      "name": "openat2",
+      "call_sites": [
+        {"loc": "admit.rs:333", "token": "libc::syscall("},
+        {"loc": "admit.rs:334", "token": "libc::SYS_openat2"},
+        {"loc": "admit.rs:411", "token": "libc::syscall("},
+        {"loc": "admit.rs:412", "token": "libc::SYS_openat2"},
+        {"loc": "head.rs:416", "token": "libc::syscall("},
+        {"loc": "head.rs:417", "token": "libc::SYS_openat2"}
+      ],
+      "note": "открытие под RESOLVE_-контуром; прямой syscall c open_how"
+    },
+    {
+      "name": "pipe",
+      "call_sites": [{"loc": "main.rs:70", "token": "libc::pipe("}],
+      "note": "проба pipe"
+    },
+    {
+      "name": "prctl",
+      "call_sites": [
+        {"loc": "sandbox.rs:78", "token": "libc::prctl("},
+        {"loc": "sandbox.rs:81", "token": "libc::prctl("}
+      ],
+      "note": "PR_SET_NO_NEW_PRIVS + PR_SET_SECCOMP: установка BPF-фильтра"
+    },
+    {
+      "name": "socket",
+      "call_sites": [
+        {"loc": "sandbox.rs:52", "token": "libc::SYS_socket"},
+        {"loc": "sandbox.rs:101", "token": "libc::socket("}
+      ],
+      "note": "строка 52 — константа фильтра (что запрещаем); строка 101 — проба фильтра; рабочий сетевой путь TCP не фильтром, а Landlock-правилами"
+    },
+    {
+      "name": "sync",
+      "call_sites": [{"loc": "main.rs:216", "token": "libc::sync("}],
+      "note": "initramfs-цикл: сброс на диск"
+    },
+    {
+      "name": "umount",
+      "call_sites": [{"loc": "main.rs:224", "token": "libc::umount("}],
+      "note": "initramfs-цикл"
+    },
+    {
+      "name": "umount2",
+      "call_sites": [{"loc": "main.rs:232", "token": "libc::umount2("}],
+      "note": "MNT_DETACH — отложенное размонтирование"
+    },
+    {
+      "name": "uname",
+      "call_sites": [{"loc": "main.rs:18", "token": "libc::uname("}],
+      "note": "определение релиза ядра гостя"
+    },
+    {
+      "name": "unshare",
+      "call_sites": [{"loc": "main.rs:43", "token": "libc::unshare("}],
+      "note": "проба namespaces через обёртку unshare_works (CLONE_NEWNS/CLONE_NEWUSER)"
+    },
+    {
+      "name": "write",
+      "call_sites": [{"loc": "admit.rs:427", "token": "libc::write("}],
+      "note": "запись в переданный дескриптор"
+    }
+  ],
+  "openat2_flags": [
+    {"name": "RESOLVE_BENEATH", "sources": ["admit.rs:326", "admit.rs:404", "head.rs:409"]},
+    {"name": "RESOLVE_NO_MAGICLINKS", "sources": ["admit.rs:328", "admit.rs:406", "head.rs:411"]},
+    {"name": "RESOLVE_NO_SYMLINKS", "sources": ["admit.rs:327", "admit.rs:405", "head.rs:410"]},
+    {"name": "RESOLVE_NO_XDEV", "sources": ["admit.rs:329", "admit.rs:407", "head.rs:412"]}
+  ],
+  "namespaces": [
+    {"name": "CLONE_NEWNS", "sources": ["main.rs:1005"], "note": "mount namespace (проба unshare_works)"},
+    {"name": "CLONE_NEWUSER", "sources": ["main.rs:1006"], "note": "user namespace (проба unshare_works)"}
+  ],
+  "socket_filter": {
+    "file": "sandbox.rs",
+    "sources": ["sandbox.rs:52"],
+    "rule": "seccomp-BPF: socket(AF_INET/AF_INET6, SOCK_DGRAM/SOCK_RAW) -> EACCES, прочее -> ALLOW; цель — закрыть UDP-дыру Landlock ABI 7"
+  },
+  "walls": [
+    {"name": "SECURITY_LANDLOCK", "expected": "y"},
+    {"name": "SECCOMP", "expected": "y"},
+    {"name": "CGROUPS", "expected": "y"},
+    {"name": "NAMESPACES", "expected": "y"},
+    {"name": "USER_NS", "expected": "y"},
+    {"name": "STACKPROTECTOR_STRONG", "expected": "y"},
+    {"name": "X86_SMEP", "expected": "y"},
+    {"name": "X86_SMAP", "expected": "y"},
+    {"name": "MITIGATION_PAGE_TABLE_ISOLATION", "expected": "y"},
+    {"name": "STRICT_KERNEL_RWX", "expected": "y"},
+    {"name": "HARDENED_USERCOPY", "expected": "y"},
+    {"name": "FORTIFY_SOURCE", "expected": "y"},
+    {"name": "RANDOMIZE_BASE", "expected": "y"},
+    {"name": "SLAB_FREELIST_RANDOM", "expected": "y"},
+    {"name": "SLAB_FREELIST_HARDENED", "expected": "y"},
+    {"name": "RANDOM_KMALLOC_CACHES", "expected": "y"},
+    {"name": "SHUFFLE_PAGE_ALLOCATOR", "expected": "y"},
+    {"name": "INIT_ON_ALLOC_DEFAULT_ON", "expected": "y"},
+    {"name": "INIT_ON_FREE_DEFAULT_ON", "expected": "y"},
+    {"name": "BUG_ON_DATA_CORRUPTION", "expected": "y"},
+    {"name": "DEBUG_LIST", "expected": "y"},
+    {"name": "STATIC_USERMODEHELPER", "expected": "y"},
+    {"name": "SECURITY_DMESG_RESTRICT", "expected": "y"},
+    {"name": "SECURITY_PERF_EVENTS_RESTRICT", "expected": "y"},
+    {"name": "X86_KERNEL_IBT", "expected": "y"},
+    {"name": "LOCK_DOWN_KERNEL_FORCE_INTEGRITY", "expected": "y"},
+    {"name": "MITIGATION_RETPOLINE", "expected": "y"},
+    {"name": "CPU_MITIGATIONS", "expected": "y"},
+    {"name": "MODULES", "expected": "n"}
+  ],
+  "no_modules": {
+    "option": "MODULES",
+    "expected": "отсутствует в конфиге (= n): модулей нет — меньше поверхности",
+    "check": "ни один конфиг не содержит CONFIG_MODULES=y"
+  },
+  "swap_matrix": [
+    {
+      "mechanism": "openat2 + RESOLVE_-контур пути (admit.rs/head.rs)",
+      "native": "нет",
+      "guest": "да",
+      "replacement": "капабилити-модель seL4 — другой механизм, вне класса профиля; перенос правил требует нового доказательства (№74), не сборки"
+    },
+    {
+      "mechanism": "Landlock (landlock_create_ruleset, ABI-проба main.rs)",
+      "native": "нет",
+      "guest": "да",
+      "replacement": "capability-правила seL4; семантика правил Landlock автоматически не переносится"
+    },
+    {
+      "mechanism": "seccomp-BPF (фильтр socket AF_INET/AF_INET6 DGRAM/RAW)",
+      "native": "нет",
+      "guest": "да",
+      "replacement": "в seL4 нет syscall-интерфейса — фильтровать нечего; изоляция ячеек вместо фильтра"
+    },
+    {
+      "mechanism": "namespaces: CLONE_NEWNS, CLONE_NEWUSER (unshare)",
+      "native": "нет",
+      "guest": "да",
+      "replacement": "адресные пространства seL4 (VAS/ASID) — другая модель"
+    },
+    {
+      "mechanism": "cgroups (лимиты памяти и CPU)",
+      "native": "нет",
+      "guest": "да",
+      "replacement": "бюджеты SchedulingContext/VCPU seL4 — другой интерфейс"
+    },
+    {
+      "mechanism": "POSIX-файловый интерфейс (open/write/fstat/uname)",
+      "native": "нет",
+      "guest": "да",
+      "replacement": "капабилити-IPC seL4; userland переписывается"
+    },
+    {
+      "mechanism": "очередь готовности: epoll/eventfd/pipe/memfd_create",
+      "native": "нет",
+      "guest": "да",
+      "replacement": "асинхронный IPC seL4"
+    },
+    {
+      "mechanism": "initramfs-цикл: mount/umount/umount2/sync",
+      "native": "нет",
+      "guest": "да",
+      "replacement": "загрузка образа ячейки ядром seL4 — другая механика"
+    },
+    {
+      "mechanism": "энтропия getrandom (GRND_NONBLOCK)",
+      "native": "нет",
+      "guest": "да",
+      "replacement": "платформенный источник энтропии через драйвер seL4"
+    },
+    {
+      "mechanism": "prctl: NO_NEW_PRIVS + SECCOMP",
+      "native": "нет",
+      "guest": "да",
+      "replacement": "в seL4 нет UNIX-привилегированной модели — другое понятие прав"
+    },
+    {
+      "mechanism": "часы CLOCK_MONOTONIC (clock_gettime)",
+      "native": "нет",
+      "guest": "да",
+      "replacement": "таймер-драйвер seL4 + пользовательский сервис часов"
+    },
+    {
+      "mechanism": "аппаратные стены: SMEP/SMAP/IBT/retpoline/PTI/CPU-митигации",
+      "native": "да",
+      "guest": "да",
+      "replacement": "не требуется: аппаратура x86, seL4 опирается на те же механизмы"
+    },
+    {
+      "mechanism": "KASLR (RANDOMIZE_BASE)",
+      "native": "нет",
+      "guest": "да",
+      "replacement": "seL4 — фиксированная карта памяти: изоляция доказательством, не скрытием адресов"
+    },
+    {
+      "mechanism": "обнуление памяти INIT_ON_ALLOC/INIT_ON_FREE",
+      "native": "нет",
+      "guest": "да",
+      "replacement": "модель памяти seL4 (Retype/Untype) с доказанным отсутствием утечек между ячейками — proof вместо обнуления"
+    },
+    {
+      "mechanism": "MODULES=n (нет загружаемых модулей ядра)",
+      "native": "да",
+      "guest": "да",
+      "replacement": "не требуется: ядро seL4 — фиксированный образ, модулей тоже нет"
+    }
+  ]
+}
