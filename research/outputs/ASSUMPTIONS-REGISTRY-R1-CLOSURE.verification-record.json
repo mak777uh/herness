@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/ASSUMPTIONS-REGISTRY-R1-CLOSURE.txt",
+ "claim": "C-0435",
+ "experiment": "E-0153",
+ "commit": "9a633f68b418bccbd9e68b8079759eb08fa2cd55",
+ "generated_at": "2026-12-09T00:43:06Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.14.4",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0"
+ },
+ "controls": {
+  "claims_total": 429,
+  "prereg_total": 142,
+  "seals_total": 142,
+  "manifest_python": 133,
+  "manifest_rust": 4,
+  "experiments_registered": 153
+ },
+ "record_sha256": "sha256:9426fd610bd1d7f9dec32c5d1b2d3d248e99831f934e25750c290a32993fee4b"
+}
