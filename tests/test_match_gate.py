@@ -161,7 +161,7 @@ def main() -> int:
     except (json.JSONDecodeError, KeyError, OSError):
         pass
     ok_manifest = (entry is not None and entry.get("runner") == "custom-main"
-                   and entry.get("minimum_checks") == 6 and count == 137)
+                   and entry.get("minimum_checks") == 6 and count == 138)
     agg = AGG.read_text(encoding="utf-8") if AGG.is_file() else ""
     ok_agg = MATCH.is_file() and "import Proofs.Match" in agg
     btext = BRIDGE.read_text(encoding="utf-8") if BRIDGE.is_file() else ""
@@ -171,7 +171,7 @@ def main() -> int:
                  and "token_not_in_body" not in bltext)
     check(ok_manifest and ok_agg and ok_rename,
           f"манифест: test_match_gate.py custom-main minimum_checks 6, "
-          f"Python {count}/137; Match.lean в агрегате ({ok_agg}); "
+          f"Python {count}/138; Match.lean в агрегате ({ok_agg}); "
           f"rename на живом дереве: respond_body_eq, token_not_in_body "
           f"удалён ({ok_rename})")
 

@@ -670,6 +670,12 @@
    "minimum_checks": 10
   },
   {
+   "id": "test_bridge_profile_r1.py",
+   "path": "tests/test_bridge_profile_r1.py",
+   "runner": "custom-main",
+   "minimum_checks": 12
+  },
+  {
    "id": "test_write_closure.py",
    "path": "tests/test_write_closure.py",
    "runner": "custom-main",

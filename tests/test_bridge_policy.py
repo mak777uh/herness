@@ -12,6 +12,19 @@ bin/contract.py, bin/make_initramfs.py, bin/policy_diff.py — фикстуры;
 строка, неизвестный kind, отсутствие манифеста или policy.json — красные;
 полное соответствие, assert-строка и адрес вне семейства — зелёные.
 
+E-0160 BRIDGE-PROFILE-R1 (фикстуры v2): прибор вырос в контракты
+объявленного моста (профиль комнаты + дефолты кода против
+allow-множества), и мини-дерево честно отражает живое: MINI_POLICY несёт
+netprobe-правила (netprobe-allow/netprobe-deny-other), make_root пишет
+профиль комнаты (room-profile-v0, network=false — комната без сети
+мост не объявляет) и core-rs/src/loopmod.rs (fn bridge_config с
+дефолтами моста, fn tool_netprobe с литералом) — новая находка
+address_copy core-rs/src/loopmod.rs|10.0.2.2 легализована строкой MINI.
+Число проверок (10), форматы сообщений и строка манифеста живого дерева
+не меняются: проверка 1 остаётся зелёной (4:4), контракт-секция на
+мини-дереве зелёная (no-network, дефолты в allow), красные проверки
+краснят по своим копи-маркерам, а не по контракту.
+
 Запуск: python tests/test_bridge_policy.py
 Windows и POSIX: без QEMU, сети, сборки. Мутанты — temp-корни с мини-деревом
 (lab/tools/policy.json с net-правилами, production-файлы .py/.rs,
@@ -49,9 +62,13 @@ def run_audit(root: Path) -> tuple[int, str]:
 
 
 # Мини-дерево: политика разрешает единственный адрес моста net:10.0.2.2:8790
-# (allow) и запрещает прочие (net:!10.0.2.2:8790); bin/bridge_client.py держит
+# (allow) и запрещает прочие (net:!10.0.2.2:8790) — netprobe-правила те же
+# (E-0160: allow-пары обоих инструментов); bin/bridge_client.py держит
 # копию адреса (константа BRIDGE) и коммент с restrict-гостем 10.0.2.15;
-# core-rs/src/loop.rs держит копию адреса и assert-строку с ним (исключена).
+# core-rs/src/loop.rs держит копию адреса и assert-строку с ним (исключена);
+# core-rs/src/loopmod.rs держит дефолты моста (fn bridge_config) и литерал
+# tool_netprobe; lab/tools/room-profile-v0.json — комната без сети (мост
+# не объявляет).
 MINI_POLICY = {
     "version": 1,
     "principle": "запрет сильнее разрешения; неявных разрешений нет",
@@ -62,6 +79,12 @@ MINI_POLICY = {
         {"id": "net-deny-other", "tool": "net", "subject": "agent", "action": "net",
          "resource": "net:!10.0.2.2:8790", "effect": "deny", "level": "A",
          "why": "сеть за мостом — отказ", "implied": True},
+        {"id": "netprobe-allow", "tool": "netprobe", "subject": "agent", "action": "net",
+         "resource": "net:10.0.2.2:8790", "effect": "allow", "level": "A",
+         "why": "единственный разрешённый адрес — мост"},
+        {"id": "netprobe-deny-other", "tool": "netprobe", "subject": "agent",
+         "action": "net", "resource": "net:!10.0.2.2:8790", "effect": "deny",
+         "level": "A", "why": "сеть за мостом — отказ", "implied": True},
     ],
 }
 MINI_CLIENT = (
@@ -77,14 +100,38 @@ MINI_LOOP = (
     "}\n"
     'assert!(policy_allows("net", "net", "net:10.0.2.2:8790"));\n'
 )
+MINI_LOOPMOD = (
+    'fn bridge_config() -> (String, u16, String) {\n'
+    '    let host = std::env::var("HS_BRIDGE_HOST")\n'
+    '        .ok()\n'
+    '        .unwrap_or_else(|| "10.0.2.2".to_string());\n'
+    '    let port: u16 = std::env::var("HS_BRIDGE_PORT")\n'
+    '        .ok()\n'
+    '        .and_then(|value| value.parse().ok())\n'
+    '        .unwrap_or(8790);\n'
+    '    (host, port, String::new())\n'
+    "}\n"
+    "\n"
+    'fn tool_netprobe(arg: &str) -> Result<String, String> {\n'
+    '    let address = if arg.trim().is_empty() { "10.0.2.2:8790" } else { arg.trim() };\n'
+    '    Ok(address)\n'
+    "}\n"
+)
+MINI_PROFILE = {
+    "schema": "room-profile-v0",
+    "id": "room:mini",
+    "network": False,
+}
 
-# Находки мини-дерева: копия разрешённого адреса в клиенте и в loop.rs,
-# restrict-гость 10.0.2.15 в клиенте (семейство моста, политикой не разрешён);
+# Находки мини-дерева: копия разрешённого адреса в клиенте, loop.rs и
+# loopmod.rs (дефолты и литерал — копии, легализованы), restrict-гость
+# 10.0.2.15 в клиенте (семейство моста, политикой не разрешён);
 # assert-строка loop.rs исключена из поверхности.
 MINI_FINDINGS = [
     ("address_copy", "bin/bridge_client.py|10.0.2.2"),
     ("address_not_allowed", "bin/bridge_client.py|10.0.2.15"),
     ("address_copy", "core-rs/src/loop.rs|10.0.2.2"),
+    ("address_copy", "core-rs/src/loopmod.rs|10.0.2.2"),
 ]
 
 
@@ -97,8 +144,11 @@ def make_root(manifest_lines: list[str] | None = None, drop_manifest: bool = Fal
     if not drop_policy:
         (tmp / "lab" / "tools" / "policy.json").write_text(
             json.dumps(MINI_POLICY, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    (tmp / "lab" / "tools" / "room-profile-v0.json").write_text(
+        json.dumps(MINI_PROFILE, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     (tmp / "bin" / "bridge_client.py").write_text(MINI_CLIENT, encoding="utf-8")
     (tmp / "core-rs" / "src" / "loop.rs").write_text(MINI_LOOP, encoding="utf-8")
+    (tmp / "core-rs" / "src" / "loopmod.rs").write_text(MINI_LOOPMOD, encoding="utf-8")
     if not drop_manifest:
         lines = manifest_lines if manifest_lines is not None else [entry(kind, key)
                                                                   for kind, key in MINI_FINDINGS]
@@ -113,9 +163,9 @@ def entry(kind: str, key: str) -> str:
 
 
 def main() -> int:
-    # 1. Полное соответствие находок манифесту — зелёное (3:3).
+    # 1. Полное соответствие находок манифесту — зелёное (4:4).
     rc, out = run_audit(make_root())
-    check(rc == 0, f"соответствие 3:3 зелёное (rc={rc})")
+    check(rc == 0, f"соответствие 4:4 зелёное (rc={rc})")
 
     # 2. Нелегализованная копия: строка bridge_client|10.0.2.2 удалена — красная.
     rc, out = run_audit(make_root(manifest_lines=[entry(k, key) for k, key in MINI_FINDINGS

@@ -157,12 +157,12 @@ def main() -> int:
     except (json.JSONDecodeError, KeyError, OSError):
         pass
     ok_manifest = (entry is not None and entry.get("runner") == "custom-main"
-                   and entry.get("minimum_checks") == 6 and count == 137)
+                   and entry.get("minimum_checks") == 6 and count == 138)
     agg = AGG.read_text(encoding="utf-8") if AGG.is_file() else ""
     ok_agg = THREE.is_file() and "import Proofs.ThreeCell" in agg
     check(ok_manifest and ok_agg,
           f"манифест: test_three_cell.py custom-main minimum_checks 6, "
-          f"Python {count}/137; ThreeCell.lean в агрегате ({ok_agg})")
+          f"Python {count}/138; ThreeCell.lean в агрегате ({ok_agg})")
 
     failed = sum(0 if flag else 1 for flag, _ in RESULTS)
     for flag, message in RESULTS:
