@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/LEAN-RUST-EQUIVALENCE-R1-CLOSURE.txt",
+ "claim": "C-0451",
+ "experiment": "E-0163",
+ "commit": "5e3294b7085a1bc068c62d7412237445eb1e10d1",
+ "generated_at": "2026-12-09T18:27:35Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.14.4",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0"
+ },
+ "controls": {
+  "claims_total": 445,
+  "prereg_total": 152,
+  "seals_total": 152,
+  "manifest_python": 141,
+  "manifest_rust": 4,
+  "experiments_registered": 163
+ },
+ "record_sha256": "sha256:e3250f6a29a744e890278f623934597717968d48ab7ddf1ee948306c7be2cfbd"
+}

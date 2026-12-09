@@ -1,0 +1,251 @@
+# LEAN-RUST-EQUIVALENCE-R1 closure-свидетельство (E-0163, №25, блок G, расширение третьего аудита 08.12 §4, волна 2)
+
+Дата: 10.12.2026. Задача №25 (TASKS.md, блок G): соответствие
+Rust-кода Lean-модели как refinement (мостики F51 Aegis / F36
+TorchLean — доктринальные ссылки атласа находок, не зависимости);
+расширение третьего аудита 08.12 (docs/PLAN-ADEQUACY-REFINEMENT-
+LOWMEM-2026-12-08.md §4): proofs/Proofs/Simulation.lean — forward
+simulation моста Impl↔Spec на конечных трассах + негатив «одно
+отличающееся observable-поле»; docs/REFINEMENT.md — лестница
+норма-спека → policy.json → Rust-посредник → бинарник, на каждой
+ступени статус proved/measured/absent + команда (ступень без
+статуса — RED); прибор bin/refinement_registry.py; механика общая
+с №74, одна prereg-волна; питает NC-019 и цель фазы 4 (№47).
+
+Prereg: lab/prereg/LEAN-RUST-EQUIVALENCE-R1.json, schema 2,
+запечатан ДО кода в commit
+5396af1a52ebb8933b5a3431e167b3b1f2de7b02 (CI 48368069148 completed
+success, печать seal.py см. sidecar
+lab/prereg/LEAN-RUST-EQUIVALENCE-R1.json.sha256, отпечаток
+094968c0856714c8ebc53e5745a65b894da161cc24a66510e4d7309478f73350),
+baseline f12713c75690bca69ea3c878914cf506c2ee207b (closure №74
+INTERCHANGE-R1).
+
+RED: итог 0/6 rc=1 по прогнозу prereg (git archive baseline
+f12713c + копия ТОЛЬКО tests/test_refinement_r1.py; артефакт
+research/outputs/LEAN-RUST-EQUIVALENCE-R1-RED.txt запечатан sha256
+см. research/outputs/LEAN-RUST-EQUIVALENCE-R1-RED.txt.sha256,
+отпечаток a7c6d7f7f89e0187cfe4d0845049808cc37aa46aec38e545e0144ce7de292994).
+Ровно 6 красных честно по прецеденту E-0139/E-0146/№73/№74: на
+baseline нет ни прибора, ни Simulation.lean, ни лестницы, ни entry
+манифеста — T1-T4 красят exists-гвардами (subprocess по
+несуществующему файлу — гвард, не исключение), T5 красит
+MOD_OK-гвардом (модуль не загружается, без traceback), T6
+манифест baseline ≠ 141, entry нет. Зелёных на baseline нет.
+
+## Состав среза
+
+- proofs/Proofs/Simulation.lean: НОВЫЙ, LF, import
+  Proofs.Interchangeability, namespace Simulation, selective open
+  public-словаря №74 (Cell/Edge/det/step/runTo/Sim/BisimTransfer/
+  ObsEquiv), без Mathlib (leanprover/lean4:v4.36.0-rc2, packages:
+  [] байт-в-байт). Уравнения прогонов №74 непубличны — здесь СВОИ
+  rfl: bind_some_eq/bind_none_eq/isSome_some_eq/isSome_none_eq/
+  isSome_exists/runTo_nil/runTo_cons + перенос sim_runTo
+  (индукция по трассе, скелет №74). FS1 public fs1_sim_trace_incl:
+  Sim ⇒ на S-связанных состояниях исполняемость трасс поднимается
+  (isSome_exists + sim_runTo). FS2 fs2_sim_trans: транзитивность
+  ⊑, свидетель S3 = ∃-связка — лестница композиционна. FS3
+  fs3_no_sim_of_trace_diff: различающая трасса ⇒ ∀ S, ¬ Sim
+  (контрапозиция FS1, rw [hlift] at h2 + absurd h (by simp)). FS4
+  fs4_negative: decide-пара implCell (read→audit) vs specCell
+  (read→write) — ровно одно отличающееся observable-поле; cells_det
+  + cells_trace_diff (4-конъюнкт decide); ¬Sim в обе стороны через
+  FS3 с трассами [read, audit] и [read, write] (машиностроимый
+  негатив по образцу HML-различающей формулы cslib-digest). FS5
+  fs5_interchange_refinement: ObsEquiv ⇒ ∃ S, Sim обе стороны
+  (T = flip R через backward). FS6 fs6_refine_after_interchange:
+  FS5 + FS2 — замена №74 компонуется с рефайнментом №25. Теоремы
+  от det НЕ зависят (детерминизм — контракт данных прибора,
+  отличие от №74, где det — гипотезы IC1). #print axioms всех 6
+  теорем ровно [propext, Classical.choice, Quot.sound]
+  (RUNS-артефакт).
+- docs/REFINEMENT.md: НОВЫЙ, LF; лестница ровно 4 ступени: 1
+  норма-спека → policy.json: absent (№79 ADEQUACY-R1 — todo,
+  TASKS.md; честно «нет прибора» + №); 2 policy.json →
+  Rust-посредник: measured (python3 bin/policy_diff.py --templates,
+  288/288 E-0151 + контракт Rust=Lean=JSON E-0159); 3
+  Rust-посредник ↔ Lean-модель (мост Impl↔Spec): proved
+  (Simulation.lean — о МОДЕЛИ, не о коде); 4 Rust-посредник →
+  бинарник: measured (cargo build --release, CI-джоба admission;
+  локально N/A ≠ PASS); + «## Границы лестницы (NOT-CLAIMED)».
+- bin/refinement_registry.py: НОВЫЙ, LF, fail-closed, без сети;
+  --check (маркеры FS1-FS6; sorry включая тактик-форму := sorry;
+  namespace; агрегат импортирует Proofs.Simulation — 12 импортов;
+  defaultTargets; packages []; точный пин; лестница: ровно 4
+  «## Ступень N:», у каждой ровно 1 статус из {proved, measured,
+  absent} + ровно 1 команда, proved/measured обязаны ссылаться на
+  существующий файл репо, absent — «нет прибора» + №, заголовки с
+  ключевыми словами норм/policy.json/Impl/бинарник; примеры schema
+  refinement-examples/1; сверка Lean-литералов implCell/specCell с
+  JSON поле-в-поле балансом скобок — урок 3356; детектор
+  воспроизводит все ожидания), --runs (resource_guard предчек
+  rc3/rc2 ≠ PASS; lake build Proofs.Simulation под HOME=/root с
+  /usr/bin/time -v, пик RSS ≤ 900 МБ; аксиомы через scratch /tmp +
+  lake env lean), --self-test 10 кейсов песочницы (свидетель ok/
+  различающий observable-шаг/недет/битая/ghost/свидетель не
+  покрывает шаг + зелёная песочница/sorry красный/ступень без
+  статуса красная/planted ложное ожидание) БЕЗ fake lake. Детектор
+  пары detect_pair строже теоремы (прецедент №73/№74): валидность
+  → «битая ячейка», недет-рёбра → «не детерминирована» ДО прогона,
+  ghost-ветки (недостижимые состояния) → «недостижим», свидетель
+  симуляции вычислимо проверяем (root-пара, перенос шагов BFS;
+  неполный свидетель → «не покрывает шаг» — перенос Sim.move
+  нарушен), различающая трасса (исполняется в Impl, не в Spec) →
+  «различающий observable-шаг» (зеркалит FS3: свидетель невозможен);
+  нет ни свидетеля ни трассы → отказ (вердикт не вычислим).
+- lab/tools/refinement-examples.json: НОВЫЙ, LF, schema
+  refinement-examples/1, 6 примеров (ok-witness-reindex,
+  ok-witness-extra — спецификация-надмножество;
+  refuse-differ-one-field (= Lean implCell/specCell, trace
+  [read, audit]), refuse-nondet, refuse-broken,
+  refuse-ghost-branch).
+- tests/test_refinement_r1.py: НОВЫЙ, custom-main, 6 проверок
+  (CRLF), адресов сети не несёт; T1 живое --check rc=0; T2 без
+  Simulation.lean красный fail-closed; T3 агрегат без импорта
+  красный (сирота); T4 лестница со ступенью без статуса красный
+  (требование третьего аудита); T5 детектор напрямую (importlib,
+  MOD_OK-гвард): свидетель ok, различающее поле «различающий
+  observable», недет «не детерминирована», ghost «недостижим»,
+  неполный свидетель «не покрывает шаг»; T6 манифест 141 + entry +
+  статика прибора.
+- proofs/Proofs.lean += import Proofs.Simulation (12-й импорт);
+  БЕЗ нового гейта (№56): гейты 44/пробы 36, CI-джоба lean
+  собирает агрегат.
+
+## Прогоны и счётчики
+
+- разведка ДО запечатания fast 3373-3376: 3376 staged-билд
+  зелёный (сборка ~286-290 мс, пик RSS свежего staged-билда
+  506136 kB ~495 МБ ≤ 900); аксиомы 6/6 стандартные; --check rc=0
+  (лестница absent/measured/proved/measured, ступеней 4, примеров
+  6, литералы совпали); --self-test 10/10; suite 6/6 на манифесте
+  141; check_lean_imports 18 модулей из 6 корней; 7 затронутых
+  suite зелёные (journal_usage 7/7, closure_probe_r3 9/9,
+  policy_contract_r1 9/9, bridge_profile_r1 12/12,
+  uncertainty_taxonomy 6, norms_priority_r1 6/6, interchange_r1
+  6/6); пины 57 замен/P141=28/STALE_140=0; baseline-RED 0/6 rc=1
+  без Traceback (FAILS=6).
+- RED 3245: итог 0/6 rc=1, артефакт запечатан (a7c6d7f7…), seals
+  262/0 = 260 + prereg + RED.
+- код-шаг 3246: копия драфтов (LF/CRLF по контрактам, REFINEMENT
+  LF), манифест 140→141, пины 27 файлов (итого замен 57), STALE_140=0,
+  E-0137/E-0138/E-0161/E-0162 не тронуты, 28 файлов с пином 141;
+  lake build живым деревом rc=0 (пик RSS 487700 kB ≤ 900) + axioms
+  6/6; прибор --check rc=0 + --self-test 10/10; suite 6/6;
+  манифест 141+4; импорты 18/6; 7 затронутых suite зелёные;
+  замороженные пути байт-в-байт.
+- батарея 3247 С ПЕРВОГО ПРОГОНА ПОЛНОСТЬЮ ЗЕЛЁНАЯ (exit=0; уроки
+  №74 учтены заранее: verify_claims ПОЛНЫМ выводом — урок 3236,
+  маркеры сверены с фактическим выводом прибора ДО запуска —
+  уроки ё/е 3225/3230): STALE_140=0, P141=28; --check rc=0
+  (маркеры: пин, импортов 12, ступеней 4, примеров 6),
+  --self-test 10/10, --runs rc=0 на живом дереве (resource_guard
+  PASS, сборка, пик RSS 110 МБ ≤ 900 тёплый кэш — свежий staged
+  ~488-506 МБ, аксиомы стандартные) — артефакт
+  research/outputs/LEAN-RUST-EQUIVALENCE-R1-RUNS.txt запечатан
+  (01418ae26c8ae9efda336d5c5cb4344cdb468a51a0b1a7c8f362d987e16b5318);
+  suite 6/6; 32 suite PASS (27 пин + новый refinement +
+  tool_card/gates_w11/policy_canonical/r8_repros); манифест 141
+  Python + 4 Rust, prereg 152, verify_claims --fast 411/0
+  («провалено: 0» в полном выводе), seals 263/0 (печать RUNS
+  учтена счётчиком), паспорта 81/0, build_registry --check,
+  rule_genesis PASS (правил 23 — policy.json не менялся),
+  policy_hygiene PASS, path_matrix PASS (room-profile не менялся),
+  lake-manifest packages: []; docs/ в батарее заморожен КРОМЕ
+  нового docs/REFINEMENT.md (файл среза — законное исключение,
+  отражено в гварде батареи); в proofs/ правлены только
+  Simulation.lean и Proofs.lean.
+- closure-прогоны: assumptions_registry --docs (445) + --check
+  rc=0, suite 6/6, verify_claims --fast 413/0, seal verify-all
+  264/0 (прогноз prereg 264: prereg + RED + RUNS + closure — все
+  4 печати в прогнозе, уроки дрейфа №73/№74 учтены), паспорта
+  83/0 (счётчик verification_record check-all считает
+  CLOSURE-строки CLAIMS: срез добавляет обе строки C-0451/C-0452;
+  оговорка в prereg, прецедент дрейфа E-0152/E-0155), prereg check
+  152, манифест --check 141 Python + 4 Rust, прибор --check rc=0,
+  gates auto rc=0 ([FAIL] 0 по всему логу), audit инварианты
+  «- нет», W18 информационно.
+
+## Коммиты и CI
+
+- prereg 5396af1a52ebb8933b5a3431e167b3b1f2de7b02 (CI 48368069148 completed success);
+- candidate 5e3294b7085a1bc068c62d7412237445eb1e10d1 (CI 48372057654 completed success);
+- closure — этот коммит (CI добирается fast-полосой).
+
+## Дефекты среза (честно: были, вскрыты гвардами и разведкой)
+
+1. Разведка (до запечатания, долг среза не тронут — драфты жили
+   вне репо): прогон 3373 упал на staged-билде с «unterminated
+   comment» — Lean-блоковые комментарии вкладываются: текст
+   модульного докстринга «--check/--runs» содержал подстроку /-,
+   открывшую вложенный комментарий, и внешнее закрытие закрыло
+   вложенный, а внешний /-! остался незакрыт до конца файла;
+   формулировка заменена на «(ключи --check и --runs)». Прогон
+   3374 вскрыл 3 типа-ошибки: FS4 — Sim требует явный
+   S-аргумент (×2, «Application type mismatch»), FS6 — h1 из fs5
+   конъюнкция, передан h1.1; исправлено. Прогон 3375 вскрыл
+   дефект прибора: STATUS_RE/COMMAND_RE были без флага re.M — ^
+   матчится только от начала текста, лестница не парсилась (все
+   4 ступени «без статуса», «ступеней: ?»); флаг добавлен, прочие
+   регэкспы прибора аудированы (TOOLCHAIN_RE применяется к одной
+   строке — ок). Прогон 3376 ПОЛНОСТЬЮ ЗЕЛЁНЫЙ — все дефекты
+   разведки исправлены ДО запечатания и отражены в prereg
+   (3373+ в sensitivity).
+2. Прогон 3244 (prereg-коммит): watcher перезапустил скрипт до
+   завершения CI-watch — повторный запуск вышел по идемпотентности
+   («prereg: E-0163 уже закоммичен — добор push и выход»), статус
+   CI добран fast-полосой 3377 (completed success 48368069148).
+   Двойной запуск безопасен: идемпотентность + push ДО гварда
+   HEAD (конвенция), коммит один, дерево чистое, registry append
+   идемпотентен ([ok] E-0163 уже в реестре). Падением гварда не
+   считается, зафиксировано честно.
+3. Прогнозы счётчиков сверены с уроками №73/№74: seals — все 4
+   печати (prereg + RED + RUNS + closure) заложены в прогноз
+   prereg; паспорта — прогноз с оговоркой (счётчик считает
+   CLOSURE-строки CLAIMS, срез добавляет обе строки); пик RSS в
+   пороге; аксиомы стандартные. RED/код-шаг/батарея — с первого
+   прогона (уроки №73/№74: verify_claims ПОЛНЫМ выводом, маркеры
+   сверены с фактическим выводом прибора, докстринг suite без
+   STALE-паттернов, пины синхронно с манифестом).
+
+## Вердикт
+
+Вердикт: PASS (срез закрыт по контракту prereg; границы ниже)
+
+## ГРАНИЦА
+
+1. Прибор — детектор ДАННЫХ и реестр лестницы, не вывод теорем:
+   FS1-FS6 выведены в Lean; двойная реализация зеркалит семантику
+   (step/runTo/detect_pair поле-в-поле), при расхождении с
+   примерами — красный fail-closed, но прибор не заменяет Lean и
+   не судит доказательства.
+2. Лестница честна разрывами, а не обходами: ступень 1 (норма →
+   политика) absent — адекватность норм не подтверждена срезом
+   (допущение, не подтверждённое срезом; №79 ADEQUACY-R1 — todo);
+   ступень 3 — о МОДЕЛИ, не о коде: соответствие Rust-кода
+   Lean-модели не заявляется (граница №74, model_checked); ступень
+   4 — measured по CI-свидетельствам, локальный cargo в WSL-лейне
+   N/A ≠ PASS.
+3. «Взаимозаменяемость частей» сети без условия ацикличности не
+   заявляется (NC-019: критерий ацикличности — №73 закрыт,
+   композиция ячеек product LTS — отложенный лейн); связь FS5/FS6
+   с №74 — мост в модели.
+4. Слабая симуляция (τ-переходы), бесконечные трассы, HML как
+   полная логика, Mathlib-версии (Deterministic.bisim_tfae) —
+   отложенные лейны (никаких Mathlib-загрузок, lake-manifest
+   packages: [] — инвариант); автоматическое доказательство
+   существования симуляции (fixpoint) — вне среза: детектор
+   проверяет свидетеля и различающие трассы, не решает
+   существование; systemd-run MemoryMax=1500M только при systemd в
+   WSL, иначе N/A с причиной (≠ PASS).
+5. Полный CI-PASS не заявляется: residual C-0358 (netns
+   non-blocking) остаётся; RED 0/6 — на baseline нет ни прибора,
+   ни модели, ни лестницы, ни entry: все 6 проверок красные честно
+   (прецедент E-0139/E-0146/№73/№74).
+
+## Seal
+
+closed 2026-12-10; sidecar .sha256 рядом; паспорт верификации
+LEAN-RUST-EQUIVALENCE-R1-CLOSURE.verification-record.json (claim
+C-0451, experiment E-0163).
