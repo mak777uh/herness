@@ -1,0 +1,110 @@
+# KERNEL-PROFILE-R1 — closure (E-0154, №80, блок М, волна 0)
+Дата: 2026-12-09 (ночь). Baseline: cfc36025bd10ecbc7e9849c433468fec53019400 (closure №78).
+Prereg: lab/prereg/KERNEL-PROFILE-R1.json sealed ДО кода, commit 8b4c10e2e7f355fa3b8fd27b2ec566c24c7e693c,
+печать f81d0d48cecfbb13fb8abfa83865cb20a543481fa342930e47dfec8107f3110f, CI 48208280156 success.
+Candidate: 7e65c699acd9ab707be0d51283f947b5d6d5b8c4, CI 48209839887 success.
+
+## Состав среза
+- lab/kernel_profile.json (schema 1): syscall-алфавит 20 имён, 32 источника
+  file:line+token (open, openat2 через libc::syscall+SYS_openat2, write, fstat,
+  clock_gettime, uname, landlock_create_ruleset SYS_LANDLOCK_CREATE_RULESET=444,
+  unshare, pipe, getrandom, epoll_create1, eventfd, memfd_create, mount, sync,
+  umount, umount2, prctl, socket (BPF-константа sandbox.rs:52 + проба :101),
+  close); флаги openat2 RESOLVE_BENEATH/NO_MAGICLINKS/NO_SYMLINKS/NO_XDEV
+  (12 источников); namespaces CLONE_NEWNS/CLONE_NEWUSER; сокет-фильтр seccomp-BPF;
+  стены 29 = kernel_audit.py WALLS; reference_config config-6.18.60-hardened2
+  (25/29, 4 не применимы по NOT_OPTIONS); configs 5; MODULES отсутствует (=n);
+  swap_matrix 15 механизмов — ВСЁ из существующих артефактов, БЕЗ загрузки VM
+  (P-K1: 100% источников подтверждены прибором).
+- bin/kernel_profile_probe.py: --check обе стороны (syscall в коде вне профиля
+  RED, источник без подтверждения RED, стены <-> WALLS множествами и значениями,
+  эталонный конфиг, матрица без вердикта RED; rc=0/1/2, rc=2 N/A только
+  отсутствие исходников/конфигов; empty: FAIL; domain: code+profile+docs,
+  квантор ∀); --docs — единственная пишущая команда; --self-test 10 кейсов
+  (P-K4: подложенный libc::kexec_load 1/1, блокирующий; зелёный + повтор
+  байт-в-байт + 9 мутантов).
+- docs/KERNEL-SWAP.md ГЕНЕРИРУЕТСЯ (59 строк): формулировка класса профиля
+  (P-K3), честная граница, матрица 15 строк, «13 из 15 стен непереносимы
+  нативно», краткий профиль; сверка байт-в-байт, ручная правка = дрейф RED.
+- docs/VISION-0001-harness-as-cell.md: ДВА точечных уточнения класса профиля
+  (§2 следствие + «Что это НЕ значит»); ЦИТАТА ВЛАДЕЛЬЦА 07.11 СОХРАНЕНА
+  ДОСЛОВНО — уточнение живёт в интерпретации, не в фальсификации цитаты.
+- tests/test_kernel_profile.py 6/6 custom-main + манифест 133→134 (entry по
+  алфавиту между test_journal_chain и test_lean_imports) + пины 20 существующих
+  suite синхронно (STALE_133=0) + свой (21).
+- Формулировка заменяемости (P-K3, обязательное уточнение ДО prereg №74):
+  ядро заменяемо В КЛАССЕ ядер, сохраняющих объявленный профиль (класс
+  профиля); вне класса замена требует нового доказательства, не сборки.
+  CLAIMS-строки C-0437/C-0438 обе содержат «класс профиля» — критерий P-K3
+  выполнен на уровне D или выше.
+
+## Прогоны (батарея, хост WSL)
+- RED: git archive baseline cfc3602 + копия ТОЛЬКО suite → ровно 0/6 rc=1 по
+  прогнозу prereg (все шесть — отсутствие инструментации); артефакт
+  research/outputs/KERNEL-PROFILE-R1-RED.txt запечатан
+  d43df7978f644525083ba4f188cc3993f2b639f9bd07bccaf9a081ea429ed290.
+- Батарея-1 (fast 3301), зелёная с первого прохода: --self-test 10/10
+  (P-K4 kexec_load 1/1); --docs генерация + идемпотентность (md5
+  aaf66d36e00ca037350fee5c3ba63858 до и после); живой --check rc=0 ДВАЖДЫ
+  байт-в-байт: syscall: 20; источников: 32; стен: 29; конфигов: 5; матрица:
+  15 механизмов, непереносимых нативно 13; docs: сверка ок.
+- Батарея-2 (long 3177), зелёная end-to-end БЕЗ дефектов и БЕЗ перезапусков
+  watcher: suite 6/6; 20 пин-suite PASS (SUITE_FAILS=0, пины 134); manifest
+  134 Python + 4 Rust; prereg 143; verify_claims --fast 397/0; seal verify-all
+  237/0; verification_record check-all 67/0; bridge_policy 22/22; lake-manifest
+  packages: []; CI prereg completed success 48208280156.
+- Closure-батч: карта допущений C-0437 assumption-free / C-0438 → [A-0002]
+  (правило R-A2: сверка профиль↔артефакты НЕ закрывает соответствие живого
+  гостя): mapped 41 / assumption-free 390 / строк 431 / ссылок 58 (A-0002 → 4);
+  docs/ASSUMPTIONS.md регенерирован --docs (431); coverage 431/431 = 1.0;
+  прогоны E: verify_claims --fast 399/0, seal verify-all 238/0,
+  verification_record check-all 69/0, prereg 143, manifest 134+4,
+  bridge_policy 22/22; gates auto GATES_RC=0 ([FAIL] по всему логу 0);
+  audit инварианты «- нет»; W18 development-scope на незакоммиченном батче —
+  ИНФОРМАЦИОННО (13/14 ожидаемо, clean-clone проверит CI; урок E-0152).
+
+## Коммиты и CI
+- prereg 8b4c10e (CI 48208280156 success)
+- candidate 7e65c69 (CI 48209839887 success)
+- closure: этот коммит; CI — fast-добор после пуша.
+
+## Дефекты среза
+- ДЕФЕКТОВ КОДА НЕТ: оба рана (3301, 3177) зелёные с первого прохода,
+  перезапусков watcher не было; RED ровно по прогнозу; sidecar согласован
+  (verify-all 238/0 после closure-печати).
+- ОДИН дрейф предсказания prereg опубликован честно (прецедент E-0152):
+  паспорта verification_record check-all 67/0 до closure при прогнозе «66» —
+  паспорта считают CLOSURE-строки CLAIMS без дедупа; после closure 69/0.
+  Контракт prereg не менялся; live-числа в C-0438 точные.
+
+## Вердикт
+
+Вердикт: PASS (срез закрыт по контракту prereg; границы ниже)
+
+## ГРАНИЦА
+
+1. Соответствие ЖИВОГО гостя объявленному профилю — допущение A-0002
+   (реестр E-0153): срез сверяет АРТЕФАКТЫ (код ↔ профиль ↔ конфиги),
+   поведение гостя НЕ измеряется, VM не загружается; A-0002 остаётся
+   допущением, verified_by которого и есть этот профиль.
+2. Ступень «ядро» = assumed (A-0004): вывод ядра не заявляется; стены
+   конфига — ожидания сборки, не поведения железа (NOT_OPTIONS — SMEP/SMAP/
+   PERF_EVENTS зависят от процессора и sysctl).
+3. Вердикты матрицы переносимости — авторское решение по дайджесту B19
+   (docs/PLAN-KERNEL-PROFILE-2026-12-08.md): прибор проверяет полноту
+   (механизм без вердикта RED, native ∈ {да,нет}), НЕ семантику; оспаривание
+   вердиктов («частично» вместо «нет») — предмет аудита.
+4. Замена ядра НЕ верифицирует посредника: слои в CLAIMS не смешиваются;
+   QEMU остаётся в TCB; путь B (seL4/Muen гипервизором ПОД гостем) —
+   отложенный лейн (lab/deferred.jsonl), binary verification seL4 для x86
+   не применима (Armv7-32/RISC-V-64 — B19).
+5. Уточнение VISION-0001 не фальсифицирует цитату владельца 07.11: цитата
+   сохранена дословно; уточнение класса профиля живёт в интерпретации
+   (P-K3), закрытие класса — №74 (доказательство совместимости).
+6. N/A не PASS: нет исходников/конфигов — rc=2 «N/A, не зелёный» с
+   причиной; полный CI-PASS не заявляется (residual C-0358).
+
+## Seal
+closed 2026-12-09; sidecar .sha256 рядом; паспорт верификации
+KERNEL-PROFILE-R1-CLOSURE.verification-record.json (claim C-0437,
+experiment E-0154).

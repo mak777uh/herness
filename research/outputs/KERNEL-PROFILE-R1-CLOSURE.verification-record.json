@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/KERNEL-PROFILE-R1-CLOSURE.txt",
+ "claim": "C-0437",
+ "experiment": "E-0154",
+ "commit": "7e65c699acd9ab707be0d51283f947b5d6d5b8c4",
+ "generated_at": "2026-12-09T02:06:36Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.14.4",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0"
+ },
+ "controls": {
+  "claims_total": 431,
+  "prereg_total": 143,
+  "seals_total": 143,
+  "manifest_python": 134,
+  "manifest_rust": 4,
+  "experiments_registered": 154
+ },
+ "record_sha256": "sha256:81340439e14a56a391a00af5ed07220aca9a5626a81e99e7a0d92f46dc0abdf1"
+}
