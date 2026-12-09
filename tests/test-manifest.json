@@ -447,6 +447,12 @@
    "minimum_checks": 15
   },
   {
+   "id": "test_policy_contract_r1.py",
+   "path": "tests/test_policy_contract_r1.py",
+   "runner": "custom-main",
+   "minimum_checks": 9
+  },
+  {
    "id": "test_portable_brief_links.py",
    "path": "tests/test_portable_brief_links.py",
    "runner": "custom-main",

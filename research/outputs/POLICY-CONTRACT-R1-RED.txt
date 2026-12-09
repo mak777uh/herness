@@ -1,0 +1,41 @@
+# POLICY-CONTRACT-R1 RED-свидетельство (E-0159, №8, волна 0)
+Дата: 2026-12-09 08:33:52
+Baseline: be2778dbfdb78d3c36d73d64455a3129c76a49c5 (git archive, копия ТОЛЬКО tests/test_policy_contract_r1.py)
+Prereg: E-0159, запечатан в f0913e265f0dfa68096aaea018460a24ddd2a6b7 ДО кода.
+Прогноз prereg: итог 1/9 rc=1 — ровно 8 красных, T8 зелёный (сознательная регрессия):
+  T1 живое дерево: v1 печатает хардкод «23 правила» БЕЗ конвергенции «контракт
+     Rust=Lean=JSON» — её не существует (контракт-файла нет);
+  T2 необъявленное поле правила: v1 молча игнорирует лишние поля JSON
+     (rc=1 только от digest-побочных: genesis policy_digest, provenance),
+     маркер «вне контракта» не пишет — дрейф невидим;
+  T3 инструмент вне KNOWN_TOOLS: v1 покрытие инструментов не проверяет,
+     маркер «не входит в KNOWN_TOOLS» не пишет;
+  T4 инструмент KNOWN_TOOLS без правил: v1 не проверяет, маркер
+     «без правил политики» не пишет;
+  T5 delegation != []: v1 delegation не читает вовсе, маркер
+     «non-effective» не пишет (rc=1 только от digest-побочных);
+  T6 лишнее поле в struct Rule admit.rs: НИКТО на baseline не парсит
+     admit.rs — мутация невидима, rc=0 (нет маркера «движок и контракт
+     разошлись»);
+  T7 изменённая structure Rule Policy.lean: никто не парсит Policy.lean —
+     мутация невидима, rc=0 (нет маркера «модель и контракт разошлись»);
+  T8 удалённый обязательный запрет: ЗЕЛЁНЫЙ — REQUIRED_DENIES в v1 на
+     месте («удалён обязательный запрет», rc=1), регрессия обязана
+     сохраниться и в v2 (зелёный и на baseline, и на GREEN);
+  T9 манифест baseline: 136 python-entries (не 137), entry
+     test_policy_contract_r1.py отсутствует, контракта нет, магическое
+     число «len(rules) != 23» в приборе есть.
+
+## Прогон suite на baseline (полный вывод)
+[FAIL] T1 honest: rc=0, ожидалось 0, производный счётчик, Rust=Lean=JSON
+[FAIL] T2 undeclared field: rc=1, ожидалось 1 вне контракта/risk_score
+[FAIL] T3 unknown tool: rc=1, ожидалось 1 не входит в KNOWN_TOOLS
+[FAIL] T4 uncovered tool: rc=1, ожидалось 1 search/без правил политики
+[FAIL] T5 delegation: rc=1, ожидалось 1 delegation/non-effective
+[FAIL] T6 rust rule drift: rc=0, ожидалось 1 движок и контракт разошлись
+[FAIL] T7 lean rule drift: rc=0, ожидалось 1 модель и контракт разошлись
+[ok] T8 required denies: rc=1, ожидалось 1 удалён обязательный запрет
+[FAIL] T9 manifest/statics: python=136 (ожидалось 137), entry=False, magic=True, contract=False
+итог: 1/9
+
+## Вердикт: RED итог 1/9 rc=1 по прогнозу prereg — срез не писал зелёного о baseline (кроме регрессии T8, раскрытой в prereg).

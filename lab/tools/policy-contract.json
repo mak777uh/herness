@@ -1,0 +1,12 @@
+{
+ "schema": "herness-policy-contract-v1",
+ "effective": ["tool", "action", "resource", "effect"],
+ "metadata": ["id", "subject", "level", "why", "implied"],
+ "toplevel_effective": ["rules"],
+ "toplevel_metadata": ["principle", "version"],
+ "toplevel_non_effective": ["delegation"],
+ "delegation_effect": "non-effective",
+ "why": "Действующие поля правила — те, что читает движок (struct Rule в core-rs/src/admit.rs: parse_policy вручную разбирает tool/action/resource/effect, лишние поля молча игнорирует, битое правило — пустая политика, fail-closed) и модель (structure Rule в proofs/Proofs/Policy.lean: те же четыре поля). Остальные поля lab/tools/policy.json — метаданные для людей, действующими не объявляются; delegation не читает ни движок, ни модель и обязан оставаться []. Новое поле правила или ключ верхнего уровня без записи в этот контракт — дрейф, гейт bin/check_policy_parity.py обязан его поймать. Контракт живёт в отдельном незамороженном файле, а не в policy.json: policy.json побайтово заморожен genesis-событием реестра (lab/tools/registry.events.jsonl, policy_digest в событии 0), изменение любого его байта ломает computed_state комнаты (прецедент: path-semantics.json, E-0123).",
+ "experiment": "E-0159",
+ "date": "2026-12-09"
+}

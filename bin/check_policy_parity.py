@@ -8,6 +8,9 @@
   - в Rust нет ручной копии правил;
   - `!` используется только с deny (иначе это неявное разрешение);
   - обязательные запреты на месте (удаление запрета валит гейт);
+  - инструмент правила — из KNOWN_TOOLS, и каждый известный инструмент покрыт (E-0159);
+  - действующие поля правил совпадают с движком и моделью: контракт
+    `lab/tools/policy-contract.json` (E-0159), новое поле без объявления — дрейф;
   - эффекты карточки `head` не шире разрешённых правил;
   - известные запросы дают ожидаемый ответ.
 
@@ -25,7 +28,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LOOP = ROOT / "core-rs" / "src" / "loopmod.rs"
+ADMIT = ROOT / "core-rs" / "src" / "admit.rs"
+LEAN = ROOT / "proofs" / "Proofs" / "Policy.lean"
 POLICY = ROOT / "lab" / "tools" / "policy.json"
+CONTRACT = ROOT / "lab" / "tools" / "policy-contract.json"
 CARD = ROOT / "lab" / "tools" / "cards" / "head.json"
 CODES = ROOT / "lab" / "refusal-codes.json"
 
@@ -33,6 +39,15 @@ INCLUDE = 'include_str!("../../lab/tools/policy.json")'
 # ADMIT-R1 (E-0129): точная граница — POLICY и POLICY_DIGEST разные имена;
 # подстрочный матч ловил pub const POLICY_DIGEST (маркер дайджеста) как «копию».
 POLICY_COPY_RE = re.compile(r"pub\s+const\s+POLICY\b")
+
+# POLICY-CONTRACT-R1 (E-0159): источники контракта полей разбираются регэкспами
+# с требованием ровно одного совпадения (fail-closed, как KNOWN_TOOLS_RE):
+# скрыть или продублировать определение нельзя, молча пропустить тоже.
+KNOWN_TOOLS_RE = re.compile(r"KNOWN_TOOLS[^=\n]*=\s*&?\[([^\]]*)\]")
+RUST_RULE_RE = re.compile(r"pub(?:\(crate\))?\s+struct\s+Rule\s*\{([^}]*)\}")
+RUST_FIELD_RE = re.compile(r"\bpub\s+([A-Za-z_][A-Za-z0-9_]*)\s*:")
+LEAN_RULE_RE = re.compile(r"public\s+structure\s+Rule\s+where(.*?)\n\s*deriving", re.S)
+LEAN_FIELD_RE = re.compile(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*:", re.M)
 
 # Запреты, удаление которых обязано валить гейт: это не «пример», а граница.
 REQUIRED_DENIES = {
@@ -44,8 +59,12 @@ REQUIRED_DENIES = {
 }
 
 
+def load_document(path: Path = POLICY) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 def load_policy(path: Path = POLICY) -> list[dict]:
-    return list(json.loads(path.read_text(encoding="utf-8"))["rules"])
+    return list(load_document(path)["rules"])
 
 
 def split_scheme(text: str) -> tuple[str, str]:
@@ -93,20 +112,124 @@ def allows(rules: list[dict], tool: str, action: str, resource: str) -> bool:
     return allowed
 
 
+def known_tools_problems(source: str, rules: list[dict]) -> list[str]:
+    """E-0159: счётчик правил — производное, а не магическое число.
+
+    Вместо магического числа «правил ровно столько-то» — содержательные границы:
+    правило обязано ссылаться на известный инструмент (KNOWN_TOOLS в loopmod.rs),
+    и каждый известный инструмент обязан быть покрыт хотя бы одним правилом.
+    Разбор источника fail-closed: не нашли ровно одно определение — красный,
+    не молчим.
+    """
+    problems: list[str] = []
+    matches = KNOWN_TOOLS_RE.findall(source)
+    if len(matches) != 1:
+        problems.append(f"KNOWN_TOOLS в loopmod.rs найден {len(matches)} раз, "
+                        "ждали ровно 1 — покрытие инструментов не проверяемо")
+        return problems
+    known = set(re.findall(r'"([^"]+)"', matches[0]))
+    if not known:
+        problems.append("KNOWN_TOOLS в loopmod.rs пуст — покрытие инструментов не проверяемо")
+        return problems
+    ruled = {rule.get("tool") for rule in rules if rule.get("tool") is not None}
+    for tool in sorted(ruled - known):
+        problems.append(f"правило ссылается на неизвестный инструмент {tool!r}: "
+                        "не входит в KNOWN_TOOLS loopmod.rs")
+    for tool in sorted(known - ruled):
+        problems.append(f"инструмент {tool!r} из KNOWN_TOOLS без правил политики: "
+                        "политика его не покрывает")
+    return problems
+
+
+def contract_problems(document: dict, rules: list[dict], admit: str) -> list[str]:
+    """E-0159 POLICY-CONTRACT-R1: действующие поля = движок ∩ модель, остальное — метаданные.
+
+    policy.json побайтово заморожен genesis-событием реестра (digest в событии 0),
+    поэтому контракт живёт в отдельном незамороженном файле (прецедент
+    path-semantics.json, E-0123). Проверяется: (1) каждое поле каждого правила
+    и каждый ключ верхнего уровня объявлены контрактом — новое поле без записи
+    = дрейф; (2) struct Rule в admit.rs читает ровно effective; (3) structure
+    Rule в Policy.lean несёт ровно effective; (4) delegation объявлен
+    non-effective и обязан оставаться []: движок и модель его не читают.
+    """
+    problems: list[str] = []
+    try:
+        contract = json.loads(CONTRACT.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:  # noqa: BLE001
+        return [f"контракт policy-contract.json не читается: {type(exc).__name__}: {exc}"]
+    if contract.get("schema") != "herness-policy-contract-v1":
+        problems.append(f"policy-contract.json: schema {contract.get('schema')!r}, "
+                        "ждали 'herness-policy-contract-v1'")
+        return problems
+    effective = contract.get("effective")
+    metadata = contract.get("metadata")
+    if (not isinstance(effective, list) or not effective
+            or not all(isinstance(item, str) for item in effective)
+            or not isinstance(metadata, list)
+            or not all(isinstance(item, str) for item in metadata)):
+        problems.append("policy-contract.json: effective — непустой список строк, "
+                        "metadata — список строк")
+        return problems
+    declared = set(effective) | set(metadata)
+
+    for rule in rules:
+        for field in sorted(set(rule) - declared):
+            problems.append(f"правило {rule.get('id', '?')}: поле {field!r} вне контракта "
+                            "policy-contract.json — дрейф: объявите в контракте или уберите из policy.json")
+
+    allowed_toplevel = (set(contract.get("toplevel_effective") or [])
+                         | set(contract.get("toplevel_metadata") or [])
+                         | set(contract.get("toplevel_non_effective") or []))
+    for key in sorted(set(document) - allowed_toplevel):
+        problems.append(f"policy.json: ключ верхнего уровня {key!r} вне контракта — "
+                        "дрейф: объявите в policy-contract.json или уберите")
+    if contract.get("delegation_effect") != "non-effective":
+        problems.append("policy-contract.json: delegation_effect обязан быть 'non-effective': "
+                        "движок (admit.rs) и модель (Policy.lean) delegation не читают")
+    if document.get("delegation") != []:
+        problems.append(f"policy.json: delegation {document.get('delegation')!r}: движок "
+                        "(admit.rs) и модель (Policy.lean) его не читают, контракт объявляет "
+                        "non-effective — обязано оставаться []")
+
+    rust_matches = RUST_RULE_RE.findall(admit)
+    if len(rust_matches) != 1:
+        problems.append(f"struct Rule в admit.rs найден {len(rust_matches)} раз, "
+                        "ждали ровно 1 — контракт движка не проверяем")
+    else:
+        rust_fields = set(RUST_FIELD_RE.findall(rust_matches[0]))
+        if rust_fields != set(effective):
+            problems.append(f"struct Rule в admit.rs читает {sorted(rust_fields)}, контракт "
+                            f"объявляет {sorted(effective)}: движок и контракт разошлись")
+    try:
+        lean = LEAN.read_text(encoding="utf-8")
+    except OSError as exc:
+        problems.append(f"Policy.lean не читается: {exc}")
+        return problems
+    lean_matches = LEAN_RULE_RE.findall(lean)
+    if len(lean_matches) != 1:
+        problems.append(f"structure Rule в Policy.lean найден {len(lean_matches)} раз, "
+                        "ждали ровно 1 — контракт модели не проверяем")
+    else:
+        lean_fields = set(LEAN_FIELD_RE.findall(lean_matches[0]))
+        if lean_fields != set(effective):
+            problems.append(f"structure Rule в Policy.lean несёт {sorted(lean_fields)}, контракт "
+                            f"объявляет {sorted(effective)}: модель и контракт разошлись")
+    return problems
+
+
 def check() -> list[str]:
     problems: list[str] = []
     source = LOOP.read_text(encoding="utf-8")
     # ADMIT-R1 (E-0129): единственный встраиватель policy.json — посредник admit.rs;
     # loopmod допускает инструменты через admit(), ручной копии политики быть не должно.
-    carrier = (ROOT / "core-rs" / "src" / "admit.rs").read_text(encoding="utf-8")
+    carrier = ADMIT.read_text(encoding="utf-8")
     if INCLUDE not in carrier:
         problems.append(f"admit.rs (посредник ADMIT-R1) не встраивает policy.json через {INCLUDE}")
     if POLICY_COPY_RE.search(source) or POLICY_COPY_RE.search(carrier):
         problems.append("ручная копия POLICY в loopmod.rs/admit.rs: два источника политики")
 
-    rules = load_policy()
-    if len(rules) != 23:
-        problems.append(f"правил {len(rules)}, ждали 23")
+    document = load_document()
+    rules = list(document["rules"])
     ids = [rule.get("id") for rule in rules]
     duplicates = sorted({item for item in ids if ids.count(item) > 1})
     if duplicates:
@@ -123,6 +246,10 @@ def check() -> list[str]:
         path = split_scheme(str(rule.get("resource", "")))[1]
         if path.startswith("!") and rule.get("effect") == "allow":
             problems.append(f"правило {rule.get('id')}: `!` с allow — неявное разрешение")
+
+    # E-0159: магическое число 23 убрано — вместо него содержательные границы.
+    problems += known_tools_problems(source, rules)
+    problems += contract_problems(document, rules, carrier)
 
     denies = {(rule["tool"], rule["action"], rule["resource"])
               for rule in rules if rule.get("effect") == "deny"}
@@ -222,7 +349,10 @@ def main(argv: list[str] | None = None) -> int:
     if problems:
         print(f"\nпроблем: {len(problems)}")
         return 1
-    print("[ok] политика: один источник, 23 правила, карточка head не шире политики")
+    # Счётчик правил — производное (E-0159): магического числа в приборе нет,
+    # конвергенцию контракта гейт подтверждает в той же строке.
+    print(f"[ok] политика: один источник, {len(load_policy())} правил, "
+          "контракт Rust=Lean=JSON, карточка head не шире политики")
     return 0
 
 
