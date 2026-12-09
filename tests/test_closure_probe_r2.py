@@ -6,6 +6,11 @@ impl-теле tool_read_in (M5 — body_of брал только обёртку)
 traceback'ом без имени причины. Здесь те же мутанты на минимальных корнях
 обязаны дать предписанный rc.
 
+E-0158 (CLOSURE-PROBE-R3) сменил контракт отсутствия предмета: нет
+loopmod.rs / реестра — вердикт CLOSURE_NOT_VERIFIABLE, rc=2 «N/A, не
+зелёный» (раньше rc=1); M3/M4 ниже обновлены под новый контракт,
+M0/M1/M2/M5/M6 — регрессия без изменений.
+
 Запуск: python tests/test_closure_probe_r2.py
 Windows и POSIX: без QEMU, сети, секретов. Минимальный корень:
 bin/{closure_probe.py,build_registry.py} + lab/tools/registry.jsonl +
@@ -102,15 +107,16 @@ def main() -> int:
     rc, out = run_probe(make_root(m_empty_registry))
     check(rc == 1 and "пуст" in out, f"M2 empty registry: rc={rc}, ожидалось 1 с причиной")
 
-    # M3: нет loopmod.rs → rc=1 с именованной причиной, без traceback.
+    # M3: нет loopmod.rs → rc=2 CLOSURE_NOT_VERIFIABLE (контракт E-0158:
+    #     предмета нет — «N/A, не зелёный»), без traceback.
     rc, out = run_probe(make_root(m_missing_loopmod))
-    check(rc == 1 and "loopmod" in out and "Traceback" not in out,
-          f"M3 missing loopmod: rc={rc}, ожидалось 1 без traceback")
+    check(rc == 2 and "CLOSURE_NOT_VERIFIABLE" in out and "Traceback" not in out,
+          f"M3 missing loopmod: rc={rc}, ожидалось 2 CLOSURE_NOT_VERIFIABLE без traceback")
 
-    # M4: нет реестра → rc=1 с именованной причиной, без traceback.
+    # M4: нет реестра → rc=2 CLOSURE_NOT_VERIFIABLE (тот же контракт E-0158).
     rc, out = run_probe(make_root(m_missing_registry))
-    check(rc == 1 and "реестр" in out.lower() and "Traceback" not in out,
-          f"M4 missing registry: rc={rc}, ожидалось 1 без traceback")
+    check(rc == 2 and "CLOSURE_NOT_VERIFIABLE" in out and "Traceback" not in out,
+          f"M4 missing registry: rc={rc}, ожидалось 2 CLOSURE_NOT_VERIFIABLE без traceback")
 
     # M5: write-маркер в impl-теле tool_read_in → rc=1, нарушение названо.
     rc, out = run_probe(make_root(m_write_in_impl))

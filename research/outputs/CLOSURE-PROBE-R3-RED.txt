@@ -1,0 +1,40 @@
+# CLOSURE-PROBE-R3 RED-свидетельство (E-0158, №7, волна 0)
+Дата: 2026-12-09 06:54:42
+Baseline: 162ed4ba6cc9af594233b798e972f4b1aada41c3 (git archive, копия ТОЛЬКО tests/test_closure_probe_r3.py)
+Prereg: E-0158, запечатан в 4ea8c3a9cd48439f8ee3f3bb5fa38017de394eba ДО кода.
+Прогноз prereg: ровно 0/9 rc=1 — все девять красные на приборе E-0114 (v2):
+  T1 живое дерево: v2 не печатает bodies_checked и не ходит транзитивно
+     (проверяемое тело — только обёртка и _in, без вызываемых loopmod.rs);
+  T2 нет предмета: v2 даёт rc=1 с причиной, но НЕ вердикт CLOSURE_NOT_VERIFIABLE
+     rc=2 (контракт R3 не существует);
+  T3 fs::read_to_string в tool_netprobe: v2 не проверяет третий объявленный
+     скоп fs.read вовсе — мутация невидима, rc=0;
+  T4 libc::write в tool_search_in: словарь записи v2 — только WRITE_MARKERS
+     без raw-примитивов libc:: — мутация невидима, rc=0;
+  T5 crate::sandbox::reach в tool_list_in: сетевой словарь v2 не содержит
+     sandbox:: (и libc-сокетов) — мутация невидима, rc=0;
+  T6 строка net + File::create в tool_netprobe: шаблон v2 tool_net\w*
+     поглощает tool_netprobe — нарушение приписано «net» (коллизия),
+     ожидаемой атрибуции netprobe нет;
+  T7 упоминание File::create в комментарии tool_list_in: v2 ищет маркеры
+     в сыром тексте без вырезания литералов/комментариев — комментарий
+     краснит, rc=1 вместо PASS;
+  T8 строка net без мутаций: v2 без транзитивности не видит bridge_config
+     (остаток F6: читает /bridge-host+env до policy_allows), и скоп fs.read
+     не проверяет — rc=0 вместо поимки;
+  T9 манифест baseline: 135 python-entries (не 136), entry
+     test_closure_probe_r3.py отсутствует.
+
+## Прогон suite на baseline (полный вывод)
+[FAIL] T1 honest: rc=0, ожидалось 0, 6/6, bodies 38, отверстия net/head, 3 поймано
+[FAIL] T2 no subject: rc=1, ожидалось 2 CLOSURE_NOT_VERIFIABLE без traceback
+[FAIL] T3 read in netprobe: rc=0, ожидалось 1 netprobe/запрещает чтение
+[FAIL] T4 libc::write in search: rc=0, ожидалось 1 search/libc::write
+[FAIL] T5 sandbox:: in list: rc=0, ожидалось 1 list/sandbox::
+[FAIL] T6 net/netprobe collision: rc=1, ожидалось 1 с атрибуцией netprobe
+[FAIL] T7 comment not a call-site: rc=1, ожидалось 0 PASS
+[FAIL] T8 F6 transitive: rc=0, ожидалось 1 net/запрещает чтение/read_to_string
+[FAIL] T9 manifest/statics: python=135 (ожидалось 136), entry=False
+итог: 0/9
+
+## Вердикт: RED ровно 0/9 rc=1 по прогнозу prereg — срез не писал зелёного о baseline.

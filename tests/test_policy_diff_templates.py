@@ -172,12 +172,12 @@ def main() -> int:
     except (json.JSONDecodeError, KeyError, OSError):
         pass
     ok_manifest = (entry is not None and entry.get("runner") == "custom-main"
-                   and entry.get("minimum_checks") == 6 and count == 135)
+                   and entry.get("minimum_checks") == 6 and count == 136)
     agg = AGG.read_text(encoding="utf-8") if AGG.is_file() else ""
     ok_agg = "import Proofs.Match" in agg
     check(ok_manifest and ok_agg,
           f"манифест: test_policy_diff_templates.py custom-main minimum_checks 6, "
-          f"Python {count}/135; Proofs.lean импортирует Match ({ok_agg})")
+          f"Python {count}/136; Proofs.lean импортирует Match ({ok_agg})")
 
     failed = sum(0 if flag else 1 for flag, _ in RESULTS)
     for flag, message in RESULTS:

@@ -190,10 +190,10 @@ def main() -> int:
     except (json.JSONDecodeError, KeyError, OSError):
         pass
     ok_manifest = (entry is not None and entry.get("runner") == "custom-main"
-                   and entry.get("minimum_checks") == 8 and count == 135)
+                   and entry.get("minimum_checks") == 8 and count == 136)
     check(ok_manifest,
           f"манифест: test_resource_guard.py custom-main minimum_checks 8, "
-          f"Python {count}/135")
+          f"Python {count}/136")
 
     failed = sum(0 if flag else 1 for flag, _ in RESULTS)
     for flag, message in RESULTS:

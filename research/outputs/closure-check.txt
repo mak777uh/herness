@@ -1,14 +1,19 @@
 # Соответствие кода инструментов объявленному замыканию
 
-search     нарушений нет
-list       нарушений нет
-read       нарушений нет
-write      нарушений нет
-seal       нарушений нет
-netprobe   нарушений нет
-контроль   поймано
+search     нарушений нет (тел: 10: tool_search, tool_search_in, workspace_root, collect_files, deny_symlink_arg, find_ci, resolve_in, skip_dir, normalize, plain)
+list       нарушений нет (тел: 8: tool_list, tool_list_in, workspace_root, deny_symlink_arg, keep_list_entry, resolve_in, normalize, plain)
+read       нарушений нет (тел: 7: tool_read, tool_read_in, workspace_root, normalize, object_error, plain, read_refusal)
+write      нарушений нет (тел: 5: tool_write, tool_write_in, workspace_root, normalize, write_refusal)
+seal       нарушений нет (тел: 7: tool_seal, tool_seal_in, workspace_root, normalize, object_error, plain, read_refusal)
+netprobe   нарушений нет (тел: 1: tool_netprobe)
+отверстия   net, head — в KNOWN_TOOLS без строки замыкания; ЗАФИКСИРОВАНО (registry.jsonl заморожен digest-событиями E-0090, net легализован карточкой E-0115; добавление строк — решение владельца, №10)
+контроль    File::create в tool_read_in (запись запрещена): поймано
+контроль    libc::write в tool_search_in (запись запрещена): поймано
+контроль    fs::read_to_string в tool_netprobe (чтение запрещено): поймано
 
 покрытие: 6/6 инструментов
+bodies_checked: 38 (включая транзитивные вызываемые loopmod.rs)
 нарушений: 0
-# Что доказывает: у инструментов без права записи в теле нет вызовов записи.
-# Что НЕ доказывает: что обход через уже доступные функции невозможен — это проверяет прогон.
+Вердикт: PASS (нарушений 0, покрытие 6/6, контроля пойманы)
+# Что доказывает: у инструментов без права записи/чтения/сети в проверяемом коде нет соответствующих вызовов.
+# Что НЕ доказывает: обход через методы, макросы и модули вне loopmod.rs (граф текстовый); что обход через уже доступные функции невозможен — это проверяет прогон.
