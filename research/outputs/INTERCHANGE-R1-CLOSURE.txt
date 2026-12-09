@@ -1,0 +1,230 @@
+# INTERCHANGE-R1 closure-свидетельство (E-0162, №74, блок М, T4 = теорема замены, волна 2)
+
+Дата: 09.12.2026. Задача №74 (TASKS.md, блок М планов 08.12, T4):
+proofs/Proofs/Interchangeability.lean — для детерминированного
+посредника совпадение конечных трасс журнала ⇒ наблюдательная
+эквивалентность ячейки: IC1 (трассы равны ⇒ ObsEquiv), IC2
+(бисимуляция переносит трассы), IC3 (различающий шаг ⇒ негатив,
+машиностроимый decide-пример), SIM (assume-guarantee),
+interchangeability (главная), мост к №73
+(acyclic_priority_singleton = Norms.np1_deterministic); питает
+цель фазы 4 (№47).
+
+Prereg: lab/prereg/INTERCHANGE-R1.json, schema 2, запечатан ДО кода в
+commit 20343ccf701aa37ff4981b7be05a13423996a9e8 (CI 48309496484 completed success, печать seal.py
+см. sidecar lab/prereg/INTERCHANGE-R1.json.sha256), baseline
+2e85f3871a00fa33e5d504c75bf72e5d28a1ab4c (closure №73 NORM-PRIORITY-R1).
+
+RED: итог 0/6 rc=1 по прогнозу prereg (git archive baseline 2e85f38 +
+копия ТОЛЬКО tests/test_interchange_r1.py; артефакт
+research/outputs/INTERCHANGE-R1-RED.txt запечатан sha256 см.
+research/outputs/INTERCHANGE-R1-RED.txt.sha256). Ровно 6 красных
+честно по прецеденту E-0139/E-0146/№73: на baseline нет ни прибора,
+ни Interchangeability.lean, ни entry манифеста — T1-T4 красят
+exists-гвардами (subprocess по несуществующему файлу — гвард, не
+исключение), T5 красит MOD_OK-гвардом (модуль не загружается, без
+traceback), T6 манифест baseline ≠ 140, entry нет. Зелёных на
+baseline нет.
+
+## Состав среза
+
+- proofs/Proofs/Interchangeability.lean: НОВЫЙ, LF, import
+  Proofs.Norms, namespace Interchange, без Mathlib
+  (leanprover/lean4:v4.36.0-rc2, packages: [] байт-в-байт) —
+  Edge{src,label,dst}/Cell{states,start,edges}; det — контракт
+  данных (все рёбра пары (источник, метка) в одну цель); step =
+  filter+map+head? (функция по построению); runTo — bind-рекурсия
+  с собственными уравнениями (rfl); TraceEq = ∀ ls, isSome
+  прогонов равны. IC1 public ic1_interchange: det a ∧ det b ∧
+  TraceEq ⇒ ObsEquiv — свидетельство: отношение равенства
+  остаточных трасс, перенос индукцией по трассе; гипотезы
+  hda/hdb — контракты формулировки (в доказательстве не
+  используются, документировано, linter.unusedVariables точечно
+  приглушён, НЕ удалены). IC2 ic2_bisim_traceEq: бисимуляция
+  (BisimTransfer root/forward/backward) переносит исполняемость
+  трасс в обе стороны. IC3 (негатив): ic3_no_equiv_of_trace_diff
+  (контрапозиция) + decide-пара cellA (read→write) vs cellB
+  (read→drop) — метка различает на достижимой паре,
+  эквивалентность НЕ выводится (машиностроимый негатив по образцу
+  HML-различающей формулы cslib-digest). SIM (assume-guarantee):
+  Sim/Reach/Inv/NetInv/TraceSafe, sim_lifts_invariant,
+  sim_preserves_trace_safety, refinements_lift_invariants
+  (A ⊑ C, B ⊑ C ⇒ инварианты сети держатся на обеих).
+  interchangeability (главная: ObsEquiv ∧ NetInv обеих).
+  BRIDGE (мост к №73): acyclic_priority_singleton =
+  Norms.np1_deterministic — строгая тотальная транзитивная база ⇒
+  ровно один победитель; связь данных и LTS доктринальная.
+  #print axioms всех 6 теорем ровно [propext, Classical.choice,
+  Quot.sound] (RUNS-артефакт).
+- bin/interchange.py: НОВЫЙ, LF, fail-closed, без сети; --check
+  (маркеры IC1/IC2/IC3/interchangeability/SIM/BRIDGE; sorry
+  включая тактик-форму := sorry; namespace; агрегат импортирует;
+  defaultTargets; packages []; точный пин; примеры schema;
+  сверка Lean-литералов cellA/cellB с JSON поле-в-поле балансом
+  скобок — урок 3356; детектор воспроизводит все ожидания),
+  --runs (resource_guard предчек rc3/rc2 ≠ PASS; lake build
+  Proofs.Interchangeability под HOME=/root с /usr/bin/time -v,
+  пик RSS ≤ 900 МБ; аксиомы через scratch /tmp + lake env lean),
+  --self-test 10 кейсов песочницы (эквивалентная пара/
+  различающий шаг/недет/битая/ghost/детерминизм + зелёная
+  песочница/sorry красный/сирота красная/planted ложное
+  ожидание) БЕЗ fake lake. Детектор пары detect_pair строже
+  теоремы (прецедент «ничья» №73): валидность → «битая ячейка»,
+  недет-рёбра → «не детерминирована» ДО прогона (зеркалит
+  гипотезы det), ghost-ветки → «недостижим», различающий шаг
+  (BFS по парам состояний от (start, start), объединённый
+  алфавит) → «различающий шаг» (зеркалит TraceEq; HML-образец).
+- lab/tools/interchange-examples.json: НОВЫЙ, LF, schema
+  interchange-examples/1, 6 примеров (ok-reindex, ok-chain;
+  refuse-differ-one-step (= Lean cellA/cellB), refuse-nondet,
+  refuse-broken, refuse-ghost-branch).
+- tests/test_interchange_r1.py: НОВЫЙ, custom-main, 6 проверок
+  (CRLF), адресов сети не несёт; T1 живое --check rc=0; T2 без
+  Interchangeability.lean красный fail-closed; T3 агрегат без
+  импорта красный (сирота); T4 различающий шаг при ожидании ok
+  красный «не воспроизводит»; T5 детектор напрямую (importlib,
+  MOD_OK-гвард): эквивалентная пара ok, cellA/cellB «различающий
+  шаг», недет «не детерминирована», ghost «недостижим»; T6
+  манифест 140 + entry + статика прибора.
+- proofs/Proofs.lean += import Proofs.Interchangeability (11-й
+  импорт); БЕЗ нового гейта (№56): гейты 44/пробы 36, CI-джоба
+  lean собирает агрегат.
+
+## Прогоны и счётчики
+
+- разведка ДО запечатания fast 3363-3366: staged-билд зелёный
+  (сборка ~493 мс, пик RSS свежего билда 504660 kB ~505 МБ ≤ 900);
+  аксиомы 6/6 стандартные; --check rc=0; --self-test 10/10;
+  suite 6/6 на манифесте 140; check_lean_imports 17 модулей из
+  6 корней; 6 затронутых suite зелёные (journal_usage 7/7,
+  closure_probe_r3 9/9, policy_contract_r1 9/9, bridge_profile_r1
+  12/12, uncertainty_taxonomy 6, norms_priority_r1 6/6);
+  baseline-RED 0/6 rc=1 без Traceback (FAILS=6).
+- RED 3234: итог 0/6 rc=1, артефакт запечатан, seals 258/0.
+- код-шаг 3235: копия драфтов (LF/CRLF по контрактам), манифест
+  139→140, пины 26 файлов (итого замен 56), STALE_139=0,
+  E-0137/E-0138/E-0161 не тронуты, 27 файлов с пином 140;
+  lake build + axioms живым деревом; прибор --check rc=0 +
+  --self-test 10/10; suite 6/6; манифест 140+4; импорты;
+  6 затронутых suite зелёные.
+- батарея честно (3236 упал → ретрай 3240 зелёный): 3236 упала
+  на секции счётчиков — verify_claims --fast «утверждений: 409;
+  провалено: 1» (имя красного claim скрыло обрезкой tail -2; до
+  падения всё зелёное: --check rc=0, --self-test 10/10,
+  --runs rc=0, RUNS запечатан, suite 6/6, 31 suite PASS,
+  манифест 140+4, prereg 151). Диагностика 3367: одиночный
+  полный прогон verify_claims --fast 409/0 зелёный (все claims
+  [ok], паспорта №73 валидны); 3368 (fast-полоса): после
+  двойного прогона interchange-suite 409/0, оборван таймаутом
+  полосы на полном цикле (exit=124 — таймаут полосы, не гвард).
+  Ретрай 3240 (long-полоса, verify_claims ПОЛНЫМ выводом —
+  урок 3236) ПОЛНОСТЬЮ ЗЕЛЁНЫЙ (exit=0): --check rc=0 (маркеры:
+  пин, импортов 11, примеров 6), --self-test 10/10, --runs rc=0
+  на живом дереве (resource_guard PASS, сборка, пик RSS
+  110 МБ ≤ 900, аксиомы стандартные) — артефакт
+  research/outputs/INTERCHANGE-R1-RUNS.txt запечатан заново
+  (свежая батарея = свежая печать); suite 6/6; 31 suite PASS
+  (26 пин + новый interchange +
+  tool_card/gates_w11/policy_canonical/r8_repros); манифест
+  --check 140 Python + 4 Rust, prereg 151, verify_claims --fast
+  409/0 («провалено: 0» в полном выводе), seals 259/0 (печать
+  RUNS уже учтена счётчиком), паспорта 79/0, build_registry
+  --check, rule_genesis PASS (правил 23 — policy.json не
+  менялся), policy_hygiene PASS, path_matrix PASS (room-profile
+  не менялся), lake-manifest packages: []; замороженные пути
+  не тронуты (в proofs/ правлены только Interchangeability.lean
+  и Proofs.lean; lake-manifest/lean-toolchain байт-в-байт);
+  падение 3236 не воспроизвелось ни в одном из трёх контекстов
+  (одиночный прогон, после interchange-suite, полный цикл
+  батареи) — транзиент/флейк, зафиксирован честно.
+- closure-прогоны: assumptions_registry --docs (443) + --check
+  rc=0, suite 6/6, verify_claims --fast 411/0, seal verify-all
+  260/0 (прогноз prereg 260: prereg + RED + RUNS + closure —
+  урок дрейфа №73 учтён, все 4 печати в прогнозе), паспорта 81/0
+  (счётчик verification_record check-all считает CLOSURE-строки
+  CLAIMS: срез добавляет обе строки C-0449/C-0450; оговорка в
+  prereg, прецедент дрейфа E-0152/E-0155), prereg check 151,
+  манифест --check 140 Python + 4 Rust, прибор --check rc=0,
+  gates auto rc=0 ([FAIL] 0 по всему логу), audit инварианты
+  «- нет», W18 информационно.
+
+## Коммиты и CI
+
+- prereg 20343ccf701aa37ff4981b7be05a13423996a9e8 (CI 48309496484 completed success);
+- candidate b91560a3e268617a85adc1ac99f2e7086a801884 (CI 48315931829 completed success);
+- closure — этот коммит (CI добирается fast-полосой).
+
+## Дефекты среза (честно: были, вскрыты гвардами и разведкой)
+
+1. Разведка (до запечатания, долг среза не тронут — драфты жили
+   вне репо): прогон 3363 (файл вслепую) упал с 10 ошибками
+   компиляции: Option.noConfusion universe-mismatch на none = some
+   (×3) — заменён absurd h (by simp) по прецеденту Norms.lean;
+   List.mem_cons_self в Lean 4.36 имплицитен — by simp (×4);
+   потерянный P-аргумент sim_lifts_invariant (×4); лишний .symm
+   в backward-ветке ic1; cases-подстановка в runTo_single_step.
+   Прогон 3364 зелёный (build rc=0, аксиомы 6/6;
+   linter.unusedVariables на гипотезах-контрактах hda/hdb
+   приглушён точечно с комментарием, гипотезы НЕ удалены).
+   Прогон 3365 вскрыл дефект прибора: GOOD_EXAMPLES-фикстура
+   именовала пример differ-one-step, а статика прибора ищет
+   refuse-differ-one-step — кейс 7 self-test красный; сфера
+   примера совпала с Lean-литералами байт-в-байт, дефект был
+   только в имени фикстуры; исправлено ДО запечатания.
+   Прогон 3366 ПОЛНОСТЬЮ ЗЕЛЁНЫЙ — все дефекты разведки отражены
+   в prereg ДО запечатания.
+2. Прогон 3232 (prereg-коммит) упал на гварде свободы имён:
+   паттерн «Interchangeability» находил доктринальное упоминание
+   концепта в research/EXTERNAL-AUDIT-NOTES.md:595 — концепт, не
+   имя среза; конфликтов экспериментальных идентификаторов нет;
+   гвард сужен (имена проверяются в lab/tests/bin/research),
+   перезапуск 3233 зелёный. E-0162/C-0449/C-0450 свободны (гвард
+   прошёл).
+3. Прогнозы счётчиков сверены с уроками №73: seals — все 4
+   печати (prereg + RED + RUNS + closure) заложены в прогноз
+   prereg (урок дрейфа +1 учтён); паспорта — прогноз с
+   оговоркой (счётчик считает CLOSURE-строки CLAIMS, срез
+   добавляет обе строки); пик RSS в пороге; аксиомы стандартные.
+   Фактические числа батареи/closure сверены с прогнозом при
+   запечатании; расхождения (если бы были) фиксировались бы в
+   настоящем артефакте честно.
+4. Батарея 3236 упала на verify_claims --fast 409/1 (транзиент,
+   не воспроизведён диагностикой 3367/3368 и ретраем 3240 —
+   см. «Прогоны и счётчики»); урок внесён в конвенцию:
+   verify_claims в батареях выводится ПОЛНОСТЬЮ (tail -2 скрыл
+   имя красного claim), при красном батарея печатает красные
+   claims ДО остановки гварда; ретрай под новым номером 3240.
+
+## Вердикт
+
+Вердикт: PASS (срез закрыт по контракту prereg; границы ниже)
+
+## ГРАНИЦА
+
+1. Прибор — детектор ДАННЫХ, не вывод теорем: IC1/IC2/IC3/SIM/
+   interchangeability выведены в Lean; двойная реализация
+   зеркалит семантику (step/runTo/detect_pair поле-в-поле), при
+   расхождении с примерами — красный fail-closed, но прибор не
+   заменяет Lean и не судит доказательства.
+2. Детерминизм живой комнаты не заявляется (допущение, не
+   подтверждённое срезом — граница среза); подъём C→A заявляется
+   для модели, не кода;
+   соответствие Rust-кода модели не заявляется (model_checked).
+3. Мост к №73 (acyclic_priority_singleton = Norms.np1_deterministic)
+   связывает данные и LTS доктринально: формального соответствия
+   между NormBase и Cell-автоматами не заявляется.
+4. Deterministic.bisim_tfae (Mathlib) — отложенный лейн (никаких
+   Mathlib-загрузок, lake-manifest packages: [] — инвариант);
+   systemd-run MemoryMax=1500M только при systemd в WSL, иначе
+   N/A с причиной (≠ PASS) — прибор измеряет фактический пик RSS
+   /usr/bin/time -v.
+5. Полный CI-PASS не заявляется: residual C-0358 (netns
+   non-blocking) остаётся; RED 0/6 — на baseline нет ни прибора,
+   ни модели, ни entry: все 6 проверок красные честно (прецедент
+   E-0139/E-0146/№73).
+
+## Seal
+
+closed 2026-12-09; sidecar .sha256 рядом; паспорт верификации
+INTERCHANGE-R1-CLOSURE.verification-record.json (claim C-0449,
+experiment E-0162).
