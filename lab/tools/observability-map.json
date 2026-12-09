@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "comment": "E-0134 OBSERVABILITY-MAP-R1 (№58, EPI-01): матрица наблюдаемости «событие × (генерируется / попадает в журнал / проверяется / есть отрицательная проба)». Каждая ячейка — машинно разрешимая ссылка (kind: code|test|bin|experiment|claim), НЕ предположение; пустая ячейка — только объявленный gap {reason, source}. Прибор bin/observability_map.py разрешает ссылки по живому дереву. Словарь journal-event сверяется с decode_event (13), refusal-code — с grep-множеством S-кодов core-rs (9). epistemic gap ≠ observability gap: карта фиксирует, что наблюдаемо и чем проверено, не что истинно.",
+  "comment": "E-0134 OBSERVABILITY-MAP-R1 (№58, EPI-01): матрица наблюдаемости «событие × (генерируется / попадает в журнал / проверяется / есть отрицательная проба)». Каждая ячейка — машинно разрешимая ссылка (kind: code|test|bin|experiment|claim), НЕ предположение; пустая ячейка — только объявленный gap {reason, source}. Прибор bin/observability_map.py разрешает ссылки по живому дереву. Словарь journal-event сверяется с decode_event (14, POST-RED E-0155: добавлено событие usage), refusal-code — с grep-множеством S-кодов core-rs (9). epistemic gap ≠ observability gap: карта фиксирует, что наблюдаемо и чем проверено, не что истинно.",
   "rows": [
     {"id": "run/start", "category": "journal-event",
      "generated": [{"kind": "code", "file": "core-rs/src/loopmod.rs", "marker": "record(&mut journal, &mut events, \"run/start\""}],
@@ -32,6 +32,11 @@
      "journal": [{"kind": "code", "file": "core-rs/src/loopmod.rs", "marker": "\"step/error\" => \"step/error\""}],
      "checked": [{"kind": "test", "file": "tests/test_w03_lifecycle.py"}, {"kind": "test", "file": "tests/test_accept.py"}],
      "negative_probe": {"gap": true, "reason": "отрицательная проба не локализована: приёмка видит step/error положительно (test_accept), инъекции ложного step/error нет", "source": "recon 07.12, E-0134"}},
+    {"id": "usage", "category": "journal-event",
+     "generated": [{"kind": "code", "file": "core-rs/src/loopmod.rs", "marker": "record(&mut journal, &mut events, \"usage\","}],
+     "journal": [{"kind": "code", "file": "core-rs/src/loopmod.rs", "marker": "\"usage\" => \"usage\""}],
+     "checked": [{"kind": "test", "file": "tests/test_journal_usage.py"}],
+     "negative_probe": [{"kind": "test", "file": "tests/test_journal_usage.py"}]},
     {"id": "claim/anchored", "category": "journal-event",
      "generated": [{"kind": "code", "file": "core-rs/src/loopmod.rs", "marker": "record(&mut journal, &mut events, \"claim/anchored\""}],
      "journal": [{"kind": "code", "file": "core-rs/src/loopmod.rs", "marker": "\"claim/anchored\" => \"claim/anchored\""}],

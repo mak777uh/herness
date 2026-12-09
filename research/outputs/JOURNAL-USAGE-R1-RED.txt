@@ -1,0 +1,22 @@
+# JOURNAL-USAGE-R1 RED-свидетельство (E-0155, №9, волна 0)
+Дата: 2026-12-09 05:40:36
+Baseline: c9757b954be0d1bcaec9c660bbf06c764b7190e1 (git archive, копия ТОЛЬКО tests/test_journal_usage.py)
+Прогноз prereg (запечатан ДО кода, seal sidecar рядом с prereg): ровно 2/7 rc=1 —
+зелёные на baseline: (3) полный cargo test --lib без провалов (регресс-контроль старых
+тестов — его зелёность ДО правки и есть предмет) и (6) bin/journal_typed.py PASS
+(словарь писателя — core/*.py, Rust-писатель вне контура E-0116); красные: (1)(2)
+фильтры journal_usage_r1/ownersig_r1 находят 0 тестов, (4) проза-парсер
+split("потрачено ") ещё в resume_state, (5) usage call-site отсутствует,
+(7) манифест 134 != 135.
+
+## Прогон suite на baseline (полный вывод)
+[FAIL] journal_usage_r1-тестов 0/5, провалено 0 (rc=0)
+[FAIL] ownersig_r1-тестов 0/3, провалено 0 (rc=0)
+[ok] полный lib-прогон без провалов (rc=0, failed=0)
+[FAIL] resume не парсит прозу: split("потрачено ") удалён из loopmod.rs
+[FAIL] писатель: проза step + типизированная usage вместе, decode_event знает usage
+[ok] типизация журналов PASS — Rust-писатель вне словаря core/*.py (rc=0)
+[FAIL] манифест знает suite (minimum_checks 7, python 134/135)
+итог: 2/7
+
+## Вердикт: RED ровно 2/7 rc=1 по прогнозу prereg — срез не писал зелёного о baseline.

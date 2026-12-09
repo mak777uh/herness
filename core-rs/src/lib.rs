@@ -11,6 +11,7 @@ pub mod host_event;
 pub mod journal;
 pub mod loopmod;
 pub mod model;
+pub mod ownersig;
 pub mod relay;
 pub mod sandbox;
 

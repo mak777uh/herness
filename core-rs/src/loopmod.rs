@@ -283,6 +283,11 @@ pub fn resume_state(path: &Path) -> Result<Resumed, String> {
         closed: false,
     };
     let mut pending: Option<String> = None;
+    // JOURNAL-USAGE-R1 (E-0155): типизированный носитель расхода. Шаги без единой
+    // usage-записи — журнал старого формата: продолжение отказано, потому что бюджет
+    // для него неизвестен, а молчаливый 0 удваивал бы его.
+    let mut usage_seen = false;
+    let mut last_usage_step: u64 = 0;
     for entry in &walked.entries {
         if entry.kind == crate::journal::Kind::Commit {
             state.closed = true;
@@ -317,17 +322,40 @@ pub fn resume_state(path: &Path) -> Result<Resumed, String> {
             }
             "step" => {
                 state.steps += 1;
-                if let Some(value) = event.detail.split("потрачено ").nth(1) {
-                    if let Ok(spent) = value.trim().parse::<f64>() {
-                        state.spent = spent;
-                    }
+                // JOURNAL-USAGE-R1 (E-0155): расход восстанавливается ТОЛЬКО типизированной
+                // usage-записью ниже. Проза «N, потрачено X» остаётся в журнале для человека
+                // и accept.py (F-MONEY-2), но продолжение на неё не опирается: смена
+                // формулировки больше не может молча обнулить бюджет.
+            }
+            "usage" => {
+                // Fail-closed: usage-запись есть, но JSON не разобрался — продолжение
+                // отказано с причиной, а не «расход 0» (молчаливый 0 удваивал бюджет).
+                let value: serde_json::Value = serde_json::from_str(&event.detail)
+                    .map_err(|_| "resume refused: usage-запись не разобрана".to_string())?;
+                let step = value.get("step").and_then(serde_json::Value::as_u64)
+                    .ok_or_else(|| "resume refused: usage без поля step".to_string())?;
+                let spent = value.get("spent").and_then(serde_json::Value::as_f64)
+                    .ok_or_else(|| "resume refused: usage без поля spent".to_string())?;
+                if !spent.is_finite() || spent < 0.0 {
+                    return Err("resume refused: usage с не-числом или отрицательным spent".to_string());
                 }
+                if step < last_usage_step {
+                    return Err("resume refused: usage-шаги убывают".to_string());
+                }
+                last_usage_step = step;
+                state.spent = spent;
+                usage_seen = true;
             }
             "claim/anchored" | "claim/unverified" | "claim/misquoted" | "claim/unanchored" => {}
             _ => {}
         }
     }
     state.calls = state.history.len();
+    if state.steps > 0 && !usage_seen {
+        // Журнал с шагами, но без типизированных usage-записей: расход неизвестен,
+        // продолжение с бюджетом «с нуля» молча удвоило бы его — отказ честнее.
+        return Err("resume refused: шаги без типизированных usage-записей".to_string());
+    }
     Ok(state)
 }
 
@@ -2192,6 +2220,15 @@ fn run_task_from(
                 prompt = compose_prompt(task, &history, last.as_deref());
                 record(&mut journal, &mut events, "step",
                        format!("{steps}, потрачено {spent:.8}"))?;
+                // JOURNAL-USAGE-R1 (E-0155): типизированный носитель расхода — числа
+                // структурой, не прозой. Проза выше остаётся для человека и accept.py
+                // (F-MONEY-2), продолжение (resume_state) читает только эту запись.
+                // Формат собран вручную, а не через serde_json::json!: Value::Object
+                // по умолчанию сортирует ключи алфавитом ({"spent":..,"step":..}), а
+                // канонической записи нужен байт-в-байт детерминированный вид
+                // {"step":..,"spent":..} — тот же, что в фикстурах продолжения.
+                record(&mut journal, &mut events, "usage",
+                       format!("{{\"step\":{steps},\"spent\":{spent:.8}}}"))?;
                 // Долговечность на каждом шаге: журнал на диске нужен для продолжения после
                 // обрыва питания. Без sync файл остаётся в кэше, и обрыв уносит прогон целиком —
                 // продолжать будет нечего (F-0027).
@@ -2473,6 +2510,9 @@ fn decode_event(payload: &[u8]) -> Event {
         "tool/call" => "tool/call",
         "tool/result" => "tool/result",
         "step" => "step",
+        // JOURNAL-USAGE-R1 (E-0155): типизированный расход. Без этой ветки usage-запись
+        // стала бы «неизвестным событием» и ломала бы порядок журнала.
+        "usage" => "usage",
         "step/error" => "step/error",
         "claim/anchored" => "claim/anchored",
         "claim/unverified" => "claim/unverified",
@@ -3139,8 +3179,127 @@ mod tests {
         assert!(state.task.contains("найти X"), "{}", state.task);
         assert_eq!(state.history.len(), 1);
         assert_eq!(state.torn, 4, "хвост {}", state.torn);
+        // JOURNAL-USAGE-R1 (E-0155): расход восстановлен из типизированной usage-записи,
+        // не из прозы «N, потрачено X».
+        assert!((state.spent - 0.0001).abs() < 1e-12, "расход {}", state.spent);
         assert!(!state.closed);
         std::fs::remove_dir_all(path.parent().unwrap()).ok();
+    }
+
+    // JOURNAL-USAGE-R1 (E-0155): числа структурой, не прозой. Прогон кладёт расход
+    // типизированной usage-записью рядом с прозой, продолжение читает только её.
+
+    #[test]
+    fn journal_usage_r1_переименованная_проза_не_меняет_resume() {
+        // Тест-дефект задачи №9: проза переименована — resume обязан дать тот же
+        // spent из типизированной записи. Раньше парсер прозы молча давал 0,
+        // и бюджет продолжения удваивался.
+        let dir = fixture("ju-r1-renamed-prose");
+        let path = dir.join("journal.bin");
+        {
+            let mut journal = Journal::open(&path).unwrap();
+            journal.append("run/start task: найти X".as_bytes(), Kind::Data).unwrap();
+            journal.append(b"tool/call read a.md", Kind::Data).unwrap();
+            journal.append(b"tool/result ok 1: first line", Kind::Data).unwrap();
+            journal.append("step 1, израсходовано 0.00010000".as_bytes(), Kind::Data).unwrap();
+            journal.append(b"usage {\"step\":1,\"spent\":0.0001}", Kind::Data).unwrap();
+            journal.sync().unwrap();
+        }
+        let state = resume_state(&path).unwrap();
+        assert!((state.spent - 0.0001).abs() < 1e-12, "расход {}", state.spent);
+        assert_eq!(state.steps, 1, "шагов {}", state.steps);
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn journal_usage_r1_битая_usage_отказывает_продолжение() {
+        // Fail-closed: usage-запись есть, JSON не разобрался — отказ с причиной,
+        // не «расход 0» и не паника.
+        let dir = fixture("ju-r1-broken-json");
+        let path = dir.join("journal.bin");
+        {
+            let mut journal = Journal::open(&path).unwrap();
+            journal.append("run/start task: найти X".as_bytes(), Kind::Data).unwrap();
+            journal.append("step 1, потрачено 0.00010000".as_bytes(), Kind::Data).unwrap();
+            journal.append(b"usage {\"step\":1,\"spent\":", Kind::Data).unwrap();
+            journal.sync().unwrap();
+        }
+        let error = resume_state(&path).unwrap_err();
+        assert!(error.contains("resume refused"), "{error}");
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn journal_usage_r1_usage_без_поля_отказывает() {
+        // Носитель без поля — не носитель: отсутствие step/spent значит, что
+        // расход не восстановить, и продолжение отказано.
+        let dir = fixture("ju-r1-no-field");
+        let path = dir.join("journal.bin");
+        {
+            let mut journal = Journal::open(&path).unwrap();
+            journal.append("run/start task: t".as_bytes(), Kind::Data).unwrap();
+            journal.append("step 1, потрачено 0.00010000".as_bytes(), Kind::Data).unwrap();
+            journal.append(b"usage {\"step\":1}", Kind::Data).unwrap();
+            journal.sync().unwrap();
+        }
+        let error = resume_state(&path).unwrap_err();
+        assert!(error.contains("resume refused"), "{error}");
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn journal_usage_r1_шаги_без_usage_отказывают() {
+        // Журнал старого формата: шаги есть, типизированного носителя нет —
+        // бюджет неизвестен, молчаливый 0 удваивал бы его, поэтому отказ.
+        let dir = fixture("ju-r1-steps-no-usage");
+        let path = dir.join("journal.bin");
+        {
+            let mut journal = Journal::open(&path).unwrap();
+            journal.append("run/start task: найти X".as_bytes(), Kind::Data).unwrap();
+            journal.append(b"tool/call read a.md", Kind::Data).unwrap();
+            journal.append(b"tool/result ok 1: first line", Kind::Data).unwrap();
+            journal.append("step 1, потрачено 0.00010000".as_bytes(), Kind::Data).unwrap();
+            journal.sync().unwrap();
+        }
+        let error = resume_state(&path).unwrap_err();
+        assert!(error.contains("resume refused"), "{error}");
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn journal_usage_r1_писатель_кладёт_прозу_и_usage_вместе() {
+        // Прогон обязан писать ОБЕ записи на каждом шаге: проза — контракт
+        // accept.py (F-MONEY-2), usage — типизированный носитель расхода.
+        // Порядок журнала после новой записи обязан оставаться зелёным.
+        let dir = fixture("ju-r1-writer");
+        let path = dir.join("journal.bin");
+        let mut stub = crate::model::Stub::new(vec![
+            "TOOL read a.md".to_string(),
+            "DONE ответ: a.md:1 «первая строка»".to_string(),
+        ]);
+        let budget = Budget { steps: 4, seconds: 10.0, allowance: 1.0 };
+        let outcome = run_task_with_budget(&path, "найти X", &mut stub, budget, vec!["read".to_string()]).unwrap();
+        let bytes = std::fs::read(&path).unwrap();
+        let walked = crate::journal::walk(&bytes).unwrap();
+        let texts: Vec<String> = walked.entries.iter()
+            .map(|entry| String::from_utf8_lossy(&entry.payload).to_string())
+            .collect();
+        // Инструмент в unit-контуре неисполним: read в производном реестре
+        // quarantined, run_tool_g даёт S13, поэтому DONE не может заякориться
+        // и статус misquoted. Предмет теста — писатель, а не приёмка: done
+        // здесь недостижим по границе реестра, статус зафиксирован честно
+        // (прецедент: прогон_пишет_журнал_и_соблюдает_порядок ждёт unanchored).
+        assert_eq!(outcome.status, "misquoted", "статус {}; журнал:\n{}", outcome.status, texts.join("\n---\n"));
+        let prose_at = texts.iter().position(|text| text.starts_with("step 1, потрачено "))
+            .expect("проза step-записи пропала: контракт accept.py");
+        let usage_at = texts.iter().position(|text| text.starts_with("usage {\"step\":1,\"spent\":"))
+            .expect("типизированная usage-запись не написана");
+        assert_eq!(usage_at, prose_at + 1, "usage-запись лежит не сразу за прозаической");
+        assert!(outcome.order_ok(), "{:?}", outcome.problems);
+        let state = resume_state(&path).unwrap();
+        assert!(state.closed, "прогон закрыт коммитом");
+        assert_eq!(state.steps, 1, "шагов {}", state.steps);
+        std::fs::remove_dir_all(&dir).ok();
     }
 
     #[test]
@@ -3188,6 +3347,9 @@ mod tests {
             journal.append(b"tool/call read a.md", Kind::Data).unwrap();
             journal.append(b"tool/result ok 1: first line", Kind::Data).unwrap();
             journal.append("step 1, потрачено 0.00010000".as_bytes(), Kind::Data).unwrap();
+            // JOURNAL-USAGE-R1 (E-0155): фикстура нового формата — расход типизированной
+            // записью, проза рядом для совместимости контракта accept.py.
+            journal.append(b"usage {\"step\":1,\"spent\":0.0001}", Kind::Data).unwrap();
             journal.sync().unwrap();
         }
         {
@@ -3346,7 +3508,10 @@ mod tests {
         // 8 событий: start, ответ(TOOL), вызов, результат, шаг, ответ(DONE), claim/unanchored,
         // run/end; плюс маркер коммита. Раньше здесь было 9 — лишний run/end, который
         // писался вторым проходом; после H-0008 стадия выводится, а не дописывается.
-        assert_eq!(outcome.events, 8);
+        // POST-RED (E-0155 JOURNAL-USAGE-R1): снова 9 — теперь из-за типизированной
+        // usage-записи сразу за шагом (числа структурой, не прозой); сознательная
+        // смена старого теста раскрыта в candidate-коммите среза.
+        assert_eq!(outcome.events, 9);
         assert_eq!(outcome.commits, 1);
         std::fs::remove_dir_all(&dir).ok();
     }

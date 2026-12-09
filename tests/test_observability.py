@@ -80,8 +80,11 @@ def main() -> int:
         vocab = vocabulary()
         missing = vocab - map_ids
         extra = map_ids - vocab
-        check(len(vocab) == 13 and not missing and not extra,
-              f"словарь decode_event 13/13 покрыт картой (в словаре {len(vocab)}, "
+        # POST-RED (E-0155 JOURNAL-USAGE-R1): словарь событий вырос 13 → 14 —
+        # decode_event теперь знает «usage» (типизированный носитель расхода);
+        # карта получила строку usage, пин синхронно с ней.
+        check(len(vocab) == 14 and not missing and not extra,
+              f"словарь decode_event 14/14 покрыт картой (в словаре {len(vocab)}, "
               f"нет в карте: {sorted(missing) or '—'}, чужих: {sorted(extra) or '—'})")
     except (FileNotFoundError, AttributeError):
         check(False, "словарь decode_event читается (loopmod.rs на месте)")
@@ -178,8 +181,8 @@ def main() -> int:
     except (json.JSONDecodeError, KeyError):
         pass
     check(entry is not None and entry.get("runner") == "custom-main"
-          and entry.get("minimum_checks") == 6 and count == 134,
-          f"манифест: test_observability.py custom-main minimum_checks 6, Python {count}/134")
+          and entry.get("minimum_checks") == 6 and count == 135,
+          f"манифест: test_observability.py custom-main minimum_checks 6, Python {count}/135")
 
     failed = sum(0 if flag else 1 for flag, _ in RESULTS)
     for flag, message in RESULTS:
