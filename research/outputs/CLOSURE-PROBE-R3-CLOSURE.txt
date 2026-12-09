@@ -1,0 +1,139 @@
+# CLOSURE-PROBE-R3 closure-свидетельство (E-0158, №7, волна 0)
+
+Дата: 09.12.2026 (ночь). Задача №7 (CLOSURE-PROBE, остаток после E-0114 — текст
+задачи писался до E-0114 и описывал устаревшее состояние; переинтерпретация
+раскрыта в prereg scope_out).
+
+Prereg: lab/prereg/CLOSURE-PROBE-R3.json, schema 2, запечатан ДО кода в
+commit 4ea8c3a9cd48439f8ee3f3bb5fa38017de394eba (CI 48223901390 completed
+success), baseline 162ed4ba6cc9af594233b798e972f4b1aada41c3.
+
+RED: ровно 0/9 rc=1 по прогнозу prereg (git archive baseline 162ed4ba +
+копия ТОЛЬКО tests/test_closure_probe_r3.py; артефакт
+research/outputs/CLOSURE-PROBE-R3-RED.txt запечатан
+f3db278462ab02bb750bc48db34868e0e26bed88078d4f8606c5ce3cd072aef7).
+Все девять красные на приборе E-0114: T1 нет bodies_checked/транзитивности,
+T2 rc=1 вместо rc=2 CLOSURE_NOT_VERIFIABLE, T3/T4/T5/T8 мутации невидимы
+(нет fs.read-скопа, libc::write, sandbox::, транзитивности), T6 коллизия
+net поглощает netprobe, T7 комментарий краснит, T9 манифест 135/entry нет.
+
+## Состав среза
+
+- bin/closure_probe.py v3 (замена v2 E-0114, 479 строк): транзитивность
+  до фикспоинта по «голым» вызовам name( без точки/:: по функциям
+  loopmod.rs ВНЕ #[cfg(test)] (тест-модуль вырезается автоматом
+  excise_tests; методы/макросы/trait-объекты/crate::-модули невидимы —
+  граница текстового графа, снимает №17; ложное ребро консервативно);
+  точный шаблон tool_<name>(_\w+)?$ закрывает коллизию net/netprobe;
+  третий объявленный скоп fs.read (CLOSURE_READ_MARKERS); словарь
+  raw-примитивов канонический как sinks у callgraph: libc::open/openat/
+  write/syscall + openat2 (голое «libc::» НЕ маркер: libc::ELOOP в
+  read_refusal — константа errno), sandbox:: + libc-сокеты (NET_MARKERS),
+  netprobe-маркер убран (имя диагностического инструмента); маркеры
+  ищутся ПОСЛЕ вырезания литералов и комментариев автоматом
+  _strip_literals (прецедент write_closure E-0118); WRITE_MARKERS НЕ
+  меняется байт-в-байт (единственное определение записи для
+  write_closure E-0118); вердикты PASS/FAIL/CLOSURE_NOT_VERIFIABLE
+  rc=0/1/2 (нет loopmod.rs/реестра — rc=2 «N/A, не зелёный»; пустой
+  реестр — rc=1 vacuous; тело не найдено — rc=1, R2); отрицательный
+  контроль — мутация РЕАЛЬНОГО исходника в памяти end-to-end; отчёт
+  печатает bodies_checked и отверстия net, head (ЗАФИКСИРОВАНЫ, НЕ
+  добавлены: registry.jsonl заморожен digest-событиями E-0090, net
+  легализован карточкой E-0115; добавление строк — решение владельца,
+  №10).
+- tests/test_closure_probe_r3.py: НОВЫЙ, custom-main, 9 проверок
+  (T1 честное дерево rc=0/6-6/bodies 38/отверстия net, head/3 поймано;
+  T2 нет предмета rc=2 без traceback; T3 fs::read_to_string в netprobe;
+  T4 libc::write в search; T5 sandbox:: в list; T6 строка-фикстура net +
+  File::create в netprobe — атрибуция netprobe, «net» не поглощает;
+  T7 комментарий — не call-сайт; T8 F6-остаток: bridge_config пойман
+  транзитивно при объявлении net-строки, без мутаций; T9 манифест 136 +
+  entry minimum_checks 9 + статика: прибор без socket/urllib/requests/
+  httpx, WRITE_MARKERS байт-в-байт, префикс /24-семейства моста
+  собирается из частей — файл suite его не содержит).
+- tests/test_closure_probe_r2.py: ТОЛЬКО M3/M4 — rc=1 -> rc=2
+  CLOSURE_NOT_VERIFIABLE (новый контракт вердикта E-0158, смена раскрыта
+  в docstring), M0/M1/M2/M5/M6 — регрессия без изменений.
+- tests/test-manifest.json: entry после test_closure_probe_r2.py,
+  minimum_checks 9; манифест 135 -> 136 Python (+4 Rust).
+- пины 22 существующих suite синхронно 136 (STALE_135=0; E-0131 и
+  исторические тексты «134->135» не тронуты) + свой (23).
+- research/outputs/CLOSURE-PROBE-R3-RED.txt + .sha256 (f3db2784…).
+- research/outputs/closure-check.txt: живой артефакт прибора (покрытие
+  6/6, bodies_checked 38, нарушений 0, контроля 3 поймано, отверстия
+  net, head).
+
+## Прогоны (батарея, хост WSL)
+
+- suite tests/test_closure_probe_r3.py: 9/9 rc=0 (smoke fast 3323;
+  батарея 3198/3199).
+- suite tests/test_closure_probe_r2.py: 7/7 rc=0 (M3/M4 rc=2 на новом
+  контракте).
+- живой прибор: rc=0, покрытие 6/6, bodies_checked 38, нарушений 0,
+  контроля 3 поймано (File::create в tool_read_in; libc::write в
+  tool_search_in; fs::read_to_string в tool_netprobe), отверстия
+  net, head.
+- батарея-2 long 3199 зелёная end-to-end: 22 пин-suite PASS
+  (SUITE_FAILS=0, STALE_135=0, PINS_136=22), manifest --check ok
+  (136 Python + 4 Rust), prereg check rc=0 (147), verify_claims --fast
+  401/0, seal verify-all 245/0, verification_record check-all 71/0,
+  bridge_policy 22/22 PASS, build_registry --check ok, lake-manifest
+  packages: [].
+- после closure: verify_claims --fast 403/0, seals 246/0, паспорта
+  72/0, coverage 435/435 = 1.0, карта: mapped 41 / assumption-free
+  394 / строк 435 / ссылок 58, docs/ASSUMPTIONS.md регенерирован
+  --docs (435).
+
+## Коммиты и CI
+
+- prereg: 4ea8c3a9cd48439f8ee3f3bb5fa38017de394eba, CI 48223901390
+  completed success.
+- RED: артефакт запечатан f3db278462ab02bb750bc48db34868e0e26bed88078d4f8606c5ce3cd072aef7,
+  seals verify-all 245/0.
+- candidate: 3acfad9bf127be7998f54060c0f06f2c299685c9 (CI 48226733451 completed success).
+- рестарт candidate 3200 -> 3201: closure-правки (CLAIMS/карта/реестр)
+  были сделаны раньше времени и пойманы гейтом ДО коммита ([FAIL]
+  утверждения-проверка C-0084: файла вывода closure ещё нет), дерево
+  откачено байт-в-байт (гвард A2 в 3201 подтвердил), история раскрыта
+  здесь честно.
+
+## Дефекты среза
+
+1. bump-дефект: pin EXPECTED_MANIFEST_PYTHON в
+   tests/test_journal_usage.py (паттерн вне sed-шаблона bump) — пойман
+   батареей 3198 как единственный красный пин-suite, закрыт в файле ДО
+   candidate, батарея-2 3199 зелёная 22/22.
+2. порядок closure-правок: правки закрытия (CLAIMS.md, карта, реестр)
+   сделаны до candidate-коммита — гейт «утверждения-проверка» поймал
+   ссылку на несуществующий closure-артефакт ДО коммита (3200 ABORT,
+   exit 2), дерево откачено байт-в-байт, candidate перезапущен под
+   новым именом 3201 с гвардом A2 (closure-файлы байт-в-байт к HEAD).
+   Коммит не состоялся — история потерь не содержит.
+
+## Вердикт
+
+Вердикт: PASS (срез закрыт по контракту prereg; границы ниже)
+
+## ГРАНИЦА
+
+1. Граф текстовый: обход через методы, макросы, trait-объекты и модули
+   вне loopmod.rs невидим (снимает №17); обход через уже доступные
+   (легальные по замыканию) функции прибором не проверяется — это
+   проверяет прогон.
+2. Отверстия net, head остаются: registry.jsonl заморожен
+   digest-событиями E-0090, net легализован карточкой E-0115;
+   объявление строк замыкания — решение владельца (№10).
+3. Словарь маркеров канонический, не исчерпывающий: маркеры вне
+   словаря (новые crate, нестандартные raw-обёртки) невидимы до
+   расширения словаря — расширение отдельным срезом.
+4. Приёмка «total>0» переинтерпретирована честно (текст задачи писался
+   до E-0114): живой total 6 объявленных строк = 0 — все чисты;
+   total>0 достигается на контролях мутациями end-to-end; F6-остаток
+   ловится транзитивно при объявлении net-строки (suite T8). N/A не
+   PASS: CLOSURE_NOT_VERIFIABLE — не зелёный.
+
+## Seal
+
+closed 2026-12-09; sidecar .sha256 рядом; паспорт верификации
+CLOSURE-PROBE-R3-CLOSURE.verification-record.json (claim C-0441,
+experiment E-0158).

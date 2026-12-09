@@ -1,12 +1,12 @@
 {
- "total": 433,
- "closed": 433,
+ "total": 435,
+ "closed": 435,
  "malformed": 0,
  "coverage": 1.0,
  "verdict": "ANCHORED_WEAK",
  "strict_closed": 220,
- "strict_coverage": 0.512,
- "weak_expects": 187,
+ "strict_coverage": 0.509,
+ "weak_expects": 189,
  "descriptive_artifacts": 32,
  "open": []
 }
