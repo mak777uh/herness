@@ -9,3 +9,4 @@ import Proofs.Refuse
 import Proofs.Match
 import Proofs.Norms
 import Proofs.Interchangeability
+import Proofs.Simulation

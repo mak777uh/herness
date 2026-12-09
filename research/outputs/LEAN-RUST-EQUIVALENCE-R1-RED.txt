@@ -1,0 +1,27 @@
+# LEAN-RUST-EQUIVALENCE-R1 RED-свидетельство (E-0163, №25, блок G планов, расширение третьего аудита 08.12 §4, волна 2)
+Дата: 2026-12-09 21:02:32
+Baseline: f12713c75690bca69ea3c878914cf506c2ee207b (git archive, копия ТОЛЬКО tests/test_refinement_r1.py)
+Prereg: E-0163, запечатан в 5396af1a52ebb8933b5a3431e167b3b1f2de7b02 ДО кода (печать 094968c0856714c8ebc53e5745a65b894da161cc24a66510e4d7309478f73350).
+Прогноз prereg: итог 0/6 rc=1 — ровно 6 красных, зелёных нет (прецедент E-0139/E-0146/№73/№74):
+  T1 живое --check: прибора bin/refinement_registry.py на baseline не существует —
+     exists-гвард красит честно, не исключением;
+  T2 мини-дерево без Simulation.lean: прибора нет — красный fail-closed;
+  T3 агрегат без import Proofs.Simulation: прибора нет — красный (сирота
+     check_lean_imports на baseline не видит Proofs.Simulation);
+  T4 лестница со ступенью без статуса: прибора нет — красный,
+     «лестница RED» не печатается;
+  T5 детектор напрямую: importlib-загрузка невозможна — MOD_OK-гвард
+     красит отсутствием модуля без traceback;
+  T6 манифест baseline: 140 python-entries (не 141), entry
+     test_refinement_r1.py отсутствует.
+
+## Прогон suite на baseline (полный вывод)
+[FAIL] T1 живое --check: прибора bin/refinement_registry.py нет (baseline)
+[FAIL] T2 Simulation.lean отсутствует → красный: прибора нет (baseline)
+[FAIL] T3 агрегат без импорта → красный: прибора нет (baseline)
+[FAIL] T4 ступень без статуса → красный: прибора нет (baseline)
+[FAIL] T5 детектор напрямую: модуль прибора не загружается (baseline — прибора нет)
+[FAIL] T6 манифест (141 Python) + entry + статика прибора: python-entries 140 ≠ 141; нет entry test_refinement_r1.py; entry не сразу после test_interchange_r1.py; прибора нет (baseline)
+итог: 0/6
+
+## Вердикт: RED итог 0/6 rc=1 по прогнозу prereg — срез не писал зелёного о baseline (на baseline нет ни прибора, ни модели, ни entry — все 6 проверок красные честно).

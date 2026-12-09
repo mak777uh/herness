@@ -1,0 +1,128 @@
+{
+ "schema": "refinement-examples/1",
+ "examples": [
+  {
+   "name": "ok-witness-reindex",
+   "impl": {
+    "states": ["x0", "x1", "x2"],
+    "start": "x0",
+    "edges": [
+     {"src": "x0", "label": "read", "dst": "x1"},
+     {"src": "x1", "label": "audit", "dst": "x2"}
+    ]
+   },
+   "spec": {
+    "states": ["y0", "y1", "y2"],
+    "start": "y0",
+    "edges": [
+     {"src": "y0", "label": "read", "dst": "y1"},
+     {"src": "y1", "label": "audit", "dst": "y2"}
+    ]
+   },
+   "witness": [["x0", "y0"], ["x1", "y1"], ["x2", "y2"]],
+   "expect": {"verdict": "ok"}
+  },
+  {
+   "name": "ok-witness-extra",
+   "impl": {
+    "states": ["i0", "i1", "i2"],
+    "start": "i0",
+    "edges": [
+     {"src": "i0", "label": "read", "dst": "i1"},
+     {"src": "i1", "label": "write", "dst": "i2"}
+    ]
+   },
+   "spec": {
+    "states": ["t0", "t1", "t2", "t3"],
+    "start": "t0",
+    "edges": [
+     {"src": "t0", "label": "read", "dst": "t1"},
+     {"src": "t1", "label": "write", "dst": "t2"},
+     {"src": "t2", "label": "ping", "dst": "t3"}
+    ]
+   },
+   "witness": [["i0", "t0"], ["i1", "t1"], ["i2", "t2"]],
+   "expect": {"verdict": "ok"}
+  },
+  {
+   "name": "refuse-differ-one-field",
+   "impl": {
+    "states": ["i0", "i1", "i2"],
+    "start": "i0",
+    "edges": [
+     {"src": "i0", "label": "read", "dst": "i1"},
+     {"src": "i1", "label": "audit", "dst": "i2"}
+    ]
+   },
+   "spec": {
+    "states": ["s0", "s1", "s2"],
+    "start": "s0",
+    "edges": [
+     {"src": "s0", "label": "read", "dst": "s1"},
+     {"src": "s1", "label": "write", "dst": "s2"}
+    ]
+   },
+   "trace": ["read", "audit"],
+   "expect": {"verdict": "refuse", "reason_contains": "различающий observable"}
+  },
+  {
+   "name": "refuse-nondet",
+   "impl": {
+    "states": ["x0", "x1", "x2"],
+    "start": "x0",
+    "edges": [
+     {"src": "x0", "label": "go", "dst": "x1"},
+     {"src": "x0", "label": "go", "dst": "x2"}
+    ]
+   },
+   "spec": {
+    "states": ["s0", "s1", "s2"],
+    "start": "s0",
+    "edges": [
+     {"src": "s0", "label": "read", "dst": "s1"},
+     {"src": "s1", "label": "write", "dst": "s2"}
+    ]
+   },
+   "expect": {"verdict": "refuse", "reason_contains": "не детерминирована"}
+  },
+  {
+   "name": "refuse-broken",
+   "impl": {
+    "states": ["x0", "x1"],
+    "start": "x-nope",
+    "edges": [
+     {"src": "x0", "label": "go", "dst": "x1"}
+    ]
+   },
+   "spec": {
+    "states": ["s0", "s1", "s2"],
+    "start": "s0",
+    "edges": [
+     {"src": "s0", "label": "read", "dst": "s1"},
+     {"src": "s1", "label": "write", "dst": "s2"}
+    ]
+   },
+   "expect": {"verdict": "refuse", "reason_contains": "битая ячейка"}
+  },
+  {
+   "name": "refuse-ghost-branch",
+   "impl": {
+    "states": ["x0", "x1", "x-ghost"],
+    "start": "x0",
+    "edges": [
+     {"src": "x0", "label": "go", "dst": "x1"},
+     {"src": "x-ghost", "label": "boo", "dst": "x1"}
+    ]
+   },
+   "spec": {
+    "states": ["s0", "s1", "s2"],
+    "start": "s0",
+    "edges": [
+     {"src": "s0", "label": "read", "dst": "s1"},
+     {"src": "s1", "label": "write", "dst": "s2"}
+    ]
+   },
+   "expect": {"verdict": "refuse", "reason_contains": "недостижим"}
+  }
+ ]
+}

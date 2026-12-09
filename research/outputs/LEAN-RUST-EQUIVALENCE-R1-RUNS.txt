@@ -1,0 +1,32 @@
+# LEAN-RUST-EQUIVALENCE-R1 RUNS-свидетельство (E-0163, №25, блок G планов, расширение третьего аудита 08.12 §4, волна 2)
+Дата: 2026-12-09 21:05:52
+Baseline: f12713c75690bca69ea3c878914cf506c2ee207b; prereg-коммит: 5396af1a52ebb8933b5a3431e167b3b1f2de7b02
+Prereg: E-0163, запечатан ДО кода (lab/prereg/LEAN-RUST-EQUIVALENCE-R1.json, печать 094968c0856714c8ebc53e5745a65b894da161cc24a66510e4d7309478f73350).
+Дисциплина Lean-срезов блока М (PROBE=45,0): пик RSS на Lean-файл /usr/bin/time -v,
+порог 900 МБ — не влезает, план пересобирается, не продавливается;
+лейны строго последовательно; никаких Mathlib-загрузок; packages: [] инвариант;
+systemd-run MemoryMax=1500M: только если systemd в WSL — иначе N/A с причиной
+(N/A ≠ PASS, фиксируется причиной, не зелёным).
+systemd в WSL: НЕТ (N/A): systemd-run вне прибора, прибор измеряет фактический пик RSS /usr/bin/time -v
+
+## Полный вывод python3 bin/refinement_registry.py --runs (живое дерево)
+# LEAN-RUST-EQUIVALENCE-R1: --runs (живая сборка + ресурсная дисциплина блока М)
+
+## Статика: OK
+MemAvailable: 7286 МБ (порог 2048 МБ): ок
+Диск /mnt/c: свободно 5.4 ГБ (порог 2 ГБ): ок
+Вердикт: PASS (тяжёлый лейн разрешён)
+## lake build Proofs.Simulation: rc=0
+   Build completed successfully (7 jobs).
+## Пик RSS: 110 МБ (порог 900 МБ): ок
+## Аксиомы теорем среза (допустимо только propext/Classical.choice/Quot.sound)
+- Simulation.fs1_sim_trace_incl: Classical.choice, Quot.sound, propext
+- Simulation.fs2_sim_trans: Classical.choice, Quot.sound, propext
+- Simulation.fs3_no_sim_of_trace_diff: Classical.choice, Quot.sound, propext
+- Simulation.fs4_negative: Classical.choice, Quot.sound, propext
+- Simulation.fs5_interchange_refinement: Classical.choice, Quot.sound, propext
+- Simulation.fs6_refine_after_interchange: Classical.choice, Quot.sound, propext
+## Лестница: 4 ступени (absent, measured, proved, measured); детектор примеров: 6 — OK (статикой выше)
+итог: --runs OK (сборка + RSS + аксиомы + лестница + детектор)
+
+## Вердикт: PASS — --runs зелёный на живом дереве (сборка + пик RSS в пороге + аксиомы только propext/Classical.choice/Quot.sound + детектор примеров).
