@@ -1687,6 +1687,15 @@
    "updated": "2026-12-09",
    "note": "Закрыт 09.12.2026: prereg sealed ДО кода (commit bce7bb4, CI 48244371055 success, печать cf5775e9a57cdc52…), RED итог 1/12 rc=1 по прогнозу на git-archive baseline a0d15f3 (артефакт research/outputs/BRIDGE-PROFILE-R1-RED.txt запечатан f7283ea4a6ba3f91857518434a6c7fd7c0b72ff90379f686c067e85f4eb07388; 11 красных по маркерам без traceback + T1 зелёный регрессия копи-аудита v1, раскрыто), GREEN: suite tests/test_bridge_profile_r1.py 12/12, старый suite tests/test_bridge_policy.py 10/10 (фикстуры v2, находки мини-дерева 3→4), прибор rc=0 с маркерами контрактов (allow-пары net/netprobe 1/1 из policy.json, профиль комнаты no-network, дефолт моста кода 10.0.2.2:8790, копи-аудит 22/22, манифест bridge-policy.jsonl 22 строки — не растёт), батарея 3215 зелёная (28 suite: 22 пин-suite на 138 + closure_probe_r3 + policy_contract_r1 + tool_card/gates_w11/policy_canonical/r8_repros; манифест 138+4, prereg 149, verify_claims 405/0, seals 251/0, паспорта 75/0, rule_genesis 23 правила — policy.json не менялся, policy_hygiene/path_matrix PASS, lake packages []), candidate 993f13f (CI 48247463058 success), closure-артефакт запечатан seal.py; дефектов среза нет (гварды не срабатывали, перезапусков не было; CI_FIRST=NORUN — run не зарегистрирован сразу после push, добор fast-полосой)",
    "conclusion": "research/outputs/BRIDGE-PROFILE-R1-CLOSURE.txt"
+  },
+  {
+   "id": "E-0161",
+   "title": "NORM-PRIORITY-R1: строгий ацикличный приоритет норм ⇒ детерминированное разрешение конфликта (NP1 Lean, циклы/ничьи/дубликаты отказ детектора), прибор bin/norms_priority.py, suite 6/6, БЕЗ нового гейта",
+   "hypothesis": "Тотальная (икс-запрещённая), транзитивная, с попарно различными id база применимых норм с непустым множеством применимых имеет ровно одного победителя (NP1); направленный 3-цикл (в т.ч. после перевода делегирования в приоритет) разрушает транзитивность и оставляет победителей без единственного (NP2/NP3/DEL); вычислимый детектор обязан отказывать на циклах/ничьих/дубликатах (fail-closed), Lex superior/specialis/posterior — доктринальные мета-правила, вне формализации среза.",
+   "prereg": "lab/prereg/NORM-PRIORITY-R1.json",
+   "status": "open",
+   "updated": "2026-12-09",
+   "note": "Открыт 2026-12-09: срез №73 (блок М планов 08.12, T3, волна 2), задача TASKS.md ~690. Baseline bf43721 (closure №10 BRIDGE-PROFILE-R1). Драфты живут вне репо (C:\\111\\normspriority-draft\\): Norms.lean v4 (зелёный staged-билд, разведка fast 3352-3357: дефекты прибора из 3355/3356 — lean_base-обрезка, мёртвая проверка цикла, sorry-регэксп — исправлены и верифицированы ДО запечатания), прибор, примеры, suite 6, prereg schema 2. RED-прогноз 0/6 (прецедент E-0139/E-0146). Claims: C-0447 (test) + C-0448 (measurement), оба assumption-free. Питает критерий ацикличности №25/№47."
   }
  ]
 }
