@@ -1,0 +1,70 @@
+{
+ "schema": "noninterference-examples/1",
+ "examples": [
+  {
+   "name": "ok-mediated-chain",
+   "profile": [["cellA", "cellA"], ["cellA", "mediator"], ["mediator", "cellA"], ["mediator", "mediator"], ["mediator", "cellB"], ["cellB", "mediator"], ["cellB", "cellB"]],
+   "trace": [
+    {"src": "cellA", "label": "req", "dst": "mediator"},
+    {"src": "cellB", "label": "note", "dst": "mediator"},
+    {"src": "mediator", "label": "resp", "dst": "cellA"},
+    {"src": "mediator", "label": "fwd", "dst": "cellB"}
+   ],
+   "hidden": "cellB",
+   "observed": "cellA",
+   "expect": {"verdict": "ok"}
+  },
+  {
+   "name": "ok-no-hidden-events",
+   "profile": [["cellA", "cellA"], ["cellA", "mediator"], ["mediator", "cellA"], ["mediator", "mediator"], ["mediator", "cellB"], ["cellB", "mediator"], ["cellB", "cellB"]],
+   "trace": [
+    {"src": "cellA", "label": "req", "dst": "mediator"},
+    {"src": "mediator", "label": "data", "dst": "cellB"}
+   ],
+   "hidden": "cellA",
+   "observed": "cellB",
+   "expect": {"verdict": "ok"}
+  },
+  {
+   "name": "refuse-direct-channel",
+   "profile": [["cellA", "cellA"], ["cellA", "mediator"], ["mediator", "cellA"], ["mediator", "mediator"], ["mediator", "cellB"], ["cellB", "mediator"], ["cellB", "cellB"], ["cellA", "cellB"]],
+   "trace": [
+    {"src": "cellA", "label": "leak", "dst": "cellB"}
+   ],
+   "hidden": "cellA",
+   "observed": "cellB",
+   "expect": {"verdict": "refuse", "reason_contains": "разрешает прямое влияние"}
+  },
+  {
+   "name": "refuse-out-of-profile",
+   "profile": [["cellA", "cellA"], ["cellA", "mediator"], ["mediator", "cellA"], ["mediator", "mediator"], ["mediator", "cellB"], ["cellB", "mediator"], ["cellB", "cellB"]],
+   "trace": [
+    {"src": "cellA", "label": "req", "dst": "mediator"},
+    {"src": "cellA", "label": "x", "dst": "cellB"}
+   ],
+   "hidden": "cellB",
+   "observed": "cellA",
+   "expect": {"verdict": "refuse", "reason_contains": "вне профиля"}
+  },
+  {
+   "name": "refuse-broken-event",
+   "profile": [["cellA", "cellA"], ["cellA", "mediator"], ["mediator", "cellA"], ["mediator", "mediator"], ["mediator", "cellB"], ["cellB", "mediator"], ["cellB", "cellB"]],
+   "trace": [
+    {"src": "cellA", "label": "", "dst": "mediator"}
+   ],
+   "hidden": "cellB",
+   "observed": "cellA",
+   "expect": {"verdict": "refuse", "reason_contains": "битое событие"}
+  },
+  {
+   "name": "refuse-mediator-influence",
+   "profile": [["cellA", "cellA"], ["cellA", "mediator"], ["mediator", "cellA"], ["mediator", "mediator"], ["mediator", "cellB"], ["cellB", "mediator"], ["cellB", "cellB"]],
+   "trace": [
+    {"src": "mediator", "label": "ctrl", "dst": "cellA"}
+   ],
+   "hidden": "mediator",
+   "observed": "cellA",
+   "expect": {"verdict": "refuse", "reason_contains": "разрешает прямое влияние"}
+  }
+ ]
+}

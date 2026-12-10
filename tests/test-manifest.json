@@ -778,6 +778,12 @@
    "minimum_checks": 6
   },
   {
+   "id": "test_noninterference_r1.py",
+   "path": "tests/test_noninterference_r1.py",
+   "runner": "custom-main",
+   "minimum_checks": 6
+  },
+  {
    "id": "test_existence_loss.py",
    "path": "tests/test_existence_loss.py",
    "runner": "custom-main",

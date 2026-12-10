@@ -10,3 +10,4 @@ import Proofs.Match
 import Proofs.Norms
 import Proofs.Interchangeability
 import Proofs.Simulation
+import Proofs.Noninterference

@@ -1,0 +1,27 @@
+# NONINTERFERENCE-R1 RED-свидетельство (E-0164, №81, блок М планов 08.12, центральный тезис ячейки, волна 2)
+Дата: 2026-12-10 05:37:48
+Baseline: 6afd797dfef37848de85ab9e99e301898420e2da (git archive, копия ТОЛЬКО tests/test_noninterference_r1.py)
+Prereg: E-0164, запечатан в f8da5f486b61dceb9142ce43e5fc7b4f788c8c56 ДО кода (печать 53386af38fd8df57c1e0795335e1d1d6be916b059a90c0c51b4572f93aeb8389).
+Прогноз prereg: итог 0/6 rc=1 — ровно 6 красных, зелёных нет (прецедент №73/№74/№25):
+  T1 живое --check: прибора bin/noninterference.py на baseline не существует —
+     exists-гвард красит честно, не исключением;
+  T2 мини-дерево без Noninterference.lean: прибора нет — красный fail-closed;
+  T3 агрегат без import Proofs.Noninterference: прибора нет — красный (сирота
+     check_lean_imports на baseline не видит Proofs.Noninterference);
+  T4 пример с прямым каналом при ожидании ok: прибора нет — красный,
+     «не воспроизводит» не печатается;
+  T5 детектор напрямую: importlib-загрузка невозможна — MOD_OK-гвард
+     красит отсутствием модуля без traceback;
+  T6 манифест baseline: 141 python-entries (не 142), entry
+     test_noninterference_r1.py отсутствует.
+
+## Прогон suite на baseline (полный вывод)
+[FAIL] T1 живое --check: прибора bin/noninterference.py нет (baseline)
+[FAIL] T2 Noninterference.lean отсутствует → красный: прибора нет (baseline)
+[FAIL] T3 агрегат без импорта → красный: прибора нет (baseline)
+[FAIL] T4 прямой канал при ожидании ok → красный: прибора нет (baseline)
+[FAIL] T5 детектор напрямую: модуль прибора не загружается (baseline — прибора нет)
+[FAIL] T6 манифест + entry + статика прибора: python-entries 141 ≠ 142; нет entry test_noninterference_r1.py; entry не сразу после test_refinement_r1.py; прибора нет (baseline)
+итог: 0/6
+
+## Вердикт: RED итог 0/6 rc=1 по прогнозу prereg — срез не писал зелёного о baseline (на baseline нет ни прибора, ни модели, ни entry — все 6 проверок красные честно).
