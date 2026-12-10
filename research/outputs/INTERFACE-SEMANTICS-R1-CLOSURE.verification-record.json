@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/INTERFACE-SEMANTICS-R1-CLOSURE.txt",
+ "claim": "C-0455",
+ "experiment": "E-0165",
+ "commit": "5f25af130ba8d751dd868cd18d75f0468504b11e",
+ "generated_at": "2026-12-10T11:11:48Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.14.4",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0"
+ },
+ "controls": {
+  "claims_total": 449,
+  "prereg_total": 154,
+  "seals_total": 154,
+  "manifest_python": 143,
+  "manifest_rust": 4,
+  "experiments_registered": 165
+ },
+ "record_sha256": "sha256:f7de11b0f26b5a1f42248300f54121598360480185b82c67dcbc714308914c82"
+}

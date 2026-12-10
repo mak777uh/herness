@@ -1,0 +1,264 @@
+# INTERFACE-SEMANTICS-R1 closure-свидетельство (E-0165, №77, блок М, T1 планов, волна 2 последний срез)
+
+Дата: 10.12.2026. Задача №77 (TASKS.md, блок М, T1 планов): пессимистическая
+(любая среда) vs оптимистическая (существует полезная среда) семантики
+совместимости интерфейсов (interface automata, de Alfaro–Henzinger 2001;
+Benveniste et al., Contracts for System Design; обе ссылки подтверждены
+B19) поверх СУЩЕСТВУЮЩИХ PartBridge/Refuse: IS1 пессимистическая
+(совместимость ⇔ легальность в КАЖДОЙ среде), IS2 оптимистическая
+(∃ полезной среды; ← пустая среда, → абсолютность причины), IS3 портовые
+контракты A/G словарём №76 шага 6 (нет нарушения направления в обе
+стороны), IS4 assume/guarantee-различие compatibility/consistency
+(decide на закрытых литералах ОБЕ стороны), IS5 конструктивность
+(значение Bridge легально до знания среды), IS6 абсолютность причины
+(полезная среда не может скрыть конфликт обязанность/запрет, не создав
+собственный конфликт с носителем обязанности — усиление Refuse.FR2);
+механика общая с №81/№74/№25, одна prereg-волна; волна 2 завершена:
+№73→№74→№25→№81→№77; питает T1 планов и словарь A/G №76 шага 6.
+НЕ новый гейт (№56): гейты 44/пробы 36.
+
+Prereg: lab/prereg/INTERFACE-SEMANTICS-R1.json, schema 2, запечатан ДО
+кода в commit 9c31b9344a5b8bcb72c41ae2525125c28e314565 (CI 48475892977
+completed success, печать seal.py см. sidecar
+lab/prereg/INTERFACE-SEMANTICS-R1.json.sha256, отпечаток
+8a1e64e6fff6648cdb186fbf7acb8c6388ebb2debe1d7f3e3cf497695d4e247e),
+baseline fb73b9f1eb04aa4b1f06eec49c1b5aa06263d886 (closure №81
+NONINTERFERENCE-R1).
+
+RED: итог 0/6 rc=1 по прогнозу prereg (git archive baseline fb73b9f +
+копия ТОЛЬКО tests/test_interface_semantics_r1.py; артефакт
+research/outputs/INTERFACE-SEMANTICS-R1-RED.txt запечатан sha256 см.
+research/outputs/INTERFACE-SEMANTICS-R1-RED.txt.sha256, отпечаток
+6225fd6f21346c40b76dcff7fe756feb4fa2dcb6bd890b6324c2a3b4220ca829).
+Ровно 6 красных честно по прецеденту E-0139/E-0146/№73/№74/№81/№25: на
+baseline нет ни прибора, ни InterfaceSemantics.lean, ни entry манифеста
+— T1-T4 красят exists-гвардами, T5 красит MOD_OK-гвардом (без
+traceback), T6 манифест baseline 142 ≠ 143, entry нет. Зелёных на
+baseline нет.
+
+## Состав среза
+
+- proofs/Proofs/InterfaceSemantics.lean: НОВЫЙ, LF, import
+  Proofs.Refuse первой строкой, namespace InterfaceSemantics, без
+  Mathlib (leanprover/lean4:v4.36.0-rc2, packages: [] байт-в-байт).
+  Модель поверх PartBridge.Pool: Env = Pool, emptyPool (rfl-активная),
+  activeIn (среда не запрещает цель), exercisedClash/legalIn/usefulEnv,
+  dutyHitsDeny/hitsUD, selfConsistent. Поддержка: собственные
+  and_true_left/and_true_right/or_true_cases (паттерн Refuse.lean,
+  cases-стиль), activeIn_empty (rfl), same_target_symm +
+  activeIn_same_target (перенос активности по общей цели: beq-true →
+  eq, rw ← по полям), compatCheck_empty_left (rfl),
+  clash_active_exercised (List.any_eq_true), exercised_implies_static,
+  envDeny_hits_duty (sameTarget из ==-компонентов БЕЗ eq-конверсии).
+  IS1 is1_pessim_compat_char: совместимость ⇔ легальность в КАЖДОЙ
+  среде (пессимистическая семантика — выбор объявлен в prereg ДО
+  кода). IS2 is2_optimistic_useful_char: ∃ полезной среды с легальностью
+  (← пустая среда, → абсолютность причины). IS3 is3_ag_compat_char:
+  портовые контракты A/G (A = duty-цели, G = deny-цели, словарь №76
+  шага 6) — совместимость ⇔ нет нарушения направления в обе стороны;
+  цепочка && лево-ассоциативна — ДВОЙНОЙ and_true_left (дефект
+  разведки 3397, исправлен ДО запечатания). IS4
+  is4_consistency_separation: decide на закрытых литералах ОБЕ стороны
+  — sepHumanPool/sepGreedyPool самонепротиворечивы, но несовместимы;
+  sepSelfClashPool самопротиворечив, но совместим с пустой
+  sepEmptyPool (готовые пробы-дефекты). IS5 is5_bridge_any_env:
+  конструктивность — значение Bridge легально до знания среды. IS6
+  is6_reason_absoluteness: полезная среда не может скрыть конфликт
+  обязанность/запрет, не создав собственный конфликт с носителем
+  обязанности (усиление Refuse.FR2: не «моста нет», а «среда не
+  поможет»). #print axioms: is1..is6 ВСЕ [propext,
+  Classical.choice, Quot.sound] — подмножества ALLOWED, ни одной
+  «без аксиом» (отличается от №81, зафиксировано в RUNS-артефакте
+  честно).
+- bin/interface_semantics.py: НОВЫЙ, LF, зеркалит
+  bin/noninterference.py, fail-closed, без сети; --check (маркеры
+  IS1-IS6; sorry включая тактик-форму := sorry; namespace; агрегат
+  импортирует Proofs.InterfaceSemantics — 14 импортов;
+  defaultTargets; packages []; точный пин; примеры schema
+  interface-semantics-examples/1; сверка Lean-литералов
+  sepGreedyPool/sepHumanPool/sepSelfClashPool с JSON поле-в-поле
+  балансом скобок — урок 3356; детектор воспроизводит ожидания),
+  --runs (resource_guard предчек rc3/rc2 ≠ PASS; lake build
+  Proofs.InterfaceSemantics под HOME=/root с /usr/bin/time -v, пик
+  RSS ≤ 900 МБ; аксиомы через scratch /tmp + lake env lean),
+  --self-test 10 кейсов БЕЗ fake lake. Детектор detect_semantics(pa,
+  pb, env) строже теоремы IS4 (прецедент №73/№74/№81): (1) валидность
+  правил (поля непусты, эффект из allow/deny/duty) → «битое правило»;
+  (2) самонепротиворечивость части → «самопротиворечива
+  (consistency)» (теорема разделяет понятия, детектор отказывает
+  нецелостной части целиком — документируется честно); (3) нет
+  конфликта → ok «совместимы в обеих семантиках» (совпадение IS2/IS6
+  — свойство статической модели пулов); (4) конфликт → refuse
+  «несовместимы (обе семантики): обязанность против запрета на общей
+  цели» + направление A/G + «причина абсолютна: полезная среда не
+  может скрыть конфликт (IS6)» + среда: запрещает цель → «вступает
+  в конфликт с носителем обязанности — полезной не бывает», иначе
+  «цель конфликта исполнима в этой среде — конфликт исполнен».
+- lab/tools/interface-semantics-examples.json: НОВЫЙ, LF, schema
+  interface-semantics-examples/1, 6 примеров (ok-duty-allowed,
+  ok-env-restricts-stranger, refuse-clash-duty-deny (= Lean
+  sepGreedyPool/sepHumanPool поле-в-поле), refuse-env-hides-not-useful,
+  refuse-self-inconsistent (= Lean sepSelfClashPool),
+  refuse-broken-rule).
+- tests/test_interface_semantics_r1.py: НОВЫЙ, custom-main, 6
+  проверок (CRLF), адресов сети не несёт; T1 живое --check rc=0; T2
+  без InterfaceSemantics.lean красный fail-closed; T3 агрегат без
+  импорта красный (сирота); T4 planted (конфликт при ожидании ok)
+  красный «не воспроизводит»; T5 детектор напрямую (importlib,
+  MOD_OK-гвард); T6 манифест 143 + entry + статика прибора.
+- proofs/Proofs.lean += import Proofs.InterfaceSemantics (14-й
+  импорт); БЕЗ нового гейта (№56): гейты 44/пробы 36, CI-джоба lean
+  собирает агрегат.
+
+## Прогоны и счётчики
+
+- разведка ДО запечатания fast: 3397 красный (дефект 1: IS3
+  ←-направление, строки 426:456 — цепочка && лево-ассоциативна, hst
+  требует ДВОЙНОЙ and_true_left, одиночный дал Application type
+  mismatch — исправлено в драфте ДО запечатания); 3398 ПОЛНОСТЬЮ
+  ЗЕЛЁНЫЙ: build rc=0 RSS 499600 kB (~488 МБ staged свежая ≤ 900),
+  аксиомы is1..is6 все подмножества ALLOWED, --check rc=0 +
+  --self-test 10/10, suite 6/6, манифест 143+4, check_lean_imports
+  20 модулей/6 корней, STALE_142=0 (61 замена в 29 файлах), E-0164
+  в test_noninterference_r1 сохранён, 9 затронутых suite зелёные,
+  baseline-RED 0/6 rc=1 FAILS=6 OKS=0 TRACEBACK=0.
+- сервисные fast 3399-3411 вне разведки среза по указанию владельца
+  (диск C: был полон, 232 ГБ, минимум 255 МБ свободно; батарея 3265
+  упала resource_guard rc=3 «диск /mnt/c 1.87 ГБ < 2 ГБ»):
+  диагностика 3399/3400 (репо не виновато: proofs/.lake 5 МБ, WSL
+  /dev/sdc 909 ГБ свободно, VHDX динамический), чистка /tmp WSL от
+  staged-деревьев разведок ~570 МБ (прецедент 3382-3385; /root/lean,
+  /root/marfagenez, elan-тулчейны, образы env/fixture.img и
+  share.img — инфраструктура владельца, НЕ тронуты), FITRIM через
+  python ioctl (953.8 ГБ), компакция sparse VHDX (wsl --manage
+  Ubuntu --set-sparse true --allow-unsafe; ps1 для Windows-стороны
+  ТОЛЬКО ASCII — PowerShell 5.1 парсит UTF-8-без-BOM как ANSI) —
+  reclaim ~8 ГБ, C: 9.5 ГБ свободно, порог тяжёлого лейна пройден;
+  VM-ребуты WSL каждые ~3 мин (13:21-13:30) убивали long-прогоны —
+  диагностика 3411: задачи планировщика WSLHOLD/PuzzleWatchdog/
+  marfa-disk-guard, ребуты прекратились к 13:30, батарея прошла
+  целиком 13:32-13:37.
+- RED 3263: итог 0/6 rc=1, артефакт запечатан (6225fd6f…), seals
+  270/0 = 268 + prereg + RED.
+- код-шаг 3264: копия драфтов (LF/CRLF по контрактам), манифест
+  142→143, пины 29 файлов (61 замена), STALE_142=0, исторические
+  E-0137/E-0138/E-0161/E-0162/E-0163/E-0164 не тронуты, 30 файлов
+  с пином 143; lake build живым деревом rc=0 (RSS 486340 kB ≤ 900)
+  + axioms is1..is6 все [propext, Classical.choice, Quot.sound];
+  прибор --check rc=0 + --self-test 10/10; suite 6/6; манифест
+  143+4; импорты 20/6; 9 затронутых suite зелёные; замороженные
+  пути байт-в-байт.
+- батарея 3267 ЗЕЛЁНАЯ (exit=0, все секции; НЕ с первого прогона —
+  честно: 3265 ABORT rc=3 resource_guard диск, 3267 многократно
+  убита VM-ребутами в секции A, прошла целиком после стабилизации):
+  STALE_142=0, P143=30; --check rc=0 (пин, импортов 14, примеров 6,
+  Lean-литералы совпали поле-в-поле), --self-test 10/10, --runs rc=0
+  на живом дереве (resource_guard PASS: MemAvailable 7391 МБ, диск
+  /mnt/c 9.3 ГБ; сборка rc=0, пик RSS 107 МБ ≤ 900 тёплый кэш —
+  свежая staged ~488 МБ, аксиомы is1..is6 все [propext,
+  Classical.choice, Quot.sound]) — артефакт
+  research/outputs/INTERFACE-SEMANTICS-R1-RUNS.txt запечатан
+  (e32c499659db6b59d5fbe4040603dedb0ce46a7d30a4cb86db730019f7b6e);
+  suite 6/6; 34 suite PASS (29 пин + новый interface_semantics +
+  tool_card/gates_w11/policy_canonical/r8_repros); манифест 143
+  Python + 4 Rust, prereg 154, verify_claims --fast 415/0
+  («провалено: 0» в полном выводе — урок 3236), seals 271/0 (268 +
+  prereg + RED + RUNS; в closure 272/0 = 268+4 — дрейфа НЕТ,
+  арифметика прогноза prereg «268→272» верна), паспорта 85/0,
+  build_registry --check, rule_genesis PASS (правил 23 — policy.json
+  не менялся), policy_hygiene PASS, path_matrix PASS (room-profile
+  не менялся), lake-manifest packages: []; в proofs/ правлены только
+  InterfaceSemantics.lean и Proofs.lean; docs/ не тронут.
+- closure-прогоны: assumptions_registry --docs (449) + --check rc=0,
+  suite 6/6, verify_claims --fast 417/0, seal verify-all 272/0
+  (прогноз prereg «268→272» верен — все 4 печати (prereg + RED +
+  RUNS + closure) перечислены и запечатаны по факту, дрейфа НЕТ),
+  паспорта 87/0 (счётчик verification_record check-all считает
+  CLOSURE-строки CLAIMS: срез добавляет обе строки C-0455/C-0456;
+  прецедент E-0152/E-0155), prereg check 154, манифест --check 143
+  Python + 4 Rust, прибор --check rc=0, gates auto rc=0 ([FAIL] 0 по
+  всему логу), audit инварианты «- нет», W18 информационно.
+
+## Коммиты и CI
+
+- prereg 9c31b9344a5b8bcb72c41ae2525125c28e314565 (CI 48475892977 completed success);
+- candidate 5f25af130ba8d751dd868cd18d75f0468504b11e (CI 48531998734 completed success);
+- closure — этот коммит (CI добирается fast-полосой).
+
+## Дефекты среза (честно: были, вскрыты разведкой и транспортом)
+
+1. Разведка (до запечатания, долг среза не тронут — драфты жили
+   вне репо): прогон 3397 упал на staged-билде — IS3
+   ←-направление: цепочка && в Lean4 лево-ассоциативна, hst требует
+   ДВОЙНОЙ and_true_left, одиночный дал Application type mismatch;
+   исправлено в драфте ДО запечатания. Прогон 3398 ПОЛНОСТЬЮ
+   ЗЕЛЁНЫЙ — дефект исправлен до запечатания и отражён в prereg.
+2. Транспорт (мост WSL, вне математики среза, честно): prereg 3261
+   дважды не прошёл — синтакс-ошибка строки 58 (fi} вместо }),
+   оставившая untracked-остаток lab/prereg (очищен git clean -f в
+   3262), и коллизия номера при переподаче (watcher переименовал в
+   .rejected); урок: повторная подача ТОЛЬКО новым номером; 3262
+   зелёный. Батарея 3265 ABORT rc=3 resource_guard — диск C: был
+   полон (232 ГБ, минимум 255 МБ): сервисная цепочка по указанию
+   владельца (чистка /tmp WSL ~570 МБ, FITRIM, компакция sparse
+   VHDX, reclaim ~8 ГБ). VM-ребуты WSL каждые ~3 мин (13:21-13:30)
+   многократно убивали 3267 в секции A (инстансы
+   .24062/.76/.63/.78/.104); источник — внешние задачи планировщика
+   владельца (WSLHOLD/PuzzleWatchdog/marfa-disk-guard, диагностика
+   3411), агент их НЕ отключал; ребуты прекратились к 13:30, батарея
+   прошла целиком 13:32-13:37; первый candidate-прогон 3269 упал на
+   stale .git/index.lock (0 байт, mtime 13:26 — след гибели
+   git-статуса инстанса батареи в VM-ребут; гейты 3269 зелёные 42/44
+   N/A 2, коммит rc=128, дерево не тронуто) — повтор 3272 с
+   B0-очисткой stale-лока (гвард: живых git-процессов нет, rm только
+   по мёртвому замыслу).
+3. Прогнозы счётчиков сверены и сошлись: prereg 154,
+   verify_claims 415→417/0, паспорта 85→87/0, experiments 164→165,
+   coverage 447/447→449/449, карта 41/406→41/408, docs 449,
+   манифест 143+4, пины 30 на 143, claims 447→449, seals
+   268→272/0 (в отличие от №73/№81 — дрейфа НЕТ: арифметика
+   прогноза проверена дважды до запечатания); RED/код-шаг — с
+   первого прогона; батарея — не с первого (диск/VM-ребуты,
+   зафиксировано честно в пункте 2).
+
+## Вердикт
+
+Вердикт: PASS (срез закрыт по контракту prereg; границы ниже)
+
+## ГРАНИЦА
+
+1. Прибор — детектор ДАННЫХ правил и сред, не вывод теорем: IS1-IS6
+   выведены в Lean; детектор зеркалит семантику пулов/направлений
+   A/G поле-в-поле, при расхождении с примерами — красный
+   fail-closed, но прибор не заменяет Lean и не судит
+   доказательства. Проверка (2) детектора (самонепротиворечивость)
+   строже теоремы IS4: детектор отказывает нецелостной части
+   целиком, теорема разделяет compatibility/consistency — что
+   документировано, а не скрыто.
+2. Модель пулов статическая: совпадение пессимистической и
+   оптимистической семантик (IS2/IS6) — свойство статической модели,
+   НЕ общая теорема о поведенческих моделях; соответствие
+   Rust-кода Lean-модели не заявляется (граница №74, model_checked);
+   словарь A/G — доктринальная связь с №76 шага 6, №76 НЕ
+   передоказывается.
+3. Расхождение семантик в поведенческих моделях (состояния,
+   трассы), compositional/shared refinement, вероятностные
+   интерфейсы, тайминговые каналы, композитные сети — отложенные
+   лейны (никаких Mathlib-загрузок, lake-manifest packages: [] —
+   инвариант); автоматический синтез контрактов из кода — вне
+   среза: прибор сверяет события с объявлением, не выводит
+   объявление.
+4. Полный CI-PASS не заявляется: residual C-0358 (netns
+   non-blocking) остаётся; RED 0/6 — на baseline нет ни прибора, ни
+   модели, ни entry: все 6 проверок красные честно (прецедент
+   E-0139/E-0146/№73/№74/№81/№25). Координация с №54 THREAT-MODEL
+   БЕЗ слияния: №54 — отдельный срез (todo), prereg координируются,
+   claims не пересекаются. Волна 2 завершена (№73→№74→№25→№81→№77);
+   следующий блок — волна 3 (№75 T2-сплит → №79 → №76) по отдельной
+   команде владельца.
+
+## Seal
+
+closed 2026-12-10; sidecar .sha256 рядом; паспорт верификации
+INTERFACE-SEMANTICS-R1-CLOSURE.verification-record.json (claim
+C-0455, experiment E-0165).
