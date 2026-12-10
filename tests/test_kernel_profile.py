@@ -164,10 +164,10 @@ def main() -> int:
     except (json.JSONDecodeError, KeyError, OSError):
         pass
     ok_manifest = (entry is not None and entry.get("runner") == "custom-main"
-                   and entry.get("minimum_checks") == 6 and count == 145)
+                   and entry.get("minimum_checks") == 6 and count == 146)
     check(ok_manifest,
           f"манифест: test_kernel_profile.py custom-main minimum_checks 6, "
-          f"Python {count}/145")
+          f"Python {count}/146")
 
     failed = sum(0 if flag else 1 for flag, _ in RESULTS)
     for flag, message in RESULTS:

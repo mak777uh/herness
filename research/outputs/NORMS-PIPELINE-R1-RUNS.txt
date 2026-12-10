@@ -1,0 +1,32 @@
+# NORMS-PIPELINE-R1 RUNS-свидетельство (E-0168, №76, блок М планов 08.12, волна 3, ФИНАЛЬНЫЙ срез: №75→№79→№76)
+Дата: 2026-12-10 22:29:22
+Baseline: 8e83364d169111093688ac50e978056077171a48; prereg-коммит: 9d7af96442c34028459d2f9555521be139c60ece
+Prereg: E-0168, запечатан ДО кода (lab/prereg/NORMS-PIPELINE-R1.json, печать 699bcc5a91db4bfa04163faec799a1605e78ed4424214f47814bbd25c1398405).
+RED: research/outputs/NORMS-PIPELINE-R1-RED.txt (0/6 rc=1 TOOL-ABSENT, разведка 3428 секция K).
+№76 БЕЗ Lean: proofs/ байт-в-байт, lake НЕ используется, packages: [] инвариант.
+Конвейер право→софт приборный: 6 шагов (источники/правила/исполнимость/приоритеты/трассируемость/мост),
+все детекторы fail-closed (N/A ≠ PASS), отказы с кодом, не молчание.
+
+## Полный вывод python3 bin/bridge_contract.py --check (живое дерево)
+порт list: A=1 G=4 R=1
+порт netprobe: A=1 G=1 R=1
+порт read: A=2 G=2 R=1
+порт seal: A=0 G=2 R=1
+порт search: A=1 G=3 R=1
+порт write: A=1 G=1 R=1
+покрытие: allow=6 deny=7 closure=2 runtime=9 refused=1 (атомов 25, покрыто/отказано 25)
+отказ (read.a2): NOT-TRANSLATABLE-LIVENESS — обязанность не переводится в правило (F-0095 живой, liveness/obligation, №75 EN1)
+порты инструментов: 6
+итог: --check OK (порты (A,G), мост A_peer ⊆ G_self, покрытия/делегирования/отказы честны)
+
+## Полный вывод python3 bin/norms_pipeline.py --check (живое дерево)
+шаг 1 источники: 5 (sha256+версия сходятся)
+шаг 2 правила: 23 (deontic ↔ policy.json сходятся)
+шаг 3 исполнимость: safety 23 / liveness 0 (obligation+liveness → только refused с кодом)
+шаг 4 приоритеты: 15 рёбер, циклов 0, неразрешённых конфликтов 0
+шаг 5 трассируемость: 23 правил ↔ 5 статей, явных отказов 1 (NOT-ENFORCEABLE-LIVENESS)
+шаг 6 мост: bridge_contract rc=0 (порты (A,G) 6, A_peer ⊆ G_self)
+примеров: 6 (детектор fail-closed)
+итог: --check OK (конвейер 6 шагов право→софт fail-closed)
+
+## Вердикт: PASS — оба прибора зелёные на живом дереве с точными маркерами (порты 6, read A=2 G=2 R=1, покрытие allow=6 deny=7 closure=2 runtime=9 refused=1 из 25; шаги 1-6: 5 источников / 23 правила / 23 safety 0 liveness / 15 рёбер 0 циклов 0 конфликтов / 23↔5 + 1 отказ / мост rc=0, примеров 6).

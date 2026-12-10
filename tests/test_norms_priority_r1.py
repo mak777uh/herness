@@ -23,7 +23,7 @@ T3 агрегат без import Proofs.Norms → красный «не импо�
 check_lean_imports); T4 пример с дубликатом id при ожидании ok → красный
 «дубликат» (детектор не воспроизводит); T5 детектор напрямую: cycle3 → отказ
 «цикл», translated delCycle3 → отказ «цикл» (DEL тем же детектором), ацикличная
-база → победители n-1; T6 манифест 145 + entry test_norms_priority_r1.py
+база → победители n-1; T6 манифест 146 + entry test_norms_priority_r1.py
 (minimum_checks 6, runner custom-main, после test_monitor_selftest.py) + статика
 файла прибора: нет socket/urllib/requests/http, нет хардкода путей lake
 (HOME=/root объявлен дисциплиной блока М, lake из PATH).
@@ -47,7 +47,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TOOL = ROOT / "bin" / "norms_priority.py"
 NORMS = ROOT / "proofs" / "Proofs" / "Norms.lean"
 MANIFEST = ROOT / "tests" / "test-manifest.json"
-EXPECTED_MANIFEST_PYTHON = 145
+EXPECTED_MANIFEST_PYTHON = 146
 ENTRY_ID = "test_norms_priority_r1.py"
 
 RESULTS: list[tuple[bool, str]] = []
@@ -241,7 +241,7 @@ def t6_manifest_static() -> None:
             problems.append("статика: хардкод путей lake/elan в приборе (lake из PATH)")
     else:
         problems.append("прибора нет (baseline)")
-    check(not problems, "T6 манифест 145 + entry + статика прибора"
+    check(not problems, "T6 манифест 146 + entry + статика прибора"
           + ("" if not problems else ": " + "; ".join(problems)))
 
 

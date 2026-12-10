@@ -1,0 +1,15 @@
+{"id": "PR-001", "over": "read-deny-write", "under": "read-allow", "doctrine": "запрет сильнее разрешения", "source": "S-005"}
+{"id": "PR-002", "over": "read-deny-outside", "under": "read-allow", "doctrine": "запрет сильнее разрешения", "source": "S-005"}
+{"id": "PR-003", "over": "read-deny-net", "under": "read-allow", "doctrine": "запрет сильнее разрешения", "source": "S-005"}
+{"id": "PR-004", "over": "head-deny-outside", "under": "head-allow", "doctrine": "запрет сильнее разрешения", "source": "S-005"}
+{"id": "PR-005", "over": "head-deny-write", "under": "head-allow", "doctrine": "запрет сильнее разрешения", "source": "S-005"}
+{"id": "PR-006", "over": "head-deny-net", "under": "head-allow", "doctrine": "запрет сильнее разрешения", "source": "S-005"}
+{"id": "PR-007", "over": "search-deny-write", "under": "search-allow", "doctrine": "запрет сильнее разрешения", "source": "S-005"}
+{"id": "PR-008", "over": "search-deny-net", "under": "search-allow", "doctrine": "запрет сильнее разрешения", "source": "S-005"}
+{"id": "PR-009", "over": "list-deny-write", "under": "list-allow", "doctrine": "запрет сильнее разрешения", "source": "S-005"}
+{"id": "PR-010", "over": "write-deny-outside", "under": "write-allow", "doctrine": "запрет сильнее разрешения", "source": "S-005"}
+{"id": "PR-011", "over": "write-deny-net", "under": "write-allow", "doctrine": "запрет сильнее разрешения", "source": "S-005"}
+{"id": "PR-012", "over": "seal-deny-outside", "under": "seal-allow", "doctrine": "запрет сильнее разрешения", "source": "S-005"}
+{"id": "PR-013", "over": "netprobe-deny-other", "under": "netprobe-allow", "doctrine": "запрет сильнее разрешения", "source": "S-005"}
+{"id": "PR-014", "over": "netprobe-deny-fs", "under": "netprobe-allow", "doctrine": "запрет сильнее разрешения", "source": "S-005"}
+{"id": "PR-015", "over": "net-deny-fs", "under": "net-allow-bridge", "doctrine": "запрет сильнее разрешения", "source": "S-005"}

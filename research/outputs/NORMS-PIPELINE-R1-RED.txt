@@ -1,0 +1,26 @@
+# NORMS-PIPELINE-R1 RED-свидетельство (E-0168, №76, блок М планов 08.12, волна 3, ФИНАЛЬНЫЙ срез: №75→№79→№76)
+Дата: 2026-12-10 22:25:48
+Baseline: 8e83364d169111093688ac50e978056077171a48 (git archive, копия ТОЛЬКО tests/test_norms_pipeline_r1.py)
+Prereg: E-0168, запечатан в 9d7af96442c34028459d2f9555521be139c60ece ДО кода (печать 699bcc5a91db4bfa04163faec799a1605e78ed4424214f47814bbd25c1398405).
+Прогноз prereg: итог 0/6 rc=1 — ровно 6 красных, зелёных нет (прецедент №73/№74/№75/№79):
+  T1 живое --check обоих приборов: bin/norms_pipeline.py и bin/bridge_contract.py
+     на baseline не существуют — exists-гварды красят честно, не исключением;
+  T2 мини-дерево без данных: прибора нет — красный fail-closed;
+  T3 порча sha256/deontic: прибора нет — красный (BAD-PROVENANCE/BAD-DEONTIC
+     не печатается);
+  T4 словарь кодов: модуль прибора не загружается — красный без traceback;
+  T5 порты/мост: прибора bridge_contract.py и живых contracts.json/F-0095
+     нет — красный;
+  T6 манифест baseline: 145 python-entries (не 146), entry
+     test_norms_pipeline_r1.py отсутствует, приборов в bin/ нет.
+
+## Прогон suite на baseline (полный вывод)
+[FAIL] T1 живое --check обоих приборов: приборов нет (baseline)
+[FAIL] T2 данные отсутствуют → красный: прибора нет (baseline)
+[FAIL] T3 порча sha256/deontic → красные коды: прибора нет (baseline)
+[FAIL] T4 словарь кодов полон: модуль прибора не загружается (baseline — прибора нет)
+[FAIL] T5 порты/мост: прибора или живых contracts.json/F-0095 нет (baseline)
+[FAIL] T6 манифест 146 + entry + статика приборов: python-entries 145 ≠ 146; нет entry test_norms_pipeline_r1.py; entry не сразу после test_adequacy_r1.py; прибора norms_pipeline.py нет (baseline); прибора bridge_contract.py нет (baseline)
+итог: 0/6
+
+## Вердикт: RED итог 0/6 rc=1 по прогнозу prereg — срез не писал зелёного о baseline (на baseline нет ни приборов, ни данных конвейера, ни F-0095, ни entry — все 6 проверок красные честно).

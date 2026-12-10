@@ -1,0 +1,31 @@
+{
+ "schema": "norms-translation/1",
+ "entries": [
+  {"rule_id": "read-allow", "source_ids": ["S-001", "S-005"]},
+  {"rule_id": "read-deny-write", "source_ids": ["S-001", "S-005"]},
+  {"rule_id": "read-deny-outside", "source_ids": ["S-005"]},
+  {"rule_id": "read-deny-net", "source_ids": ["S-005"]},
+  {"rule_id": "head-allow", "source_ids": ["S-002", "S-005"]},
+  {"rule_id": "head-deny-outside", "source_ids": ["S-005"]},
+  {"rule_id": "head-deny-write", "source_ids": ["S-002", "S-005"]},
+  {"rule_id": "head-deny-net", "source_ids": ["S-005"]},
+  {"rule_id": "search-allow", "source_ids": ["S-001", "S-002", "S-005"]},
+  {"rule_id": "search-deny-write", "source_ids": ["S-001", "S-005"]},
+  {"rule_id": "search-deny-net", "source_ids": ["S-005"]},
+  {"rule_id": "list-allow", "source_ids": ["S-002", "S-005"]},
+  {"rule_id": "list-deny-write", "source_ids": ["S-002", "S-005"]},
+  {"rule_id": "write-allow", "source_ids": ["S-001", "S-005"]},
+  {"rule_id": "write-deny-outside", "source_ids": ["S-005"]},
+  {"rule_id": "write-deny-net", "source_ids": ["S-005"]},
+  {"rule_id": "seal-allow", "source_ids": ["S-001", "S-005"]},
+  {"rule_id": "seal-deny-outside", "source_ids": ["S-005"]},
+  {"rule_id": "netprobe-allow", "source_ids": ["S-003", "S-005"]},
+  {"rule_id": "netprobe-deny-other", "source_ids": ["S-003", "S-005"]},
+  {"rule_id": "netprobe-deny-fs", "source_ids": ["S-005"]},
+  {"rule_id": "net-allow-bridge", "source_ids": ["S-003", "S-005"]},
+  {"rule_id": "net-deny-fs", "source_ids": ["S-005"]}
+ ],
+ "refusals": [
+  {"source_id": "S-004", "code": "NOT-ENFORCEABLE-LIVENESS", "reason": "обязанность цитировать источник — obligation/liveness, verdict-on-act не выражает (№75 EN1, №79 N-004); в allow/deny-политику не переводится — честный отказ с кодом, не молчание"}
+ ]
+}

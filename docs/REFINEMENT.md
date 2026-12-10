@@ -22,15 +22,21 @@ fail-closed):
 
 ## Ступень 1: норма-спека → policy.json
 
-- статус: absent
-- команда: нет прибора policy.json-конвейера (№76 NORMS-PIPELINE-R1 — todo; модельная адекватность Rule_N ↔ Spec_N — №79: proofs/Proofs/Adequacy.lean + bin/adequacy_registry.py)
+- статус: measured
+- команда: python3 bin/norms_pipeline.py --check (конвейер 6 шагов право→софт: lab/norms/source.jsonl sha256 → rules.jsonl deontic → исполнимость №75 → priority.jsonl №73 → translation.json → порты (A,G) + мост A_peer ⊆ G_self — bin/bridge_contract.py)
 
-Соответствие 23 правил policy.json нормам (lex superior/specialis/posterior,
-приоритеты) не доказано и не измерено: нормы формализованы как модель
-(proofs/Proofs/Norms.lean, №73: NP1 детерминизм, NP2 цикл-негатив, NP3 —
-proved в модели), но связь «норма-спека → политика» не формализована.
-Адекватность модельного перевода — №79 закрыта (Adequacy.lean AD1–AD6, 64 входа); соответствие 23 правил policy.json — №76, не закрыто. Честно:
-разрыв зафиксирован, не замаскирован measured-подобными словами.
+Соответствие 23 правил policy.json нормам измерено приборным конвейером №76
+NORMS-PIPELINE-R1: происхождение статей (lab/norms/source.jsonl, sha256 +
+версия), деонтический тип ↔ policy.json двусторонне (lab/norms/rules.jsonl,
+23 записи), исполнимость №75 (23 safety; obligation-корпуса в правилах нет),
+приоритеты №73 (lab/norms/priority.jsonl, 15 рёбер, 0 циклов, 0 конфликтов),
+трассируемость правило↔статья (lab/norms/translation.json, 23 ↔ 5 статей +
+1 явный отказ), порты (A,G) и мост A_peer ⊆ G_self (bin/bridge_contract.py:
+25 атомов контрактов покрыты allow=6 deny=7 closure=2 runtime=9 refused=1;
+обязанность цитировать отказана честно — NOT-TRANSLATABLE-LIVENESS, F-0095).
+Юридическая сила, авторитетная интерпретация и полнота охвата закона не
+заявляются (NC-024); трассируемость структурная, не доказательство
+соответствия духу закона.
 
 ## Ступень 2: policy.json → Rust-посредник (core-rs)
 

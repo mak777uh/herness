@@ -55,7 +55,7 @@ GREEN: T1 живое --check rc=0 (маркеры итога, пин тулче�
 → отказ NOT-ENFORCEABLE-LIVENESS, гибрид → отказ
 NOT-ENFORCEABLE-HYBRID, перевод в deny → отказ
 NOT-TRANSLATABLE-LIVENESS, битая норма → отказ «битая норма»,
-норма-запрет → ok, свидетель → ok; T6 манифест 145 + entry
+норма-запрет → ok, свидетель → ok; T6 манифест 146 + entry
 test_enforceability_r1.py (minimum_checks 6, runner custom-main,
 после test_interface_semantics_r1.py) + статика файла прибора:
 нет socket/urllib/requests/http.client, нет хардкода путей lake
@@ -81,7 +81,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TOOL = ROOT / "bin" / "norms_enforce.py"
 ENFL = ROOT / "proofs" / "Proofs" / "Enforceability.lean"
 MANIFEST = ROOT / "tests" / "test-manifest.json"
-EXPECTED_MANIFEST_PYTHON = 145
+EXPECTED_MANIFEST_PYTHON = 146
 ENTRY_ID = "test_enforceability_r1.py"
 
 RESULTS: list[tuple[bool, str]] = []

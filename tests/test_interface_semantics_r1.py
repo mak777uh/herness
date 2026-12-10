@@ -65,7 +65,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TOOL = ROOT / "bin" / "interface_semantics.py"
 ISL = ROOT / "proofs" / "Proofs" / "InterfaceSemantics.lean"
 MANIFEST = ROOT / "tests" / "test-manifest.json"
-EXPECTED_MANIFEST_PYTHON = 145
+EXPECTED_MANIFEST_PYTHON = 146
 ENTRY_ID = "test_interface_semantics_r1.py"
 
 RESULTS: list[tuple[bool, str]] = []
