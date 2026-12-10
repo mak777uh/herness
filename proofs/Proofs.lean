@@ -11,3 +11,4 @@ import Proofs.Norms
 import Proofs.Interchangeability
 import Proofs.Simulation
 import Proofs.Noninterference
+import Proofs.InterfaceSemantics

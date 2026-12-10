@@ -1,0 +1,72 @@
+{
+ "schema": "interface-semantics-examples/1",
+ "examples": [
+  {
+   "name": "ok-duty-allowed",
+   "pa": [
+    {"subject": "cell", "action": "transfer", "resource": "data:report", "effect": "duty"}
+   ],
+   "pb": [
+    {"subject": "cell", "action": "transfer", "resource": "data:report", "effect": "allow"}
+   ],
+   "env": [],
+   "expect": {"verdict": "ok"}
+  },
+  {
+   "name": "ok-env-restricts-stranger",
+   "pa": [
+    {"subject": "cell", "action": "transfer", "resource": "data:report", "effect": "duty"}
+   ],
+   "pb": [
+    {"subject": "cell", "action": "transfer", "resource": "data:report", "effect": "allow"}
+   ],
+   "env": [
+    {"subject": "cell", "action": "transfer", "resource": "data:other", "effect": "deny"}
+   ],
+   "expect": {"verdict": "ok"}
+  },
+  {
+   "name": "refuse-clash-duty-deny",
+   "pa": [
+    {"subject": "cell", "action": "transfer", "resource": "data:personal", "effect": "duty"}
+   ],
+   "pb": [
+    {"subject": "cell", "action": "transfer", "resource": "data:personal", "effect": "deny"}
+   ],
+   "env": [],
+   "expect": {"verdict": "refuse", "reason_contains": "несовместимы"}
+  },
+  {
+   "name": "refuse-env-hides-not-useful",
+   "pa": [
+    {"subject": "cell", "action": "transfer", "resource": "data:personal", "effect": "duty"}
+   ],
+   "pb": [
+    {"subject": "cell", "action": "transfer", "resource": "data:personal", "effect": "deny"}
+   ],
+   "env": [
+    {"subject": "cell", "action": "transfer", "resource": "data:personal", "effect": "deny"}
+   ],
+   "expect": {"verdict": "refuse", "reason_contains": "носителем обязанности"}
+  },
+  {
+   "name": "refuse-self-inconsistent",
+   "pa": [
+    {"subject": "cell", "action": "transfer", "resource": "data:shared", "effect": "deny"},
+    {"subject": "cell", "action": "transfer", "resource": "data:shared", "effect": "duty"}
+   ],
+   "pb": [],
+   "env": [],
+   "expect": {"verdict": "refuse", "reason_contains": "самопротиворечива"}
+  },
+  {
+   "name": "refuse-broken-rule",
+   "pa": [
+    {"subject": "", "action": "transfer", "resource": "data:report", "effect": "duty"}
+   ],
+   "pb": [],
+   "env": [],
+   "expect": {"verdict": "refuse", "reason_contains": "битое правило"}
+  }
+ ]
+}
