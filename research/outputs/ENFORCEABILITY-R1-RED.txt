@@ -1,0 +1,27 @@
+# ENFORCEABILITY-R1 RED-свидетельство (E-0166, №75, блок М планов 08.12, T2 планов — главный отрицательный результат, волна 3, первый срез: №75→№79→№76)
+Дата: 2026-12-10 15:27:21
+Baseline: d65dced245d87fa6722b00c875ec12ea3b92555d (git archive, копия ТОЛЬКО tests/test_enforceability_r1.py)
+Prereg: E-0166, запечатан в 95127822b3bae53d0ec16850eaa2ffe5b5426239 ДО кода (печать bafd7955d7295f568f88a607d8881e8d861289f2c51b083e0e704b87b673d81a).
+Прогноз prereg: итог 0/6 rc=1 — ровно 6 красных, зелёных нет (прецедент №73/№74/№81/№25/№77):
+  T1 живое --check: прибора bin/norms_enforce.py на baseline не существует —
+     exists-гвард красит честно, не исключением;
+  T2 мини-дерево без Enforceability.lean: прибора нет — красный fail-closed;
+  T3 агрегат без import Proofs.Enforceability: прибора нет — красный (сирота;
+     check_lean_imports на baseline не видит Proofs.Enforceability);
+  T4 пример с обязанностью при ожидании ok (planted): прибора нет — красный,
+     «не воспроизводит» не печатается;
+  T5 детектор напрямую: importlib-загрузка невозможна — MOD_OK-гвард
+     красит отсутствием модуля без traceback;
+  T6 манифест baseline: 143 python-entries (не 144), entry
+     test_enforceability_r1.py отсутствует.
+
+## Прогон suite на baseline (полный вывод)
+[FAIL] T1 живое --check: прибора bin/norms_enforce.py нет (baseline)
+[FAIL] T2 Enforceability.lean отсутствует → красный: прибора нет (baseline)
+[FAIL] T3 агрегат без импорта → красный: прибора нет (baseline)
+[FAIL] T4 обязанность при ожидании ok → красный: прибора нет (baseline)
+[FAIL] T5 детектор напрямую: модуль прибора не загружается (baseline — прибора нет)
+[FAIL] T6 манифест + entry + статика прибора: python-entries 143 ≠ 144; нет entry test_enforceability_r1.py; entry не сразу после test_interface_semantics_r1.py; прибора нет (baseline)
+итог: 0/6
+
+## Вердикт: RED итог 0/6 rc=1 по прогнозу prereg — срез не писал зелёного о baseline (на baseline нет ни прибора, ни модели, ни entry — все 6 проверок красные честно).

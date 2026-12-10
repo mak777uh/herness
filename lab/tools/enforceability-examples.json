@@ -1,0 +1,55 @@
+{
+ "schema": "enforceability-examples/1",
+ "examples": [
+  {
+   "name": "ok-safety-enforceable",
+   "kind": "safety",
+   "horizon": 3,
+   "obliged": "doit",
+   "forbidden": "forbidden",
+   "expect": {"verdict": "ok", "reason_contains": "safety"}
+  },
+  {
+   "name": "refuse-liveness-not-enforceable",
+   "kind": "liveness",
+   "horizon": 4,
+   "obliged": "doit",
+   "forbidden": "forbidden",
+   "expect": {"verdict": "refuse", "reason_contains": "NOT-ENFORCEABLE-LIVENESS"}
+  },
+  {
+   "name": "refuse-hybrid-not-enforceable",
+   "kind": "hybrid",
+   "horizon": 3,
+   "obliged": "doit",
+   "forbidden": "forbidden",
+   "expect": {"verdict": "refuse", "reason_contains": "NOT-ENFORCEABLE-HYBRID"}
+  },
+  {
+   "name": "refuse-translation-to-deny",
+   "kind": "liveness",
+   "horizon": 3,
+   "translate_to": "deny",
+   "obliged": "doit",
+   "forbidden": "forbidden",
+   "expect": {"verdict": "refuse", "reason_contains": "NOT-TRANSLATABLE-LIVENESS"}
+  },
+  {
+   "name": "refuse-broken-norm",
+   "kind": "liveness",
+   "horizon": 0,
+   "obliged": "doit",
+   "forbidden": "forbidden",
+   "expect": {"verdict": "refuse", "reason_contains": "BAD-NORM"}
+  },
+  {
+   "name": "ok-model-fulfilling-run",
+   "kind": "liveness",
+   "horizon": 3,
+   "witness_run": ["tick", "tick", "doit"],
+   "obliged": "doit",
+   "forbidden": "forbidden",
+   "expect": {"verdict": "ok", "reason_contains": "EN6"}
+  }
+ ]
+}
