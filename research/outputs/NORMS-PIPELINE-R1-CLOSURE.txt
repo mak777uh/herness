@@ -1,0 +1,252 @@
+# NORMS-PIPELINE-R1 closure-свидетельство (E-0168, №76, блок М планов 08.12,
+волна 3, ФИНАЛЬНЫЙ срез: №75→№79→№76)
+
+Дата: 10.12.2026. Задача №76 (TASKS.md, блок М планов 08.12):
+конвейер право→софт, ПОЛНОСТЬЮ ПРИБОРНЫЙ (Catala default logic
+[П] — доктринальный источник, компилятор НЕ реализуется):
+6 шагов — (1) источники: lab/norms/source.jsonl 5 записей
+S-001..S-005 (jurisdiction model/herness, sha256 пересчитывается
+прибором по span статьи; нет хеша/версии/подделка — RED);
+(2) правила: lab/norms/rules.jsonl 23 (8 permission/15 prohibition,
+deontic ↔ policy.json ДВУСТОРОННЕЕ соответствие: GHOST-RULE/
+UNCLASSIFIED-RULE, allow↔permission, deny↔prohibition);
+(3) классификация исполнимости №75: safety 23 / liveness 0,
+obligation+liveness → ТОЛЬКО refused с кодом
+(OBLIGATION-MUST-REFUSE/NOT-ENFORCEABLE-LIVENESS); (4) приоритеты
+№73: lab/norms/priority.jsonl 15 рёбер PR-001..PR-015 (цикл →
+PRIORITY-CYCLE, конфликт без ребра → UNRESOLVED-CONFLICT, ничья →
+NO-UNIQUE-WINNER, неразрешимое словарём перекрытие →
+UNDECIDABLE-OVERLAP; циклов 0, конфликтов 0); (5) трассируемость:
+lab/norms/translation.json 23 правил ↔ 5 статей + 1 явный отказ
+S-004 NOT-ENFORCEABLE-LIVENESS (ORPHAN-RULE/ORPHAN-ARTICLE/
+GHOST-SOURCE/UNKNOWN-REFUSAL-CODE/EMPTY-REASON); (6) порты (A,G,R)
+6 инструментов из ЖИВЫХ атомов lab/tools/contracts.json (25 атомов,
+контракты НЕ модифицируются) + мост A_peer ⊆ G_self: A = duty
+bearer=agent, G = duty bearer=harness, R = rights; RUNTIME_DELEGATED
+9 атомов (ступень 2 E-0159); положительная обязанность агента
+НЕПЕРЕВОДИМА в allow/deny (№75 EN1, №79 N-004, P-B) → отказ
+NOT-TRANSLATABLE-LIVENESS + живой F-случай lab/failures/F-0095.md.
+Словарь кодов отказа 22 кода запечатан. НЕ новый гейт (№56):
+гейты 44/пробы 36. №76 БЕЗ Lean: proofs/ байт-в-байт, lake НЕ
+используется.
+
+Prereg: lab/prereg/NORMS-PIPELINE-R1.json, schema 2, запечатан ДО
+кода в commit 9d7af96442c34028459d2f9555521be139c60ece (CI
+48627115429 completed success, печать seal.py см. sidecar
+lab/prereg/NORMS-PIPELINE-R1.json.sha256, отпечаток
+699bcc5a91db4bfa04163faec799a1605e78ed4424214f47814bbd25c1398405),
+baseline 8e83364d169111093688ac50e978056077171a48 (closure №79
+ADEQUACY-R1). Факт серверной разведки внесён в prereg честно ДО
+запечатания: приборы доведены до моста, пины фактически 66 замен/
+32 файла (прогноз 64, дрейф +2 честно).
+
+RED: итог 0/6 rc=1 по прогнозу prereg (git archive baseline
+8e83364 + копия ТОЛЬКО tests/test_norms_pipeline_r1.py; артефакт
+research/outputs/NORMS-PIPELINE-R1-RED.txt запечатан sha256 см.
+research/outputs/NORMS-PIPELINE-R1-RED.txt.sha256, отпечаток
+5fae3c3206a0aaeb842339b6e9b1e4b567da8b939853a1cf9ef5e67dc14415f1).
+Ровно 6 красных честно TOOL-ABSENT по прецеденту
+E-0139/E-0146/№73/№74/№81/№25/№77/№75/№79: на baseline нет ни
+приборов, ни данных, ни F-0095, ни entry манифеста — exists-гварды
+красят честно, T6 манифест baseline 145 ≠ 146. Зелёных на
+baseline нет, без traceback. Seals после RED 282/0 = 280 + prereg
++ RED.
+
+## Состав среза
+
+- bin/norms_pipeline.py: НОВЫЙ, LF, 913 строк, fail-closed, без
+  сети; --check (6 шагов право→софт; sha256 источников по span;
+  deontic ↔ policy.json двусторонне; исполнимость №75: obligation
+  → только refused с кодом; приоритеты №73: циклы/конфликты/ничьи;
+  трассируемость правило↔статья двусторонне + явные отказы;
+  шаг 6 мост bridge_contract rc=0; примеров 6; docs/NORMS-PIPELINE.md
+  сходится с регенерацией), --docs (единственная пишущая команда,
+  134 строки, идемпотентна, LF; рукописная правка → RED), --self-test
+  11/11 (мутации в проверяемом дереве, урок E-0153). Шаг 6
+  импортирует bin/bridge_contract.py — единственное определение
+  покрытия атомов (прецедент write_closure ← closure_probe).
+- bin/bridge_contract.py: НОВЫЙ, LF, 574 строк, fail-closed, без
+  сети; --check (порты (A,G,R) 6 инструментов из ЖИВЫХ атомов
+  lab/tools/contracts.json — 25 атомов, контракты НЕ
+  модифицируются; покрытие allow=6 deny=7 closure=2 runtime=9
+  refused=1 — покрыто/отказано 25; порт read A=2 G=2 R=1;
+  RUNTIME_DELEGATED 9 атомов (ступень 2 E-0159); REFUSED_LIVENESS
+  read.a2 → отказ NOT-TRANSLATABLE-LIVENESS + живой F-случай
+  F-0095; мост A_peer ⊆ G_self; подложное снятие отказа →
+  UNCOVERED-ATOM — отказ с кодом, не молчание (P-B); словарь
+  кодов отказа 22 кода), --self-test 10/10.
+- lab/norms/source.jsonl: НОВЫЙ, LF, 5 записей S-001..S-005
+  (jurisdiction model/herness, sha256 пересчитаны прибором по
+  span).
+- lab/norms/rules.jsonl: НОВЫЙ, LF, 23 записи (8 permission/
+  15 prohibition, все safety classified).
+- lab/norms/priority.jsonl: НОВЫЙ, LF, 15 рёбер PR-001..PR-015.
+- lab/norms/translation.json: НОВЫЙ, LF, 23 entries + 1 явный
+  отказ S-004 NOT-ENFORCEABLE-LIVENESS.
+- lab/tools/norms-pipeline-examples.json: НОВЫЙ, LF, schema
+  norms-pipeline-examples/1, 6 примеров.
+- lab/failures/F-0095.md: НОВЫЙ живой F-случай (обязанность
+  цитировать — liveness, №75 EN1 + №79 N-004; номер F-0095 —
+  исходный драфт F-0011 был занят историческим кейсом 2026-10-29,
+  коллизия устранена до запечатания, история не переписывается).
+- tests/test_norms_pipeline_r1.py: НОВЫЙ, custom-main, 6 проверок
+  (CRLF), адресов сети не несёт; T1 живое --check обоих приборов;
+  T2 мини-дерево без данных красный fail-closed; T3
+  BAD-PROVENANCE/BAD-DEONTIC красные коды; T4 словарь 22 кода;
+  T5 мост: порты read A=2 G=2 R=1, покрытие из 25, отказ
+  read.a2, F-0095 живой, подложное снятие отказа →
+  UNCOVERED-ATOM; T6 манифест 146 + entry + статика приборов без
+  socket/urllib/requests/http.client.
+- docs/NORMS-PIPELINE.md (генерируемый --docs, 134 строки LF);
+  docs/REFINEMENT.md 3 замены (ступень 1 absent→measured);
+  NOT-CLAIMED.md NC-024; манифест 145→146 (entry после
+  test_adequacy_r1.py); пины 32 файлов 145→146 (66 замен,
+  STALE_145=0, исторические E-0137/E-0138/E-0161..E-0167 не
+  тронуты); БЕЗ нового гейта (№56); proofs/ байт-в-байт, lake
+  НЕ используется.
+
+## Прогоны и счётчики
+
+- разведка ДО запечатания fast: 3427 КРАСНАЯ (дефект честно:
+  сетевой литерал net:!10.0.2.2:8790 в докстринге _resource_base
+  прибора bridge_contract — копи-аудит bridge_policy J-01 ловил
+  адресную копию, test_bridge_profile_r1 10/12; заменён
+  символическим примером net:!h:p в драфте ДО запечатания);
+  повтор 3428 ПОЛНОСТЬЮ ЗЕЛЁНЫЙ (все секции A-K; FAIL-FAST порядок
+  соблюдалён). Дефекты серверной доводки до запечатания честно:
+  инвертированный self-test-харнесс should_be_ok в обоих
+  приборах; UNCOVERED-ATOM без кода в строке; кейс двух кодов
+  на одну запись; отсутствие позиционного root → rc=2; дубль RED
+  через docs-сверку; коллизия номера F-случая (F-0011 → F-0095,
+  26 ссылок по драфтам); сетевой литерал (3427). Все внесены в
+  prereg ДО запечатания.
+- RED 3291: итог 0/6 rc=1, артефакт запечатан (5fae3c32…),
+  seals 282/0 = 280 + prereg + RED.
+- код-шаг 3292: копия драфтов (LF/CRLF по контрактам;
+  norms_pipeline.py 913, bridge_contract.py 574, suite 298 строк
+  CRLF), манифест 145→146 (entry test_norms_pipeline_r1.py),
+  пины 32 файлов (66 замен), STALE_145=0, E-0163 сохранён;
+  REFINEMENT.md ровно 3 замены + refinement_registry --check rc=0
+  + test_refinement_r1 6/6; --docs 134 строки (регенерация в
+  репо); FAIL-FAST приборы: py_compile + self-test 10/10 и
+  11/11; живое --check обоих приборов rc=0 (маркеры; покрытие
+  allow=6 deny=7 closure=2 runtime=9 refused=1 из 25, порты 6);
+  детерминизм: два прогона идентичны; suite 6/6; манифест 146;
+  12 затронутых suite зелёные; замороженные пути байт-в-байт
+  (включая proofs/ целиком).
+- батарея 3293 ЗЕЛЁНАЯ с ПЕРВОГО прогона (exit=0, все секции):
+  STALE_145=0, файлов с пином 146: 33; --check rc=0 обоих
+  приборов (полный вывод; шаги: источники 5, правила 23,
+  исполнимость 23-0, приоритеты 15-0-0, трассируемость 23↔5+1,
+  мост rc=0; порты 6, покрытие 6/7/2/9/1 из 25, словарь 22);
+  RUNS-артефакт research/outputs/NORMS-PIPELINE-R1-RUNS.txt
+  запечатан
+  (e9505da937855ea2ee87f886a0730a58b938299a953c53c30d7ad3760dedb30c);
+  suite 6/6; 37 suite PASS (32 пин + новый norms-pipeline +
+  tool_card/gates_w11/policy_canonical/r8_repros); verify_claims
+  --fast 421/0 («провалено: 0» в полном выводе — урок 3236);
+  seals 283/0 (280 + prereg + RED + RUNS; в closure 284/0 = 280+4
+  — дрейфа НЕТ, арифметика прогноза prereg «280→284» верна);
+  паспорта 91/0 (в closure 93/0 — CLOSURE-строки CLAIMS
+  C-0461/C-0462, прецедент E-0152/E-0155); prereg 157; манифест
+  146 Python + 4 Rust; build_registry --check (реестр 6 записей);
+  rule_genesis PASS (правил: 23 — policy.json не менялся ни на
+  байт); policy_hygiene PASS; path_matrix PASS (room-profile не
+  менялся); lake-manifest packages: [].
+- closure-прогоны: assumptions_registry --docs (455) + --check
+  rc=0, suite 6/6, verify_claims --fast 423/0, seal verify-all
+  284/0 (прогноз prereg «280→284» верен — все 4 печати (prereg +
+  RED + RUNS + closure) перечислены и запечатаны по факту,
+  дрейфа НЕТ), паспорта 93/0 (verification_record check-all
+  считает CLOSURE-строки CLAIMS: срез добавляет обе строки
+  C-0461/C-0462; паспорт build --claim C-0461 --experiment
+  E-0168), prereg check 157, манифест --check 146 Python +
+  4 Rust, приборы --check rc=0, coverage 455/455, gates auto
+  rc=0 ([FAIL] 0 по всему логу), audit инварианты «- нет»,
+  W18 информационно.
+
+## Коммиты и CI
+
+- prereg 9d7af96442c34028459d2f9555521be139c60ece (CI 48627115429
+  completed success);
+- candidate 6bba8805a9b85cb70a36caeb18b56614c94a172e (CI
+  48632909713 completed success);
+- closure — этот коммит (CI добирается fast-полосой).
+
+## Дефекты среза (честно)
+
+1. Серверная доводка (до запечатания, все исправлены в драфтах
+   ДО запечатания, внесены в prereg честно): инвертированный
+   self-test-харнесс should_be_ok в обоих приборах; UNCOVERED-ATOM
+   без кода в строке; кейс двух кодов на одну запись; отсутствие
+   позиционного root → rc=2; дубль RED через docs-сверку;
+   коллизия номера F-случая — драфт F-0011 занят историческим
+   кейсом лаборатории 2026-10-29, переименован в F-0095 (26
+   ссылок, история не переписывается; урок: F-номера сверять с
+   lab/failures/ ДО драфта); сетевой литерал net:!10.0.2.2:8790
+   в докстринге _resource_base прибора bridge_contract —
+   копи-аудит bridge_policy J-01 честно ловил адресную копию
+   (разведка 3427: test_bridge_profile_r1 10/12), заменён
+   символическим примером net:!h:p (урок: приборы БЕЗ сетевых
+   литералов, даже в докстрингах); повтор разведки 3428 —
+   ПОЛНОСТЬЮ ЗЕЛЁНЫЙ (повтор только НОВЫМ номером).
+2. Транспорт (мост WSL, вне математики среза, честно): 3289
+   ABORT — fi вместо } в секции C скрипта prereg (syntax error ДО
+   гвардов коммита, дерево не тронуто), повтор 3290 зелёный.
+   Урок в §10.12: guard-блоки fi/} проверять bash-проверкой ДО подачи.
+   Остальное зелёное с первого прогона: RED 3291, код-шаг 3292,
+   батарея 3293, candidate 3294 (stale index.lock НЕ возник;
+   B0-гвард был готов по прецеденту 3272; гейты auto rc=0,
+   [FAIL] 0 по всему логу; push и CI success с первого прогона).
+   Closure: попытка 3296 ABORT — литеральный пайп (символ
+   вертикальной черты, дважды) в тексте строки CLAIMS C-0462
+   (цитата урока 3289) дал 9 колонок вместо 7: coverage regen
+   fail-closed ДО коммита (sidecars артефакта уже созданы, НЕ
+   закоммичены; дерево коммита не тронуто), повтор 3297. Урок:
+   в тексте строк CLAIMS не допускать литеральных пайпов;
+   фразы про guard-паттерны писать без символа пайпа.
+3. Прогнозы счётчиков сверены и сошлись: prereg 157,
+   verify_claims 421→423/0, паспорта 91→93/0, experiments 168,
+   coverage 453/453→455/455, карта 41/412→41/414 (строк 455,
+   ссылок 58), docs 455, манифест 146+4, пины 33 на 146,
+   claims 453→455, seals 280→284/0 (дрейфа НЕТ; единственный
+   дрейф среза — пины 66 замен против прогноза 64, +2 честно:
+   двойные упоминания «манифест 145» в докстрингах, отмечен в
+   candidate-msg и prereg).
+
+## Вердикт
+
+Вердикт: PASS (срез закрыт по контракту prereg; границы ниже)
+
+## ГРАНИЦА
+
+1. Приборы — детекторы ДАННЫХ конвейера право→софт (источники,
+   правила, приоритеты, трассируемость, порты/покрытие атомов),
+   не юрисконсульт и не вывод теорем: №76 БЕЗ Lean, proofs/
+   байт-в-байт; при расхождении — красный fail-closed, отказ с
+   кодом, не молчание (P-B).
+2. Юридическая сила, авторитетная интерпретация и полнота
+   охвата закона НЕ заявляются (NC-024): корпус модельный,
+   jurisdiction model/herness, 5 статей-источников и 23 правила;
+   трассируемость структурная, НЕ доказательство соответствия
+   духу закона.
+3. Поведенческие свойства посредника измерены ступенью 2
+   (E-0159, RUNTIME_DELEGATED 9 атомов), шагом 6 НЕ
+   переизмеряются; Catala — доктринальный источник default
+   logic, компилятор НЕ реализуется; соответствие Rust-кода
+   Lean-модели не заявляется (№74/№47 НЕ передоказываются);
+   словарь перевода №79 — доктринальная связь шага 3, №79 НЕ
+   передоказывается.
+4. Полный CI-PASS не заявляется: residual C-0358 (netns
+   non-blocking) остаётся; RED 0/6 — на baseline нет ни приборов,
+   ни данных, ни F-0095, ни entry: все 6 проверок красные честно
+   TOOL-ABSENT (прецедент E-0139/E-0146/№73/№74/№81/№25/№77/№75/
+   №79). Волна 3 ЗАВЕРШЕНА: №75 закрыт, №79 закрыт, №76 закрыт
+   этим срезом; следующий блок — по очереди TASKS.md, НЕ
+   начинается без команды владельца.
+
+## Seal
+
+closed 2026-12-10; sidecar .sha256 рядом; паспорт верификации
+NORMS-PIPELINE-R1-CLOSURE.verification-record.json (claim
+C-0461, experiment E-0168).

@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/NORMS-PIPELINE-R1-CLOSURE.txt",
+ "claim": "C-0461",
+ "experiment": "E-0168",
+ "commit": "6bba8805a9b85cb70a36caeb18b56614c94a172e",
+ "generated_at": "2026-12-10T20:01:59Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.14.4",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0"
+ },
+ "controls": {
+  "claims_total": 455,
+  "prereg_total": 157,
+  "seals_total": 157,
+  "manifest_python": 146,
+  "manifest_rust": 4,
+  "experiments_registered": 168
+ },
+ "record_sha256": "sha256:a4879ed016a0ba0067ff121d2d4802061ddd584b54e5e3511ef6fdeee8902e8e"
+}
