@@ -1,0 +1,249 @@
+# ADEQUACY-R1 closure-свидетельство (E-0167, №79, блок М планов 08.12,
+волна 3, второй срез: №75→№79→№76)
+
+Дата: 10.12.2026. Задача №79 (TASKS.md, блок М планов 08.12):
+адекватность перевода норм «правило ↔ семантика нормы»
+(доктринальная связь «статья закона ↔ правило ↔ теорема»,
+подтверждено B19): AD1 перевод N-001 (журнал ячейки) адекватен
+семантике нормы на всей конечной области (4 роли × 4 ресурса ×
+4 действия = 64 входа; табличный допуск ↔ двойная реализация,
+cases + decide); AD2 перевод N-002 (раздел обмена) адекватен
+семантике; AD3 перевод N-003 (журнал моста) адекватен семантике;
+AD4 ГЛАВНЫЙ ОТРИЦАТЕЛЬНЫЙ РЕЗУЛЬТАТ: подложенное расхождение
+(лишний допуск peer) ломает адекватность — на входе-свидетеле
+(peer, журнал ячейки, чтение) правило-перевод допускает,
+семантика нормы запрещает: конъюнкция адекватности для кривой
+таблицы ЛОЖНА (¬(Rule_bad ↔ Spec_1) машино-проверяемо decide);
+адекватность НЕ автоматична — переводчик обязан сверять;
+AD5 дисциплина реестра: все записи валидны (proved ⇔ теорема
+есть И причины нет; refused/deferred ⇔ причина), proved ровно
+три по числу переведённых таблиц; AD6 композиция сохраняет
+адекватность: объединение таблиц адекватно дизъюнкции семантик
+(нормы действуют на непересекающихся ресурсах). Питает словарь
+перевода №76 шага 3 (№76 НЕ передоказывается). НЕ новый гейт
+(№56): гейты 44/пробы 36.
+
+Prereg: lab/prereg/ADEQUACY-R1.json, schema 2, запечатан ДО
+кода в commit 5410e7022d048250072fa172707cdd720552691a (CI
+48576969496 completed success, печать seal.py см. sidecar
+lab/prereg/ADEQUACY-R1.json.sha256, отпечаток
+ed50da9411be6e75fb9bd74dc80e1da50849817b3c694f7317587644d6866231),
+baseline f17c680330fb1e051225f9e15caca2d51f2bc83a (closure №75
+ENFORCEABILITY-R1).
+
+RED: итог 0/6 rc=1 по прогнозу prereg (git archive baseline
+f17c680 + копия ТОЛЬКО tests/test_adequacy_r1.py; артефакт
+research/outputs/ADEQUACY-R1-RED.txt запечатан sha256 см.
+research/outputs/ADEQUACY-R1-RED.txt.sha256, отпечаток
+3b274e571f6d0682057b8d0371ea8d4e9f7ae33d7bc5ec09eb2177669cf47cb4).
+Ровно 6 красных честно по прецеденту
+E-0139/E-0146/№73/№74/№81/№25/№77/№75: на baseline нет ни
+прибора, ни Adequacy.lean, ни entry манифеста — T1-T4 красят
+exists-гвардами, T5 красит MOD_OK-гвардом (без traceback), T6
+манифест baseline 144 ≠ 145, entry нет. Зелёных на baseline нет.
+
+## Состав среза
+
+- proofs/Proofs/Adequacy.lean: НОВЫЙ, LF, 308 строк,
+  самодостаточен — БЕЗ импортов (модель REG-JOURNAL: Role/Res/Act
+  по 4 значения, Ctx = Role × Res, Entry3 = тройка допуска),
+  namespace Adequacy, без Mathlib (leanprover/lean4:v4.36.0-rc2,
+  packages: [] байт-в-байт). Перевод: tablePermits — табличный
+  допуск fail-closed («нет в таблице — не допущено»); table_1/
+  table_2/table_3 — переводы N-001/N-002/N-003; Rule_1/Rule_2/
+  Rule_3 — правила-переводы; Spec_1/Spec_2/Spec_3 — ДВОЙНЫЕ
+  реализации деонтической семантики (вычисление отлично от
+  таблицы — сверка нетривиальна); table_bad/Rule_bad —
+  подложенная таблица (лишний допуск peer) для AD4;
+  registryLean — модельный реестр адекватности (запись: имя
+  правила, span статьи, статус proved/refused, причина,
+  свидетель), N-001/N-002/N-003 proved, N-004 refused с
+  причиной; entryValid — дисциплина записи; provedCount;
+  Rule_all/Spec_all — объединённая политика. AD1
+  ad1_rule_matches_spec: Rule_1 ↔ Spec_1 на всей конечной
+  области (cases + decide). AD2 ad2_rule_matches_spec: Rule_2 ↔
+  Spec_2. AD3 ad3_rule_matches_spec: Rule_3 ↔ Spec_3. AD4
+  ad4_negative: ¬(Rule_bad (peer, журнал ячейки) read ↔ Spec_1
+  …) — свидетель подложенного расхождения. AD5
+  ad5_registry_discipline: registryLean.all entryValid ∧
+  provedCount = 3 (decide). AD6 ad6_composition_adequate:
+  Rule_all ↔ Spec_all (нормы на непересекающихся ресурсах).
+  #print axioms: AD1-AD4/AD6 [propext], AD5 [propext,
+  Classical.choice, Quot.sound] — все подмножества ALLOWED
+  {propext, Classical.choice, Quot.sound}; ∅ НЕ достигнуто
+  честно: decide на Iff тянет propext (факт внесён в prereg ДО
+  запечатания, разведка 3422).
+- bin/adequacy_registry.py: НОВЫЙ, LF, 1010 строк, fail-closed,
+  без сети; --check (маркеры AD1-AD6; sorry-регэксп; namespace;
+  агрегат импортирует Proofs.Adequacy — 16 импортов; packages
+  []; точный пин; реестр schema adequacy/1 — 4 записи,
+  литералы registryLean совпали поле-в-поле; свидетель AD4
+  сверен с ad4_negative; docs/NORMS.md сходится с регенерацией),
+  --runs (resource_guard предчек rc3/rc2 ≠ PASS; lake build
+  Proofs.Adequacy с /usr/bin/time -v, пик RSS ≤ 900 МБ; аксиомы
+  через scratch /tmp + lake env lean — только подмножества
+  ALLOWED), --self-test 10 кейсов БЕЗ fake lake (песочница;
+  без Adequacy.lean красный; сирота; ORPHAN-TRANSLATION;
+  EMPTY-REASON; INCONSISTENT-LIVENESS; свидетель AD4 —
+  DETECTED-DIVERGENCE; подложенный свидетель — BAD-WITNESS;
+  ручная правка NORMS.md красная; нет NORMS.md красный),
+  --docs (docs/NORMS.md — literate-карта норм, генерируется).
+  Детектор detect_adequacy fail-closed: proved с
+  теоремой-призраком → ORPHAN-TRANSLATION; отказ без причины →
+  EMPTY-REASON; proved на liveness-норме →
+  INCONSISTENT-LIVENESS; свидетель AD4 → DETECTED-DIVERGENCE;
+  подложенный свидетель → BAD-WITNESS — отказ с кодом, не
+  молчание (P-B).
+- lab/norms/adequacy.json: НОВЫЙ, LF, schema adequacy/1,
+  4 записи N-001..N-004 (proved 3 + refused 1 с причиной).
+- lab/tools/adequacy-examples.json: НОВЫЙ, LF, 6 примеров
+  для детектора.
+- tests/test_adequacy_r1.py: НОВЫЙ, custom-main, 6 проверок
+  (CRLF), адресов сети не несёт; T1 живое --check rc=0; T2 без
+  Adequacy.lean красный fail-closed; T3 агрегат без импорта
+  красный (сирота); T4 planted (proved с теоремой-призраком)
+  красный ORPHAN-TRANSLATION; T5 детектор напрямую (importlib,
+  MOD_OK-гвард); T6 манифест 145 + entry + статика прибора.
+- proofs/Proofs.lean += import Proofs.Adequacy (16-й импорт);
+  docs/REFINEMENT.md +2 строки; docs/NORMS.md (генерируемый,
+  39 строк LF); БЕЗ нового гейта (№56): гейты 44/пробы 36,
+  CI-джоба lean собирает агрегат.
+
+## Прогоны и счётчики
+
+- разведка ДО запечатания fast: 3422 ПОЛНОСТЬЮ ЗЕЛЁНЫЙ С
+  ПЕРВОГО ПРОГОНА (дефектов разведки НЕТ — в отличие от №75):
+  staged build rc=0 RSS 347216 kB (~339 МБ ≤ 900), аксиомы
+  AD1-AD4/AD6 [propext], AD5 [propext, Classical.choice,
+  Quot.sound] — ∅ НЕ достигнуто, внесено в prereg честно ДО
+  запечатания; прибор --check rc=0 (импортов 16, примеров 6,
+  реестр 4) + --self-test 10/10; suite 6/6; манифест 145+4;
+  check_lean_imports 22 модуля/6 корней; пины 64 замены/31
+  файл, STALE_144=0; REFINEMENT.md 2 строки +
+  refinement_registry --check rc=0 + test_refinement_r1 6/6;
+  docs/NORMS.md 39 строк LF; 11 затронутых suite зелёные;
+  baseline-RED 0/6 rc=1 FAILS=6 OKS=0 TRACEBACK=0. FAIL-FAST
+  порядок: self-test прибора ДО lake-сборки.
+- RED 3282: итог 0/6 rc=1, артефакт запечатан (3b274e57…),
+  seals 278/0 = 276 + prereg + RED.
+- код-шаг 3283: копия драфтов (LF/CRLF по контрактам;
+  Adequacy.lean 308 строк, suite 375 строк CRLF), манифест
+  144→145 (entry после test_enforceability_r1.py), пины 31
+  файла (64 замены), STALE_144=0, исторические
+  E-0137/E-0138/E-0161/E-0162/E-0163/E-0164/E-0165/E-0166 не
+  тронуты, 32 файла с пином 145; lake build живым деревом rc=0
+  (пик RSS 369088 kB ~360 МБ ≤ 900) + axioms AD1-AD4/AD6
+  [propext], AD5 [propext, Classical.choice, Quot.sound];
+  прибор --check rc=0 + --self-test 10/10; suite 6/6; манифест
+  145+4; импорты 22/6; 11 затронутых suite зелёные;
+  замороженные пути байт-в-байт; docs/ — только REFINEMENT.md
+  (2 строки) и NORMS.md (генерируемый).
+- батарея 3284 ЗЕЛЁНАЯ с ПЕРВОГО прогона (exit=0, все секции;
+  VM-ребуты 10.12 в окно батареи не возникали, диск C:
+  29.5 ГБ): STALE_144=0, P145=32; --check rc=0 (пин,
+  импортов 16, примеров 6, реестр 4, литералы совпали),
+  --self-test 10/10, --runs rc=0 на живом дереве
+  (resource_guard PASS: MemAvailable 7059 МБ, диск /mnt/c
+  29.5 ГБ; сборка rc=0, пик RSS 111 МБ ≤ 900 тёплый кэш —
+  свежая staged ~339 МБ, дисциплина блока М; аксиомы AD1-AD4/
+  AD6 [propext], AD5 [propext, Classical.choice,
+  Quot.sound]) — артефакт
+  research/outputs/ADEQUACY-R1-RUNS.txt запечатан
+  (45a22aedf10c133bc18975acffaa77f3c65098c5b86acfdf07ba6bad5ff3bb14);
+  suite 6/6; 36 suite PASS (31 пин + новый adequacy +
+  tool_card/gates_w11/policy_canonical/r8_repros); манифест 145
+  Python + 4 Rust, prereg 156, verify_claims --fast 419/0
+  («провалено: 0» в полном выводе — урок 3236), seals 279/0
+  (276 + prereg + RED + RUNS; в closure 280/0 = 276+4 — дрейфа
+  НЕТ, арифметика прогноза prereg «276→280» верна), паспорта
+  87→89/0 (в closure 91/0 — CLOSURE-строки CLAIMS
+  C-0459/C-0460, прецедент E-0152/E-0155), build_registry
+  --check, rule_genesis PASS (правил 23 — policy.json не
+  менялся), policy_hygiene PASS, path_matrix PASS
+  (room-profile не менялся), lake-manifest packages: []; в
+  proofs/ правлены только Adequacy.lean и Proofs.lean.
+- closure-прогоны: assumptions_registry --docs (453) +
+  --check rc=0, suite 6/6, verify_claims --fast 421/0, seal
+  verify-all 280/0 (прогноз prereg «276→280» верен — все 4
+  печати (prereg + RED + RUNS + closure) перечислены и
+  запечатаны по факту, дрейфа НЕТ), паспорта 91/0 (счётчик
+  verification_record check-all считает CLOSURE-строки
+  CLAIMS: срез добавляет обе строки C-0459/C-0460), prereg
+  check 156, манифест --check 145 Python + 4 Rust, прибор
+  --check rc=0, gates auto rc=0 ([FAIL] 0 по всему логу),
+  audit инварианты «- нет», W18 информационно.
+
+## Коммиты и CI
+
+- prereg 5410e7022d048250072fa172707cdd720552691a (CI 48576969496 completed success);
+- candidate 5c5015185c370fef7e86ef7d9929d6cca73aac12 (CI 48583088307 completed success);
+- closure — этот коммит (CI добирается fast-полосой).
+
+## Дефекты среза (честно)
+
+1. Разведка (до запечатания): дефектов НЕТ — прогон 3422
+   ПОЛНОСТЬЮ ЗЕЛЁНЫЙ с первого раза (в отличие от №75: два
+   дефекта до запечатания; в №79 FAIL-FAST порядок и
+   само-ревью драфтов прибора — парсер аксиом обоих форматов
+   ∅/[список], LEAN_BODY_GOOD с литералами registryLean +
+   свидетелем ad4_negative, кейс 2 self-test через unlink,
+   domain-арифметика pairs=roles×resources×actions — поймали
+   всё ДО запечатания).
+2. Транспорт (мост WSL, вне математики среза, честно): 3280
+   ABORT — гвард «ADEQUACY» по ИМЕНИ КОНЦЕПТА словил
+   доктринальные упоминания вне среза (bin/refinement_registry.py
+   1×, lab/prereg/LEAN-RUST-EQUIVALENCE-R1.json 2× «ADEQUACY-R1 —
+   todo» — план сам называет срез); повтор 3281 с гвардом по
+   ПОИМЁННЫМ артефактам среза (adequacy_registry,
+   test_adequacy_r1, git ls-files файлы среза) — зелёный.
+   Урок в §10.12: гвардить поимёнными артефактами, не именем
+   концепта. Остальное зелёное с первого прогона: RED 3282,
+   код-шаг 3283, батарея 3284 (36 suite), candidate 3285
+   (stale index.lock НЕ возник; B0-гвард был готов по
+   прецеденту 3272). VM-ребуты WSL (WSLHOLD/PuzzleWatchdog/
+   marfa-disk-guard, диагностика 3411) в окно среза не
+   возникали.
+3. Прогнозы счётчиков сверены и сошлись: prereg 156,
+   verify_claims 419→421/0, паспорта 89→91/0, experiments
+   166→167, coverage 451/451→453/453, карта 41/410→41/412,
+   docs 453, манифест 145+4, пины 32 на 145, claims 451→453,
+   seals 276→280/0 (дрейфа НЕТ: арифметика прогноза проверена
+   дважды до запечатания); RED/код-шаг/батарея/candidate — с
+   первого прогона.
+
+## Вердикт
+
+Вердикт: PASS (срез закрыт по контракту prereg; границы ниже)
+
+## ГРАНИЦА
+
+1. Прибор — детектор ДАННЫХ реестра норм, не вывод теорем:
+   AD1-AD6 выведены в Lean; детектор зеркалит дисциплину
+   реестра и свидетель AD4 вычислительно, при расхождении —
+   красный fail-closed, но прибор не заменяет Lean и не судит
+   доказательства.
+2. ∅ по аксиомам НЕ достигнуто, честно: decide на Iff тянет
+   propext — AD1-AD4/AD6 [propext], AD5 [propext,
+   Classical.choice, Quot.sound] — только подмножества
+   ALLOWED {propext, Classical.choice, Quot.sound} (факт
+   внесён в prereg ДО запечатания; разведка 3422).
+3. Адекватность машино-проверяема только для 4 норм реестра
+   N-001..N-004 на конечной области модели REG-JOURNAL (64
+   входа): количественные метрики адекватности, полнота
+   перевода для произвольных реестров, композиция beyond AD6,
+   бесконечные области — отложенные лейны, НЕ заявляются;
+   соответствие Rust-кода Lean-модели не заявляется (граница
+   №74, model_checked); словарь перевода — доктринальная
+   связь с №76 шага 3, №76 НЕ передоказывается.
+4. Полный CI-PASS не заявляется: residual C-0358 (netns
+   non-blocking) остаётся; RED 0/6 — на baseline нет ни
+   прибора, ни модели, ни entry: все 6 проверок красные честно
+   (прецедент E-0139/E-0146/№73/№74/№81/№25/№77/№75). Волна 3:
+   №75 закрыт, №79 закрыт этим срезом; №76 NORMS-PIPELINE-R1 —
+   по отдельной команде владельца.
+
+## Seal
+
+closed 2026-12-10; sidecar .sha256 рядом; паспорт верификации
+ADEQUACY-R1-CLOSURE.verification-record.json (claim
+C-0459, experiment E-0167).
