@@ -1,0 +1,92 @@
+{
+ "schema": "adequacy-examples/1",
+ "examples": [
+  {
+   "id": "ok-proved-safety",
+   "kind": "registry",
+   "entry": {
+    "rule_id": "N-001",
+    "span": "REG-JOURNAL §5.1",
+    "kind": "safety",
+    "domain": {"roles": 4, "resources": 4, "actions": 4, "pairs": 64},
+    "theorem": "ad1_rule_matches_spec",
+    "decide": true,
+    "status": "proved",
+    "reason": ""
+   },
+   "expect": "ok"
+  },
+  {
+   "id": "ok-refused-liveness",
+   "kind": "registry",
+   "entry": {
+    "rule_id": "N-004",
+    "span": "REG-JOURNAL §7.1",
+    "kind": "liveness",
+    "domain": {"roles": 4, "resources": 4, "actions": 4, "pairs": 64},
+    "theorem": "",
+    "decide": null,
+    "status": "refused",
+    "reason": "obligation not expressible as verdict-on-act"
+   },
+   "expect": "ok"
+  },
+  {
+   "id": "ok-deferred",
+   "kind": "registry",
+   "entry": {
+    "rule_id": "N-005",
+    "span": "REG-JOURNAL §9.9",
+    "kind": "hybrid",
+    "domain": {"roles": 4, "resources": 4, "actions": 4, "pairs": 64},
+    "theorem": "",
+    "decide": null,
+    "status": "deferred",
+    "reason": "вне среза волны 3"
+   },
+   "expect": "ok"
+  },
+  {
+   "id": "refuse-orphan-translation",
+   "kind": "registry",
+   "entry": {
+    "rule_id": "N-099",
+    "span": "REG-JOURNAL §1.1",
+    "kind": "safety",
+    "domain": {"roles": 4, "resources": 4, "actions": 4, "pairs": 64},
+    "theorem": "ad9_missing_theorem",
+    "decide": true,
+    "status": "proved",
+    "reason": ""
+   },
+   "expect": "ORPHAN-TRANSLATION"
+  },
+  {
+   "id": "refuse-empty-reason",
+   "kind": "registry",
+   "entry": {
+    "rule_id": "N-098",
+    "span": "REG-JOURNAL §2.2",
+    "kind": "liveness",
+    "domain": {"roles": 4, "resources": 4, "actions": 4, "pairs": 64},
+    "theorem": "",
+    "decide": null,
+    "status": "refused",
+    "reason": ""
+   },
+   "expect": "EMPTY-REASON"
+  },
+  {
+   "id": "refuse-planted-divergence",
+   "kind": "divergence",
+   "witness": {
+    "role": "peer",
+    "resource": "cellJournal",
+    "action": "read",
+    "rule": true,
+    "spec": false
+   },
+   "expect": "DETECTED-DIVERGENCE"
+  }
+ ]
+}

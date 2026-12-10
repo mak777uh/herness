@@ -1,0 +1,27 @@
+# ADEQUACY-R1 RED-свидетельство (E-0167, №79, блок М планов 08.12, волна 3, второй срез: №75→№79→№76)
+Дата: 2026-12-10 18:14:59
+Baseline: f17c680330fb1e051225f9e15caca2d51f2bc83a (git archive, копия ТОЛЬКО tests/test_adequacy_r1.py)
+Prereg: E-0167, запечатан в 5410e7022d048250072fa172707cdd720552691a ДО кода (печать ed50da9411be6e75fb9bd74dc80e1da50849817b3c694f7317587644d6866231).
+Прогноз prereg: итог 0/6 rc=1 — ровно 6 красных, зелёных нет (прецедент №73/№74/№81/№25/№77/№75):
+  T1 живое --check: прибора bin/adequacy_registry.py на baseline не существует —
+     exists-гвард красит честно, не исключением;
+  T2 мини-дерево без Adequacy.lean: прибора нет — красный fail-closed;
+  T3 агрегат без import Proofs.Adequacy: прибора нет — красный (сирота;
+     check_lean_imports на baseline не видит Proofs.Adequacy);
+  T4 подложенный реестр (proved с теоремой-призраком): прибора нет — красный,
+     ORPHAN-TRANSLATION не печатается;
+  T5 детектор напрямую: importlib-загрузка невозможна — MOD_OK-гвард
+     красит отсутствием модуля без traceback;
+  T6 манифест baseline: 144 python-entries (не 145), entry
+     test_adequacy_r1.py отсутствует.
+
+## Прогон suite на baseline (полный вывод)
+[FAIL] T1 живое --check: прибора bin/adequacy_registry.py нет (baseline)
+[FAIL] T2 Adequacy.lean отсутствует → красный: прибора нет (baseline)
+[FAIL] T3 агрегат без импорта → красный: прибора нет (baseline)
+[FAIL] T4 подложенный реестр → красный: прибора нет (baseline)
+[FAIL] T5 детектор напрямую: модуль прибора не загружается (baseline — прибора нет)
+[FAIL] T6 манифест + entry + статика прибора: python-entries 144 ≠ 145; нет entry test_adequacy_r1.py; entry не сразу после test_enforceability_r1.py; прибора нет (baseline)
+итог: 0/6
+
+## Вердикт: RED итог 0/6 rc=1 по прогнозу prereg — срез не писал зелёного о baseline (на baseline нет ни прибора, ни модели, ни entry — все 6 проверок красные честно).

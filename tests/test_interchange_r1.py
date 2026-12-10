@@ -53,7 +53,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TOOL = ROOT / "bin" / "interchange.py"
 ICL = ROOT / "proofs" / "Proofs" / "Interchangeability.lean"
 MANIFEST = ROOT / "tests" / "test-manifest.json"
-EXPECTED_MANIFEST_PYTHON = 144
+EXPECTED_MANIFEST_PYTHON = 145
 ENTRY_ID = "test_interchange_r1.py"
 
 RESULTS: list[tuple[bool, str]] = []

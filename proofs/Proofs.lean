@@ -13,3 +13,4 @@ import Proofs.Simulation
 import Proofs.Noninterference
 import Proofs.InterfaceSemantics
 import Proofs.Enforceability
+import Proofs.Adequacy

@@ -23,13 +23,13 @@ fail-closed):
 ## Ступень 1: норма-спека → policy.json
 
 - статус: absent
-- команда: нет прибора (№79 ADEQUACY-R1 — todo, TASKS.md; правило Rule_N ↔ Spec_N не построено)
+- команда: нет прибора policy.json-конвейера (№76 NORMS-PIPELINE-R1 — todo; модельная адекватность Rule_N ↔ Spec_N — №79: proofs/Proofs/Adequacy.lean + bin/adequacy_registry.py)
 
 Соответствие 23 правил policy.json нормам (lex superior/specialis/posterior,
 приоритеты) не доказано и не измерено: нормы формализованы как модель
 (proofs/Proofs/Norms.lean, №73: NP1 детерминизм, NP2 цикл-негатив, NP3 —
 proved в модели), но связь «норма-спека → политика» не формализована.
-Адекватность — задача №79 (волна 3 планов 08.12), не закрыта. Честно:
+Адекватность модельного перевода — №79 закрыта (Adequacy.lean AD1–AD6, 64 входа); соответствие 23 правил policy.json — №76, не закрыто. Честно:
 разрыв зафиксирован, не замаскирован measured-подобными словами.
 
 ## Ступень 2: policy.json → Rust-посредник (core-rs)

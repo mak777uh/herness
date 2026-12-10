@@ -1,0 +1,45 @@
+{
+ "schema": "adequacy-registry/1",
+ "entries": [
+  {
+   "rule_id": "N-001",
+   "span": "REG-JOURNAL §5.1",
+   "kind": "safety",
+   "domain": {"roles": 4, "resources": 4, "actions": 4, "pairs": 64},
+   "theorem": "ad1_rule_matches_spec",
+   "decide": true,
+   "status": "proved",
+   "reason": ""
+  },
+  {
+   "rule_id": "N-002",
+   "span": "REG-JOURNAL §5.2",
+   "kind": "safety",
+   "domain": {"roles": 4, "resources": 4, "actions": 4, "pairs": 64},
+   "theorem": "ad2_rule_matches_spec",
+   "decide": true,
+   "status": "proved",
+   "reason": ""
+  },
+  {
+   "rule_id": "N-003",
+   "span": "REG-JOURNAL §5.3",
+   "kind": "safety",
+   "domain": {"roles": 4, "resources": 4, "actions": 4, "pairs": 64},
+   "theorem": "ad3_rule_matches_spec",
+   "decide": true,
+   "status": "proved",
+   "reason": ""
+  },
+  {
+   "rule_id": "N-004",
+   "span": "REG-JOURNAL §7.1",
+   "kind": "liveness",
+   "domain": {"roles": 4, "resources": 4, "actions": 4, "pairs": 64},
+   "theorem": "",
+   "decide": null,
+   "status": "refused",
+   "reason": "obligation not expressible as verdict-on-act"
+  }
+ ]
+}

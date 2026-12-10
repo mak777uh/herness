@@ -1,0 +1,33 @@
+# ADEQUACY-R1 RUNS-свидетельство (E-0167, №79, блок М планов 08.12, волна 3, второй срез: №75→№79→№76)
+Дата: 2026-12-10 18:21:03
+Baseline: f17c680330fb1e051225f9e15caca2d51f2bc83a; prereg-коммит: 5410e7022d048250072fa172707cdd720552691a
+Prereg: E-0167, запечатан ДО кода (lab/prereg/ADEQUACY-R1.json, печать ed50da9411be6e75fb9bd74dc80e1da50849817b3c694f7317587644d6866231).
+RED: research/outputs/ADEQUACY-R1-RED.txt, печать 3b274e571f6d0682057b8d0371ea8d4e9f7ae33d7bc5ec09eb2177669cf47cb4.
+Дисциплина Lean-срезов блока М (PROBE=64,0): пик RSS на Lean-файл /usr/bin/time -v,
+порог 900 МБ — не влезает, план пересобирается, не продавливается;
+лейны строго последовательно; никаких Mathlib-загрузок; packages: [] инвариант.
+Аксиомы (задача №79: «стремится к ∅» — факт честно): ∅ НЕ достигнуто, decide на Iff
+тянет propext: AD1-AD4/AD6 [propext], AD5 [propext, Classical.choice, Quot.sound]
+(разведка 3422 + этот прогон) — только подмножества ALLOWED {propext, Classical.choice, Quot.sound}.
+
+## Полный вывод python3 bin/adequacy_registry.py --runs (живое дерево)
+# ADEQUACY-R1: --runs (живая сборка + ресурсная дисциплина блока М)
+
+## Статика: OK
+MemAvailable: 7059 МБ (порог 2048 МБ): ок
+Диск /mnt/c: свободно 29.5 ГБ (порог 2 ГБ): ок
+Вердикт: PASS (тяжёлый лейн разрешён)
+## lake build Proofs.Adequacy: rc=0
+## Пик RSS: 111 МБ (порог 900 МБ): ок
+## Аксиомы теорем среза (задача №79: стремятся к пустому; допустимо только propext/Classical.choice/Quot.sound)
+- Adequacy.ad1_rule_matches_spec: propext
+- Adequacy.ad2_rule_matches_spec: propext
+- Adequacy.ad3_rule_matches_spec: propext
+- Adequacy.ad4_negative: propext
+- Adequacy.ad5_registry_discipline: Classical.choice, Quot.sound, propext
+- Adequacy.ad6_composition_adequate: propext
+## Детектор примеров: 6 — OK (статикой выше)
+## Реестр: 4 записей — OK (статикой выше)
+итог: --runs OK (сборка + RSS + аксиомы + детектор)
+
+## Вердикт: PASS — --runs зелёный на живом дереве (сборка + пик RSS в пороге + аксиомы AD1..AD6 только подмножества ALLOWED (факт: [propext] × 5, [propext, Classical.choice, Quot.sound] × 1) + детектор fail-closed + реестр 4 + literate NORMS.md).

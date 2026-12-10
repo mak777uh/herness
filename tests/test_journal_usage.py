@@ -46,7 +46,7 @@ RESULTS: list[tuple[bool, str]] = []
 
 EXPECTED_USAGE_TESTS = 5   # journal_usage_r1_* в loopmod.rs (фильтр — счёт = контракт)
 EXPECTED_OWNERSIG_TESTS = 3 # ownersig_r1_* в ownersig.rs
-EXPECTED_MANIFEST_PYTHON = 144
+EXPECTED_MANIFEST_PYTHON = 145
 
 
 def check(flag: bool, message: str) -> None:
@@ -129,7 +129,7 @@ def main() -> int:
           f"типизация журналов PASS — Rust-писатель вне словаря core/*.py (rc={rc})")
 
     # 7. Контракт манифеста: suite зарегистрирован, минимум проверок совпадает,
-    #    пин синхронен (count == 144; STALE_134=0 проверяется bump-ом среза).
+    #    пин синхронен (count == 145; STALE_134=0 проверяется bump-ом среза).
     data = json.loads((ROOT / "tests" / "test-manifest.json").read_text(encoding="utf-8"))
     entries = {e.get("id"): e for e in data.get("python", [])}
     entry = entries.get("test_journal_usage.py")
