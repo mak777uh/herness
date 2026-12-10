@@ -1,0 +1,236 @@
+# NONINTERFERENCE-R1 closure-свидетельство (E-0164, №81, блок М, центральный тезис ячейки, волна 2)
+
+Дата: 10.12.2026. Задача №81 (TASKS.md, блок М): intransitive
+noninterference «только через посредника» (Rushby 1992 SRI-CSL-92-2;
+Greve–Wilding–Vanfleet для separation kernels, обе ссылки подтверждены
+B19) на конечных трассах: Dom (cellA/mediator/cellB), Allowed (прямые
+каналы между ячейками запрещены), purge, NI1 наблюдение ячейки не
+зависит от скрытых событий другой, NI2 mediator_obligation_profile_only
+(аргумент необходимости посредника зависит ТОЛЬКО от объявления
+профиля, не от конкретного Linux), NI3 запрет прямых событий, NI4
+негативный контроль (прямое ребро cellA→cellB в объявлении ломает
+теорему, witness-трасса = готовая проба-дефект), NI5 мост к №74
+(ObsEquiv ⇒ isSome-прогоны наблюдений совпадают), NI6 инвариантность
+наблюдения от purge; механика общая с №74/№25, одна prereg-волна;
+питает центральный тезис ячейки и связку с №54 THREAT-MODEL (№81 =
+что НЕ может течь, №54 = что злоумышленник МОЖЕТ; координация БЕЗ
+слияния, №54 todo). НЕ новый гейт (№56): гейты 44/пробы 36.
+
+Prereg: lab/prereg/NONINTERFERENCE-R1.json, schema 2, запечатан ДО
+кода в commit f8da5f486b61dceb9142ce43e5fc7b4f788c8c56 (CI 48457513450
+completed success, печать seal.py см. sidecar
+lab/prereg/NONINTERFERENCE-R1.json.sha256, отпечаток
+53386af38fd8df57c1e0795335e1d1d6be916b059a90c0c51b4572f93aeb8389),
+baseline 6afd797dfef37848de85ab9e99e301898420e2da (closure №25
+LEAN-RUST-EQUIVALENCE-R1).
+
+RED: итог 0/6 rc=1 по прогнозу prereg (git archive baseline 6afd797 +
+копия ТОЛЬКО tests/test_noninterference_r1.py; артефакт
+research/outputs/NONINTERFERENCE-R1-RED.txt запечатан sha256 см.
+research/outputs/NONINTERFERENCE-R1-RED.txt.sha256, отпечаток
+b85437c53a8064406aeef3b53a84b0114932eb50beb755dbffba5e995d3d83a3).
+Ровно 6 красных честно по прецеденту E-0139/E-0146/№73/№74/№25: на
+baseline нет ни прибора, ни Noninterference.lean, ни entry манифеста —
+T1-T4 красят exists-гвардами, T5 красит MOD_OK-гвардом (без traceback),
+T6 манифест baseline 141 ≠ 142, entry нет. Зелёных на baseline нет.
+
+## Состав среза
+
+- proofs/Proofs/Noninterference.lean: НОВЫЙ, LF, import
+  Proofs.Interchangeability, namespace Noninterference, selective open
+  №74 (Cell/runTo/ObsEquiv/obsEquiv_implies_traceEq), без Mathlib
+  (leanprover/lean4:v4.36.0-rc2, packages: [] байт-в-байт). Модель:
+  inductive Dom (cellA/mediator/cellB), собственный domEq (match,
+  rfl-вычислим), Ev {src, label, dst}, profAllows (собственная
+  рекурсия, конс-уравнения rfl — без List.any core-лемм),
+  mediatorProfile = 7 пар из 9 (прямые (A,B)/(B,A) НЕ входят —
+  объявление декларацией, доктринальный аналог №80
+  lab/kernel_profile.json), respects (∀-форма, НЕ List.all), purge
+  (собственный match-деф), obsLabels (see/skip rfl). Поддержка: dom_enum,
+  mediatorProfile_enum (полная спецификация 9 пар ALL-формой Or/And,
+  НЕ Iff — decide), mediator_no_b_to_a/mediator_no_a_to_b, eqA_not_B/
+  eqM_not_B, reachA_fromA_or_M (событие с целью cellA — только из
+  cellA или посредника). NI1 ni1_noninterference_purge: obsLabels
+  cellA α = obsLabels cellA (purge cellB α) при respects
+  mediatorProfile α (индукция по α; ключ reachA: событие, наблюдаемое
+  cellA, не имеет источником cellB; разбор cases hdst/hsrc). NI2
+  ni2_mediator_obligation_profile_only: параметрический ∀ prof, запрет
+  B→A в объявлении ⇒ событие с целью cellA из cellA или посредника —
+  аргумент необходимости посредника ТОЛЬКО от объявления профиля, не
+  от конкретного Linux. NI3 ni3_no_direct_flow: конъюнкция запретов
+  B→A и A→B. NI4 ni4_negative: directProfile = mediatorProfile ++
+  [(cellA, cellB)], leakEvent {src := cellA, label := «leak»,
+  dst := cellB}, leakTrace_respects через cases head/tail nomatch,
+  ¬универсальности (cellB видит утечку, purge cellA вычёркивает,
+  обе стороны rfl → absurd (by decide)) + ni4_witness_decide
+  (decide-конъюнкт 4 наблюдений). NI5 ni5_interchange_noninterference:
+  следствие obsEquiv_implies_traceEq №74. NI6
+  ni6_view_invariance_purge: rw [NI1]. #print axioms: подмножества
+  ALLOWED {propext, Classical.choice, Quot.sound}; ni2/ni4 без
+  аксиом (RUNS-артефакт).
+- bin/noninterference.py: НОВЫЙ, LF, зеркалит bin/interchange.py,
+  fail-closed, без сети; --check (маркеры NI1-NI6; sorry включая
+  тактик-форму := sorry; namespace; агрегат импортирует
+  Proofs.Noninterference — 13 импортов; defaultTargets; packages [];
+  точный пин; примеры schema noninterference-examples/1; сверка
+  Lean-литералов mediatorProfile/directProfile/leakEvent с JSON
+  поле-в-поле балансом скобок — урок 3356; детектор воспроизводит
+  ожидания), --runs (resource_guard предчек rc3/rc2 ≠ PASS; lake build
+  Proofs.Noninterference под HOME=/root с /usr/bin/time -v, пик RSS
+  ≤ 900 МБ; аксиомы через scratch /tmp + lake env lean), --self-test
+  10 кейсов БЕЗ fake lake. Детектор detect_trace(profile, trace,
+  hidden, observed) строже теоремы (прецедент №73/№74): (1) валидность
+  события (dom ∈ {cellA,mediator,cellB}, label непуст) → «битое
+  событие»; (2) profAllows(profile, hidden, observed) → «профиль
+  разрешает прямое влияние …: ненаблюдаемость не заявляется»
+  (покрывает и прямой канал в профиле, и претензию NI относительно
+  посредника — легитимное влияние посредника не скрывается);
+  (3) событие вне профиля → «событие вне профиля»; (4) вычислительная
+  NI: obsLabels(observed, trace) == obsLabels(observed, purge(hidden,
+  trace)) иначе «скрытое событие достигает наблюдателя» (защита в
+  глубину, при корректном порядке проверок (2)-(3) недостижима —
+  детектор строже теоремы, документируется честно, в self-test
+  юнит-вызовом внутренней функции); (5) ok.
+- lab/tools/noninterference-examples.json: НОВЫЙ, LF, schema
+  noninterference-examples/1, 6 примеров (ok-mediated-chain,
+  ok-no-hidden-events, refuse-direct-channel (= Lean
+  directProfile/leakEvent поле-в-поле), refuse-out-of-profile,
+  refuse-broken-event, refuse-mediator-influence).
+- tests/test_noninterference_r1.py: НОВЫЙ, custom-main, 6 проверок
+  (CRLF), адресов сети не несёт; T1 живое --check rc=0; T2 без
+  Noninterference.lean красный fail-closed; T3 агрегат без импорта
+  красный (сирота); T4 planted (прямой канал при ожидании ok) красный
+  «не воспроизводит»; T5 детектор напрямую (importlib, MOD_OK-гвард);
+  T6 манифест 142 + entry + статика прибора.
+- proofs/Proofs.lean += import Proofs.Noninterference (13-й импорт);
+  БЕЗ нового гейта (№56): гейты 44/пробы 36, CI-джоба lean собирает
+  агрегат.
+
+## Прогоны и счётчики
+
+- разведка ДО запечатания fast: 3382-3385 сервисные по указанию
+  владельца (диагностика кешей WSL: диск 49/1007 ГБ 6%, RAM ~7 ГБ
+  свободна, ~/.elan 6.1 ГБ два тулчейна; чистка ~2.3 ГБ: кеш mathlib
+  917 МБ, pip 75 МБ, /tmp scratch ~1.3 ГБ, ~/.elan НЕ тронут;
+  /tmp-контроль ~50 МБ остатка) — вне разведки среза, зафиксированы
+  в prereg; 3386 красный (дефект 1: leakTrace_respects — у
+  List.Mem.tail первый явный аргумент элемент b, не доказательство →
+  «Unknown identifier hrest»/«Missing cases»; linter-warning e в ni2
+  — исправлено в драфте ДО запечатания: cases head/tail с явным b и
+  nomatch, set_option linter.unusedVariables false in перед ni2,
+  прецедент №74); 3387 ПОЛНОСТЬЮ ЗЕЛЁНЫЙ: build rc=0 RSS 506948 kB,
+  axioms 6/6 подмножества ALLOWED, --check rc=0 + --self-test 10/10,
+  suite 6/6, манифест 142+4, check_lean_imports 19 модулей/6 корней,
+  STALE_141=0, 8 затронутых suite зелёные, baseline-RED 0/6 rc=1
+  FAILS=6 OKS=0 TRACEBACK=0.
+- RED 3252: итог 0/6 rc=1, артефакт запечатан (b85437c5…), seals
+  266/0 = 264 + prereg + RED.
+- код-шаг 3253: копия драфтов (LF/CRLF по контрактам), манифест
+  141→142, пины 28 файлов (итого замен 60), STALE_141=0,
+  E-0137/E-0138/E-0161/E-0162/E-0163 не тронуты, 29 файлов с пином
+  142; lake build живым деревом rc=0 (пик RSS 505160 kB ≤ 900) +
+  axioms ni1..ni6 подмножества ALLOWED (ni2/ni4 без аксиом);
+  прибор --check rc=0 + --self-test 10/10; suite 6/6; манифест
+  142+4; импорты 19/6; 8 затронутых suite зелёные; замороженные
+  пути байт-в-байт.
+- батарея 3254 С ПЕРВОГО ПРОГОНА ПОЛНОСТЬЮ ЗЕЛЁНАЯ (exit=0; уроки
+  №25/№74 учтены заранее: verify_claims ПОЛНЫМ выводом — урок 3236,
+  маркеры сверены с фактическим выводом прибора ДО запуска — уроки
+  ё/е 3225/3230): STALE_141=0, P142=29; --check rc=0 (пин,
+  импортов 13, примеров 6), --self-test 10/10, --runs rc=0 на живом
+  дереве (resource_guard PASS, сборка, пик RSS 108 МБ ≤ 900 тёплый
+  кэш — свежий staged ~505 МБ, аксиомы подмножества ALLOWED) —
+  артефакт research/outputs/NONINTERFERENCE-R1-RUNS.txt запечатан
+  (a28985efd0498da6b4b9ab44abf594160618fc82da5b56126c0b87ed5533372e);
+  suite 6/6; 33 suite PASS (28 пин + новый noninterference +
+  tool_card/gates_w11/policy_canonical/r8_repros); манифест 142
+  Python + 4 Rust, prereg 153, verify_claims --fast 413/0
+  («провалено: 0» в полном выводе), seals 267/0 (печать RUNS учтена
+  счётчиком), паспорта 83/0, build_registry --check, rule_genesis
+  PASS (правил 23 — policy.json не менялся), policy_hygiene PASS,
+  path_matrix PASS (room-profile не менялся), lake-manifest
+  packages: []; в proofs/ правлены только Noninterference.lean и
+  Proofs.lean; docs/ не тронут.
+- closure-прогоны: assumptions_registry --docs (447) + --check rc=0,
+  suite 6/6, verify_claims --fast 415/0, seal verify-all 268/0
+  (дрейф-оговорка честно, прецедент №73: прогноз-текст prereg «seals
+  264→267» арифметически ошибочен для финала — все 4 печати (prereg +
+  RED + RUNS + closure) перечислены в prereg и запечатаны по факту,
+  264+4=268; в батарее 267/0; prereg append-only — НЕ переписывается),
+  паспорта 85/0 (счётчик verification_record check-all считает
+  CLOSURE-строки CLAIMS: срез добавляет обе строки C-0453/C-0454;
+  оговорка в prereg, прецедент дрейфа E-0152/E-0155), prereg check
+  153, манифест --check 142 Python + 4 Rust, прибор --check rc=0,
+  gates auto rc=0 ([FAIL] 0 по всему логу), audit инварианты «- нет»,
+  W18 информационно.
+
+## Коммиты и CI
+
+- prereg f8da5f486b61dceb9142ce43e5fc7b4f788c8c56 (CI 48457513450 completed success);
+- candidate 899ef34198683615d54a93c8b1add664092fadee (CI 48460241379 completed success);
+- closure — этот коммит (CI добирается fast-полосой).
+
+## Дефекты среза (честно: был, вскрыт разведкой)
+
+1. Разведка (до запечатания, долг среза не тронут — драфты жили
+   вне репо): прогон 3386 упал на staged-билде — leakTrace_respects
+   через cases he with | tail hrest => nomatch hrest не компилировался:
+   у List.Mem.tail первый явный аргумент — элемент b, а не
+   доказательство («Unknown identifier hrest», «Missing cases»);
+   исправлено на cases head/tail с явным элементом b и nomatch по
+   доказательству членства; там же linter-warning e в ni2 (связанная
+   переменная) — set_option linter.unusedVariables false in перед ni2
+   (прецедент №74). Прогон 3387 ПОЛНОСТЬЮ ЗЕЛЁНЫЙ — дефект исправлен
+   ДО запечатания и отражён в prereg.
+2. Арифметика прогноза seals: в запечатанном тексте prereg «seals
+   264→267/0» — все 4 печати (prereg + RED + RUNS + closure)
+   перечислены верно, но 264+4=268; фактический финал 268/0, в
+   батарее 267/0. Prereg запечатан и append-only — не переписывается;
+   дрейф +1 к тексту прогноза зафиксирован в батарее (оговорка в
+   выводе), здесь и в closure-сообщении (прецедент №73: дрейф
+   фиксируется, не скрывается).
+3. Прогнозы прочих счётчиков сверены и сошлись: prereg 153,
+   verify_claims 413→415/0, паспорта 83→85/0 (оговорка в prereg),
+   experiments 163→164, coverage 445/445→447/447, карта 41/404→41/406,
+   docs 447, манифест 142+4, пины 29 на 142, claims 445→447,
+   RED/код-шаг/батарея — с первого прогона.
+
+## Вердикт
+
+Вердикт: PASS (срез закрыт по контракту prereg; границы ниже)
+
+## ГРАНИЦА
+
+1. Прибор — детектор ДАННЫХ профиля и трассы, не вывод теорем:
+   NI1-NI6 выведены в Lean; детектор зеркалит семантику
+   purge/obsLabels поле-в-поле, при расхождении с примерами — красный
+   fail-closed, но прибор не заменяет Lean и не судит доказательства.
+   Проверка (4) детектора (вычислительная NI) — защита в глубину,
+   недостижимая при корректном порядке проверок (2)-(3): детектор
+   строже теоремы, что документировано, а не скрыто.
+2. NI2 — о МОДЕЛИ объявления: аргумент необходимости посредника
+   выводится из объявления профиля, не из конкретного Linux;
+   соответствие Rust-кода Lean-модели не заявляется (граница №74,
+   model_checked); связь lab/kernel_profile.json ↔ профилей каналов
+   доктринальная (объявление декларацией, прибор сверяет события),
+   НЕ побайтовая; артефакты №80 не менялись.
+3. Слабая NI (τ-переходы), бесконечные трассы, вероятностные каналы,
+   тайминговые каналы, композитные сети — отложенные лейны (никаких
+   Mathlib-загрузок, lake-manifest packages: [] — инвариант);
+   автоматический синтез профиля из кода — вне среза: прибор сверяет
+   события с объявлением, не выводит объявление; systemd-run
+   MemoryMax=1500M только при systemd в WSL, иначе N/A с причиной
+   (≠ PASS).
+4. Полный CI-PASS не заявляется: residual C-0358 (netns
+   non-blocking) остаётся; RED 0/6 — на baseline нет ни прибора, ни
+   модели, ни entry: все 6 проверок красные честно (прецедент
+   E-0139/E-0146/№73/№74/№25). Координация с №54 THREAT-MODEL БЕЗ
+   слияния: №81 фиксирует, что НЕ может течь при объявленном
+   профиле; «что злоумышленник МОЖЕТ» — отдельный срез №54 (todo),
+   prereg координируются, claims не пересекаются.
+
+## Seal
+
+closed 2026-12-10; sidecar .sha256 рядом; паспорт верификации
+NONINTERFERENCE-R1-CLOSURE.verification-record.json (claim
+C-0453, experiment E-0164).

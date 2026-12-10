@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/NONINTERFERENCE-R1-CLOSURE.txt",
+ "claim": "C-0453",
+ "experiment": "E-0164",
+ "commit": "899ef34198683615d54a93c8b1add664092fadee",
+ "generated_at": "2026-12-10T03:25:50Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.14.4",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0"
+ },
+ "controls": {
+  "claims_total": 447,
+  "prereg_total": 153,
+  "seals_total": 153,
+  "manifest_python": 142,
+  "manifest_rust": 4,
+  "experiments_registered": 164
+ },
+ "record_sha256": "sha256:c84d5907aa336bd81a4d0d44006442e17df1b4113fd84dfcefb386b55b727b7e"
+}
