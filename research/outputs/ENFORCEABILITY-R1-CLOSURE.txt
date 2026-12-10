@@ -1,0 +1,264 @@
+# ENFORCEABILITY-R1 closure-свидетельство (E-0166, №75, блок М, T2 планов — главный отрицательный результат, волна 3 первый срез)
+
+Дата: 10.12.2026. Задача №75 (TASKS.md, блок М, T2 планов): границы
+принуждения норм монитором allow/block (Schneider 2000 «Enforceable
+Security Policies», подтверждено B19): EN1 норма-обязанность (liveness
+на конечном горизонте: к моменту bound обязанность обязана быть
+исполнена) НЕ обеспечивается монитором allow/block, одновременно sound
+(допущенные полные трассы исполняют) и transparent (не блокирует
+продолжимый префикс) — конечная ∀ bound версия, машино-проверяемый
+контрпример: безобидный прогон из нейтральных событий; каждая точка
+решения продолжима — обязанность ещё может прийти, прозрачность
+обязывает пропускать; полный прогон допущен и нарушает обязанность;
+EN2 норма-запрет обеспечима (канонический монитор блокирует запрещённое
+событие в точке решения, sound и transparent — свидетель); EN3
+конъюнкция классификации enforceability ∈ {safety, liveness, hybrid} с
+закрытыми литералами горизонта 3; EN4 гибрид не обеспечим (безопасная
+часть не спасает — тот же контрпример); EN5 обоснование разделения —
+характер нарушения (нарушение обязанности не видно ни на одной точке
+решения, нарушение запрета видно на префиксе — непродолжимая точка
+существует, монитор может блокировать); EN6 норма-обязанность ВЫПОЛНИМА
+в модели (прогон-свидетель собирается). T2-СПЛИТ (поправка третьего
+аудита, обязательна): НЕ смешивать «не обеспечивается монитором
+allow/block» (наш доказуемый результат, EN1) и «не доказывается в
+модели протокола» (ложно как общая формулировка: IronFleet доказывает
+живость при явных допущениях справедливости в Dafny/Z3 — контраст из
+третьего аудита, детали IronFleet НЕ сверялись B19, цитируется как
+позиция аудита); fairness-допущение — реестр №78 (сид A-0006 уже
+существует, реестр НЕ выполняется). Механика общая с №77/№81/№74/№25,
+одна prereg-волна; волна 3 начата: №75→№79→№76; питает T2 планов и
+словарь перевода №76 шага 3 (№76 НЕ передоказывается).
+НЕ новый гейт (№56): гейты 44/пробы 36.
+
+Prereg: lab/prereg/ENFORCEABILITY-R1.json, schema 2, запечатан ДО
+кода в commit 95127822b3bae53d0ec16850eaa2ffe5b5426239 (CI 48545020428
+completed success, печать seal.py см. sidecar
+lab/prereg/ENFORCEABILITY-R1.json.sha256, отпечаток
+bafd7955d7295f568f88a607d8881e8d861289f2c51b083e0e704b87b673d81a),
+baseline d65dced245d87fa6722b00c875ec12ea3b92555d (closure №77
+INTERFACE-SEMANTICS-R1).
+
+RED: итог 0/6 rc=1 по прогнозу prereg (git archive baseline d65dced +
+копия ТОЛЬКО tests/test_enforceability_r1.py; артефакт
+research/outputs/ENFORCEABILITY-R1-RED.txt запечатан sha256 см.
+research/outputs/ENFORCEABILITY-R1-RED.txt.sha256, отпечаток
+f28a4ab4ab7d4d380bce58989d7b46009c08f6d403fbd4f197ce68cd25c14faf).
+Ровно 6 красных честно по прецеденту E-0139/E-0146/№73/№74/№81/№25/№77:
+на baseline нет ни прибора, ни Enforceability.lean, ни entry манифеста
+— T1-T4 красят exists-гвардами, T5 красит MOD_OK-гвардом (без
+traceback), T6 манифест baseline 143 ≠ 144, entry нет. Зелёных на
+baseline нет.
+
+## Состав среза
+
+- proofs/Proofs/Enforceability.lean: НОВЫЙ, LF, 456 строк,
+  самодостаточен — БЕЗ импортов (модель трасс новая, не над
+  PartBridge), namespace Enforceability, без Mathlib
+  (leanprover/lean4:v4.36.0-rc2, packages: [] байт-в-байт). Модель:
+  Ev (tick/doit/forbidden), isDoit/isForbidden, occurs/noForbidden/
+  hybridOk, tickTrace; Monitor = List Ev → Ev → Bool (решение в точке
+  решения по префиксу И событию — КЛЮЧЕВОЕ РЕШЕНИЕ проектирования,
+  альтернатива m : List Ev → Bool отвергнута: с выбранной сигнатурой
+  ОБЕ теоремы EN1/EN2 истинны), admittedAux (рекурсия с накопителем)/
+  admitted, soundO/soundS/soundH, continuableO/S/H,
+  transparentO/S/H. Поддержка (микро-помощники cases-стиля, паттерн
+  №77): bool_cases, and_true_left/and_true_right, bnot_true,
+  tickTrace_length, ticks_append_singleton, occurs_tickTrace_false,
+  noForbidden_ticks, occurs_append_two, noForbidden_tick_snoc,
+  occurs_append_doit, len_append, clean_of_noForbidden_append,
+  mSafety_sound_key, admittedAux_ticks (индукция с generalizing),
+  admittedAux_tick_zero, admitted_tickTrace. EN1
+  en1_no_sound_transparent_monitor: контрпример из нейтральных
+  событий (выбор семантики монитора объявлен в prereg ДО кода). EN2
+  en2_safety_enforceable: канонический монитор — свидетель. EN3
+  en3_classification: конъюнкция классификации, закрытые литералы
+  горизонта 3 ((tickTrace 3).length = 3, occurs (tickTrace 3) =
+  false, noForbidden (tickTrace 3) = true, occurs (tickTrace 2 ++
+  [Ev.doit]) = true). EN4 en4_hybrid_not_enforceable: безопасная
+  часть не спасает. EN5 en5_liveness_character: характер нарушения —
+  разделение. EN6 en6_model_fulfilling_run: прогон-свидетель (T2-
+  сплит: выполнимость нормы в модели ≠ обеспечимость монитором).
+  #print axioms: en1..en5 [propext], en6 [Quot.sound, propext] —
+  все подмножества ALLOWED {propext, Classical.choice, Quot.sound};
+  en6 — единственная теорема среза на Quot.sound (зафиксировано в
+  RUNS-артефакте честно).
+- bin/norms_enforce.py: НОВЫЙ, LF, зеркалит bin/interface_semantics.py,
+  fail-closed, без сети; --check (маркеры EN1-EN6; sorry-регэксп;
+  namespace; агрегат импортирует Proofs.Enforceability — 15 импортов;
+  defaultTargets; packages []; точный пин; примеры schema
+  enforceability-examples/1; сверка EN3-литералов «tickTrace 3»/
+  «tickTrace 2 ++ [Ev.doit]» с примером ok-model-fulfilling-run
+  поле-в-поле; детектор воспроизводит ожидания), --runs
+  (resource_guard предчек rc3/rc2 ≠ PASS; lake build
+  Proofs.Enforceability под HOME=/root с /usr/bin/time -v, пик RSS
+  ≤ 900 МБ; аксиомы через scratch /tmp + lake env lean), --self-test
+  10 кейсов БЕЗ fake lake. Детектор detect_enforceability(norm)
+  fail-closed: (1) валидность нормы (kind ∈ safety/liveness/hybrid,
+  горизонт целое 1..64, obliged/forbidden непусты и ≠ нейтральное
+  «tick», обязанность ≠ запрет) → «битая норма (BAD-NORM)»; (2)
+  witness_run → EN6-проверка ok / «битый свидетель (BAD-WITNESS)»;
+  (3) translate_to deny → safety ok («нарушение видно на префиксе,
+  словарь №76 шаг 3»), liveness → отказ NOT-TRANSLATABLE-LIVENESS,
+  hybrid → NOT-TRANSLATABLE-HYBRID — отказ с кодом, не молчание
+  (P-B); (4) enforceability: safety → ok (канонический монитор EN2,
+  sound+transparent перебором до min(горизонт, 8) — вычислительное
+  зеркало, НЕ доказательство, честно), liveness → отказ
+  NOT-ENFORCEABLE-LIVENESS с контрпримером (вычислительно), hybrid →
+  NOT-ENFORCEABLE-HYBRID.
+- lab/tools/enforceability-examples.json: НОВЫЙ, LF, schema
+  enforceability-examples/1, 6 примеров (ok-safety-enforceable,
+  refuse-liveness-not-enforceable, refuse-hybrid-not-enforceable,
+  refuse-translation-to-deny, refuse-broken-norm,
+  ok-model-fulfilling-run: horizon 3, witness [tick,tick,doit], EN6
+  — сверён с EN3-литералами).
+- tests/test_enforceability_r1.py: НОВЫЙ, custom-main, 6 проверок
+  (CRLF), адресов сети не несёт; T1 живое --check rc=0; T2 без
+  Enforceability.lean красный fail-closed; T3 агрегат без импорта
+  красный (сирота); T4 planted (обязанность при ожидании ok) красный
+  «не воспроизводит»; T5 детектор напрямую (importlib,
+  MOD_OK-гвард): обязанность/гибрид/перевод/битая/запрет/свидетель;
+  T6 манифест 144 + entry + статика прибора.
+- proofs/Proofs.lean += import Proofs.Enforceability (15-й импорт);
+  БЕЗ нового гейта (№56): гейты 44/пробы 36, CI-джоба lean собирает
+  агрегат.
+
+## Прогоны и счётчики
+
+- разведка ДО запечатания fast (FAIL-FAST порядок: self-test прибора
+  ДО lake-сборки — синтакс ловится за секунды): 3416 красный (дефект
+  1: песочные fixture GOOD_ENF (norms_enforce.py) и FIXTURE_ENFL
+  (test_enforceability_r1.py) без маркера en3_classification —
+  self-test 9/10, case 7; исправлено в драфте ДО запечатания:
+  en3_horizon_literal → public theorem en3_classification :
+  (tickTrace 3).length = 3 := trivial); 3417 красный (дефект 2:
+  два defeq-провала Lean — (a) len_append nil: Nat.add в Lean 4
+  рекурсивен по ВТОРОМУ аргументу, 0 + rest.length не редуцируется,
+  fix show ([] ++ rest).length = 0 + rest.length; rw [Nat.zero_add];
+  rfl; (b) admittedAux_ticks zero: rfl на не-Eq цели, fix новый
+  хелпер admittedAux_tick_zero (congruence-путь: show с
+  синтаксическим [] в scrutinee, потом rfl) + zero-кейс rw
+  [admittedAux_tick_zero]; exact True.intro); 3418 ПОЛНОСТЬЮ
+  ЗЕЛЁНЫЙ: build rc=0 RSS 510132 kB (~498 МБ ≤ 900), аксиомы en1..en6
+  подмножества ALLOWED (en6 + Quot.sound), --check rc=0 + --self-test
+  10/10, suite 6/6, манифест 144+4, check_lean_imports 21 модуль/6
+  корней, STALE_143=0 (62 замены/30 файлов), E-0165 в
+  test_interface_semantics_r1 сохранён, 10 затронутых suite зелёные,
+  baseline-RED 0/6 rc=1 FAILS=6 OKS=0 TRACEBACK=0.
+- RED 3274: итог 0/6 rc=1, артефакт запечатан (f28a4ab4…), seals
+  274/0 = 272 + prereg + RED.
+- код-шаг 3275: копия драфтов (LF/CRLF по контрактам; Enforceability.lean
+  456 строк, suite 336 строк CRLF), манифест 143→144, пины 30 файлов
+  (62 замены), STALE_143=0, исторические
+  E-0137/E-0138/E-0161/E-0162/E-0163/E-0164/E-0165 не тронуты, 31
+  файл с пином 144; lake build живым деревом rc=0 (RSS 510060 kB
+  ≤ 900) + axioms en1..en5 [propext], en6 [Quot.sound, propext];
+  прибор --check rc=0 + --self-test 10/10; suite 6/6; манифест
+  144+4; импорты 21/6; 10 затронутых suite зелёные; замороженные
+  пути байт-в-байт.
+- батарея 3276 ЗЕЛЁНАЯ с ПЕРВОГО прогона (exit=0, все секции; в
+  отличие от №77 — VM-ребуты к моменту батареи прекратились, диск
+  C: 29.8 ГБ после компакции владельца): STALE_143=0, P144=31;
+  --check rc=0 (пин, импортов 15, примеров 6, EN3-литералы совпали),
+  --self-test 10/10, --runs rc=0 на живом дереве (resource_guard
+  PASS: MemAvailable 7264 МБ, диск /mnt/c 29.8 ГБ; сборка rc=0,
+  пик RSS 110 МБ ≤ 900 тёплый кэш — свежая staged ~498 МБ, аксиомы
+  en1-en5 [propext], en6 [Quot.sound, propext]) — артефакт
+  research/outputs/ENFORCEABILITY-R1-RUNS.txt запечатан
+  (ac87682e25c16750a30f8cef16a327156f645157ed0e6cf923aadf61f132bf53);
+  suite 6/6; 35 suite PASS (30 пин + новый enforceability +
+  tool_card/gates_w11/policy_canonical/r8_repros); манифест 144
+  Python + 4 Rust, prereg 155, verify_claims --fast 417/0
+  («провалено: 0» в полном выводе — урок 3236), seals 275/0 (272 +
+  prereg + RED + RUNS; в closure 276/0 = 272+4 — дрейфа НЕТ,
+  арифметика прогноза prereg «272→276» верна), паспорта 87/0,
+  build_registry --check, rule_genesis PASS (правил 23 — policy.json
+  не менялся), policy_hygiene PASS, path_matrix PASS (room-profile
+  не менялся), lake-manifest packages: []; в proofs/ правлены только
+  Enforceability.lean и Proofs.lean; docs/ не тронуты.
+- closure-прогоны: assumptions_registry --docs (451) + --check rc=0,
+  suite 6/6, verify_claims --fast 419/0, seal verify-all 276/0
+  (прогноз prereg «272→276» верен — все 4 печати (prereg + RED +
+  RUNS + closure) перечислены и запечатаны по факту, дрейфа НЕТ),
+  паспорта 89/0 (счётчик verification_record check-all считает
+  CLOSURE-строки CLAIMS: срез добавляет обе строки C-0457/C-0458;
+  прецедент E-0152/E-0155), prereg check 155, манифест --check 144
+  Python + 4 Rust, прибор --check rc=0, gates auto rc=0 ([FAIL] 0 по
+  всему логу), audit инварианты «- нет», W18 информационно.
+
+## Коммиты и CI
+
+- prereg 95127822b3bae53d0ec16850eaa2ffe5b5426239 (CI 48545020428 completed success);
+- candidate ac01b4af2853132437cee7c5ac5dc1454d1ce5fe (CI 48549661273 completed success);
+- closure — этот коммит (CI добирается fast-полосой).
+
+## Дефекты среза (честно: были, вскрыты разведкой ДО запечатания)
+
+1. Разведка (до запечатания, долг среза не тронут — драфты жили
+   вне репо): прогон 3416 упал на --self-test — дефект 1: песочные
+   fixture GOOD_ENF/FIXTURE_ENFL не несли маркер en3_classification
+   (9/10, case 7); исправлено в драфте ДО запечатания (en3_-
+   horizon_literal → en3_classification с закрытым литералом).
+   Прогон 3417 упал на staged-билде — дефект 2: два defeq-провала
+   Lean: len_append nil (Nat.add рекурсивен по ВТОРОМУ аргументу —
+   0 + rest.length не редуцируется; fix Nat.zero_add) и
+   admittedAux_ticks zero (rfl на не-Eq цели; fix хелпер
+   admittedAux_tick_zero). Прогон 3418 ПОЛНОСТЬЮ ЗЕЛЁНЫЙ — оба
+   дефекта исправлены до запечатания и отражены в prereg
+   (заголовок 3273).
+2. Транспорт (мост WSL, вне математики среза, честно): весь цикл
+   прошёл БЕЗ транспортных дефектов — prereg 3273, RED 3274,
+   код-шаг 3275, батарея 3276, candidate 3277 все зелёные с первого
+   прогона (в отличие от №77: VM-ребуты прекратились к 13:30,
+   stale index.lock не возник; B0-гвард в candidate-скрипте был
+   готов по прецеденту 3272). Уроки №77 учтены: маркеры прибора
+   сверены с фактическим выводом ДО запуска батареи (отличие №75
+   от №77: прибор НЕ печатает «Build completed» — сверен по драфту,
+   греп-набор скорректирован до подачи), verify_claims ПОЛНЫМ
+   выводом.
+3. Прогнозы счётчиков сверены и сошлись: prereg 155,
+   verify_claims 417→419/0, паспорта 87→89/0, experiments 165→166,
+   coverage 449/449→451/451, карта 41/408→41/410, docs 451,
+   манифест 144+4, пины 31 на 144, claims 449→451, seals
+   272→276/0 (дрейфа НЕТ: арифметика прогноза проверена дважды до
+   запечатания); RED/код-шаг/батарея/candidate — с первого прогона.
+
+## Вердикт
+
+Вердикт: PASS (срез закрыт по контракту prereg; границы ниже)
+
+## ГРАНИЦА
+
+1. Прибор — детектор ДАННЫХ норм, не вывод теорем: EN1-EN6 выведены
+   в Lean; детектор зеркалит семантику enforceability и контрпример
+   вычислительно, при расхождении с примерами — красный fail-closed,
+   но прибор не заменяет Lean и не судит доказательства. Проверка
+   safety в детекторе (перебор до min(горизонт, 8)) — вычислительное
+   зеркало канонического монитора EN2, НЕ доказательство, честно.
+2. Модель конечна: liveness — на конечном горизонте (∀ bound),
+   бесконечные трассы, topological characterization (Lewis hierarchy
+   —unsafe/liveness decomposability), трансдьюсеры, edit automata
+   (монитор с вставкой/задержкой) — отложенные лейны, НЕ заявляются;
+   соответствие Rust-кода Lean-модели не заявляется (граница №74,
+   model_checked); словарь перевода — доктринальная связь с №76
+   шага 3, №76 НЕ передоказывается.
+3. T2-СПЛИТ обязателен при цитировании: «не обеспечивается
+   монитором allow/block» (EN1 — наш доказуемый результат) ≠ «не
+   доказывается в модели протокола» (ложно как общая формулировка:
+   IronFleet доказывает живость при явных допущениях справедливости
+   в Dafny/Z3 — контраст из третьего аудита, детали IronFleet НЕ
+   сверялись B19, цитируется как позиция аудита; fairness-допущение
+   — реестр №78, сид A-0006 уже существует). Schneider 2000
+   подтверждён B19 (DIGEST-B19-2026-12-08, строка 23).
+4. Полный CI-PASS не заявляется: residual C-0358 (netns
+   non-blocking) остаётся; RED 0/6 — на baseline нет ни прибора, ни
+   модели, ни entry: все 6 проверок красные честно (прецедент
+   E-0139/E-0146/№73/№74/№81/№25/№77). Координация с №54
+   THREAT-MODEL БЕЗ слияния: №54 — отдельный срез (todo), prereg
+   координируются, claims не пересекаются. Волна 3 начата
+   (№75 закрыт; далее №79 → №76) по отдельной команде владельца.
+
+## Seal
+
+closed 2026-12-10; sidecar .sha256 рядом; паспорт верификации
+ENFORCEABILITY-R1-CLOSURE.verification-record.json (claim
+C-0457, experiment E-0166).
