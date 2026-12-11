@@ -1,0 +1,241 @@
+# ASSURANCE-GRAPH-R1 closure-свидетельство (E-0169, №18, блок F плана
+Constitutional, волна 4 — запуск по решению владельца 11.12.2026 об
+автономии, TASKS.md правило 1)
+
+Дата: 11.12.2026. Задача №18 (TASKS.md, блок F плана
+Constitutional): граф свидетельств с рёбрами INVALIDATED_BY поверх
+паспорта №3 (E-0102), ПОЛНОСТЬЮ ПРИБОРНЫЙ: изменение компонента →
+механическая инвалидация зависимых свидетельств; ось
+«применимость/свежесть» (компонент X на версии v, свидетельство
+выдано на v); свидетель = РЕ-АФФИРМАЦИЯ (не передоказательство):
+5 компонентов (COMP-001 bin/verification_record.py, COMP-002
+bin/check_artifacts.py, COMP-003 bin/seal.py, COMP-004
+lab/tools/policy.json, COMP-005 lab/tools/contracts.json; живая
+версия НИКОГДА не хранится в данных — прибор пересчитывает sha256
+канонических байтов по файлу дерева, подделка бессмысленна),
+6 свидетелей (W-0001 ENFORCEABILITY C-0457 E-0166; W-0002 ADEQUACY
+C-0459 E-0167; W-0003 NORMS-PIPELINE C-0461 E-0168 с deps
+COMP-004/COMP-005; W-0004 VERIFICATION-RECORD C-0373 E-0102;
+W-0005 REFUSE C-0427 E-0149; W-0006 RESOURCE-GUARD C-0433 E-0152;
+все issued 2026-12-11), 20 рёбер DEPENDS_ON; INVALIDATED_BY
+выводится ТОЛЬКО байтовым равенством sha256 (версия dep ≠ живой хеш
+файла → свидетель инвалидирован, долг +1; никакой инвалидации «по
+понятию»); паспортная ветка поверх №3: artifact свидетеля обязан
+быть ЖИВЫМ паспортом verification-record-v1 (schema, 10
+обязательных ключей, self-seal sha256 канонического JSON, claim
+паспорта == claim свидетеля), №3 НЕ передоказывается
+(commit-привязка и controls не пересчитываются — граница честно);
+метрика «долг свидетельств» — СЧЁТЧИК, не единый score
+(антигейминг, принцип 10); словарь кодов отказа 16 кодов запечатан.
+НЕ новый гейт (№56): гейты 44/пробы 36. №18 БЕЗ Lean: proofs/
+байт-в-байт, lake НЕ используется; REFINEMENT.md НЕ тронут (ступени
+лестницы норм под №18 нет — scope_out).
+
+Prereg: lab/prereg/ASSURANCE-GRAPH-R1.json, schema 2, запечатан ДО
+кода в commit f1e91d1ae3adf2bdd2d6e201da05022cf809a2d6 (CI
+48799064792 completed success, печать seal.py см. sidecar
+lab/prereg/ASSURANCE-GRAPH-R1.json.sha256, отпечаток
+a26a3c2efcd1f4aebd4ad509350d9ecc0e75e5efa031ea0ae598d6a8ce4e99fc),
+baseline 906b33f1e7026f9cb6386444e5c25b13189bd1b6 (closure №76
+NORMS-PIPELINE-R1). Факты разведки внесены в prereg честно ДО
+запечатания: 6 дефектов (4 доводки 3433→3434 + 2 прогноза пинов
+3435/3436), финальная 3437 ЗЕЛЁНАЯ, DOCS_COUNT=67 вписан в драфты
+до запечатания.
+
+RED: итог 0/6 rc=1 по прогнозу prereg (git archive baseline 906b33f
++ копия ТОЛЬКО tests/test_assurance_graph_r1.py; артефакт
+research/outputs/ASSURANCE-GRAPH-R1-RED.txt запечатан, отпечаток
+70866cc151fca8ec3d23515dfef5e0edd53da51ba9b58453f70f5844a027ad84).
+Ровно 6 красных честно TOOL-ABSENT по прецеденту
+№73/№74/№75/№79/№76: на baseline нет ни прибора, ни данных графа,
+ни entry манифеста — exists-гварды и MOD_OK-гварды красят честно,
+T6 манифест baseline 146 ≠ 147. Зелёных на baseline нет, без
+traceback. Seals после RED 286/0 = 284 + prereg + RED.
+
+## Состав среза
+
+- bin/assurance_graph.py: НОВЫЙ, LF, 778 строк, fail-closed, без
+  сети (статика: нет socket/urllib/requests/http.client);
+  --check [ROOT] (плюс --root): компоненты/свидетели/рёбра/долг,
+  INVALIDATED_BY только байтовым равенством sha256 канонических
+  байтов CRLF→LF (eol-инвариантно — дефект (6) разведки исправлен
+  ДО запечатания), паспортная ветка verification-record-v1,
+  примеры лаборатории воспроизводятся детектором на изолированных
+  деревьях, docs/ASSURANCE-GRAPH.md сверяется с регенерацией
+  ТОЛЬКО на зелёных данных (сверка осмысленна на зелёных,
+  прецедент №76; ROOT не найден — exit 2);
+  --docs [ROOT] (единственная пишущая команда, идемпотентна, на
+  красных данных отказывается писать; 67 строк);
+  --self-test 11 кейсов на песочнице (мутации попадают в
+  проверяемое дерево — урок E-0153: --root, НЕ позиционно);
+  словарь REFUSAL_CODES 16 кодов запечатан
+  (MISSING-DATA/BAD-ENTRY/DUPLICATE-ID/MISSING-PATH/GHOST-PATH/
+  BAD-KIND/BAD-WITNESS/EMPTY-DEPS/GHOST-DEP/EMPTY-VERSION/BAD-SHA/
+  MISSING-ARTIFACT/BAD-RECORD/CLAIM-MISMATCH/INVALIDATED-BY/
+  MISSING-DOCS).
+- lab/assurance/components.jsonl: НОВЫЙ, LF, 5 записей
+  COMP-001..COMP-005 (kind ∈ {instrument, data}; path компонента
+  обязан существовать — иначе GHOST-PATH; живая версия в данных НЕ
+  хранится).
+- lab/assurance/witnesses.jsonl: НОВЫЙ, LF, 6 записей W-0001..
+  W-0006 (kind verification-record; artifact = путь ЖИВОГО паспорта
+  в дереве; claim; issued 2026-12-11; deps {COMPONENT:
+  sha256:64hex}; 20 рёбер DEPENDS_ON).
+- lab/tools/assurance-graph-examples.json: НОВЫЙ, schema
+  assurance-graph-examples/1, 6 примеров (ok-graph,
+  refuse-invalidated, refuse-ghost-dep, refuse-empty-version,
+  refuse-bad-record, refuse-claim-mismatch).
+- tests/test_assurance_graph_r1.py: НОВЫЙ, CRLF (custom-main),
+  256 строк, 6/6: T1 живое --check с маркерами, T2 мини-дерево
+  без данных → MISSING-DATA красный fail-closed, T3 порча версии
+  dep → INVALIDATED-BY + GHOST-DEP, T4 словарь ровно 16 кодов,
+  T5 битый self-seal → BAD-RECORD, claim mismatch → CLAIM-MISMATCH,
+  нет артефакта → MISSING-ARTIFACT, рукописная правка docs →
+  MISSING-DOCS с починкой --docs и идемпотентностью, T6 манифест
+  147 + entry + статика прибора; EXPECTED_MANIFEST_PYTHON=147,
+  entry после test_norms_pipeline_r1.py.
+- docs/ASSURANCE-GRAPH.md: генерируемый --docs, LF, 67 строк,
+  идемпотентен.
+- NOT-CLAIMED.md: NC-025 (строк 40).
+- research/sources/AUDIT-GRACE7-2026-12-11.txt (43756 Б) +
+  research/AUDIT-GRACE7-2026-12-11-PROCESSING.md (18474 Б): снимок
+  и карта аудита GRACE 7, P-0010 (TASKS.md строка 47), байт-в-байт
+  с драфтами, в тестах не участвуют.
+- Манифест 146→147 (entry test_assurance_graph_r1.py после
+  test_norms_pipeline_r1.py, minimum_checks 6, runner custom-main);
+  пины 33 файлов 146→147 — ФАКТ 69 замен (прогноз prereg ~67,
+  дрейф +2 честно: двойные упоминания «манифест 146» в
+  докстрингах, урок 3428; 32 suite + test_norms_pipeline_r1.py с
+  живым EXPECTED-пином 146 — дефект (5) разведки 3435, прецедент
+  №76), файлов с пином 147: 34, STALE_146=0; исторические
+  E-0137/E-0138/E-0161..E-0168 НЕ тронуты; историческая RED-строка
+  докстринга №76 «насчитывает 145 Python-тестов (≠ 146)» НЕ
+  тронута — история не переписывается.
+
+## Прогоны и счётчики
+
+- Батарея 3301 ЗЕЛЁНАЯ с ПЕРВОГО прогона (exit=0): 38 пин-suite
+  прогонов SUITE_FAILS=0 (33 bump: 32 suite + test_norms_pipeline_
+  r1.py; + assurance-graph + tool_card/gates_w11/policy_canonical/
+  r8_repros); RUNS-артефакт research/outputs/ASSURANCE-GRAPH-R1-
+  RUNS.txt запечатан, отпечаток
+  c821f95899362e83859db69550d04ab5c19c2258ac2eb88dbcb19df190cb16c1
+  (полный вывод --check прибора).
+- verify_claims --fast 423/0 ПОЛНЫМ выводом («утверждений: 423;
+  провалено: 0»; урок 3236); в closure 425/0 (строки CLAIMS
+  C-0463/C-0464).
+- seals 287/0 = 284 + prereg + RED + RUNS; в closure 288/0 —
+  арифметика прогноза prereg «284→288» верна, проверена дважды,
+  дрейфа НЕТ (уроки №73/№81 усвоены).
+- паспорта 93/0; в closure 95/0 (CLOSURE-строки CLAIMS C-0463/
+  C-0464, прецедент E-0152/E-0155); build --claim C-0463 95/0.
+- prereg check 158; experiments 168→169 (E-0169); манифест
+  147+4; check_lean_imports 22 модуля/6 корней; coverage
+  455/455 → 457/457; карта допущений: строк 455→457,
+  assumption_free 414→416 (обе новые строки assumption-free),
+  mapped 41 без изменений, ссылок 58; docs/ASSUMPTIONS.md 457.
+- build_registry --check, rule_genesis (правил: 23, policy.json не
+  менялся ни на байт), policy_hygiene PASS, path_matrix PASS
+  (room-profile не менялся); lake-manifest packages: [];
+  NOT-CLAIMED.md 40 строк (NC-025).
+
+## Коммиты и CI
+
+- prereg f1e91d1ae3adf2bdd2d6e201da05022cf809a2d6 (CI 48799064792
+  completed success, с первого прогона).
+- RED мост 3299: 0/6 rc=1, артефакт запечатан 70866cc1…; код-шаг
+  мост 3300 (БЕЗ коммита, все секции зелёные); батарея мост 3301
+  (RUNS-артефакт запечатан, exit=0 с первого прогона).
+- candidate 839fc61766e8a19a86a81683c7b689fded85ab77 (CI 48804063439
+  completed success). Транспорт честно: мост 3302 (гейты зелёные,
+  коммит, дерево чистое) упал на push — транзиентная vsock-ошибка
+  WSL (UtilAcceptVsock accept4 110) при вызове Windows git.exe,
+  PUSH_RC=1, exit=4, КОММИТ ЦЕЛ; повтор новым номером по конвенции —
+  мост 3303: push с первой попытки (готов был до 6 ретраев), CI
+  success с первого прогона.
+- gates auto перед candidate-коммитом: [FAIL] по всему логу 0.
+
+## Дефекты среза (честно)
+
+Все дефекты найдены и исправлены ДО запечатания prereg
+(fail-closed разведки, fast-полоса 3433-3437, каждый дефект —
+новым номером скрипта):
+1. _mini_examples — у примера ok-mini не было поля expect →
+   replay_example всегда отказ → run_docs не писал docs
+   (серверная доводка 3433 КРАСНАЯ).
+2. _fixture_tree — dep_version or tool_sha маскировал пустую
+   версию → EMPTY-VERSION не стрелял; заменено явной
+   None-проверкой.
+3. _fixture_tree всегда писал паспорт по пути artifact →
+   MISSING-ARTIFACT не стрелял; введён параметр missing_artifact.
+4. Докстринг прибора содержал литеральные токены
+   socket/urllib/requests/http.client → T6 статика красила сам
+   прибор; переформулировано без литеральных токенов; 3434
+   ПОЛНОСТЬЮ ЗЕЛЁНАЯ.
+5. Прогноз пинов упустил живой EXPECTED-пин 146 suite №76
+   (test_norms_pipeline_r1.py родился с пином 146 и не входил в
+   32-файловый bump-список №76) — разведка fast 3435 ABORT по
+   STALE_146 честно; bump-список расширен до 33 файлов
+   (прецедент: №76 включал test_refinement_r1.py с живым пином);
+   историческая RED-строка докстринга №76 НЕ тронута.
+6. Пин COMP-005 (contracts.json) был посчитан по CRLF-байтам
+   рабочего дерева (511 CR), а канонические байты репо — LF
+   (.gitattributes: *.json text eol=lf; git archive/CI видят LF) —
+   разведка 3436 ABORT по INVALIDATED-BY честно; прибор переведён
+   на eol-инвариантные версии: sha256 канонических байтов CRLF→LF,
+   пин COMP-005 пересчитан по LF
+   (86597a82fdb8e3447278101b9d952c14e30b66ead877faa0ff6b4b7e38fbcf08).
+7. Финальная разведка 3437 ЗЕЛЁНАЯ: staged-дерево целиком
+   (--check rc=0, self-test 11/11, 13 suite зелёные, манифест
+   147+4, пины 69 замен/33 файла, STALE_146=0, baseline-RED 0/6
+   TOOL-ABSENT), DOCS_COUNT=67 вписан в драфты prereg/commit-msg
+   ДО запечатания.
+Транспорт мостов: 3298 prereg, 3299 RED, 3300 код, 3301 батарея —
+с первого прогона; 3302 candidate: гейты/коммит зелёные, push упал
+на транзиентной vsock-ошибке WSL (UtilAcceptVsock accept4 110),
+коммит 839fc61 цел, дерево чистое — единственный ABORT long-полосы,
+задокументирован честно; повтор 3303: push с первой попытки, CI
+48804063439 success. Гейты НЕ ослаблялись; после запечатания prereg
+разведок НЕ было; vsock-сбой — транспортный, не содержательный.
+Гварды поимёнными артефактами (урок 3280); near-collision
+lab/assumptions-*.json (карта допущений, реестр №78) — ДРУГОЙ
+концепт, гвард по ТОЧНЫМ путям lab/assurance/.
+
+## Вердикт
+
+Вердикт: PASS (срез закрыт по контракту prereg; границы ниже)
+
+## ГРАНИЦА
+
+1. Прибор — детектор ЗАРЕГИСТРИРОВАННЫХ данных графа (5
+   компонентов, 6 свидетелей), не инвентаризация репозитория:
+   неперечисленные компоненты не заявляются ни свежими, ни
+   безопасными; свидетель = ре-аффирмация применимости паспорта
+   на зафиксированных версиях зависимостей, не передоказательство
+   №3 (commit-привязка и controls паспорта не пересчитываются).
+2. Инвентаризация репозитория, мера риска, свежесть=истинность и
+   семантическая адекватность свидетелей НЕ заявляются (NC-025):
+   «долг свидетельств» — счётчик инвалидированных
+   зарегистрированных свидетелей, не мера риска и не агрегат;
+   валидный свидетель не обязан быть пере-подтверждённым
+   содержательно, инвалидированный — ложным.
+3. Семантическая адекватность свидетелей — за ревью, не прибором
+   (GraphLogicCheck(SemanticCheck), аудит GRACE 7, P-0010);
+   набор свидетелей отражает срезы волн 3-4, не полное покрытие
+   паспортной базы.
+4. №18 БЕЗ Lean: proofs/ байт-в-байт, lake НЕ используется,
+   packages: [] инвариант; REFINEMENT.md НЕ тронут (ступени
+   лестницы норм под №18 нет — scope_out); соответствие
+   Rust-кода Lean-модели не заявляется (№74/№47 НЕ
+   передоказываются).
+5. Полный CI-PASS не заявляется: residual C-0358 (netns
+   non-blocking) остаётся; RED 0/6 — на baseline нет ни прибора,
+   ни данных, ни entry: все 6 проверок красные честно TOOL-ABSENT
+   (прецедент №73/№74/№75/№79/№76). Волна 4 продолжается: следующий
+   срез — по очереди TASKS.md в рамках автономии (правило 1).
+
+## Seal
+
+closed 2026-12-11; sidecar .sha256 рядом; паспорт верификации
+ASSURANCE-GRAPH-R1-CLOSURE.verification-record.json (claim
+C-0463, experiment E-0169).

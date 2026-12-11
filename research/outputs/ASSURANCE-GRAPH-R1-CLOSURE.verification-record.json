@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/ASSURANCE-GRAPH-R1-CLOSURE.txt",
+ "claim": "C-0463",
+ "experiment": "E-0169",
+ "commit": "839fc61766e8a19a86a81683c7b689fded85ab77",
+ "generated_at": "2026-12-11T14:40:28Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.14.4",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0"
+ },
+ "controls": {
+  "claims_total": 457,
+  "prereg_total": 158,
+  "seals_total": 158,
+  "manifest_python": 147,
+  "manifest_rust": 4,
+  "experiments_registered": 169
+ },
+ "record_sha256": "sha256:cddeea9273ca9e21389cd0f0ede0461da20a91f5907b037491d67c9b77b2ff5f"
+}
