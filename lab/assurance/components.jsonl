@@ -1,0 +1,5 @@
+{"id": "COMP-001", "kind": "instrument", "path": "bin/verification_record.py", "note": "паспорт verification-record-v1 (№3, E-0102): build/check/check-all, self-seal"}
+{"id": "COMP-002", "kind": "instrument", "path": "bin/check_artifacts.py", "note": "вердикт строк-утверждений CLAIMS (команда claim)"}
+{"id": "COMP-003", "kind": "instrument", "path": "bin/seal.py", "note": "печать артефактов и prereg-sidecars, verify-all"}
+{"id": "COMP-004", "kind": "data", "path": "lab/tools/policy.json", "note": "политика: 23 правила"}
+{"id": "COMP-005", "kind": "data", "path": "lab/tools/contracts.json", "note": "Hohfeld-атомы контрактов 6 инструментов (25 атомов)"}

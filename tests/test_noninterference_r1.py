@@ -67,7 +67,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TOOL = ROOT / "bin" / "noninterference.py"
 NIL = ROOT / "proofs" / "Proofs" / "Noninterference.lean"
 MANIFEST = ROOT / "tests" / "test-manifest.json"
-EXPECTED_MANIFEST_PYTHON = 146
+EXPECTED_MANIFEST_PYTHON = 147
 ENTRY_ID = "test_noninterference_r1.py"
 
 RESULTS: list[tuple[bool, str]] = []

@@ -46,7 +46,7 @@ orphan → ORPHAN-TRANSLATION, отказ без причины → EMPTY-REASON
 proved на liveness → INCONSISTENT-LIVENESS, proved/refused/
 deferred дисциплинированные → ok, свидетель AD4 →
 DETECTED-DIVERGENCE, подложенный свидетель → BAD-WITNESS; T6
-манифест 146 + entry test_adequacy_r1.py (minimum_checks 6,
+манифест 147 + entry test_adequacy_r1.py (minimum_checks 6,
 runner custom-main, после test_enforceability_r1.py) + статика
 файла прибора: нет socket/urllib/requests/http.client, нет
 хардкода путей lake (HOME=/root объявлен дисциплиной блока М,
@@ -72,7 +72,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TOOL = ROOT / "bin" / "adequacy_registry.py"
 ADQL = ROOT / "proofs" / "Proofs" / "Adequacy.lean"
 MANIFEST = ROOT / "tests" / "test-manifest.json"
-EXPECTED_MANIFEST_PYTHON = 146
+EXPECTED_MANIFEST_PYTHON = 147
 ENTRY_ID = "test_adequacy_r1.py"
 
 RESULTS: list[tuple[bool, str]] = []

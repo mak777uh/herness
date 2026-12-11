@@ -1,0 +1,31 @@
+# ASSURANCE-GRAPH-R1 RED-свидетельство (E-0169, №18, блок F плана Constitutional, волна 4 — запуск по решению владельца 11.12.2026 об автономии, TASKS.md правило 1)
+Дата: 2026-12-11 17:12:22
+Baseline: 906b33f1e7026f9cb6386444e5c25b13189bd1b6 (git archive, копия ТОЛЬКО tests/test_assurance_graph_r1.py)
+Prereg: E-0169, запечатан в f1e91d1ae3adf2bdd2d6e201da05022cf809a2d6 ДО кода (печать a26a3c2efcd1f4aebd4ad509350d9ecc0e75e5efa031ea0ae598d6a8ce4e99fc).
+Разведка до запечатания (честно): 3433 КРАСНАЯ → 3434 ЗЕЛЁНАЯ (4 дефекта доводки),
+3435 ABORT STALE_146 (дефект (5): живой EXPECTED-пин 146 suite №76),
+3436 ABORT INVALIDATED-BY COMP-005 (дефект (6): пин по CRLF-байтам; прибор
+переведён на sha256 канонических байтов CRLF→LF), финальная 3437 ЗЕЛЁНАЯ
+(staged-дерево целиком; DOCS_COUNT=67 вписан в prereg до запечатания).
+Прогноз prereg: итог 0/6 rc=1 — ровно 6 красных TOOL-ABSENT, зелёных нет (прецедент №73/№74/№75/№79/№76):
+  T1 живое --check: bin/assurance_graph.py на baseline не существует —
+     exists-гвард красит честно, не исключением;
+  T2 мини-дерево без данных: прибора нет — красный fail-closed;
+  T3 порча версии dep → INVALIDATED-BY, GHOST-DEP: модуль прибора
+     не загружается — красный без traceback;
+  T4 словарь кодов: модуль не загружается — красный без traceback;
+  T5 битый self-seal/BAD-RECORD/CLAIM-MISMATCH/MISSING-ARTIFACT/
+     MISSING-DOCS: модуль не загружается — красный без traceback;
+  T6 манифест baseline: 146 python-entries (не 147), entry
+     test_assurance_graph_r1.py отсутствует, прибора в bin/ нет.
+
+## Прогон suite на baseline (полный вывод)
+[FAIL] T1 прибор bin/assurance_graph.py отсутствует на baseline (TOOL-ABSENT)
+[FAIL] T2 прибор отсутствует на baseline (TOOL-ABSENT)
+[FAIL] T3 модуль прибора не загружается на baseline (TOOL-ABSENT)
+[FAIL] T4 модуль прибора не загружается на baseline (TOOL-ABSENT)
+[FAIL] T5 модуль прибора не загружается на baseline (TOOL-ABSENT)
+[FAIL] T6 манифест 147 + entry (custom-main, minimum_checks 6, после test_norms_pipeline_r1.py) + статика прибора: нет socket/urllib/requests/http.client
+итог: 0/6
+
+## Вердикт: RED итог 0/6 rc=1 по прогнозу prereg — срез не писал зелёного о baseline (на baseline нет ни прибора, ни данных графа, ни entry — все 6 проверок красные честно, TOOL-ABSENT).

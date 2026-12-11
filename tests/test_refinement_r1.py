@@ -37,7 +37,7 @@ check_lean_imports); T4 лестница со ступенью без стату
 свидетель → ok, одно отличающееся observable-поле → отказ
 «различающий observable», недет-рёбра → отказ «не детерминирована»,
 ghost-ветка → отказ «недостижим», неполный свидетель → отказ «не
-покрывает шаг»; T6 манифест (146 Python) + entry
+покрывает шаг»; T6 манифест (147 Python) + entry
 test_refinement_r1.py (minimum_checks 6, runner custom-main, после
 test_interchange_r1.py) + статика файла прибора: нет socket/urllib/
 requests/http, нет хардкода путей lake (HOME=/root объявлен
@@ -63,7 +63,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TOOL = ROOT / "bin" / "refinement_registry.py"
 SIM = ROOT / "proofs" / "Proofs" / "Simulation.lean"
 MANIFEST = ROOT / "tests" / "test-manifest.json"
-EXPECTED_MANIFEST_PYTHON = 146
+EXPECTED_MANIFEST_PYTHON = 147
 ENTRY_ID = "test_refinement_r1.py"
 PREV_ENTRY_ID = "test_interchange_r1.py"
 
@@ -318,7 +318,7 @@ def t6_manifest_static() -> None:
                             "(lake из PATH)")
     else:
         problems.append("прибора нет (baseline)")
-    check(not problems, "T6 манифест (146 Python) + entry + статика прибора"
+    check(not problems, "T6 манифест (147 Python) + entry + статика прибора"
           + ("" if not problems else ": " + "; ".join(problems)))
 
 

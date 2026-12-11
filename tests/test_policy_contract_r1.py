@@ -17,7 +17,7 @@ lab/tools/policy-contract.json (прецедент: path-semantics.json, E-0123)
 инструмент без правил — красный (T4); delegation != [] — красный (T5);
 лишнее поле в struct Rule admit.rs — красный (T6); изменённая structure
 Rule Policy.lean — красный (T7); удалённый обязательный запрет — красный
-(регрессия v1, зелёный и на baseline) (T8); манифест 146 + статика:
+(регрессия v1, зелёный и на baseline) (T8); манифест 147 + статика:
 магического числа в приборе нет, контракт на месте (T9).
 
 Запуск: python tests/test_policy_contract_r1.py
@@ -180,7 +180,7 @@ def main() -> int:
     check(rc == 1 and "удалён обязательный запрет" in out,
           f"T8 required denies: rc={rc}, ожидалось 1 удалён обязательный запрет")
 
-    # T9: манифест 146 с этим suite (minimum_checks 9); магического числа
+    # T9: манифест 147 с этим suite (minimum_checks 9); магического числа
     #     в приборе нет; контракт на месте; адресов моста в suite нет.
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     entry = next((e for e in manifest["python"]
@@ -192,14 +192,14 @@ def main() -> int:
                     if CONTRACT.is_file() else None)
     bridge_prefix = "10.0.2" + "."
     check(contract_doc is not None
-          and len(manifest["python"]) == 146
+          and len(manifest["python"]) == 147
           and entry is not None and entry.get("minimum_checks") == 9
           and "len(rules) != 23" not in gate_src and "!= 23" not in gate_src
           and contract_doc.get("schema") == "herness-policy-contract-v1"
           and contract_doc.get("delegation_effect") == "non-effective"
           and sorted(contract_doc.get("effective")) == ["action", "effect", "resource", "tool"]
           and bridge_prefix not in suite_src,
-          f"T9 manifest/statics: python={len(manifest['python'])} (ожидалось 146), "
+          f"T9 manifest/statics: python={len(manifest['python'])} (ожидалось 147), "
           f"entry={entry is not None}, magic={'!= 23' in gate_src}, "
           f"contract={contract_doc is not None}")
 

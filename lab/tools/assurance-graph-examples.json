@@ -1,0 +1,173 @@
+{
+ "schema": "assurance-graph-examples/1",
+ "examples": [
+  {
+   "id": "ok-graph",
+   "kind": "graph",
+   "files": {
+    "bin/fake_tool.py": "print('fixture')\n"
+   },
+   "components": [
+    {"id": "C-EX", "kind": "instrument", "path": "bin/fake_tool.py"}
+   ],
+   "records": {
+    "research/outputs/EX-OK-CLOSURE.verification-record.json": {
+     "schema": "verification-record-v1",
+     "artifact": "research/outputs/EX-OK-CLOSURE.txt",
+     "claim": "C-9001",
+     "experiment": "E-9001",
+     "commit": "0000000000000000000000000000000000000000",
+     "generated_at": "2026-12-11T00:00:00Z",
+     "interpreter": {"implementation": "CPython", "version": "3.14.0", "platform": "test"},
+     "toolchain": {"git": "git version test"},
+     "controls": {"claims_total": 1},
+     "record_sha256": "sha256:8b9d0884ba2cfacb8016d3f1e28c212d650e8294984d24b9f663d017ec10f153"
+    }
+   },
+   "witnesses": [
+    {"id": "W-EX", "kind": "verification-record", "artifact": "research/outputs/EX-OK-CLOSURE.verification-record.json", "claim": "C-9001", "issued": "2026-12-11", "deps": {"C-EX": "sha256:b4d390126af96556abed81ca184c65fc40637fabc2f37b14857671e5c1616207"}}
+   ],
+   "expect": "ok"
+  },
+  {
+   "id": "refuse-invalidated",
+   "kind": "graph",
+   "files": {
+    "bin/fake_tool.py": "print('fixture')\n"
+   },
+   "components": [
+    {"id": "C-EX", "kind": "instrument", "path": "bin/fake_tool.py"}
+   ],
+   "records": {
+    "research/outputs/EX-OK-CLOSURE.verification-record.json": {
+     "schema": "verification-record-v1",
+     "artifact": "research/outputs/EX-OK-CLOSURE.txt",
+     "claim": "C-9001",
+     "experiment": "E-9001",
+     "commit": "0000000000000000000000000000000000000000",
+     "generated_at": "2026-12-11T00:00:00Z",
+     "interpreter": {"implementation": "CPython", "version": "3.14.0", "platform": "test"},
+     "toolchain": {"git": "git version test"},
+     "controls": {"claims_total": 1},
+     "record_sha256": "sha256:8b9d0884ba2cfacb8016d3f1e28c212d650e8294984d24b9f663d017ec10f153"
+    }
+   },
+   "witnesses": [
+    {"id": "W-EX", "kind": "verification-record", "artifact": "research/outputs/EX-OK-CLOSURE.verification-record.json", "claim": "C-9001", "issued": "2026-12-11", "deps": {"C-EX": "sha256:0000000000000000000000000000000000000000000000000000000000000000"}}
+   ],
+   "expect": "refuse:INVALIDATED-BY"
+  },
+  {
+   "id": "refuse-ghost-dep",
+   "kind": "graph",
+   "files": {
+    "bin/fake_tool.py": "print('fixture')\n"
+   },
+   "components": [
+    {"id": "C-EX", "kind": "instrument", "path": "bin/fake_tool.py"}
+   ],
+   "records": {
+    "research/outputs/EX-OK-CLOSURE.verification-record.json": {
+     "schema": "verification-record-v1",
+     "artifact": "research/outputs/EX-OK-CLOSURE.txt",
+     "claim": "C-9001",
+     "experiment": "E-9001",
+     "commit": "0000000000000000000000000000000000000000",
+     "generated_at": "2026-12-11T00:00:00Z",
+     "interpreter": {"implementation": "CPython", "version": "3.14.0", "platform": "test"},
+     "toolchain": {"git": "git version test"},
+     "controls": {"claims_total": 1},
+     "record_sha256": "sha256:8b9d0884ba2cfacb8016d3f1e28c212d650e8294984d24b9f663d017ec10f153"
+    }
+   },
+   "witnesses": [
+    {"id": "W-EX", "kind": "verification-record", "artifact": "research/outputs/EX-OK-CLOSURE.verification-record.json", "claim": "C-9001", "issued": "2026-12-11", "deps": {"C-GHOST": "sha256:b4d390126af96556abed81ca184c65fc40637fabc2f37b14857671e5c1616207"}}
+   ],
+   "expect": "refuse:GHOST-DEP"
+  },
+  {
+   "id": "refuse-empty-version",
+   "kind": "graph",
+   "files": {
+    "bin/fake_tool.py": "print('fixture')\n"
+   },
+   "components": [
+    {"id": "C-EX", "kind": "instrument", "path": "bin/fake_tool.py"}
+   ],
+   "records": {
+    "research/outputs/EX-OK-CLOSURE.verification-record.json": {
+     "schema": "verification-record-v1",
+     "artifact": "research/outputs/EX-OK-CLOSURE.txt",
+     "claim": "C-9001",
+     "experiment": "E-9001",
+     "commit": "0000000000000000000000000000000000000000",
+     "generated_at": "2026-12-11T00:00:00Z",
+     "interpreter": {"implementation": "CPython", "version": "3.14.0", "platform": "test"},
+     "toolchain": {"git": "git version test"},
+     "controls": {"claims_total": 1},
+     "record_sha256": "sha256:8b9d0884ba2cfacb8016d3f1e28c212d650e8294984d24b9f663d017ec10f153"
+    }
+   },
+   "witnesses": [
+    {"id": "W-EX", "kind": "verification-record", "artifact": "research/outputs/EX-OK-CLOSURE.verification-record.json", "claim": "C-9001", "issued": "2026-12-11", "deps": {"C-EX": ""}}
+   ],
+   "expect": "refuse:EMPTY-VERSION"
+  },
+  {
+   "id": "refuse-bad-record",
+   "kind": "graph",
+   "files": {
+    "bin/fake_tool.py": "print('fixture')\n"
+   },
+   "components": [
+    {"id": "C-EX", "kind": "instrument", "path": "bin/fake_tool.py"}
+   ],
+   "records": {
+    "research/outputs/EX-OK-CLOSURE.verification-record.json": {
+     "schema": "verification-record-v1",
+     "artifact": "research/outputs/EX-OK-CLOSURE.txt",
+     "claim": "C-9001",
+     "experiment": "E-9001",
+     "commit": "0000000000000000000000000000000000000000",
+     "generated_at": "2026-12-11T00:00:00Z",
+     "interpreter": {"implementation": "CPython", "version": "3.14.0", "platform": "test"},
+     "toolchain": {"git": "git version test"},
+     "controls": {"claims_total": 1},
+     "record_sha256": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    }
+   },
+   "witnesses": [
+    {"id": "W-EX", "kind": "verification-record", "artifact": "research/outputs/EX-OK-CLOSURE.verification-record.json", "claim": "C-9001", "issued": "2026-12-11", "deps": {"C-EX": "sha256:b4d390126af96556abed81ca184c65fc40637fabc2f37b14857671e5c1616207"}}
+   ],
+   "expect": "refuse:BAD-RECORD"
+  },
+  {
+   "id": "refuse-claim-mismatch",
+   "kind": "graph",
+   "files": {
+    "bin/fake_tool.py": "print('fixture')\n"
+   },
+   "components": [
+    {"id": "C-EX", "kind": "instrument", "path": "bin/fake_tool.py"}
+   ],
+   "records": {
+    "research/outputs/EX-OK-CLOSURE.verification-record.json": {
+     "schema": "verification-record-v1",
+     "artifact": "research/outputs/EX-OK-CLOSURE.txt",
+     "claim": "C-9001",
+     "experiment": "E-9001",
+     "commit": "0000000000000000000000000000000000000000",
+     "generated_at": "2026-12-11T00:00:00Z",
+     "interpreter": {"implementation": "CPython", "version": "3.14.0", "platform": "test"},
+     "toolchain": {"git": "git version test"},
+     "controls": {"claims_total": 1},
+     "record_sha256": "sha256:8b9d0884ba2cfacb8016d3f1e28c212d650e8294984d24b9f663d017ec10f153"
+    }
+   },
+   "witnesses": [
+    {"id": "W-EX", "kind": "verification-record", "artifact": "research/outputs/EX-OK-CLOSURE.verification-record.json", "claim": "C-9002", "issued": "2026-12-11", "deps": {"C-EX": "sha256:b4d390126af96556abed81ca184c65fc40637fabc2f37b14857671e5c1616207"}}
+   ],
+   "expect": "refuse:CLAIM-MISMATCH"
+  }
+ ]
+}

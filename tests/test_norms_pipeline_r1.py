@@ -40,7 +40,7 @@ T4 детектор напрямую: словарь кодов отказа п�
 R=1 из живых атомов, покрытие allow=6 deny=7 closure=2 runtime=9
 refused=1 (25 атомов, 6 портов), отказ read.a2 код
 NOT-TRANSLATABLE-LIVENESS + F-0095 живой, подложное снятие
-отказа → UNCOVERED-ATOM (не молчание); T6 манифест 146 + entry
+отказа → UNCOVERED-ATOM (не молчание); T6 манифест 147 + entry
 test_norms_pipeline_r1.py (minimum_checks 6, runner custom-main,
 после test_adequacy_r1.py) + статика обоих приборов: нет socket/
 urllib/requests/http.client (№76 без Lean — lake-путей нет).
@@ -63,7 +63,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TOOL = ROOT / "bin" / "norms_pipeline.py"
 BRIDGE = ROOT / "bin" / "bridge_contract.py"
 MANIFEST = ROOT / "tests" / "test-manifest.json"
-EXPECTED_MANIFEST_PYTHON = 146
+EXPECTED_MANIFEST_PYTHON = 147
 ENTRY_ID = "test_norms_pipeline_r1.py"
 
 EXPECTED_REFUSAL_CODES = {
@@ -276,7 +276,7 @@ def t6_manifest_static() -> None:
         for bad in ("socket", "urllib", "requests", "http.client"):
             if bad in src:
                 problems.append(f"статика: {tool.name} несёт {bad}")
-    check(not problems, "T6 манифест 146 + entry + статика приборов"
+    check(not problems, "T6 манифест 147 + entry + статика приборов"
           + ("" if not problems else ": " + "; ".join(problems)))
 
 
