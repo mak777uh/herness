@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/VITRINA-R2-CLOSURE.txt",
+ "claim": "C-0465",
+ "experiment": "E-0170",
+ "commit": "d75b9bd8502272e2e9b6f28391f70b1a2e1bba34",
+ "generated_at": "2026-12-12T20:40:41Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.14.4",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0"
+ },
+ "controls": {
+  "claims_total": 459,
+  "prereg_total": 159,
+  "seals_total": 159,
+  "manifest_python": 148,
+  "manifest_rust": 4,
+  "experiments_registered": 170
+ },
+ "record_sha256": "sha256:b9327088eaaf274427afee4028b5210790e4f0bfc031f12d827ca32138718002"
+}
