@@ -396,6 +396,29 @@ def probe_readme_policy(root: Path) -> None:
     )
 
 
+def probe_readme_artifacts(root: Path) -> None:
+    # Блок чисел разошёлся с артефактами, а каждое число блока имеет владельца в CLAIMS:
+    # так выглядит дрейф витрины, который не ловит проверка владельцев (F-0096, VITRINA-R2) —
+    # поймать обязана сверка блок↔артефакты, врезанная в гейт «README».
+    path = root / "README.md"
+    text = path.read_text(encoding="utf-8")
+    stale = None
+    current = None
+    for line in text.splitlines():
+        if line.startswith("| утверждений |"):
+            cells = [c.strip() for c in line.split("|")]
+            if len(cells) > 2 and cells[2].isdigit():
+                current = cells[2]
+                stale = str(max(int(cells[2]) - 1, 1))
+                break
+    if stale is None or current is None:
+        raise RuntimeError("в README нет показателя «утверждений» в блоке numbers — проба не состоялась")
+    path.write_text(
+        text.replace("| утверждений | " + current + " |", "| утверждений | " + stale + " |"),
+        encoding="utf-8",
+    )
+
+
 def probe_live_numbers(root: Path) -> None:
     # Дрейф счётчика в живом доке: число перестало совпадать с деревом.
     # «999 правил» заведомо меньше MAX_ARTEFACT и заведомо не равно дереву;
@@ -612,6 +635,7 @@ PROBES = {
     "отсутствие": (hs.gate_absence, probe_absence),
     "формулировки": (hs.gate_wording, probe_wording),
     "README": (hs.gate_readme_numbers, probe_readme_numbers),
+    "README-артефакты": (hs.gate_readme_numbers, probe_readme_artifacts),
     "витрина": (hs.gate_readme_policy, probe_readme_policy),
     "живые числа": (hs.gate_live_numbers, probe_live_numbers),
     "модели": (hs.gate_models, probe_models),
@@ -652,6 +676,7 @@ FAST = [
     "процедуры",
     "формулировки",
     "README",
+    "README-артефакты",
     "витрина",
     "живые числа",
     "самоссылка",

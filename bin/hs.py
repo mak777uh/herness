@@ -1605,7 +1605,11 @@ def gate_wording(root: Path) -> list[str]:
     return problems
 
 def gate_readme_numbers(root: Path) -> list[str]:
-    """Документ не сильнее дерева: число в README обязано иметь владельца в CLAIMS.md.
+    """Документ не сильнее дерева: число в README обязано иметь владельца в CLAIMS.md,
+    а блок чисел — совпадать с артефактами проверок (docs/README-POLICY.md R2; F-0096,
+    срез №19 VITRINA-R2: рецидив класса F-0094 глубже — №45 закрыл прозу↔блок, этот
+    срез закрыл блок↔артефакты; сверку выполняет bin/readme_numbers.py problems(root),
+    fail-closed: расхождение, отсутствие блока или артефактов сверки — проблема, не молчание).
 
     Механизм из портфеля (VecDHT check-status-claims): строка, утверждающая наличие, требует
     доказательства; строка, которая сильнее дерева, — находка.
@@ -1613,10 +1617,10 @@ def gate_readme_numbers(root: Path) -> list[str]:
     """
     readme = root / "README.md"
     claims = root / "CLAIMS.md"
+    found: list[str] = []
     if not readme.exists() or not claims.exists():
-        return []
+        return found
     body = claims.read_text(encoding="utf-8")
-    problems = []
     for lineno, line in enumerate(readme.read_text(encoding="utf-8").splitlines(), 1):
         for match in re.finditer(r"\b(\d{1,4})\b", line):
             value = match.group(1)
@@ -1625,8 +1629,15 @@ def gate_readme_numbers(root: Path) -> list[str]:
                 continue
             if value in body or str(number) in body:
                 continue
-            problems.append(f"README.md:{lineno}: число {value} без владельца в CLAIMS.md")
-    return problems
+            found.append(f"README.md:{lineno}: число {value} без владельца в CLAIMS.md")
+    try:
+        mod = load_gate_module(root, "bin/readme_numbers.py")
+    except Exception as exc:  # noqa: BLE001 — прибор недоступен = красный, не N/A
+        return found + [f"сверка блока чисел недоступна: {type(exc).__name__}: {exc}"]
+    check_block = getattr(mod, "problems", None)
+    if check_block is None:
+        return found + ["bin/readme_numbers.py без problems(root): сверка блока чисел не подключена"]
+    return found + list(check_block(root))
 
 
 def gate_readme_policy(root: Path) -> list[str]:
