@@ -2671,7 +2671,32 @@ def cmd_selfaudit(args) -> int:
     return subprocess.run(command, cwd=root).returncode
 
 
+MIN_PYTHON = (3, 12)
+
+
+def python_version_refusal(version: tuple[int, ...] = sys.version_info) -> str | None:
+    """PYTHON_TOO_OLD: минимальный Python прибора — 3.12: гейт-модули используют
+    PEP 701 (f-строки с backslash, bin/verify_repo.py), на 3.11 и старше загрузка
+    гейт-модуля падает SyntaxError до всякой сводки. Отказ поимённый и fail-closed:
+    прибор не падает синтаксисом, а называет код отказа. Код host-only: порог
+    интерпретатора хоста, вне словаря отказов tool-card (контракт карточек замкнут
+    provenance.schema_digest; срез №21 README-TRUTH-R1, разведка 3330/3332)."""
+    if tuple(version[:2]) >= MIN_PYTHON:
+        return None
+    return (
+        f"PYTHON_TOO_OLD: прибору нужен Python >= {MIN_PYTHON[0]}.{MIN_PYTHON[1]} "
+        f"(CI гоняет 3.13); этот интерпретатор {version[0]}.{version[1]} — гейт-модули "
+        "используют PEP 701 (f-строки с backslash). "
+        "Код host-only (порог хоста, вне словаря tool-card): "
+        "поднять Python до 3.12 или новее и повторить запуск"
+    )
+
+
 def main(argv: list[str]) -> int:
+    version_refusal = python_version_refusal()
+    if version_refusal:
+        print(version_refusal, file=sys.stderr)
+        return 1
     ap = argparse.ArgumentParser(prog="hs", description="прибор харнесса")
     sub = ap.add_subparsers(dest="cmd", required=True)
 

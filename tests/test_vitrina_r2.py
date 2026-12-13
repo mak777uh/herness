@@ -223,7 +223,7 @@ def check_6_manifest_static() -> None:
         rec(False, "T6 манифест не читается")
         return
     ids = [e.get("id") for e in entries]
-    ok_count = count == 148 and "test_vitrina_r2.py" in ids
+    ok_count = count == 149 and "test_vitrina_r2.py" in ids
     entry_ok = False
     if "test_vitrina_r2.py" in ids:
         i = ids.index("test_vitrina_r2.py")
@@ -238,7 +238,7 @@ def check_6_manifest_static() -> None:
         static_ok = all(t not in src for t in
                         ("import socket", "urllib", "requests", "http.client"))
     rec(ok_count and entry_ok and static_ok,
-        "T6 манифест 148 + entry после test_assurance_graph_r1.py (custom-main, "
+        "T6 манифест 149 + entry после test_assurance_graph_r1.py (custom-main, "
         "minimum_checks 6) + статика прибора: нет socket/urllib/requests/http.client")
 
 

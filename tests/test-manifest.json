@@ -820,6 +820,12 @@
    "minimum_checks": 6
   },
   {
+   "id": "test_readme_truth.py",
+   "path": "tests/test_readme_truth.py",
+   "runner": "custom-main",
+   "minimum_checks": 6
+  },
+  {
    "id": "test_existence_loss.py",
    "path": "tests/test_existence_loss.py",
    "runner": "custom-main",

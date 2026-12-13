@@ -63,6 +63,7 @@ UNIT_PATTERN = (
     r"|проб(?:ы|а|ами|ам|ах)?\b"
     r"|suite['’]?\w*"
     r"|сьют\w*"
+    r"|job['’]?\w*"
 )
 COUNT_CLAIM = re.compile(r"\b(\d{1,4})\s+(" + UNIT_PATTERN + r")", re.IGNORECASE)
 
@@ -79,6 +80,7 @@ UNIT_TO_KEY = [
     ("проб", "probes"),
     ("suite", "manifest_python"),
     ("сьют", "manifest_python"),
+    ("job", "ci_jobs"),  # job'ы CI: блок jobs: в .github/workflows/gates.yml
 ]
 
 # Спец-паттерны herness: составные счётчики, которых нет в словаре юнитов.
@@ -100,7 +102,36 @@ def _json(path: Path) -> dict:
         return {}
 
 
-def tree_counts(root: Path) -> dict[str, int]:
+JOBS_RE = re.compile(r"^jobs:\s*$")
+JOB_KEY_RE = re.compile(r"^  ([A-Za-z_][\w-]*):\s*$")
+
+
+def _ci_jobs(root: Path) -> int | None:
+    """Число job'ов CI: ключи блока jobs: в .github/workflows/gates.yml
+    (отступ ровно 2 пробела — шаги джобы глубже). Нет файла или пустой блок —
+    None: счётчик без источника — красная строка «нет источника», не молчание."""
+    text = _read(root / ".github" / "workflows" / "gates.yml")
+    if not text:
+        return None
+    count = 0
+    in_jobs = False
+    for line in text.splitlines():
+        if JOBS_RE.match(line):
+            in_jobs = True
+            continue
+        if not in_jobs:
+            continue
+        if not line.strip():
+            continue
+        if JOB_KEY_RE.match(line):
+            count += 1
+            continue
+        if not line.startswith(" "):
+            break
+    return count if count else None
+
+
+def tree_counts(root: Path) -> dict[str, int | None]:
     """Счётчики дерева; источники те же, что у audit.py (одни регэкспы — один смысл)."""
     root = Path(root)
     claims_text = _read(root / CLAIMS)
@@ -121,6 +152,7 @@ def tree_counts(root: Path) -> dict[str, int]:
         "probes": len(PROBES_RE.findall(probe_text)),
         "manifest_python": len(manifest.get("python") or []),
         "manifest_rust": len(manifest.get("rust") or []),
+        "ci_jobs": _ci_jobs(root),
     }
 
 

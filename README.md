@@ -93,7 +93,7 @@
 | гейтов | 44 |
 | проб гейтов | 35 из 35 |
 | журналов в индексе | 135 |
-| отказов | 89 |
+| отказов | 90 |
 | решений | 45 |
 | pass@1 | 0.72 |
 | pass^2 | 0.50 |
@@ -134,6 +134,10 @@
 
 ## Быстрый старт
 
+Нужен Python ≥ 3.12 (CI гоняет 3.13; на более старом прибор отказывает поимённо
+кодом `PYTHON_TOO_OLD` (host-only, fail-closed), а не падает синтаксисом) и
+`pip install jsonschema`.
+
 ```
 python bin/hs.py gates --profile auto  # все гейты, два контура; профиль по умолчанию
 python bin/audit.py               # повторяемый аудит: числа, долги, инварианты
@@ -168,10 +172,13 @@ cleanup после SIGKILL/power loss не заявляется.
 python bin/hs.py gates --profile full  # перед выпуском: N/A не допускается
 ```
 
-CI гоняет шесть job'ов: гейты (`auto`), `verify_claims --fast`, selftest, admission/test-only
-репетицию, Rust-тесты ядра и плагин кадров HSJ2. Что CI не проверяет: живые прогоны
-(нужны VPN, ключи и Chrome), Lean, QEMU-комнату и production activation; Rust проверяется
-тестами крейта и отдельными smoke targets, но не всем живым контуром комнаты.
+CI гоняет 7 job'ов: гейты (`auto`), `verify_claims --fast`, selftest, admission/test-only
+репетицию, Rust-тесты ядра, плагин кадров HSJ2 и Lean (`python bin/lean_ci_negative.py --run`).
+Граница Lean-джобы: агрегат `Proofs` обязан собрать, четыре негатива — `Proofs.Negative`,
+`Proofs.BridgeNegative`, `Proofs.PartBridgeNegative`, `Proofs.CompositionNegative` — обязаны
+упасть с инверсией exit-кода; аксиомы теорем — host-only (`lean_wsl`), вне CI. Что CI не
+проверяет: живые прогоны (нужны VPN, ключи и Chrome), QEMU-комнату и production activation;
+Rust проверяется тестами крейта и отдельными smoke targets, но не всем живым контуром комнаты.
 
 Прогон в своём ядре (закалённом, `hardened2`) и живая приёмка комнаты:
 
