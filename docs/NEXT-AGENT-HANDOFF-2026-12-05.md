@@ -63,7 +63,7 @@
   manifest 99 Python + 4 Rust, live_numbers 0 проблем.
 - Очередь агент-2: **T-040 open** (реализация `bin/repo_digest.py` — канон хэширования
   baseline по recon T-039: helper + перевод 5 тестов + selftest-кейс; отчёт ждёшь в
-  `tasks/out/T-040-repo-digest-slice.report.md`, НЕ коммитит).
+  tasks/out/T-040-repo-digest-slice.report.md, НЕ коммитит).
 - Закрыты и интегрированы: T-001..T-039 (включая триаж CI #561 и покрытие всех 18
   pattern_id gate_secrets).
 

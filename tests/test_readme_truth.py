@@ -214,7 +214,7 @@ def check_6_readme_manifest_static() -> None:
         rec(False, "T6 манифест не читается")
         return
     ids = [e.get("id") for e in entries]
-    ok_count = count == 149 and "test_readme_truth.py" in ids
+    ok_count = count == 150 and "test_readme_truth.py" in ids
     entry_ok = False
     if "test_readme_truth.py" in ids:
         i = ids.index("test_readme_truth.py")
@@ -230,7 +230,7 @@ def check_6_readme_manifest_static() -> None:
                         ("import socket", "urllib", "requests", "http.client"))
     rec(prose_ok and lean_ok and start_ok and ok_count and entry_ok and static_ok,
         "T6 проза README истинна (7 job'ов цифрой, граница Lean точная, быстрый старт "
-        "Python/jsonschema) + манифест 149 + entry после test_vitrina_r2.py (custom-main, "
+        "Python/jsonschema) + манифест 150 + entry после test_vitrina_r2.py (custom-main, "
         "minimum_checks 6) + статика прибора без socket/urllib/requests/http.client")
 
 

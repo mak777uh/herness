@@ -1,0 +1,26 @@
+E-0172 POINTER-RATCHET-SET-R1 — RED-прогон (срез №22)
+Дата: 2026-12-14
+Baseline: 8a7a83f2e70deeac07398684a84053796bbda131 (git archive, LF-копия в /tmp)
+Prereg: lab/prereg/POINTER-RATCHET-SET-R1.json, печать e6fa6288e4ca30650eee6a13fca8793bc60d6a5121b828c9d8442477221f815d
+Прогноз prereg: 0/12 — 12 честных FAIL (прибор v1 TOOL-ABSENT: нет tracked-резолва,
+кейс-чувствительности, множества пар, schema-различения, fail-closed, freeze),
+итог: 0/12, rc=1, без Traceback (каждая проверка ловит исключение прибора v1).
+Сверка: FAILS=12 OKS=0 TRACE=0 RUN_RC=1 — прогноз подтверждён.
+
+=== полный вывод прогона (tests/test_pointer_ratchet_set_r1.py на baseline 8a7a83f) ===
+[FAIL] T1 прибор не даёт tracked-резолв: AttributeError
+[FAIL] T2 прибор не даёт кейс-чувствительный резолв: AttributeError
+[FAIL] T3 прибор не хранит множество: AttributeError
+[FAIL] T4 нет реакции на новый долг: AttributeError
+[FAIL] T5 нет множества для убывания: AttributeError
+[FAIL] T6 прибор не загружается: AttributeError
+[FAIL] T7 прибор не загружается: AttributeError
+[FAIL] T8 прибор не различает schema: AttributeError
+[FAIL] T9 корень без .git: честная пометка walk-резолва + инвариант selftest hs.py (S_PATH_AMBIGUOUS=1, MissingData=1, пометка=False)
+[FAIL] T10 ошибка git ls-files — fail-closed красной строкой, не walk-молчание
+[FAIL] T11 нет множеств долга ячеек/каталогов: AttributeError
+[FAIL] T12 нет freeze-режима: AttributeError
+итог: 0/12
+
+=== stderr прогона (пуст = без Traceback) ===
+STDERR_BYTES=0

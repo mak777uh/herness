@@ -38,7 +38,7 @@ GHOST-DEP; T4 словарь кодов полон (ровно 16 запечат
 T5 паспортная ветка: битый self-seal → BAD-RECORD, claim паспорта не
 равен claim свидетеля → CLAIM-MISMATCH, артефакт не найден →
 MISSING-ARTIFACT; рукописная правка docs → MISSING-DOCS красный,
---docs чинит и идемпотентен; T6 манифест 149 + entry
+--docs чинит и идемпотентен; T6 манифест 150 + entry
 test_assurance_graph_r1.py (minimum_checks 6, runner custom-main,
 после test_norms_pipeline_r1.py) + статика прибора: нет socket/urllib/
 requests/http.client.
@@ -220,7 +220,7 @@ def check_6_manifest_static() -> None:
         rec(False, "T6 манифест не читается")
         return
     ids = [e.get("id") for e in entries]
-    ok_count = count == 149 and "test_assurance_graph_r1.py" in ids
+    ok_count = count == 150 and "test_assurance_graph_r1.py" in ids
     entry_ok = False
     if "test_assurance_graph_r1.py" in ids:
         i = ids.index("test_assurance_graph_r1.py")
@@ -235,7 +235,7 @@ def check_6_manifest_static() -> None:
         static_ok = all(t not in src for t in
                         ("import socket", "urllib", "requests", "http.client"))
     rec(ok_count and entry_ok and static_ok,
-        "T6 манифест 149 + entry (custom-main, minimum_checks 6, после "
+        "T6 манифест 150 + entry (custom-main, minimum_checks 6, после "
         "test_norms_pipeline_r1.py) + статика прибора: нет socket/urllib/"
         "requests/http.client")
 
