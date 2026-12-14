@@ -15,7 +15,8 @@
     T10 нет state-файла при таблице — красная (fail-closed, не вакуумный PASS)
     T11 net «нет записи» зелёный (честное отсутствие ≠ карантин)
     T12 полнота против policy.json (8 в таблице; изъятие — красная) + git-sync даты
-        (с честной пометкой без .git) + регресс-гвард №19 (мини-дерево без новых
+        (с честной пометкой без .git и в shallow-клоне: урезанная история не
+        даёт достоверной git-даты пути) + регресс-гвард №19 (мини-дерево без новых
         источников: «?» не ломает витрину)
 
 Красный прогон (git archive baseline + только suite) обязан падать честно:
@@ -287,6 +288,13 @@ def t12_completeness_sync_and_regress() -> tuple[bool, str]:
     if not (ROOT / ".git").exists():
         print("   [note] git-sync: без .git сверка невозможна — помечено честно, не PASS")
         return True, "git-sync пропущен честно (нет .git)"
+    # Shallow-клон (CI: actions/checkout@v4 без fetch-depth, depth 1): git log -1
+    # по пути видит в истории только HEAD и возвращает дату HEAD для любого пути
+    # из дерева HEAD — сверка по ней ложно красная. Тот же класс честной пометки,
+    # что без .git: сверка невозможна — не PASS и не красная.
+    if (ROOT / ".git" / "shallow").exists():
+        print("   [note] git-sync: shallow-клон (урезанная история), git-дата пути недостоверна — помечено честно, не PASS")
+        return True, "git-sync пропущен честно (shallow-клон: в истории только HEAD)"
     res = subprocess.run(
         ["git", "log", "-1", "--format=%cs", "--", "research/outputs/acceptance-metrics.txt"],
         cwd=str(ROOT), capture_output=True, text=True)
