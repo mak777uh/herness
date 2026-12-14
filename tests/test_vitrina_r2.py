@@ -81,7 +81,7 @@ METRICS_FIXTURE = (
 PROBES_FIXTURE = "# Пробы гейтов\n\nнабор: 37 проб\n\nпоймали: 35 из 35\n"
 SERIES_FIXTURE = "задач: 50\nPASS: 49\n"
 CLAIMS_FIXTURE = (
-    "| C-0001 | владельцы чисел снимка мини-репо: 100 17 1 0 44 35 135 3 72 49 50 0052 99 148 457 423 | "
+    "| C-0001 | владельцы чисел снимка мини-репо: 100 17 1 0 44 32 35 135 3 72 49 50 0052 99 148 457 423 | "
     "test | `true` | README.md | 11.12.2026 | `x` |\n"
 )
 
@@ -223,7 +223,7 @@ def check_6_manifest_static() -> None:
         rec(False, "T6 манифест не читается")
         return
     ids = [e.get("id") for e in entries]
-    ok_count = count == 150 and "test_vitrina_r2.py" in ids
+    ok_count = count == 151 and "test_vitrina_r2.py" in ids
     entry_ok = False
     if "test_vitrina_r2.py" in ids:
         i = ids.index("test_vitrina_r2.py")
@@ -238,7 +238,7 @@ def check_6_manifest_static() -> None:
         static_ok = all(t not in src for t in
                         ("import socket", "urllib", "requests", "http.client"))
     rec(ok_count and entry_ok and static_ok,
-        "T6 манифест 150 + entry после test_assurance_graph_r1.py (custom-main, "
+        "T6 манифест 151 + entry после test_assurance_graph_r1.py (custom-main, "
         "minimum_checks 6) + статика прибора: нет socket/urllib/requests/http.client")
 
 

@@ -1,0 +1,17 @@
+E-0173 VITRINA-STATE-R1 — RED-прогон (срез №23)
+Дата: 2026-12-14
+Baseline: dc27737305f7380b396d483ae9297be5fab3c8dd (git archive, LF-копия в /tmp)
+Prereg: lab/prereg/VITRINA-STATE-R1.json, печать 59b10d186e89d8d9425481164bfbac1b012ec0b751f09fb0b3dd9824b139dba6
+Прогноз prereg: 0/12 — честный TOOL-ABSENT (в приборах baseline dc27737 нет функций
+tool_active/gates_controlled/metrics_date и правила check_tool_states среза №23),
+итог: 0/12, rc=1, без Traceback (RED-гвард suite ловит отсутствие прибора и печатает честный отказ).
+Сверка: TOOL_ABSENT=1 OKS=0 FAILS=0 TRACE=0 RUN_RC=1 — прогноз подтверждён.
+ГРАНИЦА: RED фиксирует отсутствие приборов среза на baseline; истинность состояния
+инструментов и неизменность реестра — NC-029, за ревью и владельцем.
+
+=== полный вывод прогона (tests/test_vitrina_state_r1.py на baseline dc27737) ===
+TOOL-ABSENT: bin/readme_numbers.py не имеет функций среза №23: tool_active, gates_controlled, metrics_date
+итог: 0/12
+
+=== stderr прогона (пуст = без Traceback) ===
+STDERR_BYTES=0

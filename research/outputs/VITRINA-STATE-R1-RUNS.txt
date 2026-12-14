@@ -1,0 +1,56 @@
+# VITRINA-STATE-R1 RUNS-свидетельство (E-0173, №23, волна 2 очереди F1: находки И-2 P0 + И-5-1 аудита 13.12.2026)
+Дата: 2026-12-14 (мост 3458)
+Baseline: dc27737305f7380b396d483ae9297be5fab3c8dd (closure №22); prereg-коммит: ecca4863a3e29e123296cd0aedde78e2f7d426c4
+Prereg: E-0173, запечатан ДО кода (lab/prereg/VITRINA-STATE-R1.json, печать 59b10d186e89d8d9425481164bfbac1b012ec0b751f09fb0b3dd9824b139dba6; prereg check 162; CI 49316303762 completed success).
+RED: research/outputs/VITRINA-STATE-R1-RED.txt (0/12 rc=1 TOOL-ABSENT без traceback, STDERR 0 байт; мост 3432, печать 61abc465a338090f1bc8d775529f8fc9278e13a2481fe56c2c785bb551620c09).
+Код-шаг: приборы №23 в дереве (readme_numbers: 3 функции + 3 ключа facts(); readme_check: правило check_tool_states + проводка в problems();
+README: колонка состояния 8 строк, заголовок 4 колонки, проза-состояние 1 раз, production activation 1; манифест 151 Python entry после test_vitrina_r2.py;
+NC-029 строка 44; F-0105 в дереве; дата-файл acceptance-metrics-date.txt 07.11.2026; PINREPL_FACTUAL=76, STALE_150=0, файлов с заменами 36).
+Транспорт честно: 3416 разведка, 3418 диагностика, 3428+3430 prereg (CI success), 3432 RED (61abc465), 3434 apply применён УСПЕШНО на живое дерево,
+но мост ABORT на неточном текстовом гварде лога («вставка в problems()» vs фактическое «проводка в problems()»); 3436: гварды поправлены + идемпотентность;
+повторный apply идемпотентен по функциям (8 [skip]), но ABORT на гварде STALE_150 — повторный прогон идёт по ветке свежего bump_pins и не печатает STALE/PINREPL;
+3438 дошёл до README-гварда G и ABORT: apply терял замену пары заголовок+разделитель (text перечитывается с диска после подстановки строк, пара-замена не записана)
+и дублировал прозу состояния при повторных прогонах (гвард «production activation» считал другую строку); заголовок 4 колонки и дубли прозы починены ручной
+правкой README, apply повторно НЕ гонялся; 3440 ЗЕЛЁНЫЙ (DONE): гварды, audit rc=0, сверка блока rc=0, README-гварды (заголовок/разделитель/проза==1/PA==1),
+readme_check rc=0 + self-test, suite 12/12, live_numbers 0 проблем (claims 463, experiments 173, prereg 162, seals 302, failures 92, gates 44, probes 37,
+151+4, ci_jobs 7), манифест 151+4. Дефектов драфта за срез: 3 неточных текстовых гварда (3434/3436/3438) + 2 бага apply (пара заголовка, дубль прозы),
+все пойманы гвардами мостов; дерево не искажено, запечатанное не переписывалось.
+3450 батарея ABORT (SUITE_FAILS=2, RUNS не запечатан, артефактов нет): test_vitrina_r2.py T2 — свежий блок мини-дерева эмитил «гейтов с контролем | 32 из 44»
+из его же audit-фикстуры, у числа 32 не было владельца в CLAIMS-фикстуре (гейт owner-check красил); test_readme_truth.py T6 — гвард предшественника
+ids[i-1]==test_vitrina_r2.py сломан вставкой entry state_r1 между vitrina_r2 и readme_truth. Починка 3452 (гварды + прогоны, ЗЕЛЁНЫЙ):
+(1) фикстуре CLAIMS добавлен владелец «32» (мини-дерево снова валидно, чек T2 не тронут); (2) entry state_r1 перенесён после readme_truth —
+всё ещё после test_vitrina_r2.py, как в prereg, чеки не тронуты, ослабления нет; сместившийся сосед test_pointer_ratchet_set_r1.py зелёный,
+suite 12/12, манифест 151+4, сверка блока rc=0. Обе правки — совместимость фикстуры и порядок entry, не ослабление проверок.
+3454 батарея: пин-suite 41/41 зелёные (оба чиненых теста 6/6), приборы 151+4 и 162 зелёные, ABORT на verify_claims (431/1): C-0294 —
+негативный контроль bin/check_docs_gate.py подкладывал фиксированное «29» (введённое при 14 записях), а NC-029 сделал счёт строк
+NOT-CLAIMED.md по маске гейта ровно 29 — подложенное число стало верным, контроль ослеп (RUNS не запечатан). Диагноз fast 3504:
+подмена — гейт зелёный «сверено чисел: 1»; починка прибора: подкладывается фактическое+1 (гарантированно отсутствующее число),
+контроль усилен, ожидание claim «3 из 3» неизменно, гейт до/после зелёный, CONTINUE.md восстановлен байт-точно.
+
+## Полный вывод python3 bin/readme_numbers.py (сверка блока, живое дерево)
+[ok] числа README совпадают с артефактами
+
+## Полный вывод python3 tests/test_vitrina_state_r1.py (живое дерево)
+[ok] t01_zero_of_eight
+[ok] t02_active_tool_counts
+[ok] t03_gates_controlled
+[ok] t04_date_file_present
+[ok] t05_date_file_absent_is_question
+[ok] t06_block_substitution_is_red
+[ok] t07_column_matches_state_green
+[ok] t08_state_substitution_is_red
+[ok] t09_missing_column_is_red
+[ok] t10_missing_state_file_is_red
+[ok] t11_missing_record_is_honest
+[ok] t12_completeness_sync_and_regress (git-sync: 07.11.2026 == git-дата 07.11.2026)
+итог: 12/12
+
+## Итог python3 bin/verify_claims.py --fast (полный вывод в /tmp/rt23-bat-vc.txt, 431/0)
+
+утверждений: 431; провалено: 0 (быстрый режим: без сетевых и живых команд)
+
+## Пин-suite: 41 прогон (36 bump-файлов №23 + test_tool_card + test_gates_w11 + test_policy_canonical + test_r8_repros), SUITE_FAILS=0; манифест 151 Python + 4 Rust; prereg 162; seals 302/0 до RUNS, 303/0 после.
+
+## Вердикт: PASS — витрина состояния на живом дереве: таблица инструментов показывает колонку состояния (записи реестра, fail-closed при подмене), числа блока имеют владельцев в артефактах (0 из 8, 32 из 44, дата 07.11.2026), вердикт детерминирован (T1-T12), подмена состояния/колонки/строки ловится красным.
+
+## ГРАНИЦА: полный CI-PASS не заявляется (residual C-0358 netns non-blocking); активация витрины в production не выполнялась и остаётся решением владельца; записи состояния в таблице — записи реестра, а не ревью-вердикты; N/A ≠ PASS.

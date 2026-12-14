@@ -58,6 +58,51 @@ def series50(root: Path) -> str:
     return f"{passed.group(1)} из {total.group(1)}"
 
 
+def tool_active(root: Path) -> str:
+    """«N из M»: активные инструменты по registry.state.json против множества
+    «tool» в rules policy.json (знаменатель — не хардкод: сколько инструментов
+    объявлено в политике, столько и в знаменателе). Активный инструмент обязан
+    показать себя («1 из 8»), чтобы ноль был фактом, а не молчанием (И-2).
+    Отсутствующий или битый источник — «?», не ноль."""
+    state_p = root / "lab" / "tools" / "registry.state.json"
+    policy_p = root / "lab" / "tools" / "policy.json"
+    if not state_p.exists() or not policy_p.exists():
+        return "?"
+    try:
+        state = json.loads(state_p.read_text(encoding="utf-8"))
+        policy = json.loads(policy_p.read_text(encoding="utf-8"))
+        denom = {r["tool"] for r in policy["rules"] if r.get("tool")}
+        num = len(state.get("active") or [])
+    except (json.JSONDecodeError, KeyError, TypeError):
+        return "?"
+    if not denom:
+        return "?"
+    return f"{num} из {len(denom)}"
+
+
+def gates_controlled(root: Path) -> str:
+    """«K из G»: гейтов с негативным контролем из audit-report.txt — знаменатель
+    всех гейтов, а не только оценённых проб (И-5-1: «35 из 35» проб ≠ 44 гейта).
+    Отсутствующая строка в отчёте — «?»."""
+    audit = read(root / "research" / "outputs" / "audit-report.txt")
+    ctrl = re.search(r"гейтов с контролем: (\d+)", audit)
+    total = re.search(r"гейтов: (\d+)", audit)
+    if not ctrl or not total:
+        return "?"
+    return f"{ctrl.group(1)} из {total.group(1)}"
+
+
+def metrics_date(root: Path) -> str:
+    """Дата поведенческих данных: статичный файл, созданный из git-даты
+    acceptance-metrics.txt (07.11.2026, commit d27737a) и сверяемый с git-логом
+    suite'ом среза. Возраст данных — часть витрины: свежий блок на старых данных
+    вводит в заблуждение (И-2). Отсутствующий файл — «?», не пустая строка."""
+    p = root / "research" / "outputs" / "acceptance-metrics-date.txt"
+    if not p.exists():
+        return "?"
+    return p.read_text(encoding="utf-8").strip() or "?"
+
+
 def facts(root: Path) -> dict[str, str]:
     audit = read(root / "research" / "outputs" / "audit-report.txt")
     metrics = read(root / "research" / "outputs" / "acceptance-metrics.txt")
@@ -99,6 +144,9 @@ def facts(root: Path) -> dict[str, str]:
         "ложных «готово»": grab(r"false_completion_rate: ([\d.]+)", metrics),
         "цена принятого": grab(r"цена принятого: ([\d.]+)", metrics),
         "серия 50 задач": series50(root),
+        "активно инструментов": tool_active(root),
+        "гейтов с контролем": gates_controlled(root),
+        "поведенческие данные от": metrics_date(root),
     }
 
 

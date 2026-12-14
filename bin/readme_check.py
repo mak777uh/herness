@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import json
 import re
 import shutil
 import sys
@@ -37,6 +38,7 @@ SNAPSHOT = re.compile(r"снимок|было|стало|историческ|\d
 METRIC = re.compile(r"гейт|проб|утверждени|теорем|покрыти|инструмент|тест|задач", re.I)
 SCRIPT = re.compile(r"^\s*(?:python|python3|pwsh|node|bash|sh)\s+([^\s#]+)")
 REPO_PATH = re.compile(r"^(?:bin|core-rs|plugin|tests|proofs|lab|accept)/")
+TOOL_STATES = {"candidate": "кандидат", "quarantined": "карантин", "rejected": "отклонён"}
 
 
 def load_module(root: Path, rel: str):
@@ -201,6 +203,76 @@ def check_prose(root: Path, text: str) -> list[str]:
     return problems
 
 
+def check_tool_states(root: Path, text: str) -> list[str]:
+    """Срез №23 (E-0173, И-2 P0): таблица инструментов обязана показывать состояние.
+
+    Таблицы «Инструменты и их замыкания» нет (мини-деревья негативных проверок) —
+    skip: правило судит только витрину с таблицей. Таблица есть → колонка
+    «состояние» обязательна, каждая строка сверяется с lab/tools/registry.state.json
+    (словарь candidate/quarantined/rejected; инструмента нет в state — «нет записи»,
+    честное отсутствие ≠ карантин), полнота — против lab/tools/policy.json (каждый
+    объявленный инструмент в таблице). Подмена состояния, отсутствие колонки,
+    отсутствие state/policy-файла — проблемы, не молчание (fail-closed).
+    """
+    problems = []
+    lines = text.splitlines()
+    header_idx = None
+    for i, line in enumerate(lines):
+        if line.strip().startswith("| инструмент | что делает | замыкание"):
+            header_idx = i
+            break
+    if header_idx is None:
+        return []  # таблицы нет — не область этого правила (мини-деревья, self-test)
+    header = lines[header_idx].strip()
+    if "| состояние |" not in header:
+        return ["таблица инструментов без колонки состояния — витрина молчит о состоянии (fail-closed)"]
+    state_p = root / "lab" / "tools" / "registry.state.json"
+    policy_p = root / "lab" / "tools" / "policy.json"
+    if not state_p.exists():
+        return ["таблица инструментов есть, а lab/tools/registry.state.json нет — состояние не сверено (fail-closed)"]
+    if not policy_p.exists():
+        return ["таблица инструментов есть, а lab/tools/policy.json нет — полнота не сверена (fail-closed)"]
+    try:
+        state = json.loads(state_p.read_text(encoding="utf-8"))
+        policy = json.loads(policy_p.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return ["lab/tools/registry.state.json или policy.json не парсится — состояние не сверено (fail-closed)"]
+    tools_state = state.get("tools") if isinstance(state, dict) else None
+    rules = policy.get("rules") if isinstance(policy, dict) else None
+    if not isinstance(tools_state, dict) or not isinstance(rules, list):
+        return ["registry.state.json/policy.json не той формы — состояние не сверено (fail-closed)"]
+    table_names = []
+    for i, line in enumerate(lines[header_idx + 1:], header_idx + 2):
+        s = line.strip()
+        if not s.startswith("|"):
+            break
+        if set(s) <= {"-", "|", " ", ":"}:
+            continue  # разделитель колонок
+        m = re.match(r"^\|\s*`([a-z0-9_]+)`", s)
+        if not m:
+            break
+        name = m.group(1)
+        table_names.append(name)
+        cells = [c.strip() for c in s.strip("|").split("|")]
+        shown = cells[-1] if cells else ""
+        entry = tools_state.get(name)
+        if isinstance(entry, dict) and entry.get("state") in TOOL_STATES:
+            expected = TOOL_STATES[entry["state"]]
+        else:
+            expected = "нет записи"
+        if shown != expected:
+            problems.append(
+                f"состояние L{i}: инструмент {name} — в таблице «{shown}», "
+                f"по lab/tools/registry.state.json «{expected}»")
+    declared = {r.get("tool") for r in rules if isinstance(r, dict) and r.get("tool")}
+    absent = sorted(declared - set(table_names))
+    if absent:
+        problems.append(
+            "в таблице инструментов нет: " + ", ".join(absent)
+            + " — полнота против lab/tools/policy.json (fail-closed)")
+    return problems
+
+
 def problems(root: Path) -> list[str]:
     """API для гейта: список дефектов витрины; пусто — проверено и чисто."""
     root = Path(root)
@@ -212,7 +284,8 @@ def problems(root: Path) -> list[str]:
     text = readme.read_text(encoding="utf-8")
     vals = block_values(text)
     return (check_skeleton(text) + check_drift(text, vals)
-            + check_commands(root, text) + check_prose(root, text))
+            + check_commands(root, text) + check_prose(root, text)
+            + check_tool_states(root, text))
 
 
 def _mini_text() -> str:
