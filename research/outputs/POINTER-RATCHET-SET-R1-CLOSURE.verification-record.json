@@ -1,0 +1,25 @@
+{
+ "schema": "verification-record-v1",
+ "artifact": "research/outputs/POINTER-RATCHET-SET-R1-CLOSURE.txt",
+ "claim": "C-0469",
+ "experiment": "E-0172",
+ "commit": "ce2ee6cbbd368a1bc90b026d806ae849a220ba40",
+ "generated_at": "2026-12-13T23:21:56Z",
+ "interpreter": {
+  "implementation": "CPython",
+  "version": "3.14.4",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+ },
+ "toolchain": {
+  "git": "git version 2.53.0"
+ },
+ "controls": {
+  "claims_total": 463,
+  "prereg_total": 161,
+  "seals_total": 161,
+  "manifest_python": 150,
+  "manifest_rust": 4,
+  "experiments_registered": 172
+ },
+ "record_sha256": "sha256:33cd5c8e6162156ee469a15000f53b8341353643124962d96eddcbfaf513b6c4"
+}

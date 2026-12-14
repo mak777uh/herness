@@ -1,0 +1,156 @@
+# POINTER-RATCHET-SET-R1 closure-свидетельство (E-0172, №22, волна 2
+# очереди F1 по внешнему аудиту 13.12.2026 — находка И-1 P0, запуск по
+# решению владельца об автономии, TASKS.md правило 1, строго после
+# №21 README-TRUTH-R1)
+
+Дата: 14.12.2026. Задача №22 (очередь F1, вторая волна): храповик
+указателей v2 — baseline-МНОЖЕСТВО пар (файл, токен) вместо счётчика.
+Основание: внешний аудит 13.12 (снимки
+research/sources/AUDIT-EXTERNAL-2026-12-13-MONTH-REVIEW.txt и
+research/sources/AUDIT-EXTERNAL-2026-12-13-INSIGHTS.txt, карта
+research/AUDIT-EXTERNAL-2026-12-13-PROCESSING.md), находка И-1 P0:
+гейт «ссылки» верифицировал ЧИСЛО указателей, а не МНОЖЕСТВО —
+подмена долга (удаление одного битого указателя + добавление другого)
+не ловилась, вердикт зависел от gitignored-содержимого среды
+(bin/__pycache__ через Path.exists() по живому дереву). Независимо
+подтверждено практикой: инциденты мостов 3370/3372/3374 при closure
+№21 (свежий worktree честно ловил 168 против baseline 167 ровно из-за
+зависимости от __pycache__ — фикс 3374 воспроизводил порядок шагов
+CI-job gates), демо C1/C2/C3 разведки 3378, реальный долг T-040 в
+docs/NEXT-AGENT-HANDOFF-2026-12-05.md с 05.12.
+
+Что сделано (код-шаг мостов 3394/3396/3398, БЕЗ коммита до candidate):
+
+1. bin/pointers.py: прибор v2. Baseline — sorted-множество пар
+   (файл, токен) в research/pointer-ratchet.json (schema
+   pointer-ratchet-v2, sha256
+   e11b33c94acfb18ec92e9d7f9a0a2bb4b848c22a7e8f8c8e1a81f85f28d43854):
+   новые указатели разрешаются по tracked-индексу git ls-files
+   (кейс-чувствительность как Linux CI), подмена долга красится
+   поимённо (пара ушла из множества = красная строка), untracked-файлы
+   иммунны (класс 3370 устранён), git-ошибка — fail-closed красной
+   строкой (не молчание), корень без .git — честная walk-пометка
+   (инвариант selftest hs.py: ровно 1 S_PATH_AMBIGUOUS + 1 MissingData),
+   v1-счётчик отвергается с требованием --freeze (наследный ratchet
+   не молчит как v2).
+2. Freeze код-шага 3398: broken=152 / exists_elsewhere=26 sorted-множеств,
+   baseline_head 8642423beb3a9871ab7b757ef1516b01871dcb51 = родитель
+   candidate (контент-baseline 8a7a83f+5 фиксов — числа разведки 3386
+   совпали живым прогоном байт-в-байт; семантика prereg «родитель
+   candidate» выполнена), повторный freeze байт-идентичен,
+   T-040-пара вне множества.
+3. 5 фиксов прозы (якорь ровно 1, идемпотентность apply): сняты
+   бэктики с bin/__pycache__ (docs/WHERE-I-STOPPED.md, проза
+   инцидента E-0096 — ядро И-1) и с
+   tasks/out/T-040-repo-digest-slice.report.md
+   (docs/NEXT-AGENT-HANDOFF-2026-12-05.md — файл очереди агент-2 в
+   дереве не появится, реальный долг T-040 находки И-1); 3
+   ambiguous-пары строгого резолва v2 разрешены по конвенции корня
+   (docs/EXTERNAL-QUESTIONS-R5.md «docs»/«research» — имена каталогов;
+   research/ADOPTION-monkeycode.md и research/P21-TRIAGE-2026-10-31.md
+   «evidence/index.jsonl» — корневое хранилище отпечатков).
+4. suite tests/test_pointer_ratchet_set_r1.py 12/12 custom-main CRLF:
+   T1 untracked-маскировка (подмена через untracked не меняет вердикт),
+   T2 кейс-чувствительность, T3 подмена долга при неизменном размере
+   множества (ядро И-1), T4 новый долг поимённо, T5 убывание зелёное,
+   T6 ambiguous красит всегда, T7 MissingData, T8 v1-отвержение,
+   T9 walk-пометка+selftest-инвариант, T10 git-fail-closed, T11 ячейки
+   таблиц и каталоги, T12 freeze-детерминизм.
+5. Манифест 149→150 (entry после test_readme_truth.py, runner
+   custom-main, minimum_checks 12); пины 36 файлов 149→150
+   (PINREPL_FACTUAL=76 — гвард ≥60, STALE_149=0, файлов с живым
+   пином 150: 36 — новый suite без манифест-пина, честно),
+   исторические пин-строки НЕ тронуты.
+6. lab/failures/F-0104.md (карточка false-green класса И-1:
+   F-0098/F-0099 заняты предложениями
+   docs/TOOL-CARD-FIT-2026-11-16.md, F-0100..F-0103 планом
+   cross-audit/2026-12-04-ci-speedup-review.md — fast 3488 первый
+   свободный); NOT-CLAIMED.md NC-028 (истинность указателей, полнота
+   триажа исторического долга, семантика фиксов — за ревью).
+7. Гейт «ссылки» усилен прибором v2 БЕЗ нового гейта (№56, та же
+   точка входа gate_links hs.py) и БЕЗ новой пробы (артефакт проб НЕ
+   регенерировался: 37, поймали 35 из 35, N/A 2 — среда; N/A не PASS).
+8. НЕ тронуты: sealed E-0107 (C-0376,
+   research/outputs/POINTER-DOMAIN-R1-CLOSURE.txt regex-гейт),
+   parts/VecDHT байт-в-байт (vendored near-collision E-0172
+   задокументирована в prereg, вне TCB/скана), словарь отказов
+   tool-card v3/28 (bin/refusal_codes.py sha256
+   3f12b79815102f57caa937fcb9a4a8fcda1b52893c7ba943245344368cf98885,
+   lab/refusal-codes.json sha256
+   8b90d9db73e2ad3e9da0215ae15a54b41c849a348003ed7235ede1c3ed3f5ed2).
+
+Порядок цикла (prereg → RED → код → батарея → candidate):
+
+- prereg 161 (E-0172 schema 2, запечатан ДО кода в commit
+  8642423beb3a9871ab7b757ef1516b01871dcb51, CI 49170271030 completed
+  success, печать
+  e6fa6288e4ca30650eee6a13fca8793bc60d6a5121b828c9d8442477221f815d,
+  sidecar lab/prereg/POINTER-RATCHET-SET-R1.json.sha256), experiments
+  171→172.
+- RED 3392: итог 0/12 rc=1 по прогнозу на git-archive 8a7a83f —
+  ровно 12 честно TOOL-ABSENT AttributeError без traceback; артефакт
+  research/outputs/POINTER-RATCHET-SET-R1-RED.txt запечатан
+  13e4802697ad9d2816e5cbc767cf41c6957234bf4fa82394c12899f6073e4906;
+  seals 298/0.
+- Батарея 3400 (exit=0): RUNS-артефакт
+  research/outputs/POINTER-RATCHET-SET-R1-RUNS.txt запечатан
+  53f7bb98ca38740e9e1401a9af13c0ca299d0c369268fe3c25d1c455785a859c,
+  41 пин-suite прогон SUITE_FAILS=0 (36 bump-файлов +
+  test_tool_card/test_gates_w11/test_policy_canonical/test_r8_repros),
+  verify_claims --fast 429/0 ПОЛНЫМ выводом с 1-й попытки, seals
+  299/0, манифест 150+4.
+- Candidate ce2ee6cbbd368a1bc90b026d806ae849a220ba40 (мост 3404,
+  CI 49174382508 completed success): audit в ext4-копии → перенос
+  audit-report.txt sha-идентично (урок №19 (3)) → блок чисел
+  ОДИНАРНЫМ readme_numbers --fix 461/0.48/91/«35 из 35»; F0
+  test_manifest --check в worktree ПЕРЕД preflight/gates (урок 3374);
+  preflight гейта «ссылки» — «проблем: 0» С ПЕРВОЙ попытки в свежем
+  worktree (v2 детерминирован — практическое подтверждение устранения
+  И-1: вердикт больше не зависит от gitignored-содержимого среды);
+  gates auto FAILS=0 с первой попытки; push с первой попытки.
+
+Транспорт честно: 3394 ABORT (гвард apply: живой прибор v1 не
+содержит строки pointer-ratchet-v1 — фактический маркер v1
+ratchet-счётчик buckets; дефект ДРАФТА, дерево не тронуто, exit до
+записи), 3396 ABORT (субстринг-баг sub_once: replacement FIX2 —
+подстрока собственного якоря, вечный молчаливый skip; 10/11 патчей
+применено, FIX2 пойман контент-гвардом моста), 3398 зелёный (FIX2
+применён, все 5 фиксов контент-верифицированы, идемпотентность apply
+6 skip), 3402 ABORT (токен-гвард моста: паттерн «__» поймал легитимное
+bin/__pycache__ в candidate-msg — гвард сужен до __[A-Z0-9_]+__,
+дерево не тронуто), 3404 зелёный. Итого 5 дефектов драфта за срез
+(3 до запечатания: генератор _index_from, MissingTrackedIndex, freeze
+parent-mkdir; 2 после: v1-маркер, субстринг — пойманы гвардами
+мостов, повторы только новыми номерами); дефекта дерева НЕТ; гейты
+НЕ ослаблялись (v2 = усиление).
+
+## Вердикт
+
+Вердикт: PASS (срез закрыт по контракту prereg; границы ниже)
+
+## ГРАНИЦА
+
+1. Истинность указателей за пределом множества: резолвимый от корня
+   указатель может указывать не на тот файл — семантика цели
+   (а не только резолвимость) за ревью (NC-028).
+2. Полнота триажа исторического долга: 152 broken + 26
+   exists_elsewhere пар зафиксированы в freeze 3398 как
+   evidence-базис v2; их предметная разметка — за ревью (NC-028).
+3. Гейты 44/пробы 37 без изменений: прибор v2 усиливает существующий
+   гейт «ссылки» (№56), артефакт проб не регенерировался
+   (35 из 35 поймали, N/A 2 — среда; N/A не PASS).
+4. Полный CI-PASS не заявляется: residual C-0358 (netns
+   non-blocking) остаётся. RED 0/12 — на baseline нет прибора v2:
+   все 12 проверок красные честно TOOL-ABSENT AttributeError (без
+   traceback; прецедент №73/№74/№75/№79/№76/№18/№19).
+5. Транспортные дефекты драфта задокументированы честно (3394/3396/
+   3402 ABORT, повторы новыми номерами); гейты НЕ ослаблялись.
+   Волна 2 продолжается: следующий срез — по очереди TASKS.md в
+   рамках автономии (правило 1).
+
+## Seal
+
+closed 2026-12-14; sidecar .sha256 рядом; паспорт верификации
+claim C-0469 experiment E-0172; coverage 463/463; verify_claims
+--fast 431/0; seals 300/0; prereg 161; манифест 150+4; блок README
+463/0.48/91/«35 из 35».
