@@ -693,4 +693,4 @@ One-shot прогон на задачу (без многоходовой пам�
   `cells::tests::actions_trace_is_lenient_in_history`; всего **78/78** (debug + release lib).
   **M15 — PARTIAL** (UI-часть готова и проверена скриншотами; реальный tool-stream — N-A до task-57);
   запись в `coverage.json` + `UI-VISUAL-D81-20261215.json`.
-- **Релиз:** UI **v0.2.4** — тег после зелёного CI; release-windows теперь с `cargo test --release`.
+- **Релиз:** UI **v0.2.4** = `e209474` (tag push 18:27); `ci` 49575312179 success; `release-windows` 49575761568 success → GitHub Release v0.2.4 (zip/exe/cli/SHA256SUMS); release-windows теперь с `cargo test --release`. GUI задеплоен (PID 31520, readiness deep 1148 мс ok, warm prestart exit=0).
