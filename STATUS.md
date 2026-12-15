@@ -4,6 +4,11 @@
 
 <!-- status-facts:begin -->
 _Автообновление: 15.12.2026 (UTC). Факты — GitHub; фокус/известные проблемы — ниже, обновляются goal-review._
+
+- **Runtime `main`:** `27e42aa` — docs: актуальная карта herness (идеи, реализованное, P0-P2, ограничения) + STATUS.md и ежедневный daily-status (D-82/task-52)
+- **CI gates:** in_progress/— · [run](https://github.com/mak777uh/herness/actions/runs/49578920956)
+- **Full bundle herness:** stable [v0.2.1](https://github.com/mak777uh/herness/releases/tag/v0.2.1) · rolling [daily](https://github.com/mak777uh/herness/releases/tag/daily)
+- **UI herness-ui:** [v0.2.4](https://github.com/mak777uh/herness-ui/releases/tag/v0.2.4)
 <!-- status-facts:end -->
 
 ## Фокус и известные проблемы
