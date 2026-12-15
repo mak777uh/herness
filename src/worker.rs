@@ -10,7 +10,16 @@ use crate::room::{self, RunOutcome};
 #[derive(Clone, Debug)]
 pub struct RunJob {
     pub cell_id: String,
+    pub session_id: String,
+    /// Базовый текст задачи (то, что видит пользователь в ленте).
     pub task: String,
+    pub display: Option<String>,
+    pub files: Vec<String>,
+    /// Текстовые вложения: (имя, содержимое) — вставляются в задачу с явной границей.
+    pub text_blocks: Vec<(String, String)>,
+    /// Картинки: анализируются vision-пробой Alibaba (фоллбэк, пока комната текстовая).
+    pub images: Vec<PathBuf>,
+    pub model: String,
     pub chat_path: PathBuf,
 }
 
@@ -22,7 +31,9 @@ pub enum WorkerEvent {
     },
     Finished {
         cell_id: String,
+        session_id: String,
         task: String,
+        chat_path: PathBuf,
         result: Result<RunOutcome, String>,
     },
 }
@@ -48,13 +59,54 @@ pub fn spawn_worker(
                 task: job.task.clone(),
             });
             wake();
+            // 1) картинки — фоллбэк vision-пробой Alibaba; 2) компоновка задачи; 3) комната.
+            let mut vision_blocks: Vec<(String, String)> = Vec::new();
+            let mut attachment_objs = Vec::new();
+            for (name, text) in &job.text_blocks {
+                attachment_objs.push(crate::cells::Attachment {
+                    path: PathBuf::from(name),
+                    name: name.clone(),
+                    kind: crate::cells::AttachmentKind::Text,
+                    size: text.len() as u64,
+                    text: Some(text.clone()),
+                    truncated: false,
+                });
+            }
+            for image in &job.images {
+                let name = image
+                    .file_name()
+                    .and_then(|n| n.to_str())
+                    .unwrap_or("картинка")
+                    .to_string();
+                let block = match crate::attach::vision_probe(
+                    image,
+                    &job.task,
+                    &job.model,
+                    &crate::bridge::key_file(),
+                    &runtime,
+                ) {
+                    Ok(text) => text,
+                    Err(err) => format!("не удалось проанализировать: {err}"),
+                };
+                vision_blocks.push((name, block));
+            }
+            let full_task = crate::attach::compose_task(&job.task, &attachment_objs, &vision_blocks);
             let result = match crate::bridge::ensure_bridge(&root, &runtime) {
-                Ok(_) => room::run_task(&root, &job.task, &job.chat_path, &runtime),
+                Ok(_) => room::run_task_ex(
+                    &root,
+                    &full_task,
+                    job.display.clone(),
+                    job.files.clone(),
+                    &job.chat_path,
+                    &runtime,
+                ),
                 Err(err) => Err(format!("мост не поднят: {err}")),
             };
             let _ = tx.send(WorkerEvent::Finished {
                 cell_id: job.cell_id,
-                task: job.task,
+                session_id: job.session_id,
+                task: job.display.unwrap_or(job.task),
+                chat_path: job.chat_path,
                 result,
             });
             wake();

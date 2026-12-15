@@ -1,14 +1,9 @@
-//! Модель данных клиента: ячейки (главная + сабагенты), сессии, чаты, настройки.
+//! Модель данных клиента: ячейки (главная + сабагенты), сессии, чаты, goal, расписание, настройки.
 //!
-//! Сразу заложено под task-6: `sessions`, `schedules`, `goals`, `settings` (модель/усилие/root/upstream)
-//! уже в `state.json`; чат — append-only JSONL. Главная ячейка (`main`) читает/пишет
-//! `<root>/intake/history.jsonl` (совместимо с room_ui.py и приёмкой), дочерние — `data/chats/<id>.jsonl`.
-//!
-//! Структура каталога ячеек (черновик под task-5):
-//!   state.json: { version, settings, cells:[{id,name,role,parent,created_at}], active_cell,
-//!                 sessions:[{id,cell_id,title,file,...}], active_sessions:{cell_id: session_id},
-//!                 schedules:[], goals:[] }
-//!   `file = "@root-history"` — главная ячейка = `<root>/intake/history.jsonl`; иначе путь в `data/`.
+//! `data/state.json`: cells (main + subagents), sessions (по ячейке; goal хранится в мете сессии),
+//! active_sessions, schedules, settings. Чаты: главная default-сессия = `<root>/intake/history.jsonl`
+//! (совместимо с room_ui.py), остальные — `data/sessions/<cell>/<sid>.jsonl` / `data/chats/<cell>.jsonl`.
+//! Формат чата — append-only JSONL (E-003: чтение 10^4 строк ~20 мс, обрыв строки терпится).
 
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -19,11 +14,19 @@ use std::path::{Path, PathBuf};
 pub const MAIN_CELL_ID: &str = "main";
 pub const MAIN_SESSION_ID: &str = "main-default";
 pub const ROOT_HISTORY_MARKER: &str = "@root-history";
+pub const DEFAULT_SESSION_TITLE: &str = "Новая сессия";
+pub const GOAL_DONE_MARKER: &str = "ЦЕЛЬ ДОСТИГНУТА";
 
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]
 pub struct ChatRow {
     #[serde(default)]
     pub task: String,
+    /// Что показывать в ленте как задачу пользователя (если task — развёрнутый промпт с вложениями).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub display: Option<String>,
+    /// Метки вложений (файл/картинка), например «файл: report.md (12 КБ)».
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub files: Vec<String>,
     #[serde(default)]
     pub answer: String,
     #[serde(default)]
@@ -67,6 +70,111 @@ fn one() -> u32 {
     1
 }
 
+pub fn now_local() -> String {
+    chrono::Local::now().format("%Y-%m-%dT%H:%M:%S").to_string()
+}
+
+pub fn truncate_title(text: &str, max_chars: usize) -> String {
+    let cleaned: String = text
+        .chars()
+        .map(|c| if c == '\n' || c == '\r' || c == '\t' { ' ' } else { c })
+        .collect();
+    let trimmed = cleaned.trim();
+    if trimmed.chars().count() <= max_chars {
+        trimmed.to_string()
+    } else {
+        let mut out: String = trimmed.chars().take(max_chars.saturating_sub(1)).collect();
+        out.push('…');
+        out
+    }
+}
+
+/// Цель сессии (E-005): где живёт цикл раундов — в клиенте-оркестраторе.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct GoalState {
+    pub text: String,
+    #[serde(default = "default_goal_rounds")]
+    pub max_rounds: u32,
+    #[serde(default)]
+    pub round: u32,
+    /// active | paused | done | failed | stopped
+    #[serde(default = "default_goal_status")]
+    pub status: String,
+    #[serde(default)]
+    pub updated_at: String,
+    #[serde(default)]
+    pub note: String,
+}
+
+fn default_goal_rounds() -> u32 {
+    5
+}
+fn default_goal_status() -> String {
+    "active".to_string()
+}
+
+impl GoalState {
+    pub fn new(text: &str, max_rounds: u32) -> GoalState {
+        GoalState {
+            text: text.trim().to_string(),
+            max_rounds: max_rounds.max(1),
+            round: 1,
+            status: "active".to_string(),
+            updated_at: now_local(),
+            note: String::new(),
+        }
+    }
+
+    pub fn status_label(&self) -> &'static str {
+        match self.status.as_str() {
+            "active" => "активна",
+            "paused" => "пауза",
+            "done" => "достигнута",
+            "failed" => "лимит раундов",
+            "stopped" => "остановлена",
+            _ => "?",
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum GoalStep {
+    /// В ответе есть маркер завершения — цель достигнута.
+    Done,
+    /// Продолжать: следующий раунд (номер).
+    Continue(u32),
+    /// Лимит раундов исчерпан.
+    Limit,
+}
+
+/// Чистое правило раундов: маркер в ответе → Done; иначе round+1, если ≤ max_rounds, иначе Limit.
+pub fn goal_step(goal: &GoalState, answer: &str) -> GoalStep {
+    if answer.to_uppercase().contains(GOAL_DONE_MARKER) {
+        return GoalStep::Done;
+    }
+    if goal.round < goal.max_rounds {
+        GoalStep::Continue(goal.round + 1)
+    } else {
+        GoalStep::Limit
+    }
+}
+
+/// Текст задачи для раунда goal: цель + прошлый результат + инструкция про маркер.
+pub fn goal_task(goal: &GoalState, previous_answer: Option<&str>) -> String {
+    let mut task = format!(
+        "Цель сессии (раунд {} из {}): {}\n",
+        goal.round, goal.max_rounds, goal.text
+    );
+    if let Some(prev) = previous_answer {
+        let trimmed = truncate_title(prev, 1200);
+        task.push_str(&format!("\nПредыдущий результат:\n{trimmed}\n"));
+    }
+    task.push_str(&format!(
+        "\nПродолжай работу над целью. Если цель достигнута, заверши ответ словами {GOAL_DONE_MARKER}.\n"
+    ));
+    task
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct CellMeta {
     pub id: String,
@@ -89,9 +197,13 @@ pub struct SessionMeta {
     pub created_at: String,
     #[serde(default)]
     pub updated_at: String,
-    /// `@root-history` для главной ячейки; иначе путь относительно `<data>/`.
+    /// `@root-history` для главной default-сессии; иначе путь относительно `<data>/`.
     #[serde(default)]
     pub file: String,
+    #[serde(default)]
+    pub goal: Option<GoalState>,
+    #[serde(default)]
+    pub archived: bool,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]
@@ -106,6 +218,8 @@ pub struct Settings {
     pub bridge_port: u16,
     #[serde(default)]
     pub upstream: String,
+    #[serde(default = "default_goal_rounds")]
+    pub max_goal_rounds: u32,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]
@@ -122,11 +236,9 @@ pub struct StateFile {
     pub sessions: Vec<SessionMeta>,
     #[serde(default)]
     pub active_sessions: HashMap<String, String>,
-    /// Заготовка task-6: расписание/цели (пока пусто; правки — датированными блоками).
+    /// Расписание (E-006): разовые/интервальные/ежедневные задачи.
     #[serde(default)]
-    pub schedules: Vec<serde_json::Value>,
-    #[serde(default)]
-    pub goals: Vec<serde_json::Value>,
+    pub schedules: Vec<crate::schedule::ScheduleItem>,
 }
 
 pub struct Store {
@@ -141,14 +253,14 @@ impl Store {
             .ok()
             .and_then(|text| serde_json::from_str(&text).ok())
             .unwrap_or_default();
-        if state.version == 0 {
-            state.version = 1;
+        if state.version < 2 {
+            state.version = 2;
         }
         if state.settings.root.is_empty() {
             state.settings.root = root.to_string_lossy().to_string();
         }
         if state.settings.model.is_empty() {
-            state.settings.model = crate::bridge::MODEL.to_string();
+            state.settings.model = crate::bridge::VISION_MODEL.to_string();
         }
         if state.settings.reasoning_effort.is_empty() {
             state.settings.reasoning_effort = "high".to_string();
@@ -159,6 +271,9 @@ impl Store {
         if state.settings.upstream.is_empty() {
             state.settings.upstream = crate::bridge::UPSTREAM.to_string();
         }
+        if state.settings.max_goal_rounds == 0 {
+            state.settings.max_goal_rounds = 5;
+        }
         if !state.cells.iter().any(|c| c.id == MAIN_CELL_ID) {
             state.cells.insert(
                 0,
@@ -167,7 +282,7 @@ impl Store {
                     name: "Главная".to_string(),
                     role: "lead".to_string(),
                     parent: None,
-                    created_at: crate::room::now_local(),
+                    created_at: now_local(),
                 },
             );
         }
@@ -178,16 +293,17 @@ impl Store {
                     id: MAIN_SESSION_ID.to_string(),
                     cell_id: MAIN_CELL_ID.to_string(),
                     title: "Главная".to_string(),
-                    created_at: crate::room::now_local(),
-                    updated_at: crate::room::now_local(),
+                    created_at: now_local(),
+                    updated_at: now_local(),
                     file: ROOT_HISTORY_MARKER.to_string(),
+                    goal: None,
+                    archived: false,
                 },
             );
         }
         if !state.cells.iter().any(|c| c.id == state.active_cell) {
             state.active_cell = MAIN_CELL_ID.to_string();
         }
-        // каждая ячейка обязана иметь сессию; active_sessions указывает на существующую сессию ячейки
         let cells_snapshot: Vec<CellMeta> = state.cells.clone();
         for cell in &cells_snapshot {
             if !state.sessions.iter().any(|s| s.cell_id == cell.id) {
@@ -198,12 +314,14 @@ impl Store {
                     format!("chats/{}.jsonl", cell.id)
                 };
                 state.sessions.push(SessionMeta {
-                    id: sid.clone(),
+                    id: sid,
                     cell_id: cell.id.clone(),
                     title: cell.name.clone(),
-                    created_at: crate::room::now_local(),
-                    updated_at: crate::room::now_local(),
+                    created_at: now_local(),
+                    updated_at: now_local(),
                     file,
+                    goal: None,
+                    archived: false,
                 });
             }
             let fallback = state
@@ -229,7 +347,17 @@ impl Store {
             fs::create_dir_all(parent).map_err(|e| format!("не создать {}: {e}", parent.display()))?;
         }
         let text = serde_json::to_string_pretty(&self.state).map_err(|e| e.to_string())?;
-        fs::write(&self.path, text + "\n").map_err(|e| format!("не записать {}: {e}", self.path.display()))
+        let tmp = self.path.with_extension("json.tmp");
+        fs::write(&tmp, text + "\n").map_err(|e| format!("не записать {}: {e}", tmp.display()))?;
+        fs::rename(&tmp, &self.path).map_err(|e| format!("не заменить {}: {e}", self.path.display()))
+    }
+
+    pub fn sessions_for(&self, cell_id: &str) -> Vec<&SessionMeta> {
+        self.state
+            .sessions
+            .iter()
+            .filter(|s| s.cell_id == cell_id && !s.archived)
+            .collect()
     }
 
     pub fn active_session(&self, cell_id: &str) -> Option<&SessionMeta> {
@@ -237,13 +365,31 @@ impl Store {
         self.state.sessions.iter().find(|s| &s.id == sid && s.cell_id == cell_id)
     }
 
-    /// Файл чата активной сессии ячейки (для главной — `<root>/intake/history.jsonl`).
+    pub fn session_by_id(&self, session_id: &str) -> Option<&SessionMeta> {
+        self.state.sessions.iter().find(|s| s.id == session_id)
+    }
+
+    pub fn active_session_mut(&mut self, cell_id: &str) -> Option<&mut SessionMeta> {
+        let sid = self.state.active_sessions.get(cell_id)?.clone();
+        self.state.sessions.iter_mut().find(|s| s.id == sid && s.cell_id == cell_id)
+    }
+
+    /// Путь файла чата активной сессии ячейки (главная default → `<root>/intake/history.jsonl`).
     pub fn session_path(&self, data_dir: &Path, root: &Path, cell_id: &str) -> PathBuf {
-        match self.active_session(cell_id) {
-            Some(session) if session.file == ROOT_HISTORY_MARKER => {
-                root.join("intake").join("history.jsonl")
-            }
-            Some(session) if !session.file.is_empty() => data_dir.join(&session.file),
+        let session = self.active_session(cell_id);
+        self.session_path_of(data_dir, root, cell_id, session)
+    }
+
+    pub fn session_path_of(
+        &self,
+        data_dir: &Path,
+        root: &Path,
+        cell_id: &str,
+        session: Option<&SessionMeta>,
+    ) -> PathBuf {
+        match session {
+            Some(s) if s.file == ROOT_HISTORY_MARKER => root.join("intake").join("history.jsonl"),
+            Some(s) if !s.file.is_empty() => data_dir.join(&s.file),
             _ => {
                 if cell_id == MAIN_CELL_ID {
                     root.join("intake").join("history.jsonl")
@@ -252,6 +398,79 @@ impl Store {
                 }
             }
         }
+    }
+
+    pub fn session_chat_path(&self, data_dir: &Path, root: &Path, session_id: &str) -> Option<(String, PathBuf)> {
+        let session = self.session_by_id(session_id)?;
+        let path = self.session_path_of(data_dir, root, &session.cell_id, Some(session));
+        Some((session.cell_id.clone(), path))
+    }
+
+    /// Новая сессия в ячейке; становится активной.
+    pub fn new_session(&mut self, cell_id: &str) -> Result<SessionMeta, String> {
+        let n = self.state.sessions.iter().filter(|s| s.cell_id == cell_id).count() + 1;
+        let id = format!("s-{}-{}", n, crate::room::rand_hex(4));
+        let now = now_local();
+        let session = SessionMeta {
+            id: id.clone(),
+            cell_id: cell_id.to_string(),
+            title: DEFAULT_SESSION_TITLE.to_string(),
+            created_at: now.clone(),
+            updated_at: now,
+            file: format!("sessions/{cell_id}/{id}.jsonl"),
+            goal: None,
+            archived: false,
+        };
+        self.state.sessions.push(session.clone());
+        self.state.active_sessions.insert(cell_id.to_string(), id);
+        self.state.active_cell = cell_id.to_string();
+        self.save()?;
+        Ok(session)
+    }
+
+    pub fn switch_session(&mut self, cell_id: &str, session_id: &str) -> Result<(), String> {
+        let ok = self
+            .state
+            .sessions
+            .iter()
+            .any(|s| s.id == session_id && s.cell_id == cell_id);
+        if !ok {
+            return Err(format!("сессия {session_id} не найдена в ячейке {cell_id}"));
+        }
+        self.state.active_sessions.insert(cell_id.to_string(), session_id.to_string());
+        self.state.active_cell = cell_id.to_string();
+        self.save()
+    }
+
+    /// Если у активной сессии дефолтный заголовок — взять его из первой задачи.
+    pub fn title_session_from_task(&mut self, cell_id: &str, task: &str) {
+        let Some(session) = self.active_session_mut(cell_id) else {
+            return;
+        };
+        let is_default = session.title == DEFAULT_SESSION_TITLE
+            || session.title.is_empty()
+            || (session.id != MAIN_SESSION_ID && session.title == cell_id);
+        if is_default {
+            session.title = truncate_title(task, 48);
+            session.updated_at = now_local();
+        }
+    }
+
+    /// Обновить goal активной сессии; `None` — убрать.
+    pub fn set_goal(&mut self, cell_id: &str, goal: Option<GoalState>) -> Result<(), String> {
+        if let Some(session) = self.active_session_mut(cell_id) {
+            session.goal = goal;
+            session.updated_at = now_local();
+        }
+        self.save()
+    }
+
+    pub fn set_goal_by_session(&mut self, session_id: &str, goal: Option<GoalState>) -> Result<(), String> {
+        if let Some(session) = self.state.sessions.iter_mut().find(|s| s.id == session_id) {
+            session.goal = goal;
+            session.updated_at = now_local();
+        }
+        self.save()
     }
 
     /// Локальная ячейка-сабагент (вкладка с тем же агентом комнаты; механика task-5 — позже).
@@ -269,11 +488,11 @@ impl Store {
             name: format!("Сабагент {n}"),
             role: "subagent".to_string(),
             parent: Some(MAIN_CELL_ID.to_string()),
-            created_at: crate::room::now_local(),
+            created_at: now_local(),
         };
         self.state.cells.push(meta.clone());
         let sid = format!("{id}-default");
-        let now = crate::room::now_local();
+        let now = now_local();
         self.state.sessions.push(SessionMeta {
             id: sid.clone(),
             cell_id: id.clone(),
@@ -281,6 +500,8 @@ impl Store {
             created_at: now.clone(),
             updated_at: now,
             file: format!("chats/{id}.jsonl"),
+            goal: None,
+            archived: false,
         });
         self.state.active_sessions.insert(id.clone(), sid);
         self.state.active_cell = id;
@@ -309,6 +530,39 @@ impl CellStatus {
 }
 
 #[derive(Clone, Debug)]
+pub struct Attachment {
+    pub path: PathBuf,
+    pub name: String,
+    pub kind: AttachmentKind,
+    pub size: u64,
+    /// Для текстовых: содержимое (обрезано до лимита) и флаг обрезки.
+    pub text: Option<String>,
+    pub truncated: bool,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum AttachmentKind {
+    Text,
+    Image,
+}
+
+impl Attachment {
+    pub fn label(&self) -> String {
+        match self.kind {
+            AttachmentKind::Text => {
+                let kb = self.size as f64 / 1024.0;
+                if self.truncated {
+                    format!("файл: {} ({:.1} КБ, обрезан)", self.name, kb)
+                } else {
+                    format!("файл: {} ({:.1} КБ)", self.name, kb)
+                }
+            }
+            AttachmentKind::Image => format!("картинка: {} → vision-проба Alibaba", self.name),
+        }
+    }
+}
+
+#[derive(Clone, Debug)]
 pub struct Cell {
     pub id: String,
     pub name: String,
@@ -320,6 +574,7 @@ pub struct Cell {
     pub last_error: Option<String>,
     pub notice: Option<String>,
     pub input: String,
+    pub attachments: Vec<Attachment>,
 }
 
 impl Cell {
@@ -336,6 +591,7 @@ impl Cell {
             last_error: None,
             notice: None,
             input: String::new(),
+            attachments: Vec::new(),
         }
     }
 
@@ -357,6 +613,25 @@ impl Cell {
 
     pub fn last_row(&self) -> Option<&ChatRow> {
         self.rows.last()
+    }
+
+    /// Счётчики сессии для UI: прогонов, секунд, вердикты, оценка токенов (по длине, ≈).
+    pub fn stats(&self) -> (usize, f64, usize, usize, usize, usize) {
+        let mut pass = 0;
+        let mut fail = 0;
+        let mut other = 0;
+        let mut secs = 0.0;
+        let mut chars = 0usize;
+        for row in &self.rows {
+            secs += row.seconds;
+            match row.verdict.trim() {
+                "PASS" => pass += 1,
+                "FAIL" => fail += 1,
+                _ => other += 1,
+            }
+            chars += row.task.chars().count() + row.answer.chars().count();
+        }
+        (self.rows.len(), secs, pass, fail, other, chars / 4)
     }
 }
 
@@ -388,6 +663,8 @@ mod tests {
         let path = dir.join("chat.jsonl");
         let row = ChatRow {
             task: "Сколько строк в NOT-CLAIMED.md?".to_string(),
+            display: None,
+            files: vec!["файл: note.txt (1.0 КБ)".to_string()],
             answer: "35 — NC-019".to_string(),
             verdict: "PASS".to_string(),
             seconds: 20.2,
@@ -417,11 +694,46 @@ mod tests {
         assert_eq!(meta.parent.as_deref(), Some(MAIN_CELL_ID));
         let child_path = store.session_path(&data, &root, &meta.id);
         assert!(child_path.starts_with(&data));
-        // состояние должно пережить перезагрузку
         let reloaded = Store::load(&data, &root);
         assert!(reloaded.state.cells.iter().any(|c| c.id == meta.id));
         assert_eq!(reloaded.state.active_cell, meta.id);
         let _ = fs::remove_dir_all(&data);
         let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn sessions_new_switch_title_goal_persist() {
+        let data = temp_dir("sess-data");
+        let root = temp_dir("sess-root");
+        let mut store = Store::load(&data, &root);
+        let s1 = store.new_session(MAIN_CELL_ID).expect("new session");
+        assert_eq!(store.active_session(MAIN_CELL_ID).unwrap().id, s1.id);
+        store.title_session_from_task(MAIN_CELL_ID, "Сколько строк в NOT-CLAIMED.md? Ответь только числом.");
+        let active = store.active_session(MAIN_CELL_ID).unwrap();
+        assert!(active.title.starts_with("Сколько строк"));
+        let goal = GoalState::new("Собрать отчёт", 3);
+        store.set_goal(MAIN_CELL_ID, Some(goal.clone())).unwrap();
+        let reloaded = Store::load(&data, &root);
+        assert_eq!(reloaded.active_session(MAIN_CELL_ID).unwrap().id, s1.id);
+        assert_eq!(reloaded.active_session(MAIN_CELL_ID).unwrap().goal.as_ref().unwrap().round, 1);
+        reloaded.session_chat_path(&data, &root, &s1.id).unwrap();
+        assert!(reloaded
+            .session_path_of(&data, &root, MAIN_CELL_ID, reloaded.active_session(MAIN_CELL_ID))
+            .starts_with(&data));
+        let _ = fs::remove_dir_all(&data);
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn goal_step_rules() {
+        let mut goal = GoalState::new("цель", 2);
+        assert_eq!(goal_step(&goal, "работаю"), GoalStep::Continue(2));
+        assert_eq!(goal_step(&goal, "всё готово, ЦЕЛЬ ДОСТИГНУТА"), GoalStep::Done);
+        goal.round = 2;
+        assert_eq!(goal_step(&goal, "ещё работаю"), GoalStep::Limit);
+        let task = goal_task(&goal, Some("прошлый ответ"));
+        assert!(task.contains("Цель сессии (раунд 2 из 2)"));
+        assert!(task.contains("прошлый ответ"));
+        assert!(task.contains(GOAL_DONE_MARKER));
     }
 }

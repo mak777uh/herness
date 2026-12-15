@@ -8,9 +8,11 @@
 //! под goal/расписание/вложения), чаты дочерних ячеек — `data\chats\<cell>.jsonl`,
 //! главная ячейка читает/пишет `<root>\intake\history.jsonl` (совместимо с room_ui.py).
 
+pub mod attach;
 pub mod bridge;
 pub mod cells;
 pub mod room;
+pub mod schedule;
 pub mod worker;
 
 use std::io::Write;
@@ -19,6 +21,7 @@ use std::path::PathBuf;
 pub const APP_HOME_FALLBACK: &str = r"C:\111\herness-ui-rs";
 pub const RUNTIME_PYTHON_CMD: &str = include_str!("../runtime/python.cmd");
 pub const RUNTIME_SITECUSTOMIZE: &str = include_str!("../runtime/sitecustomize.py");
+pub const RUNTIME_VISION_PROBE: &str = include_str!("../runtime/vision_probe.py");
 
 pub fn app_home() -> PathBuf {
     std::env::var_os("HERNESS_UI_HOME")
@@ -83,6 +86,14 @@ pub fn ensure_runtime(runtime: &std::path::Path) -> Result<(), String> {
     if need_site {
         std::fs::write(&site_path, RUNTIME_SITECUSTOMIZE)
             .map_err(|e| format!("не записать {}: {e}", site_path.display()))?;
+    }
+    let vision_path = runtime.join("vision_probe.py");
+    let need_vision = std::fs::read_to_string(&vision_path)
+        .map(|t| t != RUNTIME_VISION_PROBE)
+        .unwrap_or(true);
+    if need_vision {
+        std::fs::write(&vision_path, RUNTIME_VISION_PROBE)
+            .map_err(|e| format!("не записать {}: {e}", vision_path.display()))?;
     }
     Ok(())
 }

@@ -18,6 +18,18 @@ pub const UPSTREAM: &str =
     "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1/chat/completions";
 pub const MODEL: &str = "deepseek-v4.1-flash";
 pub const BRIDGE_MODEL_LINE: &str = "deepseek-v4.1-flash · Alibaba";
+/// Модель для vision-фоллбэка (прямая проба Alibaba; список vision-моделей — 1214/1017/4.1-flash/qwen…).
+pub const VISION_MODEL: &str = "deepseek-v4.1-flash-1214";
+pub const VISION_MODELS: &[&str] = &[
+    "deepseek-v4.1-flash-1214",
+    "deepseek-v4.1-flash-1017",
+    "deepseek-v4.1-flash",
+    "qwen3.8-max",
+    "qwen3.8-flash",
+    "qwen3.7-plus",
+    "qwen3.6-flash",
+    "qwen4-max",
+];
 
 static BRIDGE_LOCK: Mutex<()> = Mutex::new(());
 

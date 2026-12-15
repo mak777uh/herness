@@ -131,6 +131,8 @@ fn main() {
         let rows: Vec<herness_ui::cells::ChatRow> = (0..10_000)
             .map(|i| herness_ui::cells::ChatRow {
                 task: format!("задача {i}: сколько строк в NOT-CLAIMED.md? ответь только числом, пожалуйста"),
+                display: None,
+                files: Vec::new(),
                 answer: format!("{i} — NOT-CLAIMED.md содержит 35 строк (последняя, NOT-CLAIMED.md:35, — пункт NC-019); проверено в комнате"),
                 verdict: "PASS".to_string(),
                 seconds: 20.2,

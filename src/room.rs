@@ -379,6 +379,18 @@ pub fn run_task(
     chat_path: &Path,
     runtime: &Path,
 ) -> Result<RunOutcome, String> {
+    run_task_ex(root, task, None, Vec::new(), chat_path, runtime)
+}
+
+/// Как `run_task`, но с отдельным display-текстом задачи и метками вложений (task-6).
+pub fn run_task_ex(
+    root: &Path,
+    task: &str,
+    display: Option<String>,
+    files: Vec<String>,
+    chat_path: &Path,
+    runtime: &Path,
+) -> Result<RunOutcome, String> {
     crate::ensure_runtime(runtime)?;
     let task = task.trim();
     if task.is_empty() {
@@ -508,6 +520,8 @@ pub fn run_task(
     }
     let row = ChatRow {
         task: task.to_string(),
+        display,
+        files,
         answer,
         verdict: verdict.clone(),
         seconds,
