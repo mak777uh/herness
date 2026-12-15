@@ -13,6 +13,7 @@ pub mod attach;
 pub mod board;
 pub mod bridge;
 pub mod cells;
+pub mod composer;
 pub mod live;
 pub mod metrics;
 pub mod human;

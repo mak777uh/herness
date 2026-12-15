@@ -1,0 +1,132 @@
+//! D-75: компактный центрированный композер (как в DeepSeek Harness и других харнессах).
+//! Геометрия и клавиатура вынесены в чистые функции — тестируются без GUI/комнаты.
+//!
+//! - ширина: max 760 px (диапазон 720–820), центрирован по ленте (chat area = окно − сайдбар),
+//!   поля по краям ленты ≥24 px; на узком окне — адаптивно (12 px, минимум 180 px);
+//! - ввод: 1 строка минимум, auto-grow до 6 строк (~130 px), дальше внутренний скролл;
+//! - Enter — отправить, Shift+Enter — перенос; кнопка «Отправить» 32–36 px.
+
+/// Максимальная ширина контейнера композера (D-75: ~720–820 px).
+pub const MAX_WIDTH: f32 = 760.0;
+/// Поле по краям ленты на обычном окне.
+pub const SIDE_MARGIN: f32 = 24.0;
+/// Поле на узком окне (адаптивно).
+pub const NARROW_SIDE: f32 = 12.0;
+/// Внутренний горизонтальный отступ нижней панели (совпадает с app.rs).
+pub const PANEL_MARGIN_X: f32 = 14.0;
+/// Минимум/максимум строк ввода.
+pub const INPUT_MIN_ROWS: usize = 1;
+pub const INPUT_MAX_ROWS: usize = 6;
+/// Высота строки ввода (px) и максимальная высота поля (6 строк + внутренние поля).
+pub const INPUT_ROW_HEIGHT: f32 = 20.0;
+pub const INPUT_MAX_HEIGHT: f32 = INPUT_ROW_HEIGHT * INPUT_MAX_ROWS as f32 + 10.0;
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Layout {
+    /// Ширина контейнера композера (px).
+    pub width: f32,
+    /// Отступ слева от внутренней области нижней панели (px).
+    pub left: f32,
+    /// Фактическое поле между контейнером и краем ленты (px).
+    pub side: f32,
+}
+
+/// Геометрия композера: центрирование по ленте (окно − сайдбар), max-width 760, поля ≥24 px.
+/// `content_avail` — `ui.available_width()` внутри нижней панели (без её полей).
+pub fn layout(content_avail: f32, sidebar_w: f32) -> Layout {
+    let window_w = content_avail + PANEL_MARGIN_X * 2.0;
+    let chat_w = (window_w - sidebar_w).max(180.0);
+    let side = if chat_w < 420.0 { NARROW_SIDE } else { SIDE_MARGIN };
+    let width = (chat_w - side * 2.0)
+        .clamp(180.0, MAX_WIDTH)
+        .min(content_avail.max(180.0));
+    // Центр ленты в координатах содержимого нижней панели: левый край сайдбара + половина ленты.
+    let chat_center = sidebar_w + (window_w - sidebar_w) / 2.0 - PANEL_MARGIN_X;
+    let max_left = (content_avail - width).max(0.0);
+    let left = (chat_center - width / 2.0).clamp(0.0, max_left);
+    Layout { width, left, side }
+}
+
+/// Сколько строк показать минимум (подсказка для TextEdit; фактический рост — по контенту
+/// через ScrollArea с max_height = INPUT_MAX_HEIGHT).
+pub fn desired_rows(text: &str) -> usize {
+    let lines = text.lines().count().max(1);
+    lines.clamp(INPUT_MIN_ROWS, INPUT_MAX_ROWS)
+}
+
+/// Enter без Shift — отправить; Shift+Enter — перенос строки.
+pub fn should_send_on_enter(enter_pressed: bool, shift: bool) -> bool {
+    enter_pressed && !shift
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn width_is_compact_and_centered_in_chat_area() {
+        // 1280px окно, сайдбар 250, нижняя панель с полями 14: content_avail = 1252.
+        let l = layout(1252.0, 250.0);
+        assert_eq!(l.width, 760.0, "не растягивается на 1280");
+        assert!(l.side >= 24.0, "поля ≥24 px");
+        let window_w = 1280.0;
+        let chat_left = 250.0;
+        let chat_right = window_w;
+        let container_left = l.left + PANEL_MARGIN_X;
+        let container_right = container_left + l.width;
+        let chat_center = (chat_left + chat_right) / 2.0;
+        assert!(
+            ((container_left + container_right) / 2.0 - chat_center).abs() <= 1.0,
+            "центр композера совпадает с центром ленты"
+        );
+        assert!(container_left >= chat_left + 24.0, "слева ≥24 px от ленты");
+        assert!(container_right <= chat_right - 24.0, "справа ≥24 px от ленты");
+        // 1536px: та же компактная ширина, не растягивается.
+        let l2 = layout(1508.0, 250.0);
+        assert_eq!(l2.width, 760.0);
+        assert!(l2.side >= 24.0);
+    }
+
+    #[test]
+    fn narrow_window_adaptive_margins() {
+        // 800px окно: лента 550 → 550-48 = 502.
+        let l = layout(772.0, 250.0);
+        assert_eq!(l.width, 502.0);
+        assert!(l.left >= 0.0);
+        assert!(l.left + l.width <= 772.0);
+        // Очень узкое окно: поля 12, ширина меньше, ничего не выходит за пределы.
+        let l2 = layout(420.0, 250.0);
+        assert!(l2.side == NARROW_SIDE);
+        assert!(l2.width <= 420.0);
+        assert!(l2.left >= 0.0 && l2.left + l2.width <= 420.0 + 0.5);
+    }
+
+    #[test]
+    fn width_never_exceeds_max_or_available() {
+        for avail in [300.0_f32, 500.0, 900.0, 1252.0, 1600.0] {
+            let l = layout(avail, 250.0);
+            assert!(l.width <= MAX_WIDTH + 0.01);
+            assert!(l.width <= avail + 0.01, "не шире доступного {avail}");
+            assert!(l.left >= 0.0);
+        }
+    }
+
+    #[test]
+    fn input_rows_and_height_are_bounded() {
+        assert_eq!(desired_rows(""), 1);
+        assert_eq!(desired_rows("одна строка"), 1);
+        assert_eq!(desired_rows("a\nb\nc"), 3);
+        assert_eq!(desired_rows(&"x\n".repeat(20)), INPUT_MAX_ROWS);
+        assert_eq!(INPUT_MAX_ROWS, 6);
+        assert!(INPUT_MAX_HEIGHT >= 6.0 * INPUT_ROW_HEIGHT);
+        assert!(INPUT_MAX_HEIGHT <= 6.0 * INPUT_ROW_HEIGHT + 16.0, "дальше — внутренний скролл");
+    }
+
+    #[test]
+    fn enter_sends_and_shift_enter_is_newline() {
+        assert!(should_send_on_enter(true, false));
+        assert!(!should_send_on_enter(true, true), "Shift+Enter — перенос строки");
+        assert!(!should_send_on_enter(false, false));
+        assert!(!should_send_on_enter(false, true));
+    }
+}

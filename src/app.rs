@@ -342,6 +342,21 @@ impl HerenessApp {
             goal_input: String::new(),
             schedule_edit_id: None,
         };
+        // D-75: demo-текст в композере для скриншотов (без комнаты/без /ask).
+        if let Ok(value) = std::env::var("HERNESS_UI_DEMO_INPUT") {
+            let text = if value == "long" {
+                (1..=8)
+                    .map(|i| format!("Строка {i}: длинный текст для проверки auto-grow и внутреннего скролла композера — {i}."))
+                    .collect::<Vec<_>>()
+                    .join("\n")
+            } else {
+                value
+            };
+            let idx = app.selected;
+            if let Some(cell) = app.cells.get_mut(idx) {
+                cell.input = text;
+            }
+        }
         if demo_error {
             let idx = app.selected;
             if let Some(cell) = app.cells.get_mut(idx) {
@@ -2377,6 +2392,7 @@ impl eframe::App for HerenessApp {
                     .stroke(Stroke::new(1.0, LINE)),
             )
             .show(ui, |ui| {
+                let show_stats = ui.available_width() >= 1150.0;
                 ui.horizontal(|ui| {
                     for (index, (name, status)) in cells_snapshot.iter().enumerate() {
                         let selected = index == self.selected;
@@ -2403,7 +2419,8 @@ impl eframe::App for HerenessApp {
                     {
                         create = true;
                     }
-                    // статистика активной сессии + модель/effort
+                    // статистика активной сессии + модель/effort (на узком окне скрыта — D-77)
+                    if show_stats {
                     let (runs, secs, pass, fail, other, tok) = self
                         .cells
                         .get(self.selected)
@@ -2445,6 +2462,7 @@ impl eframe::App for HerenessApp {
                                 .size(10.0),
                         );
                     });
+                    }
                     if create {
                         create_cell = true;
                     }
@@ -3090,20 +3108,24 @@ impl HerenessApp {
     }
 
     fn header_ui(&mut self, ui: &mut egui::Ui) {
+        // D-77: на узком окне не показываем модель/effort — иначе шапка наезжает на кнопки.
+        let wide = ui.available_width() >= 1080.0;
         ui.horizontal(|ui| {
             ui.label(RichText::new("herness — комната").size(17.0).strong().color(TEXT));
-            ui.add_space(6.0);
-            ui.label(RichText::new("·").color(DIM));
-            ui.add_space(4.0);
-            ui.label(RichText::new(bridge::BRIDGE_MODEL_LINE).size(13.0).color(DIM));
-            ui.label(
-                RichText::new(format!(
-                    "· effort {}",
-                    self.store.state.settings.reasoning_effort
-                ))
-                .size(11.0)
-                .color(DIM),
-            );
+            if wide {
+                ui.add_space(6.0);
+                ui.label(RichText::new("·").color(DIM));
+                ui.add_space(4.0);
+                ui.label(RichText::new(bridge::BRIDGE_MODEL_LINE).size(13.0).color(DIM));
+                ui.label(
+                    RichText::new(format!(
+                        "· effort {}",
+                        self.store.state.settings.reasoning_effort
+                    ))
+                    .size(11.0)
+                    .color(DIM),
+                );
+            }
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 let room_hhmm = self
                     .room_checked_at
@@ -3113,7 +3135,7 @@ impl HerenessApp {
                 let (room_color, room_text) = match &self.room {
                     Some(check) if check.ok => (
                         OK,
-                        if room_hhmm.is_empty() {
+                        if room_hhmm.is_empty() || !wide {
                             "ok".to_string()
                         } else {
                             format!("ok (проверено {room_hhmm})")
@@ -3470,111 +3492,133 @@ impl HerenessApp {
         let mut send_clicked = false;
         let mut enter_send = false;
         let mut remove_att: Option<usize> = None;
+        let mut plus_clicked = false;
+        let mut plus_rect: Option<egui::Rect> = None;
+        let mut can_send_now = false;
 
-        let cell = &mut self.cells[selected];
-        // вложения: чипы
-        if !cell.attachments.is_empty() {
-            ui.horizontal_wrapped(|ui| {
-                ui.label(RichText::new("Вложения:").color(DIM).size(11.0));
-                for (idx, att) in cell.attachments.iter().enumerate() {
-                    let color = match att.kind {
-                        cells::AttachmentKind::Text => TEXT,
-                        cells::AttachmentKind::Image => WARN,
-                    };
-                    Frame::new()
-                        .fill(PANEL_HI)
-                        .stroke(Stroke::new(1.0, LINE))
-                        .corner_radius(CornerRadius::same(8))
-                        .inner_margin(Margin::symmetric(7, 2))
-                        .show(ui, |ui| {
-                            ui.horizontal(|ui| {
-                                ui.label(RichText::new(att.label()).color(color).size(11.0));
-                                if small_btn(ui, "×").clicked() {
-                                    remove_att = Some(idx);
-                                }
-                            });
-                        });
-                }
-            });
-            ui.add_space(3.0);
-        }
-        let input_id = egui::Id::new(("herness-input", cell.id.clone()));
-        if self.request_focus {
-            ui.memory_mut(|m| m.request_focus(input_id));
-            self.request_focus = false;
-        }
-        let focused = ui.memory(|m| m.has_focus(input_id));
-        if input_enabled && focused {
-            let pressed = ui.input(|i| i.key_pressed(Key::Enter) && !i.modifiers.shift);
-            if pressed {
-                enter_send = true;
-                ui.input_mut(|i| {
-                    i.consume_key(egui::Modifiers::NONE, Key::Enter);
-                });
-            }
-        }
-        Frame::new()
-            .fill(BG)
-            .stroke(Stroke::new(
-                if focused { 2.0 } else { 1.0 },
-                if focused { theme::FOCUS } else { LINE },
-            ))
-            .corner_radius(CornerRadius::same(10))
-            .inner_margin(Margin::symmetric(6, 6))
-            .show(ui, |ui| {
-                ui.add_enabled(
-                    input_enabled,
-                    TextEdit::multiline(&mut cell.input)
-                        .id(input_id)
-                        .frame(Frame::new())
-                        .hint_text(
-                            "Задача или команда (/help, /new, /goal <цель>, /timer 5m <задача>). Enter — отправить, Shift+Enter — перенос.",
-                        )
-                        .desired_rows(2)
-                        .desired_width(f32::INFINITY),
-                );
-            });
-        if let Some(idx) = remove_att {
-            if idx < cell.attachments.len() {
-                cell.attachments.remove(idx);
-            }
-        }
-        ui.add_space(4.0);
-        let can_send = input_enabled && (!cell.input.trim().is_empty() || !cell.attachments.is_empty());
-        let buttons_enabled = blocked_reason.is_none();
+        // D-75: компактный центрированный композер — max-width 760 px, центр по ленте,
+        // поля ≥24 px (узкое окно — 12 px), не на всю ширину 1280/1536.
+        let layout = herness_ui::composer::layout(ui.available_width(), theme::SIDEBAR_W);
+        let cell_id = self.cells[selected].id.clone();
+        let input_id = egui::Id::new(("herness-input", cell_id.clone()));
+
         ui.horizontal(|ui| {
-            let plus_resp = ui
-                .add_enabled(
-                    buttons_enabled,
-                    egui::Button::new(RichText::new("+").size(20.0))
-                        .min_size(egui::vec2(36.0, theme::TARGET_MIN)),
-                )
-                .on_hover_text("Меню: файлы, режимы (Goal/Continuous), команды, модель/усилие");
-            if plus_resp.clicked() {
-                self.plus_menu_open = !self.plus_menu_open;
-            }
-            self.plus_btn_rect = Some(plus_resp.rect);
-            ui.label(
-                RichText::new("«+»: файлы · режимы · команды · модель; или перетащите файлы в окно")
-                    .color(DIM)
-                    .size(10.5),
-            );
-            if let Some(reason) = &blocked_reason {
-                ui.add_space(8.0);
-                ui.label(RichText::new(reason).color(WARN).size(11.5));
-            }
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                if primary_btn(ui, "Отправить", can_send).clicked() {
-                    send_clicked = true;
+            ui.add_space(layout.left);
+            ui.vertical(|ui| {
+                ui.set_width(layout.width);
+                let cell = &mut self.cells[selected];
+                // Вложения: компактные чипы над вводом, внутри контейнера.
+                if !cell.attachments.is_empty() {
+                    ui.horizontal_wrapped(|ui| {
+                        for (idx, att) in cell.attachments.iter().enumerate() {
+                            let color = match att.kind {
+                                cells::AttachmentKind::Text => TEXT,
+                                cells::AttachmentKind::Image => WARN,
+                            };
+                            Frame::new()
+                                .fill(PANEL_HI)
+                                .stroke(Stroke::new(1.0, LINE))
+                                .corner_radius(CornerRadius::same(8))
+                                .inner_margin(Margin::symmetric(7, 2))
+                                .show(ui, |ui| {
+                                    ui.horizontal(|ui| {
+                                        ui.label(RichText::new(att.label()).color(color).size(11.0));
+                                        if small_btn(ui, "×").clicked() {
+                                            remove_att = Some(idx);
+                                        }
+                                    });
+                                });
+                        }
+                    });
+                    ui.add_space(3.0);
                 }
-                if let Some(name) = &running_name {
-                    ui.add_space(6.0);
-                    ui.spinner();
-                    ui.label(RichText::new(format!("думаю… ({name})")).color(DIM).italics().size(11.5));
+                if self.request_focus {
+                    ui.memory_mut(|m| m.request_focus(input_id));
+                    self.request_focus = false;
+                }
+                let focused = ui.memory(|m| m.has_focus(input_id));
+                // Enter — отправить, Shift+Enter — перенос строки (D-75).
+                if input_enabled && focused {
+                    let pressed = ui.input(|i| i.key_pressed(Key::Enter));
+                    let shift = ui.input(|i| i.modifiers.shift);
+                    if herness_ui::composer::should_send_on_enter(pressed, shift) {
+                        enter_send = true;
+                        ui.input_mut(|i| {
+                            i.consume_key(egui::Modifiers::NONE, Key::Enter);
+                        });
+                    }
+                }
+                // Поле ввода: 1 строка, auto-grow до 6 строк (~130 px), дальше внутренний скролл.
+                // desired_rows = число явных строк (1..6) — гарантирует рост до 6 строк; переносы
+                // длинных строк и превышение лимита — внутренний скролл ScrollArea.
+                let input_rows = herness_ui::composer::desired_rows(&cell.input);
+                Frame::new()
+                    .fill(BG)
+                    .stroke(Stroke::new(
+                        if focused { 2.0 } else { 1.0 },
+                        if focused { theme::FOCUS } else { LINE },
+                    ))
+                    .corner_radius(CornerRadius::same(14))
+                    .inner_margin(Margin::symmetric(10, 6))
+                    .show(ui, |ui| {
+                        ScrollArea::vertical()
+                            .id_salt(("composer-scroll", cell_id.clone()))
+                            .max_height(herness_ui::composer::INPUT_MAX_HEIGHT)
+                            .auto_shrink([false, true])
+                            .show(ui, |ui| {
+                                ui.add_enabled(
+                                    input_enabled,
+                                    TextEdit::multiline(&mut cell.input)
+                                        .id(input_id)
+                                        .frame(Frame::new())
+                                        .hint_text("Напиши сообщение…")
+                                        .desired_rows(input_rows)
+                                        .desired_width(f32::INFINITY),
+                                );
+                            });
+                    });
+                if let Some(idx) = remove_att {
+                    if idx < cell.attachments.len() {
+                        cell.attachments.remove(idx);
+                    }
+                }
+                ui.add_space(4.0);
+                can_send_now =
+                    input_enabled && (!cell.input.trim().is_empty() || !cell.attachments.is_empty());
+                let buttons_enabled = blocked_reason.is_none();
+                ui.horizontal(|ui| {
+                    let plus_resp = ui
+                        .add_enabled(
+                            buttons_enabled,
+                            egui::Button::new(RichText::new("+").size(18.0))
+                                .min_size(egui::vec2(32.0, 32.0)),
+                        )
+                        .on_hover_text("Меню: файлы, режимы (Goal/Continuous), команды, модель/усилие");
+                    if plus_resp.clicked() {
+                        plus_clicked = true;
+                    }
+                    plus_rect = Some(plus_resp.rect);
+                    if layout.width >= 460.0 {
+                        ui.label(RichText::new("файлы · режимы · модель").color(DIM).size(10.0));
+                    }
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        if primary_btn(ui, "Отправить", can_send_now).clicked() {
+                            send_clicked = true;
+                        }
+                    });
+                });
+                if let Some(reason) = &blocked_reason {
+                    ui.label(RichText::new(reason).color(WARN).size(11.0));
                 }
             });
         });
-        if (send_clicked || enter_send) && can_send {
+        if plus_clicked {
+            self.plus_menu_open = !self.plus_menu_open;
+        }
+        if let Some(rect) = plus_rect {
+            self.plus_btn_rect = Some(rect);
+        }
+        if (send_clicked || enter_send) && can_send_now {
             self.send_selected();
         }
     }
