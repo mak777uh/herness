@@ -2545,7 +2545,7 @@ impl HerenessApp {
                     .map(|r| format!(" · остановлен: {r}"))
                     .unwrap_or_default()
             ))
-            .color(if cont_snapshot.enabled { OK } else { DIM })
+            .color(if cont_snapshot.enabled { DIM } else { DIM })
             .size(herness_ui::typography::px(13.0)),
         );
         let mut cont_rounds_ui = cont_snapshot
@@ -2758,7 +2758,7 @@ impl HerenessApp {
                     .map(|r| format!(" · остановлен: {r}"))
                     .unwrap_or_default()
             ))
-            .color(if cont_snapshot.enabled { OK } else { DIM })
+            .color(if cont_snapshot.enabled { DIM } else { DIM })
             .size(herness_ui::typography::px(13.0)),
         );
         let mut cont_rounds_ui = cont_snapshot
@@ -3229,7 +3229,7 @@ impl eframe::App for HerenessApp {
                             RichText::new(format!(
                                 "{cont_prefix}сессия: {runs} прогон(ов) · {secs:.0} с · проверено {pass} · не получилось {fail} · прочие {other} · ≈{tok} ток."
                             ))
-                            .color(if cont.enabled { OK } else { DIM })
+                            .color(if cont.enabled { DIM } else { DIM })
                             .size(herness_ui::typography::px(13.0)),
                         );
                         // D-94: метрики справа отделены вертикальной структурной линией.
@@ -3624,7 +3624,7 @@ impl HerenessApp {
                                             .map(|r| format!(" · {r}"))
                                             .unwrap_or_default()
                                     ))
-                                    .color(if g.status == "active" { OK } else { WARN })
+                                    .color(if g.status == "active" { DIM } else { WARN })
                                     .size(herness_ui::typography::px(13.0)),
                                 );
                                 ui.horizontal_wrapped(|ui| {
@@ -3710,7 +3710,7 @@ impl HerenessApp {
                                         .map(|r| format!(" · остановлен: {r}"))
                                         .unwrap_or_default()
                                 ))
-                                .color(if cont.enabled { OK } else { DIM })
+                                .color(if cont.enabled { DIM } else { DIM })
                                 .size(herness_ui::typography::px(13.0)),
                             );
                             // D-84: тот же лимит раундов рядом с Continuous — слайдер + число.
@@ -4054,21 +4054,8 @@ impl HerenessApp {
                     None if self.room_checking => (WARN, "проверяется…".to_string()),
                     None => (WARN, "неизвестно".to_string()),
                 };
-                // D-94: статусы — компактные чипы (tinted фон + тонкая рамка).
-                let (room_fill, room_stroke) = if room_color == OK {
-                    (theme::SUCCESS_TINT, theme::SUCCESS_BORDER)
-                } else if room_color == BAD {
-                    (theme::DANGER_TINT, theme::DANGER_BORDER)
-                } else {
-                    (theme::WARN_TINT, theme::WARN_BORDER)
-                };
-                status_chip(
-                    ui,
-                    &format!("комната: {room_text}"),
-                    room_color,
-                    room_fill,
-                    room_stroke,
-                );
+                // D-105: статус — нейтральный текст, цвет только у маленькой точки.
+                status_chip(ui, &format!("комната: {room_text}"), room_color);
                 ui.add_space(6.0);
                 let (bridge_color, bridge_text) = if self.bridge_ok {
                     (OK, "ok".to_string())
@@ -4077,20 +4064,7 @@ impl HerenessApp {
                 } else {
                     (BAD, "off".to_string())
                 };
-                let (bridge_fill, bridge_stroke) = if self.bridge_ok {
-                    (theme::SUCCESS_TINT, theme::SUCCESS_BORDER)
-                } else if !self.bridge_probed {
-                    (theme::WARN_TINT, theme::WARN_BORDER)
-                } else {
-                    (theme::DANGER_TINT, theme::DANGER_BORDER)
-                };
-                let resp = status_chip(
-                    ui,
-                    &format!("мост: {bridge_text}"),
-                    bridge_color,
-                    bridge_fill,
-                    bridge_stroke,
-                );
+                let resp = status_chip(ui, &format!("мост: {bridge_text}"), bridge_color);
                 if !self.bridge_ok && !self.bridge_note.is_empty() {
                     resp.on_hover_text(&self.bridge_note);
                 }
@@ -4254,13 +4228,18 @@ impl HerenessApp {
         let mut goal_action: Option<(&'static str, String)> = None;
         if let Some((sid, goal)) = &goal_info {
             Frame::new()
-                .fill(theme::SUCCESS_TINT)
-                .stroke(Stroke::new(1.0, theme::SUCCESS_BORDER))
+                .fill(theme::S1)
+                .stroke(Stroke::new(1.0, theme::BORDER))
                 .corner_radius(CornerRadius::same(10))
                 .inner_margin(Margin::symmetric(12, 8))
                 .show(ui, |ui| {
                     ui.horizontal_wrapped(|ui| {
-                        ui.label(RichText::new("Цель:").color(OK).strong().size(herness_ui::typography::px(14.0)));
+                        ui.label(
+                            RichText::new("●")
+                                .color(OK)
+                                .size(herness_ui::typography::px(8.0)),
+                        );
+                        ui.label(RichText::new("Цель:").color(DIM).strong().size(herness_ui::typography::px(14.0)));
                         ui.label(RichText::new(cells::truncate_title(&goal.text, 160)).color(TEXT).size(herness_ui::typography::px(14.0)));
                         ui.label(
                             RichText::new(format!(
@@ -4535,8 +4514,8 @@ impl HerenessApp {
                 Frame::new()
                     .fill(BG)
                     .stroke(Stroke::new(
-                        if focused { 2.0 } else { 1.0 },
-                        if focused { theme::FOCUS } else { LINE },
+                        1.0,
+                        if focused { theme::FOCUS_NEUTRAL } else { LINE },
                     ))
                     .corner_radius(CornerRadius::same(14))
                     .inner_margin(Margin::symmetric(10, 6))
@@ -4697,7 +4676,7 @@ fn render_live_run(ui: &mut egui::Ui, live: &stream::LiveRun, reduce_motion: boo
                         theme::VIOLET,
                     ),
                     stream::Phase::Writing => ("пишет…".to_string(), TEXT),
-                    stream::Phase::Done => ("готово".to_string(), OK),
+                    stream::Phase::Done => ("готово".to_string(), DIM),
                     stream::Phase::Waiting => ("думаю…".to_string(), TEXT),
                     stream::Phase::Unknown => ("выполняется…".to_string(), DIM),
                 };
@@ -5252,21 +5231,28 @@ fn zone_vline(ui: &egui::Ui, rect: egui::Rect, x: f32, color: Color32) {
         .vline(x, rect.y_range(), Stroke::new(1.0, color));
 }
 
-/// D-94: компактный статус-чип шапки (tinted фон + тонкая рамка).
-fn status_chip(
-    ui: &mut egui::Ui,
-    text: &str,
-    color: Color32,
-    fill: Color32,
-    stroke: Color32,
-) -> egui::Response {
+/// D-105: компактный статус-чип: нейтральный текст + маленькая цветная точка.
+/// Большие строки/плашки не красим green/blue целиком.
+fn status_chip(ui: &mut egui::Ui, text: &str, dot_color: Color32) -> egui::Response {
     Frame::new()
-        .fill(fill)
-        .stroke(Stroke::new(1.0, stroke))
+        .fill(theme::S2)
+        .stroke(Stroke::new(1.0, theme::BORDER_SUBTLE))
         .corner_radius(CornerRadius::same(10))
         .inner_margin(Margin::symmetric(8, 3))
         .show(ui, |ui| {
-            ui.label(RichText::new(text).color(color).size(herness_ui::typography::px(13.0)));
+            ui.spacing_mut().item_spacing.x = 5.0;
+            ui.horizontal(|ui| {
+                ui.label(
+                    RichText::new("●")
+                        .color(dot_color)
+                        .size(herness_ui::typography::px(8.0)),
+                );
+                ui.label(
+                    RichText::new(text)
+                        .color(theme::TEXT2)
+                        .size(herness_ui::typography::px(13.0)),
+                );
+            });
         })
         .response
 }

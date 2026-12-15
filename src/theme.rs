@@ -1,8 +1,9 @@
 //! Дизайн-токены herness-ui (task-16/D-40; палитра v2 — task-39/D-58,
-//! DESIGN-SYSTEM.md §«Палитра v2»). В app.rs — только ссылки на токены, 0 hex-литералов.
-//! Основа — нейтральный графит (как DSH dark): primary почти белый, синий #7AAAFF — только
-//! ссылки/focus/info/выделение; success/warn/danger/violet — статусы. Контраст проверяется
-//! тестами (WCAG 2.1 relative luminance), пары — реально используемые в UI.
+//! D-105 — мягкие акценты). В app.rs — только ссылки на токены, 0 hex-литералов.
+//! Основа — нейтральный графит (как DSH dark): primary почти белый; синий — только
+//! небольшие ссылки/иконки/выделение активного элемента (не заливки и не рамка
+//! композера); success — только маленькие точки/галочки, не большие строки текста.
+//! Контраст проверяется тестами (WCAG 2.1 relative luminance).
 
 use eframe::egui::Color32;
 
@@ -26,10 +27,11 @@ pub const TEXT3: Color32 = Color32::from_rgb(0xad, 0xb2, 0xb8);
 pub const TEXT_CAPTION: Color32 = Color32::from_rgb(0x97, 0x9d, 0xa6);
 
 // --- Акценты ---
-/// Синий #7AAAFF — только ссылки, focus-ring, info, выделение (не заливки!).
-pub const ACCENT: Color32 = Color32::from_rgb(0x7a, 0xaa, 0xff);
-/// Hover синих ссылок/инфо (#9CC0FF).
-pub const ACCENT_LINK_HOVER: Color32 = Color32::from_rgb(0x9c, 0xc0, 0xff);
+/// Мягкий пыльно-синий #9BB1CC — только небольшие ссылки, иконки, выделение активного
+/// элемента и info. Не яркий #7AAAFF и не заливка больших поверхностей.
+pub const ACCENT: Color32 = Color32::from_rgb(0x9b, 0xb1, 0xcc);
+/// Hover синих ссылок/инфо (#B7C7D9).
+pub const ACCENT_LINK_HOVER: Color32 = Color32::from_rgb(0xb7, 0xc7, 0xd9);
 /// PRIMARY fill (главная кнопка/CTA): почти белый #F9FAFB; подпись ON_ACCENT #151517.
 pub const ACCENT_STRONG: Color32 = Color32::from_rgb(0xf9, 0xfa, 0xfb);
 /// Hover/pressed primary fill (#E9ECF2 / #DEE3EA), подпись та же тёмная.
@@ -37,15 +39,18 @@ pub const ACCENT_HOVER: Color32 = Color32::from_rgb(0xe9, 0xec, 0xf2);
 pub const ACCENT_PRESSED: Color32 = Color32::from_rgb(0xde, 0xe3, 0xea);
 /// Подпись на primary-кнопке (тёмная).
 pub const ON_ACCENT: Color32 = Color32::from_rgb(0x15, 0x15, 0x17);
-/// Focus-ring 2px (#7AAAFF).
-pub const FOCUS: Color32 = Color32::from_rgb(0x7a, 0xaa, 0xff);
-/// Выделение текста / информация: rgba(122,170,255,.14).
-pub const ACCENT_SELECTION: Color32 = Color32::from_rgba_unmultiplied_const(122, 170, 255, 36);
+/// Focus-ring небольших интерактивных элементов — тот же мягкий синий.
+pub const FOCUS: Color32 = Color32::from_rgb(0x9b, 0xb1, 0xcc);
+/// Нейтральная рамка сфокусированного композера: не синяя заливка/обводка целого поля.
+pub const FOCUS_NEUTRAL: Color32 = Color32::from_rgba_unmultiplied_const(255, 255, 255, 56);
+/// Выделение текста / информация: rgba(155,177,204,.14).
+pub const ACCENT_SELECTION: Color32 = Color32::from_rgba_unmultiplied_const(155, 177, 204, 36);
 
 // --- Статусы ---
-pub const SUCCESS: Color32 = Color32::from_rgb(0x4e, 0xd1, 0x7e);
+/// Мягкий шалфейный успех #8FB79A — маленькие точки/галочки, не большие строки.
+pub const SUCCESS: Color32 = Color32::from_rgb(0x8f, 0xb7, 0x9a);
 /// Заливка успеха (только с тёмной подписью/тинтом).
-pub const SUCCESS_FILL: Color32 = Color32::from_rgb(0x22, 0xc5, 0x5e);
+pub const SUCCESS_FILL: Color32 = Color32::from_rgb(0x7f, 0xa9, 0x8b);
 pub const WARN: Color32 = Color32::from_rgb(0xf7, 0xad, 0x31);
 pub const DANGER: Color32 = Color32::from_rgb(0xff, 0x8a, 0x8a);
 /// Заливка danger (#F25A5A) — только с тёмной подписью/тинтом.
@@ -56,9 +61,10 @@ pub const VIOLET: Color32 = Color32::from_rgb(0xb7, 0xa3, 0xff);
 // --- Семантика выбора/навигации (белая подложка, не синяя) ---
 pub const S1_HOVER: Color32 = Color32::from_rgb(0x35, 0x36, 0x38);
 pub const S1_ACTIVE: Color32 = Color32::from_rgb(0x3f, 0x40, 0x42);
-/// Активный nav/выбранный элемент: bg rgba(255,255,255,.08), текст #F9FAFB, underline #F9FAFB.
+/// Активный nav/выбранный элемент: bg rgba(255,255,255,.08), текст #F9FAFB;
+/// тонкое подчёркивание мягким синим (небольшой акцент, не заливка).
 pub const NAV_ACTIVE_BG: Color32 = Color32::from_rgba_unmultiplied_const(255, 255, 255, 20);
-pub const NAV_UNDERLINE: Color32 = Color32::from_rgb(0xf9, 0xfa, 0xfb);
+pub const NAV_UNDERLINE: Color32 = ACCENT;
 /// User-bubble — нейтральный S2 (#2C2C2E) + TEXT; border rgba(255,255,255,.08).
 pub const USER_BUBBLE: Color32 = Color32::from_rgb(0x2c, 0x2c, 0x2e);
 pub const USER_BUBBLE_BORDER: Color32 = Color32::from_rgba_unmultiplied_const(255, 255, 255, 20);
@@ -68,13 +74,13 @@ pub const DANGER_TINT: Color32 = Color32::from_rgba_unmultiplied_const(242, 90, 
 pub const DANGER_BORDER: Color32 = Color32::from_rgba_unmultiplied_const(255, 138, 138, 80);
 pub const WARN_TINT: Color32 = Color32::from_rgba_unmultiplied_const(247, 173, 49, 31);
 pub const WARN_BORDER: Color32 = Color32::from_rgba_unmultiplied_const(247, 173, 49, 80);
-/// info-tint rgba(122,170,255,.12) — только info-плашки/бейджи (не заливки-баннеры целиком).
-pub const INFO_TINT: Color32 = Color32::from_rgba_unmultiplied_const(122, 170, 255, 31);
-pub const INFO_BORDER: Color32 = Color32::from_rgba_unmultiplied_const(122, 170, 255, 89);
-pub const SUCCESS_TINT: Color32 = Color32::from_rgba_unmultiplied_const(78, 209, 126, 31);
-pub const SUCCESS_BORDER: Color32 = Color32::from_rgba_unmultiplied_const(78, 209, 126, 80);
+/// info-tint rgba(155,177,204,.12) — только небольшие info-плашки/бейджи.
+pub const INFO_TINT: Color32 = Color32::from_rgba_unmultiplied_const(155, 177, 204, 31);
+pub const INFO_BORDER: Color32 = Color32::from_rgba_unmultiplied_const(155, 177, 204, 89);
+pub const SUCCESS_TINT: Color32 = Color32::from_rgba_unmultiplied_const(143, 183, 154, 31);
+pub const SUCCESS_BORDER: Color32 = Color32::from_rgba_unmultiplied_const(143, 183, 154, 80);
 pub const VIOLET_TINT: Color32 = Color32::from_rgba_unmultiplied_const(183, 163, 255, 31);
-pub const BADGE_SUCCESS_BG: Color32 = Color32::from_rgba_unmultiplied_const(78, 209, 126, 51);
+pub const BADGE_SUCCESS_BG: Color32 = Color32::from_rgba_unmultiplied_const(143, 183, 154, 51);
 pub const BADGE_DANGER_BG: Color32 = Color32::from_rgba_unmultiplied_const(242, 90, 90, 51);
 pub const BADGE_WARN_BG: Color32 = Color32::from_rgba_unmultiplied_const(247, 173, 49, 51);
 pub const BADGE_VIOLET_BG: Color32 = Color32::from_rgba_unmultiplied_const(183, 163, 255, 51);
@@ -174,8 +180,8 @@ mod tests {
         assert!(contrast_ratio(TEXT, USER_BUBBLE) >= 7.0);
         assert_eq!(USER_BUBBLE, S2, "user-bubble = S2 #2C2C2E, не синий");
         assert_ne!(USER_BUBBLE, ACCENT_STRONG);
-        // активный nav — белая подложка/текст, не синий
-        assert_eq!(NAV_UNDERLINE, TEXT);
+        // активный nav — белая подложка/текст, но тонкое подчёркивание мягким синим (D-105)
+        assert_eq!(NAV_UNDERLINE, ACCENT);
     }
 
     #[test]
@@ -204,7 +210,10 @@ mod tests {
         ] {
             assert!(!old.contains(&c), "старый синий в токенах v2: {c:?}");
         }
-        assert_eq!(ACCENT, Color32::from_rgb(0x7a, 0xaa, 0xff));
+        assert_eq!(ACCENT, Color32::from_rgb(0x9b, 0xb1, 0xcc));
+        assert_eq!(FOCUS, ACCENT, "focus-ring — мягкий синий");
+        assert_ne!(FOCUS_NEUTRAL, ACCENT, "рамка композера — нейтральная, не синяя");
+        assert_eq!(SUCCESS, Color32::from_rgb(0x8f, 0xb7, 0x9a));
         assert_eq!(ACCENT_STRONG, TEXT);
         assert_eq!(ON_ACCENT, Color32::from_rgb(0x15, 0x15, 0x17));
     }
