@@ -376,6 +376,9 @@ pub struct HttpBridge {
     pub usage: Option<Usage>,
     /// wall_ms последнего успешного вызова (запрос→ответ через мост; без стрима).
     pub wall_ms: Option<u64>,
+    /// BUG-016/D-54: был транспортный повтор — расход потерянного вызова неизвестен,
+    /// поэтому last_usage() честно возвращает None (unknown-cost, а не 0).
+    retried: bool,
 }
 
 /// Стабильный ключ кэша префикса: env HS_PROMPT_CACHE_KEY или константа herness-loop-v1.
@@ -409,6 +412,7 @@ impl HttpBridge {
             system: DEFAULT_SYSTEM.to_string(),
             usage: None,
             wall_ms: None,
+            retried: false,
         }
     }
 
@@ -582,7 +586,11 @@ impl HttpBridge {
 
 impl ModelLink for HttpBridge {
     fn last_usage(&self) -> Option<Usage> {
-        self.usage
+        if self.retried {
+            None
+        } else {
+            self.usage
+        }
     }
 
     fn last_model(&self) -> Option<String> {
@@ -590,12 +598,39 @@ impl ModelLink for HttpBridge {
     }
 
     fn complete(&mut self, prompt: &str) -> Reply {
-        match self.call(prompt) {
-            Ok(text) => Reply::Text(text),
-            Err(error) if error.starts_with("обрезано") => Reply::Truncated(error),
-            Err(error) => Reply::Error(error),
+        // BUG-016: обрыв моста (Connection reset/EOF при рестарте GUI/моста) — не приговор:
+        // до 2 повторов с паузой; таймаут ответа модели и ошибки провайдера не повторяются.
+        // Потерянный вызов мог быть оплачен, поэтому после повтора расход unknown (None).
+        let mut last_error = String::new();
+        for attempt in 0..3 {
+            match self.call(prompt) {
+                Ok(text) => return Reply::Text(text),
+                Err(error) if error.starts_with("обрезано") => return Reply::Truncated(error),
+                Err(error) if attempt < 2 && transport_retryable(&error) => {
+                    self.retried = true;
+                    self.usage = None;
+                    last_error = error;
+                    std::thread::sleep(Duration::from_millis(if attempt == 0 { 500 } else { 1500 }));
+                }
+                Err(error) => return Reply::Error(error),
+            }
         }
+        Reply::Error(last_error)
     }
+}
+
+/// Транспортные сбои, которые лечатся повтором; таймаут ответа модели и ошибки
+/// провайдера/политики сюда не входят.
+fn transport_retryable(error: &str) -> bool {
+    if error.contains("read timeout") {
+        return false;
+    }
+    error.starts_with("ответ не прочитан")
+        || error.starts_with("мост недоступен")
+        || error.starts_with("запрос не отправлен")
+        || error.starts_with("неполные response заголовки")
+        || error.starts_with("response body короче Content-Length")
+        || error.starts_with("write half-close не выполнен")
 }
 
 struct HttpResponse {
@@ -1438,6 +1473,28 @@ mod tests {
             "{\"usage\":{\"prompt_tokens\":1,\"completion_tokens\":2}}",
         );
         assert_eq!(parse_usage(&without_allowance).unwrap().allowance, None);
+    }
+
+    #[test]
+    fn complete_retries_transport_drop_and_marks_usage_unknown() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let handle = thread::spawn(move || {
+            let (mut first, _) = listener.accept().unwrap();
+            let _ = read_request(&mut first);
+            drop(first); // обрыв без ответа (как при рестарте моста)
+            let (mut second, _) = listener.accept().unwrap();
+            let _ = read_request(&mut second);
+            let body = "{\"choices\":[{\"message\":{\"content\":\"после повтора\"}}]}";
+            second
+                .write_all(canonical_response("200 OK", body).as_bytes())
+                .unwrap();
+        });
+        let mut link = HttpBridge::new("127.0.0.1", port, "local-tk", "deepseek-test");
+        link.timeout = Duration::from_secs(2);
+        assert_eq!(link.complete("p"), Reply::Text("после повтора".to_string()));
+        assert!(link.last_usage().is_none(), "после транспортного повтора расход unknown, не 0");
+        handle.join().unwrap();
     }
 
     #[test]
