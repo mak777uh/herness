@@ -2002,6 +2002,8 @@ impl HerenessApp {
             }
         });
         ui.add_space(3.0);
+        ui.separator();
+        ui.add_space(4.0);
 
         let cell_names: Vec<(String, String)> = self
             .cells
@@ -2030,6 +2032,9 @@ impl HerenessApp {
             self.reduce_motion,
             animate_ok,
         );
+        ui.add_space(4.0);
+        ui.separator();
+        ui.add_space(2.0);
         board_group_ui(
             ui,
             "Ожидают",
@@ -2042,6 +2047,9 @@ impl HerenessApp {
             self.reduce_motion,
             animate_ok,
         );
+        ui.add_space(4.0);
+        ui.separator();
+        ui.add_space(2.0);
         board_group_ui(
             ui,
             "Выполнено",
@@ -2210,12 +2218,6 @@ impl HerenessApp {
                 self.board_clear_all_confirm = Some(tasks.len());
             }
         }
-        ui.label(
-            RichText::new("Доска общая для всех ячеек и владельца. Взять задачу может только одна ячейка (claim); ответ прогона → «Выполнено» с вердиктом.")
-                .color(DIM)
-                .size(10.0),
-        );
-
         // применить действия
         for action in actions {
             match action {
@@ -2295,6 +2297,7 @@ impl HerenessApp {
                 }
             });
         });
+        ui.separator();
         ui.separator();
         ui.label(RichText::new("Continuous (не спать) — лимиты").color(DIM).size(11.5));
         let cont_snapshot = self.store.state.continuous.clone();
@@ -2675,6 +2678,7 @@ impl HerenessApp {
             });
         });
         ui.separator();
+        ui.separator();
         let now = schedule::now_secs();
         let mut toggle: Option<(String, bool)> = None;
         let mut delete: Option<String> = None;
@@ -2878,16 +2882,16 @@ impl eframe::App for HerenessApp {
         }
 
         // шапка
-        egui::Panel::top("header")
+        let header_panel = egui::Panel::top("header")
             .frame(
                 Frame::new()
                     .fill(PANEL)
-                    .inner_margin(Margin::symmetric(14, 10))
-                    .stroke(Stroke::new(1.0, LINE)),
+                    .inner_margin(Margin::symmetric(14, 9)),
             )
             .show(ui, |ui| {
                 self.header_ui(ui);
             });
+        zone_hline(ui, header_panel.response.rect, header_panel.response.rect.bottom() - 0.5, theme::BORDER_STRONG);
 
         // вкладки ячеек
         let cells_snapshot: Vec<(String, CellStatus)> = self
@@ -2897,30 +2901,39 @@ impl eframe::App for HerenessApp {
             .collect();
         let mut switch_to: Option<usize> = None;
         let mut create_cell = false;
-        egui::Panel::top("tabs")
+        let tabs_panel = egui::Panel::top("tabs")
             .frame(
                 Frame::new()
-                    .fill(PANEL)
-                    .inner_margin(Margin::symmetric(12, 5))
-                    .stroke(Stroke::new(1.0, LINE)),
+                    .fill(theme::S2)
+                    .inner_margin(Margin::symmetric(12, 6)),
             )
             .show(ui, |ui| {
                 let show_stats = ui.available_width() >= 1150.0;
                 ui.horizontal(|ui| {
-                    for (index, (name, status)) in cells_snapshot.iter().enumerate() {
-                        let selected = index == self.selected;
-                        let color = status_color(*status);
-                        let label = RichText::new(format!("● {name}"))
-                            .color(if selected { TEXT } else { color })
-                            .size(13.0);
-                        let resp = nav_selectable(ui, selected, label)
-                            .on_hover_text(format!("{name} — {}", status.label()));
-                        if resp.clicked() {
-                            switch_to = Some(index);
-                        }
-                    }
+                    // D-94: вкладки ячеек — единый сегмент с pill/underline активной.
+                    Frame::new()
+                        .fill(PANEL_HI)
+                        .stroke(Stroke::new(1.0, theme::BORDER_SUBTLE))
+                        .corner_radius(CornerRadius::same(8))
+                        .inner_margin(Margin::symmetric(4, 2))
+                        .show(ui, |ui| {
+                            ui.horizontal(|ui| {
+                                for (index, (name, status)) in cells_snapshot.iter().enumerate() {
+                                    let selected = index == self.selected;
+                                    let color = status_color(*status);
+                                    let label = RichText::new(format!("● {name}"))
+                                        .color(if selected { TEXT } else { color })
+                                        .size(13.0);
+                                    let resp = nav_selectable(ui, selected, label)
+                                        .on_hover_text(format!("{name} — {}", status.label()));
+                                    if resp.clicked() {
+                                        switch_to = Some(index);
+                                    }
+                                }
+                            });
+                        });
+                    ui.add_space(8.0);
                     let mut create = false;
-                    ui.separator();
                     if ui
                         .button("+ новая ячейка (сабагент)")
                         .on_hover_text(
@@ -2965,6 +2978,8 @@ impl eframe::App for HerenessApp {
                             .color(if cont.enabled { OK } else { DIM })
                             .size(10.5),
                         );
+                        // D-94: метрики справа отделены вертикальной структурной линией.
+                        ui.separator();
                     });
                     }
                     if create {
@@ -2972,6 +2987,7 @@ impl eframe::App for HerenessApp {
                     }
                 });
             });
+        zone_hline(ui, tabs_panel.response.rect, tabs_panel.response.rect.bottom() - 0.5, theme::BORDER);
         if let Some(index) = switch_to {
             self.select_cell(index);
         }
@@ -2980,16 +2996,16 @@ impl eframe::App for HerenessApp {
         }
 
         // композер
-        egui::Panel::bottom("composer")
+        let composer_panel = egui::Panel::bottom("composer")
             .frame(
                 Frame::new()
                     .fill(PANEL)
-                    .inner_margin(Margin::symmetric(14, 8))
-                    .stroke(Stroke::new(1.0, LINE)),
+                    .inner_margin(Margin::symmetric(14, 8)),
             )
             .show(ui, |ui| {
                 self.composer_ui(ui);
             });
+        zone_hline(ui, composer_panel.response.rect, composer_panel.response.rect.top() + 0.5, theme::BORDER_STRONG);
 
         // сайдбар: ячейки, сессии, история, статистика
         let cells_snapshot2: Vec<(usize, String, String, CellStatus, usize)> = self
@@ -3043,24 +3059,54 @@ impl eframe::App for HerenessApp {
         let mut sidebar_fill: Option<String> = None;
         let mut session_switch: Option<String> = None;
         let mut session_new = false;
-        egui::Panel::left("sidebar")
+        let sidebar_panel = egui::Panel::left("sidebar")
             .resizable(false)
             .exact_size(theme::SIDEBAR_W)
             .frame(
                 Frame::new()
                     .fill(PANEL)
-                    .inner_margin(Margin::symmetric(12, 10))
-                    .stroke(Stroke::new(1.0, LINE)),
+                    .inner_margin(Margin::symmetric(12, 10)),
             )
             .show(ui, |ui| {
+                // D-94: футер-подсказка доски — фиксированная нижняя зона, отдельная от прокрутки.
+                let footer_h = if self.sidebar_tab == SidebarTab::Tasks { 64.0 } else { 0.0 };
+                let content_h = (ui.available_height() - footer_h).max(120.0);
                 ScrollArea::vertical()
                     .id_salt("sidebar-scroll")
+                    .max_height(content_h)
                     .auto_shrink([false, false])
                     .show(ui, |ui| {
-                        ui.horizontal(|ui| {
-                            ui.selectable_value(&mut self.sidebar_tab, SidebarTab::Tasks, RichText::new("Задачи").size(12.0).strong());
-                            ui.selectable_value(&mut self.sidebar_tab, SidebarTab::History, RichText::new("История").size(12.0));
-                        });
+                        // D-94: сегментированный переключатель «Задачи / История» — своя полоса.
+                        Frame::new()
+                            .fill(PANEL_HI)
+                            .stroke(Stroke::new(1.0, theme::BORDER_SUBTLE))
+                            .corner_radius(CornerRadius::same(8))
+                            .inner_margin(Margin::symmetric(4, 2))
+                            .show(ui, |ui| {
+                                ui.horizontal(|ui| {
+                                    let tasks_selected = self.sidebar_tab == SidebarTab::Tasks;
+                                    if nav_selectable(
+                                        ui,
+                                        tasks_selected,
+                                        RichText::new("Задачи").size(12.0).strong(),
+                                    )
+                                    .clicked()
+                                    {
+                                        self.sidebar_tab = SidebarTab::Tasks;
+                                    }
+                                    if nav_selectable(
+                                        ui,
+                                        !tasks_selected,
+                                        RichText::new("История").size(12.0),
+                                    )
+                                    .clicked()
+                                    {
+                                        self.sidebar_tab = SidebarTab::History;
+                                    }
+                                });
+                            });
+                        ui.add_space(6.0);
+                        ui.separator();
                         ui.add_space(4.0);
                         if self.sidebar_tab == SidebarTab::Tasks {
                             self.board_ui(ui);
@@ -3143,6 +3189,8 @@ impl eframe::App for HerenessApp {
                             ui.separator();
                         }
                         ui.add_space(6.0);
+                        ui.separator();
+                        ui.add_space(4.0);
                         ui.label(
                             RichText::new(format!(
                                 "статистика сессии: {}/{} с · проверено {} · не получилось {} · ≈{} ток. (оценка)",
@@ -3153,7 +3201,18 @@ impl eframe::App for HerenessApp {
                         );
                         }
                     });
+                if self.sidebar_tab == SidebarTab::Tasks {
+                    ui.add_space(4.0);
+                    ui.separator();
+                    ui.add_space(4.0);
+                    ui.label(
+                        RichText::new("Доска общая для всех ячеек и владельца. Взять задачу может только одна ячейка (claim); ответ прогона → «Выполнено» с вердиктом.")
+                            .color(DIM)
+                            .size(10.0),
+                    );
+                }
             });
+        zone_vline(ui, sidebar_panel.response.rect, sidebar_panel.response.rect.right() - 0.5, theme::BORDER_STRONG);
         if let Some(index) = sidebar_switch {
             self.select_cell(index);
         }
@@ -3175,14 +3234,13 @@ impl eframe::App for HerenessApp {
 
         // правая панель (расписание/настройки)
         if let Some(panel) = self.right_panel {
-            egui::Panel::right("right-panel")
+            let right_panel = egui::Panel::right("right-panel")
                 .resizable(false)
                 .exact_size(330.0)
                 .frame(
                     Frame::new()
                         .fill(PANEL)
-                        .inner_margin(Margin::symmetric(12, 10))
-                        .stroke(Stroke::new(1.0, LINE)),
+                        .inner_margin(Margin::symmetric(12, 10)),
                 )
                 .show(ui, |ui| {
                     ScrollArea::vertical()
@@ -3194,12 +3252,28 @@ impl eframe::App for HerenessApp {
                             RightPanel::Usage => self.ui_usage_panel(ui),
                         });
                 });
+            zone_vline(ui, right_panel.response.rect, right_panel.response.rect.left() + 0.5, theme::BORDER_STRONG);
         }
 
         // центральная лента
         egui::CentralPanel::default()
             .frame(Frame::new().fill(BG).inner_margin(Margin::symmetric(16, 6)))
             .show(ui, |ui| {
+                // D-94: контекстная полоса сессии — отдельная поверхность с нижней границей,
+                // не смешивается с лентой/ошибками.
+                let context_panel = Frame::new()
+                    .fill(PANEL)
+                    .inner_margin(Margin::symmetric(16, 8))
+                    .show(ui, |ui| {
+                        self.session_context_ui(ui);
+                    });
+                zone_hline(
+                    ui,
+                    context_panel.response.rect,
+                    context_panel.response.rect.bottom() - 0.5,
+                    theme::BORDER_STRONG,
+                );
+                ui.add_space(4.0);
                 self.chat_ui(ui);
             });
     }
@@ -3495,6 +3569,7 @@ impl HerenessApp {
             });
         });
         ui.separator();
+        ui.separator();
         let rows = self.usage_rows.clone();
         let Some(last) = rows.last() else {
             ui.label(
@@ -3705,12 +3780,22 @@ impl HerenessApp {
                     None if self.room_checking => (WARN, "проверяется…".to_string()),
                     None => (WARN, "неизвестно".to_string()),
                 };
-                ui.label(
-                    RichText::new(format!("комната: {room_text}"))
-                        .color(room_color)
-                        .size(12.0),
+                // D-94: статусы — компактные чипы (tinted фон + тонкая рамка).
+                let (room_fill, room_stroke) = if room_color == OK {
+                    (theme::SUCCESS_TINT, theme::SUCCESS_BORDER)
+                } else if room_color == BAD {
+                    (theme::DANGER_TINT, theme::DANGER_BORDER)
+                } else {
+                    (theme::WARN_TINT, theme::WARN_BORDER)
+                };
+                status_chip(
+                    ui,
+                    &format!("комната: {room_text}"),
+                    room_color,
+                    room_fill,
+                    room_stroke,
                 );
-                ui.add_space(10.0);
+                ui.add_space(6.0);
                 let (bridge_color, bridge_text) = if self.bridge_ok {
                     (OK, "ok".to_string())
                 } else if !self.bridge_probed {
@@ -3718,28 +3803,34 @@ impl HerenessApp {
                 } else {
                     (BAD, "off".to_string())
                 };
-                let resp = ui.label(
-                    RichText::new(format!("мост: {bridge_text}"))
-                        .color(bridge_color)
-                        .size(12.0),
+                let (bridge_fill, bridge_stroke) = if self.bridge_ok {
+                    (theme::SUCCESS_TINT, theme::SUCCESS_BORDER)
+                } else if !self.bridge_probed {
+                    (theme::WARN_TINT, theme::WARN_BORDER)
+                } else {
+                    (theme::DANGER_TINT, theme::DANGER_BORDER)
+                };
+                let resp = status_chip(
+                    ui,
+                    &format!("мост: {bridge_text}"),
+                    bridge_color,
+                    bridge_fill,
+                    bridge_stroke,
                 );
                 if !self.bridge_ok && !self.bridge_note.is_empty() {
                     resp.on_hover_text(&self.bridge_note);
                 }
-                ui.add_space(10.0);
-                if nav_selectable(ui, self.right_panel == Some(RightPanel::Usage), RichText::new("Расход").size(12.0))
-                    .clicked()
-                {
+                ui.add_space(6.0);
+                // D-94: вертикальный разделитель между статусами и группой действий.
+                ui.separator();
+                ui.add_space(6.0);
+                if header_action_chip(ui, "Расход", self.right_panel == Some(RightPanel::Usage)).clicked() {
                     self.right_panel = if self.right_panel == Some(RightPanel::Usage) { None } else { Some(RightPanel::Usage) };
                 }
-                if nav_selectable(ui, self.right_panel == Some(RightPanel::Schedule), RichText::new("Расписание").size(12.0))
-                    .clicked()
-                {
+                if header_action_chip(ui, "Расписание", self.right_panel == Some(RightPanel::Schedule)).clicked() {
                     self.right_panel = if self.right_panel == Some(RightPanel::Schedule) { None } else { Some(RightPanel::Schedule) };
                 }
-                if nav_selectable(ui, self.right_panel == Some(RightPanel::Settings), RichText::new("Настройки").size(12.0))
-                    .clicked()
-                {
+                if header_action_chip(ui, "Настройки", self.right_panel == Some(RightPanel::Settings)).clicked() {
                     self.right_panel = if self.right_panel == Some(RightPanel::Settings) { None } else { Some(RightPanel::Settings) };
                 }
             });
@@ -3939,38 +4030,8 @@ impl HerenessApp {
         }
 
         let selected = self.selected;
-        // D-68: старые/тестовые записи (08.11, legacy-мусор) свёрнуты в «Архив» по умолчанию;
-        // файл history.jsonl не меняется. «Новая сессия» — чистый диалог без удаления.
-        let archive_count = self
-            .cells
-            .get(selected)
-            .map(|c| human::archive_count(&c.rows, self.history_keep_last))
-            .unwrap_or(0);
-        if archive_count > 0 {
-            let mut toggle_archive = false;
-            let mut new_session = false;
-            ui.horizontal_wrapped(|ui| {
-                ui.label(
-                    RichText::new(format!("Архив: {archive_count} старых записей"))
-                        .color(DIM)
-                        .size(11.0),
-                );
-                let label = if self.show_archive { "Скрыть архив" } else { "Показать архив" };
-                if small_btn(ui, label).clicked() {
-                    toggle_archive = true;
-                }
-                if small_btn(ui, "Новая сессия").clicked() {
-                    new_session = true;
-                }
-            });
-            ui.add_space(2.0);
-            if toggle_archive {
-                self.show_archive = !self.show_archive;
-            }
-            if new_session {
-                self.new_session();
-            }
-        }
+        // D-94: архив/новая сессия вынесены в отдельную контекстную полосу сессии
+        // (session_context_ui, CentralPanel), не смешиваются с лентой и карточками ошибок.
         let show_archive = self.show_archive;
         let history_keep_last = self.history_keep_last;
         // D-67: pending/live-карточка рендерится ВНУТРИ ленты (внизу, у stick_to_bottom), иначе
@@ -4045,6 +4106,46 @@ impl HerenessApp {
         }
         if recheck {
             self.start_recheck();
+        }
+    }
+
+    /// D-94: контекстная полоса сессии в основной области — своя поверхность (S1)
+    /// с нижней структурной границей: «Архив: N», показать/скрыть, «Новая сессия».
+    fn session_context_ui(&mut self, ui: &mut egui::Ui) {
+        // D-94: полоса занимает всю ширину основной области (не shrink-wrap по кнопкам).
+        ui.set_width(ui.available_width());
+        let selected = self.selected;
+        let archive_count = self
+            .cells
+            .get(selected)
+            .map(|c| human::archive_count(&c.rows, self.history_keep_last))
+            .unwrap_or(0);
+        let mut toggle_archive = false;
+        let mut new_session = false;
+        ui.horizontal_wrapped(|ui| {
+            ui.label(
+                RichText::new(format!("Архив: {archive_count} старых записей"))
+                    .color(if archive_count > 0 { TEXT } else { DIM })
+                    .size(11.5),
+            );
+            if archive_count > 0 {
+                let label = if self.show_archive { "Скрыть архив" } else { "Показать архив" };
+                if small_btn(ui, label).clicked() {
+                    toggle_archive = true;
+                }
+            }
+            ui.add_space(4.0);
+            ui.separator();
+            ui.add_space(4.0);
+            if small_btn(ui, "Новая сессия").clicked() {
+                new_session = true;
+            }
+        });
+        if toggle_archive {
+            self.show_archive = !self.show_archive;
+        }
+        if new_session {
+            self.new_session();
         }
     }
 
@@ -4833,6 +4934,58 @@ fn small_btn(ui: &mut egui::Ui, text: impl Into<egui::WidgetText>) -> egui::Resp
     ui.add(
         egui::Button::new(text).min_size(egui::vec2(theme::TARGET_MIN, theme::TARGET_MIN)),
     )
+}
+
+/// D-94: одна структурная граница зоны (без рамки вокруг всей панели).
+fn zone_hline(ui: &egui::Ui, rect: egui::Rect, y: f32, color: Color32) {
+    ui.painter()
+        .hline(rect.x_range(), y, Stroke::new(1.0, color));
+}
+
+fn zone_vline(ui: &egui::Ui, rect: egui::Rect, x: f32, color: Color32) {
+    ui.painter()
+        .vline(x, rect.y_range(), Stroke::new(1.0, color));
+}
+
+/// D-94: компактный статус-чип шапки (tinted фон + тонкая рамка).
+fn status_chip(
+    ui: &mut egui::Ui,
+    text: &str,
+    color: Color32,
+    fill: Color32,
+    stroke: Color32,
+) -> egui::Response {
+    Frame::new()
+        .fill(fill)
+        .stroke(Stroke::new(1.0, stroke))
+        .corner_radius(CornerRadius::same(10))
+        .inner_margin(Margin::symmetric(8, 3))
+        .show(ui, |ui| {
+            ui.label(RichText::new(text).color(color).size(11.5));
+        })
+        .response
+}
+
+/// D-94: компактный чип действия в шапке (активный — приподнят, без «синего»).
+fn header_action_chip(ui: &mut egui::Ui, text: &str, active: bool) -> egui::Response {
+    let fill = if active { theme::S3 } else { theme::S2 };
+    let border = if active { theme::BORDER_STRONG } else { theme::BORDER_SUBTLE };
+    Frame::new()
+        .fill(fill)
+        .stroke(Stroke::new(1.0, border))
+        .corner_radius(CornerRadius::same(10))
+        .inner_margin(Margin::symmetric(9, 4))
+        .show(ui, |ui| {
+            ui.add(
+                egui::Button::new(
+                    RichText::new(text)
+                        .color(if active { TEXT } else { DIM })
+                        .size(12.0),
+                )
+                .frame(false),
+            )
+        })
+        .inner
 }
 
 /// То же для цепочек `ui\n .small_btn_ui("…").on_hover_text(…)`.
