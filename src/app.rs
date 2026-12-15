@@ -305,8 +305,12 @@ impl HerenessApp {
                 let mut live = stream::LiveRun::default();
                 stream::apply_event(&mut live, &serde_json::json!({"type": "run_start", "id": "demo"}));
                 stream::apply_event(&mut live, &serde_json::json!({"type": "llm_start", "call": 1, "model": "deepseek-v4.1-flash"}));
-                stream::apply_event(&mut live, &serde_json::json!({"type": "ttft", "call": 1, "ttft_ms": 840}));
+                stream::apply_event(&mut live, &serde_json::json!({"type": "tool_call", "name": "read", "args": "/mnt/README.md"}));
+                stream::apply_event(&mut live, &serde_json::json!({"type": "tool_result", "name": "read", "ok": true}));
+                stream::apply_event(&mut live, &serde_json::json!({"type": "llm_start", "call": 2, "model": "deepseek-v4.1-flash"}));
+                stream::apply_event(&mut live, &serde_json::json!({"type": "ttft", "call": 2, "ttft_ms": 840}));
                 stream::apply_event(&mut live, &serde_json::json!({"type": "delta", "text": "Привет! Это демо живого текста."}));
+                stream::apply_event(&mut live, &serde_json::json!({"type": "tool_call", "name": "search", "args": "NOT-CLAIMED.md"}));
                 stream::apply_event(&mut live, &serde_json::json!({"type": "usage", "call": 1, "usage": {"input_tokens": 2259, "output_tokens": 83, "total_tokens": 2342, "cache_read_tokens": 256, "reasoning_tokens": 66, "estimated": false}}));
                 live.first_feedback_ms = Some(1150);
                 Some(live)
@@ -3488,7 +3492,7 @@ impl HerenessApp {
         if let Some(index) = switch_request {
             self.select_cell(index);
         }
-        if running_here && self.running_cell.is_none() {
+        if self.running_cell.is_none() {
             if let Some(task) = retry_task {
                 if let Some(cell) = self.cells.get_mut(selected) {
                     cell.last_error = None;
@@ -3676,14 +3680,35 @@ impl HerenessApp {
 
 /// Живой статус прогона (task-37, D-59): «думает… / инструмент: X / пишет…» + TTFT/LLM/usage
 /// + живой текст из дельт. Только токены палитры v2 (0 hex); спиннер primary #F9FAFB.
+/// D-81/task-56 (OPT-015): компактная строка трейса действий — только реальные события
+/// stream.jsonl (llm_start/tool_call/tool_result); без reasoning/секретов/raw-ошибок.
+fn action_row(ui: &mut egui::Ui, action: &stream::ActionEntry) {
+    let (mark, color) = match action.status {
+        stream::ActionStatus::Running => ("◌", WARN),
+        stream::ActionStatus::Done => ("✓", OK),
+        stream::ActionStatus::Failed => ("✕", BAD),
+    };
+    ui.horizontal_wrapped(|ui| {
+        ui.label(RichText::new(mark).color(color).size(10.5));
+        ui.label(RichText::new(action.label()).color(TEXT).size(11.0));
+        ui.label(
+            RichText::new(action.status.label())
+                .color(DIM)
+                .size(10.0),
+        );
+    });
+}
+
 fn render_live_run(ui: &mut egui::Ui, live: &stream::LiveRun, reduce_motion: bool, elapsed_s: Option<f64>) {
     ui.add_space(6.0);
+    let col_w = ui.available_width();
     Frame::new()
         .fill(PANEL)
         .stroke(Stroke::new(1.0, LINE))
         .corner_radius(CornerRadius::same(10))
         .inner_margin(Margin::symmetric(10, 8))
         .show(ui, |ui| {
+            ui.set_width((col_w - 20.0).max(120.0));
             ui.horizontal_wrapped(|ui| {
                 let minimized = ui.ctx().input(|i| i.viewport().minimized.unwrap_or(false));
                 let angle = if reduce_motion || minimized {
@@ -3765,6 +3790,18 @@ fn render_live_run(ui: &mut egui::Ui, live: &stream::LiveRun, reduce_motion: boo
                     }
                 }
             });
+            if !live.actions.is_empty() {
+                ui.add_space(4.0);
+                ui.label(
+                    RichText::new(format!("Действия ({})", live.actions.len()))
+                        .color(DIM)
+                        .strong()
+                        .size(10.5),
+                );
+                for action in &live.actions {
+                    action_row(ui, action);
+                }
+            }
             if !live.text.trim().is_empty() {
                 ui.add_space(4.0);
                 ui.add(
@@ -3802,7 +3839,9 @@ fn render_chat_feed(
     let mut switch_request: Option<usize> = None;
     let mut retry_requested = false;
     let mut retry_task: Option<String> = None;
-    let max_w = (ui.available_width() * 0.86).clamp(360.0, 820.0);
+    // D-81/task-56: та же центрированная колонка, что у композера (max 760, поля ≥24).
+    let feed_col = herness_ui::composer::feed_column(ui.available_width());
+    let max_w = feed_col.width;
     let archive_count = cell.rows.iter().filter(|r| human::is_archive_row(r)).count();
     let visible_count = if show_archive {
         cell.rows.len()
@@ -3810,6 +3849,10 @@ fn render_chat_feed(
         cell.rows.len().saturating_sub(archive_count)
     };
 
+    ui.horizontal(|ui| {
+        ui.add_space(feed_col.left);
+        ui.vertical(|ui| {
+            ui.set_width(max_w);
     ui.add_space(10.0);
     if visible_count == 0 && !cell.running && cell.last_error.is_none() {
         ui.vertical_centered(|ui| {
@@ -3860,7 +3903,7 @@ fn render_chat_feed(
             .corner_radius(CornerRadius::same(12))
             .inner_margin(Margin::symmetric(14, 10))
             .show(ui, |ui| {
-                ui.set_max_width(max_w);
+                ui.set_width((max_w - 28.0).max(120.0));
                 ui.label(RichText::new(human::human_error(err)).color(TEXT).size(13.0));
                 ui.horizontal(|ui| {
                     if small_btn(ui, "Повторить").clicked() {
@@ -3882,7 +3925,7 @@ fn render_chat_feed(
             .corner_radius(CornerRadius::same(12))
             .inner_margin(Margin::symmetric(14, 10))
             .show(ui, |ui| {
-                ui.set_max_width(max_w);
+                ui.set_width((max_w - 28.0).max(120.0));
                 ui.label(RichText::new(notice.clone()).color(TEXT).size(12.5));
             });
         ui.add_space(8.0);
@@ -3956,6 +3999,8 @@ fn render_chat_feed(
         render_live_run(ui, live, reduce_motion, elapsed_s);
     }
     ui.add_space(14.0);
+        });
+    });
     (switch_request, retry_requested, retry_task)
 }
 
@@ -4344,29 +4389,36 @@ fn primary_btn(ui: &mut egui::Ui, text: &str, enabled: bool) -> egui::Response {
     }
 }
 
+/// D-81/task-56: сообщения владельца — в той же центрированной колонке, что и ответы;
+/// роль различается лейблом/карточкой/фоном, не позицией.
 fn user_bubble(ui: &mut egui::Ui, row: &ChatRow, max_w: f32) {
     let text = row.display.as_deref().unwrap_or(&row.task);
-    ui.with_layout(Layout::right_to_left(Align::TOP), |ui| {
-        Frame::new()
-            .fill(theme::USER_BUBBLE)
-            .stroke(Stroke::new(1.0, theme::USER_BUBBLE_BORDER))
-            .corner_radius(CornerRadius::same(12))
-            .inner_margin(Margin::symmetric(12, 9))
-            .show(ui, |ui| {
-                ui.set_max_width(max_w);
-                ui.add(Label::new(RichText::new(text).color(TEXT).size(14.0)).wrap());
-                if !row.files.is_empty() {
-                    ui.add_space(3.0);
-                    for label in &row.files {
-                        ui.label(
-                            RichText::new(format!("📎 {label}"))
-                                .color(theme::ATTACH_TEXT)
-                                .size(11.0),
-                        );
-                    }
+    Frame::new()
+        .fill(theme::USER_BUBBLE)
+        .stroke(Stroke::new(1.0, theme::USER_BUBBLE_BORDER))
+        .corner_radius(CornerRadius::same(12))
+        .inner_margin(Margin::symmetric(12, 9))
+        .show(ui, |ui| {
+            ui.set_width((max_w - 24.0).max(120.0));
+            ui.label(
+                RichText::new("Вы")
+                    .color(DIM)
+                    .strong()
+                    .size(10.5),
+            );
+            ui.add_space(2.0);
+            ui.add(Label::new(RichText::new(text).color(TEXT).size(14.0)).wrap());
+            if !row.files.is_empty() {
+                ui.add_space(3.0);
+                for label in &row.files {
+                    ui.label(
+                        RichText::new(format!("📎 {label}"))
+                            .color(theme::ATTACH_TEXT)
+                            .size(11.0),
+                    );
                 }
-            });
-    });
+            }
+        });
     ui.add_space(6.0);
 }
 
@@ -4409,13 +4461,39 @@ fn assistant_bubble(
         .corner_radius(CornerRadius::same(12))
         .inner_margin(Margin::symmetric(14, 10))
         .show(ui, |ui| {
-            ui.set_max_width(max_w);
+            ui.set_width((max_w - 28.0).max(120.0));
+            ui.label(
+                RichText::new("herness")
+                    .color(DIM)
+                    .strong()
+                    .size(10.5),
+            );
+            ui.add_space(2.0);
             if human_text.trim().is_empty() {
                 ui.label(RichText::new("(пустой ответ)").color(DIM).italics().size(13.0));
             } else {
                 CommonMarkViewer::new().show(ui, md_cache, human_text.trim());
             }
             ui.add_space(4.0);
+            if !row.actions.is_empty() {
+                // D-81: после прогона трейс «Действия» свёрнут (если история/backend его сохранили).
+                egui::CollapsingHeader::new(
+                    RichText::new(format!("Действия ({})", row.actions.len()))
+                        .color(DIM)
+                        .size(10.5),
+                )
+                .id_salt((
+                    "row-actions",
+                    row.at.clone(),
+                    row.task.chars().take(24).collect::<String>(),
+                ))
+                .default_open(false)
+                .show(ui, |ui| {
+                    for action in &row.actions {
+                        action_row(ui, action);
+                    }
+                });
+            }
             ui.horizontal_wrapped(|ui| {
                 ui.label(
                     RichText::new(format!("{:.1} с", row.seconds))

@@ -16,6 +16,7 @@
 //! Секретов здесь нет; текст ответа может быть большим — ограничиваем длину.
 
 use crate::metrics::TokenUsage;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::fs;
 use std::path::Path;
@@ -58,6 +59,63 @@ pub fn pending_run() -> LiveRun {
     }
 }
 
+/// D-81/task-56 (OPT-015): видимый след действий прогона — только из реальных событий
+/// stream.jsonl (`llm_start`/`tool_call`/`tool_result`), без выдуманных строк.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ActionKind {
+    #[default]
+    Model,
+    Tool,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ActionStatus {
+    #[default]
+    Running,
+    Done,
+    Failed,
+}
+
+impl ActionStatus {
+    pub fn label(&self) -> &'static str {
+        match self {
+            ActionStatus::Running => "выполняется",
+            ActionStatus::Done => "готово",
+            ActionStatus::Failed => "ошибка",
+        }
+    }
+}
+
+/// Одна строка трейса «Действия»: запрос к модели или вызов инструмента.
+/// `args` — модель для Model / аргументы инструмента (≤ TOOL_ARGS_MAX); никакого reasoning.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct ActionEntry {
+    #[serde(default)]
+    pub kind: ActionKind,
+    #[serde(default)]
+    pub title: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub args: Option<String>,
+    #[serde(default)]
+    pub status: ActionStatus,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub call: Option<u32>,
+}
+
+impl ActionEntry {
+    /// Компактная подпись: `read /mnt/README.md` / `Запрос к модели deepseek-v4.1-flash`.
+    pub fn label(&self) -> String {
+        let mut out = self.title.clone();
+        if let Some(args) = &self.args {
+            if !args.is_empty() {
+                out.push(' ');
+                out.push_str(&truncate_args(args));
+            }
+        }
+        out
+    }
+}
+
 /// Воркер взял задачу: pending → «думает…» (если поток ещё не прислал свою фазу).
 /// Не перетирает уже пришедшие из stream.jsonl фазы (Tool/Writing/Done).
 pub fn worker_started(live: &mut LiveRun) {
@@ -88,6 +146,8 @@ pub struct LiveRun {
     pub context_window: Option<u64>,
     pub events: u32,
     pub note: Option<String>,
+    /// D-81/task-56: трейс «Действия» (live); после прогона — в ChatRow.actions, если backend/история его сохранили.
+    pub actions: Vec<ActionEntry>,
 }
 
 fn phase_from_str(s: &str) -> Phase {
@@ -121,6 +181,67 @@ fn as_str(v: Option<&Value>) -> Option<String> {
     match v {
         Some(Value::String(s)) if !s.is_empty() => Some(s.clone()),
         _ => None,
+    }
+}
+
+fn as_bool(v: Option<&Value>) -> Option<bool> {
+    match v {
+        Some(Value::Bool(b)) => Some(*b),
+        Some(Value::String(s)) => match s.trim().to_ascii_lowercase().as_str() {
+            "true" | "ok" | "1" => Some(true),
+            "false" | "fail" | "error" | "0" => Some(false),
+            _ => None,
+        },
+        Some(Value::Number(n)) => n.as_i64().map(|n| n != 0),
+        _ => None,
+    }
+}
+
+fn truncate_args(s: &str) -> String {
+    if s.chars().count() > TOOL_ARGS_MAX {
+        s.chars().take(TOOL_ARGS_MAX).collect::<String>() + "…"
+    } else {
+        s.to_string()
+    }
+}
+
+/// Предыдущий запрос к модели завершён (ttft/первый delta/новый вызов/инструмент/конец).
+fn finish_model_actions(live: &mut LiveRun) {
+    for a in live.actions.iter_mut() {
+        if a.kind == ActionKind::Model && a.status == ActionStatus::Running {
+            a.status = ActionStatus::Done;
+        }
+    }
+}
+
+fn finish_all_actions(live: &mut LiveRun) {
+    for a in live.actions.iter_mut() {
+        if a.status == ActionStatus::Running {
+            a.status = ActionStatus::Done;
+        }
+    }
+}
+
+/// Отметить последний выполняющийся инструмент (по имени, если задано) как Done/Failed.
+fn finish_tool_action(live: &mut LiveRun, name: Option<&str>, ok: bool) {
+    let status = if ok { ActionStatus::Done } else { ActionStatus::Failed };
+    if let Some(idx) = live.actions.iter().rposition(|a| {
+        a.kind == ActionKind::Tool
+            && a.status == ActionStatus::Running
+            && name.map(|n| a.title == n).unwrap_or(true)
+    }) {
+        live.actions[idx].status = status;
+        return;
+    }
+    // Tolerant: tool_result без парного tool_call (например, после рестарта чтения) — добавляем строку.
+    if let Some(n) = name {
+        live.actions.push(ActionEntry {
+            kind: ActionKind::Tool,
+            title: n.to_string(),
+            args: None,
+            status,
+            call: None,
+        });
     }
 }
 
@@ -191,6 +312,9 @@ pub fn apply_event(live: &mut LiveRun, value: &Value) {
         "run_start" => {
             live.run_id = as_str(value.get("id")).or_else(|| as_str(value.get("run_id")));
             live.phase = Phase::Thinking;
+            live.actions.clear();
+            live.tool = None;
+            live.tool_args = None;
         }
         "phase" | "status" => {
             if let Some(p) = as_str(value.get("phase")).or_else(|| as_str(value.get("text"))) {
@@ -202,13 +326,22 @@ pub fn apply_event(live: &mut LiveRun, value: &Value) {
             }
         }
         "llm_start" | "llm_call" | "model_start" => {
+            finish_model_actions(live);
             live.llm_calls = live.llm_calls.saturating_add(1);
             live.phase = Phase::Thinking;
             live.tool = None;
             live.tool_args = None;
-            if let Some(model) = as_str(value.get("model")) {
+            let model = as_str(value.get("model"));
+            if let Some(model) = model.clone() {
                 live.model = Some(model);
             }
+            live.actions.push(ActionEntry {
+                kind: ActionKind::Model,
+                title: "Запрос к модели".to_string(),
+                args: model,
+                status: ActionStatus::Running,
+                call: as_u64(value.get("call")).map(|v| v as u32),
+            });
         }
         "ttft" | "first_token" | "first_chunk" => {
             if live.ttft_ms.is_none() {
@@ -216,6 +349,7 @@ pub fn apply_event(live: &mut LiveRun, value: &Value) {
                     .or_else(|| as_u64(value.get("ms")))
                     .or_else(|| as_u64(value.get("elapsed_ms")));
             }
+            finish_model_actions(live);
             live.phase = Phase::Writing;
         }
         "delta" | "text_delta" | "chunk" | "token" => {
@@ -224,23 +358,31 @@ pub fn apply_event(live: &mut LiveRun, value: &Value) {
                 .or_else(|| as_str(value.get("content")))
             {
                 push_text(live, &text);
+                finish_model_actions(live);
                 live.phase = Phase::Writing;
             }
         }
         "tool_call" => {
+            finish_model_actions(live);
             live.phase = Phase::Tool;
-            live.tool = as_str(value.get("name")).or_else(|| as_str(value.get("tool")));
-            live.tool_args = as_str(value.get("args"))
+            let name = as_str(value.get("name")).or_else(|| as_str(value.get("tool")));
+            live.tool = name.clone();
+            let args = as_str(value.get("args"))
                 .or_else(|| as_str(value.get("arguments")))
-                .map(|s| {
-                    if s.chars().count() > TOOL_ARGS_MAX {
-                        s.chars().take(TOOL_ARGS_MAX).collect::<String>() + "…"
-                    } else {
-                        s
-                    }
-                });
+                .map(|s| truncate_args(&s));
+            live.tool_args = args.clone();
+            live.actions.push(ActionEntry {
+                kind: ActionKind::Tool,
+                title: name.unwrap_or_else(|| "инструмент".to_string()),
+                args,
+                status: ActionStatus::Running,
+                call: as_u64(value.get("call")).map(|v| v as u32),
+            });
         }
         "tool_result" => {
+            let name = as_str(value.get("name")).or_else(|| as_str(value.get("tool")));
+            let ok = as_bool(value.get("ok")).unwrap_or(true);
+            finish_tool_action(live, name.as_deref(), ok);
             live.phase = Phase::Thinking;
         }
         "answer" | "assistant_message" => {
@@ -266,6 +408,7 @@ pub fn apply_event(live: &mut LiveRun, value: &Value) {
             }
         }
         "done" | "finished" | "run_end" => {
+            finish_all_actions(live);
             live.done = true;
             live.phase = Phase::Done;
             live.verdict = as_str(value.get("verdict")).or_else(|| as_str(value.get("reported")));
@@ -548,6 +691,61 @@ mod tests {
         );
         assert_eq!(live3.ttft_ms, Some(840));
         assert_eq!(live3.first_feedback_ms, Some(1200));
+    }
+
+    /// D-81/task-56: трейс «Действия» — только из реальных llm_start/tool_call/tool_result;
+    /// статусы Running→Done/Failed; аргументы ≤120; reasoning не копируется.
+    #[test]
+    fn tool_trace_collects_llm_and_tools_with_statuses() {
+        let mut live = LiveRun::default();
+        apply_event(&mut live, &json!({"type":"run_start","id":"T-2"}));
+        apply_event(&mut live, &json!({"type":"llm_start","call":1,"model":"deepseek-v4.1-flash","reasoning":"secret"}));
+        assert_eq!(live.actions.len(), 1);
+        let a = &live.actions[0];
+        assert_eq!(a.kind, ActionKind::Model);
+        assert_eq!(a.label(), "Запрос к модели deepseek-v4.1-flash");
+        assert_eq!(a.status, ActionStatus::Running);
+        assert_eq!(a.call, Some(1));
+        assert!(!a.label().contains("secret"), "reasoning не попадает в трейс");
+        apply_event(&mut live, &json!({"type":"tool_call","name":"read","args":"/mnt/README.md"}));
+        assert_eq!(live.actions.len(), 2);
+        assert_eq!(live.actions[0].status, ActionStatus::Done, "модель завершила шаг перед tool_call");
+        assert_eq!(live.actions[1].kind, ActionKind::Tool);
+        assert_eq!(live.actions[1].status, ActionStatus::Running);
+        assert_eq!(live.actions[1].label(), "read /mnt/README.md");
+        apply_event(&mut live, &json!({"type":"tool_result","name":"read","ok":true}));
+        assert_eq!(live.actions[1].status, ActionStatus::Done);
+        apply_event(&mut live, &json!({"type":"llm_start","call":2,"model":"deepseek-v4.1-flash"}));
+        apply_event(&mut live, &json!({"type":"ttft","call":2,"ttft_ms":840}));
+        assert_eq!(live.actions[2].status, ActionStatus::Done, "ttft закрыл запрос к модели");
+        let big = "x".repeat(300);
+        apply_event(&mut live, &json!({"type":"tool_call","name":"search","args":big}));
+        let args = live.actions[3].args.clone().unwrap();
+        assert!(args.chars().count() <= TOOL_ARGS_MAX + 1, "args ≤120 + …");
+        assert!(args.ends_with('…'));
+        apply_event(&mut live, &json!({"type":"tool_result","name":"search","ok":false}));
+        assert_eq!(live.actions[3].status, ActionStatus::Failed);
+        apply_event(&mut live, &json!({"type":"done","verdict":"PASS","seconds":9.0}));
+        assert!(
+            live.actions.iter().all(|a| a.status != ActionStatus::Running),
+            "done закрывает выполняющиеся; ошибка инструмента остаётся ошибкой"
+        );
+        assert_eq!(live.actions[3].status, ActionStatus::Failed);
+        // tolerant: event/kind вместо type; tool_result без пары; ok=false строкой
+        let mut t = LiveRun::default();
+        apply_event(&mut t, &json!({"event":"llm_start","call":1}));
+        apply_event(&mut t, &json!({"kind":"tool_call","tool":"list","arguments":"/mnt"}));
+        apply_event(&mut t, &json!({"event":"tool_result","name":"list","ok":"false"}));
+        assert_eq!(t.actions.len(), 2);
+        assert_eq!(t.actions[1].status, ActionStatus::Failed);
+        assert_eq!(t.actions[1].label(), "list /mnt");
+        apply_event(&mut t, &json!({"type":"tool_result","name":"orphan","ok":true}));
+        assert_eq!(t.actions.len(), 3, "tool_result без пары добавляется (tolerant)");
+        assert_eq!(t.actions[2].title, "orphan");
+        // новые события: run_start очищает трейс; пустой поток — пустой трейс
+        apply_event(&mut t, &json!({"type":"run_start","id":"T-3"}));
+        assert!(t.actions.is_empty());
+        assert_eq!(LiveRun::default().actions.len(), 0);
     }
 
     /// D-67: pending-карточка доступна сразу (до событий), воркер переводит в «думает…»,

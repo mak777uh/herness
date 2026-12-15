@@ -182,6 +182,7 @@ fn main() {
                 at: "2026-12-15T11:00:00".to_string(),
                 user_message: None,
                 diagnostic: None,
+                actions: Vec::new(),
             })
             .collect();
         let started = std::time::Instant::now();

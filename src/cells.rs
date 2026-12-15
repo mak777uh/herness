@@ -5,6 +5,7 @@
 //! (совместимо с room_ui.py), остальные — `data/sessions/<cell>/<sid>.jsonl` / `data/chats/<cell>.jsonl`.
 //! Формат чата — append-only JSONL (E-003: чтение 10^4 строк ~20 мс, обрыв строки терпится).
 
+use crate::stream::ActionEntry;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fs;
@@ -41,6 +42,32 @@ pub struct ChatRow {
     /// Техническая диагностика прогона — показывается только в «Деталях», не в пузыре.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub diagnostic: Option<String>,
+    /// D-81/task-56: трейс «Действия» (из stream/истории backend, если сохранён); в пузыре — свёрнут.
+    /// Tolerant: битые/чужие элементы пропускаются, ряд из-за trace не теряется.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "lenient_actions"
+    )]
+    pub actions: Vec<ActionEntry>,
+}
+
+/// D-81: терпимый разбор `actions` из истории — только валидные ActionEntry; остальное
+/// игнорируется, чтобы чужая/будущая схема не теряла весь ряд чата.
+fn lenient_actions<'de, D>(deserializer: D) -> Result<Vec<ActionEntry>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let raw = Option::<serde_json::Value>::deserialize(deserializer)?;
+    Ok(raw
+        .and_then(|v| v.as_array().cloned())
+        .map(|arr| {
+            arr.into_iter()
+                .filter_map(|item| serde_json::from_value::<ActionEntry>(item).ok())
+                .filter(|action| !action.title.trim().is_empty())
+                .collect()
+        })
+        .unwrap_or_default())
 }
 
 pub fn read_rows(path: &Path) -> Vec<ChatRow> {
@@ -850,6 +877,29 @@ mod tests {
     }
 
     #[test]
+    fn actions_trace_is_lenient_in_history() {
+        let dir = temp_dir("actions-lenient");
+        let path = dir.join("chat.jsonl");
+        let text = r#"{"task":"44","answer":"44 — NC-019","verdict":"PASS","seconds":12.4,"at":"2026-12-15T18:10:00","actions":[{"kind":"Model","title":"Запрос к модели","args":"deepseek-v4.1-flash","status":"Done","call":1},{"kind":"Tool","title":"read","args":"/mnt/README.md","status":"Done"},{"bogus":true},{"kind":"Tool","title":"search","args":"x","status":"Failed"}]}"#;
+        fs::write(&path, text).unwrap();
+        let rows = read_rows(&path);
+        assert_eq!(rows.len(), 1, "ряд не теряется из-за trace");
+        assert_eq!(rows[0].actions.len(), 3, "валидные элементы сохранены, битый пропущен");
+        assert_eq!(rows[0].actions[0].title, "Запрос к модели");
+        assert_eq!(rows[0].actions[1].label(), "read /mnt/README.md");
+        assert_eq!(
+            rows[0].actions[2].status,
+            crate::stream::ActionStatus::Failed
+        );
+        // старые записи без actions — пустой трейс
+        fs::write(&path, r#"{"task":"привет","answer":"Привет","verdict":"PASS","seconds":1.0,"at":"2026-12-15T18:00:00"}"#).unwrap();
+        let old = read_rows(&path);
+        assert_eq!(old.len(), 1);
+        assert!(old[0].actions.is_empty());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
     fn append_and_read_rows_tolerates_corrupt_tail() {
         let dir = temp_dir("rows");
         let path = dir.join("chat.jsonl");
@@ -863,6 +913,7 @@ mod tests {
             at: "2026-12-15T11:00:00".to_string(),
             user_message: None,
             diagnostic: None,
+            actions: Vec::new(),
         };
         append_row(&path, &row).expect("append");
         let mut file = fs::OpenOptions::new().append(true).open(&path).unwrap();

@@ -581,7 +581,7 @@ One-shot прогон на задачу (без многоходовой пам�
 - **Композер** (`src/composer.rs` + `app.rs::composer_ui`): контейнер **max-width 760 px**
   (диапазон 720–820), **центрирован по ленте** (окно − сайдбар), поля по краям ленты **≥24 px**
   (на узком окне 12 px, ширина адаптивная); на 1280/1536 не растягивается (760 px), на 960×600 —
-  ~630 px. Поле ввода: min 1 строка, auto-grow по тексту (на 8-строчном вводе видно ~4 строки),
+  600 px (D-81: колонка ленты и композер — единая геометрия; с правой панелью 590/294 px). Поле ввода: min 1 строка, auto-grow по тексту (на 8-строчном вводе видно ~4 строки),
   внутренний `ScrollArea` с `max_height` 130 px (~6 строк) — дальше скролл; **Enter — отправить,
   Shift+Enter — перенос**; placeholder короткий «Напиши сообщение…»; рамка radius 14, focus ring
   2 px `FOCUS`; fill BG на панели S1; палитра v2 (0 hex/0 from_rgb).
@@ -599,7 +599,7 @@ One-shot прогон на задачу (без многоходовой пам�
 - Dev-env: `HERNESS_UI_DEMO_INPUT=long` (8 строк в композере для скриншота), `HERNESS_UI_DEMO_PENDING`,
   `HERNESS_UI_DEMO_LIVE`, `HERNESS_UI_DEMO_ERROR`, `HERNESS_UI_SHOW_ARCHIVE`.
 - Тесты: `composer::tests` — ширина 760/центр по ленте/поля ≥24, узкое окно, лимит 6 строк/130 px,
-  Enter/Shift+Enter/центр по видимой ленте с правой панелью; всего **69/69** (debug + release lib).
+  Enter/Shift+Enter/центр по видимой ленте с правой панелью; на момент D-75 — 69/69 (после D-81 — **78/78**, debug + release lib).
 
 ## task-51 / BUG-010: авто-сворачивание при потере фокуса (D-77, 15.12)
 
@@ -652,3 +652,45 @@ One-shot прогон на задачу (без многоходовой пам�
   таймер, смена модели/effort, стриминг-шаги), task-14 (host-tool задачи для комнаты T14.5, e2e),
   task-15 (T15.4 память/компакция, меню провайдеров, e2e), task-41 (UI-пул, deferred), task-48 (UI-карта
   тела, deferred), плюс T37.3 stream/TTFT, BUG-014 backend warm-hang и orphan-recovery.
+
+## D-81 / task-56 (15.12 18:10) — чат в стиле DeepSeek: одна колонка, роли, «Действия»
+
+- **Одна центрированная колонка** (`composer::feed_column` + `layout_with_right`): та же ширина/центр,
+  что у композера (max 760 px, поля ≥24/12 px, внутренние поля центральной панели 16 px).
+  1280×720 → 760 px (left 400), 1536×864 → 760 (left 528), 960×600 → 600 (left 320); с правой
+  панелью 330 px → 1280: 590 (left 320), 960: 294 (left 308). `user_bubble` без
+  `Layout::right_to_left`: **обе роли в одной колонке**, карточки примерно одной ширины (~колонка);
+  «Вы» — фон USER_BUBBLE + бордер, «herness» — S1 + LINE; роль — лейблом/фоном/карточкой, не стороной;
+  текст переносится. Композер совпадает по ширине/центру (тест
+  `feed_column_is_single_centered_column_like_composer`); боковые поля свободны под будущие меню.
+- **«Действия» (OPT-015 / task-56, backend — task-57):** `stream.rs` — `ActionEntry {kind Model|Tool,
+  title, args ≤120, status Running|Done|Failed, call}` + `LiveRun.actions`; парсер: `llm_start` →
+  «Запрос к модели» (args = model), `tool_call` → инструмент + args, `tool_result` (ok) закрывает;
+  `ttft`/`delta`/новый `llm_start`/`tool_call`/`done` закрывают Running; tolerant `type`/`event`/`kind`,
+  `name`/`tool`, `args`/`arguments`, `ok` bool/строка; reasoning/секреты **не** копируются. Live-карточка
+  показывает «Действия (N)» строками (◌ выполняется / ✓ готово / ✕ ошибка); после прогона — свёрнутый
+  `CollapsingHeader «Действия (N)»` в пузыре, если `ChatRow.actions` сохранён историей/backend. Пустой
+  поток/старые записи — пустой трейс, строки не выдумываются. `ChatRow.actions` tolerant: битые
+  элементы пропускаются, ряд не теряется (`actions_trace_is_lenient_in_history`). **N-A real:** backend
+  пока шлёт только run_start/phase/usage/done; herness-dev подтвердил контракт
+  `tool_call{name,args≤120}/tool_result{name,ok}/llm_start{call,model}` (task-57). Демо-фикстура:
+  `root-d81`, `root-d81-actions` (+ `HERNESS_UI_DEMO_LIVE=1`).
+- **BUG-014 retry (исправление b91423d):** `retry` из ленты был под `running_here &&
+  running_cell.is_none()` (никогда не срабатывал) → теперь `running_cell.is_none()`; кнопка «Повторить»
+  у failed/UNKNOWN/пустых/с диагност. (кроме архива/чистого PASS) ставит исходный `task` и вызывает
+  `send_selected()` → intake; лог `gui: retry из ленты — тот же intake (N симв.)`.
+- **Скриншоты (1280×720 / 1536×864 / 960×600):** до — `logs/d81-before-…-logical.png` (user справа,
+  assistant слева); после — `logs/d81-after-…-logical.png` (одна колонка, роли); live — 
+  `d81-after-live-{1280x720,960x600}-logical.png`; свёрнутый трейс+retry — 
+  `d81-after-actions-{1280x720,960x600}-logical.png` («Действия (3)» + «Повторить»); длинный диалог —
+  `d81-after-long-1280x720-logical.png`; архив — `d81-after-archive-1280x720-logical.png`; правая
+  панель — `d81-after-settings-{1280x720,960x600}-logical.png`. Копии — 
+  `C:\111\herness-lab\results\E2E-PERIODIC\UI-D81-20261215\`.
+- **Контраст:** TEXT/S1 15.03:1, TEXT2/S1 10.42:1, TEXT/USER_BUBBLE 13.34:1, TEXT2/USER_BUBBLE 9.25:1,
+  WARN/S1 8.21:1, DANGER/BG 8.04:1; app.rs hex 0; right_to_left у сообщений 0 (остальные — шапка/вкладки).
+- **Тесты:** `stream::tests::tool_trace_collects_llm_and_tools_with_statuses`,
+  `composer::tests::feed_column_is_single_centered_column_like_composer`,
+  `cells::tests::actions_trace_is_lenient_in_history`; всего **78/78** (debug + release lib).
+  **M15 — PARTIAL** (UI-часть готова и проверена скриншотами; реальный tool-stream — N-A до task-57);
+  запись в `coverage.json` + `UI-VISUAL-D81-20261215.json`.
+- **Релиз:** UI **v0.2.4** — тег после зелёного CI; release-windows теперь с `cargo test --release`.

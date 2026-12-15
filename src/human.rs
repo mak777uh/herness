@@ -241,6 +241,7 @@ mod tests {
             at: at.to_string(),
             user_message: None,
             diagnostic: None,
+            actions: Vec::new(),
         }
     }
 

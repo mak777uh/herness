@@ -761,6 +761,7 @@ pub fn run_task_ex(
         at: now_local(),
         user_message,
         diagnostic: diagnostic.clone(),
+        actions: Vec::new(),
     };
     crate::log_line(&format!(
         "run: финиш id={id} verdict={verdict} seconds={seconds} answer_len={} diagnostic={}",
