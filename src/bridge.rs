@@ -50,11 +50,25 @@ pub fn bridge_health() -> bool {
     if stream.write_all(request.as_bytes()).is_err() {
         return false;
     }
+    // Новый мост активного репо (15.12) требует half-close запроса (иначе 408
+    // BRIDGE_HTTP_TIMEOUT "client did not half-close request"); старый мост это тоже принимает.
+    let _ = stream.shutdown(std::net::Shutdown::Write);
+    let mut response = Vec::new();
     let mut buf = [0u8; 256];
-    match stream.read(&mut buf) {
-        Ok(n) if n > 0 => String::from_utf8_lossy(&buf[..n]).starts_with("HTTP/1.") && String::from_utf8_lossy(&buf[..n]).contains(" 200"),
-        _ => false,
+    loop {
+        match stream.read(&mut buf) {
+            Ok(0) => break,
+            Ok(n) => {
+                response.extend_from_slice(&buf[..n]);
+                if response.len() >= 1024 {
+                    break;
+                }
+            }
+            Err(_) => break,
+        }
     }
+    let text = String::from_utf8_lossy(&response);
+    text.starts_with("HTTP/1.1 200") || text.starts_with("HTTP/1.0 200")
 }
 
 pub fn parse_credential(text: &str, name: &str) -> Option<String> {
