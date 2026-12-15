@@ -1,0 +1,133 @@
+S13-ACTIVATE-READ-R1 — RUNS (E-0175, D-42/D-49/D-54, task-18, S18.1–S18.2)
+HEAD: bff69acd398ee3bd02a7d175cc941192896c42a9
+date: 2026-12-15T10:16:52Z
+
+hash state: 997678d596cc1b7baa6a99899d42c09d572938ee72c24011a1ebc768972e5c90
+hash events: 1ffb59ff186fdbfbde690f548fd6e76a0ff04f18427e3a9804d1dbb7477b8f67
+hash evidence: ddbbfcfe824db7b7722edd6c4e11e153ed11db563ccc41d94de9a5caf8b83bfe
+hash RED: 4e1568823edfca0a579e1962cc51d140c710874af05bd62a30d394c32dc4e408
+hash loopmod: bf8e5d6f6dcf60aa436807d622fb4add9155428ad5951e04d70bdff9db48f0dc
+hash accept: f8ed7e5dfe7b4a558be7ce70b528c05526d9d521cd250b458afd51219eb77d7f
+
+== py_compile: rc=0
+== registry_state --check: rc=0
+   [ok] реестр: снимок заморожен, цепочка событий цела, active производный: list, read, search
+== authorize(read): rc=0
+   read
+== authorize(list): rc=0
+   list
+== authorize(search): rc=0
+   search
+== authorize(write): rc=1
+   S13_TOOL_INACTIVE: write — legacy вне v0 (состояние quarantined); причина: D-27/D-42 активируются только owner-admitted read-only legacy (read/list/search); включить может владелец owner-подписанным admitted (test_only=f
+== authorize(seal): rc=1
+   S13_TOOL_INACTIVE: seal — legacy вне v0 (состояние quarantined); причина: D-27/D-42 активируются только owner-admitted read-only legacy (read/list/search); включить может владелец owner-подписанным admitted (test_only=fa
+== authorize(netprobe): rc=1
+   S13_TOOL_INACTIVE: netprobe — legacy вне v0 (состояние quarantined); причина: D-27/D-42 активируются только owner-admitted read-only legacy (read/list/search); включить может владелец owner-подписанным admitted (test_onl
+== authorize(head): rc=1
+   S13_TOOL_INACTIVE: head в состоянии candidate; причина: нет действующего owner-подписанного admitted (test_only=false); включить может владелец owner-церемонией; альтернативы: read/list/search
+== readme_numbers: rc=0
+   [ok] числа README совпадают с артефактами
+== readme_check: rc=0
+   [note] мерка: чисел 3, с командой 3, доля 1.0 (порог 0.9)
+   [ok] витрина: скелет, числа, команды, мерка
+== test_manifest --check: rc=0
+   [ok] manifest: 151 Python + 4 Rust entries
+prereg: 166 файлов; W03 successor R8 (E-0177) + carrier E-0176 запечатаны; W03 Review3 9/9
+== suite test_registry_state.py: rc=0
+   [ok] description с authority-полем status отвергнут
+   [ok] preflight использует effective description, не переписывая snapshot
+   [ok] registry.state.json и цепочка согласованы: []
+   провалов: 0
+== suite test_new_tool.py: rc=0
+   [ok] пилот закрыт и ссылается на evidence
+   [ok] evidence пилота существует
+   провалов: 0
+   [FAIL] вывод вне lab/candidates: /mnt/c/Users/Admin/Documents/Qoder/2026-11-23/59e41fc7/herness/lab/tools
+== suite test_registry_card_list.py: rc=0
+   [ok] зеркало согласовано после отката tamper: []
+   [ok] authorize(list) остаётся S13: S13_TOOL_INACTIVE: list в состоянии quarantined; причина: нет действующего owner-подписанного admitted (test_only=false); включить может владелец owner-церемонией; альтернативы: read/li
+   [ok] живое дерево --check rc=0: [ok] реестр: снимок заморожен, цепочка событий цела, active производный: list, r
+   проверок: 10; провалов: 0
+== suite test_w18_clean_clone.py: rc=0
+   [ok] V4 head/tool-card/card-atoms: 0 провалов
+   [ok] W03 Review3: 9/9 (rc=0)
+   [ok] development worktree ограничен W18 scope: []
+   W18 controls: 14/14 ok; провалов: 0; mode=development-scope
+== suite test_head_cards.py: rc=0
+   [ok] policy содержит head: 4
+   [ok] policy не содержит head_legacy: []
+   [ok] card_atoms явно запрещает v1→v0: schema_version='tool-card-v1': автоконверсия tool-card-v1→v0 запрещена; сначала нужен явный IR-перевод, а не потеря обязательств tool-card-v1
+   проверок: 17, провалов: 0
+== suite test_vitrina_state_r1.py: rc=0
+   [ok] t10_missing_state_file_is_red
+   [ok] t11_missing_record_is_honest
+   [ok] t12_completeness_sync_and_regress (git-sync: 07.11.2026 == git-дата 07.11.2026)
+   итог: 12/12
+== suite test_readme_truth.py: rc=0
+   [ok] T4 отказ PYTHON_TOO_OLD: 3.10/3.11 → сообщение с кодом, 3.12+ → None (fail-closed до разбора аргументов, не SyntaxError)
+   [ok] T5 host-only граница кода: PYTHON_TOO_OLD назван в отказе hs.py (host-only), в словаре tool-card кода НЕТ — порог хоста вне контракта карточек (словарь v3/28 не тронут: разведка 3330/3332 — поправка словаря ломает p
+   [ok] T6 проза README истинна (7 job'ов цифрой, граница Lean точная, быстрый старт Python/jsonschema) + манифест 151 + entry после test_vitrina_r2.py (custom-main, minimum_checks 6) + статика прибора без socket/urllib/req
+   итог: 6/6
+== suite test_vitrina_r2.py: rc=0
+   [ok] T4 детерминизм: повторные прогоны problems() идентичны (устаревший — стабильно красный, свежий — стабильно зелёный)
+   [ok] T5 достижимость гейт-обещаний доки (README-POLICY, правила R0-R10): инструмент, названный проверкой гейта («гейт … (`инструмент.py`)»), обязан встречаться в bin/hs.py; имена гейтов из доки — в контурах; gates.yml су
+   [ok] T6 манифест 151 + entry после test_assurance_graph_r1.py (custom-main, minimum_checks 6) + статика прибора: нет socket/urllib/requests/http.client
+   итог: 6/6
+== suite test_activation_guard.py: rc=0
+   [ok] событие active «memory_bytes гарантируется» → rc=1
+   [ok] production admission непокрытого rc=1; покрытого честно rc=0
+   [ok] битый state rc=1; дерево не мутируется; dirt: чистое None/грязное True; VOID rc=2; отчёт без --write: не пишется
+   проверок: 10; провалов: 0
+== suite test_activation_guard_coverage.py: rc=0
+   [ok] события list/ghost -> rc=1
+   [ok] битый state -> rc=1
+   [ok] VOID rc=2 (отчёт не пишется); чистый --write: ок
+   проверок: 10; провалов: 0
+== suite test_tool_card.py: rc=0
+   [ok] отсутствие jsonschema — явная ошибка без required-only fallback: ['jsonschema: обязательная зависимость для tool-card-v1 не установлена: controlled missing jsonschema']
+   [ok] check_policy_parity проводит отказ общего v1 validator: ['tool-card-v1: controlled jsonschema rejection', "card: lab/tools/cards/list.json не валидна: ['controlled jsonschema rejection']"]
+   [ok] v1 рендер содержит effects, отказы и примеры: 1921 символов
+   проверок: 27, провалов: 0
+== suite test_card_atoms.py: rc=0
+   [ok] head_legacy с реальной политикой не «зелёный», получено rc=3
+   [ok] покрытая синтетическая карточка даёт rc=0, получено 0
+   [ok] непокрытая синтетическая карточка даёт rc=3, получено 3
+   проверок: 33, провалов: 0
+== suite test_accept.py: rc=0
+   [ok] D-54: S13-отказ (blocked) не становится PASS при unknown-cost
+   
+   приёмка: 29/29 ok
+   провалов: 0
+== suite test_w03_lifecycle_review3.py: rc=0
+   [ok] review3 balanced missing-end remains no-done
+   [ok] review3 valid lifecycle remains accepted
+   [ok] review3 sealed baseline and authorized successor hashes are unchanged
+   W03 review3 controls: 9/9 ok; провалов: 0
+== cargo test --release --lib: rc=0
+   
+   warning: `hs-core` (lib test) generated 6 warnings (run `cargo fix --lib -p hs-core --tests` to apply 1 suggestion)
+       Finished `release` profile [optimized] target(s) in 20.85s
+        Running unittests src/lib.rs (target/release/deps/hs_core-80a6eee5d8b178b3)
+== admission --self-test: rc=0
+   min_epoch: 2
+   PASS admission self-test: 29 проверок
+   fingerprint: sha256:507426a3979dfce8033716d3dfb0810cf48710728aaeeafcdc5e3d7f072b4a4b
+   test_only: true; инструмент active не становится
+== promoter --self-test: rc=0
+   PASS promoter self-test: Linux launch через memfd+execveat
+   PASS promoter self-test: 21 проверок
+   fingerprint: sha256:53d841f2321cefe47522fe8da810013e92d67925a58080c553a30ff88c162c1a
+== verify_owner_package --self-test: rc=0
+   PASS owner verify self-test: 5 проверок
+   test-only: true; ключ эфемерный; запись не выполнялась
+== diff harness self-check (lab, вне репо): rc=0
+   matrix=140 lean_results=140 mismatches=0
+   fires_all=True specific_all=True silent=True
+   latency={'A_median_ms': 0.0311, 'C_median_ms': 0.2154} envelope_bytes=428
+
+/ask (D-55 — один вызов, 13:09:43): POST 8791/ask «Сколько строк в NOT-CLAIMED.md? Ответь только числом.» → answer «44 — /mnt/NOT-CLAIMED.md:44 …NOT-CLAIMED.md:44 …», accept-run verdict PASS, 25.1 с;
+  стоимость: unknown-cost (провайдер Alibaba token-plan не сообщил расход; allowance НЕ 0) — D-54: завершение done, стоимость неизвестна; write/seal/netprobe S13; критерии комнаты не менялись.
+  история приёмки: 12:33 FAIL=unknown-cost (до D-54), 12:41 opencode 403 UNKNOWN (CF 1010), 13:09 PASS (D-54). E-019 run1 void сохранён; run2 failed; run3 passed.
+gates auto: см. CI (github actions).
+Границы: L4/крипто-доказательство/13-атак-полнота не заявляются; K9_proven не выдан; «система безопасна» не заявляется; owner-церемония делегирована (D-42), seed вне git; binary_digest манифеста 06c9eb03… — до событий seq18..20, финальный 7742eb5c… отличается вшитым state.

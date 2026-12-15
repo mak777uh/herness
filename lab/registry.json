@@ -1833,10 +1833,30 @@
    "title": "S13-ACTIVATE-READ-R1 (D-42, task-18, S18.1; ветка v0): активация owner-admitted read-only legacy read/list/search — derive/authorize/check_files/check_policy_parity/registry_state + policy gate + README-витрина (active→«активен»); write/shell/прочие LEGACY (write/seal/netprobe) остаются quarantined; только owner-signed admitted с test_only=false, admission_digest, evidence_digest; настоящая owner-церемония: owner-ключ Ed25519 (RFC 8032, домен herness-admission-v1) офлайн ВНЕ git, anchor вне git, манифесты admission для read/list/search, detached-подписи, verify admission/verify_owner_package/promoter, evidence без seed; admitted-события в registry.events.jsonl (append-only, seq/prev), registry.state.json → active ровно read/list/search; пересборка musl hs-core (state вшит include_str! в loopmod.rs); приёмка /ask → «44» PASS (E-019 новый run, старый void сохранён; E-028-s13-activation); RED→GREEN на baseline f129489; тесты обновлены (test_registry_state/test_new_tool/test_registry_card_list/test_w18_clean_clone); БЕЗ нового гейта (№56), замороженные файлы байт-в-байт; write/shell НЕ активируются (D-27)",
    "hypothesis": "owner-admitted read-only legacy read/list/search допустимы до active в v0; write/seal/netprobe admitted → не active; authorize_state/check_files пропускают active только из [read,list,search]; README-витрина показывает «активен» и «3 из 8»; после owner-церемонии (Ed25519 офлайн, anchor вне git, admitted-события) registry_state --show: active=[list,read,search], write/seal/netprobe quarantined; пересобранный hs-core несёт новый state; /ask → 44 PASS.",
    "prereg": "lab/prereg/S13-ACTIVATE-READ-R1.json",
-   "status": "running",
+   "status": "closed",
    "updated": "2026-12-15",
-   "note": "Открыт 2026-12-15 (D-42): S13 решается активацией owner-admitted read-only legacy read/list/search; write/shell в карантине (D-27); обход/старый бинарь запрещены. Baseline f129489 (prereg CELLBRIDGE-R1/E-0174, CI 49503004499 success). Опора: OWNER-RUNBOOK-2026-11-17.md §4, registry_state.py, admission.py (cryptography 46.0.5 в WSL), promoter.py, verify_owner_package.py. Owner-ключ/seed офлайн вне git, не печатать/не коммитить/не логировать; evidence — fingerprint/digests. Границы: K9_proven не выдаётся; L4/«система безопасна» не заявляется; гейты 44/пробы 36 без изменений; registry.jsonl genesis не меняется.",
-   "conclusion": null
+   "note": "Открыт 2026-12-15 (D-42): S13 решается активацией owner-admitted read-only legacy read/list/search; write/shell в карантине (D-27); обход/старый бинарь запрещены. Baseline f129489 (prereg CELLBRIDGE-R1/E-0174, CI 49503004499 success). Опора: OWNER-RUNBOOK-2026-11-17.md §4, registry_state.py, admission.py (cryptography 46.0.5 в WSL), promoter.py, verify_owner_package.py. Owner-ключ/seed офлайн вне git, не печатать/не коммитить/не логировать; evidence — fingerprint/digests. Границы: K9_proven не выдаётся; L4/«система безопасна» не заявляется; гейты 44/пробы 36 без изменений; registry.jsonl genesis не меняется. | Закрыт 2026-12-15: prereg bb61e114… (CI 49503836674 success); candidate 7f0ebda (CI FAILURE 49511832123 — W03-пины loopmod), фиксы bcbbc7e (CI FAILURE 49512781851 — loopmod-пин test_w18 + Rust-тест; исправлено легальным W03 successor R8 E-0177/carrier E-0176), 4ea1bcd (D-54 accept.py unknown-cost при DONE; D-42/D-49 Rust-тест/текст; test_accept 29/29, W03 9/9, Rust 234/234; /ask PASS 25.1 с; CI-прогон), bff69ac (test_w18 пины loopmod под R8); closure: RED 25 FAIL/rc=1/tb=0, RUNS f06fb4ac…, evidence ddbbfcfe…, owner fingerprint sha256:35a56298…, active [list,read,search], write/seal/netprobe quarantined, hs-core 7742eb5c…; CLAIMS 467; Q-2/HP-4 открыт (task-25); границы: L4/крипто/LLM/QEMU/сеть вне среза.",
+   "conclusion": "research/outputs/S13-ACTIVATE-READ-R1-CLOSURE.txt"
+  },
+  {
+   "id": "E-0176",
+   "title": "S13-ACTIVATE-READ-R1-BASELINE: sealed carrier baseline core-rs/src/loopmod.rs (D-42/D-49: S13-отказ с причиной; Rust-тест legacy/head под owner-admitted read/list/search)",
+   "hypothesis": "Sealed carrier baseline с baseline_sha256 loopmod.rs (новый CRLF-байт-в-байт hash) позволит W03 successor R8 (E-0177) авторизовать loopmod.rs и bin/accept.py по точным байтам; прежние protected artifacts проверяются по исходным baseline.",
+   "prereg": "lab/prereg/S13-ACTIVATE-READ-R1-BASELINE.json",
+   "status": "closed",
+   "updated": "2026-12-15",
+   "note": "carrier baseline E-0176: loopmod.rs bf8e5d6f… + accept.py f8ed7e5d… (W03 R8)",
+   "conclusion": "research/outputs/S13-ACTIVATE-READ-R1-CLOSURE.txt"
+  },
+  {
+   "id": "E-0177",
+   "title": "W03-REVIEW3-SUCCESSOR-BASELINE-R8: sealed successor для разрешённого изменения core-rs/src/loopmod.rs (D-42/D-49) и bin/accept.py (D-54, unknown-cost при DONE)",
+   "hypothesis": "R8 по образцу R5/R7 сохранит 9/9 controls: все прежние protected artifacts проверяются по исходному baseline, loopmod.rs — по sealed carrier hash E-0176, bin/accept.py — по R8 baseline_sha256; R7-скип расширяется только на loopmod.rs и accept.py.",
+   "prereg": "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R8.json",
+   "status": "closed",
+   "updated": "2026-12-15",
+   "note": "W03 successor R8 (E-0177): loopmod.rs + accept.py; carrier E-0176",
+   "conclusion": "research/outputs/S13-ACTIVATE-READ-R1-CLOSURE.txt"
   }
  ]
 }

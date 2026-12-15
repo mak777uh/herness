@@ -1,0 +1,115 @@
+# S13-ACTIVATE-READ-R1 closure-свидетельство (E-0175, D-42/D-49/D-54, task-18, S18.1–S18.4)
+
+Дата: 15.12.2026. Владелец (D-42) решил S13 активацией owner-admitted read-only
+legacy read/list/search; write/shell и прочие LEGACY остаются в карантине (D-27).
+Срез: лаб-prereg E-0175 (schema 2, печать bb61e114d3d103a1977dc8799911fcfc971e56e1b99d621a0652c25026db3341), baseline f129489;
+candidate 7f0ebda, фиксы bcbbc7e, 4ea1bcd, bff69ac; CI зелёный (см. §Seal).
+
+Что сделано:
+
+1. v0 производного реестра (bin/registry_state.py): READ_ONLY_LEGACY=("read","list","search");
+   derive: owner-admitted (owner_signed=true, test_only=false, admission_digest,
+   evidence_digest) → active ТОЛЬКО для read-only legacy; write/seal/netprobe
+   admitted → admitted_inactive; authorize_state/check_files/CLI: active вне
+   read-only legacy запрещён, write/seal/netprobe остаются quarantined/rejected;
+   S13_TOOL_INACTIVE с человеческой причиной/что нужно/кто может включить/
+   альтернативами (D-49; Python-граница); head — candidate (owner-gated, не тронут).
+2. README-витрина: таблица «Инструменты и их замыкания» (read/list/search —
+   «активен», write/seal/netprobe — карантин, head — кандидат, net — нет записи),
+   проза «Состояние витрины» (D-42/D-27, 15.12.2026), блок «активно инструментов
+   3 из 8» (readme_numbers --fix); bin/readme_check.py TOOL_STATES += active→«активен».
+3. activation_guard (D-42): owner-admitted read-only legacy активны вне матрицы
+   enforcement (covered_tools head/list; ghost/прочие active без матрицы — RED);
+   docstring/render обновлены; матрица/probes не менялись (гейты 44/пробы 36).
+4. D-49 в Rust: core-rs/src/loopmod.rs — S13-отказ с причиной/что нужно/
+   альтернативами; D-42 Rust-тест legacy_и_head_не_запускаются_без_допуска
+   (write/seal/netprobe/head → S13; read/list/search active, без S13).
+   loopmod.rs 266035 байт CRLF 4854 sha256 bf8e5d6f6dcf60aa436807d622fb4add9155428ad5951e04d70bdff9db48f0dc;
+   изменение ЛЕГАЛЬНО через новый W03 successor R8 (E-0177, seal 804e7d9647c1a367…)
+   от carrier E-0176 lab/prereg/S13-ACTIVATE-READ-R1-BASELINE.json (seal 82f6af0c…);
+   tests/test_w03_lifecycle_review3.py: R7-скип расширен только на loopmod.rs и
+   accept.py, добавлен R8-блок; прежние sealed E-0070..E-0157 не переписаны;
+   W03 Review3 9/9; Rust lib tests 234/234; test_w18_clean_clone 14/14 (пины
+   loopmod checkout/blob обновлены под R8: 266035/4854/bf8e5d6f…; blob 261181/016de697…).
+5. D-54 (решение лида; неизвестная стоимость — статус стоимости, не провал задачи):
+   bin/accept.py completion_done (run/end непустой, не «шаги кончились»/«остановлен»);
+   при require_status=done и статусе unknown-cost → PASS с явной пометкой
+   «стоимость неизвестна (unknown-cost, НЕ 0; D-54)»; max_allowance-строка в этой
+   ветке PASS с пометкой «бюджет по деньгам не проверяется»; allowance НЕ 0;
+   обрыв без run/end, пустой ответ, «шаги кончились», «остановлен», blocked → FAIL;
+   tests/test_accept.py +5 кейсов, 29/29. S13-гейт не обходится: read/list/search
+   active, write/seal/netprobe quarantined; критерии комнаты не менялись.
+6. Настоящая owner-церемония (D-42; вне git): ключ Ed25519 RFC 8032, домен
+   herness-admission-v1, keygen --owner (минимальная безопасная ветка: только
+   вне репозитория, test_only=false; seed НЕ печатался/не коммитился/не логировался);
+   anchor вне git; fingerprint sha256:35a562980798358df69b5361d6149599967c21a5fbf141d4a24f599d5ca4bb89;
+   манифесты admission read/list/search из точных байтов (card/source=loopmod.rs/
+   binary=pre-activation 06c9eb03…/fixture=model_visible/policy/room), detached-
+   подписи; verify admission rc=0 (signature_ok=true, validity_ok=true,
+   test_only=false); verify_owner_package PASS 19/19 ×3 с evidence; promoter —
+   вне применимости (head-only); admitted-события append-only в
+   lab/tools/registry.events.jsonl: seq 12..14 (первичные), 15..17 (коррекция
+   после возврата к sealed W03 baseline), 18..20 (коррекция-2 после W03 R8);
+   owner_signed=true, test_only=false, admission_digest, evidence_digest,
+   card+card_sha256, fingerprint; evidence research/outputs/S13-ACTIVATE-READ-R1-EVIDENCE.txt
+   перепечатан ddbbfcfe824db7b7… (без seed).
+7. Состояние: registry.state.json — active [list,read,search], write/seal/netprobe
+   quarantined, head candidate; check_files rc=0; authorize read/list/search rc=0,
+   write/seal/netprobe/head rc=1; musl hs-core пересобран (state вшит include_str!,
+   1428888 байт, sha 7742eb5c…; D-49 причина в отказе); комната пересобрана
+   build_room --build, --check rc=0; /ask 13:09:43 через room_ui 8791 + мост 8790
+   (Alibaba token-plan; один вызов, D-55): ответ «44 — /mnt/NOT-CLAIMED.md:44 …»
+   (read/list/search работают; S13-отказов нет), accept-run verdict PASS (25.1 с),
+   стоимость unknown-cost (Alibaba usage без cost/allowance; НЕ 0).
+8. RED: baseline f129489 (git archive) + изменённые suite (test_registry_state,
+   test_new_tool, test_registry_card_list, test_head_cards) → 4/4 rc=1, 25 FAIL,
+   traceback=0 (артефакт research/outputs/S13-ACTIVATE-READ-R1-RED.txt, печать
+   4e1568823edfca0a…); RUNS: батарея на чистом HEAD (W18 14/14, W03 9/9,
+   test_accept 29/29, Rust 234/234, self-tests admission 29/promoter 21/owner 5,
+   diff 140/140) — research/outputs/S13-ACTIVATE-READ-R1-RUNS.txt (печать f06fb4ac…).
+9. История приёмки честно: 12:33 FAIL (unknown-cost до D-54), 12:41 UNKNOWN
+   (opencode провайдер 403 Cloudflare 1010), 13:09 PASS (D-54). E-019 run1 void
+   сохранён; run2 failed (09:57Z), run3 passed (10:09Z); E-028 run2 failed, run3
+   passed — failed-записи не переписывались. S13-срез закрыт по контракту prereg.
+
+## Вердикт
+
+Вердикт: PASS (срез закрыт по контракту prereg; границы ниже)
+
+## ГРАНИЦА
+
+1. «Верифицировано» в этом срезе НЕ заявляется ни для какого уровня L2/L3/L4;
+   L4-refinement, крипто-доказательства (Ed25519/SHA-256 доверяются cryptography
+   46.0.5, RFC 8032 векторы не прогонялись), LLM/prompt-injection, сеть, QEMU/хост —
+   вне среза; «система безопасна»/K9_proven не заявляются.
+2. Стоимость/allowance Alibaba token-plan неизвестны (usage = prompt/completion/
+   total без cost/allowance); по D-54 завершение задачи отделено от учёта
+   стоимости: /ask PASS при unknown-cost с пометкой «стоимость неизвестна (НЕ 0)»;
+   бюджет по деньгам в этой ветке не проверяется; Q-2/HP-4 остаются открытыми
+   (учёт стоимости/токенов — task-25, D-47; canonical TokenUsage → task-25).
+3. Активированы ТОЛЬКО read-only legacy read/list/search (owner-admitted);
+   write/shell/seal/netprobe/head не активированы (D-27); S13-гейт для них не
+   ослаблен; обход старым бинарём/подмена require_status/allowance=0 запрещены
+   и не применялись.
+4. Owner-церемония делегирована владельцем (D-42), это не «owner лично подписал»;
+   seed на drvfs вне git (без posix 0600); anchor/манифесты/подписи вне git;
+   evidence — fingerprint/digests/дата, без seed. Манифест binary_digest
+   06c9eb03… — бинарь, собранный из нового loopmod + state seq17; финальный
+   бинарь 7742eb5c… отличается вшитым state (логика та же).
+5. W03 successor R8/carrier E-0176 оформлены в этом же срезе (D-42/D-49/D-54
+   потребовали менять pinned loopmod.rs и accept.py); исторические sealed не
+   переписаны; R7-скип расширен только на loopmod.rs/accept.py; E-0176/E-0177
+   зарегистрированы в registry.
+6. /ask-серия: 3 вызова при приёмке (12:33/12:41/13:09) + один прямой accept-run
+   при диагностике; массовые/параллельные прогоны и новые агенты/ячейки не
+   создавались (D-55). E2E (task-30) — лид, smoke; полный — позже.
+7. N/A ≠ PASS; полный CI-PASS заявляется только по фактическому зелёному прогону
+   closure-коммита.
+
+## Seal
+
+closed 2026-12-15; sidecar .sha256 рядом; паспорт верификации claim C-0475
+experiment E-0175; coverage 467/467; verify_claims --fast 0 провалов; seals
+verify-all 0 проблем; prereg 166 (E-0175 + E-0176 carrier + E-0177 R8);
+манифест 151+4; registry experiments 177; блок README 467/0.47/92/«35 из 35»/
+«3 из 8».
