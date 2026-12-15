@@ -1988,6 +1988,15 @@
    "status": "running",
    "updated": "2026-12-15",
    "note": "D-74 G1-стих: TOOL + plain → 24 bad-step → 81с FAIL; R15 останавливает; closure — в closure TASK37."
+  },
+  {
+   "id": "E-038",
+   "title": "TASK37-SPEED-R2 (D-71/D-74): G2 после P0 — привеь ≤4с, стих ×3, count calls/сек, rough-10",
+   "hypothesis": "Warm TCP + direct/plain-after-tools дают привеь ≤4с, стабильный полный стих (1 вызов), count 44/calls≤4; rough без tool-loop/UNKNOWN.",
+   "prereg": "lab/prereg/TASK37-SPEED-R2.json",
+   "status": "running",
+   "updated": "2026-12-15",
+   "note": "Замеры E2E-PERIODIC; G2; baseline 084dc9c, референс 6fad34e/b928249."
   }
  ]
 }

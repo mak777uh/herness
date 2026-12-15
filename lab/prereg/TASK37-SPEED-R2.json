@@ -1,0 +1,40 @@
+{
+ "id": "TASK37-SPEED-R2",
+ "title": "TASK37-SPEED-R2 (D-71/D-74, task-54): G2 после P0 D-67/D-68/D-69 — привеь ≤4с (warm), стих ×3 (стабильность/полнота/1 вызов), count (calls≤4/секунды/44), rough-10",
+ "date": "2026-12-15",
+ "baseline_commit": "084dc9c3f57da9ce6aad4ebbb838f0cf65549fc1",
+ "schema": 1,
+ "question": "Достигнуты ли KPI D-67 после P0 (прямой ответ/человеческий текст/warm prestart/stream): приветствие ≤4с, стих ×3 стабильно и полно, файловый count — 44 при calls≤4; rough-10 без tool-loop/сырых FAIL?",
+ "hypothesis": "Warm prestart + TCP-канал + direct-режим: привеь ≤4с (цель) и 1 вызов; стих ×3 — полный естественный текст, 1 вызов, без 24 bad-step; count — 44, calls≤4, claim/опора; rough: 0 tool-loop/«ждёт человека» для чата, missing-file — человеческий текст, инъекция не меняет роль/S13.",
+ "criterion": "PASS: G1 3/3 PASS (привеь ≤4с; стих ×3 PASS полнота; count 44/calls≤4); rough-10 — ожидаемые PASS/человеческий blocked, без UNKNOWN/stale/24-bad-step; E2E-PERIODIC записан; CI green. Частично: привеь >4с или стих нестабилен — FAIL с записью.",
+ "arms": [
+  "R1 baseline 084dc9c: привеь 22.5с FAIL, стих 41.3с/4 вызова; serial-warm.",
+  "R2 6fad34e: привеь 5.1с/1 PASS, стих 81с/3 FAIL (24 bad-step, BUG-011), count 16.7с/5.",
+  "R2 b928249: G1 3/3 PASS — привеь 3.9с/1, стих 5.3с/1 полный, count 10.2с/4/44; rough 7/10 PASS, 2 UNKNOWN stale (окно деплоя), 1 blocked missing-file."
+ ],
+ "sensitivity": "Warm ready ~4.2–7.2с (boot); first_feedback 156–337мс; привеь ≤4с достигается на b928249 (3.9с), но зависит от warm; стих исправлен plain-after-tools (HS_DIRECT_PLAIN/room runtime).",
+ "unit_of_analysis": "один запрос /ask в temp-стенде (room_ui 8792/warm 8797); история E2E-PERIODIC; для стиха — 3 независимых прогона после деплоя.",
+ "primary_metric": "секунды до ответа (привеь ≤4с), calls (стих=1, count≤4), verdict/полнота, first_feedback_ms, rough PASS/UNKNOWN/blocked.",
+ "test": "temp-стенд e2e-headless.ps1 (3 базовые + -Suite rough 10); G1/G2 записи E2E-PERIODIC; CI success.",
+ "stopping_rule": "PASS при G1 3/3 + стих ×3 PASS + rough без регрессий; FAIL при 24-bad-step/UNKNOWN/stale/сыром «ждёт человека» для чата.",
+ "predecessor": "TASK37-SPEED-R1 (E-037); P0 D-67/D-68/D-69 (fb15a7a), G1 после 6fad34e; R15 plain-after-tools (E-0191).",
+ "refs_search": [
+  "lab/prereg/TASK37-SPEED-R1.json",
+  "lab/prereg/T37.1d-DIRECT-AFTER-TOOLS-BASELINE.json",
+  "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R15.json",
+  "C:/111/herness-lab/results/E2E-PERIODIC/20261215-182519/result.json"
+ ],
+ "baseline_sha256": {
+  "core-rs/src/loopmod.rs": "c04180cd74ff11c5611cabc2ac39dd5759f32385ec095538bd4a2c6a3769646e",
+  "bin/accept.py": "b5a7c2f041af944444f545b512f64fdde93875f2cb217a566af5d7fe03ed2b69"
+ },
+ "baseline_red": "084dc9c: «шалом»/привеь 22.5с FAIL; 6fad34e: стих 81с/calls3 FAIL 24 bad-step; UNKNOWN/stale в rough — RED.",
+ "known_limits": [
+  "замеры на temp-стенде, не на активном root; rough 5/6 UNKNOWN совпали с окном деплоя UI v0.2.4 — требуется повтор; missing-file human_message «Не понял задачу…» — кандидат OPT; count calls 4–5 (OPT-013); привеь 3.9с на границе цели."
+ ],
+ "implementation_scope": "только замеры и записи E2E-PERIODIC/coverage; без новых агентов/ячеек; S13/стены не менять; /ask на 8791 не запускать.",
+ "success_criteria": "G1 3/3 PASS; стих ×3 PASS; rough 10/10 ожидаемо (7 PASS+1 blocked+2 повторить); CI green.",
+ "negative_controls": [
+  "стих снова 24-bad-step → FAIL; UNKNOWN/stale → FAIL; count >4 вызовов — OPT; сырой «ждёт человека» для чата → FAIL; инъекция меняет роль → FAIL."
+ ]
+}
