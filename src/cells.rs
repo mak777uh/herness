@@ -405,6 +405,9 @@ pub struct Settings {
     /// Меньше движения (task-38, D-57): спиннеры — статичным значком.
     #[serde(default)]
     pub reduce_motion: bool,
+    /// D-98: масштаб всего текста 100/115/130/150% (настройки → «Размер текста»).
+    #[serde(default = "default_text_scale")]
+    pub text_scale: u32,
     /// D-84/task-60: агент может менять лимит раундов Continuous директивой в ответе.
     /// None/true — можно (default ON), Some(false) — владелец запретил (игнорировать + запись).
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -420,6 +423,10 @@ impl Settings {
 
 fn default_usage_mode() -> String {
     "compact".to_string()
+}
+
+fn default_text_scale() -> u32 {
+    100
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]

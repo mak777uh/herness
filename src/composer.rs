@@ -44,13 +44,16 @@ pub struct Column {
     pub side: f32,
 }
 
-/// Ширина/центр колонки ленты: max 760, поля ≥24 px (12 px на узкой ленте), минимум 180.
+/// Ширина/центр колонки ленты: max 760, поля ≥24 px (12 px на узкой ленте), минимум 180;
+/// на экстремально узкой ленте (масштаб 150% + правая панель) — до 120, чтобы текст не
+/// вылезал за рамку чата.
 pub fn feed_column(content_avail: f32) -> Column {
     let content_avail = content_avail.max(0.0);
     let side = if content_avail < 420.0 { NARROW_SIDE } else { SIDE_MARGIN };
+    let min_w = if content_avail < 204.0 { 120.0 } else { 180.0 };
     let width = (content_avail - side * 2.0)
-        .clamp(180.0, MAX_WIDTH)
-        .min(content_avail.max(180.0));
+        .clamp(min_w, MAX_WIDTH)
+        .min(content_avail.max(min_w));
     let left = ((content_avail - width) / 2.0).max(0.0);
     Column { width, left, side }
 }
@@ -201,6 +204,10 @@ mod tests {
         let w = feed_column(318.0);
         assert_eq!(w.width, 294.0);
         assert_eq!(w.side, NARROW_SIDE);
+        // экстремально узкая лента (150% + правая панель): не вылезаем за available.
+        let e = feed_column(181.0);
+        assert!(e.width <= 181.0);
+        assert_eq!(e.width, 157.0);
         // композер и лента: одна ширина и один центр (1280, сайдбар 280).
         let cl = layout(1252.0, 280.0);
         let fc = feed_column(968.0);

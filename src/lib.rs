@@ -22,6 +22,7 @@ pub mod room;
 pub mod schedule;
 pub mod stream;
 pub mod theme;
+pub mod typography;
 pub mod worker;
 
 use std::io::Write;

@@ -84,11 +84,12 @@ pub const OVERLAY: Color32 = Color32::from_rgba_unmultiplied_const(0, 0, 0, 140)
 pub const SHADOW: Color32 = Color32::from_rgba_unmultiplied_const(0, 0, 0, 89);
 
 /// Геометрия (логические точки; DESIGN-SYSTEM.md §4–§7).
-pub const SIDEBAR_W: f32 = 280.0;
+pub const SIDEBAR_W: f32 = 300.0;
 pub const HEADER_H: f32 = 48.0;
 pub const TABS_H: f32 = 44.0;
 pub const MAX_BUBBLE: f32 = 760.0;
-pub const TARGET_MIN: f32 = 32.0;
+/// D-98: минимальная зона нажатия (было 32 px — мелко для владельца).
+pub const TARGET_MIN: f32 = 36.0;
 pub const RADIUS_SM: u8 = 6;
 pub const RADIUS_MD: u8 = 8;
 pub const RADIUS_LG: u8 = 12;

@@ -199,6 +199,15 @@ impl HerenessApp {
 
         let mut store = Store::load(&data_dir, &root);
         store.state.settings.root = root.to_string_lossy().to_string();
+        // D-98: масштаб текста — настройка (100/115/130/150%); старые дома без поля → 100.
+        if store.state.settings.text_scale < 100 {
+            store.state.settings.text_scale = 100;
+        }
+        if let Ok(value) = std::env::var("HERNESS_UI_TEXT_SCALE") {
+            if let Ok(pct) = value.trim_end_matches('%').parse::<u32>() {
+                store.state.settings.text_scale = pct.clamp(100, 150);
+            }
+        }
         let board = Board::load(&data_dir);
         let telemetry = read_telemetry_file(&root);
         let mut cells = cells::load_cells(&store, &root, &data_dir);
@@ -1938,12 +1947,12 @@ impl HerenessApp {
                 .corner_radius(CornerRadius::same(8))
                 .inner_margin(Margin::symmetric(8, 5))
                 .show(ui, |ui| {
-                    ui.label(RichText::new(format!("Доска: {warning}")).color(TEXT).size(10.5));
+                    ui.label(RichText::new(format!("Доска: {warning}")).color(TEXT).size(herness_ui::typography::px(13.0)));
                 });
             ui.add_space(3.0);
         }
         ui.horizontal(|ui| {
-            ui.label(RichText::new("Общие задачи").size(12.5).color(TEXT).strong());
+            ui.label(RichText::new("Общие задачи").size(herness_ui::typography::px(16.0)).color(TEXT).strong());
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 if ui
                     .small_btn_ui("+")
@@ -1957,7 +1966,7 @@ impl HerenessApp {
         ui.label(
             RichText::new(format!("в работе {in_progress} · ждут {pending} · готово {completed}"))
                 .color(DIM)
-                .size(10.5),
+                .size(herness_ui::typography::px(13.0)),
         );
         ui.add_space(2.0);
         if self.board_show_create {
@@ -1983,7 +1992,7 @@ impl HerenessApp {
                         if nav_selectable(
                             ui,
                             self.board_priority_high,
-                            RichText::new("высокий приоритет").size(12.0),
+                            RichText::new("высокий приоритет").size(herness_ui::typography::px(14.0)),
                         )
                         .clicked()
                         {
@@ -2029,7 +2038,7 @@ impl HerenessApp {
             } else {
                 "Авто-разбор очереди: выкл"
             })
-            .size(12.0),
+            .size(herness_ui::typography::px(14.0)),
         )
         .on_hover_text(
                 "Свободная ячейка берёт следующую ожидающую задачу (высокий приоритет раньше, затем FIFO) \
@@ -2135,15 +2144,15 @@ impl HerenessApp {
                     .inner_margin(Margin::symmetric(8, 6))
                     .show(ui, |ui| {
                         ui.horizontal_wrapped(|ui| {
-                            ui.label(RichText::new(&task.id).color(theme::TEXT3).size(10.5).strong());
-                            ui.label(RichText::new(live::status_caption(&task.status)).color(status_color_for_board(&task.status)).size(10.5));
+                            ui.label(RichText::new(&task.id).color(theme::TEXT3).size(herness_ui::typography::px(13.0)).strong());
+                            ui.label(RichText::new(live::status_caption(&task.status)).color(status_color_for_board(&task.status)).size(herness_ui::typography::px(13.0)));
                             if task.priority == "high" {
-                                ui.label(RichText::new("высокий").color(BAD).size(10.5));
+                                ui.label(RichText::new("высокий").color(BAD).size(herness_ui::typography::px(13.0)));
                             }
                         });
-                        ui.label(RichText::new(&task.subject).color(TEXT).size(12.5).strong());
+                        ui.label(RichText::new(&task.subject).color(TEXT).size(herness_ui::typography::px(14.0)).strong());
                         if !task.description.trim().is_empty() {
-                            ui.label(RichText::new(&task.description).color(DIM).size(11.0));
+                            ui.label(RichText::new(&task.description).color(DIM).size(herness_ui::typography::px(13.0)));
                         }
                         let owner = task
                             .owner
@@ -2164,22 +2173,22 @@ impl HerenessApp {
                                 task.completed_at.as_ref().map(|t| format!(" · завершена: {t}")).unwrap_or_default()
                             ))
                             .color(DIM)
-                            .size(10.0),
+                            .size(herness_ui::typography::px(13.0)),
                         );
                         if !task.blocked_by.is_empty() {
                             ui.label(
                                 RichText::new(format!("заблокирована: {}", task.blocked_by.join(", ")))
                                     .color(WARN)
-                                    .size(10.5),
+                                    .size(herness_ui::typography::px(13.0)),
                             );
                         }
                         if let Some(result) = &task.result {
                             ui.add_space(2.0);
                             ui.horizontal_wrapped(|ui| {
-                                ui.label(RichText::new("результат:").color(DIM).size(10.5));
+                                ui.label(RichText::new("результат:").color(DIM).size(herness_ui::typography::px(13.0)));
                                 verdict_badge(ui, &result.verdict);
                                 if !result.run_id.is_empty() {
-                                    ui.label(RichText::new(format!("run {}", result.run_id)).color(DIM).size(10.0));
+                                    ui.label(RichText::new(format!("run {}", result.run_id)).color(DIM).size(herness_ui::typography::px(13.0)));
                                 }
                             });
                 if !result.answer.trim().is_empty() {
@@ -2188,11 +2197,11 @@ impl HerenessApp {
                     ui.label(
                         RichText::new(cells::truncate_title(&human_board_answer, 300))
                             .color(TEXT)
-                            .size(11.0),
+                            .size(herness_ui::typography::px(13.0)),
                     );
                 }
                             if !result.evidence.is_empty() {
-                                ui.label(RichText::new(&result.evidence).color(DIM).size(10.0));
+                                ui.label(RichText::new(&result.evidence).color(DIM).size(herness_ui::typography::px(13.0)));
                             }
                         }
                         ui.horizontal_wrapped(|ui| {
@@ -2233,7 +2242,7 @@ impl HerenessApp {
         if completed > 0 {
             if let Some(n) = self.board_clear_done_confirm {
                 ui.horizontal_wrapped(|ui| {
-                    ui.label(RichText::new(format!("Перенести {n} выполненных в архив?")).color(WARN).size(11.0));
+                    ui.label(RichText::new(format!("Перенести {n} выполненных в архив?")).color(WARN).size(herness_ui::typography::px(13.0)));
                     if small_btn(ui, "Да").clicked() {
                         actions.push(BoardAction::ClearCompleted);
                     }
@@ -2253,7 +2262,7 @@ impl HerenessApp {
             let can_clear_all = in_progress == 0;
             if let Some(n) = self.board_clear_all_confirm {
                 ui.horizontal_wrapped(|ui| {
-                    ui.label(RichText::new(format!("Очистить всё: {n} задач в архив?")).color(BAD).size(11.0));
+                    ui.label(RichText::new(format!("Очистить всё: {n} задач в архив?")).color(BAD).size(herness_ui::typography::px(13.0)));
                     if small_btn(ui, "Да, очистить").clicked() {
                         actions.push(BoardAction::ClearAll);
                     }
@@ -2264,7 +2273,7 @@ impl HerenessApp {
             } else if ui
                 .add_enabled(
                     can_clear_all,
-                    egui::Button::new(RichText::new("Очистить всё").size(11.0)),
+                    egui::Button::new(RichText::new("Очистить всё").size(herness_ui::typography::px(13.0))),
                 )
                 .on_hover_text(if can_clear_all {
                     "Перенести все задачи в архив и очистить доску (с подтверждением)"
@@ -2347,17 +2356,54 @@ impl HerenessApp {
 
     fn ui_settings_panel(&mut self, ui: &mut egui::Ui) {
         ui.add_space(4.0);
-        ui.horizontal(|ui| {
-            ui.label(RichText::new("Настройки").size(15.0).strong());
+        let header_resp = ui.horizontal(|ui| {
+            ui.label(RichText::new("Настройки").size(herness_ui::typography::px(16.0)).strong());
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 if ui.button("×").clicked() {
                     self.right_panel = None;
                 }
             });
         });
-        ui.separator();
-        ui.separator();
-        ui.label(RichText::new("Continuous (не спать) — лимиты").color(DIM).size(11.5));
+        // D-98: своя поверхность настроек + сильная нижняя граница заголовка.
+        let hr = header_resp.response.rect;
+        zone_hline(ui, hr, hr.bottom() + 5.0, theme::BORDER_STRONG);
+        ui.add_space(10.0);
+        // D-98: «Настройки → Размер текста» (100/115/130/150%), persist.
+        ui.label(
+            RichText::new("Размер текста")
+                .size(herness_ui::typography::px(herness_ui::typography::SECTION))
+                .strong(),
+        );
+        ui.add_space(4.0);
+        ui.horizontal_wrapped(|ui| {
+            for pct in [100u32, 115, 130, 150] {
+                let selected = self.store.state.settings.text_scale.clamp(100, 150) == pct;
+                if nav_selectable(
+                    ui,
+                    selected,
+                    RichText::new(format!("{pct}%"))
+                        .size(herness_ui::typography::px(herness_ui::typography::NAV)),
+                )
+                .clicked()
+                {
+                    self.store.state.settings.text_scale = pct;
+                    match self.store.save() {
+                        Ok(()) => {
+                            herness_ui::typography::set_scale_percent(pct);
+                            herness_ui::log_line(&format!("gui: размер текста {pct}%"));
+                        }
+                        Err(err) => self.action_error = Some(format!("настройки: {err}")),
+                    }
+                }
+            }
+        });
+        ui.label(
+            RichText::new("Масштаб текста и элементов (100–150%). Настройки сохраняются.")
+                .color(DIM)
+                .size(herness_ui::typography::px(herness_ui::typography::META)),
+        );
+        ui.add_space(8.0);
+        ui.label(RichText::new("Continuous (не спать) — лимиты").color(DIM).size(herness_ui::typography::px(13.0)));
         let cont_snapshot = self.store.state.continuous.clone();
         ui.label(
             RichText::new(format!(
@@ -2375,7 +2421,7 @@ impl HerenessApp {
                     .unwrap_or_default()
             ))
             .color(if cont_snapshot.enabled { OK } else { DIM })
-            .size(10.5),
+            .size(herness_ui::typography::px(13.0)),
         );
         let mut cont_rounds_ui = cont_snapshot
             .max_rounds
@@ -2388,7 +2434,7 @@ impl HerenessApp {
             .clamp(herness_ui::cells::CONT_FAILURES_MIN, herness_ui::cells::CONT_FAILURES_MAX);
         let mut cont_limits_changed = false;
         ui.horizontal(|ui| {
-            ui.label(RichText::new("Раундов:").color(TEXT).size(12.0));
+            ui.label(RichText::new("Раундов:").color(TEXT).size(herness_ui::typography::px(14.0)));
             if ui
                 .add_sized(
                     [140.0, 20.0],
@@ -2414,7 +2460,7 @@ impl HerenessApp {
             }
         });
         ui.horizontal(|ui| {
-            ui.label(RichText::new("Время, с:").color(TEXT).size(12.0));
+            ui.label(RichText::new("Время, с:").color(TEXT).size(herness_ui::typography::px(14.0)));
             if ui
                 .add(
                     egui::DragValue::new(&mut cont_wall_ui)
@@ -2427,7 +2473,7 @@ impl HerenessApp {
             }
         });
         ui.horizontal(|ui| {
-            ui.label(RichText::new("Ошибок подряд:").color(TEXT).size(12.0));
+            ui.label(RichText::new("Ошибок подряд:").color(TEXT).size(herness_ui::typography::px(14.0)));
             if ui
                 .add(
                     egui::DragValue::new(&mut cont_fail_ui)
@@ -2442,7 +2488,7 @@ impl HerenessApp {
         ui.label(
             RichText::new("диапазоны: раунды 1..=1000 · время 60..=86400 с · ошибки 1..=50")
                 .color(DIM)
-                .size(10.0),
+                .size(herness_ui::typography::px(13.0)),
         );
         if cont_snapshot.enabled && cont_rounds_ui <= cont_snapshot.rounds {
             ui.label(
@@ -2451,7 +2497,7 @@ impl HerenessApp {
                     cont_rounds_ui, cont_snapshot.rounds
                 ))
                 .color(WARN)
-                .size(10.5),
+                .size(herness_ui::typography::px(13.0)),
             );
         }
         let agent_allowed = self.store.state.settings.agent_can_set_continuous_rounds();
@@ -2462,7 +2508,7 @@ impl HerenessApp {
                 "Агент может менять лимит раундов: {}",
                 if agent_allowed { "вкл" } else { "выкл" }
             ))
-            .size(12.0),
+            .size(herness_ui::typography::px(14.0)),
         )
         .clicked()
         {
@@ -2478,7 +2524,7 @@ impl HerenessApp {
                 "Агент может изменить только лимит раундов директивой [[herness-set: continuous.max_rounds=N]] (не on/off, не время, не ошибки); применение — с аудитом и уведомлением.",
             )
             .color(DIM)
-            .size(10.0),
+            .size(herness_ui::typography::px(13.0)),
         );
         if cont_limits_changed {
             self.apply_continuous_limits_ui(cont_rounds_ui, cont_wall_ui, cont_fail_ui, "настройки");
@@ -2490,48 +2536,48 @@ impl HerenessApp {
                 bridge::BRIDGE_MODEL_LINE
             ))
             .color(TEXT)
-            .size(12.0),
+            .size(herness_ui::typography::px(14.0)),
         );
         ui.label(
             RichText::new(
                 "Модель комнаты зашита в accept-run.ps1 (общая для всех ячеек); выбор в комнате — E-010 (herness-dev).",
             )
             .color(DIM)
-            .size(10.5),
+            .size(herness_ui::typography::px(13.0)),
         );
         ui.add_space(4.0);
         ui.label(
             RichText::new("Vision-модель (vision-проба/фоллбэк для картинок; не модель комнаты)")
                 .color(DIM)
-                .size(11.5),
+                .size(herness_ui::typography::px(13.0)),
         );
         let current_model = self.store.state.settings.model.clone();
         for m in bridge::VISION_MODELS {
-            if nav_selectable(ui, current_model == *m, RichText::new(*m).size(12.0)).clicked() {
+            if nav_selectable(ui, current_model == *m, RichText::new(*m).size(herness_ui::typography::px(14.0))).clicked() {
                 self.store.state.settings.model = (*m).to_string();
             }
         }
-        ui.label(RichText::new("Vision-модель влияет только на vision-пробу/фоллбэк; в комнату не пробрасывается (E-010).").color(DIM).size(10.5));
+        ui.label(RichText::new("Vision-модель влияет только на vision-пробу/фоллбэк; в комнату не пробрасывается (E-010).").color(DIM).size(herness_ui::typography::px(13.0)));
         ui.add_space(6.0);
-        ui.label(RichText::new("Reasoning effort (сохраняется; в комнату пока не пробрасывается)").color(DIM).size(11.5));
+        ui.label(RichText::new("Reasoning effort (сохраняется; в комнату пока не пробрасывается)").color(DIM).size(herness_ui::typography::px(13.0)));
         let current_effort = self.store.state.settings.reasoning_effort.clone();
         ui.horizontal(|ui| {
             for e in ["low", "high", "max"] {
-                if nav_selectable(ui, current_effort == e, RichText::new(e).size(12.0)).clicked() {
+                if nav_selectable(ui, current_effort == e, RichText::new(e).size(herness_ui::typography::px(14.0))).clicked() {
                     self.store.state.settings.reasoning_effort = e.to_string();
                 }
             }
         });
         ui.add_space(6.0);
-        ui.label(RichText::new("Шкала расхода (usage)").color(DIM).size(11.5));
+        ui.label(RichText::new("Шкала расхода (usage)").color(DIM).size(herness_ui::typography::px(13.0)));
         let cur_usage = self.store.state.settings.usage.clone();
         ui.horizontal(|ui| {
-            if nav_selectable(ui, cur_usage == "compact", RichText::new("compact").size(12.0)).clicked() {
+            if nav_selectable(ui, cur_usage == "compact", RichText::new("compact").size(herness_ui::typography::px(14.0))).clicked() {
                 self.store.state.settings.usage = "compact".to_string();
                 self.right_panel = None;
                 let _ = self.store.save();
             }
-            if nav_selectable(ui, cur_usage == "detailed", RichText::new("detailed").size(12.0)).clicked() {
+            if nav_selectable(ui, cur_usage == "detailed", RichText::new("detailed").size(herness_ui::typography::px(14.0))).clicked() {
                 self.store.state.settings.usage = "detailed".to_string();
                 self.right_panel = Some(RightPanel::Usage);
                 let _ = self.store.save();
@@ -2546,7 +2592,7 @@ impl HerenessApp {
         if nav_selectable(
             ui,
             self.store.state.settings.reduce_motion,
-            RichText::new(reduce_label).size(12.0),
+            RichText::new(reduce_label).size(herness_ui::typography::px(14.0)),
         )
         .clicked()
         {
@@ -2561,12 +2607,12 @@ impl HerenessApp {
                 "Спиннер крутится только у задач «В работе» и только пока они видны; reduced-motion (настройка/система) → статичный значок.",
             )
             .color(DIM)
-            .size(10.0),
+            .size(herness_ui::typography::px(13.0)),
         );
         if system_reduced_motion() {
-            ui.label(RichText::new("Система просит reduced-motion — анимация выключена.").color(DIM).size(10.0));
+            ui.label(RichText::new("Система просит reduced-motion — анимация выключена.").color(DIM).size(herness_ui::typography::px(13.0)));
         }
-        ui.label(RichText::new("Лимит раундов goal").color(DIM).size(11.5));
+        ui.label(RichText::new("Лимит раундов goal").color(DIM).size(herness_ui::typography::px(13.0)));
         let mut rounds = self.store.state.settings.max_goal_rounds.max(1);
         if ui.add(egui::DragValue::new(&mut rounds).range(1..=20)).changed() {
             self.store.state.settings.max_goal_rounds = rounds;
@@ -2588,7 +2634,7 @@ impl HerenessApp {
                     .unwrap_or_default()
             ))
             .color(if cont_snapshot.enabled { OK } else { DIM })
-            .size(10.5),
+            .size(herness_ui::typography::px(13.0)),
         );
         let mut cont_rounds_ui = cont_snapshot
             .max_rounds
@@ -2601,7 +2647,7 @@ impl HerenessApp {
             .clamp(herness_ui::cells::CONT_FAILURES_MIN, herness_ui::cells::CONT_FAILURES_MAX);
         let mut cont_limits_changed = false;
         ui.horizontal(|ui| {
-            ui.label(RichText::new("Раундов:").color(TEXT).size(12.0));
+            ui.label(RichText::new("Раундов:").color(TEXT).size(herness_ui::typography::px(14.0)));
             if ui
                 .add(
                     egui::Slider::new(
@@ -2626,7 +2672,7 @@ impl HerenessApp {
             }
         });
         ui.horizontal(|ui| {
-            ui.label(RichText::new("Время, с:").color(TEXT).size(12.0));
+            ui.label(RichText::new("Время, с:").color(TEXT).size(herness_ui::typography::px(14.0)));
             if ui
                 .add(
                     egui::DragValue::new(&mut cont_wall_ui)
@@ -2639,7 +2685,7 @@ impl HerenessApp {
             }
         });
         ui.horizontal(|ui| {
-            ui.label(RichText::new("Ошибок подряд:").color(TEXT).size(12.0));
+            ui.label(RichText::new("Ошибок подряд:").color(TEXT).size(herness_ui::typography::px(14.0)));
             if ui
                 .add(
                     egui::DragValue::new(&mut cont_fail_ui)
@@ -2654,7 +2700,7 @@ impl HerenessApp {
         ui.label(
             RichText::new("диапазоны: раунды 1..=1000 · время 60..=86400 с · ошибки 1..=50")
                 .color(DIM)
-                .size(10.0),
+                .size(herness_ui::typography::px(13.0)),
         );
         if cont_snapshot.enabled && cont_rounds_ui <= cont_snapshot.rounds {
             ui.label(
@@ -2663,7 +2709,7 @@ impl HerenessApp {
                     cont_rounds_ui, cont_snapshot.rounds
                 ))
                 .color(WARN)
-                .size(10.5),
+                .size(herness_ui::typography::px(13.0)),
             );
         }
         let agent_allowed = self.store.state.settings.agent_can_set_continuous_rounds();
@@ -2674,7 +2720,7 @@ impl HerenessApp {
                 "Агент может менять лимит раундов: {}",
                 if agent_allowed { "вкл" } else { "выкл" }
             ))
-            .size(12.0),
+            .size(herness_ui::typography::px(14.0)),
         )
         .clicked()
         {
@@ -2690,21 +2736,21 @@ impl HerenessApp {
                 "Агент может изменить только лимит раундов директивой [[herness-set: continuous.max_rounds=N]] (не on/off, не время, не ошибки); применение — с аудитом и уведомлением.",
             )
             .color(DIM)
-            .size(10.0),
+            .size(herness_ui::typography::px(13.0)),
         );
         if cont_limits_changed {
             self.apply_continuous_limits_ui(cont_rounds_ui, cont_wall_ui, cont_fail_ui, "настройки");
         }
         ui.add_space(6.0);
-        ui.label(RichText::new("Upstream моста (при следующем запуске)").color(DIM).size(11.5));
+        ui.label(RichText::new("Upstream моста (при следующем запуске)").color(DIM).size(herness_ui::typography::px(13.0)));
         ui.add(
             TextEdit::singleline(&mut self.store.state.settings.upstream)
                 .min_size(egui::vec2(0.0, theme::TARGET_MIN))
                 .desired_width(f32::INFINITY)
                 .font(egui::TextStyle::Small),
         );
-        ui.label(RichText::new(format!("root: {}", self.root.display())).color(DIM).size(11.0));
-        ui.label(RichText::new(format!("мост: 127.0.0.1:{}", self.store.state.settings.bridge_port)).color(DIM).size(11.0));
+        ui.label(RichText::new(format!("root: {}", self.root.display())).color(DIM).size(herness_ui::typography::px(13.0)));
+        ui.label(RichText::new(format!("мост: 127.0.0.1:{}", self.store.state.settings.bridge_port)).color(DIM).size(herness_ui::typography::px(13.0)));
         if primary_btn(ui, "Сохранить настройки", true).clicked() {
             match self.store.save() {
                 Ok(()) => self.notifications.push("Настройки сохранены".to_string()),
@@ -2713,7 +2759,7 @@ impl HerenessApp {
         }
         ui.add_space(8.0);
         ui.separator();
-        ui.label(RichText::new("Цель сессии (goal)").color(DIM).size(11.5));
+        ui.label(RichText::new("Цель сессии (goal)").color(DIM).size(herness_ui::typography::px(13.0)));
         ui.add(TextEdit::multiline(&mut self.goal_input).hint_text("Опишите цель сессии…").desired_rows(2).desired_width(f32::INFINITY));
         if ui.button("Запустить цель").clicked() {
             let text = self.goal_input.trim().to_string();
@@ -2722,13 +2768,13 @@ impl HerenessApp {
                 self.start_goal(&text);
             }
         }
-        ui.label(RichText::new("Агент идёт раундами до маркера «ЦЕЛЬ ДОСТИГНУТА» или лимита; пауза/продолжить — в плашке цели над лентой.").color(DIM).size(10.5));
+        ui.label(RichText::new("Агент идёт раундами до маркера «ЦЕЛЬ ДОСТИГНУТА» или лимита; пауза/продолжить — в плашке цели над лентой.").color(DIM).size(herness_ui::typography::px(13.0)));
     }
 
     fn ui_schedule_panel(&mut self, ui: &mut egui::Ui) {
         ui.add_space(4.0);
         ui.horizontal(|ui| {
-            ui.label(RichText::new("Расписание").size(15.0).strong());
+            ui.label(RichText::new("Расписание").size(herness_ui::typography::px(16.0)).strong());
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 if ui.button("×").clicked() {
                     self.right_panel = None;
@@ -2743,7 +2789,7 @@ impl HerenessApp {
         let mut run_now: Option<String> = None;
         let items: Vec<ScheduleItem> = self.store.state.schedules.clone();
         if items.is_empty() {
-            ui.label(RichText::new("Пока пусто. Добавьте задачу ниже или командой /timer.").color(DIM).size(11.5));
+            ui.label(RichText::new("Пока пусто. Добавьте задачу ниже или командой /timer.").color(DIM).size(herness_ui::typography::px(13.0)));
         }
         for item in &items {
             Frame::new()
@@ -2759,7 +2805,7 @@ impl HerenessApp {
                         {
                             toggle = Some((item.id.clone(), !item.enabled));
                         }
-                        ui.label(RichText::new(cells::truncate_title(&item.task, 40)).color(if item.enabled { TEXT } else { DIM }).size(12.0));
+                        ui.label(RichText::new(cells::truncate_title(&item.task, 40)).color(if item.enabled { TEXT } else { DIM }).size(herness_ui::typography::px(14.0)));
                     });
                     ui.label(
                         RichText::new(format!(
@@ -2770,7 +2816,7 @@ impl HerenessApp {
                             item.runs
                         ))
                         .color(DIM)
-                        .size(10.5),
+                        .size(herness_ui::typography::px(13.0)),
                     );
                     ui.horizontal(|ui| {
                         if small_btn(ui, "Запустить сейчас").clicked() {
@@ -2808,7 +2854,7 @@ impl HerenessApp {
         }
         ui.add_space(6.0);
         ui.separator();
-        ui.label(RichText::new("Новая задача").color(DIM).size(11.5));
+        ui.label(RichText::new("Новая задача").color(DIM).size(herness_ui::typography::px(13.0)));
         ui.add(TextEdit::multiline(&mut self.sched_task).hint_text("Текст задачи…").desired_rows(2).desired_width(f32::INFINITY));
         ui.horizontal(|ui| {
             ui.selectable_value(&mut self.sched_kind, SchedKind::Once, "разово через");
@@ -2896,7 +2942,7 @@ impl HerenessApp {
                 }
             }
         }
-        ui.label(RichText::new("Таймер работает, пока клиент открыт. Разовые после срабатывания выключаются.").color(DIM).size(10.5));
+        ui.label(RichText::new("Таймер работает, пока клиент открыт. Разовые после срабатывания выключаются.").color(DIM).size(herness_ui::typography::px(13.0)));
     }
 }
 
@@ -2917,6 +2963,8 @@ fn chat_path_unused() {}
 impl eframe::App for HerenessApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
+        herness_ui::typography::set_scale_percent(self.store.state.settings.text_scale);
+        herness_ui::typography::apply(&ctx);
         self.auto_minimize_step(&ctx);
         self.maybe_screenshot(&ctx);
         self.pump_events(&ctx);
@@ -2981,7 +3029,7 @@ impl eframe::App for HerenessApp {
                                     let color = status_color(*status);
                                     let label = RichText::new(format!("● {name}"))
                                         .color(if selected { TEXT } else { color })
-                                        .size(13.0);
+                                        .size(herness_ui::typography::px(13.5));
                                     let resp = nav_selectable(ui, selected, label)
                                         .on_hover_text(format!("{name} — {}", status.label()));
                                     if resp.clicked() {
@@ -3034,7 +3082,7 @@ impl eframe::App for HerenessApp {
                                 "{cont_prefix}сессия: {runs} прогон(ов) · {secs:.0} с · проверено {pass} · не получилось {fail} · прочие {other} · ≈{tok} ток."
                             ))
                             .color(if cont.enabled { OK } else { DIM })
-                            .size(10.5),
+                            .size(herness_ui::typography::px(13.0)),
                         );
                         // D-94: метрики справа отделены вертикальной структурной линией.
                         ui.separator();
@@ -3143,7 +3191,7 @@ impl eframe::App for HerenessApp {
                             ui.label(
                                 RichText::new("Доска общая для всех ячеек и владельца. Взять задачу может только одна ячейка (claim); ответ прогона → «Выполнено» с вердиктом.")
                                     .color(DIM)
-                                    .size(10.0),
+                                    .size(herness_ui::typography::px(13.0)),
                             );
                         });
                 }
@@ -3163,7 +3211,7 @@ impl eframe::App for HerenessApp {
                                     if nav_selectable(
                                         ui,
                                         tasks_selected,
-                                        RichText::new("Задачи").size(12.0).strong(),
+                                        RichText::new("Задачи").size(herness_ui::typography::px(14.0)).strong(),
                                     )
                                     .clicked()
                                     {
@@ -3172,7 +3220,7 @@ impl eframe::App for HerenessApp {
                                     if nav_selectable(
                                         ui,
                                         !tasks_selected,
-                                        RichText::new("История").size(12.0),
+                                    RichText::new("История").size(herness_ui::typography::px(14.0)),
                                     )
                                     .clicked()
                                     {
@@ -3186,7 +3234,7 @@ impl eframe::App for HerenessApp {
                         if self.sidebar_tab == SidebarTab::Tasks {
                             self.board_ui(ui);
                         } else {
-                        ui.label(RichText::new("Ячейки").size(12.0).color(TEXT).strong());
+                        ui.label(RichText::new("Ячейки").size(herness_ui::typography::px(16.0)).color(TEXT).strong());
                         ui.add_space(4.0);
                         for (index, name, _role, status, count) in &cells_snapshot2 {
                             let selected = *index == self.selected;
@@ -3197,7 +3245,7 @@ impl eframe::App for HerenessApp {
                                 count
                             ))
                             .color(if selected { TEXT } else { DIM })
-                            .size(12.0);
+                            .size(herness_ui::typography::px(14.0));
                             if nav_selectable(ui, selected, label).clicked() {
                                 sidebar_switch = Some(*index);
                             }
@@ -3209,7 +3257,7 @@ impl eframe::App for HerenessApp {
                         ui.add_space(8.0);
                         ui.separator();
                         ui.add_space(4.0);
-                        ui.label(RichText::new("Сессии").size(12.0).color(TEXT).strong());
+                        ui.label(RichText::new("Сессии").size(herness_ui::typography::px(16.0)).color(TEXT).strong());
                         ui.add_space(2.0);
                         for (sid, title, active, has_goal) in &sessions_snapshot {
                             let label = RichText::new(format!(
@@ -3218,7 +3266,7 @@ impl eframe::App for HerenessApp {
                                 cells::truncate_title(title, 32)
                             ))
                             .color(if *active { TEXT } else { DIM })
-                            .size(12.0);
+                            .size(herness_ui::typography::px(14.0));
                             if nav_selectable(ui, *active, label).clicked() {
                                 session_switch = Some(sid.clone());
                             }
@@ -3229,10 +3277,10 @@ impl eframe::App for HerenessApp {
                         ui.add_space(8.0);
                         ui.separator();
                         ui.add_space(4.0);
-                        ui.label(RichText::new("История").size(12.0).color(TEXT).strong());
+                        ui.label(RichText::new("История").size(herness_ui::typography::px(16.0)).color(TEXT).strong());
                         ui.add_space(2.0);
                         if history_snapshot.is_empty() {
-                            ui.label(RichText::new("пока пусто — задайте первую задачу").color(DIM).size(11.0));
+                            ui.label(RichText::new("пока пусто — задайте первую задачу").color(DIM).size(herness_ui::typography::px(13.0)));
                         }
                         let show_archive_side = self.show_archive;
                         for (task, verdict, seconds, display, files, archive) in &history_snapshot {
@@ -3255,7 +3303,7 @@ impl eframe::App for HerenessApp {
                                 label.push_str(&format!("\n[вложений: {}]", files.len()));
                             }
                             if ui
-                                .add(egui::Button::new(RichText::new(label).color(color).size(12.0)).frame(false))
+                                .add(egui::Button::new(RichText::new(label).color(color).size(herness_ui::typography::px(14.0))).frame(false))
                                 .on_hover_text(task)
                                 .clicked()
                             {
@@ -3272,7 +3320,7 @@ impl eframe::App for HerenessApp {
                                 stats.0, stats.1, stats.2, stats.3, stats.5
                             ))
                             .color(DIM)
-                            .size(10.5),
+                            .size(herness_ui::typography::px(13.0)),
                         );
                         }
                     });
@@ -3301,7 +3349,7 @@ impl eframe::App for HerenessApp {
         if let Some(panel) = self.right_panel {
             let right_panel = egui::Panel::right("right-panel")
                 .resizable(false)
-                .exact_size(330.0)
+                .exact_size(340.0)
                 .frame(
                     Frame::new()
                         .fill(PANEL)
@@ -3321,8 +3369,10 @@ impl eframe::App for HerenessApp {
         }
 
         // центральная лента
+        // D-98: чат — отдельная область с 8px зазором от боковых зон и структурной
+        // рамкой BG + BORDER_SUBTLE; настройки/сайдбар остаются на S1.
         egui::CentralPanel::default()
-            .frame(Frame::new().fill(BG).inner_margin(Margin::symmetric(16, 6)))
+            .frame(Frame::new().fill(BG).inner_margin(Margin::symmetric(8, 6)))
             .show(ui, |ui| {
                 // D-94: контекстная полоса сессии — отдельная поверхность с нижней границей,
                 // не смешивается с лентой/ошибками.
@@ -3339,7 +3389,14 @@ impl eframe::App for HerenessApp {
                     theme::BORDER_STRONG,
                 );
                 ui.add_space(4.0);
-                self.chat_ui(ui);
+                Frame::new()
+                    .fill(BG)
+                    .stroke(Stroke::new(1.0, theme::BORDER_SUBTLE))
+                    .corner_radius(CornerRadius::same(8))
+                    .inner_margin(Margin::symmetric(12, 8))
+                    .show(ui, |ui| {
+                        self.chat_ui(ui);
+                    });
             });
     }
 }
@@ -3381,7 +3438,7 @@ impl HerenessApp {
                         let row = |ui: &mut egui::Ui, title: &str, hint: &str| -> bool {
                             ui.add(
                                 egui::Button::new(
-                                    RichText::new(format!("{title}   ·   {hint}")).size(12.0),
+                                    RichText::new(format!("{title}   ·   {hint}")).size(herness_ui::typography::px(14.0)),
                                 )
                                 .min_size(egui::vec2(
                                     ui.available_width().max(220.0),
@@ -3391,7 +3448,7 @@ impl HerenessApp {
                             .clicked()
                         };
                         ScrollArea::vertical().max_height(480.0).show(ui, |ui| {
-                            ui.label(RichText::new("Файлы").color(DIM).size(11.0).strong());
+                            ui.label(RichText::new("Файлы").color(DIM).size(herness_ui::typography::px(13.0)).strong());
                             for id in ["attach-file", "attach-image"] {
                                 if let Some(def) = herness_ui::actions::find(id) {
                                     if row(ui, def.title, def.hint) {
@@ -3401,7 +3458,7 @@ impl HerenessApp {
                             }
                             ui.add_space(4.0);
                             ui.separator();
-                            ui.label(RichText::new("Режимы").color(DIM).size(11.0).strong());
+                            ui.label(RichText::new("Режимы").color(DIM).size(herness_ui::typography::px(13.0)).strong());
                             if let Some(g) = &goal {
                                 ui.label(
                                     RichText::new(format!(
@@ -3416,7 +3473,7 @@ impl HerenessApp {
                                             .unwrap_or_default()
                                     ))
                                     .color(if g.status == "active" { OK } else { WARN })
-                                    .size(11.5),
+                                    .size(herness_ui::typography::px(13.0)),
                                 );
                                 ui.horizontal_wrapped(|ui| {
                                     match g.status.as_str() {
@@ -3450,7 +3507,7 @@ impl HerenessApp {
                                     }
                                 });
                             } else {
-                                ui.label(RichText::new("Goal: нет цели").color(DIM).size(11.5));
+                                ui.label(RichText::new("Goal: нет цели").color(DIM).size(herness_ui::typography::px(13.0)));
                             }
                             if row(ui, "Goal — цель сессии", "/goal <цель>") {
                                 actions.push(("goal".into(), String::new()));
@@ -3502,7 +3559,7 @@ impl HerenessApp {
                                         .unwrap_or_default()
                                 ))
                                 .color(if cont.enabled { OK } else { DIM })
-                                .size(10.5),
+                                .size(herness_ui::typography::px(13.0)),
                             );
                             // D-84: тот же лимит раундов рядом с Continuous — слайдер + число.
                             let mut quick_rounds = cont.max_rounds.clamp(
@@ -3510,7 +3567,7 @@ impl HerenessApp {
                                 herness_ui::cells::CONT_ROUNDS_MAX,
                             );
                             ui.horizontal(|ui| {
-                                ui.label(RichText::new("Лимит раундов:").color(DIM).size(10.5));
+                                ui.label(RichText::new("Лимит раундов:").color(DIM).size(herness_ui::typography::px(13.0)));
                                 let mut quick_changed = false;
                                 if ui
                                     .add_sized(
@@ -3546,11 +3603,11 @@ impl HerenessApp {
                             ui.label(
                                 RichText::new("Обычный (single-shot) — по умолчанию; Plan не делаем (D-38).")
                                     .color(DIM)
-                                    .size(10.0),
+                                    .size(herness_ui::typography::px(13.0)),
                             );
                             ui.add_space(4.0);
                             ui.separator();
-                            ui.label(RichText::new("Команды").color(DIM).size(11.0).strong());
+                            ui.label(RichText::new("Команды").color(DIM).size(herness_ui::typography::px(13.0)).strong());
                             for id in ["new-session", "goal", "timer", "help"] {
                                 if let Some(def) = herness_ui::actions::find(id) {
                                     if row(ui, def.title, def.hint) {
@@ -3561,7 +3618,7 @@ impl HerenessApp {
                             ui.add_space(4.0);
                             ui.separator();
                             let section_label = ui.label(
-                                RichText::new("Модель и усилие").color(DIM).size(11.0).strong(),
+                                RichText::new("Модель и усилие").color(DIM).size(herness_ui::typography::px(13.0)).strong(),
                             );
                             if self.plus_menu_focus_model {
                                 ui.scroll_to_rect(section_label.rect, Some(Align::TOP));
@@ -3573,18 +3630,18 @@ impl HerenessApp {
                                     bridge::BRIDGE_MODEL_LINE, effort
                                 ))
                                 .color(TEXT)
-                                .size(11.0)
+                                .size(herness_ui::typography::px(13.0))
                                 .strong(),
                             );
                             ui.label(
                                 RichText::new("В комнату модель/усилие пока не пробрасываются (E-010/task-7); vision-фоллбэк — сразу; поведение не меняется.")
                                     .color(DIM)
-                                    .size(10.0),
+                                    .size(herness_ui::typography::px(13.0)),
                             );
                             ui.label(
                                 RichText::new("Усилие (reasoning effort; сохраняется, в комнату пока не пробрасывается)")
                                     .color(DIM)
-                                    .size(10.0),
+                                    .size(herness_ui::typography::px(13.0)),
                             );
                             ui.horizontal(|ui| {
                                 for e in ["low", "high", "max"] {
@@ -3598,7 +3655,7 @@ impl HerenessApp {
                             ui.label(
                                 RichText::new("Vision-модель (vision-проба/фоллбэк для картинок; не модель комнаты)")
                                     .color(DIM)
-                                    .size(10.5),
+                                    .size(herness_ui::typography::px(13.0)),
                             );
                             for m in bridge::VISION_MODELS {
                                 let mark = if model == *m { "✓ " } else { "· " };
@@ -3609,7 +3666,7 @@ impl HerenessApp {
                             ui.label(
                                 RichText::new("Esc — закрыть; после действия меню закрывается (тогглы/подменю остаются).")
                                     .color(DIM)
-                                    .size(10.0),
+                                    .size(herness_ui::typography::px(13.0)),
                             );
                         });
                     });
@@ -3626,7 +3683,7 @@ impl HerenessApp {
     fn ui_usage_panel(&mut self, ui: &mut egui::Ui) {
         ui.add_space(4.0);
         ui.horizontal(|ui| {
-            ui.label(RichText::new("Расход").size(15.0).strong());
+            ui.label(RichText::new("Расход").size(herness_ui::typography::px(16.0)).strong());
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 if ui.button("×").clicked() {
                     self.right_panel = None;
@@ -3643,14 +3700,14 @@ impl HerenessApp {
                      для комнаты время пишется уже сейчас, usage/токены — после task-25 (canonical metrics).",
                 )
                 .color(DIM)
-                .size(11.5),
+                .size(herness_ui::typography::px(13.0)),
             );
             ui.add_space(4.0);
             ui.label(
                 RichText::new("↑ — · ↓ — · кэш — · ctx — · tok/s —")
                     .monospace()
                     .color(DIM)
-                    .size(12.0),
+                    .size(herness_ui::typography::px(14.0)),
             );
             return;
         };
@@ -3665,14 +3722,14 @@ impl HerenessApp {
                     .unwrap_or_default()
             ))
             .color(TEXT)
-            .size(12.0)
+            .size(herness_ui::typography::px(14.0))
             .strong(),
         );
         ui.label(
             RichText::new(metrics::compact_line(last))
                 .monospace()
                 .color(TEXT)
-                .size(12.5),
+                .size(herness_ui::typography::px(14.0)),
         );
         ui.add_space(3.0);
         if let Some(u) = &last.usage {
@@ -3691,9 +3748,9 @@ impl HerenessApp {
             ];
             for (k, v) in kv {
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new(k).color(DIM).size(11.5));
+                    ui.label(RichText::new(k).color(DIM).size(herness_ui::typography::px(13.0)));
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        ui.label(RichText::new(v).monospace().color(TEXT).size(11.5));
+                        ui.label(RichText::new(v).monospace().color(TEXT).size(herness_ui::typography::px(13.0)));
                     });
                 });
             }
@@ -3701,7 +3758,7 @@ impl HerenessApp {
             ui.label(
                 RichText::new("usage: — (нет данных от провайдера; комнатные токены — после task-25; не 0)")
                     .color(DIM)
-                    .size(11.0),
+                    .size(herness_ui::typography::px(13.0)),
             );
         }
         ui.add_space(4.0);
@@ -3713,7 +3770,7 @@ impl HerenessApp {
                 metrics::fmt_pct(last.context_used_pct)
             ))
             .color(DIM)
-            .size(11.5),
+            .size(herness_ui::typography::px(13.0)),
         );
         if let Some(pct) = last.context_used_pct {
             let (rect, _) = ui.allocate_exact_size(
@@ -3737,7 +3794,7 @@ impl HerenessApp {
                 metrics::Pressure::Warning => "скоро компакция (≥80%)",
                 metrics::Pressure::Normal => "запас контекста",
             };
-            ui.label(RichText::new(hint).color(DIM).size(10.5));
+            ui.label(RichText::new(hint).color(DIM).size(herness_ui::typography::px(13.0)));
         }
         ui.add_space(4.0);
         ui.label(
@@ -3755,13 +3812,13 @@ impl HerenessApp {
                 metrics::fmt_tps(last.tokens_per_second, last.speed_estimated)
             ))
             .color(DIM)
-            .size(11.0),
+            .size(herness_ui::typography::px(13.0)),
         );
         if last.speed_estimated {
             ui.label(
                 RichText::new("tok/s — оценка по wall_ms (сеть/очередь/QEMU); точно — со стримом (E-008/task-7).")
                     .color(DIM)
-                    .size(10.0),
+                    .size(herness_ui::typography::px(13.0)),
             );
         }
         let sid = self.active_session_id().unwrap_or_default();
@@ -3781,13 +3838,13 @@ impl HerenessApp {
                 t.wall_ms as f64 / 1000.0
             ))
             .color(TEXT)
-            .size(11.0),
+            .size(herness_ui::typography::px(13.0)),
         );
         ui.add_space(4.0);
         ui.separator();
-        ui.label(RichText::new("Последние ходы").color(DIM).size(11.5).strong());
+        ui.label(RichText::new("Последние ходы").color(DIM).size(herness_ui::typography::px(13.0)).strong());
         if sid.is_empty() {
-            ui.label(RichText::new("—").color(DIM).size(11.0));
+            ui.label(RichText::new("—").color(DIM).size(herness_ui::typography::px(13.0)));
         } else {
             let mut any = false;
             for row in rows.iter().rev().filter(|r| r.session_id == sid).take(8) {
@@ -3801,11 +3858,11 @@ impl HerenessApp {
                     ))
                     .monospace()
                     .color(DIM)
-                    .size(10.5),
+                    .size(herness_ui::typography::px(13.0)),
                 );
             }
             if !any {
-                ui.label(RichText::new("—").color(DIM).size(11.0));
+                ui.label(RichText::new("—").color(DIM).size(herness_ui::typography::px(13.0)));
             }
         }
         ui.add_space(4.0);
@@ -3815,7 +3872,7 @@ impl HerenessApp {
                  (1214/1017: 1M из DSH-профиля; неизвестные — «—»). Стоимость/экономия не считаются: нет прайс-листа в конфиге.",
             )
             .color(DIM)
-            .size(10.0),
+            .size(herness_ui::typography::px(13.0)),
         );
     }
 
@@ -3824,7 +3881,7 @@ impl HerenessApp {
         // перенесены к композеру (чип) и в «Модель и усилие». D-77: «(проверено HH:MM)» скрыто на узком.
         let wide = ui.available_width() >= 1080.0;
         ui.horizontal(|ui| {
-            ui.label(RichText::new("herness — комната").size(17.0).strong().color(TEXT));
+            ui.label(RichText::new("herness — комната").size(herness_ui::typography::px(20.0)).strong().color(TEXT));
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 let room_hhmm = self
                     .room_checked_at
@@ -3909,7 +3966,7 @@ impl HerenessApp {
             ui.add_space(8.0);
             ui.horizontal(|ui| {
                 ui.spinner();
-                ui.label(RichText::new("Проверяется готовность комнаты…").color(DIM).size(12.0));
+                ui.label(RichText::new("Проверяется готовность комнаты…").color(DIM).size(herness_ui::typography::px(14.0)));
             });
             ui.add_space(6.0);
         }
@@ -3929,12 +3986,12 @@ impl HerenessApp {
                     .inner_margin(Margin::symmetric(12, 10))
                     .show(ui, |ui| {
                         ui.label(RichText::new(room_text).color(BAD).strong());
-                        egui::CollapsingHeader::new(RichText::new("Подробности").color(DIM).size(11.0))
+                        egui::CollapsingHeader::new(RichText::new("Подробности").color(DIM).size(herness_ui::typography::px(13.0)))
                             .id_salt("room-problems-details")
                             .show(ui, |ui| {
                                 for problem in &check.problems {
                                     ui.add(
-                                        Label::new(RichText::new(format!("• {problem}")).color(DIM).size(11.0))
+                                        Label::new(RichText::new(format!("• {problem}")).color(DIM).size(herness_ui::typography::px(13.0)))
                                             .wrap(),
                                     );
                                 }
@@ -3942,7 +3999,7 @@ impl HerenessApp {
                                     ui.add_space(2.0);
                                     for hint in &check.hints {
                                         ui.add(
-                                            Label::new(RichText::new(format!("→ {hint}")).color(DIM).size(11.0))
+                                            Label::new(RichText::new(format!("→ {hint}")).color(DIM).size(herness_ui::typography::px(13.0)))
                                                 .wrap(),
                                         );
                                     }
@@ -3966,12 +4023,12 @@ impl HerenessApp {
                 .inner_margin(Margin::symmetric(12, 10))
                 .show(ui, |ui| {
                     ui.label(RichText::new("Сервис временно недоступен — мост не отвечает").color(WARN).strong());
-                    ui.label(RichText::new("Попробуй ещё раз чуть позже.").color(TEXT).size(12.0));
-                    egui::CollapsingHeader::new(RichText::new("Подробности").color(DIM).size(11.0))
+                    ui.label(RichText::new("Попробуй ещё раз чуть позже.").color(TEXT).size(herness_ui::typography::px(14.0)));
+                    egui::CollapsingHeader::new(RichText::new("Подробности").color(DIM).size(herness_ui::typography::px(13.0)))
                         .id_salt("bridge-details")
                         .show(ui, |ui| {
-                            ui.add(Label::new(RichText::new(&self.bridge_note).color(DIM).monospace().size(10.5)).wrap());
-                            ui.add(Label::new(RichText::new("Ключ: C:\\111\\env\\secrets\\bailian_key.txt, токен: C:\\111\\env\\bridge-token.txt, bin/bridge.py в root.").color(DIM).size(10.5)).wrap());
+                            ui.add(Label::new(RichText::new(&self.bridge_note).color(DIM).monospace().size(herness_ui::typography::px(13.0))).wrap());
+                            ui.add(Label::new(RichText::new("Ключ: C:\\111\\env\\secrets\\bailian_key.txt, токен: C:\\111\\env\\bridge-token.txt, bin/bridge.py в root.").color(DIM).size(herness_ui::typography::px(13.0))).wrap());
                         });
                     if ui.button("Проверить снова").clicked() {
                         recheck = true;
@@ -3989,7 +4046,7 @@ impl HerenessApp {
                 .inner_margin(Margin::symmetric(12, 10))
                 .show(ui, |ui| {
                     ui.horizontal(|ui| {
-                        ui.label(RichText::new(human::human_error(&err)).color(BAD).size(12.5));
+                        ui.label(RichText::new(human::human_error(&err)).color(BAD).size(herness_ui::typography::px(14.0)));
                         if self.running_cell.is_none() && small_btn(ui, "Повторить").clicked() {
                             retry = true;
                         }
@@ -3997,10 +4054,10 @@ impl HerenessApp {
                             dismiss = true;
                         }
                     });
-                    egui::CollapsingHeader::new(RichText::new("Подробности").color(DIM).size(10.5))
+                    egui::CollapsingHeader::new(RichText::new("Подробности").color(DIM).size(herness_ui::typography::px(13.0)))
                         .id_salt("action-error-details")
                         .show(ui, |ui| {
-                            ui.add(Label::new(RichText::new(&err).color(DIM).monospace().size(10.5)).wrap());
+                            ui.add(Label::new(RichText::new(&err).color(DIM).monospace().size(herness_ui::typography::px(13.0))).wrap());
                         });
                 });
             ui.add_space(6.0);
@@ -4022,9 +4079,9 @@ impl HerenessApp {
                 .inner_margin(Margin::symmetric(12, 8))
                 .show(ui, |ui| {
                     ui.horizontal_wrapped(|ui| {
-                        ui.label(RichText::new("Уведомления:").color(ACCENT).strong().size(12.0));
+                        ui.label(RichText::new("Уведомления:").color(ACCENT).strong().size(herness_ui::typography::px(14.0)));
                         for note in &notes {
-                            ui.label(RichText::new(format!("• {note}")).color(TEXT).size(12.0));
+                            ui.label(RichText::new(format!("• {note}")).color(TEXT).size(herness_ui::typography::px(14.0)));
                         }
                         if small_btn(ui, "скрыть").clicked() {
                             dismiss_all = true;
@@ -4051,8 +4108,8 @@ impl HerenessApp {
                 .inner_margin(Margin::symmetric(12, 8))
                 .show(ui, |ui| {
                     ui.horizontal_wrapped(|ui| {
-                        ui.label(RichText::new("Цель:").color(OK).strong().size(12.0));
-                        ui.label(RichText::new(cells::truncate_title(&goal.text, 160)).color(TEXT).size(12.5));
+                        ui.label(RichText::new("Цель:").color(OK).strong().size(herness_ui::typography::px(14.0)));
+                        ui.label(RichText::new(cells::truncate_title(&goal.text, 160)).color(TEXT).size(herness_ui::typography::px(14.0)));
                         ui.label(
                             RichText::new(format!(
                                 "· раунд {}/{} · {}{}",
@@ -4065,7 +4122,7 @@ impl HerenessApp {
                                     .unwrap_or_default()
                             ))
                             .color(DIM)
-                            .size(11.5),
+                            .size(herness_ui::typography::px(13.0)),
                         );
                         if goal.status == "active" {
                             if small_btn(ui, "Пауза").clicked() {
@@ -4193,7 +4250,7 @@ impl HerenessApp {
             ui.label(
                 RichText::new(format!("Архив: {archive_count} старых записей"))
                     .color(if archive_count > 0 { TEXT } else { DIM })
-                    .size(11.5),
+                    .size(herness_ui::typography::px(13.0)),
             );
             if archive_count > 0 {
                 let label = if self.show_archive { "Скрыть архив" } else { "Показать архив" };
@@ -4239,7 +4296,7 @@ impl HerenessApp {
 
         // D-75: компактный центрированный композер — max-width 760 px, центр по ленте,
         // поля ≥24 px (узкое окно — 12 px), не на всю ширину 1280/1536.
-        let right_w = if self.right_panel.is_some() { 330.0 } else { 0.0 };
+        let right_w = if self.right_panel.is_some() { 340.0 } else { 0.0 };
         let layout = herness_ui::composer::layout_with_right(
             ui.available_width(),
             theme::SIDEBAR_W,
@@ -4283,7 +4340,7 @@ impl HerenessApp {
                                 .inner_margin(Margin::symmetric(7, 2))
                                 .show(ui, |ui| {
                                     ui.horizontal(|ui| {
-                                        ui.label(RichText::new(att.label()).color(color).size(11.0));
+                                        ui.label(RichText::new(att.label()).color(color).size(herness_ui::typography::px(13.0)));
                                         if small_btn(ui, "×").clicked() {
                                             remove_att = Some(idx);
                                         }
@@ -4354,7 +4411,7 @@ impl HerenessApp {
                         RichText::new(&meters.line)
                             .monospace()
                             .color(DIM)
-                            .size(10.0),
+                            .size(herness_ui::typography::px(13.0)),
                     )
                     .wrap(),
                 );
@@ -4374,12 +4431,15 @@ impl HerenessApp {
                 can_send_now =
                     input_enabled && (!cell.input.trim().is_empty() || !cell.attachments.is_empty());
                 let buttons_enabled = blocked_reason.is_none();
+                // D-98: на узкой ленте (960 + правая панель, масштаб 130–150%) чип модели
+                // не помещается рядом с «Отправить» — скрываем его, не наезжая на кнопку.
+                let show_model_chip = layout.width >= 380.0;
                 ui.horizontal(|ui| {
                     let plus_resp = ui
                         .add_enabled(
                             buttons_enabled,
-                            egui::Button::new(RichText::new("+").size(18.0))
-                                .min_size(egui::vec2(32.0, 32.0)),
+                            egui::Button::new(RichText::new("+").size(herness_ui::typography::px(18.0)))
+            .min_size(egui::vec2(theme::TARGET_MIN, theme::TARGET_MIN)),
                         )
                         .on_hover_text("Меню: файлы, режимы (Goal/Continuous), команды, модель/усилие");
                     if plus_resp.clicked() {
@@ -4388,11 +4448,13 @@ impl HerenessApp {
                     plus_rect = Some(plus_resp.rect);
                     // D-85: чип модели комнаты у композера (рядом с «+»); клик открывает
                     // меню «+» и прокручивает к «Модель и усилие».
-                    let chip = small_btn(ui, format!("{chip_label} ▾")).on_hover_text(
-                        "Модель комнаты (общая для всех ячеек) и усилие — открыть меню «Модель и усилие»",
-                    );
-                    if chip.clicked() {
-                        model_chip_clicked = true;
+                    if show_model_chip {
+                        let chip = small_btn(ui, format!("{chip_label} ▾")).on_hover_text(
+                            "Модель комнаты (общая для всех ячеек) и усилие — открыть меню «Модель и усилие»",
+                        );
+                        if chip.clicked() {
+                            model_chip_clicked = true;
+                        }
                     }
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if primary_btn(ui, "Отправить", can_send_now).clicked() {
@@ -4401,7 +4463,7 @@ impl HerenessApp {
                     });
                 });
                 if let Some(reason) = &blocked_reason {
-                    ui.label(RichText::new(reason).color(WARN).size(11.0));
+                    ui.label(RichText::new(reason).color(WARN).size(herness_ui::typography::px(13.0)));
                 }
             });
         });
@@ -4445,12 +4507,12 @@ fn action_row(ui: &mut egui::Ui, action: &stream::ActionEntry) {
         stream::ActionStatus::Failed => ("✕", BAD),
     };
     ui.horizontal_wrapped(|ui| {
-        ui.label(RichText::new(mark).color(color).size(10.5));
-        ui.label(RichText::new(action.label()).color(TEXT).size(11.0));
+        ui.label(RichText::new(mark).color(color).size(herness_ui::typography::px(13.0)));
+        ui.label(RichText::new(action.label()).color(TEXT).size(herness_ui::typography::px(13.0)));
         ui.label(
             RichText::new(action.status.label())
                 .color(DIM)
-                .size(10.0),
+                .size(herness_ui::typography::px(13.0)),
         );
     });
 }
@@ -4487,14 +4549,14 @@ fn render_live_run(ui: &mut egui::Ui, live: &stream::LiveRun, reduce_motion: boo
                     stream::Phase::Waiting => ("думаю…".to_string(), TEXT),
                     stream::Phase::Unknown => ("выполняется…".to_string(), DIM),
                 };
-                ui.label(RichText::new(label).color(color).size(12.0).strong());
+                ui.label(RichText::new(label).color(color).size(herness_ui::typography::px(14.0)).strong());
                 if live.phase == stream::Phase::Tool {
                     if let Some(args) = &live.tool_args {
                         ui.label(
                             RichText::new(args)
                                 .color(DIM)
                                 .monospace()
-                                .size(10.5),
+                                .size(herness_ui::typography::px(13.0)),
                         );
                     }
                 }
@@ -4502,7 +4564,7 @@ fn render_live_run(ui: &mut egui::Ui, live: &stream::LiveRun, reduce_motion: boo
                     ui.label(
                         RichText::new(format!("LLM: {}", live.llm_calls))
                             .color(DIM)
-                            .size(10.5),
+                            .size(herness_ui::typography::px(13.0)),
                     );
                 }
                 if let Some(ms) = live.ttft_ms {
@@ -4510,7 +4572,7 @@ fn render_live_run(ui: &mut egui::Ui, live: &stream::LiveRun, reduce_motion: boo
                         RichText::new(format!("TTFT {:.2} с", ms as f64 / 1000.0))
                             .color(DIM)
                             .monospace()
-                            .size(10.5),
+                            .size(herness_ui::typography::px(13.0)),
                     );
                 }
                 if let Some(fb) = live.first_feedback_ms {
@@ -4519,7 +4581,7 @@ fn render_live_run(ui: &mut egui::Ui, live: &stream::LiveRun, reduce_motion: boo
                             RichText::new(format!("отклик {:.2} с", fb as f64 / 1000.0))
                                 .color(DIM)
                                 .monospace()
-                                .size(10.5),
+                                .size(herness_ui::typography::px(13.0)),
                         );
                     }
                 }
@@ -4534,15 +4596,15 @@ fn render_live_run(ui: &mut egui::Ui, live: &stream::LiveRun, reduce_motion: boo
                         ))
                         .color(DIM)
                         .monospace()
-                        .size(10.5),
+                        .size(herness_ui::typography::px(13.0)),
                     );
                 }
                 if let Some(secs) = live.seconds {
-                    ui.label(RichText::new(format!("{secs:.1} с")).color(DIM).size(10.5));
+                    ui.label(RichText::new(format!("{secs:.1} с")).color(DIM).size(herness_ui::typography::px(13.0)));
                 }
                 if live.phase != stream::Phase::Done {
                     if let Some(secs) = elapsed_s {
-                        ui.label(RichText::new(format!("идёт {secs:.1} с")).color(DIM).size(10.5));
+                        ui.label(RichText::new(format!("идёт {secs:.1} с")).color(DIM).size(herness_ui::typography::px(13.0)));
                     }
                 }
             });
@@ -4552,7 +4614,7 @@ fn render_live_run(ui: &mut egui::Ui, live: &stream::LiveRun, reduce_motion: boo
                     RichText::new(format!("Действия ({})", live.actions.len()))
                         .color(DIM)
                         .strong()
-                        .size(10.5),
+                        .size(herness_ui::typography::px(13.0)),
                 );
                 for action in &live.actions {
                     action_row(ui, action);
@@ -4562,19 +4624,19 @@ fn render_live_run(ui: &mut egui::Ui, live: &stream::LiveRun, reduce_motion: boo
             if !live_text.trim().is_empty() {
                 ui.add_space(4.0);
                 ui.add(
-                    Label::new(RichText::new(&live_text).color(TEXT).size(13.5)).wrap(),
+                    Label::new(RichText::new(&live_text).color(TEXT).size(herness_ui::typography::px(16.0))).wrap(),
                 );
             } else if live.phase == stream::Phase::Thinking {
                 ui.label(
                     RichText::new("ждём первый токен…")
                         .color(DIM)
-                        .size(10.5),
+                        .size(herness_ui::typography::px(13.0)),
                 );
             } else if live.phase == stream::Phase::Waiting {
                 ui.label(
                     RichText::new("задача в очереди — ждём воркер/комнату…")
                         .color(DIM)
-                        .size(10.5),
+                        .size(herness_ui::typography::px(13.0)),
                 );
             }
         });
@@ -4600,7 +4662,7 @@ fn render_chat_feed(
     let mut retry_task: Option<String> = None;
     // D-81/task-56: та же центрированная колонка, что у композера (max 760, поля ≥24).
     let feed_col = herness_ui::composer::feed_column(ui.available_width());
-    let max_w = feed_col.width;
+    let max_w = feed_col.width.min(ui.available_width());
     let archive_count = human::archive_count(&cell.rows, keep_last);
     let visible_count = if show_archive {
         cell.rows.len()
@@ -4617,29 +4679,29 @@ fn render_chat_feed(
         ui.vertical_centered(|ui| {
             ui.add_space(34.0);
             if archive_count > 0 {
-                ui.label(
+                ui.add(Label::new(
                     RichText::new("Старые записи свёрнуты в «Архив» — задай новый вопрос.")
                         .color(TEXT)
-                        .size(15.0),
-                );
+                        .size(herness_ui::typography::px(16.0)),
+                ).wrap());
                 ui.add_space(6.0);
-                ui.label(
+                ui.add(Label::new(
                     RichText::new("Новый диалог начинается с чистого листа; история сохранена.")
                         .color(DIM)
-                        .size(12.0),
-                );
+                        .size(herness_ui::typography::px(14.0)),
+                ).wrap());
             } else {
-                ui.label(
+                ui.add(Label::new(
                     RichText::new("Задайте задачу — она выполнится в изолированной комнате herness.")
                         .color(TEXT)
-                        .size(15.0),
-                );
+                        .size(herness_ui::typography::px(16.0)),
+                ).wrap());
                 ui.add_space(6.0);
-                ui.label(
+                ui.add(Label::new(
                     RichText::new("Комната одна, прогоны идут по очереди. Ответ появится здесь, когда будет готов.")
                         .color(DIM)
-                        .size(12.0),
-                );
+                        .size(herness_ui::typography::px(14.0)),
+                ).wrap());
             }
         });
         ui.add_space(20.0);
@@ -4665,15 +4727,15 @@ fn render_chat_feed(
             .inner_margin(Margin::symmetric(14, 10))
             .show(ui, |ui| {
                 ui.set_width((max_w - 28.0).max(120.0));
-                ui.label(RichText::new(human::human_error(err)).color(TEXT).size(13.0));
+                ui.label(RichText::new(human::human_error(err)).color(TEXT).size(herness_ui::typography::px(13.5)));
                 ui.horizontal(|ui| {
                     if small_btn(ui, "Повторить").clicked() {
                         retry_requested = true;
                     }
-                    egui::CollapsingHeader::new(RichText::new("Подробности").color(DIM).size(10.5))
+                    egui::CollapsingHeader::new(RichText::new("Подробности").color(DIM).size(herness_ui::typography::px(13.0)))
                         .id_salt(("cell-error-details", cell.id.clone()))
                         .show(ui, |ui| {
-                            ui.add(Label::new(RichText::new(err).color(DIM).monospace().size(10.5)).wrap());
+                            ui.add(Label::new(RichText::new(err).color(DIM).monospace().size(herness_ui::typography::px(13.0))).wrap());
                         });
                 });
             });
@@ -4687,7 +4749,7 @@ fn render_chat_feed(
             .inner_margin(Margin::symmetric(14, 10))
             .show(ui, |ui| {
                 ui.set_width((max_w - 28.0).max(120.0));
-                ui.label(RichText::new(notice.clone()).color(TEXT).size(12.5));
+                ui.label(RichText::new(notice.clone()).color(TEXT).size(herness_ui::typography::px(14.0)));
             });
         ui.add_space(8.0);
     }
@@ -4699,16 +4761,16 @@ fn render_chat_feed(
             .filter(|(_, c)| c.role == "subagent")
             .collect();
         ui.add_space(4.0);
-        ui.label(RichText::new("Дочерние ячейки").size(12.0).color(DIM).strong());
+        ui.label(RichText::new("Дочерние ячейки").size(herness_ui::typography::px(16.0)).color(DIM).strong());
         ui.add_space(4.0);
         if children.is_empty() {
-            ui.label(
+            ui.add(Label::new(
                 RichText::new(
                     "Сабагентов пока нет — кнопка «+ новая ячейка (сабагент)» вверху создаёт вкладку-ячейку.",
                 )
                 .color(DIM)
-                .size(11.5),
-            );
+                .size(herness_ui::typography::px(13.0)),
+            ).wrap());
         } else {
             for (index, child) in children {
                 let card_w = (max_w * 0.78).clamp(320.0, 560.0);
@@ -4724,7 +4786,7 @@ fn render_chat_feed(
                                 RichText::new(format!("● {}", child.name))
                                     .color(status_color(child.status()))
                                     .strong()
-                                    .size(13.0),
+                                    .size(herness_ui::typography::px(13.5)),
                             );
                             ui.label(
                                 RichText::new(format!(
@@ -4733,7 +4795,7 @@ fn render_chat_feed(
                                     child.rows.len()
                                 ))
                                 .color(DIM)
-                                .size(11.0),
+                                .size(herness_ui::typography::px(13.0)),
                             );
                             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                                 if ui.button("Открыть чат →").clicked() {
@@ -4748,7 +4810,7 @@ fn render_chat_feed(
                                     cells::truncate_title(last.display.as_deref().unwrap_or(&last.task), 80)
                                 ))
                                 .color(DIM)
-                                .size(11.0),
+                                .size(herness_ui::typography::px(13.0)),
                             );
                         }
                     });
@@ -4828,7 +4890,7 @@ fn board_group_ui(
                 egui::Button::new(
                     RichText::new(header)
                         .color(if *expanded { TEXT } else { DIM })
-                        .size(11.5)
+                        .size(herness_ui::typography::px(13.0))
                         .strong(),
                 )
                 .frame(false),
@@ -4842,7 +4904,7 @@ fn board_group_ui(
         return;
     }
     if tasks.is_empty() {
-        ui.label(RichText::new("— пусто").color(DIM).size(10.5));
+        ui.label(RichText::new("— пусто").color(DIM).size(herness_ui::typography::px(13.0)));
         return;
     }
     for task in tasks {
@@ -4866,13 +4928,13 @@ fn board_group_ui(
                             paint_spinner(ui, angle, live::SPINNER_SIZE, TEXT);
                         }
                         live::StatusKind::Done => {
-                            ui.label(RichText::new("✓").color(OK).size(13.0).strong());
+                            ui.label(RichText::new("✓").color(OK).size(herness_ui::typography::px(13.5)).strong());
                         }
                         live::StatusKind::Blocked => {
-                            ui.label(RichText::new("!").color(WARN).size(12.5).strong());
+                            ui.label(RichText::new("!").color(WARN).size(herness_ui::typography::px(14.0)).strong());
                         }
                         live::StatusKind::Pending => {
-                            ui.label(RichText::new("○").color(DIM).size(11.0));
+                            ui.label(RichText::new("○").color(DIM).size(herness_ui::typography::px(13.0)));
                         }
                     }
                     let caption_color = match live::status_kind(&task.status) {
@@ -4884,23 +4946,23 @@ fn board_group_ui(
                     ui.label(
                         RichText::new(live::status_caption(&task.status))
                             .color(caption_color)
-                            .size(10.5)
+                            .size(herness_ui::typography::px(13.0))
                             .strong(),
                     );
                     if task.is_progress() {
                         let timer = live::work_timer(task.claimed_at.as_deref(), &now_iso)
                             .unwrap_or_else(|| "—".to_string());
-                        ui.label(RichText::new(timer).color(DIM).size(10.5).monospace());
+                        ui.label(RichText::new(timer).color(DIM).size(herness_ui::typography::px(13.0)).monospace());
                     }
                     if task.priority == "high" {
-                        ui.label(RichText::new("!").color(BAD).strong().size(12.0));
+                        ui.label(RichText::new("!").color(BAD).strong().size(herness_ui::typography::px(14.0)));
                     }
                     let clicked = ui
                         .add(
                             egui::Button::new(
                                 RichText::new(cells::truncate_title(&task.subject, 31))
                                     .color(if task.is_completed() { DIM } else { TEXT })
-                                    .size(12.0),
+                                    .size(herness_ui::typography::px(14.0)),
                             )
                             .frame(false),
                         )
@@ -4930,7 +4992,7 @@ fn board_group_ui(
                     ui.label(
                         RichText::new(format!("{} · {}", owner_label, task.id))
                             .color(DIM)
-                            .size(10.0),
+                            .size(herness_ui::typography::px(13.0)),
                     );
                     if task.is_completed() {
                         if let Some(result) = &task.result {
@@ -4938,7 +5000,7 @@ fn board_group_ui(
                                 ui.label(
                                     RichText::new(human::verdict_label(&result.verdict))
                                         .color(verdict_color(&result.verdict))
-                                        .size(10.0)
+                                        .size(herness_ui::typography::px(13.0))
                                         .strong(),
                                 );
                             }
@@ -4958,11 +5020,11 @@ fn board_group_ui(
                                 actions.push(BoardAction::Claim(task.id.clone()));
                             }
                             egui::ComboBox::from_id_salt((task.id.clone(), "assign"))
-                                .selected_text(RichText::new("Назначить…").size(10.5))
+                                .selected_text(RichText::new("Назначить…").size(herness_ui::typography::px(13.0)))
                                 .width(110.0)
                                 .show_ui(ui, |ui| {
                                     for (cell_id, cell_name) in cell_names {
-                                        if nav_selectable(ui, false, RichText::new(cell_name).size(11.0)).clicked()
+                                        if nav_selectable(ui, false, RichText::new(cell_name).size(herness_ui::typography::px(13.0))).clicked()
                                         {
                                             actions.push(BoardAction::Assign(
                                                 task.id.clone(),
@@ -5052,7 +5114,7 @@ fn status_chip(
         .corner_radius(CornerRadius::same(10))
         .inner_margin(Margin::symmetric(8, 3))
         .show(ui, |ui| {
-            ui.label(RichText::new(text).color(color).size(11.5));
+            ui.label(RichText::new(text).color(color).size(herness_ui::typography::px(13.0)));
         })
         .response
 }
@@ -5071,7 +5133,7 @@ fn header_action_chip(ui: &mut egui::Ui, text: &str, active: bool) -> egui::Resp
                 egui::Button::new(
                     RichText::new(text)
                         .color(if active { TEXT } else { DIM })
-                        .size(12.0),
+                        .size(herness_ui::typography::px(14.0)),
                 )
                 .frame(false),
             )
@@ -5198,12 +5260,13 @@ fn nav_selectable(ui: &mut egui::Ui, selected: bool, label: RichText) -> egui::R
 /// D-58: главное действие — светлая кнопка #F9FAFB с тёмной подписью #151517;
 /// hover #E9ECF2 / pressed #DEE3EA; disabled — S2 + TEXT3; focus-ring 2px #7AAAFF.
 fn primary_btn(ui: &mut egui::Ui, text: &str, enabled: bool) -> egui::Response {
-    let font = egui::FontId::proportional(13.0);
+    let px = herness_ui::typography::px;
+    let font = egui::FontId::proportional(px(14.5));
     let text_color = if enabled { theme::ON_ACCENT } else { theme::TEXT3 };
-    // Оценка ширины по числу знаков (13 px Inter); запас, чтобы подпись не обрезалась.
+    // Оценка ширины по числу знаков (14.5 px Inter при 100%); запас, чтобы подпись не обрезалась.
     let desired = egui::vec2(
-        (text.chars().count() as f32 * 8.2 + 26.0).max(theme::TARGET_MIN),
-        34.0,
+        (text.chars().count() as f32 * px(8.6) + px(28.0)).max(theme::TARGET_MIN),
+        px(38.0).max(theme::TARGET_MIN),
     );
     let sense = if enabled { egui::Sense::click() } else { egui::Sense::hover() };
     let (rect, response) = ui.allocate_exact_size(desired, sense);
@@ -5255,17 +5318,17 @@ fn user_bubble(ui: &mut egui::Ui, row: &ChatRow, max_w: f32) {
                 RichText::new("Вы")
                     .color(DIM)
                     .strong()
-                    .size(10.5),
+                    .size(herness_ui::typography::px(13.0)),
             );
             ui.add_space(2.0);
-            ui.add(Label::new(RichText::new(text).color(TEXT).size(14.0)).wrap());
+            ui.add(Label::new(RichText::new(text).color(TEXT).size(herness_ui::typography::px(16.0))).wrap());
             if !row.files.is_empty() {
                 ui.add_space(3.0);
                 for label in &row.files {
                     ui.label(
                         RichText::new(format!("📎 {label}"))
                             .color(theme::ATTACH_TEXT)
-                            .size(11.0),
+                            .size(herness_ui::typography::px(13.0)),
                     );
                 }
             }
@@ -5288,7 +5351,7 @@ fn verdict_badge(ui: &mut egui::Ui, verdict: &str) {
             ui.label(
                 RichText::new(human::verdict_label(trimmed))
                     .color(fg)
-                    .size(11.0)
+                    .size(herness_ui::typography::px(13.0))
                     .strong(),
             );
         });
@@ -5324,11 +5387,11 @@ fn assistant_bubble(
                 RichText::new("herness")
                     .color(DIM)
                     .strong()
-                    .size(10.5),
+                    .size(herness_ui::typography::px(13.0)),
             );
             ui.add_space(2.0);
             if human_text.trim().is_empty() {
-                ui.label(RichText::new("(пустой ответ)").color(DIM).italics().size(13.0));
+                ui.label(RichText::new("(пустой ответ)").color(DIM).italics().size(herness_ui::typography::px(13.5)));
             } else {
                 CommonMarkViewer::new().show(ui, md_cache, human_text.trim());
             }
@@ -5338,7 +5401,7 @@ fn assistant_bubble(
                 egui::CollapsingHeader::new(
                     RichText::new(format!("Действия ({})", row.actions.len()))
                         .color(DIM)
-                        .size(10.5),
+                        .size(herness_ui::typography::px(13.0)),
                 )
                 .id_salt((
                     "row-actions",
@@ -5358,7 +5421,7 @@ fn assistant_bubble(
                     let resp = ui.label(
                         RichText::new("Ответ не получен")
                             .color(WARN)
-                            .size(10.5),
+                            .size(herness_ui::typography::px(13.0)),
                     );
                     if let Some(latency) = &latency_hover {
                         resp.on_hover_text(latency);
@@ -5367,7 +5430,7 @@ fn assistant_bubble(
                     let resp = ui.label(
                         RichText::new("Ожидает ответа")
                             .color(WARN)
-                            .size(10.5),
+                            .size(herness_ui::typography::px(13.0)),
                     );
                     if let Some(latency) = &latency_hover {
                         resp.on_hover_text(latency);
@@ -5384,7 +5447,7 @@ fn assistant_bubble(
                     let resp = ui.label(
                         RichText::new(meta)
                             .color(DIM)
-                            .size(10.5),
+                            .size(herness_ui::typography::px(13.0)),
                     );
                     if let Some(latency) = &latency_hover {
                         resp.on_hover_text(latency);
@@ -5395,10 +5458,10 @@ fn assistant_bubble(
                         RichText::new("архив · старый прогон")
                             .color(DIM)
                             .italics()
-                            .size(10.5),
+                            .size(herness_ui::typography::px(13.0)),
                     );
                 }
-                egui::CollapsingHeader::new(RichText::new("Детали").color(DIM).size(10.5))
+                egui::CollapsingHeader::new(RichText::new("Детали").color(DIM).size(herness_ui::typography::px(13.0)))
                     .id_salt((
                         "row-details",
                         row.at.clone(),
@@ -5410,7 +5473,7 @@ fn assistant_bubble(
                                 RichText::new(human::details_text(row))
                                     .color(DIM)
                                     .monospace()
-                                    .size(10.5),
+                                    .size(herness_ui::typography::px(13.0)),
                             )
                             .wrap(),
                         );
