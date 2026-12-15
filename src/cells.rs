@@ -32,7 +32,8 @@ pub struct ChatRow {
     pub answer: String,
     #[serde(default)]
     pub verdict: String,
-    #[serde(default)]
+    /// D-91: host может прислать `seconds: null` в pending-строке — терпим null/строку.
+    #[serde(default, deserialize_with = "lenient_seconds")]
     pub seconds: f64,
     #[serde(default)]
     pub at: String,
@@ -60,6 +61,18 @@ pub struct ChatRow {
 
 fn is_false(value: &bool) -> bool {
     !*value
+}
+
+fn lenient_seconds<'de, D>(deserializer: D) -> Result<f64, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let raw = Option::<serde_json::Value>::deserialize(deserializer)?;
+    Ok(match raw {
+        Some(serde_json::Value::Number(n)) => n.as_f64().unwrap_or(0.0),
+        Some(serde_json::Value::String(s)) => s.trim().parse::<f64>().unwrap_or(0.0),
+        _ => 0.0,
+    })
 }
 
 impl ChatRow {
@@ -1440,6 +1453,21 @@ mod tests {
             ..Default::default()
         };
         assert!(bare.is_pending());
+    }
+
+    #[test]
+    fn pending_row_with_null_seconds_parses() {
+        // Точный формат pending-строки host (task-74), включая seconds:null и лишние поля.
+        let raw = r#"{"id":"T-20261215T173846-aa9b010f","task":"шалом","display":"шалом","answer":"","verdict":"PENDING","pending":true,"at":"2026-12-15T17:38:46","asked_at":"2026-12-15T17:38:46","kind":"pending","seconds":null,"recovered":true}"#;
+        let row: ChatRow = serde_json::from_str(raw).expect("pending-строка не должна теряться");
+        assert!(row.is_pending());
+        assert_eq!(row.id.as_deref(), Some("T-20261215T173846-aa9b010f"));
+        assert_eq!(row.task, "шалом");
+        assert_eq!(row.seconds, 0.0);
+        assert_eq!(row.answer, "");
+        // обычные строки читаются как раньше
+        let normal: ChatRow = serde_json::from_str(r#"{"task":"x","answer":"y","verdict":"PASS","seconds":4.2,"at":"2026-12-15T20:00:00"}"#).unwrap();
+        assert_eq!(normal.seconds, 4.2);
     }
 
 }
