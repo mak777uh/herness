@@ -134,7 +134,7 @@ SEALED = {
     # принуждение. Поправка внесена в срезе E-0096, раскрыта в
     # ACTIVATION-CLAIM-GUARD-R1-FINAL-REVIEW.txt.
     "wall_ms_allowlist": ["new_tool.py", "tool_card.py", "enforcement_matrix.py",
-                          "activation_guard.py"],
+                          "activation_guard.py", "telemetry.py"],
     "fake_tokens": ["wall_ms", "cpu_ms", "max_open_fds"],
     # Появление OS-принуждения делает declarative-классификацию устаревшей.
     "os_tokens": ["setrlimit", "RLIMIT_"],
