@@ -1,11 +1,10 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-15T22:45:08Z`; задач: 57; open: 1; active: 0; blocked: 53; done: 3; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-15T23:01:23Z`; задач: 57; open: 0; active: 0; blocked: 53; done: 4; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-104` — D-101/D-100: автономный исполнитель task-цикла — next→claim→attempt→stuck/finish; видимость как у Morphogenesis
-- acceptance: раннер сам берёт next, ведёт claim/attempt/finish, пишет вопросы и stuck-разбор, останавливается по guard, не теряет вопросы; owner/бюджеты/границы; тесты и отчёт; без самовольной смены правил
+- готовых open-задач нет; см. вопросы и blocked.
 
 ## Активные
 
@@ -44,4 +43,5 @@ python bin/task_protocol.py attempt lab/tasks/board.json T-NNN --owner <agent> -
 python bin/task_protocol.py finish lab/tasks/board.json T-NNN --owner <agent> --result result.json
 python bin/task_protocol.py questions lab/tasks/board.json --sync
 python bin/task_protocol.py worklist lab/tasks/board.json --write
+python bin/task_loop.py lab/tasks/board.json --owner <agent> --lock <lock> --executor <command>
 ```

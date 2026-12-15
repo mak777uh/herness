@@ -1,0 +1,56 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "python tests/test_contracts.py",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "python bin/task_protocol.py validate lab/tasks/board.json",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "python bin/task_loop.py <temp-board> --owner lead --lock <temp-lock> --max-tasks 1 --max-attempts 1 --out-dir <temp> --executor python <fake-agent.py>",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "core/task_loop.py",
+      "sha256": "b98daffc83a37a2587ea6ea704b41c78568674d167c6de328a0b932489a9caad"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/task_loop.py",
+      "sha256": "01ed4e1bafda106b8093b847c0d01786a23cba041d30993b692a4b5c1261c349"
+    },
+    {
+      "kind": "file",
+      "ref": "core/task_protocol.py",
+      "sha256": "ceaae2d50911df52b210ad694a92a070d83aa3e5ba382d8565294e214aa278f8"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/task_protocol.py",
+      "sha256": "fe80d64e319dc89a36a10f2bd7b6809bdeff37ba2a9d5043fc7f72af0c1e7982"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_contracts.py",
+      "sha256": "787479ac737a18044f9ccf1dabf09fabe8922400a509136e400ef1cea8909a8d"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/TASK-PROTOCOL.md",
+      "sha256": "5eab8f4d8fb3471f6a1509615b5bcaba3af6c89bfadbcdc7b74e561bd312cfa8"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/README.md",
+      "sha256": "aaacd4728e58e0ac51888b686d2ae087861e3900983f615d3db5065ad1b07603"
+    }
+  ],
+  "limitations": "T-104: раннер — ограниченный контроллер next→claim→executor→attempt/finish/block; требует --owner, --lock, внешний --executor; сам не отвечает на вопросы, не содержит LLM/демона/планировщика, не меняет правила. 3 одинаковых FAIL/UNKNOWN/ABORTED+measure → stuck + вопрос + стоп; вопрос/исчерпание бюджета/занятый lock/активные задачи → стоп (rc=2/3). CLI smoke только на временной доске; на активной доске и на активном root/GUI не запускался, live-работы не выполнял. Нет автономного планировщика (кто и когда запускает раннер — вне scope), нет независимого ревьюера, 53 legacy-пункта остаются blocked-триажем, ответы владельца не проверяются на полноту; owner-гейты/бюджеты задаются снаружи."
+}

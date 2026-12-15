@@ -1,0 +1,76 @@
+"""T-104: ограниченный автономный цикл task-протокола.
+
+    python bin/task_loop.py lab/tasks/board.json --owner lead \
+        --lock C:\\111\\herness-lab\\ops\\harness.lock \
+        --max-tasks 1 --max-attempts 3 \
+        --executor python my_agent.py
+
+Executor получает задачу через HERNESS_TASK_JSON/HERNESS_TASK_ID и пишет
+JSON-результат в HERNESS_RESULT_JSON (или stdout). Результат:
+  {"verdict":"PASS","evidence":[...],"limitations":"..."}       — finish
+  {"action":"attempt","outcome":"FAIL","measure":"0","note":"..."} — attempt
+  {"action":"block","question":"..."}                            — вопрос владельцу
+Раннер сам не отвечает на вопросы, не меняет правила и не обходит owner-gate.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from core.task_loop import LoopError, LoopPaths, SubprocessExecutor, run_loop  # noqa: E402
+from core.task_protocol import TaskProtocolError  # noqa: E402
+
+
+def _path(value: str | None, board: str, default: str) -> Path:
+    return Path(value) if value else Path(board).parent / default
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="T-104: ограниченный автономный task-цикл")
+    parser.add_argument("board")
+    parser.add_argument("--owner", required=True)
+    parser.add_argument("--lock", required=True, help="single-flight lock; занятый lock = отказ")
+    parser.add_argument("--executor", nargs=argparse.REMAINDER, required=True,
+                        help="внешняя команда-исполнитель (должна быть последней в строке)")
+    parser.add_argument("--max-tasks", type=int, default=1)
+    parser.add_argument("--max-attempts", type=int, default=3)
+    parser.add_argument("--questions")
+    parser.add_argument("--attempts")
+    parser.add_argument("--stuck")
+    parser.add_argument("--out-dir")
+    parser.add_argument("--workdir", help="рабочий каталог executor")
+    parser.add_argument("--timeout", type=int, default=600, help="секунд на один запуск executor")
+    args = parser.parse_args(argv)
+    if not args.executor:
+        print("FAIL: executor не задан", file=sys.stderr)
+        return 2
+    paths = LoopPaths(
+        board=Path(args.board),
+        questions=_path(args.questions, args.board, "questions.jsonl"),
+        attempts=_path(args.attempts, args.board, "attempts.jsonl"),
+        stuck=_path(args.stuck, args.board, "stuck.jsonl"),
+        out_dir=_path(args.out_dir, args.board, "."),
+        lock=Path(args.lock),
+    )
+    executor = SubprocessExecutor(args.executor, Path(args.workdir) if args.workdir else None, args.timeout)
+    try:
+        report = run_loop(paths, args.owner, executor, args.max_tasks, args.max_attempts)
+    except LoopError as error:
+        print(f"STOP: {error}", file=sys.stderr)
+        return error.exit_code
+    except (TaskProtocolError, OSError, json.JSONDecodeError) as error:
+        print(f"FAIL: {error}", file=sys.stderr)
+        return 1
+    print(json.dumps(report.as_dict(), ensure_ascii=False, indent=2))
+    return report.exit_code
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

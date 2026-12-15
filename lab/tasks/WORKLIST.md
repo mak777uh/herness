@@ -1,23 +1,20 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-15T22:45:08Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-15T23:01:23Z`.
 
 ## Сводка
 - всего задач: 57
-- open: 1; active: 0; blocked: 53; done: 3
+- open: 0; active: 0; blocked: 53; done: 4
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-104` — D-101/D-100: автономный исполнитель task-цикла — next→claim→attempt→stuck/finish; видимость как у Morphogenesis
-  - goal: D-101 / D-100 next layer
-  - acceptance: раннер сам берёт next, ведёт claim/attempt/finish, пишет вопросы и stuck-разбор, останавливается по guard, не теряет вопросы; owner/бюджеты/границы; тесты и отчёт; без самовольной смены правил
+- нет готовых open-задач.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-104` · impact 5 · L · tie -90 — D-101/D-100: автономный исполнитель task-цикла — next→claim→attempt→stuck/finish; видимость как у Morphogenesis
-  - acceptance: раннер сам берёт next, ведёт claim/attempt/finish, пишет вопросы и stuck-разбор, останавливается по guard, не теряет вопросы; owner/бюджеты/границы; тесты и отчёт; без самовольной смены правил
+- —
 
 ## Активные
 
@@ -134,6 +131,7 @@
 
 ## Закрытые (последние)
 
+- `T-104` — PASS · 2026-12-15T23:01:23Z — D-101/D-100: автономный исполнитель task-цикла — next→claim→attempt→stuck/finish; видимость как у Morphogenesis
 - `T-103` — PASS · 2026-12-15T22:45:08Z — D-101: вопросы-очередь, stuck-guard (3 одинаковых провала/нет нового числа), codegen worklist/AGENT_STATE
 - `T-102` — PASS · 2026-12-15T22:40:51Z — D-101: перенести активную lab-очередь на taskboard/вердикты (по решению владельца; legacy не переписывать)
 - `T-101` — PASS · 2026-12-15T20:35:46Z — D-101: task/verdict protocol — код, CLI, тесты, docs; общий список с обязательным вердиктом

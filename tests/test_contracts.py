@@ -19,6 +19,7 @@ from core.task_protocol import (  # noqa: E402
     block_task, ensure_questions, import_legacy, load_stuck, record_attempt,
     render_agent_state, render_worklist, unblock_task,
 )
+from core.task_loop import LoopError, LoopPaths, run_loop  # noqa: E402
 
 CASES: list[tuple[str, bool, callable]] = []
 
@@ -465,6 +466,111 @@ def _():
     assert work == render_worklist(board, queue)
     assert state == render_agent_state(board, queue)
     assert queue.open_questions()[0].owner == "owner"
+
+
+@case("T-104: раннер сам берёт next, finish, пишет видимость и соблюдает бюджет", False)
+def _():
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        board_path = root / "board.json"
+        board = TaskBoard(tasks=[_task(id="T-001"), _task(id="T-002", impact=1)])
+        board.save(board_path)
+        paths = LoopPaths(
+            board=board_path, questions=root / "questions.jsonl",
+            attempts=root / "attempts.jsonl", stuck=root / "stuck.jsonl",
+            out_dir=root, lock=root / "loop.lock",
+        )
+        seen = {}
+
+        def executor(context):
+            seen["task"] = context["task"]["id"]
+            return {"verdict": "PASS", "evidence": [{"kind": "command", "ref": "fake", "rc": 0}],
+                    "limitations": "fake executor"}
+
+        report = run_loop(paths, "lead", executor, max_tasks=1, max_attempts=3)
+        assert report.stop_reason == "max_tasks"
+        assert report.finished and report.finished[0]["task"] == "T-001"
+        assert seen["task"] == "T-001"
+        assert TaskBoard.load(board_path).task("T-001").status == "done"
+        assert not paths.lock.exists(), "lock должен освобождаться"
+        assert (root / "WORKLIST.md").exists() and (root / "AGENT_STATE.md").exists()
+        assert "T-002" in (root / "AGENT_STATE.md").read_text(encoding="utf-8")
+
+
+@case("T-104: вопрос executor блокирует задачу и останавливает цикл, ответ не выдумывается", False)
+def _():
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        board_path = root / "board.json"
+        TaskBoard(tasks=[_task(id="T-003")]).save(board_path)
+        paths = LoopPaths(
+            board=board_path, questions=root / "questions.jsonl",
+            attempts=root / "attempts.jsonl", stuck=root / "stuck.jsonl",
+            out_dir=root, lock=root / "loop.lock",
+        )
+        report = run_loop(paths, "lead", lambda _: {"action": "block", "question": "Какой критерий?"},
+                          max_tasks=2, max_attempts=3)
+        assert report.stop_reason == "question"
+        assert len(report.questions) == 1
+        assert TaskBoard.load(board_path).task("T-003").status == "blocked"
+        questions = QuestionQueue.load(paths.questions)
+        assert len(questions.open_questions()) == 1
+        assert questions.open_questions()[0].answer is None
+        assert not paths.lock.exists()
+
+
+@case("T-104: три одинаковых attempt → stuck; цикл останавливается, вопрос/разбор записаны", False)
+def _():
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        board_path = root / "board.json"
+        TaskBoard(tasks=[_task(id="T-004")]).save(board_path)
+        paths = LoopPaths(
+            board=board_path, questions=root / "questions.jsonl",
+            attempts=root / "attempts.jsonl", stuck=root / "stuck.jsonl",
+            out_dir=root, lock=root / "loop.lock",
+        )
+        report = run_loop(paths, "lead",
+                          lambda _: {"action": "attempt", "outcome": "FAIL", "measure": "0"},
+                          max_tasks=1, max_attempts=3)
+        assert report.stop_reason == "stuck"
+        assert len(report.attempts) == 3
+        assert len(report.questions) == 1
+        assert TaskBoard.load(board_path).task("T-004").status == "blocked"
+        assert len(load_stuck(paths.stuck)) == 1
+        assert len(AttemptLog.load(paths.attempts).for_task("T-004")) == 3
+        assert not paths.lock.exists()
+
+
+@case("T-104: активные задачи и занятый lock — отказ, без дублирования", False)
+def _():
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        board_path = root / "board.json"
+        board = TaskBoard(tasks=[_task(id="T-005")])
+        board.claim("T-005", "lead")
+        board.save(board_path)
+        paths = LoopPaths(
+            board=board_path, questions=root / "questions.jsonl",
+            attempts=root / "attempts.jsonl", stuck=root / "stuck.jsonl",
+            out_dir=root, lock=root / "loop.lock",
+        )
+        try:
+            run_loop(paths, "lead", lambda _: {"action": "error"}, max_tasks=1, max_attempts=1)
+            raise AssertionError("active-задача должна остановить запуск")
+        except LoopError:
+            pass
+        # отдельная открытая доска + занятый lock
+        board2_path = root / "board2.json"
+        TaskBoard(tasks=[_task(id="T-006")]).save(board2_path)
+        paths.board = board2_path
+        paths.lock.write_text("other\n", encoding="utf-8")
+        try:
+            run_loop(paths, "lead", lambda _: {"verdict": "PASS"}, max_tasks=1, max_attempts=1)
+            raise AssertionError("занятый lock должен остановить запуск")
+        except LoopError:
+            pass
+        assert TaskBoard.load(board2_path).task("T-006").status == "open"
 
 
 def main() -> int:
