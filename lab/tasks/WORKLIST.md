@@ -4,17 +4,20 @@
 Доска: schema `herness.tasks.v1`, updated_at `2026-12-15T22:45:08Z`.
 
 ## Сводка
-- всего задач: 56
-- open: 0; active: 0; blocked: 53; done: 3
+- всего задач: 57
+- open: 1; active: 0; blocked: 53; done: 3
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- нет готовых open-задач.
+- `T-104` — D-101/D-100: автономный исполнитель task-цикла — next→claim→attempt→stuck/finish; видимость как у Morphogenesis
+  - goal: D-101 / D-100 next layer
+  - acceptance: раннер сам берёт next, ведёт claim/attempt/finish, пишет вопросы и stuck-разбор, останавливается по guard, не теряет вопросы; owner/бюджеты/границы; тесты и отчёт; без самовольной смены правил
 
 ## Готовые к взятию (порядок `next`)
 
-- —
+- `T-104` · impact 5 · L · tie -90 — D-101/D-100: автономный исполнитель task-цикла — next→claim→attempt→stuck/finish; видимость как у Morphogenesis
+  - acceptance: раннер сам берёт next, ведёт claim/attempt/finish, пишет вопросы и stuck-разбор, останавливается по guard, не теряет вопросы; owner/бюджеты/границы; тесты и отчёт; без самовольной смены правил
 
 ## Активные
 

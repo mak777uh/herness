@@ -1,10 +1,11 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-15T22:45:08Z`; задач: 56; open: 0; active: 0; blocked: 53; done: 3; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-15T22:45:08Z`; задач: 57; open: 1; active: 0; blocked: 53; done: 3; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- готовых open-задач нет; см. вопросы и blocked.
+- `T-104` — D-101/D-100: автономный исполнитель task-цикла — next→claim→attempt→stuck/finish; видимость как у Morphogenesis
+- acceptance: раннер сам берёт next, ведёт claim/attempt/finish, пишет вопросы и stuck-разбор, останавливается по guard, не теряет вопросы; owner/бюджеты/границы; тесты и отчёт; без самовольной смены правил
 
 ## Активные
 

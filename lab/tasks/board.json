@@ -1467,6 +1467,32 @@
       "controls": null,
       "trace_id": "legacy:root-fix",
       "blocked_by": []
+    },
+    {
+      "id": "T-104",
+      "title": "D-101/D-100: автономный исполнитель task-цикла — next→claim→attempt→stuck/finish; видимость как у Morphogenesis",
+      "kind": "build",
+      "goal": "D-101 / D-100 next layer",
+      "acceptance": "раннер сам берёт next, ведёт claim/attempt/finish, пишет вопросы и stuck-разбор, останавливается по guard, не теряет вопросы; owner/бюджеты/границы; тесты и отчёт; без самовольной смены правил",
+      "status": "open",
+      "owner": null,
+      "impact": 5,
+      "cost": "L",
+      "tie": -90,
+      "created_at": "2026-12-15T22:49:54Z",
+      "claimed_at": null,
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-103"
+      ]
     }
   ]
 }
