@@ -590,3 +590,22 @@ One-shot прогон на задачу (без многоходовой пам�
   `HERNESS_UI_DEMO_LIVE`, `HERNESS_UI_DEMO_ERROR`, `HERNESS_UI_SHOW_ARCHIVE`.
 - Тесты: `composer::tests` — ширина 760/центр по ленте/поля ≥24, узкое окно, лимит 6 строк/130 px,
   Enter/Shift+Enter/центр по видимой ленте с правой панелью; всего **69/69** (debug + release lib).
+
+## task-51 / BUG-010: авто-сворачивание при потере фокуса (D-77, 15.12)
+
+- Владелец: «харнес не сворачивается, когда нажимаю на другое окошко Windows». Окно не topmost —
+  это было отсутствие авто-сворачивания. Теперь `app.rs::auto_minimize_step` отслеживает
+  `viewport().focused`; при переходе **Some(true) → Some(false)** отправляется
+  `ViewportCommand::Minimized(true)` (один раз; повторные `false` — no-op).
+- Чистая машина состояний `src/focus.rs::AutoMinimize` + тесты (6): `None`/старт и первый
+  `Some(false)` не сворачивают (не ловим ложный старт); guard — нативный файловый диалог
+  (`native_dialog_open`, rfd `pick_files`) и своё plus-меню (`plus_menu_open`); уже свёрнутое
+  окно (`minimized == Some(true)`) не трогаем; после возврата фокуса (`Some(true)`) и
+  alt-tab-цикла снова работает; `enabled=false` для `--screenshot`, bench-флагов `--bench*` и
+  `HERNESS_UI_NO_AUTOMIN=1`. Возврат из свёрнутого — средствами ОС (taskbar/alt-tab), restore не
+  дёргаем. Лог: `gui: авто-сворачивание при потере фокуса (task-51/BUG-010)`.
+- Тумблера в настройках нет (не раздуваем; default ON); отключение — env `HERNESS_UI_NO_AUTOMIN=1`
+  (для демо/записи). `--screenshot`/bench `with_active(false)` не затронуты.
+- Проверка Win32 (после деплоя): фокус Chrome → `IsIconic(herness)=true` (`WS_MINIMIZE`);
+  возврат/клик по herness → `IsIconic=false`; повторный уход → снова `true`; в `client.log` две
+  строки авто-сворачивания. Тесты: **75/75** (debug + release lib).

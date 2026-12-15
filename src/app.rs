@@ -120,6 +120,10 @@ pub struct HerenessApp {
     warm_prestart_started: bool,
     /// D-67/D-71: лог времени первой отрисовки live/pending-карточки (G3 evidence).
     pending_logged: bool,
+    /// BUG-010/task-51: нативный файловый диалог открыт (guard для авто-сворачивания).
+    native_dialog_open: bool,
+    /// BUG-010/task-51: авто-сворачивание при потере фокуса (D-77).
+    auto_minimize: herness_ui::focus::AutoMinimize,
     /// Reduced-motion (task-38, D-57): настройка/система/env → спиннеры статичны.
     reduce_motion: bool,
     /// Время постановки ask в очередь (тайминги: queued → first-response → finish).
@@ -255,6 +259,11 @@ impl HerenessApp {
                 }
             }
         };
+        // BUG-010/task-51: авто-сворачивание включено по умолчанию; выключено для --screenshot,
+        // bench-режимов E-001 и HERNESS_UI_NO_AUTOMIN=1 (with_active(false)/фикстуры).
+        let auto_min_enabled = shot.is_none()
+            && std::env::var("HERNESS_UI_NO_AUTOMIN").ok().as_deref() != Some("1")
+            && !std::env::args().any(|a| a.starts_with("--bench"));
         // Dev-env для in-app скриншота pending-карточки (D-67): без комнаты/без /ask.
         let demo_pending = std::env::var("HERNESS_UI_DEMO_PENDING").ok().as_deref() == Some("1");
         // D-71/G3: demo live-состояния (фазы/TTFT/usage/текст) без комнаты и без /ask.
@@ -282,6 +291,8 @@ impl HerenessApp {
             auto_recheck_done: false,
             warm_prestart_started: false,
             pending_logged: false,
+            native_dialog_open: false,
+            auto_minimize: herness_ui::focus::AutoMinimize::new(auto_min_enabled),
             reduce_motion,
             queued_at: if demo_pending || demo_live { Some(Instant::now()) } else { None },
             auto_ask,
@@ -924,7 +935,10 @@ impl HerenessApp {
         } else {
             dialog
         };
-        if let Some(paths) = dialog.pick_files() {
+        self.native_dialog_open = true;
+        let picked = dialog.pick_files();
+        self.native_dialog_open = false;
+        if let Some(paths) = picked {
             if let Some(cell) = self.cells.get_mut(self.selected) {
                 let errors = attach::add_files(&mut cell.attachments, &paths);
                 if !errors.is_empty() {
@@ -1389,6 +1403,24 @@ impl HerenessApp {
         } else {
             Duration::from_millis(800)
         });
+    }
+
+    /// BUG-010/task-51: при переходе фокуса true→false сворачиваем окно; guard — нативный
+    /// файловый диалог/plus-меню; старт/None и уже свёрнутое окно не трогаем.
+    fn auto_minimize_step(&mut self, ctx: &egui::Context) {
+        let (focused, minimized) = ctx.input(|i| {
+            let vp = i.viewport();
+            (vp.focused, vp.minimized.unwrap_or(false))
+        });
+        // Своё попап-меню в окне тоже guard (как просил lead: не сворачивать при своих попапах).
+        self.auto_minimize
+            .set_guard(self.native_dialog_open || self.plus_menu_open);
+        if self.auto_minimize.observe(focused, minimized)
+            == herness_ui::focus::FocusAction::Minimize
+        {
+            herness_ui::log_line("gui: авто-сворачивание при потере фокуса (task-51/BUG-010)");
+            ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
+        }
     }
 
     /// Скриншот окна силами egui (только пиксели приложения; не зависит от того, что на экране).
@@ -2343,6 +2375,7 @@ fn chat_path_unused() {}
 impl eframe::App for HerenessApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
+        self.auto_minimize_step(&ctx);
         self.maybe_screenshot(&ctx);
         self.pump_events(&ctx);
         self.plus_menu_ui(&ctx);

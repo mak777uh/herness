@@ -16,6 +16,7 @@ pub mod cells;
 pub mod composer;
 pub mod live;
 pub mod metrics;
+pub mod focus;
 pub mod human;
 pub mod room;
 pub mod schedule;
