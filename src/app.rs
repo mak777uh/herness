@@ -14,6 +14,7 @@ use eframe::egui::{
 use egui_commonmark::{CommonMarkCache, CommonMarkViewer};
 
 use herness_ui::attach;
+use herness_ui::board::{Board, BoardTask, TaskResult};
 use herness_ui::bridge;
 use herness_ui::cells::{self, Cell, CellStatus, ChatRow, GoalState, GoalStep, Store};
 use herness_ui::schedule::{self, Repeat, ScheduleItem};
@@ -40,6 +41,26 @@ enum BgEvent {
 enum RightPanel {
     Schedule,
     Settings,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum SidebarTab {
+    Tasks,
+    History,
+}
+
+#[derive(Clone, Debug)]
+enum BoardAction {
+    Select(String),
+    Claim(String),
+    Assign(String, String),
+    Complete(String),
+    Reopen(String),
+    Release(String),
+    Delete(String),
+    ClearCompleted,
+    ClearAll,
+    OpenChat(String, String),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -73,6 +94,21 @@ pub struct HerenessApp {
     last_tick: Instant,
     request_focus: bool,
     right_panel: Option<RightPanel>,
+    sidebar_tab: SidebarTab,
+    board: Board,
+    board_subject: String,
+    board_desc: String,
+    board_priority_high: bool,
+    board_show_create: bool,
+    board_show_progress: bool,
+    board_show_pending: bool,
+    board_show_completed: bool,
+    board_selected: Option<String>,
+    board_clear_done_confirm: Option<usize>,
+    board_clear_all_confirm: Option<usize>,
+    board_auto: bool,
+    board_next_cell: usize,
+    board_initialized: bool,
     notifications: Vec<String>,
     // формы правой панели
     sched_task: String,
@@ -94,6 +130,7 @@ impl HerenessApp {
 
         let mut store = Store::load(&data_dir, &root);
         store.state.settings.root = root.to_string_lossy().to_string();
+        let board = Board::load(&data_dir);
         let cells = cells::load_cells(&store, &root, &data_dir);
         let selected = cells
             .iter()
@@ -139,6 +176,21 @@ impl HerenessApp {
             last_tick: Instant::now(),
             request_focus: true,
             right_panel: None,
+            sidebar_tab: SidebarTab::Tasks,
+            board,
+            board_subject: String::new(),
+            board_desc: String::new(),
+            board_priority_high: false,
+            board_show_create: false,
+            board_show_progress: true,
+            board_show_pending: true,
+            board_show_completed: false,
+            board_selected: None,
+            board_clear_done_confirm: None,
+            board_clear_all_confirm: None,
+            board_auto: false,
+            board_next_cell: 0,
+            board_initialized: false,
             notifications: Vec::new(),
             sched_task: String::new(),
             sched_kind: SchedKind::Once,
@@ -296,6 +348,7 @@ impl HerenessApp {
         RunJob {
             cell_id: cell_id.to_string(),
             session_id: session_id.to_string(),
+            task_id: None,
             task,
             display,
             files: Vec::new(),
@@ -548,6 +601,7 @@ impl HerenessApp {
         let job = RunJob {
             cell_id: cell_id.clone(),
             session_id: session_id.clone(),
+            task_id: None,
             task: user_text.clone(),
             display: Some(user_text.clone()),
             files,
@@ -574,6 +628,7 @@ impl HerenessApp {
                 WorkerEvent::Finished {
                     cell_id,
                     session_id,
+                    task_id,
                     task,
                     chat_path,
                     result,
@@ -601,6 +656,22 @@ impl HerenessApp {
                             if active_for_cell {
                                 self.title_from_task(&cell_id, &task);
                             }
+                            if let Some(tid) = &task_id {
+                                let tr = TaskResult {
+                                    verdict: outcome.row.verdict.clone(),
+                                    answer: cells::truncate_title(&outcome.row.answer, 600),
+                                    run_id: outcome.row.at.clone(),
+                                    evidence: format!("чат: {} · {:.1} с", chat_path.display(), outcome.row.seconds),
+                                };
+                                match self.board.complete(tid, &cell_id, Some(tr)) {
+                                    Ok(task) => self.notifications.push(format!(
+                                        "Задача выполнена: {} [{}]",
+                                        cells::truncate_title(&task.subject, 60),
+                                        outcome.row.verdict
+                                    )),
+                                    Err(err) => self.action_error = Some(format!("доска: {err}")),
+                                }
+                            }
                             self.after_success(&cell_id, &session_id, &outcome.row);
                         }
                         Err(err) => {
@@ -612,6 +683,16 @@ impl HerenessApp {
                                 }
                             }
                             self.notifications.push(format!("Прогон не выполнен: {}", cells::truncate_title(&err, 120)));
+                            if let Some(tid) = &task_id {
+                                if let Err(bad) = self.board.release(tid, "host", &err) {
+                                    self.action_error = Some(format!("доска: {bad}"));
+                                } else {
+                                    self.notifications.push(format!(
+                                        "Задача возвращена в очередь: {}",
+                                        cells::truncate_title(tid, 24)
+                                    ));
+                                }
+                            }
                         }
                     }
                 }
@@ -737,6 +818,19 @@ impl HerenessApp {
     }
 
     fn tick_schedules(&mut self) {
+        // live-обновление доски + авто-разбор очереди (свободная ячейка берёт следующую pending)
+        self.board.reload();
+        if self.board_auto && self.running_cell.is_none() && self.room_ready() && self.bridge_ok {
+            if let Some(task) = self.board.next_pending() {
+                if !self.cells.is_empty() {
+                    let idx = self.board_next_cell % self.cells.len();
+                    let cell_id = self.cells[idx].id.clone();
+                    if self.launch_board_task(&task, &cell_id) {
+                        self.board_next_cell = self.board_next_cell.wrapping_add(1);
+                    }
+                }
+            }
+        }
         if self.running_cell.is_some() || !self.room_ready() {
             return;
         }
@@ -780,6 +874,461 @@ impl HerenessApp {
         let _ = self.store.save();
         self.notifications.push(format!("Сработало расписание: {}", item.title));
         herness_ui::log_line(&format!("schedule: сработало {} ({})", item.id, item.title));
+    }
+
+    /// Запустить задачу доски в указанной ячейке: атомарный claim → прогон комнаты.
+    fn launch_board_task(&mut self, task: &BoardTask, cell_id: &str) -> bool {
+        if self.running_cell.is_some() {
+            self.action_error = Some("комната занята — задача не запущена".to_string());
+            return false;
+        }
+        if !self.room_ready() {
+            self.action_error = Some("комната не готова — задача не запущена".to_string());
+            return false;
+        }
+        let claimed = match self.board.claim(&task.id, cell_id) {
+            Ok(claimed) => claimed,
+            Err(err) => {
+                self.action_error = Some(format!("взять задачу: {err}"));
+                return false;
+            }
+        };
+        let Some(session_id) = self.store.state.active_sessions.get(cell_id).cloned() else {
+            let _ = self.board.release(&claimed.id, "host", "нет активной сессии ячейки");
+            return false;
+        };
+        let Some(chat_path) = self
+            .store
+            .active_session(cell_id)
+            .map(|_| self.store.session_path(&self.data_dir, &self.root, cell_id))
+        else {
+            return false;
+        };
+        let mut text = claimed.subject.clone();
+        if !claimed.description.trim().is_empty() {
+            text.push_str("\n\n");
+            text.push_str(claimed.description.trim());
+        }
+        let display = format!("[{}] {}", claimed.id, claimed.subject);
+        let job = RunJob {
+            cell_id: cell_id.to_string(),
+            session_id,
+            task_id: Some(claimed.id.clone()),
+            task: text,
+            display: Some(display),
+            files: Vec::new(),
+            text_blocks: Vec::new(),
+            images: Vec::new(),
+            model: self.store.state.settings.model.clone(),
+            chat_path,
+        };
+        self.title_from_task(cell_id, &claimed.subject);
+        self.board.record_session(&claimed.id, &job.session_id);
+        herness_ui::log_line(&format!(
+            "board: задача {} взята ячейкой {} → прогон",
+            claimed.id, cell_id
+        ));
+        self.enqueue_job(job)
+    }
+
+    fn open_board_task_chat(&mut self, owner: &str, session_id: &str) {
+        let Some(index) = self.cells.iter().position(|c| c.id == owner) else {
+            self.action_error = Some(format!("ячейка {owner} не найдена"));
+            return;
+        };
+        self.select_cell(index);
+        if self.store.session_by_id(session_id).is_some() {
+            self.switch_session(session_id);
+        }
+    }
+
+    /// Сайдбар «Задачи»: общая доска (TASKBOARD.md), группы, действия, очистка с архивом.
+    fn board_ui(&mut self, ui: &mut egui::Ui) {
+        let tasks = self.board.state.tasks.clone();
+        let in_progress = tasks.iter().filter(|t| t.is_progress()).count();
+        let pending = tasks.iter().filter(|t| t.is_pending()).count();
+        let completed = tasks.iter().filter(|t| t.is_completed()).count();
+        if let Some(warning) = self.board.warning.clone() {
+            Frame::new()
+                .fill(Color32::from_rgba_unmultiplied(248, 81, 73, 26))
+                .stroke(Stroke::new(1.0, Color32::from_rgb(0x6b, 0x2a, 0x28)))
+                .corner_radius(CornerRadius::same(8))
+                .inner_margin(Margin::symmetric(8, 5))
+                .show(ui, |ui| {
+                    ui.label(RichText::new(format!("Доска: {warning}")).color(TEXT).size(10.5));
+                });
+            ui.add_space(3.0);
+        }
+        ui.horizontal(|ui| {
+            ui.label(RichText::new("ОБЩИЕ ЗАДАЧИ").size(11.0).color(DIM).strong());
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                if ui
+                    .small_button("+")
+                    .on_hover_text("Создать задачу (заголовок, описание, приоритет)")
+                    .clicked()
+                {
+                    self.board_show_create = !self.board_show_create;
+                }
+                ui.label(
+                    RichText::new(format!("в работе {in_progress} · ждут {pending} · готово {completed}"))
+                        .color(DIM)
+                        .size(10.0),
+                );
+            });
+        });
+        ui.add_space(2.0);
+        if self.board_show_create {
+            Frame::new()
+                .fill(PANEL)
+                .stroke(Stroke::new(1.0, LINE))
+                .corner_radius(CornerRadius::same(8))
+                .inner_margin(Margin::symmetric(8, 6))
+                .show(ui, |ui| {
+                    ui.add(
+                        TextEdit::singleline(&mut self.board_subject)
+                            .hint_text("Заголовок задачи…")
+                            .desired_width(f32::INFINITY),
+                    );
+                    ui.add(
+                        TextEdit::multiline(&mut self.board_desc)
+                            .hint_text("Описание (что сделать, критерий)…")
+                            .desired_rows(2)
+                            .desired_width(f32::INFINITY),
+                    );
+                    ui.horizontal(|ui| {
+                        ui.checkbox(&mut self.board_priority_high, RichText::new("высокий приоритет").size(11.0));
+                    });
+                    let mut create = false;
+                    ui.horizontal(|ui| {
+                        if ui
+                            .add_enabled(!self.board_subject.trim().is_empty(), egui::Button::new("Создать задачу"))
+                            .clicked()
+                        {
+                            create = true;
+                        }
+                        if ui.small_button("Отмена").clicked() {
+                            self.board_show_create = false;
+                        }
+                    });
+                    if create {
+                        let priority = if self.board_priority_high { "high" } else { "normal" };
+                        match self.board.create(
+                            self.board_subject.clone().as_str(),
+                            &self.board_desc,
+                            priority,
+                            "owner",
+                        ) {
+                            Ok(task) => {
+                                self.board_subject.clear();
+                                self.board_desc.clear();
+                                self.board_priority_high = false;
+                                self.board_show_create = false;
+                                self.board_selected = Some(task.id.clone());
+                                self.notifications.push(format!("Задача создана: {}", cells::truncate_title(&task.subject, 60)));
+                            }
+                            Err(err) => self.action_error = Some(format!("доска: {err}")),
+                        }
+                    }
+                });
+            ui.add_space(4.0);
+        }
+        ui.checkbox(
+            &mut self.board_auto,
+            RichText::new("Авто-разбор очереди ячейками").size(11.5),
+        )
+        .on_hover_text(
+            "Свободная ячейка берёт следующую ожидающую задачу (высокий приоритет раньше, затем FIFO) \
+             и запускает её в комнате. Пока комната не готова (S13/нет моста) — не берёт.",
+        );
+        ui.horizontal(|ui| {
+            if ui
+                .small_button("Свернуть всё")
+                .on_hover_text("Свернуть все группы (выполненные видны счётчиком)")
+                .clicked()
+            {
+                self.board_show_progress = false;
+                self.board_show_pending = false;
+                self.board_show_completed = false;
+            }
+            if ui
+                .small_button("Развернуть всё")
+                .on_hover_text("Развернуть все группы")
+                .clicked()
+            {
+                self.board_show_progress = true;
+                self.board_show_pending = true;
+                self.board_show_completed = true;
+            }
+        });
+        ui.add_space(3.0);
+
+        let cell_names: Vec<(String, String)> = self
+            .cells
+            .iter()
+            .map(|c| (c.id.clone(), c.name.clone()))
+            .collect();
+        let selected_cell_id = self.cell_id();
+        let selected_task = self.board_selected.clone();
+        let mut actions: Vec<BoardAction> = Vec::new();
+        let mut show_progress = self.board_show_progress;
+        let mut show_pending = self.board_show_pending;
+        let mut show_completed = self.board_show_completed;
+        let progress: Vec<BoardTask> = tasks.iter().filter(|t| t.is_progress()).cloned().collect();
+        let pend: Vec<BoardTask> = tasks.iter().filter(|t| t.is_pending()).cloned().collect();
+        let done: Vec<BoardTask> = tasks.iter().filter(|t| t.is_completed()).cloned().collect();
+        board_group_ui(
+            ui,
+            "В работе",
+            &progress,
+            &mut show_progress,
+            &cell_names,
+            &selected_cell_id,
+            &selected_task,
+            &mut actions,
+        );
+        board_group_ui(
+            ui,
+            "Ожидают",
+            &pend,
+            &mut show_pending,
+            &cell_names,
+            &selected_cell_id,
+            &selected_task,
+            &mut actions,
+        );
+        board_group_ui(
+            ui,
+            "Выполнено",
+            &done,
+            &mut show_completed,
+            &cell_names,
+            &selected_cell_id,
+            &selected_task,
+            &mut actions,
+        );
+        self.board_show_progress = show_progress;
+        self.board_show_pending = show_pending;
+        self.board_show_completed = show_completed;
+
+        // детали выбранной задачи
+        if let Some(sel) = &self.board_selected {
+            if let Some(task) = tasks.iter().find(|t| &t.id == sel) {
+                ui.add_space(4.0);
+                Frame::new()
+                    .fill(PANEL)
+                    .stroke(Stroke::new(1.0, ACCENT))
+                    .corner_radius(CornerRadius::same(8))
+                    .inner_margin(Margin::symmetric(8, 6))
+                    .show(ui, |ui| {
+                        ui.horizontal_wrapped(|ui| {
+                            ui.label(RichText::new(&task.id).color(ACCENT).size(10.5).strong());
+                            ui.label(RichText::new(task.status_label()).color(status_color_for_board(&task.status)).size(10.5));
+                            if task.priority == "high" {
+                                ui.label(RichText::new("высокий").color(BAD).size(10.5));
+                            }
+                        });
+                        ui.label(RichText::new(&task.subject).color(TEXT).size(12.5).strong());
+                        if !task.description.trim().is_empty() {
+                            ui.label(RichText::new(&task.description).color(DIM).size(11.0));
+                        }
+                        let owner = task
+                            .owner
+                            .as_ref()
+                            .map(|o| {
+                                cell_names
+                                    .iter()
+                                    .find(|(id, _)| id == o)
+                                    .map(|(_, n)| n.clone())
+                                    .unwrap_or_else(|| o.clone())
+                            })
+                            .unwrap_or_else(|| "—".to_string());
+                        ui.label(
+                            RichText::new(format!(
+                                "владелец: {owner} · создана: {}{}{}",
+                                task.created_at,
+                                task.claimed_at.as_ref().map(|t| format!(" · взята: {t}")).unwrap_or_default(),
+                                task.completed_at.as_ref().map(|t| format!(" · завершена: {t}")).unwrap_or_default()
+                            ))
+                            .color(DIM)
+                            .size(10.0),
+                        );
+                        if !task.blocked_by.is_empty() {
+                            ui.label(
+                                RichText::new(format!("заблокирована: {}", task.blocked_by.join(", ")))
+                                    .color(WARN)
+                                    .size(10.5),
+                            );
+                        }
+                        if let Some(result) = &task.result {
+                            ui.add_space(2.0);
+                            ui.horizontal_wrapped(|ui| {
+                                ui.label(RichText::new("результат:").color(DIM).size(10.5));
+                                verdict_badge(ui, &result.verdict);
+                                if !result.run_id.is_empty() {
+                                    ui.label(RichText::new(format!("run {}", result.run_id)).color(DIM).size(10.0));
+                                }
+                            });
+                            if !result.answer.trim().is_empty() {
+                                ui.label(RichText::new(cells::truncate_title(&result.answer, 300)).color(TEXT).size(11.0));
+                            }
+                            if !result.evidence.is_empty() {
+                                ui.label(RichText::new(&result.evidence).color(DIM).size(10.0));
+                            }
+                        }
+                        ui.horizontal_wrapped(|ui| {
+                            if let (Some(owner), Some(sid)) = (task.owner.as_ref(), task.session_id.as_ref()) {
+                                if cell_names.iter().any(|(id, _)| id == owner) {
+                                    if ui.small_button("Открыть чат").clicked() {
+                                        actions.push(BoardAction::OpenChat(owner.clone(), sid.clone()));
+                                    }
+                                }
+                            }
+                            if task.is_progress() {
+                                if ui.small_button("Завершить").clicked() {
+                                    actions.push(BoardAction::Complete(task.id.clone()));
+                                }
+                                if ui.small_button("Вернуть").clicked() {
+                                    actions.push(BoardAction::Release(task.id.clone()));
+                                }
+                            }
+                            if task.is_completed() {
+                                if ui.small_button("Переоткрыть").clicked() {
+                                    actions.push(BoardAction::Reopen(task.id.clone()));
+                                }
+                            }
+                            if !task.is_progress() && ui.small_button("Удалить").clicked() {
+                                actions.push(BoardAction::Delete(task.id.clone()));
+                            }
+                            if ui.small_button("Снять выделение").clicked() {
+                                self.board_selected = None;
+                            }
+                        });
+                    });
+            }
+        }
+
+        // очистка
+        ui.add_space(6.0);
+        ui.separator();
+        if completed > 0 {
+            if let Some(n) = self.board_clear_done_confirm {
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(RichText::new(format!("Перенести {n} выполненных в архив?")).color(WARN).size(11.0));
+                    if ui.small_button("Да").clicked() {
+                        actions.push(BoardAction::ClearCompleted);
+                    }
+                    if ui.small_button("Отмена").clicked() {
+                        self.board_clear_done_confirm = None;
+                    }
+                });
+            } else if ui
+                .small_button(format!("Очистить выполненные ({completed})"))
+                .on_hover_text("Перенести выполненные в tasks-archive.jsonl и убрать с доски")
+                .clicked()
+            {
+                self.board_clear_done_confirm = Some(completed);
+            }
+        }
+        if !tasks.is_empty() {
+            let can_clear_all = in_progress == 0;
+            if let Some(n) = self.board_clear_all_confirm {
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(RichText::new(format!("Очистить всё: {n} задач в архив?")).color(BAD).size(11.0));
+                    if ui.small_button("Да, очистить").clicked() {
+                        actions.push(BoardAction::ClearAll);
+                    }
+                    if ui.small_button("Отмена").clicked() {
+                        self.board_clear_all_confirm = None;
+                    }
+                });
+            } else if ui
+                .add_enabled(
+                    can_clear_all,
+                    egui::Button::new(RichText::new("Очистить всё").size(11.0)),
+                )
+                .on_hover_text(if can_clear_all {
+                    "Перенести все задачи в архив и очистить доску (с подтверждением)"
+                } else {
+                    "Нельзя: есть задачи в работе — завершите/верните их"
+                })
+                .clicked()
+            {
+                self.board_clear_all_confirm = Some(tasks.len());
+            }
+        }
+        ui.label(
+            RichText::new("Доска общая для всех ячеек и владельца. Взять задачу может только одна ячейка (claim); ответ прогона → «Выполнено» с вердиктом.")
+                .color(DIM)
+                .size(10.0),
+        );
+
+        // применить действия
+        for action in actions {
+            match action {
+                BoardAction::Select(id) => self.board_selected = Some(id),
+                BoardAction::Claim(tid) => {
+                    if let Some(task) = self.board.state.tasks.iter().find(|t| t.id == tid).cloned() {
+                        self.launch_board_task(&task, &selected_cell_id);
+                    }
+                }
+                BoardAction::Assign(tid, cell_id) => {
+                    if let Some(task) = self.board.state.tasks.iter().find(|t| t.id == tid).cloned() {
+                        self.launch_board_task(&task, &cell_id);
+                    }
+                }
+                BoardAction::Complete(tid) => {
+                    let result = TaskResult {
+                        verdict: String::new(),
+                        answer: "завершено вручную (владелец)".to_string(),
+                        run_id: String::new(),
+                        evidence: String::new(),
+                    };
+                    match self.board.complete(&tid, "owner", Some(result)) {
+                        Ok(task) => self.notifications.push(format!(
+                            "Задача завершена вручную: {}",
+                            cells::truncate_title(&task.subject, 60)
+                        )),
+                        Err(err) => self.action_error = Some(format!("доска: {err}")),
+                    }
+                }
+                BoardAction::Release(tid) => {
+                    if let Err(err) = self.board.release(&tid, "owner", "возврат владельцем") {
+                        self.action_error = Some(format!("доска: {err}"));
+                    }
+                }
+                BoardAction::Reopen(tid) => {
+                    if let Err(err) = self.board.reopen(&tid, "owner") {
+                        self.action_error = Some(format!("доска: {err}"));
+                    }
+                }
+                BoardAction::Delete(tid) => {
+                    match self.board.delete(&tid, "owner") {
+                        Ok(()) => {
+                            if self.board_selected.as_deref() == Some(tid.as_str()) {
+                                self.board_selected = None;
+                            }
+                        }
+                        Err(err) => self.action_error = Some(format!("доска: {err}")),
+                    }
+                }
+                BoardAction::ClearCompleted => match self.board.clear_completed("owner") {
+                    Ok(n) => {
+                        self.board_clear_done_confirm = None;
+                        self.notifications.push(format!("В архив перенесено выполненных: {n}"));
+                    }
+                    Err(err) => self.action_error = Some(format!("доска: {err}")),
+                },
+                BoardAction::ClearAll => match self.board.clear_all("owner") {
+                    Ok(n) => {
+                        self.board_clear_all_confirm = None;
+                        self.board_selected = None;
+                        self.notifications.push(format!("Доска очищена, в архив перенесено: {n}"));
+                    }
+                    Err(err) => self.action_error = Some(format!("доска: {err}")),
+                },
+                BoardAction::OpenChat(owner, sid) => self.open_board_task_chat(&owner, &sid),
+            }
+        }
     }
 
     fn ui_settings_panel(&mut self, ui: &mut egui::Ui) {
@@ -1196,6 +1745,14 @@ impl eframe::App for HerenessApp {
                     .id_salt("sidebar-scroll")
                     .auto_shrink([false, false])
                     .show(ui, |ui| {
+                        ui.horizontal(|ui| {
+                            ui.selectable_value(&mut self.sidebar_tab, SidebarTab::Tasks, RichText::new("Задачи").size(12.0).strong());
+                            ui.selectable_value(&mut self.sidebar_tab, SidebarTab::History, RichText::new("История").size(12.0));
+                        });
+                        ui.add_space(4.0);
+                        if self.sidebar_tab == SidebarTab::Tasks {
+                            self.board_ui(ui);
+                        } else {
                         ui.label(RichText::new("ЯЧЕЙКИ").size(11.0).color(DIM).strong());
                         ui.add_space(4.0);
                         for (index, name, _role, status, count) in &cells_snapshot2 {
@@ -1274,6 +1831,7 @@ impl eframe::App for HerenessApp {
                             .color(DIM)
                             .size(10.5),
                         );
+                        }
                     });
             });
         if let Some(index) = sidebar_switch {
@@ -1843,6 +2401,189 @@ fn status_color(status: CellStatus) -> Color32 {
         CellStatus::Ready => OK,
         CellStatus::Error => BAD,
     }
+}
+
+fn status_color_for_board(status: &str) -> Color32 {
+    match status {
+        "pending" => DIM,
+        "in_progress" => WARN,
+        "completed" => OK,
+        _ => DIM,
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn board_group_ui(
+    ui: &mut egui::Ui,
+    title: &str,
+    tasks: &[BoardTask],
+    expanded: &mut bool,
+    cell_names: &[(String, String)],
+    selected_cell: &str,
+    selected_task: &Option<String>,
+    actions: &mut Vec<BoardAction>,
+) {
+    let header = format!(
+        "{} {} ({})",
+        if *expanded { "▾" } else { "▸" },
+        title,
+        tasks.len()
+    );
+    if ui
+        .add(
+            egui::Button::new(
+                RichText::new(header)
+                    .color(if *expanded { TEXT } else { DIM })
+                    .size(11.5)
+                    .strong(),
+            )
+            .frame(false),
+        )
+        .clicked()
+    {
+        *expanded = !*expanded;
+    }
+    if !*expanded {
+        return;
+    }
+    if tasks.is_empty() {
+        ui.label(RichText::new("— пусто").color(DIM).size(10.5));
+        return;
+    }
+    for task in tasks {
+        let selected = selected_task.as_deref() == Some(task.id.as_str());
+        Frame::new()
+            .fill(if selected { PANEL_HI } else { PANEL })
+            .stroke(Stroke::new(1.0, if selected { ACCENT } else { LINE }))
+            .corner_radius(CornerRadius::same(8))
+            .inner_margin(Margin::symmetric(7, 5))
+            .show(ui, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(
+                        RichText::new("●")
+                            .color(status_color_for_board(&task.status))
+                            .size(11.0),
+                    );
+                    if task.priority == "high" {
+                        ui.label(RichText::new("!").color(BAD).strong().size(12.0));
+                    }
+                    let clicked = ui
+                        .add(
+                            egui::Button::new(
+                                RichText::new(cells::truncate_title(&task.subject, 31))
+                                    .color(if task.is_completed() { DIM } else { TEXT })
+                                    .size(12.0),
+                            )
+                            .frame(false),
+                        )
+                        .on_hover_text(format!(
+                            "{}\n{}\n{}",
+                            task.id,
+                            task.status_label(),
+                            if task.description.trim().is_empty() { "—" } else { task.description.trim() }
+                        ))
+                        .clicked();
+                    if clicked {
+                        actions.push(BoardAction::Select(task.id.clone()));
+                    }
+                });
+                ui.horizontal_wrapped(|ui| {
+                    let owner_label = task
+                        .owner
+                        .as_ref()
+                        .map(|o| {
+                            cell_names
+                                .iter()
+                                .find(|(id, _)| id == o)
+                                .map(|(_, n)| n.clone())
+                                .unwrap_or_else(|| o.clone())
+                        })
+                        .unwrap_or_else(|| "—".to_string());
+                    ui.label(
+                        RichText::new(format!("{} · {}", owner_label, task.id))
+                            .color(DIM)
+                            .size(10.0),
+                    );
+                    if task.is_completed() {
+                        if let Some(result) = &task.result {
+                            if !result.verdict.trim().is_empty() {
+                                ui.label(
+                                    RichText::new(&result.verdict)
+                                        .color(verdict_color(&result.verdict))
+                                        .size(10.0)
+                                        .strong(),
+                                );
+                            }
+                        }
+                    }
+                });
+                match task.status.as_str() {
+                    "pending" => {
+                        ui.horizontal_wrapped(|ui| {
+                            if ui
+                                .small_button("Взять")
+                                .on_hover_text(format!(
+                                    "Взять задачу выбранной ячейкой и запустить в комнате"
+                                ))
+                                .clicked()
+                            {
+                                actions.push(BoardAction::Claim(task.id.clone()));
+                            }
+                            egui::ComboBox::from_id_salt((task.id.clone(), "assign"))
+                                .selected_text(RichText::new("Назначить…").size(10.5))
+                                .width(110.0)
+                                .show_ui(ui, |ui| {
+                                    for (cell_id, cell_name) in cell_names {
+                                        if ui
+                                            .selectable_label(false, RichText::new(cell_name).size(11.0))
+                                            .clicked()
+                                        {
+                                            actions.push(BoardAction::Assign(
+                                                task.id.clone(),
+                                                cell_id.clone(),
+                                            ));
+                                        }
+                                    }
+                                });
+                            if ui.small_button("Удалить").clicked() {
+                                actions.push(BoardAction::Delete(task.id.clone()));
+                            }
+                        });
+                    }
+                    "in_progress" => {
+                        ui.horizontal_wrapped(|ui| {
+                            if ui
+                                .small_button("Завершить")
+                                .on_hover_text("Завершить вручную (без прогона) — результат «завершено владельцем»")
+                                .clicked()
+                            {
+                                actions.push(BoardAction::Complete(task.id.clone()));
+                            }
+                            if ui
+                                .small_button("Вернуть")
+                                .on_hover_text("Вернуть в «Ожидают» (прогон не состоялся)")
+                                .clicked()
+                            {
+                                actions.push(BoardAction::Release(task.id.clone()));
+                            }
+                        });
+                    }
+                    "completed" => {
+                        ui.horizontal_wrapped(|ui| {
+                            if ui.small_button("Переоткрыть").clicked() {
+                                actions.push(BoardAction::Reopen(task.id.clone()));
+                            }
+                            if ui.small_button("Удалить").clicked() {
+                                actions.push(BoardAction::Delete(task.id.clone()));
+                            }
+                        });
+                    }
+                    _ => {}
+                }
+            });
+        ui.add_space(3.0);
+    }
+    let _ = selected_cell;
 }
 
 fn verdict_color(verdict: &str) -> Color32 {

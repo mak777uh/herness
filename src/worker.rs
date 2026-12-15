@@ -11,6 +11,8 @@ use crate::room::{self, RunOutcome};
 pub struct RunJob {
     pub cell_id: String,
     pub session_id: String,
+    /// id задачи доски (task-14), если прогон запущен по задаче.
+    pub task_id: Option<String>,
     /// Базовый текст задачи (то, что видит пользователь в ленте).
     pub task: String,
     pub display: Option<String>,
@@ -32,6 +34,7 @@ pub enum WorkerEvent {
     Finished {
         cell_id: String,
         session_id: String,
+        task_id: Option<String>,
         task: String,
         chat_path: PathBuf,
         result: Result<RunOutcome, String>,
@@ -58,6 +61,7 @@ pub fn spawn_worker(
                 cell_id: job.cell_id.clone(),
                 task: job.task.clone(),
             });
+            let task_id = job.task_id.clone();
             wake();
             // 1) картинки — фоллбэк vision-пробой Alibaba; 2) компоновка задачи; 3) комната.
             let mut vision_blocks: Vec<(String, String)> = Vec::new();
@@ -105,6 +109,7 @@ pub fn spawn_worker(
             let _ = tx.send(WorkerEvent::Finished {
                 cell_id: job.cell_id,
                 session_id: job.session_id,
+                task_id,
                 task: job.display.unwrap_or(job.task),
                 chat_path: job.chat_path,
                 result,
