@@ -3125,10 +3125,10 @@ impl eframe::App for HerenessApp {
         zone_hline(ui, header_panel.response.rect, header_panel.response.rect.bottom() - 0.5, theme::BORDER_STRONG);
 
         // вкладки ячеек
-        let cells_snapshot: Vec<(String, CellStatus)> = self
+        let cells_snapshot: Vec<(String, String, String, CellStatus)> = self
             .cells
             .iter()
-            .map(|c| (c.name.clone(), c.status()))
+            .map(|c| (c.id.clone(), c.name.clone(), c.role.clone(), c.status()))
             .collect();
         let mut switch_to: Option<usize> = None;
         let mut create_cell = false;
@@ -3150,7 +3150,7 @@ impl eframe::App for HerenessApp {
                         .inner_margin(Margin::symmetric(4, 2))
                         .show(ui, |ui| {
                             ui.horizontal(|ui| {
-                                for (index, (name, status)) in cells_snapshot.iter().enumerate() {
+                                for (index, (cell_id, name, role, status)) in cells_snapshot.iter().enumerate() {
                                     let selected = index == self.selected;
                                     let color = status_color(*status);
                                     let label = RichText::new(format!("● {name}"))
@@ -3160,6 +3160,25 @@ impl eframe::App for HerenessApp {
                                         .on_hover_text(format!("{name} — {}", status.label()));
                                     if resp.clicked() {
                                         switch_to = Some(index);
+                                    }
+                                    if role == "subagent" {
+                                        let running = *status == CellStatus::Running;
+                                        let del = ui
+                                            .add_enabled(
+                                                !running,
+                                                egui::Button::new(
+                                                    RichText::new("×")
+                                                        .size(herness_ui::typography::px(15.0)),
+                                                ),
+                                            )
+                                            .on_hover_text(if running {
+                                                "Ячейка выполняется — дождитесь завершения прогона"
+                                            } else {
+                                                "Архивировать и удалить ячейку (история сохранится в архиве)"
+                                            });
+                                        if del.clicked() {
+                                            delete_cell = Some(cell_id.clone());
+                                        }
                                     }
                                 }
                             });
@@ -4310,7 +4329,7 @@ impl HerenessApp {
         let no_active_run = self.running_cell.is_none();
         let cells_ref = &self.cells;
         let md_cache = &mut self.md_cache;
-        let (switch_request, retry_requested, retry_task) = ScrollArea::vertical()
+        let (switch_request, retry_requested, retry_task, delete_request) = ScrollArea::vertical()
             .id_salt(("chat-feed", cells_ref[selected].id.clone()))
             .stick_to_bottom(true)
             .auto_shrink([false, false])
@@ -4331,6 +4350,9 @@ impl HerenessApp {
             .inner;
         if let Some(index) = switch_request {
             self.select_cell(index);
+        }
+        if let Some(id) = delete_request {
+            self.cell_archive_confirm = Some(id);
         }
         if self.running_cell.is_none() {
             if let Some(task) = retry_task {
@@ -4786,11 +4808,12 @@ fn render_chat_feed(
     elapsed_s: Option<f64>,
     reduce_motion: bool,
     no_active_run: bool,
-) -> (Option<usize>, bool, Option<String>) {
+) -> (Option<usize>, bool, Option<String>, Option<String>) {
     let cell = &cells[selected];
     let mut switch_request: Option<usize> = None;
     let mut retry_requested = false;
     let mut retry_task: Option<String> = None;
+    let mut delete_request: Option<String> = None;
     // D-81/task-56: та же центрированная колонка, что у композера (max 760, поля ≥24).
     let feed_col = herness_ui::composer::feed_column(ui.available_width());
     let max_w = feed_col.width.min(ui.available_width());
@@ -4929,6 +4952,23 @@ fn render_chat_feed(
                                 .size(herness_ui::typography::px(13.0)),
                             );
                             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                                let running = child.status() == CellStatus::Running;
+                                let del = ui
+                                    .add_enabled(
+                                        !running,
+                                        egui::Button::new(
+                                            RichText::new("×")
+                                                .size(herness_ui::typography::px(15.0)),
+                                        ),
+                                    )
+                                    .on_hover_text(if running {
+                                        "Ячейка выполняется — дождитесь завершения прогона"
+                                    } else {
+                                        "Архивировать и удалить ячейку (история сохранится в архиве)"
+                                    });
+                                if del.clicked() {
+                                    delete_request = Some(child.id.clone());
+                                }
                                 if ui.button("Открыть чат →").clicked() {
                                     switch_request = Some(index);
                                 }
@@ -4955,7 +4995,7 @@ fn render_chat_feed(
     ui.add_space(14.0);
         });
     });
-    (switch_request, retry_requested, retry_task)
+    (switch_request, retry_requested, retry_task, delete_request)
 }
 
 fn status_color(status: CellStatus) -> Color32 {
