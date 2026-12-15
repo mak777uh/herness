@@ -5307,32 +5307,60 @@ fn primary_btn(ui: &mut egui::Ui, text: &str, enabled: bool) -> egui::Response {
 /// роль различается лейблом/карточкой/фоном, не позицией.
 fn user_bubble(ui: &mut egui::Ui, row: &ChatRow, max_w: f32) {
     let text = row.display.as_deref().unwrap_or(&row.task);
-    Frame::new()
-        .fill(theme::USER_BUBBLE)
-        .stroke(Stroke::new(1.0, theme::USER_BUBBLE_BORDER))
-        .corner_radius(CornerRadius::same(12))
-        .inner_margin(Margin::symmetric(12, 9))
-        .show(ui, |ui| {
-            ui.set_width((max_w - 24.0).max(120.0));
-            ui.label(
-                RichText::new("Вы")
-                    .color(DIM)
-                    .strong()
-                    .size(herness_ui::typography::px(13.0)),
-            );
-            ui.add_space(2.0);
-            ui.add(Label::new(RichText::new(text).color(TEXT).size(herness_ui::typography::px(16.0))).wrap());
-            if !row.files.is_empty() {
-                ui.add_space(3.0);
-                for label in &row.files {
-                    ui.label(
-                        RichText::new(format!("📎 {label}"))
-                            .color(theme::ATTACH_TEXT)
-                            .size(herness_ui::typography::px(13.0)),
-                    );
-                }
-            }
-        });
+    let bubble_max = herness_ui::composer::user_bubble_width(max_w);
+    let inner_cap = (bubble_max - 20.0).max(80.0);
+    let font = egui::FontId::proportional(herness_ui::typography::px(16.0));
+    let galley = ui.painter().layout(text.to_string(), font, TEXT, inner_cap);
+    let mut content_w = galley.size().x;
+    let attach_font = egui::FontId::proportional(herness_ui::typography::px(13.0));
+    for label in &row.files {
+        let g = ui.painter().layout(
+            format!("📎 {label}"),
+            attach_font.clone(),
+            theme::ATTACH_TEXT,
+            inner_cap,
+        );
+        content_w = content_w.max(g.size().x);
+    }
+    let bubble_w = (content_w + 20.0)
+        .clamp(120.0, bubble_max.max(120.0))
+        .min(max_w.max(120.0));
+    ui.with_layout(Layout::right_to_left(Align::TOP), |ui| {
+        ui.allocate_ui_with_layout(
+            egui::vec2(bubble_w, 0.0),
+            Layout::top_down(Align::LEFT),
+            |ui| {
+                Frame::new()
+                    .fill(theme::USER_BUBBLE)
+                    .stroke(Stroke::new(1.0, theme::USER_BUBBLE_BORDER))
+                    .corner_radius(CornerRadius::same(10))
+                    .inner_margin(Margin::symmetric(10, 7))
+                    .show(ui, |ui| {
+                        ui.set_max_width((bubble_w - 20.0).max(80.0));
+                        ui.add(
+                            Label::new(
+                                RichText::new(text)
+                                    .color(TEXT)
+                                    .size(herness_ui::typography::px(16.0)),
+                            )
+                            .wrap(),
+                        );
+                        if !row.files.is_empty() {
+                            ui.add_space(2.0);
+                            ui.horizontal_wrapped(|ui| {
+                                for label in &row.files {
+                                    ui.label(
+                                        RichText::new(format!("📎 {label}"))
+                                            .color(theme::ATTACH_TEXT)
+                                            .size(herness_ui::typography::px(13.0)),
+                                    );
+                                }
+                            });
+                        }
+                    });
+            },
+        );
+    });
     ui.add_space(6.0);
 }
 
@@ -5365,7 +5393,8 @@ fn assistant_bubble(
     archived: bool,
     no_active_run: bool,
 ) -> bool {
-    // D-68: в основном пузыре — только человеческий текст; verdict/raw/диагностика — в «Деталях».
+    // D-102: ответ агента — plain-текст на фоне ленты (BG), без карточки/пузыря и без
+    // роль-лейбла «herness». Мета/«Действия»/«Детали»/«Повторить» — под ответом.
     let pending = row.is_pending();
     let pending_stale = pending && human::pending_stale_now(row, no_active_run);
     let human_text = if pending_stale {
@@ -5376,113 +5405,112 @@ fn assistant_bubble(
     // BUG-014: у неуспешного/пустого/UNKNOWN ряда — «Повторить» (кроме архива).
     let retry_available = !archived && human::retry_text(row).is_some();
     let mut retry_clicked = false;
-    Frame::new()
-        .fill(PANEL)
-        .stroke(Stroke::new(1.0, LINE))
-        .corner_radius(CornerRadius::same(12))
-        .inner_margin(Margin::symmetric(14, 10))
-        .show(ui, |ui| {
-            ui.set_width((max_w - 28.0).max(120.0));
-            ui.label(
-                RichText::new("herness")
-                    .color(DIM)
-                    .strong()
-                    .size(herness_ui::typography::px(13.0)),
-            );
-            ui.add_space(2.0);
-            if human_text.trim().is_empty() {
-                ui.label(RichText::new("(пустой ответ)").color(DIM).italics().size(herness_ui::typography::px(13.5)));
-            } else {
-                CommonMarkViewer::new().show(ui, md_cache, human_text.trim());
-            }
-            ui.add_space(4.0);
-            if !row.actions.is_empty() {
-                // D-81: после прогона трейс «Действия» свёрнут (если история/backend его сохранили).
-                egui::CollapsingHeader::new(
-                    RichText::new(format!("Действия ({})", row.actions.len()))
+    ui.vertical(|ui| {
+        ui.set_width(max_w);
+        if human_text.trim().is_empty() {
+            ui.add(
+                Label::new(
+                    RichText::new("(пустой ответ)")
                         .color(DIM)
-                        .size(herness_ui::typography::px(13.0)),
+                        .italics()
+                        .size(herness_ui::typography::px(13.5)),
                 )
-                .id_salt((
-                    "row-actions",
-                    row.at.clone(),
-                    row.task.chars().take(24).collect::<String>(),
-                ))
-                .default_open(false)
-                .show(ui, |ui| {
-                    for action in &row.actions {
-                        action_row(ui, action);
-                    }
-                });
-            }
-            let latency_hover = human::latency_summary(row);
-            ui.horizontal_wrapped(|ui| {
-                if pending_stale {
-                    let resp = ui.label(
-                        RichText::new("Ответ не получен")
-                            .color(WARN)
-                            .size(herness_ui::typography::px(13.0)),
-                    );
-                    if let Some(latency) = &latency_hover {
-                        resp.on_hover_text(latency);
-                    }
-                } else if pending {
-                    let resp = ui.label(
-                        RichText::new("Ожидает ответа")
-                            .color(WARN)
-                            .size(herness_ui::typography::px(13.0)),
-                    );
-                    if let Some(latency) = &latency_hover {
-                        resp.on_hover_text(latency);
-                    }
-                } else {
-                    // VF-5/D-77: в основном пузыре — компактно «10.9 с · PASS»;
-                    // полная latency-разбивка остаётся в «Деталях» и tooltip.
-                    let verdict = row.verdict.trim().to_ascii_uppercase();
-                    let meta = if verdict.is_empty() || verdict == "—" {
-                        format!("{:.1} с", row.seconds)
-                    } else {
-                        format!("{:.1} с · {verdict}", row.seconds)
-                    };
-                    let resp = ui.label(
-                        RichText::new(meta)
-                            .color(DIM)
-                            .size(herness_ui::typography::px(13.0)),
-                    );
-                    if let Some(latency) = &latency_hover {
-                        resp.on_hover_text(latency);
-                    }
-                }
-                if archived {
-                    ui.label(
-                        RichText::new("архив · старый прогон")
-                            .color(DIM)
-                            .italics()
-                            .size(herness_ui::typography::px(13.0)),
-                    );
-                }
-                egui::CollapsingHeader::new(RichText::new("Детали").color(DIM).size(herness_ui::typography::px(13.0)))
-                    .id_salt((
-                        "row-details",
-                        row.at.clone(),
-                        row.task.chars().take(24).collect::<String>(),
-                    ))
-                    .show(ui, |ui| {
-                        ui.add(
-                            Label::new(
-                                RichText::new(human::details_text(row))
-                                    .color(DIM)
-                                    .monospace()
-                                    .size(herness_ui::typography::px(13.0)),
-                            )
-                            .wrap(),
-                        );
-                    });
-                if retry_available && small_btn(ui, "Повторить").clicked() {
-                    retry_clicked = true;
+                .wrap(),
+            );
+        } else {
+            CommonMarkViewer::new().show(ui, md_cache, human_text.trim());
+        }
+        if !row.actions.is_empty() {
+            // D-81: после прогона трейс «Действия» свёрнут (если история/backend его сохранили).
+            egui::CollapsingHeader::new(
+                RichText::new(format!("Действия ({})", row.actions.len()))
+                    .color(DIM)
+                    .size(herness_ui::typography::px(13.0)),
+            )
+            .id_salt((
+                "row-actions",
+                row.at.clone(),
+                row.task.chars().take(24).collect::<String>(),
+            ))
+            .default_open(false)
+            .show(ui, |ui| {
+                for action in &row.actions {
+                    action_row(ui, action);
                 }
             });
+        }
+        let latency_hover = human::latency_summary(row);
+        ui.add_space(2.0);
+        ui.horizontal_wrapped(|ui| {
+            if pending_stale {
+                let resp = ui.label(
+                    RichText::new("Ответ не получен")
+                        .color(WARN)
+                        .size(herness_ui::typography::px(13.0)),
+                );
+                if let Some(latency) = &latency_hover {
+                    resp.on_hover_text(latency);
+                }
+            } else if pending {
+                let resp = ui.label(
+                    RichText::new("Ожидает ответа")
+                        .color(WARN)
+                        .size(herness_ui::typography::px(13.0)),
+                );
+                if let Some(latency) = &latency_hover {
+                    resp.on_hover_text(latency);
+                }
+            } else {
+                // VF-5/D-77: компактно «10.9 с · PASS»; полная latency-разбивка — в «Деталях»/tooltip.
+                let verdict = row.verdict.trim().to_ascii_uppercase();
+                let meta = if verdict.is_empty() || verdict == "—" {
+                    format!("{:.1} с", row.seconds)
+                } else {
+                    format!("{:.1} с · {verdict}", row.seconds)
+                };
+                let resp = ui.label(
+                    RichText::new(meta)
+                        .color(DIM)
+                        .size(herness_ui::typography::px(13.0)),
+                );
+                if let Some(latency) = &latency_hover {
+                    resp.on_hover_text(latency);
+                }
+            }
+            if archived {
+                ui.label(
+                    RichText::new("архив · старый прогон")
+                        .color(DIM)
+                        .italics()
+                        .size(herness_ui::typography::px(13.0)),
+                );
+            }
+            egui::CollapsingHeader::new(
+                RichText::new("Детали")
+                    .color(DIM)
+                    .size(herness_ui::typography::px(13.0)),
+            )
+            .id_salt((
+                "row-details",
+                row.at.clone(),
+                row.task.chars().take(24).collect::<String>(),
+            ))
+            .show(ui, |ui| {
+                ui.add(
+                    Label::new(
+                        RichText::new(human::details_text(row))
+                            .color(DIM)
+                            .monospace()
+                            .size(herness_ui::typography::px(13.0)),
+                    )
+                    .wrap(),
+                );
+            });
+            if retry_available && small_btn(ui, "Повторить").clicked() {
+                retry_clicked = true;
+            }
         });
+    });
     retry_clicked
 }
 

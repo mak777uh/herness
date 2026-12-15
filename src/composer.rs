@@ -85,6 +85,16 @@ pub fn layout_with_right(content_avail: f32, sidebar_w: f32, right_w: f32) -> La
 /// ячеек (`bridge::BRIDGE_MODEL_LINE`), effort — настройка; на узком окне — коротко.
 /// 760/600 px → «model · provider · effort high»; 430–559 → «model · effort high»;
 /// <430 → «model · high».
+/// D-102: ширина пользовательского пузыря — 62–68% колонки ленты, но не уже ~220 px;
+/// на экстремально узкой ленте не шире самой ленты.
+pub fn user_bubble_width(column_w: f32) -> f32 {
+    let column_w = column_w.max(0.0);
+    if column_w <= 220.0 {
+        return column_w;
+    }
+    (column_w * 0.65).clamp(220.0, column_w)
+}
+
 pub fn model_chip_label(room_model_line: &str, effort: &str, width: f32) -> String {
     let effort = effort.trim();
     let effort = if effort.is_empty() { "—" } else { effort };
@@ -214,6 +224,15 @@ mod tests {
         assert_eq!(cl.width, fc.width);
         let composer_left_window = cl.left + PANEL_MARGIN_X;
         assert!((composer_left_window - (280.0 + FEED_MARGIN_X + fc.left)).abs() <= 1.0);
+    }
+
+    #[test]
+    fn user_bubble_width_is_compact_and_right_band() {
+        let w = user_bubble_width(760.0);
+        assert!(w >= 760.0 * 0.62 && w <= 760.0 * 0.68, "62–68% колонки: {w}");
+        assert_eq!(user_bubble_width(300.0), 220.0, "не уже ~220 px");
+        assert_eq!(user_bubble_width(200.0), 200.0, "экстремально узкая лента");
+        assert!(user_bubble_width(320.0) >= 220.0);
     }
 
     #[test]
