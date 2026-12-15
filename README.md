@@ -5,6 +5,18 @@
 Агент — комната herness (QEMU + Rust-цикл), модель — Alibaba `deepseek-v4.1-flash` через мост
 `127.0.0.1:8790` (ключ остаётся на хосте).
 
+## Релизы и установка
+
+- **Скачать:** [GitHub Releases](https://github.com/mak777uh/herness-ui/releases) —
+  `herness-ui-<version>-windows-x64.zip` и отдельный `herness-ui.exe` (Windows).
+- **Установка:** [INSTALL.md](INSTALL.md) (portable: распаковать в
+  `%LOCALAPPDATA%\herness-ui`, не в `C:\111`; runtime herness — отдельно, `--root`/`HERNESS_ROOT`).
+- **Автоматизация:** тег `v*` → `.github/workflows/release.yml` собирает exe/cli на
+  windows-latest, пакует zip + `SHA256SUMS.txt` и публикует GitHub Release.
+- **Границы:** UI-релиз не содержит runtime/WSL/QEMU/Python и ключей; полный бандл «клиент +
+  runtime» — после S13/стабилизации (см. `C:\111\herness-lab\RELEASE.md`). Ключи в релиз не
+  попадают; письмо/логи/`data/` в архив не кладутся.
+
 ## Запуск (turnkey)
 
 - Ярлык: `C:\Users\Admin\OneDrive\Desktop\herness — комната.lnk` (и в меню «Пуск»).
