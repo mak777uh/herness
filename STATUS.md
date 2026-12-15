@@ -19,6 +19,6 @@ _Обновляется goal-review/lead; не автоматически._
 - **BUG-011** (`расскажи стих`): plain-текст после tool/call завершает прогон; G1/G2 подтверждают; ожидает финального rough/закрытия.
 - **D-83 recovery:** `docs/RECOVERY.md` — защищённое ядро, safe mode, последняя рабочая версия, watchdog, owner break-glass, минимальный rescue-агент; задача-58 (design) / 59 (реализация после P0, до self-extension и переезда владельца внутрь); пока не реализовано.
 - **D-84/D-85:** Continuous-лимиты (слайдер+число, команда, агентская директива) и чистый интерфейс (шапка без модели/Alibaba/effort, чип модели у композера, датчики токенов/скорости в композере) — UI v0.2.6, 87/87, CI/release success, деплой PID 30520; N-A: точный live tok/s, реальный клик чипа, G3.
-- **D-86:** README переписан и получил формат (`docs/README-FORMAT.md`), релизные примечания — `docs/RELEASE-FORMAT.md`; About/топики и release notes v0.2.1/UI v0.2.6 обновлены; активный root требует rebuild README/docs (acc.img).
+- **D-86:** README переписан и получил формат (`docs/README-FORMAT.md`), релизные примечания — `docs/RELEASE-FORMAT.md`; About/топики и release notes v0.2.1/UI v0.2.6 обновлены; README/docs уже в active root (72be700); после новых правок README/docs нужна пересборка acc.img/root.
 - **Границы:** комната read-only; write/shell не включены; внешних пользователей/заданий нет; K9/L4 не заявляются. README — стабильная карта; STATUS — ежедневные факты; README входит в образ, поэтому не обновляется ежедневно.
 
