@@ -1877,6 +1877,15 @@
    "updated": "2026-12-15",
    "note": "W03 successor R9 (E-0179): tests/test_w03_lifecycle_review1.py; carrier E-0178",
    "conclusion": "research/outputs/S13-ACTIVATE-READ-R1-CLOSURE.txt"
+  },
+  {
+   "id": "E-033",
+   "title": "E-033-meters (D-47/D-59, task-25): canonical TokenUsage/CallMetrics в hs-core; usage/cache/context/скорость в ответе комнаты и журнале; стабильный prompt_cache_key",
+   "hypothesis": "canonical TokenUsage/CallMetrics (disjoint input/cache; reasoning не прибавляется; unknown=null) в hs-core + metrics в journal usage-событии + ответ /ask + bridge log + стабильный prompt_cache_key дадут честные токены/кэш/контекст/скорость без стрима и без выдуманных нулей.",
+   "prereg": "lab/prereg/E-033-meters.json",
+   "status": "running",
+   "updated": "2026-12-15",
+   "note": "prereg запечатан ДО кода на baseline 7dc20a8 (CI 49528836278 success); closure — research/outputs/E-033-meters-CLOSURE.txt (план)."
   }
  ]
 }
