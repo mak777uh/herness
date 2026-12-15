@@ -16,6 +16,7 @@ use egui_commonmark::{CommonMarkCache, CommonMarkViewer};
 use herness_ui::attach;
 use herness_ui::board::{Board, BoardTask, TaskResult};
 use herness_ui::bridge;
+use herness_ui::live;
 use herness_ui::metrics;
 use herness_ui::cells::{self, Cell, CellStatus, ChatRow, GoalState, GoalStep, Store};
 use herness_ui::schedule::{self, Repeat, ScheduleItem};
@@ -109,6 +110,8 @@ pub struct HerenessApp {
     room_checking: bool,
     /// Локальное ISO-время последней успешной/неуспешной проверки готовности (для «ok (проверено HH:MM)»).
     room_checked_at: Option<String>,
+    /// Reduced-motion (task-38, D-57): настройка/система/env → спиннеры статичны.
+    reduce_motion: bool,
     /// Время постановки ask в очередь (тайминги: queued → first-response → finish).
     queued_at: Option<Instant>,
     running_cell: Option<String>,
@@ -208,6 +211,9 @@ impl HerenessApp {
             readiness_cache.as_ref().map(|c| c.ok).unwrap_or(false)
         ));
         let shot_board_open = std::env::var("HERNESS_UI_BOARD_OPEN").unwrap_or_default();
+        let reduce_motion = std::env::var("HERNESS_UI_REDUCE_MOTION").ok().as_deref() == Some("1")
+            || store.state.settings.reduce_motion
+            || system_reduced_motion();
         let initial_right_panel = if std::env::var("HERNESS_UI_OPEN_USAGE").ok().as_deref() == Some("1") {
             Some(RightPanel::Usage)
         } else {
@@ -242,6 +248,7 @@ impl HerenessApp {
             room: readiness_cache.as_ref().map(herness_ui::room::cache_to_check),
             room_checking: readiness_cache.is_none(),
             room_checked_at: readiness_cache.as_ref().map(|c| c.checked_at.clone()),
+            reduce_motion,
             queued_at: None,
             running_cell: None,
             running_session: None,
@@ -409,6 +416,22 @@ impl HerenessApp {
                 self.action_error = Some(format!("не удалось создать ячейку: {err}"));
             }
         }
+    }
+
+    /// Крутится ли хоть один спиннер прямо сейчас (task-38, D-57): только вкладка «Задачи»,
+    /// раскрытая группа «В работе», окно не свёрнуто и не reduced-motion. Иначе — редкий repaint.
+    fn board_animating(&self, ctx: &egui::Context) -> bool {
+        if self.sidebar_tab != SidebarTab::Tasks || !self.board_show_progress || self.reduce_motion {
+            return false;
+        }
+        if ctx.input(|i| i.viewport().minimized.unwrap_or(false)) {
+            return false;
+        }
+        self.board
+            .state
+            .tasks
+            .iter()
+            .any(|t| live::should_animate(&t.status, true, self.reduce_motion))
     }
 
     /// Отправка/ручные действия не ждут глубокую проверку (D-56): известный ok — можно,
@@ -1153,7 +1176,10 @@ impl HerenessApp {
             || self.running_cell.is_some()
             || self.room.as_ref().map(|r| !r.ok).unwrap_or(true)
             || !self.bridge_ok;
-        ctx.request_repaint_after(if busy {
+        let board_animating = self.board_animating(ctx);
+        ctx.request_repaint_after(if board_animating {
+            Duration::from_millis(33)
+        } else if busy {
             Duration::from_millis(200)
         } else {
             Duration::from_millis(800)
@@ -1539,6 +1565,7 @@ impl HerenessApp {
         let selected_cell_id = self.cell_id();
         let selected_task = self.board_selected.clone();
         let mut actions: Vec<BoardAction> = Vec::new();
+        let animate_ok = !ui.ctx().input(|i| i.viewport().minimized.unwrap_or(false));
         let mut show_progress = self.board_show_progress;
         let mut show_pending = self.board_show_pending;
         let mut show_completed = self.board_show_completed;
@@ -1554,6 +1581,8 @@ impl HerenessApp {
             &selected_cell_id,
             &selected_task,
             &mut actions,
+            self.reduce_motion,
+            animate_ok,
         );
         board_group_ui(
             ui,
@@ -1564,6 +1593,8 @@ impl HerenessApp {
             &selected_cell_id,
             &selected_task,
             &mut actions,
+            self.reduce_motion,
+            animate_ok,
         );
         board_group_ui(
             ui,
@@ -1574,6 +1605,8 @@ impl HerenessApp {
             &selected_cell_id,
             &selected_task,
             &mut actions,
+            self.reduce_motion,
+            animate_ok,
         );
         self.board_show_progress = show_progress;
         self.board_show_pending = show_pending;
@@ -1591,7 +1624,7 @@ impl HerenessApp {
                     .show(ui, |ui| {
                         ui.horizontal_wrapped(|ui| {
                             ui.label(RichText::new(&task.id).color(theme::TEXT3).size(10.5).strong());
-                            ui.label(RichText::new(task.status_label()).color(status_color_for_board(&task.status)).size(10.5));
+                            ui.label(RichText::new(live::status_caption(&task.status)).color(status_color_for_board(&task.status)).size(10.5));
                             if task.priority == "high" {
                                 ui.label(RichText::new("высокий").color(BAD).size(10.5));
                             }
@@ -1844,6 +1877,35 @@ impl HerenessApp {
                 let _ = self.store.save();
             }
         });
+        ui.add_space(4.0);
+        let reduce_label = if self.store.state.settings.reduce_motion {
+            "Меньше движения: вкл"
+        } else {
+            "Меньше движения: выкл"
+        };
+        if nav_selectable(
+            ui,
+            self.store.state.settings.reduce_motion,
+            RichText::new(reduce_label).size(12.0),
+        )
+        .clicked()
+        {
+            self.store.state.settings.reduce_motion = !self.store.state.settings.reduce_motion;
+            self.reduce_motion = self.store.state.settings.reduce_motion
+                || std::env::var("HERNESS_UI_REDUCE_MOTION").ok().as_deref() == Some("1")
+                || system_reduced_motion();
+            let _ = self.store.save();
+        }
+        ui.label(
+            RichText::new(
+                "Спиннер крутится только у задач «В работе» и только пока они видны; reduced-motion (настройка/система) → статичный значок.",
+            )
+            .color(DIM)
+            .size(10.0),
+        );
+        if system_reduced_motion() {
+            ui.label(RichText::new("Система просит reduced-motion — анимация выключена.").color(DIM).size(10.0));
+        }
         ui.label(RichText::new("Лимит раундов goal").color(DIM).size(11.5));
         let mut rounds = self.store.state.settings.max_goal_rounds.max(1);
         if ui.add(egui::DragValue::new(&mut rounds).range(1..=20)).changed() {
@@ -3361,8 +3423,9 @@ fn status_color(status: CellStatus) -> Color32 {
 fn status_color_for_board(status: &str) -> Color32 {
     match status {
         "pending" => DIM,
-        "in_progress" => WARN,
+        "in_progress" => TEXT,
         "completed" => OK,
+        "blocked" => WARN,
         _ => DIM,
     }
 }
@@ -3377,27 +3440,50 @@ fn board_group_ui(
     selected_cell: &str,
     selected_task: &Option<String>,
     actions: &mut Vec<BoardAction>,
+    reduce_motion: bool,
+    animate_ok: bool,
 ) {
-    let header = format!(
-        "{} {} ({})",
-        if *expanded { "▾" } else { "▸" },
-        title,
-        tasks.len()
-    );
-    if ui
-        .add(
-            egui::Button::new(
-                RichText::new(header)
-                    .color(if *expanded { TEXT } else { DIM })
-                    .size(11.5)
-                    .strong(),
-            )
-            .frame(false),
+    let is_progress = title == "В работе";
+    let header = if is_progress {
+        format!(
+            "{} В работе: {}",
+            if *expanded { "▾" } else { "▸" },
+            tasks.len()
         )
-        .clicked()
-    {
-        *expanded = !*expanded;
-    }
+    } else {
+        format!(
+            "{} {} ({})",
+            if *expanded { "▾" } else { "▸" },
+            title,
+            tasks.len()
+        )
+    };
+    let now_iso = cells::now_local();
+    ui.horizontal(|ui| {
+        if is_progress && !tasks.is_empty() {
+            let animate = live::should_animate("in_progress", *expanded, reduce_motion) && animate_ok;
+            let angle = if animate {
+                live::spinner_angle((ui.ctx().input(|i| i.time) * 1000.0) as u64)
+            } else {
+                0.0
+            };
+            paint_spinner(ui, angle, live::SPINNER_SIZE, TEXT);
+        }
+        if ui
+            .add(
+                egui::Button::new(
+                    RichText::new(header)
+                        .color(if *expanded { TEXT } else { DIM })
+                        .size(11.5)
+                        .strong(),
+                )
+                .frame(false),
+            )
+            .clicked()
+        {
+            *expanded = !*expanded;
+        }
+    });
     if !*expanded {
         return;
     }
@@ -3414,11 +3500,44 @@ fn board_group_ui(
             .inner_margin(Margin::symmetric(7, 5))
             .show(ui, |ui| {
                 ui.horizontal_wrapped(|ui| {
+                    match live::status_kind(&task.status) {
+                        live::StatusKind::Active => {
+                            let animate =
+                                live::should_animate(&task.status, *expanded, reduce_motion) && animate_ok;
+                            let angle = if animate {
+                                live::spinner_angle((ui.ctx().input(|i| i.time) * 1000.0) as u64)
+                            } else {
+                                0.0
+                            };
+                            paint_spinner(ui, angle, live::SPINNER_SIZE, TEXT);
+                        }
+                        live::StatusKind::Done => {
+                            ui.label(RichText::new("✓").color(OK).size(13.0).strong());
+                        }
+                        live::StatusKind::Blocked => {
+                            ui.label(RichText::new("!").color(WARN).size(12.5).strong());
+                        }
+                        live::StatusKind::Pending => {
+                            ui.label(RichText::new("○").color(DIM).size(11.0));
+                        }
+                    }
+                    let caption_color = match live::status_kind(&task.status) {
+                        live::StatusKind::Active => TEXT,
+                        live::StatusKind::Done => OK,
+                        live::StatusKind::Blocked => WARN,
+                        live::StatusKind::Pending => DIM,
+                    };
                     ui.label(
-                        RichText::new("●")
-                            .color(status_color_for_board(&task.status))
-                            .size(11.0),
+                        RichText::new(live::status_caption(&task.status))
+                            .color(caption_color)
+                            .size(10.5)
+                            .strong(),
                     );
+                    if task.is_progress() {
+                        let timer = live::work_timer(task.claimed_at.as_deref(), &now_iso)
+                            .unwrap_or_else(|| "—".to_string());
+                        ui.label(RichText::new(timer).color(DIM).size(10.5).monospace());
+                    }
                     if task.priority == "high" {
                         ui.label(RichText::new("!").color(BAD).strong().size(12.0));
                     }
@@ -3563,6 +3682,52 @@ impl UiBtnExt for egui::Ui {
     fn small_btn_ui(&mut self, text: impl Into<egui::WidgetText>) -> egui::Response {
         small_btn(self, text)
     }
+}
+
+/// Спиннер задачи (task-38, D-57): кольцо 12 px, дуга primary #F9FAFB (не синий!),
+/// трек — S3; угол задаёт live::spinner_angle (~1.1 с/оборот). Статичный при reduced-motion.
+fn paint_spinner(ui: &mut egui::Ui, angle: f32, size: f32, color: Color32) -> egui::Response {
+    let (rect, resp) = ui.allocate_exact_size(egui::vec2(size, size), egui::Sense::hover());
+    let center = rect.center();
+    let radius = size * 0.42;
+    let painter = ui.painter();
+    painter.circle_stroke(center, radius, Stroke::new(1.5, theme::S3));
+    let sweep = std::f32::consts::PI * 1.35;
+    let steps = 20usize;
+    let mut pts = Vec::with_capacity(steps + 1);
+    for i in 0..=steps {
+        let a = angle + sweep * (i as f32 / steps as f32);
+        pts.push(egui::pos2(
+            center.x + radius * a.cos(),
+            center.y + radius * a.sin(),
+        ));
+    }
+    painter.add(egui::Shape::line(pts, Stroke::new(2.0, color)));
+    resp
+}
+
+/// Системная настройка «уменьшить движение» (Windows: SPI_GETCLIENTAREAANIMATION).
+#[cfg(target_os = "windows")]
+fn system_reduced_motion() -> bool {
+    #[link(name = "user32")]
+    extern "system" {
+        fn SystemParametersInfoW(
+            ui_action: u32,
+            ui_param: u32,
+            pv_param: *mut core::ffi::c_void,
+            f_win_ini: u32,
+        ) -> i32;
+    }
+    let mut animations: i32 = 1;
+    let ok = unsafe {
+        SystemParametersInfoW(0x1042, 0, &mut animations as *mut i32 as *mut core::ffi::c_void, 0)
+    };
+    ok == 0 || animations == 0
+}
+
+#[cfg(not(target_os = "windows"))]
+fn system_reduced_motion() -> bool {
+    false
 }
 
 /// D-58: nav/выбор — нейтральная белая подложка (rgba .08) + белый текст + подчёркивание;

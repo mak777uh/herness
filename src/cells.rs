@@ -312,6 +312,9 @@ pub struct Settings {
     /// Шкала расхода (D-47): compact | detailed.
     #[serde(default = "default_usage_mode")]
     pub usage: String,
+    /// Меньше движения (task-38, D-57): спиннеры — статичным значком.
+    #[serde(default)]
+    pub reduce_motion: bool,
 }
 
 fn default_usage_mode() -> String {
