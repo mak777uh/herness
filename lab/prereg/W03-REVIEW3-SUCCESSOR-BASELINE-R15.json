@@ -1,0 +1,48 @@
+{
+ "id": "E-0191",
+ "title": "W03-REVIEW3-SUCCESSOR-BASELINE-R15: plain-text ответ после tool/call останавливает bad-step (D-74; loopmod c04180cd…; accept b5a7c2f0…)",
+ "date": "2026-12-15",
+ "baseline_commit": "bc84436a56cec29798d809ab3695e531af49b164",
+ "baseline_head": "bc84436a56cec29798d809ab3695e531af49b164",
+ "status": "open",
+ "schema": 2,
+ "question": "Как авторизовать D-74 изменение loopmod (plain text после инструментов — финальный ответ, run/direct только без tool/call), сохранив R1..R14 и claim/anchored?",
+ "hypothesis": "R15 с carrier E-0190; R14 skip loopmod; после tool/call plain text завершает прогон run/end, приёмка без claim/anchored FAIL (не direct); без tool/call run/direct direct как раньше.",
+ "criterion": "PASS: W03 Review3 9/9; R15 carrier/sidecar + loopmod hash c04180cd…; accept b5a7c2f0…; W18 14/14; Rust 248/248; accept 41/41; journal 16/16; CI success; sealed R1..R14 не переписаны.",
+ "arms": [
+  "R15 — выбираемый; альтернатива (24 bad-step) отвергнута G1."
+ ],
+ "sensitivity": "loopmod all-CRLF 280636/5156/c04180cd…; accept b5a7c2f0; G1: стих TOOL list → plain → 24 bad-step → 81с FAIL; R15 останавливает на plain-text; без tools run/direct direct.",
+ "unit_of_analysis": "файл = pin; successor = carrier + authorized_successor + baseline_sha256.",
+ "primary_metric": "review3 9/9; W18 14/14; Rust 248/248; accept 41/41; journal 16/16; CI success; G1 стих без 24-bad-step.",
+ "test": "W03 review3; W18; test_accept; test_journal_usage; cargo test --release --lib; G1/G2.",
+ "stopping_rule": "PASS при зелёных тестах/CI; стоп при расхождении hash/ослаблении controls.",
+ "predecessor": "E-0189 R14; E-0190 carrier; E-037 TASK37-SPEED-R1",
+ "refs_search": [
+  "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R14.json",
+  "lab/prereg/T37.1d-DIRECT-AFTER-TOOLS-BASELINE.json",
+  "tests/test_w03_lifecycle_review3.py"
+ ],
+ "authorized_successor": {
+  "prereg": "lab/prereg/T37.1d-DIRECT-AFTER-TOOLS-BASELINE.json",
+  "baseline_commit": "bc84436a56cec29798d809ab3695e531af49b164",
+  "path": "core-rs/src/loopmod.rs",
+  "sha256": "c04180cd74ff11c5611cabc2ac39dd5759f32385ec095538bd4a2c6a3769646e",
+  "representation": "all-CRLF checkout 280636 байт, 5156 CRLF; Git blob LF отдельно (W18)"
+ },
+ "baseline_sha256": {
+  "core-rs/src/loopmod.rs": "c04180cd74ff11c5611cabc2ac39dd5759f32385ec095538bd4a2c6a3769646e",
+  "bin/accept.py": "b5a7c2f041af944444f545b512f64fdde93875f2cb217a566af5d7fe03ed2b69",
+  "lab/prereg/T37.1d-DIRECT-AFTER-TOOLS-BASELINE.json": "b0b1ba7d7b34185db9d9848d474f213d9026771a4341c87004a48dd7b55a4501",
+  "lab/prereg/T37.1d-DIRECT-AFTER-TOOLS-BASELINE.json.sha256": "6979619824af94b2f7bf0bab7d81fe24a60a29857e7198cb6e79c63842d2a405"
+ },
+ "baseline_red": "W03/W18 до R15: loopmod c04180cd… ≠ R14 пин → FAIL.",
+ "known_limits": [
+  "R15 авторизует только loopmod plain-text обработку; accept/D-54/S13 не менялись."
+ ],
+ "implementation_scope": "R15 E-0191 + carrier E-0190; review3 R15-блок (R14 skip loopmod); W18 пины; registry; callgraph.",
+ "success_criteria": "review3 9/9; W18 14/14; Rust 248/248; accept 41/41; journal 16/16; CI success.",
+ "negative_controls": [
+  "подмена loopmod/R15/carrier → RED; plain text после tool/call без claim → FAIL; run/direct только без tool/call."
+ ]
+}

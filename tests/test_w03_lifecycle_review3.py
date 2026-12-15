@@ -446,6 +446,27 @@ def _():
     assert loopmod_hash.startswith("3b623816")
     accept_hash = successor14["baseline_sha256"]["bin/accept.py"]
     for name, expected in successor14_correction["baseline_sha256"].items():
+        if name == "core-rs/src/loopmod.rs":
+            continue  # loopmod авторизован plain-after-tools successor R15 (E-0191) ниже
+        actual = repo_digest.repo_file_digest(ROOT / name)
+        assert actual == expected, (name, expected, actual)
+
+    # D-74 (E-0191, carrier E-0190 T37.1d-DIRECT-AFTER-TOOLS-BASELINE): R15 разрешает
+    # plain-text ответ после tool/call как финальный run/end (останов bad-step-цикла);
+    # run/direct+usage только без tool/call; claim/anchored после инструментов и D-54
+    # не меняются; accept остаётся b5a7c2f0; исторические sealed R1..R14 не переписаны.
+    successor15_correction_path = ROOT / "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R15.json"
+    successor15_correction = json.loads(successor15_correction_path.read_text(encoding="utf-8"))
+    successor15_path = ROOT / successor15_correction["authorized_successor"]["prereg"]
+    sealed, message = method_seal.verify(successor15_path)
+    assert sealed, message
+    sealed, message = method_seal.verify(successor15_correction_path)
+    assert sealed, message
+    successor15 = json.loads(successor15_path.read_text(encoding="utf-8"))
+    loopmod_hash = successor15["baseline_sha256"]["core-rs/src/loopmod.rs"]
+    assert loopmod_hash == successor15_correction["authorized_successor"]["sha256"]
+    accept_hash = successor15["baseline_sha256"]["bin/accept.py"]
+    for name, expected in successor15_correction["baseline_sha256"].items():
         actual = repo_digest.repo_file_digest(ROOT / name)
         assert actual == expected, (name, expected, actual)
 

@@ -1970,6 +1970,24 @@
    "status": "running",
    "updated": "2026-12-15",
    "note": "T37.1c D-67/D-68/D-69; R14 E-0189/carrier E-0188; T37.1b/R13 (E-0186/E-0187) остановлен владельцем и не коммичен; closure — в closure TASK37."
+  },
+  {
+   "id": "E-0190",
+   "title": "T37.1d-DIRECT-AFTER-TOOLS-BASELINE: carrier loopmod plain-after-tools",
+   "hypothesis": "Plain-text после tool/call завершает run/end без 24 bad-step; claim/anchored/D-54 не ослаблены.",
+   "prereg": "lab/prereg/T37.1d-DIRECT-AFTER-TOOLS-BASELINE.json",
+   "status": "running",
+   "updated": "2026-12-15",
+   "note": "D-74 G1-стих: TOOL + plain → 24 bad-step → 81с FAIL; R15 останавливает; closure — в closure TASK37."
+  },
+  {
+   "id": "E-0191",
+   "title": "W03-REVIEW3-SUCCESSOR-BASELINE-R15: plain-after-tools loopmod (D-74)",
+   "hypothesis": "Plain-text после tool/call завершает run/end без 24 bad-step; claim/anchored/D-54 не ослаблены.",
+   "prereg": "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R15.json",
+   "status": "running",
+   "updated": "2026-12-15",
+   "note": "D-74 G1-стих: TOOL + plain → 24 bad-step → 81с FAIL; R15 останавливает; closure — в closure TASK37."
   }
  ]
 }

@@ -1,0 +1,39 @@
+{
+ "id": "E-0190",
+ "title": "T37.1d-DIRECT-AFTER-TOOLS-BASELINE: carrier loopmod (plain text после инструментов останавливает bad-step; D-74; run/direct без tools)",
+ "date": "2026-12-15",
+ "baseline_commit": "bc84436a56cec29798d809ab3695e531af49b164",
+ "baseline_head": "bc84436a56cec29798d809ab3695e531af49b164",
+ "status": "open",
+ "schema": 2,
+ "question": "Как легально изменить pinned W03 loopmod.rs, чтобы обычный текст после tool/call был финальным ответом (без 24 повторов bad-step), не ослабляя claim/anchored после инструментов?",
+ "hypothesis": "Carrier E-0190 + R15: loopmod принимает обычный текст (не TOOL/BLOCKED) как run/end и после инструментов; run/direct+usage пишутся только без tool/call; после tool/call приёмка по-прежнему требует claim/anchored (FAIL без опоры); D-54 не меняется.",
+ "criterion": "PASS: carrier/R15 sealed; W03 Review3 9/9; W18 14/14; Rust 248/248; test_accept 41/41; test_journal_usage 16/16; CI success; исторические sealed не переписаны.",
+ "arms": [
+  "R15 — выбираемый; альтернатива (оставить 24 повтора bad-step) отвергнута G1 (стих 81с/FAIL)."
+ ],
+ "sensitivity": "Разведка: loopmod all-CRLF 280636/5156/c04180cd…; accept b5a7c2f0… не менялся; G1 стих: model TOOL list /mnt → poem plain text → 24 bad-step → 81с FAIL; новая ветка останавливает на первом plain-text ответе; без tools run/direct direct как раньше.",
+ "unit_of_analysis": "один защищённый файл = один sha256-пин; один successor = carrier + authorized_successor + baseline_sha256.",
+ "primary_metric": "W03 9/9; W18 14/14; Rust 248/248; accept 41/41; journal 16/16; стих без 24-bad-step; файловые с claim не ослаблены.",
+ "test": "tests/test_w03_lifecycle_review3.py; tests/test_w18_clean_clone.py; tests/test_accept.py; tests/test_journal_usage.py; cargo test --release --lib; G1/G2.",
+ "stopping_rule": "PASS при зелёных review3/W18/Rust/suite/CI; стоп при расхождении hash или ослаблении controls.",
+ "predecessor": "E-0189 R14; E-0188 carrier; E-0190 carrier; E-037 TASK37-SPEED-R1",
+ "refs_search": [
+  "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R14.json",
+  "lab/prereg/T37.1c-DIRECT-BASELINE.json",
+  "core-rs/src/loopmod.rs"
+ ],
+ "baseline_sha256": {
+  "core-rs/src/loopmod.rs": "c04180cd74ff11c5611cabc2ac39dd5759f32385ec095538bd4a2c6a3769646e",
+  "bin/accept.py": "b5a7c2f041af944444f545b512f64fdde93875f2cb217a566af5d7fe03ed2b69"
+ },
+ "baseline_red": "W03 Review3/W18 до R15: loopmod hash c04180cd… не совпадает с R14 пином → FAIL.",
+ "known_limits": [
+  "R15 меняет только обработку plain-text ответа (run/end, run/direct только без tool/call); claim/anchored после инструментов не ослаблены; accept/D-54/S13 не менялись."
+ ],
+ "implementation_scope": "Carrier E-0190 + R15 E-0191 (+sidecars), review3 R15-блок (R14 skip loopmod), W18 пины, registry, callgraph.",
+ "success_criteria": "review3 9/9; W18 14/14; Rust 248/248; accept 41/41; journal 16/16; CI success.",
+ "negative_controls": [
+  "подмена loopmod/R15/carrier → RED; tool/call + plain text без claim → FAIL (не direct); direct без allow_direct=false? default; D-54 unknown-cost сохранён."
+ ]
+}

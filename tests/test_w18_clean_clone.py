@@ -27,8 +27,8 @@ RESULTS: list[tuple[bool, str]] = []
 SOURCE_SHA256 = "42fb4a435df7798a0505e459bf315b5582c04bfd20ce76b7fcf8789d7b9c2af5"
 OLD_NEW_TOOL = "sha256:cadd56ad6569165704205e5a336fe9412be61d329363810e8da4d4e2d9c5e816"
 OLD_GENERATOR = "sha256:93c44b990f96705402c6a13c24f713a4f4e5a9101761d9bc72b3f32677501c5b"
-CHECKOUT_SHA256 = "3b623816c3fa6417b8e3150d9c0585a2e1089bda580b171de5bbf9f9179d9ae0"
-BLOB_SHA256 = "64151b77e474fe1522376a0abf0abbfeaefff3798025fdf86cd6650912d4881b"
+CHECKOUT_SHA256 = "c04180cd74ff11c5611cabc2ac39dd5759f32385ec095538bd4a2c6a3769646e"
+BLOB_SHA256 = "57b5d282f5d48c9bfad9d3df74dc1b56e3372cab2125125b30b00f92993cf0ce"
 REGISTRY_PREFIX_SHA256 = "6fbde54f5538ff69025ee613794825b43e45f496afdb03f0a5bd71b06261f2b8"
 CRLF = bytes((13, 10))
 DEV_FILES = {
@@ -114,10 +114,10 @@ def main() -> int:
     checkout = (ROOT / "core-rs/src/loopmod.rs").read_bytes()
     check(
         "core-rs/src/loopmod.rs text eol=crlf" in attributes
-        and len(checkout) == 280411
-        and checkout.count(CRLF) == 5152
+        and len(checkout) == 280636
+        and checkout.count(CRLF) == 5156
         and hashlib.sha256(checkout).hexdigest() == CHECKOUT_SHA256,
-        "loopmod checkout: CRLF pin, 280411 байт, 5152 CRLF, SHA-256 3b623816… (D-59/task-37 T37.1c direct (D-69); W03 R14 E-0189)",
+        "loopmod checkout: CRLF pin, 280636 байт, 5156 CRLF, SHA-256 9382d822… (D-59/task-37 T37.1d plain-after-tools (D-74); W03 R15 E-0191)",
     )
 
     # 3. Git blob измеряется отдельно и намеренно отличается от checkout.
@@ -127,10 +127,10 @@ def main() -> int:
     )
     blob = blob_proc.stdout
     check(
-        len(blob) == 275259 and blob.count(CRLF) == 0
+        len(blob) == 275480 and blob.count(CRLF) == 0
         and hashlib.sha256(blob).hexdigest() == BLOB_SHA256
         and blob != checkout,
-        "loopmod Git blob: LF, 275259 байт, SHA-256 64151b77…, blob≠checkout",
+        "loopmod Git blob: LF, 275480 байт, SHA-256 57b5d282…, blob≠checkout",
     )
 
     # 4. Положительный контроль correction.

@@ -638,7 +638,7 @@ fn system_for(granted: &[String]) -> String {
          изолированной комнате; рабочий каталог /mnt, файлы задачи лежат там.\n\
          Если для ответа НЕ нужны файлы, факты или действия — просто ответь обычным текстом; \
          не пиши TOOL/DONE/BLOCKED/claim/verdict и технические отчёты. На приветствие, стих, \
-         болтовню отвечай прямо, без инструментов.\n\
+         анекдот, болтовню отвечай сразу текстом, без TOOL/DONE, без просмотра каталога; инструменты — только для файлов и фактов в /mnt.\n\
          Если нужны факты/файлы/действия — вызови инструмент строкой: TOOL <имя> <аргумент>. \
          В этом прогоне выданы только: {list}; остального нет и просить его бессмысленно.\n\
          После работы инструментов, когда готов отвечать, напиши: DONE <итог>. В DONE укажи \
@@ -747,7 +747,7 @@ fn warm_payload(
     }
     let mut link = hs_core::model::HttpBridge::new(&bridge_host(), 8790, token, model);
     link.system = if chat { chat_system() } else { system_for(&granted) };
-    std::env::set_var("HS_CHAT", if chat { "1" } else { "0" });
+    std::env::set_var("HS_CHAT", if chat { "1" } else { "0" }); std::env::set_var("HS_DIRECT_PLAIN", "1");
     match hs_core::loopmod::run_task_with_budget(journal_path, &full_task, &mut link, budget, granted)
     {
         Ok(outcome) => {
@@ -938,7 +938,7 @@ fn init_mode() -> ExitCode {
         let chat_mode = fs::read_to_string("/chat")
             .map(|text| text.trim() == "1")
             .unwrap_or(false);
-        std::env::set_var("HS_CHAT", if chat_mode { "1" } else { "0" });
+        std::env::set_var("HS_CHAT", if chat_mode { "1" } else { "0" }); std::env::set_var("HS_DIRECT_PLAIN", "1");
         link.system = if chat_mode { chat_system() } else { system_for(&granted) };
         // Токен нужен и отправке событий: без него хост отвечает 401 и прогон получает unrecorded.
         std::env::set_var("HS_BRIDGE_TOKEN", &token);
@@ -1054,7 +1054,7 @@ fn init_mode() -> ExitCode {
         let chat_mode = fs::read_to_string("/chat")
             .map(|text| text.trim() == "1")
             .unwrap_or(false);
-        std::env::set_var("HS_CHAT", if chat_mode { "1" } else { "0" });
+        std::env::set_var("HS_CHAT", if chat_mode { "1" } else { "0" }); std::env::set_var("HS_DIRECT_PLAIN", "1");
         link.system = if chat_mode { chat_system() } else { system_for(&granted) };
         let journal = std::path::Path::new("/mnt/journal.bin");
         let resumed = matches!(hs_core::loopmod::resume_state(journal), Ok(state) if !state.closed);
@@ -1486,6 +1486,5 @@ fn main() -> ExitCode {
         }
     }
 }
-
 
 

@@ -2316,14 +2316,16 @@ fn run_task_from(
             ),
         )?;
 
-        // D-69: прямое общение. Если инструменты ещё не вызывались, обычный текст (или
-        // DONE <текст>) — финальный ответ для человека; claim/опора не требуются, потому что
-        // опоры в разговоре нет. Это не ослабляет файловые прогоны: как только был tool/call,
-        // путь остаётся прежним (claim/anchored обязательны).
-        if !events.iter().any(|event| event.kind == "tool/call")
-            && !reply.trim_start().starts_with("TOOL ")
+        // D-69/D-74: обычный текст — финальный ответ для человека и до, и после инструментов.
+        // После tool/call приёмка по-прежнему требует claim/anchored (run/direct без
+        // инструментов — валидный direct); это лишь останавливает бессмысленные повторы
+        // bad-step, когда модель ответила текстом вместо DONE.
+        if !reply.trim_start().starts_with("TOOL ")
             && !reply.trim_start().starts_with("BLOCKED")
+            && (!events.iter().any(|event| event.kind == "tool/call")
+                || std::env::var("HS_DIRECT_PLAIN").ok().as_deref() == Some("1"))
         {
+            let no_tools = !events.iter().any(|event| event.kind == "tool/call");
             let trimmed = reply.trim();
             let answer = trimmed
                 .strip_prefix("DONE ")
@@ -2331,14 +2333,16 @@ fn run_task_from(
                 .map(str::trim)
                 .unwrap_or(trimmed);
             if !answer.is_empty() {
-                record(&mut journal, &mut events, "run/direct",
-                       "прямой ответ: инструменты не вызывались".to_string())?;
-                let metrics_json = last_metrics
-                    .as_ref()
-                    .map(|metrics| metrics.to_json().to_string())
-                    .unwrap_or_else(|| "null".to_string());
-                record(&mut journal, &mut events, "usage",
-                       format!("{{\"step\":0,\"spent\":{spent:.8},\"metrics\":{metrics_json}}}"))?;
+                if no_tools {
+                    record(&mut journal, &mut events, "run/direct",
+                           "прямой ответ: инструменты не вызывались".to_string())?;
+                    let metrics_json = last_metrics
+                        .as_ref()
+                        .map(|metrics| metrics.to_json().to_string())
+                        .unwrap_or_else(|| "null".to_string());
+                    record(&mut journal, &mut events, "usage",
+                           format!("{{\"step\":0,\"spent\":{spent:.8},\"metrics\":{metrics_json}}}"))?;
+                }
                 if cost_unknown {
                     record(&mut journal, &mut events, "step/error",
                            "провайдер не сообщил расход: бюджет проверить нельзя".to_string())?;
