@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>HERNESS — ночной табор ячеек</title>
-  <meta name="description" content="HERNESS — личный агент в изолированной комнате: правила, следы, мосты. Ретро-пиксельная страница харнесса.">
+  <title>HERNESS — исследовательский харнесс</title>
+  <meta name="description" content="HERNESS — исследовательский харнесс: агент в изолированной Linux-комнате, журнал, мост и управляемые границы. Устройство, части и интерактивная демонстрация.">
   <link rel="stylesheet" href="site/style.css">
 </head>
 <body data-theme="night">
@@ -17,12 +17,12 @@
       <span class="brand-word">HERNESS</span>
     </a>
     <nav class="nav" aria-label="Разделы страницы">
-      <a href="#about">табор</a>
-      <a href="#cells">ячейки</a>
-      <a href="#rules">правила</a>
+      <a href="#about">устройство</a>
+      <a href="#cells">архитектура</a>
+      <a href="#demo">демонстрация</a>
       <a href="#parts">части</a>
-      <a href="#road">дорога</a>
-      <a href="#code">код</a>
+      <a href="#road">этапы</a>
+      <a href="#code">ресурсы</a>
     </nav>
     <div class="top-actions">
       <button class="pbtn pbtn-small" data-open="map" type="button">[ карта ]</button>
@@ -35,7 +35,7 @@
   <main id="top">
     <section class="hero" aria-labelledby="heroTitle">
       <div class="hero-bg" aria-hidden="true">
-        <div class="sun"><span class="sun-face"><i class="eye eye-l"></i><i class="eye eye-r"></i><i class="smile"></i></span></div>
+        <div class="sun"></div>
         <div class="halo"></div>
         <span class="cloud cloud-a"></span>
         <span class="cloud cloud-b"></span>
@@ -45,61 +45,60 @@
         <div class="stars-doodle"></div>
       </div>
       <div class="hero-copy">
-        <div class="eyebrow"><span class="blink">▮</span> исследовательский харнесс · срез 15.12.2026</div>
+        <div class="eyebrow"><span class="blink">▮</span> исследовательский харнесс · срез 16.12.2026</div>
         <h1 id="heroTitle" class="glitch" data-text="HERNESS">HERNESS</h1>
-        <p class="hero-sub">ночной табор <span>ячеек</span></p>
-        <p class="hero-lead">Личный агент в изолированной комнате. Правила, следы и мосты — и немножко магии, чтобы всё это не разбежалось по пустыне.</p>
+        <p class="hero-sub">изолированная комната <span>агента</span></p>
+        <p class="hero-lead">Агент работает в Linux-комнате под QEMU. Доступ к файлам — только чтение, действия фиксируются в журнале, ключ провайдера остаётся на хосте. Границы задаёт владелец.</p>
         <div class="hero-cta">
-          <a class="pbtn pbtn-primary" href="#about">[ погнали ]</a>
-          <button class="pbtn pbtn-secondary" data-open="map" type="button">[ карта ]</button>
-          <button class="pbtn pbtn-ghost" data-open="terminal" type="button">[ терминал ]</button>
+          <a class="pbtn pbtn-primary" href="#about">[ устройство ]</a>
+          <a class="pbtn pbtn-secondary" href="#demo">[ демонстрация ]</a>
+          <button class="pbtn pbtn-ghost" data-open="map" type="button">[ архитектура ]</button>
         </div>
         <div class="hero-status" aria-label="Коротко о состоянии">
-          <span class="chip"><i class="dot dot-green"></i> комната: ok</span>
+          <span class="chip"><i class="dot dot-green"></i> комната: QEMU/Linux</span>
           <span class="chip">только чтение</span>
-          <span class="chip">main + вкладки</span>
+          <span class="chip">main + локальные вкладки</span>
         </div>
-        <p class="hero-note">Это ретро-страница проекта, а не панель управления. Живой интерфейс — <a href="https://github.com/mak777uh/herness-ui" target="_blank" rel="noopener">herness-ui</a>.</p>
+        <p class="hero-note">Это страница проекта, а не панель управления. Рабочий клиент — <a href="https://github.com/mak777uh/herness-ui" target="_blank" rel="noopener">herness-ui</a>.</p>
       </div>
 
-      <div class="hero-art" aria-label="Пиксельная сцена: фургон, костёр, конь с всадником по имени Конокрад">
-        <div class="art-label">ТАБОР / 23:59</div>
+      <div class="hero-art" aria-label="Пиксельная сцена: фургон, костёр, всадник, конь и кот">
+        <div class="art-label">HERNESS / ROOM</div>
         <div class="wagon-wrap"><span class="sprite sprite-wagon" data-sprite="wagon" aria-hidden="true"></span></div>
         <div class="fire-wrap"><span class="sprite sprite-fire" data-sprite="fire" aria-hidden="true"></span></div>
         <div class="cat-wrap"><span class="sprite sprite-cat" data-sprite="cat" aria-hidden="true"></span></div>
-        <button class="konokrad" id="konokradBtn" type="button" title="Погнать коня">
+        <button class="rider" id="riderBtn" type="button" title="Активировать движение сцены" aria-label="Пиксельная сцена: всадник и конь">
           <span class="sprite sprite-horse" data-sprite="horse" aria-hidden="true"></span>
-          <span class="konokrad-label">конокрад <b>[ беги ]</b></span>
+          <span class="rider-label">всадник <b>[ движение ]</b></span>
         </button>
-        <span class="art-sticker" aria-hidden="true">ой, красиво!</span>
-        <div class="art-caption">← конь не краденый, просто очень быстрый</div>
+        <div class="art-caption">Пиксельная сцена: фургон, костёр, всадник, конь и кот</div>
       </div>
-      <a class="scroll-hint" href="#about" aria-label="Листать вниз">▼ листай, тут интересно</a>
+      <a class="scroll-hint" href="#about" aria-label="Перейти к разделу об устройстве">▼ устройство</a>
     </section>
 
     <section class="panel" id="about">
       <div class="section-head">
         <span class="sec-num">01</span>
-        <div><p class="sec-kicker">что это за штука</p><h2>Комната, след и мост</h2></div>
+        <div><p class="sec-kicker">устройство</p><h2>Комната, журнал и мост</h2></div>
       </div>
       <div class="about-grid">
         <div class="prose">
-          <p><strong>HERNESS</strong> — личный агент, который живёт не в рабочем столе, а в отдельной <mark>Linux-комнате</mark> под QEMU. У него есть только выданные инструменты: сейчас это чтение, список и поиск по <code>/mnt</code>.</p>
-          <p>У двери стоит посредник, в журнале остаётся след, а ключ провайдера лежит на хосте и в комнату не заходит. Результат проверяется по критерию, а не по слову «готово».</p>
-          <p>Мы строим это как <em>табор атомарных ячеек</em>: у каждой — свой фургон, правила и границы; между ними — проверяемые мосты. Пока в таборе одна основная комната и две локальные вкладки-ячейки, а само расширение — впереди.</p>
-          <div class="doodle-arrow" aria-hidden="true">↳ дальше будет видно, как это выглядит изнутри</div>
+          <p><strong>HERNESS</strong> — исследовательский харнесс: личный агент работает в отдельной <mark>Linux-комнате</mark> под QEMU. Доступ к файлам — только чтение, список и поиск по <code>/mnt</code>. Запись и командная оболочка не включены; доступ выдаёт владелец.</p>
+          <p>На границе комнаты стоит посредник. Действия и результаты остаются в журнале, ключ провайдера лежит на хосте и в комнату не передаётся. Результат принимается по объявленному критерию, а не по слову «готово».</p>
+          <p>Сейчас работают основная комната и локальные вкладки-ячейки. Независимые ячейки-сабагенты — следующий этап; их границы и мосты должны быть проверены отдельно.</p>
+          <div class="doodle-arrow" aria-hidden="true">Ниже — архитектура, демонстрация контура и текущие границы.</div>
         </div>
         <aside class="pixel-card status-card">
-          <div class="card-top"><span>[ СЕЙЧАС ]</span><span class="stamp">срез</span></div>
+          <div class="card-top"><span>[ СЕЙЧАС ]</span><span class="stamp">срез 16.12</span></div>
           <ul class="ticks">
-            <li><span class="tick ok">✓</span> Чат, чтение, поиск по комнате</li>
-            <li><span class="tick ok">✓</span> Тёплая комната и журнал</li>
-            <li><span class="tick ok">✓</span> Настольный клиент и релизы</li>
+            <li><span class="tick ok">✓</span> Чат, чтение, список, поиск по комнате</li>
+            <li><span class="tick ok">✓</span> Тёплая комната, история, журнал</li>
+            <li><span class="tick ok">✓</span> Настольный клиент и Windows-бандл</li>
             <li><span class="tick wait">◌</span> Самодификация интерфейса и кода</li>
             <li><span class="tick wait">◌</span> Независимые ячейки-сабагенты</li>
-            <li><span class="tick wait">◌</span> Настоящий live-поток ответа</li>
+            <li><span class="tick wait">◌</span> Потоковый вывод токенов</li>
           </ul>
-          <p class="tiny">Исследовательский проект. Часть вещей — план, а не работающая кнопка.</p>
+          <p class="tiny">Исследовательский проект. Часть возможностей находится в плане; актуальный статус — в <a href="https://github.com/mak777uh/herness/blob/main/STATUS.md" target="_blank" rel="noopener">STATUS.md</a>.</p>
         </aside>
       </div>
     </section>
@@ -107,121 +106,151 @@
     <section class="panel panel-alt" id="cells">
       <div class="section-head">
         <span class="sec-num">02</span>
-        <div><p class="sec-kicker">три кирпича, один фургон</p><h2>Ячейки и стены</h2></div>
+        <div><p class="sec-kicker">архитектура</p><h2>Комната, ядро, мост</h2></div>
       </div>
       <div class="cards three">
         <article class="pixel-card">
           <div class="card-icon icon-room" data-sprite="room" aria-hidden="true"></div>
           <h3>Комната</h3>
-          <p>Маленький Linux в QEMU. Агент видит только разрешённый каталог и не трогает рабочий стол, сеть и чужие файлы.</p>
+          <p>Изолированный Linux в QEMU. Агент видит выданный каталог и инструменты чтения; запись, shell и чужие файлы недоступны.</p>
           <span class="tag">изоляция · read-only</span>
         </article>
         <article class="pixel-card">
           <div class="card-icon icon-core" data-sprite="core" aria-hidden="true"></div>
           <h3>Ядро</h3>
-          <p><code>hs-core</code> ведёт цикл, выдаёт инструменты, пишет журнал и проверяет итог по заранее объявленному критерию.</p>
+          <p><code>hs-core</code> ведёт цикл, выдаёт инструменты, фиксирует журнал и проверяет результат по заранее объявленному критерию.</p>
           <span class="tag">цикл · журнал · приёмка</span>
         </article>
         <article class="pixel-card">
           <div class="card-icon icon-bridge" data-sprite="bridge" aria-hidden="true"></div>
           <h3>Мост</h3>
-          <p>Единственный выход наружу — к провайдеру. Ключ и адрес остаются на хосте; агент видит только локальный токен.</p>
-          <span class="tag">один контрольный пункт</span>
+          <p>Единственный выход к провайдеру. Ключ и адрес остаются на хосте; агент получает только локальный токен.</p>
+          <span class="tag">контрольный пункт</span>
         </article>
       </div>
       <div class="future-strip">
-        <span class="future-icon">✦</span> <strong>Впереди:</strong> независимые ячейки-сабагенты, горячая замена UI-модулей, генерация новых ячеек и проверяемые мосты. Это план D-92, а не сегодняшняя кнопка.
+        <span class="future-icon">✦</span> <strong>В плане:</strong> независимые ячейки-сабагенты, горячая замена UI-модулей, генерация ячеек и проверяемые мосты. Идёт исследование ядра (seL4/LionsOS и переносимые оболочки); выбор не сделан.
+      </div>
+    </section>
+
+    <section class="panel panel-alt" id="demo">
+      <div class="section-head">
+        <span class="sec-num">03</span>
+        <div><p class="sec-kicker">интерактивная демонстрация</p><h2>Задача → комната → журнал</h2></div>
+      </div>
+      <p class="section-lead">Сценарий показывает текущий контур HERNESS: владелец ставит задачу, комната выполняет чтение, ответ и след фиксируются в журнале. Кнопки переключают шаги; это демонстрация логики, не live-сеанс.</p>
+      <div class="demo-grid">
+        <div class="pixel-card demo-side">
+          <div class="card-top"><span>[ СЦЕНАРИЙ ]</span><span class="stamp">демо</span></div>
+          <p class="demo-task"><strong>Задача:</strong> прочитать <code>NOT-CLAIMED.md</code> и перечислить ограничения.</p>
+          <div class="demo-steps" id="demoSteps" role="group" aria-label="Шаги демонстрации">
+            <button class="demo-step" type="button" data-demo-step="1">1 · Задача</button>
+            <button class="demo-step" type="button" data-demo-step="2">2 · Комната</button>
+            <button class="demo-step" type="button" data-demo-step="3">3 · Инструменты</button>
+            <button class="demo-step" type="button" data-demo-step="4">4 · Ответ</button>
+            <button class="demo-step" type="button" data-demo-step="5">5 · Журнал</button>
+          </div>
+          <div class="demo-actions">
+            <button class="pbtn pbtn-small" id="demoNext" type="button">Следующий шаг</button>
+            <button class="pbtn pbtn-small" id="demoReset" type="button">Сброс</button>
+          </div>
+          <p class="tiny">Демонстрация не подключена к агенту и не меняет файлы. Реальные запуски выполняются через herness-cli; результаты остаются в журнале.</p>
+        </div>
+        <div class="demo-screen" aria-live="polite">
+          <div class="demo-screen-bar"><span>HERNESS · ДЕМО-СЕАНС</span><span id="demoProgress">шаг 0 из 5</span></div>
+          <pre id="demoOut"></pre>
+        </div>
       </div>
     </section>
 
     <section class="panel" id="rules">
       <div class="section-head">
-        <span class="sec-num">03</span>
-        <div><p class="sec-kicker">пять столпов, без «потом»</p><h2>Правила табора</h2></div>
+        <span class="sec-num">04</span>
+        <div><p class="sec-kicker">принципы</p><h2>Пять правил работы</h2></div>
       </div>
       <div class="rules-grid">
-        <article class="rule r1"><span class="rule-num">01</span><h3>Безопасность</h3><p>Стены, изоляция, допуск владельца. Без обходов и «одолжи ключик».</p></article>
-        <article class="rule r2"><span class="rule-num">02</span><h3>Правдивость</h3><p>Журнал, замер, честное «не знаю». «Проверено» — только с доказательством.</p></article>
-        <article class="rule r3"><span class="rule-num">03</span><h3>Скорость</h3><p>Тёплая комната, короткий путь, streaming/TTFT. Медленно — это баг, а не характер.</p></article>
-        <article class="rule r4"><span class="rule-num">04</span><h3>Качество</h3><p>Задача доведена, а интерфейс пригоден для жизни, а не только для демо.</p></article>
-        <article class="rule r5"><span class="rule-num">05</span><h3>Экономия</h3><p>Кэш, бюджеты, остановка при застое. Токены — не трава.</p></article>
+        <article class="rule r1"><span class="rule-num">01</span><h3>Безопасность</h3><p>Изоляция, стены, допуск владельца. Доступ выдаётся через выданные инструменты; обходы границы не допускаются.</p></article>
+        <article class="rule r2"><span class="rule-num">02</span><h3>Правдивость</h3><p>Журнал, замер, явное «не знаю». Утверждение «проверено» публикуется только с артефактом.</p></article>
+        <article class="rule r3"><span class="rule-num">03</span><h3>Скорость</h3><p>Тёплая комната и короткий путь. Задержки измеряются и снижаются; медленный ответ — дефект, а не норма.</p></article>
+        <article class="rule r4"><span class="rule-num">04</span><h3>Качество</h3><p>Задача доводится до критерия; интерфейс пригоден для постоянной работы, а не только для показа.</p></article>
+        <article class="rule r5"><span class="rule-num">05</span><h3>Экономия</h3><p>Кэш, бюджеты и остановка при застое. Расход токенов и ресурсов контролируется.</p></article>
       </div>
-      <p class="rules-note">Самодификация интерфейса и харнесса — первоочередная цель, но только под контролем владельца: защищённое ядро, проверка, откат.</p>
+      <p class="rules-note">Самодификация интерфейса и харнесса — цель, но только под контролем владельца: защищённое ядро, проверка, откат.</p>
     </section>
 
     <section class="panel panel-alt" id="parts">
       <div class="section-head">
-        <span class="sec-num">04</span>
-        <div><p class="sec-kicker">части уже в репозитории · не только в манифесте</p><h2>Четыре инструмента, не «библиотеки»</h2></div>
+        <span class="sec-num">05</span>
+        <div><p class="sec-kicker">части в репозитории</p><h2>Четыре инструмента</h2></div>
       </div>
-      <p class="section-lead">Не свалены в кучу и не растворены в харнессе: у каждой части свой предмет, научный аппарат и честная граница. Исходники закреплены в <code>parts/</code>; независимые ячейки — ещё впереди.</p>
+      <p class="section-lead">У каждой части свой предмет, научный аппарат и границы. Исходники закреплены в <code>parts/</code>; независимые ячейки — в плане.</p>
       <div class="parts-grid">
-        <article class="part-card"><span class="part-id">F</span><h3>flowguard-spec</h3><p>Поток значений через контрольную точку в PostgreSQL: энумераторы грантов, вызовов, триггеров и runtime; атрибуция записи; Ed25519-бандлы; порог риска периметра. Не «безопасность вообще» — только внутри объявленного замыкания.</p><span class="part-meta">R1 · в чистом checkout T0 30% · T2 — по автору</span></article>
+        <article class="part-card"><span class="part-id">F</span><h3>flowguard-spec</h3><p>Поток значений через контрольную точку в PostgreSQL: энумераторы грантов, вызовов, триггеров и runtime; атрибуция записи; Ed25519-бандлы; порог риска периметра. Гарантия действует только внутри объявленного замыкания.</p><span class="part-meta">R1 · в чистом checkout T0 30% · T2 — по README автора</span></article>
         <article class="part-card"><span class="part-id">L</span><h3>lexspec</h3><p>Проверка юридических утверждений: Hohfeld-позиции, якорь на точный фрагмент закреплённой редакции, канонический sha256, 32 refusal-кода, три вердикта. Не legal advice, не парсер и не доказательство законности.</p><span class="part-meta">R1 · R2: 90/90 тестов · 12 примеров</span></article>
         <article class="part-card"><span class="part-id">N</span><h3>nomos</h3><p>Маркетплейс и сборка норм: 51 модуль (CA/DE/INT/RU/UK), атомы с якорями, стеки, совместимость и precedence, территория, coverage, процедуры, sandbox, подпись, audit; Python + Rust-паритет.</p><span class="part-meta">R1 · R2: 357 тестов · v1.49.0</span></article>
         <article class="part-card"><span class="part-id">V</span><h3>VecDHT</h3><p>P2P-слой семантического рандеву агентов: шардированный индекс намерений, Kademlia, PoW, admission/revocation, epoch/snapshot, канонические байты; Rust-ядро (9 крейтов) + Python SDK.</p><span class="part-meta">R1 · оценка автора ≈85% к v1 · тега нет</span></article>
       </div>
-      <p class="tiny">R1 — исходники в repo и пин; R2 — сборка/тесты воспроизведены; R3–R5 (контракт части, мост, независимая ячейка) ещё впереди. <a href="https://github.com/mak777uh/herness/blob/main/parts/README.md">Полная таблица готовности →</a></p>
+      <p class="tiny">R1 — исходники в repo и пин; R2 — сборка/тесты воспроизведены; R3–R5 (контракт части, мост, независимая ячейка) впереди. <a href="https://github.com/mak777uh/herness/blob/main/parts/README.md">Полная таблица готовности →</a></p>
     </section>
 
     <section class="panel" id="road">
       <div class="section-head">
-        <span class="sec-num">05</span>
-        <div><p class="sec-kicker">куда едем</p><h2>Дорога до переезда</h2></div>
+        <span class="sec-num">06</span>
+        <div><p class="sec-kicker">этапы</p><h2>Этапы развития</h2></div>
       </div>
       <ol class="road">
-        <li class="road-step done"><span class="road-num">01</span><div><h3>Рабочий режим</h3><p>Чат, чтение, история, тёплая комната, нормальные ответы.</p></div><span class="road-state">сейчас</span></li>
+        <li class="road-step done"><span class="road-num">01</span><div><h3>Рабочий режим</h3><p>Чат, чтение, история, тёплая комната, журнал.</p></div><span class="road-state">сейчас</span></li>
         <li class="road-step"><span class="road-num">02</span><div><h3>Защищённое ядро</h3><p>Recovery, LKG, watchdog, безопасный режим, аварийный доступ владельца.</p></div><span class="road-state">следующее</span></li>
         <li class="road-step"><span class="road-num">03</span><div><h3>Самодификация</h3><p>UI-модули и безопасное саморасширение кода — под owner-gate и с откатом.</p></div><span class="road-state">цель</span></li>
-        <li class="road-step"><span class="road-num">04</span><div><h3>Проверяемые мосты</h3><p>V2: законы, TCB-леджер, noninterference, Kani/Verus, затем стены.</p></div><span class="road-state">цель</span></li>
-        <li class="road-step finish"><span class="road-num">05</span><div><h3>Переезд</h3><p>Когда работает и самодификация, и нормальные задачи. Не раньше.</p></div><span class="road-state">финиш</span></li>
+        <li class="road-step"><span class="road-num">04</span><div><h3>Проверяемые мосты</h3><p>V2: законы, TCB-леджер, noninterference, Kani/Verus; затем стены.</p></div><span class="road-state">цель</span></li>
+        <li class="road-step finish"><span class="road-num">05</span><div><h3>Переезд</h3><p>После работающей самодификации и штатных задач.</p></div><span class="road-state">финиш</span></li>
       </ol>
     </section>
 
     <section class="panel panel-cta" id="code">
       <div class="cta-sun" aria-hidden="true"></div>
       <div class="section-head no-line">
-        <span class="sec-num">06</span>
-        <div><p class="sec-kicker">хватай фонарь</p><h2>Код, README и карта</h2></div>
+        <span class="sec-num">07</span>
+        <div><p class="sec-kicker">ресурсы</p><h2>Исходники и документация</h2></div>
       </div>
-      <p class="section-lead">Интерактивная страница — это витрина. Настоящая жизнь — в репозиториях, CI, журнале и в том, что агент реально делает.</p>
+      <p class="section-lead">Страница — витрина. Рабочий код, CI, журнал и актуальные ограничения находятся в репозиториях.</p>
       <div class="link-grid">
         <a class="link-card" href="https://github.com/mak777uh/herness" target="_blank" rel="noopener"><span class="link-arrow">→</span><strong>herness</strong><span>runtime · ядро · документы</span></a>
         <a class="link-card" href="https://github.com/mak777uh/herness/blob/main/README.md" target="_blank" rel="noopener"><span class="link-arrow">→</span><strong>README</strong><span>что уже работает и что нет</span></a>
         <a class="link-card" href="https://github.com/mak777uh/herness-ui" target="_blank" rel="noopener"><span class="link-arrow">→</span><strong>herness-ui</strong><span>настольный клиент</span></a>
         <a class="link-card" href="https://github.com/mak777uh/herness/blob/main/STATUS.md" target="_blank" rel="noopener"><span class="link-arrow">→</span><strong>STATUS</strong><span>свежие факты и CI</span></a>
       </div>
-      <div class="footer-note">HERNESS · ночной табор ячеек · 2026 · сделано с любовью, логами и небольшим количеством пикселей. Конокрад не пострадал.</div>
+      <div class="footer-note">HERNESS · исследовательский харнесс · 2026. Материалы и исходники распространяются по лицензии репозитория.</div>
     </section>
   </main>
 
   <footer class="site-footer">
     <span>© 2026 HERNESS</span>
     <span class="footer-links"><a href="https://github.com/mak777uh/herness" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/mak777uh/herness/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a> · <a href="https://github.com/mak777uh/herness-ui" target="_blank" rel="noopener">клиент</a></span>
-    <span class="footer-doodle">☾</span>
+    <span class="footer-doodle" aria-hidden="true">☾</span>
   </footer>
 
   <div class="modal" id="mapModal" aria-hidden="true">
     <div class="modal-window" role="dialog" aria-modal="true" aria-labelledby="mapTitle">
-      <div class="modal-bar"><span id="mapTitle">[ КАРТА ТАБОРА ]</span><button class="close-btn" data-close type="button" aria-label="Закрыть карту">×</button></div>
+      <div class="modal-bar"><span id="mapTitle">[ АРХИТЕКТУРА ]</span><button class="close-btn" data-close type="button" aria-label="Закрыть схему">×</button></div>
       <div class="map-body">
-        <p class="modal-note">Схема, а не live-пульт. Срез 15.12.2026: одна комната, read-only инструменты, вкладки пока не отдельные агенты.</p>
+        <p class="modal-note">Схема, а не live-пульт. Срез 16.12.2026: одна Linux-комната, read-only инструменты, локальные вкладки-ячейки; независимые агенты ещё не реализованы.</p>
         <div class="map-grid" id="mapGrid"></div>
-        <div class="map-info" id="mapInfo"><span class="map-info-empty">нажми на любой фонарь →</span></div>
+        <div class="map-info" id="mapInfo"><span class="map-info-empty">Выберите узел схемы →</span></div>
       </div>
     </div>
   </div>
 
   <div class="modal" id="terminalModal" aria-hidden="true">
     <div class="modal-window terminal-window" role="dialog" aria-modal="true" aria-labelledby="termTitle">
-      <div class="modal-bar"><span id="termTitle">[ ТЕРМИНАЛ · ДЕМО ]</span><button class="close-btn" data-close type="button" aria-label="Закрыть терминал">×</button></div>
+      <div class="modal-bar"><span id="termTitle">[ ДЕМО-КОНСОЛЬ ]</span><button class="close-btn" data-close type="button" aria-label="Закрыть консоль">×</button></div>
       <div class="terminal-body">
         <pre id="termOut" aria-live="polite"></pre>
-        <div class="term-input-row"><span class="term-prompt">herness:~$</span><input id="termInput" autocomplete="off" spellcheck="false" aria-label="Команда демо-терминала"><button class="pbtn pbtn-small" id="termRun" type="button">enter</button></div>
+        <div class="term-input-row"><span class="term-prompt">herness:~$</span><input id="termInput" autocomplete="off" spellcheck="false" aria-label="Команда демо-консоли"><button class="pbtn pbtn-small" id="termRun" type="button">ввод</button></div>
         <div class="term-chips">
-          <button type="button" data-cmd="help">help</button><button type="button" data-cmd="whoami">whoami</button><button type="button" data-cmd="map">map</button><button type="button" data-cmd="status">status</button><button type="button" data-cmd="clear">clear</button>
+          <button type="button" data-cmd="help">help</button><button type="button" data-cmd="whoami">whoami</button><button type="button" data-cmd="status">status</button><button type="button" data-cmd="map">map</button><button type="button" data-cmd="clear">clear</button>
         </div>
-        <p class="tiny">Демо-терминал не подключён к живому агенту. Настоящие команды — в herness-cli.</p>
+        <p class="tiny">Демо-консоль не подключена к агенту. Реальные команды — в herness-cli.</p>
       </div>
     </div>
   </div>
@@ -229,4 +258,3 @@
   <script src="site/app.js"></script>
 </body>
 </html>
-

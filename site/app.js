@@ -233,15 +233,15 @@
 
   /* ---------- map ---------- */
   const MAP = {
-    owner:   { t: "ВЛАДЕЛЕЦ", s: "человек за рулём", d: "Ставит задачу, границы и допуски. Всё, что меняет права, публикации и защищённые части, — через владельца." },
-    host:    { t: "ХОСТ", s: "room_ui · intake · история", d: "Принимает сообщения, поднимает комнату, ведёт сессии, расписания, тёплый демон и историю." },
-    room:    { t: "КОМНАТА", s: "Linux · QEMU", d: "Изолированная Linux-комната. Внутри — /mnt, выданные инструменты и hs-core." },
-    core:    { t: "HS-CORE", s: "цикл · журнал · приёмка", d: "Rust-цикл агента: выдаёт инструменты, пишет журнал и проверяет итог по критерию." },
-    tools:   { t: "read · list · search", s: "read-only", d: "Только чтение, список и поиск. Запись и шелл — под замком и выдаются отдельно." },
-    bridge:  { t: "МОСТ", s: "провайдер · ключ на хосте", d: "Единственный выход наружу. Ключ и адрес остаются на хосте; агенту — только локальный токен." },
-    provider:{ t: "ПРОВАЙДЕР", s: "внешняя LLM", d: "Модель вне комнаты. Ходит через мост; её ответ — не доказательство, а материал для проверки." },
-    cells:   { t: "ЯЧЕЙКИ", s: "main + 2 вкладки", d: "Пока вкладки локальные и используют ту же комнату. Независимые ячейки-сабагенты — в плане." },
-    future:  { t: "ДОРОГА", s: "self-mod · мосты V2", d: "Самодификация UI/ядра, проверяемые мосты, переезд. Это план, а не работающая кнопка." }
+    owner:   { t: "ВЛАДЕЛЕЦ", s: "границы и задачи", d: "Ставит задачи, задаёт права и допуски. Изменения прав и защищённых частей — через владельца." },
+    host:    { t: "ХОСТ", s: "room_ui · intake · история", d: "Принимает сообщения, поднимает комнату, ведёт сессии, расписание, историю и локальные вкладки-ячейки." },
+    room:    { t: "КОМНАТА", s: "Linux · QEMU", d: "Изолированная Linux-комната: /mnt, инструменты чтения и hs-core. Запись и shell отключены." },
+    core:    { t: "HS-CORE", s: "цикл · журнал · приёмка", d: "Rust-цикл агента: выдаёт инструменты, фиксирует журнал и проверяет результат по критерию." },
+    tools:   { t: "read · list · search", s: "read-only", d: "Доступные инструменты: чтение, список, поиск. Запись и shell отключены; доступ выдаёт владелец." },
+    bridge:  { t: "МОСТ", s: "провайдер · ключ на хосте", d: "Единственный выход наружу. Ключ и адрес остаются на хосте; агенту передаётся только локальный токен." },
+    provider:{ t: "ПРОВАЙДЕР", s: "внешняя LLM", d: "Модель вне комнаты. Ходит через мост; её ответ — материал для проверки, а не доказательство." },
+    cells:   { t: "ЯЧЕЙКИ", s: "main + локальные вкладки", d: "Локальные вкладки используют общую комнату. Удаление локальной ячейки сохраняет историю в архиве; независимые ячейки — в плане." },
+    future:  { t: "ЭТАПЫ", s: "self-mod · мосты V2", d: "Самодификация UI/ядра, проверяемые мосты, исследование seL4/LionsOS. Это план; выбор ядра не сделан." }
   };
   const MAP_ROWS = [
     ["owner", "host", "room"],
@@ -279,10 +279,10 @@
   function termBoot() {
     if (!termOut) return;
     termOut.innerHTML = "";
-    termLine("HERNESS demo terminal v0.9 — срез 15.12.2026", "muted");
-    termLine("Это витрина, не подключено к живому агенту. Введи help.", "muted");
+    termLine("HERNESS — демонстрационная консоль", "cyan");
+    termLine("Это не live-сеанс и не пульт управления.", "muted");
+    termLine("Команды: help, whoami, status, map, demo, clear, exit.", "muted");
     termLine("");
-    termLine("herness:~$ готово", "cyan");
   }
   function termCommand(raw) {
     const cmd = raw.trim();
@@ -291,27 +291,28 @@
     switch (cmd.toLowerCase()) {
       case "help":
         termLine("help       — этот список");
-        termLine("whoami     — где ты и что видишь");
-        termLine("status     — короткий статус среза");
-        termLine("map        — открыть карту табора");
-        termLine("kon        — спросить про конокрада");
+        termLine("whoami     — текущий контур");
+        termLine("status     — состояние среза");
+        termLine("map        — схема архитектуры");
+        termLine("demo       — перейти к демонстрации");
         termLine("clear      — очистить экран");
-        termLine("exit       — закрыть терминал");
+        termLine("exit       — закрыть консоль");
         break;
       case "whoami":
-        termLine("ты в комнате herness; видишь /mnt; инструменты: read, list, search.");
-        termLine("сети и записи у тебя сейчас нет. Это демо-ответ, не live-сессия.");
+        termLine("вы в демонстрационной комнате herness; инструменты: read, list, search.");
+        termLine("доступ только на чтение; сети и записи нет. Это демонстрационный ответ, не live-сессия.");
         break;
       case "status":
-        termLine("режим: только чтение · комната: QEMU/Linux · ячейки: main + 2 вкладки");
-        termLine("мост: на хосте · это демо, не live-пульт.");
+        termLine("режим: только чтение · комната: QEMU/Linux · ячейки: main + локальные вкладки");
+        termLine("мост: на хосте · потоковый вывод: в плане · это демо, не live-пульт.");
         break;
       case "map":
         closeModals(); openModal("map");
         break;
-      case "kon":
-      case "konokrad":
-        termLine("конокрад уже далеко. Говорят, у него лучший галоп в таборе.");
+      case "demo":
+        closeModals();
+        const demoSection = document.querySelector("#demo");
+        if (demoSection) demoSection.scrollIntoView({ behavior: "smooth" });
         break;
       case "clear":
         termOut.innerHTML = "";
@@ -320,7 +321,7 @@
         closeModals();
         break;
       default:
-        termLine(`не знаю команду «${cmd}». попробуй help.`, "err");
+        termLine(`неизвестная команда «${cmd}». Доступные команды: help.`, "err");
     }
   }
   function openTerminal() {
@@ -338,16 +339,95 @@
   if ($("#termRun")) $("#termRun").addEventListener("click", () => { if (termInput) { termCommand(termInput.value); termInput.value = ""; } });
   $$(".term-chips [data-cmd]").forEach((b) => b.addEventListener("click", () => termCommand(b.dataset.cmd)));
 
-  /* ---------- horse ---------- */
-  const kon = $("#konokradBtn");
-  if (kon) {
-    const label = $(".konokrad-label", kon);
-    kon.addEventListener("click", () => {
-      const run = kon.classList.toggle("is-gallop");
-      kon.setAttribute("aria-pressed", run ? "true" : "false");
-      if (label) label.innerHTML = run ? "конокрад <b>[ бежит ]</b>" : "конокрад <b>[ беги ]</b>";
+  /* ---------- rider scene ---------- */
+  const rider = $("#riderBtn");
+  if (rider) {
+    const label = $(".rider-label", rider);
+    rider.addEventListener("click", () => {
+      const run = rider.classList.toggle("is-gallop");
+      rider.setAttribute("aria-pressed", run ? "true" : "false");
+      if (label) label.innerHTML = run ? "всадник <b>[ пауза ]</b>" : "всадник <b>[ движение ]</b>";
     });
   }
+
+  /* ---------- button-driven harness demo ---------- */
+  const demoOut = $("#demoOut");
+  const demoProgress = $("#demoProgress");
+  const demoStepButtons = $$(".demo-step");
+  const DEMO = {
+    0: [
+      "HERNESS · демонстрационный сценарий",
+      "Сценарий не подключён к живому агенту.",
+      "",
+      "Задача: прочитать NOT-CLAIMED.md и перечислить ограничения.",
+      "Выберите шаг справа или нажмите «Следующий шаг».",
+      "",
+      "Маршрут: задача → комната → инструменты → ответ → журнал."
+    ],
+    1: [
+      "[1] ЗАДАЧА ПОСТАВЛЕНА",
+      "Владелец: ставит задачу в очередь main.",
+      "Режим: только чтение.",
+      "Критерий: перечислены ограничения из NOT-CLAIMED.md.",
+      "",
+      "Источник задачи: интерфейс владельца."
+    ],
+    2: [
+      "[2] КОМНАТА",
+      "QEMU / Linux.",
+      "Доступ: /mnt, только чтение.",
+      "Запись, shell и чужие файлы недоступны.",
+      "Ключ провайдера остаётся на хосте.",
+      "",
+      "Сеть: к провайдеру — только через мост."
+    ],
+    3: [
+      "[3] ИНСТРУМЕНТЫ",
+      "read('NOT-CLAIMED.md') → содержимое файла.",
+      "list(...) и search(...) → структура и фрагменты.",
+      "Вызовы и результаты фиксируются в журнале.",
+      "",
+      "Доступные инструменты: read, list, search."
+    ],
+    4: [
+      "[4] ОТВЕТ",
+      "Агент формирует ответ по прочитанному источнику.",
+      "Проверка: соответствие критерию и отсутствие утверждений вне источника.",
+      "",
+      "Ссылка на файл и строку — часть ответа."
+    ],
+    5: [
+      "[5] ЖУРНАЛ",
+      "События: task_created → tool_call → tool_result → answer.",
+      "Журнал и история сохраняются.",
+      "Проверка результата — по критерию, а не по слову «готово».",
+      "",
+      "Это демонстрация логики; live-прогоны — через herness-cli."
+    ]
+  };
+  let demoIndex = 0;
+  function renderDemo() {
+    if (demoOut) demoOut.textContent = (DEMO[demoIndex] || DEMO[0]).join("\n");
+    if (demoProgress) demoProgress.textContent = `шаг ${demoIndex} из 5`;
+    demoStepButtons.forEach((b) => {
+      const n = Number(b.dataset.demoStep);
+      b.classList.toggle("active", n === demoIndex);
+      b.setAttribute("aria-pressed", n === demoIndex ? "true" : "false");
+    });
+    const next = $("#demoNext");
+    if (next) next.disabled = demoIndex >= 5;
+  }
+  demoStepButtons.forEach((b) => b.addEventListener("click", () => {
+    const n = Number(b.dataset.demoStep);
+    if (Number.isFinite(n)) { demoIndex = Math.max(0, Math.min(5, n)); renderDemo(); }
+  }));
+  if ($("#demoNext")) $("#demoNext").addEventListener("click", () => {
+    demoIndex = Math.min(5, demoIndex + 1); renderDemo();
+  });
+  if ($("#demoReset")) $("#demoReset").addEventListener("click", () => {
+    demoIndex = 0; renderDemo();
+  });
+  renderDemo();
 
   /* ---------- theme / CRT ---------- */
   const themes = ["night", "sunset", "dawn"];

@@ -75,7 +75,7 @@ body.crt-off .crt{display:none}
   white-space:nowrap;}
 .pbtn:hover{background:var(--cream);color:var(--ink);transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--shadow)}
 .pbtn:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--shadow)}
-.pbtn:focus-visible,.nav a:focus-visible,.konokrad:focus-visible,.close-btn:focus-visible,.map-node:focus-visible,.link-card:focus-visible{outline:3px solid var(--line2);outline-offset:3px}
+.pbtn:focus-visible,.nav a:focus-visible,.rider:focus-visible,.close-btn:focus-visible,.map-node:focus-visible,.link-card:focus-visible{outline:3px solid var(--line2);outline-offset:3px}
 .pbtn-primary{background:var(--amber);color:var(--ink)}
 .pbtn-secondary{background:var(--cyan);color:var(--ink)}
 .pbtn-ghost{background:transparent;color:var(--cream);border-color:var(--cream)}
@@ -147,15 +147,15 @@ body.crt-off .crt{display:none}
 .fire-wrap .sprite{width:100%}
 .cat-wrap{position:absolute;left:35%;bottom:4px;width:8%;z-index:6}
 .cat-wrap .sprite{width:100%;filter:drop-shadow(2px 2px 0 rgba(7,4,14,.5))}
-.konokrad{position:absolute;left:47%;bottom:16px;z-index:8;width:53%;padding:0;border:0;background:none;cursor:pointer;
+.rider{position:absolute;left:47%;bottom:16px;z-index:8;width:53%;padding:0;border:0;background:none;cursor:pointer;
   transform-origin:50% 100%;animation:bob 2.1s steps(2) infinite}
-.konokrad .sprite{width:100%;filter:drop-shadow(5px 5px 0 rgba(7,4,14,.55))}
-.konokrad:hover .konokrad-label{background:var(--amber);color:var(--ink)}
-.konokrad-label{display:inline-block;position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);white-space:nowrap;
+.rider .sprite{width:100%;filter:drop-shadow(5px 5px 0 rgba(7,4,14,.55))}
+.rider:hover .rider-label{background:var(--amber);color:var(--ink)}
+.rider-label{display:inline-block;position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);white-space:nowrap;
   font-family:var(--font-pixel);font-size:9px;line-height:1.4;color:var(--cream);background:var(--ink);border:2px solid var(--line);padding:4px 6px}
-.konokrad-label b{color:var(--cyan);font-weight:400}
-.konokrad.is-gallop{animation:gallop-bob .55s steps(2) infinite}
-.konokrad.is-gallop .sprite{animation:gallop-tilt .55s steps(2) infinite}
+.rider-label b{color:var(--cyan);font-weight:400}
+.rider.is-gallop{animation:gallop-bob .55s steps(2) infinite}
+.rider.is-gallop .sprite{animation:gallop-tilt .55s steps(2) infinite}
 .art-caption{position:absolute;left:0;bottom:-22px;font-size:14px;color:var(--mute);transform:rotate(-1deg)}
 .art-sticker{position:absolute;left:51%;top:20%;z-index:9;font-family:var(--font-pixel);font-size:7px;line-height:1.5;color:var(--ink);background:var(--amber);border:2px solid var(--shadow);padding:5px 7px;box-shadow:3px 3px 0 var(--shadow);transform:rotate(5deg);white-space:nowrap}
 .sprite{display:inline-block;line-height:0}
@@ -314,10 +314,10 @@ body.crt-off .crt{display:none}
   .hero-cta{gap:8px}
   .pbtn{font-size:9px;padding:10px 12px}
   .hero-art{height:280px;margin-top:24px}
-  .wagon-wrap{width:58%} .konokrad{width:49%;left:27%} .fire-wrap{left:61%;width:13%} .cat-wrap{left:76%;width:11%}
+  .wagon-wrap{width:58%} .rider{width:49%;left:27%} .fire-wrap{left:61%;width:13%} .cat-wrap{left:76%;width:11%}
   .art-caption{font-size:12px;bottom:-4px}
   .art-sticker{display:none}
-  .konokrad-label{font-size:7px;bottom:-20px;padding:3px 4px}
+  .rider-label{font-size:7px;bottom:-20px;padding:3px 4px}
   .panel{margin-bottom:20px;padding:18px 14px;box-shadow:5px 5px 0 var(--shadow)}
   .section-head{gap:10px;margin-bottom:18px;padding-bottom:14px}
   .sec-num{font-size:8px;padding:5px 6px}
@@ -344,7 +344,7 @@ body.crt-off .crt{display:none}
 @media (max-width:430px){
   .hero-art{height:240px}
   .wagon-wrap{width:60%}
-  .konokrad{width:52%;left:26%}
+  .rider{width:52%;left:26%}
   .fire-wrap{left:62%}
   .cat-wrap{left:77%}
   .eyebrow{font-size:8px;letter-spacing:0}
@@ -356,4 +356,115 @@ body.crt-off .crt{display:none}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+
+/* D-108: читаемая типографика и серьёзная подача; палитра и пиксельная графика сохранены. */
+:root{
+  --font-logo:'Press Start 2P',monospace;
+  --font-pixel:'Pixelify Sans','Segoe UI',system-ui,sans-serif;
+  --font-body:'Segoe UI','Inter',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+  --font-display:'Handjet','Segoe UI',sans-serif;
+  --font-mono:ui-monospace,'Cascadia Mono','Consolas','Liberation Mono',monospace;
+}
+body{font-family:var(--font-body);font-size:18px;line-height:1.65;}
+.brand-word,.hero h1{font-family:var(--font-logo);}
+.pbtn{font-family:var(--font-pixel);font-size:14px;text-transform:none;letter-spacing:0;line-height:1.25;}
+.pbtn-small{font-size:12px;padding:8px 10px;min-height:36px;}
+.nav a{font-family:var(--font-body);font-size:16px;line-height:1.25;}
+.eyebrow{font-family:var(--font-pixel);font-size:12px;line-height:1.5;letter-spacing:.01em;}
+.sec-num{font-family:var(--font-pixel);font-size:12px;}
+.sec-kicker{font-size:14px;line-height:1.35;}
+.section-head h2,.panel h2{line-height:1.06;}
+.section-lead,.prose p{font-size:19px;line-height:1.65;}
+.hero-lead{font-size:21px;line-height:1.6;}
+.doodle-arrow{font-size:15px;transform:none;}
+.pixel-card p,.part-card p,.rule p,.road-step p{font-size:17px;line-height:1.55;}
+.part-card p{font-size:16px;line-height:1.55;}
+.rule p,.road-step p{font-size:16px;line-height:1.5;}
+.tag{font-size:14px;}
+.part-meta{font-family:var(--font-pixel);font-size:12px;line-height:1.5;letter-spacing:0;}
+.road-state{font-family:var(--font-pixel);font-size:11px;line-height:1.3;}
+.stamp{font-size:10px;transform:none;}
+.card-top{font-family:var(--font-pixel);font-size:11px;line-height:1.4;}
+.ticks{font-size:16px;line-height:1.45;}
+.tiny{font-size:14px;line-height:1.55;}
+.art-label{font-family:var(--font-pixel);font-size:11px;transform:none;}
+.rider-label{font-family:var(--font-pixel);font-size:11px;}
+.art-caption{font-size:13px;transform:none;line-height:1.35;}
+.art-sticker{display:none!important;}
+.scroll-hint{font-family:var(--font-pixel);font-size:12px;}
+.chip{font-size:14px;line-height:1.3;}
+.hero-note{font-size:15px;line-height:1.55;}
+code,.term-prompt,#termInput,#termOut{font-family:var(--font-mono);}
+code{font-size:.88em;letter-spacing:0;line-height:1.45;padding:2px 5px;}
+.modal-bar{font-family:var(--font-pixel);font-size:12px;line-height:1.5;}
+.modal-note{font-size:15px;line-height:1.55;}
+.map-arrow{font-family:var(--font-pixel);font-size:12px;}
+.map-node .n-title{font-family:var(--font-pixel);font-size:12px;line-height:1.35;}
+.map-node .n-sub{font-size:14px;line-height:1.35;}
+.map-info{font-size:15px;line-height:1.55;}
+.map-info b{font-size:27px;}
+#termOut{font-size:13px;line-height:1.7;}
+.term-prompt,#termInput{font-size:13px;}
+.term-chips button{font-family:var(--font-pixel);font-size:12px;padding:8px 10px;min-height:36px;}
+.part-id{font-family:var(--font-pixel);}
+.link-arrow,.future-icon,.tick{font-family:var(--font-pixel);}
+.footer-note{font-size:15px;line-height:1.55;}
+
+/* D-108: этапы — статус в потоке, чтобы не наползал на текст; подсказка — слева */
+.road-step{display:flex;flex-direction:column;min-height:240px;}
+.road-state{position:static;margin-top:auto;padding-top:12px;}
+.scroll-hint{left:24px;transform:none;}
+@media (max-width:1120px){.scroll-hint{display:none;}}
+
+/* D-108: иконки карточек — сам data-sprite, а не вложенный .sprite */
+.card-icon{height:82px;align-items:flex-start;margin-bottom:12px;}
+.card-icon svg{display:block;width:68px;height:auto;max-height:82px;shape-rendering:crispEdges;}
+.card-icon .sprite{width:68px;}
+
+/* D-108: кнопочная демонстрация контура */
+.demo-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:18px;align-items:stretch;}
+.demo-side{display:flex;flex-direction:column;}
+.demo-task{font-size:16px;line-height:1.55;color:var(--cream);margin:0 0 16px;}
+.demo-task code{word-break:break-word;}
+.demo-steps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px;}
+.demo-step{background:var(--ink);border:2px solid var(--line);color:var(--dim);padding:10px 11px;font-family:var(--font-body);font-size:15px;line-height:1.3;text-align:left;cursor:pointer;min-height:46px;transition:border-color .1s,background .1s,color .1s;}
+.demo-step:hover{border-color:var(--cyan);color:var(--cream);}
+.demo-step.active{border-color:var(--amber);background:var(--panel3);color:var(--cream);}
+.demo-step:focus-visible,.rider:focus-visible{outline:3px solid var(--line2);outline-offset:3px;}
+.demo-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px;}
+.demo-actions .pbtn{flex:0 0 auto;}
+.demo-screen{background:var(--ink);border:3px solid var(--line);box-shadow:5px 5px 0 var(--shadow);display:flex;flex-direction:column;min-height:360px;}
+.demo-screen-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:2px dashed var(--line);font-family:var(--font-mono);font-size:12px;line-height:1.4;color:var(--cyan);}
+.demo-screen-bar span:last-child{color:var(--amber);}
+#demoOut{margin:0;padding:16px;font-family:var(--font-mono);font-size:14px;line-height:1.65;color:var(--dim);white-space:pre-wrap;overflow:auto;flex:1;min-height:290px;}
+.demo-screen .hl{color:var(--cream);}
+@media (max-width:900px){
+  .demo-grid{grid-template-columns:1fr;}
+  .demo-screen{min-height:300px;}
+}
+@media (max-width:1120px){
+  .panel{scroll-margin-top:150px;}
+}
+@media (max-width:760px){
+  /* D-108: на мобильном навигация переносится, а якоря учитывают высокую шапку */
+  .nav{flex-wrap:wrap;overflow-x:visible;}
+  .panel{scroll-margin-top:196px;}
+  .road-step{min-height:150px;}
+  .sun{opacity:.35;}
+  .hero{scroll-margin-top:0;}
+}
+@media (max-width:430px){
+  .panel{scroll-margin-top:204px;}
+  /* D-108: подпись сцены и метка всадника разведены по вертикали */
+  .hero-art{height:275px;margin-bottom:62px;}
+  .art-caption{bottom:-44px;left:0;right:0;font-size:12px;line-height:1.35;}
+  .rider-label{bottom:-16px;font-size:10px;padding:3px 5px;}
+  .art-label{font-size:10px;}
+}
+@media (max-width:480px){
+  .demo-steps{grid-template-columns:1fr;}
+  .demo-step{min-height:42px;}
+  #demoOut{font-size:13px;padding:12px;}
 }
