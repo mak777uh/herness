@@ -31,7 +31,7 @@ bridge_host»; T7 битый профиль → красный fail-closed; T8 �
 красный «код и политика разошлись»; T10 удалённый netprobe-allow →
 красный «нет разрешённых net-адресов»; T11 дефолт-хост кода гостевой →
 красный «код и политика разошлись»; T12 манифест 151 + entry
-minimum_checks 12 + bridge-policy.jsonl 22 строки + в файле suite нет
+minimum_checks 12 + bridge-policy.jsonl 24 строки + в файле suite нет
 IPv4-литералов (адреса собираются из частей — прецедент E-0158 T9,
 манифест легализаций не растёт).
 
@@ -66,7 +66,7 @@ BRIDGE_PAIR = BRIDGE + ":" + PORT
 PROFILE_REL = "lab/tools/room-profile-v0.json"
 
 EXPECTED_MANIFEST_PYTHON = 151
-EXPECTED_JSONL_LINES = 22
+EXPECTED_JSONL_LINES = 24
 
 RESULTS: list[tuple[bool, str]] = []
 
