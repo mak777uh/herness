@@ -1005,8 +1005,8 @@ impl HerenessApp {
         let completed = tasks.iter().filter(|t| t.is_completed()).count();
         if let Some(warning) = self.board.warning.clone() {
             Frame::new()
-                .fill(Color32::from_rgba_unmultiplied(248, 81, 73, 26))
-                .stroke(Stroke::new(1.0, Color32::from_rgb(0x6b, 0x2a, 0x28)))
+                .fill(theme::DANGER_TINT)
+                .stroke(Stroke::new(1.0, theme::DANGER_BORDER))
                 .corner_radius(CornerRadius::same(8))
                 .inner_margin(Margin::symmetric(8, 5))
                 .show(ui, |ui| {
@@ -1018,7 +1018,7 @@ impl HerenessApp {
             ui.label(RichText::new("Общие задачи").size(12.5).color(TEXT).strong());
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 if ui
-                    .small_button("+")
+                    .small_btn_ui("+")
                     .on_hover_text("Создать задачу (заголовок, описание, приоритет)")
                     .clicked()
                 {
@@ -1042,6 +1042,7 @@ impl HerenessApp {
                     ui.add(
                         TextEdit::singleline(&mut self.board_subject)
                             .hint_text("Заголовок задачи…")
+                            .min_size(egui::vec2(0.0, theme::TARGET_MIN))
                             .desired_width(f32::INFINITY),
                     );
                     ui.add(
@@ -1051,7 +1052,15 @@ impl HerenessApp {
                             .desired_width(f32::INFINITY),
                     );
                     ui.horizontal(|ui| {
-                        ui.checkbox(&mut self.board_priority_high, RichText::new("высокий приоритет").size(11.0));
+                        if ui
+                            .selectable_label(
+                                self.board_priority_high,
+                                RichText::new("высокий приоритет").size(12.0),
+                            )
+                            .clicked()
+                        {
+                            self.board_priority_high = !self.board_priority_high;
+                        }
                     });
                     let mut create = false;
                     ui.horizontal(|ui| {
@@ -1061,7 +1070,7 @@ impl HerenessApp {
                         {
                             create = true;
                         }
-                        if ui.small_button("Отмена").clicked() {
+                        if small_btn(ui, "Отмена").clicked() {
                             self.board_show_create = false;
                         }
                     });
@@ -1087,17 +1096,27 @@ impl HerenessApp {
                 });
             ui.add_space(4.0);
         }
-        ui.checkbox(
-            &mut self.board_auto,
-            RichText::new("Авто-разбор очереди ячейками").size(11.5),
-        )
-        .on_hover_text(
-            "Свободная ячейка берёт следующую ожидающую задачу (высокий приоритет раньше, затем FIFO) \
-             и запускает её в комнате. Пока комната не готова (S13/нет моста) — не берёт.",
-        );
+        if ui
+            .selectable_label(
+                self.board_auto,
+                RichText::new(if self.board_auto {
+                    "Авто-разбор очереди: вкл"
+                } else {
+                    "Авто-разбор очереди: выкл"
+                })
+                .size(12.0),
+            )
+            .on_hover_text(
+                "Свободная ячейка берёт следующую ожидающую задачу (высокий приоритет раньше, затем FIFO) \
+                 и запускает её в комнате. Пока комната не готова (S13/нет моста) — не берёт.",
+            )
+            .clicked()
+        {
+            self.board_auto = !self.board_auto;
+        }
         ui.horizontal(|ui| {
             if ui
-                .small_button("Свернуть всё")
+                .small_btn_ui("Свернуть всё")
                 .on_hover_text("Свернуть все группы (выполненные видны счётчиком)")
                 .clicked()
             {
@@ -1106,7 +1125,7 @@ impl HerenessApp {
                 self.board_show_completed = false;
             }
             if ui
-                .small_button("Развернуть всё")
+                .small_btn_ui("Развернуть всё")
                 .on_hover_text("Развернуть все группы")
                 .clicked()
             {
@@ -1233,28 +1252,28 @@ impl HerenessApp {
                         ui.horizontal_wrapped(|ui| {
                             if let (Some(owner), Some(sid)) = (task.owner.as_ref(), task.session_id.as_ref()) {
                                 if cell_names.iter().any(|(id, _)| id == owner) {
-                                    if ui.small_button("Открыть чат").clicked() {
+                                    if small_btn(ui, "Открыть чат").clicked() {
                                         actions.push(BoardAction::OpenChat(owner.clone(), sid.clone()));
                                     }
                                 }
                             }
                             if task.is_progress() {
-                                if ui.small_button("Завершить").clicked() {
+                                if small_btn(ui, "Завершить").clicked() {
                                     actions.push(BoardAction::Complete(task.id.clone()));
                                 }
-                                if ui.small_button("Вернуть").clicked() {
+                                if small_btn(ui, "Вернуть").clicked() {
                                     actions.push(BoardAction::Release(task.id.clone()));
                                 }
                             }
                             if task.is_completed() {
-                                if ui.small_button("Переоткрыть").clicked() {
+                                if small_btn(ui, "Переоткрыть").clicked() {
                                     actions.push(BoardAction::Reopen(task.id.clone()));
                                 }
                             }
-                            if !task.is_progress() && ui.small_button("Удалить").clicked() {
+                            if !task.is_progress() && small_btn(ui, "Удалить").clicked() {
                                 actions.push(BoardAction::Delete(task.id.clone()));
                             }
-                            if ui.small_button("Снять выделение").clicked() {
+                            if small_btn(ui, "Снять выделение").clicked() {
                                 self.board_selected = None;
                             }
                         });
@@ -1269,15 +1288,15 @@ impl HerenessApp {
             if let Some(n) = self.board_clear_done_confirm {
                 ui.horizontal_wrapped(|ui| {
                     ui.label(RichText::new(format!("Перенести {n} выполненных в архив?")).color(WARN).size(11.0));
-                    if ui.small_button("Да").clicked() {
+                    if small_btn(ui, "Да").clicked() {
                         actions.push(BoardAction::ClearCompleted);
                     }
-                    if ui.small_button("Отмена").clicked() {
+                    if small_btn(ui, "Отмена").clicked() {
                         self.board_clear_done_confirm = None;
                     }
                 });
             } else if ui
-                .small_button(format!("Очистить выполненные ({completed})"))
+                .small_btn_ui(format!("Очистить выполненные ({completed})"))
                 .on_hover_text("Перенести выполненные в tasks-archive.jsonl и убрать с доски")
                 .clicked()
             {
@@ -1289,10 +1308,10 @@ impl HerenessApp {
             if let Some(n) = self.board_clear_all_confirm {
                 ui.horizontal_wrapped(|ui| {
                     ui.label(RichText::new(format!("Очистить всё: {n} задач в архив?")).color(BAD).size(11.0));
-                    if ui.small_button("Да, очистить").clicked() {
+                    if small_btn(ui, "Да, очистить").clicked() {
                         actions.push(BoardAction::ClearAll);
                     }
-                    if ui.small_button("Отмена").clicked() {
+                    if small_btn(ui, "Отмена").clicked() {
                         self.board_clear_all_confirm = None;
                     }
                 });
@@ -1423,7 +1442,12 @@ impl HerenessApp {
         }
         ui.add_space(6.0);
         ui.label(RichText::new("Upstream моста (при следующем запуске)").color(DIM).size(11.5));
-        ui.add(TextEdit::singleline(&mut self.store.state.settings.upstream).desired_width(f32::INFINITY).font(egui::TextStyle::Small));
+        ui.add(
+            TextEdit::singleline(&mut self.store.state.settings.upstream)
+                .min_size(egui::vec2(0.0, theme::TARGET_MIN))
+                .desired_width(f32::INFINITY)
+                .font(egui::TextStyle::Small),
+        );
         ui.label(RichText::new(format!("root: {}", self.root.display())).color(DIM).size(11.0));
         ui.label(RichText::new(format!("мост: 127.0.0.1:{}", self.store.state.settings.bridge_port)).color(DIM).size(11.0));
         if ui.button("Сохранить настройки").clicked() {
@@ -1473,9 +1497,11 @@ impl HerenessApp {
                 .inner_margin(Margin::symmetric(8, 6))
                 .show(ui, |ui| {
                     ui.horizontal(|ui| {
-                        let mut enabled = item.enabled;
-                        if ui.checkbox(&mut enabled, "").changed() {
-                            toggle = Some((item.id.clone(), enabled));
+                        if small_btn(ui, if item.enabled { "вкл" } else { "выкл" })
+                            .on_hover_text("Включить/выключить расписание")
+                            .clicked()
+                        {
+                            toggle = Some((item.id.clone(), !item.enabled));
                         }
                         ui.label(RichText::new(cells::truncate_title(&item.task, 40)).color(if item.enabled { TEXT } else { DIM }).size(12.0));
                     });
@@ -1491,10 +1517,10 @@ impl HerenessApp {
                         .size(10.5),
                     );
                     ui.horizontal(|ui| {
-                        if ui.small_button("Запустить сейчас").clicked() {
+                        if small_btn(ui, "Запустить сейчас").clicked() {
                             run_now = Some(item.id.clone());
                         }
-                        if ui.small_button("Удалить").clicked() {
+                        if small_btn(ui, "Удалить").clicked() {
                             delete = Some(item.id.clone());
                         }
                     });
@@ -1537,13 +1563,21 @@ impl HerenessApp {
             SchedKind::Daily => {
                 ui.horizontal(|ui| {
                     ui.label("время (HH:MM):");
-                    ui.add(TextEdit::singleline(&mut self.sched_time).desired_width(60.0));
+                    ui.add(
+                        TextEdit::singleline(&mut self.sched_time)
+                            .min_size(egui::vec2(60.0, theme::TARGET_MIN))
+                            .desired_width(60.0),
+                    );
                 });
             }
             _ => {
                 ui.horizontal(|ui| {
                     ui.label("минут:");
-                    ui.add(TextEdit::singleline(&mut self.sched_interval_min).desired_width(60.0));
+                    ui.add(
+                        TextEdit::singleline(&mut self.sched_interval_min)
+                            .min_size(egui::vec2(60.0, theme::TARGET_MIN))
+                            .desired_width(60.0),
+                    );
                 });
             }
         }
@@ -2019,8 +2053,8 @@ impl HerenessApp {
         if let Some(check) = &self.room {
             if !check.ok {
                 Frame::new()
-                    .fill(Color32::from_rgba_unmultiplied(248, 81, 73, 26))
-                    .stroke(Stroke::new(1.0, Color32::from_rgb(0x6b, 0x2a, 0x28)))
+                    .fill(theme::DANGER_TINT)
+                    .stroke(Stroke::new(1.0, theme::DANGER_BORDER))
                     .corner_radius(CornerRadius::same(10))
                     .inner_margin(Margin::symmetric(12, 10))
                     .show(ui, |ui| {
@@ -2044,8 +2078,8 @@ impl HerenessApp {
         }
         if !self.bridge_ok && self.bridge_probed && !self.bridge_note.is_empty() {
             Frame::new()
-                .fill(Color32::from_rgba_unmultiplied(210, 153, 34, 26))
-                .stroke(Stroke::new(1.0, Color32::from_rgb(0x5a, 0x45, 0x18)))
+                .fill(theme::WARN_TINT)
+                .stroke(Stroke::new(1.0, theme::WARN_BORDER))
                 .corner_radius(CornerRadius::same(10))
                 .inner_margin(Margin::symmetric(12, 10))
                 .show(ui, |ui| {
@@ -2060,14 +2094,14 @@ impl HerenessApp {
         }
         if let Some(err) = self.action_error.clone() {
             Frame::new()
-                .fill(Color32::from_rgba_unmultiplied(248, 81, 73, 26))
-                .stroke(Stroke::new(1.0, Color32::from_rgb(0x6b, 0x2a, 0x28)))
+                .fill(theme::DANGER_TINT)
+                .stroke(Stroke::new(1.0, theme::DANGER_BORDER))
                 .corner_radius(CornerRadius::same(10))
                 .inner_margin(Margin::symmetric(12, 10))
                 .show(ui, |ui| {
                     ui.horizontal(|ui| {
                         ui.label(RichText::new(format!("Ошибка: {err}")).color(BAD).size(12.5));
-                        if ui.small_button("×").clicked() {
+                        if small_btn(ui, "×").clicked() {
                             // снимается после кадра
                         }
                     });
@@ -2078,8 +2112,8 @@ impl HerenessApp {
             let notes = self.notifications.clone();
             let mut dismiss_all = false;
             Frame::new()
-                .fill(Color32::from_rgba_unmultiplied(76, 141, 255, 26))
-                .stroke(Stroke::new(1.0, Color32::from_rgb(0x2a, 0x3f, 0x66)))
+                .fill(theme::INFO_TINT)
+                .stroke(Stroke::new(1.0, theme::INFO_BORDER))
                 .corner_radius(CornerRadius::same(10))
                 .inner_margin(Margin::symmetric(12, 8))
                 .show(ui, |ui| {
@@ -2088,7 +2122,7 @@ impl HerenessApp {
                         for note in &notes {
                             ui.label(RichText::new(format!("• {note}")).color(TEXT).size(12.0));
                         }
-                        if ui.small_button("скрыть").clicked() {
+                        if small_btn(ui, "скрыть").clicked() {
                             dismiss_all = true;
                         }
                     });
@@ -2107,8 +2141,8 @@ impl HerenessApp {
         let mut goal_action: Option<(&'static str, String)> = None;
         if let Some((sid, goal)) = &goal_info {
             Frame::new()
-                .fill(Color32::from_rgba_unmultiplied(63, 185, 80, 22))
-                .stroke(Stroke::new(1.0, Color32::from_rgb(0x2a, 0x4a, 0x30)))
+                .fill(theme::SUCCESS_TINT)
+                .stroke(Stroke::new(1.0, theme::SUCCESS_BORDER))
                 .corner_radius(CornerRadius::same(10))
                 .inner_margin(Margin::symmetric(12, 8))
                 .show(ui, |ui| {
@@ -2126,21 +2160,21 @@ impl HerenessApp {
                             .size(11.5),
                         );
                         if goal.status == "active" {
-                            if ui.small_button("Пауза").clicked() {
+                            if small_btn(ui, "Пауза").clicked() {
                                 goal_action = Some(("pause", sid.clone()));
                             }
                         } else if goal.status == "paused" || goal.status == "stopped" || goal.status == "failed" {
-                            if ui.small_button("Продолжить").clicked() {
+                            if small_btn(ui, "Продолжить").clicked() {
                                 goal_action = Some(("resume", sid.clone()));
                             }
                         }
                         if goal.status != "done" && goal.status != "stopped" {
-                            if ui.small_button("Завершить").clicked() {
+                            if small_btn(ui, "Завершить").clicked() {
                                 goal_action = Some(("stop", sid.clone()));
                             }
                         }
                         if goal.status == "done" || goal.status == "stopped" {
-                            if ui.small_button("Убрать цель").clicked() {
+                            if small_btn(ui, "Убрать цель").clicked() {
                                 goal_action = Some(("clear", sid.clone()));
                             }
                         }
@@ -2220,7 +2254,7 @@ impl HerenessApp {
                         .show(ui, |ui| {
                             ui.horizontal(|ui| {
                                 ui.label(RichText::new(att.label()).color(color).size(11.0));
-                                if ui.small_button("×").clicked() {
+                                if small_btn(ui, "×").clicked() {
                                     remove_att = Some(idx);
                                 }
                             });
@@ -2246,7 +2280,10 @@ impl HerenessApp {
         }
         Frame::new()
             .fill(BG)
-            .stroke(Stroke::new(1.0, if focused { ACCENT } else { LINE }))
+            .stroke(Stroke::new(
+                if focused { 2.0 } else { 1.0 },
+                if focused { theme::FOCUS } else { LINE },
+            ))
             .corner_radius(CornerRadius::same(10))
             .inner_margin(Margin::symmetric(6, 6))
             .show(ui, |ui| {
@@ -2359,8 +2396,8 @@ fn render_chat_feed(
     }
     if let Some(err) = &cell.last_error {
         Frame::new()
-            .fill(Color32::from_rgba_unmultiplied(248, 81, 73, 26))
-            .stroke(Stroke::new(1.0, Color32::from_rgb(0x6b, 0x2a, 0x28)))
+            .fill(theme::DANGER_TINT)
+            .stroke(Stroke::new(1.0, theme::DANGER_BORDER))
             .corner_radius(CornerRadius::same(12))
             .inner_margin(Margin::symmetric(14, 10))
             .show(ui, |ui| {
@@ -2371,8 +2408,8 @@ fn render_chat_feed(
     }
     if let Some(notice) = &cell.notice {
         Frame::new()
-            .fill(Color32::from_rgba_unmultiplied(210, 153, 34, 24))
-            .stroke(Stroke::new(1.0, Color32::from_rgb(0x5a, 0x45, 0x18)))
+            .fill(theme::WARN_TINT)
+            .stroke(Stroke::new(1.0, theme::WARN_BORDER))
             .corner_radius(CornerRadius::same(12))
             .inner_margin(Margin::symmetric(14, 10))
             .show(ui, |ui| {
@@ -2577,7 +2614,7 @@ fn board_group_ui(
                     "pending" => {
                         ui.horizontal_wrapped(|ui| {
                             if ui
-                                .small_button("Взять")
+                                .small_btn_ui("Взять")
                                 .on_hover_text(format!(
                                     "Взять задачу выбранной ячейкой и запустить в комнате"
                                 ))
@@ -2601,7 +2638,7 @@ fn board_group_ui(
                                         }
                                     }
                                 });
-                            if ui.small_button("Удалить").clicked() {
+                            if small_btn(ui, "Удалить").clicked() {
                                 actions.push(BoardAction::Delete(task.id.clone()));
                             }
                         });
@@ -2609,14 +2646,14 @@ fn board_group_ui(
                     "in_progress" => {
                         ui.horizontal_wrapped(|ui| {
                             if ui
-                                .small_button("Завершить")
+                                .small_btn_ui("Завершить")
                                 .on_hover_text("Завершить вручную (без прогона) — результат «завершено владельцем»")
                                 .clicked()
                             {
                                 actions.push(BoardAction::Complete(task.id.clone()));
                             }
                             if ui
-                                .small_button("Вернуть")
+                                .small_btn_ui("Вернуть")
                                 .on_hover_text("Вернуть в «Ожидают» (прогон не состоялся)")
                                 .clicked()
                             {
@@ -2626,10 +2663,10 @@ fn board_group_ui(
                     }
                     "completed" => {
                         ui.horizontal_wrapped(|ui| {
-                            if ui.small_button("Переоткрыть").clicked() {
+                            if small_btn(ui, "Переоткрыть").clicked() {
                                 actions.push(BoardAction::Reopen(task.id.clone()));
                             }
-                            if ui.small_button("Удалить").clicked() {
+                            if small_btn(ui, "Удалить").clicked() {
                                 actions.push(BoardAction::Delete(task.id.clone()));
                             }
                         });
@@ -2650,6 +2687,24 @@ fn verdict_color(verdict: &str) -> Color32 {
     }
 }
 
+/// Компактная, но полноценная цель ≥32×32 (task-16): заменяет egui `small_button` (его высота <32).
+fn small_btn(ui: &mut egui::Ui, text: impl Into<egui::WidgetText>) -> egui::Response {
+    ui.add(
+        egui::Button::new(text).min_size(egui::vec2(theme::TARGET_MIN, theme::TARGET_MIN)),
+    )
+}
+
+/// То же для цепочек `ui\n .small_btn_ui("…").on_hover_text(…)`.
+trait UiBtnExt {
+    fn small_btn_ui(&mut self, text: impl Into<egui::WidgetText>) -> egui::Response;
+}
+
+impl UiBtnExt for egui::Ui {
+    fn small_btn_ui(&mut self, text: impl Into<egui::WidgetText>) -> egui::Response {
+        small_btn(self, text)
+    }
+}
+
 fn user_bubble(ui: &mut egui::Ui, row: &ChatRow, max_w: f32) {
     let text = row.display.as_deref().unwrap_or(&row.task);
     ui.with_layout(Layout::right_to_left(Align::TOP), |ui| {
@@ -2665,7 +2720,7 @@ fn user_bubble(ui: &mut egui::Ui, row: &ChatRow, max_w: f32) {
                     for label in &row.files {
                         ui.label(
                             RichText::new(format!("📎 {label}"))
-                                .color(Color32::from_rgb(0xd7, 0xe2, 0xff))
+                                .color(theme::ATTACH_TEXT)
                                 .size(11.0),
                         );
                     }
@@ -2678,9 +2733,9 @@ fn user_bubble(ui: &mut egui::Ui, row: &ChatRow, max_w: f32) {
 fn verdict_badge(ui: &mut egui::Ui, verdict: &str) {
     let trimmed = verdict.trim();
     let (bg, fg) = match trimmed {
-        "PASS" => (Color32::from_rgba_unmultiplied(63, 185, 80, 40), OK),
-        "FAIL" => (Color32::from_rgba_unmultiplied(248, 81, 73, 40), BAD),
-        _ => (Color32::from_rgba_unmultiplied(210, 153, 34, 40), WARN),
+        "PASS" => (theme::BADGE_SUCCESS_BG, OK),
+        "FAIL" => (theme::BADGE_DANGER_BG, BAD),
+        _ => (theme::BADGE_WARN_BG, WARN),
     };
     let label = if trimmed.is_empty() { "UNKNOWN" } else { trimmed };
     Frame::new()
@@ -2768,12 +2823,13 @@ fn setup_style(ctx: &egui::Context) {
     let mut visuals = egui::Visuals::dark();
     visuals.panel_fill = BG;
     visuals.window_fill = PANEL;
-    visuals.extreme_bg_color = Color32::from_rgb(0x0b, 0x0d, 0x11);
+    visuals.extreme_bg_color = theme::BG_DEEP;
     visuals.faint_bg_color = PANEL;
     visuals.override_text_color = Some(TEXT);
     visuals.hyperlink_color = ACCENT;
-    visuals.selection.bg_fill = Color32::from_rgba_unmultiplied(76, 141, 255, 90);
-    visuals.selection.stroke = Stroke::new(1.0, ACCENT);
+    visuals.selection.bg_fill = theme::ACCENT_SELECTION;
+    // focus-ring 2px (task-16): выделение/фокус — толще и #7AA2FF
+    visuals.selection.stroke = Stroke::new(2.0, theme::FOCUS);
     visuals.window_corner_radius = CornerRadius::same(12);
     visuals.widgets.noninteractive.bg_fill = PANEL;
     visuals.widgets.noninteractive.weak_bg_fill = PANEL;
@@ -2785,14 +2841,15 @@ fn setup_style(ctx: &egui::Context) {
     visuals.widgets.inactive.bg_stroke = Stroke::new(1.0, LINE);
     visuals.widgets.inactive.fg_stroke = Stroke::new(1.0, TEXT);
     visuals.widgets.inactive.corner_radius = CornerRadius::same(8);
-    visuals.widgets.hovered.bg_fill = Color32::from_rgb(0x26, 0x2e, 0x3d);
-    visuals.widgets.hovered.weak_bg_fill = Color32::from_rgb(0x26, 0x2e, 0x3d);
+    visuals.widgets.hovered.bg_fill = theme::S1_HOVER;
+    visuals.widgets.hovered.weak_bg_fill = theme::S1_HOVER;
     visuals.widgets.hovered.bg_stroke = Stroke::new(1.0, ACCENT);
     visuals.widgets.hovered.fg_stroke = Stroke::new(1.0, TEXT);
     visuals.widgets.hovered.corner_radius = CornerRadius::same(8);
-    visuals.widgets.active.bg_fill = Color32::from_rgb(0x2b, 0x3a, 0x57);
-    visuals.widgets.active.weak_bg_fill = Color32::from_rgb(0x2b, 0x3a, 0x57);
-    visuals.widgets.active.bg_stroke = Stroke::new(1.0, ACCENT);
+    visuals.widgets.active.bg_fill = theme::S1_ACTIVE;
+    visuals.widgets.active.weak_bg_fill = theme::S1_ACTIVE;
+    // egui 0.38: фокус виджета рисуется стилем active -> 2px #7AA2FF
+    visuals.widgets.active.bg_stroke = Stroke::new(2.0, theme::FOCUS);
     visuals.widgets.active.fg_stroke = Stroke::new(1.0, TEXT);
     visuals.widgets.active.corner_radius = CornerRadius::same(8);
     style.visuals = visuals;

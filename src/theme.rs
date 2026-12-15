@@ -22,6 +22,24 @@ pub const DANGER: Color32 = Color32::from_rgb(0xf8, 0x51, 0x49);
 pub const FOCUS: Color32 = Color32::from_rgb(0x7a, 0xa2, 0xff);
 pub const ON_ACCENT: Color32 = Color32::from_rgb(0xff, 0xff, 0xff);
 
+// Поверхности/тинты состояний (task-16 остаток: в app.rs больше нет hex-литералов).
+pub const BG_DEEP: Color32 = Color32::from_rgb(0x0b, 0x0d, 0x11);
+pub const S1_HOVER: Color32 = Color32::from_rgb(0x26, 0x2e, 0x3d);
+pub const S1_ACTIVE: Color32 = Color32::from_rgb(0x2b, 0x3a, 0x57);
+pub const ACCENT_SELECTION: Color32 = Color32::from_rgba_unmultiplied_const(91, 140, 255, 90);
+pub const DANGER_TINT: Color32 = Color32::from_rgba_unmultiplied_const(248, 81, 73, 26);
+pub const DANGER_BORDER: Color32 = Color32::from_rgb(0x6b, 0x2a, 0x28);
+pub const WARN_TINT: Color32 = Color32::from_rgba_unmultiplied_const(227, 179, 65, 26);
+pub const WARN_BORDER: Color32 = Color32::from_rgb(0x5a, 0x45, 0x18);
+pub const INFO_TINT: Color32 = Color32::from_rgba_unmultiplied_const(91, 140, 255, 26);
+pub const INFO_BORDER: Color32 = Color32::from_rgb(0x2a, 0x3f, 0x66);
+pub const SUCCESS_TINT: Color32 = Color32::from_rgba_unmultiplied_const(76, 194, 106, 22);
+pub const SUCCESS_BORDER: Color32 = Color32::from_rgb(0x2a, 0x4a, 0x30);
+pub const BADGE_SUCCESS_BG: Color32 = Color32::from_rgba_unmultiplied_const(76, 194, 106, 40);
+pub const BADGE_DANGER_BG: Color32 = Color32::from_rgba_unmultiplied_const(248, 81, 73, 40);
+pub const BADGE_WARN_BG: Color32 = Color32::from_rgba_unmultiplied_const(227, 179, 65, 40);
+pub const ATTACH_TEXT: Color32 = Color32::from_rgb(0xd7, 0xe2, 0xff);
+
 /// Геометрия (логические точки; DESIGN-SYSTEM.md §4–§7).
 pub const SIDEBAR_W: f32 = 280.0;
 pub const HEADER_H: f32 = 48.0;
