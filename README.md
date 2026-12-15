@@ -1,8 +1,8 @@
 # herness
 
 [![гейты](https://github.com/mak777uh/herness/actions/workflows/gates.yml/badge.svg)](https://github.com/mak777uh/herness/actions/workflows/gates.yml)
-[![release](https://img.shields.io/github/v/release/mak777uh/harness)](https://github.com/mak777uh/harness/releases)
-[![license](https://img.shields.io/github/license/mak777uh/harness)](https://github.com/mak777uh/harness/blob/main/LICENSE)
+[![release](https://img.shields.io/github/v/release/mak777uh/herness)](https://github.com/mak777uh/herness/releases)
+[![license](https://img.shields.io/github/license/mak777uh/herness)](https://github.com/mak777uh/herness/blob/main/LICENSE)
 
 Харнесс — не один репозиторий, а **сеть атомарных безопасных ячеек**. Ячейка — это изолированная
 комната с объявленными границами; отношения между ячейками **формально доказаны**, поэтому части
@@ -15,18 +15,43 @@
 > **EN.** Herness is an agent harness built as a network of atomic safe cells: an isolated room
 > (own Linux kernel + QEMU + Rust PID1), declared closures, a policy mediator proved in Lean,
 > and bridges that refuse to connect when law pools are incompatible. Every number in this
-> README is reproducible by a command shipped in the repo. Research, not a product.
+> README is reproducible by a command shipped in the repo. Research harness with a public
+> Windows bundle (rolling daily); not a supported commercial product.
 > This block is a translation of the pitch; the Russian text is authoritative.
 
 ## Статус
 
-- **Исследование, не продукт.** Релиз `v0.1.0` есть; выполненных внешних заданий нет —
-  ноль пользователей и ноль чужих прогонов. Чем это честно мерить — раздел «Честная оценка».
+- **Исследовательский харнесс + публичный Windows-бандл.** `v0.1.0` — архивный каркас без
+  ассетов; rolling [daily](https://github.com/mak777uh/herness/releases/tag/daily) содержит
+  runtime+UI, `install.ps1`, `herness-ui.exe`, `herness-cli.exe` и контрольные суммы; stable
+  `v0.2.x` выходит после зелёного CI. Внешних заданий пока нет — ноль чужих прогонов;
+  чем это честно мерить — раздел «Честная оценка».
 - Известные остатки: netns positive B (`C-0358`) — non-blocking шаг, не смешивается с блокирующим
   контуром; `guestfwd`/`restrict=on` на Windows канал не поднимает (`F-0084`).
 - Границы — `NOT-CLAIMED.md`; отброшенное — `docs/eliminations.md`; отказы — `lab/failures/`.
 - Как читать репозиторий — `AGENTS.md` (порядок чтения); где остановились — `docs/WHERE-I-STOPPED.md`.
 - Правила этой витрины и её обновления — `docs/README-POLICY.md`; прибор — `python bin/readme_check.py`.
+
+## Установка Windows / Релизы
+
+<!-- herness-install:begin -->
+**Где взять:** [releases](https://github.com/mak777uh/herness/releases) — stable `v0.2.x`
+(после зелёного CI) и rolling [daily](https://github.com/mak777uh/herness/releases/tag/daily)
+с полным Windows-бандлом: `herness-v0.2.x-windows-x64.zip` (~43 МБ, runtime+UI),
+`install.ps1`, `herness-ui.exe`, `herness-cli.exe`, `BUILD_INFO.txt`, `SHA256SUMS.txt`.
+Архив `v0.1.0` — только research-каркас, без исполняемых ассетов.
+
+**Требования:** Windows 10/11 x64; WSL2 с Ubuntu; QEMU (`C:\Program Files\qemu`);
+PowerShell 7 (`pwsh`); Python 3.13. **Ключи провайдера в архивы не входят** — мост читает
+ключ на хосте (`C:\111\env\`, ADR-0046); без ключа чат не заработает, а комната/гейты/приёмка
+работают. Установщик не перезаписывает существующий root/историю без явного обновления.
+
+**Установка:** распаковать архив в отдельный каталог, выполнить
+`powershell -ExecutionPolicy Bypass -File .\install.ps1`, проверить
+`herness-cli.exe --check --deep --root <root>` и запустить `herness-ui.exe`
+(warm-комната поднимается prestart-ом при готовности; `build_room.py --build` — после
+изменений tracked-файлов). Обновление — заменить файлы и перезапустить GUI/room_ui.
+<!-- herness-install:end -->
 
 ## Идея
 
