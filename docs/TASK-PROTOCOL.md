@@ -5,7 +5,7 @@
 **задача из общего списка закрывается только вердиктом с артефактом и границей.**
 
 Заимствовано у Morphogenesis (`AGENTS.md`, `PROTOCOL.md`, `AUTONOMY.md`,
-`docs/WORK-LOOPS.md`), но адаптировано к herness: здесь не только эксперименты,
+`WORK-LOOPS.md` (Morphogenesis)), но адаптировано к herness: здесь не только эксперименты,
 поэтому вердикт описывает приёмку, а не только научную гипотезу. Код:
 `core/task_protocol.py`; CLI: `bin/task_protocol.py`; доска: `lab/tasks/board.json`;
 тесты: `tests/test_contracts.py`.
@@ -81,7 +81,7 @@
 - **Нет автоматического запуска команд**: evidence проверяется структурно; CLI
   не исполняет команды и не хеширует файлы. Это следующий срез.
 - **Нет автоматического stuck-guard**: три одинаковых провала — сигнал из
-  `docs/WORK-LOOPS.md`/LESSONS; пока это дисциплина, а не код (T-103).
+  `WORK-LOOPS.md` (Morphogenesis)/LESSONS; пока это дисциплина, а не код (T-103).
 - **Нет codegen-карты/AGENT_STATE** здесь; это D-100/task-87 и следующий срез.
 - **Не доказывает истину**: PASS может быть ошибочным при плохом `acceptance` или
   слабом evidence; контракт ловит отсутствие отчёта/вердикта, а не подмену мира.
@@ -101,3 +101,4 @@ python bin/task_protocol.py finish lab/tasks/board.json T-102 --owner herness-de
 
 `finish` — единственный способ перевести задачу в `done`; `validate` — гейт перед
 коммитом/CI; `next` можно вызывать агенту в начале раунда.
+
