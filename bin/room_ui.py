@@ -188,7 +188,6 @@ def metrics_from_usage_payloads(payloads: list[str]) -> dict:
         "context_used_tokens": None,
         "context_used_pct": None,
         "context_window": None,
-        "wall_ms": None,
         "tokens_per_second": None,
         "speed_estimated": None,
         "model": None,
@@ -201,8 +200,6 @@ def metrics_from_usage_payloads(payloads: list[str]) -> dict:
               "cache_write_tokens": 0, "reasoning_tokens": 0}
     known = {"cache_read": False, "cache_write": False, "reasoning": False, "total": False}
     total_sum = 0
-    wall_sum = 0
-    wall_known = False
     context_used = None
     context_pct = None
     context_window = None
@@ -240,9 +237,6 @@ def metrics_from_usage_payloads(payloads: list[str]) -> dict:
             if usage.get("total_tokens") is not None:
                 known["total"] = True
                 total_sum += int(usage["total_tokens"])
-        if isinstance(metrics.get("wall_ms"), (int, float)) and not isinstance(metrics.get("wall_ms"), bool):
-            wall_sum += int(metrics["wall_ms"])
-            wall_known = True
         if metrics.get("context_used_tokens") is not None:
             context_used = int(metrics["context_used_tokens"])
         if metrics.get("context_used_pct") is not None:
@@ -284,12 +278,8 @@ def metrics_from_usage_payloads(payloads: list[str]) -> dict:
             cache_percent = round(rate * 100.0, 1)
         else:
             usage_out["cache_hit_rate"] = None
-    if wall_known and wall_sum > 0:
-        tps = totals["output_tokens"] / (wall_sum / 1000.0)
-        speed_estimated = True
-    else:
-        tps = last_speed
-        speed_estimated = last_speed_estimated
+    tps = last_speed
+    speed_estimated = last_speed_estimated
     return {
         "calls": calls,
         "usage": usage_out,
@@ -299,7 +289,6 @@ def metrics_from_usage_payloads(payloads: list[str]) -> dict:
         "context_used_tokens": context_used,
         "context_used_pct": context_pct,
         "context_window": context_window,
-        "wall_ms": wall_sum if wall_known else None,
         "tokens_per_second": round(tps, 1) if tps is not None else None,
         "speed_estimated": speed_estimated,
         "model": model,

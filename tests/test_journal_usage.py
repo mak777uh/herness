@@ -188,7 +188,9 @@ def main() -> int:
           and metrics.get("calls") == 1 and metrics.get("cached_tokens") == 80
           and metrics.get("cache_percent") == 80.0
           and metrics.get("context_used_pct") == 10.0
-          and metrics.get("wall_ms") == 1000 and metrics.get("model") == "qwen"
+          and metrics.get("tokens_per_second") == 20.0
+          and metrics.get("speed_estimated") is True
+          and metrics.get("model") == "qwen"
           and (metrics.get("usage") or {}).get("input_tokens") == 20
           and empty.get("usage") is None and empty.get("cached_tokens") is None
           and empty.get("cache_percent") is None and empty.get("calls") == 0,
