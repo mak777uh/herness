@@ -15,6 +15,7 @@ pub mod bridge;
 pub mod cells;
 pub mod live;
 pub mod metrics;
+pub mod human;
 pub mod room;
 pub mod schedule;
 pub mod stream;

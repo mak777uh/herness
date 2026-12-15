@@ -180,6 +180,8 @@ fn main() {
                 verdict: "PASS".to_string(),
                 seconds: 20.2,
                 at: "2026-12-15T11:00:00".to_string(),
+                user_message: None,
+                diagnostic: None,
             })
             .collect();
         let started = std::time::Instant::now();

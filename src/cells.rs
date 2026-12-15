@@ -35,6 +35,12 @@ pub struct ChatRow {
     pub seconds: f64,
     #[serde(default)]
     pub at: String,
+    /// Человеческий ответ от backend (`user-message.json`/done, D-68); raw остаётся в `answer`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub user_message: Option<String>,
+    /// Техническая диагностика прогона — показывается только в «Деталях», не в пузыре.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub diagnostic: Option<String>,
 }
 
 pub fn read_rows(path: &Path) -> Vec<ChatRow> {
@@ -855,6 +861,8 @@ mod tests {
             verdict: "PASS".to_string(),
             seconds: 20.2,
             at: "2026-12-15T11:00:00".to_string(),
+            user_message: None,
+            diagnostic: None,
         };
         append_row(&path, &row).expect("append");
         let mut file = fs::OpenOptions::new().append(true).open(&path).unwrap();

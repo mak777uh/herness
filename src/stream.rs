@@ -39,13 +39,30 @@ pub enum Phase {
 impl Phase {
     pub fn label(&self) -> &'static str {
         match self {
-            Phase::Waiting => "выполняется…",
+            Phase::Waiting => "думаю…",
             Phase::Thinking => "думает…",
             Phase::Tool => "инструмент",
             Phase::Writing => "пишет…",
             Phase::Done => "готово",
             Phase::Unknown => "выполняется…",
         }
+    }
+}
+
+/// D-67: мгновенная карточка сразу после постановки в очередь — ещё до stream.jsonl и до
+/// старта воркера; UI показывает её в том же кадре, что и отправку (≤0,5 с).
+pub fn pending_run() -> LiveRun {
+    LiveRun {
+        phase: Phase::Waiting,
+        ..LiveRun::default()
+    }
+}
+
+/// Воркер взял задачу: pending → «думает…» (если поток ещё не прислал свою фазу).
+/// Не перетирает уже пришедшие из stream.jsonl фазы (Tool/Writing/Done).
+pub fn worker_started(live: &mut LiveRun) {
+    if matches!(live.phase, Phase::Waiting | Phase::Unknown) {
+        live.phase = Phase::Thinking;
     }
 }
 
@@ -531,5 +548,24 @@ mod tests {
         );
         assert_eq!(live3.ttft_ms, Some(840));
         assert_eq!(live3.first_feedback_ms, Some(1200));
+    }
+
+    /// D-67: pending-карточка доступна сразу (до событий), воркер переводит в «думает…»,
+    /// но не перетирает уже полученную фазу потока.
+    #[test]
+    fn pending_card_is_immediate_and_worker_started_keeps_stream_phase() {
+        let pending = pending_run();
+        assert_eq!(pending.phase, Phase::Waiting);
+        assert_eq!(pending.phase.label(), "думаю…");
+        assert!(pending.text.is_empty());
+        assert!(!pending.done);
+        let mut live = pending.clone();
+        worker_started(&mut live);
+        assert_eq!(live.phase, Phase::Thinking);
+        assert_eq!(live.phase.label(), "думает…");
+        let mut writing = pending.clone();
+        writing.phase = Phase::Writing;
+        worker_started(&mut writing);
+        assert_eq!(writing.phase, Phase::Writing, "фаза потока не перетирается");
     }
 }

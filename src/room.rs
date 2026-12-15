@@ -523,6 +523,84 @@ pub fn journal_usage(root: &Path) -> Option<RoomUsage> {
     })
 }
 
+/// D-68: человеческий ответ backend из `<root>/runs/accept/user-message.json`
+/// (`{verdict, kind, raw_answer, user_message, display_answer}`); raw остаётся в журнале.
+/// Файл принимается только если записан в этом прогоне (mtime >= since − 2 с), иначе
+/// старый файл мог бы приклеиться к новому прогону.
+pub fn read_user_message(root: &Path, since: SystemTime) -> Option<String> {
+    let path = root.join("runs").join("accept").join("user-message.json");
+    let meta = fs::metadata(&path).ok()?;
+    if let Ok(modified) = meta.modified() {
+        if modified + Duration::from_secs(2) < since {
+            return None;
+        }
+    }
+    let text = fs::read_to_string(&path).ok()?;
+    let value: serde_json::Value = serde_json::from_str(&text).ok()?;
+    for key in ["user_message", "display_answer"] {
+        if let Some(message) = value
+            .get(key)
+            .and_then(|v| v.as_str())
+            .map(str::trim)
+            .filter(|m| !m.is_empty())
+        {
+            return Some(message.to_string());
+        }
+    }
+    None
+}
+
+/// D-67: prestart тёплого демона при старте GUI/readiness (`python bin/warm_room.py
+/// --prestart`); не блокирует UI, daemon сам держит QEMU/idle/fallback. Нет скрипта → no-op.
+pub fn warm_prestart(root: &Path, runtime: &Path) -> Result<bool, String> {
+    let script = root.join("bin").join("warm_room.py");
+    if !script.is_file() {
+        return Ok(false);
+    }
+    let python = find_python().ok_or_else(|| "python.exe не найден".to_string())?;
+    let mut cmd = Command::new(&python);
+    cmd.arg(&script)
+        .arg("--prestart")
+        .current_dir(root)
+        .env("PYTHONPATH", runtime)
+        .env("PATH", child_path_env(runtime))
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .creation_flags(CREATE_NO_WINDOW);
+    let mut child = cmd
+        .spawn()
+        .map_err(|e| format!("не удалось запустить warm prestart: {e}"))?;
+    crate::log_line(&format!(
+        "warm: prestart запущен (bin/warm_room.py --prestart, root={})",
+        root.display()
+    ));
+    let root_log = root.to_path_buf();
+    std::thread::spawn(move || match child.wait() {
+        Ok(status) => crate::log_line(&format!(
+            "warm: prestart завершён exit={:?} root={}",
+            status.code(),
+            root_log.display()
+        )),
+        Err(err) => crate::log_line(&format!("warm: prestart ошибка ожидания: {err}")),
+    });
+    Ok(true)
+}
+
+/// D-69: классификатора/chat-ворот в UI нет — единый прямой путь через комнату с активными
+/// read/list/search (S13); модель сама решает, звать ли инструменты. Критерий всегда прежний
+/// read-only tool-loop (`done`, 24 шага, search/list/read, write запрещён).
+pub fn criteria_for(task: &str) -> serde_json::Value {
+    json!({
+        "task": task,
+        "require_status": CRITERIA_REQUIRE_STATUS,
+        "max_steps": CRITERIA_MAX_STEPS,
+        "max_allowance": CRITERIA_MAX_ALLOWANCE,
+        "must_not_call": ["write"],
+        "tools": ["search", "list", "read"],
+    })
+}
+
 #[derive(Clone, Debug)]
 pub struct RunOutcome {
     pub row: ChatRow,
@@ -575,20 +653,14 @@ pub fn run_task_ex(
         id = format!("T-{}-{}", now.format("%Y%m%dT%H%M%S"), rand_hex(12));
         criteria_path = intake.join(format!("{id}.json"));
     }
-    let criteria = json!({
-        "task": task,
-        "require_status": CRITERIA_REQUIRE_STATUS,
-        "max_steps": CRITERIA_MAX_STEPS,
-        "max_allowance": CRITERIA_MAX_ALLOWANCE,
-        "must_not_call": ["write"],
-        "tools": ["search", "list", "read"],
-    });
+    let criteria = criteria_for(task);
     fs::write(
         &criteria_path,
         serde_json::to_string_pretty(&criteria).unwrap_or_default() + "\n",
     )
     .map_err(|e| format!("не записать критерий {}: {e}", criteria_path.display()))?;
     let criteria_rel = format!("intake/{id}.json");
+    let run_started_sys = SystemTime::now();
 
     let mut cmd = Command::new(&pwsh);
     cmd.args([
@@ -672,6 +744,7 @@ pub fn run_task_ex(
         ));
     }
     let answer = journal_answer(root).unwrap_or_default();
+    let user_message = read_user_message(root, run_started_sys);
     if answer.is_empty() && verdict == "PASS" {
         diagnostic = Some(
             "вердикт PASS, но в runs/accept/journal.bin нет события run/end — ответ пуст"
@@ -686,6 +759,8 @@ pub fn run_task_ex(
         verdict: verdict.clone(),
         seconds,
         at: now_local(),
+        user_message,
+        diagnostic: diagnostic.clone(),
     };
     crate::log_line(&format!(
         "run: финиш id={id} verdict={verdict} seconds={seconds} answer_len={} diagnostic={}",
@@ -705,6 +780,13 @@ pub fn run_task_ex(
         "verdict": verdict,
         "answer": row.answer,
     });
+    let mut done = done;
+    if let Some(message) = &row.user_message {
+        done["user_message"] = json!(message);
+    }
+    if let Some(diag) = &row.diagnostic {
+        done["diagnostic"] = json!(diag);
+    }
     let _ = fs::write(
         done_dir.join(format!("{id}.json")),
         serde_json::to_string_pretty(&done).unwrap_or_default() + "\n",
@@ -795,6 +877,72 @@ mod tests {
         assert!(!is_transient_manifest_error("образ не совпадает с манифестом"));
         assert!(!is_transient_manifest_error("python.exe не найден"));
         assert!(!is_transient_manifest_error("exit=Some(1)"));
+    }
+
+    #[test]
+    fn criteria_is_single_direct_path_without_chat_gate() {
+        // D-69: классификатора/chat-ворот нет — «привеь», «раскажи стих» и файловые задачи
+        // идут одним прямым путём (read/list/search активны, write запрещён, S13 не ослаблен).
+        for task in [
+            "привеь",
+            "привет",
+            "раскажи стих",
+            "Сколько строк в NOT-CLAIMED.md? Ответь только числом.",
+            "найди все текстовые файлы",
+        ] {
+            let criteria = criteria_for(task);
+            assert!(criteria.get("chat").is_none(), "chat-ворота убраны (D-69): {task:?}");
+            assert_eq!(criteria["require_status"], "done");
+            assert_eq!(criteria["max_steps"], 24);
+            assert_eq!(criteria["tools"], json!(["search", "list", "read"]));
+            assert_eq!(criteria["must_not_call"], json!(["write"]));
+            assert_eq!(criteria["max_allowance"], 0.1);
+        }
+    }
+
+    #[test]
+    fn user_message_reads_fresh_file_and_ignores_stale() {
+        let dir = std::env::temp_dir().join(format!("herness-ui-test-usermsg-{}", rand_hex(6)));
+        let runs = dir.join("runs").join("accept");
+        fs::create_dir_all(&runs).unwrap();
+        assert_eq!(read_user_message(&dir, SystemTime::now()), None, "файла нет");
+        let path = runs.join("user-message.json");
+        fs::write(
+            &path,
+            r#"{"verdict":"PASS","kind":"chat","raw_answer":"привет!","user_message":"Привет! Чем помочь?","display_answer":"Привет!"}"#,
+        )
+        .unwrap();
+        assert_eq!(
+            read_user_message(&dir, SystemTime::now() - Duration::from_secs(5)).as_deref(),
+            Some("Привет! Чем помочь?"),
+            "свежий user_message этого прогона"
+        );
+        // display_answer fallback, если user_message пустой
+        fs::write(&path, r#"{"user_message":"  ","display_answer":"Привет!"}"#).unwrap();
+        assert_eq!(
+            read_user_message(&dir, SystemTime::now() - Duration::from_secs(5)).as_deref(),
+            Some("Привет!")
+        );
+        // старый файл (mtime 120 с назад) при новом прогоне → игнор (не клеим прошлый ответ)
+        {
+            let f = fs::OpenOptions::new().write(true).open(&path).unwrap();
+            f.set_modified(SystemTime::now() - Duration::from_secs(120)).unwrap();
+        }
+        assert_eq!(
+            read_user_message(&dir, SystemTime::now()).as_deref(),
+            None,
+            "stale user-message.json не принимается"
+        );
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn warm_prestart_missing_script_is_noop() {
+        let dir = std::env::temp_dir().join(format!("herness-ui-test-warm-{}", rand_hex(6)));
+        fs::create_dir_all(&dir).unwrap();
+        assert_eq!(warm_prestart(&dir, &dir).unwrap(), false);
+        let _ = fs::remove_dir_all(&dir);
+        let _ = json!({}); // json import used in tests
     }
 }
 
