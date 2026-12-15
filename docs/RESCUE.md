@@ -10,7 +10,7 @@ LKG, watchdog, owner break-glass и rescue-агент ещё не реализо
 
 | Команда | Что делает |
 |---|---|
-| `status` | root/образ/ядро/манифест, pending intake, последний stream-событие, наличие lock, LKG-каталоги |
+| `status` | root/образ/ядро/манифест, pending intake, последний stream-событие, наличие lock, LKG-каталоги; с `--ui-home` — метаданные UI `state.json`/`state.json.lkg` (без чтения содержимого) |
 | `logs` | хвосты известных логов с редактированием секретов |
 | `last-error` | последние строки с error/fail/unknown/exception |
 | `export-diagnostics --out FILE` | диагностический JSON в явно указанный файл; root не меняется |
@@ -25,6 +25,7 @@ LKG, watchdog, owner break-glass и rescue-агент ещё не реализо
 
 ```bash
 python bin/rescue.py status --root C:\111\herness
+python bin/rescue.py status --root C:\111\herness --ui-home C:\Users\Admin\AppData\Local\herness-ui
 python bin/rescue.py logs --tail 40
 python bin/rescue.py export-diagnostics --out C:\111\herness-lab\rescue-diag.json
 python bin/rescue.py rollback --root C:\111\herness   # REFUSED, rc=2, root не изменён

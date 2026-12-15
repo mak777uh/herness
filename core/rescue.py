@@ -105,7 +105,19 @@ def _lkg(root: Path) -> list[dict]:
     return found
 
 
-def rescue_status(root: str | Path) -> dict:
+def _ui_state_info(ui_home: str | Path | None) -> dict | None:
+    """Метаданные UI state/LKG без чтения содержимого (никаких секретов/чатов)."""
+    if ui_home is None:
+        return None
+    base = Path(ui_home)
+    data = base / "data" if (base / "data").is_dir() else base
+    state = _file_info(data, "state.json")
+    lkg = _file_info(data, "state.json.lkg")
+    return {"home": str(base), "data": str(data), "state": state, "lkg": lkg,
+            "lkg_available": bool(lkg.get("exists"))}
+
+
+def rescue_status(root: str | Path, ui_home: str | Path | None = None) -> dict:
     """Read-only снимок; не запускает комнату/агента и не пишет в root."""
     base = Path(root)
     return {
@@ -122,6 +134,7 @@ def rescue_status(root: str | Path) -> dict:
         "lock_present": (base / "lock").exists(),
         "history": _file_info(base, "intake/history.jsonl"),
         "lkg": _lkg(base),
+        "ui_state": _ui_state_info(ui_home),
         "read_only": True,
         "limits": [
             "rescue MVP: только чтение/диагностика",
@@ -168,12 +181,12 @@ def rescue_list_lkg(root: str | Path) -> list[dict]:
     return _lkg(Path(root))
 
 
-def rescue_export(root: str | Path, out: str | Path) -> Path:
+def rescue_export(root: str | Path, out: str | Path, ui_home: str | Path | None = None) -> Path:
     """Записать диагностический JSON в явно указанный файл; root не меняется."""
     base = Path(root)
     target = Path(out)
     payload = {
-        "status": rescue_status(base),
+        "status": rescue_status(base, ui_home=ui_home),
         "logs": rescue_logs(base, tail=80),
         "last_errors": rescue_last_error(base),
         "schema": RESCUE_SCHEMA,

@@ -1,0 +1,36 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "python tests/test_contracts.py",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "python bin/rescue.py status --root C:\\111\\herness --ui-home C:\\Users\\Admin\\AppData\\Local\\herness-ui",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "core/rescue.py",
+      "sha256": "180952b15258955ed31a82f132287615aba822c243be536996801067ad00bc7d"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/rescue.py",
+      "sha256": "e792894de16fdadef62395e98358521ed93152571cda54bd6a42c607d72a18cd"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_contracts.py",
+      "sha256": "ab821a00bbf07dd41f3318697417cb0b79a3fd29bb07183f925a8efe089edd91"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/RESCUE.md",
+      "sha256": "7235e0daca03210e1978115b0358a65793b1af40833b2cbe666b940e523ae173"
+    }
+  ],
+  "limitations": "T-107: rescue status/export показывает только метаданные UI state/LKG (exists/size/mtime), не читает содержимое и не восстанавливает; LKG UI появляется только после save (на активном доме сейчас state.json без state.json.lkg). Это диагностика, не owner-gated restore; полный task-59 (owner-auth/LKG root/safe mode/watchdog/rescue-агент) не закрыт. Read-only root/история/intake не менялись."
+}

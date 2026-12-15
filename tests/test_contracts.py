@@ -592,6 +592,10 @@ def _():
         pending = root / "intake" / "T-old.json"
         pending.write_text('{"task":"шалом"}', encoding="utf-8")
         (root / "intake" / "history.jsonl").write_text('{"task":"x"}\n', encoding="utf-8")
+        ui_home = base / "ui-home"
+        ui_home.mkdir()
+        (ui_home / "state.json").write_text('{"cells":[]}', encoding="utf-8")
+        (ui_home / "state.json.lkg").write_text('{"cells":[{"id":"main"}]}', encoding="utf-8")
         secret_log = (
             "sk-REALSECRET12345\nBearer abc.def.ghi\napi_key=supersecret\n"
             "token=anothersecret\nERROR: provider failed\n"
@@ -601,12 +605,15 @@ def _():
             '{"type":"done","verdict":"FAIL","seconds":1.2}\n', encoding="utf-8")
         before = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
 
-        status = rescue_status(root)
+        status = rescue_status(root, ui_home=ui_home)
         assert status["read_only"] is True
         assert status["pending_intake"] == ["T-old.json"]
         assert status["stream_last"]["verdict"] == "FAIL"
         assert status["image"]["exists"] and status["kernel"]["exists"]
         assert status["lkg"] == []
+        assert status["ui_state"]["lkg_available"] is True
+        assert status["ui_state"]["state"]["exists"] is True
+        assert "cells" not in json.dumps(status["ui_state"]), "содержимое state не читается/не выводится"
         logs = rescue_logs(root, tail=20)
         text = "\n".join(line for item in logs for line in item["lines"])
         assert "[REDACTED]" in text
@@ -616,7 +623,7 @@ def _():
         assert any("ERROR" in hit["text"] for hit in errors)
         assert all("supersecret" not in hit["text"] for hit in errors)
         out = base / "diag.json"
-        rescue_export(root, out)
+        rescue_export(root, out, ui_home=ui_home)
         payload = out.read_text(encoding="utf-8")
         assert "read_only_root" in payload and "REALSECRET12345" not in payload
         after = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}

@@ -26,6 +26,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="herness rescue — read-only diagnostics (task-59 slice)")
     parser.add_argument("command", choices=READ_ONLY_COMMANDS + DESTRUCTIVE_COMMANDS)
     parser.add_argument("--root", default=str(ROOT), help="корень herness (read-only)")
+    parser.add_argument("--ui-home", help="дом UI (например %LOCALAPPDATA%\\herness-ui) для проверки state/LKG")
     parser.add_argument("--tail", type=int, default=40)
     parser.add_argument("--file", help="один из известных rescue-логов")
     parser.add_argument("--out", help="куда записать export-diagnostics (обязателен для экспорта)")
@@ -35,7 +36,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.command in DESTRUCTIVE_COMMANDS:
             rescue_destructive(args.command, args.root)
         if args.command == "status":
-            data = rescue_status(args.root)
+            data = rescue_status(args.root, ui_home=args.ui_home)
             if args.json:
                 print(json.dumps(data, ensure_ascii=False, indent=2))
             else:
@@ -44,6 +45,10 @@ def main(argv: list[str] | None = None) -> int:
                       f"ядро: {'есть' if data['kernel'].get('exists') else 'нет'}")
                 print(f"pending intake: {len(data['pending_intake'])}; lock: {data['lock_present']}; "
                       f"LKG: {len(data['lkg'])}")
+                ui_state = data.get("ui_state")
+                if ui_state:
+                    print(f"UI state: {'есть' if ui_state['state'].get('exists') else 'нет'}; "
+                          f"UI LKG: {'есть' if ui_state['lkg_available'] else 'нет'}")
                 print(f"stream: {data['stream_last']}")
                 for limit in data["limits"]:
                     print(f"- {limit}")
@@ -58,7 +63,7 @@ def main(argv: list[str] | None = None) -> int:
             if not args.out:
                 print("FAIL: для export-diagnostics нужен --out <файл>", file=sys.stderr)
                 return 2
-            target = rescue_export(args.root, args.out)
+            target = rescue_export(args.root, args.out, ui_home=args.ui_home)
             print(f"диагностика записана: {target}; root не изменён")
         elif args.command == "list-lkg":
             items = rescue_list_lkg(args.root)

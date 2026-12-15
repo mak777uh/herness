@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-15T23:36:57Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-15T23:43:37Z`.
 
 ## Сводка
-- всего задач: 59
-- open: 0; active: 0; blocked: 53; done: 6
+- всего задач: 60
+- open: 0; active: 0; blocked: 53; done: 7
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -131,6 +131,7 @@
 
 ## Закрытые (последние)
 
+- `T-107` — PASS · 2026-12-15T23:43:37Z — D-83: rescue status видит UI state/LKG (read-only) — состояние и fallback-файл без секретов
 - `T-106` — PASS · 2026-12-15T23:36:57Z — D-83/task-59 slice: LKG-фолбэк UI state (state.json.lkg) при повреждении state
 - `T-105` — PASS · 2026-12-15T23:17:16Z — D-83/task-59 slice: read-only rescue CLI — status/logs/export-diagnostics/list-lkg; destructive owner-gated stubs
 - `T-104` — PASS · 2026-12-15T23:01:23Z — D-101/D-100: автономный исполнитель task-цикла — next→claim→attempt→stuck/finish; видимость как у Morphogenesis
