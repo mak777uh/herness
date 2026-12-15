@@ -1,0 +1,18 @@
+S13-ACTIVATE-READ-R1 — RED (E-0175, D-42)
+baseline: git archive f12948925cd3343fbee7a98e3f28c54992e216b8 (до кода среза)
+прогон: baseline + только изменённые suite среза (новые ожидания D-42); Python Python 3.14.4
+
+== test_registry_state.py: rc=1; FAIL=21; traceback=False; последняя строка: провалов: 21
+   [FAIL] read: quarantined, ждали active (owner-admitted read-only)
+   [FAIL] list: quarantined, ждали active (owner-admitted read-only)
+   [FAIL] search: rejected, ждали active (owner-admitted read-only)
+== test_new_tool.py: rc=1; FAIL=2; traceback=False; последняя строка: [FAIL] вывод вне lab/candidates: /tmp/s13-baseline/lab/tools
+   [FAIL] registry.active = owner-admitted read-only (D-42); head-кандидат не активен
+   [FAIL] вывод вне lab/candidates: /tmp/s13-baseline/lab/tools
+== test_registry_card_list.py: rc=1; FAIL=1; traceback=False; последняя строка: проверок: 10; провалов: 1
+   [FAIL] list после card-события: state=quarantined, active=[], history=['unreviewed', 'quarantined', 'quarantined', 'quarantined', 'quarantined']
+== test_head_cards.py: rc=1; FAIL=1; traceback=False; последняя строка: проверок: 17, провалов: 1
+   [FAIL] canonical — единственная tool-card-v1 head: ['lab/tools/cards/head.json']; v1-карточки: ['head.json', 'list.json']
+
+ИТОГ: suites=4; rc!=0 у всех: True; суммарно FAIL=25; traceback=0
+Ожидание prereg: RED 0/N rc=1 без traceback (на baseline нет v0-кода read-only admitted, нет карточек read/search, active=[]).

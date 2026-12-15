@@ -73,7 +73,8 @@ def main() -> int:
     policy = (ROOT / "lab" / "tools" / "policy.json").read_text(encoding="utf-8")
     check("head_cand_" not in policy, "активная policy не содержит кандидатов")
     state = json.loads((ROOT / "lab" / "tools" / "registry.state.json").read_text(encoding="utf-8"))
-    check(state.get("active") == [], "registry.active пуст: кандидаты не активированы")
+    check(state.get("active") == ["list", "read", "search"],
+          "registry.active = owner-admitted read-only (D-42); head-кандидат не активен")
 
     outside = ROOT / "lab" / "tools"
     code = new_tool.main(["--all", str(ROOT / "lab" / "pilot" / "specs"), "--out", str(outside)])

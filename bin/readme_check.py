@@ -38,7 +38,8 @@ SNAPSHOT = re.compile(r"снимок|было|стало|историческ|\d
 METRIC = re.compile(r"гейт|проб|утверждени|теорем|покрыти|инструмент|тест|задач", re.I)
 SCRIPT = re.compile(r"^\s*(?:python|python3|pwsh|node|bash|sh)\s+([^\s#]+)")
 REPO_PATH = re.compile(r"^(?:bin|core-rs|plugin|tests|proofs|lab|accept)/")
-TOOL_STATES = {"candidate": "кандидат", "quarantined": "карантин", "rejected": "отклонён"}
+TOOL_STATES = {"active": "активен", "candidate": "кандидат",
+               "quarantined": "карантин", "rejected": "отклонён"}
 
 
 def load_module(root: Path, rel: str):
@@ -209,7 +210,7 @@ def check_tool_states(root: Path, text: str) -> list[str]:
     Таблицы «Инструменты и их замыкания» нет (мини-деревья негативных проверок) —
     skip: правило судит только витрину с таблицей. Таблица есть → колонка
     «состояние» обязательна, каждая строка сверяется с lab/tools/registry.state.json
-    (словарь candidate/quarantined/rejected; инструмента нет в state — «нет записи»,
+    (словарь active/candidate/quarantined/rejected; инструмента нет в state — «нет записи»,
     честное отсутствие ≠ карантин), полнота — против lab/tools/policy.json (каждый
     объявленный инструмент в таблице). Подмена состояния, отсутствие колонки,
     отсутствие state/policy-файла — проблемы, не молчание (fail-closed).

@@ -46,6 +46,9 @@ EVENT_TYPES = (
     "expired",
 )
 LEGACY = ("search", "list", "read", "write", "seal", "netprobe")
+# D-42 (15.12.2026): owner-admitted read-only legacy допускаются до active;
+# write/seal/netprobe и shell остаются вне v0 (D-27) и карантинятся.
+READ_ONLY_LEGACY = ("read", "list", "search")
 SAFE_INT = 2**53 - 1
 DIGEST_RE = __import__("re").compile(r"^sha256:[0-9a-f]{64}$")
 
@@ -394,7 +397,8 @@ def derive(
         elif kind == "candidate":
             state = "candidate"
         elif kind == "admitted":
-            state = "active" if _activation_problem(event) is None else "admitted_inactive"
+            readable = tool_id not in LEGACY or tool_id in READ_ONLY_LEGACY
+            state = "active" if (readable and _activation_problem(event) is None) else "admitted_inactive"
         elif kind == "revoked":
             state = "revoked"
         elif kind == "expired":
@@ -488,13 +492,23 @@ def check_files() -> list[str]:
         record = state["tools"].get(tool)
         if record is None:
             problems.append(f"{tool}: нет состояния в производном реестре")
+        elif tool in READ_ONLY_LEGACY:
+            if record["state"] not in ("quarantined", "rejected", "active"):
+                problems.append(
+                    f"{tool}: {record['state']}, ждали quarantined/rejected/active"
+                )
         elif record["state"] not in ("quarantined", "rejected"):
-            problems.append(f"{tool}: {record['state']}, ждали quarantined/rejected")
+            problems.append(
+                f"{tool}: {record['state']}, ждали quarantined/rejected (D-27: только read-only legacy)"
+            )
     head = state["tools"].get("head")
     if head is not None and head["state"] == "active":
         problems.append("head: active без owner-подписи")
-    if state["active"]:
-        problems.append(f"active не пуст: {state['active']} — нужен owner admission")
+    unexpected_active = [tool for tool in state["active"] if tool not in READ_ONLY_LEGACY]
+    if unexpected_active:
+        problems.append(
+            f"active содержит недопустимые вне v0 (owner-gated, только read-only legacy): {unexpected_active}"
+        )
     try:
         actual = STATE.read_bytes()
     except OSError:
@@ -547,13 +561,20 @@ def authorize_state(state: dict[str, Any], tool: str) -> tuple[bool, str]:
         return True, "net: отдельный bridge path вне реестра"
     record = (state.get("tools") or {}).get(tool)
     if record is None:
-        return False, f"S13_TOOL_INACTIVE: {tool} отсутствует в реестре"
-    # Legacy-инструменты вне v0 даже если событие ошибочно/злонамеренно говорит
-    # active: их допуск требует отдельного решения, а не строки в state.
-    if tool in LEGACY:
-        return False, f"S13_TOOL_INACTIVE: {tool} — legacy вне v0 (состояние {record['state']})"
+        return False, (f"S13_TOOL_INACTIVE: {tool} отсутствует в реестре; "
+                       "причина: нет состояния инструмента; нужен owner-подписанный "
+                       "admitted (test_only=false), включается владельцем")
+    # D-42: read-only legacy (read/list/search) допускаются только при
+    # owner-admitted active; write/seal/netprobe и остальные LEGACY — вне v0.
+    if tool in LEGACY and tool not in READ_ONLY_LEGACY:
+        return False, (f"S13_TOOL_INACTIVE: {tool} — legacy вне v0 (состояние {record['state']}); "
+                       "причина: D-27/D-42 активируются только owner-admitted read-only legacy "
+                       "(read/list/search); включить может владелец owner-подписанным admitted "
+                       "(test_only=false); альтернативы: read/list/search")
     if record["state"] != "active":
-        return False, f"S13_TOOL_INACTIVE: {tool} в состоянии {record['state']}"
+        return False, (f"S13_TOOL_INACTIVE: {tool} в состоянии {record['state']}; "
+                       "причина: нет действующего owner-подписанного admitted (test_only=false); "
+                       "включить может владелец owner-церемонией; альтернативы: read/list/search")
     return True, tool
 
 
@@ -583,7 +604,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"[FAIL] {problem}")
         if problems:
             return 1
-        print("[ok] реестр: снимок заморожен, цепочка событий цела, active производный и пуст")
+        state = computed_state()
+        active = state.get("active") if isinstance(state, dict) else []
+        shown = ", ".join(active) if active else "пуст"
+        print(f"[ok] реестр: снимок заморожен, цепочка событий цела, active производный: {shown}")
         return 0
     parser.print_help()
     return 2

@@ -510,13 +510,25 @@ def revoke_command(args: argparse.Namespace) -> int:
 
 
 def keygen_command(args: argparse.Namespace) -> int:
-    if not args.test_only:
-        raise refuse("агент создаёт только эфемерные test-only ключи; owner-церемония — вне агента")
-    _key_path, anchor_path, fingerprint = create_test_key(Path(args.dir))
-    print(f"anchor: {anchor_path}")
-    print(f"fingerprint: {fingerprint}")
-    print("test_only: true")
-    return 0
+    if args.test_only and args.owner:
+        raise refuse("keygen: --test-only и --owner несовместимы")
+    if args.owner:
+        # D-42 (15.12.2026): owner-церемония делегирована агенту владельцем.
+        # Ключ создаётся только ВНЕ репозитория; seed не печатается; test_only=false.
+        _key_path, anchor_path, fingerprint = create_ephemeral_key(
+            Path(args.dir), test_only=False, name="owner"
+        )
+        print(f"anchor: {anchor_path}")
+        print(f"fingerprint: {fingerprint}")
+        print("test_only: false")
+        return 0
+    if args.test_only:
+        _key_path, anchor_path, fingerprint = create_test_key(Path(args.dir))
+        print(f"anchor: {anchor_path}")
+        print(f"fingerprint: {fingerprint}")
+        print("test_only: true")
+        return 0
+    raise refuse("keygen: нужен --test-only (песочный) или --owner (owner-ключ вне репо, D-42)")
 
 
 def _expect_refusal(label: str, callable_, needle: str | None = None) -> None:
@@ -550,6 +562,15 @@ def self_test() -> int:
             lambda: create_test_key(ROOT / "core-rs" / "never-test-key"),
         )
         checks += 1
+        owner_dir = directory / "owner-key"
+        _owner_key, owner_anchor, owner_fp = create_ephemeral_key(owner_dir, test_only=False, name="owner")
+        owner_doc = json.loads(owner_anchor.read_text(encoding="utf-8"))
+        assert owner_doc.get("test_only") is False and len(owner_fp) == 71
+        _expect_refusal(
+            "owner key inside repo",
+            lambda: create_ephemeral_key(ROOT / "core-rs" / "never-owner", test_only=False, name="owner"),
+        )
+        checks += 2
 
         key = load_private_key(key_path)
         anchor_bytes = anchor_path.read_bytes()
@@ -819,9 +840,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="admission v0: manifest/sign/verify/revoke")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    keygen = sub.add_parser("keygen", help="создать эфемерный test-only ключ вне репозитория")
+    keygen = sub.add_parser("keygen", help="создать ключ вне репозитория: --test-only или --owner (D-42)")
     keygen.add_argument("--dir", required=True)
-    keygen.add_argument("--test-only", action="store_true", required=True)
+    keygen.add_argument("--test-only", action="store_true")
+    keygen.add_argument("--owner", action="store_true", help="owner-ключ (только вне репо, test_only=false)")
     keygen.set_defaults(func=keygen_command)
 
     manifest = sub.add_parser("manifest", help="собрать манифест из точных файлов")

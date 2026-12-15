@@ -195,10 +195,12 @@ def main() -> int:
         and events[9][1]["body"].get("admission") is None
         and events[9][1]["body"].get("card") == "lab/tools/cards/head.json"
         and all(event[1].get("tool_id") != "head" for event in events[10:])
-        and state["active"] == [] and state["tools"]["head"]["seq"] == 9
+        and state["active"] == ["list", "read", "search"]
+        and state["tools"]["head"]["seq"] == 9
         and state["tools"]["head"]["card"] == "lab/tools/cards/head.json"
         and rs.check_files() == [],
-        "registry: seq=0..8 неизменны, seq=9 canonical candidate, later events не меняют head, active=[]",
+        "registry: seq=0..8 неизменны, seq=9 canonical candidate, later events не меняют head, "
+        "active = owner-admitted read-only (D-42)",
     )
 
     # 11. V1/V6 proof-binding corpus и exact LF bytes proof artifact.

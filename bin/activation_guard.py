@@ -12,7 +12,9 @@ enforced_construction / declarative. Этот прибор — её механи
      (tool_classifications для head и list против classification и
      list_card.classification); дрейф любой печати — RED;
   3. каждый инструмент в active реестра обязан быть покрыт запечатанной
-     матрицей (E-0099: head и list);
+     матрицей (E-0099: head и list), КРОМЕ owner-admitted read-only legacy
+     read/list/search (D-42: их активация — owner-подпись, а не карточка
+     матрицы);
   4. activation-поверхности (registry.state.json: reason активных инструментов;
      registry.events.jsonl: события active и production admission c
      test_only=false) сканируются на декларативный токен СВОЕГО инструмента +
@@ -48,6 +50,9 @@ if str(ROOT) not in sys.path:
 
 REPORT = ROOT / "research" / "outputs" / "activation-guard.txt"
 
+# D-42 (15.12.2026): owner-admitted read-only legacy активны вне матрицы enforcement:
+# матрица классифицирует карточки head/list, legacy активируются owner-подписью.
+LEGACY_READ_ONLY = ("read", "list", "search")
 SEALED = {
     # Плоские поля — классификация head (совместимость с E-0096); сверяются
     # с tool_classifications["head"] при каждом прогоне.
@@ -233,6 +238,8 @@ def audit(root: Path) -> tuple[list[str], dict]:
             active = []
         facts["active"] = list(active)
         for tool_id in active:
+            if tool_id in LEGACY_READ_ONLY:
+                continue  # D-42: owner-admitted read-only legacy, вне матрицы
             if tool_id not in SEALED["covered_tools"]:
                 problems.append(
                     f"активный инструмент без матрицы enforcement: {tool_id}")
@@ -326,6 +333,8 @@ def render(source: Path, facts: dict, problems: list[str]) -> str:
                  + ", ".join(SEALED["honest_markers"][:3])
                  + " — не краснит")
     lines.append("покрыты матрицей: " + ", ".join(SEALED["covered_tools"]))
+    lines.append("owner-admitted read-only legacy (D-42, вне матрицы): "
+                 + ", ".join(LEGACY_READ_ONLY))
     lines.append("")
     lines.append("guard не активирует инструменты и не выдаёт K9_proven: "
                  "он блокирует утверждения; active остаётся решением владельца")

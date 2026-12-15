@@ -156,13 +156,14 @@ def main() -> int:
         orig_events = events_path(base).read_bytes()
         orig_card = card_path(base).read_bytes()
 
-        with step("чистый прогон: rc=0, проблем 0, активных 0, матрица зелёная"):
+        with step("чистый прогон: rc=0, проблем 0, активных 3 read-only legacy (D-42), матрица зелёная"):
             rc, report = tool.run_audit(base)
             check(
                 rc == 0 and "проблем: 0" in report
-                and "активных: 0" in report and "матрица: зелёная" in report,
+                and "активных: 3 (list, read, search)" in report
+                and "матрица: зелёная" in report,
                 f"чистый guard rc={rc}, активных "
-                f"{'0' if 'активных: 0' in report else 'не 0'}, матрица "
+                f"{'3' if 'активных: 3 (list, read, search)' in report else 'не 3'}, матрица "
                 f"{'зелёная' if 'матрица: зелёная' in report else 'не зелёная'}",
             )
 

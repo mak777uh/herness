@@ -2,10 +2,10 @@
 
 Проверки (зеркало дерева в temp, реальное дерево не портится):
 - card-событие в append-only цепочке даёт tools.list.card + card_sha256;
-- допуск не меняется: list остаётся quarantined, active пуст;
+- card-событие quarantined понижает list до quarantined; active = read/search (D-42);
 - неверный card_sha256, чужой инструмент, нет файла, чужой id — RegistryError;
 - tamper файла карты красит check_files (расхождение реестр<->карта);
-- head-карта из candidate-события не ломается; authorize(list) — S13;
+- head-карта из candidate-события не ломается; authorize(list) — S13 (quarantined);
 - живое дерево: registry_state --check rc=0 с привязанной картой.
 
     python tests/test_registry_card_list.py
@@ -62,9 +62,8 @@ def make_mirror() -> Path:
     for name in ("registry.jsonl", "registry.events.jsonl", "registry.state.json",
                  "policy.json", "tool-card-v1.schema.json"):
         shutil.copy(ROOT / "lab" / "tools" / name, tmp / "lab" / "tools" / name)
-    for name in ("list.json", "head.json"):
-        shutil.copy(ROOT / "lab" / "tools" / "cards" / name,
-                    tmp / "lab" / "tools" / "cards" / name)
+    for card_file in (ROOT / "lab" / "tools" / "cards").glob("*.json"):
+        shutil.copy(card_file, tmp / "lab" / "tools" / "cards" / card_file.name)
     shutil.copy(ROOT / "core-rs" / "src" / "loopmod.rs", tmp / "core-rs" / "src" / "loopmod.rs")
     return tmp
 
@@ -116,10 +115,10 @@ def main() -> int:
               and record.get("card_sha256") == card_digest,
               f"card привязана: card={record.get('card')!r}, sha={str(record.get('card_sha256'))[:16]}…")
 
-        # 2. Допуск не меняется: quarantined, active пуст, без candidate/active в history.
-        check(record["state"] == "quarantined" and state["active"] == []
-              and "candidate" not in record["history"] and "active" not in record["history"],
-              f"list изолирован: state={record['state']}, active={state['active']}, "
+        # 2. Card-событие quarantined понижает list: active = owner-admitted read-only минус list.
+        check(record["state"] == "quarantined" and state["active"] == ["read", "search"]
+              and "candidate" not in record["history"],
+              f"list после card-события: state={record['state']}, active={state['active']}, "
               f"history={record['history']}")
 
         # 3. Неверный card_sha256 — RegistryError.
@@ -193,7 +192,7 @@ def main() -> int:
         problems = rs.check_files()
         check(problems == [], f"зеркало согласовано после отката tamper: {problems[:2]}")
 
-        # 9. authorize(list) — S13_TOOL_INACTIVE даже с привязанной картой.
+        # 9. authorize(list) — S13_TOOL_INACTIVE (quarantined), даже с привязанной картой.
         ok, message = rs.authorize_state(state, "list")
         check(not ok and "S13_TOOL_INACTIVE" in message,
               f"authorize(list) остаётся S13: {message}")
