@@ -43,6 +43,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"root: {data['root']} (read-only)")
                 print(f"acc.img: {'есть' if data['image'].get('exists') else 'нет'}; "
                       f"ядро: {'есть' if data['kernel'].get('exists') else 'нет'}")
+                print(f"acc.img LKG: {'есть' if data['image_lkg'].get('exists') else 'нет'}")
                 print(f"pending intake: {len(data['pending_intake'])}; lock: {data['lock_present']}; "
                       f"LKG: {len(data['lkg'])}")
                 ui_state = data.get("ui_state")

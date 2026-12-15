@@ -1,0 +1,51 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "python tests/test_contracts.py",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "runtime python.cmd bin/build_room.py --build",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "herness-cli --root C:\\111\\herness --check --deep",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "python bin/rescue.py status --root C:\\111\\herness",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "bin/build_room.py",
+      "sha256": "23de44aa334a0b8874912c24e2d6b52dbfc0a9155967befea4574561ccb47c13"
+    },
+    {
+      "kind": "file",
+      "ref": "core/rescue.py",
+      "sha256": "43465357678ff0ff9bdaf93d061c8bf11eb7e3e99aefe183b404e75344c18145"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/rescue.py",
+      "sha256": "99772c174a0f62bff267942ec00294f52f5bac318ea6c89394cf1c4bb09d1d95"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_contracts.py",
+      "sha256": "c04ec4ea7433b4660e0183c7f91be960939297dfb40c42bd0a22fdc5a74df8e5"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/RESCUE.md",
+      "sha256": "d8daed938a55e2792679a085fb3b1c218e10b071afb6f7cc174a0a9b3422773e"
+    }
+  ],
+  "limitations": "T-108: сохранён только один предыдущий образ комнаты (acc.img.lkg), перезаписывается при следующей сборке; restore/переключение на LKG, owner-auth и проверка целостности цепочки версий не реализованы. LKG создаётся перед mv нового образа; при ошибке сборки старый acc.img остаётся. Это не полный LKG root/конфигурации/UI-модулей и не закрывает task-59. Активные история/intake/GUI не тронуты."
+}

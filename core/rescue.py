@@ -92,6 +92,10 @@ def _last_stream_event(root: Path) -> dict | None:
 
 def _lkg(root: Path) -> list[dict]:
     found: list[dict] = []
+    image_lkg = root / "core-rs" / "acc.img.lkg"
+    if image_lkg.is_file():
+        found.append({"path": "core-rs/acc.img.lkg", "kind": "file", "name": "acc.img.lkg",
+                      "size": image_lkg.stat().st_size})
     for name in ("lkg", "LKG", "backups", ".herness-lkg"):
         base = root / name
         if not base.is_dir():
@@ -127,6 +131,7 @@ def rescue_status(root: str | Path, ui_home: str | Path | None = None) -> dict:
         "root_exists": base.exists(),
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "image": _file_info(base, "core-rs/acc.img"),
+        "image_lkg": _file_info(base, "core-rs/acc.img.lkg"),
         "kernel": _file_info(base, "core-rs/boot/vmlinuz-own-hardened2"),
         "room_manifest": _file_info(base, "lab/room.json"),
         "pending_intake": _pending_intake(base),

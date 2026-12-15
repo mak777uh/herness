@@ -64,7 +64,13 @@ def build(manifest: dict) -> int:
             script.append(f"mkdir -p /tmp/room/{parent} &&")
         script.append(f"cp -r {source} /tmp/room/{destination} &&")
     # Подмена только после того, как staging целиком собран и отмонтирован.
-    script.append(f"sync && umount /tmp/room && mv -f {staging} {image} && echo собрано")
+    # D-83/LKG: предыдущий образ сохраняем рядом как последнюю рабочую версию;
+    # ошибка копирования/сборки не должна подменять рабочий acc.img.
+    script.append(
+        f"sync && umount /tmp/room && "
+        f"if [ -f {image} ]; then cp -f {image} {image}.lkg || exit 1; fi && "
+        f"mv -f {staging} {image} && echo собрано"
+    )
     code, out = wsl(" ".join(script))
     tail = out.strip().splitlines()[-1] if out.strip() else ""
     print(tail)

@@ -637,6 +637,21 @@ def _():
         assert rescue_list_lkg(root) == []
 
 
+@case("T-108: rescue видит LKG-образ acc.img.lkg; статус не читает содержимое", False)
+def _():
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        (root / "core-rs").mkdir()
+        (root / "core-rs" / "acc.img").write_bytes(b"new-image")
+        (root / "core-rs" / "acc.img.lkg").write_bytes(b"old-image")
+        status = rescue_status(root)
+        assert status["image"]["exists"] is True
+        assert status["image_lkg"]["exists"] is True
+        assert status["image_lkg"]["size"] == 9
+        lkg = rescue_list_lkg(root)
+        assert any(item["path"] == "core-rs/acc.img.lkg" for item in lkg)
+
+
 def main() -> int:
     failed = 0
     for name, should_raise, fn in CASES:

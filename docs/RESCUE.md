@@ -15,6 +15,7 @@ LKG, watchdog, owner break-glass и rescue-агент ещё не реализо
 | `last-error` | последние строки с error/fail/unknown/exception |
 | `export-diagnostics --out FILE` | диагностический JSON в явно указанный файл; root не меняется |
 | `list-lkg` | что лежит в `lkg/`, `LKG/`, `backups/`, `.herness-lkg/` (если есть) |
+| `status`/`list-lkg` | также видят `core-rs/acc.img.lkg` — предыдущий образ, сохранённый `build_room --build` перед заменой |
 
 `rollback`, `disable-extension`, `restore-lkg`, `safe-mode`, `owner-auth` **намеренно
 отказывают** (rc=2): без owner-контракта/LKG/безопасного отката destructive-действие
@@ -40,5 +41,7 @@ python bin/rescue.py rollback --root C:\111\herness   # REFUSED, rc=2, root не
   по-прежнему вне среза.
 - `status` не заменяет readiness-проверку (`herness-cli --check --deep`) и не доказывает,
   что комната готова: он показывает только наличие/метаданные файлов и последний stream.
+- `acc.img.lkg` сохраняется для отката, но restore пока **не реализован** (owner-gated);
+  LKG-образ — только изображение комнаты, не конфигурация/UI-модули/история.
 - Полный task-59 (safe mode L1/L2, LKG, watchdog, R1–R10, rescue-агент) остаётся
   открытой работой; без него self-modification MVP не включается.
