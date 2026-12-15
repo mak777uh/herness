@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="herness-title herness-desc">
+  <title id="herness-title">herness — ретро-киберпанк: агент в изолированной комнате</title>
+  <desc id="herness-desc">Тёмная ретро-футуристическая открытка: слово herness, тонкая перспективная сетка, закатное солнце и скачущий вдалеке всадник.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#070b10"/>
+      <stop offset=".55" stop-color="#0a1217"/>
+      <stop offset="1" stop-color="#070a0d"/>
+    </linearGradient>
+    <linearGradient id="bgGlow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#44c9bd" stop-opacity=".06"/>
+      <stop offset=".5" stop-color="#44c9bd" stop-opacity="0"/>
+      <stop offset="1" stop-color="#e6a15e" stop-opacity=".08"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".38" r=".68">
+      <stop offset="0" stop-color="#ffd9a0" stop-opacity=".62"/>
+      <stop offset=".45" stop-color="#e9a163" stop-opacity=".32"/>
+      <stop offset=".78" stop-color="#e47d88" stop-opacity=".13"/>
+      <stop offset="1" stop-color="#e47d88" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="horizon" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#55d6c8" stop-opacity="0"/>
+      <stop offset=".35" stop-color="#55d6c8" stop-opacity=".55"/>
+      <stop offset=".68" stop-color="#e8b56b" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#e8b56b" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="word" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#faf6ed"/>
+      <stop offset="1" stop-color="#d8e1da"/>
+    </linearGradient>
+    <linearGradient id="scanline" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8df5e8" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#8df5e8" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#8df5e8" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="1" fill="#ffffff" opacity=".022"/>
+    </pattern>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".7" fill="#cfe9e2" opacity=".12"/>
+    </pattern>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="1.1"/>
+    </filter>
+    <filter id="blur" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+    <clipPath id="card"><rect x="1.5" y="1.5" width="1197" height="317" rx="24"/></clipPath>
+    <clipPath id="sunClip"><circle cx="982" cy="166" r="92"/></clipPath>
+    <clipPath id="ground"><rect x="470" y="222" width="730" height="98"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#card)">
+    <rect width="1200" height="320" fill="url(#bg)"/>
+    <rect width="1200" height="320" fill="url(#bgGlow)"/>
+    <rect width="1200" height="320" fill="url(#dots)" opacity=".55"/>
+
+    <!-- дальний план: созвездие, звёзды, солнце -->
+    <g opacity=".55">
+      <circle cx="744" cy="48" r="1.2" fill="#b8e6df"><animate attributeName="opacity" values=".2;.9;.2" dur="5.8s" repeatCount="indefinite"/></circle>
+      <circle cx="842" cy="32" r=".9" fill="#e9c68e"><animate attributeName="opacity" values=".8;.2;.8" dur="7.2s" repeatCount="indefinite"/></circle>
+      <circle cx="908" cy="72" r="1" fill="#b8e6df"/>
+      <circle cx="1090" cy="46" r="1.3" fill="#f4e5c8"><animate attributeName="opacity" values=".25;.75;.25" dur="6.4s" repeatCount="indefinite"/></circle>
+      <circle cx="1148" cy="112" r=".9" fill="#b8e6df"/>
+      <circle cx="768" cy="120" r=".8" fill="#e9c68e"/>
+      <path d="M744 48 L842 32 L908 72 M1090 46 L1148 112" fill="none" stroke="#7fbeb7" stroke-width=".55" opacity=".18"/>
+    </g>
+    <circle cx="982" cy="166" r="150" fill="url(#sun)" opacity=".65"/>
+    <circle cx="982" cy="166" r="92" fill="url(#sun)"/>
+    <g clip-path="url(#sunClip)" opacity=".9">
+      <rect x="880" y="120" width="204" height="4" fill="#091116"/>
+      <rect x="880" y="140" width="204" height="5" fill="#091116"/>
+      <rect x="880" y="162" width="204" height="5" fill="#091116"/>
+      <rect x="880" y="185" width="204" height="6" fill="#091116"/>
+      <rect x="880" y="208" width="204" height="7" fill="#091116"/>
+      <rect x="880" y="232" width="204" height="9" fill="#091116"/>
+    </g>
+    <circle cx="982" cy="166" r="92" fill="none" stroke="#f1c58a" stroke-width=".8" opacity=".28"/>
+    <circle cx="982" cy="166" r="100" fill="none" stroke="#f1c58a" stroke-width=".5" opacity=".12"/>
+
+    <!-- горизонт и перспективная сетка -->
+    <rect x="470" y="222" width="730" height="98" fill="#05080b" opacity=".35"/>
+    <g clip-path="url(#ground)" opacity=".8">
+      <g opacity=".92">
+        <animate attributeName="opacity" values=".72;1;.72" dur="7s" repeatCount="indefinite"/>
+        <path d="M520 222 L500 320 M600 222 L570 320 M690 222 L660 320 M780 222 L755 320 M870 222 L850 320 M960 222 L960 320 M1050 222 L1070 320 M1140 222 L1190 320" stroke="#59d5c7" stroke-width=".7" opacity=".26"/>
+        <path d="M690 222 L660 320 M870 222 L850 320 M1050 222 L1070 320" stroke="#e9b16e" stroke-width=".55" opacity=".24"/>
+        <path d="M470 238 H1200 M470 252 H1200 M470 270 H1200 M470 294 H1200" stroke="#59d5c7" stroke-width=".6" opacity=".2"/>
+        <path d="M470 306 H1200" stroke="#e9b16e" stroke-width=".55" opacity=".18"/>
+      </g>
+    </g>
+    <path d="M470 222 H1200" stroke="url(#horizon)" stroke-width="1.2"/>
+    <path d="M520 222 H1180" stroke="#8eece1" stroke-width="2.5" opacity=".12" filter="url(#blur)"/>
+    <circle cx="982" cy="222" r="3" fill="#f0c18a" opacity=".75"><animate attributeName="opacity" values=".25;.9;.25" dur="4.2s" repeatCount="indefinite"/></circle>
+
+    <!-- всадник: тонкая линия, тёплый свет; появляется на правой половине и уходит вдаль -->
+    <g opacity="0.62">
+      <animate attributeName="opacity" values="0;0;.62;.62;0;0" keyTimes="0;.05;.12;.86;.94;1" dur="19s" repeatCount="indefinite"/>
+      <g transform="translate(560 0)">
+        <animateTransform attributeName="transform" type="translate" values="560 0;1170 0" dur="19s" repeatCount="indefinite"/>
+        <g transform="translate(0 286) scale(0.85)">
+          <g>
+            <animateTransform attributeName="transform" type="translate" values="0 0;0 -2.5;0 0;0 -1;0 0" dur=".44s" repeatCount="indefinite"/>
+            <!-- конь: контур и ноги -->
+            <g fill="none" stroke="#efe3cc" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 -53 C27 -73 50 -80 78 -78 C106 -76 134 -67 152 -59 C163 -54 173 -61 180 -73 L192 -91 L202 -103 L212 -99 L204 -87 L197 -75 L194 -60 L176 -50 C167 -38 151 -31 132 -27 C111 -23 86 -21 63 -23 C46 -25 27 -35 20 -53 Z"/>
+              <path d="M188 -112 L191 -124 L199 -112" />
+              <path d="M142 -37 L158 -18 L173 -2"/>
+              <path d="M132 -40 L147 -23 L158 -7"/>
+              <path d="M56 -31 L39 -14 L23 -1"/>
+              <path d="M70 -32 L58 -13 L50 1"/>
+              <path d="M22 -53 C6 -59 -8 -49 -14 -33 C-4 -39 6 -41 17 -41"/>
+              <path d="M152 -84 L170 -102 M144 -78 L160 -96 M136 -73 L150 -89"/>
+              <circle cx="200" cy="-99" r="1.4" fill="#efe3cc" stroke="none"/>
+              <!-- всадник -->
+              <path d="M84 -76 L78 -98 L87 -112 L96 -112 L101 -96 L110 -78"/>
+              <circle cx="92" cy="-122" r="7.6" fill="#efe3cc" stroke="none"/>
+              <path d="M84 -116 C69 -107 62 -90 64 -70 L78 -75"/>
+              <path d="M99 -100 C112 -96 130 -90 148 -81"/>
+              <path d="M87 -112 L82 -119 M97 -113 L101 -120"/>
+            </g>
+            <path d="M20 -53 C27 -73 50 -80 78 -78 C106 -76 134 -67 152 -59 C163 -54 173 -61 180 -73 L192 -91 L202 -103 L212 -99 L204 -87 L197 -75 L194 -60 L176 -50 C167 -38 151 -31 132 -27 C111 -23 86 -21 63 -23 C46 -25 27 -35 20 -53 Z" fill="none" stroke="#59d5c7" stroke-width="1" opacity=".35" filter="url(#soft)"/>
+          </g>
+        </g>
+      </g>
+    </g>
+
+    <!-- бегущая строка света -->
+    <rect x="0" y="-3" width="1200" height="2" fill="url(#scanline)" opacity=".7">
+      <animateTransform attributeName="transform" type="translate" from="0 0" to="0 323" dur="10s" repeatCount="indefinite"/>
+    </rect>
+    <rect width="1200" height="320" fill="url(#scan)"/>
+
+    <!-- текстовая часть -->
+    <g>
+      <text x="64" y="66" font-family="'Courier New', Consolas, monospace" font-size="11" letter-spacing="3.2" fill="#69d4c8">ИЗОЛИРОВАННАЯ КОМНАТА · ПРОВЕРЯЕМЫЕ ПРАВИЛА</text>
+      <path d="M64 82 H360" stroke="#69d4c8" stroke-width=".7" opacity=".35"/>
+      <text x="62" y="161" font-family="'Courier New', Consolas, monospace" font-size="94" font-weight="700" letter-spacing="1.5" fill="url(#word)">herness</text>
+      <rect x="481" y="111" width="12" height="52" fill="#e7b26d"><animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;.45;.5;.95;1" dur="1.7s" repeatCount="indefinite"/></rect>
+      <text x="64" y="197" font-family="'Courier New', Consolas, monospace" font-size="16" letter-spacing=".2" fill="#c8d5d0">личный агент · изолированная комната · проверяемые правила</text>
+      <text x="64" y="234" font-family="'Courier New', Consolas, monospace" font-size="9.5" letter-spacing="2" fill="#748b88">БЕЗОПАСНОСТЬ <tspan fill="#d9a568">/</tspan> ПРАВДИВОСТЬ <tspan fill="#d9a568">/</tspan> СКОРОСТЬ <tspan fill="#d9a568">/</tspan> КАЧЕСТВО <tspan fill="#d9a568">/</tspan> ЭКОНОМИЯ</text>
+      <text x="64" y="292" font-family="'Courier New', Consolas, monospace" font-size="10.5" letter-spacing="1.2" fill="#8aa4a0"><tspan fill="#d9a568">&gt;</tspan> комната · журнал · приёмка</text>
+      <text x="1136" y="303" text-anchor="end" font-family="'Courier New', Consolas, monospace" font-size="9.5" letter-spacing="4" fill="#5e7777">конокрад</text>
+      <path d="M44 44 V258" stroke="#69d4c8" stroke-width="1" opacity=".22"/>
+      <path d="M44 44 V120" stroke="#e7b26d" stroke-width="1.4" opacity=".7"/>
+    </g>
+  </g>
+  <rect x="1.5" y="1.5" width="1197" height="317" rx="24" fill="none" stroke="#1d3034" stroke-width="1.5"/>
+  <rect x="8" y="8" width="1184" height="304" rx="20" fill="none" stroke="#c8a36e" stroke-opacity=".08" stroke-width=".7"/>
+</svg>
