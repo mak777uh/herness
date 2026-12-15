@@ -847,14 +847,24 @@ impl HerenessApp {
                 close_menu = false;
             }
             "continuous-toggle" => {
-                match arg.to_lowercase().as_str() {
-                    "on" => self.set_continuous(true),
-                    "off" => self.set_continuous(false),
-                    "" => {
+                match herness_ui::cells::parse_continuous_command(arg) {
+                    Ok(herness_ui::cells::ContinuousCommand::Toggle) => {
                         let cur = self.store.state.continuous.enabled;
                         self.set_continuous(!cur);
                     }
-                    _ => self.action_error = Some(format!("continuous: ожидается on|off, дано «{arg}»")),
+                    Ok(herness_ui::cells::ContinuousCommand::On) => self.set_continuous(true),
+                    Ok(herness_ui::cells::ContinuousCommand::Off) => self.set_continuous(false),
+                    Ok(herness_ui::cells::ContinuousCommand::SetRounds(n)) => {
+                        self.set_continuous_rounds_command(n, "команда /continuous");
+                    }
+                    Err(err) => self.action_error = Some(err),
+                }
+                close_menu = false;
+            }
+            "continuous-rounds" => {
+                // D-84: быстрый контрол лимита раундов в плюс-меню (тот же обработчик/state).
+                if let Ok(n) = arg.trim().parse::<u32>() {
+                    self.set_continuous_rounds_command(n, "меню +");
                 }
                 close_menu = false;
             }
@@ -1052,6 +1062,75 @@ impl HerenessApp {
         herness_ui::log_line(&format!("continuous: stop — {reason}"));
     }
 
+    /// D-84/task-60: применить лимиты Continuous из настроек/команды. Сразу persist + лог;
+    /// если включён и лимит раундов уменьшен до/ниже уже пройденного — останов + уведомление.
+    fn apply_continuous_limits_ui(&mut self, rounds: u32, wall: u64, failures: u32, source: &str) {
+        let result = {
+            let c = &mut self.store.state.continuous;
+            herness_ui::cells::apply_continuous_limits(c, rounds, wall, failures)
+        };
+        match result {
+            herness_ui::cells::ContinuousLimitsApply::Unchanged => {}
+            herness_ui::cells::ContinuousLimitsApply::Applied { stop_reason } => {
+                let (r, w, f) = {
+                    let c = &self.store.state.continuous;
+                    (c.max_rounds, c.max_wall_time_s, c.max_consecutive_failures)
+                };
+                let _ = self.store.save();
+                herness_ui::log_line(&format!(
+                    "continuous: limits rounds={r} wall={w} failures={f} source={source}"
+                ));
+                if let Some(reason) = stop_reason {
+                    self.continuous_stop(&reason);
+                }
+            }
+        }
+    }
+
+    fn set_continuous_rounds_command(&mut self, n: u32, source: &str) {
+        let (wall, failures) = {
+            let c = &self.store.state.continuous;
+            (c.max_wall_time_s, c.max_consecutive_failures)
+        };
+        self.apply_continuous_limits_ui(n, wall, failures, source);
+        let value = self.store.state.continuous.max_rounds;
+        herness_ui::log_line(&format!("continuous: max_rounds={value} (источник: {source})"));
+        self.notifications
+            .push(format!("Continuous: лимит раундов = {value}"));
+    }
+
+    /// D-84: применить директиву агента `[[herness-set: continuous.max_rounds=N]]` (только
+    /// лимит раундов; при запрете настройкой — игнор + запись; аудит/уведомление при применении).
+    fn apply_agent_round_directive(&mut self, values: &[u32]) {
+        let allow = self.store.state.settings.agent_can_set_continuous_rounds();
+        let result = {
+            let c = &mut self.store.state.continuous;
+            herness_ui::cells::apply_agent_round_directives(allow, values, c)
+        };
+        match result {
+            herness_ui::cells::AgentLimitApply::None => {}
+            herness_ui::cells::AgentLimitApply::IgnoredDisabled => {
+                herness_ui::log_line(
+                    "continuous: агентская директива проигнорирована — владелец запретил (agent_can_set_rounds=false)",
+                );
+                self.notifications.push(
+                    "Агент пытался изменить лимит раундов Continuous — запрещено настройкой".to_string(),
+                );
+            }
+            herness_ui::cells::AgentLimitApply::Applied { value, stop_reason } => {
+                let _ = self.store.save();
+                herness_ui::log_line(&format!(
+                    "continuous: агент изменил max_rounds={value} (аудит; директива herness-set)"
+                ));
+                self.notifications
+                    .push(format!("Агент изменил лимит раундов Continuous: {value}"));
+                if let Some(reason) = stop_reason {
+                    self.continuous_stop(&reason);
+                }
+            }
+        }
+    }
+
     /// Учёт автоматического прогона в бюджете Continuous (жёсткие лимиты харнесса).
     fn continuous_after_run(&mut self, ok: bool) -> Option<String> {
         if !self.store.state.continuous.enabled {
@@ -1210,7 +1289,45 @@ impl HerenessApp {
                         .map(|s| s == &session_id)
                         .unwrap_or(false);
                     match result {
-                        Ok(outcome) => {
+                        Ok(mut outcome) => {
+                            // D-84: директивы агента из ответа/человеческого текста — строго
+                            // continuous.max_rounds; вырезаем из отображаемого/сохраняемого текста.
+                            let mut agent_rounds: Vec<u32> = Vec::new();
+                            let mut agent_ignored: Vec<String> = Vec::new();
+                            for text in [
+                                Some(outcome.row.answer.as_str()),
+                                outcome.row.user_message.as_deref(),
+                            ]
+                            .into_iter()
+                            .flatten()
+                            {
+                                if text.contains(human::AGENT_SET_PREFIX) {
+                                    let parsed = human::parse_agent_set_rounds(text);
+                                    agent_rounds.extend(parsed.rounds);
+                                    agent_ignored.extend(parsed.ignored);
+                                }
+                            }
+                            if outcome.row.answer.contains(human::AGENT_SET_PREFIX) {
+                                outcome.row.answer = human::strip_agent_directives(&outcome.row.answer);
+                            }
+                            if let Some(msg) = &outcome.row.user_message {
+                                if msg.contains(human::AGENT_SET_PREFIX) {
+                                    let cleaned = human::strip_agent_directives(msg);
+                                    outcome.row.user_message = if cleaned.trim().is_empty() {
+                                        None
+                                    } else {
+                                        Some(cleaned)
+                                    };
+                                }
+                            }
+                            for reason in agent_ignored {
+                                herness_ui::log_line(&format!(
+                                    "continuous: агентская директива проигнорирована: {reason}"
+                                ));
+                            }
+                            if !agent_rounds.is_empty() {
+                                self.apply_agent_round_directive(&agent_rounds);
+                            }
                             if let Some(cell) = self.cells.iter_mut().find(|c| c.id == cell_id) {
                                 cell.running = false;
                                 cell.last_error = None;
@@ -2091,6 +2208,133 @@ impl HerenessApp {
             });
         });
         ui.separator();
+        ui.label(RichText::new("Continuous (не спать) — лимиты").color(DIM).size(11.5));
+        let cont_snapshot = self.store.state.continuous.clone();
+        ui.label(
+            RichText::new(format!(
+                "Сейчас: {} · раундов {}/{} · ошибок {}/{} · время ≤ {} с{}",
+                if cont_snapshot.enabled { "вкл" } else { "выкл" },
+                cont_snapshot.rounds,
+                cont_snapshot.max_rounds,
+                cont_snapshot.failures,
+                cont_snapshot.max_consecutive_failures,
+                cont_snapshot.max_wall_time_s,
+                cont_snapshot
+                    .blocked_reason
+                    .as_ref()
+                    .map(|r| format!(" · остановлен: {r}"))
+                    .unwrap_or_default()
+            ))
+            .color(if cont_snapshot.enabled { OK } else { DIM })
+            .size(10.5),
+        );
+        let mut cont_rounds_ui = cont_snapshot
+            .max_rounds
+            .clamp(herness_ui::cells::CONT_ROUNDS_MIN, herness_ui::cells::CONT_ROUNDS_MAX);
+        let mut cont_wall_ui = cont_snapshot
+            .max_wall_time_s
+            .clamp(herness_ui::cells::CONT_WALL_MIN, herness_ui::cells::CONT_WALL_MAX);
+        let mut cont_fail_ui = cont_snapshot
+            .max_consecutive_failures
+            .clamp(herness_ui::cells::CONT_FAILURES_MIN, herness_ui::cells::CONT_FAILURES_MAX);
+        let mut cont_limits_changed = false;
+        ui.horizontal(|ui| {
+            ui.label(RichText::new("Раундов:").color(TEXT).size(12.0));
+            if ui
+                .add_sized(
+                    [140.0, 20.0],
+                    egui::Slider::new(
+                        &mut cont_rounds_ui,
+                        herness_ui::cells::CONT_ROUNDS_MIN..=herness_ui::cells::CONT_ROUNDS_MAX,
+                    )
+                    .show_value(false),
+                )
+                .changed()
+            {
+                cont_limits_changed = true;
+            }
+            if ui
+                .add(
+                    egui::DragValue::new(&mut cont_rounds_ui)
+                        .range(herness_ui::cells::CONT_ROUNDS_MIN..=herness_ui::cells::CONT_ROUNDS_MAX)
+                        .speed(1),
+                )
+                .changed()
+            {
+                cont_limits_changed = true;
+            }
+        });
+        ui.horizontal(|ui| {
+            ui.label(RichText::new("Время, с:").color(TEXT).size(12.0));
+            if ui
+                .add(
+                    egui::DragValue::new(&mut cont_wall_ui)
+                        .range(herness_ui::cells::CONT_WALL_MIN..=herness_ui::cells::CONT_WALL_MAX)
+                        .speed(60),
+                )
+                .changed()
+            {
+                cont_limits_changed = true;
+            }
+        });
+        ui.horizontal(|ui| {
+            ui.label(RichText::new("Ошибок подряд:").color(TEXT).size(12.0));
+            if ui
+                .add(
+                    egui::DragValue::new(&mut cont_fail_ui)
+                        .range(herness_ui::cells::CONT_FAILURES_MIN..=herness_ui::cells::CONT_FAILURES_MAX)
+                        .speed(1),
+                )
+                .changed()
+            {
+                cont_limits_changed = true;
+            }
+        });
+        ui.label(
+            RichText::new("диапазоны: раунды 1..=1000 · время 60..=86400 с · ошибки 1..=50")
+                .color(DIM)
+                .size(10.0),
+        );
+        if cont_snapshot.enabled && cont_rounds_ui <= cont_snapshot.rounds {
+            ui.label(
+                RichText::new(format!(
+                    "Новый лимит раундов ({}) ≤ уже пройдено ({}) — Continuous будет остановлен при применении.",
+                    cont_rounds_ui, cont_snapshot.rounds
+                ))
+                .color(WARN)
+                .size(10.5),
+            );
+        }
+        let agent_allowed = self.store.state.settings.agent_can_set_continuous_rounds();
+        if nav_selectable(
+            ui,
+            agent_allowed,
+            RichText::new(format!(
+                "Агент может менять лимит раундов: {}",
+                if agent_allowed { "вкл" } else { "выкл" }
+            ))
+            .size(12.0),
+        )
+        .clicked()
+        {
+            self.store.state.settings.agent_can_set_rounds = Some(!agent_allowed);
+            let _ = self.store.save();
+            herness_ui::log_line(&format!(
+                "settings: agent_can_set_rounds = {}",
+                if agent_allowed { "false" } else { "true" }
+            ));
+        }
+        ui.label(
+            RichText::new(
+                "Агент может изменить только лимит раундов директивой [[herness-set: continuous.max_rounds=N]] (не on/off, не время, не ошибки); применение — с аудитом и уведомлением.",
+            )
+            .color(DIM)
+            .size(10.0),
+        );
+        if cont_limits_changed {
+            self.apply_continuous_limits_ui(cont_rounds_ui, cont_wall_ui, cont_fail_ui, "настройки");
+        }
+        ui.separator();
         ui.label(RichText::new("Модель (vision-проба Alibaba)").color(DIM).size(11.5));
         let current_model = self.store.state.settings.model.clone();
         for m in bridge::VISION_MODELS {
@@ -2157,6 +2401,130 @@ impl HerenessApp {
         let mut rounds = self.store.state.settings.max_goal_rounds.max(1);
         if ui.add(egui::DragValue::new(&mut rounds).range(1..=20)).changed() {
             self.store.state.settings.max_goal_rounds = rounds;
+        }
+   let cont_snapshot = self.store.state.continuous.clone();
+        ui.label(
+            RichText::new(format!(
+                "Сейчас: {} · раундов {}/{} · ошибок {}/{} · время ≤ {} с{}",
+                if cont_snapshot.enabled { "вкл" } else { "выкл" },
+                cont_snapshot.rounds,
+                cont_snapshot.max_rounds,
+                cont_snapshot.failures,
+                cont_snapshot.max_consecutive_failures,
+                cont_snapshot.max_wall_time_s,
+                cont_snapshot
+                    .blocked_reason
+                    .as_ref()
+                    .map(|r| format!(" · остановлен: {r}"))
+                    .unwrap_or_default()
+            ))
+            .color(if cont_snapshot.enabled { OK } else { DIM })
+            .size(10.5),
+        );
+        let mut cont_rounds_ui = cont_snapshot
+            .max_rounds
+            .clamp(herness_ui::cells::CONT_ROUNDS_MIN, herness_ui::cells::CONT_ROUNDS_MAX);
+        let mut cont_wall_ui = cont_snapshot
+            .max_wall_time_s
+            .clamp(herness_ui::cells::CONT_WALL_MIN, herness_ui::cells::CONT_WALL_MAX);
+        let mut cont_fail_ui = cont_snapshot
+            .max_consecutive_failures
+            .clamp(herness_ui::cells::CONT_FAILURES_MIN, herness_ui::cells::CONT_FAILURES_MAX);
+        let mut cont_limits_changed = false;
+        ui.horizontal(|ui| {
+            ui.label(RichText::new("Раундов:").color(TEXT).size(12.0));
+            if ui
+                .add(
+                    egui::Slider::new(
+                        &mut cont_rounds_ui,
+                        herness_ui::cells::CONT_ROUNDS_MIN..=herness_ui::cells::CONT_ROUNDS_MAX,
+                    )
+                    .show_value(false),
+                )
+                .changed()
+            {
+                cont_limits_changed = true;
+            }
+            if ui
+                .add(
+                    egui::DragValue::new(&mut cont_rounds_ui)
+                        .range(herness_ui::cells::CONT_ROUNDS_MIN..=herness_ui::cells::CONT_ROUNDS_MAX)
+                        .speed(1),
+                )
+                .changed()
+            {
+                cont_limits_changed = true;
+            }
+        });
+        ui.horizontal(|ui| {
+            ui.label(RichText::new("Время, с:").color(TEXT).size(12.0));
+            if ui
+                .add(
+                    egui::DragValue::new(&mut cont_wall_ui)
+                        .range(herness_ui::cells::CONT_WALL_MIN..=herness_ui::cells::CONT_WALL_MAX)
+                        .speed(60),
+                )
+                .changed()
+            {
+                cont_limits_changed = true;
+            }
+        });
+        ui.horizontal(|ui| {
+            ui.label(RichText::new("Ошибок подряд:").color(TEXT).size(12.0));
+            if ui
+                .add(
+                    egui::DragValue::new(&mut cont_fail_ui)
+                        .range(herness_ui::cells::CONT_FAILURES_MIN..=herness_ui::cells::CONT_FAILURES_MAX)
+                        .speed(1),
+                )
+                .changed()
+            {
+                cont_limits_changed = true;
+            }
+        });
+        ui.label(
+            RichText::new("диапазоны: раунды 1..=1000 · время 60..=86400 с · ошибки 1..=50")
+                .color(DIM)
+                .size(10.0),
+        );
+        if cont_snapshot.enabled && cont_rounds_ui <= cont_snapshot.rounds {
+            ui.label(
+                RichText::new(format!(
+                    "Новый лимит раундов ({}) ≤ уже пройдено ({}) — Continuous будет остановлен при применении.",
+                    cont_rounds_ui, cont_snapshot.rounds
+                ))
+                .color(WARN)
+                .size(10.5),
+            );
+        }
+        let agent_allowed = self.store.state.settings.agent_can_set_continuous_rounds();
+        if nav_selectable(
+            ui,
+            agent_allowed,
+            RichText::new(format!(
+                "Агент может менять лимит раундов: {}",
+                if agent_allowed { "вкл" } else { "выкл" }
+            ))
+            .size(12.0),
+        )
+        .clicked()
+        {
+            self.store.state.settings.agent_can_set_rounds = Some(!agent_allowed);
+            let _ = self.store.save();
+            herness_ui::log_line(&format!(
+                "settings: agent_can_set_rounds = {}",
+                if agent_allowed { "false" } else { "true" }
+            ));
+        }
+        ui.label(
+            RichText::new(
+                "Агент может изменить только лимит раундов директивой [[herness-set: continuous.max_rounds=N]] (не on/off, не время, не ошибки); применение — с аудитом и уведомлением.",
+            )
+            .color(DIM)
+            .size(10.0),
+        );
+        if cont_limits_changed {
+            self.apply_continuous_limits_ui(cont_rounds_ui, cont_wall_ui, cont_fail_ui, "настройки");
         }
         ui.add_space(6.0);
         ui.label(RichText::new("Upstream моста (при следующем запуске)").color(DIM).size(11.5));
@@ -2895,6 +3263,45 @@ impl HerenessApp {
                                 .color(if cont.enabled { OK } else { DIM })
                                 .size(10.5),
                             );
+                            // D-84: тот же лимит раундов рядом с Continuous — слайдер + число.
+                            let mut quick_rounds = cont.max_rounds.clamp(
+                                herness_ui::cells::CONT_ROUNDS_MIN,
+                                herness_ui::cells::CONT_ROUNDS_MAX,
+                            );
+                            ui.horizontal(|ui| {
+                                ui.label(RichText::new("Лимит раундов:").color(DIM).size(10.5));
+                                let mut quick_changed = false;
+                                if ui
+                                    .add_sized(
+                                        [130.0, 20.0],
+                                        egui::Slider::new(
+                                            &mut quick_rounds,
+                                            herness_ui::cells::CONT_ROUNDS_MIN
+                                                ..=herness_ui::cells::CONT_ROUNDS_MAX,
+                                        )
+                                        .show_value(false),
+                                    )
+                                    .changed()
+                                {
+                                    quick_changed = true;
+                                }
+                                if ui
+                                    .add(
+                                        egui::DragValue::new(&mut quick_rounds)
+                                            .range(
+                                                herness_ui::cells::CONT_ROUNDS_MIN
+                                                    ..=herness_ui::cells::CONT_ROUNDS_MAX,
+                                            )
+                                            .speed(1),
+                                    )
+                                    .changed()
+                                {
+                                    quick_changed = true;
+                                }
+                                if quick_changed {
+                                    actions.push(("continuous-rounds".into(), quick_rounds.to_string()));
+                                }
+                            });
                             ui.label(
                                 RichText::new("Обычный (single-shot) — по умолчанию; Plan не делаем (D-38).")
                                     .color(DIM)
@@ -3802,10 +4209,11 @@ fn render_live_run(ui: &mut egui::Ui, live: &stream::LiveRun, reduce_motion: boo
                     action_row(ui, action);
                 }
             }
-            if !live.text.trim().is_empty() {
+            let live_text = human::strip_agent_directives(&live.text);
+            if !live_text.trim().is_empty() {
                 ui.add_space(4.0);
                 ui.add(
-                    Label::new(RichText::new(&live.text).color(TEXT).size(13.5)).wrap(),
+                    Label::new(RichText::new(&live_text).color(TEXT).size(13.5)).wrap(),
                 );
             } else if live.phase == stream::Phase::Thinking {
                 ui.label(

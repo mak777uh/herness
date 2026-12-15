@@ -19,7 +19,7 @@ pub const ACTIONS: &[ActionDef] = &[
     ActionDef { id: "goal-complete", title: "Завершить цель", hint: "/goal stop", kind: "mode" },
     ActionDef { id: "goal-block", title: "Заблокировать цель", hint: "/goal block <причина>", kind: "mode" },
     ActionDef { id: "goal-clear", title: "Убрать цель", hint: "/goal clear", kind: "mode" },
-    ActionDef { id: "continuous-toggle", title: "Continuous — не спать", hint: "/continuous on|off", kind: "mode" },
+    ActionDef { id: "continuous-toggle", title: "Continuous — не спать", hint: "/continuous on|off|rounds N", kind: "mode" },
     ActionDef { id: "new-session", title: "Новая сессия", hint: "/new", kind: "command" },
     ActionDef { id: "timer", title: "Таймер…", hint: "/timer 5m <задача>", kind: "command" },
     ActionDef { id: "help", title: "Помощь", hint: "/help", kind: "command" },
@@ -96,7 +96,7 @@ pub fn parse_slash(input: &str) -> Option<ActionCall> {
 }
 
 pub fn help_text() -> &'static str {
-    "Команды: /new — новая сессия; /goal <цель> — цель сессии (раунды до маркера «ЦЕЛЬ ДОСТИГНУТА» или лимита); /goal pause|resume|stop|block <причина>|clear — фазы цели; /continuous on|off — непрерывный режим (доска → цель → таймеры, с жёсткими лимитами); /timer 5m <задача> | /timer every 15m <задача> | /timer daily 09:30 <задача> — расписание; /model <имя> — модель (vision-фоллбэк); /effort low|high|max — усилие; /help — эта справка. Всё это — и кликом из «+» в композере. Вложения: «+» → Файлы или перетащите файлы в окно."
+    "Команды: /new — новая сессия; /goal <цель> — цель сессии (раунды до маркера «ЦЕЛЬ ДОСТИГНУТА» или лимита); /goal pause|resume|stop|block <причина>|clear — фазы цели; /continuous on|off|rounds N (алиасы limit, max; N 1..=1000) — непрерывный режим (доска → цель → таймеры, с жёсткими лимитами; время/ошибки — в «Настройках»); /timer 5m <задача> | /timer every 15m <задача> | /timer daily 09:30 <задача> — расписание; /model <имя> — модель (vision-фоллбэк); /effort low|high|max — усилие; /help — эта справка. Всё это — и кликом из «+» в композере. Вложения: «+» → Файлы или перетащите файлы в окно."
 }
 
 #[cfg(test)]
@@ -132,6 +132,10 @@ mod tests {
             ("/goal block", "goal-block", "ждёт владельца"),
             ("/goal clear", "goal-clear", ""),
             ("/continuous on", "continuous-toggle", "on"),
+            ("/continuous off", "continuous-toggle", "off"),
+            ("/continuous rounds 20", "continuous-toggle", "rounds 20"),
+            ("/continuous limit 5", "continuous-toggle", "limit 5"),
+            ("/continuous max 7", "continuous-toggle", "max 7"),
             ("/continuous", "continuous-toggle", ""),
             ("/timer 5m проверить", "timer", "5m проверить"),
             ("/model qwen3.8-max", "model", "qwen3.8-max"),
@@ -151,7 +155,7 @@ mod tests {
         // каждый пункт меню, который имеет слэш-подсказку, достижим через parse_slash
         let by_slash = [
             "/goal", "/goal pause", "/goal resume", "/goal stop", "/goal block x", "/goal clear",
-            "/continuous", "/new", "/timer 5m t", "/help", "/model qwen3.8-max", "/effort low",
+            "/continuous", "/continuous rounds 20", "/new", "/timer 5m t", "/help", "/model qwen3.8-max", "/effort low",
         ];
         for slash in by_slash {
             let call = parse_slash(slash).expect(slash);

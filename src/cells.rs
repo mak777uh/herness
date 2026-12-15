@@ -348,6 +348,17 @@ pub struct Settings {
     /// Меньше движения (task-38, D-57): спиннеры — статичным значком.
     #[serde(default)]
     pub reduce_motion: bool,
+    /// D-84/task-60: агент может менять лимит раундов Continuous директивой в ответе.
+    /// None/true — можно (default ON), Some(false) — владелец запретил (игнорировать + запись).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub agent_can_set_rounds: Option<bool>,
+}
+
+impl Settings {
+    /// D-84: по умолчанию агент может менять только лимит раундов Continuous (ON).
+    pub fn agent_can_set_continuous_rounds(&self) -> bool {
+        self.agent_can_set_rounds.unwrap_or(true)
+    }
 }
 
 fn default_usage_mode() -> String {
@@ -425,6 +436,144 @@ impl Default for ContinuousState {
             cooldown_until: 0.0,
         }
     }
+}
+
+/// D-84/task-60: диапазоны лимитов Continuous (UI, команда, директива агента).
+pub const CONT_ROUNDS_MIN: u32 = 1;
+pub const CONT_ROUNDS_MAX: u32 = 1000;
+pub const CONT_WALL_MIN: u64 = 60;
+pub const CONT_WALL_MAX: u64 = 86400;
+pub const CONT_FAILURES_MIN: u32 = 1;
+pub const CONT_FAILURES_MAX: u32 = 50;
+
+/// Результат применения лимитов из UI/команды.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ContinuousLimitsApply {
+    /// Ничего не изменилось.
+    Unchanged,
+    /// Лимиты применены; `stop_reason` — если Continuous включён и новый лимит раундов уже исчерпан.
+    Applied { stop_reason: Option<String> },
+}
+
+/// Применить лимиты Continuous (клампы 1..=1000 / 60..=86400 / 1..=50). Если включён и
+/// `max_rounds` уменьшен до `rounds` или ниже — вернуть причину остановки (UI/лог).
+pub fn apply_continuous_limits(
+    c: &mut ContinuousState,
+    rounds: u32,
+    wall: u64,
+    failures: u32,
+) -> ContinuousLimitsApply {
+    let rounds = rounds.clamp(CONT_ROUNDS_MIN, CONT_ROUNDS_MAX);
+    let wall = wall.clamp(CONT_WALL_MIN, CONT_WALL_MAX);
+    let failures = failures.clamp(CONT_FAILURES_MIN, CONT_FAILURES_MAX);
+    let rounds_changed = c.max_rounds != rounds;
+    let changed = rounds_changed || c.max_wall_time_s != wall || c.max_consecutive_failures != failures;
+    c.max_rounds = rounds;
+    c.max_wall_time_s = wall;
+    c.max_consecutive_failures = failures;
+    if !changed {
+        return ContinuousLimitsApply::Unchanged;
+    }
+    let stop_reason = if c.enabled && rounds_changed && c.rounds >= c.max_rounds {
+        Some(format!(
+            "новый лимит раундов ({}) ≤ уже пройдено ({})",
+            c.max_rounds, c.rounds
+        ))
+    } else {
+        None
+    };
+    ContinuousLimitsApply::Applied { stop_reason }
+}
+
+/// D-84: разобранная команда `/continuous ...` (алиасы limit/max).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ContinuousCommand {
+    Toggle,
+    On,
+    Off,
+    SetRounds(u32),
+}
+
+/// Разобрать аргумент `/continuous` (после команды). Пусто — переключить (как раньше);
+/// on|off — как раньше; rounds|limit|max N — лимит раундов 1..=1000 (строгая ошибка вне диапазона).
+pub fn parse_continuous_command(arg: &str) -> Result<ContinuousCommand, String> {
+    let arg = arg.trim();
+    let parts: Vec<&str> = arg.split_whitespace().collect();
+    if parts.is_empty() {
+        return Ok(ContinuousCommand::Toggle);
+    }
+    let head = parts[0].to_ascii_lowercase();
+    match head.as_str() {
+        "on" | "off" => {
+            if parts.len() != 1 {
+                return Err(format!(
+                    "continuous: /continuous {head} не принимает аргументов (для лимита — /continuous rounds N)"
+                ));
+            }
+            Ok(if head == "on" {
+                ContinuousCommand::On
+            } else {
+                ContinuousCommand::Off
+            })
+        }
+        "rounds" | "limit" | "max" => {
+            if parts.len() != 2 {
+                return Err(format!(
+                    "continuous {head}: укажи одно число 1..=1000, например /continuous rounds 20"
+                ));
+            }
+            let raw = parts[1];
+            let n: i64 = raw.parse().map_err(|_| {
+                format!("continuous {head}: «{raw}» — не число; нужно целое 1..=1000")
+            })?;
+            if !(CONT_ROUNDS_MIN as i64..=CONT_ROUNDS_MAX as i64).contains(&n) {
+                return Err(format!(
+                    "continuous {head}: {raw} вне диапазона {CONT_ROUNDS_MIN}..={CONT_ROUNDS_MAX}"
+                ));
+            }
+            Ok(ContinuousCommand::SetRounds(n as u32))
+        }
+        _ => Err(format!(
+            "continuous: ожидается on|off|rounds N (алиасы limit, max), дано «{arg}»"
+        )),
+    }
+}
+
+/// Результат применения директивы агента `[[herness-set: continuous.max_rounds=N]]`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum AgentLimitApply {
+    /// Директив не было.
+    None,
+    /// Владелец запретил агенту менять лимит (настройка OFF) — state не изменён.
+    IgnoredDisabled,
+    /// Лимит применён (значение уже с клампом 1..=1000); stop_reason — если исчерпан.
+    Applied { value: u32, stop_reason: Option<String> },
+}
+
+/// Применить валидные директивы агента (берётся последняя; кламп 1..=1000).
+/// Меняет ТОЛЬКО `max_rounds`; on/off, время, ошибки агенту недоступны (парсер их не отдаёт).
+pub fn apply_agent_round_directives(
+    allow: bool,
+    values: &[u32],
+    c: &mut ContinuousState,
+) -> AgentLimitApply {
+    if values.is_empty() {
+        return AgentLimitApply::None;
+    }
+    if !allow {
+        return AgentLimitApply::IgnoredDisabled;
+    }
+    let value = (*values.last().unwrap()).clamp(CONT_ROUNDS_MIN, CONT_ROUNDS_MAX);
+    c.max_rounds = value;
+    let stop_reason = if c.enabled && c.rounds >= c.max_rounds {
+        Some(format!(
+            "новый лимит раундов ({}) ≤ уже пройдено ({})",
+            c.max_rounds, c.rounds
+        ))
+    } else {
+        None
+    };
+    AgentLimitApply::Applied { value, stop_reason }
 }
 
 impl ContinuousState {
@@ -1068,4 +1217,120 @@ mod tests {
         c.cooldown_until = 0.0;
         assert!(c.check_budget(100.0 + c.max_wall_time_s as f64 + 1.0).unwrap_err().contains("лимит времени"));
     }
+
+    #[test]
+    fn continuous_limits_clamp_and_stop_on_lower() {
+        let mut c = ContinuousState::default();
+        assert_eq!((c.max_rounds, c.max_wall_time_s, c.max_consecutive_failures), (10, 1800, 3));
+        let r = apply_continuous_limits(&mut c, 5000, 1, 999);
+        assert_eq!((c.max_rounds, c.max_wall_time_s, c.max_consecutive_failures), (1000, 60, 50));
+        assert_eq!(r, ContinuousLimitsApply::Applied { stop_reason: None }, "выключен — без остановки");
+        assert_eq!(apply_continuous_limits(&mut c, 5000, 1, 999), ContinuousLimitsApply::Unchanged);
+        // включён: уменьшение лимита до/ниже уже пройденного → причина остановки
+        c.enabled = true;
+        c.rounds = 7;
+        c.max_rounds = 10;
+        let r = apply_continuous_limits(&mut c, 5, 1800, 3);
+        assert_eq!(c.max_rounds, 5);
+        match r {
+            ContinuousLimitsApply::Applied { stop_reason } => {
+                let reason = stop_reason.expect("должна быть причина остановки");
+                assert!(reason.contains("лимит раундов"), "{reason}");
+                assert!(reason.contains("7"), "{reason}");
+            }
+            other => panic!("ожидалось Applied, получено {other:?}"),
+        }
+        // равенство (5 == rounds) тоже останавливает
+        c.rounds = 5;
+        c.max_rounds = 10;
+        match apply_continuous_limits(&mut c, 5, 1800, 3) {
+            ContinuousLimitsApply::Applied { stop_reason } => assert!(stop_reason.is_some()),
+            other => panic!("ожидалось Applied, получено {other:?}"),
+        }
+        // увеличение лимита при включённом — без остановки
+        c.rounds = 5;
+        c.max_rounds = 5;
+        c.enabled = true;
+        match apply_continuous_limits(&mut c, 20, 1800, 3) {
+            ContinuousLimitsApply::Applied { stop_reason } => assert!(stop_reason.is_none()),
+            other => panic!("ожидалось Applied, получено {other:?}"),
+        }
+        // смена только времени/ошибок не останавливает по раундам
+        c.rounds = 0;
+        c.max_rounds = 10;
+        match apply_continuous_limits(&mut c, 10, 3600, 5) {
+            ContinuousLimitsApply::Applied { stop_reason } => assert!(stop_reason.is_none()),
+            other => panic!("ожидалось Applied, получено {other:?}"),
+        }
+        assert_eq!(parse_continuous_command("  "), Ok(ContinuousCommand::Toggle));
+    }
+
+    #[test]
+    fn continuous_command_parses_on_off_rounds_aliases_and_errors() {
+        assert_eq!(parse_continuous_command(""), Ok(ContinuousCommand::Toggle));
+        assert_eq!(parse_continuous_command("on"), Ok(ContinuousCommand::On));
+        assert_eq!(parse_continuous_command("OFF"), Ok(ContinuousCommand::Off));
+        assert_eq!(parse_continuous_command("rounds 20"), Ok(ContinuousCommand::SetRounds(20)));
+        assert_eq!(parse_continuous_command("  limit   5 "), Ok(ContinuousCommand::SetRounds(5)));
+        assert_eq!(parse_continuous_command("max 1000"), Ok(ContinuousCommand::SetRounds(1000)));
+        for (arg, needle) in [
+            ("rounds 0", "вне диапазона"),
+            ("rounds 1001", "вне диапазона"),
+            ("rounds -5", "вне диапазона"),
+            ("rounds abc", "не число"),
+            ("rounds", "укажи одно число"),
+            ("rounds 10 20", "укажи одно число"),
+            ("limit", "укажи одно число"),
+            ("on 5", "не принимает аргументов"),
+            ("blink 5", "ожидается on|off|rounds"),
+        ] {
+            let err = parse_continuous_command(arg).expect_err(arg);
+            assert!(err.contains(needle), "{arg}: {err}");
+        }
+    }
+
+    #[test]
+    fn agent_round_directive_respects_toggle_clamp_and_stop() {
+        let mut c = ContinuousState::default();
+        assert_eq!(apply_agent_round_directives(true, &[], &mut c), AgentLimitApply::None);
+        assert_eq!(apply_agent_round_directives(false, &[20], &mut c), AgentLimitApply::IgnoredDisabled);
+        assert_eq!(c.max_rounds, 10, "OFF — state не меняется");
+        assert_eq!(
+            apply_agent_round_directives(true, &[20], &mut c),
+            AgentLimitApply::Applied { value: 20, stop_reason: None }
+        );
+        assert_eq!(c.max_rounds, 20);
+        // кламп 1..=1000
+        match apply_agent_round_directives(true, &[9999], &mut c) {
+            AgentLimitApply::Applied { value, .. } => assert_eq!(value, 1000),
+            other => panic!("ожидалось Applied, получено {other:?}"),
+        }
+        // включён + новый лимит ≤ пройдено → stop_reason; on/off/время/ошибки не меняются
+        c.enabled = true;
+        c.rounds = 7;
+        c.max_wall_time_s = 1800;
+        c.max_consecutive_failures = 3;
+        match apply_agent_round_directives(true, &[5], &mut c) {
+            AgentLimitApply::Applied { value, stop_reason } => {
+                assert_eq!(value, 5);
+                assert!(stop_reason.unwrap().contains("лимит раундов"));
+            }
+            other => panic!("ожидалось Applied, получено {other:?}"),
+        }
+        assert_eq!(c.max_wall_time_s, 1800);
+        assert_eq!(c.max_consecutive_failures, 3);
+        assert!(c.enabled, "применение директивы не меняет on/off само");
+    }
+
+    #[test]
+    fn agent_can_set_rounds_setting_defaults_on_and_old_state_is_on() {
+        assert!(Settings::default().agent_can_set_continuous_rounds(), "default ON");
+        let old: Settings = serde_json::from_str("{}").unwrap();
+        assert!(old.agent_can_set_continuous_rounds(), "старый state без поля → ON");
+        let off: Settings = serde_json::from_str(r#"{"agent_can_set_rounds":false}"#).unwrap();
+        assert!(!off.agent_can_set_continuous_rounds());
+        let on: Settings = serde_json::from_str(r#"{"agent_can_set_rounds":true}"#).unwrap();
+        assert!(on.agent_can_set_continuous_rounds());
+    }
+
 }

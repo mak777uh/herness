@@ -5,8 +5,108 @@
 //! - `is_archive_row` — старые/тестовые записи (08.11 и т.п.) сворачиваются в «Архив»;
 //! D-69: классификатор/chat-ворота НЕ используются — единый прямой путь через комнату.
 
-use crate::cells::ChatRow;
+use crate::cells::{ChatRow, CONT_ROUNDS_MAX, CONT_ROUNDS_MIN};
 use chrono::{Local, NaiveDateTime};
+
+/// D-84/task-60: узкая директивная форма в ответе агента. UI строго принимает только
+/// `continuous.max_rounds=N` (N целое, кламп 1..=1000); остальные `[[herness-set: ...]]`
+/// игнорируются и вырезаются из отображаемого текста (аудит — в лог).
+pub const AGENT_SET_PREFIX: &str = "[[herness-set:";
+pub const AGENT_ROUNDS_FIELD: &str = "continuous.max_rounds";
+pub const AGENT_DIRECTIVE_MAX_LEN: usize = 200;
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct AgentSetParse {
+    /// Текст без директив (то, что показываем в пузыре/деталях).
+    pub cleaned: String,
+    /// Валидные значения лимита раундов (уже с клампом 1..=1000), в порядке появления.
+    pub rounds: Vec<u32>,
+    /// Причины игнорирования невалидных/запрещённых директив (для лога/аудита).
+    pub ignored: Vec<String>,
+}
+
+fn tidy_after_strip(text: &str) -> String {
+    let normalized = text.replace("\r\n", "\n").replace('\r', "\n");
+    let trimmed = normalized.trim();
+    // схлопываем длинные пустые хвосты после вырезанных строк-директив
+    let mut out = String::with_capacity(trimmed.len());
+    let mut blank = 0usize;
+    for line in trimmed.lines() {
+        if line.trim().is_empty() {
+            blank += 1;
+            if blank <= 1 {
+                out.push('\n');
+            }
+        } else {
+            blank = 0;
+            out.push_str(line.trim_end());
+            out.push('\n');
+        }
+    }
+    while out.ends_with('\n') {
+        out.pop();
+    }
+    out
+}
+
+/// Строгий разбор директив агента и вырезание их из текста.
+pub fn parse_agent_set_rounds(text: &str) -> AgentSetParse {
+    let mut cleaned = String::with_capacity(text.len());
+    let mut rounds = Vec::new();
+    let mut ignored = Vec::new();
+    let mut rest = text;
+    while let Some(start) = rest.find(AGENT_SET_PREFIX) {
+        cleaned.push_str(&rest[..start]);
+        let after = &rest[start + AGENT_SET_PREFIX.len()..];
+        let Some(end) = after.find("]]") else {
+            // незакрытая конструкция — не директива; оставляем как есть
+            cleaned.push_str(&rest[start..]);
+            rest = "";
+            break;
+        };
+        let body = after[..end].trim();
+        let consumed = AGENT_SET_PREFIX.len() + end + 2;
+        rest = &rest[start + consumed..];
+        if body.len() > AGENT_DIRECTIVE_MAX_LEN {
+            ignored.push("слишком длинная директива".to_string());
+            continue;
+        }
+        let Some((key, value)) = body.split_once('=') else {
+            ignored.push("нет пары поле=значение".to_string());
+            continue;
+        };
+        let key = key.trim();
+        let value = value.trim();
+        if key != AGENT_ROUNDS_FIELD {
+            ignored.push(format!(
+                "поле «{key}» запрещено (разрешено только {AGENT_ROUNDS_FIELD})"
+            ));
+            continue;
+        }
+        if value.is_empty() || !value.chars().all(|c| c.is_ascii_digit()) {
+            ignored.push(format!("значение «{value}» не целое число"));
+            continue;
+        }
+        match value.parse::<u64>() {
+            Ok(n) => {
+                let clamped = n.clamp(CONT_ROUNDS_MIN as u64, CONT_ROUNDS_MAX as u64) as u32;
+                rounds.push(clamped);
+            }
+            Err(_) => ignored.push(format!("значение «{value}» вне допустимого диапазона")),
+        }
+    }
+    cleaned.push_str(rest);
+    AgentSetParse {
+        cleaned: tidy_after_strip(&cleaned),
+        rounds,
+        ignored,
+    }
+}
+
+/// Только текст без директив (для пузыря/живого текста/сырого ответа в «Деталях»).
+pub fn strip_agent_directives(text: &str) -> String {
+    parse_agent_set_rounds(text).cleaned
+}
 
 pub fn verdict_label(verdict: &str) -> &'static str {
     match verdict.trim().to_ascii_uppercase().as_str() {
@@ -62,12 +162,12 @@ pub fn human_answer(row: &ChatRow) -> String {
         .filter(|m| !m.is_empty())
     {
         // backend может вернуть PASS-текст с ведущим DONE — срезаем маркер и здесь.
-        let cleaned = strip_markers(message);
+        let cleaned = strip_agent_directives(strip_markers(message));
         if !cleaned.is_empty() {
-            return cleaned.to_string();
+            return cleaned;
         }
     }
-    human_from_raw(&row.answer, &row.verdict)
+    strip_agent_directives(&human_from_raw(&row.answer, &row.verdict))
 }
 
 /// BUG-014: текст для кнопки «Повторить» у неуспешного ряда (UNKNOWN/FAIL/пустой ответ/
@@ -211,13 +311,10 @@ pub fn details_text(row: &ChatRow) -> String {
     if let Some(diag) = row.diagnostic.as_deref().map(str::trim).filter(|d| !d.is_empty()) {
         out.push_str(&format!("Диагностика: {diag}\n"));
     }
+    let raw = strip_agent_directives(row.answer.trim());
     out.push_str(&format!(
         "Сырой ответ: {}\n",
-        if row.answer.trim().is_empty() {
-            "(пусто)"
-        } else {
-            row.answer.trim()
-        }
+        if raw.is_empty() { "(пусто)" } else { raw.as_str() }
     ));
     out.push_str(&format!("Время: {:.1} с", row.seconds));
     if !row.at.is_empty() {
@@ -369,6 +466,109 @@ mod tests {
         assert!(is_archive_row(&old));
         let today = row("привеь", "ждёт человека", "FAIL", "2026-12-15T16:05:07");
         assert!(!is_archive_row(&today));
+    }
+
+
+    #[test]
+    fn agent_set_directive_parses_strictly_clamps_and_strips() {
+        let p = parse_agent_set_rounds("Готово.\n[[herness-set: continuous.max_rounds=20]]\nСделано.");
+        assert_eq!(p.rounds, vec![20]);
+        assert_eq!(p.cleaned, "Готово.\n\nСделано.");
+        assert!(p.ignored.is_empty());
+        // один и тот же текст без директивы не меняется
+        let plain = parse_agent_set_rounds("Привет, мир!");
+        assert_eq!(plain.cleaned, "Привет, мир!");
+        assert!(plain.rounds.is_empty() && plain.ignored.is_empty());
+        // кламп 1..=1000 (0 → 1, 100000 → 1000)
+        assert_eq!(parse_agent_set_rounds("[[herness-set: continuous.max_rounds=0]]").rounds, vec![1]);
+        assert_eq!(parse_agent_set_rounds("[[herness-set: continuous.max_rounds=100000]]").rounds, vec![1000]);
+        assert_eq!(parse_agent_set_rounds("[[herness-set: continuous.max_rounds=1000]]").rounds, vec![1000]);
+        // несколько директив — в порядке появления; текст вычищен
+        let multi = parse_agent_set_rounds("A [[herness-set: continuous.max_rounds=20]] B [[herness-set: continuous.max_rounds=7]] C");
+        assert_eq!(multi.rounds, vec![20, 7]);
+        assert!(multi.cleaned.contains('A') && multi.cleaned.contains('B') && multi.cleaned.contains('C'));
+        assert!(!multi.cleaned.contains("herness-set"));
+        // невалидные значения: игнор + вырезано
+        for (text, needle) in [
+            ("x[[herness-set: continuous.max_rounds=abc]]", "не целое"),
+            ("x[[herness-set: continuous.max_rounds=]]", "не целое"),
+            ("x[[herness-set: continuous.max_rounds=-5]]", "не целое"),
+        ] {
+            let r = parse_agent_set_rounds(text);
+            assert!(r.rounds.is_empty(), "{text}");
+            assert!(r.ignored.iter().any(|m| m.contains(needle)), "{text}: {:?}", r.ignored);
+            assert_eq!(r.cleaned, "x", "директива вырезана: {text}");
+        }
+        // чужие поля запрещены (агент не меняет on/off, время, ошибки), но вырезаются
+        for (field, val) in [
+            ("continuous.enabled", "false"),
+            ("continuous.enabled", "true"),
+            ("continuous.max_wall_time_s", "99999"),
+            ("continuous.max_consecutive_failures", "50"),
+            ("max_rounds", "5"),
+            ("other.field", "1"),
+        ] {
+            let text = format!("ответ [[herness-set: {field}={val}]]");
+            let r = parse_agent_set_rounds(&text);
+            assert!(r.rounds.is_empty(), "{field}");
+            assert!(r.ignored.iter().any(|m| m.contains("запрещено")), "{field}: {:?}", r.ignored);
+            assert_eq!(r.cleaned, "ответ", "{field}");
+        }
+        // мусор/слишком длинная/незакрытая
+        let bad = parse_agent_set_rounds("[[herness-set: garbage]]");
+        assert!(bad.ignored.iter().any(|m| m.contains("поле=значение")));
+        assert!(bad.cleaned.is_empty());
+        let long = format!("[[herness-set: continuous.max_rounds={}]]", "9".repeat(300));
+        let long_p = parse_agent_set_rounds(&long);
+        assert!(long_p.rounds.is_empty());
+        assert!(long_p.ignored.iter().any(|m| m.contains("длинная")));
+        let unclosed = parse_agent_set_rounds("текст [[herness-set: continuous.max_rounds=5");
+        assert!(unclosed.rounds.is_empty());
+        assert!(unclosed.cleaned.contains("[[herness-set:"), "незакрытая не вырезается");
+        // пузырь и «Детали» не показывают директиву
+        let mut r = row("шалом", "Готово [[herness-set: continuous.max_rounds=20]]", "PASS", "2026-12-15T19:00:00");
+        r.user_message = None;
+        assert_eq!(human_answer(&r), "Готово");
+        assert!(!details_text(&r).contains("herness-set"));
+        r.user_message = Some("Сделано [[herness-set: continuous.max_rounds=7]]".to_string());
+        assert_eq!(human_answer(&r), "Сделано");
+        assert!(!human_answer(&r).contains("herness-set"));
+        // ответ только из директивы → пустой пузырь (app покажет «(пустой ответ)»)
+        let only = row("x", "[[herness-set: continuous.max_rounds=20]]", "PASS", "2026-12-15T19:00:00");
+        assert_eq!(human_answer(&only), "");
+    }
+
+
+    #[test]
+    fn agent_directive_off_ignored_and_stripped_allow_on_applies() {
+        use crate::cells::{
+            apply_agent_round_directives, AgentLimitApply, ContinuousState, CONT_ROUNDS_MAX,
+        };
+        let text = "Готово [[herness-set: continuous.max_rounds=20]]";
+        let mut r = row("x", text, "PASS", "2026-12-15T19:00:00");
+        let parsed = parse_agent_set_rounds(&r.answer);
+        assert_eq!(parsed.rounds, vec![20]);
+        let mut c = ContinuousState::default();
+        assert_eq!(c.max_rounds, 10);
+        // OFF: директива не применяется, но из пузыря/деталей вырезана
+        assert_eq!(
+            apply_agent_round_directives(false, &parsed.rounds, &mut c),
+            AgentLimitApply::IgnoredDisabled
+        );
+        assert_eq!(c.max_rounds, 10, "OFF — лимит не изменён");
+        assert_eq!(human_answer(&r), "Готово");
+        assert!(!details_text(&r).contains("herness-set"));
+        // ON: применяется (кламп 1..=1000)
+        assert_eq!(
+            apply_agent_round_directives(true, &[CONT_ROUNDS_MAX + 5], &mut c),
+            AgentLimitApply::Applied { value: CONT_ROUNDS_MAX, stop_reason: None }
+        );
+        assert_eq!(c.max_rounds, CONT_ROUNDS_MAX);
+        assert_eq!(human_answer(&r), "Готово");
+        // пустой/невалидный ввод не меняет state
+        let before = c.max_rounds;
+        assert_eq!(apply_agent_round_directives(true, &[], &mut c), AgentLimitApply::None);
+        assert_eq!(c.max_rounds, before);
     }
 
 }
