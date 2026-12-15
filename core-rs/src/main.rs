@@ -664,9 +664,118 @@ fn warm_hex(bytes: &[u8]) -> String {
     out
 }
 
-fn warm_bridge() -> ExitCode {
-    use std::io::{BufRead, Write};
+fn warm_payload(
+    line: &str,
+    token: &str,
+    model: &str,
+    base_grants: &[String],
+) -> (Option<serde_json::Value>, bool) {
     const MARKER: &str = "@@T37@@";
+    let payload = line.trim().strip_prefix(MARKER).unwrap_or(line.trim());
+    if payload.is_empty() {
+        return (None, false);
+    }
+    let Ok(request) = serde_json::from_str::<serde_json::Value>(payload) else {
+        return (None, false);
+    };
+    if request.get("kind").and_then(|v| v.as_str()) == Some("ready") {
+        return (None, false);
+    }
+    if request.get("quit").and_then(|v| v.as_bool()) == Some(true) {
+        return (None, true);
+    }
+    let id = request.get("id").and_then(|v| v.as_str()).unwrap_or("").to_string();
+    let task = request
+        .get("task")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .trim()
+        .to_string();
+    let chat = request.get("chat").and_then(|v| v.as_bool()).unwrap_or(false);
+    let requested: Vec<String> = request
+        .get("tools")
+        .and_then(|v| v.as_array())
+        .map(|items| items.iter().filter_map(|item| item.as_str().map(str::to_string)).collect())
+        .unwrap_or_default();
+    if task.is_empty() {
+        return (
+            Some(serde_json::json!({"kind": "error", "id": id, "error": "пустая задача"})),
+            false,
+        );
+    }
+    let mut granted: Vec<String> = Vec::new();
+    let mut bad_tool: Option<String> = None;
+    for tool in &requested {
+        if !base_grants.iter().any(|allowed| allowed == tool) {
+            bad_tool = Some(format!("инструмент не выдан комнате: {tool}"));
+            break;
+        }
+        if !granted.iter().any(|item| item == tool) {
+            granted.push(tool.clone());
+        }
+    }
+    if let Some(error) = bad_tool {
+        return (
+            Some(serde_json::json!({"kind": "error", "id": id, "error": error})),
+            false,
+        );
+    }
+    let scope = request.get("scope").and_then(|v| v.as_str()).unwrap_or("");
+    let full_task = if scope.trim().is_empty() {
+        task
+    } else {
+        format!("{task}\n\nРамки задачи (не менять): {scope}")
+    };
+    let mut budget = hs_core::loopmod::Budget { steps: 8, seconds: 120.0, allowance: 0.05 };
+    if let Some(value) = request.get("budget") {
+        if let Some(steps) = value.get("steps").and_then(|v| v.as_u64()) {
+            budget.steps = steps as usize;
+        }
+        if let Some(seconds) = value.get("seconds").and_then(|v| v.as_f64()) {
+            budget.seconds = seconds;
+        }
+        if let Some(allowance) = value.get("allowance").and_then(|v| v.as_f64()) {
+            budget.allowance = allowance;
+        }
+    }
+    let journal_path = std::path::Path::new("/journal.bin");
+    if let Err(error) = fs::write(journal_path, b"") {
+        return (
+            Some(serde_json::json!({"kind": "error", "id": id, "error": format!("журнал не сброшен: {error}")})),
+            false,
+        );
+    }
+    let mut link = hs_core::model::HttpBridge::new(&bridge_host(), 8790, token, model);
+    link.system = if chat { chat_system() } else { system_for(&granted) };
+    std::env::set_var("HS_CHAT", if chat { "1" } else { "0" });
+    match hs_core::loopmod::run_task_with_budget(journal_path, &full_task, &mut link, budget, granted)
+    {
+        Ok(outcome) => {
+            let bytes = fs::read(journal_path).unwrap_or_default();
+            (
+                Some(serde_json::json!({
+                    "kind": "result",
+                    "id": id,
+                    "status": outcome.status,
+                    "steps": outcome.steps,
+                    "calls": outcome.calls,
+                    "journal_hex": warm_hex(&bytes),
+                })),
+                false,
+            )
+        }
+        Err(error) => (
+            Some(serde_json::json!({"kind": "error", "id": id, "error": format!("цикл: {error}")})),
+            false,
+        ),
+    }
+}
+
+fn warm_bridge() -> ExitCode {
+    use std::io::{BufRead, BufReader, Write};
+    use std::net::TcpListener;
+    const MARKER: &str = "@@T37@@";
+    const GUEST_PORT: u16 = 8798;
     let base_grants = match require_grants(std::path::Path::new("/tools")) {
         Ok(granted) => granted,
         Err(error) => {
@@ -684,6 +793,15 @@ fn warm_bridge() -> ExitCode {
     if !mounted {
         println!("warm: диск не смонтирован — файловые задачи будут без файлов");
     }
+    // Канал задач — локальный TCP внутри QEMU user-net (hostfwd только 127.0.0.1 на хосте);
+    // serial/stdin на Windows-консоли QEMU терял символы, поэтому задача не доходила.
+    let listener = match TcpListener::bind(("0.0.0.0", GUEST_PORT)) {
+        Ok(listener) => listener,
+        Err(error) => {
+            eprintln!("warm: порт {GUEST_PORT}: {error}");
+            return ExitCode::FAILURE;
+        }
+    };
     println!(
         "{MARKER}{}",
         serde_json::json!({
@@ -694,114 +812,23 @@ fn warm_bridge() -> ExitCode {
         })
     );
     let _ = std::io::stdout().flush();
-    let stdin = std::io::stdin();
-    for line in stdin.lock().lines() {
-        let Ok(line) = line else { break; };
-        let line = line.trim();
-        let Some(payload) = line.strip_prefix(MARKER) else { continue; };
-        let Ok(request) = serde_json::from_str::<serde_json::Value>(payload) else { continue; };
-        if request.get("kind").and_then(|v| v.as_str()) == Some("ready") {
-            continue; // эхо собственного ready-маркера
-        }
-        let id = request.get("id").and_then(|v| v.as_str()).unwrap_or("").to_string();
-        if request.get("quit").and_then(|v| v.as_bool()) == Some(true) {
-            break;
-        }
-        let task = request.get("task").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
-        let chat = request.get("chat").and_then(|v| v.as_bool()).unwrap_or(false);
-        let requested: Vec<String> = request
-            .get("tools")
-            .and_then(|v| v.as_array())
-            .map(|items| {
-                items.iter().filter_map(|item| item.as_str().map(str::to_string)).collect()
-            })
-            .unwrap_or_default();
-        if task.is_empty() {
-            println!(
-                "{MARKER}{}",
-                serde_json::json!({"kind": "error", "id": id, "error": "пустая задача"})
-            );
-            let _ = std::io::stdout().flush();
-            continue;
-        }
-        let mut granted: Vec<String> = Vec::new();
-        let mut bad_tool: Option<String> = None;
-        for tool in &requested {
-            if !base_grants.iter().any(|allowed| allowed == tool) {
-                bad_tool = Some(format!("инструмент не выдан комнате: {tool}"));
-                break;
+    for stream in listener.incoming() {
+        let Ok(mut stream) = stream else { continue; };
+        let Ok(reader_stream) = stream.try_clone() else { continue; };
+        let reader = BufReader::new(reader_stream);
+        for line in reader.lines() {
+            let Ok(line) = line else { break; };
+            let (response, quit) = warm_payload(&line, &token, &model, &base_grants);
+            if let Some(value) = response {
+                if writeln!(stream, "{value}").is_err() {
+                    break;
+                }
+                let _ = stream.flush();
             }
-            if !granted.iter().any(|item| item == tool) {
-                granted.push(tool.clone());
+            if quit {
+                return ExitCode::SUCCESS;
             }
         }
-        if let Some(error) = bad_tool {
-            println!(
-                "{MARKER}{}",
-                serde_json::json!({"kind": "error", "id": id, "error": error})
-            );
-            let _ = std::io::stdout().flush();
-            continue;
-        }
-        let scope = request.get("scope").and_then(|v| v.as_str()).unwrap_or("");
-        let full_task = if scope.trim().is_empty() {
-            task
-        } else {
-            format!("{task}\n\nРамки задачи (не менять): {scope}")
-        };
-        let mut budget = hs_core::loopmod::Budget { steps: 8, seconds: 120.0, allowance: 0.05 };
-        if let Some(value) = request.get("budget") {
-            if let Some(steps) = value.get("steps").and_then(|v| v.as_u64()) {
-                budget.steps = steps as usize;
-            }
-            if let Some(seconds) = value.get("seconds").and_then(|v| v.as_f64()) {
-                budget.seconds = seconds;
-            }
-            if let Some(allowance) = value.get("allowance").and_then(|v| v.as_f64()) {
-                budget.allowance = allowance;
-            }
-        }
-        let journal_path = std::path::Path::new("/journal.bin");
-        if let Err(error) = fs::write(journal_path, b"") {
-            println!(
-                "{MARKER}{}",
-                serde_json::json!({"kind": "error", "id": id, "error": format!("журнал не сброшен: {error}")})
-            );
-            let _ = std::io::stdout().flush();
-            continue;
-        }
-        let mut link = hs_core::model::HttpBridge::new(&bridge_host(), 8790, &token, &model);
-        link.system = if chat { chat_system() } else { system_for(&granted) };
-        std::env::set_var("HS_CHAT", if chat { "1" } else { "0" });
-        match hs_core::loopmod::run_task_with_budget(
-            journal_path,
-            &full_task,
-            &mut link,
-            budget,
-            granted,
-        ) {
-            Ok(outcome) => {
-                let bytes = fs::read(journal_path).unwrap_or_default();
-                println!(
-                    "{MARKER}{}",
-                    serde_json::json!({
-                        "kind": "result",
-                        "id": id,
-                        "status": outcome.status,
-                        "steps": outcome.steps,
-                        "calls": outcome.calls,
-                        "journal_hex": warm_hex(&bytes),
-                    })
-                );
-            }
-            Err(error) => {
-                println!(
-                    "{MARKER}{}",
-                    serde_json::json!({"kind": "error", "id": id, "error": format!("цикл: {error}")})
-                );
-            }
-        }
-        let _ = std::io::stdout().flush();
     }
     ExitCode::SUCCESS
 }

@@ -139,8 +139,8 @@
     {"name": "RESOLVE_NO_XDEV", "sources": ["admit.rs:329", "admit.rs:407", "head.rs:412"]}
   ],
   "namespaces": [
-    {"name": "CLONE_NEWNS", "sources": ["main.rs:1185"], "note": "mount namespace (проба unshare_works)"},
-    {"name": "CLONE_NEWUSER", "sources": ["main.rs:1186"], "note": "user namespace (проба unshare_works)"}
+    {"name": "CLONE_NEWNS", "sources": ["main.rs:1212"], "note": "mount namespace (проба unshare_works)"},
+    {"name": "CLONE_NEWUSER", "sources": ["main.rs:1213"], "note": "user namespace (проба unshare_works)"}
   ],
   "socket_filter": {
     "file": "sandbox.rs",

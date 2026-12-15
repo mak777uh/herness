@@ -149,7 +149,7 @@ if ($Mode -eq "loop-bridge" -and $Net -and -not $env:HS_COLD -and -not $HostRun 
         Write-Host ("журнал на хосте: {0} байт" -f (Get-Item $journalPath).Length)
         $acceptOut = & python (Join-Path $root "bin\accept.py") $criteriaAbs $journalPath 2>&1
         $acceptCode = $LASTEXITCODE
-        $verdict = "UNKNOWN"
+        $verdict = if ($acceptCode -eq 0) { "PASS" } else { "FAIL" }
         foreach ($line in $acceptOut) {
             $text = "$line"
             if ($text -match '^итог:\s*(\S+)') { $verdict = $Matches[1] }
@@ -264,7 +264,7 @@ Write-Host ("журнал на хосте: {0} байт" -f (Get-Item $journal).
 $criteriaArg = if (Test-Path $criteriaPath) { $criteriaPath } else { Join-Path $root $Criteria }
 $acceptOut = & python (Join-Path $root "bin\accept.py") $criteriaArg $journal 2>&1
 $acceptCode = $LASTEXITCODE
-$verdict = "UNKNOWN"
+$verdict = if ($acceptCode -eq 0) { "PASS" } else { "FAIL" }
 foreach ($line in $acceptOut) {
     $text = "$line"
     if ($text -match '^итог:\s*(\S+)') { $verdict = $Matches[1] }

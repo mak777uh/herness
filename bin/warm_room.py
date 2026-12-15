@@ -123,6 +123,7 @@ def _cleanup_orphan() -> None:
 class WarmRoom:
     def __init__(self, port: int = PORT):
         self.port = port
+        self.ctrl_port = port + 1000
         self.token = secrets.token_hex(16)
         self.proc: subprocess.Popen | None = None
         self.ready = threading.Event()
@@ -176,7 +177,8 @@ class WarmRoom:
             "-drive", f"file={self._image()},format=raw,if=virtio",
             "-append", "console=ttyS0 panic=-1 ip=10.0.2.15::10.0.2.2:255.255.255.0::eth0:off",
             "-nographic", "-no-reboot",
-            "-netdev", "user,id=n0", "-device", "virtio-net-pci,netdev=n0",
+            "-netdev", f"user,id=n0,hostfwd=tcp:127.0.0.1:{self.ctrl_port}-:8798",
+            "-device", "virtio-net-pci,netdev=n0",
             "-accel", "whpx",
         ]
         started = time.time()
@@ -302,24 +304,25 @@ class WarmRoom:
             "scope": request.get("scope", ""), "budget": request.get("budget", {}),
         }
         try:
-            self.proc.stdin.write(MARKER + json.dumps(payload, ensure_ascii=False) + "\n")
-            self.proc.stdin.flush()
-        except (OSError, ValueError) as exc:
-            return {"ok": False, "sent": False, "restarted": False, "error": f"запись в QEMU: {exc}"}
-        deadline = time.time() + timeout
-        while time.time() < deadline:
-            with self.lock:
-                data = self.responses.pop(ident, None)
-            if data is not None:
-                self.last_active = time.time()
-                if data.get("kind") == "result":
-                    return {"ok": True, "sent": True, **data}
-                return {"ok": False, "sent": True, "error": str(data.get("error", "неизвестная ошибка"))}
-            if self.dead or self.proc.poll() is not None:
-                return {"ok": False, "sent": True, "error": "QEMU умер после отправки задачи"}
-            time.sleep(0.1)
-        self._stop()
-        return {"ok": False, "sent": True, "error": "таймаут ответа после отправки задачи (ретрай запрещён)"}
+            with socket.create_connection(("127.0.0.1", self.ctrl_port), timeout=5) as conn:
+                conn.settimeout(timeout)
+                conn.sendall((json.dumps(payload, ensure_ascii=False) + "\n").encode("utf-8"))
+                line = conn.makefile("r", encoding="utf-8").readline()
+        except OSError as exc:
+            return {"ok": False, "sent": False, "restarted": False,
+                    "error": f"канал задачи до отправки: {exc}"}
+        if not line:
+            return {"ok": False, "sent": True, "error": "QEMU закрыл канал после отправки задачи (ретрай запрещён)"}
+        try:
+            data = json.loads(line)
+        except ValueError:
+            return {"ok": False, "sent": True, "error": "битый ответ QEMU (ретрай запрещён)"}
+        self.last_active = time.time()
+        if data.get("kind") == "result":
+            return {"ok": True, "sent": True, **data}
+        if data.get("kind") == "error":
+            return {"ok": False, "sent": True, "error": str(data.get("error", "неизвестная ошибка"))}
+        return {"ok": False, "sent": True, "error": "неизвестный ответ QEMU (ретрай запрещён)"}
 
     def serve(self) -> int:
         RUNS.mkdir(parents=True, exist_ok=True)
