@@ -20,7 +20,11 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from core.task_protocol import TaskBoard, TaskProtocolError  # noqa: E402
+from core.task_protocol import (  # noqa: E402
+    AttemptLog, QuestionQueue, TaskBoard, TaskProtocolError, block_task,
+    ensure_questions, import_legacy, load_stuck, record_attempt,
+    render_agent_state, render_worklist, unblock_task,
+)
 
 
 def _load(path: str) -> TaskBoard:
@@ -101,6 +105,154 @@ def cmd_stats(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_import_legacy(args: argparse.Namespace) -> int:
+    try:
+        board = _load(args.board)
+        result = import_legacy(board, args.queue, args.map)
+        if args.dry_run:
+            print(json.dumps({"dry_run": True, **result["counts"]}, ensure_ascii=False))
+            return 0
+        board.save(args.board)
+    except (TaskProtocolError, OSError, json.JSONDecodeError) as error:
+        return _print_error(error)
+    counts = result["counts"]
+    print(
+        f"legacy: active {counts['active']}; imported {counts['imported']}; "
+        f"already {counts['already_present']}; completed skipped {counts['skipped_completed']}; "
+        f"map {args.map}"
+    )
+    return 0
+
+
+def _path(value: str | None, board: str, name: str) -> Path:
+    return Path(value) if value else Path(board).parent / name
+
+
+def cmd_questions(args: argparse.Namespace) -> int:
+    try:
+        board = _load(args.board)
+        qpath = _path(args.questions, args.board, "questions.jsonl")
+        queue = QuestionQueue.load(qpath)
+        added = ensure_questions(board, queue) if args.sync else []
+        if added:
+            queue.save(qpath)
+    except (TaskProtocolError, OSError, json.JSONDecodeError) as error:
+        return _print_error(error)
+    if args.json:
+        print(json.dumps([q.as_dict() for q in queue.questions], ensure_ascii=False, indent=2))
+        return 0
+    opened = queue.open_questions()
+    print(f"questions: {len(queue.questions)}; open {len(opened)}; answered {len(queue.questions) - len(opened)}; sync added {len(added)}")
+    for q in opened:
+        print(f"  {q.id} · {q.task_id} · owner {q.owner}: {q.question}")
+    return 0
+
+
+def cmd_answer(args: argparse.Namespace) -> int:
+    try:
+        qpath = _path(args.questions, args.board, "questions.jsonl")
+        queue = QuestionQueue.load(qpath)
+        q = queue.answer(args.question, args.answer, args.owner)
+        queue.save(qpath)
+    except (TaskProtocolError, OSError, json.JSONDecodeError) as error:
+        return _print_error(error)
+    print(f"answered {q.id}: {q.answered_by} · {q.answered_at}")
+    return 0
+
+
+def cmd_block(args: argparse.Namespace) -> int:
+    try:
+        board = _load(args.board)
+        qpath = _path(args.questions, args.board, "questions.jsonl")
+        queue = QuestionQueue.load(qpath)
+        task, q = block_task(board, queue, args.task, args.owner, args.question, args.question_owner)
+        board.save(args.board)
+        queue.save(qpath)
+    except (TaskProtocolError, OSError, json.JSONDecodeError) as error:
+        return _print_error(error)
+    print(f"blocked {task.id}; question {q.id} ({q.owner})")
+    return 0
+
+
+def cmd_attempt(args: argparse.Namespace) -> int:
+    try:
+        board = _load(args.board)
+        qpath = _path(args.questions, args.board, "questions.jsonl")
+        apath = _path(args.attempts, args.board, "attempts.jsonl")
+        spath = _path(args.stuck, args.board, "stuck.jsonl")
+        queue = QuestionQueue.load(qpath)
+        attempts = AttemptLog.load(apath)
+        result = record_attempt(
+            board, attempts, queue, spath, args.task, args.owner, args.outcome,
+            measure=args.measure, note=args.note, question_owner=args.question_owner,
+        )
+        board.save(args.board)
+        if result.get("stuck"):
+            queue.save(qpath)
+    except (TaskProtocolError, OSError, json.JSONDecodeError) as error:
+        return _print_error(error)
+    if result.get("stuck"):
+        q = result["question"]
+        print(f"STUCK {args.task}: {result['reason']}; question {q['id']} ({q['owner']}); цикл остановлен")
+        return 3
+    print(f"attempt {args.task}: {result['attempt']['outcome']} · measure {result['attempt']['measure'] or '—'}")
+    return 0
+
+
+def cmd_unblock(args: argparse.Namespace) -> int:
+    try:
+        board = _load(args.board)
+        qpath = _path(args.questions, args.board, "questions.jsonl")
+        queue = QuestionQueue.load(qpath)
+        task = unblock_task(board, queue, args.task, args.owner)
+        board.save(args.board)
+    except (TaskProtocolError, OSError, json.JSONDecodeError) as error:
+        return _print_error(error)
+    print(f"unblocked {task.id}; open; владельца и критерий подтвердить при взятии")
+    return 0
+
+
+def cmd_worklist(args: argparse.Namespace) -> int:
+    try:
+        board = _load(args.board)
+        qpath = _path(args.questions, args.board, "questions.jsonl")
+        queue = QuestionQueue.load(qpath)
+        if args.sync:
+            added = ensure_questions(board, queue)
+            if added:
+                queue.save(qpath)
+        apath = _path(args.attempts, args.board, "attempts.jsonl")
+        spath = _path(args.stuck, args.board, "stuck.jsonl")
+        attempts = AttemptLog.load(apath)
+        stuck_records = load_stuck(spath)
+        worklist = render_worklist(board, queue, attempts, stuck_records)
+        state = render_agent_state(board, queue, attempts, stuck_records)
+        outdir = Path(args.out_dir) if args.out_dir else Path(args.board).parent
+        work_path = outdir / "WORKLIST.md"
+        state_path = outdir / "AGENT_STATE.md"
+        if args.write:
+            outdir.mkdir(parents=True, exist_ok=True)
+            work_path.write_text(worklist, encoding="utf-8")
+            state_path.write_text(state, encoding="utf-8")
+            print(f"written {work_path}; {state_path}")
+            return 0
+        if args.check:
+            problems = []
+            if not work_path.exists() or work_path.read_text(encoding="utf-8") != worklist:
+                problems.append(str(work_path))
+            if not state_path.exists() or state_path.read_text(encoding="utf-8") != state:
+                problems.append(str(state_path))
+            if problems:
+                print("FAIL: drift: " + ", ".join(problems), file=sys.stderr)
+                return 1
+            print(f"OK: worklist/state актуальны ({len(worklist)} + {len(state)} байт)")
+            return 0
+        print(worklist)
+        return 0
+    except (TaskProtocolError, OSError, json.JSONDecodeError) as error:
+        return _print_error(error)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Общий список задач с обязательным вердиктом (D-101)")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -130,6 +282,68 @@ def main(argv: list[str] | None = None) -> int:
     p_stats = sub.add_parser("stats", help="сводка")
     p_stats.add_argument("board")
     p_stats.set_defaults(func=cmd_stats)
+
+    p_import = sub.add_parser("import-legacy", help="T-102: импортировать активную legacy-очередь как blocked-триаж")
+    p_import.add_argument("board")
+    p_import.add_argument("--queue", required=True, help="legacy queue.json (не изменяется)")
+    p_import.add_argument("--map", required=True, help="куда записать legacy-map.json")
+    p_import.add_argument("--dry-run", action="store_true")
+    p_import.set_defaults(func=cmd_import_legacy)
+
+    p_questions = sub.add_parser("questions", help="T-103: вопросы к владельцу (не теряются)")
+    p_questions.add_argument("board")
+    p_questions.add_argument("--questions", help="questions.jsonl (по умолчанию рядом с board)")
+    p_questions.add_argument("--sync", action="store_true", help="добавить вопросы для blocked-задач")
+    p_questions.add_argument("--json", action="store_true")
+    p_questions.set_defaults(func=cmd_questions)
+
+    p_answer = sub.add_parser("answer", help="T-103: ответить на вопрос (запись сохраняется)")
+    p_answer.add_argument("board")
+    p_answer.add_argument("--question", required=True)
+    p_answer.add_argument("--owner", required=True, help="кто отвечает")
+    p_answer.add_argument("--answer", required=True)
+    p_answer.add_argument("--questions")
+    p_answer.set_defaults(func=cmd_answer)
+
+    p_block = sub.add_parser("block", help="T-103: остановить активную задачу с вопросом")
+    p_block.add_argument("board")
+    p_block.add_argument("task")
+    p_block.add_argument("--owner", required=True)
+    p_block.add_argument("--question", required=True)
+    p_block.add_argument("--question-owner", default="owner")
+    p_block.add_argument("--questions")
+    p_block.set_defaults(func=cmd_block)
+
+    p_attempt = sub.add_parser("attempt", help="T-103: записать попытку; 3 одинаковых — stuck-guard")
+    p_attempt.add_argument("board")
+    p_attempt.add_argument("task")
+    p_attempt.add_argument("--owner", required=True)
+    p_attempt.add_argument("--outcome", required=True, choices=("FAIL", "UNKNOWN", "ABORTED", "PASS"))
+    p_attempt.add_argument("--measure", help="число/значение измерения; одинаковое три раза = нет нового числа")
+    p_attempt.add_argument("--note")
+    p_attempt.add_argument("--question-owner", default="owner")
+    p_attempt.add_argument("--questions")
+    p_attempt.add_argument("--attempts")
+    p_attempt.add_argument("--stuck")
+    p_attempt.set_defaults(func=cmd_attempt)
+
+    p_unblock = sub.add_parser("unblock", help="T-103: вернуть blocked-задачу в open после ответов")
+    p_unblock.add_argument("board")
+    p_unblock.add_argument("task")
+    p_unblock.add_argument("--owner", required=True)
+    p_unblock.add_argument("--questions")
+    p_unblock.set_defaults(func=cmd_unblock)
+
+    p_work = sub.add_parser("worklist", help="T-103: сгенерировать WORKLIST.md/AGENT_STATE.md")
+    p_work.add_argument("board")
+    p_work.add_argument("--questions")
+    p_work.add_argument("--attempts")
+    p_work.add_argument("--stuck")
+    p_work.add_argument("--out-dir")
+    p_work.add_argument("--sync", action="store_true")
+    p_work.add_argument("--write", action="store_true")
+    p_work.add_argument("--check", action="store_true")
+    p_work.set_defaults(func=cmd_worklist)
 
     args = parser.parse_args(argv)
     return args.func(args)

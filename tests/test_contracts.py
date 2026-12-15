@@ -6,13 +6,19 @@
 
 from __future__ import annotations
 
+import json
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from core.contracts import Artifact, Boundary, Claim, ContractError, Event, Report, Request, verdict  # noqa: E402
-from core.task_protocol import Evidence, Task, TaskBoard, TaskProtocolError  # noqa: E402
+from core.task_protocol import (  # noqa: E402
+    AttemptLog, Evidence, QuestionQueue, Task, TaskBoard, TaskProtocolError,
+    block_task, ensure_questions, import_legacy, load_stuck, record_attempt,
+    render_agent_state, render_worklist, unblock_task,
+)
 
 CASES: list[tuple[str, bool, callable]] = []
 
@@ -343,6 +349,122 @@ def _():
 @case("board: blocked без question — отказ", True)
 def _():
     _task(status="blocked").validate()
+
+
+@case("T-102: активные legacy → blocked-триаж; legacy не переписан; completed не импортирован", False)
+def _():
+    with tempfile.TemporaryDirectory() as td:
+        queue_path = Path(td) / "queue.json"
+        map_path = Path(td) / "legacy-map.json"
+        queue = {
+            "schema": "lab.queue.v1",
+            "updated": "2026-12-15T20:00:00+03:00",
+            "items": [
+                {"id": "task-10", "title": "legacy in progress", "status": "in_progress",
+                 "impact": 5, "cost": "M", "tie": -2, "owner": "herness-dev", "why": "старый контекст"},
+                {"id": "task-2", "title": "legacy pending", "status": "pending",
+                 "impact": 4, "cost": "S", "tie": 1, "owner": "room-ui", "why": "ожидает"},
+                {"id": "owner-q1", "title": "legacy owner gate", "status": "owner_gated",
+                 "impact": 3, "cost": "L", "tie": 0, "owner": "owner", "why": "Q-1"},
+                {"id": "task-1", "title": "legacy completed", "status": "completed",
+                 "impact": 5, "cost": "S", "tie": 0, "why": "уже закрыто"},
+            ],
+        }
+        queue_path.write_text(json.dumps(queue, ensure_ascii=False), encoding="utf-8")
+        original = queue_path.read_bytes()
+        board = TaskBoard(tasks=[_task(id="T-101")])
+        result = import_legacy(board, queue_path, map_path, now="2026-12-15T20:10:00Z")
+        assert result["counts"]["active"] == 3
+        assert result["counts"]["imported"] == 3
+        assert result["counts"]["skipped_completed"] == 1
+        assert queue_path.read_bytes() == original, "legacy queue не должен меняться"
+        assert board.task("T-201").id == "T-201"
+        assert board.task("T-201").status == "blocked"
+        assert board.task("T-201").question and board.task("T-201").verdict is None
+        assert board.task("T-201").trace_id == "legacy:task-2"
+        assert board.task("T-202").trace_id == "legacy:task-10"
+        assert board.task("T-203").trace_id == "legacy:owner-q1"
+        assert all("legacy:task-1" != (task.trace_id or "") for task in board.tasks)
+        board.validate()
+        again = import_legacy(board, queue_path, map_path, now="2026-12-15T20:11:00Z")
+        assert again["counts"]["imported"] == 0
+        assert again["counts"]["already_present"] == 3
+        assert len(board.tasks) == 4
+        saved = json.loads(map_path.read_text(encoding="utf-8"))
+        assert saved["schema"] == "herness.legacy-migration.v1"
+        assert saved["source_sha256"] == result["source_sha256"]
+        assert saved["items"]["task-2"]["task_id"] == "T-201"
+        assert saved["counts"]["skipped_completed"] == 1
+
+
+@case("T-103: вопрос сохраняется, ответ не удаляет запись, unblock только после ответа", False)
+def _():
+    with tempfile.TemporaryDirectory() as td:
+        board = TaskBoard(tasks=[_task(id="T-101")])
+        board.claim("T-101", "lead")
+        qpath = Path(td) / "questions.jsonl"
+        queue = QuestionQueue(path=qpath)
+        task, q = block_task(board, queue, "T-101", "lead", "Какой критерий приёмки?")
+        assert task.status == "blocked" and task.question
+        assert q.status == "open" and q.owner == "owner"
+        assert qpath.exists()
+        assert ensure_questions(board, queue) == [], "открытый вопрос не дублируется"
+        try:
+            unblock_task(board, queue, "T-101", "lead")
+            raise AssertionError("unblock с открытым вопросом должен быть отказом")
+        except TaskProtocolError:
+            pass
+        queue.answer(q.id, "Критерий: тест зелёный.", "owner")
+        reopened = QuestionQueue.load(qpath)
+        record = reopened.by_id(q.id)
+        assert record.status == "answered" and record.answer == "Критерий: тест зелёный."
+        assert record.answered_by == "owner" and record.answered_at
+        task = unblock_task(board, reopened, "T-101", "lead")
+        assert task.status == "open" and task.question is None
+        assert reopened.by_id(q.id).status == "answered", "ответ не теряется после unblock"
+
+
+@case("T-103: 3 одинаковых FAIL/measure — stuck-guard, вопрос и разбор; 2 — нет", False)
+def _():
+    with tempfile.TemporaryDirectory() as td:
+        board = TaskBoard(tasks=[_task(id="T-102")])
+        board.claim("T-102", "lead")
+        qpath = Path(td) / "questions.jsonl"
+        apath = Path(td) / "attempts.jsonl"
+        spath = Path(td) / "stuck.jsonl"
+        queue = QuestionQueue(path=qpath)
+        attempts = AttemptLog(path=apath)
+        first = record_attempt(board, attempts, queue, spath, "T-102", "lead", "FAIL", measure="0", at="2026-12-15T20:20:00Z")
+        second = record_attempt(board, attempts, queue, spath, "T-102", "lead", "FAIL", measure="0", at="2026-12-15T20:21:00Z")
+        assert not first["stuck"] and not second["stuck"]
+        assert board.task("T-102").status == "claimed"
+        third = record_attempt(board, attempts, queue, spath, "T-102", "lead", "FAIL", measure="0", at="2026-12-15T20:22:00Z")
+        assert third["stuck"]
+        assert board.task("T-102").status == "blocked"
+        assert board.task("T-102").question and "Stuck-guard" in board.task("T-102").question
+        assert queue.open_for_task("T-102")
+        assert len(load_stuck(spath)) == 1
+        assert load_stuck(spath)[0]["outcome"] == "FAIL"
+        assert board.next_task() is None, "stuck-задача не должна выбираться next"
+        reloaded = AttemptLog.load(apath)
+        assert len(reloaded.for_task("T-102")) == 3
+        assert queue.by_id(third["question"]["id"]).status == "open"
+
+
+@case("T-103: worklist/AGENT_STATE генерируются детерминированно и показывают next/вопросы", False)
+def _():
+    board = TaskBoard(tasks=[_task(id="T-101"), _task(id="T-102", status="blocked", question="Нужен критерий?")])
+    queue = QuestionQueue()
+    ensure_questions(board, queue, asked_at="2026-12-15T20:30:00Z")
+    work = render_worklist(board, queue)
+    state = render_agent_state(board, queue)
+    assert "WORKLIST" in work and "Следующая задача" in work
+    assert "Нужен критерий?" in work and "T-102" in work
+    assert "AGENT_STATE" in state and "T-101" in state
+    assert "T-102" in state and "Нужен критерий?" in state
+    assert work == render_worklist(board, queue)
+    assert state == render_agent_state(board, queue)
+    assert queue.open_questions()[0].owner == "owner"
 
 
 def main() -> int:

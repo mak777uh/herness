@@ -1,0 +1,41 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "python tests/test_contracts.py",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "python bin/task_protocol.py validate lab/tasks/board.json",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "core/task_protocol.py",
+      "sha256": "4dba4ba8da0ac6dcc157746ce6148d8bda95a864677df436fb8ab268957d8182"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/task_protocol.py",
+      "sha256": "7a1d3c37f16514a8b7ce7a61473fe8f39f8ef34aa2f33b66cdfa0a5fa5973d0e"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_contracts.py",
+      "sha256": "9e73710732cfd724e9f5d25dd64d97d33284f75f9e4635c62eade4236ad327d0"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/TASK-PROTOCOL.md",
+      "sha256": "091af31aa1c6b86c51b135bcae5ec5c7c766f2f3ae0f7e9baef1df35dd881d51"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/legacy-map.json",
+      "sha256": "22de2bd37125eb6e4e827f569ea19e625e797d091ae79a1fc21fcc53aab30dd6"
+    }
+  ],
+  "limitations": "T-102: 53 активных legacy-пункта импортированы как blocked-триаж (T-201+), а не как готовые к работе задачи; их acceptance/владелец не формализованы и требуют ответа/подтверждения (T-103 questions). Completed (44) не импортированы и не получили вердикт задним числом; legacy queue.json не изменён (sha256 B49D185A...4113B1B5). Все импортированные kind=build, created_at=момент миграции, исходный why сохранён в legacy-map.json; карта не позволяет молча мигрировать изменившуюся очередь. Автономный next не берёт blocked; вопросы-очередь, stuck-guard и worklist — T-103. Это не доказывает актуальность/корректность старых пунктов."
+}

@@ -11,6 +11,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from dataclasses import dataclass, field
@@ -21,6 +22,12 @@ SCHEMA = "herness.tasks.v1"
 STATUSES = ("open", "claimed", "running", "review", "done", "blocked")
 ACTIVE_STATUSES = ("claimed", "running", "review")
 KINDS = ("research", "experiment", "build", "fix", "review", "decision")
+LEGACY_ACTIVE_STATUSES = ("pending", "in_progress", "owner_gated")
+LEGACY_MIGRATION_SCHEMA = "herness.legacy-migration.v1"
+QUESTION_STATUSES = ("open", "answered")
+ATTEMPT_OUTCOMES = ("FAIL", "UNKNOWN", "ABORTED", "PASS")
+FAILURE_OUTCOMES = ("FAIL", "UNKNOWN", "ABORTED")
+STUCK_WINDOW = 3
 COSTS = ("S", "M", "L")
 COST_ORDER = {name: index for index, name in enumerate(COSTS)}
 VERDICTS = ("PASS", "FAIL", "PARTIAL", "VOID", "N-A", "UNKNOWN")
@@ -384,3 +391,633 @@ class TaskBoard:
         temp = target.with_suffix(target.suffix + ".tmp")
         temp.write_text(json.dumps(self.as_dict(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         temp.replace(target)
+
+
+def _legacy_sort_key(item: dict) -> tuple:
+    """Детерминированный порядок: task-N по номеру, прочие id — в конце."""
+    legacy_id = str(item.get("id", ""))
+    match = re.fullmatch(r"task-(\d+)", legacy_id)
+    if match:
+        return (0, int(match.group(1)), legacy_id)
+    return (1, 0, legacy_id)
+
+
+def import_legacy(
+    board: TaskBoard,
+    queue_path: str | Path,
+    map_path: str | Path,
+    now: str | None = None,
+) -> dict:
+    """T-102: импортировать активные legacy-пункты как blocked-триаж.
+
+    Legacy-очередь НЕ переписывается. Completed-пункты не импортируются и не
+    получают задним числом вердикт. Активные пункты (pending/in_progress/
+    owner_gated) получают T-201+ и попадают в board как blocked с вопросом:
+    критерий приёмки и владелец не формализованы. Маппинг — в legacy-map.json.
+    """
+    queue_path = Path(queue_path)
+    map_path = Path(map_path)
+    raw = queue_path.read_bytes()
+    source_sha = hashlib.sha256(raw).hexdigest()
+    queue = json.loads(raw.decode("utf-8"))
+    items = queue.get("items")
+    if not isinstance(items, list):
+        raise TaskProtocolError("legacy queue: items должен быть списком")
+    migrated_at = now or utc_now()
+    existing_map: dict = {}
+    if map_path.exists():
+        existing_map = json.loads(map_path.read_text(encoding="utf-8"))
+        if existing_map.get("source_sha256") != source_sha:
+            raise TaskProtocolError(
+                "legacy queue изменилась после миграции: legacy-map.json не совпадает по sha256; "
+                "новая миграция должна быть явной (не переписывать legacy/карту молча)"
+            )
+    mapping: dict = dict(existing_map.get("items") or {})
+    used = {task.id for task in board.tasks}
+    next_number = 201
+    imported = 0
+    already = 0
+    skipped_completed = 0
+    active_items = []
+    for item in items:
+        if not isinstance(item, dict):
+            raise TaskProtocolError("legacy queue: элемент должен быть объектом")
+        status = str(item.get("status", ""))
+        legacy_id = str(item.get("id", "")).strip()
+        if not legacy_id:
+            raise TaskProtocolError("legacy queue: элемент без id")
+        if status in LEGACY_ACTIVE_STATUSES:
+            active_items.append(item)
+        elif status == "completed":
+            skipped_completed += 1
+        # прочие статусы — не активны и не completed; не импортируем
+    active_items.sort(key=_legacy_sort_key)
+    created: list[Task] = []
+    for item in active_items:
+        legacy_id = str(item.get("id"))
+        title = str(item.get("title", "")).strip() or f"Legacy-задача {legacy_id}"
+        why = str(item.get("why", "")).strip()
+        legacy_status = str(item.get("status", ""))
+        mapping_entry = mapping.get(legacy_id)
+        if mapping_entry is None:
+            while f"T-{next_number:03d}" in used:
+                next_number += 1
+            task_id = f"T-{next_number:03d}"
+            next_number += 1
+            mapping[legacy_id] = {
+                "task_id": task_id,
+                "legacy_status": legacy_status,
+                "title": title,
+                "why": why,
+                "owner": item.get("owner"),
+                "impact": item.get("impact"),
+                "cost": item.get("cost"),
+                "tie": item.get("tie"),
+            }
+        else:
+            task_id = str(mapping_entry.get("task_id", ""))
+            if not re.fullmatch(r"T-\d{3,}", task_id):
+                raise TaskProtocolError(f"legacy-map: плохой task_id для {legacy_id}: {task_id!r}")
+        if any(task.id == task_id for task in board.tasks):
+            already += 1
+            continue
+        try:
+            impact = int(item.get("impact", 3))
+        except (TypeError, ValueError):
+            impact = 3
+        impact = max(1, min(5, impact))
+        cost = str(item.get("cost", "M"))
+        if cost not in COSTS:
+            cost = "M"
+        try:
+            tie = int(item.get("tie", 0))
+        except (TypeError, ValueError):
+            tie = 0
+        question = (
+            f"Legacy-задача {legacy_id} ({legacy_status}): подтвердить актуальность, владельца "
+            "и критерий приёмки до взятия. Исходная причина: " + (why or "не указана")
+        )
+        task = Task(
+            id=task_id,
+            title=title,
+            kind="build",
+            goal=f"D-101/T-102 legacy queue: {legacy_id}",
+            acceptance=(
+                "Legacy-перенос: критерий приёмки не формализован; подтвердить критерий "
+                "и владельца до взятия (старые completed не переписываются)."
+            ),
+            status="blocked",
+            owner=None,
+            impact=impact,
+            cost=cost,
+            tie=tie,
+            created_at=migrated_at,
+            question=question,
+            trace_id=f"legacy:{legacy_id}",
+            blocked_by=(),
+        )
+        board.tasks.append(task)
+        created.append(task)
+        imported += 1
+        used.add(task_id)
+    board.validate()
+    payload = {
+        "schema": LEGACY_MIGRATION_SCHEMA,
+        "decision": "D-101/T-102: активные legacy-пункты импортированы как blocked-триаж; legacy не переписан; completed не импортированы и не получили вердикт задним числом",
+        "source": str(queue_path),
+        "source_sha256": source_sha,
+        "source_updated": queue.get("updated"),
+        "migrated_at": migrated_at,
+        "active_statuses": list(LEGACY_ACTIVE_STATUSES),
+        "skipped_statuses": ["completed"],
+        "counts": {
+            "legacy_items": len(items),
+            "active": len(active_items),
+            "imported": imported,
+            "already_present": already,
+            "skipped_completed": skipped_completed,
+        },
+        "items": mapping,
+    }
+    map_path.parent.mkdir(parents=True, exist_ok=True)
+    temp = map_path.with_suffix(map_path.suffix + ".tmp")
+    temp.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    temp.replace(map_path)
+    return payload
+
+
+# ---------------------------------------------------------------------------
+# T-103: очередь вопросов, попытки, stuck-guard, worklist/AGENT_STATE
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class Question:
+    id: str
+    task_id: str
+    question: str
+    asked_by: str = "task_protocol"
+    asked_at: str = field(default_factory=utc_now)
+    owner: str = "owner"
+    status: str = "open"
+    answer: str | None = None
+    answered_by: str | None = None
+    answered_at: str | None = None
+
+    def validate(self) -> None:
+        if not re.fullmatch(r"Q-\d{3,}", self.id):
+            raise TaskProtocolError(f"question.id: ожидался Q-NNN, получено {self.id!r}")
+        if not re.fullmatch(r"T-\d{3,}", self.task_id):
+            raise TaskProtocolError(f"{self.id}.task_id: ожидался T-NNN")
+        _text(self.question, f"{self.id}.question")
+        for name in ("asked_by", "asked_at", "owner"):
+            _text(getattr(self, name), f"{self.id}.{name}")
+        if self.status not in QUESTION_STATUSES:
+            raise TaskProtocolError(f"{self.id}.status: неизвестный статус {self.status!r}")
+        if self.status == "answered":
+            _text(self.answer, f"{self.id}.answer")
+            _text(self.answered_by, f"{self.id}.answered_by")
+            _text(self.answered_at, f"{self.id}.answered_at")
+        else:
+            if self.answer is not None or self.answered_by is not None or self.answered_at is not None:
+                raise TaskProtocolError(f"{self.id}: open-вопрос не может иметь ответ")
+        for name in ("answer", "answered_by", "answered_at"):
+            value = getattr(self, name)
+            if value is not None:
+                _text(value, f"{self.id}.{name}")
+
+    def as_dict(self) -> dict:
+        return {
+            "id": self.id, "task_id": self.task_id, "question": self.question,
+            "asked_by": self.asked_by, "asked_at": self.asked_at, "owner": self.owner,
+            "status": self.status, "answer": self.answer,
+            "answered_by": self.answered_by, "answered_at": self.answered_at,
+        }
+
+    @classmethod
+    def from_dict(cls, data: object) -> "Question":
+        if not isinstance(data, dict):
+            raise TaskProtocolError("question: ожидался объект")
+        return cls(
+            id=str(data.get("id", "")), task_id=str(data.get("task_id", "")),
+            question=str(data.get("question", "")), asked_by=str(data.get("asked_by", "task_protocol")),
+            asked_at=str(data.get("asked_at", "")), owner=str(data.get("owner", "owner")),
+            status=str(data.get("status", "open")), answer=data.get("answer"),
+            answered_by=data.get("answered_by"), answered_at=data.get("answered_at"),
+        )
+
+
+@dataclass
+class QuestionQueue:
+    """Очередь вопросов: записи не удаляются; ответ меняет статус."""
+
+    path: Path | None = None
+    questions: list[Question] = field(default_factory=list)
+
+    def validate(self) -> None:
+        seen: set[str] = set()
+        for question in self.questions:
+            question.validate()
+            if question.id in seen:
+                raise TaskProtocolError(f"questions: дубль id {question.id}")
+            seen.add(question.id)
+
+    @classmethod
+    def load(cls, path: str | Path) -> "QuestionQueue":
+        path = Path(path)
+        queue = cls(path=path)
+        if not path.exists():
+            return queue
+        for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if not line.strip():
+                continue
+            try:
+                data = json.loads(line)
+            except json.JSONDecodeError as error:
+                raise TaskProtocolError(f"{path}:{lineno}: битый JSON ({error})") from error
+            queue.questions.append(Question.from_dict(data))
+        queue.validate()
+        return queue
+
+    def save(self, path: str | Path | None = None) -> None:
+        target = Path(path) if path is not None else self.path
+        if target is None:
+            raise TaskProtocolError("questions: путь не задан")
+        self.validate()
+        target.parent.mkdir(parents=True, exist_ok=True)
+        temp = target.with_suffix(target.suffix + ".tmp")
+        temp.write_text("".join(json.dumps(q.as_dict(), ensure_ascii=False) + "\n" for q in self.questions), encoding="utf-8")
+        temp.replace(target)
+        self.path = target
+
+    def next_id(self) -> str:
+        numbers = [int(q.id.split("-")[1]) for q in self.questions if re.fullmatch(r"Q-\d{3,}", q.id)]
+        return f"Q-{max(numbers, default=0) + 1:04d}"
+
+    def by_id(self, qid: str) -> Question:
+        for question in self.questions:
+            if question.id == qid:
+                return question
+        raise TaskProtocolError(f"нет вопроса {qid}")
+
+    def open_for_task(self, task_id: str) -> list[Question]:
+        return [q for q in self.questions if q.task_id == task_id and q.status == "open"]
+
+    def open_questions(self) -> list[Question]:
+        return [q for q in self.questions if q.status == "open"]
+
+    def ask(self, task_id: str, text: str, owner: str = "owner", asked_by: str = "task_protocol",
+            asked_at: str | None = None) -> Question:
+        question = Question(
+            id=self.next_id(), task_id=task_id, question=text, owner=owner,
+            asked_by=asked_by, asked_at=asked_at or utc_now(),
+        )
+        question.validate()
+        self.questions.append(question)
+        if self.path is not None:
+            self.save()
+        return question
+
+    def answer(self, qid: str, answer: str, by: str, at: str | None = None) -> Question:
+        question = self.by_id(qid)
+        if question.status != "open":
+            raise TaskProtocolError(f"{qid}: вопрос уже {question.status}")
+        question.answer = _text(answer, f"{qid}.answer")
+        question.answered_by = _text(by, f"{qid}.answered_by")
+        question.answered_at = at or utc_now()
+        question.status = "answered"
+        question.validate()
+        if self.path is not None:
+            self.save()
+        return question
+
+
+@dataclass(frozen=True)
+class Attempt:
+    task_id: str
+    owner: str
+    at: str
+    outcome: str
+    measure: str | None = None
+    note: str | None = None
+
+    def validate(self) -> None:
+        if not re.fullmatch(r"T-\d{3,}", self.task_id):
+            raise TaskProtocolError(f"attempt.task_id: {self.task_id!r}")
+        _text(self.owner, "attempt.owner")
+        _text(self.at, "attempt.at")
+        if self.outcome not in ATTEMPT_OUTCOMES:
+            raise TaskProtocolError(f"attempt.outcome: {self.outcome!r}")
+        if self.measure is not None:
+            _text(self.measure, "attempt.measure")
+        if self.note is not None:
+            _text(self.note, "attempt.note")
+
+    def as_dict(self) -> dict:
+        return {"task_id": self.task_id, "owner": self.owner, "at": self.at,
+                "outcome": self.outcome, "measure": self.measure, "note": self.note}
+
+    @classmethod
+    def from_dict(cls, data: object) -> "Attempt":
+        if not isinstance(data, dict):
+            raise TaskProtocolError("attempt: ожидался объект")
+        return cls(
+            task_id=str(data.get("task_id", "")), owner=str(data.get("owner", "")),
+            at=str(data.get("at", "")), outcome=str(data.get("outcome", "")),
+            measure=data.get("measure"), note=data.get("note"),
+        )
+
+
+@dataclass
+class AttemptLog:
+    path: Path | None = None
+    attempts: list[Attempt] = field(default_factory=list)
+
+    @classmethod
+    def load(cls, path: str | Path) -> "AttemptLog":
+        path = Path(path)
+        log = cls(path=path)
+        if not path.exists():
+            return log
+        for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if not line.strip():
+                continue
+            try:
+                data = json.loads(line)
+            except json.JSONDecodeError as error:
+                raise TaskProtocolError(f"{path}:{lineno}: битый JSON ({error})") from error
+            attempt = Attempt.from_dict(data)
+            attempt.validate()
+            log.attempts.append(attempt)
+        return log
+
+    def append(self, attempt: Attempt) -> None:
+        attempt.validate()
+        self.attempts.append(attempt)
+        if self.path is not None:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            with self.path.open("a", encoding="utf-8") as handle:
+                handle.write(json.dumps(attempt.as_dict(), ensure_ascii=False) + "\n")
+
+    def for_task(self, task_id: str) -> list[Attempt]:
+        return [a for a in self.attempts if a.task_id == task_id]
+
+
+def stuck_signal(attempts: list[Attempt], window: int = STUCK_WINDOW) -> tuple[bool, str]:
+    """3 последних одинаковых провала/UNKNOWN с одним и тем же измерением — стоп.
+
+    measure=None и measure="" считаются одинаковым «нет нового числа». PASS и
+    различающиеся измерения/исходы сигнал не дают.
+    """
+    recent = attempts[-window:]
+    if len(recent) < window:
+        return False, ""
+    outcomes = [a.outcome for a in recent]
+    if any(outcome not in FAILURE_OUTCOMES for outcome in outcomes):
+        return False, ""
+    if len(set(outcomes)) != 1:
+        return False, ""
+    measures = [("" if a.measure is None else a.measure.strip()) for a in recent]
+    if len(set(measures)) != 1:
+        return False, ""
+    measure = measures[0] or "не указано"
+    return True, (
+        f"{window} одинаковых исходов {outcomes[0]} с одинаковым измерением {measure!r}: "
+        "нового числа нет"
+    )
+
+
+def _append_jsonl(path: str | Path, payload: dict) -> None:
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with target.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(payload, ensure_ascii=False) + "\n")
+
+
+def block_task(board: TaskBoard, questions: QuestionQueue, task_id: str, actor: str,
+               question: str, question_owner: str = "owner") -> tuple[Task, Question]:
+    _text(actor, "actor")
+    _text(question, "question")
+    _text(question_owner, "question_owner")
+    task = board.task(task_id)
+    if task.status not in ACTIVE_STATUSES:
+        raise TaskProtocolError(f"{task_id}: block возможен только из активной задачи, сейчас {task.status}")
+    if task.owner != actor:
+        raise TaskProtocolError(f"{task_id}: block владельцем {actor!r} не совпадает с {task.owner!r}")
+    previous = task.status
+    task.status = "blocked"
+    task.question = question.strip()
+    try:
+        task.validate()
+        queued = questions.ask(task_id, task.question, owner=question_owner, asked_by=actor)
+    except Exception:
+        task.status = previous
+        task.question = None
+        raise
+    board.updated_at = utc_now()
+    return task, queued
+
+
+def ensure_questions(board: TaskBoard, questions: QuestionQueue, asked_at: str | None = None) -> list[Question]:
+    """Синхронизировать blocked-задачи с очередью; существующие вопросы не теряются."""
+    added: list[Question] = []
+    for task in board.tasks:
+        if task.status != "blocked" or not task.question:
+            continue
+        if questions.open_for_task(task.id):
+            continue
+        added.append(questions.ask(task.id, task.question, asked_by="task_protocol", asked_at=asked_at))
+    return added
+
+
+def unblock_task(board: TaskBoard, questions: QuestionQueue, task_id: str, actor: str) -> Task:
+    _text(actor, "actor")
+    task = board.task(task_id)
+    if task.status != "blocked":
+        raise TaskProtocolError(f"{task_id}: unblock возможен только из blocked, сейчас {task.status}")
+    open_questions = questions.open_for_task(task_id)
+    if open_questions:
+        ids = ", ".join(q.id for q in open_questions)
+        raise TaskProtocolError(f"{task_id}: сначала ответьте на вопросы {ids}")
+    if task.owner is not None and actor not in (task.owner, "owner"):
+        raise TaskProtocolError(f"{task_id}: unblock владельцем {actor!r} не совпадает с {task.owner!r}")
+    task.status = "open"
+    task.owner = None
+    task.claimed_at = None
+    task.question = None
+    task.validate()
+    board.updated_at = utc_now()
+    return task
+
+
+def record_attempt(board: TaskBoard, attempts: AttemptLog, questions: QuestionQueue,
+                   stuck_path: str | Path, task_id: str, owner: str, outcome: str,
+                   measure: str | None = None, note: str | None = None, at: str | None = None,
+                   question_owner: str = "owner") -> dict:
+    task = board.task(task_id)
+    if task.status not in ACTIVE_STATUSES:
+        raise TaskProtocolError(f"{task_id}: attempt возможен только из активной задачи, сейчас {task.status}")
+    if task.owner != owner:
+        raise TaskProtocolError(f"{task_id}: attempt владельцем {owner!r} не совпадает с {task.owner!r}")
+    attempt = Attempt(task_id=task_id, owner=owner, at=at or utc_now(), outcome=outcome,
+                      measure=measure, note=note)
+    attempt.validate()
+    attempts.append(attempt)
+    stuck, reason = stuck_signal(attempts.for_task(task_id))
+    if not stuck:
+        return {"stuck": False, "attempt": attempt.as_dict()}
+    question = (
+        f"Stuck-guard: {reason}. Задача остановлена после {STUCK_WINDOW} одинаковых попыток; "
+        "нужен разбор, новый сигнал или изменение подхода."
+    )
+    task, queued = block_task(board, questions, task_id, owner, question, question_owner=question_owner)
+    record = {
+        "task_id": task_id, "at": attempt.at, "outcome": attempt.outcome,
+        "measure": attempt.measure, "reason": reason, "question_id": queued.id,
+        "attempts": [a.as_dict() for a in attempts.for_task(task_id)[-STUCK_WINDOW:]],
+        "analysis": "Цикл остановлен: три одинаковых исхода/измерения не дают нового сигнала.",
+    }
+    _append_jsonl(stuck_path, record)
+    return {"stuck": True, "reason": reason, "question": queued.as_dict(),
+            "attempt": attempt.as_dict(), "stuck_record": record}
+
+
+def _priority(task: Task) -> tuple:
+    return (-task.impact, COST_ORDER[task.cost], -task.tie, task.id)
+
+
+def _load_stuck(path: str | Path | None) -> list[dict]:
+    if path is None:
+        return []
+    target = Path(path)
+    if not target.exists():
+        return []
+    records = []
+    for lineno, line in enumerate(target.read_text(encoding="utf-8").splitlines(), 1):
+        if line.strip():
+            try:
+                records.append(json.loads(line))
+            except json.JSONDecodeError as error:
+                raise TaskProtocolError(f"{target}:{lineno}: битый JSON ({error})") from error
+    return records
+
+
+def load_stuck(path: str | Path | None) -> list[dict]:
+    """Публичное чтение append-only stuck.jsonl (для CLI/worklist)."""
+    return _load_stuck(path)
+
+
+def render_worklist(board: TaskBoard, questions: QuestionQueue, attempts: AttemptLog | None = None,
+                    stuck_records: list[dict] | None = None) -> str:
+    """Детерминированный worklist; не зависит от текущего времени."""
+    attempts = attempts or AttemptLog()
+    stuck_records = stuck_records or _load_stuck(None)
+    open_tasks = sorted([t for t in board.tasks if t.status == "open" and all(
+        b in {x.id for x in board.tasks if x.status == "done"} for b in t.blocked_by)], key=_priority)
+    active = sorted([t for t in board.tasks if t.status in ACTIVE_STATUSES], key=lambda t: t.id)
+    blocked = sorted([t for t in board.tasks if t.status == "blocked"], key=lambda t: t.id)
+    done = sorted([t for t in board.tasks if t.status == "done"], key=lambda t: (t.finished_at or "", t.id), reverse=True)
+    lines = [
+        "# WORKLIST — HERNESS",
+        "",
+        "<!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->",
+        f"Доска: schema `{board.schema}`, updated_at `{board.updated_at}`.",
+        "",
+        "## Сводка",
+        f"- всего задач: {len(board.tasks)}",
+        f"- open: {sum(1 for t in board.tasks if t.status == 'open')}; "
+        f"active: {len(active)}; blocked: {len(blocked)}; done: {len(done)}",
+        f"- вопросов: {len(questions.questions)} (open {len(questions.open_questions())})",
+        f"- stuck-записей: {len(stuck_records)}",
+        "",
+        "## Следующая задача (`next`)",
+    ]
+    nxt = board.next_task()
+    if nxt is None:
+        lines.append("- нет готовых open-задач.")
+    else:
+        lines += [f"- `{nxt.id}` — {nxt.title}", f"  - goal: {nxt.goal}", f"  - acceptance: {nxt.acceptance}"]
+    lines += ["", "## Готовые к взятию (порядок `next`)", ""]
+    if not open_tasks:
+        lines.append("- —")
+    for task in open_tasks:
+        lines.append(f"- `{task.id}` · impact {task.impact} · {task.cost} · tie {task.tie} — {task.title}")
+        lines.append(f"  - acceptance: {task.acceptance}")
+    lines += ["", "## Активные", ""]
+    if not active:
+        lines.append("- —")
+    for task in active:
+        lines.append(f"- `{task.id}` — {task.title} · owner: {task.owner} · status: {task.status}")
+    lines += ["", "## Заблокированные и вопросы", ""]
+    if not blocked:
+        lines.append("- —")
+    for task in blocked:
+        lines.append(f"- `{task.id}` — {task.title}")
+        open_q = questions.open_for_task(task.id)
+        if open_q:
+            for q in open_q:
+                lines.append(f"  - `{q.id}` ({q.owner}, {q.status}): {q.question}")
+        else:
+            lines.append(f"  - вопрос не в очереди: {task.question}")
+    lines += ["", "## Закрытые (последние)", ""]
+    if not done:
+        lines.append("- —")
+    for task in done[:20]:
+        lines.append(f"- `{task.id}` — {task.verdict} · {task.finished_at} — {task.title}")
+    lines += ["", "## Stuck-guard", ""]
+    if not stuck_records:
+        lines.append("- —")
+    for rec in stuck_records:
+        lines.append(f"- `{rec.get('task_id')}` · {rec.get('at')} · {rec.get('outcome')} / {rec.get('measure')}: {rec.get('reason')}")
+        lines.append(f"  - вопрос: `{rec.get('question_id')}`; {rec.get('analysis')}")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def render_agent_state(board: TaskBoard, questions: QuestionQueue, attempts: AttemptLog | None = None,
+                       stuck_records: list[dict] | None = None) -> str:
+    """Короткое состояние для агента; полный список — WORKLIST.md и questions.jsonl."""
+    attempts = attempts or AttemptLog()
+    stuck_records = stuck_records or []
+    open_q = questions.open_questions()
+    active = [t for t in board.tasks if t.status in ACTIVE_STATUSES]
+    blocked = [t for t in board.tasks if t.status == "blocked"]
+    nxt = board.next_task()
+    lines = [
+        "# AGENT_STATE — HERNESS",
+        "",
+        "<!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->",
+        f"Доска обновлена: `{board.updated_at}`; задач: {len(board.tasks)}; "
+        f"open: {sum(1 for t in board.tasks if t.status == 'open')}; active: {len(active)}; "
+        f"blocked: {len(blocked)}; done: {sum(1 for t in board.tasks if t.status == 'done')}; "
+        f"вопросов open: {len(open_q)}; stuck: {len(stuck_records)}.",
+        "",
+        "## Следующий шаг",
+    ]
+    if nxt is None:
+        lines.append("- готовых open-задач нет; см. вопросы и blocked.")
+    else:
+        lines += [f"- `{nxt.id}` — {nxt.title}", f"- acceptance: {nxt.acceptance}"]
+    lines += ["", "## Активные", ""]
+    if not active:
+        lines.append("- —")
+    for task in active:
+        lines.append(f"- `{task.id}` — {task.title} (owner: {task.owner})")
+    lines += ["", "## Вопросы, требующие ответа", ""]
+    if not open_q:
+        lines.append("- —")
+    for q in open_q[:20]:
+        lines.append(f"- `{q.id}` · owner {q.owner} · `{q.task_id}`: {q.question}")
+    if len(open_q) > 20:
+        lines.append(f"- … ещё {len(open_q) - 20}; полный список — questions.jsonl и WORKLIST.md")
+    lines += ["", "## Команды", "", "```bash",
+              "python bin/task_protocol.py next lab/tasks/board.json",
+              "python bin/task_protocol.py claim lab/tasks/board.json T-NNN --owner <agent>",
+              "python bin/task_protocol.py attempt lab/tasks/board.json T-NNN --owner <agent> --outcome FAIL --measure <число>",
+              "python bin/task_protocol.py finish lab/tasks/board.json T-NNN --owner <agent> --result result.json",
+              "python bin/task_protocol.py questions lab/tasks/board.json --sync",
+              "python bin/task_protocol.py worklist lab/tasks/board.json --write",
+              "```", ""]
+    return "\n".join(lines)
+
+

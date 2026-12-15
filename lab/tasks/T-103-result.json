@@ -1,0 +1,51 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "python tests/test_contracts.py",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "python bin/task_protocol.py validate lab/tasks/board.json",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "python bin/task_protocol.py worklist lab/tasks/board.json --check",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "core/task_protocol.py",
+      "sha256": "d130a2c4e8c4d6fa1db700250b7b48e87a15a85e3a7c89a85d9e622173eeebb8"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/task_protocol.py",
+      "sha256": "fe80d64e319dc89a36a10f2bd7b6809bdeff37ba2a9d5043fc7f72af0c1e7982"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_contracts.py",
+      "sha256": "727d1eb9d5b7219eb8c6f8fda7332e42b3f34650ab76eb1d77d279e224d25132"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/TASK-PROTOCOL.md",
+      "sha256": "615a1b0ac821568033eb7c94616761e59dfee049d1d8b83e2e372df455095081"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/README.md",
+      "sha256": "644b93bf4b22d860a8d8fbfbdc540c29f582c58bda335bde4133919bf296ff22"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/questions.jsonl",
+      "sha256": "6b8eca0da0b48788bf8e687e4762fe54cfeb994e716f1f168d5d1b761f747b4d"
+    }
+  ],
+  "limitations": "T-103: очередь вопросов (questions.jsonl; 53 legacy open) не теряет записи, ответы/авторы сохраняются; attempt/3 одинаковых исхода+measure → blocked+вопрос+stuck.jsonl, CLI rc=3, next пропускает; worklist/AGENT_STATE генерируются детерминированно, --check ловит дрейф. НЕ сделано: автономный исполнитель/демон (команды всё ещё вызывает агент/владелец), автоматический запуск/повтор/остановка цикла; stuck-guard видит только 3 последних одинаковых FAIL/UNKNOWN/ABORTED с одинаковым measure, не семантический застой/разные метрики; ответы не проверяются на полноту, unblock требует только отсутствия open-вопросов; 53 legacy-пункта остаются blocked-триажем до ответа владельца; questions.jsonl/T-102-импорт не доказывают актуальность старых задач; независимого ревьюера нет."
+}
