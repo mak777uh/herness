@@ -47,7 +47,7 @@ RESULTS: list[tuple[bool, str]] = []
 
 EXPECTED_USAGE_TESTS = 5   # journal_usage_r1_* в loopmod.rs (фильтр — счёт = контракт)
 EXPECTED_OWNERSIG_TESTS = 3 # ownersig_r1_* в ownersig.rs
-EXPECTED_MANIFEST_PYTHON = 152
+EXPECTED_MANIFEST_PYTHON = 151
 
 
 def check(flag: bool, message: str) -> None:
@@ -130,7 +130,7 @@ def main() -> int:
           f"типизация журналов PASS — Rust-писатель вне словаря core/*.py (rc={rc})")
 
     # 7. Контракт манифеста: suite зарегистрирован, минимум проверок совпадает,
-#    пин синхронен (count == 152; STALE_134=0 проверяется bump-ом среза).
+#    пин синхронен (count == 151; STALE_134=0 проверяется bump-ом среза).
     data = json.loads((ROOT / "tests" / "test-manifest.json").read_text(encoding="utf-8"))
     entries = {e.get("id"): e for e in data.get("python", [])}
     entry = entries.get("test_journal_usage.py")
@@ -433,6 +433,15 @@ def main() -> int:
         finally:
             room_mod.subprocess.run = original_run
             room_mod.ROOT, room_mod.INTAKE, room_mod.DONE, room_mod.HISTORY = saved
+
+    # 19. D-96/task-83: herness_logs (schema/redaction/canary/spool/FTS5/rotate/rebuild) — helper без
+    # отдельной suite, чтобы не менять manifest-пины 151; выполняется здесь и блокирует CI.
+    import subprocess as _subprocess  # noqa: PLC0415
+    _logs_proc = _subprocess.run(
+        [sys.executable, str(Path(__file__).with_name("herness_logs_cases.py"))],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
+    check(_logs_proc.returncode == 0 and "18/18" in (_logs_proc.stdout or ""),
+          "D-96/task-83: herness_logs 18/18 (schema/canary/spool/FTS5/why_slow/zstd rotate/rebuild)")
 
     passed_count = sum(1 for ok_flag, _ in RESULTS if ok_flag)
     for ok_flag, message in RESULTS:
