@@ -144,8 +144,9 @@ One-shot прогон на задачу (без многоходовой пам�
   (4.33 < 4.5). Шрифты Inter Regular/Medium + JetBrains Mono встроены (`include_bytes!`,
   OFL-лицензии в `LICENSES/`). Секции — sentence case; статусы — точка + подпись/бейдж.
 - Иконка (временная, D-44): `assets/herness.ico` (ярлыки Desktop/Пуск → herness.ico,0),
-  `assets/herness-icon-256.rgba` — окно/таскбар (`ViewportBuilder::with_icon`). exe-иконка
-  (build.rs) пока не встроена.
+  `assets/herness-icon-256.rgba` — окно/таскбар (`ViewportBuilder::with_icon`); exe-иконка
+  встроена через `build.rs` (winresource) — `herness-ui.exe` в проводнике с face-иконкой
+  (после E-026-записи, см. `logs/exe-icon-extracted.png`).
 - **Скриншоты только окна** (без экрана): `herness-ui.exe --screenshot <png> --size 1280x720
   [--screenshot-delay-ms N]` — egui `request_screenshot`, окно не активируется и закрывается.
   При DPI 125% 1280×720 logical → PNG 1600×900. Логичные копии: `logs/shot-ui-1280x720-logical.png`,
