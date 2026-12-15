@@ -34,14 +34,20 @@ pub struct Layout {
 /// Геометрия композера: центрирование по ленте (окно − сайдбар), max-width 760, поля ≥24 px.
 /// `content_avail` — `ui.available_width()` внутри нижней панели (без её полей).
 pub fn layout(content_avail: f32, sidebar_w: f32) -> Layout {
+    layout_with_right(content_avail, sidebar_w, 0.0)
+}
+
+/// То же с открытой правой панелью (330 px): центрирование по реально видимой ленте,
+/// а не по окну целиком (D-77: композер не заезжает под «Настройки»/«Расход»/«Расписание»).
+pub fn layout_with_right(content_avail: f32, sidebar_w: f32, right_w: f32) -> Layout {
     let window_w = content_avail + PANEL_MARGIN_X * 2.0;
-    let chat_w = (window_w - sidebar_w).max(180.0);
+    let chat_w = (window_w - sidebar_w - right_w).max(180.0);
     let side = if chat_w < 420.0 { NARROW_SIDE } else { SIDE_MARGIN };
     let width = (chat_w - side * 2.0)
         .clamp(180.0, MAX_WIDTH)
         .min(content_avail.max(180.0));
-    // Центр ленты в координатах содержимого нижней панели: левый край сайдбара + половина ленты.
-    let chat_center = sidebar_w + (window_w - sidebar_w) / 2.0 - PANEL_MARGIN_X;
+    // Центр видимой ленты в координатах содержимого нижней панели.
+    let chat_center = sidebar_w + chat_w / 2.0 - PANEL_MARGIN_X;
     let max_left = (content_avail - width).max(0.0);
     let left = (chat_center - width / 2.0).clamp(0.0, max_left);
     Layout { width, left, side }
@@ -85,6 +91,25 @@ mod tests {
         let l2 = layout(1508.0, 250.0);
         assert_eq!(l2.width, 760.0);
         assert!(l2.side >= 24.0);
+    }
+
+    #[test]
+    fn right_panel_keeps_composer_centered_in_visible_feed() {
+        // 1280 окно, сайдбар 280, правая панель 330 → видимая лента 670 px.
+        let l = layout_with_right(1252.0, 280.0, 330.0);
+        assert_eq!(l.width, 622.0, "ширина = 670 - 2*24");
+        let container_left = l.left + PANEL_MARGIN_X;
+        let feed_center = (280.0 + (1280.0 - 330.0)) / 2.0; // 600
+        assert!(
+            ((container_left + container_left + l.width) / 2.0 - feed_center).abs() <= 1.0,
+            "центр по видимой ленте, а не по окну"
+        );
+        assert!(container_left + l.width <= 950.0 - 24.0 + 0.5, "не заезжает под панель");
+        // narrow 960 + панель: лента 350 → 326, поля 12.
+        let n = layout_with_right(932.0, 280.0, 330.0);
+        assert_eq!(n.width, 326.0);
+        assert_eq!(n.side, NARROW_SIDE);
+        assert!(n.left + n.width <= 932.0);
     }
 
     #[test]

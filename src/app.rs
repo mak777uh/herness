@@ -3498,7 +3498,12 @@ impl HerenessApp {
 
         // D-75: компактный центрированный композер — max-width 760 px, центр по ленте,
         // поля ≥24 px (узкое окно — 12 px), не на всю ширину 1280/1536.
-        let layout = herness_ui::composer::layout(ui.available_width(), theme::SIDEBAR_W);
+        let right_w = if self.right_panel.is_some() { 330.0 } else { 0.0 };
+        let layout = herness_ui::composer::layout_with_right(
+            ui.available_width(),
+            theme::SIDEBAR_W,
+            right_w,
+        );
         let cell_id = self.cells[selected].id.clone();
         let input_id = egui::Id::new(("herness-input", cell_id.clone()));
 
