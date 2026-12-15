@@ -362,12 +362,20 @@ def run_task(task: str, timeout: int = 420) -> dict:
         stripped = line.strip()
         if stripped.startswith("итог:"):
             verdict = stripped.split(":", 1)[1].strip()
+    if verdict == "UNKNOWN" and proc.returncode != 0:
+        # BUG-015: ранний отказ accept-run (например, комната не совпала с манифестом)
+        # без разобранной строки «итог:» — это FAIL, а не UNKNOWN; причина — в stdout.
+        verdict = "FAIL"
+    elif verdict == "UNKNOWN" and proc.returncode == 0:
+        verdict = "PASS"
 
     # Ответ агента лежит в журнале событием run/end: accept-run печатает вердикт,
     # но не текст ответа. Читаем журнал, иначе в чате будет пусто при PASS.
+    # BUG-015: журнал от прошлой задачи (старше начала прогона) не подставляем.
     journal = ROOT / "runs" / "accept" / "journal.bin"
     metrics = metrics_from_usage_payloads([])
-    if journal.exists():
+    fresh_journal = journal.exists() and journal.stat().st_mtime >= started - 0.5
+    if fresh_journal:
         answer = answer_from_journal(journal)
         if not answer:
             raw = journal.read_bytes().decode("utf-8", errors="replace")
@@ -380,7 +388,7 @@ def run_task(task: str, timeout: int = 420) -> dict:
     shown = user_message_mod.human_message(answer, verdict, False)
     message, kind = shown
     try:
-        user_message_mod.write(journal if journal.exists() else None, verdict, False)
+        user_message_mod.write(journal if fresh_journal else None, verdict, False)
     except OSError:
         pass
 

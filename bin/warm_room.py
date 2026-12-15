@@ -369,8 +369,15 @@ class WarmRoom:
                             reply = {"ok": False, "error": "неизвестная команда"}
                         conn.sendall((json.dumps(reply, ensure_ascii=False) + "\n").encode("utf-8"))
                         if request.get("cmd") == "ask":
-                            if not reply.get("ok") and reply.get("sent"):
-                                break  # после отправки без ответа — не обслуживаем дальше
+                            err = str(reply.get("error", ""))
+                            # BUG-015: детерминированная ошибка гостя (например, инструмент не
+                            # выдан) — не повод выходить и перезапускать QEMU; выходим только при
+                            # потере ответа после отправки (ретрай запрещён).
+                            lost_after_send = any(
+                                marker in err for marker in ("таймаут", "закрыл", "умер", "после отправки")
+                            )
+                            if not reply.get("ok") and reply.get("sent") and lost_after_send:
+                                break
                             self.last_active = time.time()
                     except (OSError, ValueError) as exc:
                         try:
@@ -510,7 +517,23 @@ def main() -> int:
         return WarmRoom().serve()
     if args.stop:
         reply = _connect({"cmd": "stop"}, timeout=10)
-        print(json.dumps({"ok": bool(reply and reply.get("ok"))}, ensure_ascii=False))
+        ok = bool(reply and reply.get("ok"))
+        hard = False
+        if not ok:
+            # BUG-015: демон мог умереть/зависнуть, а QEMU — держать acc.img; добиваем по state.
+            state = _read_state()
+            if state:
+                for key in ("daemon_pid", "qemu_pid"):
+                    try:
+                        os.kill(int(state.get(key) or 0), 9)
+                        hard = True
+                    except (OSError, ValueError, TypeError):
+                        pass
+                try:
+                    STATE.unlink(missing_ok=True)
+                except OSError:
+                    pass
+        print(json.dumps({"ok": ok or hard, "hard": hard}, ensure_ascii=False))
         return 0
     if args.prestart:
         ping = ensure_daemon()

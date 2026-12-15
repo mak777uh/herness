@@ -49,6 +49,8 @@ if ($Mode -eq "loop-bridge") {
     & python $streamScript start --id $streamId | Out-Null
     $firstFeedbackMs = [int]((Get-Date) - $acceptStarted).TotalMilliseconds
 }
+# BUG-015: старый журнал не должен пережить ранний отказ (UNKNOWN/stale answer).
+Remove-Item (Join-Path $runs "journal.bin") -Force -ErrorAction SilentlyContinue
 
 # Комната — часть прибора: если образ отстал от репозитория, задача становится невыполнимой,
 # а выглядит это как провал модели (F-0035). Поэтому прогон начинается с проверки образа.
@@ -61,13 +63,24 @@ if (-not $Image -and (Test-Path $room)) {
 }
 if (-not $Image) { Write-Host "итог: FAIL (нет lab/room.json и не задан -Image)"; exit 3 }
 if ((Test-Path $room) -and $Mode -ne "none") {
-    Push-Location $root
-    python bin\build_room.py --check | Out-Null
-    $roomCode = $LASTEXITCODE
-    Pop-Location
+    # BUG-015: WSL loop-mount иногда транзиентно падает под параллельной сборкой/деплоем;
+    # повторяем проверку образа (2 попытки), но не скрываем настоящий дрейф: обе неудачи — FAIL.
+    $roomCode = 1
+    for ($roomTry = 1; $roomTry -le 2; $roomTry++) {
+        Push-Location $root
+        python bin\build_room.py --check | Out-Null
+        $roomCode = $LASTEXITCODE
+        Pop-Location
+        if ($roomCode -eq 0) { break }
+        if ($roomTry -lt 2) { Start-Sleep -Seconds 2 }
+    }
     if ($roomCode -ne 0) {
         Write-Host "итог: FAIL (комната не совпадает с манифестом — прогон не начат)"
+        Push-Location $root
         python bin\build_room.py --check | Select-Object -Last 6
+        Pop-Location
+        & python $streamScript done --verdict "FAIL" --seconds ([math]::Round(((Get-Date) - $acceptStarted).TotalSeconds, 1)) --first-feedback-ms $firstFeedbackMs | Out-Null
+        & python (Join-Path $root "bin\user_message.py") --verdict "FAIL" --criteria $criteriaPath | Out-Null
         exit 3
     }
 }
@@ -166,6 +179,9 @@ if ($Mode -eq "loop-bridge" -and $Net -and -not $env:HS_COLD -and -not $HostRun 
         exit 6
     }
     # warmCode 10 (или иной) — тёплая недоступна ДО отправки: холодный путь ниже.
+    # BUG-015: если тёплая недоступна до отправки, но её QEMU/демон ещё держит образ,
+    # холодный QEMU не сможет открыть acc.img. Останавливаем старый контур (best-effort).
+    & python (Join-Path $root "bin\warm_room.py") --stop | Out-Null
 }
 python (Join-Path $root "bin\make_initramfs.py") | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "упаковка initramfs не прошла" }
