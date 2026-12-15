@@ -1,0 +1,101 @@
+E-033-meters — RUNS (D-47/D-59, task-25)
+HEAD: bc42f83a173164a612dbdeef4506e8e035c9f370
+date: 2026-12-15T11:52:05Z
+
+hash core-rs/src/model.rs: 7dd0faca882808ca8169c2f1b2dde27c9e0a0860514d016c27a56c2cea1ba76d
+hash core-rs/src/loopmod.rs: e63ac01d0017a6c9ac90e3c9382d25348101c166bb0206b8dc9975f7fca52f07
+hash bin/bridge.py: 25fbdf4454459ae5447a9f3c3cf5ffbc244700baddd07afcf784f6700e1db0ea
+hash bin/room_ui.py: a9332cad68e09ca9c9fa4606fceb60b90aa1c2d166b3da4f83494b9a873a16cd
+hash tests/test_journal_usage.py: 09db0025b1c76fca448963b00046958e68995f6b3ac4cd231ecee1f765780587
+hash lab/tools/registry.state.json: 997678d596cc1b7baa6a99899d42c09d572938ee72c24011a1ebc768972e5c90
+hash core-rs/target/x86_64-unknown-linux-musl/release/hs-core: cf2d714f58b232ffa96e846322cd72828a5ce12340f0d127e64dd96964246003
+hash research/outputs/E-033-meters-RED.txt: 61e2cad5fc3c9d95db5c592c2292fa0a669d88e5b658d4ecbbf0d2fc4d78ecaf
+
+== py_compile: rc=0
+== registry_state --check: rc=0
+   [ok] реестр: снимок заморожен, цепочка событий цела, active производный: list, read, search
+== test_manifest --check: rc=0
+   [ok] manifest: 151 Python + 4 Rust entries
+== readme_numbers: rc=0
+   [ok] числа README совпадают с артефактами
+== readme_check: rc=0
+   [note] мерка: чисел 3, с командой 3, доля 1.0 (порог 0.9)
+   [ok] витрина: скелет, числа, команды, мерка
+== suite test_journal_usage.py: rc=0
+   [ok] bridge usage_summary: DeepSeek/OpenAI/Anthropic/OpenCode/Alibaba, без выдуманных нулей
+   [ok] room_ui metrics: usage/cached_tokens/cache%/context% из журнала; без usage — null, не 0
+   [ok] loopmod: metrics в usage-событии; model.rs: prompt_cache_key/CallMetrics
+   итог: 10/10
+== suite test_bridge.py: rc=0
+   мост: 11/11 ok
+   провалов: 0
+   нет HS_BRIDGE_KEY: мост без ключа провайдера бесполезен
+   upstream отклонён: http:// допустим только для явного test-only loopback
+== suite test_w03_lifecycle_review3.py: rc=0
+   [ok] review3 balanced missing-end remains no-done
+   [ok] review3 valid lifecycle remains accepted
+   [ok] review3 sealed baseline and authorized successor hashes are unchanged
+   W03 review3 controls: 9/9 ok; провалов: 0
+== suite test_w18_clean_clone.py: rc=0
+   [ok] V4 head/tool-card/card-atoms: 0 провалов
+   [ok] W03 Review3: 9/9 (rc=0)
+   [ok] development worktree ограничен W18 scope: []
+   W18 controls: 14/14 ok; провалов: 0; mode=development-scope
+== suite test_accept.py: rc=0
+   [ok] D-54: S13-отказ (blocked) не становится PASS при unknown-cost
+   
+   приёмка: 29/29 ok
+   провалов: 0
+== suite test_w03_lifecycle.py: rc=0
+   [ok] D-54: unknown-cost при завершённом anchored DONE — PASS с пометкой (не 0)
+   [ok] batch exception и error возвращают FAIL
+   [ok] fresh bridge возвращается, resume остаётся интерактивным
+   W03 controls: 32/32 ok; провалов: 0
+== suite test_w03_lifecycle_review1.py: rc=0
+   [ok] review1 granted tool success remains accepted
+   [ok] review1 fresh route is wired to disk proof
+   [ok] review1 disk proof contract is fail-closed
+   W03 review1 controls: 16/16 ok; провалов: 0
+== suite test_registry_state.py: rc=0
+   [ok] description с authority-полем status отвергнут
+   [ok] preflight использует effective description, не переписывая snapshot
+   [ok] registry.state.json и цепочка согласованы: []
+   провалов: 0
+== suite test_linux_netns_diagnostics.py: rc=0
+   [ok] capability-fields-and-non-linux
+   [ok] linux-manifest-and-frozen-production-hashes
+   
+   netns diagnostics: 10/10 ok; провалов: 0
+== suite test_linux_netns_mapping.py: rc=0
+   }
+   [ok] cli_writes_output_and_require_works_exit_codes
+   [ok] manifest_workflow_and_frozen_production
+   netns map-root candidate: 9/9 ok; провалов: 0
+== suite test_linux_netns_propagation.py: rc=0
+   }
+   [ok] cli_writes_output_and_require_works_exit_codes
+   [ok] manifest_workflow_and_frozen_production
+   netns propagation candidate: 9/9 ok; провалов: 0
+== suite test_activation_guard_coverage.py: rc=0
+   [ok] события list/ghost -> rc=1
+   [ok] битый state -> rc=1
+   [ok] VOID rc=2 (отчёт не пишется); чистый --write: ок
+   проверок: 10; провалов: 0
+== cargo test --release --lib: rc=0
+   
+   warning: `hs-core` (lib test) generated 7 warnings (run `cargo fix --lib -p hs-core --tests` to apply 1 suggestion)
+       Finished `release` profile [optimized] target(s) in 0.89s
+        Running unittests src/lib.rs (target/release/deps/hs_core-80a6eee5d8b178b3)
+== journal_typed --check: rc=0
+   фактических типов событий реестра: 5
+   находок типизации: 14
+   строк манифеста: 14
+   вердикт: PASS
+== prereg check: rc=0
+   пре-регистраций: 171
+   чувствительность: есть у 171 из 171
+   не закрыты: E-0148, ACTIVATION-CLAIM-GUARD-R1-MATRIX-ALLOWLIST-CORRECTION, E-0096, ACTIVATION-GUARD-COVERAGE-R1-SUITE-CHECKS-CORRECTION, E-0099, E-0167, E-0130, E-0129, E-0104, E-0153, E-0169, E-0117, E-0160, E-0132, E-0
+
+RED: research/outputs/E-033-meters-RED.txt (git archive 7dc20a8 + tests/test_journal_usage.py): 7/10 rc=1, 3 FAIL — ровно D-47 (bridge usage_summary / room_ui metrics / metrics в loopmod), seal 61e2cad5…
+/ask smoke: НЕ выполнялся в этом RUNS — по D-55/согласованию с lead: один smoke после зелёного среза; без массовых /ask; room-ui/lead отдельно.
+Границы: стрим/TTFT/gen_ms/точный tok/s — task-37; UI-шкалы — room-ui; usage-событие на TOOL-шагах (финальный DONE-вызов без usage-записи — контракт JOURNAL-USAGE-R1; полный per-call учёт — ledger/task-37); owner-admission evidence S13 не пересобиралось (loopmod изменён легально через W03 R10 E-0181/carrier E-0180); гейты 44/пробы 36/манифест 151+4 не менялись; write/shell не активированы; K9/L4 не заявляются; ключи не печатались.

@@ -1883,27 +1883,30 @@
    "title": "E-033-meters (D-47/D-59, task-25): canonical TokenUsage/CallMetrics в hs-core; usage/cache/context/скорость в ответе комнаты и журнале; стабильный prompt_cache_key",
    "hypothesis": "canonical TokenUsage/CallMetrics (disjoint input/cache; reasoning не прибавляется; unknown=null) в hs-core + metrics в journal usage-событии + ответ /ask + bridge log + стабильный prompt_cache_key дадут честные токены/кэш/контекст/скорость без стрима и без выдуманных нулей.",
    "prereg": "lab/prereg/E-033-meters.json",
-   "status": "running",
+   "status": "closed",
    "updated": "2026-12-15",
-   "note": "prereg запечатан ДО кода на baseline 7dc20a8 (CI 49528836278 success); closure — research/outputs/E-033-meters-CLOSURE.txt (план)."
+   "note": "prereg запечатан ДО кода на baseline 7dc20a8 (CI 49528836278 success); closure — research/outputs/E-033-meters-CLOSURE.txt (план). | Закрыт 2026-12-15: код 1fcf996, фиксы 91d4019/564920e/bc42f83; Rust 242/242, test_journal_usage 10/10, test_bridge 11/11; W03 R10 E-0181/carrier E-0180; RED 7/10 rc=1 (61e2cad5…), RUNS cc0e2fd3…; smoke 1 вызов (8792): 44 PASS 41.3 с, calls 4, input 8728, output 424, cache_read 512 (5.5%), reasoning 361, context_used 2422, model deepseek-v4.1-flash, allowance null; CI bc42f83 49533593199 success; CLAIMS 469; границы: wall_ms только в журнале, usage на TOOL-шагах (финальный DONE без usage), owner-evidence S13 не пересобиралось.",
+   "conclusion": "research/outputs/E-033-meters-CLOSURE.txt"
   },
   {
    "id": "E-0180",
    "title": "E-033-meters-LOOPMOD-BASELINE: sealed carrier baseline core-rs/src/loopmod.rs (D-47/task-25: canonical metrics в usage-событии; prompt_cache_key в model.rs)",
    "hypothesis": "Sealed carrier baseline с точным hash нового loopmod.rs + W03 successor R10 (E-0181) позволят W03 Review3 9/9: loopmod.rs авторизуется R10 carrier hash; accept.py/review1.py и прочие protected остаются за R8/R9/baseline.",
    "prereg": "lab/prereg/E-033-meters-LOOPMOD-BASELINE.json",
-   "status": "running",
+   "status": "closed",
    "updated": "2026-12-15",
-   "note": "carrier baseline E-0180: core-rs/src/loopmod.rs e63ac01d… (D-47/task-25: metrics в usage-событии)"
+   "note": "carrier baseline E-0180: core-rs/src/loopmod.rs e63ac01d… (D-47/task-25: metrics в usage-событии)",
+   "conclusion": "research/outputs/E-033-meters-CLOSURE.txt"
   },
   {
    "id": "E-0181",
    "title": "W03-REVIEW3-SUCCESSOR-BASELINE-R10: sealed successor для разрешённого изменения core-rs/src/loopmod.rs (D-47/task-25: canonical metrics в usage-событии)",
    "hypothesis": "R10 по образцу R7/R8 сохранит 9/9 controls: прежние protected artifacts проверяются по исходному baseline/R8/R9, loopmod.rs — по sealed carrier hash E-0180; accept.py — R8, review1.py — R9.",
    "prereg": "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R10.json",
-   "status": "running",
+   "status": "closed",
    "updated": "2026-12-15",
-   "note": "W03 successor R10 (E-0181): core-rs/src/loopmod.rs; carrier E-0180"
+   "note": "W03 successor R10 (E-0181): core-rs/src/loopmod.rs; carrier E-0180",
+   "conclusion": "research/outputs/E-033-meters-CLOSURE.txt"
   }
  ]
 }

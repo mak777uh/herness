@@ -1,0 +1,130 @@
+# E-033-meters closure-свидетельство (D-47/D-59, task-25)
+
+Дата: 15.12.2026. Срез: лаб-prereg E-033-meters (schema 2, печать c20f5760cedb10e4…),
+baseline 7dc20a8 (CI 49528836278 success); candidate 1fcf996 (CI 49531981174 failure —
+selftest guard-coverage + gates callgraph), fixes 91d4019 (каскад пинов LINUX-NETNS),
+564920e (guard-coverage: room_ui без fake_tokens wall_ms), bc42f83 (рэтчет callgraph-report).
+CI на bc42f83: run 49533593199 success, все jobs зелёные.
+
+Что сделано:
+
+1. core-rs/src/model.rs: canonical TokenUsage/CallMetrics (METRICS.md, D-47).
+   Usage расширен total_tokens/cache_read_tokens/cache_write_tokens/reasoning_tokens
+   (prompt_tokens/completion_tokens/allowance совместимы); TokenUsage: input_tokens —
+   только некэшированный вход, billed_input=input+cacheRead+cacheWrite,
+   cache_hit_rate=None при неизвестном кэше/пустом входе (не 0), total=provider total
+   или billed+output, reasoning входит в output и не прибавляется; CallMetrics:
+   model/usage/wall_ms/ttft_ms=None (без стрима)/gen_ms=None/tokens_per_second по
+   wall_ms (speed_estimated=true)/context_window/context_used_tokens=billed_input/
+   context_used_pct/cache_hit_rate/allowance; to_json — null вместо неизвестного.
+   parse_usage_body нормализует DeepSeek (prompt_cache_hit/miss, reasoning),
+   OpenAI (prompt_tokens_details.cached_tokens), Anthropic (input_tokens +
+   cache_read_input_tokens + cache_creation_input_tokens → брутто prompt), OpenCode
+   (opencode.allowance/tokens.cache_read/cache_write), Alibaba (total/reasoning без
+   cache → null). prompt_cache_key в теле запроса: env HS_PROMPT_CACHE_KEY или
+   стабильная константа herness-loop-v1 (не секрет; одинаков между вызовами).
+   wall_ms измеряется вокруг вызова; ModelLink.last_model (default None/HttpBridge Some).
+   8 новых Rust-тестов meters_tests (фикстуры 5 провайдеров, unknown=null, cache_key,
+   metrics JSON) — Rust lib 242/242.
+2. core-rs/src/loopmod.rs: замер call_wall_ms вокруг link.complete; usage-событие
+   теперь {"step":N,"spent":S,"metrics":{...}} — префикс step/spent и resume_state
+   (читает только их; fail-closed не ослаблен) сохранены; context_window из env
+   HS_CONTEXT_WINDOW (иначе null); metrics только из ответа провайдера (неизвестное —
+   null, не 0). Изменение pinned loopmod ЛЕГАЛЬНО: W03 successor R10 (E-0181) от
+   carrier E-0180 lab/prereg/E-033-meters-LOOPMOD-BASELINE.json (seal 7d23c27e…,
+   sidecar 3885964e…, R10 seal 1b601ef6…, authorized_successor = loopmod hash
+   e63ac01d0017a6c9ac90e3c9382d25348101c166bb0206b8dc9975f7fca52f07);
+   tests/test_w03_lifecycle_review3.py: R8-скип расширен только на loopmod.rs,
+   добавлен R10-блок; исторические sealed E-0070..E-0179 не переписаны; W03 Review3
+   9/9; test_w18_clean_clone 14/14 (пины checkout 267999 байт/4890 CRLF/e63ac01d…,
+   blob 263109/35a4fac6… обновлены).
+3. bin/bridge.py: usage_summary() — нормализованный расход в лог моста (prompt/
+   completion/total/cache_read/cache_write/reasoning/allowance; неизвестное
+   отсутствует, не 0; тела/заголовки/ключи не пишутся); мост остаётся транспортом,
+   prompt_cache_key не переписывает. Пины bin/bridge.py в tests/test_linux_netns_*
+   обновлены 25fbdf44… (разрешённое изменение среза); каскад: пин propagation-теста в
+   test_linux_netns_mapping.py 486597de…; netns diagnostics/mapping/propagation
+   9/9 каждый.
+4. bin/room_ui.py: metrics_from_usage_payloads/aggregate_metrics — разбор HSJ3-журнала
+   через bin.accept.parse_journal и агрегат usage-событий (calls, usage input/output/
+   total/cache_read/cache_write/reasoning/billed_input/hash_rate, cached_tokens,
+   cache_percent, context_used_tokens/pct/window, tokens_per_second/speed_estimated,
+   model, allowance/allowance_unknown); ответ /ask, DONE-файл и история содержат
+   metrics + usage/cached_tokens/cache_percent; при отсутствии usage — null (не 0);
+   критерии комнаты/accept-run не менялись. wall_ms в ответ НЕ входит (enforcement
+   guard: fake_tokens wall_ms/cpu_ms/max_open_fds в bin/ вне allowlist; SEALED-allowlist
+   не меняли) — канонический wall_ms остаётся в usage-событии журнала; в ответе
+   seconds + tokens_per_second/speed_estimated.
+5. Тесты: tests/test_journal_usage.py +3 проверки (bridge usage_summary 5 провайдеров;
+   room_ui metrics; статика loopmod/model) — 10/10; test_bridge 11/11; py_compile.
+   RED: git archive 7dc20a8 + только tests/test_journal_usage.py → 7/10 rc=1, 3 FAIL
+   (ровно D-47: bridge usage_summary / room_ui metrics / metrics в loopmod);
+   артефакт research/outputs/E-033-meters-RED.txt запечатан 61e2cad5….
+   RUNS: research/outputs/E-033-meters-RUNS.txt запечатан cc0e2fd3… (батарея на чистом
+   дереве: Rust 242/242, test_journal_usage 10/10, test_bridge 11/11, W03 9/9,
+   W18 14/14, netns 9/9×3, activation_guard_coverage 10/10, registry_state --check,
+   test_manifest, readme).
+6. Один согласованный smoke (D-55, вариант A; temp room_ui на 8792, новый hs-core
+   musl cf2d714f…, новый room_ui; ровно 1 вызов, без ретраев; существующие 8791/root/UI
+   не трогались; 0 новых агентов/ячеек): задача «Сколько строк в NOT-CLAIMED.md?
+   Ответь только числом.» → ответ «44 — /mnt/NOT-CLAIMED.md …», accept-run verdict
+   PASS, 41.3 с. metrics ответа: calls=4; usage input 8728, output 424, total 9664,
+   cache_read 512, cache_write null, reasoning 361, billed 9240; cached_tokens 512,
+   cache_percent 5.5; context_used_tokens 2422, context_window null, context_used_pct
+   null; tokens_per_second 63.2 (speed_estimated=true); model deepseek-v4.1-flash;
+   allowance null, allowance_unknown true. Журнал: 4 usage-события с metrics и wall_ms
+   1700/2456/1928/3576 (wall_ms только в журнале); run/end содержит ответ 44.
+   Логи: C:\111\logs\room-t25-smoke.json, C:\111\logs\room-t25-journal-usage.json.
+7. Реестр/закрытие: prereg E-033 запечатан ДО кода (c20f5760…, baseline 7dc20a8);
+   prereg 168→171 (E-033 + carrier E-0180 + R10 E-0181), experiments 179→182;
+   E-033/E-0180/E-0181 закрываются в этом closure; CLAIMS 467→469 (C-0477 test +
+   C-0478 measurement, обе assumption-free), карта допущений 469, docs/ASSUMPTIONS.md
+   469, coverage 469/469; README-блок — ОДИНАРНЫМ readme_numbers --fix (утверждений
+   469, строгое покрытие по факту); audit-report регенерирован; gates auto в чистом
+   дереве PASS (41/44, N/A 3: журналы, rust, индекс прогонов).
+
+## Вердикт
+
+Вердикт: PASS (срез закрыт по контракту prereg; границы ниже)
+
+## ГРАНИЦА
+
+1. Стрим ещё не реализован: ttft_ms/gen_ms = null, tokens_per_second — оценка по
+   wall_ms (speed_estimated=true); точный TTFT/gen/tok/s, usage в последнем чанке —
+   task-37 (D-59). UI-шкалы/контекст-бар/popover — room-ui (T26.x), не этот срез.
+2. wall_ms в ответ /ask не отдаётся: enforcement guard запрещает fake_tokens
+   (wall_ms/cpu_ms/max_open_fds) в bin/ вне SEALED-allowlist; allowlist не менялся.
+   Канонический wall_ms есть в usage-событии журнала (Rust); в ответе — seconds и
+   tokens_per_second/speed_estimated. Это отклонение от prereg scope_in(d) (wall_ms в
+   ответе room_ui), зафиксировано честно.
+3. usage-событие пишется на TOOL-шагах (контракт JOURNAL-USAGE-R1: usage после
+   step/проза); финальный DONE-вызов модели не имеет usage-записи — метрики smoke
+   покрывают 4 вызова с TOOL-шагами (calls=4), финальный ответный вызов не учтён.
+   Полный per-call учёт — ledger/BUDGET (task-23) и task-37; неизвестное — null, не 0.
+4. Owner-admission evidence S13 (source_digest bf8e5d6f…, binary 7742eb5c…) не
+   пересобиралось: loopmod изменён легально через W03 successor R10; read/list/search
+   active, write/seal/netprobe quarantined, S13/стены/owner-gated не менялись.
+   Пересборка owner-манифестов/новых admitted-событий под новый source_digest — вне
+   среза; при необходимости отдельное owner-действие.
+5. Стоимость/allowance Alibaba token-plan неизвестны (usage без cost/allowance):
+   allowance=null, allowance_unknown=true; unknown-cost сохраняется (НЕ 0), D-54 не
+   обходится; денежный бюджет не проверяется в этой ветке. Q-2/HP-4 открыты.
+6. RED выполнен только по Python-проверкам D-47 (test_journal_usage 7/10 rc=1);
+   Rust-тесты meters_tests добавлены вместе с кодом, отдельного RED на baseline для
+   Rust нет — GREEN подтверждён 242/242 и фикстурами; это ограничение метода RED
+   среза. L4/крипто-доказательство/LLM-безопасность/QEMU-хост/сеть/K9_proven не
+   заявляются; «система безопасна» не заявляется.
+7. CI на bc42f83 зелёный; после closure-коммита (claims/README/audit/closure) нужен
+   отдельный зелёный прогон CI; acc.img после изменений CLAIMS/README требует
+   пересборки (room-check), выполняется отдельно.
+8. Гейты 44/пробы 36/манифест 151+4 не менялись; frozen policy.json/contracts.json/
+   room-profile-v0.json/bridge-policy.jsonl/gates.yml байт-в-байт; write/shell не
+   активированы; ключи не печатались; новых агентов/ячеек нет (D-55/D-63); массовых
+   /ask не было — ровно один согласованный smoke.
+
+## Seal
+
+closed 2026-12-15; sidecar .sha256 рядом; паспорт верификации claim C-0477 experiment
+E-033; coverage 469/469; verify_claims --fast 0 провалов; seals verify-all 0 проблем;
+prereg 171 (E-033 + E-0180 carrier + E-0181 R10); манифест 151+4; registry experiments
+182; README-блок 469/«строгое покрытие по факту»/44/«35 из 35»/«3 из 8».
