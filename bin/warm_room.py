@@ -505,6 +505,10 @@ def main() -> int:
     args = parser.parse_args()
     if args.daemon:
         return WarmRoom().serve()
+    if args.stop:
+        reply = _connect({"cmd": "stop"}, timeout=10)
+        print(json.dumps({"ok": bool(reply and reply.get("ok"))}, ensure_ascii=False))
+        return 0
     if args.prestart:
         ping = ensure_daemon()
         if not ping:

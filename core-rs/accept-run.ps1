@@ -31,7 +31,7 @@ param(
     [string]$HostSession = ""
 )
 $ErrorActionPreference = "Stop"
-$root = "C:\111\herness"
+$root = if ($env:HERNESS_ROOT) { $env:HERNESS_ROOT } else { "C:\111\herness" }
 $core = Join-Path $root "core-rs"
 $boot = Join-Path $core "boot"
 $qemu = "C:\Program Files\qemu\qemu-system-x86_64.exe"
