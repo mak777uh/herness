@@ -5,8 +5,11 @@
 [![лицензия](https://img.shields.io/github/license/mak777uh/herness)](https://github.com/mak777uh/herness/blob/main/LICENSE)
 
 <p align="center">
-  <img src="assets/herness-banner.svg" alt="herness — ретро-киберпанк: агент в изолированной комнате" width="100%">
+  <a href="https://mak777uh.github.io/herness/">
+    <img src="assets/herness-pixel-hero.png" alt="Herness — пиксельный ночной табор: интерактивная страница" width="100%">
+  </a>
 </p>
+<p align="center"><a href="https://mak777uh.github.io/herness/"><b>→ Открыть интерактивную страницу «ночной табор ячеек»</b></a></p>
 
 **herness — личный агент, который живёт в изолированной комнате и работает по проверяемым правилам.**
 
