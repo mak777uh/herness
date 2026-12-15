@@ -68,6 +68,8 @@ pub fn spawn_worker(
             // 1) картинки — фоллбэк vision-пробой Alibaba; 2) компоновка задачи; 3) комната.
             let mut vision_blocks: Vec<(String, String)> = Vec::new();
             let mut attachment_objs = Vec::new();
+            let data_dir = crate::data_dir();
+            let _ = crate::metrics::ensure_models_file(&data_dir);
             for (name, text) in &job.text_blocks {
                 attachment_objs.push(crate::cells::Attachment {
                     path: PathBuf::from(name),
@@ -91,7 +93,29 @@ pub fn spawn_worker(
                     &crate::bridge::key_file(),
                     &runtime,
                 ) {
-                    Ok(text) => text,
+                    Ok(probe) => {
+                        // Шкалы расхода (task-26): метрика vision-пробы — usage Alibaba + wall.
+                        let window = probe
+                            .model
+                            .as_deref()
+                            .and_then(|m| crate::metrics::context_window_for(&data_dir, m));
+                        let row = crate::metrics::MetricRow::build(
+                            "vision",
+                            &job.cell_id,
+                            &job.session_id,
+                            probe.model.as_deref(),
+                            probe.usage.clone(),
+                            Some(probe.wall_ms),
+                            None,
+                            None,
+                            window,
+                            Some("vision-проба Alibaba (фоллбэк вложения-картинки)"),
+                        );
+                        if let Err(err) = crate::metrics::append_row(&data_dir, &row) {
+                            crate::log_line(&format!("metrics: не записано: {err}"));
+                        }
+                        probe.text
+                    }
                     Err(err) => format!("не удалось проанализировать: {err}"),
                 };
                 vision_blocks.push((name, block));
@@ -108,6 +132,25 @@ pub fn spawn_worker(
                 ),
                 Err(err) => Err(format!("мост не поднят: {err}")),
             };
+            // Шкалы комнаты: сейчас есть только elapsed (usage/токены — после task-25); не выдумываем.
+            if let Ok(outcome) = &result {
+                let window = crate::metrics::context_window_for(&data_dir, crate::bridge::MODEL);
+                let row = crate::metrics::MetricRow::build(
+                    "room",
+                    &job.cell_id,
+                    &job.session_id,
+                    Some(crate::bridge::MODEL),
+                    None,
+                    Some((outcome.row.seconds * 1000.0).round() as u64),
+                    None,
+                    None,
+                    window,
+                    Some("usage комнаты — после task-25 (canonical metrics); сейчас только elapsed"),
+                );
+                if let Err(err) = crate::metrics::append_row(&data_dir, &row) {
+                    crate::log_line(&format!("metrics: не записано: {err}"));
+                }
+            }
             let _ = tx.send(WorkerEvent::Finished {
                 cell_id: job.cell_id,
                 session_id: job.session_id,

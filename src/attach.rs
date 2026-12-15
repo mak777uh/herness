@@ -135,13 +135,23 @@ pub fn compose_task(
 
 /// Фоллбэк-анализ картинки: python-helper `runtime/vision_probe.py` → Alibaba chat/completions
 /// (image_url data URL), модель — из настроек клиента. Ключ читается из key-file, не печатается.
+pub struct VisionProbe {
+    /// Текст для задачи (с пометкой модели).
+    pub text: String,
+    pub model: Option<String>,
+    /// Нормализованный usage (input — только некэш; output включает reasoning) — task-26.
+    pub usage: Option<crate::metrics::TokenUsage>,
+    pub wall_ms: u64,
+}
+
 pub fn vision_probe(
     image: &Path,
     prompt: &str,
     model: &str,
     key_file: &Path,
     runtime: &Path,
-) -> Result<String, String> {
+) -> Result<VisionProbe, String> {
+    let started = std::time::Instant::now();
     let python = crate::room::find_python().ok_or_else(|| "python.exe не найден".to_string())?;
     let _ = crate::ensure_runtime(runtime);
     let script = runtime.join("vision_probe.py");
@@ -191,7 +201,31 @@ pub fn vision_probe(
             return Err("vision-проба вернула пустой текст".to_string());
         }
         let model_echo = value.get("model").and_then(|v| v.as_str()).unwrap_or(model);
-        Ok(format!("(модель {model_echo}) {text}"))
+        // Alibaba — OpenAI-compatible: prompt_tokens включает кэш → input = prompt - cached;
+        // reasoning входит в completion (не прибавлять); неизвестное — None, не 0.
+        let usage = value.get("usage").and_then(|u| {
+            let prompt_tokens = u.get("prompt_tokens").and_then(|v| v.as_u64());
+            let completion_tokens = u.get("completion_tokens").and_then(|v| v.as_u64());
+            let (Some(p), Some(c)) = (prompt_tokens, completion_tokens) else {
+                return None;
+            };
+            let total = u.get("total_tokens").and_then(|v| v.as_u64());
+            let cached = u
+                .pointer("/prompt_tokens_details/cached_tokens")
+                .and_then(|v| v.as_u64());
+            let reasoning = u
+                .pointer("/completion_tokens_details/reasoning_tokens")
+                .and_then(|v| v.as_u64());
+            Some(crate::metrics::TokenUsage::from_openai_like(
+                p, c, total, cached, reasoning,
+            ))
+        });
+        Ok(VisionProbe {
+            text: format!("(модель {model_echo}) {text}"),
+            model: Some(model_echo.to_string()),
+            usage,
+            wall_ms: started.elapsed().as_millis() as u64,
+        })
     } else {
         Err(value
             .get("error")

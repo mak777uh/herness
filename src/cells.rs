@@ -309,6 +309,13 @@ pub struct Settings {
     pub upstream: String,
     #[serde(default = "default_goal_rounds")]
     pub max_goal_rounds: u32,
+    /// Шкала расхода (D-47): compact | detailed.
+    #[serde(default = "default_usage_mode")]
+    pub usage: String,
+}
+
+fn default_usage_mode() -> String {
+    "compact".to_string()
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]
@@ -441,6 +448,9 @@ impl Store {
         }
         if state.settings.max_goal_rounds == 0 {
             state.settings.max_goal_rounds = 5;
+        }
+        if state.settings.usage != "detailed" {
+            state.settings.usage = "compact".to_string();
         }
         if !state.cells.iter().any(|c| c.id == MAIN_CELL_ID) {
             state.cells.insert(

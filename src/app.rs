@@ -16,6 +16,7 @@ use egui_commonmark::{CommonMarkCache, CommonMarkViewer};
 use herness_ui::attach;
 use herness_ui::board::{Board, BoardTask, TaskResult};
 use herness_ui::bridge;
+use herness_ui::metrics;
 use herness_ui::cells::{self, Cell, CellStatus, ChatRow, GoalState, GoalStep, Store};
 use herness_ui::schedule::{self, Repeat, ScheduleItem};
 use herness_ui::worker::{self, RunJob, WorkerEvent};
@@ -54,6 +55,7 @@ struct AutoShot {
 enum RightPanel {
     Schedule,
     Settings,
+    Usage,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -107,6 +109,7 @@ pub struct HerenessApp {
     last_tick: Instant,
     request_focus: bool,
     right_panel: Option<RightPanel>,
+    usage_rows: Vec<metrics::MetricRow>,
     sidebar_tab: SidebarTab,
     board: Board,
     board_subject: String,
@@ -144,6 +147,8 @@ impl HerenessApp {
         let _ = ensure_runtime(&runtime);
         let _ = std::fs::create_dir_all(&data_dir);
         let _ = bridge::ensure_providers_file(&data_dir);
+        let _ = metrics::ensure_models_file(&data_dir);
+        let usage_rows = metrics::read_rows(&data_dir);
         setup_fonts(&cc.egui_ctx);
         setup_style(&cc.egui_ctx);
 
@@ -183,6 +188,13 @@ impl HerenessApp {
             selected,
             bridge_ok
         ));
+        let initial_right_panel = if std::env::var("HERNESS_UI_OPEN_USAGE").ok().as_deref() == Some("1") {
+            Some(RightPanel::Usage)
+        } else if store.state.settings.usage == "detailed" {
+            Some(RightPanel::Usage)
+        } else {
+            None
+        };
         let app = HerenessApp {
             root,
             runtime,
@@ -206,7 +218,8 @@ impl HerenessApp {
             last_bridge_check: Instant::now(),
             last_tick: Instant::now(),
             request_focus: true,
-            right_panel: None,
+            right_panel: initial_right_panel,
+            usage_rows,
             sidebar_tab: SidebarTab::Tasks,
             board,
             board_subject: String::new(),
@@ -968,6 +981,7 @@ impl HerenessApp {
                 }
             }
         }
+        self.usage_rows = metrics::read_rows(&self.data_dir);
         while let Ok(event) = self.bg_rx.try_recv() {
             match event {
                 BgEvent::Bridge { ok, detail } => {
@@ -1697,6 +1711,20 @@ impl HerenessApp {
             }
         });
         ui.add_space(6.0);
+        ui.label(RichText::new("Шкала расхода (usage)").color(DIM).size(11.5));
+        let cur_usage = self.store.state.settings.usage.clone();
+        ui.horizontal(|ui| {
+            if ui.selectable_label(cur_usage == "compact", "compact").clicked() {
+                self.store.state.settings.usage = "compact".to_string();
+                self.right_panel = None;
+                let _ = self.store.save();
+            }
+            if ui.selectable_label(cur_usage == "detailed", "detailed").clicked() {
+                self.store.state.settings.usage = "detailed".to_string();
+                self.right_panel = Some(RightPanel::Usage);
+                let _ = self.store.save();
+            }
+        });
         ui.label(RichText::new("Лимит раундов goal").color(DIM).size(11.5));
         let mut rounds = self.store.state.settings.max_goal_rounds.max(1);
         if ui.add(egui::DragValue::new(&mut rounds).range(1..=20)).changed() {
@@ -2028,6 +2056,16 @@ impl eframe::App for HerenessApp {
                             .color(if cont.enabled { OK } else { DIM })
                             .size(10.5),
                         );
+                        let meters_line = match self.usage_rows.last() {
+                            Some(row) => metrics::compact_line(row),
+                            None => "↑ — · ↓ — · кэш — · ctx — · tok/s —".to_string(),
+                        };
+                        ui.label(
+                            RichText::new(meters_line)
+                                .monospace()
+                                .color(DIM)
+                                .size(10.0),
+                        );
                     });
                     if create {
                         create_cell = true;
@@ -2241,6 +2279,7 @@ impl eframe::App for HerenessApp {
                         .show(ui, |ui| match panel {
                             RightPanel::Schedule => self.ui_schedule_panel(ui),
                             RightPanel::Settings => self.ui_settings_panel(ui),
+                            RightPanel::Usage => self.ui_usage_panel(ui),
                         });
                 });
         }
@@ -2467,6 +2506,202 @@ impl HerenessApp {
         }
     }
 
+    /// Панель «Расход» (task-26, METRICS.md): detailed-шкалы, контекст-бар 80/95, сумма сессии.
+    fn ui_usage_panel(&mut self, ui: &mut egui::Ui) {
+        ui.add_space(4.0);
+        ui.horizontal(|ui| {
+            ui.label(RichText::new("Расход").size(15.0).strong());
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                if ui.button("×").clicked() {
+                    self.right_panel = None;
+                }
+            });
+        });
+        ui.separator();
+        let rows = self.usage_rows.clone();
+        let Some(last) = rows.last() else {
+            ui.label(
+                RichText::new(
+                    "Пока нет данных. Добавьте картинку-вложение — usage Alibaba придёт сразу (vision-проба); \
+                     для комнаты время пишется уже сейчас, usage/токены — после task-25 (canonical metrics).",
+                )
+                .color(DIM)
+                .size(11.5),
+            );
+            ui.add_space(4.0);
+            ui.label(
+                RichText::new("↑ — · ↓ — · кэш — · ctx — · tok/s —")
+                    .monospace()
+                    .color(DIM)
+                    .size(12.0),
+            );
+            return;
+        };
+        ui.label(
+            RichText::new(format!(
+                "последний вызов: {} · {}{}",
+                last.kind,
+                last.at,
+                last.model
+                    .as_ref()
+                    .map(|m| format!(" · {m}"))
+                    .unwrap_or_default()
+            ))
+            .color(TEXT)
+            .size(12.0)
+            .strong(),
+        );
+        ui.label(
+            RichText::new(metrics::compact_line(last))
+                .monospace()
+                .color(TEXT)
+                .size(12.5),
+        );
+        ui.add_space(3.0);
+        if let Some(u) = &last.usage {
+            let kv = [
+                ("input (некэш)", u.input_tokens.to_string()),
+                ("cache read", metrics::fmt_opt_tokens(u.cache_read_tokens)),
+                ("cache write", metrics::fmt_opt_tokens(u.cache_write_tokens)),
+                ("output (вкл. reasoning)", u.output_tokens.to_string()),
+                ("reasoning (инфо, в output)", metrics::fmt_opt_tokens(u.reasoning_tokens)),
+                ("billed input", u.billed_input().to_string()),
+                ("total", u.total().to_string()),
+                (
+                    "кэш (read/billed)",
+                    metrics::fmt_pct(u.cache_hit_rate().map(|r| r * 100.0)),
+                ),
+            ];
+            for (k, v) in kv {
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new(k).color(DIM).size(11.5));
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        ui.label(RichText::new(v).monospace().color(TEXT).size(11.5));
+                    });
+                });
+            }
+        } else {
+            ui.label(
+                RichText::new("usage: — (нет данных от провайдера; комнатные токены — после task-25; не 0)")
+                    .color(DIM)
+                    .size(11.0),
+            );
+        }
+        ui.add_space(4.0);
+        ui.label(
+            RichText::new(format!(
+                "контекст: {} / {} · {}",
+                metrics::fmt_opt_tokens(last.context_used_tokens),
+                metrics::fmt_opt_tokens(last.context_window),
+                metrics::fmt_pct(last.context_used_pct)
+            ))
+            .color(DIM)
+            .size(11.5),
+        );
+        if let Some(pct) = last.context_used_pct {
+            let (rect, _) = ui.allocate_exact_size(
+                egui::vec2(ui.available_width(), 6.0),
+                egui::Sense::hover(),
+            );
+            ui.painter()
+                .rect_filled(rect, CornerRadius::same(3), theme::S3);
+            let frac = (pct / 100.0).clamp(0.0, 1.0);
+            let mut inner = rect;
+            inner.set_width(rect.width() * frac);
+            let color = match metrics::context_pressure(pct) {
+                metrics::Pressure::Danger => BAD,
+                metrics::Pressure::Warning => WARN,
+                metrics::Pressure::Normal => ACCENT,
+            };
+            ui.painter()
+                .rect_filled(inner, CornerRadius::same(3), color);
+            let hint = match metrics::context_pressure(pct) {
+                metrics::Pressure::Danger => "контекст почти полон (≥95%)",
+                metrics::Pressure::Warning => "скоро компакция (≥80%)",
+                metrics::Pressure::Normal => "запас контекста",
+            };
+            ui.label(RichText::new(hint).color(DIM).size(10.5));
+        }
+        ui.add_space(4.0);
+        ui.label(
+            RichText::new(format!(
+                "время: wall {} · TTFT {} · gen {} · {}",
+                last.wall_ms
+                    .map(|v| format!("{v} мс"))
+                    .unwrap_or_else(|| "—".to_string()),
+                last.ttft_ms
+                    .map(|v| format!("{v} мс"))
+                    .unwrap_or_else(|| "—".to_string()),
+                last.gen_ms
+                    .map(|v| format!("{v} мс"))
+                    .unwrap_or_else(|| "—".to_string()),
+                metrics::fmt_tps(last.tokens_per_second, last.speed_estimated)
+            ))
+            .color(DIM)
+            .size(11.0),
+        );
+        if last.speed_estimated {
+            ui.label(
+                RichText::new("tok/s — оценка по wall_ms (сеть/очередь/QEMU); точно — со стримом (E-008/task-7).")
+                    .color(DIM)
+                    .size(10.0),
+            );
+        }
+        let sid = self.active_session_id().unwrap_or_default();
+        let t = metrics::session_totals(&rows, &sid);
+        ui.add_space(4.0);
+        ui.separator();
+        ui.label(
+            RichText::new(format!(
+                "Сумма сессии: {} вызовов ({} с usage) · ↑ {} · ↓ {} · кэш-чтение {} · billed {} · reasoning {} · wall {:.0} с",
+                t.calls,
+                t.calls_with_usage,
+                metrics::fmt_tokens(t.input_tokens),
+                metrics::fmt_tokens(t.output_tokens),
+                metrics::fmt_tokens(t.cache_read_tokens),
+                metrics::fmt_tokens(t.billed_input),
+                metrics::fmt_tokens(t.reasoning_tokens),
+                t.wall_ms as f64 / 1000.0
+            ))
+            .color(TEXT)
+            .size(11.0),
+        );
+        ui.add_space(4.0);
+        ui.separator();
+        ui.label(RichText::new("Последние ходы").color(DIM).size(11.5).strong());
+        if sid.is_empty() {
+            ui.label(RichText::new("—").color(DIM).size(11.0));
+        } else {
+            let mut any = false;
+            for row in rows.iter().rev().filter(|r| r.session_id == sid).take(8) {
+                any = true;
+                ui.label(
+                    RichText::new(format!(
+                        "{} · {} · {}",
+                        row.at,
+                        row.kind,
+                        metrics::compact_line(row)
+                    ))
+                    .monospace()
+                    .color(DIM)
+                    .size(10.5),
+                );
+            }
+            if !any {
+                ui.label(RichText::new("—").color(DIM).size(11.0));
+            }
+        }
+        ui.add_space(4.0);
+        ui.label(
+            RichText::new(
+                "«—» = нет данных (не 0). Сумма — по этой сессии; новая сессия → сброс. Модели/окна — data\\models.json \
+                 (1214/1017: 1M из DSH-профиля; неизвестные — «—»). Стоимость/экономия не считаются: нет прайс-листа в конфиге.",
+            )
+            .color(DIM)
+            .size(10.0),
+        );
+    }
+
     fn header_ui(&mut self, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
             ui.label(RichText::new("herness — комната").size(17.0).strong().color(TEXT));
@@ -2514,6 +2749,12 @@ impl HerenessApp {
                     resp.on_hover_text(&self.bridge_note);
                 }
                 ui.add_space(10.0);
+                if ui
+                    .selectable_label(self.right_panel == Some(RightPanel::Usage), RichText::new("Расход").size(12.0))
+                    .clicked()
+                {
+                    self.right_panel = if self.right_panel == Some(RightPanel::Usage) { None } else { Some(RightPanel::Usage) };
+                }
                 if ui
                     .selectable_label(self.right_panel == Some(RightPanel::Schedule), RichText::new("Расписание").size(12.0))
                     .clicked()

@@ -204,3 +204,30 @@ One-shot прогон на задачу (без многоходовой пам�
   один id; cells: фазы Goal, бюджет/лимиты Continuous). Поповер снят in-app:
   `logs/shot-menu-1280x720-logical.png`. E2E (реальные прогоны Goal/Continuous/доски в комнате)
   не выполнялся: S13/D-50 (лид занял room_ui историческими вопросами) — limitations в E-024/E-025.
+
+## task-26 (шкалы расхода, D-47 / METRICS.md)
+
+- `src/metrics.rs`: canonical `TokenUsage` (input — только некэш; output включает reasoning;
+  cache_read/cache_write отдельно; billed_input = input + read + write; total()), нормализация
+  `from_openai_like` (input = prompt − cached), `from_deepseek` (miss/hit), `from_anthropic`
+  (input/read/creation); `MetricRow` (`data/metrics.jsonl`, append-only; битые строки терпятся),
+  `data/models.json` (окна: deepseek-v4.1-flash-1214 и 1017 — 1 000 000 / 393 216 из DSH-профиля
+  `cordis.patch.yml`; остальные — null → «—»); `SessionTotals`; форматтеры (`1.2k`, `0.03%`,
+  `≈21 tok/s`, «—»), `context_pressure` (80% warn, 95% danger).
+- **UI:** компактная строка в полосе вкладок `↑ 17 · ↓ 42 · кэш 94% · ctx 0.03% · ≈19 tok/s`
+  (mono; «—» вместо нулей); кнопка **«Расход»** в шапке → detailed-панель: последний вызов,
+  input/cache read/write/output/reasoning/billed/total, кэш%, контекст used/window/% + тонкий
+  контекст-бар (accent <80%, warn 80–95%, danger ≥95%), wall/TTFT/gen/tok/s, сумма сессии,
+  последние ходы; настройка `Настройки → Шкала расхода: compact | detailed` (`settings.usage`;
+  detailed сразу открывает панель). Сброс суммы — новая сессия.
+- **Данные:** vision-проба Alibaba (`runtime/vision_probe.py`) — usage сразу (worker пишет
+  metrics-строку `kind=vision`); `herness-cli --vision <png> [--prompt …] [--model …]` — та же
+  проба + печать метрики; комната — пока только elapsed (`kind=room`, usage=None → «—»), токены/
+  кэш/контекст комнаты — после task-25 (canonical CallMetrics из hs-core/бриджа). Стоимость/экономия
+  не считаются (нет прайс-листа в конфиге).
+- **Проверка:** 35/35 тестов (9 metrics: OpenAI/DeepSeek/Anthropic-нормализации, reasoning не
+  прибавляется, «—» не 0, tok/s оценка/точно, пороги 80/95, сумма сессии, форматтеры); реальная
+  vision-проба: prompt 273 (cached 256 → input 17), completion 42 (reasoning 39), total 315,
+  billed 273, кэш 93.77%≈94%, ctx 0.03%, wall 2252 мс, ≈18.65 tok/s (оценка по wall); E-001:
+  63 мс / 88.4 МБ / 26.33 МиБ; скриншоты `logs/shot-meters-{plain,usage}-1280x720-logical.png`.
+  Запись: `C:\111\herness-lab\results\E-033-meters\run-2026-12-15T09-55-26.json`.

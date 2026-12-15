@@ -13,6 +13,7 @@ pub mod attach;
 pub mod board;
 pub mod bridge;
 pub mod cells;
+pub mod metrics;
 pub mod room;
 pub mod schedule;
 pub mod theme;

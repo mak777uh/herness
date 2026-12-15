@@ -30,7 +30,50 @@ fn main() {
     let _ = ensure_runtime(&runtime);
 
     if tail.iter().any(|a| a == "--help" || a == "-h") {
-        println!("herness-cli [--root <path>] [--check] [--bridge] [--ask \"<задача>\"]");
+        println!("herness-cli [--root <path>] [--check] [--bridge] [--ask \"<задача>\"] [--vision <png> [--prompt <текст>] [--model <имя>]]");
+        return;
+    }
+    if let Some(image) = arg_value(tail, "--vision") {
+        let data_dir = herness_ui::data_dir();
+        let _ = std::fs::create_dir_all(&data_dir);
+        let _ = herness_ui::metrics::ensure_models_file(&data_dir);
+        let prompt = arg_value(tail, "--prompt").unwrap_or_default();
+        let model = arg_value(tail, "--model").unwrap_or_else(|| bridge::VISION_MODEL.to_string());
+        match herness_ui::attach::vision_probe(
+            std::path::Path::new(&image),
+            &prompt,
+            &model,
+            &bridge::key_file(),
+            &runtime,
+        ) {
+            Ok(probe) => {
+                let window = probe
+                    .model
+                    .as_deref()
+                    .and_then(|m| herness_ui::metrics::context_window_for(&data_dir, m));
+                let row = herness_ui::metrics::MetricRow::build(
+                    "vision",
+                    "cli",
+                    "cli",
+                    probe.model.as_deref(),
+                    probe.usage.clone(),
+                    Some(probe.wall_ms),
+                    None,
+                    None,
+                    window,
+                    Some("herness-cli --vision"),
+                );
+                if let Err(err) = herness_ui::metrics::append_row(&data_dir, &row) {
+                    eprintln!("metrics: {err}");
+                }
+                println!("{}", serde_json::to_string_pretty(&row).unwrap_or_default());
+                println!("{}", probe.text);
+            }
+            Err(err) => {
+                eprintln!("vision: ОШИБКА: {err}");
+                std::process::exit(1);
+            }
+        }
         return;
     }
     if tail.iter().any(|a| a == "--bridge") {
