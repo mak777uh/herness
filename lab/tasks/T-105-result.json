@@ -1,0 +1,46 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "python tests/test_contracts.py",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "python bin/task_protocol.py validate lab/tasks/board.json",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "python bin/rescue.py status --root C:\\111\\herness",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "python bin/rescue.py rollback --root C:\\111\\herness",
+      "rc": 2
+    },
+    {
+      "kind": "file",
+      "ref": "core/rescue.py",
+      "sha256": "2cf1c23923152bc4d863a59c55b14aeb00ada164fc723248433dbcbd7569858f"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/rescue.py",
+      "sha256": "4bf2ddfa837ae5ba98e094e36870e505add1225762c5385fa4da6cbc6fe4894d"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_contracts.py",
+      "sha256": "507f561b682c51d30d5497f51a71d2619dd4b02c7c422f6f1ae7609efaab4ad6"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/RESCUE.md",
+      "sha256": "0faf0e2c759ac8006901e16b6679c3483453c86923af755e76f66d43753b4a79"
+    }
+  ],
+  "limitations": "T-105: только read-only rescue-срез (status/logs/last-error/export-diagnostics/list-lkg; redaction секретов); destructive rollback/disable-extension/restore-lkg/safe-mode/owner-auth намеренно отказывают rc=2, потому что owner-auth/LKG/безопасный откат ещё не реализованы. Это НЕ полный task-59: нет launcher/safe mode/LKG/watchdog/break-glass/rescue-агента, нет R1–R10; self-mod MVP не включается. status не заменяет readiness/deep и не доказывает готовность комнаты. Активный root/история/intake не менялись; экспорт только в явно указанный файл. 53 legacy-вопроса остаются открытыми; независимого ревьюера нет."
+}

@@ -20,6 +20,10 @@ from core.task_protocol import (  # noqa: E402
     render_agent_state, render_worklist, unblock_task,
 )
 from core.task_loop import LoopError, LoopPaths, run_loop  # noqa: E402
+from core.rescue import (  # noqa: E402
+    RescueError, rescue_destructive, rescue_export, rescue_last_error,
+    rescue_list_lkg, rescue_logs, rescue_status,
+)
 
 CASES: list[tuple[str, bool, callable]] = []
 
@@ -571,6 +575,59 @@ def _():
         except LoopError:
             pass
         assert TaskBoard.load(board2_path).task("T-006").status == "open"
+
+
+@case("T-105: rescue read-only — статус/логи без секретов, экспорт, destructive отказ", False)
+def _():
+    with tempfile.TemporaryDirectory() as td:
+        base = Path(td)
+        root = base / "root"
+        (root / "intake").mkdir(parents=True)
+        (root / "runs" / "accept").mkdir(parents=True)
+        (root / "core-rs" / "boot").mkdir(parents=True)
+        (root / "lab").mkdir(parents=True)
+        (root / "core-rs" / "acc.img").write_bytes(b"image")
+        (root / "core-rs" / "boot" / "vmlinuz-own-hardened2").write_bytes(b"kernel")
+        (root / "lab" / "room.json").write_text("{}", encoding="utf-8")
+        pending = root / "intake" / "T-old.json"
+        pending.write_text('{"task":"шалом"}', encoding="utf-8")
+        (root / "intake" / "history.jsonl").write_text('{"task":"x"}\n', encoding="utf-8")
+        secret_log = (
+            "sk-REALSECRET12345\nBearer abc.def.ghi\napi_key=supersecret\n"
+            "token=anothersecret\nERROR: provider failed\n"
+        )
+        (root / "runs" / "accept" / "accept-debug.log").write_text(secret_log, encoding="utf-8")
+        (root / "runs" / "accept" / "stream.jsonl").write_text(
+            '{"type":"done","verdict":"FAIL","seconds":1.2}\n', encoding="utf-8")
+        before = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
+
+        status = rescue_status(root)
+        assert status["read_only"] is True
+        assert status["pending_intake"] == ["T-old.json"]
+        assert status["stream_last"]["verdict"] == "FAIL"
+        assert status["image"]["exists"] and status["kernel"]["exists"]
+        assert status["lkg"] == []
+        logs = rescue_logs(root, tail=20)
+        text = "\n".join(line for item in logs for line in item["lines"])
+        assert "[REDACTED]" in text
+        for secret in ("REALSECRET12345", "abc.def.ghi", "supersecret", "anothersecret"):
+            assert secret not in text, secret
+        errors = rescue_last_error(root)
+        assert any("ERROR" in hit["text"] for hit in errors)
+        assert all("supersecret" not in hit["text"] for hit in errors)
+        out = base / "diag.json"
+        rescue_export(root, out)
+        payload = out.read_text(encoding="utf-8")
+        assert "read_only_root" in payload and "REALSECRET12345" not in payload
+        after = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
+        assert after == before, "read-only команды не меняют root"
+        for command in ("rollback", "disable-extension", "restore-lkg", "safe-mode", "owner-auth"):
+            try:
+                rescue_destructive(command, root)
+                raise AssertionError(f"{command} должен отказывать")
+            except RescueError as error:
+                assert error.exit_code == 2
+        assert rescue_list_lkg(root) == []
 
 
 def main() -> int:

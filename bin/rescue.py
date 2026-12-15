@@ -1,0 +1,76 @@
+"""D-83/task-59 slice: read-only rescue CLI (status/logs/диагностика).
+
+Только чтение. Destructive-команды намеренно отказывают: owner-auth/LKG/
+safe mode/rollback ещё не реализованы (task-59). Никаких ключей/секретов в
+выводе; экспорт диагностики пишет только в явно указанный --out.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from core.rescue import (  # noqa: E402
+    DESTRUCTIVE_COMMANDS, READ_ONLY_COMMANDS, RescueError, rescue_destructive,
+    rescue_export, rescue_last_error, rescue_list_lkg, rescue_logs, rescue_status,
+)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="herness rescue — read-only diagnostics (task-59 slice)")
+    parser.add_argument("command", choices=READ_ONLY_COMMANDS + DESTRUCTIVE_COMMANDS)
+    parser.add_argument("--root", default=str(ROOT), help="корень herness (read-only)")
+    parser.add_argument("--tail", type=int, default=40)
+    parser.add_argument("--file", help="один из известных rescue-логов")
+    parser.add_argument("--out", help="куда записать export-diagnostics (обязателен для экспорта)")
+    parser.add_argument("--json", action="store_true", help="JSON для status/list-lkg")
+    args = parser.parse_args(argv)
+    try:
+        if args.command in DESTRUCTIVE_COMMANDS:
+            rescue_destructive(args.command, args.root)
+        if args.command == "status":
+            data = rescue_status(args.root)
+            if args.json:
+                print(json.dumps(data, ensure_ascii=False, indent=2))
+            else:
+                print(f"root: {data['root']} (read-only)")
+                print(f"acc.img: {'есть' if data['image'].get('exists') else 'нет'}; "
+                      f"ядро: {'есть' if data['kernel'].get('exists') else 'нет'}")
+                print(f"pending intake: {len(data['pending_intake'])}; lock: {data['lock_present']}; "
+                      f"LKG: {len(data['lkg'])}")
+                print(f"stream: {data['stream_last']}")
+                for limit in data["limits"]:
+                    print(f"- {limit}")
+        elif args.command == "logs":
+            for item in rescue_logs(args.root, args.tail, args.file):
+                print(f"== {item['file']} ==")
+                print("\n".join(item["lines"]) if item["lines"] else "(пусто)")
+        elif args.command == "last-error":
+            hits = rescue_last_error(args.root)
+            print(json.dumps(hits, ensure_ascii=False, indent=2))
+        elif args.command == "export-diagnostics":
+            if not args.out:
+                print("FAIL: для export-diagnostics нужен --out <файл>", file=sys.stderr)
+                return 2
+            target = rescue_export(args.root, args.out)
+            print(f"диагностика записана: {target}; root не изменён")
+        elif args.command == "list-lkg":
+            items = rescue_list_lkg(args.root)
+            print(json.dumps(items, ensure_ascii=False, indent=2))
+    except RescueError as error:
+        print(f"REFUSED: {error}", file=sys.stderr)
+        return error.exit_code
+    except OSError as error:
+        print(f"FAIL: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,195 @@
+"""D-83/task-59 — безопасный read-only срез rescue.
+
+Это НЕ полный recovery: здесь только диагностика/чтение состояния и отказ от
+разрушительных действий. Owner-аутентификация, LKG, safe mode, watchdog и
+rescue-агент остаются задачей task-59. Read-only команды не меняют root,
+историю, intake или ключи; вывод редактирует секреты.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+RESCUE_SCHEMA = "herness.rescue.v1"
+READ_ONLY_COMMANDS = ("status", "logs", "last-error", "export-diagnostics", "list-lkg")
+DESTRUCTIVE_COMMANDS = ("rollback", "disable-extension", "restore-lkg", "safe-mode", "owner-auth")
+LOG_FILES = (
+    "runs/accept/accept-debug.log",
+    "runs/accept/warm.log",
+    "runs/accept/warm-error.txt",
+    "runs/accept/stream.jsonl",
+)
+MAX_TAIL = 200
+MAX_READ_BYTES = 256 * 1024
+_SECRET_PATTERNS = (
+    (re.compile(r"sk-[A-Za-z0-9_-]{8,}"), "[REDACTED]"),
+    (re.compile(r"(?i)(bearer\s+)[A-Za-z0-9._~+/=-]+"), r"\1[REDACTED]"),
+    (re.compile(r"(?i)((?:api[_-]?key|token|secret|password)\s*[=:]\s*)[^\s,;\"']+"), r"\1[REDACTED]"),
+)
+
+
+class RescueError(ValueError):
+    def __init__(self, message: str, exit_code: int = 2):
+        super().__init__(message)
+        self.exit_code = exit_code
+
+
+def redact(text: str) -> str:
+    result = text
+    for pattern, replacement in _SECRET_PATTERNS:
+        result = pattern.sub(replacement, result)
+    return result
+
+
+def _tail(path: Path, lines: int) -> str:
+    if not path.exists() or not path.is_file():
+        return ""
+    data = path.read_bytes()
+    if len(data) > MAX_READ_BYTES:
+        data = data[-MAX_READ_BYTES:]
+    text = data.decode("utf-8", errors="replace")
+    return "\n".join(text.splitlines()[-lines:])
+
+
+def _file_info(root: Path, relative: str) -> dict:
+    path = root / relative
+    if not path.exists():
+        return {"path": relative, "exists": False}
+    stat = path.stat()
+    return {
+        "path": relative, "exists": True, "size": stat.st_size,
+        "mtime": datetime.fromtimestamp(stat.st_mtime, timezone.utc).isoformat(timespec="seconds"),
+    }
+
+
+def _pending_intake(root: Path) -> list[str]:
+    intake = root / "intake"
+    if not intake.is_dir():
+        return []
+    return sorted(path.name for path in intake.glob("T-*.json") if path.is_file())
+
+
+def _last_stream_event(root: Path) -> dict | None:
+    path = root / "runs" / "accept" / "stream.jsonl"
+    if not path.exists():
+        return None
+    for line in reversed(_tail(path, 20).splitlines()):
+        if not line.strip():
+            continue
+        try:
+            data = json.loads(line)
+        except json.JSONDecodeError:
+            return {"type": "invalid-json"}
+        # Никаких answer/raw/секретов: только структурные поля события.
+        return {key: data[key] for key in ("type", "verdict", "seconds", "t_ms") if key in data}
+    return None
+
+
+def _lkg(root: Path) -> list[dict]:
+    found: list[dict] = []
+    for name in ("lkg", "LKG", "backups", ".herness-lkg"):
+        base = root / name
+        if not base.is_dir():
+            continue
+        for path in sorted(base.iterdir()):
+            if path.is_dir():
+                found.append({"path": f"{name}/{path.name}", "kind": "dir", "name": path.name})
+            elif path.is_file():
+                found.append({"path": f"{name}/{path.name}", "kind": "file", "name": path.name,
+                              "size": path.stat().st_size})
+    return found
+
+
+def rescue_status(root: str | Path) -> dict:
+    """Read-only снимок; не запускает комнату/агента и не пишет в root."""
+    base = Path(root)
+    return {
+        "schema": RESCUE_SCHEMA,
+        "mode": "read-only-diagnostics",
+        "root": str(base),
+        "root_exists": base.exists(),
+        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "image": _file_info(base, "core-rs/acc.img"),
+        "kernel": _file_info(base, "core-rs/boot/vmlinuz-own-hardened2"),
+        "room_manifest": _file_info(base, "lab/room.json"),
+        "pending_intake": _pending_intake(base),
+        "stream_last": _last_stream_event(base),
+        "lock_present": (base / "lock").exists(),
+        "history": _file_info(base, "intake/history.jsonl"),
+        "lkg": _lkg(base),
+        "read_only": True,
+        "limits": [
+            "rescue MVP: только чтение/диагностика",
+            "rollback/disable-extension/restore-lkg/safe-mode/owner-auth не реализованы",
+            "owner-аутентификация/LKG/watchdog — task-59",
+        ],
+    }
+
+
+def rescue_logs(root: str | Path, tail: int = 40, file_name: str | None = None) -> list[dict]:
+    if tail < 1 or tail > MAX_TAIL:
+        raise RescueError(f"tail: 1..{MAX_TAIL}")
+    base = Path(root)
+    names = [file_name] if file_name else list(LOG_FILES)
+    if file_name and file_name not in LOG_FILES:
+        raise RescueError(f"неизвестный rescue-лог: {file_name}")
+    result = []
+    for name in names:
+        path = base / name
+        result.append({
+            "file": name,
+            "exists": path.exists(),
+            "lines": [redact(line) for line in _tail(path, tail).splitlines()],
+        })
+    return result
+
+
+def rescue_last_error(root: str | Path) -> list[dict]:
+    base = Path(root)
+    hits: list[dict] = []
+    pattern = re.compile(r"(?i)\b(error|failed|fail|unknown|exception|traceback)\b")
+    for name in LOG_FILES:
+        path = base / name
+        if not path.exists():
+            continue
+        lines = _tail(path, MAX_TAIL).splitlines()
+        for number, line in enumerate(lines, 1):
+            if pattern.search(line):
+                hits.append({"file": name, "line": number, "text": redact(line)[:800]})
+    return hits[-20:]
+
+
+def rescue_list_lkg(root: str | Path) -> list[dict]:
+    return _lkg(Path(root))
+
+
+def rescue_export(root: str | Path, out: str | Path) -> Path:
+    """Записать диагностический JSON в явно указанный файл; root не меняется."""
+    base = Path(root)
+    target = Path(out)
+    payload = {
+        "status": rescue_status(base),
+        "logs": rescue_logs(base, tail=80),
+        "last_errors": rescue_last_error(base),
+        "schema": RESCUE_SCHEMA,
+        "read_only_root": True,
+    }
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return target
+
+
+def rescue_destructive(command: str, root: str | Path) -> None:
+    """Явный отказ: в этом срезе нет owner-контракта/LKG/безопасного отката."""
+    if command not in DESTRUCTIVE_COMMANDS:
+        raise RescueError(f"неизвестная rescue-команда: {command}")
+    raise RescueError(
+        f"{command}: недоступно в read-only rescue-срезе. Нужны owner-auth, LKG и "
+        "безопасный откат (task-59); root не изменён.",
+        exit_code=2,
+    )
