@@ -673,9 +673,17 @@ pub struct Store {
 impl Store {
     pub fn load(data_dir: &Path, root: &Path) -> Store {
         let path = data_dir.join("state.json");
+        // D-83/LKG slice: если state.json повреждён/нечитаем, поднимаем предыдущее
+        // валидное состояние (state.json.lkg), а не начинаем с пустого Store.
+        let lkg_path = path.with_file_name("state.json.lkg");
         let mut state: StateFile = fs::read_to_string(&path)
             .ok()
             .and_then(|text| serde_json::from_str(&text).ok())
+            .or_else(|| {
+                fs::read_to_string(&lkg_path)
+                    .ok()
+                    .and_then(|text| serde_json::from_str(&text).ok())
+            })
             .unwrap_or_default();
         if state.version < 2 {
             state.version = 2;
@@ -777,6 +785,16 @@ impl Store {
     pub fn save(&self) -> Result<(), String> {
         if let Some(parent) = self.path.parent() {
             fs::create_dir_all(parent).map_err(|e| format!("не создать {}: {e}", parent.display()))?;
+        }
+        // LKG: перед заменой state.json сохраняем последнее валидное состояние.
+        let lkg = self.path.with_file_name("state.json.lkg");
+        if let Ok(old) = fs::read_to_string(&self.path) {
+            if serde_json::from_str::<StateFile>(&old).is_ok() {
+                let tmp_lkg = lkg.with_extension("lkg.tmp");
+                if fs::write(&tmp_lkg, &old).is_ok() {
+                    let _ = fs::rename(&tmp_lkg, &lkg);
+                }
+            }
         }
         let text = serde_json::to_string_pretty(&self.state).map_err(|e| e.to_string())?;
         let tmp = self.path.with_extension("json.tmp");
@@ -1806,6 +1824,28 @@ mod tests {
         assert!(!data.join("archive").exists(), "архив не создан при отказе");
         // несуществующая ячейка — Ok(None)
         assert!(store.archive_subagent("sub-missing", "test", false).unwrap().is_none());
+        let _ = fs::remove_dir_all(&data);
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn state_lkg_falls_back_when_state_is_corrupt() {
+        let data = temp_dir("state-lkg");
+        let root = temp_dir("state-lkg-root");
+        let mut store = Store::load(&data, &root);
+        let meta = store.create_subagent().unwrap();
+        let id = meta.id.clone();
+        store.save().unwrap();
+        store.save().unwrap();
+        let lkg = data.join("state.json.lkg");
+        assert!(lkg.is_file(), "LKG создаётся перед заменой state.json");
+        let before = fs::read_to_string(&lkg).unwrap();
+        assert!(before.contains(&id));
+        // битый основной state не должен откатывать Store к пустому main
+        fs::write(data.join("state.json"), "{ broken").unwrap();
+        let loaded = Store::load(&data, &root);
+        assert!(loaded.state.cells.iter().any(|c| c.id == id));
+        assert_eq!(loaded.state.active_cell, id);
         let _ = fs::remove_dir_all(&data);
         let _ = fs::remove_dir_all(&root);
     }
