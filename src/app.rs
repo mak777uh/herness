@@ -207,12 +207,22 @@ impl HerenessApp {
             readiness_cache.is_some(),
             readiness_cache.as_ref().map(|c| c.ok).unwrap_or(false)
         ));
+        let shot_board_open = std::env::var("HERNESS_UI_BOARD_OPEN").unwrap_or_default();
         let initial_right_panel = if std::env::var("HERNESS_UI_OPEN_USAGE").ok().as_deref() == Some("1") {
             Some(RightPanel::Usage)
-        } else if store.state.settings.usage == "detailed" {
-            Some(RightPanel::Usage)
         } else {
-            None
+            match std::env::var("HERNESS_UI_OPEN_PANEL").unwrap_or_default().as_str() {
+                "usage" => Some(RightPanel::Usage),
+                "settings" => Some(RightPanel::Settings),
+                "schedule" => Some(RightPanel::Schedule),
+                _ => {
+                    if store.state.settings.usage == "detailed" {
+                        Some(RightPanel::Usage)
+                    } else {
+                        None
+                    }
+                }
+            }
         };
         let app = HerenessApp {
             root,
@@ -241,15 +251,19 @@ impl HerenessApp {
             request_focus: true,
             right_panel: initial_right_panel,
             usage_rows,
-            sidebar_tab: SidebarTab::Tasks,
+            sidebar_tab: if std::env::var("HERNESS_UI_SIDEBAR").ok().as_deref() == Some("history") {
+                SidebarTab::History
+            } else {
+                SidebarTab::Tasks
+            },
             board,
             board_subject: String::new(),
             board_desc: String::new(),
             board_priority_high: false,
             board_show_create: false,
-            board_show_progress: true,
-            board_show_pending: true,
-            board_show_completed: false,
+            board_show_progress: shot_board_open != "none",
+            board_show_pending: shot_board_open != "none",
+            board_show_completed: shot_board_open.contains("completed"),
             board_selected: None,
             board_clear_done_confirm: None,
             board_clear_all_confirm: None,
@@ -1436,22 +1450,19 @@ impl HerenessApp {
                             .desired_width(f32::INFINITY),
                     );
                     ui.horizontal(|ui| {
-                        if ui
-                            .selectable_label(
-                                self.board_priority_high,
-                                RichText::new("высокий приоритет").size(12.0),
-                            )
-                            .clicked()
+                        if nav_selectable(
+                            ui,
+                            self.board_priority_high,
+                            RichText::new("высокий приоритет").size(12.0),
+                        )
+                        .clicked()
                         {
                             self.board_priority_high = !self.board_priority_high;
                         }
                     });
                     let mut create = false;
                     ui.horizontal(|ui| {
-                        if ui
-                            .add_enabled(!self.board_subject.trim().is_empty(), egui::Button::new("Создать задачу"))
-                            .clicked()
-                        {
+                        if primary_btn(ui, "Создать задачу", !self.board_subject.trim().is_empty()).clicked() {
                             create = true;
                         }
                         if small_btn(ui, "Отмена").clicked() {
@@ -1480,17 +1491,17 @@ impl HerenessApp {
                 });
             ui.add_space(4.0);
         }
-        if ui
-            .selectable_label(
-                self.board_auto,
-                RichText::new(if self.board_auto {
-                    "Авто-разбор очереди: вкл"
-                } else {
-                    "Авто-разбор очереди: выкл"
-                })
-                .size(12.0),
-            )
-            .on_hover_text(
+        if nav_selectable(
+            ui,
+            self.board_auto,
+            RichText::new(if self.board_auto {
+                "Авто-разбор очереди: вкл"
+            } else {
+                "Авто-разбор очереди: выкл"
+            })
+            .size(12.0),
+        )
+        .on_hover_text(
                 "Свободная ячейка берёт следующую ожидающую задачу (высокий приоритет раньше, затем FIFO) \
                  и запускает её в комнате. Пока комната не готова (S13/нет моста) — не берёт.",
             )
@@ -1574,12 +1585,12 @@ impl HerenessApp {
                 ui.add_space(4.0);
                 Frame::new()
                     .fill(PANEL)
-                    .stroke(Stroke::new(1.0, ACCENT))
+                    .stroke(Stroke::new(1.0, theme::BORDER_STRONG))
                     .corner_radius(CornerRadius::same(8))
                     .inner_margin(Margin::symmetric(8, 6))
                     .show(ui, |ui| {
                         ui.horizontal_wrapped(|ui| {
-                            ui.label(RichText::new(&task.id).color(ACCENT).size(10.5).strong());
+                            ui.label(RichText::new(&task.id).color(theme::TEXT3).size(10.5).strong());
                             ui.label(RichText::new(task.status_label()).color(status_color_for_board(&task.status)).size(10.5));
                             if task.priority == "high" {
                                 ui.label(RichText::new("высокий").color(BAD).size(10.5));
@@ -1803,7 +1814,7 @@ impl HerenessApp {
         ui.label(RichText::new("Модель (vision-проба Alibaba)").color(DIM).size(11.5));
         let current_model = self.store.state.settings.model.clone();
         for m in bridge::VISION_MODELS {
-            if ui.selectable_label(current_model == *m, RichText::new(*m).size(12.0)).clicked() {
+            if nav_selectable(ui, current_model == *m, RichText::new(*m).size(12.0)).clicked() {
                 self.store.state.settings.model = (*m).to_string();
             }
         }
@@ -1813,7 +1824,7 @@ impl HerenessApp {
         let current_effort = self.store.state.settings.reasoning_effort.clone();
         ui.horizontal(|ui| {
             for e in ["low", "high", "max"] {
-                if ui.selectable_label(current_effort == e, e).clicked() {
+                if nav_selectable(ui, current_effort == e, RichText::new(e).size(12.0)).clicked() {
                     self.store.state.settings.reasoning_effort = e.to_string();
                 }
             }
@@ -1822,12 +1833,12 @@ impl HerenessApp {
         ui.label(RichText::new("Шкала расхода (usage)").color(DIM).size(11.5));
         let cur_usage = self.store.state.settings.usage.clone();
         ui.horizontal(|ui| {
-            if ui.selectable_label(cur_usage == "compact", "compact").clicked() {
+            if nav_selectable(ui, cur_usage == "compact", RichText::new("compact").size(12.0)).clicked() {
                 self.store.state.settings.usage = "compact".to_string();
                 self.right_panel = None;
                 let _ = self.store.save();
             }
-            if ui.selectable_label(cur_usage == "detailed", "detailed").clicked() {
+            if nav_selectable(ui, cur_usage == "detailed", RichText::new("detailed").size(12.0)).clicked() {
                 self.store.state.settings.usage = "detailed".to_string();
                 self.right_panel = Some(RightPanel::Usage);
                 let _ = self.store.save();
@@ -1848,7 +1859,7 @@ impl HerenessApp {
         );
         ui.label(RichText::new(format!("root: {}", self.root.display())).color(DIM).size(11.0));
         ui.label(RichText::new(format!("мост: 127.0.0.1:{}", self.store.state.settings.bridge_port)).color(DIM).size(11.0));
-        if ui.button("Сохранить настройки").clicked() {
+        if primary_btn(ui, "Сохранить настройки", true).clicked() {
             match self.store.save() {
                 Ok(()) => self.notifications.push("Настройки сохранены".to_string()),
                 Err(err) => self.action_error = Some(err),
@@ -1979,7 +1990,7 @@ impl HerenessApp {
                 });
             }
         }
-        if ui.button("Добавить в расписание").clicked() {
+        if primary_btn(ui, "Добавить в расписание", true).clicked() {
             let task = self.sched_task.trim().to_string();
             if task.is_empty() {
                 self.action_error = Some("расписание: пустая задача".to_string());
@@ -2112,9 +2123,10 @@ impl eframe::App for HerenessApp {
                     for (index, (name, status)) in cells_snapshot.iter().enumerate() {
                         let selected = index == self.selected;
                         let color = status_color(*status);
-                        let label = RichText::new(format!("● {name}")).color(color).size(13.0);
-                        let resp = ui
-                            .selectable_label(selected, label)
+                        let label = RichText::new(format!("● {name}"))
+                            .color(if selected { TEXT } else { color })
+                            .size(13.0);
+                        let resp = nav_selectable(ui, selected, label)
                             .on_hover_text(format!("{name} — {}", status.label()));
                         if resp.clicked() {
                             switch_to = Some(index);
@@ -2281,7 +2293,7 @@ impl eframe::App for HerenessApp {
                             ))
                             .color(if selected { TEXT } else { DIM })
                             .size(12.0);
-                            if ui.selectable_label(selected, label).clicked() {
+                            if nav_selectable(ui, selected, label).clicked() {
                                 sidebar_switch = Some(*index);
                             }
                         }
@@ -2302,7 +2314,7 @@ impl eframe::App for HerenessApp {
                             ))
                             .color(if *active { TEXT } else { DIM })
                             .size(12.0);
-                            if ui.selectable_label(*active, label).clicked() {
+                            if nav_selectable(ui, *active, label).clicked() {
                                 session_switch = Some(sid.clone());
                             }
                         }
@@ -2524,7 +2536,7 @@ impl HerenessApp {
                                     resp.request_focus();
                                     self.focus_goal_input = false;
                                 }
-                                if small_btn(ui, "Создать цель").clicked() {
+                                if primary_btn(ui, "Создать цель", !self.goal_input.trim().is_empty()).clicked() {
                                     let text = self.goal_input.trim().to_string();
                                     if !text.is_empty() {
                                         self.goal_input.clear();
@@ -2719,7 +2731,7 @@ impl HerenessApp {
             let color = match metrics::context_pressure(pct) {
                 metrics::Pressure::Danger => BAD,
                 metrics::Pressure::Warning => WARN,
-                metrics::Pressure::Normal => ACCENT,
+                metrics::Pressure::Normal => ACCENT_STRONG,
             };
             ui.painter()
                 .rect_filled(inner, CornerRadius::same(3), color);
@@ -2867,20 +2879,17 @@ impl HerenessApp {
                     resp.on_hover_text(&self.bridge_note);
                 }
                 ui.add_space(10.0);
-                if ui
-                    .selectable_label(self.right_panel == Some(RightPanel::Usage), RichText::new("Расход").size(12.0))
+                if nav_selectable(ui, self.right_panel == Some(RightPanel::Usage), RichText::new("Расход").size(12.0))
                     .clicked()
                 {
                     self.right_panel = if self.right_panel == Some(RightPanel::Usage) { None } else { Some(RightPanel::Usage) };
                 }
-                if ui
-                    .selectable_label(self.right_panel == Some(RightPanel::Schedule), RichText::new("Расписание").size(12.0))
+                if nav_selectable(ui, self.right_panel == Some(RightPanel::Schedule), RichText::new("Расписание").size(12.0))
                     .clicked()
                 {
                     self.right_panel = if self.right_panel == Some(RightPanel::Schedule) { None } else { Some(RightPanel::Schedule) };
                 }
-                if ui
-                    .selectable_label(self.right_panel == Some(RightPanel::Settings), RichText::new("Настройки").size(12.0))
+                if nav_selectable(ui, self.right_panel == Some(RightPanel::Settings), RichText::new("Настройки").size(12.0))
                     .clicked()
                 {
                     self.right_panel = if self.right_panel == Some(RightPanel::Settings) { None } else { Some(RightPanel::Settings) };
@@ -3181,8 +3190,7 @@ impl HerenessApp {
                 ui.label(RichText::new(reason).color(WARN).size(11.5));
             }
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                let btn = egui::Button::new(RichText::new("Отправить").strong());
-                if ui.add_enabled(can_send, btn).clicked() {
+                if primary_btn(ui, "Отправить", can_send).clicked() {
                     send_clicked = true;
                 }
                 if let Some(name) = &running_name {
@@ -3401,7 +3409,7 @@ fn board_group_ui(
         let selected = selected_task.as_deref() == Some(task.id.as_str());
         Frame::new()
             .fill(if selected { PANEL_HI } else { PANEL })
-            .stroke(Stroke::new(1.0, if selected { ACCENT } else { LINE }))
+            .stroke(Stroke::new(1.0, if selected { theme::TEXT2 } else { LINE }))
             .corner_radius(CornerRadius::same(8))
             .inner_margin(Margin::symmetric(7, 5))
             .show(ui, |ui| {
@@ -3481,9 +3489,7 @@ fn board_group_ui(
                                 .width(110.0)
                                 .show_ui(ui, |ui| {
                                     for (cell_id, cell_name) in cell_names {
-                                        if ui
-                                            .selectable_label(false, RichText::new(cell_name).size(11.0))
-                                            .clicked()
+                                        if nav_selectable(ui, false, RichText::new(cell_name).size(11.0)).clicked()
                                         {
                                             actions.push(BoardAction::Assign(
                                                 task.id.clone(),
@@ -3559,16 +3565,83 @@ impl UiBtnExt for egui::Ui {
     }
 }
 
+/// D-58: nav/выбор — нейтральная белая подложка (rgba .08) + белый текст + подчёркивание;
+/// без синих заливок. egui красит selectable_label через visuals.selection — подменяем локально.
+fn nav_selectable(ui: &mut egui::Ui, selected: bool, label: RichText) -> egui::Response {
+    let saved = ui.visuals().clone();
+    ui.visuals_mut().selection.bg_fill = theme::NAV_ACTIVE_BG;
+    ui.visuals_mut().selection.stroke = Stroke::new(1.0, theme::NAV_UNDERLINE);
+    let resp = ui.selectable_label(selected, label);
+    *ui.visuals_mut() = saved;
+    if selected {
+        let r = resp.rect;
+        ui.painter().line_segment(
+            [
+                egui::pos2(r.left() + 6.0, r.bottom() - 1.5),
+                egui::pos2(r.right() - 6.0, r.bottom() - 1.5),
+            ],
+            Stroke::new(2.0, theme::NAV_UNDERLINE),
+        );
+    }
+    resp
+}
+
+/// D-58: главное действие — светлая кнопка #F9FAFB с тёмной подписью #151517;
+/// hover #E9ECF2 / pressed #DEE3EA; disabled — S2 + TEXT3; focus-ring 2px #7AAAFF.
+fn primary_btn(ui: &mut egui::Ui, text: &str, enabled: bool) -> egui::Response {
+    let font = egui::FontId::proportional(13.0);
+    let text_color = if enabled { theme::ON_ACCENT } else { theme::TEXT3 };
+    // Оценка ширины по числу знаков (13 px Inter); запас, чтобы подпись не обрезалась.
+    let desired = egui::vec2(
+        (text.chars().count() as f32 * 8.2 + 26.0).max(theme::TARGET_MIN),
+        34.0,
+    );
+    let sense = if enabled { egui::Sense::click() } else { egui::Sense::hover() };
+    let (rect, response) = ui.allocate_exact_size(desired, sense);
+    let fill = if !enabled {
+        theme::S2
+    } else if response.is_pointer_button_down_on() {
+        ACCENT_PRESSED
+    } else if response.hovered() {
+        ACCENT_HOVER
+    } else {
+        theme::ACCENT_STRONG
+    };
+    let painter = ui.painter();
+    painter.rect_filled(rect, CornerRadius::same(8), fill);
+    if response.has_focus() {
+        painter.rect_stroke(
+            rect,
+            CornerRadius::same(8),
+            Stroke::new(2.0, theme::FOCUS),
+            egui::StrokeKind::Inside,
+        );
+    }
+    painter.text(
+        rect.center(),
+        egui::Align2::CENTER_CENTER,
+        text,
+        font,
+        text_color,
+    );
+    if enabled {
+        response.on_hover_cursor(egui::CursorIcon::PointingHand)
+    } else {
+        response
+    }
+}
+
 fn user_bubble(ui: &mut egui::Ui, row: &ChatRow, max_w: f32) {
     let text = row.display.as_deref().unwrap_or(&row.task);
     ui.with_layout(Layout::right_to_left(Align::TOP), |ui| {
         Frame::new()
-            .fill(ACCENT_STRONG)
+            .fill(theme::USER_BUBBLE)
+            .stroke(Stroke::new(1.0, theme::USER_BUBBLE_BORDER))
             .corner_radius(CornerRadius::same(12))
             .inner_margin(Margin::symmetric(12, 9))
             .show(ui, |ui| {
                 ui.set_max_width(max_w);
-                ui.add(Label::new(RichText::new(text).color(Color32::WHITE).size(14.0)).wrap());
+                ui.add(Label::new(RichText::new(text).color(TEXT).size(14.0)).wrap());
                 if !row.files.is_empty() {
                     ui.add_space(3.0);
                     for label in &row.files {
@@ -3681,8 +3754,9 @@ fn setup_style(ctx: &egui::Context) {
     visuals.faint_bg_color = PANEL;
     visuals.override_text_color = Some(TEXT);
     visuals.hyperlink_color = ACCENT;
+    // Выделение текста — синий тинт .14 (D-58); nav/выбор нейтрализуются nav_selectable().
     visuals.selection.bg_fill = theme::ACCENT_SELECTION;
-    // focus-ring 2px (task-16): выделение/фокус — толще и #7AA2FF
+    // focus-ring 2px: D-58 — #7AAAFF только для фокуса; active.bg_stroke ниже.
     visuals.selection.stroke = Stroke::new(2.0, theme::FOCUS);
     visuals.window_corner_radius = CornerRadius::same(12);
     visuals.widgets.noninteractive.bg_fill = PANEL;
@@ -3690,19 +3764,19 @@ fn setup_style(ctx: &egui::Context) {
     visuals.widgets.noninteractive.bg_stroke = Stroke::new(1.0, LINE);
     visuals.widgets.noninteractive.fg_stroke = Stroke::new(1.0, TEXT);
     visuals.widgets.noninteractive.corner_radius = CornerRadius::same(8);
-    visuals.widgets.inactive.bg_fill = PANEL_HI;
-    visuals.widgets.inactive.weak_bg_fill = PANEL_HI;
+    visuals.widgets.inactive.bg_fill = theme::S2;
+    visuals.widgets.inactive.weak_bg_fill = theme::S2;
     visuals.widgets.inactive.bg_stroke = Stroke::new(1.0, LINE);
     visuals.widgets.inactive.fg_stroke = Stroke::new(1.0, TEXT);
     visuals.widgets.inactive.corner_radius = CornerRadius::same(8);
     visuals.widgets.hovered.bg_fill = theme::S1_HOVER;
     visuals.widgets.hovered.weak_bg_fill = theme::S1_HOVER;
-    visuals.widgets.hovered.bg_stroke = Stroke::new(1.0, ACCENT);
+    visuals.widgets.hovered.bg_stroke = Stroke::new(1.0, theme::BORDER_STRONG);
     visuals.widgets.hovered.fg_stroke = Stroke::new(1.0, TEXT);
     visuals.widgets.hovered.corner_radius = CornerRadius::same(8);
     visuals.widgets.active.bg_fill = theme::S1_ACTIVE;
     visuals.widgets.active.weak_bg_fill = theme::S1_ACTIVE;
-    // egui 0.38: фокус виджета рисуется стилем active -> 2px #7AA2FF
+    // egui 0.38: фокус виджета рисуется стилем active -> 2px #7AAAFF
     visuals.widgets.active.bg_stroke = Stroke::new(2.0, theme::FOCUS);
     visuals.widgets.active.fg_stroke = Stroke::new(1.0, TEXT);
     visuals.widgets.active.corner_radius = CornerRadius::same(8);
@@ -3729,3 +3803,4 @@ fn save_color_image(path: &std::path::Path, image: &egui::ColorImage) -> Result<
     writer.write_image_data(raw).map_err(|e| e.to_string())?;
     Ok(())
 }
+
