@@ -741,3 +741,43 @@ One-shot прогон на задачу (без многоходовой пам�
   (быстрый лимит раундов рядом с Continuous). Копии — `C:\111\herness-lab\results\E2E-PERIODIC\UI-D84-20261215\`;
   запись `UI-VISUAL-D84-20261215.json`, coverage **M12** (режимы/лимиты) и M15.
 - **Релиз:** UI **v0.2.5** = `319a319` (tag push 19:05); `ci` 49584007265 success; `release-windows` 49584401716 success → GitHub Release v0.2.5 (zip/exe/cli/SHA256SUMS); GUI задеплоен PID **17928** (readiness deep 705 мс ok, warm prestart exit=0).
+
+## D-85 / task-62 (15.12 19:15) — шапка без модели, чип модели у композера, датчики в композере
+
+- **Шапка:** убраны `bridge::BRIDGE_MODEL_LINE` и `· effort …`; осталось «herness — комната» + кнопки
+  «Настройки/Расписание/Расход» + статусы «мост/комната» (D-77: «(проверено HH:MM)» по-прежнему
+  скрыто на узком; D-84-блок настроек не тронут).
+- **Чип модели** у композера (рядом с «+», вместо подсказки «файлы · режимы · модель»):
+  `composer::model_chip_label` — 760/600 px: «deepseek-v4.1-flash · Alibaba · effort high»,
+  430–559: «… · effort high», <430 (960 + правая панель): «… · high»; ▾; hover — «модель комнаты
+  (общая для всех ячеек)». Клик открывает плюс-меню и прокручивает к «Модель и усилие»
+  (`plus_menu_focus_model`; dev-env `HERNESS_UI_MENU_FOCUS_MODEL=1` для скриншота).
+- **Меню «Модель и усилие»:** сверху явно «Модель комнаты (общая для всех ячеек):
+  deepseek-v4.1-flash · Alibaba · усилие high», затем усилие (low/high/max; «сохраняется, в комнату
+  пока не пробрасывается»), затем «Vision-модель (vision-проба/фоллбэк для картинок; не модель
+  комнаты)» — прежние 8 vision-моделей; текст «В комнату модель/усилие пока не пробрасываются
+  (E-010/task-7); vision-фоллбэк — сразу; поведение не меняется». В «Настройках»:
+  «Модель комнаты (общая/зашита): deepseek-v4.1-flash · Alibaba» + «Vision-модель (…; не модель
+  комнаты)»; поведение не менялось.
+- **Датчики в композере** (под полем ввода, DSH-подобно): `↑ in · ↓ out · кэш % · ctx % · tok/s`
+  из `metrics::composer_meters(rows, live, elapsed_s)`: live usage (если поток дал событие usage) →
+  иначе **последняя запись с usage** (`latest_with_usage` пропускает `usage:null`); без данных —
+  `↑ — · ↓ — · кэш — · ctx — · tok/s —` (не нули); `speed_estimated` → `≈` + hover «≈ — оценка по
+  wall (точная — со стримом)»; live tok/s — только из live usage, wall-оценка с `≈` (elapsed/seconds),
+  токены не выдумываются; если live usage нет — fallback на последнюю usage-запись. Дублирующая
+  `meters_line` из верхней полосы tabs убрана (там сессия/Continuous). **Почему выглядело пустым:**
+  D-77 скрывал верхнюю статистику/метры при ширине <1150 px, а `usage_rows.last()` мог взять
+  запись с `usage:null`; теперь строка всегда в композере и выбирается последняя usage-запись
+  (active metrics 16:05Z: 826/75/кэш 0%/≈3 tok/s; в фикстуре с `context_window` — ctx 0.08%).
+  Демо live: usage+`context_window` → `↑ 2.3k · ↓ 83 · кэш 10% · ctx 0.25% · ≈13 tok/s` (wall≈elapsed).
+- **Тесты:** +`metrics::tests::latest_with_usage_skips_null_usage_and_uses_latest_usage_row`,
+  `composer_meters_prefers_live_usage_and_marks_estimated_tps`,
+  `composer::tests::model_chip_label_is_compact_by_available_width`; всего **87/87** (debug + release lib).
+  «Настройки»/D-84 (slider+число, останов, директива) и D-81 (колонка, «Действия») — без регрессий.
+- **Скриншоты:** `logs/d85-main-{1280x720,1536x864,960x600}-logical.png` (шапка без модели/effort,
+  чип и датчики; 960 — чип/строка fit), `d85-settings-1280x720-logical.png`, `d85-model-menu-1280x720-logical.png`,
+  `d85-live-1280x720-logical.png` (live usage в композере). Копии —
+  `C:\111\herness-lab\results\E2E-PERIODIC\UI-D85-20261215\`; `UI-VISUAL-D85-20261215.json`.
+- **N-A:** реальный live tok/s (T37.3 stream) — сейчас usage в live только demo/фикстура; реальный
+  клик по чипу (скриншот через env-фокус секции); G3.
+- **Релиз:** UI **v0.2.6** — тег после зелёного CI.

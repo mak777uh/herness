@@ -407,6 +407,69 @@ pub fn context_pressure(pct: f32) -> Pressure {
     }
 }
 
+/// D-85: пустая строка датчиков — «—», не нули.
+pub const NO_DATA_LINE: &str = "↑ — · ↓ — · кэш — · ctx — · tok/s —";
+
+/// D-85: последняя запись с usage (строки с `usage:null` пропускаются; если usage-записи
+/// нет — None). Порядок — как в metrics.jsonl (последняя в файле = самая свежая).
+pub fn latest_with_usage(rows: &[MetricRow]) -> Option<&MetricRow> {
+    rows.iter().rev().find(|r| r.usage.is_some())
+}
+
+/// D-85: датчики для композера — live usage (если поток уже дал usage), иначе последняя
+/// запись с usage; без данных — `NO_DATA_LINE`. `estimated` — tok/s по wall (≈).
+#[derive(Clone, Debug, PartialEq)]
+pub struct ComposerMeters {
+    pub line: String,
+    pub estimated: bool,
+    /// "live" | "last" | "none"
+    pub source: &'static str,
+}
+
+/// `live_elapsed_s` — wall-время live-прогона (если `live.seconds` ещё нет): используется
+/// только для оценки tok/s (≈); сами токены — только из usage-события потока (не фейкуем).
+pub fn composer_meters(
+    rows: &[MetricRow],
+    live: Option<&crate::stream::LiveRun>,
+    live_elapsed_s: Option<f64>,
+) -> ComposerMeters {
+    if let Some(live) = live {
+        if let Some(usage) = &live.usage {
+            let wall_s = live.seconds.or(live_elapsed_s);
+            let wall_ms = wall_s.map(|s| (s.max(0.0) * 1000.0) as u64);
+            let row = MetricRow::build(
+                "live",
+                "",
+                "",
+                live.model.as_deref(),
+                Some(usage.clone()),
+                wall_ms,
+                None,
+                live.ttft_ms,
+                live.context_window,
+                None,
+            );
+            return ComposerMeters {
+                line: compact_line(&row),
+                estimated: row.speed_estimated,
+                source: "live",
+            };
+        }
+    }
+    if let Some(row) = latest_with_usage(rows) {
+        return ComposerMeters {
+            line: compact_line(row),
+            estimated: row.speed_estimated,
+            source: "last",
+        };
+    }
+    ComposerMeters {
+        line: NO_DATA_LINE.to_string(),
+        estimated: false,
+        source: "none",
+    }
+}
+
 /// Компактная строка шкалы: `↑ 273 · ↓ 45 · кэш 0% · ctx 0.03% · ≈21 tok/s`.
 pub fn compact_line(row: &MetricRow) -> String {
     let up = fmt_opt_tokens(row.usage.as_ref().map(|u| u.input_tokens));
@@ -558,4 +621,78 @@ mod tests {
         assert_eq!(fmt_pct(Some(34.4)), "34%");
         assert_eq!(fmt_pct(Some(0.0)), "0%");
     }
+
+    #[test]
+    fn latest_with_usage_skips_null_usage_and_uses_latest_usage_row() {
+        let usage = TokenUsage {
+            input_tokens: 826,
+            output_tokens: 75,
+            total_tokens: Some(901),
+            cache_read_tokens: Some(0),
+            ..Default::default()
+        };
+        let row_usage = MetricRow::build(
+            "room", "main", "main-default", Some("deepseek-v4.1-flash"), Some(usage),
+            Some(22500), None, None, Some(1_000_000), None,
+        );
+        let mut row_null = MetricRow::build(
+            "room", "main", "main-default", Some("deepseek-v4.1-flash"), None,
+            Some(25000), None, None, None, None,
+        );
+        row_null.at = "2026-12-15T16:10:00".to_string();
+        // последняя запись — usage:null; её не выбираем
+        let rows = vec![row_usage, row_null];
+        let picked = latest_with_usage(&rows).expect("usage-запись есть");
+        assert!(picked.usage.is_some());
+        assert_eq!(picked.usage.as_ref().unwrap().input_tokens, 826);
+        let m = composer_meters(&rows, None, None);
+        assert_eq!(m.source, "last");
+        assert!(m.line.contains("↑ 826"), "{}", m.line);
+        assert!(m.line.contains("↓ 75"), "{}", m.line);
+        assert!(m.line.contains("≈3 tok/s"), "{}", m.line);
+        assert!(m.line.contains("ctx 0.08%"), "{}", m.line);
+        assert!(m.estimated);
+        assert!(!m.line.contains("↑ —"));
+        // только null-записи → «—», не 0
+        let nulls = vec![MetricRow::build("room", "main", "s", None, None, Some(1000), None, None, None, None)];
+        assert!(latest_with_usage(&nulls).is_none());
+        assert_eq!(composer_meters(&nulls, None, None).line, NO_DATA_LINE);
+        assert_eq!(composer_meters(&[], None, None).line, NO_DATA_LINE);
+    }
+
+    #[test]
+    fn composer_meters_prefers_live_usage_and_marks_estimated_tps() {
+        use crate::stream::{apply_event, LiveRun};
+        let mut live = LiveRun::default();
+        apply_event(&mut live, &serde_json::json!({"type":"usage","call":1,"context_window":1000,"usage":{
+            "input_tokens":100,"output_tokens":50,"total_tokens":170,
+            "cache_read_tokens":20,"cache_write_tokens":null,"reasoning_tokens":5,"estimated":false
+        }}));
+        live.seconds = Some(10.0);
+        let usage = TokenUsage { input_tokens: 100, output_tokens: 50, total_tokens: Some(170), cache_read_tokens: Some(20), ..Default::default() };
+        let row = MetricRow::build("room", "main", "s", None, Some(usage), Some(30000), None, None, None, None);
+        let m = composer_meters(std::slice::from_ref(&row), Some(&live), None);
+        assert_eq!(m.source, "live", "live usage приоритетнее metrics");
+        assert!(m.line.contains("↑ 100"), "{}", m.line);
+        assert!(m.line.contains("↓ 50"), "{}", m.line);
+        assert!(m.line.contains("кэш 17%"), "{}", m.line); // 20 / 120
+        assert!(m.line.contains("ctx 12%"), "{}", m.line); // 120 / 1000
+        // wall 10 s, output 50 → 5 tok/s, оценка по wall (gen_ms нет)
+        assert!(m.line.contains("≈5 tok/s"), "{}", m.line);
+        assert!(m.estimated);
+        // live без usage → fallback на usage-запись metrics
+        let mut live_no_usage = LiveRun::default();
+        apply_event(&mut live_no_usage, &serde_json::json!({"type":"run_start","id":"T"}));
+        let fallback = composer_meters(std::slice::from_ref(&row), Some(&live_no_usage), None);
+        assert_eq!(fallback.source, "last");
+        // live usage без seconds → elapsed как wall-оценка (≈), токены — из usage
+        live.seconds = None;
+        let elapsed = composer_meters(&[], Some(&live), Some(5.0));
+        assert!(elapsed.line.contains("≈10 tok/s"), "{}", elapsed.line);
+        assert!(elapsed.estimated && elapsed.source == "live");
+        // без elapsed и seconds → tps —, но токены/ctx показываются
+        let no_wall = composer_meters(&[], Some(&live), None);
+        assert!(no_wall.line.contains("↑ 100") && no_wall.line.contains("tok/s —"), "{}", no_wall.line);
+    }
+
 }

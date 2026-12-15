@@ -161,6 +161,8 @@ pub struct HerenessApp {
     board_initialized: bool,
     plus_menu_open: bool,
     plus_btn_rect: Option<egui::Rect>,
+    /// D-85: чип модели открыл меню — прокрутить к «Модель и усилие».
+    plus_menu_focus_model: bool,
     focus_goal_input: bool,
     running_auto: bool,
     shot: Option<AutoShot>,
@@ -311,7 +313,7 @@ impl HerenessApp {
                 stream::apply_event(&mut live, &serde_json::json!({"type": "ttft", "call": 2, "ttft_ms": 840}));
                 stream::apply_event(&mut live, &serde_json::json!({"type": "delta", "text": "Привет! Это демо живого текста."}));
                 stream::apply_event(&mut live, &serde_json::json!({"type": "tool_call", "name": "search", "args": "NOT-CLAIMED.md"}));
-                stream::apply_event(&mut live, &serde_json::json!({"type": "usage", "call": 1, "usage": {"input_tokens": 2259, "output_tokens": 83, "total_tokens": 2342, "cache_read_tokens": 256, "reasoning_tokens": 66, "estimated": false}}));
+                stream::apply_event(&mut live, &serde_json::json!({"type": "usage", "call": 1, "context_window": 1000000, "usage": {"input_tokens": 2259, "output_tokens": 83, "total_tokens": 2342, "cache_read_tokens": 256, "reasoning_tokens": 66, "estimated": false}}));
                 live.first_feedback_ms = Some(1150);
                 Some(live)
             } else if demo_pending {
@@ -345,6 +347,7 @@ impl HerenessApp {
             board_next_cell: 0,
             board_initialized: false,
             plus_menu_open: std::env::var("HERNESS_UI_OPEN_MENU").ok().as_deref() == Some("1"),
+            plus_menu_focus_model: std::env::var("HERNESS_UI_MENU_FOCUS_MODEL").ok().as_deref() == Some("1"),
             plus_btn_rect: None,
             focus_goal_input: false,
             running_auto: false,
@@ -2335,14 +2338,34 @@ impl HerenessApp {
             self.apply_continuous_limits_ui(cont_rounds_ui, cont_wall_ui, cont_fail_ui, "настройки");
         }
         ui.separator();
-        ui.label(RichText::new("Модель (vision-проба Alibaba)").color(DIM).size(11.5));
+        ui.label(
+            RichText::new(format!(
+                "Модель комнаты (общая/зашита): {}",
+                bridge::BRIDGE_MODEL_LINE
+            ))
+            .color(TEXT)
+            .size(12.0),
+        );
+        ui.label(
+            RichText::new(
+                "Модель комнаты зашита в accept-run.ps1 (общая для всех ячеек); выбор в комнате — E-010 (herness-dev).",
+            )
+            .color(DIM)
+            .size(10.5),
+        );
+        ui.add_space(4.0);
+        ui.label(
+            RichText::new("Vision-модель (vision-проба/фоллбэк для картинок; не модель комнаты)")
+                .color(DIM)
+                .size(11.5),
+        );
         let current_model = self.store.state.settings.model.clone();
         for m in bridge::VISION_MODELS {
             if nav_selectable(ui, current_model == *m, RichText::new(*m).size(12.0)).clicked() {
                 self.store.state.settings.model = (*m).to_string();
             }
         }
-        ui.label(RichText::new("Модель комнаты зашита в accept-run.ps1 (deepseek-v4.1-flash); выбор в комнате — E-010 (herness-dev).").color(DIM).size(10.5));
+        ui.label(RichText::new("Vision-модель влияет только на vision-пробу/фоллбэк; в комнату не пробрасывается (E-010).").color(DIM).size(10.5));
         ui.add_space(6.0);
         ui.label(RichText::new("Reasoning effort (сохраняется; в комнату пока не пробрасывается)").color(DIM).size(11.5));
         let current_effort = self.store.state.settings.reasoning_effort.clone();
@@ -2824,7 +2847,8 @@ impl eframe::App for HerenessApp {
                     {
                         create = true;
                     }
-                    // статистика активной сессии + модель/effort (на узком окне скрыта — D-77)
+                    // статистика активной сессии + Continuous (D-85: датчики — в композере;
+                    // D-77: скрыто на узком окне)
                     if show_stats {
                     let (runs, secs, pass, fail, other, tok) = self
                         .cells
@@ -2855,16 +2879,6 @@ impl eframe::App for HerenessApp {
                             ))
                             .color(if cont.enabled { OK } else { DIM })
                             .size(10.5),
-                        );
-                        let meters_line = match self.usage_rows.last() {
-                            Some(row) => metrics::compact_line(row),
-                            None => "↑ — · ↓ — · кэш — · ctx — · tok/s —".to_string(),
-                        };
-                        ui.label(
-                            RichText::new(meters_line)
-                                .monospace()
-                                .color(DIM)
-                                .size(10.0),
                         );
                     });
                     }
@@ -3319,15 +3333,29 @@ impl HerenessApp {
                             }
                             ui.add_space(4.0);
                             ui.separator();
-                            ui.label(RichText::new("Модель и усилие").color(DIM).size(11.0).strong());
-                            for m in bridge::VISION_MODELS {
-                                let mark = if model == *m { "✓ " } else { "· " };
-                                if row(ui, &format!("{mark}{m}"), "vision") {
-                                    actions.push(("model".into(), (*m).to_string()));
-                                }
+                            let section_label = ui.label(
+                                RichText::new("Модель и усилие").color(DIM).size(11.0).strong(),
+                            );
+                            if self.plus_menu_focus_model {
+                                ui.scroll_to_rect(section_label.rect, Some(Align::TOP));
+                                self.plus_menu_focus_model = false;
                             }
                             ui.label(
-                                RichText::new("В комнату модель/усилие пока не пробрасываются (E-010/task-7); vision-фоллбэк — сразу.")
+                                RichText::new(format!(
+                                    "Модель комнаты (общая для всех ячеек): {} · усилие {}",
+                                    bridge::BRIDGE_MODEL_LINE, effort
+                                ))
+                                .color(TEXT)
+                                .size(11.0)
+                                .strong(),
+                            );
+                            ui.label(
+                                RichText::new("В комнату модель/усилие пока не пробрасываются (E-010/task-7); vision-фоллбэк — сразу; поведение не меняется.")
+                                    .color(DIM)
+                                    .size(10.0),
+                            );
+                            ui.label(
+                                RichText::new("Усилие (reasoning effort; сохраняется, в комнату пока не пробрасывается)")
                                     .color(DIM)
                                     .size(10.0),
                             );
@@ -3339,6 +3367,18 @@ impl HerenessApp {
                                     }
                                 }
                             });
+                            ui.add_space(2.0);
+                            ui.label(
+                                RichText::new("Vision-модель (vision-проба/фоллбэк для картинок; не модель комнаты)")
+                                    .color(DIM)
+                                    .size(10.5),
+                            );
+                            for m in bridge::VISION_MODELS {
+                                let mark = if model == *m { "✓ " } else { "· " };
+                                if row(ui, &format!("{mark}{m}"), "vision") {
+                                    actions.push(("model".into(), (*m).to_string()));
+                                }
+                            }
                             ui.label(
                                 RichText::new("Esc — закрыть; после действия меню закрывается (тогглы/подменю остаются).")
                                     .color(DIM)
@@ -3552,24 +3592,11 @@ impl HerenessApp {
     }
 
     fn header_ui(&mut self, ui: &mut egui::Ui) {
-        // D-77: на узком окне не показываем модель/effort — иначе шапка наезжает на кнопки.
+        // D-85: в шапке только «herness — комната» + кнопки/статусы; модель/провайдер/effort
+        // перенесены к композеру (чип) и в «Модель и усилие». D-77: «(проверено HH:MM)» скрыто на узком.
         let wide = ui.available_width() >= 1080.0;
         ui.horizontal(|ui| {
             ui.label(RichText::new("herness — комната").size(17.0).strong().color(TEXT));
-            if wide {
-                ui.add_space(6.0);
-                ui.label(RichText::new("·").color(DIM));
-                ui.add_space(4.0);
-                ui.label(RichText::new(bridge::BRIDGE_MODEL_LINE).size(13.0).color(DIM));
-                ui.label(
-                    RichText::new(format!(
-                        "· effort {}",
-                        self.store.state.settings.reasoning_effort
-                    ))
-                    .size(11.0)
-                    .color(DIM),
-                );
-            }
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 let room_hhmm = self
                     .room_checked_at
@@ -3962,6 +3989,21 @@ impl HerenessApp {
         );
         let cell_id = self.cells[selected].id.clone();
         let input_id = egui::Id::new(("herness-input", cell_id.clone()));
+        // D-85: датчики — в композере: live usage (если поток дал) → последняя usage-запись
+        // metrics.jsonl (usage:null пропускаем); без данных — «—»; tok/s по wall — «≈».
+        let elapsed_s = self.queued_at.map(|t| t.elapsed().as_secs_f64());
+        let live_ref = if self.running_cell.as_deref() == Some(cell_id.as_str()) {
+            self.live_run.as_ref()
+        } else {
+            None
+        };
+        let meters = metrics::composer_meters(&self.usage_rows, live_ref, elapsed_s);
+        let chip_label = herness_ui::composer::model_chip_label(
+            bridge::BRIDGE_MODEL_LINE,
+            &self.store.state.settings.reasoning_effort,
+            layout.width,
+        );
+        let mut model_chip_clicked = false;
 
         ui.horizontal(|ui| {
             ui.add_space(layout.left);
@@ -4038,6 +4080,23 @@ impl HerenessApp {
                                 );
                             });
                     });
+                // D-85: датчики расхода — под полем ввода, в композере (DSH-подобно).
+                let meters_resp = ui.add(
+                    Label::new(
+                        RichText::new(&meters.line)
+                            .monospace()
+                            .color(DIM)
+                            .size(10.0),
+                    )
+                    .wrap(),
+                );
+                if meters.estimated {
+                    meters_resp.on_hover_text("≈ — оценка по wall (точная — со стримом)");
+                } else if meters.source == "live" {
+                    meters_resp.on_hover_text("live usage из stream (токены — из события usage)");
+                } else if meters.source == "last" {
+                    meters_resp.on_hover_text("последний usage из metrics.jsonl");
+                }
                 if let Some(idx) = remove_att {
                     if idx < cell.attachments.len() {
                         cell.attachments.remove(idx);
@@ -4059,8 +4118,13 @@ impl HerenessApp {
                         plus_clicked = true;
                     }
                     plus_rect = Some(plus_resp.rect);
-                    if layout.width >= 460.0 {
-                        ui.label(RichText::new("файлы · режимы · модель").color(DIM).size(10.0));
+                    // D-85: чип модели комнаты у композера (рядом с «+»); клик открывает
+                    // меню «+» и прокручивает к «Модель и усилие».
+                    let chip = small_btn(ui, format!("{chip_label} ▾")).on_hover_text(
+                        "Модель комнаты (общая для всех ячеек) и усилие — открыть меню «Модель и усилие»",
+                    );
+                    if chip.clicked() {
+                        model_chip_clicked = true;
                     }
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if primary_btn(ui, "Отправить", can_send_now).clicked() {
@@ -4075,6 +4139,10 @@ impl HerenessApp {
         });
         if plus_clicked {
             self.plus_menu_open = !self.plus_menu_open;
+        }
+        if model_chip_clicked {
+            self.plus_menu_open = true;
+            self.plus_menu_focus_model = true;
         }
         if let Some(rect) = plus_rect {
             self.plus_btn_rect = Some(rect);

@@ -77,6 +77,27 @@ pub fn layout_with_right(content_avail: f32, sidebar_w: f32, right_w: f32) -> La
     Layout { width, left, side: col.side }
 }
 
+
+/// D-85: подпись кликабельного чипа модели у композера. Модель комнаты общая для всех
+/// ячеек (`bridge::BRIDGE_MODEL_LINE`), effort — настройка; на узком окне — коротко.
+/// 760/600 px → «model · provider · effort high»; 430–559 → «model · effort high»;
+/// <430 → «model · high».
+pub fn model_chip_label(room_model_line: &str, effort: &str, width: f32) -> String {
+    let effort = effort.trim();
+    let effort = if effort.is_empty() { "—" } else { effort };
+    let (model, provider) = match room_model_line.split_once(" · ") {
+        Some((m, p)) => (m.trim(), p.trim()),
+        None => (room_model_line.trim(), ""),
+    };
+    if width >= 560.0 && !provider.is_empty() {
+        format!("{model} · {provider} · effort {effort}")
+    } else if width >= 430.0 {
+        format!("{model} · effort {effort}")
+    } else {
+        format!("{model} · {effort}")
+    }
+}
+
 /// Сколько строк показать минимум (подсказка для TextEdit; фактический рост — по контенту
 /// через ScrollArea с max_height = INPUT_MAX_HEIGHT).
 pub fn desired_rows(text: &str) -> usize {
@@ -206,4 +227,16 @@ mod tests {
         assert!(!should_send_on_enter(false, false));
         assert!(!should_send_on_enter(false, true));
     }
+
+    #[test]
+    fn model_chip_label_is_compact_by_available_width() {
+        let line = "deepseek-v4.1-flash · Alibaba";
+        assert_eq!(model_chip_label(line, "high", 760.0), "deepseek-v4.1-flash · Alibaba · effort high");
+        assert_eq!(model_chip_label(line, "high", 600.0), "deepseek-v4.1-flash · Alibaba · effort high");
+        assert_eq!(model_chip_label(line, "high", 470.0), "deepseek-v4.1-flash · effort high");
+        assert_eq!(model_chip_label(line, "high", 294.0), "deepseek-v4.1-flash · high");
+        assert_eq!(model_chip_label(line, "", 294.0), "deepseek-v4.1-flash · —");
+        assert_eq!(model_chip_label("only-model", "high", 760.0), "only-model · effort high");
+    }
+
 }
