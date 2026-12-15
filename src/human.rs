@@ -61,9 +61,25 @@ pub fn human_answer(row: &ChatRow) -> String {
         .map(str::trim)
         .filter(|m| !m.is_empty())
     {
-        return message.to_string();
+        // backend может вернуть PASS-текст с ведущим DONE — срезаем маркер и здесь.
+        let cleaned = strip_markers(message);
+        if !cleaned.is_empty() {
+            return cleaned.to_string();
+        }
     }
     human_from_raw(&row.answer, &row.verdict)
+}
+
+/// Срезать ведущие служебные маркеры (`DONE `, `DONE:`, `Ответ:`) у текста ответа.
+fn strip_markers(raw: &str) -> &str {
+    let mut cleaned = raw.trim();
+    for prefix in ["DONE ", "DONE:", "DONE", "Ответ:"] {
+        if let Some(rest) = cleaned.strip_prefix(prefix) {
+            cleaned = rest.trim_start_matches([':', ' ', '—', '-']).trim();
+            break;
+        }
+    }
+    cleaned
 }
 
 pub fn human_from_raw(raw: &str, verdict: &str) -> String {
@@ -109,13 +125,7 @@ pub fn human_from_raw(raw: &str, verdict: &str) -> String {
         return "Сервис временно недоступен, попробуй ещё раз".to_string();
     }
     let verdict_up = verdict.trim().to_ascii_uppercase();
-    let mut cleaned = raw_trimmed;
-    for prefix in ["DONE ", "DONE:", "DONE", "Ответ:"] {
-        if let Some(rest) = cleaned.strip_prefix(prefix) {
-            cleaned = rest.trim_start_matches([':', ' ', '—', '-']).trim();
-            break;
-        }
-    }
+    let cleaned = strip_markers(raw_trimmed);
     match verdict_up.as_str() {
         "PASS" => {
             if cleaned.is_empty() {
@@ -249,6 +259,12 @@ mod tests {
         let mut r = row("привеь", "ждёт человека", "FAIL", "2026-12-15T16:05:07");
         r.user_message = Some("Привет! Чем помочь?".to_string());
         assert_eq!(human_answer(&r), "Привет! Чем помочь?");
+        r.user_message = Some("DONE Привет! Чем помочь?".to_string());
+        assert_eq!(
+            human_answer(&r),
+            "Привет! Чем помочь?",
+            "ведущий DONE срезается и у user_message"
+        );
         // verdict-подписи без сырых бейджей
         assert_eq!(verdict_label("PASS"), "Проверено");
         assert_eq!(verdict_label("FAIL"), "Не получилось");

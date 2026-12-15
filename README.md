@@ -535,7 +535,7 @@ One-shot прогон на задачу (без многоходовой пам�
   Без проверки»; статистика сессии — «проверено/не получилось/прочие». Dev-env
   `HERNESS_UI_SHOW_ARCHIVE=1` показывает архив сразу (для скриншотов).
 - **`user_message.json`**: `room::read_user_message(root, since)` читает
-  `<root>/runs/accept/user-message.json` (`user_message` / `display_answer`), только если файл
+  `<root>/runs/accept/user-message.json` (`user_message` / `display_answer`; ведущий `DONE` срезается и у `user_message`), только если файл
   свежий (mtime >= старт прогона − 2 с), и кладёт в `ChatRow.user_message` (+ в `done/*.json`);
   raw `answer`, `verdict`, `diagnostic` сохраняются в evidence/«Деталях». `history.jsonl`
   backend-поля `user_message`/`display_answer` тоже читаются (serde default). Тест
