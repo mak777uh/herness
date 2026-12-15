@@ -311,18 +311,29 @@ pub fn check_room(root: &Path, runtime: &Path, deep: bool) -> RoomCheck {
 }
 
 /// `python bin/build_room.py --check` с PYTHONPATH=runtime (sitecustomize добавляет `wsl -u root`).
-pub fn manifest_check(root: &Path, runtime: &Path) -> Result<String, String> {
-    let python = find_python().ok_or_else(|| "python.exe не найден".to_string())?;
-    let mut cmd = Command::new(&python);
+/// Одна попытка: напрямую python.exe или через runtime-шим `python.cmd` (он сам ставит PYTHONPATH).
+fn manifest_check_attempt(root: &Path, runtime: &Path, use_cmd: bool) -> Result<String, String> {
+    let mut cmd = if use_cmd {
+        let shim = runtime.join("python.cmd");
+        if !shim.is_file() {
+            return Err(format!("нет runtime-шима {}", shim.display()));
+        }
+        Command::new(&shim)
+    } else {
+        let python = find_python().ok_or_else(|| "python.exe не найден".to_string())?;
+        Command::new(&python)
+    };
     cmd.arg(root.join("bin").join("build_room.py"))
         .arg("--check")
         .current_dir(root)
-        .env("PYTHONPATH", runtime)
         .env("PATH", child_path_env(runtime))
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .creation_flags(CREATE_NO_WINDOW);
+    if !use_cmd {
+        cmd.env("PYTHONPATH", runtime);
+    }
     let output = cmd
         .output()
         .map_err(|e| format!("не удалось запустить python: {e}"))?;
@@ -345,6 +356,68 @@ pub fn manifest_check(root: &Path, runtime: &Path) -> Result<String, String> {
     } else {
         tail
     })
+}
+
+/// Транзиентные ошибки запуска wsl/python, при которых имеет смысл повторить проверку
+/// (E_ACCESSDENIED / 0x80070005 / таймаут / rc=-1), НЕ ослабляя саму deep-проверку:
+/// реальное расхождение образа/документов (нет совпадения с манифестом) — не transient.
+pub fn is_transient_manifest_error(err: &str) -> bool {
+    let lower = err.to_ascii_lowercase();
+    [
+        "e_accessdenied",
+        "e_access_denied",
+        "0x80070005",
+        "access is denied",
+        "access denied",
+        "wsl/e_",
+        "rc=-1",
+        "timed out",
+        "timeout",
+        "e_fail",
+        "не удалось запустить python",
+    ]
+    .iter()
+    .any(|pat| lower.contains(pat))
+}
+
+/// `python bin/build_room.py --check` с устойчивостью к интермиттентному E_ACCESSDENIED
+/// (task-3, D-56): до 3 попыток — python.exe, повтор python.exe через 0.5 с, затем
+/// runtime-шим `python.cmd` через 1 с. Повторяем только transient-ошибки; mismatch образа
+/// возвращается сразу. Глубина проверки (совпадение с манифестом) не меняется.
+pub fn manifest_check(root: &Path, runtime: &Path) -> Result<String, String> {
+    let plan: [(bool, u64); 3] = [(false, 0), (false, 500), (true, 1000)];
+    let mut last_err = String::new();
+    for (i, (use_cmd, wait_ms)) in plan.iter().enumerate() {
+        if *wait_ms > 0 {
+            thread::sleep(Duration::from_millis(*wait_ms));
+        }
+        match manifest_check_attempt(root, runtime, *use_cmd) {
+            Ok(line) => {
+                if i > 0 {
+                    crate::log_line(&format!(
+                        "room: manifest_check ок на попытке {} ({})",
+                        i + 1,
+                        if *use_cmd { "python.cmd" } else { "python.exe" }
+                    ));
+                }
+                return Ok(line);
+            }
+            Err(err) => {
+                let transient = is_transient_manifest_error(&err);
+                crate::log_line(&format!(
+                    "room: manifest_check попытка {} ({}) не прошла (transient={transient}): {}",
+                    i + 1,
+                    if *use_cmd { "python.cmd" } else { "python.exe" },
+                    tail_text(&err, 200)
+                ));
+                last_err = err;
+                if !transient {
+                    break;
+                }
+            }
+        }
+    }
+    Err(last_err)
 }
 
 /// Ответ модели из `<root>/runs/accept/journal.bin` (событие `run/end`) — как в room_ui.py.
@@ -704,6 +777,24 @@ mod tests {
     fn tail_text_keeps_last_chars() {
         assert_eq!(tail_text("abc\r\ndef", 3), "def");
         assert_eq!(tail_text("short", 100), "short");
+    }
+
+    /// task-3/D-56: transient E_ACCESSDENIED/wsl-ошибки ретраятся; реальное расхождение
+    /// образа/документов — нет (deep-проверка не ослабляется).
+    #[test]
+    fn manifest_error_classifier_retries_only_transient() {
+        assert!(is_transient_manifest_error(
+            "проверка комнаты (`python bin/build_room.py --check`) не прошла: Wsl/E_ACCESSDENIED rc=-1"
+        ));
+        assert!(is_transient_manifest_error("failed to setup loop device: 0x80070005 Access is denied"));
+        assert!(is_transient_manifest_error("wsl timed out after 30s"));
+        assert!(is_transient_manifest_error("не удалось запустить python: access denied"));
+        assert!(!is_transient_manifest_error(
+            "ПРОБЛЕМЫ: CLAIMS.md: содержимое расходится (1 из 1); README.md: содержимое расходится (1 из 1)"
+        ));
+        assert!(!is_transient_manifest_error("образ не совпадает с манифестом"));
+        assert!(!is_transient_manifest_error("python.exe не найден"));
+        assert!(!is_transient_manifest_error("exit=Some(1)"));
     }
 }
 

@@ -3452,6 +3452,16 @@ fn render_live_run(ui: &mut egui::Ui, live: &stream::LiveRun, reduce_motion: boo
                             .size(10.5),
                     );
                 }
+                if let Some(fb) = live.first_feedback_ms {
+                    if live.ttft_ms != Some(fb) {
+                        ui.label(
+                            RichText::new(format!("отклик {:.2} с", fb as f64 / 1000.0))
+                                .color(DIM)
+                                .monospace()
+                                .size(10.5),
+                        );
+                    }
+                }
                 if let Some(u) = &live.usage {
                     let cache = u.cache_hit_rate().map(|r| r * 100.0);
                     ui.label(

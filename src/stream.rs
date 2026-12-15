@@ -57,6 +57,8 @@ pub struct LiveRun {
     pub llm_calls: u32,
     /// TTFT первого ответа (мс): из события ttft/first_token или metrics.ttft_ms.
     pub ttft_ms: Option<u64>,
+    /// Общий первый отклик прогона (мс): `done.first_feedback_ms` / `ttft_overall` (task-37).
+    pub first_feedback_ms: Option<u64>,
     /// Живой текст (дельты) или финальный answer, если пришёл раньше.
     pub text: String,
     pub tool: Option<String>,
@@ -259,6 +261,11 @@ pub fn apply_event(live: &mut LiveRun, value: &Value) {
                     live.ttft_ms = Some(ttft);
                 }
             }
+            if let Some(fb) = as_u64(value.get("first_feedback_ms"))
+                .or_else(|| as_u64(value.get("ttft_overall")))
+            {
+                live.first_feedback_ms = Some(fb);
+            }
         }
         _ => {
             // Неизвестный тип: всё равно пробуем вытащить метрики/TTFT (tolerant к расширениям).
@@ -269,6 +276,11 @@ pub fn apply_event(live: &mut LiveRun, value: &Value) {
             }
             if let Some(u) = usage_from_json(value) {
                 live.usage = Some(u);
+            }
+            if let Some(fb) = as_u64(value.get("first_feedback_ms"))
+                .or_else(|| as_u64(value.get("ttft_overall")))
+            {
+                live.first_feedback_ms = Some(fb);
             }
         }
     }
@@ -473,5 +485,51 @@ mod tests {
         assert_eq!(r4.events.len(), 1);
         assert_eq!(r4.new_offset, fs::metadata(&path).unwrap().len());
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    /// Контракт herness-dev (task-37): canonical usage в `usage{call,usage{…}}`,
+    /// `done{verdict,seconds,first_feedback_ms}`, `ttft_overall` как fallback общего TTFT.
+    #[test]
+    fn confirmed_contract_canonical_usage_and_first_feedback() {
+        let mut live = LiveRun::default();
+        apply_event(
+            &mut live,
+            &json!({"type":"usage","call":2,"usage":{
+                "input_tokens":111,"output_tokens":22,"total_tokens":389,
+                "cache_read_tokens":256,"cache_write_tokens":null,"reasoning_tokens":7,
+                "billed_input":367,"total":389,"cache_hit_rate":0.6975,"estimated":false
+            }}),
+        );
+        let u = live.usage.clone().unwrap();
+        assert_eq!(u.input_tokens, 111);
+        assert_eq!(u.output_tokens, 22);
+        assert_eq!(u.cache_read_tokens, Some(256));
+        assert_eq!(u.billed_input(), 367);
+        assert_eq!(u.total(), 389, "total_tokens из canonical");
+        assert!((u.cache_hit_rate().unwrap() - 0.6975).abs() < 1e-4);
+        apply_event(
+            &mut live,
+            &json!({"type":"done","verdict":"PASS","seconds":12.3,"first_feedback_ms":1150}),
+        );
+        assert_eq!(live.first_feedback_ms, Some(1150));
+        assert_eq!(live.ttft_ms, None, "first_feedback_ms — не per-call ttft");
+        assert_eq!(live.verdict.as_deref(), Some("PASS"));
+        // ttft_overall — это first_feedback_ms (общий первый отклик), не per-call ttft
+        let mut live2 = LiveRun::default();
+        apply_event(
+            &mut live2,
+            &json!({"type":"done","verdict":"PASS","seconds":5.0,"ttft_overall":900}),
+        );
+        assert_eq!(live2.first_feedback_ms, Some(900));
+        assert_eq!(live2.ttft_ms, None);
+        // per-call ttft приоритетнее: done не перетирает ttft_ms
+        let mut live3 = LiveRun::default();
+        apply_event(&mut live3, &json!({"type":"ttft","call":1,"ttft_ms":840}));
+        apply_event(
+            &mut live3,
+            &json!({"type":"done","verdict":"PASS","seconds":9.0,"first_feedback_ms":1200,"ttft_overall":1200}),
+        );
+        assert_eq!(live3.ttft_ms, Some(840));
+        assert_eq!(live3.first_feedback_ms, Some(1200));
     }
 }

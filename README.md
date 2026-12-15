@@ -312,6 +312,25 @@ One-shot прогон на задачу (без многоходовой пам�
   `results/E-009-warm-room/run-…-readiness.json` (void: итог E-009 — после task-37 тёплой комнаты).
   E-001 не хуже (без новых тяжёлых зависимостей). Остаток: тёплая QEMU-комната/стриминг — task-37.
 
+### Устойчивость deep-проверки к интермиттентному E_ACCESSDENIED (task-3/D-56)
+
+- `room::manifest_check` (python `bin/build_room.py --check`) делает до **3 попыток**:
+  1) python.exe с `PYTHONPATH=runtime` (как раньше); 2) повтор python.exe через 0.5 с;
+  3) runtime-шим `python.cmd` (он сам ставит PYTHONPATH) через 1 с. Повторяются **только
+  transient-ошибки** (`is_transient_manifest_error`: `E_ACCESSDENIED`/`WSL/E_`/`0x80070005`/
+  `Access is denied`/`rc=-1`/`timed out`/`E_FAIL`/`не удалось запустить python`); реальное
+  расхождение образа/документов (нет «образ совпадает с манифестом») возвращается сразу и
+  deep-проверка не ослаблена. Логи: `room: manifest_check попытка N (python.exe|python.cmd)
+  не прошла (transient=…): …`, `room: manifest_check ок на попытке N…`.
+- Тест `room::tests::manifest_error_classifier_retries_only_transient` (transient → retry;
+  mismatch/`python.exe не найден` → нет). Guard без комнаты/`/ask`.
+- Замер: 6× `herness-cli --check --deep --root C:\111\herness` из `C:\Users\Admin\herness-ui`
+  с чистыми temp `HERNESS_UI_HOME`: **6/6 ok**, deep 4.4–5.2 с (весь CLI 4.7–7.9 с), ретраи не
+  понадобились (`logs/root-deep-repeat.txt`); `--fast` по штампу — 197 мс. Интермиттент в этой
+  серии не воспроизведён; ретрай/fallback на месте. Важно: exe, запущенный из Low-integrity
+  `C:\111\...\target\...`, детерминированно получает WSL `E_ACCESSDENIED` — для проверок
+  запускать из `C:\Users\Admin\herness-ui` или копии в `%TEMP%`.
+
 ## task-39 (палитра v2, D-58 / DESIGN-SYSTEM.md §«Палитра v2»)
 
 - **`src/theme.rs` v2** (нейтральный графит, как DSH dark): BG `#151517`, S1 `#232324`, S2 `#2C2C2E`,
@@ -442,6 +461,20 @@ One-shot прогон на задачу (без многоходовой пам�
   (task-25), fallback — elapsed; тест `journal_usage_reads_last_canonical_metrics` (формат
   `usage {"step":N,"metrics":{…}}`; `ttft_ms` будет числом после стриминга task-37). В панели
   «Расход» для комнаты токены/кэш/ctx больше не «—» (кроме окна, если в журнале null).
-- **Проверка**: 55/55 тестов (+4 stream, +1 worker-монитор без комнаты, +1 journal_usage);
+- **Проверка**: 57/57 тестов (+5 stream, +1 worker-монитор без комнаты, +1 journal_usage, +1 manifest-classifier);
   `cargo test --release` (тест-бинарь из обычного каталога) — 55/55. Реальный поток от моста/комнаты
   ещё не включён (herness-dev task-37); `/ask` для проверки не запускался (D-55/D-63).
+- **Контракт подтверждён herness-dev (ACK)**: путь/формат как выше; события `run_start`,
+  `phase` (thinking/tool/writing; UI и так выводит фазу из llm_start/tool_call/ttft/delta, phase
+  поддержан), `llm_start{call,model}`, `ttft{call,ttft_ms}` (TTFT на вызов), `delta|chunk` только
+  при реальном SSE (T37.3), `tool_call{name,args}`, `tool_result{name,ok}`,
+  `usage{call,usage}` — **canonical task-25** (input/output/total/cache_read/cache_write/
+  reasoning/billed_input/total/cache_hit_rate/estimated; null где неизвестно, не 0), `done{
+  verdict,seconds,first_feedback_ms|ttft_overall}` — общий первый отклик отдельно от per-call
+  TTFT. Парсер: `first_feedback_ms`/`ttft_overall` → поле `live.first_feedback_ms` (UI: «отклик
+  X.XX с»), `ttft_ms` — только из `ttft{ttft_ms}`; тест
+  `confirmed_contract_canonical_usage_and_first_feedback`. Ключей/тел/секретов в потоке нет;
+  runs/ не tracked; journal/accept-run/S13 не меняются. Писать начнёт с T37.1/T37.2 (базовые
+  события без фальшивого ttft), `delta` — в T37.3; UI-smoke — только после зелёного среза и
+  согласования с lead (один вызов, без ретраев).
+
