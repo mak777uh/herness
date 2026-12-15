@@ -7,12 +7,25 @@
 
 ## Релизы и установка
 
+<!-- DAILY_INSTALL:START -->
+### Актуальная ежедневная сборка (daily)
+
+_Обновляется автоматически раз в сутки (03:00 UTC). Последняя сборка: 2026-12-15 13:25 UTC; коммит `9710c4b`._
+
+- [herness-ui-windows-x64.zip](https://github.com/mak777uh/herness-ui/releases/download/daily/herness-ui-windows-x64.zip) — portable (exe + cli + ico + README/INSTALL + LICENSES)
+- [herness-ui.exe](https://github.com/mak777uh/herness-ui/releases/download/daily/herness-ui.exe) · [herness-cli.exe](https://github.com/mak777uh/herness-ui/releases/download/daily/herness-cli.exe) · [SHA256SUMS.txt](https://github.com/mak777uh/herness-ui/releases/download/daily/SHA256SUMS.txt)
+- [Релиз daily](https://github.com/mak777uh/herness-ui/releases/tag/daily) · [все релизы](https://github.com/mak777uh/herness-ui/releases) · стабильные версии — теги `v*`.
+- Установка: [INSTALL.md](INSTALL.md). Runtime herness — отдельно; ключи в архив не входят; комната read-only (S13).
+<!-- DAILY_INSTALL:END -->
+
 - **Скачать:** [GitHub Releases](https://github.com/mak777uh/herness-ui/releases) —
   `herness-ui-<version>-windows-x64.zip` и отдельный `herness-ui.exe` (Windows).
 - **Установка:** [INSTALL.md](INSTALL.md) (portable: распаковать в
   `%LOCALAPPDATA%\herness-ui`, не в `C:\111`; runtime herness — отдельно, `--root`/`HERNESS_ROOT`).
 - **Автоматизация:** тег `v*` → `.github/workflows/release.yml` собирает exe/cli на
   windows-latest, пакует zip + `SHA256SUMS.txt` и публикует GitHub Release.
+- **Ежедневная сборка:** `.github/workflows/daily.yml` — раз в сутки (03:00 UTC) пересобирает
+  актуальные установщики из `master`, обновляет release `daily` и блок ниже; стабильные версии — теги `v*`.
 - **Границы:** UI-релиз не содержит runtime/WSL/QEMU/Python и ключей; полный бандл «клиент +
   runtime» — после S13/стабилизации (см. `C:\111\herness-lab\RELEASE.md`). Ключи в релиз не
   попадают; письмо/логи/`data/` в архив не кладутся.

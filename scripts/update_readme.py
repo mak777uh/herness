@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Обновляет блок актуальной ежедневной сборки в README между маркерами.
+
+Вызывается daily-release workflow после сборки; не трогает остальной README.
+"""
+from __future__ import annotations
+
+import argparse
+import re
+from pathlib import Path
+
+START = "<!-- DAILY_INSTALL:START -->"
+END = "<!-- DAILY_INSTALL:END -->"
+BASE = "https://github.com/mak777uh/herness-ui"
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--date", required=True)
+    ap.add_argument("--commit", required=True)
+    ap.add_argument("--readme", default=str(Path(__file__).resolve().parents[1] / "README.md"))
+    args = ap.parse_args()
+
+    path = Path(args.readme)
+    text = path.read_text(encoding="utf-8")
+    if START not in text or END not in text:
+        raise SystemExit("README.md: нет маркеров DAILY_INSTALL:START/END")
+
+    block = f"""{START}
+### Актуальная ежедневная сборка (daily)
+
+_Обновляется автоматически раз в сутки (03:00 UTC). Последняя сборка: {args.date}; коммит `{args.commit[:7]}`._
+
+- [herness-ui-windows-x64.zip]({BASE}/releases/download/daily/herness-ui-windows-x64.zip) — portable (exe + cli + ico + README/INSTALL + LICENSES)
+- [herness-ui.exe]({BASE}/releases/download/daily/herness-ui.exe) · [herness-cli.exe]({BASE}/releases/download/daily/herness-cli.exe) · [SHA256SUMS.txt]({BASE}/releases/download/daily/SHA256SUMS.txt)
+- [Релиз daily]({BASE}/releases/tag/daily) · [все релизы]({BASE}/releases) · стабильные версии — теги `v*`.
+- Установка: [INSTALL.md](INSTALL.md). Runtime herness — отдельно; ключи в архив не входят; комната read-only (S13).
+{END}"""
+
+    new, n = re.subn(re.escape(START) + r".*?" + re.escape(END), lambda _m: block, text, flags=re.S)
+    if n != 1:
+        raise SystemExit(f"README.md: ожидался 1 блок, найдено {n}")
+    path.write_text(new, encoding="utf-8", newline="\n")
+    print(f"README updated: {path} (commit {args.commit[:7]})")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
