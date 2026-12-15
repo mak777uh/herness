@@ -17,6 +17,7 @@ import subprocess
 import sys
 import threading
 import time
+import uuid
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -25,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 INTAKE = ROOT / "intake"
 DONE = INTAKE / "done"
 HISTORY = INTAKE / "history.jsonl"
+_HISTORY_LOCK = threading.Lock()  # D-91: сериализация read-modify-replace истории
 
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -162,7 +164,105 @@ def append_history(row: dict) -> None:
         handle.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
+def make_pending_row(ident: str, task: str, asked_at: str) -> dict:
+    """D-91: pending-строка появляется в history сразу при старте прогона (и видна в UI)."""
+    return {
+        "id": ident,
+        "task": task,
+        "display": task,
+        "answer": "",
+        "verdict": "PENDING",
+        "pending": True,
+        "at": asked_at,
+        "asked_at": asked_at,
+        "kind": "pending",
+        "seconds": None,
+    }
+
+
+def upsert_history(row: dict) -> None:
+    """D-91: атомарный upsert по id (temp + os.replace, под lock); без дубля.
+
+    Старые строки (включая legacy без id) сохраняются как есть; при совпадении id
+    строка заменяется на месте; если id не найден — дописывается в конец.
+    """
+    ident = str(row.get("id") or "")
+    with _HISTORY_LOCK:
+        INTAKE.mkdir(parents=True, exist_ok=True)
+        raw_lines = HISTORY.read_text(encoding="utf-8").splitlines() if HISTORY.exists() else []
+        out: list[str] = []
+        replaced = False
+        merged = dict(row)
+        for line in raw_lines:
+            if not line.strip():
+                continue
+            if ident and not replaced:
+                try:
+                    old = json.loads(line)
+                except ValueError:
+                    out.append(line)
+                    continue
+                if isinstance(old, dict) and str(old.get("id") or "") == ident:
+                    if not merged.get("asked_at") and old.get("asked_at"):
+                        merged["asked_at"] = old["asked_at"]
+                    out.append(json.dumps(merged, ensure_ascii=False))
+                    replaced = True
+                    continue
+            out.append(line)
+        if not replaced:
+            out.append(json.dumps(merged, ensure_ascii=False))
+        tmp = HISTORY.with_name(f"{HISTORY.name}.tmp-{os.getpid()}-{threading.get_ident()}")
+        tmp.write_text("\n".join(out) + "\n", encoding="utf-8")
+        os.replace(tmp, HISTORY)
+
+
+def _existing_history_ids() -> set[str]:
+    if not HISTORY.exists():
+        return set()
+    ids: set[str] = set()
+    for line in HISTORY.read_text(encoding="utf-8", errors="replace").splitlines():
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(row, dict) and row.get("id"):
+            ids.add(str(row["id"]))
+    return ids
+
+
+def recover_pending_intake() -> list[str]:
+    """D-91: pending intake T-*.json (например, «шалом» после гибели воркера) поднять в
+    history как pending-строку, без дублей; сами intake-файлы не удаляются."""
+    if not INTAKE.is_dir():
+        return []
+    known = _existing_history_ids()
+    added: list[str] = []
+    for path in sorted(INTAKE.glob("T-*.json")):
+        ident = path.stem
+        if ident in known:
+            continue
+        try:
+            criteria = json.loads(path.read_text(encoding="utf-8"))
+            task = str(criteria.get("task") or "").strip()
+            mtime = datetime.fromtimestamp(path.stat().st_mtime).isoformat(timespec="seconds")
+        except (OSError, ValueError, AttributeError):
+            continue
+        if not task:
+            continue
+        row = make_pending_row(ident, task, mtime)
+        row["recovered"] = True
+        upsert_history(row)
+        known.add(ident)
+        added.append(ident)
+    return added
+
+
 def read_history(limit: int = 50) -> list[dict]:
+    # D-91: pending intake поднимается в history и при /history (после рестарта/сбоя).
+    try:
+        recover_pending_intake()
+    except OSError:
+        pass
     if not HISTORY.exists():
         return []
     rows = []
@@ -380,7 +480,9 @@ def run_task(task: str, timeout: int = 420) -> dict:
     INTAKE.mkdir(parents=True, exist_ok=True)
     DONE.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%dT%H%M%S")
-    name = f"T-{stamp}"
+    # D-91: уникальный id (имя intake); pending-строка пишется ДО запуска прогона.
+    name = f"T-{stamp}-{uuid.uuid4().hex[:8]}"
+    asked_at = datetime.now().isoformat(timespec="seconds")
     # D-69: классификатора-ворот нет. Любое сообщение идёт агенту одним путём; модель сама
     # решает, нужны ли инструменты. Прямой ответ без tool/call принимается как direct
     # (allow_direct), а после инструментов — как раньше с claim/anchored.
@@ -395,6 +497,8 @@ def run_task(task: str, timeout: int = 420) -> dict:
     }
     path = INTAKE / f"{name}.json"
     path.write_text(json.dumps(criteria, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    # D-91/BUG-018: сообщение видно в /history и после закрытия окна/гибели процесса.
+    upsert_history(make_pending_row(name, task, asked_at))
 
     started = time.time()
     proc = subprocess.run(
@@ -447,14 +551,20 @@ def run_task(task: str, timeout: int = 420) -> dict:
                     "actions": actions},
                    ensure_ascii=False, indent=1) + "\n",
         encoding="utf-8")
-    path.unlink(missing_ok=True)
 
-    row = {"task": task, "answer": answer, "user_message": message,
-           "display_answer": message, "kind": kind, "verdict": verdict, "seconds": seconds,
-           "at": datetime.now().isoformat(timespec="seconds"), "metrics": metrics,
+    row = {"id": name, "task": task, "display": message, "answer": answer,
+           "user_message": message, "display_answer": message, "kind": kind,
+           "verdict": verdict, "pending": False, "seconds": seconds, "at": asked_at,
+           "asked_at": asked_at, "metrics": metrics,
            "usage": metrics.get("usage"), "cached_tokens": metrics.get("cached_tokens"),
            "cache_percent": metrics.get("cache_percent"), "actions": actions}
-    append_history(row)
+    # D-91: атомарно заменяем pending-строку финальной (без дубля); если финальная
+    # запись не удалась — pending и intake остаются для восстановления, не теряем ответ.
+    try:
+        upsert_history(row)
+        path.unlink(missing_ok=True)
+    except OSError as exc:  # noqa: BLE001 — история не должна ронять выдачу ответа
+        print(f"room_ui: history upsert failed: {exc}", file=sys.stderr)
     return row
 
 
@@ -513,6 +623,13 @@ def main(argv: list[str] | None = None) -> int:
                 print("тёплая комната: prestart не удался — будет честный холодный fallback")
         except Exception as exc:  # noqa: BLE001 — prestart не должен мешать окну
             print(f"тёплая комната: prestart не удался ({type(exc).__name__}) — fallback")
+    # D-91: pending intake (например, «шалом») поднимаем в history при старте.
+    try:
+        recovered = recover_pending_intake()
+        if recovered:
+            print(f"pending intake восстановлены в истории: {', '.join(recovered)}")
+    except OSError as exc:
+        print(f"pending intake recovery failed: {exc}", file=sys.stderr)
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     print(f"окно: http://127.0.0.1:{args.port}")
     try:

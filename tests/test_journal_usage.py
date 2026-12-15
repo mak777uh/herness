@@ -359,6 +359,81 @@ def main() -> int:
               and "pending intake" in fresh.stderr,
               "D-90: active_guard блокирует свежий intake/незавершённый stream, пропускает старый/temp-root")
 
+    # 18. D-91/BUG-018: pending history сразу, recovery pending intake, финальный upsert, crash/concurrent.
+    import threading  # noqa: PLC0415
+    from bin import room_ui as room_mod  # noqa: PLC0415
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        (root / "core-rs").mkdir()
+        intake = root / "intake"
+        intake.mkdir()
+        saved = (room_mod.ROOT, room_mod.INTAKE, room_mod.DONE, room_mod.HISTORY)
+        original_run = room_mod.subprocess.run
+        try:
+            room_mod.ROOT = root
+            room_mod.INTAKE = intake
+            room_mod.DONE = intake / "done"
+            room_mod.HISTORY = intake / "history.jsonl"
+            # (a) pending intake старого «шалом» поднимается один раз и не удаляется
+            old_intake = intake / "T-20261215T173846-aa9b010f.json"
+            old_intake.write_text(json.dumps({"task": "шалом"}, ensure_ascii=False), encoding="utf-8")
+            added1 = room_mod.recover_pending_intake()
+            added2 = room_mod.recover_pending_intake()
+            rows = room_mod.read_history(limit=100)
+            old_rows = [r for r in rows if r.get("id") == "T-20261215T173846-aa9b010f"]
+            recovery_ok = (added1 == ["T-20261215T173846-aa9b010f"] and added2 == []
+                           and old_intake.exists() and len(old_rows) == 1
+                           and old_rows[0].get("verdict") == "PENDING"
+                           and old_rows[0].get("pending") is True and old_rows[0].get("task") == "шалом")
+            # (b) run_task: pending виден во время run, финал заменяет без дубля
+            seen = {}
+
+            def fake_run(*args, **kwargs):
+                seen["during"] = room_mod.read_history(limit=100)
+                return room_mod.subprocess.CompletedProcess(args[0] if args else [], 0, "итог: PASS\n", "")
+
+            room_mod.subprocess.run = fake_run
+            row = room_mod.run_task("привет")
+            room_mod.subprocess.run = original_run
+            during_pending = any(r.get("task") == "привет" and r.get("verdict") == "PENDING"
+                                 and r.get("pending") is True for r in seen.get("during", []))
+            final_rows = [r for r in room_mod.read_history(limit=100) if r.get("id") == row.get("id")]
+            final_ok = (len(final_rows) == 1 and final_rows[0].get("verdict") == "PASS"
+                        and final_rows[0].get("pending") is False and "id" in final_rows[0]
+                        and final_rows[0].get("asked_at"))
+            # (c) crash: pending остаётся, intake не удалён, recovery не дублирует
+            def crash_run(*args, **kwargs):
+                raise RuntimeError("crash-sim")
+
+            room_mod.subprocess.run = crash_run
+            crashed = False
+            try:
+                room_mod.run_task("упадёт")
+            except RuntimeError:
+                crashed = True
+            room_mod.subprocess.run = original_run
+            crash_rows = [r for r in room_mod.read_history(limit=100)
+                          if r.get("task") == "упадёт" and r.get("verdict") == "PENDING"]
+            crash_files = list(intake.glob("T-*.json"))
+            crash_ok = crashed and len(crash_rows) == 1 and len(crash_files) >= 2
+            # (d) concurrent upsert одного id: одна строка, валидный JSON
+            def worker(i):
+                room_mod.upsert_history({"id": "T-conc", "task": "x", "answer": str(i),
+                                         "verdict": "PASS", "pending": False, "at": "now"})
+
+            threads = [threading.Thread(target=worker, args=(i,)) for i in range(6)]
+            for th in threads:
+                th.start()
+            for th in threads:
+                th.join()
+            conc = [r for r in room_mod.read_history(limit=100) if r.get("id") == "T-conc"]
+            conc_ok = len(conc) == 1 and conc[0].get("verdict") == "PASS"
+            check(recovery_ok and during_pending and final_ok and crash_ok and conc_ok,
+                  "D-91: pending виден сразу/во время run; recovery «шалом» без дубля; финал upsert; crash оставляет pending; concurrent lock")
+        finally:
+            room_mod.subprocess.run = original_run
+            room_mod.ROOT, room_mod.INTAKE, room_mod.DONE, room_mod.HISTORY = saved
+
     passed_count = sum(1 for ok_flag, _ in RESULTS if ok_flag)
     for ok_flag, message in RESULTS:
         print(f"[{'ok' if ok_flag else 'FAIL'}] {message}")
