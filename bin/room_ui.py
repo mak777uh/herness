@@ -328,6 +328,53 @@ def answer_from_journal(journal: Path) -> str:
     return answers[-1].strip() if answers else ""
 
 
+def actions_from_journal(journal: Path) -> list[dict]:
+    """D-81: свёрнутый «Действия» для истории/`done` — только метаданные, без reasoning.
+
+    Формат tolerant для herness-ui: kind Model|Tool, title, args?, status, call?; битый
+    журнал не роняет ответ (пустой список). args инструмента ≤120 символов.
+    """
+    if not journal.exists():
+        return []
+    try:
+        records, _tail, _problems = accept_mod.parse_journal(journal.read_bytes())
+    except Exception:  # noqa: BLE001
+        return []
+    model = "deepseek-v4.1-flash"
+    calls = 0
+    result: list[dict] = []
+    pending_tool: dict | None = None
+    for kind, payload in records:
+        if kind != 1:
+            continue
+        if payload.startswith("usage "):
+            try:
+                data = json.loads(payload[len("usage "):])
+                found = ((data.get("metrics") or {}).get("model") or "")
+                if found:
+                    model = found
+            except (ValueError, AttributeError):
+                pass
+        elif payload.startswith("model/reply "):
+            calls += 1
+            result.append({"kind": "Model", "title": model, "status": "Done", "call": calls})
+        elif payload.startswith("tool/call "):
+            rest = payload[len("tool/call "):].strip()
+            name, _, args = rest.partition(" ")
+            args = args.strip()
+            if len(args) > 120:
+                args = args[:120] + "…"
+            pending_tool = {"kind": "Tool", "title": name, "status": "Running"}
+            if args:
+                pending_tool["args"] = args
+            result.append(pending_tool)
+        elif payload.startswith("tool/result "):
+            if pending_tool is not None:
+                pending_tool["status"] = "Done" if payload[len("tool/result "):].startswith("ok") else "Failed"
+                pending_tool = None
+    return result
+
+
 def run_task(task: str, timeout: int = 420) -> dict:
     """Задача в очередь, прогон в комнате, ответ обратно."""
     INTAKE.mkdir(parents=True, exist_ok=True)
@@ -375,8 +422,10 @@ def run_task(task: str, timeout: int = 420) -> dict:
     journal = ROOT / "runs" / "accept" / "journal.bin"
     metrics = metrics_from_usage_payloads([])
     fresh_journal = journal.exists() and journal.stat().st_mtime >= started - 0.5
+    actions: list[dict] = []
     if fresh_journal:
         answer = answer_from_journal(journal)
+        actions = actions_from_journal(journal)
         if not answer:
             raw = journal.read_bytes().decode("utf-8", errors="replace")
             found = re.search(r"run/end ([^\x00\x06\n]+)", raw)
@@ -394,7 +443,8 @@ def run_task(task: str, timeout: int = 420) -> dict:
 
     (DONE / path.name).write_text(
         json.dumps({**criteria, "verdict": verdict, "answer": answer, "metrics": metrics,
-                    "user_message": message, "display_answer": message, "kind": kind},
+                    "user_message": message, "display_answer": message, "kind": kind,
+                    "actions": actions},
                    ensure_ascii=False, indent=1) + "\n",
         encoding="utf-8")
     path.unlink(missing_ok=True)
@@ -403,7 +453,7 @@ def run_task(task: str, timeout: int = 420) -> dict:
            "display_answer": message, "kind": kind, "verdict": verdict, "seconds": seconds,
            "at": datetime.now().isoformat(timespec="seconds"), "metrics": metrics,
            "usage": metrics.get("usage"), "cached_tokens": metrics.get("cached_tokens"),
-           "cache_percent": metrics.get("cache_percent")}
+           "cache_percent": metrics.get("cache_percent"), "actions": actions}
     append_history(row)
     return row
 
