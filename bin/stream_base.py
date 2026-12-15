@@ -52,6 +52,54 @@ def _usage_from_journal(journal: Path | None) -> dict | None:
         return None
 
 
+
+def _events_from_journal(journal: Path, model_default: str = "") -> None:
+    """D-81/task-57: метаданные действий из журнала — llm_start/tool_call/tool_result.
+
+    События пишутся после прогона (журнал приходит из комнаты целиком), без reasoning
+    и секретов; args обрезаются до 120 символов (контракт herness-ui stream.rs).
+    """
+    if not journal.exists():
+        return
+    try:
+        from bin import accept  # noqa: PLC0415
+        records, _tail, _problems = accept.parse_journal(journal.read_bytes())
+    except Exception:  # noqa: BLE001 — битый журнал не должен ломать поток
+        return
+    model = model_default or os.environ.get("HS_BRIDGE_MODEL") or "deepseek-v4.1-flash"
+    calls = 0
+    last_tool = ""
+    for kind, payload in records:
+        if kind != 1:
+            continue
+        if payload.startswith("usage "):
+            try:
+                data = json.loads(payload[6:])
+                found = ((data.get("metrics") or {}).get("model") or "")
+                if found:
+                    model = found
+            except (ValueError, AttributeError):
+                pass
+        elif payload.startswith("model/reply "):
+            calls += 1
+            _append({"type": "llm_start", "call": calls, "model": model})
+        elif payload.startswith("tool/call "):
+            rest = payload[len("tool/call "):].strip()
+            name, _, args = rest.partition(" ")
+            args = args.strip()
+            if len(args) > 120:
+                args = args[:120] + "…"
+            last_tool = name
+            event = {"type": "tool_call", "name": name}
+            if args:
+                event["args"] = args
+            _append(event)
+        elif payload.startswith("tool/result "):
+            rest = payload[len("tool/result "):].strip()
+            ok = rest.startswith("ok")
+            event = {"type": "tool_result", "name": last_tool, "ok": ok}
+            _append(event)
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -63,9 +111,15 @@ def main() -> int:
     done.add_argument("--journal", default="")
     done.add_argument("--t-ms", type=int, default=-1)
     done.add_argument("--first-feedback-ms", type=int, default=-1)
+    events = sub.add_parser("events")
+    events.add_argument("--journal", required=True)
+    events.add_argument("--model", default="")
     args = parser.parse_args()
     if args.cmd == "start":
         _write_initial(args.id)
+        return 0
+    if args.cmd == "events":
+        _events_from_journal(Path(args.journal), args.model)
         return 0
     t_ms = args.t_ms if args.t_ms >= 0 else int(max(0.0, args.seconds) * 1000)
     usage = _usage_from_journal(Path(args.journal) if args.journal else None)

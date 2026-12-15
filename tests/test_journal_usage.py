@@ -32,6 +32,7 @@ suite не происходят); далее те же артефакты — Dr
 from __future__ import annotations
 
 import json
+import hashlib
 import re
 import subprocess
 import sys
@@ -288,6 +289,49 @@ def main() -> int:
     check("--prestart" in warm_src and "warm_room.ensure_daemon" in room_src2
           and early and "user_message.py" in accept_src,
           "D-67: warm prestart при старте room_ui; stream run_start до проверки комнаты; user_message в accept-run")
+
+    # 16. D-81/task-57: stream events из журнала — llm_start/tool_call/tool_result, без reasoning/секретов.
+    with tempfile.TemporaryDirectory() as td:
+        stream = Path(td) / "stream.jsonl"
+        journal = Path(td) / "journal.bin"
+
+        def _frame(seq: int, kind: int, payload: str, prev: bytes) -> tuple[bytes, bytes]:
+            body = payload.encode("utf-8")
+            head = len(body).to_bytes(4, "little") + seq.to_bytes(8, "little")
+            crc = int.from_bytes(hashlib.sha256(head + prev + bytes([kind]) + body).digest()[:4], "little")
+            return len(body).to_bytes(4, "little") + seq.to_bytes(8, "little") + crc.to_bytes(4, "little") \
+                + bytes([kind]) + body, crc.to_bytes(4, "little")
+
+        data = b"HSJ3" + (3).to_bytes(4, "little")
+        prev = b"\x00\x00\x00\x00"
+        for seq, text in enumerate([
+            "run/start task: test",
+            "model/reply 4 байт, начало: hi",
+            "tool/call list /mnt",
+            "tool/result ok list: total=1",
+            "model/reply 4 байт, начало: ok",
+            "run/end done",
+        ], 1):
+            frame, prev = _frame(seq, 1, text, prev)
+            data += frame
+        journal.write_bytes(data)
+        env = os.environ.copy()
+        env["HERNESS_STREAM_FILE"] = str(stream)
+        proc = subprocess.run(
+            [sys.executable, "bin/stream_base.py", "events", "--journal", str(journal), "--model", "test-model"],
+            cwd=ROOT, env=env, capture_output=True, text=True, timeout=30,
+        )
+        rows = [json.loads(line) for line in stream.read_text(encoding="utf-8").splitlines() if line.strip()]
+        types = [row.get("type") for row in rows]
+        check(proc.returncode == 0 and types == ["llm_start", "tool_call", "tool_result", "llm_start"]
+              and rows[0].get("model") == "test-model" and rows[0].get("call") == 1
+              and rows[1].get("name") == "list" and rows[1].get("args") == "/mnt"
+              and rows[2].get("ok") is True and rows[3].get("call") == 2
+              and all("reasoning" not in row and "secret" not in row for row in rows),
+              "D-81: stream events llm_start/tool_call/tool_result из журнала (args≤120, без reasoning)")
+    accept_src2 = (ROOT / "core-rs/accept-run.ps1").read_text(encoding="utf-8")
+    check("stream_base.py events" in accept_src2 or "$streamScript events" in accept_src2,
+          "D-81: accept-run пишет tool/llm-события в stream.jsonl до done")
 
     passed_count = sum(1 for ok_flag, _ in RESULTS if ok_flag)
     for ok_flag, message in RESULTS:

@@ -170,6 +170,7 @@ if ($Mode -eq "loop-bridge" -and $Net -and -not $env:HS_COLD -and -not $HostRun 
         }
         & python (Join-Path $root "bin\user_message.py") --journal $journalPath --verdict $verdict --criteria $criteriaAbs | Out-Null
         $elapsed = [math]::Round(((Get-Date) - $acceptStarted).TotalSeconds, 1)
+        & python $streamScript events --journal $journalPath | Out-Null
         & python $streamScript done --verdict $verdict --seconds $elapsed --journal $journalPath --first-feedback-ms $firstFeedbackMs | Out-Null
         exit $acceptCode
     } elseif ($warmCode -eq 11) {
@@ -289,7 +290,8 @@ foreach ($line in $acceptOut) {
 if ($Mode -eq "loop-bridge") {
     & python (Join-Path $root "bin\user_message.py") --journal $journal --verdict $verdict --criteria $criteriaArg | Out-Null
     $elapsed = [math]::Round(((Get-Date) - $acceptStarted).TotalSeconds, 1)
-    & python $streamScript done --verdict $verdict --seconds $elapsed --journal $journal --first-feedback-ms $firstFeedbackMs | Out-Null
+    & python $streamScript events --journal $journal | Out-Null
+& python $streamScript done --verdict $verdict --seconds $elapsed --journal $journal --first-feedback-ms $firstFeedbackMs | Out-Null
 }
 exit $acceptCode
 
