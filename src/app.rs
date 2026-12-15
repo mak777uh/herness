@@ -3126,12 +3126,29 @@ impl eframe::App for HerenessApp {
                     .inner_margin(Margin::symmetric(12, 10)),
             )
             .show(ui, |ui| {
-                // D-94: футер-подсказка доски — фиксированная нижняя зона, отдельная от прокрутки.
-                let footer_h = if self.sidebar_tab == SidebarTab::Tasks { 64.0 } else { 0.0 };
-                let content_h = (ui.available_height() - footer_h).max(120.0);
+                // VF-6/D-77: футер-подсказка доски — отдельная нижняя панель, высота по
+                // фактическому тексту (не 64 px); на 960×600 и 1600×900 виден целиком,
+                // прокручивается только содержимое выше.
+                if self.sidebar_tab == SidebarTab::Tasks {
+                    egui::Panel::bottom("sidebar-board-footer")
+                        .resizable(false)
+                        .frame(
+                            Frame::new()
+                                .fill(PANEL)
+                                .inner_margin(Margin::symmetric(0, 6)),
+                        )
+                        .show_inside(ui, |ui| {
+                            ui.separator();
+                            ui.add_space(4.0);
+                            ui.label(
+                                RichText::new("Доска общая для всех ячеек и владельца. Взять задачу может только одна ячейка (claim); ответ прогона → «Выполнено» с вердиктом.")
+                                    .color(DIM)
+                                    .size(10.0),
+                            );
+                        });
+                }
                 ScrollArea::vertical()
                     .id_salt("sidebar-scroll")
-                    .max_height(content_h)
                     .auto_shrink([false, false])
                     .show(ui, |ui| {
                         // D-94: сегментированный переключатель «Задачи / История» — своя полоса.
@@ -3259,16 +3276,6 @@ impl eframe::App for HerenessApp {
                         );
                         }
                     });
-                if self.sidebar_tab == SidebarTab::Tasks {
-                    ui.add_space(4.0);
-                    ui.separator();
-                    ui.add_space(4.0);
-                    ui.label(
-                        RichText::new("Доска общая для всех ячеек и владельца. Взять задачу может только одна ячейка (claim); ответ прогона → «Выполнено» с вердиктом.")
-                            .color(DIM)
-                            .size(10.0),
-                    );
-                }
             });
         zone_vline(ui, sidebar_panel.response.rect, sidebar_panel.response.rect.right() - 0.5, theme::BORDER_STRONG);
         if let Some(index) = sidebar_switch {
@@ -5345,31 +5352,43 @@ fn assistant_bubble(
                     }
                 });
             }
-            if let Some(latency) = human::latency_summary(row) {
-                ui.add(
-                    Label::new(RichText::new(latency).color(DIM).size(10.0)).wrap(),
-                );
-                ui.add_space(2.0);
-            }
+            let latency_hover = human::latency_summary(row);
             ui.horizontal_wrapped(|ui| {
                 if pending_stale {
-                    ui.label(
+                    let resp = ui.label(
                         RichText::new("Ответ не получен")
                             .color(WARN)
                             .size(10.5),
                     );
+                    if let Some(latency) = &latency_hover {
+                        resp.on_hover_text(latency);
+                    }
                 } else if pending {
-                    ui.label(
+                    let resp = ui.label(
                         RichText::new("Ожидает ответа")
                             .color(WARN)
                             .size(10.5),
                     );
+                    if let Some(latency) = &latency_hover {
+                        resp.on_hover_text(latency);
+                    }
                 } else {
-                    ui.label(
-                        RichText::new(format!("{:.1} с", row.seconds))
+                    // VF-5/D-77: в основном пузыре — компактно «10.9 с · PASS»;
+                    // полная latency-разбивка остаётся в «Деталях» и tooltip.
+                    let verdict = row.verdict.trim().to_ascii_uppercase();
+                    let meta = if verdict.is_empty() || verdict == "—" {
+                        format!("{:.1} с", row.seconds)
+                    } else {
+                        format!("{:.1} с · {verdict}", row.seconds)
+                    };
+                    let resp = ui.label(
+                        RichText::new(meta)
                             .color(DIM)
                             .size(10.5),
                     );
+                    if let Some(latency) = &latency_hover {
+                        resp.on_hover_text(latency);
+                    }
                 }
                 if archived {
                     ui.label(
