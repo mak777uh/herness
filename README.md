@@ -10,7 +10,7 @@
 <!-- DAILY_INSTALL:START -->
 ### Актуальная ежедневная сборка (daily)
 
-_Обновляется автоматически раз в сутки (03:00 UTC). Последняя сборка: 2026-12-15 10:33 UTC; коммит `a1cb9cc`._
+_Обновляется автоматически раз в сутки (03:00 UTC). Последняя сборка: 2026-12-15 11:11 UTC; коммит `f46784b`._
 
 - [herness-ui-windows-x64.zip](https://github.com/mak777uh/herness-ui/releases/download/daily/herness-ui-windows-x64.zip) — portable (exe + cli + ico + README/INSTALL + LICENSES)
 - [herness-ui.exe](https://github.com/mak777uh/herness-ui/releases/download/daily/herness-ui.exe) · [herness-cli.exe](https://github.com/mak777uh/herness-ui/releases/download/daily/herness-cli.exe) · [SHA256SUMS.txt](https://github.com/mak777uh/herness-ui/releases/download/daily/SHA256SUMS.txt)
