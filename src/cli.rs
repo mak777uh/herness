@@ -185,6 +185,7 @@ fn main() {
                 actions: Vec::new(),
                 pending: false,
                 id: None,
+                extra: std::collections::HashMap::new(),
             })
             .collect();
         let started = std::time::Instant::now();

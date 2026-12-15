@@ -26,6 +26,8 @@ pub struct RunJob {
     /// Картинки: анализируются vision-пробой Alibaba (фоллбэк, пока комната текстовая).
     pub images: Vec<PathBuf>,
     pub model: String,
+    /// D-96: выбранное усилие (low/medium/high) — пробрасывается в accept-run/warm.
+    pub effort: String,
     pub chat_path: PathBuf,
 }
 
@@ -154,6 +156,7 @@ pub fn spawn_worker(
                     job.files.clone(),
                     &job.chat_path,
                     &runtime,
+                    &job.effort,
                 ),
                 Err(err) => Err(format!("мост не поднят: {err}")),
             };

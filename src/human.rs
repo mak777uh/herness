@@ -121,6 +121,9 @@ pub fn verdict_label(verdict: &str) -> &'static str {
 
 /// D-91: текст pending-строки в пузыре (не ошибка — ответа пока нет).
 pub const PENDING_TEXT: &str = "Ожидает ответа — ответа пока нет";
+/// D-96: pending старше 5 минут без активного прогона — ответа уже не ждём, предлагаем Повторить.
+pub const PENDING_STALE_SECS: i64 = 300;
+pub const PENDING_STALE_TEXT: &str = "Ответ не получен — нажми «Повторить»";
 /// D-91: сколько последних сообщений всегда остаются в ленте (остальное — в «Архив»).
 pub const KEEP_LAST_DEFAULT: usize = 50;
 
@@ -189,6 +192,157 @@ pub fn human_answer(row: &ChatRow) -> String {
         }
     }
     strip_agent_directives(&human_from_raw(&row.answer, &row.verdict))
+}
+
+/// D-96: pending-строка устарела (старше PENDING_STALE_SECS) и локального прогона нет.
+pub fn pending_stale_at(row: &ChatRow, now: NaiveDateTime, no_active_run: bool) -> bool {
+    if !row.is_pending() || !no_active_run {
+        return false;
+    }
+    if row.extra.get("stale").and_then(|v| v.as_bool()) == Some(true) {
+        return true;
+    }
+    parse_at(&row.at)
+        .map(|t| (now - t).num_seconds() >= PENDING_STALE_SECS)
+        .unwrap_or(false)
+}
+
+pub fn pending_stale_now(row: &ChatRow, no_active_run: bool) -> bool {
+    pending_stale_at(row, Local::now().naive_local(), no_active_run)
+}
+
+/// D-96: текст пузыря с учётом stale pending (история/строка не меняются).
+pub fn human_answer_for(row: &ChatRow, now: NaiveDateTime, no_active_run: bool) -> String {
+    if pending_stale_at(row, now, no_active_run) {
+        PENDING_STALE_TEXT.to_string()
+    } else {
+        human_answer(row)
+    }
+}
+
+fn extra_num(row: &ChatRow, keys: &[&str]) -> Option<f64> {
+    for key in keys {
+        if let Some(v) = row.extra.get(*key) {
+            if let Some(n) = v.as_f64() {
+                return Some(n);
+            }
+            if let Some(s) = v.as_str().and_then(|s| s.trim().parse::<f64>().ok()) {
+                return Some(s);
+            }
+        }
+    }
+    None
+}
+
+fn fmt_ms(value: f64) -> String {
+    if value >= 1000.0 {
+        format!("{:.2} с", value / 1000.0)
+    } else {
+        format!("{value:.0} мс")
+    }
+}
+
+/// D-96: tolerant-разбивка латентности/статуса из полей host (`latency`, `timings`,
+/// `latency_breakdown`, прямые `queue_ms`/`provider_ms`/`ttft_ms`/`gen_ms`/`tokens_per_second`,
+/// `calls`, `reasoning_tokens`, `latency_status`). Если backend ничего не прислал — None.
+pub fn latency_summary(row: &ChatRow) -> Option<String> {
+    fn push_part(parts: &mut Vec<String>, label: &str, text: String) {
+        if !parts.iter().any(|p| p.starts_with(label)) {
+            parts.push(text);
+        }
+    }
+    fn nested_ms_key(key: &str, value: f64) -> Option<(&'static str, String)> {
+        let (label, text) = match key {
+            "wall_ms" | "total_ms" => ("всего", format!("всего {}", fmt_ms(value))),
+            "enqueue_to_worker_ms" | "queue_ms" => ("очередь", format!("очередь {}", fmt_ms(value))),
+            "warm_boot_ms" | "warm_ms" => ("прогрев", format!("прогрев {}", fmt_ms(value))),
+            "warm_ask_ms" => ("warm ask", format!("warm ask {}", fmt_ms(value))),
+            "provider_ms" | "llm_ms" => ("провайдер", format!("провайдер {}", fmt_ms(value))),
+            "bridge_ms" => ("мост", format!("мост {}", fmt_ms(value))),
+            "room_ms" => ("комната", format!("комната {}", fmt_ms(value))),
+            "ttft_ms" => ("TTFT", format!("TTFT {}", fmt_ms(value))),
+            "gen_ms" => ("генерация", format!("генерация {}", fmt_ms(value))),
+            "first_feedback_ms" => ("first feedback", format!("first feedback {}", fmt_ms(value))),
+            "calls" => ("calls", format!("calls {}", value as i64)),
+            "output_tokens" => ("output", format!("output {}", value as i64)),
+            "reasoning_tokens" => ("reasoning_tokens", format!("reasoning {}", value as i64)),
+            "tokens_per_second" | "tps" => ("tok/s", format!("{value:.1} tok/s")),
+            _ => return None,
+        };
+        Some((label, text))
+    }
+    let mut parts: Vec<String> = Vec::new();
+    let nested = ["latency", "latency_breakdown", "timings", "timeline"]
+        .iter()
+        .find_map(|key| row.extra.get(*key).and_then(|v| v.as_object()));
+    if let Some(map) = nested {
+        for (k, v) in map {
+            let key = k.as_str();
+            if let Some(n) = v.as_f64() {
+                if let Some((label, text)) = nested_ms_key(key, n) {
+                    push_part(&mut parts, label, text);
+                }
+            } else if let Some(s) = v.as_str() {
+                match key {
+                    "status" | "latency_status" => {
+                        push_part(&mut parts, "status", format!("status: {s}"))
+                    }
+                    "reasoning_effort" => {
+                        push_part(&mut parts, "reasoning_effort", format!("reasoning_effort: {s}"))
+                    }
+                    _ => {}
+                }
+            } else if v.as_bool() == Some(true) && key == "slow" {
+                push_part(&mut parts, "slow", "медленно".to_string());
+            }
+        }
+    } else {
+        for (keys, label) in [
+            (&["queue_ms", "enqueue_to_worker_ms"][..], "очередь"),
+            (&["warm_ms", "warm_boot_ms"][..], "прогрев"),
+            (&["warm_ask_ms"][..], "warm ask"),
+            (&["provider_ms", "llm_ms"][..], "провайдер"),
+            (&["bridge_ms"][..], "мост"),
+            (&["room_ms"][..], "комната"),
+            (&["ttft_ms"][..], "TTFT"),
+            (&["gen_ms"][..], "генерация"),
+            (&["first_feedback_ms"][..], "first feedback"),
+            (&["wall_ms", "total_ms"][..], "всего"),
+        ] {
+            if let Some(n) = extra_num(row, keys) {
+                push_part(&mut parts, label, format!("{label} {}", fmt_ms(n)));
+            }
+        }
+        if let Some(tps) = extra_num(row, &["tokens_per_second", "tps"]) {
+            push_part(&mut parts, "tok/s", format!("{tps:.1} tok/s"));
+        }
+        if let Some(calls) = extra_num(row, &["calls"]) {
+            push_part(&mut parts, "calls", format!("calls {}", calls as i64));
+        }
+        if let Some(reasoning) = extra_num(row, &["reasoning_tokens"]) {
+            push_part(&mut parts, "reasoning_tokens", format!("reasoning {}", reasoning as i64));
+        }
+        if let Some(output) = extra_num(row, &["output_tokens"]) {
+            push_part(&mut parts, "output", format!("output {}", output as i64));
+        }
+        if let Some(effort) = row.extra.get("reasoning_effort").and_then(|v| v.as_str()) {
+            push_part(&mut parts, "reasoning_effort", format!("reasoning_effort: {effort}"));
+        }
+        for key in ["latency_status", "status", "slow"] {
+            if let Some(v) = row.extra.get(key) {
+                if let Some(s) = v.as_str() {
+                    push_part(&mut parts, key, format!("{key}: {s}"));
+                } else if v.as_bool() == Some(true) {
+                    push_part(&mut parts, key, "медленно".to_string());
+                }
+            }
+        }
+    }
+    if parts.is_empty() {
+        None
+    } else {
+        Some(format!("Латентность: {}", parts.join(" · ")))
+    }
 }
 
 /// BUG-014: текст для кнопки «Повторить» у неуспешного ряда (UNKNOWN/FAIL/пустой ответ/
@@ -388,6 +542,9 @@ pub fn details_text(row: &ChatRow) -> String {
         if raw.is_empty() { "(пусто)" } else { raw.as_str() }
     ));
     out.push_str(&format!("Время: {:.1} с", row.seconds));
+    if let Some(latency) = latency_summary(row) {
+        out.push_str(&format!("\n{latency}"));
+    }
     if !row.at.is_empty() {
         out.push_str(&format!(" · {}", row.at));
     }
@@ -412,6 +569,7 @@ mod tests {
             actions: Vec::new(),
             pending: false,
             id: None,
+            extra: std::collections::HashMap::new(),
         }
     }
 
@@ -720,6 +878,67 @@ mod tests {
         let mut mixed = rows.clone();
         mixed[59] = legacy;
         assert!(is_archived_at(59, &mixed[59], mixed.len(), KEEP_LAST_DEFAULT));
+    }
+
+    #[test]
+    fn stale_pending_shows_not_received_and_keeps_retry() {
+        use chrono::NaiveDateTime;
+        let now = NaiveDateTime::parse_from_str("2026-12-15T21:50:00", "%Y-%m-%dT%H:%M:%S").unwrap();
+        let mut r = row("шалом", "", "PENDING", "2026-12-15T17:38:46");
+        r.pending = true;
+        r.id = Some("T-20261215T173846-aa9b010f".to_string());
+        assert!(pending_stale_at(&r, now, true), "17:38 → stale в 21:50");
+        assert_eq!(human_answer_for(&r, now, true), PENDING_STALE_TEXT);
+        assert!(!pending_stale_at(&r, now, false), "активный прогон — не stale");
+        assert_eq!(human_answer_for(&r, now, false), PENDING_TEXT);
+        assert_eq!(retry_text(&r).as_deref(), Some("шалом"));
+        assert!(!is_archive_row(&r));
+        // свежий pending не stale
+        let fresh = row("шалом", "", "PENDING", "2026-12-15T21:48:00");
+        assert!(!pending_stale_at(&fresh, now, true));
+        assert_eq!(human_answer_for(&fresh, now, true), PENDING_TEXT);
+        // backend stale:true уважаем и для свежего at
+        let mut flagged = fresh.clone();
+        flagged.extra.insert("stale".to_string(), serde_json::Value::Bool(true));
+        assert!(pending_stale_at(&flagged, now, true));
+        assert!(!pending_stale_at(&flagged, now, false));
+    }
+
+    #[test]
+    fn latency_summary_reads_telemetry_and_details() {
+        let mut r = row("привет", "Привет!", "PASS", "2026-12-15T21:50:00");
+        r.id = Some("T-20261215T214800-abc12345".to_string());
+        r.extra.insert(
+            "latency".to_string(),
+            serde_json::json!({
+                "wall_ms": 4600,
+                "total_ms": 4600,
+                "enqueue_to_worker_ms": 89,
+                "warm_boot_ms": null,
+                "provider_ms": 4100,
+                "room_ms": 300,
+                "first_feedback_ms": 202,
+                "output_tokens": 17,
+                "reasoning_tokens": 67,
+                "calls": 1,
+                "status": "PASS",
+                "reasoning_effort": "high",
+                "tokens_per_second": 3.2
+            }),
+        );
+        let summary = latency_summary(&r).expect("latency summary");
+        assert!(summary.contains("очередь 89 мс"), "{summary}");
+        assert!(summary.contains("провайдер 4.10 с"), "{summary}");
+        assert!(summary.contains("first feedback 202 мс"), "{summary}");
+        assert!(summary.contains("reasoning_tokens") || summary.contains("reasoning 67"), "{summary}");
+        assert!(summary.contains("calls 1"), "{summary}");
+        assert!(summary.contains("reasoning_effort: high"), "{summary}");
+        assert!(summary.contains("3.2 tok/s"), "{summary}");
+        assert!(summary.contains("status: PASS"), "{summary}");
+        assert!(details_text(&r).contains("Латентность:"));
+        // без telemetry — None
+        let plain = row("x", "y", "PASS", "2026-12-15T21:50:00");
+        assert!(latency_summary(&plain).is_none());
     }
 
 }

@@ -151,6 +151,8 @@ pub struct HerenessApp {
     request_focus: bool,
     right_panel: Option<RightPanel>,
     usage_rows: Vec<metrics::MetricRow>,
+    /// D-96: строки `runs/telemetry/ask.jsonl` по id прогона — для latency-разбивки.
+    telemetry: std::collections::HashMap<String, serde_json::Value>,
     sidebar_tab: SidebarTab,
     board: Board,
     board_subject: String,
@@ -198,7 +200,11 @@ impl HerenessApp {
         let mut store = Store::load(&data_dir, &root);
         store.state.settings.root = root.to_string_lossy().to_string();
         let board = Board::load(&data_dir);
-        let cells = cells::load_cells(&store, &root, &data_dir);
+        let telemetry = read_telemetry_file(&root);
+        let mut cells = cells::load_cells(&store, &root, &data_dir);
+        for cell in &mut cells {
+            enrich_rows_with_telemetry(&mut cell.rows, &telemetry);
+        }
         let selected = cells
             .iter()
             .position(|c| c.id == store.state.active_cell)
@@ -338,6 +344,7 @@ impl HerenessApp {
             request_focus: true,
             right_panel: initial_right_panel,
             usage_rows,
+            telemetry,
             sidebar_tab: if std::env::var("HERNESS_UI_SIDEBAR").ok().as_deref() == Some("history") {
                 SidebarTab::History
             } else {
@@ -470,9 +477,10 @@ impl HerenessApp {
     fn reload_active_session(&mut self) {
         let cell_id = self.cell_id();
         let path = self.store.session_path(&self.data_dir, &self.root, &cell_id);
+        let rows = self.rows_with_telemetry(&path);
         if let Some(cell) = self.cells.get_mut(self.selected) {
             cell.chat_path = path.clone();
-            cell.rows = cells::read_rows(&path);
+            cell.rows = rows;
             cell.last_error = None;
             cell.notice = None;
         }
@@ -488,7 +496,7 @@ impl HerenessApp {
     fn refresh_active_history(&mut self) {
         let cell_id = self.cell_id();
         let path = self.store.session_path(&self.data_dir, &self.root, &cell_id);
-        let disk = cells::read_rows(&path);
+        let disk = self.rows_with_telemetry(&path);
         self.history_mtime = std::fs::metadata(&path)
             .and_then(|m| m.modified())
             .ok();
@@ -498,6 +506,14 @@ impl HerenessApp {
                 cell.rows = disk;
             }
         }
+    }
+
+    fn rows_with_telemetry(&self, path: &std::path::Path) -> Vec<ChatRow> {
+        let mut rows = cells::read_rows(path);
+        let mut telemetry = self.telemetry.clone();
+        telemetry.extend(read_telemetry_file(&self.root));
+        enrich_rows_with_telemetry(&mut rows, &telemetry);
+        rows
     }
 
     /// D-91: раз в ~1.5 с проверяем mtime истории; если host дописал pending или заменил
@@ -679,6 +695,11 @@ impl HerenessApp {
     /// Поставить прогон в воркер. Возвращает false, если комната занята/не готова.
     fn enqueue_job(&mut self, job: RunJob) -> bool {
         if self.running_cell.is_some() {
+            herness_ui::log_line(&format!(
+                "gui: enqueue отклонено: уже выполняется {} (новая cell={})",
+                self.running_cell.as_deref().unwrap_or("?"),
+                job.cell_id
+            ));
             return false;
         }
         self.running_cell = Some(job.cell_id.clone());
@@ -702,6 +723,10 @@ impl HerenessApp {
                 cell.running = false;
             }
             self.action_error = Some(format!("воркер недоступен: {err}"));
+            herness_ui::log_line(&format!(
+                "gui: enqueue отклонено: воркер недоступен ({err}) cell={}",
+                target_cell_id
+            ));
             return false;
         }
         // D-67: карточка «думаю…» сразу при постановке в очередь — до потока/воркера.
@@ -725,9 +750,10 @@ impl HerenessApp {
             display,
             files: Vec::new(),
             text_blocks: Vec::new(),
-            images: Vec::new(),
-            model: self.store.state.settings.model.clone(),
-            chat_path,
+        images: Vec::new(),
+        model: self.store.state.settings.model.clone(),
+        effort: self.store.state.settings.reasoning_effort.clone(),
+        chat_path,
         }
     }
 
@@ -1218,14 +1244,28 @@ impl HerenessApp {
             .get(self.selected)
             .map(|c| c.input.trim().to_string())
             .unwrap_or_default();
+        let cell_log = self.cell_id();
+        let ready_log = self.room_ready();
+        herness_ui::log_line(&format!(
+            "gui: send_selected cell={} len={} running={} room_ready={}",
+            cell_log,
+            raw.chars().count(),
+            self.running_cell.is_some(),
+            ready_log
+        ));
         if raw.starts_with('/') {
             self.handle_command(&raw);
             return;
         }
         if self.running_cell.is_some() {
+            herness_ui::log_line(&format!(
+                "gui: send_selected отклонено: уже выполняется {}",
+                self.running_cell.as_deref().unwrap_or("?")
+            ));
             return;
         }
         if !self.room_ready() {
+            herness_ui::log_line("gui: send_selected отклонено: комната не готова");
             if let Some(cell) = self.cells.get_mut(self.selected) {
                 cell.last_error = Some(
                     "комната не готова — задача не запущена; причина в сообщении выше (или нажмите «Проверить снова»)".to_string(),
@@ -1235,13 +1275,20 @@ impl HerenessApp {
         }
         let cell_id = self.cell_id();
         let Some(session_id) = self.active_session_id() else {
+            herness_ui::log_line(&format!(
+                "gui: send_selected отклонено: нет активной сессии cell={cell_id}"
+            ));
             return;
         };
         let Some(cell) = self.cells.get_mut(self.selected) else {
+            herness_ui::log_line("gui: send_selected отклонено: ячейка не найдена");
             return;
         };
         let base = cell.input.trim().to_string();
         if base.is_empty() && cell.attachments.is_empty() {
+            herness_ui::log_line(&format!(
+                "gui: send_selected отклонено: пустой ввод cell={cell_id}"
+            ));
             return;
         }
         let attachments = std::mem::take(&mut cell.attachments);
@@ -1274,10 +1321,15 @@ impl HerenessApp {
             text_blocks,
             images,
             model,
+            effort: self.store.state.settings.reasoning_effort.clone(),
             chat_path,
         };
         self.title_from_task(&cell_id, &user_text);
-        if self.enqueue_job(job) {
+        let queued = self.enqueue_job(job);
+        herness_ui::log_line(&format!(
+            "gui: send_selected enqueued={queued} cell={cell_id} session={session_id}"
+        ));
+        if queued {
             self.request_focus = true;
         }
         let _ = chat_path_unused();
@@ -1287,6 +1339,9 @@ impl HerenessApp {
         while let Ok(event) = self.ev_rx.try_recv() {
             match event {
                 WorkerEvent::Started { cell_id, .. } => {
+                    herness_ui::log_line(&format!(
+                        "worker: старт cell={cell_id} (UI → Rust worker)"
+                    ));
                     if let Some(cell) = self.cells.iter_mut().find(|c| c.id == cell_id) {
                         cell.running = true;
                     }
@@ -1391,11 +1446,13 @@ impl HerenessApp {
                                 cell.notice = outcome.diagnostic.as_ref().map(|_| {
                                     "Есть замечание — подробности в «Деталях»".to_string()
                                 });
-                                if active_for_cell {
+                            }
+                            if active_for_cell {
+                                // D-91/D-96: host — источник истины; pending заменён финалом,
+                                // telemetry подмешивается по id прогона; дубли не плодим.
+                                let disk_rows = self.rows_with_telemetry(&chat_path);
+                                if let Some(cell) = self.cells.iter_mut().find(|c| c.id == cell_id) {
                                     cell.chat_path = chat_path.clone();
-                                    // D-91: host — источник истины: pending-строка заменена
-                                    // финальной; перечитываем историю и не плодим дубли.
-                                    let disk_rows = cells::read_rows(&chat_path);
                                     if disk_rows.is_empty() {
                                         cell.rows.push(outcome.row.clone());
                                     } else {
@@ -1443,7 +1500,7 @@ impl HerenessApp {
                             if active_for_cell {
                                 // D-91: после ошибки host уже мог заменить pending финальным
                                 // рядом; подхватываем его, но in-memory ряд не теряем.
-                                let disk_rows = cells::read_rows(&chat_path);
+                                let disk_rows = self.rows_with_telemetry(&chat_path);
                                 if !disk_rows.is_empty() {
                                     if let Some(cell) =
                                         self.cells.iter_mut().find(|c| c.id == cell_id)
@@ -1845,6 +1902,7 @@ impl HerenessApp {
             text_blocks: Vec::new(),
             images: Vec::new(),
             model: self.store.state.settings.model.clone(),
+            effort: self.store.state.settings.reasoning_effort.clone(),
             chat_path,
         };
         self.title_from_task(cell_id, &claimed.subject);
@@ -4054,6 +4112,7 @@ impl HerenessApp {
         };
         let elapsed_s = self.queued_at.map(|t| t.elapsed().as_secs_f64());
         let reduce_motion = self.reduce_motion;
+        let no_active_run = self.running_cell.is_none();
         let cells_ref = &self.cells;
         let md_cache = &mut self.md_cache;
         let (switch_request, retry_requested, retry_task) = ScrollArea::vertical()
@@ -4071,6 +4130,7 @@ impl HerenessApp {
                     live_for_feed.as_ref(),
                     elapsed_s,
                     reduce_motion,
+                    no_active_run,
                 )
             })
             .inner;
@@ -4231,6 +4291,16 @@ impl HerenessApp {
                     self.request_focus = false;
                 }
                 let focused = ui.memory(|m| m.has_focus(input_id));
+                let enter_any = ui.input(|i| i.key_pressed(Key::Enter));
+                let shift_any = ui.input(|i| i.modifiers.shift);
+                if enter_any && !shift_any && !(input_enabled && focused) {
+                    herness_ui::log_line(&format!(
+                        "gui: enter нажат, но не отправлен: enabled={} focused={} cell={}",
+                        input_enabled,
+                        focused,
+                        cell_id
+                    ));
+                }
                 // Enter — отправить, Shift+Enter — перенос строки (D-75).
                 if input_enabled && focused {
                     let pressed = ui.input(|i| i.key_pressed(Key::Enter));
@@ -4338,8 +4408,21 @@ impl HerenessApp {
         if let Some(rect) = plus_rect {
             self.plus_btn_rect = Some(rect);
         }
-        if (send_clicked || enter_send) && can_send_now {
-            self.send_selected();
+        if send_clicked || enter_send {
+            let cell_log = self.cells.get(self.selected).map(|c| c.id.clone()).unwrap_or_default();
+            let len_log = self.cells.get(self.selected).map(|c| c.input.chars().count()).unwrap_or(0);
+            let reason_log = blocked_reason.as_deref().unwrap_or("ok");
+            herness_ui::log_line(&format!(
+                "gui: send {} cell={} can_send={} len={} ({})",
+                if send_clicked { "click" } else { "enter" },
+                cell_log,
+                can_send_now,
+                len_log,
+                reason_log
+            ));
+            if can_send_now {
+                self.send_selected();
+            }
         }
     }
 }
@@ -4502,6 +4585,7 @@ fn render_chat_feed(
     live: Option<&stream::LiveRun>,
     elapsed_s: Option<f64>,
     reduce_motion: bool,
+    no_active_run: bool,
 ) -> (Option<usize>, bool, Option<String>) {
     let cell = &cells[selected];
     let mut switch_request: Option<usize> = None;
@@ -4561,7 +4645,7 @@ fn render_chat_feed(
             continue;
         }
         user_bubble(ui, row, max_w);
-        if assistant_bubble(ui, row, md_cache, max_w, archived) {
+        if assistant_bubble(ui, row, md_cache, max_w, archived, no_active_run) {
             retry_task = human::retry_text(row);
         }
         ui.add_space(10.0);
@@ -4988,6 +5072,44 @@ fn header_action_chip(ui: &mut egui::Ui, text: &str, active: bool) -> egui::Resp
         .inner
 }
 
+/// D-96: telemetry backend (`runs/telemetry/ask.jsonl`) по id прогона; tolerant к отсутствию.
+fn read_telemetry_file(root: &std::path::Path) -> std::collections::HashMap<String, serde_json::Value> {
+    let mut map = std::collections::HashMap::new();
+    let path = root.join("runs").join("telemetry").join("ask.jsonl");
+    let Ok(text) = std::fs::read_to_string(&path) else {
+        return map;
+    };
+    for line in text.lines() {
+        let line = line.trim();
+        if line.is_empty() {
+            continue;
+        }
+        if let Ok(value) = serde_json::from_str::<serde_json::Value>(line) {
+            if let Some(run) = value.get("run").and_then(|v| v.as_str()) {
+                map.insert(run.to_string(), value);
+            }
+        }
+    }
+    map
+}
+
+fn enrich_rows_with_telemetry(
+    rows: &mut [ChatRow],
+    telemetry: &std::collections::HashMap<String, serde_json::Value>,
+) {
+    for row in rows {
+        if row.extra.contains_key("latency") {
+            continue;
+        }
+        let Some(id) = row.id.as_deref() else {
+            continue;
+        };
+        if let Some(telemetry_row) = telemetry.get(id) {
+            row.extra.insert("latency".to_string(), telemetry_row.clone());
+        }
+    }
+}
+
 /// То же для цепочек `ui\n .small_btn_ui("…").on_hover_text(…)`.
 trait UiBtnExt {
     fn small_btn_ui(&mut self, text: impl Into<egui::WidgetText>) -> egui::Response;
@@ -5171,10 +5293,16 @@ fn assistant_bubble(
     md_cache: &mut CommonMarkCache,
     max_w: f32,
     archived: bool,
+    no_active_run: bool,
 ) -> bool {
     // D-68: в основном пузыре — только человеческий текст; verdict/raw/диагностика — в «Деталях».
-    let human_text = human::human_answer(row);
     let pending = row.is_pending();
+    let pending_stale = pending && human::pending_stale_now(row, no_active_run);
+    let human_text = if pending_stale {
+        human::PENDING_STALE_TEXT.to_string()
+    } else {
+        human::human_answer(row)
+    };
     // BUG-014: у неуспешного/пустого/UNKNOWN ряда — «Повторить» (кроме архива).
     let retry_available = !archived && human::retry_text(row).is_some();
     let mut retry_clicked = false;
@@ -5217,8 +5345,20 @@ fn assistant_bubble(
                     }
                 });
             }
+            if let Some(latency) = human::latency_summary(row) {
+                ui.add(
+                    Label::new(RichText::new(latency).color(DIM).size(10.0)).wrap(),
+                );
+                ui.add_space(2.0);
+            }
             ui.horizontal_wrapped(|ui| {
-                if pending {
+                if pending_stale {
+                    ui.label(
+                        RichText::new("Ответ не получен")
+                            .color(WARN)
+                            .size(10.5),
+                    );
+                } else if pending {
                     ui.label(
                         RichText::new("Ожидает ответа")
                             .color(WARN)

@@ -617,7 +617,7 @@ pub fn run_task(
     chat_path: &Path,
     runtime: &Path,
 ) -> Result<RunOutcome, String> {
-    run_task_ex(root, task, None, Vec::new(), chat_path, runtime)
+    run_task_ex(root, task, None, Vec::new(), chat_path, runtime, "")
 }
 
 /// Как `run_task`, но с отдельным display-текстом задачи и метками вложений (task-6).
@@ -628,6 +628,7 @@ pub fn run_task_ex(
     files: Vec<String>,
     chat_path: &Path,
     runtime: &Path,
+    effort: &str,
 ) -> Result<RunOutcome, String> {
     crate::ensure_runtime(runtime)?;
     let task = task.trim();
@@ -686,6 +687,11 @@ pub fn run_task_ex(
     .stdout(Stdio::piped())
     .stderr(Stdio::piped())
     .creation_flags(CREATE_NO_WINDOW);
+    let effort = effort.trim();
+    if !effort.is_empty() {
+        // D-96: backend читает HS_REASONING_EFFORT (warm_room/HttpBridge); без этого чип effort — ложный.
+        cmd.env("HS_REASONING_EFFORT", effort);
+    }
 
     crate::log_line(&format!(
         "run: старт id={id} root={} task_len={}",
@@ -763,7 +769,8 @@ pub fn run_task_ex(
         diagnostic: diagnostic.clone(),
         actions: Vec::new(),
         pending: false,
-        id: None,
+        id: Some(id.clone()),
+        extra: std::collections::HashMap::new(),
     };
     crate::log_line(&format!(
         "run: финиш id={id} verdict={verdict} seconds={seconds} answer_len={} diagnostic={}",

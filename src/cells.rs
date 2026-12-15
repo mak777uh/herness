@@ -57,6 +57,9 @@ pub struct ChatRow {
     /// D-91: id pending/финального ряда от host (имя intake); для сопоставления при замене.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub id: Option<String>,
+    /// D-96: неизвестные поля host (telemetry/latency/status) сохраняем для показа в UI.
+    #[serde(flatten)]
+    pub extra: HashMap<String, serde_json::Value>,
 }
 
 fn is_false(value: &bool) -> bool {
@@ -1119,6 +1122,7 @@ mod tests {
             actions: Vec::new(),
             pending: false,
             id: None,
+            extra: std::collections::HashMap::new(),
         };
         append_row(&path, &row).expect("append");
         let mut file = fs::OpenOptions::new().append(true).open(&path).unwrap();
@@ -1406,6 +1410,7 @@ mod tests {
             actions: Vec::new(),
             pending: true,
             id: Some("T-20261215T173846-aa9b010f".to_string()),
+            extra: std::collections::HashMap::new(),
         };
         fs::write(
             &path,
