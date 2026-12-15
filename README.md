@@ -299,3 +299,35 @@ One-shot прогон на задачу (без многоходовой пам�
   `logs/shot-task36-cached-1280x720-logical.png`. Вклад в
   `results/E-009-warm-room/run-…-readiness.json` (void: итог E-009 — после task-37 тёплой комнаты).
   E-001 не хуже (без новых тяжёлых зависимостей). Остаток: тёплая QEMU-комната/стриминг — task-37.
+
+## task-39 (палитра v2, D-58 / DESIGN-SYSTEM.md §«Палитра v2»)
+
+- **`src/theme.rs` v2** (нейтральный графит, как DSH dark): BG `#151517`, S1 `#232324`, S2 `#2C2C2E`,
+  S3 `#353638`; BORDER rgba(255,255,255,.10) (+subtle .06 / strong .16); TEXT `#F9FAFB`,
+  TEXT2 `#CFD3D6`, TEXT3 `#ADB2B8`, caption `#979DA6` (только BG/S1; на S2/S3 — TEXT3).
+  **Primary** = `ACCENT_STRONG #F9FAFB` с подписью `ON_ACCENT #151517`, hover `ACCENT_HOVER #E9ECF2`,
+  pressed `#DEE3EA`. **Синий `ACCENT #7AAAFF`** — только ссылки/focus/info/выделение (+ hover-ссылок
+  `#9CC0FF`; `ACCENT_SELECTION` rgba(.14) — выделение текста). FOCUS `#7AAAFF`. **User-bubble**
+  `USER_BUBBLE #2C2C2E` + TEXT, граница rgba(255,255,255,.08). Статусы: SUCCESS `#4ED17E`,
+  WARN `#F7AD31`, DANGER `#FF8A8A`, VIOLET `#B7A3FF`; тинты/рамки/бейджи — по спеке.
+  Nav/выбор: `NAV_ACTIVE_BG` rgba(255,255,255,.08), белый текст и underline `#F9FAFB` (не синий).
+- **`src/app.rs`:** все 13 `selectable_label` заменены на `nav_selectable` (белая подложка .08 +
+  белый текст + underline 2px; blue-ring остаётся у фокуса); главные действия — `primary_btn`
+  (светлая кнопка, тёмная подпись, hover/pressed, disabled S2+TEXT3, focus-ring 2px FOCUS):
+  «Отправить», «Создать задачу», «Создать цель», «Добавить в расписание», «Сохранить настройки».
+  User-bubble нейтральный; выделенные карточки доски — нейтральная рамка; id задачи — TEXT3;
+  контекст-бар Normal — белый (не синий); hover-обводка виджетов — BORDER_STRONG; info-плашка
+  осталась с синим тинтом .12 (info). 0 hex-литералов и 0 `Color32::from_rgb` в app.rs; 0 старых
+  синих (#4C8DFF/#5B8CFF/#2F62D6/#3D6FE0/#2653B8/#7AA2FF) в app.rs и theme.rs (вне тестов).
+- **Env-переключатели для in-app скриншотов** (dev): `HERNESS_UI_BOARD_OPEN=completed|none`,
+  `HERNESS_UI_OPEN_PANEL=settings|schedule|usage`, `HERNESS_UI_OPEN_USAGE=1`,
+  `HERNESS_UI_SIDEBAR=history`, `HERNESS_UI_OPEN_MENU=1`.
+- **Проверка**: 42/42 тестов (6 theme: primary label ≥7 (17.45/15.41/14.14), min-используемая пара
+  5.20 (ACCENT на S3) ≥4.5, TEXT/TEXT2/TEXT3 на всех поверхностях, статусы на S1/S2/S3,
+  user-bubble 13.34, отсутствие старых синих). До/после — 24 снимка 1280×720 и 1536×864
+  (`logs/before-*`, `logs/after-*`: доска active/completed, чат user-bubble, настройки, usage,
+  пустое). E-001: старт 62 мс (мед.), RSS 87.9 МБ, exe 26.40 МиБ — не хуже. Запись:
+  `C:\111\herness-lab\results\E-041-palette-v2\run-2026-12-15T10-27-46.json` (passed).
+  Примечание: снимки сделаны с `--root C:\111\harness` (после ретаргета junction
+  `C:\111\herness` → активный herness-репо глубокая сверка docs/acc.img даёт расхождение —
+  среда, не палитра; живой GUI на дефолтном root честно показывает «не готова» до пересборки образа).
