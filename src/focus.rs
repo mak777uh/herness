@@ -3,7 +3,8 @@
 //! Чистая машина состояний для `viewport().focused`:
 //! - при переходе `Some(true) → Some(false)` — `Minimize` (один раз; повторные `false` — no-op);
 //! - `None` (нет данных на старте/в фоне) и первый `Some(false)` — не трогаем (не ловим старт);
-//! - `guard` (нативный файловый диалог / открытое своё попап-меню) блокирует сворачивание;
+//! - `guard` (нативный файловый диалог / открытое своё попап-меню / идущий прогон или
+//!   pending) блокирует сворачивание;
 //! - `already_minimized` — не шлём команду повторно;
 //! - `enabled=false` — для `--screenshot`, bench (E-001), `HERNESS_UI_NO_AUTOMIN=1`.
 //! Возврат из свёрнутого состояния делает ОС (клик по taskbar/alt-tab), мы не дёргаем restore:
@@ -68,6 +69,13 @@ impl AutoMinimize {
             }
         }
     }
+}
+
+/// BUG-017 / D-90: guard авто-сворачивания. Пока идёт прогон или показана pending-карточка
+/// (`running_cell.is_some()`), окно не сворачиваем: иначе завершение/ошибка не видно до
+/// восстановления, а `ask finish` приходит с задержкой (444800 мс в инциденте 19:38).
+pub fn auto_minimize_guard(native_dialog_open: bool, plus_menu_open: bool, running: bool) -> bool {
+    native_dialog_open || plus_menu_open || running
 }
 
 #[cfg(test)]
@@ -141,5 +149,43 @@ mod tests {
         assert!(!m.guard());
         assert_eq!(m.observe(Some(true), false), FocusAction::None);
         assert_eq!(m.observe(Some(false), false), FocusAction::Minimize);
+    }
+
+    #[test]
+    fn running_guard_blocks_auto_minimize_until_run_ends() {
+        // D-90/BUG-017: guard «running_cell.is_some()» не даёт свернуть окно во время прогона,
+        // а после завершения прогона для нового сворачивания нужен новый цикл фокуса.
+        let mut m = AutoMinimize::new(true);
+        assert_eq!(m.observe(Some(true), false), FocusAction::None);
+        m.set_guard(auto_minimize_guard(false, false, true));
+        assert!(m.guard());
+        assert_eq!(
+            m.observe(Some(false), false),
+            FocusAction::None,
+            "running/pending guard блокирует сворачивание"
+        );
+        assert_eq!(
+            m.observe(Some(false), false),
+            FocusAction::None,
+            "повторный false при активном прогоне — no-op"
+        );
+        // прогон завершился: guard снят, но фокус уже false → без нового true→false не сворачиваем
+        m.set_guard(auto_minimize_guard(false, false, false));
+        assert_eq!(m.observe(Some(false), false), FocusAction::None);
+        assert_eq!(m.observe(Some(true), false), FocusAction::None);
+        m.set_guard(auto_minimize_guard(false, false, true));
+        assert_eq!(m.observe(Some(false), false), FocusAction::None);
+        m.set_guard(auto_minimize_guard(false, false, false));
+        assert_eq!(m.observe(Some(true), false), FocusAction::None);
+        assert_eq!(m.observe(Some(false), false), FocusAction::Minimize);
+    }
+
+    #[test]
+    fn auto_minimize_guard_combinations() {
+        assert!(!auto_minimize_guard(false, false, false));
+        assert!(auto_minimize_guard(true, false, false));
+        assert!(auto_minimize_guard(false, true, false));
+        assert!(auto_minimize_guard(false, false, true));
+        assert!(auto_minimize_guard(true, true, true));
     }
 }

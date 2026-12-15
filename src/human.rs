@@ -3,6 +3,8 @@
 //!   `остановлен: застой…`, `Ошибка: …`, verdict-сырья;
 //! - `verdict_label` — «Проверено / Не получилось / Без проверки» (не PASS/FAIL/UNKNOWN);
 //! - `is_archive_row` — старые/тестовые записи (08.11 и т.п.) сворачиваются в «Архив»;
+//! - D-91: последние N (default 50) не-архивных записей всегда видны, более старые и
+//!   legacy/`is_archive_row` — в «Архив»; pending-строка никогда не архивируется;
 //! D-69: классификатор/chat-ворота НЕ используются — единый прямой путь через комнату.
 
 use crate::cells::{ChatRow, CONT_ROUNDS_MAX, CONT_ROUNDS_MIN};
@@ -112,8 +114,23 @@ pub fn verdict_label(verdict: &str) -> &'static str {
     match verdict.trim().to_ascii_uppercase().as_str() {
         "PASS" => "Проверено",
         "FAIL" => "Не получилось",
+        "PENDING" => "Ожидает ответа",
         _ => "Без проверки",
     }
+}
+
+/// D-91: текст pending-строки в пузыре (не ошибка — ответа пока нет).
+pub const PENDING_TEXT: &str = "Ожидает ответа — ответа пока нет";
+/// D-91: сколько последних сообщений всегда остаются в ленте (остальное — в «Архив»).
+pub const KEEP_LAST_DEFAULT: usize = 50;
+
+/// D-91: по умолчанию 50; можно переопределить для dev-проверок через HERNESS_UI_KEEP_LAST.
+pub fn keep_last_from_env() -> usize {
+    std::env::var("HERNESS_UI_KEEP_LAST")
+        .ok()
+        .and_then(|v| v.trim().parse::<usize>().ok())
+        .filter(|n| *n > 0)
+        .unwrap_or(KEEP_LAST_DEFAULT)
 }
 
 fn contains_any(low: &str, markers: &[&str]) -> bool {
@@ -155,14 +172,18 @@ pub fn human_error(err: &str) -> &'static str {
 
 /// Человеческий текст для пузыря: `user_message` от backend в приоритете, иначе маппинг raw.
 pub fn human_answer(row: &ChatRow) -> String {
+    if row.is_pending() {
+        return PENDING_TEXT.to_string();
+    }
     if let Some(message) = row
         .user_message
         .as_deref()
         .map(str::trim)
         .filter(|m| !m.is_empty())
     {
-        // backend может вернуть PASS-текст с ведущим DONE — срезаем маркер и здесь.
-        let cleaned = strip_agent_directives(strip_markers(message));
+        // backend может вернуть PASS-текст с ведущим DONE — срезаем маркер и здесь;
+        // служебный DONE-хвост в конце ответа (OPT-018) в пузырь не показываем.
+        let cleaned = strip_agent_directives(&strip_done_tail(strip_markers(message)));
         if !cleaned.is_empty() {
             return cleaned;
         }
@@ -201,6 +222,26 @@ fn strip_markers(raw: &str) -> &str {
         }
     }
     cleaned
+}
+
+/// OPT-018 / task-71: модель иногда дописывает в plain/chat-ответ служебный хвост
+/// `DONE ...` (цитаты/диагностику). В основном пузыре его не показываем: режем с первой
+/// строки, начинающейся с маркера `DONE` (до конца ответа); `Детали` сохраняют полный raw.
+fn strip_done_tail(text: &str) -> String {
+    let mut kept: Vec<&str> = Vec::new();
+    for line in text.lines() {
+        let line_trim = line.trim_start();
+        let is_done = line_trim == "DONE"
+            || line_trim.starts_with("DONE ")
+            || line_trim.starts_with("DONE:")
+            || line_trim.starts_with("DONE —")
+            || line_trim.starts_with("DONE -");
+        if is_done {
+            break;
+        }
+        kept.push(line);
+    }
+    kept.join("\n").trim_end().to_string()
 }
 
 pub fn human_from_raw(raw: &str, verdict: &str) -> String {
@@ -246,7 +287,11 @@ pub fn human_from_raw(raw: &str, verdict: &str) -> String {
         return "Сервис временно недоступен, попробуй ещё раз".to_string();
     }
     let verdict_up = verdict.trim().to_ascii_uppercase();
-    let cleaned = strip_markers(raw_trimmed);
+    if verdict_up == "PENDING" {
+        return PENDING_TEXT.to_string();
+    }
+    let cleaned_owned = strip_done_tail(strip_markers(raw_trimmed));
+    let cleaned = cleaned_owned.as_str();
     match verdict_up.as_str() {
         "PASS" => {
             if cleaned.is_empty() {
@@ -277,7 +322,33 @@ fn parse_at(at: &str) -> Option<NaiveDateTime> {
 /// «остановлен: застой», 08.11-серия). Такие записи по умолчанию свёрнуты в «Архив»;
 /// `history.jsonl` не переписывается/не удаляется (evidence).
 pub fn is_archive_row(row: &ChatRow) -> bool {
+    if row.is_pending() {
+        return false;
+    }
     is_archive_at(&row.answer, &row.at, Local::now().naive_local())
+}
+
+/// D-91: архивность с учётом позиции: последние `keep_last` строк остаются в ленте
+/// (если это не legacy/старый ряд), более старые уходят в «Архив»; pending — всегда видима.
+pub fn is_archived_at(
+    index: usize,
+    row: &ChatRow,
+    total: usize,
+    keep_last: usize,
+) -> bool {
+    if row.is_pending() {
+        return false;
+    }
+    let keep = keep_last.max(1);
+    index < total.saturating_sub(keep) || is_archive_row(row)
+}
+
+/// D-91: сколько строк будет в «Архиве» при данном лимите последних.
+pub fn archive_count(rows: &[ChatRow], keep_last: usize) -> usize {
+    rows.iter()
+        .enumerate()
+        .filter(|(i, row)| is_archived_at(*i, row, rows.len(), keep_last))
+        .count()
 }
 
 pub fn is_archive_at(answer: &str, at: &str, now: NaiveDateTime) -> bool {
@@ -339,6 +410,8 @@ mod tests {
             user_message: None,
             diagnostic: None,
             actions: Vec::new(),
+            pending: false,
+            id: None,
         }
     }
 
@@ -384,6 +457,30 @@ mod tests {
             "Привет! Чем помочь?",
             "ведущий DONE срезается и у user_message"
         );
+        // OPT-018 / task-71: служебный DONE-хвост в конце ответа не показываем в пузыре.
+        r.user_message = Some(
+            "44\n\nDONE 44 — /mnt/NOT-CLAIMED.md прочитан целиком; всего строк 44.".to_string(),
+        );
+        assert_eq!(human_answer(&r), "44");
+        r.user_message = Some(
+            "Вот короткий стих:\n\nОсень. Падают листья.\n\nDONE Ответ взят из источника."
+                .to_string(),
+        );
+        assert_eq!(human_answer(&r), "Вот короткий стих:\n\nОсень. Падают листья.");
+        r.user_message = None;
+        assert_eq!(
+            human_from_raw("44\n\nDONE 44 — NC-019", "PASS"),
+            "44",
+            "DONE-хвост срезается и у raw-ответа"
+        );
+        // «Детали» сохраняют полный raw с DONE-хвостом.
+        let tail = row(
+            "Сколько строк в NOT-CLAIMED.md?",
+            "44\n\nDONE 44 — NC-019; всего строк 44.",
+            "PASS",
+            "2026-12-15T20:35:25",
+        );
+        assert!(details_text(&tail).contains("DONE 44 — NC-019"));
         // verdict-подписи без сырых бейджей
         assert_eq!(verdict_label("PASS"), "Проверено");
         assert_eq!(verdict_label("FAIL"), "Не получилось");
@@ -569,6 +666,60 @@ mod tests {
         let before = c.max_rounds;
         assert_eq!(apply_agent_round_directives(true, &[], &mut c), AgentLimitApply::None);
         assert_eq!(c.max_rounds, before);
+    }
+
+    #[test]
+    fn pending_row_is_human_retryable_and_never_archived() {
+        let mut r = row("шалом", "", "PENDING", "2026-12-15T20:50:00");
+        r.pending = true;
+        r.id = Some("T-20261215T173846-aa9b010f".to_string());
+        assert!(r.is_pending());
+        assert_eq!(human_answer(&r), PENDING_TEXT);
+        assert_eq!(verdict_label("PENDING"), "Ожидает ответа");
+        assert_eq!(retry_text(&r).as_deref(), Some("шалом"));
+        assert!(!is_archive_row(&r), "pending не архив");
+        assert!(!is_archived_at(0, &r, 1, KEEP_LAST_DEFAULT), "pending виден даже при старом месте");
+        // host может прислать только verdict PENDING без флага
+        let r2 = row("шалом", "", "PENDING", "2026-12-15T20:50:00");
+        assert!(r2.is_pending());
+        assert_eq!(human_answer(&r2), PENDING_TEXT);
+        assert_eq!(retry_text(&r2).as_deref(), Some("шалом"));
+        assert!(!is_archive_row(&r2));
+        // даже старый/legacy pending не прячем
+        let mut old_p = row("шалом", "остановлен: застой", "PENDING", "2026-11-08T10:00:00");
+        old_p.pending = true;
+        assert!(!is_archive_row(&old_p));
+        // «Детали» показывают PENDING-статус, а не ошибку
+        assert!(details_text(&r).contains("Ожидает ответа (PENDING)"));
+    }
+
+    #[test]
+    fn last_n_rows_stay_visible_and_older_go_to_archive() {
+        let rows: Vec<ChatRow> = (0..60)
+            .map(|i| row(&format!("вопрос {i}"), "ответ", "PASS", "2026-12-15T20:00:00"))
+            .collect();
+        assert_eq!(KEEP_LAST_DEFAULT, 50);
+        assert_eq!(archive_count(&rows, KEEP_LAST_DEFAULT), 10);
+        for i in 0..10 {
+            assert!(is_archived_at(i, &rows[i], rows.len(), KEEP_LAST_DEFAULT), "старое {i} в архиве");
+        }
+        for i in 10..60 {
+            assert!(!is_archived_at(i, &rows[i], rows.len(), KEEP_LAST_DEFAULT), "последние видны: {i}");
+        }
+        // последние N всегда в ленте, даже если всего строк меньше лимита
+        assert_eq!(archive_count(&rows[..50], KEEP_LAST_DEFAULT), 0);
+        // pending не архивируется даже на старой позиции
+        let mut with_pending = rows.clone();
+        with_pending[0].verdict = "PENDING".to_string();
+        with_pending[0].pending = true;
+        with_pending[0].answer = String::new();
+        assert!(!is_archived_at(0, &with_pending[0], with_pending.len(), KEEP_LAST_DEFAULT));
+        // legacy по-прежнему в архиве (BUG-005)
+        let legacy = row("test", "остановлен: застой: 3 результата подряд", "FAIL", "2026-12-15T20:00:00");
+        assert!(is_archive_row(&legacy));
+        let mut mixed = rows.clone();
+        mixed[59] = legacy;
+        assert!(is_archived_at(59, &mixed[59], mixed.len(), KEEP_LAST_DEFAULT));
     }
 
 }

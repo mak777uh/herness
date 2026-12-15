@@ -114,6 +114,13 @@ pub struct HerenessApp {
     room_checked_at: Option<String>,
     /// D-68: показывать архив (старые/тестовые записи) в ленте/истории; по умолчанию скрыт.
     show_archive: bool,
+    /// D-91: последние N сообщений всегда видимы; более старые — в «Архив».
+    history_keep_last: usize,
+    /// D-91: фокус был true — при возврате в окно перечитываем историю (pending/финал).
+    prev_focus_true: bool,
+    /// D-91: опрос mtime истории, чтобы pending/финал от host появлялись без рестарта.
+    history_mtime: Option<std::time::SystemTime>,
+    history_last_poll: Instant,
     /// D-67: одна авто-перепроверка готовности при transient-ошибке.
     auto_recheck_done: bool,
     /// D-67: warm prestart уже запускался при готовой комнате.
@@ -289,7 +296,11 @@ impl HerenessApp {
             room: readiness_cache.as_ref().map(herness_ui::room::cache_to_check),
             room_checking: readiness_cache.is_none(),
             room_checked_at: readiness_cache.as_ref().map(|c| c.checked_at.clone()),
-            show_archive: std::env::var("HERNESS_UI_SHOW_ARCHIVE").ok().as_deref() == Some("1"),
+    show_archive: std::env::var("HERNESS_UI_SHOW_ARCHIVE").ok().as_deref() == Some("1"),
+    history_keep_last: human::keep_last_from_env(),
+    prev_focus_true: false,
+    history_mtime: None,
+    history_last_poll: Instant::now(),
             auto_recheck_done: false,
             warm_prestart_started: false,
             pending_logged: false,
@@ -465,7 +476,47 @@ impl HerenessApp {
             cell.last_error = None;
             cell.notice = None;
         }
+        self.history_mtime = std::fs::metadata(&path)
+            .and_then(|m| m.modified())
+            .ok();
         self.request_focus = true;
+    }
+
+    /// D-91/BUG-018: перечитать историю с диска, не сбрасывая notice/последнюю ошибку.
+    /// Вызывается при возврате фокуса и после завершения прогона, чтобы pending/финал
+    /// от host были видны без перезапуска окна.
+    fn refresh_active_history(&mut self) {
+        let cell_id = self.cell_id();
+        let path = self.store.session_path(&self.data_dir, &self.root, &cell_id);
+        let disk = cells::read_rows(&path);
+        self.history_mtime = std::fs::metadata(&path)
+            .and_then(|m| m.modified())
+            .ok();
+        if let Some(cell) = self.cells.get_mut(self.selected) {
+            cell.chat_path = path;
+            if !disk.is_empty() || cell.rows.is_empty() {
+                cell.rows = disk;
+            }
+        }
+    }
+
+    /// D-91: раз в ~1.5 с проверяем mtime истории; если host дописал pending или заменил
+    /// его финалом (например, окно открыли заново во время старого прогона) — перечитываем.
+    fn maybe_poll_history(&mut self) {
+        if self.running_cell.is_some() {
+            return;
+        }
+        if self.history_last_poll.elapsed() < Duration::from_millis(1500) {
+            return;
+        }
+        self.history_last_poll = Instant::now();
+        let cell_id = self.cell_id();
+        let path = self.store.session_path(&self.data_dir, &self.root, &cell_id);
+        let mtime = std::fs::metadata(&path).and_then(|m| m.modified()).ok();
+        if mtime.is_none() || mtime == self.history_mtime {
+            return;
+        }
+        self.refresh_active_history();
     }
 
     fn switch_session(&mut self, session_id: &str) {
@@ -1342,7 +1393,14 @@ impl HerenessApp {
                                 });
                                 if active_for_cell {
                                     cell.chat_path = chat_path.clone();
-                                    cell.rows.push(outcome.row.clone());
+                                    // D-91: host — источник истины: pending-строка заменена
+                                    // финальной; перечитываем историю и не плодим дубли.
+                                    let disk_rows = cells::read_rows(&chat_path);
+                                    if disk_rows.is_empty() {
+                                        cell.rows.push(outcome.row.clone());
+                                    } else {
+                                        cell.rows = cells::merge_final_row(disk_rows, &outcome.row);
+                                    }
                                 }
                             }
                             if active_for_cell {
@@ -1382,6 +1440,19 @@ impl HerenessApp {
                         }
                         Err(err) => {
                             herness_ui::log_line(&format!("gui: прогон не выполнен: {err}"));
+                            if active_for_cell {
+                                // D-91: после ошибки host уже мог заменить pending финальным
+                                // рядом; подхватываем его, но in-memory ряд не теряем.
+                                let disk_rows = cells::read_rows(&chat_path);
+                                if !disk_rows.is_empty() {
+                                    if let Some(cell) =
+                                        self.cells.iter_mut().find(|c| c.id == cell_id)
+                                    {
+                                        cell.chat_path = chat_path.clone();
+                                        cell.rows = disk_rows;
+                                    }
+                                }
+                            }
                             if let Some(cell) = self.cells.iter_mut().find(|c| c.id == cell_id) {
                                 cell.running = false;
                                 cell.last_error = Some(err.clone());
@@ -1530,21 +1601,35 @@ impl HerenessApp {
     }
 
     /// BUG-010/task-51: при переходе фокуса true→false сворачиваем окно; guard — нативный
-    /// файловый диалог/plus-меню; старт/None и уже свёрнутое окно не трогаем.
+    /// файловый диалог/plus-меню и активный прогон/pending (BUG-017/D-90); старт/None и уже
+    /// свёрнутое окно не трогаем.
     fn auto_minimize_step(&mut self, ctx: &egui::Context) {
-        let (focused, minimized) = ctx.input(|i| {
-            let vp = i.viewport();
-            (vp.focused, vp.minimized.unwrap_or(false))
-        });
-        // Своё попап-меню в окне тоже guard (как просил lead: не сворачивать при своих попапах).
-        self.auto_minimize
-            .set_guard(self.native_dialog_open || self.plus_menu_open);
-        if self.auto_minimize.observe(focused, minimized)
-            == herness_ui::focus::FocusAction::Minimize
+    let (focused, minimized) = ctx.input(|i| {
+        let vp = i.viewport();
+        (vp.focused, vp.minimized.unwrap_or(false))
+    });
+    let focus_became_true = focused == Some(true) && !self.prev_focus_true;
+    self.prev_focus_true = focused == Some(true);
+    // Своё попап-меню и идущий прогон/pending — тоже guard: не сворачивать, пока агенту
+    // есть что показать (иначе завершение/ошибка не видны до восстановления окна).
+    self.auto_minimize.set_guard(herness_ui::focus::auto_minimize_guard(
+        self.native_dialog_open,
+        self.plus_menu_open,
+        self.running_cell.is_some(),
+    ));
+    if self.auto_minimize.observe(focused, minimized)
+        == herness_ui::focus::FocusAction::Minimize
         {
-            herness_ui::log_line("gui: авто-сворачивание при потере фокуса (task-51/BUG-010)");
-            ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
-        }
+        herness_ui::log_line("gui: авто-сворачивание при потере фокуса (task-51/BUG-010)");
+        ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
+    }
+    if focus_became_true && self.running_cell.is_none() {
+        // D-91: вернулись в окно — подхватить pending/финал, записанные host'ом.
+        self.refresh_active_history();
+    }
+    if self.running_cell.is_none() {
+        self.maybe_poll_history();
+    }
     }
 
     /// Скриншот окна силами egui (только пиксели приложения; не зависит от того, что на экране).
@@ -2929,21 +3014,24 @@ impl eframe::App for HerenessApp {
                 })
                 .collect()
         };
+        let keep_last_side = self.history_keep_last;
         let history_snapshot: Vec<(String, String, f64, Option<String>, Vec<String>, bool)> = self
             .cells
             .get(self.selected)
             .map(|c| {
+                let total = c.rows.len();
                 c.rows
                     .iter()
+                    .enumerate()
                     .rev()
-                    .map(|r| {
+                    .map(|(i, r)| {
                         (
                             r.task.clone(),
                             r.verdict.clone(),
                             r.seconds,
                             r.display.clone(),
                             r.files.clone(),
-                            human::is_archive_row(r),
+                            human::is_archived_at(i, r, total, keep_last_side),
                         )
                     })
                     .collect()
@@ -3856,7 +3944,7 @@ impl HerenessApp {
         let archive_count = self
             .cells
             .get(selected)
-            .map(|c| c.rows.iter().filter(|r| human::is_archive_row(r)).count())
+            .map(|c| human::archive_count(&c.rows, self.history_keep_last))
             .unwrap_or(0);
         if archive_count > 0 {
             let mut toggle_archive = false;
@@ -3884,6 +3972,7 @@ impl HerenessApp {
             }
         }
         let show_archive = self.show_archive;
+        let history_keep_last = self.history_keep_last;
         // D-67: pending/live-карточка рендерится ВНУТРИ ленты (внизу, у stick_to_bottom), иначе
         // ScrollArea на всю высоту прячет её за пределами чата (проверено скриншотом).
         let running_here = self.running_cell.as_deref() == Some(self.cell_id().as_str());
@@ -3917,6 +4006,7 @@ impl HerenessApp {
                     selected,
                     md_cache,
                     show_archive,
+                    history_keep_last,
                     live_for_feed.as_ref(),
                     elapsed_s,
                     reduce_motion,
@@ -4307,6 +4397,7 @@ fn render_chat_feed(
     selected: usize,
     md_cache: &mut CommonMarkCache,
     show_archive: bool,
+    keep_last: usize,
     live: Option<&stream::LiveRun>,
     elapsed_s: Option<f64>,
     reduce_motion: bool,
@@ -4318,7 +4409,7 @@ fn render_chat_feed(
     // D-81/task-56: та же центрированная колонка, что у композера (max 760, поля ≥24).
     let feed_col = herness_ui::composer::feed_column(ui.available_width());
     let max_w = feed_col.width;
-    let archive_count = cell.rows.iter().filter(|r| human::is_archive_row(r)).count();
+    let archive_count = human::archive_count(&cell.rows, keep_last);
     let visible_count = if show_archive {
         cell.rows.len()
     } else {
@@ -4362,12 +4453,14 @@ fn render_chat_feed(
         ui.add_space(20.0);
     }
 
-    for row in &cell.rows {
-        if human::is_archive_row(row) && !show_archive {
+    let total_rows = cell.rows.len();
+    for (index, row) in cell.rows.iter().enumerate() {
+        let archived = human::is_archived_at(index, row, total_rows, keep_last);
+        if archived && !show_archive {
             continue;
         }
         user_bubble(ui, row, max_w);
-        if assistant_bubble(ui, row, md_cache, max_w) {
+        if assistant_bubble(ui, row, md_cache, max_w, archived) {
             retry_task = human::retry_text(row);
         }
         ui.add_space(10.0);
@@ -4924,10 +5017,11 @@ fn assistant_bubble(
     row: &ChatRow,
     md_cache: &mut CommonMarkCache,
     max_w: f32,
+    archived: bool,
 ) -> bool {
     // D-68: в основном пузыре — только человеческий текст; verdict/raw/диагностика — в «Деталях».
     let human_text = human::human_answer(row);
-    let archived = human::is_archive_row(row);
+    let pending = row.is_pending();
     // BUG-014: у неуспешного/пустого/UNKNOWN ряда — «Повторить» (кроме архива).
     let retry_available = !archived && human::retry_text(row).is_some();
     let mut retry_clicked = false;
@@ -4971,11 +5065,19 @@ fn assistant_bubble(
                 });
             }
             ui.horizontal_wrapped(|ui| {
-                ui.label(
-                    RichText::new(format!("{:.1} с", row.seconds))
-                        .color(DIM)
-                        .size(10.5),
-                );
+                if pending {
+                    ui.label(
+                        RichText::new("Ожидает ответа")
+                            .color(WARN)
+                            .size(10.5),
+                    );
+                } else {
+                    ui.label(
+                        RichText::new(format!("{:.1} с", row.seconds))
+                            .color(DIM)
+                            .size(10.5),
+                    );
+                }
                 if archived {
                     ui.label(
                         RichText::new("архив · старый прогон")

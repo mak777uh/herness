@@ -183,6 +183,8 @@ fn main() {
                 user_message: None,
                 diagnostic: None,
                 actions: Vec::new(),
+                pending: false,
+                id: None,
             })
             .collect();
         let started = std::time::Instant::now();

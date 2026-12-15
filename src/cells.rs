@@ -50,6 +50,23 @@ pub struct ChatRow {
         deserialize_with = "lenient_actions"
     )]
     pub actions: Vec<ActionEntry>,
+    /// D-91/BUG-018: host сохранил сообщение пользователя, но ответа ещё нет (PENDING).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub pending: bool,
+    /// D-91: id pending/финального ряда от host (имя intake); для сопоставления при замене.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
+}
+
+fn is_false(value: &bool) -> bool {
+    !*value
+}
+
+impl ChatRow {
+    /// D-91: pending-строка — либо явный флаг host, либо verdict PENDING (терпимо к обоим).
+    pub fn is_pending(&self) -> bool {
+        self.pending || self.verdict.trim().eq_ignore_ascii_case("PENDING")
+    }
 }
 
 /// D-81: терпимый разбор `actions` из истории — только валидные ActionEntry; остальное
@@ -97,6 +114,30 @@ pub fn append_row(path: &Path, row: &ChatRow) -> Result<(), String> {
         .open(path)
         .map_err(|e| format!("не записать {}: {e}", path.display()))?;
     writeln!(file, "{line}").map_err(|e| format!("запись {}: {e}", path.display()))
+}
+
+/// D-91: финальный ряд уже есть в истории (совпадает задача/вердикт/ответ/время).
+/// Нужен, чтобы после завершения не показать дубль, если host уже заменил pending финалом.
+pub fn row_matches_final(a: &ChatRow, b: &ChatRow) -> bool {
+    a.task == b.task
+        && a.verdict.eq_ignore_ascii_case(&b.verdict)
+        && a.answer == b.answer
+        && a.at == b.at
+        && a.user_message == b.user_message
+}
+
+/// D-91: применить финальный ряд поверх прочитанной истории: убрать pending-дубли этой
+/// задачи/id и не добавлять финальный ряд второй раз. Остальные строки не теряются.
+pub fn merge_final_row(mut rows: Vec<ChatRow>, final_row: &ChatRow) -> Vec<ChatRow> {
+    rows.retain(|r| {
+        !(r.is_pending()
+            && (r.task == final_row.task
+                || (r.id.is_some() && r.id == final_row.id)))
+    });
+    if !rows.iter().any(|r| row_matches_final(r, final_row)) {
+        rows.push(final_row.clone());
+    }
+    rows
 }
 
 fn one() -> u32 {
@@ -1063,6 +1104,8 @@ mod tests {
             user_message: None,
             diagnostic: None,
             actions: Vec::new(),
+            pending: false,
+            id: None,
         };
         append_row(&path, &row).expect("append");
         let mut file = fs::OpenOptions::new().append(true).open(&path).unwrap();
@@ -1331,6 +1374,72 @@ mod tests {
         assert!(!off.agent_can_set_continuous_rounds());
         let on: Settings = serde_json::from_str(r#"{"agent_can_set_rounds":true}"#).unwrap();
         assert!(on.agent_can_set_continuous_rounds());
+    }
+
+    #[test]
+    fn pending_history_row_roundtrips_and_final_replacement_removes_it() {
+        let dir = temp_dir("pending-history");
+        let path = dir.join("history.jsonl");
+        let pending = ChatRow {
+            task: "шалом".to_string(),
+            display: Some("шалом".to_string()),
+            files: Vec::new(),
+            answer: String::new(),
+            verdict: "PENDING".to_string(),
+            seconds: 0.0,
+            at: "2026-12-15T20:50:00".to_string(),
+            user_message: None,
+            diagnostic: None,
+            actions: Vec::new(),
+            pending: true,
+            id: Some("T-20261215T173846-aa9b010f".to_string()),
+        };
+        fs::write(
+            &path,
+            r#"{"task":"шалом","display":"шалом","answer":"","verdict":"PENDING","pending":true,"id":"T-20261215T173846-aa9b010f","at":"2026-12-15T20:50:00"}"#,
+        )
+        .unwrap();
+        let rows = read_rows(&path);
+        assert_eq!(rows.len(), 1);
+        assert!(rows[0].is_pending());
+        assert_eq!(rows[0].id.as_deref(), Some("T-20261215T173846-aa9b010f"));
+        assert_eq!(rows[0].verdict, "PENDING");
+
+        // host атомарно заменяет pending финальным рядом
+        let mut final_row = pending.clone();
+        final_row.answer = "Привет! Чем помочь?".to_string();
+        final_row.verdict = "PASS".to_string();
+        final_row.seconds = 4.2;
+        final_row.pending = false;
+        final_row.user_message = Some("Привет! Чем помочь?".to_string());
+        append_row(&path, &final_row).expect("append final");
+        let merged = merge_final_row(read_rows(&path), &final_row);
+        assert_eq!(merged.len(), 1, "pending заменён финалом без дубля");
+        assert_eq!(merged[0].verdict, "PASS");
+        assert!(!merged[0].is_pending());
+        assert_eq!(merged[0].answer, "Привет! Чем помочь?");
+        // повторный merge не добавляет дубль финала
+        let again = merge_final_row(merged, &final_row);
+        assert_eq!(again.len(), 1);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn pending_row_with_legacy_answer_is_still_pending() {
+        let r = ChatRow {
+            task: "старое".to_string(),
+            verdict: "PENDING".to_string(),
+            pending: true,
+            answer: "остановлен: застой".to_string(),
+            ..Default::default()
+        };
+        assert!(r.is_pending());
+        let bare = ChatRow {
+            task: "pending без флага".to_string(),
+            verdict: "PENDING".to_string(),
+            ..Default::default()
+        };
+        assert!(bare.is_pending());
     }
 
 }
