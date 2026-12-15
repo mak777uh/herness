@@ -1,0 +1,13 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {"kind": "command", "ref": "python tests/test_contracts.py", "rc": 0},
+    {"kind": "command", "ref": "python bin/task_protocol.py validate lab/tasks/board.json", "rc": 0},
+    {"kind": "file", "ref": "core/task_protocol.py", "sha256": "64c0d03e1b38344dbf90a96b78754d43ef54cfda48d398195a8517feb29e0279"},
+    {"kind": "file", "ref": "bin/task_protocol.py", "sha256": "85e4861d811e560ecea53650c59af64dd9d7aaac208a5f5294589f52022f17c4"},
+    {"kind": "file", "ref": "docs/TASK-PROTOCOL.md", "sha256": "8f3d23a133874a884f424b10d494bc8da4cb0a0cbb003cba9cf3fee0ce38fafd"},
+    {"kind": "file", "ref": "tests/test_contracts.py", "sha256": "b6acfd7ed59108b2a933c344c782d057c04ede65fc08154a3f67e2955816850a"},
+    {"kind": "ci", "ref": "gates 49640616798 (bc18180) success", "rc": 0}
+  ],
+  "limitations": "Контракт проверяет структуру/отчётность, а не истинность acceptance или evidence; auto-run команд и хеширование файлов не реализованы; независимый ревьюер/owner-gate не реализованы; активная 87-пунктовая lab-очередь не мигрирована (T-102); stuck-guard/questions/worklist — T-103; PASS не гарантирует истину; см. docs/TASK-PROTOCOL.md §5."
+}
