@@ -527,10 +527,22 @@ def actions_from_journal(journal: Path) -> list[dict]:
 
 
 def run_task(task: str, timeout: int = 420, enqueued_at: float | None = None,
-             reasoning_effort: str = "") -> dict:
+             reasoning_effort: str = "", trace_id: str = "") -> dict:
     """Задача в очередь, прогон в комнате, ответ обратно."""
     if enqueued_at is None:
         enqueued_at = time.time()
+    trace_id = trace_id or uuid.uuid4().hex
+
+    def _emit(event: str, msg: str, outcome: str = "ok", duration_ms: float | None = None,
+              error_code: str | None = None, run_id: str | None = None) -> None:
+        try:
+            from bin import herness_logs as _logs  # noqa: PLC0415
+            _logs.emit(component="room", kind="run", event=event, msg=msg, trace_id=trace_id,
+                       run_id=run_id, cell_id=os.environ.get("HERNESS_CELL", "herness"),
+                       duration_ms=duration_ms, outcome=outcome, error_code=error_code,
+                       boundary="local", start_indexer=False)
+        except Exception:  # noqa: BLE001
+            pass
     INTAKE.mkdir(parents=True, exist_ok=True)
     DONE.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%dT%H%M%S")
@@ -557,8 +569,14 @@ def run_task(task: str, timeout: int = 420, enqueued_at: float | None = None,
     started = time.time()
     child_env = os.environ.copy()
     child_env["HERNESS_ENQUEUED_AT"] = str(enqueued_at)
+    child_env["HERNESS_TRACE_ID"] = trace_id
+    child_env["HERNESS_RUN_ID"] = name
+    child_env["HERNESS_CELL"] = os.environ.get("HERNESS_CELL", "herness")
     if reasoning_effort:
         child_env["HS_REASONING_EFFORT"] = reasoning_effort
+    _emit("ui.ask.queued", "ask queued", run_id=name)
+    _emit("worker.job.start", "worker started", run_id=name)
+    _emit("room.run.start", "room run start", run_id=name)
     proc = subprocess.run(
         ["pwsh", "-NoProfile", "-File", str(ROOT / "core-rs" / "accept-run.ps1"),
          "-Mode", "loop-bridge", "-Kernel", "vmlinuz-own-hardened2", "-Net",
@@ -566,6 +584,9 @@ def run_task(task: str, timeout: int = 420, enqueued_at: float | None = None,
         capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=str(ROOT),
         env=child_env,
     )
+    _emit("room.run.end", "room run end",
+          outcome="ok" if proc.returncode == 0 else "error",
+          duration_ms=float((time.time() - started) * 1000), run_id=name)
     verdict = "UNKNOWN"
     answer = ""
     for line in (proc.stdout or "").splitlines():
@@ -578,6 +599,8 @@ def run_task(task: str, timeout: int = 420, enqueued_at: float | None = None,
         verdict = "FAIL"
     elif verdict == "UNKNOWN" and proc.returncode == 0:
         verdict = "PASS"
+    _emit("ui.ask.finish", "ask finish", outcome="ok" if verdict == "PASS" else "error",
+          duration_ms=float((time.time() - enqueued_at) * 1000), run_id=name)
 
     # Ответ агента лежит в журнале событием run/end: accept-run печатает вердикт,
     # но не текст ответа. Читаем журнал, иначе в чате будет пусто при PASS.

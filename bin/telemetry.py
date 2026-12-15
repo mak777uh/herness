@@ -121,6 +121,7 @@ def main(argv: list[str] | None = None) -> int:
         "verdict": args.verdict or args.status,
         "model": usage["model"],
         "reasoning_effort": os.environ.get("HS_REASONING_EFFORT") or None,
+        "trace_id": os.environ.get("HERNESS_TRACE_ID") or None,
         "finished_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
     out = root / "runs" / "telemetry" / "ask.jsonl"

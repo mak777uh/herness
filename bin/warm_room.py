@@ -35,7 +35,9 @@ ERROR = RUNS / "warm-error.txt"
 DAEMON = Path(__file__).resolve()
 MARKER = "@@T37@@"
 PORT = int(os.environ.get("HERNESS_WARM_PORT", "8796"))
-IDLE_SEC = float(os.environ.get("HERNESS_WARM_IDLE_SEC", "600"))
+# D-96/task-82 speed next: не гасить тёплую комнату после 10 мин простоя, пока UI жив
+# (первый ask после паузы платил boot ~4.3 с). Настраивается env; 1 час по умолчанию.
+IDLE_SEC = float(os.environ.get("HERNESS_WARM_IDLE_SEC", "3600"))
 QEMU = r"C:\Program Files\qemu\qemu-system-x86_64.exe"
 BRIDGE_TOKEN_FILE = Path(r"C:\111\env\bridge-token.txt")
 BASE_TOOLS = ["search", "list", "read"]
@@ -303,6 +305,7 @@ class WarmRoom:
             "chat": bool(request.get("chat")), "tools": request.get("tools", []),
             "scope": request.get("scope", ""), "budget": request.get("budget", {}),
             "reasoning_effort": request.get("reasoning_effort", ""),
+            "trace_id": request.get("trace_id", ""),
         }
         try:
             with socket.create_connection(("127.0.0.1", self.ctrl_port), timeout=5) as conn:
@@ -473,9 +476,37 @@ def client_ask(criteria_path: Path, out_path: Path, seconds: float) -> int:
         "scope": criteria.get("scope", ""), "budget": budget,
         "reasoning_effort": str(criteria.get("reasoning_effort")
                                  or os.environ.get("HS_REASONING_EFFORT") or ""),
+        "trace_id": os.environ.get("HERNESS_TRACE_ID", ""),
         "timeout_sec": float(seconds or 420) + 30.0,
     }
+    ensure_started = time.time()
     ping = ensure_daemon()
+    ensure_ms = int((time.time() - ensure_started) * 1000)
+    try:
+        try:
+            from bin import herness_logs as _logs  # noqa: PLC0415
+        except Exception:  # noqa: BLE001
+            import herness_logs as _logs  # noqa: PLC0415
+        boot_ms = None
+        try:
+            boot_ms = _read_state().get("boot_ms")
+        except Exception:  # noqa: BLE001
+            pass
+        _logs.emit(component="warm", kind="warm", event="warm.ensure", msg="warm ensure",
+                   boundary="host->qemu", outcome="ok" if ping else "error",
+                   error_code=None if ping else "WARM_BOOT_TIMEOUT",
+                   duration_ms=float(ensure_ms), trace_id=os.environ.get("HERNESS_TRACE_ID") or None,
+                   run_id=os.environ.get("HERNESS_RUN_ID") or None,
+                   attrs={"boot_ms": boot_ms} if isinstance(boot_ms, (int, float)) else {},
+                   start_indexer=False)
+        if ping and isinstance(boot_ms, (int, float)) and ensure_ms >= 1500:
+            _logs.emit(component="warm", kind="warm", event="warm.boot", msg="warm boot",
+                       boundary="host->qemu", duration_ms=float(boot_ms),
+                       trace_id=os.environ.get("HERNESS_TRACE_ID") or None,
+                       run_id=os.environ.get("HERNESS_RUN_ID") or None,
+                       attrs={"boot_ms": boot_ms}, start_indexer=False)
+    except Exception:  # noqa: BLE001
+        pass
     if not ping:
         error = ""
         try:

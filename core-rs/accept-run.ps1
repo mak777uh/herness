@@ -45,6 +45,26 @@ $streamScript = Join-Path $root "bin\stream_base.py"
 $telemetryScript = Join-Path $root "bin\telemetry.py"
 $streamId = [IO.Path]::GetFileNameWithoutExtension($Criteria)
 $journalPath = Join-Path $runs "journal.bin"
+$traceId = if ($env:HERNESS_TRACE_ID) { $env:HERNESS_TRACE_ID } else { [guid]::NewGuid().ToString("N") }
+$env:HERNESS_TRACE_ID = $traceId
+$env:HERNESS_RUN_ID = $streamId
+if (-not $env:HERNESS_CELL) { $env:HERNESS_CELL = "herness" }
+$env:HERNESS_LOG_BOUNDARY = "worker->host"
+$logsScript = Join-Path $root "bin\herness_logs.py"
+function Write-HernessEvent([string]$Event, [string]$Msg, [string]$Outcome = "ok",
+    [string]$ErrorCode = "", [double]$Duration = -1, [string]$Kind = "run") {
+    try {
+        $eventArgs = @("--component", "host", "--kind", $Kind, "--event", $Event,
+            "--msg", $Msg, "--trace", $env:HERNESS_TRACE_ID, "--run", $streamId,
+            "--cell", $env:HERNESS_CELL, "--outcome", $Outcome)
+        if ($ErrorCode) { $eventArgs += @("--error-code", $ErrorCode) }
+        if ($Duration -ge 0) { $eventArgs += @("--duration-ms", [string]$Duration) }
+        $emitOut = & python $logsScript emit @eventArgs 2>&1
+        if ($LASTEXITCODE -ne 0) {
+            Add-Content -Path (Join-Path $runs "accept-debug.log") -Value ("event emit failed: $Event rc=$LASTEXITCODE :: " + ($emitOut -join " ") + " ARGS: " + ($eventArgs -join " ")) -ErrorAction SilentlyContinue
+        }
+    } catch { }
+}
 $firstFeedbackMs = -1
 if ($Mode -eq "loop-bridge") {
     & python $streamScript start --id $streamId | Out-Null
@@ -64,18 +84,51 @@ if (-not $Image -and (Test-Path $room)) {
 }
 if (-not $Image) { Write-Host "итог: FAIL (нет lab/room.json и не задан -Image)"; exit 3 }
 if ((Test-Path $room) -and $Mode -ne "none") {
+    $preflightSw = [System.Diagnostics.Stopwatch]::StartNew()
+    # D-96 speed next: не гонять build_room --check на каждом ask, если входы манифеста
+    # (acc.img/README/docs/room.json) не новее успешной проверки. Любое изменение входа
+    # или HERNESS_ROOM_CHECK_FORCE=1 — проверка снова; неуспех штамп снимает.
+    $roomStamp = Join-Path $runs "room-check.ok"
+    $needRoomCheck = $true
+    if ((Test-Path $roomStamp) -and (-not $env:HERNESS_ROOM_CHECK_FORCE)) {
+        $stampUtc = (Get-Item $roomStamp).LastWriteTimeUtc
+        $inputs = @()
+        foreach ($candidate in @((Join-Path $root "core-rs\acc.img"), (Join-Path $root "README.md"),
+                (Join-Path $root "lab\room.json"), (Join-Path $root "docs"))) {
+            if (Test-Path $candidate) {
+                $item = Get-Item $candidate
+                if ($item.PSIsContainer) {
+                    $inputs += Get-ChildItem $candidate -Recurse -File -ErrorAction SilentlyContinue
+                } else {
+                    $inputs += $item
+                }
+            }
+        }
+        $newest = ($inputs | Measure-Object LastWriteTimeUtc -Maximum).Maximum
+        if ($newest -and $stampUtc -gt $newest) { $needRoomCheck = $false }
+    }
     # BUG-015: WSL loop-mount иногда транзиентно падает под параллельной сборкой/деплоем;
     # повторяем проверку образа (2 попытки), но не скрываем настоящий дрейф: обе неудачи — FAIL.
-    $roomCode = 1
-    for ($roomTry = 1; $roomTry -le 2; $roomTry++) {
-        Push-Location $root
-        python bin\build_room.py --check | Out-Null
-        $roomCode = $LASTEXITCODE
-        Pop-Location
-        if ($roomCode -eq 0) { break }
-        if ($roomTry -lt 2) { Start-Sleep -Seconds 2 }
+    $roomCode = 0
+    if ($needRoomCheck) {
+        $roomCode = 1
+        for ($roomTry = 1; $roomTry -le 2; $roomTry++) {
+            Push-Location $root
+            python bin\build_room.py --check | Out-Null
+            $roomCode = $LASTEXITCODE
+            Pop-Location
+            if ($roomCode -eq 0) { break }
+            if ($roomTry -lt 2) { Start-Sleep -Seconds 2 }
+        }
+        if ($roomCode -eq 0) {
+            Set-Content -Path $roomStamp -Value (Get-Date).ToUniversalTime().ToString("o") -Encoding ascii
+        } else {
+            Remove-Item $roomStamp -Force -ErrorAction SilentlyContinue
+        }
     }
+    $preflightSw.Stop()
     if ($roomCode -ne 0) {
+        Write-HernessEvent "accept.preflight" "preflight check" "error" "ROOM_MANIFEST_MISMATCH" ([double]$preflightSw.ElapsedMilliseconds)
         Write-Host "итог: FAIL (комната не совпадает с манифестом — прогон не начат)"
         Push-Location $root
         python bin\build_room.py --check | Select-Object -Last 6
@@ -84,6 +137,7 @@ if ((Test-Path $room) -and $Mode -ne "none") {
         & python (Join-Path $root "bin\user_message.py") --verdict "FAIL" --criteria $criteriaPath | Out-Null
         exit 3
     }
+    Write-HernessEvent "accept.preflight" "preflight check" "ok" "" ([double]$preflightSw.ElapsedMilliseconds)
 }
 
 $env:HS_MODE = $Mode
@@ -178,12 +232,15 @@ if ($Mode -eq "loop-bridge" -and $Net -and -not $env:HS_COLD -and -not $HostRun 
         & python $streamScript done --verdict $verdict --seconds $elapsed --journal $journalPath --first-feedback-ms $firstFeedbackMs | Out-Null
         $wallMs = [int]((Get-Date) - $acceptStarted).TotalMilliseconds
         & python $telemetryScript --root $root --run $streamId --cell "herness" --status $verdict --verdict $verdict --wall-ms $wallMs --warm-ask-ms $warmAskMs --first-feedback-ms $firstFeedbackMs | Out-Null
+        $runOutcome = if ($verdict -eq "PASS") { "ok" } else { "error" }
+        Write-HernessEvent "accept.run.end" "run finished" $runOutcome "" ([double]$wallMs)
         exit $acceptCode
     } elseif ($warmCode -eq 11) {
         & python (Join-Path $root "bin\user_message.py") --verdict "UNKNOWN" --criteria $criteriaAbs | Out-Null
         & python $streamScript done --verdict "UNKNOWN" --seconds ([math]::Round(((Get-Date) - $acceptStarted).TotalSeconds, 1)) --first-feedback-ms $firstFeedbackMs | Out-Null
         $wallMs = [int]((Get-Date) - $acceptStarted).TotalMilliseconds
         & python $telemetryScript --root $root --run $streamId --cell "herness" --status "UNKNOWN" --verdict "UNKNOWN" --wall-ms $wallMs --warm-ask-ms $warmAskMs --first-feedback-ms $firstFeedbackMs | Out-Null
+        Write-HernessEvent "accept.run.end" "run finished" "unknown" "RUN_UNKNOWN" ([double]$wallMs)
         Write-Host "итог: UNKNOWN (тёплая комната: задача отправлена, ответа нет — ретрай запрещён)" -ForegroundColor Yellow
         exit 6
     }
@@ -302,8 +359,7 @@ if ($Mode -eq "loop-bridge") {
 & python $streamScript done --verdict $verdict --seconds $elapsed --journal $journal --first-feedback-ms $firstFeedbackMs | Out-Null
 $wallMs = [int]((Get-Date) - $acceptStarted).TotalMilliseconds
 & python $telemetryScript --root $root --run $streamId --cell "herness" --status $verdict --verdict $verdict --wall-ms $wallMs --first-feedback-ms $firstFeedbackMs | Out-Null
+$runOutcome = if ($verdict -eq "PASS") { "ok" } else { "error" }
+Write-HernessEvent "accept.run.end" "run finished" $runOutcome "" ([double]$wallMs)
 }
 exit $acceptCode
-
-
-
