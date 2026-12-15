@@ -172,6 +172,8 @@ pub struct HerenessApp {
     plus_btn_rect: Option<egui::Rect>,
     /// D-85: чип модели открыл меню — прокрутить к «Модель и усилие».
     plus_menu_focus_model: bool,
+    /// D-103: подтверждение архивирования/удаления выбранной subagent-ячейки.
+    cell_archive_confirm: Option<String>,
     focus_goal_input: bool,
     running_auto: bool,
     shot: Option<AutoShot>,
@@ -376,6 +378,7 @@ impl HerenessApp {
             plus_menu_open: std::env::var("HERNESS_UI_OPEN_MENU").ok().as_deref() == Some("1"),
             plus_menu_focus_model: std::env::var("HERNESS_UI_MENU_FOCUS_MODEL").ok().as_deref() == Some("1"),
             plus_btn_rect: None,
+            cell_archive_confirm: None,
             focus_goal_input: false,
             running_auto: false,
             shot,
@@ -387,6 +390,13 @@ impl HerenessApp {
             goal_input: String::new(),
             schedule_edit_id: None,
         };
+        if std::env::var("HERNESS_UI_CELL_DELETE_CONFIRM").ok().as_deref() == Some("1") {
+            if let Some(cell) = app.cells.get(app.selected) {
+                if cell.role == "subagent" {
+                    app.cell_archive_confirm = Some(cell.id.clone());
+                }
+            }
+        }
         // D-75: demo-текст в композере для скриншотов (без комнаты/без /ask).
         if let Ok(value) = std::env::var("HERNESS_UI_DEMO_INPUT") {
             let text = if value == "long" {
@@ -564,6 +574,121 @@ impl HerenessApp {
                 herness_ui::log_line(&format!("gui: новая сессия {}", session.id));
             }
             Err(err) => self.action_error = Some(format!("не создать сессию: {err}")),
+        }
+    }
+
+    /// D-103/task-90: архивировать и удалить выбранную локальную ячейку-сабагент.
+    fn archive_cell_by_id(&mut self, cell_id: &str) {
+        let running = self.running_cell.as_deref() == Some(cell_id)
+            || self
+                .cells
+                .iter()
+                .find(|c| c.id == cell_id)
+                .map(|c| c.status() == cells::CellStatus::Running)
+                .unwrap_or(false);
+        if running {
+            self.action_error =
+                Some("Ячейка выполняется — дождитесь завершения прогона, затем архивируйте.".into());
+            self.cell_archive_confirm = None;
+            return;
+        }
+        match self.store.archive_subagent(cell_id, "user", running) {
+            Ok(Some(info)) => {
+                self.cells.retain(|c| c.id != cell_id);
+                let main_index = self
+                    .cells
+                    .iter()
+                    .position(|c| c.id == cells::MAIN_CELL_ID)
+                    .unwrap_or(0);
+                self.selected = main_index.min(self.cells.len().saturating_sub(1));
+                self.request_focus = true;
+                self.history_mtime = None;
+                self.reload_active_session();
+                self.action_error = None;
+                self.notifications.push(format!(
+                    "Ячейка архивирована и удалена: {} файлов, {} байт. История в архиве: {}",
+                    info.files,
+                    info.bytes,
+                    info.path.display()
+                ));
+                herness_ui::log_line(&format!(
+                    "gui: ячейка {cell_id} архивирована и удалена ({} файлов, {} байт, сессий {}) → {}",
+                    info.files,
+                    info.bytes,
+                    info.sessions,
+                    info.path.display()
+                ));
+            }
+            Ok(None) => {
+                self.action_error =
+                    Some("Ячейка не найдена — возможно, уже архивирована.".to_string());
+            }
+            Err(err) => {
+                self.action_error = Some(format!("Не удалось архивировать ячейку: {err}"));
+                herness_ui::log_line(&format!("gui: архив ячейки {cell_id} не выполнен: {err}"));
+            }
+        }
+        self.cell_archive_confirm = None;
+    }
+
+    fn cell_archive_confirm_ui(&mut self, ctx: &egui::Context) {
+        let Some(id) = self.cell_archive_confirm.clone() else {
+            return;
+        };
+        let name = self
+            .cells
+            .iter()
+            .find(|c| c.id == id)
+            .map(|c| c.name.clone())
+            .unwrap_or_else(|| id.clone());
+        let mut open = true;
+        let mut confirm = false;
+        let mut close = false;
+        egui::Window::new("Удалить ячейку?")
+            .collapsible(false)
+            .resizable(false)
+            .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
+            .open(&mut open)
+            .show(ctx, |ui| {
+                ui.set_max_width(430.0);
+                ui.label(
+                    RichText::new(format!("Ячейка «{name}»"))
+                        .color(TEXT)
+                        .size(herness_ui::typography::px(16.0))
+                        .strong(),
+                );
+                ui.add_space(6.0);
+                ui.add(
+                    Label::new(
+                        RichText::new("Архивировать и удалить? История сохранится в архиве.")
+                            .color(TEXT)
+                            .size(herness_ui::typography::px(14.0)),
+                    )
+                    .wrap(),
+                );
+                ui.add_space(4.0);
+                ui.add(
+                    Label::new(
+                        RichText::new("Локальная вкладка-ячейка; root и история главной не затрагиваются.")
+                            .color(DIM)
+                            .size(herness_ui::typography::px(13.0)),
+                    )
+                    .wrap(),
+                );
+                ui.add_space(10.0);
+                ui.horizontal(|ui| {
+                    if primary_btn(ui, "Архивировать и удалить", true).clicked() {
+                        confirm = true;
+                    }
+                    if ui.button("Отмена").clicked() {
+                        close = true;
+                    }
+                });
+            });
+        if confirm {
+            self.archive_cell_by_id(&id);
+        } else if close || !open {
+            self.cell_archive_confirm = None;
         }
     }
 
@@ -3007,6 +3132,7 @@ impl eframe::App for HerenessApp {
             .collect();
         let mut switch_to: Option<usize> = None;
         let mut create_cell = false;
+        let mut delete_cell: Option<String> = None;
         let tabs_panel = egui::Panel::top("tabs")
             .frame(
                 Frame::new()
@@ -3050,6 +3176,28 @@ impl eframe::App for HerenessApp {
                         .clicked()
                     {
                         create = true;
+                    }
+                    if self
+                        .cells
+                        .get(self.selected)
+                        .map(|c| c.role == "subagent")
+                        .unwrap_or(false)
+                    {
+                        let selected_running = self
+                            .cells
+                            .get(self.selected)
+                            .map(|c| c.status() == cells::CellStatus::Running)
+                            .unwrap_or(false);
+                        let del = ui
+                            .add_enabled(!selected_running, egui::Button::new("Удалить"))
+                            .on_hover_text(if selected_running {
+                                "Ячейка выполняется — дождитесь завершения прогона"
+                            } else {
+                                "Архивировать и удалить локальную ячейку-сабагент (история сохранится в архиве)"
+                            });
+                        if del.clicked() {
+                            delete_cell = Some(self.cells[self.selected].id.clone());
+                        }
                     }
                     // статистика активной сессии + Continuous (D-85: датчики — в композере;
                     // D-77: скрыто на узком окне)
@@ -3099,6 +3247,9 @@ impl eframe::App for HerenessApp {
         }
         if create_cell {
             self.create_cell();
+        }
+        if let Some(id) = delete_cell {
+            self.cell_archive_confirm = Some(id);
         }
 
         // композер
@@ -3398,6 +3549,7 @@ impl eframe::App for HerenessApp {
                         self.chat_ui(ui);
                     });
             });
+        self.cell_archive_confirm_ui(&ctx);
     }
 }
 

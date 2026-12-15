@@ -7,7 +7,7 @@
 
 use crate::stream::ActionEntry;
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -940,6 +940,258 @@ impl Store {
         self.save()?;
         Ok(meta)
     }
+
+    /// D-103/task-90: архивировать и удалить локальную ячейку-сабагент.
+    ///
+    /// Только `role=subagent`, не `main`, не во время выполнения. Сначала копируются все
+    /// сессии/чаты в `data/archive/cells/<id>/<UTC>/files/`, пишутся `manifest.json` и
+    /// `archive/cells/index.jsonl`, проверяются размеры; затем меняется state (active→main),
+    /// и только после успешного сохранения удаляются исходники. При ошибке state/архива
+    /// исходники и state не меняются. Root/main history и intake не затрагиваются.
+    pub fn archive_subagent(
+        &mut self,
+        cell_id: &str,
+        reason: &str,
+        running: bool,
+    ) -> Result<Option<CellArchiveInfo>, String> {
+        let cell = self
+            .state
+            .cells
+            .iter()
+            .find(|c| c.id == cell_id)
+            .cloned();
+        let Some(cell) = cell else {
+            return Ok(None);
+        };
+        if cell.id == MAIN_CELL_ID || cell.role != "subagent" {
+            return Err("главную ячейку нельзя архивировать/удалять (только сабагента)".to_string());
+        }
+        if cell_id.is_empty()
+            || cell_id.contains('/')
+            || cell_id.contains('\\')
+            || cell_id.contains("..")
+        {
+            return Err("некорректный id ячейки".to_string());
+        }
+        if running {
+            return Err("ячейка выполняется — дождитесь завершения прогона".to_string());
+        }
+        let data_dir = self
+            .path
+            .parent()
+            .ok_or_else(|| "не найден каталог data".to_string())?
+            .to_path_buf();
+        let sessions: Vec<SessionMeta> = self
+            .state
+            .sessions
+            .iter()
+            .filter(|s| s.cell_id == cell_id)
+            .cloned()
+            .collect();
+        let active_session = self.state.active_sessions.get(cell_id).cloned();
+        let mut sources: BTreeMap<String, PathBuf> = BTreeMap::new();
+        let mut missing: Vec<String> = Vec::new();
+        for session in &sessions {
+            if session.file.is_empty() || session.file == ROOT_HISTORY_MARKER {
+                return Err("ячейка ссылается на root-историю — архивирование отменено".to_string());
+            }
+            let rel = session.file.replace('\\', "/");
+            if rel.starts_with('/') || rel.split('/').any(|p| p == "..") {
+                return Err("некорректный путь сессии — архивирование отменено".to_string());
+            }
+            collect_archive_file(&data_dir, &rel, &mut sources, &mut missing);
+        }
+        let default_rel = format!("chats/{cell_id}.jsonl");
+        collect_archive_file(&data_dir, &default_rel, &mut sources, &mut missing);
+        collect_archive_dir(
+            &data_dir,
+            &data_dir.join("sessions").join(cell_id),
+            &format!("sessions/{cell_id}"),
+            &mut sources,
+        );
+
+        let now = chrono::Utc::now();
+        let stamp = now.format("%Y%m%dT%H%M%SZ").to_string();
+        let mut archive_dir = data_dir
+            .join("archive")
+            .join("cells")
+            .join(cell_id)
+            .join(&stamp);
+        if archive_dir.exists() {
+            archive_dir = data_dir
+                .join("archive")
+                .join("cells")
+                .join(cell_id)
+                .join(format!("{stamp}-{}", crate::room::rand_hex(4)));
+        }
+        let archive_files = archive_dir.join("files");
+        if let Err(err) = fs::create_dir_all(&archive_files) {
+            return Err(format!("не создать архив: {err}"));
+        }
+        let cleanup_archive = |dir: &Path| {
+            let _ = fs::remove_dir_all(dir);
+        };
+        let mut file_rows = Vec::new();
+        let mut total_bytes: u64 = 0;
+        for (rel, src) in &sources {
+            let dst = archive_files.join(rel);
+            if let Some(parent) = dst.parent() {
+                if let Err(err) = fs::create_dir_all(parent) {
+                    cleanup_archive(&archive_dir);
+                    return Err(format!("не создать каталог архива: {err}"));
+                }
+            }
+            let bytes = match fs::copy(src, &dst) {
+                Ok(n) => n,
+                Err(err) => {
+                    cleanup_archive(&archive_dir);
+                    return Err(format!("не скопировать {}: {err}", src.display()));
+                }
+            };
+            let src_len = fs::metadata(src).map(|m| m.len()).unwrap_or(0);
+            let dst_len = fs::metadata(&dst).map(|m| m.len()).unwrap_or(0);
+            if dst_len != src_len || bytes != src_len {
+                cleanup_archive(&archive_dir);
+                return Err(format!("размер копии не совпал: {}", src.display()));
+            }
+            total_bytes += bytes;
+            file_rows.push(serde_json::json!({
+                "source": rel,
+                "archive": format!("files/{rel}"),
+                "bytes": bytes,
+            }));
+        }
+        let archived_at = now.to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
+        let manifest = serde_json::json!({
+            "schema": "herness.cell-archive.v1",
+            "cell": cell,
+            "sessions": sessions,
+            "active_session": active_session,
+            "files": file_rows,
+            "missing_files": missing,
+            "bytes": total_bytes,
+            "archived_at": archived_at,
+            "reason": reason,
+            "owner": "herness-ui",
+        });
+        let manifest_path = archive_dir.join("manifest.json");
+        if let Err(err) = fs::write(
+            &manifest_path,
+            serde_json::to_string_pretty(&manifest).unwrap_or_default() + "\n",
+        ) {
+            cleanup_archive(&archive_dir);
+            return Err(format!("не записать manifest: {err}"));
+        }
+        let index_dir = data_dir.join("archive").join("cells");
+        if let Err(err) = fs::create_dir_all(&index_dir) {
+            cleanup_archive(&archive_dir);
+            return Err(format!("не создать индекс архива: {err}"));
+        }
+        let index_line = serde_json::json!({
+            "schema": "herness.cell-archive.v1",
+            "cell_id": cell_id,
+            "archived_at": archived_at,
+            "path": format!("archive/cells/{cell_id}/{}", archive_dir.file_name().and_then(|n| n.to_str()).unwrap_or("")),
+            "sessions": sessions.len(),
+            "files": file_rows.len(),
+            "bytes": total_bytes,
+            "reason": reason,
+        });
+        if let Err(err) = fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(index_dir.join("index.jsonl"))
+            .and_then(|mut f| writeln!(f, "{}", serde_json::to_string(&index_line).unwrap_or_default()))
+        {
+            cleanup_archive(&archive_dir);
+            return Err(format!("не записать index.jsonl: {err}"));
+        }
+
+        // State меняем только после успешного архива; при ошибке save — откат.
+        let old_state = self.state.clone();
+        let mut next = old_state.clone();
+        next.cells.retain(|c| c.id != cell_id);
+        next.sessions.retain(|s| s.cell_id != cell_id);
+        next.active_sessions.remove(cell_id);
+        next.active_cell = MAIN_CELL_ID.to_string();
+        self.state = next;
+        if let Err(err) = self.save() {
+            self.state = old_state;
+            cleanup_archive(&archive_dir);
+            return Err(format!("не сохранить state: {err}"));
+        }
+        // Только теперь удаляем локальные исходники (никогда не root-историю).
+        for rel in sources.keys() {
+            let _ = fs::remove_file(data_dir.join(rel));
+        }
+        let sessions_dir = data_dir.join("sessions").join(cell_id);
+        if sessions_dir.exists() {
+            let _ = fs::remove_dir_all(&sessions_dir);
+        }
+        crate::log_line(&format!(
+            "cells: архивирована и удалена {} ({} файлов, {} байт, сессий {}) → {}",
+            cell_id,
+            file_rows.len(),
+            total_bytes,
+            sessions.len(),
+            archive_dir.display()
+        ));
+        Ok(Some(CellArchiveInfo {
+            path: archive_dir,
+            files: file_rows.len(),
+            bytes: total_bytes,
+            sessions: sessions.len(),
+        }))
+    }
+}
+
+/// D-103: результат архивирования ячейки (для UI/логов).
+#[derive(Clone, Debug)]
+pub struct CellArchiveInfo {
+    pub path: PathBuf,
+    pub files: usize,
+    pub bytes: u64,
+    pub sessions: usize,
+}
+
+fn collect_archive_file(
+    data_dir: &Path,
+    rel: &str,
+    sources: &mut BTreeMap<String, PathBuf>,
+    missing: &mut Vec<String>,
+) {
+    if rel.is_empty() || rel == ROOT_HISTORY_MARKER || rel.contains("..") || rel.starts_with('/') {
+        return;
+    }
+    let src = data_dir.join(rel);
+    if src.is_file() {
+        sources.entry(rel.to_string()).or_insert(src);
+    } else if !missing.iter().any(|m| m == rel) {
+        missing.push(rel.to_string());
+    }
+}
+
+fn collect_archive_dir(
+    data_dir: &Path,
+    dir: &Path,
+    rel_prefix: &str,
+    sources: &mut BTreeMap<String, PathBuf>,
+) {
+    let Ok(entries) = fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let name = entry.file_name().to_string_lossy().to_string();
+        let rel = format!("{rel_prefix}/{name}");
+        if path.is_dir() {
+            collect_archive_dir(data_dir, &path, &rel, sources);
+        } else if path.is_file() {
+            // rel уже относительно data_dir (sessions/<cell>/...).
+            let _ = data_dir;
+            sources.entry(rel).or_insert(path);
+        }
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -1480,6 +1732,82 @@ mod tests {
         // обычные строки читаются как раньше
         let normal: ChatRow = serde_json::from_str(r#"{"task":"x","answer":"y","verdict":"PASS","seconds":4.2,"at":"2026-12-15T20:00:00"}"#).unwrap();
         assert_eq!(normal.seconds, 4.2);
+    }
+
+    #[test]
+    fn archive_subagent_keeps_history_and_removes_local_sources() {
+        let data = temp_dir("archive-data");
+        let root = temp_dir("archive-root");
+        let root_hist = root.join("intake").join("history.jsonl");
+        fs::create_dir_all(root_hist.parent().unwrap()).unwrap();
+        fs::write(&root_hist, "{\"task\":\"main\",\"answer\":\"ok\",\"verdict\":\"PASS\"}\n").unwrap();
+        let mut store = Store::load(&data, &root);
+        let meta = store.create_subagent().unwrap();
+        let id = meta.id.clone();
+        let chat = data.join("chats").join(format!("{id}.jsonl"));
+        fs::create_dir_all(chat.parent().unwrap()).unwrap();
+        fs::write(&chat, "{\"task\":\"привет\",\"answer\":\"Привет\",\"verdict\":\"PASS\"}\n").unwrap();
+        let sess = store.new_session(&id).unwrap();
+        let sess_path = data.join(&sess.file);
+        fs::create_dir_all(sess_path.parent().unwrap()).unwrap();
+        fs::write(&sess_path, "{\"task\":\"вторая\",\"answer\":\"ok\",\"verdict\":\"PASS\"}\n").unwrap();
+        let before_main = fs::read(&root_hist).unwrap();
+
+        let info = store
+            .archive_subagent(&id, "test", false)
+            .expect("архив")
+            .expect("ячейка найдена");
+        assert!(info.path.is_dir());
+        assert!(info.files >= 2);
+        assert!(info.bytes > 0);
+        assert!(info.sessions >= 2);
+        let manifest: serde_json::Value = serde_json::from_str(
+            &fs::read_to_string(info.path.join("manifest.json")).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(manifest["schema"], "herness.cell-archive.v1");
+        assert_eq!(manifest["cell"]["id"], id);
+        assert_eq!(manifest["reason"], "test");
+        assert!(manifest["bytes"].as_u64().unwrap() > 0);
+        let index = fs::read_to_string(data.join("archive").join("cells").join("index.jsonl")).unwrap();
+        assert!(index.contains(&id), "index.jsonl содержит id");
+        assert!(info.path.join("files").join("chats").join(format!("{id}.jsonl")).is_file());
+        // state: ячейка/сессии/active удалены, active → main
+        assert!(!store.state.cells.iter().any(|c| c.id == id));
+        assert!(!store.state.sessions.iter().any(|s| s.cell_id == id));
+        assert!(!store.state.active_sessions.contains_key(&id));
+        assert_eq!(store.state.active_cell, MAIN_CELL_ID);
+        // исходники удалены, root/main history не тронуты
+        assert!(!chat.exists());
+        assert!(!sess_path.exists());
+        assert_eq!(fs::read(&root_hist).unwrap(), before_main);
+        // повторный вызов идемпотентен (ячейки уже нет)
+        assert!(store.archive_subagent(&id, "test", false).unwrap().is_none());
+        let _ = fs::remove_dir_all(&data);
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn archive_subagent_protects_main_and_blocks_running() {
+        let data = temp_dir("archive-protect");
+        let root = temp_dir("archive-protect-root");
+        let mut store = Store::load(&data, &root);
+        assert!(store.archive_subagent(MAIN_CELL_ID, "test", false).is_err());
+        assert!(store.state.cells.iter().any(|c| c.id == MAIN_CELL_ID));
+        let meta = store.create_subagent().unwrap();
+        let id = meta.id.clone();
+        let chat = data.join("chats").join(format!("{id}.jsonl"));
+        fs::create_dir_all(chat.parent().unwrap()).unwrap();
+        fs::write(&chat, "{}\n").unwrap();
+        let err = store.archive_subagent(&id, "test", true).unwrap_err();
+        assert!(err.contains("выполняется"));
+        assert!(store.state.cells.iter().any(|c| c.id == id), "running не удалён");
+        assert!(chat.exists(), "файл running не тронут");
+        assert!(!data.join("archive").exists(), "архив не создан при отказе");
+        // несуществующая ячейка — Ok(None)
+        assert!(store.archive_subagent("sub-missing", "test", false).unwrap().is_none());
+        let _ = fs::remove_dir_all(&data);
+        let _ = fs::remove_dir_all(&root);
     }
 
 }
