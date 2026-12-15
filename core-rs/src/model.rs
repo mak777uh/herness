@@ -134,6 +134,159 @@ pub struct Usage {
     /// `None` — провайдер не сообщил расход. Это НЕ ноль: неизвестная стоимость не равна
     /// нулевой, иначе бюджет не срабатывает никогда (план этап 1.5).
     pub allowance: Option<f64>,
+    /// Провайдер сообщил total_tokens (None — неизвестно, не 0).
+    pub total_tokens: Option<u64>,
+    /// Попадания чтения кэша префикса (DeepSeek prompt_cache_hit_tokens /
+    /// OpenAI prompt_tokens_details.cached_tokens / Anthropic cache_read_input_tokens /
+    /// OpenCode tokens.cache_read).
+    pub cache_read_tokens: Option<u64>,
+    /// Запись в кэш префикса (Anthropic cache_creation_input_tokens и т.п.).
+    pub cache_write_tokens: Option<u64>,
+    /// Токены размышления — информационно, УЖЕ входят в completion_tokens.
+    pub reasoning_tokens: Option<u64>,
+}
+
+/// Canonical usage (METRICS.md, D-47): раздельные счётчики; input — только некэшированный
+/// вход; reasoning входит в output и не прибавляется; неизвестное — None, не 0.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct TokenUsage {
+    pub input_tokens: u64,
+    pub output_tokens: u64,
+    pub total_tokens: Option<u64>,
+    pub cache_read_tokens: Option<u64>,
+    pub cache_write_tokens: Option<u64>,
+    pub reasoning_tokens: Option<u64>,
+    pub estimated: bool,
+}
+
+impl Usage {
+    /// Нормализация в canonical TokenUsage. prompt_tokens — брутто-вход провайдера
+    /// (включая кэш); input_tokens = брутто − cache_read − cache_write (не меньше 0).
+    pub fn token_usage(&self) -> TokenUsage {
+        let cache_read = self.cache_read_tokens.unwrap_or(0);
+        let cache_write = self.cache_write_tokens.unwrap_or(0);
+        let input = self.prompt_tokens.saturating_sub(cache_read).saturating_sub(cache_write);
+        TokenUsage {
+            input_tokens: input,
+            output_tokens: self.completion_tokens,
+            total_tokens: self.total_tokens,
+            cache_read_tokens: self.cache_read_tokens,
+            cache_write_tokens: self.cache_write_tokens,
+            reasoning_tokens: self.reasoning_tokens,
+            estimated: false,
+        }
+    }
+}
+
+impl TokenUsage {
+    /// Оплаченный вход: input (некэш) + cache_read + cache_write (DSH-семантика).
+    pub fn billed_input(&self) -> u64 {
+        self.input_tokens
+            + self.cache_read_tokens.unwrap_or(0)
+            + self.cache_write_tokens.unwrap_or(0)
+    }
+    /// Доля попаданий кэша среди billed_input; None, если кэш не сообщён или вход пуст
+    /// (неизвестное НЕ равно нулю).
+    pub fn cache_hit_rate(&self) -> Option<f32> {
+        let cache_read = self.cache_read_tokens?;
+        let billed = self.billed_input();
+        if billed == 0 {
+            None
+        } else {
+            Some(cache_read as f32 / billed as f32)
+        }
+    }
+    /// total: из ответа провайдера, иначе billed_input + output (reasoning не прибавляется).
+    pub fn total(&self) -> u64 {
+        self.total_tokens.unwrap_or(self.billed_input() + self.output_tokens)
+    }
+}
+
+/// Canonical метрики одного вызова модели (METRICS.md): usage + тайминги + контекст.
+/// Стрима пока нет (task-37): ttft_ms/gen_ms = None, tokens_per_second — оценка по wall_ms.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct CallMetrics {
+    pub model: Option<String>,
+    pub usage: Option<TokenUsage>,
+    pub wall_ms: Option<u64>,
+    pub ttft_ms: Option<u64>,
+    pub gen_ms: Option<u64>,
+    pub tokens_per_second: Option<f32>,
+    pub speed_estimated: bool,
+    pub context_window: Option<u64>,
+    pub context_used_tokens: Option<u64>,
+    pub context_used_pct: Option<f32>,
+    pub cache_hit_rate: Option<f32>,
+    pub allowance: Option<f64>,
+}
+
+impl CallMetrics {
+    /// Собрать metrics из Usage (или None, если провайдер не сообщил) и wall_ms.
+    pub fn from_usage(
+        usage: Option<&Usage>,
+        model: Option<String>,
+        wall_ms: Option<u64>,
+        context_window: Option<u64>,
+    ) -> Self {
+        let token_usage = usage.map(Usage::token_usage);
+        let cache_hit_rate = token_usage.and_then(|u| u.cache_hit_rate());
+        let context_used_tokens = token_usage.map(|u| u.billed_input());
+        let context_used_pct = match (context_used_tokens, context_window) {
+            (Some(used), Some(window)) if window > 0 => {
+                Some(used as f32 / window as f32 * 100.0)
+            }
+            _ => None,
+        };
+        let (tokens_per_second, speed_estimated) = match (&token_usage, wall_ms) {
+            (Some(u), Some(ms)) if ms > 0 => {
+                (Some(u.output_tokens as f32 / (ms as f32 / 1000.0)), true)
+            }
+            _ => (None, false),
+        };
+        CallMetrics {
+            model,
+            usage: token_usage,
+            wall_ms,
+            ttft_ms: None,
+            gen_ms: None,
+            tokens_per_second,
+            speed_estimated,
+            context_window,
+            context_used_tokens,
+            context_used_pct,
+            cache_hit_rate,
+            allowance: usage.and_then(|u| u.allowance),
+        }
+    }
+
+    /// Компактный JSON для журнала/ответа; null вместо неизвестного (не 0).
+    pub fn to_json(&self) -> Value {
+        serde_json::json!({
+            "model": self.model,
+            "usage": self.usage.map(|u| serde_json::json!({
+                "input_tokens": u.input_tokens,
+                "output_tokens": u.output_tokens,
+                "total_tokens": u.total_tokens,
+                "cache_read_tokens": u.cache_read_tokens,
+                "cache_write_tokens": u.cache_write_tokens,
+                "reasoning_tokens": u.reasoning_tokens,
+                "estimated": u.estimated,
+                "billed_input": u.billed_input(),
+                "total": u.total(),
+                "cache_hit_rate": u.cache_hit_rate(),
+            })),
+            "wall_ms": self.wall_ms,
+            "ttft_ms": self.ttft_ms,
+            "gen_ms": self.gen_ms,
+            "tokens_per_second": self.tokens_per_second,
+            "speed_estimated": self.speed_estimated,
+            "context_window": self.context_window,
+            "context_used_tokens": self.context_used_tokens,
+            "context_used_pct": self.context_used_pct,
+            "cache_hit_rate": self.cache_hit_rate,
+            "allowance": self.allowance,
+        })
+    }
 }
 
 pub trait ModelLink {
@@ -141,6 +294,11 @@ pub trait ModelLink {
 
     /// Расход последнего запроса, если провайдер его сообщил. По умолчанию неизвестен.
     fn last_usage(&self) -> Option<Usage> {
+        None
+    }
+
+    /// Имя модели последнего запроса, если транспорт его знает (для canonical metrics).
+    fn last_model(&self) -> Option<String> {
         None
     }
 }
@@ -193,6 +351,10 @@ impl ModelLink for Stub {
             prompt_tokens: 0,
             completion_tokens: 0,
             allowance: Some(0.0),
+            total_tokens: Some(0),
+            cache_read_tokens: None,
+            cache_write_tokens: None,
+            reasoning_tokens: None,
         })
     }
 }
@@ -212,6 +374,18 @@ pub struct HttpBridge {
     /// Что сказать модели про формат ответа. Без этого она отвечает прозой, а цикл ждёт шаг.
     pub system: String,
     pub usage: Option<Usage>,
+    /// wall_ms последнего успешного вызова (запрос→ответ через мост; без стрима).
+    pub wall_ms: Option<u64>,
+}
+
+/// Стабильный ключ кэша префикса: env HS_PROMPT_CACHE_KEY или константа herness-loop-v1.
+/// Не секрет и не состояние задачи; один и тот же между вызовами/процессами по умолчанию.
+pub fn prompt_cache_key() -> String {
+    std::env::var("HS_PROMPT_CACHE_KEY")
+        .ok()
+        .map(|value| value.trim().to_string())
+        .filter(|value| !value.is_empty())
+        .unwrap_or_else(|| "herness-loop-v1".to_string())
 }
 
 fn connect_bridge(host: &str, port: u16) -> Result<TcpStream, String> {
@@ -234,6 +408,7 @@ impl HttpBridge {
             timeout: DEFAULT_RESPONSE_TIMEOUT,
             system: DEFAULT_SYSTEM.to_string(),
             usage: None,
+            wall_ms: None,
         }
     }
 
@@ -245,14 +420,19 @@ impl HttpBridge {
                 {"role": "user", "content": prompt},
             ],
             "max_tokens": 2000,
+            // D-47/D-55: стабильный ключ кэша префикса (не секрет): один и тот же
+            // system/messages + ключ между вызовами → шанс попадания в кэш провайдера.
+            "prompt_cache_key": prompt_cache_key(),
         });
         serde_json::to_string(&payload).unwrap_or_else(|_| "{}".to_string())
     }
 
     /// Один запрос к мосту. Ошибки типизированы текстом: что именно не так — видно в журнале.
     fn call(&mut self, prompt: &str) -> Result<String, String> {
+        let started = Instant::now();
         let body = self.body(prompt);
         let response = self.send_request(&self.path, body.as_bytes())?;
+        self.wall_ms = Some(started.elapsed().as_millis() as u64);
         self.usage = parse_usage_body(&response.body);
         parse_response_body(response.status, &response.body)
     }
@@ -405,6 +585,10 @@ impl ModelLink for HttpBridge {
         self.usage
     }
 
+    fn last_model(&self) -> Option<String> {
+        Some(self.model.clone())
+    }
+
     fn complete(&mut self, prompt: &str) -> Reply {
         match self.call(prompt) {
             Ok(text) => Reply::Text(text),
@@ -424,17 +608,61 @@ fn response_snippet(body: &[u8]) -> String {
 }
 
 /// Достать расход из тела ответа. Нет полей — расход неизвестен, а не ноль.
+fn get_u64(value: &Value, keys: &[&str]) -> Option<u64> {
+    let mut current = value;
+    for key in keys {
+        current = current.get(*key)?;
+    }
+    current.as_u64()
+}
+
+fn first_u64(value: &Value, paths: &[&[&str]]) -> Option<u64> {
+    paths.iter().find_map(|path| get_u64(value, path))
+}
+
+/// Достать расход из тела ответа (METRICS.md, D-47): DeepSeek/OpenAI/Alibaba/Anthropic/
+/// OpenCode сводятся к раздельным счётчикам; неизвестное — None, не 0.
+/// prompt_tokens — брутто-вход (включая кэш); canonical input = брутто − cache_read − cache_write.
 fn parse_usage_body(body: &[u8]) -> Option<Usage> {
     let value: Value = serde_json::from_slice(body).ok()?;
     let usage = value.get("usage")?;
-    let prompt_tokens = usage
-        .get("prompt_tokens")
-        .and_then(|v| v.as_u64())
+    let completion_tokens = get_u64(usage, &["completion_tokens"])
+        .or_else(|| get_u64(usage, &["output_tokens"]))
         .unwrap_or(0);
-    let completion_tokens = usage
-        .get("completion_tokens")
-        .and_then(|v| v.as_u64())
-        .unwrap_or(0);
+    let cache_read = first_u64(usage, &[
+        &["prompt_cache_hit_tokens"],
+        &["prompt_tokens_details", "cached_tokens"],
+        &["input_tokens_details", "cached_tokens"],
+        &["cache_read_input_tokens"],
+        &["opencode", "tokens", "cache_read"],
+    ]);
+    let cache_write = first_u64(usage, &[
+        &["prompt_cache_write_tokens"],
+        &["cache_creation_input_tokens"],
+        &["opencode", "tokens", "cache_write"],
+    ]);
+    let reasoning = first_u64(usage, &[
+        &["completion_tokens_details", "reasoning_tokens"],
+        &["reasoning_tokens"],
+        &["output_tokens_details", "reasoning_tokens"],
+        &["opencode", "tokens", "reasoning"],
+    ]);
+    let total_tokens = get_u64(usage, &["total_tokens"]);
+    let prompt_cache_miss = get_u64(usage, &["prompt_cache_miss_tokens"]);
+    let anthropic_style = get_u64(usage, &["cache_read_input_tokens"]).is_some()
+        || get_u64(usage, &["cache_creation_input_tokens"]).is_some();
+    let prompt_tokens = match get_u64(usage, &["prompt_tokens"]) {
+        Some(prompt) => prompt,
+        None => match get_u64(usage, &["input_tokens"]) {
+            Some(input) if anthropic_style => {
+                input + cache_read.unwrap_or(0) + cache_write.unwrap_or(0)
+            }
+            Some(input) => input,
+            None => prompt_cache_miss.unwrap_or(0)
+                + cache_read.unwrap_or(0)
+                + cache_write.unwrap_or(0),
+        },
+    };
     // `None`, а не `0.0`: провайдер без поля расхода не «бесплатный», а неизвестный.
     let allowance = usage
         .get("opencode")
@@ -445,6 +673,10 @@ fn parse_usage_body(body: &[u8]) -> Option<Usage> {
         prompt_tokens,
         completion_tokens,
         allowance,
+        total_tokens,
+        cache_read_tokens: cache_read,
+        cache_write_tokens: cache_write,
+        reasoning_tokens: reasoning,
     })
 }
 
@@ -1369,5 +1601,123 @@ mod tests {
         assert_eq!(link.complete("p"), Reply::Text("ok".to_string()));
         let request = handle.join().unwrap();
         assert!(!request.is_empty());
+    }
+}
+
+#[cfg(test)]
+mod meters_tests {
+    use super::*;
+
+    fn usage(body: &str) -> Usage {
+        parse_usage_body(body.as_bytes()).expect("usage в фикстуре")
+    }
+
+    #[test]
+    fn meters_deepseek_cache_split_and_reasoning_not_added() {
+        let u = usage(r#"{"usage":{"prompt_tokens":100,"completion_tokens":20,"prompt_cache_hit_tokens":80,"prompt_cache_miss_tokens":20,"completion_tokens_details":{"reasoning_tokens":5},"total_tokens":120}}"#);
+        assert_eq!(u.prompt_tokens, 100);
+        assert_eq!(u.cache_read_tokens, Some(80));
+        assert_eq!(u.reasoning_tokens, Some(5));
+        let t = u.token_usage();
+        assert_eq!(t.input_tokens, 20);
+        assert_eq!(t.output_tokens, 20);
+        assert_eq!(t.billed_input(), 100);
+        assert_eq!(t.cache_hit_rate(), Some(0.8));
+        assert_eq!(t.total(), 120);
+    }
+
+    #[test]
+    fn meters_openai_cached_tokens_disjoint() {
+        let u = usage(r#"{"usage":{"prompt_tokens":50,"completion_tokens":10,"prompt_tokens_details":{"cached_tokens":40}}}"#);
+        assert_eq!(u.cache_read_tokens, Some(40));
+        let t = u.token_usage();
+        assert_eq!(t.input_tokens, 10);
+        assert_eq!(t.billed_input(), 50);
+        assert_eq!(t.total(), 60);
+        assert_eq!(t.cache_hit_rate(), Some(0.8));
+    }
+
+    #[test]
+    fn meters_anthropic_cache_read_and_write() {
+        let u = usage(r#"{"usage":{"input_tokens":30,"output_tokens":5,"cache_read_input_tokens":70,"cache_creation_input_tokens":10}}"#);
+        assert_eq!(u.prompt_tokens, 110);
+        assert_eq!(u.completion_tokens, 5);
+        assert_eq!(u.cache_read_tokens, Some(70));
+        assert_eq!(u.cache_write_tokens, Some(10));
+        let t = u.token_usage();
+        assert_eq!(t.input_tokens, 30);
+        assert_eq!(t.billed_input(), 110);
+        assert_eq!(t.total(), 115);
+    }
+
+    #[test]
+    fn meters_opencode_allowance_and_cache_read() {
+        let u = usage(r#"{"usage":{"prompt_tokens":100,"completion_tokens":5,"opencode":{"allowance":0.002,"tokens":{"cache_read":64}}}}"#);
+        assert_eq!(u.allowance, Some(0.002));
+        assert_eq!(u.cache_read_tokens, Some(64));
+        let t = u.token_usage();
+        assert_eq!(t.input_tokens, 36);
+        assert_eq!(t.billed_input(), 100);
+        assert_eq!(t.cache_hit_rate(), Some(0.64));
+    }
+
+    #[test]
+    fn meters_alibaba_no_cache_is_null_not_zero() {
+        let u = usage(r#"{"usage":{"prompt_tokens":10,"completion_tokens":4,"total_tokens":14,"completion_tokens_details":{"reasoning_tokens":4}}}"#);
+        assert_eq!(u.cache_read_tokens, None);
+        assert_eq!(u.reasoning_tokens, Some(4));
+        let t = u.token_usage();
+        assert_eq!(t.input_tokens, 10);
+        assert_eq!(t.cache_hit_rate(), None);
+        assert_eq!(t.total(), 14);
+        let metrics = CallMetrics::from_usage(Some(&u), None, Some(2000), Some(128000));
+        assert_eq!(metrics.tokens_per_second, Some(2.0));
+        assert!(metrics.speed_estimated);
+        assert_eq!(metrics.ttft_ms, None);
+        assert_eq!(metrics.context_used_tokens, Some(10));
+        assert!((metrics.context_used_pct.unwrap() - 10.0 / 1280.0).abs() < 1e-6);
+        let json = metrics.to_json().to_string();
+        assert!(json.contains("\"cache_read_tokens\":null"), "{json}");
+    }
+
+    #[test]
+    fn meters_no_usage_is_unknown_not_zero() {
+        let metrics = CallMetrics::from_usage(None, None, Some(250), Some(4096));
+        assert!(metrics.usage.is_none());
+        assert!(metrics.allowance.is_none());
+        assert!(metrics.context_used_tokens.is_none());
+        assert!(metrics.context_used_pct.is_none());
+        assert!(metrics.tokens_per_second.is_none());
+        assert!(!metrics.speed_estimated);
+        let json = metrics.to_json().to_string();
+        assert!(json.contains("\"usage\":null"), "{json}");
+        assert!(json.contains("\"cache_hit_rate\":null"), "{json}");
+    }
+
+    #[test]
+    fn meters_prompt_cache_key_is_stable_and_in_body() {
+        let link = HttpBridge::new("127.0.0.1", 8790, "local-tk", "qwen-test");
+        let first = link.body("привет");
+        let second = link.body("привет");
+        assert_eq!(first, second);
+        let key = prompt_cache_key();
+        assert!(!key.trim().is_empty());
+        assert!(first.contains(&format!("\"prompt_cache_key\":\"{}\"", key)), "{first}");
+        assert!(!first.contains("PROVIDER-KEY"));
+    }
+
+    #[test]
+    fn meters_metrics_json_contains_canonical_fields() {
+        let u = usage(r#"{"usage":{"prompt_tokens":100,"completion_tokens":20,"prompt_cache_hit_tokens":80,"prompt_cache_miss_tokens":20}}"#);
+        let m = CallMetrics::from_usage(Some(&u), Some("qwen".to_string()), Some(1000), Some(1000));
+        assert_eq!(m.cache_hit_rate, Some(0.8));
+        assert_eq!(m.tokens_per_second, Some(20.0));
+        assert_eq!(m.context_used_tokens, Some(100));
+        assert_eq!(m.context_used_pct, Some(10.0));
+        assert_eq!(m.model.as_deref(), Some("qwen"));
+        let json = m.to_json().to_string();
+        for needle in ["\"cache_read_tokens\":80", "\"input_tokens\":20", "\"tokens_per_second\":20.0", "\"speed_estimated\":true", "\"context_used_pct\":10.0"] {
+            assert!(json.contains(needle), "{needle} в {json}");
+        }
     }
 }

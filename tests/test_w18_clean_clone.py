@@ -27,8 +27,8 @@ RESULTS: list[tuple[bool, str]] = []
 SOURCE_SHA256 = "42fb4a435df7798a0505e459bf315b5582c04bfd20ce76b7fcf8789d7b9c2af5"
 OLD_NEW_TOOL = "sha256:cadd56ad6569165704205e5a336fe9412be61d329363810e8da4d4e2d9c5e816"
 OLD_GENERATOR = "sha256:93c44b990f96705402c6a13c24f713a4f4e5a9101761d9bc72b3f32677501c5b"
-CHECKOUT_SHA256 = "bf8e5d6f6dcf60aa436807d622fb4add9155428ad5951e04d70bdff9db48f0dc"
-BLOB_SHA256 = "016de697927e5de9afbcdd52932dce3d8917eb97eb56c0a756a220ccf076199a"
+CHECKOUT_SHA256 = "e63ac01d0017a6c9ac90e3c9382d25348101c166bb0206b8dc9975f7fca52f07"
+BLOB_SHA256 = "35a4fac610da0b83168490bfe315538b80d1b97fd0598607aa45ed3728776b87"
 REGISTRY_PREFIX_SHA256 = "6fbde54f5538ff69025ee613794825b43e45f496afdb03f0a5bd71b06261f2b8"
 CRLF = bytes((13, 10))
 DEV_FILES = {
@@ -114,10 +114,10 @@ def main() -> int:
     checkout = (ROOT / "core-rs/src/loopmod.rs").read_bytes()
     check(
         "core-rs/src/loopmod.rs text eol=crlf" in attributes
-        and len(checkout) == 266035
-        and checkout.count(CRLF) == 4854
+        and len(checkout) == 267999
+        and checkout.count(CRLF) == 4890
         and hashlib.sha256(checkout).hexdigest() == CHECKOUT_SHA256,
-        "loopmod checkout: CRLF pin, 266035 байт, 4854 CRLF, SHA-256 bf8e5d6f… (D-42/D-49; W03 R8 E-0177)",
+        "loopmod checkout: CRLF pin, 267999 байт, 4890 CRLF, SHA-256 e63ac01d… (D-47/task-25; W03 R10 E-0181)",
     )
 
     # 3. Git blob измеряется отдельно и намеренно отличается от checkout.
@@ -127,10 +127,10 @@ def main() -> int:
     )
     blob = blob_proc.stdout
     check(
-        len(blob) == 261181 and blob.count(CRLF) == 0
+        len(blob) == 263109 and blob.count(CRLF) == 0
         and hashlib.sha256(blob).hexdigest() == BLOB_SHA256
         and blob != checkout,
-        "loopmod Git blob: LF, 261181 байт, SHA-256 016de697…, blob≠checkout",
+        "loopmod Git blob: LF, 263109 байт, SHA-256 35a4fac6…, blob≠checkout",
     )
 
     # 4. Положительный контроль correction.

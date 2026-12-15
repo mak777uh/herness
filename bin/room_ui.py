@@ -25,6 +25,10 @@ INTAKE = ROOT / "intake"
 DONE = INTAKE / "done"
 HISTORY = INTAKE / "history.jsonl"
 
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from bin import accept as accept_mod  # noqa: E402 — чтение HSJ3-журнала (D-47/task-25)
+
 PAGE = """<!doctype html>
 <html lang="ru">
 <head>
@@ -168,6 +172,155 @@ def read_history(limit: int = 50) -> list[dict]:
     return rows
 
 
+def metrics_from_usage_payloads(payloads: list[str]) -> dict:
+    """Canonical metrics из usage-событий журнала (D-47/task-25).
+
+    Суммирует usage-поля записей с metrics; неизвестное — None, не 0.
+    context_* и model — последнего вызова; cache_percent — суммарный
+    cache_read / billed_input учтённых вызовов.
+    """
+    empty = {
+        "calls": 0,
+        "usage": None,
+        "cached_tokens": None,
+        "cache_percent": None,
+        "cache_hit_rate": None,
+        "context_used_tokens": None,
+        "context_used_pct": None,
+        "context_window": None,
+        "wall_ms": None,
+        "tokens_per_second": None,
+        "speed_estimated": None,
+        "model": None,
+        "allowance": None,
+        "allowance_unknown": None,
+    }
+    calls = 0
+    usage_seen = False
+    totals = {"input_tokens": 0, "output_tokens": 0, "cache_read_tokens": 0,
+              "cache_write_tokens": 0, "reasoning_tokens": 0}
+    known = {"cache_read": False, "cache_write": False, "reasoning": False, "total": False}
+    total_sum = 0
+    wall_sum = 0
+    wall_known = False
+    context_used = None
+    context_pct = None
+    context_window = None
+    model = None
+    allow_sum = 0.0
+    allow_known = False
+    allow_unknown = False
+    last_speed = None
+    last_speed_estimated = None
+    for payload in payloads:
+        if not payload.startswith("usage "):
+            continue
+        try:
+            obj = json.loads(payload[len("usage "):])
+        except json.JSONDecodeError:
+            continue
+        metrics = obj.get("metrics") if isinstance(obj, dict) else None
+        if not isinstance(metrics, dict):
+            continue
+        calls += 1
+        usage = metrics.get("usage")
+        if isinstance(usage, dict):
+            usage_seen = True
+            totals["input_tokens"] += int(usage.get("input_tokens") or 0)
+            totals["output_tokens"] += int(usage.get("output_tokens") or 0)
+            if usage.get("cache_read_tokens") is not None:
+                known["cache_read"] = True
+                totals["cache_read_tokens"] += int(usage["cache_read_tokens"])
+            if usage.get("cache_write_tokens") is not None:
+                known["cache_write"] = True
+                totals["cache_write_tokens"] += int(usage["cache_write_tokens"])
+            if usage.get("reasoning_tokens") is not None:
+                known["reasoning"] = True
+                totals["reasoning_tokens"] += int(usage["reasoning_tokens"])
+            if usage.get("total_tokens") is not None:
+                known["total"] = True
+                total_sum += int(usage["total_tokens"])
+        if isinstance(metrics.get("wall_ms"), (int, float)) and not isinstance(metrics.get("wall_ms"), bool):
+            wall_sum += int(metrics["wall_ms"])
+            wall_known = True
+        if metrics.get("context_used_tokens") is not None:
+            context_used = int(metrics["context_used_tokens"])
+        if metrics.get("context_used_pct") is not None:
+            context_pct = float(metrics["context_used_pct"])
+        if metrics.get("context_window") is not None:
+            context_window = int(metrics["context_window"])
+        if isinstance(metrics.get("model"), str) and metrics["model"]:
+            model = metrics["model"]
+        if metrics.get("tokens_per_second") is not None:
+            last_speed = float(metrics["tokens_per_second"])
+            last_speed_estimated = bool(metrics.get("speed_estimated"))
+        allowance = metrics.get("allowance")
+        if isinstance(allowance, (int, float)) and not isinstance(allowance, bool):
+            allow_sum += float(allowance)
+            allow_known = True
+        elif allowance is None:
+            allow_unknown = True
+    if calls == 0:
+        return empty
+    usage_out = None
+    cache_percent = None
+    if usage_seen:
+        billed = (totals["input_tokens"] + totals["cache_read_tokens"]
+                  + totals["cache_write_tokens"])
+        usage_out = {
+            "input_tokens": totals["input_tokens"],
+            "output_tokens": totals["output_tokens"],
+            "total_tokens": total_sum if known["total"] else None,
+            "cache_read_tokens": totals["cache_read_tokens"] if known["cache_read"] else None,
+            "cache_write_tokens": totals["cache_write_tokens"] if known["cache_write"] else None,
+            "reasoning_tokens": totals["reasoning_tokens"] if known["reasoning"] else None,
+            "estimated": False,
+            "billed_input": billed,
+            "total": total_sum if known["total"] else billed + totals["output_tokens"],
+        }
+        if known["cache_read"] and billed > 0:
+            rate = totals["cache_read_tokens"] / billed
+            usage_out["cache_hit_rate"] = round(rate, 6)
+            cache_percent = round(rate * 100.0, 1)
+        else:
+            usage_out["cache_hit_rate"] = None
+    if wall_known and wall_sum > 0:
+        tps = totals["output_tokens"] / (wall_sum / 1000.0)
+        speed_estimated = True
+    else:
+        tps = last_speed
+        speed_estimated = last_speed_estimated
+    return {
+        "calls": calls,
+        "usage": usage_out,
+        "cached_tokens": totals["cache_read_tokens"] if known["cache_read"] else None,
+        "cache_percent": cache_percent,
+        "cache_hit_rate": usage_out.get("cache_hit_rate") if usage_out else None,
+        "context_used_tokens": context_used,
+        "context_used_pct": context_pct,
+        "context_window": context_window,
+        "wall_ms": wall_sum if wall_known else None,
+        "tokens_per_second": round(tps, 1) if tps is not None else None,
+        "speed_estimated": speed_estimated,
+        "model": model,
+        "allowance": round(allow_sum, 8) if allow_known else None,
+        "allowance_unknown": allow_unknown or not allow_known,
+    }
+
+
+def aggregate_metrics(journal: Path) -> dict:
+    """Метрики прогона из usage-событий HSJ3-журнала."""
+    if not journal.exists():
+        return metrics_from_usage_payloads([])
+    try:
+        records, _tail, _problems = accept_mod.parse_journal(journal.read_bytes())
+    except Exception:  # noqa: BLE001 — битый журнал не должен ронять ответ
+        return metrics_from_usage_payloads([])
+    payloads = [payload for kind, payload in records
+                if kind == 1 and isinstance(payload, str) and payload.startswith("usage ")]
+    return metrics_from_usage_payloads(payloads)
+
+
 def run_task(task: str, timeout: int = 420) -> dict:
     """Задача в очередь, прогон в комнате, ответ обратно."""
     INTAKE.mkdir(parents=True, exist_ok=True)
@@ -202,20 +355,26 @@ def run_task(task: str, timeout: int = 420) -> dict:
     # Ответ агента лежит в журнале событием run/end: accept-run печатает вердикт,
     # но не текст ответа. Читаем журнал, иначе в чате будет пусто при PASS.
     journal = ROOT / "runs" / "accept" / "journal.bin"
+    metrics = metrics_from_usage_payloads([])
     if journal.exists():
         raw = journal.read_bytes().decode("utf-8", errors="replace")
         found = re.search(r"run/end ([^\x00\x06\n]+)", raw)
         if found:
             answer = found.group(1).strip()
+        # D-47/task-25: canonical usage/cache/context из usage-событий журнала.
+        metrics = aggregate_metrics(journal)
     seconds = round(time.time() - started, 1)
 
     (DONE / path.name).write_text(
-        json.dumps({**criteria, "verdict": verdict, "answer": answer}, ensure_ascii=False, indent=1) + "\n",
+        json.dumps({**criteria, "verdict": verdict, "answer": answer, "metrics": metrics},
+                   ensure_ascii=False, indent=1) + "\n",
         encoding="utf-8")
     path.unlink(missing_ok=True)
 
     row = {"task": task, "answer": answer, "verdict": verdict, "seconds": seconds,
-           "at": datetime.now().isoformat(timespec="seconds")}
+           "at": datetime.now().isoformat(timespec="seconds"), "metrics": metrics,
+           "usage": metrics.get("usage"), "cached_tokens": metrics.get("cached_tokens"),
+           "cache_percent": metrics.get("cache_percent")}
     append_history(row)
     return row
 

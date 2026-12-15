@@ -139,6 +139,68 @@ def main() -> int:
           and count == EXPECTED_MANIFEST_PYTHON,
           f"манифест знает suite (minimum_checks 7, python {count}/{EXPECTED_MANIFEST_PYTHON})")
 
+    # 8. D-47/task-25: bridge usage_summary нормализует расход провайдеров
+    #    (DeepSeek/OpenAI/Anthropic/OpenCode/Alibaba; нет выдуманных ключей/нулей).
+    from bin import bridge as bridge_mod
+    from bin import room_ui as room_ui_mod
+    summary_fn = getattr(bridge_mod, "usage_summary", None)
+    def _sum(usage):
+        return summary_fn(json.dumps({"usage": usage}).encode("utf-8")) if callable(summary_fn) else {}
+    deepseek = _sum({"prompt_tokens": 100, "completion_tokens": 20, "prompt_cache_hit_tokens": 80,
+                     "prompt_cache_miss_tokens": 20, "total_tokens": 120,
+                     "completion_tokens_details": {"reasoning_tokens": 5}})
+    openai = _sum({"prompt_tokens": 50, "completion_tokens": 10,
+                   "prompt_tokens_details": {"cached_tokens": 40}})
+    anthropic = _sum({"input_tokens": 30, "output_tokens": 5,
+                      "cache_read_input_tokens": 70, "cache_creation_input_tokens": 10})
+    opencode = _sum({"prompt_tokens": 100, "completion_tokens": 5,
+                     "opencode": {"allowance": 0.002, "tokens": {"cache_read": 64}}})
+    alibaba = _sum({"prompt_tokens": 10, "completion_tokens": 4, "total_tokens": 14,
+                    "completion_tokens_details": {"reasoning_tokens": 4}})
+    check(callable(summary_fn)
+          and deepseek.get("cache_read") == 80 and deepseek.get("reasoning") == 5
+          and "allowance" not in deepseek
+          and openai.get("cache_read") == 40
+          and anthropic.get("cache_read") == 70 and anthropic.get("cache_write") == 10
+          and opencode.get("allowance") == 0.002 and opencode.get("cache_read") == 64
+          and "cache_read" not in alibaba and alibaba.get("reasoning") == 4,
+          "bridge usage_summary: DeepSeek/OpenAI/Anthropic/OpenCode/Alibaba, без выдуманных нулей")
+
+    # 9. D-47/task-25: room_ui агрегирует metrics из usage-событий; без usage — null, не 0.
+    agg = getattr(room_ui_mod, "metrics_from_usage_payloads", None)
+    payload = "usage " + json.dumps({
+        "step": 1, "spent": 0.0,
+        "metrics": {
+            "model": "qwen",
+            "usage": {"input_tokens": 20, "output_tokens": 20, "total_tokens": 120,
+                      "cache_read_tokens": 80, "cache_write_tokens": None,
+                      "reasoning_tokens": 5, "estimated": False, "billed_input": 100,
+                      "total": 120, "cache_hit_rate": 0.8},
+            "wall_ms": 1000, "ttft_ms": None, "gen_ms": None,
+            "tokens_per_second": 20.0, "speed_estimated": True,
+            "context_window": 1000, "context_used_tokens": 100, "context_used_pct": 10.0,
+            "cache_hit_rate": 0.8, "allowance": 0.002,
+        },
+    }, ensure_ascii=False)
+    empty = agg(["usage " + json.dumps({"step": 1, "spent": 0.1})]) if callable(agg) else {}
+    metrics = agg([payload]) if callable(agg) else {}
+    check(callable(agg)
+          and metrics.get("calls") == 1 and metrics.get("cached_tokens") == 80
+          and metrics.get("cache_percent") == 80.0
+          and metrics.get("context_used_pct") == 10.0
+          and metrics.get("wall_ms") == 1000 and metrics.get("model") == "qwen"
+          and (metrics.get("usage") or {}).get("input_tokens") == 20
+          and empty.get("usage") is None and empty.get("cached_tokens") is None
+          and empty.get("cache_percent") is None and empty.get("calls") == 0,
+          "room_ui metrics: usage/cached_tokens/cache%/context% из журнала; без usage — null, не 0")
+
+    # 10. D-47/task-25: статика: loopmod пишет metrics в usage; prompt_cache_key/CallMetrics в model.
+    model_rs = (ROOT / "core-rs" / "src" / "model.rs").read_text(encoding="utf-8")
+    check("metrics_json" in loopmod and "CallMetrics" in loopmod
+          and "prompt_cache_key" in model_rs and "CallMetrics" in model_rs
+          and "from_usage" in loopmod,
+          "loopmod: metrics в usage-событии; model.rs: prompt_cache_key/CallMetrics")
+
     passed_count = sum(1 for ok_flag, _ in RESULTS if ok_flag)
     for ok_flag, message in RESULTS:
         print(f"[{'ok' if ok_flag else 'FAIL'}] {message}")

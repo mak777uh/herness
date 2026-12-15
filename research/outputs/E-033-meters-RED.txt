@@ -1,0 +1,17 @@
+# RED E-033-meters (D-47/D-59, task-25) — canonical TokenUsage/CallMetrics
+date: 2026-12-15T11:40:37Z
+baseline: git archive 7dc20a8aaf20327adc53e48ae5a570b49333c739 (7dc20a8, CI 49528836278 success) + только tests/test_journal_usage.py из рабочего дерева
+прогноз: 10 проверок; 1–7 зелёные на baseline (5 journal_usage_r1 + 3 ownersig_r1 + полный lib + статика + типизация + манифест 151), 8–10 красные (bridge usage_summary / room_ui metrics / metrics в loopmod отсутствуют — D-47 не реализован на baseline)
+rc: 1
+вывод:
+   [ok] journal_usage_r1-тестов 5/5, провалено 0 (rc=0)
+   [ok] ownersig_r1-тестов 3/3, провалено 0 (rc=0)
+   [ok] полный lib-прогон без провалов (rc=0, failed=0)
+   [ok] resume не парсит прозу: split("потрачено ") удалён из loopmod.rs
+   [ok] писатель: проза step + типизированная usage вместе, decode_event знает usage
+   [ok] типизация журналов PASS — Rust-писатель вне словаря core/*.py (rc=0)
+   [ok] манифест знает suite (minimum_checks 7, python 151/151)
+   [FAIL] bridge usage_summary: DeepSeek/OpenAI/Anthropic/OpenCode/Alibaba, без выдуманных нулей
+   [FAIL] room_ui metrics: usage/cached_tokens/cache%/context% из журнала; без usage — null, не 0
+   [FAIL] loopmod: metrics в usage-событии; model.rs: prompt_cache_key/CallMetrics
+   итог: 7/10

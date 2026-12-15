@@ -111,7 +111,7 @@ def manifest_workflow_and_frozen_production():
     step = workflow.split("- name: Linux namespace mapping candidate", 1)[1].split("- name:", 1)[0]
     assert trust in step and "bin/netns_mapping_candidate_probe.py --output" in step
     frozen = {
-        "bin/bridge.py": "e3762b0f989d902a211079012d02c4b9085a829b322f044e5db1dea6aed1865e",
+        "bin/bridge.py": "25fbdf4454459ae5447a9f3c3cf5ffbc244700baddd07afcf784f6700e1db0ea",
         "tests/test_bridge_net_namespace.py": "c8efc7e10d5587a8e9402c076014464818aab5596664cbc53b6329f6b5caa958",
         "bin/netns_candidate_probe.py": "2cbeda0514f8f1b439196056d75bdeed9270e93989ad2a273ed05a65525a54a4",
         "tests/test_linux_netns_propagation.py": "dbb4190090728e02df1292926acf2bc8f1843288401f0d6b96f52913c486df39",

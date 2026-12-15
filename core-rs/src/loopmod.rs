@@ -2097,6 +2097,13 @@ fn run_task_from(
     let mut prompt = compose_prompt(task, &history, last.as_deref());
     let host_run = std::env::var("HS_HOST_RUN").ok();
     let host_session = std::env::var("HS_HOST_SESSION").ok();
+    // D-47/task-25: canonical metrics (usage/кэш/контекст/скорость) — только из ответа
+    // провайдера; неизвестное остаётся null, не 0. context_window — из env HS_CONTEXT_WINDOW.
+    let context_window: Option<u64> = std::env::var("HS_CONTEXT_WINDOW")
+        .ok()
+        .and_then(|value| value.trim().parse::<u64>().ok())
+        .filter(|value| *value > 0);
+    let mut last_metrics: Option<crate::model::CallMetrics> = None;
 
     while attempts < budget.steps && steps < budget.steps {
         if started.elapsed().as_secs_f64() > budget.seconds {
@@ -2106,16 +2113,26 @@ fn run_task_from(
             break;
         }
         attempts += 1;
+        let call_started = std::time::Instant::now();
         let reply = link.complete(&prompt);
+        let call_wall_ms = call_started.elapsed().as_millis() as u64;
+        let call_usage = link.last_usage();
         // Неизвестный расход не считается нулевым: флаг переживёт шаг и даст статус
         // `unknown-cost` вместо `done` (план этап 1.5).
-        match link.last_usage() {
+        match &call_usage {
             Some(usage) => match usage.allowance {
                 Some(money) if money.is_finite() && money >= 0.0 => spent += money,
                 _ => cost_unknown = true,
             },
             None => cost_unknown = true,
         }
+        // D-47/task-25: canonical metrics этого вызова (usage/cache/context/скорость).
+        last_metrics = Some(crate::model::CallMetrics::from_usage(
+            call_usage.as_ref(),
+            link.last_model(),
+            Some(call_wall_ms),
+            context_window,
+        ));
         let reply = match reply {
             Reply::Text(text) => text,
             Reply::End => break,
@@ -2230,8 +2247,15 @@ fn run_task_from(
                 // по умолчанию сортирует ключи алфавитом ({"spent":..,"step":..}), а
                 // канонической записи нужен байт-в-байт детерминированный вид
                 // {"step":..,"spent":..} — тот же, что в фикстурах продолжения.
+                // D-47/task-25: к канонической usage-записи добавляется metrics
+                // (usage/cache/context/скорость/wall_ms); префикс "step"/"spent" и
+                // resume_state (читает только их) сохранены байт-в-байт.
+                let metrics_json = last_metrics
+                    .as_ref()
+                    .map(|metrics| metrics.to_json().to_string())
+                    .unwrap_or_else(|| "null".to_string());
                 record(&mut journal, &mut events, "usage",
-                       format!("{{\"step\":{steps},\"spent\":{spent:.8}}}"))?;
+                       format!("{{\"step\":{steps},\"spent\":{spent:.8},\"metrics\":{metrics_json}}}",))?;
                 // Долговечность на каждом шаге: журнал на диске нужен для продолжения после
                 // обрыва питания. Без sync файл остаётся в кэше, и обрыв уносит прогон целиком —
                 // продолжать будет нечего (F-0027).
@@ -3041,6 +3065,10 @@ mod tests {
                     prompt_tokens: 0,
                     completion_tokens: 0,
                     allowance: self.costs.get(self.index - 1).copied().flatten(),
+                    total_tokens: Some(0),
+                    cache_read_tokens: None,
+                    cache_write_tokens: None,
+                    reasoning_tokens: None,
                 })
             }
         }
@@ -4672,7 +4700,15 @@ mod tests {
                 "DONE конец".to_string(),
             ],
             index: 0,
-            usage: crate::model::Usage { prompt_tokens: 10, completion_tokens: 10, allowance: Some(0.02) },
+            usage: crate::model::Usage {
+                prompt_tokens: 10,
+                completion_tokens: 10,
+                allowance: Some(0.02),
+                total_tokens: Some(20),
+                cache_read_tokens: None,
+                cache_write_tokens: None,
+                reasoning_tokens: None,
+            },
         };
         let budget = Budget { steps: 10, seconds: 30.0, allowance: 0.01 };
         let outcome = run_task_with_budget(&journal, "тест", &mut link, budget, all_tools()).unwrap();

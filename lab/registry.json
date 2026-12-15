@@ -1886,6 +1886,24 @@
    "status": "running",
    "updated": "2026-12-15",
    "note": "prereg запечатан ДО кода на baseline 7dc20a8 (CI 49528836278 success); closure — research/outputs/E-033-meters-CLOSURE.txt (план)."
+  },
+  {
+   "id": "E-0180",
+   "title": "E-033-meters-LOOPMOD-BASELINE: sealed carrier baseline core-rs/src/loopmod.rs (D-47/task-25: canonical metrics в usage-событии; prompt_cache_key в model.rs)",
+   "hypothesis": "Sealed carrier baseline с точным hash нового loopmod.rs + W03 successor R10 (E-0181) позволят W03 Review3 9/9: loopmod.rs авторизуется R10 carrier hash; accept.py/review1.py и прочие protected остаются за R8/R9/baseline.",
+   "prereg": "lab/prereg/E-033-meters-LOOPMOD-BASELINE.json",
+   "status": "running",
+   "updated": "2026-12-15",
+   "note": "carrier baseline E-0180: core-rs/src/loopmod.rs e63ac01d… (D-47/task-25: metrics в usage-событии)"
+  },
+  {
+   "id": "E-0181",
+   "title": "W03-REVIEW3-SUCCESSOR-BASELINE-R10: sealed successor для разрешённого изменения core-rs/src/loopmod.rs (D-47/task-25: canonical metrics в usage-событии)",
+   "hypothesis": "R10 по образцу R7/R8 сохранит 9/9 controls: прежние protected artifacts проверяются по исходному baseline/R8/R9, loopmod.rs — по sealed carrier hash E-0180; accept.py — R8, review1.py — R9.",
+   "prereg": "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R10.json",
+   "status": "running",
+   "updated": "2026-12-15",
+   "note": "W03 successor R10 (E-0181): core-rs/src/loopmod.rs; carrier E-0180"
   }
  ]
 }

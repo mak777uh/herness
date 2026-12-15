@@ -112,6 +112,60 @@ def token_fingerprint(token: str) -> str:
     return hashlib.sha256(token.encode("utf-8")).hexdigest()[:12]
 
 
+def usage_summary(payload: bytes) -> dict:
+    """Нормализованный расход из ответа провайдера для лога моста (D-47/task-25).
+
+    Только числа использования (prompt/completion/total/cache_read/cache_write/reasoning/
+    allowance); тела, заголовки, ключи и тексты не сохраняются. Неизвестное — отсутствие
+    ключа, а не 0. Поддерживает DeepSeek/OpenAI/Alibaba/Anthropic/OpenCode.
+    """
+    try:
+        parsed = json.loads(payload.decode("utf-8"))
+    except Exception:  # noqa: BLE001 — тело может быть не JSON
+        return {}
+    usage = parsed.get("usage") if isinstance(parsed, dict) else None
+    if not isinstance(usage, dict):
+        return {}
+    opencode = usage.get("opencode") if isinstance(usage.get("opencode"), dict) else {}
+
+    def pick(*paths):
+        for path in paths:
+            current = usage
+            for key in path:
+                if not isinstance(current, dict):
+                    current = None
+                    break
+                current = current.get(key)
+            if isinstance(current, (int, float)) and not isinstance(current, bool):
+                return current
+        return None
+
+    summary = {
+        "prompt_tokens": pick(("prompt_tokens",), ("input_tokens",)),
+        "completion_tokens": pick(("completion_tokens",), ("output_tokens",)),
+        "total_tokens": pick(("total_tokens",)),
+        "cache_read": pick(
+            ("prompt_cache_hit_tokens",),
+            ("prompt_tokens_details", "cached_tokens"),
+            ("input_tokens_details", "cached_tokens"),
+            ("cache_read_input_tokens",),
+            ("opencode", "tokens", "cache_read"),
+        ),
+        "cache_write": pick(
+            ("prompt_cache_write_tokens",),
+            ("cache_creation_input_tokens",),
+            ("opencode", "tokens", "cache_write"),
+        ),
+        "reasoning": pick(
+            ("completion_tokens_details", "reasoning_tokens"),
+            ("reasoning_tokens",),
+            ("output_tokens_details", "reasoning_tokens"),
+        ),
+        "allowance": opencode.get("allowance") if isinstance(opencode.get("allowance"), (int, float)) else None,
+    }
+    return {key: value for key, value in summary.items() if value is not None}
+
+
 def read_token(path: Path) -> str:
     text = path.read_text(encoding="utf-8").strip()
     if not text:
@@ -725,16 +779,8 @@ def make_handler(bridge: Bridge):
                 body, http_request.path,
                 {"content-type": http_request.headers.get("content-type", "")},
             )
-            usage = {}
-            try:
-                parsed = json.loads(payload.decode("utf-8"))
-                oc = ((parsed.get("usage") or {}).get("opencode") or {})
-                usage = {
-                    "allowance": oc.get("allowance"),
-                    "cache_read": (oc.get("tokens") or {}).get("cache_read"),
-                }
-            except Exception:  # noqa: BLE001 — тело может быть не JSON
-                usage = {}
+            # D-47/task-25: нормализованный usage для лога (без тел/секретов).
+            usage = usage_summary(payload)
             bridge.log({
                 "ts": time.time(),
                 "path": self._path,

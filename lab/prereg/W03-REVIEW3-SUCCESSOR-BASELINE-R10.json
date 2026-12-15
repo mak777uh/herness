@@ -1,0 +1,48 @@
+{
+ "id": "E-0181",
+ "title": "W03-REVIEW3-SUCCESSOR-BASELINE-R10: sealed successor для разрешённого изменения core-rs/src/loopmod.rs (D-47/task-25: canonical metrics в usage-событии)",
+ "date": "2026-12-15",
+ "baseline_commit": "f1540d804d2ebaaf3eb4392b6490aa1965e5536c",
+ "baseline_head": "f1540d804d2ebaaf3eb4392b6490aa1965e5536c",
+ "status": "open",
+ "schema": 2,
+ "question": "Как сохранить исторический W03 Review3 и допустить только уже запечатанный successor hash core-rs/src/loopmod.rs из carrier E-0180 (D-47/task-25), не объявляя прежний baseline неизменным и не ослабляя остальные controls?",
+ "hypothesis": "R10 по образцу R7/R8 сохранит 9/9 controls: прежние protected artifacts проверяются по исходному baseline/R8/R9, loopmod.rs — по sealed carrier hash E-0180; accept.py — R8, review1.py — R9.",
+ "criterion": "PASS только если W03 Review3 9/9; R10 проверяет carrier E-0180 и sidecar, loopmod hash == authorized_successor.sha256; исторические E-0091..E-0179 и их sidecar не меняются. Любая подмена/повреждение/расширение скипа — RED.",
+ "arms": [
+  "R10 (loopmod через carrier E-0180) — выбираемый; альтернатива (не менять loopmod) отвергнута: metrics должны быть в журнале (D-47)."
+ ],
+ "sensitivity": "Разведка ДО запечатания: loopmod.rs 267999/4890/e63ac01d…; Rust lib 242/242; W03 Review3 9/9 до R10; R8/R9-пины (accept.py/review1.py) продолжают действовать.",
+ "unit_of_analysis": "один защищённый файл = один sha256-пин; один successor = одна запись authorized_successor + baseline_sha256.",
+ "primary_metric": "W03 Review3 9/9; test_w18 14/14; Rust lib 242/242; loopmod hash == carrier/R10.",
+ "test": "W03 review3 9/9 (R1..R10); W18 14/14; tests/test_journal_usage.py 10/10; cargo test --release --lib; gates auto clean.",
+ "stopping_rule": "PASS: R10/carrier запечатаны, review3 9/9, W18 14/14, Rust 242/242; registry E-0180/E-0181 closed; CI success. Стоп при расхождении hash/печати или падении review3.",
+ "predecessor": "E-0179 R9; E-0177 R8; E-0180 carrier; E-033 E-033-meters",
+ "refs_search": [
+  "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R9.json",
+  "lab/prereg/E-033-meters-LOOPMOD-BASELINE.json",
+  "tests/test_w03_lifecycle_review3.py"
+ ],
+ "authorized_successor": {
+  "prereg": "lab/prereg/E-033-meters-LOOPMOD-BASELINE.json",
+  "baseline_commit": "f1540d804d2ebaaf3eb4392b6490aa1965e5536c",
+  "path": "core-rs/src/loopmod.rs",
+  "sha256": "e63ac01d0017a6c9ac90e3c9382d25348101c166bb0206b8dc9975f7fca52f07",
+  "representation": "CRLF checkout согласно .gitattributes; Git blob LF имеет отдельный hash"
+ },
+ "baseline_sha256": {
+  "core-rs/src/loopmod.rs": "e63ac01d0017a6c9ac90e3c9382d25348101c166bb0206b8dc9975f7fca52f07",
+  "lab/prereg/E-033-meters-LOOPMOD-BASELINE.json": "7d23c27e9705e55a3518f8cfce2be518656205de22c2e9d203b1c996760c770e",
+  "lab/prereg/E-033-meters-LOOPMOD-BASELINE.json.sha256": "3885964e7be0493d21e2c643c8f85db6fb2fa695f25784bbe25a928ef243af2f"
+ },
+ "baseline_red": "W03 Review3 до R10: loopmod.rs (D-47) не совпадает с пином R8 → FAIL (2026-12-15).",
+ "known_limits": [
+  "R10 авторизует ровно loopmod.rs; accept.py остаётся за R8, review1.py за R9; прочие protected files — исходным baseline.",
+  "D-47 меняет usage-событие (добавлены metrics; step/spent сохранены); resume fail-closed не ослаблен."
+ ],
+ "implementation_scope": "Только R10 (+sidecar), carrier E-0180 (+sidecar), tests/test_w03_lifecycle_review3.py (R10-блок), test_w18_clean_clone.py (пины loopmod), registry E-0180/E-0181, closure E-033.",
+ "success_criteria": "W03 review3 9/9; W18 14/14; Rust 242/242; R10 baseline_sha256 == файлам; carrier seal ok.",
+ "negative_controls": [
+  "подмена loopmod/R10/carrier → RED; испорченная печать → RED; изменение accept.py/review1.py без successor → RED; скип loopmod в R8 расширен только на loopmod.py."
+ ]
+}
