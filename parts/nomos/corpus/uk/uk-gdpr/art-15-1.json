@@ -1,0 +1,65 @@
+{
+  "schema": "nomos.module/1",
+  "id": "uk-gdpr-art-15-1",
+  "title": "Right of access by the data subject",
+  "jurisdiction": "UK",
+  "source": "uk-gdpr",
+  "locator": "Art. 15(1)",
+  "instrument": "regulation",
+  "status": "in_force",
+  "valid_from": "2018-05-25",
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "right",
+      "bearer": "data_subject",
+      "counterparty": "controller",
+      "action": {
+        "verb": "access",
+        "object": "personal_data",
+        "class": "access_personal_data",
+        "negated": false
+      },
+      "conditions": [
+        "request_made"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "A second instance of the access slot in the pool: comparable one-to-one with the Canadian clause 4.9 and the Russian article 14.",
+      "anchor": {
+        "quote": "The data subject shall have the right to obtain from the controller confirmation as to whether or not personal data concerning him or her are being processed",
+        "lang": "en",
+        "sha256": "5c432e5557b64989c5cc09372d425a9801b0cb350ff908d1bfdcd23c62741e0a",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "data-subject-right"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-01",
+    "reviewed_by": null
+  },
+  "enacting_authority": "uk-parliament",
+  "competence_basis": "constitution:uk"
+}

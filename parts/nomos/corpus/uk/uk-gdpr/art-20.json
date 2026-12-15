@@ -1,0 +1,66 @@
+{
+  "schema": "nomos.module/1",
+  "id": "uk-gdpr-art-20",
+  "title": "Right to data portability",
+  "jurisdiction": "UK",
+  "source": "uk-gdpr",
+  "locator": "Art. 20(1)",
+  "instrument": "regulation",
+  "status": "in_force",
+  "valid_from": "2018-05-25",
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "right",
+      "bearer": "data_subject",
+      "counterparty": "controller",
+      "action": {
+        "verb": "receive",
+        "object": "personal_data",
+        "class": "port_personal_data",
+        "negated": false
+      },
+      "conditions": [
+        "consent_basis",
+        "automated_means"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "Extracted from the pinned UK GDPR text; the anchor occurs exactly once.",
+      "anchor": {
+        "quote": "The data subject shall have the right to receive the personal data concerning him or her, which he or she has provided to a controller, in a structured, commonly used and machine-readable format",
+        "lang": "en",
+        "sha256": "5b72174454aa8a6e98db325b79d0f03842e16417c6273e8dd17cd51d17247037",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "data-subject-right"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-02",
+    "reviewed_by": null
+  },
+  "enacting_authority": "uk-parliament",
+  "competence_basis": "constitution:uk"
+}

@@ -1,0 +1,67 @@
+{
+  "schema": "nomos.module/1",
+  "id": "ca-pipeda-4-10-2",
+  "title": "Principle 10 — Complaint procedures",
+  "jurisdiction": "CA",
+  "source": "ca-pipeda",
+  "locator": "Sch. 1, cl. 4.10.2",
+  "instrument": "statute",
+  "status": "in_force",
+  "valid_from": "2001-01-01",
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "duty",
+      "bearer": "organization",
+      "counterparty": "individual",
+      "action": {
+        "verb": "handle",
+        "object": "complaints",
+        "class": "handle_complaints",
+        "negated": false
+      },
+      "conditions": [
+        "complaint_received"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "A procedure module: it exists to make the challenge in clause 4.10 operative.",
+      "anchor": {
+        "quote": "Organizations shall put procedures in place to receive and respond to complaints or inquiries about their policies and practices",
+        "lang": "en",
+        "sha256": "94784edff83065ffbb76094e36ec1142c831004a1cadb73a8ace6373d7f30e72",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "procedure"
+  ],
+  "implements": [
+    "ca-pipeda-4-10"
+  ],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-01",
+    "reviewed_by": null
+  },
+  "enacting_authority": "ca-parliament",
+  "competence_basis": "constitution:ca"
+}

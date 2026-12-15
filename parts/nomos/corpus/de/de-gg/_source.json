@@ -1,0 +1,26 @@
+{
+  "schema": "nomos.source/1",
+  "id": "de-gg",
+  "title": "Grundgesetz für die Bundesrepublik Deutschland",
+  "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+  "url": "https://www.gesetze-im-internet.de/gg/art_103.html",
+  "kind": "official",
+  "retrieved_at": "2026-11-02",
+  "lang": "de",
+  "instrument": "constitution",
+  "jurisdiction": "DE",
+  "licence": "amtliches Werk, § 5 UrhG",
+  "notes": "Legacy ISO-8859-1 pages; the fetcher decodes UTF-8 when valid and Latin-1 otherwise, so quotes with umlauts are compared as published.",
+  "parts": [
+    {
+      "url": "https://www.gesetze-im-internet.de/gg/art_103.html",
+      "note": "Art. 103",
+      "text_sha256": "0f2d357938f6e877e89734af3c076197fe8d0c2f1dba3935c065cc6a14d669ee"
+    },
+    {
+      "url": "https://www.gesetze-im-internet.de/gg/art_19.html",
+      "note": "Art. 19",
+      "text_sha256": "8d7449f793dc7d6fa705a38fdf528fe71a0925ed674798fb0c41af7cb282ef83"
+    }
+  ]
+}

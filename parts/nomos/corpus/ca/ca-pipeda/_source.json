@@ -1,0 +1,15 @@
+{
+  "schema": "nomos.source/1",
+  "id": "ca-pipeda",
+  "title": "Personal Information Protection and Electronic Documents Act (PIPEDA), S.C. 2000, c. 5",
+  "publisher": "Department of Justice Canada (laws-lois.justice.gc.ca)",
+  "url": "https://laws-lois.justice.gc.ca/eng/acts/P-8.6/FullText.html",
+  "kind": "official",
+  "retrieved_at": "2026-11-01",
+  "lang": "en-CA",
+  "instrument": "statute",
+  "jurisdiction": "CA",
+  "licence": "Open Government Licence – Canada",
+  "notes": "Consolidated full text as published by the Department of Justice. Schedule 1 contains the ten fair-information principles; the Act's own sections (e.g. s. 9) qualify them. Quoted wording is Canadian English: 'personal information', 'organization', 'individual'.",
+  "text_sha256": "7a757e35f7921da2485a20f844d5b698ec2f032b1d0d6fa8ee02b5d5cd2fdfe1"
+}

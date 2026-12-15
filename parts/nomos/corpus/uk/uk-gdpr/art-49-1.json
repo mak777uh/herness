@@ -1,0 +1,67 @@
+{
+  "schema": "nomos.module/1",
+  "id": "uk-gdpr-art-49-1",
+  "title": "Derogations for specific situations: transfers",
+  "jurisdiction": "UK",
+  "source": "uk-gdpr",
+  "locator": "Art. 49(1)",
+  "instrument": "regulation",
+  "status": "in_force",
+  "valid_from": "2018-05-25",
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "privilege",
+      "bearer": "controller",
+      "counterparty": "data_subject",
+      "action": {
+        "verb": "transfer",
+        "object": "personal_data",
+        "class": "transfer_personal_data",
+        "negated": false
+      },
+      "conditions": [
+        "third_country",
+        "not_repetitive",
+        "compelling_legitimate_interests"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "A derogation, not the general transfer power: the conditions are part of the cell, so it does not answer a question about transfers without them.",
+      "anchor": {
+        "quote": "a transfer to a third country or an international organisation may take place only if the transfer is not repetitive, concerns only a limited number of data subjects, is necessary for the purposes of compelling legitimate interests pursued by the controller",
+        "lang": "en",
+        "sha256": "22832dfdd48eeef04ca2e81d473044223709edbe507b8cfc2dcaeafe08ea2542",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "transfer"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-02",
+    "reviewed_by": null
+  },
+  "enacting_authority": "uk-parliament",
+  "competence_basis": "constitution:uk"
+}

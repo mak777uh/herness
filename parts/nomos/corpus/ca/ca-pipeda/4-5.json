@@ -1,0 +1,67 @@
+{
+  "schema": "nomos.module/1",
+  "id": "ca-pipeda-4-5",
+  "title": "Principle 5 — Limiting use, disclosure and retention",
+  "jurisdiction": "CA",
+  "source": "ca-pipeda",
+  "locator": "Sch. 1, cl. 4.5",
+  "instrument": "statute",
+  "status": "in_force",
+  "valid_from": "2001-01-01",
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "duty",
+      "bearer": "organization",
+      "counterparty": "individual",
+      "action": {
+        "verb": "use",
+        "object": "personal_data",
+        "class": "use_personal_data",
+        "negated": true
+      },
+      "conditions": [
+        "other_purpose",
+        "no_consent",
+        "not_required_by_law"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "Two exceptions in the text (consent, legal requirement) are encoded as conditions rather than as separate exception modules, because the provision states them inline.",
+      "anchor": {
+        "quote": "Personal information shall not be used or disclosed for purposes other than those for which it was collected",
+        "lang": "en",
+        "sha256": "ece38a2c1d2d339514303c939d15fb0ecaedace482e67f0c7e968ebbd8c1f955",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "principle"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-01",
+    "reviewed_by": null
+  },
+  "enacting_authority": "ca-parliament",
+  "competence_basis": "constitution:ca"
+}

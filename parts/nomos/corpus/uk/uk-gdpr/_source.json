@@ -1,0 +1,16 @@
+{
+  "schema": "nomos.source/1",
+  "id": "uk-gdpr",
+  "title": "UK GDPR — Regulation (EU) 2016/679 as retained and amended in the United Kingdom",
+  "publisher": "The National Archives (legislation.gov.uk)",
+  "url": "https://www.legislation.gov.uk/eur/2016/679/data.xml",
+  "kind": "official",
+  "retrieved_at": "2026-11-01",
+  "text_sha256": "eb3230ddb8e27cec0e28dd3f842333f327eef1a28c5fc42b29da55b37ef6d1f3",
+  "bytes_sha256": "88ddba5775c38eb5f90542c96abace3c0e16905eec4d9525a13ede3e88508b68",
+  "lang": "en-GB",
+  "instrument": "regulation",
+  "jurisdiction": "UK",
+  "licence": "Crown copyright, Open Government Licence v3.0",
+  "notes": "Consolidated text as at 2026-09-30. This is the UK-retained version, not the EU original: Art. 6(1)(ea), 17, 33 and 83 differ from Regulation (EU) 2016/679, so quoted wording is UK wording. The document is NOT byte-stable across fetches: two fetches on 2026-11-01 returned the same 1,675,157 bytes length with different SHA-256 (88ddba57… vs 2985c202…), while the normalised text digest was identical (eb3230dd…). Only the normalised text is pinned; bytes_sha256 is informational."
+}

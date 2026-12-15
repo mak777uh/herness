@@ -1,0 +1,19 @@
+{
+  "schema": "nomos.stack/1",
+  "id": "erasure-complete",
+  "title": "Erasure: a right, its exception and a procedure that performs it",
+  "mode": "compose",
+  "modules": [
+    "uk-gdpr-art-17-1",
+    "uk-gdpr-art-17-3-b",
+    "model-erasure-procedure"
+  ],
+  "origin": {
+    "policy": "mixed_declared",
+    "precedence": [
+      "UK",
+      "INT"
+    ],
+    "note": "UK provision governs; the procedure is an authored model adopted as machinery."
+  }
+}

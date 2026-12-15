@@ -1,0 +1,35 @@
+{
+  "schema": "nomos.stack/1",
+  "id": "planetary-demo",
+  "title": "Planetary demo: two legal orders, one hypothetical territory",
+  "mode": "compose",
+  "target": {
+    "territory": "Hypothetical territory (not a state)",
+    "note": "A demonstration that a territory can draw from more than one legal order, declare which one governs in a clash, and inspect what the mix costs."
+  },
+  "origin": {
+    "policy": "mixed_declared",
+    "precedence": ["UK", "RU"],
+    "note": "The territory adopts UK data-protection provisions first and Russian ones as a secondary source; the order is declared, not inferred."
+  },
+  "modules": [
+    "uk-gdpr-art-5-1-a",
+    "uk-gdpr-art-6-1-a",
+    "uk-gdpr-art-17-1",
+    "uk-gdpr-art-17-3-b",
+    "uk-gdpr-art-33-1",
+    "ru-152fz-art-5-1",
+    "ru-152fz-art-6-1-1",
+    "ru-152fz-art-6-1-5",
+    "ru-152fz-art-18-1-2",
+    "ru-152fz-art-22-1",
+    "ru-152fz-art-24-1",
+    "model-consent-revocable"
+  ],
+  "constraints": {
+    "require_procedure_for_obligations": true,
+    "require_sanction_for_prohibitions": true,
+    "accept_resolutions": true
+  },
+  "created": "2026-11-01"
+}

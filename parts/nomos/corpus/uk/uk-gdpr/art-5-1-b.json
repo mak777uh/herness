@@ -1,0 +1,68 @@
+{
+  "schema": "nomos.module/1",
+  "id": "uk-gdpr-art-5-1-b",
+  "title": "Purpose limitation",
+  "jurisdiction": "UK",
+  "source": "uk-gdpr",
+  "locator": "Art. 5(1)(b)",
+  "instrument": "regulation",
+  "status": "in_force",
+  "valid_from": "2018-05-25",
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "duty",
+      "bearer": "controller",
+      "counterparty": "data_subject",
+      "action": {
+        "verb": "process",
+        "object": "personal_data",
+        "class": "process_personal_data",
+        "negated": false
+      },
+      "conditions": [
+        "specified_purpose",
+        "explicit_purpose",
+        "legitimate_purpose",
+        "compatible_purpose"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "Modelled as a duty with four conditions; the incompatible-reuse prohibition is the negated reading of the same duty.",
+      "anchor": {
+        "quote": "collected (whether from the data subject or otherwise) for specified, explicit and legitimate purposes",
+        "lang": "en",
+        "sha256": "7a2e783bad2a631e25488bfe76c2e92434d6c112dfa28cc683806016ecc62570",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "principle"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-01",
+    "reviewed_by": null
+  },
+  "enacting_authority": "uk-parliament",
+  "competence_basis": "constitution:uk"
+}

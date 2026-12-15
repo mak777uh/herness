@@ -1,0 +1,64 @@
+{
+  "schema": "nomos.module/1",
+  "id": "ru-152fz-art-6-1-5",
+  "title": "Договор как условие обработки",
+  "jurisdiction": "RU",
+  "source": "ru-152fz",
+  "locator": "ст. 6 ч. 1 п. 5",
+  "instrument": "statute",
+  "status": "in_force",
+  "valid_from": "2026-07-26",
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "privilege",
+      "bearer": "operator",
+      "counterparty": "data_subject",
+      "action": {
+        "verb": "process",
+        "object": "personal_data",
+        "class": "process_personal_data",
+        "negated": false
+      },
+      "conditions": [
+        "contract_needed"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": true,
+      "anchor": {
+        "quote": "обработка персональных данных необходима для исполнения договора, стороной которого либо выгодоприобретателем или поручителем по которому является субъект персональных данных",
+        "lang": "ru",
+        "sha256": "7955ddbea28e693f26142ae0e07eb40bb821ed63c11167869e4ec2cbdcbd51ff",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "lawful-basis"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-01",
+    "reviewed_by": null
+  },
+  "enacting_authority": "ru-parliament",
+  "competence_basis": "constitution:ru"
+}

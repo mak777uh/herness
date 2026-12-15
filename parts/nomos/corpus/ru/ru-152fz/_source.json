@@ -1,0 +1,56 @@
+{
+  "schema": "nomos.source/1",
+  "id": "ru-152fz",
+  "title": "Федеральный закон от 27.07.2006 № 152-ФЗ «О персональных данных»",
+  "publisher": "КонсультантПлюс (консолидированная редакция)",
+  "url": "https://www.consultant.ru/document/cons_doc_LAW_61801/",
+  "kind": "consolidated",
+  "retrieved_at": "2026-11-01",
+  "lang": "ru",
+  "instrument": "statute",
+  "jurisdiction": "RU",
+  "licence": "Текст закона — официальный документ; разметка и консолидация — КонсультантПлюс",
+  "notes": "Редакция от 26.07.2026, опубликована постатейно; источник объявлен консолидированным, а не официальным первоисточником (см. docs/provenance.md о лестнице силы источника). Каждая статья — отдельный документ в parts; цитаты проверяются по объединённому нормализованному тексту.",
+  "parts": [
+    {
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_61801/96fbc469f91f57235cc842a85e0516a99f23dc85/",
+      "note": "ст. 5",
+      "text_sha256": "b50e507904a38cc66844c913d403655e7241370b4fac2756c00ae1e7e2070e19"
+    },
+    {
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_61801/315f051396c88f1e4f827ba3f2ae313d999a1873/",
+      "note": "ст. 6",
+      "text_sha256": "7ae5314c7c5cc9f3ae057be504db5970717cb4cefea640ce1c0b1468435b2b1e"
+    },
+    {
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_61801/6c94959bc017ac80140621762d2ac59f6006b08c/",
+      "note": "ст. 9",
+      "text_sha256": "f8facba6bb19021ae5e081e2ef7022f18890b2a92276539dc7493845544a0c80"
+    },
+    {
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_61801/eeeebe22bf738fd65bb66b95cc278911ae2525ee/",
+      "note": "ст. 18.1",
+      "text_sha256": "290b9dfb281513eadecfeb644f19b4564ebf95ec4d8990edd4349a8110e32410"
+    },
+    {
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_61801/d996966e22e1320c9de1ab82d9f6be12c3d9d765/",
+      "note": "ст. 22",
+      "text_sha256": "89c2acbcd22835493a35e7ed180b774bf3ac4f3c698235777d269c8dcb0fd4fc"
+    },
+    {
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_61801/741d689fd8f2aaf6a0a81af1cba20b45e78c2849/",
+      "note": "ст. 24",
+      "text_sha256": "b62d2fd4f784f8144b754cecfc14ac353eaa27586c2a83dcdfe6fa2ff00b5c61"
+    },
+    {
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_61801/34585db685164ddd73440bf08348903bff6715aa/",
+      "note": "ст. 14",
+      "text_sha256": "7255e807693feff3890e82abbdbed799a7b6d8406d9c133617d1e58ac825fe5f"
+    },
+    {
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_61801/d3fe43a7c415353b17faab255bc0de92bea127da/",
+      "note": "ст. 21",
+      "text_sha256": "dc8e85d0e189c56e49d6b76c0ef0877853022cca8878409818cd8e1d500f11c7"
+    }
+  ]
+}

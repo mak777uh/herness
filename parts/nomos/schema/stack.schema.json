@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mak777uh/nomos/schema/stack.schema.json",
+  "title": "Nomos stack",
+  "description": "A selection of modules assembled for a territory, with the mode that says what the selection claims.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "title", "mode", "modules"],
+  "properties": {
+    "schema": { "const": "nomos.stack/1" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]{2,79}$" },
+    "title": { "type": "string", "minLength": 3, "maxLength": 200 },
+    "mode": {
+      "enum": ["compose", "compare", "audit"],
+      "description": "compose = drafting a legal stack; compare = equivalence against a reference; audit = check an existing stack."
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "territory": { "type": "string", "maxLength": 80 },
+        "note": { "type": "string", "maxLength": 400 }
+      }
+    },
+    "modules": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]{2,79}$" }
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "require_procedure_for_obligations": { "type": "boolean" },
+        "require_sanction_for_prohibitions": { "type": "boolean" },
+        "accept_resolutions": { "type": "boolean" }
+      }
+    },
+    "origin": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "policy": {
+          "enum": ["single_order", "mixed_declared"],
+          "description": "single_order = one legal order; mixed_declared = the territory mixes orders and says which governs."
+        },
+        "precedence": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[A-Z]{2,3}(-[A-Z0-9]{1,8})?$" },
+          "description": "Adopted orders, highest priority first."
+        },
+        "note": { "type": "string", "maxLength": 400 }
+      }
+    },
+    "created": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }
+  }
+}

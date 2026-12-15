@@ -1,0 +1,104 @@
+{
+  "schema": "nomos.module/1",
+  "id": "model-consent-revocable",
+  "title": "Model clause: revocable consent (authored)",
+  "jurisdiction": "INT",
+  "source": "model-consent",
+  "locator": "cl. 1-3",
+  "instrument": "model_law",
+  "status": "draft",
+  "valid_from": null,
+  "valid_to": null,
+  "terms": [
+    {
+      "name": "consent",
+      "def": "A revocable permission given by the data subject for a stated purpose.",
+      "status": "closed"
+    }
+  ],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "duty",
+      "bearer": "controller",
+      "counterparty": "data_subject",
+      "action": {
+        "verb": "provide",
+        "object": "withdrawal_means",
+        "class": "provide_withdrawal_means",
+        "negated": false
+      },
+      "conditions": [
+        "consent_based_processing"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "Authored clause: a withdrawal channel as simple as the giving channel.",
+      "anchor": {
+        "quote": "Consent must be revocable by the data subject at any time",
+        "lang": "en",
+        "sha256": "b48408e58c80ec930b64619f2532be28bfefbf1c0915561b1b60592efaa63603",
+        "prefix": "",
+        "suffix": ""
+      }
+    },
+    {
+      "id": "a2",
+      "relation": "duty",
+      "bearer": "controller",
+      "counterparty": "data_subject",
+      "action": {
+        "verb": "process",
+        "object": "personal_data",
+        "class": "process_personal_data",
+        "negated": true
+      },
+      "conditions": [
+        "consent_withdrawn"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "Encoded as a negated duty, i.e. a prohibition to keep processing for the withdrawn purpose.",
+      "anchor": {
+        "quote": "The controller must stop processing for the withdrawn purpose",
+        "lang": "en",
+        "sha256": "b1849c4ea70d4efe33d97c8dfcc69954c2d7d73bb838f08182ca5f2ecb93c2fe",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "authored",
+    "model-clause"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "authored",
+    "by": "nomos-demo",
+    "date": "2026-11-01",
+    "reviewed_by": null
+  },
+  "enacting_authority": "nomos-demo",
+  "competence_basis": "authored"
+}

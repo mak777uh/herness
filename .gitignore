@@ -60,17 +60,21 @@ core-rs/acc.img
 core-rs/*.img
 lab/p27/musique/*.jsonl
 
-# части харнесса: независимые репозитории, у каждой свой git
-# клонируются командой python bin/migrate_parts.py --run
-#
-# VecDHT — исключение по решению владельца (10.11.2026): до появления отдельного
-# репозитория его файлы живут в herness, а свой .git остаётся локальным и не едет.
-# target/ — артефакты сборки, не код.
-parts/*/
-!parts/README.md
-!parts/MANIFEST.json
-# VecDHT: файлы едут, свой .git и target — нет.
-!parts/VecDHT/
+# Части харнесса (D-104): исходники всех четырёх частей теперь
+# вендорены в репозиторий (parts/<name>), без вложенных .git.
+# Оригинальные клоны с историей и бэкапы .git лежат вне репо:
+# C:\111\harness\parts и C:\111\herness-lab\parts-history.
+# В репо не едут только чужие .git, кэши и артефакты сборки.
+parts/*/.git/
+parts/**/.git/
+parts/**/__pycache__/
+parts/**/*.pyc
+parts/**/target/
+parts/**/.venv/
+parts/**/.pytest_cache/
+parts/**/.mypy_cache/
+parts/**/node_modules/
+parts/**/.lake/
 parts/VecDHT/.git/
 parts/VecDHT/target/
 # 13,3 МБ журнала верификации: гейт «большие файлы» запрещает больше 1 МБ в индексе

@@ -1,0 +1,62 @@
+{
+  "schema": "nomos.module/1",
+  "id": "ru-152fz-art-9-2",
+  "title": "Отзыв согласия субъектом персональных данных",
+  "jurisdiction": "RU",
+  "source": "ru-152fz",
+  "locator": "Ст. 9, ч. 2",
+  "instrument": "statute",
+  "status": "in_force",
+  "valid_from": "2006-07-27",
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "privilege",
+      "bearer": "data_subject",
+      "counterparty": "operator",
+      "action": {
+        "verb": "withdraw",
+        "object": "consent",
+        "class": "withdraw_consent",
+        "negated": false
+      },
+      "conditions": [],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "A privilege in the Russian text, like the Canadian one and unlike the UK right. The same words, a different relation.",
+      "anchor": {
+        "quote": "Согласие на обработку персональных данных может быть отозвано субъектом персональных данных.",
+        "lang": "ru",
+        "sha256": "d569d04afa16ca1551734577efb48955073dceaaeb98383d0055622c34b3d530",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-02",
+    "reviewed_by": null
+  },
+  "enacting_authority": "ru-parliament",
+  "competence_basis": "constitution:ru"
+}

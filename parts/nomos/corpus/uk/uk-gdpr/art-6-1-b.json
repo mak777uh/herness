@@ -1,0 +1,64 @@
+{
+  "schema": "nomos.module/1",
+  "id": "uk-gdpr-art-6-1-b",
+  "title": "Contract as a lawful basis",
+  "jurisdiction": "UK",
+  "source": "uk-gdpr",
+  "locator": "Art. 6(1)(b)",
+  "instrument": "regulation",
+  "status": "in_force",
+  "valid_from": "2018-05-25",
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "privilege",
+      "bearer": "controller",
+      "counterparty": "data_subject",
+      "action": {
+        "verb": "process",
+        "object": "personal_data",
+        "class": "process_personal_data",
+        "negated": false
+      },
+      "conditions": [
+        "contract_needed"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": true,
+      "anchor": {
+        "quote": "processing is necessary for the performance of a contract to which the data subject is party",
+        "lang": "en",
+        "sha256": "3c94501d20b907bbf6a7faf1adf0aae20e2453380902ed19528e8ea505e5344c",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "lawful-basis"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-01",
+    "reviewed_by": null
+  },
+  "enacting_authority": "uk-parliament",
+  "competence_basis": "constitution:uk"
+}

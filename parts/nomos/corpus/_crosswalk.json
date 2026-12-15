@@ -1,0 +1,24 @@
+{
+  "schema": "nomos.crosswalk/1",
+  "note": "Explicit correspondence between roles and acts in different legal orders. Only what is declared here is treated as the same or as a sub-act; everything else is compared as-is and will usually come out as NOT COMPARABLE rather than silently equal.",
+  "actors": {
+    "operator": "controller",
+    "organization": "controller",
+    "individual": "data_subject"
+  },
+  "institutions": {
+    "commission": "supervisory_authority",
+    "privacy_commissioner": "supervisory_authority"
+  },
+  "actions": {
+    "process_personal_data": [
+      "collect_personal_data",
+      "use_personal_data",
+      "disclose_personal_data",
+      "store_personal_data"
+    ]
+  },
+  "objects": {
+    "personal_information": "personal_data"
+  }
+}

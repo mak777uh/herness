@@ -1,0 +1,70 @@
+{
+  "schema": "nomos.module/1",
+  "id": "model-fine-sanction",
+  "title": "Model sanction: administrative fine (authored)",
+  "jurisdiction": "INT",
+  "source": "model-fine-sanction",
+  "locator": "cl. 1",
+  "instrument": "model_law",
+  "status": "draft",
+  "valid_from": null,
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "power",
+      "bearer": "supervisory_authority",
+      "counterparty": "controller",
+      "action": {
+        "verb": "impose",
+        "object": "fine",
+        "class": "impose_fine",
+        "negated": false
+      },
+      "conditions": [
+        "breach_established"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "A power to fine; the amount is deliberately absent.",
+      "anchor": {
+        "quote": "The supervisory authority may impose a fine for a breach of this Part.",
+        "lang": "en",
+        "sha256": "001492f0fe5a35a62a0e7e5082d212c6773757a3fed955512eabd67fcabf2384",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "authored",
+    "sanction"
+  ],
+  "implements": [
+    "model-no-sale"
+  ],
+  "institutions": [
+    "supervisory_authority"
+  ],
+  "extraction": {
+    "method": "authored",
+    "by": "nomos-demo",
+    "date": "2026-11-01",
+    "reviewed_by": null
+  },
+  "enacting_authority": "nomos-demo",
+  "competence_basis": "authored"
+}

@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nomos"
+version = "1.49.0"
+description = "A marketplace of law modules: decompose, compose, check, rate."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "mak777uh" }]
+keywords = ["law", "legislation", "compatibility", "legal-informatics"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+  "Topic :: Sociology :: Legislation",
+]
+dependencies = []
+
+[project.scripts]
+nomos = "nomos.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+

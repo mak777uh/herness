@@ -1,0 +1,67 @@
+{
+  "schema": "nomos.module/1",
+  "id": "uk-gdpr-art-33-5",
+  "title": "Documentation of personal data breaches",
+  "jurisdiction": "UK",
+  "source": "uk-gdpr",
+  "locator": "Art. 33(5)",
+  "instrument": "regulation",
+  "status": "in_force",
+  "valid_from": "2018-05-25",
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "duty",
+      "bearer": "controller",
+      "counterparty": "supervisory_authority",
+      "action": {
+        "verb": "document",
+        "object": "personal_data_breach",
+        "class": "document_breach",
+        "negated": false
+      },
+      "conditions": [
+        "breach_occurred"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "anchor": {
+        "quote": "The controller shall document any personal data breaches, comprising the facts relating to the personal data breach, its effects and the remedial action taken",
+        "lang": "en",
+        "sha256": "b42b1705d29698a6a0efc17c3bac46f1c15949a48dd568e437b044d17a8738b5",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "breach",
+    "procedure"
+  ],
+  "implements": [
+    "uk-gdpr-art-33-1"
+  ],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-01",
+    "reviewed_by": null
+  },
+  "enacting_authority": "uk-parliament",
+  "competence_basis": "constitution:uk"
+}

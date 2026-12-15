@@ -1,0 +1,16 @@
+{
+  "schema": "nomos.source/1",
+  "id": "model-fine-severe",
+  "title": "Model sanction: severe administrative fine (authored)",
+  "publisher": "Nomos corpus",
+  "url": "repo:corpus/authored/model-fine-severe/_text.md",
+  "kind": "authored",
+  "retrieved_at": "2026-11-01",
+  "lang": "en",
+  "instrument": "model_law",
+  "jurisdiction": "INT",
+  "licence": "CC0 1.0 (authored for this corpus)",
+  "author": "nomos-demo",
+  "notes": "Second candidate in the fine slot: same power, different trigger (seriousness instead of any breach).",
+  "text_sha256": "81da464a07c2f2af9877e2e2f810698e29ac1c63b649535fd9ae550ac4f792c6"
+}

@@ -1,0 +1,66 @@
+{
+  "schema": "nomos.module/1",
+  "id": "local-continue-processing",
+  "title": "Local permission to continue processing after withdrawal",
+  "jurisdiction": "INT",
+  "source": "local-consent",
+  "locator": "cl. 1",
+  "instrument": "model_law",
+  "status": "draft",
+  "valid_from": null,
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "privilege",
+      "bearer": "controller",
+      "counterparty": "data_subject",
+      "action": {
+        "verb": "process",
+        "object": "personal_data",
+        "class": "process_personal_data",
+        "negated": false
+      },
+      "conditions": [
+        "consent_withdrawn"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "A deliberate loosening of the base layer: the base prohibits processing after withdrawal, this permits it. The chain must refuse it unless the ancestor delegated the matter.",
+      "anchor": {
+        "quote": "Within the territory, a controller may continue processing personal data after the data subject has withdrawn consent",
+        "lang": "en",
+        "sha256": "5242c5cf1a78d2d53e809741432c91417eefda7b834dbce1fc449259c3c56559",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "authored",
+    "local-layer"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "authored",
+    "by": "nomos-demo",
+    "date": "2026-11-01",
+    "reviewed_by": null
+  },
+  "enacting_authority": "nomos-demo",
+  "competence_basis": "authored"
+}

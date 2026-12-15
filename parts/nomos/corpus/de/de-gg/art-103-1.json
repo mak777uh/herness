@@ -1,0 +1,63 @@
+{
+  "schema": "nomos.module/1",
+  "id": "de-gg-art-103-1",
+  "title": "Rechtliches Gehör",
+  "jurisdiction": "DE",
+  "source": "de-gg",
+  "locator": "Art. 103(1)",
+  "instrument": "constitution",
+  "status": "in_force",
+  "valid_from": "1949-05-23",
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "right",
+      "bearer": "data_subject",
+      "counterparty": "public_authority",
+      "action": {
+        "verb": "hear",
+        "object": "decision",
+        "class": "be_heard",
+        "negated": false
+      },
+      "conditions": [],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "The right to be heard before a court: the first non-UK, non-RU, non-CA cell in the corpus.",
+      "anchor": {
+        "quote": "Vor Gericht hat jedermann Anspruch auf rechtliches Gehör.",
+        "lang": "de",
+        "sha256": "11eaac62c85a0303bd4d79047ea8861ed5b19b2c2f2f1c309987d4d34fec240f",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "procedure",
+    "due-process"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-02",
+    "reviewed_by": null
+  },
+  "enacting_authority": "de-parliament",
+  "competence_basis": "constitution:de"
+}

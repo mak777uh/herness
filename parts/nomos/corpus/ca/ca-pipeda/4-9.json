@@ -1,0 +1,67 @@
+{
+  "schema": "nomos.module/1",
+  "id": "ca-pipeda-4-9",
+  "title": "Principle 9 — Individual access",
+  "jurisdiction": "CA",
+  "source": "ca-pipeda",
+  "locator": "Sch. 1, cl. 4.9",
+  "instrument": "statute",
+  "status": "in_force",
+  "valid_from": "2001-01-01",
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "right",
+      "bearer": "individual",
+      "counterparty": "organization",
+      "action": {
+        "verb": "access",
+        "object": "personal_data",
+        "class": "access_personal_data",
+        "negated": false
+      },
+      "conditions": [
+        "request_made"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [
+        "ca-pipeda-9-1"
+      ],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "Section 9 of the Act is the explicit statutory exception and is linked, not inferred from the principle's wording.",
+      "anchor": {
+        "quote": "Upon request, an individual shall be informed of the existence, use, and disclosure of his or her personal information",
+        "lang": "en",
+        "sha256": "fd0c4684f246fb3f80bcf8398ab5437815fb5fdbf9045b13a0f8448704f4b830",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "data-subject-right"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-01",
+    "reviewed_by": null
+  },
+  "enacting_authority": "ca-parliament",
+  "competence_basis": "constitution:ca"
+}

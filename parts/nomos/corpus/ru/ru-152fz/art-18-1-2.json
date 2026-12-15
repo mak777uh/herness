@@ -1,0 +1,67 @@
+{
+  "schema": "nomos.module/1",
+  "id": "ru-152fz-art-18-1-2",
+  "title": "Обязанность опубликовать политику обработки",
+  "jurisdiction": "RU",
+  "source": "ru-152fz",
+  "locator": "ст. 18.1 ч. 2",
+  "instrument": "statute",
+  "status": "in_force",
+  "valid_from": "2026-07-26",
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "duty",
+      "bearer": "operator",
+      "counterparty": "data_subject",
+      "action": {
+        "verb": "publish",
+        "object": "privacy_policy",
+        "class": "publish_privacy_policy",
+        "negated": false
+      },
+      "conditions": [
+        "operator_active"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "anchor": {
+        "quote": "Оператор обязан опубликовать или иным образом обеспечить неограниченный доступ к документу, определяющему его политику в отношении обработки персональных данных",
+        "lang": "ru",
+        "sha256": "0ff5b48f197c6fdc2889c780149f2cbf3b91acf7ae5372f38be15ad955a201e5",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "transparency",
+    "procedure"
+  ],
+  "implements": [
+    "ru-152fz-art-5-1"
+  ],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-01",
+    "reviewed_by": null
+  },
+  "enacting_authority": "ru-parliament",
+  "competence_basis": "constitution:ru"
+}

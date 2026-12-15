@@ -1,0 +1,65 @@
+{
+  "schema": "nomos.module/1",
+  "id": "ru-152fz-art-6-1-1",
+  "title": "Согласие как условие обработки",
+  "jurisdiction": "RU",
+  "source": "ru-152fz",
+  "locator": "ст. 6 ч. 1 п. 1",
+  "instrument": "statute",
+  "status": "in_force",
+  "valid_from": "2026-07-26",
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "privilege",
+      "bearer": "operator",
+      "counterparty": "data_subject",
+      "action": {
+        "verb": "process",
+        "object": "personal_data",
+        "class": "process_personal_data",
+        "negated": false
+      },
+      "conditions": [
+        "consent_given"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": true,
+      "note": "Одно из условий ст. 6 ч. 1; условия альтернативны, а не кумулятивны.",
+      "anchor": {
+        "quote": "обработка персональных данных осуществляется с согласия субъекта персональных данных на обработку его персональных данных",
+        "lang": "ru",
+        "sha256": "2464c79c96cffe292781ef7f8fd118713581476a673d390b322da1dccf28301f",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "lawful-basis"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-01",
+    "reviewed_by": null
+  },
+  "enacting_authority": "ru-parliament",
+  "competence_basis": "constitution:ru"
+}

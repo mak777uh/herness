@@ -1,9 +1,9 @@
 {
-  "version": 1,
+  "version": 2,
   "principle": "части — атомарные независимые ячейки; herness связывает их, но не растворяет",
   "migrated_at": "2026-11-07T13:40:04+03:00",
   "not_migrated": [
-    "- (Morphogenesis) — владелец объяснит позже"
+    "- (Morphogenesis) — отдельный клон, владелец объяснит позже; в parts/ не входит"
   ],
   "parts": [
     {
@@ -11,28 +11,63 @@
       "url": "https://github.com/mak777uh/flowguard-spec.git",
       "commit": "e98cfe5bd748eab02b358b2d4799958803674ee6",
       "subject": "cross-audit: LexSpec - independent_of_agent is a boolean the claimant writes",
-      "commits": 249
+      "commits": 249,
+      "files": 461,
+      "license": "CC BY 4.0 (docs) / Apache-2.0 (code)",
+      "readiness": [
+        "R1",
+        "R2:нет (T0 30% в чистом checkout; T2 только по README автора)"
+      ],
+      "vendored": "parts/flowguard-spec",
+      "git_history_in_repo": false
     },
     {
       "name": "lexspec",
       "url": "https://github.com/mak777uh/lexspec.git",
       "commit": "34853439d381d86009c42e45a13ac6683005fe84",
       "subject": "fix: the catalogue generator was the one gate that did not know about the new code",
-      "commits": 84
+      "commits": 84,
+      "files": 146,
+      "license": "CC BY 4.0 (docs) / Apache-2.0 (code)",
+      "readiness": [
+        "R1",
+        "R2:да (90/90)"
+      ],
+      "vendored": "parts/lexspec",
+      "git_history_in_repo": false
     },
     {
       "name": "VecDHT",
       "url": "https://github.com/mak777uh/VecDHT.git",
       "commit": "505edd2b9d9aebe6c1fe0d6538b33a18c523afa7",
       "subject": "E-0178 closed: NODE_READY advertises a reachable address; E-0179 text guard has three outcomes",
-      "commits": 764
+      "commits": 764,
+      "files": 1188,
+      "license": "MIT/Apache-2.0",
+      "readiness": [
+        "R1",
+        "R2:не перепроверено"
+      ],
+      "vendored": "parts/VecDHT",
+      "git_history_in_repo": false
     },
     {
       "name": "nomos",
       "url": "https://github.com/mak777uh/nomos.git",
       "commit": "b7a386d708c69347edbf1ae3c2693acf2c6373ee",
       "subject": "base: ingest round two - publicity names what is visible, exit names what is kept, and scale needs a",
-      "commits": 69
+      "commits": 69,
+      "files": 291,
+      "license": "Apache-2.0",
+      "readiness": [
+        "R1",
+        "R2:да (357 tests; selftest)"
+      ],
+      "vendored": "parts/nomos",
+      "git_history_in_repo": false
     }
-  ]
+  ],
+  "vendored_at": "2026-12-16T00:10:00+03:00",
+  "vendored_from": "C:\\111\\harness\\parts",
+  "history_backup": "C:\\111\\herness-lab\\parts-history"
 }

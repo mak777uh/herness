@@ -1,0 +1,72 @@
+{
+  "schema": "nomos.module/1",
+  "id": "ru-152fz-art-5-1",
+  "title": "Законность и справедливость обработки",
+  "jurisdiction": "RU",
+  "source": "ru-152fz",
+  "locator": "ст. 5 ч. 1",
+  "instrument": "statute",
+  "status": "in_force",
+  "valid_from": "2026-07-26",
+  "valid_to": null,
+  "terms": [
+    {
+      "name": "personal_data",
+      "def": "Любая информация, относящаяся к прямо или косвенно определённому или определяемому физическому лицу.",
+      "status": "closed"
+    }
+  ],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "duty",
+      "bearer": "operator",
+      "counterparty": "data_subject",
+      "action": {
+        "verb": "process",
+        "object": "personal_data",
+        "class": "process_personal_data",
+        "negated": false
+      },
+      "conditions": [
+        "lawful",
+        "fair"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "Принцип связывает оператора со способом обработки, а не с отдельным действием.",
+      "anchor": {
+        "quote": "Обработка персональных данных должна осуществляться на законной и справедливой основе",
+        "lang": "ru",
+        "sha256": "764ace19336109f16feb7d4f9881ba9186747c1b0baba65c0c11191717e8bd28",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "principle"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-01",
+    "reviewed_by": null
+  },
+  "enacting_authority": "ru-parliament",
+  "competence_basis": "constitution:ru"
+}

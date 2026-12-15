@@ -20,7 +20,7 @@
 [Установка](#быстрый-старт) · [Что уже работает](#что-уже-работает) · [Куда движемся](#куда-движемся) · [Статус](STATUS.md) · [Релизы](https://github.com/mak777uh/herness/releases)
 
 <!-- herness-daily:begin -->
-**README обновлён:** 15.12.2026. Свежие факты — [STATUS.md](STATUS.md) (обновляется автоматически раз в сутки); релизы — [herness](https://github.com/mak777uh/herness/releases), [клиент](https://github.com/mak777uh/herness-ui/releases).
+**README обновлён:** 16.12.2026. Свежие факты — [STATUS.md](STATUS.md) (обновляется автоматически раз в сутки); релизы — [herness](https://github.com/mak777uh/herness/releases), [клиент](https://github.com/mak777uh/herness-ui/releases).
 <!-- herness-daily:end -->
 
 > **English.** Herness is a personal agent harness: an agent works in an isolated Linux room with read-only tools and an append-only journal, while a desktop client talks to it and the owner controls the boundaries. It is a research preview with a Windows bundle; the basic slice works, many capabilities are planned, and the limits are documented. Russian text is authoritative.
@@ -30,6 +30,19 @@
 **Исследовательский харнесс с публичным Windows-бандлом.** Базовый вертикальный срез уже работает: агент общается в чате, читает и ищет файлы в комнате, отвечает с опорой на источник, а интерфейс показывает этапы работы. Комната запускается заранее, поэтому простой запрос не ждёт загрузки Linux.
 
 Сейчас доступ к файлам — **только чтение**. Запись, командная оболочка (shell) и произвольные команды не включены; доступ выдаёт и меняет только владелец. Это не «готовый продукт для всех»: внешних пользователей и внешних заданий пока нет, часть заявленных возможностей находится в плане, а известные ограничения перечислены ниже и в [NOT-CLAIMED.md](NOT-CLAIMED.md). Текущие commit, CI, релизы и фокус — в [STATUS.md](STATUS.md).
+
+## Части и инструменты
+
+Все четыре части харнесса теперь лежат **в этом репозитории** (`parts/<name>/`), на закреплённых коммитах, а не только в манифесте. Это не «библиотеки на будущее»: у каждой свой предмет, научный аппарат и честная граница. Полное описание и шкала готовности — [parts/README.md](parts/README.md), пины — [parts/MANIFEST.json](parts/MANIFEST.json).
+
+| часть | что это на самом деле | готовность сейчас |
+|---|---|---|
+| [flowguard-spec](parts/flowguard-spec/README.md) | Проверка потока значений через контрольную точку в PostgreSQL: энумераторы грантов/вызовов/триггеров/runtime, атрибуция, подписанные Ed25519-бандлы, порог риска периметра, readiness T0–T4; Python-инструменты + Rust-ядро. | R1 (исходники в repo); в чистом checkout `fg_readiness` — **T0 30%**; T2 только по README автора. |
+| [lexspec](parts/lexspec/README.md) | Проверка юридических утверждений: Hohfeld-позиции, якорь на точный фрагмент закреплённой редакции, канонический sha256, 32 refusal-кода, три вердикта; не legal advice и не парсер. | R1; **R2** — 90/90 тестов, 12 примеров, 52 атома. |
+| [nomos](parts/nomos/README.md) | Маркетплейс и сборка норм: 51 модуль (CA/DE/INT/RU/UK), атомы с якорями, стеки, совместимость и precedence, эквивалентность, territory chain, coverage, процедуры, sandbox, подпись, audit; Python + Rust-паритет. | R1; **R2** — 357 тестов (17 skip), `selftest: ok`; v1.49.0. |
+| [VecDHT](parts/VecDHT/README.md) | P2P-слой семантического рандеву агентов: шардированный индекс намерений, Kademlia, PoW, admission/revocation, epoch/snapshot, канонические байты; Rust-ядро + Python SDK. | R1; сборка/тесты в этом срезе не перепроверены; оценка автора ≈85% к v1, тега/бинаря нет. |
+
+**Независимые ячейки — ещё не сейчас.** Все четыре на уровне **R1**; lexspec и nomos — R2; flowguard — честный T0 в чистом виде; VecDHT — R1. Следующие уровни (R3 контракт части, R4 мост/проверка, R5 отдельная ячейка) не начаты. Текущие «сабагенты» в UI — локальные вкладки, а не независимые агенты. **Morphogenesis** в `parts/` не входит: это отдельный клон, миграция не делалась.
 
 ## Быстрый старт
 
@@ -177,7 +190,7 @@ bin/          гейты, политика, изоляция, приёмка, RE
 lab/          отказы, реестр решений, предрегистрации, манифест комнаты
 proofs/       Lean-доказательства политики и моста
 accept/       критерии приёмки — в комнату не попадают
-parts/        независимые части харнесса (экспериментальные ячейки)
+parts/        части харнесса: вендоренные исходники + README/MANIFEST (будущие независимые ячейки)
 docs/         архитектура, разработка, оценка, форматы, ADR и политика
 research/     источники, артефакты прогонов, задания
 ```

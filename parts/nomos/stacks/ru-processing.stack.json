@@ -1,0 +1,20 @@
+{
+  "schema": "nomos.stack/1",
+  "id": "ru-processing",
+  "title": "Russian processing conditions (candidate stack)",
+  "mode": "compare",
+  "target": {
+    "territory": "RU",
+    "note": "Processing principles and lawful bases only; used as a candidate against the UK reference."
+  },
+  "modules": [
+    "ru-152fz-art-5-1",
+    "ru-152fz-art-5-2",
+    "ru-152fz-art-6-1-1",
+    "ru-152fz-art-6-1-5"
+  ],
+  "constraints": {
+    "accept_resolutions": false
+  },
+  "created": "2026-11-01"
+}

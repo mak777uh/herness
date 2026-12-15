@@ -1,0 +1,94 @@
+{
+  "schema": "nomos.authorities/1",
+  "authorities": [
+    {
+      "id": "uk-parliament",
+      "title": "Parliament of the United Kingdom",
+      "kind": "legislature",
+      "basis": "constitution",
+      "jurisdiction": "UK",
+      "instruments": [
+        "statute",
+        "regulation",
+        "case_law"
+      ],
+      "domains": [
+        "*"
+      ],
+      "parent": null
+    },
+    {
+      "id": "uk-ico",
+      "title": "Information Commissioner's Office",
+      "kind": "regulator",
+      "basis": "delegation",
+      "parent": "uk-parliament",
+      "jurisdiction": "UK",
+      "instruments": [
+        "guidance"
+      ],
+      "domains": [
+        "data-protection"
+      ],
+      "note": "May issue guidance, not statutes."
+    },
+    {
+      "id": "ru-parliament",
+      "title": "Federal Assembly of the Russian Federation",
+      "kind": "legislature",
+      "basis": "constitution",
+      "jurisdiction": "RU",
+      "instruments": [
+        "statute"
+      ],
+      "domains": [
+        "*"
+      ],
+      "parent": null
+    },
+    {
+      "id": "ca-parliament",
+      "title": "Parliament of Canada",
+      "kind": "legislature",
+      "basis": "constitution",
+      "jurisdiction": "CA",
+      "instruments": [
+        "statute"
+      ],
+      "domains": [
+        "*"
+      ],
+      "parent": null
+    },
+    {
+      "id": "nomos-demo",
+      "title": "Authored model text (no state)",
+      "kind": "private",
+      "basis": "self-declared",
+      "jurisdiction": "INT",
+      "instruments": [
+        "model_law"
+      ],
+      "domains": [
+        "*"
+      ],
+      "parent": null,
+      "note": "An authored module is not enacted by anyone; its competence is declared, not granted."
+    },
+    {
+      "id": "de-parliament",
+      "title": "Bundestag and Bundesrat (constituent power, 1949)",
+      "kind": "legislature",
+      "basis": "constitution",
+      "jurisdiction": "DE",
+      "instruments": [
+        "constitution",
+        "statute"
+      ],
+      "domains": [
+        "*"
+      ],
+      "parent": null
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+name: guards
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  guards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      # E4 and E5 run the grant and call enumerators against a live server. Without one they score zero,
+      # so readiness drops to T1 and the generated STATUS can never match the committed one — the step was
+      # unfalsifiable in CI, not wrong. Port matches the harness default (54329). The service uses trust
+      # auth, so no secret is ever written into this file or into the job log.
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 54329:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0        # base_commit resolution needs history, and it belongs to checkout
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: guard dependencies
+        # Without this step tools/fg_schema_check.py exits 2 ("jsonschema is required") and the schema
+        # step is red on every push, whatever the content. cryptography is what Ed25519 checks need.
+        run: |
+          python3 -m pip install --quiet -r requirements.txt
+          command -v psql || (sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client)
+      - name: unit tests pin the defect classes
+        # ADR-0017 names five breaks that cost a card each. Four of them are shape refusals and are pinned
+        # here as the smallest document that used to be accepted; the fifth lives inside main() and is covered
+        # by lab/e-m60-run.py. A behavioural change that reopens one of them now fails this step.
+        run: python3 -m unittest discover -s tests -v
+      - name: secrets and local paths
+        run: bash lab/check-secrets.sh
+      - name: relative links resolve
+        run: python3 lab/check-links.py
+      - name: claim registry
+        run: python3 lab/check-claims.py --strict
+      - name: attack suites and refusal coverage
+        run: |
+          python3 lab/e-m36-run.py
+          python3 lab/e-m42-run.py
+          python3 lab/check-refusal-coverage.py
+          python3 lab/check-refusal-codes.py
+      - name: no two documents share a number
+        run: python3 lab/check-doc-numbers.py
+      - name: new experiment cards are pre-registered
+        run: python3 lab/check-preregistration.py
+      - name: the elimination registry matches the cards
+        run: python3 lab/check-eliminations.py
+      - name: no CRLF, every shell script parses
+        run: python3 lab/check-line-endings.py
+      - name: every artefact is written with LF
+        run: python3 lab/check-artifact-writes.py
+      - name: dependencies are declared and used
+        run: python3 lab/check-declared-deps.py
+      - name: base commits resolve
+        # An anchor nobody can inspect is a story with a timestamp. Every card's base_commit must be a commit
+        # in this repository; the guard refuses to run inside a shallow clone instead of inventing a defect.
+        run: python3 lab/check-base-commit.py
+      - name: published schemas accept the artifacts
+        run: |
+          python3 tools/fg_schema_check.py --claim fixtures/attack/k-proven.json
+          # The refusal is the assertion: a malformed inventory must make the checker exit 1, and a step
+          # that cannot fail is not a check (external audit, 2026-10-29). tools/_tmp is gitignored, so the
+          # fixture comes from fixtures/ and the expected code is asserted rather than waved through.
+          python3 tools/fg_schema_check.py --inventory fixtures/attack/a6-inv.json
+          # and one that must be refused: a step whose success does not depend on the checker's verdict
+          # is not a check (external audit, 2026-10-29).
+          set +e
+          python3 tools/fg_schema_check.py --inventory fixtures/schema-check/invalid-inventory.json
+          rc=$?
+          set -e
+          if [ "$rc" -eq 0 ]; then echo "the schema check accepted an inventory with paths as a string"; exit 1; fi
+      - name: foreign validation record shape
+        # The record that decides P1 had no published schema until 2026-10-31; the form lived only in
+        # tools/fg_readiness.py. Valid on the fixture, and refused when the owner is missing.
+        run: |
+          python3 tools/fg_schema_check.py --foreign-validation fixtures/foreign-validation/valid.json
+          set +e
+          python3 tools/fg_schema_check.py --foreign-validation fixtures/foreign-validation/invalid.json
+          rc=$?
+          set -e
+          if [ "$rc" -eq 0 ]; then echo "the schema accepted a confirmation with no owner behind it"; exit 1; fi
+
+      - name: rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      - name: the rust core builds and its own tests pass
+        # ADR-0017 made the verifying core Rust and was left "proposed - blocked by the toolchain on this
+        # machine": the Windows MinGW linker cannot link any build script. Linux links, so the core is built
+        # and tested here from now on. A core nobody builds is a folder of source, not a core.
+        run: |
+          cd core-rs
+          cargo build --locked
+          cargo test --locked
+      - name: rust core arithmetic agrees with python on the cross-family cases
+        run: python3 lab/e-m67-run.py
+      - name: the rust core and the python core answer the same twelve questions
+        # The differential compared booleans until 2026-11-02, which hid two vocabularies for one decision.
+        # A boolean cannot see a word, so this step compares verdicts, codes and both anchors.
+        run: python3 lab/e-m66-run.py
+      - name: the claim CLI agrees with the python verifier
+        run: python3 lab/e-m68-run.py
+      - name: both report generators state the same facts
+        run: python3 lab/e-m83-run.py
+
+      - name: the open-question counters are computed, not typed
+        # docs/34 opens with "counters, so nobody argues with prose" and had drifted four ways at once.
+        # The block is generated now; this step fails when the tree moves and the page does not.
+        run: python3 tools/fg_open_questions.py --check
+      - name: the correspondence checker refuses what its page says it refuses
+        run: python3 lab/e-m85-run.py
+      - name: the fixture page and the cores agree on the four rules it promises
+        run: python3 lab/e-m86-run.py
+      - name: the role digest is the page's canonical form, and identity is the key
+        # E-M87: a non-ASCII statement and a re-wrapped PEM were enough to split the two cores.
+        run: |
+          python3 lab/repro-nonascii-role.py
+          python3 lab/repro-sod-pem.py
+      - name: cases follow the format
+        # A case is what a person outside this repository can produce without reading its source: one
+        # sentence, five sections, a verdict from three words. The format is checked or it becomes three
+        # variants by the second author.
+        run: python3 lab/check-cases.py
+      - name: the sample bundle is reproducible from its own contents
+        # ADR-0018: the canonical form changed and the fixture had to be rebuilt with fresh keys. This
+        # runs that rebuild on every push, so the next format change is a normal commit, not a rescue.
+        run: python3 lab/rebuild-sample-bundle.py
+      - name: metric digests resolve
+        run: python3 lab/check-metric-digests.py --cards
+      - name: backticked paths resolve
+        run: python3 lab/check-artifact-refs.py
+      - name: the Russian mirror never contradicts the canon on numbers
+        run: python3 lab/check-readme-parity.py
+      - name: every document is linked from the README
+        run: python3 lab/check-readme.py
+      - name: the local ritual runs everything CI runs
+        # 2026-11-02: the ritual was green while this runner failed on a step the ritual did not have.
+        run: python3 lab/check-ritual-parity.py
+      - name: the published method kit matches the tree
+        # docs/STATUS-v0.md prints the kit conformance; a number without a step that recomputes it is a
+        # number without a carrier (external audit, 2026-10-29).
+        run: python3 lab/check-interop.py --repo .
+      - name: every card and note is indexed
+        run: |
+          python3 lab/build-indexes.py --check
+          python3 lab/check-evidence-reachability.py
+          python3 lab/check-runner-coverage.py
+      - name: STATUS is regenerated, not edited
+        # docs/STATUS-v0.md states that "the build fails when it is stale". Until this step existed, the
+        # build did not fail: a hand-edited or stale STATUS passed CI (QA preflight, 2026-10-31).
+        run: python3 tools/fg_status.py --check
+
+      - name: negative controls for every guard
+        run: bash lab/selftest-guards.sh

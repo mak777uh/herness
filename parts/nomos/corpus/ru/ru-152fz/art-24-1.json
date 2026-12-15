@@ -1,0 +1,71 @@
+{
+  "schema": "nomos.module/1",
+  "id": "ru-152fz-art-24-1",
+  "title": "Ответственность за нарушение требований закона",
+  "jurisdiction": "RU",
+  "source": "ru-152fz",
+  "locator": "ст. 24 ч. 1",
+  "instrument": "statute",
+  "status": "in_force",
+  "valid_from": "2026-07-26",
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "power",
+      "bearer": "state",
+      "counterparty": "operator",
+      "action": {
+        "verb": "sanction",
+        "object": "operator",
+        "class": "sanction_violation",
+        "negated": false
+      },
+      "conditions": [
+        "violation"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "Полномочие, а не обязанность: движок не выводит из него деонтическую силу и не считает его участником конфликта. Покрытие санкцией проверяется отдельно по тегу sanction.",
+      "anchor": {
+        "quote": "Лица, виновные в нарушении требований настоящего Федерального закона",
+        "lang": "ru",
+        "sha256": "dcfd003b4ff8aa3f1300d6b85cda2e44db62dcbf3302e29b507ffc625edb7753",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "sanction"
+  ],
+  "implements": [
+    "ru-152fz-art-5-1",
+    "ru-152fz-art-5-2",
+    "ru-152fz-art-22-1"
+  ],
+  "institutions": [
+    "state"
+  ],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-01",
+    "reviewed_by": null
+  },
+  "enacting_authority": "ru-parliament",
+  "competence_basis": "constitution:ru"
+}

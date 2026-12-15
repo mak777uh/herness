@@ -1,0 +1,21 @@
+{
+  "schema": "nomos.source/1",
+  "id": "de-vwvfg",
+  "title": "Verwaltungsverfahrensgesetz (VwVfG)",
+  "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+  "url": "https://www.gesetze-im-internet.de/vwvfg/__39.html",
+  "kind": "official",
+  "retrieved_at": "2026-11-02",
+  "lang": "de",
+  "instrument": "statute",
+  "jurisdiction": "DE",
+  "licence": "amtliches Werk, § 5 UrhG",
+  "notes": "Legacy ISO-8859-1 page; decoded with the UTF-8-then-Latin-1 rule, so the umlauts in the quoted sentence are the published ones.",
+  "parts": [
+    {
+      "url": "https://www.gesetze-im-internet.de/vwvfg/__39.html",
+      "note": "§ 39",
+      "text_sha256": "1aabdf40c67eac2fe8fda9e1cb1aa6abb48fdaf04dc85e86fcec49c2101da3b5"
+    }
+  ]
+}

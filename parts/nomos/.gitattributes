@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.json text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.xml -text
+*.lock.json linguist-generated=true
+registry/index.json linguist-generated=true

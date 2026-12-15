@@ -1,0 +1,23 @@
+{
+  "schema": "nomos.stack/1",
+  "id": "ca-processing",
+  "title": "Canadian fair-information principles (candidate stack)",
+  "mode": "compare",
+  "target": {
+    "territory": "CA (federal, private sector)",
+    "note": "PIPEDA Schedule 1 principles plus the statutory access exception; used as a candidate against the UK reference."
+  },
+  "modules": [
+    "ca-pipeda-4-3",
+    "ca-pipeda-4-4",
+    "ca-pipeda-4-5",
+    "ca-pipeda-4-9",
+    "ca-pipeda-9-1",
+    "ca-pipeda-4-10",
+    "ca-pipeda-4-10-2"
+  ],
+  "constraints": {
+    "accept_resolutions": false
+  },
+  "created": "2026-11-01"
+}

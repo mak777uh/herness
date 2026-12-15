@@ -1,0 +1,64 @@
+{
+  "schema": "nomos.module/1",
+  "id": "model-no-sale",
+  "title": "Model prohibition: selling personal data (authored)",
+  "jurisdiction": "INT",
+  "source": "model-no-sale",
+  "locator": "cl. 1",
+  "instrument": "model_law",
+  "status": "draft",
+  "valid_from": null,
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "duty",
+      "bearer": "controller",
+      "counterparty": "data_subject",
+      "action": {
+        "verb": "sell",
+        "object": "personal_data",
+        "class": "sell_personal_data",
+        "negated": true
+      },
+      "conditions": [],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "A prohibition encoded as a negated duty.",
+      "anchor": {
+        "quote": "The controller shall not sell personal data.",
+        "lang": "en",
+        "sha256": "15922ad9b7f523c37c18795cced82a902926e7b12824e595b1a82e4acfd9bae9",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "authored",
+    "model-clause"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "authored",
+    "by": "nomos-demo",
+    "date": "2026-11-01",
+    "reviewed_by": null
+  },
+  "enacting_authority": "nomos-demo",
+  "competence_basis": "authored"
+}

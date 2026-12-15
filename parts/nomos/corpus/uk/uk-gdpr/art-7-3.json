@@ -1,0 +1,62 @@
+{
+  "schema": "nomos.module/1",
+  "id": "uk-gdpr-art-7-3",
+  "title": "Withdrawal of consent",
+  "jurisdiction": "UK",
+  "source": "uk-gdpr",
+  "locator": "Art. 7(3)",
+  "instrument": "regulation",
+  "status": "in_force",
+  "valid_from": "2018-05-25",
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "right",
+      "bearer": "data_subject",
+      "counterparty": "controller",
+      "action": {
+        "verb": "withdraw",
+        "object": "consent",
+        "class": "withdraw_consent",
+        "negated": false
+      },
+      "conditions": [],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "A right stored as the correlative of the controller's duty to stop processing on withdrawal.",
+      "anchor": {
+        "quote": "The data subject shall have the right to withdraw his or her consent at any time.",
+        "lang": "en",
+        "sha256": "fc7bf7ae5fc16443c9fc807d9e88d87eb2d372e068ca88c28e0bf3c1dd7b2e51",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-02",
+    "reviewed_by": null
+  },
+  "enacting_authority": "uk-parliament",
+  "competence_basis": "constitution:uk"
+}

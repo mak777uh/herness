@@ -1,0 +1,110 @@
+{
+  "modules": [
+    {
+      "digest": "af211d1d4effdc3d0375e2316c204d3f454c7ac41aba7a6489be2fa080e5917c",
+      "id": "model-consent-revocable",
+      "uid": "6ceee0df78c8d3e3472495402a38ff04b9a04b3b9ed6b1704fae048c248b23af"
+    },
+    {
+      "digest": "27188b9c470d5dbccd3cd00148a05c4ced8c69e996bf982d77f28258e47fa929",
+      "id": "ru-152fz-art-18-1-2",
+      "uid": "da75b9ea5463c24717bd3956fcb33d02268c82c4816f15b738369d881181a6fe"
+    },
+    {
+      "digest": "651c4a7079ef717b910cf93ddcbff4a5e750c353e4c64b160b6b0dbbd2b779ca",
+      "id": "ru-152fz-art-22-1",
+      "uid": "1a4868cb8bfd077dfcfce6251b38bdb162434934d80e61d85934010dee82897c"
+    },
+    {
+      "digest": "dee9d2c9f94d4900114a32c394b36d1a98ab2c8e6a5728e102bf2bd4c07c82f1",
+      "id": "ru-152fz-art-24-1",
+      "uid": "fe01cd7632aafc2febdf8404e339ea0debadb0aa794c5dce0f021629635225d3"
+    },
+    {
+      "digest": "bdf5f27fdf8812d18adff9ccc12b7715f68cbf77713d3be703f4c854325b3942",
+      "id": "ru-152fz-art-5-1",
+      "uid": "ab462d79b95b64fafce62d78cb55378e2663ef8627fa1f35119eb3cda6d77c29"
+    },
+    {
+      "digest": "82dc88aed5e358ce48616bd790267d5a556d3be2daba93f4d7a9f8eb8d241bc5",
+      "id": "ru-152fz-art-6-1-1",
+      "uid": "87688cc3fde4133d5cf2961b76c578a0a52dfc12c1c8cfa2e3a10181a1c7d411"
+    },
+    {
+      "digest": "305996ac2fe60b72fd5a731f796054380875e70f9321617dadba673deb2f064f",
+      "id": "ru-152fz-art-6-1-5",
+      "uid": "485cb2fb07c82805341c4c862d822b612ab92577da2f8e0387ea7d3b236e8703"
+    },
+    {
+      "digest": "029396592566364600bb978ef13287346dd1523b6b367541dd2e9b80672725f8",
+      "id": "uk-gdpr-art-17-1",
+      "uid": "f42bc6fe67766c8b0e0b7ffb5a389af53ff60bbaab52f03346a0251457c555a7"
+    },
+    {
+      "digest": "3b56f8728f1a7a359cb0ecd4f0b5e1ef8ca7c33c8fcf1149d9c2ded9fd101c7e",
+      "id": "uk-gdpr-art-17-3-b",
+      "uid": "9e7a9c0fff42d7c8343eed8a925013eb18d1d2c850c1a7de20ca6c3d943d9521"
+    },
+    {
+      "digest": "b467333f1860a9199bd288fbff22be498ce30d51f3cf36d0b886408b3eaff50b",
+      "id": "uk-gdpr-art-33-1",
+      "uid": "64975f221ee6b65b736a54cd6641176ee6be9b32cbf46711e6383fa74b244b73"
+    },
+    {
+      "digest": "99ecc7909020187328aa6a45c8fc400fc8dfda9cd964d7f2dbbde9a8a1f5c366",
+      "id": "uk-gdpr-art-5-1-a",
+      "uid": "772b2598169149834bf66398787d3e30df531ca0e1dc80279414f6ded11df688"
+    },
+    {
+      "digest": "b0713a4d8dd9b7496a180d3decf1003dac8c0121e9019a8185d67ced5c6ef478",
+      "id": "uk-gdpr-art-6-1-a",
+      "uid": "5e49e02670ef2dba5a3b29c4f5189a6782d92a78861d04daccf18b1b4d3c3f3c"
+    }
+  ],
+  "not_claimed": [
+    {
+      "code": "NC-01",
+      "text": "No claim of legal validity, correctness or fitness for any jurisdiction."
+    },
+    {
+      "code": "NC-02",
+      "text": "No claim that the corpus is complete: absence of a finding is not absence of a conflict."
+    },
+    {
+      "code": "NC-03",
+      "text": "Resolutions are proposals with a stated basis, not legal opinions."
+    },
+    {
+      "code": "NC-04",
+      "text": "Cross-jurisdiction equivalence is not assessed: territory precedence is a declared choice, not a finding that two orders say the same thing."
+    },
+    {
+      "code": "NC-05",
+      "text": "Ratings measure component quality (anchoring, closure, provenance), not political desirability."
+    },
+    {
+      "code": "NC-06",
+      "text": "No claim that extraction is error-free: every atom is only as good as its anchor and review."
+    },
+    {
+      "code": "NC-07",
+      "text": "No claim about enforcement in practice, litigation outcomes or regulator behaviour."
+    },
+    {
+      "code": "NC-08",
+      "text": "No claim that the compatibility rules cover every doctrine of legal conflict."
+    },
+    {
+      "code": "NC-26",
+      "text": "An evaluative standard is recorded as a procedure (who decides, on which facts, with which burden); the engine never evaluates it."
+    },
+    {
+      "code": "NC-27",
+      "text": "Without a declared applying forum, a cross-order resolution assumes the territory itself is the forum; the assumption is printed, not hidden."
+    }
+  ],
+  "registry_digest": "e3b4508a33b2168b007b969ba71da84bf1f07a5bc68d6aa28b88e6d3b7103748",
+  "report_sha256": "20a7cc132b4b73c35c9bc1f8c307c10c2915a10070082fc36afad53e514ef464",
+  "schema": "nomos.lock/1",
+  "stack": "planetary-demo"
+}

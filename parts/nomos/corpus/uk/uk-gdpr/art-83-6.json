@@ -1,0 +1,72 @@
+{
+  "schema": "nomos.module/1",
+  "id": "uk-gdpr-art-83-6",
+  "title": "Administrative fines for non-compliance with an order",
+  "jurisdiction": "UK",
+  "source": "uk-gdpr",
+  "locator": "Art. 83(6)",
+  "instrument": "regulation",
+  "status": "in_force",
+  "valid_from": "2018-05-25",
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "power",
+      "bearer": "supervisory_authority",
+      "counterparty": "controller",
+      "action": {
+        "verb": "fine",
+        "object": "fine",
+        "class": "impose_fine",
+        "negated": false
+      },
+      "conditions": [
+        "non_compliance_with_order"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": {
+        "amount": 17500000,
+        "currency": "GBP",
+        "scale": 0,
+        "percent_turnover": 4
+      },
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "A power, not a duty: the engine derives no deontic force from it and does not treat it as a conflict participant. The object is the fine itself; the controller is the counterparty. Getting this wrong split the cell in two, which the cell report exposed.",
+      "anchor": {
+        "quote": "Non-compliance with an order by the Commission as referred to in Article 58(2)",
+        "lang": "en",
+        "sha256": "9a9a7efd04d1c05840a24fbf38d7a58d941d86522beb4275bc512140c66827c8",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "sanction"
+  ],
+  "implements": [],
+  "institutions": [
+    "supervisory_authority"
+  ],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-01",
+    "reviewed_by": null
+  },
+  "enacting_authority": "uk-parliament",
+  "competence_basis": "constitution:uk"
+}

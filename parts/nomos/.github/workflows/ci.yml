@@ -1,0 +1,85 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: python -m pip install -e .
+      - name: Guards must be able to fail
+        run: nomos selftest
+      - name: Tests
+        run: python -m unittest discover -s tests -v
+      - name: Corpus validation
+        run: nomos validate
+      - name: Generated registry is current
+        run: nomos registry build --check
+      - name: Anchor digests are self-consistent
+        run: nomos sources verify --offline
+      - name: Committed lockfiles match their rebuilds
+        run: |
+          nomos check stacks/uk-dp-core.stack.json --lock-check stacks/uk-dp-core.lock.json
+          nomos check stacks/planetary-demo.stack.json --lock-check stacks/planetary-demo.lock.json
+      - name: The interop channel is consistent
+        run: nomos interop
+      - name: Claims are typed and not overstated
+        run: nomos claims-lint
+      - name: Documents are current
+        run: nomos docs check
+      - name: Self-audit
+        run: nomos audit
+      - name: Source library is current
+        run: nomos library check
+      - name: Provenance has no anonymous modules
+        run: nomos provenance --check
+      - name: Claims demo
+        run: nomos claims evaluation/claims/uk-dp-core.json
+      - name: Procedure smoke run
+        run: nomos run model-erasure-procedure --fact request_received
+      - name: Coverage against the declared universe
+        run: nomos coverage --all
+      - name: Cells
+        run: nomos cells --core --json > /dev/null
+      - name: Stacks parse and check
+        run: |
+          nomos check stacks/erasure-only.stack.json --json > /dev/null || test $? -eq 1
+          nomos check stacks/uk-dp-core.stack.json --json > /dev/null || test $? -eq 1
+
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Core unit tests
+        run: cargo test --manifest-path core/Cargo.toml
+      - name: Build the core
+        run: cargo build --release --manifest-path core/Cargo.toml
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Differential parity with the Python reference
+        run: python tools/parity.py --bin core/target/release/nomos-core
+      - name: Differential parity for precedence
+        run: python tools/precedence_parity.py --bin core/target/release/nomos-core
+      - name: Sandbox tests (need the built binary)
+        run: PYTHONPATH=src python -m unittest discover -s tests -p "test_sandbox.py"
+      - name: Signing tests (need the built binary)
+        run: PYTHONPATH=src python -m unittest discover -s tests -p "test_signing.py"
+      - name: Differential fuzzing of the canonicaliser
+        run: python tools/fuzz_canonical.py --bin core/target/release/nomos-core --iterations 150

@@ -1,0 +1,26 @@
+{
+  "schema": "nomos.stack/1",
+  "id": "rights-demo",
+  "title": "Access and erasure: the first slots with real competition",
+  "mode": "compose",
+  "target": {
+    "territory": "Hypothetical territory",
+    "note": "Two rights, two orders, two grounds. Used to show that competition needs at least two candidates per slot."
+  },
+  "origin": {
+    "policy": "mixed_declared",
+    "precedence": ["UK", "RU"],
+    "note": "UK first, Russian second: the declared order decides any cross-order clash, not the engine."
+  },
+  "modules": [
+    "uk-gdpr-art-15-1",
+    "uk-gdpr-art-17-1",
+    "uk-gdpr-art-17-3-b",
+    "ru-152fz-art-14-1",
+    "ru-152fz-art-21-4"
+  ],
+  "constraints": {
+    "accept_resolutions": false
+  },
+  "created": "2026-11-01"
+}

@@ -1,0 +1,68 @@
+{
+  "schema": "nomos.module/1",
+  "id": "ru-152fz-art-22-1",
+  "title": "Уведомление уполномоченного органа до начала обработки",
+  "jurisdiction": "RU",
+  "source": "ru-152fz",
+  "locator": "ст. 22 ч. 1",
+  "instrument": "statute",
+  "status": "in_force",
+  "valid_from": "2026-07-26",
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "duty",
+      "bearer": "operator",
+      "counterparty": "supervisory_authority",
+      "action": {
+        "verb": "notify",
+        "object": "processing_intent",
+        "class": "notify_processing",
+        "negated": false
+      },
+      "conditions": [
+        "before_processing",
+        "not_exempt"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "Исключения перечислены в ч. 2 и здесь не раскрыты: это отдельная задача извлечения, а не молчаливое допущение.",
+      "anchor": {
+        "quote": "Оператор до начала обработки персональных данных обязан уведомить уполномоченный орган по защите прав субъектов персональных данных о своем намерении осуществлять обработку персональных данных",
+        "lang": "ru",
+        "sha256": "2aa048cd1f417c5115c3073abd3036796b093da8bf268783c0ce20f4520f8e35",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "notification"
+  ],
+  "implements": [],
+  "institutions": [
+    "supervisory_authority"
+  ],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-01",
+    "reviewed_by": null
+  },
+  "enacting_authority": "ru-parliament",
+  "competence_basis": "constitution:ru"
+}

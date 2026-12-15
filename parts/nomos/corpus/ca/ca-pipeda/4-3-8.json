@@ -1,0 +1,62 @@
+{
+  "schema": "nomos.module/1",
+  "id": "ca-pipeda-4-3-8",
+  "title": "Withdrawal of consent",
+  "jurisdiction": "CA",
+  "source": "ca-pipeda",
+  "locator": "Principle 4.3.8",
+  "instrument": "statute",
+  "status": "in_force",
+  "valid_from": "2000-01-01",
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "privilege",
+      "bearer": "individual",
+      "counterparty": "organization",
+      "action": {
+        "verb": "withdraw",
+        "object": "consent",
+        "class": "withdraw_consent",
+        "negated": false
+      },
+      "conditions": [],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "A privilege, not a right: the text permits withdrawal and adds restrictions. The UK cell is a right, so the two do not merge.",
+      "anchor": {
+        "quote": "An individual may withdraw consent at any time, subject to legal or contractual restrictions and reasonable notice.",
+        "lang": "en",
+        "sha256": "5dd36762a7a7e8b162d531350d0baa5e7f427cb718a2c5ca3dd698ea7b757448",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-02",
+    "reviewed_by": null
+  },
+  "enacting_authority": "ca-parliament",
+  "competence_basis": "constitution:ca"
+}

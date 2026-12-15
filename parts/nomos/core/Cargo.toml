@@ -1,0 +1,28 @@
+[package]
+name = "nomos-core"
+version = "0.1.0"
+edition = "2021"
+description = "Second implementation of the Nomos core: canonical bytes, digests, deontic force and the compatibility matrix."
+license = "MIT"
+
+[lib]
+name = "nomos_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "nomos-core"
+path = "src/bin/nomos-core.rs"
+
+[dependencies]
+serde_json = "1"
+sha2 = "0.10"
+ed25519-dalek = "2"
+getrandom = "0.2"
+wasmi = "0.31"
+wat = "1"
+
+[profile.release]
+lto = true
+codegen-units = 1
+
+

@@ -1,0 +1,64 @@
+{
+  "schema": "nomos.module/1",
+  "id": "ca-pipeda-4-10",
+  "title": "Principle 10 — Challenging compliance",
+  "jurisdiction": "CA",
+  "source": "ca-pipeda",
+  "locator": "Sch. 1, cl. 4.10",
+  "instrument": "statute",
+  "status": "in_force",
+  "valid_from": "2001-01-01",
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "right",
+      "bearer": "individual",
+      "counterparty": "organization",
+      "action": {
+        "verb": "challenge",
+        "object": "compliance",
+        "class": "challenge_compliance",
+        "negated": false
+      },
+      "conditions": [
+        "compliance_dispute"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "anchor": {
+        "quote": "An individual shall be able to address a challenge concerning compliance with the above principles",
+        "lang": "en",
+        "sha256": "3a110ef18407647246162f2f7283472e733a86f7983fdc82c71e4c7c504baec1",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "data-subject-right"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-01",
+    "reviewed_by": null
+  },
+  "enacting_authority": "ca-parliament",
+  "competence_basis": "constitution:ca"
+}

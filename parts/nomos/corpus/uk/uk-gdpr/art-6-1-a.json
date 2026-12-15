@@ -1,0 +1,72 @@
+{
+  "schema": "nomos.module/1",
+  "id": "uk-gdpr-art-6-1-a",
+  "title": "Consent as a lawful basis",
+  "jurisdiction": "UK",
+  "source": "uk-gdpr",
+  "locator": "Art. 6(1)(a)",
+  "instrument": "regulation",
+  "status": "in_force",
+  "valid_from": "2018-05-25",
+  "valid_to": null,
+  "terms": [
+    {
+      "name": "consent",
+      "def": "Any freely given, specific, informed and unambiguous indication of the data subject's wishes by which he or she signifies agreement to the processing.",
+      "status": "closed"
+    }
+  ],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "privilege",
+      "bearer": "controller",
+      "counterparty": "data_subject",
+      "action": {
+        "verb": "process",
+        "object": "personal_data",
+        "class": "process_personal_data",
+        "negated": false
+      },
+      "conditions": [
+        "consent_given",
+        "specific_purpose"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": true,
+      "note": "One of six alternatives in Art. 6(1); the alternatives are not cumulative and choosing one is a documented act.",
+      "anchor": {
+        "quote": "the data subject has given consent to the processing of his or her personal data for one or more specific purposes",
+        "lang": "en",
+        "sha256": "7fafd670c965872b9ff531fa3cd49a95c9e5786e50db52e3d92704f880997127",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "lawful-basis"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-01",
+    "reviewed_by": null
+  },
+  "enacting_authority": "uk-parliament",
+  "competence_basis": "constitution:uk"
+}

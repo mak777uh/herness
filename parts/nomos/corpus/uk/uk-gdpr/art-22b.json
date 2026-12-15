@@ -1,0 +1,65 @@
+{
+  "schema": "nomos.module/1",
+  "id": "uk-gdpr-art-22b",
+  "title": "Restrictions on automated decision-making",
+  "jurisdiction": "UK",
+  "source": "uk-gdpr",
+  "locator": "Art. 22B(1)",
+  "instrument": "regulation",
+  "status": "in_force",
+  "valid_from": "2018-05-25",
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "duty",
+      "bearer": "controller",
+      "counterparty": "data_subject",
+      "action": {
+        "verb": "take",
+        "object": "significant_decision",
+        "class": "take_automated_decision",
+        "negated": true
+      },
+      "conditions": [
+        "significant_decision",
+        "automated_only"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "The UK retained version replaced Art. 22 with Arts. 22A-22D: this is a prohibition on the controller, not a right of objection. The encoding follows the text, not the EU original.",
+      "anchor": {
+        "quote": "A significant decision based entirely or partly on processing described in Article 9(1) (processing of special categories of personal data) may not be taken based solely on automated processing",
+        "lang": "en",
+        "sha256": "b18e4c1834a8c22e50fa887a39f21d8fb4e89890eabd60eb5dcdb26f2e54dec6",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-02",
+    "reviewed_by": null
+  },
+  "enacting_authority": "uk-parliament",
+  "competence_basis": "constitution:uk"
+}

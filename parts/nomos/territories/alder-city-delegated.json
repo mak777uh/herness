@@ -1,0 +1,10 @@
+{
+  "schema": "nomos.territory/1",
+  "id": "alder-city-delegated",
+  "name": "Alder City (hypothetical, with delegation)",
+  "level": "municipality",
+  "parent": "base-order",
+  "stack": "stacks/local-permissive.stack.json",
+  "delegations": ["process_personal_data"],
+  "note": "Same local rule, but the base order delegated the action class. The chain now reports UNDETERMINED instead of a conflict: the ancestor has allowed the child to decide, and the decision is still not the engine's."
+}

@@ -1,0 +1,224 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mak777uh/nomos/schema/module.schema.json",
+  "title": "Nomos law module",
+  "description": "One provision encoded as anchored Hohfeldian atoms. This file is the contract: the checker interprets it, it does not re-implement it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "jurisdiction",
+    "source",
+    "locator",
+    "instrument",
+    "status",
+    "terms",
+    "atoms",
+    "escapes",
+    "conflicts_policy"
+  ],
+  "properties": {
+    "schema": { "const": "nomos.module/1" },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]{2,79}$",
+      "description": "Stable, human-readable, lowercase. Never derived from content; uids are."
+    },
+    "title": { "type": "string", "maxLength": 240 },
+    "jurisdiction": {
+      "type": "string",
+      "pattern": "^[A-Z]{2,3}(-[A-Z0-9]{1,8})?$",
+      "description": "Uppercase code: EU, RU, DE, US-FED."
+    },
+    "source": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]{1,79}$" },
+    "locator": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "work_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]{2,79}$",
+      "description": "Work-level identity: stable across renumbering and editions. Defaults to `id`. The locator is the edition-specific address."
+    },
+    "edition": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{1,31}$",
+      "description": "Which edition of the provision this artifact is, e.g. `2018-05-25`. Two editions of one work may not be in force on the same date."
+    },
+    "enacting_authority": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{2,63}$",
+      "description": "Id of the body that enacted this module, as listed in corpus/_authorities.json."
+    },
+    "competence_basis": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "The basis on which that body acted (constitution, statute id, delegation, authored)."
+    },
+    "eli": {
+      "type": "string",
+      "pattern": "^https?://",
+      "description": "European Legislation Identifier (or another stable external identifier) for this provision."
+    },
+    "instrument": {
+      "type": "string",
+      "enum": ["constitution", "treaty", "statute", "regulation", "model_law", "guidance", "case_law"]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["in_force", "amended", "repealed", "draft", "unknown"]
+    },
+    "valid_from": { "type": ["string", "null"], "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "valid_to": { "type": ["string", "null"], "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "terms": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/term" }
+    },
+    "atoms": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/atom" }
+    },
+    "escapes": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/escape" }
+    },
+    "conflicts_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["default"],
+      "properties": {
+        "default": { "enum": ["refuse", "lex_specialis", "lex_posterior", "lex_superior"] },
+        "lex_specialis": { "type": "boolean" }
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,31}$" }
+    },
+    "implements": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Module ids this module implements (a procedure implements a duty)."
+    },
+    "institutions": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Institutional roles this module creates or empowers."
+    }
+  },
+  "$defs": {
+    "term": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "def", "status"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,63}$" },
+        "def": { "type": "string", "minLength": 3, "maxLength": 600 },
+        "status": { "enum": ["closed", "open"] }
+      }
+    },
+    "atom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "relation", "bearer", "counterparty", "action", "conditions", "temporal", "excepts", "applies", "priority", "anchor"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]{1,8}$" },
+        "relation": {
+          "enum": ["right", "duty", "privilege", "no_right", "power", "liability", "immunity", "disability"]
+        },
+        "bearer": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,47}$" },
+        "counterparty": { "type": ["string", "null"], "pattern": "^[a-z][a-z0-9_]{1,47}$" },
+        "action": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["verb", "object", "class", "negated"],
+          "properties": {
+            "verb": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,47}$" },
+            "object": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,47}$" },
+            "class": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,63}$" },
+            "negated": { "type": "boolean" }
+          }
+        },
+        "conditions": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^(not:)?[a-z][a-z0-9_]{1,63}$" }
+        },
+        "mandatory": {
+          "type": "boolean",
+          "description": "An overriding mandatory provision: it applies in its own forum regardless of the law otherwise chosen."
+        },
+        "public_policy": {
+          "type": "boolean",
+          "description": "States the public policy of its forum: a foreign result manifestly incompatible with it is not applied."
+        },
+        "standards": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "decision_maker"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,63}$" },
+              "decision_maker": { "type": "string", "minLength": 1, "maxLength": 80 },
+              "facts": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+              "burden": { "enum": ["production", "persuasion"] },
+              "review": { "type": "string", "maxLength": 120 }
+            }
+          },
+          "description": "Evaluative standards: who decides, on which facts, with which burden. The engine does not evaluate them."
+        },
+        "constraints": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,63}$" },
+          "description": "Execution constraints (temporal, spatial, procedural) that qualify how a rule applies; they are not activation conditions."
+        },
+        "temporal": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["from", "until"],
+          "properties": {
+            "from": { "type": ["string", "null"], "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+            "until": { "type": ["string", "null"], "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }
+          }
+        },
+        "quantity": { "type": ["object", "null"], "additionalProperties": true },
+        "excepts": { "type": "array", "items": { "type": "string" } },
+        "applies": { "type": ["boolean", "null"] },
+        "priority": { "enum": ["default", "higher", "highest"] },
+        "strength": {
+          "enum": ["strong", "weak"],
+          "description": "For privileges only: strong = explicitly granted (may derogate a prohibition); weak = merely the absence of a prohibition."
+        },
+        "alternative": {
+          "type": "boolean",
+          "description": "True when this permission is one of several alternatives offered by the same provision, so overlapping permissions are not a defect."
+        },
+        "note": { "type": "string", "maxLength": 600 },
+        "anchor": { "$ref": "#/$defs/anchor" }
+      }
+    },
+    "anchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["quote", "lang", "sha256", "prefix", "suffix"],
+      "properties": {
+        "quote": { "type": "string", "minLength": 12, "maxLength": 2000 },
+        "lang": { "type": "string", "pattern": "^[a-z]{2}(-[A-Z]{2})?$" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "prefix": { "type": "string", "maxLength": 120 },
+        "suffix": { "type": "string", "maxLength": 120 }
+      }
+    },
+    "escape": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["atom", "reason"],
+      "properties": {
+        "atom": { "type": "string", "pattern": "^[a-z0-9]{1,8}$" },
+        "reason": {
+          "enum": ["ambiguous_text", "unreadable_scan", "term_undefined", "cross_reference_unresolved", "not_operational"]
+        },
+        "detail": { "type": "string", "maxLength": 400 }
+      }
+    }
+  }
+}

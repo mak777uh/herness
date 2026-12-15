@@ -1,0 +1,65 @@
+{
+  "schema": "nomos.module/1",
+  "id": "ru-152fz-art-21-4",
+  "title": "Уничтожение данных по достижении цели обработки",
+  "jurisdiction": "RU",
+  "source": "ru-152fz",
+  "locator": "ст. 21 ч. 4",
+  "instrument": "statute",
+  "status": "in_force",
+  "valid_from": "2026-07-26",
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "duty",
+      "bearer": "operator",
+      "counterparty": "data_subject",
+      "action": {
+        "verb": "erase",
+        "object": "personal_data",
+        "class": "erase_personal_data",
+        "negated": false
+      },
+      "conditions": [
+        "purpose_achieved"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "Второй экземпляр слота удаления: основание не «право субъекта», а достижение цели обработки. Это делает конкуренцию содержательной — разные основания, один класс действия.",
+      "anchor": {
+        "quote": "В случае достижения цели обработки персональных данных оператор обязан прекратить обработку персональных данных",
+        "lang": "ru",
+        "sha256": "f80d02367e1c432f375eb6533cd72550b83c10b804c8546fea40411ebe554caa",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "retention"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-01",
+    "reviewed_by": null
+  },
+  "enacting_authority": "ru-parliament",
+  "competence_basis": "constitution:ru"
+}

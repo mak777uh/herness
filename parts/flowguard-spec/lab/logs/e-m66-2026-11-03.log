@@ -1,0 +1,22 @@
+baseline: python=SIGNED_AND_CONSISTENT rust=SIGNED_AND_CONSISTENT
+
+mutation                                       python                 rust                   agree
+object byte flipped                            INVALID                INVALID                True
+role statement edited                          INVALID                INVALID                True
+accepted_scope rewritten                       INVALID                INVALID                True
+bundle.json reformatted (must stay valid)      SIGNED_AND_CONSISTENT  SIGNED_AND_CONSISTENT  True
+manifest without LF                            INVALID                INVALID                True
+manifest with CRLF                             INVALID                INVALID                True
+bundle_version bumped                          INVALID                INVALID                True
+non-ASCII string added (address changes)       INVALID                INVALID                True
+
+anchor                                         python                 rust                   agree
+anchored to the right target and artifact      SIGNED_AND_CONSISTENT  SIGNED_AND_CONSISTENT  True
+anchored to another target                     INVALID                INVALID                True
+anchored to another artifact                   INVALID                INVALID                True
+anchored to neither                            SIGNED_AND_CONSISTENT  SIGNED_AND_CONSISTENT  True
+relied on before the acceptance expires        SIGNED_AND_CONSISTENT  SIGNED_AND_CONSISTENT  True
+relied on after the acceptance expires         INVALID                INVALID                True
+
+cases: 14, disagreements: 0
+RESULT: PASS

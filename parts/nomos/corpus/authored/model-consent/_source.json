@@ -1,0 +1,16 @@
+{
+  "schema": "nomos.source/1",
+  "id": "model-consent",
+  "title": "Model clause: revocable consent (authored)",
+  "publisher": "Nomos corpus",
+  "url": "repo:corpus/authored/model-consent/_text.md",
+  "kind": "authored",
+  "retrieved_at": "2026-11-01",
+  "lang": "en",
+  "instrument": "model_law",
+  "jurisdiction": "INT",
+  "licence": "CC0 1.0 (authored for this corpus)",
+  "author": "nomos-demo",
+  "notes": "Authored text, not extracted from any official source. It has no legal force anywhere; it is a candidate for comparison and adoption. The text itself is the pinned document, addressed with a repo: URI.",
+  "text_sha256": "4520cfbb71518ef0e15ea353100865b16e93551656ecb65e566c22202b58e0a3"
+}

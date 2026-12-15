@@ -1,0 +1,65 @@
+{
+  "schema": "nomos.module/1",
+  "id": "uk-gdpr-art-17-3-b",
+  "title": "Erasure exception: compliance with a legal obligation",
+  "jurisdiction": "UK",
+  "source": "uk-gdpr",
+  "locator": "Art. 17(3)(b)",
+  "instrument": "regulation",
+  "status": "in_force",
+  "valid_from": "2018-05-25",
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "privilege",
+      "bearer": "controller",
+      "counterparty": "data_subject",
+      "action": {
+        "verb": "erase",
+        "object": "personal_data",
+        "class": "erase_personal_data",
+        "negated": true
+      },
+      "conditions": [
+        "legal_obligation"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "The provision is a permission not to erase, so it is encoded as a negated privilege: P(not erase). This makes it directly comparable with the right in Art. 17(1).",
+      "anchor": {
+        "quote": "for compliance with a legal obligation which requires processing under domestic law",
+        "lang": "en",
+        "sha256": "588175c178caec3b4c1c49211e2f2baf57b5f007c6f098fedb1455cae1b79af8",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "exception"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-01",
+    "reviewed_by": null
+  },
+  "enacting_authority": "uk-parliament",
+  "competence_basis": "constitution:uk"
+}

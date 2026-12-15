@@ -1,0 +1,67 @@
+{
+  "schema": "nomos.module/1",
+  "id": "ru-152fz-art-5-2",
+  "title": "Ограничение обработки конкретными целями",
+  "jurisdiction": "RU",
+  "source": "ru-152fz",
+  "locator": "ст. 5 ч. 2",
+  "instrument": "statute",
+  "status": "in_force",
+  "valid_from": "2026-07-26",
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "duty",
+      "bearer": "operator",
+      "counterparty": "data_subject",
+      "action": {
+        "verb": "process",
+        "object": "personal_data",
+        "class": "process_personal_data",
+        "negated": false
+      },
+      "conditions": [
+        "specific_purpose",
+        "declared_purpose",
+        "lawful_purpose",
+        "compatible_purpose"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "anchor": {
+        "quote": "Обработка персональных данных должна ограничиваться достижением конкретных, заранее определенных и законных целей",
+        "lang": "ru",
+        "sha256": "f5798b5b9dd638a5db85bf66e30235a9a60a458b7f6a4a7b2becda8817959866",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "principle"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-01",
+    "reviewed_by": null
+  },
+  "enacting_authority": "ru-parliament",
+  "competence_basis": "constitution:ru"
+}

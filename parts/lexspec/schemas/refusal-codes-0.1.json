@@ -1,0 +1,199 @@
+{
+  "contract": "portfolio-0.1",
+  "generated_from": "docs/11-REFUSAL-CODES.md",
+  "note": "Derived, never hand-edited: the markdown catalogue is the source of truth and `python tools/refusal_catalogue.py --check` fails when this file disagrees with it. The shape follows cases/audit/portfolio-0.1.json ($defs/refusal_code: code, means, remedy).",
+  "codes": [
+    {
+      "code": "C0_CANON",
+      "means": "canonical serialisation is not reproducible: floating-point number present, non-UTF-8 byte, BOM, or CRLF line endings",
+      "remedy": "remove the float (ratios are computed, never stored), save as UTF-8/LF",
+      "group": "C0"
+    },
+    {
+      "code": "S1_SCHEMA",
+      "means": "a required field is missing, a type is wrong, an enum value is outside the closed set, a date is not `YYYY-MM-DD`, `jurisdiction` is empty, `corpus` is empty",
+      "remedy": "fix the document",
+      "group": "S1"
+    },
+    {
+      "code": "S2_NO_CORPUS",
+      "means": "`anchor.corpus` names no `CorpusRef` in the statement",
+      "remedy": "add the corpus, or fix the handle",
+      "group": "S2"
+    },
+    {
+      "code": "S2_CORPUS_NOT_FOUND",
+      "means": "no file exists at `corpus[].text`, searched from the repository root and upward from the statement",
+      "remedy": "the path is wrong, or the tree was moved without the corpus. The declared sha256 was never compared — this is **not** a hash mismatch. Deliberately separate: blaming the corpus for a resolution problem was finding F-3-1 in flowguard's review",
+      "group": "S2"
+    },
+    {
+      "code": "S2_REVISION_MISMATCH",
+      "means": "the statement's `corpus[].revision` does not appear in the file's `# REVISION:` header",
+      "remedy": "correct one of the two. The report claims a verdict is about `corpus@revision`, so this is the difference between a claim and a decoration",
+      "group": "S2"
+    },
+    {
+      "code": "S2_REVISION_UNCHECKED",
+      "means": "the corpus file carries no `# REVISION:` header, so the declared revision cannot be compared",
+      "remedy": "add the header; until then the revision is a declaration, which the report now says out loud",
+      "group": "S2"
+    },
+    {
+      "code": "S2_CONTEXT_MISMATCH",
+      "means": "the declared `anchor.prefix`/`suffix` do not surround the span in the pinned text",
+      "remedy": "recompute them with `python tools/span_hint.py --corpus … --quote …`, which prints the raw context. Context that is never checked is decoration",
+      "group": "S2"
+    },
+    {
+      "code": "S2_QUOTE_HASH_MISMATCH",
+      "means": "`anchor.sha256` does not match the normalised span",
+      "remedy": "correct the digest or the span. The digest pins the sentence; the corpus digest pins the file, and they fail for different reasons",
+      "group": "S2"
+    },
+    {
+      "code": "S2_CONTEXT_MISSING",
+      "means": "the normalised span is shorter than 40 characters and no context is declared",
+      "remedy": "add 32 characters of prefix and suffix. Measured: 11 of 604 short random quotes were ambiguous, 0 of 585 long ones ([docs/29](../docs/29-PRINCIPLES-AND-DATA.md) P4)",
+      "group": "S2"
+    },
+    {
+      "code": "S2_CORPUS_UNREADABLE",
+      "means": "the file exists but cannot be read or is not valid UTF-8 — in the second case the declared sha256 **matched**",
+      "remedy": "re-export the text as UTF-8; **do not re-pin**, the bytes are the right bytes. Separate from `S2_HASH_MISMATCH` because the remedy is different and because telling an author to re-pin a correct corpus is the misdiagnosis this code exists to prevent",
+      "group": "S2"
+    },
+    {
+      "code": "S2_HASH_MISMATCH",
+      "means": "sha256 of the corpus file ≠ declared `text_sha256`",
+      "remedy": "re-pin the corpus: either the file changed or the declaration is wrong. Never fix by editing the hash alone",
+      "group": "S2"
+    },
+    {
+      "code": "S2_SPAN_NOT_FOUND",
+      "means": "`span` does not occur in the pinned text **after normalization** (spec §5)",
+      "remedy": "the quote is not from this revision, or it was paraphrased, or it was copied from a rendered page so a line break or a character entity sits inside it. The detail must say whether the span occurs in the *raw* text: if it does, the defect is normalization, not absence",
+      "group": "S2"
+    },
+    {
+      "code": "S2_SPAN_AMBIGUOUS",
+      "means": "`span` **with its context** (`prefix`/`suffix`) still selects more than one region, counted by start position with overlaps included (spec §5 rule 4)",
+      "remedy": "widen the context window until one region remains, or anchor to a structural identifier. Note: the W3C convention permits multiple matches and selects all of them; our single-target requirement is stricter **by declaration**, not by standard",
+      "group": "S2"
+    },
+    {
+      "code": "S3_UNKNOWN_RELATION",
+      "means": "`relation` is not one of `right, duty, privilege, no-right, power, liability, immunity, disability`",
+      "remedy": "use a position from the square; if none fits, the atom is out of scope for v0.1",
+      "group": "S3"
+    },
+    {
+      "code": "S3_MISSING_COUNTERPARTY",
+      "means": "a relative relation has `counterparty: null`",
+      "remedy": "name the other party. A duty to the world is not a duty",
+      "group": "S3"
+    },
+    {
+      "code": "S3_OPPOSITE_CONFLICT",
+      "means": "two atoms assert opposite relations on the same `(bearer, verb, object, counterparty)` over overlapping time",
+      "remedy": "one of the two is wrong, or the time intervals are wrong. This is the check that justifies the whole layer: it catches \"A may not do X\" written next to \"A may do X\" in the same document",
+      "group": "S3"
+    },
+    {
+      "code": "S4_UNDEFINED_REF",
+      "means": "`bearer`, `counterparty` or `action.object` names nothing in `terms[]`",
+      "remedy": "define the term, or declare it `open` and declare the escape",
+      "group": "S4"
+    },
+    {
+      "code": "OPEN_TERM",
+      "means": "an atom is not closed: a referenced term has `status: \"open\"`, `action.open` is `true`, or the atom failed anchoring. The detail names which",
+      "remedy": "this is a *finding*, not a failure by itself: it lowers coverage. It is declared in `escapes[]`, never hidden",
+      "group": "S4"
+    },
+    {
+      "code": "S4_UNDECLARED_ESCAPE",
+      "means": "the checker computed an atom as not closed and `escapes[]` does not list it",
+      "remedy": "declare it. An undeclared escape is a silent reduction of coverage in the author's favour",
+      "group": "S4"
+    },
+    {
+      "code": "S4_STALE_ESCAPE",
+      "means": "`escapes[]` lists an atom that the checker computed as closed",
+      "remedy": "remove it. A stale escape makes the report look more cautious than the encoding is",
+      "group": "S4"
+    },
+    {
+      "code": "S5_EMPTY_INTERVAL",
+      "means": "`from > until`",
+      "remedy": "fix the dates. An empty interval asserts nothing and is almost always a typo",
+      "group": "S5"
+    },
+    {
+      "code": "S6_CONFLICT",
+      "means": "two atoms carry *correlative* relations on the same ordered tuple `(bearer, verb, object, counterparty)` over overlapping time — i.e. the correlative was written on the wrong side — and `conflicts_policy.default` is `\"report\"`",
+      "remedy": "either the conflict is real (fix an atom) or a resolution policy applies (declare it). **Known false positive:** two genuine mutual obligations about the same action land on one tuple and are reported; distinguish the actions or split the statement",
+      "group": "S6"
+    },
+    {
+      "code": "S6_UNRESOLVED_CONFLICT",
+      "means": "a policy is declared but the conflict is not named in `lex_specialis` with a prevailing atom",
+      "remedy": "name the prevailing atom, or set the policy back to `report`",
+      "group": "S6"
+    },
+    {
+      "code": "THIN_COVERAGE",
+      "means": "coverage < `--coverage-threshold` (default 0.8)",
+      "remedy": "close more atoms, or accept the weaker verdict `CHECKED`. The threshold is a flag, not a constant: a verdict quoted without its threshold is not reproducible",
+      "group": "S7"
+    },
+    {
+      "code": "S8_UNANCHORED_BASIS",
+      "means": "a series provides no checkable `basis` (`corpus` + `span`), so the numbers that rest on it have no provenance",
+      "remedy": "state the basis, or do not use the series. **An absent basis is not a weaker basis**: the atom that cites the series stays open. Found by an external audit on 2026-10-31, which deleted the field and watched the quantified atom stay closed",
+      "group": "S8"
+    },
+    {
+      "code": "S8_SERIES_NOT_PINNED",
+      "means": "a quantity references a series with no `path`, no `digest`, a missing file, a digest mismatch, or a file that is not a usable series",
+      "remedy": "pin the artifact: save the retrieved values, hash the file, declare both",
+      "group": "S8"
+    },
+    {
+      "code": "S8_UNANCHORED_QUANTITY",
+      "means": "a quantity is malformed, or a literal has no integer `value`",
+      "remedy": "a number nobody can trace is not a number here",
+      "group": "S8"
+    },
+    {
+      "code": "S8_SEGMENT_GAP",
+      "means": "the series has no value for part of the declared period",
+      "remedy": "the period is outside the pin's coverage; narrow it or pin a wider series",
+      "group": "S8"
+    },
+    {
+      "code": "S8_UNDECLARED_ARITHMETIC",
+      "means": "`period.day_count` or `rounding.mode` is `undeclared`",
+      "remedy": "a **caution, not a refusal**: it caps the verdict at `CHECKED` and lifts by itself once both are declared with a basis",
+      "group": "S8"
+    },
+    {
+      "code": "S9_DEFEAT_UNDEFINED",
+      "means": "`atom.excepts` names something that is not an atom in this statement",
+      "remedy": "fix the id, or encode the defeater as an atom",
+      "group": "S9"
+    },
+    {
+      "code": "S9_DEFEAT_CYCLE",
+      "means": "an atom excepts itself, or two atoms except each other",
+      "remedy": "a cycle is not a priority question; break it in the encoding",
+      "group": "S9"
+    },
+    {
+      "code": "S9_APPLICABILITY_UNSTATED",
+      "means": "a position is defeated by an atom whose `applies` is not asserted",
+      "remedy": "set `applies: true` or `false` **with a citation**. Silence is not negation (D4): the report says `neither`, and the refusal says why",
+      "group": "S9"
+    }
+  ]
+}

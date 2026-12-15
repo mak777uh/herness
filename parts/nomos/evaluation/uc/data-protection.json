@@ -1,0 +1,195 @@
+{
+  "schema": "nomos.uc/1",
+  "id": "data-protection",
+  "title": "Data protection: eleven questions a regime should answer",
+  "note": "Declared before the measurement, not derived from the corpus. Cases list the facts a question assumes; an atom answers a question when its preconditions are among those facts and its force is the expected one. A gap says the corpus does not answer the question, not that the law is silent.",
+  "questions": [
+    {
+      "id": "q-access",
+      "question": "May the data subject obtain their personal data from the controller?",
+      "actor": "data_subject",
+      "action_class": "access_personal_data",
+      "object": "personal_data",
+      "expected": "O",
+      "conditions": [
+        "request_made"
+      ]
+    },
+    {
+      "id": "q-erase",
+      "question": "May the data subject have their personal data erased?",
+      "actor": "data_subject",
+      "action_class": "erase_personal_data",
+      "object": "personal_data",
+      "expected": "O",
+      "conditions": [
+        "request_received",
+        "erasure_ground"
+      ]
+    },
+    {
+      "id": "q-process-consent",
+      "question": "May the controller process personal data on the basis of consent?",
+      "actor": "controller",
+      "action_class": "process_personal_data",
+      "object": "personal_data",
+      "expected": "P",
+      "conditions": [
+        "consent_given",
+        "specific_purpose",
+        "knowledgeable_consent"
+      ]
+    },
+    {
+      "id": "q-process-without-basis",
+      "question": "Is processing with no legal basis forbidden?",
+      "actor": "controller",
+      "action_class": "process_personal_data",
+      "object": "personal_data",
+      "expected": "F",
+      "conditions": []
+    },
+    {
+      "id": "q-process-after-withdrawal",
+      "question": "Is processing after consent withdrawal forbidden?",
+      "actor": "controller",
+      "action_class": "process_personal_data",
+      "object": "personal_data",
+      "expected": "F",
+      "conditions": [
+        "consent_withdrawn"
+      ]
+    },
+    {
+      "id": "q-notify-breach",
+      "question": "Must the controller notify a personal data breach to the authority?",
+      "actor": "controller",
+      "action_class": "notify_breach",
+      "object": "personal_data_breach",
+      "expected": "O",
+      "conditions": [
+        "breach_aware",
+        "risk_to_rights",
+        "breach_known"
+      ]
+    },
+    {
+      "id": "q-fine",
+      "question": "May the supervisory authority impose a fine on the controller?",
+      "actor": "supervisory_authority",
+      "action_class": "impose_fine",
+      "object": "fine",
+      "expected": "NONE",
+      "conditions": [
+        "breach_established",
+        "non_compliance_with_order",
+        "serious_breach"
+      ]
+    },
+    {
+      "id": "q-inform",
+      "question": "Must the controller inform the data subject about processing?",
+      "actor": "controller",
+      "action_class": "inform_data_subject",
+      "object": "data_subject",
+      "expected": "O",
+      "conditions": [
+        "data_collected_from_subject",
+        "at_collection_time",
+        "high_risk"
+      ]
+    },
+    {
+      "id": "q-document",
+      "question": "Must the controller document a breach?",
+      "actor": "controller",
+      "action_class": "document_breach",
+      "object": "personal_data_breach",
+      "expected": "O",
+      "conditions": [
+        "breach_occurred",
+        "breach_known"
+      ]
+    },
+    {
+      "id": "q-portability",
+      "question": "May the data subject receive their data in a portable form?",
+      "actor": "data_subject",
+      "action_class": "port_personal_data",
+      "object": "personal_data",
+      "expected": "O",
+      "conditions": [
+        "request_made",
+        "consent_basis",
+        "automated_means"
+      ]
+    },
+    {
+      "id": "q-automated-decision",
+      "question": "Is a significant decision based solely on automated processing prohibited?",
+      "actor": "controller",
+      "action_class": "take_automated_decision",
+      "object": "significant_decision",
+      "expected": "F",
+      "conditions": [
+        "significant_decision",
+        "automated_only"
+      ]
+    },
+    {
+      "id": "q-rectify",
+      "question": "May the data subject have inaccurate data corrected?",
+      "actor": "data_subject",
+      "action_class": "rectify_personal_data",
+      "object": "personal_data",
+      "expected": "O",
+      "conditions": [
+        "request_made",
+        "inaccurate_data"
+      ]
+    },
+    {
+      "id": "q-restrict",
+      "question": "May the data subject restrict processing?",
+      "actor": "data_subject",
+      "action_class": "restrict_processing",
+      "object": "personal_data",
+      "expected": "O",
+      "conditions": [
+        "request_made",
+        "restriction_ground"
+      ]
+    },
+    {
+      "id": "q-withdraw",
+      "question": "May the data subject withdraw consent?",
+      "actor": "data_subject",
+      "action_class": "withdraw_consent",
+      "object": "consent",
+      "expected": "O",
+      "conditions": []
+    },
+    {
+      "id": "q-transfer",
+      "question": "May the controller transfer data to a third country?",
+      "actor": "controller",
+      "action_class": "transfer_personal_data",
+      "object": "personal_data",
+      "expected": "P",
+      "conditions": [
+        "third_country",
+        "not_repetitive",
+        "compelling_legitimate_interests"
+      ]
+    },
+    {
+      "id": "q-records",
+      "question": "Must the controller keep records of processing?",
+      "actor": "controller",
+      "action_class": "record_processing",
+      "object": "personal_data",
+      "expected": "O",
+      "conditions": []
+    }
+  ]
+}

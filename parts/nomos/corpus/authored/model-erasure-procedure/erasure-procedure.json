@@ -1,0 +1,164 @@
+{
+  "schema": "nomos.module/1",
+  "id": "model-erasure-procedure",
+  "title": "Model procedure: erasure request (authored)",
+  "jurisdiction": "INT",
+  "source": "model-erasure-procedure",
+  "locator": "cl. 1-4",
+  "instrument": "model_law",
+  "status": "draft",
+  "valid_from": null,
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "duty",
+      "bearer": "controller",
+      "counterparty": "data_subject",
+      "action": {
+        "verb": "verify",
+        "object": "data_subject_identity",
+        "class": "verify_data_subject_identity",
+        "negated": false
+      },
+      "conditions": [
+        "request_received"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "Step 1: identity check.",
+      "anchor": {
+        "quote": "The controller shall verify the identity of the data subject before acting on a request.",
+        "lang": "en",
+        "sha256": "33326174f41bf33800ed2b7315770e2adf136aa4c43b97740e173fced2c96a83",
+        "prefix": "",
+        "suffix": ""
+      }
+    },
+    {
+      "id": "a2",
+      "relation": "duty",
+      "bearer": "controller",
+      "counterparty": "data_subject",
+      "action": {
+        "verb": "erase",
+        "object": "personal_data",
+        "class": "erase_personal_data",
+        "negated": false
+      },
+      "conditions": [
+        "request_received"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "Step 2: the performance itself; one month is the model deadline.",
+      "anchor": {
+        "quote": "The controller shall erase the personal data within one month of the request.",
+        "lang": "en",
+        "sha256": "5d5a59627dbcb72bff358a4bc9af311a9ce740c093fb8cffa8f5ac0b71788332",
+        "prefix": "",
+        "suffix": ""
+      }
+    },
+    {
+      "id": "a3",
+      "relation": "duty",
+      "bearer": "controller",
+      "counterparty": "data_subject",
+      "action": {
+        "verb": "inform",
+        "object": "data_subject",
+        "class": "inform_data_subject",
+        "negated": false
+      },
+      "conditions": [
+        "erase_personal_data_completed"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "Step 3: confirmation.",
+      "anchor": {
+        "quote": "The controller shall inform the data subject that the erasure has been carried out.",
+        "lang": "en",
+        "sha256": "5dea851d650c5ea0723fd74081c49373dcf23ed4c00924c1845cae9e7d5f165a",
+        "prefix": "",
+        "suffix": ""
+      }
+    },
+    {
+      "id": "a4",
+      "relation": "duty",
+      "bearer": "controller",
+      "counterparty": "data_subject",
+      "action": {
+        "verb": "notify",
+        "object": "third_parties",
+        "class": "notify_third_parties",
+        "negated": false
+      },
+      "conditions": [
+        "erase_personal_data_completed"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "Step 4: downstream notification.",
+      "anchor": {
+        "quote": "The controller shall notify third parties to whom the personal data were disclosed.",
+        "lang": "en",
+        "sha256": "6b2ca8827ed5c66f45e01111a9311aece5a4c14214ec8116b4baac70aae5da20",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "authored",
+    "procedure"
+  ],
+  "implements": [
+    "uk-gdpr-art-17-1"
+  ],
+  "institutions": [],
+  "extraction": {
+    "method": "authored",
+    "by": "nomos-demo",
+    "date": "2026-11-01",
+    "reviewed_by": null
+  },
+  "enacting_authority": "nomos-demo",
+  "competence_basis": "authored"
+}

@@ -1,0 +1,16 @@
+{
+  "schema": "nomos.source/1",
+  "id": "model-no-sale",
+  "title": "Model prohibition: selling personal data (authored)",
+  "publisher": "Nomos corpus",
+  "url": "repo:corpus/authored/model-no-sale/_text.md",
+  "kind": "authored",
+  "retrieved_at": "2026-11-01",
+  "lang": "en",
+  "instrument": "model_law",
+  "jurisdiction": "INT",
+  "licence": "CC0 1.0 (authored for this corpus)",
+  "author": "nomos-demo",
+  "notes": "Authored prohibition, not extracted from any official source. It exists to give a sanction something to sanction.",
+  "text_sha256": "c55c2613dc6b9fb070687fc0e2a7690472079eb7f88d4a74fdfd5b2358fe5594"
+}

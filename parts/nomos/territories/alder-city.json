@@ -1,0 +1,10 @@
+{
+  "schema": "nomos.territory/1",
+  "id": "alder-city",
+  "name": "Alder City (hypothetical)",
+  "level": "municipality",
+  "parent": "base-order",
+  "stack": "stacks/local-permissive.stack.json",
+  "delegations": [],
+  "note": "A local layer that loosens its parent. Without a delegation from the base order the chain reports a conflict and the parent prevails."
+}

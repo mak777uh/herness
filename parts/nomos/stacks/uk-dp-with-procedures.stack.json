@@ -1,0 +1,31 @@
+{
+  "schema": "nomos.stack/1",
+  "id": "uk-dp-with-procedures",
+  "title": "UK data protection with authored procedures and a sanction",
+  "mode": "compose",
+  "modules": [
+    "uk-gdpr-art-5-1-a",
+    "uk-gdpr-art-5-1-b",
+    "uk-gdpr-art-6-1-a",
+    "uk-gdpr-art-6-1-b",
+    "uk-gdpr-art-6-1-f",
+    "uk-gdpr-art-13-1",
+    "uk-gdpr-art-17-1",
+    "uk-gdpr-art-17-3-b",
+    "uk-gdpr-art-33-1",
+    "uk-gdpr-art-33-5",
+    "uk-gdpr-art-83-6",
+    "model-erasure-procedure",
+    "model-breach-procedure",
+    "model-no-sale",
+    "model-fine-sanction"
+  ],
+  "origin": {
+    "policy": "mixed_declared",
+    "precedence": [
+      "UK",
+      "INT"
+    ],
+    "note": "UK provisions govern; the model procedure and sanction are adopted machinery."
+  }
+}

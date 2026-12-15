@@ -1,0 +1,104 @@
+{
+  "schema": "nomos.module/1",
+  "id": "uk-gdpr-art-33-1",
+  "title": "Notification of a personal data breach to the supervisory authority",
+  "jurisdiction": "UK",
+  "source": "uk-gdpr",
+  "locator": "Art. 33(1)",
+  "instrument": "regulation",
+  "status": "in_force",
+  "valid_from": "2018-05-25",
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "duty",
+      "bearer": "controller",
+      "counterparty": "supervisory_authority",
+      "action": {
+        "verb": "notify",
+        "object": "personal_data_breach",
+        "class": "notify_breach",
+        "negated": false
+      },
+      "conditions": [
+        "breach_aware",
+        "risk_to_rights"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": {
+        "deadline_hours": 72
+      },
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "The UK text names the Commission where the EU text names the supervisory authority; the atom keeps the institutional role, the quote keeps the wording.",
+      "anchor": {
+        "quote": "the controller shall without undue delay and, where feasible, not later than 72 hours after having become aware of it",
+        "lang": "en",
+        "sha256": "5eb8d9121e06a6f391faece26ec3da27f7084a71fb54aaaecbd807be87711a42",
+        "prefix": "",
+        "suffix": ""
+      }
+    },
+    {
+      "id": "a2",
+      "relation": "duty",
+      "bearer": "controller",
+      "counterparty": "supervisory_authority",
+      "action": {
+        "verb": "notify",
+        "object": "personal_data_breach",
+        "class": "notify_breach",
+        "negated": false
+      },
+      "conditions": [
+        "breach_aware",
+        "risk_to_rights",
+        "within_72_hours"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "The same duty as a1 with the time condition made explicit; a variant of the cell, not a new cell.",
+      "anchor": {
+        "quote": "not later than 72 hours after having become aware of it, notify the personal data breach to the Commission",
+        "lang": "en",
+        "sha256": "51cd3ecfc131e5a2eedd647e4873e3e40cd3b3d800c698e97f9fc4e037aad1bb",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "breach"
+  ],
+  "implements": [],
+  "institutions": [
+    "supervisory_authority"
+  ],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-01",
+    "reviewed_by": null
+  },
+  "enacting_authority": "uk-parliament",
+  "competence_basis": "constitution:uk"
+}

@@ -1,0 +1,1033 @@
+{
+  "modules": [
+    {
+      "atoms": 1,
+      "digest": "2c6ff89157c73689d1c5fd84d288a8694dadc11d0affb52b228984c56aeec190",
+      "duties": 1,
+      "id": "ca-pipeda-4-10",
+      "instrument": "statute",
+      "jurisdiction": "CA",
+      "locator": "Sch. 1, cl. 4.10",
+      "open_atoms": 0,
+      "source": "ca-pipeda",
+      "status": "in_force",
+      "tags": [
+        "data-protection",
+        "data-subject-right"
+      ],
+      "uid": "323683d5a5b778ab19b20985b80a1281a12b68be4d954965dcf87eb36c611622",
+      "valid_from": "2001-01-01"
+    },
+    {
+      "atoms": 1,
+      "digest": "5b143237a0150fb44091aa848db852042d9ead6ffa4750ee03ca735171a82a41",
+      "duties": 1,
+      "id": "ca-pipeda-4-10-2",
+      "instrument": "statute",
+      "jurisdiction": "CA",
+      "locator": "Sch. 1, cl. 4.10.2",
+      "open_atoms": 0,
+      "source": "ca-pipeda",
+      "status": "in_force",
+      "tags": [
+        "data-protection",
+        "procedure"
+      ],
+      "uid": "c466165d0e01d377221f44f318dbc37130bf46bbb070cf8c1cd8d13de8cb6bf5",
+      "valid_from": "2001-01-01"
+    },
+    {
+      "atoms": 1,
+      "digest": "42653b288557293c7798e88ca336dcca116284b2c69d9c335bc074d3e770e3da",
+      "duties": 0,
+      "id": "ca-pipeda-4-3",
+      "instrument": "statute",
+      "jurisdiction": "CA",
+      "locator": "Sch. 1, cl. 4.3",
+      "open_atoms": 0,
+      "source": "ca-pipeda",
+      "status": "in_force",
+      "tags": [
+        "data-protection",
+        "lawful-basis"
+      ],
+      "uid": "24a10d3c1caf0a335b0a8aeb7cee90954f985f299564e14d9744afbb0e007f1d",
+      "valid_from": "2001-01-01"
+    },
+    {
+      "atoms": 1,
+      "digest": "4b8e03694a9245b3bd520618be1b2da38f45d12b96c1061b74e7763f8f49bd60",
+      "duties": 0,
+      "id": "ca-pipeda-4-3-8",
+      "instrument": "statute",
+      "jurisdiction": "CA",
+      "locator": "Principle 4.3.8",
+      "open_atoms": 0,
+      "source": "ca-pipeda",
+      "status": "in_force",
+      "tags": [
+        "data-protection"
+      ],
+      "uid": "a9aa897691a8a6baa98682b80061ce74f5b306e144ed7ce3094d7c16e6294af5",
+      "valid_from": "2000-01-01"
+    },
+    {
+      "atoms": 1,
+      "digest": "9b2a65cf818587e0c3a4c5bea65933ee0726724d46f0b660848dbf66f3247958",
+      "duties": 1,
+      "id": "ca-pipeda-4-4",
+      "instrument": "statute",
+      "jurisdiction": "CA",
+      "locator": "Sch. 1, cl. 4.4",
+      "open_atoms": 0,
+      "source": "ca-pipeda",
+      "status": "in_force",
+      "tags": [
+        "data-protection",
+        "principle"
+      ],
+      "uid": "5cd625f79728638c6bc4c82e47cb9bd8e2d90174dd624f5cd9b61b0bfa523b49",
+      "valid_from": "2001-01-01"
+    },
+    {
+      "atoms": 1,
+      "digest": "dd9707c21b3210eddfe089d1aa0831f5ddf3ac10d66f2dfd8e8dbe2e4af183d0",
+      "duties": 1,
+      "id": "ca-pipeda-4-5",
+      "instrument": "statute",
+      "jurisdiction": "CA",
+      "locator": "Sch. 1, cl. 4.5",
+      "open_atoms": 0,
+      "source": "ca-pipeda",
+      "status": "in_force",
+      "tags": [
+        "data-protection",
+        "principle"
+      ],
+      "uid": "b31277d860397c397ebe28fd31079b2db4979e4b72d4855b36cb5cdca018228c",
+      "valid_from": "2001-01-01"
+    },
+    {
+      "atoms": 1,
+      "digest": "ff53a645ddf066444d7155e5d6e98722fe62b0122d3fc8eed5148a684d1117b9",
+      "duties": 1,
+      "id": "ca-pipeda-4-9",
+      "instrument": "statute",
+      "jurisdiction": "CA",
+      "locator": "Sch. 1, cl. 4.9",
+      "open_atoms": 0,
+      "source": "ca-pipeda",
+      "status": "in_force",
+      "tags": [
+        "data-protection",
+        "data-subject-right"
+      ],
+      "uid": "f7bfa773ee093a53292d284bfc37e0170875aaf027b4433d2352203ea4085f69",
+      "valid_from": "2001-01-01"
+    },
+    {
+      "atoms": 1,
+      "digest": "4a9504bc65e160ccd79bb85807b0ad2835166d5d67e863ffbdb42a0f45dd1c6b",
+      "duties": 1,
+      "id": "ca-pipeda-4-9-correction",
+      "instrument": "statute",
+      "jurisdiction": "CA",
+      "locator": "Principle 4.9",
+      "open_atoms": 0,
+      "source": "ca-pipeda",
+      "status": "in_force",
+      "tags": [
+        "data-protection"
+      ],
+      "uid": "7af258e80ac3b94bb0c549c0d250d54600b80e83db594586218867221217f768",
+      "valid_from": "2000-01-01"
+    },
+    {
+      "atoms": 1,
+      "digest": "ccbfe25e1369ee6311782fd54263c08e7d719df5d1e4805e1e71c6fd20fb3745",
+      "duties": 0,
+      "id": "ca-pipeda-9-1",
+      "instrument": "statute",
+      "jurisdiction": "CA",
+      "locator": "s. 9(1)",
+      "open_atoms": 0,
+      "source": "ca-pipeda",
+      "status": "in_force",
+      "tags": [
+        "data-protection",
+        "exception"
+      ],
+      "uid": "7c9d3732976b129c75b3293cbec5cd98fe303d1f1b8f0552a5cf47018a331b13",
+      "valid_from": "2001-01-01"
+    },
+    {
+      "atoms": 1,
+      "digest": "fd41fc979d9215117600341463c3ae338647ea7258dc5df984cf99f94be73d69",
+      "duties": 1,
+      "id": "de-gg-art-103-1",
+      "instrument": "constitution",
+      "jurisdiction": "DE",
+      "locator": "Art. 103(1)",
+      "open_atoms": 0,
+      "source": "de-gg",
+      "status": "in_force",
+      "tags": [
+        "procedure",
+        "due-process"
+      ],
+      "uid": "266e640b224c57233036d39129a5560dd22cb69eaa8a1e58cdd899936f496628",
+      "valid_from": "1949-05-23"
+    },
+    {
+      "atoms": 1,
+      "digest": "0a94dfc205647e02ad3369ed10d3c50ca01f4493ddc2deadc620451b62f95c91",
+      "duties": 1,
+      "id": "de-gg-art-19-4",
+      "instrument": "constitution",
+      "jurisdiction": "DE",
+      "locator": "Art. 19(4)",
+      "open_atoms": 0,
+      "source": "de-gg",
+      "status": "in_force",
+      "tags": [
+        "procedure",
+        "due-process"
+      ],
+      "uid": "ae927480e7358811d5a22a1ddb5967a7e44ca0c1e477a8028b073115abcf4d50",
+      "valid_from": "1949-05-23"
+    },
+    {
+      "atoms": 1,
+      "digest": "ced016b1d497e3ff43e90f609b9e7abd433b7bf6a6803c998193d0f468a0b6be",
+      "duties": 1,
+      "id": "de-vwvfg-39",
+      "instrument": "statute",
+      "jurisdiction": "DE",
+      "locator": "§ 39(1)",
+      "open_atoms": 0,
+      "source": "de-vwvfg",
+      "status": "in_force",
+      "tags": [
+        "procedure",
+        "due-process"
+      ],
+      "uid": "5501fa8612a19543f738b1d010c1df736c67bd94823a49c8775d4e33cf9db16d",
+      "valid_from": "1977-01-01"
+    },
+    {
+      "atoms": 1,
+      "digest": "4cb6847ca2002db82ee7a8df535e8ecb854e8048a5d11931c0c45b87e1ac3166",
+      "duties": 0,
+      "id": "local-continue-processing",
+      "instrument": "model_law",
+      "jurisdiction": "INT",
+      "locator": "cl. 1",
+      "open_atoms": 0,
+      "source": "local-consent",
+      "status": "draft",
+      "tags": [
+        "data-protection",
+        "authored",
+        "local-layer"
+      ],
+      "uid": "512447e77d68d9d29fe0478b5827dfdd2257aec5f6e41f76b1441de0938432cd",
+      "valid_from": null
+    },
+    {
+      "atoms": 3,
+      "digest": "ed960d4bbc42e90440ec6ad8c1099d664eab53bb90b18fc62c0785170ad91620",
+      "duties": 3,
+      "id": "model-breach-procedure",
+      "instrument": "model_law",
+      "jurisdiction": "INT",
+      "locator": "cl. 1-3",
+      "open_atoms": 0,
+      "source": "model-breach-procedure",
+      "status": "draft",
+      "tags": [
+        "data-protection",
+        "authored",
+        "procedure"
+      ],
+      "uid": "284d6845ba8ad9a92466975b829ce4410517d64df4d3c8361da17b7575f6f422",
+      "valid_from": null
+    },
+    {
+      "atoms": 3,
+      "digest": "ae2105b9e21744a968a95cd5a7e54719335298098ad8022bb15c08353f13e65d",
+      "duties": 3,
+      "id": "model-breach-procedure-fast",
+      "instrument": "model_law",
+      "jurisdiction": "INT",
+      "locator": "cl. 1-3",
+      "open_atoms": 0,
+      "source": "model-breach-procedure-fast",
+      "status": "draft",
+      "tags": [
+        "data-protection",
+        "authored",
+        "procedure"
+      ],
+      "uid": "4fec7693288013766a4fe8624d1e5e6304a8b82d7e621fbf769d65a25f48db08",
+      "valid_from": null
+    },
+    {
+      "atoms": 2,
+      "digest": "af211d1d4effdc3d0375e2316c204d3f454c7ac41aba7a6489be2fa080e5917c",
+      "duties": 2,
+      "id": "model-consent-revocable",
+      "instrument": "model_law",
+      "jurisdiction": "INT",
+      "locator": "cl. 1-3",
+      "open_atoms": 0,
+      "source": "model-consent",
+      "status": "draft",
+      "tags": [
+        "data-protection",
+        "authored",
+        "model-clause"
+      ],
+      "uid": "6ceee0df78c8d3e3472495402a38ff04b9a04b3b9ed6b1704fae048c248b23af",
+      "valid_from": null
+    },
+    {
+      "atoms": 4,
+      "digest": "1a01ecd605030a6a5237b43a96c54be41490c9e7b25735202ee8cb98f3958332",
+      "duties": 4,
+      "id": "model-erasure-procedure",
+      "instrument": "model_law",
+      "jurisdiction": "INT",
+      "locator": "cl. 1-4",
+      "open_atoms": 0,
+      "source": "model-erasure-procedure",
+      "status": "draft",
+      "tags": [
+        "data-protection",
+        "authored",
+        "procedure"
+      ],
+      "uid": "8b88891aed686c47462a731bbfdaf6a1bbf5611087b7d3a4f36ce48a73c5b916",
+      "valid_from": null
+    },
+    {
+      "atoms": 1,
+      "digest": "861f6a51847840f6363aa2595b57e7a9bb7c0ecae52a9e240ae8173d07997221",
+      "duties": 0,
+      "id": "model-fine-sanction",
+      "instrument": "model_law",
+      "jurisdiction": "INT",
+      "locator": "cl. 1",
+      "open_atoms": 0,
+      "source": "model-fine-sanction",
+      "status": "draft",
+      "tags": [
+        "data-protection",
+        "authored",
+        "sanction"
+      ],
+      "uid": "0a33dbb63bc4523c375bf3e1ed52be55e5ecf8d6c35d6f4be248e837197e8db9",
+      "valid_from": null
+    },
+    {
+      "atoms": 1,
+      "digest": "4ffe9d9ed7e858bd5eeac773f2b6c4312a4bf0190aeace624fdcdf0304c209cc",
+      "duties": 0,
+      "id": "model-fine-severe",
+      "instrument": "model_law",
+      "jurisdiction": "INT",
+      "locator": "cl. 1",
+      "open_atoms": 0,
+      "source": "model-fine-severe",
+      "status": "draft",
+      "tags": [
+        "data-protection",
+        "authored",
+        "sanction"
+      ],
+      "uid": "00ebd16333c362785d98bc2fcc8b4e45eccf2fa66efa8249c7583556d4557487",
+      "valid_from": null
+    },
+    {
+      "atoms": 1,
+      "digest": "3cf82f6437d707ab85fc1e7d5aa279177b4451cd2db485825d3a86587cf86bbd",
+      "duties": 1,
+      "id": "model-no-sale",
+      "instrument": "model_law",
+      "jurisdiction": "INT",
+      "locator": "cl. 1",
+      "open_atoms": 0,
+      "source": "model-no-sale",
+      "status": "draft",
+      "tags": [
+        "data-protection",
+        "authored",
+        "model-clause"
+      ],
+      "uid": "1b5e1ee1edc2f41691c33c73aea0ec390b7650a295dff858b3318a6c47a33674",
+      "valid_from": null
+    },
+    {
+      "atoms": 1,
+      "digest": "b95f785458aad3ca59876157c49fb10ee984f3f936d1b7a3bbda70ad3a19ba56",
+      "duties": 1,
+      "id": "ru-152fz-art-14-1",
+      "instrument": "statute",
+      "jurisdiction": "RU",
+      "locator": "ст. 14 ч. 1",
+      "open_atoms": 0,
+      "source": "ru-152fz",
+      "status": "in_force",
+      "tags": [
+        "data-protection",
+        "data-subject-right"
+      ],
+      "uid": "94b6d6b6a0b2fb0daa9fb0cee43cf0e7e758b8849fe8ed29cbdcaf31ab026e21",
+      "valid_from": "2026-07-26"
+    },
+    {
+      "atoms": 1,
+      "digest": "27188b9c470d5dbccd3cd00148a05c4ced8c69e996bf982d77f28258e47fa929",
+      "duties": 1,
+      "id": "ru-152fz-art-18-1-2",
+      "instrument": "statute",
+      "jurisdiction": "RU",
+      "locator": "ст. 18.1 ч. 2",
+      "open_atoms": 0,
+      "source": "ru-152fz",
+      "status": "in_force",
+      "tags": [
+        "data-protection",
+        "transparency",
+        "procedure"
+      ],
+      "uid": "da75b9ea5463c24717bd3956fcb33d02268c82c4816f15b738369d881181a6fe",
+      "valid_from": "2026-07-26"
+    },
+    {
+      "atoms": 1,
+      "digest": "1a392650a513707343338193ce25191547c95bfea8d8b3f638f85c19a282fa76",
+      "duties": 1,
+      "id": "ru-152fz-art-21",
+      "instrument": "statute",
+      "jurisdiction": "RU",
+      "locator": "Ст. 21",
+      "open_atoms": 0,
+      "source": "ru-152fz",
+      "status": "in_force",
+      "tags": [
+        "data-protection"
+      ],
+      "uid": "e84a7532acdeba592538fcde1bb83dcac4a0fb50dd8c2df64ae4a7a4f2d4818f",
+      "valid_from": "2006-07-27"
+    },
+    {
+      "atoms": 1,
+      "digest": "e52b1cfc9c148f0a63642ce2e11ed353cace74bbd9b9f31dd2a529f186292542",
+      "duties": 1,
+      "id": "ru-152fz-art-21-4",
+      "instrument": "statute",
+      "jurisdiction": "RU",
+      "locator": "ст. 21 ч. 4",
+      "open_atoms": 0,
+      "source": "ru-152fz",
+      "status": "in_force",
+      "tags": [
+        "data-protection",
+        "retention"
+      ],
+      "uid": "68ca921f79463bace3a71541021cc9fff86fb207f474e0e74a154339e520b8d8",
+      "valid_from": "2026-07-26"
+    },
+    {
+      "atoms": 1,
+      "digest": "651c4a7079ef717b910cf93ddcbff4a5e750c353e4c64b160b6b0dbbd2b779ca",
+      "duties": 1,
+      "id": "ru-152fz-art-22-1",
+      "instrument": "statute",
+      "jurisdiction": "RU",
+      "locator": "ст. 22 ч. 1",
+      "open_atoms": 0,
+      "source": "ru-152fz",
+      "status": "in_force",
+      "tags": [
+        "data-protection",
+        "notification"
+      ],
+      "uid": "1a4868cb8bfd077dfcfce6251b38bdb162434934d80e61d85934010dee82897c",
+      "valid_from": "2026-07-26"
+    },
+    {
+      "atoms": 1,
+      "digest": "dee9d2c9f94d4900114a32c394b36d1a98ab2c8e6a5728e102bf2bd4c07c82f1",
+      "duties": 0,
+      "id": "ru-152fz-art-24-1",
+      "instrument": "statute",
+      "jurisdiction": "RU",
+      "locator": "ст. 24 ч. 1",
+      "open_atoms": 0,
+      "source": "ru-152fz",
+      "status": "in_force",
+      "tags": [
+        "data-protection",
+        "sanction"
+      ],
+      "uid": "fe01cd7632aafc2febdf8404e339ea0debadb0aa794c5dce0f021629635225d3",
+      "valid_from": "2026-07-26"
+    },
+    {
+      "atoms": 1,
+      "digest": "bdf5f27fdf8812d18adff9ccc12b7715f68cbf77713d3be703f4c854325b3942",
+      "duties": 1,
+      "id": "ru-152fz-art-5-1",
+      "instrument": "statute",
+      "jurisdiction": "RU",
+      "locator": "ст. 5 ч. 1",
+      "open_atoms": 0,
+      "source": "ru-152fz",
+      "status": "in_force",
+      "tags": [
+        "data-protection",
+        "principle"
+      ],
+      "uid": "ab462d79b95b64fafce62d78cb55378e2663ef8627fa1f35119eb3cda6d77c29",
+      "valid_from": "2026-07-26"
+    },
+    {
+      "atoms": 1,
+      "digest": "61f24d1d495173728ba8bebc39ade99372711effb08e13d6bd97ba6fe67080e6",
+      "duties": 1,
+      "id": "ru-152fz-art-5-2",
+      "instrument": "statute",
+      "jurisdiction": "RU",
+      "locator": "ст. 5 ч. 2",
+      "open_atoms": 0,
+      "source": "ru-152fz",
+      "status": "in_force",
+      "tags": [
+        "data-protection",
+        "principle"
+      ],
+      "uid": "35659a0b32bbe136c73a74dd0135bf14c46334a9b3bf54902415f7f5b891fd3a",
+      "valid_from": "2026-07-26"
+    },
+    {
+      "atoms": 1,
+      "digest": "82dc88aed5e358ce48616bd790267d5a556d3be2daba93f4d7a9f8eb8d241bc5",
+      "duties": 0,
+      "id": "ru-152fz-art-6-1-1",
+      "instrument": "statute",
+      "jurisdiction": "RU",
+      "locator": "ст. 6 ч. 1 п. 1",
+      "open_atoms": 0,
+      "source": "ru-152fz",
+      "status": "in_force",
+      "tags": [
+        "data-protection",
+        "lawful-basis"
+      ],
+      "uid": "87688cc3fde4133d5cf2961b76c578a0a52dfc12c1c8cfa2e3a10181a1c7d411",
+      "valid_from": "2026-07-26"
+    },
+    {
+      "atoms": 1,
+      "digest": "305996ac2fe60b72fd5a731f796054380875e70f9321617dadba673deb2f064f",
+      "duties": 0,
+      "id": "ru-152fz-art-6-1-5",
+      "instrument": "statute",
+      "jurisdiction": "RU",
+      "locator": "ст. 6 ч. 1 п. 5",
+      "open_atoms": 0,
+      "source": "ru-152fz",
+      "status": "in_force",
+      "tags": [
+        "data-protection",
+        "lawful-basis"
+      ],
+      "uid": "485cb2fb07c82805341c4c862d822b612ab92577da2f8e0387ea7d3b236e8703",
+      "valid_from": "2026-07-26"
+    },
+    {
+      "atoms": 1,
+      "digest": "41266b5bc3d88d1e08f33a92683343f4f26142b4734b96533fa3676ac8400d0f",
+      "duties": 1,
+      "id": "ru-152fz-art-9-1",
+      "instrument": "statute",
+      "jurisdiction": "RU",
+      "locator": "ст. 9 ч. 1",
+      "open_atoms": 0,
+      "source": "ru-152fz",
+      "status": "in_force",
+      "tags": [
+        "data-protection",
+        "consent"
+      ],
+      "uid": "3d24afd00691b614b4564e6e533e24526281e8a5b20a4665c963c3184a27388c",
+      "valid_from": "2026-07-26"
+    },
+    {
+      "atoms": 1,
+      "digest": "aa02173a2cdc863c7ec14d49aed9bbd2d94745837ca6bd680ce9d051d08a4f77",
+      "duties": 0,
+      "id": "ru-152fz-art-9-2",
+      "instrument": "statute",
+      "jurisdiction": "RU",
+      "locator": "Ст. 9, ч. 2",
+      "open_atoms": 0,
+      "source": "ru-152fz",
+      "status": "in_force",
+      "tags": [
+        "data-protection"
+      ],
+      "uid": "54d3d923ff8af05812e60d129adfc3e63844b6ddd42804873614410a40385867",
+      "valid_from": "2006-07-27"
+    },
+    {
+      "atoms": 1,
+      "digest": "da4f716036fd9ba6ed665856321b75866e33be33e6719bfc93098e45d9b9602f",
+      "duties": 1,
+      "id": "uk-gdpr-art-13-1",
+      "instrument": "regulation",
+      "jurisdiction": "UK",
+      "locator": "Art. 13(1)",
+      "open_atoms": 0,
+      "source": "uk-gdpr",
+      "status": "in_force",
+      "tags": [
+        "data-protection",
+        "transparency"
+      ],
+      "uid": "3672ec5e2eb02a94b91acc880b9108b304f6f3f72fa7a79057f4eb6c86bcd83b",
+      "valid_from": "2018-05-25"
+    },
+    {
+      "atoms": 1,
+      "digest": "5bcc37a888d57befaafe064b24a6d03521e2d653f443a8a0f0b60f47fe796cd4",
+      "duties": 1,
+      "id": "uk-gdpr-art-15-1",
+      "instrument": "regulation",
+      "jurisdiction": "UK",
+      "locator": "Art. 15(1)",
+      "open_atoms": 0,
+      "source": "uk-gdpr",
+      "status": "in_force",
+      "tags": [
+        "data-protection",
+        "data-subject-right"
+      ],
+      "uid": "5d8e024582f7c3fc4831599cd4130bb46d300c12ae1d0a1a5ad823c8f00a860b",
+      "valid_from": "2018-05-25"
+    },
+    {
+      "atoms": 1,
+      "digest": "b7fb2188ed20169323aa9a16c88c2290913e33267315d0c6c38c9cbac50626d6",
+      "duties": 1,
+      "id": "uk-gdpr-art-16",
+      "instrument": "regulation",
+      "jurisdiction": "UK",
+      "locator": "Art. 16",
+      "open_atoms": 0,
+      "source": "uk-gdpr",
+      "status": "in_force",
+      "tags": [
+        "data-protection",
+        "data-subject-right"
+      ],
+      "uid": "0f57f914c1f2db77f977f2bcd9f6086b84cd6648920e1ef87352827a0c9cddd2",
+      "valid_from": "2018-05-25"
+    },
+    {
+      "atoms": 1,
+      "digest": "029396592566364600bb978ef13287346dd1523b6b367541dd2e9b80672725f8",
+      "duties": 1,
+      "id": "uk-gdpr-art-17-1",
+      "instrument": "regulation",
+      "jurisdiction": "UK",
+      "locator": "Art. 17(1)",
+      "open_atoms": 0,
+      "source": "uk-gdpr",
+      "status": "in_force",
+      "tags": [
+        "data-protection",
+        "data-subject-right"
+      ],
+      "uid": "f42bc6fe67766c8b0e0b7ffb5a389af53ff60bbaab52f03346a0251457c555a7",
+      "valid_from": "2018-05-25"
+    },
+    {
+      "atoms": 1,
+      "digest": "3b56f8728f1a7a359cb0ecd4f0b5e1ef8ca7c33c8fcf1149d9c2ded9fd101c7e",
+      "duties": 0,
+      "id": "uk-gdpr-art-17-3-b",
+      "instrument": "regulation",
+      "jurisdiction": "UK",
+      "locator": "Art. 17(3)(b)",
+      "open_atoms": 0,
+      "source": "uk-gdpr",
+      "status": "in_force",
+      "tags": [
+        "data-protection",
+        "exception"
+      ],
+      "uid": "9e7a9c0fff42d7c8343eed8a925013eb18d1d2c850c1a7de20ca6c3d943d9521",
+      "valid_from": "2018-05-25"
+    },
+    {
+      "atoms": 1,
+      "digest": "43f8e14181c266e4594c4f04ee0fecddc4ee709ef042174281b5907e9177e5d1",
+      "duties": 1,
+      "id": "uk-gdpr-art-18",
+      "instrument": "regulation",
+      "jurisdiction": "UK",
+      "locator": "Art. 18(1)",
+      "open_atoms": 0,
+      "source": "uk-gdpr",
+      "status": "in_force",
+      "tags": [
+        "data-protection"
+      ],
+      "uid": "c1d2051167996c62a0fb3a85c47c2e7b345b68fbcea36acb256bbd34408184d8",
+      "valid_from": "2018-05-25"
+    },
+    {
+      "atoms": 1,
+      "digest": "e7c34d9ed8b9465946789b08f5b22009bd22a3a08f53429014819e8ef33e46d5",
+      "duties": 1,
+      "id": "uk-gdpr-art-20",
+      "instrument": "regulation",
+      "jurisdiction": "UK",
+      "locator": "Art. 20(1)",
+      "open_atoms": 0,
+      "source": "uk-gdpr",
+      "status": "in_force",
+      "tags": [
+        "data-protection",
+        "data-subject-right"
+      ],
+      "uid": "893bd572f507b651bf91ce198a7b52ccd61b681d64f4c251d1d649a9012397ee",
+      "valid_from": "2018-05-25"
+    },
+    {
+      "atoms": 1,
+      "digest": "1b48b786d32f082555f2d9d6d81eeae95230eda209b7ad7613a3e8412b2d55ee",
+      "duties": 1,
+      "id": "uk-gdpr-art-22b",
+      "instrument": "regulation",
+      "jurisdiction": "UK",
+      "locator": "Art. 22B(1)",
+      "open_atoms": 0,
+      "source": "uk-gdpr",
+      "status": "in_force",
+      "tags": [
+        "data-protection"
+      ],
+      "uid": "cc8ac201efa8d224bf6cd1e6788d50032be0b75110ea61b62b24808c08b04729",
+      "valid_from": "2018-05-25"
+    },
+    {
+      "atoms": 1,
+      "digest": "dd4e103e623e48cce4da6288a4d3207cf276267394466a7f4bc70a11000c7a45",
+      "duties": 1,
+      "id": "uk-gdpr-art-30",
+      "instrument": "regulation",
+      "jurisdiction": "UK",
+      "locator": "Art. 30(1)",
+      "open_atoms": 0,
+      "source": "uk-gdpr",
+      "status": "in_force",
+      "tags": [
+        "data-protection",
+        "controller-obligation"
+      ],
+      "uid": "c12517d3c2aa86600d010291526266e738e485945746669af9d81f2137c1e7e8",
+      "valid_from": "2018-05-25"
+    },
+    {
+      "atoms": 2,
+      "digest": "b467333f1860a9199bd288fbff22be498ce30d51f3cf36d0b886408b3eaff50b",
+      "duties": 2,
+      "id": "uk-gdpr-art-33-1",
+      "instrument": "regulation",
+      "jurisdiction": "UK",
+      "locator": "Art. 33(1)",
+      "open_atoms": 0,
+      "source": "uk-gdpr",
+      "status": "in_force",
+      "tags": [
+        "data-protection",
+        "breach"
+      ],
+      "uid": "64975f221ee6b65b736a54cd6641176ee6be9b32cbf46711e6383fa74b244b73",
+      "valid_from": "2018-05-25"
+    },
+    {
+      "atoms": 1,
+      "digest": "00335ba8de5de67e6dbf307471ec75dd8be0ceeccf5e60161facc46f98d640e3",
+      "duties": 1,
+      "id": "uk-gdpr-art-33-5",
+      "instrument": "regulation",
+      "jurisdiction": "UK",
+      "locator": "Art. 33(5)",
+      "open_atoms": 0,
+      "source": "uk-gdpr",
+      "status": "in_force",
+      "tags": [
+        "data-protection",
+        "breach",
+        "procedure"
+      ],
+      "uid": "ec49f2bb5060a09d3576f6d546b4f8498c5d20e6480287ceca749b0bd30a52ca",
+      "valid_from": "2018-05-25"
+    },
+    {
+      "atoms": 1,
+      "digest": "c47eb55431e1a6633f6de6cee979720c78fc04f1fcb753d9b268a53c7f12db49",
+      "duties": 0,
+      "id": "uk-gdpr-art-49-1",
+      "instrument": "regulation",
+      "jurisdiction": "UK",
+      "locator": "Art. 49(1)",
+      "open_atoms": 0,
+      "source": "uk-gdpr",
+      "status": "in_force",
+      "tags": [
+        "data-protection",
+        "transfer"
+      ],
+      "uid": "eb7adbb6de181e66d8a29ef6abd6eb9545ef2698b624eb410a81598c77d3dd39",
+      "valid_from": "2018-05-25"
+    },
+    {
+      "atoms": 1,
+      "digest": "99ecc7909020187328aa6a45c8fc400fc8dfda9cd964d7f2dbbde9a8a1f5c366",
+      "duties": 1,
+      "id": "uk-gdpr-art-5-1-a",
+      "instrument": "regulation",
+      "jurisdiction": "UK",
+      "locator": "Art. 5(1)(a)",
+      "open_atoms": 0,
+      "source": "uk-gdpr",
+      "status": "in_force",
+      "tags": [
+        "data-protection",
+        "principle"
+      ],
+      "uid": "772b2598169149834bf66398787d3e30df531ca0e1dc80279414f6ded11df688",
+      "valid_from": "2018-05-25"
+    },
+    {
+      "atoms": 1,
+      "digest": "05ae2fad3735fb6512a0b5ff3ffce0893f11a94fc7e335f26bb6ce3450b9cbf3",
+      "duties": 1,
+      "id": "uk-gdpr-art-5-1-b",
+      "instrument": "regulation",
+      "jurisdiction": "UK",
+      "locator": "Art. 5(1)(b)",
+      "open_atoms": 0,
+      "source": "uk-gdpr",
+      "status": "in_force",
+      "tags": [
+        "data-protection",
+        "principle"
+      ],
+      "uid": "22027144ce1b835b20ab3d6e0dc914a078d562b07550b186e76533334fc41bd4",
+      "valid_from": "2018-05-25"
+    },
+    {
+      "atoms": 1,
+      "digest": "b0713a4d8dd9b7496a180d3decf1003dac8c0121e9019a8185d67ced5c6ef478",
+      "duties": 0,
+      "id": "uk-gdpr-art-6-1-a",
+      "instrument": "regulation",
+      "jurisdiction": "UK",
+      "locator": "Art. 6(1)(a)",
+      "open_atoms": 0,
+      "source": "uk-gdpr",
+      "status": "in_force",
+      "tags": [
+        "data-protection",
+        "lawful-basis"
+      ],
+      "uid": "5e49e02670ef2dba5a3b29c4f5189a6782d92a78861d04daccf18b1b4d3c3f3c",
+      "valid_from": "2018-05-25"
+    },
+    {
+      "atoms": 1,
+      "digest": "21de3a1e014225fa1dfd6e30e500c4ca832ad4bf408ccc1ff6b09d0039f9a9f9",
+      "duties": 0,
+      "id": "uk-gdpr-art-6-1-b",
+      "instrument": "regulation",
+      "jurisdiction": "UK",
+      "locator": "Art. 6(1)(b)",
+      "open_atoms": 0,
+      "source": "uk-gdpr",
+      "status": "in_force",
+      "tags": [
+        "data-protection",
+        "lawful-basis"
+      ],
+      "uid": "d0b9f97532b34f7c1220a08df32426e434e03c40db00351f61ad88b94490c7a4",
+      "valid_from": "2018-05-25"
+    },
+    {
+      "atoms": 1,
+      "digest": "3c94f9faa1c4aaab7aa29252b3be8c886909b694cf4776f6f6a4f3da1a5b085a",
+      "duties": 0,
+      "id": "uk-gdpr-art-6-1-f",
+      "instrument": "regulation",
+      "jurisdiction": "UK",
+      "locator": "Art. 6(1)(f)",
+      "open_atoms": 0,
+      "source": "uk-gdpr",
+      "status": "in_force",
+      "tags": [
+        "data-protection",
+        "lawful-basis"
+      ],
+      "uid": "f747670aa0e45db5aa081d8ddbf5be1bd1337e31367099b0b985c3533f3701c7",
+      "valid_from": "2018-05-25"
+    },
+    {
+      "atoms": 1,
+      "digest": "51fbfbdfdc6deb578279bd27ae9a68b0655e270df32dc8f2f8662d1bed4e66b4",
+      "duties": 1,
+      "id": "uk-gdpr-art-7-3",
+      "instrument": "regulation",
+      "jurisdiction": "UK",
+      "locator": "Art. 7(3)",
+      "open_atoms": 0,
+      "source": "uk-gdpr",
+      "status": "in_force",
+      "tags": [
+        "data-protection"
+      ],
+      "uid": "ff17e82ef2e61a6c76a68d791a7f934cf71abd86d308550fb3ee79b0b263c04d",
+      "valid_from": "2018-05-25"
+    },
+    {
+      "atoms": 1,
+      "digest": "39859090d30c84f075e18912c114d5cf21effc4808f0b38332a1df4ee3d87da8",
+      "duties": 0,
+      "id": "uk-gdpr-art-83-6",
+      "instrument": "regulation",
+      "jurisdiction": "UK",
+      "locator": "Art. 83(6)",
+      "open_atoms": 0,
+      "source": "uk-gdpr",
+      "status": "in_force",
+      "tags": [
+        "data-protection",
+        "sanction"
+      ],
+      "uid": "775680ac3497f8f3c7597e4b07a99009bede9923fb44795756908357561f29cb",
+      "valid_from": "2018-05-25"
+    }
+  ],
+  "registry_digest": "e3b4508a33b2168b007b969ba71da84bf1f07a5bc68d6aa28b88e6d3b7103748",
+  "schema": "nomos.registry/1",
+  "sources": [
+    {
+      "id": "ca-pipeda",
+      "kind": "official",
+      "retrieved_at": "2026-11-01",
+      "text_sha256": "7a757e35f7921da2485a20f844d5b698ec2f032b1d0d6fa8ee02b5d5cd2fdfe1",
+      "title": "Personal Information Protection and Electronic Documents Act (PIPEDA), S.C. 2000, c. 5",
+      "url": "https://laws-lois.justice.gc.ca/eng/acts/P-8.6/FullText.html"
+    },
+    {
+      "id": "de-gg",
+      "kind": "official",
+      "retrieved_at": "2026-11-02",
+      "text_sha256": "",
+      "title": "Grundgesetz für die Bundesrepublik Deutschland",
+      "url": "https://www.gesetze-im-internet.de/gg/art_103.html"
+    },
+    {
+      "id": "de-vwvfg",
+      "kind": "official",
+      "retrieved_at": "2026-11-02",
+      "text_sha256": "",
+      "title": "Verwaltungsverfahrensgesetz (VwVfG)",
+      "url": "https://www.gesetze-im-internet.de/vwvfg/__39.html"
+    },
+    {
+      "id": "local-consent",
+      "kind": "authored",
+      "retrieved_at": "2026-11-01",
+      "text_sha256": "16addd2434869e4de29288d36f2a540016036d703170a152fbf871e055acf04a",
+      "title": "Local clause: continued processing after withdrawal (authored)",
+      "url": "repo:corpus/authored/local-consent/_text.md"
+    },
+    {
+      "id": "model-breach-procedure",
+      "kind": "authored",
+      "retrieved_at": "2026-11-01",
+      "text_sha256": "79d1cd24a77c75fb8c61d7a7fd07236feda4c4831615679449175447aa8a3ba7",
+      "title": "Model procedure: breach notification (authored)",
+      "url": "repo:corpus/authored/model-breach-procedure/_text.md"
+    },
+    {
+      "id": "model-breach-procedure-fast",
+      "kind": "authored",
+      "retrieved_at": "2026-11-01",
+      "text_sha256": "1801ace92782a0c391ff5ea7f7d2a26de62b78cdcde77fe79ddf76e995c927c5",
+      "title": "Model procedure: expedited breach notification (authored)",
+      "url": "repo:corpus/authored/model-breach-procedure-fast/_text.md"
+    },
+    {
+      "id": "model-consent",
+      "kind": "authored",
+      "retrieved_at": "2026-11-01",
+      "text_sha256": "4520cfbb71518ef0e15ea353100865b16e93551656ecb65e566c22202b58e0a3",
+      "title": "Model clause: revocable consent (authored)",
+      "url": "repo:corpus/authored/model-consent/_text.md"
+    },
+    {
+      "id": "model-erasure-procedure",
+      "kind": "authored",
+      "retrieved_at": "2026-11-01",
+      "text_sha256": "3802dceb6cdbd64e99f725b8dfaee0548ecbdb6119a4276e4931803106c899f3",
+      "title": "Model procedure: erasure request (authored)",
+      "url": "repo:corpus/authored/model-erasure-procedure/_text.md"
+    },
+    {
+      "id": "model-fine-sanction",
+      "kind": "authored",
+      "retrieved_at": "2026-11-01",
+      "text_sha256": "454abf8109ef5c8745e0b90a934ee0c54c260a5f0d6b9a07044921f4036865bc",
+      "title": "Model sanction: administrative fine (authored)",
+      "url": "repo:corpus/authored/model-fine-sanction/_text.md"
+    },
+    {
+      "id": "model-fine-severe",
+      "kind": "authored",
+      "retrieved_at": "2026-11-01",
+      "text_sha256": "81da464a07c2f2af9877e2e2f810698e29ac1c63b649535fd9ae550ac4f792c6",
+      "title": "Model sanction: severe administrative fine (authored)",
+      "url": "repo:corpus/authored/model-fine-severe/_text.md"
+    },
+    {
+      "id": "model-no-sale",
+      "kind": "authored",
+      "retrieved_at": "2026-11-01",
+      "text_sha256": "c55c2613dc6b9fb070687fc0e2a7690472079eb7f88d4a74fdfd5b2358fe5594",
+      "title": "Model prohibition: selling personal data (authored)",
+      "url": "repo:corpus/authored/model-no-sale/_text.md"
+    },
+    {
+      "id": "ru-152fz",
+      "kind": "consolidated",
+      "retrieved_at": "2026-11-01",
+      "text_sha256": "",
+      "title": "Федеральный закон от 27.07.2006 № 152-ФЗ «О персональных данных»",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_61801/"
+    },
+    {
+      "id": "uk-gdpr",
+      "kind": "official",
+      "retrieved_at": "2026-11-01",
+      "text_sha256": "eb3230ddb8e27cec0e28dd3f842333f327eef1a28c5fc42b29da55b37ef6d1f3",
+      "title": "UK GDPR — Regulation (EU) 2016/679 as retained and amended in the United Kingdom",
+      "url": "https://www.legislation.gov.uk/eur/2016/679/data.xml"
+    }
+  ]
+}

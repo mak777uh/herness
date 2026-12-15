@@ -1,0 +1,16 @@
+{
+  "schema": "nomos.source/1",
+  "id": "local-consent",
+  "title": "Local clause: continued processing after withdrawal (authored)",
+  "publisher": "Nomos corpus",
+  "url": "repo:corpus/authored/local-consent/_text.md",
+  "kind": "authored",
+  "retrieved_at": "2026-11-01",
+  "lang": "en",
+  "instrument": "model_law",
+  "jurisdiction": "INT",
+  "licence": "CC0 1.0 (authored for this corpus)",
+  "author": "nomos-demo",
+  "notes": "Demonstration clause that deliberately loosens the base layer, so the chain check has something to refuse. It is not a model of good policy.",
+  "text_sha256": "16addd2434869e4de29288d36f2a540016036d703170a152fbf871e055acf04a"
+}

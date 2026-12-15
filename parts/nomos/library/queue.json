@@ -1,0 +1,65 @@
+{
+  "schema": "nomos.library.queue/1",
+  "method": "nomos.library/1",
+  "source": "library/sources.jsonl",
+  "counts": {
+    "unread": 10,
+    "partial": 116,
+    "read": 4,
+    "rejected": 1
+  },
+  "items": [
+    {
+      "id": "sergot-normative-positions",
+      "relevance": "core",
+      "status": "partial",
+      "claim": "Kanger–Lindahl style analysis yields a partition of all normative positions between two agents for one action type — more fine-grained than our eight Hohfeld relations.",
+      "next_action": "finish reading and decide adopt / not adopt"
+    },
+    {
+      "id": "annotares-2026",
+      "relevance": "core",
+      "status": "unread",
+      "claim": "Annotates condition (Tatbestand) and consequence (Rechtsfolge) spans in German statutes, with rule-based, CRF, BiLSTM and LLM baselines.",
+      "next_action": "read the full text and record a read_note"
+    },
+    {
+      "id": "hart-open-texture-1961",
+      "relevance": "core",
+      "status": "unread",
+      "claim": "General terms have a core of settled meaning and a penumbra; the penumbra is resolved by decision, not by definition.",
+      "next_action": "read the full text and record a read_note"
+    },
+    {
+      "id": "sieckmann-competences-2023",
+      "relevance": "core",
+      "status": "unread",
+      "claim": "Competence is not permission: exercising it changes normative status, and its absence makes the act invalid rather than merely wrongful.",
+      "next_action": "read the full text and record a read_note"
+    },
+    {
+      "id": "dellarocas-2003",
+      "relevance": "useful",
+      "status": "partial",
+      "claim": "Online feedback mechanisms build trust but are gameable; design, evaluation and use are distinct problems.",
+      "next_action": "finish reading and decide adopt / not adopt"
+    },
+    {
+      "id": "douceur-sybil",
+      "relevance": "useful",
+      "status": "partial",
+      "claim": "Without a trusted identity authority, one entity can present many identities; the vote count is not a measure of independent opinion.",
+      "next_action": "finish reading and decide adopt / not adopt"
+    },
+    {
+      "id": "deo-smt-2026",
+      "relevance": "useful",
+      "status": "unread",
+      "claim": "Encodes several deontic logics in SMT and returns countermodels, which is what a conflict claim needs to be falsifiable.",
+      "next_action": "read the full text and record a read_note"
+    }
+  ],
+  "cap": 5,
+  "over_cap": true,
+  "digest": "5c61b0daf14dc660312870ebb2eee303d8ab0405f244fa529e5e997999fc010f"
+}

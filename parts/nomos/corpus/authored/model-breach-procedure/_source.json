@@ -1,0 +1,16 @@
+{
+  "schema": "nomos.source/1",
+  "id": "model-breach-procedure",
+  "title": "Model procedure: breach notification (authored)",
+  "publisher": "Nomos corpus",
+  "url": "repo:corpus/authored/model-breach-procedure/_text.md",
+  "kind": "authored",
+  "retrieved_at": "2026-11-01",
+  "lang": "en",
+  "instrument": "model_law",
+  "jurisdiction": "INT",
+  "licence": "CC0 1.0 (authored for this corpus)",
+  "author": "nomos-demo",
+  "notes": "Authored procedure, not extracted from any official source. It exists to close the notification gap.",
+  "text_sha256": "79d1cd24a77c75fb8c61d7a7fd07236feda4c4831615679449175447aa8a3ba7"
+}

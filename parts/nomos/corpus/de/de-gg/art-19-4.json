@@ -1,0 +1,63 @@
+{
+  "schema": "nomos.module/1",
+  "id": "de-gg-art-19-4",
+  "title": "Rechtsweg bei Verletzung durch öffentliche Gewalt",
+  "jurisdiction": "DE",
+  "source": "de-gg",
+  "locator": "Art. 19(4)",
+  "instrument": "constitution",
+  "status": "in_force",
+  "valid_from": "1949-05-23",
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "right",
+      "bearer": "data_subject",
+      "counterparty": "public_authority",
+      "action": {
+        "verb": "hear",
+        "object": "sanction",
+        "class": "appeal_sanction",
+        "negated": false
+      },
+      "conditions": [],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "A right of recourse to a court against acts of public authority.",
+      "anchor": {
+        "quote": "Wird jemand durch die öffentliche Gewalt in seinen Rechten verletzt, so steht ihm der Rechtsweg offen.",
+        "lang": "de",
+        "sha256": "df40d99b3147125e1873e3d6bac392048efec42e626abf878ae32b054cfe97b9",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "procedure",
+    "due-process"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-02",
+    "reviewed_by": null
+  },
+  "enacting_authority": "de-parliament",
+  "competence_basis": "constitution:de"
+}

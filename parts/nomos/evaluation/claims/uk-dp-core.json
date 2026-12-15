@@ -1,0 +1,42 @@
+{
+  "schema": "nomos.claims/1",
+  "stack": "stacks/uk-dp-core.stack.json",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "The data subject has a right to erasure of personal data",
+      "actor": "data_subject",
+      "action": "erase_personal_data",
+      "relation": "right"
+    },
+    {
+      "id": "c2",
+      "text": "The data subject has no right to erasure",
+      "actor": "data_subject",
+      "action": "erase_personal_data",
+      "relation": "no_right"
+    },
+    {
+      "id": "c3",
+      "text": "The controller must notify a personal data breach to the authority",
+      "actor": "controller",
+      "action": "notify_breach",
+      "relation": "duty"
+    },
+    {
+      "id": "c4",
+      "text": "The controller must sell personal data",
+      "actor": "controller",
+      "action": "sell_personal_data",
+      "relation": "duty"
+    },
+    {
+      "id": "c5",
+      "text": "The controller is permitted to process personal data with consent",
+      "actor": "controller",
+      "action": "process_personal_data",
+      "relation": "privilege",
+      "conditions": ["consent_given"]
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "schema": "nomos.module/1",
+  "id": "ca-pipeda-4-4",
+  "title": "Principle 4 — Limiting collection",
+  "jurisdiction": "CA",
+  "source": "ca-pipeda",
+  "locator": "Sch. 1, cl. 4.4",
+  "instrument": "statute",
+  "status": "in_force",
+  "valid_from": "2001-01-01",
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "duty",
+      "bearer": "organization",
+      "counterparty": "individual",
+      "action": {
+        "verb": "collect",
+        "object": "personal_data",
+        "class": "collect_personal_data",
+        "negated": false
+      },
+      "conditions": [
+        "necessary",
+        "identified_purpose"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "anchor": {
+        "quote": "The collection of personal information shall be limited to that which is necessary for the purposes identified by the organization",
+        "lang": "en",
+        "sha256": "4636cebcd9d36b6d020fc9b95862ac50e66887c6e8562ea855114aba7a574599",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "principle"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-01",
+    "reviewed_by": null
+  },
+  "enacting_authority": "ca-parliament",
+  "competence_basis": "constitution:ca"
+}

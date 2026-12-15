@@ -1,0 +1,77 @@
+{
+  "schema": "nomos.module/1",
+  "id": "ca-pipeda-4-3",
+  "title": "Principle 3 — Consent",
+  "jurisdiction": "CA",
+  "source": "ca-pipeda",
+  "locator": "Sch. 1, cl. 4.3",
+  "instrument": "statute",
+  "status": "in_force",
+  "valid_from": "2001-01-01",
+  "valid_to": null,
+  "terms": [
+    {
+      "name": "personal_data",
+      "def": "Personal information: information about an identifiable individual (PIPEDA wording).",
+      "status": "closed"
+    },
+    {
+      "name": "consent",
+      "def": "Knowledge and consent of the individual for the collection, use or disclosure of personal information.",
+      "status": "closed"
+    }
+  ],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "privilege",
+      "bearer": "organization",
+      "counterparty": "individual",
+      "action": {
+        "verb": "process",
+        "object": "personal_data",
+        "class": "process_personal_data",
+        "negated": false
+      },
+      "conditions": [
+        "consent_given",
+        "knowledgeable_consent"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "PIPEDA states consent as a requirement, which from the organization's side is a permission conditioned on knowledge and consent. 'Except where inappropriate' is modelled as the absence of this condition, not as a separate norm.",
+      "anchor": {
+        "quote": "The knowledge and consent of the individual are required for the collection, use, or disclosure of personal information, except where inappropriate",
+        "lang": "en",
+        "sha256": "7827b9353d4c7963822379d1cb63d735a5d81b5b5502ff39a6b1a393cdcc23e8",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "lawful-basis"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-01",
+    "reviewed_by": null
+  },
+  "enacting_authority": "ca-parliament",
+  "competence_basis": "constitution:ca"
+}

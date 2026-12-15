@@ -1,0 +1,17 @@
+case                                               expected     observed     code                       ok
+accept: enforces                                   ACCEPTED     ACCEPTED     None                       True
+accept: undecided, atom not mechanical             UNDECIDED    UNDECIDED    MAP_ATOM_NOT_MECHANICAL    True
+version from another checker                       INVALID      INVALID      MAP_VERSION                True
+claim word the page does not define                INVALID      INVALID      MAP_CLAIM_UNSUPPORTED      True
+no boundary with the claim                         INVALID      INVALID      MAP_NOT_CLAIMED            True
+atom anchored to twelve hex characters             INVALID      INVALID      MAP_ATOM_UNANCHORED        True
+ENFORCES claimed for a non-mechanical atom         INVALID      INVALID      MAP_CLAIM_UNSUPPORTED      True
+inventory address is a recollection                INVALID      INVALID      MAP_PATH_UNKNOWN           True
+mapping and inventory describe different systems   INVALID      INVALID      MAP_SCOPE_MISMATCH         True
+basis cites a verdict the bundle no longer carries INVALID      INVALID      MAP_BASIS_STALE            True
+basis bundle the gate refuses                      INVALID      INVALID      MAP_BASIS_STALE            True
+
+ceiling of an ENFORCES mapping                     SCOPED_ASSURANCE SCOPED_ASSURANCE                            True
+
+cases: 12, mismatches: 0
+RESULT: PASS

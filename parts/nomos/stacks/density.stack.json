@@ -1,0 +1,21 @@
+{
+  "schema": "nomos.stack/1",
+  "id": "density",
+  "title": "Two procedures and two sanctions competing for the same slots",
+  "mode": "compose",
+  "modules": [
+    "uk-gdpr-art-33-1",
+    "uk-gdpr-art-33-5",
+    "model-breach-procedure",
+    "model-no-sale",
+    "model-fine-sanction"
+  ],
+  "origin": {
+    "policy": "mixed_declared",
+    "precedence": [
+      "UK",
+      "INT"
+    ],
+    "note": "UK provisions govern; authored machinery competes for the same slots."
+  }
+}

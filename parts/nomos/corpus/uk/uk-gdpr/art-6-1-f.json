@@ -1,0 +1,66 @@
+{
+  "schema": "nomos.module/1",
+  "id": "uk-gdpr-art-6-1-f",
+  "title": "Legitimate interests as a lawful basis",
+  "jurisdiction": "UK",
+  "source": "uk-gdpr",
+  "locator": "Art. 6(1)(f)",
+  "instrument": "regulation",
+  "status": "in_force",
+  "valid_from": "2018-05-25",
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "privilege",
+      "bearer": "controller",
+      "counterparty": "data_subject",
+      "action": {
+        "verb": "process",
+        "object": "personal_data",
+        "class": "process_personal_data",
+        "negated": false
+      },
+      "conditions": [
+        "legitimate_interest",
+        "not_overridden"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": true,
+      "note": "The balancing test is encoded as a condition rather than evaluated; an unevaluated balance is exactly what `not_overridden` means here.",
+      "anchor": {
+        "quote": "processing is necessary for the purposes of the legitimate interests pursued by the controller or by a third party",
+        "lang": "en",
+        "sha256": "1629f088b7d3794dc650310666175839c80b0811d072ef290fb0d79aa021b271",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "lawful-basis"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-01",
+    "reviewed_by": null
+  },
+  "enacting_authority": "uk-parliament",
+  "competence_basis": "constitution:uk"
+}

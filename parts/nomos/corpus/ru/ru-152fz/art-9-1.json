@@ -1,0 +1,74 @@
+{
+  "schema": "nomos.module/1",
+  "id": "ru-152fz-art-9-1",
+  "title": "Требования к согласию на обработку",
+  "jurisdiction": "RU",
+  "source": "ru-152fz",
+  "locator": "ст. 9 ч. 1",
+  "instrument": "statute",
+  "status": "in_force",
+  "valid_from": "2026-07-26",
+  "valid_to": null,
+  "terms": [
+    {
+      "name": "consent",
+      "def": "Конкретное, предметное, информированное, сознательное и однозначное волеизъявление субъекта персональных данных.",
+      "status": "closed"
+    }
+  ],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "duty",
+      "bearer": "operator",
+      "counterparty": "data_subject",
+      "action": {
+        "verb": "obtain",
+        "object": "consent",
+        "class": "obtain_consent",
+        "negated": false
+      },
+      "conditions": [
+        "specific",
+        "informed",
+        "conscious",
+        "unambiguous"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "Это требование к качеству согласия: оно не конфликтует с дозволением по ст. 6 ч. 1 п. 1, а ограничивает его условия.",
+      "anchor": {
+        "quote": "Согласие на обработку персональных данных должно быть конкретным",
+        "lang": "ru",
+        "sha256": "7fc0285a20b96fce157e66778eb6596ab07652cee0f653d30bbc710c350227d3",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "consent"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-01",
+    "reviewed_by": null
+  },
+  "enacting_authority": "ru-parliament",
+  "competence_basis": "constitution:ru"
+}

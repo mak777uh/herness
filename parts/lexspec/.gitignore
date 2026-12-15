@@ -1,0 +1,14 @@
+# Не коммитим
+__pycache__/
+*.pyc
+.venv/
+*.tmp
+*.log
+
+# Локальные выгрузки и снимки
+state/
+_out/
+
+# Rust build artefacts
+rust/target/
+

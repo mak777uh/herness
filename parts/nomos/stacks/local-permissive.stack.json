@@ -1,0 +1,14 @@
+{
+  "schema": "nomos.stack/1",
+  "id": "local-permissive",
+  "title": "Local layer: continued processing after withdrawal (authored)",
+  "mode": "compose",
+  "target": {
+    "territory": "Hypothetical municipality",
+    "note": "A layer that deliberately loosens its parent, to demonstrate the chain check."
+  },
+  "origin": { "policy": "single_order" },
+  "modules": ["local-continue-processing"],
+  "constraints": { "accept_resolutions": false },
+  "created": "2026-11-01"
+}

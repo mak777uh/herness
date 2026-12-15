@@ -1,0 +1,72 @@
+{
+  "schema": "nomos.module/1",
+  "id": "uk-gdpr-art-5-1-a",
+  "title": "Lawfulness, fairness and transparency",
+  "jurisdiction": "UK",
+  "source": "uk-gdpr",
+  "locator": "Art. 5(1)(a)",
+  "instrument": "regulation",
+  "status": "in_force",
+  "valid_from": "2018-05-25",
+  "valid_to": null,
+  "terms": [
+    {
+      "name": "personal_data",
+      "def": "Any information relating to an identified or identifiable natural person.",
+      "status": "closed"
+    }
+  ],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "duty",
+      "bearer": "controller",
+      "counterparty": "data_subject",
+      "action": {
+        "verb": "process",
+        "object": "personal_data",
+        "class": "process_personal_data",
+        "negated": false
+      },
+      "conditions": [
+        "lawful_basis_present",
+        "transparent"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "The principle binds the controller to a mode of processing rather than to a single act.",
+      "anchor": {
+        "quote": "processed lawfully, fairly and in a transparent manner in relation to the data subject",
+        "lang": "en",
+        "sha256": "f44e908be129d02a2527d2c0a563e37d5e6146142841f3f331e4d8a017c73fd2",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "principle"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-01",
+    "reviewed_by": null
+  },
+  "enacting_authority": "uk-parliament",
+  "competence_basis": "constitution:uk"
+}

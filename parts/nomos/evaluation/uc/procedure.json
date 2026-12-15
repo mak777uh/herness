@@ -1,0 +1,96 @@
+{
+  "schema": "nomos.uc/1",
+  "id": "procedure",
+  "title": "Procedure: eight questions about how a decision is made",
+  "note": "The second declared universe. It measures the procedural layer the corpus already has (breach and erasure procedures) and the layer it does not (hearing, reasons, appeal, deadlines). A gap here is a corpus task, not a verdict on any legal order.",
+  "questions": [
+    {
+      "id": "p-notify-breach",
+      "question": "Is the controller required to notify a breach?",
+      "actor": "controller",
+      "action_class": "notify_breach",
+      "object": "personal_data_breach",
+      "expected": "O",
+      "conditions": [
+        "breach_aware",
+        "risk_to_rights",
+        "breach_known"
+      ]
+    },
+    {
+      "id": "p-document-breach",
+      "question": "Is the controller required to record a breach?",
+      "actor": "controller",
+      "action_class": "document_breach",
+      "object": "personal_data_breach",
+      "expected": "O",
+      "conditions": [
+        "breach_occurred",
+        "breach_known"
+      ]
+    },
+    {
+      "id": "p-erase",
+      "question": "Is the controller required to erase data on request?",
+      "actor": "controller",
+      "action_class": "erase_personal_data",
+      "object": "personal_data",
+      "expected": "O",
+      "conditions": [
+        "request_received"
+      ]
+    },
+    {
+      "id": "p-inform-erasure",
+      "question": "Is the subject informed once erasure is done?",
+      "actor": "controller",
+      "action_class": "inform_data_subject",
+      "object": "data_subject",
+      "expected": "O",
+      "conditions": [
+        "erase_personal_data_completed"
+      ]
+    },
+    {
+      "id": "p-hearing",
+      "question": "Is there a right to be heard before a sanction?",
+      "actor": "data_subject",
+      "action_class": "be_heard",
+      "object": "decision",
+      "expected": "O",
+      "conditions": []
+    },
+    {
+      "id": "p-reasons",
+      "question": "Must a decision state its reasons?",
+      "actor": "public_authority",
+      "action_class": "state_reasons",
+      "object": "decision",
+      "expected": "O",
+      "conditions": []
+    },
+    {
+      "id": "p-appeal",
+      "question": "May the controller appeal a sanction?",
+      "actor": "data_subject",
+      "action_class": "appeal_sanction",
+      "object": "sanction",
+      "expected": "O",
+      "conditions": []
+    },
+    {
+      "id": "p-deadline",
+      "question": "Is there a deadline for notifying a breach?",
+      "actor": "controller",
+      "action_class": "notify_breach",
+      "object": "personal_data_breach",
+      "expected": "O",
+      "conditions": [
+        "breach_aware",
+        "risk_to_rights",
+        "within_72_hours"
+      ],
+      "note": "A norm that says nothing about time does not answer a question about a deadline."
+    }
+  ]
+}

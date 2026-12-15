@@ -1,0 +1,21 @@
+{
+  "schema": "nomos.queue/1",
+  "method": "nomos.ingest/1",
+  "proposer": "rules/1",
+  "source": "uk-gdpr-art-16",
+  "lang": "en",
+  "text_sha256": "3258d7c000823494a3fa3b59be3e147375cce4b9b3ca6344e277f72a4690a8f8",
+  "candidates": [
+    {
+      "id": "46415da120b9",
+      "quote": "Taking into account the purposes of the processing, the data subject shall have the right to have incomplete personal data completed, including by means of providing a supplementary statement.",
+      "start": 266,
+      "end": 458,
+      "locator": "Article 16",
+      "proposed_force": "duty",
+      "status": "accepted",
+      "reviewer": "dsh-agent",
+      "note": "clean span, encodes Art. 16 rectification which the corpus does not yet cover"
+    }
+  ]
+}

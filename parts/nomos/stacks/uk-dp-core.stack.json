@@ -1,0 +1,29 @@
+{
+  "schema": "nomos.stack/1",
+  "id": "uk-dp-core",
+  "title": "UK data-protection core (demonstration stack)",
+  "mode": "compose",
+  "target": {
+    "territory": "UK",
+    "note": "Not a legal instrument. A demonstration that eleven anchored modules can be assembled, checked and rated as one artifact."
+  },
+  "modules": [
+    "uk-gdpr-art-5-1-a",
+    "uk-gdpr-art-5-1-b",
+    "uk-gdpr-art-6-1-a",
+    "uk-gdpr-art-6-1-b",
+    "uk-gdpr-art-6-1-f",
+    "uk-gdpr-art-13-1",
+    "uk-gdpr-art-17-1",
+    "uk-gdpr-art-17-3-b",
+    "uk-gdpr-art-33-1",
+    "uk-gdpr-art-33-5",
+    "uk-gdpr-art-83-6"
+  ],
+  "constraints": {
+    "require_procedure_for_obligations": true,
+    "require_sanction_for_prohibitions": true,
+    "accept_resolutions": true
+  },
+  "created": "2026-11-01"
+}

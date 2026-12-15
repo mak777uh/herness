@@ -1,0 +1,63 @@
+{
+  "schema": "nomos.module/1",
+  "id": "uk-gdpr-art-30",
+  "title": "Records of processing activities",
+  "jurisdiction": "UK",
+  "source": "uk-gdpr",
+  "locator": "Art. 30(1)",
+  "instrument": "regulation",
+  "status": "in_force",
+  "valid_from": "2018-05-25",
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "duty",
+      "bearer": "controller",
+      "counterparty": "supervisory_authority",
+      "action": {
+        "verb": "record",
+        "object": "personal_data",
+        "class": "record_processing",
+        "negated": false
+      },
+      "conditions": [],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "Extracted from the pinned UK GDPR text; the anchor occurs exactly once.",
+      "anchor": {
+        "quote": "Each controller and, where applicable, the controller's representative, shall maintain a record of processing activities under its responsibility.",
+        "lang": "en",
+        "sha256": "0e2bbbcfffafb3428b2a513b1da3a6243855b826e757cb68c4b04d64cda9c72a",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "controller-obligation"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-02",
+    "reviewed_by": null
+  },
+  "enacting_authority": "uk-parliament",
+  "competence_basis": "constitution:uk"
+}

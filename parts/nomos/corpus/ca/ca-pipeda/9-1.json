@@ -1,0 +1,65 @@
+{
+  "schema": "nomos.module/1",
+  "id": "ca-pipeda-9-1",
+  "title": "Access exception: third-party information",
+  "jurisdiction": "CA",
+  "source": "ca-pipeda",
+  "locator": "s. 9(1)",
+  "instrument": "statute",
+  "status": "in_force",
+  "valid_from": "2001-01-01",
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "privilege",
+      "bearer": "organization",
+      "counterparty": "individual",
+      "action": {
+        "verb": "access",
+        "object": "personal_data",
+        "class": "access_personal_data",
+        "negated": true
+      },
+      "conditions": [
+        "third_party_info"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "A statutory refusal of access, encoded as a negated privilege so that it is directly comparable with the access right in clause 4.9.",
+      "anchor": {
+        "quote": "an organization shall not give an individual access to personal information if doing so would likely reveal personal information about a third party",
+        "lang": "en",
+        "sha256": "0d138ee8e85ba762510fdd38abc7195e543d04cae2445f0c9a14bed2494b50e3",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "exception"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-01",
+    "reviewed_by": null
+  },
+  "enacting_authority": "ca-parliament",
+  "competence_basis": "constitution:ca"
+}

@@ -1,0 +1,16 @@
+{
+  "schema": "nomos.source/1",
+  "id": "model-breach-procedure-fast",
+  "title": "Model procedure: expedited breach notification (authored)",
+  "publisher": "Nomos corpus",
+  "url": "repo:corpus/authored/model-breach-procedure-fast/_text.md",
+  "kind": "authored",
+  "retrieved_at": "2026-11-01",
+  "lang": "en",
+  "instrument": "model_law",
+  "jurisdiction": "INT",
+  "licence": "CC0 1.0 (authored for this corpus)",
+  "author": "nomos-demo",
+  "notes": "Second candidate in the breach-notification slot: 24 hours instead of 72, a register instead of a record.",
+  "text_sha256": "1801ace92782a0c391ff5ea7f7d2a26de62b78cdcde77fe79ddf76e995c927c5"
+}

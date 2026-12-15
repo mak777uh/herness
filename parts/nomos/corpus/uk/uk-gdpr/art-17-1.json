@@ -1,0 +1,67 @@
+{
+  "schema": "nomos.module/1",
+  "id": "uk-gdpr-art-17-1",
+  "title": "Right to erasure",
+  "jurisdiction": "UK",
+  "source": "uk-gdpr",
+  "locator": "Art. 17(1)",
+  "instrument": "regulation",
+  "status": "in_force",
+  "valid_from": "2018-05-25",
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "right",
+      "bearer": "data_subject",
+      "counterparty": "controller",
+      "action": {
+        "verb": "erase",
+        "object": "personal_data",
+        "class": "erase_personal_data",
+        "negated": false
+      },
+      "conditions": [
+        "erasure_ground"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [
+        "uk-gdpr-art-17-3-b"
+      ],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "A right is stored as the correlative of the controller's duty; the engine derives O(erase) for the controller. The exception is explicit, not inferred from the text order.",
+      "anchor": {
+        "quote": "The data subject shall have the right to obtain from the controller the erasure of personal data concerning him or her without undue delay",
+        "lang": "en",
+        "sha256": "b0d047a55e7bf8ed4e21f60801bc2837aa6edd5e8bc4e492da018a3f37e5768d",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "data-subject-right"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-01",
+    "reviewed_by": null
+  },
+  "enacting_authority": "uk-parliament",
+  "competence_basis": "constitution:uk"
+}

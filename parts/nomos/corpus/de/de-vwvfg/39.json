@@ -1,0 +1,63 @@
+{
+  "schema": "nomos.module/1",
+  "id": "de-vwvfg-39",
+  "title": "Begründung des Verwaltungsaktes",
+  "jurisdiction": "DE",
+  "source": "de-vwvfg",
+  "locator": "§ 39(1)",
+  "instrument": "statute",
+  "status": "in_force",
+  "valid_from": "1977-01-01",
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "duty",
+      "bearer": "public_authority",
+      "counterparty": "data_subject",
+      "action": {
+        "verb": "state_reasons",
+        "object": "decision",
+        "class": "state_reasons",
+        "negated": false
+      },
+      "conditions": [],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "A written or electronic administrative act must carry reasons stating the material and legal grounds. The duty is on the authority, not a right of the person — the correlative view reads it as the same relation as a right to reasons.",
+      "anchor": {
+        "quote": "Ein schriftlicher oder elektronischer sowie ein schriftlich oder elektronisch bestätigter Verwaltungsakt ist mit einer Begründung zu versehen.",
+        "lang": "de",
+        "sha256": "ad2bdc76b8e08632bc76f5e6eac9c467336663c6883b97ec3176b244970716fe",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "procedure",
+    "due-process"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-02",
+    "reviewed_by": null
+  },
+  "enacting_authority": "de-parliament",
+  "competence_basis": "constitution:de"
+}

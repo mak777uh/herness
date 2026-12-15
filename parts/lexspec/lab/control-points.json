@@ -1,0 +1,24 @@
+{
+  "schema": "lexspec.control-points/1",
+  "note": "The mapping from a legal action class to the control point that enforces it. A class with no row is refused by tools/compile_rule.py rather than defaulted, because a default here would be a guess about somebody's code. A row whose relation is not 'duty' documents why the class cannot be compiled.",
+  "rows": [
+    {
+      "class": "erase_personal_data",
+      "relation": "duty",
+      "control_point": "function:erase_personal_data",
+      "basis": "the duty in GDPR Art. 17(1)(a) — the controller must erase; the control point is the function that performs the erasure"
+    },
+    {
+      "class": "inform_recipients",
+      "relation": "duty",
+      "control_point": "function:notify_recipients",
+      "basis": "the duty in GDPR Art. 17(1)(b) — informing recipients is a separate act and needs its own control point"
+    },
+    {
+      "class": "deliver_goods",
+      "relation": "duty",
+      "control_point": "function:deliver_goods",
+      "basis": "the duty in ГК РФ art. 506 — the supplier must deliver the goods; the control point is the function that performs the delivery. The Russian duty enters the same table as the European one, which is the point of a class rather than a per-jurisdiction naming convention"
+    }
+  ]
+}

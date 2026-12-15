@@ -1,0 +1,105 @@
+{
+  "modules": [
+    {
+      "digest": "da4f716036fd9ba6ed665856321b75866e33be33e6719bfc93098e45d9b9602f",
+      "id": "uk-gdpr-art-13-1",
+      "uid": "3672ec5e2eb02a94b91acc880b9108b304f6f3f72fa7a79057f4eb6c86bcd83b"
+    },
+    {
+      "digest": "029396592566364600bb978ef13287346dd1523b6b367541dd2e9b80672725f8",
+      "id": "uk-gdpr-art-17-1",
+      "uid": "f42bc6fe67766c8b0e0b7ffb5a389af53ff60bbaab52f03346a0251457c555a7"
+    },
+    {
+      "digest": "3b56f8728f1a7a359cb0ecd4f0b5e1ef8ca7c33c8fcf1149d9c2ded9fd101c7e",
+      "id": "uk-gdpr-art-17-3-b",
+      "uid": "9e7a9c0fff42d7c8343eed8a925013eb18d1d2c850c1a7de20ca6c3d943d9521"
+    },
+    {
+      "digest": "b467333f1860a9199bd288fbff22be498ce30d51f3cf36d0b886408b3eaff50b",
+      "id": "uk-gdpr-art-33-1",
+      "uid": "64975f221ee6b65b736a54cd6641176ee6be9b32cbf46711e6383fa74b244b73"
+    },
+    {
+      "digest": "00335ba8de5de67e6dbf307471ec75dd8be0ceeccf5e60161facc46f98d640e3",
+      "id": "uk-gdpr-art-33-5",
+      "uid": "ec49f2bb5060a09d3576f6d546b4f8498c5d20e6480287ceca749b0bd30a52ca"
+    },
+    {
+      "digest": "99ecc7909020187328aa6a45c8fc400fc8dfda9cd964d7f2dbbde9a8a1f5c366",
+      "id": "uk-gdpr-art-5-1-a",
+      "uid": "772b2598169149834bf66398787d3e30df531ca0e1dc80279414f6ded11df688"
+    },
+    {
+      "digest": "05ae2fad3735fb6512a0b5ff3ffce0893f11a94fc7e335f26bb6ce3450b9cbf3",
+      "id": "uk-gdpr-art-5-1-b",
+      "uid": "22027144ce1b835b20ab3d6e0dc914a078d562b07550b186e76533334fc41bd4"
+    },
+    {
+      "digest": "b0713a4d8dd9b7496a180d3decf1003dac8c0121e9019a8185d67ced5c6ef478",
+      "id": "uk-gdpr-art-6-1-a",
+      "uid": "5e49e02670ef2dba5a3b29c4f5189a6782d92a78861d04daccf18b1b4d3c3f3c"
+    },
+    {
+      "digest": "21de3a1e014225fa1dfd6e30e500c4ca832ad4bf408ccc1ff6b09d0039f9a9f9",
+      "id": "uk-gdpr-art-6-1-b",
+      "uid": "d0b9f97532b34f7c1220a08df32426e434e03c40db00351f61ad88b94490c7a4"
+    },
+    {
+      "digest": "3c94f9faa1c4aaab7aa29252b3be8c886909b694cf4776f6f6a4f3da1a5b085a",
+      "id": "uk-gdpr-art-6-1-f",
+      "uid": "f747670aa0e45db5aa081d8ddbf5be1bd1337e31367099b0b985c3533f3701c7"
+    },
+    {
+      "digest": "39859090d30c84f075e18912c114d5cf21effc4808f0b38332a1df4ee3d87da8",
+      "id": "uk-gdpr-art-83-6",
+      "uid": "775680ac3497f8f3c7597e4b07a99009bede9923fb44795756908357561f29cb"
+    }
+  ],
+  "not_claimed": [
+    {
+      "code": "NC-01",
+      "text": "No claim of legal validity, correctness or fitness for any jurisdiction."
+    },
+    {
+      "code": "NC-02",
+      "text": "No claim that the corpus is complete: absence of a finding is not absence of a conflict."
+    },
+    {
+      "code": "NC-03",
+      "text": "Resolutions are proposals with a stated basis, not legal opinions."
+    },
+    {
+      "code": "NC-04",
+      "text": "Cross-jurisdiction equivalence is not assessed: territory precedence is a declared choice, not a finding that two orders say the same thing."
+    },
+    {
+      "code": "NC-05",
+      "text": "Ratings measure component quality (anchoring, closure, provenance), not political desirability."
+    },
+    {
+      "code": "NC-06",
+      "text": "No claim that extraction is error-free: every atom is only as good as its anchor and review."
+    },
+    {
+      "code": "NC-07",
+      "text": "No claim about enforcement in practice, litigation outcomes or regulator behaviour."
+    },
+    {
+      "code": "NC-08",
+      "text": "No claim that the compatibility rules cover every doctrine of legal conflict."
+    },
+    {
+      "code": "NC-26",
+      "text": "An evaluative standard is recorded as a procedure (who decides, on which facts, with which burden); the engine never evaluates it."
+    },
+    {
+      "code": "NC-27",
+      "text": "Without a declared applying forum, a cross-order resolution assumes the territory itself is the forum; the assumption is printed, not hidden."
+    }
+  ],
+  "registry_digest": "e3b4508a33b2168b007b969ba71da84bf1f07a5bc68d6aa28b88e6d3b7103748",
+  "report_sha256": "63aea8c3aa01c7a0b573b0c67f5e4fc6637f6bb983715547466593a1f5a5476d",
+  "schema": "nomos.lock/1",
+  "stack": "uk-dp-core"
+}

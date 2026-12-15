@@ -1,0 +1,64 @@
+{
+  "schema": "nomos.module/1",
+  "id": "uk-gdpr-art-18",
+  "title": "Right to restriction of processing",
+  "jurisdiction": "UK",
+  "source": "uk-gdpr",
+  "locator": "Art. 18(1)",
+  "instrument": "regulation",
+  "status": "in_force",
+  "valid_from": "2018-05-25",
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "right",
+      "bearer": "data_subject",
+      "counterparty": "controller",
+      "action": {
+        "verb": "restrict",
+        "object": "personal_data",
+        "class": "restrict_processing",
+        "negated": false
+      },
+      "conditions": [
+        "restriction_ground"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "The grounds are a-d in the text; the encoding keeps the requirement that one of them holds as a condition, not as four atoms.",
+      "anchor": {
+        "quote": "The data subject shall have the right to obtain from the controller restriction of processing where one of the following applies",
+        "lang": "en",
+        "sha256": "f22addf9d350533390ac4d7cf0659f301e0959293dbb166e0c5425e576445c3e",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-02",
+    "reviewed_by": null
+  },
+  "enacting_authority": "uk-parliament",
+  "competence_basis": "constitution:uk"
+}

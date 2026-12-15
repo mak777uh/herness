@@ -1,0 +1,12 @@
+# Runtime dependencies of the Python tools in this repository.
+#
+# The claim this file exists for: the verifier and its enumerators need the standard library plus these two
+# packages, and nothing else. Until 2026-11-02 there was no file at all and the README said "Python 3.11+" —
+# so a stranger cloning this repository and running `tools/fg_bundle.py` got an ImportError, and an audit
+# (M7) could only report "dependencies undeclared". The Rust core is separate: it needs cargo and the crates
+# in `core-rs/Cargo.lock`, and no Python at all.
+#
+# `lab/check-declared-deps.py` recomputes both directions: an import that this file does not cover fails the
+# guard, and so does a pin here that nothing imports.
+cryptography==50.0.2   # Ed25519 signing and PEM handling: tools/fg_bundle.py, lab harnesses, rebuilds
+jsonschema==4.26.0     # the published schemas in schemas/: tools/fg_schema_check.py

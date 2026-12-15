@@ -1,0 +1,64 @@
+{
+  "schema": "nomos.module/1",
+  "id": "ca-pipeda-4-9-correction",
+  "title": "Individual access: challenge accuracy and have it amended",
+  "jurisdiction": "CA",
+  "source": "ca-pipeda",
+  "locator": "Principle 4.9",
+  "instrument": "statute",
+  "status": "in_force",
+  "valid_from": "2000-01-01",
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "right",
+      "bearer": "individual",
+      "counterparty": "organization",
+      "action": {
+        "verb": "amend",
+        "object": "personal_information",
+        "class": "rectify_personal_data",
+        "negated": false
+      },
+      "conditions": [
+        "inaccurate_data"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "The Canadian text grants the individual a right to challenge and have data amended; with `personal_information` mapped to `personal_data` this is the same cell as UK Art. 16.",
+      "anchor": {
+        "quote": "An individual shall be able to challenge the accuracy and completeness of the information and have it amended as appropriate.",
+        "lang": "en",
+        "sha256": "b002c1bac30bd85d86b14f5dae224d47fe7756c8458159f5bcb740900713f7a9",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-02",
+    "reviewed_by": null
+  },
+  "enacting_authority": "ca-parliament",
+  "competence_basis": "constitution:ca"
+}

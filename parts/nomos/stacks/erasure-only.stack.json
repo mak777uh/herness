@@ -1,0 +1,15 @@
+{
+  "schema": "nomos.stack/1",
+  "id": "erasure-only",
+  "title": "Erasure and its statutory exception",
+  "mode": "audit",
+  "target": {
+    "territory": "UK",
+    "note": "The smallest interesting pair: a right and the exception that defeats it."
+  },
+  "modules": ["uk-gdpr-art-17-1", "uk-gdpr-art-17-3-b"],
+  "constraints": {
+    "accept_resolutions": false
+  },
+  "created": "2026-11-01"
+}

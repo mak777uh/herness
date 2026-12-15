@@ -1,0 +1,10 @@
+{
+  "schema": "nomos.territory/1",
+  "id": "base-order",
+  "name": "Base order (hypothetical)",
+  "level": "constitutional",
+  "parent": "",
+  "stack": "stacks/model-consent-base.stack.json",
+  "delegations": [],
+  "note": "Root of the demonstration chain. Authored text; nothing here is in force anywhere."
+}

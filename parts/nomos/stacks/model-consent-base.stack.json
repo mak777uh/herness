@@ -1,0 +1,14 @@
+{
+  "schema": "nomos.stack/1",
+  "id": "model-consent-base",
+  "title": "Base order: revocable consent (authored model layer)",
+  "mode": "compose",
+  "target": {
+    "territory": "Hypothetical base order",
+    "note": "The constitutional layer of the demonstration chain. Authored text, no legal force."
+  },
+  "origin": { "policy": "single_order", "note": "One authored base order." },
+  "modules": ["model-consent-revocable"],
+  "constraints": { "accept_resolutions": false },
+  "created": "2026-11-01"
+}

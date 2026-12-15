@@ -1,0 +1,32 @@
+{
+  "schema": "nomos.queue/1",
+  "method": "nomos.ingest/1",
+  "proposer": "rules/1",
+  "source": "model-consent",
+  "lang": "en",
+  "text_sha256": "4520cfbb71518ef0e15ea353100865b16e93551656ecb65e566c22202b58e0a3",
+  "candidates": [
+    {
+      "id": "ccaabf23699f",
+      "quote": "Consent must be revocable by the data subject at any time, by a means as simple as the means by which it was given.",
+      "start": 225,
+      "end": 340,
+      "locator": "",
+      "proposed_force": "duty",
+      "status": "rejected",
+      "reviewer": "dsh-agent",
+      "note": "already encoded as model-consent-revocable#a1"
+    },
+    {
+      "id": "16ec7b3edc0d",
+      "quote": "The controller must stop processing for the withdrawn purpose without undue delay, and must record the moment of withdrawal.",
+      "start": 449,
+      "end": 573,
+      "locator": "",
+      "proposed_force": "duty",
+      "status": "rejected",
+      "reviewer": "dsh-agent",
+      "note": "already encoded as model-consent-revocable#a2"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+case                                     python                             rust                               ok
+control: rebuilt and signed              SIGNED_AND_CONSISTENT / -          SIGNED_AND_CONSISTENT / -          True
+issuer disagrees with the file stem      INVALID / SIGNATURE_ROLE_UNKNOWN   INVALID / SIGNATURE_ROLE_UNKNOWN   True
+role carries a key В§8 does not list      INVALID / REPORT_BUNDLE_INCONSISTENT INVALID / REPORT_BUNDLE_INCONSISTENT True
+residual_risk drops a non-claim          INVALID / RISK_ACCEPTANCE_INCOMPLETE INVALID / RISK_ACCEPTANCE_INCOMPLETE True
+declared object size is a lie            INVALID / REPORT_BUNDLE_INCONSISTENT INVALID / REPORT_BUNDLE_INCONSISTENT True
+control (re-checked)                     SIGNED_AND_CONSISTENT              SIGNED_AND_CONSISTENT              True
+
+cases: 6, mismatches: 0
+RESULT: PASS

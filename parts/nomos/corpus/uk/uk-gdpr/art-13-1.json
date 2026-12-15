@@ -1,0 +1,66 @@
+{
+  "schema": "nomos.module/1",
+  "id": "uk-gdpr-art-13-1",
+  "title": "Information to be provided where data are collected from the data subject",
+  "jurisdiction": "UK",
+  "source": "uk-gdpr",
+  "locator": "Art. 13(1)",
+  "instrument": "regulation",
+  "status": "in_force",
+  "valid_from": "2018-05-25",
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "duty",
+      "bearer": "controller",
+      "counterparty": "data_subject",
+      "action": {
+        "verb": "inform",
+        "object": "data_subject",
+        "class": "inform_data_subject",
+        "negated": false
+      },
+      "conditions": [
+        "data_collected_from_subject",
+        "at_collection_time"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "The list of required items is carried by the provision's lettered sub-items and is deliberately not copied into the atom: the anchor fixes the duty, the sub-items are a separate extraction task.",
+      "anchor": {
+        "quote": "the controller shall, at the time when personal data are obtained, provide the data subject with all of the following information",
+        "lang": "en",
+        "sha256": "1fe8cce33b90081cc6e080fd3e69e321afb4a0fe0b2dec20405973d0f449e65f",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "transparency"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-01",
+    "reviewed_by": null
+  },
+  "enacting_authority": "uk-parliament",
+  "competence_basis": "constitution:uk"
+}

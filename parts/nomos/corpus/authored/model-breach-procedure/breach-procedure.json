@@ -1,0 +1,135 @@
+{
+  "schema": "nomos.module/1",
+  "id": "model-breach-procedure",
+  "title": "Model procedure: breach notification (authored)",
+  "jurisdiction": "INT",
+  "source": "model-breach-procedure",
+  "locator": "cl. 1-3",
+  "instrument": "model_law",
+  "status": "draft",
+  "valid_from": null,
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "duty",
+      "bearer": "controller",
+      "counterparty": "supervisory_authority",
+      "action": {
+        "verb": "notify",
+        "object": "personal_data_breach",
+        "class": "notify_breach",
+        "negated": false
+      },
+      "conditions": [
+        "breach_known"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "Step 1: notice to the authority.",
+      "anchor": {
+        "quote": "The controller shall notify the supervisory authority of a personal data breach within 72 hours.",
+        "lang": "en",
+        "sha256": "0c4a8901df33ad2853c7c6a72085ebc017ea42f98827996f78059029584b82a4",
+        "prefix": "",
+        "suffix": ""
+      }
+    },
+    {
+      "id": "a2",
+      "relation": "duty",
+      "bearer": "controller",
+      "counterparty": "supervisory_authority",
+      "action": {
+        "verb": "document",
+        "object": "personal_data_breach",
+        "class": "document_breach",
+        "negated": false
+      },
+      "conditions": [
+        "breach_known"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "Step 2: the record.",
+      "anchor": {
+        "quote": "The controller shall document the breach, including its facts and effects.",
+        "lang": "en",
+        "sha256": "e56a9534641b49880cfa15c6b30d73b0931b1f37f96df806945f3288e97c059b",
+        "prefix": "",
+        "suffix": ""
+      }
+    },
+    {
+      "id": "a3",
+      "relation": "duty",
+      "bearer": "controller",
+      "counterparty": "data_subject",
+      "action": {
+        "verb": "inform",
+        "object": "data_subject",
+        "class": "inform_data_subject",
+        "negated": false
+      },
+      "conditions": [
+        "high_risk"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "Step 3: notice to the subject on high risk.",
+      "anchor": {
+        "quote": "The controller shall inform the data subject where the breach is likely to result in a high risk.",
+        "lang": "en",
+        "sha256": "7fbe648c941277742641922f74a93fff3c0fbe22d4abeb3502f5fb60d3faca0a",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection",
+    "authored",
+    "procedure"
+  ],
+  "implements": [
+    "uk-gdpr-art-33-1",
+    "uk-gdpr-art-33-5"
+  ],
+  "institutions": [
+    "supervisory_authority"
+  ],
+  "extraction": {
+    "method": "authored",
+    "by": "nomos-demo",
+    "date": "2026-11-01",
+    "reviewed_by": null
+  },
+  "enacting_authority": "nomos-demo",
+  "competence_basis": "authored"
+}

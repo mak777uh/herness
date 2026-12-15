@@ -1,0 +1,64 @@
+{
+  "schema": "nomos.module/1",
+  "id": "ru-152fz-art-21",
+  "title": "Блокирование неточных персональных данных",
+  "jurisdiction": "RU",
+  "source": "ru-152fz",
+  "locator": "Ст. 21",
+  "instrument": "statute",
+  "status": "in_force",
+  "valid_from": "2006-07-27",
+  "valid_to": null,
+  "terms": [],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "duty",
+      "bearer": "operator",
+      "counterparty": "data_subject",
+      "action": {
+        "verb": "block",
+        "object": "personal_data",
+        "class": "restrict_processing",
+        "negated": false
+      },
+      "conditions": [
+        "inaccurate_data"
+      ],
+      "temporal": {
+        "from": null,
+        "until": null
+      },
+      "quantity": null,
+      "excepts": [],
+      "applies": true,
+      "priority": "default",
+      "alternative": false,
+      "note": "A duty to block inaccurate data during verification: the correlative of the UK restriction right, encoded from the side that owes.",
+      "anchor": {
+        "quote": "В случае выявления неточных персональных данных при обращении субъекта персональных данных или его представителя либо по их запросу или по запросу уполномоченного органа по защите прав субъектов персональных данных оператор обязан осуществить блокирование персональных данных, относящихся к этому субъекту персональных данных",
+        "lang": "ru",
+        "sha256": "e4eb295c89b3976c04ebab09777194545f22caa50ee1bcc78a331d19024c4700",
+        "prefix": "",
+        "suffix": ""
+      }
+    }
+  ],
+  "escapes": [],
+  "conflicts_policy": {
+    "default": "refuse"
+  },
+  "tags": [
+    "data-protection"
+  ],
+  "implements": [],
+  "institutions": [],
+  "extraction": {
+    "method": "manual",
+    "by": "dsh-agent",
+    "date": "2026-11-02",
+    "reviewed_by": null
+  },
+  "enacting_authority": "ru-parliament",
+  "competence_basis": "constitution:ru"
+}

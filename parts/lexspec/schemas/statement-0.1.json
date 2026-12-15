@@ -1,0 +1,619 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:lexspec:statement:0.1",
+  "title": "LexSpec v0.1 statement",
+  "description": "One legal statement a machine can check. This file is the prose contract; the executable contract is tools/lexcheck.py, and where they disagree the spec in docs/10-SPEC-v0.1.md decides (see §12). Two things JSON Schema cannot express and this document therefore only states: (a) the canonical byte form of §3 — keys sorted at every depth, no insignificant whitespace, UTF-8 without BOM, LF line endings, no floating-point numbers — is enforced by C0_CANON; (b) every constraint here is re-checked by the tool with a stable refusal code, because a validator that cannot say *which* code fired is not useful to an author.",
+  "type": "object",
+  "required": [
+    "lexspec",
+    "id",
+    "kind",
+    "jurisdiction",
+    "corpus",
+    "terms",
+    "atoms",
+    "conflicts_policy",
+    "escapes"
+  ],
+  "additionalProperties": true,
+  "$comment": "additionalProperties is true on purpose: spec §2 says unknown fields are allowed and ignored, and a checker must not fail on them. A v0.1 document has no extension mechanism, but an extra field is not thereby invalid.",
+  "properties": {
+    "lexspec": {
+      "description": "Version of this spec the statement claims. The checker refuses any other value.",
+      "const": "0.1"
+    },
+    "id": {
+      "description": "Stable identifier chosen by the author; not a hash and not derived from the content.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "kind": {
+      "description": "What sort of claim this is. v0.1 does not change any check by kind; the field exists so a report can be read without opening the file.",
+      "enum": [
+        "norm",
+        "clause",
+        "scenario"
+      ]
+    },
+    "jurisdiction": {
+      "description": "Uppercase jurisdiction codes. Uppercase is load-bearing: 'ru' and 'RU' must not both exist in one corpus of statements.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z]{2,3}(-[A-Z0-9]{1,8})?$"
+      }
+    },
+    "corpus": {
+      "description": "Pinned texts this statement cites. Never 'the law' — a corpus is a set of bytes with a digest.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/corpusRef"
+      }
+    },
+    "terms": {
+      "description": "The declared vocabulary. Atoms may only name terms declared here (S4_UNDEFINED_REF), and a term with status 'open' makes every atom citing it open (OPEN_TERM).",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/term"
+      }
+    },
+    "atoms": {
+      "description": "The asserted legal positions. Zero atoms is allowed structurally and yields coverage 0.0, which is never a pass.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/atom"
+      }
+    },
+    "conflicts_policy": {
+      "description": "How incompatible positions are to be resolved. 'report' refuses every conflict; the other policies require the conflict to be named.",
+      "type": "object",
+      "required": [
+        "default",
+        "lex_specialis"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "default": {
+          "enum": [
+            "report",
+            "lex_specialis",
+            "lex_posterior"
+          ]
+        },
+        "lex_specialis": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/lexSpecialis"
+          }
+        }
+      }
+    },
+    "escapes": {
+      "description": "Declared non-closure, checked against what the checker computes. A computed escape that is not declared is S4_UNDECLARED_ESCAPE; a declared escape that is not computed is S4_STALE_ESCAPE. Declaring an escape does not silence a defect — it records one.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/escape"
+      }
+    },
+    "series": {
+      "description": "Pinned external value series (spec §2, plan docs/27). Optional: a statement with no numbers needs none.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/seriesRef"
+      }
+    },
+    "quantities": {
+      "description": "Quantities referenced by atoms (plan docs/27). Optional for the same reason.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/quantity"
+      }
+    }
+  },
+  "$defs": {
+    "corpusRef": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "revision",
+        "text",
+        "text_sha256"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "description": "YYYY-MM-DD of the edition used. A real calendar date: 2026-02-31 is a defect, not a typo the tool should guess at.",
+          "type": "string",
+          "format": "date",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "text": {
+          "description": "Path to the pinned text, relative to the repository root. No drive letters, no backslashes, no '..': a statement must not be able to cite a file outside the repository it ships with.",
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*\\\\)(?!.*\\.\\.)(?!.*:).+$"
+        },
+        "text_sha256": {
+          "description": "sha256 of the file's bytes, lowercase hex. The hash is the identity; a URL is only provenance metadata.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "term": {
+      "type": "object",
+      "required": [
+        "name",
+        "def",
+        "status"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "def": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "description": "'open' means: not defined precisely enough to be checked. It is a claim by the author, and it costs coverage — that is the point.",
+          "enum": [
+            "closed",
+            "open"
+          ]
+        }
+      }
+    },
+    "atom": {
+      "type": "object",
+      "required": [
+        "id",
+        "relation",
+        "bearer",
+        "counterparty",
+        "action",
+        "conditions",
+        "temporal",
+        "anchor"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*$",
+          "maxLength": 64
+        },
+        "relation": {
+          "$ref": "#/$defs/relation"
+        },
+        "bearer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "counterparty": {
+          "description": "String, or null only for the relations the spec calls absolute (power, immunity, disability). The conditional below encodes that; S3_MISSING_COUNTERPARTY enforces it per atom.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "action": {
+          "type": "object",
+          "required": [
+            "verb",
+            "object",
+            "open"
+          ],
+          "additionalProperties": true,
+          "properties": {
+            "verb": {
+              "type": "string",
+              "minLength": 1
+            },
+            "object": {
+              "type": "string",
+              "minLength": 1
+            },
+            "open": {
+              "description": "true when the action itself is not defined precisely enough to be checked; it makes the atom open (OPEN_TERM).",
+              "type": "boolean"
+            },
+            "class": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{1,63}$",
+              "description": "Normalised verb+object class, the key a control point is derived from (nomos.module/1 requires it; here it is optional and required for compilation, so existing statements stay valid)."
+            },
+            "negated": {
+              "type": "boolean",
+              "description": "Polarity of the action, not of the position: duty+negated is a prohibition, privilege+negated is a permission to omit. Deontic force is derived from (relation, negated), never stored twice."
+            }
+          }
+        },
+        "conditions": {
+          "description": "Free-text conditions. v0.1 does not interpret them: they are listed in the report and nothing more. A condition that matters must become another atom or another statement.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "temporal": {
+          "type": "object",
+          "required": [
+            "from",
+            "until"
+          ],
+          "additionalProperties": true,
+          "properties": {
+            "from": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "until": {
+              "description": "Inclusive last day, or null for 'no declared end'. from > until is S5_EMPTY_INTERVAL.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            }
+          }
+        },
+        "anchor": {
+          "type": "object",
+          "required": [
+            "corpus",
+            "article",
+            "span"
+          ],
+          "additionalProperties": true,
+          "properties": {
+            "corpus": {
+              "type": "string",
+              "minLength": 1
+            },
+            "article": {
+              "description": "For humans only: the provision a lawyer would open. v0.1 never checks it against anything.",
+              "type": "string",
+              "minLength": 1
+            },
+            "span": {
+              "description": "Occurrence in the pinned text, matched AFTER normalisation (spec §5 rule 0: LF, collapsed whitespace, decoded entities, no markup) and selecting exactly one region. The published schema said 'exact substring'; the checker has normalised since rule 0 existed, and a contract that disagrees with the tool is a defect in whichever side is wrong - the spec settled it, so the schema now says the same thing.",
+              "type": "string",
+              "minLength": 1
+            },
+            "note": {
+              "type": "string"
+            },
+            "prefix": {
+              "type": "string",
+              "description": "32-character context before the span (spec §5)"
+            },
+            "suffix": {
+              "type": "string",
+              "description": "32-character context after the span (spec §5)"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "sha256 of the normalised span (spec §5 rule 0). Optional; when declared it is verified, and when absent the checker computes and reports it. Distinct from corpus.text_sha256, which pins the whole file."
+            }
+          }
+        },
+        "quantity": {
+          "type": "string"
+        },
+        "excepts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "atom ids this position defeats"
+        },
+        "priority": {
+          "type": "integer",
+          "description": "declared priority; never inferred"
+        },
+        "applies": {
+          "type": "boolean",
+          "description": "whether this position's conditions are asserted to hold"
+        }
+      },
+      "allOf": [
+        {
+          "$comment": "Spec §4.3: counterparty may be omitted only for absolute relations.",
+          "if": {
+            "required": [
+              "relation"
+            ],
+            "properties": {
+              "relation": {
+                "enum": [
+                  "right",
+                  "duty",
+                  "privilege",
+                  "no-right",
+                  "liability"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "counterparty": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "relation": {
+      "description": "One of the eight Hohfeldian positions. Correlatives: right↔duty, privilege↔no-right, power↔liability, immunity↔disability. Opposites: right↔privilege, duty↔no-right, power↔immunity, liability↔disability.",
+      "enum": [
+        "right",
+        "duty",
+        "privilege",
+        "no-right",
+        "power",
+        "liability",
+        "immunity",
+        "disability"
+      ]
+    },
+    "lexSpecialis": {
+      "type": "object",
+      "required": [
+        "prevailing",
+        "over"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "prevailing": {
+          "type": "string",
+          "minLength": 1
+        },
+        "over": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "escape": {
+      "type": "object",
+      "required": [
+        "atom",
+        "reason",
+        "detail"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "atom": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "$ref": "#/$defs/refusalCode"
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "refusalCode": {
+      "description": "The closed vocabulary of docs/11-REFUSAL-CODES.md. A reason outside it is not a code and would make the report unreadable, so it is S1_SCHEMA.",
+      "enum": [
+        "C0_CANON",
+        "OPEN_TERM",
+        "S1_SCHEMA",
+        "S2_CONTEXT_MISMATCH",
+        "S2_CONTEXT_MISSING",
+        "S2_CORPUS_NOT_FOUND",
+        "S2_CORPUS_UNREADABLE",
+        "S2_HASH_MISMATCH",
+        "S2_NO_CORPUS",
+        "S2_QUOTE_HASH_MISMATCH",
+        "S2_REVISION_MISMATCH",
+        "S2_REVISION_UNCHECKED",
+        "S2_SPAN_AMBIGUOUS",
+        "S2_SPAN_NOT_FOUND",
+        "S3_MISSING_COUNTERPARTY",
+        "S3_OPPOSITE_CONFLICT",
+        "S3_UNKNOWN_RELATION",
+        "S4_STALE_ESCAPE",
+        "S4_UNDECLARED_ESCAPE",
+        "S4_UNDEFINED_REF",
+        "S5_EMPTY_INTERVAL",
+        "S6_CONFLICT",
+        "S6_UNRESOLVED_CONFLICT",
+        "S8_SEGMENT_GAP",
+        "S8_SERIES_NOT_PINNED",
+        "S8_UNANCHORED_BASIS",
+        "S8_UNANCHORED_QUANTITY",
+        "S8_UNDECLARED_ARITHMETIC",
+        "S9_APPLICABILITY_UNSTATED",
+        "S9_DEFEAT_CYCLE",
+        "S9_DEFEAT_UNDEFINED",
+        "THIN_COVERAGE"
+      ]
+    },
+    "seriesRef": {
+      "type": "object",
+      "required": [
+        "id",
+        "publisher",
+        "basis",
+        "retrieved_at",
+        "digest"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "publisher": {
+          "type": "string"
+        },
+        "basis": {
+          "type": "object",
+          "required": [
+            "corpus",
+            "article",
+            "span"
+          ],
+          "additionalProperties": true,
+          "properties": {
+            "corpus": {
+              "type": "string"
+            },
+            "article": {
+              "type": "string"
+            },
+            "span": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "format": {
+          "type": "string"
+        },
+        "retrieved_at": {
+          "type": "string",
+          "format": "date"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "covers": {
+          "type": "object"
+        },
+        "path": {
+          "type": "string"
+        }
+      }
+    },
+    "quantity": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "literal",
+            "rate_of"
+          ]
+        },
+        "base": {
+          "type": "string"
+        },
+        "series": {
+          "type": "string"
+        },
+        "value": {
+          "type": "integer"
+        },
+        "scale": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "currency": {
+          "type": "string"
+        },
+        "period": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "format": "date"
+            },
+            "to": {
+              "type": "string",
+              "format": "date"
+            },
+            "segments": {
+              "enum": [
+                "rate_change",
+                "rate_change_and_payments",
+                "none",
+                "undeclared"
+              ]
+            },
+            "day_count": {
+              "enum": [
+                "actual/actual",
+                "actual/365",
+                "30/360",
+                "undeclared"
+              ]
+            }
+          }
+        },
+        "rounding": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "enum": [
+                "half_up",
+                "truncate",
+                "banker",
+                "undeclared"
+              ]
+            },
+            "digits": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6
+            }
+          }
+        }
+      }
+    },
+    "positionStatus": {
+      "enum": [
+        "established",
+        "refuted",
+        "both",
+        "neither"
+      ],
+      "description": "the report's four-valued result (Arxo)"
+    }
+  }
+}
