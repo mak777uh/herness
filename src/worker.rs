@@ -1,9 +1,11 @@
 //! Сериализованный воркер прогонов комнаты (одна комната → одна задача за раз).
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, Sender};
 use std::sync::Arc;
 use std::thread;
+use std::time::Duration;
 
 use crate::room::{self, RunOutcome};
 
@@ -32,6 +34,11 @@ pub enum WorkerEvent {
     Started {
         cell_id: String,
         task: String,
+    },
+    /// Живое состояние прогона из stream.jsonl (task-37, UI-стриминг/TTFT).
+    Live {
+        cell_id: String,
+        live: crate::stream::LiveRun,
     },
     Finished {
         cell_id: String,
@@ -121,6 +128,24 @@ pub fn spawn_worker(
                 vision_blocks.push((name, block));
             }
             let full_task = crate::attach::compose_task(&job.task, &attachment_objs, &vision_blocks);
+            // task-37: монитор stream.jsonl (UI-стриминг/TTFT); при отсутствии файла — no-op.
+            let stream_stop = Arc::new(AtomicBool::new(false));
+            let stream_override = std::env::var_os("HERNESS_STREAM_FILE").map(|v| {
+                let p = PathBuf::from(v);
+                if p.is_absolute() {
+                    p
+                } else {
+                    root.join(p)
+                }
+            });
+            let monitor = spawn_stream_monitor(
+                root.clone(),
+                stream_override,
+                job.cell_id.clone(),
+                tx.clone(),
+                wake.clone(),
+                stream_stop.clone(),
+            );
             let result = match crate::bridge::ensure_bridge(&root, &runtime) {
                 Ok(_) => room::run_task_ex(
                     &root,
@@ -132,20 +157,32 @@ pub fn spawn_worker(
                 ),
                 Err(err) => Err(format!("мост не поднят: {err}")),
             };
-            // Шкалы комнаты: сейчас есть только elapsed (usage/токены — после task-25); не выдумываем.
+            stream_stop.store(true, Ordering::Relaxed);
+            let _ = monitor.join();
+            // Шкалы комнаты: usage/TTFT из журнала (task-25 canonical; ttft_ms — после task-37),
+            // fallback — elapsed; не выдумываем.
             if let Ok(outcome) = &result {
-                let window = crate::metrics::context_window_for(&data_dir, crate::bridge::MODEL);
+                let ru = crate::room::journal_usage(&root);
+                let usage = ru.as_ref().and_then(|r| r.usage.clone());
+                let model = ru
+                    .as_ref()
+                    .and_then(|r| r.model.clone())
+                    .unwrap_or_else(|| crate::bridge::MODEL.to_string());
+                let window = ru
+                    .as_ref()
+                    .and_then(|r| r.context_window)
+                    .or_else(|| crate::metrics::context_window_for(&data_dir, &model));
                 let row = crate::metrics::MetricRow::build(
                     "room",
                     &job.cell_id,
                     &job.session_id,
-                    Some(crate::bridge::MODEL),
-                    None,
+                    Some(&model),
+                    usage,
                     Some((outcome.row.seconds * 1000.0).round() as u64),
-                    None,
-                    None,
+                    ru.as_ref().and_then(|r| r.gen_ms),
+                    ru.as_ref().and_then(|r| r.ttft_ms),
                     window,
-                    Some("usage комнаты — после task-25 (canonical metrics); сейчас только elapsed"),
+                    Some("usage/TTFT из журнала комнаты (task-25 canonical; ttft_ms — после task-37)"),
                 );
                 if let Err(err) = crate::metrics::append_row(&data_dir, &row) {
                     crate::log_line(&format!("metrics: не записано: {err}"));
@@ -162,4 +199,124 @@ pub fn spawn_worker(
             wake();
         }
     })
+}
+
+/// Монитор `<root>/runs/accept/stream.jsonl` (override `HERNESS_STREAM_FILE`) на время прогона:
+/// читает новые полные JSONL-строки, применяет к `stream::LiveRun`, шлёт снапшот в UI при
+/// изменениях. При отсутствии файла — тихий no-op (старый fallback «выполняю…»).
+fn spawn_stream_monitor(
+    root: PathBuf,
+    stream_override: Option<PathBuf>,
+    cell_id: String,
+    tx: Sender<WorkerEvent>,
+    wake: Arc<dyn Fn() + Send + Sync>,
+    stop: Arc<AtomicBool>,
+) -> thread::JoinHandle<()> {
+    thread::spawn(move || {
+        let path: PathBuf = stream_override
+            .unwrap_or_else(|| root.join("runs").join("accept").join("stream.jsonl"));
+        let mut offset: u64 = std::fs::metadata(&path).map(|m| m.len()).unwrap_or(0);
+        let mut live = crate::stream::LiveRun::default();
+        let mut first_logged = false;
+        while !stop.load(Ordering::Relaxed) {
+            let tail = crate::stream::tail_events(&path, offset);
+            if tail.reset {
+                live = crate::stream::LiveRun::default();
+            }
+            offset = tail.new_offset;
+            if !tail.events.is_empty() {
+                for event in &tail.events {
+                    crate::stream::apply_event(&mut live, event);
+                }
+                if !first_logged {
+                    crate::log_line(&format!(
+                        "stream: события пошли ({}), events={} phase={:?}",
+                        path.display(),
+                        live.events,
+                        live.phase
+                    ));
+                    first_logged = true;
+                }
+                let _ = tx.send(WorkerEvent::Live {
+                    cell_id: cell_id.clone(),
+                    live: live.clone(),
+                });
+                wake();
+            }
+            thread::sleep(Duration::from_millis(120));
+        }
+    })
+}
+
+// Импорт Path используется в справке/контракте сигнатур; подавляем возможный warning в сборках
+// без stream-монитора.
+#[allow(dead_code)]
+fn _stream_path_hint(root: &Path) -> PathBuf {
+    root.join("runs").join("accept").join("stream.jsonl")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    /// task-37: монитор stream.jsonl отдаёт Live-снапшоты (фазы/TTFT/дельты/done) в UI-канал
+    /// без комнаты и без `/ask`.
+    #[test]
+    fn stream_monitor_emits_live_snapshots_without_room() {
+        let dir = std::env::temp_dir().join(format!(
+            "herness-worker-stream-test-{}-{}",
+            std::process::id(),
+            chrono::Local::now().timestamp_millis()
+        ));
+        let runs = dir.join("runs").join("accept");
+        fs::create_dir_all(&runs).unwrap();
+        let stream = runs.join("stream.jsonl");
+        fs::write(&stream, "").unwrap();
+        let (tx, rx) = std::sync::mpsc::channel();
+        let stop = Arc::new(AtomicBool::new(false));
+        let wake: Arc<dyn Fn() + Send + Sync> = Arc::new(|| {});
+        let handle = spawn_stream_monitor(
+            dir.clone(),
+            Some(stream.clone()),
+            "main".to_string(),
+            tx,
+            wake,
+            stop.clone(),
+        );
+        std::thread::sleep(Duration::from_millis(160));
+        {
+            use std::io::Write;
+            let mut f = fs::OpenOptions::new().append(true).open(&stream).unwrap();
+            writeln!(f, "{{\"type\":\"run_start\",\"id\":\"T-1\"}}").unwrap();
+            writeln!(f, "{{\"type\":\"llm_start\",\"call\":1}}").unwrap();
+            writeln!(f, "{{\"type\":\"ttft\",\"call\":1,\"ttft_ms\":840}}").unwrap();
+            writeln!(f, "{{\"type\":\"delta\",\"text\":\"Привет\"}}").unwrap();
+            writeln!(f, "{{\"type\":\"done\",\"verdict\":\"PASS\",\"seconds\":3.2}}").unwrap();
+        }
+        let mut last: Option<crate::stream::LiveRun> = None;
+        let deadline = std::time::Instant::now() + Duration::from_secs(3);
+        while std::time::Instant::now() < deadline {
+            match rx.recv_timeout(Duration::from_millis(100)) {
+                Ok(WorkerEvent::Live { cell_id, live }) => {
+                    assert_eq!(cell_id, "main");
+                    if live.done {
+                        last = Some(live);
+                        break;
+                    }
+                }
+                Ok(_) => {}
+                Err(_) => {}
+            }
+        }
+        stop.store(true, Ordering::Relaxed);
+        let _ = handle.join();
+        let live = last.expect("Live-снапшот с done");
+        assert_eq!(live.phase, crate::stream::Phase::Done);
+        assert_eq!(live.verdict.as_deref(), Some("PASS"));
+        assert_eq!(live.ttft_ms, Some(840));
+        assert_eq!(live.text, "Привет");
+        assert_eq!(live.llm_calls, 1);
+        let _ = fs::remove_dir_all(&dir);
+    }
 }

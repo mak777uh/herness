@@ -416,3 +416,32 @@ One-shot прогон на задачу (без многоходовой пам�
   Ограничение: lock защищает живые GUI-экземпляры; если GUI убит, а orphan accept-run ещё
   идёт, мёртвый pid снимается и новый экземпляр может стартовать (комната сама сериализует
   прогон / см. E2E single-flight на уровне комнаты).
+
+## task-37 UI: стриминг/TTFT (D-59) — UI-каркас готов, ждём поток от herness-dev
+
+- **`src/stream.rs`**: `LiveRun`/`Phase` (Waiting/Thinking/Tool/Writing/Done/Unknown) и
+  tolerant-парсер JSONL-событий: `run_start`, `phase`, `llm_start` (счётчик вызовов/модель),
+  `ttft`/`first_token` (мс), `delta`/`chunk` (живой текст, лимит 24k симв.), `tool_call`
+  (имя+args ≤120), `tool_result`, `usage`/`metrics` (сырой Alibaba **или** canonical task-25),
+  `done` (verdict/seconds); алиасы `event`/`kind`, неизвестные типы игнориируются; `tail_events`
+  читает только полные строки, терпит битые, при truncate (новый прогон) → `reset`.
+- **Контракт**: `<root>/runs/accept/stream.jsonl` (override env `HERNESS_STREAM_FILE`), append-only
+  JSONL, перезаписывается в начале прогона; поля — как в шапке `src/stream.rs`. Пока herness-dev
+  не подтвердил формат, парсер tolerant; при расхождении подстроим (ожидается в task-37).
+- **Воркер**: на время `run_task_ex` поднимается поток-монитор (120 мс), шлёт
+  `WorkerEvent::Live { cell_id, live }` при изменениях; лог `stream: события пошли (…), events=N
+  phase=…` один раз за прогон. Если файла нет — тихий no-op, старый fallback UI.
+- **UI** (`app.rs`, `render_live_run`): под лентой выбранной ячейки, пока идёт её прогон —
+  карточка статуса: спиннер primary 12 px (не крутится при reduced-motion/свёрнутом окне) +
+  «думает…» / «инструмент: read» (+args) / «пишет…» / «готово», `LLM: N`, `TTFT 0.84 с`,
+  usage `↑ 17 · ↓ 45 · кэш 94%`, `секунды`, и живой текст дельт (если поток их даёт) или «ждём
+  первый токен…». Только токены палитры v2 (0 hex в app.rs); repaint 33 мс только пока live
+  виден и не reduced; после `Finished` live-состояние очищается (финальный ответ — в ленте).
+- **Метрики комнаты (task-26/25)**: строка `kind=room` в `data\metrics.jsonl` теперь строится из
+  `room::journal_usage(root)` — canonical usage/ttft_ms/gen_ms/wall_ms/context_window из журнала
+  (task-25), fallback — elapsed; тест `journal_usage_reads_last_canonical_metrics` (формат
+  `usage {"step":N,"metrics":{…}}`; `ttft_ms` будет числом после стриминга task-37). В панели
+  «Расход» для комнаты токены/кэш/ctx больше не «—» (кроме окна, если в журнале null).
+- **Проверка**: 55/55 тестов (+4 stream, +1 worker-монитор без комнаты, +1 journal_usage);
+  `cargo test --release` (тест-бинарь из обычного каталога) — 55/55. Реальный поток от моста/комнаты
+  ещё не включён (herness-dev task-37); `/ask` для проверки не запускался (D-55/D-63).

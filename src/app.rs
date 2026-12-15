@@ -17,6 +17,7 @@ use herness_ui::attach;
 use herness_ui::board::{Board, BoardTask, TaskResult};
 use herness_ui::bridge;
 use herness_ui::live;
+use herness_ui::stream;
 use herness_ui::metrics;
 use herness_ui::cells::{self, Cell, CellStatus, ChatRow, GoalState, GoalStep, Store};
 use herness_ui::schedule::{self, Repeat, ScheduleItem};
@@ -122,6 +123,8 @@ pub struct HerenessApp {
     auto_ask_lock: Option<live::AutoAskLock>,
     running_cell: Option<String>,
     running_session: Option<String>,
+    /// Живое состояние прогона (task-37: stream.jsonl → фазы/TTFT/usage/дельты).
+    live_run: Option<stream::LiveRun>,
     action_error: Option<String>,
     last_bridge_check: Instant,
     last_tick: Instant,
@@ -269,6 +272,7 @@ impl HerenessApp {
             auto_ask_lock: None,
             running_cell: None,
             running_session: None,
+            live_run: None,
             action_error: None,
             last_bridge_check: Instant::now(),
             last_tick: Instant::now(),
@@ -556,6 +560,7 @@ impl HerenessApp {
         self.running_cell = Some(job.cell_id.clone());
         self.running_session = Some(job.session_id.clone());
         self.running_auto = job.auto;
+        self.live_run = None;
         if let Some(cell) = self.cells.iter_mut().find(|c| c.id == job.cell_id) {
             cell.running = true;
             cell.last_error = None;
@@ -1084,6 +1089,11 @@ impl HerenessApp {
                         ));
                     }
                 }
+                WorkerEvent::Live { cell_id, live } => {
+                    if self.running_cell.as_deref() == Some(cell_id.as_str()) {
+                        self.live_run = Some(live);
+                    }
+                }
                 WorkerEvent::Finished {
                     cell_id,
                     session_id,
@@ -1092,6 +1102,7 @@ impl HerenessApp {
                     chat_path,
                     result,
                 } => {
+                    self.live_run = None;
                     if let Some(lock) = self.auto_ask_lock.take() {
                         lock.release();
                         herness_ui::log_line("auto-ask: lock отпущен (прогон завершён)");
@@ -1281,7 +1292,11 @@ impl HerenessApp {
             || self.room.as_ref().map(|r| !r.ok).unwrap_or(true)
             || !self.bridge_ok;
         let board_animating = self.board_animating(ctx);
-        ctx.request_repaint_after(if board_animating {
+        let live_animating = self.running_cell.is_some()
+            && self.live_run.is_some()
+            && !self.reduce_motion
+            && !ctx.input(|i| i.viewport().minimized.unwrap_or(false));
+        ctx.request_repaint_after(if board_animating || live_animating {
             Duration::from_millis(33)
         } else if busy {
             Duration::from_millis(200)
@@ -3225,6 +3240,12 @@ impl HerenessApp {
             .auto_shrink([false, false])
             .show(ui, |ui| render_chat_feed(ui, cells_ref, selected, md_cache))
             .inner;
+        let running_here = self.running_cell.as_deref() == Some(self.cell_id().as_str());
+        if running_here {
+            if let Some(live) = self.live_run.clone() {
+                render_live_run(ui, &live, self.reduce_motion);
+            }
+        }
         if let Some(index) = switch_request {
             self.select_cell(index);
         }
@@ -3370,6 +3391,99 @@ impl HerenessApp {
             self.send_selected();
         }
     }
+}
+
+/// Живой статус прогона (task-37, D-59): «думает… / инструмент: X / пишет…» + TTFT/LLM/usage
+/// + живой текст из дельт. Только токены палитры v2 (0 hex); спиннер primary #F9FAFB.
+fn render_live_run(ui: &mut egui::Ui, live: &stream::LiveRun, reduce_motion: bool) {
+    ui.add_space(6.0);
+    Frame::new()
+        .fill(PANEL)
+        .stroke(Stroke::new(1.0, LINE))
+        .corner_radius(CornerRadius::same(10))
+        .inner_margin(Margin::symmetric(10, 8))
+        .show(ui, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                let minimized = ui.ctx().input(|i| i.viewport().minimized.unwrap_or(false));
+                let angle = if reduce_motion || minimized {
+                    0.0
+                } else {
+                    live::spinner_angle((ui.ctx().input(|i| i.time) * 1000.0) as u64)
+                };
+                paint_spinner(ui, angle, live::SPINNER_SIZE, TEXT);
+                let (label, color) = match live.phase {
+                    stream::Phase::Thinking => ("думает…".to_string(), TEXT),
+                    stream::Phase::Tool => (
+                        match &live.tool {
+                            Some(tool) => format!("инструмент: {tool}"),
+                            None => "инструмент".to_string(),
+                        },
+                        theme::VIOLET,
+                    ),
+                    stream::Phase::Writing => ("пишет…".to_string(), TEXT),
+                    stream::Phase::Done => ("готово".to_string(), OK),
+                    stream::Phase::Waiting | stream::Phase::Unknown => {
+                        ("выполняется…".to_string(), DIM)
+                    }
+                };
+                ui.label(RichText::new(label).color(color).size(12.0).strong());
+                if live.phase == stream::Phase::Tool {
+                    if let Some(args) = &live.tool_args {
+                        ui.label(
+                            RichText::new(args)
+                                .color(DIM)
+                                .monospace()
+                                .size(10.5),
+                        );
+                    }
+                }
+                if live.llm_calls > 0 {
+                    ui.label(
+                        RichText::new(format!("LLM: {}", live.llm_calls))
+                            .color(DIM)
+                            .size(10.5),
+                    );
+                }
+                if let Some(ms) = live.ttft_ms {
+                    ui.label(
+                        RichText::new(format!("TTFT {:.2} с", ms as f64 / 1000.0))
+                            .color(DIM)
+                            .monospace()
+                            .size(10.5),
+                    );
+                }
+                if let Some(u) = &live.usage {
+                    let cache = u.cache_hit_rate().map(|r| r * 100.0);
+                    ui.label(
+                        RichText::new(format!(
+                            "↑ {} · ↓ {} · кэш {}",
+                            metrics::fmt_tokens(u.input_tokens),
+                            metrics::fmt_tokens(u.output_tokens),
+                            metrics::fmt_pct(cache)
+                        ))
+                        .color(DIM)
+                        .monospace()
+                        .size(10.5),
+                    );
+                }
+                if let Some(secs) = live.seconds {
+                    ui.label(RichText::new(format!("{secs:.1} с")).color(DIM).size(10.5));
+                }
+            });
+            if !live.text.trim().is_empty() {
+                ui.add_space(4.0);
+                ui.add(
+                    Label::new(RichText::new(&live.text).color(TEXT).size(13.5)).wrap(),
+                );
+            } else if live.phase == stream::Phase::Thinking {
+                ui.label(
+                    RichText::new("ждём первый токен…")
+                        .color(DIM)
+                        .size(10.5),
+                );
+            }
+        });
+    ui.add_space(6.0);
 }
 
 fn render_chat_feed(

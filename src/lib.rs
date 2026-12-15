@@ -17,6 +17,7 @@ pub mod live;
 pub mod metrics;
 pub mod room;
 pub mod schedule;
+pub mod stream;
 pub mod theme;
 pub mod worker;
 

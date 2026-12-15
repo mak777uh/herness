@@ -12,6 +12,7 @@ use serde_json::json;
 use serde::{Deserialize, Serialize};
 
 use crate::cells::ChatRow;
+use crate::metrics::TokenUsage;
 
 pub const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 pub const KERNEL: &str = "vmlinuz-own-hardened2";
@@ -364,6 +365,91 @@ pub fn journal_answer(root: &Path) -> Option<String> {
     }
 }
 
+/// Canonical-метрики последнего LLM-вызова комнаты из журнала (task-25; формат
+/// `usage {"step":N,"spent":…,"metrics":{ttft_ms,gen_ms,wall_ms,model,context_window,
+/// allowance,cache_hit_rate,context_used_*,usage:{input_tokens,output_tokens,…}}}`).
+/// Используется для строки metrics комнаты и (после task-37) TTFT/usage в UI.
+#[derive(Clone, Debug, Default)]
+pub struct RoomUsage {
+    pub model: Option<String>,
+    pub usage: Option<TokenUsage>,
+    pub ttft_ms: Option<u64>,
+    pub gen_ms: Option<u64>,
+    pub wall_ms: Option<u64>,
+    pub context_window: Option<u64>,
+    pub allowance: Option<f64>,
+    pub cache_hit_rate: Option<f32>,
+    pub context_used_tokens: Option<u64>,
+    pub context_used_pct: Option<f32>,
+}
+
+fn u64_field(v: &serde_json::Value, key: &str) -> Option<u64> {
+    v.get(key).and_then(|x| {
+        x.as_u64()
+            .or_else(|| x.as_f64().map(|f| f.max(0.0) as u64))
+    })
+}
+
+fn f64_field(v: &serde_json::Value, key: &str) -> Option<f64> {
+    v.get(key).and_then(|x| x.as_f64())
+}
+
+/// Последний `usage {…}` из journal.bin (ищем с конца; JSON с балансом скобок и строками).
+pub fn journal_usage(root: &Path) -> Option<RoomUsage> {
+    let path = root.join("runs").join("accept").join("journal.bin");
+    let bytes = fs::read(path).ok()?;
+    let text = String::from_utf8_lossy(&bytes);
+    let idx = text.rfind("usage {")?;
+    let rest = &text[idx + "usage ".len()..];
+    // Найти конец JSON по балансу фигурных скобок (с учётом строк/экранирования).
+    let mut depth = 0i32;
+    let mut in_string = false;
+    let mut escaped = false;
+    let mut end: Option<usize> = None;
+    for (i, ch) in rest.char_indices() {
+        if in_string {
+            if escaped {
+                escaped = false;
+            } else if ch == '\\' {
+                escaped = true;
+            } else if ch == '"' {
+                in_string = false;
+            }
+            continue;
+        }
+        match ch {
+            '"' => in_string = true,
+            '{' => depth += 1,
+            '}' => {
+                depth -= 1;
+                if depth == 0 {
+                    end = Some(i + ch.len_utf8());
+                    break;
+                }
+            }
+            _ => {}
+        }
+    }
+    let end = end?;
+    let value: serde_json::Value = serde_json::from_str(&rest[..end]).ok()?;
+    let metrics = value.get("metrics").unwrap_or(&value);
+    Some(RoomUsage {
+        model: metrics
+            .get("model")
+            .and_then(|m| m.as_str())
+            .map(|s| s.to_string()),
+        usage: crate::stream::usage_from_json(metrics),
+        ttft_ms: u64_field(metrics, "ttft_ms"),
+        gen_ms: u64_field(metrics, "gen_ms"),
+        wall_ms: u64_field(metrics, "wall_ms"),
+        context_window: u64_field(metrics, "context_window"),
+        allowance: f64_field(metrics, "allowance"),
+        cache_hit_rate: f64_field(metrics, "cache_hit_rate").map(|v| v as f32),
+        context_used_tokens: u64_field(metrics, "context_used_tokens"),
+        context_used_pct: f64_field(metrics, "context_used_pct").map(|v| v as f32),
+    })
+}
+
 #[derive(Clone, Debug)]
 pub struct RunOutcome {
     pub row: ChatRow,
@@ -571,6 +657,36 @@ mod tests {
         assert_eq!(journal_answer(&dir).as_deref(), Some("35 — NC-019"));
         fs::write(runs.join("journal.bin"), "run/start без конца".as_bytes()).unwrap();
         assert_eq!(journal_answer(&dir), None);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn journal_usage_reads_last_canonical_metrics() {
+        let dir = std::env::temp_dir().join(format!("herness-ui-test-usage-{}", rand_hex(6)));
+        let runs = dir.join("runs").join("accept");
+        fs::create_dir_all(&runs).unwrap();
+        let older = r#"usage {"step":1,"spent":0.0,"metrics":{"ttft_ms":null,"context_window":null,"wall_ms":900,"usage":{"input_tokens":10,"output_tokens":5,"cache_read_tokens":0,"cache_write_tokens":null,"reasoning_tokens":2,"estimated":false}}}"#;
+        let last = r#"usage {"step":4,"spent":0.0,"metrics":{"allowance":null,"cache_hit_rate":0.10569777339696884,"context_used_pct":null,"context_used_tokens":2422,"context_window":null,"gen_ms":null,"model":"deepseek-v4.1-flash","ttft_ms":null,"wall_ms":3576,"usage":{"billed_input":2422,"cache_hit_rate":0.10569777339696884,"cache_read_tokens":256,"cache_write_tokens":null,"estimated":false,"input_tokens":2166,"output_tokens":226,"reasoning_tokens":209,"total_tokens":2652}}}"#;
+        let mut bytes = Vec::new();
+        bytes.extend_from_slice(b"run/start \xd0\xb7\xd0\xb0\xd0\xb4\xd0\xb0\xd1\x87\xd0\xb0\x00\x06");
+        bytes.extend_from_slice(older.as_bytes());
+        bytes.extend_from_slice(b"\x00\x06");
+        bytes.extend_from_slice(last.as_bytes());
+        bytes.extend_from_slice(b"\x00\x06run/end 44\x00");
+        fs::write(runs.join("journal.bin"), bytes).unwrap();
+        let u = journal_usage(&dir).expect("usage из журнала");
+        assert_eq!(u.model.as_deref(), Some("deepseek-v4.1-flash"));
+        assert_eq!(u.ttft_ms, None, "task-25: ttft пока null; после task-37 будет число");
+        assert_eq!(u.wall_ms, Some(3576));
+        assert_eq!(u.context_used_tokens, Some(2422));
+        let usage = u.usage.expect("canonical usage");
+        assert_eq!(usage.input_tokens, 2166);
+        assert_eq!(usage.output_tokens, 226);
+        assert_eq!(usage.cache_read_tokens, Some(256));
+        assert_eq!(usage.reasoning_tokens, Some(209));
+        assert_eq!(usage.billed_input(), 2422);
+        assert_eq!(usage.total(), 2652);
+        assert!((u.cache_hit_rate.unwrap() - 0.10569777).abs() < 1e-4);
         let _ = fs::remove_dir_all(&dir);
     }
 
