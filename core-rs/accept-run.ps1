@@ -42,6 +42,7 @@ New-Item -ItemType Directory -Force -Path $runs | Out-Null
 # make_initramfs и LLM. UI (09ba019) показывает «думает…» по run_start/phase.
 $acceptStarted = Get-Date
 $streamScript = Join-Path $root "bin\stream_base.py"
+$telemetryScript = Join-Path $root "bin\telemetry.py"
 $streamId = [IO.Path]::GetFileNameWithoutExtension($Criteria)
 $journalPath = Join-Path $runs "journal.bin"
 $firstFeedbackMs = -1
@@ -152,8 +153,11 @@ if ($Net) {
 if ($Mode -eq "loop-bridge" -and $Net -and -not $env:HS_COLD -and -not $HostRun -and -not $HostSession -and -not $env:HS_HOST_RUN -and -not $env:HS_HOST_SESSION -and -not $NetRestrict -and (Test-Path $criteriaPath)) {
     $criteriaAbs = (Resolve-Path -LiteralPath $criteriaPath).Path
     Remove-Item $journalPath -Force -ErrorAction SilentlyContinue
+    $warmSw = [System.Diagnostics.Stopwatch]::StartNew()
     $warmOut = & python (Join-Path $root "bin\warm_room.py") --ask --criteria $criteriaAbs --out $journalPath --seconds $TimeoutSec 2>&1
     $warmCode = $LASTEXITCODE
+    $warmSw.Stop()
+    $warmAskMs = [int]$warmSw.ElapsedMilliseconds
     foreach ($line in $warmOut) {
         $text = "$line".Trim()
         if ($text -match '^warm:') { Write-Host $text }
@@ -172,10 +176,14 @@ if ($Mode -eq "loop-bridge" -and $Net -and -not $env:HS_COLD -and -not $HostRun 
         $elapsed = [math]::Round(((Get-Date) - $acceptStarted).TotalSeconds, 1)
         & python $streamScript events --journal $journalPath | Out-Null
         & python $streamScript done --verdict $verdict --seconds $elapsed --journal $journalPath --first-feedback-ms $firstFeedbackMs | Out-Null
+        $wallMs = [int]((Get-Date) - $acceptStarted).TotalMilliseconds
+        & python $telemetryScript --root $root --run $streamId --cell "herness" --status $verdict --verdict $verdict --wall-ms $wallMs --warm-ask-ms $warmAskMs --first-feedback-ms $firstFeedbackMs | Out-Null
         exit $acceptCode
     } elseif ($warmCode -eq 11) {
         & python (Join-Path $root "bin\user_message.py") --verdict "UNKNOWN" --criteria $criteriaAbs | Out-Null
         & python $streamScript done --verdict "UNKNOWN" --seconds ([math]::Round(((Get-Date) - $acceptStarted).TotalSeconds, 1)) --first-feedback-ms $firstFeedbackMs | Out-Null
+        $wallMs = [int]((Get-Date) - $acceptStarted).TotalMilliseconds
+        & python $telemetryScript --root $root --run $streamId --cell "herness" --status "UNKNOWN" --verdict "UNKNOWN" --wall-ms $wallMs --warm-ask-ms $warmAskMs --first-feedback-ms $firstFeedbackMs | Out-Null
         Write-Host "итог: UNKNOWN (тёплая комната: задача отправлена, ответа нет — ретрай запрещён)" -ForegroundColor Yellow
         exit 6
     }
@@ -292,6 +300,8 @@ if ($Mode -eq "loop-bridge") {
     $elapsed = [math]::Round(((Get-Date) - $acceptStarted).TotalSeconds, 1)
     & python $streamScript events --journal $journal | Out-Null
 & python $streamScript done --verdict $verdict --seconds $elapsed --journal $journal --first-feedback-ms $firstFeedbackMs | Out-Null
+$wallMs = [int]((Get-Date) - $acceptStarted).TotalMilliseconds
+& python $telemetryScript --root $root --run $streamId --cell "herness" --status $verdict --verdict $verdict --wall-ms $wallMs --first-feedback-ms $firstFeedbackMs | Out-Null
 }
 exit $acceptCode
 

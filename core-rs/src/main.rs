@@ -747,7 +747,7 @@ fn warm_payload(
     }
     let mut link = hs_core::model::HttpBridge::new(&bridge_host(), 8790, token, model);
     link.system = if chat { chat_system() } else { system_for(&granted) };
-    std::env::set_var("HS_CHAT", if chat { "1" } else { "0" }); std::env::set_var("HS_DIRECT_PLAIN", "1");
+    std::env::set_var("HS_CHAT", if chat { "1" } else { "0" }); std::env::set_var("HS_DIRECT_PLAIN", "1"); if let Some(e) = request.get("reasoning_effort").and_then(|v| v.as_str()) { if matches!(e, "low" | "medium" | "high") { std::env::set_var("HS_REASONING_EFFORT", e); } } else { std::env::remove_var("HS_REASONING_EFFORT"); }
     match hs_core::loopmod::run_task_with_budget(journal_path, &full_task, &mut link, budget, granted)
     {
         Ok(outcome) => {

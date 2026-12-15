@@ -374,6 +374,9 @@ pub struct HttpBridge {
     /// Что сказать модели про формат ответа. Без этого она отвечает прозой, а цикл ждёт шаг.
     pub system: String,
     pub usage: Option<Usage>,
+    /// reasoning_effort провайдера (low/medium/high), если задан в HS_REASONING_EFFORT.
+    /// Не передаётся — поле не добавляется в тело запроса (никакого ложного чипа).
+    pub reasoning_effort: Option<String>,
     /// wall_ms последнего успешного вызова (запрос→ответ через мост; без стрима).
     pub wall_ms: Option<u64>,
     /// BUG-016/D-54: был транспортный повтор — расход потерянного вызова неизвестен,
@@ -402,6 +405,10 @@ fn connect_bridge(host: &str, port: u16) -> Result<TcpStream, String> {
 
 impl HttpBridge {
     pub fn new(host: &str, port: u16, token: &str, model: &str) -> Self {
+        let reasoning_effort = std::env::var("HS_REASONING_EFFORT")
+            .ok()
+            .map(|value| value.trim().to_ascii_lowercase())
+            .filter(|value| matches!(value.as_str(), "low" | "medium" | "high"));
         HttpBridge {
             host: host.to_string(),
             port,
@@ -410,6 +417,7 @@ impl HttpBridge {
             path: "/v1/chat/completions".to_string(),
             timeout: DEFAULT_RESPONSE_TIMEOUT,
             system: DEFAULT_SYSTEM.to_string(),
+            reasoning_effort,
             usage: None,
             wall_ms: None,
             retried: false,
@@ -428,6 +436,10 @@ impl HttpBridge {
             // system/messages + ключ между вызовами → шанс попадания в кэш провайдера.
             "prompt_cache_key": prompt_cache_key(),
         });
+        let mut payload = payload;
+        if let Some(effort) = &self.reasoning_effort {
+            payload["reasoning_effort"] = serde_json::Value::String(effort.clone());
+        }
         serde_json::to_string(&payload).unwrap_or_else(|_| "{}".to_string())
     }
 

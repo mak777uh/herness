@@ -257,6 +257,38 @@ def recover_pending_intake() -> list[str]:
     return added
 
 
+STALE_PENDING_SEC = 300  # D-96/task-82: pending старше 5 мин без активного воркера — stale
+
+
+def _pending_is_active() -> bool:
+    """Есть ли свежий intake/незавершённый stream (тогда старый pending ещё может быть в работе)."""
+    now = time.time()
+    if INTAKE.is_dir():
+        for path in INTAKE.glob("T-*.json"):
+            try:
+                if now - path.stat().st_mtime < STALE_PENDING_SEC:
+                    return True
+            except OSError:
+                continue
+    stream = ROOT / "runs" / "accept" / "stream.jsonl"
+    if stream.exists():
+        try:
+            if now - stream.stat().st_mtime < 120:
+                lines = stream.read_text(encoding="utf-8", errors="replace").splitlines()
+                last = None
+                for line in lines:
+                    if line.strip():
+                        try:
+                            last = json.loads(line)
+                        except ValueError:
+                            pass
+                if last and last.get("type") != "done":
+                    return True
+        except OSError:
+            pass
+    return False
+
+
 def read_history(limit: int = 50) -> list[dict]:
     # D-91: pending intake поднимается в history и при /history (после рестарта/сбоя).
     try:
@@ -266,11 +298,30 @@ def read_history(limit: int = 50) -> list[dict]:
     if not HISTORY.exists():
         return []
     rows = []
+    active = _pending_is_active()
     for line in HISTORY.read_text(encoding="utf-8").splitlines()[-limit:]:
         try:
-            rows.append(json.loads(line))
+            row = json.loads(line)
         except json.JSONDecodeError:
             continue
+        if isinstance(row, dict) and row.get("pending") is True and not active:
+            at = row.get("at") or row.get("asked_at") or ""
+            age = None
+            try:
+                parsed = datetime.fromisoformat(str(at).replace("Z", "+00:00"))
+                if parsed.tzinfo is None:
+                    parsed = parsed.astimezone()
+                age = (datetime.now().astimezone() - parsed).total_seconds()
+            except (ValueError, TypeError):
+                age = None
+            row = dict(row)
+            row["stale"] = bool(age is not None and age > STALE_PENDING_SEC)
+            if row["stale"]:
+                row["state"] = "stale"
+                row["stale_age_s"] = int(age)
+            else:
+                row["state"] = "pending"
+        rows.append(row)
     return rows
 
 
@@ -475,8 +526,11 @@ def actions_from_journal(journal: Path) -> list[dict]:
     return result
 
 
-def run_task(task: str, timeout: int = 420) -> dict:
+def run_task(task: str, timeout: int = 420, enqueued_at: float | None = None,
+             reasoning_effort: str = "") -> dict:
     """Задача в очередь, прогон в комнате, ответ обратно."""
+    if enqueued_at is None:
+        enqueued_at = time.time()
     INTAKE.mkdir(parents=True, exist_ok=True)
     DONE.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%dT%H%M%S")
@@ -501,11 +555,16 @@ def run_task(task: str, timeout: int = 420) -> dict:
     upsert_history(make_pending_row(name, task, asked_at))
 
     started = time.time()
+    child_env = os.environ.copy()
+    child_env["HERNESS_ENQUEUED_AT"] = str(enqueued_at)
+    if reasoning_effort:
+        child_env["HS_REASONING_EFFORT"] = reasoning_effort
     proc = subprocess.run(
         ["pwsh", "-NoProfile", "-File", str(ROOT / "core-rs" / "accept-run.ps1"),
          "-Mode", "loop-bridge", "-Kernel", "vmlinuz-own-hardened2", "-Net",
          "-TimeoutSec", str(timeout), "-Criteria", str(path.relative_to(ROOT)), "-Task", task],
         capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=str(ROOT),
+        env=child_env,
     )
     verdict = "UNKNOWN"
     answer = ""
@@ -602,7 +661,16 @@ class Handler(BaseHTTPRequestHandler):
             self._send(400, json.dumps({"error": "пустая задача"}).encode("utf-8"),
                        "application/json; charset=utf-8")
             return
-        row = run_task(task)
+        try:
+            parsed = json.loads(raw)
+            effort = str((parsed or {}).get("reasoning_effort") or "").strip().lower()
+        except (ValueError, AttributeError):
+            effort = ""
+        if effort not in ("low", "medium", "high"):
+            effort = ""
+        import time as _time  # noqa: PLC0415
+        enqueued = _time.time()
+        row = run_task(task, enqueued_at=enqueued, reasoning_effort=effort)
         self._send(200, json.dumps(row, ensure_ascii=False).encode("utf-8"),
                    "application/json; charset=utf-8")
 

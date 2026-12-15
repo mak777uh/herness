@@ -302,6 +302,7 @@ class WarmRoom:
             "kind": "ask", "id": ident, "task": request.get("task", ""),
             "chat": bool(request.get("chat")), "tools": request.get("tools", []),
             "scope": request.get("scope", ""), "budget": request.get("budget", {}),
+            "reasoning_effort": request.get("reasoning_effort", ""),
         }
         try:
             with socket.create_connection(("127.0.0.1", self.ctrl_port), timeout=5) as conn:
@@ -470,6 +471,8 @@ def client_ask(criteria_path: Path, out_path: Path, seconds: float) -> int:
         "cmd": "ask", "id": f"c{os.getpid()}-{int(time.time()*1000)}",
         "task": task, "chat": bool(criteria.get("chat")), "tools": tools,
         "scope": criteria.get("scope", ""), "budget": budget,
+        "reasoning_effort": str(criteria.get("reasoning_effort")
+                                 or os.environ.get("HS_REASONING_EFFORT") or ""),
         "timeout_sec": float(seconds or 420) + 30.0,
     }
     ping = ensure_daemon()
