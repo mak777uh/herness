@@ -3,6 +3,10 @@
 //! Спиннер: кольцо 12 px, дуга primary #F9FAFB (НЕ синяя), ~1.1 с/оборот, только
 //! active + visible + не reduced-motion; completed — зелёная галочка #4ED17E + «Готово».
 
+use std::fs;
+use std::io::Write;
+use std::path::{Path, PathBuf};
+
 /// Период оборота спиннера, мс (D-57: ~1.1 с).
 pub const SPINNER_MS: u64 = 1100;
 /// Внешний диаметр спиннера, логические px (D-57: 10–12 px).
@@ -112,6 +116,136 @@ impl AutoAsk {
     }
 }
 
+/// Single-flight lock для `HERNESS_UI_AUTO_ASK`/UI-smoke (D-42/D-55/D-63): защита от гонки
+/// двух экземпляров GUI. Lockfile создаётся атомарно (`create_new`) в `<root>\intake\` (если
+/// есть intake) или в `data\auto-ask.lock`; содержит pid/время (без секретов). Второй экземпляр
+/// с AUTO_ASK видит живой pid → НЕ отправляет (лог/ошибка). Живой владелец удаляет файл при
+/// `ask finish`; мёртвый pid или старый (>60 с) битый файл считаются stale и снимаются.
+#[derive(Clone, Debug)]
+pub struct AutoAskLock {
+    path: PathBuf,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum LockError {
+    Busy(Option<u32>),
+    Io(String),
+}
+
+impl AutoAskLock {
+    /// Где держать lock: общий для комнаты `<root>\intake\.auto-ask.lock`, иначе data-dir.
+    pub fn path_for(root: &Path, data_dir: &Path) -> PathBuf {
+        let intake = root.join("intake");
+        if intake.is_dir() {
+            intake.join(".auto-ask.lock")
+        } else {
+            data_dir.join("auto-ask.lock")
+        }
+    }
+
+    /// Атомарно взять lock. Err(Busy(pid)) — другой живой экземпляр держит прогон.
+    pub fn acquire(path: &Path) -> Result<AutoAskLock, LockError> {
+        if let Some(parent) = path.parent() {
+            let _ = fs::create_dir_all(parent);
+        }
+        let body = serde_json::json!({
+            "pid": std::process::id(),
+            "at": crate::cells::now_local(),
+            "kind": "auto-ask",
+        })
+        .to_string();
+        for attempt in 0..2 {
+            match fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(path)
+            {
+                Ok(mut file) => {
+                    let _ = file.write_all(body.as_bytes());
+                    let _ = file.sync_all();
+                    return Ok(AutoAskLock {
+                        path: path.to_path_buf(),
+                    });
+                }
+                Err(err) if err.kind() == std::io::ErrorKind::AlreadyExists => {
+                    let stale = lock_is_stale(path);
+                    if stale && attempt == 0 {
+                        let _ = fs::remove_file(path);
+                        continue;
+                    }
+                    return Err(LockError::Busy(lock_pid(path)));
+                }
+                Err(err) => return Err(LockError::Io(err.to_string())),
+            }
+        }
+        Err(LockError::Busy(lock_pid(path)))
+    }
+
+    pub fn path(&self) -> &Path {
+        &self.path
+    }
+
+    /// Отпустить lock (удалить файл). Идемпотентно; ошибки игнорируются.
+    pub fn release(self) {
+        let _ = fs::remove_file(&self.path);
+    }
+}
+
+/// pid из lock-файла (None — файл битый/пустой/без pid).
+pub fn lock_pid(path: &Path) -> Option<u32> {
+    let text = fs::read_to_string(path).ok()?;
+    let value: serde_json::Value = serde_json::from_str(&text).ok()?;
+    value
+        .get("pid")
+        .and_then(|v| v.as_u64())
+        .map(|p| p as u32)
+}
+
+/// Stale: pid мёртв; либо файл битый и старше 60 с. Живой pid — не stale.
+pub fn lock_is_stale(path: &Path) -> bool {
+    match lock_pid(path) {
+        Some(pid) => !pid_alive(pid),
+        None => {
+            let age = fs::metadata(path)
+                .ok()
+                .and_then(|m| m.modified().ok())
+                .and_then(|t| t.elapsed().ok());
+            age.map(|a| a.as_secs() > 60).unwrap_or(true)
+        }
+    }
+}
+
+/// Жив ли процесс (Windows: OpenProcess + GetExitCodeProcess == STILL_ACTIVE).
+#[cfg(target_os = "windows")]
+fn pid_alive(pid: u32) -> bool {
+    if pid == 0 {
+        return false;
+    }
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn OpenProcess(access: u32, inherit: i32, pid: u32) -> *mut core::ffi::c_void;
+        fn CloseHandle(handle: *mut core::ffi::c_void) -> i32;
+        fn GetExitCodeProcess(handle: *mut core::ffi::c_void, code: *mut u32) -> i32;
+    }
+    const PROCESS_QUERY_LIMITED_INFORMATION: u32 = 0x1000;
+    const STILL_ACTIVE: u32 = 259;
+    let handle = unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid) };
+    if handle.is_null() {
+        return false;
+    }
+    let mut code: u32 = 0;
+    let ok = unsafe { GetExitCodeProcess(handle, &mut code) };
+    unsafe {
+        CloseHandle(handle);
+    }
+    ok != 0 && code == STILL_ACTIVE
+}
+
+#[cfg(not(target_os = "windows"))]
+fn pid_alive(_pid: u32) -> bool {
+    false
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -200,5 +334,46 @@ mod tests {
         cancelled.cancel();
         assert!(!cancelled.pending());
         assert_eq!(cancelled.take_once(), None);
+    }
+
+    #[test]
+    fn auto_ask_lock_is_single_flight_and_recovers_stale() {
+        let dir = std::env::temp_dir().join(format!(
+            "herness-autoask-lock-test-{}-{}",
+            std::process::id(),
+            chrono::Local::now().timestamp_millis()
+        ));
+        let _ = fs::remove_dir_all(&dir);
+        let root = dir.join("root");
+        fs::create_dir_all(root.join("intake")).unwrap();
+        let path = AutoAskLock::path_for(&root, &dir);
+        assert_eq!(path, root.join("intake").join(".auto-ask.lock"));
+        let lock = AutoAskLock::acquire(&path).expect("первый экземпляр берёт lock");
+        assert_eq!(lock_pid(&path), Some(std::process::id()));
+        let second = AutoAskLock::acquire(&path);
+        match second {
+            Err(LockError::Busy(Some(pid))) => assert_eq!(pid, std::process::id()),
+            other => panic!("второй экземпляр должен получить Busy(живой pid), а не {other:?}"),
+        }
+        lock.release();
+        assert!(!path.exists(), "release удаляет lock");
+        // мёртвый pid → stale, lock перехватывается
+        fs::write(&path, r#"{"pid": 4294967290, "kind": "auto-ask"}"#).unwrap();
+        let lock2 = AutoAskLock::acquire(&path).expect("мёртвый pid = stale, можно взять");
+        assert_eq!(lock_pid(&path), Some(std::process::id()));
+        lock2.release();
+        // битый свежий файл → Busy(None), не перехватываем (гонка на создание)
+        fs::write(&path, "not-json").unwrap();
+        match AutoAskLock::acquire(&path) {
+            Err(LockError::Busy(None)) => {}
+            other => panic!("битый свежий lock должен быть Busy(None), а не {other:?}"),
+        }
+        let _ = fs::remove_file(&path);
+        // без intake → lock в data-dir
+        let root2 = dir.join("root2");
+        fs::create_dir_all(&root2).unwrap();
+        let p2 = AutoAskLock::path_for(&root2, &dir);
+        assert_eq!(p2, dir.join("auto-ask.lock"));
+        let _ = fs::remove_dir_all(&dir);
     }
 }

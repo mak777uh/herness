@@ -118,6 +118,8 @@ pub struct HerenessApp {
     auto_ask: live::AutoAsk,
     auto_ask_at: Instant,
     auto_ask_wait_logged: bool,
+    /// Single-flight lock AUTO_ASK/UI-smoke (D-42/D-55/D-63), отпускается на ask finish.
+    auto_ask_lock: Option<live::AutoAskLock>,
     running_cell: Option<String>,
     running_session: Option<String>,
     action_error: Option<String>,
@@ -264,6 +266,7 @@ impl HerenessApp {
             auto_ask,
             auto_ask_at: Instant::now(),
             auto_ask_wait_logged: false,
+            auto_ask_lock: None,
             running_cell: None,
             running_session: None,
             action_error: None,
@@ -456,13 +459,43 @@ impl HerenessApp {
             }
             return;
         }
+        // Single-flight lock (D-42/D-55/D-63): второй экземпляр с AUTO_ASK не отправляет.
+        let lock_path = live::AutoAskLock::path_for(&self.root, &self.data_dir);
+        let lock = match live::AutoAskLock::acquire(&lock_path) {
+            Ok(lock) => lock,
+            Err(live::LockError::Busy(pid)) => {
+                herness_ui::log_line(&format!(
+                    "auto-ask: single-flight lock занят (pid={:?}, {}) — не отправляю",
+                    pid,
+                    lock_path.display()
+                ));
+                self.auto_ask.cancel();
+                self.action_error = Some(
+                    "auto-ask: уже идёт другой прогон (single-flight lock занят) — не отправлено"
+                        .to_string(),
+                );
+                return;
+            }
+            Err(live::LockError::Io(err)) => {
+                herness_ui::log_line(&format!("auto-ask: lock не взять: {err}"));
+                self.auto_ask.cancel();
+                self.action_error = Some(format!("auto-ask: lock: {err}"));
+                return;
+            }
+        };
         let Some(text) = self.auto_ask.take_once() else {
+            lock.release();
             return;
         };
+        herness_ui::log_line(&format!(
+            "auto-ask: single-flight lock получен ({})",
+            lock_path.display()
+        ));
         // main-ячейка: id=="main", иначе первая существующая; ничего не создаём.
         let idx = self.cells.iter().position(|c| c.id == "main").unwrap_or(0);
         if self.cells.get(idx).is_none() {
             herness_ui::log_line("auto-ask: нет ячеек — отменено");
+            lock.release();
             return;
         }
         self.selected = idx;
@@ -474,7 +507,14 @@ impl HerenessApp {
             "auto-ask: отправка 1 прогона в main-ячейку ({} симв.)",
             text.chars().count()
         ));
+        self.auto_ask_lock = Some(lock);
         self.send_selected();
+        if self.running_cell.is_none() {
+            if let Some(lock) = self.auto_ask_lock.take() {
+                lock.release();
+                herness_ui::log_line("auto-ask: отправка не удалась — lock отпущен");
+            }
+        }
     }
 
     /// Крутится ли хоть один спиннер прямо сейчас (task-38, D-57): только вкладка «Задачи»,
@@ -1052,6 +1092,10 @@ impl HerenessApp {
                     chat_path,
                     result,
                 } => {
+                    if let Some(lock) = self.auto_ask_lock.take() {
+                        lock.release();
+                        herness_ui::log_line("auto-ask: lock отпущен (прогон завершён)");
+                    }
                     if let Some(t0) = self.queued_at.take() {
                         herness_ui::log_line(&format!(
                             "gui: ask finish {} ms (cell={}) result={}",

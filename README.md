@@ -388,3 +388,19 @@ One-shot прогон на задачу (без многоходовой пам�
 - Проверка: `live::tests::auto_ask_off_by_default_and_once_per_launch` (пусто/пробелы выкл.,
   trim, один `take_once`, cancel); всего 47/47 тестов. Guard-путь (комната «не готова») —
   `auto-ask: включён…`, ожидание, отмена без отправки; отправка — только при ok.
+- **Single-flight lock (защита от гонки двух UI-smoke, D-42/D-55/D-63):** перед отправкой
+  экземпляр с `HERNESS_UI_AUTO_ASK` атомарно создаёт lockfile (`create_new`)
+  `<root>\intake\.auto-ask.lock` (если есть `intake\`, иначе `data\auto-ask.lock`) с
+  `{pid, at, kind:"auto-ask"}` (без секретов). Второй живой экземпляр видит lock → **не
+  отправляет**: `auto-ask: single-flight lock занят (pid=Some(N), <путь>) — не отправляю` +
+  ошибка в окне, `cancel()` (без ретраев/ожидания). Lock отпускается на `ask finish`
+  (`auto-ask: lock отпущен (прогон завершён)`) или при неудачной отправке; при завершении
+  процесса lock остаётся, но мёртвый pid (или битый файл старше 60 с) считается stale и
+  снимается при следующем `acquire`; свежий битый файл → Busy(None) (гонка создания).
+  Юнит-тест `live::tests::auto_ask_lock_is_single_flight_and_recovers_stale` (48/48 тестов).
+  Guard-проверка без `/ask`: lock занят живым pid (`guard-test`) → GUI `readiness fast 130 ms
+  cached=true`, лог `… lock занят (pid=Some(7572), C:\111\herness\intake\.auto-ask.lock) — не
+  отправляю`, `history.jsonl` 16→16, `ask queued` нет, lock снят после теста.
+  Ограничение: lock защищает живые GUI-экземпляры; если GUI убит, а orphan accept-run ещё
+  идёт, мёртвый pid снимается и новый экземпляр может стартовать (комната сама сериализует
+  прогон / см. E2E single-flight на уровне комнаты).
