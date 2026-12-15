@@ -1907,6 +1907,15 @@
    "updated": "2026-12-15",
    "note": "W03 successor R10 (E-0181): core-rs/src/loopmod.rs; carrier E-0180",
    "conclusion": "research/outputs/E-033-meters-CLOSURE.txt"
+  },
+  {
+   "id": "E-037",
+   "title": "TASK37-SPEED-R1 (D-56/D-59/D-64, task-37): тёплая комната + 1-call короткий путь + стриминг SSE + замеры E-009/E-008",
+   "hypothesis": "Тёплая комната (постоянный QEMU+hs-core без boot на ask) + 1 LLM-вызов для простого чата + стриминг SSE с TTFT/usage последнего чанка + стабильный prompt_cache_key дают простой чат 2–4 с, первый фидбек <0,5 с, cache hit ≥80–90%, без ослабления S13/стен/accept.",
+   "prereg": "lab/prereg/TASK37-SPEED-R1.json",
+   "status": "running",
+   "updated": "2026-12-15",
+   "note": "prereg запечатан ДО кода на baseline 4f3fc1b (CI 49536513222 success); closure — research/outputs/TASK37-SPEED-R1-CLOSURE.txt (план); фазы T37.1 short path → T37.2 warm room → T37.3 streaming → T37.4 E-009/E-008; 1 smoke max после согласования (D-55)."
   }
  ]
 }
