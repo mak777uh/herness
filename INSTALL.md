@@ -6,7 +6,13 @@
 Релиз UI содержит **клиент** (`herness-ui.exe`, `herness-cli.exe`, иконку, лицензии, этот файл).
 Он работает с **runtime herness** — отдельным каталогом-корнем (его можно получить из
 [herness releases](https://github.com/mak777uh/herness/releases) или клонировать репозиторий
-`herness` нужного тега и собрать runtime; полный бандл «клиент + runtime» готовится отдельно).
+`herness` нужного тега и собрать runtime).
+
+**Полный бандл (runtime + UI + установщик):** [herness v0.2.1](https://github.com/mak777uh/herness/releases/tag/v0.2.1) ·
+[herness daily](https://github.com/mak777uh/herness/releases/tag/daily) ·
+[install.ps1](https://github.com/mak777uh/herness/releases/download/v0.2.1/install.ps1)
+(в daily — `install.ps1` из daily-релиза). Установщик раскладывает runtime и клиент, проверяет
+зависимости; ключи в архив не входят и кладутся отдельно (см. ниже).
 
 ## Что нужно
 

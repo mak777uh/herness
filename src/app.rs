@@ -3468,7 +3468,7 @@ impl HerenessApp {
         let reduce_motion = self.reduce_motion;
         let cells_ref = &self.cells;
         let md_cache = &mut self.md_cache;
-        let (switch_request, retry_requested) = ScrollArea::vertical()
+        let (switch_request, retry_requested, retry_task) = ScrollArea::vertical()
             .id_salt(("chat-feed", cells_ref[selected].id.clone()))
             .stick_to_bottom(true)
             .auto_shrink([false, false])
@@ -3488,8 +3488,20 @@ impl HerenessApp {
         if let Some(index) = switch_request {
             self.select_cell(index);
         }
-        if retry_requested && self.running_cell.is_none() {
-            self.send_selected();
+        if running_here && self.running_cell.is_none() {
+            if let Some(task) = retry_task {
+                if let Some(cell) = self.cells.get_mut(selected) {
+                    cell.last_error = None;
+                    cell.input = task.clone();
+                }
+                herness_ui::log_line(&format!(
+                    "gui: retry из ленты — тот же intake ({} симв.)",
+                    task.chars().count()
+                ));
+                self.send_selected();
+            } else if retry_requested {
+                self.send_selected();
+            }
         }
         if let Some((action, sid)) = goal_action {
             match action {
@@ -3785,10 +3797,11 @@ fn render_chat_feed(
     live: Option<&stream::LiveRun>,
     elapsed_s: Option<f64>,
     reduce_motion: bool,
-) -> (Option<usize>, bool) {
+) -> (Option<usize>, bool, Option<String>) {
     let cell = &cells[selected];
     let mut switch_request: Option<usize> = None;
     let mut retry_requested = false;
+    let mut retry_task: Option<String> = None;
     let max_w = (ui.available_width() * 0.86).clamp(360.0, 820.0);
     let archive_count = cell.rows.iter().filter(|r| human::is_archive_row(r)).count();
     let visible_count = if show_archive {
@@ -3835,7 +3848,9 @@ fn render_chat_feed(
             continue;
         }
         user_bubble(ui, row, max_w);
-        assistant_bubble(ui, row, md_cache, max_w);
+        if assistant_bubble(ui, row, md_cache, max_w) {
+            retry_task = human::retry_text(row);
+        }
         ui.add_space(10.0);
     }
     if let Some(err) = &cell.last_error {
@@ -3941,7 +3956,7 @@ fn render_chat_feed(
         render_live_run(ui, live, reduce_motion, elapsed_s);
     }
     ui.add_space(14.0);
-    (switch_request, retry_requested)
+    (switch_request, retry_requested, retry_task)
 }
 
 fn status_color(status: CellStatus) -> Color32 {
@@ -4381,10 +4396,13 @@ fn assistant_bubble(
     row: &ChatRow,
     md_cache: &mut CommonMarkCache,
     max_w: f32,
-) {
+) -> bool {
     // D-68: в основном пузыре — только человеческий текст; verdict/raw/диагностика — в «Деталях».
     let human_text = human::human_answer(row);
     let archived = human::is_archive_row(row);
+    // BUG-014: у неуспешного/пустого/UNKNOWN ряда — «Повторить» (кроме архива).
+    let retry_available = !archived && human::retry_text(row).is_some();
+    let mut retry_clicked = false;
     Frame::new()
         .fill(PANEL)
         .stroke(Stroke::new(1.0, LINE))
@@ -4429,8 +4447,12 @@ fn assistant_bubble(
                             .wrap(),
                         );
                     });
+                if retry_available && small_btn(ui, "Повторить").clicked() {
+                    retry_clicked = true;
+                }
             });
         });
+    retry_clicked
 }
 
 fn setup_fonts(ctx: &egui::Context) {

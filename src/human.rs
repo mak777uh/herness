@@ -70,6 +70,27 @@ pub fn human_answer(row: &ChatRow) -> String {
     human_from_raw(&row.answer, &row.verdict)
 }
 
+/// BUG-014: текст для кнопки «Повторить» у неуспешного ряда (UNKNOWN/FAIL/пустой ответ/
+/// диагностика). Для успешного PASS без замечаний — None. Повтор отправляет тот же `task`
+/// в intake (как обычный Enter), не архивные записи (фильтр в UI).
+pub fn retry_text(row: &ChatRow) -> Option<String> {
+    let verdict = row.verdict.trim().to_ascii_uppercase();
+    let failed = verdict != "PASS" || row.diagnostic.is_some() || row.answer.trim().is_empty();
+    if !failed {
+        return None;
+    }
+    let task = if !row.task.trim().is_empty() {
+        row.task.trim()
+    } else {
+        row.display.as_deref().unwrap_or("").trim()
+    };
+    if task.is_empty() {
+        None
+    } else {
+        Some(task.to_string())
+    }
+}
+
 /// Срезать ведущие служебные маркеры (`DONE `, `DONE:`, `Ответ:`) у текста ответа.
 fn strip_markers(raw: &str) -> &str {
     let mut cleaned = raw.trim();
@@ -286,6 +307,36 @@ mod tests {
         assert!(details.contains("Не получилось (FAIL)"));
         assert!(details.contains("Сырой ответ: ждёт человека"));
         assert!(details.contains("Диагностика: accept-run"));
+
+        // BUG-014: «Повторить» — для FAIL/UNKNOWN/пустого/диагностики; для чистого PASS — нет.
+        let mut unknown = row("шалом", "", "UNKNOWN", "2026-12-15T17:46:24");
+        unknown.user_message = Some(
+            "Не получилось выполнить задачу — попробуй переформулировать или уточни детали."
+                .to_string(),
+        );
+        unknown.diagnostic = Some("accept-run не сообщил «итог:» (exit=Some(1))".to_string());
+        assert_eq!(retry_text(&unknown).as_deref(), Some("шалом"));
+        assert_eq!(
+            human_answer(&unknown),
+            "Не получилось выполнить задачу — попробуй переформулировать или уточни детали."
+        );
+        assert_eq!(
+            retry_text(&row("найди все", "ждёт человека", "FAIL", "2026-12-15T17:00:00")).as_deref(),
+            Some("найди все")
+        );
+        assert_eq!(
+            retry_text(&row("пусто", "", "PASS", "2026-12-15T17:00:00")).as_deref(),
+            Some("пусто"),
+            "пустой PASS с диагностикой/без ответа можно повторить"
+        );
+        assert_eq!(
+            retry_text(&row("44", "44 — NC-019", "PASS", "2026-12-15T17:00:00")),
+            None,
+            "чистый PASS не предлагает повтор"
+        );
+        let mut diag_pass = row("44", "44 — NC-019", "PASS", "2026-12-15T17:00:00");
+        diag_pass.diagnostic = Some("проверка с замечанием".to_string());
+        assert_eq!(retry_text(&diag_pass).as_deref(), Some("44"));
     }
 
     #[test]

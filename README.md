@@ -1,7 +1,7 @@
 # herness-ui — десктоп-клиент herness-агента (Rust, egui/eframe)
 
 Крейт вне herness-репо: `C:\111\herness-ui-rs`. Окно в духе DSH-чата (тёмная тема, сайдбар,
-вкладки-ячейки, лента с markdown и бейджем вердикта PASS/FAIL/UNKNOWN), без браузера/WebView.
+вкладки-ячейки, лента с markdown и человеческими ответами (вердикт/сырьё — в «Деталях»), без браузера/WebView.
 Агент — комната herness (QEMU + Rust-цикл), модель — Alibaba `deepseek-v4.1-flash` через мост
 `127.0.0.1:8790` (ключ остаётся на хосте).
 
@@ -13,6 +13,7 @@
 _Обновляется автоматически раз в сутки (03:00 UTC). Последняя сборка: 2026-12-15 11:11 UTC; коммит `f46784b`._
 
 - [herness-ui-windows-x64.zip](https://github.com/mak777uh/herness-ui/releases/download/daily/herness-ui-windows-x64.zip) — portable (exe + cli + ico + README/INSTALL + LICENSES)
+- **Полный бандл herness (runtime + UI):** [herness v0.2.1 — full bundle](https://github.com/mak777uh/herness/releases/tag/v0.2.1) · [herness daily — full bundle](https://github.com/mak777uh/herness/releases/tag/daily) · установщик [install.ps1](https://github.com/mak777uh/herness/releases/download/v0.2.1/install.ps1)
 - [herness-ui.exe](https://github.com/mak777uh/herness-ui/releases/download/daily/herness-ui.exe) · [herness-cli.exe](https://github.com/mak777uh/herness-ui/releases/download/daily/herness-cli.exe) · [SHA256SUMS.txt](https://github.com/mak777uh/herness-ui/releases/download/daily/SHA256SUMS.txt)
 - [Релиз daily](https://github.com/mak777uh/herness-ui/releases/tag/daily) · [все релизы](https://github.com/mak777uh/herness-ui/releases) · стабильные версии — теги `v*`.
 - Установка: [INSTALL.md](INSTALL.md). Runtime herness — отдельно; ключи в архив не входят; комната read-only (S13).
@@ -22,13 +23,22 @@ _Обновляется автоматически раз в сутки (03:00 U
   `herness-ui-<version>-windows-x64.zip` и отдельный `herness-ui.exe` (Windows).
 - **Установка:** [INSTALL.md](INSTALL.md) (portable: распаковать в
   `%LOCALAPPDATA%\herness-ui`, не в `C:\111`; runtime herness — отдельно, `--root`/`HERNESS_ROOT`).
-- **Автоматизация:** тег `v*` → `.github/workflows/release.yml` собирает exe/cli на
-  windows-latest, пакует zip + `SHA256SUMS.txt` и публикует GitHub Release.
+- **Автоматизация:** тег `v*` или ручной `workflow_dispatch` в `.github/workflows/release.yml`
+  (вход `tag` — существующий тег) → `cargo test --release` → сборка exe/cli на windows-latest →
+  zip + `SHA256SUMS.txt` → GitHub Release. `.github/workflows/ci.yml` — тесты/сборка на push в
+  `master` и PR (без публикации).
 - **Ежедневная сборка:** `.github/workflows/daily.yml` — раз в сутки (03:00 UTC) пересобирает
   актуальные установщики из `master`, обновляет release `daily` и блок ниже; стабильные версии — теги `v*`.
-- **Границы:** UI-релиз не содержит runtime/WSL/QEMU/Python и ключей; полный бандл «клиент +
-  runtime» — после S13/стабилизации (см. `C:\111\herness-lab\RELEASE.md`). Ключи в релиз не
-  попадают; письмо/логи/`data/` в архив не кладутся.
+- **Стабильный тег:** автоматического stable-тега нет (защита от случайных релизов); после
+  зелёного CI тег ставится явно и релизится через `release.yml` (или dispatch `-f tag=vX.Y.Z`).
+  Контур «зелёный срез сам тегает» — предложение: auto-tag по явному бампу версии + dispatch
+  release.yml; включать после согласования (stable/daily не ломает).
+- **Полный бандл herness (runtime + UI):** [herness v0.2.1 — full bundle](https://github.com/mak777uh/herness/releases/tag/v0.2.1) ·
+  [herness daily — full bundle](https://github.com/mak777uh/herness/releases/tag/daily) ·
+  установщик [install.ps1](https://github.com/mak777uh/herness/releases/download/v0.2.1/install.ps1)
+  (в daily — `install.ps1` из daily-релиза). UI-релиз этого репо — только клиент.
+- **Границы:** UI-релиз не содержит runtime/WSL/QEMU/Python и ключей (см.
+  `C:\111\herness-lab\RELEASE.md`). Ключи в релиз не попадают; письма/логи/`data/` в архив не кладутся.
 
 ## Запуск (turnkey)
 
@@ -609,3 +619,36 @@ One-shot прогон на задачу (без многоходовой пам�
 - Проверка Win32 (после деплоя): фокус Chrome → `IsIconic(herness)=true` (`WS_MINIMIZE`);
   возврат/клик по herness → `IsIconic=false`; повторный уход → снова `true`; в `client.log` две
   строки авто-сворачивания. Тесты: **75/75** (debug + release lib).
+
+## Аудит UI-контура и BUG-014 (room-ui, 15.12 17:58)
+
+- **BUG-014 (активный «шалом» 17:38:46 → UNKNOWN через 458,1 с):** факты — GUI 17:38:46 `ask queued len=5`,
+  stream `run_start`/`phase thinking`, `first_feedback_ms=152`; в 17:39:19 наш деплой перезапустил GUI
+  (остановлен PID 30052, запущен 29892) — воркер умер, `accept-run` осиротел; `warm.log`: daemon готов
+  только 17:38:53 (через 7 с после ask); `stream.jsonl` `done UNKNOWN seconds=458.1` 17:46:25;
+  `user-message.json` → «Не получилось выполнить задачу — попробуй переформулировать или уточни детали.»;
+  `history.jsonl`/`done` не пополнились (GUI убит), criteria `intake/T-20261215T173846-aa9b010f.json` остался.
+  Backend-часть (warm/hang) — к herness-dev; **UI-фиксы:** (1) у неуспешного/пустого/UNKNOWN/с диагностикой
+  ряда теперь есть кнопка **«Повторить»** (для чистого PASS и архива — нет): ставит исходный `task` в
+  input и отправляет тем же путём `send_selected()` → intake/accept-run; лог
+  `gui: retry из ленты — тот же intake (N симв.)`; тест `human::retry_text` + скриншот
+  `logs/bug014-retry-logical.png`; (2) **`deploy.ps1` guard**: не запускает деплой при активном прогоне
+  (процесс `accept-run.ps1` или `stream.jsonl` без `done` свежее 30 мин) — отказ без `-Force`;
+  (3) дублей статуса нет: pending-карточка в ленте одна, composer показывает только причину блокировки
+  ввода; (4) pending/таймаут: живая карточка показывает `идёт N с`; при 458 с UI не зависает, после
+  `Finished` карточка убирается; ошибка — человеческая, raw/диагностика в «Деталях».
+- **Релизы/README (аудит 15.12 18:00):** UI latest `v0.2.3` = `25f0510` — 4 ассета (zip/exe/cli/SHA256SUMS)
+  ✓; теги v0.2.0–v0.2.3 на месте; daily UI release/README-блок = `f46784b` (15.12 11:11 UTC, следующий
+  плановый 03:00 UTC) — блок соответствует релизу; полный бандл herness: `v0.2.1` (runtime 084dc9c + UI
+  v0.2.3) и `daily` — zip/exe/cli/install.ps1/SHA256 ✓; ссылки на full bundle и `install.ps1` добавлены
+  в README/INSTALL (и в генератор daily-блока `scripts/update_readme.py`). **Исправлено:**
+  `release.yml` — добавлены `cargo test --release` и `workflow_dispatch` (вход `tag`, существующий тег;
+  `tag_name` в release); новый `ci.yml` — тесты/сборка на push в master/PR без публикации; README-описание
+  приведено к факту (человеческие ответы, workflow_dispatch, полный бандл). **Находка:** `Cargo.toml`
+  version=0.1.0 при тегах v0.2.3 (версия не единый источник) — для авто-тега нужен явный бамп версии;
+  auto-tag «зелёный master сам» не включён (stable-теги — осознанное решение лида; GITHUB_TOKEN-тег не
+  триггерит workflow, нужен dispatch/PAT) — предложение в README/отчёте.
+- **UX-долги (после D-75/D-77/75 тестов):** task-6 (e2e вложений/vision, Goal/Continuous реальные раунды,
+  таймер, смена модели/effort, стриминг-шаги), task-14 (host-tool задачи для комнаты T14.5, e2e),
+  task-15 (T15.4 память/компакция, меню провайдеров, e2e), task-41 (UI-пул, deferred), task-48 (UI-карта
+  тела, deferred), плюс T37.3 stream/TTFT, BUG-014 backend warm-hang и orphan-recovery.

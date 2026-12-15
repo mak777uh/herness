@@ -32,6 +32,7 @@ def main() -> int:
 _Обновляется автоматически раз в сутки (03:00 UTC). Последняя сборка: {args.date}; коммит `{args.commit[:7]}`._
 
 - [herness-ui-windows-x64.zip]({BASE}/releases/download/daily/herness-ui-windows-x64.zip) — portable (exe + cli + ico + README/INSTALL + LICENSES)
+- **Полный бандл herness (runtime + UI):** [herness v0.2.1 — full bundle](https://github.com/mak777uh/herness/releases/tag/v0.2.1) · [herness daily — full bundle](https://github.com/mak777uh/herness/releases/tag/daily) · установщик [install.ps1](https://github.com/mak777uh/herness/releases/download/v0.2.1/install.ps1)
 - [herness-ui.exe]({BASE}/releases/download/daily/herness-ui.exe) · [herness-cli.exe]({BASE}/releases/download/daily/herness-cli.exe) · [SHA256SUMS.txt]({BASE}/releases/download/daily/SHA256SUMS.txt)
 - [Релиз daily]({BASE}/releases/tag/daily) · [все релизы]({BASE}/releases) · стабильные версии — теги `v*`.
 - Установка: [INSTALL.md](INSTALL.md). Runtime herness — отдельно; ключи в архив не входят; комната read-only (S13).
