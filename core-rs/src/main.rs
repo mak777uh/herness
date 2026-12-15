@@ -603,6 +603,13 @@ fn require_grants(path: &std::path::Path) -> Result<Vec<String>, String> {
 }
 
 /// Системная подсказка под выданный набор: модель не должна выбирать из того, чего у неё нет.
+/// D-68 (T37.1b): естественный chat-промпт. Только для критерия chat=true/tools=[];
+/// никаких DONE/claim/verdict/инструментов/технических отчётов — обычный разговор.
+fn chat_system() -> String {
+    "Ты — herness, доброжелательный помощник в обычном разговоре. Отвечай по-человечески,      коротко и по делу, на русском. Это простой чат: инструменты, файлы, комнаты, песочница,      claims, DONE, verdict и технические отчёты не нужны и не упоминаются. На приветствие —      обычное приветствие; на просьбу рассказать стих или анекдот — расскажи; на вопрос —      ответь по существу. Никогда не пиши TOOL, DONE, BLOCKED, claim, verdict."
+        .to_string()
+}
+
 fn system_for(granted: &[String]) -> String {
     let usage = |name: &str| -> &'static str {
         match name {
@@ -627,14 +634,176 @@ fn system_for(granted: &[String]) -> String {
             .join("; ")
     };
     format!(
-        "Ты — цикл харнесса в изолированной системе. Рабочий каталог: /mnt, файлы задачи лежат там; пути можно писать относительно него.\n\
-         Отвечай РОВНО одной строкой:\n\
-         TOOL <имя> <аргумент>   — выполнить инструмент\n\
-         DONE <итог>             — закончить\n\
-         В этом прогоне выданы только: {list}. Остального нет, и просить его бессмысленно.\n\
-         В DONE приводи конкретное: путь с номером строки или идентификатор вида C-0123. Общие слова опорой не считаются, и прогон получит статус unverified.\n\
-         Ничего другого не пиши."
+        "Ты — herness, общайся с человеком по-человечески, коротко и по делу. Ты работаешь в \
+         изолированной комнате; рабочий каталог /mnt, файлы задачи лежат там.\n\
+         Если для ответа НЕ нужны файлы, факты или действия — просто ответь обычным текстом; \
+         не пиши TOOL/DONE/BLOCKED/claim/verdict и технические отчёты. На приветствие, стих, \
+         болтовню отвечай прямо, без инструментов.\n\
+         Если нужны факты/файлы/действия — вызови инструмент строкой: TOOL <имя> <аргумент>. \
+         В этом прогоне выданы только: {list}; остального нет и просить его бессмысленно.\n\
+         После работы инструментов, когда готов отвечать, напиши: DONE <итог>. В DONE укажи \
+         конкретное: путь с номером строки или идентификатор вида C-0123; без опоры прогон \
+         получит unverified. Пользователь увидит только человеческий итог, без служебных маркеров."
     )
+}
+
+/// T37.2 (D-59/task-37, herness E-037 = TASK37-SPEED-R1 = lab E-009/E-008): тёплая комната.
+///
+/// Один QEMU+hs-core живёт между задачами; задача приходит строкой по serial/stdio с маркером,
+/// исполняется ТЕМ ЖЕ loopmod в ТОЙ ЖЕ комнате (политика/гранты/диск без изменений), журнал
+/// возвращается хосту hex-строкой — хост сам пишет его в runs/accept/journal.bin и прогоняет
+/// accept.py. Никаких новых полномочий: tools ⊆ /tools (критерий объявлен хостом до прогона),
+/// чат — отдельный критерий chat=true (T37.1); per-task журнал/бюджет/scope/гранты сбрасываются.
+fn warm_hex(bytes: &[u8]) -> String {
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    let mut out = String::with_capacity(bytes.len() * 2);
+    for byte in bytes {
+        out.push(HEX[(byte >> 4) as usize] as char);
+        out.push(HEX[(byte & 0x0f) as usize] as char);
+    }
+    out
+}
+
+fn warm_bridge() -> ExitCode {
+    use std::io::{BufRead, Write};
+    const MARKER: &str = "@@T37@@";
+    let base_grants = match require_grants(std::path::Path::new("/tools")) {
+        Ok(granted) => granted,
+        Err(error) => {
+            eprintln!("warm: инструменты: отказ — {error}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let token = fs::read_to_string("/bridge-token").unwrap_or_default().trim().to_string();
+    let model = fs::read_to_string("/bridge-model")
+        .unwrap_or_else(|_| "deepseek-v4.1-flash".to_string())
+        .trim()
+        .to_string();
+    std::env::set_var("HS_BRIDGE_TOKEN", &token);
+    let mounted = mount_disk();
+    if !mounted {
+        println!("warm: диск не смонтирован — файловые задачи будут без файлов");
+    }
+    println!(
+        "{MARKER}{}",
+        serde_json::json!({
+            "kind": "ready",
+            "disk": mounted,
+            "tools": base_grants,
+            "pid": std::process::id(),
+        })
+    );
+    let _ = std::io::stdout().flush();
+    let stdin = std::io::stdin();
+    for line in stdin.lock().lines() {
+        let Ok(line) = line else { break; };
+        let line = line.trim();
+        let Some(payload) = line.strip_prefix(MARKER) else { continue; };
+        let Ok(request) = serde_json::from_str::<serde_json::Value>(payload) else { continue; };
+        if request.get("kind").and_then(|v| v.as_str()) == Some("ready") {
+            continue; // эхо собственного ready-маркера
+        }
+        let id = request.get("id").and_then(|v| v.as_str()).unwrap_or("").to_string();
+        if request.get("quit").and_then(|v| v.as_bool()) == Some(true) {
+            break;
+        }
+        let task = request.get("task").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
+        let chat = request.get("chat").and_then(|v| v.as_bool()).unwrap_or(false);
+        let requested: Vec<String> = request
+            .get("tools")
+            .and_then(|v| v.as_array())
+            .map(|items| {
+                items.iter().filter_map(|item| item.as_str().map(str::to_string)).collect()
+            })
+            .unwrap_or_default();
+        if task.is_empty() {
+            println!(
+                "{MARKER}{}",
+                serde_json::json!({"kind": "error", "id": id, "error": "пустая задача"})
+            );
+            let _ = std::io::stdout().flush();
+            continue;
+        }
+        let mut granted: Vec<String> = Vec::new();
+        let mut bad_tool: Option<String> = None;
+        for tool in &requested {
+            if !base_grants.iter().any(|allowed| allowed == tool) {
+                bad_tool = Some(format!("инструмент не выдан комнате: {tool}"));
+                break;
+            }
+            if !granted.iter().any(|item| item == tool) {
+                granted.push(tool.clone());
+            }
+        }
+        if let Some(error) = bad_tool {
+            println!(
+                "{MARKER}{}",
+                serde_json::json!({"kind": "error", "id": id, "error": error})
+            );
+            let _ = std::io::stdout().flush();
+            continue;
+        }
+        let scope = request.get("scope").and_then(|v| v.as_str()).unwrap_or("");
+        let full_task = if scope.trim().is_empty() {
+            task
+        } else {
+            format!("{task}\n\nРамки задачи (не менять): {scope}")
+        };
+        let mut budget = hs_core::loopmod::Budget { steps: 8, seconds: 120.0, allowance: 0.05 };
+        if let Some(value) = request.get("budget") {
+            if let Some(steps) = value.get("steps").and_then(|v| v.as_u64()) {
+                budget.steps = steps as usize;
+            }
+            if let Some(seconds) = value.get("seconds").and_then(|v| v.as_f64()) {
+                budget.seconds = seconds;
+            }
+            if let Some(allowance) = value.get("allowance").and_then(|v| v.as_f64()) {
+                budget.allowance = allowance;
+            }
+        }
+        let journal_path = std::path::Path::new("/journal.bin");
+        if let Err(error) = fs::write(journal_path, b"") {
+            println!(
+                "{MARKER}{}",
+                serde_json::json!({"kind": "error", "id": id, "error": format!("журнал не сброшен: {error}")})
+            );
+            let _ = std::io::stdout().flush();
+            continue;
+        }
+        let mut link = hs_core::model::HttpBridge::new(&bridge_host(), 8790, &token, &model);
+        link.system = if chat { chat_system() } else { system_for(&granted) };
+        std::env::set_var("HS_CHAT", if chat { "1" } else { "0" });
+        match hs_core::loopmod::run_task_with_budget(
+            journal_path,
+            &full_task,
+            &mut link,
+            budget,
+            granted,
+        ) {
+            Ok(outcome) => {
+                let bytes = fs::read(journal_path).unwrap_or_default();
+                println!(
+                    "{MARKER}{}",
+                    serde_json::json!({
+                        "kind": "result",
+                        "id": id,
+                        "status": outcome.status,
+                        "steps": outcome.steps,
+                        "calls": outcome.calls,
+                        "journal_hex": warm_hex(&bytes),
+                    })
+                );
+            }
+            Err(error) => {
+                println!(
+                    "{MARKER}{}",
+                    serde_json::json!({"kind": "error", "id": id, "error": format!("цикл: {error}")})
+                );
+            }
+        }
+        let _ = std::io::stdout().flush();
+    }
+    ExitCode::SUCCESS
 }
 
 fn init_mode() -> ExitCode {
@@ -709,6 +878,9 @@ fn init_mode() -> ExitCode {
     if mode_text == "loop-verify" {
         return loop_verify("/mnt/journal.bin");
     }
+    if mode_text == "warm-bridge" {
+        return warm_bridge();
+    }
 
     // Рамки задачи: если хост положил /scope, он идёт в задачу как объявленная граница. Модель
     // не может его переписать: файл вне рабочего каталога, а write ограничен /mnt (H-0010).
@@ -736,7 +908,11 @@ fn init_mode() -> ExitCode {
             .to_string();
         let mut link = hs_core::model::HttpBridge::new(&bridge_host(), 8790, &token, &model);
         println!("инструменты: выданы {}", granted.join(", "));
-        link.system = system_for(&granted);
+        let chat_mode = fs::read_to_string("/chat")
+            .map(|text| text.trim() == "1")
+            .unwrap_or(false);
+        std::env::set_var("HS_CHAT", if chat_mode { "1" } else { "0" });
+        link.system = if chat_mode { chat_system() } else { system_for(&granted) };
         // Токен нужен и отправке событий: без него хост отвечает 401 и прогон получает unrecorded.
         std::env::set_var("HS_BRIDGE_TOKEN", &token);
         // Если задана задача и есть диск — монтируем его: задаче нужны файлы, а не только /method.md.
@@ -848,7 +1024,11 @@ fn init_mode() -> ExitCode {
         // Токен нужен и отправке событий: без него хост отвечает 401 и прогон получает unrecorded.
         std::env::set_var("HS_BRIDGE_TOKEN", &token);
         println!("инструменты: выданы {}", granted.join(", "));
-        link.system = system_for(&granted);
+        let chat_mode = fs::read_to_string("/chat")
+            .map(|text| text.trim() == "1")
+            .unwrap_or(false);
+        std::env::set_var("HS_CHAT", if chat_mode { "1" } else { "0" });
+        link.system = if chat_mode { chat_system() } else { system_for(&granted) };
         let journal = std::path::Path::new("/mnt/journal.bin");
         let resumed = matches!(hs_core::loopmod::resume_state(journal), Ok(state) if !state.closed);
         let outcome = if resumed {

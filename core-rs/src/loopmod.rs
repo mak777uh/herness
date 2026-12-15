@@ -1393,6 +1393,21 @@ pub fn derive_status(events: &[Event]) -> &'static str {
             return "chat-done";
         }
     }
+    if has("run/direct") && !has("tool/call") {
+        if let Some(end) = events.iter().rev().find(|event| event.kind == "run/end") {
+            let answer = end.detail.trim();
+            if answer.is_empty() {
+                return "no-done";
+            }
+            if answer.starts_with("остановлен")
+                || answer.starts_with("ждёт человека")
+                || answer.starts_with("делать нечего")
+            {
+                return "blocked";
+            }
+            return "direct";
+        }
+    }
     let anchored = has("claim/anchored");
     if anchored {
         return "done";
@@ -2139,10 +2154,9 @@ fn run_task_from(
         record(&mut journal, &mut events, "run/chat",
                "chat: 1 LLM-вызов без инструментов".to_string())?;
         attempts += 1;
-        let chat_task = format!(
-            "{task}\n\nЭто простой разговорный запрос. Ответь одной строкой: DONE <краткий ответ>. \
-             Инструменты не вызывай."
-        );
+        // D-68: обычный разговор. Системный chat-промпт задаёт естественный ответ;
+        // задача уходит как есть, без DONE/claim-рамки.
+        let chat_task = task.to_string();
         let call_started = std::time::Instant::now();
         let reply = link.complete(&chat_task);
         let call_wall_ms = call_started.elapsed().as_millis() as u64;
@@ -2188,25 +2202,31 @@ fn run_task_from(
                             preview.chars().take(40).collect::<String>()
                         ),
                     )?;
-                    match parse_step(&text) {
-                        Ok(Step::Done { text: answer }) if !answer.trim().is_empty() => {
-                            if cost_unknown {
-                                record(
-                                    &mut journal,
-                                    &mut events,
-                                    "step/error",
-                                    "провайдер не сообщил расход: бюджет проверить нельзя".to_string(),
-                                )?;
-                            }
-                            record(&mut journal, &mut events, "run/end", answer)?;
+                    let trimmed = text.trim();
+                    let natural = trimmed
+                        .strip_prefix("DONE ")
+                        .or_else(|| trimmed.strip_prefix("DONE:"))
+                        .map(str::trim)
+                        .unwrap_or(trimmed);
+                    let not_chat = trimmed.starts_with("TOOL ")
+                        || trimmed.starts_with("BLOCKED")
+                        || trimmed.starts_with("run/blocked");
+                    if natural.is_empty() || not_chat {
+                        record(&mut journal, &mut events, "step/error",
+                               "chat: модель не дала обычного ответа (TOOL/BLOCKED/пусто)".to_string())?;
+                        status = "chat-invalid";
+                        record(&mut journal, &mut events, "run/end",
+                               "остановлен: чат-режим без обычного ответа".to_string())?;
+                    } else {
+                        if cost_unknown {
+                            record(
+                                &mut journal,
+                                &mut events,
+                                "step/error",
+                                "провайдер не сообщил расход: бюджет проверить нельзя".to_string(),
+                            )?;
                         }
-                        _ => {
-                            record(&mut journal, &mut events, "step/error",
-                                   "chat: модель не вернула DONE с ответом".to_string())?;
-                            status = "chat-invalid";
-                            record(&mut journal, &mut events, "run/end",
-                                   "остановлен: чат-режим без DONE".to_string())?;
-                        }
+                        record(&mut journal, &mut events, "run/end", natural.to_string())?;
                     }
                 }
                 Reply::End => {
@@ -2295,6 +2315,38 @@ fn run_task_from(
                 preview.chars().take(40).collect::<String>()
             ),
         )?;
+
+        // D-69: прямое общение. Если инструменты ещё не вызывались, обычный текст (или
+        // DONE <текст>) — финальный ответ для человека; claim/опора не требуются, потому что
+        // опоры в разговоре нет. Это не ослабляет файловые прогоны: как только был tool/call,
+        // путь остаётся прежним (claim/anchored обязательны).
+        if !events.iter().any(|event| event.kind == "tool/call")
+            && !reply.trim_start().starts_with("TOOL ")
+            && !reply.trim_start().starts_with("BLOCKED")
+        {
+            let trimmed = reply.trim();
+            let answer = trimmed
+                .strip_prefix("DONE ")
+                .or_else(|| trimmed.strip_prefix("DONE:"))
+                .map(str::trim)
+                .unwrap_or(trimmed);
+            if !answer.is_empty() {
+                record(&mut journal, &mut events, "run/direct",
+                       "прямой ответ: инструменты не вызывались".to_string())?;
+                let metrics_json = last_metrics
+                    .as_ref()
+                    .map(|metrics| metrics.to_json().to_string())
+                    .unwrap_or_else(|| "null".to_string());
+                record(&mut journal, &mut events, "usage",
+                       format!("{{\"step\":0,\"spent\":{spent:.8},\"metrics\":{metrics_json}}}"))?;
+                if cost_unknown {
+                    record(&mut journal, &mut events, "step/error",
+                           "провайдер не сообщил расход: бюджет проверить нельзя".to_string())?;
+                }
+                record(&mut journal, &mut events, "run/end", answer.to_string())?;
+                break;
+            }
+        }
 
         let step = match parse_step(&reply) {
             Ok(step) => step,
@@ -2672,6 +2724,7 @@ fn decode_event(payload: &[u8]) -> Event {
         // стала бы «неизвестным событием» и ломала бы порядок журнала.
         "usage" => "usage",
         "run/chat" => "run/chat",
+        "run/direct" => "run/direct",
         "step/error" => "step/error",
         "claim/anchored" => "claim/anchored",
         "claim/unverified" => "claim/unverified",
@@ -5054,6 +5107,37 @@ mod chat_t37_tests {
             event("run/end", "ответ"),
         ];
         assert_eq!(derive_status(&tool), "chat-tool-call");
+    }
+
+    #[test]
+    fn direct_answer_derived_without_tool_calls() {
+        let events = vec![
+            event("run/start", "task: расскажи стих"),
+            event("model/reply", "40 байт, начало: Стих про тёплый дом"),
+            event("run/direct", "прямой ответ: инструменты не вызывались"),
+            event("run/end", "Стих про тёплый дом"),
+        ];
+        assert_eq!(derive_status(&events), "direct");
+    }
+
+    #[test]
+    fn direct_with_tool_call_is_not_direct() {
+        let events = vec![
+            event("run/direct", "прямой ответ"),
+            event("tool/call", "read /mnt/README.md"),
+            event("run/end", "ответ"),
+        ];
+        assert_eq!(derive_status(&events), "done-без-опоры");
+    }
+
+    #[test]
+    fn direct_unknown_cost_keeps_unknown_cost() {
+        let events = vec![
+            event("run/direct", "прямой ответ"),
+            event("step/error", "провайдер не сообщил расход: бюджет проверить нельзя"),
+            event("run/end", "Привет!"),
+        ];
+        assert_eq!(derive_status(&events), "unknown-cost");
     }
 
     #[test]

@@ -1,0 +1,48 @@
+{
+ "id": "E-0189",
+ "title": "W03-REVIEW3-SUCCESSOR-BASELINE-R14: один путь агента (D-69) — direct-ответ в loopmod.rs (3b623816…) и accept.py (b5a7c2f0…): allow_direct/direct, D-54/claim сохранены",
+ "date": "2026-12-15",
+ "baseline_commit": "cafea47f90447c44cfe2e7506f2c519890a10bdd",
+ "baseline_head": "cafea47f90447c44cfe2e7506f2c519890a10bdd",
+ "status": "open",
+ "schema": 2,
+ "question": "Как легально авторизовать D-69 changes loopmod+accept (прямой ответ без классификатора-ворот), сохранив historical sealed R1..R12 и все W03/D-54/S13 controls?",
+ "hypothesis": "R14 с carrier E-0188 (loopmod 3b623816…, accept b5a7c2f0…) авторизует оба файла; R11/R12-блоки пропускают accept (и R12 loopmod), R8/R9/R10 controls сохраняются; D-54/claim/tool-путь не ослаблены; direct PASS только при allow_direct и без tool/call.",
+ "criterion": "PASS только если W03 Review3 9/9; R14 проверяет carrier E-0188/sidecar, loopmod hash == authorized_successor.sha256 == 3b623816…, accept_hash == b5a7c2f0…; W18 14/14; test_accept 41/41; test_journal_usage 15/15; test_observability 6/6 (run/direct 16/16); Rust 248/248; CI success; исторические sealed не переписаны.",
+ "arms": [
+  "R14 (прямой путь + direct) — выбираемый; альтернатива (классификатор-ворота) остановлена владельцем D-69."
+ ],
+ "sensitivity": "Разведка ДО запечатания: loopmod all-CRLF 280411/5152/3b623816…; accept b5a7c2f0…; Rust 248/248; test_accept 41/41; test_journal_usage 15/15; observability 16/16 (run/direct); W03 Review3 9/9 до R14; W18 пины обновляются.",
+ "unit_of_analysis": "один защищённый файл = один sha256-пин; один successor = carrier + authorized_successor + baseline_sha256.",
+ "primary_metric": "W03 Review3 9/9; W18 14/14; test_accept 41/41; test_journal_usage 15/15; Rust 248/248; observability 6/6; CI success.",
+ "test": "W03 review3 9/9; W18 14/14; test_accept 41/41; test_journal_usage 15/15; test_observability 6/6; cargo test --release --lib 248/248.",
+ "stopping_rule": "PASS: R14/carrier запечатаны; review3 9/9; W18 14/14; observability 6/6; тесты зелёные; CI success. Стоп при расхождении hash/печати или ослаблении controls.",
+ "predecessor": "E-0184 carrier; E-0185 R12; E-0188 carrier; E-037 TASK37-SPEED-R1",
+ "refs_search": [
+  "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R12.json",
+  "lab/prereg/T37.1c-DIRECT-BASELINE.json",
+  "tests/test_w03_lifecycle_review3.py"
+ ],
+ "authorized_successor": {
+  "prereg": "lab/prereg/T37.1c-DIRECT-BASELINE.json",
+  "baseline_commit": "cafea47f90447c44cfe2e7506f2c519890a10bdd",
+  "path": "core-rs/src/loopmod.rs",
+  "sha256": "3b623816c3fa6417b8e3150d9c0585a2e1089bda580b171de5bbf9f9179d9ae0",
+  "representation": "all-CRLF checkout 280411 байт, 5152 CRLF; Git blob LF отдельно (W18)"
+ },
+ "baseline_sha256": {
+  "core-rs/src/loopmod.rs": "3b623816c3fa6417b8e3150d9c0585a2e1089bda580b171de5bbf9f9179d9ae0",
+  "bin/accept.py": "b5a7c2f041af944444f545b512f64fdde93875f2cb217a566af5d7fe03ed2b69",
+  "lab/prereg/T37.1c-DIRECT-BASELINE.json": "7037b4cbdcf2867148e121af785ac0eee9848b1033be67bc29119aefd684286c",
+  "lab/prereg/T37.1c-DIRECT-BASELINE.json.sha256": "820770fe6baaec8449c9969907b2748cad0462919949fccf022f8aa69b166abf"
+ },
+ "baseline_red": "W03 Review3/W18 после D-69 direct правки: loopmod/accept не совпадали с R12/R11 пинами → FAIL.",
+ "known_limits": [
+  "R14 авторизует loopmod (direct) и accept (allow_direct/direct); S13/allowlist/стены не меняются; chat-критерий T37.1 остаётся только legacy; UI-часть (allow_direct/user_message) — room-ui."
+ ],
+ "implementation_scope": "R14 E-0189 + carrier E-0188; review3 R14-блок (R11/R12 skip accept, R12 skip loopmod), W18 пины, observability run/direct, registry E-0188/E-0189, callgraph.",
+ "success_criteria": "review3 9/9; W18 14/14; test_accept 41/41; test_journal_usage 15/15; test_observability 6/6; Rust 248/248; CI success.",
+ "negative_controls": [
+  "подмена loopmod/accept/R14/carrier → RED; direct без allow_direct → FAIL; direct+tool/call → FAIL; chat без chat=true не получает chat-done; blocked → человеческий user_message при raw verdict/evidence."
+ ]
+}

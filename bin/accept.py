@@ -202,7 +202,7 @@ KNOWN_KEYS = {
     "task", "comment", "hidden", "require_status", "must_call", "must_not_call",
     "anchor_regex", "max_steps", "max_allowance", "require_commit", "require_events", "min_objects",
     "tools", "host_run", "host_session", "scope", "host_match", "max_repeat_ratio", "max_calls_without_claim",
-    "chat",
+    "chat", "allow_direct",
 }
 # Это проверки формы метаданных, а не самостоятельные критерии приёмки. Они должны валить
 # malformed criterion, но не заменять реальное visible/hidden условие (W07B-REVIEW3/REVIEW4).
@@ -302,6 +302,16 @@ def _rows(criteria: dict, evs: list[tuple[str, str]], kinds: list[str],
             return "no-done"
         if any(kind == "run/end" and rest.startswith("шаги кончились") for kind, rest in evs):
             return "no-done"
+        # D-69: прямое общение. Обычный текст без tool/call — финальный ответ (direct),
+        # claim/опора не требуются; с tool/call путь прежний (claim/anchored).
+        if "run/direct" in kinds and not any(kind == "tool/call" for kind, _ in evs):
+            answers = [rest for kind, rest in evs if kind == "run/end"]
+            answer = answers[-1].strip() if answers else ""
+            if not answer or answer.startswith("шаги кончились"):
+                return "no-done"
+            if answer.startswith(("остановлен", "ждёт человека", "делать нечего")):
+                return "blocked"
+            return "direct"
         anchored = "claim/anchored" in kinds
         # CLAIM-REPLAY-R1 (E-0126): перевранная цитата и отсутствие сверяемой
         # ссылки-цитаты — отдельные стадии приёмки; claim/unverified остаётся
@@ -340,11 +350,19 @@ def _rows(criteria: dict, evs: list[tuple[str, str]], kinds: list[str],
         got = status()
         passed = got == want
         detail = f"фактически: {got}"
+        direct_requires_allow = (
+            "run/direct" in kinds and not any(kind == "tool/call" for kind, _ in evs)
+        )
         if (not passed and want in ("done", "chat-done") and got == "unknown-cost"
-                and completion_done()):
+                and completion_done() and (not direct_requires_allow or criteria.get("allow_direct", True))):
             passed = True
             detail = (f"фактически: {want} (завершение); стоимость неизвестна "
                       "(unknown-cost, НЕ 0; D-54: учёт стоимости отделён от завершения)")
+        if (not passed and want == "done" and got == "direct"
+                and criteria.get("allow_direct", True) and completion_done()):
+            passed = True
+            detail = ("фактически: direct (прямой ответ без инструментов; "
+                      "allow_direct=true)")
         rows.append((f"статус = {want}", passed, detail))
 
     if "must_call" in criteria:
@@ -405,6 +423,20 @@ def _rows(criteria: dict, evs: list[tuple[str, str]], kinds: list[str],
 
     if "max_allowance" in criteria:
         costs = [rest for kind, rest in evs if kind == "step"]
+        direct_run = (bool(criteria.get("allow_direct", True)) and "run/direct" in kinds
+                      and not any(kind == "tool/call" for kind, _ in evs))
+        usage_spent = None
+        if direct_run:
+            for kind, rest in evs:
+                if kind == "usage" and isinstance(rest, str) and rest:
+                    try:
+                        payload = json.loads(rest[6:] if rest.startswith("usage ") else rest)
+                        value = payload.get("spent")
+                        if (isinstance(value, (int, float)) and math.isfinite(float(value))
+                                and value >= 0):
+                            usage_spent = float(value)
+                    except (ValueError, TypeError, AttributeError):
+                        pass
         values: list[float] = []
         cost_problem = "нет стоимости шагов"
         number = r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
@@ -451,6 +483,21 @@ def _rows(criteria: dict, evs: list[tuple[str, str]], kinds: list[str],
         # CostPerVerifiedSuccess (AGENTS.md §5) годится только факт.
         # Формат `потрачено: N` сохранён — на него смотрят парсеры и тесты;
         # пометка добавлена рядом.
+        if direct_run and not costs:
+            # D-69: прямой ответ без шагов. Стоимость берётся из usage-события (если есть);
+            # иначе — честный unknown-cost (НЕ 0), а не пропуск проверки.
+            if usage_spent is not None and not unknown_cost:
+                passed = usage_spent <= criteria["max_allowance"]
+                detail = (f"потрачено: {usage_spent:.8f} (usage прямой ветки без шагов; "
+                          "оценка провайдера, не факт биллинга)")
+            elif unknown_cost:
+                passed = True
+                detail = ("стоимость неизвестна (прямой ответ без шагов; unknown-cost, НЕ 0); "
+                          "бюджет по деньгам не проверяется — D-54: учёт стоимости отделён "
+                          "от завершения")
+            else:
+                passed = False
+                detail = "нет стоимости шагов; бюджет проверить нельзя"
         rows.append((f"расход ≤ {criteria['max_allowance']}", passed, detail))
 
     if "tools" in criteria:

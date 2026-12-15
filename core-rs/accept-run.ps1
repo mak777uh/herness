@@ -38,6 +38,18 @@ $qemu = "C:\Program Files\qemu\qemu-system-x86_64.exe"
 $runs = Join-Path $root "runs\accept"
 New-Item -ItemType Directory -Force -Path $runs | Out-Null
 
+# D-67/D-68: первый видимый фидбек — сразу при приёме задачи, ДО проверки комнаты,
+# make_initramfs и LLM. UI (09ba019) показывает «думает…» по run_start/phase.
+$acceptStarted = Get-Date
+$streamScript = Join-Path $root "bin\stream_base.py"
+$streamId = [IO.Path]::GetFileNameWithoutExtension($Criteria)
+$journalPath = Join-Path $runs "journal.bin"
+$firstFeedbackMs = -1
+if ($Mode -eq "loop-bridge") {
+    & python $streamScript start --id $streamId | Out-Null
+    $firstFeedbackMs = [int]((Get-Date) - $acceptStarted).TotalMilliseconds
+}
+
 # Комната — часть прибора: если образ отстал от репозитория, задача становится невыполнимой,
 # а выглядит это как провал модели (F-0035). Поэтому прогон начинается с проверки образа.
 $room = Join-Path $root "lab\room.json"
@@ -119,6 +131,41 @@ if ($Net) {
     # Токен моста и имя модели — не секрет провайдера: ключ остаётся на хосте (ADR-0046).
     $env:HS_BRIDGE_TOKEN = (Get-Content "C:\111\env\bridge-token.txt" -Raw).Trim()
     $env:HS_BRIDGE_MODEL = "deepseek-v4.1-flash"
+}
+# T37.2 (D-59/task-37): тёплая комната — постоянный QEMU+hs-core (bin/warm_room.py).
+# Критерий/приёмка/политика не меняются: задача уходит в ту же комнату, журнал
+# возвращается hex-строкой и проверяется тем же accept.py. До отправки при недоступности —
+# честный холодный fallback; после отправки ретрая нет (LLM-вызов не дублируется).
+if ($Mode -eq "loop-bridge" -and $Net -and -not $env:HS_COLD -and -not $HostRun -and -not $HostSession -and -not $env:HS_HOST_RUN -and -not $env:HS_HOST_SESSION -and -not $NetRestrict -and (Test-Path $criteriaPath)) {
+    $criteriaAbs = (Resolve-Path -LiteralPath $criteriaPath).Path
+    Remove-Item $journalPath -Force -ErrorAction SilentlyContinue
+    $warmOut = & python (Join-Path $root "bin\warm_room.py") --ask --criteria $criteriaAbs --out $journalPath --seconds $TimeoutSec 2>&1
+    $warmCode = $LASTEXITCODE
+    foreach ($line in $warmOut) {
+        $text = "$line".Trim()
+        if ($text -match '^warm:') { Write-Host $text }
+    }
+    if ($warmCode -eq 0) {
+        Write-Host ("журнал на хосте: {0} байт" -f (Get-Item $journalPath).Length)
+        $acceptOut = & python (Join-Path $root "bin\accept.py") $criteriaAbs $journalPath 2>&1
+        $acceptCode = $LASTEXITCODE
+        $verdict = "UNKNOWN"
+        foreach ($line in $acceptOut) {
+            $text = "$line"
+            if ($text -match '^итог:\s*(\S+)') { $verdict = $Matches[1] }
+            Write-Host $text
+        }
+        & python (Join-Path $root "bin\user_message.py") --journal $journalPath --verdict $verdict --criteria $criteriaAbs | Out-Null
+        $elapsed = [math]::Round(((Get-Date) - $acceptStarted).TotalSeconds, 1)
+        & python $streamScript done --verdict $verdict --seconds $elapsed --journal $journalPath --first-feedback-ms $firstFeedbackMs | Out-Null
+        exit $acceptCode
+    } elseif ($warmCode -eq 11) {
+        & python (Join-Path $root "bin\user_message.py") --verdict "UNKNOWN" --criteria $criteriaAbs | Out-Null
+        & python $streamScript done --verdict "UNKNOWN" --seconds ([math]::Round(((Get-Date) - $acceptStarted).TotalSeconds, 1)) --first-feedback-ms $firstFeedbackMs | Out-Null
+        Write-Host "итог: UNKNOWN (тёплая комната: задача отправлена, ответа нет — ретрай запрещён)" -ForegroundColor Yellow
+        exit 6
+    }
+    # warmCode 10 (или иной) — тёплая недоступна ДО отправки: холодный путь ниже.
 }
 python (Join-Path $root "bin\make_initramfs.py") | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "упаковка initramfs не прошла" }
@@ -214,8 +261,21 @@ if ($LASTEXITCODE -ne 0 -or -not (Test-Path $journal)) {
 }
 Write-Host ("журнал на хосте: {0} байт" -f (Get-Item $journal).Length)
 
-python (Join-Path $root "bin\accept.py") (Join-Path $root $Criteria) $journal
-exit $LASTEXITCODE
+$criteriaArg = if (Test-Path $criteriaPath) { $criteriaPath } else { Join-Path $root $Criteria }
+$acceptOut = & python (Join-Path $root "bin\accept.py") $criteriaArg $journal 2>&1
+$acceptCode = $LASTEXITCODE
+$verdict = "UNKNOWN"
+foreach ($line in $acceptOut) {
+    $text = "$line"
+    if ($text -match '^итог:\s*(\S+)') { $verdict = $Matches[1] }
+    Write-Host $text
+}
+if ($Mode -eq "loop-bridge") {
+    & python (Join-Path $root "bin\user_message.py") --journal $journal --verdict $verdict --criteria $criteriaArg | Out-Null
+    $elapsed = [math]::Round(((Get-Date) - $acceptStarted).TotalSeconds, 1)
+    & python $streamScript done --verdict $verdict --seconds $elapsed --journal $journal --first-feedback-ms $firstFeedbackMs | Out-Null
+}
+exit $acceptCode
 
 
 

@@ -404,6 +404,8 @@ def _():
     for name, expected in successor11_correction["baseline_sha256"].items():
         if name == "core-rs/src/loopmod.rs":
             continue  # loopmod авторизован corrected successor R12 (E-0185) ниже
+        if name == "bin/accept.py":
+            continue  # accept авторизован direct-successor R14 (E-0189) ниже
         actual = repo_digest.repo_file_digest(ROOT / name)
         assert actual == expected, (name, expected, actual)
 
@@ -419,10 +421,31 @@ def _():
     sealed, message = method_seal.verify(successor12_correction_path)
     assert sealed, message
     successor12 = json.loads(successor12_path.read_text(encoding="utf-8"))
-    loopmod_hash = successor12["baseline_sha256"]["core-rs/src/loopmod.rs"]
-    assert loopmod_hash == successor12_correction["authorized_successor"]["sha256"]
-    assert loopmod_hash.startswith("a99a57e5")
     for name, expected in successor12_correction["baseline_sha256"].items():
+        if name == "core-rs/src/loopmod.rs":
+            continue  # loopmod авторизован direct-successor R14 (E-0189) ниже
+        if name == "bin/accept.py":
+            continue  # accept авторизован direct-successor R14 (E-0189) ниже
+        actual = repo_digest.repo_file_digest(ROOT / name)
+        assert actual == expected, (name, expected, actual)
+
+    # D-67/D-68/D-69 (E-0189, carrier E-0188 T37.1c-DIRECT-BASELINE): R14 разрешает
+    # один путь агента без классификатора-ворот: прямой ответ без tool/call (run/direct),
+    # allow_direct/direct в accept.py; после tool/call — claim/anchored как раньше;
+    # D-54/unknown-cost сохраняется; исторические sealed R1..R12 не переписаны.
+    successor14_correction_path = ROOT / "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R14.json"
+    successor14_correction = json.loads(successor14_correction_path.read_text(encoding="utf-8"))
+    successor14_path = ROOT / successor14_correction["authorized_successor"]["prereg"]
+    sealed, message = method_seal.verify(successor14_path)
+    assert sealed, message
+    sealed, message = method_seal.verify(successor14_correction_path)
+    assert sealed, message
+    successor14 = json.loads(successor14_path.read_text(encoding="utf-8"))
+    loopmod_hash = successor14["baseline_sha256"]["core-rs/src/loopmod.rs"]
+    assert loopmod_hash == successor14_correction["authorized_successor"]["sha256"]
+    assert loopmod_hash.startswith("3b623816")
+    accept_hash = successor14["baseline_sha256"]["bin/accept.py"]
+    for name, expected in successor14_correction["baseline_sha256"].items():
         actual = repo_digest.repo_file_digest(ROOT / name)
         assert actual == expected, (name, expected, actual)
 

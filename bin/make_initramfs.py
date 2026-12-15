@@ -87,6 +87,9 @@ def entries(mode: str, payload: bytes) -> list[tuple[str, bytes, int]]:
         # Рамки задачи: read-only файл, модель читает, но не может переписать (H-0010).
         *([("scope", os.environ["HS_SCOPE"].encode(), 0o100644)]
           if os.environ.get("HS_SCOPE") else []),
+        # T37.1b/D-68: chat-режим (критерий chat=true) — естественный разговорный промпт.
+        *([("chat", os.environ["HS_CHAT"].encode(), 0o100644)]
+          if os.environ.get("HS_CHAT") else []),
     ]
 
 

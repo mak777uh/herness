@@ -203,16 +203,91 @@ def main() -> int:
           and "from_usage" in loopmod,
           "loopmod: metrics в usage-событии; model.rs: prompt_cache_key/CallMetrics")
 
-    # 11. T37.1: детерминированный классификатор простого чата (не ловит файловые задачи).
-    chat_fn = getattr(room_ui_mod, "is_simple_chat", None)
-    check(callable(chat_fn)
-          and chat_fn("Привет, брат, как дела?") is True
-          and chat_fn("hello") is True
-          and chat_fn("Сколько строк в NOT-CLAIMED.md? Ответь только числом.") is False
-          and chat_fn("Прочитай /mnt/README.md") is False
-          and chat_fn("привет, прочитай README.md") is False
-          and chat_fn("x" * 200) is False,
-          "room_ui is_simple_chat: приветствие/социальное — чат; файлы/пути/инструменты — нет")
+    # 11. D-69: классификатор-ворота убран; один путь агента, allow_direct в критериях.
+    room_src = (ROOT / "bin/room_ui.py").read_text(encoding="utf-8")
+    check("is_simple_chat" not in room_src
+          and "allow_direct" in room_src
+          and '"chat": True' not in room_src,
+          "D-69: is_simple_chat/chat-ворота убраны из room_ui; критерий allow_direct")
+    # D-68: человекочитаемый ответ без фальсификации verdict.
+    from bin import user_message as human_mod  # noqa: PLC0415
+    blocked_msg, blocked_kind = human_mod.human_message("ждёт человека", "FAIL", False)
+    stalled_msg, stalled_kind = human_mod.human_message("остановлен: застой: 3 результата", "FAIL", False)
+    chat_blocked, chat_kind = human_mod.human_message("BLOCKED почему-то", "FAIL", True)
+    chat_ok, chat_ok_kind = human_mod.human_message("Привет! Как дела?", "PASS", True)
+    check("Не понял задачу" in blocked_msg and blocked_kind == "blocked"
+          and "переформулировать" in stalled_msg and stalled_kind == "stalled"
+          and chat_blocked.startswith("Извини") and chat_kind == "chat-blocked"
+          and chat_ok == "Привет! Как дела?" and chat_ok_kind == "chat",
+          "D-68: blocked/застой/chat-blocked → человеческий текст; PASS → ответ как есть")
+
+    # 12. T37.2: warm-клиент не обходит хостовое свидетельство (host_run/host_session → cold 10).
+    import os  # noqa: PLC0415
+    import tempfile  # noqa: PLC0415
+
+    warm_mod = None
+    try:
+        from bin import warm_room as warm_mod  # noqa: PLC0415
+    except Exception:  # noqa: BLE001
+        warm_mod = None
+    if warm_mod is not None:
+        with tempfile.TemporaryDirectory() as td:
+            crit = Path(td) / "criteria.json"
+            crit.write_text(json.dumps({
+                "task": "привет", "chat": True, "tools": [],
+                "host_run": "accept-x", "host_session": "s",
+            }, ensure_ascii=False), encoding="utf-8")
+            out = Path(td) / "journal.bin"
+            env = os.environ.copy()
+            env["HS_TASK"] = "привет"
+            env["HERNESS_WARM_PORT"] = "65533"  # заведомо свободный/недоступный порт
+            proc = subprocess.run(
+                [sys.executable, "bin/warm_room.py", "--ask", "--criteria", str(crit),
+                 "--out", str(out), "--seconds", "5"],
+                cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8",
+                errors="replace", timeout=30,
+            )
+            check(proc.returncode == 10 and "host_run" in proc.stdout and not out.exists(),
+                  "warm: критерий с host_run/host_session не идёт тёплым путём (холодный fallback)")
+    else:
+        check(False, "warm_room.py импортируется")
+    # 13. T37.2: поток базовых событий stream.jsonl (run_start/phase/done, без фальшивого ttft).
+    with tempfile.TemporaryDirectory() as td:
+        stream = Path(td) / "stream.jsonl"
+        env = os.environ.copy()
+        env["HERNESS_STREAM_FILE"] = str(stream)
+        first = subprocess.run(
+            [sys.executable, "bin/stream_base.py", "start", "--id", "T-check"],
+            cwd=ROOT, env=env, capture_output=True, text=True, timeout=30,
+        )
+        second = subprocess.run(
+            [sys.executable, "bin/stream_base.py", "done", "--verdict", "PASS", "--seconds", "1.2"],
+            cwd=ROOT, env=env, capture_output=True, text=True, timeout=30,
+        )
+        rows = [json.loads(line) for line in stream.read_text(encoding="utf-8").splitlines() if line.strip()]
+        types = [row.get("type") for row in rows]
+        check(first.returncode == 0 and second.returncode == 0
+              and types == ["run_start", "phase", "done"]
+              and all("ttft" not in row and "ttft_ms" not in row for row in rows)
+              and rows[-1].get("verdict") == "PASS",
+              "stream_base: run_start/phase/done без фальшивого ttft; usage только при журнале")
+    # 14. T37.2: протокол warm расходится с hs-core только общей константой (маркер/режим).
+    main_rs = (ROOT / "core-rs/src/main.rs").read_text(encoding="utf-8")
+    warm_rs = (ROOT / "bin/warm_room.py").read_text(encoding="utf-8")
+    check(warm_mod is not None and warm_mod.MARKER == "@@T37@@"
+          and "if mode_text == \"warm-bridge\"" in main_rs
+          and "\"@@T37@@\"" in main_rs and "@@T37@@" in warm_rs
+          and warm_mod.BASE_TOOLS == ["search", "list", "read"],
+          "warm-bridge: маркер/режим/allowlist согласованы между hs-core и warm_room")
+
+    # 15. D-67: warm prestart до ввода + stream run_start ДО проверки комнаты/LLM.
+    warm_src = (ROOT / "bin/warm_room.py").read_text(encoding="utf-8")
+    room_src2 = (ROOT / "bin/room_ui.py").read_text(encoding="utf-8")
+    accept_src = (ROOT / "core-rs/accept-run.ps1").read_text(encoding="utf-8")
+    early = accept_src.index("stream_base.py") < accept_src.index("build_room.py --check")
+    check("--prestart" in warm_src and "warm_room.ensure_daemon" in room_src2
+          and early and "user_message.py" in accept_src,
+          "D-67: warm prestart при старте room_ui; stream run_start до проверки комнаты; user_message в accept-run")
 
     passed_count = sum(1 for ok_flag, _ in RESULTS if ok_flag)
     for ok_flag, message in RESULTS:

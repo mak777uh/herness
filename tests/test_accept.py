@@ -478,6 +478,69 @@ def _():
     assert any(name == "статус = done" and not passed for name, passed, _ in rows), rows
 
 
+DIRECT_EVENTS = [
+    "run/start task: привеь",
+    "model/reply 20 байт, начало: Привет, друг!",
+    "run/direct прямой ответ: инструменты не вызывались",
+    "usage {\"step\":0,\"spent\":0.00000000,\"metrics\":null}",
+    "run/end Привет, друг!",
+]
+DIRECT_CRITERIA = {
+    "task": "привеь",
+    "require_status": "done",
+    "max_steps": 24,
+    "max_allowance": 0.1,
+    "must_not_call": ["write"],
+    "tools": [],
+}
+
+
+@case("D-69: прямой ответ без tool/call (единый критерий done) → PASS")
+def _():
+    ok, rows = run(DIRECT_CRITERIA, DIRECT_EVENTS)
+    assert ok, rows
+    assert any(name == "статус = done" and passed and "direct" in detail
+               for name, passed, detail in rows), rows
+
+
+@case("D-69: allow_direct=false → FAIL (явный отказ прямого ответа)")
+def _():
+    criteria = dict(DIRECT_CRITERIA)
+    criteria["allow_direct"] = False
+    ok, rows = run(criteria, DIRECT_EVENTS)
+    assert not ok, rows
+
+
+@case("D-69: прямой ответ + tool/call → FAIL (файловый путь требует claim)")
+def _():
+    events = DIRECT_EVENTS[:2] + [
+        "tool/call read /mnt/x", "tool/result ok текст", "step 1, потрачено 0.00000000",
+        "run/direct прямой ответ", DIRECT_EVENTS[-1],
+    ]
+    ok, rows = run(DIRECT_CRITERIA, events)
+    assert not ok, rows
+    assert any(name == "статус = done" and not passed for name, passed, _ in rows), rows
+
+
+@case("D-69: прямой ответ + unknown-cost (D-54) → PASS с пометкой НЕ 0")
+def _():
+    events = DIRECT_EVENTS[:-1] + [
+        "step/error провайдер не сообщил расход: бюджет проверить нельзя",
+        DIRECT_EVENTS[-1],
+    ]
+    ok, rows = run(DIRECT_CRITERIA, events)
+    assert ok, rows
+    assert any(name == "статус = done" and passed and "unknown-cost" in detail
+               and "НЕ 0" in detail for name, passed, detail in rows), rows
+
+
+@case("D-69: прямой ответ с пустым run/end → FAIL")
+def _():
+    events = DIRECT_EVENTS[:-1] + ["run/end "]
+    ok, rows = run(DIRECT_CRITERIA, events)
+    assert not ok, rows
+
+
 def main() -> int:
     failed = 0
     for name, fn in CASES:

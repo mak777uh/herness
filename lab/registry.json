@@ -1952,6 +1952,24 @@
    "status": "running",
    "updated": "2026-12-15",
    "note": "T37.1 fix CI 49541301614 (herness E-037 = TASK37-SPEED-R1 = lab E-009/E-008); R12 E-0185/carrier E-0184; closure — в closure TASK37."
+  },
+  {
+   "id": "E-0188",
+   "title": "T37.1c-DIRECT-BASELINE: carrier loopmod+accept (D-69)",
+   "hypothesis": "Один путь агента без классификатора-ворот; прямой ответ direct только с allow_direct; tool-путь/D-54/S13 не ослаблены.",
+   "prereg": "lab/prereg/T37.1c-DIRECT-BASELINE.json",
+   "status": "running",
+   "updated": "2026-12-15",
+   "note": "T37.1c D-67/D-68/D-69; R14 E-0189/carrier E-0188; T37.1b/R13 (E-0186/E-0187) остановлен владельцем и не коммичен; closure — в closure TASK37."
+  },
+  {
+   "id": "E-0189",
+   "title": "W03-REVIEW3-SUCCESSOR-BASELINE-R14: direct answer loopmod+accept (T37.1c D-69)",
+   "hypothesis": "Один путь агента без классификатора-ворот; прямой ответ direct только с allow_direct; tool-путь/D-54/S13 не ослаблены.",
+   "prereg": "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R14.json",
+   "status": "running",
+   "updated": "2026-12-15",
+   "note": "T37.1c D-67/D-68/D-69; R14 E-0189/carrier E-0188; T37.1b/R13 (E-0186/E-0187) остановлен владельцем и не коммичен; closure — в closure TASK37."
   }
  ]
 }
