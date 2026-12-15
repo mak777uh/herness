@@ -1,0 +1,14 @@
+T37.1 (herness E-037 = TASK37-SPEED-R1 = lab E-009/E-008) FIX-RUNS после CI 49541301614
+Исходный CI: run 49541301614 на 85902cb — FAILED только «негативные тесты инструмента» (Selftest):
+- W03 review3 8/9: loopmod 3bff786d… (mixed-EOL локальный) vs a99a57e5… (чистый checkout all-CRLF);
+- W18 clean clone 12/14 (тот же EOL + каскад review3);
+- test_observability 4/6: run/chat отсутствовал в карте (15 vs 14), --check rc=1.
+Причина: при добавлении chat_t37_tests 46 строк дописаны LF в CRLF-файл → mixed-EOL; Git checkout с eol=crlf даёт all-CRLF; representation-пин разошёлся. Поведение T37.1 не менялось.
+Фикс (commit 0330e777a…, run 49544831365 — SUCCESS, все jobs):
+- loopmod.rs нормализован в all-CRLF: 276184 байт, 5068 CRLF, sha256 a99a57e5…; LF blob 271116/203d8c76… не изменился;
+- W03 R12 (E-0185) + corrected carrier E-0184 (T37.1-CHAT-BASELINE-R2, sealed): R11 E-0183/E-0182 остаются историческими; R11 сохраняет accept 8127d2fc…, loopmod авторизуется R12; R12 baseline сходится; исторические sealed не переписаны;
+- W18 пины: checkout 276184/5068/a99a57e5…, blob 271116/203d8c76…; локально 14/14;
+- observability: run/chat в lab/tools/observability-map.json (15/15), test_observability 15/15, --check rc=0, 6/6;
+- локально: review3 9/9, W18 14/14, test_observability 6/6, test_accept 36/36, test_journal_usage 11/11, Rust 245/245; build_room --check rc=0; callgraph PASS;
+- gates 44/36 и замороженные файлы не менялись; /ask не запускался; новых агентов/ячеек нет; ключи не печатались.
+Границы T37.1 прежние: 1-call чат только для простого чата без файловых/инструментных маркеров; тёплая комната/стриминг/stream.jsonl — T37.2/T37.3.
