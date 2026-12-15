@@ -124,6 +124,10 @@ herness начинается с вопроса: **что именно разре
 - **Подложенные дефекты.** Проба должна поймать намеренно сломанный гейт: `python bin/gate_probe.py --profile full`. Если данных для проверки нет, это печатается как N/A с причиной.
 - **Витрина.** Числа README сверяются с артефактами, команды — с существующими скриптами: `python bin/readme_check.py` и `python bin/readme_numbers.py`.
 
+**Окружение и CI.** Нужны Python 3.12+ (в CI — 3.13) и `pip install jsonschema`; локальный вход — `python bin/hs.py gates --profile auto`. CI гоняет 7 job'ов: гейты (`auto`), проверку утверждений, selftest, допуск и test-only репетицию, Rust-тесты ядра, плагин кадров HSJ2 и Lean.
+
+**Граница Lean-проверки.** Агрегат `Proofs` обязан собраться; четыре негатива — `Proofs.Negative`, `Proofs.BridgeNegative`, `Proofs.PartBridgeNegative`, `Proofs.CompositionNegative` — обязаны упасть с инверсией кода; аксиомы теорем — host-only (`lean_wsl`), вне CI; запуск — `python bin/lean_ci_negative.py --run`. Живые прогоны, QEMU-комната и production activation в CI не проверяются.
+
 Полный список приборов, команды и границы CI — в [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## Чего это не доказывает
