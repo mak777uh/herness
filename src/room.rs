@@ -9,6 +9,7 @@ use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use serde_json::json;
+use serde::{Deserialize, Serialize};
 
 use crate::cells::ChatRow;
 
@@ -587,5 +588,244 @@ mod tests {
     fn tail_text_keeps_last_chars() {
         assert_eq!(tail_text("abc\r\ndef", 3), "def");
         assert_eq!(tail_text("short", 100), "short");
+    }
+}
+
+// ---------- Кэш готовности комнаты (task-36, D-56) ----------
+// Быстрый путь при старте: валидный штамп `data/room-check.json` с совпавшим отпечатком
+// (lab/room.json, образ, hs-core, ядра/initramfs, README/CLAIMS/NOT-CLAIMED, docs/, bin/) —
+// без WSL/loop-mount. Глубокая проверка (`build_room.py --check`) — только в фоне/по кнопке.
+// В штампе нет секретов — только ok/время/отпечаток/проблемы.
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct ReadinessCache {
+    pub ok: bool,
+    /// Локальное ISO-время проверки "YYYY-MM-DDTHH:MM:SS".
+    pub checked_at: String,
+    pub checked_at_unix: u64,
+    pub fingerprint: String,
+    #[serde(default)]
+    pub problems: Vec<String>,
+    #[serde(default)]
+    pub deep: bool,
+    #[serde(default)]
+    pub duration_ms: u64,
+}
+
+pub fn readiness_cache_path(data_dir: &Path) -> PathBuf {
+    data_dir.join("room-check.json")
+}
+
+fn sig_line(out: &mut Vec<String>, root: &Path, rel: &str) {
+    let path = root.join(rel);
+    match fs::metadata(&path) {
+        Ok(meta) => {
+            let mtime = meta
+                .modified()
+                .ok()
+                .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
+                .map(|d| d.as_millis())
+                .unwrap_or(0);
+            out.push(format!("{rel}:{}:{mtime}", meta.len()));
+        }
+        Err(_) => out.push(format!("{rel}:missing")),
+    }
+}
+
+fn collect_dir_sigs(out: &mut Vec<String>, root: &Path, rel_dir: &str, depth: usize) {
+    if depth == 0 {
+        return;
+    }
+    let Ok(entries) = fs::read_dir(root.join(rel_dir)) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let name = entry.file_name().to_string_lossy().to_string();
+        let rel = format!("{rel_dir}/{name}");
+        if entry.path().is_dir() {
+            collect_dir_sigs(out, root, &rel, depth - 1);
+        } else {
+            sig_line(out, root, &rel);
+        }
+    }
+}
+
+/// Отпечаток готовности (размер+mtimestamp в мс; только stat, без WSL). Секретов не содержит.
+pub fn readiness_fingerprint(root: &Path) -> String {
+    use std::collections::hash_map::DefaultHasher;
+    use std::hash::{Hash, Hasher};
+    let mut lines: Vec<String> = Vec::new();
+    for rel in [
+        "lab/room.json",
+        "core-rs/acc.img",
+        "core-rs/hs-core",
+        "core-rs/boot/vmlinuz-own-hardened2",
+        "core-rs/boot/initramfs.cpio.gz",
+        "README.md",
+        "CLAIMS.md",
+        "NOT-CLAIMED.md",
+    ] {
+        sig_line(&mut lines, root, rel);
+    }
+    if let Ok(entries) = fs::read_dir(root.join("core-rs").join("boot")) {
+        for entry in entries.flatten() {
+            let name = entry.file_name().to_string_lossy().to_string();
+            if name.starts_with("vmlinuz") || name.starts_with("initramfs") {
+                sig_line(&mut lines, root, &format!("core-rs/boot/{name}"));
+            }
+        }
+    }
+    collect_dir_sigs(&mut lines, root, "docs", 3);
+    collect_dir_sigs(&mut lines, root, "bin", 1);
+    lines.sort();
+    lines.dedup();
+    let mut hasher = DefaultHasher::new();
+    for line in &lines {
+        line.hash(&mut hasher);
+    }
+    format!("{:016x}", hasher.finish())
+}
+
+pub fn load_readiness_cache(data_dir: &Path) -> Option<ReadinessCache> {
+    let text = fs::read_to_string(readiness_cache_path(data_dir)).ok()?;
+    serde_json::from_str::<ReadinessCache>(&text).ok()
+}
+
+pub fn save_readiness_cache(data_dir: &Path, cache: &ReadinessCache) -> Result<(), String> {
+    fs::create_dir_all(data_dir).map_err(|e| format!("не создать {}: {e}", data_dir.display()))?;
+    let text = serde_json::to_string_pretty(cache).map_err(|e| e.to_string())?;
+    fs::write(readiness_cache_path(data_dir), text + "\n")
+        .map_err(|e| format!("не записать room-check.json: {e}"))
+}
+
+pub fn clear_readiness_cache(data_dir: &Path) {
+    let _ = fs::remove_file(readiness_cache_path(data_dir));
+}
+
+/// Быстрый путь: валидный ok-штамп с совпавшим отпечатком. None → нужна глубокая проверка.
+pub fn fast_readiness(root: &Path, data_dir: &Path) -> Option<ReadinessCache> {
+    let cache = load_readiness_cache(data_dir)?;
+    if !cache.ok {
+        return None;
+    }
+    if cache.fingerprint != readiness_fingerprint(root) {
+        return None;
+    }
+    Some(cache)
+}
+
+/// RoomCheck из кэша (для UI: «ok (проверено HH:MM)», без глубокого запуска).
+pub fn cache_to_check(cache: &ReadinessCache) -> RoomCheck {
+    RoomCheck {
+        ok: cache.ok,
+        problems: cache.problems.clone(),
+        hints: Vec::new(),
+        details: Vec::new(),
+        manifest_ok: cache.ok.then_some(true),
+        manifest_detail: format!("кэш readiness (проверено {})", cache.checked_at),
+    }
+}
+
+#[cfg(test)]
+mod readiness_tests {
+    use super::*;
+
+    fn tmp_root(tag: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!(
+            "herness-readiness-test-{tag}-{}-{}",
+            std::process::id(),
+            SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0)
+        ));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(dir.join("lab")).unwrap();
+        fs::write(dir.join("lab").join("room.json"), "{\"version\":1}").unwrap();
+        dir
+    }
+
+    #[test]
+    fn fingerprint_changes_when_manifest_source_changes() {
+        let root = tmp_root("fp");
+        let fp1 = readiness_fingerprint(&root);
+        let fp2 = readiness_fingerprint(&root);
+        assert_eq!(fp1, fp2, "одинаковые файлы → одинаковый отпечаток");
+        fs::create_dir_all(root.join("docs")).unwrap();
+        fs::write(root.join("docs").join("x.md"), "one").unwrap();
+        let fp3 = readiness_fingerprint(&root);
+        assert_ne!(fp1, fp3, "новый файл в docs меняет отпечаток");
+        fs::write(root.join("docs").join("x.md"), "two-longer").unwrap();
+        let fp4 = readiness_fingerprint(&root);
+        assert_ne!(fp3, fp4, "изменение размера/времени меняет отпечаток");
+        fs::write(root.join("lab").join("room.json"), "{\"version\":2}").unwrap();
+        let fp5 = readiness_fingerprint(&root);
+        assert_ne!(fp4, fp5, "lab/room.json меняет отпечаток");
+    }
+
+    #[test]
+    fn fast_readiness_requires_matching_fingerprint_and_ok() {
+        let root = tmp_root("fast");
+        let data = root.join("data");
+        let fp = readiness_fingerprint(&root);
+        let cache = ReadinessCache {
+            ok: true,
+            checked_at: "2026-12-15T13:20:00".into(),
+            checked_at_unix: 1,
+            fingerprint: fp.clone(),
+            problems: vec![],
+            deep: true,
+            duration_ms: 1780,
+        };
+        save_readiness_cache(&data, &cache).unwrap();
+        assert!(fast_readiness(&root, &data).is_some(), "совпавший штамп — быстрый путь");
+        // изменился отпечаток → нужна глубокая проверка
+        fs::write(root.join("lab").join("room.json"), "{\"version\":3}").unwrap();
+        assert!(fast_readiness(&root, &data).is_none(), "отпечаток изменился → invalidate");
+        // ok=false никогда не принимается быстрым путём
+        let mut bad = cache.clone();
+        bad.ok = false;
+        save_readiness_cache(&data, &bad).unwrap();
+        fs::write(root.join("lab").join("room.json"), "{\"version\":1}").unwrap();
+        // fingerprint в кэше старый — даже после возврата файла нужен deep (проверяем сам факт)
+        assert!(fast_readiness(&root, &data).is_none(), "ok=false → invalidate");
+    }
+
+    #[test]
+    fn cache_roundtrip_and_corrupt_tolerated() {
+        let root = tmp_root("corrupt");
+        let data = root.join("data");
+        assert!(load_readiness_cache(&data).is_none(), "нет файла → None");
+        let cache = ReadinessCache {
+            ok: true,
+            checked_at: "2026-12-15T13:20:00".into(),
+            checked_at_unix: 42,
+            fingerprint: "abc".into(),
+            problems: vec![],
+            deep: true,
+            duration_ms: 5,
+        };
+        save_readiness_cache(&data, &cache).unwrap();
+        let loaded = load_readiness_cache(&data).unwrap();
+        assert_eq!(loaded.fingerprint, "abc");
+        assert_eq!(loaded.checked_at_unix, 42);
+        fs::write(readiness_cache_path(&data), "{broken json").unwrap();
+        assert!(load_readiness_cache(&data).is_none(), "битый JSON терпится");
+        assert!(fast_readiness(&root, &data).is_none());
+        clear_readiness_cache(&data);
+        assert!(!readiness_cache_path(&data).exists());
+        let check = cache_to_check(&cache);
+        assert!(check.ok);
+        assert!(check.problems.is_empty());
+    }
+
+    #[test]
+    fn fingerprint_is_fast_and_stable() {
+        let root = tmp_root("speed");
+        let t = Instant::now();
+        let a = readiness_fingerprint(&root);
+        let ms = t.elapsed().as_millis();
+        let b = readiness_fingerprint(&root);
+        assert_eq!(a, b);
+        assert!(ms < 500, "отпечаток только stat'ит файлы: {ms} мс");
+        let text = fs::read_to_string(readiness_cache_path(&root.join("data"))).unwrap_or_default();
+        assert!(!text.contains("sk-"), "в штампе нет секретов");
     }
 }

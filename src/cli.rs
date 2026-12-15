@@ -30,7 +30,7 @@ fn main() {
     let _ = ensure_runtime(&runtime);
 
     if tail.iter().any(|a| a == "--help" || a == "-h") {
-        println!("herness-cli [--root <path>] [--check] [--bridge] [--ask \"<задача>\"] [--vision <png> [--prompt <текст>] [--model <имя>]]");
+        println!("herness-cli [--root <path>] [--check [--fast|--deep]] [--bridge] [--ask \"<задача>\"] [--vision <png> [--prompt <текст>] [--model <имя>]]");
         return;
     }
     if let Some(image) = arg_value(tail, "--vision") {
@@ -245,12 +245,84 @@ fn main() {
         return;
     }
 
-    // по умолчанию --check
+    // по умолчанию --check: быстрый путь по валидному штампу readiness, иначе глубокая проверка.
+    let force_fast = tail.iter().any(|a| a == "--fast");
+    let force_deep = tail.iter().any(|a| a == "--deep");
+    let data_dir = herness_ui::data_dir();
+    let bridge_t0 = std::time::Instant::now();
     let bridge_ok = bridge::bridge_health();
-    let check = room::check_room(&root, &runtime, true);
+    let bridge_ms = bridge_t0.elapsed().as_millis();
+    let mut readiness_line = String::new();
+    let check = if force_fast {
+        let t0 = std::time::Instant::now();
+        let cached = room::fast_readiness(&root, &data_dir);
+        let ms = t0.elapsed().as_millis();
+        match cached {
+            Some(cache) => {
+                readiness_line = format!(
+                    "readiness: fast {} ms (cached, проверено {})",
+                    ms, cache.checked_at
+                );
+                room::cache_to_check(&cache)
+            }
+            None => {
+                println!("readiness: fast {} ms — валидного штампа нет (нужен --deep)", ms);
+                std::process::exit(1);
+            }
+        }
+    } else {
+        let cached = if force_deep {
+            None
+        } else {
+            let t0 = std::time::Instant::now();
+            let c = room::fast_readiness(&root, &data_dir);
+            let ms = t0.elapsed().as_millis();
+            if let Some(cache) = &c {
+                readiness_line = format!(
+                    "readiness: fast {} ms (cached, проверено {})",
+                    ms, cache.checked_at
+                );
+            }
+            c
+        };
+        match cached {
+            Some(cache) => room::cache_to_check(&cache),
+            None => {
+                let t0 = std::time::Instant::now();
+                let check = room::check_room(&root, &runtime, true);
+                let ms = t0.elapsed().as_millis();
+                readiness_line = format!("readiness: deep {} ms (сохранён штамп)", ms);
+                if check.ok {
+                    let cache = room::ReadinessCache {
+                        ok: true,
+                        checked_at: room::now_local(),
+                        checked_at_unix: std::time::SystemTime::now()
+                            .duration_since(std::time::UNIX_EPOCH)
+                            .map(|d| d.as_secs())
+                            .unwrap_or(0),
+                        fingerprint: room::readiness_fingerprint(&root),
+                        problems: Vec::new(),
+                        deep: true,
+                        duration_ms: ms as u64,
+                    };
+                    if let Err(err) = room::save_readiness_cache(&data_dir, &cache) {
+                        eprintln!("readiness: не сохранён штамп: {err}");
+                    }
+                } else {
+                    room::clear_readiness_cache(&data_dir);
+                }
+                check
+            }
+        }
+    };
+    if readiness_line.is_empty() {
+        readiness_line = "readiness: —".to_string();
+    }
     println!("root: {}", root.display());
     println!("мост 8790: {}", if bridge_ok { "ok" } else { "off" });
     println!("комната: {}", if check.ok { "ok" } else { "НЕ ГОТОВА" });
+    println!("{}", readiness_line);
+    println!("timing: bridge_health {} ms", bridge_ms);
     for detail in &check.details {
         println!("  ✓ {detail}");
     }

@@ -39,8 +39,13 @@ const BAD: Color32 = theme::DANGER;
 const WARN: Color32 = theme::WARN;
 
 enum BgEvent {
-    Bridge { ok: bool, detail: String },
-    Room(herness_ui::room::RoomCheck),
+    Bridge { ok: bool, detail: String, ms: u64 },
+    Room {
+        check: herness_ui::room::RoomCheck,
+        duration_ms: u64,
+        fingerprint: String,
+        checked_at: String,
+    },
 }
 
 struct AutoShot {
@@ -102,6 +107,10 @@ pub struct HerenessApp {
     bridge_note: String,
     room: Option<herness_ui::room::RoomCheck>,
     room_checking: bool,
+    /// Локальное ISO-время последней успешной/неуспешной проверки готовности (для «ok (проверено HH:MM)»).
+    room_checked_at: Option<String>,
+    /// Время постановки ask в очередь (тайминги: queued → first-response → finish).
+    queued_at: Option<Instant>,
     running_cell: Option<String>,
     running_session: Option<String>,
     action_error: Option<String>,
@@ -188,6 +197,16 @@ impl HerenessApp {
             selected,
             bridge_ok
         ));
+        // task-36 (D-56): быстрый путь готовности — по штампу data/room-check.json (без WSL/loop-mount).
+        let readiness_t0 = Instant::now();
+        let readiness_cache = herness_ui::room::fast_readiness(&root, &data_dir);
+        let readiness_fast_ms = readiness_t0.elapsed().as_millis();
+        herness_ui::log_line(&format!(
+            "gui: readiness fast {} ms cached={} (ok={})",
+            readiness_fast_ms,
+            readiness_cache.is_some(),
+            readiness_cache.as_ref().map(|c| c.ok).unwrap_or(false)
+        ));
         let initial_right_panel = if std::env::var("HERNESS_UI_OPEN_USAGE").ok().as_deref() == Some("1") {
             Some(RightPanel::Usage)
         } else if store.state.settings.usage == "detailed" {
@@ -210,8 +229,10 @@ impl HerenessApp {
             bridge_ok,
             bridge_probed: bridge_ok,
             bridge_note: String::new(),
-            room: None,
-            room_checking: true,
+            room: readiness_cache.as_ref().map(herness_ui::room::cache_to_check),
+            room_checking: readiness_cache.is_none(),
+            room_checked_at: readiness_cache.as_ref().map(|c| c.checked_at.clone()),
+            queued_at: None,
             running_cell: None,
             running_session: None,
             action_error: None,
@@ -248,16 +269,18 @@ impl HerenessApp {
             goal_input: String::new(),
             schedule_edit_id: None,
         };
-        app.spawn_checks();
+        app.spawn_checks(readiness_cache.is_none());
         app
     }
 
-    fn spawn_checks(&self) {
+    fn spawn_checks(&self, deep: bool) {
         let tx = self.bg_tx.clone();
         let root = self.root.clone();
         let runtime = self.runtime.clone();
         thread::spawn(move || {
+            let bridge_t0 = Instant::now();
             let bridge_result = bridge::ensure_bridge(&root, &runtime);
+            let bridge_ms = bridge_t0.elapsed().as_millis() as u64;
             let (ok, detail) = match bridge_result {
                 Ok(started) => (
                     true,
@@ -265,20 +288,30 @@ impl HerenessApp {
                 ),
                 Err(err) => (false, err),
             };
-            let _ = tx.send(BgEvent::Bridge { ok, detail });
-            let check = herness_ui::room::check_room(&root, &runtime, true);
-            let _ = tx.send(BgEvent::Room(check));
+            let _ = tx.send(BgEvent::Bridge { ok, detail, ms: bridge_ms });
+            if deep {
+                let t0 = Instant::now();
+                let check = herness_ui::room::check_room(&root, &runtime, true);
+                let duration_ms = t0.elapsed().as_millis() as u64;
+                let fingerprint = herness_ui::room::readiness_fingerprint(&root);
+                let checked_at = herness_ui::room::now_local();
+                let _ = tx.send(BgEvent::Room {
+                    check,
+                    duration_ms,
+                    fingerprint,
+                    checked_at,
+                });
+            }
         });
     }
 
     fn start_recheck(&mut self) {
-        self.room = None;
+        // task-36: не сбрасываем последний известный статус (не показываем «НЕ ГОТОВА» на время
+        // проверки); глубокая проверка идёт в фоне, UI/отправка не блокируются.
         self.room_checking = true;
-        self.bridge_probed = false;
-        self.bridge_note.clear();
         self.action_error = None;
-        self.spawn_checks();
-        herness_ui::log_line("gui: повторная проверка комнаты/моста");
+        self.spawn_checks(true);
+        herness_ui::log_line("gui: повторная проверка комнаты/моста (в фоне)");
     }
 
     fn cell_id(&self) -> String {
@@ -364,8 +397,19 @@ impl HerenessApp {
         }
     }
 
+    /// Отправка/ручные действия не ждут глубокую проверку (D-56): известный ok — можно,
+    /// неизвестно (первый старт/перепроверка без штампа) — тоже можно (провал покажет честно
+    /// воркер), только явный «не готова» блокирует.
     fn room_ready(&self) -> bool {
-        self.room.as_ref().map(|r| r.ok).unwrap_or(false) && !self.room_checking
+        match &self.room {
+            Some(check) => check.ok,
+            None => true,
+        }
+    }
+
+    /// Строгий известный-ok для авто-циклов (goal/schedule/доска): не запускать вслепую.
+    fn room_known_ok(&self) -> bool {
+        self.room.as_ref().map(|r| r.ok).unwrap_or(false)
     }
 
     /// Поставить прогон в воркер. Возвращает false, если комната занята/не готова.
@@ -382,6 +426,9 @@ impl HerenessApp {
             cell.notice = None;
         }
         let target_cell_id = job.cell_id.clone();
+        let job_cell_log = job.cell_id.clone();
+        let job_auto_log = job.auto;
+        let job_len_log = job.task.chars().count();
         if let Err(err) = self.job_tx.send(job) {
             self.running_cell = None;
             self.running_session = None;
@@ -392,6 +439,11 @@ impl HerenessApp {
             self.action_error = Some(format!("воркер недоступен: {err}"));
             return false;
         }
+        self.queued_at = Some(Instant::now());
+        herness_ui::log_line(&format!(
+            "gui: ask queued cell={} auto={} len={}",
+            job_cell_log, job_auto_log, job_len_log
+        ));
         true
     }
 
@@ -888,6 +940,13 @@ impl HerenessApp {
                     if let Some(cell) = self.cells.iter_mut().find(|c| c.id == cell_id) {
                         cell.running = true;
                     }
+                    if let Some(t0) = self.queued_at {
+                        herness_ui::log_line(&format!(
+                            "gui: ask first-response {} ms (worker started cell={})",
+                            t0.elapsed().as_millis(),
+                            cell_id
+                        ));
+                    }
                 }
                 WorkerEvent::Finished {
                     cell_id,
@@ -897,6 +956,14 @@ impl HerenessApp {
                     chat_path,
                     result,
                 } => {
+                    if let Some(t0) = self.queued_at.take() {
+                        herness_ui::log_line(&format!(
+                            "gui: ask finish {} ms (cell={}) result={}",
+                            t0.elapsed().as_millis(),
+                            cell_id,
+                            if result.is_ok() { "ok" } else { "err" }
+                        ));
+                    }
                     self.running_cell = None;
                     self.running_session = None;
                     let was_auto = self.running_auto;
@@ -984,34 +1051,75 @@ impl HerenessApp {
         self.usage_rows = metrics::read_rows(&self.data_dir);
         while let Ok(event) = self.bg_rx.try_recv() {
             match event {
-                BgEvent::Bridge { ok, detail } => {
+                BgEvent::Bridge { ok, detail, ms } => {
                     self.bridge_ok = ok;
                     self.bridge_probed = true;
                     self.bridge_note = detail.clone();
                     if ok {
-                        herness_ui::log_line(&format!("gui: мост ok ({detail})"));
+                        herness_ui::log_line(&format!("gui: мост ok ({detail}) за {ms} ms"));
                     } else {
-                        herness_ui::log_line(&format!("gui: мост НЕ поднят: {detail}"));
+                        herness_ui::log_line(&format!("gui: мост НЕ поднят ({ms} ms): {detail}"));
                     }
                 }
-                BgEvent::Room(check) => {
+                BgEvent::Room {
+                    check,
+                    duration_ms,
+                    fingerprint,
+                    checked_at,
+                } => {
                     self.room_checking = false;
+                    self.room_checked_at = Some(checked_at.clone());
+                    let current_fp = herness_ui::room::readiness_fingerprint(&self.root);
+                    let fp_current = current_fp == fingerprint;
                     herness_ui::log_line(&format!(
-                        "gui: проверка комнаты ok={} problems={}",
+                        "gui: readiness deep {} ms ok={} problems={} fp_match={}",
+                        duration_ms,
                         check.ok,
-                        check.problems.len()
+                        check.problems.len(),
+                        fp_current
                     ));
                     for p in &check.problems {
                         herness_ui::log_line(&format!("gui: комната: {p}"));
+                    }
+                    if check.ok {
+                        if fp_current {
+                            let cache = herness_ui::room::ReadinessCache {
+                                ok: true,
+                                checked_at,
+                                checked_at_unix: std::time::SystemTime::now()
+                                    .duration_since(std::time::UNIX_EPOCH)
+                                    .map(|d| d.as_secs())
+                                    .unwrap_or(0),
+                                fingerprint,
+                                problems: Vec::new(),
+                                deep: true,
+                                duration_ms,
+                            };
+                            if let Err(err) = herness_ui::room::save_readiness_cache(&self.data_dir, &cache) {
+                                herness_ui::log_line(&format!("gui: readiness штамп не сохранён: {err}"));
+                            }
+                        } else {
+                            herness_ui::log_line(
+                                "gui: readiness отпечаток изменился во время проверки — штамп не сохранён",
+                            );
+                        }
+                    } else {
+                        herness_ui::room::clear_readiness_cache(&self.data_dir);
                     }
                     self.room = Some(check);
                 }
             }
         }
         if self.last_bridge_check.elapsed() > Duration::from_millis(1200) {
+            let health_t0 = Instant::now();
             let ok = bridge::bridge_health();
+            let health_ms = health_t0.elapsed().as_millis();
             if ok != self.bridge_ok {
-                herness_ui::log_line(&format!("gui: мост статус {}", if ok { "ok" } else { "off" }));
+                herness_ui::log_line(&format!(
+                    "gui: мост статус {} ({} ms)",
+                    if ok { "ok" } else { "off" },
+                    health_ms
+                ));
             }
             self.bridge_ok = ok;
             if ok {
@@ -1109,7 +1217,7 @@ impl HerenessApp {
                 g.revision = g.revision.saturating_add(1);
                 g.updated_at = cells::now_local();
                 let _ = self.store.set_goal_by_session(session_id, Some(g.clone()));
-                if self.running_cell.is_some() || !self.room_ready() {
+                if self.running_cell.is_some() || !self.room_known_ok() {
                     self.notifications.push("Цель: следующий раунд отложен (комната занята/не готова)".to_string());
                     return;
                 }
@@ -1149,7 +1257,7 @@ impl HerenessApp {
                 return;
             }
         }
-        if (self.board_auto || continuous_on) && self.running_cell.is_none() && self.room_ready() && self.bridge_ok {
+        if (self.board_auto || continuous_on) && self.running_cell.is_none() && self.room_known_ok() && self.bridge_ok {
             if let Some(task) = self.board.next_pending() {
                 if !self.cells.is_empty() {
                     let idx = self.board_next_cell % self.cells.len();
@@ -1160,7 +1268,7 @@ impl HerenessApp {
                 }
             }
         }
-        if self.running_cell.is_some() || !self.room_ready() {
+        if self.running_cell.is_some() || !self.room_known_ok() {
             return;
         }
         let now = schedule::now_secs();
@@ -2718,14 +2826,24 @@ impl HerenessApp {
                 .color(DIM),
             );
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                let (room_color, room_text) = if self.room_checking && self.room.is_none() {
-                    (WARN, "проверяю…".to_string())
-                } else {
-                    match &self.room {
-                        Some(check) if check.ok => (OK, "ok".to_string()),
-                        Some(check) => (BAD, format!("не готова ({})", check.problems.len())),
-                        None => (WARN, "проверяю…".to_string()),
-                    }
+                let room_hhmm = self
+                    .room_checked_at
+                    .as_deref()
+                    .and_then(|s| s.get(11..16))
+                    .unwrap_or("");
+                let (room_color, room_text) = match &self.room {
+                    Some(check) if check.ok => (
+                        OK,
+                        if room_hhmm.is_empty() {
+                            "ok".to_string()
+                        } else {
+                            format!("ok (проверено {room_hhmm})")
+                        },
+                    ),
+                    Some(check) if self.room_checking => (WARN, "проверяется…".to_string()),
+                    Some(check) => (BAD, format!("не готова ({})", check.problems.len())),
+                    None if self.room_checking => (WARN, "проверяется…".to_string()),
+                    None => (WARN, "неизвестно".to_string()),
                 };
                 ui.label(
                     RichText::new(format!("комната: {room_text}"))
@@ -2778,13 +2896,13 @@ impl HerenessApp {
             ui.add_space(8.0);
             ui.horizontal(|ui| {
                 ui.spinner();
-                ui.label(RichText::new("Проверяю комнату и мост Alibaba…").color(DIM).size(12.0));
+                ui.label(RichText::new("Проверяется готовность комнаты…").color(DIM).size(12.0));
             });
             ui.add_space(6.0);
         }
 
         if let Some(check) = &self.room {
-            if !check.ok {
+            if !check.ok && !self.room_checking {
                 Frame::new()
                     .fill(theme::DANGER_TINT)
                     .stroke(Stroke::new(1.0, theme::DANGER_BORDER))

@@ -255,3 +255,34 @@ One-shot прогон на задачу (без многоходовой пам�
 - **Проверка**: 35/35 тестов; переносимость на temp-доме: vision-проба ok (input 17, cache_read 256,
   ≈19 tok/s), GUI `--screenshot` ok, providers `env_dir=C:\111\env`; legacy `data` не изменён.
   Запись: `C:\111\herness-lab\results\E-039-release\run-2026-12-15T10-05-53.json` (passed; C — после 44).
+
+## task-36 (быстрая проверка готовности, D-56 / SPEED.md)
+
+- `data\room-check.json` — штамп успешной глубокой проверки: `{ok, checked_at, checked_at_unix,
+  fingerprint, problems[], deep, duration_ms}` (без секретов). Отпечаток
+  `room::readiness_fingerprint(root)` — только stat: `lab/room.json`, `core-rs/acc.img`,
+  `core-rs/hs-core`, `core-rs/boot/vmlinuz*`/`initramfs*`, `README.md`, `CLAIMS.md`,
+  `NOT-CLAIMED.md`, `docs/**`, `bin/*` (размер+mtimestamp в мс).
+- **Быстрый путь**: при старте GUI/CLI `room::fast_readiness(root, data_dir)` — валидный
+  `ok`-штамп с совпавшим отпечатком → readiness без WSL/loop-mount (**82–91 мс**, было 1,78 с
+  у всего `--check`). Отпечаток изменился/штампа нет/`ok=false`/битый JSON → глубокая проверка
+  (`build_room.py --check`) в фоне; по завершении ok-проверки штамп сохраняется, иначе удаляется.
+- **UI**: статус в шапке «комната: проверяется…» на время проверки, «ok (проверено HH:MM)» при
+  валидном штампе/после deep, «не готова (N)» — только после завершённой неуспешной проверки;
+  баннер «Комната не готова» не показывается, пока идёт перепроверка. Кнопка «Проверить снова»
+  запускает deep в фоне, не сбрасывая последний известный статус. Отправка (`room_ready`) не
+  ждёт глубокую проверку (известный ok или «пока неизвестно» — пропускаем, провал покажет
+  воркер); авто-циклы Goal/Continuous/доска — строго по известному ok (`room_known_ok`).
+- **Тайминги** в `logs\client.log`: `readiness fast N ms cached=…`, `readiness deep N ms ok=…
+  fp_match=…`, `мост ok (…) за N ms`, `мост статус … (N ms)`, `ask queued`, `ask
+  first-response N ms` (старт воркера), `ask finish N ms`.
+- **CLI**: `herness-cli --check` — по умолчанию fast по валидному штампу, иначе deep+сохранение;
+  `--fast` — только штамп (иначе rc=1 «валидного штампа нет»); `--deep` — принудительно глубоко.
+- **Проверка**: 39/39 тестов (+4 readiness: отпечаток/инвалидация/roundtrip/битый JSON);
+  CLI: чистый старт — readiness deep 676 мс (весь `--check` 1,81 с), повтор — fast 82 мс (весь
+  118 мс), `--fast` 114/73 мс, `--deep` 791/683 мс; GUI: 1-й запуск (без штампа) — fast 0 →
+  deep 760 мс (штамп), 2-й — fast 91 мс cached=true (deep не запускался). Скриншоты:
+  `logs/shot-task36-checking-1280x720-logical.png` («проверяется…», без баннера),
+  `logs/shot-task36-cached-1280x720-logical.png`. Вклад в
+  `results/E-009-warm-room/run-…-readiness.json` (void: итог E-009 — после task-37 тёплой комнаты).
+  E-001 не хуже (без новых тяжёлых зависимостей). Остаток: тёплая QEMU-комната/стриминг — task-37.
