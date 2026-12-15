@@ -1915,7 +1915,25 @@
    "prereg": "lab/prereg/TASK37-SPEED-R1.json",
    "status": "running",
    "updated": "2026-12-15",
-   "note": "prereg запечатан ДО кода на baseline 4f3fc1b (CI 49536513222 success); closure — research/outputs/TASK37-SPEED-R1-CLOSURE.txt (план); фазы T37.1 short path → T37.2 warm room → T37.3 streaming → T37.4 E-009/E-008; 1 smoke max после согласования (D-55)."
+   "note": "herness E-037 = TASK37-SPEED-R1 = lab E-009-warm-room / E-008-stream (D-56/D-59/D-64, task-37); НЕ путать с lab E-037-cells (D-51/CELLS/task-31). lab-запись E-037 с другим смыслом не создаётся; prereg aea1085d53bb89ed…, baseline 4f3fc1b (CI 49536513222 success); фазы T37.1 short path → T37.2 warm → T37.3 streaming → T37.4 E-009/E-008; W03 R11/carrier E-0182/E-0183 для loopmod+accept (T37.1)."
+  },
+  {
+   "id": "E-0182",
+   "title": "T37.1-CHAT-BASELINE: carrier loopmod+accept",
+   "hypothesis": "Легальный successor/carrier для T37.1 1-call chat short path сохраняет W03/D-54/S13 controls.",
+   "prereg": "lab/prereg/T37.1-CHAT-BASELINE.json",
+   "status": "running",
+   "updated": "2026-12-15",
+   "note": "T37.1 (herness E-037 = TASK37-SPEED-R1 = lab E-009/E-008); carrier E-0182 / R11 E-0183; closure — в closure TASK37."
+  },
+  {
+   "id": "E-0183",
+   "title": "W03-REVIEW3-SUCCESSOR-BASELINE-R11: successor loopmod+accept (T37.1 chat)",
+   "hypothesis": "Легальный successor/carrier для T37.1 1-call chat short path сохраняет W03/D-54/S13 controls.",
+   "prereg": "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R11.json",
+   "status": "running",
+   "updated": "2026-12-15",
+   "note": "T37.1 (herness E-037 = TASK37-SPEED-R1 = lab E-009/E-008); carrier E-0182 / R11 E-0183; closure — в closure TASK37."
   }
  ]
 }

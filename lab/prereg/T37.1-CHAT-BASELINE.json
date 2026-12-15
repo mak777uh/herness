@@ -1,0 +1,41 @@
+{
+ "id": "E-0182",
+ "title": "T37.1-CHAT-BASELINE: sealed carrier baseline core-rs/src/loopmod.rs и bin/accept.py (D-59/task-37 T37.1: 1-call короткий путь простого чата, chat-done)",
+ "date": "2026-12-15",
+ "baseline_commit": "f3bf7c138a81ce065c335495123129bfceae41e1",
+ "baseline_head": "f3bf7c138a81ce065c335495123129bfceae41e1",
+ "status": "open",
+ "schema": 2,
+ "question": "Как легально изменить pinned W03 core-rs/src/loopmod.rs и bin/accept.py для T37.1 (1-call short path простого чата), не переписывая исторические sealed W03-цепочки?",
+ "hypothesis": "Sealed carrier с точными hash loopmod.rs и accept.py + W03 successor R11 (E-0183) позволят W03 Review3 9/9: loopmod/accept авторизуются R11; D-54/R8/R9 controls сохраняются; чат-критерий не ослабляет обычные критерии.",
+ "criterion": "PASS только если carrier E-0182 и R11 E-0183 запечатаны; W03 Review3 9/9; test_w18 14/14 (пины loopmod обновлены); Rust lib tests green (245+); test_accept (36/36) и test_journal_usage (11/11) зелёные; RED на baseline 4f3fc1b по chat-тестам; подмена/повреждение печати/hash — RED.",
+ "arms": [
+  "R11/carrier E-0182 (loopmod+accept) — выбираемый; альтернатива (хост-обход комнаты/ослабление accept) отвергнута как нарушение стен/приёмки."
+ ],
+ "sensitivity": "Разведка ДО запечатания: loopmod.rs 276138 байт CRLF 5022 sha256 (raw) с run/chat и derive_status chat-done/chat-invalid/chat-tool-call; accept.py KNOWN_KEYS chat/статус chat-done/D-54 сообщает chat-done; Rust lib 245/245 (3 новых chat_t37_tests); test_accept 36/36; test_journal_usage 11/11; W03 Review3 9/9 до R11; W18 пины loopmod обновляются.",
+ "unit_of_analysis": "один защищённый файл = один sha256-пин; один successor = одна запись authorized_successor + baseline_sha256; один chat-прогон = один LLM-вызов.",
+ "primary_metric": "W03 Review3 9/9; W18 14/14; Rust 245/245; test_accept 36/36; test_journal_usage 11/11; chat-done 1 вызов 0 tool/call; FAIL на TOOL/BLOCKED/пустой/ошибка; D-54 сохраняется.",
+ "test": "tests/test_w03_lifecycle_review3.py 9/9; test_w18_clean_clone 14/14; cargo test --release --lib; tests/test_accept.py; tests/test_journal_usage.py; gates auto clean.",
+ "stopping_rule": "PASS: carrier/R11 запечатаны, review3 9/9, W18 14/14, Rust 245/245, test_accept 36/36, test_journal_usage 11/11; registry E-0182/E-0183 closed в closure TASK37. Стоп при расхождении hash/печати или падении review3.",
+ "predecessor": "E-0181 R10/carrier E-0180; E-0177 R8; E-0182 carrier; E-037 TASK37-SPEED-R1",
+ "refs_search": [
+  "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R10.json",
+  "lab/prereg/TASK37-SPEED-R1.json",
+  "core-rs/src/loopmod.rs",
+  "bin/accept.py"
+ ],
+ "baseline_sha256": {
+  "core-rs/src/loopmod.rs": "3bff786d7a360bfa64221881f8d78a728f2be1e751a457b55082fcd81214a5f8",
+  "bin/accept.py": "8127d2fc20cb2a1674561509fe3129f103913f954633387d28cd92610574146b"
+ },
+ "baseline_red": "W03 Review3 до R11: loopmod.rs/accept.py (T37.1 chat path) не совпадают с пинами R10/R8 → sealed baseline and authorized successor hashes FAIL (2026-12-15).",
+ "known_limits": [
+  "Carrier покрывает только loopmod.rs и accept.py; model.rs/bridge.py/room_ui.py вне W03-пинов.",
+  "Исторические sealed не переписываются; D-54/R8/R9/R10 controls сохраняются."
+ ],
+ "implementation_scope": "Только carrier E-0182 + R11 (+sidecar), tests/test_w03_lifecycle_review3.py (R11-блок, скипы R8 accept/R10 loopmod), test_w18_clean_clone.py (пины loopmod), registry E-0182/E-0183, closure TASK37.",
+ "success_criteria": "W03 review3 9/9; W18 14/14; Rust 245/245; test_accept 36/36; test_journal_usage 11/11; R11 baseline_sha256 сходится; старые цепочки целы.",
+ "negative_controls": [
+  "подмена loopmod/accept/R11/carrier → RED; испорченная печать → RED; chat-критерий без chat=true не проходит; tool/call в чате → FAIL; unknown-cost с tool/call → FAIL."
+ ]
+}

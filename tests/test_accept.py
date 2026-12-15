@@ -388,6 +388,96 @@ def _():
                for name, passed, detail in rows), rows
 
 
+CHAT_EVENTS = [
+    "run/start task: привет",
+    "run/chat chat: 1 LLM-вызов без инструментов",
+    "model/reply 40 байт, начало: DONE Привет, брат!",
+    "usage {\"step\":0,\"spent\":0.00000000,\"metrics\":null}",
+    "run/end Привет, брат!",
+]
+CHAT_CRITERIA = {
+    "task": "привет",
+    "chat": True,
+    "require_status": "chat-done",
+    "max_steps": 1,
+    "must_not_call": ["write", "read"],
+    "tools": [],
+}
+
+
+@case("T37.1: chat-done — 1 вызов, 0 tool/call, непустой run/end → PASS")
+def _():
+    ok, rows = run(CHAT_CRITERIA, CHAT_EVENTS)
+    assert ok, rows
+    assert any(name == "статус = chat-done" and passed for name, passed, _ in rows), rows
+
+
+@case("T37.1: chat с tool/call → FAIL (не притворяется файловым прогоном)")
+def _():
+    events = CHAT_EVENTS[:2] + [
+        "tool/call read /mnt/x", "tool/result ok текст", "step 1, потрачено 0.00000000",
+    ] + CHAT_EVENTS[2:]
+    ok, rows = run(CHAT_CRITERIA, events)
+    assert not ok, rows
+    assert any(name == "статус = chat-done" and not passed and "chat-tool-call" in detail
+               for name, passed, detail in rows), rows
+
+
+@case("T37.1: chat-invalid (модель не дала DONE/ошибка) → FAIL")
+def _():
+    events = CHAT_EVENTS[:2] + [
+        "step/error chat: модель не вернула DONE с ответом",
+        "run/end остановлен: чат-режим без DONE",
+    ]
+    ok, rows = run(CHAT_CRITERIA, events)
+    assert not ok, rows
+    assert any(name == "статус = chat-done" and not passed and "chat-invalid" in detail
+               for name, passed, detail in rows), rows
+
+
+@case("T37.1: chat пустой ответ → FAIL")
+def _():
+    events = CHAT_EVENTS[:-1] + ["run/end "]
+    ok, rows = run(CHAT_CRITERIA, events)
+    assert not ok, rows
+    assert any(name == "статус = chat-done" and not passed for name, passed, _ in rows), rows
+
+
+@case("T37.1: chat + unknown-cost (DONE) → PASS с пометкой D-54, не 0")
+def _():
+    events = CHAT_EVENTS[:-1] + [
+        "step/error провайдер не сообщил расход: бюджет проверить нельзя",
+        CHAT_EVENTS[-1],
+    ]
+    ok, rows = run(CHAT_CRITERIA, events)
+    assert ok, rows
+    assert any(name == "статус = chat-done" and passed and "unknown-cost" in detail
+               and "НЕ 0" in detail for name, passed, detail in rows), rows
+
+
+@case("T37.1: chat с tool/call + unknown-cost → всё равно FAIL")
+def _():
+    events = CHAT_EVENTS[:2] + [
+        "tool/call read /mnt/x", "tool/result ok текст",
+        "step/error провайдер не сообщил расход: бюджет проверить нельзя",
+        CHAT_EVENTS[-1],
+    ]
+    ok, rows = run(CHAT_CRITERIA, events)
+    assert not ok, rows
+    assert any(name == "статус = chat-done" and not passed and "chat-tool-call" in detail
+               for name, passed, detail in rows), rows
+
+
+@case("T37.1: обычный критерий без chat не получает chat-done")
+def _():
+    criteria = dict(CHAT_CRITERIA)
+    criteria.pop("chat")
+    criteria["require_status"] = "done"
+    ok, rows = run(criteria, CHAT_EVENTS)
+    assert not ok, rows
+    assert any(name == "статус = done" and not passed for name, passed, _ in rows), rows
+
+
 def main() -> int:
     failed = 0
     for name, fn in CASES:

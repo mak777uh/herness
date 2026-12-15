@@ -1344,6 +1344,17 @@ pub fn derive_status(events: &[Event]) -> &'static str {
     if error_with("бюджет времени") {
         return "budget-time";
     }
+    let chat = has("run/chat");
+    if chat {
+        if events.iter().any(|event| {
+            event.kind == "step/error" && event.detail.starts_with("chat:")
+        }) {
+            return "chat-invalid";
+        }
+        if has("tool/call") {
+            return "chat-tool-call";
+        }
+    }
     // Провайдер не сообщил расход: бюджет проверить нельзя, и `done` был бы утверждением о
     // бюджете, которого нет (план этап 1.5). Проверка стоит до `run/end`, потому что статус
     // выводится из журнала, а не ставится переменной.
@@ -1365,6 +1376,22 @@ pub fn derive_status(events: &[Event]) -> &'static str {
         .any(|event| event.kind == "run/end" && event.detail.starts_with("шаги кончились"))
     {
         return "no-done";
+    }
+    if chat {
+        let last_end = events.iter().rev().find(|event| event.kind == "run/end");
+        if let Some(end) = last_end {
+            let answer = end.detail.trim();
+            if answer.is_empty() {
+                return "no-done";
+            }
+            if answer.starts_with("остановлен")
+                || answer.starts_with("ждёт человека")
+                || answer.starts_with("делать нечего")
+            {
+                return "blocked";
+            }
+            return "chat-done";
+        }
     }
     let anchored = has("claim/anchored");
     if anchored {
@@ -2105,6 +2132,110 @@ fn run_task_from(
         .filter(|value| *value > 0);
     let mut last_metrics: Option<crate::model::CallMetrics> = None;
 
+    // T37.1 (E-037 herness / lab E-009/E-008): короткий путь простого чата — ровно один
+    // LLM-вызов, без инструментов. Включается только критерием chat=true (env HS_CHAT=1);
+    // обычный tool-loop не меняется.
+    if std::env::var("HS_CHAT").ok().as_deref() == Some("1") {
+        record(&mut journal, &mut events, "run/chat",
+               "chat: 1 LLM-вызов без инструментов".to_string())?;
+        attempts += 1;
+        let chat_task = format!(
+            "{task}\n\nЭто простой разговорный запрос. Ответь одной строкой: DONE <краткий ответ>. \
+             Инструменты не вызывай."
+        );
+        let call_started = std::time::Instant::now();
+        let reply = link.complete(&chat_task);
+        let call_wall_ms = call_started.elapsed().as_millis() as u64;
+        let call_usage = link.last_usage();
+        match &call_usage {
+            Some(usage) => match usage.allowance {
+                Some(money) if money.is_finite() && money >= 0.0 => spent += money,
+                _ => cost_unknown = true,
+            },
+            None => cost_unknown = true,
+        }
+        last_metrics = Some(crate::model::CallMetrics::from_usage(
+            call_usage.as_ref(),
+            link.last_model(),
+            Some(call_wall_ms),
+            context_window,
+        ));
+        let metrics_json = last_metrics
+            .as_ref()
+            .map(|metrics| metrics.to_json().to_string())
+            .unwrap_or_else(|| "null".to_string());
+        record(&mut journal, &mut events, "usage",
+               format!("{{\"step\":0,\"spent\":{spent:.8},\"metrics\":{metrics_json}}}"))?;
+        if spent > budget.allowance {
+            record(&mut journal, &mut events, "step/error",
+                   format!("бюджет денег исчерпан: {spent:.8} > {:.8}", budget.allowance))?;
+            record(&mut journal, &mut events, "run/end", "остановлен бюджетом".to_string())?;
+        } else {
+            match reply {
+                Reply::Text(text) => {
+                    let preview = text
+                        .lines()
+                        .map(str::trim)
+                        .find(|line| !line.is_empty())
+                        .unwrap_or_default();
+                    record(
+                        &mut journal,
+                        &mut events,
+                        "model/reply",
+                        format!(
+                            "{} байт, начало: {}",
+                            text.len(),
+                            preview.chars().take(40).collect::<String>()
+                        ),
+                    )?;
+                    match parse_step(&text) {
+                        Ok(Step::Done { text: answer }) if !answer.trim().is_empty() => {
+                            if cost_unknown {
+                                record(
+                                    &mut journal,
+                                    &mut events,
+                                    "step/error",
+                                    "провайдер не сообщил расход: бюджет проверить нельзя".to_string(),
+                                )?;
+                            }
+                            record(&mut journal, &mut events, "run/end", answer)?;
+                        }
+                        _ => {
+                            record(&mut journal, &mut events, "step/error",
+                                   "chat: модель не вернула DONE с ответом".to_string())?;
+                            status = "chat-invalid";
+                            record(&mut journal, &mut events, "run/end",
+                                   "остановлен: чат-режим без DONE".to_string())?;
+                        }
+                    }
+                }
+                Reply::End => {
+                    record(&mut journal, &mut events, "step/error",
+                           "chat: провайдер не дал ответа".to_string())?;
+                    status = "chat-invalid";
+                    record(&mut journal, &mut events, "run/end",
+                           "остановлен: чат-режим без ответа".to_string())?;
+                }
+                Reply::Error(error) => {
+                    record(&mut journal, &mut events, "step/error",
+                           format!("chat: {error}"))?;
+                    status = "chat-invalid";
+                    record(&mut journal, &mut events, "run/end",
+                           "остановлен: чат-режим (ошибка модели)".to_string())?;
+                }
+                Reply::Truncated(reason) => {
+                    record(&mut journal, &mut events, "step/error",
+                           format!("chat: {reason}"))?;
+                    status = "chat-invalid";
+                    record(&mut journal, &mut events, "run/end",
+                           "остановлен: чат-режим (ответ обрезан)".to_string())?;
+                }
+            }
+        }
+        // Короткий путь закрыт: обычный tool-loop в этом прогоне не исполняется.
+        attempts = budget.steps.max(1);
+    }
+
     while attempts < budget.steps && steps < budget.steps {
         if started.elapsed().as_secs_f64() > budget.seconds {
             record(&mut journal, &mut events, "step/error",
@@ -2540,6 +2671,7 @@ fn decode_event(payload: &[u8]) -> Event {
         // JOURNAL-USAGE-R1 (E-0155): типизированный расход. Без этой ветки usage-запись
         // стала бы «неизвестным событием» и ломала бы порядок журнала.
         "usage" => "usage",
+        "run/chat" => "run/chat",
         "step/error" => "step/error",
         "claim/anchored" => "claim/anchored",
         "claim/unverified" => "claim/unverified",
@@ -4888,3 +5020,49 @@ mod tests {
 
 
 
+
+#[cfg(test)]
+mod chat_t37_tests {
+    use super::*;
+
+    fn event(kind: &'static str, detail: &str) -> Event {
+        Event { kind, detail: detail.to_string() }
+    }
+
+    #[test]
+    fn chat_done_derived_from_run_chat_and_done_answer() {
+        let events = vec![
+            event("run/start", "task: привет"),
+            event("run/chat", "chat: 1 LLM-вызов без инструментов"),
+            event("model/reply", "12 байт, начало: DONE привет"),
+            event("run/end", "Привет, брат!"),
+        ];
+        assert_eq!(derive_status(&events), "chat-done");
+    }
+
+    #[test]
+    fn chat_invalid_and_tool_call_are_not_done() {
+        let invalid = vec![
+            event("run/chat", "chat"),
+            event("step/error", "chat: модель не вернула DONE с ответом"),
+            event("run/end", "остановлен: чат-режим без DONE"),
+        ];
+        assert_eq!(derive_status(&invalid), "chat-invalid");
+        let tool = vec![
+            event("run/chat", "chat"),
+            event("tool/call", "read /mnt/x"),
+            event("run/end", "ответ"),
+        ];
+        assert_eq!(derive_status(&tool), "chat-tool-call");
+    }
+
+    #[test]
+    fn chat_unknown_cost_keeps_honest_status() {
+        let events = vec![
+            event("run/chat", "chat"),
+            event("step/error", "провайдер не сообщил расход: бюджет проверить нельзя"),
+            event("run/end", "Привет!"),
+        ];
+        assert_eq!(derive_status(&events), "unknown-cost");
+    }
+}

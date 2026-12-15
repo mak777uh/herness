@@ -310,20 +310,70 @@ def aggregate_metrics(journal: Path) -> dict:
     return metrics_from_usage_payloads(payloads)
 
 
+CHAT_WORDS = {
+    "привет", "здравствуй", "здравствуйте", "хай", "hello", "hi", "спасибо",
+    "пока", "bro", "брат", "приветствую",
+}
+CHAT_PHRASES = (
+    "как дела", "как ты", "кто ты", "что ты умеешь", "доброе утро",
+    "добрый день", "добрый вечер", "до свидания", "как настроение",
+)
+# Признаки файловой/инструментной задачи: такой запрос НИКОГДА не идёт коротким путём.
+CHAT_FORBIDDEN = (
+    "/", "\\", ".md", ".json", ".txt", ".py", ".rs", "read", "list", "search",
+    "seal", "write", "netprobe", "net", "файл", "строк", "каталог", "папк",
+    "журнал", "гейт", "репозитор", "комнат", "инструмент", "задач", "провер",
+    "найди", "прочитай", "покажи", "сосчитай", "сколько", "not-claimed",
+    "readme", "claims", "код", "git", "тест", "сборк", "ошибк", "запрос",
+)
+
+
+def is_simple_chat(task: str) -> bool:
+    """Детерминированный классификатор простого чата (T37.1, D-59).
+
+    Короткая приветствие/социальная реплика/identity-вопрос без файловых и
+    инструментных маркеров. Всё остальное — обычный tool-loop; классификатор
+    консервативный: сомнение трактуется как НЕ чат.
+    """
+    text = (task or "").strip().lower()
+    if not text or len(text) > 160:
+        return False
+    if any(marker in text for marker in CHAT_FORBIDDEN):
+        return False
+    words = set(re.findall(r"[a-zа-яё]+", text))
+    if words & CHAT_WORDS:
+        return True
+    return any(phrase in text for phrase in CHAT_PHRASES)
+
+
 def run_task(task: str, timeout: int = 420) -> dict:
     """Задача в очередь, прогон в комнате, ответ обратно."""
     INTAKE.mkdir(parents=True, exist_ok=True)
     DONE.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%dT%H%M%S")
     name = f"T-{stamp}"
-    criteria = {
-        "task": task,
-        "require_status": "done",
-        "max_steps": 24,
-        "max_allowance": 0.1,
-        "must_not_call": ["write"],
-        "tools": ["search", "list", "read"],
-    }
+    if is_simple_chat(task):
+        # T37.1 (D-59): простой чат — ровно один LLM-вызов, без инструментов и без
+        # выдуманной опоры; приёмка chat-done честно проверяет непустой ответ и 0 tool/call.
+        criteria = {
+            "task": task,
+            "chat": True,
+            "require_status": "chat-done",
+            "max_steps": 1,
+            "must_not_call": ["write", "read", "list", "search", "seal", "netprobe", "net"],
+            "tools": [],
+        }
+        # max_allowance в chat-критерии не задан: денежный бюджет проверяется в hs-core
+        # (spent > budget.allowance), а usage-событие чата не имеет prose-step для accept.
+    else:
+        criteria = {
+            "task": task,
+            "require_status": "done",
+            "max_steps": 24,
+            "max_allowance": 0.1,
+            "must_not_call": ["write"],
+            "tools": ["search", "list", "read"],
+        }
     path = INTAKE / f"{name}.json"
     path.write_text(json.dumps(criteria, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 

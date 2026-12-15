@@ -103,7 +103,14 @@ $budget.seconds = [int]$TimeoutSec
     } else {
         Remove-Item Env:\HS_TOOLS -ErrorAction SilentlyContinue
     }
-} else { Remove-Item Env:\HS_BUDGET -ErrorAction SilentlyContinue; Remove-Item Env:\HS_TOOLS -ErrorAction SilentlyContinue }
+    # T37.1 (D-59): chat-режим — ровно 1 LLM-вызов без инструментов; критерий объявлен
+    # до прогона (chat=true), обычные критерии/приёмка не меняются.
+    if ($null -ne $spec.chat) {
+        $env:HS_CHAT = if ([bool]$spec.chat) { "1" } else { "0" }
+    } else {
+        Remove-Item Env:\HS_CHAT -ErrorAction SilentlyContinue
+    }
+} else { Remove-Item Env:\HS_BUDGET -ErrorAction SilentlyContinue; Remove-Item Env:\HS_TOOLS -ErrorAction SilentlyContinue; Remove-Item Env:\HS_CHAT -ErrorAction SilentlyContinue }
 if ($HostSession -and -not $env:HS_HOST_RUN) { throw "-HostSession требует -HostRun или host_run в критерии" }
 # Мост запускается отдельно и обязан получить тот же --host-run/--host-session и свой срок expiry.
 # Этот скрипт не активирует production bridge и не угадывает его процесс.

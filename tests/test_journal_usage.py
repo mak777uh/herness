@@ -203,6 +203,17 @@ def main() -> int:
           and "from_usage" in loopmod,
           "loopmod: metrics в usage-событии; model.rs: prompt_cache_key/CallMetrics")
 
+    # 11. T37.1: детерминированный классификатор простого чата (не ловит файловые задачи).
+    chat_fn = getattr(room_ui_mod, "is_simple_chat", None)
+    check(callable(chat_fn)
+          and chat_fn("Привет, брат, как дела?") is True
+          and chat_fn("hello") is True
+          and chat_fn("Сколько строк в NOT-CLAIMED.md? Ответь только числом.") is False
+          and chat_fn("Прочитай /mnt/README.md") is False
+          and chat_fn("привет, прочитай README.md") is False
+          and chat_fn("x" * 200) is False,
+          "room_ui is_simple_chat: приветствие/социальное — чат; файлы/пути/инструменты — нет")
+
     passed_count = sum(1 for ok_flag, _ in RESULTS if ok_flag)
     for ok_flag, message in RESULTS:
         print(f"[{'ok' if ok_flag else 'FAIL'}] {message}")

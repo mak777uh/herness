@@ -202,6 +202,7 @@ KNOWN_KEYS = {
     "task", "comment", "hidden", "require_status", "must_call", "must_not_call",
     "anchor_regex", "max_steps", "max_allowance", "require_commit", "require_events", "min_objects",
     "tools", "host_run", "host_session", "scope", "host_match", "max_repeat_ratio", "max_calls_without_claim",
+    "chat",
 }
 # Это проверки формы метаданных, а не самостоятельные критерии приёмки. Они должны валить
 # malformed criterion, но не заменять реальное visible/hidden условие (W07B-REVIEW3/REVIEW4).
@@ -275,6 +276,26 @@ def _rows(criteria: dict, evs: list[tuple[str, str]], kinds: list[str],
             return "budget-money"
         if any("бюджет времени" in text for text in errors):
             return "budget-time"
+        # T37.1 (E-037 herness / lab E-009/E-008): chat-режим короткого пути.
+        # Только при явном критерии chat=true; обычные критерии ниже не меняются.
+        if criteria.get("chat"):
+            if any(text.startswith("chat:") for text in errors):
+                return "chat-invalid"
+            if any(kind == "tool/call" for kind, _ in evs):
+                return "chat-tool-call"
+            if any("не сообщил расход" in text for text in errors):
+                return "unknown-cost"
+            if "run/end" not in kinds:
+                return "no-done"
+            answers = [rest for kind, rest in evs if kind == "run/end"]
+            if not answers:
+                return "no-done"
+            answer = answers[-1].strip()
+            if not answer or answer.startswith("шаги кончились"):
+                return "no-done"
+            if answer.startswith(("остановлен", "ждёт человека", "делать нечего")):
+                return "blocked"
+            return "chat-done"
         if any("не сообщил расход" in text for text in errors):
             return "unknown-cost"
         if "run/end" not in kinds:
@@ -319,9 +340,10 @@ def _rows(criteria: dict, evs: list[tuple[str, str]], kinds: list[str],
         got = status()
         passed = got == want
         detail = f"фактически: {got}"
-        if not passed and want == "done" and got == "unknown-cost" and completion_done():
+        if (not passed and want in ("done", "chat-done") and got == "unknown-cost"
+                and completion_done()):
             passed = True
-            detail = ("фактически: done (завершение); стоимость неизвестна "
+            detail = (f"фактически: {want} (завершение); стоимость неизвестна "
                       "(unknown-cost, НЕ 0; D-54: учёт стоимости отделён от завершения)")
         rows.append((f"статус = {want}", passed, detail))
 
@@ -405,7 +427,9 @@ def _rows(criteria: dict, evs: list[tuple[str, str]], kinds: list[str],
         # честный статус стоимости, а не провал: бюджет по деньгам не проверяется,
         # allowance остаётся неизвестным (НЕ 0), в detail это сказано явно.
         d54_unknown_done = (
-            unknown_cost and criteria.get("require_status") == "done" and completion_done()
+            unknown_cost
+            and criteria.get("require_status") in ("done", "chat-done")
+            and completion_done()
         )
         passed = bool(values) and len(values) == len(costs) and not unknown_cost and spent <= criteria["max_allowance"]
         if d54_unknown_done:

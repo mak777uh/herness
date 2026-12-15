@@ -342,6 +342,8 @@ def _():
     for name, expected in successor8_correction["baseline_sha256"].items():
         if name == "core-rs/src/loopmod.rs":
             continue  # loopmod.rs авторизован новым successor R10 (E-0181) ниже
+        if name == "bin/accept.py":
+            continue  # accept.py авторизован новым successor R11 (E-0183) ниже
         actual = repo_digest.repo_file_digest(ROOT / name)
         assert actual == expected, (name, expected, actual)
 
@@ -379,6 +381,28 @@ def _():
     loopmod_hash = successor10["baseline_sha256"]["core-rs/src/loopmod.rs"]
     assert loopmod_hash == successor10_correction["authorized_successor"]["sha256"]
     for name, expected in successor10_correction["baseline_sha256"].items():
+        if name == "core-rs/src/loopmod.rs":
+            continue  # loopmod.rs авторизован новым successor R11 (E-0183) ниже
+        actual = repo_digest.repo_file_digest(ROOT / name)
+        assert actual == expected, (name, expected, actual)
+
+    # T37.1 (E-0183, carrier E-0182 T37.1-CHAT-BASELINE): R11 разрешает successor
+    # core-rs/src/loopmod.rs и bin/accept.py — 1-call короткий путь простого чата
+    # (run/chat, chat-критерий, chat-done; TOOL/BLOCKED/пустой/ошибка → FAIL; D-54 сохранён).
+    # Исторические sealed E-0070..E-0181 не переписаны; review1 — R9; прочие protected
+    # files — исходным baseline.
+    successor11_correction_path = ROOT / "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R11.json"
+    successor11_correction = json.loads(successor11_correction_path.read_text(encoding="utf-8"))
+    successor11_path = ROOT / successor11_correction["authorized_successor"]["prereg"]
+    sealed, message = method_seal.verify(successor11_path)
+    assert sealed, message
+    sealed, message = method_seal.verify(successor11_correction_path)
+    assert sealed, message
+    successor11 = json.loads(successor11_path.read_text(encoding="utf-8"))
+    loopmod_hash = successor11["baseline_sha256"]["core-rs/src/loopmod.rs"]
+    assert loopmod_hash == successor11_correction["authorized_successor"]["sha256"]
+    accept_hash = successor11["baseline_sha256"]["bin/accept.py"]
+    for name, expected in successor11_correction["baseline_sha256"].items():
         actual = repo_digest.repo_file_digest(ROOT / name)
         assert actual == expected, (name, expected, actual)
 
