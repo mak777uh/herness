@@ -117,6 +117,12 @@ def _index_from(files) -> tuple:
     index = set(files)
     by_base: dict = {}
     for rel in files:
+        # parts/ — вендоренные субпроекты (D-104). VecDHT исторически tracked и его
+        # basename уже входит в baseline-долг; новые flowguard/lexspec/nomos не должны
+        # делать старые ссылки herness docs «exists_elsewhere» — это чужая поверхность,
+        # а не корневое пространство имён. Точный путь `parts/...` резолвится через index.
+        if rel.startswith(("parts/flowguard-spec/", "parts/lexspec/", "parts/nomos/")):
+            continue
         by_base.setdefault(rel.rsplit("/", 1)[-1], []).append(rel)
     return index, by_base, _dirs_of(files)
 
