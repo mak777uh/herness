@@ -1,0 +1,49 @@
+{
+ "id": "E-0177",
+ "title": "W03-REVIEW3-SUCCESSOR-BASELINE-R8: sealed successor для разрешённого изменения core-rs/src/loopmod.rs (D-42/D-49) и bin/accept.py (D-54, unknown-cost при DONE)",
+ "date": "2026-12-15",
+ "baseline_commit": "bcbbc7ec61e5cd206a0761a3259842c53c25b3e8",
+ "baseline_head": "bcbbc7ec61e5cd206a0761a3259842c53c25b3e8",
+ "status": "open",
+ "schema": 2,
+ "question": "Как сохранить исторический W03 Review3 и допустить только уже запечатанные successor hashes core-rs/src/loopmod.rs и bin/accept.py из E-0176 (S13-ACTIVATE-READ-R1-BASELINE), не объявляя прежний baseline неизменным и не ослабляя остальные controls?",
+ "hypothesis": "R8 по образцу R5/R7 сохранит 9/9 controls: все прежние protected artifacts проверяются по исходному baseline, loopmod.rs — по sealed carrier hash E-0176, bin/accept.py — по R8 baseline_sha256; R7-скип расширяется только на loopmod.rs и accept.py.",
+ "criterion": "PASS только если W03 Review3 9/9 на Windows и POSIX; R8 проверяет все прежние protected artifacts, для loopmod.rs требует байт-в-байт hash E-0176, для bin/accept.py — hash R8; исторические E-0070..E-0157 и их sidecar/corpus не меняются. Любая подмена/повреждение/снижение controls — RED.",
+ "arms": [
+  "M R8 (loopmod+accept) из carrier E-0176 — выбираемый; альтернатива — отдельный successor только для accept (отвергнута: оба файла меняются в одном срезе S13, атомарная авторизация проще и честнее)."
+ ],
+ "sensitivity": "Разведка ДО запечатания: loopmod.rs sha256 bf8e5d6f… (CRLF), accept.py sha256 f8ed7e5d…; carrier E-0176 запечатан; test_w03_lifecycle_review3 9/9 до R8; смена любого байта loopmod/accept/carrier валит R8-пин.",
+ "unit_of_analysis": "один защищённый файл = один sha256-пин; один successor = одна запись authorized_successor + baseline_sha256.",
+ "primary_metric": "test_w03_lifecycle_review3 9/9; loopmod.rs == bf8e5d6f...; accept.py == D-54 hash; carrier E-0176 seal сходится.",
+ "test": "Разведка: loopmod.rs (D-42 Rust-тест + D-49 причина) 266035 байт CRLF 4854 sha256 bf8e5d6f...; accept.py D-54 (DONE+unknown-cost→PASS) test_accept 29/29; Rust lib 234/234; W03 9/9 с R7 (до R8).",
+ "stopping_rule": "PASS: R8 запечатан, ссылается на carrier E-0176; test_w03_lifecycle_review3 9/9; registry E-0177 closed в closure; CI success. Стоп при расхождении hash/печати или W03 <9/9.",
+ "predecessor": "E-0157 W03-REVIEW3-SUCCESSOR-BASELINE-R7; E-0175 S13-ACTIVATE-READ-R1; E-0176 carrier",
+ "refs_search": [
+  "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R7.json",
+  "lab/prereg/S13-ACTIVATE-READ-R1-BASELINE.json",
+  "tests/test_w03_lifecycle_review3.py"
+ ],
+ "authorized_successor": {
+  "prereg": "lab/prereg/S13-ACTIVATE-READ-R1-BASELINE.json",
+  "baseline_commit": "bcbbc7ec61e5cd206a0761a3259842c53c25b3e8",
+  "path": "core-rs/src/loopmod.rs",
+  "sha256": "bf8e5d6f6dcf60aa436807d622fb4add9155428ad5951e04d70bdff9db48f0dc",
+  "representation": "CRLF checkout согласно .gitattributes; Git blob LF имеет отдельный hash"
+ },
+ "baseline_sha256": {
+  "core-rs/src/loopmod.rs": "bf8e5d6f6dcf60aa436807d622fb4add9155428ad5951e04d70bdff9db48f0dc",
+  "bin/accept.py": "f8ed7e5dfe7b4a558be7ce70b528c05526d9d521cd250b458afd51219eb77d7f",
+  "lab/prereg/S13-ACTIVATE-READ-R1-BASELINE.json": "82f6af0cc51f8b11d0a6592653510b4535ddfb24db9c73bbe7fe6c26541cb6db",
+  "lab/prereg/S13-ACTIVATE-READ-R1-BASELINE.json.sha256": "d4ff41d879abd50c82f360299efd9a47e6795a5ea123e39ca84d0e339cc3c9f8"
+ },
+ "baseline_red": "W03 Review3 до R8: loopmod.rs и bin/accept.py не совпадают с пинами R7/R5 → FAIL (2026-12-15).",
+ "known_limits": [
+  "R8 авторизует ровно два файла (loopmod.rs, accept.py); остальные protected files проверяются по исходному baseline.",
+  "D-54 меняет только приёмку unknown-cost при завершённом DONE; allowance не превращается в 0; S13-отказ write/seal/netprobe сохранён."
+ ],
+ "implementation_scope": "Только successor R8 (+sidecar), carrier E-0176 (+sidecar), tests/test_w03_lifecycle_review3.py (R8-блок, скипы R7 для loopmod/accept), registry E-0176/E-0177, closure S13.",
+ "success_criteria": "W03 9/9; R8 baseline_sha256 == текущим файлам; carrier seal ok; старые цепочки целы.",
+ "negative_controls": [
+  "подмена hash loopmod/accept → RED; испорченная печать → RED; лишний файл в baseline → RED; скипы R7 не расширены."
+ ]
+}

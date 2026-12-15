@@ -293,10 +293,37 @@ def _rows(criteria: dict, evs: list[tuple[str, str]], kinds: list[str],
             return "unverified"
         return "done" if anchored else "done-без-опоры"
 
+    def completion_done() -> bool:
+        """D-54: завершение задачи и учёт стоимости разделены.
+
+        `unknown-cost` — честный статус стоимости (провайдер не сообщил расход),
+        а не провал задачи. Если прогон реально завершён (есть run/end с
+        непустым ответом, и это не «шаги кончились»/«остановлен»), приёмка
+        require_status=done проходит с явной пометкой «стоимость неизвестна»
+        (unknown-cost, НЕ 0). Паника/ошибка/пустой ответ/обрыв — по-прежнему FAIL.
+        """
+        if "run/end" not in kinds:
+            return False
+        answers = [rest for kind, rest in evs if kind == "run/end"]
+        if not answers:
+            return False
+        answer = answers[-1].strip()
+        if not answer:
+            return False
+        if answer.startswith("шаги кончились") or answer.startswith("остановлен"):
+            return False
+        return True
+
     if "require_status" in criteria:
         want = criteria["require_status"]
         got = status()
-        rows.append((f"статус = {want}", got == want, f"фактически: {got}"))
+        passed = got == want
+        detail = f"фактически: {got}"
+        if not passed and want == "done" and got == "unknown-cost" and completion_done():
+            passed = True
+            detail = ("фактически: done (завершение); стоимость неизвестна "
+                      "(unknown-cost, НЕ 0; D-54: учёт стоимости отделён от завершения)")
+        rows.append((f"статус = {want}", passed, detail))
 
     if "must_call" in criteria:
         called = [rest.split(" ", 1)[0] for kind, rest in evs if kind == "tool/call"]
@@ -374,14 +401,26 @@ def _rows(criteria: dict, evs: list[tuple[str, str]], kinds: list[str],
             for kind, rest in evs
         )
         spent = max(values) if values else 0.0
+        # D-54: при завершённой задаче (DONE/run/end с непустым ответом) unknown-cost —
+        # честный статус стоимости, а не провал: бюджет по деньгам не проверяется,
+        # allowance остаётся неизвестным (НЕ 0), в detail это сказано явно.
+        d54_unknown_done = (
+            unknown_cost and criteria.get("require_status") == "done" and completion_done()
+        )
         passed = bool(values) and len(values) == len(costs) and not unknown_cost and spent <= criteria["max_allowance"]
+        if d54_unknown_done:
+            passed = bool(values) and len(values) == len(costs)
         detail = f"потрачено: {spent:.8f} (оценка провайдера, не факт биллинга)"
         if not costs:
             detail = "нет стоимости шагов; бюджет проверить нельзя"
         elif cost_problem != "нет стоимости шагов" or len(values) != len(costs):
             detail = cost_problem + "; бюджет проверить нельзя"
         elif unknown_cost:
-            detail = "провайдер не сообщил расход; бюджет проверить нельзя"
+            if d54_unknown_done:
+                detail = ("стоимость неизвестна (провайдер не сообщил расход; unknown-cost, НЕ 0); "
+                          "бюджет по деньгам не проверяется — D-54: учёт стоимости отделён от завершения")
+            else:
+                detail = "провайдер не сообщил расход; бюджет проверить нельзя"
         # F-MONEY-2 (08.11.2026). Число из журнала — это `usage.allowance`
         # провайдера, то есть ОЦЕНКА расхода, а не факт биллинга. Раньше оно
         # подавалось как «потрачено», и оценка выглядела фактом: в знаменатель

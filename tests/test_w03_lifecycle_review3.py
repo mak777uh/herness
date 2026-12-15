@@ -271,6 +271,8 @@ def _():
     for name, expected in successor5_correction["baseline_sha256"].items():
         if name == "core-rs/src/loopmod.rs":
             continue  # loopmod.rs авторизован новым successor R6 (E-0131) ниже
+        if name == "bin/accept.py":
+            continue  # accept.py авторизован новым successor R8 (E-0177) ниже
         actual = repo_digest.repo_file_digest(ROOT / name)
         assert actual == expected, (name, expected, actual)
 
@@ -293,6 +295,8 @@ def _():
     for name, expected in successor6_correction["baseline_sha256"].items():
         if name == "core-rs/src/loopmod.rs":
             continue  # loopmod.rs авторизован новым successor R7 (E-0157) ниже
+        if name == "bin/accept.py":
+            continue  # accept.py авторизован новым successor R8 (E-0177) ниже
         actual = repo_digest.repo_file_digest(ROOT / name)
         assert actual == expected, (name, expected, actual)
 
@@ -310,9 +314,32 @@ def _():
     successor7 = json.loads(successor7_path.read_text(encoding="utf-8"))
     loopmod_hash = successor7["baseline_sha256"]["core-rs/src/loopmod.rs"]
     assert loopmod_hash == successor7_correction["authorized_successor"]["sha256"]
-    # accept.py не менялся с R5: accept_hash остаётся из successor5 выше;
-    # неизменность accept.py и carrier E-0156 проверяет baseline_sha256 ниже.
+    # loopmod.rs и accept.py авторизованы новым successor R8 (E-0177) ниже;
+    # carrier E-0156 и остальные protected files проверяются здесь.
     for name, expected in successor7_correction["baseline_sha256"].items():
+        if name == "core-rs/src/loopmod.rs":
+            continue  # loopmod.rs авторизован новым successor R8 (E-0177) ниже
+        if name == "bin/accept.py":
+            continue  # accept.py авторизован новым successor R8 (E-0177) ниже
+        actual = repo_digest.repo_file_digest(ROOT / name)
+        assert actual == expected, (name, expected, actual)
+
+    # D-54/D-42 (E-0177, carrier E-0176 S13-ACTIVATE-READ-R1-BASELINE): R8 разрешает
+    # successor для core-rs/src/loopmod.rs (S13-отказ с причиной D-49 + D-42 Rust-тест)
+    # и bin/accept.py (D-54: unknown-cost при завершённом DONE — не FAIL задачи).
+    # Исторический loopmod/accept successor R7 (E-0157) заменён; carrier E-0156 цел.
+    successor8_correction_path = ROOT / "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R8.json"
+    successor8_correction = json.loads(successor8_correction_path.read_text(encoding="utf-8"))
+    successor8_path = ROOT / successor8_correction["authorized_successor"]["prereg"]
+    sealed, message = method_seal.verify(successor8_path)
+    assert sealed, message
+    sealed, message = method_seal.verify(successor8_correction_path)
+    assert sealed, message
+    successor8 = json.loads(successor8_path.read_text(encoding="utf-8"))
+    loopmod_hash = successor8["baseline_sha256"]["core-rs/src/loopmod.rs"]
+    assert loopmod_hash == successor8_correction["authorized_successor"]["sha256"]
+    accept_hash = successor8["baseline_sha256"]["bin/accept.py"]
+    for name, expected in successor8_correction["baseline_sha256"].items():
         actual = repo_digest.repo_file_digest(ROOT / name)
         assert actual == expected, (name, expected, actual)
 

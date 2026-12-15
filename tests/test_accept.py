@@ -323,6 +323,71 @@ def _():
     assert any("вызовах есть опора" in name and passed for name, passed, _ in rows_ok), rows_ok
 
 
+UNKNOWN_COST = [
+    "run/start task: Сколько строк в NOT-CLAIMED.md? Ответь только числом.",
+    "tool/call read /mnt/NOT-CLAIMED.md",
+    "tool/result ok 44 строки",
+    "step 1, потрачено 0.00000000",
+    "claim/anchored /mnt/NOT-CLAIMED.md:44",
+    "step/error провайдер не сообщил расход: бюджет проверить нельзя",
+    "run/end 44 — /mnt/NOT-CLAIMED.md:44",
+]
+
+
+@case("D-54: DONE при unknown-cost — PASS с пометкой (стоимость неизвестна, не 0)")
+def _():
+    criteria = {"task": "x", "require_status": "done", "max_allowance": 0.1}
+    ok, rows = run(criteria, UNKNOWN_COST)
+    assert ok, rows
+    status_rows = [(name, passed, detail) for name, passed, detail in rows if name == "статус = done"]
+    assert status_rows and status_rows[0][1], rows
+    assert "unknown-cost" in status_rows[0][2] and "НЕ 0" in status_rows[0][2], rows
+    # allowance/стоимость не превращаются в 0: budget-строка не получает подмены
+    assert any("расход" in name for name, _, _ in rows), rows
+
+
+@case("D-54: unknown-cost без run/end (обрыв) — FAIL, не PASS")
+def _():
+    events = [e for e in UNKNOWN_COST if not e.startswith("run/end")]
+    criteria = {"task": "x", "require_status": "done", "max_allowance": 0.1}
+    ok, rows = run(criteria, events)
+    assert not ok, rows
+    assert any(name == "статус = done" and not passed
+               and ("no-done" in detail or "unknown-cost" in detail)
+               for name, passed, detail in rows), rows
+
+
+@case("D-54: «шаги кончились» + unknown-cost — FAIL")
+def _():
+    events = [e for e in UNKNOWN_COST if not e.startswith("run/end")] + [
+        "run/end шаги кончились без сигнала завершения"]
+    criteria = {"task": "x", "require_status": "done", "max_allowance": 0.1}
+    ok, rows = run(criteria, events)
+    assert not ok, rows
+    assert any(name == "статус = done" and not passed for name, passed, _ in rows), rows
+
+
+@case("D-54: «остановлен»/пустой ответ + unknown-cost — FAIL")
+def _():
+    criteria = {"task": "x", "require_status": "done", "max_allowance": 0.1}
+    for answer in ("остановлен: застой: 3 результата подряд без новых данных",
+                   "остановлен: ждёт человека", ""):
+        events = [e for e in UNKNOWN_COST if not e.startswith("run/end")] + [f"run/end {answer}"]
+        ok, rows = run(criteria, events)
+        assert not ok, (answer, rows)
+
+
+@case("D-54: S13-отказ (blocked) не становится PASS при unknown-cost")
+def _():
+    events = [e for e in UNKNOWN_COST if not e.startswith("run/end")] + [
+        "run/blocked", "run/end ждёт человека"]
+    criteria = {"task": "x", "require_status": "done", "max_allowance": 0.1}
+    ok, rows = run(criteria, events)
+    assert not ok, rows
+    assert any(name == "статус = done" and not passed and "blocked" in detail
+               for name, passed, detail in rows), rows
+
+
 def main() -> int:
     failed = 0
     for name, fn in CASES:

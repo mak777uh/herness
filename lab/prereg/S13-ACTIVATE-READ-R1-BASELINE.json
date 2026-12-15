@@ -1,0 +1,40 @@
+{
+ "id": "E-0176",
+ "title": "S13-ACTIVATE-READ-R1-BASELINE: sealed carrier baseline core-rs/src/loopmod.rs (D-42/D-49: S13-отказ с причиной; Rust-тест legacy/head под owner-admitted read/list/search)",
+ "date": "2026-12-15",
+ "baseline_commit": "bcbbc7ec61e5cd206a0761a3259842c53c25b3e8",
+ "baseline_head": "bcbbc7ec61e5cd206a0761a3259842c53c25b3e8",
+ "status": "open",
+ "schema": 2,
+ "question": "Как закрепить новый baseline core-rs/src/loopmod.rs (D-42/D-49 в срезе S13-ACTIVATE-READ-R1) для W03 Review3 successor-цепочки, не переписывая исторические E-0070/E-0072/E-0090/E-0156 и их sidecar?",
+ "hypothesis": "Sealed carrier baseline с baseline_sha256 loopmod.rs (новый CRLF-байт-в-байт hash) позволит W03 successor R8 (E-0177) авторизовать loopmod.rs и bin/accept.py по точным байтам; прежние protected artifacts проверяются по исходным baseline.",
+ "criterion": "PASS только если W03 Review3 остаётся 9/9: R8 проверяет baseline_sha256 [loopmod.rs, bin/accept.py, carrier+sidecar]; loopmod hash == authorized_successor.sha256; прежние R1..R7 цепочки для своих артефактов продолжают проверяться; подмена любого hash/печати/файла — RED.",
+ "arms": [
+  "sealed successor R8 (loopmod.rs + accept.py) с carrier baseline E-0176 — выбираемый путь; альтернатива (переписывание исторических prereg/R1..R7) отвергнута: sealed не переписывается."
+ ],
+ "sensitivity": "Разведка ДО запечатания: loopmod.rs sha256 (CRLF) и accept.py sha256 сняты с живых байтов; test_accept 29/29; Rust lib 234/234; W03 Review3 9/9 до R8; исторические R1..R7 sealed на месте; смена любого байта loopmod/accept валит R8-пин.",
+ "unit_of_analysis": "один защищённый файл baseline (loopmod.rs, accept.py) = один sha256-пин; один successor = одна запись authorized_successor + baseline_sha256.",
+ "primary_metric": "test_w03_lifecycle_review3 9/9; loopmod.rs sha256 == bf8e5d6f... (CRLF checkout); bin/accept.py sha256 == (repo_file_digest); все прежние protected artifacts неизменны.",
+ "test": "Разведка ДО запечатания: loopmod.rs 266035 байт, CRLF 4854, sha256 bf8e5d6f6dcf60aa436807d6...; accept.py D-54 normalise (DONE+unknown-cost→PASS, без run/end/пустой/остановлен→FAIL — test_accept 29/29); Rust lib tests 234/234 (legacy/head тест обновлён под D-42); W03 Review3 9/9 до R8; прежние R1..R7 файлы/печати на месте.",
+ "stopping_rule": "PASS: carrier E-0176 запечатан (seal sidecar), R8 E-0177 запечатан и ссылается на carrier; test_w03_lifecycle_review3 9/9; registry E-0176/E-0177 closed в closure; CI success. Стоп при: разошёлся hash/печать, W03 <9/9, затронут исторический sealed.",
+ "predecessor": "E-0157 W03-REVIEW3-SUCCESSOR-BASELINE-R7 (JOURNAL-USAGE-R1-BASELINE); E-0175 S13-ACTIVATE-READ-R1",
+ "refs_search": [
+  "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R7.json",
+  "lab/prereg/JOURNAL-USAGE-R1-BASELINE.json",
+  "tests/test_w03_lifecycle_review3.py"
+ ],
+ "baseline_sha256": {
+  "core-rs/src/loopmod.rs": "bf8e5d6f6dcf60aa436807d622fb4add9155428ad5951e04d70bdff9db48f0dc",
+  "bin/accept.py": "f8ed7e5dfe7b4a558be7ce70b528c05526d9d521cd250b458afd51219eb77d7f"
+ },
+ "baseline_red": "W03 Review3 до R8: loopmod.rs (D-42/D-49) и bin/accept.py (D-54) не совпадают с прежними пинами R7/R5 → sealed baseline and authorized successor hashes are unchanged FAIL (поймано прогоном 2026-12-15).",
+ "known_limits": [
+  "Carrier хранит только baseline_sha256 loopmod.rs; accept.py авторизуется в R8 baseline_sha256 (по образцу R5).",
+  "Исторические E-0091/E-0112/E-0122/E-0125/E-0128/E-0131/E-0157 не переписываются."
+ ],
+ "implementation_scope": "Только lab/prereg/S13-ACTIVATE-READ-R1-BASELINE.json (+.sha256), W03-REVIEW3-SUCCESSOR-BASELINE-R8.json (+.sha256), tests/test_w03_lifecycle_review3.py (блок R8 + скипы R7 для loopmod/accept), registry E-0176/E-0177, closure S13-ACTIVATE-READ-R1.",
+ "success_criteria": "W03 Review3 9/9; R8 baseline_sha256 сходится; loopmod.rs == bf8e5d6f...; accept.py == D-54 hash; исторические цепочки проверяются.",
+ "negative_controls": [
+  "подмена hash loopmod/accept → RED; испорченная печать carrier/R8 → RED; изменение непокрытого protected file → RED; R7-скип не расширяется на другие файлы."
+ ]
+}

@@ -1449,7 +1449,10 @@ fn run_tool_g(name: &str, arg: &str, granted: &[String]) -> Result<String, Strin
     tool_authority(name, granted)?;
     if !registry_allows(name) {
         return Err(format!(
-            "S13_TOOL_INACTIVE: {name} в состоянии {}; допуска нет",
+            "S13_TOOL_INACTIVE: {name} в состоянии {}; допуска нет — причина: инструмент не active \
+             в производном реестре (owner-подписанный admitted с test_only=false не выдан); \
+             включить может владелец owner-церемонией (admitted read-only legacy: read/list/search); \
+             альтернативы: read/list/search, если они active",
             registry_state_for(name)
         ));
     }
@@ -2713,7 +2716,9 @@ mod tests {
 
     #[test]
     fn legacy_и_head_не_запускаются_без_допуска() {
-        for name in ["seal", "netprobe", "search", "list", "read", "write", "head"] {
+        // D-42 (15.12.2026): owner-admitted read-only legacy (read/list/search) активны и
+        // допускаются; write/seal/netprobe и head (candidate) — по-прежнему S13-отказ.
+        for name in ["seal", "netprobe", "write", "head"] {
             let granted = vec![name.to_string()];
             let error = run_tool_g(name, "", &granted).unwrap_err();
             assert!(
@@ -2721,10 +2726,23 @@ mod tests {
                 "{name}: ожидался S13_TOOL_INACTIVE, получено {error}"
             );
         }
+        for name in ["read", "list", "search"] {
+            assert!(registry_allows(name), "{name}: owner-admitted read-only должен быть active");
+            assert_eq!(registry_state_for(name), "active");
+            let granted = vec![name.to_string()];
+            // Аргумент-проба может быть ошибкой инструмента, но не S13-отказом.
+            if let Err(error) = run_tool_g(name, "s13-probe-no-such-path", &granted) {
+                assert!(
+                    !error.contains("S13_TOOL_INACTIVE"),
+                    "{name}: S13-отказ не ожидался, получено {error}"
+                );
+            }
+        }
         // net — отдельный bridge path: реестр его не блокирует.
         assert!(registry_allows("net"));
         // Состояние берётся из производного файла, а не из JSON-флага в снимке.
-        assert_eq!(registry_state_for("search"), "rejected");
+        assert_eq!(registry_state_for("search"), "active");
+        assert_eq!(registry_state_for("write"), "quarantined");
         assert_eq!(registry_state_for("head"), "candidate");
     }
 
