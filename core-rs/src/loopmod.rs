@@ -1449,10 +1449,7 @@ fn run_tool_g(name: &str, arg: &str, granted: &[String]) -> Result<String, Strin
     tool_authority(name, granted)?;
     if !registry_allows(name) {
         return Err(format!(
-            "S13_TOOL_INACTIVE: {name} в состоянии {}; допуска нет — причина: инструмент не active \
-             в производном реестре (owner-подписанный admitted с test_only=false не выдан); \
-             включить может владелец owner-церемонией (admitted read-only legacy: read/list/search); \
-             альтернативы: read/list/search, если они active",
+            "S13_TOOL_INACTIVE: {name} в состоянии {}; допуска нет",
             registry_state_for(name)
         ));
     }

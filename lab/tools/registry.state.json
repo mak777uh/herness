@@ -5,8 +5,8 @@
   "search"
  ],
  "epoch": 1,
- "events_digest": "sha256:badc32fa7a31c1ad82c9c14ab21f464934c7872d031ff00ae9c5f5d1146c461b",
- "head_seq": 14,
+ "events_digest": "sha256:41b8a1d82026d49f0661407827de6e975ac27fac9b937ee72ac9ac3fc9123f58",
+ "head_seq": 17,
  "schema": "herness-registry-state-v1",
  "snapshot_digest": "sha256:0afc75ec3bf277ba4d48336c75368d2f7382d0963aa0b42c929472715de9b008",
  "tools": {
@@ -22,7 +22,7 @@
    "state": "candidate"
   },
   "list": {
-   "admission_digest": "sha256:6505d8d0f3a15269b8496205c412af17514c08c6eca071e860cbd7af6e52852d",
+   "admission_digest": "sha256:d00302351ccc1801d0d92b986c957dc1d6a7e10ce58816d42b755266536e0ecd",
    "card": "lab/tools/cards/list.json",
    "card_sha256": "sha256:2cce4b7d33a8851e5a0c122dbd29484243bac9beb42c4b9b51d7ffe15589e661",
    "description": {
@@ -62,16 +62,17 @@
    },
    "description_digest": "sha256:8998a580b6d48b289e7012258d9b5a9b7bac761599ebd9d5c04bdf0cc51d4aaa",
    "description_seq": 10,
-   "evidence_digest": "sha256:6b71f8b811d6eee80245ea9cd94a51a5bbad1785203a4ff3c54e888100bfea2f",
+   "evidence_digest": "sha256:ce0ef7223067f79c5727f18f9e16b6f12237b7fb041801a80bde0b764c54add8",
    "history": [
     "unreviewed",
     "quarantined",
     "quarantined",
     "quarantined",
+    "active",
     "active"
    ],
-   "reason": "D-42 owner-admitted read-only legacy: owner-церемония 15.12.2026 (keygen --owner, anchor+manifests+sigs вне git, verify admission/verify_owner_package PASS, test_only=false)",
-   "seq": 13,
+   "reason": "D-42 owner-admitted read-only legacy: owner-церемония 15.12.2026 (keygen --owner, anchor+manifests+sigs вне git, verify admission/verify_owner_package PASS, test_only=false); коррекция пакета: loopmod.rs возвращён к sealed W03 baseline d19ff2ff… (первичные seq 12..14 сохранены append-only)",
+   "seq": 16,
    "state": "active"
   },
   "netprobe": {
@@ -84,17 +85,18 @@
    "state": "quarantined"
   },
   "read": {
-   "admission_digest": "sha256:23bdd008708fcf1f4dd261929e9cee06333e401951305e8b3fed29f4586ec368",
+   "admission_digest": "sha256:fe0c9799877567bc2fd49b6ac0e7926df609b2515a57a75c45905cede2edee6d",
    "card": "lab/tools/cards/read.json",
    "card_sha256": "sha256:ee8bc900338b1be27bbb571a6ea2487b61885f3de93d09cd40d12a2cd008221d",
-   "evidence_digest": "sha256:6b71f8b811d6eee80245ea9cd94a51a5bbad1785203a4ff3c54e888100bfea2f",
+   "evidence_digest": "sha256:ce0ef7223067f79c5727f18f9e16b6f12237b7fb041801a80bde0b764c54add8",
    "history": [
     "unreviewed",
     "quarantined",
+    "active",
     "active"
    ],
-   "reason": "D-42 owner-admitted read-only legacy: owner-церемония 15.12.2026 (keygen --owner, anchor+manifests+sigs вне git, verify admission/verify_owner_package PASS, test_only=false)",
-   "seq": 12,
+   "reason": "D-42 owner-admitted read-only legacy: owner-церемония 15.12.2026 (keygen --owner, anchor+manifests+sigs вне git, verify admission/verify_owner_package PASS, test_only=false); коррекция пакета: loopmod.rs возвращён к sealed W03 baseline d19ff2ff… (первичные seq 12..14 сохранены append-only)",
+   "seq": 15,
    "state": "active"
   },
   "seal": {
@@ -107,18 +109,19 @@
    "state": "quarantined"
   },
   "search": {
-   "admission_digest": "sha256:b69ff3bc419927bbc190a45ecbcd21bca05814d8733d29dae437c977bb647813",
+   "admission_digest": "sha256:95b220cb01d1c3c3088436aade294017def7f68b6efe014d816faa5d4a609f75",
    "card": "lab/tools/cards/search.json",
    "card_sha256": "sha256:018f40712d8af7dbc1e644f2131d2d4f706963eafd7c71eda1a02301b6ac6dfd",
-   "evidence_digest": "sha256:6b71f8b811d6eee80245ea9cd94a51a5bbad1785203a4ff3c54e888100bfea2f",
+   "evidence_digest": "sha256:ce0ef7223067f79c5727f18f9e16b6f12237b7fb041801a80bde0b764c54add8",
    "history": [
     "unreviewed",
     "quarantined",
     "rejected",
+    "active",
     "active"
    ],
-   "reason": "D-42 owner-admitted read-only legacy: owner-церемония 15.12.2026 (keygen --owner, anchor+manifests+sigs вне git, verify admission/verify_owner_package PASS, test_only=false)",
-   "seq": 14,
+   "reason": "D-42 owner-admitted read-only legacy: owner-церемония 15.12.2026 (keygen --owner, anchor+manifests+sigs вне git, verify admission/verify_owner_package PASS, test_only=false); коррекция пакета: loopmod.rs возвращён к sealed W03 baseline d19ff2ff… (первичные seq 12..14 сохранены append-only)",
+   "seq": 17,
    "state": "active"
   },
   "write": {
