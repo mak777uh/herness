@@ -399,10 +399,30 @@ def _():
     sealed, message = method_seal.verify(successor11_correction_path)
     assert sealed, message
     successor11 = json.loads(successor11_path.read_text(encoding="utf-8"))
-    loopmod_hash = successor11["baseline_sha256"]["core-rs/src/loopmod.rs"]
-    assert loopmod_hash == successor11_correction["authorized_successor"]["sha256"]
     accept_hash = successor11["baseline_sha256"]["bin/accept.py"]
+    assert accept_hash == successor11_correction["baseline_sha256"]["bin/accept.py"]
     for name, expected in successor11_correction["baseline_sha256"].items():
+        if name == "core-rs/src/loopmod.rs":
+            continue  # loopmod авторизован corrected successor R12 (E-0185) ниже
+        actual = repo_digest.repo_file_digest(ROOT / name)
+        assert actual == expected, (name, expected, actual)
+
+    # T37.1 representation correction (E-0185, carrier E-0184 T37.1-CHAT-BASELINE-R2):
+    # R12 исправляет EOL-пин loopmod (смешанные EOL локальной сборки 3bff786d… давали
+    # в чистом checkout all-CRLF a99a57e5…; CI 49541301614: review3 8/9, W18 12/14).
+    # Поведение T37.1 не меняется; accept.py остаётся R11; исторические sealed не переписаны.
+    successor12_correction_path = ROOT / "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R12.json"
+    successor12_correction = json.loads(successor12_correction_path.read_text(encoding="utf-8"))
+    successor12_path = ROOT / successor12_correction["authorized_successor"]["prereg"]
+    sealed, message = method_seal.verify(successor12_path)
+    assert sealed, message
+    sealed, message = method_seal.verify(successor12_correction_path)
+    assert sealed, message
+    successor12 = json.loads(successor12_path.read_text(encoding="utf-8"))
+    loopmod_hash = successor12["baseline_sha256"]["core-rs/src/loopmod.rs"]
+    assert loopmod_hash == successor12_correction["authorized_successor"]["sha256"]
+    assert loopmod_hash.startswith("a99a57e5")
+    for name, expected in successor12_correction["baseline_sha256"].items():
         actual = repo_digest.repo_file_digest(ROOT / name)
         assert actual == expected, (name, expected, actual)
 

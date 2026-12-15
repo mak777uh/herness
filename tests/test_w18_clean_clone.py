@@ -27,7 +27,7 @@ RESULTS: list[tuple[bool, str]] = []
 SOURCE_SHA256 = "42fb4a435df7798a0505e459bf315b5582c04bfd20ce76b7fcf8789d7b9c2af5"
 OLD_NEW_TOOL = "sha256:cadd56ad6569165704205e5a336fe9412be61d329363810e8da4d4e2d9c5e816"
 OLD_GENERATOR = "sha256:93c44b990f96705402c6a13c24f713a4f4e5a9101761d9bc72b3f32677501c5b"
-CHECKOUT_SHA256 = "3bff786d7a360bfa64221881f8d78a728f2be1e751a457b55082fcd81214a5f8"
+CHECKOUT_SHA256 = "a99a57e531517b260d4d9376d1931c665fd5e316e6a9588fc8f1a4efa9266c11"
 BLOB_SHA256 = "203d8c76df1da2d926ba86c39bdeafa47d70bcd5fea4304d8b1c60d5ab189237"
 REGISTRY_PREFIX_SHA256 = "6fbde54f5538ff69025ee613794825b43e45f496afdb03f0a5bd71b06261f2b8"
 CRLF = bytes((13, 10))
@@ -114,10 +114,10 @@ def main() -> int:
     checkout = (ROOT / "core-rs/src/loopmod.rs").read_bytes()
     check(
         "core-rs/src/loopmod.rs text eol=crlf" in attributes
-        and len(checkout) == 276138
-        and checkout.count(CRLF) == 5022
+        and len(checkout) == 276184
+        and checkout.count(CRLF) == 5068
         and hashlib.sha256(checkout).hexdigest() == CHECKOUT_SHA256,
-        "loopmod checkout: CRLF pin, 276138 байт, 5022 CRLF, SHA-256 3bff786d… (D-59/task-37 T37.1 (1-call chat); W03 R11 E-0183)",
+        "loopmod checkout: CRLF pin, 276184 байт, 5068 CRLF, SHA-256 a99a57e5… (D-59/task-37 T37.1 (1-call chat); W03 R12 E-0185 (all-CRLF representation))",
     )
 
     # 3. Git blob измеряется отдельно и намеренно отличается от checkout.

@@ -10,7 +10,7 @@ bin/observability_map.py нет (проверки прибора и песочн
 есть исход, который карта обязан сделать явным.
 
 GREEN: 6/6 — прибор в дереве (self-test 10/10, 8 негативных пойманы), словарь
-decode_event 13/13 покрыт строками карты (обе стороны), --check rc=0 на живом
+decode_event 15/15 покрыт строками карты (обе стороны), --check rc=0 на живом
 дереве (все ссылки разрешимы, S-коды сверены с core-rs), MonitoringGap-честность
 (каждый разрыв — объект с reason и source, молчаливых null нет), негативные
 контроли прибора в песочнице (битая карта → red), манифест 120 (custom-main).
@@ -81,10 +81,10 @@ def main() -> int:
         missing = vocab - map_ids
         extra = map_ids - vocab
         # POST-RED (E-0155 JOURNAL-USAGE-R1): словарь событий вырос 13 → 14 —
-        # decode_event теперь знает «usage» (типизированный носитель расхода);
-        # карта получила строку usage, пин синхронно с ней.
-        check(len(vocab) == 14 and not missing and not extra,
-              f"словарь decode_event 14/14 покрыт картой (в словаре {len(vocab)}, "
+        # decode_event знает «usage» (типизированный носитель расхода); T37.1 добавил
+        # «run/chat» → 15; карта получила строки usage и run/chat, пин синхронно с ней.
+        check(len(vocab) == 15 and not missing and not extra,
+              f"словарь decode_event 15/15 покрыт картой (в словаре {len(vocab)}, "
               f"нет в карте: {sorted(missing) or '—'}, чужих: {sorted(extra) or '—'})")
     except (FileNotFoundError, AttributeError):
         check(False, "словарь decode_event читается (loopmod.rs на месте)")
