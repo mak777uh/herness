@@ -333,6 +333,32 @@ def main() -> int:
     check("stream_base.py events" in accept_src2 or "$streamScript events" in accept_src2,
           "D-81: accept-run пишет tool/llm-события в stream.jsonl до done")
 
+    # 17. D-90/BUG-017: guard против пересборки активного root во время прогона/intake.
+    import os  # noqa: PLC0415
+    import time  # noqa: PLC0415
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        (root / ".git").mkdir()
+        (root / "intake").mkdir()
+        (root / "runs" / "accept").mkdir(parents=True)
+        pending = root / "intake" / "T-fresh.json"
+        pending.write_text("{}", encoding="utf-8")
+        (root / "runs" / "accept" / "stream.jsonl").write_text(
+            '{"type": "run_start", "id": "T"}\n', encoding="utf-8")
+        fresh = subprocess.run([sys.executable, "bin/active_guard.py", "--root", str(root)],
+                               cwd=ROOT, capture_output=True, text=True, timeout=30)
+        old = time.time() - 3600
+        os.utime(pending, (old, old))
+        (root / "runs" / "accept" / "stream.jsonl").write_text('{"type": "done"}\n', encoding="utf-8")
+        stale = subprocess.run([sys.executable, "bin/active_guard.py", "--root", str(root)],
+                               cwd=ROOT, capture_output=True, text=True, timeout=30)
+        (root / ".git").rmdir()
+        temp_root = subprocess.run([sys.executable, "bin/active_guard.py", "--root", str(root)],
+                                   cwd=ROOT, capture_output=True, text=True, timeout=30)
+        check(fresh.returncode == 1 and stale.returncode == 0 and temp_root.returncode == 0
+              and "pending intake" in fresh.stderr,
+              "D-90: active_guard блокирует свежий intake/незавершённый stream, пропускает старый/temp-root")
+
     passed_count = sum(1 for ok_flag, _ in RESULTS if ok_flag)
     for ok_flag, message in RESULTS:
         print(f"[{'ok' if ok_flag else 'FAIL'}] {message}")

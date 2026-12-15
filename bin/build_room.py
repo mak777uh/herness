@@ -18,6 +18,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import active_guard  # noqa: E402 — D-90/BUG-017: guard активного root
+
 sys.path.insert(0, ".")
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -165,6 +168,15 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv if argv is not None else sys.argv[1:])
     manifest = load()
     if args.build:
+        # D-90/BUG-017: никогда не пересобирать активный root во время прогона/pending intake.
+        # --check и temp-root (без .git) не блокируются; проверки активного root — на temp.
+        reasons = active_guard.detect(ROOT)
+        if reasons:
+            for reason in reasons:
+                print(f"[BLOCK] {reason}", file=sys.stderr)
+            print("пересборка активного root запрещена: идёт прогон или свежий pending intake "
+                  "(D-90/BUG-017); используйте temp-root или дождитесь завершения", file=sys.stderr)
+            return 1
         code = build(manifest)
         if code != 0:
             return code
