@@ -331,3 +331,35 @@ One-shot прогон на задачу (без многоходовой пам�
   Примечание: снимки сделаны с `--root C:\111\harness` (после ретаргета junction
   `C:\111\herness` → активный herness-репо глубокая сверка docs/acc.img даёт расхождение —
   среда, не палитра; живой GUI на дефолтном root честно показывает «не готова» до пересборки образа).
+
+## task-38 (живая доска задач, D-57 / DESIGN-SYSTEM.md §«Живые состояния задач»)
+
+- **`src/live.rs`** (логика без egui, 4 теста): `should_animate(status, visible, reduce_motion)`
+  (только `in_progress` + видимо + не reduced), `spinner_angle(ms)` (один оборот за **1100 мс**,
+  угол 0..2π), `format_duration`/`work_timer(claimed_at, now)` (m:ss / h:mm:ss; нет даты → None →
+  «—», не 0:00), `status_kind`/`status_caption` («В работе» / «Готово» / «Ожидает» /
+  «Заблокировано»).
+- **Спиннер** `paint_spinner`: кольцо **12 px**, трек S3, дуга 2 px **TEXT #F9FAFB** (primary,
+  НЕ синий — D-57+D-58), ~1.1 с/оборот. В шапке группы «**В работе: N**» (спиннер, когда N>0) и
+  в карточке активной задачи; рядом подпись «В работе», owner/ячейка (строка «Имя · id»),
+  таймер работы моноширинный от `claimed_at` (напр. `2:17`).
+- **Статусы:** `completed` — зелёная галочка **✓ #4ED17E** + «Готово» (карточка не заливается,
+  тема остаётся нейтральной; VERDICT-бейдж PASS — тоже #4ED17E); `pending` — ○ + «Ожидает»;
+  `blocked` (если появится) — ! #F7AD31 + «Заблокировано». Статус дублируется значком и текстом,
+  не только цветом.
+- **Движение только active+visible:** `board_animating(ctx)` — вкладка «Задачи» + раскрыта
+  группа «В работе» + окно не свёрнуто + есть in_progress + не reduced-motion; тогда
+  `request_repaint_after(33 мс)`, иначе прежние 200/800 мс. **Reduced-motion:** настройка
+  «Меньше движения» в Настройках, env `HERNESS_UI_REDUCE_MOTION=1`, системный
+  `SPI_GETCLIENTAREAANIMATION` (Windows) → статичный спиннер (0°), без анимации.
+- **Проверка:** 46/46 тестов (+4 live); CPU (screenshot-режим, 5 с): active+visible **531 мс
+  (10.62% ядра)** vs вкладка «История» / reduced-motion / только completed / нет задач — 141–172 мс
+  (2.81–3.44%); обычный режим (свёрнуто) idle 109 мс/10 с (1.09% — базовый tick, не анимация);
+  E-001: старт 62 мс, RSS 87.9 МБ, exe 26.40 МиБ — не хуже; 0 hex/старых синих в app.rs.
+  Скриншоты: `logs/board-live-{active,completed}-{1280x720,1536x864}.png` (+`-logical.png`),
+  `logs/board-live-reduced-1280x720-logical.png`; before — `logs/after-{active,completed}-*`
+  (палитра v2 без D-57). Запись:
+  `C:\111\herness-lab\results\E-040-board-live\run-2026-12-15T10-34-23.json` (passed).
+  Note: снимки на temp `HERNESS_UI_HOME` с seed-задачами и `--root C:\111\harness`; реальная доска
+  не менялась. Задача на доске (`tasks.json`) по-прежнему pending/in_progress/completed;
+  `blocked` обрабатывается на будущее.
