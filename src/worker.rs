@@ -11,6 +11,8 @@ use crate::room::{self, RunOutcome};
 pub struct RunJob {
     pub cell_id: String,
     pub session_id: String,
+    /// Запущен автоматически (Continuous/goal-раунд/доска/расписание) — для счётчиков и лимитов.
+    pub auto: bool,
     /// id задачи доски (task-14), если прогон запущен по задаче.
     pub task_id: Option<String>,
     /// Базовый текст задачи (то, что видит пользователь в ленте).

@@ -97,13 +97,22 @@ pub struct GoalState {
     pub max_rounds: u32,
     #[serde(default)]
     pub round: u32,
-    /// active | paused | done | failed | stopped
+    /// active | paused | blocked | complete (DSH-семантика; старые done/failed/stopped нормализуются)
     #[serde(default = "default_goal_status")]
     pub status: String,
     #[serde(default)]
     pub updated_at: String,
     #[serde(default)]
     pub note: String,
+    /// Процесс-локальный arm (континуация только active+armed+бюджет), в DSH — отдельно от durable phase.
+    #[serde(default = "default_true")]
+    pub armed: bool,
+    #[serde(default)]
+    pub rounds_started: u32,
+    #[serde(default = "default_revision")]
+    pub revision: u32,
+    #[serde(default)]
+    pub block_reason: Option<String>,
 }
 
 fn default_goal_rounds() -> u32 {
@@ -111,6 +120,12 @@ fn default_goal_rounds() -> u32 {
 }
 fn default_goal_status() -> String {
     "active".to_string()
+}
+fn default_true() -> bool {
+    true
+}
+fn default_revision() -> u32 {
+    1
 }
 
 impl GoalState {
@@ -122,6 +137,10 @@ impl GoalState {
             status: "active".to_string(),
             updated_at: now_local(),
             note: String::new(),
+            armed: true,
+            rounds_started: 1,
+            revision: 1,
+            block_reason: None,
         }
     }
 
@@ -129,11 +148,81 @@ impl GoalState {
         match self.status.as_str() {
             "active" => "активна",
             "paused" => "пауза",
-            "done" => "достигнута",
-            "failed" => "лимит раундов",
+            "blocked" => "заблокирована",
+            "complete" | "done" => "достигнута",
+            "failed" => "заблокирована (лимит)",
             "stopped" => "остановлена",
             _ => "?",
         }
+    }
+
+    /// Нормализовать старые значения статуса (done/failed/stopped) к фазам DSH.
+    pub fn normalize(&mut self) {
+        match self.status.as_str() {
+            "done" => self.status = "complete".to_string(),
+            "failed" => {
+                self.status = "blocked".to_string();
+                if self.block_reason.is_none() {
+                    self.block_reason = Some("лимит раундов".to_string());
+                }
+            }
+            "stopped" => self.status = "paused".to_string(),
+            _ => {}
+        }
+        if self.rounds_started == 0 {
+            self.rounds_started = self.round.max(1);
+        }
+        if self.revision == 0 {
+            self.revision = 1;
+        }
+    }
+
+    pub fn pause(&mut self) {
+        if self.status == "active" {
+            self.status = "paused".to_string();
+            self.armed = false;
+            self.revision = self.revision.saturating_add(1);
+            self.updated_at = now_local();
+        }
+    }
+
+    pub fn resume(&mut self) -> Result<(), String> {
+        if self.status == "active" {
+            return Ok(());
+        }
+        if self.status == "complete" {
+            return Err("цель уже завершена — создайте новую".to_string());
+        }
+        if self.round >= self.max_rounds {
+            return Err("лимит раундов исчерпан — создайте новую цель".to_string());
+        }
+        self.status = "active".to_string();
+        self.armed = true;
+        self.block_reason = None;
+        self.revision = self.revision.saturating_add(1);
+        self.updated_at = now_local();
+        Ok(())
+    }
+
+    pub fn complete(&mut self, note: &str) {
+        self.status = "complete".to_string();
+        self.armed = false;
+        self.note = note.to_string();
+        self.revision = self.revision.saturating_add(1);
+        self.updated_at = now_local();
+    }
+
+    pub fn block(&mut self, reason: &str) {
+        self.status = "blocked".to_string();
+        self.armed = false;
+        self.block_reason = Some(reason.to_string());
+        self.revision = self.revision.saturating_add(1);
+        self.updated_at = now_local();
+    }
+
+    /// Континуация разрешена только active+armed+round<max (DSH-семантика).
+    pub fn continuation_allowed(&self) -> bool {
+        self.status == "active" && self.armed && self.round < self.max_rounds
     }
 }
 
@@ -239,6 +328,85 @@ pub struct StateFile {
     /// Расписание (E-006): разовые/интервальные/ежедневные задачи.
     #[serde(default)]
     pub schedules: Vec<crate::schedule::ScheduleItem>,
+    /// Continuous-режим (task-15): персист бюджета/счётчиков (resume только active+бюджет).
+    #[serde(default)]
+    pub continuous: ContinuousState,
+}
+
+fn default_cont_rounds() -> u32 {
+    10
+}
+fn default_cont_wall() -> u64 {
+    1800
+}
+fn default_cont_failures() -> u32 {
+    3
+}
+
+/// Непрерывный режим: жёсткие лимиты харнесса (BAGEN/L-031), не самооценка модели.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct ContinuousState {
+    #[serde(default)]
+    pub enabled: bool,
+    #[serde(default = "default_cont_rounds")]
+    pub max_rounds: u32,
+    #[serde(default = "default_cont_wall")]
+    pub max_wall_time_s: u64,
+    #[serde(default = "default_cont_failures")]
+    pub max_consecutive_failures: u32,
+    #[serde(default)]
+    pub rounds: u32,
+    #[serde(default)]
+    pub failures: u32,
+    /// Unix-время старта текущего «бюджетного окна»; 0 — не запущен.
+    #[serde(default)]
+    pub started_at: f64,
+    #[serde(default)]
+    pub blocked_reason: Option<String>,
+    /// Пауза после ошибок (backoff), Unix-время.
+    #[serde(default)]
+    pub cooldown_until: f64,
+}
+
+impl Default for ContinuousState {
+    fn default() -> Self {
+        ContinuousState {
+            enabled: false,
+            max_rounds: default_cont_rounds(),
+            max_wall_time_s: default_cont_wall(),
+            max_consecutive_failures: default_cont_failures(),
+            rounds: 0,
+            failures: 0,
+            started_at: 0.0,
+            blocked_reason: None,
+            cooldown_until: 0.0,
+        }
+    }
+}
+
+impl ContinuousState {
+    /// Проверить бюджет; Err — причина остановки.
+    pub fn check_budget(&self, now: f64) -> Result<(), String> {
+        if !self.enabled {
+            return Err("выключен".to_string());
+        }
+        if self.rounds >= self.max_rounds {
+            return Err(format!("лимит раундов исчерпан ({}/{})", self.rounds, self.max_rounds));
+        }
+        if self.started_at > 0.0 && (now - self.started_at) >= self.max_wall_time_s as f64 {
+            return Err(format!("лимит времени исчерпан ({} с)", self.max_wall_time_s));
+        }
+        if self.failures >= self.max_consecutive_failures {
+            return Err(format!(
+                "лимит ошибок подряд исчерпан ({}/{})",
+                self.failures, self.max_consecutive_failures
+            ));
+        }
+        if now < self.cooldown_until {
+            return Err("backoff после ошибки".to_string());
+        }
+        Ok(())
+    }
 }
 
 pub struct Store {
@@ -337,6 +505,11 @@ impl Store {
                 .unwrap_or(false);
             if !valid {
                 state.active_sessions.insert(cell.id.clone(), fallback);
+            }
+        }
+        for session in &mut state.sessions {
+            if let Some(goal) = session.goal.as_mut() {
+                goal.normalize();
             }
         }
         Store { path, state }
@@ -764,5 +937,63 @@ mod tests {
         assert_eq!(reloaded.state.schedules[0].next_run_at, 1_800_000_900.0);
         let _ = fs::remove_dir_all(&data);
         let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn goal_phases_pause_resume_block_complete() {
+        let mut goal = GoalState::new("цель", 3);
+        assert_eq!(goal.status, "active");
+        assert!(goal.armed);
+        assert!(goal.continuation_allowed());
+        goal.pause();
+        assert_eq!(goal.status, "paused");
+        assert!(!goal.armed);
+        assert!(!goal.continuation_allowed());
+        assert!(goal.resume().is_ok());
+        assert_eq!(goal.status, "active");
+        assert!(goal.armed);
+        goal.round = 3;
+        assert!(goal.resume().is_ok(), "already active — ok");
+        goal.pause();
+        assert!(goal.resume().is_err(), "лимит раундов не даёт resume");
+        goal.block("ждёт решения владельца");
+        assert_eq!(goal.status, "blocked");
+        assert_eq!(goal.block_reason.as_deref(), Some("ждёт решения владельца"));
+        goal.complete("маркер ЦЕЛЬ ДОСТИГНУТА");
+        assert_eq!(goal.status, "complete");
+        assert!(!goal.continuation_allowed());
+        assert!(goal.resume().is_err(), "завершённую не продолжить");
+        // нормализация старых значений
+        let mut old = GoalState::new("старая", 2);
+        old.status = "failed".to_string();
+        old.normalize();
+        assert_eq!(old.status, "blocked");
+        assert!(old.block_reason.is_some());
+        old.status = "done".to_string();
+        old.normalize();
+        assert_eq!(old.status, "complete");
+        old.status = "stopped".to_string();
+        old.normalize();
+        assert_eq!(old.status, "paused");
+    }
+
+    #[test]
+    fn continuous_budget_stops_and_resume_rules() {
+        let mut c = ContinuousState::default();
+        assert!(c.check_budget(100.0).is_err(), "выключен");
+        c.enabled = true;
+        c.started_at = 100.0;
+        assert!(c.check_budget(110.0).is_ok());
+        c.rounds = c.max_rounds;
+        assert!(c.check_budget(110.0).unwrap_err().contains("лимит раундов"));
+        c.rounds = 1;
+        c.failures = c.max_consecutive_failures;
+        assert!(c.check_budget(110.0).unwrap_err().contains("лимит ошибок"));
+        c.failures = 0;
+        c.cooldown_until = 200.0;
+        assert!(c.check_budget(150.0).unwrap_err().contains("backoff"));
+        assert!(c.check_budget(250.0).is_ok());
+        c.cooldown_until = 0.0;
+        assert!(c.check_budget(100.0 + c.max_wall_time_s as f64 + 1.0).unwrap_err().contains("лимит времени"));
     }
 }

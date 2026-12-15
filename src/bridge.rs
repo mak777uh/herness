@@ -20,6 +20,30 @@ pub const MODEL: &str = "deepseek-v4.1-flash";
 pub const BRIDGE_MODEL_LINE: &str = "deepseek-v4.1-flash · Alibaba";
 /// Модель для vision-фоллбэка (прямая проба Alibaba; список vision-моделей — 1214/1017/4.1-flash/qwen…).
 pub const VISION_MODEL: &str = "deepseek-v4.1-flash-1214";
+/// Простой провайдер-конфиг (D-39/task-15): data/providers.json, без секретов (только ссылка на файл ключа).
+pub fn ensure_providers_file(data_dir: &std::path::Path) -> Result<(), String> {
+    let path = data_dir.join("providers.json");
+    if path.exists() {
+        return Ok(());
+    }
+    let _ = std::fs::create_dir_all(data_dir);
+    let doc = serde_json::json!({
+        "version": 1,
+        "providers": [{
+            "id": "alibaba-token-plan",
+            "title": "Alibaba token-plan (DeepSeek/Qwen)",
+            "base_url": UPSTREAM,
+            "api_key_ref": r"C:\111\env\secrets\bailian_key.txt",
+            "models": VISION_MODELS,
+            "efforts": ["low", "high", "max"],
+            "default_model": VISION_MODEL,
+            "note": "ключ читается из файла и не показывается в UI/логах; модель комнаты пока из accept-run.ps1 (E-010/task-7)"
+        }]
+    });
+    let text = serde_json::to_string_pretty(&doc).map_err(|e| e.to_string())?;
+    std::fs::write(&path, text + "\n").map_err(|e| format!("не записать {}: {e}", path.display()))
+}
+
 pub const VISION_MODELS: &[&str] = &[
     "deepseek-v4.1-flash-1214",
     "deepseek-v4.1-flash-1017",

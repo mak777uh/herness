@@ -154,3 +154,41 @@ One-shot прогон на задачу (без многоходовой пам�
 - E-026: `results/E-026-design-system/run-2026-12-15T09-11-56.json` (failed частично: контраст
   0/21 <4.5, min 4.62; чек-лист 12/18 — остались hit-target small_button, focus-ring 2px,
   hex-остатки в app.rs, exe-иконка, повторный E-001).
+
+## task-15 (режимы и плюс-меню, D-48 / MODES.md §4)
+
+- **Единый реестр** `src/actions.rs`: `ACTIONS` (id, title, hint, kind) + `SECTIONS`; плюс-меню
+  строится из реестра; `/...` парсится `parse_slash` в тот же id, что и пункт меню, и оба идут
+  в `dispatch_action` (один обработчик). Новый режим/команда добавляется в реестр — появляется и
+  в «+», и в `/`. Тесты: уникальность id, все разделы покрыты, `Plan` отсутствует, 15 слэш-форм.
+- **«+» в композере** (слева, 36×32): popover над кнопкой (`egui::Area`, Foreground, pivot
+  LEFT_BOTTOM, scroll): разделы **Файлы** (Добавить файл(ы), Добавить картинку → rfd-диалог),
+  **Режимы** (Goal: статус/фаза/раунд/armed + поле цели + «Создать цель» + Пауза/Продолжить/
+  Завершить/Блок/Убрать; Continuous: вкл/выкл, раунды/ошибки/время/«спит»; «Обычный» — по
+  умолчанию; Plan — нет), **Команды** (Новая сессия /new, Цель… /goal, Таймер… /timer → панель
+  расписания, Помощь /help), **Модель и усилие** (8 моделей Alibaba с ✓, low/high/max; пометка
+  «в комнату пока не пробрасывается — E-010»). Esc закрывает; клик вне — закрывает; после
+  команды/файла меню закрывается, тогглы/модель/цель остаются открытыми.
+- **Slash-команды** (остались шорткатом): `/new`, `/goal <цель>`, `/goal pause|resume|stop|block
+  <причина>|clear`, `/continuous on|off`, `/timer …`, `/model <имя>`, `/effort low|high|max`,
+  `/help`. Неизвестная команда — ошибка в композере.
+- **Goal (DSH-семантика):** `GoalState {text, max_rounds, round, rounds_started, status ∈
+  active|paused|blocked|complete, armed, revision, block_reason, note}`; старые done/failed/stopped
+  нормализуются при загрузке; континуация только `active && armed && round < max` (плюс бюджет
+  Continuous, если включён); маркер «ЦЕЛЬ ДОСТИГНУТА» → complete; лимит → blocked; пауза/резюм/
+  блок/завершить — из плашки и меню; «Продолжить» после лимита — ошибка.
+- **Continuous («не спать»):** `state.continuous` (персист): enabled, max_rounds=10,
+  max_wall_time_s=1800, max_consecutive_failures=3, rounds, failures, started_at, blocked_reason,
+  cooldown_until. Событийный цикл (тик 400 мс, без busy-loop): приоритет доска (pending
+  high→FIFO) → Goal-раунды → таймеры; жёсткие лимиты харнесса останавливают режим с причиной
+  и уведомлением (BAGEN/L-031); ошибка → failures++, backoff 5·N с (≤60 с); нет работы — «спит»
+  в индикаторе; resume после рестарта — только enabled+бюджет; авто-прогоны помечаются
+  `RunJob.auto` (учёт rounds/failures только для них). UI-индикатор в полосе вкладок
+  «Continuous: вкл · N/M · ош. K · спит/работает».
+- **Провайдеры (просто, D-39):** при старте создаётся `data/providers.json` (id alibaba-token-plan,
+  base_url, ссылка на файл ключа, models[], efforts[], default_model; секретов нет). Меню
+  провайдеров — позже.
+- **Проверка:** `test.ps1` — 26/26 (actions 3 теста: реестр/разделы, 15 слэш-форм→id, меню и слэш
+  один id; cells: фазы Goal, бюджет/лимиты Continuous). Поповер снят in-app:
+  `logs/shot-menu-1280x720-logical.png`. E2E (реальные прогоны Goal/Continuous/доски в комнате)
+  не выполнялся: S13/D-50 (лид занял room_ui историческими вопросами) — limitations в E-024/E-025.

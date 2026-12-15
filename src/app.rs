@@ -122,6 +122,10 @@ pub struct HerenessApp {
     board_auto: bool,
     board_next_cell: usize,
     board_initialized: bool,
+    plus_menu_open: bool,
+    plus_btn_rect: Option<egui::Rect>,
+    focus_goal_input: bool,
+    running_auto: bool,
     shot: Option<AutoShot>,
     notifications: Vec<String>,
     // формы правой панели
@@ -139,6 +143,7 @@ impl HerenessApp {
         let data_dir = data_dir();
         let _ = ensure_runtime(&runtime);
         let _ = std::fs::create_dir_all(&data_dir);
+        let _ = bridge::ensure_providers_file(&data_dir);
         setup_fonts(&cc.egui_ctx);
         setup_style(&cc.egui_ctx);
 
@@ -217,6 +222,10 @@ impl HerenessApp {
             board_auto: false,
             board_next_cell: 0,
             board_initialized: false,
+            plus_menu_open: std::env::var("HERNESS_UI_OPEN_MENU").ok().as_deref() == Some("1"),
+            plus_btn_rect: None,
+            focus_goal_input: false,
+            running_auto: false,
             shot,
             notifications: Vec::new(),
             sched_task: String::new(),
@@ -353,6 +362,7 @@ impl HerenessApp {
         }
         self.running_cell = Some(job.cell_id.clone());
         self.running_session = Some(job.session_id.clone());
+        self.running_auto = job.auto;
         if let Some(cell) = self.cells.iter_mut().find(|c| c.id == job.cell_id) {
             cell.running = true;
             cell.last_error = None;
@@ -362,6 +372,7 @@ impl HerenessApp {
         if let Err(err) = self.job_tx.send(job) {
             self.running_cell = None;
             self.running_session = None;
+            self.running_auto = false;
             if let Some(cell) = self.cells.iter_mut().find(|c| c.id == target_cell_id) {
                 cell.running = false;
             }
@@ -371,10 +382,11 @@ impl HerenessApp {
         true
     }
 
-    fn plain_job(&self, cell_id: &str, session_id: &str, chat_path: PathBuf, task: String, display: Option<String>) -> RunJob {
+    fn plain_job(&self, cell_id: &str, session_id: &str, chat_path: PathBuf, task: String, display: Option<String>, auto: bool) -> RunJob {
         RunJob {
             cell_id: cell_id.to_string(),
             session_id: session_id.to_string(),
+            auto,
             task_id: None,
             task,
             display,
@@ -418,6 +430,7 @@ impl HerenessApp {
             chat_path,
             cells::goal_task(&goal, None),
             Some(format!("Цель: {text} (раунд {} из {max_rounds})", goal.round)),
+            true,
         );
         self.title_from_task(&cell_id, text);
         self.enqueue_job(job);
@@ -426,13 +439,10 @@ impl HerenessApp {
 
     fn pause_goal(&mut self) {
         if let Some(sid) = self.active_session_id() {
-            if let Some(goal) = self.store.session_by_id(&sid).and_then(|s| s.goal.clone()) {
-                let mut goal = goal;
-                if goal.status == "active" {
-                    goal.status = "paused".to_string();
-                    goal.updated_at = cells::now_local();
-                    let _ = self.store.set_goal_by_session(&sid, Some(goal));
-                }
+            if let Some(mut goal) = self.store.session_by_id(&sid).and_then(|s| s.goal.clone()) {
+                goal.pause();
+                let _ = self.store.set_goal_by_session(&sid, Some(goal));
+                self.notifications.push("Цель на паузе".to_string());
             }
         }
     }
@@ -451,14 +461,18 @@ impl HerenessApp {
             self.action_error = Some("комната не готова — цель не продолжить".to_string());
             return;
         }
+        if let Err(err) = goal.resume() {
+            self.action_error = Some(format!("цель: {err}"));
+            return;
+        }
         if goal.round >= goal.max_rounds {
-            goal.status = "failed".to_string();
-            goal.note = "лимит раундов исчерпан".to_string();
+            goal.block("лимит раундов исчерпан");
             let _ = self.store.set_goal_by_session(&sid, Some(goal));
             return;
         }
         goal.round += 1;
-        goal.status = "active".to_string();
+        goal.rounds_started = goal.round;
+        goal.revision = goal.revision.saturating_add(1);
         goal.updated_at = cells::now_local();
         let cell_id = self.cell_id();
         if let Err(err) = self.store.set_goal_by_session(&sid, Some(goal.clone())) {
@@ -476,19 +490,14 @@ impl HerenessApp {
             chat_path,
             task,
             Some(format!("Цель: {} (раунд {} из {})", cells::truncate_title(&goal.text, 60), goal.round, goal.max_rounds)),
+            true,
         );
         let _ = cell_id;
         self.enqueue_job(job);
     }
 
     fn stop_goal(&mut self) {
-        if let Some(sid) = self.active_session_id() {
-            if let Some(mut goal) = self.store.session_by_id(&sid).and_then(|s| s.goal.clone()) {
-                goal.status = "stopped".to_string();
-                goal.updated_at = cells::now_local();
-                let _ = self.store.set_goal_by_session(&sid, Some(goal));
-            }
-        }
+        self.complete_goal("остановлена владельцем");
     }
 
     fn clear_goal(&mut self) {
@@ -503,75 +512,289 @@ impl HerenessApp {
     }
 
     fn handle_command(&mut self, raw: &str) {
-        let raw = raw.trim();
-        let (cmd, rest) = match raw.split_once(char::is_whitespace) {
-            Some((a, b)) => (a.to_lowercase(), b.trim()),
-            None => (raw.to_lowercase(), ""),
-        };
-        match cmd.as_str() {
-            "/help" => {
-                let help = "Команды: /new — новая сессия; /goal <цель> — цель сессии (раунды до маркера «ЦЕЛЬ ДОСТИГНУТА» или лимита); /timer 5m <задача> | /timer every 15m <задача> | /timer daily 09:30 <задача> — расписание; /help — эта справка. Вложения: кнопка «Прикрепить файл» или перетащите файлы в окно.".to_string();
+        match herness_ui::actions::parse_slash(raw) {
+            Some(call) => self.dispatch_action(call.id, &call.arg),
+            None => {
                 if let Some(cell) = self.cells.get_mut(self.selected) {
-                    cell.input.clear();
-                    cell.notice = Some(help);
+                    cell.last_error = Some(format!(
+                        "неизвестная команда {}; /help — список команд",
+                        raw.trim()
+                    ));
                 }
             }
-            "/new" => {
+        }
+    }
+
+    /// Единый обработчик действий (D-48): и плюс-меню, и `/...` приходят сюда с одним id.
+    fn dispatch_action(&mut self, id: &str, arg: &str) {
+        let mut close_menu = true;
+        let arg = arg.trim();
+        match id {
+            "attach-file" => self.pick_attachments(false),
+            "attach-image" => self.pick_attachments(true),
+            "goal" => {
+                if arg.is_empty() {
+                    self.plus_menu_open = true;
+                    self.focus_goal_input = true;
+                    close_menu = false;
+                    if let Some(cell) = self.cells.get_mut(self.selected) {
+                        cell.notice = Some(
+                            "Введите цель в поле «Цель сессии» в меню «+» → Режимы (или /goal <цель>)."
+                                .to_string(),
+                        );
+                    }
+                } else {
+                    self.start_goal(arg);
+                }
+            }
+            "goal-pause" => {
+                self.pause_goal();
+                close_menu = false;
+            }
+            "goal-resume" => {
+                self.resume_goal();
+                close_menu = false;
+            }
+            "goal-complete" => {
+                self.complete_goal("завершена владельцем");
+                close_menu = false;
+            }
+            "goal-block" => {
+                self.block_goal(arg);
+                close_menu = false;
+            }
+            "goal-clear" => {
+                self.clear_goal();
+                close_menu = false;
+            }
+            "continuous-toggle" => {
+                match arg.to_lowercase().as_str() {
+                    "on" => self.set_continuous(true),
+                    "off" => self.set_continuous(false),
+                    "" => {
+                        let cur = self.store.state.continuous.enabled;
+                        self.set_continuous(!cur);
+                    }
+                    _ => self.action_error = Some(format!("continuous: ожидается on|off, дано «{arg}»")),
+                }
+                close_menu = false;
+            }
+            "new-session" => {
                 if let Some(cell) = self.cells.get_mut(self.selected) {
                     cell.input.clear();
                 }
                 self.new_session();
             }
-            "/goal" => {
-                if let Some(cell) = self.cells.get_mut(self.selected) {
-                    cell.input.clear();
-                }
-                self.start_goal(rest);
-            }
-            "/timer" => {
-                if let Some(cell) = self.cells.get_mut(self.selected) {
-                    cell.input.clear();
-                }
-                match schedule::parse_timer(rest, schedule::now_secs()) {
-                    Ok((repeat, next_run_at, task)) => {
-                        let cell_id = self.cell_id();
-                        let session_id = self.active_session_id();
-                        let item = ScheduleItem {
-                            id: format!("t-{}", herness_ui::room::rand_hex(6)),
-                            title: cells::truncate_title(&task, 48),
-                            task,
-                            cell_id,
-                            session_id,
-                            repeat: repeat.clone(),
-                            next_run_at,
-                            enabled: true,
-                            created_at: cells::now_local(),
-                            last_run_at: None,
-                            runs: 0,
-                        };
-                        let label = format!("{} (сработает {})", repeat.label(next_run_at), schedule::format_time(next_run_at));
-                        let title = item.title.clone();
-                        self.store.state.schedules.push(item);
-                        if let Err(err) = self.store.save() {
-                            self.action_error = Some(err);
-                        } else if let Some(cell) = self.cells.get_mut(self.selected) {
-                            cell.notice = Some(format!("Расписание добавлено: {title} — {label}"));
-                        }
-                        self.notifications.push(format!("Расписание: {title} — {label}"));
+            "timer" => {
+                if arg.is_empty() {
+                    self.right_panel = Some(RightPanel::Schedule);
+                    close_menu = false;
+                    if let Some(cell) = self.cells.get_mut(self.selected) {
+                        cell.notice = Some(
+                            "Таймер: выберите «разово/каждые/ежедневно» в панели «Расписание» справа или введите /timer 5m <задача>."
+                                .to_string(),
+                        );
                     }
-                    Err(err) => {
-                        if let Some(cell) = self.cells.get_mut(self.selected) {
-                            cell.last_error = Some(format!("таймер: {err}"));
-                        }
-                    }
+                } else {
+                    self.add_timer(arg);
                 }
             }
-            _ => {
-                if let Some(cell) = self.cells.get_mut(self.selected) {
-                    cell.last_error = Some(format!("неизвестная команда {cmd}; /help — список команд"));
+            "help" => self.show_help(),
+            "model" => {
+                close_menu = false;
+                if arg.is_empty() {
+                    if let Some(cell) = self.cells.get_mut(self.selected) {
+                        cell.notice = Some(format!(
+                            "Модель: {} (выбор — в меню «+» → Модель и усилие; применяется к vision-фоллбэку; в комнату пока не пробрасывается — E-010).",
+                            self.store.state.settings.model
+                        ));
+                    }
+                    self.plus_menu_open = true;
+                } else if bridge::VISION_MODELS.contains(&arg) {
+                    self.store.state.settings.model = arg.to_string();
+                    let _ = self.store.save();
+                    self.notifications.push(format!("Модель: {arg} (vision-фоллбэк)"));
+                } else {
+                    self.action_error = Some(format!(
+                        "модель «{arg}» не из списка: {}",
+                        bridge::VISION_MODELS.join(", ")
+                    ));
+                }
+            }
+            "effort" => {
+                close_menu = false;
+                if arg.is_empty() {
+                    if let Some(cell) = self.cells.get_mut(self.selected) {
+                        cell.notice = Some(format!(
+                            "Усилие: {} (low|high|max; сохраняется, в комнату пока не пробрасывается — E-010).",
+                            self.store.state.settings.reasoning_effort
+                        ));
+                    }
+                } else if ["low", "high", "max"].contains(&arg) {
+                    self.store.state.settings.reasoning_effort = arg.to_string();
+                    let _ = self.store.save();
+                    self.notifications.push(format!("Усилие: {arg}"));
+                } else {
+                    self.action_error = Some("усилие: low|high|max".to_string());
+                }
+            }
+            _ => self.action_error = Some(format!("действие «{id}» не реализовано")),
+        }
+        if close_menu {
+            self.plus_menu_open = false;
+        }
+        herness_ui::log_line(&format!(
+            "action: {id} arg={}",
+            cells::truncate_title(arg, 60)
+        ));
+    }
+
+    fn pick_attachments(&mut self, images_only: bool) {
+        let dialog = rfd::FileDialog::new().set_title(if images_only {
+            "Картинка для herness"
+        } else {
+            "Вложения для herness"
+        });
+        let dialog = if images_only {
+            dialog.add_filter("Изображения", &["png", "jpg", "jpeg", "webp", "gif", "bmp"])
+        } else {
+            dialog
+        };
+        if let Some(paths) = dialog.pick_files() {
+            if let Some(cell) = self.cells.get_mut(self.selected) {
+                let errors = attach::add_files(&mut cell.attachments, &paths);
+                if !errors.is_empty() {
+                    cell.last_error = Some(errors.join("; "));
                 }
             }
         }
+    }
+
+    fn add_timer(&mut self, args: &str) {
+        match schedule::parse_timer(args, schedule::now_secs()) {
+            Ok((repeat, next_run_at, task)) => {
+                let cell_id = self.cell_id();
+                let session_id = self.active_session_id();
+                let item = ScheduleItem {
+                    id: format!("t-{}", herness_ui::room::rand_hex(6)),
+                    title: cells::truncate_title(&task, 48),
+                    task,
+                    cell_id,
+                    session_id,
+                    repeat: repeat.clone(),
+                    next_run_at,
+                    enabled: true,
+                    created_at: cells::now_local(),
+                    last_run_at: None,
+                    runs: 0,
+                };
+                let label = format!(
+                    "{} (сработает {})",
+                    repeat.label(next_run_at),
+                    schedule::format_time(next_run_at)
+                );
+                let title = item.title.clone();
+                self.store.state.schedules.push(item);
+                if let Err(err) = self.store.save() {
+                    self.action_error = Some(err);
+                } else if let Some(cell) = self.cells.get_mut(self.selected) {
+                    cell.notice = Some(format!("Расписание добавлено: {title} — {label}"));
+                }
+                self.notifications.push(format!("Расписание: {title} — {label}"));
+            }
+            Err(err) => {
+                if let Some(cell) = self.cells.get_mut(self.selected) {
+                    cell.last_error = Some(format!("таймер: {err}"));
+                }
+            }
+        }
+    }
+
+    fn show_help(&mut self) {
+        if let Some(cell) = self.cells.get_mut(self.selected) {
+            cell.notice = Some(herness_ui::actions::help_text().to_string());
+        }
+    }
+
+    fn complete_goal(&mut self, note: &str) {
+        if let Some(sid) = self.active_session_id() {
+            if let Some(mut goal) = self.store.session_by_id(&sid).and_then(|s| s.goal.clone()) {
+                goal.complete(note);
+                let _ = self.store.set_goal_by_session(&sid, Some(goal));
+                self.notifications.push("Цель завершена".to_string());
+            }
+        }
+    }
+
+    fn block_goal(&mut self, reason: &str) {
+        if let Some(sid) = self.active_session_id() {
+            if let Some(mut goal) = self.store.session_by_id(&sid).and_then(|s| s.goal.clone()) {
+                let reason = if reason.trim().is_empty() { "ждёт решения владельца" } else { reason.trim() };
+                goal.block(reason);
+                let _ = self.store.set_goal_by_session(&sid, Some(goal));
+                self.notifications.push(format!("Цель заблокирована: {reason}"));
+            }
+        }
+    }
+
+    fn set_continuous(&mut self, on: bool) {
+        let c = &mut self.store.state.continuous;
+        if on {
+            c.enabled = true;
+            c.rounds = 0;
+            c.failures = 0;
+            c.started_at = schedule::now_secs();
+            c.blocked_reason = None;
+            c.cooldown_until = 0.0;
+        } else {
+            c.enabled = false;
+            c.blocked_reason = None;
+        }
+        let _ = self.store.save();
+        self.notifications.push(format!(
+            "Continuous: {} (лимиты: {} раундов / {} с / {} ошибок подряд)",
+            if on { "вкл" } else { "выкл" },
+            self.store.state.continuous.max_rounds,
+            self.store.state.continuous.max_wall_time_s,
+            self.store.state.continuous.max_consecutive_failures
+        ));
+        herness_ui::log_line(&format!("continuous: {}", if on { "on" } else { "off" }));
+    }
+
+    fn continuous_stop(&mut self, reason: &str) {
+        let c = &mut self.store.state.continuous;
+        c.enabled = false;
+        c.blocked_reason = Some(reason.to_string());
+        let _ = self.store.save();
+        self.notifications.push(format!("Continuous остановлен: {reason}"));
+        herness_ui::log_line(&format!("continuous: stop — {reason}"));
+    }
+
+    /// Учёт автоматического прогона в бюджете Continuous (жёсткие лимиты харнесса).
+    fn continuous_after_run(&mut self, ok: bool) -> Option<String> {
+        if !self.store.state.continuous.enabled {
+            return None;
+        }
+        let now = schedule::now_secs();
+        let reason = {
+            let c = &mut self.store.state.continuous;
+            c.rounds = c.rounds.saturating_add(1);
+            if ok {
+                c.failures = 0;
+            } else {
+                c.failures = c.failures.saturating_add(1);
+                c.cooldown_until = now + (5.0 * c.failures as f64).min(60.0);
+            }
+            c.check_budget(now).err()
+        };
+        let _ = self.store.save();
+        if let Some(reason) = reason {
+            if !reason.starts_with("backoff") {
+                self.continuous_stop(&reason);
+                return Some(reason);
+            }
+        }
+        None
     }
 
     fn send_selected(&mut self) {
@@ -628,6 +851,7 @@ impl HerenessApp {
         let job = RunJob {
             cell_id: cell_id.clone(),
             session_id: session_id.clone(),
+            auto: false,
             task_id: None,
             task: user_text.clone(),
             display: Some(user_text.clone()),
@@ -662,6 +886,8 @@ impl HerenessApp {
                 } => {
                     self.running_cell = None;
                     self.running_session = None;
+                    let was_auto = self.running_auto;
+                    self.running_auto = false;
                     let active_for_cell = self
                         .store
                         .state
@@ -699,7 +925,21 @@ impl HerenessApp {
                                     Err(err) => self.action_error = Some(format!("доска: {err}")),
                                 }
                             }
-                            self.after_success(&cell_id, &session_id, &outcome.row);
+                            let cont_stop = if was_auto { self.continuous_after_run(true) } else { None };
+                            if let Some(reason) = cont_stop {
+                                if let Some(mut g) = self
+                                    .store
+                                    .session_by_id(&session_id)
+                                    .and_then(|s| s.goal.clone())
+                                {
+                                    if g.status == "active" {
+                                        g.block(&format!("Continuous остановлен: {reason}"));
+                                        let _ = self.store.set_goal_by_session(&session_id, Some(g));
+                                    }
+                                }
+                            } else {
+                                self.after_success(&cell_id, &session_id, &outcome.row);
+                            }
                         }
                         Err(err) => {
                             if let Some(cell) = self.cells.iter_mut().find(|c| c.id == cell_id) {
@@ -710,6 +950,9 @@ impl HerenessApp {
                                 }
                             }
                             self.notifications.push(format!("Прогон не выполнен: {}", cells::truncate_title(&err, 120)));
+                            if was_auto {
+                                let _ = self.continuous_after_run(false);
+                            }
                             if let Some(tid) = &task_id {
                                 if let Err(bad) = self.board.release(tid, "host", &err) {
                                     self.action_error = Some(format!("доска: {bad}"));
@@ -818,31 +1061,38 @@ impl HerenessApp {
         else {
             return;
         };
-        if goal.status != "active" {
+        if goal.status != "active" || !goal.armed {
             return;
         }
         match cells::goal_step(&goal, &row.answer) {
             GoalStep::Done => {
                 let mut g = goal;
-                g.status = "done".to_string();
-                g.note = "маркер ЦЕЛЬ ДОСТИГНУТА в ответе".to_string();
-                g.updated_at = cells::now_local();
+                g.complete("маркер ЦЕЛЬ ДОСТИГНУТА в ответе");
                 let _ = self.store.set_goal_by_session(session_id, Some(g));
                 self.notifications.push("Цель достигнута (маркер в ответе)".to_string());
                 herness_ui::log_line("goal: done (маркер)");
             }
             GoalStep::Limit => {
                 let mut g = goal;
-                g.status = "failed".to_string();
-                g.note = "лимит раундов исчерпан".to_string();
-                g.updated_at = cells::now_local();
+                g.block("лимит раундов исчерпан");
                 let _ = self.store.set_goal_by_session(session_id, Some(g));
                 self.notifications.push("Цель: лимит раундов исчерпан".to_string());
                 herness_ui::log_line("goal: limit");
             }
             GoalStep::Continue(next) => {
+                if self.store.state.continuous.enabled {
+                    if let Err(reason) = self.store.state.continuous.check_budget(schedule::now_secs()) {
+                        if !reason.starts_with("backoff") {
+                            self.continuous_stop(&reason);
+                        }
+                        self.notifications.push(format!("Цель: следующий раунд остановлен — {reason}"));
+                        return;
+                    }
+                }
                 let mut g = goal;
                 g.round = next;
+                g.rounds_started = next;
+                g.revision = g.revision.saturating_add(1);
                 g.updated_at = cells::now_local();
                 let _ = self.store.set_goal_by_session(session_id, Some(g.clone()));
                 if self.running_cell.is_some() || !self.room_ready() {
@@ -864,6 +1114,7 @@ impl HerenessApp {
                         g.round,
                         g.max_rounds
                     )),
+                    true,
                 );
                 let _ = cell_id;
                 herness_ui::log_line(&format!("goal: авто-раунд {}", g.round));
@@ -875,7 +1126,16 @@ impl HerenessApp {
     fn tick_schedules(&mut self) {
         // live-обновление доски + авто-разбор очереди (свободная ячейка берёт следующую pending)
         self.board.reload();
-        if self.board_auto && self.running_cell.is_none() && self.room_ready() && self.bridge_ok {
+        let continuous_on = self.store.state.continuous.enabled;
+        if continuous_on {
+            if let Err(reason) = self.store.state.continuous.check_budget(schedule::now_secs()) {
+                if !reason.starts_with("backoff") {
+                    self.continuous_stop(&reason);
+                }
+                return;
+            }
+        }
+        if (self.board_auto || continuous_on) && self.running_cell.is_none() && self.room_ready() && self.bridge_ok {
             if let Some(task) = self.board.next_pending() {
                 if !self.cells.is_empty() {
                     let idx = self.board_next_cell % self.cells.len();
@@ -914,6 +1174,7 @@ impl HerenessApp {
             chat_path,
             item.task.clone(),
             Some(format!("[расписание] {}", item.task)),
+            true,
         );
         if !self.enqueue_job(job) {
             return;
@@ -968,6 +1229,7 @@ impl HerenessApp {
         let job = RunJob {
             cell_id: cell_id.to_string(),
             session_id,
+            auto: true,
             task_id: Some(claimed.id.clone()),
             task: text,
             display: Some(display),
@@ -1542,7 +1804,7 @@ impl HerenessApp {
             if let Some(item) = item {
                 if let Some(sid) = item.session_id.clone().filter(|s| self.store.session_by_id(s).is_some()) {
                     if let Some((cell_id, chat_path)) = self.store.session_chat_path(&self.data_dir, &self.root, &sid) {
-                        let job = self.plain_job(&cell_id, &sid, chat_path, item.task.clone(), Some(format!("[расписание] {}", item.task)));
+                        let job = self.plain_job(&cell_id, &sid, chat_path, item.task.clone(), Some(format!("[расписание] {}", item.task)), false);
                         self.enqueue_job(job);
                     }
                 } else {
@@ -1663,6 +1925,7 @@ impl eframe::App for HerenessApp {
         let ctx = ui.ctx().clone();
         self.maybe_screenshot(&ctx);
         self.pump_events(&ctx);
+        self.plus_menu_ui(&ctx);
 
         // drag&drop файлов — в выбранную ячейку
         let dropped: Vec<PathBuf> = ctx.input(|i| {
@@ -1741,11 +2004,28 @@ impl eframe::App for HerenessApp {
                         .map(|c| c.stats())
                         .unwrap_or((0, 0.0, 0, 0, 0, 0));
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        let cont = &self.store.state.continuous;
+                        let cont_prefix = if cont.enabled {
+                            let has_work = self.running_cell.is_some()
+                                || self.board.next_pending().is_some()
+                                || self.store.state.schedules.iter().any(|s| {
+                                    s.enabled && s.next_run_at <= schedule::now_secs()
+                                });
+                            format!(
+                                "Continuous: вкл · {}/{} · ош. {} · {} · ",
+                                cont.rounds,
+                                cont.max_rounds,
+                                cont.failures,
+                                if has_work { "работает/ждёт" } else { "спит" }
+                            )
+                        } else {
+                            String::new()
+                        };
                         ui.label(
                             RichText::new(format!(
-                                "сессия: {runs} прогон(ов) · {secs:.0} с · PASS {pass} · FAIL {fail} · прочие {other} · ≈{tok} ток."
+                                "{cont_prefix}сессия: {runs} прогон(ов) · {secs:.0} с · PASS {pass} · FAIL {fail} · прочие {other} · ≈{tok} ток."
                             ))
-                            .color(DIM)
+                            .color(if cont.enabled { OK } else { DIM })
                             .size(10.5),
                         );
                     });
@@ -1975,6 +2255,218 @@ impl eframe::App for HerenessApp {
 }
 
 impl HerenessApp {
+    /// Плюс-меню (D-48): строится из реестра действий; пункты меню и `/...` идут в один dispatch_action.
+    fn plus_menu_ui(&mut self, ctx: &egui::Context) {
+        if !self.plus_menu_open {
+            return;
+        }
+        if ctx.input(|i| i.key_pressed(Key::Escape)) {
+            self.plus_menu_open = false;
+            return;
+        }
+        let pos = self.plus_btn_rect.map(|r| r.left_top()).unwrap_or_else(|| {
+            let s = ctx.content_rect();
+            egui::pos2(s.left() + 24.0, s.bottom() - 150.0)
+        });
+        let goal = self
+            .active_session_id()
+            .and_then(|sid| self.store.session_by_id(&sid).map(|s| s.goal.clone()))
+            .flatten();
+        let cont = self.store.state.continuous.clone();
+        let model = self.store.state.settings.model.clone();
+        let effort = self.store.state.settings.reasoning_effort.clone();
+        let mut actions: Vec<(String, String)> = Vec::new();
+        let area = egui::Area::new(egui::Id::new("herness-plus-menu"))
+            .order(egui::Order::Foreground)
+            .fixed_pos(pos)
+            .pivot(egui::Align2::LEFT_BOTTOM)
+            .show(ctx, |ui| {
+                Frame::new()
+                    .fill(PANEL_HI)
+                    .stroke(Stroke::new(1.0, LINE))
+                    .corner_radius(CornerRadius::same(12))
+                    .inner_margin(Margin::symmetric(10, 8))
+                    .show(ui, |ui| {
+                        ui.set_width(390.0);
+                        let row = |ui: &mut egui::Ui, title: &str, hint: &str| -> bool {
+                            ui.add(
+                                egui::Button::new(
+                                    RichText::new(format!("{title}   ·   {hint}")).size(12.0),
+                                )
+                                .min_size(egui::vec2(
+                                    ui.available_width().max(220.0),
+                                    theme::TARGET_MIN,
+                                )),
+                            )
+                            .clicked()
+                        };
+                        ScrollArea::vertical().max_height(480.0).show(ui, |ui| {
+                            ui.label(RichText::new("Файлы").color(DIM).size(11.0).strong());
+                            for id in ["attach-file", "attach-image"] {
+                                if let Some(def) = herness_ui::actions::find(id) {
+                                    if row(ui, def.title, def.hint) {
+                                        actions.push((id.to_string(), String::new()));
+                                    }
+                                }
+                            }
+                            ui.add_space(4.0);
+                            ui.separator();
+                            ui.label(RichText::new("Режимы").color(DIM).size(11.0).strong());
+                            if let Some(g) = &goal {
+                                ui.label(
+                                    RichText::new(format!(
+                                        "Goal: {} · раунд {}/{} · armed={}{}",
+                                        g.status_label(),
+                                        g.round,
+                                        g.max_rounds,
+                                        if g.armed { "да" } else { "нет" },
+                                        g.block_reason
+                                            .as_ref()
+                                            .map(|r| format!(" · {r}"))
+                                            .unwrap_or_default()
+                                    ))
+                                    .color(if g.status == "active" { OK } else { WARN })
+                                    .size(11.5),
+                                );
+                                ui.horizontal_wrapped(|ui| {
+                                    match g.status.as_str() {
+                                        "active" => {
+                                            if small_btn(ui, "Пауза").clicked() {
+                                                actions.push(("goal-pause".into(), String::new()));
+                                            }
+                                            if small_btn(ui, "Завершить").clicked() {
+                                                actions.push(("goal-complete".into(), String::new()));
+                                            }
+                                            if small_btn(ui, "Блок").clicked() {
+                                                actions.push(("goal-block".into(), "ждёт владельца".into()));
+                                            }
+                                        }
+                                        "complete" | "done" => {
+                                            if small_btn(ui, "Убрать цель").clicked() {
+                                                actions.push(("goal-clear".into(), String::new()));
+                                            }
+                                        }
+                                        _ => {
+                                            if small_btn(ui, "Продолжить").clicked() {
+                                                actions.push(("goal-resume".into(), String::new()));
+                                            }
+                                            if small_btn(ui, "Завершить").clicked() {
+                                                actions.push(("goal-complete".into(), String::new()));
+                                            }
+                                            if small_btn(ui, "Убрать цель").clicked() {
+                                                actions.push(("goal-clear".into(), String::new()));
+                                            }
+                                        }
+                                    }
+                                });
+                            } else {
+                                ui.label(RichText::new("Goal: нет цели").color(DIM).size(11.5));
+                            }
+                            if row(ui, "Goal — цель сессии", "/goal <цель>") {
+                                actions.push(("goal".into(), String::new()));
+                            }
+                            ui.horizontal(|ui| {
+                                let resp = ui.add(
+                                    TextEdit::singleline(&mut self.goal_input)
+                                        .id(egui::Id::new("plus-goal-input"))
+                                        .hint_text("Цель сессии…")
+                                        .min_size(egui::vec2(220.0, theme::TARGET_MIN))
+                                        .desired_width(240.0),
+                                );
+                                if self.focus_goal_input {
+                                    resp.request_focus();
+                                    self.focus_goal_input = false;
+                                }
+                                if small_btn(ui, "Создать цель").clicked() {
+                                    let text = self.goal_input.trim().to_string();
+                                    if !text.is_empty() {
+                                        self.goal_input.clear();
+                                        actions.push(("goal".into(), text));
+                                    }
+                                }
+                            });
+                            if small_btn(
+                                ui,
+                                format!(
+                                    "Continuous — не спать: {}",
+                                    if cont.enabled { "вкл" } else { "выкл" }
+                                ),
+                            )
+                            .on_hover_text("Событийный цикл: доска → цель → таймеры, с жёсткими лимитами; без работы — спит")
+                            .clicked()
+                            {
+                                actions.push(("continuous-toggle".into(), String::new()));
+                            }
+                            ui.label(
+                                RichText::new(format!(
+                                    "Continuous: {} · раундов {}/{} · ошибок {}/{} · время ≤ {} с{}",
+                                    if cont.enabled { "вкл" } else { "выкл" },
+                                    cont.rounds,
+                                    cont.max_rounds,
+                                    cont.failures,
+                                    cont.max_consecutive_failures,
+                                    cont.max_wall_time_s,
+                                    cont.blocked_reason
+                                        .as_ref()
+                                        .map(|r| format!(" · остановлен: {r}"))
+                                        .unwrap_or_default()
+                                ))
+                                .color(if cont.enabled { OK } else { DIM })
+                                .size(10.5),
+                            );
+                            ui.label(
+                                RichText::new("Обычный (single-shot) — по умолчанию; Plan не делаем (D-38).")
+                                    .color(DIM)
+                                    .size(10.0),
+                            );
+                            ui.add_space(4.0);
+                            ui.separator();
+                            ui.label(RichText::new("Команды").color(DIM).size(11.0).strong());
+                            for id in ["new-session", "goal", "timer", "help"] {
+                                if let Some(def) = herness_ui::actions::find(id) {
+                                    if row(ui, def.title, def.hint) {
+                                        actions.push((id.to_string(), String::new()));
+                                    }
+                                }
+                            }
+                            ui.add_space(4.0);
+                            ui.separator();
+                            ui.label(RichText::new("Модель и усилие").color(DIM).size(11.0).strong());
+                            for m in bridge::VISION_MODELS {
+                                let mark = if model == *m { "✓ " } else { "· " };
+                                if row(ui, &format!("{mark}{m}"), "vision") {
+                                    actions.push(("model".into(), (*m).to_string()));
+                                }
+                            }
+                            ui.label(
+                                RichText::new("В комнату модель/усилие пока не пробрасываются (E-010/task-7); vision-фоллбэк — сразу.")
+                                    .color(DIM)
+                                    .size(10.0),
+                            );
+                            ui.horizontal(|ui| {
+                                for e in ["low", "high", "max"] {
+                                    let mark = if effort == e { "✓ " } else { "" };
+                                    if small_btn(ui, format!("{mark}{e}")).clicked() {
+                                        actions.push(("effort".into(), e.to_string()));
+                                    }
+                                }
+                            });
+                            ui.label(
+                                RichText::new("Esc — закрыть; после действия меню закрывается (тогглы/подменю остаются).")
+                                    .color(DIM)
+                                    .size(10.0),
+                            );
+                        });
+                    });
+            });
+        if area.response.clicked_elsewhere() {
+            self.plus_menu_open = false;
+        }
+        for (id, arg) in actions {
+            self.dispatch_action(&id, &arg);
+        }
+    }
+
     fn header_ui(&mut self, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
             ui.label(RichText::new("herness — комната").size(17.0).strong().color(TEXT));
@@ -2151,10 +2643,14 @@ impl HerenessApp {
                         ui.label(RichText::new(cells::truncate_title(&goal.text, 160)).color(TEXT).size(12.5));
                         ui.label(
                             RichText::new(format!(
-                                "· раунд {}/{} · {}",
+                                "· раунд {}/{} · {}{}",
                                 goal.round,
                                 goal.max_rounds,
-                                goal.status_label()
+                                goal.status_label(),
+                                goal.block_reason
+                                    .as_ref()
+                                    .map(|r| format!(" ({r})"))
+                                    .unwrap_or_default()
                             ))
                             .color(DIM)
                             .size(11.5),
@@ -2163,17 +2659,20 @@ impl HerenessApp {
                             if small_btn(ui, "Пауза").clicked() {
                                 goal_action = Some(("pause", sid.clone()));
                             }
-                        } else if goal.status == "paused" || goal.status == "stopped" || goal.status == "failed" {
+                            if small_btn(ui, "Блок").clicked() {
+                                goal_action = Some(("block", sid.clone()));
+                            }
+                        } else if goal.status == "paused" || goal.status == "blocked" {
                             if small_btn(ui, "Продолжить").clicked() {
                                 goal_action = Some(("resume", sid.clone()));
                             }
                         }
-                        if goal.status != "done" && goal.status != "stopped" {
+                        if goal.status != "complete" && goal.status != "done" && goal.status != "stopped" {
                             if small_btn(ui, "Завершить").clicked() {
                                 goal_action = Some(("stop", sid.clone()));
                             }
                         }
-                        if goal.status == "done" || goal.status == "stopped" {
+                        if goal.status == "complete" || goal.status == "done" || goal.status == "stopped" {
                             if small_btn(ui, "Убрать цель").clicked() {
                                 goal_action = Some(("clear", sid.clone()));
                             }
@@ -2199,13 +2698,8 @@ impl HerenessApp {
             match action {
                 "pause" => self.pause_goal(),
                 "resume" => self.resume_goal(),
-                "stop" => {
-                    if let Some(mut g) = self.store.session_by_id(&sid).and_then(|s| s.goal.clone()) {
-                        g.status = "stopped".to_string();
-                        g.updated_at = cells::now_local();
-                        let _ = self.store.set_goal_by_session(&sid, Some(g));
-                    }
-                }
+                "block" => self.block_goal("ждёт владельца"),
+                "stop" => self.complete_goal("завершена владельцем"),
                 "clear" => {
                     let _ = self.store.set_goal_by_session(&sid, None);
                 }
@@ -2234,7 +2728,6 @@ impl HerenessApp {
         let mut send_clicked = false;
         let mut enter_send = false;
         let mut remove_att: Option<usize> = None;
-        let mut pick_files = false;
 
         let cell = &mut self.cells[selected];
         // вложения: чипы
@@ -2308,10 +2801,22 @@ impl HerenessApp {
         let can_send = input_enabled && (!cell.input.trim().is_empty() || !cell.attachments.is_empty());
         let buttons_enabled = blocked_reason.is_none();
         ui.horizontal(|ui| {
-            if ui.add_enabled(buttons_enabled, egui::Button::new("Прикрепить файл")).on_hover_text("Текстовые файлы идут в задачу с явной границей; картинки — vision-фоллбэк Alibaba (модель в Настройках)").clicked() {
-                pick_files = true;
+            let plus_resp = ui
+                .add_enabled(
+                    buttons_enabled,
+                    egui::Button::new(RichText::new("+").size(20.0))
+                        .min_size(egui::vec2(36.0, theme::TARGET_MIN)),
+                )
+                .on_hover_text("Меню: файлы, режимы (Goal/Continuous), команды, модель/усилие");
+            if plus_resp.clicked() {
+                self.plus_menu_open = !self.plus_menu_open;
             }
-            ui.label(RichText::new("или перетащите файлы в окно").color(DIM).size(10.5));
+            self.plus_btn_rect = Some(plus_resp.rect);
+            ui.label(
+                RichText::new("«+»: файлы · режимы · команды · модель; или перетащите файлы в окно")
+                    .color(DIM)
+                    .size(10.5),
+            );
             if let Some(reason) = &blocked_reason {
                 ui.add_space(8.0);
                 ui.label(RichText::new(reason).color(WARN).size(11.5));
@@ -2328,16 +2833,6 @@ impl HerenessApp {
                 }
             });
         });
-        if pick_files {
-            if let Some(paths) = rfd::FileDialog::new().set_title("Вложения для herness").pick_files() {
-                if let Some(cell) = self.cells.get_mut(selected) {
-                    let errors = attach::add_files(&mut cell.attachments, &paths);
-                    if !errors.is_empty() {
-                        cell.last_error = Some(errors.join("; "));
-                    }
-                }
-            }
-        }
         if (send_clicked || enter_send) && can_send {
             self.send_selected();
         }

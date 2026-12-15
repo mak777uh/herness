@@ -8,6 +8,7 @@
 //! под goal/расписание/вложения), чаты дочерних ячеек — `data\chats\<cell>.jsonl`,
 //! главная ячейка читает/пишет `<root>\intake\history.jsonl` (совместимо с room_ui.py).
 
+pub mod actions;
 pub mod attach;
 pub mod board;
 pub mod bridge;
