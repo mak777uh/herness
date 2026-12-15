@@ -1,0 +1,43 @@
+name: daily-status
+
+on:
+  schedule:
+    - cron: '15 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-status
+  cancel-in-progress: false
+
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Update STATUS.md and README date
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/update_status.py
+      - name: Verify README contract before commit
+        run: |
+          python bin/readme_check.py
+          python bin/readme_numbers.py
+      - name: Commit daily status
+        run: |
+          git config user.name "herness-daily"
+          git config user.email "herness-daily@users.noreply.github.com"
+          if git diff --quiet -- README.md STATUS.md; then
+            echo "no changes"
+            exit 0
+          fi
+          git add README.md STATUS.md
+          git commit -m "docs: ежедневная сводка STATUS/README"
+          git push
