@@ -370,7 +370,13 @@ def registry_sandbox(rehearsal: Rehearsal, manifest: Path) -> dict[str, Any]:
     state = rs.computed_state(snapshot=snapshot, events=events_path, policy=policy)
     head = state.get("tools", {}).get("head", {})
     rehearsal.check(head.get("state") == "admitted_inactive", "песочный head = admitted_inactive")
-    rehearsal.check(state.get("active") == [], "песочный active пуст")
+    # D-42 (15.12.2026): active могут быть только owner-admitted read-only legacy
+    # read/list/search; test-only head сюда не попадает (admitted_inactive).
+    rehearsal.check(
+        set(state.get("active") or []) <= {"read", "list", "search"}
+        and "head" not in (state.get("active") or []),
+        "песочный active — только owner-admitted read-only legacy (D-42), head не active",
+    )
     ok, message = rs.authorize_state(state, "head")
     rehearsal.check(not ok and "admitted_inactive" in message, "authorize_state отказывает test-only head")
     after = {
@@ -382,7 +388,12 @@ def registry_sandbox(rehearsal: Rehearsal, manifest: Path) -> dict[str, Any]:
     production = rs.computed_state()
     rehearsal.check(production.get("tools", {}).get("head", {}).get("state") == "candidate",
                     "production head остаётся candidate")
-    rehearsal.check(production.get("active") == [], "production active пуст")
+    # D-42: production active — только owner-admitted read-only legacy (read/list/search);
+    # write/seal/netprobe/head активными быть не должны (S13-гейт для них не снят).
+    rehearsal.check(
+        set(production.get("active") or []) <= {"read", "list", "search"},
+        f"production active — только owner-admitted read-only legacy (D-42): {production.get('active')}",
+    )
     return state
 
 

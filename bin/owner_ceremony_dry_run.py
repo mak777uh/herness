@@ -357,7 +357,10 @@ def registry_positive(rehearsal: ar.Rehearsal, manifest: Path) -> dict[str, Any]
     state = rs.computed_state(snapshot=snapshot, events=events_path, policy=policy)
     head = state.get("tools", {}).get("head", {})
     rehearsal.check(head.get("state") == "active", "песочный head = active")
-    rehearsal.check(state.get("active") == ["head"], "песочный active = [head]")
+    rehearsal.check(
+        set(state.get("active") or []) == {"head", "list", "read", "search"},
+        "песочный active = [head] + owner-admitted read-only legacy (D-42)",
+    )
     ok, message = rs.authorize_state(state, "head")
     rehearsal.check(ok and message == "head", "authorize_state(head) разрешает в песочнице")
     after = {
@@ -371,7 +374,10 @@ def registry_positive(rehearsal: ar.Rehearsal, manifest: Path) -> dict[str, Any]
         production.get("tools", {}).get("head", {}).get("state") == "candidate",
         "production head остаётся candidate",
     )
-    rehearsal.check(production.get("active") == [], "production active пуст")
+    rehearsal.check(
+        set(production.get("active") or []) <= {"read", "list", "search"},
+        f"production active — только owner-admitted read-only legacy (D-42): {production.get('active')}",
+    )
     return state
 
 
@@ -445,8 +451,10 @@ def registry_negative(rehearsal: ar.Rehearsal) -> None:
         state = rs.computed_state(snapshot=snapshot, events=events_path, policy=policy)
         head = state.get("tools", {}).get("head", {})
         rehearsal.check(
-            head.get("state") == "admitted_inactive" and state.get("active") == [],
-            f"{label}: head admitted_inactive, active пуст",
+            head.get("state") == "admitted_inactive"
+            and "head" not in (state.get("active") or [])
+            and set(state.get("active") or []) <= {"read", "list", "search"},
+            f"{label}: head admitted_inactive, active — только read-only legacy (D-42)",
         )
         ok, message = rs.authorize_state(state, "head")
         rehearsal.check(
