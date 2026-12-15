@@ -35,15 +35,15 @@
 ## Установка Windows / Релизы
 
 <!-- herness-install:begin -->
-**Где взять:** [releases](https://github.com/mak777uh/herness/releases) — stable `v0.2.x`
+**Где взять:** [releases](https://github.com/mak777uh/herness/releases) — stable-релиз
 (после зелёного CI) и rolling [daily](https://github.com/mak777uh/herness/releases/tag/daily)
-с полным Windows-бандлом: `herness-v0.2.x-windows-x64.zip` (~43 МБ, runtime+UI),
-`install.ps1`, `herness-ui.exe`, `herness-cli.exe`, `BUILD_INFO.txt`, `SHA256SUMS.txt`.
-Архив `v0.1.0` — только research-каркас, без исполняемых ассетов.
+с полным Windows-бандлом: zip-архив (runtime+UI), `install.ps1`, `herness-ui.exe`,
+`herness-cli.exe`, `BUILD_INFO.txt`, `SHA256SUMS.txt`. Старый research-архив — только каркас,
+без исполняемых ассетов.
 
-**Требования:** Windows 10/11 x64; WSL2 с Ubuntu; QEMU (`C:\Program Files\qemu`);
-PowerShell 7 (`pwsh`); Python 3.13. **Ключи провайдера в архивы не входят** — мост читает
-ключ на хосте (`C:\111\env\`, ADR-0046); без ключа чат не заработает, а комната/гейты/приёмка
+**Требования:** Windows x64; WSL2 с Ubuntu; QEMU (`C:\Program Files\qemu`);
+PowerShell (`pwsh`); Python. **Ключи провайдера в архивы не входят** — мост читает
+ключ на хосте (вне архива); без ключа чат не заработает, а комната/гейты/приёмка
 работают. Установщик не перезаписывает существующий root/историю без явного обновления.
 
 **Установка:** распаковать архив в отдельный каталог, выполнить
