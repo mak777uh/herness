@@ -275,7 +275,16 @@ One-shot прогон на задачу (без многоходовой пам�
   fingerprint, problems[], deep, duration_ms}` (без секретов). Отпечаток
   `room::readiness_fingerprint(root)` — только stat: `lab/room.json`, `core-rs/acc.img`,
   `core-rs/hs-core`, `core-rs/boot/vmlinuz*`/`initramfs*`, `README.md`, `CLAIMS.md`,
-  `NOT-CLAIMED.md`, `docs/**`, `bin/*` (размер+mtimestamp в мс).
+  `NOT-CLAIMED.md`, `docs/**`, `bin/*` (размер+mtimestamp в мс) **плюс контент-хеш
+  `lab/room.json` (FNV-1a 64)**. Контент-хеш манифеста — фикс D-62: daily CI падал, потому что
+  тест менял `{"version":1}` → `{"version":3}` (тот же размер, mtime совпал в пределах тика ФС),
+  и отпечаток не менялся. Теперь same-size/same-mtime правка манифеста детектируется
+  (regression-тест `content_hash_detects_same_size_same_mtime_manifest_change`: пишет тот же
+  размер, возвращает прежний mtime через `File::set_modified`, проверяет, что отпечаток
+  изменился и `fast_readiness` → None; возврат контента возвращает fast). Из-за смены формата
+  старые штампы один раз инвалидируются (deep → новый штамп). Остальные файлы — size+mtime
+  (правка того же размера в пределах одного тика возможна, но глубокая проверка/кнопка
+  «Проверить снова» и `--deep` её ловят).
 - **Быстрый путь**: при старте GUI/CLI `room::fast_readiness(root, data_dir)` — валидный
   `ok`-штамп с совпавшим отпечатком → readiness без WSL/loop-mount (**82–91 мс**, было 1,78 с
   у всего `--check`). Отпечаток изменился/штампа нет/`ok=false`/битый JSON → глубокая проверка
@@ -291,7 +300,10 @@ One-shot прогон на задачу (без многоходовой пам�
   first-response N ms` (старт воркера), `ask finish N ms`.
 - **CLI**: `herness-cli --check` — по умолчанию fast по валидному штампу, иначе deep+сохранение;
   `--fast` — только штамп (иначе rc=1 «валидного штампа нет»); `--deep` — принудительно глубоко.
-- **Проверка**: 39/39 тестов (+4 readiness: отпечаток/инвалидация/roundtrip/битый JSON);
+- **Проверка**: 49/49 тестов (+5 readiness: отпечаток/инвалидация/roundtrip/битый JSON/
+  контент-хеш same-size-same-mtime; `cargo test --release` — 49/49 при запуске тест-бинаря
+  из обычного каталога: из Low-integrity `C:\111\...` тесты с temp-файлами падают по правам,
+  это локальная особенность, не CI);
   CLI: чистый старт — readiness deep 676 мс (весь `--check` 1,81 с), повтор — fast 82 мс (весь
   118 мс), `--fast` 114/73 мс, `--deep` 791/683 мс; GUI: 1-й запуск (без штампа) — fast 0 →
   deep 760 мс (штамп), 2-й — fast 91 мс cached=true (deep не запускался). Скриншоты:

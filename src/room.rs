@@ -650,7 +650,20 @@ fn collect_dir_sigs(out: &mut Vec<String>, root: &Path, rel_dir: &str, depth: us
     }
 }
 
-/// Отпечаток готовности (размер+mtimestamp в мс; только stat, без WSL). Секретов не содержит.
+/// FNV-1a 64 по содержимому файла (детерминированно между сборками/CI; файл маленький).
+fn content_hash(path: &Path) -> Option<String> {
+    let bytes = fs::read(path).ok()?;
+    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+    for byte in bytes {
+        hash ^= byte as u64;
+        hash = hash.wrapping_mul(0x0000_0100_0000_01b3);
+    }
+    Some(format!("{hash:016x}"))
+}
+
+/// Отпечаток готовности: размер+mtimestamp в мс для файлов (без WSL), **плюс контент-хеш
+/// `lab/room.json`** (FNV-1a 64) — ловит same-size/совпавший-тик-mtime правку манифеста
+/// (daily CI, D-62: тест менял version 1→3 того же размера). Секретов не содержит.
 pub fn readiness_fingerprint(root: &Path) -> String {
     use std::collections::hash_map::DefaultHasher;
     use std::hash::{Hash, Hasher};
@@ -667,6 +680,11 @@ pub fn readiness_fingerprint(root: &Path) -> String {
     ] {
         sig_line(&mut lines, root, rel);
     }
+    let manifest_rel = "lab/room.json";
+    lines.push(format!(
+        "{manifest_rel}:content:{}",
+        content_hash(&root.join(manifest_rel)).unwrap_or_else(|| "none".to_string())
+    ));
     if let Ok(entries) = fs::read_dir(root.join("core-rs").join("boot")) {
         for entry in entries.flatten() {
             let name = entry.file_name().to_string_lossy().to_string();
@@ -827,5 +845,55 @@ mod readiness_tests {
         assert!(ms < 500, "отпечаток только stat'ит файлы: {ms} мс");
         let text = fs::read_to_string(readiness_cache_path(&root.join("data"))).unwrap_or_default();
         assert!(!text.contains("sk-"), "в штампе нет секретов");
+    }
+
+    /// Regression D-62/daily CI: правка lab/room.json того же размера с тем же mtime
+    /// (гранулярность ФС/быстрый тик) должна менять отпечаток и инвалидировать штамп —
+    /// благодаря контент-хешу (FNV-1a 64) манифеста, а не только size+mtime.
+    #[test]
+    fn content_hash_detects_same_size_same_mtime_manifest_change() {
+        let root = tmp_root("same-size");
+        let data = root.join("data");
+        let manifest = root.join("lab").join("room.json");
+        let fp1 = readiness_fingerprint(&root);
+        let meta1 = fs::metadata(&manifest).unwrap();
+        let mtime1 = meta1.modified().unwrap();
+        let size1 = meta1.len();
+        let cache = ReadinessCache {
+            ok: true,
+            checked_at: "2026-12-15T14:00:00".into(),
+            checked_at_unix: 7,
+            fingerprint: fp1.clone(),
+            problems: vec![],
+            deep: true,
+            duration_ms: 10,
+        };
+        save_readiness_cache(&data, &cache).unwrap();
+        assert!(fast_readiness(&root, &data).is_some(), "валидный штамп — fast");
+
+        // Тот же размер: {"version":1} → {"version":3}; возвращаем прежний mtime.
+        assert_eq!(size1, "{\"version\":1}".len() as u64, "стартовый размер манифеста");
+        fs::write(&manifest, "{\"version\":3}").unwrap();
+        {
+            let file = fs::OpenOptions::new().write(true).open(&manifest).unwrap();
+            file.set_modified(mtime1).unwrap();
+        }
+        let meta2 = fs::metadata(&manifest).unwrap();
+        assert_eq!(meta2.len(), size1, "размер файла тот же");
+        assert_eq!(meta2.modified().unwrap(), mtime1, "mtime тот же (подменён обратно)");
+        let fp2 = readiness_fingerprint(&root);
+        assert_ne!(fp1, fp2, "контент-хеш ловит same-size/same-mtime правку lab/room.json");
+        assert!(
+            fast_readiness(&root, &data).is_none(),
+            "штамп инвалидирован несмотря на тот же размер и mtime"
+        );
+        // Возврат содержимого возвращает и отпечаток (контент-хеш детерминирован).
+        fs::write(&manifest, "{\"version\":1}").unwrap();
+        {
+            let file = fs::OpenOptions::new().write(true).open(&manifest).unwrap();
+            file.set_modified(mtime1).unwrap();
+        }
+        assert_eq!(readiness_fingerprint(&root), fp1);
+        assert!(fast_readiness(&root, &data).is_some(), "тот же контент+mtime → снова fast");
     }
 }
