@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - name: Update STATUS.md and README date
+      - name: Update STATUS.md
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/update_status.py
@@ -34,10 +34,10 @@ jobs:
         run: |
           git config user.name "herness-daily"
           git config user.email "herness-daily@users.noreply.github.com"
-          if git diff --quiet -- README.md STATUS.md; then
+          if git diff --quiet -- STATUS.md; then
             echo "no changes"
             exit 0
           fi
-          git add README.md STATUS.md
-          git commit -m "docs: ежедневная сводка STATUS/README"
+          git add STATUS.md
+          git commit -m "docs: ежедневная сводка STATUS"
           git push

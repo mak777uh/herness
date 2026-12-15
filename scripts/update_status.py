@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ежедневная фактическая сводка: STATUS.md + дата в маркере README.
+"""Ежедневная фактическая сводка: STATUS.md (README не меняется — он входит в образ комнаты).
 
 Запускается в GitHub Actions (daily-status) с GITHUB_TOKEN; без токена не запускать.
 Пишет только публичные факты (commit/CI/release), без секретов/данных. При ошибке API
@@ -84,9 +84,6 @@ def main() -> int:
         new = facts + "\n\n" + old
     STATUS.write_text(new, encoding="utf-8")
 
-    readme = README.read_text(encoding="utf-8")
-    readme_new = re.sub(r"(\*\*Актуально на:\*\* )\d{2}\.\d{2}\.\d{4}", rf"\g<1>{date_ru}", readme, count=1)
-    README.write_text(readme_new, encoding="utf-8")
     print(f"status updated: {date_ru}; runtime {commit_sha}; stable {stable.get('tag_name') if stable else '—'}; ui {ui.get('tag_name') if ui else '—'}")
     return 0
 
