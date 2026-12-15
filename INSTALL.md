@@ -21,16 +21,20 @@
     `history/gitlog.txt` — то, что перечислено в `lab/room.json`).
 - **WSL2 + Ubuntu** (в ней loop-mount/образ комнаты), **QEMU** (`qemu-system-x86_64.exe`),
   **PowerShell 7** (`pwsh`), **Python 3.13**.
-- Ключи — **не входят в релиз**:
-  - ключ Alibaba: `C:\111\env\secrets\bailian_key.txt` (текущая сборка клиента ждёт этот путь;
-    для переносимой установки готовится настройка `HERNESS_ENV_DIR`/`providers.json`);
-  - токен моста: `C:\111\env\bridge-token.txt`.
+- Ключи — **не входят в релиз**. Каталог env/секретов ищется так (task-33):
+  1. переменная `HERNESS_ENV_DIR` (например `%LOCALAPPDATA%\herness-env`);
+  2. поле `env_dir` в `data\providers.json` (создаётся при первом запуске; `api_key_ref` и
+     `token_ref` — относительно `env_dir`);
+  3. наследие локальной сборки `C:\111\env`.
+  Внутри: ключ Alibaba `secrets\bailian_key.txt`, токен моста `bridge-token.txt`.
   Никому не пересылать ключи и не класть их в архив/репозиторий.
 
 ## Установка (portable)
 
 1. Распакуйте `herness-ui-<version>-windows-x64.zip` в **`%LOCALAPPDATA%\herness-ui`** (или
-   `C:\Users\<вы>\herness-ui`).
+   `C:\Users\<вы>\herness-ui`). Данные клиента (`data\`), логи (`logs\`) и runtime-шим
+   (`runtime\`) по умолчанию — в **`%LOCALAPPDATA%\herness-ui`** (переопределяется
+   `HERNESS_UI_HOME`); если `%LOCALAPPDATA%` недоступна — в `<папка exe>\herness-ui-home`.
    **Не запускайте из `C:\111\...`**: в этом проекте этот каталог помечен Low integrity —
    WSL/QEMU/временные файлы из-под него работают неверно.
 2. Положите runtime herness в отдельную папку, например `%LOCALAPPDATA%\herness`:
@@ -38,8 +42,9 @@
      `git clone https://github.com/mak777uh/herness.git`;
    - соберите/проверьте образ: `python bin\build_room.py --build` (нужен WSL root) и
      `python bin\build_room.py --check` → зелёный.
-3. Запустите:
+3. Запустите (root — через `--root` или `HERNESS_ROOT`; ключи — через `HERNESS_ENV_DIR`):
    ```powershell
+   $env:HERNESS_ENV_DIR = "$env:LOCALAPPDATA\herness-env"   # secrets\bailian_key.txt + bridge-token.txt
    $env:HERNESS_ROOT = "$env:LOCALAPPDATA\herness"
    & "$env:LOCALAPPDATA\herness-ui\herness-ui.exe" --root "$env:LOCALAPPDATA\herness"
    ```
@@ -51,8 +56,11 @@
    pwsh, python, hs-core, build_room).
 4. Ярлык: создайте вручную ярлык на `herness-ui.exe` с аргументом `--root "<путь к herness>"`,
    или (для локальной сборки) `pwsh deploy.ps1` создаст ярлыки в Desktop/Пуск.
-5. Данные клиента (`data/` — сессии, ячейки, доска, настройки) и логи (`logs/`) создаются рядом
-   с exe/в `HERENESS_UI_HOME`; в архив они не входят. Ключи и runtime — отдельно.
+5. Данные клиента (`data\`: сессии, ячейки, доска, настройки, `providers.json`, `models.json`,
+   `metrics.jsonl`) и логи (`logs\`) — в `HERNESS_UI_HOME` (по умолчанию
+   `%LOCALAPPDATA%\herness-ui`); в архив они не входят. При первом запуске новой сборки на
+   машине разработчика данные один раз переносятся из старого `C:\111\herness-ui-rs`
+   (маркер `.migrated-from-legacy`; старое не удаляется). Ключи и runtime — отдельно.
 
 ## Обновление / откат / удаление
 
@@ -67,8 +75,16 @@
 - Комната read-only (read/list/search; write/shell выключены политикой/гейтами).
 - S13-активация read/list/search выполняется в herness; на момент публикации UI-релиза
   возможен статус «комната не готова» — смотрите примечания к релизу.
-- `C:\111\...`-пути по умолчанию — наследие локальной сборки; переносимость (`--root`,
-  `HERNESS_ROOT`, env/секреты) улучшается в следующих релизах.
+- Переносимость (task-33): `HERNESS_UI_HOME` (data/logs/runtime), `HERNESS_ENV_DIR` или
+  `env_dir` в `data\providers.json` (ключи/токен), `HERNESS_ROOT`/`--root` (runtime herness).
+  Наследие `C:\111\env` и `C:\111\herness` используется только как fallback, если переменные
+  не заданы; `C:\111\herness-ui-rs` больше не является домашним каталогом по умолчанию
+  (только источник одноразовой миграции данных). **Релиз v0.1.0** собран до task-33: в нём
+  ключи читаются из `C:\111\env`, а данные по умолчанию — из `C:\111\herness-ui-rs`; в
+  следующем теге это исправлено, либо задайте `HERNESS_UI_HOME`/`HERNESS_ENV_DIR` (v0.1.0 уже
+  понимает `HERNESS_UI_HOME` и `HERNESS_ROOT`).
+- Шкалы расхода: vision-проба и комнатное elapsed — сразу; токены/кэш комнаты — после task-25;
+  точные TTFT/gen — после стрима (task-7). «—» = нет данных (не 0).
 
 ## Сборка из исходников
 
@@ -79,5 +95,5 @@ cargo build --release --bins
 # exe: target\release\herness-ui.exe, target\release\herness-cli.exe
 ```
 
-Тесты: `cargo test` (26 тестов на 15.12.2026). Релиз собирается GitHub Actions на windows-latest
+Тесты: `cargo test` (35 тестов на 15.12.2026). Релиз собирается GitHub Actions на windows-latest
 по тегу `v*` (`.github/workflows/release.yml`).

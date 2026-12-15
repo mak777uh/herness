@@ -22,15 +22,82 @@ pub mod worker;
 use std::io::Write;
 use std::path::PathBuf;
 
+/// Домашний каталог-наследие (локальная сборка до task-33): только для одноразовой миграции.
 pub const APP_HOME_FALLBACK: &str = r"C:\111\herness-ui-rs";
+/// Имя каталога в `%LOCALAPPDATA%` (портативный дефолт релиза, task-33).
+pub const APP_HOME_DIRNAME: &str = "herness-ui";
 pub const RUNTIME_PYTHON_CMD: &str = include_str!("../runtime/python.cmd");
 pub const RUNTIME_SITECUSTOMIZE: &str = include_str!("../runtime/sitecustomize.py");
 pub const RUNTIME_VISION_PROBE: &str = include_str!("../runtime/vision_probe.py");
 
+/// Домашний каталог клиента: `HERNESS_UI_HOME` → `%LOCALAPPDATA%\herness-ui` → `<папка exe>\herness-ui-home`.
+/// Если новый дом пуст, а старая локальная сборка (`C:\111\herness-ui-rs`) есть — один раз
+/// переносим `data/` и `runtime/` (state, сессии, доска, настройки), чтобы не потерять данные.
 pub fn app_home() -> PathBuf {
-    std::env::var_os("HERNESS_UI_HOME")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from(APP_HOME_FALLBACK))
+    if let Some(value) = std::env::var_os("HERNESS_UI_HOME") {
+        return PathBuf::from(value);
+    }
+    let home = if let Some(local) = std::env::var_os("LOCALAPPDATA") {
+        PathBuf::from(local).join(APP_HOME_DIRNAME)
+    } else {
+        std::env::current_exe()
+            .ok()
+            .and_then(|exe| exe.parent().map(|dir| dir.join("herness-ui-home")))
+            .unwrap_or_else(|| PathBuf::from("herness-ui-home"))
+    };
+    migrate_legacy_home(&home);
+    home
+}
+
+fn copy_dir_files(from: &std::path::Path, to: &std::path::Path) -> usize {
+    let mut copied = 0usize;
+    let Ok(entries) = std::fs::read_dir(from) else {
+        return 0;
+    };
+    for entry in entries.flatten() {
+        let src = entry.path();
+        let dst = to.join(entry.file_name());
+        if src.is_dir() {
+            if std::fs::create_dir_all(&dst).is_ok() {
+                copied += copy_dir_files(&src, &dst);
+            }
+        } else if std::fs::copy(&src, &dst).is_ok() {
+            copied += 1;
+        }
+    }
+    copied
+}
+
+/// Одноразовая миграция из локального `C:\111\herness-ui-rs` в новый дом (не перезаписывает
+/// существующие данные; ничего не удаляет в старом месте).
+fn migrate_legacy_home(home: &std::path::Path) {
+    if home.join("data").join("state.json").exists() {
+        return;
+    }
+    let legacy = std::path::Path::new(APP_HOME_FALLBACK);
+    if !legacy.join("data").join("state.json").exists() {
+        return;
+    }
+    let _ = std::fs::create_dir_all(home);
+    let mut copied = 0usize;
+    for sub in ["data", "runtime"] {
+        let src = legacy.join(sub);
+        if src.is_dir() {
+            let dst = home.join(sub);
+            let _ = std::fs::create_dir_all(&dst);
+            copied += copy_dir_files(&src, &dst);
+        }
+    }
+    let marker = home.join(".migrated-from-legacy");
+    let _ = std::fs::write(
+        &marker,
+        format!(
+            "{} legacy={} files={}\n",
+            chrono::Local::now().format("%Y-%m-%dT%H:%M:%S"),
+            APP_HOME_FALLBACK,
+            copied
+        ),
+    );
 }
 
 pub fn runtime_dir() -> PathBuf {
@@ -46,9 +113,15 @@ pub fn logs_dir() -> PathBuf {
 }
 
 pub fn default_root() -> PathBuf {
-    std::env::var_os("HERNESS_ROOT")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from(r"C:\111\herness"))
+    if let Some(value) = std::env::var_os("HERNESS_ROOT") {
+        return PathBuf::from(value);
+    }
+    // Наследие локальной сборки, если присутствует; иначе — портативный root в домашнем каталоге.
+    let legacy = PathBuf::from(r"C:\111\herness");
+    if legacy.exists() {
+        return legacy;
+    }
+    app_home().join("herness")
 }
 
 /// Написать строку в `logs/client.log` (без секретов).

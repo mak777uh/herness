@@ -27,17 +27,20 @@ pub fn ensure_providers_file(data_dir: &std::path::Path) -> Result<(), String> {
         return Ok(());
     }
     let _ = std::fs::create_dir_all(data_dir);
+    let env = env_dir();
     let doc = serde_json::json!({
         "version": 1,
+        "env_dir": env.to_string_lossy(),
         "providers": [{
             "id": "alibaba-token-plan",
             "title": "Alibaba token-plan (DeepSeek/Qwen)",
             "base_url": UPSTREAM,
-            "api_key_ref": r"C:\111\env\secrets\bailian_key.txt",
+            "api_key_ref": "secrets/bailian_key.txt",
+            "token_ref": "bridge-token.txt",
             "models": VISION_MODELS,
             "efforts": ["low", "high", "max"],
             "default_model": VISION_MODEL,
-            "note": "ключ читается из файла и не показывается в UI/логах; модель комнаты пока из accept-run.ps1 (E-010/task-7)"
+            "note": "пути ключа/токена — относительно env_dir (HERNESS_ENV_DIR → env_dir из providers.json → C:\\111\\env по умолчанию); ключ не показывается в UI/логах; модель комнаты пока из accept-run.ps1 (E-010/task-7)"
         }]
     });
     let text = serde_json::to_string_pretty(&doc).map_err(|e| e.to_string())?;
@@ -57,12 +60,32 @@ pub const VISION_MODELS: &[&str] = &[
 
 static BRIDGE_LOCK: Mutex<()> = Mutex::new(());
 
+/// Каталог env/секретов: `HERNESS_ENV_DIR` → поле `env_dir` в `data/providers.json` →
+/// локальное наследие `C:\111\env`. Ключи не печатаются; архивы релиза их не содержат.
+pub fn env_dir() -> PathBuf {
+    if let Some(value) = std::env::var_os("HERNESS_ENV_DIR") {
+        if !value.is_empty() {
+            return PathBuf::from(value);
+        }
+    }
+    if let Ok(text) = fs::read_to_string(crate::data_dir().join("providers.json")) {
+        if let Ok(value) = serde_json::from_str::<serde_json::Value>(&text) {
+            if let Some(dir) = value.get("env_dir").and_then(|v| v.as_str()) {
+                if !dir.trim().is_empty() {
+                    return PathBuf::from(dir.trim());
+                }
+            }
+        }
+    }
+    PathBuf::from(r"C:\111\env")
+}
+
 pub fn key_file() -> PathBuf {
-    PathBuf::from(r"C:\111\env\secrets\bailian_key.txt")
+    env_dir().join("secrets").join("bailian_key.txt")
 }
 
 pub fn token_file() -> PathBuf {
-    PathBuf::from(r"C:\111\env\bridge-token.txt")
+    env_dir().join("bridge-token.txt")
 }
 
 pub fn credentials_file() -> PathBuf {
@@ -131,7 +154,7 @@ pub fn parse_credential(text: &str, name: &str) -> Option<String> {
     None
 }
 
-/// Ключ Alibaba для herness: `C:\111\env\secrets\bailian_key.txt` (создать из DSH credentials, если нет).
+/// Ключ Alibaba для herness: `<env_dir>\secrets\bailian_key.txt` (создать из DSH credentials, если нет).
 /// Значение ключа нигде не печатается и не логируется.
 pub fn ensure_key_file() -> Result<PathBuf, String> {
     let path = key_file();
@@ -160,7 +183,7 @@ pub fn ensure_key_file() -> Result<PathBuf, String> {
         fs::create_dir_all(parent).map_err(|e| format!("не создать {}: {e}", parent.display()))?;
     }
     fs::write(&path, key).map_err(|e| format!("не записать {}: {e}", path.display()))?;
-    crate::log_line("bridge: ключ Alibaba сохранён в C:\\111\\env\\secrets\\bailian_key.txt");
+    crate::log_line(&format!("bridge: ключ Alibaba сохранён в {}", path.display()));
     Ok(path)
 }
 

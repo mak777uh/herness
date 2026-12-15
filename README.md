@@ -231,3 +231,27 @@ One-shot прогон на задачу (без многоходовой пам�
   billed 273, кэш 93.77%≈94%, ctx 0.03%, wall 2252 мс, ≈18.65 tok/s (оценка по wall); E-001:
   63 мс / 88.4 МБ / 26.33 МиБ; скриншоты `logs/shot-meters-{plain,usage}-1280x720-logical.png`.
   Запись: `C:\111\herness-lab\results\E-033-meters\run-2026-12-15T09-55-26.json`.
+
+## task-33 (переносимость env/секретов и data-dir; релиз)
+
+- **Дом клиента** (task-33): `HERNESS_UI_HOME` → `%LOCALAPPDATA%\herness-ui` → `<папка exe>\herness-ui-home`.
+  `data\` (сессии, доска, настройки, `providers.json`, `models.json`, `metrics.jsonl`), `logs\`,
+  `runtime\` (шим python) — в этом доме; `C:\111\herness-ui-rs` больше не дефолт, только источник
+  одноразовой миграции: при первом запуске (нет `data\state.json`) копируются `data\` и `runtime\`,
+  маркер `.migrated-from-legacy` (старое не удаляется). Проверено на реальной машине: 11 файлов,
+  GUI 30860, история/доска/шкалы на месте (скриншоты `logs/shot-portable-{plain,usage}-1280x720-logical.png`).
+- **Env/секреты**: `HERNESS_ENV_DIR` → `env_dir` в `data\providers.json` → `C:\111\env` (fallback);
+  ключ `<env>\secrets\bailian_key.txt`, токен `<env>\bridge-token.txt`; в `providers.json`
+  `env_dir`, `api_key_ref`/`token_ref` относительные (секретов нет). Ошибки/логи — пути, не ключи.
+- **Root**: `--root`/`HERNESS_ROOT` → `C:\111\herness` (если есть, наследие) → `<HERNESS_UI_HOME>\herness`.
+- **Чистка**: `runtime/__pycache__/sitecustomize.cpython-313.pyc` удалён из git; `.gitignore`
+  дополнен `__pycache__/`, `*.pyc`, `/dist/`.
+- **Релиз v0.1.0** (CI run 49512241025, тег `v0.1.0`): скачанный `herness-ui-v0.1.0-windows-x64.zip`
+  sha256 `8667…` совпал с `SHA256SUMS` и GitHub digest; 7 записей (exe/cli/ico/README/INSTALL/2 лицензии),
+  data/logs/.git/ключей/`__pycache__` нет; хэши извлечённых exe/cli совпали; чистая распаковка:
+  `herness-cli.exe --check --root C:\111\herness` (HERNESS_UI_HOME=temp) → rc=0, «мост ok / комната ok»,
+  10 проверок ✓. v0.1.0 собран до task-33 (у него ещё `C:\111\env`/старый data-dir; `HERNESS_UI_HOME`
+  и `HERNESS_ROOT` уже понимает) — переносимость войдёт в следующий тег. `INSTALL.md` обновлён.
+- **Проверка**: 35/35 тестов; переносимость на temp-доме: vision-проба ok (input 17, cache_read 256,
+  ≈19 tok/s), GUI `--screenshot` ok, providers `env_dir=C:\111\env`; legacy `data` не изменён.
+  Запись: `C:\111\herness-lab\results\E-039-release\run-2026-12-15T10-05-53.json` (passed; C — после 44).
