@@ -114,6 +114,10 @@ pub struct HerenessApp {
     reduce_motion: bool,
     /// Время постановки ask в очередь (тайминги: queued → first-response → finish).
     queued_at: Option<Instant>,
+    /// Dev-env HERNESS_UI_AUTO_ASK (D-42): один автоматический прогон через UI за запуск.
+    auto_ask: live::AutoAsk,
+    auto_ask_at: Instant,
+    auto_ask_wait_logged: bool,
     running_cell: Option<String>,
     running_session: Option<String>,
     action_error: Option<String>,
@@ -214,6 +218,13 @@ impl HerenessApp {
         let reduce_motion = std::env::var("HERNESS_UI_REDUCE_MOTION").ok().as_deref() == Some("1")
             || store.state.settings.reduce_motion
             || system_reduced_motion();
+        let auto_ask = live::AutoAsk::from_env(std::env::var("HERNESS_UI_AUTO_ASK").ok().as_deref());
+        if auto_ask.pending() {
+            herness_ui::log_line(&format!(
+                "auto-ask: включён ({} симв., один прогон, main-ячейка)",
+                auto_ask.text().map(|t| t.chars().count()).unwrap_or(0)
+            ));
+        }
         let initial_right_panel = if std::env::var("HERNESS_UI_OPEN_USAGE").ok().as_deref() == Some("1") {
             Some(RightPanel::Usage)
         } else {
@@ -250,6 +261,9 @@ impl HerenessApp {
             room_checked_at: readiness_cache.as_ref().map(|c| c.checked_at.clone()),
             reduce_motion,
             queued_at: None,
+            auto_ask,
+            auto_ask_at: Instant::now(),
+            auto_ask_wait_logged: false,
             running_cell: None,
             running_session: None,
             action_error: None,
@@ -416,6 +430,51 @@ impl HerenessApp {
                 self.action_error = Some(format!("не удалось создать ячейку: {err}"));
             }
         }
+    }
+
+    /// Dev-env `HERNESS_UI_AUTO_ASK` (D-42): один автоматический прогон за запуск —
+    /// кладёт текст в main-ячейку и вызывает тот же `send_selected()` (UI → воркер → комната).
+    /// Новых ячеек/вкладок/агентов не создаёт; ждёт известный ok комнаты и мост; если комната
+    /// явно «не готова» — не отправляет (лог + action_error). Тайминги/ответ — как у ручного ask.
+    fn auto_ask_step(&mut self) {
+        if !self.auto_ask.pending() {
+            return;
+        }
+        let ready = self.room_known_ok() && self.bridge_ok && self.running_cell.is_none();
+        if !ready {
+            if !self.auto_ask_wait_logged && self.auto_ask_at.elapsed() > Duration::from_secs(12) {
+                herness_ui::log_line("auto-ask: ждём готовность комнаты и моста…");
+                self.auto_ask_wait_logged = true;
+            }
+            if self.room.as_ref().map(|r| !r.ok).unwrap_or(false)
+                && self.auto_ask_at.elapsed() > Duration::from_secs(8)
+            {
+                herness_ui::log_line("auto-ask: комната не готова — прогон не запущен");
+                self.auto_ask.cancel();
+                self.action_error =
+                    Some("auto-ask: комната не готова — см. сообщение выше".to_string());
+            }
+            return;
+        }
+        let Some(text) = self.auto_ask.take_once() else {
+            return;
+        };
+        // main-ячейка: id=="main", иначе первая существующая; ничего не создаём.
+        let idx = self.cells.iter().position(|c| c.id == "main").unwrap_or(0);
+        if self.cells.get(idx).is_none() {
+            herness_ui::log_line("auto-ask: нет ячеек — отменено");
+            return;
+        }
+        self.selected = idx;
+        if let Some(cell) = self.cells.get_mut(idx) {
+            cell.input = text.clone();
+            cell.last_error = None;
+        }
+        herness_ui::log_line(&format!(
+            "auto-ask: отправка 1 прогона в main-ячейку ({} симв.)",
+            text.chars().count()
+        ));
+        self.send_selected();
     }
 
     /// Крутится ли хоть один спиннер прямо сейчас (task-38, D-57): только вкладка «Задачи»,
@@ -1172,6 +1231,7 @@ impl HerenessApp {
             self.last_tick = Instant::now();
             self.tick_schedules();
         }
+        self.auto_ask_step();
         let busy = self.room_checking
             || self.running_cell.is_some()
             || self.room.as_ref().map(|r| !r.ok).unwrap_or(true)

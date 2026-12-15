@@ -70,6 +70,48 @@ pub fn work_timer(claimed_at: Option<&str>, now_iso: &str) -> Option<String> {
     Some(format_duration((now - start).num_seconds()))
 }
 
+/// Dev-env `HERNESS_UI_AUTO_ASK` (D-42): один автоматический прогон за запуск для
+/// smoke/E2E через UI (main-ячейка, тот же `send_selected()`), по умолчанию выключен.
+/// Текст обрезается по краям; пустой/пробельный = выключено; второй `take_once()` → None.
+#[derive(Clone, Debug, Default)]
+pub struct AutoAsk {
+    task: Option<String>,
+    used: bool,
+}
+
+impl AutoAsk {
+    pub fn from_env(raw: Option<&str>) -> Self {
+        let task = raw
+            .map(|s| s.trim())
+            .filter(|s| !s.is_empty())
+            .map(|s| s.to_string());
+        AutoAsk { task, used: false }
+    }
+
+    pub fn pending(&self) -> bool {
+        !self.used && self.task.is_some()
+    }
+
+    pub fn text(&self) -> Option<&str> {
+        self.task.as_deref()
+    }
+
+    /// Отдать задачу ровно один раз; повторный вызов (или после cancel) → None.
+    pub fn take_once(&mut self) -> Option<String> {
+        if self.used {
+            return None;
+        }
+        self.used = true;
+        self.task.take()
+    }
+
+    /// Отменить (например, комната явно не готова) — больше не пытаемся в этом запуске.
+    pub fn cancel(&mut self) {
+        self.used = true;
+        self.task = None;
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -134,5 +176,29 @@ mod tests {
         assert_eq!(status_caption("completed"), "Готово");
         assert_eq!(status_caption("pending"), "Ожидает");
         assert_eq!(status_caption("blocked"), "Заблокировано");
+    }
+
+    #[test]
+    fn auto_ask_off_by_default_and_once_per_launch() {
+        let mut off = AutoAsk::from_env(None);
+        assert!(!off.pending());
+        assert_eq!(off.text(), None);
+        assert_eq!(off.take_once(), None);
+        let mut blank = AutoAsk::from_env(Some("   \t\n "));
+        assert!(!blank.pending(), "пустой/пробельный текст = выключено");
+        assert_eq!(blank.take_once(), None);
+        let mut one = AutoAsk::from_env(Some("  Сколько строк в NOT-CLAIMED.md?  "));
+        assert!(one.pending());
+        assert_eq!(one.text(), Some("Сколько строк в NOT-CLAIMED.md?"));
+        assert_eq!(
+            one.take_once(),
+            Some("Сколько строк в NOT-CLAIMED.md?".to_string())
+        );
+        assert!(!one.pending(), "один прогон за запуск");
+        assert_eq!(one.take_once(), None, "второй раз не отправляем");
+        let mut cancelled = AutoAsk::from_env(Some("задача"));
+        cancelled.cancel();
+        assert!(!cancelled.pending());
+        assert_eq!(cancelled.take_once(), None);
     }
 }

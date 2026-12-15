@@ -363,3 +363,28 @@ One-shot прогон на задачу (без многоходовой пам�
   Note: снимки на temp `HERNESS_UI_HOME` с seed-задачами и `--root C:\111\harness`; реальная доска
   не менялась. Задача на доске (`tasks.json`) по-прежнему pending/in_progress/completed;
   `blocked` обрабатывается на будущее.
+
+## Dev-env `HERNESS_UI_AUTO_ASK` (D-42: smoke/E2E через UI)
+
+- Назначение: один автоматический прогон за запуск **через обычный UI-путь** (`send_selected()`
+  → воркер → комната → история/лента), без кликов по окну; для минимального smoke (1 вызов,
+  D-55) и E2E. По умолчанию **выключен** (переменная не задана или пустая/пробельная).
+- Поведение: при старте текст кладётся в **main-ячейку** (id `main`, иначе первая существующая;
+  новые ячейки/вкладки/агенты не создаются) и вызывается тот же `send_selected()`. Хук ждёт
+  **известный ok** комнаты (`room_known_ok()`) и мост; если комната явно «не готова» дольше 8 с —
+  не отправляет (`auto-ask: комната не готова — прогон не запущен`, ошибка в окне). Ровно один
+  прогон за запуск (`live::AutoAsk::take_once`), повторно не срабатывает.
+- Логи (`logs\client.log`): `auto-ask: включён (N симв., один прогон, main-ячейка)`,
+  `auto-ask: отправка 1 прогона в main-ячейку (N симв.)`, далее обычные `ask queued` →
+  `ask first-response` → `ask finish`.
+- Пример smoke (только при зелёном `herness-cli --check --root C:\111\herness`; delay с запасом,
+  окно не убивать до завершения — ответ/вердикт появятся в истории и окне):
+  ```powershell
+  $env:HERNESS_UI_AUTO_ASK = "Сколько строк в NOT-CLAIMED.md? Ответь только числом."
+  & "$env:LOCALAPPDATA\herness-ui\herness-ui.exe" --root C:\111\herness `
+      --screenshot logs\smoke-ui.png --screenshot-delay-ms 90000
+  Remove-Item Env:HERNESS_UI_AUTO_ASK
+  ```
+- Проверка: `live::tests::auto_ask_off_by_default_and_once_per_launch` (пусто/пробелы выкл.,
+  trim, один `take_once`, cancel); всего 47/47 тестов. Guard-путь (комната «не готова») —
+  `auto-ask: включён…`, ожидание, отмена без отправки; отправка — только при ok.
