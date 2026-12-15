@@ -89,3 +89,6 @@ proofs/.lake/
 # Релей для QEMU guestfwd: собирается bin/build_relay.py, в git не едет
 core-rs/relay.exe
 core-rs/build-relay/
+
+# D-83/T-108: предыдущий образ комнаты для отката (160 МБ), не в git
+core-rs/acc.img.lkg
