@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-15T23:17:16Z",
+  "updated_at": "2026-12-15T23:36:57Z",
   "tasks": [
     {
       "id": "T-101",
@@ -1604,6 +1604,46 @@
         }
       ],
       "limitations": "T-105: только read-only rescue-срез (status/logs/last-error/export-diagnostics/list-lkg; redaction секретов); destructive rollback/disable-extension/restore-lkg/safe-mode/owner-auth намеренно отказывают rc=2, потому что owner-auth/LKG/безопасный откат ещё не реализованы. Это НЕ полный task-59: нет launcher/safe mode/LKG/watchdog/break-glass/rescue-агента, нет R1–R10; self-mod MVP не включается. status не заменяет readiness/deep и не доказывает готовность комнаты. Активный root/история/intake не менялись; экспорт только в явно указанный файл. 53 legacy-вопроса остаются открытыми; независимого ревьюера нет.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-106",
+      "title": "D-83/task-59 slice: LKG-фолбэк UI state (state.json.lkg) при повреждении state",
+      "kind": "build",
+      "goal": "D-92 / task-59 recovery, LKG slice",
+      "acceptance": "Store::save сохраняет предыдущее валидное state как state.json.lkg; Store::load при битом/нечитаемом state.json поднимает LKG; тест коррупции; активные данные/история не удаляются; полный LKG root/UI extensions не заявляется",
+      "status": "done",
+      "owner": "lead",
+      "impact": 4,
+      "cost": "S",
+      "tie": -70,
+      "created_at": "2026-12-15T23:36:04Z",
+      "claimed_at": "2026-12-15T23:36:04Z",
+      "finished_at": "2026-12-15T23:36:57Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "command",
+          "ref": "pwsh test.ps1 (herness-ui-rs: 102 tests)",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "python bin/task_protocol.py validate lab/tasks/board.json",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-ui-rs/src/cells.rs",
+          "sha256": "bd85d3a5b32fa0dbd7875d7db71550f24c2c9c1fefe699828da9cc7efa575dd3"
+        }
+      ],
+      "limitations": "T-106: LKG только для UI state (state.json → state.json.lkg перед валидной заменой; fallback при битом/нечитаемом state). Это не полный LKG root/acc.img/UI-модулей/owner-auth/safe-mode/watchdog; восстановление LKG не owner-gated, а автоматический fallback; при отсутствии обоих файлов Store по-прежнему стартует с default (как раньше). Активная GUI-сборка/данные не перезапускались; история/интейк не тронуты.",
       "reason": null,
       "question": null,
       "controls": null,
