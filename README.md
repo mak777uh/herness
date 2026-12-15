@@ -491,6 +491,7 @@ One-shot прогон на задачу (без многоходовой пам�
   `ScrollArea`: иначе лента на всю высоту прятала её за пределами окна (поймано in-app
   скриншотом). Спиннер анимируется (repaint 33 мс) только когда live виден (выбрана бегущая
   ячейка), окно не свёрнуто и `reduce_motion` выключен; reduced-motion → статичная дуга.
+- Dev-env для G3-скриншотов без комнаты: `HERNESS_UI_DEMO_PENDING=1` (pending-карточка), `HERNESS_UI_DEMO_LIVE=1` (фаза «пишет…», TTFT 0.84 с, отклик 1.15 с, usage, живой текст), `HERNESS_UI_DEMO_ERROR=1` (человеческая ошибка + «Повторить» + «Подробности»), `HERNESS_UI_SHOW_ARCHIVE=1` (показать архив). В первых кадрах после enqueue пишется лог `gui: live-карточка показана через N ms после enqueue (phase=…)` — G3-evidence pending ≤0,5 с.
 - Проверка: `stream::tests::pending_card_is_immediate_and_worker_started_keeps_stream_phase`
   (pending → «думаю…», воркер → «думает…», фаза потока не перетирается) + worker-монитор
   (без комнаты). In-app скриншот: `logs/d68-pending-logical.png` (dev-env

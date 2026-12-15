@@ -118,6 +118,8 @@ pub struct HerenessApp {
     auto_recheck_done: bool,
     /// D-67: warm prestart уже запускался при готовой комнате.
     warm_prestart_started: bool,
+    /// D-67/D-71: лог времени первой отрисовки live/pending-карточки (G3 evidence).
+    pending_logged: bool,
     /// Reduced-motion (task-38, D-57): настройка/система/env → спиннеры статичны.
     reduce_motion: bool,
     /// Время постановки ask в очередь (тайминги: queued → first-response → finish).
@@ -255,7 +257,10 @@ impl HerenessApp {
         };
         // Dev-env для in-app скриншота pending-карточки (D-67): без комнаты/без /ask.
         let demo_pending = std::env::var("HERNESS_UI_DEMO_PENDING").ok().as_deref() == Some("1");
-        let app = HerenessApp {
+        // D-71/G3: demo live-состояния (фазы/TTFT/usage/текст) без комнаты и без /ask.
+        let demo_live = std::env::var("HERNESS_UI_DEMO_LIVE").ok().as_deref() == Some("1");
+        let demo_error = std::env::var("HERNESS_UI_DEMO_ERROR").ok().as_deref() == Some("1");
+        let mut app = HerenessApp {
             root,
             runtime,
             data_dir,
@@ -276,15 +281,29 @@ impl HerenessApp {
             show_archive: std::env::var("HERNESS_UI_SHOW_ARCHIVE").ok().as_deref() == Some("1"),
             auto_recheck_done: false,
             warm_prestart_started: false,
+            pending_logged: false,
             reduce_motion,
-            queued_at: if demo_pending { Some(Instant::now()) } else { None },
+            queued_at: if demo_pending || demo_live { Some(Instant::now()) } else { None },
             auto_ask,
             auto_ask_at: Instant::now(),
             auto_ask_wait_logged: false,
             auto_ask_lock: None,
-            running_cell: if demo_pending { Some("main".to_string()) } else { None },
+            running_cell: if demo_pending || demo_live { Some("main".to_string()) } else { None },
             running_session: None,
-            live_run: if demo_pending { Some(stream::pending_run()) } else { None },
+            live_run: if demo_live {
+                let mut live = stream::LiveRun::default();
+                stream::apply_event(&mut live, &serde_json::json!({"type": "run_start", "id": "demo"}));
+                stream::apply_event(&mut live, &serde_json::json!({"type": "llm_start", "call": 1, "model": "deepseek-v4.1-flash"}));
+                stream::apply_event(&mut live, &serde_json::json!({"type": "ttft", "call": 1, "ttft_ms": 840}));
+                stream::apply_event(&mut live, &serde_json::json!({"type": "delta", "text": "Привет! Это демо живого текста."}));
+                stream::apply_event(&mut live, &serde_json::json!({"type": "usage", "call": 1, "usage": {"input_tokens": 2259, "output_tokens": 83, "total_tokens": 2342, "cache_read_tokens": 256, "reasoning_tokens": 66, "estimated": false}}));
+                live.first_feedback_ms = Some(1150);
+                Some(live)
+            } else if demo_pending {
+                Some(stream::pending_run())
+            } else {
+                None
+            },
             action_error: None,
             last_bridge_check: Instant::now(),
             last_tick: Instant::now(),
@@ -323,6 +342,15 @@ impl HerenessApp {
             goal_input: String::new(),
             schedule_edit_id: None,
         };
+        if demo_error {
+            let idx = app.selected;
+            if let Some(cell) = app.cells.get_mut(idx) {
+                cell.last_error = Some(
+                    "Ошибка: Wsl/E_ACCESSDENIED rc=-1 (демо-состояние, без комнаты)".to_string(),
+                );
+                cell.input = "Сколько строк в NOT-CLAIMED.md? Ответь только числом.".to_string();
+            }
+        }
         app.spawn_checks(readiness_cache.is_none());
         app
     }
@@ -594,6 +622,7 @@ impl HerenessApp {
         }
         // D-67: карточка «думаю…» сразу при постановке в очередь — до потока/воркера.
         self.live_run = Some(stream::pending_run());
+        self.pending_logged = false;
         self.queued_at = Some(Instant::now());
         herness_ui::log_line(&format!(
             "gui: ask queued cell={} auto={} len={}",
@@ -3365,6 +3394,16 @@ impl HerenessApp {
         // D-67: pending/live-карточка рендерится ВНУТРИ ленты (внизу, у stick_to_bottom), иначе
         // ScrollArea на всю высоту прячет её за пределами чата (проверено скриншотом).
         let running_here = self.running_cell.as_deref() == Some(self.cell_id().as_str());
+        if running_here && !self.pending_logged {
+            if let Some(live) = self.live_run.as_ref() {
+                self.pending_logged = true;
+                let ms = self.queued_at.map(|t| t.elapsed().as_millis()).unwrap_or(0);
+                herness_ui::log_line(&format!(
+                    "gui: live-карточка показана через {ms} ms после enqueue (phase={:?})",
+                    live.phase
+                ));
+            }
+        }
         let live_for_feed = if running_here {
             self.live_run.clone()
         } else {
