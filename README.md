@@ -729,4 +729,4 @@ One-shot прогон на задачу (без многоходовой пам�
   время, ошибки, текущие значения, переключатель агента), `logs/d84-plus-menu-1280x720-logical.png`
   (быстрый лимит раундов рядом с Continuous). Копии — `C:\111\herness-lab\results\E2E-PERIODIC\UI-D84-20261215\`;
   запись `UI-VISUAL-D84-20261215.json`, coverage **M12** (режимы/лимиты) и M15.
-- **Релиз:** UI **v0.2.5** — тег после зелёного CI; отчёт с хэшами/ранами — в ISSUES/UI-REVIEW.
+- **Релиз:** UI **v0.2.5** = `319a319` (tag push 19:05); `ci` 49584007265 success; `release-windows` 49584401716 success → GitHub Release v0.2.5 (zip/exe/cli/SHA256SUMS); GUI задеплоен PID **17928** (readiness deep 705 мс ok, warm prestart exit=0).
