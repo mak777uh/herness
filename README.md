@@ -780,4 +780,4 @@ One-shot прогон на задачу (без многоходовой пам�
   `C:\111\herness-lab\results\E2E-PERIODIC\UI-D85-20261215\`; `UI-VISUAL-D85-20261215.json`.
 - **N-A:** реальный live tok/s (T37.3 stream) — сейчас usage в live только demo/фикстура; реальный
   клик по чипу (скриншот через env-фокус секции); G3.
-- **Релиз:** UI **v0.2.6** — тег после зелёного CI.
+- **Релиз:** UI **v0.2.6** = `0a38879` (tag push 19:23); `ci` 49587869878 success; `release-windows` 49588291865 success → GitHub Release v0.2.6 (zip/exe/cli/SHA256SUMS); GUI задеплоен PID **30520** (readiness fast cached ok; активный root 19:08/19:13, deep-штамп валиден; warm prestart).
