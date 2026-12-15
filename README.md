@@ -721,7 +721,18 @@ One-shot прогон на задачу (без многоходовой пам�
   `continuous: агент изменил max_rounds=N (аудит…)` + уведомление **«Агент изменил лимит раундов Continuous: N»**;
   при OFF — лог `continuous: агентская директива проигнорирована — владелец запретил…` + уведомление;
   невалид/чужие поля (`continuous.enabled`, время, ошибки и т.п.) — лог `…проигнорирована: …`, state не меняется.
-  **N-A real:** prompt-инструкция агенту — herness-dev task-61; без неё модель сама директиву не шлёт.
+  **Backend-интеграция (15.12 19:07):** prompt-инструкция в main herness (herness-dev **30cd255**);
+  G1 `20261215-185318`: «Поставь лимит раундов Continuous 20.» → PASS 4.1 с, calls=1,
+  answer «Лимит раундов Continuous установлен на 20.\n[[herness-set: continuous.max_rounds=20]]».
+  `actions` в DONE/history (herness-dev **c5fb63d**) формата `{kind Model|Tool, title, args≤120,
+  status Done|Running|Failed, call?}` — совпадает с `ActionEntry`: UI читает и показывает
+  «Действия (N)» (фикстура `root-d84-agent1/root-d84-agent`). Backend хранит raw/user_message/display
+  **с** директивой — UI вырезает её из пузыря/«Деталей»/live; raw в history оставляем как аудит
+  (откат — по запросу). **N-A:** реальный GUI-прогон с применением директивы (без `/ask`: G1 —
+  backend-стенд + unit-тесты применения; фикстура реального вывода
+  `logs/d84-agent-g1-row-logical.png`; в фикстуре строка из истории не переприменяется — это by design);
+  косметика: backend Model-строка имеет `title=модель` (live UI — «Запрос к модели + модель»);
+  G3.
 - **Тесты:** +cells (клампы/останов при уменьшении, команда on/off/rounds/limit/max + ошибки, OFF/ON/кламп
   директивы, default ON старого state), +human (валид/кламп/невалид/чужие поля/несколько/незакрытая/
   вырезание из пузыря и «Деталей»/OFF+ON), +actions (алиасы/help); всего **84/84** (debug + release lib).
