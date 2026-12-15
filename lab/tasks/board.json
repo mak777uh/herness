@@ -1,0 +1,82 @@
+{
+  "schema": "herness.tasks.v1",
+  "updated_at": "2026-12-15T20:26:47Z",
+  "tasks": [
+    {
+      "id": "T-101",
+      "title": "D-101: task/verdict protocol — код, CLI, тесты, docs; общий список с обязательным вердиктом",
+      "kind": "build",
+      "goal": "D-101 / M34 (научные принципы в коде)",
+      "acceptance": "core/task_protocol.py + bin/task_protocol.py; tests/test_contracts.py зелёные; validate/next/claim/finish работают; docs/TASK-PROTOCOL.md; CI green",
+      "status": "claimed",
+      "owner": "lead",
+      "impact": 5,
+      "cost": "M",
+      "tie": 0,
+      "created_at": "2026-12-15T20:30:00Z",
+      "claimed_at": "2026-12-15T20:26:47Z",
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-102",
+      "title": "D-101: перенести активную lab-очередь на taskboard/вердикты (по решению владельца; legacy не переписывать)",
+      "kind": "build",
+      "goal": "D-101 / M34",
+      "acceptance": "новая завершённая задача lab имеет вердикт/evidence/limitations; старые не переписаны задним числом; owner-решение; миграционный тест",
+      "status": "open",
+      "owner": null,
+      "impact": 4,
+      "cost": "M",
+      "tie": 0,
+      "created_at": "2026-12-15T20:30:00Z",
+      "claimed_at": null,
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-101"
+      ]
+    },
+    {
+      "id": "T-103",
+      "title": "D-101: вопросы-очередь, stuck-guard (3 одинаковых провала/нет нового числа), codegen worklist/AGENT_STATE",
+      "kind": "build",
+      "goal": "D-101 / M34; D-100",
+      "acceptance": "вопросы с owner/status не теряются; stuck-сигнал останавливает цикл и пишет разбор; worklist/AGENT_STATE генерируются кодом; тесты",
+      "status": "open",
+      "owner": null,
+      "impact": 3,
+      "cost": "M",
+      "tie": 0,
+      "created_at": "2026-12-15T20:30:00Z",
+      "claimed_at": null,
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-101"
+      ]
+    }
+  ]
+}

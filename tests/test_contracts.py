@@ -12,6 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from core.contracts import Artifact, Boundary, Claim, ContractError, Event, Report, Request, verdict  # noqa: E402
+from core.task_protocol import Evidence, Task, TaskBoard, TaskProtocolError  # noqa: E402
 
 CASES: list[tuple[str, bool, callable]] = []
 
@@ -151,13 +152,206 @@ def _():
 def _():
     Request(goal="x", undefined=("a", "b", "c"), questions=("a?",), next_actions=("y",)).validate()
 
+
+def _task(**overrides):
+    values = {
+        "id": "T-001",
+        "title": "проверить контракт",
+        "kind": "build",
+        "goal": "D-101 / M34",
+        "acceptance": "validate() и тест дают rc=0",
+        "created_at": "2026-12-15T20:00:00Z",
+    }
+    values.update(overrides)
+    return Task(**values)
+
+
+@case("task: открытая задача с критерием проходит", False)
+def _():
+    _task().validate()
+
+
+@case("task: без acceptance — отказ", True)
+def _():
+    _task(acceptance="").validate()
+
+
+@case("task: done без вердикта — отказ", True)
+def _():
+    _task(
+        status="done",
+        owner="lead",
+        claimed_at="2026-12-15T20:01:00Z",
+        finished_at="2026-12-15T20:02:00Z",
+        limitations="только синтетический fixture",
+        evidence=(Evidence(kind="command", ref="python -c pass", rc=0),),
+    ).validate()
+
+
+@case("task: PASS без limitations — отказ", True)
+def _():
+    _task(
+        status="done",
+        owner="lead",
+        claimed_at="2026-12-15T20:01:00Z",
+        finished_at="2026-12-15T20:02:00Z",
+        verdict="PASS",
+        evidence=(Evidence(kind="command", ref="python -c pass", rc=0),),
+    ).validate()
+
+
+@case("task: PASS с rc=0 и limitations — проходит", False)
+def _():
+    _task(
+        status="done",
+        owner="lead",
+        claimed_at="2026-12-15T20:01:00Z",
+        finished_at="2026-12-15T20:02:00Z",
+        verdict="PASS",
+        evidence=(Evidence(kind="command", ref="python -c pass", rc=0),),
+        limitations="только синтетический fixture",
+    ).validate()
+
+
+@case("task: PASS только с файлом без sha256 — отказ", True)
+def _():
+    _task(
+        status="done",
+        owner="lead",
+        claimed_at="2026-12-15T20:01:00Z",
+        finished_at="2026-12-15T20:02:00Z",
+        verdict="PASS",
+        evidence=(Evidence(kind="file", ref="runs/x.txt"),),
+        limitations="нет",
+    ).validate()
+
+
+@case("task: VOID без reason — отказ", True)
+def _():
+    _task(
+        status="done",
+        owner="lead",
+        claimed_at="2026-12-15T20:01:00Z",
+        finished_at="2026-12-15T20:02:00Z",
+        verdict="VOID",
+        evidence=(Evidence(kind="command", ref="python -c fail", rc=1),),
+        limitations="инструмент не откалиброван",
+    ).validate()
+
+
+@case("task: N-A без reason — отказ", True)
+def _():
+    _task(
+        status="done",
+        owner="lead",
+        claimed_at="2026-12-15T20:01:00Z",
+        finished_at="2026-12-15T20:02:00Z",
+        verdict="N-A",
+        evidence=(Evidence(kind="file", ref="docs/search.txt", sha256="0" * 64),),
+        limitations="нет носителя в этом окне",
+    ).validate()
+
+
+@case("task: UNKNOWN не закрывает задачу", True)
+def _():
+    _task(
+        status="done",
+        owner="lead",
+        claimed_at="2026-12-15T20:01:00Z",
+        finished_at="2026-12-15T20:02:00Z",
+        verdict="UNKNOWN",
+        evidence=(Evidence(kind="command", ref="python -c pass", rc=0),),
+        limitations="не измерено",
+    ).validate()
+
+
+@case("task: experiment требует prereg до работы", True)
+def _():
+    _task(kind="experiment", status="claimed", owner="lead",
+          claimed_at="2026-12-15T20:01:00Z").validate()
+
+
+@case("task: experiment done требует controls fires/silent/specific", True)
+def _():
+    _task(
+        kind="experiment",
+        status="done",
+        owner="lead",
+        claimed_at="2026-12-15T20:01:00Z",
+        finished_at="2026-12-15T20:02:00Z",
+        prereg="lab/prereg/E-1.json",
+        verdict="PASS",
+        evidence=(Evidence(kind="command", ref="python tests/exp.py", rc=0),),
+        limitations="только fixture",
+        controls={"fires": "bad input", "silent": "good input"},
+    ).validate()
+
+
+@case("task: evidence command без rc — отказ", True)
+def _():
+    Evidence(kind="command", ref="python -c pass").validate()
+
+
+@case("board: дубль id — отказ", True)
+def _():
+    board = TaskBoard(tasks=[_task(), _task()])
+    board.validate()
+
+
+@case("board: next берёт impact/cost/tie и пропускает blocker", False)
+def _():
+    board = TaskBoard(tasks=[
+        _task(id="T-001", impact=4, cost="M", tie=0),
+        _task(id="T-002", impact=5, cost="L", tie=0),
+        _task(id="T-003", impact=5, cost="M", tie=-1),
+        _task(id="T-004", impact=5, cost="M", tie=2),
+        _task(id="T-005", impact=5, cost="S", tie=0, blocked_by=("T-007",)),
+        _task(id="T-006", status="done", owner="lead", impact=1, cost="L",
+              claimed_at="2026-12-15T20:01:00Z", finished_at="2026-12-15T20:02:00Z",
+              verdict="PASS", evidence=(Evidence(kind="command", ref="true", rc=0),),
+              limitations="fixture"),
+    ])
+    board.validate()
+    assert board.next_task() is not None and board.next_task().id == "T-004"
+
+
+@case("board: claim/finish проходит и требует владельца", False)
+def _():
+    board = TaskBoard(tasks=[_task()])
+    board.claim("T-001", "lead")
+    assert board.task("T-001").status == "claimed"
+    board.finish("T-001", "lead", {
+        "verdict": "PASS",
+        "evidence": [{"kind": "command", "ref": "python -c pass", "rc": 0}],
+        "limitations": "только синтетический fixture",
+    })
+    board.validate()
+    assert board.task("T-001").status == "done"
+
+
+@case("board: finish чужим владельцем — отказ", True)
+def _():
+    board = TaskBoard(tasks=[_task()])
+    board.claim("T-001", "lead")
+    board.finish("T-001", "other", {
+        "verdict": "PASS",
+        "evidence": [{"kind": "command", "ref": "true", "rc": 0}],
+        "limitations": "fixture",
+    })
+
+
+@case("board: blocked без question — отказ", True)
+def _():
+    _task(status="blocked").validate()
+
+
 def main() -> int:
     failed = 0
     for name, should_raise, fn in CASES:
         try:
             fn()
             raised = False
-        except ContractError:
+        except (ContractError, TaskProtocolError):
             raised = True
         ok = raised == should_raise
         failed += 0 if ok else 1
@@ -169,4 +363,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
-
