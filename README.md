@@ -133,3 +133,23 @@ One-shot прогон на задачу (без многоходовой пам�
   clear-all+in_progress, next_pending high→FIFO/blocked_by, битый JSON fail-closed), E-023 запись
   (`C:\111\herness-lab\results\E-023-taskboard\run-2026-12-15T08-49-40.json`). E2E-прогон задач в
   комнате на активном root заблокирован S13 (owner-gated) — честно в limitations.
+
+## task-16 (дизайн-система, D-40) и task-20 (иконка, D-44)
+
+- `src/theme.rs` — токены палитры/геометрии (BG #0B0E14, S1 #12161F, S2 #161B26, S3 #1C2230,
+  border #2A3140, text #E7EAF0, text2 #A8B0BF, text3 #7C8697, accent #5B8CFF, accent-strong
+  #2F62D6, hover #3D6FE0, pressed #2653B8, success #4CC26A, warn #E3B341, danger #F85149,
+  focus #7AA2FF; сайдбар 280, пузырь ≤760, цель ≥32); `contrast_ratio()` + 3 теста WCAG AA.
+- User-пузырь — accent-strong (белый 5.47:1; было 3.20 на #4C8DFF); text-3 на S3 не используется
+  (4.33 < 4.5). Шрифты Inter Regular/Medium + JetBrains Mono встроены (`include_bytes!`,
+  OFL-лицензии в `LICENSES/`). Секции — sentence case; статусы — точка + подпись/бейдж.
+- Иконка (временная, D-44): `assets/herness.ico` (ярлыки Desktop/Пуск → herness.ico,0),
+  `assets/herness-icon-256.rgba` — окно/таскбар (`ViewportBuilder::with_icon`). exe-иконка
+  (build.rs) пока не встроена.
+- **Скриншоты только окна** (без экрана): `herness-ui.exe --screenshot <png> --size 1280x720
+  [--screenshot-delay-ms N]` — egui `request_screenshot`, окно не активируется и закрывается.
+  При DPI 125% 1280×720 logical → PNG 1600×900. Логичные копии: `logs/shot-ui-1280x720-logical.png`,
+  `logs/shot-ui-1536x864-logical.png`.
+- E-026: `results/E-026-design-system/run-2026-12-15T09-11-56.json` (failed частично: контраст
+  0/21 <4.5, min 4.62; чек-лист 12/18 — остались hit-target small_button, focus-ring 2px,
+  hex-остатки в app.rs, exe-иконка, повторный E-001).

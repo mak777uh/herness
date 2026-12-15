@@ -14,6 +14,7 @@ pub mod bridge;
 pub mod cells;
 pub mod room;
 pub mod schedule;
+pub mod theme;
 pub mod worker;
 
 use std::io::Write;

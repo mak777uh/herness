@@ -21,20 +21,33 @@ use herness_ui::schedule::{self, Repeat, ScheduleItem};
 use herness_ui::worker::{self, RunJob, WorkerEvent};
 use herness_ui::{data_dir, ensure_runtime, runtime_dir};
 
-const BG: Color32 = Color32::from_rgb(0x0f, 0x11, 0x15);
-const PANEL: Color32 = Color32::from_rgb(0x17, 0x1a, 0x21);
-const PANEL_HI: Color32 = Color32::from_rgb(0x1e, 0x23, 0x2d);
-const LINE: Color32 = Color32::from_rgb(0x26, 0x2b, 0x36);
-const TEXT: Color32 = Color32::from_rgb(0xe6, 0xe8, 0xee);
-const DIM: Color32 = Color32::from_rgb(0x8b, 0x93, 0xa7);
-const ACCENT: Color32 = Color32::from_rgb(0x4c, 0x8d, 0xff);
-const OK: Color32 = Color32::from_rgb(0x3f, 0xb9, 0x50);
-const BAD: Color32 = Color32::from_rgb(0xf8, 0x51, 0x49);
-const WARN: Color32 = Color32::from_rgb(0xd2, 0x99, 0x22);
+// Токены — из theme.rs (task-16/D-40); hex в app.rs не держим.
+use herness_ui::theme;
+const BG: Color32 = theme::BG;
+const PANEL: Color32 = theme::S1;
+const PANEL_HI: Color32 = theme::S3;
+const LINE: Color32 = theme::BORDER;
+const TEXT: Color32 = theme::TEXT;
+const DIM: Color32 = theme::TEXT2;
+const ACCENT: Color32 = theme::ACCENT;
+const ACCENT_STRONG: Color32 = theme::ACCENT_STRONG;
+const ACCENT_HOVER: Color32 = theme::ACCENT_HOVER;
+const ACCENT_PRESSED: Color32 = theme::ACCENT_PRESSED;
+const OK: Color32 = theme::SUCCESS;
+const BAD: Color32 = theme::DANGER;
+const WARN: Color32 = theme::WARN;
 
 enum BgEvent {
     Bridge { ok: bool, detail: String },
     Room(herness_ui::room::RoomCheck),
+}
+
+struct AutoShot {
+    path: PathBuf,
+    delay: Duration,
+    started: Instant,
+    requested: bool,
+    exit: bool,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -109,6 +122,7 @@ pub struct HerenessApp {
     board_auto: bool,
     board_next_cell: usize,
     board_initialized: bool,
+    shot: Option<AutoShot>,
     notifications: Vec<String>,
     // формы правой панели
     sched_task: String,
@@ -145,6 +159,18 @@ impl HerenessApp {
         worker::spawn_worker(root.clone(), runtime.clone(), job_rx, ev_tx, wake);
 
         let bridge_ok = bridge::bridge_health();
+        let shot = std::env::var("HERNESS_UI_SHOT").ok().map(|path| AutoShot {
+            path: PathBuf::from(path),
+            delay: Duration::from_millis(
+                std::env::var("HERNESS_UI_SHOT_DELAY_MS")
+                    .ok()
+                    .and_then(|v| v.parse().ok())
+                    .unwrap_or(2500),
+            ),
+            started: Instant::now(),
+            requested: false,
+            exit: std::env::var("HERNESS_UI_SHOT_EXIT").ok().as_deref() == Some("1"),
+        });
         herness_ui::log_line(&format!(
             "gui: старт root={} cells={} selected={} bridge_ok={}",
             root.display(),
@@ -191,6 +217,7 @@ impl HerenessApp {
             board_auto: false,
             board_next_cell: 0,
             board_initialized: false,
+            shot,
             notifications: Vec::new(),
             sched_task: String::new(),
             sched_kind: SchedKind::Once,
@@ -754,6 +781,34 @@ impl HerenessApp {
         });
     }
 
+    /// Скриншот окна силами egui (только пиксели приложения; не зависит от того, что на экране).
+    fn maybe_screenshot(&mut self, ctx: &egui::Context) {
+        let Some(shot) = self.shot.as_mut() else {
+            return;
+        };
+        if shot.requested {
+            return;
+        }
+        if shot.started.elapsed() < shot.delay {
+            ctx.request_repaint_after(Duration::from_millis(120));
+            return;
+        }
+        shot.requested = true;
+        let path = shot.path.clone();
+        let exit = shot.exit;
+        let ctx2 = ctx.clone();
+        ctx.request_screenshot(move |image| {
+            match save_color_image(&path, &image) {
+                Ok(()) => herness_ui::log_line(&format!("gui: снимок окна {}", path.display())),
+                Err(err) => herness_ui::log_line(&format!("gui: снимок не сохранён: {err}")),
+            }
+            if exit {
+                let _ = ctx2.send_viewport_cmd(egui::ViewportCommand::Close);
+            }
+        });
+        ctx.request_repaint();
+    }
+
     /// Goal-переход после успешного прогона + авто-продолжение раундов.
     fn after_success(&mut self, cell_id: &str, session_id: &str, row: &ChatRow) {
         let Some(goal) = self
@@ -960,7 +1015,7 @@ impl HerenessApp {
             ui.add_space(3.0);
         }
         ui.horizontal(|ui| {
-            ui.label(RichText::new("ОБЩИЕ ЗАДАЧИ").size(11.0).color(DIM).strong());
+            ui.label(RichText::new("Общие задачи").size(12.5).color(TEXT).strong());
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 if ui
                     .small_button("+")
@@ -969,13 +1024,13 @@ impl HerenessApp {
                 {
                     self.board_show_create = !self.board_show_create;
                 }
-                ui.label(
-                    RichText::new(format!("в работе {in_progress} · ждут {pending} · готово {completed}"))
-                        .color(DIM)
-                        .size(10.0),
-                );
             });
         });
+        ui.label(
+            RichText::new(format!("в работе {in_progress} · ждут {pending} · готово {completed}"))
+                .color(DIM)
+                .size(10.5),
+        );
         ui.add_space(2.0);
         if self.board_show_create {
             Frame::new()
@@ -1572,6 +1627,7 @@ fn chat_path_unused() {}
 impl eframe::App for HerenessApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
+        self.maybe_screenshot(&ctx);
         self.pump_events(&ctx);
 
         // drag&drop файлов — в выбранную ячейку
@@ -1733,7 +1789,7 @@ impl eframe::App for HerenessApp {
         let mut session_new = false;
         egui::Panel::left("sidebar")
             .resizable(false)
-            .exact_size(270.0)
+            .exact_size(theme::SIDEBAR_W)
             .frame(
                 Frame::new()
                     .fill(PANEL)
@@ -1753,7 +1809,7 @@ impl eframe::App for HerenessApp {
                         if self.sidebar_tab == SidebarTab::Tasks {
                             self.board_ui(ui);
                         } else {
-                        ui.label(RichText::new("ЯЧЕЙКИ").size(11.0).color(DIM).strong());
+                        ui.label(RichText::new("Ячейки").size(12.0).color(TEXT).strong());
                         ui.add_space(4.0);
                         for (index, name, _role, status, count) in &cells_snapshot2 {
                             let selected = *index == self.selected;
@@ -1776,7 +1832,7 @@ impl eframe::App for HerenessApp {
                         ui.add_space(8.0);
                         ui.separator();
                         ui.add_space(4.0);
-                        ui.label(RichText::new("СЕССИИ").size(11.0).color(DIM).strong());
+                        ui.label(RichText::new("Сессии").size(12.0).color(TEXT).strong());
                         ui.add_space(2.0);
                         for (sid, title, active, has_goal) in &sessions_snapshot {
                             let label = RichText::new(format!(
@@ -1796,7 +1852,7 @@ impl eframe::App for HerenessApp {
                         ui.add_space(8.0);
                         ui.separator();
                         ui.add_space(4.0);
-                        ui.label(RichText::new("ИСТОРИЯ").size(11.0).color(DIM).strong());
+                        ui.label(RichText::new("История").size(12.0).color(TEXT).strong());
                         ui.add_space(2.0);
                         if history_snapshot.is_empty() {
                             ui.label(RichText::new("пока пусто — задайте первую задачу").color(DIM).size(11.0));
@@ -2333,7 +2389,7 @@ fn render_chat_feed(
             .filter(|(_, c)| c.role == "subagent")
             .collect();
         ui.add_space(4.0);
-        ui.label(RichText::new("ДОЧЕРНИЕ ЯЧЕЙКИ").size(11.0).color(DIM).strong());
+        ui.label(RichText::new("Дочерние ячейки").size(12.0).color(DIM).strong());
         ui.add_space(4.0);
         if children.is_empty() {
             ui.label(
@@ -2598,7 +2654,7 @@ fn user_bubble(ui: &mut egui::Ui, row: &ChatRow, max_w: f32) {
     let text = row.display.as_deref().unwrap_or(&row.task);
     ui.with_layout(Layout::right_to_left(Align::TOP), |ui| {
         Frame::new()
-            .fill(ACCENT)
+            .fill(ACCENT_STRONG)
             .corner_radius(CornerRadius::same(12))
             .inner_margin(Margin::symmetric(12, 9))
             .show(ui, |ui| {
@@ -2671,28 +2727,28 @@ fn assistant_bubble(
 }
 
 fn setup_fonts(ctx: &egui::Context) {
+    // Inter (OFL) + JetBrains Mono (OFL) — assets/fonts, лицензии в LICENSES/ (task-16, D-40).
     let mut fonts = FontDefinitions::default();
-    if let Ok(bytes) = std::fs::read(r"C:\Windows\Fonts\segoeui.ttf") {
-        fonts
-            .font_data
-            .insert("segoe_ui".to_string(), Arc::new(FontData::from_owned(bytes)));
-        fonts
-            .families
-            .entry(FontFamily::Proportional)
-            .or_default()
-            .insert(0, "segoe_ui".to_string());
-    }
-    if let Ok(bytes) = std::fs::read(r"C:\Windows\Fonts\consola.ttf") {
-        fonts
-            .font_data
-            .insert("consolas".to_string(), Arc::new(FontData::from_owned(bytes)));
-        fonts
-            .families
-            .entry(FontFamily::Monospace)
-            .or_default()
-            .insert(0, "consolas".to_string());
-    }
-    // эмодзи-фоллбэк (📎 и т.п.) — Segoe UI Symbol, если есть
+    fonts.font_data.insert(
+        "inter".to_string(),
+        Arc::new(FontData::from_static(include_bytes!("../assets/fonts/Inter-Regular.ttf"))),
+    );
+    fonts.font_data.insert(
+        "inter_medium".to_string(),
+        Arc::new(FontData::from_static(include_bytes!("../assets/fonts/Inter-Medium.ttf"))),
+    );
+    fonts.font_data.insert(
+        "jbmono".to_string(),
+        Arc::new(FontData::from_static(include_bytes!(
+            "../assets/fonts/JetBrainsMono-Regular.ttf"
+        ))),
+    );
+    let prop = fonts.families.entry(FontFamily::Proportional).or_default();
+    prop.insert(0, "inter".to_string());
+    prop.insert(1, "inter_medium".to_string());
+    let mono = fonts.families.entry(FontFamily::Monospace).or_default();
+    mono.insert(0, "jbmono".to_string());
+    // фоллбэк для эмодзи/редких символов — Segoe UI Symbol, если есть
     if let Ok(bytes) = std::fs::read(r"C:\Windows\Fonts\seguisym.ttf") {
         fonts
             .font_data
@@ -2741,6 +2797,24 @@ fn setup_style(ctx: &egui::Context) {
     visuals.widgets.active.corner_radius = CornerRadius::same(8);
     style.visuals = visuals;
     style.spacing.item_spacing = egui::vec2(8.0, 6.0);
-    style.spacing.button_padding = egui::vec2(10.0, 5.0);
+    style.spacing.button_padding = egui::vec2(12.0, 7.0);
+    style.spacing.interact_size.y = style.spacing.interact_size.y.max(theme::TARGET_MIN);
     ctx.set_style_of(egui::Theme::Dark, style);
+}
+
+/// Сохранить снимок egui (RGBA8) в PNG — без внешних утилит и без доступа к экрану.
+fn save_color_image(path: &std::path::Path, image: &egui::ColorImage) -> Result<(), String> {
+    let [width, height] = image.size();
+    let raw = image.as_raw();
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent).map_err(|e| format!("не создать {}: {e}", parent.display()))?;
+    }
+    let file = std::fs::File::create(path).map_err(|e| format!("не создать {}: {e}", path.display()))?;
+    let writer = std::io::BufWriter::new(file);
+    let mut encoder = png::Encoder::new(writer, width as u32, height as u32);
+    encoder.set_color(png::ColorType::Rgba);
+    encoder.set_depth(png::BitDepth::Eight);
+    let mut writer = encoder.write_header().map_err(|e| e.to_string())?;
+    writer.write_image_data(raw).map_err(|e| e.to_string())?;
+    Ok(())
 }

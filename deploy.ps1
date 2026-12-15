@@ -11,6 +11,7 @@ $deploy = 'C:\Users\Admin\herness-ui'
 New-Item -ItemType Directory -Force -Path $deploy | Out-Null
 Copy-Item 'C:\111\herness-ui-rs\target\release\herness-ui.exe' "$deploy\herness-ui.exe" -Force
 Copy-Item 'C:\111\herness-ui-rs\target\release\herness-cli.exe' "$deploy\herness-cli.exe" -Force
+Copy-Item 'C:\111\herness-ui-rs\assets\herness.ico' "$deploy\herness.ico" -Force
 
 $desktop = [Environment]::GetFolderPath('Desktop')
 $startMenu = Join-Path ([Environment]::GetFolderPath('Programs')) 'herness — комната.lnk'
@@ -20,7 +21,7 @@ foreach ($path in @($lnkPath, $startMenu)) {
     $lnk = $shell.CreateShortcut($path)
     $lnk.TargetPath = "$deploy\herness-ui.exe"
     $lnk.WorkingDirectory = $deploy
-    $lnk.IconLocation = "$deploy\herness-ui.exe,0"
+    $lnk.IconLocation = "$deploy\herness.ico,0"
     $lnk.Description = 'herness — комната: агент herness (комната QEMU + мост Alibaba)'
     $lnk.Save()
 }

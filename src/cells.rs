@@ -736,4 +736,33 @@ mod tests {
         assert!(task.contains("прошлый ответ"));
         assert!(task.contains(GOAL_DONE_MARKER));
     }
+
+    #[test]
+    fn schedule_persists_in_store() {
+        let data = temp_dir("sched-data");
+        let root = temp_dir("sched-root");
+        let mut store = Store::load(&data, &root);
+        let item = crate::schedule::ScheduleItem {
+            id: "t-test".to_string(),
+            title: "тест".to_string(),
+            task: "проверить журнал".to_string(),
+            cell_id: MAIN_CELL_ID.to_string(),
+            session_id: Some(MAIN_SESSION_ID.to_string()),
+            repeat: crate::schedule::Repeat::EveryMinutes(15),
+            next_run_at: 1_800_000_900.0,
+            enabled: true,
+            created_at: now_local(),
+            last_run_at: None,
+            runs: 0,
+        };
+        store.state.schedules.push(item);
+        store.save().expect("save");
+        let reloaded = Store::load(&data, &root);
+        assert_eq!(reloaded.state.schedules.len(), 1);
+        assert_eq!(reloaded.state.schedules[0].id, "t-test");
+        assert_eq!(reloaded.state.schedules[0].repeat, crate::schedule::Repeat::EveryMinutes(15));
+        assert_eq!(reloaded.state.schedules[0].next_run_at, 1_800_000_900.0);
+        let _ = fs::remove_dir_all(&data);
+        let _ = fs::remove_dir_all(&root);
+    }
 }
