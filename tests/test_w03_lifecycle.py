@@ -95,13 +95,25 @@ for row in VECTOR["budget"]:
         assert ok == row["accepted"], rows
 
 
-@case("unknown-cost не меняет anchored done на PASS")
+@case("D-54: unknown-cost при завершённом anchored DONE — PASS с пометкой (не 0)")
 def _():
     events = list(OK_RUN)
     events.insert(-1, "step/error провайдер не сообщил расход: бюджет проверить нельзя")
     ok, rows = run(CRITERIA, events)
-    assert not ok, rows
-    assert any("unknown-cost" in detail for _, passed, detail in rows if not passed), rows
+    # D-54 (решение лида 15.12.2026): завершение задачи и учёт стоимости разделены.
+    # Статус unknown-cost — честный статус стоимости, а не провал задачи; при
+    # завершённом DONE (run/end с непустым ответом) приёмка PASS с явной пометкой.
+    assert ok, rows
+    status = [(name, passed, detail) for name, passed, detail in rows if name == "статус = done"]
+    assert status and status[0][1], rows
+    assert "unknown-cost" in status[0][2] and "НЕ 0" in status[0][2], rows
+    budget = [(name, passed, detail) for name, passed, detail in rows if name.startswith("расход ≤")]
+    assert budget and budget[0][1], rows
+    assert "unknown-cost" in budget[0][2] and "НЕ 0" in budget[0][2], rows
+    # D-54 не ослабляет завершение: без run/end unknown-cost остаётся FAIL.
+    broken = [e for e in events if not e.startswith("run/end")]
+    ok_broken, rows_broken = run(CRITERIA, broken)
+    assert not ok_broken, rows_broken
 
 
 @case("batch exception и error возвращают FAIL")

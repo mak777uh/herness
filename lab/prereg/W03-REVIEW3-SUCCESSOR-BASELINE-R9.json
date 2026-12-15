@@ -1,0 +1,48 @@
+{
+ "id": "E-0179",
+ "title": "W03-REVIEW3-SUCCESSOR-BASELINE-R9: sealed successor для разрешённого изменения tests/test_w03_lifecycle_review1.py (D-54: тест-ожидания unknown-cost)",
+ "date": "2026-12-15",
+ "baseline_commit": "beb58beef60d4977cba725422f94906c07f46ec0",
+ "baseline_head": "beb58beef60d4977cba725422f94906c07f46ec0",
+ "status": "open",
+ "schema": 2,
+ "question": "Как сохранить исторический W03 Review3 и допустить только уже запечатанный successor hash tests/test_w03_lifecycle_review1.py из carrier E-0178, не объявляя прежний baseline неизменным и не ослабляя остальные controls?",
+ "hypothesis": "R9 по образцу R5/R7/R8 сохранит 9/9 controls: все прежние protected artifacts проверяются по исходному baseline, loopmod.rs/accept.py — по R8, tests/test_w03_lifecycle_review1.py — по sealed carrier hash E-0178 (R9 baseline_sha256).",
+ "criterion": "PASS только если W03 Review3 9/9; R9 проверяет carrier E-0178 и sidecar, review1 hash == authorized_successor.sha256; старые sealed W03-LIFECYCLE-R1/REVIEW1/2/3 и прочие protected files не меняются. Любая подмена/повреждение/расширение скипа — RED.",
+ "arms": [
+  "R9 (review1.py через carrier E-0178) — выбираемый; альтернатива (не трогать pinned-тест, подгонять accept под старые ожидания) отвергнута (противоречит D-54)."
+ ],
+ "sensitivity": "Разведка ДО запечатания: review1 14/16 → после D-54-правки 16/16; lifecycle 31/32 → 32/32; R8-пины (loopmod/accept) продолжают действовать; carrier E-0178 запечатан.",
+ "unit_of_analysis": "один защищённый тест-инструмент = один sha256-пин; один successor = одна запись authorized_successor + baseline_sha256.",
+ "primary_metric": "W03 Review3 9/9; review1 16/16; lifecycle 32/32; review1 hash == carrier/R9.",
+ "test": "W03 review3 9/9 (R1..R9 цепочки); review1 16/16; lifecycle 32/32; test_accept 29/29; test_w18 14/14.",
+ "stopping_rule": "PASS: R9/carrier запечатаны, review3 9/9, suites 16/16 и 32/32; registry E-0178/E-0179 closed; CI success. Стоп при расхождении hash/печати или падении review3.",
+ "predecessor": "E-0177 W03-REVIEW3-SUCCESSOR-BASELINE-R8; E-0178 carrier; E-0175 S13-ACTIVATE-READ-R1; D-54",
+ "refs_search": [
+  "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R8.json",
+  "lab/prereg/W03-LIFECYCLE-R1-INSTRUMENT-BASELINE.json",
+  "tests/test_w03_lifecycle_review3.py"
+ ],
+ "authorized_successor": {
+  "prereg": "lab/prereg/W03-LIFECYCLE-R1-INSTRUMENT-BASELINE.json",
+  "baseline_commit": "beb58beef60d4977cba725422f94906c07f46ec0",
+  "path": "tests/test_w03_lifecycle_review1.py",
+  "sha256": "215b2d35a22278016cecea6a50066c98c6f04653853deac73b27a7c5c83fab1b",
+  "representation": "LF checkout (tests/*.py)"
+ },
+ "baseline_sha256": {
+  "tests/test_w03_lifecycle_review1.py": "215b2d35a22278016cecea6a50066c98c6f04653853deac73b27a7c5c83fab1b",
+  "lab/prereg/W03-LIFECYCLE-R1-INSTRUMENT-BASELINE.json": "c30f3d90b17cd8eb5cd5a8c2727a081d866cb953d0d0e77b9a881d4689bb39e9",
+  "lab/prereg/W03-LIFECYCLE-R1-INSTRUMENT-BASELINE.json.sha256": "a116efee3d1f05d5449a15cbf8fe43ac85efece93781b66eb2a876ca0d8d0162"
+ },
+ "baseline_red": "W03 review1 до правки: 14/16 (старые ожидания unknown-cost при D-54); W03 Review3 до R9: sealed baseline and authorized successor hashes FAIL на review1.py (2026-12-15).",
+ "known_limits": [
+  "R9 авторизует ровно tests/test_w03_lifecycle_review1.py; loopmod.rs/accept.py остаются за R8; остальные protected files проверяются по исходному baseline.",
+  "D-54 меняет только ожидания (DONE+unknown-cost — PASS с пометкой; без run/end/пустой/шаги/остановлен/blocked — FAIL); приёмка не ослаблена."
+ ],
+ "implementation_scope": "Только R9 (+sidecar), carrier E-0178 (+sidecar), tests/test_w03_lifecycle.py, review1.py, review3.py (R9-блок + override), registry E-0178/E-0179, closure/CLAIMS-числа.",
+ "success_criteria": "W03 review3 9/9; review1 16/16; lifecycle 32/32; R9 baseline_sha256 == файлам; carrier seal ok; старые цепочки целы.",
+ "negative_controls": [
+  "подмена review1/R9/carrier → RED; испорченная печать → RED; изменение review2.py или иного непокрытого protected → RED; скип review1 без carrier hash → RED."
+ ]
+}

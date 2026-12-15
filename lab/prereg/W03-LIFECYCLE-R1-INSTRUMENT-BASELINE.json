@@ -1,0 +1,39 @@
+{
+ "id": "E-0178",
+ "title": "W03-LIFECYCLE-R1-INSTRUMENT-BASELINE: sealed carrier baseline tests/test_w03_lifecycle_review1.py (D-54: unknown-cost при завершённом DONE — PASS с пометкой, НЕ 0)",
+ "date": "2026-12-15",
+ "baseline_commit": "beb58beef60d4977cba725422f94906c07f46ec0",
+ "baseline_head": "beb58beef60d4977cba725422f94906c07f46ec0",
+ "status": "open",
+ "schema": 2,
+ "question": "Как легально обновить ожидания W03-инструмента tests/test_w03_lifecycle_review1.py под D-54 (accept.py: unknown-cost при завершённом DONE — PASS с пометкой, стоимость НЕ 0), не переписывая sealed W03-LIFECYCLE-R1-REVIEW1/2/3?",
+ "hypothesis": "Sealed carrier baseline с точным hash новой версии tests/test_w03_lifecycle_review1.py и W03 successor R9 (E-0179) позволят W03 Review3 9/9: старые protected artifacts проверяются по исходному baseline, review1.py — по новому carrier hash.",
+ "criterion": "PASS только если carrier E-0178 и R9 E-0179 запечатаны; W03 Review3 9/9; test_w03_lifecycle_review1.py 16/16; test_w03_lifecycle.py 32/32; test_w03_lifecycle_review2.py без изменений; подмена/повреждение печати/hash или расширение скипа — RED.",
+ "arms": [
+  "Обновить ожидания W03-инструмента (D-54, run/end+unknown-cost → PASS с пометкой, без run/end → FAIL) через carrier E-0178/R9 — выбираемый путь; альтернатива (не менять проверки и подогнать accept под старые ожидания) отвергнута: противоречит D-54 и ослабила бы приёмку."
+ ],
+ "sensitivity": "Разведка ДО запечатания: test_w03_lifecycle.py 31/32 (FAIL unknown-cost не меняет anchored done на PASS), test_w03_lifecycle_review1.py 14/16 (FAIL short/full unknown-cost marker) — старые ожидания; после D-54-правки ожиданий локально 32/32 и 16/16; test_accept 29/29; review2 без изменений; review3 до R9 9/9 с R8-пинами.",
+ "unit_of_analysis": "один защищённый тест-инструмент = один sha256-пин; один successor = одна запись authorized_successor + baseline_sha256.",
+ "primary_metric": "test_w03_lifecycle_review1.py 16/16; test_w03_lifecycle.py 32/32; W03 Review3 9/9; review1 hash == carrier/R9.",
+ "test": "W03 review1 16/16; W03 lifecycle 32/32; W03 review3 9/9; test_accept 29/29; запечатанные R1..R8/исторические не тронуты.",
+ "stopping_rule": "PASS: carrier E-0178/R9 E-0179 запечатаны, review3 9/9, suites 32/32 и 16/16, registry E-0178/E-0179 closed в fix-коммите. Стоп при расхождении hash/печати или падении review3.",
+ "predecessor": "E-0177 W03-REVIEW3-SUCCESSOR-BASELINE-R8 (carrier E-0176); E-0175 S13-ACTIVATE-READ-R1; D-54",
+ "refs_search": [
+  "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R8.json",
+  "lab/prereg/W03-LIFECYCLE-R1-REVIEW3.json",
+  "tests/test_w03_lifecycle_review1.py"
+ ],
+ "baseline_sha256": {
+  "tests/test_w03_lifecycle_review1.py": "215b2d35a22278016cecea6a50066c98c6f04653853deac73b27a7c5c83fab1b"
+ },
+ "baseline_red": "W03 review1 до D-54: 14/16 (2 FAIL — старые ожидания unknown-cost); W03 lifecycle 31/32 (1 FAIL); CI 49525749599 selftest показал именно эти падения (test_w03_lifecycle.py 31/32, test_w03_lifecycle_review1.py 14/16).",
+ "known_limits": [
+  "Carrier покрывает только tests/test_w03_lifecycle_review1.py; review2.py этот срез не меняет.",
+  "Исторические sealed W03-LIFECYCLE-R1-REVIEW1/2/3 не переписываются; review1.py авторизуется новым carrier hash в R9."
+ ],
+ "implementation_scope": "Только carrier E-0178 + R9 (+sidecar), tests/test_w03_lifecycle.py (case под D-54), tests/test_w03_lifecycle_review1.py (2 case под D-54), tests/test_w03_lifecycle_review3.py (R9-блок + override review1 hash), registry E-0178/E-0179, closure S13 (номера/текст), CLAIMS C-0475/C-0476.",
+ "success_criteria": "W03 review3 9/9; review1 16/16; lifecycle 32/32; R9 baseline_sha256 сходится; старые цепочки целы.",
+ "negative_controls": [
+  "подмена review1/R9/carrier → RED; испорченная печать → RED; изменение review2 или иного protected file → RED; скип review1 без carrier hash → RED."
+ ]
+}

@@ -343,6 +343,25 @@ def _():
         actual = repo_digest.repo_file_digest(ROOT / name)
         assert actual == expected, (name, expected, actual)
 
+    # D-54 (E-0179, carrier E-0178 W03-LIFECYCLE-R1-INSTRUMENT-BASELINE): R9 разрешает
+    # обновление ожиданий тест-инструмента tests/test_w03_lifecycle_review1.py
+    # (unknown-cost при завершённом DONE — PASS с пометкой «НЕ 0»; без run/end — FAIL).
+    # Исторические sealed W03-LIFECYCLE-R1-REVIEW1/2/3 не переписаны; loopmod.rs и
+    # bin/accept.py остаются авторизованы R8; прочие protected files — исходным baseline.
+    successor9_correction_path = ROOT / "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R9.json"
+    successor9_correction = json.loads(successor9_correction_path.read_text(encoding="utf-8"))
+    successor9_path = ROOT / successor9_correction["authorized_successor"]["prereg"]
+    sealed, message = method_seal.verify(successor9_path)
+    assert sealed, message
+    sealed, message = method_seal.verify(successor9_correction_path)
+    assert sealed, message
+    successor9 = json.loads(successor9_path.read_text(encoding="utf-8"))
+    review1_hash = successor9["baseline_sha256"]["tests/test_w03_lifecycle_review1.py"]
+    assert review1_hash == successor9_correction["authorized_successor"]["sha256"]
+    for name, expected in successor9_correction["baseline_sha256"].items():
+        actual = repo_digest.repo_file_digest(ROOT / name)
+        assert actual == expected, (name, expected, actual)
+
     baseline = dict(prereg["baseline_sha256"])
     baseline.update(correction["corrected_baseline_sha256"])
     for name, expected in baseline.items():
@@ -350,6 +369,8 @@ def _():
             expected = loopmod_hash
         if name == "bin/accept.py":
             expected = accept_hash
+        if name == "tests/test_w03_lifecycle_review1.py":
+            expected = review1_hash
         actual = repo_digest.repo_file_digest(ROOT / name)
         assert actual == expected, (name, expected, actual)
 

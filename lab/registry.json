@@ -1835,7 +1835,7 @@
    "prereg": "lab/prereg/S13-ACTIVATE-READ-R1.json",
    "status": "closed",
    "updated": "2026-12-15",
-   "note": "Открыт 2026-12-15 (D-42): S13 решается активацией owner-admitted read-only legacy read/list/search; write/shell в карантине (D-27); обход/старый бинарь запрещены. Baseline f129489 (prereg CELLBRIDGE-R1/E-0174, CI 49503004499 success). Опора: OWNER-RUNBOOK-2026-11-17.md §4, registry_state.py, admission.py (cryptography 46.0.5 в WSL), promoter.py, verify_owner_package.py. Owner-ключ/seed офлайн вне git, не печатать/не коммитить/не логировать; evidence — fingerprint/digests. Границы: K9_proven не выдаётся; L4/«система безопасна» не заявляется; гейты 44/пробы 36 без изменений; registry.jsonl genesis не меняется. | Закрыт 2026-12-15: prereg bb61e114… (CI 49503836674 success); candidate 7f0ebda (CI FAILURE 49511832123 — W03-пины loopmod), фиксы bcbbc7e (CI FAILURE 49512781851 — loopmod-пин test_w18 + Rust-тест; исправлено легальным W03 successor R8 E-0177/carrier E-0176), 4ea1bcd (D-54 accept.py unknown-cost при DONE; D-42/D-49 Rust-тест/текст; test_accept 29/29, W03 9/9, Rust 234/234; /ask PASS 25.1 с; CI-прогон), bff69ac (test_w18 пины loopmod под R8); closure: RED 25 FAIL/rc=1/tb=0, RUNS f06fb4ac…, evidence ddbbfcfe…, owner fingerprint sha256:35a56298…, active [list,read,search], write/seal/netprobe quarantined, hs-core 7742eb5c…; CLAIMS 467; Q-2/HP-4 открыт (task-25); границы: L4/крипто/LLM/QEMU/сеть вне среза.",
+   "note": "Открыт 2026-12-15 (D-42): S13 решается активацией owner-admitted read-only legacy read/list/search; write/shell в карантине (D-27); обход/старый бинарь запрещены. Baseline f129489 (prereg CELLBRIDGE-R1/E-0174, CI 49503004499 success). Опора: OWNER-RUNBOOK-2026-11-17.md §4, registry_state.py, admission.py (cryptography 46.0.5 в WSL), promoter.py, verify_owner_package.py. Owner-ключ/seed офлайн вне git, не печатать/не коммитить/не логировать; evidence — fingerprint/digests. Границы: K9_proven не выдаётся; L4/«система безопасна» не заявляется; гейты 44/пробы 36 без изменений; registry.jsonl genesis не меняется. | Закрыт 2026-12-15: prereg bb61e114… (CI 49503836674 success); candidate 7f0ebda (CI FAILURE 49511832123 — W03-пины loopmod), фиксы bcbbc7e (CI FAILURE 49512781851 — loopmod-пин test_w18 + Rust-тест; исправлено легальным W03 successor R8 E-0177/carrier E-0176), 4ea1bcd (D-54 accept.py unknown-cost при DONE; D-42/D-49 Rust-тест/текст; test_accept 29/29, W03 9/9, Rust 234/234; /ask PASS 25.1 с; CI-прогон), bff69ac (test_w18 пины loopmod под R8); closure: RED 25 FAIL/rc=1/tb=0, RUNS f06fb4ac…, evidence ddbbfcfe…, owner fingerprint sha256:35a56298…, active [list,read,search], write/seal/netprobe quarantined, hs-core 7742eb5c…; CLAIMS 467; Q-2/HP-4 открыт (task-25); границы: L4/крипто/LLM/QEMU/сеть вне среза. | closure-fix beb58be (15.12.2026): admission-приборы под D-42 (activation_rehearsal 32/32, owner_ceremony_dry_run 55/55), манифест lab/journal-typed.jsonl: строка admitted снята (живых находок 14/строк 14), D-54 ожидания W03-инструментов: test_w03_lifecycle 32/32, review1 16/16 через W03 successor R9 (E-0179) от carrier E-0178; W03 Review3 9/9; gates auto в чистом дереве PASS (41/44, N/A 3); CI — см. closure-коммит.",
    "conclusion": "research/outputs/S13-ACTIVATE-READ-R1-CLOSURE.txt"
   },
   {
@@ -1856,6 +1856,26 @@
    "status": "closed",
    "updated": "2026-12-15",
    "note": "W03 successor R8 (E-0177): loopmod.rs + accept.py; carrier E-0176",
+   "conclusion": "research/outputs/S13-ACTIVATE-READ-R1-CLOSURE.txt"
+  },
+  {
+   "id": "E-0178",
+   "title": "W03-LIFECYCLE-R1-INSTRUMENT-BASELINE: sealed carrier baseline tests/test_w03_lifecycle_review1.py (D-54: unknown-cost при завершённом DONE — PASS с пометкой, НЕ 0)",
+   "hypothesis": "Sealed carrier baseline с точным hash новой версии tests/test_w03_lifecycle_review1.py и W03 successor R9 (E-0179) позволят W03 Review3 9/9: старые protected artifacts проверяются по исходному baseline, review1.py — по новому carrier hash.",
+   "prereg": "lab/prereg/W03-LIFECYCLE-R1-INSTRUMENT-BASELINE.json",
+   "status": "closed",
+   "updated": "2026-12-15",
+   "note": "carrier baseline E-0178: tests/test_w03_lifecycle_review1.py 215b2d35… (D-54 ожидания unknown-cost)",
+   "conclusion": "research/outputs/S13-ACTIVATE-READ-R1-CLOSURE.txt"
+  },
+  {
+   "id": "E-0179",
+   "title": "W03-REVIEW3-SUCCESSOR-BASELINE-R9: sealed successor для разрешённого изменения tests/test_w03_lifecycle_review1.py (D-54: тест-ожидания unknown-cost)",
+   "hypothesis": "R9 по образцу R5/R7/R8 сохранит 9/9 controls: все прежние protected artifacts проверяются по исходному baseline, loopmod.rs/accept.py — по R8, tests/test_w03_lifecycle_review1.py — по sealed carrier hash E-0178 (R9 baseline_sha256).",
+   "prereg": "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R9.json",
+   "status": "closed",
+   "updated": "2026-12-15",
+   "note": "W03 successor R9 (E-0179): tests/test_w03_lifecycle_review1.py; carrier E-0178",
    "conclusion": "research/outputs/S13-ACTIVATE-READ-R1-CLOSURE.txt"
   }
  ]

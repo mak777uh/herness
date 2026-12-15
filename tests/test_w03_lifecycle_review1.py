@@ -87,24 +87,31 @@ def _():
     )
 
 
-@case("review1 short unknown-cost marker")
+@case("review1 short unknown-cost marker (D-54: DONE+unknown-cost PASS с пометкой)")
 def _():
     events = list(OK_RUN)
     events.insert(-1, "step/error не сообщил расход")
     ok, rows = run(CRITERIA, events)
-    assert not ok, rows
-    assert any("unknown-cost" in detail for _, passed, detail in rows if not passed), rows
+    # D-54: завершение и учёт стоимости разделены; unknown-cost при завершённом
+    # DONE — PASS с явной пометкой «стоимость неизвестна (НЕ 0)», не провал задачи.
+    assert ok, rows
+    status = [(name, passed, detail) for name, passed, detail in rows if name == "статус = done"]
+    assert status and status[0][1], rows
+    assert "unknown-cost" in status[0][2] and "НЕ 0" in status[0][2], rows
+    # Сам честный статус unknown-cost остаётся доступным для require_status.
     assert accept.check({"task": "x", "require_status": "unknown-cost"},
                         accept.parse_journal(journal_bytes(events))[0])[0]
 
 
-@case("review1 full unknown-cost marker")
+@case("review1 full unknown-cost marker (D-54: DONE+unknown-cost PASS с пометкой)")
 def _():
     events = list(OK_RUN)
     events.insert(-1, "step/error провайдер не сообщил расход: бюджет проверить нельзя")
     ok, rows = run(CRITERIA, events)
-    assert not ok, rows
-    assert any("unknown-cost" in detail for _, passed, detail in rows if not passed), rows
+    assert ok, rows
+    status = [(name, passed, detail) for name, passed, detail in rows if name == "статус = done"]
+    assert status and status[0][1], rows
+    assert "unknown-cost" in status[0][2] and "НЕ 0" in status[0][2], rows
 
 
 @case("review1 step before result is invalid")

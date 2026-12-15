@@ -3,7 +3,7 @@
 Дата: 15.12.2026. Владелец (D-42) решил S13 активацией owner-admitted read-only
 legacy read/list/search; write/shell и прочие LEGACY остаются в карантине (D-27).
 Срез: лаб-prereg E-0175 (schema 2, печать bb61e114d3d103a1977dc8799911fcfc971e56e1b99d621a0652c25026db3341), baseline f129489;
-candidate 7f0ebda, фиксы bcbbc7e, 4ea1bcd, bff69ac; CI зелёный (см. §Seal).
+candidate 7f0ebda, фиксы bcbbc7e, 4ea1bcd, bff69ac, beb58be (D-42 admission-приборы, манифест типизации журнала, D-54 ожидания W03-инструментов); CI — см. §Seal.
 
 Что сделано:
 
@@ -29,7 +29,7 @@ candidate 7f0ebda, фиксы bcbbc7e, 4ea1bcd, bff69ac; CI зелёный (см
    от carrier E-0176 lab/prereg/S13-ACTIVATE-READ-R1-BASELINE.json (seal 82f6af0c…);
    tests/test_w03_lifecycle_review3.py: R7-скип расширен только на loopmod.rs и
    accept.py, добавлен R8-блок; прежние sealed E-0070..E-0157 не переписаны;
-   W03 Review3 9/9; Rust lib tests 234/234; test_w18_clean_clone 14/14 (пины
+   W03 Review3 9/9; test_w03_lifecycle.py 32/32 и test_w03_lifecycle_review1.py 16/16 (D-54-ожидания: unknown-cost при завершённом DONE — PASS с пометкой «НЕ 0», без run/end — FAIL; review1.py pinned → W03 successor R9 E-0179 от carrier E-0178, как R8; test_w03_lifecycle_review2.py не менялся); Rust lib tests 234/234; test_w18_clean_clone 14/14 (пины
    loopmod checkout/blob обновлены под R8: 266035/4854/bf8e5d6f…; blob 261181/016de697…).
 5. D-54 (решение лида; неизвестная стоимость — статус стоимости, не провал задачи):
    bin/accept.py completion_done (run/end непустой, не «шаги кончились»/«остановлен»);
@@ -110,6 +110,6 @@ candidate 7f0ebda, фиксы bcbbc7e, 4ea1bcd, bff69ac; CI зелёный (см
 
 closed 2026-12-15; sidecar .sha256 рядом; паспорт верификации claim C-0475
 experiment E-0175; coverage 467/467; verify_claims --fast 0 провалов; seals
-verify-all 0 проблем; prereg 166 (E-0175 + E-0176 carrier + E-0177 R8);
-манифест 151+4; registry experiments 177; блок README 467/0.47/92/«35 из 35»/
+verify-all 0 проблем; prereg 168 (E-0175 + E-0176 carrier + E-0177 R8 + E-0178 carrier review1 + E-0179 R9);
+манифест 151+4; registry experiments 179; блок README 467/0.47/92/«35 из 35»/
 «3 из 8».

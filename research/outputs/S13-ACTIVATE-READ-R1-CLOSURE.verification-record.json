@@ -3,8 +3,8 @@
  "artifact": "research/outputs/S13-ACTIVATE-READ-R1-CLOSURE.txt",
  "claim": "C-0475",
  "experiment": "E-0175",
- "commit": "bff69acd398ee3bd02a7d175cc941192896c42a9",
- "generated_at": "2026-12-15T10:25:42Z",
+ "commit": "beb58beef60d4977cba725422f94906c07f46ec0",
+ "generated_at": "2026-12-15T11:17:27Z",
  "interpreter": {
   "implementation": "CPython",
   "version": "3.14.4",
@@ -15,11 +15,11 @@
  },
  "controls": {
   "claims_total": 467,
-  "prereg_total": 166,
-  "seals_total": 166,
+  "prereg_total": 168,
+  "seals_total": 168,
   "manifest_python": 151,
   "manifest_rust": 4,
-  "experiments_registered": 177
+  "experiments_registered": 179
  },
- "record_sha256": "sha256:956022ca869ae6b5e9ea57c07551fdcb65314654bfb73aab61a451b4809135d6"
+ "record_sha256": "sha256:7f968c694477870dc0efa82081b5791c4090fbb031398565ce9b1ed65c6ae7da"
 }
