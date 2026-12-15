@@ -1,0 +1,15 @@
+T37.1 (herness E-037 = TASK37-SPEED-R1 = lab E-009/E-008; D-59/task-37) RUNS
+HEAD: 6a2db8e8cf73d618b413f29e45d1e03ed9938a85 (baseline 4f3fc1b, CI 49536513222 success)
+Дата: 2026-12-15
+
+- Rust lib: 245/245 (добавлены chat_t37_tests: chat-done, chat-invalid/chat-tool-call, unknown-cost).
+- tests/test_accept.py: 36/36 (7 новых T37.1 кейсов: chat-done PASS; tool/call FAIL; chat-invalid FAIL; пустой FAIL; unknown-cost+chat-done PASS D-54; tool/call+unknown-cost FAIL; обычный критерий без chat не получает chat-done).
+- tests/test_journal_usage.py: 11/11 (добавлена проверка is_simple_chat: приветствие — чат; файлы/пути/инструменты — нет).
+- W03 review3: 9/9 (R11 E-0183 от carrier E-0182; R8/R10 controls сохранены; исторические sealed не переписаны).
+- W03 review1: 16/16; W03 lifecycle: 32/32.
+- W18 clean clone: 14/14 (loopmod checkout 276138/5022/3bff786d…; blob 271116/203d8c76…).
+- RED: research/outputs/T37.1-chat-RED.txt sealed 3c4a4e601f121ef9… — git archive 4f3fc1b + обновлённые tests/test_accept.py и tests/test_journal_usage.py: test_accept rc=1 (нет chat-критерия/chat-done), test_journal_usage rc=1 (нет is_simple_chat); базовые проверки/старые критерии не сломаны.
+- build_room --build rc=0, --check rc=0 «образ совпадает с манифестом» (после T37.1 дерево=образ; root снова соответствует).
+- callgraph-report регенерирован: файлов 15, функций 290, авторизовано 214, рёбер 559, PASS; нарушений 0.
+- /ask не запускался; smoke/UI-smoke — только после T37.3/потока и согласования (D-55/D-63), 1 вызов max.
+- Границы T37.1: короткий путь = простой чат (приветствие/социальная реплика/identity без файловых/инструментных маркеров), ровно 1 LLM-вызов без инструментов; тёплая комната/стриминг/stream.jsonl — T37.2/T37.3; usage-событие чата step 0 canonical metrics (без wall_ms в ответе; wall_ms в журнале); chat-режим не ослабляет обычные критерии (chat=true обязателен); S13/стены/owner-gated не тронуты, write/shell не включены; ключи не печатались.
