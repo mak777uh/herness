@@ -1,0 +1,36 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "pwsh test.ps1 (herness-ui-rs: 105 tests)",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "cargo build --release (herness-ui-rs)",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/docs/UI-MODULES.md",
+      "sha256": "1a8a86e64dea3402da742cf16ad38cd5096677140f1a2a4faaa92c643fc0a7b7"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-ui-rs/src/ui_modules.rs",
+      "sha256": "955187800cf50b6c7547c73f6ebb7a14db2e58c2d865748c572cba1039f07ed9"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-ui-rs/src/app.rs",
+      "sha256": "1926eb6a2e80cb7c86e54a30cba4892b95d79d2706f672e5203b38d221bcfe41"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-ui-rs/src/lib.rs",
+      "sha256": "f92c6b998081f4f2dcb740658d7ab8befe9787da0aadd193affc12e4b61d769b"
+    }
+  ],
+  "limitations": "T-109: только декларативные prompt-кнопки (манифест herness.ui-module.v1), панель «Модули» + hot-reload опросом data/ui-modules; действия только вставляют prompt в композер, отправляет владелец. Нет WASM/кода/слотов иной формы, нет криптографической owner-auth/гранта ui.edit, нет подписи/диджеста и доступа к UI-рендереру кода; это не полный task-42 и не self-modification харнесса. Модули — данные, их может положить любой с доступом к файловой системе (write/shell пока выключены); ошибки манифестов видны, но не удаляются. Активные root/история/intake не менялись; UI-релиз не публиковался."
+}
