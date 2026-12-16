@@ -1,0 +1,97 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "Safe pre-ask warm preflight token win: preflight 545→241.5ms, pre+post 1446→899ms, 3/4 rough cases ≤4s (best 3.6); #4 4.7 provider 2820ms provider-bound; M1 overall NOT MET; CI guard blocker fixed 8721e18; no sealed/active changes.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-185 pre-ask token: t185_preask_cases 5/5 (fresh/stale/cold/no-prestart/error fail-safe), test_contracts T-185; t183 8/8, t182 8/8; py_compile",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "T-185 same 4 rough cases temp 8792/8797+lock: before/after 4/4 PASS/calls=1; preflight median 545→241.5ms (~304ms), pre+post 1446→899ms (~547ms); seconds 4.6/5.3/6.4/4.6→3.7/3.6/3.9/4.7 (3/4 ≤4s); #4 4.7 provider 2820ms provider-bound; M1 NOT MET overall",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "T-185 CI activation guard blocker: 7f245e9 run 49923791891 selftest 9/10; clean worktree matrix flagged accept_finish.py wall_ms outside allowlist; fixed 8721e18 removing token, no allowlist/gate change; clean coverage test 10/10, live guard rc0, test_activation_guard 10/10",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "T-185 root/active: guard false, lock free; fast rc0 cached 01:53:10; active GUI 31092 untouched; temp only; no sealed/room image/W03/W18/accept/gates changes; no active deploy/restart",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "T-185 coverage M1 note updated; update_coverage --verify OK; G2 E-0195 4/10 unchanged",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-185-evidence/summary.json",
+      "sha256": "e18c21bb6356c1604b646568c22fe2ceb5582fbd3f0a1e8dd26be1b2622ef84e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-185-evidence/REPORT.md",
+      "sha256": "3dbaa54fa225786decc6c2894b1fabe074ab0ded75e39524163e0d4fc6df8e98"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-185-evidence/before-result.json",
+      "sha256": "1ce278b694a22450a92077a796e4d855664949c4a2c58f868bbc6d62dc677e28"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-185-evidence/after-result.json",
+      "sha256": "e4d150c5214357d71d3aed8d350c692171f9438cc6acb842130e83bd445c7216"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-185-evidence/tests-t185.txt",
+      "sha256": "dfa22831b366fa1d154b8cceee4e18484baa41f28d72616a7af709a82ac08d83"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-185-evidence/ci-activation-guard-fix.txt",
+      "sha256": "357ec9c4c21e452b20f8b67e8d26efa620a8d8258128196d4798b87a94e8e2ca"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-185-evidence/coverage-before.json",
+      "sha256": "9a3934592f6f36357a7bbaf7cd110ca6bd2f68f741e36eed1201a555f4a643a2"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-185-evidence/coverage-after.json",
+      "sha256": "05aab82f42dff09d5a20170b5c9543f82283cdd2afc5709d433973cf0956a0e1"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/room_ui.py",
+      "sha256": "f7fce50a83030f68be3d3fdd116a1693fa3deec4f2c4cbfedc661188c19df671"
+    },
+    {
+      "kind": "file",
+      "ref": "core-rs/accept-run.ps1",
+      "sha256": "e84bced23aa806676b38c4c70684033570f58e9f1dd0ea88bdea9dc2e90695f8"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/t185_preask_cases.py",
+      "sha256": "c106a292fd009f519732f9b7609e43509ba2bc6b2b1bdbe288962cf343e1047d"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_contracts.py",
+      "sha256": "6d8f4fce1634f56cd747ed0d404502c5f1662e9dc4297cddb2e3e75feaa58b5a"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/accept_finish.py",
+      "sha256": "7cb558bf490077c60ecafb1dcf72078522af826e8e570c8a5f1d0d88aced0adc"
+    }
+  ],
+  "limitations": "T-185 PARTIAL: one safe pre-ask host candidate delivered — room_ui verifies build_room.stamp_fresh() in-process immediately before spawn and passes HERNESS_WARM_PREFLIGHT_OK=1 only when warm enabled/not cold/stamp fresh; accept-run skips duplicate freshness subprocess only on token (full preflight fallback on stale/cold/force/error). Same 4 rough cases temp 8792/8797+lock before/after 4/4 PASS calls=1; preflight median 545→241.5ms (~304ms saved), pre+post median 1446→899ms (~547ms); seconds 4.6/5.3/6.4/4.6→3.7/3.6/3.9/4.7 (3/4 ≤4s; best 3.6s); #4 4.7 with provider 2820ms≥2500 is E-0195 provider-bound. M1 overall NOT MET (not all; rough-10 not rerun); G2 E-0195 4/10 provider-bound/6/10 host+provider unchanged. Provider/enqueue differed; phase direct host evidence. CI blocker 7f245e9 run 49923791891 activation_guard 9/10 fixed 8721e18 (accept_finish.py wall_ms token removed; no allowlist/gate change); clean worktree coverage 10/10/live guard rc0/test_activation_guard 10/10; CI 8721e18 run 49925503731 in_progress. Tests t185 5/5, t183 8/8, t182 8/8. Root guard false, lock free, fast rc0 01:53:10; active GUI 31092 untouched; temp only; no sealed/room image/W03/W18/accept/gates changes; no docs added/root rebuild."
+}

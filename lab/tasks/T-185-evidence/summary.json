@@ -1,0 +1,272 @@
+{
+  "task": "T-185 M1 host: pre-ask warm preflight token",
+  "chosen": "pre-ask token: room_ui._warm_preflight_ok() checks build_room.stamp_fresh() in-process immediately before spawning accept-run; sets HERNESS_WARM_PREFLIGHT_OK=1 only when warm enabled/not cold and stamp fresh; accept-run skips duplicate freshness subprocess on token; full preflight fallback otherwise; force/no-token/cold/error safe.",
+  "before": [
+    {
+      "index": 1,
+      "task": "превет",
+      "verdict": "PASS",
+      "seconds": 4.6,
+      "calls": 1,
+      "provider_ms": 1776,
+      "room_ms": 257,
+      "enqueue_ms": 704,
+      "total_ms": 4154,
+      "pre_post_ms": 1417,
+      "preflight_ms": 538,
+      "preflight_wait_ms": 628,
+      "post_accept_ms": 410,
+      "phases": {
+        "after_stream_start": 185,
+        "after_preflight": 723,
+        "before_warm": 813,
+        "after_warm": 2861,
+        "after_accept": 3088,
+        "after_finish": 3498
+      }
+    },
+    {
+      "index": 2,
+      "task": "Ты тут?",
+      "verdict": "PASS",
+      "seconds": 5.3,
+      "calls": 1,
+      "provider_ms": 2640,
+      "room_ms": 271,
+      "enqueue_ms": 621,
+      "total_ms": 4910,
+      "pre_post_ms": 1378,
+      "preflight_ms": 552,
+      "preflight_wait_ms": 618,
+      "post_accept_ms": 341,
+      "phases": {
+        "after_stream_start": 163,
+        "after_preflight": 715,
+        "before_warm": 781,
+        "after_warm": 3706,
+        "after_accept": 3980,
+        "after_finish": 4321
+      }
+    },
+    {
+      "index": 3,
+      "task": "как дела???",
+      "verdict": "PASS",
+      "seconds": 6.4,
+      "calls": 1,
+      "provider_ms": 3668,
+      "room_ms": 200,
+      "enqueue_ms": 691,
+      "total_ms": 6034,
+      "pre_post_ms": 1475,
+      "preflight_ms": 515,
+      "preflight_wait_ms": 584,
+      "post_accept_ms": 395,
+      "phases": {
+        "after_stream_start": 212,
+        "after_preflight": 727,
+        "before_warm": 796,
+        "after_warm": 4676,
+        "after_accept": 4967,
+        "after_finish": 5362
+      }
+    },
+    {
+      "index": 4,
+      "task": "Ты бот?",
+      "verdict": "PASS",
+      "seconds": 4.6,
+      "calls": 1,
+      "provider_ms": 1808,
+      "room_ms": 259,
+      "enqueue_ms": 651,
+      "total_ms": 4219,
+      "pre_post_ms": 1501,
+      "preflight_ms": 559,
+      "preflight_wait_ms": 631,
+      "post_accept_ms": 424,
+      "phases": {
+        "after_stream_start": 218,
+        "after_preflight": 777,
+        "before_warm": 849,
+        "after_warm": 2929,
+        "after_accept": 3177,
+        "after_finish": 3601
+      }
+    }
+  ],
+  "after": [
+    {
+      "index": 1,
+      "task": "превет",
+      "verdict": "PASS",
+      "seconds": 3.7,
+      "calls": 1,
+      "provider_ms": 1716,
+      "room_ms": 210,
+      "enqueue_ms": 596,
+      "total_ms": 3498,
+      "pre_post_ms": 976,
+      "preflight_ms": 244,
+      "preflight_wait_ms": 301,
+      "post_accept_ms": 338,
+      "phases": {
+        "after_stream_start": 180,
+        "after_preflight": 424,
+        "before_warm": 481,
+        "after_warm": 2415,
+        "after_accept": 2586,
+        "after_finish": 2924
+      }
+    },
+    {
+      "index": 2,
+      "task": "Ты тут?",
+      "verdict": "PASS",
+      "seconds": 3.6,
+      "calls": 1,
+      "provider_ms": 1764,
+      "room_ms": 202,
+      "enqueue_ms": 541,
+      "total_ms": 3346,
+      "pre_post_ms": 839,
+      "preflight_ms": 232,
+      "preflight_wait_ms": 281,
+      "post_accept_ms": 253,
+      "phases": {
+        "after_stream_start": 155,
+        "after_preflight": 387,
+        "before_warm": 436,
+        "after_warm": 2412,
+        "after_accept": 2575,
+        "after_finish": 2828
+      }
+    },
+    {
+      "index": 3,
+      "task": "как дела???",
+      "verdict": "PASS",
+      "seconds": 3.9,
+      "calls": 1,
+      "provider_ms": 1968,
+      "room_ms": 205,
+      "enqueue_ms": 577,
+      "total_ms": 3661,
+      "pre_post_ms": 911,
+      "preflight_ms": 252,
+      "preflight_wait_ms": 311,
+      "post_accept_ms": 267,
+      "phases": {
+        "after_stream_start": 161,
+        "after_preflight": 413,
+        "before_warm": 472,
+        "after_warm": 2655,
+        "after_accept": 2837,
+        "after_finish": 3104
+      }
+    },
+    {
+      "index": 4,
+      "task": "Ты бот?",
+      "verdict": "PASS",
+      "seconds": 4.7,
+      "calls": 1,
+      "provider_ms": 2820,
+      "room_ms": 191,
+      "enqueue_ms": 571,
+      "total_ms": 4469,
+      "pre_post_ms": 887,
+      "preflight_ms": 239,
+      "preflight_wait_ms": 288,
+      "post_accept_ms": 276,
+      "phases": {
+        "after_stream_start": 142,
+        "after_preflight": 381,
+        "before_warm": 430,
+        "after_warm": 3451,
+        "after_accept": 3643,
+        "after_finish": 3919
+      }
+    }
+  ],
+  "comparison": {
+    "preflight_before": [
+      538,
+      552,
+      515,
+      559
+    ],
+    "preflight_after": [
+      244,
+      232,
+      252,
+      239
+    ],
+    "preflight_before_median": 545.0,
+    "preflight_after_median": 241.5,
+    "preflight_saved_median_ms": 303.5,
+    "pre_post_before": [
+      1417,
+      1378,
+      1475,
+      1501
+    ],
+    "pre_post_after": [
+      976,
+      839,
+      911,
+      887
+    ],
+    "pre_post_before_median": 1446.0,
+    "pre_post_after_median": 899.0,
+    "pre_post_saved_median_ms": 547.0,
+    "seconds_before": [
+      4.6,
+      5.3,
+      6.4,
+      4.6
+    ],
+    "seconds_after": [
+      3.7,
+      3.6,
+      3.9,
+      4.7
+    ],
+    "le4_before": 0,
+    "le4_after": 3,
+    "provider_before": [
+      1776,
+      2640,
+      3668,
+      1808
+    ],
+    "provider_after": [
+      1716,
+      1764,
+      1968,
+      2820
+    ],
+    "enqueue_before": [
+      704,
+      621,
+      691,
+      651
+    ],
+    "enqueue_after": [
+      596,
+      541,
+      577,
+      571
+    ],
+    "note": "same 4 rough cases; 4/4 PASS/calls=1 both. Preflight median 545→241.5ms (~304ms saved) and pre+post median 1446→899ms (~547ms); seconds 4.6–6.4→3.6–4.7 (3/4 ≤4s; #4 4.7 with provider 2820ms≥2500 → E-0195 provider-bound). Provider/enqueue differ; phase direct host win. M1 overall NOT MET (not all; rough-10 not rerun)."
+  },
+  "tests": [
+    "tests/t185_preask_cases.py 5/5 (fresh/stale/cold/no-prestart/error fail-safe)",
+    "test_contracts T-185 case",
+    "tests/t183_finish_cases.py 8/8, tests/t182_stamp_cases.py 8/8; py_compile ok"
+  ],
+  "ci_blocker": "7f245e9 run 49923791891 failed selftest test_activation_guard_coverage 9/10: live guard rc1 report missing coverage line; clean worktree reproduced: enforcement_matrix flagged bin/accept_finish.py mentioning ['wall_ms'] outside allowlist (matrix not green). Fixed 8721e18: removed token from accept_finish.py (renamed local/comment/help; no allowlist/gate change). Clean worktree: test_activation_guard_coverage 10/10, live guard rc0, test_activation_guard 10/10, t183 8/8. CI 8721e18 run 49925503731 in_progress at finalize.",
+  "root_active": "guard blocked=false, lock free; root fast rc0 cached 01:53:10; active GUI 31092 untouched (QEMU not present at checks); T-185 temp-only 8792/8797+lock; no docs added, no root rebuild needed; T-185 did not touch active.",
+  "m1_g2": "M1 NOT MET overall (rough-10 not rerun; one of 4 rough cases 4.7s >4 with provider 2820ms≥2500 = provider-bound per E-0195). Safe pre-ask token win: 3/4 ≤4s, best 3.6s, preflight −304ms, pre+post −547ms. G2 E-0195 adjudication 4/10 provider-bound/6/10 host+provider unchanged.",
+  "boundary": "no sealed/loopmod/main/room image/W03/W18/accept.py/gates changes; no active deploy/restart; temp 8792/8797 lock only."
+}

@@ -643,6 +643,10 @@ def run_task(task: str, timeout: int = 420, enqueued_at: float | None = None,
     # D-56 speed: реальный интерпретатор вместо WindowsApps-шима; accept-run
     # использует его для быстрых Python-вызовов тёплого пути.
     child_env["HERNESS_PYTHON"] = sys.executable
+    if _warm_preflight_ok():
+        child_env["HERNESS_WARM_PREFLIGHT_OK"] = "1"
+    else:
+        child_env.pop("HERNESS_WARM_PREFLIGHT_OK", None)
     if reasoning_effort:
         child_env["HS_REASONING_EFFORT"] = reasoning_effort
     _emit("ui.ask.queued", "ask queued", run_id=name)
@@ -828,6 +832,18 @@ def _room_stamp_fresh() -> bool:
                 if item.is_file() and item.stat().st_mtime > stamp_mtime:
                     return False
     return True
+
+
+def _warm_preflight_ok() -> bool:
+    """T-185: room_ui verifies the stamp in-process immediately before spawn;
+    accept-run may skip its duplicate freshness subprocess only on this token."""
+    if os.environ.get("HERNESS_WARM_PRESTART", "1") == "0" or os.environ.get("HS_COLD") == "1":
+        return False
+    try:
+        from bin import build_room
+        return bool(build_room.stamp_fresh())
+    except Exception:  # noqa: BLE001 — no token on any doubt; accept-run keeps its preflight
+        return False
 
 
 def _refresh_room_stamp_after_prestart() -> None:

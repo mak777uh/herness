@@ -1,0 +1,7 @@
+T-185 tests 2026-12-17T01:53:38.5012021+03:00
+[ok] stamp check error → no token, fail-safe
+T-185 pre-ask: 5/5 ok
+[ok] no usage → only done; first_feedback omitted
+T-183 finish: 8/8 ok
+[ok] missing input is skipped like prior Get-ChildItem loop (still fresh)
+T-182 stamp: 8/8 ok

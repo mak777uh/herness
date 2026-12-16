@@ -122,7 +122,11 @@ if ((Test-Path $room) -and $Mode -ne "none") {
     # или HERNESS_ROOM_CHECK_FORCE=1 — проверка снова; неуспех штамп снимает.
     $roomStamp = Join-Path $runs "room-check.ok"
     $needRoomCheck = $true
-    if ((Test-Path $roomStamp) -and (-not $env:HERNESS_ROOM_CHECK_FORCE)) {
+    if ((-not $env:HERNESS_ROOM_CHECK_FORCE) -and ($env:HERNESS_WARM_PREFLIGHT_OK -eq "1")) {
+        # T-185: room_ui already ran build_room.stamp_fresh() in-process immediately
+        # before spawning this accept-run and set the token only on success.
+        $needRoomCheck = $false
+    } elseif ((Test-Path $roomStamp) -and (-not $env:HERNESS_ROOM_CHECK_FORCE)) {
         # T-182: fast host-only freshness check (same inputs: acc.img, README, room.json, docs);
         # any error/non-zero keeps the existing WSL preflight below (no weakening).
         & $python (Join-Path $root "bin\build_room.py") --stamp-fresh | Out-Null

@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T22:43:03Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T22:54:15Z`.
 
 ## Сводка
-- всего задач: 136
-- open: 0; active: 0; blocked: 54; done: 82
+- всего задач: 137
+- open: 0; active: 0; blocked: 54; done: 83
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -133,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-185` — PARTIAL · 2026-12-16T22:54:15Z — M1 host next after T-183: enqueue / pre-ask overhead — один безопасный кандидат
 - `T-183` — PARTIAL · 2026-12-16T22:43:03Z — M1 host: next candidate after fast-stamp — accept-run pre/post / enqueue
 - `T-184` — PASS · 2026-12-16T22:41:01Z — Active-window visual smoke: использование owner-approved restart/in-app screenshot (T-181 unblocked path)
 - `T-182` — PARTIAL · 2026-12-16T22:28:00Z — M1 host overhead после T-180: 6/10 host+provider — минимальное безопасное сокращение
@@ -152,7 +153,6 @@
 - `T-168` — PASS · 2026-12-16T20:37:06Z — UI first slice after T-166: typography + keyboard/focus accessibility (no active deploy)
 - `T-167` — PARTIAL · 2026-12-16T20:31:30Z — OPT-021 follow-up: long-task repeated reads after T-164 prompt mitigation
 - `T-166` — PASS · 2026-12-16T20:00:32Z — UI deploy preflight 928b011: full tests, temp screenshots, candidate build; no active deploy
-- `T-165` — PASS · 2026-12-16T19:59:04Z — Root readiness: rebuild/deep after docs+T-163/T-164; resolve rebuild guard without deleting pending intake
 
 ## Stuck-guard
 
