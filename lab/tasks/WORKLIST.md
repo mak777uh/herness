@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T00:34:09Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T00:41:23Z`.
 
 ## Сводка
-- всего задач: 65
-- open: 0; active: 0; blocked: 53; done: 12
+- всего задач: 66
+- open: 0; active: 0; blocked: 53; done: 13
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -131,6 +131,7 @@
 
 ## Закрытые (последние)
 
+- `T-113` — PARTIAL · 2026-12-16T00:41:23Z — D-56/speed: build_room --check пишет room-check.ok; первый ask после проверки не платит ~0.73с WSL-loop
 - `T-112` — PARTIAL · 2026-12-16T00:34:09Z — D-56/speed: тёплый путь — реальный python вместо WindowsApps-шима (HERNESS_PYTHON), build_room/extract_journal остаются через runtime-шим
 - `T-111` — PASS · 2026-12-16T00:25:41Z — D-92/task-42 slice: owner-gated включение UI-модулей (по умолчанию выкл; enable/disable + аудит)
 - `T-110` — PASS · 2026-12-16T00:18:50Z — D-92/task-42 slice: аудит действий UI-модулей (append-only JSONL, без prompt/секретов)

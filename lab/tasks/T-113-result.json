@@ -1,0 +1,27 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "Успешный build_room --check теперь пишет runs/accept/room-check.ok, и deep-check активного root создал штамп; accept-run может пропустить повторный WSL loop-mount первого ask. Но E2E M1 pre/post не показал устойчивого выигрыша (4.4/4.2/5.3 против 4.3/6.0/5.1; провайдер 1.58/1.79/2.62с доминирует); цель ≤4с не достигнута, PASS за скорость не заявляется.",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "herness-cli --root C:\\111\\herness --check --deep (rc=0, room-check.ok создан)",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "e2e-headless -Suite chat (M1 varied, stamp 20261216-034019)",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/bin/build_room.py",
+      "sha256": "d5f28aa955f1eb5256d0e0cd194cf0ca5a9cd366aec03495dce67d9b95227628"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-lab/results/E2E-PERIODIC/20261216-034019/result.json",
+      "sha256": "169c68d135a996e16965e6eac6b23695282ee0cf754bea1bd7e5460ee949a3c7"
+    }
+  ],
+  "limitations": "T-113: оптимизация только первого ask после проверки; эффект не доказан на n=3 из-за дисперсии провайдера. Штамп пишется только при успешном check; неуспех штамп не пишет; новые входы новее штампа снова включают preflight. Активный root image не менялся; root deep ok; локальный test_journal_usage 18/21 (3 Rust-подтеста через WSL/cargo), CI-гейты зелёные."
+}

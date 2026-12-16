@@ -16,6 +16,7 @@ import hashlib
 import json
 import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -164,6 +165,15 @@ def check(manifest: dict) -> int:
             print("  -", problem)
         return 1
     print("образ совпадает с манифестом по составу и содержимому")
+    # D-56 speed: успешная проверка — это и есть условие для accept-run пропустить
+    # повторный WSL loop-mount (~0.7с) на первом ask. Штамп не влияет на проверку
+    # содержимого: любой новый вход новее штампа снова включает preflight.
+    try:
+        stamp = ROOT / "runs" / "accept" / "room-check.ok"
+        stamp.parent.mkdir(parents=True, exist_ok=True)
+        stamp.write_text(datetime.now(timezone.utc).isoformat(), encoding="ascii")
+    except OSError:
+        pass
     return 0
 
 

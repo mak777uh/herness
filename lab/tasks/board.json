@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T00:34:09Z",
+  "updated_at": "2026-12-16T00:41:23Z",
   "tasks": [
     {
       "id": "T-101",
@@ -1975,6 +1975,51 @@
       ],
       "limitations": "T-112: оптимизация затрагивает только тёплый путь; холодный build_room/extract_journal не менялись. E2E M1 3 задачи/1 вызов каждая, n=3, высокая дисперсия провайдера; статистически значимого ускорения нет. Локальный tests/test_journal_usage.py: 18/21 (3 Rust-подтеста через WSL/cargo не прошли; CI-гейты проверяют Rust отдельно); test_contracts 47/47. Активные root/GUI/история не тронуты; root image не менялся.",
       "reason": "Микро-оптимизация тёплого пути реализована (реальный HERNESS_PYTHON вместо WindowsApps-шима для logs/stream/warm/accept/user_message/telemetry; build_room/extract_journal остаются на runtime-шиме), но E2E M1 pre/post не показал устойчивого выигрыша: 4.3/6.0/5.1с против 4.5/4.7/5.8с; провайдер 1.65/3.28/2.48с доминирует; цель ≤4с не достигнута. Поэтому PASS за скорость не заявляется.",
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-113",
+      "title": "D-56/speed: build_room --check пишет room-check.ok; первый ask после проверки не платит ~0.73с WSL-loop",
+      "kind": "fix",
+      "goal": "D-56 speed / M1 warm first ask",
+      "acceptance": "успешный build_room --check/--build (check) ставит runs/accept/room-check.ok с текущим временем; accept-run пропускает повторный build_room check для первого ask; неуспешный check штамп не пишет/снимает; E2E M1 pre/post (те же 3 задачи); отчёт/coverage; тест",
+      "status": "done",
+      "owner": "lead",
+      "impact": 4,
+      "cost": "S",
+      "tie": -52,
+      "created_at": "2026-12-16T00:40:03Z",
+      "claimed_at": "2026-12-16T00:40:03Z",
+      "finished_at": "2026-12-16T00:41:23Z",
+      "prereg": null,
+      "verdict": "PARTIAL",
+      "evidence": [
+        {
+          "kind": "command",
+          "ref": "herness-cli --root C:\\111\\herness --check --deep (rc=0, room-check.ok создан)",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "e2e-headless -Suite chat (M1 varied, stamp 20261216-034019)",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/bin/build_room.py",
+          "sha256": "d5f28aa955f1eb5256d0e0cd194cf0ca5a9cd366aec03495dce67d9b95227628"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/results/E2E-PERIODIC/20261216-034019/result.json",
+          "sha256": "169c68d135a996e16965e6eac6b23695282ee0cf754bea1bd7e5460ee949a3c7"
+        }
+      ],
+      "limitations": "T-113: оптимизация только первого ask после проверки; эффект не доказан на n=3 из-за дисперсии провайдера. Штамп пишется только при успешном check; неуспех штамп не пишет; новые входы новее штампа снова включают preflight. Активный root image не менялся; root deep ok; локальный test_journal_usage 18/21 (3 Rust-подтеста через WSL/cargo), CI-гейты зелёные.",
+      "reason": "Успешный build_room --check теперь пишет runs/accept/room-check.ok, и deep-check активного root создал штамп; accept-run может пропустить повторный WSL loop-mount первого ask. Но E2E M1 pre/post не показал устойчивого выигрыша (4.4/4.2/5.3 против 4.3/6.0/5.1; провайдер 1.58/1.79/2.62с доминирует); цель ≤4с не достигнута, PASS за скорость не заявляется.",
       "question": null,
       "controls": null,
       "trace_id": null,
