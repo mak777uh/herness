@@ -247,6 +247,16 @@ def rescue_safe_mode(
     return None
 
 
+def rescue_safe_mode_off(ui_home: str | Path | None, passphrase: str) -> None:
+    """Снять safe-mode можно только после owner-auth; флаг не меняется при отказе."""
+    if not verify_owner_auth(ui_home, passphrase):
+        raise RescueError(
+            "safe-mode --off: owner-auth неверный или не настроен; флаг не изменён",
+            exit_code=2,
+        )
+    rescue_safe_mode(ui_home, False)
+
+
 def restore_ui_state(ui_home: str | Path | None, passphrase: str) -> dict:
     """Owner-gated восстановление UI state из state.json.lkg.
 

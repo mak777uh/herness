@@ -17,7 +17,7 @@ break-glass и rescue-агент ещё не реализованы (task-59). �
 | `export-diagnostics --out FILE` | диагностический JSON в явно указанный файл; root не меняется |
 | `list-lkg` | что лежит в `lkg/`, `LKG/`, `backups/`, `.herness-lkg/` (если есть) |
 | `status`/`list-lkg` | также видят предыдущий образ комнаты (файл `acc.img.lkg` рядом с текущим) |
-| `safe-mode --on [--reason ТЕКСТ]` / `--off` | пишет/снимает `data/safe-mode` в `--ui-home` (флаг для UI; root не меняется) |
+| `safe-mode --on [--reason ТЕКСТ]` / `--off` | пишет/снимает `data/safe-mode` в `--ui-home` (флаг для UI; root не меняется); `--off` требует owner-auth |
 | `owner-auth --setup` / `--verify` / `--status` | PBKDF2-HMAC-SHA256 хеш пароля владельца в `owner-auth.json` (каталог `ui-home`); пароль только через env `HERNESS_OWNER_PASSPHRASE` или getpass; plaintext не хранится |
 | `restore-ui-state` | owner-auth-gated восстановление `state.json` из `state.json.lkg`: текущий state сохраняется в `state.json.pre-restore-*`, пишется `rescue-audit.jsonl`; root/intake/история не меняются |
 
@@ -28,12 +28,13 @@ owner-контракта/LKG/безопасного отката destructive-д�
 
 **Safe-mode** — флаг для UI, не owner-auth и не откат. UI применяет его на старте:
 не грузит/не включает UI-модули, отменяет AUTO_ASK, не запускает continuous,
-авто-разбор доски и авто-раунд цели; показывает баннер. Снять флаг и перезапустить UI.
+авто-разбор доски и авто-раунд цели; показывает баннер. Включить может владелец без
+пароля (это безопасное действие); снять — только с owner-auth; затем перезапустить UI.
 
 **Owner-auth** — подтверждение владельца: PBKDF2-хеш в `ui-home` (вне root), пароль
 не хранится и не принимается аргументом; status не показывает hash/salt. Подключён
-к `restore-ui-state` (восстановление UI state из LKG). Не аппаратная/биометрическая
-авторизация; rollback/restore-lkg образа и отключение safe-mode им пока не закрыты.
+к `restore-ui-state` и `safe-mode --off`. Не аппаратная/биометрическая авторизация;
+rollback/restore-lkg образа им пока не закрыты.
 
 ## Проверка
 
@@ -43,6 +44,7 @@ python bin/rescue.py status --root C:\111\herness --ui-home C:\Users\Admin\AppDa
 python bin/rescue.py logs --tail 40
 python bin/rescue.py export-diagnostics --out C:\111\herness-lab\rescue-diag.json
 python bin/rescue.py safe-mode --on --ui-home C:\Users\Admin\AppData\Local\herness-ui --reason "инцидент"
+$env:HERNESS_OWNER_PASSPHRASE = "…"
 python bin/rescue.py safe-mode --off --ui-home C:\Users\Admin\AppData\Local\herness-ui
 python bin/rescue.py owner-auth --setup --ui-home C:\Users\Admin\AppData\Local\herness-ui
 python bin/rescue.py restore-ui-state --ui-home C:\Users\Admin\AppData\Local\herness-ui

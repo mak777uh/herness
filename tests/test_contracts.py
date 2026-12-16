@@ -22,7 +22,8 @@ from core.task_protocol import (  # noqa: E402
 from core.task_loop import LoopError, LoopPaths, run_loop  # noqa: E402
 from core.rescue import (  # noqa: E402
     RescueError, rescue_destructive, rescue_export, rescue_last_error,
-    rescue_list_lkg, rescue_logs, rescue_safe_mode, rescue_status, restore_ui_state,
+    rescue_list_lkg, rescue_logs, rescue_safe_mode, rescue_safe_mode_off, rescue_status,
+    restore_ui_state,
 )
 from core.owner_auth import (  # noqa: E402
     OwnerAuthError, owner_auth_status, owner_auth_path, setup_owner_auth, verify_owner_auth,
@@ -723,6 +724,31 @@ def _():
         audit = (data / "rescue-audit.jsonl").read_text(encoding="utf-8")
         assert '"action": "restore-ui-state"' in audit
         assert password not in audit
+
+
+@case("T-121: safe-mode --off owner-gated — без/неверный пароль флаг остаётся; верный снимает", False)
+def _():
+    with tempfile.TemporaryDirectory() as td:
+        ui_home = Path(td) / "ui-home"
+        flag = ui_home / "data" / "safe-mode"
+        rescue_safe_mode(ui_home, True, "test")
+        assert flag.exists()
+        password = "correct horse battery staple"
+        try:
+            rescue_safe_mode_off(ui_home, password)
+            raise AssertionError("без настроенного owner-auth off должен отказывать")
+        except RescueError:
+            pass
+        assert flag.exists()
+        setup_owner_auth(ui_home, password)
+        try:
+            rescue_safe_mode_off(ui_home, "wrong password")
+            raise AssertionError("неверный пароль должен отказывать")
+        except RescueError:
+            pass
+        assert flag.exists()
+        rescue_safe_mode_off(ui_home, password)
+        assert not flag.exists()
 
 
 @case("T-108: rescue видит LKG-образ acc.img.lkg; статус не читает содержимое", False)

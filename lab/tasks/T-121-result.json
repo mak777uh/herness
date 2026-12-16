@@ -1,0 +1,36 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "python tests/test_contracts.py (51/51)",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "bin/rescue.py safe-mode --off CLI smoke with owner-auth",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/core/rescue.py",
+      "sha256": "8bc39ee2ee1f9677b6fff1f47cff0f144a79402f0c6199a9df0766ecc804d235"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/bin/rescue.py",
+      "sha256": "3e5cb797b62bbee7aeb118190aa02e5452a699aeb77cc0367222d26f4188f0c1"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/docs/RESCUE.md",
+      "sha256": "a8a9998a74cb2b155bf35ceaf73e4d45ec483f467ff759f4c8e5e1485f145bc1"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/tests/test_contracts.py",
+      "sha256": "461a8711fce5a5087e08a28fe4689e07fb9787fb75d0334431d1fde4212d06a8"
+    }
+  ],
+  "limitations": "T-121: safe-mode --off требует owner-auth; --on остаётся без пароля; при неверном/не настроенном пароле флаг не меняется. root/intake/история не меняются; это локальный PBKDF2-примитив, не аппаратная авторизация. Restore-lkg образа/rollback/watchdog и полный task-59 не закрыты; флаг по-прежнему можно удалить вручную владельцем на хосте."
+}

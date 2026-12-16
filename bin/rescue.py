@@ -21,7 +21,8 @@ if str(ROOT) not in sys.path:
 from core.rescue import (  # noqa: E402
     DESTRUCTIVE_COMMANDS, OWNER_AUTH_COMMAND, READ_ONLY_COMMANDS, RESTORE_UI_COMMAND,
     SAFE_MODE_COMMAND, RescueError, rescue_destructive, rescue_export, rescue_last_error,
-    rescue_list_lkg, rescue_logs, rescue_safe_mode, rescue_status, restore_ui_state,
+    rescue_list_lkg, rescue_logs, rescue_safe_mode, rescue_safe_mode_off, rescue_status,
+    restore_ui_state,
 )
 from core.owner_auth import (  # noqa: E402
     OwnerAuthError, owner_auth_status, setup_owner_auth, verify_owner_auth,
@@ -55,11 +56,19 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == SAFE_MODE_COMMAND:
             if not (args.on or args.off):
                 raise RescueError("safe-mode: нужен --on или --off; root не изменён")
-            path = rescue_safe_mode(args.ui_home, args.on, args.reason)
-            if path:
+            if args.on:
+                path = rescue_safe_mode(args.ui_home, True, args.reason)
                 print(f"safe-mode включён: {path}; перезапустите UI; root не менялся")
             else:
-                print("safe-mode снят; перезапустите UI; root не менялся")
+                passphrase = os.environ.get(args.passphrase_env)
+                if passphrase is None and sys.stdin.isatty():
+                    passphrase = getpass.getpass("Пароль владельца: ")
+                if not passphrase:
+                    raise RescueError(
+                        f"safe-mode --off: задайте env {args.passphrase_env} (пароль не принимается аргументом)"
+                    )
+                rescue_safe_mode_off(args.ui_home, passphrase)
+                print("safe-mode снят (owner-auth подтверждён); перезапустите UI; root не менялся")
             return 0
         if args.command == OWNER_AUTH_COMMAND:
             if not args.ui_home:
