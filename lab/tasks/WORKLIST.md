@@ -1,27 +1,24 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T18:34:26Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T18:44:26Z`.
 
 ## Сводка
 - всего задач: 112
-- open: 1; active: 0; blocked: 54; done: 57
+- open: 0; active: 1; blocked: 54; done: 57
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-160` — D-92: стандартный ask-user в herness — встроенный инструмент + неблокирующие карточки в чате; варианты/свой ответ; ответы позже (batch); owner-gated
-  - goal: D-92 ask-user interaction
-  - acceptance: DSH timed-mode референс; агент продолжает работу; карточки копятся и остаются отвечаемыми; несколько вопросов, recommended первым, multi/custom; ответы приходят с callId; нет auto-approval/блокировки без нужды; owner-only; prompt/tool discoverability; тесты; T-152/T-157; no new agents
+- нет готовых open-задач.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-160` · impact 5 · L · tie -25 — D-92: стандартный ask-user в herness — встроенный инструмент + неблокирующие карточки в чате; варианты/свой ответ; ответы позже (batch); owner-gated
-  - acceptance: DSH timed-mode референс; агент продолжает работу; карточки копятся и остаются отвечаемыми; несколько вопросов, recommended первым, multi/custom; ответы приходят с callId; нет auto-approval/блокировки без нужды; owner-only; prompt/tool discoverability; тесты; T-152/T-157; no new agents
+- —
 
 ## Активные
 
-- —
+- `T-160` — D-92: стандартный ask-user в herness — встроенный инструмент + неблокирующие карточки в чате; варианты/свой ответ; ответы позже (batch); owner-gated · owner: herness-dev · status: claimed
 
 ## Заблокированные и вопросы
 

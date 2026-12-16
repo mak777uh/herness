@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T18:34:26Z",
+  "updated_at": "2026-12-16T18:44:26Z",
   "tasks": [
     {
       "id": "T-101",
@@ -5300,13 +5300,13 @@
       "kind": "build",
       "goal": "D-92 ask-user interaction",
       "acceptance": "DSH timed-mode референс; агент продолжает работу; карточки копятся и остаются отвечаемыми; несколько вопросов, recommended первым, multi/custom; ответы приходят с callId; нет auto-approval/блокировки без нужды; owner-only; prompt/tool discoverability; тесты; T-152/T-157; no new agents",
-      "status": "open",
-      "owner": null,
+      "status": "claimed",
+      "owner": "herness-dev",
       "impact": 5,
       "cost": "L",
       "tie": -25,
       "created_at": "2026-12-16T17:49:39Z",
-      "claimed_at": null,
+      "claimed_at": "2026-12-16T18:44:26Z",
       "finished_at": null,
       "prereg": null,
       "verdict": null,
