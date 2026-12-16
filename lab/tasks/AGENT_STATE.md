@@ -1,14 +1,14 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-16T14:12:11Z`; задач: 83; open: 0; active: 1; blocked: 53; done: 29; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-16T14:27:03Z`; задач: 84; open: 0; active: 0; blocked: 53; done: 31; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - готовых open-задач нет; см. вопросы и blocked.
 
 ## Активные
 
-- `T-130` — D-92/task-75 follow-up: self-spawn сабагента главным — owner-gated runtime/UI-протокол с лимитами и аудитом, без прямого доступа к state (owner: herness-dev)
+- —
 
 ## Вопросы, требующие ответа
 
@@ -45,4 +45,5 @@ python bin/task_protocol.py questions lab/tasks/board.json --sync
 python bin/task_protocol.py worklist lab/tasks/board.json --write
 python bin/task_loop.py lab/tasks/board.json --owner <agent> --lock <lock> --executor <command>
 python bin/task_dispatch.py lab/tasks/board.json --max-per-agent 1
+python bin/lead_cycle.py --root C:/111/herness --lab C:/111/herness-lab
 ```

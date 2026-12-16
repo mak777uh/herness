@@ -1,0 +1,46 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "python tests/self_spawn_cases.py — 34/34 (Windows и WSL)",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "python tests/test_contracts.py — 57/57 на чистом T-130 (локально 58/58 с параллельным T-131 split)",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "gh run view 49818028150 (09767db, T-130): гейты auto success; Rust/Lean/claims/plugin/admission success; негативные тесты отменены newer push T-131",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "gh run view 49818372372 (08cad1d, combined T-130+T-131): негативные тесты инструмента success (включает T-130 helper), Rust/Lean/admission/plugin success; gates/claims red — T-131 (не T-130)",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/core/self_spawn.py",
+      "sha256": "7f0043203876007e90c7995607046b336ceed68438367c72bca5cc9bb89c50d3"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/bin/self_spawn.py",
+      "sha256": "5212a4b9b76a68b7999bb74526672378c859d5620f228343d256280869ceeeac"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/docs/SELF-SPAWN.md",
+      "sha256": "c8c87b6e3556ebba400f3190fdab22e060c6e3063bb0c6a5b9b677fa1f21d576"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/tests/self_spawn_cases.py",
+      "sha256": "fc6646c528f68eef53489bd8201fc328dcd655af093070789bfb9a97049bbfbb"
+    }
+  ],
+  "limitations": "T-130: owner-gated host-протокол self-spawn готов (request — только pending-заявка, state не меняется; approve — owner-auth + host-брокер атомарно создаёт subagent+default-сессию в state.json с LKG; deny; маркер [[herness-spawn-subagent: name=...]] → только pending; лимиты: имя 1..64/безопасные символы, ≤8 на parent, ≤16 всего, ≤4 pending, очередь ≤64; дубль имени; parent только главная; audit без пароля/промпта/state; отказ/ошибка/повторный approve не создают ячейку). НЕ заявлено: runtime-tool в комнате/accept-run-хук не подключён (нужен tool/политика + пересборка образа и рестарт active QEMU — блокер, acc.img занят), UI-интеграция (опрос очереди/кнопка/reload state) не подключена; host-брокер пишет state.json только по явному owner-approved CLI в выбранный ui-home, не запускать на активном UI-home без интеграции (гонка с in-memory состоянием GUI); активный root/GUI/state/история/ключи/S13/intake не менялись; тесты temp. CI T-130: gates auto success на 09767db; негативные тесты успешны в combined 08cad1d (T-131 gates/claims red не относятся к T-130)."
+}

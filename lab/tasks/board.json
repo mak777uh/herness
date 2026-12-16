@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T14:12:11Z",
+  "updated_at": "2026-12-16T14:27:03Z",
   "tasks": [
     {
       "id": "T-101",
@@ -2972,18 +2972,123 @@
       "kind": "build",
       "goal": "D-92 self-mod / owner-gated self-spawn",
       "acceptance": "главный агент может запросить создание своего сабагента безопасным owner-gated способом (runtime-tool/команда → хост/UI создаёт, не прямой write state); лимиты (макс. число/имя/саб-агентов), owner approval и аудит; ошибки/отказы без создания; тесты на запрет/лимит/аудит; docs; не заявлять end-to-end без active; активный root/GUI не ломать; если нужен rebuild образа — подготовить и указать блокер",
-      "status": "claimed",
+      "status": "done",
       "owner": "herness-dev",
       "impact": 4,
       "cost": "L",
       "tie": -28,
       "created_at": "2026-12-16T14:12:11Z",
       "claimed_at": "2026-12-16T14:12:11Z",
-      "finished_at": null,
+      "finished_at": "2026-12-16T14:27:03Z",
       "prereg": null,
-      "verdict": null,
-      "evidence": [],
-      "limitations": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "command",
+          "ref": "python tests/self_spawn_cases.py — 34/34 (Windows и WSL)",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "python tests/test_contracts.py — 57/57 на чистом T-130 (локально 58/58 с параллельным T-131 split)",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "gh run view 49818028150 (09767db, T-130): гейты auto success; Rust/Lean/claims/plugin/admission success; негативные тесты отменены newer push T-131",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "gh run view 49818372372 (08cad1d, combined T-130+T-131): негативные тесты инструмента success (включает T-130 helper), Rust/Lean/admission/plugin success; gates/claims red — T-131 (не T-130)",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/core/self_spawn.py",
+          "sha256": "7f0043203876007e90c7995607046b336ceed68438367c72bca5cc9bb89c50d3"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/bin/self_spawn.py",
+          "sha256": "5212a4b9b76a68b7999bb74526672378c859d5620f228343d256280869ceeeac"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/docs/SELF-SPAWN.md",
+          "sha256": "c8c87b6e3556ebba400f3190fdab22e060c6e3063bb0c6a5b9b677fa1f21d576"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/tests/self_spawn_cases.py",
+          "sha256": "fc6646c528f68eef53489bd8201fc328dcd655af093070789bfb9a97049bbfbb"
+        }
+      ],
+      "limitations": "T-130: owner-gated host-протокол self-spawn готов (request — только pending-заявка, state не меняется; approve — owner-auth + host-брокер атомарно создаёт subagent+default-сессию в state.json с LKG; deny; маркер [[herness-spawn-subagent: name=...]] → только pending; лимиты: имя 1..64/безопасные символы, ≤8 на parent, ≤16 всего, ≤4 pending, очередь ≤64; дубль имени; parent только главная; audit без пароля/промпта/state; отказ/ошибка/повторный approve не создают ячейку). НЕ заявлено: runtime-tool в комнате/accept-run-хук не подключён (нужен tool/политика + пересборка образа и рестарт active QEMU — блокер, acc.img занят), UI-интеграция (опрос очереди/кнопка/reload state) не подключена; host-брокер пишет state.json только по явному owner-approved CLI в выбранный ui-home, не запускать на активном UI-home без интеграции (гонка с in-memory состоянием GUI); активный root/GUI/state/история/ключи/S13/intake не менялись; тесты temp. CI T-130: gates auto success на 09767db; негативные тесты успешны в combined 08cad1d (T-131 gates/claims red не относятся к T-130).",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-131",
+      "title": "D-92 lead-cycle: общая проверка готовности в каждом цикле — root/lab/board/UI/активный GUI + отчёт и правило",
+      "kind": "build",
+      "goal": "D-92 lead readiness each cycle",
+      "acceptance": "bin/lead_cycle.py --root ... --lab ...: root fast (при провале deep), check_lab, check_plan, board validate/counts, active UI process, deployed UI не старше source; отчёт lab/ops/LEAD-CYCLE.md/.json; exit 1 при fail; --deep/--json; тесты summarize; правило в AGENT_STATE/AUTOMATION и расписании; ничего не меняет кроме отчёта/штампа; без новых агентов",
+      "status": "done",
+      "owner": "lead",
+      "impact": 4,
+      "cost": "M",
+      "tie": -27,
+      "created_at": "2026-12-16T14:14:59Z",
+      "claimed_at": "2026-12-16T14:14:59Z",
+      "finished_at": "2026-12-16T14:17:20Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "command",
+          "ref": "python tests/test_contracts.py (57/57)",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "bin/lead_cycle.py --root C:/111/herness --lab C:/111/herness-lab (OK, 8 checks)",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/ops/LEAD-CYCLE.md",
+          "sha256": "d790e2d1109f05167ca640c6e4f8582393032524672bc6cbdd49dc5a125f1db7"
+        },
+        {
+          "kind": "log",
+          "ref": "schedule-809fb467-e698-4906-ba0f-d91e60ef1e21 prompt updated: dispatch + lead-cycle, every 15m"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/core/lead_cycle.py",
+          "sha256": "e98a2282b438c2c3ce52b641b05468cfa160506e14196969ab92c9fedce60e4c"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/bin/lead_cycle.py",
+          "sha256": "d6e0d3829c574486ecbd206df07ca60c899546e222ca16c0babdfc692b9076a8"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/tests/test_contracts.py",
+          "sha256": "7477c52361aaf6d9be47c4d9904f1d3bc3bee55c70d9a55bb145f824bcb8942f"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/core/task_protocol.py",
+          "sha256": "21959be3ef3695586474574bb55ffe3e3dd186dc967e548d971650babb8e6b5e"
+        }
+      ],
+      "limitations": "T-131: lead-cycle — read-only проверки готовности (root fast/deep, check_lab, check_plan, board, GUI process, deployed UI freshness, E2E age, git dirty); отчёт LEAD-CYCLE.md/.json; exit 1 при fail. Не запускает LLM/E2E/UI-тесты сам — их запускает lead по правилу/расписанию при необходимости; не заменяет CI/G1/G2/G3/релизный гейт. На активном root/GUI не меняет данные (deep может обновить штамп).",
       "reason": null,
       "question": null,
       "controls": null,
