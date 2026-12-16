@@ -1,27 +1,24 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T16:03:47Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T16:11:54Z`.
 
 ## Сводка
-- всего задач: 98
-- open: 7; active: 0; blocked: 51; done: 40
+- всего задач: 100
+- open: 7; active: 1; blocked: 51; done: 41
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-141` — D-92/M7/M32: herness.provider.v1 v0 — law-aware API provider для ячеек/мостов; manifest/health/cells/law/policy.evaluate/bridges.check (read-only); reuse nomos/lexspec; координация с GAS/GOS
-  - goal: D-92 M7/M32 API provider / law-aware cells (strategic)
-  - acceptance: docs/API-PROVIDER-LAW.md; herness.provider.v1 read-only provider: signed manifest/health, cells, law stack read, policy.evaluate dry-run, bridges.check; owner-signed capability (не /auth); reuse parts/nomos (chain/compat/stack) и parts/lexspec (anchor/refusal); no writes/shell/network/self-mod; fail-closed CONFLICT/UNDETERMINED; tests/negative; GAS/GOS coordination proposal; no active root/UI/state; blocked_by T-240/T-235; code only after foundation; no legal-validity claims
+- нет готовых open-задач.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-141` · impact 5 · L · tie -27 — D-92/M7/M32: herness.provider.v1 v0 — law-aware API provider для ячеек/мостов; manifest/health/cells/law/policy.evaluate/bridges.check (read-only); reuse nomos/lexspec; координация с GAS/GOS
-  - acceptance: docs/API-PROVIDER-LAW.md; herness.provider.v1 read-only provider: signed manifest/health, cells, law stack read, policy.evaluate dry-run, bridges.check; owner-signed capability (не /auth); reuse parts/nomos (chain/compat/stack) и parts/lexspec (anchor/refusal); no writes/shell/network/self-mod; fail-closed CONFLICT/UNDETERMINED; tests/negative; GAS/GOS coordination proposal; no active root/UI/state; blocked_by T-240/T-235; code only after foundation; no legal-validity claims
+- —
 
 ## Активные
 
-- —
+- `T-141` — D-92/M7/M32: herness.provider.v1 v0 — law-aware API provider для ячейки-гражданина (одна единица); manifest/health/cells/law/policy.evaluate/bridges.check; reuse nomos/lexspec; координация с GAS/GOS · owner: herness-dev · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -130,6 +127,7 @@
 
 ## Закрытые (последние)
 
+- `T-147` — PASS · 2026-12-16T16:11:54Z — D-92/T-145 correction: текущая ячейка = один гражданин; Domus/household не базовый тип; Union/Charter — будущий слой; обновить README/LAW/API/CITIZEN/GAS proposal и GOAL
 - `T-145` — PASS · 2026-12-16T16:03:47Z — D-92: README/архитектурный контур — гражданин-ячейка, правовые части, API provider, GAS/GOS/GUS; текущая цель vs глобальная; docs/LAW-AND-CELLS.md
 - `T-235` — PASS · 2026-12-16T15:41:51Z — D-92/M28: recovery core — остаток после T-105..108,117..123: owner break-glass, watchdog, минимальный rescue-агент, R1–R10 E2E; без self-mod
 - `T-240` — PASS · 2026-12-16T15:32:27Z — D-92/M31: self-extension MVP spec — owner-gated UI+harness change, capability/flow, tests/rollback, recovery prerequisites (no code)
@@ -149,7 +147,6 @@
 - `T-124` — PASS · 2026-12-16T13:10:10Z — D-92/task-43 slice 1: cell forge spec/owner-approval registry — strict capability manifest (read-only tools), propose/approve/revoke, audit; без исполнения
 - `T-123` — PASS · 2026-12-16T13:00:18Z — D-83/task-59: owner-auth-gated disable-extension — выключить UI-модуль из enabled-списка, LKG+аудит, манифест не удалять
 - `T-122` — PASS · 2026-12-16T12:53:00Z — D-83/task-59: owner-auth-gated restore-image — откат acc.img на acc.img.lkg с backup, аудитом и снятием readiness-штампа
-- `T-121` — PASS · 2026-12-16T12:44:29Z — D-83/task-59: owner-auth-gated safe-mode --off — выключение safe-mode только с паролем владельца
 
 ## Stuck-guard
 

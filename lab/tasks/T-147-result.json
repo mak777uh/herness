@@ -1,0 +1,31 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "README.md",
+      "sha256": "b3b1bf1eff82bdb764d5172c0e3b1023e917e4f6e41268cd83443ce98e82582f"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/LAW-AND-CELLS.md",
+      "sha256": "8d3d7bad1fc8f7bcc120b7b0e1e99158f8a045a802de5a849083ff9ccad72322"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/UNION-LAYER.md",
+      "sha256": "ee3e91ec4fbe8fbfaf4bc6f8f5c9d6527bba2c93b354a844f96d958aeda01dab"
+    },
+    {
+      "kind": "command",
+      "ref": "python bin/readme_check.py + readme_numbers.py",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "build_room --build + herness-cli --check --deep + lead_cycle (OK 8/8), active QEMU PID 30628",
+      "rc": 0
+    }
+  ],
+  "limitations": "T-147 docs correction: current herness cell = one citizen; Domus/household не базовый тип; Union/Charter — future T-146; T-141/T-142 acceptance исправлены, T-141 агенту сообщено. Изменены README, docs/LAW-AND-CELLS, docs/UNION-LAYER, lab API/CITIZEN/GAS proposals, GOAL far horizon; T-145 hashes исторически заменены T-147. Код/state/history/keys не менялись; T-141 provider WIP не коммитил; VecDHT test evidence — T-144; T-241/T-242 legacy blocked."
+}
