@@ -1,0 +1,20 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "python bin/lead_cycle.py --root C:/111/herness --lab C:/111/herness-lab --ui-repo C:/111/herness-ui-rs (OK 8/8)",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/bin/lead_cycle.py",
+      "sha256": "61939646c4f18c1b687ebf127235dc7adf2a3a62e9b117d73a3aac307bb02f14"
+    },
+    {
+      "kind": "log",
+      "ref": "T-135 UI deployed; active GUI PID 29992; HEAD 2d208ae; no root/UI state changed"
+    }
+  ],
+  "limitations": "T-136: только проверка свежести UI в lead_cycle; сравнение по mtime исходников vs exe, git commit timestamp не используется. Не заменяет UI-тесты/скриншоты (T-135: 121/121, скриншоты, deploy). Активный GUI перезапущен (PID 29992), история/pending не менялись."
+}

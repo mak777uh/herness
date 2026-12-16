@@ -75,16 +75,33 @@ def _check_ui(args, checks: list[Check], root: Path) -> None:
     if not exe.is_file():
         checks.append(Check("ui-deploy", False, "fail", f"deployed exe не найден: {exe}"))
         return
-    rc, out = _run(["git", "-C", str(repo), "log", "-1", "--format=%ct"], timeout=20)
-    if rc != 0 or not out.strip().isdigit():
+    rc, head_out = _run(["git", "-C", str(repo), "log", "-1", "--format=%h"], timeout=20)
+    if rc != 0 or not head_out.strip():
         checks.append(Check("ui-deploy", True, "info", "не удалось определить UI HEAD"))
         return
-    commit_ts = int(out.strip())
+    # Свежесть — по исходникам, а не по времени коммита: коммит может быть
+    # сделан после сборки того же содержимого (false positive был в T-135).
+    sources = [repo / "Cargo.toml", repo / "Cargo.lock"]
+    src_dir = repo / "src"
+    if src_dir.is_dir():
+        sources.extend(src_dir.rglob("*.rs"))
+    source_times = []
+    for path in sources:
+        try:
+            if path.is_file():
+                source_times.append(path.stat().st_mtime)
+        except OSError:
+            pass
+    if not source_times:
+        checks.append(Check("ui-deploy", True, "info", "не удалось определить время исходников UI"))
+        return
+    source_ts = max(source_times)
     exe_ts = int(exe.stat().st_mtime)
-    stale = commit_ts > exe_ts + 2
+    stale = source_ts > exe_ts + 2
     checks.append(Check(
         "ui-deploy", not stale, "fail" if stale else "info",
-        f"UI HEAD {datetime.fromtimestamp(commit_ts, timezone.utc).isoformat()} · "
+        f"UI HEAD {head_out.strip()} · "
+        f"source {datetime.fromtimestamp(source_ts, timezone.utc).isoformat()} · "
         f"exe {datetime.fromtimestamp(exe_ts, timezone.utc).isoformat()} · "
         + ("STALE — нужен build/deploy" if stale else "deployed актуален"),
     ))

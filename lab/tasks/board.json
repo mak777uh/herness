@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T14:47:52Z",
+  "updated_at": "2026-12-16T15:06:54Z",
   "tasks": [
     {
       "id": "T-101",
@@ -3230,18 +3230,69 @@
       "kind": "build",
       "goal": "D-92 self-spawn UI visibility",
       "acceptance": "панель в UI показывает pending/approved/denied self-spawn заявки (id/parent/name/status/created), обновляется; после approve CLI и перезагрузки state появляется сабагент; UI не пишет state и не одобряет сам; owner-gate виден; битые/отсутствующие файлы не ломают; тесты/скриншот; активный GUI не деплоить; отчёт с limitations",
-      "status": "claimed",
+      "status": "done",
       "owner": "room-ui",
       "impact": 3,
       "cost": "M",
       "tie": -27,
       "created_at": "2026-12-16T14:37:18Z",
       "claimed_at": "2026-12-16T14:37:18Z",
-      "finished_at": null,
+      "finished_at": "2026-12-16T14:48:15Z",
       "prereg": null,
-      "verdict": null,
-      "evidence": [],
-      "limitations": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "herness-ui-rs: 119/119 release lib tests (+2 self_spawn: requests_read_all_statuses_tolerates_broken_and_hides_extras; missing_or_invalid_request_dir_does_not_break; +1 cells load_readonly_does_not_write_state_but_migrates_in_memory; T-128 116)",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "cargo test --release --no-run; copied lib test binary: 119 passed; 0 failed",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-ui-rs/src/self_spawn.rs",
+          "sha256": "e80b048d158559e317ff6f109e8374b1ed6f135d5217efe57a2343d5c7e45011"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-ui-rs/src/app.rs",
+          "sha256": "6637c10b64378f8d6c94b595930e1e32930228438f7f3f683c14cd636a0f84db"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-ui-rs/src/cells.rs",
+          "sha256": "26f7da5c13bcf1ff4fb72c9ce243fb049a25df4e86bc18e9730feacae3cd6ce4"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-ui-rs/src/lib.rs",
+          "sha256": "d436c2586b7514709fb7155288ccf556fdf74223a9b9b7d592f1cb5752192533"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-ui-rs/docs/UI-PROJECTS.md",
+          "sha256": "99bb4003289e2f9980d717312f1323e9d3d7eee5c9600fd5afffae9ac34502b2"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-134-20261216/spawn-queue-1280x900.png",
+          "sha256": "ccca74064038b4d696733701bc0fd84e9959c6ce06468176899c4fea77b92c62"
+        },
+        {
+          "kind": "command",
+          "ref": "temp-home live CLI flow: self_spawn.py request (Одобренный/Ожидающий/Отклонённый) + approve/deny with HERNESS_OWNER_PASSPHRASE on temp home; state cells=[main, sub-1-... 'Одобренный сабагент' parent=main], sessions=2, active_cell=main; pending/denied не созданы; UI pid завершился rc=0",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "git commit/push 1312254 (T-134); active GUI PID 28080 not touched/deployed; /ask не запускался",
+          "rc": 0
+        }
+      ],
+      "limitations": "T-134 — только UI-видимость и read-only reload self-spawn: approve/deny остаются owner-CLI (UI не вызывает approve/deny, не пишет state; reload идёт через Store::load_readonly). Runtime-tool/accept-run-хук, создающий заявку из ответа агента, по-прежнему НЕ подключён (T-130 блокер: комната/QEMU/образ) — UI показывает только уже существующие файлы data/self-spawn/requests. Опрос — каждые 400мс и repaint только пока открыта панель «Заявки» или уже есть заявки; при закрытой панели и пустой очереди новая заявка появится при следующем UI-событии/открытии панели. Новый approved при running_cell не перечитывается до завершения прогона; baseline-approved при старте не вызывает auto-reload (доступна кнопка «Перечитать state»). Авто-reload перестраивает cells из state и может потерять несохранённый ввод композера; активный GUI не деплоился. Скриншот temp-home: видны pending/approved/denied, созданный approved-сабагент в панели и центральной ленте; room на пустом temp-root «временно не готова». Owner-gate в UI виден текстом/CLI-подсказкой; кнопок approve/deny нет. T-130 предупреждает о гонке CLI-записи state с активным GUI — не запускать approve на активном UI-home без остановки/интеграции. Тест-лог/аудит содержат тестовый passphrase только в temp; реальные секреты не читались.",
       "reason": null,
       "question": null,
       "controls": null,
@@ -3254,18 +3305,84 @@
       "kind": "build",
       "goal": "D-92 UI polish / owner design feedback",
       "acceptance": "UI herness: (1) сверху только главные; вкладки компактнее (height ~28-32, max-width ~130, truncate), при 1280px помещается >=10 вкладок; overflow — горизонтальный скролл/picker без обрезания; активная/ховер/фокус, статус-точка; (2) крестик закрытия у не-основных проектов: подтверждение, running-guard, архив проекта (главная+её сабагенты+сессии/чаты с manifest/index), задачи проекта не теряются/архивируются, активной становится main; основной main не закрывается; чужие проекты не затрагиваются; тесты; (3) левая панель: ясная иерархия «проект → сабагенты → задачи», счётчики, компактные строки сабагентов с hover-действиями, сворачиваемые группы задач (в работе/ожидают/выполнено) со счётчиками, компактный переключатель авто-разбора, без дублирующих заголовков/крупных кнопок/вложенных коробок; 8px-ритм, аккуратная типографика и контраст; пустые состояния; (4) все прежние действия сохранены; (5) тесты 116+ и скриншоты 1280x900/узкий; design notes; активный GUI не ломать; деплой после проверки и согласования",
-      "status": "open",
-      "owner": null,
+      "status": "done",
+      "owner": "room-ui",
       "impact": 5,
       "cost": "L",
       "tie": -30,
       "created_at": "2026-12-16T14:43:22Z",
-      "claimed_at": null,
-      "finished_at": null,
+      "claimed_at": "2026-12-16T14:48:15Z",
+      "finished_at": "2026-12-16T15:04:44Z",
       "prereg": null,
-      "verdict": null,
-      "evidence": [],
-      "limitations": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "herness-ui-rs: 121/121 release lib tests (T-135 +2: archive_project_archives_main_and_subagents_without_touching_foreign; archive_project_tasks_moves_only_project_and_blocks_main_or_progress; T-134 119)",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "cargo test --release --no-run; copied lib test binary: 121 passed; 0 failed",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-ui-rs/src/app.rs",
+          "sha256": "17e3dec5cb63c1c467b15695ced9fc6c0ec2d3c9b4527af3f48b6a2c6e857004"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-ui-rs/src/cells.rs",
+          "sha256": "35721056870ff2905b74302c4d65dad650218e2d5d53c2b55d5babddd49768fa"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-ui-rs/src/board.rs",
+          "sha256": "80c210a37d0f0a388d76ad28e796635e534b50e85306b291067448077803e3e7"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-ui-rs/docs/UI-T135-DESIGN.md",
+          "sha256": "8bbf39b1c04f0b166ebd4e7c11b0aff0292632e6f0999bc02348a5ee74c747c0"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-135-20261216/projects-main-1280x900.png",
+          "sha256": "dcc8a744ce0cb76d0ee3feec47ec212fc5c7ab17e28c24d9448f08f2556aa94e"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-135-20261216/projects-project2-1280x900.png",
+          "sha256": "01536847dcf76cf35a22f80a6ad43b6f160a727ec75c97f38449eeb1d3615839"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-135-20261216/projects-main-960x600.png",
+          "sha256": "fde6447f6a0b94d268bd23bd52d9a3810d6c8a1ad67d4cbc4593ad080e393520"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-135-20261216/projects-10tabs-1280x900.png",
+          "sha256": "1f3f64dc4cd2aa0090ab9bf5bd4bf752bff644d43cdfd69b491282267195d22a"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-135-20261216/project-close-confirm-1280x900.png",
+          "sha256": "9ea4d0e8659480b2e110a60c7af0851d80a36286a7125db885281d40bdd12c2e"
+        },
+        {
+          "kind": "command",
+          "ref": "git commit/push 2d208ae (T-135) after T-134 1312254; clean tree",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "deploy run-free after lead permission: active GUI stopped/copied/started, new PID 18812, target/deploy hash same=True, log cells=3 selected=2; history SHA256 unchanged (15 lines), pending intake T-20261215T173846-aa9b010f.json preserved; stream last done PASS; /ask not run",
+          "rc": 0
+        }
+      ],
+      "limitations": "T-135 — UI-полировка и локальный архив не-основных проектов. (1) Живые клики по hover-действиям сабагентов (→/×), крестику проекта и подтверждению не автоматизированы (PostMessage-мышь winit не принимает); hover-действия реализованы кодом, архив проекта покрыт unit-тестами Store/Board и скриншотом модального окна. (2) Store::archive_project и Board::archive_project_tasks вызываются UI последовательно: сначала архив проекта, затем задачи; при ошибке архива проекта задачи не трогаются; если архивация задач упадёт после успешного архива проекта, задачи останутся в tasks.json (не потеряны) и будет action_error — транзакции между state и tasks.json нет. (3) Основной main защищён на уровне Store (ошибка) и не имеет крестика; in_progress в проекте/задачах и running-guard блокируют закрытие. (4) Вкладки: горизонтальный ScrollArea; при >6 вкладках/узком окне статистика скрыта, чтобы 10 вкладок помещались при 1280; максимальная ширина вкладки ограничена именем (до 12 символов + …), крестик отдельный компактный. (5) Левая панель: центральные дублирующие карточки «Дочерние ячейки» заменены подсказкой; вкладка «История» сохраняет прежний список ячеек/сессий (действия не удалялись). (6) Скриншоты на temp-home (root пустой, «комната временно не готова»), 2 проекта/10 вкладок; активный GUI задеплоен после разрешения лида, история 15 строк и pending intake не изменены, активные cells=3 selected=2. (7) Тестовый экземпляр active не запускал /ask; реальный запуск задач/авто-разбора не проверялся. (8) Runtime self-spawn tool остаётся follow-up T-130.",
       "reason": null,
       "question": null,
       "controls": null,
@@ -3273,6 +3390,45 @@
       "blocked_by": [
         "T-134"
       ]
+    },
+    {
+      "id": "T-136",
+      "title": "D-92/T-131 fix: lead-cycle UI freshness по mtime исходников, а не по времени коммита; убрать false positive T-135",
+      "kind": "fix",
+      "goal": "D-92 readiness / truthful UI deploy check",
+      "acceptance": "lead_cycle сравнивает max mtime src/*.rs + Cargo.toml/lock с exe; commit timestamp больше не даёт ложный STALE; lead_cycle OK при deployed T-135; без изменения UI/root; тест/док",
+      "status": "done",
+      "owner": "lead",
+      "impact": 3,
+      "cost": "S",
+      "tie": -25,
+      "created_at": "2026-12-16T15:06:54Z",
+      "claimed_at": "2026-12-16T15:06:54Z",
+      "finished_at": "2026-12-16T15:06:54Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "command",
+          "ref": "python bin/lead_cycle.py --root C:/111/herness --lab C:/111/herness-lab --ui-repo C:/111/herness-ui-rs (OK 8/8)",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/bin/lead_cycle.py",
+          "sha256": "61939646c4f18c1b687ebf127235dc7adf2a3a62e9b117d73a3aac307bb02f14"
+        },
+        {
+          "kind": "log",
+          "ref": "T-135 UI deployed; active GUI PID 29992; HEAD 2d208ae; no root/UI state changed"
+        }
+      ],
+      "limitations": "T-136: только проверка свежести UI в lead_cycle; сравнение по mtime исходников vs exe, git commit timestamp не используется. Не заменяет UI-тесты/скриншоты (T-135: 121/121, скриншоты, deploy). Активный GUI перезапущен (PID 29992), история/pending не менялись.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
     }
   ]
 }

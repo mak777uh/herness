@@ -1,31 +1,10 @@
 {
-  "generated_at": "2026-12-16T14:37:18Z",
+  "generated_at": "2026-12-16T15:02:43Z",
   "agents": [
     "herness-dev",
     "room-ui"
   ],
   "max_per_agent": 1,
-  "assignments": [
-    {
-      "agent": "herness-dev",
-      "task_id": "T-133",
-      "title": "D-92/task-75: self-spawn runtime/host hook — маркер главного → pending-заявка T-130 через request_from_markers; владелец одобряет CLI; без прямого state",
-      "goal": "D-92 self-spawn integration",
-      "acceptance": "hook в worker/accept-run/room_ui разбирает маркер [[herness-spawn-subagent: name=...]] из ответа главного и вызывает request_from_markers → pending-заявка; approve/deny/state не выполняет; лимиты/аудит T-130; ошибки/злые маркеры не создают ячейку; тесты (temp); docs; активный state/GUI не менять; без deploy; end-to-end в GUI не заявлять",
-      "owner": "herness-dev",
-      "status": "claimed",
-      "prompt": "Ты — herness-dev. Автодиспетчер назначил тебе задачу T-133 (owner=herness-dev, status=claimed).\n\nЗаголовок: D-92/task-75: self-spawn runtime/host hook — маркер главного → pending-заявка T-130 через request_from_markers; владелец одобряет CLI; без прямого state\nЦель: D-92 self-spawn integration\nAcceptance: hook в worker/accept-run/room_ui разбирает маркер [[herness-spawn-subagent: name=...]] из ответа главного и вызывает request_from_markers → pending-заявка; approve/deny/state не выполняет; лимиты/аудит T-130; ошибки/злые маркеры не создают ячейку; тесты (temp); docs; активный state/GUI не менять; без deploy; end-to-end в GUI не заявлять\n\nОграничения: работай в общем workspace; не создавай новых постоянных агентов/ячеек; не трогай активный root/GUI/историю/интейк владельца; S13/owner-gated — только владельцу; write/shell вне owner-gate не включать; ключи не печатать; массовых /ask нет.\nНе переоткрывай/не дублируй задачу; если блокер — не закрывай её, сообщи причину и evidence.\nПо завершении: python bin/task_protocol.py finish lab/tasks/board.json T-133 --owner herness-dev --result lab/tasks/T-133-result.json; затем worklist --write. Evidence/limitations обязательны."
-    },
-    {
-      "agent": "room-ui",
-      "task_id": "T-134",
-      "title": "D-92/task-75: UI self-spawn queue — показать pending/approved заявки из data/self-spawn/requests, обновить state после owner-CLI approve; tests/screenshot; без прямого approve",
-      "goal": "D-92 self-spawn UI visibility",
-      "acceptance": "панель в UI показывает pending/approved/denied self-spawn заявки (id/parent/name/status/created), обновляется; после approve CLI и перезагрузки state появляется сабагент; UI не пишет state и не одобряет сам; owner-gate виден; битые/отсутствующие файлы не ломают; тесты/скриншот; активный GUI не деплоить; отчёт с limitations",
-      "owner": "room-ui",
-      "status": "claimed",
-      "prompt": "Ты — room-ui. Автодиспетчер назначил тебе задачу T-134 (owner=room-ui, status=claimed).\n\nЗаголовок: D-92/task-75: UI self-spawn queue — показать pending/approved заявки из data/self-spawn/requests, обновить state после owner-CLI approve; tests/screenshot; без прямого approve\nЦель: D-92 self-spawn UI visibility\nAcceptance: панель в UI показывает pending/approved/denied self-spawn заявки (id/parent/name/status/created), обновляется; после approve CLI и перезагрузки state появляется сабагент; UI не пишет state и не одобряет сам; owner-gate виден; битые/отсутствующие файлы не ломают; тесты/скриншот; активный GUI не деплоить; отчёт с limitations\n\nОграничения: работай в общем workspace; не создавай новых постоянных агентов/ячеек; не трогай активный root/GUI/историю/интейк владельца; S13/owner-gated — только владельцу; write/shell вне owner-gate не включать; ключи не печатать; массовых /ask нет.\nНе переоткрывай/не дублируй задачу; если блокер — не закрывай её, сообщи причину и evidence.\nПо завершении: python bin/task_protocol.py finish lab/tasks/board.json T-134 --owner room-ui --result lab/tasks/T-134-result.json; затем worklist --write. Evidence/limitations обязательны."
-    }
-  ],
+  "assignments": [],
   "remaining_open": 0
 }

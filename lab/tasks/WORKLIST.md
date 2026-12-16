@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T14:47:52Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T15:06:54Z`.
 
 ## Сводка
-- всего задач: 88
-- open: 1; active: 1; blocked: 53; done: 33
+- всего задач: 89
+- open: 0; active: 0; blocked: 53; done: 36
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -18,7 +18,7 @@
 
 ## Активные
 
-- `T-134` — D-92/task-75: UI self-spawn queue — показать pending/approved заявки из data/self-spawn/requests, обновить state после owner-CLI approve; tests/screenshot; без прямого approve · owner: room-ui · status: claimed
+- —
 
 ## Заблокированные и вопросы
 
@@ -131,6 +131,9 @@
 
 ## Закрытые (последние)
 
+- `T-136` — PASS · 2026-12-16T15:06:54Z — D-92/T-131 fix: lead-cycle UI freshness по mtime исходников, а не по времени коммита; убрать false positive T-135
+- `T-135` — PASS · 2026-12-16T15:04:44Z — D-92/UI: компактные закрываемые вкладки проектов + профессиональная иерархия левой панели (сабагенты/задачи)
+- `T-134` — PASS · 2026-12-16T14:48:15Z — D-92/task-75: UI self-spawn queue — показать pending/approved заявки из data/self-spawn/requests, обновить state после owner-CLI approve; tests/screenshot; без прямого approve
 - `T-133` — PASS · 2026-12-16T14:47:52Z — D-92/task-75: self-spawn runtime/host hook — маркер главного → pending-заявка T-130 через request_from_markers; владелец одобряет CLI; без прямого state
 - `T-132` — PASS · 2026-12-16T14:37:02Z — D-92/T-131 CI fix: убрать абсолютные пути чекаутов из lead_cycle (claims/compile gates); schedule/docs передают --ui-repo; вернуть combined CI в зелёный
 - `T-130` — PASS · 2026-12-16T14:27:03Z — D-92/task-75 follow-up: self-spawn сабагента главным — owner-gated runtime/UI-протокол с лимитами и аудитом, без прямого доступа к state
@@ -148,9 +151,6 @@
 - `T-119` — PASS · 2026-12-16T05:01:17Z — D-83/T-117 closure: WSL восстановился — RESCUE docs, root rebuild/deep, деплой UI safe-mode; owner-auth описан
 - `T-118` — PASS · 2026-12-16T01:23:36Z — D-83/task-59 slice: owner-auth primitive — PBKDF2-хеш пароля владельца в ui-home (setup/verify/status; no plaintext)
 - `T-117` — PARTIAL · 2026-12-16T01:15:51Z — D-83/task-59 slice: safe mode — rescue safe-mode --on/--off и UI-флаг: модули/авто-ask/continuous/авто-цель отключены
-- `T-116` — PASS · 2026-12-16T01:01:46Z — D-92/task-42 security: обязательный digest UI-модуля (sha256 канонического манифеста без digest)
-- `T-115` — PASS · 2026-12-16T00:55:00Z — D-92/task-42 safety: LKG enabled-состояния UI-модулей — битый enabled.json откатывается на .lkg
-- `T-114` — PASS · 2026-12-16T00:48:43Z — D-71/G2: rough-10 после BUG-015/016 — 9 PASS + известный #9 blocked (6.9с, без reset/UNKNOWN)
 
 ## Stuck-guard
 

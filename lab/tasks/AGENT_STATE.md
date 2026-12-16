@@ -1,14 +1,14 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-16T14:47:52Z`; задач: 88; open: 1; active: 1; blocked: 53; done: 33; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-16T15:06:54Z`; задач: 89; open: 0; active: 0; blocked: 53; done: 36; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - готовых open-задач нет; см. вопросы и blocked.
 
 ## Активные
 
-- `T-134` — D-92/task-75: UI self-spawn queue — показать pending/approved заявки из data/self-spawn/requests, обновить state после owner-CLI approve; tests/screenshot; без прямого approve (owner: room-ui)
+- —
 
 ## Вопросы, требующие ответа
 

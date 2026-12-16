@@ -1,0 +1,16 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {"kind": "test", "ref": "herness-ui-rs: 119/119 release lib tests (+2 self_spawn: requests_read_all_statuses_tolerates_broken_and_hides_extras; missing_or_invalid_request_dir_does_not_break; +1 cells load_readonly_does_not_write_state_but_migrates_in_memory; T-128 116)", "rc": 0},
+    {"kind": "command", "ref": "cargo test --release --no-run; copied lib test binary: 119 passed; 0 failed", "rc": 0},
+    {"kind": "file", "ref": "C:/111/herness-ui-rs/src/self_spawn.rs", "sha256": "e80b048d158559e317ff6f109e8374b1ed6f135d5217efe57a2343d5c7e45011"},
+    {"kind": "file", "ref": "C:/111/herness-ui-rs/src/app.rs", "sha256": "6637c10b64378f8d6c94b595930e1e32930228438f7f3f683c14cd636a0f84db"},
+    {"kind": "file", "ref": "C:/111/herness-ui-rs/src/cells.rs", "sha256": "26f7da5c13bcf1ff4fb72c9ce243fb049a25df4e86bc18e9730feacae3cd6ce4"},
+    {"kind": "file", "ref": "C:/111/herness-ui-rs/src/lib.rs", "sha256": "d436c2586b7514709fb7155288ccf556fdf74223a9b9b7d592f1cb5752192533"},
+    {"kind": "file", "ref": "C:/111/herness-ui-rs/docs/UI-PROJECTS.md", "sha256": "99bb4003289e2f9980d717312f1323e9d3d7eee5c9600fd5afffae9ac34502b2"},
+    {"kind": "file", "ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-134-20261216/spawn-queue-1280x900.png", "sha256": "ccca74064038b4d696733701bc0fd84e9959c6ce06468176899c4fea77b92c62"},
+    {"kind": "command", "ref": "temp-home live CLI flow: self_spawn.py request (Одобренный/Ожидающий/Отклонённый) + approve/deny with HERNESS_OWNER_PASSPHRASE on temp home; state cells=[main, sub-1-... 'Одобренный сабагент' parent=main], sessions=2, active_cell=main; pending/denied не созданы; UI pid завершился rc=0", "rc": 0},
+    {"kind": "command", "ref": "git commit/push 1312254 (T-134); active GUI PID 28080 not touched/deployed; /ask не запускался", "rc": 0}
+  ],
+  "limitations": "T-134 — только UI-видимость и read-only reload self-spawn: approve/deny остаются owner-CLI (UI не вызывает approve/deny, не пишет state; reload идёт через Store::load_readonly). Runtime-tool/accept-run-хук, создающий заявку из ответа агента, по-прежнему НЕ подключён (T-130 блокер: комната/QEMU/образ) — UI показывает только уже существующие файлы data/self-spawn/requests. Опрос — каждые 400мс и repaint только пока открыта панель «Заявки» или уже есть заявки; при закрытой панели и пустой очереди новая заявка появится при следующем UI-событии/открытии панели. Новый approved при running_cell не перечитывается до завершения прогона; baseline-approved при старте не вызывает auto-reload (доступна кнопка «Перечитать state»). Авто-reload перестраивает cells из state и может потерять несохранённый ввод композера; активный GUI не деплоился. Скриншот temp-home: видны pending/approved/denied, созданный approved-сабагент в панели и центральной ленте; room на пустом temp-root «временно не готова». Owner-gate в UI виден текстом/CLI-подсказкой; кнопок approve/deny нет. T-130 предупреждает о гонке CLI-записи state с активным GUI — не запускать approve на активном UI-home без остановки/интеграции. Тест-лог/аудит содержат тестовый passphrase только в temp; реальные секреты не читались."
+}
