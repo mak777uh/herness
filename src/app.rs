@@ -154,6 +154,7 @@ pub struct HerenessApp {
     /// D-92/task-42 slice: декларативные UI-модули (только вставка prompt; не код).
     ui_modules: Vec<herness_ui::ui_modules::UiModule>,
     ui_module_errors: Vec<String>,
+    ui_modules_enabled: std::collections::HashSet<String>,
     ui_modules_last_poll: Instant,
     usage_rows: Vec<metrics::MetricRow>,
     /// D-96: строки `runs/telemetry/ask.jsonl` по id прогона — для latency-разбивки.
@@ -303,6 +304,8 @@ impl HerenessApp {
         let demo_error = std::env::var("HERNESS_UI_DEMO_ERROR").ok().as_deref() == Some("1");
         let (ui_modules, ui_module_errors) =
             herness_ui::ui_modules::load_dir(&data_dir.join("ui-modules"));
+        let ui_modules_enabled =
+            herness_ui::ui_modules::load_enabled(&data_dir.join("ui-modules-enabled.json"));
         let mut app = HerenessApp {
             root,
             runtime,
@@ -364,6 +367,7 @@ impl HerenessApp {
             right_panel: initial_right_panel,
             ui_modules,
             ui_module_errors,
+            ui_modules_enabled,
             ui_modules_last_poll: Instant::now(),
             usage_rows,
             telemetry,
@@ -2567,15 +2571,77 @@ impl HerenessApp {
                                 .size(herness_ui::typography::px(13.0)),
                         );
                         ui.add_space(6.0);
+                        let is_enabled = self.ui_modules_enabled.contains(&module.manifest.id);
+                        let mut toggle: Option<bool> = None;
+                        ui.horizontal(|ui| {
+                            if ui
+                                .button(if is_enabled { "Выключить" } else { "Включить" })
+                                .on_hover_text(
+                                    "Только владелец решает, показывать ли действия модуля. \
+                                     По умолчанию новые модули выключены.",
+                                )
+                                .clicked()
+                            {
+                                toggle = Some(!is_enabled);
+                            }
+                            if is_enabled {
+                                ui.label(
+                                    RichText::new("включён владельцем")
+                                        .color(DIM)
+                                        .size(herness_ui::typography::px(12.0)),
+                                );
+                            }
+                        });
+                        if let Some(new_enabled) = toggle {
+                            if new_enabled {
+                                self.ui_modules_enabled.insert(module.manifest.id.clone());
+                            } else {
+                                self.ui_modules_enabled.remove(&module.manifest.id);
+                            }
+                            let cell_id = self
+                                .cells
+                                .get(self.selected)
+                                .map(|cell| cell.id.clone())
+                                .unwrap_or_default();
+                            if let Err(error) = herness_ui::ui_modules::save_enabled(
+                                &self.data_dir.join("ui-modules-enabled.json"),
+                                &self.ui_modules_enabled,
+                            ) {
+                                self.action_error = Some(format!("enabled UI-модуля: {error}"));
+                            } else if let Err(error) = herness_ui::ui_modules::record_control(
+                                &self.data_dir.join("ui-modules"),
+                                &module.manifest,
+                                new_enabled,
+                                &cell_id,
+                            ) {
+                                self.action_error = Some(format!("аудит UI-модуля: {error}"));
+                            } else {
+                                herness_ui::log_line(&format!(
+                                    "gui: UI-модуль {} {} владельцем",
+                                    module.manifest.id,
+                                    if new_enabled { "включён" } else { "выключен" }
+                                ));
+                            }
+                        }
+                        if !is_enabled {
+                            ui.label(
+                                RichText::new("Выключен: действия скрыты до включения владельцем.")
+                                    .color(DIM)
+                                    .size(herness_ui::typography::px(12.0)),
+                            );
+                        }
+                        ui.add_space(6.0);
                         let mut chosen: Option<herness_ui::ui_modules::UiModuleAction> = None;
-                        for action in &module.manifest.actions {
-                            let label = action.label.trim();
-                            let hover = action
-                                .description
-                                .as_deref()
-                                .unwrap_or("Вставит подсказку в поле ввода; не отправляет");
-                            if ui.button(label).on_hover_text(hover).clicked() {
-                                chosen = Some(action.clone());
+                        if is_enabled {
+                            for action in &module.manifest.actions {
+                                let label = action.label.trim();
+                                let hover = action
+                                    .description
+                                    .as_deref()
+                                    .unwrap_or("Вставит подсказку в поле ввода; не отправляет");
+                                if ui.button(label).on_hover_text(hover).clicked() {
+                                    chosen = Some(action.clone());
+                                }
                             }
                         }
                         if let Some(action) = chosen {
@@ -3239,6 +3305,11 @@ impl eframe::App for HerenessApp {
                 if modules != self.ui_modules || errors != self.ui_module_errors {
                     self.ui_modules = modules;
                     self.ui_module_errors = errors;
+                }
+                let enabled =
+                    herness_ui::ui_modules::load_enabled(&self.data_dir.join("ui-modules-enabled.json"));
+                if enabled != self.ui_modules_enabled {
+                    self.ui_modules_enabled = enabled;
                 }
             }
             ctx.request_repaint_after(Duration::from_millis(400));

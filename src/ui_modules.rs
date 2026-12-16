@@ -6,6 +6,7 @@
 //! горячего кода здесь пока нет — это минимальный безопасный слой для UI.
 
 use serde::{Deserialize, Serialize};
+use std::collections::HashSet;
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -186,6 +187,54 @@ pub fn record_action(
     Ok(path)
 }
 
+/// Включённые модули хранятся отдельно от манифестов: по умолчанию модуль выключен
+/// до явного действия владельца в панели «Модули».
+pub fn load_enabled(path: &Path) -> HashSet<String> {
+    fs::read_to_string(path)
+        .ok()
+        .and_then(|text| serde_json::from_str::<Vec<String>>(&text).ok())
+        .map(|ids| ids.into_iter().collect())
+        .unwrap_or_default()
+}
+
+pub fn save_enabled(path: &Path, enabled: &HashSet<String>) -> Result<(), String> {
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent).map_err(|error| format!("не создать {}: {error}", parent.display()))?;
+    }
+    let mut ids: Vec<&String> = enabled.iter().collect();
+    ids.sort();
+    let text = serde_json::to_string_pretty(&ids).map_err(|error| error.to_string())?;
+    let tmp = path.with_extension("json.tmp");
+    fs::write(&tmp, text + "\n").map_err(|error| format!("не записать {}: {error}", tmp.display()))?;
+    fs::rename(&tmp, path).map_err(|error| format!("не заменить {}: {error}", path.display()))
+}
+
+/// Аудит owner-действия enable/disable (без prompt/секретов).
+pub fn record_control(
+    dir: &Path,
+    manifest: &UiModuleManifest,
+    enabled: bool,
+    cell_id: &str,
+) -> Result<PathBuf, String> {
+    fs::create_dir_all(dir).map_err(|error| format!("не создать {}: {error}", dir.display()))?;
+    let path = dir.join("ui-module-actions.jsonl");
+    let record = serde_json::json!({
+        "at": chrono::Utc::now().to_rfc3339(),
+        "module_id": manifest.id,
+        "version": manifest.version,
+        "event": if enabled { "enable" } else { "disable" },
+        "cell_id": cell_id,
+    });
+    let line = serde_json::to_string(&record).map_err(|error| error.to_string())?;
+    let mut file = fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&path)
+        .map_err(|error| format!("не открыть {}: {error}", path.display()))?;
+    writeln!(file, "{line}").map_err(|error| format!("не записать {}: {error}", path.display()))?;
+    Ok(path)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -269,6 +318,23 @@ mod tests {
         assert!(text.contains("\"module_id\":\"quick-actions\""));
         assert!(text.contains("\"cell_id\":\"sub-1\""));
         assert!(!text.contains("Ответь кратко"), "prompt не должен попадать в аудит");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn enabled_state_roundtrips_and_defaults_off() {
+        let dir = std::env::temp_dir().join(format!("herness-ui-enabled-{}", crate::room::rand_hex(6)));
+        let path = dir.join("ui-modules-enabled.json");
+        assert!(load_enabled(&path).is_empty(), "новые модули выключены по умолчанию");
+        let mut enabled = HashSet::new();
+        enabled.insert("quick-actions".to_string());
+        save_enabled(&path, &enabled).unwrap();
+        assert_eq!(load_enabled(&path), enabled);
+        let manifest = valid();
+        record_control(&dir, &manifest, true, "main").unwrap();
+        let audit = fs::read_to_string(dir.join("ui-module-actions.jsonl")).unwrap();
+        assert!(audit.contains("\"event\":\"enable\""));
+        assert!(!audit.contains("Ответь кратко"));
         let _ = fs::remove_dir_all(&dir);
     }
 }
