@@ -1,0 +1,112 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "M1 NOT MET; breakdown + first-ask preflight speedup 5.4→4.8 (profile) / official 5.1→4.8; provider+host still >4; G2 prereg E-0195 registered; no sealed/active changes.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-175 breakdown: official E2E 00:28 привеь 5.1s/total 4806/provider 1960/host 2846; стих 5.1/total 4810/provider 3092/host 1718; baseline 5.7/6.1; profile first preflight 1115ms, second 238ms; after2 first ask seconds 4.8, total 4191, provider 1825, preflight 296ms; M1 NOT MET",
+      "rc": 1
+    },
+    {
+      "kind": "command",
+      "ref": "T-175 minimal host fix: bin/room_ui.py prestart preflight after warm prestart before serving (same build_room --check, runtime shim, failure→accept-run enforcement); accept-run opt-in profile phases; no sealed/loopmod/main/room image/W03/W18/accept.py/gates change",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "T-175 tests: task_scope 20/20 unaffected; t175_speed_cases 8/8; py_compile room_ui/task_scope; test_contracts includes T-175; live after2 2 tasks × 1 call PASS, calls=1; poem under load 15.3s reported honestly",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "G2 prereg E-0195 registered, sealed, lab validate 196 experiments linked; M1 stays NOT MET/OPEN; no threshold/model/gate change",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "temp 8792/8797 with lock; active 8791/8790/GUI 28424/keys/intake untouched; lock free after runs",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "docs/M1-LATENCY-T175.md",
+      "sha256": "bd173a01e845d5583032b81186980235e6d0152c084d9e97efd1f09c4486f797"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/prereg/G2-PROVIDER-LATENCY-R1.json",
+      "sha256": "f1cb3aedbe6bcaa32eedd39fe93a924b3441d7fcdcf24d3ba30aae8fca5dbb74"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-175-evidence/summary.json",
+      "sha256": "570415be5f8995b618996107d6fc9c16194185c87204b0758ac0c3d9a7d9d882"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-175-evidence/REPORT.md",
+      "sha256": "8914922ef062eb85b8a2206119bce79888b224a9166558daa3ff1f5e06681225"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-175-evidence/official-result.json",
+      "sha256": "8c6df66e867e04fdcea4423c6afd5d0c51727ebb00a60b17a3dba00020b64d1e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-175-evidence/profile-result.json",
+      "sha256": "3ea9fe5f2e5ba741d276e4e955795b678fc8457c98a4e7bc2f714b029402928f"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-175-evidence/after2-result.json",
+      "sha256": "0163fa3ac85074c33ad9fc96bcd4bc8b79f0221aece52784fac608dee3e717fc"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-175-evidence/after2-task-1-accept-debug.log",
+      "sha256": "d09d33cf1bb1234a05708a4fae3fba1c8952f0223fa4759cdd9b6a0906a2bbf7"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/room_ui.py",
+      "sha256": "aa9646fab865dbeaa24138d3d785c86a32300d60923d49a54cf468cce07a2b1d"
+    },
+    {
+      "kind": "file",
+      "ref": "core-rs/accept-run.ps1",
+      "sha256": "06df040309945190000a1e6c9576416d1af7388af7497749a1523acd621058ce"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/t175_speed_cases.py",
+      "sha256": "2c8882939423e8d2274dc9243d53d740dacb4ccb55dbe89d54ba69e0640b2fda"
+    },
+    {
+      "kind": "command",
+      "ref": "root rebuild after T-175 docs: active_guard blocked=false, lock free; build_room --build rc=0 docs 252/252; deep rc=0; fast rc=0; pending intake hash same; GUI 28424 untouched",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "root-build.txt",
+      "sha256": "1d730b4ae64a5313a67944c49b0f9ae2f888dd15891a0e9d6cb8917d683a11c8"
+    },
+    {
+      "kind": "file",
+      "ref": "root-after-fast.txt",
+      "sha256": "4d5760d1e00026fa74ae8f2288c09f2e297565a61b1fa2b749df3693ec287528"
+    },
+    {
+      "kind": "file",
+      "ref": "root-after-deep.txt",
+      "sha256": "5a0163a0a0bbd858e8f65faabb522436d319abcd422a3897a6a093d6c1ec75f2"
+    },
+    {
+      "kind": "file",
+      "ref": "root-guard.txt",
+      "sha256": "1c654ca1dd5aae567dda8929d10016f0e21b21cf7d4e08a6f9cec4a56748a008"
+    }
+  ],
+  "limitations": "T-175 PARTIAL: breakdown измерен; минимальный безопасный host fix (prestart preflight перенесён из первого ask в room_ui startup после warm prestart, runtime shim; тот же build_room --check, failure→accept-run) сократил preflight первого ask 1115→296мс и seconds 5.4→4.8 (профильно; официальный baseline 5.1). M1 ≤4с warm **НЕ достигнута**: остались provider 1.8–3.9с (стих 3.0–6.1с, дисперсия), enqueue/PowerShell 0.5–0.7с, accept-run post ~0.9–1.1с, stamp-скан ~0.24с. After2 вторая задача попала под внешнюю нагрузку (provider 3912, enqueue 2088, preflight 4742, seconds 15.3) — честный шум, не регрессия; sample=2, только chat, 1 call, temp 8792/8797+lock. G2 prereg E-0195 (provider-bound >=60% total или >=2500мс) зарегистрирован/sealed; M1 остаётся NOT MET/OPEN, порог/модель/effort/гейты не менялись. Sealed R16/R17/loopmod/main.rs/room image/W03/W18/accept.py/гейты не менялись; active 8791/8790/GUI 28424/ключи/intake/state не тронуты. Root rebuild после T-175 docs выполнен: docs 252/252, fast/deep rc=0, pending сохранён, GUI 28424 не тронут."
+}

@@ -88,11 +88,20 @@ function Write-HernessEvent([string]$Event, [string]$Msg, [string]$Outcome = "ok
         }
     } catch { }
 }
+function Write-ProfilePhase([string]$Name) {
+    # T-175: opt-in phase timing only; no behavior change when HERNESS_ACCEPT_PROFILE != 1.
+    if ($env:HERNESS_ACCEPT_PROFILE -eq "1") {
+        try {
+            Add-Content -Path (Join-Path $runs "accept-debug.log") -Value ("profile {0} t={1} ms" -f $Name, [int]((Get-Date) - $acceptStarted).TotalMilliseconds) -ErrorAction SilentlyContinue
+        } catch { }
+    }
+}
 $firstFeedbackMs = -1
 if ($Mode -eq "loop-bridge") {
     & $python $streamScript start --id $streamId | Out-Null
     $firstFeedbackMs = [int]((Get-Date) - $acceptStarted).TotalMilliseconds
 }
+Write-ProfilePhase "after_stream_start"
 # BUG-015: старый журнал не должен пережить ранний отказ (UNKNOWN/stale answer).
 Remove-Item (Join-Path $runs "journal.bin") -Force -ErrorAction SilentlyContinue
 
@@ -162,6 +171,7 @@ if ((Test-Path $room) -and $Mode -ne "none") {
     }
     Write-HernessEvent "accept.preflight" "preflight check" "ok" "" ([double]$preflightSw.ElapsedMilliseconds)
 }
+Write-ProfilePhase "after_preflight"
 
 $env:HS_MODE = $Mode
 # Адрес моста внутри комнаты. При restrict=on это гостевой адрес guestfwd (10.0.2.15),
@@ -230,11 +240,13 @@ if ($Net) {
 if ($Mode -eq "loop-bridge" -and $Net -and -not $env:HS_COLD -and -not $HostRun -and -not $HostSession -and -not $env:HS_HOST_RUN -and -not $env:HS_HOST_SESSION -and -not $NetRestrict -and (Test-Path $criteriaPath)) {
     $criteriaAbs = (Resolve-Path -LiteralPath $criteriaPath).Path
     Remove-Item $journalPath -Force -ErrorAction SilentlyContinue
+    Write-ProfilePhase "before_warm"
     $warmSw = [System.Diagnostics.Stopwatch]::StartNew()
     $warmOut = & $python (Join-Path $root "bin\warm_room.py") --ask --criteria $criteriaAbs --out $journalPath --seconds $TimeoutSec 2>&1
     $warmCode = $LASTEXITCODE
     $warmSw.Stop()
     $warmAskMs = [int]$warmSw.ElapsedMilliseconds
+    Write-ProfilePhase "after_warm"
     foreach ($line in $warmOut) {
         $text = "$line".Trim()
         if ($text -match '^warm:') { Write-Host $text }
@@ -249,13 +261,17 @@ if ($Mode -eq "loop-bridge" -and $Net -and -not $env:HS_COLD -and -not $HostRun 
             if ($text -match '^итог:\s*(\S+)') { $verdict = $Matches[1] }
             Write-Host $text
         }
+    Write-ProfilePhase "after_accept"
     & $python (Join-Path $root "bin\user_message.py") --journal $journalPath --verdict $verdict --criteria $criteriaAbs | Out-Null
+    Write-ProfilePhase "after_user_message"
     Invoke-SelfSpawnHook $journalPath $verdict
         $elapsed = [math]::Round(((Get-Date) - $acceptStarted).TotalSeconds, 1)
     & $python $streamScript events --journal $journalPath | Out-Null
     & $python $streamScript done --verdict $verdict --seconds $elapsed --journal $journalPath --first-feedback-ms $firstFeedbackMs | Out-Null
+    Write-ProfilePhase "after_stream_done"
         $wallMs = [int]((Get-Date) - $acceptStarted).TotalMilliseconds
     & $python $telemetryScript --root $root --run $streamId --cell "herness" --status $verdict --verdict $verdict --wall-ms $wallMs --warm-ask-ms $warmAskMs --first-feedback-ms $firstFeedbackMs | Out-Null
+    Write-ProfilePhase "after_telemetry"
         $runOutcome = if ($verdict -eq "PASS") { "ok" } else { "error" }
         Write-HernessEvent "accept.run.end" "run finished" $runOutcome "" ([double]$wallMs)
         exit $acceptCode

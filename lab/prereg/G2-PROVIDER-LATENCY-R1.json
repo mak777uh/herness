@@ -1,0 +1,45 @@
+{
+ "id": "E-0195",
+ "title": "G2-PROVIDER-LATENCY-R1: provider-bound floor and M1 warm latency classification (T-175)",
+ "question": "Как честно классифицировать M1 ≤4с warm, когда провайдер занимает большую и нестабильную долю total, и какие измерения/критерии отделяют provider floor от host overhead без ослабления M1 и гейтов?",
+ "hypothesis": "На фиксированных 2 chat-кейсах (1 call, temp 8792/8797, lock) provider_ms варьирует ~1.6–6.1с; при provider_ms >= 60% total или provider_ms >= 2500 мс цель ≤4с недостижима без изменения provider/model/effort. M1 должен иметь отдельный provider budget/исключение, а host target — без provider; T-175 не заявляет M1 PASS только из-за host ускорения.",
+ "criterion": "Будущий G2 PASS (решение) при 2 кейсах × 1 call на temp: зафиксировать provider_ms, room_ms, enqueue, accept-run pre/post и total; классифицировать provider-bound если (a) provider_ms >= 60% total ИЛИ (b) provider_ms >= 2500 мс; иначе host-bound и вернуть host-задачу. M1 остаётся NOT MET до отдельного решения владельца/лида; никаких изменений M1/гейтов в этом prereg нет.",
+ "success_criteria": "для 2 кейсов получены provider_ms, room_ms, warm_ask_ms, wall_ms, enqueue_to_worker_ms, total_ms, calls; применена формула (a)/(b); записаны ограничения (шум провайдера, sample=2); при provider-bound — предложено пересмотреть provider/model/effort или переопределить M1 отдельным решением; host-bound — вернуть host-задачу; гейты и sealed не меняются.",
+ "primary_metric": "provider_ms / total_ms ratio и provider_ms absolute floor на 2 фиксированных chat-кейсах (1 call each); отдельно host overhead = total_ms - provider_ms и preflight/enqueue/post фазы.",
+ "baseline_red": "T-175 E2E 00:28: привеь total 4806/provider 1960 (41%); стих 4810/3092 (64%); T-175 profile: 5047/2032 и 4902/3016; after2: 4191/1825 и 14390/3912 (нагрузка). Уже один стих provider >=2500 => (b) provider-bound; привеь — host/preflight-доминирован, не provider-bound по (a)/(b) (≈43%).",
+ "arms": [
+  "G2 analysis: 2 controlled chat prompts привеь, расскажи стих; 1 call each; temp 8792/8797 + lock; same model/reasoning_effort; без ретраев; запись telemetry/result/phase profile.",
+  "T-175 host fix (не G2): prestart preflight out of first ask; M1 не PASS; G2 не является разрешением на изменение провайдера/гейтов."
+ ],
+ "unit_of_analysis": "один chat-кейс (2 промпта) → provider_ms/total_ms/room/enqueue; sample = 2; отдельно host overhead; классификация provider-bound по (a)/(b).",
+ "test": "temp 8792/8797 + ops/harness.lock; 2 tasks × 1 call; e2e-headless/telemetry/result + опционально HERNESS_ACCEPT_PROFILE=1 phase log; активные 8791/8790/GUI/ключи/intake/state не трогать; no sealed/gates.",
+ "stopping_rule": "G2 даёт только классификацию и prereg-решение; PASS G2 не означает M1 PASS; при provider-bound — честный provider floor и отдельное решение владельца/лида (provider/model/effort или порог M1); при host-bound — задача на host-профиль; любые изменения M1/гейтов только отдельным решением.",
+ "negative_controls": [
+  "не выдавать G2 PASS за M1 PASS и не снижать порог M1 ≤4с;",
+  "provider_ms >=2500 или >=60% total не скрывать за host-ускорением;",
+  "host overhead (preflight/enqueue/post) не игнорировать привеь (provider <60%);",
+  "не подменять реальные 2 кейса/1 call синтетикой; шум/нагрузка фиксируются;",
+  "active 8791/8790/GUI/ключи/intake/state, loopmod/main.rs/sealed R16/R17/W03/W18/accept.py/гейты не трогать."
+ ],
+ "sensitivity": "G2 должна различать: стих с provider 3.0–6.1с — provider-bound; привеь с provider ~1.8–2.0с и total 4.2–4.8с — host/preflight-bound до 4с; при provider 2.5с+ даже идеальный host не гарантирует ≤4с. Изменение M1/гейтов не допускается этим prereg.",
+ "recommendation": "Зарегистрировать G2 и приложить к T-175; M1 ≤4с остаётся NOT MET/OPEN; не менять провайдера, модель, reasoning_effort или порог без отдельного решения владельца/лида.",
+ "implementation_scope": "Только prereg/документ G2; никакого кода/активного/sealed изменения. T-175 host fix уже описан в docs/M1-LATENCY-T175.md.",
+ "refs_search": [
+  "docs/M1-LATENCY-T175.md",
+  "lab/tasks/T-175-evidence/summary.json",
+  "lab/tasks/T-175-evidence/REPORT.md",
+  "lab/tasks/T-175-evidence/after2-result.json",
+  "lab/tasks/T-175-evidence/profile-result.json",
+  "lab/tasks/T-175-evidence/official-result.json"
+ ],
+ "known_limits": [
+  "T-175 — диагностика/минимальный host fix, не закрытие M1: 2 кейса, 1 run, сильная дисперсия провайдера и внешняя нагрузка; sample=2 не статистика.",
+  "G2 — prereg/классификация, не выполненный прогон; provider-bound вывод по baseline/after — предварительный; порог M1 не меняется.",
+  "После T-175 root rebuild после docs требуется отдельно (root fast/deep); T-175 сам active data не трогает."
+ ],
+ "date": "2026-12-17",
+ "owner": "herness-dev",
+ "status": "open",
+ "schema": 2,
+ "predecessor": "T-175; E-0194 OPT-021 unrelated; M1 target from E2E/G1"
+}

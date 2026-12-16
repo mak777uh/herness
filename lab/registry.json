@@ -2024,6 +2024,15 @@
    "status": "running",
    "updated": "2026-12-16",
    "note": "T-171 decision: B recommended first; A/R17 fallback requires owner/lead decision; prototype not implemented; see docs/OPT-021-ARCH-DECISION.md and lab/tasks/T-171-result.json."
+  },
+  {
+   "id": "E-0195",
+   "title": "G2-PROVIDER-LATENCY-R1: provider-bound floor and M1 warm latency classification (T-175)",
+   "hypothesis": "На 2 chat-кейсах provider_ms 1.6-6.1s; при provider>=60% total или >=2500ms M1<=4s недостижим без provider/model/effort; M1 остаётся NOT MET; G2 только классификация.",
+   "prereg": "lab/prereg/G2-PROVIDER-LATENCY-R1.json",
+   "status": "running",
+   "updated": "2026-12-17",
+   "note": "T-175: prereg G2; M1 NOT MET; host preflight fix first ask 5.4->4.8s; no sealed/active change; see docs/M1-LATENCY-T175.md."
   }
  ]
 }

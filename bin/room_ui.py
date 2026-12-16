@@ -785,6 +785,11 @@ def main(argv: list[str] | None = None) -> int:
             if ping:
                 print(f"тёплая комната: ready (boot {ping.get('boot_ms')} мс, "
                       f"daemon {ping.get('daemon_pid')})")
+                # T-175: warm QEMU touch acc.img mtime; do the existing preflight
+                # verification here (after prestart, before serving) so first ask
+                # does not pay a duplicate ~1.1s WSL loop-mount. If check fails,
+                # accept-run still enforces its own preflight.
+                _refresh_room_stamp_after_prestart()
             else:
                 print("тёплая комната: prestart не удался — будет честный холодный fallback")
         except Exception as exc:  # noqa: BLE001 — prestart не должен мешать окну
@@ -803,6 +808,52 @@ def main(argv: list[str] | None = None) -> int:
     except KeyboardInterrupt:
         print("\nостановлено")
     return 0
+
+
+def _room_stamp_fresh() -> bool:
+    stamp = ROOT / "runs" / "accept" / "room-check.ok"
+    try:
+        stamp_mtime = stamp.stat().st_mtime
+    except OSError:
+        return False
+    for source in ("core-rs/acc.img", "README.md", "lab/room.json", "docs"):
+        path = ROOT / source
+        if not path.exists():
+            continue
+        if path.is_file():
+            if path.stat().st_mtime > stamp_mtime:
+                return False
+        else:
+            for item in path.rglob("*"):
+                if item.is_file() and item.stat().st_mtime > stamp_mtime:
+                    return False
+    return True
+
+
+def _refresh_room_stamp_after_prestart() -> None:
+    if _room_stamp_fresh():
+        return
+    try:
+        import subprocess
+
+        env = os.environ.copy()
+        runtime = Path(os.environ.get("HERNESS_RUNTIME_ROOT", r"C:\Users\Admin\AppData\Local\herness-ui\runtime"))
+        if runtime.is_dir():
+            env["PATH"] = str(runtime) + os.pathsep + env.get("PATH", "")
+            env["PYTHONPATH"] = str(runtime) + (
+                os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else ""
+            )
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "bin" / "build_room.py"), "--check"],
+            cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=90, env=env,
+        )
+        if proc.returncode == 0:
+            print("prestart preflight: образ проверен, штамп обновлён")
+        else:
+            print(f"prestart preflight: build_room --check rc={proc.returncode} — первый ask проверит снова")
+    except Exception as exc:  # noqa: BLE001 — preflight не должен мешать окну
+        print(f"prestart preflight не выполнен ({type(exc).__name__}): первый ask проверит снова")
 
 
 if __name__ == "__main__":
