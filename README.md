@@ -147,4 +147,4 @@ DESIGN.md         заметки о дизайне и исследованиях
 
 ## Лицензия
 
-Отдельная лицензия проекта пока не заявлена; шрифты Inter и JetBrains Mono распространяются по OFL — см. [LICENSES/](LICENSES/).
+Код herness-ui распространяется по **MIT** — см. [LICENSE](LICENSE). Шрифты Inter и JetBrains Mono остаются под OFL — см. [LICENSES/](LICENSES/).
