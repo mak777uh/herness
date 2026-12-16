@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T21:11:53Z",
+  "updated_at": "2026-12-16T21:18:37Z",
   "tasks": [
     {
       "id": "T-101",
@@ -6839,6 +6839,125 @@
       "trace_id": null,
       "blocked_by": [
         "T-171"
+      ]
+    },
+    {
+      "id": "T-173",
+      "title": "UI deploy-preflight after T-170: candidate build/tests/hashes on 6d1b6a1 (no deploy)",
+      "kind": "review",
+      "goal": "T-170 UI is 6d1b6a1 with CI success; T-166 candidate is old 928b011. Re-run deploy-preflight for current UI: lib+bin tests/cargo check, temp screenshots, candidate exe/CLI build in temp/fresh copy, hashes/size; no active deploy; active GUI PID 28424/root/keys/intake untouched; no release/tag.",
+      "acceptance": "Tests pass; candidate exe/CLI hashes/commands; temp screenshots; active hashes unchanged; explicit limits (manual CUA not run); result/evidence.",
+      "status": "claimed",
+      "owner": "room-ui",
+      "impact": 4,
+      "cost": "S",
+      "tie": 20,
+      "created_at": "2026-12-16T21:15:59Z",
+      "claimed_at": "2026-12-16T21:16:00Z",
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-170"
+      ]
+    },
+    {
+      "id": "T-174",
+      "title": "Root readiness after T-170/T-172: rebuild/deep; verify addcae7 CI and pending intake",
+      "kind": "build",
+      "goal": "Root fast FAIL/нет штампа after T-170/T-172 docs (UI/root commits). Check lock/pending intake/guard; rebuild root safely if guard allows; run fast/deep; preserve intake; active GUI 28424/rooms untouched. Verify CI addcae7 (in progress) and T-172 CI; no gate weakening.",
+      "acceptance": "Root readiness restored or exact blocked; deep/fast evidence; pending intake preserved; CI status evidence; active data untouched; result.",
+      "status": "done",
+      "owner": "herness-dev",
+      "impact": 5,
+      "cost": "S",
+      "tie": 30,
+      "created_at": "2026-12-16T21:15:59Z",
+      "claimed_at": "2026-12-16T21:16:00Z",
+      "finished_at": "2026-12-16T21:18:37Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "command",
+          "ref": "T-174: lock free; active_guard blocked=false; pending intake T-20261215T173846-aa9b010f.json preserved same sha256 098fe9eb…; active GUI PID 28424 unchanged; rooms 8791/8790 untouched; no active workers",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "before: herness-cli --check --fast rc=1 (no stamp); --check --deep rc=1 (docs 3 missing из 250; room НЕ ГОТОВА)",
+          "rc": 1
+        },
+        {
+          "kind": "command",
+          "ref": "python bin/build_room.py --build (runtime shim, active root) rc=0: собрано; docs 250/250; образ совпадает с манифестом",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "after: herness-cli --check --fast rc=0 (273 ms cached); --check --deep rc=0; acc.img sha256 d6adac43…",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "CI T-172 addcae7 run 49906096571 success; T-171 c196132 run 49903430338 success; T-169 7f94853 run 49902061132 success; no gate weakening",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-174-evidence/summary.json",
+          "sha256": "cc43eb83066fc0fd87f4f236807f3903a5e531e0575f0ae8da53e5ed2e63c804"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-174-evidence/REPORT.md",
+          "sha256": "d3f2856bf66f7743aeeadef7fa69fd9671c96b2de388e5227d9a8b3e3c92f8ac"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-174-evidence/before-deep.txt",
+          "sha256": "165336a7e7c1cc9e656385ecb7a20be92da615196ca6ec06394103d19fa2f85a"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-174-evidence/build.txt",
+          "sha256": "714491d12afe702c31576f6bb0d4c45f4c988baffef4bffe3f03d2fdbe761bbb"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-174-evidence/after-fast.txt",
+          "sha256": "417bee4bda578d51951c05f76825ba4dc20f3b6a8dbc6a8630d8805e7f163fc5"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-174-evidence/after-deep.txt",
+          "sha256": "576b4af70f97f440165f9f79ffe4cf022bcff72507b5c83c7c592b3f7b116181"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-174-evidence/before-state.json",
+          "sha256": "67981990bfee571cd8b46b332f6591b2841321fd685785a50bb89c8b8effb242"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-174-evidence/after-state.json",
+          "sha256": "d45871e93b8c96ef1e6e46a486a20e7049c20c3a070247fdd98383956467df22"
+        }
+      ],
+      "limitations": "T-174 PASS: root fast FAIL/no stamp после T-170/T-172 docs исправлен безопасной пересборкой образа (docs 3 missing → 250/250); build rc=0; fast rc=0 (273 ms cached); deep rc=0. active guard blocked=false, lock free; pending intake сохранён (sha256 до=после); active GUI PID 28424, комнаты 8791/8790, состояние/ключи/история/intake не тронуты; активных воркеров нет. CI T-172 addcae7 run 49906096571 success; T-171/T-169 runs success; гейты не менялись/не ослаблялись. T-170/T-172 docs не переписывались; sealed R16/R17 не менялись; temp-стенд не использовался. lead_cycle --deep не перезапускался (root fast/deep); T-166 UI deploy preflight отдельно.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-170",
+        "T-172"
       ]
     }
   ]
