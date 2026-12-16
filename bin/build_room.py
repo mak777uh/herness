@@ -177,11 +177,42 @@ def check(manifest: dict) -> int:
     return 0
 
 
+def stamp_fresh() -> bool:
+    """T-182: cheap host-only freshness check (no WSL/mount); same inputs as accept-run."""
+    stamp = ROOT / "runs" / "accept" / "room-check.ok"
+    try:
+        stamp_mtime = stamp.stat().st_mtime
+    except OSError:
+        return False
+    newest = None
+    for source in ("core-rs/acc.img", "README.md", "lab/room.json", "docs"):
+        path = ROOT / source
+        try:
+            if path.is_file():
+                ts = path.stat().st_mtime
+                newest = ts if newest is None else max(newest, ts)
+            elif path.is_dir():
+                for item in path.rglob("*"):
+                    try:
+                        if item.is_file():
+                            ts = item.stat().st_mtime
+                            newest = ts if newest is None else max(newest, ts)
+                    except OSError:
+                        return False
+        except OSError:
+            return False
+    return newest is not None and stamp_mtime > newest
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="сборка и проверка комнаты")
     parser.add_argument("--build", action="store_true")
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--stamp-fresh", action="store_true",
+                        help="T-182: fast host-only freshness of runs/accept/room-check.ok (no WSL)")
     args = parser.parse_args(argv if argv is not None else sys.argv[1:])
+    if args.stamp_fresh:
+        return 0 if stamp_fresh() else 1
     manifest = load()
     if args.build:
         # D-90/BUG-017: никогда не пересобирать активный root во время прогона/pending intake.

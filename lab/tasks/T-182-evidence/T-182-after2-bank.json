@@ -1,0 +1,32 @@
+{
+  "questions": [
+    {
+      "id": "r-punctuation",
+      "suite": "t182",
+      "prompt": "как дела???",
+      "check": {
+        "kind": "manual",
+        "flags": [
+          "no_stall",
+          "nonempty"
+        ],
+        "soft_max_seconds": 15
+      },
+      "note": "пунктуация/опечатки."
+    },
+    {
+      "id": "r-bot",
+      "suite": "t182",
+      "prompt": "Ты бот?",
+      "check": {
+        "kind": "manual",
+        "flags": [
+          "no_stall",
+          "nonempty"
+        ],
+        "soft_max_seconds": 15
+      },
+      "note": "identity, коротко."
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T22:13:58Z",
+  "updated_at": "2026-12-16T22:28:00Z",
   "tasks": [
     {
       "id": "T-101",
@@ -7843,6 +7843,118 @@
         "revision": 1,
         "updated_at": "2026-12-16T22:13:48+00:00"
       }
+    },
+    {
+      "id": "T-182",
+      "title": "M1 host overhead после T-180: 6/10 host+provider — минимальное безопасное сокращение",
+      "kind": "fix",
+      "goal": "T-180 adjudication: M1 ≤4с NOT MET; 6/10 rough cases host+provider (provider 1468–1908ms; host median 2641ms; enqueue 750, accept pre/post 1512, room 284). Implement the smallest safe host-only latency reduction from T-180 candidates (merge postprocess/parallel/persistent pwsh/fast stamp etc. — choose one with evidence) without weakening correctness, gates, sealed/room-image, or active; test same rough cases on temp 8792/8797 + lock (≤2-4 tasks), measure before/after; update M1/G2 evidence; if no safe win, honest provider-bound conclusion. No active root/GUI without active-guard; root rebuild after docs.",
+      "acceptance": "Measured before/after on identical temp cases; tests/no regressions; evidence + M1/G2 note; no sealed/active changes; result/limits. If blocked, honest.",
+      "status": "done",
+      "owner": "herness-dev",
+      "impact": 5,
+      "cost": "M",
+      "tie": 30,
+      "created_at": "2026-12-16T22:11:56Z",
+      "claimed_at": "2026-12-16T22:11:56Z",
+      "finished_at": "2026-12-16T22:28:00Z",
+      "prereg": null,
+      "verdict": "PARTIAL",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "T-182 fast stamp tests: t182_stamp_cases 6/6 (missing/fresh/newer docs/newer acc.img/new docs/missing input); py_compile ok; test_contracts case added",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "T-182 microbench: Python stamp_fresh 15.9/14.7/17.2ms vs old PowerShell scan 158ms; ~100–140ms net saving on fresh preflight",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "T-182 temp 8792/8797+lock before 4 rough cases: 4/4 PASS calls=1, seconds 5.3/5.7/4.5/5.3; after same 4: 4/4 PASS calls=1, seconds 9.7/10.2/10.2/12.1 under external load (enqueue 1667–2208 vs 652–859ms, room 722–1041 vs 198–239ms); after2 2 same cases 6.6/11.7s; no end-to-end win proven; no functional regression",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "T-182 root/active: guard false, lock free, pending same; build_room --check rc0; herness-cli --deep rc0; fast rc0 cached 01:27:28; GUI 8048/QEMU 15308 untouched; no sealed/deploy/restart changes",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "T-182 coverage M1 note updated with fast-stamp component + no e2e win; update_coverage --verify OK (21 groups, active 8, next M1); M1 NOT MET; G2 E-0195 4/10 provider-bound unchanged",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-182-evidence/summary.json",
+          "sha256": "b72a23b338855d3583802362143af744975ba7c202ce4e1663a7d3879d8ef7e8"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-182-evidence/REPORT.md",
+          "sha256": "8473a3d86d0741ab60817372489188662d7eebeb90dae4e61fb9f418e044a73d"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-182-evidence/before-result.json",
+          "sha256": "598ca780834acc82d95caf5cdb744fc15e231c48dd63a6d9cce54a3fd3f25372"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-182-evidence/after-result.json",
+          "sha256": "8568c1db9b61e125d9e0522e899864f1285c502cad73dbbdbb91d6d98d766d74"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-182-evidence/after2-result.json",
+          "sha256": "9e2942b3c3d3f2a56e247d4e7ba513ada8f04dbf6b87e5114b60752e5417013e"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-182-evidence/stamp-microbench.txt",
+          "sha256": "6dbdf48efa99fca4a80276243a52577bd868693dc3fc003179ebe2e373b71959"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-182-evidence/coverage-before.json",
+          "sha256": "db73d0eb06def08f1de07c6119c54e96966a4b3d5b7cce3055ea7a1385ce0d36"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-182-evidence/coverage-after.json",
+          "sha256": "46beda5f5aa2758f8d01fa98e75f8fd15af0d2d3ded92d84e0d54681adf1b1a6"
+        },
+        {
+          "kind": "file",
+          "ref": "bin/build_room.py",
+          "sha256": "8ed87fa4f9b8669a324ec68683a337d434061f6138d32fc61ef976d3166bdd31"
+        },
+        {
+          "kind": "file",
+          "ref": "core-rs/accept-run.ps1",
+          "sha256": "aeccd3048e40554a70644b9aaeffd0a95a2a9bc1d3605872e58d13b897d72815"
+        },
+        {
+          "kind": "file",
+          "ref": "tests/t182_stamp_cases.py",
+          "sha256": "c9fe4df74543631bc1d10de08e3cbd103b8cbef2ee03ad6b45bf8ba9bd9d00fa"
+        },
+        {
+          "kind": "file",
+          "ref": "tests/test_contracts.py",
+          "sha256": "7273fefbbe16302e704729faf40b98fb55a359b1f5c682269b4af32e604814e2"
+        }
+      ],
+      "limitations": "T-182 PARTIAL: chosen minimal safe host-only candidate fast stamp implemented (build_room.stamp_fresh/--stamp-fresh; accept-run uses same-input Python freshness check with full WSL preflight fallback; t182 tests 6/6). Component microbench: Python 15.9/14.7/17.2ms vs old PowerShell 158ms (~100–140ms net on fresh preflight); e2e before 4/4 PASS calls=1 seconds 5.3/5.7/4.5/5.3; after same 4 under external load 9.7–12.1s, enqueue 1667–2208 vs 652–859ms, room 722–1041 vs 198–239ms; after2 2 cases 6.6/11.7s — no end-to-end latency win proven, no functional regression. M1 NOT MET; E-0195 adjudication 4/10 provider-bound, 6/10 host+provider unchanged; safe component win not enough to close host 2.4–4.4s/provider floor. Root guard false/lock free/pending same; build_room --check rc0, deep rc0, fast rc0 cached 01:27:28; active GUI 8048/QEMU 15308 untouched; no sealed/loopmod/main/room image/W03/W18/accept/gates/active changes. Sample small/noisy (4+4+2, one run each); external load confounds after; no statistical claim.",
+      "reason": "Safe fast-stamp host component win (16ms vs 158ms scan) implemented/tested; M1 still NOT MET; e2e after under external load slower, no end-to-end win proven; G2 E-0195 4/10 provider-bound unchanged; root fast/deep rc0, active untouched.",
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-180"
+      ]
     }
   ]
 }

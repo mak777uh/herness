@@ -1,0 +1,4 @@
+T-182 component benchmark on root docs (acc.img/README/room.json/docs):
+python build_room.stamp_fresh scan: 15.9, 14.7, 17.2 ms (3 runs, pure function)
+PowerShell previous Get-ChildItem/Measure-Object scan: 158 ms
+expected savings on fresh-stamp preflight ~100-140 ms (plus Python process startup), not enough to close host 2.4-4.4s/provider floor.

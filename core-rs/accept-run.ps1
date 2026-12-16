@@ -123,21 +123,10 @@ if ((Test-Path $room) -and $Mode -ne "none") {
     $roomStamp = Join-Path $runs "room-check.ok"
     $needRoomCheck = $true
     if ((Test-Path $roomStamp) -and (-not $env:HERNESS_ROOM_CHECK_FORCE)) {
-        $stampUtc = (Get-Item $roomStamp).LastWriteTimeUtc
-        $inputs = @()
-        foreach ($candidate in @((Join-Path $root "core-rs\acc.img"), (Join-Path $root "README.md"),
-                (Join-Path $root "lab\room.json"), (Join-Path $root "docs"))) {
-            if (Test-Path $candidate) {
-                $item = Get-Item $candidate
-                if ($item.PSIsContainer) {
-                    $inputs += Get-ChildItem $candidate -Recurse -File -ErrorAction SilentlyContinue
-                } else {
-                    $inputs += $item
-                }
-            }
-        }
-        $newest = ($inputs | Measure-Object LastWriteTimeUtc -Maximum).Maximum
-        if ($newest -and $stampUtc -gt $newest) { $needRoomCheck = $false }
+        # T-182: fast host-only freshness check (same inputs: acc.img, README, room.json, docs);
+        # any error/non-zero keeps the existing WSL preflight below (no weakening).
+        & $python (Join-Path $root "bin\build_room.py") --stamp-fresh | Out-Null
+        if ($LASTEXITCODE -eq 0) { $needRoomCheck = $false }
     }
     # BUG-015: WSL loop-mount иногда транзиентно падает под параллельной сборкой/деплоем;
     # повторяем проверку образа (2 попытки), но не скрываем настоящий дрейф: обе неудачи — FAIL.
