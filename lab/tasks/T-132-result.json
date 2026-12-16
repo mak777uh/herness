@@ -1,0 +1,35 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "python tests/test_contracts.py (58/58)",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "python tests/self_spawn_cases.py (34/34)",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "python bin/lead_cycle.py --root C:/111/herness --lab C:/111/herness-lab --ui-repo C:/111/herness-ui-rs (OK, 8/8)",
+      "rc": 0
+    },
+    {
+      "kind": "ci",
+      "ref": "GitHub Actions gates b352e95 — success (7/7 jobs)",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/bin/lead_cycle.py",
+      "sha256": "9099e56e7586a63a14a93e2dad4cb50fbbd1e5e9fc355314626f41c4b1526842"
+    },
+    {
+      "kind": "log",
+      "ref": "schedule-809fb467-e698-4906-ba0f-d91e60ef1e21 prompt updated with --ui-repo"
+    }
+  ],
+  "limitations": "T-132: убраны абсолютные пути чекаутов/деплоя из bin/lead_cycle.py (claims/compile gates); CLI/UI EXE defaults через домашний каталог/env, UI repo и lab передаются --ui-repo/--lab; CI combined b352e95 зелёный (7/7). Локальный полный gates зависит от окружения (jsonschema/claims live), не является релизным гейтом. Daily-status push-гонка исправляется отдельным перезапуском. T-130/T-128 host-only self-spawn остаётся без runtime/UI-интеграции."
+}

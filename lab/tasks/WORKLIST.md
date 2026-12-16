@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T14:29:03Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T14:37:18Z`.
 
 ## Сводка
-- всего задач: 85
-- open: 0; active: 1; blocked: 53; done: 31
+- всего задач: 87
+- open: 0; active: 2; blocked: 53; done: 32
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -18,7 +18,8 @@
 
 ## Активные
 
-- `T-132` — D-92/T-131 CI fix: убрать абсолютные пути чекаутов из lead_cycle (claims/compile gates); schedule/docs передают --ui-repo; вернуть combined CI в зелёный · owner: lead · status: claimed
+- `T-133` — D-92/task-75: self-spawn runtime/host hook — маркер главного → pending-заявка T-130 через request_from_markers; владелец одобряет CLI; без прямого state · owner: herness-dev · status: claimed
+- `T-134` — D-92/task-75: UI self-spawn queue — показать pending/approved заявки из data/self-spawn/requests, обновить state после owner-CLI approve; tests/screenshot; без прямого approve · owner: room-ui · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -131,6 +132,7 @@
 
 ## Закрытые (последние)
 
+- `T-132` — PASS · 2026-12-16T14:37:02Z — D-92/T-131 CI fix: убрать абсолютные пути чекаутов из lead_cycle (claims/compile gates); schedule/docs передают --ui-repo; вернуть combined CI в зелёный
 - `T-130` — PASS · 2026-12-16T14:27:03Z — D-92/task-75 follow-up: self-spawn сабагента главным — owner-gated runtime/UI-протокол с лимитами и аудитом, без прямого доступа к state
 - `T-131` — PASS · 2026-12-16T14:17:20Z — D-92 lead-cycle: общая проверка готовности в каждом цикле — root/lab/board/UI/активный GUI + отчёт и правило
 - `T-128` — PASS · 2026-12-16T14:10:23Z — D-92/task-75: проектная структура UI — только главные вкладки, сабагенты в отдельной панели, задачи по главному/проекту, авто-разбор в рамках проекта
@@ -150,7 +152,6 @@
 - `T-115` — PASS · 2026-12-16T00:55:00Z — D-92/task-42 safety: LKG enabled-состояния UI-модулей — битый enabled.json откатывается на .lkg
 - `T-114` — PASS · 2026-12-16T00:48:43Z — D-71/G2: rough-10 после BUG-015/016 — 9 PASS + известный #9 blocked (6.9с, без reset/UNKNOWN)
 - `T-113` — PARTIAL · 2026-12-16T00:41:23Z — D-56/speed: build_room --check пишет room-check.ok; первый ask после проверки не платит ~0.73с WSL-loop
-- `T-112` — PARTIAL · 2026-12-16T00:34:09Z — D-56/speed: тёплый путь — реальный python вместо WindowsApps-шима (HERNESS_PYTHON), build_room/extract_journal остаются через runtime-шим
 
 ## Stuck-guard
 

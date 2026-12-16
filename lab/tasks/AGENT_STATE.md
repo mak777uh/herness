@@ -1,14 +1,15 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-16T14:29:03Z`; задач: 85; open: 0; active: 1; blocked: 53; done: 31; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-16T14:37:18Z`; задач: 87; open: 0; active: 2; blocked: 53; done: 32; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - готовых open-задач нет; см. вопросы и blocked.
 
 ## Активные
 
-- `T-132` — D-92/T-131 CI fix: убрать абсолютные пути чекаутов из lead_cycle (claims/compile gates); schedule/docs передают --ui-repo; вернуть combined CI в зелёный (owner: lead)
+- `T-133` — D-92/task-75: self-spawn runtime/host hook — маркер главного → pending-заявка T-130 через request_from_markers; владелец одобряет CLI; без прямого state (owner: herness-dev)
+- `T-134` — D-92/task-75: UI self-spawn queue — показать pending/approved заявки из data/self-spawn/requests, обновить state после owner-CLI approve; tests/screenshot; без прямого approve (owner: room-ui)
 
 ## Вопросы, требующие ответа
 

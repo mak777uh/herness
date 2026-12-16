@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T14:12:11Z",
+  "generated_at": "2026-12-16T14:37:18Z",
   "agents": [
     "herness-dev",
     "room-ui"
@@ -8,13 +8,23 @@
   "assignments": [
     {
       "agent": "herness-dev",
-      "task_id": "T-130",
-      "title": "D-92/task-75 follow-up: self-spawn сабагента главным — owner-gated runtime/UI-протокол с лимитами и аудитом, без прямого доступа к state",
-      "goal": "D-92 self-mod / owner-gated self-spawn",
-      "acceptance": "главный агент может запросить создание своего сабагента безопасным owner-gated способом (runtime-tool/команда → хост/UI создаёт, не прямой write state); лимиты (макс. число/имя/саб-агентов), owner approval и аудит; ошибки/отказы без создания; тесты на запрет/лимит/аудит; docs; не заявлять end-to-end без active; активный root/GUI не ломать; если нужен rebuild образа — подготовить и указать блокер",
+      "task_id": "T-133",
+      "title": "D-92/task-75: self-spawn runtime/host hook — маркер главного → pending-заявка T-130 через request_from_markers; владелец одобряет CLI; без прямого state",
+      "goal": "D-92 self-spawn integration",
+      "acceptance": "hook в worker/accept-run/room_ui разбирает маркер [[herness-spawn-subagent: name=...]] из ответа главного и вызывает request_from_markers → pending-заявка; approve/deny/state не выполняет; лимиты/аудит T-130; ошибки/злые маркеры не создают ячейку; тесты (temp); docs; активный state/GUI не менять; без deploy; end-to-end в GUI не заявлять",
       "owner": "herness-dev",
       "status": "claimed",
-      "prompt": "Ты — herness-dev. Автодиспетчер назначил тебе задачу T-130 (owner=herness-dev, status=claimed).\n\nЗаголовок: D-92/task-75 follow-up: self-spawn сабагента главным — owner-gated runtime/UI-протокол с лимитами и аудитом, без прямого доступа к state\nЦель: D-92 self-mod / owner-gated self-spawn\nAcceptance: главный агент может запросить создание своего сабагента безопасным owner-gated способом (runtime-tool/команда → хост/UI создаёт, не прямой write state); лимиты (макс. число/имя/саб-агентов), owner approval и аудит; ошибки/отказы без создания; тесты на запрет/лимит/аудит; docs; не заявлять end-to-end без active; активный root/GUI не ломать; если нужен rebuild образа — подготовить и указать блокер\n\nОграничения: работай в общем workspace; не создавай новых постоянных агентов/ячеек; не трогай активный root/GUI/историю/интейк владельца; S13/owner-gated — только владельцу; write/shell вне owner-gate не включать; ключи не печатать; массовых /ask нет.\nНе переоткрывай/не дублируй задачу; если блокер — не закрывай её, сообщи причину и evidence.\nПо завершении: python bin/task_protocol.py finish lab/tasks/board.json T-130 --owner herness-dev --result lab/tasks/T-130-result.json; затем worklist --write. Evidence/limitations обязательны."
+      "prompt": "Ты — herness-dev. Автодиспетчер назначил тебе задачу T-133 (owner=herness-dev, status=claimed).\n\nЗаголовок: D-92/task-75: self-spawn runtime/host hook — маркер главного → pending-заявка T-130 через request_from_markers; владелец одобряет CLI; без прямого state\nЦель: D-92 self-spawn integration\nAcceptance: hook в worker/accept-run/room_ui разбирает маркер [[herness-spawn-subagent: name=...]] из ответа главного и вызывает request_from_markers → pending-заявка; approve/deny/state не выполняет; лимиты/аудит T-130; ошибки/злые маркеры не создают ячейку; тесты (temp); docs; активный state/GUI не менять; без deploy; end-to-end в GUI не заявлять\n\nОграничения: работай в общем workspace; не создавай новых постоянных агентов/ячеек; не трогай активный root/GUI/историю/интейк владельца; S13/owner-gated — только владельцу; write/shell вне owner-gate не включать; ключи не печатать; массовых /ask нет.\nНе переоткрывай/не дублируй задачу; если блокер — не закрывай её, сообщи причину и evidence.\nПо завершении: python bin/task_protocol.py finish lab/tasks/board.json T-133 --owner herness-dev --result lab/tasks/T-133-result.json; затем worklist --write. Evidence/limitations обязательны."
+    },
+    {
+      "agent": "room-ui",
+      "task_id": "T-134",
+      "title": "D-92/task-75: UI self-spawn queue — показать pending/approved заявки из data/self-spawn/requests, обновить state после owner-CLI approve; tests/screenshot; без прямого approve",
+      "goal": "D-92 self-spawn UI visibility",
+      "acceptance": "панель в UI показывает pending/approved/denied self-spawn заявки (id/parent/name/status/created), обновляется; после approve CLI и перезагрузки state появляется сабагент; UI не пишет state и не одобряет сам; owner-gate виден; битые/отсутствующие файлы не ломают; тесты/скриншот; активный GUI не деплоить; отчёт с limitations",
+      "owner": "room-ui",
+      "status": "claimed",
+      "prompt": "Ты — room-ui. Автодиспетчер назначил тебе задачу T-134 (owner=room-ui, status=claimed).\n\nЗаголовок: D-92/task-75: UI self-spawn queue — показать pending/approved заявки из data/self-spawn/requests, обновить state после owner-CLI approve; tests/screenshot; без прямого approve\nЦель: D-92 self-spawn UI visibility\nAcceptance: панель в UI показывает pending/approved/denied self-spawn заявки (id/parent/name/status/created), обновляется; после approve CLI и перезагрузки state появляется сабагент; UI не пишет state и не одобряет сам; owner-gate виден; битые/отсутствующие файлы не ломают; тесты/скриншот; активный GUI не деплоить; отчёт с limitations\n\nОграничения: работай в общем workspace; не создавай новых постоянных агентов/ячеек; не трогай активный root/GUI/историю/интейк владельца; S13/owner-gated — только владельцу; write/shell вне owner-gate не включать; ключи не печатать; массовых /ask нет.\nНе переоткрывай/не дублируй задачу; если блокер — не закрывай её, сообщи причину и evidence.\nПо завершении: python bin/task_protocol.py finish lab/tasks/board.json T-134 --owner room-ui --result lab/tasks/T-134-result.json; затем worklist --write. Evidence/limitations обязательны."
     }
   ],
   "remaining_open": 0
