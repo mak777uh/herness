@@ -3,7 +3,7 @@
 **Статус:** P1-срез, temp/loopback. **Не** сертификация GAS/GOS, не production/G1,
 не замена GOS-ядра/GUS, не внешняя отправка. Связанные срезы: T-141
 (`herness.provider.v1`, owner-signed capability/крипто), T-142 (law→bridge pilot),
-T-143 (`compat/gas` kit и findings по GAS), T-144 (VecDHT — discovery не подключён),
+T-143 (`compat/gas/README.md` kit и findings по GAS), T-144 (VecDHT — discovery не подключён),
 T-138 (крипто/ключи — у herness-dev, не этот срез).
 
 Учтены внутренний `GAS-GOS-PROPOSAL` (раздел «Только приватно» не публиковать) и
