@@ -1,15 +1,14 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-16T16:53:56Z`; задач: 107; open: 4; active: 2; blocked: 53; done: 48; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-16T17:07:56Z`; задач: 110; open: 3; active: 1; blocked: 55; done: 51; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-146` — D-92/M33 (future): Union/Charter layer — произвольные рекурсивные союзы ячеек-граждан (family, settlement, city, country, digital community); consent/authority, graph/multi-membership, conflict/forum; Domus не базовый тип
-- acceptance: docs/UNION-LAYER.md: Union (Союз) как слой объединения ячеек в общий закон (Charter/Устав), а не фиксированный household; рекурсивные союзы и граф/DAG, multi-membership, scope; accession/consent/authority/quorum; decision/exit/amendment/dissolution; formation: 4 citizens→family, 50 families→settlement, settlement→city→country, digital communities; compatibility with nomos/lexspec, limits (single chain, NC-13/NC-14, cross-jurisdiction), conflict/forum, fail-closed; auto-validation vs human adoption; no code/active root; naming; blocked_by T-141/T-142; no legal claims
+- `T-138` — D-92: криптография и ключевая иерархия herness — at-rest AEAD, key broker, per-project DEK, делегирование subkey, PQ hybrid, замеры; без «невозможно сломать»
+- acceptance: 1) docs/CRYPTO-DESIGN.md: модель угроз (диск/бэкап, память, запущенный агент, удалённый провайдер, физический доступ, квант, кража ключа, потеря ключа, cross-project) и явные границы защиты; 2) примитивы без самописной криптографии: AEAD AES-256-GCM/XChaCha20-Poly1305, HKDF, Argon2id; PQ hybrid KEM X25519+ML-KEM-768 и подписи Ed25519+ML-DSA (учесть, что GAS сейчас Ed25519 и Shor его ломает); 3) иерархия: owner root → key broker/TCP → main/project DEK → subagent scoped grant; ключ не в prompt/логах; отдельная изолированная key-room (сеть/LLM/общий FS отключены), TPM/HSM/VBS/SEV как варианты; 4) cross-main делегирование через key wrapping после owner-approval, аудит/ротация/отзыв, не сырые ключи; 5) замеры throughput/latency (AES-GCM vs XChaCha, wrap/unwrap, startup), test vectors, негативные тесты; 6) ADR с рекомендацией, что делать первым (at-rest per-project + key broker) и что не делать (свои шифры/гарантии «невозможно»); 7) без реализации на активных данных/ключах, без root/GUI/деплоя, без новых агентов; учитывать, что шифрование at-rest не защищает plaintext в удалённом inference.
 
 ## Активные
 
-- `T-153` — D-92/CI: починить link-gate после T-142/T-150/T-235/T-240 — root-relative ссылки pilot/coordination, API deed, RECOVERY/SELF-EXTENSION future paths; CI green (owner: lead)
 - `T-155` — D-92: независимое полное QA herness — все элементы, 5 больших read-only задач, негативные сценарии; дефекты/быстрые фиксы/отчёт (owner: lead)
 
 ## Вопросы, требующие ответа

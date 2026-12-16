@@ -63,7 +63,7 @@
 - **nomos** — пулы законов, стек/цепочка территорий (`constitutional → … → parcel`), усиление/делегация, `COMPATIBLE < RESOLVED < UNDETERMINED < CONFLICT`, competence/asof/signing/coverage; NC-13 (authority не моделируется), NC-14 (соседние слои).
 - **norms_pipeline.py + bridge_contract.py** — конвейер право→софт: source → rules → исполнение → priority → translation → порты A/G; `A_peer ⊆ G_self`; положительные обязанности/liveness → честный отказ `NOT-TRANSLATABLE-LIVENESS`, непокрытое → fail-closed.
 - **flowguard-spec** — поток значений/контрольная точка, Ed25519-бандлы (начальный readiness, не production).
-- **VecDHT** — R2 с оговоркой (T-144: workspace; flaky relay-тест, targeted rerun PASS); R3-контракт/R4-план discovery — `docs/PARTS-VECDHT-R3-R4.md` (draft/план, не реализация); release tag/binary/two-host/verifiable delivery ещё не выпущены.
+- **VecDHT** — R2 с оговоркой (workspace; flaky relay-тест, targeted rerun PASS); R3-контракт/R4-план discovery — `docs/PARTS-VECDHT-R3-R4.md` (draft/план, не реализация); release tag/binary/two-host/verifiable delivery ещё не выпущены.
 - **Union/Charter** (будущее) — как ячейки-граждане объединяются в семью/поселение/город/страну/цифровое сообщество, как принимают общий устав, как выходят и как разрешаются конфликты; **не реализовано**, отдельная задача.
 
 **API-провайдер** `herness.provider.v1` (план): read-only manifest/health/cells/law/policy.evaluate/bridges.check; owner-signed capability, не `/auth`; `CONFLICT`/`UNDETERMINED` → мост не открывается; owner-подписи и GAS/GOS/GUS — после foundation. Задачи — в [docs/LAW-AND-CELLS.md](docs/LAW-AND-CELLS.md) и рабочем плане.

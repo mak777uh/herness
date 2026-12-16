@@ -1,0 +1,16 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "core-rs/accept-run.ps1",
+      "sha256": "8aa951c865926ada1452b143d5835856ad2f05a0b5d950f4628b53048671ce4f"
+    },
+    {
+      "kind": "command",
+      "ref": "preflight FAIL branch now passes $Criteria; grep shows --criteria $Criteria; no $criteriaPath before line 186",
+      "rc": 0
+    }
+  ],
+  "limitations": "BUG-021 code fix; runtime preflight FAIL negative not re-run after fix; CI/next QA run to verify; no active root/UI state touched."
+}

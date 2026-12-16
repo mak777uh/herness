@@ -1,0 +1,26 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "pointers.problems(clean commit) — 0; T-143 3ff76ec + T-144 e025d22 final; README check PASS",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "check_lab.py — 0 failures; check_plan.py — 0 errors, 21 warnings",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-lab/ISSUES.md",
+      "sha256": "c08e60c3c80492b479fe8746f1a1f0c51ce183a3b82e43ee27bb82097c3f51ed"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-lab/QA-FULL-20261216/big-tasks.json",
+      "sha256": "c9c6534a18945f52674ca4b15fc3ea53948b94c182c7da2a0d3ff940d8a89971"
+    }
+  ],
+  "limitations": "T-153 link-gate: pilot/coordination/API/RECOVERY/SELF-EXTENSION root-relative; pointer 0 after T-143/T-144; README metric fix committed under T-155/T-156 batch; no CI result yet; T-155 QA continues."
+}

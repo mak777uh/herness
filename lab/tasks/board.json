@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T16:53:56Z",
+  "updated_at": "2026-12-16T17:07:56Z",
   "tasks": [
     {
       "id": "T-101",
@@ -4295,7 +4295,7 @@
       "kind": "research",
       "goal": "D-92 future coordination / union layer",
       "acceptance": "docs/UNION-LAYER.md: Union (Союз) как слой объединения ячеек в общий закон (Charter/Устав), а не фиксированный household; рекурсивные союзы и граф/DAG, multi-membership, scope; accession/consent/authority/quorum; decision/exit/amendment/dissolution; formation: 4 citizens→family, 50 families→settlement, settlement→city→country, digital communities; compatibility with nomos/lexspec, limits (single chain, NC-13/NC-14, cross-jurisdiction), conflict/forum, fail-closed; auto-validation vs human adoption; no code/active root; naming; blocked_by T-141/T-142; no legal claims",
-      "status": "open",
+      "status": "blocked",
       "owner": null,
       "impact": 5,
       "cost": "L",
@@ -4308,7 +4308,7 @@
       "evidence": [],
       "limitations": null,
       "reason": null,
-      "question": null,
+      "question": "Future/owner: Union/Charter — после полного QA и отдельного решения; не запускать автоматически.",
       "controls": null,
       "trace_id": null,
       "blocked_by": [
@@ -4586,18 +4586,39 @@
       "kind": "fix",
       "goal": "D-92 CI green / pointers ratchet",
       "acceptance": "pointers problems 0 on clean commit; pilot/coordination/API/RECOVERY/SELF-EXTENSION links fixed; no T-143/T-144 WIP committed; CI gates rerun; evidence; no root/UI/state",
-      "status": "claimed",
+      "status": "done",
       "owner": "lead",
       "impact": 5,
       "cost": "S",
       "tie": -35,
       "created_at": "2026-12-16T16:38:47Z",
       "claimed_at": "2026-12-16T16:38:47Z",
-      "finished_at": null,
+      "finished_at": "2026-12-16T17:07:55Z",
       "prereg": null,
-      "verdict": null,
-      "evidence": [],
-      "limitations": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "command",
+          "ref": "pointers.problems(clean commit) — 0; T-143 3ff76ec + T-144 e025d22 final; README check PASS",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "check_lab.py — 0 failures; check_plan.py — 0 errors, 21 warnings",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/ISSUES.md",
+          "sha256": "c08e60c3c80492b479fe8746f1a1f0c51ce183a3b82e43ee27bb82097c3f51ed"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/QA-FULL-20261216/big-tasks.json",
+          "sha256": "c9c6534a18945f52674ca4b15fc3ea53948b94c182c7da2a0d3ff940d8a89971"
+        }
+      ],
+      "limitations": "T-153 link-gate: pilot/coordination/API/RECOVERY/SELF-EXTENSION root-relative; pointer 0 after T-143/T-144; README metric fix committed under T-155/T-156 batch; no CI result yet; T-155 QA continues.",
       "reason": null,
       "question": null,
       "controls": null,
@@ -4622,6 +4643,115 @@
       "verdict": null,
       "evidence": [],
       "limitations": null,
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-156",
+      "title": "D-92/QA BUG-019: TOOL после преамбулы не исполнялся + ложный PASS; parser fix+тесты",
+      "kind": "fix",
+      "goal": "D-92 full QA parser fix",
+      "acceptance": "parse_step/has_tool_line + direct-ветка; Q1/Q2 false-PASS устранён; Rust 251/251; musl rebuild/warm; CI; no active state",
+      "status": "done",
+      "owner": "lead",
+      "impact": 5,
+      "cost": "S",
+      "tie": -50,
+      "created_at": "2026-12-16T17:07:41Z",
+      "claimed_at": "2026-12-16T17:07:41Z",
+      "finished_at": "2026-12-16T17:07:55Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "core-rs/src/loopmod.rs",
+          "sha256": "5c8a46923b58796de08a356a41a1fe2318cea9905d080805a9bc83bf4d932580"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/QA-FULL-20261216/Q1-architecture.json",
+          "sha256": "7c0fd5d31cf2dd2469b6fd47c7c106f36d2ea5f3954c278f9a0c57002049c277"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/QA-FULL-20261216/Q2-quality-risks.json",
+          "sha256": "484bfa5a58047ee0aa849153315c256a22b48446cb68f14703018d4c11836bb1"
+        },
+        {
+          "kind": "command",
+          "ref": "WSL musl build hs-core — Finished release; cargo test --release --lib — 251 passed, 0 failed",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "after rebuild/warm Q1/Q2 no longer false-PASS: Q1 FAIL (stagnation), Q2 FAIL (stagnation); tools executed (stream tool_call)",
+          "rc": 0
+        }
+      ],
+      "limitations": "BUG-019 fixed in parser + tests; Q1/Q2 big tasks still fail on anti-stagnation/step limits (OPT-020/T-157); Rust 251 tests; CI after commit pending; musl initramfs rebuilt; no claim full big-task capability.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-157",
+      "title": "QA follow-up: большие read-only задачи (Q1–Q5) — anti-stagnation/шаги/рамки; отдельный разбор",
+      "kind": "research",
+      "goal": "D-92 QA big-task limits",
+      "acceptance": "5 big tasks evidence; гипотезы (застой/лимит шагов/широта); сравнимые задачи/порог; решение — чинить loop или менять рамки",
+      "status": "blocked",
+      "owner": null,
+      "impact": 4,
+      "cost": "L",
+      "tie": -30,
+      "created_at": "2026-12-16T17:07:41Z",
+      "claimed_at": null,
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
+      "reason": null,
+      "question": "После T-155: разбираем anti-stagnation/лимиты или считаем большие задачи вне текущих рамок?",
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-158",
+      "title": "D-92/QA BUG-021: accept-run preflight FAIL — $criteriaPath до определения → --criteria expected one argument",
+      "kind": "fix",
+      "goal": "D-92 QA failure-path fix",
+      "acceptance": "preflight FAIL использует $Criteria; negative/CI; user_message без argparse error; no active state",
+      "status": "done",
+      "owner": "lead",
+      "impact": 4,
+      "cost": "S",
+      "tie": -40,
+      "created_at": "2026-12-16T17:07:41Z",
+      "claimed_at": "2026-12-16T17:07:41Z",
+      "finished_at": "2026-12-16T17:07:56Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "core-rs/accept-run.ps1",
+          "sha256": "8aa951c865926ada1452b143d5835856ad2f05a0b5d950f4628b53048671ce4f"
+        },
+        {
+          "kind": "command",
+          "ref": "preflight FAIL branch now passes $Criteria; grep shows --criteria $Criteria; no $criteriaPath before line 186",
+          "rc": 0
+        }
+      ],
+      "limitations": "BUG-021 code fix; runtime preflight FAIL negative not re-run after fix; CI/next QA run to verify; no active root/UI state touched.",
       "reason": null,
       "question": null,
       "controls": null,

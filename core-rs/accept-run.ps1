@@ -157,7 +157,7 @@ if ((Test-Path $room) -and $Mode -ne "none") {
         python bin\build_room.py --check | Select-Object -Last 6
         Pop-Location
         & $python $streamScript done --verdict "FAIL" --seconds ([math]::Round(((Get-Date) - $acceptStarted).TotalSeconds, 1)) --first-feedback-ms $firstFeedbackMs | Out-Null
-        & $python (Join-Path $root "bin\user_message.py") --verdict "FAIL" --criteria $criteriaPath | Out-Null
+        & $python (Join-Path $root "bin\user_message.py") --verdict "FAIL" --criteria $Criteria | Out-Null
         exit 3
     }
     Write-HernessEvent "accept.preflight" "preflight check" "ok" "" ([double]$preflightSw.ElapsedMilliseconds)

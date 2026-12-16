@@ -1,23 +1,21 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T16:53:56Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T17:07:56Z`.
 
 ## Сводка
-- всего задач: 107
-- open: 4; active: 2; blocked: 53; done: 48
+- всего задач: 110
+- open: 3; active: 1; blocked: 55; done: 51
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-146` — D-92/M33 (future): Union/Charter layer — произвольные рекурсивные союзы ячеек-граждан (family, settlement, city, country, digital community); consent/authority, graph/multi-membership, conflict/forum; Domus не базовый тип
-  - goal: D-92 future coordination / union layer
-  - acceptance: docs/UNION-LAYER.md: Union (Союз) как слой объединения ячеек в общий закон (Charter/Устав), а не фиксированный household; рекурсивные союзы и граф/DAG, multi-membership, scope; accession/consent/authority/quorum; decision/exit/amendment/dissolution; formation: 4 citizens→family, 50 families→settlement, settlement→city→country, digital communities; compatibility with nomos/lexspec, limits (single chain, NC-13/NC-14, cross-jurisdiction), conflict/forum, fail-closed; auto-validation vs human adoption; no code/active root; naming; blocked_by T-141/T-142; no legal claims
+- `T-138` — D-92: криптография и ключевая иерархия herness — at-rest AEAD, key broker, per-project DEK, делегирование subkey, PQ hybrid, замеры; без «невозможно сломать»
+  - goal: D-92 crypto/threat model / scientific design
+  - acceptance: 1) docs/CRYPTO-DESIGN.md: модель угроз (диск/бэкап, память, запущенный агент, удалённый провайдер, физический доступ, квант, кража ключа, потеря ключа, cross-project) и явные границы защиты; 2) примитивы без самописной криптографии: AEAD AES-256-GCM/XChaCha20-Poly1305, HKDF, Argon2id; PQ hybrid KEM X25519+ML-KEM-768 и подписи Ed25519+ML-DSA (учесть, что GAS сейчас Ed25519 и Shor его ломает); 3) иерархия: owner root → key broker/TCP → main/project DEK → subagent scoped grant; ключ не в prompt/логах; отдельная изолированная key-room (сеть/LLM/общий FS отключены), TPM/HSM/VBS/SEV как варианты; 4) cross-main делегирование через key wrapping после owner-approval, аудит/ротация/отзыв, не сырые ключи; 5) замеры throughput/latency (AES-GCM vs XChaCha, wrap/unwrap, startup), test vectors, негативные тесты; 6) ADR с рекомендацией, что делать первым (at-rest per-project + key broker) и что не делать (свои шифры/гарантии «невозможно»); 7) без реализации на активных данных/ключах, без root/GUI/деплоя, без новых агентов; учитывать, что шифрование at-rest не защищает plaintext в удалённом inference.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-146` · impact 5 · L · tie -22 — D-92/M33 (future): Union/Charter layer — произвольные рекурсивные союзы ячеек-граждан (family, settlement, city, country, digital community); consent/authority, graph/multi-membership, conflict/forum; Domus не базовый тип
-  - acceptance: docs/UNION-LAYER.md: Union (Союз) как слой объединения ячеек в общий закон (Charter/Устав), а не фиксированный household; рекурсивные союзы и граф/DAG, multi-membership, scope; accession/consent/authority/quorum; decision/exit/amendment/dissolution; formation: 4 citizens→family, 50 families→settlement, settlement→city→country, digital communities; compatibility with nomos/lexspec, limits (single chain, NC-13/NC-14, cross-jurisdiction), conflict/forum, fail-closed; auto-validation vs human adoption; no code/active root; naming; blocked_by T-141/T-142; no legal claims
 - `T-138` · impact 4 · L · tie -27 — D-92: криптография и ключевая иерархия herness — at-rest AEAD, key broker, per-project DEK, делегирование subkey, PQ hybrid, замеры; без «невозможно сломать»
   - acceptance: 1) docs/CRYPTO-DESIGN.md: модель угроз (диск/бэкап, память, запущенный агент, удалённый провайдер, физический доступ, квант, кража ключа, потеря ключа, cross-project) и явные границы защиты; 2) примитивы без самописной криптографии: AEAD AES-256-GCM/XChaCha20-Poly1305, HKDF, Argon2id; PQ hybrid KEM X25519+ML-KEM-768 и подписи Ed25519+ML-DSA (учесть, что GAS сейчас Ed25519 и Shor его ломает); 3) иерархия: owner root → key broker/TCP → main/project DEK → subagent scoped grant; ключ не в prompt/логах; отдельная изолированная key-room (сеть/LLM/общий FS отключены), TPM/HSM/VBS/SEV как варианты; 4) cross-main делегирование через key wrapping после owner-approval, аудит/ротация/отзыв, не сырые ключи; 5) замеры throughput/latency (AES-GCM vs XChaCha, wrap/unwrap, startup), test vectors, негативные тесты; 6) ADR с рекомендацией, что делать первым (at-rest per-project + key broker) и что не делать (свои шифры/гарантии «невозможно»); 7) без реализации на активных данных/ключах, без root/GUI/деплоя, без новых агентов; учитывать, что шифрование at-rest не защищает plaintext в удалённом inference.
 - `T-140` · impact 4 · L · tie -28 — D-92/M7/M32: GAS/GOS verified bridge P1 — read-only owner-signed capability → manifest/health/cell-forge artifact/deed; не доверять открытому /auth
@@ -25,15 +23,18 @@
 
 ## Активные
 
-- `T-153` — D-92/CI: починить link-gate после T-142/T-150/T-235/T-240 — root-relative ссылки pilot/coordination, API deed, RECOVERY/SELF-EXTENSION future paths; CI green · owner: lead · status: claimed
 - `T-155` — D-92: независимое полное QA herness — все элементы, 5 больших read-only задач, негативные сценарии; дефекты/быстрые фиксы/отчёт · owner: lead · status: claimed
 
 ## Заблокированные и вопросы
 
+- `T-146` — D-92/M33 (future): Union/Charter layer — произвольные рекурсивные союзы ячеек-граждан (family, settlement, city, country, digital community); consent/authority, graph/multi-membership, conflict/forum; Domus не базовый тип
+  - вопрос не в очереди: Future/owner: Union/Charter — после полного QA и отдельного решения; не запускать автоматически.
 - `T-149` — Future: интерактивная демонстрация/лендинг herness — только на релизной версии, качественно; текущая демо скрыта (index/site/assets/README banner удалены)
   - вопрос не в очереди: Owner: делать только на релизной версии; сейчас демо скрыто; когда и в каком формате возвращать?
 - `T-152` — Future: реализовать plan/todo-чеклист и полосу активности в herness (чат + board-планы; P0/P1/P2); требует решения владельца по D-38
   - вопрос не в очереди: Owner: добавляем todo-чеклист как отдельный инструмент/UI при сохранении D-38? Объём/приоритет и когда (после T-142/T-144)?
+- `T-157` — QA follow-up: большие read-only задачи (Q1–Q5) — anti-stagnation/шаги/рамки; отдельный разбор
+  - вопрос не в очереди: После T-155: разбираем anti-stagnation/лимиты или считаем большие задачи вне текущих рамок?
 - `T-201` — Ячейки-сабагенты: механика (создание, изоляция, связь)
   - `Q-0001` (owner, open): Legacy-задача task-5 (pending): подтвердить актуальность, владельца и критерий приёмки до взятия. Исходная причина: M4/D-26: отдельные QEMU-ячейки; после task-3/S13, task-25, task-31 (базис/CoW), task-32 (хост-ядро/статусы/дерево), CELLBRIDGE-R1, root-fix; E-018 масштабировать на живые ячейки; UI-вкладки уже есть; D-51/D-52
 - `T-202` — Клиент: вложения/файлы/картинки, goal, таймер, модель/усилие, сессии
@@ -139,6 +140,9 @@
 
 ## Закрытые (последние)
 
+- `T-158` — PASS · 2026-12-16T17:07:56Z — D-92/QA BUG-021: accept-run preflight FAIL — $criteriaPath до определения → --criteria expected one argument
+- `T-156` — PASS · 2026-12-16T17:07:55Z — D-92/QA BUG-019: TOOL после преамбулы не исполнялся + ложный PASS; parser fix+тесты
+- `T-153` — PASS · 2026-12-16T17:07:55Z — D-92/CI: починить link-gate после T-142/T-150/T-235/T-240 — root-relative ссылки pilot/coordination, API deed, RECOVERY/SELF-EXTENSION future paths; CI green
 - `T-144` — PASS · 2026-12-16T16:53:56Z — D-92/M7/M32: VecDHT — подтвердить R2 (cargo test workspace), зафиксировать v1 readiness/остаток; R3/R4 контракт discovery с herness.provider; обновить parts README/пины
 - `T-143` — PASS · 2026-12-16T16:48:56Z — D-92/M7: GAS/GOS compatibility kit — black-box fixtures provider↔GAS/GOS, COMPATIBILITY-GAS.md, issue/PR drafts, pinned commits; без копирования кода
 - `T-142` — PASS · 2026-12-16T16:30:39Z — D-92/M32: law→software bridge R3/R4 pilot — одна ячейка-гражданин с law stack; nomos/lexspec + norms_pipeline/bridge_contract; policy bundle; fail-closed; generated read-only bridge + tests
@@ -156,9 +160,6 @@
 - `T-134` — PASS · 2026-12-16T14:48:15Z — D-92/task-75: UI self-spawn queue — показать pending/approved заявки из data/self-spawn/requests, обновить state после owner-CLI approve; tests/screenshot; без прямого approve
 - `T-133` — PASS · 2026-12-16T14:47:52Z — D-92/task-75: self-spawn runtime/host hook — маркер главного → pending-заявка T-130 через request_from_markers; владелец одобряет CLI; без прямого state
 - `T-132` — PASS · 2026-12-16T14:37:02Z — D-92/T-131 CI fix: убрать абсолютные пути чекаутов из lead_cycle (claims/compile gates); schedule/docs передают --ui-repo; вернуть combined CI в зелёный
-- `T-130` — PASS · 2026-12-16T14:27:03Z — D-92/task-75 follow-up: self-spawn сабагента главным — owner-gated runtime/UI-протокол с лимитами и аудитом, без прямого доступа к state
-- `T-131` — PASS · 2026-12-16T14:17:20Z — D-92 lead-cycle: общая проверка готовности в каждом цикле — root/lab/board/UI/активный GUI + отчёт и правило
-- `T-128` — PASS · 2026-12-16T14:10:23Z — D-92/task-75: проектная структура UI — только главные вкладки, сабагенты в отдельной панели, задачи по главному/проекту, авто-разбор в рамках проекта
 
 ## Stuck-guard
 

@@ -73,11 +73,19 @@ pub fn parse_step(reply: &str) -> Result<Step, String> {
     if reply.len() > crate::model::MAX_REPLY {
         return Err(format!("ответ длиннее {} байт", crate::model::MAX_REPLY));
     }
-    let line = reply
+    let first = reply
         .lines()
         .map(str::trim)
         .find(|line| !line.is_empty())
         .unwrap_or_default();
+    // D-92/BUG-019: живая модель может написать короткую преамбулу и только потом
+    // строку TOOL. Это всё ещё намерение вызвать инструмент; не считаем преамбулу
+    // финальным ответом. Ищем первую explicit-строку TOOL, иначе обычный разбор.
+    let line = reply
+        .lines()
+        .map(str::trim)
+        .find(|line| line.starts_with("TOOL "))
+        .unwrap_or(first);
     if line.is_empty() {
         return Err("пустой ответ провайдера".to_string());
     }
@@ -113,6 +121,11 @@ pub fn parse_step(reply: &str) -> Result<Step, String> {
         "не понял шаг: {}",
         line.chars().take(60).collect::<String>()
     ))
+}
+
+/// Есть ли в ответе explicit-строка TOOL (возможно, после преамбулы).
+pub fn has_tool_line(reply: &str) -> bool {
+    reply.lines().any(|line| line.trim().starts_with("TOOL "))
 }
 
 /// Имена, которые цикл принимает как инструменты. Список нужен и разбору шага, и подсказке.
@@ -2320,7 +2333,8 @@ fn run_task_from(
         // После tool/call приёмка по-прежнему требует claim/anchored (run/direct без
         // инструментов — валидный direct); это лишь останавливает бессмысленные повторы
         // bad-step, когда модель ответила текстом вместо DONE.
-        if !reply.trim_start().starts_with("TOOL ")
+        if !has_tool_line(&reply)
+            && !reply.trim_start().starts_with("TOOL ")
             && !reply.trim_start().starts_with("BLOCKED")
             && (!events.iter().any(|event| event.kind == "tool/call")
                 || std::env::var("HS_DIRECT_PLAIN").ok().as_deref() == Some("1"))
@@ -3325,6 +3339,21 @@ mod tests {
             parse_step("TOOL seal /method.md").unwrap(),
             Step::Tool { name: "seal".to_string(), arg: "/method.md".to_string() }
         );
+    }
+
+    #[test]
+    fn преамбула_и_тул_всё_ещё_тул() {
+        let reply = "I'll start by reading the core documents.\n\nTOOL read /mnt/README.md";
+        assert!(has_tool_line(reply));
+        assert_eq!(
+            parse_step(reply).unwrap(),
+            Step::Tool { name: "read".to_string(), arg: "/mnt/README.md".to_string() }
+        );
+    }
+
+    #[test]
+    fn обычный_ответ_без_тула_не_считается_тулом() {
+        assert!(!has_tool_line("Привет! Чем помочь?"));
     }
 
     #[test]
