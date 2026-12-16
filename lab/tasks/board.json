@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T16:17:14Z",
+  "updated_at": "2026-12-16T16:19:33Z",
   "tasks": [
     {
       "id": "T-101",
@@ -3663,7 +3663,8 @@
         "T-137",
         "T-240",
         "T-235",
-        "T-141"
+        "T-141",
+        "T-142"
       ]
     },
     {
@@ -3694,7 +3695,8 @@
         "T-235",
         "T-141",
         "T-138",
-        "T-140"
+        "T-140",
+        "T-142"
       ]
     },
     {
@@ -3723,7 +3725,8 @@
         "T-137",
         "T-240",
         "T-235",
-        "T-141"
+        "T-141",
+        "T-142"
       ]
     },
     {
@@ -3840,13 +3843,13 @@
       "kind": "research",
       "goal": "D-92 M32 law-aware bridge / R3-R4 pilot",
       "acceptance": "one honest pilot: citizen cell with a law stack (anchored atoms), nomos checks/compat, norms_pipeline six steps, bridge_contract A_peer⊆G_self; policy bundle + generated read-only bridge/tests; CONFLICT/UNDETERMINED/UNCOVERED/NOT-TRANSLATABLE-LIVENESS fail-closed; evidence/deed; no family/territory/country union semantics (future T-146); no legal advice/validity; no active root/UI; T-141 prerequisite",
-      "status": "open",
-      "owner": null,
+      "status": "claimed",
+      "owner": "herness-dev",
       "impact": 5,
       "cost": "L",
       "tie": -26,
       "created_at": "2026-12-16T15:33:34Z",
-      "claimed_at": null,
+      "claimed_at": "2026-12-16T16:19:33Z",
       "finished_at": null,
       "prereg": null,
       "verdict": null,
@@ -3883,7 +3886,8 @@
       "controls": null,
       "trace_id": null,
       "blocked_by": [
-        "T-141"
+        "T-141",
+        "T-142"
       ]
     },
     {
@@ -3892,13 +3896,13 @@
       "kind": "research",
       "goal": "D-92 M32 parts/VecDHT discovery integration",
       "acceptance": "VecDHT: воспроизвести build/tests; зафиксировать в отчёте реальный статус (v1.0.0 workspace, что осталось: tag/binary/two-host/verifiable delivery); обновить parts/README и README-строку по фактам; R3-контракт части (вход/выход/границы/доказательства) и R4-план discovery для herness.provider/GAS; никаких заявлений «v1 released» без тега/бинаря/двух хостов; no code copy/fork; blocked_by T-141; no active root/UI",
-      "status": "open",
-      "owner": null,
+      "status": "claimed",
+      "owner": "room-ui",
       "impact": 4,
       "cost": "M",
       "tie": -24,
       "created_at": "2026-12-16T15:56:49Z",
-      "claimed_at": null,
+      "claimed_at": "2026-12-16T16:19:33Z",
       "finished_at": null,
       "prereg": null,
       "verdict": null,
@@ -3991,7 +3995,9 @@
       "trace_id": null,
       "blocked_by": [
         "T-141",
-        "T-142"
+        "T-142",
+        "T-143",
+        "T-144"
       ]
     },
     {
@@ -4079,6 +4085,30 @@
       "limitations": "T-148: сообщение подготовлено, но НЕ отправлено; часть 9 (security) только приватно через SECURITY.md; T-141/T-142/T-143/T-144/T-146 ещё не реализованы; GAS/GOS/GUS прототипы; Union/Charter future; VecDHT code v1.0.0 but no release and one flaky relay test (T-144). Никаких внешних обещаний/юридических claims. Лаб-док не в git.",
       "reason": null,
       "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-149",
+      "title": "Future: интерактивная демонстрация/лендинг herness — только на релизной версии, качественно; текущая демо скрыта (index/site/assets/README banner удалены)",
+      "kind": "build",
+      "goal": "D-92 future demo/landing (owner decision)",
+      "acceptance": "вернуться отдельной задачей на релизной версии: качественная интерактивная демо/лендинг, согласована с README/дизайном; не сейчас; текущая демо удалена; owner decides release/format; no active root/UI",
+      "status": "blocked",
+      "owner": null,
+      "impact": 4,
+      "cost": "L",
+      "tie": -20,
+      "created_at": "2026-12-16T16:18:46Z",
+      "claimed_at": null,
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
+      "reason": null,
+      "question": "Owner: делать только на релизной версии; сейчас демо скрыто; когда и в каком формате возвращать?",
       "controls": null,
       "trace_id": null,
       "blocked_by": []

@@ -4,13 +4,6 @@
 [![последний релиз](https://img.shields.io/github/v/release/mak777uh/herness)](https://github.com/mak777uh/herness/releases)
 [![лицензия](https://img.shields.io/github/license/mak777uh/herness)](https://github.com/mak777uh/herness/blob/main/LICENSE)
 
-<p align="center">
-  <a href="https://mak777uh.github.io/herness/">
-    <img src="assets/herness-pixel-hero.png" alt="Herness — пиксельный ночной табор: интерактивная страница" width="100%">
-  </a>
-</p>
-<p align="center"><a href="https://mak777uh.github.io/herness/"><b>→ Открыть интерактивную страницу «ночной табор ячеек»</b></a></p>
-
 **herness — личный агент, который живёт в изолированной комнате и работает по проверяемым правилам.**
 
 Обычный агент запускается прямо на вашем компьютере: у него есть доступ к файлам, сети и вашим данным, а его действия трудно проверить. herness устроен иначе: агент получает отдельную Linux-комнату, ограниченный набор инструментов и журнал действий. Владелец решает, что разрешено; система проверяет, что правила соблюдаются; остаётся след, по которому результат можно перепроверить.

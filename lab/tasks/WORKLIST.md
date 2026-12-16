@@ -1,38 +1,30 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T16:17:14Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T16:19:33Z`.
 
 ## Сводка
-- всего задач: 101
-- open: 7; active: 0; blocked: 51; done: 43
+- всего задач: 102
+- open: 5; active: 2; blocked: 52; done: 43
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-142` — D-92/M32: law→software bridge R3/R4 pilot — одна ячейка-гражданин с law stack; nomos/lexspec + norms_pipeline/bridge_contract; policy bundle; fail-closed; generated read-only bridge + tests
-  - goal: D-92 M32 law-aware bridge / R3-R4 pilot
-  - acceptance: one honest pilot: citizen cell with a law stack (anchored atoms), nomos checks/compat, norms_pipeline six steps, bridge_contract A_peer⊆G_self; policy bundle + generated read-only bridge/tests; CONFLICT/UNDETERMINED/UNCOVERED/NOT-TRANSLATABLE-LIVENESS fail-closed; evidence/deed; no family/territory/country union semantics (future T-146); no legal advice/validity; no active root/UI; T-141 prerequisite
+- нет готовых open-задач.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-142` · impact 5 · L · tie -26 — D-92/M32: law→software bridge R3/R4 pilot — одна ячейка-гражданин с law stack; nomos/lexspec + norms_pipeline/bridge_contract; policy bundle; fail-closed; generated read-only bridge + tests
-  - acceptance: one honest pilot: citizen cell with a law stack (anchored atoms), nomos checks/compat, norms_pipeline six steps, bridge_contract A_peer⊆G_self; policy bundle + generated read-only bridge/tests; CONFLICT/UNDETERMINED/UNCOVERED/NOT-TRANSLATABLE-LIVENESS fail-closed; evidence/deed; no family/territory/country union semantics (future T-146); no legal advice/validity; no active root/UI; T-141 prerequisite
-- `T-144` · impact 4 · M · tie -24 — D-92/M7/M32: VecDHT — подтвердить R2 (cargo test workspace), зафиксировать v1 readiness/остаток; R3/R4 контракт discovery с herness.provider; обновить parts README/пины
-  - acceptance: VecDHT: воспроизвести build/tests; зафиксировать в отчёте реальный статус (v1.0.0 workspace, что осталось: tag/binary/two-host/verifiable delivery); обновить parts/README и README-строку по фактам; R3-контракт части (вход/выход/границы/доказательства) и R4-план discovery для herness.provider/GAS; никаких заявлений «v1 released» без тега/бинаря/двух хостов; no code copy/fork; blocked_by T-141; no active root/UI
-- `T-143` · impact 4 · M · tie -25 — D-92/M7: GAS/GOS compatibility kit — black-box fixtures provider↔GAS/GOS, COMPATIBILITY-GAS.md, issue/PR drafts, pinned commits; без копирования кода
-  - acceptance: fixtures manifest/capability/task/deed; двусторонняя проверка (наш verifier ↔ gnu.*); COMPATIBILITY-GAS.md с версиями/полями/тестами; issue/PR drafts для gas-gos-gus и herness; pinned commit; CI без сети; security — приватно; никакого копирования/форка GAS; лицензии/attribution; после T-141; no active root/UI
-- `T-138` · impact 4 · L · tie -27 — D-92: криптография и ключевая иерархия herness — at-rest AEAD, key broker, per-project DEK, делегирование subkey, PQ hybrid, замеры; без «невозможно сломать»
-  - acceptance: 1) docs/CRYPTO-DESIGN.md: модель угроз (диск/бэкап, память, запущенный агент, удалённый провайдер, физический доступ, квант, кража ключа, потеря ключа, cross-project) и явные границы защиты; 2) примитивы без самописной криптографии: AEAD AES-256-GCM/XChaCha20-Poly1305, HKDF, Argon2id; PQ hybrid KEM X25519+ML-KEM-768 и подписи Ed25519+ML-DSA (учесть, что GAS сейчас Ed25519 и Shor его ломает); 3) иерархия: owner root → key broker/TCP → main/project DEK → subagent scoped grant; ключ не в prompt/логах; отдельная изолированная key-room (сеть/LLM/общий FS отключены), TPM/HSM/VBS/SEV как варианты; 4) cross-main делегирование через key wrapping после owner-approval, аудит/ротация/отзыв, не сырые ключи; 5) замеры throughput/latency (AES-GCM vs XChaCha, wrap/unwrap, startup), test vectors, негативные тесты; 6) ADR с рекомендацией, что делать первым (at-rest per-project + key broker) и что не делать (свои шифры/гарантии «невозможно»); 7) без реализации на активных данных/ключах, без root/GUI/деплоя, без новых агентов; учитывать, что шифрование at-rest не защищает plaintext в удалённом inference.
-- `T-140` · impact 4 · L · tie -28 — D-92/M7/M32: GAS/GOS verified bridge P1 — read-only owner-signed capability → manifest/health/cell-forge artifact/deed; не доверять открытому /auth
-  - acceptance: отдельный сайдкар herness-gas-bridge: Ed25519 owner/node keys; owner-подписанная capability (action/resource/limits/TTL/nonce) как trust anchor, не /auth; manifest/health/node_pub; read-only cell forge; artifact+deed подпись/verify; негативные тесты (bad sig/level/replay/expiry/cross-project/output tamper); не использовать открытый /deed как proof и /run; не доверять /auth; no root/UI/state, no network except local; P1 спека/тест-векторы; учесть GAS-GOS-PROPOSAL.md и private security notification; blocked_by T-137; no deploy
+- —
 
 ## Активные
 
-- —
+- `T-142` — D-92/M32: law→software bridge R3/R4 pilot — одна ячейка-гражданин с law stack; nomos/lexspec + norms_pipeline/bridge_contract; policy bundle; fail-closed; generated read-only bridge + tests · owner: herness-dev · status: claimed
+- `T-144` — D-92/M7/M32: VecDHT — подтвердить R2 (cargo test workspace), зафиксировать v1 readiness/остаток; R3/R4 контракт discovery с herness.provider; обновить parts README/пины · owner: room-ui · status: claimed
 
 ## Заблокированные и вопросы
 
+- `T-149` — Future: интерактивная демонстрация/лендинг herness — только на релизной версии, качественно; текущая демо скрыта (index/site/assets/README banner удалены)
+  - вопрос не в очереди: Owner: делать только на релизной версии; сейчас демо скрыто; когда и в каком формате возвращать?
 - `T-201` — Ячейки-сабагенты: механика (создание, изоляция, связь)
   - `Q-0001` (owner, open): Legacy-задача task-5 (pending): подтвердить актуальность, владельца и критерий приёмки до взятия. Исходная причина: M4/D-26: отдельные QEMU-ячейки; после task-3/S13, task-25, task-31 (базис/CoW), task-32 (хост-ядро/статусы/дерево), CELLBRIDGE-R1, root-fix; E-018 масштабировать на живые ячейки; UI-вкладки уже есть; D-51/D-52
 - `T-202` — Клиент: вложения/файлы/картинки, goal, таймер, модель/усилие, сессии
