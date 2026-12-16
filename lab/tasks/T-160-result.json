@@ -105,6 +105,11 @@
       "kind": "command",
       "ref": "W18 clean-clone на 22513d4 — 14/14 (W03 9/9; HEAD пины не сломаны); room_ui ask_cards initialization fix (не имя вне fresh_journal).",
       "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "CI GREEN: gh run 49880792868 (commit d8c4e93) — все jobs success (gates, Rust, selftest после ask_cards fix, утверждения, Lean, допуск, плагин); W18 clean-clone на 22513d4 14/14; T-160 result.",
+      "rc": 0
     }
   ],
   "limitations": "T-160 P0: встроенный ask_user и карточки/форма ответа реализованы в Python live-пути + UI; комнатный Rust loopmod НЕ менялся (R17 sealed successor не делали; T-157 R16 не трогали): комнатный LLM-гость пока не умеет ask_user; встроенный инструмент/промпт доступны в core.live/ToolRouter. UI (herness-ui-rs 3c08f03): форма открытой карточки — выбор варианта (в т.ч. multi), своё поле, пропуск вопроса/карточки, «Отправить ответ» и «Ответить все открытые (пустые = пропуск)»; ответ пишется owner-only event в lab/ask-user/cards.jsonl с callId/card_id и читается Python backend/CLI. Ограничения UI: после отправки live/history-проекция обновляется только новым stream/history-событием или перезагрузкой (нет отдельной живой синхронизации), нет постоянной боковой панели «Вопросы» (карточки в ленте), ручные нажатия в GUI и живой провайдер не прогонялись. UI-ответ не зеркалится в журнал/stream автоматически (CLI/host API и store да); ответы можно давать позже/батчем через CLI или UI-кнопку. Owner-only проверен на store API и CLI (actor=owner; agent/subagent → OWNER_ONLY); сабагент/caller!=main → DELEGATED_CALLER; skip/пустой ответ/timeout — не согласие, recommended первым, но не авто-выбор; negative tests 28/28. Активный root/GUI/state/keys/intake не менялись; deploy/rebuild нет; новые агенты нет; T-152/T-157 не переписывались. T-157 CI f7ca387 зелёный (отдельно)."
