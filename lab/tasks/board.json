@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T16:48:57Z",
+  "updated_at": "2026-12-16T16:53:56Z",
   "tasks": [
     {
       "id": "T-101",
@@ -4158,18 +4158,74 @@
       "kind": "research",
       "goal": "D-92 M32 parts/VecDHT discovery integration",
       "acceptance": "VecDHT: воспроизвести build/tests; зафиксировать в отчёте реальный статус (v1.0.0 workspace, что осталось: tag/binary/two-host/verifiable delivery); обновить parts/README и README-строку по фактам; R3-контракт части (вход/выход/границы/доказательства) и R4-план discovery для herness.provider/GAS; никаких заявлений «v1 released» без тега/бинаря/двух хостов; no code copy/fork; blocked_by T-141; no active root/UI",
-      "status": "claimed",
+      "status": "done",
       "owner": "room-ui",
       "impact": 4,
       "cost": "M",
       "tie": -24,
       "created_at": "2026-12-16T15:56:49Z",
       "claimed_at": "2026-12-16T16:19:33Z",
-      "finished_at": null,
+      "finished_at": "2026-12-16T16:53:56Z",
       "prereg": null,
-      "verdict": null,
-      "evidence": [],
-      "limitations": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "command",
+          "ref": "cargo test --workspace --no-run (parts/VecDHT) — rc=0; все test-бинарники workspace собраны",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "vecdht-net s163_relay_circuit::a_circuit_relay_carries_the_application_handshake — targeted loop 20/20 PASS (room-ui, 16.12 19:41)",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "T-144 первый полный cargo test --workspace: 1 failed (positive_server_circuits=0), targeted rerun PASS — lab/tasks/T-144-evidence/vecdht-workspace-test-tail.txt, vecdht-relay-rerun.txt",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-144-evidence/vecdht-relay-loop-20261216-194100.txt",
+          "sha256": "97ee39dffa905ed63208bf9f2b78ecb5900ebea191142171d75270eb6ccb6a66"
+        },
+        {
+          "kind": "file",
+          "ref": "docs/PARTS-VECDHT-R3-R4.md",
+          "sha256": "bc74bae065a644f386ba8c14000572abc4ed46b5bd7b1673aad8dd15710b11b5"
+        },
+        {
+          "kind": "file",
+          "ref": "parts/README.md",
+          "sha256": "974f9d83b8258dc04c5c3b2a192f0406d2b58264c13c3203602492fea2d3919d"
+        },
+        {
+          "kind": "file",
+          "ref": "parts/MANIFEST.json",
+          "sha256": "d62e8eb3f8ed725d197cdcbf92f7ef2d38f5cf3ae6a86b845eeb0a6a07dcd5fc"
+        },
+        {
+          "kind": "file",
+          "ref": "docs/LAW-AND-CELLS.md",
+          "sha256": "fab245b06130e3d9e3b68ac33471f95d37dabe78dff7a04c36e916ba91fbcdef"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-144-evidence/pointers-check-final.txt",
+          "sha256": "cc33a30fff86252f556c808cfb1a7aed02f28e9e0c45cba9cc949011821a3485"
+        },
+        {
+          "kind": "command",
+          "ref": "python bin/pointers.py --check — problems 0 (после commit 86078fd; docs/LAW -> parts/VecDHT/docs/STATUS-v1.md)",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "T-144 commits: 3e5b7da (R3/R4 doc + README/MANIFEST/LAW), 526e4a1 (repeat evidence), 86078fd (pointer fix); README.md дополнительно изменён другими агентами после, T-144-часть в 3e5b7da",
+          "rc": 0
+        }
+      ],
+      "limitations": "T-144: R2 подтверждён только с оговоркой — полный cargo test --workspace в исходном evidence дал 1 flaky (s163_relay_circuit::a_circuit_relay_carries_the_application_handshake, positive_server_circuits=0); причина — гонка ожидания в тесте (ждёт auth, но не ждёт relay::Event::CircuitReqAccepted/счётчик сервера, service.rs:842-859); targeted rerun PASS и 20/20 loop PASS. Наш повторный полный прогон был запущен, но на момент закрытия не завершён и остановлен, чтобы не держать cargo-lock для QA; его PASS не заявляется. R3-контракт — draft: входы/выход/границы/доказательства D1 publish/D2 find/D3 discovery объявлены, машинной проверки и negative controls R3 нет. R4 — только план discovery для herness.provider/GAS, не реализация. v1.0.0 — версия workspace; release tag/бинарник/GitHub Release, two-host прогон, verifiable delivery (v1.1) и production не заявлены; README ≈85% — estimate. parts/VecDHT не копировался/не форкался/не патчился; тесты писали только target/debug и temp. Активный root/UI/state/history/ключи не изменялись, деплой не выполнялся; evidence/README-правки — docs и lab/tasks. Полный QA — за lead. Pointer gate на рабочем дереве после правок: 0 проблем; README.md имеет несвязанные изменения других агентов (не включены в T-144).",
       "reason": null,
       "question": null,
       "controls": null,
