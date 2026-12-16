@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T01:23:36Z",
+  "updated_at": "2026-12-16T05:01:17Z",
   "tasks": [
     {
       "id": "T-101",
@@ -2299,6 +2299,71 @@
         }
       ],
       "limitations": "T-118: только primitive — setup/verify/status; PBKDF2-хеш в ui-home вне root; destructive restore/rollback и owner-gated действия ещё не подключены; safe-mode не требует owner-auth; это не аппаратная/биометрическая авторизация и не защита от процесса под тем же пользователем Windows. docs/RESCUE в root не обновлён из-за недоступности WSL; описание в C:/111/herness-lab/OWNER-AUTH.md. Активный GUI/образ не менялись.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-119",
+      "title": "D-83/T-117 closure: WSL восстановился — RESCUE docs, root rebuild/deep, деплой UI safe-mode; owner-auth описан",
+      "kind": "review",
+      "goal": "D-92 recovery / T-117 completion after WSL outage",
+      "acceptance": "docs/RESCUE обновлён (safe-mode/owner-auth), acc.img пересобран, deep/fast rc=0, UI safe-mode T-117 задеплоен, T-118 owner-auth описан; root не сломан; evidence",
+      "status": "done",
+      "owner": "lead",
+      "impact": 4,
+      "cost": "S",
+      "tie": -34,
+      "created_at": "2026-12-16T05:01:16Z",
+      "claimed_at": "2026-12-16T05:01:17Z",
+      "finished_at": "2026-12-16T05:01:17Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "command",
+          "ref": "build_room.py --build (root; RESCUE docs)",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "herness-cli --check --deep (rc=0)",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "herness-cli --check --fast (rc=0, cached 76 ms)",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "UI herness-ui-rs target release запущен; active PID 15420",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/docs/RESCUE.md",
+          "sha256": "b03dc8245174fd54dd448c9e570082f82a45e313bd6b7949f6a523a5a1d5cd86"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/core/owner_auth.py",
+          "sha256": "96344b1cbfba6e590da5ec6e2c2bc108e5e7a122adecc7258786b897555b5b57"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/core/rescue.py",
+          "sha256": "f9eec88c3e0c24c23f89f7b25640ea5a8df33adf891e183ec81cbabb4eeaf2c5"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/bin/rescue.py",
+          "sha256": "b582771fca06732729630f4c4f1748f1bac82745d6721188f4b2c91852a4b21f"
+        }
+      ],
+      "limitations": "T-119 закрывает только отложенные из-за WSL шаги T-117: RESCUE docs (safe-mode/owner-auth), rebuild/deep/fast root и деплой UI safe-mode (active PID 15420). T-117 в истории остаётся PARTIAL; T-118 owner-auth — primitive без destructive-интеграции. Полный task-59, rollback/restore, watchdog и self-mod MVP не закрыты; UI-релизы не публиковались.",
       "reason": null,
       "question": null,
       "controls": null,

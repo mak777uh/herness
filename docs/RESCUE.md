@@ -1,7 +1,8 @@
 # RESCUE — read-only срез восстановления (D-83/task-59)
 
-**Статус:** первый безопасный срез. Это **не** полный recovery: owner-auth, safe mode,
-LKG, watchdog, owner break-glass и rescue-агент ещё не реализованы (task-59).
+**Статус:** срез recovery. Это **не** полный recovery: rollback, watchdog, owner
+break-glass и rescue-агент ещё не реализованы (task-59). Уже есть read-only
+диагностика, LKG-образ/состояние UI, safe-mode и owner-auth primitive.
 
 ## Что умеет
 
@@ -16,11 +17,22 @@ LKG, watchdog, owner break-glass и rescue-агент ещё не реализо
 | `export-diagnostics --out FILE` | диагностический JSON в явно указанный файл; root не меняется |
 | `list-lkg` | что лежит в `lkg/`, `LKG/`, `backups/`, `.herness-lkg/` (если есть) |
 | `status`/`list-lkg` | также видят предыдущий образ комнаты (файл `acc.img.lkg` рядом с текущим) |
+| `safe-mode --on [--reason ТЕКСТ]` / `--off` | пишет/снимает `data/safe-mode` в `--ui-home` (флаг для UI; root не меняется) |
+| `owner-auth --setup` / `--verify` / `--status` | PBKDF2-HMAC-SHA256 хеш пароля владельца в `ui-home/data/owner-auth.json`; пароль только через env `HERNESS_OWNER_PASSPHRASE` или getpass; plaintext не хранится |
 
-`rollback`, `disable-extension`, `restore-lkg`, `safe-mode`, `owner-auth` **намеренно
-отказывают** (rc=2): без owner-контракта/LKG/безопасного отката destructive-действие
-нельзя изображать работающим. Read-only команды редактируют `sk-…`, `Bearer …`,
+`rollback`, `disable-extension`, `restore-lkg` **намеренно отказывают** (rc=2): без
+owner-контракта/LKG/безопасного отката destructive-действие нельзя изображать
+работающим. Read-only команды редактируют `sk-…`, `Bearer …`,
 `api_key=…`, `token=…`, `secret=…`, `password=…` в выводе и экспорте.
+
+**Safe-mode** — флаг для UI, не owner-auth и не откат. UI применяет его на старте:
+не грузит/не включает UI-модули, отменяет AUTO_ASK, не запускает continuous,
+авто-разбор доски и авто-раунд цели; показывает баннер. Снять флаг и перезапустить UI.
+
+**Owner-auth** — примитив подтверждения владельца: PBKDF2-хеш в `ui-home` (вне root),
+его пароль не хранится и не принимается аргументом; status не показывает hash/salt.
+Это не аппаратная/биометрическая авторизация и пока не подключено к destructive-
+командам и не отключает safe-mode само по себе.
 
 ## Проверка
 
@@ -29,6 +41,9 @@ python bin/rescue.py status --root C:\111\herness
 python bin/rescue.py status --root C:\111\herness --ui-home C:\Users\Admin\AppData\Local\herness-ui
 python bin/rescue.py logs --tail 40
 python bin/rescue.py export-diagnostics --out C:\111\herness-lab\rescue-diag.json
+python bin/rescue.py safe-mode --on --ui-home C:\Users\Admin\AppData\Local\herness-ui --reason "инцидент"
+python bin/rescue.py safe-mode --off --ui-home C:\Users\Admin\AppData\Local\herness-ui
+python bin/rescue.py owner-auth --setup --ui-home C:\Users\Admin\AppData\Local\herness-ui
 python bin/rescue.py rollback --root C:\111\herness   # REFUSED, rc=2, root не изменён
 ```
 
@@ -37,11 +52,13 @@ python bin/rescue.py rollback --root C:\111\herness   # REFUSED, rc=2, root не
 
 ## Граница
 
-- Это не launcher и не защищённое ядро; запуск/обновление/откат LKG/owner-аутентификация
-  по-прежнему вне среза.
+- Это не launcher и не защищённое ядро; запуск/обновление/owner-аутентификация
+  по-прежнему вне среза; safe-mode — только флаг UI, не авторизация.
 - `status` не заменяет readiness-проверку (`herness-cli --check --deep`) и не доказывает,
   что комната готова: он показывает только наличие/метаданные файлов и последний stream.
-- Предыдущий образ (`.lkg`-суффикс) сохраняется для отката, но restore пока **не реализован** (owner-gated);
-  LKG-образ — только изображение комнаты, не конфигурация/UI-модули/история.
+- Предыдущий образ (`.lkg`-суффикс), LKG состояния UI и LKG enabled-списка UI-модулей
+  сохраняются; восстановление образа/состояния вручную пока **не реализовано**
+  (owner-gated), авто-fallback есть у state и enabled-списка. LKG-образ — только
+  изображение комнаты, не конфигурация/UI-модули/история.
 - Полный task-59 (safe mode L1/L2, LKG, watchdog, R1–R10, rescue-агент) остаётся
   открытой работой; без него self-modification MVP не включается.
