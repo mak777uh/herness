@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T15:33:35Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T15:35:42Z`.
 
 ## Сводка
-- всего задач: 95
-- open: 5; active: 1; blocked: 51; done: 38
+- всего задач: 96
+- open: 6; active: 1; blocked: 51; done: 38
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 

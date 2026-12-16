@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T15:33:35Z",
+  "updated_at": "2026-12-16T15:35:42Z",
   "tasks": [
     {
       "id": "T-101",
@@ -3689,6 +3689,32 @@
       "cost": "L",
       "tie": -26,
       "created_at": "2026-12-16T15:33:34Z",
+      "claimed_at": null,
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-141"
+      ]
+    },
+    {
+      "id": "T-143",
+      "title": "D-92/M7: GAS/GOS compatibility kit — black-box fixtures provider↔GAS/GOS, COMPATIBILITY-GAS.md, issue/PR drafts, pinned commits; без копирования кода",
+      "kind": "build",
+      "goal": "D-92 M7/M32 GAS/GOS compatibility / repo coordination",
+      "acceptance": "fixtures manifest/capability/task/deed; двусторонняя проверка (наш verifier ↔ gnu.*); COMPATIBILITY-GAS.md с версиями/полями/тестами; issue/PR drafts для gas-gos-gus и herness; pinned commit; CI без сети; security — приватно; никакого копирования/форка GAS; лицензии/attribution; после T-141; no active root/UI",
+      "status": "open",
+      "owner": null,
+      "impact": 4,
+      "cost": "M",
+      "tie": -25,
+      "created_at": "2026-12-16T15:38:57Z",
       "claimed_at": null,
       "finished_at": null,
       "prereg": null,
