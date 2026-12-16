@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T17:07:56Z",
+  "updated_at": "2026-12-16T17:27:42Z",
   "tasks": [
     {
       "id": "T-101",
@@ -4631,19 +4631,50 @@
       "kind": "fix",
       "goal": "D-92 independent full QA / quality pillar",
       "acceptance": "матрица покрытия; статические gate/тесты; 5 больших задач herness CLI; UI/runtime/provider/law/board/recovery/coordination; найденные дефекты в ISSUES/задачах; быстрые фиксы с проверками; итоговый отчёт с evidence и ограничениями; активные данные не ломать",
-      "status": "claimed",
+      "status": "done",
       "owner": "lead",
       "impact": 5,
       "cost": "L",
       "tie": -45,
       "created_at": "2026-12-16T16:48:57Z",
       "claimed_at": "2026-12-16T16:48:57Z",
-      "finished_at": null,
+      "finished_at": "2026-12-16T17:27:42Z",
       "prereg": null,
-      "verdict": null,
-      "evidence": [],
-      "limitations": null,
-      "reason": null,
+      "verdict": "PARTIAL",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/QA-FULL-20261216/REPORT.md",
+          "sha256": "9d533035c16628832296b367fdc91b77287f2c60f95909e012455c85808dc6e3"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/QA-FULL-20261216/Q1-architecture.json",
+          "sha256": "3c005f3db25890ce85d87e033398c4d3568150a33592e7f888d383dd5e540083"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/QA-FULL-20261216/B1-work-notclaimed.json",
+          "sha256": "24513d31c311ed6944faad5196af49454f5d5d92c7a3166bd28f4a8e68e9fe01"
+        },
+        {
+          "kind": "command",
+          "ref": "contracts 63/63; provider 37/37; law 24/24; gas 18/18; recovery 32/32; coordination 6/6; self_spawn 34/34; cell_forge 25/25; logs 18/18; UI 111/111; Rust 251/251; W03 9/9; pointer 0",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "baseline small tool task: PASS 44 (29.3 s); 5 broad big tasks FAIL; 5 bounded big tasks FAIL/partial (B3 partial due parts absent)",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "BUG-019 fixed (model-boundary preamble normalization; loopmod sealed); BUG-021 fixed; README/pointer fixed; commits c60e55d/6a448e7; CI 6a448e7 in_progress at report time",
+          "rc": 0
+        }
+      ],
+      "limitations": "QA PARTIAL: big-task robustness (OPT-020/T-157) unresolved; manual GUI/CUA failed/timeout; G1/G2/G3/rough/live/TTFT not rerun; W18 local requires jsonschema; CI 6a448e7 not confirmed green; T-143/T-144/T-153/T-156/T-158 done; T-146/T-157 future; no release.",
+      "reason": "QA-кампания проведена, но 5 широких и 5 ограниченных больших задач не завершены (FAIL/partial); ручной UI-прогон и G1/rough/live не перепроверены. Это не PASS для заявления о готовности больших задач.",
       "question": null,
       "controls": null,
       "trace_id": null,

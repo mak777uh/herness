@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T17:07:56Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T17:27:42Z`.
 
 ## Сводка
 - всего задач: 110
-- open: 3; active: 1; blocked: 55; done: 51
+- open: 3; active: 0; blocked: 55; done: 52
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -23,7 +23,7 @@
 
 ## Активные
 
-- `T-155` — D-92: независимое полное QA herness — все элементы, 5 больших read-only задач, негативные сценарии; дефекты/быстрые фиксы/отчёт · owner: lead · status: claimed
+- —
 
 ## Заблокированные и вопросы
 
@@ -140,6 +140,7 @@
 
 ## Закрытые (последние)
 
+- `T-155` — PARTIAL · 2026-12-16T17:27:42Z — D-92: независимое полное QA herness — все элементы, 5 больших read-only задач, негативные сценарии; дефекты/быстрые фиксы/отчёт
 - `T-158` — PASS · 2026-12-16T17:07:56Z — D-92/QA BUG-021: accept-run preflight FAIL — $criteriaPath до определения → --criteria expected one argument
 - `T-156` — PASS · 2026-12-16T17:07:55Z — D-92/QA BUG-019: TOOL после преамбулы не исполнялся + ложный PASS; parser fix+тесты
 - `T-153` — PASS · 2026-12-16T17:07:55Z — D-92/CI: починить link-gate после T-142/T-150/T-235/T-240 — root-relative ссылки pilot/coordination, API deed, RECOVERY/SELF-EXTENSION future paths; CI green
@@ -159,7 +160,6 @@
 - `T-135` — PASS · 2026-12-16T15:04:44Z — D-92/UI: компактные закрываемые вкладки проектов + профессиональная иерархия левой панели (сабагенты/задачи)
 - `T-134` — PASS · 2026-12-16T14:48:15Z — D-92/task-75: UI self-spawn queue — показать pending/approved заявки из data/self-spawn/requests, обновить state после owner-CLI approve; tests/screenshot; без прямого approve
 - `T-133` — PASS · 2026-12-16T14:47:52Z — D-92/task-75: self-spawn runtime/host hook — маркер главного → pending-заявка T-130 через request_from_markers; владелец одобряет CLI; без прямого state
-- `T-132` — PASS · 2026-12-16T14:37:02Z — D-92/T-131 CI fix: убрать абсолютные пути чекаутов из lead_cycle (claims/compile gates); schedule/docs передают --ui-repo; вернуть combined CI в зелёный
 
 ## Stuck-guard
 
