@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T23:39:46Z",
+  "updated_at": "2026-12-16T23:47:21Z",
   "tasks": [
     {
       "id": "T-101",
@@ -8867,6 +8867,94 @@
         "revision": 1,
         "updated_at": "2026-12-16T23:39:46+00:00"
       }
+    },
+    {
+      "id": "T-192",
+      "title": "OPT-022 idle retest: rough-10 current runtime без host-wide нагрузки",
+      "kind": "review",
+      "goal": "T-190 rough-10 under load: 9/10 PASS, 0/10 ≤4s, median 8.15; host phases inflated (enq 565→1700.5, room 236→1008, pre+post 909.5→2361) while provider median similar 2078→2178; T-189 direct 4/4≤4s. T-191 docs sync done; both agents now idle. Run rough-10 on temp 8792/8797+lock with current 5e65e55 when no other temp/browser/heavy task is active (verify lock/host idle); compare T-186/T-189/T-190; update M1/G2/coverage; if still inflated → OPT-022; no sealed/active changes; CI 5e65e55 evidence.",
+      "acceptance": "Idle condition evidence; rough-10 current result; M1/G2/OPT-022 updated; no active/sealed changes; honest limits.",
+      "status": "done",
+      "owner": "herness-dev",
+      "impact": 5,
+      "cost": "M",
+      "tie": 30,
+      "created_at": "2026-12-16T23:41:08Z",
+      "claimed_at": "2026-12-16T23:41:09Z",
+      "finished_at": "2026-12-16T23:47:21Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "T-192 idle retest rough-10 current 5e65e55 temp 8792/8797+lock: 9/10 PASS, row9 blocked rubric accepted 1/1 (BUG-022 remains accepted; calls 3); seconds 7.5–11.9 median 7.65, 0/10≤4; provider median 1934 (1440–6484), 3/10 provider-bound (7,8,9); enq1600.5/room1075.5/pre+post1767; first_feedback66; host phases still inflated despite lock free/guard false/no temp listeners/qemu → OPT-022 remains OPEN; M1 NOT MET; G2 unchanged",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "T-192 idle check: lock free, guard false, only active room 8791, no 8792/8797, no qemu/e2e-headless/temp room_ui; active GUI 31092 + ambient bridge/http only",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "T-192 CI: 5e65e55 run 49932923888 success all jobs; 202af40 T-191 docs run 49933860484 success; T-192 commit CI pending",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "T-192 coverage M1/M2/M4/M5 updated; M1 PARTIAL/NOT MET, M2 PASS (rubric), M4/M5 PARTIAL; OPT-022 OPEN; verify OK; no sealed/active changes",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-192-evidence/summary.json",
+          "sha256": "c753635e3bf2ea72d81d2633ee60744e7da3214e3ae773e92e2dd4814b9b32d5"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-192-evidence/REPORT.md",
+          "sha256": "aa3f9edfec1b1218b780bc53c44ce9061fecb05732936c5890c60ca391570ee5"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-192-evidence/result.json",
+          "sha256": "243e0f99108b8717ee0ea971dd1470012a9bc7b5971c660ed3dffb3af805e4f8"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-192-evidence/telemetry.jsonl",
+          "sha256": "ac4d844ca9be69376877737ff91a06b82752386bd2e8cfb2250622d5027e7d0a"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-192-evidence/idle-before.txt",
+          "sha256": "2e38e668608bf90e04e9e240432f65179fb3354fd339946ab65cc00dc00c7069"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-192-evidence/ci-5e65e55.txt",
+          "sha256": "3cfb1c7841fd395c5c464f27deb76ed68954e0d2ece5ee86975a298e976221a1"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-192-evidence/coverage-before.json",
+          "sha256": "b1e1c2c2538f5f9799a11742353e3fa188ccc6682bbc380f860e42f355f82961"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-192-evidence/coverage-after.json",
+          "sha256": "87b342333d47b7eaed94c090f411182724c5f25dc2dd23aae85ec328ba073c45"
+        }
+      ],
+      "limitations": "T-192 PASS (review): idle check lock free/guard false/no qemu/no temp listeners (only active room 8791; ambient bridge/http; active GUI 31092). rough-10 current 5e65e55 temp 8792/8797+lock stamp 20261217-024144: 9/10 PASS, 1 FAIL blocked; row9 r-missing-file rubric accepted 1/1 (BUG-022 remains accepted; calls row9=3); seconds 7.5–11.9 median 7.65, 0/10≤4s; provider median 1934ms (1440–6484), 3/10 provider-bound (rows 7,8,9); enq1600.5, room1075.5, pre+post1767; first_feedback66 (T-190 104, T-186 133.5). Host phases still inflated vs T-186 (565/236/909.5) and T-189 after (511/202/767.5) despite idle check; not code-attributable; OPT-022 remains OPEN (host/ambient load sensitivity); no functional regression; M1 NOT MET; G2 E-0195 unchanged. CI 5e65e55 run 49932923888 success; 202af40 T-191 docs run 49933860484 success; T-192 CI pending. Root guard false, lock free, fast rc0 cached 01:53:10; active GUI 31092 untouched; temp-only; no sealed/room image/W03/W18/accept/gates changes; no deploy/restart.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-190",
+        "T-191"
+      ]
     }
   ]
 }

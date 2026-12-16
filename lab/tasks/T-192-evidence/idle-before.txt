@@ -1,0 +1,2 @@
+T-192 idle-before check (2026-12-17 ~02:41 MSK): lock free; active_guard blocked=false; root fast rc0 cached 01:53:10; listeners: only active room 127.0.0.1:8791 (PID 32508); no 8792/8797 listeners; no qemu-system; no e2e-headless/temp room_ui; active GUI PID 31092; ambient: bridge 8790 PID 26528, http 8788 PID 23640, http 8765 PID 30988; no other temp/e2e task running. Current runtime 5e65e55 (HEAD 202af40 T-191 docs-only).
+After run: lock free; no qemu; T-192 temp only.

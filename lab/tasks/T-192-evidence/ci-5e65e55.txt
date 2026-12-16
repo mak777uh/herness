@@ -1,0 +1,14 @@
+
+✓ main gates · 49932923888
+Triggered via push about 12 minutes ago
+
+JOBS
+✓ негативные тесты инструмента in 3m5s (ID 153900914600)
+✓ Rust-тесты ядра in 48s (ID 153900914932)
+✓ плагин (кадры HSJ2) in 8s (ID 153900915023)
+✓ допуск и test-only репетиция in 25s (ID 153900915076)
+✓ утверждения и их ожидания in 59s (ID 153900915199)
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 25s (ID 153900915203)
+✓ гейты (профиль auto) in 1m10s (ID 153900915280)
+
+ANNOTATIONS
