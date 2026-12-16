@@ -193,8 +193,8 @@ pub struct HerenessApp {
     /// T-135: подтверждение закрытия/архивирования не-основного проекта.
     project_archive_confirm: Option<String>,
     focus_goal_input: bool,
-    /// T-168: discoverable keyboard/focus help overlay (safe, read-only).
-    shortcuts_help: bool,
+    /// T-168/T-176: modal keyboard/focus help overlay state (safe, read-only).
+    shortcuts_help: herness_ui::a11y::ShortcutsHelpState,
     running_auto: bool,
     shot: Option<AutoShot>,
     notifications: Vec<String>,
@@ -437,7 +437,10 @@ impl HerenessApp {
             cell_archive_confirm: None,
             project_archive_confirm: None,
             focus_goal_input: false,
-            shortcuts_help: std::env::var("HERNESS_UI_DEMO_SHORTCUTS").ok().as_deref() == Some("1"),
+            shortcuts_help: herness_ui::a11y::ShortcutsHelpState {
+                open: std::env::var("HERNESS_UI_DEMO_SHORTCUTS").ok().as_deref() == Some("1"),
+                return_focus: None,
+            },
             running_auto: false,
             shot,
             notifications: Vec::new(),
@@ -1405,10 +1408,6 @@ impl HerenessApp {
         match id {
             "attach-file" => self.pick_attachments(false),
             "attach-image" => self.pick_attachments(true),
-            "shortcuts-help" => {
-                self.shortcuts_help = true;
-                close_menu = true;
-            }
             "goal" => {
                 if arg.is_empty() {
                     self.plus_menu_open = true;
@@ -4032,20 +4031,19 @@ impl eframe::App for HerenessApp {
         self.auto_minimize_step(&ctx);
         self.maybe_screenshot(&ctx);
         self.pump_events(&ctx);
-        // T-168: safe global keys only — help/focus/close, never send/approve/delete.
-        if ctx.input(|i| i.key_pressed(Key::F1)) {
-            self.shortcuts_help = !self.shortcuts_help;
-        }
-        if ctx.input(|i| i.key_pressed(Key::Escape)) {
-            if self.shortcuts_help {
-                self.shortcuts_help = false;
-            } else if !self.plus_menu_open {
-                self.right_panel = None;
-            }
+        // T-168/T-176: safe global keys only — help/focus/close, never send/approve/delete.
+        // F1 toggles; Esc closes the modal only while open and restores focus.
+        let help_key = self.shortcuts_help.handle_keys(&ctx);
+        if help_key == herness_ui::a11y::ShortcutsKeyOutcome::None
+            && ctx.input(|i| i.key_pressed(Key::Escape))
+            && !self.plus_menu_open
+        {
+            self.right_panel = None;
         }
         if ctx.input(|i| i.modifiers.command && i.key_pressed(Key::K)) {
+            // Ctrl+K explicitly focuses the composer; do not restore old focus.
+            self.shortcuts_help.close(&ctx, false);
             self.request_focus = true;
-            self.shortcuts_help = false;
         }
         if self.ask_last_poll.elapsed() >= Duration::from_millis(250) {
             self.ask_last_poll = Instant::now();
@@ -4590,68 +4588,14 @@ impl eframe::App for HerenessApp {
 }
 
 impl HerenessApp {
-    /// T-168: read-only keyboard/focus help. F1 toggles; Esc/button closes;
-    /// Tab/Shift+Tab/Enter/Space remain standard egui focus navigation.
+    /// T-168/T-176: read-only modal keyboard/focus help lives in the library
+    /// so AccessKit/egui focus-trap tests exercise the exact rendered surface.
     fn shortcuts_help_ui(&mut self, ctx: &egui::Context) {
-        if !self.shortcuts_help {
+        if !self.shortcuts_help.open {
             return;
         }
-        let mut close = false;
-        egui::Area::new(egui::Id::new("herness-shortcuts-help"))
-            .order(egui::Order::Foreground)
-            .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
-            .show(ctx, |ui| {
-                Frame::new()
-                    .fill(PANEL_HI)
-                    .stroke(Stroke::new(1.0, theme::FOCUS))
-                    .corner_radius(CornerRadius::same(12))
-                    .inner_margin(Margin::symmetric(16, 14))
-                    .show(ui, |ui| {
-                        ui.set_width(620.0);
-                        ui.label(
-                            RichText::new("Клавиатура и фокус")
-                                .color(TEXT)
-                                .strong()
-                                .size(herness_ui::typography::px(herness_ui::typography::TypeRole::Title.base_px())),
-                        );
-                        ui.label(
-                            RichText::new("T-168: безопасный срез — навигация, фокус и подсказка. Глобальные клавиши ничего не подтверждают, не удаляют и не отправляют.")
-                                .color(DIM)
-                                .size(herness_ui::typography::px(herness_ui::typography::TypeRole::Meta.base_px())),
-                        );
-                        ui.add_space(6.0);
-                        for (keys, what) in herness_ui::a11y::SHORTCUTS {
-                            ui.horizontal_wrapped(|ui| {
-                                ui.label(
-                                    RichText::new(*keys)
-                                        .color(ACCENT)
-                                        .monospace()
-                                        .size(herness_ui::typography::px(herness_ui::typography::TypeRole::Meta.base_px())),
-                                );
-                                ui.add(
-                                    Label::new(
-                                        RichText::new(*what)
-                                            .color(TEXT)
-                                            .size(herness_ui::typography::px(herness_ui::typography::TypeRole::Meta.base_px())),
-                                    )
-                                    .wrap(),
-                                );
-                            });
-                        }
-                        ui.add_space(6.0);
-                        ui.label(
-                            RichText::new("Фокус-кольцо 2 px (theme::FOCUS); обычные цели ≥36 px, компактные табы/крестик 28–30 px (WCAG 2.2 2.5.8: 24 px). Масштаб текста 100/115/130/150% — в «Настройки».")
-                                .color(DIM)
-                                .size(herness_ui::typography::px(herness_ui::typography::TypeRole::Small.base_px())),
-                        );
-                        ui.add_space(8.0);
-                        if ui.button("Закрыть (Esc)").clicked() {
-                            close = true;
-                        }
-                    });
-            });
-        if close {
-            self.shortcuts_help = false;
+        if herness_ui::a11y::render_shortcuts_overlay(ctx) {
+            self.shortcuts_help.close(ctx, true);
         }
     }
 
@@ -4931,7 +4875,12 @@ impl HerenessApp {
             self.plus_menu_open = false;
         }
         for (id, arg) in actions {
-            self.dispatch_action(&id, &arg);
+            if id == "shortcuts-help" {
+                self.shortcuts_help.open(ctx);
+                self.plus_menu_open = false;
+            } else {
+                self.dispatch_action(&id, &arg);
+            }
         }
     }
 
