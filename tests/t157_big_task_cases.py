@@ -35,9 +35,9 @@ def main() -> int:
           "seen_results" in loop_text and "stop_reason" in loop_text
           and "provider-empty" in loop_text and "ошибка модели или провайдера" in loop_text
           and "seen_words" not in loop_text)
-    check("loopmod W03 R16 checkout pin: all-CRLF 282258/5170, SHA-256 c03a0c51…",
-          len(loop) == 282258 and loop.count(b"\r\n") == 5170
-          and loop_hash.startswith("c03a0c51"))
+    check("loopmod W03 R16 checkout pin: all-CRLF 282102/5167, SHA-256 40341ac4…",
+          len(loop) == 282102 and loop.count(b"\r\n") == 5167
+          and loop_hash.startswith("40341ac4"))
     check("accept.py canonical pin b5a7c2f0… не изменён (R15)",
           repo_digest.repo_file_digest(ROOT / "bin/accept.py").startswith("b5a7c2f0"))
     carrier = ROOT / "lab/prereg/T157-BIG-TASKS-BASELINE.json"
@@ -57,10 +57,10 @@ def main() -> int:
     check("W03 review3: R16-блок + R15 skip loopmod (исторические R1..R15 не переписаны)",
           "SUCCESSOR-BASELINE-R16.json" in w03 and "T-157 successor R16" in w03
           and "continue  # loopmod авторизован T-157 successor R16" in w03)
-    check("W18: новые CHECKOUT/BLOB пины (282258/5170, 9c8d7414…)",
-          "c03a0c51ba75ced2d4f705e50f5893c4cfbc4bdf5a523e8a5f95183a00d6a815" in w18
-          and "9c8d7414e4f9f3984d87fcb8ba62eda35bcbb8dccfcd5ce69a6562e8c2e9aaf8" in w18
-          and "len(checkout) == 282258" in w18 and "checkout.count(CRLF) == 5170" in w18)
+    check("W18: новые CHECKOUT/BLOB пины (282102/5167, e273ffe0…)",
+          "40341ac486ddc759474ec9bbaced12d60bab8612fa0afedc51bfb7d96fede1e7" in w18
+          and "e273ffe0262d6091b9f2fbcbfb1f46d5598e626cfe6dbdc5d4217c73ed476d02" in w18
+          and "len(checkout) == 282102" in w18 and "checkout.count(CRLF) == 5167" in w18)
     main = (ROOT / "core-rs/src/main.rs").read_text(encoding="utf-8")
     check("main.rs: скрытый дефолт 8 шагов заменён на 24/300; plan-prompt добавлен",
           "steps: 24, seconds: 300.0" in main

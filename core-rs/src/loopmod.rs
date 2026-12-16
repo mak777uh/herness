@@ -90,13 +90,13 @@ pub fn parse_step(reply: &str) -> Result<Step, String> {
         }
         return Ok(Step::Tool { name, arg });
     }
-    if let Some(rest) = terminal_rest(&line, "BLOCKED") {
+    if let Some(rest) = terminal_rest(line, "BLOCKED") {
         return Ok(Step::Blocked { text: rest.to_string() });
     }
-    if let Some(rest) = terminal_rest(&line, "NO-WORK") {
+    if let Some(rest) = terminal_rest(line, "NO-WORK") {
         return Ok(Step::NoWork { text: rest.to_string() });
     }
-    if let Some(rest) = terminal_rest(&line, "DONE") {
+    if let Some(rest) = terminal_rest(line, "DONE") {
         return Ok(Step::Done { text: rest.to_string() });
     }
     // Ответ без метки TOOL, но начинающийся с имени известного инструмента, — это тот же шаг.
@@ -651,10 +651,10 @@ fn plain(path: &Path) -> PathBuf {
     }
 }
 
-/// Политика переехала в admit.rs (ADMIT-R1, E-0129): решение — private policy_allows
-/// только внутри admit(); вход посредника строит crate::admit::resource_of. Инструменты
-/// спрашивают посредника первым шагом: без Granted операций нет (маркер прибора,
-/// гейт «посредник»; policy_allows вне admit.rs — красный).
+// Политика переехала в admit.rs (ADMIT-R1, E-0129): решение — private policy_allows
+// только внутри admit(); вход посредника строит crate::admit::resource_of. Инструменты
+// спрашивают посредника первым шагом: без Granted операций нет (маркер прибора,
+// гейт «посредник»; policy_allows вне admit.rs — красный).
 
 
 /// Привести путь инструмента к рабочему каталогу и запретить выход наружу.
@@ -1237,7 +1237,7 @@ pub fn tool_write_in(arg: &str, root: &Path) -> Result<String, String> {
         .ok_or_else(|| "S6_CLOSURE_BREACH: путь вне корня".to_string())?;
     let granted = admit("write", "write", &resource)
         .map_err(|_| format!("S6_CLOSURE_BREACH: политика не разрешает запись: {resource}"))?;
-    let bytes = text.as_bytes().len();
+    let bytes = text.len();
     // Запись через openat2 (WRITE-SYMLINK-R1): путь разрешается ядром ОТНОСИТЕЛЬНО открытого
     // корня, с запретом симлинков и выхода за корень. Проверка и открытие — одна операция,
     // поэтому окна между «проверили» и «записали» нет.
@@ -1296,9 +1296,9 @@ fn read_refusal(error: std::io::Error, path: &Path, resource: &str) -> String {
     object_error(path, error)
 }
 
-/// Обёртки openat2 переехали в admit.rs (ADMIT-R1): чтение — Granted::read_capped,
-/// запись — Granted::create_new. Окно между проверкой и открытием закрыто там же,
-/// где живёт решение: у посредника.
+// Обёртки openat2 переехали в admit.rs (ADMIT-R1): чтение — Granted::read_capped,
+// запись — Granted::create_new. Окно между проверкой и открытием закрыто там же,
+// где живёт решение: у посредника.
 
 fn tool_write(arg: &str) -> Result<String, String> {
     let root = workspace_root();
@@ -2056,7 +2056,7 @@ pub fn run_task_resume(
     budget: Budget,
     granted: Vec<String>,
 ) -> std::io::Result<Outcome> {
-    let state = resume_state(journal_path).map_err(|error| std::io::Error::other(error))?;
+    let state = resume_state(journal_path).map_err(std::io::Error::other)?;
     if state.closed {
         return Err(std::io::Error::other("прогон уже закрыт коммитом: продолжать нечего"));
     }
@@ -2149,7 +2149,7 @@ fn run_task_from(
         .ok()
         .and_then(|value| value.trim().parse::<u64>().ok())
         .filter(|value| *value > 0);
-    let mut last_metrics: Option<crate::model::CallMetrics> = None;
+    let mut last_metrics: Option<crate::model::CallMetrics>;
 
     // T37.1 (E-037 herness / lab E-009/E-008): короткий путь простого чата — ровно один
     // LLM-вызов, без инструментов. Включается только критерием chat=true (env HS_CHAT=1);
@@ -2157,7 +2157,6 @@ fn run_task_from(
     if std::env::var("HS_CHAT").ok().as_deref() == Some("1") {
         record(&mut journal, &mut events, "run/chat",
                "chat: 1 LLM-вызов без инструментов".to_string())?;
-        attempts += 1;
         // D-68: обычный разговор. Системный chat-промпт задаёт естественный ответ;
         // задача уходит как есть, без DONE/claim-рамки.
         let chat_task = task.to_string();
@@ -2380,12 +2379,10 @@ fn run_task_from(
             Step::Tool { name, arg } => {
                 steps += 1;
                 record(&mut journal, &mut events, "tool/call", format!("{name} {arg}"))?;
-                let mut result_tag = "err";
                 let result = run_tool_g(&name, &arg, &granted);
                 calls += 1;
                 match result {
                     Ok(text) => {
-                        result_tag = "ok";
                         record(&mut journal, &mut events, "tool/result", format!("ok {text}"))?;
                         history.push(brief(&format!("{name} {arg}"), &text, true));
                         let key = format!("{name} {arg}");

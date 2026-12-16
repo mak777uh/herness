@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "updated_at": "2026-12-06T11:16:33+03:00",
+ "updated_at": "2026-12-16T21:25:00+03:00",
  "program": {
   "name": "herness",
   "phase": "M0: прибор собран, внешних задач нет; идёт проверка предпосылки ядра",
@@ -1997,6 +1997,24 @@
    "status": "running",
    "updated": "2026-12-15",
    "note": "Замеры E2E-PERIODIC; G2; baseline 084dc9c, референс 6fad34e/b928249."
+  },
+  {
+   "id": "E-0192",
+   "title": "T157-BIG-TASKS-BASELINE: carrier loopmod — content-новизна и честная причина остановки (T-157)",
+   "hypothesis": "Новый текст результата без новых слов — прогресс, а не застой; Reply::Error/Truncated/End имеют честную причину, не «шаги кончились»; claim/anchored-loop сохранены.",
+   "prereg": "lab/prereg/T157-BIG-TASKS-BASELINE.json",
+   "status": "running",
+   "updated": "2026-12-16",
+   "note": "T-157; carrier E-0192 / R16 E-0193; QA Q1–Q5/B1–B5; live-перепрогон owner-gated; см. lab/tasks/T-157-result.json."
+  },
+  {
+   "id": "E-0193",
+   "title": "W03-REVIEW3-SUCCESSOR-BASELINE-R16: content-новизна и честная причина остановки loopmod (T-157)",
+   "hypothesis": "R16 авторизует только T-157 изменения loopmod; R1..R15 исторические; W18 пины; accept.py не менялся.",
+   "prereg": "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R16.json",
+   "status": "running",
+   "updated": "2026-12-16",
+   "note": "T-157; R16 E-0193; loopmod 40341ac4…; W03 9/9; W18 14/14 clean-clone; CI — см. PENDING."
   }
  ]
 }

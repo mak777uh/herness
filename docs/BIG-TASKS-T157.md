@@ -97,7 +97,7 @@ prompt-улучшение, а не доказательство модели; ш
 - `core-rs/src/loopmod.rs` (sealed-совместимо через W03 R16):
   content-новизна (`seen_results`) вместо слово-новизны; `stop_reason` и
   честные `run/end`; `derive_status` для новых остановок. Loopmod CRLF
-  282258 байт / 5170 CRLF; SHA-256 `c03a0c51…`.
+  282102 байт / 5167 CRLF; SHA-256 `40341ac4…`.
 - `lab/prereg/T157-BIG-TASKS-BASELINE.json` (carrier E-0192) +
   `lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R16.json` (E-0193) + sidecars;
   `tests/test_w03_lifecycle_review3.py` — R16 блок, R15 skip loopmod;

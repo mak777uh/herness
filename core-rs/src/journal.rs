@@ -78,7 +78,7 @@ impl Journal {
     /// Открыть или создать журнал. При первом открытии файл получает заголовок.
     pub fn open(path: impl AsRef<Path>) -> std::io::Result<Journal> {
         let path = path.as_ref().to_path_buf();
-        let mut file = OpenOptions::new().read(true).write(true).create(true).open(&path)?;
+        let mut file = OpenOptions::new().read(true).write(true).create(true).truncate(false).open(&path)?;
         let length = file.metadata()?.len();
         if length == 0 {
             file.write_all(&header())?;

@@ -1,24 +1,24 @@
 {
  "id": "E-0193",
- "title": "W03-REVIEW3-SUCCESSOR-BASELINE-R16: content-новизна и честная причина остановки loopmod (T-157; loopmod c03a0c51…; accept b5a7c2f0…)",
+ "title": "W03-REVIEW3-SUCCESSOR-BASELINE-R16: content-новизна и честная причина остановки loopmod (T-157; loopmod 40341ac4…; accept b5a7c2f0…)",
  "question": "Как авторизовать T-157 изменение loopmod (anti-stagnation по новому тексту результата; честная причина Reply::Error/Truncated/End), сохранив R1..R15 и claim/anchored?",
  "hypothesis": "R16 с carrier E-0192; R15 skip loopmod; новый текст без новых слов — прогресс; тот же текст копит stall; ошибка/пустой/обрезанный ответ — отдельная причина, не «шаги кончились»; реальный budget по-прежнему «шаги кончились».",
  "criterion": "PASS: W03 Review3 9/9; R16 carrier/sidecar + loopmod hash c03a0c51…; accept b5a7c2f0…; W18 14/14; Rust; test_contracts; CI success; sealed R1..R15 не переписаны.",
- "sensitivity": "loopmod all-CRLF 282258/5170 bytes c03a0c51…; accept b5a7c2f0; QA 2026-12-16: 5×застой + 4×ложные «шаги»; после R16 — новый текст читается, причина честная.",
+ "sensitivity": "loopmod all-CRLF 282258/5170 bytes 40341ac4…; accept b5a7c2f0; QA 2026-12-16: 5×застой + 4×ложные «шаги»; после R16 — новый текст читается, причина честная.",
  "authorized_successor": {
   "prereg": "lab/prereg/T157-BIG-TASKS-BASELINE.json",
   "baseline_commit": "d0cee416f98857b7cc272f2296d7189470393d97",
   "path": "core-rs/src/loopmod.rs",
-  "sha256": "c03a0c51ba75ced2d4f705e50f5893c4cfbc4bdf5a523e8a5f95183a00d6a815",
-  "representation": "all-CRLF checkout 282258 байт, 5170 CRLF; Git blob LF отдельно (W18)"
+  "sha256": "40341ac486ddc759474ec9bbaced12d60bab8612fa0afedc51bfb7d96fede1e7",
+  "representation": "all-CRLF checkout 282102 байт, 5167 CRLF; Git blob LF отдельно (W18)"
  },
  "primary_metric": "review3 9/9; W18 14/14; Rust loopmod/t157_big_task; test_contracts; CI success.",
  "baseline_red": "W03/W18 до R16: loopmod c03a0c51… ≠ R15 пин c04180cd… → FAIL.",
  "baseline_sha256": {
-  "core-rs/src/loopmod.rs": "c03a0c51ba75ced2d4f705e50f5893c4cfbc4bdf5a523e8a5f95183a00d6a815",
+  "core-rs/src/loopmod.rs": "40341ac486ddc759474ec9bbaced12d60bab8612fa0afedc51bfb7d96fede1e7",
   "bin/accept.py": "b5a7c2f041af944444f545b512f64fdde93875f2cb217a566af5d7fe03ed2b69",
-  "lab/prereg/T157-BIG-TASKS-BASELINE.json": "148c79dd0bcdb30c2e6e7ccafd1ed72bc9dddee1843eb576172213953276396c",
-  "lab/prereg/T157-BIG-TASKS-BASELINE.json.sha256": "d18b9792b104b43705d05a7fdd3a827e5fda2fa6b6d6ff0e38366f753e009319"
+  "lab/prereg/T157-BIG-TASKS-BASELINE.json": "f84551739de2afc9b8f06123457435410458850011ffed956ec1c167184c3be0",
+  "lab/prereg/T157-BIG-TASKS-BASELINE.json.sha256": "7d94e9a40f29959ceffeead64b61649a5146a1bc51d0c6aea809a4ede40080fc"
  },
  "date": "2026-12-16",
  "baseline_commit": "d0cee416f98857b7cc272f2296d7189470393d97",

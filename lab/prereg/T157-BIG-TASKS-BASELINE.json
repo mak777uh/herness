@@ -28,7 +28,7 @@
   "tests/test_w03_lifecycle_review3.py"
  ],
  "baseline_sha256": {
-  "core-rs/src/loopmod.rs": "c03a0c51ba75ced2d4f705e50f5893c4cfbc4bdf5a523e8a5f95183a00d6a815",
+  "core-rs/src/loopmod.rs": "40341ac486ddc759474ec9bbaced12d60bab8612fa0afedc51bfb7d96fede1e7",
   "bin/accept.py": "b5a7c2f041af944444f545b512f64fdde93875f2cb217a566af5d7fe03ed2b69"
  },
  "known_limits": [

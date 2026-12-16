@@ -399,6 +399,7 @@ fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {
     era * 146_097 + day_of_era - 719_468
 }
 
+#[allow(clippy::type_complexity)]
 fn anchor(value: &Value) -> Result<(String, [u8; 32], i64, Vec<i64>, String), String> {
     let object = object(value, "anchor")?;
     if text(object, "schema")? != "herness-anchor-v1" {

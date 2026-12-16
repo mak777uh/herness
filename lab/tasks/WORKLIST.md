@@ -1,7 +1,7 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T18:31:33Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T18:34:26Z`.
 
 ## Сводка
 - всего задач: 112
@@ -136,8 +136,8 @@
 
 ## Закрытые (последние)
 
-- `T-152` — PASS · 2026-12-16T18:31:33Z — Future: реализовать plan/todo-чеклист и полосу активности в herness (чат + board-планы; P0/P1/P2); требует решения владельца по D-38
-- `T-157` — PASS · 2026-12-16T18:16:05Z — QA follow-up: большие read-only задачи (Q1–Q5) — anti-stagnation/шаги/рамки; отдельный разбор
+- `T-157` — PASS · 2026-12-16T18:34:26Z — QA follow-up: большие read-only задачи (Q1–Q5) — anti-stagnation/шаги/рамки; отдельный разбор
+- `T-152` — PASS · 2026-12-16T18:31:10Z — Future: реализовать plan/todo-чеклист и полосу активности в herness (чат + board-планы; P0/P1/P2); требует решения владельца по D-38
 - `T-140` — PASS · 2026-12-16T18:01:19Z — D-92/M7/M32: GAS/GOS verified bridge P1 — read-only owner-signed capability → manifest/health/cell-forge artifact/deed; не доверять открытому /auth
 - `T-159` — PASS · 2026-12-16T17:50:00Z — D-92/license+owner decisions: MIT UI license added; записать 18 решений владельца
 - `T-138` — PASS · 2026-12-16T17:48:50Z — D-92: криптография и ключевая иерархия herness — at-rest AEAD, key broker, per-project DEK, делегирование subkey, PQ hybrid, замеры; без «невозможно сломать»

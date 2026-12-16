@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T18:31:33Z",
+  "updated_at": "2026-12-16T18:34:26Z",
   "tasks": [
     {
       "id": "T-101",
@@ -4703,7 +4703,7 @@
       "tie": -30,
       "created_at": "2026-12-16T16:30:28Z",
       "claimed_at": "2026-12-16T18:04:09Z",
-      "finished_at": "2026-12-16T18:31:33Z",
+      "finished_at": "2026-12-16T18:31:10Z",
       "prereg": null,
       "verdict": "PASS",
       "evidence": [
@@ -4866,7 +4866,7 @@
           }
         ],
         "revision": 2,
-        "updated_at": "2026-12-16T18:31:33+00:00"
+        "updated_at": "2026-12-16T18:30:59+00:00"
       }
     },
     {
@@ -5032,7 +5032,7 @@
       "tie": -40,
       "created_at": "2026-12-16T17:07:41Z",
       "claimed_at": "2026-12-16T17:50:00Z",
-      "finished_at": "2026-12-16T18:16:05Z",
+      "finished_at": "2026-12-16T18:34:26Z",
       "prereg": null,
       "verdict": "PASS",
       "evidence": [
@@ -5114,7 +5114,7 @@
         {
           "kind": "file",
           "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\core-rs\\src\\loopmod.rs",
-          "sha256": "c03a0c51ba75ced2d4f705e50f5893c4cfbc4bdf5a523e8a5f95183a00d6a815"
+          "sha256": "40341ac486ddc759474ec9bbaced12d60bab8612fa0afedc51bfb7d96fede1e7"
         },
         {
           "kind": "file",
@@ -5129,22 +5129,22 @@
         {
           "kind": "file",
           "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\prereg\\T157-BIG-TASKS-BASELINE.json",
-          "sha256": "18b4dfc2d4266937406d3485cfcce590b81f454d6121b89c3557cbb08f6444ed"
+          "sha256": "4714946c3ee30b54d292abb005a7da4098724441293f566e5e028922a4e09d71"
         },
         {
           "kind": "file",
           "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\prereg\\T157-BIG-TASKS-BASELINE.json.sha256",
-          "sha256": "d18b9792b104b43705d05a7fdd3a827e5fda2fa6b6d6ff0e38366f753e009319"
+          "sha256": "7d94e9a40f29959ceffeead64b61649a5146a1bc51d0c6aea809a4ede40080fc"
         },
         {
           "kind": "file",
           "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\prereg\\W03-REVIEW3-SUCCESSOR-BASELINE-R16.json",
-          "sha256": "7a4f7039dd15aeb68a63f49645ce51d6f25be09f39add5a275a1bc8e3a9e3a64"
+          "sha256": "bed5ec1d600e66dfaaa141e975857634fb9e5f1b09eb84d71a219c691dbb5f16"
         },
         {
           "kind": "file",
           "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\prereg\\W03-REVIEW3-SUCCESSOR-BASELINE-R16.json.sha256",
-          "sha256": "be33400711d420ce349e5ea39f02e09d3b9f17aa1c1d1da66ceb89300355dd35"
+          "sha256": "55e928a0aaac5f4851ed934a9b10495e213e6e711a910ad1f72af1030cb7a93d"
         },
         {
           "kind": "file",
@@ -5154,25 +5154,60 @@
         {
           "kind": "file",
           "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\tests\\test_w18_clean_clone.py",
-          "sha256": "fa3b9ec5db9b051e1e34d26f1a872a1a3ba0d3c917c3e6010b4faacaa193b1ea"
+          "sha256": "c843bc1ce7f1fba742aac7d9d0150c86a2fe48e295211d7061d23f1345c35efa"
         },
         {
           "kind": "file",
           "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\tests\\t157_big_task_cases.py",
-          "sha256": "afce9a06986037db2139fc79fca70059c519fd377538b55bb8444c8edaf256b0"
+          "sha256": "e4ad7fa25ae5e4a94327373f0ef3c30d736793d488c996f58db4728c759a23be"
         },
         {
           "kind": "file",
           "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\tests\\test_contracts.py",
-          "sha256": "ce0faa6d92ed15b3e85043c189afdf776a572b44a54e266bd3b72ed4fe9ef526"
+          "sha256": "7821e196132ad42659c2a3f64c3dbf8c8a278831ce6960da28ef8dde2ce8887f"
         },
         {
           "kind": "file",
           "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\docs\\BIG-TASKS-T157.md",
-          "sha256": "f37e75d150264ca2163459f973365c898539c71a8b0c368a389d5c154cfe8d0a"
+          "sha256": "aff64f8f0336ad5614f93ae5fd50d3d4142dcb0d2c065dc7062e82d6e651b258"
+        },
+        {
+          "kind": "command",
+          "ref": "CI-fix evidence: lab/registry.json experiments E-0192 (carrier) + E-0193 (R16) linked; `python bin/hs.py lab validate` — реестр связен (194 experiments); E-0192 carrier f8455173… / E-0193 successor 67737c53… sealed.",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "CI-fix evidence: WSL cargo clippy --release --lib -D warnings — clean (13 pre-existing warnings fixed: unused assignments/variables in loopmod, needless borrows/as_bytes/redundant closure, doc-comment blank lines, admission type alias allow, journal explicit truncate(false)); no warnings; loopmod resealed (R16 hash 40341ac4…, 282102/5167; blob e273ffe0…) and W18 pins updated.",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "CI-fix evidence: `python tests/test_kernel_profile.py` — 6/6 (kernel_profile references main.rs:1217/1218 after prompt insert; KERNEL-SWAP.md regenerated --docs; docs/source sync); `python tests/t157_big_task_cases.py` — 8/8; W03 9/9; test_contracts 67/67 WSL / 66/66 Windows; W18 clean-clone (WSL ext4 copy) — 14/14; local gates 43/44 only run-index (local active logs; QA noted same), pointer 0.",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "CI-fix evidence: Windows test_admit local cannot compile Unix bin targets on this host (platform, not clippy); WSL clippy is clean. CI 76f3969 failure reasons addressed: C-0084 registry links, depth/lab same registry, test_admit clippy, test_kernel_profile source docs. Live provider rerun remains owner-gated.",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\registry.json",
+          "sha256": "12c26f78afe9155d54fbaf29329f34b1925e3b56c3b4abb07154683693d6f17d"
+        },
+        {
+          "kind": "file",
+          "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\kernel_profile.json",
+          "sha256": "9e4cbb0a112f48f7806ca1f1e16993db8615adb9fdd8112d2de1d4436947fb2b"
+        },
+        {
+          "kind": "file",
+          "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\docs\\KERNEL-SWAP.md",
+          "sha256": "0d54b36b7da63287c91aafc5528825666130defdfd442e04c75b2dd144b79ec7"
         }
       ],
-      "limitations": "T-157 — исправление anti-stagnation и диагностики в sealed loopmod через легальный W03 R16 successor (carrier E-0192/E-0193), без переписывания исторических R1..R15; W18 CHECKOUT/BLOB пины обновлены. Изменения: (H1) новизна результата = новый текст (хеш), а не только новые слова; повтор того же текста копит stall, точный повтор — loop_seen; STALL_STOP/LOOP_STOP=3, claim/anchored после tool/call не ослаблены. (H2) Reply::Error/Truncated/End больше не маскируются под «шаги кончились»: stop_reason и честный run/end, derive_status=no-done; реальный budget=2 всё ещё «шаги кончились». (H3) main.rs default /v1/ask/loop-bridge 24 шага/300с (было 8/120), /budget переопределяет. (H4) в system_for добавлена plan/decomposition/read-continuation подсказка; live-моделью это не проверено. ОГРАНИЧЕНИЯ: live provider/active room прогоны после R16 НЕ перезапускались (owner/provider-gated); нельзя заявлять, что большие Q теперь проходят. QA-сохранённые JSON — только финальные ответы/timing; stream/journal этих прогонов утерян, поэтому для 4 «шаговых» нельзя доказать, какой из Reply::Error/Truncated/End был; доказан код/счётчики: attempts (2/5/7/3) < max_steps 24 при calls=attempts-1, т.е. это не 24-шаговое исчерпание; после R16 причина будет явной. H1 воспроизведён детерминированным Rust probe; H3 — скрытый дефолт, не причина QA warm-прогонов (там criteria 24). QA counts: 5 stall + 4 steps + B3 partial; ранняя версия/лид могла считать 4+1 — все исходные JSON включены. Active root/UI/state/history/keys/intake не менялись; deploy/rebuild нет; новые агенты/ячейки нет; T-139/GUS, T-140/GAS bridge, T-144, T-146, T-152 не затрагивались; release/PASS больших live-задач не заявляется. W18 прогон после коммита — см. evidence/CI; T-155 PARTIAL остаётся до live-перепроверки.",
+      "limitations": "T-157 — исправление anti-stagnation и диагностики в sealed loopmod через легальный W03 R16 successor (carrier E-0192/E-0193), без переписывания исторических R1..R15; W18 CHECKOUT/BLOB пины обновлены. Изменения: (H1) новизна результата = новый текст (хеш), а не только новые слова; повтор того же текста копит stall, точный повтор — loop_seen; STALL_STOP/LOOP_STOP=3, claim/anchored после tool/call не ослаблены. (H2) Reply::Error/Truncated/End больше не маскируются под «шаги кончились»: stop_reason и честный run/end, derive_status=no-done; реальный budget=2 всё ещё «шаги кончились». (H3) main.rs default /v1/ask/loop-bridge 24 шага/300с (было 8/120), /budget переопределяет. (H4) в system_for добавлена plan/decomposition/read-continuation подсказка; live-моделью это не проверено. ОГРАНИЧЕНИЯ: live provider/active room прогоны после R16 НЕ перезапускались (owner/provider-gated); нельзя заявлять, что большие Q теперь проходят. QA-сохранённые JSON — только финальные ответы/timing; stream/journal этих прогонов утерян, поэтому для 4 «шаговых» нельзя доказать, какой из Reply::Error/Truncated/End был; доказан код/счётчики: attempts (2/5/7/3) < max_steps 24 при calls=attempts-1, т.е. это не 24-шаговое исчерпание; после R16 причина будет явной. H1 воспроизведён детерминированным Rust probe; H3 — скрытый дефолт, не причина QA warm-прогонов (там criteria 24). QA counts: 5 stall + 4 steps + B3 partial; ранняя версия/лид могла считать 4+1 — все исходные JSON включены. Active root/UI/state/history/keys/intake не менялись; deploy/rebuild нет; новые агенты/ячейки нет; T-139/GUS, T-140/GAS bridge, T-144, T-146, T-152 не затрагивались; release/PASS больших live-задач не заявляется. W18 clean-clone проверен 14/14 (WSL ext4; локальный Windows W18 требует jsonschema; run-index локально 1 проблема — active QA logs; CI проверяет на чистом clone); CI после исправлений (registry E-0192/E-0193, clippy, kernel_profile) — см. следующий run; T-155 PARTIAL остаётся до live-перепроверки. Приёмка T-157 не заявляется до зелёного CI; локальный test_admit на Windows не может собрать Unix-bin (не clippy); gates 43/44 — только локальный run-index.",
       "reason": null,
       "question": null,
       "controls": null,

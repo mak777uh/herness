@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-16T18:31:33Z`; задач: 112; open: 1; active: 0; blocked: 54; done: 57; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-16T18:34:26Z`; задач: 112; open: 1; active: 0; blocked: 54; done: 57; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - `T-160` — D-92: стандартный ask-user в herness — встроенный инструмент + неблокирующие карточки в чате; варианты/свой ответ; ответы позже (batch); owner-gated
