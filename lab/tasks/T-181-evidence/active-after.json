@@ -1,0 +1,13 @@
+{
+  "captured_at": "2026-12-16T22:12:03Z",
+  "active_gui_pid": 8048,
+  "active_ui_exe_sha256": "bb431d277509fcc757a5c3750da6e4de6d490710e6e8c972fc73d59d5fc5e983",
+  "history_sha256": "4c9bd35102cce8c2adfb424ea691f63c26143c95130b24b8bdd61a6f0584e4b4",
+  "history_mtime": 1797458262.1635287,
+  "state_sha256": "713e4fec673b8a3129112e7de9cd07764b5582d4cf19e3e2f6a6ca68899bc9d3",
+  "state_mtime": 1797439050.8901198,
+  "client_log_sha256": "85717018307db9d83383ea7b901f23b324ebc42f9427447f0b8b3f00b4bba1e2",
+  "client_log_size": 172847,
+  "client_log_mtime": 1797459080.864509,
+  "note": "temp surrogate launch auto-minimized active GUI (auto-minimize on focus loss); restored via ShowWindowAsync/SetForegroundWindow; active PID/hash/history/state unchanged; no restart"
+}

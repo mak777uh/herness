@@ -1,0 +1,5 @@
+import hashlib,json,time
+from pathlib import Path
+hist=Path(r"C:\111\herness\intake\history.jsonl"); state=Path(r"C:\Users\Admin\AppData\Local\herness-ui\data\state.json"); log=Path(r"C:\Users\Admin\AppData\Local\herness-ui\logs\client.log"); ev=Path(r"C:\111\herness\lab\tasks\T-181-evidence")
+out={"captured_at":time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime()),"active_gui_pid":8048,"active_ui_exe_sha256":hashlib.sha256(Path(r"C:\Users\Admin\herness-ui\herness-ui.exe").read_bytes()).hexdigest(),"history_sha256":hashlib.sha256(hist.read_bytes()).hexdigest(),"history_mtime":hist.stat().st_mtime,"state_sha256":hashlib.sha256(state.read_bytes()).hexdigest(),"state_mtime":state.stat().st_mtime,"client_log_sha256":hashlib.sha256(log.read_bytes()).hexdigest(),"client_log_size":log.stat().st_size,"client_log_mtime":log.stat().st_mtime,"note":"temp surrogate launch auto-minimized active GUI (auto-minimize on focus loss); restored via ShowWindowAsync/SetForegroundWindow; active PID/hash/history/state unchanged; no restart"}
+(ev/"active-after.json").write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8"); print(out)

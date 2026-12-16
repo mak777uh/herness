@@ -1,0 +1,22 @@
+{
+  "captured_at": "2026-12-16T22:12:02Z",
+  "screenshot": {
+    "path": "C:\\111\\herness-lab\\results\\E2E-PERIODIC\\T-181-20261217\\surrogate-active-history-copy.png",
+    "size": 488831,
+    "sha256": "27350f5fdccd10e69b337eb432b36fb25f19341c5ca7bd0bf4527c20a778b685"
+  },
+  "source_active_history": {
+    "path": "C:\\111\\herness\\intake\\history.jsonl",
+    "sha256": "4c9bd35102cce8c2adfb424ea691f63c26143c95130b24b8bdd61a6f0584e4b4",
+    "size": 41461
+  },
+  "source_active_state": {
+    "path": "C:\\Users\\Admin\\AppData\\Local\\herness-ui\\data\\state.json",
+    "sha256": "713e4fec673b8a3129112e7de9cd07764b5582d4cf19e3e2f6a6ca68899bc9d3"
+  },
+  "temp_copy_home": "C:\\Users\\Admin\\herness-ui-t181-temp\\home",
+  "temp_copy_root": "C:\\Users\\Admin\\herness-ui-t181-temp\\root",
+  "exe": "C:\\Users\\Admin\\herness-ui-t177-candidate\\herness-ui.exe",
+  "exe_sha256": "bb431d277509fcc757a5c3750da6e4de6d490710e6e8c972fc73d59d5fc5e983",
+  "note": "surrogate screenshot via in-app --screenshot of d9d486e candidate with a temp copy of active state/history; temp root lacks room/lab result data so warning/UNKNOWN rows are temp artifacts; NOT a screenshot of active window"
+}

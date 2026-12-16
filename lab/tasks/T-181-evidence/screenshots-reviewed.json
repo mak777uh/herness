@@ -1,0 +1,30 @@
+{
+  "surrogate-active-history-copy.png": {
+    "path": "C:\\111\\herness-lab\\results\\E2E-PERIODIC\\T-181-20261217\\surrogate-active-history-copy.png",
+    "kind": "in-app startup --screenshot of d9d486e candidate with temp copy of active state/history; NOT active window",
+    "note": "temp root lacks room/lab result data so survey shows warning and UNKNOWN rows; temp artifacts",
+    "sha256": "27350f5fdccd10e69b337eb432b36fb25f19341c5ca7bd0bf4527c20a778b685",
+    "size": 488831
+  },
+  "ask-form-initial.png": {
+    "path": "C:\\111\\herness-lab\\results\\E2E-PERIODIC\\T-177-20261217\\ask-form-initial.png",
+    "kind": "candidate d9d486e temp fixture (history ask-cards); NOT active window",
+    "note": "visual check of ask form labels/options/custom/skip/buttons",
+    "sha256": "e05c85fb4f58f434c08bf54ac5bc769e5b6eb13091f0101b4747ece5143b5e53",
+    "size": 557480
+  },
+  "a11y-focus-trap-100.png": {
+    "path": "C:\\111\\herness-lab\\results\\E2E-PERIODIC\\T-177-20261217\\a11y-focus-trap-100.png",
+    "kind": "candidate d9d486e temp overlay screenshot; NOT active window",
+    "note": "visual check of focus-trap overlay text/layout; focus trap behavior proven by T-176 synthetic test",
+    "sha256": "4b95e252188f7ffb894c567778cd17e80d0d8a16d5a1ef7ef416eeb3ccd18eed",
+    "size": 545317
+  },
+  "plan-live-activity.png": {
+    "path": "C:\\111\\herness-lab\\results\\E2E-PERIODIC\\T-177-20261217\\plan-live-activity.png",
+    "kind": "candidate d9d486e temp demo; NOT active window",
+    "note": "plan/activity typography regression reference",
+    "sha256": "6a18690f117821d54cb3ab65dbdf9b2c240a88e61b0ac2529fed2555b6f4df4f",
+    "size": 533005
+  }
+}

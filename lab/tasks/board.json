@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T22:10:01Z",
+  "updated_at": "2026-12-16T22:13:58Z",
   "tasks": [
     {
       "id": "T-101",
@@ -7750,26 +7750,99 @@
       "kind": "review",
       "goal": "T-179 PASS только process/store/log/synthetic; активное окно/чат глазами не проверялись. Сделай G3 visual smoke активного GUI PID 8048: снять доступный скриншот окна/комнаты (CUA screenshot если capabilities доступны; без обхода approval; иначе in-app/иной штатный способ), read_image, проверить чат/историю/ask-card/панели/надписи и новые focus-trap/типографику; не перезапускать без нужды; не трогать active run; evidence/limits; при missing — честный blocked.",
       "acceptance": "Screenshot(s) + визуальные findings/severity; no panic/regression; new UI verified; limits honest; no active disruption.",
-      "status": "claimed",
+      "status": "done",
       "owner": "room-ui",
       "impact": 3,
       "cost": "S",
       "tie": 15,
       "created_at": "2026-12-16T22:07:17Z",
       "claimed_at": "2026-12-16T22:07:18Z",
-      "finished_at": null,
+      "finished_at": "2026-12-16T22:13:58Z",
       "prereg": null,
-      "verdict": null,
-      "evidence": [],
-      "limitations": null,
-      "reason": null,
+      "verdict": "PARTIAL",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-181-evidence/cua-attempt.json",
+          "sha256": "deb07d747a21e626927dcc326cf733b277b62b2f66664007d7c7d3f9fc0f583e"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-181-evidence/surrogate-manifest.json",
+          "sha256": "a57f3f3ac17bbbee86f359c47db98c289c5e9dca136887b3d256bafd750bd2b7"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-181-evidence/screenshots-reviewed.json",
+          "sha256": "9148a7991e0e86121e3fe374f585d5760cfa70e7846656cd49bf2f80cf7ec758"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-181-evidence/active-after.json",
+          "sha256": "7d33358a720aa91fb408fc373e20e14056984bbd6603c64fdb636f5ed7b59c9f"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-181-evidence/active-log-delta.txt",
+          "sha256": "96ccc73d3110c257e6d5a975785e854439b24fff45b83ef14d692058acaa59da"
+        },
+        {
+          "kind": "file",
+          "ref": "docs/UI-T181-VISUAL-SMOKE.md",
+          "sha256": "2300aa5e50128a0fdd9a4e58550ec2b8782b82082e2b29903166eea8a9cc094c"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-181-20261217/surrogate-active-history-copy.png",
+          "sha256": "27350f5fdccd10e69b337eb432b36fb25f19341c5ca7bd0bf4527c20a778b685"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-177-20261217/ask-form-initial.png",
+          "sha256": "e05c85fb4f58f434c08bf54ac5bc769e5b6eb13091f0101b4747ece5143b5e53"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-177-20261217/a11y-focus-trap-100.png",
+          "sha256": "4b95e252188f7ffb894c567778cd17e80d0d8a16d5a1ef7ef416eeb3ccd18eed"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-177-20261217/plan-live-activity.png",
+          "sha256": "6a18690f117821d54cb3ab65dbdf9b2c240a88e61b0ac2529fed2555b6f4df4f"
+        }
+      ],
+      "limitations": "T-181 PARTIAL: ACTIVE-WINDOW VISUAL SMOKE BLOCKED — активный скриншот окна/комнаты не получен. CUA getCapabilities: Windows, sessionLocked=false, accessibility=true, screenRecording=true; listApps видит herness-ui; но cua.getApp('C:/Users/Admin/herness-ui/herness-ui.exe') вернул APP_APPROVAL_UNAVAILABLE (approval prompts отключены); обход/OS-input/клики не применялись. Штатный in-app screenshot возможен только на старте (--screenshot / HERNESS_UI_SHOT); active GUI PID 8048 запущен без него, runtime-команды screenshot нет; перезапуск ради снимка не делался. Сделаны surrogate-визуальные проверки (НЕ active window): in-app --screenshot кандидата d9d486e (sha256 bb431d27… = active exe) с temp-копией active state/history → surrogate-active-history-copy.png; read_image: шапка «herness — комната», вкладки Главная/Проект 2/Проект 3, Задачи/История, чат-лента, композер, чип модели, метры, подсказка доски отрисованы, текст не наезжает; warning «Комната временно не готова»/UNKNOWN — temp-артефакт без room/lab-данных, не active defect. read_image кандидата d9d486e (T-177 results): ask-form-initial (вопрос/опции/свой ответ/skip/3 кнопки — читаемо, без наездов), a11y-focus-trap-100 (overlay «Клавиатура и фокус» помещается), plan-live-activity (план/activity strip без наездов). Это visual regression того же бинарника, НЕ снимки active-окна. Findings: P0 в доступных изображениях нет; P2 BLOCKED — active-окно/чат/панели/ask-card/focus-trap глазами не проверены; active ask_cards=0 и lab/ask-user нет, active overlay не открывался (T-176 synthetic test зелёный, T-170 AccessKit tests зелёные). Побочный эффект: запуск temp-кандидата для surrogate на мгновение забрал фокус; active GUI по BUG-010 auto-minimize свернулся (в active client.log 01:11:20 строка авто-сворачивания); окно восстановлено ShowWindowAsync(SW_RESTORE)+SetForegroundWindow без перезапуска/контента; PID 8048 Responding=true, MainWindowTitle «herness — комната», handle 514263404; active exe hash bb431d27…/history sha256 4c9bd351… mtime 1797458262.16 и state sha256 713e4fec… mtime 1797439050.89 не менялись; active run не трогали. В active client.log ранее (T-179) уже были 3 строки от synthetic tests 01:03:04 и room manifest 01:09:01; новый delta — auto-minimize строка. Deploy/restart/release/tag не выполнялись; full WCAG/screen-reader не заявляется. T-177 candidate остаётся reference; active exe уже d9d486e.",
+      "reason": "active-window screenshot unavailable: CUA getApp returned APP_APPROVAL_UNAVAILABLE (no bypass); in-app screenshot only via startup --screenshot/env, active PID 8048 started without it; restart not done to protect active run. Surrogate/candidate screenshots + T-179 process/store/log/synthetic evidence only; active visual smoke blocked.",
       "question": null,
       "controls": null,
       "trace_id": null,
       "blocked_by": [
         "T-179",
         "T-177"
-      ]
+      ],
+      "plan": {
+        "items": [
+          {
+            "content": "Изучить T-181 acceptance и CUA capabilities active GUI",
+            "status": "completed"
+          },
+          {
+            "content": "Попытка active screenshot: CUA approval rejected; in-app active screenshot недоступен без restart",
+            "status": "completed"
+          },
+          {
+            "content": "Surrogate in-app screenshot + read_image; визуальные findings/severity; active side-effect disclosed/restored",
+            "status": "completed"
+          },
+          {
+            "content": "Result/evidence/limits, board/worklist, коммит",
+            "status": "completed"
+          }
+        ],
+        "revision": 1,
+        "updated_at": "2026-12-16T22:13:48+00:00"
+      }
     }
   ]
 }

@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T22:10:01Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T22:13:58Z`.
 
 ## Сводка
 - всего задач: 133
-- open: 0; active: 1; blocked: 54; done: 78
+- open: 0; active: 0; blocked: 54; done: 79
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -18,7 +18,7 @@
 
 ## Активные
 
-- `T-181` — Post-deploy G3 visual smoke: активное окно/чат GUI 8048 (d9d486e) · owner: room-ui · status: claimed
+- —
 
 ## Заблокированные и вопросы
 
@@ -133,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-181` — PARTIAL · 2026-12-16T22:13:58Z — Post-deploy G3 visual smoke: активное окно/чат GUI 8048 (d9d486e)
 - `T-180` — PARTIAL · 2026-12-16T22:10:01Z — M1/G2 E-0195: остаточный host-overhead простого чата (rough-10) → ≤4с или честный provider-bound
 - `T-178` — PASS · 2026-12-16T22:05:53Z — Post-deploy P0: CI/root deep + rough-10/G2 validation
 - `T-179` — PASS · 2026-12-16T22:05:40Z — Post-deploy G3 UI smoke: active GUI 8048 / d9d486e (no CUA bypass)
@@ -152,7 +153,6 @@
 - `T-163` — PASS · 2026-12-16T19:44:53Z — T-161 follow-up (room-ui): fix UI CI on Windows bin tests
 - `T-164` — PARTIAL · 2026-12-16T19:42:59Z — T-162 follow-up (herness-dev): OPT-021 anti-stagnation false/fair stop
 - `T-162` — PARTIAL · 2026-12-16T19:30:39Z — T-157 follow-up (herness-dev): live provider anti-stagnation/limits rerun on temp
-- `T-161` — PASS · 2026-12-16T19:29:24Z — T-160 follow-up (room-ui): ask-user UI roundtrip + live refresh on temp
 
 ## Stuck-guard
 

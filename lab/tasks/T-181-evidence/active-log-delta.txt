@@ -1,0 +1,9 @@
+2026-12-17 00:56:32 warm: prestart завершён exit=Some(0) root=C:\111\herness
+2026-12-17 01:03:04 cells: архивирована и удалена sub-1-dd49 (2 файлов, 120 байт, сессий 2) → C:\Users\Admin\AppData\Local\Temp\herness-ui-test-archive-data-c4090e\archive\cells\sub-1-dd49\20261216T220304Z
+2026-12-17 01:03:04 cells: архивирован и удалён проект project-2-26a7 (ячеек 2, сабагентов 1, файлов 2, байт 26, сессий 2) → C:\Users\Admin\AppData\Local\Temp\herness-ui-test-project-archive-4daf75\archive\projects\project-2-26a7\20261216T220304Z
+2026-12-17 01:03:04 stream: события пошли (C:\Users\Admin\AppData\Local\Temp\herness-worker-stream-test-12292-1797458584300\runs\accept\stream.jsonl), events=5 phase=Done
+2026-12-17 01:09:01 room: manifest_check попытка 1 (python.exe) не прошла (transient=false): файлов  135  нет в образе   0  разошлись по содержимому   0
+  history/gitlog.txt       файлов    1  нет в образе   0  разошлись по содержимому   0
+ПРОБЛЕМЫ:
+  - docs: в образе нет файлов (1 из 253)
+2026-12-17 01:11:20 gui: авто-сворачивание при потере фокуса (task-51/BUG-010)
