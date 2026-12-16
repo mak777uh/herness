@@ -1,0 +1,42 @@
+{
+  "captured_at": "2026-12-16T21:53:41Z",
+  "source_head": "d9d486ed6e59e35d994591ab8f0a339607979181",
+  "candidate": {
+    "ui": {
+      "name": "herness-ui.exe",
+      "path": "C:\\Users\\Admin\\herness-ui-t177-candidate\\herness-ui.exe",
+      "size": 28911420,
+      "sha256": "bb431d277509fcc757a5c3750da6e4de6d490710e6e8c972fc73d59d5fc5e983",
+      "mtime": 1797458008.7209406
+    },
+    "cli": {
+      "name": "herness-cli.exe",
+      "path": "C:\\Users\\Admin\\herness-ui-t177-candidate\\herness-cli.exe",
+      "size": 21759078,
+      "sha256": "f7d9a928c0b67e4c98c652ed347acad5dcaad0831294c5d2dcec497692c13d1d",
+      "mtime": 1797457993.7641976
+    }
+  },
+  "active_after": {
+    "ui": {
+      "name": "herness-ui.exe",
+      "path": "C:\\Users\\Admin\\herness-ui\\herness-ui.exe",
+      "size": 28631999,
+      "sha256": "532c0f1796c6b92338471dac3b2cf9f66188320f736d2e53173f94774d720832",
+      "mtime": 1797433305.2722738
+    },
+    "cli": {
+      "name": "herness-cli.exe",
+      "path": "C:\\Users\\Admin\\herness-ui\\herness-cli.exe",
+      "size": 21559104,
+      "sha256": "96e3b72c4b6ccb60b53b289e5da2d6476ab4e2e5498905ebe1f5803e8e926196",
+      "mtime": 1797433281.0324614
+    }
+  },
+  "commands": {
+    "lib": "cargo test --release --lib",
+    "bin": "cargo test --release --bin herness-ui",
+    "check": "cargo check --bin herness-ui",
+    "build": "cargo build --release --bins"
+  }
+}
