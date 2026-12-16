@@ -5,8 +5,8 @@
 <!-- status-facts:begin -->
 _Автообновление: 16.12.2026 (UTC). Факты — GitHub; фокус/известные проблемы — ниже, обновляются goal-review._
 
-- **Runtime `main`:** `7b1f631` — D-83/T-119: RESCUE docs (safe-mode/owner-auth), rebuild+deep/fast root, UI safe-mode deployed
-- **CI gates:** success (`49723591922`) · [run](https://github.com/mak777uh/herness/actions/runs/49723591922)
+- **Runtime `main`:** `cbe4e30` — D-92/T-130,T-132: T-130 self-spawn host PASS принят; T-132 CI path fix PASS; T-133/T-134 (runtime hook + UI queue) назначены агентам
+- **CI gates:** in_progress/— · [run](https://github.com/mak777uh/herness/actions/runs/49821921909)
 - **Full bundle herness:** stable [v0.2.1](https://github.com/mak777uh/herness/releases/tag/v0.2.1) · rolling [daily](https://github.com/mak777uh/herness/releases/tag/daily)
 - **UI herness-ui:** [v0.2.6](https://github.com/mak777uh/herness-ui/releases/tag/v0.2.6)
 <!-- status-facts:end -->
