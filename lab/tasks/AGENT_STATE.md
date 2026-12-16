@@ -1,10 +1,11 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-16T15:06:54Z`; задач: 89; open: 0; active: 0; blocked: 53; done: 36; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-16T15:23:05Z`; задач: 92; open: 2; active: 0; blocked: 53; done: 37; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- готовых open-задач нет; см. вопросы и blocked.
+- `T-138` — D-92: криптография и ключевая иерархия herness — at-rest AEAD, key broker, per-project DEK, делегирование subkey, PQ hybrid, замеры; без «невозможно сломать»
+- acceptance: 1) docs/CRYPTO-DESIGN.md: модель угроз (диск/бэкап, память, запущенный агент, удалённый провайдер, физический доступ, квант, кража ключа, потеря ключа, cross-project) и явные границы защиты; 2) примитивы без самописной криптографии: AEAD AES-256-GCM/XChaCha20-Poly1305, HKDF, Argon2id; PQ hybrid KEM X25519+ML-KEM-768 и подписи Ed25519+ML-DSA (учесть, что GAS сейчас Ed25519 и Shor его ломает); 3) иерархия: owner root → key broker/TCP → main/project DEK → subagent scoped grant; ключ не в prompt/логах; отдельная изолированная key-room (сеть/LLM/общий FS отключены), TPM/HSM/VBS/SEV как варианты; 4) cross-main делегирование через key wrapping после owner-approval, аудит/ротация/отзыв, не сырые ключи; 5) замеры throughput/latency (AES-GCM vs XChaCha, wrap/unwrap, startup), test vectors, негативные тесты; 6) ADR с рекомендацией, что делать первым (at-rest per-project + key broker) и что не делать (свои шифры/гарантии «невозможно»); 7) без реализации на активных данных/ключах, без root/GUI/деплоя, без новых агентов; учитывать, что шифрование at-rest не защищает plaintext в удалённом inference.
 
 ## Активные
 

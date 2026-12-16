@@ -1,20 +1,25 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T15:06:54Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T15:23:05Z`.
 
 ## Сводка
-- всего задач: 89
-- open: 0; active: 0; blocked: 53; done: 36
+- всего задач: 92
+- open: 2; active: 0; blocked: 53; done: 37
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- нет готовых open-задач.
+- `T-138` — D-92: криптография и ключевая иерархия herness — at-rest AEAD, key broker, per-project DEK, делегирование subkey, PQ hybrid, замеры; без «невозможно сломать»
+  - goal: D-92 crypto/threat model / scientific design
+  - acceptance: 1) docs/CRYPTO-DESIGN.md: модель угроз (диск/бэкап, память, запущенный агент, удалённый провайдер, физический доступ, квант, кража ключа, потеря ключа, cross-project) и явные границы защиты; 2) примитивы без самописной криптографии: AEAD AES-256-GCM/XChaCha20-Poly1305, HKDF, Argon2id; PQ hybrid KEM X25519+ML-KEM-768 и подписи Ed25519+ML-DSA (учесть, что GAS сейчас Ed25519 и Shor его ломает); 3) иерархия: owner root → key broker/TCP → main/project DEK → subagent scoped grant; ключ не в prompt/логах; отдельная изолированная key-room (сеть/LLM/общий FS отключены), TPM/HSM/VBS/SEV как варианты; 4) cross-main делегирование через key wrapping после owner-approval, аудит/ротация/отзыв, не сырые ключи; 5) замеры throughput/latency (AES-GCM vs XChaCha, wrap/unwrap, startup), test vectors, негативные тесты; 6) ADR с рекомендацией, что делать первым (at-rest per-project + key broker) и что не делать (свои шифры/гарантии «невозможно»); 7) без реализации на активных данных/ключах, без root/GUI/деплоя, без новых агентов; учитывать, что шифрование at-rest не защищает plaintext в удалённом inference.
 
 ## Готовые к взятию (порядок `next`)
 
-- —
+- `T-138` · impact 4 · L · tie -27 — D-92: криптография и ключевая иерархия herness — at-rest AEAD, key broker, per-project DEK, делегирование subkey, PQ hybrid, замеры; без «невозможно сломать»
+  - acceptance: 1) docs/CRYPTO-DESIGN.md: модель угроз (диск/бэкап, память, запущенный агент, удалённый провайдер, физический доступ, квант, кража ключа, потеря ключа, cross-project) и явные границы защиты; 2) примитивы без самописной криптографии: AEAD AES-256-GCM/XChaCha20-Poly1305, HKDF, Argon2id; PQ hybrid KEM X25519+ML-KEM-768 и подписи Ed25519+ML-DSA (учесть, что GAS сейчас Ed25519 и Shor его ломает); 3) иерархия: owner root → key broker/TCP → main/project DEK → subagent scoped grant; ключ не в prompt/логах; отдельная изолированная key-room (сеть/LLM/общий FS отключены), TPM/HSM/VBS/SEV как варианты; 4) cross-main делегирование через key wrapping после owner-approval, аудит/ротация/отзыв, не сырые ключи; 5) замеры throughput/latency (AES-GCM vs XChaCha, wrap/unwrap, startup), test vectors, негативные тесты; 6) ADR с рекомендацией, что делать первым (at-rest per-project + key broker) и что не делать (свои шифры/гарантии «невозможно»); 7) без реализации на активных данных/ключах, без root/GUI/деплоя, без новых агентов; учитывать, что шифрование at-rest не защищает plaintext в удалённом inference.
+- `T-139` · impact 4 · L · tie -28 — D-92: GUS-профиль herness — узкий read-only узел на llm.asm/UEFI + host tool bridge (feasibility spike, без замены комнат)
+  - acceptance: 1) выбрать стенд: физический x86-64 UEFI + поддерживаемая RTX (3090/22GB) или Linux KVM+VFIO; QEMU/OVMF без GPU для boot/Tiny C; учесть RTX 3070 8GB как ограничение; 2) переиспользовать llm.asm (MIT) как внешний GUS-движок: boot, Tiny C/RAM-FS, e1000/сеть; не копировать в ядро herness, не выдавать за production; 3) проверить boot UEFI/QEMU/OVMF + минимальный read-only Tiny C worker; 4) host bridge (Windows/Linux) для tools/network/provider через JSON-RPC/HTTP или virtio-serial; auth, allowlist, signed capability, аудит; GUS не получает ключи провайдера; 5) подписанный manifest/health, один read-only GAS task→artifact/deed (или минимальный контракт); 6) без self-mod, без записи в диск/сеть по умолчанию, без UI/LLM provider keys, без активных данных/root/GUI/деплоя; 7) результат: feasibility-док, что работает, что требует порта/железа, оценка трудозатрат; 8) не дублировать T-137 (там отбор технологий, здесь узкий спайк).
 
 ## Активные
 
@@ -131,6 +136,7 @@
 
 ## Закрытые (последние)
 
+- `T-137` — PASS · 2026-12-16T15:23:05Z — D-92: научный отбор технологий — матрица компонентов/языков, prereg-эксперименты, PoC и ADR; Python/Rust — только гипотезы
 - `T-136` — PASS · 2026-12-16T15:06:54Z — D-92/T-131 fix: lead-cycle UI freshness по mtime исходников, а не по времени коммита; убрать false positive T-135
 - `T-135` — PASS · 2026-12-16T15:04:44Z — D-92/UI: компактные закрываемые вкладки проектов + профессиональная иерархия левой панели (сабагенты/задачи)
 - `T-134` — PASS · 2026-12-16T14:48:15Z — D-92/task-75: UI self-spawn queue — показать pending/approved заявки из data/self-spawn/requests, обновить state после owner-CLI approve; tests/screenshot; без прямого approve
@@ -150,7 +156,6 @@
 - `T-120` — PASS · 2026-12-16T12:37:07Z — D-83/task-59: owner-auth-gated restore-ui-state — восстановление state.json из state.json.lkg с backup и аудитом
 - `T-119` — PASS · 2026-12-16T05:01:17Z — D-83/T-117 closure: WSL восстановился — RESCUE docs, root rebuild/deep, деплой UI safe-mode; owner-auth описан
 - `T-118` — PASS · 2026-12-16T01:23:36Z — D-83/task-59 slice: owner-auth primitive — PBKDF2-хеш пароля владельца в ui-home (setup/verify/status; no plaintext)
-- `T-117` — PARTIAL · 2026-12-16T01:15:51Z — D-83/task-59 slice: safe mode — rescue safe-mode --on/--off и UI-флаг: модули/авто-ask/continuous/авто-цель отключены
 
 ## Stuck-guard
 

@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T15:06:54Z",
+  "updated_at": "2026-12-16T15:23:05Z",
   "tasks": [
     {
       "id": "T-101",
@@ -3429,6 +3429,138 @@
       "controls": null,
       "trace_id": null,
       "blocked_by": []
+    },
+    {
+      "id": "T-137",
+      "title": "D-92: научный отбор технологий — матрица компонентов/языков, prereg-эксперименты, PoC и ADR; Python/Rust — только гипотезы",
+      "kind": "research",
+      "goal": "D-92 technology selection / scientific evidence",
+      "acceptance": "1) docs/TECH-SELECTION.md: декомпозиция компонентов (host orchestration, GAS bridge, cell-forge worker/sandbox, room isolation, GUS/bare-metal inference, crypto, UI, eBPF/guard), кандидаты языков, свойства/угрозы, метрики и веса; 2) prereg: гипотезы, одинаковый контракт/интерфейс, метрики (latency p50/p95, startup, RSS, binary size, throughput, security bypasses, auditability, dependency/maintenance), повторения, pass/fail, negative tests; 3) ≥2 сравнимых PoC сейчас (например Python vs Rust bridge/Ed25519; Python audit-hook vs WASM/WASI/Rust sandbox; crypto lib), замеры и разбор; 4) ADR-рекомендация по компонентам, где low-level реально выигрывает, а где нет; без переписывания ядра/UI, без активного root/GUI/деплоя, без копирования кода, без новых агентов; temp-стенды; 5) честные limitations и что требует отдельного железа (GUS).",
+      "status": "done",
+      "owner": "herness-dev",
+      "impact": 4,
+      "cost": "L",
+      "tie": -26,
+      "created_at": "2026-12-16T15:13:57Z",
+      "claimed_at": "2026-12-16T15:13:57Z",
+      "finished_at": "2026-12-16T15:23:05Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "command",
+          "ref": "python3 bench.py (lab/tech-selection; 5×N=2000 hot, 10 cold startup): functional_check all true (digest/signature parity; python guard blocks write/socket/exec; rust seccomp blocks EPERM; probe absent). Bridge: Python p50 0.1749ms/p95 0.3093ms/4981 ops/s/RSS 26400KB/startup 119.3ms vs Rust p50 0.0574/p95 0.0942/15359 ops/s/RSS 14564KB/startup 12.0ms. Sandbox: Python p50 0.0009/p95 0.0012/RSS 21584KB/startup 237.2ms vs Rust 0.0005/0.0006/RSS 14564KB/startup 11.4ms; Rust seccomp blocks native write/socket/exec; Python audit-hook only Python-level.",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "python3 tests/test_contracts.py — 59/59 (регрессии не сломаны); allowlist_audit PASS; test_manifest 151 Python + 4 Rust; activation_guard --allow-dirty 0 проблем",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "cargo build --release (offline/online lab; CARGO_HOME lab) for poc-bridge-rs and poc-sandbox-rs; binaries 734.1KB and 571.1KB; test-only fixture/key 0x07×32",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\docs\\TECH-SELECTION.md",
+          "sha256": "18543bd88426717094feb0d317e17cc2f4e3c85cfe4ff3e94b910bb8e7fe0e6d"
+        },
+        {
+          "kind": "file",
+          "ref": "C:\\111\\herness-lab\\tech-selection\\PREREG.md",
+          "sha256": "2bbe0c35ef8108963aac831a14c9fc089626624b02d990f268c0849a90c55256"
+        },
+        {
+          "kind": "file",
+          "ref": "C:\\111\\herness-lab\\tech-selection\\bench.py",
+          "sha256": "471eb1b3fcac5b63c8c7c1ad0eafc44d2899dd9fd52a879a8996723448cc919c"
+        },
+        {
+          "kind": "file",
+          "ref": "C:\\111\\herness-lab\\tech-selection\\bench-results.json",
+          "sha256": "43ab63d6e554ad53978dfbbdfbd955ab63be28e5d3c619f7500c960adc81518b"
+        },
+        {
+          "kind": "file",
+          "ref": "C:\\111\\herness-lab\\tech-selection\\poc-bridge.py",
+          "sha256": "cb98d89290a04c34ac4bbf2c1efb1d9038356e48fa17b9abe0a7f16899473206"
+        },
+        {
+          "kind": "file",
+          "ref": "C:\\111\\herness-lab\\tech-selection\\poc-bridge-rs\\src\\main.rs",
+          "sha256": "c378041c14e76a2c4f456dfecb3da35139b714277428ba4a290b335925437be9"
+        },
+        {
+          "kind": "file",
+          "ref": "C:\\111\\herness-lab\\tech-selection\\poc-sandbox.py",
+          "sha256": "8756f7f4707ee8a53244120d7d0050812f34be50270af4af14ac62921ce1743c"
+        },
+        {
+          "kind": "file",
+          "ref": "C:\\111\\herness-lab\\tech-selection\\poc-sandbox-rs\\src\\main.rs",
+          "sha256": "0750f105b9de77aae55f57eeb9231316058dddbe7574b11e0a7fc213aba64a24"
+        }
+      ],
+      "limitations": "T-137: исследование+2 PoC. Ограничения: WSL Linux x86_64, один хост/CPU, без pinning/фиксации частоты, шум фона; синтетическая JSON-фикстура; N=2000×5; startup включает импорт Python/cryptography; ru_maxrss — пик; binary size Rust не включает ОС/рантайм, Python-скрипт не включает CPython+cryptography; canonical JSON проверен на одной фикстуре (не полный RFC8785/JCS corpus); Ed25519 тестовый seed, не реальный ключ; свой ASM-крипто не писался. Sandbox PoC: Python guard — audit-hook только Python-уровня (не граница против нативного/ctypes-обхода); Rust seccomp — x86_64 Linux only, проверяет write/shell/network, но НЕ ограничивает путь чтения (нет Landlock/openat2/namespaces/path-check); нужен гибрид/отдельный срез. WASM/WASI не проверялся (нет wasmtime/wasmer/wasm-tools); Node есть, но WASM-компилятор/WASI не подтверждены. C/ASM/SASS/PTX и GUS/bare-metal не измерялись — требуется отдельное железо/драйверы/прошивка/IOMMU/GPU-счётчики; eBPF/LSM и UI не бенчмаркались; prereg написан до основных замеров (до него был только 1-итерационный cross-check). ADR — proposed, не реализован; ядро/UI/host orchestration не переписывались; активный root/GUI/state/история/ключи не менялись; deploy/rebuild не выполнялись (QEMU держит acc.img); новые агенты/ячейки не создавались; внешний llm.asm не копировался/не использовался. Новый docs/TECH-SELECTION.md в активный root не задеплоен — отдельный blocker/решение владельца.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-138",
+      "title": "D-92: криптография и ключевая иерархия herness — at-rest AEAD, key broker, per-project DEK, делегирование subkey, PQ hybrid, замеры; без «невозможно сломать»",
+      "kind": "research",
+      "goal": "D-92 crypto/threat model / scientific design",
+      "acceptance": "1) docs/CRYPTO-DESIGN.md: модель угроз (диск/бэкап, память, запущенный агент, удалённый провайдер, физический доступ, квант, кража ключа, потеря ключа, cross-project) и явные границы защиты; 2) примитивы без самописной криптографии: AEAD AES-256-GCM/XChaCha20-Poly1305, HKDF, Argon2id; PQ hybrid KEM X25519+ML-KEM-768 и подписи Ed25519+ML-DSA (учесть, что GAS сейчас Ed25519 и Shor его ломает); 3) иерархия: owner root → key broker/TCP → main/project DEK → subagent scoped grant; ключ не в prompt/логах; отдельная изолированная key-room (сеть/LLM/общий FS отключены), TPM/HSM/VBS/SEV как варианты; 4) cross-main делегирование через key wrapping после owner-approval, аудит/ротация/отзыв, не сырые ключи; 5) замеры throughput/latency (AES-GCM vs XChaCha, wrap/unwrap, startup), test vectors, негативные тесты; 6) ADR с рекомендацией, что делать первым (at-rest per-project + key broker) и что не делать (свои шифры/гарантии «невозможно»); 7) без реализации на активных данных/ключах, без root/GUI/деплоя, без новых агентов; учитывать, что шифрование at-rest не защищает plaintext в удалённом inference.",
+      "status": "open",
+      "owner": null,
+      "impact": 4,
+      "cost": "L",
+      "tie": -27,
+      "created_at": "2026-12-16T15:15:39Z",
+      "claimed_at": null,
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-137"
+      ]
+    },
+    {
+      "id": "T-139",
+      "title": "D-92: GUS-профиль herness — узкий read-only узел на llm.asm/UEFI + host tool bridge (feasibility spike, без замены комнат)",
+      "kind": "research",
+      "goal": "D-92 GUS execution profile / incremental path",
+      "acceptance": "1) выбрать стенд: физический x86-64 UEFI + поддерживаемая RTX (3090/22GB) или Linux KVM+VFIO; QEMU/OVMF без GPU для boot/Tiny C; учесть RTX 3070 8GB как ограничение; 2) переиспользовать llm.asm (MIT) как внешний GUS-движок: boot, Tiny C/RAM-FS, e1000/сеть; не копировать в ядро herness, не выдавать за production; 3) проверить boot UEFI/QEMU/OVMF + минимальный read-only Tiny C worker; 4) host bridge (Windows/Linux) для tools/network/provider через JSON-RPC/HTTP или virtio-serial; auth, allowlist, signed capability, аудит; GUS не получает ключи провайдера; 5) подписанный manifest/health, один read-only GAS task→artifact/deed (или минимальный контракт); 6) без self-mod, без записи в диск/сеть по умолчанию, без UI/LLM provider keys, без активных данных/root/GUI/деплоя; 7) результат: feasibility-док, что работает, что требует порта/железа, оценка трудозатрат; 8) не дублировать T-137 (там отбор технологий, здесь узкий спайк).",
+      "status": "open",
+      "owner": null,
+      "impact": 4,
+      "cost": "L",
+      "tie": -28,
+      "created_at": "2026-12-16T15:17:35Z",
+      "claimed_at": null,
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-137"
+      ]
     }
   ]
 }
