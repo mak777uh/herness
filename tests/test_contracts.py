@@ -19,6 +19,7 @@ from core.task_protocol import (  # noqa: E402
     block_task, ensure_questions, import_legacy, load_stuck, record_attempt,
     render_agent_state, render_worklist, unblock_task,
 )
+from core.task_dispatch import dispatch  # noqa: E402
 from core.task_loop import LoopError, LoopPaths, run_loop  # noqa: E402
 from core.rescue import (  # noqa: E402
     RescueError, disable_ui_extension, rescue_destructive, rescue_export, rescue_last_error,
@@ -477,6 +478,44 @@ def _():
     assert work == render_worklist(board, queue)
     assert state == render_agent_state(board, queue)
     assert queue.open_questions()[0].owner == "owner"
+
+
+@case("T-125: автодиспетчер — round-robin open→двум агентам, не более max/агента, blocked не назначается, dry-run", False)
+def _():
+    with tempfile.TemporaryDirectory() as td:
+        board_path = Path(td) / "board.json"
+        board = TaskBoard(tasks=[
+            Task(id="T-301", title="A", kind="build", goal="g", acceptance="a", impact=5, cost="S", tie=1),
+            Task(id="T-302", title="B", kind="build", goal="g", acceptance="a", impact=4, cost="S", tie=1),
+            Task(id="T-303", title="C", kind="build", goal="g", acceptance="a", impact=3, cost="S", tie=1),
+            Task(id="T-304", title="blocked", kind="build", goal="g", acceptance="a", status="blocked",
+                 question="нужен ответ владельца"),
+        ])
+        board.validate()
+        board.save(board_path)
+        result = dispatch(board_path, max_per_agent=1)
+        assert [a["task_id"] for a in result["assignments"]] == ["T-301", "T-302"]
+        assert [a["agent"] for a in result["assignments"]] == ["herness-dev", "room-ui"]
+        assert result["remaining_open"] == 1
+        assert (Path(td) / "dispatch.json").is_file()
+        assert "finish lab/tasks/board.json T-301" in result["assignments"][0]["prompt"]
+        reloaded = TaskBoard.load(board_path)
+        assert reloaded.task("T-301").owner == "herness-dev"
+        assert reloaded.task("T-302").owner == "room-ui"
+        assert reloaded.task("T-303").status == "open"
+        assert reloaded.task("T-304").status == "blocked"
+        second = dispatch(board_path, max_per_agent=1)
+        assert second["assignments"] == [], "лимит 1 активной на агента должен блокировать новые"
+        assert second["remaining_open"] == 1
+
+        dry_path = Path(td) / "dry.json"
+        dry = TaskBoard(tasks=[
+            Task(id="T-305", title="D", kind="build", goal="g", acceptance="a", impact=2, cost="S"),
+        ])
+        dry.save(dry_path)
+        preview = dispatch(dry_path, write=False)
+        assert [a["task_id"] for a in preview["assignments"]] == ["T-305"]
+        assert TaskBoard.load(dry_path).task("T-305").status == "open", "dry-run не меняет доску"
 
 
 @case("T-104: раннер сам берёт next, finish, пишет видимость и соблюдает бюджет", False)

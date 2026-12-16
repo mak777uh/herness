@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T13:10:10Z",
+  "updated_at": "2026-12-16T13:21:49Z",
   "tasks": [
     {
       "id": "T-101",
@@ -2639,6 +2639,70 @@
         }
       ],
       "limitations": "T-124: только манифест + owner-approval registry; исполнения ячейки/кода/процесса/UI-интеграции НЕТ; capability-enforcement в рантайме не проверен; digest — SHA-256 для аудита, не подпись; owner-auth — локальный PBKDF2-примитив. task-43 не закрыт; следующий срез — исполнение в песочнице, capability-enforcement, LKG/откат.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-125",
+      "title": "D-92/agent teams: автодиспетчер доски — round-robin назначение open-задач herness-dev/room-ui (не более 1 активной), dispatch.json+правило+расписание",
+      "kind": "build",
+      "goal": "D-92 coordination / automatic task dispatch to two permanent agents",
+      "acceptance": "core/task_dispatch.py + bin/task_dispatch.py: open задачи (без открытого вопроса/blocked) назначаются round-robin herness-dev/room-ui через claim, не более max-per-agent активных на агента; dispatch.json с готовыми сообщениями; повторный запуск не дублирует; blocked/legacy не назначаются; dry-run; тесты; правило в AGENT_STATE/AUTOMATION/docs; scheduled task; никаких новых агентов",
+      "status": "done",
+      "owner": "lead",
+      "impact": 4,
+      "cost": "M",
+      "tie": -28,
+      "created_at": "2026-12-16T13:19:11Z",
+      "claimed_at": "2026-12-16T13:19:12Z",
+      "finished_at": "2026-12-16T13:21:49Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "command",
+          "ref": "python tests/test_contracts.py (55/55)",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "bin/task_dispatch.py --board lab/tasks/board.json --dry-run (0 open; no side effects)",
+          "rc": 0
+        },
+        {
+          "kind": "log",
+          "ref": "schedule-809fb467-e698-4906-ba0f-d91e60ef1e21 (every 15 min, this session)"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/core/task_dispatch.py",
+          "sha256": "c1e6c59cd08b6575bf973a75b5533eea6efc8a80113d5cfca264c5e02afaadc1"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/bin/task_dispatch.py",
+          "sha256": "cefd5785a6d984a046067babb6d49d3f6deda298d828893c918f777c2cd6c298"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/docs/TASK-DISPATCH.md",
+          "sha256": "94bf38abdc47a6ba72d0d25e34eb511aab6847885c0b154c30c1c7d890fc66f9"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/core/task_protocol.py",
+          "sha256": "739b8c599bb49e816395227aadb6e05651d9363266b359c3c81ef49cd6ddefb2"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/tests/test_contracts.py",
+          "sha256": "fb3ecaf111586e1345ab54e3eaaa11e3be079a7d9cffc3cf1734ea5795a8b39c"
+        }
+      ],
+      "limitations": "T-125: диспетчер назначает только open-задачи (claim) round-robin herness-dev/room-ui, max 1 активной на агента; blocked/legacy с вопросами не назначаются; dispatch.json и prompt готовы. Скрипт сам не вызывает LLM и не отправляет send_message — отправку делает lead по правилу/расписанию; расписание привязано к текущей сессии. 53 legacy blocked остаются без изменений; новых агентов/ячеек нет.",
       "reason": null,
       "question": null,
       "controls": null,

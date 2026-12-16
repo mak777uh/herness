@@ -1,0 +1,45 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "python tests/test_contracts.py (55/55)",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "bin/task_dispatch.py --board lab/tasks/board.json --dry-run (0 open; no side effects)",
+      "rc": 0
+    },
+    {
+      "kind": "log",
+      "ref": "schedule-809fb467-e698-4906-ba0f-d91e60ef1e21 (every 15 min, this session)"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/core/task_dispatch.py",
+      "sha256": "c1e6c59cd08b6575bf973a75b5533eea6efc8a80113d5cfca264c5e02afaadc1"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/bin/task_dispatch.py",
+      "sha256": "cefd5785a6d984a046067babb6d49d3f6deda298d828893c918f777c2cd6c298"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/docs/TASK-DISPATCH.md",
+      "sha256": "94bf38abdc47a6ba72d0d25e34eb511aab6847885c0b154c30c1c7d890fc66f9"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/core/task_protocol.py",
+      "sha256": "739b8c599bb49e816395227aadb6e05651d9363266b359c3c81ef49cd6ddefb2"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/tests/test_contracts.py",
+      "sha256": "fb3ecaf111586e1345ab54e3eaaa11e3be079a7d9cffc3cf1734ea5795a8b39c"
+    }
+  ],
+  "limitations": "T-125: диспетчер назначает только open-задачи (claim) round-robin herness-dev/room-ui, max 1 активной на агента; blocked/legacy с вопросами не назначаются; dispatch.json и prompt готовы. Скрипт сам не вызывает LLM и не отправляет send_message — отправку делает lead по правилу/расписанию; расписание привязано к текущей сессии. 53 legacy blocked остаются без изменений; новых агентов/ячеек нет."
+}

@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-16T13:10:10Z`; задач: 77; open: 0; active: 0; blocked: 53; done: 24; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-16T13:21:49Z`; задач: 78; open: 0; active: 0; blocked: 53; done: 25; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - готовых open-задач нет; см. вопросы и blocked.
@@ -44,4 +44,5 @@ python bin/task_protocol.py finish lab/tasks/board.json T-NNN --owner <agent> --
 python bin/task_protocol.py questions lab/tasks/board.json --sync
 python bin/task_protocol.py worklist lab/tasks/board.json --write
 python bin/task_loop.py lab/tasks/board.json --owner <agent> --lock <lock> --executor <command>
+python bin/task_dispatch.py lab/tasks/board.json --max-per-agent 1
 ```
