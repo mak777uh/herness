@@ -1,14 +1,15 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-16T18:16:05Z`; задач: 112; open: 1; active: 1; blocked: 54; done: 56; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-16T18:31:33Z`; задач: 112; open: 1; active: 0; blocked: 54; done: 57; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- готовых open-задач нет; см. вопросы и blocked.
+- `T-160` — D-92: стандартный ask-user в herness — встроенный инструмент + неблокирующие карточки в чате; варианты/свой ответ; ответы позже (batch); owner-gated
+- acceptance: DSH timed-mode референс; агент продолжает работу; карточки копятся и остаются отвечаемыми; несколько вопросов, recommended первым, multi/custom; ответы приходят с callId; нет auto-approval/блокировки без нужды; owner-only; prompt/tool discoverability; тесты; T-152/T-157; no new agents
 
 ## Активные
 
-- `T-152` — Future: реализовать plan/todo-чеклист и полосу активности в herness (чат + board-планы; P0/P1/P2); требует решения владельца по D-38 (owner: room-ui)
+- —
 
 ## Вопросы, требующие ответа
 

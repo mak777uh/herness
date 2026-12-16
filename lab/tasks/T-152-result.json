@@ -1,0 +1,31 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {"kind": "test", "ref": "herness-ui-rs cargo test --release — 127/127 passed (including plan.rs 4, stream todo/activity 1, board plan 1)", "rc": 0},
+    {"kind": "test", "ref": "python tests/plan_cases.py — 35/35 checks (DSH whole-list, todo/write, history/stream, board plan, negatives)", "rc": 0},
+    {"kind": "test", "ref": "WSL python3 tests/test_contracts.py — 67/67 ok, includes T-152 plan suite", "rc": 0},
+    {"kind": "command", "ref": "python bin/test_manifest.py --check -> 151 Python + 4 Rust entries", "rc": 0},
+    {"kind": "command", "ref": "python bin/allowlist_audit.py -> PASS; activation_guard --allow-dirty -> 0 проблем", "rc": 0},
+    {"kind": "command", "ref": "python bin/pointers.py --check -> 0 проблем (после fix docs pointer)", "rc": 0},
+    {"kind": "command", "ref": "python bin/task_protocol.py plan lab/tasks/board.json T-152 --todos-file ... -> revision 1 (5 items); final revision 2 all completed; validate OK", "rc": 0},
+    {"kind": "file", "ref": "core/plan_state.py", "sha256": "5c65ddf3efd45b045baa4c7739dde5da825673a40ecd296fb639ba56de382032"},
+    {"kind": "file", "ref": "core/tools.py", "sha256": "1682dc601e067c6c7a1c5b25e7fef5bf5967f90a12b863c7ffb4821db633ea07"},
+    {"kind": "file", "ref": "core/live.py", "sha256": "8c96784625c66bc0724cc15441400c54eee92af39fb682025cc5944b6406e86a"},
+    {"kind": "file", "ref": "bin/room_ui.py", "sha256": "e39ae28a83738bf613a62b611cf6c6c49ed58284a9b330b466b15fc699b4abd5"},
+    {"kind": "file", "ref": "bin/stream_base.py", "sha256": "1619de4cdcc4284df66607c4afa79d31910766417117def6a185e6456a7fc586"},
+    {"kind": "file", "ref": "core/task_protocol.py", "sha256": "0c29946ad56e098b8186dd5c76567c69d9d6500a5f4648b9e870a43eb8d70ae2"},
+    {"kind": "file", "ref": "docs/PLAN-TODO-UX-IMPL.md", "sha256": "722a255a50bc9c1e54bae312dcf2b73c752c0b74f8e38ac807503bd98b62daaa"},
+    {"kind": "file", "ref": "tests/plan_cases.py", "sha256": "2a2026c26dffe676d158a888b1cedd55e6770f3fd63ae6775fbd3b9c395cacd1"},
+    {"kind": "file", "ref": "herness-ui-rs/src/plan.rs", "sha256": "eeb1ae75bf5aae00d541ef49c945b5b32c8ae6f2c6fe7146ad17c32bb7f9fe6a"},
+    {"kind": "file", "ref": "herness-ui-rs/src/stream.rs", "sha256": "46c05f6585abeba6357a9aed0c5558eca7530960592b09b6137e5208b4fb940a"},
+    {"kind": "file", "ref": "herness-ui-rs/src/app.rs", "sha256": "7f6c4b5ddc93ccc932c8e83b03de486bbac6e3cc5991019a5aa88d6262432a22"},
+    {"kind": "file", "ref": "herness-ui-rs/src/board.rs", "sha256": "d5520dab106fdb07ed6fa6b608979978207f4715cd5f88cf6c5d9283fb3a7bb3"},
+    {"kind": "file", "ref": "lab/tasks/T-152-evidence/ui-cargo-test.txt", "sha256": "53c3f209906927c19b949e8b253d6c4c7d1e62fa7eb59c9aa272296bf73523c5"},
+    {"kind": "file", "ref": "lab/tasks/T-152-evidence/plan-cases.txt", "sha256": "e4ec0bc7fe0601327857c80f3ce10b2c0c85fa366885898b31cd4d4a2a608733"},
+    {"kind": "file", "ref": "lab/tasks/T-152-evidence/test-contracts-wsl.txt", "sha256": "83661067205fe34c56fb5aed844f814b88e254d06073676e63570985b2b3e62d"},
+    {"kind": "file", "ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-152-20261216/plan-activity-1400.png", "sha256": "3ff0210f56dff60e5c8b0de524c4a8da7095476ec9a17c95f7ec256d899ad12f"},
+    {"kind": "file", "ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-152-20261216/board-plan-1400.png", "sha256": "1c5821e5479dc842e5776af613c84de192c3860ebf19409f89c4d1d77ca310b1"},
+    {"kind": "command", "ref": "root commits 00f9faa + 8733ef5 (backend/docs/UI boundary); herness-ui commit bbe3a56 pushed to origin/master; board plan/result/worklist committed separately; no loopmod.rs/main.rs changes", "rc": 0}
+  ],
+  "limitations": "ЯВНАЯ ГРАНИЦА P0: UI P0/P1 и host/backend готовы — DSH-совместимый whole-list todo_write (3–7 пунктов, ≤1 in_progress, 3 статуса, empty clear), journal todo/write, stream todo_write, history todos, TodoWriteTool/LiveProvider spec, room_ui/stream проекции, optional board plan {items,revision,updated_at} в UI BoardTask и root Task, CLI task_protocol.py plan, UI «План» и activity strip; 127/127 UI, 35/35 plan, test_contracts WSL 67/67. НО комнатный LLM-вызов todo_write НЕ реализован: core-rs/src/loopmod.rs и main.rs не менялись (T-157 WIP; нужен новый sealed successor). До него план в чат/доску пишется host-путями (Python live loop/Journal.todo_write, task_protocol plan, UI Board::set_plan); не заявлять, что комнатный/QEMU-агент уже умеет todo_write. Минимальный дизайн для successor: KNOWN_TOOLS + todo/todo_write; разбор JSON whole-list и валидация; journal todo/write после tool/call; criteria.tools += todo; host stream_base/room_ui уже читают todo/write. P0/P1 only: нет Plan mode (D-38 сохранён), нет кнопки/режима/exit_plan_mode, нет автоматического плана из title/description, нет shared/aggregated планов сабагентов, stale-напоминаний, P2/P3, A/B или научного доказательства пользы. План не evidence/acceptance и не закрывает задачу. Live-план из журнала появляется после прогона (stream_base events), не в середине комнатного run; HTML-фолбэк room_ui не основной UI и не обновлён. Скриншоты — temp demo (HERNESS_UI_DEMO_LIVE, temp HERNESS_UI_HOME/root; на них «комната временно не готова» из-за temp root; это не проверка active GUI); визуальный аудит — через lead/владельца, /ask не использовался; deploy не выполнялся. Active root/GUI/state/history/keys не изменялись; тесты/скриншоты temp. При первом temp-скриншоте без корректного HERNESS_UI_HOME случайно созданы C:/Users/Admin/data/models.json и providers.json (удалены) и дописан C:/Users/Admin/logs/client.log (вне active UI state). T-157 WIP в board/worklist не включён в коммит T-152 (staged clean-версия от HEAD+plan/finish; working tree T-157 не трогался)."
+}

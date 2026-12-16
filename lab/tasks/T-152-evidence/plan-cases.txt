@@ -1,0 +1,36 @@
+OK   validate: 3 items whole-list accepted
+OK   validate: empty list = clear
+OK   negative: 1 item rejected
+OK   negative: 2 items rejected
+OK   negative: 8 items rejected
+OK   negative: empty content rejected
+OK   negative: duplicate rejected
+OK   negative: two in_progress rejected
+OK   negative: blocked status rejected
+OK   negative: cancelled status rejected
+OK   negative: newline/CoT rejected
+OK   negative: extra field rejected
+OK   negative: id/priority fields absent rejected
+OK   negative: too long rejected
+OK   no Plan mode: no blocked/cancelled/extra statuses (DSH 3 statuses)
+OK   board plan: items+revision+updated_at, revision increments
+OK   board plan: strict validation/roundtrip
+OK   board plan: invalid revision rejected
+OK   tolerant event projection accepts todos/items and rejects garbage
+OK   journal: todo/write event with validated todos and chain
+OK   journal: invalid todos fail before event append
+OK   tool todo_write: validates and returns counts (no FS/shell/network effect)
+OK   tool todo_write: invalid list visible error rc=2
+OK   ToolRouter dispatch todo_write exists
+OK   loop: todo_write records todo/write after tool/call and before tool/result
+OK   loop: invalid todo_write produces no todo/write event
+OK   LiveProvider TOOL_SPEC includes todo_write with DSH statuses and whole-list prompt
+OK   plan is not evidence: no evidence/verdict fields in event/tool result
+OK   room_ui todos_from_records: last whole-list valid event wins
+OK   room_ui: invalid event skipped, last valid retained
+OK   stream projection: todo_write events separate (no tool action)
+OK   HSJ3: room_ui.todos_from_journal reads todo/write
+OK   HSJ3 stream: todo_write emitted, todo_write tool call/result not in actions
+OK   root board: optional plan set with revision/items/updated_at, validate passes
+OK   root board: task without plan remains valid/backward-compatible
+T-152: 35/35 checks passed
