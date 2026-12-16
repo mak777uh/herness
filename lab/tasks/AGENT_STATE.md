@@ -1,15 +1,14 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-16T15:32:27Z`; задач: 93; open: 4; active: 0; blocked: 51; done: 38; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-16T15:33:35Z`; задач: 95; open: 5; active: 1; blocked: 51; done: 38; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-235` — D-92/M28: recovery core — остаток после T-105..108,117..123: owner break-glass, watchdog, минимальный rescue-агент, R1–R10 E2E; без self-mod
-- acceptance: docs/RECOVERY-MVP.md + код/CLI, если нужно: owner break-glass; watchdog; минимальный rescue-агент/CLI; safe-mode/LKG/restore-image/UI/disable-extension уже есть; R1–R10 сценарии и негативные тесты; активный root/GUI не ломать; owner-auth; без self-mod; evidence/limitations
+- готовых open-задач нет; см. вопросы и blocked.
 
 ## Активные
 
-- —
+- `T-235` — D-92/M28: recovery core — остаток после T-105..108,117..123: owner break-glass, watchdog, минимальный rescue-агент, R1–R10 E2E; без self-mod (owner: herness-dev)
 
 ## Вопросы, требующие ответа
 

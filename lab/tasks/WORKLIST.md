@@ -1,27 +1,24 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T15:32:27Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T15:33:35Z`.
 
 ## Сводка
-- всего задач: 93
-- open: 4; active: 0; blocked: 51; done: 38
+- всего задач: 95
+- open: 5; active: 1; blocked: 51; done: 38
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-235` — D-92/M28: recovery core — остаток после T-105..108,117..123: owner break-glass, watchdog, минимальный rescue-агент, R1–R10 E2E; без self-mod
-  - goal: D-92 M28 recovery / ex legacy task-59
-  - acceptance: docs/RECOVERY-MVP.md + код/CLI, если нужно: owner break-glass; watchdog; минимальный rescue-агент/CLI; safe-mode/LKG/restore-image/UI/disable-extension уже есть; R1–R10 сценарии и негативные тесты; активный root/GUI не ломать; owner-auth; без self-mod; evidence/limitations
+- нет готовых open-задач.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-235` · impact 5 · L · tie -29 — D-92/M28: recovery core — остаток после T-105..108,117..123: owner break-glass, watchdog, минимальный rescue-агент, R1–R10 E2E; без self-mod
-  - acceptance: docs/RECOVERY-MVP.md + код/CLI, если нужно: owner break-glass; watchdog; минимальный rescue-агент/CLI; safe-mode/LKG/restore-image/UI/disable-extension уже есть; R1–R10 сценарии и негативные тесты; активный root/GUI не ломать; owner-auth; без self-mod; evidence/limitations
+- —
 
 ## Активные
 
-- —
+- `T-235` — D-92/M28: recovery core — остаток после T-105..108,117..123: owner break-glass, watchdog, минимальный rescue-агент, R1–R10 E2E; без self-mod · owner: herness-dev · status: claimed
 
 ## Заблокированные и вопросы
 

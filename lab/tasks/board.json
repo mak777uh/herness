@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T15:32:27Z",
+  "updated_at": "2026-12-16T15:33:35Z",
   "tasks": [
     {
       "id": "T-101",
@@ -1018,13 +1018,13 @@
       "kind": "build",
       "goal": "D-92 M28 recovery / ex legacy task-59",
       "acceptance": "docs/RECOVERY-MVP.md + код/CLI, если нужно: owner break-glass; watchdog; минимальный rescue-агент/CLI; safe-mode/LKG/restore-image/UI/disable-extension уже есть; R1–R10 сценарии и негативные тесты; активный root/GUI не ломать; owner-auth; без self-mod; evidence/limitations",
-      "status": "open",
-      "owner": null,
+      "status": "claimed",
+      "owner": "herness-dev",
       "impact": 5,
       "cost": "L",
       "tie": -29,
       "created_at": "2026-12-15T22:40:16Z",
-      "claimed_at": null,
+      "claimed_at": "2026-12-16T15:33:35Z",
       "finished_at": null,
       "prereg": null,
       "verdict": null,
@@ -3648,6 +3648,59 @@
         "T-137",
         "T-240",
         "T-235"
+      ]
+    },
+    {
+      "id": "T-141",
+      "title": "D-92/M7/M32: herness.provider.v1 v0 — law-aware API provider для ячеек/мостов; manifest/health/cells/law/policy.evaluate/bridges.check (read-only); reuse nomos/lexspec; координация с GAS/GOS",
+      "kind": "build",
+      "goal": "D-92 M7/M32 API provider / law-aware cells (strategic)",
+      "acceptance": "docs/API-PROVIDER-LAW.md; herness.provider.v1 read-only provider: signed manifest/health, cells, law stack read, policy.evaluate dry-run, bridges.check; owner-signed capability (не /auth); reuse parts/nomos (chain/compat/stack) и parts/lexspec (anchor/refusal); no writes/shell/network/self-mod; fail-closed CONFLICT/UNDETERMINED; tests/negative; GAS/GOS coordination proposal; no active root/UI/state; blocked_by T-240/T-235; code only after foundation; no legal-validity claims",
+      "status": "open",
+      "owner": null,
+      "impact": 5,
+      "cost": "L",
+      "tie": -27,
+      "created_at": "2026-12-16T15:33:34Z",
+      "claimed_at": null,
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-240",
+        "T-235"
+      ]
+    },
+    {
+      "id": "T-142",
+      "title": "D-92/M32/M33: law→software bridge R3/R4 pilot — country→territory→domus; nomos chain/stack + lexspec anchors + norms_pipeline/bridge_contract; policy bundle; fail-closed; generated read-only bridge + tests",
+      "kind": "research",
+      "goal": "D-92 M32 law-aware bridge / R3-R4 pilot",
+      "acceptance": "one verified pilot: nomos territory chain + lexspec anchored atoms + norms_pipeline six steps + bridge_contract A_peer⊆G_self; policy bundle + generated read-only bridge/tests; CONFLICT/UNDETERMINED/UNCOVERED-ATOM/NOT-TRANSLATABLE-LIVENESS fail-closed; evidence/deed; no legal advice/validity claims; no adoption/authority invention (NC-13); no active root/UI; T-141 prerequisite",
+      "status": "open",
+      "owner": null,
+      "impact": 5,
+      "cost": "L",
+      "tie": -26,
+      "created_at": "2026-12-16T15:33:34Z",
+      "claimed_at": null,
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-141"
       ]
     }
   ]
