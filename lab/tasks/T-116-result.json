@@ -1,0 +1,36 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "pwsh test.ps1 (herness-ui-rs: 110 tests)",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "cargo build --release (herness-ui-rs)",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-ui-rs/src/ui_modules.rs",
+      "sha256": "53dfcb2f81184b9e1aab931821f44fbb8bee0a79e1bed22b4a758e334b8c13d5"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-ui-rs/docs/UI-MODULES.md",
+      "sha256": "2706ba9f144f93d27170b5dc55bb7ee12675681897f9811580f7751d19962c40"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-ui-rs/Cargo.toml",
+      "sha256": "57169cc1e7835cddd68b835e91a085dbfcd9484ea1ea0fd2d657d1db0b8ffc8d"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-ui-rs/Cargo.lock",
+      "sha256": "559c924e1049f2fa6a8417e7ec4ec26264019f59be472bdf8b7b639dc0a2a508"
+    }
+  ],
+  "limitations": "T-116: digest — SHA-256 канонического JSON манифеста без digest (ключи отсортированы, без пробелов); это проверка целостности/несоответствия, а НЕ подпись и не owner-auth: владелец/любой с доступом к data может пересчитать digest. Python-helper в docs сверен с Rust фикстурой. Код/WASM/сеть/файлы модулям недоступны; полный task-42/76 не закрыт. Активный GUI будет обновлён отдельно; старых модулей в активном data нет."
+}
