@@ -1029,8 +1029,23 @@ fn parse_response_body(status: u16, body: &[u8]) -> Result<String, String> {
         .and_then(|choice| choice.get("message"))
         .and_then(|message| message.get("content"))
         .and_then(|content| content.as_str())
-        .map(|text| text.to_string())
+        .map(|text| strip_preamble_before_tool(text.to_string()))
         .ok_or_else(|| "в ответе нет choices[0].message.content".to_string())
+}
+
+/// D-92/BUG-019: модель может написать короткую преамбулу, а затем explicit-строку
+/// `TOOL ...`. Для цикла это намерение вызвать инструмент; не отдаём преамбулу как
+/// финальный direct-ответ. Нормализация на границе model.rs сохраняет loopmod и
+/// W03/W18 sealed-пины loopmod.rs нетронутыми.
+fn strip_preamble_before_tool(text: String) -> String {
+    let first_nonempty = text.lines().map(str::trim).find(|line| !line.is_empty());
+    if first_nonempty.is_some_and(|line| line.starts_with("TOOL ")) {
+        return text;
+    }
+    let Some(index) = text.lines().position(|line| line.trim_start().starts_with("TOOL ")) else {
+        return text;
+    };
+    text.lines().skip(index).collect::<Vec<_>>().join("\n")
 }
 
 /// Разобрать строгий HTTP/1.1-subset ответ моста и достать текст ответа модели.
@@ -1670,6 +1685,23 @@ mod tests {
         assert_eq!(link.complete("p"), Reply::Text("ok".to_string()));
         let request = handle.join().unwrap();
         assert!(!request.is_empty());
+    }
+
+    #[test]
+    fn preamble_before_tool_is_stripped_at_model_boundary() {
+        let text = "I'll start by reading the core documents.\n\nTOOL read /mnt/README.md";
+        assert_eq!(
+            strip_preamble_before_tool(text.to_string()),
+            "TOOL read /mnt/README.md".to_string()
+        );
+    }
+
+    #[test]
+    fn plain_answer_without_tool_is_kept() {
+        assert_eq!(
+            strip_preamble_before_tool("Привет! Чем помочь?".to_string()),
+            "Привет! Чем помочь?".to_string()
+        );
     }
 }
 
