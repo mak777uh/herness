@@ -1,0 +1,22 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {"kind": "test", "ref": "fresh non-Low build copy of UI HEAD 928b011: cargo test --release --lib — 133/133 passed", "rc": 0},
+    {"kind": "test", "ref": "fresh non-Low build copy: cargo test --release --bin herness-ui — 2/2 passed (parallel, T-161 form handlers)", "rc": 0},
+    {"kind": "command", "ref": "fresh non-Low build copy: cargo check --bin herness-ui — ok", "rc": 0},
+    {"kind": "command", "ref": "cargo build --release --bins — ok; candidate binaries in C:/Users/Admin/herness-ui-t166-candidate (not active)", "rc": 0},
+    {"kind": "command", "ref": "UI HEAD 928b011; CI herness-ui run 49887578031 windows success; source build copy = 928b011", "rc": 0},
+    {"kind": "file", "ref": "lab/tasks/T-166-evidence/candidate-manifest.json", "sha256": "3e104266524e9a4694f0a8941bca1298f5c3a6473748ac93a105a27484c90434"},
+    {"kind": "file", "ref": "lab/tasks/T-166-evidence/active-before.json", "sha256": "e6336fd415cdf4996544f584dfd087ebcb040c00e3e593fef71005772b7657a9"},
+    {"kind": "file", "ref": "lab/tasks/T-166-evidence/cargo-test-lib.txt", "sha256": "dc2d7567d1e01ce493e05dd67da3ea1701a0254338e0c40bff0a77712ca5e68d"},
+    {"kind": "file", "ref": "lab/tasks/T-166-evidence/cargo-test-bin.txt", "sha256": "05902550e6aff26174394e9a83dee8000a1aeb38a5e156d79c3bf01ef0f141de"},
+    {"kind": "file", "ref": "lab/tasks/T-166-evidence/cargo-check-bin.txt", "sha256": "7e7b12382ac6c258b1b63f376ff1fede7e19661d318beaeae150a82efaa8354e"},
+    {"kind": "file", "ref": "lab/tasks/T-166-evidence/cargo-build-release-bins.txt", "sha256": "7a70f742369e695602148379c3219d5385ede4cdf8592028ac41ecb2f0f1b321"},
+    {"kind": "file", "ref": "lab/tasks/T-166-evidence/screenshot-hashes.json", "sha256": "e0a5a86648efd0b11aea3c06d15fe0f6b60c08fc9783e50f3263a70115e5e28c"},
+    {"kind": "file", "ref": "lab/tasks/T-166-evidence/toolchain-context.json", "sha256": "bc71196123d384b11a0168f993c056622b6cf98a2a72d3f16a2a070b8e310489"},
+    {"kind": "file", "ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-166-20261216/ask-form-initial.png", "sha256": "e05c85fb4f58f434c08bf54ac5bc769e5b6eb13091f0101b4747ece5143b5e53"},
+    {"kind": "file", "ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-166-20261216/ask-form-answered-refresh.png", "sha256": "3211831c096a2957ead35b25654b8430277c293f7475c3a04b6b2040ec6b0c7a"},
+    {"kind": "file", "ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-166-20261216/plan-live-activity.png", "sha256": "8c42f2d51bf77d9a1b1775a490443a9ad1900233759d7dc0ae34442f55790ed7"}
+  ],
+  "limitations": "T-166 — deploy-preflight PASS, deploy НЕ выполнялся. Candidate: C:/Users/Admin/herness-ui-t166-candidate/herness-ui.exe sha256 d1308d6dfac568e5cc2fdc547433ad1514707de9b0691da4cb9076193f71ac51, size 28914580; candidate herness-cli.exe sha256 2c52ce21841ede39ab0065ea8f2974b52eac09e2bd812ff337c478a682167001, size 21750518. Active GUI остаётся старым: herness-ui.exe sha256 532c0f1796c6b92338471dac3b2cf9f66188320f736d2e53173f94774d720832 size 28631999, herness-cli.exe sha256 96e3b72c4b6ccb60b53b289e5da2d6476ab4e2e5498905ebe1f5803e8e926196 size 21559104; active GUI PID 28424 (создан 19:46:53), hashes/mtime не менялись до/после. Candidate собран из fresh copy HEAD 928b011 командой cargo build --release --bins; активный каталог C:/Users/Admin/herness-ui не подменялся; release/tag не создавались. Tests/cargo check выполнены в fresh non-Low копии (C:/111 Low даёт PermissionDenied temp); toolchain cargo/rustc 1.99.1. Temp screenshots: ask-form (history, 3 cards), answered refresh (owner answer in cards.jsonl → poll), plan+activity strip demo; на demo-скриншоте «комната временно не готова» из-за temp root — это не active GUI. Ручные CUA-клики НЕ выполнялись (T-161 APP_APPROVAL_UNAVAILABLE, обход не применялся); live-провайдер/QEMU не запускался. Границы T-161/T-163 сохранены. T-161/T-163 boundary: manual CUA not run; live refresh covered by in-process handler tests + temp screenshots. Deploy readiness: candidate готов, но для активного deploy нужен owner/lead-approved запуск deploy.ps1 с остановкой/перезапуском active GUI и проверкой active guard; это НЕ сделано в T-166. Активный root/GUI/keys/intake не изменялись; sealed loopmod/гейты не менялись."
+}
