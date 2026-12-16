@@ -1,0 +1,22 @@
+root: C:\111\herness
+мост 8790: ok
+комната: НЕ ГОТОВА
+readiness: deep 14455 ms (сохранён штамп)
+timing: bridge_health 34 ms
+  ✓ root: C:\111\herness
+  ✓ ядро: vmlinuz-own-hardened2 — есть
+  ✓ образ: core-rs/acc.img (160 МБ) — есть
+  ✓ qemu: C:\Program Files\qemu\qemu-system-x86_64.exe — есть
+  ✓ pwsh: C:\Users\Admin\AppData\Local\Microsoft\WindowsApps\pwsh.exe — есть
+  ✓ python: C:\Users\Admin\AppData\Local\Programs\Python\Python313\python.exe — есть
+  ✓ runtime-шим: C:\Users\Admin\AppData\Local\herness-ui\runtime\python.cmd — есть
+  ✓ wsl.exe — есть
+  ✓ hs-core (musl): есть
+  ✗ проверка комнаты (`python bin/build_room.py --check`) не прошла: в образе   6  разошлись по содержимому   3
+  lab/failures             файлов   93  нет в образе   0  разошлись по содержимому   0
+  runs/dump                файлов  135  нет в образе   0  разошлись по содержимому   0
+  history/gitlog.txt       файлов    1  нет в образе   0  разошлись по содержимому   0
+ПРОБЛЕМЫ:
+  - docs: в образе нет файлов (6 из 246)
+  - docs: содержимое расходится (3 из 246)
+  → пересоберите образ комнаты: python bin/build_room.py --build (в каталоге root; loop-mount в WSL требует root — клиент делает это через runtime-шим); затем «Проверить снова»

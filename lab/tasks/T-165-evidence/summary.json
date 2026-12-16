@@ -1,0 +1,74 @@
+{
+  "task": "T-165 root readiness rebuild/deep",
+  "root": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness",
+  "before": {
+    "fast": "rc=1 no valid stamp",
+    "deep": "rc=1: docs 6 missing / 3 content mismatches; room not ready",
+    "guard": {
+      "blocked": false,
+      "reasons": []
+    }
+  },
+  "guard": {
+    "active_guard_blocked": false,
+    "lock_free": true,
+    "pending_intake": {
+      "name": "T-20261215T173846-aa9b010f.json",
+      "exists": true,
+      "size": 191,
+      "mtime": "2026-12-15T17:38:46.339339",
+      "sha256": "098fe9eb4b7d24ae73038717d8f4b8814972d48173f326125b74ff0931033067"
+    },
+    "preamble_pending_hash_same": true,
+    "stream_last": "{\"type\": \"done\", \"verdict\": \"PASS\", \"seconds\": 13.9, \"t_ms\": 13900, \"first_feedback_ms\": 328}",
+    "stream_mtime": "2026-12-16T20:36:27.157282",
+    "gui_pid_before_after": [
+      28424,
+      28424
+    ],
+    "active_workers": "accept-run/warm_room --ask/qemu — не было (CIM-проверка; port 8791=room_ui 32508, 8790=bridge 26528)"
+  },
+  "rebuild": {
+    "command": "PYTHONPATH=runtime python bin/build_room.py --build",
+    "result": "собрано; первый пост-чек WSL WSAETIMEDOUT, повторный check rc=0",
+    "acc_img": {
+      "size": 167772160,
+      "sha256": "5381208d13d9ac1d0af41ab23b1e9ee26f6788470d7cee45380f5b76fb24b679"
+    },
+    "check_after": "rc=0, 478 files/hashes, docs 246/246, matches manifest",
+    "room_check_ok": "2026-12-16T19:58:11.058807+00:00"
+  },
+  "after": {
+    "fast": "rc=0 cached 103 ms",
+    "deep": "rc=0 (after-deep.txt)",
+    "lead_cycle": {
+      "ok": false,
+      "failures": [
+        {
+          "id": "ui-deploy",
+          "ok": false,
+          "severity": "fail",
+          "detail": "UI HEAD 928b011 · source 2026-12-16T19:35:56.136703+00:00 · exe 2026-12-16T15:01:45+00:00 · STALE — нужен build/deploy"
+        }
+      ],
+      "warnings": [
+        {
+          "id": "e2e",
+          "ok": false,
+          "severity": "warn",
+          "detail": "последний 20261216-181118, 4.8 ч назад"
+        }
+      ]
+    }
+  },
+  "kernel_profile_fix": {
+    "reason": "T-164 prompt inserted 6 lines in main.rs; CLONE_NEWNS/USER moved 1217/1218 -> 1223/1224",
+    "changed": [
+      "lab/kernel_profile.json",
+      "docs/KERNEL-SWAP.md"
+    ],
+    "probe_check": "PASS",
+    "test_kernel_profile": "6/6, 0 fails"
+  },
+  "boundary": "active GUI PID 28424 not killed/restarted; active state/keys/history/intake not edited; pending intake preserved same sha; lock free; T-163/T-164 files not rewritten; sealed R16/R17 untouched; lead_cycle only ui-deploy (T-166 room-ui active) stale; e2e warning old 4.8h"
+}

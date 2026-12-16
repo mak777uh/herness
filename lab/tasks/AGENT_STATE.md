@@ -1,14 +1,14 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-16T19:44:53Z`; задач: 116; open: 0; active: 0; blocked: 54; done: 62; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-16T19:59:04Z`; задач: 118; open: 0; active: 1; blocked: 54; done: 63; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - готовых open-задач нет; см. вопросы и blocked.
 
 ## Активные
 
-- —
+- `T-166` — UI deploy preflight 928b011: full tests, temp screenshots, candidate build; no active deploy (owner: room-ui)
 
 ## Вопросы, требующие ответа
 

@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T19:44:53Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T19:59:04Z`.
 
 ## Сводка
-- всего задач: 116
-- open: 0; active: 0; blocked: 54; done: 62
+- всего задач: 118
+- open: 0; active: 1; blocked: 54; done: 63
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -18,7 +18,7 @@
 
 ## Активные
 
-- —
+- `T-166` — UI deploy preflight 928b011: full tests, temp screenshots, candidate build; no active deploy · owner: room-ui · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -133,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-165` — PASS · 2026-12-16T19:59:04Z — Root readiness: rebuild/deep after docs+T-163/T-164; resolve rebuild guard without deleting pending intake
 - `T-163` — PASS · 2026-12-16T19:44:53Z — T-161 follow-up (room-ui): fix UI CI on Windows bin tests
 - `T-164` — PARTIAL · 2026-12-16T19:42:59Z — T-162 follow-up (herness-dev): OPT-021 anti-stagnation false/fair stop
 - `T-162` — PARTIAL · 2026-12-16T19:30:39Z — T-157 follow-up (herness-dev): live provider anti-stagnation/limits rerun on temp
@@ -152,7 +153,6 @@
 - `T-142` — PASS · 2026-12-16T16:30:39Z — D-92/M32: law→software bridge R3/R4 pilot — одна ячейка-гражданин с law stack; nomos/lexspec + norms_pipeline/bridge_contract; policy bundle; fail-closed; generated read-only bridge + tests
 - `T-151` — PASS · 2026-12-16T16:30:29Z — D-92: research/design — план-чеклист и полоса активности в herness (DSH todo_write; board-планы; D-38; научные ориентиры); без кода
 - `T-150` — PASS · 2026-12-16T16:26:28Z — D-92: coordination/ — папка обмена herness↔GAS/GOS/GUS, инструкция, lead-cycle авто-чтение inbox; первое приближение
-- `T-141` — PASS · 2026-12-16T16:17:14Z — D-92/M7/M32: herness.provider.v1 v0 — law-aware API provider для ячейки-гражданина (одна единица); manifest/health/cells/law/policy.evaluate/bridges.check; reuse nomos/lexspec; координация с GAS/GOS
 
 ## Stuck-guard
 

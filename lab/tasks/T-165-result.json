@@ -1,0 +1,71 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "T-165: lock free; active_guard blocked=false; pending intake T-20261215T173846-aa9b010f.json preserved same sha256 098fe9eb…; active GUI PID 28424 unchanged; no active workers; active state/keys/history not edited",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "before: herness-cli --check --fast rc=1 (no stamp); --check --deep rc=1 (docs 6 missing / 3 content mismatch; room НЕ ГОТОВА)",
+      "rc": 1
+    },
+    {
+      "kind": "command",
+      "ref": "python bin/build_room.py --build → «собрано» (active root, runtime shim; guard allowed); first post-check WSL WSAETIMEDOUT, retry build_room --check rc=0: 478 files / 478 hashes; docs 246/246; matches manifest",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "after: herness-cli --check --fast rc=0 (103 ms cached); herness-cli --check --deep rc=0; room ok; stamp room-check.ok 2026-12-16T19:58:11Z",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "lead_cycle.py --deep --json (--lab C:\\111\\herness-lab): ok=false only ui-deploy failure (UI HEAD 928b011 vs exe 15:01:45 UTC; T-166 room-ui); e2e warning 4.8h; root checks pass",
+      "rc": 1
+    },
+    {
+      "kind": "test",
+      "ref": "kernel_profile: T-164 prompt shifted main.rs CLONE_NEWNS/USER 1217/1218→1223/1224; lab/kernel_profile.json + docs/KERNEL-SWAP.md --docs regenerated; probe --check PASS; tests/test_kernel_profile.py 6/6; W03 9/9",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-165-evidence/summary.json",
+      "sha256": "53daf7ac4880c0d2d756d6de9100da1c6f98b589546d57b7ee37412932eaf8c6"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-165-evidence/REPORT.md",
+      "sha256": "5d20c7b75e85a67ffb9ccac1c41a558696b2f2ff8f91809739c8912ef124887b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/kernel_profile.json",
+      "sha256": "346e75d32b44582b06514fac2a71d9547db684f8e13139fb2e218029ff50cd67"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/KERNEL-SWAP.md",
+      "sha256": "0d54b36b7da63287c91aafc5528825666130defdfd442e04c75b2dd144b79ec7"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-165-evidence/before-state.json",
+      "sha256": "7312f1f918ddc949e942997d74bc3ce9868732347b4eac292053bb91e058ac3c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-165-evidence/after-state.json",
+      "sha256": "69544cdfe767aaa36723d06fb1456df4cfdc2e0e098cf685c950a270aae139ca"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-165-evidence/lead-cycle-deep-final.json",
+      "sha256": "09247f53bc5699c392a251521609282357e60928716302e36cce77369f47bb82"
+    }
+  ],
+  "limitations": "T-165 PASS по root readiness: root fast FAIL/no stamp исправлен безопасной пересборкой образа комнаты (active guard false, lock free, pending old intake сохранён, GUI PID 28424 не тронут, активных воркеров нет); herness-cli --check --fast rc=0 и --check --deep rc=0. Общий lead_cycle --deep остаётся ok=false только по ui-deploy: UI HEAD 928b011 (source 19:35:56Z) старее deployed exe 15:01:45Z — T-166 room-ui active, не наш срез и не трогали; e2e warn старый 4.8h. Первый пост-билд check получил транзиентный WSL WSAETIMEDOUT; повторный check rc=0; build_room --build сам вернул ошибку check в тот момент, но образ уже собрался и после retry полностью совпадает с манифестом (478 файлов, docs 246/246). После T-164 prompt исправлены line-пины kernel_profile main.rs 1223/1224 и перегенерирован docs/KERNEL-SWAP.md; probe PASS, test_kernel_profile 6/6; W03 9/9; sealed R16/R17/loopmod не менялись. Активные GUI/state/keys/history/intake/rooms 8791/8790 не изменялись; T-163/T-164 не переписывались; T-166 не затронут."
+}

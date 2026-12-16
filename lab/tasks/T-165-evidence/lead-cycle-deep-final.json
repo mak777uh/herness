@@ -1,0 +1,80 @@
+{
+  "ok": false,
+  "failures": [
+    {
+      "id": "ui-deploy",
+      "ok": false,
+      "severity": "fail",
+      "detail": "UI HEAD 928b011 · source 2026-12-16T19:35:56.136703+00:00 · exe 2026-12-16T15:01:45+00:00 · STALE — нужен build/deploy"
+    }
+  ],
+  "warnings": [
+    {
+      "id": "e2e",
+      "ok": false,
+      "severity": "warn",
+      "detail": "последний 20261216-181118, 4.8 ч назад"
+    }
+  ],
+  "infos": [],
+  "total": 9,
+  "checks": [
+    {
+      "id": "root",
+      "ok": true,
+      "severity": "info",
+      "detail": "fast не нашёл штампа; deep вылечил и обновил штамп"
+    },
+    {
+      "id": "check_lab",
+      "ok": true,
+      "severity": "info",
+      "detail": "OK: записей 35, E2E-файлов 103, провалов 0"
+    },
+    {
+      "id": "check_plan",
+      "ok": true,
+      "severity": "info",
+      "detail": "check_plan: ошибок 0, предупреждений 21"
+    },
+    {
+      "id": "board",
+      "ok": true,
+      "severity": "info",
+      "detail": "{\"total\": 118, \"done\": 62, \"active\": 2, \"open\": 0, \"blocked\": 54}"
+    },
+    {
+      "id": "ui-process",
+      "ok": true,
+      "severity": "info",
+      "detail": "herness-ui.exe запущен"
+    },
+    {
+      "id": "ui-deploy",
+      "ok": false,
+      "severity": "fail",
+      "detail": "UI HEAD 928b011 · source 2026-12-16T19:35:56.136703+00:00 · exe 2026-12-16T15:01:45+00:00 · STALE — нужен build/deploy"
+    },
+    {
+      "id": "e2e",
+      "ok": false,
+      "severity": "warn",
+      "detail": "последний 20261216-181118, 4.8 ч назад"
+    },
+    {
+      "id": "tree",
+      "ok": true,
+      "severity": "info",
+      "detail": "git dirty: 26"
+    },
+    {
+      "id": "coordination",
+      "ok": true,
+      "severity": "info",
+      "detail": "inbox 0 · new 0 · changed 0"
+    }
+  ],
+  "generated_at": "2026-12-16T22:58:12+03:00",
+  "root": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness",
+  "lab": "C:\\111\\herness-lab"
+}
