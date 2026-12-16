@@ -691,6 +691,47 @@ impl Board {
         Ok(count)
     }
 
+    /// T-135: архивировать задачи закрываемого проекта (main_id) в tasks-archive.jsonl.
+    /// Основной main и задачи других проектов не трогаются; in_progress в проекте блокирует.
+    pub fn archive_project_tasks(&mut self, main_id: &str, actor: &str) -> Result<usize, String> {
+        if main_id == default_main_id() {
+            return Err("основной проект main не закрывается и его задачи не архивируются".to_string());
+        }
+        let actor_owned = actor.to_string();
+        let main_owned = main_id.to_string();
+        let paths = self.paths.clone();
+        let count = locked(&paths, move |state, p| {
+            if state
+                .tasks
+                .iter()
+                .any(|t| t.main_id == main_owned && t.is_progress())
+            {
+                return Err("в проекте есть задачи в работе — сначала завершите/верните их".to_string());
+            }
+            let (archived, rest): (Vec<BoardTask>, Vec<BoardTask>) = state
+                .tasks
+                .drain(..)
+                .partition(|t| t.main_id == main_owned);
+            let count = archived.len();
+            for task in &archived {
+                append_line(
+                    &p.archive,
+                    &serde_json::to_value(ArchivedTask {
+                        task: task.clone(),
+                        archived_at: now_local(),
+                        archived_by: actor_owned.clone(),
+                    })
+                    .map_err(|e| e.to_string())?,
+                )?;
+                log_event(p, "archived", &task.id, &actor_owned, "project-archive")?;
+            }
+            state.tasks = rest;
+            Ok(count)
+        })?;
+        self.reload();
+        Ok(count)
+    }
+
     /// Следующая pending-задача для авто-разбора: high раньше normal, затем FIFO (по id).
     pub fn next_pending(&self) -> Option<BoardTask> {
         self.next_pending_for(default_main_id().as_str())
@@ -951,6 +992,32 @@ mod tests {
         assert!(!board.state.tasks.iter().any(|t| t.id == p1.id));
         assert_eq!(board.clear_all_for("project-2", "owner").unwrap(), 1);
         assert!(board.state.tasks.is_empty());
+        let _ = fs::remove_dir_all(&data);
+    }
+
+    #[test]
+    fn archive_project_tasks_moves_only_project_and_blocks_main_or_progress() {
+        let data = temp_data("project-archive-tasks");
+        let mut board = Board::load(&data);
+        let main_task = board.create("main", "", "normal", "owner").unwrap();
+        let project_task = board
+            .create_for("project-2", "project task", "", "normal", "owner")
+            .unwrap();
+        let foreign_task = board
+            .create_for("project-3", "foreign", "", "normal", "owner")
+            .unwrap();
+        assert!(board.archive_project_tasks("main", "owner").is_err());
+        board.claim(&project_task.id, "main").unwrap();
+        assert!(board.archive_project_tasks("project-2", "owner").is_err());
+        board.release(&project_task.id, "main", "test").unwrap();
+        assert_eq!(board.archive_project_tasks("project-2", "owner").unwrap(), 1);
+        board.reload();
+        assert!(!board.state.tasks.iter().any(|t| t.id == project_task.id));
+        assert!(board.state.tasks.iter().any(|t| t.id == main_task.id));
+        assert!(board.state.tasks.iter().any(|t| t.id == foreign_task.id));
+        let archive = fs::read_to_string(&board.paths.archive).unwrap();
+        assert!(archive.contains(&project_task.id));
+        assert!(!archive.contains(&foreign_task.id));
         let _ = fs::remove_dir_all(&data);
     }
 }

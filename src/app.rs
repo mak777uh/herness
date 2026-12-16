@@ -188,6 +188,8 @@ pub struct HerenessApp {
     plus_menu_focus_model: bool,
     /// D-103: подтверждение архивирования/удаления выбранной subagent-ячейки.
     cell_archive_confirm: Option<String>,
+    /// T-135: подтверждение закрытия/архивирования не-основного проекта.
+    project_archive_confirm: Option<String>,
     focus_goal_input: bool,
     running_auto: bool,
     shot: Option<AutoShot>,
@@ -420,6 +422,7 @@ impl HerenessApp {
             plus_menu_focus_model: std::env::var("HERNESS_UI_MENU_FOCUS_MODEL").ok().as_deref() == Some("1"),
             plus_btn_rect: None,
             cell_archive_confirm: None,
+            project_archive_confirm: None,
             focus_goal_input: false,
             running_auto: false,
             shot,
@@ -435,6 +438,13 @@ impl HerenessApp {
             if let Some(cell) = app.cells.get(app.selected) {
                 if cell.role == "subagent" {
                     app.cell_archive_confirm = Some(cell.id.clone());
+                }
+            }
+        }
+        if std::env::var("HERNESS_UI_PROJECT_CLOSE_CONFIRM").ok().as_deref() == Some("1") {
+            if let Some(cell) = app.cells.get(app.selected) {
+                if cell.is_main() && cell.id != "main" {
+                    app.project_archive_confirm = Some(cell.id.clone());
                 }
             }
         }
@@ -773,6 +783,140 @@ impl HerenessApp {
             }
         }
         self.cell_archive_confirm = None;
+    }
+
+    /// T-135: закрыть не-основной проект (архив главной+сабагентов+сессий) и его задачи.
+    fn archive_project_by_id(&mut self, project_id: &str) {
+        let ids = self.project_cell_ids(project_id);
+        let running = self
+            .running_cell
+            .as_deref()
+            .map(|r| ids.iter().any(|id| id == r))
+            .unwrap_or(false)
+            || self
+                .cells
+                .iter()
+                .filter(|c| ids.iter().any(|id| id == &c.id))
+                .any(|c| c.status() == cells::CellStatus::Running);
+        if running {
+            self.action_error =
+                Some("В проекте идёт прогон — дождитесь завершения, затем закройте проект.".into());
+            self.project_archive_confirm = None;
+            return;
+        }
+        if self
+            .board
+            .state
+            .tasks
+            .iter()
+            .any(|t| t.main_id == project_id && t.is_progress())
+        {
+            self.action_error =
+                Some("В проекте есть задачи в работе — сначала завершите или верните их.".into());
+            self.project_archive_confirm = None;
+            return;
+        }
+        match self.store.archive_project(project_id, "user", running) {
+            Ok(Some(info)) => {
+                let tasks_archived = match self.board.archive_project_tasks(project_id, "owner") {
+                    Ok(n) => n,
+                    Err(err) => {
+                        self.action_error = Some(format!(
+                            "Проект архивирован, но задачи не перенесены в архив: {err}"
+                        ));
+                        0
+                    }
+                };
+                self.cells.retain(|c| !ids.iter().any(|id| id == &c.id));
+                self.selected = self
+                    .cells
+                    .iter()
+                    .position(|c| c.id == cells::MAIN_CELL_ID)
+                    .unwrap_or(0);
+                self.request_focus = true;
+                self.history_mtime = None;
+                self.board_selected = None;
+                self.reload_active_session();
+                self.notifications.push(format!(
+                    "Проект закрыт и архивирован: {} ячеек ({} сабагентов), {} файлов, {} байт, задач в архиве: {tasks_archived}. Активен «Главная».",
+                    info.cells, info.subagents, info.files, info.bytes
+                ));
+                herness_ui::log_line(&format!(
+                    "gui: проект {project_id} закрыт в архив ({} ячеек, {} файлов, {} байт, задач {tasks_archived}) → {}",
+                    info.cells, info.files, info.bytes, info.path.display()
+                ));
+            }
+            Ok(None) => {
+                self.action_error =
+                    Some("Проект не найден — возможно, уже закрыт.".to_string());
+            }
+            Err(err) => {
+                self.action_error = Some(format!("Не удалось закрыть проект: {err}"));
+                herness_ui::log_line(&format!("gui: проект {project_id} не архивирован: {err}"));
+            }
+        }
+        self.project_archive_confirm = None;
+    }
+
+    fn project_archive_confirm_ui(&mut self, ctx: &egui::Context) {
+        let Some(id) = self.project_archive_confirm.clone() else {
+            return;
+        };
+        let name = self
+            .cells
+            .iter()
+            .find(|c| c.id == id)
+            .map(|c| c.name.clone())
+            .unwrap_or_else(|| id.clone());
+        let mut open = true;
+        let mut confirm = false;
+        let mut close = false;
+        egui::Window::new("Закрыть проект?")
+            .collapsible(false)
+            .resizable(false)
+            .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
+            .open(&mut open)
+            .show(ctx, |ui| {
+                ui.set_max_width(440.0);
+                ui.label(
+                    RichText::new(format!("Проект «{name}»"))
+                        .color(TEXT)
+                        .size(herness_ui::typography::px(16.0))
+                        .strong(),
+                );
+                ui.add_space(6.0);
+                ui.add(
+                    Label::new(
+                        RichText::new("Архивировать проект? Главная, сабагенты, сессии/чаты и задачи проекта сохранятся в архиве.")
+                            .color(TEXT)
+                            .size(herness_ui::typography::px(14.0)),
+                    )
+                    .wrap(),
+                );
+                ui.add_space(4.0);
+                ui.add(
+                    Label::new(
+                        RichText::new("Основной проект «Главная» не закрывается; чужие проекты не затрагиваются. Активным станет «Главная».")
+                            .color(DIM)
+                            .size(herness_ui::typography::px(13.0)),
+                    )
+                    .wrap(),
+                );
+                ui.add_space(10.0);
+                ui.horizontal(|ui| {
+                    if primary_btn(ui, "Архивировать проект", true).clicked() {
+                        confirm = true;
+                    }
+                    if ui.button("Отмена").clicked() {
+                        close = true;
+                    }
+                });
+            });
+        if confirm {
+            self.archive_project_by_id(&id);
+        } else if close || !open {
+            self.project_archive_confirm = None;
+        }
     }
 
     fn cell_archive_confirm_ui(&mut self, ctx: &egui::Context) {
@@ -2242,16 +2386,11 @@ impl HerenessApp {
         }
     }
 
-    /// T-128: панель сабагентов выбранного главного проекта.
+    /// T-135: компактные сабагенты выбранного проекта; hover-действия (→ открыть, × архив).
     fn subagents_panel_ui(&self, ui: &mut egui::Ui) -> (Option<usize>, bool, Option<String>) {
         let main_id = self.current_main_id();
-        let main_name = self
-            .cells
-            .iter()
-            .find(|c| c.id == main_id)
-            .map(|c| c.name.clone())
-            .unwrap_or_else(|| main_id.clone());
         let selected_id = self.cell_id();
+        let main_index = self.cells.iter().position(|c| c.id == main_id && c.is_main());
         let mut switch: Option<usize> = None;
         let mut create = false;
         let mut archive: Option<String> = None;
@@ -2270,7 +2409,7 @@ impl HerenessApp {
                             .clone()
                             .filter(|s| !s.trim().is_empty())
                             .unwrap_or_else(|| r.task.clone());
-                        cells::truncate_title(&text, 46)
+                        cells::truncate_title(&text, 40)
                     })
                     .unwrap_or_else(|| "—".to_string());
                 (index, c.id.clone(), c.name.clone(), c.status(), task, c.status() == CellStatus::Running)
@@ -2278,68 +2417,107 @@ impl HerenessApp {
             .collect();
         ui.horizontal(|ui| {
             ui.label(
-                RichText::new(format!("Сабагенты · {main_name}"))
+                RichText::new(format!("Сабагенты · {}", subagents.len()))
                     .size(herness_ui::typography::px(14.0))
                     .color(TEXT)
                     .strong(),
             );
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 if ui
-                    .small_btn_ui("+ сабагент")
-                    .on_hover_text("Создать сабагента выбранного главного проекта")
+                    .small_btn_ui("+")
+                    .on_hover_text("Создать сабагента проекта")
                     .clicked()
                 {
                     create = true;
                 }
+                if selected_id != main_id {
+                    if let Some(index) = main_index {
+                        if ui.small_btn_ui("← к проекту").clicked() {
+                            switch = Some(index);
+                        }
+                    }
+                }
             });
         });
-        if selected_id != main_id {
-            if let Some(index) = self.cells.iter().position(|c| c.id == main_id && c.is_main()) {
-                if ui.small_btn_ui("← к проекту").clicked() {
-                    switch = Some(index);
-                }
-            }
-        }
         if subagents.is_empty() {
             ui.label(
-                RichText::new("Сабагентов пока нет — создайте кнопкой «+ сабагент».")
+                RichText::new("Сабагентов нет — «+» создаёт сабагента проекта.")
                     .color(DIM)
-                    .size(herness_ui::typography::px(13.0)),
+                    .size(herness_ui::typography::px(12.0)),
             );
         } else {
             for (index, cell_id, name, status, task, running) in subagents {
-                ui.horizontal_wrapped(|ui| {
-                    ui.label(
-                        RichText::new(format!("● {name}"))
-                            .color(if cell_id == selected_id { TEXT } else { DIM })
-                            .size(herness_ui::typography::px(13.0)),
-                    );
+                let row_top = ui.next_widget_position();
+                let row_rect = egui::Rect::from_min_size(
+                    row_top,
+                    egui::vec2(ui.available_width(), 24.0),
+                );
+                let hovered = ui
+                    .ctx()
+                    .input(|i| i.pointer.hover_pos())
+                    .map(|p| row_rect.contains(p))
+                    .unwrap_or(false);
+                ui.horizontal(|ui| {
+                    let resp = ui
+                        .add(
+                            Label::new(
+                                RichText::new(format!("● {name}"))
+                                    .color(if cell_id == selected_id { TEXT } else { theme::TEXT3 })
+                                    .size(herness_ui::typography::px(13.0)),
+                            )
+                            .sense(egui::Sense::click()),
+                        )
+                        .on_hover_text("Открыть сабагента");
+                    if resp.clicked() {
+                        switch = Some(index);
+                    }
                     ui.label(
                         RichText::new(status.label())
                             .color(status_color(status))
-                            .size(herness_ui::typography::px(13.0)),
+                            .size(herness_ui::typography::px(12.0)),
                     );
-                });
-                ui.label(
-                    RichText::new(format!("задача: {task}"))
-                        .color(DIM)
-                        .size(herness_ui::typography::px(13.0)),
-                );
-                ui.horizontal(|ui| {
-                    if ui.small_btn_ui("Открыть").clicked() {
-                        switch = Some(index);
-                    }
-                    let a = ui
-                        .add_enabled(!running, egui::Button::new("Архивировать"))
-                        .on_hover_text(if running {
-                            "Сабагент выполняется — дождитесь завершения прогона"
-                        } else {
-                            "Архивировать и удалить локального сабагента (история сохранится в архиве)"
+                    if hovered {
+                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                            let del = ui
+                                .add_enabled(
+                                    !running,
+                                    egui::Button::new(
+                                        RichText::new("×")
+                                            .size(herness_ui::typography::px(13.0)),
+                                    )
+                                    .frame(false),
+                                )
+                                .on_hover_text(if running {
+                                    "Выполняется — дождитесь завершения"
+                                } else {
+                                    "Архивировать сабагента (история сохранится)"
+                                });
+                            if del.clicked() {
+                                archive = Some(cell_id.clone());
+                            }
+                            if ui
+                                .add(
+                                    egui::Button::new(
+                                        RichText::new("→")
+                                            .size(herness_ui::typography::px(13.0)),
+                                    )
+                                    .frame(false),
+                                )
+                                .on_hover_text("Открыть")
+                                .clicked()
+                            {
+                                switch = Some(index);
+                            }
                         });
-                    if a.clicked() {
-                        archive = Some(cell_id.clone());
                     }
                 });
+                if task != "—" {
+                    ui.label(
+                        RichText::new(task)
+                            .color(DIM)
+                            .size(herness_ui::typography::px(12.0)),
+                    );
+                }
                 ui.add_space(4.0);
             }
         }
@@ -2378,7 +2556,12 @@ impl HerenessApp {
             ui.add_space(3.0);
         }
         ui.horizontal(|ui| {
-            ui.label(RichText::new("Задачи проекта").size(herness_ui::typography::px(16.0)).color(TEXT).strong());
+            ui.label(
+                RichText::new(format!("Задачи · {}", tasks.len()))
+                    .size(herness_ui::typography::px(15.0))
+                    .color(TEXT)
+                    .strong(),
+            );
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 if ui
                     .small_btn_ui("+")
@@ -2391,11 +2574,6 @@ impl HerenessApp {
         });
         ui.label(
             RichText::new(format!("в работе {in_progress} · ждут {pending} · готово {completed}"))
-                .color(DIM)
-                .size(herness_ui::typography::px(13.0)),
-        );
-        ui.label(
-            RichText::new(format!("Проект: {project_name}"))
                 .color(DIM)
                 .size(herness_ui::typography::px(13.0)),
         );
@@ -2462,44 +2640,21 @@ impl HerenessApp {
                 });
             ui.add_space(4.0);
         }
-        if nav_selectable(
-            ui,
-            self.board_auto,
-            RichText::new(if self.board_auto {
-                "Авто-разбор очереди: вкл"
-            } else {
-                "Авто-разбор очереди: выкл"
-            })
-            .size(herness_ui::typography::px(14.0)),
-        )
-        .on_hover_text(
+        ui.horizontal(|ui| {
+            let auto_resp = ui.checkbox(
+                &mut self.board_auto,
+                RichText::new("Авто-разбор").size(herness_ui::typography::px(13.0)),
+            );
+            auto_resp.on_hover_text(
                 "Свободная ячейка этого проекта (главная или её сабагент) берёт следующую ожидающую задачу \
                  проекта (высокий приоритет раньше, затем FIFO) и запускает её в комнате. \
-                 Другие проекты не затрагиваются; пока комната не готова (S13/нет моста) — не берёт.",
-            )
-            .clicked()
-        {
-            self.board_auto = !self.board_auto;
-        }
-        ui.horizontal(|ui| {
-            if ui
-                .small_btn_ui("Свернуть всё")
-                .on_hover_text("Свернуть все группы (выполненные видны счётчиком)")
-                .clicked()
-            {
-                self.board_show_progress = false;
-                self.board_show_pending = false;
-                self.board_show_completed = false;
-            }
-            if ui
-                .small_btn_ui("Развернуть всё")
-                .on_hover_text("Развернуть все группы")
-                .clicked()
-            {
-                self.board_show_progress = true;
-                self.board_show_pending = true;
-                self.board_show_completed = true;
-            }
+                 Другие проекты не затрагиваются; пока комната не готова — не берёт.",
+            );
+            ui.label(
+                RichText::new(if self.board_auto { "вкл" } else { "выкл" })
+                    .color(if self.board_auto { OK } else { DIM })
+                    .size(herness_ui::typography::px(12.0)),
+            );
         });
         ui.add_space(3.0);
         ui.separator();
@@ -3869,7 +4024,7 @@ impl eframe::App for HerenessApp {
             });
         zone_hline(ui, header_panel.response.rect, header_panel.response.rect.bottom() - 0.5, theme::BORDER_STRONG);
 
-        // вкладки ячеек
+        // T-135: компактные вкладки только главных проектов; overflow — горизонтальный скролл.
         let current_main_id = self.current_main_id();
         let cells_snapshot: Vec<(usize, String, String, CellStatus)> = self
             .cells
@@ -3880,88 +4035,119 @@ impl eframe::App for HerenessApp {
             .collect();
         let mut switch_to: Option<usize> = None;
         let mut create_cell = false;
+        let mut close_project: Option<String> = None;
         let tabs_panel = egui::Panel::top("tabs")
-            .frame(
-                Frame::new()
-                    .fill(theme::S2)
-                    .inner_margin(Margin::symmetric(12, 6)),
-            )
+            .frame(Frame::new().fill(theme::S2).inner_margin(Margin::symmetric(12, 5)))
             .show(ui, |ui| {
-                let show_stats = ui.available_width() >= 1150.0;
+                ui.spacing_mut().interact_size.y = 30.0;
+                let show_stats =
+                    ui.available_width() >= 1150.0 && cells_snapshot.len() <= 6;
                 ui.horizontal(|ui| {
-                    // D-94: вкладки ячеек — единый сегмент с pill/underline активной.
-                    Frame::new()
-                        .fill(PANEL_HI)
-                        .stroke(Stroke::new(1.0, theme::BORDER_SUBTLE))
-                        .corner_radius(CornerRadius::same(8))
-                        .inner_margin(Margin::symmetric(4, 2))
+                    let tabs_avail = (ui.available_width() - 52.0).max(160.0);
+                    ScrollArea::horizontal()
+                        .id_salt("project-tabs-scroll")
+                        .max_width(tabs_avail)
+                        .max_height(36.0)
+                        .auto_shrink([true, false])
                         .show(ui, |ui| {
                             ui.horizontal(|ui| {
+                                ui.spacing_mut().item_spacing.x = 4.0;
                                 for (index, cell_id, name, status) in cells_snapshot.iter() {
                                     let selected = *cell_id == current_main_id;
-                                    let color = status_color(*status);
-                                    let label = RichText::new(format!("● {name}"))
-                                        .color(if selected { TEXT } else { color })
-                                        .size(herness_ui::typography::px(13.5));
-                                    let resp = nav_selectable(ui, selected, label)
+                                    let short = truncate_tab_name(name, 12);
+                                    let label = RichText::new(format!("● {short}"))
+                                        .color(if selected { TEXT } else { status_color(*status) })
+                                        .size(herness_ui::typography::px(13.0));
+                                    let resp = ui
+                                        .scope(|ui| {
+                                            ui.spacing_mut().interact_size.y = 30.0;
+                                            nav_selectable(ui, selected, label)
+                                        })
+                                        .inner
                                         .on_hover_text(format!("{name} — {}", status.label()));
                                     if resp.clicked() {
                                         switch_to = Some(*index);
                                     }
+                                    if *cell_id != cells::MAIN_CELL_ID
+                                        && self
+                                            .cells
+                                            .get(*index)
+                                            .map(|c| c.is_main())
+                                            .unwrap_or(false)
+                                    {
+                                        let running = self
+                                            .cells
+                                            .get(*index)
+                                            .map(|c| c.status() == CellStatus::Running)
+                                            .unwrap_or(false);
+                                        let close = ui
+                                            .add_enabled(
+                                                !running,
+                                                egui::Button::new(
+                                                    RichText::new("×")
+                                                        .size(herness_ui::typography::px(13.0)),
+                                                )
+                                                .frame(false),
+                                            )
+                                            .on_hover_text(if running {
+                                                "Идёт прогон — проект можно закрыть после завершения"
+                                            } else {
+                                                "Закрыть проект (архивировать главную, сабагентов, сессии и задачи)"
+                                            });
+                                        if close.clicked() {
+                                            close_project = Some(cell_id.clone());
+                                        }
+                                    }
                                 }
                             });
                         });
-                    ui.add_space(8.0);
-                    let mut create = false;
+                    ui.add_space(4.0);
                     if ui
-                        .button("+ новая главная")
-                        .on_hover_text(
-                            "Новая главная ячейка-проект: свои сессии, сабагенты и задачи. \
-                             Сверху вкладки только главных; сабагенты — в панели «Сабагенты».",
+                        .add(
+                            egui::Button::new(
+                                RichText::new("+").size(herness_ui::typography::px(16.0)),
+                            )
+                            .min_size(egui::vec2(28.0, 30.0)),
                         )
+                        .on_hover_text("Новая главная (проект)")
                         .clicked()
                     {
-                        create = true;
-                    }
-                    // статистика активной сессии + Continuous (D-85: датчики — в композере;
-                    // D-77: скрыто на узком окне)
-                    if show_stats {
-                    let (runs, secs, pass, fail, other, tok) = self
-                        .cells
-                        .get(self.selected)
-                        .map(|c| c.stats())
-                        .unwrap_or((0, 0.0, 0, 0, 0, 0));
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        let cont = &self.store.state.continuous;
-                        let cont_prefix = if cont.enabled {
-                            let has_work = self.running_cell.is_some()
-                                || self.board.next_pending_for(&self.current_main_id()).is_some()
-                                || self.store.state.schedules.iter().any(|s| {
-                                    s.enabled && s.next_run_at <= schedule::now_secs()
-                                });
-                            format!(
-                                "Continuous: вкл · {}/{} · ош. {} · {} · ",
-                                cont.rounds,
-                                cont.max_rounds,
-                                cont.failures,
-                                if has_work { "работает/ждёт" } else { "спит" }
-                            )
-                        } else {
-                            String::new()
-                        };
-                        ui.label(
-                            RichText::new(format!(
-                                "{cont_prefix}сессия: {runs} прогон(ов) · {secs:.0} с · проверено {pass} · не получилось {fail} · прочие {other} · ≈{tok} ток."
-                            ))
-                            .color(if cont.enabled { DIM } else { DIM })
-                            .size(herness_ui::typography::px(13.0)),
-                        );
-                        // D-94: метрики справа отделены вертикальной структурной линией.
-                        ui.separator();
-                    });
-                    }
-                    if create {
                         create_cell = true;
+                    }
+                    // статистика активной сессии + Continuous (D-77: скрыто на узком окне/многих вкладках)
+                    if show_stats {
+                        let (runs, secs, pass, fail, other, tok) = self
+                            .cells
+                            .get(self.selected)
+                            .map(|c| c.stats())
+                            .unwrap_or((0, 0.0, 0, 0, 0, 0));
+                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                            let cont = &self.store.state.continuous;
+                            let cont_prefix = if cont.enabled {
+                                let has_work = self.running_cell.is_some()
+                                    || self.board.next_pending_for(&self.current_main_id()).is_some()
+                                    || self.store.state.schedules.iter().any(|s| {
+                                        s.enabled && s.next_run_at <= schedule::now_secs()
+                                    });
+                                format!(
+                                    "Continuous: вкл · {}/{} · ош. {} · {} · ",
+                                    cont.rounds,
+                                    cont.max_rounds,
+                                    cont.failures,
+                                    if has_work { "работает/ждёт" } else { "спит" }
+                                )
+                            } else {
+                                String::new()
+                            };
+                            ui.label(
+                                RichText::new(format!(
+                                    "{cont_prefix}сессия: {runs} прогон(ов) · {secs:.0} с · проверено {pass} · не получилось {fail} · прочие {other} · ≈{tok} ток."
+                                ))
+                                .color(DIM)
+                                .size(herness_ui::typography::px(13.0)),
+                            );
+                            ui.separator();
+                        });
                     }
                 });
             });
@@ -3971,6 +4157,9 @@ impl eframe::App for HerenessApp {
         }
         if create_cell {
             self.create_main_cell();
+        }
+        if let Some(id) = close_project {
+            self.project_archive_confirm = Some(id);
         }
 
         // композер
@@ -4050,21 +4239,25 @@ impl eframe::App for HerenessApp {
                 // VF-6/D-77: футер-подсказка доски — отдельная нижняя панель, высота по
                 // фактическому тексту (не 64 px); на 960×600 и 1600×900 виден целиком,
                 // прокручивается только содержимое выше.
-                if self.sidebar_tab == SidebarTab::Tasks {
+                let tall_enough = ui
+                    .ctx()
+                    .input(|i| i.viewport().inner_rect.map(|r| r.height()).unwrap_or(900.0))
+                    >= 680.0;
+                if self.sidebar_tab == SidebarTab::Tasks && tall_enough {
                     egui::Panel::bottom("sidebar-board-footer")
                         .resizable(false)
                         .frame(
                             Frame::new()
                                 .fill(PANEL)
-                                .inner_margin(Margin::symmetric(0, 6)),
+                                .inner_margin(Margin::symmetric(0, 4)),
                         )
                         .show_inside(ui, |ui| {
                             ui.separator();
-                            ui.add_space(4.0);
+                            ui.add_space(2.0);
                             ui.label(
-                            RichText::new("Доска проекта: задачи выбранного главного и его сабагентов. Взять задачу может только одна ячейка (claim); ответ прогона → «Выполнено» с вердиктом.")
+                            RichText::new("Доска проекта: claim одной ячейкой; ответ → «Выполнено».")
                                     .color(DIM)
-                                    .size(herness_ui::typography::px(13.0)),
+                                    .size(herness_ui::typography::px(12.0)),
                             );
                         });
                 }
@@ -4103,7 +4296,21 @@ impl eframe::App for HerenessApp {
                             });
                         ui.add_space(6.0);
                         ui.separator();
-                        ui.add_space(4.0);
+                        ui.add_space(8.0);
+                        let project_main = self.current_main_id();
+                        let project_title = self
+                            .cells
+                            .iter()
+                            .find(|c| c.id == project_main)
+                            .map(|c| c.name.clone())
+                            .unwrap_or_else(|| project_main.clone());
+                        ui.label(
+                            RichText::new(format!("Проект · {project_title}"))
+                                .size(herness_ui::typography::px(15.0))
+                                .color(TEXT)
+                                .strong(),
+                        );
+                        ui.add_space(8.0);
                         let (sub_switch, sub_create, sub_archive) = self.subagents_panel_ui(ui);
                         if sub_switch.is_some() {
                             sidebar_switch = sub_switch;
@@ -4290,6 +4497,7 @@ impl eframe::App for HerenessApp {
                     });
             });
         self.cell_archive_confirm_ui(&ctx);
+        self.project_archive_confirm_ui(&ctx);
     }
 }
 
@@ -4773,7 +4981,8 @@ impl HerenessApp {
         // перенесены к композеру (чип) и в «Модель и усилие». D-77: «(проверено HH:MM)» скрыто на узком.
         let wide = ui.available_width() >= 1080.0;
         ui.horizontal(|ui| {
-            ui.label(RichText::new("herness — комната").size(herness_ui::typography::px(20.0)).strong().color(TEXT));
+            let title = if ui.available_width() >= 1040.0 { "herness — комната" } else { "herness" };
+            ui.label(RichText::new(title).size(herness_ui::typography::px(20.0)).strong().color(TEXT));
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 let room_hhmm = self
                     .room_checked_at
@@ -5656,86 +5865,17 @@ fn render_chat_feed(
     }
 
     if cell.is_main() {
-        let children: Vec<(usize, &Cell)> = cells
+        let child_count = cells
             .iter()
-            .enumerate()
-            .filter(|(_, c)| {
-                c.role == "subagent" && c.parent.as_deref() == Some(cell.id.as_str())
-            })
-            .collect();
-        ui.add_space(4.0);
-        ui.label(RichText::new("Дочерние ячейки").size(herness_ui::typography::px(16.0)).color(DIM).strong());
-        ui.add_space(4.0);
-        if children.is_empty() {
-            ui.add(Label::new(
-                RichText::new(
-                    "Сабагентов пока нет — кнопка «+ сабагент» в панели «Сабагенты» создаёт сабагента этого проекта.",
-                )
-                .color(DIM)
-                .size(herness_ui::typography::px(13.0)),
-            ).wrap());
-        } else {
-            for (index, child) in children {
-                let card_w = (max_w * 0.78).clamp(320.0, 560.0);
-                Frame::new()
-                    .fill(PANEL)
-                    .stroke(Stroke::new(1.0, LINE))
-                    .corner_radius(CornerRadius::same(10))
-                    .inner_margin(Margin::symmetric(12, 9))
-                    .show(ui, |ui| {
-                        ui.set_width(card_w);
-                        ui.horizontal(|ui| {
-                            ui.label(
-                                RichText::new(format!("● {}", child.name))
-                                    .color(status_color(child.status()))
-                                    .strong()
-                                    .size(herness_ui::typography::px(13.5)),
-                            );
-                            ui.label(
-                                RichText::new(format!(
-                                    "{} · {} сообщений",
-                                    child.status().label(),
-                                    child.rows.len()
-                                ))
-                                .color(DIM)
-                                .size(herness_ui::typography::px(13.0)),
-                            );
-                            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                                let running = child.status() == CellStatus::Running;
-                                let del = ui
-                                    .add_enabled(
-                                        !running,
-                                        egui::Button::new(
-                                            RichText::new("×")
-                                                .size(herness_ui::typography::px(15.0)),
-                                        ),
-                                    )
-                                    .on_hover_text(if running {
-                                        "Ячейка выполняется — дождитесь завершения прогона"
-                                    } else {
-                                        "Архивировать и удалить ячейку (история сохранится в архиве)"
-                                    });
-                                if del.clicked() {
-                                    delete_request = Some(child.id.clone());
-                                }
-                                if ui.button("Открыть чат →").clicked() {
-                                    switch_request = Some(index);
-                                }
-                            });
-                        });
-                        if let Some(last) = child.last_row() {
-                            ui.label(
-                                RichText::new(format!(
-                                    "последняя задача: {}",
-                                    cells::truncate_title(last.display.as_deref().unwrap_or(&last.task), 80)
-                                ))
-                                .color(DIM)
-                                .size(herness_ui::typography::px(13.0)),
-                            );
-                        }
-                    });
-                ui.add_space(5.0);
-            }
+            .filter(|c| c.role == "subagent" && c.parent.as_deref() == Some(cell.id.as_str()))
+            .count();
+        if child_count > 0 {
+            ui.label(
+                RichText::new(format!("Сабагенты проекта ({child_count}) — в левой панели."))
+                    .color(DIM)
+                    .size(herness_ui::typography::px(13.0)),
+            );
+            ui.add_space(8.0);
         }
     }
     if let Some(live) = live {
@@ -6003,6 +6143,15 @@ fn verdict_color(verdict: &str) -> Color32 {
 }
 
 /// Компактная, но полноценная цель ≥32×32 (task-16): заменяет egui `small_button` (его высота <32).
+fn truncate_tab_name(name: &str, max: usize) -> String {
+    if name.chars().count() > max {
+        let cut: String = name.chars().take(max.saturating_sub(1)).collect();
+        format!("{cut}…")
+    } else {
+        name.to_string()
+    }
+}
+
 fn small_btn(ui: &mut egui::Ui, text: impl Into<egui::WidgetText>) -> egui::Response {
     ui.add(
         egui::Button::new(text).min_size(egui::vec2(theme::TARGET_MIN, theme::TARGET_MIN)),

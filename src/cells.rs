@@ -1265,12 +1265,261 @@ impl Store {
             sessions: sessions.len(),
         }))
     }
+
+    /// T-135: закрыть не-основной проект: архивировать главную + её сабагентов,
+    /// сессии/чаты (manifest + index), затем удалить их из state. main защищён;
+    /// чужие проекты не затрагиваются; активной становится main.
+    pub fn archive_project(
+        &mut self,
+        project_id: &str,
+        reason: &str,
+        running: bool,
+    ) -> Result<Option<ProjectArchiveInfo>, String> {
+        let project = self
+            .state
+            .cells
+            .iter()
+            .find(|c| c.id == project_id)
+            .cloned();
+        let Some(project) = project else {
+            return Ok(None);
+        };
+        if project_id == MAIN_CELL_ID || !project.is_main() || project.role != "main" {
+            return Err("основной проект main не закрывается (только не-основной проект)".to_string());
+        }
+        if project_id.is_empty()
+            || project_id.contains('/')
+            || project_id.contains('\\')
+            || project_id.contains("..")
+        {
+            return Err("некорректный id проекта".to_string());
+        }
+        if running {
+            return Err("в проекте идёт прогон — дождитесь завершения".to_string());
+        }
+        let project_cells: Vec<CellMeta> = self
+            .state
+            .cells
+            .iter()
+            .filter(|c| {
+                c.id == project_id
+                    || (c.role == "subagent" && c.parent.as_deref() == Some(project_id))
+            })
+            .cloned()
+            .collect();
+        let cell_ids: Vec<String> = project_cells.iter().map(|c| c.id.clone()).collect();
+        let subagents = project_cells
+            .iter()
+            .filter(|c| c.role == "subagent")
+            .count();
+        let sessions: Vec<SessionMeta> = self
+            .state
+            .sessions
+            .iter()
+            .filter(|s| cell_ids.iter().any(|id| id == &s.cell_id))
+            .cloned()
+            .collect();
+        let mut active_sessions: BTreeMap<String, String> = BTreeMap::new();
+        for id in &cell_ids {
+            if let Some(sid) = self.state.active_sessions.get(id) {
+                active_sessions.insert(id.clone(), sid.clone());
+            }
+        }
+        let data_dir = self
+            .path
+            .parent()
+            .ok_or_else(|| "не найден каталог data".to_string())?
+            .to_path_buf();
+        let mut sources: BTreeMap<String, PathBuf> = BTreeMap::new();
+        let mut missing: Vec<String> = Vec::new();
+        for session in &sessions {
+            if session.file == ROOT_HISTORY_MARKER {
+                return Err("проект ссылается на root-историю — архивирование отменено".to_string());
+            }
+            if session.file.is_empty() {
+                continue;
+            }
+            let rel = session.file.replace('\\', "/");
+            if rel.starts_with('/') || rel.split('/').any(|p| p == "..") {
+                return Err("некорректный путь сессии — архивирование отменено".to_string());
+            }
+            collect_archive_file(&data_dir, &rel, &mut sources, &mut missing);
+        }
+        for id in &cell_ids {
+            let default_rel = format!("chats/{id}.jsonl");
+            collect_archive_file(&data_dir, &default_rel, &mut sources, &mut missing);
+            collect_archive_dir(
+                &data_dir,
+                &data_dir.join("sessions").join(id),
+                &format!("sessions/{id}"),
+                &mut sources,
+            );
+        }
+
+        let now = chrono::Utc::now();
+        let stamp = now.format("%Y%m%dT%H%M%SZ").to_string();
+        let mut archive_dir = data_dir
+            .join("archive")
+            .join("projects")
+            .join(project_id)
+            .join(&stamp);
+        if archive_dir.exists() {
+            archive_dir = data_dir
+                .join("archive")
+                .join("projects")
+                .join(project_id)
+                .join(format!("{stamp}-{}", crate::room::rand_hex(4)));
+        }
+        let archive_files = archive_dir.join("files");
+        if let Err(err) = fs::create_dir_all(&archive_files) {
+            return Err(format!("не создать архив проекта: {err}"));
+        }
+        let cleanup_archive = |dir: &Path| {
+            let _ = fs::remove_dir_all(dir);
+        };
+        let mut file_rows = Vec::new();
+        let mut total_bytes: u64 = 0;
+        for (rel, src) in &sources {
+            let dst = archive_files.join(rel);
+            if let Some(parent) = dst.parent() {
+                if let Err(err) = fs::create_dir_all(parent) {
+                    cleanup_archive(&archive_dir);
+                    return Err(format!("не создать каталог архива проекта: {err}"));
+                }
+            }
+            let bytes = match fs::copy(src, &dst) {
+                Ok(n) => n,
+                Err(err) => {
+                    cleanup_archive(&archive_dir);
+                    return Err(format!("не скопировать {}: {err}", src.display()));
+                }
+            };
+            let src_len = fs::metadata(src).map(|m| m.len()).unwrap_or(0);
+            let dst_len = fs::metadata(&dst).map(|m| m.len()).unwrap_or(0);
+            if dst_len != src_len || bytes != src_len {
+                cleanup_archive(&archive_dir);
+                return Err(format!("размер копии не совпал: {}", src.display()));
+            }
+            total_bytes += bytes;
+            file_rows.push(serde_json::json!({
+                "source": rel,
+                "archive": format!("files/{rel}"),
+                "bytes": bytes,
+            }));
+        }
+        let archived_at = now.to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
+        let manifest = serde_json::json!({
+            "schema": "herness.project-archive.v1",
+            "project": project,
+            "cells": project_cells,
+            "sessions": sessions,
+            "active_sessions": active_sessions,
+            "files": file_rows,
+            "missing_files": missing,
+            "bytes": total_bytes,
+            "archived_at": archived_at,
+            "reason": reason,
+            "owner": "herness-ui",
+        });
+        let manifest_path = archive_dir.join("manifest.json");
+        if let Err(err) = fs::write(
+            &manifest_path,
+            serde_json::to_string_pretty(&manifest).unwrap_or_default() + "\n",
+        ) {
+            cleanup_archive(&archive_dir);
+            return Err(format!("не записать manifest проекта: {err}"));
+        }
+        let index_dir = data_dir.join("archive").join("projects");
+        if let Err(err) = fs::create_dir_all(&index_dir) {
+            cleanup_archive(&archive_dir);
+            return Err(format!("не создать индекс архива проектов: {err}"));
+        }
+        let index_line = serde_json::json!({
+            "schema": "herness.project-archive.v1",
+            "project_id": project_id,
+            "name": project.name,
+            "archived_at": archived_at,
+            "path": format!("archive/projects/{project_id}/{}", archive_dir.file_name().and_then(|n| n.to_str()).unwrap_or("")),
+            "cells": cell_ids.len(),
+            "subagents": subagents,
+            "sessions": sessions.len(),
+            "files": file_rows.len(),
+            "bytes": total_bytes,
+            "reason": reason,
+        });
+        if let Err(err) = fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(index_dir.join("index.jsonl"))
+            .and_then(|mut f| writeln!(f, "{}", serde_json::to_string(&index_line).unwrap_or_default()))
+        {
+            cleanup_archive(&archive_dir);
+            return Err(format!("не записать index.jsonl проектов: {err}"));
+        }
+
+        // State меняем только после успешного архива; при ошибке save — откат.
+        let old_state = self.state.clone();
+        let mut next = old_state.clone();
+        next.cells.retain(|c| !cell_ids.iter().any(|id| id == &c.id));
+        next.sessions
+            .retain(|s| !cell_ids.iter().any(|id| id == &s.cell_id));
+        for id in &cell_ids {
+            next.active_sessions.remove(id);
+        }
+        next.active_cell = MAIN_CELL_ID.to_string();
+        self.state = next;
+        if let Err(err) = self.save() {
+            self.state = old_state;
+            cleanup_archive(&archive_dir);
+            return Err(format!("не сохранить state: {err}"));
+        }
+
+        // Только теперь удаляем локальные исходники (не root/intake и не чужие проекты).
+        for rel in sources.keys() {
+            let _ = fs::remove_file(data_dir.join(rel));
+        }
+        for id in &cell_ids {
+            let sessions_dir = data_dir.join("sessions").join(id);
+            if sessions_dir.exists() {
+                let _ = fs::remove_dir_all(&sessions_dir);
+            }
+        }
+        crate::log_line(&format!(
+            "cells: архивирован и удалён проект {} (ячеек {}, сабагентов {}, файлов {}, байт {}, сессий {}) → {}",
+            project_id,
+            cell_ids.len(),
+            subagents,
+            file_rows.len(),
+            total_bytes,
+            sessions.len(),
+            archive_dir.display()
+        ));
+        Ok(Some(ProjectArchiveInfo {
+            path: archive_dir,
+            cells: cell_ids.len(),
+            subagents,
+            files: file_rows.len(),
+            bytes: total_bytes,
+            sessions: sessions.len(),
+        }))
+    }
 }
 
 /// D-103: результат архивирования ячейки (для UI/логов).
 #[derive(Clone, Debug)]
 pub struct CellArchiveInfo {
     pub path: PathBuf,
+    pub files: usize,
+    pub bytes: u64,
+    pub sessions: usize,
+}
+
+/// T-135: результат архивирования проекта (закрытие не-основной главной).
+#[derive(Clone, Debug)]
+pub struct ProjectArchiveInfo {
+    pub path: PathBuf,
+    pub cells: usize,
+    pub subagents: usize,
     pub files: usize,
     pub bytes: u64,
     pub sessions: usize,
@@ -2041,6 +2290,48 @@ mod tests {
         assert_eq!(migrated.parent.as_deref(), Some(MAIN_CELL_ID));
         let _ = Store::load(&data, &root);
         assert_ne!(fs::read(&state_path).unwrap(), before, "обычный load сохраняет миграцию");
+        let _ = fs::remove_dir_all(&data);
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn archive_project_archives_main_and_subagents_without_touching_foreign() {
+        let data = temp_dir("project-archive");
+        let root = temp_dir("project-archive-root");
+        let mut store = Store::load(&data, &root);
+        let project = store.create_main_cell().unwrap();
+        let sub = store.create_subagent_for(&project.id).unwrap();
+        let foreign = store.create_main_cell().unwrap();
+        let foreign_sub = store.create_subagent_for(&foreign.id).unwrap();
+        fs::create_dir_all(data.join("chats")).unwrap();
+        fs::write(data.join("chats").join(format!("{}.jsonl", project.id)), "{\"task\":\"p\"}\n").unwrap();
+        fs::write(data.join("chats").join(format!("{}.jsonl", sub.id)), "{\"task\":\"s\"}\n").unwrap();
+        fs::write(data.join("chats").join(format!("{}.jsonl", foreign.id)), "{\"task\":\"f\"}\n").unwrap();
+        assert!(store.archive_project("main", "user", false).is_err(), "main защищён");
+        assert!(store.archive_project(&project.id, "user", true).is_err(), "running-guard");
+        let info = store.archive_project(&project.id, "user", false).unwrap().unwrap();
+        assert_eq!(info.cells, 2, "главная проекта + сабагент");
+        assert_eq!(info.subagents, 1);
+        assert!(info.path.join("manifest.json").is_file());
+        assert!(data.join("archive/projects/index.jsonl").is_file());
+        let manifest: serde_json::Value =
+            serde_json::from_str(&fs::read_to_string(info.path.join("manifest.json")).unwrap()).unwrap();
+        assert_eq!(manifest["schema"], "herness.project-archive.v1");
+        assert_eq!(manifest["cells"].as_array().unwrap().len(), 2);
+        assert!(!store.state.cells.iter().any(|c| c.id == project.id || c.id == sub.id));
+        assert!(store.state.cells.iter().any(|c| c.id == MAIN_CELL_ID));
+        assert!(store.state.cells.iter().any(|c| c.id == foreign.id), "чужой проект цел");
+        assert!(store
+            .state
+            .cells
+            .iter()
+            .any(|c| c.id == foreign_sub.id && c.parent.as_deref() == Some(foreign.id.as_str())));
+        assert!(!store.state.sessions.iter().any(|s| s.cell_id == project.id || s.cell_id == sub.id));
+        assert!(store.state.sessions.iter().any(|s| s.cell_id == foreign.id));
+        assert_eq!(store.state.active_cell, MAIN_CELL_ID);
+        assert!(!data.join("chats").join(format!("{}.jsonl", project.id)).exists());
+        assert!(data.join("chats").join(format!("{}.jsonl", foreign.id)).exists());
+        assert!(store.archive_project("missing", "user", false).unwrap().is_none());
         let _ = fs::remove_dir_all(&data);
         let _ = fs::remove_dir_all(&root);
     }
