@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T12:53:00Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T13:00:18Z`.
 
 ## Сводка
-- всего задач: 75
-- open: 0; active: 0; blocked: 53; done: 22
+- всего задач: 76
+- open: 0; active: 0; blocked: 53; done: 23
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -131,6 +131,7 @@
 
 ## Закрытые (последние)
 
+- `T-123` — PASS · 2026-12-16T13:00:18Z — D-83/task-59: owner-auth-gated disable-extension — выключить UI-модуль из enabled-списка, LKG+аудит, манифест не удалять
 - `T-122` — PASS · 2026-12-16T12:53:00Z — D-83/task-59: owner-auth-gated restore-image — откат acc.img на acc.img.lkg с backup, аудитом и снятием readiness-штампа
 - `T-121` — PASS · 2026-12-16T12:44:29Z — D-83/task-59: owner-auth-gated safe-mode --off — выключение safe-mode только с паролем владельца
 - `T-120` — PASS · 2026-12-16T12:37:07Z — D-83/task-59: owner-auth-gated restore-ui-state — восстановление state.json из state.json.lkg с backup и аудитом
@@ -150,7 +151,6 @@
 - `T-106` — PASS · 2026-12-15T23:36:57Z — D-83/task-59 slice: LKG-фолбэк UI state (state.json.lkg) при повреждении state
 - `T-105` — PASS · 2026-12-15T23:17:16Z — D-83/task-59 slice: read-only rescue CLI — status/logs/export-diagnostics/list-lkg; destructive owner-gated stubs
 - `T-104` — PASS · 2026-12-15T23:01:23Z — D-101/D-100: автономный исполнитель task-цикла — next→claim→attempt→stuck/finish; видимость как у Morphogenesis
-- `T-103` — PASS · 2026-12-15T22:45:08Z — D-101: вопросы-очередь, stuck-guard (3 одинаковых провала/нет нового числа), codegen worklist/AGENT_STATE
 
 ## Stuck-guard
 

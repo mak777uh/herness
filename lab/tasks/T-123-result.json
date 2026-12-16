@@ -1,0 +1,31 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "python tests/test_contracts.py (53/53)",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/core/rescue.py",
+      "sha256": "c63b73a25cc4c0b9fb2356c1a4491eded03eb6534ffd6ef759c75548691b85e0"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/bin/rescue.py",
+      "sha256": "ccb73b003ea5a7865636b1b0c2e482dbac067733acad382006162f6129fc61ad"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/docs/RESCUE.md",
+      "sha256": "87fbec5aa081da3f10147bb8f0ca41ad06f8fcc3694d4f7d1f7a0572857964c9"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/tests/test_contracts.py",
+      "sha256": "a707120666aa6a0fceb0bded6ccf6771a67ac340ed39fa26d1a527da0c587e45"
+    }
+  ],
+  "limitations": "T-123: disable-extension выключает id из ui-modules-enabled.json (предыдущий валидный список в .lkg), манифест/история/root не удаляются; owner-auth обязателен; аудит в rescue-audit.jsonl; нет id — no-op. UI применит enabled-файл при перечитывании/перезапуске. rollback/restore-lkg/watchdog и полный task-59 не закрыты."
+}

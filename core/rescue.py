@@ -25,7 +25,8 @@ SAFE_MODE_COMMAND = "safe-mode"
 OWNER_AUTH_COMMAND = "owner-auth"
 RESTORE_UI_COMMAND = "restore-ui-state"
 RESTORE_IMAGE_COMMAND = "restore-image"
-DESTRUCTIVE_COMMANDS = ("rollback", "disable-extension", "restore-lkg")
+DISABLE_EXTENSION_COMMAND = "disable-extension"
+DESTRUCTIVE_COMMANDS = ("rollback", "restore-lkg")
 LOG_FILES = (
     "runs/accept/accept-debug.log",
     "runs/accept/warm.log",
@@ -357,3 +358,48 @@ def restore_image_lkg(root: str | Path, ui_home: str | Path | None, passphrase: 
         "audit": str(audit_path),
         "stamp_removed": not stamp.exists(),
     }
+
+
+def disable_ui_extension(ui_home: str | Path | None, module_id: str, passphrase: str) -> dict:
+    """Owner-gated отключение UI-модуля: убрать id из enabled-списка (LKG+аудит).
+
+    Манифест, история и root не меняются. UI увидит изменение enabled-файла
+    (при открытой панели «Модули» — без рестарта; иначе после перезапуска).
+    """
+    if not ui_home:
+        raise RescueError("disable-extension требует --ui-home <дом UI>")
+    if not isinstance(module_id, str) or not module_id.strip():
+        raise RescueError("disable-extension: нужен --id <module-id>")
+    if not verify_owner_auth(ui_home, passphrase):
+        raise RescueError(
+            "disable-extension: owner-auth неверный или не настроен; enabled-список не изменён",
+            exit_code=2,
+        )
+    base = Path(ui_home) / "data"
+    path = base / "ui-modules-enabled.json"
+    lkg = path.with_suffix(".json.lkg")
+    if not path.is_file():
+        return {"changed": False, "reason": "ui-modules-enabled.json отсутствует", "enabled": []}
+    try:
+        ids = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise RescueError(f"disable-extension: enabled-файл не читается: {error}", exit_code=2) from error
+    if not isinstance(ids, list) or not all(isinstance(item, str) for item in ids):
+        raise RescueError("disable-extension: enabled-файл не список строк", exit_code=2)
+    if module_id not in ids:
+        return {"changed": False, "reason": "id не включён", "enabled": ids}
+    shutil.copy2(path, lkg)
+    remaining = [item for item in ids if item != module_id]
+    tmp = path.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(remaining, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    os.replace(tmp, path)
+    audit = {
+        "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "action": "disable-extension",
+        "module_id": module_id,
+        "result": "ok",
+    }
+    audit_path = base / "rescue-audit.jsonl"
+    with audit_path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(audit, ensure_ascii=False) + "\n")
+    return {"changed": True, "enabled": remaining, "lkg": str(lkg), "audit": str(audit_path)}

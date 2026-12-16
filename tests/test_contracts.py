@@ -21,7 +21,7 @@ from core.task_protocol import (  # noqa: E402
 )
 from core.task_loop import LoopError, LoopPaths, run_loop  # noqa: E402
 from core.rescue import (  # noqa: E402
-    RescueError, rescue_destructive, rescue_export, rescue_last_error,
+    RescueError, disable_ui_extension, rescue_destructive, rescue_export, rescue_last_error,
     rescue_list_lkg, rescue_logs, rescue_safe_mode, rescue_safe_mode_off, rescue_status,
     restore_image_lkg, restore_ui_state,
 )
@@ -632,7 +632,7 @@ def _():
         assert "read_only_root" in payload and "REALSECRET12345" not in payload
         after = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
         assert after == before, "read-only команды не меняют root"
-        for command in ("rollback", "disable-extension", "restore-lkg"):
+        for command in ("rollback", "restore-lkg"):
             try:
                 rescue_destructive(command, root)
                 raise AssertionError(f"{command} должен отказывать")
@@ -787,6 +787,42 @@ def _():
         assert not stamp.exists()
         audit = (ui_home / "data" / "rescue-audit.jsonl").read_text(encoding="utf-8")
         assert '"action": "restore-image"' in audit
+        assert password not in audit
+
+
+@case("T-123: disable-extension — owner-auth, удаление id из enabled, LKG, аудит; манифест не трогается", False)
+def _():
+    with tempfile.TemporaryDirectory() as td:
+        ui_home = Path(td) / "ui-home"
+        data = ui_home / "data"
+        data.mkdir(parents=True)
+        enabled = data / "ui-modules-enabled.json"
+        enabled.write_text('["quick-actions", "other"]\n', encoding="utf-8")
+        manifest = data / "ui-modules" / "quick-actions.json"
+        manifest.parent.mkdir()
+        manifest.write_text('{"keep":true}\n', encoding="utf-8")
+        password = "correct horse battery staple"
+        try:
+            disable_ui_extension(ui_home, "quick-actions", password)
+            raise AssertionError("без owner-auth disable должен отказывать")
+        except RescueError:
+            pass
+        setup_owner_auth(ui_home, password)
+        try:
+            disable_ui_extension(ui_home, "quick-actions", "wrong password")
+            raise AssertionError("неверный пароль должен отказывать")
+        except RescueError:
+            pass
+        assert json.loads(enabled.read_text(encoding="utf-8")) == ["quick-actions", "other"]
+        result = disable_ui_extension(ui_home, "quick-actions", password)
+        assert result["changed"] is True
+        assert json.loads(enabled.read_text(encoding="utf-8")) == ["other"]
+        assert json.loads((data / "ui-modules-enabled.json.lkg").read_text(encoding="utf-8")) == ["quick-actions", "other"]
+        assert manifest.exists(), "манифест не удаляется"
+        noop = disable_ui_extension(ui_home, "missing", password)
+        assert noop["changed"] is False
+        audit = (data / "rescue-audit.jsonl").read_text(encoding="utf-8")
+        assert '"action": "disable-extension"' in audit
         assert password not in audit
 
 

@@ -19,10 +19,11 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from core.rescue import (  # noqa: E402
-    DESTRUCTIVE_COMMANDS, OWNER_AUTH_COMMAND, READ_ONLY_COMMANDS, RESTORE_IMAGE_COMMAND,
-    RESTORE_UI_COMMAND, SAFE_MODE_COMMAND, RescueError, rescue_destructive, rescue_export,
-    rescue_last_error, rescue_list_lkg, rescue_logs, rescue_safe_mode, rescue_safe_mode_off,
-    rescue_status, restore_image_lkg, restore_ui_state,
+    DESTRUCTIVE_COMMANDS, DISABLE_EXTENSION_COMMAND, OWNER_AUTH_COMMAND, READ_ONLY_COMMANDS,
+    RESTORE_IMAGE_COMMAND, RESTORE_UI_COMMAND, SAFE_MODE_COMMAND, RescueError,
+    disable_ui_extension, rescue_destructive, rescue_export, rescue_last_error, rescue_list_lkg,
+    rescue_logs, rescue_safe_mode, rescue_safe_mode_off, rescue_status, restore_image_lkg,
+    restore_ui_state,
 )
 from bin import active_guard  # noqa: E402
 from core.owner_auth import (  # noqa: E402
@@ -32,7 +33,7 @@ from core.owner_auth import (  # noqa: E402
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="herness rescue — read-only diagnostics (task-59 slice)")
-    parser.add_argument("command", choices=READ_ONLY_COMMANDS + (SAFE_MODE_COMMAND, OWNER_AUTH_COMMAND, RESTORE_UI_COMMAND, RESTORE_IMAGE_COMMAND) + DESTRUCTIVE_COMMANDS)
+    parser.add_argument("command", choices=READ_ONLY_COMMANDS + (SAFE_MODE_COMMAND, OWNER_AUTH_COMMAND, RESTORE_UI_COMMAND, RESTORE_IMAGE_COMMAND, DISABLE_EXTENSION_COMMAND) + DESTRUCTIVE_COMMANDS)
     parser.add_argument("--root", default=str(ROOT), help="корень herness (read-only)")
     parser.add_argument("--ui-home", help="дом UI (например %LOCALAPPDATA%\\herness-ui) для проверки state/LKG")
     parser.add_argument("--tail", type=int, default=40)
@@ -50,6 +51,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--force", action="store_true", help="owner-auth: заменить существующий пароль")
     parser.add_argument("--passphrase-env", default="HERNESS_OWNER_PASSPHRASE",
                         help="owner-auth: имя env с паролем (не аргумент командной строки)")
+    parser.add_argument("--id", help="disable-extension: id UI-модуля")
     args = parser.parse_args(argv)
     try:
         if args.command in DESTRUCTIVE_COMMANDS:
@@ -133,6 +135,24 @@ def main(argv: list[str] | None = None) -> int:
                 f"readiness-штамп снят: {result['stamp_removed']}; аудит: {result['audit']}; "
                 "закрытый UI + перезапуск/--check --deep"
             )
+            return 0
+        if args.command == DISABLE_EXTENSION_COMMAND:
+            if not args.ui_home:
+                raise RescueError("disable-extension требует --ui-home <дом UI>")
+            if not args.id:
+                raise RescueError("disable-extension: нужен --id <module-id>")
+            passphrase = os.environ.get(args.passphrase_env)
+            if passphrase is None and sys.stdin.isatty():
+                passphrase = getpass.getpass("Пароль владельца: ")
+            if not passphrase:
+                raise RescueError(
+                    f"disable-extension: задайте env {args.passphrase_env} (пароль не принимается аргументом)"
+                )
+            result = disable_ui_extension(args.ui_home, args.id, passphrase)
+            if result.get("changed"):
+                print(f"UI-модуль {args.id} выключен; enabled: {result['enabled']}; LKG: {result.get('lkg')}")
+            else:
+                print(f"UI-модуль {args.id} не изменён: {result.get('reason')}")
             return 0
         if args.command == "status":
             data = rescue_status(args.root, ui_home=args.ui_home)

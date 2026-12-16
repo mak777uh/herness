@@ -21,8 +21,9 @@ break-glass и rescue-агент ещё не реализованы (task-59). �
 | `owner-auth --setup` / `--verify` / `--status` | PBKDF2-HMAC-SHA256 хеш пароля владельца в `owner-auth.json` (каталог `ui-home`); пароль только через env `HERNESS_OWNER_PASSPHRASE` или getpass; plaintext не хранится |
 | `restore-ui-state` | owner-auth-gated восстановление `state.json` из `state.json.lkg`: текущий state сохраняется в `state.json.pre-restore-*`, пишется `rescue-audit.jsonl`; root/intake/история не меняются |
 | `restore-image` | owner-auth-gated откат образа комнаты на `acc.img.lkg`: текущий образ сохраняется в `acc.img.pre-restore-*`, снимается readiness-штамп, пишется аудит; active-guard блокирует активный прогон/pending; LKG остаётся |
+| `disable-extension --id ID` | owner-auth-gated выключение UI-модуля: id убирается из enabled-списка, предыдущий список в `.lkg`, аудит; манифест/история/root не меняются |
 
-`rollback`, `disable-extension`, `restore-lkg` **намеренно отказывают** (rc=2): без
+`rollback`, `restore-lkg` **намеренно отказывают** (rc=2): без
 owner-контракта/LKG/безопасного отката destructive-действие нельзя изображать
 работающим. Read-only команды редактируют `sk-…`, `Bearer …`,
 `api_key=…`, `token=…`, `secret=…`, `password=…` в выводе и экспорте.
@@ -34,8 +35,8 @@ owner-контракта/LKG/безопасного отката destructive-д�
 
 **Owner-auth** — подтверждение владельца: PBKDF2-хеш в `ui-home` (вне root), пароль
 не хранится и не принимается аргументом; status не показывает hash/salt. Подключён
-к `restore-ui-state`, `restore-image` и `safe-mode --off`. Не аппаратная/биометрическая
-авторизация; `rollback`, `disable-extension`, `restore-lkg` и watchdog пока не закрыты.
+к `restore-ui-state`, `restore-image`, `safe-mode --off` и `disable-extension`. Не
+аппаратная/биометрическая авторизация; `rollback`, `restore-lkg` и watchdog пока не закрыты.
 
 ## Проверка
 
@@ -50,6 +51,7 @@ python bin/rescue.py safe-mode --off --ui-home C:\Users\Admin\AppData\Local\hern
 python bin/rescue.py owner-auth --setup --ui-home C:\Users\Admin\AppData\Local\herness-ui
 python bin/rescue.py restore-ui-state --ui-home C:\Users\Admin\AppData\Local\herness-ui
 python bin/rescue.py restore-image --root C:\111\herness --ui-home C:\Users\Admin\AppData\Local\herness-ui
+python bin/rescue.py disable-extension --id quick-actions --ui-home C:\Users\Admin\AppData\Local\herness-ui
 python bin/rescue.py rollback --root C:\111\herness   # REFUSED, rc=2, root не изменён
 ```
 
@@ -65,7 +67,8 @@ python bin/rescue.py rollback --root C:\111\herness   # REFUSED, rc=2, root не
 - Предыдущий образ (`.lkg`-суффикс), LKG состояния UI и LKG enabled-списка UI-модулей
   сохраняются; `restore-image` откатывает образ комнаты на LKG (owner-auth, backup,
   active-guard, снятие readiness-штампа), `restore-ui-state` — только UI state.
-  `rollback`/`disable-extension`/`restore-lkg` и watchdog пока не реализованы;
+  `rollback`/`restore-lkg` и watchdog пока не реализованы; `disable-extension` выключает
+  UI-модуль, не удаляя манифест;
   LKG-образ — только изображение комнаты, не конфигурация/UI-модули/история.
 - Полный task-59 (safe mode L1/L2, LKG, watchdog, R1–R10, rescue-агент) остаётся
   открытой работой; без него self-modification MVP не включается.
