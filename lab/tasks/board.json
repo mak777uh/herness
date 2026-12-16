@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T15:41:51Z",
+  "updated_at": "2026-12-16T16:03:48Z",
   "tasks": [
     {
       "id": "T-101",
@@ -3662,7 +3662,8 @@
       "blocked_by": [
         "T-137",
         "T-240",
-        "T-235"
+        "T-235",
+        "T-141"
       ]
     },
     {
@@ -3690,7 +3691,10 @@
       "blocked_by": [
         "T-137",
         "T-240",
-        "T-235"
+        "T-235",
+        "T-141",
+        "T-138",
+        "T-140"
       ]
     },
     {
@@ -3718,7 +3722,8 @@
       "blocked_by": [
         "T-137",
         "T-240",
-        "T-235"
+        "T-235",
+        "T-141"
       ]
     },
     {
@@ -3727,13 +3732,13 @@
       "kind": "build",
       "goal": "D-92 M7/M32 API provider / law-aware cells (strategic)",
       "acceptance": "docs/API-PROVIDER-LAW.md; herness.provider.v1 read-only provider: signed manifest/health, cells, law stack read, policy.evaluate dry-run, bridges.check; owner-signed capability (не /auth); reuse parts/nomos (chain/compat/stack) и parts/lexspec (anchor/refusal); no writes/shell/network/self-mod; fail-closed CONFLICT/UNDETERMINED; tests/negative; GAS/GOS coordination proposal; no active root/UI/state; blocked_by T-240/T-235; code only after foundation; no legal-validity claims",
-      "status": "open",
-      "owner": null,
+      "status": "claimed",
+      "owner": "herness-dev",
       "impact": 5,
       "cost": "L",
       "tie": -27,
       "created_at": "2026-12-16T15:33:34Z",
-      "claimed_at": null,
+      "claimed_at": "2026-12-16T16:03:48Z",
       "finished_at": null,
       "prereg": null,
       "verdict": null,
@@ -3799,6 +3804,87 @@
       "blocked_by": [
         "T-141"
       ]
+    },
+    {
+      "id": "T-144",
+      "title": "D-92/M7/M32: VecDHT — подтвердить R2 (cargo test workspace), зафиксировать v1 readiness/остаток; R3/R4 контракт discovery с herness.provider; обновить parts README/пины",
+      "kind": "research",
+      "goal": "D-92 M32 parts/VecDHT discovery integration",
+      "acceptance": "VecDHT: воспроизвести build/tests; зафиксировать в отчёте реальный статус (v1.0.0 workspace, что осталось: tag/binary/two-host/verifiable delivery); обновить parts/README и README-строку по фактам; R3-контракт части (вход/выход/границы/доказательства) и R4-план discovery для herness.provider/GAS; никаких заявлений «v1 released» без тега/бинаря/двух хостов; no code copy/fork; blocked_by T-141; no active root/UI",
+      "status": "open",
+      "owner": null,
+      "impact": 4,
+      "cost": "M",
+      "tie": -24,
+      "created_at": "2026-12-16T15:56:49Z",
+      "claimed_at": null,
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-141"
+      ]
+    },
+    {
+      "id": "T-145",
+      "title": "D-92: README/архитектурный контур — гражданин-ячейка, правовые части, API provider, GAS/GOS/GUS; текущая цель vs глобальная; docs/LAW-AND-CELLS.md",
+      "kind": "decision",
+      "goal": "D-92 documentation / project contour",
+      "acceptance": "README: актуальное описание herness как рабочего инструмента + глобальной цели; parts table (lexspec/nomos/flowguard/VecDHT) с реальными статусами; norms_pipeline/bridge_contract; API provider T-141/T-142/T-143/T-144; GAS/GOS/GUS roles; no legal claims; docs/LAW-AND-CELLS.md; readme_check/readme_numbers; rebuild root после T-235; no active state/history; owner goal current tool",
+      "status": "done",
+      "owner": "lead",
+      "impact": 5,
+      "cost": "S",
+      "tie": -30,
+      "created_at": "2026-12-16T15:56:49Z",
+      "claimed_at": "2026-12-16T15:56:49Z",
+      "finished_at": "2026-12-16T16:03:47Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "command",
+          "ref": "python bin/readme_check.py",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "python bin/readme_numbers.py",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "README.md",
+          "sha256": "b6b76c80f6c0e663d0813b47ad6e1e463af87e3ad75d1008bcf28933c465923b"
+        },
+        {
+          "kind": "file",
+          "ref": "docs/LAW-AND-CELLS.md",
+          "sha256": "e96968630703368431b9f36781d48c3a2d393e80c044e96535073d6789eb53b5"
+        },
+        {
+          "kind": "file",
+          "ref": "parts/README.md",
+          "sha256": "e50f1c4c2952a424981fc922b251672acb057b323efc6a8a9ce0c681bb4f5a5d"
+        },
+        {
+          "kind": "command",
+          "ref": "herness-cli --check --deep (rc=0); build_room --build; lead_cycle OK 8/8; active QEMU PID 22092",
+          "rc": 0
+        }
+      ],
+      "limitations": "T-145: README/LAW-AND-CELLS/parts contour обновлены; VecDHT R2 (cargo test workspace) ещё проверяется/T-144, v1 release tag/binary/two-host не выпущены; parts R1/R2, не R3–R5; T-235 recovery PASS host-level/temp; active root rebuilt; state/history/keys не менялись; GOAL.md lab добавлен дальний горизонт (не в git). T-141/T-142/T-143/T-144 — открыты; API provider ещё не реализован.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
     }
   ]
 }

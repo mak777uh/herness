@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-16T15:41:51Z`; задач: 96; open: 6; active: 0; blocked: 51; done: 39; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-16T16:03:47Z`; задач: 98; open: 7; active: 0; blocked: 51; done: 40; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - `T-141` — D-92/M7/M32: herness.provider.v1 v0 — law-aware API provider для ячеек/мостов; manifest/health/cells/law/policy.evaluate/bridges.check (read-only); reuse nomos/lexspec; координация с GAS/GOS

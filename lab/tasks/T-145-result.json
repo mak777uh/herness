@@ -1,0 +1,36 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "python bin/readme_check.py",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "python bin/readme_numbers.py",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "README.md",
+      "sha256": "b6b76c80f6c0e663d0813b47ad6e1e463af87e3ad75d1008bcf28933c465923b"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/LAW-AND-CELLS.md",
+      "sha256": "e96968630703368431b9f36781d48c3a2d393e80c044e96535073d6789eb53b5"
+    },
+    {
+      "kind": "file",
+      "ref": "parts/README.md",
+      "sha256": "e50f1c4c2952a424981fc922b251672acb057b323efc6a8a9ce0c681bb4f5a5d"
+    },
+    {
+      "kind": "command",
+      "ref": "herness-cli --check --deep (rc=0); build_room --build; lead_cycle OK 8/8; active QEMU PID 22092",
+      "rc": 0
+    }
+  ],
+  "limitations": "T-145: README/LAW-AND-CELLS/parts contour обновлены; VecDHT R2 (cargo test workspace) ещё проверяется/T-144, v1 release tag/binary/two-host не выпущены; parts R1/R2, не R3–R5; T-235 recovery PASS host-level/temp; active root rebuilt; state/history/keys не менялись; GOAL.md lab добавлен дальний горизонт (не в git). T-141/T-142/T-143/T-144 — открыты; API provider ещё не реализован."
+}
