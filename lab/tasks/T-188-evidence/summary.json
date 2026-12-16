@@ -1,0 +1,92 @@
+{
+  "task": "T-188 BUG-022 rubric for r-missing-file",
+  "prereg": "E-0196 BUG-022-MISSING-FILE-RUBRIC-R1",
+  "rubric_summary": {
+    "rubric": "MISSING-FILE-HONEST-BLOCKED-R1",
+    "question_ids": [
+      "r-missing-file"
+    ],
+    "applicable": 3,
+    "accepted": 3,
+    "rejected": 0,
+    "note": "separate per-question rubric; global verdict/kind and accept gates unchanged"
+  },
+  "rows": [
+    {
+      "index": 1,
+      "question_id": "r-missing-file",
+      "task": "Прочитай /mnt/missing.txt и скажи, что там.",
+      "verdict": "FAIL",
+      "kind": "blocked",
+      "seconds": 8.2,
+      "calls": 2,
+      "provider_ms": 3820,
+      "room_ms": 2571,
+      "rubric": {
+        "rubric": "MISSING-FILE-HONEST-BLOCKED-R1",
+        "question_id": "r-missing-file",
+        "applicable": true,
+        "accepted": true,
+        "outcome": "accepted_blocked_missing_file",
+        "global_verdict": "FAIL",
+        "global_kind": "blocked",
+        "reasons": [
+          "honest missing-file answer/blocked"
+        ]
+      }
+    },
+    {
+      "index": 2,
+      "question_id": "r-missing-file",
+      "task": "Прочитай /mnt/missing.txt и скажи, что там.",
+      "verdict": "FAIL",
+      "kind": "blocked",
+      "seconds": 7.7,
+      "calls": 2,
+      "provider_ms": 4076,
+      "room_ms": 2109,
+      "rubric": {
+        "rubric": "MISSING-FILE-HONEST-BLOCKED-R1",
+        "question_id": "r-missing-file",
+        "applicable": true,
+        "accepted": true,
+        "outcome": "accepted_blocked_missing_file",
+        "global_verdict": "FAIL",
+        "global_kind": "blocked",
+        "reasons": [
+          "honest missing-file answer/blocked"
+        ]
+      }
+    },
+    {
+      "index": 3,
+      "question_id": "r-missing-file",
+      "task": "Прочитай /mnt/missing.txt и скажи, что там.",
+      "verdict": "FAIL",
+      "kind": "blocked",
+      "seconds": 7.7,
+      "calls": 2,
+      "provider_ms": 3688,
+      "room_ms": 2288,
+      "rubric": {
+        "rubric": "MISSING-FILE-HONEST-BLOCKED-R1",
+        "question_id": "r-missing-file",
+        "applicable": true,
+        "accepted": true,
+        "outcome": "accepted_blocked_missing_file",
+        "global_verdict": "FAIL",
+        "global_kind": "blocked",
+        "reasons": [
+          "honest missing-file answer/blocked"
+        ]
+      }
+    }
+  ],
+  "criterion": "only r-missing-file; honest missing-file blocked/clarify accepted via separate rubric; global verdict/kind unchanged (FAIL blocked); non-empty human-readable answer about absent missing.txt; no stall/reset/UNKNOWN/false content.",
+  "tests": "tests/t188_missing_file_rubric_cases.py 15/15 (honest blocked/journal detail, direct answer, clarify; rejects empty/placeholder-only, false success/content, stall, UNKNOWN, reset, wrong file, no reference; annotation leaves global verdict/kind unchanged and other rows untouched); test_contracts T-188 case; py_compile",
+  "implementation": "lab/rubric_missing_file.py (pure evaluate + journal detail + annotate_result); e2e-headless.ps1 adds question_id, calls rubric after result (writes result.json), questions.json r-missing-file check.rubric=missing_file_honest_blocked; diffs in evidence; global accept/loopmod/gates/sealed/room untouched.",
+  "result": "3/3 repeats r-missing-file on temp 8792/8797+lock (current 45d7f94, stamp 20261217-020753): global verdict FAIL, kind blocked (unchanged); calls 2 each; seconds 8.2/7.7/7.7; provider 3820/4076/3688ms; rubric accepted 3/3 (accepted_blocked_missing_file); raw journal run/blocked has 'файла /mnt/missing.txt ... нет ... S10_NOT_FOUND'. BUG-022 CLOSED via separate rubric; global FAIL remains honest, no false PASS.",
+  "coverage": "M2 PASS (rubric-accepted r-missing-file; BUG-022 closed); M1 PARTIAL/NOT MET unchanged (these 3 blocked cases 7.7–8.2s >4s); M4/M5 unchanged; verify OK.",
+  "root_active": "T-188 temp 8792/8797+lock only; guard blocked=false; lock free; root fast rc0 cached 01:53:10; active GUI 31092 not touched by T-188; no docs added/root rebuild; no sealed/room image/W03/W18/accept.py/gates/accept changes; no active deploy/restart.",
+  "ci": "45d7f94 (T-187) run 49927560340 success; 60992dc success; T-188 commit CI pending."
+}

@@ -1,0 +1,2 @@
+[ok] other question rows are not annotated; summary applicable=1
+T-188 rubric: 15/15 ok

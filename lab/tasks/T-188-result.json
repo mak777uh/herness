@@ -1,0 +1,91 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-188 prereg E-0196 sealed/registered, lab validate 197 experiments; scope r-missing-file only; no global gate/accept/sealed change",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "T-188 tests t188_missing_file_rubric_cases 15/15 positive/negative controls (honest blocked/direct/clarify accepted; false success/empty/stall/UNKNOWN/reset/wrong-file/no-ref rejected; global verdict/kind unchanged, other rows untouched) + test_contracts T-188 case; py_compile",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "T-188 temp 8792/8797+lock 3 repeats r-missing-file current 45d7f94 (stamp 20261217-020753): global FAIL blocked unchanged 3/3, calls 2 each, seconds 8.2/7.7/7.7, provider 3820/4076/3688ms; separate rubric accepted 3/3 (accepted_blocked_missing_file); BUG-022 CLOSED via rubric; M1 NOT MET unchanged",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "T-188 e2e-headless.ps1 + questions.json integration diff; result.json rubric_summary applicable=3 accepted=3 rejected=0; no sealed/accept/gates/room image changes; temp only; active GUI 31092 untouched; guard false/lock free/fast rc0",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "T-188 coverage M2 PASS (BUG-022 closed via rubric), M1 PARTIAL/NOT MET unchanged; verify OK; CI 45d7f94 run 49927560340 success, 60992dc success, T-188 CI pending",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-188-evidence/summary.json",
+      "sha256": "5e67c4e7477a63e618369d7cabe26f6954089df67a5328c1459945cb6cc4b821"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-188-evidence/REPORT.md",
+      "sha256": "dbb116e705037a94bbc6bf5580c9c786837fb3527f15cd7d5dc3f8f4ec14a2b4"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-188-evidence/result.json",
+      "sha256": "b498325597de97f88717525d66b76406d23805c333600ddf1ed5210bee6c9d1b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-188-evidence/telemetry.jsonl",
+      "sha256": "09113416487d75f66d47a6d86dfb1d2f1c659a44512ba2325c721d25755329b0"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-188-evidence/tests-t188.txt",
+      "sha256": "e4f856244104fcbe527cf333f59da6bf6dd4c7ee479169acce737e7337ab8d24"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-188-evidence/rubric-integration-e2e.diff",
+      "sha256": "aa2da3269c8abb28729615ec803304451c2ee8a307775c14d3d4b5a1357eeeac"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-188-evidence/coverage-before.json",
+      "sha256": "a7780fa4b490128d0cf6b9630d1bc4402b7e48bde32866597d2f6a8d08acd960"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-188-evidence/coverage-after.json",
+      "sha256": "f54d3caceede870a43cead47c595215d17fc52c10c95e2b259d8e81757dc3aea"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/rubric_missing_file.py",
+      "sha256": "4b04c90b7cafabf0173de80fb07c0bb61779ddb7911e54d5b8ceb513b4fd891b"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/t188_missing_file_rubric_cases.py",
+      "sha256": "70ce5b4e3207d6470ef38a91c5a56ca2a715370e954aa521e68cb8d7bcee2560"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_contracts.py",
+      "sha256": "c3c0f5be3b67d87d36d9754187ad9deb976d99e1fc689f849f7ee9a33e8a985e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/prereg/BUG-022-MISSING-FILE-RUBRIC-R1.json",
+      "sha256": "beb0a89c9fdeb2da5412df93706d53549be000ef4eaecd5644eedd4b0128ffbc"
+    }
+  ],
+  "limitations": "T-188 PASS: separate r-missing-file-only rubric implemented (E-0196 prereg sealed; lab/rubric_missing_file.py; e2e-headless + questions integration; tests 15/15 + test_contracts). Only target question annotated; global accept/loopmod verdict/kind stays FAIL blocked (no false PASS); no sealed/accept/gates/room changes. Temp 3× current 45d7f94 8792/8797+lock: 3/3 global FAIL blocked, calls 2 each, seconds 8.2/7.7/7.7, provider 3820/4076/3688; separate rubric accepted 3/3 (honest missing-file detail from journal run/blocked; global unchanged). BUG-022 CLOSED via rubric; M2 PASS; M1 PARTIAL/NOT MET unchanged (>4s), M4/M5 unchanged. Root guard false, lock free, fast rc0 cached 01:53:10; active GUI 31092 untouched; temp only; no docs/root rebuild; CI 45d7f94 run 49927560340 success, 60992dc success; T-188 CI pending. Limitations: rubric only r-missing-file; e2e row answer/user_message generic may need journal run/blocked detail; sample 3; provider/model variability; global FAIL remains honest blocked, not PASS."
+}

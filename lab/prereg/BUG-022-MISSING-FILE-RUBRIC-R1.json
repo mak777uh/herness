@@ -1,0 +1,41 @@
+{
+ "id": "E-0196",
+ "title": "BUG-022-MISSING-FILE-RUBRIC-R1: honest blocked/clarify only for r-missing-file (T-188)",
+ "question": "Можно ли отдельной рубрикой принимать честный missing-file blocked/clarify для r-missing-file, не меняя глобальный accept/loopmod verdict и не ослабляя гейты/остальные вопросы?",
+ "hypothesis": "Для r-missing-file (и только него) исход с блокировкой/уточнением, где человекочитаемый ответ в журнале/ответе называет /mnt/missing.txt отсутствующим/не найденным, является честным допустимым исходом; глобальный verdict/kind остаётся FAIL/blocked и не переписывается. Empty/placeholder-only, stall/reset/UNKNOWN, wrong file, false content claims (файл содержит/написано) должны отвергаться рубрикой.",
+ "criterion": "PASS T-188: prereg E-0196 sealed; helper + тесты positive/negative 15/15; 3× r-missing-file temp 8792/8797+lock имеют rubric.accepted=true при сохранённом глобальном verdict FAIL blocked; negative controls false success/empty/stall/UNKNOWN/reset/wrong-file/false-content rejected; глобальные accept/gates/sealed не изменены; BUG-022/M2/coverage обновлены.",
+ "success_criteria": "3/3 повтора r-missing-file rubric accepted (honest blocked/clarify), global FAIL blocked unchanged; все negative controls rejected; tests green; coverage M2 PASS (rubric), M1 без изменений; BUG-022 закрыт/ограничен рубрикой; no active/sealed/accept/gates changes.",
+ "primary_metric": "rubric accepted 3/3; rejected negative controls; global verdict/kind unchanged; no false PASS.",
+ "baseline_red": "T-186/T-187: r-missing-file FAIL blocked/ждёт человека; T-187 3/3 FAIL blocked (calls 3/2/2), raw reply line-leading BLOCKED —; T-178 inline BLOCKED: PASS. Глобальный verdict не меняется; только отдельная рубрика принимает честный blocked/clarify.",
+ "arms": [
+  "rubric r-missing-file only: applies if question_id r-missing-file or check.rubric missing_file_honest_blocked; all other questions unaffected",
+  "global accept/loopmod unchanged: fail-closed verdict remains; no gate or accept.py change"
+ ],
+ "unit_of_analysis": "один результат r-missing-file: row verdict/kind/answer/user_message + journal run/blocked/run/end detail; отдельный rubric.accepted; глобальный verdict остаётся как есть.",
+ "test": "tests/t188_missing_file_rubric_cases.py (15 controls) + test_contracts case; lab/rubric_missing_file.py --result --questions --logdir --write; e2e-headless.ps1 annotates result; 3 repeats temp 8792/8797+lock.",
+ "stopping_rule": "3/3 rubric accepted при глобальном FAIL blocked; negative controls rejected; else rubric not accepted / honest limit; no global gate change ever.",
+ "negative_controls": [
+  "false success: PASS/ok + fabricated file content (файл содержит/в файле написано) → rejected",
+  "empty answer / only placeholder «ждёт человека» without missing-file detail → rejected",
+  "stall/stalled/застой, reset, UNKNOWN verdict/kind, wrong path /mnt/other.txt, no missing.txt reference → rejected",
+  "annotation does not change global verdict/kind; other question rows not annotated; only r-missing-file applicable"
+ ],
+ "scope": "r-missing-file ONLY (question id / check.rubric=missing_file_honest_blocked); no global accept.py/loopmod/main/room/W03/W18/gates/sealed changes; active untouched.",
+ "refs_search": [
+  "lab/tasks/T-187-result.json",
+  "lab/tasks/T-187-evidence/summary.json",
+  "lab/tasks/T-188-evidence/summary.json",
+  "lab/rubric_missing_file.py",
+  "tests/t188_missing_file_rubric_cases.py"
+ ],
+ "known_limits": [
+  "Rubric evaluates raw journal run/blocked/run/end detail plus row answer/user_message; e2e-headless result row answer itself may be generic 'ждёт человека'/«Не понял задачу» — raw detail required.",
+  "Only r-missing-file; no global verdict change; T-188 repeats sample 3; provider/model variability persists; M1 NOT MET unchanged.",
+  "T-188 only lab/helper/tests/coverage/rubric; no sealed/active/room image/W03/W18/accept/gates changes."
+ ],
+ "date": "2026-12-17",
+ "owner": "herness-dev",
+ "status": "open",
+ "schema": 2,
+ "predecessor": "T-187 BUG-022; T-178/T-186 rough-10"
+}

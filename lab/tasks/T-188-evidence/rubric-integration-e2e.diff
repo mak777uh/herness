@@ -1,0 +1,44 @@
+--- before-e2e-headless.ps1
+
++++ after-e2e-headless.ps1
+
+@@ -95,10 +95,13 @@
+
+     # -Suite rough|chat|... берёт промпты из банка вопросов (D-73/D-74); по умолчанию 3 базовые.
+     if ($Suite) {
+         $bank = Get-Content $QuestionsPath -Raw -Encoding UTF8 | ConvertFrom-Json
+-        $tasks = @($bank.questions | Where-Object { $_.suite -eq $Suite } | ForEach-Object { $_.prompt })
++        $selectedQuestions = @($bank.questions | Where-Object { $_.suite -eq $Suite })
++        $tasks = @($selectedQuestions | ForEach-Object { $_.prompt })
++        $questionIds = @($selectedQuestions | ForEach-Object { $_.id })
+         if ($tasks.Count -eq 0) { throw "в банке $QuestionsPath нет suite '$Suite'" }
+     } else {
+         $tasks = @('привеь', 'расскажи стих', 'Сколько строк в NOT-CLAIMED.md? Ответь только числом.')
++        $questionIds = @($null, $null, $null)
+     }
+     $rows = @()
+     $idx = 0
+@@ -131,6 +134,7 @@
+
+         }
+         $rows += [pscustomobject]@{
+             index = $idx;
++            question_id = if ($questionIds.Count -ge $idx) { $questionIds[$idx - 1] } else { $null };
+             task = $task; answer = $resp.answer; user_message = $resp.user_message;
+             verdict = $resp.verdict; seconds = $resp.seconds; http_seconds = [math]::Round($sw.Elapsed.TotalSeconds, 2);
+             first_feedback_ms = $fb;
+@@ -151,6 +155,13 @@
+
+         tasks = $tasks; rows = $rows
+     }
+     $result | ConvertTo-Json -Depth 8 | Set-Content (Join-Path $logdir 'result.json') -Encoding UTF8
++    # T-188: separate per-question rubric (r-missing-file only); never changes global
++    # verdict/kind, accept/gates or other questions.
++    $rubricScript = 'C:\111\herness\lab\rubric_missing_file.py'
++    if (Test-Path $rubricScript) {
++        & $py $rubricScript --result (Join-Path $logdir 'result.json') --questions $QuestionsPath --logdir $logdir --write | Out-Null
++        if ($LASTEXITCODE -eq 0) { $result = Get-Content (Join-Path $logdir 'result.json') -Raw -Encoding UTF8 | ConvertFrom-Json }
++    }
+     $result | ConvertTo-Json -Depth 8
+ } finally {
+     # 5. Останов temp room_ui и temp warm-демона; temp root удаляется (логи остаются в logdir).
