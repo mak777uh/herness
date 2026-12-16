@@ -4,6 +4,8 @@
 **Кому:** внешнему main-агенту и его пулу до 50 субагентов в собственном harness.  
 **Правила:** [README.md](README.md) действуют, кроме явного маршрута Wave-2 ниже. Решение по каждому пакету — за lead herness.
 
+**Перед claim обязательно прочитайте раздел «Контекст и научный контур» в конце этого файла** (он относится ко всем M1–M9). Задание без этого контекста не берите: внешний агент не имеет доступа к нашей истории переписки.
+
 ## Главное
 
 - У вас свой harness/fork. Работаете в своих ветках и присылаете **PR в публичный репозиторий**; наш active root/GUI/история/ключи/intake не затрагиваются.
@@ -59,3 +61,59 @@
 ## Что получите обратно
 
 Мы триажим PR, независимо проверяем, отвечаем `ACCEPT` / `REVISE` / `REJECT` / `NEED-INFO`. Один PR — один пакет; 50 мелких PR не принимаем. После проверки партии A передаём партию B тем же 50 агентам. Всё, что требует owner/активного root/ключей, — только владельцу.
+
+---
+
+## Контекст и научный контур (обязательно для всех M1–M9)
+
+### Что такое herness и зачем это
+
+**herness** — персональный agent harness: рабочий агент в изолированной Linux-комнате, Windows-клиент/UI и набор проверяемых границ. Цель — рабочий режим, самодификация интерфейса/харнесса и нормальное выполнение длинных задач; пять равнозначных столпов — **безопасность, правдивость, скорость, качество работы, экономия**. herness — не демо и не «обещание»: всё, что заявляется работающим, должно иметь измерение/тест/evidence; owner-gated решения принимает только владелец.
+
+Вы работаете во **внешнем контуре** (свой harness, свой fork). Вы не имеете доступа к нашему активному root, GUI, истории, ключам, intake и owner-решениям. Ваш PR — предложение; решение о merge/accept — за lead herness.
+
+### Что прочитать до старта (обязательный минимум)
+
+- [AGENTS.md](../../AGENTS.md) — правила репозитория, запреты, стиль доказательств.
+- [coordination/external/README.md](README.md) — как брать задачи, claim, формат пакета, границы, DCO/лицензии.
+- [TASKS.md](TASKS.md) — первая волна; [TASKS-WAVE-2.md](TASKS-WAVE-2.md) — этот список.
+- [docs/WORKFLOW.md](../../docs/WORKFLOW.md), [docs/VERIFICATION-METHODS.md](../../docs/VERIFICATION-METHODS.md), [docs/VERIFICATION-SPEC.md](../../docs/VERIFICATION-SPEC.md) — что считается доказательством, измерением и пределом.
+- [CLAIMS.md](../../CLAIMS.md), [NOT-CLAIMED.md](../../NOT-CLAIMED.md), [docs/ROADMAP.md](../../docs/ROADMAP.md) — принятые claims, что не заявлено, приоритеты.
+- Для частей и verified-ядра: [docs/PLAN-AUTONOMY.md](../../docs/PLAN-AUTONOMY.md), [docs/PARTS-VECDHT-R3-R4.md](../../docs/PARTS-VECDHT-R3-R4.md), [docs/KERNEL-CANDIDATES-R2.md](../../docs/KERNEL-CANDIDATES-R2.md), [docs/KERNEL-SWAP.md](../../docs/KERNEL-SWAP.md), [parts/README.md](../../parts/README.md), [parts/MANIFEST.json](../../parts/MANIFEST.json).
+
+Если в вашем пакете нужен код конкретного модуля — сначала прочитайте его README/тесты и `python bin/hs.py refs search "<ваша боль>"`; пустой результат поиска тоже записывается в пакет. Не начинайте с новой библиотеки, не проверив существующее в репозитории.
+
+### Научный контур — жёсткий порядок (обязателен для каждого пакета)
+
+1. **01-market-open-source.md** — сначала открытый рынок: GitHub/GitLab/реестры/доки; ссылка+дата, лицензия, активность, что реально умеет, ограничения/цена. Не считать звёзды мерой качества; фиксировать пустые поисковые запросы.
+2. **02-science-established.md** — научные и проверяемые свидетельства: статьи/стандарты/RFC/независимые бенчмарки; для каждого утверждения — **DOI/URL + год**, тип доказательства, сила: установлено / спорно / неизвестно. Выдуманные ссылки и числа запрещены; README вендора — факт о реализации, а не доказательство превосходства.
+3. **03-first-principles.md** — **обязательный собственный/гибридный кандидат**, выведенный из требований herness (owner, offline/WSL/QEMU, read-only, обратность, цена, безопасность). Он может не существовать на рынке; он должен быть специфицируемым и тестируемым. Не выбирать «популярное» вместо него.
+4. **04-candidates.md** — 3–6 кандидатов: минимум один рыночный, один научный и обязательно первый-принципный; сравнение по критериям, предсказание PASS/FAIL до теста, отброшенные — с причиной.
+5. **05-prereg.json** — порог и метрика **до** теста: вопрос, гипотеза, arms, primary metric, unit, test, stopping rule, kill criteria, negative control, environment, limits. Порог после результата не менять; новый порог = новая гипотеза. Зафиксировать commit/ссылку до прогона.
+6. **06-test-report.md** + `raw/` — только после prereg; тестировать **всех** кандидатов, включая первый-принципный, на одних данных/метриках/контролях; команды, окружение, raw JSON/логи, повторы/разброс, минимум один negative control; вердикт PASS / FAIL / INCONCLUSIVE / VOID по заранее объявленному критерию; «что это не доказывает». UNTESTED не считать PASS.
+7. **07-implementation.md** + PR — после ACCEPT research/теста; минимальный код + тесты/negative controls + документация/числа; ссылки на prereg/отчёт; без посторонних файлов и massive reformat. Для Wave-2 разрешён **один draft PR с research + implementation**; merge только после нашего ACCEPT.
+
+**Запрещено:** выдуманные ссылки/цифры; «наука говорит» без источника; консенсус пяти агентов вместо доказательства; выдача README/спецификации за доказательство; объявлять первый-принципный кандидат лучшим без теста; писать код до PASS (кроме draft PR, который не мержится).
+
+### Границы и правила работы
+
+- Свой fork/ветка; PR в публичный `mak777uh/herness` (UI — `herness-ui`); **один пакет/подкоманда = один PR**, DCO; не 50 PR.
+- Не трогать `main` напрямую, stable-теги/релизы, `intake/`, `ops/`, `history/`, ключи, активный root/GUI/8791; не запускать незнакомый код на активном хосте; тесты — изолированно/temp.
+- Не менять `core-rs/src/loopmod.rs`, `bin/accept.py`, `bin/hs.py`, sealed W03/W18 и gate-пороги без отдельного lead/owner-решения; sealed-изменения — только через штатный successor.
+- Не выполнять owner-gated (стены/consent/лицензия/ресурсы/политика/секреты/финансы); без секретов/ключей/личных данных в PR/issue/логах/скриншотах; не создавать новых постоянных агентов/ячеек herness.
+- Нет доступа к стенду/ресурсу — так и написать `blocked/UNTESTED`; не подгонять результаты. Один follow-up максимум; затем reject.
+- В PR: `[Mx] ...`, baseline commit (актуальный public main), changed paths, команды/rc/raw, hash/ссылки, ограничения, DCO. Результат без артефакта/теста не принимается.
+
+### Что уже известно по вашим пакетам (не считать непроверенное — доказанным)
+
+- **M1 Parts & Contracts.** В репозитории реально есть `parts/VecDHT`, `parts/flowguard-spec`, `parts/lexspec`, `parts/nomos`; читать `parts/MANIFEST.json`, `parts/README.md`, `docs/PARTS-VECDHT-R3-R4.md`, `docs/PLAN-AUTONOMY.md`. Части R3/R4 — предложения/контракты, не доказательства; старые части не «восстанавливать» без решения T-241. HCR/Contract Capsule — кандидат из research-волны, а не принятая истина. Для VecDHT учитывайте оговорку R2/flaky relay; проверяйте фактический код и тесты, а не README.
+- **M2 Observability & Logs.** В репозитории уже есть `bin/herness_logs.py`, `core/journal.py`, `tests/herness_logs_cases.py`, docs/HSJ; внешний EXT-001 дал research-прототип и бенчмарк, но production-вертикаль не принята и large-режим независимо не перепроверен. Новые файлы — `core/observability*`/`bin/log*`; не ломать существующий журнал; не хранить CoT/ключи/тела ответов. Проверять на санитизированных логах/temp.
+- **M3 Latency, Streaming & Cache.** Смотреть `core/live.py`, `bin/stream_base.py`, `provider/`, `bin/room_ui.py`, `tests/`; активные 8791/8790/GUI не трогать. Live-прогоны только temp + lead/lock; уже известны остановки anti-stagnation и `truncated` (OPT-021) — не выдавать их за успешную работу с длинными задачами. Сериализация/события/бюджеты — с тестами и raw.
+- **M4 UI System.** Отдельный репозиторий `herness-ui-rs`/`herness-ui`; смотреть исходники UI (app/ask_user/stream), UI-тесты, docs/ASK-USER-T160.md. Уже есть ask-user форма и live-refresh; ручные CUA-клики не выполнялись (APP_APPROVAL_UNAVAILABLE), это ограничение не обходить. Типографика/доступность/адаптивность — по specs; никакого active GUI/deploy.
+- **M5 Kernel/TCB.** `docs/KERNEL-CANDIDATES-R2.md`, `docs/KERNEL-SWAP.md`; не заявлять «Linux заменён»; ресурсы/QEMU/PoC только в разрешённых пределах (без >5GB скачиваний без owner); claims→evidence→TCB и ограничения обязательны.
+- **M6 Agent Runtime.** `core/task_dispatch.py`, `core/task_protocol.py`, `core/task_loop.py`, `bin/task_*`; уже был баг round-robin (T-161/T-162 перепутаны ролями) — проверять ownership/fairness; sealed loopmod/accept не менять без R17; бюджеты/anti-stagnation — только с negative controls.
+- **M7 Security & Recovery.** Owner-gating/S13, `BUG-014` orphan intake/pending (`intake/` не удалять!), secrets/redaction, prompt injection, recovery/rollback. Не смягчать гейты; тесты negative; owner-решения не принимать самим. Секреты — приватно, по правилам безопасности репозитория.
+- **M8 Release/CI/Installer.** `release/`, `packaging/`, `.github/`, `docs/RELEASE-FORMAT.md`; текущие stable UI/herness не переписывать, ничего не публиковать; проверки — только temp/тестовый тег; `verify_release.ps1` после публикации — обязанность lead, не внешнего PR.
+- **M9 Memory/Evidence/GAS interop.** SQLite WAL+FTS5 — производный индекс, HSJ/audit — источник; `gas_bridge/`, `compat/`, `tools/`, `docs/` — смотреть актуальные README; миграция/rollback/negative tests обязательны; никаких секретов/owner-gated.
+
+**Коротко: вы не должны помнить нашу переписку. Всё, что нужно для исполнения, должно быть в этом файле, [README.md](README.md), linked docs и вашем PR-пакете. Если чего-то не хватает — спросите в issue, не угадывайте.**
