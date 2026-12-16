@@ -1,0 +1,117 @@
+diff --git a/core-rs/src/main.rs b/core-rs/src/main.rs
+index 6154933..a59288c 100644
+--- a/core-rs/src/main.rs
++++ b/core-rs/src/main.rs
+@@ -657,6 +657,83 @@ fn system_for(granted: &[String]) -> String {
+     )
+ }
+ 
++/// T-167/OPT-021: минимальный дедуп-гард на уровне model-link (НЕ sealed loopmod).
++///
++/// Модель после нескольких новых read-шагов иногда повторяет точный TOOL read.
++/// При первом повторе один раз переспрашиваем провайдера с явным напоминанием,
++/// что этот диапазон уже прочитан; без ответа модели ничего не выдумываем.
++/// Если модель снова повторяет — возвращаем её ответ как есть: дальше решает
++/// штатный anti-stagnation loopmod. Стоимость дополнительного вызова видна в
++/// telemetry провайдера (loopmod считает шаги), это только mitigation, не R17.
++fn read_command_key(reply: &str) -> Option<String> {
++    for line in reply.lines() {
++        let trimmed = line.trim();
++        if let Some(rest) = trimmed.strip_prefix("TOOL read ") {
++            let args = rest.split_whitespace().collect::<Vec<_>>().join(" ");
++            if !args.is_empty() {
++                return Some(format!("TOOL read {args}"));
++            }
++        }
++    }
++    None
++}
++
++struct ReadOnceLink {
++    inner: hs_core::model::HttpBridge,
++    seen_reads: std::collections::HashSet<String>,
++    corrected: std::collections::HashSet<String>,
++}
++
++impl ReadOnceLink {
++    fn new(inner: hs_core::model::HttpBridge) -> Self {
++        Self {
++            inner,
++            seen_reads: std::collections::HashSet::new(),
++            corrected: std::collections::HashSet::new(),
++        }
++    }
++}
++
++impl hs_core::model::ModelLink for ReadOnceLink {
++    fn complete(&mut self, prompt: &str) -> hs_core::model::Reply {
++        let reply = self.inner.complete(prompt);
++        let text = match &reply {
++            hs_core::model::Reply::Text(text) => text.clone(),
++            _ => return reply,
++        };
++        let Some(key) = read_command_key(&text) else {
++            return reply;
++        };
++        if !self.seen_reads.contains(&key) {
++            self.seen_reads.insert(key);
++            return reply;
++        }
++        if !self.corrected.insert(key.clone()) {
++            return reply;
++        }
++        let reminder = format!(
++            "\n\n[ПОВТОР ЧТЕНИЯ] {key} уже выполнялся; его результат есть в истории. \
++             НЕ вызывай этот read снова. Используй уже прочитанный текст; если не хватает — \
++             прочитай ДРУГОЙ, ещё не читанный диапазон или файл, либо сразу DONE/BLOCKED."
++        );
++        let retry = self.inner.complete(&format!("{prompt}{reminder}"));
++        if let hs_core::model::Reply::Text(text) = &retry {
++            if let Some(next) = read_command_key(text) {
++                self.seen_reads.insert(next);
++            }
++        }
++        retry
++    }
++
++    fn last_usage(&self) -> Option<hs_core::model::Usage> {
++        self.inner.last_usage()
++    }
++
++    fn last_model(&self) -> Option<String> {
++        self.inner.last_model()
++    }
++}
++
+ /// T37.2 (D-59/task-37, herness E-037 = TASK37-SPEED-R1 = lab E-009/E-008): тёплая комната.
+ ///
+ /// Один QEMU+hs-core живёт между задачами; задача приходит строкой по serial/stdio с маркером,
+@@ -757,6 +834,7 @@ fn warm_payload(
+     }
+     let mut link = hs_core::model::HttpBridge::new(&bridge_host(), 8790, token, model);
+     link.system = if chat { chat_system() } else { system_for(&granted) };
++    let mut link = ReadOnceLink::new(link);
+     std::env::set_var("HS_CHAT", if chat { "1" } else { "0" }); std::env::set_var("HS_DIRECT_PLAIN", "1"); if let Some(e) = request.get("reasoning_effort").and_then(|v| v.as_str()) { if matches!(e, "low" | "medium" | "high") { std::env::set_var("HS_REASONING_EFFORT", e); } } else { std::env::remove_var("HS_REASONING_EFFORT"); }
+     match hs_core::loopmod::run_task_with_budget(journal_path, &full_task, &mut link, budget, granted)
+     {
+@@ -950,6 +1028,7 @@ fn init_mode() -> ExitCode {
+             .unwrap_or(false);
+         std::env::set_var("HS_CHAT", if chat_mode { "1" } else { "0" }); std::env::set_var("HS_DIRECT_PLAIN", "1");
+         link.system = if chat_mode { chat_system() } else { system_for(&granted) };
++    let mut link = ReadOnceLink::new(link);
+         // Токен нужен и отправке событий: без него хост отвечает 401 и прогон получает unrecorded.
+         std::env::set_var("HS_BRIDGE_TOKEN", &token);
+         // Если задана задача и есть диск — монтируем его: задаче нужны файлы, а не только /method.md.
+@@ -1067,6 +1146,7 @@ fn init_mode() -> ExitCode {
+             .unwrap_or(false);
+         std::env::set_var("HS_CHAT", if chat_mode { "1" } else { "0" }); std::env::set_var("HS_DIRECT_PLAIN", "1");
+         link.system = if chat_mode { chat_system() } else { system_for(&granted) };
++    let mut link = ReadOnceLink::new(link);
+         let journal = std::path::Path::new("/mnt/journal.bin");
+         let resumed = matches!(hs_core::loopmod::resume_state(journal), Ok(state) if !state.closed);
+         let outcome = if resumed {
+@@ -1497,4 +1577,3 @@ fn main() -> ExitCode {
+         }
+     }
+ }
+-

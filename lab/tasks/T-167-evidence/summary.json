@@ -1,0 +1,107 @@
+{
+  "stamp": "20261216-232250",
+  "port": 8792,
+  "warm_port": 8797,
+  "runner": "e2e-headless.ps1 -Suite t162 -QuestionsPath lab/reports/T-162-20261216-tasks.json",
+  "lock": "ops/harness.lock (acquired by e2e-headless.ps1; free after finally)",
+  "attempt": "unsealed main.rs ReadOnceLink over HttpBridge (single retry with explicit reminder on exact repeated TOOL read); reverted after live run; T-164 prompt remains",
+  "tasks": [
+    {
+      "index": 1,
+      "verdict": "FAIL",
+      "kind": "stalled",
+      "seconds": 126.6,
+      "calls_telemetry": 24,
+      "tool_calls_raw": 24,
+      "tool_results_raw": 24,
+      "distinct_result_texts": 19,
+      "duplicate_result_steps": [
+        {
+          "step": 9,
+          "same_as": 1
+        },
+        {
+          "step": 19,
+          "same_as": 1
+        },
+        {
+          "step": 20,
+          "same_as": 2
+        },
+        {
+          "step": 22,
+          "same_as": 5
+        },
+        {
+          "step": 24,
+          "same_as": 12
+        }
+      ],
+      "run_blocked": null,
+      "run_end": "run/end шаги кончились без сигнала завершения (попыток 24)",
+      "stop_reason": "steps_exhausted",
+      "journal_records": 123,
+      "journal_tail": 0,
+      "journal_problems": [],
+      "answer": "шаги кончились без сигнала завершения (попыток 24)"
+    },
+    {
+      "index": 2,
+      "verdict": "FAIL",
+      "kind": "stalled",
+      "seconds": 88.0,
+      "calls_telemetry": 19,
+      "tool_calls_raw": 20,
+      "tool_results_raw": 20,
+      "distinct_result_texts": 14,
+      "duplicate_result_steps": [
+        {
+          "step": 8,
+          "same_as": 1
+        },
+        {
+          "step": 12,
+          "same_as": 5
+        },
+        {
+          "step": 15,
+          "same_as": 2
+        },
+        {
+          "step": 18,
+          "same_as": 7
+        },
+        {
+          "step": 19,
+          "same_as": 3
+        },
+        {
+          "step": 20,
+          "same_as": 9
+        }
+      ],
+      "run_blocked": "застой: 3 результата подряд без новых данных",
+      "run_end": "run/end остановлен: застой: 3 результата подряд без новых данных",
+      "stop_reason": "stall",
+      "journal_records": 102,
+      "journal_tail": 0,
+      "journal_problems": [],
+      "answer": "остановлен: застой: 3 результата подряд без новых данных"
+    }
+  ],
+  "limits": {
+    "default_steps": 24,
+    "default_seconds": 300,
+    "observed_seconds": [
+      126.6,
+      88.0
+    ],
+    "observed_calls": [
+      24,
+      19
+    ],
+    "budget_exhausted_task1": true,
+    "provider_error_exercised": false
+  },
+  "boundary": "temp root removed; lock free; active 8791/8790/GUI/keys/intake untouched; sealed R16/R17 not changed; guard code reverted; T-162/T-164 evidence preserved"
+}

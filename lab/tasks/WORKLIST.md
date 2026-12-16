@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T20:00:32Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T20:31:30Z`.
 
 ## Сводка
-- всего задач: 118
-- open: 0; active: 0; blocked: 54; done: 64
+- всего задач: 120
+- open: 0; active: 1; blocked: 54; done: 65
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -18,7 +18,7 @@
 
 ## Активные
 
-- —
+- `T-168` — UI first slice after T-166: typography + keyboard/focus accessibility (no active deploy) · owner: room-ui · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -133,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-167` — PARTIAL · 2026-12-16T20:31:30Z — OPT-021 follow-up: long-task repeated reads after T-164 prompt mitigation
 - `T-166` — PASS · 2026-12-16T20:00:32Z — UI deploy preflight 928b011: full tests, temp screenshots, candidate build; no active deploy
 - `T-165` — PASS · 2026-12-16T19:59:04Z — Root readiness: rebuild/deep after docs+T-163/T-164; resolve rebuild guard without deleting pending intake
 - `T-163` — PASS · 2026-12-16T19:44:53Z — T-161 follow-up (room-ui): fix UI CI on Windows bin tests
@@ -152,7 +153,6 @@
 - `T-144` — PASS · 2026-12-16T16:53:56Z — D-92/M7/M32: VecDHT — подтвердить R2 (cargo test workspace), зафиксировать v1 readiness/остаток; R3/R4 контракт discovery с herness.provider; обновить parts README/пины
 - `T-143` — PASS · 2026-12-16T16:48:56Z — D-92/M7: GAS/GOS compatibility kit — black-box fixtures provider↔GAS/GOS, COMPATIBILITY-GAS.md, issue/PR drafts, pinned commits; без копирования кода
 - `T-142` — PASS · 2026-12-16T16:30:39Z — D-92/M32: law→software bridge R3/R4 pilot — одна ячейка-гражданин с law stack; nomos/lexspec + norms_pipeline/bridge_contract; policy bundle; fail-closed; generated read-only bridge + tests
-- `T-151` — PASS · 2026-12-16T16:30:29Z — D-92: research/design — план-чеклист и полоса активности в herness (DSH todo_write; board-планы; D-38; научные ориентиры); без кода
 
 ## Stuck-guard
 

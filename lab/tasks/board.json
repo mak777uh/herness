@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T20:20:03Z",
+  "updated_at": "2026-12-16T20:31:30Z",
   "tasks": [
     {
       "id": "T-101",
@@ -6135,19 +6135,110 @@
       "kind": "fix",
       "goal": "T-164 PARTIAL: prompt-only mitigation did not stop reread cycles (B1 still stalled at 22 calls/103s; B5 truncated). Diagnose from T-162/T-164 evidence and implement the smallest safe improvement for repeated-read/long-task progress (task decomposition, scope instruction, duplicate-result guard, or explicit limitation). Do not change sealed R16/R17 without proper successor; active 8791/8790/GUI/keys/intake untouched; temp+lock only.",
       "acceptance": "Concrete diagnosis; either verified fix on temp (2 controlled tasks, calls/seconds/stop_reason) or honest blocked/limitation; OPT-021 updated; no sealed changes without successor; evidence/limits.",
-      "status": "claimed",
+      "status": "done",
       "owner": "herness-dev",
       "impact": 5,
       "cost": "M",
       "tie": 25,
       "created_at": "2026-12-16T20:20:03Z",
       "claimed_at": "2026-12-16T20:20:03Z",
-      "finished_at": null,
+      "finished_at": "2026-12-16T20:31:30Z",
       "prereg": null,
-      "verdict": null,
-      "evidence": [],
-      "limitations": null,
-      "reason": null,
+      "verdict": "PARTIAL",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "T-167 live dedup-guard attempt temp 8792/8797: B1 FAIL steps_exhausted 126.6s calls=24 raw=24 distinct=19/24; B5 FAIL stalled 88.0s calls=19 raw=20 distinct=14/20; both 1 /ask; lock/temp only",
+          "rc": 1
+        },
+        {
+          "kind": "test",
+          "ref": "T-167 guard diagnosis: unsealed main.rs ReadOnceLink wrapped HttpBridge; live still re-read same ranges (B1 dups 9=1,19=1,20=2,22=5,24=12; B5 8=1,12=5,15=2,18=7,19=3,20=9); no improvement; guard reverted via git checkout; T-164 prompt stays",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "limits: 24 steps/300s; B1 reached 24 steps (honest run/end шаги кончились, 126.6s), B5 19 calls/88.0s; provider error/truncated not exercised; T-162/T-164 raw evidence preserved",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "after revert: main.rs CLONE_NEWNS/USER back to 1223/1224; kernel_profile probe PASS, tests/test_kernel_profile.py 6/6; W03 9/9; sealed R16/R17/loopmod untouched",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "active boundary: temp root removed; lock free; active 8791/8790/GUI/keys/intake untouched; no code change left except kernel_profile line pins after revert",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-167-evidence/summary.json",
+          "sha256": "3313f08b5ccb16d34a826b23612ac968b823f68d559518de4f503d68abb176dd"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-167-evidence/REPORT.md",
+          "sha256": "93953c93674b54383b0bbee5a474ee80ef8cc514a4b0519e5bb3c168c5e641fc"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-167-evidence/result.json",
+          "sha256": "dc7e7aad230a9224796500dcbb71821fee6b77af65b541814af23d732700ea42"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-167-evidence/stream-1.jsonl",
+          "sha256": "e534a79253ee3be7dcac88a443f53c5a3c038ab549b8de58533aeed71097884a"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-167-evidence/stream-2.jsonl",
+          "sha256": "8217a65b2a0cf114e4db4f71fe9a9bb45a1450522127c80103581f21ae124259"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-167-evidence/journal-1.bin",
+          "sha256": "9c5f595d12423cd9715971d9140aa8902035a14581e2706d23a922fdc8981e64"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-167-evidence/journal-2.bin",
+          "sha256": "31326e3deb7400c3188a4b1bd9410f14c51a32ad0dd46d2c2f6946cb065f7e6d"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-167-evidence/telemetry.jsonl",
+          "sha256": "8390727ff37df40f02272509c22c1be61a2a70dc2eb93820eb167aa0f69ca5e0"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-167-evidence/guard-attempt.diff",
+          "sha256": "1b0ae4cb3564d3f02a8d4e82fac1ba8a5784cf67d8285676d128e37adbc4007e"
+        },
+        {
+          "kind": "file",
+          "ref": "core-rs/src/main.rs",
+          "sha256": "a2a27348623563c3bfd9c6400968532aa7c6ef05ba233b68ba9f687dba455b0d"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/kernel_profile.json",
+          "sha256": "346e75d32b44582b06514fac2a71d9547db684f8e13139fb2e218029ff50cd67"
+        },
+        {
+          "kind": "file",
+          "ref": "docs/KERNEL-SWAP.md",
+          "sha256": "0d54b36b7da63287c91aafc5528825666130defdfd442e04c75b2dd144b79ec7"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/ISSUES.md",
+          "sha256": "f7e81bdfceb5beff843b84aba8d3c49aae70d9c9e70bfd645ddb42ce5426a870"
+        }
+      ],
+      "limitations": "T-167 PARTIAL: после T-164 prompt-only проверен минимальный незапечатанный model-link dedup-гард (ReadOnceLink в core-rs/src/main.rs: обёртка HttpBridge, один переспрос с напоминанием при точном повторе TOOL read). Live temp 8792/8797 (lock; 2 задачи × 1 /ask): улучшения нет — B1 FAIL/шаги кончились 24 calls/126.6с (distinct 19/24; dups 9=1,19=1,20=2,22=5,24=12), B5 FAIL/stall 19 calls/88.0с (distinct 14/20; dups 8=1,12=5,15=2,18=7,19=3,20=9). Гард откатан (git checkout), T-164 prompt остаётся; sealed R16/R17/loopmod не менялись; kernel_profile пины возвращены 1223/1224, probe PASS, test_kernel_profile 6/6, W03 9/9. Вывод: prompt-only и model-link dedup не устраняют reread-цикл; нужен sealed successor/дедуп read на уровне loopmod или деление задач; OPT-021 остаётся OPEN (ISSUES обновлён). Активные 8791/8790/GUI/ключи/intake не тронуты; temp удалён; lock free; T-165 readiness не перепроверялся после revert (код main.rs отличается от T-165 только снятым guard; kernel pins/тесты зелёные); T-162/T-164 evidence сохранён.",
+      "reason": "Dedup-guard попытка не улучшила live (B1 steps_exhausted 24/126.6с, B5 stall 19/88с); откатан; нужен sealed successor/деление задач; OPT-021 OPEN.",
       "question": null,
       "controls": null,
       "trace_id": null,
