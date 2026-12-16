@@ -1,0 +1,19 @@
+{
+  "captured_at": "2026-12-16T21:16:28Z",
+  "active": {
+    "ui": {
+      "name": "herness-ui.exe",
+      "path": "C:\\Users\\Admin\\herness-ui\\herness-ui.exe",
+      "size": 28631999,
+      "sha256": "532c0f1796c6b92338471dac3b2cf9f66188320f736d2e53173f94774d720832",
+      "mtime": 1797433305.2722738
+    },
+    "cli": {
+      "name": "herness-cli.exe",
+      "path": "C:\\Users\\Admin\\herness-ui\\herness-cli.exe",
+      "size": 21559104,
+      "sha256": "96e3b72c4b6ccb60b53b289e5da2d6476ab4e2e5498905ebe1f5803e8e926196",
+      "mtime": 1797433281.0324614
+    }
+  }
+}

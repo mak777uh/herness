@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T21:18:37Z",
+  "updated_at": "2026-12-16T21:22:00Z",
   "tasks": [
     {
       "id": "T-101",
@@ -6847,25 +6847,128 @@
       "kind": "review",
       "goal": "T-170 UI is 6d1b6a1 with CI success; T-166 candidate is old 928b011. Re-run deploy-preflight for current UI: lib+bin tests/cargo check, temp screenshots, candidate exe/CLI build in temp/fresh copy, hashes/size; no active deploy; active GUI PID 28424/root/keys/intake untouched; no release/tag.",
       "acceptance": "Tests pass; candidate exe/CLI hashes/commands; temp screenshots; active hashes unchanged; explicit limits (manual CUA not run); result/evidence.",
-      "status": "claimed",
+      "status": "done",
       "owner": "room-ui",
       "impact": 4,
       "cost": "S",
       "tie": 20,
       "created_at": "2026-12-16T21:15:59Z",
       "claimed_at": "2026-12-16T21:16:00Z",
-      "finished_at": null,
+      "finished_at": "2026-12-16T21:22:00Z",
       "prereg": null,
-      "verdict": null,
-      "evidence": [],
-      "limitations": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "fresh non-Low copy of UI HEAD 6d1b6a1: cargo test --release --lib — 138/138 passed",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "fresh copy: cargo test --release --bin herness-ui — 4/4 passed (T-161 2, T-170 AccessKit audit + Tab focus)",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "fresh copy: cargo check --bin herness-ui — ok; cargo build --release --bins — ok",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "UI HEAD 6d1b6a1; CI herness-ui run 49905228827 windows success; T-166 old candidate 928b011 not reused",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-173-evidence/candidate-manifest.json",
+          "sha256": "49f1d73aaec346e6c84adc968ed793d6a657452be51f4360283dafc47bb57d80"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-173-evidence/active-before.json",
+          "sha256": "a173baaddaea918155fa632ffaa9716e94f26bd413d69410fce6132aa1bc9f1d"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-173-evidence/cargo-test-lib.txt",
+          "sha256": "08ca1650d0dd575685c33ba910407c5b1355c7168b6ae76262d17b84598cbb59"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-173-evidence/cargo-test-bin.txt",
+          "sha256": "4200cad30c09b2a7194483ee14cf39e9ecadd6f70715e66f1b07faca353b1f98"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-173-evidence/cargo-check-bin.txt",
+          "sha256": "5a06400e63d4077995388afba509c0b821c9cef499de9f83d47a9424ffb51fca"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-173-evidence/cargo-build-release-bins.txt",
+          "sha256": "7dcc2c891e562c187ba01ad51b845648990b3c7c4e87c875f682f12c125b2ae3"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-173-evidence/screenshot-hashes.json",
+          "sha256": "150bcba6ff72b3b8a0663320e66f6fe95055cbacad2c5d29c0c482bc22f27403"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-173-evidence/toolchain-context.json",
+          "sha256": "78e5633214be133daab4924c19dffe35ea1ce1e8dcb77fa458995d71e6a228f4"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-173-20261216/ask-form-initial.png",
+          "sha256": "e05c85fb4f58f434c08bf54ac5bc769e5b6eb13091f0101b4747ece5143b5e53"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-173-20261216/ask-form-answered-refresh.png",
+          "sha256": "3211831c096a2957ead35b25654b8430277c293f7475c3a04b6b2040ec6b0c7a"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-173-20261216/plan-live-activity.png",
+          "sha256": "6a18690f117821d54cb3ab65dbdf9b2c240a88e61b0ac2529fed2555b6f4df4f"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-173-20261216/a11y-shortcuts-150.png",
+          "sha256": "93b4255cf813c351292e2c0e868bfae4e236638c9adb22816e2607064fe62af4"
+        }
+      ],
+      "limitations": "T-173 deploy-preflight PASS, deploy НЕ выполнялся. Candidate: C:/Users/Admin/herness-ui-t173-candidate/herness-ui.exe sha256 b4908a5553e774cc3f2cd384b6356ef476438987d4c515eac936209e0164d333 size 28941107; herness-cli.exe sha256 3c02e023fec1c261fc51ef4b016dc2772dffe9f1a672946fae3f60ddb8486be1 size 21756098. Active остаётся старым и не менялся: herness-ui.exe sha256 532c0f1796c6b92338471dac3b2cf9f66188320f736d2e53173f94774d720832 size 28631999; herness-cli.exe sha256 96e3b72c4b6ccb60b53b289e5da2d6476ab4e2e5498905ebe1f5803e8e926196 size 21559104; active GUI PID 28424 (created 19:46:53); mtime/hash не менялись до/после. Source HEAD 6d1b6a1; fresh copy C:/Users/Admin/herness-ui-t173-build (не active), commands cargo test --release --lib (138/138), cargo test --release --bin herness-ui (4/4), cargo check --bin herness-ui, cargo build --release --bins; CI 49905228827 success. Temp screenshots: ask-form initial (history), answered refresh (cards.jsonl poll), plan-live-activity demo, a11y-shortcuts-150; temp exe — candidate; room warning «комната временно не готова» из-за temp root. T-166 old candidate 928b011 (UI d1308d6d..., size 28914580) НЕ использован. ОГРАНИЧЕНИЯ: ручные CUA-клики/реальный ОС-ввод НЕ выполнялись (APP_APPROVAL_UNAVAILABLE, approval отключены, обход не применялся); T-170 a11y границы сохраняются (нет screen-reader/VoiceOver/Narrator, полного WCAG/аудита всех виджетов, overlay не focus-trap); live-провайдер не запускался. Deploy readiness: candidate готов для owner/lead-approved deploy (deploy.ps1 с остановкой/перезапуском active GUI и проверкой guard), но deploy не выполнялся и active exe не подменялся. Active root/keys/intake не тронуты; release/tag нет; T-172 WIP не затронут.",
       "reason": null,
       "question": null,
       "controls": null,
       "trace_id": null,
       "blocked_by": [
         "T-170"
-      ]
+      ],
+      "plan": {
+        "items": [
+          {
+            "content": "Изучить T-173 acceptance и текущий UI HEAD/active",
+            "status": "completed"
+          },
+          {
+            "content": "Fresh temp copy: lib 138 + bin 4, cargo check, candidate UI+CLI build",
+            "status": "completed"
+          },
+          {
+            "content": "Temp screenshots, hashes/size/команды; active boundaries проверены",
+            "status": "completed"
+          },
+          {
+            "content": "Result/evidence/limits, board/worklist, коммит и отчёт",
+            "status": "completed"
+          }
+        ],
+        "revision": 1,
+        "updated_at": "2026-12-16T21:22:00+00:00"
+      }
     },
     {
       "id": "T-174",
