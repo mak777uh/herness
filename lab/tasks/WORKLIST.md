@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T21:11:01Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T21:11:53Z`.
 
 ## Сводка
-- всего задач: 123
-- open: 0; active: 0; blocked: 54; done: 69
+- всего задач: 124
+- open: 0; active: 0; blocked: 54; done: 70
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -133,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-172` — PARTIAL · 2026-12-16T21:11:53Z — OPT-021 path B Phase 0: host-side task decomposition/scope guard prototype
 - `T-170` — PASS · 2026-12-16T21:11:01Z — UI a11y follow-up after T-168: 115/150, accessible names/contrast/focus order checks
 - `T-171` — PASS · 2026-12-16T20:59:05Z — OPT-021 architecture decision: sealed successor vs task decomposition
 - `T-169` — PASS · 2026-12-16T20:52:02Z — Root readiness after T-168: rebuild/deep; investigate a00f903 CI C-0147
@@ -152,7 +153,6 @@
 - `T-138` — PASS · 2026-12-16T17:48:50Z — D-92: криптография и ключевая иерархия herness — at-rest AEAD, key broker, per-project DEK, делегирование subkey, PQ hybrid, замеры; без «невозможно сломать»
 - `T-155` — PARTIAL · 2026-12-16T17:27:42Z — D-92: независимое полное QA herness — все элементы, 5 больших read-only задач, негативные сценарии; дефекты/быстрые фиксы/отчёт
 - `T-158` — PASS · 2026-12-16T17:07:56Z — D-92/QA BUG-021: accept-run preflight FAIL — $criteriaPath до определения → --criteria expected one argument
-- `T-156` — PASS · 2026-12-16T17:07:55Z — D-92/QA BUG-019: TOOL после преамбулы не исполнялся + ложный PASS; parser fix+тесты
 
 ## Stuck-guard
 

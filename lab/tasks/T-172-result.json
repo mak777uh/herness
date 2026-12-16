@@ -1,0 +1,92 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "Phase 0 host splitter/CLI + tests done; live E-0194 primary 0/2 PASS (B1 truncated, B5 stall); 2/4 subtasks PASS; OPT-021 OPEN; no sealed changes.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-172 task_scope_cases.py — 20/20 ok (opt-in OFF/ON, B1/B5 splits, <=3 subtasks, scope/no-reread/DONE, provenance, synthesis PASS/PARTIAL/FAIL, negative controls, CLI); test_contracts includes T-172",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "T-172 live temp 8792/8797 (lock, 2 parents x 2 file-scoped subasks, one /ask each): B1 PARTIAL (part1 FAIL truncated 7 calls/40.5s; part2 PASS 3/18.8); B5 PARTIAL (part1 PASS 12/44.7; part2 FAIL stall 9/41.2); totals B1 10/59.3s, B5 21/85.9s; 2/4 subask PASS; 0/2 parent PASS; synthesis honestly PARTIAL",
+      "rc": 1
+    },
+    {
+      "kind": "command",
+      "ref": "E-0194 primary NOT met: 0/2 original tasks complete (truncated/stall); B1+B5 calls <=24 and seconds <=300; opt-in prototype host-only, reversible; no sealed/main/room image/W03/W18/accept/gates changes",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "boundary: temp root removed; lock free; active 8791/8790/GUI/keys/intake/state untouched; T-170 room-ui untouched; T-162/T-164/T-167/T-171 evidence preserved",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "core/task_scope.py",
+      "sha256": "54452d03b3f11eb66dfbf943fe3b9eb45a528b0a8ba81ee2b47c7dee6378b81b"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/task_decompose.py",
+      "sha256": "39321f51dc98d7da7e3026979f5e14db14c3ae01eda11b58efdb4da19c04e3ac"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/task_scope_cases.py",
+      "sha256": "6c7d3d99063f351cef239528eacd1d18f136fd4df7e32276d1c1195143620b97"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/OPT-021-DECOMPOSITION-PHASE0.md",
+      "sha256": "b8a948d8c9bb8166a4fb4835d8f1d884cba4b4ff32659b2d4c470b398536fc4e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-172-evidence/summary.json",
+      "sha256": "75aef344b58498d949e0ef8a3a023ca2f98c94637418985aa69331c47969d7a3"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-172-evidence/REPORT.md",
+      "sha256": "1f94a8b44c796f155ceaaafe4c75ec29a5929c282b0bb29dd5d18c143be4f0b0"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-172-evidence/live-result.json",
+      "sha256": "8044fdd23de3d132ecd287e6814203113f842df6adfd3c7d5981c8771108e223"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-172-evidence/synth-B1.json",
+      "sha256": "89ac83ae8d9ef02a6918c9c6469248a18583c55af0325a917f9b8473f0fa56ff"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-172-evidence/synth-B5.json",
+      "sha256": "49aa4813ac2d94745b3a8d5bf883136dc1f8ce0b36733c0d0baba506bbeaffc6"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-172-evidence/plan-B1.json",
+      "sha256": "fa66311b71bf2c06f2062c4ac0b427a37f1a41ff6eb9e5f2108a4ee0fb739d8e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-172-evidence/plan-B5.json",
+      "sha256": "366eab1dd8b1de0ce3914e72e7f66e65ba422f1ef64037da75b27e1e9d7570bf"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/prereg/OPT-021-DECOMPOSITION-R1.json",
+      "sha256": "90f12d9ef0547cb4e40111588f6c317f25692ee77244698351058e0834bee927"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-lab/ISSUES.md",
+      "sha256": "d56bbe84189a5fbdbb81240108e38ea2122c05e2f072deb531740aa817691652"
+    }
+  ],
+  "limitations": "T-172 PARTIAL: host-only opt-in splitter/CLI реализованы (core/task_scope.py, bin/task_decompose.py; 20/20 unit/negative tests, test_contracts case) — explicit /mnt files -> <=3 subtasks, parent/provenance, synthesis only from subanswers, no sealed/main/room image/W03/W18/accept/gates changes. Live temp 8792/8797 (lock, 2 controlled parent tasks B1/B5 x 2 file-scoped subasks, one /ask each): B1 PARTIAL — part1 README FAIL truncated (7 calls/40.5s), part2 NOT-CLAIMED PASS (3/18.8); B5 PARTIAL — part1 UNION-LAYER PASS (12/44.7), part2 COMPATIBILITY-GAS FAIL stall (9/41.2); 2/4 subask PASS, **0/2 original tasks PASS**, totals B1 10 calls/59.3s and B5 21/85.9s within 24/300 but primary E-0194 fails due truncated/stall; synthesis honestly PARTIAL (no false PASS). Phase 0 hypothesis not confirmed: one-file scope alone doesn't guarantee completion; OPT-021 remains OPEN; next step needs owner/lead decision (tune budget/prompt/decomposition further or consider A/R17 after proper process). Temp root removed; lock free; active 8791/8790/GUI/keys/intake/state untouched; T-170 room-ui untouched; T-162/T-164/T-167/T-171 evidence preserved. No sealed changes."
+}

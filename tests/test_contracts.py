@@ -1079,6 +1079,16 @@ def _():
     assert proc.returncode == 0, (proc.stdout or "") + (proc.stderr or "")
 
 
+@case("T-172: OPT-021 path B host-side task decomposition/scope guard — opt-in, provenance, synthesis, negatives", False)
+def _():
+    import subprocess
+
+    proc = subprocess.run(
+        [sys.executable, str(Path(__file__).with_name("task_scope_cases.py"))],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+    assert proc.returncode == 0, (proc.stdout or "") + (proc.stderr or "")
+
+
 @case("T-131: lead_cycle — fail делает цикл красным, warn не валит, отчёт содержит итог", False)
 def _():
     red = summarize([

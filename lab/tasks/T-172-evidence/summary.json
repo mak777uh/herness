@@ -1,0 +1,87 @@
+{
+  "task": "T-172 OPT-021 path B Phase 0",
+  "prereg": "E-0194",
+  "run": "C:\\111\\herness-lab\\reports\\T-172-20261216\\20261217-000531",
+  "port": 8792,
+  "warm_port": 8797,
+  "runner": "e2e-headless.ps1 -Suite t172 (4 subtasks = 2 original tasks x 2 files, one /ask each)",
+  "parents": [
+    {
+      "label": "B1",
+      "parent_sha256": "153407b61b9cccef",
+      "files": [
+        [
+          "/mnt/README.md"
+        ],
+        [
+          "/mnt/NOT-CLAIMED.md"
+        ]
+      ],
+      "subasks": [
+        {
+          "subtask_id": "153407b61b9cccef:part-1",
+          "verdict": "FAIL",
+          "answer": "остановлен: ответ модели обрезан (попыток 8)",
+          "stop_reason": "truncated",
+          "calls": 7,
+          "seconds": 40.5
+        },
+        {
+          "subtask_id": "153407b61b9cccef:part-2",
+          "verdict": "PASS",
+          "answer": "Из /mnt/NOT-CLAIMED.md (прочитан целиком, 44 строки) — что не работает / не заявлено:\n\n1. Заголовок задаёт рамку всего файла: /mnt/NOT-CLAIMED.md:1 «# NOT-CLAIMED.md — чего мы не утверждаем».\n2. NC-028: прибор не судит смысл ссылки — :43 «семантическая правота указателя (резолвимый от корня может указывать не на тот файл)».\n3. NC-028: не приборное дело и остальное — :43 «полнота N/A-классов и уместность снятых бэктиков — за ревью, не прибором».\n4. NC-028: полного зелёного CI нет — :43 «полный CI-PASS не заявляется (residual C-0358 netns non-blocking)».\n5. NC-029: истинность состояния инструментов не утверждается — :44 «заявляет истинность состояния инструментов (registry.state.json отражает реальность контейнеров?)».\n6. NC-029: активация в прод не делалась — :44 «production activation не выполнялась и остаётся решением владельца».\n7. NC-029: пустая запись ≠ карантин — :44 «\"нет записи\" — честное отсутствие, не карантин».\n\nОговорка: в моей рамке был только NOT-CLAIMED.md, README.md я не читал — 5 «что реально работает» должны дать другие части.",
+          "stop_reason": "done",
+          "calls": 3,
+          "seconds": 18.8
+        }
+      ],
+      "total_calls": 10,
+      "total_seconds": 59.3,
+      "synth_verdict": "PARTIAL",
+      "primary_pass": false
+    },
+    {
+      "label": "B5",
+      "parent_sha256": "f7f94ae69d45790b",
+      "files": [
+        [
+          "/mnt/docs/UNION-LAYER.md"
+        ],
+        [
+          "/mnt/docs/COMPATIBILITY-GAS.md"
+        ]
+      ],
+      "subasks": [
+        {
+          "subtask_id": "f7f94ae69d45790b:part-1",
+          "verdict": "PASS",
+          "answer": "Что есть в /mnt/docs/UNION-LAYER.md (файл в моей рамке, 105 строк, прочитан целиком; про GAS/GOS тут почти ничего — это в другой части):\n\nПринципы Union/Charter (5, с цитатами):\n1. Ячейка = один гражданин, союз — отдельный надстроечный слой: строка 4 «Текущая ячейка herness — один гражданин/одна единица.» и строка 98 «Текущая herness-ячейка** — один гражданин; союз — будущее T-146».\n2. Полномочия — человеческие, не выводятся из права-движка: строка 86 «`nomos` **NC-13** не моделирует authority — это отдельный слой, с человеческими подписями/процедурами».\n3. Устав меняется только процедурой, не агентом: строка 87 «изменение устава — только через процедуру, не агентом».\n4. Конфликт нескольких членств решается forum/priority, иначе — отказ: строка 89 «если не разрешено — **fail-closed** (нет общего действия), а не «глобальный законодатель»».\n5. LLM — только черновик, решение за людьми: строка 90 «**LLM** может подготовить черновик устава/атомов, но не принимает его».\n\nУсловия/поля «совместимости» (что есть — внутренняя совместимость, не provider↔GAS/GOS):\n- строка 88: «`nomos` stack/compat/`lexspec` anchors; `norms_pipeline` → `bridge_contract` для shared-действий; `UNDETERMINED` → не автоматически allow, а решение/отказ».\n- строка 88: «`nomos` проверяет только объявленные атомы и (в текущей реализации) **одну цепочку**; для произвольного графа multi-membership нужен **Union layer** с явным forum/priority; иначе — отказ».\n- Пайплайн полей формирования (строки 78–82): proposal (charter + members + scope + authority) → schema/anchors + nomos stack/competence/asof → internal compatibility + member-law compatibility → подписи/кворум → UnionManifest + policy bundle + bridges → audit/deed.\n- Конкретных полей протокола «herness provider ↔ GAS/GOS» в этом файле нет — только упоминание `bridge_contract`; это надо брать из COMPATIBILITY-GAS.md (другая часть задачи).\n\nРеализовано vs будущее:\n- Реализовано/сейчас: проверка только объявленных атомов и одной цепочки (строка 88); текущая ячейка = один гражданин (строки 4, 98); R1/R2 у nomos/lexspec/flowguard, не R3–R5 (строка 94).\n- Будущее: T-146 — Union/Charter layer (graph/multi-membership, authority/consent, conflict/forum), «без кода сейчас» (строка 102); multi-membership и наложение законов не решаются текущим nomos chain, до этого — отказ (строка 95); T-141/T-142 «не должны реализовывать союзы сейчас» (строка 98); реализация союзов — «после API provider/law pilot, с human institutions и R3/R4» (строка 105).\n\nDONE /mnt/docs/UNION-LAYER.md:86 «`nomos` **NC-13** не моделирует authority — это отдельный слой, с человеческими подписями/процедурами.»; :89 «если не разрешено — **fail-closed** (нет общего действия), а не «глобальный законодатель»»; :90 «**LLM** может подготовить черновик устава/атомов, но не принимает его»; :88 «`nomos` проверяет только объявленные атомы и (в текущей реализации) **одну цепочку**»; :98 «союз — будущее T-146»; :102 «T-146** (future, blocked_by T-141/T-142)». Полей протокола provider↔GAS/GOS в этом файле нет.",
+          "stop_reason": "done",
+          "calls": 12,
+          "seconds": 44.7
+        },
+        {
+          "subtask_id": "f7f94ae69d45790b:part-2",
+          "verdict": "FAIL",
+          "answer": "остановлен: застой: 3 результата подряд без новых данных",
+          "stop_reason": "stall",
+          "calls": 9,
+          "seconds": 41.2
+        }
+      ],
+      "total_calls": 21,
+      "total_seconds": 85.9,
+      "synth_verdict": "PARTIAL",
+      "primary_pass": false
+    }
+  ],
+  "totals": {
+    "subasks_pass": 2,
+    "subasks": 4,
+    "parents_pass": 0,
+    "parents": 2,
+    "primary_criterion_met": false,
+    "limits": "B1 calls 10/seconds 59.3; B5 calls 21/seconds 85.9 (<=24/<=300 each); criteria fail due truncated/stall"
+  },
+  "boundary": "host-only non-sealed prototype; loopmod/main/room image/W03/W18/gates untouched; temp root only; lock free; active 8791/8790/GUI/keys/intake untouched; B1/B5 baseline T-162/T-164/T-167 preserved"
+}

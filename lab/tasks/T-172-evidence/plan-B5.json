@@ -1,0 +1,36 @@
+{
+  "schema": "opt021-host-decompose-v1",
+  "version": "opt021-host-decompose-v1",
+  "parent_sha256": "f7f94ae69d45790b",
+  "parent_task": "Прочитай только /mnt/docs/UNION-LAYER.md и /mnt/docs/COMPATIBILITY-GAS.md. Дай 5 принципов Union/Charter и 5 условий/полей совместимости herness provider ↔ GAS/GOS. Для каждого — короткая цитата. Отдели реализованное от будущего.",
+  "decomposed": true,
+  "subtasks": [
+    {
+      "id": "f7f94ae69d45790b:part-1",
+      "parent_sha256": "f7f94ae69d45790b",
+      "index": 1,
+      "files": [
+        "/mnt/docs/UNION-LAYER.md"
+      ],
+      "scope": "читать ТОЛЬКО /mnt/docs/UNION-LAYER.md; другие файлы не читать; не повторять read; после цитат DONE",
+      "prompt": "[OPT-021-DECOMPOSED part 1/2; parent=f7f94ae69d45790b; host-only scope]\nИсходный запрос (контекст, но рамка ниже имеет приоритет):\nПрочитай только /mnt/docs/UNION-LAYER.md и /mnt/docs/COMPATIBILITY-GAS.md. Дай 5 принципов Union/Charter и 5 условий/полей совместимости herness provider ↔ GAS/GOS. Для каждого — короткая цитата. Отдели реализованное от будущего.\n\nТВОЯ РАМКА: прочитай ТОЛЬКО /mnt/docs/UNION-LAYER.md. Другие файлы НЕ читай. Не повторяй уже прочитанный файл/диапазон и не начинай read с 1 после первой страницы. Выпиши из этих файлов всё, что относится к требованиям исходного запроса: короткие пункты/факты/условия с короткой цитатой или путём к строке. Если чего-то в этих файлах нет — так и скажи; не выдумывай. Это часть одной из нескольких подзадач; остальные файлы обрабатывают другие части. После нужных цитат сразу пиши DONE <итог>; не пытайся читать файлы вне своей рамки."
+    },
+    {
+      "id": "f7f94ae69d45790b:part-2",
+      "parent_sha256": "f7f94ae69d45790b",
+      "index": 2,
+      "files": [
+        "/mnt/docs/COMPATIBILITY-GAS.md"
+      ],
+      "scope": "читать ТОЛЬКО /mnt/docs/COMPATIBILITY-GAS.md; другие файлы не читать; не повторять read; после цитат DONE",
+      "prompt": "[OPT-021-DECOMPOSED part 2/2; parent=f7f94ae69d45790b; host-only scope]\nИсходный запрос (контекст, но рамка ниже имеет приоритет):\nПрочитай только /mnt/docs/UNION-LAYER.md и /mnt/docs/COMPATIBILITY-GAS.md. Дай 5 принципов Union/Charter и 5 условий/полей совместимости herness provider ↔ GAS/GOS. Для каждого — короткая цитата. Отдели реализованное от будущего.\n\nТВОЯ РАМКА: прочитай ТОЛЬКО /mnt/docs/COMPATIBILITY-GAS.md. Другие файлы НЕ читай. Не повторяй уже прочитанный файл/диапазон и не начинай read с 1 после первой страницы. Выпиши из этих файлов всё, что относится к требованиям исходного запроса: короткие пункты/факты/условия с короткой цитатой или путём к строке. Если чего-то в этих файлах нет — так и скажи; не выдумывай. Это часть одной из нескольких подзадач; остальные файлы обрабатывают другие части. После нужных цитат сразу пиши DONE <итог>; не пытайся читать файлы вне своей рамки."
+    }
+  ],
+  "subtask_count": 2,
+  "opt_in": true,
+  "files": [
+    "/mnt/docs/UNION-LAYER.md",
+    "/mnt/docs/COMPATIBILITY-GAS.md"
+  ],
+  "reason": "decomposed_explicit_files"
+}
