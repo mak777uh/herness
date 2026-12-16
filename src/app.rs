@@ -7071,6 +7071,15 @@ fn save_color_image(path: &std::path::Path, image: &egui::ColorImage) -> Result<
 mod t161_ask_form_tests {
     use super::*;
 
+    /// T-163: both tests exercise the process-global `ask_user::ui_root()`
+    /// (same as the real single-threaded UI). CI runs bin tests in parallel;
+    /// serialize them so one test cannot redirect the other's owner answer.
+    static ASK_FORM_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+    fn test_guard() -> std::sync::MutexGuard<'static, ()> {
+        ASK_FORM_TEST_LOCK.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+    }
+
     fn cards() -> Vec<herness_ui::ask_user::AskCard> {
         herness_ui::ask_user::cards_from_value(&serde_json::json!([
             {"card_id":"qcard-ui-a","call_id":"ask-ui-a","state":"open","owner_only":true,
@@ -7110,6 +7119,7 @@ mod t161_ask_form_tests {
 
     #[test]
     fn ask_form_handlers_select_custom_skip_multi_and_refresh_on_temp() {
+        let _guard = test_guard();
         let root = temp_root("handler");
         herness_ui::ask_user::set_ui_root(root.clone());
         let mut cards = cards();
@@ -7152,6 +7162,7 @@ mod t161_ask_form_tests {
 
     #[test]
     fn ask_answer_all_handler_answers_selected_and_skips_empty_on_temp() {
+        let _guard = test_guard();
         let root = temp_root("answerall");
         herness_ui::ask_user::set_ui_root(root.clone());
         let mut cards = herness_ui::ask_user::cards_from_value(&serde_json::json!([
