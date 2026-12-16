@@ -3025,7 +3025,7 @@ impl HerenessApp {
                     .strong(),
             );
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                if ui.button("×").clicked() {
+                        if herness_ui::a11y::name_button(ui.button("×"), "Закрыть панель").clicked() {
                     self.right_panel = None;
                 }
             });
@@ -3151,7 +3151,7 @@ impl HerenessApp {
         let header_resp = ui.horizontal(|ui| {
             ui.label(RichText::new("Модули").size(herness_ui::typography::px(16.0)).strong());
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                if ui.button("×").clicked() {
+                if herness_ui::a11y::name_button(ui.button("×"), "Закрыть панель").clicked() {
                     self.right_panel = None;
                 }
             });
@@ -3422,7 +3422,7 @@ impl HerenessApp {
         let header_resp = ui.horizontal(|ui| {
             ui.label(RichText::new("Настройки").size(herness_ui::typography::px(16.0)).strong());
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                if ui.button("×").clicked() {
+                if herness_ui::a11y::name_button(ui.button("×"), "Закрыть панель").clicked() {
                     self.right_panel = None;
                 }
             });
@@ -3500,7 +3500,7 @@ impl HerenessApp {
             ui.label(RichText::new("Раундов:").color(TEXT).size(herness_ui::typography::px(14.0)));
             if ui
                 .add_sized(
-                    [140.0, 20.0],
+                    [140.0, herness_ui::a11y::MIN_TARGET_PX],
                     egui::Slider::new(
                         &mut cont_rounds_ui,
                         herness_ui::cells::CONT_ROUNDS_MIN..=herness_ui::cells::CONT_ROUNDS_MAX,
@@ -3839,7 +3839,7 @@ impl HerenessApp {
         ui.horizontal(|ui| {
             ui.label(RichText::new("Расписание").size(herness_ui::typography::px(16.0)).strong());
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                if ui.button("×").clicked() {
+                if herness_ui::a11y::name_button(ui.button("×"), "Закрыть панель").clicked() {
                     self.right_panel = None;
                 }
             });
@@ -4824,7 +4824,7 @@ impl HerenessApp {
                                 let mut quick_changed = false;
                                 if ui
                                     .add_sized(
-                                        [130.0, 20.0],
+                                        [130.0, herness_ui::a11y::MIN_TARGET_PX],
                                         egui::Slider::new(
                                             &mut quick_rounds,
                                             herness_ui::cells::CONT_ROUNDS_MIN
@@ -4941,7 +4941,7 @@ impl HerenessApp {
         ui.horizontal(|ui| {
             ui.label(RichText::new("Расход").size(herness_ui::typography::px(16.0)).strong());
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                if ui.button("×").clicked() {
+                if herness_ui::a11y::name_button(ui.button("×"), "Закрыть панель").clicked() {
                     self.right_panel = None;
                 }
             });
@@ -5307,7 +5307,7 @@ impl HerenessApp {
                         if self.running_cell.is_none() && small_btn(ui, "Повторить").clicked() {
                             retry = true;
                         }
-                        if small_btn(ui, "×").clicked() {
+                        if herness_ui::a11y::name_button(small_btn(ui, "×"), "Скрыть уведомление").clicked() {
                             dismiss = true;
                         }
                     });
@@ -5606,7 +5606,7 @@ impl HerenessApp {
                                 .show(ui, |ui| {
                                     ui.horizontal(|ui| {
                                         ui.label(RichText::new(att.label()).color(color).size(herness_ui::typography::px(13.0)));
-                                        if small_btn(ui, "×").clicked() {
+                                        if herness_ui::a11y::name_button(small_btn(ui, "×"), "Убрать вложение").clicked() {
                                             remove_att = Some(idx);
                                         }
                                     });
@@ -5700,13 +5700,16 @@ impl HerenessApp {
                 // не помещается рядом с «Отправить» — скрываем его, не наезжая на кнопку.
                 let show_model_chip = layout.width >= 380.0;
                 ui.horizontal(|ui| {
-                    let plus_resp = ui
-                        .add_enabled(
-                            buttons_enabled,
-                            egui::Button::new(RichText::new("+").size(herness_ui::typography::px(18.0)))
+                    let plus_resp = herness_ui::a11y::name_button(
+                        ui
+                            .add_enabled(
+                                buttons_enabled,
+                                egui::Button::new(RichText::new("+").size(herness_ui::typography::px(18.0)))
             .min_size(egui::vec2(theme::TARGET_MIN, theme::TARGET_MIN)),
-                        )
-                        .on_hover_text("Меню: файлы, режимы (Goal/Continuous), команды, модель/усилие");
+                            )
+                            .on_hover_text("Меню: файлы, режимы (Goal/Continuous), команды, модель/усилие"),
+                        "Меню действий: файлы, режимы, команды, модель и усилие",
+                    );
                     if plus_resp.clicked() {
                         plus_clicked = true;
                     }
@@ -5896,7 +5899,12 @@ fn ask_cards_block(ui: &mut egui::Ui, cards: &[herness_ui::ask_user::AskCard]) {
                     ui.horizontal(|ui| {
                         ui.label(RichText::new("Свой ответ:").color(DIM));
                         let mut custom = draft.custom.clone();
-                        if ui.text_edit_singleline(&mut custom).changed() {
+                        if herness_ui::a11y::name_text_input(
+                            ui.text_edit_singleline(&mut custom),
+                            format!("Свой ответ: {}", q.prompt),
+                        )
+                        .changed()
+                        {
                             draft.custom = custom;
                         }
                     });
@@ -7274,4 +7282,129 @@ mod t161_ask_form_tests {
         assert_eq!(cards[1].state, "skipped");
         assert_eq!(cards[1].answers[0].skipped, true);
     }
+
+
+    fn accesskit_nodes_for(mut add: impl FnMut(&mut egui::Ui)) -> Vec<egui::accesskit::Node> {
+        let ctx = egui::Context::default();
+        ctx.enable_accesskit();
+        herness_ui::typography::set_scale_percent(100);
+        herness_ui::typography::apply(&ctx);
+        let mut raw = egui::RawInput::default();
+        raw.screen_rect = Some(egui::Rect::from_min_size(
+            egui::pos2(0.0, 0.0),
+            egui::vec2(1100.0, 900.0),
+        ));
+        let out = ctx.run_ui(raw, |ui| {
+            egui::ScrollArea::vertical().show(ui, |ui| add(ui));
+        });
+        out.platform_output
+            .accesskit_update
+            .expect("accesskit tree update")
+            .nodes
+            .into_iter()
+            .map(|(_, node)| node)
+            .collect()
+    }
+
+    #[test]
+    fn t170_accesskit_audits_ask_and_plan_accessible_names() {
+        let _guard = test_guard();
+        let cards = cards();
+        let nodes = accesskit_nodes_for(|ui| ask_cards_block(ui, &cards));
+        let interactive: Vec<_> = nodes
+            .iter()
+            .filter(|n| {
+                matches!(
+                    n.role(),
+                    egui::Role::Button
+                        | egui::Role::CheckBox
+                        | egui::Role::RadioButton
+                        | egui::Role::TextInput
+                )
+            })
+            .collect();
+        assert!(interactive.len() >= 10, "expected form controls, got {}", interactive.len());
+        let unnamed: Vec<_> = interactive
+            .iter()
+            .filter(|n| n.label().map_or(true, |s| s.trim().is_empty()))
+            .map(|n| format!("{:?}", n.role()))
+            .collect();
+        assert!(unnamed.is_empty(), "unnamed interactive nodes: {unnamed:?}");
+        let mut too_small = Vec::new();
+        for n in &interactive {
+            if let Some(b) = n.bounds() {
+                let w = b.x1 - b.x0;
+                let h = b.y1 - b.y0;
+                if w + 0.01 < 28.0 || h + 0.01 < 28.0 {
+                    too_small.push(format!("{:?} {w:.1}x{h:.1} {:?}", n.role(), n.label()));
+                }
+            }
+        }
+        assert!(too_small.is_empty(), "ask-form targets below 28px floor: {too_small:?}");
+        assert!(
+            interactive.iter().any(|n| {
+                n.role() == egui::Role::TextInput
+                    && n.label().unwrap_or("").contains("Свой ответ")
+            }),
+            "custom answer input must expose its accessible name"
+        );
+
+        let plan = vec![
+            herness_ui::plan::PlanItem { content: "Сделать план".into(), status: "completed".into() },
+            herness_ui::plan::PlanItem { content: "Проверить фокус".into(), status: "in_progress".into() },
+            herness_ui::plan::PlanItem { content: "Снять скриншот".into(), status: "pending".into() },
+        ];
+        let plan_nodes = accesskit_nodes_for(|ui| plan_block(ui, &plan, "t170-plan", true));
+        let plan_buttons: Vec<_> = plan_nodes
+            .iter()
+            .filter(|n| matches!(n.role(), egui::Role::Button | egui::Role::DisclosureTriangle))
+            .collect();
+        assert!(
+            plan_buttons.iter().any(|n| n.label().map_or(false, |l| l.contains("План · 1/3"))),
+            "plan disclosure must expose its visible summary as accessible name"
+        );
+        assert!(plan_buttons.iter().all(|n| n.label().map_or(false, |l| !l.trim().is_empty())));
+    }
+
+
+
+    #[test]
+    fn t170_tab_focus_reaches_named_ask_controls() {
+        let _guard = test_guard();
+        let cards = cards();
+        let ctx = egui::Context::default();
+        ctx.enable_accesskit();
+        herness_ui::typography::set_scale_percent(100);
+        herness_ui::typography::apply(&ctx);
+        let base = || {
+            let mut raw = egui::RawInput::default();
+            raw.screen_rect = Some(egui::Rect::from_min_size(
+                egui::pos2(0.0, 0.0),
+                egui::vec2(1100.0, 900.0),
+            ));
+            raw
+        };
+        let _ = ctx.run_ui(base(), |ui| {
+            egui::ScrollArea::vertical().show(ui, |ui| ask_cards_block(ui, &cards));
+        });
+        let mut raw = base();
+        raw.events.push(egui::Event::Key {
+            key: Key::Tab,
+            physical_key: Some(Key::Tab),
+            pressed: true,
+            repeat: false,
+            modifiers: egui::Modifiers::NONE,
+        });
+        let out = ctx.run_ui(raw, |ui| {
+            egui::ScrollArea::vertical().show(ui, |ui| ask_cards_block(ui, &cards));
+        });
+        let update = out.platform_output.accesskit_update.expect("accesskit update");
+        let focus = update.focus;
+        let focused = update.nodes.iter().find(|(id, _)| *id == focus).map(|(_, n)| n);
+        assert!(focused.is_some(), "Tab focus id {focus:?} not in tree; nodes={:?}", update.nodes.iter().map(|(id,n)| (format!("{id:?}"), n.role(), n.label().map(str::to_string))).collect::<Vec<_>>());
+        let n = focused.unwrap();
+        assert!(matches!(n.role(), egui::Role::Button | egui::Role::CheckBox | egui::Role::RadioButton | egui::Role::TextInput), "Tab should enter an interactive ask control, got {:?}", n.role());
+        assert!(n.label().map_or(false, |l| !l.trim().is_empty()), "Tab-focused ask control has no accessible name");
+    }
+
 }

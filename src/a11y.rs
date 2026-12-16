@@ -33,6 +33,21 @@ pub fn meets_min_target(px: f32) -> bool {
     px + 0.01 >= MIN_TARGET_PX
 }
 
+/// T-170: give icon-only / ambiguous controls a spoken name without changing
+/// their visible label. AccessKit receives the explicit name via WidgetInfo.
+pub fn name_button(resp: egui::Response, name: impl Into<String>) -> egui::Response {
+    let name = name.into();
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, name.clone()));
+    resp
+}
+
+/// T-170: associate an explicit accessible name with a text input.
+pub fn name_text_input(resp: egui::Response, name: impl Into<String>) -> egui::Response {
+    let name = name.into();
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, name.clone()));
+    resp
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -59,6 +74,21 @@ mod tests {
         let lowered = text.to_lowercase();
         for forbidden in ["approve", "одобр", "удал", "отправляет запрос"] {
             assert!(!lowered.contains(forbidden), "unsafe promise: {forbidden}");
+        }
+    }
+
+    #[test]
+    fn shortcut_overlay_colors_pass_contrast_on_its_surface() {
+        // Actual pairs used by shortcuts_help_ui (PANEL_HI = S3): text, secondary,
+        // accent shortcut keys, focus border and disabled-ish hint.
+        for (name, color) in [
+            ("TEXT", crate::theme::TEXT),
+            ("TEXT2", crate::theme::TEXT2),
+            ("ACCENT", crate::theme::ACCENT),
+            ("FOCUS", crate::theme::FOCUS),
+        ] {
+            let r = crate::theme::contrast_ratio(color, crate::theme::S3);
+            assert!(r >= 4.5, "{name} on PANEL_HI contrast {r:.2} < 4.5");
         }
     }
 }
