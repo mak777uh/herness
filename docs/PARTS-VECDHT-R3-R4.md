@@ -84,8 +84,8 @@ room-ui и его результат — в `lab/tasks/T-144-evidence/` (см. `
 - таргетный `s163_relay_circuit::a_circuit_relay_carries_the_application_handshake`
   — **20/20 PASS** (`lab/tasks/T-144-evidence/vecdht-relay-loop-20261216-194100.txt`):
   положительный путь стабилен, когда событие релея успевает обработаться;
-- повторный полный `cargo test --workspace` запущен 19:42 MSK
-  (`lab/tasks/T-144-evidence/vecdht-workspace-test-roomui-20261216-194217.txt`);
+- повторный полный `cargo test --workspace` запущен 19:42 MSK; лог пишется в
+  `lab/tasks/T-144-evidence/` (файл на момент закрытия ещё не финализирован);
   на момент закрытия T-144 он ещё выполнялся, его итог **не заявляется**;
   полный QA-прогон — за lead. Уже имеющийся полный прогон T-144: 1 failed
   (flaky relay), targeted rerun PASS.
