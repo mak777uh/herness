@@ -1,11 +1,11 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-16T15:23:05Z`; задач: 92; open: 2; active: 0; blocked: 53; done: 37; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-16T15:23:44Z`; задач: 93; open: 5; active: 0; blocked: 51; done: 37; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-138` — D-92: криптография и ключевая иерархия herness — at-rest AEAD, key broker, per-project DEK, делегирование subkey, PQ hybrid, замеры; без «невозможно сломать»
-- acceptance: 1) docs/CRYPTO-DESIGN.md: модель угроз (диск/бэкап, память, запущенный агент, удалённый провайдер, физический доступ, квант, кража ключа, потеря ключа, cross-project) и явные границы защиты; 2) примитивы без самописной криптографии: AEAD AES-256-GCM/XChaCha20-Poly1305, HKDF, Argon2id; PQ hybrid KEM X25519+ML-KEM-768 и подписи Ed25519+ML-DSA (учесть, что GAS сейчас Ed25519 и Shor его ломает); 3) иерархия: owner root → key broker/TCP → main/project DEK → subagent scoped grant; ключ не в prompt/логах; отдельная изолированная key-room (сеть/LLM/общий FS отключены), TPM/HSM/VBS/SEV как варианты; 4) cross-main делегирование через key wrapping после owner-approval, аудит/ротация/отзыв, не сырые ключи; 5) замеры throughput/latency (AES-GCM vs XChaCha, wrap/unwrap, startup), test vectors, негативные тесты; 6) ADR с рекомендацией, что делать первым (at-rest per-project + key broker) и что не делать (свои шифры/гарантии «невозможно»); 7) без реализации на активных данных/ключах, без root/GUI/деплоя, без новых агентов; учитывать, что шифрование at-rest не защищает plaintext в удалённом inference.
+- `T-240` — D-92/M31: self-extension MVP spec — owner-gated UI+harness change, capability/flow, tests/rollback, recovery prerequisites (no code)
+- acceptance: docs/SELF-EXTENSION-MVP.md: (1) owner-gated flow UI-модули/WASM-слоты/cell forge; (2) границы read-only→safe transform; (3) capability/approval/audit/rollback; (4) prerequisites: recovery T-235, verification T-241/242, tech T-137; (5) MVP phase-1 с acceptance/negative tests; (6) no code/active root/UI/deploy; ссылки T-109..116, T-124/126, T-133..135; (7) owner/tie decisions; blocked_by T-137; impact 5/M
 
 ## Активные
 

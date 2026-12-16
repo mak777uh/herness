@@ -1,10 +1,21 @@
 {
-  "generated_at": "2026-12-16T15:02:43Z",
+  "generated_at": "2026-12-16T15:25:34Z",
   "agents": [
     "herness-dev",
     "room-ui"
   ],
   "max_per_agent": 1,
-  "assignments": [],
-  "remaining_open": 0
+  "assignments": [
+    {
+      "agent": "herness-dev",
+      "task_id": "T-240",
+      "title": "D-92/M31: self-extension MVP spec — owner-gated UI+harness change, capability/flow, tests/rollback, recovery prerequisites (no code)",
+      "goal": "D-92 M31 self-extension / ex legacy task-76",
+      "acceptance": "docs/SELF-EXTENSION-MVP.md: (1) owner-gated flow UI-модули/WASM-слоты/cell forge; (2) границы read-only→safe transform; (3) capability/approval/audit/rollback; (4) prerequisites: recovery T-235, verification T-241/242, tech T-137; (5) MVP phase-1 с acceptance/negative tests; (6) no code/active root/UI/deploy; ссылки T-109..116, T-124/126, T-133..135; (7) owner/tie decisions; blocked_by T-137; impact 5/M",
+      "owner": "herness-dev",
+      "status": "claimed",
+      "prompt": "Ты — herness-dev. Автодиспетчер назначил тебе задачу T-240 (owner=herness-dev, status=claimed).\n\nЗаголовок: D-92/M31: self-extension MVP spec — owner-gated UI+harness change, capability/flow, tests/rollback, recovery prerequisites (no code)\nЦель: D-92 M31 self-extension / ex legacy task-76\nAcceptance: docs/SELF-EXTENSION-MVP.md: (1) owner-gated flow UI-модули/WASM-слоты/cell forge; (2) границы read-only→safe transform; (3) capability/approval/audit/rollback; (4) prerequisites: recovery T-235, verification T-241/242, tech T-137; (5) MVP phase-1 с acceptance/negative tests; (6) no code/active root/UI/deploy; ссылки T-109..116, T-124/126, T-133..135; (7) owner/tie decisions; blocked_by T-137; impact 5/M\n\nОграничения: работай в общем workspace; не создавай новых постоянных агентов/ячеек; не трогай активный root/GUI/историю/интейк владельца; S13/owner-gated — только владельцу; write/shell вне owner-gate не включать; ключи не печатать; массовых /ask нет.\nНе переоткрывай/не дублируй задачу; если блокер — не закрывай её, сообщи причину и evidence.\nПо завершении: python bin/task_protocol.py finish lab/tasks/board.json T-240 --owner herness-dev --result lab/tasks/T-240-result.json; затем worklist --write. Evidence/limitations обязательны."
+    }
+  ],
+  "remaining_open": 4
 }

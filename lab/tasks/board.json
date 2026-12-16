@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T15:23:05Z",
+  "updated_at": "2026-12-16T15:25:34Z",
   "tasks": [
     {
       "id": "T-101",
@@ -798,10 +798,10 @@
     },
     {
       "id": "T-226",
-      "title": "Саморасширяемый UI (D-61A): UI-модули/слоты/манифесты, декларатив+WASM, hot-swap <100 мс без остановки агентов/UI, ui.edit-грант; E-044",
+      "title": "D-92/M31: саморасширяемый UI — остаток после T-109..116/127: WASM/слоты/hot-swap/ui.edit; декларативные модули и журнал уже есть",
       "kind": "build",
-      "goal": "D-101/T-102 legacy queue: task-42",
-      "acceptance": "Legacy-перенос: критерий приёмки не формализован; подтвердить критерий и владельца до взятия (старые completed не переписываются).",
+      "goal": "D-92 M23/M31 UI self-extension (remaining)",
+      "acceptance": "остаток: WASM/слоты/манифесты/digest, hot-swap <100ms, ui.edit-грант, rollback; не дублировать T-109..116/127; E-044; blocked until T-240 spec; no active root/UI",
       "status": "blocked",
       "owner": null,
       "impact": 5,
@@ -822,10 +822,10 @@
     },
     {
       "id": "T-227",
-      "title": "Cell forge (D-61B): главный агент создаёт новые ячейки — спека→safe-мосты→софт/OSS→builder→verify→ячейка на карте; cell.create; E-045",
+      "title": "D-92/M31: cell forge — остаток после T-124/T-126: builder/создание ячейки, cell.create, verify→каталог/карта; read-only spec+sandbox уже есть",
       "kind": "build",
-      "goal": "D-101/T-102 legacy queue: task-43",
-      "acceptance": "Legacy-перенос: критерий приёмки не формализован; подтвердить критерий и владельца до взятия (старые completed не переписываются).",
+      "goal": "D-92 M24/M31 cell forge (remaining)",
+      "acceptance": "остаток: builder-сборка, создание ячейки, capability, acceptance/verify, каталог/карта, quarantine; не дублировать T-124/T-126; E-045; blocked until T-240 spec/recovery; no active data",
       "status": "blocked",
       "owner": null,
       "impact": 5,
@@ -990,10 +990,10 @@
     },
     {
       "id": "T-234",
-      "title": "Backend stream: tool_call/tool_result/llm_start события для UI-трейса (D-81)",
+      "title": "D-92/M30: streaming/TTFT backend — warm room T-223 done (T-112/113/114); остаток: stream events + short path",
       "kind": "build",
-      "goal": "D-101/T-102 legacy queue: task-57",
-      "acceptance": "Legacy-перенос: критерий приёмки не формализован; подтвердить критерий и владельца до взятия (старые completed не переписываются).",
+      "goal": "D-92 M30 working mode / stream (merge part of T-223)",
+      "acceptance": "stream tool_call/tool_result/llm_start; TTFT/first feedback; короткий путь; без дубля T-223 warm; tests; N-A live provider где нужно",
       "status": "blocked",
       "owner": null,
       "impact": 4,
@@ -1014,15 +1014,15 @@
     },
     {
       "id": "T-235",
-      "title": "Реализация rescue/safe mode/LKG/watchdog/owner break-glass + минимальный rescue-агент (D-83)",
+      "title": "D-92/M28: recovery core — остаток после T-105..108,117..123: owner break-glass, watchdog, минимальный rescue-агент, R1–R10 E2E; без self-mod",
       "kind": "build",
-      "goal": "D-101/T-102 legacy queue: task-59",
-      "acceptance": "Legacy-перенос: критерий приёмки не формализован; подтвердить критерий и владельца до взятия (старые completed не переписываются).",
-      "status": "blocked",
+      "goal": "D-92 M28 recovery / ex legacy task-59",
+      "acceptance": "docs/RECOVERY-MVP.md + код/CLI, если нужно: owner break-glass; watchdog; минимальный rescue-агент/CLI; safe-mode/LKG/restore-image/UI/disable-extension уже есть; R1–R10 сценарии и негативные тесты; активный root/GUI не ломать; owner-auth; без self-mod; evidence/limitations",
+      "status": "open",
       "owner": null,
       "impact": 5,
       "cost": "L",
-      "tie": -82,
+      "tie": -29,
       "created_at": "2026-12-15T22:40:16Z",
       "claimed_at": null,
       "finished_at": null,
@@ -1031,10 +1031,13 @@
       "evidence": [],
       "limitations": null,
       "reason": null,
-      "question": "Legacy-задача task-59 (pending): подтвердить актуальность, владельца и критерий приёмки до взятия. Исходная причина: D-83/task-58: после P0 (BUG-015/G2/rough) и до self-extension/переезда владельца внутрь: launcher/rescue CLI (status/logs/rollback/disable-extension/restore-lkg/owner-auth/export-diagnostics), safe mode L1/L2, LKG/атомарные обновления, watchdog crash-loop, owner break-glass, минимальный rescue-агент (хост-сторона, read/diagnose, owner-approved repair; без write/shell/новых прав); fault-injection R1–R10, запись/G6/Owner-приёмка; S13/стены/ключи не ослаблять; новых агентов/ячеек нет. | 20:15 audit D-88: recovery — первый P1 после P0 (owner: «важно»); поднят выше памяти task-28 (-75); начать после task-65/66 и закрытия G2/rough; task-58 (дизайн) completed.",
+      "question": null,
       "controls": null,
       "trace_id": "legacy:task-59",
-      "blocked_by": []
+      "blocked_by": [
+        "T-137",
+        "T-240"
+      ]
     },
     {
       "id": "T-236",
@@ -1134,27 +1137,29 @@
     },
     {
       "id": "T-240",
-      "title": "D-92: самодификация UI/харнесса — MVP/спека (owner-gated flow, защищённое ядро/восстановление, тесты/откат)",
-      "kind": "build",
-      "goal": "D-101/T-102 legacy queue: task-76",
-      "acceptance": "Legacy-перенос: критерий приёмки не формализован; подтвердить критерий и владельца до взятия (старые completed не переписываются).",
-      "status": "blocked",
-      "owner": null,
+      "title": "D-92/M31: self-extension MVP spec — owner-gated UI+harness change, capability/flow, tests/rollback, recovery prerequisites (no code)",
+      "kind": "research",
+      "goal": "D-92 M31 self-extension / ex legacy task-76",
+      "acceptance": "docs/SELF-EXTENSION-MVP.md: (1) owner-gated flow UI-модули/WASM-слоты/cell forge; (2) границы read-only→safe transform; (3) capability/approval/audit/rollback; (4) prerequisites: recovery T-235, verification T-241/242, tech T-137; (5) MVP phase-1 с acceptance/negative tests; (6) no code/active root/UI/deploy; ссылки T-109..116, T-124/126, T-133..135; (7) owner/tie decisions; blocked_by T-137; impact 5/M",
+      "status": "claimed",
+      "owner": "herness-dev",
       "impact": 5,
-      "cost": "S",
-      "tie": -83,
+      "cost": "M",
+      "tie": -30,
       "created_at": "2026-12-15T22:40:16Z",
-      "claimed_at": null,
+      "claimed_at": "2026-12-16T15:25:34Z",
       "finished_at": null,
       "prereg": null,
       "verdict": null,
       "evidence": [],
       "limitations": null,
       "reason": null,
-      "question": "Legacy-задача task-76 (in_progress): подтвердить актуальность, владельца и критерий приёмки до взятия. Исходная причина: D-92 (владелец 20:55): самодификация интерфейса и харнесса — первоначальная главная цель, не «потом». Спека/MVP: owner-gated UI-модули/слоты/hot-swap (task-42) и safe self-extension/cell forge/код (task-43); обязательное основание — task-59 (защищённое ядро/восстановление); границы изменяемого/защищённого, проверка/тесты/журнал/откат, существующие агенты не прерываются; рабочий режим (M30) — первая часть критерия переезда; M31; не заменять безопасность/правду/скорость/качество/экономию; не начинать раньше защиты/восстановления; без write/shell вне owner-gated.",
+      "question": null,
       "controls": null,
       "trace_id": "legacy:task-76",
-      "blocked_by": []
+      "blocked_by": [
+        "T-137"
+      ]
     },
     {
       "id": "T-241",
@@ -3533,7 +3538,9 @@
       "controls": null,
       "trace_id": null,
       "blocked_by": [
-        "T-137"
+        "T-137",
+        "T-240",
+        "T-235"
       ]
     },
     {
@@ -3559,7 +3566,37 @@
       "controls": null,
       "trace_id": null,
       "blocked_by": [
-        "T-137"
+        "T-137",
+        "T-240",
+        "T-235"
+      ]
+    },
+    {
+      "id": "T-140",
+      "title": "D-92/M7/M32: GAS/GOS verified bridge P1 — read-only owner-signed capability → manifest/health/cell-forge artifact/deed; не доверять открытому /auth",
+      "kind": "build",
+      "goal": "D-92 M7/M32 GAS/GOS verified bridge (strategic)",
+      "acceptance": "отдельный сайдкар herness-gas-bridge: Ed25519 owner/node keys; owner-подписанная capability (action/resource/limits/TTL/nonce) как trust anchor, не /auth; manifest/health/node_pub; read-only cell forge; artifact+deed подпись/verify; негативные тесты (bad sig/level/replay/expiry/cross-project/output tamper); не использовать открытый /deed как proof и /run; не доверять /auth; no root/UI/state, no network except local; P1 спека/тест-векторы; учесть GAS-GOS-PROPOSAL.md и private security notification; blocked_by T-137; no deploy",
+      "status": "open",
+      "owner": null,
+      "impact": 4,
+      "cost": "L",
+      "tie": -28,
+      "created_at": "2026-12-16T15:23:44Z",
+      "claimed_at": null,
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-137",
+        "T-240",
+        "T-235"
       ]
     }
   ]
