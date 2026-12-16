@@ -7,6 +7,7 @@
 
 use serde::{Deserialize, Serialize};
 use std::fs;
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
 pub const SCHEMA: &str = "herness.ui-module.v1";
@@ -158,6 +159,33 @@ pub fn load_dir(dir: &Path) -> (Vec<UiModule>, Vec<String>) {
     (modules, errors)
 }
 
+/// Append-only аудит нажатий prompt-кнопок: без текста prompt и без секретов.
+pub fn record_action(
+    dir: &Path,
+    manifest: &UiModuleManifest,
+    action: &UiModuleAction,
+    cell_id: &str,
+) -> Result<PathBuf, String> {
+    fs::create_dir_all(dir).map_err(|error| format!("не создать {}: {error}", dir.display()))?;
+    let path = dir.join("ui-module-actions.jsonl");
+    let record = serde_json::json!({
+        "at": chrono::Utc::now().to_rfc3339(),
+        "module_id": manifest.id,
+        "version": manifest.version,
+        "action": action.label.trim(),
+        "cell_id": cell_id,
+        "prompt_chars": action.prompt.chars().count(),
+    });
+    let line = serde_json::to_string(&record).map_err(|error| error.to_string())?;
+    let mut file = fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&path)
+        .map_err(|error| format!("не открыть {}: {error}", path.display()))?;
+    writeln!(file, "{line}").map_err(|error| format!("не записать {}: {error}", path.display()))?;
+    Ok(path)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -229,6 +257,18 @@ mod tests {
         assert_eq!(modules[0].manifest.id, "quick-actions");
         assert_eq!(errors.len(), 1);
         assert!(errors[0].contains("bad.json"));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn module_action_audit_has_no_prompt_text() {
+        let dir = std::env::temp_dir().join(format!("herness-ui-audit-{}", crate::room::rand_hex(6)));
+        let manifest = valid();
+        record_action(&dir, &manifest, &manifest.actions[0], "sub-1").unwrap();
+        let text = fs::read_to_string(dir.join("ui-module-actions.jsonl")).unwrap();
+        assert!(text.contains("\"module_id\":\"quick-actions\""));
+        assert!(text.contains("\"cell_id\":\"sub-1\""));
+        assert!(!text.contains("Ответь кратко"), "prompt не должен попадать в аудит");
         let _ = fs::remove_dir_all(&dir);
     }
 }

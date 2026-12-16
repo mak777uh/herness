@@ -2567,7 +2567,7 @@ impl HerenessApp {
                                 .size(herness_ui::typography::px(13.0)),
                         );
                         ui.add_space(6.0);
-                        let mut chosen: Option<String> = None;
+                        let mut chosen: Option<herness_ui::ui_modules::UiModuleAction> = None;
                         for action in &module.manifest.actions {
                             let label = action.label.trim();
                             let hover = action
@@ -2575,13 +2575,27 @@ impl HerenessApp {
                                 .as_deref()
                                 .unwrap_or("Вставит подсказку в поле ввода; не отправляет");
                             if ui.button(label).on_hover_text(hover).clicked() {
-                                chosen = Some(action.prompt.clone());
+                                chosen = Some(action.clone());
                             }
                         }
-                        if let Some(prompt) = chosen {
+                        if let Some(action) = chosen {
+                            let cell_id = self
+                                .cells
+                                .get(self.selected)
+                                .map(|cell| cell.id.clone())
+                                .unwrap_or_default();
                             if let Some(cell) = self.cells.get_mut(self.selected) {
-                                cell.input = prompt;
+                                cell.input = action.prompt.clone();
                                 self.request_focus = true;
+                            }
+                            if let Err(error) = herness_ui::ui_modules::record_action(
+                                &self.data_dir.join("ui-modules"),
+                                &module.manifest,
+                                &action,
+                                &cell_id,
+                            ) {
+                                self.action_error = Some(format!("аудит UI-модуля: {error}"));
+                            } else {
                                 herness_ui::log_line(&format!(
                                     "gui: UI-модуль {} вставил подсказку в композер",
                                     module.manifest.id
