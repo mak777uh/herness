@@ -1,0 +1,85 @@
+{
+  "task": "T-171 OPT-021 architecture decision",
+  "decision": "B first: host-side task decomposition/scope guard outside sealed; A (sealed R17 dedup-read) is fallback only after explicit owner/lead decision and full W03/W18 successor process.",
+  "evidence": {
+    "T-162": [
+      {
+        "index": 1,
+        "verdict": "FAIL",
+        "seconds": 51.3,
+        "calls": 10,
+        "raw_tool_calls": 11,
+        "distinct": 7,
+        "results": 11,
+        "stop_reason": "stall"
+      },
+      {
+        "index": 2,
+        "verdict": "FAIL",
+        "seconds": 29.9,
+        "calls": 7,
+        "raw_tool_calls": 8,
+        "distinct": 5,
+        "results": 8,
+        "stop_reason": "stall"
+      }
+    ],
+    "T-164": [
+      {
+        "index": 1,
+        "verdict": "FAIL",
+        "seconds": 103.0,
+        "calls": 22,
+        "raw_tool_calls": 23,
+        "distinct": 17,
+        "results": 23,
+        "stop_reason": "stall"
+      },
+      {
+        "index": 2,
+        "verdict": "FAIL",
+        "seconds": 55.0,
+        "calls": 7,
+        "raw_tool_calls": 7,
+        "distinct": 6,
+        "results": 7,
+        "stop_reason": "truncated"
+      }
+    ],
+    "T-167": [
+      {
+        "index": 1,
+        "verdict": "FAIL",
+        "seconds": 126.6,
+        "calls": 24,
+        "raw_tool_calls": 24,
+        "distinct": 19,
+        "results": 24,
+        "stop_reason": "steps_exhausted"
+      },
+      {
+        "index": 2,
+        "verdict": "FAIL",
+        "seconds": 88.0,
+        "calls": 19,
+        "raw_tool_calls": 20,
+        "distinct": 14,
+        "results": 20,
+        "stop_reason": "stall"
+      }
+    ]
+  },
+  "why": "T-162 prompt H4 + R16 loopmod: B1 10 calls/51.3s, B5 7/29.9s both stall (correct genuine repeated reads); T-164 stronger prompt: B1 22/103.0s stall, B5 7/55.0s truncated (H2 observed); T-167 ReadOnceLink (unsealed): B1 24/126.6s steps_exhausted, B5 19/88.0s stall; guard reverted, no improvement. Prompt/model-link cannot prevent repeated reads executed by sealed loopmod.",
+  "recommended_path": {
+    "B": {
+      "scope": "future non-sealed host module/CLI + host/UI call site; no loopmod/main/room image/W03/W18/gates/active changes",
+      "prototype": "Phase 0 temp 8792/8797 + lock, rule-based split <=3 subasks one file/section + synthesis, provenance; not implemented in T-171",
+      "criteria": "2/2 B1/B5 complete with citations; 0 stall/steps_exhausted/truncated; total calls <=24 and seconds <=300 per original; guardrails; negative controls"
+    },
+    "A": {
+      "scope": "sealed loopmod dedup-read via proper R17 successor; new prereg/carrier/sidecar/W03/W18/Rust/temp live; owner/lead decision required; not started"
+    }
+  },
+  "prereg": "lab/prereg/OPT-021-DECOMPOSITION-R1.json (E-0194, sealed sidecar)",
+  "boundary": "sealed R16/R17 and loopmod untouched; no active root/GUI/keys/intake; no live run in T-171; decision only; lock free; T-170 room-ui untouched"
+}

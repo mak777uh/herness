@@ -1,0 +1,61 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "T-171 decision: B (host-side decomposition/scope outside sealed) recommended first; A/R17 only fallback after owner/lead decision; sealed R16/R17/loopmod untouched; no live run in T-171; active untouched; lock free",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "evidence synthesis T-162/T-164/T-167: both control tasks FAIL; T-162 10/7 calls (51.3/29.9s) stall; T-164 22/7 calls (103.0/55.0s) stall/truncated; T-167 24/19 calls (126.6/88.0s) steps_exhausted/stall; repeated results genuine; prompt/ReadOnceLink no improvement",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "prereg E-0194 OPT-021-DECOMPOSITION-R1 sealed, registry lab validate: 195 experiments linked; no gate/sealed change",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "docs/OPT-021-ARCH-DECISION.md",
+      "sha256": "61c797a94907f3b475d0733b64b9a06783d3f737768b1d276e8150774f5b83fc"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/prereg/OPT-021-DECOMPOSITION-R1.json",
+      "sha256": "90f12d9ef0547cb4e40111588f6c317f25692ee77244698351058e0834bee927"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/prereg/OPT-021-DECOMPOSITION-R1.json.sha256",
+      "sha256": "22cf6d3c7ff6edcd9f0198f212ffbbea842feaf9e591f5c4ed2a4b076517337c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-171-evidence/summary.json",
+      "sha256": "6ab09217d3d786e2ed29bde0fe19bde7782fcb36adbb3e2e005c3013834a6e30"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-171-evidence/REPORT.md",
+      "sha256": "f27e27cacc74789c80659ad2c72584eb8a8bf6e9e09254bfd95dd40c7ff9a68c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-162-result.json",
+      "sha256": "b5d75597ec8239ea5e4ffe3c952559db82fc4ca6a2b6ab1f8b6ae5d62242f9d0"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-164-result.json",
+      "sha256": "6cca3a25abfb48c78b532fd50be9994f83abe4de2b51889f342b7e7194ce76fe"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-167-result.json",
+      "sha256": "e495e99d8e0ec03a2c4753ab25351e13f86c3de2a4c99bf4aad63d142bebb91f"
+    }
+  ],
+  "limitations": "T-171 — architecture decision PASS (не эксперимент): рекомендован путь B (host-side декомпозиция/scope guard вне sealed) как минимальный безопасный; путь A (R17 dedup-read в loopmod) — fallback, требует явного решения владельца/лида и полного штатного successor-процесса (новый prereg/carrier/sidecar/W03/W18/Rust/temp live). B-прототип в T-171 не реализован и live не прогонялся; критерии/prereg E-0194 — план для следующего среза, не PASS. Evidence T-162/T-164/T-167: reread-цикл настоящий, stall корректен; prompt-only и ReadOnceLink не помогли. Sealed R16/R17/loopmod/W03/W18/гейты/accept.py не менялись; активные 8791/8790/GUI/ключи/intake/state не тронуты; T-170 room-ui не затрагивалась; lock не требовался; новых агентов/сети/секретов нет. Ограничение evidence: только B1/B5 (2 задачи), не G1/rough/G3 и не доказательство всех длинных задач; реализация B может добавить calls и потерять кросс-документную связность."
+}

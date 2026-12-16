@@ -1,0 +1,49 @@
+{
+ "id": "E-0194",
+ "title": "OPT-021-DECOMPOSITION-R1: host-side task decomposition/scope guard for long read-only tasks (T-171 path B)",
+ "question": "Можно ли без изменения sealed R16/R17 и loopmod уменьшить reread-цикл и довести длинные read-only задачи до полного ответа, детерминированно декомпозируя их на host-стороне на ограниченные подзадачи (один файл/раздел, явные пункты, provenance) и синтезируя ответ?",
+ "hypothesis": "Если host до /ask разобьёт длинный многодокументный запрос на <=3 ограниченных подзадач (один файл/раздел, явный список пунктов, запрет повторного чтения) и затем детерминированно сведёт ответы (без повторного чтения файлов), то обе контрольные задачи B1/B5 завершатся полным ответом с цитатами без stall/steps_exhausted/truncated; path A (R17) останется fallback.",
+ "criterion": "PASS B: 2/2 контрольных исходных задачи B1 (README+NOT-CLAIMED, 10 пунктов с цитатами) и B5 (UNION-LAYER+COMPATIBILITY-GAS, 5+5 с цитатами) дают полный проверяемый ответ; ни подзадача, ни синтез не заканчиваются stall/steps_exhausted/truncated; суммарно на исходную задачу calls <= 24 и seconds <= 300; provenance subask→parent сохранён. Иначе B не принят и решение об A/R17 за владельцем/лидом.",
+ "success_criteria": "2/2 PASS по чек-листу primary; 0 стопов stall/steps_exhausted/truncated; цитаты проверяемы; calls/seconds в бюджете; provenance; guardrails без нарушений.",
+ "primary_metric": "task-level PASS 2/2 (полнота по чек-листу B1/B5 + проверяемые цитаты), суммарные calls/seconds на исходную задачу, stop_reason каждой подзадачи.",
+ "baseline_red": "T-162/T-164/T-167: без декомпозиции B1 и B5 не завершены (stall 10/7 calls, 51.3/29.9s; 22/7, 103.0/55.0s; 24/19, 126.6/88.0s; stop_reason stall/truncated/steps_exhausted).",
+ "arms": [
+  "B (выбираемый): host-side decomposition/scope, non-sealed/temp-only prototype; baseline T-162/T-164/T-167 используется как historical control.",
+  "A (fallback, не начинается в T-171): отдельный штатный sealed successor/R17 для dedup-read в loopmod — только после явного решения владельца/лида и нового prereg."
+ ],
+ "unit_of_analysis": "одна исходная задача (B1 или B5) → 1..3 ограниченных подзадачи (один файл/раздел) + синтез; сравниваем task-level PASS, calls, seconds, stop_reason и полноту цитат.",
+ "test": "Phase 0 temp 8792/8797 + ops/harness.lock: rule-based splitter, по одному /ask на подзадачу, без ретраев; затем синтез; raw stream/journal/telemetry; checklist B1 (5+5) и B5 (5+5) независимо сверяет lead/owner; active 8791/8790/GUI/keys/intake/state не трогаются.",
+ "stopping_rule": "2/2 PASS по primary и ноль нарушений guardrails → B; иначе B не принят, фиксируется limitation, owner/lead решает A/R17; никаких sealed-правок без successor.",
+ "negative_controls": [
+  "baseline без split остаётся FAIL по T-162/T-164/T-167 (не переписывать evidence);",
+  "split невозможен (нет явных файлов/один файл) → исходная задача без изменений, не PASS;",
+  "неполный, битый или нецитируемый ответ → PARTIAL/FAIL, не PASS;",
+  "потеря provenance subask→parent, подмена/удаление исходной задачи или цитаты → RED;",
+  "guardrail-нарушение (sealed изменение, active root, lock не взят, auto-approval) → RED."
+ ],
+ "sensitivity": "До: 0/2 завершённых B1/B5 без reread-цикла (T-162/T-164/T-167); после ожидается 2/2 PASS на декомпозированных подзадачах без роста суммарных calls >24/seconds >300. Минимум для решения — 2/2; 1/2 = PARTIAL, не PASS.",
+ "recommendation": "B сначала как минимальный безопасный путь вне sealed; A/R17 — fallback после owner/lead decision и полного W03/W18 successor-процесса.",
+ "decision": "T-171: рекомендуется path B; правка sealed R16/R17 запрещена без отдельного решения и штатного successor; T-171 ничего не меняет в loopmod/active.",
+ "implementation_scope": "Только будущий non-sealed host-модуль/CLI декомпозиции и точка вызова host/UI; НЕ loopmod/main.rs/room image/sealed R16/R17/W03/W18/гейты. Phase 0 только temp; код в T-171 не создаётся.",
+ "refs_search": [
+  "docs/OPT-021-ARCH-DECISION.md",
+  "lab/tasks/T-162-result.json",
+  "lab/tasks/T-164-result.json",
+  "lab/tasks/T-167-result.json",
+  "lab/tasks/T-162-evidence/summary.json",
+  "lab/tasks/T-164-evidence/summary.json",
+  "lab/tasks/T-167-evidence/summary.json",
+  "lab/tasks/T-167-evidence/guard-attempt.diff"
+ ],
+ "known_limits": [
+  "T-171 — architecture decision, не выполненный эксперимент: B-прототип не реализован/не прогнан; критерии — план для следующего среза.",
+  "Baseline evidence — только 2 контрольные задачи B1/B5; не G1/rough/G3 и не доказательство всех длинных задач.",
+  "B может увеличить число /ask/calls и потерять кросс-документную связность; один подфайл всё ещё может зациклиться.",
+  "A/R17 не одобрен и не начат; любая правка sealed без нового successor/prereg/owner decision запрещена."
+ ],
+ "date": "2026-12-16",
+ "owner": "herness-dev",
+ "status": "open",
+ "schema": 2,
+ "predecessor": "T-162 / T-164 / T-167 (OPT-021); T-157 R16"
+}

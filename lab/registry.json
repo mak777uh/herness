@@ -2015,6 +2015,15 @@
    "status": "running",
    "updated": "2026-12-16",
    "note": "T-157; R16 E-0193; loopmod 40341ac4…; W03 9/9; W18 14/14 clean-clone; CI — см. PENDING."
+  },
+  {
+   "id": "E-0194",
+   "title": "OPT-021-DECOMPOSITION-R1: host-side task decomposition/scope for long read-only tasks (T-171 path B)",
+   "hypothesis": "Декомпозиция длинных read-only задач на host-стороне (<=3 подзадачи, один файл/раздел, provenance, синтез) даст 2/2 PASS без stall/limits без изменения sealed.",
+   "prereg": "lab/prereg/OPT-021-DECOMPOSITION-R1.json",
+   "status": "running",
+   "updated": "2026-12-16",
+   "note": "T-171 decision: B recommended first; A/R17 fallback requires owner/lead decision; prototype not implemented; see docs/OPT-021-ARCH-DECISION.md and lab/tasks/T-171-result.json."
   }
  ]
 }
