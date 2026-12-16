@@ -1,9 +1,10 @@
 # SELF-SPAWN — owner-gated запрос сабагента главным (D-92/T-130)
 
-**Статус:** протокол/хост-брокер + CLI + маркер-хук готовы и покрыты тестами на temp.
-**Runtime-tool внутри комнаты и UI-интеграция (опрос очереди/кнопка владельца) в этом
-срезе НЕ подключены** — см. «Блокеры/границы». Это не end-to-end self-spawn в активном
-GUI/root; активные state/root/GUI/история/ключи/S13/intake не менялись.
+**Статус:** протокол/хост-брокер + CLI + маркер-хук + **runtime/host hook T-133**
+(`bin/self_spawn_hook.py` + gated-вызов в `accept-run.ps1`) готовы и покрыты тестами на
+temp. **Runtime-tool внутри комнаты и UI-интеграция (опрос очереди/кнопка владельца) в
+этом срезе НЕ подключены** — см. «Блокеры/границы». Это не end-to-end self-spawn в
+активном GUI/root; активные state/root/GUI/история/ключи/S13/intake не менялись.
 
 ## Поток (без прямого write агентом)
 
@@ -57,8 +58,21 @@ python bin/self_spawn.py deny    --request SP-... --ui-home <дом UI> [--reaso
 `core.self_spawn.request_from_markers(ui_home, parent_id, text, requester=...)` создаёт
 **только pending-заявки** (через те же лимиты) и возвращает `{"markers","requests",
 "refused"}`; state не меняется. Некорректное имя → `refused: ["invalid_name"]`, заявка
-не создаётся. Runtime-хук, который вызывает это парсер из accept-run/UI, пока не
-подключён (см. ниже).
+не создаётся.
+
+## Runtime/host hook (T-133)
+
+`bin/self_spawn_hook.py` читает **только финальный ответ главного** (`run/end` из
+HSJ-журнала; `user_message.raw_answer`) и вызывает `request_from_markers`. Маркер в
+`run/start`/`model/reply`/промпте игнорируется. Хук создаёт только pending-заявки
+T-130 (лимиты/аудит), **не вызывает approve/deny, не пишет state и не создаёт
+ячейку**; ошибки/мусорный журнал/злые маркеры → no-op/refused, хук не роняет прогон.
+
+Встраивание в `core-rs/accept-run.ps1`: после `user_message.py` при `verdict=PASS`
+вызывается `Invoke-SelfSpawnHook` **только если** `HERNESS_SELF_SPAWN_HOOK=1` и задан
+`HERNESS_UI_HOME`; по умолчанию (активный root) хук выключен и state не трогается.
+Включать только после run-free/решения владельца; deploy/rebuild не выполнялись.
+`--journal`/`--text` CLI: `python bin/self_spawn_hook.py --journal <bin> --ui-home <дом> --parent main`.
 
 ## Лимиты и forbidden cases
 
@@ -94,8 +108,9 @@ state не читается/не пишется.
    чтобы главный агент сам вызвал request/маркер в живом прогоне, нужен tool в
    `hs-core`/политике/реестре и **пересборка образа комнаты и рестарт active QEMU**
    (сейчас active QEMU держит `acc.img`; root-пересборка/деплой не выполнялись —
-   это отдельный блокер, не скрыт). Маркер-парсер готов как host-хук, но accept-run/UI
-   его пока не вызывают.
+   это отдельный блокер, не скрыт). Host-хук готов и gated-вызов в accept-run есть,
+   но в активном root он выключен (`HERNESS_SELF_SPAWN_HOOK` не задан), а UI его не
+   вызывает; живого прогона с маркером не было.
 2. **UI-интеграция не подключена**: активный GUI не опрашивает
    `data/self-spawn/requests` и не вызывает `approve_spawn`; host-брокер — отдельный
    процесс/CLI. Запись `state.json` из host-брокера в **активный** UI-home может

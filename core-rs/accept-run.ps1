@@ -55,6 +55,25 @@ $logsScript = Join-Path $root "bin\herness_logs.py"
 # ~50 мс. HERNESS_PYTHON задаёт room_ui (sys.executable); build_room/extract_journal
 # намеренно остаются на `python`, чтобы runtime-шим делал WSL root для loop-mount.
 $python = if ($env:HERNESS_PYTHON) { $env:HERNESS_PYTHON } else { "python" }
+$selfSpawnHook = Join-Path $root "bin\self_spawn_hook.py"
+function Invoke-SelfSpawnHook([string]$Journal, [string]$Verdict) {
+    # T-133: host-хук маркера; по умолчанию выключен (активный root не меняем),
+    # включает владелец/деплой: HERNESS_SELF_SPAWN_HOOK=1 + HERNESS_UI_HOME.
+    # Только pending-заявки T-130; approve/deny/state не выполняются.
+    if ($Verdict -ne "PASS" -or $env:HERNESS_SELF_SPAWN_HOOK -ne "1" -or -not $env:HERNESS_UI_HOME) { return }
+    try {
+        $hookOut = & $python $selfSpawnHook --journal $Journal --ui-home $env:HERNESS_UI_HOME --parent "main" 2>$null
+        if ($LASTEXITCODE -eq 0 -and $hookOut) {
+            try {
+                $data = ($hookOut | Out-String | ConvertFrom-Json)
+                $count = @($data.requests).Count
+                if ($count -gt 0) {
+                    Write-Host ("self-spawn: pending-заявок {0}; owner-approve отдельно, state не изменён" -f $count)
+                }
+            } catch { }
+        }
+    } catch { }
+}
 function Write-HernessEvent([string]$Event, [string]$Msg, [string]$Outcome = "ok",
     [string]$ErrorCode = "", [double]$Duration = -1, [string]$Kind = "run") {
     try {
@@ -231,6 +250,7 @@ if ($Mode -eq "loop-bridge" -and $Net -and -not $env:HS_COLD -and -not $HostRun 
             Write-Host $text
         }
     & $python (Join-Path $root "bin\user_message.py") --journal $journalPath --verdict $verdict --criteria $criteriaAbs | Out-Null
+    Invoke-SelfSpawnHook $journalPath $verdict
         $elapsed = [math]::Round(((Get-Date) - $acceptStarted).TotalSeconds, 1)
     & $python $streamScript events --journal $journalPath | Out-Null
     & $python $streamScript done --verdict $verdict --seconds $elapsed --journal $journalPath --first-feedback-ms $firstFeedbackMs | Out-Null
@@ -358,6 +378,7 @@ foreach ($line in $acceptOut) {
 }
 if ($Mode -eq "loop-bridge") {
     & $python (Join-Path $root "bin\user_message.py") --journal $journal --verdict $verdict --criteria $criteriaArg | Out-Null
+    Invoke-SelfSpawnHook $journal $verdict
     $elapsed = [math]::Round(((Get-Date) - $acceptStarted).TotalSeconds, 1)
     & $python $streamScript events --journal $journal | Out-Null
     & $python $streamScript done --verdict $verdict --seconds $elapsed --journal $journal --first-feedback-ms $firstFeedbackMs | Out-Null

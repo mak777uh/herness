@@ -328,7 +328,8 @@ def list_requests(ui_home: str | Path, status: str | None = None) -> list[dict]:
 
 
 def request_from_markers(ui_home: str | Path, parent_id: str, text: str, *,
-                         requester: str = "agent-main", limit: int = 2) -> dict:
+                         requester: str = "agent-main", trace_id: str | None = None,
+                         limit: int = 2) -> dict:
     """Хост/UI-хук: выделить из ответа главного маркеры
     `[[herness-spawn-subagent: name="Имя"]]` и создать ТОЛЬКО pending-заявки.
     Сам агент state не пишет; маркер — лишь запрос, owner-approve отдельно.
@@ -342,7 +343,8 @@ def request_from_markers(ui_home: str | Path, parent_id: str, text: str, *,
     for quoted, bare in markers:
         name = quoted or bare
         try:
-            requests.append(request_spawn(ui_home, parent_id, name, requester=requester))
+            requests.append(request_spawn(ui_home, parent_id, name, requester=requester,
+                                          trace_id=trace_id))
         except SelfSpawnError as error:
             refused.append(error.code)
     return {"markers": len(markers), "requests": requests, "refused": refused}
