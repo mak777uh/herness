@@ -251,16 +251,15 @@ if ($Mode -eq "loop-bridge" -and $Net -and -not $env:HS_COLD -and -not $HostRun 
             Write-Host $text
         }
     Write-ProfilePhase "after_accept"
-    & $python (Join-Path $root "bin\user_message.py") --journal $journalPath --verdict $verdict --criteria $criteriaAbs | Out-Null
-    Write-ProfilePhase "after_user_message"
-    Invoke-SelfSpawnHook $journalPath $verdict
         $elapsed = [math]::Round(((Get-Date) - $acceptStarted).TotalSeconds, 1)
-    & $python $streamScript events --journal $journalPath | Out-Null
-    & $python $streamScript done --verdict $verdict --seconds $elapsed --journal $journalPath --first-feedback-ms $firstFeedbackMs | Out-Null
-    Write-ProfilePhase "after_stream_done"
+    $acceptStartMs = ([DateTimeOffset]$acceptStarted).ToUnixTimeMilliseconds()
+    # T-183: merge user_message + stream events/done + telemetry into one host
+    # Python process (same functions/order; no extra LLM/read; wall_ms measured
+    # inside the helper before telemetry). Invoke-SelfSpawnHook stays after it.
+    & $python (Join-Path $root "bin\accept_finish.py") --root $root --journal $journalPath --criteria $criteriaAbs --verdict $verdict --seconds $elapsed --run $streamId --cell "herness" --warm-ask-ms $warmAskMs --first-feedback-ms $firstFeedbackMs --accept-start-ms $acceptStartMs | Out-Null
+    Write-ProfilePhase "after_finish"
+    Invoke-SelfSpawnHook $journalPath $verdict
         $wallMs = [int]((Get-Date) - $acceptStarted).TotalMilliseconds
-    & $python $telemetryScript --root $root --run $streamId --cell "herness" --status $verdict --verdict $verdict --wall-ms $wallMs --warm-ask-ms $warmAskMs --first-feedback-ms $firstFeedbackMs | Out-Null
-    Write-ProfilePhase "after_telemetry"
         $runOutcome = if ($verdict -eq "PASS") { "ok" } else { "error" }
         Write-HernessEvent "accept.run.end" "run finished" $runOutcome "" ([double]$wallMs)
         exit $acceptCode

@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T22:41:01Z",
+  "updated_at": "2026-12-16T22:43:03Z",
   "tasks": [
     {
       "id": "T-101",
@@ -7954,6 +7954,118 @@
       "trace_id": null,
       "blocked_by": [
         "T-180"
+      ]
+    },
+    {
+      "id": "T-183",
+      "title": "M1 host: next candidate after fast-stamp — accept-run pre/post / enqueue",
+      "kind": "fix",
+      "goal": "T-182 PARTIAL: fast-stamp component win (16ms vs 158ms) but end-to-end 4 rough cases not improved under load; M1 NOT MET. Analyze accept-run pre+post (1512ms median) and enqueue (750ms) from T-175/T-178/T-182; pick ONE next minimal safe host optimization (e.g. avoid redundant preflight in warm accept-run, merge postprocess, persistent process) with correctness/gates preserved; test same rough cases on temp 8792/8797+lock; before/after; if no safe win — provider-bound/limits. No sealed/main/room image; no active restart without guard.",
+      "acceptance": "Breakdown, chosen candidate, tests, temp before/after or honest negative; M1/G2 evidence; no sealed/active.",
+      "status": "done",
+      "owner": "herness-dev",
+      "impact": 5,
+      "cost": "M",
+      "tie": 30,
+      "created_at": "2026-12-16T22:32:45Z",
+      "claimed_at": "2026-12-16T22:32:46Z",
+      "finished_at": "2026-12-16T22:43:03Z",
+      "prereg": null,
+      "verdict": "PARTIAL",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "T-183 merge postprocess: t183_finish_cases 8/8 (order/args/wall_ms/no-usage) + test_contracts T-183 case; py_compile; T-182 POSIX tests 8/8",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "T-183 temp 8792/8797+lock same 4 rough cases before (HEAD a7b815f) vs after (merge): 4/4 PASS calls=1 both; streams same types; post_accept→end median 1345→390.5ms (~0.95s saved); seconds 6.5–8.8→4.7–5.9 but provider/enqueue differed; no functional regression",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "T-183 CI blocker: a7b815f run 49920986509 selftest IndexError WSL_ROOT ROOT.drive[0] on Linux; fixed cb20022 conditional os.name/drive; tests 8/8; evidence ci-fix-test/ci-a7b815f-failure",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "T-183 root/active: guard false, lock free; temp-only; concurrent T-184 active restart (final GUI 31092/qemu 15308), GUI 8048 during runs untouched by T-183; root final fast/deep rc1 docs 1/255 missing; no root rebuild/docs added by T-183; no sealed/deploy",
+          "rc": 1
+        },
+        {
+          "kind": "command",
+          "ref": "T-183 coverage M1 note updated (merge postprocess ~0.95s; M1 NOT MET; G2 unchanged); update_coverage --verify OK",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-183-evidence/summary.json",
+          "sha256": "737f2d3944ac6a5c25853a2d71b50294ca6e15e02b05ae32602df8acddcdbd2c"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-183-evidence/REPORT.md",
+          "sha256": "50282a1c5db126e3de883b47b8796b648356395399ecc03c8e8a85b0b43663b8"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-183-evidence/before-result.json",
+          "sha256": "bc69b0035a78de728659c331ceb833ded88be5bd79f4f09e77dff50a01dd4650"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-183-evidence/after-result.json",
+          "sha256": "1df634a85d7b661f1525840a0dbffb21e05b8c72138f12227e831528f7f08ba2"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-183-evidence/ci-fix-test.txt",
+          "sha256": "29f6e8258e8072bc458a0543f81d0f7cd792be84765d4f3f4a0055152bf931da"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-183-evidence/coverage-before.json",
+          "sha256": "46beda5f5aa2758f8d01fa98e75f8fd15af0d2d3ded92d84e0d54681adf1b1a6"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-183-evidence/coverage-after.json",
+          "sha256": "9a3934592f6f36357a7bbaf7cd110ca6bd2f68f741e36eed1201a555f4a643a2"
+        },
+        {
+          "kind": "file",
+          "ref": "bin/accept_finish.py",
+          "sha256": "4351c992b7136da58b05a1f3b4b2bbf3e05574a3dc58bd22a2bbc66234bb8420"
+        },
+        {
+          "kind": "file",
+          "ref": "core-rs/accept-run.ps1",
+          "sha256": "d749236384e6965bc28dbb2b3b893adebd041cd0b2e529c21efd39a59a0cf0e1"
+        },
+        {
+          "kind": "file",
+          "ref": "tests/t183_finish_cases.py",
+          "sha256": "0ccd05d2c79ea282196f79d65ed4d13f81b029944f71efe278e9833b2b2b998c"
+        },
+        {
+          "kind": "file",
+          "ref": "tests/test_contracts.py",
+          "sha256": "353c2605ae610bc3063ce1754eb626ad5a5fbf449498b9fb2d446b3a2bdd4986"
+        },
+        {
+          "kind": "file",
+          "ref": "bin/build_room.py",
+          "sha256": "0543ea9171aaaccf9d5af6bd2ce40753cd744a23b7e2924e960927c5fb1527dc"
+        }
+      ],
+      "limitations": "T-183 PARTIAL: one minimal safe host candidate delivered — merge accept-run postprocess into bin/accept_finish.py (same stream events/user_message/done/telemetry functions and order; wall_ms computed before telemetry); post_accept→end median 1345→390.5ms (~0.95s saved), 4/4 PASS/calls=1 before and after, same stream event types; seconds 6.5–8.8→4.7–5.9 but provider and enqueue also differed (before provider 2376–5160, after 1808–3260), so raw seconds not solely attributable; phase is direct host evidence. **M1 NOT MET** (best 4.7s); E-0195 4/10 provider-bound/6/10 host+provider unchanged. Tests t183 8/8, t182 8/8 (POSIX/Windows WSL_ROOT), test_contracts case. CI blocker a7b815f (run 49920986509 selftest IndexError on Linux ROOT.drive) fixed cb20022; blocker run 49922856002 in_progress. Root/active: T-183 temp 8792/8797+lock only; concurrent T-184 restarted active (final GUI 31092/qemu 15308; GUI 8048 during T-183 runs not touched); guard false, lock free; final root fast/deep rc1 docs 1/255 missing (concurrent docs; no root rebuild by T-183). No sealed/loopmod/main/room image/W03/W18/accept.py/gates changes; no active deploy/restart by T-183. Sample 4 before+4 after one run; no statistical claim.",
+      "reason": "Merge postprocess safe host win ~0.95s (post phase 1345→390.5ms); 4/4 PASS both; M1 NOT MET (>4s); G2 E-0195 unchanged; CI blocker WSL_ROOT fixed cb20022; no sealed/active changes.",
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-182"
       ]
     },
     {

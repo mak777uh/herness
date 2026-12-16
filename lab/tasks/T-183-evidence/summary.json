@@ -1,0 +1,275 @@
+{
+  "task": "T-183 M1 host: merge accept-run postprocess",
+  "chosen": "merge postprocess: one host Python process (bin/accept_finish.py) runs stream events + user_message + stream done + telemetry with same functions/order; accept-run replaces 4 Python invocations; wall_ms measured before telemetry in helper.",
+  "before": [
+    {
+      "index": 1,
+      "task": "превет",
+      "verdict": "PASS",
+      "seconds": 6.5,
+      "calls": 1,
+      "kind": "ok",
+      "provider_ms": 2376,
+      "room_ms": 309,
+      "enqueue_ms": 1019,
+      "total_ms": 5928,
+      "pre_post_ms": 2224,
+      "preflight_wait_ms": 732,
+      "post_accept_to_end_ms": 1385,
+      "phases": {
+        "after_stream_start": 256,
+        "after_preflight": 886,
+        "before_warm": 988,
+        "after_warm": 3684,
+        "after_accept": 3949,
+        "after_user_message": 4195,
+        "after_stream_done": 4895,
+        "after_telemetry": 5334
+      }
+    },
+    {
+      "index": 2,
+      "task": "Ты тут?",
+      "verdict": "PASS",
+      "seconds": 8.8,
+      "calls": 1,
+      "kind": "ok",
+      "provider_ms": 5160,
+      "room_ms": 269,
+      "enqueue_ms": 1036,
+      "total_ms": 8321,
+      "pre_post_ms": 1856,
+      "preflight_wait_ms": 629,
+      "post_accept_to_end_ms": 1164,
+      "phases": {
+        "after_stream_start": 222,
+        "after_preflight": 757,
+        "before_warm": 851,
+        "after_warm": 6293,
+        "after_accept": 6503,
+        "after_user_message": 6700,
+        "after_stream_done": 7268,
+        "after_telemetry": 7667
+      }
+    },
+    {
+      "index": 3,
+      "task": "как дела???",
+      "verdict": "PASS",
+      "seconds": 7.8,
+      "calls": 1,
+      "kind": "ok",
+      "provider_ms": 3992,
+      "room_ms": 276,
+      "enqueue_ms": 906,
+      "total_ms": 7240,
+      "pre_post_ms": 2066,
+      "preflight_wait_ms": 691,
+      "post_accept_to_end_ms": 1305,
+      "phases": {
+        "after_stream_start": 194,
+        "after_preflight": 792,
+        "before_warm": 885,
+        "after_warm": 5173,
+        "after_accept": 5431,
+        "after_user_message": 5682,
+        "after_stream_done": 6317,
+        "after_telemetry": 6736
+      }
+    },
+    {
+      "index": 4,
+      "task": "Ты бот?",
+      "verdict": "PASS",
+      "seconds": 6.9,
+      "calls": 1,
+      "kind": "ok",
+      "provider_ms": 2808,
+      "room_ms": 252,
+      "enqueue_ms": 958,
+      "total_ms": 6240,
+      "pre_post_ms": 2222,
+      "preflight_wait_ms": 721,
+      "post_accept_to_end_ms": 1474,
+      "phases": {
+        "after_stream_start": 223,
+        "after_preflight": 840,
+        "before_warm": 944,
+        "after_warm": 4017,
+        "after_accept": 4268,
+        "after_user_message": 4571,
+        "after_stream_done": 5269,
+        "after_telemetry": 5742
+      }
+    }
+  ],
+  "after": [
+    {
+      "index": 1,
+      "task": "превет",
+      "verdict": "PASS",
+      "seconds": 4.7,
+      "calls": 1,
+      "kind": "ok",
+      "provider_ms": 1808,
+      "room_ms": 231,
+      "enqueue_ms": 918,
+      "total_ms": 4387,
+      "pre_post_ms": 1430,
+      "preflight_wait_ms": 604,
+      "post_accept_to_end_ms": 406,
+      "phases": {
+        "after_stream_start": 199,
+        "after_preflight": 714,
+        "before_warm": 803,
+        "after_warm": 2856,
+        "after_accept": 3090,
+        "after_finish": 3496
+      }
+    },
+    {
+      "index": 2,
+      "task": "Ты тут?",
+      "verdict": "PASS",
+      "seconds": 5.1,
+      "calls": 1,
+      "kind": "ok",
+      "provider_ms": 2232,
+      "room_ms": 254,
+      "enqueue_ms": 719,
+      "total_ms": 4746,
+      "pre_post_ms": 1541,
+      "preflight_wait_ms": 691,
+      "post_accept_to_end_ms": 393,
+      "phases": {
+        "after_stream_start": 209,
+        "after_preflight": 796,
+        "before_warm": 900,
+        "after_warm": 3403,
+        "after_accept": 3669,
+        "after_finish": 4062
+      }
+    },
+    {
+      "index": 3,
+      "task": "как дела???",
+      "verdict": "PASS",
+      "seconds": 5.9,
+      "calls": 1,
+      "kind": "ok",
+      "provider_ms": 3260,
+      "room_ms": 208,
+      "enqueue_ms": 645,
+      "total_ms": 5525,
+      "pre_post_ms": 1412,
+      "preflight_wait_ms": 582,
+      "post_accept_to_end_ms": 388,
+      "phases": {
+        "after_stream_start": 173,
+        "after_preflight": 672,
+        "before_warm": 755,
+        "after_warm": 4237,
+        "after_accept": 4524,
+        "after_finish": 4912
+      }
+    },
+    {
+      "index": 4,
+      "task": "Ты бот?",
+      "verdict": "PASS",
+      "seconds": 4.7,
+      "calls": 1,
+      "kind": "ok",
+      "provider_ms": 1948,
+      "room_ms": 209,
+      "enqueue_ms": 828,
+      "total_ms": 4308,
+      "pre_post_ms": 1323,
+      "preflight_wait_ms": 560,
+      "post_accept_to_end_ms": 376,
+      "phases": {
+        "after_stream_start": 193,
+        "after_preflight": 684,
+        "before_warm": 753,
+        "after_warm": 2921,
+        "after_accept": 3136,
+        "after_finish": 3512
+      }
+    }
+  ],
+  "comparison": {
+    "post_accept_to_end_before_ms": [
+      1385,
+      1164,
+      1305,
+      1474
+    ],
+    "post_accept_to_end_after_ms": [
+      406,
+      393,
+      388,
+      376
+    ],
+    "post_before_median_ms": 1345.0,
+    "post_after_median_ms": 390.5,
+    "post_saved_median_ms": 954.5,
+    "seconds_before": [
+      6.5,
+      8.8,
+      7.8,
+      6.9
+    ],
+    "seconds_after": [
+      4.7,
+      5.1,
+      5.9,
+      4.7
+    ],
+    "provider_before": [
+      2376,
+      5160,
+      3992,
+      2808
+    ],
+    "provider_after": [
+      1808,
+      2232,
+      3260,
+      1948
+    ],
+    "enqueue_before": [
+      1019,
+      1036,
+      906,
+      958
+    ],
+    "enqueue_after": [
+      918,
+      719,
+      645,
+      828
+    ],
+    "preflight_wait_before": [
+      732,
+      629,
+      691,
+      721
+    ],
+    "preflight_wait_after": [
+      604,
+      691,
+      582,
+      560
+    ],
+    "note": "post_accept→end phase (accept result ready to telemetry done) dropped ~1.35s→0.39s median (~0.95s saved). seconds 6.5–8.8→4.7–5.9, but provider/enqueue also differed, so raw seconds not solely attributable; phase is direct host evidence. All 4/4 PASS both, calls=1; streams same 5 event types (run_start/phase/llm_start/usage/done). M1 still >4s."
+  },
+  "tests": [
+    "tests/t183_finish_cases.py 8/8 (events→user_message→usage+done→telemetry order, verdict/seconds/first_feedback, argv, wall_ms, no-usage case)",
+    "tests/t182_stamp_cases.py 8/8 (POSIX/Windows WSL_ROOT + stamp freshness); test_contracts includes T-183 case",
+    "py_compile accept_finish"
+  ],
+  "ci_blocker": "a7b815f run 49920986509 selftest failed: tests/t182_stamp_cases import build_room -> WSL_ROOT indexed ROOT.drive[0] on Linux (drive='') IndexError. Fixed cb20022: wsl_root_for() conditional os.name=='nt' and drive; POSIX returns root.as_posix(); tests 8/8; run 49922856002 was in_progress at finalize.",
+  "root_active": "T-183 temp runs used only 8792/8797+lock; active remains owned by concurrent T-184 (GUI PID at final 31092, qemu 15308; active GUI 8048 existed during T-183 runs, not touched by T-183). guard blocked=false at check; lock free. Root final fast/deep rc=1: docs 1/255 missing (docs changed concurrently, after T-179/T-184; T-183 added no docs and did not rebuild root). No active deploy/restart by T-183.",
+  "m1_g2": "M1 NOT MET; G2 E-0195 adjudication unchanged: rough-10 4/10 provider-bound, 6/10 host+provider (T-180). T-183 safe host postprocess win ~0.95s; still >4s; lead/owner decision and further host/provider work remain.",
+  "boundary": "no sealed/loopmod/main/room image/W03/W18/accept.py/gates changes; no active deploy/restart; temp runs only; pre-merge before used HEAD a7b815f accept-run (fast-stamp) and post-merge after cb20022 HEAD+new accept-run/helper."
+}
