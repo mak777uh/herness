@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-16T13:46:52Z`; задач: 82; open: 0; active: 2; blocked: 53; done: 27; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-16T14:09:39Z`; задач: 82; open: 0; active: 1; blocked: 53; done: 28; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - готовых open-задач нет; см. вопросы и blocked.
@@ -9,7 +9,6 @@
 ## Активные
 
 - `T-128` — D-92/task-75: проектная структура UI — только главные вкладки, сабагенты в отдельной панели, задачи по главному/проекту, авто-разбор в рамках проекта (owner: room-ui)
-- `T-129` — D-92/T-126 follow-up: CI allowlist — легализовать синтетический generic_secret в tests/cell_forge_cases.py, вернуть gates/негативы в зелёный (owner: herness-dev)
 
 ## Вопросы, требующие ответа
 

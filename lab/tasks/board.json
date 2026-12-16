@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T13:46:52Z",
+  "updated_at": "2026-12-16T14:09:39Z",
   "tasks": [
     {
       "id": "T-101",
@@ -2871,18 +2871,44 @@
       "kind": "fix",
       "goal": "D-92 CI green / T-126 closure",
       "acceptance": "CI gates: allowlist 0 проблем (tests/cell_forge_cases.py generic_secret имеет строку манифеста с причиной); test_allowlist_audit и gates зелёные; новые тесты не ослаблять; без root rebuild/деплоя; зафиксировать evidence и limitations",
-      "status": "claimed",
+      "status": "done",
       "owner": "herness-dev",
       "impact": 4,
       "cost": "S",
       "tie": -30,
       "created_at": "2026-12-16T13:46:52Z",
       "claimed_at": "2026-12-16T13:46:52Z",
-      "finished_at": null,
+      "finished_at": "2026-12-16T14:09:39Z",
       "prereg": null,
-      "verdict": null,
-      "evidence": [],
-      "limitations": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "command",
+          "ref": "gh run view 49814534156 --repo mak777uh/herness: gates SUCCESS 7/7 (head 16bddd1; includes гейты auto, негативные тесты инструмента, Rust, Lean, claims, admission, plugin)",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "python3 bin/allowlist_audit.py — PASS, подавленных совпадений 3 пар (8 матчей), строк манифеста 3",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "python3 tests/test_allowlist_audit.py — 8/8",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "python3 tests/test_contracts.py — 56/56 (T-126 helper 25/25, без ослабления тестов)",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/lab/secrets-allowlist.jsonl",
+          "sha256": "9b8f9d2380626279226bc75d2fce1dba8a93148589589299ac291f84b0023a8d"
+        }
+      ],
+      "limitations": "T-129: легализован только синтетический generic_secret в tests/cell_forge_cases.py (path/pattern_id/reason/date); сканер/зона SECRET_ALLOWLIST и тесты T-126 не ослаблены (tests/ уже был в зоне), generic_secret-строка не даёт доступа к другим файлам. Локальный полный прогон gates авто упирался в чужие незакоммиченные research/outputs/link-check.txt (C-0207) и нехватку памяти WSL на gate_rust — CI на чистом дереве зелёный (gh run 49814534156, 7/7). Root-образ не пересобирался/не деплоился (активный QEMU держит acc.img); активные GUI/root/история/ключи/S13/intake не менялись; docs-долг отдельно.",
       "reason": null,
       "question": null,
       "controls": null,

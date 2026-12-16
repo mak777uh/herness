@@ -1,0 +1,31 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "gh run view 49814534156 --repo mak777uh/herness: gates SUCCESS 7/7 (head 16bddd1; includes гейты auto, негативные тесты инструмента, Rust, Lean, claims, admission, plugin)",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "python3 bin/allowlist_audit.py — PASS, подавленных совпадений 3 пар (8 матчей), строк манифеста 3",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "python3 tests/test_allowlist_audit.py — 8/8",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "python3 tests/test_contracts.py — 56/56 (T-126 helper 25/25, без ослабления тестов)",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/lab/secrets-allowlist.jsonl",
+      "sha256": "9b8f9d2380626279226bc75d2fce1dba8a93148589589299ac291f84b0023a8d"
+    }
+  ],
+  "limitations": "T-129: легализован только синтетический generic_secret в tests/cell_forge_cases.py (path/pattern_id/reason/date); сканер/зона SECRET_ALLOWLIST и тесты T-126 не ослаблены (tests/ уже был в зоне), generic_secret-строка не даёт доступа к другим файлам. Локальный полный прогон gates авто упирался в чужие незакоммиченные research/outputs/link-check.txt (C-0207) и нехватку памяти WSL на gate_rust — CI на чистом дереве зелёный (gh run 49814534156, 7/7). Root-образ не пересобирался/не деплоился (активный QEMU держит acc.img); активные GUI/root/история/ключи/S13/intake не менялись; docs-долг отдельно."
+}

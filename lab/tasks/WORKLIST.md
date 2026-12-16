@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T13:46:52Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T14:09:39Z`.
 
 ## Сводка
 - всего задач: 82
-- open: 0; active: 2; blocked: 53; done: 27
+- open: 0; active: 1; blocked: 53; done: 28
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -19,7 +19,6 @@
 ## Активные
 
 - `T-128` — D-92/task-75: проектная структура UI — только главные вкладки, сабагенты в отдельной панели, задачи по главному/проекту, авто-разбор в рамках проекта · owner: room-ui · status: claimed
-- `T-129` — D-92/T-126 follow-up: CI allowlist — легализовать синтетический generic_secret в tests/cell_forge_cases.py, вернуть gates/негативы в зелёный · owner: herness-dev · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -132,6 +131,7 @@
 
 ## Закрытые (последние)
 
+- `T-129` — PASS · 2026-12-16T14:09:39Z — D-92/T-126 follow-up: CI allowlist — легализовать синтетический generic_secret в tests/cell_forge_cases.py, вернуть gates/негативы в зелёный
 - `T-127` — PASS · 2026-12-16T13:43:11Z — D-85/task-66: UI-панель «Модули» — журнал последних действий (ui-module-actions.jsonl), read-only, без prompt/секретов; тесты/скриншот
 - `T-126` — PASS · 2026-12-16T13:34:49Z — D-92/task-43 slice 2: sandbox-исполнение одобренной read-only ячейки — capabilities enforcement, timeout/budget, audit; без UI/сети/записи
 - `T-125` — PASS · 2026-12-16T13:21:49Z — D-92/agent teams: автодиспетчер доски — round-robin назначение open-задач herness-dev/room-ui (не более 1 активной), dispatch.json+правило+расписание
@@ -151,7 +151,6 @@
 - `T-111` — PASS · 2026-12-16T00:25:41Z — D-92/task-42 slice: owner-gated включение UI-модулей (по умолчанию выкл; enable/disable + аудит)
 - `T-110` — PASS · 2026-12-16T00:18:50Z — D-92/task-42 slice: аудит действий UI-модулей (append-only JSONL, без prompt/секретов)
 - `T-109` — PASS · 2026-12-16T00:04:31Z — D-92/task-42 slice: декларативные UI-модули (JSON prompt-actions), панель «Модули», hot-reload без рестарта
-- `T-108` — PASS · 2026-12-15T23:49:49Z — D-83/task-59 slice: LKG-образ root — acc.img.lkg перед заменой; rescue видит его
 
 ## Stuck-guard
 
