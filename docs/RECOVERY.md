@@ -121,7 +121,7 @@ launcher/UI/комната/QEMU не перезапускались и не де
 | файл/CLI | назначение |
 |---|---|
 | `bin/break_glass.py` / `core/break_glass.py` | owner break-glass без UI/комнаты/модели/сети: `status`, `safe-mode-on/off`, `restore-ui-state`, `restore-image` (явный `--root`, active-guard), `disable-extension`, `disable-all-extensions`, `reset-watchdog`. Все действия, кроме read-only `status`, требуют owner-auth; отказ/неверный auth ничего не меняют и пишутся в `rescue-audit.jsonl`. `restore-image` сохраняет backup, снимает readiness-штамп; `disable-all` не удаляет манифесты/историю, enabled-список получает `.lkg`. |
-| `bin/watchdog.py` / `core/watchdog.py` | внешний/хост watchdog: `status`, `record ok|fail`, `check --health-cmd` (команду задаёт владелец/супервизор, не агент), `reset` (owner-auth). N неуспехов в окне → safe-mode; счётчик/причина в `ui-home/data/watchdog.json` (или `--state-file` в защищённом каталоге); нет автоматического перезапуска и автоматического снятия safe-mode; успех сбрасывает счётчик, но не trigger/safe-mode; reset требует owner-auth. |
+| `bin/watchdog.py` / `core/watchdog.py` | внешний/хост watchdog: `status`, `record ok|fail`, `check --health-cmd` (команду задаёт владелец/супервизор, не агент), `reset` (owner-auth). N неуспехов в окне → safe-mode; счётчик/причина в ui-home/data/watchdog.json (или `--state-file` в защищённом каталоге); нет автоматического перезапуска и автоматического снятия safe-mode; успех сбрасывает счётчик, но не trigger/safe-mode; reset требует owner-auth. |
 | `bin/rescue_agent.py` / `core/rescue_agent.py` | минимальный rescue-agent/CLI: `diagnose`/`plan`/`report` — read-only диагностика (root/acc.img/LKG, pending intake, safe-mode, watchdog, owner-auth, state/LKG, enabled-модули) и детерминированные подсказки команд. `model_used=false`, `network_used=false`; нет shell/write/subprocess; ремонт — только owner-gated break-glass/rescue. |
 | `tests/recovery_cases.py` + кейс T-235 в `test_contracts.py` | R1–R10 host-level E2E и негативные контроли; temp только. |
 
@@ -154,7 +154,7 @@ launcher/UI/комната/QEMU не перезапускались и не де
    (включая safe-mode-on); обычный `rescue safe-mode --on` по-прежнему доступен без
    пароля. Если владелец потерял owner-auth/не может ввести пароль, остаётся ручной
    файловый доступ хоста (вне агента); это ограничение PBKDF2-примитива, не HSM/биометрия.
-4. **Watchdog:** счётчик по умолчанию в `ui-home/data/watchdog.json`; для продакшена
+4. **Watchdog:** счётчик по умолчанию в ui-home/data/watchdog.json; для продакшена
    вынести `--state-file` в защищённый каталог вне agent-writable зоны. Watchdog не
    перезапускает UI/комнату и не снимает safe-mode; это осознанно. Коррумпированный
    `watchdog.json` не блокирует работу, но счётчик начинается заново с audit

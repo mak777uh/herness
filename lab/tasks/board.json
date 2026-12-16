@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T16:30:39Z",
+  "updated_at": "2026-12-16T16:38:47Z",
   "tasks": [
     {
       "id": "T-101",
@@ -4000,13 +4000,13 @@
       "kind": "build",
       "goal": "D-92 M7/M32 GAS/GOS compatibility / repo coordination",
       "acceptance": "fixtures manifest/capability/task/deed; двусторонняя проверка (наш verifier ↔ gnu.*); COMPATIBILITY-GAS.md с версиями/полями/тестами; issue/PR drafts для gas-gos-gus и herness; pinned commit; CI без сети; security — приватно; никакого копирования/форка GAS; лицензии/attribution; после T-141; no active root/UI",
-      "status": "open",
-      "owner": null,
+      "status": "claimed",
+      "owner": "herness-dev",
       "impact": 4,
       "cost": "M",
       "tie": -25,
       "created_at": "2026-12-16T15:38:57Z",
-      "claimed_at": null,
+      "claimed_at": "2026-12-16T16:31:14Z",
       "finished_at": null,
       "prereg": null,
       "verdict": null,
@@ -4392,6 +4392,30 @@
         "T-142",
         "T-144"
       ]
+    },
+    {
+      "id": "T-153",
+      "title": "D-92/CI: починить link-gate после T-142/T-150/T-235/T-240 — root-relative ссылки pilot/coordination, API deed, RECOVERY/SELF-EXTENSION future paths; CI green",
+      "kind": "fix",
+      "goal": "D-92 CI green / pointers ratchet",
+      "acceptance": "pointers problems 0 on clean commit; pilot/coordination/API/RECOVERY/SELF-EXTENSION links fixed; no T-143/T-144 WIP committed; CI gates rerun; evidence; no root/UI/state",
+      "status": "claimed",
+      "owner": "lead",
+      "impact": 5,
+      "cost": "S",
+      "tie": -35,
+      "created_at": "2026-12-16T16:38:47Z",
+      "claimed_at": "2026-12-16T16:38:47Z",
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
     }
   ]
 }

@@ -216,12 +216,12 @@ T-235/T-241/T-242, не раньше.
 **остаётся выключенным** до T-111 действия владельца.
 
 ### 7.1 Что можно менять (future implementation; сейчас не создаётся)
-- **Новые файлы (future):** `bin/self_extension.py` (request/inspect/approve/deny/
-  stage/verify/apply/rollback/status), `core/self_extension.py`, `tests/self_extension_cases.py`
+- **Новые файлы (future):** bin/self_extension.py (request/inspect/approve/deny/
+  stage/verify/apply/rollback/status), core/self_extension.py, tests/self_extension_cases.py
   (+ test_contracts case), `docs/SELF-EXTENSION-MVP.md` (этот документ).
 - **Extension layer:** `data/ui-modules/<id>.json` (target, allowlist) в **temp UI home**;
   `data/self-extension/{requests,staging,lkg,transactions,audit.jsonl}` в temp/owner home.
-- **Переиспользовать:** `core/owner_auth` (owner-auth); T-116 canonical digest helper/
+- **Переиспользовать:** core/owner_auth (owner-auth); T-116 canonical digest helper/
   спецификацию; T-109 manifest schema; T-111 `ui-modules-enabled.json` — **только
   читать**, не менять; T-110/T-127 audit-панель — только как существующий журнал.
 - **Не менять:** `state.json`, `data/self-spawn/*`, `data/cell-forge/*`, `intake/*`,
@@ -270,7 +270,7 @@ T-235/T-241/T-242, не раньше.
 6. **Границы:** active root/GUI/state/история/ключи/`intake`/`research` не изменены;
    новых агентов/ячеек нет; никакого кода агента не исполняется; deploy/rebuild не
    выполнялись; evidence — temp-пути/хеши/аудит/тест-лог.
-7. **Evidence:** `lab/tasks/T-xxx-result.json` (future) с командами/negative tests/
+7. **Evidence:** lab/tasks/T-xxx-result.json (future) с командами/negative tests/
    audit/хешами/limitations; при отсутствии active/G1 — явно «phase 1 temp, не
    production».
 

@@ -9,7 +9,7 @@ production/G1, **не** Union. Текущая ячейка — **один гра
 
 Один цикл право→софт для citizen-ячейки:
 
-1. **lexspec** (`law/lexspec/citizen-access.lex.json` + `corpus/…txt`): два
+1. **lexspec** (`pilot/citizen-cell/law/lexspec/citizen-access.lex.json` + `pilot/citizen-cell/law/lexspec/corpus/citizen-access-2026-12-16.txt`): два
    анкерованных атома — право читать собственный архив и обязанность посредника
    обрабатывать обращение; `lexcheck` (pinned `parts/lexspec`) → `CHECKED_ANCHORED`,
    coverage 1.0, 2/2 anchored. `not_claimed` обязателен.
@@ -21,28 +21,28 @@ production/G1, **не** Union. Текущая ячейка — **один гра
    S-004 obligation → refusal) → ports.
 4. **bridge_contract** (pinned `bin/bridge_contract.py`): порты `(A,G,R)` для
    read/search; `A_peer ⊆ G_self`; read.a2 (обязанность цитировать) —
-   `NOT-TRANSLATABLE-LIVENESS` + живой `lab/failures/F-0095.md`; read/search
+   `NOT-TRANSLATABLE-LIVENESS` + живой `pilot/citizen-cell/lab/failures/F-0095.md`; read/search
    покрыты policy/closure/runtime-delegated/refused.
 5. **T-141 provider/verifier** (`provider/`): citizen `citizen:pilot` с law stack
    (`nomos=["ca-pipeda-4-10-2"]`, custom pilot lexspec root, allowed read/search,
    resource `archive:citizen`, liveness `cite`), owner-signed capability;
    `policy.evaluate` allow для read/search; deny для write/cite и для
    CONFLICT/UNDETERMINED/gaps/lexspec REFUSED/liveness (fail-closed).
-6. **policy bundle + generated read-only bridge/tests**: `generated/policy-bundle.json`,
-   `generated/read_only_bridge.py`, `generated/test_read_only_bridge.py`,
-   `generated/evidence/deed.json`; deed **unsigned** (`signed:false`) — внешний
+6. **policy bundle + generated read-only bridge/tests**: `pilot/citizen-cell/generated/policy-bundle.json`,
+   `pilot/citizen-cell/generated/read_only_bridge.py`, `pilot/citizen-cell/generated/test_read_only_bridge.py`,
+   `pilot/citizen-cell/generated/evidence/deed.json`; deed **unsigned** (`signed:false`) — внешний
    verify/deed — T-143/P2.
 
 ## Файлы
 
-- `law/lexspec/` — модельный текст, `citizen-access.lex.json` (LF, revision header).
-- `law/norms/` — `source.jsonl`, `rules.jsonl`, `priority.jsonl`, `translation.json`.
-- `lab/tools/policy.json`, `contracts.json` — read/search, ресурсы
-  `/citizen/archive/**`; `lab/failures/F-0095.md` — liveness refusal;
-  `lab/tools/norms-pipeline-examples.json` — data-only примеры конвейера.
+- `pilot/citizen-cell/law/lexspec/` — модельный текст, `citizen-access.lex.json` (LF, revision header).
+- `pilot/citizen-cell/lab/norms/` — `source.jsonl`, `rules.jsonl`, `priority.jsonl`, `translation.json`.
+- `pilot/citizen-cell/lab/tools/policy.json`, `pilot/citizen-cell/lab/tools/contracts.json` — read/search, ресурсы
+  `/citizen/archive/**`; `pilot/citizen-cell/lab/failures/F-0095.md` — liveness refusal;
+  `pilot/citizen-cell/lab/tools/norms-pipeline-examples.json` — data-only примеры конвейера.
 - `bin/law_bridge_pilot.py` — драйвер (read-only, temp; ничего не пишет в pilot,
   кроме явно указанного `--out`).
-- `generated/` — сгенерированные артефакты (read_only bridge/tests/bundle/deed).
+- `pilot/citizen-cell/generated/` — сгенерированные артефакты (read_only bridge/tests/bundle/deed).
 
 ## Запуск/проверка
 

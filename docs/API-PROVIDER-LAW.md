@@ -187,7 +187,7 @@ country; Union — future T-146), модельный lexspec-текст с дв�
 `ca-pipeda-4-10-2` (`COMPATIBLE`, gaps 0), `norms_pipeline` 6 шагов (3 источника,
 7 правил, 5 приоритетов, 1 отказ liveness), `bridge_contract` `A_peer ⊆ G_self`
 (read/search; F-0095 `NOT-TRANSLATABLE-LIVENESS`), policy bundle и generated
-read-only bridge/tests, unsigned deed (`generated/evidence/deed.json`).
+read-only bridge/tests, unsigned deed (`pilot/citizen-cell/generated/evidence/deed.json`).
 
 Для пилота T-141 provider получил **опциональный** `--lexspec-root` (pilot-корень
 statement; pinned `lexcheck`/`nomos` код остаётся из `parts/`; default — pinned
