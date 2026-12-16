@@ -1,0 +1,41 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "python tests/test_contracts.py (49/49)",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "bin/rescue.py owner-auth --setup/--verify/--status (temp ui-home, env passphrase)",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/core/owner_auth.py",
+      "sha256": "96344b1cbfba6e590da5ec6e2c2bc108e5e7a122adecc7258786b897555b5b57"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/bin/rescue.py",
+      "sha256": "b582771fca06732729630f4c4f1748f1bac82745d6721188f4b2c91852a4b21f"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/core/rescue.py",
+      "sha256": "f9eec88c3e0c24c23f89f7b25640ea5a8df33adf891e183ec81cbabb4eeaf2c5"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/tests/test_contracts.py",
+      "sha256": "0da710826088e0e3197c9c03a91120d229c17e49df5648f1875316cf50d52071"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-lab/OWNER-AUTH.md",
+      "sha256": "68d9d2e4a1b6b63cc423b0407e5333bd39fde325e7aec85c9ecb4a411ec8636d"
+    }
+  ],
+  "limitations": "T-118: только primitive — setup/verify/status; PBKDF2-хеш в ui-home вне root; destructive restore/rollback и owner-gated действия ещё не подключены; safe-mode не требует owner-auth; это не аппаратная/биометрическая авторизация и не защита от процесса под тем же пользователем Windows. docs/RESCUE в root не обновлён из-за недоступности WSL; описание в C:/111/herness-lab/OWNER-AUTH.md. Активный GUI/образ не менялись."
+}

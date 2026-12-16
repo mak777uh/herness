@@ -8,7 +8,9 @@ safe mode/rollback ещё не реализованы (task-59). Никаких 
 from __future__ import annotations
 
 import argparse
+import getpass
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -17,15 +19,18 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from core.rescue import (  # noqa: E402
-    DESTRUCTIVE_COMMANDS, READ_ONLY_COMMANDS, SAFE_MODE_COMMAND, RescueError,
-    rescue_destructive, rescue_export, rescue_last_error, rescue_list_lkg, rescue_logs,
-    rescue_safe_mode, rescue_status,
+    DESTRUCTIVE_COMMANDS, OWNER_AUTH_COMMAND, READ_ONLY_COMMANDS, SAFE_MODE_COMMAND,
+    RescueError, rescue_destructive, rescue_export, rescue_last_error, rescue_list_lkg,
+    rescue_logs, rescue_safe_mode, rescue_status,
+)
+from core.owner_auth import (  # noqa: E402
+    OwnerAuthError, owner_auth_status, setup_owner_auth, verify_owner_auth,
 )
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="herness rescue — read-only diagnostics (task-59 slice)")
-    parser.add_argument("command", choices=READ_ONLY_COMMANDS + (SAFE_MODE_COMMAND,) + DESTRUCTIVE_COMMANDS)
+    parser.add_argument("command", choices=READ_ONLY_COMMANDS + (SAFE_MODE_COMMAND, OWNER_AUTH_COMMAND) + DESTRUCTIVE_COMMANDS)
     parser.add_argument("--root", default=str(ROOT), help="корень herness (read-only)")
     parser.add_argument("--ui-home", help="дом UI (например %LOCALAPPDATA%\\herness-ui) для проверки state/LKG")
     parser.add_argument("--tail", type=int, default=40)
@@ -36,6 +41,13 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--on", action="store_true", help="safe-mode: включить флаг UI")
     mode.add_argument("--off", action="store_true", help="safe-mode: снять флаг UI")
     parser.add_argument("--reason", default="", help="safe-mode: причина (редактируется)")
+    auth_action = parser.add_mutually_exclusive_group()
+    auth_action.add_argument("--setup", action="store_true", help="owner-auth: задать пароль владельца")
+    auth_action.add_argument("--verify", action="store_true", help="owner-auth: проверить пароль")
+    auth_action.add_argument("--status", action="store_true", help="owner-auth: статус без пароля")
+    parser.add_argument("--force", action="store_true", help="owner-auth: заменить существующий пароль")
+    parser.add_argument("--passphrase-env", default="HERNESS_OWNER_PASSPHRASE",
+                        help="owner-auth: имя env с паролем (не аргумент командной строки)")
     args = parser.parse_args(argv)
     try:
         if args.command in DESTRUCTIVE_COMMANDS:
@@ -48,6 +60,30 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"safe-mode включён: {path}; перезапустите UI; root не менялся")
             else:
                 print("safe-mode снят; перезапустите UI; root не менялся")
+            return 0
+        if args.command == OWNER_AUTH_COMMAND:
+            if not args.ui_home:
+                raise RescueError("owner-auth требует --ui-home <дом UI>")
+            if args.setup or args.verify:
+                passphrase = os.environ.get(args.passphrase_env)
+                if passphrase is None and sys.stdin.isatty():
+                    passphrase = getpass.getpass("Пароль владельца: ")
+                if not passphrase:
+                    raise RescueError(
+                        f"owner-auth: задайте env {args.passphrase_env} (пароль не принимается аргументом)"
+                    )
+                if args.setup:
+                    path = setup_owner_auth(args.ui_home, passphrase, force=args.force)
+                    print(f"owner-auth настроен: {path}; пароль не сохранён")
+                    return 0
+                ok = verify_owner_auth(args.ui_home, passphrase)
+                print("owner-auth: OK" if ok else "owner-auth: FAIL")
+                return 0 if ok else 1
+            if args.status:
+                status = owner_auth_status(args.ui_home)
+                print(json.dumps(status, ensure_ascii=False, indent=2))
+                return 0
+            raise RescueError("owner-auth: нужен --setup, --verify или --status")
         if args.command == "status":
             data = rescue_status(args.root, ui_home=args.ui_home)
             if args.json:
@@ -85,6 +121,9 @@ def main(argv: list[str] | None = None) -> int:
     except RescueError as error:
         print(f"REFUSED: {error}", file=sys.stderr)
         return error.exit_code
+    except OwnerAuthError as error:
+        print(f"REFUSED: {error}", file=sys.stderr)
+        return 2
     except OSError as error:
         print(f"FAIL: {error}", file=sys.stderr)
         return 1

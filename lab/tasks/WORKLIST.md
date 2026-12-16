@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T01:15:51Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T01:23:36Z`.
 
 ## Сводка
-- всего задач: 70
-- open: 0; active: 0; blocked: 53; done: 17
+- всего задач: 71
+- open: 0; active: 0; blocked: 53; done: 18
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -131,6 +131,7 @@
 
 ## Закрытые (последние)
 
+- `T-118` — PASS · 2026-12-16T01:23:36Z — D-83/task-59 slice: owner-auth primitive — PBKDF2-хеш пароля владельца в ui-home (setup/verify/status; no plaintext)
 - `T-117` — PARTIAL · 2026-12-16T01:15:51Z — D-83/task-59 slice: safe mode — rescue safe-mode --on/--off и UI-флаг: модули/авто-ask/continuous/авто-цель отключены
 - `T-116` — PASS · 2026-12-16T01:01:46Z — D-92/task-42 security: обязательный digest UI-модуля (sha256 канонического манифеста без digest)
 - `T-115` — PASS · 2026-12-16T00:55:00Z — D-92/task-42 safety: LKG enabled-состояния UI-модулей — битый enabled.json откатывается на .lkg

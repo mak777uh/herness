@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T01:15:51Z",
+  "updated_at": "2026-12-16T01:23:36Z",
   "tasks": [
     {
       "id": "T-101",
@@ -2240,6 +2240,66 @@
       ],
       "limitations": "T-117: safe-mode — только флаг UI, не owner-auth и не откат; owner-auth/rollback/restore/watchdog остаются task-59. UI применяет флаг только на старте (нужен перезапуск). docs/RESCUE.md в root не обновлён; UI-документация docs/SAFE-MODE.md лежит в herness-ui-rs. На момент отчёта root --deep/--fast не проходят из-за недоступности WSL (WSAETIMEDOUT), не из-за дрейфа docs; активный GUI PID 28596 не обновлён. Коммит/CI будут отдельно; root image не менялся.",
       "reason": "Safe-mode реализован и покрыт тестами: rescue safe-mode --on/--off пишет/снимает data/safe-mode; UI на старте читает флаг, не грузит/не включает UI-модули, отменяет AUTO_ASK, не запускает continuous/авто-разбор доски/авто-раунд цели и показывает баннер. Но docs/RESCUE.md не обновлён в root и root не пересобран/не проверен --deep: WSL_service отвечал WSAETIMEDOUT несколько минут; изменённый RESCUE.md был временно откачен, чтобы не оставлять root с дрейфом docs/image. Поэтому принимаю как PARTIAL, не PASS; UI-сборка не задеплоена на активный GUI.",
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-118",
+      "title": "D-83/task-59 slice: owner-auth primitive — PBKDF2-хеш пароля владельца в ui-home (setup/verify/status; no plaintext)",
+      "kind": "build",
+      "goal": "D-92 recovery / owner auth primitive",
+      "acceptance": "owner_auth.py: setup (salt+PBKDF2-HMAC-SHA256, 200k, ≥12 симв., без plaintext, не перезаписывает без force), verify (constant-time), status (без hash/salt/пароля); rescue owner-auth --setup/--verify/--status --ui-home; passphrase только env/getpass; тесты (верно/неверно/короткий/повтор/нет plaintext); docs; owner-gated destructive restore/rollback не заявляются",
+      "status": "done",
+      "owner": "lead",
+      "impact": 4,
+      "cost": "M",
+      "tie": -33,
+      "created_at": "2026-12-16T01:22:24Z",
+      "claimed_at": "2026-12-16T01:22:24Z",
+      "finished_at": "2026-12-16T01:23:36Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "command",
+          "ref": "python tests/test_contracts.py (49/49)",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "bin/rescue.py owner-auth --setup/--verify/--status (temp ui-home, env passphrase)",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/core/owner_auth.py",
+          "sha256": "96344b1cbfba6e590da5ec6e2c2bc108e5e7a122adecc7258786b897555b5b57"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/bin/rescue.py",
+          "sha256": "b582771fca06732729630f4c4f1748f1bac82745d6721188f4b2c91852a4b21f"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/core/rescue.py",
+          "sha256": "f9eec88c3e0c24c23f89f7b25640ea5a8df33adf891e183ec81cbabb4eeaf2c5"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/tests/test_contracts.py",
+          "sha256": "0da710826088e0e3197c9c03a91120d229c17e49df5648f1875316cf50d52071"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/OWNER-AUTH.md",
+          "sha256": "68d9d2e4a1b6b63cc423b0407e5333bd39fde325e7aec85c9ecb4a411ec8636d"
+        }
+      ],
+      "limitations": "T-118: только primitive — setup/verify/status; PBKDF2-хеш в ui-home вне root; destructive restore/rollback и owner-gated действия ещё не подключены; safe-mode не требует owner-auth; это не аппаратная/биометрическая авторизация и не защита от процесса под тем же пользователем Windows. docs/RESCUE в root не обновлён из-за недоступности WSL; описание в C:/111/herness-lab/OWNER-AUTH.md. Активный GUI/образ не менялись.",
+      "reason": null,
       "question": null,
       "controls": null,
       "trace_id": null,

@@ -18,7 +18,8 @@ from typing import Any
 RESCUE_SCHEMA = "herness.rescue.v1"
 READ_ONLY_COMMANDS = ("status", "logs", "last-error", "export-diagnostics", "list-lkg")
 SAFE_MODE_COMMAND = "safe-mode"
-DESTRUCTIVE_COMMANDS = ("rollback", "disable-extension", "restore-lkg", "owner-auth")
+OWNER_AUTH_COMMAND = "owner-auth"
+DESTRUCTIVE_COMMANDS = ("rollback", "disable-extension", "restore-lkg")
 LOG_FILES = (
     "runs/accept/accept-debug.log",
     "runs/accept/warm.log",
@@ -144,8 +145,8 @@ def rescue_status(root: str | Path, ui_home: str | Path | None = None) -> dict:
         "read_only": True,
         "limits": [
             "rescue MVP: только чтение/диагностика",
-            "rollback/disable-extension/restore-lkg/owner-auth не реализованы",
-            "safe-mode — только флаг UI (не owner-auth); watchdog — task-59",
+            "rollback/disable-extension/restore-lkg не реализованы; owner-auth — только setup/verify (примитив)",
+            "safe-mode — только флаг UI; watchdog — task-59",
         ],
     }
 

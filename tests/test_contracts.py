@@ -24,6 +24,9 @@ from core.rescue import (  # noqa: E402
     RescueError, rescue_destructive, rescue_export, rescue_last_error,
     rescue_list_lkg, rescue_logs, rescue_safe_mode, rescue_status,
 )
+from core.owner_auth import (  # noqa: E402
+    OwnerAuthError, owner_auth_status, owner_auth_path, setup_owner_auth, verify_owner_auth,
+)
 
 CASES: list[tuple[str, bool, callable]] = []
 
@@ -628,7 +631,7 @@ def _():
         assert "read_only_root" in payload and "REALSECRET12345" not in payload
         after = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
         assert after == before, "read-only команды не меняют root"
-        for command in ("rollback", "disable-extension", "restore-lkg", "owner-auth"):
+        for command in ("rollback", "disable-extension", "restore-lkg"):
             try:
                 rescue_destructive(command, root)
                 raise AssertionError(f"{command} должен отказывать")
@@ -654,6 +657,38 @@ def _():
             raise AssertionError("safe-mode без ui-home должен отказывать")
         except RescueError:
             pass
+
+
+@case("T-118: owner-auth primitive — PBKDF2 без plaintext; verify; status; короткий/повтор", False)
+def _():
+    with tempfile.TemporaryDirectory() as td:
+        ui_home = Path(td) / "ui-home"
+        password = "correct horse battery staple"
+        path = setup_owner_auth(ui_home, password)
+        assert path == owner_auth_path(ui_home)
+        text = path.read_text(encoding="utf-8")
+        assert password not in text, "пароль не должен храниться"
+        assert json.loads(text)["kdf"] == "pbkdf2-sha256"
+        assert verify_owner_auth(ui_home, password) is True
+        assert verify_owner_auth(ui_home, password + "x") is False
+        status = owner_auth_status(ui_home)
+        assert status["configured"] is True
+        status_text = json.dumps(status, ensure_ascii=False)
+        for secret in (password, json.loads(text)["hash"], json.loads(text)["salt"]):
+            assert secret not in status_text
+        try:
+            setup_owner_auth(ui_home, "another long password")
+            raise AssertionError("повторный setup без force должен отказывать")
+        except OwnerAuthError:
+            pass
+        try:
+            setup_owner_auth(ui_home, "short")
+            raise AssertionError("короткий пароль должен отказывать")
+        except OwnerAuthError:
+            pass
+        setup_owner_auth(ui_home, "another long password", force=True)
+        assert verify_owner_auth(ui_home, password) is False
+        assert verify_owner_auth(ui_home, "another long password") is True
 
 
 @case("T-108: rescue видит LKG-образ acc.img.lkg; статус не читает содержимое", False)
