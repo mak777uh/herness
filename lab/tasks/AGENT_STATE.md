@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-16T17:50:00Z`; задач: 112; open: 2; active: 2; blocked: 54; done: 54; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-16T18:01:19Z`; задач: 112; open: 2; active: 1; blocked: 54; done: 55; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - `T-152` — Future: реализовать plan/todo-чеклист и полосу активности в herness (чат + board-планы; P0/P1/P2); требует решения владельца по D-38
@@ -9,7 +9,6 @@
 
 ## Активные
 
-- `T-140` — D-92/M7/M32: GAS/GOS verified bridge P1 — read-only owner-signed capability → manifest/health/cell-forge artifact/deed; не доверять открытому /auth (owner: room-ui)
 - `T-157` — QA follow-up: большие read-only задачи (Q1–Q5) — anti-stagnation/шаги/рамки; отдельный разбор (owner: herness-dev)
 
 ## Вопросы, требующие ответа

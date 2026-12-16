@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T17:50:00Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T18:01:19Z`.
 
 ## Сводка
 - всего задач: 112
-- open: 2; active: 2; blocked: 54; done: 54
+- open: 2; active: 1; blocked: 54; done: 55
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -21,7 +21,6 @@
 
 ## Активные
 
-- `T-140` — D-92/M7/M32: GAS/GOS verified bridge P1 — read-only owner-signed capability → manifest/health/cell-forge artifact/deed; не доверять открытому /auth · owner: room-ui · status: claimed
 - `T-157` — QA follow-up: большие read-only задачи (Q1–Q5) — anti-stagnation/шаги/рамки; отдельный разбор · owner: herness-dev · status: claimed
 
 ## Заблокированные и вопросы
@@ -137,6 +136,7 @@
 
 ## Закрытые (последние)
 
+- `T-140` — PASS · 2026-12-16T18:01:19Z — D-92/M7/M32: GAS/GOS verified bridge P1 — read-only owner-signed capability → manifest/health/cell-forge artifact/deed; не доверять открытому /auth
 - `T-159` — PASS · 2026-12-16T17:50:00Z — D-92/license+owner decisions: MIT UI license added; записать 18 решений владельца
 - `T-138` — PASS · 2026-12-16T17:48:50Z — D-92: криптография и ключевая иерархия herness — at-rest AEAD, key broker, per-project DEK, делегирование subkey, PQ hybrid, замеры; без «невозможно сломать»
 - `T-155` — PARTIAL · 2026-12-16T17:27:42Z — D-92: независимое полное QA herness — все элементы, 5 больших read-only задач, негативные сценарии; дефекты/быстрые фиксы/отчёт
@@ -156,7 +156,6 @@
 - `T-240` — PASS · 2026-12-16T15:32:27Z — D-92/M31: self-extension MVP spec — owner-gated UI+harness change, capability/flow, tests/rollback, recovery prerequisites (no code)
 - `T-137` — PASS · 2026-12-16T15:23:05Z — D-92: научный отбор технологий — матрица компонентов/языков, prereg-эксперименты, PoC и ADR; Python/Rust — только гипотезы
 - `T-136` — PASS · 2026-12-16T15:06:54Z — D-92/T-131 fix: lead-cycle UI freshness по mtime исходников, а не по времени коммита; убрать false positive T-135
-- `T-135` — PASS · 2026-12-16T15:04:44Z — D-92/UI: компактные закрываемые вкладки проектов + профессиональная иерархия левой панели (сабагенты/задачи)
 
 ## Stuck-guard
 
