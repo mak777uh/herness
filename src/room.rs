@@ -768,6 +768,7 @@ pub fn run_task_ex(
         user_message,
         diagnostic: diagnostic.clone(),
         actions: Vec::new(),
+        todos: Vec::new(),
         pending: false,
         id: Some(id.clone()),
         extra: std::collections::HashMap::new(),

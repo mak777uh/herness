@@ -183,6 +183,7 @@ fn main() {
                 user_message: None,
                 diagnostic: None,
                 actions: Vec::new(),
+                todos: Vec::new(),
                 pending: false,
                 id: None,
                 extra: std::collections::HashMap::new(),

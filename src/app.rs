@@ -375,6 +375,14 @@ impl HerenessApp {
                 stream::apply_event(&mut live, &serde_json::json!({"type": "llm_start", "call": 2, "model": "deepseek-v4.1-flash"}));
                 stream::apply_event(&mut live, &serde_json::json!({"type": "ttft", "call": 2, "ttft_ms": 840}));
                 stream::apply_event(&mut live, &serde_json::json!({"type": "delta", "text": "Привет! Это демо живого текста."}));
+                stream::apply_event(&mut live, &serde_json::json!({
+                    "type": "todo_write",
+                    "todos": [
+                        {"content": "Изучить контракт T-152", "status": "completed"},
+                        {"content": "Сделать план и activity strip", "status": "in_progress"},
+                        {"content": "Проверить тесты и скриншот", "status": "pending"}
+                    ]
+                }));
                 stream::apply_event(&mut live, &serde_json::json!({"type": "tool_call", "name": "search", "args": "NOT-CLAIMED.md"}));
                 stream::apply_event(&mut live, &serde_json::json!({"type": "usage", "call": 1, "context_window": 1000000, "usage": {"input_tokens": 2259, "output_tokens": 83, "total_tokens": 2342, "cache_read_tokens": 256, "reasoning_tokens": 66, "estimated": false}}));
                 live.first_feedback_ms = Some(1150);
@@ -5626,6 +5634,129 @@ fn action_row(ui: &mut egui::Ui, action: &stream::ActionEntry) {
     });
 }
 
+/// T-152: compact DSH-style checklist (plain text, never markdown/instructions).
+/// Header always shows progress/current; completed items expand on demand.
+fn plan_block(
+    ui: &mut egui::Ui,
+    items: &[herness_ui::plan::PlanItem],
+    id_salt: impl std::hash::Hash + std::fmt::Debug,
+    default_open: bool,
+) {
+    if items.is_empty() {
+        return;
+    }
+    let completed = items.iter().filter(|item| item.is_completed()).count();
+    let total = items.len();
+    let current = items.iter().find(|item| item.is_in_progress());
+    let mut header = format!("План · {completed}/{total}");
+    if let Some(item) = current {
+        let short = herness_ui::cells::truncate_title(&item.content, 52);
+        header.push_str(&format!(" · сейчас: {short}"));
+    } else if completed == total {
+        header.push_str(" · выполнено");
+    }
+    egui::CollapsingHeader::new(
+        RichText::new(header)
+            .color(DIM)
+            .size(herness_ui::typography::px(13.0)),
+    )
+    .id_salt(id_salt)
+    .default_open(default_open)
+    .show(ui, |ui| {
+        for item in items {
+            ui.horizontal_wrapped(|ui| {
+                let (mark, color) = if item.is_completed() {
+                    ("✓", OK)
+                } else if item.is_in_progress() {
+                    ("◌", WARN)
+                } else {
+                    ("○", DIM)
+                };
+                ui.label(RichText::new(mark).color(color).size(herness_ui::typography::px(13.0)));
+                ui.add(
+                    Label::new(
+                        RichText::new(&item.content)
+                            .color(if item.is_completed() { DIM } else { TEXT })
+                            .size(herness_ui::typography::px(13.0)),
+                    )
+                    .wrap(),
+                );
+            });
+        }
+        ui.label(
+            RichText::new("План — рабочий список агента, не acceptance/evidence и не Plan mode.")
+                .color(DIM)
+                .italics()
+                .size(herness_ui::typography::px(12.0)),
+        );
+    });
+}
+
+/// T-152: lower activity strip derived from stream phases only. It is an
+/// indeterminate "what now" indicator, never a percent and never plan progress.
+fn render_activity_strip(
+    ui: &mut egui::Ui,
+    live: &stream::LiveRun,
+    elapsed_s: Option<f64>,
+    reduce_motion: bool,
+) {
+    let col_w = ui.available_width().min(760.0);
+    Frame::new()
+        .fill(PANEL)
+        .stroke(Stroke::new(1.0, LINE))
+        .corner_radius(CornerRadius::same(8))
+        .inner_margin(Margin::symmetric(9, 5))
+        .show(ui, |ui| {
+            ui.set_width((col_w - 18.0).max(120.0));
+            ui.horizontal_wrapped(|ui| {
+                let minimized = ui.ctx().input(|i| i.viewport().minimized.unwrap_or(false));
+                let angle = if reduce_motion || minimized {
+                    0.0
+                } else {
+                    live::spinner_angle((ui.ctx().input(|i| i.time) * 1000.0) as u64)
+                };
+                paint_spinner(ui, angle, 10.0, TEXT);
+                ui.label(
+                    RichText::new("Сейчас")
+                        .color(DIM)
+                        .size(herness_ui::typography::px(12.5)),
+                );
+                ui.label(
+                    RichText::new(stream::activity_text(live))
+                        .color(TEXT)
+                        .size(herness_ui::typography::px(13.0))
+                        .strong(),
+                );
+                if let Some(secs) = elapsed_s {
+                    ui.label(
+                        RichText::new(format!("{secs:.1} с"))
+                            .color(DIM)
+                            .monospace()
+                            .size(herness_ui::typography::px(12.5)),
+                    );
+                }
+            });
+            let width = ui.available_width().max(80.0);
+            let (rect, _) = ui.allocate_exact_size(egui::vec2(width, 3.0), egui::Sense::hover());
+            ui.painter().rect_filled(rect, 1.5, LINE);
+            let segment = (width * 0.28).max(24.0).min(width);
+            let t = ui.ctx().input(|i| i.time);
+            let pos = if reduce_motion || ui.ctx().input(|i| i.viewport().minimized.unwrap_or(false)) {
+                0.0
+            } else {
+                // indeterminate sweep; no invented completion percentage
+                ((t * 0.45) % 1.0) as f32
+            };
+            let x = rect.left() + (width - segment) * pos;
+            let moving = egui::Rect::from_min_size(
+                egui::pos2(x, rect.top()),
+                egui::vec2(segment, rect.height()),
+            );
+            ui.painter().rect_filled(moving, 1.5, TEXT);
+        });
+    ui.add_space(4.0);
+}
+
 fn render_live_run(ui: &mut egui::Ui, live: &stream::LiveRun, reduce_motion: bool, elapsed_s: Option<f64>) {
     ui.add_space(6.0);
     let col_w = ui.available_width();
@@ -5728,6 +5859,14 @@ fn render_live_run(ui: &mut egui::Ui, live: &stream::LiveRun, reduce_motion: boo
                 for action in &live.actions {
                     action_row(ui, action);
                 }
+            }
+            if !live.todos.is_empty() {
+                plan_block(
+                    ui,
+                    &live.todos,
+                    ("live-plan", live.run_id.clone().unwrap_or_default()),
+                    false,
+                );
             }
             let live_text = human::strip_agent_directives(&live.text);
             if !live_text.trim().is_empty() {
@@ -5880,6 +6019,9 @@ fn render_chat_feed(
     }
     if let Some(live) = live {
         render_live_run(ui, live, reduce_motion, elapsed_s);
+        if !live.done {
+            render_activity_strip(ui, live, elapsed_s, reduce_motion);
+        }
     }
     ui.add_space(14.0);
         });
@@ -6067,6 +6209,11 @@ fn board_group_ui(
                         }
                     }
                 });
+                if let Some(plan) = &task.plan {
+                    if !plan.items.is_empty() {
+                        plan_block(ui, &plan.items, (task.id.clone(), "board-plan"), false);
+                    }
+                }
                 match task.status.as_str() {
                     "pending" => {
                         ui.horizontal_wrapped(|ui| {
@@ -6495,6 +6642,14 @@ fn assistant_bubble(
             );
         } else {
             CommonMarkViewer::new().show(ui, md_cache, human_text.trim());
+        }
+        if !row.todos.is_empty() {
+            plan_block(
+                ui,
+                &row.todos,
+                ("row-plan", row.at.clone(), row.task.chars().take(24).collect::<String>()),
+                false,
+            );
         }
         if !row.actions.is_empty() {
             // D-81: после прогона трейс «Действия» свёрнут (если история/backend его сохранили).

@@ -16,6 +16,7 @@
 //! Секретов здесь нет; текст ответа может быть большим — ограничиваем длину.
 
 use crate::metrics::TokenUsage;
+use crate::plan::PlanItem;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::fs;
@@ -148,6 +149,8 @@ pub struct LiveRun {
     pub note: Option<String>,
     /// D-81/task-56: трейс «Действия» (live); после прогона — в ChatRow.actions, если backend/история его сохранили.
     pub actions: Vec<ActionEntry>,
+    /// T-152: DSH todo projection; whole-list `todo_write` events, cleared on run_start.
+    pub todos: Vec<PlanItem>,
 }
 
 fn phase_from_str(s: &str) -> Phase {
@@ -300,6 +303,22 @@ fn push_text(live: &mut LiveRun, extra: &str) {
     live.text.push_str(&take);
 }
 
+/// T-152: short activity label derived only from stream phases/tool (never a percent,
+/// never a plan item). Used by the lower activity strip; separate from the plan.
+pub fn activity_text(live: &LiveRun) -> String {
+    match live.phase {
+        Phase::Thinking => "думает…".to_string(),
+        Phase::Tool => match &live.tool {
+            Some(tool) if !tool.trim().is_empty() => format!("инструмент: {tool}"),
+            _ => "инструмент".to_string(),
+        },
+        Phase::Writing => "пишет…".to_string(),
+        Phase::Done => "готово".to_string(),
+        Phase::Waiting => "жду воркер…".to_string(),
+        Phase::Unknown => "выполняется…".to_string(),
+    }
+}
+
 /// Применить одно событие (JSON-объект) к живому состоянию; неизвестное — no-op.
 pub fn apply_event(live: &mut LiveRun, value: &Value) {
     live.events = live.events.saturating_add(1);
@@ -313,6 +332,7 @@ pub fn apply_event(live: &mut LiveRun, value: &Value) {
             live.run_id = as_str(value.get("id")).or_else(|| as_str(value.get("run_id")));
             live.phase = Phase::Thinking;
             live.actions.clear();
+            live.todos.clear();
             live.tool = None;
             live.tool_args = None;
         }
@@ -384,6 +404,13 @@ pub fn apply_event(live: &mut LiveRun, value: &Value) {
             let ok = as_bool(value.get("ok")).unwrap_or(true);
             finish_tool_action(live, name.as_deref(), ok);
             live.phase = Phase::Thinking;
+        }
+        "todo_write" | "todo/write" => {
+            let raw = value.get("todos").or_else(|| value.get("items"));
+            let items: Vec<PlanItem> = raw
+                .and_then(|v| serde_json::from_value::<Vec<PlanItem>>(v.clone()).ok())
+                .unwrap_or_default();
+            live.todos = crate::plan::clean_items(&items);
         }
         "answer" | "assistant_message" => {
             live.text = as_str(value.get("answer"))
@@ -765,5 +792,48 @@ mod tests {
         writing.phase = Phase::Writing;
         worker_started(&mut writing);
         assert_eq!(writing.phase, Phase::Writing, "фаза потока не перетирается");
+    }
+
+    #[test]
+    fn todo_write_whole_list_clear_and_activity_strip_are_separate() {
+        let mut live = LiveRun::default();
+        apply_event(&mut live, &json!({"type":"run_start","id":"T-152"}));
+        apply_event(&mut live, &json!({"type":"phase","phase":"thinking"}));
+        apply_event(&mut live, &json!({
+            "type":"todo_write",
+            "todos":[
+                {"content":"изучить контракт","status":"completed"},
+                {"content":"сделать UI","status":"in_progress"},
+                {"content":"тесты","status":"pending"}
+            ]
+        }));
+        assert_eq!(live.todos.len(), 3);
+        assert_eq!(live.todos[0].content, "изучить контракт");
+        assert!(live.actions.is_empty(), "план не дублируется в действиях");
+        assert_eq!(activity_text(&live), "думает…");
+        // whole-list replace (DSH), not append
+        apply_event(&mut live, &json!({
+            "type":"todo/write",
+            "todos":[
+                {"content":"новый 1","status":"pending"},
+                {"content":"новый 2","status":"in_progress"},
+                {"content":"новый 3","status":"completed"}
+            ]
+        }));
+        assert_eq!(live.todos.len(), 3);
+        assert_eq!(live.todos[0].content, "новый 1");
+        // activity strip uses phase/tool only, never a percentage
+        apply_event(&mut live, &json!({"type":"tool_call","name":"read","args":"README.md"}));
+        assert_eq!(activity_text(&live), "инструмент: read");
+        apply_event(&mut live, &json!({"type":"tool_result","name":"read","ok":true}));
+        apply_event(&mut live, &json!({"type":"delta","text":"пишу"}));
+        assert_eq!(activity_text(&live), "пишет…");
+        apply_event(&mut live, &json!({"type":"done","verdict":"PASS","seconds":1.0}));
+        assert_eq!(activity_text(&live), "готово");
+        assert_eq!(live.todos.len(), 3, "завершённый план остаётся в live/истории до нового run");
+        // next turn/start clears the live projection (DSH), history stays
+        apply_event(&mut live, &json!({"type":"run_start","id":"T-153"}));
+        assert!(live.todos.is_empty());
+        assert!(live.actions.is_empty());
     }
 }

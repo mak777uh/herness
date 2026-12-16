@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use crate::cells::now_local;
+use crate::plan::{BoardPlan, PlanItem};
 
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]
 pub struct TaskResult {
@@ -54,6 +55,10 @@ pub struct BoardTask {
     /// T-128: проект-владелец (главная ячейка). Старые задачи без поля → `main`.
     #[serde(default = "default_main_id")]
     pub main_id: String,
+    /// T-152: optional agent checklist for this task (items + revision + updated_at).
+    /// Old tasks without `plan` stay readable; UI only displays, never invents items.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub plan: Option<BoardPlan>,
 }
 
 fn default_priority() -> String {
@@ -364,6 +369,7 @@ impl Board {
                 tags: Vec::new(),
                 session_id: None,
                 main_id: main_id_owned.clone(),
+                plan: None,
             };
             state.tasks.push(task.clone());
             log_event(
@@ -374,6 +380,45 @@ impl Board {
                 &format!("{} [{}]", subject_owned, priority),
             )?;
             Ok(task)
+        })?;
+        self.reload();
+        Ok(task)
+    }
+
+    /// T-152: set/replace a task's agent plan (whole-list). Empty items clear it.
+    /// Validates 3..7 items and <=1 in_progress; bumps revision only when applied.
+    pub fn set_plan(&mut self, task_id: &str, items: Vec<PlanItem>) -> Result<BoardTask, String> {
+        let items = crate::plan::validate_strict(&items)?;
+        let task_id_owned = task_id.to_string();
+        let paths = self.paths.clone();
+        let task = locked(&paths, move |state, p| {
+            let index = state
+                .tasks
+                .iter()
+                .position(|t| t.id == task_id_owned)
+                .ok_or_else(|| format!("задача {task_id_owned} не найдена"))?;
+            let task = &mut state.tasks[index];
+            let previous = task.plan.as_ref().map(|plan| plan.revision).unwrap_or(0);
+            if items.is_empty() {
+                task.plan = None;
+                log_event(p, "plan", &task_id_owned, task.owner.as_deref().unwrap_or("agent"), "cleared")?;
+            } else {
+                let total = items.len();
+                let completed = items.iter().filter(|item| item.is_completed()).count();
+                task.plan = Some(BoardPlan {
+                    items,
+                    revision: previous.saturating_add(1),
+                    updated_at: now_local(),
+                });
+                log_event(
+                    p,
+                    "plan",
+                    &task_id_owned,
+                    task.owner.as_deref().unwrap_or("agent"),
+                    &format!("{completed}/{total}"),
+                )?;
+            }
+            Ok(task.clone())
         })?;
         self.reload();
         Ok(task)
@@ -1018,6 +1063,42 @@ mod tests {
         let archive = fs::read_to_string(&board.paths.archive).unwrap();
         assert!(archive.contains(&project_task.id));
         assert!(!archive.contains(&foreign_task.id));
+        let _ = fs::remove_dir_all(&data);
+    }
+
+    #[test]
+    fn task_plan_is_optional_revisioned_validated_and_persisted() {
+        let data = temp_data("task-plan");
+        let mut board = Board::load(&data);
+        let task = board.create("big task", "desc", "normal", "owner").unwrap();
+        assert!(task.plan.is_none(), "old task has no plan");
+        let items = vec![
+            PlanItem { content: "изучить".into(), status: "completed".into() },
+            PlanItem { content: "сделать".into(), status: "in_progress".into() },
+            PlanItem { content: "проверить".into(), status: "pending".into() },
+        ];
+        let updated = board.set_plan(&task.id, items.clone()).unwrap();
+        let plan = updated.plan.unwrap();
+        assert_eq!(plan.revision, 1);
+        assert_eq!(plan.summary(), "1/3");
+        assert_eq!(plan.current().unwrap().content, "сделать");
+        assert!(!plan.updated_at.is_empty());
+        let reloaded = Board::load(&data);
+        let persisted = reloaded.state.tasks.iter().find(|t| t.id == task.id).unwrap().plan.clone().unwrap();
+        assert_eq!(persisted, plan, "plan survives tasks.json reload");
+        let mut next = items.clone();
+        next[1].status = "completed".into();
+        next[2].status = "in_progress".into();
+        let updated2 = board.set_plan(&task.id, next).unwrap();
+        assert_eq!(updated2.plan.as_ref().unwrap().revision, 2, "whole-list replace bumps revision");
+        assert_eq!(updated2.plan.as_ref().unwrap().summary(), "2/3");
+        let before = board.state.tasks.iter().find(|t| t.id == task.id).unwrap().plan.as_ref().unwrap().revision;
+        let bad = vec![PlanItem { content: "one".into(), status: "pending".into() }];
+        assert!(board.set_plan(&task.id, bad).is_err());
+        assert_eq!(board.state.tasks.iter().find(|t| t.id == task.id).unwrap().plan.as_ref().unwrap().revision, before,
+            "invalid plan must not change state/revision");
+        let cleared = board.set_plan(&task.id, Vec::new()).unwrap();
+        assert!(cleared.plan.is_none(), "empty list clears the optional plan");
         let _ = fs::remove_dir_all(&data);
     }
 }

@@ -6,6 +6,7 @@
 //! Формат чата — append-only JSONL (E-003: чтение 10^4 строк ~20 мс, обрыв строки терпится).
 
 use crate::stream::ActionEntry;
+use crate::plan::PlanItem;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap};
 use std::fs;
@@ -60,6 +61,13 @@ pub struct ChatRow {
         deserialize_with = "lenient_actions"
     )]
     pub actions: Vec<ActionEntry>,
+    /// T-152: DSH-compatible todo checklist projection (`todo/write`); old rows → empty.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "lenient_todos"
+    )]
+    pub todos: Vec<PlanItem>,
     /// D-91/BUG-018: host сохранил сообщение пользователя, но ответа ещё нет (PENDING).
     #[serde(default, skip_serializing_if = "is_false")]
     pub pending: bool,
@@ -110,6 +118,22 @@ where
                 .collect()
         })
         .unwrap_or_default())
+}
+
+fn lenient_todos<'de, D>(deserializer: D) -> Result<Vec<PlanItem>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let raw = Option::<serde_json::Value>::deserialize(deserializer)?;
+    let items = raw
+        .and_then(|v| v.as_array().cloned())
+        .map(|arr| {
+            arr.into_iter()
+                .filter_map(|item| serde_json::from_value::<PlanItem>(item).ok())
+                .collect::<Vec<_>>()
+        })
+        .unwrap_or_default();
+    Ok(crate::plan::clean_items(&items))
 }
 
 pub fn read_rows(path: &Path) -> Vec<ChatRow> {
@@ -1750,6 +1774,7 @@ mod tests {
             user_message: None,
             diagnostic: None,
             actions: Vec::new(),
+            todos: Vec::new(),
             pending: false,
             id: None,
             extra: std::collections::HashMap::new(),
@@ -2038,6 +2063,7 @@ mod tests {
             user_message: None,
             diagnostic: None,
             actions: Vec::new(),
+            todos: Vec::new(),
             pending: true,
             id: Some("T-20261215T173846-aa9b010f".to_string()),
             extra: std::collections::HashMap::new(),
