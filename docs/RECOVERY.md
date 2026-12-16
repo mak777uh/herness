@@ -102,3 +102,65 @@
 - Порядок: не откладывать в «потом»; **до** self-extension/переезда владельца внутрь. Сейчас P0 — BUG-015/G2/rough; параллельно design; реализация — первым P1.
 
 **Границы:** защита от поломки агентом/UI-слоем и типовых циклов; не от вредоносного ОС/админа/физического доступа; не заменяет backup; write/shell/S13/owner-gated не ослабляются; ключи не печатать; никаких новых постоянных агентов/ячеек.
+
+---
+
+## 10. T-235 — recovery core remainder (host-level, temp evidence)
+
+**Статус:** реализованы host-level owner break-glass, watchdog и детерминированный
+rescue-agent/CLI; R1–R10 покрыты на temp-стенде (`tests/recovery_cases.py`, 32 проверки
+через `tests/test_contracts.py`). Это **не** заявление production/G1: активные
+launcher/UI/комната/QEMU не перезапускались и не деплоились; watchdog не установлен
+как Windows Task Scheduler/service; `rescue-agent` — не LLM, а локальный
+детерминированный помощник; generic `rescue rollback`/`restore-lkg` по-прежнему
+отказывают (канонические операции — `break-glass restore-ui-state` / `restore-image` /
+`disable-extension` / `disable-all-extensions`).
+
+### 10.1 Что добавлено
+
+| файл/CLI | назначение |
+|---|---|
+| `bin/break_glass.py` / `core/break_glass.py` | owner break-glass без UI/комнаты/модели/сети: `status`, `safe-mode-on/off`, `restore-ui-state`, `restore-image` (явный `--root`, active-guard), `disable-extension`, `disable-all-extensions`, `reset-watchdog`. Все действия, кроме read-only `status`, требуют owner-auth; отказ/неверный auth ничего не меняют и пишутся в `rescue-audit.jsonl`. `restore-image` сохраняет backup, снимает readiness-штамп; `disable-all` не удаляет манифесты/историю, enabled-список получает `.lkg`. |
+| `bin/watchdog.py` / `core/watchdog.py` | внешний/хост watchdog: `status`, `record ok|fail`, `check --health-cmd` (команду задаёт владелец/супервизор, не агент), `reset` (owner-auth). N неуспехов в окне → safe-mode; счётчик/причина в `ui-home/data/watchdog.json` (или `--state-file` в защищённом каталоге); нет автоматического перезапуска и автоматического снятия safe-mode; успех сбрасывает счётчик, но не trigger/safe-mode; reset требует owner-auth. |
+| `bin/rescue_agent.py` / `core/rescue_agent.py` | минимальный rescue-agent/CLI: `diagnose`/`plan`/`report` — read-only диагностика (root/acc.img/LKG, pending intake, safe-mode, watchdog, owner-auth, state/LKG, enabled-модули) и детерминированные подсказки команд. `model_used=false`, `network_used=false`; нет shell/write/subprocess; ремонт — только owner-gated break-glass/rescue. |
+| `tests/recovery_cases.py` + кейс T-235 в `test_contracts.py` | R1–R10 host-level E2E и негативные контроли; temp только. |
+
+### 10.2 R1–R10: что именно проверено (host-level)
+
+| сценарий | проверка T-235 / граница |
+|---|---|
+| **R1** | temp UI: включённые модули + манифесты; wrong auth не включает safe-mode; owner включает safe-mode; `disable-all-extensions` опустошает enabled (LKG, манифесты целы); owner снимает safe-mode. Реальный UI-старт/launcher с safe-mode не запускался (T-117 UI-тесты/активный GUI не трогались). |
+| **R2** | битый `state.json` + валидный `.lkg`: wrong auth отказ (state не изменён); owner `restore-ui-state` восстанавливает LKG, создаёт `pre-restore` backup, аудит, посторонние файлы целы. |
+| **R3** | watchdog: 2 fail — нет safe-mode; 3-й — safe-mode+trigger; успех сбрасывает счётчик, но не safe-mode/trigger; повторные fail не перезапускают/не дублируют; reset без auth отказ; owner reset сбрасывает счётчик/trigger, но safe-mode остаётся; owner снимает safe-mode. CLI `watchdog record/status/reset` проверен. |
+| **R4** | отсутствует `acc.img`, есть `acc.img.lkg`: rescue-agent диагностирует и предлагает `restore-image`; owner `break-glass restore-image` восстанавливает образ и снимает readiness-штамп; после — подсказка исчезает. QEMU не запускался. |
+| **R5** | rescue-agent запущен с очищенным env (без HERNESS_*/провайдерских ключей): rc=0, `model_used=false`, `network_used=false`, детерминированный отчёт; подсказывает owner-auth setup при отсутствии. Реального сетевого/LLM-отказа не эмулировали — кода сети/модели в rescue-agent нет. |
+| **R6** | temp-root с `.git` + свежий pending intake: active-guard блокирует `break-glass restore-image` (образ не изменён, audit refused); wrong auth не пишет safe-mode/не меняет root; rescue-agent не меняет файлы root. S13/walls не ослаблялись. |
+| **R7** | break-glass CLI без UI/комнаты/модели/сети: status, wrong auth rc=2, safe-mode-on, disable-all, restore-image, safe-mode-off; после repair enabled пуст, образ из LKG, safe-mode снят; пароль не в stdout/audit. Внешний DSH не использовался. |
+| **R8** | сломанное обновление: `acc.img` (broken) → `restore-image` → LKG-образ, backup сломанного, история/intake целы, LKG виден `rescue list-lkg`; при отсутствии LKG — отказ, образ не тронут. Стадия staging/активации launcher не проверялась (launcher вне среза); build_room/active root не пересобирались. |
+| **R9** | rescue-agent: root/ui хеши до/после diagnose равны, нет изменений; исходник без subprocess/socket/write; wrong auth не выполняет ремонт; права не расширяются. Owner-действия идут только через break-glass/rescue. |
+| **R10** | rescue-agent даёт человеческий отчёт (≤40 строк) без raw `run/end`/циклов; docs не меняются; пароль/секрет не попадает в отчёт/audit. Реальный пользовательский шум/UI-ошибки не эмулировались; README/STATUS/релизы не заявляются изменёнными. |
+
+### 10.3 Что остаётся / owner decisions (T-235)
+
+1. **Реальный launcher/safe-mode/UI-старт** (L1/L2, автоматический выбор профиля, watchdog как
+   Windows Task Scheduler/service) — не реализовано/не деплоилось в этом срезе; T-235
+   закрывает host-level CLI/логику и temp E2E. Нужно отдельное решение владельца о
+   установке/деплое и проверке на активном UI (сейчас active root/QEMU/GUI не трогались).
+2. **`rescue rollback`/`restore-lkg`** остаются явными отказами (generic-операция без
+   уточнения цели опасна); канонические восстановления — `restore-ui-state`/`restore-image`/
+   `disable-extension`/`disable-all-extensions`/`watchdog reset`. Если нужен единый
+   `rollback`, зафиксировать цель/owner-решение отдельно.
+3. **Owner break-glass и owner-auth:** R1 требует owner-auth для всех break-glass действий
+   (включая safe-mode-on); обычный `rescue safe-mode --on` по-прежнему доступен без
+   пароля. Если владелец потерял owner-auth/не может ввести пароль, остаётся ручной
+   файловый доступ хоста (вне агента); это ограничение PBKDF2-примитива, не HSM/биометрия.
+4. **Watchdog:** счётчик по умолчанию в `ui-home/data/watchdog.json`; для продакшена
+   вынести `--state-file` в защищённый каталог вне agent-writable зоны. Watchdog не
+   перезапускает UI/комнату и не снимает safe-mode; это осознанно. Коррумпированный
+   `watchdog.json` не блокирует работу, но счётчик начинается заново с audit
+   `watchdog.state_corrupt` (риск обхода счётчика при доступе к файлу — ограничение).
+5. **T-241/T-242** остаются legacy blocked/не подтверждёнными verified walls; они не
+   заявляются. R1 из T-240 (declarative UI) остаётся temp/staging до отдельного
+   owner-решения/active acceptance; T-235 не даёт разрешения на активный apply.
+6. **G1/production:** evidence T-235 — только host-level/temp; active/G1/owner acceptance
+   не пройдены; никаких обещаний «всё работает»/production.

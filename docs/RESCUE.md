@@ -1,8 +1,10 @@
 # RESCUE — read-only срез восстановления (D-83/task-59)
 
-**Статус:** срез recovery. Это **не** полный recovery: rollback, watchdog, owner
-break-glass и rescue-агент ещё не реализованы (task-59). Уже есть read-only
-диагностика, LKG-образ/состояние UI, safe-mode и owner-auth primitive.
+**Статус:** срез recovery + T-235 host-level остаток (owner break-glass, watchdog,
+детерминированный rescue-agent/CLI, R1–R10 на temp). Это **не** production/G1:
+launcher/active UI/комната не деплоились, watchdog не установлен как служба,
+rescue-agent не LLM; generic `rollback`/`restore-lkg` остаются явными отказами.
+Подробности и границы — `docs/RECOVERY.md` §10.
 
 ## Что умеет
 
@@ -22,6 +24,9 @@ break-glass и rescue-агент ещё не реализованы (task-59). �
 | `restore-ui-state` | owner-auth-gated восстановление `state.json` из `state.json.lkg`: текущий state сохраняется в `state.json.pre-restore-*`, пишется `rescue-audit.jsonl`; root/intake/история не меняются |
 | `restore-image` | owner-auth-gated откат образа комнаты на `acc.img.lkg`: текущий образ сохраняется в `acc.img.pre-restore-*`, снимается readiness-штамп, пишется аудит; active-guard блокирует активный прогон/pending; LKG остаётся |
 | `disable-extension --id ID` | owner-auth-gated выключение UI-модуля: id убирается из enabled-списка, предыдущий список в `.lkg`, аудит; манифест/история/root не меняются |
+| `break-glass status/...` | `bin/break_glass.py`: owner-only вход восстановления без UI/комнаты/модели; `safe-mode-on/off`, `restore-ui-state`, `restore-image` (явный `--root`, active-guard), `disable-extension`, `disable-all-extensions`, `reset-watchdog`; owner-auth обязателен, отказы в rescue-audit. |
+| `watchdog status/record/check/reset` | `bin/watchdog.py`: счётчик fail/ok, порог → safe-mode, `--state-file` для защищённого каталога; `reset` только owner-auth; автоматического перезапуска/снятия safe-mode нет. |
+| `rescue_agent diagnose/plan/report` | `bin/rescue_agent.py`: read-only детерминированная диагностика/подсказки; `model_used=false`, сеть/shell/write отсутствуют; ремонт — только owner-gated break-glass/rescue. |
 
 `rollback`, `restore-lkg` **намеренно отказывают** (rc=2): без
 owner-контракта/LKG/безопасного отката destructive-действие нельзя изображать
@@ -35,8 +40,10 @@ owner-контракта/LKG/безопасного отката destructive-д�
 
 **Owner-auth** — подтверждение владельца: PBKDF2-хеш в `ui-home` (вне root), пароль
 не хранится и не принимается аргументом; status не показывает hash/salt. Подключён
-к `restore-ui-state`, `restore-image`, `safe-mode --off` и `disable-extension`. Не
-аппаратная/биометрическая авторизация; `rollback`, `restore-lkg` и watchdog пока не закрыты.
+к `restore-ui-state`, `restore-image`, `safe-mode --off`, `disable-extension`, всем
+действиям `break-glass` (кроме read-only status) и `watchdog reset`. Не
+аппаратная/биометрическая авторизация; `rollback`/`restore-lkg` — legacy-отказы,
+watchdog/break-glass/rescue-agent — host-level T-235 (не production).
 
 ## Проверка
 
@@ -70,5 +77,7 @@ python bin/rescue.py rollback --root C:\111\herness   # REFUSED, rc=2, root не
   `rollback`/`restore-lkg` и watchdog пока не реализованы; `disable-extension` выключает
   UI-модуль, не удаляя манифест;
   LKG-образ — только изображение комнаты, не конфигурация/UI-модули/история.
-- Полный task-59 (safe mode L1/L2, LKG, watchdog, R1–R10, rescue-агент) остаётся
-  открытой работой; без него self-modification MVP не включается.
+- T-235 закрывает host-level break-glass/watchdog/rescue-agent/CLI и R1–R10 на temp;
+  активный launcher/safe-mode-старт/UI-деплой и production/G1 не заявляются. Полный
+  task-59 в смысле реального launcher/active UI остаётся отдельным owner-решением;
+  без active acceptance self-modification MVP (R1 T-240) остаётся temp/staging.

@@ -1,14 +1,15 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-16T15:35:42Z`; задач: 96; open: 6; active: 1; blocked: 51; done: 38; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-16T15:41:51Z`; задач: 96; open: 6; active: 0; blocked: 51; done: 39; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- готовых open-задач нет; см. вопросы и blocked.
+- `T-141` — D-92/M7/M32: herness.provider.v1 v0 — law-aware API provider для ячеек/мостов; manifest/health/cells/law/policy.evaluate/bridges.check (read-only); reuse nomos/lexspec; координация с GAS/GOS
+- acceptance: docs/API-PROVIDER-LAW.md; herness.provider.v1 read-only provider: signed manifest/health, cells, law stack read, policy.evaluate dry-run, bridges.check; owner-signed capability (не /auth); reuse parts/nomos (chain/compat/stack) и parts/lexspec (anchor/refusal); no writes/shell/network/self-mod; fail-closed CONFLICT/UNDETERMINED; tests/negative; GAS/GOS coordination proposal; no active root/UI/state; blocked_by T-240/T-235; code only after foundation; no legal-validity claims
 
 ## Активные
 
-- `T-235` — D-92/M28: recovery core — остаток после T-105..108,117..123: owner break-glass, watchdog, минимальный rescue-агент, R1–R10 E2E; без self-mod (owner: herness-dev)
+- —
 
 ## Вопросы, требующие ответа
 

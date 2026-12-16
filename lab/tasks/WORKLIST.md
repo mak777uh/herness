@@ -1,24 +1,33 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T15:35:42Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T15:41:51Z`.
 
 ## Сводка
 - всего задач: 96
-- open: 6; active: 1; blocked: 51; done: 38
+- open: 6; active: 0; blocked: 51; done: 39
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- нет готовых open-задач.
+- `T-141` — D-92/M7/M32: herness.provider.v1 v0 — law-aware API provider для ячеек/мостов; manifest/health/cells/law/policy.evaluate/bridges.check (read-only); reuse nomos/lexspec; координация с GAS/GOS
+  - goal: D-92 M7/M32 API provider / law-aware cells (strategic)
+  - acceptance: docs/API-PROVIDER-LAW.md; herness.provider.v1 read-only provider: signed manifest/health, cells, law stack read, policy.evaluate dry-run, bridges.check; owner-signed capability (не /auth); reuse parts/nomos (chain/compat/stack) и parts/lexspec (anchor/refusal); no writes/shell/network/self-mod; fail-closed CONFLICT/UNDETERMINED; tests/negative; GAS/GOS coordination proposal; no active root/UI/state; blocked_by T-240/T-235; code only after foundation; no legal-validity claims
 
 ## Готовые к взятию (порядок `next`)
 
-- —
+- `T-141` · impact 5 · L · tie -27 — D-92/M7/M32: herness.provider.v1 v0 — law-aware API provider для ячеек/мостов; manifest/health/cells/law/policy.evaluate/bridges.check (read-only); reuse nomos/lexspec; координация с GAS/GOS
+  - acceptance: docs/API-PROVIDER-LAW.md; herness.provider.v1 read-only provider: signed manifest/health, cells, law stack read, policy.evaluate dry-run, bridges.check; owner-signed capability (не /auth); reuse parts/nomos (chain/compat/stack) и parts/lexspec (anchor/refusal); no writes/shell/network/self-mod; fail-closed CONFLICT/UNDETERMINED; tests/negative; GAS/GOS coordination proposal; no active root/UI/state; blocked_by T-240/T-235; code only after foundation; no legal-validity claims
+- `T-138` · impact 4 · L · tie -27 — D-92: криптография и ключевая иерархия herness — at-rest AEAD, key broker, per-project DEK, делегирование subkey, PQ hybrid, замеры; без «невозможно сломать»
+  - acceptance: 1) docs/CRYPTO-DESIGN.md: модель угроз (диск/бэкап, память, запущенный агент, удалённый провайдер, физический доступ, квант, кража ключа, потеря ключа, cross-project) и явные границы защиты; 2) примитивы без самописной криптографии: AEAD AES-256-GCM/XChaCha20-Poly1305, HKDF, Argon2id; PQ hybrid KEM X25519+ML-KEM-768 и подписи Ed25519+ML-DSA (учесть, что GAS сейчас Ed25519 и Shor его ломает); 3) иерархия: owner root → key broker/TCP → main/project DEK → subagent scoped grant; ключ не в prompt/логах; отдельная изолированная key-room (сеть/LLM/общий FS отключены), TPM/HSM/VBS/SEV как варианты; 4) cross-main делегирование через key wrapping после owner-approval, аудит/ротация/отзыв, не сырые ключи; 5) замеры throughput/latency (AES-GCM vs XChaCha, wrap/unwrap, startup), test vectors, негативные тесты; 6) ADR с рекомендацией, что делать первым (at-rest per-project + key broker) и что не делать (свои шифры/гарантии «невозможно»); 7) без реализации на активных данных/ключах, без root/GUI/деплоя, без новых агентов; учитывать, что шифрование at-rest не защищает plaintext в удалённом inference.
+- `T-139` · impact 4 · L · tie -28 — D-92: GUS-профиль herness — узкий read-only узел на llm.asm/UEFI + host tool bridge (feasibility spike, без замены комнат)
+  - acceptance: 1) выбрать стенд: физический x86-64 UEFI + поддерживаемая RTX (3090/22GB) или Linux KVM+VFIO; QEMU/OVMF без GPU для boot/Tiny C; учесть RTX 3070 8GB как ограничение; 2) переиспользовать llm.asm (MIT) как внешний GUS-движок: boot, Tiny C/RAM-FS, e1000/сеть; не копировать в ядро herness, не выдавать за production; 3) проверить boot UEFI/QEMU/OVMF + минимальный read-only Tiny C worker; 4) host bridge (Windows/Linux) для tools/network/provider через JSON-RPC/HTTP или virtio-serial; auth, allowlist, signed capability, аудит; GUS не получает ключи провайдера; 5) подписанный manifest/health, один read-only GAS task→artifact/deed (или минимальный контракт); 6) без self-mod, без записи в диск/сеть по умолчанию, без UI/LLM provider keys, без активных данных/root/GUI/деплоя; 7) результат: feasibility-док, что работает, что требует порта/железа, оценка трудозатрат; 8) не дублировать T-137 (там отбор технологий, здесь узкий спайк).
+- `T-140` · impact 4 · L · tie -28 — D-92/M7/M32: GAS/GOS verified bridge P1 — read-only owner-signed capability → manifest/health/cell-forge artifact/deed; не доверять открытому /auth
+  - acceptance: отдельный сайдкар herness-gas-bridge: Ed25519 owner/node keys; owner-подписанная capability (action/resource/limits/TTL/nonce) как trust anchor, не /auth; manifest/health/node_pub; read-only cell forge; artifact+deed подпись/verify; негативные тесты (bad sig/level/replay/expiry/cross-project/output tamper); не использовать открытый /deed как proof и /run; не доверять /auth; no root/UI/state, no network except local; P1 спека/тест-векторы; учесть GAS-GOS-PROPOSAL.md и private security notification; blocked_by T-137; no deploy
 
 ## Активные
 
-- `T-235` — D-92/M28: recovery core — остаток после T-105..108,117..123: owner break-glass, watchdog, минимальный rescue-агент, R1–R10 E2E; без self-mod · owner: herness-dev · status: claimed
+- —
 
 ## Заблокированные и вопросы
 
@@ -127,6 +136,7 @@
 
 ## Закрытые (последние)
 
+- `T-235` — PASS · 2026-12-16T15:41:51Z — D-92/M28: recovery core — остаток после T-105..108,117..123: owner break-glass, watchdog, минимальный rescue-агент, R1–R10 E2E; без self-mod
 - `T-240` — PASS · 2026-12-16T15:32:27Z — D-92/M31: self-extension MVP spec — owner-gated UI+harness change, capability/flow, tests/rollback, recovery prerequisites (no code)
 - `T-137` — PASS · 2026-12-16T15:23:05Z — D-92: научный отбор технологий — матрица компонентов/языков, prereg-эксперименты, PoC и ADR; Python/Rust — только гипотезы
 - `T-136` — PASS · 2026-12-16T15:06:54Z — D-92/T-131 fix: lead-cycle UI freshness по mtime исходников, а не по времени коммита; убрать false positive T-135
@@ -146,7 +156,6 @@
 - `T-122` — PASS · 2026-12-16T12:53:00Z — D-83/task-59: owner-auth-gated restore-image — откат acc.img на acc.img.lkg с backup, аудитом и снятием readiness-штампа
 - `T-121` — PASS · 2026-12-16T12:44:29Z — D-83/task-59: owner-auth-gated safe-mode --off — выключение safe-mode только с паролем владельца
 - `T-120` — PASS · 2026-12-16T12:37:07Z — D-83/task-59: owner-auth-gated restore-ui-state — восстановление state.json из state.json.lkg с backup и аудитом
-- `T-119` — PASS · 2026-12-16T05:01:17Z — D-83/T-117 closure: WSL восстановился — RESCUE docs, root rebuild/deep, деплой UI safe-mode; owner-auth описан
 
 ## Stuck-guard
 

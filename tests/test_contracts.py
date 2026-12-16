@@ -959,6 +959,16 @@ def _():
     assert proc.returncode == 0, (proc.stdout or "") + (proc.stderr or "")
 
 
+@case("T-235: recovery core — break-glass/watchdog/rescue-agent R1–R10, LKG/restore, отказы auth/active-guard", False)
+def _():
+    import subprocess
+
+    proc = subprocess.run(
+        [sys.executable, str(Path(__file__).with_name("recovery_cases.py"))],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=240)
+    assert proc.returncode == 0, (proc.stdout or "") + (proc.stderr or "")
+
+
 @case("T-130: self-spawn сабагента — owner-gated заявка/owner-auth/лимиты/аудит/state-брокер", False)
 def _():
     import subprocess

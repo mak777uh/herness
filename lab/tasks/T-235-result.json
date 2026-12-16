@@ -1,0 +1,76 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "python tests/recovery_cases.py — 32/32 (Windows и WSL), R1–R10 host-level temp E2E + негативные контроли",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "python tests/test_contracts.py — 60/60 (Windows и WSL)",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "allowlist_audit PASS; test_manifest 151 Python + 4 Rust; activation_guard --allow-dirty 0 проблем",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "git diff/status: изменены только новые recovery-модули/CLI/helper, test_contracts, docs/RECOVERY.md, docs/RESCUE.md (+ lab/tasks result/board/worklist); активные root/GUI/state/history/keys/intake не менялись нашими действиями",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\core\\break_glass.py",
+      "sha256": "35f00380b021018ed7d0307eb86e8bc873f89b21e69fbf41f03d96132f2637b3"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\bin\\break_glass.py",
+      "sha256": "117c0f791ad6be9803a1a3c4296e76559fc5c49aa7c7abcf64279b6b7a9fef56"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\core\\watchdog.py",
+      "sha256": "961a8f0513aa2f18423bef0dd57bfc00590b603ae79df7c2dba68b26377042d2"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\bin\\watchdog.py",
+      "sha256": "a613862c2b09db2cf186cd99551a5ea72022cab4d3c048eab1ddafc6b67453f5"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\core\\rescue_agent.py",
+      "sha256": "8b423d3ad1a295c7b959cbea77cdb4c3369b40362bb1f860d08794ffd3d499af"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\bin\\rescue_agent.py",
+      "sha256": "f797f36c1bdc5f8421b992b9cb6f7a14a7c37e0ec389e1ae6af490da1863eeaa"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\tests\\recovery_cases.py",
+      "sha256": "2cf7c0320a77c93c95c253dc0381557619ae976e4d88b3ef24c46d0a054dbc17"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\tests\\test_contracts.py",
+      "sha256": "8dc67c8d42fd34f1c35dd7c4ba0e15c49d6739ff8e151bb280995ff913896324"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\docs\\RECOVERY.md",
+      "sha256": "8f92e11474114515b8b6a4d6a0c4cc5f2d0821d6aad17bfc32ec6e4b07d31c2b"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\docs\\RESCUE.md",
+      "sha256": "a0139498a34820b5aa224f7bd54325148aad112945ac6fc1f57a5cdbab2a0443"
+    }
+  ],
+  "limitations": "T-235 — host-level recovery core remainder; R1–R10 проверены на temp (32/32), не production/G1. Реализованы: bin/break_glass.py (owner break-glass: safe-mode-on/off, restore-ui-state, restore-image с явным --root+active-guard, disable-extension, disable-all-extensions, reset-watchdog; все кроме read-only status требуют owner-auth; отказ/неверный auth ничего не меняют, пишутся в rescue-audit.jsonl), bin/watchdog.py (status/record/check/reset; N fail→safe-mode; счётчик/причина в watchdog.json или --state-file; успех сбрасывает счётчик, но не trigger/safe-mode; reset owner-auth; авто-перезапуска нет), bin/rescue_agent.py (детерминированный read-only diagnose/plan/report; model_used=false, network_used=false, без shell/write/subprocess; ремонт только owner-gated break-glass/rescue). НЕ заявлено/ограничения: реальный launcher/safe-mode-старт UI/L1-L2, установка watchdog как Windows Task Scheduler/service, активный деплой/перезапуск UI/root/QEMU не выполнялись (active root пересобирает лид отдельно); R1 (UI safe-mode старт), R2 (launcher), R4 (живой QEMU), R5 (реальный сетевой/LLM-отказ — rescue-agent вообще не использует модель/сеть), R8 (staging/активация launcher), R10 (реальный пользовательский шум/UI) — host-level симуляции/частичные проверки, не end-to-end GUI; generic rescue rollback/restore-lkg остаются явными отказами (канонические restore-ui-state/restore-image/disable-extension/disable-all-extensions/reset-watchdog). Owner-auth — локальный PBKDF2, не HSM/биометрия; break-glass safe-mode-on требует auth (обычный rescue safe-mode --on — нет); при потере owner-auth остаётся ручной файловый доступ хоста. Watchdog state по умолчанию ui-home/data/watchdog.json (для продакшена --state-file в защищённый каталог); коррумпированный state начинает счётчик заново с audit (риск обхода при доступе к файлу). T-241/T-242 остаются legacy blocked/не подтверждёнными verified walls; T-240 R1 остаётся temp/staging до owner/active acceptance; self-mod не включался; G1/production не заявляются. Активный root/GUI/state/история/ключи/intake не менялись нашими действиями; deploy/rebuild нами не выполнялись; новые агенты/ячейки не создавались; WIP docs/RECOVERY.md/RESCUE.md требуют rebuild active root лидом (о чём он уведомлён)."
+}
