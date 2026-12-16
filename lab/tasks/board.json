@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T16:26:28Z",
+  "updated_at": "2026-12-16T16:30:29Z",
   "tasks": [
     {
       "id": "T-101",
@@ -4192,6 +4192,75 @@
       "controls": null,
       "trace_id": null,
       "blocked_by": []
+    },
+    {
+      "id": "T-151",
+      "title": "D-92: research/design — план-чеклист и полоса активности в herness (DSH todo_write; board-планы; D-38; научные ориентиры); без кода",
+      "kind": "research",
+      "goal": "D-92 UI/agent coordination UX",
+      "acceptance": "PLAN-TODO-UX.md: DSH todo_write mechanics (session log/projection/single owner/whole-list/clear), lower activity strip separate; herness current stream/actions/board/D-38; scientific evidence/caveats; UX + architecture + board plan + security + metrics; T-152 future owner-gated; no code/active root",
+      "status": "done",
+      "owner": "lead",
+      "impact": 4,
+      "cost": "M",
+      "tie": -30,
+      "created_at": "2026-12-16T16:30:28Z",
+      "claimed_at": "2026-12-16T16:30:29Z",
+      "finished_at": "2026-12-16T16:30:29Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/PLAN-TODO-UX.md",
+          "sha256": "b7718827b249cacde3d3789da3393620397b82ad19311f7b4b06aefdcc4ad161"
+        },
+        {
+          "kind": "report",
+          "ref": "DSH tool-todo README (public): todo_write whole-list, statuses, session log todo/write, todos projection, single owner, clear at turn/start, finished checklist stays; reminders opt-in; no shared lists/ids"
+        },
+        {
+          "kind": "report",
+          "ref": "herness-ui-rs: stream.rs Phase/ActionEntry/LiveRun; cells.rs actions trace; app.rs live; board.rs statuses; MODES.md D-38 Plan mode not done; no structured plan"
+        },
+        {
+          "kind": "report",
+          "ref": "science: Haynes 2009 checklist; Kivetz 2006 goal-gradient; Kahneman/Tversky planning fallacy; Plan-and-Solve 2023; ReAct 2022; Chen 2022 transparency"
+        }
+      ],
+      "limitations": "T-151 design/research only; no code/UI/host changes; DSH todo mechanics from public README; lower 'Thinking' strip treated as separate activity indicator (exact DSH strip source not inspected); D-38 still current; T-152 blocked by owner question; T-142/T-144 active; no root rebuild.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-152",
+      "title": "Future: реализовать plan/todo-чеклист и полосу активности в herness (чат + board-планы; P0/P1/P2); требует решения владельца по D-38",
+      "kind": "build",
+      "goal": "D-92 plan/todo UX implementation (owner decision)",
+      "acceptance": "P0 plan state/event + UI чеклист в чате; activity strip из stream; P1 board task plan; тесты/replay/приватность; D-38 решение владельца; не Plan mode; DSH-совместимый контракт; no active root/UI до owner",
+      "status": "blocked",
+      "owner": null,
+      "impact": 4,
+      "cost": "L",
+      "tie": -30,
+      "created_at": "2026-12-16T16:30:28Z",
+      "claimed_at": null,
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
+      "reason": null,
+      "question": "Owner: добавляем todo-чеклист как отдельный инструмент/UI при сохранении D-38? Объём/приоритет и когда (после T-142/T-144)?",
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-142",
+        "T-144"
+      ]
     }
   ]
 }

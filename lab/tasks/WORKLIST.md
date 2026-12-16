@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T16:26:28Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T16:30:29Z`.
 
 ## Сводка
-- всего задач: 103
-- open: 5; active: 2; blocked: 52; done: 44
+- всего задач: 105
+- open: 5; active: 2; blocked: 53; done: 45
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -25,6 +25,8 @@
 
 - `T-149` — Future: интерактивная демонстрация/лендинг herness — только на релизной версии, качественно; текущая демо скрыта (index/site/assets/README banner удалены)
   - вопрос не в очереди: Owner: делать только на релизной версии; сейчас демо скрыто; когда и в каком формате возвращать?
+- `T-152` — Future: реализовать plan/todo-чеклист и полосу активности в herness (чат + board-планы; P0/P1/P2); требует решения владельца по D-38
+  - вопрос не в очереди: Owner: добавляем todo-чеклист как отдельный инструмент/UI при сохранении D-38? Объём/приоритет и когда (после T-142/T-144)?
 - `T-201` — Ячейки-сабагенты: механика (создание, изоляция, связь)
   - `Q-0001` (owner, open): Legacy-задача task-5 (pending): подтвердить актуальность, владельца и критерий приёмки до взятия. Исходная причина: M4/D-26: отдельные QEMU-ячейки; после task-3/S13, task-25, task-31 (базис/CoW), task-32 (хост-ядро/статусы/дерево), CELLBRIDGE-R1, root-fix; E-018 масштабировать на живые ячейки; UI-вкладки уже есть; D-51/D-52
 - `T-202` — Клиент: вложения/файлы/картинки, goal, таймер, модель/усилие, сессии
@@ -130,6 +132,7 @@
 
 ## Закрытые (последние)
 
+- `T-151` — PASS · 2026-12-16T16:30:29Z — D-92: research/design — план-чеклист и полоса активности в herness (DSH todo_write; board-планы; D-38; научные ориентиры); без кода
 - `T-150` — PASS · 2026-12-16T16:26:28Z — D-92: coordination/ — папка обмена herness↔GAS/GOS/GUS, инструкция, lead-cycle авто-чтение inbox; первое приближение
 - `T-141` — PASS · 2026-12-16T16:17:14Z — D-92/M7/M32: herness.provider.v1 v0 — law-aware API provider для ячейки-гражданина (одна единица); manifest/health/cells/law/policy.evaluate/bridges.check; reuse nomos/lexspec; координация с GAS/GOS
 - `T-148` — PASS · 2026-12-16T16:14:53Z — D-92/M7/M32: подробное сообщение GAS/GOS/GUS — кто мы/кто они, несостыковки, потенциал, repo-координация; citizen cell vs GAS/GOS/GUS
@@ -149,7 +152,6 @@
 - `T-129` — PASS · 2026-12-16T14:09:39Z — D-92/T-126 follow-up: CI allowlist — легализовать синтетический generic_secret в tests/cell_forge_cases.py, вернуть gates/негативы в зелёный
 - `T-127` — PASS · 2026-12-16T13:43:11Z — D-85/task-66: UI-панель «Модули» — журнал последних действий (ui-module-actions.jsonl), read-only, без prompt/секретов; тесты/скриншот
 - `T-126` — PASS · 2026-12-16T13:34:49Z — D-92/task-43 slice 2: sandbox-исполнение одобренной read-only ячейки — capabilities enforcement, timeout/budget, audit; без UI/сети/записи
-- `T-125` — PASS · 2026-12-16T13:21:49Z — D-92/agent teams: автодиспетчер доски — round-robin назначение open-задач herness-dev/room-ui (не более 1 активной), dispatch.json+правило+расписание
 
 ## Stuck-guard
 

@@ -1,0 +1,23 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-lab/PLAN-TODO-UX.md",
+      "sha256": "b7718827b249cacde3d3789da3393620397b82ad19311f7b4b06aefdcc4ad161"
+    },
+    {
+      "kind": "report",
+      "ref": "DSH tool-todo README (public): todo_write whole-list, statuses, session log todo/write, todos projection, single owner, clear at turn/start, finished checklist stays; reminders opt-in; no shared lists/ids"
+    },
+    {
+      "kind": "report",
+      "ref": "herness-ui-rs: stream.rs Phase/ActionEntry/LiveRun; cells.rs actions trace; app.rs live; board.rs statuses; MODES.md D-38 Plan mode not done; no structured plan"
+    },
+    {
+      "kind": "report",
+      "ref": "science: Haynes 2009 checklist; Kivetz 2006 goal-gradient; Kahneman/Tversky planning fallacy; Plan-and-Solve 2023; ReAct 2022; Chen 2022 transparency"
+    }
+  ],
+  "limitations": "T-151 design/research only; no code/UI/host changes; DSH todo mechanics from public README; lower 'Thinking' strip treated as separate activity indicator (exact DSH strip source not inspected); D-38 still current; T-152 blocked by owner question; T-142/T-144 active; no root rebuild."
+}
