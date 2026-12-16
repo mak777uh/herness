@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -25,7 +26,17 @@ import active_guard  # noqa: E402 — D-90/BUG-017: guard активного roo
 sys.path.insert(0, ".")
 
 ROOT = Path(__file__).resolve().parents[1]
-WSL_ROOT = "/mnt/" + ROOT.drive[0].lower() + ROOT.as_posix()[2:]
+
+
+def wsl_root_for(root) -> str:
+    """POSIX-safe WSL path: Linux CI has root.drive == ''; never index it."""
+    drive = getattr(root, "drive", "") or ""
+    if os.name == "nt" and drive:
+        return "/mnt/" + drive[0].lower() + root.as_posix()[2:]
+    return root.as_posix()
+
+
+WSL_ROOT = wsl_root_for(ROOT)
 MANIFEST = ROOT / "lab" / "room.json"
 
 

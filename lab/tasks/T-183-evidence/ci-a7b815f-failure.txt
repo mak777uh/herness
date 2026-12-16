@@ -1,0 +1,7 @@
+негативные тесты инструмента	Selftest (негативные тесты прибора, блокирующие)	2026-12-16T22:31:52.2774913Z [FAIL] test_contracts.py: 70/1 checks, rc=1: IndexError: string index out of range
+негативные тесты инструмента	Selftest (негативные тесты прибора, блокирующие)	2026-12-16T22:31:52.2782127Z    | Traceback (most recent call last):
+негативные тесты инструмента	Selftest (негативные тесты прибора, блокирующие)	2026-12-16T22:31:52.2785093Z    | AssertionError: Traceback (most recent call last):
+негативные тесты инструмента	Selftest (негативные тесты прибора, блокирующие)	2026-12-16T22:31:52.2785464Z    |   File "/home/runner/work/herness/herness/tests/t182_stamp_cases.py", line 13, in <module>
+негативные тесты инструмента	Selftest (негативные тесты прибора, блокирующие)	2026-12-16T22:31:52.2786825Z    |   File "/home/runner/work/herness/herness/bin/build_room.py", line 28, in <module>
+негативные тесты инструмента	Selftest (негативные тесты прибора, блокирующие)	2026-12-16T22:31:52.2787532Z    |     WSL_ROOT = "/mnt/" + ROOT.drive[0].lower() + ROOT.as_posix()[2:]
+негативные тесты инструмента	Selftest (негативные тесты прибора, блокирующие)	2026-12-16T22:31:52.2788048Z    | IndexError: string index out of range

@@ -4,7 +4,8 @@ from __future__ import annotations
 import os
 import sys
 import tempfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -21,6 +22,11 @@ def check(name, cond):
 
 def main() -> int:
     old_root = build_room.ROOT
+    check("POSIX root (drive='') imports and maps to its own posix path (Linux CI safe)",
+          build_room.wsl_root_for(PurePosixPath("/tmp/herness")) == "/tmp/herness")
+    with mock.patch.object(build_room.os, "name", "nt"):
+        check("Windows drive root maps to /mnt/<drive>/...",
+              build_room.wsl_root_for(PureWindowsPath("C:/Users/x/herness")) == "/mnt/c/Users/x/herness")
     try:
         with tempfile.TemporaryDirectory() as td:
             r = Path(td)
