@@ -94,3 +94,38 @@ batch, callId/card_id, skip/timeout не согласие, owner-only, subagent
 DELEGATED_CALLER, negatives, prompt/tool, CLI). `tests/test_contracts.py`
 включает T-160 case; `herness-ui-rs` — `ask_user` unit 3/3 (включая
 `submit_answer` → owner-event), `cargo check --bin herness-ui`.
+
+## T-161 follow-up: live refresh и roundtrip owner-ответа (temp)
+
+**Статус:** P0 fix; active root/GUI/state/keys/intake не менялись; комнатный
+Rust loopmod/гейты не трогались.
+
+- UI herness-ui-rs (app.rs): после owner-ответа раз в 250 мс читается
+  lab/ask-user/cards.jsonl (answer/expire) и применяется к `live.cards` и
+  history `row.extra["ask_cards"]`; поля `answers/state/answered_at` обновляются
+  без нового stream/history-события и без перезапуска. `ask_user.rs`
+  `answer_events/apply_answer_events` понимает Python-событие `state=skipped`
+  без top-level `skipped`; poll идемпотентен и tolerant к битым строкам.
+- `submit_answer`: если карточка пришла только из history/stream и её нет в
+  `cards.jsonl`, перед owner-`answer` дописывается `card`-событие (callId/
+  card_id/вопросы), чтобы Python `QuestionCardStore`/CLI реально прочитали
+  ответ. Существующая карточка не дублируется. Формат owner-event остаётся
+  прежним (`callId/card_id`, answers, actor=owner, consent_auto=false).
+- UI-форма на temp: 3 карточки из history (выбор+свой ответ, skip, multi);
+  answered-состояние после owner-ответа через `cards.jsonl` (poll, без нового
+  stream/history). Скриншоты: C:/111/herness-lab/results/E2E-PERIODIC/T-161-20261216/.
+- Проверено **in-process egui handler tests** на temp (не CUA):
+  `ask_form_handlers_select_custom_skip_multi_and_refresh_on_temp`,
+  `ask_answer_all_handler_answers_selected_and_skips_empty_on_temp` —
+  реальные функции обработчиков «Отправить ответ»/«Пропустить карточку»/
+  «Ответить все открытые (пустые = пропуск)», записи в cards.jsonl и
+  применение answer-событий. **Ручные клики через CUA не выполнялись:**
+  CUA `getApp` в delegated-сессии вернул `APP_APPROVAL_UNAVAILABLE`
+  (approval prompts отключены; обход не применялся). Это граница доказательства,
+  не заявление о ручном GUI-прогоне.
+- Python backend/CLI читает UI-ответы: `tests/ask_user_ui_cases.py` 6/6;
+  `ask_user_cases.py` 28/28; UI lib 133/133 + bin form handler 2/2.
+- Остальные границы T-160 сохраняются: комнатный LLM ask_user не реализован
+  (Rust loopmod не менялся), карточки в ленте (нет постоянной панели),
+  live-карточки из stream обновляются через тот же poll; answer-all — в
+  пределах одного блока карточек (лента/строка истории).
