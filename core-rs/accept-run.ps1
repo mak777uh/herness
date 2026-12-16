@@ -51,6 +51,10 @@ $env:HERNESS_RUN_ID = $streamId
 if (-not $env:HERNESS_CELL) { $env:HERNESS_CELL = "herness" }
 $env:HERNESS_LOG_BOUNDARY = "worker->host"
 $logsScript = Join-Path $root "bin\herness_logs.py"
+# D-56 speed: WindowsApps `python` — шим ~130 мс на запуск; реальный интерпретатор
+# ~50 мс. HERNESS_PYTHON задаёт room_ui (sys.executable); build_room/extract_journal
+# намеренно остаются на `python`, чтобы runtime-шим делал WSL root для loop-mount.
+$python = if ($env:HERNESS_PYTHON) { $env:HERNESS_PYTHON } else { "python" }
 function Write-HernessEvent([string]$Event, [string]$Msg, [string]$Outcome = "ok",
     [string]$ErrorCode = "", [double]$Duration = -1, [string]$Kind = "run") {
     try {
@@ -59,7 +63,7 @@ function Write-HernessEvent([string]$Event, [string]$Msg, [string]$Outcome = "ok
             "--cell", $env:HERNESS_CELL, "--outcome", $Outcome)
         if ($ErrorCode) { $eventArgs += @("--error-code", $ErrorCode) }
         if ($Duration -ge 0) { $eventArgs += @("--duration-ms", [string]$Duration) }
-        $emitOut = & python $logsScript emit @eventArgs 2>&1
+        $emitOut = & $python $logsScript emit @eventArgs 2>&1
         if ($LASTEXITCODE -ne 0) {
             Add-Content -Path (Join-Path $runs "accept-debug.log") -Value ("event emit failed: $Event rc=$LASTEXITCODE :: " + ($emitOut -join " ") + " ARGS: " + ($eventArgs -join " ")) -ErrorAction SilentlyContinue
         }
@@ -67,7 +71,7 @@ function Write-HernessEvent([string]$Event, [string]$Msg, [string]$Outcome = "ok
 }
 $firstFeedbackMs = -1
 if ($Mode -eq "loop-bridge") {
-    & python $streamScript start --id $streamId | Out-Null
+    & $python $streamScript start --id $streamId | Out-Null
     $firstFeedbackMs = [int]((Get-Date) - $acceptStarted).TotalMilliseconds
 }
 # BUG-015: старый журнал не должен пережить ранний отказ (UNKNOWN/stale answer).
@@ -133,8 +137,8 @@ if ((Test-Path $room) -and $Mode -ne "none") {
         Push-Location $root
         python bin\build_room.py --check | Select-Object -Last 6
         Pop-Location
-        & python $streamScript done --verdict "FAIL" --seconds ([math]::Round(((Get-Date) - $acceptStarted).TotalSeconds, 1)) --first-feedback-ms $firstFeedbackMs | Out-Null
-        & python (Join-Path $root "bin\user_message.py") --verdict "FAIL" --criteria $criteriaPath | Out-Null
+        & $python $streamScript done --verdict "FAIL" --seconds ([math]::Round(((Get-Date) - $acceptStarted).TotalSeconds, 1)) --first-feedback-ms $firstFeedbackMs | Out-Null
+        & $python (Join-Path $root "bin\user_message.py") --verdict "FAIL" --criteria $criteriaPath | Out-Null
         exit 3
     }
     Write-HernessEvent "accept.preflight" "preflight check" "ok" "" ([double]$preflightSw.ElapsedMilliseconds)
@@ -208,7 +212,7 @@ if ($Mode -eq "loop-bridge" -and $Net -and -not $env:HS_COLD -and -not $HostRun 
     $criteriaAbs = (Resolve-Path -LiteralPath $criteriaPath).Path
     Remove-Item $journalPath -Force -ErrorAction SilentlyContinue
     $warmSw = [System.Diagnostics.Stopwatch]::StartNew()
-    $warmOut = & python (Join-Path $root "bin\warm_room.py") --ask --criteria $criteriaAbs --out $journalPath --seconds $TimeoutSec 2>&1
+    $warmOut = & $python (Join-Path $root "bin\warm_room.py") --ask --criteria $criteriaAbs --out $journalPath --seconds $TimeoutSec 2>&1
     $warmCode = $LASTEXITCODE
     $warmSw.Stop()
     $warmAskMs = [int]$warmSw.ElapsedMilliseconds
@@ -218,7 +222,7 @@ if ($Mode -eq "loop-bridge" -and $Net -and -not $env:HS_COLD -and -not $HostRun 
     }
     if ($warmCode -eq 0) {
         Write-Host ("журнал на хосте: {0} байт" -f (Get-Item $journalPath).Length)
-        $acceptOut = & python (Join-Path $root "bin\accept.py") $criteriaAbs $journalPath 2>&1
+    $acceptOut = & $python (Join-Path $root "bin\accept.py") $criteriaAbs $journalPath 2>&1
         $acceptCode = $LASTEXITCODE
         $verdict = if ($acceptCode -eq 0) { "PASS" } else { "FAIL" }
         foreach ($line in $acceptOut) {
@@ -226,20 +230,20 @@ if ($Mode -eq "loop-bridge" -and $Net -and -not $env:HS_COLD -and -not $HostRun 
             if ($text -match '^итог:\s*(\S+)') { $verdict = $Matches[1] }
             Write-Host $text
         }
-        & python (Join-Path $root "bin\user_message.py") --journal $journalPath --verdict $verdict --criteria $criteriaAbs | Out-Null
+    & $python (Join-Path $root "bin\user_message.py") --journal $journalPath --verdict $verdict --criteria $criteriaAbs | Out-Null
         $elapsed = [math]::Round(((Get-Date) - $acceptStarted).TotalSeconds, 1)
-        & python $streamScript events --journal $journalPath | Out-Null
-        & python $streamScript done --verdict $verdict --seconds $elapsed --journal $journalPath --first-feedback-ms $firstFeedbackMs | Out-Null
+    & $python $streamScript events --journal $journalPath | Out-Null
+    & $python $streamScript done --verdict $verdict --seconds $elapsed --journal $journalPath --first-feedback-ms $firstFeedbackMs | Out-Null
         $wallMs = [int]((Get-Date) - $acceptStarted).TotalMilliseconds
-        & python $telemetryScript --root $root --run $streamId --cell "herness" --status $verdict --verdict $verdict --wall-ms $wallMs --warm-ask-ms $warmAskMs --first-feedback-ms $firstFeedbackMs | Out-Null
+    & $python $telemetryScript --root $root --run $streamId --cell "herness" --status $verdict --verdict $verdict --wall-ms $wallMs --warm-ask-ms $warmAskMs --first-feedback-ms $firstFeedbackMs | Out-Null
         $runOutcome = if ($verdict -eq "PASS") { "ok" } else { "error" }
         Write-HernessEvent "accept.run.end" "run finished" $runOutcome "" ([double]$wallMs)
         exit $acceptCode
     } elseif ($warmCode -eq 11) {
-        & python (Join-Path $root "bin\user_message.py") --verdict "UNKNOWN" --criteria $criteriaAbs | Out-Null
-        & python $streamScript done --verdict "UNKNOWN" --seconds ([math]::Round(((Get-Date) - $acceptStarted).TotalSeconds, 1)) --first-feedback-ms $firstFeedbackMs | Out-Null
+    & $python (Join-Path $root "bin\user_message.py") --verdict "UNKNOWN" --criteria $criteriaAbs | Out-Null
+    & $python $streamScript done --verdict "UNKNOWN" --seconds ([math]::Round(((Get-Date) - $acceptStarted).TotalSeconds, 1)) --first-feedback-ms $firstFeedbackMs | Out-Null
         $wallMs = [int]((Get-Date) - $acceptStarted).TotalMilliseconds
-        & python $telemetryScript --root $root --run $streamId --cell "herness" --status "UNKNOWN" --verdict "UNKNOWN" --wall-ms $wallMs --warm-ask-ms $warmAskMs --first-feedback-ms $firstFeedbackMs | Out-Null
+    & $python $telemetryScript --root $root --run $streamId --cell "herness" --status "UNKNOWN" --verdict "UNKNOWN" --wall-ms $wallMs --warm-ask-ms $warmAskMs --first-feedback-ms $firstFeedbackMs | Out-Null
         Write-HernessEvent "accept.run.end" "run finished" "unknown" "RUN_UNKNOWN" ([double]$wallMs)
         Write-Host "итог: UNKNOWN (тёплая комната: задача отправлена, ответа нет — ретрай запрещён)" -ForegroundColor Yellow
         exit 6
@@ -247,9 +251,9 @@ if ($Mode -eq "loop-bridge" -and $Net -and -not $env:HS_COLD -and -not $HostRun 
     # warmCode 10 (или иной) — тёплая недоступна ДО отправки: холодный путь ниже.
     # BUG-015: если тёплая недоступна до отправки, но её QEMU/демон ещё держит образ,
     # холодный QEMU не сможет открыть acc.img. Останавливаем старый контур (best-effort).
-    & python (Join-Path $root "bin\warm_room.py") --stop | Out-Null
+    & $python (Join-Path $root "bin\warm_room.py") --stop | Out-Null
 }
-python (Join-Path $root "bin\make_initramfs.py") | Out-Null
+& $python (Join-Path $root "bin\make_initramfs.py") | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "упаковка initramfs не прошла" }
 
 $out = Join-Path $boot "accept-run.txt"
@@ -344,7 +348,7 @@ if ($LASTEXITCODE -ne 0 -or -not (Test-Path $journal)) {
 Write-Host ("журнал на хосте: {0} байт" -f (Get-Item $journal).Length)
 
 $criteriaArg = if (Test-Path $criteriaPath) { $criteriaPath } else { Join-Path $root $Criteria }
-$acceptOut = & python (Join-Path $root "bin\accept.py") $criteriaArg $journal 2>&1
+    $acceptOut = & $python (Join-Path $root "bin\accept.py") $criteriaArg $journal 2>&1
 $acceptCode = $LASTEXITCODE
 $verdict = if ($acceptCode -eq 0) { "PASS" } else { "FAIL" }
 foreach ($line in $acceptOut) {
@@ -353,12 +357,12 @@ foreach ($line in $acceptOut) {
     Write-Host $text
 }
 if ($Mode -eq "loop-bridge") {
-    & python (Join-Path $root "bin\user_message.py") --journal $journal --verdict $verdict --criteria $criteriaArg | Out-Null
+    & $python (Join-Path $root "bin\user_message.py") --journal $journal --verdict $verdict --criteria $criteriaArg | Out-Null
     $elapsed = [math]::Round(((Get-Date) - $acceptStarted).TotalSeconds, 1)
-    & python $streamScript events --journal $journal | Out-Null
-& python $streamScript done --verdict $verdict --seconds $elapsed --journal $journal --first-feedback-ms $firstFeedbackMs | Out-Null
+    & $python $streamScript events --journal $journal | Out-Null
+    & $python $streamScript done --verdict $verdict --seconds $elapsed --journal $journal --first-feedback-ms $firstFeedbackMs | Out-Null
 $wallMs = [int]((Get-Date) - $acceptStarted).TotalMilliseconds
-& python $telemetryScript --root $root --run $streamId --cell "herness" --status $verdict --verdict $verdict --wall-ms $wallMs --first-feedback-ms $firstFeedbackMs | Out-Null
+    & $python $telemetryScript --root $root --run $streamId --cell "herness" --status $verdict --verdict $verdict --wall-ms $wallMs --first-feedback-ms $firstFeedbackMs | Out-Null
 $runOutcome = if ($verdict -eq "PASS") { "ok" } else { "error" }
 Write-HernessEvent "accept.run.end" "run finished" $runOutcome "" ([double]$wallMs)
 }

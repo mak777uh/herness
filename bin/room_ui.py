@@ -572,6 +572,9 @@ def run_task(task: str, timeout: int = 420, enqueued_at: float | None = None,
     child_env["HERNESS_TRACE_ID"] = trace_id
     child_env["HERNESS_RUN_ID"] = name
     child_env["HERNESS_CELL"] = os.environ.get("HERNESS_CELL", "herness")
+    # D-56 speed: реальный интерпретатор вместо WindowsApps-шима; accept-run
+    # использует его для быстрых Python-вызовов тёплого пути.
+    child_env["HERNESS_PYTHON"] = sys.executable
     if reasoning_effort:
         child_env["HS_REASONING_EFFORT"] = reasoning_effort
     _emit("ui.ask.queued", "ask queued", run_id=name)

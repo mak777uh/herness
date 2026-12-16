@@ -1,0 +1,32 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "Микро-оптимизация тёплого пути реализована (реальный HERNESS_PYTHON вместо WindowsApps-шима для logs/stream/warm/accept/user_message/telemetry; build_room/extract_journal остаются на runtime-шиме), но E2E M1 pre/post не показал устойчивого выигрыша: 4.3/6.0/5.1с против 4.5/4.7/5.8с; провайдер 1.65/3.28/2.48с доминирует; цель ≤4с не достигнута. Поэтому PASS за скорость не заявляется.",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "python tests/test_contracts.py (47/47)",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "e2e-headless -Suite chat (M1 varied, stamp 20261216-033209)",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/core-rs/accept-run.ps1",
+      "sha256": "411349237744b09b3fa4d59c9de0041d48c9fa31c0e06a3484ddfbe482d97e5e"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/bin/room_ui.py",
+      "sha256": "ed77c6b7d38ee275ae3960ff7946f16bffa00117d4978ac53f75f5c26ad890dc"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-lab/results/E2E-PERIODIC/20261216-033209/result.json",
+      "sha256": "ab4b5584fffc966d2fa472c3a38f9d9327dde447baef795a454c953b9587d26b"
+    }
+  ],
+  "limitations": "T-112: оптимизация затрагивает только тёплый путь; холодный build_room/extract_journal не менялись. E2E M1 3 задачи/1 вызов каждая, n=3, высокая дисперсия провайдера; статистически значимого ускорения нет. Локальный tests/test_journal_usage.py: 18/21 (3 Rust-подтеста через WSL/cargo не прошли; CI-гейты проверяют Rust отдельно); test_contracts 47/47. Активные root/GUI/история не тронуты; root image не менялся."
+}

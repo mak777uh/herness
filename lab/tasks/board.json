@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T00:25:41Z",
+  "updated_at": "2026-12-16T00:34:09Z",
   "tasks": [
     {
       "id": "T-101",
@@ -1925,6 +1925,56 @@
       ],
       "limitations": "T-111: owner-gate — человеческое нажатие «Включить» в панели, не криптографическая авторизация; состояние в data/ui-modules-enabled.json доступно редактированию при наличии доступа к data. По умолчанию новые модули выключены; enable/disable пишутся в append-only аудит. Модули по-прежнему только декларативные prompt-кнопки: нет WASM/кода/сети/файлов и автоотправки. Полный task-42/76 и owner-auth не закрыты.",
       "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-112",
+      "title": "D-56/speed: тёплый путь — реальный python вместо WindowsApps-шима (HERNESS_PYTHON), build_room/extract_journal остаются через runtime-шим",
+      "kind": "fix",
+      "goal": "D-56 speed / M1 warm",
+      "acceptance": "room_ui передаёт HERNESS_PYTHON=sys.executable; accept-run использует его для logs/stream/warm/accept/user_message/telemetry, но build_room/extract_journal по-прежнему через runtime-шим; E2E M1 pre/post: те же 3 задачи, один вызов, без ретраев; отчёт/coverage; тесты",
+      "status": "done",
+      "owner": "lead",
+      "impact": 5,
+      "cost": "S",
+      "tie": -55,
+      "created_at": "2026-12-16T00:30:24Z",
+      "claimed_at": "2026-12-16T00:30:24Z",
+      "finished_at": "2026-12-16T00:34:09Z",
+      "prereg": null,
+      "verdict": "PARTIAL",
+      "evidence": [
+        {
+          "kind": "command",
+          "ref": "python tests/test_contracts.py (47/47)",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "e2e-headless -Suite chat (M1 varied, stamp 20261216-033209)",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/core-rs/accept-run.ps1",
+          "sha256": "411349237744b09b3fa4d59c9de0041d48c9fa31c0e06a3484ddfbe482d97e5e"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/bin/room_ui.py",
+          "sha256": "ed77c6b7d38ee275ae3960ff7946f16bffa00117d4978ac53f75f5c26ad890dc"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/results/E2E-PERIODIC/20261216-033209/result.json",
+          "sha256": "ab4b5584fffc966d2fa472c3a38f9d9327dde447baef795a454c953b9587d26b"
+        }
+      ],
+      "limitations": "T-112: оптимизация затрагивает только тёплый путь; холодный build_room/extract_journal не менялись. E2E M1 3 задачи/1 вызов каждая, n=3, высокая дисперсия провайдера; статистически значимого ускорения нет. Локальный tests/test_journal_usage.py: 18/21 (3 Rust-подтеста через WSL/cargo не прошли; CI-гейты проверяют Rust отдельно); test_contracts 47/47. Активные root/GUI/история не тронуты; root image не менялся.",
+      "reason": "Микро-оптимизация тёплого пути реализована (реальный HERNESS_PYTHON вместо WindowsApps-шима для logs/stream/warm/accept/user_message/telemetry; build_room/extract_journal остаются на runtime-шиме), но E2E M1 pre/post не показал устойчивого выигрыша: 4.3/6.0/5.1с против 4.5/4.7/5.8с; провайдер 1.65/3.28/2.48с доминирует; цель ≤4с не достигнута. Поэтому PASS за скорость не заявляется.",
       "question": null,
       "controls": null,
       "trace_id": null,
