@@ -28,6 +28,9 @@ from core.rescue import (  # noqa: E402
 from core.owner_auth import (  # noqa: E402
     OwnerAuthError, owner_auth_status, owner_auth_path, setup_owner_auth, verify_owner_auth,
 )
+from core.cell_forge import (  # noqa: E402
+    CellForgeError, approve_cell, list_cells, propose_cell, revoke_cell, validate_cell_spec,
+)
 
 CASES: list[tuple[str, bool, callable]] = []
 
@@ -724,6 +727,71 @@ def _():
         audit = (data / "rescue-audit.jsonl").read_text(encoding="utf-8")
         assert '"action": "restore-ui-state"' in audit
         assert password not in audit
+
+
+@case("T-124: cell forge slice 1 — строгий read-only манифест, propose/owner-approve/revoke, аудит, без исполнения", False)
+def _():
+    spec = {
+        "schema": "herness.cell-spec.v1",
+        "id": "read-summary",
+        "name": "Read summary",
+        "version": "1.0.0",
+        "description": "Краткая сводка по файлам комнаты",
+        "prompt": "Прочитай указанные файлы и дай краткую сводку.",
+        "capabilities": {"tools": ["read", "list"], "write": False, "shell": False, "network": False},
+        "budget": {"max_calls": 2},
+    }
+    validate_cell_spec(spec)
+    for mutate in (
+        lambda s: s["capabilities"].__setitem__("write", True),
+        lambda s: s["capabilities"].__setitem__("shell", True),
+        lambda s: s["capabilities"].__setitem__("network", True),
+        lambda s: s["capabilities"].__setitem__("tools", ["read", "shell"]),
+        lambda s: s["capabilities"].__setitem__("tools", ["read", "read"]),
+        lambda s: s.__setitem__("budget", {"max_calls": 0}),
+        lambda s: s.__setitem__("entry", "run.sh"),
+        lambda s: s.__setitem__("id", "../evil"),
+        lambda s: s.__setitem__("prompt", "x" * 4001),
+    ):
+        bad = json.loads(json.dumps(spec))
+        mutate(bad)
+        try:
+            validate_cell_spec(bad)
+            raise AssertionError(f"негатив должен отвергаться: {bad}")
+        except CellForgeError:
+            pass
+    with tempfile.TemporaryDirectory() as td:
+        ui_home = Path(td) / "ui-home"
+        pending = propose_cell(ui_home, spec)
+        assert pending.is_file()
+        assert list_cells(ui_home)["pending"] == ["read-summary@1.0.0"]
+        try:
+            propose_cell(ui_home, spec)
+            raise AssertionError("дубль предложения должен отвергаться")
+        except CellForgeError:
+            pass
+        password = "correct horse battery staple"
+        try:
+            approve_cell(ui_home, "read-summary", password)
+            raise AssertionError("approve без owner-auth должен отверждать")
+        except CellForgeError:
+            pass
+        setup_owner_auth(ui_home, password)
+        try:
+            approve_cell(ui_home, "read-summary", "wrong password")
+            raise AssertionError("approve с неверным паролем должен отказывать")
+        except CellForgeError:
+            pass
+        assert pending.is_file()
+        approved = approve_cell(ui_home, "read-summary", password)
+        assert approved.is_file() and not pending.exists()
+        revoked = revoke_cell(ui_home, "read-summary", password)
+        assert revoked.is_file()
+        listed = list_cells(ui_home)
+        assert listed == {"pending": [], "approved": [], "revoked": ["read-summary@1.0.0"]}
+        audit = (ui_home / "data" / "cell-forge" / "audit.jsonl").read_text(encoding="utf-8")
+        assert '"action": "approve"' in audit and '"action": "revoke"' in audit
+        assert password not in audit and "Прочитай указанные" not in audit
 
 
 @case("T-121: safe-mode --off owner-gated — без/неверный пароль флаг остаётся; верный снимает", False)

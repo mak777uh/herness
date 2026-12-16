@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T13:00:18Z",
+  "updated_at": "2026-12-16T13:10:10Z",
   "tasks": [
     {
       "id": "T-101",
@@ -2584,6 +2584,61 @@
         }
       ],
       "limitations": "T-123: disable-extension выключает id из ui-modules-enabled.json (предыдущий валидный список в .lkg), манифест/история/root не удаляются; owner-auth обязателен; аудит в rescue-audit.jsonl; нет id — no-op. UI применит enabled-файл при перечитывании/перезапуске. rollback/restore-lkg/watchdog и полный task-59 не закрыты.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-124",
+      "title": "D-92/task-43 slice 1: cell forge spec/owner-approval registry — strict capability manifest (read-only tools), propose/approve/revoke, audit; без исполнения",
+      "kind": "build",
+      "goal": "D-92 / safe cell forge first slice",
+      "acceptance": "cell_forge.py: schema herness.cell-spec.v1; id/version/name/description/prompt; capabilities tools только read/list/search, write/shell/network=false; budget max_calls 1..8; unknown fields/forbidden capabilities отвергаются; propose в pending без owner-auth, approve/revoke требуют owner-auth; audit cell-forge/audit.jsonl; list; тесты (негативы + верный/неверный пароль); docs; исполнение ячейки/код/UI-интеграция НЕ заявляются",
+      "status": "done",
+      "owner": "lead",
+      "impact": 4,
+      "cost": "M",
+      "tie": -29,
+      "created_at": "2026-12-16T13:09:05Z",
+      "claimed_at": "2026-12-16T13:09:05Z",
+      "finished_at": "2026-12-16T13:10:10Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "command",
+          "ref": "python tests/test_contracts.py (54/54)",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "bin/cell_forge.py validate/propose/approve/list CLI smoke (temp ui-home)",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/core/cell_forge.py",
+          "sha256": "0afcb927944cb5b320375c569b0616b2a18f809709eca9c78c9f9c241a805d15"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/bin/cell_forge.py",
+          "sha256": "e6d6b18552df07c8fc4573a75be677f34d0989dbaa35e1df0d9b530ee21689fd"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/docs/CELL-FORGE.md",
+          "sha256": "36d7f211f3c943a342efaf3dbeb023fa31ffa2eb1a364322fd5c92775031f0eb"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/tests/test_contracts.py",
+          "sha256": "ce8dce20afee18ead755198e8ab0a04aa04449fdad3c8334d13669260a1c483e"
+        }
+      ],
+      "limitations": "T-124: только манифест + owner-approval registry; исполнения ячейки/кода/процесса/UI-интеграции НЕТ; capability-enforcement в рантайме не проверен; digest — SHA-256 для аудита, не подпись; owner-auth — локальный PBKDF2-примитив. task-43 не закрыт; следующий срез — исполнение в песочнице, capability-enforcement, LKG/откат.",
       "reason": null,
       "question": null,
       "controls": null,

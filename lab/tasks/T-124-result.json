@@ -1,0 +1,36 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "python tests/test_contracts.py (54/54)",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "bin/cell_forge.py validate/propose/approve/list CLI smoke (temp ui-home)",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/core/cell_forge.py",
+      "sha256": "0afcb927944cb5b320375c569b0616b2a18f809709eca9c78c9f9c241a805d15"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/bin/cell_forge.py",
+      "sha256": "e6d6b18552df07c8fc4573a75be677f34d0989dbaa35e1df0d9b530ee21689fd"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/docs/CELL-FORGE.md",
+      "sha256": "36d7f211f3c943a342efaf3dbeb023fa31ffa2eb1a364322fd5c92775031f0eb"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/tests/test_contracts.py",
+      "sha256": "ce8dce20afee18ead755198e8ab0a04aa04449fdad3c8334d13669260a1c483e"
+    }
+  ],
+  "limitations": "T-124: только манифест + owner-approval registry; исполнения ячейки/кода/процесса/UI-интеграции НЕТ; capability-enforcement в рантайме не проверен; digest — SHA-256 для аудита, не подпись; owner-auth — локальный PBKDF2-примитив. task-43 не закрыт; следующий срез — исполнение в песочнице, capability-enforcement, LKG/откат."
+}
