@@ -1,14 +1,15 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-16T16:14:53Z`; задач: 101; open: 7; active: 1; blocked: 51; done: 42; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-16T16:17:14Z`; задач: 101; open: 7; active: 0; blocked: 51; done: 43; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- готовых open-задач нет; см. вопросы и blocked.
+- `T-142` — D-92/M32: law→software bridge R3/R4 pilot — одна ячейка-гражданин с law stack; nomos/lexspec + norms_pipeline/bridge_contract; policy bundle; fail-closed; generated read-only bridge + tests
+- acceptance: one honest pilot: citizen cell with a law stack (anchored atoms), nomos checks/compat, norms_pipeline six steps, bridge_contract A_peer⊆G_self; policy bundle + generated read-only bridge/tests; CONFLICT/UNDETERMINED/UNCOVERED/NOT-TRANSLATABLE-LIVENESS fail-closed; evidence/deed; no family/territory/country union semantics (future T-146); no legal advice/validity; no active root/UI; T-141 prerequisite
 
 ## Активные
 
-- `T-141` — D-92/M7/M32: herness.provider.v1 v0 — law-aware API provider для ячейки-гражданина (одна единица); manifest/health/cells/law/policy.evaluate/bridges.check; reuse nomos/lexspec; координация с GAS/GOS (owner: herness-dev)
+- —
 
 ## Вопросы, требующие ответа
 
