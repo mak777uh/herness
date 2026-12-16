@@ -1,0 +1,55 @@
+OK   manifest 200 + Ed25519 node signature + node_pub binding
+OK   manifest: read-only, not_supported /auth /deed /run, limits
+OK   manifest: no private/seed material
+OK   health 200 + signed + read-only + no_root_ui_state
+OK   node_pub 200 + public keys only
+OK   surface 200: read-only, no /auth /deed /run
+OK   forbidden /auth: GET/POST 404 (no /auth, /deed oracle, /run)
+OK   forbidden /deed: GET/POST 404 (no /auth, /deed oracle, /run)
+OK   forbidden /deed/verify: GET/POST 404 (no /auth, /deed oracle, /run)
+OK   forbidden /run: GET/POST 404 (no /auth, /deed oracle, /run)
+OK   forbidden /v1/bridges/open: GET/POST 404 (no /auth, /deed oracle, /run)
+OK   capability: valid owner-signed A2 accepted (action/resource/limits/TTL/nonce)
+OK   POST /tasks: no capability → 403 CAPABILITY_REQUIRED
+OK   POST /tasks: Bearer/Authorization is not trusted → 403
+OK   capability: wrong owner signature rejected
+OK   capability: tampered claims (bad sig) rejected
+OK   negative level/TTL/time: bad level A1 rejected
+OK   negative level/TTL/time: expired rejected
+OK   negative level/TTL/time: iat in future rejected
+OK   negative level/TTL/time: TTL too long rejected
+OK   negative scope/trust: wrong action rejected
+OK   negative scope/trust: wrong aud rejected
+OK   negative scope/trust: wrong issuer rejected
+OK   negative scope/trust: cell not in allowlist rejected
+OK   negative scope/trust: cross-project rejected
+OK   negative scope/trust: limits max_calls too big rejected
+OK   negative scope/trust: limits timeout too big rejected
+OK   negative scope/trust: limits unknown field rejected
+OK   negative scope/trust: unknown field rejected
+OK   negative scope: resource cell != requested cell rejected
+OK   capability aud=bridge family accepted
+OK   POST /tasks: valid capability runs read-only cell forge → completed
+OK   artifact: schema/digest/bytes/producer + node signature
+OK   deed: schema/verdict/artifact digest/capability hash/executor + signature
+OK   verifiers: independent node pub verifies; owner pub does NOT verify artifact/deed
+OK   negative output tamper: artifact payload modified → verify fails
+OK   negative output tamper: artifact digest/sig modified → verify fails
+OK   negative output tamper: deed output_digest modified → verify fails
+OK   negative output tamper: deed metrics modified → signature fails
+OK   negative replay: same nonce/capability second POST → 403 CAPABILITY_REPLAY
+OK   limits: lower max_calls is enforced; cell budget_exhausted → 403 CELL_STATUS (fail-closed)
+OK   replay: consumed nonce rejected even after cell refusal
+OK   body: unknown auth_level field rejected 400
+OK   body: missing capability rejected 400/403
+OK   method: POST /manifest → 405
+OK   read-only: source approved specs unchanged
+OK   no active root/UI/state touched: only temp forge-home/audit used
+OK   audit: task events + hash-chain present, no input/output/secret content
+OK   audit: chain links prev == previous hash
+OK   audit file: JSONL, no bodies/secrets
+OK   vectors: manifest/health signed by node pubkey
+OK   vectors: capability signed by owner pubkey + schema/fields
+OK   vectors: artifact verifies with node pubkey (digest+signature)
+OK   vectors: deed verifies with node pubkey + artifact binding + T-142 digests
+T-140: 54/54 checks passed
