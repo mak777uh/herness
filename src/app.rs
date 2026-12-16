@@ -2545,6 +2545,8 @@ impl HerenessApp {
                 .color(WARN)
                 .size(herness_ui::typography::px(13.0)),
             );
+            ui.add_space(8.0);
+            self.ui_modules_audit(ui);
             return;
         }
         ui.label(
@@ -2711,11 +2713,85 @@ impl HerenessApp {
             }
         }
         ui.add_space(8.0);
+        self.ui_modules_audit(ui);
+        ui.add_space(8.0);
         ui.label(
             RichText::new("Формат: docs/UI-MODULES.md (declarative-only, owner отправляет вручную).")
                 .color(DIM)
                 .size(herness_ui::typography::px(12.0)),
         );
+    }
+
+    /// T-127: read-only журнал последних действий UI-модулей (без prompt/секретов).
+    fn ui_modules_audit(&self, ui: &mut egui::Ui) {
+        ui.separator();
+        ui.add_space(6.0);
+        ui.label(
+            RichText::new("Журнал действий")
+                .size(herness_ui::typography::px(14.0))
+                .strong(),
+        );
+        ui.label(
+            RichText::new(format!(
+                "Последние {} записей ui-module-actions.jsonl · read-only · prompt и секреты не показываются.",
+                herness_ui::ui_modules::AUDIT_LAST_N
+            ))
+            .color(DIM)
+            .size(herness_ui::typography::px(13.0)),
+        );
+        ui.add_space(4.0);
+        let entries = herness_ui::ui_modules::read_audit(
+            &self.data_dir.join("ui-modules"),
+            herness_ui::ui_modules::AUDIT_LAST_N,
+        );
+        if entries.is_empty() {
+            ui.label(
+                RichText::new("Записей пока нет (файл отсутствует, пуст или невалиден).")
+                    .color(DIM)
+                    .size(herness_ui::typography::px(13.0)),
+            );
+            return;
+        }
+        for entry in entries {
+            Frame::new()
+                .fill(PANEL_HI)
+                .corner_radius(CornerRadius::same(8))
+                .inner_margin(Margin::symmetric(8, 5))
+                .show(ui, |ui| {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(
+                            RichText::new(&entry.action)
+                                .color(TEXT)
+                                .strong()
+                                .size(herness_ui::typography::px(13.0)),
+                        );
+                        ui.label(
+                            RichText::new(format!(
+                                "{} · v{}",
+                                entry.module_id, entry.version
+                            ))
+                            .color(DIM)
+                            .size(herness_ui::typography::px(13.0)),
+                        );
+                    });
+                    let prompt = match entry.prompt_chars {
+                        Some(n) => format!("prompt_chars: {n}"),
+                        None => "prompt_chars: —".to_string(),
+                    };
+                    ui.add(
+                        Label::new(
+                            RichText::new(format!(
+                                "at: {} · cell: {} · {}",
+                                entry.at, entry.cell, prompt
+                            ))
+                            .color(DIM)
+                            .size(herness_ui::typography::px(13.0)),
+                        )
+                        .wrap(),
+                    );
+                });
+            ui.add_space(4.0);
+        }
     }
 
     fn ui_settings_panel(&mut self, ui: &mut egui::Ui) {

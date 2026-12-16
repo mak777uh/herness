@@ -20,6 +20,8 @@ pub const MAX_TITLE: usize = 80;
 pub const MAX_ACTIONS: usize = 12;
 pub const MAX_ACTION_LABEL: usize = 40;
 pub const MAX_ACTION_PROMPT: usize = 2000;
+/// T-127: сколько последних записей журнала действий показывать в панели «Модули».
+pub const AUDIT_LAST_N: usize = 20;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -49,6 +51,18 @@ pub struct UiModuleManifest {
 pub struct UiModule {
     pub path: PathBuf,
     pub manifest: UiModuleManifest,
+}
+
+/// T-127: read-only запись журнала `ui-module-actions.jsonl` (только allowlist-поля;
+/// prompt/секреты и любые другие ключи не читаются и не показываются).
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct ModuleAuditEntry {
+    pub at: String,
+    pub action: String,
+    pub module_id: String,
+    pub version: String,
+    pub cell: String,
+    pub prompt_chars: Option<usize>,
 }
 
 fn slug_ok(id: &str) -> bool {
@@ -208,6 +222,104 @@ pub fn load_dir(dir: &Path) -> (Vec<UiModule>, Vec<String>) {
         modules.push(UiModule { path, manifest });
     }
     (modules, errors)
+}
+
+fn audit_sanitize(text: &str, max_chars: usize) -> String {
+    let mut out = String::new();
+    let mut last_space = false;
+    for ch in text.chars() {
+        if ch.is_control() || ch.is_whitespace() {
+            if !last_space && !out.is_empty() {
+                out.push(' ');
+                last_space = true;
+            }
+        } else if out.chars().count() < max_chars {
+            out.push(ch);
+            last_space = false;
+        }
+        if out.chars().count() >= max_chars {
+            break;
+        }
+    }
+    let trimmed = out.trim();
+    redact_secretish(trimmed)
+}
+
+/// Дополнительная защита от секретов, случайно попавших в allowlist-поле (не в prompt).
+fn redact_secretish(text: &str) -> String {
+    let mut out = Vec::new();
+    for word in text.split_whitespace() {
+        let lower = word.to_ascii_lowercase();
+        if lower.starts_with("sk-")
+            || lower.starts_with("bearer")
+            || lower.starts_with("token=")
+            || lower.starts_with("key=")
+            || lower.starts_with("secret=")
+            || lower.starts_with("password=")
+        {
+            out.push("***".to_string());
+        } else {
+            out.push(word.to_string());
+        }
+    }
+    out.join(" ")
+}
+
+fn audit_string(value: &serde_json::Value, key: &str, max_chars: usize) -> Option<String> {
+    let raw = value.get(key)?.as_str()?;
+    let cleaned = audit_sanitize(raw, max_chars);
+    if cleaned.is_empty() {
+        None
+    } else {
+        Some(cleaned)
+    }
+}
+
+fn parse_audit_line(line: &str) -> Option<ModuleAuditEntry> {
+    let value: serde_json::Value = serde_json::from_str(line).ok()?;
+    if !value.is_object() {
+        return None;
+    }
+    let at = audit_string(&value, "at", 48)?;
+    let module_id = audit_string(&value, "module_id", 64)?;
+    let version = audit_string(&value, "version", 32)?;
+    let action = audit_string(&value, "action", 40)
+        .or_else(|| audit_string(&value, "event", 40))?;
+    let cell = audit_string(&value, "cell_id", 64)
+        .or_else(|| audit_string(&value, "cell", 64))
+        .unwrap_or_else(|| "—".to_string());
+    let prompt_chars = value
+        .get("prompt_chars")
+        .and_then(|v| v.as_u64().or_else(|| v.as_str().and_then(|s| s.parse().ok())))
+        .map(|n| n as usize);
+    Some(ModuleAuditEntry {
+        at,
+        action,
+        module_id,
+        version,
+        cell,
+        prompt_chars,
+    })
+}
+
+/// T-127: последние `limit` валидных записей журнала действий, новые первыми.
+/// Пропущенный/невалидный/нечитаемый файл — пустой список, без паники и без записи.
+/// Возвращаются только allowlist-поля; `prompt`, `secret` и прочие ключи игнорируются.
+pub fn read_audit(dir: &Path, limit: usize) -> Vec<ModuleAuditEntry> {
+    if limit == 0 {
+        return Vec::new();
+    }
+    let text = match fs::read_to_string(dir.join("ui-module-actions.jsonl")) {
+        Ok(text) => text,
+        Err(_) => return Vec::new(),
+    };
+    let mut entries: Vec<ModuleAuditEntry> = text
+        .lines()
+        .filter_map(parse_audit_line)
+        .collect();
+    entries.reverse();
+    entries.truncate(limit);
+    entries
 }
 
 /// Append-only аудит нажатий prompt-кнопок: без текста prompt и без секретов.
@@ -466,5 +578,48 @@ mod tests {
         fs::write(&path, "[]").unwrap();
         assert!(load_enabled(&path).is_empty(), "валидный пустой список — не LKG");
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn audit_reader_keeps_last_n_and_hides_prompt_secrets() {
+        let dir = std::env::temp_dir().join(format!("herness-ui-audit-read-{}", crate::room::rand_hex(6)));
+        fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("ui-module-actions.jsonl");
+        let lines = [
+            "{битая строка".to_string(),
+            r#"{"at":"2026-12-16T13:00:00Z","module_id":"m1","version":"1.0.0","action":"A1","cell_id":"main","prompt_chars":12,"prompt":"SECRET_PROMPT","secret":"sk-SECRET123"}"#.to_string(),
+            r#"{"at":"2026-12-16T13:01:00Z","module_id":"m2","version":"1.0.1","event":"enable","cell_id":"sub-1"}"#.to_string(),
+            r#"{"at":"2026-12-16T13:02:00Z","module_id":"m3","version":"2.0.0","action":"A3","cell":"sub-2","prompt_chars":"7"}"#.to_string(),
+            r#"{"at":"2026-12-16T13:03:00Z","module_id":"m4","version":"2.0.1","action":"run sk-SECRET123","cell_id":"main","prompt_chars":99}"#.to_string(),
+        ];
+        fs::write(&file, lines.join("\n") + "\n").unwrap();
+        let all = read_audit(&dir, 10);
+        assert_eq!(all.len(), 4, "битая строка пропущена");
+        assert_eq!(all[0].module_id, "m4", "новые первыми");
+        assert_eq!(all[0].action, "run ***", "секрет в allowlist-поле замаскирован");
+        assert_eq!(all[0].prompt_chars, Some(99));
+        let control = all.iter().find(|e| e.module_id == "m2").unwrap();
+        assert_eq!(control.action, "enable");
+        assert_eq!(control.cell, "sub-1");
+        assert_eq!(control.prompt_chars, None);
+        let m3 = all.iter().find(|e| e.module_id == "m3").unwrap();
+        assert_eq!(m3.cell, "sub-2");
+        assert_eq!(m3.prompt_chars, Some(7));
+        let two = read_audit(&dir, 2);
+        assert_eq!(two.len(), 2);
+        assert_eq!(two[0].module_id, "m4");
+        assert_eq!(two[1].module_id, "m3");
+        let serialized = serde_json::to_string(&all).unwrap();
+        assert!(!serialized.contains("SECRET"));
+        assert!(!serialized.contains("prompt\""));
+        // отсутствующий файл — пусто, без паники
+        let empty = std::env::temp_dir().join(format!("herness-ui-audit-missing-{}", crate::room::rand_hex(6)));
+        assert!(read_audit(&empty, 20).is_empty());
+        // нечитаемый/невалидный (не UTF-8) файл — пусто, без паники
+        fs::write(&file, [0xff, 0xfe, 0x00, 0x01]).unwrap();
+        assert!(read_audit(&dir, 20).is_empty());
+        assert!(read_audit(&dir, 0).is_empty());
+        let _ = fs::remove_dir_all(&dir);
+        let _ = fs::remove_dir_all(&empty);
     }
 }
