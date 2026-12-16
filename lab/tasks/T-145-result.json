@@ -30,7 +30,12 @@
       "kind": "command",
       "ref": "herness-cli --check --deep (rc=0); build_room --build; lead_cycle OK 8/8; active QEMU PID 22092",
       "rc": 0
+    },
+    {
+      "kind": "report",
+      "ref": "lab/tasks/T-144-evidence/vecdht-workspace-test-tail.txt + vecdht-relay-rerun.txt (workspace 1 flaky; target rerun PASS)",
+      "sha256": "b81adfa5d12c7b3a5861e22967211b5b5080b947ad0b6411db73627461e1d07a"
     }
   ],
-  "limitations": "T-145: README/LAW-AND-CELLS/parts contour обновлены; VecDHT R2 (cargo test workspace) ещё проверяется/T-144, v1 release tag/binary/two-host не выпущены; parts R1/R2, не R3–R5; T-235 recovery PASS host-level/temp; active root rebuilt; state/history/keys не менялись; GOAL.md lab добавлен дальний горизонт (не в git). T-141/T-142/T-143/T-144 — открыты; API provider ещё не реализован."
+  "limitations": "T-145: README/LAW-AND-CELLS/parts contour обновлены; VecDHT: v1.0.0 workspace, но полный cargo test --workspace дал 1 flaky (vecdht-net s163 relay-circuit, server_circuits=0), таргетный rerun PASS; R2/R3/R4 и release tag/binary/two-host/verifiable delivery — T-144. parts R1/R2, не R3–R5; T-235 recovery PASS host-level/temp; active root rebuilt (QEMU PID 22092), state/history/keys не менялись; T-141 active. GOAL far horizon — lab."
 }

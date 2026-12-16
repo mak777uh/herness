@@ -1,0 +1,19 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.03s
+     Running tests\s163_relay_circuit.rs (target\debug\deps\s163_relay_circuit-02d2e2cb688ed628.exe)
+
+running 1 test
+МЕРЕНО target_direct_listeners=0
+МЕРЕНО positive_server_reservations=1
+МЕРЕНО positive_server_circuits=1
+МЕРЕНО positive_target_reservations=1
+МЕРЕНО positive_client_reservations=0
+МЕРЕНО positive_client_circuits=1
+МЕРЕНО positive_auth_client_to_target=1
+МЕРЕНО positive_auth_target_to_client=1
+МЕРЕНО positive_relay_auth_target=1
+МЕРЕНО positive_relay_auth_client=1
+МЕРЕНО positive_target_door_refusals=0
+test a_circuit_relay_carries_the_application_handshake ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.99s
+

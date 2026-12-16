@@ -1,0 +1,1 @@
+FAIL: cargo test --workspace (2026-12-16 ~19:07 MSK) — 1 failed in vecdht-net s163_relay_circuit: a_circuit_relay_carries_the_application_handshake; output tail captured in T-144 investigation.
