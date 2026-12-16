@@ -1,0 +1,9 @@
+821: self.request_focus = true;
+899: self.request_focus = true;
+4037: if help_key == herness_ui::a11y::ShortcutsKeyOutcome::None
+4043: if ctx.input(|i| i.modifiers.command && i.key_pressed(Key::K)) {
+4045: self.shortcuts_help.close(&ctx, false);
+4046: self.request_focus = true;
+4525: self.request_focus = true;
+4597: if herness_ui::a11y::render_shortcuts_overlay(ctx) {
+4879: self.shortcuts_help.open(ctx);

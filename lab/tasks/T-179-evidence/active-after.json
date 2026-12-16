@@ -1,0 +1,13 @@
+{
+  "captured_at": "2026-12-16T22:03:46Z",
+  "client_log_size": 172329,
+  "client_log_mtime": 1797458584.5517268,
+  "client_log_sha256": "3f337823bf268fae29c84fba00748e8dd20b4fd55b881bc718421ac9a8b51bef",
+  "note": "lib tests run at 01:03:04 appended 3 test archive/stream log lines to the active UI log; no active run/state/history changes were made by tests",
+  "active_history_sha256": "4c9bd35102cce8c2adfb424ea691f63c26143c95130b24b8bdd61a6f0584e4b4",
+  "active_history_mtime": 1797458262.1635287,
+  "active_state_sha256": "713e4fec673b8a3129112e7de9cd07764b5582d4cf19e3e2f6a6ca68899bc9d3",
+  "active_state_mtime": 1797439050.8901198,
+  "active_history_mtime_unchanged": true,
+  "active_state_mtime_unchanged": true
+}

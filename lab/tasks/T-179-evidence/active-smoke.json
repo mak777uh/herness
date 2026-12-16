@@ -1,0 +1,137 @@
+{
+  "captured_at": "2026-12-16T22:03:21Z",
+  "active_gui_pid": 8048,
+  "client_log": {
+    "path": "C:\\Users\\Admin\\AppData\\Local\\herness-ui\\logs\\client.log",
+    "size": 172329,
+    "mtime": 1797458584.5517268,
+    "sha256": "3f337823bf268fae29c84fba00748e8dd20b4fd55b881bc718421ac9a8b51bef",
+    "post_deploy_marker_found": true,
+    "post_deploy_lines": 11,
+    "post_deploy_panic_lines": [],
+    "post_deploy_head": [
+      "2026-12-17 00:56:24 gui: старт root=C:\\111\\herness",
+      "2026-12-17 00:56:25 gui: старт root=C:\\111\\herness cells=3 selected=2 bridge_ok=true",
+      "2026-12-17 00:56:25 gui: readiness fast 102 ms cached=false (ok=false)",
+      "2026-12-17 00:56:25 gui: мост ok (работает) за 1 ms",
+      "2026-12-17 00:56:26 gui: readiness deep 1028 ms ok=true problems=0 fp_match=true",
+      "2026-12-17 00:56:26 warm: prestart запущен (bin/warm_room.py --prestart, root=C:\\111\\herness)"
+    ],
+    "post_deploy_tail": [
+      "2026-12-17 00:56:25 gui: мост ok (работает) за 1 ms",
+      "2026-12-17 00:56:26 gui: readiness deep 1028 ms ok=true problems=0 fp_match=true",
+      "2026-12-17 00:56:26 warm: prestart запущен (bin/warm_room.py --prestart, root=C:\\111\\herness)",
+      "2026-12-17 00:56:26 gui: warm prestart запущен (D-67)",
+      "2026-12-17 00:56:32 warm: prestart завершён exit=Some(0) root=C:\\111\\herness",
+      "2026-12-17 01:03:04 cells: архивирована и удалена sub-1-dd49 (2 файлов, 120 байт, сессий 2) → C:\\Users\\Admin\\AppData\\Local\\Temp\\herness-ui-test-archive-data-c4090e\\archive\\cells\\sub-1-dd49\\20261216T220304Z",
+      "2026-12-17 01:03:04 cells: архивирован и удалён проект project-2-26a7 (ячеек 2, сабагентов 1, файлов 2, байт 26, сессий 2) → C:\\Users\\Admin\\AppData\\Local\\Temp\\herness-ui-test-project-archive-4daf75\\archive\\projects\\project-2-26a7\\20261216T220304Z",
+      "2026-12-17 01:03:04 stream: события пошли (C:\\Users\\Admin\\AppData\\Local\\Temp\\herness-worker-stream-test-12292-1797458584300\\runs\\accept\\stream.jsonl), events=5 phase=Done"
+    ],
+    "whole_log_panic_lines": []
+  },
+  "history": {
+    "path": "C:\\111\\herness\\intake\\history.jsonl",
+    "size": 41461,
+    "mtime": 1797458262.1635287,
+    "sha256": "4c9bd35102cce8c2adfb424ea691f63c26143c95130b24b8bdd61a6f0584e4b4",
+    "lines": 40,
+    "last5": [
+      {
+        "id": "T-20261216T202626-c7ed2350",
+        "task": "Сколько строк в NOT-CLAIMED.md? Ответь только числом.",
+        "verdict": "PASS",
+        "seconds": 29.3,
+        "at": "2026-12-16T20:26:56"
+      },
+      {
+        "id": "T-20261216T203611-cd008d0c",
+        "task": "Сколько строк в NOT-CLAIMED.md? Ответь только числом.",
+        "verdict": "PASS",
+        "kind": "ok",
+        "pending": false,
+        "seconds": 16.4,
+        "at": "2026-12-16T20:36:11",
+        "asked_at": "2026-12-16T20:36:11"
+      },
+      {
+        "id": "T-20261217T005704-ebfe3506",
+        "task": "Сколько строк в NOT-CLAIMED.md? Ответь только числом.",
+        "verdict": "PASS",
+        "kind": "ok",
+        "pending": false,
+        "seconds": 23.6,
+        "at": "2026-12-17T00:57:04",
+        "asked_at": "2026-12-17T00:57:04"
+      },
+      {
+        "id": "T-20261217T005728-e05551e4",
+        "task": "раскажи стих",
+        "verdict": "PASS",
+        "kind": "ok",
+        "pending": false,
+        "seconds": 7.0,
+        "at": "2026-12-17T00:57:28",
+        "asked_at": "2026-12-17T00:57:28"
+      },
+      {
+        "id": "T-20261217T005735-056454f3",
+        "task": "привеь",
+        "verdict": "PASS",
+        "kind": "ok",
+        "pending": false,
+        "seconds": 6.4,
+        "at": "2026-12-17T00:57:35",
+        "asked_at": "2026-12-17T00:57:35"
+      }
+    ],
+    "post_deploy_count": 3,
+    "post_deploy": [
+      {
+        "id": "T-20261217T005704-ebfe3506",
+        "task": "Сколько строк в NOT-CLAIMED.md? Ответь только числом.",
+        "verdict": "PASS",
+        "kind": "ok",
+        "pending": false,
+        "seconds": 23.6,
+        "at": "2026-12-17T00:57:04",
+        "asked_at": "2026-12-17T00:57:04"
+      },
+      {
+        "id": "T-20261217T005728-e05551e4",
+        "task": "раскажи стих",
+        "verdict": "PASS",
+        "kind": "ok",
+        "pending": false,
+        "seconds": 7.0,
+        "at": "2026-12-17T00:57:28",
+        "asked_at": "2026-12-17T00:57:28"
+      },
+      {
+        "id": "T-20261217T005735-056454f3",
+        "task": "привеь",
+        "verdict": "PASS",
+        "kind": "ok",
+        "pending": false,
+        "seconds": 6.4,
+        "at": "2026-12-17T00:57:35",
+        "asked_at": "2026-12-17T00:57:35"
+      }
+    ]
+  },
+  "state": {
+    "path": "C:\\Users\\Admin\\AppData\\Local\\herness-ui\\data\\state.json",
+    "keys": [
+      "version",
+      "settings",
+      "cells",
+      "active_cell",
+      "sessions",
+      "active_sessions",
+      "schedules",
+      "continuous"
+    ],
+    "sessions": 3,
+    "cells": 3,
+    "mtime": 1797439050.8901198
+  }
+}

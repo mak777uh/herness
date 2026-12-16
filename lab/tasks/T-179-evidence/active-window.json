@@ -1,0 +1,13 @@
+{
+  "pid": 8048,
+  "process": "herness-ui",
+  "responding": true,
+  "window_title": "herness — комната",
+  "window_handle": {
+    "value": 514263404
+  },
+  "start_time": "2026-12-17T00:56:24.7626162+03:00",
+  "executable": "C:\\Users\\Admin\\herness-ui\\herness-ui.exe",
+  "exe_sha256": "bb431d277509fcc757a5c3750da6e4de6d490710e6e8c972fc73d59d5fc5e983",
+  "captured_at": "2026-12-16T22:04:26.2306431Z"
+}
