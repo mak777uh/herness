@@ -3,7 +3,7 @@
 
 Runs the same stream events/done, user_message and telemetry projections that
 accept-run previously invoked as four separate Python processes. No sealed/room
-changes; no extra LLM/read; telemetry wall_ms is still measured before telemetry.
+changes; no extra LLM/read; telemetry accepts elapsed wall time measured before telemetry.
 """
 from __future__ import annotations
 
@@ -32,11 +32,11 @@ def finish(args) -> int:
     if args.first_feedback_ms >= 0:
         done["first_feedback_ms"] = args.first_feedback_ms
     stream_base._append(done)
-    wall_ms = int((time.time() - args.accept_start_ms / 1000.0) * 1000)
+    elapsed_accept_ms = int((time.time() - args.accept_start_ms / 1000.0) * 1000)
     return telemetry.main([
         "--root", args.root, "--run", args.run, "--cell", args.cell,
         "--status", args.verdict, "--verdict", args.verdict,
-        "--wall-ms", str(wall_ms), "--warm-ask-ms", str(args.warm_ask_ms),
+        "--wall-ms", str(elapsed_accept_ms), "--warm-ask-ms", str(args.warm_ask_ms),
         "--first-feedback-ms", str(args.first_feedback_ms),
     ])
 
@@ -52,7 +52,7 @@ def main(argv=None) -> int:
     ap.add_argument("--first-feedback-ms", type=int, default=-1)
     ap.add_argument("--warm-ask-ms", type=int, default=-1)
     ap.add_argument("--accept-start-ms", type=int, required=True,
-                    help="epoch milliseconds of accept-run start (for telemetry wall_ms)")
+                    help="epoch milliseconds of accept-run start (for telemetry timing)")
     ap.add_argument("--run", default="run")
     ap.add_argument("--cell", default="herness")
     return finish(ap.parse_args(argv))
