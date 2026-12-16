@@ -1,0 +1,27 @@
+
+running 2 tests
+test app::t161_ask_form_tests::ask_form_handlers_select_custom_skip_multi_and_refresh_on_temp ... FAILED
+test app::t161_ask_form_tests::ask_answer_all_handler_answers_selected_and_skips_empty_on_temp ... FAILED
+
+failures:
+
+---- app::t161_ask_form_tests::ask_form_handlers_select_custom_skip_multi_and_refresh_on_temp stdout ----
+
+thread 'app::t161_ask_form_tests::ask_form_handlers_select_custom_skip_multi_and_refresh_on_temp' (20740) panicked at src\app.rs:7108:14:
+answer event in cards.jsonl
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- app::t161_ask_form_tests::ask_answer_all_handler_answers_selected_and_skips_empty_on_temp stdout ----
+
+thread 'app::t161_ask_form_tests::ask_answer_all_handler_answers_selected_and_skips_empty_on_temp' (3508) panicked at src\app.rs:7171:9:
+assertion `left == right` failed
+  left: "open"
+ right: "answered"
+
+
+failures:
+    app::t161_ask_form_tests::ask_answer_all_handler_answers_selected_and_skips_empty_on_temp
+    app::t161_ask_form_tests::ask_form_handlers_select_custom_skip_multi_and_refresh_on_temp
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+

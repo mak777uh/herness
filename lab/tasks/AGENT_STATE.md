@@ -1,14 +1,14 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-16T19:42:59Z`; задач: 116; open: 0; active: 1; blocked: 54; done: 61; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-16T19:44:53Z`; задач: 116; open: 0; active: 0; blocked: 54; done: 62; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - готовых open-задач нет; см. вопросы и blocked.
 
 ## Активные
 
-- `T-163` — T-161 follow-up (room-ui): fix UI CI on Windows bin tests (owner: room-ui)
+- —
 
 ## Вопросы, требующие ответа
 

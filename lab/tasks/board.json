@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T19:42:59Z",
+  "updated_at": "2026-12-16T19:44:53Z",
   "tasks": [
     {
       "id": "T-101",
@@ -5693,25 +5693,118 @@
       "kind": "fix",
       "goal": "UI CI run 49884774495 on 6907f5f failed: bin herness-ui tests app::t161_ask_form_tests::ask_form_handlers_select_custom_skip_multi_and_refresh_on_temp and ask_answer_all_handler_answers_selected_and_skips_empty_on_temp panicked at src/app.rs:7108/7170; lib 133/133 passed. Reproduce with cargo test --bin herness-ui, fix test/code for Windows CI without regressing T-161 behavior, run lib+bin tests and cargo check; commit UI; no active root/GUI/keys.",
       "acceptance": "Windows CI green for T-161; T-161 ask_user behavior preserved; lib 133+ and bin tests pass locally; result/evidence/limitations; no active data touched.",
-      "status": "claimed",
+      "status": "done",
       "owner": "room-ui",
       "impact": 4,
       "cost": "S",
       "tie": 25,
       "created_at": "2026-12-16T19:35:03Z",
       "claimed_at": "2026-12-16T19:35:03Z",
-      "finished_at": null,
+      "finished_at": "2026-12-16T19:44:53Z",
       "prereg": null,
-      "verdict": null,
-      "evidence": [],
-      "limitations": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "cargo test --release --lib in non-Low temp copy — 133/133 passed",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "cargo test --release --bin herness-ui in non-Low temp copy — 2/2 passed in parallel (T-161 form handlers)",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "cargo check --bin herness-ui in non-Low temp copy — ok",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "copied bin test binary (normal integrity) unfiltered parallel — before fix 2 failed, after fix 2/2 passed",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "GitHub Actions herness-ui run 49887578031 on 928b011 — windows job success (Test+Build+Self-test+Complete); T-161 red run 49884774495 fixed",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "UI commit 928b011 pushed to origin/master; root docs commit fe33cae; no behavior change to T-161 live refresh",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "herness-ui-rs/src/app.rs",
+          "sha256": "5fdd263e4c05736387d716c15ba0e1655f7b8387d6a76dc09475579974850347"
+        },
+        {
+          "kind": "file",
+          "ref": "docs/ASK-USER-T160.md",
+          "sha256": "cd510018f3a2b5b8939ba63ce6c29ee40183e2ce9d010c7409ec5debe2329686"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-163-evidence/bin-tests-before.txt",
+          "sha256": "f8518f6d4dea35dfc6b89d71bb3dae15cbc05f5969ca098be88f32acfc4fa665"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-163-evidence/bin-tests-after.txt",
+          "sha256": "7966a581bdf3a10c9e0c00233db0945df3ec67e68ea596cc284e4dc3bb110082"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-163-evidence/ci-copy-cargo-test-bin.txt",
+          "sha256": "ed46a17e96db6ae0a05a11663a8e2035e0bb77dd110a874827066a7b72457a73"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-163-evidence/ci-copy-cargo-test-lib.txt",
+          "sha256": "ff4077a2e7a79020330a071c13c2a604449cfff54301e914e1b7287dd720893c"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-163-evidence/ci-copy-cargo-check-bin.txt",
+          "sha256": "7c8ca8b7941c54fc02babca2f706dd5e3bbfeeee9e6dc7627737d2e28384e35e"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-163-evidence/ci-run-49887578031.json",
+          "sha256": "c55942ad8c7c44efea021628e10c0d9f26515823a274cc4ed17930a4feb7abd9"
+        }
+      ],
+      "limitations": "Причина CI-падения 6907f5f: два bin-теста T-161 параллельно использовали процесс-глобальный ask_user::ui_root() и перезаписывали temp-root друг друга; lib-тесты не затронуты. Исправление только тестовое: ASK_FORM_TEST_LOCK (std::sync::Mutex) сериализует два in-process handler теста; T-161 UI/live-refresh поведение не менялось. Локальный `cargo test --bin herness-ui` из Low-каталога C:\\111 падает PermissionDenied на temp (ограничение метки, не теста), поэтому точные команды прогнаны в non-Low temp-копии; CI Windows (normal integrity) run 49887578031 = success. Ручные CUA-клики по-прежнему не выполнялись (APP_APPROVAL_UNAVAILABLE, обход не применялся); T-161 screenshots/handler-tests остаются доказательством формы. Активный root/GUI/state/keys/intake и sealed loopmod/гейты не менялись; deploy нет. Pointer gate в рабочем дереве сейчас красный только из-за research/* других агентов (research/CHAT-AI-PM-2026-10-29.md, research/CHAT-TOOLS-2026-10-30.md); T-163 docs/UI-коммиты не вводят новых broken. T-157/T-162/T-164 не затрагивались.",
       "reason": null,
       "question": null,
       "controls": null,
       "trace_id": null,
       "blocked_by": [
         "T-161"
-      ]
+      ],
+      "plan": {
+        "items": [
+          {
+            "content": "Воспроизвести падение bin-тестов T-161 в параллельном запуске",
+            "status": "completed"
+          },
+          {
+            "content": "Найти race: общий процесс-глобальный ask_user::ui_root() в тестах",
+            "status": "completed"
+          },
+          {
+            "content": "Сериализовать bin-тесты mutex-ом, не меняя поведение T-161",
+            "status": "completed"
+          },
+          {
+            "content": "Прогнать lib 133 + bin 2 + cargo check + CI, result/board/worklist",
+            "status": "completed"
+          }
+        ],
+        "revision": 1,
+        "updated_at": "2026-12-16T19:44:53+00:00"
+      }
     },
     {
       "id": "T-164",

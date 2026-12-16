@@ -1,0 +1,7 @@
+
+running 2 tests
+test app::t161_ask_form_tests::ask_answer_all_handler_answers_selected_and_skips_empty_on_temp ... ok
+test app::t161_ask_form_tests::ask_form_handlers_select_custom_skip_multi_and_refresh_on_temp ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
