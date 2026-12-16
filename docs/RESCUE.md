@@ -18,7 +18,7 @@ break-glass и rescue-агент ещё не реализованы (task-59). �
 | `list-lkg` | что лежит в `lkg/`, `LKG/`, `backups/`, `.herness-lkg/` (если есть) |
 | `status`/`list-lkg` | также видят предыдущий образ комнаты (файл `acc.img.lkg` рядом с текущим) |
 | `safe-mode --on [--reason ТЕКСТ]` / `--off` | пишет/снимает `data/safe-mode` в `--ui-home` (флаг для UI; root не меняется) |
-| `owner-auth --setup` / `--verify` / `--status` | PBKDF2-HMAC-SHA256 хеш пароля владельца в `ui-home/data/owner-auth.json`; пароль только через env `HERNESS_OWNER_PASSPHRASE` или getpass; plaintext не хранится |
+| `owner-auth --setup` / `--verify` / `--status` | PBKDF2-HMAC-SHA256 хеш пароля владельца в `owner-auth.json` (каталог `ui-home`); пароль только через env `HERNESS_OWNER_PASSPHRASE` или getpass; plaintext не хранится |
 
 `rollback`, `disable-extension`, `restore-lkg` **намеренно отказывают** (rc=2): без
 owner-контракта/LKG/безопасного отката destructive-действие нельзя изображать
