@@ -65,6 +65,7 @@ enum RightPanel {
     Settings,
     Modules,
     Usage,
+    Spawn,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -158,6 +159,11 @@ pub struct HerenessApp {
     ui_module_errors: Vec<String>,
     ui_modules_enabled: std::collections::HashSet<String>,
     ui_modules_last_poll: Instant,
+    /// T-134: read-only очередь self-spawn и baseline уже увиденных approved.
+    spawn_requests: Vec<herness_ui::self_spawn::SpawnRequest>,
+    spawn_last_poll: Instant,
+    spawn_seen_approved: std::collections::HashSet<String>,
+    spawn_initialized: bool,
     usage_rows: Vec<metrics::MetricRow>,
     /// D-96: строки `runs/telemetry/ask.jsonl` по id прогона — для latency-разбивки.
     telemetry: std::collections::HashMap<String, serde_json::Value>,
@@ -289,7 +295,8 @@ impl HerenessApp {
                 "usage" => Some(RightPanel::Usage),
                 "settings" => Some(RightPanel::Settings),
                 "schedule" => Some(RightPanel::Schedule),
-                "modules" => Some(RightPanel::Modules),
+            "modules" => Some(RightPanel::Modules),
+            "spawn" => Some(RightPanel::Spawn),
                 _ => {
                     if store.state.settings.usage == "detailed" {
                         Some(RightPanel::Usage)
@@ -384,6 +391,10 @@ impl HerenessApp {
             ui_module_errors,
             ui_modules_enabled,
             ui_modules_last_poll: Instant::now(),
+            spawn_requests: Vec::new(),
+            spawn_last_poll: Instant::now(),
+            spawn_seen_approved: std::collections::HashSet::new(),
+            spawn_initialized: false,
             usage_rows,
             telemetry,
             sidebar_tab: if std::env::var("HERNESS_UI_SIDEBAR").ok().as_deref() == Some("history") {
@@ -564,6 +575,69 @@ impl HerenessApp {
             .and_then(|m| m.modified())
             .ok();
         self.request_focus = true;
+    }
+
+    /// T-134: опрос read-only очереди self-spawn. Новые approved-заявки (кроме baseline)
+    /// дают reload state (только чтение); approve/deny UI не делает.
+    fn poll_self_spawn(&mut self) {
+        let requests =
+            herness_ui::self_spawn::read_requests(&self.data_dir, 40);
+        if !self.spawn_initialized {
+            self.spawn_initialized = true;
+            self.spawn_seen_approved = requests
+                .iter()
+                .filter(|r| r.status == "approved")
+                .map(|r| r.id.clone())
+                .collect();
+            self.spawn_requests = requests;
+            return;
+        }
+        let newly_approved: Vec<String> = requests
+            .iter()
+            .filter(|r| {
+                r.status == "approved" && !self.spawn_seen_approved.contains(&r.id)
+            })
+            .map(|r| r.id.clone())
+            .collect();
+        self.spawn_requests = requests;
+        if newly_approved.is_empty() || self.running_cell.is_some() {
+            return;
+        }
+        if self.reload_state_from_disk() {
+            for id in newly_approved {
+                self.spawn_seen_approved.insert(id);
+            }
+            self.notifications.push(
+                "Self-spawn: одобренная владельцем заявка — state перечитан."
+                    .to_string(),
+            );
+            herness_ui::log_line("gui: self-spawn state перечитан после approve");
+        }
+    }
+
+    /// T-134: перечитать state.json (read-only, без save) и перестроить ячейки.
+    /// Созданный owner-CLI сабагент появляется в панели; фокус/выбор сохраняются по id.
+    fn reload_state_from_disk(&mut self) -> bool {
+        let old_selected = self.cell_id();
+        let store = herness_ui::cells::Store::load_readonly(&self.data_dir, &self.root);
+        let mut cells = Vec::new();
+        for meta in &store.state.cells {
+            let path = store.session_path(&self.data_dir, &self.root, &meta.id);
+            cells.push(Cell::from_meta(meta, path));
+        }
+        self.store = store;
+        self.cells = cells;
+        let selected = self
+            .cells
+            .iter()
+            .position(|c| c.id == old_selected)
+            .or_else(|| self.cells.iter().position(|c| c.id == "main"))
+            .unwrap_or(0);
+        self.selected = selected.min(self.cells.len().saturating_sub(1));
+        self.store.state.active_cell = self.cell_id();
+        self.history_mtime = None;
+        self.reload_active_session();
+        true
     }
 
     /// D-91/BUG-018: перечитать историю с диска, не сбрасывая notice/последнюю ошибку.
@@ -2721,6 +2795,136 @@ impl HerenessApp {
         }
     }
 
+    /// T-134: read-only панель заявок self-spawn (T-130). Owner-gate: approve/deny
+    /// делает только владелец через CLI; UI не вызывает approve/deny и не пишет state.
+    fn spawn_panel_ui(&mut self, ui: &mut egui::Ui) {
+        ui.add_space(4.0);
+        let header_resp = ui.horizontal(|ui| {
+            ui.label(
+                RichText::new("Заявки self-spawn")
+                    .size(herness_ui::typography::px(16.0))
+                    .strong(),
+            );
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                if ui.button("×").clicked() {
+                    self.right_panel = None;
+                }
+            });
+        });
+        let hr = header_resp.response.rect;
+        zone_hline(ui, hr, hr.bottom() + 5.0, theme::BORDER_STRONG);
+        ui.add_space(6.0);
+        let requests = self.spawn_requests.clone();
+        let pending = requests.iter().filter(|r| r.status == "pending").count();
+        let approved = requests.iter().filter(|r| r.status == "approved").count();
+        let denied = requests.iter().filter(|r| r.status == "denied").count();
+        ui.label(
+            RichText::new("Owner-gate: approve/deny — только владелец в CLI. UI не одобряет, \
+                 не вызывает approve/deny и не пишет state — только читает очередь и перечитывает state.")
+                .color(DIM)
+                .size(herness_ui::typography::px(13.0)),
+        );
+        ui.label(
+            RichText::new("CLI: python bin/self_spawn.py approve --request <ID> --ui-home <дом UI>")
+                .color(theme::TEXT3)
+                .size(herness_ui::typography::px(13.0)),
+        );
+        ui.add_space(4.0);
+        ui.label(
+            RichText::new(format!(
+                "pending {pending} · approved {approved} · denied {denied}"
+            ))
+            .color(DIM)
+            .size(herness_ui::typography::px(13.0)),
+        );
+        let mut refresh = false;
+        let mut reload = false;
+        let can_reload = self.running_cell.is_none();
+        ui.horizontal(|ui| {
+            if small_btn(ui, "Обновить список").clicked() {
+                refresh = true;
+            }
+            let resp = ui
+                .add_enabled(can_reload, egui::Button::new("Перечитать state"))
+                .on_hover_text(if can_reload {
+                    "Прочитать state.json с диска (read-only): одобренные CLI сабагенты появятся в панели"
+                } else {
+                    "Идёт прогон — дождитесь завершения, чтобы перечитать state"
+                });
+            if resp.clicked() {
+                reload = true;
+            }
+        });
+        ui.add_space(4.0);
+        if requests.is_empty() {
+            ui.label(
+                RichText::new("Заявок пока нет (data/self-spawn/requests отсутствует, пуст или невалиден).")
+                    .color(DIM)
+                    .size(herness_ui::typography::px(13.0)),
+            );
+        } else {
+            for request in &requests {
+                let color = match request.status.as_str() {
+                    "approved" => theme::SUCCESS,
+                    "denied" => BAD,
+                    _ => WARN,
+                };
+                let label = match request.status.as_str() {
+                    "approved" => "одобрена",
+                    "denied" => "отклонена",
+                    _ => "ожидает",
+                };
+                Frame::new()
+                    .fill(PANEL_HI)
+                    .stroke(Stroke::new(1.0, theme::BORDER_SUBTLE))
+                    .corner_radius(CornerRadius::same(8))
+                    .inner_margin(Margin::symmetric(9, 4))
+                    .show(ui, |ui| {
+                        ui.label(
+                            RichText::new(&request.name)
+                                .color(TEXT)
+                                .strong()
+                                .size(herness_ui::typography::px(14.0)),
+                        );
+                        ui.label(
+                            RichText::new(format!("{} · {}", request.status, label))
+                                .color(color)
+                                .size(herness_ui::typography::px(13.0)),
+                        );
+                        ui.add(
+                            Label::new(
+                                RichText::new(format!(
+                                    "id: {} · parent: {}\ncreated: {}",
+                                    request.id, request.parent, request.created
+                                ))
+                                .color(DIM)
+                                .size(herness_ui::typography::px(13.0)),
+                            )
+                            .wrap(),
+                        );
+                    });
+                ui.add_space(3.0);
+            }
+        }
+        if refresh {
+            self.poll_self_spawn();
+            self.spawn_last_poll = Instant::now();
+        }
+        if reload && self.reload_state_from_disk() {
+            let approved_ids: Vec<String> = self
+                .spawn_requests
+                .iter()
+                .filter(|r| r.status == "approved")
+                .map(|r| r.id.clone())
+                .collect();
+            for id in approved_ids {
+                self.spawn_seen_approved.insert(id);
+            }
+            self.notifications
+                .push("Self-spawn: state перечитан (read-only).".to_string());
+        }
+    }
+
     /// D-92/task-42 slice: декларативные UI-модули. Только prompt-кнопки;
     /// никакого кода/fs/net/process и никакой автоотправки.
     fn ui_modules_panel(&mut self, ui: &mut egui::Ui) {
@@ -3628,6 +3832,13 @@ impl eframe::App for HerenessApp {
             }
             ctx.request_repaint_after(Duration::from_millis(400));
         }
+        if self.spawn_last_poll.elapsed() >= Duration::from_millis(400) {
+            self.spawn_last_poll = Instant::now();
+            self.poll_self_spawn();
+        }
+        if self.right_panel == Some(RightPanel::Spawn) || !self.spawn_requests.is_empty() {
+            ctx.request_repaint_after(Duration::from_millis(500));
+        }
 
         // drag&drop файлов — в выбранную ячейку
         let dropped: Vec<PathBuf> = ctx.input(|i| {
@@ -4040,8 +4251,9 @@ impl eframe::App for HerenessApp {
                         .show(ui, |ui| match panel {
                             RightPanel::Schedule => self.ui_schedule_panel(ui),
                             RightPanel::Settings => self.ui_settings_panel(ui),
-                            RightPanel::Modules => self.ui_modules_panel(ui),
-                            RightPanel::Usage => self.ui_usage_panel(ui),
+        RightPanel::Modules => self.ui_modules_panel(ui),
+        RightPanel::Spawn => self.spawn_panel_ui(ui),
+        RightPanel::Usage => self.ui_usage_panel(ui),
                         });
                 });
             zone_vline(ui, right_panel.response.rect, right_panel.response.rect.left() + 0.5, theme::BORDER_STRONG);
@@ -4603,9 +4815,12 @@ impl HerenessApp {
                 if header_action_chip(ui, "Расход", self.right_panel == Some(RightPanel::Usage)).clicked() {
                     self.right_panel = if self.right_panel == Some(RightPanel::Usage) { None } else { Some(RightPanel::Usage) };
                 }
-                if header_action_chip(ui, "Модули", self.right_panel == Some(RightPanel::Modules)).clicked() {
-                    self.right_panel = if self.right_panel == Some(RightPanel::Modules) { None } else { Some(RightPanel::Modules) };
-                }
+        if header_action_chip(ui, "Модули", self.right_panel == Some(RightPanel::Modules)).clicked() {
+            self.right_panel = if self.right_panel == Some(RightPanel::Modules) { None } else { Some(RightPanel::Modules) };
+        }
+        if header_action_chip(ui, "Заявки", self.right_panel == Some(RightPanel::Spawn)).clicked() {
+            self.right_panel = if self.right_panel == Some(RightPanel::Spawn) { None } else { Some(RightPanel::Spawn) };
+        }
                 if header_action_chip(ui, "Расписание", self.right_panel == Some(RightPanel::Schedule)).clicked() {
                     self.right_panel = if self.right_panel == Some(RightPanel::Schedule) { None } else { Some(RightPanel::Schedule) };
                 }

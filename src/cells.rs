@@ -687,6 +687,15 @@ pub struct Store {
 
 impl Store {
     pub fn load(data_dir: &Path, root: &Path) -> Store {
+        Self::load_inner(data_dir, root, true)
+    }
+
+    /// T-134: чтение state без записи (UI не пишет state при self-spawn reload).
+    pub fn load_readonly(data_dir: &Path, root: &Path) -> Store {
+        Self::load_inner(data_dir, root, false)
+    }
+
+    fn load_inner(data_dir: &Path, root: &Path, persist_migration: bool) -> Store {
         let path = data_dir.join("state.json");
         // D-83/LKG slice: если state.json повреждён/нечитаем, поднимаем предыдущее
         // валидное состояние (state.json.lkg), а не начинаем с пустого Store.
@@ -814,7 +823,7 @@ impl Store {
             }
         }
         let store = Store { path, state };
-        if parent_migrated {
+        if parent_migrated && persist_migration {
             let _ = store.save();
         }
         store
@@ -2006,6 +2015,32 @@ mod tests {
             .find(|c| c["id"] == sub.id.as_str())
             .unwrap();
         assert_eq!(persisted_sub["parent"], MAIN_CELL_ID);
+        let _ = fs::remove_dir_all(&data);
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn load_readonly_does_not_write_state_but_migrates_in_memory() {
+        let data = temp_dir("readonly-parent");
+        let root = temp_dir("readonly-parent-root");
+        let mut store = Store::load(&data, &root);
+        let sub = store.create_subagent().unwrap();
+        let state_path = data.join("state.json");
+        let mut value: serde_json::Value =
+            serde_json::from_str(&fs::read_to_string(&state_path).unwrap()).unwrap();
+        for cell in value["cells"].as_array_mut().unwrap() {
+            if cell["id"] == sub.id.as_str() {
+                cell["parent"] = serde_json::Value::Null;
+            }
+        }
+        fs::write(&state_path, serde_json::to_string_pretty(&value).unwrap()).unwrap();
+        let before = fs::read(&state_path).unwrap();
+        let loaded = Store::load_readonly(&data, &root);
+        assert_eq!(fs::read(&state_path).unwrap(), before, "read-only reload не пишет state");
+        let migrated = loaded.state.cells.iter().find(|c| c.id == sub.id).unwrap();
+        assert_eq!(migrated.parent.as_deref(), Some(MAIN_CELL_ID));
+        let _ = Store::load(&data, &root);
+        assert_ne!(fs::read(&state_path).unwrap(), before, "обычный load сохраняет миграцию");
         let _ = fs::remove_dir_all(&data);
         let _ = fs::remove_dir_all(&root);
     }

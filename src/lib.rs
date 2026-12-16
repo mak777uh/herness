@@ -21,6 +21,7 @@ pub mod human;
 pub mod room;
 pub mod safe_mode;
 pub mod schedule;
+pub mod self_spawn;
 pub mod stream;
 pub mod theme;
 pub mod typography;
