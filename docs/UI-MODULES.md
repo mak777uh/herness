@@ -53,7 +53,8 @@ owner-auth остаются вне этого среза (task-42/76).
       "prompt": "Ответь кратко и по делу.",
       "description": "Вставит подсказку в поле ввода"
     }
-  ]
+  ],
+  "digest": "sha256:2625c0d37f224257323dfd9145f259fbfd2cdef811258547ecbec3e9f9ba378d"
 }
 ```
 
@@ -63,8 +64,20 @@ owner-auth остаются вне этого среза (task-42/76).
 - `id` — `[a-z0-9._-]`, до 64 символов; `version` — `x.y.z`;
 - `slot` — пока только `panel`; `title` ≤ 80; `description` ≤ 160;
 - `permissions` — **ровно** `["declarative"]`; `fs`, `net`, `process`, `wasm` и т.п. отвергаются;
+- `digest` — обязателен, формат `sha256:<64 hex>`; считается по каноническому JSON
+  манифеста **без поля `digest`** (ключи отсортированы, без пробелов,
+  `ensure_ascii=False`). Подмена любого поля/actions отвергается.
 - `actions` — 1..12; `label` ≤ 40, без дублей; `prompt` ≤ 2000; `description` ≤ 160;
 - файл ≤ 64 КБ; дубли `id` между файлами отвергаются; ошибки не скрываются.
+
+Посчитать digest для файла владельцу:
+
+```powershell
+python -c "import hashlib,json,sys; m=json.load(open(sys.argv[1],encoding='utf-8')); m.pop('digest',None); print('sha256:'+hashlib.sha256(json.dumps(m,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()).hexdigest())" data\ui-modules\my.json
+```
+
+Впишите результат в поле `digest` и перечитайте панель «Модули»; несовпадение
+показывается как «Модуль отклонён».
 
 ## Граница
 

@@ -6,7 +6,8 @@
 //! горячего кода здесь пока нет — это минимальный безопасный слой для UI.
 
 use serde::{Deserialize, Serialize};
-use std::collections::HashSet;
+use sha2::{Digest, Sha256};
+use std::collections::{BTreeMap, HashSet};
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -40,6 +41,8 @@ pub struct UiModuleManifest {
     pub description: String,
     pub permissions: Vec<String>,
     pub actions: Vec<UiModuleAction>,
+    /// sha256:<hex> канонического JSON манифеста без самого поля digest.
+    pub digest: String,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -60,9 +63,56 @@ fn version_ok(version: &str) -> bool {
     parts.len() == 3 && parts.iter().all(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_digit()))
 }
 
+fn canonicalize(value: &serde_json::Value) -> serde_json::Value {
+    match value {
+        serde_json::Value::Object(map) => {
+            let mut sorted = BTreeMap::new();
+            for (key, item) in map {
+                sorted.insert(key.clone(), canonicalize(item));
+            }
+            let mut out = serde_json::Map::new();
+            for (key, item) in sorted {
+                out.insert(key, item);
+            }
+            serde_json::Value::Object(out)
+        }
+        serde_json::Value::Array(items) => {
+            serde_json::Value::Array(items.iter().map(canonicalize).collect())
+        }
+        other => other.clone(),
+    }
+}
+
+/// sha256 канонического JSON (ключи отсортированы, без пробелов) манифеста без digest.
+pub fn compute_digest(manifest: &UiModuleManifest) -> String {
+    let mut value = match serde_json::to_value(manifest) {
+        Ok(value) => value,
+        Err(_) => return String::new(),
+    };
+    if let Some(object) = value.as_object_mut() {
+        object.remove("digest");
+    }
+    let text = serde_json::to_string(&canonicalize(&value)).unwrap_or_default();
+    let mut hasher = Sha256::new();
+    hasher.update(text.as_bytes());
+    let bytes = hasher.finalize();
+    let mut hex = String::with_capacity(64);
+    for byte in bytes {
+        use std::fmt::Write as _;
+        let _ = write!(hex, "{byte:02x}");
+    }
+    format!("sha256:{hex}")
+}
+
 pub fn validate(manifest: &UiModuleManifest) -> Result<(), String> {
     if manifest.schema != SCHEMA {
         return Err(format!("schema должен быть {SCHEMA}"));
+    }
+    let expected_digest = compute_digest(manifest);
+    if manifest.digest != expected_digest {
+        return Err(format!(
+            "digest не совпадает: ожидался {expected_digest} (посчитан по манифесту без digest)"
+        ));
     }
     if !slug_ok(&manifest.id) {
         return Err("id: только [a-z0-9._-], до 64 символов".into());
@@ -261,7 +311,7 @@ mod tests {
     use super::*;
 
     fn valid() -> UiModuleManifest {
-        UiModuleManifest {
+        let mut manifest = UiModuleManifest {
             schema: SCHEMA.into(),
             id: "quick-actions".into(),
             version: "1.0.0".into(),
@@ -274,12 +324,53 @@ mod tests {
                 prompt: "Ответь кратко и по делу.".into(),
                 description: None,
             }],
-        }
+            digest: String::new(),
+        };
+        manifest.digest = compute_digest(&manifest);
+        manifest
     }
 
     #[test]
     fn valid_declarative_module_passes() {
         assert!(validate(&valid()).is_ok());
+    }
+
+    #[test]
+    fn digest_detects_tampering_and_requires_sha256_format() {
+        let mut manifest = valid();
+        assert!(validate(&manifest).is_ok());
+        let original = manifest.clone();
+        manifest.actions[0].prompt = "Ответь подробно.".into();
+        let err = validate(&manifest).unwrap_err();
+        assert!(err.contains("digest не совпадает"), "{err}");
+        manifest.digest = compute_digest(&manifest);
+        assert!(validate(&manifest).is_ok(), "после пересчёта digest снова валиден");
+        let mut bad = original;
+        bad.digest = "md5:1234".into();
+        assert!(validate(&bad).is_err());
+    }
+
+    #[test]
+    fn digest_matches_documented_python_canonical_fixture() {
+        let manifest = UiModuleManifest {
+            schema: SCHEMA.into(),
+            id: "quick-actions".into(),
+            version: "1.0.0".into(),
+            slot: "panel".into(),
+            title: "Быстрые действия".into(),
+            description: "Готовые подсказки для композера".into(),
+            permissions: vec!["declarative".into()],
+            actions: vec![UiModuleAction {
+                label: "Кратко".into(),
+                prompt: "Ответь кратко и по делу.".into(),
+                description: Some("Вставит подсказку в поле ввода".into()),
+            }],
+            digest: String::new(),
+        };
+        assert_eq!(
+            compute_digest(&manifest),
+            "sha256:2625c0d37f224257323dfd9145f259fbfd2cdef811258547ecbec3e9f9ba378d"
+        );
     }
 
     #[test]
