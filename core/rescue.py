@@ -24,6 +24,7 @@ READ_ONLY_COMMANDS = ("status", "logs", "last-error", "export-diagnostics", "lis
 SAFE_MODE_COMMAND = "safe-mode"
 OWNER_AUTH_COMMAND = "owner-auth"
 RESTORE_UI_COMMAND = "restore-ui-state"
+RESTORE_IMAGE_COMMAND = "restore-image"
 DESTRUCTIVE_COMMANDS = ("rollback", "disable-extension", "restore-lkg")
 LOG_FILES = (
     "runs/accept/accept-debug.log",
@@ -305,3 +306,54 @@ def restore_ui_state(ui_home: str | Path | None, passphrase: str) -> dict:
     with audit_path.open("a", encoding="utf-8") as handle:
         handle.write(json.dumps(audit, ensure_ascii=False) + "\n")
     return {"state": str(state), "backup": str(backup) if backup else None, "audit": str(audit_path)}
+
+
+def restore_image_lkg(root: str | Path, ui_home: str | Path | None, passphrase: str) -> dict:
+    """Owner-gated откат образа комнаты на acc.img.lkg.
+
+    Меняет только core-rs/acc.img: текущий образ сохраняется в
+    acc.img.pre-restore-*; снимает runs/accept/room-check.ok; LKG остаётся;
+    аудит — ui-home/data/rescue-audit.jsonl. Требует настроенный owner-auth.
+    Проверка active-guard (активный root/прогон) — на стороне rescue CLI.
+    """
+    if not ui_home:
+        raise RescueError("restore-image требует --ui-home <дом UI>")
+    base = Path(root)
+    core = base / "core-rs"
+    image = core / "acc.img"
+    lkg = core / "acc.img.lkg"
+    if not verify_owner_auth(ui_home, passphrase):
+        raise RescueError("restore-image: owner-auth неверный или не настроен; образ не изменён", exit_code=2)
+    if not lkg.is_file():
+        raise RescueError("restore-image: нет acc.img.lkg; образ не изменён", exit_code=2)
+    stamp = base / "runs" / "accept" / "room-check.ok"
+    backup: Path | None = None
+    if image.is_file():
+        stamp_name = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        backup = core / f"acc.img.pre-restore-{stamp_name}"
+        counter = 1
+        while backup.exists():
+            backup = core / f"acc.img.pre-restore-{stamp_name}-{counter}"
+            counter += 1
+        shutil.copy2(image, backup)
+    tmp = core / "acc.img.restore.tmp"
+    shutil.copy2(lkg, tmp)
+    os.replace(tmp, image)
+    stamp.unlink(missing_ok=True)
+    audit = {
+        "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "action": "restore-image",
+        "result": "ok",
+        "backup": backup.name if backup else None,
+        "source": "acc.img.lkg",
+    }
+    audit_path = Path(ui_home) / "data" / "rescue-audit.jsonl"
+    audit_path.parent.mkdir(parents=True, exist_ok=True)
+    with audit_path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(audit, ensure_ascii=False) + "\n")
+    return {
+        "image": str(image),
+        "backup": str(backup) if backup else None,
+        "audit": str(audit_path),
+        "stamp_removed": not stamp.exists(),
+    }

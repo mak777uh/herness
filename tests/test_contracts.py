@@ -23,7 +23,7 @@ from core.task_loop import LoopError, LoopPaths, run_loop  # noqa: E402
 from core.rescue import (  # noqa: E402
     RescueError, rescue_destructive, rescue_export, rescue_last_error,
     rescue_list_lkg, rescue_logs, rescue_safe_mode, rescue_safe_mode_off, rescue_status,
-    restore_ui_state,
+    restore_image_lkg, restore_ui_state,
 )
 from core.owner_auth import (  # noqa: E402
     OwnerAuthError, owner_auth_status, owner_auth_path, setup_owner_auth, verify_owner_auth,
@@ -749,6 +749,45 @@ def _():
         assert flag.exists()
         rescue_safe_mode_off(ui_home, password)
         assert not flag.exists()
+
+
+@case("T-122: owner-auth restore-image — lkg→img, backup, снятие readiness-штампа, аудит; без пароля отказ", False)
+def _():
+    with tempfile.TemporaryDirectory() as td:
+        base = Path(td)
+        root = base / "root"
+        (root / "core-rs").mkdir(parents=True)
+        (root / "runs" / "accept").mkdir(parents=True)
+        image = root / "core-rs" / "acc.img"
+        lkg = root / "core-rs" / "acc.img.lkg"
+        image.write_bytes(b"new-image")
+        lkg.write_bytes(b"old-image")
+        stamp = root / "runs" / "accept" / "room-check.ok"
+        stamp.write_text("stamp", encoding="ascii")
+        ui_home = base / "ui-home"
+        try:
+            restore_image_lkg(root, ui_home, "not configured")
+            raise AssertionError("без owner-auth restore-image должен отказывать")
+        except RescueError:
+            pass
+        assert image.read_bytes() == b"new-image"
+        assert stamp.exists()
+        password = "correct horse battery staple"
+        setup_owner_auth(ui_home, password)
+        try:
+            restore_image_lkg(root, ui_home, "wrong password")
+            raise AssertionError("неверный пароль должен отказывать")
+        except RescueError:
+            pass
+        assert image.read_bytes() == b"new-image"
+        result = restore_image_lkg(root, ui_home, password)
+        assert image.read_bytes() == b"old-image"
+        assert lkg.read_bytes() == b"old-image", "LKG не удаляется"
+        assert Path(result["backup"]).read_bytes() == b"new-image"
+        assert not stamp.exists()
+        audit = (ui_home / "data" / "rescue-audit.jsonl").read_text(encoding="utf-8")
+        assert '"action": "restore-image"' in audit
+        assert password not in audit
 
 
 @case("T-108: rescue видит LKG-образ acc.img.lkg; статус не читает содержимое", False)

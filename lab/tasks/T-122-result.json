@@ -1,0 +1,36 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "python tests/test_contracts.py (52/52)",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "bin/rescue.py restore-image CLI smoke on temp root (owner-auth, backup, stamp removed)",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/core/rescue.py",
+      "sha256": "c2e9c7fb3460cbd9eb4e391e8f2e034e2e67f527cd944992006ad64a082e8188"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/bin/rescue.py",
+      "sha256": "2a30af36f137a65595144f802cf20471ac330f0c64aff298ac1f1c536a987c0c"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/docs/RESCUE.md",
+      "sha256": "71c774aea2693fc8ba1258f8b02e1752af9d61dbefe7968cd71e20fe15e208f0"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/tests/test_contracts.py",
+      "sha256": "6076a4772fc4fac58bbbe669c090ea08e31e443f8f5d14b429e8380fff1faf36"
+    }
+  ],
+  "limitations": "T-122: restore-image меняет только core-rs/acc.img на acc.img.lkg; active-guard блокирует активный прогон/pending; current image в acc.img.pre-restore-*, readiness-штамп снимается; UI должен быть закрыт, затем --check --deep. LKG не удаляется; rollback/disable-extension/restore-lkg/watchdog не реализованы; owner-auth — локальный PBKDF2-примитив. На активном root не запускалось; тесты/смоук на temp."
+}

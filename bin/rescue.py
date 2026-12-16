@@ -19,11 +19,12 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from core.rescue import (  # noqa: E402
-    DESTRUCTIVE_COMMANDS, OWNER_AUTH_COMMAND, READ_ONLY_COMMANDS, RESTORE_UI_COMMAND,
-    SAFE_MODE_COMMAND, RescueError, rescue_destructive, rescue_export, rescue_last_error,
-    rescue_list_lkg, rescue_logs, rescue_safe_mode, rescue_safe_mode_off, rescue_status,
-    restore_ui_state,
+    DESTRUCTIVE_COMMANDS, OWNER_AUTH_COMMAND, READ_ONLY_COMMANDS, RESTORE_IMAGE_COMMAND,
+    RESTORE_UI_COMMAND, SAFE_MODE_COMMAND, RescueError, rescue_destructive, rescue_export,
+    rescue_last_error, rescue_list_lkg, rescue_logs, rescue_safe_mode, rescue_safe_mode_off,
+    rescue_status, restore_image_lkg, restore_ui_state,
 )
+from bin import active_guard  # noqa: E402
 from core.owner_auth import (  # noqa: E402
     OwnerAuthError, owner_auth_status, setup_owner_auth, verify_owner_auth,
 )
@@ -31,7 +32,7 @@ from core.owner_auth import (  # noqa: E402
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="herness rescue — read-only diagnostics (task-59 slice)")
-    parser.add_argument("command", choices=READ_ONLY_COMMANDS + (SAFE_MODE_COMMAND, OWNER_AUTH_COMMAND, RESTORE_UI_COMMAND) + DESTRUCTIVE_COMMANDS)
+    parser.add_argument("command", choices=READ_ONLY_COMMANDS + (SAFE_MODE_COMMAND, OWNER_AUTH_COMMAND, RESTORE_UI_COMMAND, RESTORE_IMAGE_COMMAND) + DESTRUCTIVE_COMMANDS)
     parser.add_argument("--root", default=str(ROOT), help="корень herness (read-only)")
     parser.add_argument("--ui-home", help="дом UI (например %LOCALAPPDATA%\\herness-ui) для проверки state/LKG")
     parser.add_argument("--tail", type=int, default=40)
@@ -107,6 +108,30 @@ def main(argv: list[str] | None = None) -> int:
             print(
                 "UI state восстановлен из state.json.lkg; "
                 f"backup: {result['backup'] or '(не было state.json)'}; аудит: {result['audit']}"
+            )
+            return 0
+        if args.command == RESTORE_IMAGE_COMMAND:
+            if not args.ui_home:
+                raise RescueError("restore-image требует --ui-home <дом UI>")
+            reasons = active_guard.detect(Path(args.root))
+            if reasons:
+                raise RescueError(
+                    "restore-image запрещён: активный прогон/pending intake — " + "; ".join(reasons),
+                    exit_code=2,
+                )
+            passphrase = os.environ.get(args.passphrase_env)
+            if passphrase is None and sys.stdin.isatty():
+                passphrase = getpass.getpass("Пароль владельца: ")
+            if not passphrase:
+                raise RescueError(
+                    f"restore-image: задайте env {args.passphrase_env} (пароль не принимается аргументом)"
+                )
+            result = restore_image_lkg(args.root, args.ui_home, passphrase)
+            print(
+                "образ восстановлен из acc.img.lkg; "
+                f"backup: {result['backup'] or '(не было acc.img)'}; "
+                f"readiness-штамп снят: {result['stamp_removed']}; аудит: {result['audit']}; "
+                "закрытый UI + перезапуск/--check --deep"
             )
             return 0
         if args.command == "status":
