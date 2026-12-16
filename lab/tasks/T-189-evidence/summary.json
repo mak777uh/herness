@@ -1,0 +1,209 @@
+{
+  "task": "T-189 host round 3: in-process stream start (pre-ask)",
+  "candidate": "stream start written natively in accept-run.ps1 (two JSONL lines run_start/phase) instead of spawning Python stream_base.py start; respects HERNESS_STREAM_FILE; same JSON contract, first_feedback measured after.",
+  "before": [
+    {
+      "index": 1,
+      "task": "превет",
+      "verdict": "PASS",
+      "seconds": 4.2,
+      "calls": 1,
+      "provider_ms": 2100,
+      "room_ms": 235,
+      "enqueue_ms": 584,
+      "first_feedback_ms": 143,
+      "stream_start_ms": 153,
+      "preflight_ms": 248,
+      "post_accept_ms": 319,
+      "pre_post_ms": 982,
+      "total_ms": 3901
+    },
+    {
+      "index": 2,
+      "task": "Ты тут?",
+      "verdict": "PASS",
+      "seconds": 4.1,
+      "calls": 1,
+      "provider_ms": 2132,
+      "room_ms": 197,
+      "enqueue_ms": 522,
+      "first_feedback_ms": 154,
+      "stream_start_ms": 166,
+      "preflight_ms": 256,
+      "post_accept_ms": 355,
+      "pre_post_ms": 1028,
+      "total_ms": 3879
+    },
+    {
+      "index": 3,
+      "task": "как дела???",
+      "verdict": "PASS",
+      "seconds": 3.5,
+      "calls": 1,
+      "provider_ms": 1616,
+      "room_ms": 203,
+      "enqueue_ms": 551,
+      "first_feedback_ms": 140,
+      "stream_start_ms": 152,
+      "preflight_ms": 238,
+      "post_accept_ms": 273,
+      "pre_post_ms": 892,
+      "total_ms": 3262
+    },
+    {
+      "index": 4,
+      "task": "Ты бот?",
+      "verdict": "PASS",
+      "seconds": 4.8,
+      "calls": 1,
+      "provider_ms": 2952,
+      "room_ms": 197,
+      "enqueue_ms": 516,
+      "first_feedback_ms": 143,
+      "stream_start_ms": 154,
+      "preflight_ms": 243,
+      "post_accept_ms": 270,
+      "pre_post_ms": 903,
+      "total_ms": 4568
+    }
+  ],
+  "after": [
+    {
+      "index": 1,
+      "task": "превет",
+      "verdict": "PASS",
+      "seconds": 3.5,
+      "calls": 1,
+      "provider_ms": 1506,
+      "room_ms": 192,
+      "enqueue_ms": 600,
+      "first_feedback_ms": 37,
+      "stream_start_ms": 47,
+      "preflight_ms": 229,
+      "post_accept_ms": 394,
+      "pre_post_ms": 859,
+      "total_ms": 3157
+    },
+    {
+      "index": 2,
+      "task": "Ты тут?",
+      "verdict": "PASS",
+      "seconds": 3.2,
+      "calls": 1,
+      "provider_ms": 1451,
+      "room_ms": 193,
+      "enqueue_ms": 510,
+      "first_feedback_ms": 32,
+      "stream_start_ms": 41,
+      "preflight_ms": 235,
+      "post_accept_ms": 267,
+      "pre_post_ms": 749,
+      "total_ms": 2903
+    },
+    {
+      "index": 3,
+      "task": "как дела???",
+      "verdict": "PASS",
+      "seconds": 3.5,
+      "calls": 1,
+      "provider_ms": 1785,
+      "room_ms": 211,
+      "enqueue_ms": 512,
+      "first_feedback_ms": 31,
+      "stream_start_ms": 40,
+      "preflight_ms": 250,
+      "post_accept_ms": 270,
+      "pre_post_ms": 770,
+      "total_ms": 3278
+    },
+    {
+      "index": 4,
+      "task": "Ты бот?",
+      "verdict": "PASS",
+      "seconds": 3.6,
+      "calls": 1,
+      "provider_ms": 1847,
+      "room_ms": 229,
+      "enqueue_ms": 506,
+      "first_feedback_ms": 31,
+      "stream_start_ms": 40,
+      "preflight_ms": 228,
+      "post_accept_ms": 295,
+      "pre_post_ms": 765,
+      "total_ms": 3347
+    }
+  ],
+  "comparison": {
+    "seconds_before": [
+      4.2,
+      4.1,
+      3.5,
+      4.8
+    ],
+    "seconds_after": [
+      3.5,
+      3.2,
+      3.5,
+      3.6
+    ],
+    "le4_before": 1,
+    "le4_after": 4,
+    "stream_start_before": [
+      153,
+      166,
+      152,
+      154
+    ],
+    "stream_start_after": [
+      47,
+      41,
+      40,
+      40
+    ],
+    "stream_start_saved_median_ms": 113.0,
+    "first_feedback_before": [
+      143,
+      154,
+      140,
+      143
+    ],
+    "first_feedback_after": [
+      37,
+      32,
+      31,
+      31
+    ],
+    "first_feedback_saved_median_ms": 111.5,
+    "pre_post_before_median": 942.5,
+    "pre_post_after_median": 767.5,
+    "provider_before": [
+      2100,
+      2132,
+      1616,
+      2952
+    ],
+    "provider_after": [
+      1506,
+      1451,
+      1785,
+      1847
+    ],
+    "enqueue_before": [
+      584,
+      522,
+      551,
+      516
+    ],
+    "enqueue_after": [
+      600,
+      510,
+      512,
+      506
+    ],
+    "note": "same 4 rough cases temp 8792/8797+lock; 4/4 PASS/calls=1 both. stream_start 153.5→40.5ms (−113), first_feedback 143→31.5ms (−111.5), pre+post 942.5→767.5ms (−175); seconds 4.2/4.1/3.5/4.8→3.5/3.2/3.5/3.6 (1/4→4/4 ≤4s). Provider also lower before 1616–2952 → after 1451–1847ms (variance; not normalized); M1 overall NOT MET (rough-10 not rerun); G2 E-0195 unchanged."
+  },
+  "tests": "tests/t189_stream_start_cases.py 3/3 (no Python start subprocess; WriteAllLines; stream_base start contract); test_contracts T-189 case; t188 15/15; py_compile",
+  "ci_blocker": "aa2f665 gates failed: claims C-0082 + prereg missing sensitivity; fixed a3dfd57 (add sensitivity to E-0196 prereg, reseal sidecar, registry note); prereg check 186/186 rc0; CI a3dfd57 run 49930532957 in_progress at finalize; T-189 final commit CI pending.",
+  "root_active": "guard false, lock free; root fast rc0 cached 01:53:10; active GUI 31092 untouched; T-189 temp 8792/8797+lock only; no docs added/root rebuild; no sealed/loopmod/main/room image/W03/W18/accept/gates changes; no active deploy/restart.",
+  "boundary": "host-only accept-run stream init; same events/types; no accept/gates/sealed/active."
+}

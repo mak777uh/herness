@@ -98,7 +98,14 @@ function Write-ProfilePhase([string]$Name) {
 }
 $firstFeedbackMs = -1
 if ($Mode -eq "loop-bridge") {
-    & $python $streamScript start --id $streamId | Out-Null
+    # T-189: stream start is two fixed JSONL lines; write them in-process and
+    # avoid a Python subprocess on the first-feedback path.
+    $streamPath = if ($env:HERNESS_STREAM_FILE) { $env:HERNESS_STREAM_FILE } else { Join-Path $runs "stream.jsonl" }
+    $streamDir = Split-Path -Parent $streamPath
+    if ($streamDir) { New-Item -ItemType Directory -Force -Path $streamDir | Out-Null }
+    $runStartJson = [ordered]@{ type = "run_start"; id = $streamId; t_ms = 0 } | ConvertTo-Json -Compress
+    $phaseJson = [ordered]@{ type = "phase"; phase = "thinking"; t_ms = 0 } | ConvertTo-Json -Compress
+    [System.IO.File]::WriteAllLines($streamPath, [string[]]@($runStartJson, $phaseJson), (New-Object System.Text.UTF8Encoding($false)))
     $firstFeedbackMs = [int]((Get-Date) - $acceptStarted).TotalMilliseconds
 }
 Write-ProfilePhase "after_stream_start"

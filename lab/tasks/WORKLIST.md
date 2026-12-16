@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T23:10:58Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T23:22:26Z`.
 
 ## Сводка
-- всего задач: 140
-- open: 0; active: 0; blocked: 54; done: 86
+- всего задач: 141
+- open: 0; active: 0; blocked: 54; done: 87
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -133,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-189` — PASS · 2026-12-16T23:22:26Z — M1 host round 3 после T-185: остаточные enqueue/pre-ask/accept-run — безопасный кандидат
 - `T-188` — PASS · 2026-12-16T23:10:58Z — BUG-022 rubric: honest blocked/clarify for r-missing-file (prereg + negative controls)
 - `T-187` — PASS · 2026-12-16T23:04:07Z — BUG-022 triage: r-missing-file PASS→FAIL/blocked в rough-10 (T-186)
 - `T-186` — PASS · 2026-12-16T22:59:27Z — T-185 follow-up: CI 8721e18/162eca2 + rough-10 on current runtime (M1 overall)
@@ -152,7 +153,6 @@
 - `T-172` — PARTIAL · 2026-12-16T21:11:53Z — OPT-021 path B Phase 0: host-side task decomposition/scope guard prototype
 - `T-170` — PASS · 2026-12-16T21:11:01Z — UI a11y follow-up after T-168: 115/150, accessible names/contrast/focus order checks
 - `T-171` — PASS · 2026-12-16T20:59:05Z — OPT-021 architecture decision: sealed successor vs task decomposition
-- `T-169` — PASS · 2026-12-16T20:52:02Z — Root readiness after T-168: rebuild/deep; investigate a00f903 CI C-0147
 
 ## Stuck-guard
 

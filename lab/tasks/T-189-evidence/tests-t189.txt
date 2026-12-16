@@ -1,0 +1,5 @@
+[ok] accept-run no longer launches Python for stream start
+[ok] accept-run writes run_start/phase in-process (WriteAllLines)
+[ok] stream_base start contract: run_start then phase, thinking, t_ms=0
+T-189 stream-start: 3/3 ok
+T-188 rubric: 15/15 ok
