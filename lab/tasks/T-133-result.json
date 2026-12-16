@@ -1,0 +1,56 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "python tests/self_spawn_hook_cases.py — 18/18 (Windows и WSL)",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "python tests/test_contracts.py — 59/59 (Windows и WSL)",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "python bin/test_manifest.py --check — 151 Python + 4 Rust; allowlist_audit PASS; activation_guard --allow-dirty 0 проблем",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "gh run view 49822957543 (fe4655b, T-133): гейты auto, claims, Rust, Lean, admission, plugin success; негативные тесты отменены newer push T-135 (не failure)",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/core/self_spawn.py",
+      "sha256": "6c859d30ace0e289ff8f63a14ac59257d25c854f66fb0a613aef561a01f961b4"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/bin/self_spawn_hook.py",
+      "sha256": "eca53dcc1b0a8e20f4db4b667c1e6253b8491bb3f44088b543c1c76701f7213a"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/core-rs/accept-run.ps1",
+      "sha256": "4258fc6a6b477d80a49e8a59bacad2c594b29c24b0f04868c1dd07ad8322ca70"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/docs/SELF-SPAWN.md",
+      "sha256": "c4c19977bbbbb95f6b71d3b705daec6b947579d07ee8597290325939f508d282"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/tests/self_spawn_hook_cases.py",
+      "sha256": "248897d33d1b5b2e242ab5c9894dd64741233487c2d96a25ce79b3da8b58d163"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/tests/test_contracts.py",
+      "sha256": "d4ea11844ad67d02f1415d533ed234b8940d0231ecfa882b97fea4eda77ef557"
+    }
+  ],
+  "limitations": "T-133: host/runtime hook bin/self_spawn_hook.py читает ТОЛЬКО run/end (user_message.raw_answer) и вызывает request_from_markers (pending-заявки, лимиты/аудит T-130); approve/deny/state не вызывает; state не меняется, ячейка не создаётся; маркер вне run/end, мусор/битые/злые имена, >2 маркеров, дубли, лимит pending, нет/битый журнал → no-op/refused. В accept-run.ps1 вызов gated: только verdict=PASS, HERNESS_SELF_SPAWN_HOOK=1 и HERNESS_UI_HOME; в активном root env по умолчанию не задан — хук выключен, state/GUI/root не менялись; deploy/rebuild не выполнялись (active QEMU держит acc.img). НЕ заявлено: runtime-tool в комнате, UI-интеграция/опрос очереди, живой прогон с маркером, end-to-end GUI; CI T-133 commit: gates/claims/Rust/Lean/admission/plugin success, но job «негативные тесты инструмента» отменён concurrent push T-135 (не failure), локально helper 18/18 и contracts 59/59; combined T-135 run 49823255545 selftest ещё шёл на момент отчёта."
+}
