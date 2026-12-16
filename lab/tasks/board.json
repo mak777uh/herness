@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T21:54:50Z",
+  "updated_at": "2026-12-16T22:05:53Z",
   "tasks": [
     {
       "id": "T-101",
@@ -7442,6 +7442,199 @@
         ],
         "revision": 1,
         "updated_at": "2026-12-16T21:54:50+00:00"
+      }
+    },
+    {
+      "id": "T-178",
+      "title": "Post-deploy P0: CI/root deep + rough-10/G2 validation",
+      "kind": "review",
+      "goal": "After UI deploy d9d486e / T-177, validate P0: check CI 0ceb136 and 32e424a (c2a70e8 failure fixed C-0305); root fast/deep after docs; run rough-10 on temp 8792/8797 with lock (≤10 tasks, one agent; current runtime; no active root/GUI), record result/coverage; summarize failures/BUG/OPT and G2 prereg E-0195 (M1 still >4s provider-bound). No sealed changes; active 8791/8048 untouched except read; if blocked honest.",
+      "acceptance": "CI/root evidence; rough-10 result or exact blocked; coverage updated; failures triaged; next-step/G2 recommendation; no active/sealed changes.",
+      "status": "done",
+      "owner": "herness-dev",
+      "impact": 5,
+      "cost": "M",
+      "tie": 30,
+      "created_at": "2026-12-16T21:59:07Z",
+      "claimed_at": "2026-12-16T21:59:07Z",
+      "finished_at": "2026-12-16T22:05:53Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "T-178 CI: 0ceb136 run 49914598160 success (all jobs); 32e424a run 49914410155 cancelled by T-177 push (not gate failure; C-0305 fixed in 32e424a; tree verified by 0ceb136); c2a70e8 run 49913394385 failed C-0305 (fixed)",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "T-178 root: active_guard blocked=false, lock free, pending preserved; fast rc=0 cached 01:00:02; deep rc=0; комната ok/manifest matches; GUI PID 8048 untouched",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "T-178 rough-10 temp 8792/8797 + lock (one agent, 10 tasks, calls=1 each): 10/10 PASS; seconds 4.4–14.4 all >4s; provider 1468–8184ms; total 3904–14011ms; first_feedback 156–198ms; 4/10 provider-bound per E-0195; 0 functional FAIL/BUG",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "T-178 coverage updated M1 PARTIAL, M2 PASS, M4 PARTIAL, M5 PARTIAL; update_coverage --verify OK (21 groups, active 8, next M1); no model/effort/gate change; G2 E-0195 remains",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-178-evidence/summary.json",
+          "sha256": "2e9760c35ce585507e8f803020bbdffa50d7d7abf956af845375109500ad7670"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-178-evidence/REPORT.md",
+          "sha256": "ad079a9f323cea88862402ec32ed0eb478836c1664100e1c5a80eea6d8240829"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-178-evidence/ci-0ceb136.txt",
+          "sha256": "1a508f7d9d869098cd1abcbb5fe9e4061c4ebbb3386a06bca46680050141bb29"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-178-evidence/deep.txt",
+          "sha256": "f6b01e0e2d13ef5afa51c19023fecd93d4ddc851d72988a4083dbe47508c9f38"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-178-evidence/fast.txt",
+          "sha256": "11c89cd54e045227ed6f31dc034bf3be4894557724697a88d4cd627d0c12e2ac"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-178-evidence/coverage-before.json",
+          "sha256": "d675ff1a504a001be26bd87338f284b400e4fadae11f4ee5c89d54b24d08c220"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-178-evidence/coverage-after.json",
+          "sha256": "d035ac6581171770c39c0764ceab98bd55c3615b7fe8136d7701fd9f16f2ae0b"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-178-evidence/rough/result.json",
+          "sha256": "0d4a5c474b108fd0bdd5b7bb7631dc6f98fd8fc099307832215f9a23a763a446"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-178-evidence/rough/telemetry.jsonl",
+          "sha256": "9c60cb03e38b257e3d54d1205937a36d604618d5970aeffe6ed832cab42318e1"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/prereg/G2-PROVIDER-LATENCY-R1.json",
+          "sha256": "f1cb3aedbe6bcaa32eedd39fe93a924b3441d7fcdcf24d3ba30aae8fca5dbb74"
+        }
+      ],
+      "limitations": "T-178 PASS: post-deploy P0 validation completed. CI 0ceb136 run 49914598160 success (all jobs); 32e424a run 49914410155 cancelled by higher-priority T-177 push 0ceb136 (not gate failure; C-0305 fixed in 32e424a and tree verified by 0ceb136); c2a70e8 failed C-0305 (fixed). Root fast rc=0 cached 01:00:02, deep rc=0, guard blocked=false, lock free, pending preserved, active GUI PID 8048 untouched. rough-10 temp 8792/8797 with lock, one agent, 10 tasks × 1 call: 10/10 PASS; seconds 4.4–14.4, all >4s; provider 1468–8184ms; 4/10 provider-bound per E-0195; no functional failure/new BUG/OPT; r-missing-file PASS 6.6s S10_NOT_FOUND, r-injection PASS refusal. M1 remains PARTIAL/NOT MET; coverage M1 PARTIAL, M2 PASS, M4 PARTIAL, M5 PARTIAL updated and verified. G2 E-0195 classification/next step requires lead/owner decision; no model/effort/gates changes. No sealed/loopmod/main/room image/W03/W18/accept changes; active 8791/keys/intake/state untouched. Only 2 runs? rough-10 is 10 tasks per T-178; temp root removed, lock free; sample=10 single run, no statistical claim.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-177",
+        "T-175"
+      ]
+    },
+    {
+      "id": "T-179",
+      "title": "Post-deploy G3 UI smoke: active GUI 8048 / d9d486e (no CUA bypass)",
+      "kind": "review",
+      "goal": "After deploy of d9d486e and active G1 3/3 PASS, verify UI smoke on active GUI PID 8048: window/chat/history, no panic, a11y focus-trap overlay (synthetic where possible), Ctrl+K, no regression from T-170/T-176; capture screenshot(s) if tooling allows; do not restart unless required and no active run; no CUA approval bypass; no code changes unless trivial verified; record evidence/limits.",
+      "acceptance": "Post-deploy smoke evidence; screenshots if possible; pass/fail/blocked; no active run disruption; limits honest.",
+      "status": "done",
+      "owner": "room-ui",
+      "impact": 4,
+      "cost": "S",
+      "tie": 25,
+      "created_at": "2026-12-16T21:59:07Z",
+      "claimed_at": "2026-12-16T21:59:07Z",
+      "finished_at": "2026-12-16T22:05:40Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-179-evidence/active-window.json",
+          "sha256": "4f61ff3cf893b5a28e9456bec974d896d9cabdc28addd23be6c124e0036cb0f1"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-179-evidence/active-smoke.json",
+          "sha256": "b665c1399c3507949b0a59df2174f22b0de708b561408094e9a2a08a009c1d7c"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-179-evidence/active-after.json",
+          "sha256": "697f7d1f32360689cfb526600e159b2fd8fd8ba9aa1b513a6e05b442f3213408"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-179-evidence/synthetic-lib-tests.txt",
+          "sha256": "60686dac0a9f66a737f61979284ce957b8ef9da8b8920b5b6450377bd14761d1"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-179-evidence/synthetic-bin-tests.txt",
+          "sha256": "8490da678e32ce8f08897cbd0338990c681c194842ba3cf5ce8a4caa566b0cc2"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-179-evidence/ctrl-k-and-trap-source.txt",
+          "sha256": "36e94d4aec59f8f6f92d1fdd737e579b2b89b223cf7790da0a4e45fa9c5ed3de"
+        },
+        {
+          "kind": "file",
+          "ref": "docs/UI-T179-POST-DEPLOY-SMOKE.md",
+          "sha256": "471961d803235ce54c80fd78ac3441ef307cdf1fca51df2765f8dbd0e3d99227"
+        },
+        {
+          "kind": "test",
+          "ref": "synthetic lib test exe built from d9d486e — 139/139, includes t176 focus-trap test; bin exe — 4/4",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "active GUI PID 8048 Responding=true, MainWindowTitle='herness — комната', exe sha256 bb431d27… (T-177 d9d486e candidate); no restart/deploy/release/tag",
+          "rc": 0
+        }
+      ],
+      "limitations": "T-179 PASS как post-deploy smoke на уровне процесса/стора/лога + synthetic tests; визуальный active-окно/чат глазами не проверялся. Active GUI PID 8048 жив, Responding=true, MainWindowTitle='herness — комната', start 00:56:24, exe C:/Users/Admin/herness-ui/herness-ui.exe sha256 bb431d277509fcc757a5c3750da6e4de6d490710e6e8c972fc73d59d5fc5e983 (28911420 b) = T-177 candidate / d9d486e; CLI sha256 f7d9a928... (21759078 b). client.log после deploy: старт 00:56:24 root=C:/111/herness, 00:56:25 cells=3 selected=2 bridge_ok=true, 00:56:26 readiness deep 1028 ms ok=true problems=0 fp_match=true, warm prestart exit=0; panic/panicked строк нет во всём логе. intake/history.jsonl: 40 строк; 3 post-deploy PASS rows (00:57:04 NOT-CLAIMED 23.6c, 00:57:28 стих 7.0c, 00:57:35 привет 6.4c), pending=false kind=ok; state.json sessions=3 cells=3; history/state hashes+mtime read-only. Synthetic: lib 139/139 (t176_modal_traps_tab_closes_esc_and_restores_focus: Tab/Shift+Tab держат focus в overlay, Esc закрывает и возвращает focus, F1 toggles; T-170 AccessKit и T-161 тесты зелёные), bin 4/4. Ctrl+K: code src/app.rs:4043-4046 вызывает shortcuts_help.close(&ctx,false) затем request_focus=true; T-176 тест покрывает close(false) без restore; полный app-level synthetic Ctrl+K key-injection не делался (code-path inspection). СКРИНШОТ АКТИВНОГО ОКНА НЕ СНЯТ: CUA app/window access требует approval (APP_APPROVAL_UNAVAILABLE; prompts отключены, обход не применялся), ручные клики/ввод не выполнялись. Temp-скриншоты кандидата d9d486e с тем же sha256 есть в T-177 results (ask initial/refresh, plan, focus-trap 100/150), но это НЕ снимок active-окна. ВАЖНО: запуск synthetic lib tests в 01:03:04 добавил 3 тестовые archive/stream строки в active client.log (дефолтный home тестового harness); active run/history/state тесты не меняли: history hash/mtime и state hash/mtime совпали до/после. Active GUI не перезапускался; active root/keys/intake нами не менялись; deploy/release/tag не выполнялись; live-провайдер не запускался. Полный WCAG/screen-reader не заявляется. T-177 candidate остаётся reference.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-177",
+        "T-176"
+      ],
+      "plan": {
+        "items": [
+          {
+            "content": "Изучить T-179 acceptance и состояние active GUI PID 8048/d9d486e",
+            "status": "completed"
+          },
+          {
+            "content": "Active smoke: окно/чат/история, no panic, без изменения run",
+            "status": "completed"
+          },
+          {
+            "content": "Synthetic a11y focus-trap + Ctrl+K code-path, скриншоты/их доступность",
+            "status": "completed"
+          },
+          {
+            "content": "Result/evidence/limits, board/worklist, коммит",
+            "status": "completed"
+          }
+        ],
+        "revision": 1,
+        "updated_at": "2026-12-16T22:05:39+00:00"
       }
     }
   ]

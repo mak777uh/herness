@@ -1,0 +1,8 @@
+{"type": "run_start", "id": "T-20261217T010345-d214aa5e", "t_ms": 0}
+{"type": "phase", "phase": "thinking", "t_ms": 0}
+{"type": "llm_start", "call": 1, "model": "deepseek-v4.1-flash"}
+{"type": "tool_call", "name": "read", "args": "/mnt/missing.txt"}
+{"type": "tool_result", "name": "read", "ok": false}
+{"type": "llm_start", "call": 2, "model": "deepseek-v4.1-flash"}
+{"type": "usage", "call": null, "usage": {"input_tokens": 705, "output_tokens": 11, "total_tokens": 1356, "cache_read_tokens": 640, "cache_write_tokens": null, "reasoning_tokens": null, "estimated": false, "billed_input": 1345, "total": 1356, "cache_hit_rate": 0.475836}, "t_ms": 5100}
+{"type": "done", "verdict": "PASS", "seconds": 5.1, "t_ms": 5100, "first_feedback_ms": 160}

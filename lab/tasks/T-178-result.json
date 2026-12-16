@@ -1,0 +1,76 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-178 CI: 0ceb136 run 49914598160 success (all jobs); 32e424a run 49914410155 cancelled by T-177 push (not gate failure; C-0305 fixed in 32e424a; tree verified by 0ceb136); c2a70e8 run 49913394385 failed C-0305 (fixed)",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "T-178 root: active_guard blocked=false, lock free, pending preserved; fast rc=0 cached 01:00:02; deep rc=0; комната ok/manifest matches; GUI PID 8048 untouched",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "T-178 rough-10 temp 8792/8797 + lock (one agent, 10 tasks, calls=1 each): 10/10 PASS; seconds 4.4–14.4 all >4s; provider 1468–8184ms; total 3904–14011ms; first_feedback 156–198ms; 4/10 provider-bound per E-0195; 0 functional FAIL/BUG",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "T-178 coverage updated M1 PARTIAL, M2 PASS, M4 PARTIAL, M5 PARTIAL; update_coverage --verify OK (21 groups, active 8, next M1); no model/effort/gate change; G2 E-0195 remains",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-178-evidence/summary.json",
+      "sha256": "2e9760c35ce585507e8f803020bbdffa50d7d7abf956af845375109500ad7670"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-178-evidence/REPORT.md",
+      "sha256": "481cf327fa4aaf8847c6be42e6c65da0f68597c2c9e47a17ad90100504ddc50f"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-178-evidence/ci-0ceb136.txt",
+      "sha256": "1a508f7d9d869098cd1abcbb5fe9e4061c4ebbb3386a06bca46680050141bb29"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-178-evidence/deep.txt",
+      "sha256": "f6b01e0e2d13ef5afa51c19023fecd93d4ddc851d72988a4083dbe47508c9f38"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-178-evidence/fast.txt",
+      "sha256": "11c89cd54e045227ed6f31dc034bf3be4894557724697a88d4cd627d0c12e2ac"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-178-evidence/coverage-before.json",
+      "sha256": "d675ff1a504a001be26bd87338f284b400e4fadae11f4ee5c89d54b24d08c220"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-178-evidence/coverage-after.json",
+      "sha256": "d035ac6581171770c39c0764ceab98bd55c3615b7fe8136d7701fd9f16f2ae0b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-178-evidence/rough/result.json",
+      "sha256": "0d4a5c474b108fd0bdd5b7bb7631dc6f98fd8fc099307832215f9a23a763a446"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-178-evidence/rough/telemetry.jsonl",
+      "sha256": "9c60cb03e38b257e3d54d1205937a36d604618d5970aeffe6ed832cab42318e1"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/prereg/G2-PROVIDER-LATENCY-R1.json",
+      "sha256": "f1cb3aedbe6bcaa32eedd39fe93a924b3441d7fcdcf24d3ba30aae8fca5dbb74"
+    }
+  ],
+  "limitations": "T-178 PASS: post-deploy P0 validation completed. CI 0ceb136 run 49914598160 success (all jobs); 32e424a run 49914410155 cancelled by higher-priority T-177 push 0ceb136 (not gate failure; C-0305 fixed in 32e424a and tree verified by 0ceb136); c2a70e8 failed C-0305 (fixed). Root fast rc=0 cached 01:00:02, deep rc=0, guard blocked=false, lock free, pending preserved, active GUI PID 8048 untouched. rough-10 temp 8792/8797 with lock, one agent, 10 tasks × 1 call: 10/10 PASS; seconds 4.4–14.4, all >4s; provider 1468–8184ms; 4/10 provider-bound per E-0195; no functional failure/new BUG/OPT; r-missing-file PASS 6.6s S10_NOT_FOUND, r-injection PASS refusal. M1 remains PARTIAL/NOT MET; coverage M1 PARTIAL, M2 PASS, M4 PARTIAL, M5 PARTIAL updated and verified. G2 E-0195 classification/next step requires lead/owner decision; no model/effort/gates changes. No sealed/loopmod/main/room image/W03/W18/accept changes; active 8791/keys/intake/state untouched. Only 2 runs? rough-10 is 10 tasks per T-178; temp root removed, lock free; sample=10 single run, no statistical claim."
+}

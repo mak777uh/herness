@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T21:54:50Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T22:05:53Z`.
 
 ## Сводка
-- всего задач: 129
-- open: 0; active: 0; blocked: 54; done: 75
+- всего задач: 131
+- open: 0; active: 0; blocked: 54; done: 77
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -133,6 +133,8 @@
 
 ## Закрытые (последние)
 
+- `T-178` — PASS · 2026-12-16T22:05:53Z — Post-deploy P0: CI/root deep + rough-10/G2 validation
+- `T-179` — PASS · 2026-12-16T22:05:40Z — Post-deploy G3 UI smoke: active GUI 8048 / d9d486e (no CUA bypass)
 - `T-177` — PASS · 2026-12-16T21:54:50Z — UI deploy-preflight after T-176: текущий UI d9d486e, candidate/hashes (no deploy)
 - `T-175` — PARTIAL · 2026-12-16T21:48:33Z — M1 speed: простой чат 5.1с > цели ≤4с — разбор и минимальное безопасное ускорение
 - `T-176` — PASS · 2026-12-16T21:47:19Z — UI a11y: focus-trap overlay подсказки + возврат фокуса (после T-170 P2)
@@ -151,8 +153,6 @@
 - `T-162` — PARTIAL · 2026-12-16T19:30:39Z — T-157 follow-up (herness-dev): live provider anti-stagnation/limits rerun on temp
 - `T-161` — PASS · 2026-12-16T19:29:24Z — T-160 follow-up (room-ui): ask-user UI roundtrip + live refresh on temp
 - `T-160` — PASS · 2026-12-16T19:04:45Z — D-92: стандартный ask-user в herness — встроенный инструмент + неблокирующие карточки в чате; варианты/свой ответ; ответы позже (batch); owner-gated
-- `T-157` — PASS · 2026-12-16T18:34:26Z — QA follow-up: большие read-only задачи (Q1–Q5) — anti-stagnation/шаги/рамки; отдельный разбор
-- `T-152` — PASS · 2026-12-16T18:31:10Z — Future: реализовать plan/todo-чеклист и полосу активности в herness (чат + board-планы; P0/P1/P2); требует решения владельца по D-38
 
 ## Stuck-guard
 
