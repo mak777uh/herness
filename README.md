@@ -29,7 +29,7 @@ _Снимок README: 15.12.2026._
 <!-- DAILY_INSTALL:START -->
 ### Актуальная ежедневная сборка (daily)
 
-_Обновляется автоматически раз в сутки (03:00 UTC). Последняя сборка: 2026-12-15 11:11 UTC; коммит `f46784b`._
+_Обновляется автоматически раз в сутки (03:00 UTC). Последняя сборка: 2026-12-16 13:52 UTC; коммит `9409c1a`._
 
 - [herness-ui-windows-x64.zip](https://github.com/mak777uh/herness-ui/releases/download/daily/herness-ui-windows-x64.zip) — portable (exe + cli + ico + README/INSTALL + LICENSES)
 - **Полный бандл herness (runtime + UI):** [herness v0.2.1 — full bundle](https://github.com/mak777uh/herness/releases/tag/v0.2.1) · [herness daily — full bundle](https://github.com/mak777uh/herness/releases/tag/daily) · установщик [install.ps1](https://github.com/mak777uh/herness/releases/download/v0.2.1/install.ps1)
