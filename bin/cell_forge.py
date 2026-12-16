@@ -5,8 +5,11 @@
     python bin/cell_forge.py approve  --id <id> --ui-home <дом UI>
     python bin/cell_forge.py revoke   --id <id> --ui-home <дом UI>
     python bin/cell_forge.py list     --ui-home <дом UI>
+    python bin/cell_forge.py run      --id <id> --input <файл|каталог> --ui-home <дом UI> [--query Q] [--timeout 10]
 
-Только контракт и owner-гейт; исполнения ячейки/кода/UI-интеграции нет.
+Slice 2: run исполняет ТОЛЬКО одобренную read-only ячейку в temp-песочнице
+(read/list/search по копии входа; write/shell/network запрещены и проверяются;
+timeout/max_calls/audit/очистка). UI-интеграции/LLM/сети/записи нет.
 Пароль владельца — env HERNESS_OWNER_PASSPHRASE или getpass, не аргумент.
 """
 
@@ -24,7 +27,8 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from core.cell_forge import (  # noqa: E402
-    CellForgeError, approve_cell, list_cells, propose_cell, revoke_cell, validate_cell_spec,
+    CellForgeError, approve_cell, list_cells, propose_cell, revoke_cell, run_cell,
+    validate_cell_spec,
 )
 
 
@@ -38,11 +42,14 @@ def _passphrase(env_name: str) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="cell forge: spec + owner approval (slice 1)")
-    parser.add_argument("command", choices=("validate", "propose", "approve", "revoke", "list"))
+    parser = argparse.ArgumentParser(description="cell forge: spec/approval + read-only sandbox run (slice 2)")
+    parser.add_argument("command", choices=("validate", "propose", "approve", "revoke", "list", "run"))
     parser.add_argument("--spec", help="JSON-манифест ячейки")
     parser.add_argument("--id", help="id ячейки")
     parser.add_argument("--ui-home", help="дом UI (для registry/owner-auth)")
+    parser.add_argument("--input", help="вход run: файл или каталог (копируется в temp)")
+    parser.add_argument("--query", default="", help="query для search (опционально)")
+    parser.add_argument("--timeout", type=float, default=10.0, help="timeout run в секундах (0..60)")
     parser.add_argument("--passphrase-env", default="HERNESS_OWNER_PASSPHRASE")
     args = parser.parse_args(argv)
     try:
@@ -72,6 +79,14 @@ def main(argv: list[str] | None = None) -> int:
                 path = revoke_cell(args.ui_home, args.id, passphrase)
                 print(f"ячейка отозвана: {path}")
             return 0
+        if args.command == "run":
+            if not args.id or not args.ui_home or not args.input:
+                raise CellForgeError("run требует --id, --input и --ui-home")
+            result = run_cell(args.ui_home, args.id, args.input, query=args.query,
+                              timeout=args.timeout)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            mapping = {"ok": 0, "timeout": 3, "budget_exhausted": 4, "denied": 5, "error": 1}
+            return mapping.get(result.get("status"), 1)
         if not args.ui_home:
             raise CellForgeError("list требует --ui-home")
         print(json.dumps(list_cells(args.ui_home), ensure_ascii=False, indent=2))

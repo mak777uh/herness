@@ -1,0 +1,56 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "python tests/test_contracts.py (56/56)",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "python tests/cell_forge_cases.py (25/25)",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "python bin/test_manifest.py --check (151 Python + 4 Rust)",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/core/cell_forge.py",
+      "sha256": "08ebe071461442ea6298995c4f5b3467afbdbad5d4c54ebd5b8891b993ad3bde"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/core/cell_sandbox.py",
+      "sha256": "0e0681f1c34dead4f025eadd72dceddd55a28e2860c07c9d97f33997a204e13d"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/bin/cell_forge.py",
+      "sha256": "818f25a45b5c36d348d1efebf1576abe10c742528a466a359def9e08b75f1155"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/bin/cell_worker.py",
+      "sha256": "6a514803cebc785bb57a979cf359beb392111b110db9dc738166fcee476ea687"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/docs/CELL-FORGE.md",
+      "sha256": "27e4fdb92ca0f96df1cf610d6240be1ef5937b9fb43cc2ba9b79fb72eee1cb2d"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/tests/test_contracts.py",
+      "sha256": "86eac07127feb73cd10c5a61078344ca33cca0a84cad5675bee1c7d3c0e61a56"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/tests/cell_forge_cases.py",
+      "sha256": "705d67c8667a0958a2dabfb841ebed044a2b0615be81f156e21e2f33c967903d"
+    }
+  ],
+  "limitations": "T-126: срез 2 task-43 — только одобренная read-only ячейка; исполняются встроенные read/list/search по копии входа в temp-каталоге; write/shell/network запрещены манифестом и Python audit-hook guard (не seccomp/namespaces/OS-изоляция; нативный/ctypes-обход вне модели угроз); timeout/max_calls/audit/очистка проверены; LLM-цикл, произвольный код/prompt, UI-интеграция, сеть, запись, LKG/откат реестра, постоянная ячейка/агент и полный task-43 НЕ заявлены. Активный root/GUI/история/интейк/ключи/S13 не менялись; root-образ не пересобирался (активный QEMU держит acc.img), тесты только temp."
+}

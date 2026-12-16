@@ -12,11 +12,18 @@ import hashlib
 import json
 import os
 import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from .owner_auth import verify_owner_auth
+
+ROOT = Path(__file__).resolve().parents[1]
 
 SCHEMA = "herness.cell-spec.v1"
 ALLOWED_TOOLS = ("read", "list", "search")
@@ -24,6 +31,10 @@ MAX_PROMPT = 4000
 MAX_DESCRIPTION = 160
 MAX_NAME = 80
 MAX_CALLS = 8
+MAX_INPUT_FILES = 200
+MAX_INPUT_BYTES = 5_000_000
+MAX_TIMEOUT_SEC = 60.0
+_RUN_WORKER = "read/list/search sandbox worker"
 _TOP_FIELDS = {"schema", "id", "name", "version", "description", "prompt", "capabilities", "budget"}
 _CAP_FIELDS = {"tools", "write", "shell", "network"}
 _BUDGET_FIELDS = {"max_calls"}
@@ -105,7 +116,8 @@ def _load_json(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def _audit(base: Path, action: str, cell_id: str, version: str, digest: str, result: str = "ok") -> None:
+def _audit(base: Path, action: str, cell_id: str, version: str, digest: str,
+           result: str = "ok", **extra: Any) -> None:
     base.mkdir(parents=True, exist_ok=True)
     record = {
         "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -115,6 +127,7 @@ def _audit(base: Path, action: str, cell_id: str, version: str, digest: str, res
         "digest": digest,
         "result": result,
     }
+    record.update(extra)
     with (base / "audit.jsonl").open("a", encoding="utf-8") as handle:
         handle.write(json.dumps(record, ensure_ascii=False) + "\n")
 
@@ -190,3 +203,196 @@ def list_cells(ui_home: str | Path) -> dict:
                 items.append(f"{spec['id']}@{spec['version']}")
         result[status] = items
     return result
+
+
+def _copy_input(input_path: str | Path, sandbox: Path) -> dict:
+    """Скопировать вход в temp-песочницу; оригинал только читается. Симлинки не
+    переносятся (граница данных), размеры/число файлов ограничены."""
+    src = Path(input_path)
+    if src.is_symlink():
+        raise CellForgeError("input: симлинк не принимается")
+    if not src.exists():
+        raise CellForgeError("input: путь не существует")
+    dst = sandbox / "input"
+    if src.is_file():
+        size = src.stat().st_size
+        if size > MAX_INPUT_BYTES:
+            raise CellForgeError(f"input: файл больше {MAX_INPUT_BYTES} байт")
+        shutil.copyfile(src, dst)
+        return {"kind": "file", "files": 1, "bytes": size}
+    if not src.is_dir():
+        raise CellForgeError("input: ожидался файл или каталог")
+    dst.mkdir(parents=True, exist_ok=True)
+    files = 0
+    total = 0
+    for root, dirs, names in os.walk(src, followlinks=False):
+        dirs[:] = sorted(d for d in dirs if not (Path(root) / d).is_symlink())
+        for name in sorted(names):
+            path = Path(root) / name
+            if path.is_symlink() or not path.is_file():
+                continue
+            size = path.stat().st_size
+            files += 1
+            total += size
+            if files > MAX_INPUT_FILES:
+                raise CellForgeError(f"input: больше {MAX_INPUT_FILES} файлов")
+            if total > MAX_INPUT_BYTES:
+                raise CellForgeError(f"input: больше {MAX_INPUT_BYTES} байт")
+            rel = path.relative_to(src)
+            target = dst / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path, target)
+    return {"kind": "dir", "files": files, "bytes": total}
+
+
+def run_cell(
+    ui_home: str | Path,
+    cell_id: str,
+    input_path: str | Path,
+    *,
+    query: str = "",
+    timeout: float = 10.0,
+    worker: str | Path | None = None,
+    temp_parent: str | Path | None = None,
+) -> dict:
+    """D-92/task-43 slice 2: исполнить одобренную read-only ячейку в temp-песочнице.
+
+    Только `read`/`list`/`search` по копии `input_path`; `write`/`shell`/`network`
+    запрещены манифестом и Python-guard'ом воркера. Worker получает минимум env,
+    не видит промпт/ключи/UI; audit — только метаданные (id/version/digest/result/
+    calls/duration), без содержимого. Temp-каталог удаляется в finally; при
+    timeout/бюджете/ошибке возвращается статус, а не молчаливый успех.
+    """
+    base = _base(ui_home)
+    if not _slug(cell_id):
+        raise CellForgeError("run: неверный id ячейки")
+    if not isinstance(timeout, (int, float)) or isinstance(timeout, bool) or not (0 < timeout <= MAX_TIMEOUT_SEC):
+        raise CellForgeError(f"run: timeout должен быть 0 < t <= {MAX_TIMEOUT_SEC}")
+    if not isinstance(query, str) or len(query) > 200:
+        raise CellForgeError("run: query — строка до 200 символов")
+    approved = base / "approved" / f"{cell_id}.json"
+    if not approved.is_file():
+        _audit(base, "run", cell_id, "", "", result="refused", reason="not_approved")
+        raise CellForgeError(f"run: нет одобренной ячейки {cell_id}")
+    try:
+        spec = _load_json(approved)
+        validate_cell_spec(spec)
+    except (OSError, ValueError) as error:
+        _audit(base, "run", cell_id, "", "", result="refused", reason="invalid_spec")
+        raise CellForgeError(f"run: манифест не прошёл проверку: {error}") from error
+    tools = list(spec["capabilities"]["tools"])
+    max_calls = int(spec["budget"]["max_calls"])
+    started = time.monotonic()
+    sandbox: Path | None = None
+    input_info = {"kind": "unknown", "files": 0, "bytes": 0}
+    status = "error"
+    calls = 0
+    payload: dict = {}
+    violation: str | None = None
+    audit_written = False
+    worker_rc: int | None = None
+    try:
+        sandbox = Path(tempfile.mkdtemp(
+            prefix="herness-cell-run-",
+            dir=str(temp_parent) if temp_parent is not None else None,
+        ))
+        try:
+            input_info = _copy_input(input_path, sandbox)
+        except CellForgeError as error:
+            _audit(base, "run", spec["id"], spec["version"], spec_digest(spec),
+                   result="refused", reason="invalid_input", detail=str(error)[:120])
+            raise
+        worker_path = Path(worker) if worker is not None else ROOT / "bin" / "cell_worker.py"
+        if not worker_path.is_file():
+            raise CellForgeError("run: воркер не найден")
+        child_env = {
+            "PATH": os.environ.get("PATH", ""),
+            "PYTHONPATH": str(ROOT),
+            "PYTHONIOENCODING": "utf-8",
+            "PYTHONNOUSERSITE": "1",
+            "PYTHONDONTWRITEBYTECODE": "1",
+        }
+        if os.name == "nt":
+            child_env["SYSTEMROOT"] = os.environ.get("SYSTEMROOT", r"C:\Windows")
+            child_env["TEMP"] = str(sandbox)
+            child_env["TMP"] = str(sandbox)
+        cmd = [
+            sys.executable, "-B", str(worker_path),
+            "--sandbox", str(sandbox), "--input", "input",
+            "--tools", ",".join(tools), "--query", query,
+            "--max-calls", str(max_calls),
+        ]
+        try:
+            proc = subprocess.run(
+                cmd, cwd=str(sandbox), timeout=float(timeout), capture_output=True,
+                text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL,
+                env=child_env,
+            )
+            parsed: dict | None = None
+            worker_rc = proc.returncode
+            for line in reversed((proc.stdout or "").splitlines()):
+                text = line.strip()
+                if not text.startswith("{"):
+                    continue
+                try:
+                    candidate = json.loads(text)
+                except ValueError:
+                    continue
+                if isinstance(candidate, dict):
+                    parsed = candidate
+                    break
+            if parsed is None:
+                status = "error"
+                payload = {"error": "invalid_worker_output", "worker_rc": proc.returncode}
+            else:
+                payload = parsed
+                raw_calls = parsed.get("calls", 0)
+                calls = raw_calls if isinstance(raw_calls, int) and not isinstance(raw_calls, bool) else 0
+                violation = parsed.get("violation") if isinstance(parsed.get("violation"), str) else None
+                worker_status = parsed.get("status")
+                if calls > max_calls or calls < 0:
+                    status = "denied"
+                    violation = "call_budget_exceeded"
+                    payload = {"status": "denied", "violation": violation, "calls": calls}
+                elif worker_status in ("ok", "budget_exhausted", "denied", "error"):
+                    status = worker_status
+                else:
+                    status = "error"
+                    payload = {"error": "unknown_worker_status"}
+        except subprocess.TimeoutExpired:
+            status = "timeout"
+            calls = 0
+            payload = {"status": "timeout"}
+            violation = None
+            worker_rc = None
+        except OSError as error:
+            status = "error"
+            payload = {"error": type(error).__name__}
+        duration_ms = int((time.monotonic() - started) * 1000)
+        _audit(base, "run", spec["id"], spec["version"], spec_digest(spec),
+               result=status, calls=calls, duration_ms=duration_ms, tools=tools,
+               max_calls=max_calls, input_kind=input_info.get("kind"),
+               input_files=input_info.get("files"), input_bytes=input_info.get("bytes"),
+               timeout_ms=int(float(timeout) * 1000), violation=violation,
+               worker_rc=worker_rc)
+        audit_written = True
+    finally:
+        cleaned = True
+        if sandbox is not None:
+            shutil.rmtree(sandbox, ignore_errors=True)
+            cleaned = not sandbox.exists()
+    return {
+        "schema": "herness.cell-run.v1",
+        "id": spec["id"],
+        "version": spec["version"],
+        "status": status,
+        "calls": calls,
+        "max_calls": max_calls,
+        "tools": tools,
+        "duration_ms": duration_ms,
+        "sandbox_cleaned": cleaned,
+        "input": input_info,
+        "result": payload,
+        "audit": audit_written,
+        "limits": "read/list/search по копии входа; write/shell/network запрещены; Python-guard, не OS-изоляция; LLM/UI/сеть/запись вне среза",
+    }

@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T13:23:19Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T13:34:49Z`.
 
 ## Сводка
 - всего задач: 81
-- open: 1; active: 2; blocked: 53; done: 25
+- open: 1; active: 1; blocked: 53; done: 26
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -18,7 +18,6 @@
 
 ## Активные
 
-- `T-126` — D-92/task-43 slice 2: sandbox-исполнение одобренной read-only ячейки — capabilities enforcement, timeout/budget, audit; без UI/сети/записи · owner: herness-dev · status: claimed
 - `T-127` — D-85/task-66: UI-панель «Модули» — журнал последних действий (ui-module-actions.jsonl), read-only, без prompt/секретов; тесты/скриншот · owner: room-ui · status: claimed
 
 ## Заблокированные и вопросы
@@ -132,6 +131,7 @@
 
 ## Закрытые (последние)
 
+- `T-126` — PASS · 2026-12-16T13:34:49Z — D-92/task-43 slice 2: sandbox-исполнение одобренной read-only ячейки — capabilities enforcement, timeout/budget, audit; без UI/сети/записи
 - `T-125` — PASS · 2026-12-16T13:21:49Z — D-92/agent teams: автодиспетчер доски — round-robin назначение open-задач herness-dev/room-ui (не более 1 активной), dispatch.json+правило+расписание
 - `T-124` — PASS · 2026-12-16T13:10:10Z — D-92/task-43 slice 1: cell forge spec/owner-approval registry — strict capability manifest (read-only tools), propose/approve/revoke, audit; без исполнения
 - `T-123` — PASS · 2026-12-16T13:00:18Z — D-83/task-59: owner-auth-gated disable-extension — выключить UI-модуль из enabled-списка, LKG+аудит, манифест не удалять
@@ -151,7 +151,6 @@
 - `T-109` — PASS · 2026-12-16T00:04:31Z — D-92/task-42 slice: декларативные UI-модули (JSON prompt-actions), панель «Модули», hot-reload без рестарта
 - `T-108` — PASS · 2026-12-15T23:49:49Z — D-83/task-59 slice: LKG-образ root — acc.img.lkg перед заменой; rescue видит его
 - `T-107` — PASS · 2026-12-15T23:43:37Z — D-83: rescue status видит UI state/LKG (read-only) — состояние и fallback-файл без секретов
-- `T-106` — PASS · 2026-12-15T23:36:57Z — D-83/task-59 slice: LKG-фолбэк UI state (state.json.lkg) при повреждении state
 
 ## Stuck-guard
 

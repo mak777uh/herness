@@ -948,6 +948,16 @@ def _():
         assert any(item["path"] == "core-rs/acc.img.lkg" for item in lkg)
 
 
+@case("T-126: cell_forge run — read-only sandbox, запреты write/shell/network, timeout/max_calls, audit/очистка", False)
+def _():
+    import subprocess
+
+    proc = subprocess.run(
+        [sys.executable, str(Path(__file__).with_name("cell_forge_cases.py"))],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=240)
+    assert proc.returncode == 0, (proc.stdout or "") + (proc.stderr or "")
+
+
 def main() -> int:
     failed = 0
     for name, should_raise, fn in CASES:
