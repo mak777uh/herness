@@ -1,0 +1,7 @@
+OK   Python store reads UI owner answer by card_id
+OK   selected + custom preserved
+OK   Python backend reads delivery/callId/card_id
+OK   Python store: state=skipped without top-level skipped → skipped
+OK   history-only UI card event + answer readable in Python
+OK   CLI list --all exits 0 and shows call_id/card_id/state
+T-161 ask-ui-python: 6/6 checks passed

@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T19:04:45Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T19:29:24Z`.
 
 ## Сводка
-- всего задач: 112
-- open: 0; active: 0; blocked: 54; done: 58
+- всего задач: 113
+- open: 0; active: 0; blocked: 54; done: 59
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -133,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-161` — PASS · 2026-12-16T19:29:24Z — T-160 follow-up (room-ui): ask-user UI roundtrip + live refresh on temp
 - `T-160` — PASS · 2026-12-16T19:04:45Z — D-92: стандартный ask-user в herness — встроенный инструмент + неблокирующие карточки в чате; варианты/свой ответ; ответы позже (batch); owner-gated
 - `T-157` — PASS · 2026-12-16T18:34:26Z — QA follow-up: большие read-only задачи (Q1–Q5) — anti-stagnation/шаги/рамки; отдельный разбор
 - `T-152` — PASS · 2026-12-16T18:31:10Z — Future: реализовать plan/todo-чеклист и полосу активности в herness (чат + board-планы; P0/P1/P2); требует решения владельца по D-38
@@ -152,7 +153,6 @@
 - `T-148` — PASS · 2026-12-16T16:14:53Z — D-92/M7/M32: подробное сообщение GAS/GOS/GUS — кто мы/кто они, несостыковки, потенциал, repo-координация; citizen cell vs GAS/GOS/GUS
 - `T-147` — PASS · 2026-12-16T16:11:54Z — D-92/T-145 correction: текущая ячейка = один гражданин; Domus/household не базовый тип; Union/Charter — будущий слой; обновить README/LAW/API/CITIZEN/GAS proposal и GOAL
 - `T-145` — PASS · 2026-12-16T16:03:47Z — D-92: README/архитектурный контур — гражданин-ячейка, правовые части, API provider, GAS/GOS/GUS; текущая цель vs глобальная; docs/LAW-AND-CELLS.md
-- `T-235` — PASS · 2026-12-16T15:41:51Z — D-92/M28: recovery core — остаток после T-105..108,117..123: owner break-glass, watchdog, минимальный rescue-агент, R1–R10 E2E; без self-mod
 
 ## Stuck-guard
 

@@ -1,0 +1,30 @@
+[ok] card: pending/open, callId/card_id, recommended первым (A), вопросы в одной карточке
+[ok] ask_user result: pending=true, mode=async, callId=card.callId, not-consent flags
+[ok] ToolRouter ask_user: ok, pending, быстрый неблокирующий ответ
+[ok] cards копятся: 2 открытые карточки остаются отвечаемыми
+[ok] subagent не спрашивает напрямую: DELEGATED_CALLER, новых карточек нет
+[ok] store.create_card caller=subagent → DELEGATED_CALLER
+[ok] late owner answer: delivery kind=answer_to_pending_question с callId/card_id
+[ok] recommended НЕ авто-выбран: owner выбрал B, не A
+[ok] answer batch/delivery: pending_deliveries → mark_delivered
+[ok] after mark_delivered: очередь доставки пуста
+[ok] owner-only: agent/subagent answer → OWNER_ONLY
+[ok] owner-only: subagent не может skip
+[ok] unknown card/not-open: fail-closed
+[ok] skip: state=skipped, skipped=true, нет выбранного/своего, recommended не выбран
+[ok] skip negative: skip с answers → bad_skip; skip не owner → OWNER_ONLY
+[ok] timed timeout: card остаётся open/без ответа, recommended не выбран
+[ok] expire(timeout): state=expired, auto_selected=false, answers пусты
+[ok] answer_batch: две карточки разом; одна answered, одна skipped; callId в каждой доставке
+[ok] answer_batch bad item/duplicate → fail-closed
+[ok] validation: пусто/слишком много вопросов → bad_questions
+[ok] validation: duplicate id/bad id/multiple recommended
+[ok] answers negative: unknown option / multi / custom / missing
+[ok] answers negative: bad selected/custom/skip+selected
+[ok] пустой ответ = пропуск, не согласие (selected/custom пусты, skipped=true)
+[ok] prompt/tool discoverability: TOOL_SPEC ask_user + SYSTEM_TOOLS правило (не блокирует, callId)
+[ok] CLI list: owner видит открытые карточки (JSON, temp root)
+[ok] CLI answer: owner-ответ с callId/card_id; карточка становится answered
+[ok] CLI negative: повторный ответ → REFUSED FAIL (not_open)
+
+T-160: 28/28 ok; провалов: 0
