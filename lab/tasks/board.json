@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T01:01:46Z",
+  "updated_at": "2026-12-16T01:15:51Z",
   "tasks": [
     {
       "id": "T-101",
@@ -2165,6 +2165,81 @@
       ],
       "limitations": "T-116: digest — SHA-256 канонического JSON манифеста без digest (ключи отсортированы, без пробелов); это проверка целостности/несоответствия, а НЕ подпись и не owner-auth: владелец/любой с доступом к data может пересчитать digest. Python-helper в docs сверен с Rust фикстурой. Код/WASM/сеть/файлы модулям недоступны; полный task-42/76 не закрыт. Активный GUI будет обновлён отдельно; старых модулей в активном data нет.",
       "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-117",
+      "title": "D-83/task-59 slice: safe mode — rescue safe-mode --on/--off и UI-флаг: модули/авто-ask/continuous/авто-цель отключены",
+      "kind": "build",
+      "goal": "D-92 recovery / safe mode first slice",
+      "acceptance": "rescue safe-mode --on/--off с --ui-home пишет/снимает data/safe-mode; UI на старте читает флаг, показывает баннер, не грузит/не включает UI-модули, отменяет auto-ask, не запускает continuous и авто-раунд цели; root не меняется; тесты; docs/RESCUE; owner-auth/rollback/restore не заявляются",
+      "status": "done",
+      "owner": "lead",
+      "impact": 4,
+      "cost": "M",
+      "tie": -36,
+      "created_at": "2026-12-16T01:07:39Z",
+      "claimed_at": "2026-12-16T01:07:40Z",
+      "finished_at": "2026-12-16T01:15:51Z",
+      "prereg": null,
+      "verdict": "PARTIAL",
+      "evidence": [
+        {
+          "kind": "command",
+          "ref": "python tests/test_contracts.py (48/48)",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "pwsh test.ps1 (herness-ui-rs: 111 tests)",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "cargo build --release (herness-ui-rs)",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/core/rescue.py",
+          "sha256": "10e726f93c2f237e1499aedbf0013f765e9233b8266b8d5908acdb5ad89e969b"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/bin/rescue.py",
+          "sha256": "9b981475d3f7e616b2565cdde8d24396b89a0ac2465d5ae512a5d7da3fe0fd44"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/tests/test_contracts.py",
+          "sha256": "c6e448f3931e077c1ee1da06f1053aca1b517e8adf38542ed1e62f0f259a13f7"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-ui-rs/src/safe_mode.rs",
+          "sha256": "b3a70d96a8f513917a4e3087cbea53078c3eca611d1e72ffdd3bbcabce46ff31"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-ui-rs/src/app.rs",
+          "sha256": "743d9564242a8acacdeb84a75adcb71e391aed9fb2f184c0aadf0e0f57437bc7"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-ui-rs/src/lib.rs",
+          "sha256": "d025bc278adddc4cf6410e47a6c5cbda9e377a599f82118c430f5924bf1a6fab"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-ui-rs/docs/SAFE-MODE.md",
+          "sha256": "ee67995a16796ea4e53b270433ec349840b3f8d4413b8c521e4aeecdc0a617ea"
+        }
+      ],
+      "limitations": "T-117: safe-mode — только флаг UI, не owner-auth и не откат; owner-auth/rollback/restore/watchdog остаются task-59. UI применяет флаг только на старте (нужен перезапуск). docs/RESCUE.md в root не обновлён; UI-документация docs/SAFE-MODE.md лежит в herness-ui-rs. На момент отчёта root --deep/--fast не проходят из-за недоступности WSL (WSAETIMEDOUT), не из-за дрейфа docs; активный GUI PID 28596 не обновлён. Коммит/CI будут отдельно; root image не менялся.",
+      "reason": "Safe-mode реализован и покрыт тестами: rescue safe-mode --on/--off пишет/снимает data/safe-mode; UI на старте читает флаг, не грузит/не включает UI-модули, отменяет AUTO_ASK, не запускает continuous/авто-разбор доски/авто-раунд цели и показывает баннер. Но docs/RESCUE.md не обновлён в root и root не пересобран/не проверен --deep: WSL_service отвечал WSAETIMEDOUT несколько минут; изменённый RESCUE.md был временно откачен, чтобы не оставлять root с дрейфом docs/image. Поэтому принимаю как PARTIAL, не PASS; UI-сборка не задеплоена на активный GUI.",
       "question": null,
       "controls": null,
       "trace_id": null,

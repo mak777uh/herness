@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T01:01:46Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T01:15:51Z`.
 
 ## Сводка
-- всего задач: 69
-- open: 0; active: 0; blocked: 53; done: 16
+- всего задач: 70
+- open: 0; active: 0; blocked: 53; done: 17
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -131,6 +131,7 @@
 
 ## Закрытые (последние)
 
+- `T-117` — PARTIAL · 2026-12-16T01:15:51Z — D-83/task-59 slice: safe mode — rescue safe-mode --on/--off и UI-флаг: модули/авто-ask/continuous/авто-цель отключены
 - `T-116` — PASS · 2026-12-16T01:01:46Z — D-92/task-42 security: обязательный digest UI-модуля (sha256 канонического манифеста без digest)
 - `T-115` — PASS · 2026-12-16T00:55:00Z — D-92/task-42 safety: LKG enabled-состояния UI-модулей — битый enabled.json откатывается на .lkg
 - `T-114` — PASS · 2026-12-16T00:48:43Z — D-71/G2: rough-10 после BUG-015/016 — 9 PASS + известный #9 blocked (6.9с, без reset/UNKNOWN)

@@ -1,9 +1,9 @@
 """D-83/task-59 — безопасный read-only срез rescue.
 
-Это НЕ полный recovery: здесь только диагностика/чтение состояния и отказ от
-разрушительных действий. Owner-аутентификация, LKG, safe mode, watchdog и
-rescue-агент остаются задачей task-59. Read-only команды не меняют root,
-историю, intake или ключи; вывод редактирует секреты.
+Это НЕ полный recovery: здесь диагностика/чтение состояния, отказ от
+разрушительных действий и safe-mode (флаг для UI). Owner-аутентификация,
+rollback, watchdog и rescue-агент остаются задачей task-59. Read-only команды
+не меняют root, историю, intake или ключи; вывод редактирует секреты.
 """
 
 from __future__ import annotations
@@ -17,7 +17,8 @@ from typing import Any
 
 RESCUE_SCHEMA = "herness.rescue.v1"
 READ_ONLY_COMMANDS = ("status", "logs", "last-error", "export-diagnostics", "list-lkg")
-DESTRUCTIVE_COMMANDS = ("rollback", "disable-extension", "restore-lkg", "safe-mode", "owner-auth")
+SAFE_MODE_COMMAND = "safe-mode"
+DESTRUCTIVE_COMMANDS = ("rollback", "disable-extension", "restore-lkg", "owner-auth")
 LOG_FILES = (
     "runs/accept/accept-debug.log",
     "runs/accept/warm.log",
@@ -143,8 +144,8 @@ def rescue_status(root: str | Path, ui_home: str | Path | None = None) -> dict:
         "read_only": True,
         "limits": [
             "rescue MVP: только чтение/диагностика",
-            "rollback/disable-extension/restore-lkg/safe-mode/owner-auth не реализованы",
-            "owner-аутентификация/LKG/watchdog — task-59",
+            "rollback/disable-extension/restore-lkg/owner-auth не реализованы",
+            "safe-mode — только флаг UI (не owner-auth); watchdog — task-59",
         ],
     }
 
@@ -211,3 +212,30 @@ def rescue_destructive(command: str, root: str | Path) -> None:
         "безопасный откат (task-59); root не изменён.",
         exit_code=2,
     )
+
+
+def rescue_safe_mode(
+    ui_home: str | Path | None,
+    enabled: bool,
+    reason: str = "",
+) -> Path | None:
+    """Включить/выключить UI safe-mode: только флаг в ui-home/data, root не меняется.
+
+    Это не owner-auth: флаг защищает от авто-действий UI (модули/авто-ask/
+    continuous/авто-цель), но не является криптографическим подтверждением.
+    """
+    if not ui_home:
+        raise RescueError("safe-mode требует --ui-home <дом UI>; root не изменён")
+    flag = Path(ui_home) / "data" / "safe-mode"
+    if enabled:
+        flag.parent.mkdir(parents=True, exist_ok=True)
+        payload = {
+            "enabled": True,
+            "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "reason": redact(reason)[:200],
+            "note": "UI применяет на старте; rescue safe-mode --off снимает флаг",
+        }
+        flag.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        return flag
+    flag.unlink(missing_ok=True)
+    return None

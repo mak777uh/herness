@@ -22,7 +22,7 @@ from core.task_protocol import (  # noqa: E402
 from core.task_loop import LoopError, LoopPaths, run_loop  # noqa: E402
 from core.rescue import (  # noqa: E402
     RescueError, rescue_destructive, rescue_export, rescue_last_error,
-    rescue_list_lkg, rescue_logs, rescue_status,
+    rescue_list_lkg, rescue_logs, rescue_safe_mode, rescue_status,
 )
 
 CASES: list[tuple[str, bool, callable]] = []
@@ -628,13 +628,32 @@ def _():
         assert "read_only_root" in payload and "REALSECRET12345" not in payload
         after = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
         assert after == before, "read-only команды не меняют root"
-        for command in ("rollback", "disable-extension", "restore-lkg", "safe-mode", "owner-auth"):
+        for command in ("rollback", "disable-extension", "restore-lkg", "owner-auth"):
             try:
                 rescue_destructive(command, root)
                 raise AssertionError(f"{command} должен отказывать")
             except RescueError as error:
                 assert error.exit_code == 2
         assert rescue_list_lkg(root) == []
+
+
+@case("T-117: safe-mode — флаг UI пишется/снимается rescue; root не меняется", False)
+def _():
+    with tempfile.TemporaryDirectory() as td:
+        base = Path(td)
+        ui_home = base / "ui-home"
+        flag = ui_home / "data" / "safe-mode"
+        rescue_safe_mode(ui_home, True, "token=secretreason")
+        payload = json.loads(flag.read_text(encoding="utf-8"))
+        assert payload["enabled"] is True
+        assert "secretreason" not in payload["reason"], "reason редактируется"
+        rescue_safe_mode(ui_home, False)
+        assert not flag.exists()
+        try:
+            rescue_safe_mode(None, True)
+            raise AssertionError("safe-mode без ui-home должен отказывать")
+        except RescueError:
+            pass
 
 
 @case("T-108: rescue видит LKG-образ acc.img.lkg; статус не читает содержимое", False)

@@ -17,24 +17,37 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from core.rescue import (  # noqa: E402
-    DESTRUCTIVE_COMMANDS, READ_ONLY_COMMANDS, RescueError, rescue_destructive,
-    rescue_export, rescue_last_error, rescue_list_lkg, rescue_logs, rescue_status,
+    DESTRUCTIVE_COMMANDS, READ_ONLY_COMMANDS, SAFE_MODE_COMMAND, RescueError,
+    rescue_destructive, rescue_export, rescue_last_error, rescue_list_lkg, rescue_logs,
+    rescue_safe_mode, rescue_status,
 )
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="herness rescue — read-only diagnostics (task-59 slice)")
-    parser.add_argument("command", choices=READ_ONLY_COMMANDS + DESTRUCTIVE_COMMANDS)
+    parser.add_argument("command", choices=READ_ONLY_COMMANDS + (SAFE_MODE_COMMAND,) + DESTRUCTIVE_COMMANDS)
     parser.add_argument("--root", default=str(ROOT), help="корень herness (read-only)")
     parser.add_argument("--ui-home", help="дом UI (например %LOCALAPPDATA%\\herness-ui) для проверки state/LKG")
     parser.add_argument("--tail", type=int, default=40)
     parser.add_argument("--file", help="один из известных rescue-логов")
     parser.add_argument("--out", help="куда записать export-diagnostics (обязателен для экспорта)")
     parser.add_argument("--json", action="store_true", help="JSON для status/list-lkg")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--on", action="store_true", help="safe-mode: включить флаг UI")
+    mode.add_argument("--off", action="store_true", help="safe-mode: снять флаг UI")
+    parser.add_argument("--reason", default="", help="safe-mode: причина (редактируется)")
     args = parser.parse_args(argv)
     try:
         if args.command in DESTRUCTIVE_COMMANDS:
             rescue_destructive(args.command, args.root)
+        if args.command == SAFE_MODE_COMMAND:
+            if not (args.on or args.off):
+                raise RescueError("safe-mode: нужен --on или --off; root не изменён")
+            path = rescue_safe_mode(args.ui_home, args.on, args.reason)
+            if path:
+                print(f"safe-mode включён: {path}; перезапустите UI; root не менялся")
+            else:
+                print("safe-mode снят; перезапустите UI; root не менялся")
         if args.command == "status":
             data = rescue_status(args.root, ui_home=args.ui_home)
             if args.json:
