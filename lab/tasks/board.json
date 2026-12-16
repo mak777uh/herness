@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T22:54:15Z",
+  "updated_at": "2026-12-16T22:59:27Z",
   "tasks": [
     {
       "id": "T-101",
@@ -8267,6 +8267,98 @@
       "trace_id": null,
       "blocked_by": [
         "T-183"
+      ]
+    },
+    {
+      "id": "T-186",
+      "title": "T-185 follow-up: CI 8721e18/162eca2 + rough-10 on current runtime (M1 overall)",
+      "kind": "review",
+      "goal": "T-185 PARTIAL: warm preflight token — before/after 4/4 PASS; preflight median 545→241.5ms; seconds 4.6/5.3/6.4/4.6→3.7/3.6/3.9/4.7 (3/4 ≤4s, best 3.6; #4 provider-bound 2820ms); M1 overall NOT MET, rough-10 not rerun. Verify CI for 8721e18 and 162eca2 (activation guard fixed); run rough-10 on temp 8792/8797+lock with current 162eca2 (10 tasks, one run) and compare to T-178 rough-10; update M1/G2/coverage; any regression -> BUG/OPT; no sealed/active; if CI red/blocked report exact. ",
+      "acceptance": "CI evidence; rough-10 current result/coverage update; M1/G2 verdict; regressions triaged; no active/sealed changes.",
+      "status": "done",
+      "owner": "herness-dev",
+      "impact": 5,
+      "cost": "M",
+      "tie": 30,
+      "created_at": "2026-12-16T22:54:51Z",
+      "claimed_at": "2026-12-16T22:54:52Z",
+      "finished_at": "2026-12-16T22:59:27Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "T-186 CI: 162eca2 run 49925803388 success all jobs; 8721e18 run 49925503731 cancelled by higher-priority 162eca2 push (not failure; clean guard verified); 7f245e9 failure activation guard fixed",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "T-186 rough-10 temp 8792/8797+lock current 162eca2: 9/10 PASS, 1 FAIL (r-missing-file); calls 1×8+3; seconds median 4.05 (5/10 ≤4s, 5/10 >4s); provider median 2078, 3/10 provider-bound; compare T-178 10/10, median 5.3, 0/10 ≤4s; enq 750.5→565, pre+post 1512.5→909.5ms",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "T-186 regression triage BUG-022 OPEN P2: r-missing-file row9 T-178 PASS calls1 → T-186 FAIL blocked/ждёт человека calls3 after read/list/search; no prompt/tool/loopmod change in T-185/T-183; no false PASS",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "T-186 coverage M1/M2/M4/M5 updated; M1 NOT MET, M2 PARTIAL due BUG-022; verify OK; G2 provider-bound 3/10 this run, E-0195 unchanged",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "T-186 root/active: guard false, lock free, fast rc0 cached 01:53:10; active GUI 31092 untouched; temp-only; no sealed/room image/W03/W18/accept/gates changes; no deploy/restart",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-186-evidence/summary.json",
+          "sha256": "190a9dd7f497c9b4f768144867118122422e67355f445350fbd645459bb66675"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-186-evidence/REPORT.md",
+          "sha256": "29a196b695bb3238159f8dff917ede73533754e8667c99ac1f1fd08181e5a873"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-186-evidence/current-result.json",
+          "sha256": "61c4bcd5cd8e31d6b6172e4095cf6e5ad91d9473970064252ffe0679e22d64ba"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-186-evidence/current-telemetry.jsonl",
+          "sha256": "c3d07311d6ca1743ff36216baaf5ac178dba9c7b936e358fef7007b495e450ad"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-186-evidence/t178-result.json",
+          "sha256": "0d4a5c474b108fd0bdd5b7bb7631dc6f98fd8fc099307832215f9a23a763a446"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-186-evidence/coverage-before.json",
+          "sha256": "05aab82f42dff09d5a20170b5c9543f82283cdd2afc5709d433973cf0956a0e1"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-186-evidence/coverage-after.json",
+          "sha256": "b88c16e5bd54074d028257fc6c5599cc6f54d7b1ce30fb72a6304ab76b6598a6"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/prereg/G2-PROVIDER-LATENCY-R1.json",
+          "sha256": "f1cb3aedbe6bcaa32eedd39fe93a924b3441d7fcdcf24d3ba30aae8fca5dbb74"
+        }
+      ],
+      "limitations": "T-186 PASS (validation): CI 162eca2 run 49925803388 success all jobs; 8721e18 run 49925503731 cancelled by next push (not failure); 7f245e9 activation guard failure fixed 8721e18. rough-10 current 162eca2 temp 8792/8797+lock one run: 9/10 PASS, 1 FAIL; seconds 4.0–11.6 median 4.05, 5/10 ≤4s and 5/10 >4s; provider median 2078ms (1500–7116), 3/10 provider-bound by E-0195; enq median 750.5→565ms, pre+post 1512.5→909.5ms vs T-178; M1 overall NOT MET. Regression r-missing-file: T-178 PASS calls1 → T-186 FAIL kind blocked 'ждёт человека' calls3 after read/list/search; BUG-022 (P2 OPEN triage); host/prompt/tool code unchanged by T-185/T-183; no false PASS; one-run sample, provider variation confounds seconds. Coverage M1 NOT MET, M2 PARTIAL (BUG-022), M4/M5 PARTIAL; verify OK. Root guard false, lock free, fast rc0 cached 01:53:10; active GUI 31092 untouched; temp only; no sealed/loopmod/main/room image/W03/W18/accept/gates changes; no active deploy/restart.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-185"
       ]
     }
   ]

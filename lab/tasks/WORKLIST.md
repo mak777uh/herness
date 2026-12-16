@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T22:54:15Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T22:59:27Z`.
 
 ## Сводка
-- всего задач: 137
-- open: 0; active: 0; blocked: 54; done: 83
+- всего задач: 138
+- open: 0; active: 0; blocked: 54; done: 84
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -133,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-186` — PASS · 2026-12-16T22:59:27Z — T-185 follow-up: CI 8721e18/162eca2 + rough-10 on current runtime (M1 overall)
 - `T-185` — PARTIAL · 2026-12-16T22:54:15Z — M1 host next after T-183: enqueue / pre-ask overhead — один безопасный кандидат
 - `T-183` — PARTIAL · 2026-12-16T22:43:03Z — M1 host: next candidate after fast-stamp — accept-run pre/post / enqueue
 - `T-184` — PASS · 2026-12-16T22:41:01Z — Active-window visual smoke: использование owner-approved restart/in-app screenshot (T-181 unblocked path)
@@ -152,7 +153,6 @@
 - `T-169` — PASS · 2026-12-16T20:52:02Z — Root readiness after T-168: rebuild/deep; investigate a00f903 CI C-0147
 - `T-168` — PASS · 2026-12-16T20:37:06Z — UI first slice after T-166: typography + keyboard/focus accessibility (no active deploy)
 - `T-167` — PARTIAL · 2026-12-16T20:31:30Z — OPT-021 follow-up: long-task repeated reads after T-164 prompt mitigation
-- `T-166` — PASS · 2026-12-16T20:00:32Z — UI deploy preflight 928b011: full tests, temp screenshots, candidate build; no active deploy
 
 ## Stuck-guard
 
