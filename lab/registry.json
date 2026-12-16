@@ -2041,7 +2041,7 @@
    "prereg": "lab/prereg/BUG-022-MISSING-FILE-RUBRIC-R1.json",
    "status": "running",
    "updated": "2026-12-17",
-   "note": "T-188; 3 repeats r-missing-file rubric accepted; tests 15/15; coverage/BUG-022 update; no sealed/active."
+   "note": "T-188; rubric accepted 3/3; tests 15/15; sensitivity added; BUG-022 closed via rubric; coverage M2 PASS, M1 unchanged; no sealed/active."
   }
  ]
 }
