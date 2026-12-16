@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T16:11:54Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T16:14:53Z`.
 
 ## Сводка
-- всего задач: 100
-- open: 7; active: 1; blocked: 51; done: 41
+- всего задач: 101
+- open: 7; active: 1; blocked: 51; done: 42
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -127,6 +127,7 @@
 
 ## Закрытые (последние)
 
+- `T-148` — PASS · 2026-12-16T16:14:53Z — D-92/M7/M32: подробное сообщение GAS/GOS/GUS — кто мы/кто они, несостыковки, потенциал, repo-координация; citizen cell vs GAS/GOS/GUS
 - `T-147` — PASS · 2026-12-16T16:11:54Z — D-92/T-145 correction: текущая ячейка = один гражданин; Domus/household не базовый тип; Union/Charter — будущий слой; обновить README/LAW/API/CITIZEN/GAS proposal и GOAL
 - `T-145` — PASS · 2026-12-16T16:03:47Z — D-92: README/архитектурный контур — гражданин-ячейка, правовые части, API provider, GAS/GOS/GUS; текущая цель vs глобальная; docs/LAW-AND-CELLS.md
 - `T-235` — PASS · 2026-12-16T15:41:51Z — D-92/M28: recovery core — остаток после T-105..108,117..123: owner break-glass, watchdog, минимальный rescue-агент, R1–R10 E2E; без self-mod
@@ -146,7 +147,6 @@
 - `T-125` — PASS · 2026-12-16T13:21:49Z — D-92/agent teams: автодиспетчер доски — round-robin назначение open-задач herness-dev/room-ui (не более 1 активной), dispatch.json+правило+расписание
 - `T-124` — PASS · 2026-12-16T13:10:10Z — D-92/task-43 slice 1: cell forge spec/owner-approval registry — strict capability manifest (read-only tools), propose/approve/revoke, audit; без исполнения
 - `T-123` — PASS · 2026-12-16T13:00:18Z — D-83/task-59: owner-auth-gated disable-extension — выключить UI-модуль из enabled-списка, LKG+аудит, манифест не удалять
-- `T-122` — PASS · 2026-12-16T12:53:00Z — D-83/task-59: owner-auth-gated restore-image — откат acc.img на acc.img.lkg с backup, аудитом и снятием readiness-штампа
 
 ## Stuck-guard
 
