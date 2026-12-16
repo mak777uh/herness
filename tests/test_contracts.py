@@ -1019,6 +1019,16 @@ def _():
     assert proc.returncode == 0, (proc.stdout or "") + (proc.stderr or "")
 
 
+@case("T-138: crypto/key hierarchy — AEAD/HKDF/Argon2id/PQ hybrid/key broker/negative tests", False)
+def _():
+    import subprocess
+
+    proc = subprocess.run(
+        [sys.executable, str(Path(__file__).with_name("crypto_cases.py"))],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
+    assert proc.returncode == 0, (proc.stdout or "") + (proc.stderr or "")
+
+
 @case("T-131: lead_cycle — fail делает цикл красным, warn не валит, отчёт содержит итог", False)
 def _():
     red = summarize([

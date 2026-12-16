@@ -1,29 +1,24 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T17:27:42Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T17:48:50Z`.
 
 ## Сводка
 - всего задач: 110
-- open: 3; active: 0; blocked: 55; done: 52
+- open: 1; active: 1; blocked: 55; done: 53
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-138` — D-92: криптография и ключевая иерархия herness — at-rest AEAD, key broker, per-project DEK, делегирование subkey, PQ hybrid, замеры; без «невозможно сломать»
-  - goal: D-92 crypto/threat model / scientific design
-  - acceptance: 1) docs/CRYPTO-DESIGN.md: модель угроз (диск/бэкап, память, запущенный агент, удалённый провайдер, физический доступ, квант, кража ключа, потеря ключа, cross-project) и явные границы защиты; 2) примитивы без самописной криптографии: AEAD AES-256-GCM/XChaCha20-Poly1305, HKDF, Argon2id; PQ hybrid KEM X25519+ML-KEM-768 и подписи Ed25519+ML-DSA (учесть, что GAS сейчас Ed25519 и Shor его ломает); 3) иерархия: owner root → key broker/TCP → main/project DEK → subagent scoped grant; ключ не в prompt/логах; отдельная изолированная key-room (сеть/LLM/общий FS отключены), TPM/HSM/VBS/SEV как варианты; 4) cross-main делегирование через key wrapping после owner-approval, аудит/ротация/отзыв, не сырые ключи; 5) замеры throughput/latency (AES-GCM vs XChaCha, wrap/unwrap, startup), test vectors, негативные тесты; 6) ADR с рекомендацией, что делать первым (at-rest per-project + key broker) и что не делать (свои шифры/гарантии «невозможно»); 7) без реализации на активных данных/ключах, без root/GUI/деплоя, без новых агентов; учитывать, что шифрование at-rest не защищает plaintext в удалённом inference.
+- нет готовых open-задач.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-138` · impact 4 · L · tie -27 — D-92: криптография и ключевая иерархия herness — at-rest AEAD, key broker, per-project DEK, делегирование subkey, PQ hybrid, замеры; без «невозможно сломать»
-  - acceptance: 1) docs/CRYPTO-DESIGN.md: модель угроз (диск/бэкап, память, запущенный агент, удалённый провайдер, физический доступ, квант, кража ключа, потеря ключа, cross-project) и явные границы защиты; 2) примитивы без самописной криптографии: AEAD AES-256-GCM/XChaCha20-Poly1305, HKDF, Argon2id; PQ hybrid KEM X25519+ML-KEM-768 и подписи Ed25519+ML-DSA (учесть, что GAS сейчас Ed25519 и Shor его ломает); 3) иерархия: owner root → key broker/TCP → main/project DEK → subagent scoped grant; ключ не в prompt/логах; отдельная изолированная key-room (сеть/LLM/общий FS отключены), TPM/HSM/VBS/SEV как варианты; 4) cross-main делегирование через key wrapping после owner-approval, аудит/ротация/отзыв, не сырые ключи; 5) замеры throughput/latency (AES-GCM vs XChaCha, wrap/unwrap, startup), test vectors, негативные тесты; 6) ADR с рекомендацией, что делать первым (at-rest per-project + key broker) и что не делать (свои шифры/гарантии «невозможно»); 7) без реализации на активных данных/ключах, без root/GUI/деплоя, без новых агентов; учитывать, что шифрование at-rest не защищает plaintext в удалённом inference.
-- `T-140` · impact 4 · L · tie -28 — D-92/M7/M32: GAS/GOS verified bridge P1 — read-only owner-signed capability → manifest/health/cell-forge artifact/deed; не доверять открытому /auth
-  - acceptance: отдельный сайдкар herness-gas-bridge: Ed25519 owner/node keys; owner-подписанная capability (action/resource/limits/TTL/nonce) как trust anchor, не /auth; manifest/health/node_pub; read-only cell forge; artifact+deed подпись/verify; негативные тесты (bad sig/level/replay/expiry/cross-project/output tamper); не использовать открытый /deed как proof и /run; не доверять /auth; no root/UI/state, no network except local; P1 спека/тест-векторы; учесть GAS-GOS-PROPOSAL.md и private security notification; blocked_by T-137; no deploy
+- —
 
 ## Активные
 
-- —
+- `T-140` — D-92/M7/M32: GAS/GOS verified bridge P1 — read-only owner-signed capability → manifest/health/cell-forge artifact/deed; не доверять открытому /auth · owner: room-ui · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -140,6 +135,7 @@
 
 ## Закрытые (последние)
 
+- `T-138` — PASS · 2026-12-16T17:48:50Z — D-92: криптография и ключевая иерархия herness — at-rest AEAD, key broker, per-project DEK, делегирование subkey, PQ hybrid, замеры; без «невозможно сломать»
 - `T-155` — PARTIAL · 2026-12-16T17:27:42Z — D-92: независимое полное QA herness — все элементы, 5 больших read-only задач, негативные сценарии; дефекты/быстрые фиксы/отчёт
 - `T-158` — PASS · 2026-12-16T17:07:56Z — D-92/QA BUG-021: accept-run preflight FAIL — $criteriaPath до определения → --criteria expected one argument
 - `T-156` — PASS · 2026-12-16T17:07:55Z — D-92/QA BUG-019: TOOL после преамбулы не исполнялся + ложный PASS; parser fix+тесты
@@ -159,7 +155,6 @@
 - `T-136` — PASS · 2026-12-16T15:06:54Z — D-92/T-131 fix: lead-cycle UI freshness по mtime исходников, а не по времени коммита; убрать false positive T-135
 - `T-135` — PASS · 2026-12-16T15:04:44Z — D-92/UI: компактные закрываемые вкладки проектов + профессиональная иерархия левой панели (сабагенты/задачи)
 - `T-134` — PASS · 2026-12-16T14:48:15Z — D-92/task-75: UI self-spawn queue — показать pending/approved заявки из data/self-spawn/requests, обновить state после owner-CLI approve; tests/screenshot; без прямого approve
-- `T-133` — PASS · 2026-12-16T14:47:52Z — D-92/task-75: self-spawn runtime/host hook — маркер главного → pending-заявка T-130 через request_from_markers; владелец одобряет CLI; без прямого state
 
 ## Stuck-guard
 

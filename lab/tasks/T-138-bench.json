@@ -1,0 +1,177 @@
+{
+  "schema": "herness.crypto-bench.v1",
+  "task": "T-138",
+  "env": {
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "python": "3.14.4",
+    "machine": "x86_64",
+    "cpu_count": 16,
+    "cryptography": "46.0.5",
+    "openssl": "OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)",
+    "argon2_available": true,
+    "pq_kem": true,
+    "pq_sig": true,
+    "note": "one host/WSL, no pinning; PQ via OpenSSL CLI includes process/tempfile; not production"
+  },
+  "aead": {
+    "64": {
+      "bytes": 64,
+      "aes_256_gcm_encrypt": {
+        "n": 3000,
+        "median_ms": 0.0035,
+        "p95_ms": 0.0104,
+        "min_ms": 0.0028
+      },
+      "aes_256_gcm_decrypt": {
+        "n": 3000,
+        "median_ms": 0.0043,
+        "p95_ms": 0.0166,
+        "min_ms": 0.0024
+      },
+      "aes_256_gcm_encrypt_mb_s": 18.29,
+      "xchacha20_poly1305_encrypt": {
+        "n": 3000,
+        "median_ms": 0.0038,
+        "p95_ms": 0.009,
+        "min_ms": 0.0036
+      },
+      "xchacha20_poly1305_decrypt": {
+        "n": 3000,
+        "median_ms": 0.0034,
+        "p95_ms": 0.0113,
+        "min_ms": 0.0031
+      },
+      "xchacha20_poly1305_encrypt_mb_s": 16.84
+    },
+    "4096": {
+      "bytes": 4096,
+      "aes_256_gcm_encrypt": {
+        "n": 1500,
+        "median_ms": 0.0041,
+        "p95_ms": 0.0124,
+        "min_ms": 0.0039
+      },
+      "aes_256_gcm_decrypt": {
+        "n": 1500,
+        "median_ms": 0.0036,
+        "p95_ms": 0.0115,
+        "min_ms": 0.0035
+      },
+      "aes_256_gcm_encrypt_mb_s": 999.02,
+      "xchacha20_poly1305_encrypt": {
+        "n": 1500,
+        "median_ms": 0.0149,
+        "p95_ms": 0.0541,
+        "min_ms": 0.0136
+      },
+      "xchacha20_poly1305_decrypt": {
+        "n": 1500,
+        "median_ms": 0.0151,
+        "p95_ms": 0.0499,
+        "min_ms": 0.0134
+      },
+      "xchacha20_poly1305_encrypt_mb_s": 274.9
+    },
+    "1048576": {
+      "bytes": 1048576,
+      "aes_256_gcm_encrypt": {
+        "n": 60,
+        "median_ms": 0.4776,
+        "p95_ms": 0.886,
+        "min_ms": 0.2988
+      },
+      "aes_256_gcm_decrypt": {
+        "n": 60,
+        "median_ms": 0.6112,
+        "p95_ms": 0.7736,
+        "min_ms": 0.3864
+      },
+      "aes_256_gcm_encrypt_mb_s": 2195.51,
+      "xchacha20_poly1305_encrypt": {
+        "n": 60,
+        "median_ms": 3.8394,
+        "p95_ms": 4.839,
+        "min_ms": 2.8002
+      },
+      "xchacha20_poly1305_decrypt": {
+        "n": 60,
+        "median_ms": 2.9179,
+        "p95_ms": 3.8297,
+        "min_ms": 2.734
+      },
+      "xchacha20_poly1305_encrypt_mb_s": 273.11
+    }
+  },
+  "wrap_unwrap": {
+    "wrap_x25519_hkdf_aesgcm": {
+      "n": 300,
+      "median_ms": 0.1851,
+      "p95_ms": 0.2496,
+      "min_ms": 0.137
+    },
+    "unwrap_x25519_hkdf_aesgcm": {
+      "n": 100,
+      "median_ms": 0.233,
+      "p95_ms": 0.4423,
+      "min_ms": 0.1638
+    },
+    "note": "unwrap sample включает wrap внутри пары; вычитать wrap отдельно нельзя — отчет честный по паре"
+  },
+  "hkdf": {
+    "hkdf_sha256_32": {
+      "n": 1000,
+      "median_ms": 0.0092,
+      "p95_ms": 0.0236,
+      "min_ms": 0.0059
+    }
+  },
+  "argon2id_64mib_t2_p1": {
+    "n": 3,
+    "median_ms": 261.5467,
+    "p95_ms": 291.8154,
+    "min_ms": 220.6811
+  },
+  "startup": {
+    "python_baseline": {
+      "n": 5,
+      "median_ms": 36.3259,
+      "p95_ms": 38.3281,
+      "min_ms": 30.7003
+    },
+    "python_import_cryptography": {
+      "n": 5,
+      "median_ms": 28.729,
+      "p95_ms": 36.642,
+      "min_ms": 23.7945
+    },
+    "python_import_crypto_primitives": {
+      "n": 5,
+      "median_ms": 186.0772,
+      "p95_ms": 244.4744,
+      "min_ms": 176.8863
+    }
+  },
+  "keybroker_issue_use_pair": {
+    "n": 100,
+    "median_ms": 0.7345,
+    "p95_ms": 1.5227,
+    "min_ms": 0.4556
+  },
+  "keybroker_note": "issue+use pair включает Ed25519 approval verify, X25519 wrap/unwrap/HKDF/AES; in-memory/temp, не CPU-сертификация",
+  "pq_hybrid_kem_x25519_mlkem768_encap_decap": {
+    "n": 5,
+    "median_ms": 35.5758,
+    "p95_ms": 37.187,
+    "min_ms": 31.0844
+  },
+  "pq_hybrid_kem_note": "OpenSSL 3.5 CLI subprocess + temp PEM/ct/ss; включает process/tempfile overhead, не throughput библиотеки",
+  "pq_hybrid_sign_verify_ed25519_mldsa65": {
+    "n": 5,
+    "median_ms": 33.8655,
+    "p95_ms": 36.9214,
+    "min_ms": 30.6697
+  },
+  "pq_hybrid_sign_note": "OpenSSL CLI subprocess + temp files; включает overhead, не throughput библиотеки",
+  "elapsed_s": 3.39,
+  "boundary": "microbenchmark on one host/WSL; no pinning/frequency lock; p95 nearest-rank; not certification/FIPS/HSM; PQ CLI timings include process startup; no keys included"
+}
