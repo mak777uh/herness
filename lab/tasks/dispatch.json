@@ -1,10 +1,21 @@
 {
-  "generated_at": "2026-12-16T13:40:05Z",
+  "generated_at": "2026-12-16T13:46:52Z",
   "agents": [
     "herness-dev",
     "room-ui"
   ],
   "max_per_agent": 1,
-  "assignments": [],
-  "remaining_open": 1
+  "assignments": [
+    {
+      "agent": "herness-dev",
+      "task_id": "T-129",
+      "title": "D-92/T-126 follow-up: CI allowlist — легализовать синтетический generic_secret в tests/cell_forge_cases.py, вернуть gates/негативы в зелёный",
+      "goal": "D-92 CI green / T-126 closure",
+      "acceptance": "CI gates: allowlist 0 проблем (tests/cell_forge_cases.py generic_secret имеет строку манифеста с причиной); test_allowlist_audit и gates зелёные; новые тесты не ослаблять; без root rebuild/деплоя; зафиксировать evidence и limitations",
+      "owner": "herness-dev",
+      "status": "claimed",
+      "prompt": "Ты — herness-dev. Автодиспетчер назначил тебе задачу T-129 (owner=herness-dev, status=claimed).\n\nЗаголовок: D-92/T-126 follow-up: CI allowlist — легализовать синтетический generic_secret в tests/cell_forge_cases.py, вернуть gates/негативы в зелёный\nЦель: D-92 CI green / T-126 closure\nAcceptance: CI gates: allowlist 0 проблем (tests/cell_forge_cases.py generic_secret имеет строку манифеста с причиной); test_allowlist_audit и gates зелёные; новые тесты не ослаблять; без root rebuild/деплоя; зафиксировать evidence и limitations\n\nОграничения: работай в общем workspace; не создавай новых постоянных агентов/ячеек; не трогай активный root/GUI/историю/интейк владельца; S13/owner-gated — только владельцу; write/shell вне owner-gate не включать; ключи не печатать; массовых /ask нет.\nНе переоткрывай/не дублируй задачу; если блокер — не закрывай её, сообщи причину и evidence.\nПо завершении: python bin/task_protocol.py finish lab/tasks/board.json T-129 --owner herness-dev --result lab/tasks/T-129-result.json; затем worklist --write. Evidence/limitations обязательны."
+    }
+  ],
+  "remaining_open": 0
 }

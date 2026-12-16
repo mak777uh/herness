@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T13:40:05Z",
+  "updated_at": "2026-12-16T13:46:52Z",
   "tasks": [
     {
       "id": "T-101",
@@ -2790,18 +2790,49 @@
       "kind": "build",
       "goal": "D-85 UI observability / owner audit visibility",
       "acceptance": "в панели «Модули» показываются последние N записей audit (at/action/module_id/version/cell/prompt_chars), invalid/отсутствующий файл не ломает UI, prompt/секреты не показываются, кнопки/owner-gate не ломаются; unit/UI тесты; скриншот; без релиза/деплоя активного GUI; отчёт с evidence",
-      "status": "claimed",
+      "status": "done",
       "owner": "room-ui",
       "impact": 4,
       "cost": "M",
       "tie": -27,
       "created_at": "2026-12-16T13:23:19Z",
       "claimed_at": "2026-12-16T13:23:19Z",
-      "finished_at": null,
+      "finished_at": "2026-12-16T13:43:11Z",
       "prereg": null,
-      "verdict": null,
-      "evidence": [],
-      "limitations": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "herness-ui-rs: lib tests 112/112 (T-127 audit_reader_keeps_last_n_and_hides_prompt_secrets + existing)",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "cargo test --release --no-run; copied target lib test binary executed: 112 passed; 0 failed",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-ui-rs/src/ui_modules.rs",
+          "sha256": "583a9bb77b6f14a62a58655b63716f648bffd7e2b8059f490a8d784eb5c99209"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-ui-rs/src/app.rs",
+          "sha256": "e74ad61c023aa51715da2262a2db119e59aa4c3a9f21418bc5df9740b1317892"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-127-20261216/modules-audit-1280x900.png",
+          "sha256": "9212923144d533f51b2cd507f589510ceebd7343a7218a339344cfbc5245638b"
+        },
+        {
+          "kind": "command",
+          "ref": "temp-home screenshot: HERNESS_UI_HOME=<temp>/home-audit, --root=<temp>/root-empty, HERNESS_UI_OPEN_PANEL=modules, --screenshot; active GUI PID 15420 not touched/deployed",
+          "rc": 0
+        }
+      ],
+      "limitations": "T-127 только UI-наблюдаемость: панель «Модули» показывает последние 20 валидных записей data/ui-modules/ui-module-actions.jsonl (новые первыми) с at/action/module_id/version/cell/prompt_chars; запись не ведётся и не меняется. allowlist-парсер игнорирует prompt/secret/любые неизвестные поля; известные secretish-паттерны в разрешённых строковых полях маскируются (эвристика, не полноценный DLP). Битые/невалидные строки и не-UTF8/отсутствующий файл дают пустой/частичный список без падения. В скриншоте 1280x900 при 4 записях видны 2 верхние (остальные доступны прокруткой панели); активный GUI не деплоился и не перезапускался, /ask не выполнялся. UI-клик/прокрутка не автоматизированы; unit-тест покрывает парсер/лимит/отсутствующий/битый файл; owner-gate кнопки не изменены (видны в панели).",
       "reason": null,
       "question": null,
       "controls": null,
@@ -2814,13 +2845,13 @@
       "kind": "build",
       "goal": "D-92 UI projects / owner IA",
       "acceptance": "UI herness: (1) главные ячейки — проекты; сверху вкладки только role=main, сабагенты не в верхних вкладках; можно создать несколько главных; (2) у сабагента parent=главный; отдельная панель/меню сабагентов выбранного главного (статус/текущая задача/открыть/создать/архивировать), старые subagent мигрируют к main без потери; (3) BoardTask получает main_id/project (default main, backward-compatible); задачи в сайдбаре фильтруются по выбранному главному, новые — текущему; (4) авто-разбор берёт pending только текущего проекта и ячейки только этого главного+его сабагентов, без cross-project; счётчики/группы; (5) тесты (state/board/UI), скриншот двух главных + раздельные сабагенты/задачи, без релиза/деплоя активного GUI; (6) self-spawn сабагента агентом — если нет runtime-инструмента, честно зафиксировать ограничение и follow-up, не заявлять; (7) старые данные не терять",
-      "status": "open",
-      "owner": null,
+      "status": "claimed",
+      "owner": "room-ui",
       "impact": 5,
       "cost": "L",
       "tie": -30,
       "created_at": "2026-12-16T13:31:05Z",
-      "claimed_at": null,
+      "claimed_at": "2026-12-16T13:44:34Z",
       "finished_at": null,
       "prereg": null,
       "verdict": null,
@@ -2833,6 +2864,30 @@
       "blocked_by": [
         "T-127"
       ]
+    },
+    {
+      "id": "T-129",
+      "title": "D-92/T-126 follow-up: CI allowlist — легализовать синтетический generic_secret в tests/cell_forge_cases.py, вернуть gates/негативы в зелёный",
+      "kind": "fix",
+      "goal": "D-92 CI green / T-126 closure",
+      "acceptance": "CI gates: allowlist 0 проблем (tests/cell_forge_cases.py generic_secret имеет строку манифеста с причиной); test_allowlist_audit и gates зелёные; новые тесты не ослаблять; без root rebuild/деплоя; зафиксировать evidence и limitations",
+      "status": "claimed",
+      "owner": "herness-dev",
+      "impact": 4,
+      "cost": "S",
+      "tie": -30,
+      "created_at": "2026-12-16T13:46:52Z",
+      "claimed_at": "2026-12-16T13:46:52Z",
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
     }
   ]
 }

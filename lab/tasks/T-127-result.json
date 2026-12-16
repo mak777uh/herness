@@ -1,0 +1,12 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {"kind": "test", "ref": "herness-ui-rs: lib tests 112/112 (T-127 audit_reader_keeps_last_n_and_hides_prompt_secrets + existing)", "rc": 0},
+    {"kind": "command", "ref": "cargo test --release --no-run; copied target lib test binary executed: 112 passed; 0 failed", "rc": 0},
+    {"kind": "file", "ref": "C:/111/herness-ui-rs/src/ui_modules.rs", "sha256": "583a9bb77b6f14a62a58655b63716f648bffd7e2b8059f490a8d784eb5c99209"},
+    {"kind": "file", "ref": "C:/111/herness-ui-rs/src/app.rs", "sha256": "e74ad61c023aa51715da2262a2db119e59aa4c3a9f21418bc5df9740b1317892"},
+    {"kind": "file", "ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-127-20261216/modules-audit-1280x900.png", "sha256": "9212923144d533f51b2cd507f589510ceebd7343a7218a339344cfbc5245638b"},
+    {"kind": "command", "ref": "temp-home screenshot: HERNESS_UI_HOME=<temp>/home-audit, --root=<temp>/root-empty, HERNESS_UI_OPEN_PANEL=modules, --screenshot; active GUI PID 15420 not touched/deployed", "rc": 0}
+  ],
+  "limitations": "T-127 только UI-наблюдаемость: панель «Модули» показывает последние 20 валидных записей data/ui-modules/ui-module-actions.jsonl (новые первыми) с at/action/module_id/version/cell/prompt_chars; запись не ведётся и не меняется. allowlist-парсер игнорирует prompt/secret/любые неизвестные поля; известные secretish-паттерны в разрешённых строковых полях маскируются (эвристика, не полноценный DLP). Битые/невалидные строки и не-UTF8/отсутствующий файл дают пустой/частичный список без падения. В скриншоте 1280x900 при 4 записях видны 2 верхние (остальные доступны прокруткой панели); активный GUI не деплоился и не перезапускался, /ask не выполнялся. UI-клик/прокрутка не автоматизированы; unit-тест покрывает парсер/лимит/отсутствующий/битый файл; owner-gate кнопки не изменены (видны в панели)."
+}
