@@ -1,0 +1,26 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "e2e-headless.ps1 -Suite rough (10 задач, temp, lock)",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-lab/results/E2E-PERIODIC/20261216-034648/result.json",
+      "sha256": "841b1e4ec28fff33c42ce6d863cdc4540f39d0dd4f2763a80c77adcc02956835"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-lab/results/E2E-PERIODIC/20261216-034648/telemetry.jsonl",
+      "sha256": "230564206f23b2e5eaf33b8436cddfdd43658a8c3d7d5635a66ce986f940acd0"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-lab/results/E2E-PERIODIC/20261216-034648/user-message.json",
+      "sha256": "882f94b1044ab2a5dd334dc7713860c5d6d68bd60a0b13af58d8874fad6a63c6"
+    }
+  ],
+  "limitations": "T-114: полный rough-10 после фиксов — 9 PASS; #9 missing.txt остаётся известным blocked («ждёт человека», 6.9с, 2 вызова, без reset/UNKNOWN); это не полный PASS по G2-оптимальности и не заменяет G1/M-метрики. calls: 1 у 9 задач, 2 у #9; время PASS-задач 3.4–4.8с, #9 6.9с. Активный root/GUI/история не трогались; temp-стенд с lock; root image не менялся."
+}

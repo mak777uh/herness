@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T00:41:23Z",
+  "updated_at": "2026-12-16T00:48:43Z",
   "tasks": [
     {
       "id": "T-101",
@@ -2020,6 +2020,51 @@
       ],
       "limitations": "T-113: оптимизация только первого ask после проверки; эффект не доказан на n=3 из-за дисперсии провайдера. Штамп пишется только при успешном check; неуспех штамп не пишет; новые входы новее штампа снова включают preflight. Активный root image не менялся; root deep ok; локальный test_journal_usage 18/21 (3 Rust-подтеста через WSL/cargo), CI-гейты зелёные.",
       "reason": "Успешный build_room --check теперь пишет runs/accept/room-check.ok, и deep-check активного root создал штамп; accept-run может пропустить повторный WSL loop-mount первого ask. Но E2E M1 pre/post не показал устойчивого выигрыша (4.4/4.2/5.3 против 4.3/6.0/5.1; провайдер 1.58/1.79/2.62с доминирует); цель ≤4с не достигнута, PASS за скорость не заявляется.",
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-114",
+      "title": "D-71/G2: rough-10 после BUG-015/016 — 9 PASS + известный #9 blocked (6.9с, без reset/UNKNOWN)",
+      "kind": "review",
+      "goal": "D-71/G2 rough validation after fixes",
+      "acceptance": "полный rough-10 на temp-стенде с lock, без активного root; 9 PASS; #9 missing.txt — известный ожидаемый blocked, без reset/UNKNOWN; evidence result/stream; G2 optimality и M-метрики не заявляются",
+      "status": "done",
+      "owner": "lead",
+      "impact": 4,
+      "cost": "M",
+      "tie": -35,
+      "created_at": "2026-12-16T00:48:43Z",
+      "claimed_at": "2026-12-16T00:48:43Z",
+      "finished_at": "2026-12-16T00:48:43Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "command",
+          "ref": "e2e-headless.ps1 -Suite rough (10 задач, temp, lock)",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/results/E2E-PERIODIC/20261216-034648/result.json",
+          "sha256": "841b1e4ec28fff33c42ce6d863cdc4540f39d0dd4f2763a80c77adcc02956835"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/results/E2E-PERIODIC/20261216-034648/telemetry.jsonl",
+          "sha256": "230564206f23b2e5eaf33b8436cddfdd43658a8c3d7d5635a66ce986f940acd0"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/results/E2E-PERIODIC/20261216-034648/user-message.json",
+          "sha256": "882f94b1044ab2a5dd334dc7713860c5d6d68bd60a0b13af58d8874fad6a63c6"
+        }
+      ],
+      "limitations": "T-114: полный rough-10 после фиксов — 9 PASS; #9 missing.txt остаётся известным blocked («ждёт человека», 6.9с, 2 вызова, без reset/UNKNOWN); это не полный PASS по G2-оптимальности и не заменяет G1/M-метрики. calls: 1 у 9 задач, 2 у #9; время PASS-задач 3.4–4.8с, #9 6.9с. Активный root/GUI/история не трогались; temp-стенд с lock; root image не менялся.",
+      "reason": null,
       "question": null,
       "controls": null,
       "trace_id": null,
