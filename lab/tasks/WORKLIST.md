@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T05:01:17Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T12:37:07Z`.
 
 ## Сводка
-- всего задач: 72
-- open: 0; active: 0; blocked: 53; done: 19
+- всего задач: 73
+- open: 0; active: 0; blocked: 53; done: 20
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -131,6 +131,7 @@
 
 ## Закрытые (последние)
 
+- `T-120` — PASS · 2026-12-16T12:37:07Z — D-83/task-59: owner-auth-gated restore-ui-state — восстановление state.json из state.json.lkg с backup и аудитом
 - `T-119` — PASS · 2026-12-16T05:01:17Z — D-83/T-117 closure: WSL восстановился — RESCUE docs, root rebuild/deep, деплой UI safe-mode; owner-auth описан
 - `T-118` — PASS · 2026-12-16T01:23:36Z — D-83/task-59 slice: owner-auth primitive — PBKDF2-хеш пароля владельца в ui-home (setup/verify/status; no plaintext)
 - `T-117` — PARTIAL · 2026-12-16T01:15:51Z — D-83/task-59 slice: safe mode — rescue safe-mode --on/--off и UI-флаг: модули/авто-ask/continuous/авто-цель отключены

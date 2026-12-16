@@ -19,9 +19,9 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from core.rescue import (  # noqa: E402
-    DESTRUCTIVE_COMMANDS, OWNER_AUTH_COMMAND, READ_ONLY_COMMANDS, SAFE_MODE_COMMAND,
-    RescueError, rescue_destructive, rescue_export, rescue_last_error, rescue_list_lkg,
-    rescue_logs, rescue_safe_mode, rescue_status,
+    DESTRUCTIVE_COMMANDS, OWNER_AUTH_COMMAND, READ_ONLY_COMMANDS, RESTORE_UI_COMMAND,
+    SAFE_MODE_COMMAND, RescueError, rescue_destructive, rescue_export, rescue_last_error,
+    rescue_list_lkg, rescue_logs, rescue_safe_mode, rescue_status, restore_ui_state,
 )
 from core.owner_auth import (  # noqa: E402
     OwnerAuthError, owner_auth_status, setup_owner_auth, verify_owner_auth,
@@ -30,7 +30,7 @@ from core.owner_auth import (  # noqa: E402
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="herness rescue — read-only diagnostics (task-59 slice)")
-    parser.add_argument("command", choices=READ_ONLY_COMMANDS + (SAFE_MODE_COMMAND, OWNER_AUTH_COMMAND) + DESTRUCTIVE_COMMANDS)
+    parser.add_argument("command", choices=READ_ONLY_COMMANDS + (SAFE_MODE_COMMAND, OWNER_AUTH_COMMAND, RESTORE_UI_COMMAND) + DESTRUCTIVE_COMMANDS)
     parser.add_argument("--root", default=str(ROOT), help="корень herness (read-only)")
     parser.add_argument("--ui-home", help="дом UI (например %LOCALAPPDATA%\\herness-ui) для проверки state/LKG")
     parser.add_argument("--tail", type=int, default=40)
@@ -84,6 +84,22 @@ def main(argv: list[str] | None = None) -> int:
                 print(json.dumps(status, ensure_ascii=False, indent=2))
                 return 0
             raise RescueError("owner-auth: нужен --setup, --verify или --status")
+        if args.command == RESTORE_UI_COMMAND:
+            if not args.ui_home:
+                raise RescueError("restore-ui-state требует --ui-home <дом UI>")
+            passphrase = os.environ.get(args.passphrase_env)
+            if passphrase is None and sys.stdin.isatty():
+                passphrase = getpass.getpass("Пароль владельца: ")
+            if not passphrase:
+                raise RescueError(
+                    f"restore-ui-state: задайте env {args.passphrase_env} (пароль не принимается аргументом)"
+                )
+            result = restore_ui_state(args.ui_home, passphrase)
+            print(
+                "UI state восстановлен из state.json.lkg; "
+                f"backup: {result['backup'] or '(не было state.json)'}; аудит: {result['audit']}"
+            )
+            return 0
         if args.command == "status":
             data = rescue_status(args.root, ui_home=args.ui_home)
             if args.json:

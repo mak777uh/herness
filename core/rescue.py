@@ -9,16 +9,21 @@ rollback, watchdog и rescue-агент остаются задачей task-59.
 from __future__ import annotations
 
 import json
+import os
 import re
+import shutil
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from .owner_auth import verify_owner_auth
+
 RESCUE_SCHEMA = "herness.rescue.v1"
 READ_ONLY_COMMANDS = ("status", "logs", "last-error", "export-diagnostics", "list-lkg")
 SAFE_MODE_COMMAND = "safe-mode"
 OWNER_AUTH_COMMAND = "owner-auth"
+RESTORE_UI_COMMAND = "restore-ui-state"
 DESTRUCTIVE_COMMANDS = ("rollback", "disable-extension", "restore-lkg")
 LOG_FILES = (
     "runs/accept/accept-debug.log",
@@ -240,3 +245,53 @@ def rescue_safe_mode(
         return flag
     flag.unlink(missing_ok=True)
     return None
+
+
+def restore_ui_state(ui_home: str | Path | None, passphrase: str) -> dict:
+    """Owner-gated восстановление UI state из state.json.lkg.
+
+    Только UI state; root/intake/history/остальные файлы не меняются. Текущий
+    state сохраняется в state.json.pre-restore-*; аудит — ui-home/data/rescue-audit.jsonl.
+    Требует настроенный owner-auth и верный пароль; иначе state не меняется.
+    """
+    if not ui_home:
+        raise RescueError("restore-ui-state требует --ui-home <дом UI>")
+    base = Path(ui_home) / "data"
+    state = base / "state.json"
+    lkg = base / "state.json.lkg"
+    if not verify_owner_auth(ui_home, passphrase):
+        raise RescueError("restore-ui-state: owner-auth неверный или не настроен; state не изменён", exit_code=2)
+    if not lkg.is_file():
+        raise RescueError("restore-ui-state: нет state.json.lkg; state не изменён", exit_code=2)
+    try:
+        lkg_data = json.loads(lkg.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise RescueError(f"restore-ui-state: state.json.lkg не читается как JSON: {error}", exit_code=2) from error
+    if not isinstance(lkg_data, dict):
+        raise RescueError("restore-ui-state: state.json.lkg не JSON-объект; state не изменён", exit_code=2)
+
+    backup: Path | None = None
+    if state.is_file():
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        backup = base / f"state.json.pre-restore-{stamp}"
+        counter = 1
+        while backup.exists():
+            backup = base / f"state.json.pre-restore-{stamp}-{counter}"
+            counter += 1
+        shutil.copy2(state, backup)
+
+    tmp = base / "state.json.restore.tmp"
+    tmp.write_bytes(lkg.read_bytes())
+    os.replace(tmp, state)
+    audit = {
+        "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "action": "restore-ui-state",
+        "result": "ok",
+        "backup": backup.name if backup else None,
+        "source": "state.json.lkg",
+    }
+    audit_path = base / "rescue-audit.jsonl"
+    audit_path.parent.mkdir(parents=True, exist_ok=True)
+    with audit_path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(audit, ensure_ascii=False) + "\n")
+    return {"state": str(state), "backup": str(backup) if backup else None, "audit": str(audit_path)}

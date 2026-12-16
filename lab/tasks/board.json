@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T05:01:17Z",
+  "updated_at": "2026-12-16T12:37:07Z",
   "tasks": [
     {
       "id": "T-101",
@@ -2364,6 +2364,66 @@
         }
       ],
       "limitations": "T-119 закрывает только отложенные из-за WSL шаги T-117: RESCUE docs (safe-mode/owner-auth), rebuild/deep/fast root и деплой UI safe-mode (active PID 15420). T-117 в истории остаётся PARTIAL; T-118 owner-auth — primitive без destructive-интеграции. Полный task-59, rollback/restore, watchdog и self-mod MVP не закрыты; UI-релизы не публиковались.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-120",
+      "title": "D-83/task-59: owner-auth-gated restore-ui-state — восстановление state.json из state.json.lkg с backup и аудитом",
+      "kind": "build",
+      "goal": "D-92 recovery / owner-auth integration",
+      "acceptance": "rescue restore-ui-state --ui-home ... требует owner-auth (verify); при неверном/не настроенном пароле state не меняется; при верном — state.json.lkg копируется в state.json, текущий state сохраняется в state.json.pre-restore-*; аудит rescue-audit.jsonl без секретов; root/intake/history не меняются; тесты; docs; image restore/rollback не заявляются",
+      "status": "done",
+      "owner": "lead",
+      "impact": 4,
+      "cost": "M",
+      "tie": -32,
+      "created_at": "2026-12-16T12:35:47Z",
+      "claimed_at": "2026-12-16T12:35:48Z",
+      "finished_at": "2026-12-16T12:37:07Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "command",
+          "ref": "python tests/test_contracts.py (50/50)",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "bin/rescue.py restore-ui-state CLI smoke (owner-auth verify, backup, audit)",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/core/rescue.py",
+          "sha256": "ea3ceeb484bf460e16533f65c098f62c38ef38e13061bf88ed0776998877a904"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/core/owner_auth.py",
+          "sha256": "96344b1cbfba6e590da5ec6e2c2bc108e5e7a122adecc7258786b897555b5b57"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/bin/rescue.py",
+          "sha256": "ecbf8d20bee5ba81edce580bd8abdfd94feaa92e688db39af21d9e1e87a0c69e"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/docs/RESCUE.md",
+          "sha256": "c7ab8ddb83e3372dca56d8423b9693a7923a65b26dc6e0c471cd4a7cf581c9a3"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness/tests/test_contracts.py",
+          "sha256": "8bbae9b942d8e285449ff4426e6423561720787c8e60e57de8c41d5095be53e8"
+        }
+      ],
+      "limitations": "T-120: только restore UI state из state.json.lkg; owner-auth обязателен и проверяется до любых изменений; текущий state сохраняется в state.json.pre-restore-*, аудит в rescue-audit.jsonl. Образ/конфигурация/история/intake не восстанавливаются; rollback/restore-lkg образа и safe-mode --off остаются owner-gated/не подключены. UI во время restore должен быть закрыт; это не аппаратная авторизация.",
       "reason": null,
       "question": null,
       "controls": null,

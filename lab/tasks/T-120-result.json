@@ -1,0 +1,41 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "python tests/test_contracts.py (50/50)",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "bin/rescue.py restore-ui-state CLI smoke (owner-auth verify, backup, audit)",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/core/rescue.py",
+      "sha256": "ea3ceeb484bf460e16533f65c098f62c38ef38e13061bf88ed0776998877a904"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/core/owner_auth.py",
+      "sha256": "96344b1cbfba6e590da5ec6e2c2bc108e5e7a122adecc7258786b897555b5b57"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/bin/rescue.py",
+      "sha256": "ecbf8d20bee5ba81edce580bd8abdfd94feaa92e688db39af21d9e1e87a0c69e"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/docs/RESCUE.md",
+      "sha256": "c7ab8ddb83e3372dca56d8423b9693a7923a65b26dc6e0c471cd4a7cf581c9a3"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/tests/test_contracts.py",
+      "sha256": "8bbae9b942d8e285449ff4426e6423561720787c8e60e57de8c41d5095be53e8"
+    }
+  ],
+  "limitations": "T-120: только restore UI state из state.json.lkg; owner-auth обязателен и проверяется до любых изменений; текущий state сохраняется в state.json.pre-restore-*, аудит в rescue-audit.jsonl. Образ/конфигурация/история/intake не восстанавливаются; rollback/restore-lkg образа и safe-mode --off остаются owner-gated/не подключены. UI во время restore должен быть закрыт; это не аппаратная авторизация."
+}

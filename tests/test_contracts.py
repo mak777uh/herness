@@ -22,7 +22,7 @@ from core.task_protocol import (  # noqa: E402
 from core.task_loop import LoopError, LoopPaths, run_loop  # noqa: E402
 from core.rescue import (  # noqa: E402
     RescueError, rescue_destructive, rescue_export, rescue_last_error,
-    rescue_list_lkg, rescue_logs, rescue_safe_mode, rescue_status,
+    rescue_list_lkg, rescue_logs, rescue_safe_mode, rescue_status, restore_ui_state,
 )
 from core.owner_auth import (  # noqa: E402
     OwnerAuthError, owner_auth_status, owner_auth_path, setup_owner_auth, verify_owner_auth,
@@ -689,6 +689,40 @@ def _():
         setup_owner_auth(ui_home, "another long password", force=True)
         assert verify_owner_auth(ui_home, password) is False
         assert verify_owner_auth(ui_home, "another long password") is True
+
+
+@case("T-120: owner-auth-gated restore-ui-state — backup, аудит, без пароля/при неверном пароле state не меняется", False)
+def _():
+    with tempfile.TemporaryDirectory() as td:
+        ui_home = Path(td) / "ui-home"
+        data = ui_home / "data"
+        data.mkdir(parents=True)
+        state = data / "state.json"
+        lkg = data / "state.json.lkg"
+        state.write_text('{"cells":[{"id":"new"}]}\n', encoding="utf-8")
+        lkg.write_text('{"cells":[{"id":"old"}]}\n', encoding="utf-8")
+        try:
+            restore_ui_state(ui_home, "not configured")
+            raise AssertionError("без owner-auth restore должен отказывать")
+        except RescueError:
+            pass
+        assert state.read_text(encoding="utf-8").startswith('{"cells":[{"id":"new"}]')
+        password = "correct horse battery staple"
+        setup_owner_auth(ui_home, password)
+        try:
+            restore_ui_state(ui_home, "wrong password")
+            raise AssertionError("неверный пароль должен отказывать")
+        except RescueError:
+            pass
+        assert state.read_text(encoding="utf-8").startswith('{"cells":[{"id":"new"}]')
+        result = restore_ui_state(ui_home, password)
+        assert state.read_text(encoding="utf-8").startswith('{"cells":[{"id":"old"}]')
+        backup = Path(result["backup"])
+        assert backup.is_file()
+        assert backup.read_text(encoding="utf-8").startswith('{"cells":[{"id":"new"}]')
+        audit = (data / "rescue-audit.jsonl").read_text(encoding="utf-8")
+        assert '"action": "restore-ui-state"' in audit
+        assert password not in audit
 
 
 @case("T-108: rescue видит LKG-образ acc.img.lkg; статус не читает содержимое", False)
