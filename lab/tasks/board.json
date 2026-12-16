@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T23:34:41Z",
+  "updated_at": "2026-12-16T23:39:46Z",
   "tasks": [
     {
       "id": "T-101",
@@ -8780,25 +8780,93 @@
       "kind": "review",
       "goal": "T-184 PASS active screenshot (real active-state via owner-approved restart; normal GUI PID 31092; d9d486e); T-181 PARTIAL blocked superseded. Sync UI-REVIEW.md / STATE.md and related UI notes with the current verified state (d9d486e, active screenshot path, 100% coverage; P2/P3 limits: no full WCAG/screen-reader, historical UNKNOWN rows P3); check open UI defects/ISSUES for stale entries; no code unless verified trivial fix; no deploy/restart/active data; evidence.",
       "acceptance": "UI-REVIEW/STATE updated accurately; active screenshot referenced; open UI issues checked; no false PASS; evidence/limits; no active changes.",
-      "status": "claimed",
+      "status": "done",
       "owner": "room-ui",
       "impact": 3,
       "cost": "S",
       "tie": 15,
       "created_at": "2026-12-16T23:32:12Z",
       "claimed_at": "2026-12-16T23:32:13Z",
-      "finished_at": null,
+      "finished_at": "2026-12-16T23:39:46Z",
       "prereg": null,
-      "verdict": null,
-      "evidence": [],
-      "limitations": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-191-evidence/docs-sync-manifest.json",
+          "sha256": "6ffa1f4f60d9fcaf79f3740367c136c937de78c1b4a0895ea26dae97fcec5145"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-191-evidence/doc-sync-checks.json",
+          "sha256": "bf37a716526bc3192432592b7560874122feee64b1e98620641cc7b6c9f7878d"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/UI-REVIEW.md",
+          "sha256": "3d58750a81c4f788d764f54f394866b62ec9d66e79bf5059d2d23fdab7a253b6"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/STATE.md",
+          "sha256": "e1eb7238e9ae6eb9e926c16c6d113902c5f37a390f9eb3db492e0f558c46b14d"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/ISSUES.md",
+          "sha256": "0e08021bbe9e7e1a865e5fbc2eff2ab821daed76f72221eeda945aba8923fa5b"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/UI-TYPOGRAPHY-R1.md",
+          "sha256": "75bb7e38f9072ee8caf6f09027eb14933c26949305a8c96b3e8e2addc55d56b5"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/UI-ZONING.md",
+          "sha256": "47c4285971435b2c6ae13bfb8c688448c1894a2dcae3e6302c47f6286480c2d0"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-184-20261217/active-window.png",
+          "sha256": "1afeac375078492f8125217b66b83fafebacacf91085494464f6b5e87a2a213c"
+        },
+        {
+          "kind": "command",
+          "ref": "UI README/STATE sync validated: 15/15 doc-sync checks true; active GUI PID 31092 Responding=true title 'herness — комната'; active exe sha256 bb431d27…; active history sha 989c7265…/state sha 713e4fec… unchanged; UI HEAD d9d486e; no code/deploy/restart/active changes",
+          "rc": 0
+        }
+      ],
+      "limitations": "T-191 PASS — docs sync only; код не менялся, deploy/restart/active data не выполнялись. Обновлены lab/UI-REVIEW.md (§T-191, 17.12 ~02:45), lab/STATE.md (UI SNAPSHOT сверху), lab/ISSUES.md (stale UI statuses + T-191 audit section), lab/UI-TYPOGRAPHY-R1.md и lab/UI-ZONING.md (T-191 sync notes). Зафиксировано: UI HEAD/deployed d9d486e, active exe bb431d27... (28911420), active GUI PID 31092 (start 01:38:23, Responding=true, title «herness — комната»), active screenshot T-184 active-window.png (372515 b, sha256 1afeac37..., 100% scale), active 100% only; 115/130/150 — temp candidate (T-170/T-176/T-177). Limits explicitly: нет полного WCAG/screen-reader/VoiceOver/Narrator; T-176 focus-trap synthetic egui (keyboard-only, один контрол overlay, pointer фона не блокируется; Esc/F1/Ctrl+K проверены синтетически); active ask-card отсутствует; active focus-trap overlay screenshot не снят; CUA app approval unavailable (T-181 PARTIAL blocked; T-184 owner-approved restart + in-app screenshot); historical UNKNOWN rows в Проекте 3 — P3 old data project-3-affe.jsonl 2026-12-16 19:37:30, не регресс. ISSUES stale audit: BUG-008 и OPT-002 были OPEN/IN_PROGRESS, исправлены D-75/D-77 (UI-AUDIT/VISUAL 15.12) → обновлены на FIXED-VERIFY; BUG-009/OPT-010 остаются IN_PROGRESS (task-6/14/15 остаются), но отметка «визуальный контроль не формализован» устарела (UI-REVIEW/UI-AUDIT формализованы). T-168..T-184 новых открытых UI-дефектов нет; T-170 P2 focus-trap закрыт T-176, T-181 blocked снят T-184; limits не выдан за PASS. ISSUES.md параллельно обновлялся herness-dev — наши правки только UI-строки BUG-008/OPT-002/BUG-009/OPT-010 и T-191 section; non-UI entries не трогались. Active data/history/state/intake, root/keys не менялись; active screenshot path/hash и 15/15 checks — evidence. Full WCAG/screen-reader по-прежнему не заявляется.",
       "reason": null,
       "question": null,
       "controls": null,
       "trace_id": null,
       "blocked_by": [
         "T-184"
-      ]
+      ],
+      "plan": {
+        "items": [
+          {
+            "content": "Изучить T-191 acceptance и найти UI-REVIEW/STATE/UI-заметки/ISSUES",
+            "status": "completed"
+          },
+          {
+            "content": "Синхронизировать UI-состояние с T-184/T-181: screenshot, 100%, P2/P3 limits",
+            "status": "completed"
+          },
+          {
+            "content": "Проверить открытые UI-дефекты/ISSUES на устаревшие; evidence/limits",
+            "status": "completed"
+          },
+          {
+            "content": "Result/board/worklist, коммит",
+            "status": "completed"
+          }
+        ],
+        "revision": 1,
+        "updated_at": "2026-12-16T23:39:46+00:00"
+      }
     }
   ]
 }

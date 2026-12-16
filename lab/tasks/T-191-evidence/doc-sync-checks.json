@@ -1,0 +1,17 @@
+{
+  "UI-REVIEW T-191": true,
+  "UI-REVIEW d9d486e": true,
+  "UI-REVIEW active screenshot": true,
+  "UI-REVIEW 100% scale": true,
+  "UI-REVIEW P2/P3": true,
+  "UI-REVIEW no full WCAG/screen-reader": true,
+  "STATE UI snapshot": true,
+  "STATE active screenshot/PID": true,
+  "STATE P2/P3": true,
+  "ISSUES T-191 section": true,
+  "ISSUES BUG-008 stale fixed": true,
+  "ISSUES OPT-002 stale fixed": true,
+  "ISSUES BUG-009/OPT-010 remain in progress": true,
+  "UI-TYPOGRAPHY T-191 note": true,
+  "UI-ZONING T-191 note": true
+}

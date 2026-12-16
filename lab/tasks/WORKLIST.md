@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T23:34:41Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T23:39:46Z`.
 
 ## Сводка
 - всего задач: 143
-- open: 0; active: 1; blocked: 54; done: 88
+- open: 0; active: 0; blocked: 54; done: 89
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -18,7 +18,7 @@
 
 ## Активные
 
-- `T-191` — UI docs sync after T-184: UI-REVIEW/STATE/открытые UI-дефекты (без deploy) · owner: room-ui · status: claimed
+- —
 
 ## Заблокированные и вопросы
 
@@ -133,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-191` — PASS · 2026-12-16T23:39:46Z — UI docs sync after T-184: UI-REVIEW/STATE/открытые UI-дефекты (без deploy)
 - `T-190` — PASS · 2026-12-16T23:34:41Z — T-189 follow-up: CI a3dfd57/c2e1f54 + rough-10 current for M1 overall
 - `T-189` — PASS · 2026-12-16T23:22:26Z — M1 host round 3 после T-185: остаточные enqueue/pre-ask/accept-run — безопасный кандидат
 - `T-188` — PASS · 2026-12-16T23:10:58Z — BUG-022 rubric: honest blocked/clarify for r-missing-file (prereg + negative controls)
@@ -152,7 +153,6 @@
 - `T-173` — PASS · 2026-12-16T21:22:00Z — UI deploy-preflight after T-170: candidate build/tests/hashes on 6d1b6a1 (no deploy)
 - `T-174` — PASS · 2026-12-16T21:18:37Z — Root readiness after T-170/T-172: rebuild/deep; verify addcae7 CI and pending intake
 - `T-172` — PARTIAL · 2026-12-16T21:11:53Z — OPT-021 path B Phase 0: host-side task decomposition/scope guard prototype
-- `T-170` — PASS · 2026-12-16T21:11:01Z — UI a11y follow-up after T-168: 115/150, accessible names/contrast/focus order checks
 
 ## Stuck-guard
 
