@@ -56,7 +56,7 @@ acceptance/evidence). P0/P1-срез; без active root/UI/state/history/keys.
 
 ## UI (P0)
 
-- `herness-ui-rs/src/plan.rs`: `PlanItem`, `BoardPlan`, строгая проверка
+- В herness-ui-rs (src/plan.rs): `PlanItem`, `BoardPlan`, строгая проверка
   (3–7/≤1 in_progress), tolerant-проекция для старых/частичных данных,
   прогресс `completed/total`, текущий пункт, `all_done`.
 - `ChatRow.todos` и `LiveRun.todos`: старые строки без поля читаются как пустой
