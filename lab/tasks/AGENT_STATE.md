@@ -1,14 +1,15 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-16T13:21:49Z`; задач: 78; open: 0; active: 0; blocked: 53; done: 25; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-16T13:23:19Z`; задач: 80; open: 0; active: 2; blocked: 53; done: 25; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - готовых open-задач нет; см. вопросы и blocked.
 
 ## Активные
 
-- —
+- `T-126` — D-92/task-43 slice 2: sandbox-исполнение одобренной read-only ячейки — capabilities enforcement, timeout/budget, audit; без UI/сети/записи (owner: herness-dev)
+- `T-127` — D-85/task-66: UI-панель «Модули» — журнал последних действий (ui-module-actions.jsonl), read-only, без prompt/секретов; тесты/скриншот (owner: room-ui)
 
 ## Вопросы, требующие ответа
 

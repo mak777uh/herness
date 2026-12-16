@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T13:21:49Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T13:23:19Z`.
 
 ## Сводка
-- всего задач: 78
-- open: 0; active: 0; blocked: 53; done: 25
+- всего задач: 80
+- open: 0; active: 2; blocked: 53; done: 25
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -18,7 +18,8 @@
 
 ## Активные
 
-- —
+- `T-126` — D-92/task-43 slice 2: sandbox-исполнение одобренной read-only ячейки — capabilities enforcement, timeout/budget, audit; без UI/сети/записи · owner: herness-dev · status: claimed
+- `T-127` — D-85/task-66: UI-панель «Модули» — журнал последних действий (ui-module-actions.jsonl), read-only, без prompt/секретов; тесты/скриншот · owner: room-ui · status: claimed
 
 ## Заблокированные и вопросы
 

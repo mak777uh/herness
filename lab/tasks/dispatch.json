@@ -1,0 +1,31 @@
+{
+  "generated_at": "2026-12-16T13:23:19Z",
+  "agents": [
+    "herness-dev",
+    "room-ui"
+  ],
+  "max_per_agent": 1,
+  "assignments": [
+    {
+      "agent": "herness-dev",
+      "task_id": "T-126",
+      "title": "D-92/task-43 slice 2: sandbox-исполнение одобренной read-only ячейки — capabilities enforcement, timeout/budget, audit; без UI/сети/записи",
+      "goal": "D-92 cell forge execution",
+      "acceptance": "cell_forge.py run --id ... --input ... для approved-ячейки: запуск в изолированном temp-каталоге, только read/list/search по входным данным, write/shell/network запрещены и проверяются, timeout и max_calls, audit; тесты на запреты/таймаут/бюджет; docs; откат/очистка; не заявлять UI-интеграцию и полный task-43",
+      "owner": "herness-dev",
+      "status": "claimed",
+      "prompt": "Ты — herness-dev. Автодиспетчер назначил тебе задачу T-126 (owner=herness-dev, status=claimed).\n\nЗаголовок: D-92/task-43 slice 2: sandbox-исполнение одобренной read-only ячейки — capabilities enforcement, timeout/budget, audit; без UI/сети/записи\nЦель: D-92 cell forge execution\nAcceptance: cell_forge.py run --id ... --input ... для approved-ячейки: запуск в изолированном temp-каталоге, только read/list/search по входным данным, write/shell/network запрещены и проверяются, timeout и max_calls, audit; тесты на запреты/таймаут/бюджет; docs; откат/очистка; не заявлять UI-интеграцию и полный task-43\n\nОграничения: работай в общем workspace; не создавай новых постоянных агентов/ячеек; не трогай активный root/GUI/историю/интейк владельца; S13/owner-gated — только владельцу; write/shell вне owner-gate не включать; ключи не печатать; массовых /ask нет.\nНе переоткрывай/не дублируй задачу; если блокер — не закрывай её, сообщи причину и evidence.\nПо завершении: python bin/task_protocol.py finish lab/tasks/board.json T-126 --owner herness-dev --result lab/tasks/T-126-result.json; затем worklist --write. Evidence/limitations обязательны."
+    },
+    {
+      "agent": "room-ui",
+      "task_id": "T-127",
+      "title": "D-85/task-66: UI-панель «Модули» — журнал последних действий (ui-module-actions.jsonl), read-only, без prompt/секретов; тесты/скриншот",
+      "goal": "D-85 UI observability / owner audit visibility",
+      "acceptance": "в панели «Модули» показываются последние N записей audit (at/action/module_id/version/cell/prompt_chars), invalid/отсутствующий файл не ломает UI, prompt/секреты не показываются, кнопки/owner-gate не ломаются; unit/UI тесты; скриншот; без релиза/деплоя активного GUI; отчёт с evidence",
+      "owner": "room-ui",
+      "status": "claimed",
+      "prompt": "Ты — room-ui. Автодиспетчер назначил тебе задачу T-127 (owner=room-ui, status=claimed).\n\nЗаголовок: D-85/task-66: UI-панель «Модули» — журнал последних действий (ui-module-actions.jsonl), read-only, без prompt/секретов; тесты/скриншот\nЦель: D-85 UI observability / owner audit visibility\nAcceptance: в панели «Модули» показываются последние N записей audit (at/action/module_id/version/cell/prompt_chars), invalid/отсутствующий файл не ломает UI, prompt/секреты не показываются, кнопки/owner-gate не ломаются; unit/UI тесты; скриншот; без релиза/деплоя активного GUI; отчёт с evidence\n\nОграничения: работай в общем workspace; не создавай новых постоянных агентов/ячеек; не трогай активный root/GUI/историю/интейк владельца; S13/owner-gated — только владельцу; write/shell вне owner-gate не включать; ключи не печатать; массовых /ask нет.\nНе переоткрывай/не дублируй задачу; если блокер — не закрывай её, сообщи причину и evidence.\nПо завершении: python bin/task_protocol.py finish lab/tasks/board.json T-127 --owner room-ui --result lab/tasks/T-127-result.json; затем worklist --write. Evidence/limitations обязательны."
+    }
+  ],
+  "remaining_open": 0
+}
