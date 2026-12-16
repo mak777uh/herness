@@ -32,6 +32,7 @@ from core.owner_auth import (  # noqa: E402
 from core.cell_forge import (  # noqa: E402
     CellForgeError, approve_cell, list_cells, propose_cell, revoke_cell, validate_cell_spec,
 )
+from core.lead_cycle import Check, render_markdown, summarize  # noqa: E402
 
 CASES: list[tuple[str, bool, callable]] = []
 
@@ -966,6 +967,22 @@ def _():
         [sys.executable, str(Path(__file__).with_name("self_spawn_cases.py"))],
         capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
     assert proc.returncode == 0, (proc.stdout or "") + (proc.stderr or "")
+
+
+@case("T-131: lead_cycle — fail делает цикл красным, warn не валит, отчёт содержит итог", False)
+def _():
+    red = summarize([
+        Check("root", True, "info", "ok"),
+        Check("lab", False, "fail", "сломан check_lab"),
+        Check("e2e", False, "warn", "старый E2E"),
+    ])
+    assert red["ok"] is False
+    assert [c["id"] for c in red["failures"]] == ["lab"]
+    assert [c["id"] for c in red["warnings"]] == ["e2e"]
+    green = summarize([Check("root", True, "info", "ok")])
+    assert green["ok"] is True
+    report = render_markdown(red, "2026-12-16T17:00:00+03:00", "C:/root", "C:/lab")
+    assert "FAIL" in report and "сломан check_lab" in report
 
 
 def main() -> int:

@@ -1,0 +1,211 @@
+"""D-92/T-131: lead-cycle — общая проверка готовности herness в каждом цикле.
+
+    python bin/lead_cycle.py --root C:\\111\\herness --lab C:\\111\\herness-lab
+    python bin/lead_cycle.py --root ... --lab ... --deep --json
+
+Проверяет: root fast (при провале — deep и обновление штампа), check_lab,
+check_plan, доску, процесс активного GUI, свежесть deployed UI, последний E2E.
+Пишет lab/ops/LEAD-CYCLE.md/.json; exit 1 при fail. Ничего не меняет, кроме
+отчёта и readiness-штампа; новых агентов/LLM не запускает.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT_DEFAULT = Path(__file__).resolve().parents[1]
+LAB_DEFAULT = ROOT_DEFAULT.parent / "herness-lab"
+CLI_DEFAULT = Path(r"C:\Users\Admin\herness-ui\herness-cli.exe")
+UI_REPO_DEFAULT = ROOT_DEFAULT.parent / "herness-ui-rs"
+UI_EXE_DEFAULT = Path(r"C:\Users\Admin\herness-ui\herness-ui.exe")
+if os.name == "nt" and Path(r"C:\111\herness-ui-rs").is_dir():
+    UI_REPO_DEFAULT = Path(r"C:\111\herness-ui-rs")
+
+if str(ROOT_DEFAULT) not in sys.path:
+    sys.path.insert(0, str(ROOT_DEFAULT))
+
+from core.lead_cycle import Check, render_markdown, summarize  # noqa: E402
+from core.task_protocol import TaskBoard, TaskProtocolError  # noqa: E402
+
+
+def _run(args: list[str], cwd: Path | None = None, timeout: int = 120) -> tuple[int, str]:
+    try:
+        proc = subprocess.run(
+            args, cwd=str(cwd) if cwd else None, capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=timeout,
+        )
+        text = (proc.stdout or "") + ("\n" + proc.stderr if proc.stderr else "")
+        return proc.returncode, text.strip()[-1200:]
+    except (OSError, subprocess.SubprocessError) as error:
+        return 127, str(error)
+
+
+def _last_line(text: str) -> str:
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    return lines[-1] if lines else ""
+
+
+def _git_count(root: Path) -> int | None:
+    rc, out = _run(["git", "-C", str(root), "status", "--porcelain"], timeout=20)
+    if rc != 0:
+        return None
+    return len([line for line in out.splitlines() if line.strip()])
+
+
+def _check_ui(args, checks: list[Check], root: Path) -> None:
+    # Активный GUI: только процесс, без вмешательства.
+    if os.name == "nt":
+        rc, out = _run(["tasklist", "/FI", "IMAGENAME eq herness-ui.exe", "/NH"], timeout=15)
+        found = rc == 0 and "herness-ui.exe" in out.lower()
+        checks.append(Check("ui-process", found, "warn" if not found else "info",
+                            "herness-ui.exe запущен" if found else "herness-ui.exe не найден"))
+    else:
+        checks.append(Check("ui-process", True, "info", "не Windows — процесс не проверялся"))
+
+    repo = Path(args.ui_repo)
+    exe = Path(args.ui_exe)
+    if not repo.is_dir():
+        checks.append(Check("ui-deploy", True, "info", f"UI repo не найден: {repo}"))
+        return
+    if not exe.is_file():
+        checks.append(Check("ui-deploy", False, "fail", f"deployed exe не найден: {exe}"))
+        return
+    rc, out = _run(["git", "-C", str(repo), "log", "-1", "--format=%ct"], timeout=20)
+    if rc != 0 or not out.strip().isdigit():
+        checks.append(Check("ui-deploy", True, "info", "не удалось определить UI HEAD"))
+        return
+    commit_ts = int(out.strip())
+    exe_ts = int(exe.stat().st_mtime)
+    stale = commit_ts > exe_ts + 2
+    checks.append(Check(
+        "ui-deploy", not stale, "fail" if stale else "info",
+        f"UI HEAD {datetime.fromtimestamp(commit_ts, timezone.utc).isoformat()} · "
+        f"exe {datetime.fromtimestamp(exe_ts, timezone.utc).isoformat()} · "
+        + ("STALE — нужен build/deploy" if stale else "deployed актуален"),
+    ))
+
+
+def _last_e2e(lab: Path) -> tuple[str | None, float | None]:
+    best: tuple[float, Path] | None = None
+    for path in (lab / "results" / "E2E-PERIODIC").glob("*/result.json"):
+        try:
+            mtime = path.stat().st_mtime
+        except OSError:
+            continue
+        if best is None or mtime > best[0]:
+            best = (mtime, path)
+    if best:
+        return best[1].parent.name, best[0]
+    return None, None
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="lead-cycle: общая проверка готовности herness")
+    parser.add_argument("--root", default=str(ROOT_DEFAULT))
+    parser.add_argument("--lab", default=str(LAB_DEFAULT))
+    parser.add_argument("--cli", default=str(CLI_DEFAULT))
+    parser.add_argument("--ui-repo", default=str(UI_REPO_DEFAULT))
+    parser.add_argument("--ui-exe", default=str(UI_EXE_DEFAULT))
+    parser.add_argument("--deep", action="store_true", help="запускать deep даже при успешном fast")
+    parser.add_argument("--json", action="store_true")
+    parser.add_argument("--no-write", action="store_true", help="не писать отчёт (для проверки)")
+    args = parser.parse_args(argv)
+    root = Path(args.root).resolve()
+    lab = Path(args.lab).resolve()
+    checks: list[Check] = []
+
+    cli = Path(args.cli)
+    if not cli.is_file():
+        found = shutil.which("herness-cli")
+        if found:
+            cli = Path(found)
+    if not cli.is_file():
+        checks.append(Check("root", False, "fail", f"herness-cli не найден: {args.cli}"))
+    else:
+        fast_rc, fast_out = _run([str(cli), "--root", str(root), "--check", "--fast"], cwd=root, timeout=90)
+        if fast_rc == 0:
+            checks.append(Check("root", True, "info", "fast ok · " + _last_line(fast_out)))
+            if args.deep:
+                deep_rc, deep_out = _run([str(cli), "--root", str(root), "--check", "--deep"], cwd=root, timeout=180)
+                checks.append(Check("root-deep", deep_rc == 0, "fail" if deep_rc != 0 else "info",
+                                    _last_line(deep_out)))
+        else:
+            deep_rc, deep_out = _run([str(cli), "--root", str(root), "--check", "--deep"], cwd=root, timeout=180)
+            if deep_rc == 0:
+                checks.append(Check("root", True, "info", "fast не нашёл штампа; deep вылечил и обновил штамп"))
+            else:
+                checks.append(Check("root", False, "fail", _last_line(deep_out) or f"fast rc={fast_rc}"))
+
+    for name, script in (("check_lab", "check_lab.py"), ("check_plan", "check_plan.py")):
+        path = lab / "checks" / script
+        if not path.is_file():
+            checks.append(Check(name, False, "fail", f"нет {path}"))
+            continue
+        rc, out = _run([sys.executable, str(path)], cwd=lab, timeout=180)
+        checks.append(Check(name, rc == 0, "fail" if rc != 0 else "info", _last_line(out)))
+
+    try:
+        board = TaskBoard.load(root / "lab" / "tasks" / "board.json")
+        board.validate()
+        counts = {
+            "total": len(board.tasks),
+            "done": sum(1 for t in board.tasks if t.status == "done"),
+            "active": sum(1 for t in board.tasks if t.status in ("claimed", "running", "review")),
+            "open": sum(1 for t in board.tasks if t.status == "open"),
+            "blocked": sum(1 for t in board.tasks if t.status == "blocked"),
+        }
+        checks.append(Check("board", True, "info", json.dumps(counts, ensure_ascii=False)))
+        if counts["active"] > 2:
+            checks.append(Check("board-active", False, "warn",
+                                f"активных задач больше двух: {counts['active']} (лимит 1/агент)"))
+    except (OSError, ValueError, TaskProtocolError) as error:
+        checks.append(Check("board", False, "fail", f"доска: {error}"))
+
+    _check_ui(args, checks, root)
+
+    e2e_stamp, e2e_ts = _last_e2e(lab)
+    if e2e_stamp:
+        age_h = (datetime.now(timezone.utc).timestamp() - e2e_ts) / 3600.0
+        checks.append(Check("e2e", age_h <= 2.0, "warn" if age_h > 2.0 else "info",
+                            f"последний {e2e_stamp}, {age_h:.1f} ч назад"))
+    else:
+        checks.append(Check("e2e", False, "warn", "нет записей E2E-PERIODIC"))
+
+    dirty = _git_count(root)
+    checks.append(Check("tree", True, "info", "git dirty: " + ("?" if dirty is None else str(dirty))))
+
+    generated_at = datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
+    result = summarize(checks)
+    result["generated_at"] = generated_at
+    result["root"] = str(root)
+    result["lab"] = str(lab)
+
+    if not args.no_write:
+        ops = lab / "ops"
+        ops.mkdir(parents=True, exist_ok=True)
+        (ops / "LEAD-CYCLE.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (ops / "LEAD-CYCLE.md").write_text(
+            render_markdown(result, generated_at, str(root), str(lab)), encoding="utf-8"
+        )
+
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        print(f"LEAD-CYCLE: {'OK' if result['ok'] else 'FAIL'} · проверок {result['total']} · "
+              f"fail {len(result['failures'])} · warn {len(result['warnings'])}")
+        for check in result["checks"]:
+            if not check["ok"]:
+                print(f"  [{check['severity']}] {check['id']}: {check['detail']}")
+        print(f"отчёт: {lab / 'ops' / 'LEAD-CYCLE.md'}")
+    return 0 if result["ok"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

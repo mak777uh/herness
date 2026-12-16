@@ -1019,6 +1019,6 @@ def render_agent_state(board: TaskBoard, questions: QuestionQueue, attempts: Att
               "python bin/task_protocol.py worklist lab/tasks/board.json --write",
               "python bin/task_loop.py lab/tasks/board.json --owner <agent> --lock <lock> --executor <command>",
               "python bin/task_dispatch.py lab/tasks/board.json --max-per-agent 1",
+              "python bin/lead_cycle.py --root C:/111/herness --lab C:/111/herness-lab",
               "```", ""]
     return "\n".join(lines)
-

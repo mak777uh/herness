@@ -1,0 +1,45 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "python tests/test_contracts.py (57/57)",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "bin/lead_cycle.py --root C:/111/herness --lab C:/111/herness-lab (OK, 8 checks)",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-lab/ops/LEAD-CYCLE.md",
+      "sha256": "d790e2d1109f05167ca640c6e4f8582393032524672bc6cbdd49dc5a125f1db7"
+    },
+    {
+      "kind": "log",
+      "ref": "schedule-809fb467-e698-4906-ba0f-d91e60ef1e21 prompt updated: dispatch + lead-cycle, every 15m"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/core/lead_cycle.py",
+      "sha256": "e98a2282b438c2c3ce52b641b05468cfa160506e14196969ab92c9fedce60e4c"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/bin/lead_cycle.py",
+      "sha256": "d6e0d3829c574486ecbd206df07ca60c899546e222ca16c0babdfc692b9076a8"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/tests/test_contracts.py",
+      "sha256": "7477c52361aaf6d9be47c4d9904f1d3bc3bee55c70d9a55bb145f824bcb8942f"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/core/task_protocol.py",
+      "sha256": "21959be3ef3695586474574bb55ffe3e3dd186dc967e548d971650babb8e6b5e"
+    }
+  ],
+  "limitations": "T-131: lead-cycle — read-only проверки готовности (root fast/deep, check_lab, check_plan, board, GUI process, deployed UI freshness, E2E age, git dirty); отчёт LEAD-CYCLE.md/.json; exit 1 при fail. Не запускает LLM/E2E/UI-тесты сам — их запускает lead по правилу/расписанию при необходимости; не заменяет CI/G1/G2/G3/релизный гейт. На активном root/GUI не меняет данные (deep может обновить штамп)."
+}
