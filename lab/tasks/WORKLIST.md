@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T19:30:39Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T19:42:59Z`.
 
 ## Сводка
-- всего задач: 114
-- open: 0; active: 0; blocked: 54; done: 60
+- всего задач: 116
+- open: 0; active: 1; blocked: 54; done: 61
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -18,7 +18,7 @@
 
 ## Активные
 
-- —
+- `T-163` — T-161 follow-up (room-ui): fix UI CI on Windows bin tests · owner: room-ui · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -133,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-164` — PARTIAL · 2026-12-16T19:42:59Z — T-162 follow-up (herness-dev): OPT-021 anti-stagnation false/fair stop
 - `T-162` — PARTIAL · 2026-12-16T19:30:39Z — T-157 follow-up (herness-dev): live provider anti-stagnation/limits rerun on temp
 - `T-161` — PASS · 2026-12-16T19:29:24Z — T-160 follow-up (room-ui): ask-user UI roundtrip + live refresh on temp
 - `T-160` — PASS · 2026-12-16T19:04:45Z — D-92: стандартный ask-user в herness — встроенный инструмент + неблокирующие карточки в чате; варианты/свой ответ; ответы позже (batch); owner-gated
@@ -152,7 +153,6 @@
 - `T-150` — PASS · 2026-12-16T16:26:28Z — D-92: coordination/ — папка обмена herness↔GAS/GOS/GUS, инструкция, lead-cycle авто-чтение inbox; первое приближение
 - `T-141` — PASS · 2026-12-16T16:17:14Z — D-92/M7/M32: herness.provider.v1 v0 — law-aware API provider для ячейки-гражданина (одна единица); manifest/health/cells/law/policy.evaluate/bridges.check; reuse nomos/lexspec; координация с GAS/GOS
 - `T-148` — PASS · 2026-12-16T16:14:53Z — D-92/M7/M32: подробное сообщение GAS/GOS/GUS — кто мы/кто они, несостыковки, потенциал, repo-координация; citizen cell vs GAS/GOS/GUS
-- `T-147` — PASS · 2026-12-16T16:11:54Z — D-92/T-145 correction: текущая ячейка = один гражданин; Domus/household не базовый тип; Union/Charter — будущий слой; обновить README/LAW/API/CITIZEN/GAS proposal и GOAL
 
 ## Stuck-guard
 

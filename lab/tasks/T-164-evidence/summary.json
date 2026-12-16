@@ -1,0 +1,142 @@
+{
+  "stamp": "20261216-223615",
+  "port": 8792,
+  "warm_port": 8797,
+  "runner": "e2e-headless.ps1 -Suite t162 -QuestionsPath lab/reports/T-162-20261216-tasks.json",
+  "lock": "ops/harness.lock (acquired by e2e-headless.ps1; free after finally)",
+  "prompt_change": "core-rs/src/main.rs system_for: stronger anti-reread rule (same file/range once; check history; do not start read at 1 after first page; repeat text -> stall). Main.rs not sealed; R16/R17 untouched.",
+  "tasks": [
+    {
+      "index": 1,
+      "task": "Прочитай только /mnt/README.md и /mnt/NOT-CLAIMED.md. Сделай 10 пунктов: 5 — что реально работает, 5 — что не работает или не заявлено. Для каждого пункта дай короткую цитату или путь к строке. Не читай другие файлы; если чего-то нет — скажи.",
+      "verdict": "FAIL",
+      "kind": "stalled",
+      "answer": "остановлен: застой: 3 результата подряд без новых данных",
+      "seconds": 103.0,
+      "http_seconds": 103.15,
+      "calls_telemetry": 22,
+      "telemetry": {
+        "run": "T-20261216T223829-4cfe8595",
+        "cell": "herness",
+        "wall_ms": 100852,
+        "total_ms": 101803,
+        "enqueue_to_worker_ms": 951,
+        "warm_boot_ms": 4980,
+        "warm_ask_ms": 95058,
+        "provider_ms": 85660,
+        "room_ms": 9398,
+        "first_feedback_ms": 149,
+        "output_tokens": 6688,
+        "reasoning_tokens": 5493,
+        "calls": 22,
+        "status": "FAIL",
+        "verdict": "FAIL",
+        "model": "deepseek-v4.1-flash",
+        "reasoning_effort": null,
+        "trace_id": "9f63165970e249d7a895e7b1118cea54",
+        "finished_at": "2026-12-16T22:40:11+03:00"
+      },
+      "tool_calls_raw": 23,
+      "tool_results_raw": 23,
+      "model_replies_raw": 23,
+      "distinct_result_texts": 17,
+      "duplicate_result_steps": [
+        {
+          "step": 12,
+          "same_as": 1
+        },
+        {
+          "step": 13,
+          "same_as": 5
+        },
+        {
+          "step": 15,
+          "same_as": 2
+        },
+        {
+          "step": 21,
+          "same_as": 5
+        },
+        {
+          "step": 22,
+          "same_as": 1
+        },
+        {
+          "step": 23,
+          "same_as": 7
+        }
+      ],
+      "run_blocked": "застой: 3 результата подряд без новых данных",
+      "run_end": "run/end остановлен: застой: 3 результата подряд без новых данных",
+      "stop_reason": "stall",
+      "stop_reason_note": "отдельного поля stop_reason в stream/result нет; выведено из run/blocked/run/end (raw сохранён)",
+      "journal_records": 117,
+      "journal_tail": 0,
+      "journal_problems": []
+    },
+    {
+      "index": 2,
+      "task": "Прочитай только /mnt/docs/UNION-LAYER.md и /mnt/docs/COMPATIBILITY-GAS.md. Дай 5 принципов Union/Charter и 5 условий/полей совместимости herness provider ↔ GAS/GOS. Для каждого — короткая цитата. Отдели реализованное от будущего.",
+      "verdict": "FAIL",
+      "kind": "error",
+      "answer": "остановлен: ответ модели обрезан (попыток 8)",
+      "seconds": 55.0,
+      "http_seconds": 55.16,
+      "calls_telemetry": 7,
+      "telemetry": {
+        "run": "T-20261216T224013-5c62b5ad",
+        "cell": "herness",
+        "wall_ms": 51964,
+        "total_ms": 54666,
+        "enqueue_to_worker_ms": 2702,
+        "warm_boot_ms": 4980,
+        "warm_ask_ms": 38965,
+        "provider_ms": 21080,
+        "room_ms": 17885,
+        "first_feedback_ms": 820,
+        "output_tokens": 1073,
+        "reasoning_tokens": 808,
+        "calls": 7,
+        "status": "FAIL",
+        "verdict": "FAIL",
+        "model": "deepseek-v4.1-flash",
+        "reasoning_effort": null,
+        "trace_id": "3b8071b8a1304fbf8476cd13f1bd3103",
+        "finished_at": "2026-12-16T22:41:08+03:00"
+      },
+      "tool_calls_raw": 7,
+      "tool_results_raw": 7,
+      "model_replies_raw": 7,
+      "distinct_result_texts": 6,
+      "duplicate_result_steps": [
+        {
+          "step": 7,
+          "same_as": 3
+        }
+      ],
+      "run_blocked": null,
+      "run_end": "run/end остановлен: ответ модели обрезан (попыток 8)",
+      "stop_reason": "truncated",
+      "stop_reason_note": "отдельного поля stop_reason в stream/result нет; выведено из run/blocked/run/end (raw сохранён)",
+      "journal_records": 39,
+      "journal_tail": 0,
+      "journal_problems": []
+    }
+  ],
+  "limits": {
+    "default_steps": 24,
+    "default_seconds": 300,
+    "observed_seconds": [
+      103.0,
+      55.0
+    ],
+    "observed_calls": [
+      22,
+      7
+    ],
+    "budget_exhausted": false,
+    "provider_error_exercised": false,
+    "truncated_exercised": true
+  },
+  "active_boundary": "только temp root C:/111/herness-lab/temp-e2e-20261216-223615 (удалён); active 8791/8790 не запускались/не трогались; lock ops/harness.lock освобождён; T-162 artifacts preserved"
+}

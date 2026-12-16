@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T19:30:39Z",
+  "updated_at": "2026-12-16T19:42:59Z",
   "tasks": [
     {
       "id": "T-101",
@@ -5685,6 +5685,129 @@
       "trace_id": null,
       "blocked_by": [
         "T-157"
+      ]
+    },
+    {
+      "id": "T-163",
+      "title": "T-161 follow-up (room-ui): fix UI CI on Windows bin tests",
+      "kind": "fix",
+      "goal": "UI CI run 49884774495 on 6907f5f failed: bin herness-ui tests app::t161_ask_form_tests::ask_form_handlers_select_custom_skip_multi_and_refresh_on_temp and ask_answer_all_handler_answers_selected_and_skips_empty_on_temp panicked at src/app.rs:7108/7170; lib 133/133 passed. Reproduce with cargo test --bin herness-ui, fix test/code for Windows CI without regressing T-161 behavior, run lib+bin tests and cargo check; commit UI; no active root/GUI/keys.",
+      "acceptance": "Windows CI green for T-161; T-161 ask_user behavior preserved; lib 133+ and bin tests pass locally; result/evidence/limitations; no active data touched.",
+      "status": "claimed",
+      "owner": "room-ui",
+      "impact": 4,
+      "cost": "S",
+      "tie": 25,
+      "created_at": "2026-12-16T19:35:03Z",
+      "claimed_at": "2026-12-16T19:35:03Z",
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-161"
+      ]
+    },
+    {
+      "id": "T-164",
+      "title": "T-162 follow-up (herness-dev): OPT-021 anti-stagnation false/fair stop",
+      "kind": "fix",
+      "goal": "T-162 PARTIAL live temp (8792/8797, lock): both tasks stopped by anti-stagnation after 3 repeated results (B1 7 distinct/11 results; B5 5 distinct/8); text steps advanced and limit 24/300s not reached; no stop_reason field; OPT-021 P1 OPEN. Diagnose whether these stops are correct for repeated reads or fixable; improve new-text/result distinction or task guidance if needed; verify 1-2 controlled temp runs; do not change sealed R16/R17 without proper successor; active 8791/GUI/keys/intake untouched; update OPT-021/result.",
+      "acceptance": "Diagnosis from raw/stream; either fix + controlled temp verification or explicit limitation/blocked; T-162 evidence preserved; OPT-021 updated; no sealed changes; evidence/limitations.",
+      "status": "done",
+      "owner": "herness-dev",
+      "impact": 4,
+      "cost": "M",
+      "tie": 20,
+      "created_at": "2026-12-16T19:35:03Z",
+      "claimed_at": "2026-12-16T19:35:03Z",
+      "finished_at": "2026-12-16T19:42:59Z",
+      "prereg": null,
+      "verdict": "PARTIAL",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "T-164 live rerun temp 8792/8797; prompt refined; 2 controlled /ask: task1 FAIL/stalled 103.0s calls=22 raw tool_calls=23 distinct=17/23; task2 FAIL/error truncated 55.0s calls=7 raw tool_calls=7 distinct=6/7; both with lock; no sealed change",
+          "rc": 1
+        },
+        {
+          "kind": "test",
+          "ref": "raw diagnosis T-162: stall correct (duplicate results 9=1,10=2,11=6 / 6=1,7=2,8=3); T-164 task1 dups 12=1,13=5,15=2,21=5,22=1,23=7 -> stall 21-23; task2 run/end 'остановлен: ответ модели обрезан (попыток 8)' -> honest stop_reason=truncated (H2 live observed)",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "limits: default 24 steps/300s; observed 103.0s/55.0s, calls 22/7, raw tool_calls 23/7; budget_exhausted=false; provider_error_exercised=false; truncated_exercised=true",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "prompt change only core-rs/src/main.rs::system_for (unsealed); R16/R17/loopmod untouched; W03 pins not changed; active 8791/8790/GUI/history/keys/intake untouched; lock free; temp root removed; T-162 evidence preserved",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "core-rs/src/main.rs",
+          "sha256": "a2a27348623563c3bfd9c6400968532aa7c6ef05ba233b68ba9f687dba455b0d"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-164-evidence/summary.json",
+          "sha256": "44525e9146df512ddb1669f7ca756d64e8bcad70a8a47f4a4d80877e46dc0cbe"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-164-evidence/result.json",
+          "sha256": "6c2f734fe369f03a67884996936cb50581823bb0db1e634cdedbba9b9b7e8e01"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-164-evidence/stream-1.jsonl",
+          "sha256": "eff75634b1b2786ea87fbae19b800b4bb6629b96678e09358c3fd866e19926d9"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-164-evidence/stream-2.jsonl",
+          "sha256": "e1bb28573c6fb92e3989e9b2e2c663758199b6693355bd5ced45273809399571"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-164-evidence/journal-1.bin",
+          "sha256": "831143c994346161abb74936c645cc3367c99649da272b88a124157d32b4b64e"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-164-evidence/journal-2.bin",
+          "sha256": "6aab6b3dfba20a847830486abbc30b2fb1e6d6cd8432840e7bcb29b83f6417ef"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-164-evidence/telemetry.jsonl",
+          "sha256": "31f132e7cb08edc8dde2acc3d26d299349631faa8f700c67acf964195cbf2da0"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-164-evidence/REPORT.md",
+          "sha256": "3bc3fbfba5d46cbc2fb21d33199fa65b015fc75f3759996db26bdb1dce634308"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/ISSUES.md",
+          "sha256": "f53c945cce3b296558920913e6d384e152bd068c795db34a4380d9f9c9448308"
+        }
+      ],
+      "limitations": "T-164 PARTIAL: raw T-162/stream diagnosis — stall корректен: 3 результата действительно повторяли уже виденные тексты, не ложный по словам; H1 new-text работает, H2 в T-164 live подтверждён (B5 stop_reason=truncated, run/end «остановлен: ответ модели обрезан (попыток 8)»). Prompt усилен только в незапечатанном core-rs/src/main.rs::system_for (один файл/диапазон один раз, проверка истории, не начинать с 1 после первой страницы); sealed R16/R17 и loopmod не менялись. Live проверка 2 задач temp 8792/8797: B1 всё ещё FAIL/stalled 103.0 с, calls 22/raw tool_calls 23, distinct 17/23, stall на шагах 21–23 (dups 21=5,22=1,23=7); B5 FAIL/error truncated 55.0 с, calls 7, distinct 6/7 — обе не завершены; лимит 24/300 не исчерпан; prompt-митигация reread-цикл не устранила. OPT-021 остаётся OPEN (обновлён в ISSUES): нужен sealed successor/дедуп read или дробление задач; T-162 evidence сохранён. Активные 8791/8790/GUI/история/ключи/intake не трогались; temp root удалён; lock свободен; T-163 не затрагивалась; живой GUI не проверялся; 2 задачи без ретраев.",
+      "reason": "Диагноз подтверждён (stall корректен), prompt-митигация не устранила reread-цикл: B1 stalled 22 calls/103с, B5 честный truncated (H2 live); OPT-021 OPEN, sealed не менялся.",
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-162"
       ]
     }
   ]
