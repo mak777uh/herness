@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T00:48:43Z",
+  "updated_at": "2026-12-16T00:55:00Z",
   "tasks": [
     {
       "id": "T-101",
@@ -2064,6 +2064,51 @@
         }
       ],
       "limitations": "T-114: полный rough-10 после фиксов — 9 PASS; #9 missing.txt остаётся известным blocked («ждёт человека», 6.9с, 2 вызова, без reset/UNKNOWN); это не полный PASS по G2-оптимальности и не заменяет G1/M-метрики. calls: 1 у 9 задач, 2 у #9; время PASS-задач 3.4–4.8с, #9 6.9с. Активный root/GUI/история не трогались; temp-стенд с lock; root image не менялся.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-115",
+      "title": "D-92/task-42 safety: LKG enabled-состояния UI-модулей — битый enabled.json откатывается на .lkg",
+      "kind": "build",
+      "goal": "D-92 / task-42 rollback/recovery for UI module owner state",
+      "acceptance": "save_enabled перед заменой сохраняет валидный enabled.json в enabled.json.lkg; load_enabled при битом/отсутствующем основном читает .lkg; валидный [] не подменяется; тесты; docs; owner-auth/код не заявлены",
+      "status": "done",
+      "owner": "lead",
+      "impact": 3,
+      "cost": "S",
+      "tie": -38,
+      "created_at": "2026-12-16T00:54:08Z",
+      "claimed_at": "2026-12-16T00:54:08Z",
+      "finished_at": "2026-12-16T00:55:00Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "command",
+          "ref": "pwsh test.ps1 (herness-ui-rs: 108 tests)",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "cargo build --release (herness-ui-rs)",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-ui-rs/src/ui_modules.rs",
+          "sha256": "b191c4c04aaa59c0ec05ce0913a1ffa9e248377f2a1ea5e96412184a0b45fc97"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-ui-rs/docs/UI-MODULES.md",
+          "sha256": "bf3502a7522aaf4a6bd74d45441d1ea0cdccf145f88874b96dd6276b22115c50"
+        }
+      ],
+      "limitations": "T-115: LKG только для списка enabled UI-модулей (ui-modules-enabled.json.lkg), не для кода/манифестов/состояния UI. Битый/отсутствующий основной файл читает LKG; валидный [] уважается. Файл доступен при доступе к data; crypto owner-auth нет. Полный task-42/76 не закрыт; модули остаются декларативными prompt-кнопками.",
       "reason": null,
       "question": null,
       "controls": null,

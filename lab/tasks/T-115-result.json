@@ -1,0 +1,26 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "pwsh test.ps1 (herness-ui-rs: 108 tests)",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "cargo build --release (herness-ui-rs)",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-ui-rs/src/ui_modules.rs",
+      "sha256": "b191c4c04aaa59c0ec05ce0913a1ffa9e248377f2a1ea5e96412184a0b45fc97"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-ui-rs/docs/UI-MODULES.md",
+      "sha256": "bf3502a7522aaf4a6bd74d45441d1ea0cdccf145f88874b96dd6276b22115c50"
+    }
+  ],
+  "limitations": "T-115: LKG только для списка enabled UI-модулей (ui-modules-enabled.json.lkg), не для кода/манифестов/состояния UI. Битый/отсутствующий основной файл читает LKG; валидный [] уважается. Файл доступен при доступе к data; crypto owner-auth нет. Полный task-42/76 не закрыт; модули остаются декларативными prompt-кнопками."
+}
