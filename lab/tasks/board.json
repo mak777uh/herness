@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T16:19:33Z",
+  "updated_at": "2026-12-16T16:26:28Z",
   "tasks": [
     {
       "id": "T-101",
@@ -4109,6 +4109,86 @@
       "limitations": null,
       "reason": null,
       "question": "Owner: делать только на релизной версии; сейчас демо скрыто; когда и в каком формате возвращать?",
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-150",
+      "title": "D-92: coordination/ — папка обмена herness↔GAS/GOS/GUS, инструкция, lead-cycle авто-чтение inbox; первое приближение",
+      "kind": "build",
+      "goal": "D-92 coordination exchange",
+      "acceptance": "coordination/README.md + TEMPLATE.md + inbox/outbox; bin/coordination_sync.py + core/coordination.py; lead_cycle check coordination; SHA-256 state, lab/ops/COORDINATION.md; only top-level .md/.json/.txt <=256KiB; no execution/auto-reply/auto-task/network; tests; message §7.1 + proposal; no active root/UI; no external send",
+      "status": "done",
+      "owner": "lead",
+      "impact": 5,
+      "cost": "M",
+      "tie": -30,
+      "created_at": "2026-12-16T16:25:43Z",
+      "claimed_at": "2026-12-16T16:25:43Z",
+      "finished_at": "2026-12-16T16:26:28Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "command",
+          "ref": "python tests/coordination_cases.py — 6/6 (empty/new+idempotent, changed, ignore README/dotfiles, invalid names/ext, size/utf8, no-write)",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "python tests/test_contracts.py — 61/61; bin/test_manifest.py --check — 151 Python + 4 Rust; allowlist_audit PASS",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "python bin/lead_cycle.py — OK, проверок 9, fail 0, warn 0; new check coordination: inbox 0 · new 0 · changed 0",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "coordination/README.md",
+          "sha256": "b27914d5a13a5af89db340222f41dfc019f2f3c28e234dccbac0e97b7850e730"
+        },
+        {
+          "kind": "file",
+          "ref": "coordination/TEMPLATE.md",
+          "sha256": "88d0e5625396b505307a2768b388df9840013feab17f6220f713225e5090c4de"
+        },
+        {
+          "kind": "file",
+          "ref": "core/coordination.py",
+          "sha256": "8a2a1085c5c3eb5f48342792df04df81583a1b2355dbaaea8b36c44ef8a1852e"
+        },
+        {
+          "kind": "file",
+          "ref": "bin/coordination_sync.py",
+          "sha256": "56f74eb85d49b47ee48cc1e31d98fe637612a5a54dd300502fe235efdd454f6a"
+        },
+        {
+          "kind": "file",
+          "ref": "bin/lead_cycle.py",
+          "sha256": "5f80ec8457d09deeb2dc439e58b49cca8463fe5b0419d4c3c6d389441c1680e2"
+        },
+        {
+          "kind": "file",
+          "ref": "tests/coordination_cases.py",
+          "sha256": "1830d59e01b1d43733478ba0c9e244bc819d08a09e13a4d6c1f78e85d4d2612a"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/GAS-GOS-MESSAGE.md",
+          "sha256": "cc5f6540d6f9825526ad6bf80750a93c4ddfb01be27ee4b2ee0cb8569a1a8be0"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/GAS-GOS-API-PROVIDER-PROPOSAL.md",
+          "sha256": "b7c4f3e88fb2a01965d26100e846c7f06a6b240ce97b789f54c1fd81e62d8535"
+        }
+      ],
+      "limitations": "T-150: first approximation; координационная папка и авто-чтение inbox (lead-cycle); никаких авто-ответов/авто-задач/исполнения; новых сообщений пока нет; внешние репозитории/PR не создавались; GAS/GOS adapter не подключён; T-142/T-144 active; T-146/T-149 future; активные root/UI/state/history/keys не менялись; сообщение не отправлено.",
+      "reason": null,
+      "question": null,
       "controls": null,
       "trace_id": null,
       "blocked_by": []

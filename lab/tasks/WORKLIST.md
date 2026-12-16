@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T16:19:33Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T16:26:28Z`.
 
 ## Сводка
-- всего задач: 102
-- open: 5; active: 2; blocked: 52; done: 43
+- всего задач: 103
+- open: 5; active: 2; blocked: 52; done: 44
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -130,6 +130,7 @@
 
 ## Закрытые (последние)
 
+- `T-150` — PASS · 2026-12-16T16:26:28Z — D-92: coordination/ — папка обмена herness↔GAS/GOS/GUS, инструкция, lead-cycle авто-чтение inbox; первое приближение
 - `T-141` — PASS · 2026-12-16T16:17:14Z — D-92/M7/M32: herness.provider.v1 v0 — law-aware API provider для ячейки-гражданина (одна единица); manifest/health/cells/law/policy.evaluate/bridges.check; reuse nomos/lexspec; координация с GAS/GOS
 - `T-148` — PASS · 2026-12-16T16:14:53Z — D-92/M7/M32: подробное сообщение GAS/GOS/GUS — кто мы/кто они, несостыковки, потенциал, repo-координация; citizen cell vs GAS/GOS/GUS
 - `T-147` — PASS · 2026-12-16T16:11:54Z — D-92/T-145 correction: текущая ячейка = один гражданин; Domus/household не базовый тип; Union/Charter — будущий слой; обновить README/LAW/API/CITIZEN/GAS proposal и GOAL
@@ -149,7 +150,6 @@
 - `T-127` — PASS · 2026-12-16T13:43:11Z — D-85/task-66: UI-панель «Модули» — журнал последних действий (ui-module-actions.jsonl), read-only, без prompt/секретов; тесты/скриншот
 - `T-126` — PASS · 2026-12-16T13:34:49Z — D-92/task-43 slice 2: sandbox-исполнение одобренной read-only ячейки — capabilities enforcement, timeout/budget, audit; без UI/сети/записи
 - `T-125` — PASS · 2026-12-16T13:21:49Z — D-92/agent teams: автодиспетчер доски — round-robin назначение open-задач herness-dev/room-ui (не более 1 активной), dispatch.json+правило+расписание
-- `T-124` — PASS · 2026-12-16T13:10:10Z — D-92/task-43 slice 1: cell forge spec/owner-approval registry — strict capability manifest (read-only tools), propose/approve/revoke, audit; без исполнения
 
 ## Stuck-guard
 

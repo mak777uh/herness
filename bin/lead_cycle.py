@@ -4,9 +4,10 @@
     python bin/lead_cycle.py --root <root> --lab <lab> --ui-repo <ui-repo> --deep --json
 
 Проверяет: root fast (при провале — deep и обновление штампа), check_lab,
-check_plan, доску, процесс активного GUI, свежесть deployed UI, последний E2E.
-Пишет lab/ops/LEAD-CYCLE.md/.json; exit 1 при fail. Ничего не меняет, кроме
-отчёта и readiness-штампа; новых агентов/LLM не запускает.
+check_plan, доску, процесс активного GUI, свежесть deployed UI, последний E2E,
+новые файлы coordination/inbox. Пишет lab/ops/LEAD-CYCLE.md/.json; exit 1 при fail.
+Ничего не меняет, кроме отчёта, readiness-штампа и состояния coordination;
+новых агентов/LLM не запускает.
 """
 
 from __future__ import annotations
@@ -31,6 +32,7 @@ if str(ROOT_DEFAULT) not in sys.path:
 
 from core.lead_cycle import Check, render_markdown, summarize  # noqa: E402
 from core.task_protocol import TaskBoard, TaskProtocolError  # noqa: E402
+from core.coordination import sync as coordination_sync  # noqa: E402
 
 
 def _run(args: list[str], cwd: Path | None = None, timeout: int = 120) -> tuple[int, str]:
@@ -121,6 +123,23 @@ def _last_e2e(lab: Path) -> tuple[str | None, float | None]:
     return None, None
 
 
+def _check_coordination(root: Path, lab: Path, checks: list[Check], write: bool) -> None:
+    """Новые файлы coordination/inbox — только регистрация; не исполнять и не отвечать."""
+    try:
+        result = coordination_sync(root=root, lab=lab, write=write)
+    except (OSError, ValueError) as error:
+        checks.append(Check("coordination", False, "warn", f"sync: {error}"))
+        return
+    detail = (
+        f"inbox {result['total']} · new {len(result['new'])} · "
+        f"changed {len(result['changed'])}"
+    )
+    if result["warnings"]:
+        checks.append(Check("coordination", True, "warn", detail + f" · warnings {len(result['warnings'])}"))
+    else:
+        checks.append(Check("coordination", True, "info", detail))
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="lead-cycle: общая проверка готовности herness")
     parser.add_argument("--root", default=str(ROOT_DEFAULT))
@@ -195,6 +214,8 @@ def main(argv: list[str] | None = None) -> int:
 
     dirty = _git_count(root)
     checks.append(Check("tree", True, "info", "git dirty: " + ("?" if dirty is None else str(dirty))))
+
+    _check_coordination(root, lab, checks, write=not args.no_write)
 
     generated_at = datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
     result = summarize(checks)
