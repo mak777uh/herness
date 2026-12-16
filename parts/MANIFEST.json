@@ -46,7 +46,9 @@
       "license": "MIT/Apache-2.0",
       "readiness": [
         "R1",
-        "R2:не перепроверено"
+        "R2: подтверждён T-144 с оговоркой (flaky relay-тест; targeted rerun PASS; release не выпущен)",
+      "R3: контракт T-144 (draft, без машинной проверки)",
+      "R4: план discovery T-144"
       ],
       "vendored": "parts/VecDHT",
       "git_history_in_repo": false

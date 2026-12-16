@@ -22,7 +22,7 @@ herness — исследовательский агентный харнесс: 
 | **nomos** | модули/атомы, стеки, цепочка территорий, precedence, competence, asof, signing | не моделирует, кто вправе принимать закон (NC-13) |
 | **norms_pipeline + bridge_contract** | право→софт: source→rules→исполнение→priority→translation→порты A/G; `A_peer ⊆ G_self`; отказ на liveness | не доказывает соответствие духу закона |
 | **flowguard-spec** | контрольная точка потока значений, Ed25519-бандлы; readiness T0/T2 | не production T4 |
-| **VecDHT** | будущий P2P-discovery/семантическое рандеву | v1 не выпущен; discovery — позже |
+| **VecDHT** | будущий P2P-discovery/семантическое рандеву | v1 не выпущен; R3-контракт/R4-план — T-144 (`docs/PARTS-VECDHT-R3-R4.md`); discovery — позже |
 
 **Гражданин — человек, а не AI-агент.** Один гражданин — одна ячейка (сейчас); семья/территория/цифровое сообщество — союзы, а не «уровни» одной ячейки. Агент — представитель; он не получает гражданских прав и не принимает законы. `cell_id` ≠ `node_id`: один GAS-узел может обслуживать несколько ячеек. Союз — [docs/UNION-LAYER.md](UNION-LAYER.md).
 
@@ -33,7 +33,7 @@ herness — исследовательский агентный харнесс: 
 - **norms_pipeline.py** (корень): 6 шагов право→софт: source (юрисдикция/статья/span/sha/версия) → rules (deontic) → классификация исполнения → priority → translation → порты A/G. Положительные обязанности/liveness не переводятся в allow/deny — отказ `NOT-TRANSLATABLE-LIVENESS`; непокрытое — `UNCOVERED-ATOM`.
 - **bridge_contract.py** (корень): мост требует `A_peer ⊆ G_self`; allow/deny; непокрытое — fail-closed; словарь отказов.
 - **flowguard-spec** (`parts/flowguard-spec`): поток значений/контрольная точка, Ed25519-бандлы; T0/T2, не T4.
-- **VecDHT** (`parts/VecDHT`): самый зрелый код из частей: v1.0.0 workspace, Rust-ядро + Python SDK; **release tag/binary/two-host ещё не выпущены**; полный `cargo test --workspace` дал один flaky (relay circuit), таргетный rerun PASS — T-144; подробности — `parts/VecDHT/README.md`/`docs/STATUS-v1.md`. Discovery-слой — после API-провайдера, не сейчас.
+- **VecDHT** (`parts/VecDHT`): v1.0.0 workspace, Rust-ядро + Python SDK; **release tag/binary/two-host/verifiable delivery ещё не выпущены**; R2 T-144 — с оговоркой (полный `cargo test --workspace` дал 1 flaky relay circuit, таргетный rerun PASS); R3-контракт (draft) и R4-план discovery — `docs/PARTS-VECDHT-R3-R4.md`; R3 не сертифицирован. Discovery-слой — после API-провайдера, не сейчас; подробности — `parts/VecDHT/README.md`/`parts/VecDHT/docs/STATUS-v1.md`.
 
 **Пока не R3–R5:** у частей нет законченных контрактов части (R3), мостов/проверки (R4) и независимых ячеек (R5); `nomos`/`lexspec`/`flowguard` — R1/R2. Поэтому «мост не нарушает законы» означает **формальную проверку объявленных атомов и fail-closed**, а не полную юридическую проверку.
 
@@ -74,7 +74,7 @@ law corpus (lexspec anchors)
 - **T-142** — law→bridge R3/R4 пилот для **одной citizen-ячейки** (не country/territory/domus; союзы — future T-146).
 - **T-146** — Union/Charter layer (future): объединение ячеек в общий закон; см. [UNION-LAYER.md](UNION-LAYER.md).
 - **T-143** — GAS/GOS compatibility kit (fixtures/black-box tests/COMPATIBILITY-GAS.md).
-- **T-144** — VecDHT: подтвердить R2, R3/R4 discovery, обновить статус.
+- **T-144** — VecDHT: R2 подтверждён с оговоркой (flaky relay); R3-контракт (draft) и R4-план discovery — `docs/PARTS-VECDHT-R3-R4.md`; выпуск v1 не заявлен.
 - **T-145** — README/контуры (эта страница и обзоры).
 - **T-235** — recovery core (PASS; host-level/temp).
 - **T-140** — GAS/GOS bridge P1; **T-138** — крипто/ключи; **T-139** — GUS/llm.asm.
