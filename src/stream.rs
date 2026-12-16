@@ -15,6 +15,7 @@
 //! Неизвестные типы/поля игнорируются; при отсутствии файла — старый fallback UI («выполняю…»).
 //! Секретов здесь нет; текст ответа может быть большим — ограничиваем длину.
 
+use crate::ask_user::{apply_answer, cards_from_value, AskCard};
 use crate::metrics::TokenUsage;
 use crate::plan::PlanItem;
 use serde::{Deserialize, Serialize};
@@ -151,6 +152,8 @@ pub struct LiveRun {
     pub actions: Vec<ActionEntry>,
     /// T-152: DSH todo projection; whole-list `todo_write` events, cleared on run_start.
     pub todos: Vec<PlanItem>,
+    /// T-160: неблокирующие карточки ask_user (копиться, ответы owner-only).
+    pub cards: Vec<AskCard>,
 }
 
 fn phase_from_str(s: &str) -> Phase {
@@ -333,6 +336,7 @@ pub fn apply_event(live: &mut LiveRun, value: &Value) {
             live.phase = Phase::Thinking;
             live.actions.clear();
             live.todos.clear();
+            live.cards.clear();
             live.tool = None;
             live.tool_args = None;
         }
@@ -411,6 +415,19 @@ pub fn apply_event(live: &mut LiveRun, value: &Value) {
                 .and_then(|v| serde_json::from_value::<Vec<PlanItem>>(v.clone()).ok())
                 .unwrap_or_default();
             live.todos = crate::plan::clean_items(&items);
+        }
+        "ask_user_card" | "ask/card" => {
+            let cards = cards_from_value(&Value::Array(vec![value.clone()]));
+            for card in cards {
+                if let Some(slot) = live.cards.iter_mut().find(|c| c.card_id == card.card_id) {
+                    *slot = card;
+                } else {
+                    live.cards.push(card);
+                }
+            }
+        }
+        "ask_user_answer" | "ask/answer" => {
+            apply_answer(&mut live.cards, value);
         }
         "answer" | "assistant_message" => {
             live.text = as_str(value.get("answer"))

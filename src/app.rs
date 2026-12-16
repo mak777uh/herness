@@ -3969,6 +3969,7 @@ fn chat_path_unused() {}
 
 impl eframe::App for HerenessApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        herness_ui::ask_user::set_ui_root(self.root.clone());
         let ctx = ui.ctx().clone();
         herness_ui::typography::set_scale_percent(self.store.state.settings.text_scale);
         herness_ui::typography::apply(&ctx);
@@ -5636,6 +5637,171 @@ fn action_row(ui: &mut egui::Ui, action: &stream::ActionEntry) {
 
 /// T-152: compact DSH-style checklist (plain text, never markdown/instructions).
 /// Header always shows progress/current; completed items expand on demand.
+#[derive(Clone, Default)]
+struct AskDraft {
+    selected: Vec<String>,
+    custom: String,
+    skipped: bool,
+}
+
+thread_local! {
+    static ASK_DRAFTS: std::cell::RefCell<std::collections::HashMap<(String, String), AskDraft>> =
+        std::cell::RefCell::new(std::collections::HashMap::new());
+    static ASK_STATUS: std::cell::RefCell<std::collections::HashMap<String, String>> =
+        std::cell::RefCell::new(std::collections::HashMap::new());
+}
+
+fn ask_draft_get(card_id: &str, qid: &str) -> AskDraft {
+    ASK_DRAFTS.with(|m| m.borrow().get(&(card_id.to_string(), qid.to_string())).cloned().unwrap_or_default())
+}
+
+fn ask_draft_set(card_id: &str, qid: &str, draft: AskDraft) {
+    ASK_DRAFTS.with(|m| m.borrow_mut().insert((card_id.to_string(), qid.to_string()), draft));
+}
+
+fn ask_draft_clear(card_id: &str) {
+    ASK_DRAFTS.with(|m| m.borrow_mut().retain(|(cid, _), _| cid != card_id));
+}
+
+fn ask_status(card_id: &str) -> String {
+    ASK_STATUS.with(|m| m.borrow().get(card_id).cloned().unwrap_or_default())
+}
+
+fn ask_status_set(card_id: &str, text: String) {
+    ASK_STATUS.with(|m| m.borrow_mut().insert(card_id.to_string(), text));
+}
+
+fn ask_answers_from_drafts(card: &herness_ui::ask_user::AskCard, force_skip: bool) -> Vec<herness_ui::ask_user::AskAnswer> {
+    let mut out = Vec::new();
+    for q in &card.questions {
+        let mut d = ask_draft_get(&card.card_id, &q.id);
+        if force_skip {
+            d.selected.clear();
+            d.custom.clear();
+            d.skipped = true;
+        }
+        let custom = d.custom.trim().to_string();
+        let skipped = d.skipped || (d.selected.is_empty() && custom.is_empty()) || force_skip;
+        if force_skip {
+            out.push(herness_ui::ask_user::AskAnswer {
+                id: q.id.clone(), selected: vec![], custom: String::new(), skipped: true,
+            });
+        } else {
+            out.push(herness_ui::ask_user::AskAnswer {
+                id: q.id.clone(), selected: d.selected, custom, skipped,
+            });
+        }
+    }
+    out
+}
+
+fn ask_submit_card(card: &herness_ui::ask_user::AskCard, force_skip: bool) -> String {
+    let Some(root) = herness_ui::ask_user::ui_root() else {
+        return "ошибка: UI root не задан".to_string();
+    };
+    if card.state != "open" {
+        return format!("карточка уже не открыта: {}", card.state);
+    }
+    let answers = ask_answers_from_drafts(card, force_skip);
+    match herness_ui::ask_user::submit_answer(&root, card, answers, force_skip) {
+        Ok(()) => {
+            ask_draft_clear(&card.card_id);
+            "ответ отправлен владельцем (owner-only)".to_string()
+        }
+        Err(e) => format!("ошибка отправки: {e}"),
+    }
+}
+
+fn ask_cards_block(ui: &mut egui::Ui, cards: &[herness_ui::ask_user::AskCard]) {
+    if cards.is_empty() {
+        return;
+    }
+    for card in cards {
+        ui.add_space(4.0);
+        let state = if card.state == "open" { "ожидает ответа" } else { card.state.as_str() };
+        ui.label(RichText::new(format!("Вопросы владельцу · {state} · {}", card.call_id))
+            .color(DIM).strong().size(herness_ui::typography::px(13.0)));
+        for q in &card.questions {
+            if let Some(h) = &q.header {
+                if !h.trim().is_empty() {
+                    ui.label(RichText::new(h).color(DIM).size(herness_ui::typography::px(12.5)));
+                }
+            }
+            ui.label(RichText::new(&q.prompt).color(TEXT).size(herness_ui::typography::px(14.0)));
+            if card.state == "open" {
+                let mut draft = ask_draft_get(&card.card_id, &q.id);
+                ui.horizontal_wrapped(|ui| {
+                    for opt in &q.options {
+                        let on = draft.selected.contains(&opt.label);
+                        let mark = if opt.recommended { " · рекомендовано (не согласие)" } else { "" };
+                        let label = format!("• {}{mark}", opt.label);
+                        if ui.selectable_label(on, label).clicked() {
+                            if q.multi_select {
+                                if on { draft.selected.retain(|x| x != &opt.label); }
+                                else { draft.selected.push(opt.label.clone()); }
+                            } else {
+                                draft.selected = if on { Vec::new() } else { vec![opt.label.clone()] };
+                            }
+                        }
+                    }
+                });
+                if q.allow_custom {
+                    ui.horizontal(|ui| {
+                        ui.label(RichText::new("Свой ответ:").color(DIM));
+                        let mut custom = draft.custom.clone();
+                        if ui.text_edit_singleline(&mut custom).changed() {
+                            draft.custom = custom;
+                        }
+                    });
+                }
+                let mut skipped = draft.skipped;
+                if ui.checkbox(&mut skipped, "Пропустить вопрос (не согласие)").changed() {
+                    draft.skipped = skipped;
+                    if skipped { draft.selected.clear(); draft.custom.clear(); }
+                }
+                ask_draft_set(&card.card_id, &q.id, draft);
+            } else if let Some(ans) = card.answers.iter().find(|a| a.id == q.id) {
+                if ans.skipped {
+                    ui.label(RichText::new("Пропуск (не согласие)").color(DIM)
+                        .size(herness_ui::typography::px(12.5)));
+                } else {
+                    let mut text = ans.selected.join(", ");
+                    if !ans.custom.trim().is_empty() {
+                        if !text.is_empty() { text.push_str("; "); }
+                        text.push_str(ans.custom.trim());
+                    }
+                    ui.label(RichText::new(format!("Ответ владельца: {text}")).color(TEXT)
+                        .size(herness_ui::typography::px(13.0)));
+                }
+            }
+        }
+        if card.state == "open" {
+            ui.horizontal_wrapped(|ui| {
+                if ui.button("Отправить ответ").clicked() {
+                    let status = ask_submit_card(card, false);
+                    ask_status_set(&card.card_id, status);
+                }
+                if ui.button("Пропустить карточку").clicked() {
+                    let status = ask_submit_card(card, true);
+                    ask_status_set(&card.card_id, status);
+                }
+                if ui.button("Ответить все открытые (пустые = пропуск)").clicked() {
+                    for c in cards.iter().filter(|c| c.state == "open") {
+                        let s = ask_submit_card(c, false);
+                        ask_status_set(&c.card_id, s);
+                    }
+                }
+            });
+            ui.label(RichText::new("Ответ можно дать позже; карточка остаётся. Пустые поля = пропуск, не согласие.")
+                .color(DIM).size(herness_ui::typography::px(12.0)));
+        }
+        let status = ask_status(&card.card_id);
+        if !status.is_empty() {
+            ui.label(RichText::new(status).color(DIM).size(herness_ui::typography::px(12.0)));
+        }
+    }
+}
+
 fn plan_block(
     ui: &mut egui::Ui,
     items: &[herness_ui::plan::PlanItem],
@@ -5868,6 +6034,7 @@ fn render_live_run(ui: &mut egui::Ui, live: &stream::LiveRun, reduce_motion: boo
                     false,
                 );
             }
+            ask_cards_block(ui, &live.cards);
             let live_text = human::strip_agent_directives(&live.text);
             if !live_text.trim().is_empty() {
                 ui.add_space(4.0);
@@ -6650,6 +6817,9 @@ fn assistant_bubble(
                 ("row-plan", row.at.clone(), row.task.chars().take(24).collect::<String>()),
                 false,
             );
+        }
+        if let Some(raw_cards) = row.extra.get("ask_cards") {
+            ask_cards_block(ui, &herness_ui::ask_user::cards_from_value(raw_cards));
         }
         if !row.actions.is_empty() {
             // D-81: после прогона трейс «Действия» свёрнут (если история/backend его сохранили).
