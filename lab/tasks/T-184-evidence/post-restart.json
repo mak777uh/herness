@@ -1,0 +1,31 @@
+{
+  "captured_at": "2026-12-16T22:39:32Z",
+  "active_ui_pid": 31092,
+  "active_ui_title": "herness — комната",
+  "active_ui_window_handle": 482805924,
+  "active_ui_exe_sha256": "bb431d277509fcc757a5c3750da6e4de6d490710e6e8c972fc73d59d5fc5e983",
+  "history": {
+    "path": "C:\\111\\herness\\intake\\history.jsonl",
+    "sha256": "989c726515b716ec30272afc54059b8e08262519bfeb896c75be9bb15d496d8b",
+    "size": 42782,
+    "mtime": 1797459579.563008,
+    "lines": 41,
+    "same_as_pre": true
+  },
+  "state": {
+    "path": "C:\\Users\\Admin\\AppData\\Local\\herness-ui\\data\\state.json",
+    "sha256": "713e4fec673b8a3129112e7de9cd07764b5582d4cf19e3e2f6a6ca68899bc9d3",
+    "size": 2165,
+    "mtime": 1797439050.8901198,
+    "same_as_pre": true
+  },
+  "intake": {
+    "count": 50,
+    "same_as_pre": true
+  },
+  "log": {
+    "path": "C:\\Users\\Admin\\AppData\\Local\\herness-ui\\logs\\client.log",
+    "sha256": "cdf0761ebce277de399f364b30f11ccbeb4618d1f1b82522aafe02861b41116e",
+    "size": 174267
+  }
+}

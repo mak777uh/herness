@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T22:28:00Z",
+  "updated_at": "2026-12-16T22:41:01Z",
   "tasks": [
     {
       "id": "T-101",
@@ -7955,6 +7955,90 @@
       "blocked_by": [
         "T-180"
       ]
+    },
+    {
+      "id": "T-184",
+      "title": "Active-window visual smoke: использование owner-approved restart/in-app screenshot (T-181 unblocked path)",
+      "kind": "review",
+      "goal": "T-181 PARTIAL: CUA app approval unavailable; active window not visually checked. Owner разрешил deploy/restart active GUI с active-guard; T-179 process/store/log OK. Use an allowed non-CUA path (e.g. controlled active GUI restart with in-app --screenshot/HERNESS_UI_SHOT if it captures real active state; or other штатный способ) to get a real active-window screenshot, read_image, verify current d9d486e UI; сохранить history/intake/state; active-guard: stream done, no accept-run, lock free; after screenshot restore normal GUI PID and verify; no CUA approval bypass, no secrets/logs in repo; if impossible honest blocked.",
+      "acceptance": "Real active screenshot + findings, active data unchanged, GUI restored; or honest blocked; evidence/limits.",
+      "status": "done",
+      "owner": "room-ui",
+      "impact": 3,
+      "cost": "S",
+      "tie": 15,
+      "created_at": "2026-12-16T22:32:45Z",
+      "claimed_at": "2026-12-16T22:32:46Z",
+      "finished_at": "2026-12-16T22:41:01Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-184-20261217/active-window.png",
+          "sha256": "1afeac375078492f8125217b66b83fafebacacf91085494464f6b5e87a2a213c"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-184-evidence/pre-restart.json",
+          "sha256": "5e2ba3206a332958201b84154b19755bcd19326d24091064ed8d62d9c401c69f"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-184-evidence/post-restart.json",
+          "sha256": "62a7b70a234ff7ec276e207e45ff2032f3e972b56d91dd3593e01ae80394459e"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-184-evidence/restart-run.log",
+          "sha256": "64978754401826311048191dfe491c24f28fc04adfbc93a75469ec5ea6653c5d"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-184-evidence/restart_and_shot.ps1",
+          "sha256": "6fa36550fd0959b937582c081b1c5d158df2e1724bf315409a5d278ece21aa70"
+        },
+        {
+          "kind": "file",
+          "ref": "docs/UI-T184-ACTIVE-VISUAL.md",
+          "sha256": "15d8bf80a9c775acadfa67008adb85eb645563beff104220ba18acb4ac46c915"
+        },
+        {
+          "kind": "command",
+          "ref": "owner-approved controlled restart: old PID 8048 graceful WM_CLOSE; active-guard false before stop; in-app --screenshot of active exe bb431d27… with real active state/history; normal GUI restored PID 31092 (Responding=true, title 'herness — комната'); history/state/intake/exe hashes same pre/post; no deploy/release/tag; CUA not used",
+          "rc": 0
+        }
+      ],
+      "limitations": "T-184 PASS: реальный active-state screenshot получен штатным in-app --screenshot после owner-approved controlled restart; old PID 8048 закрыт graceful, normal GUI восстановлен PID 31092 (start 01:38:23, Responding=true, title 'herness — комната', handle 482805924). Preconditions: active_guard=false перед остановкой; stream last done (PASS 01:19:37), accept-run/warm-ask нет, lock free; backup active state/history/intake в C:/Users/Admin/herness-ui-t184-backup/. Screenshot active-window.png (372515 b, sha256 1afeac...) снят тем же active exe bb431d27... (d9d486e) с реальными active HOME/ROOT (без override). read_image: шапка, «мост: ok», «комната: ok (проверено 01:38)», вкладки Главная/Проект 2/Проект 3 (Проект 3 активен), Задачи/История, сайдбар, чат, композер, чип модели, метры, подсказка доски; наездов/нечитаемых подписей нет. В активном чате Проекта 3 — две ИСТОРИЧЕСКИЕ строки UNKNOWN («привет» 6.3c, «Да просто ответь.» 5.8c) с «Не удалось проверить результат» / Детали / Повторить; это старые данные data/chats/project-3-affe.jsonl (2026-12-16 19:37:30, diagnostic accept-run exit=3), не новый UI-регресс (severity P3 historical data). Active ask-card отсутствует (history ask_cards=0, lab/ask-user нет); ask-form — T-177 candidate; focus-trap — T-176 synthetic test. Второй необязательный overlay-shot не снят: после shot1 guard вернул blocked=true из-за ПОСТОРОННЕГО T-183 lab-процесса (command line содержит accept-run.ps1), это false-positive не active-root; normal GUI сразу восстановлен. После восстановления history sha 989c7265.../mtime и state sha 713e4fec.../mtime и intake 50 files hash-set = pre; active exe sha bb431d27... same; active log: старт cells=3 selected=2 bridge_ok=true, readiness deep ok, warm exit 0, снимок окна 01:38:21, normal GUI старт 01:38:23. Active run не начинался/не трогался; deploy/release/tag нет; CUA не использовался (approval недоступен, обход не применяли). Ограничения: снимок — временный active-state экземпляр d9d486e после разрешённого restart, не кадр старого PID 8048; active focus-trap overlay screenshot отсутствует (synthetic only); full WCAG/screen-reader не заявляется; active screenshot 100% scale.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-181"
+      ],
+      "plan": {
+        "items": [
+          {
+            "content": "Изучить T-184 acceptance, active-guard/deploy и current active state",
+            "status": "completed"
+          },
+          {
+            "content": "Backup active state/history/intake; guard false; controlled restart + in-app active-state screenshot",
+            "status": "completed"
+          },
+          {
+            "content": "read_image active screenshot, findings/severity; normal GUI restored PID 31092; hashes pre/post",
+            "status": "completed"
+          },
+          {
+            "content": "Result/evidence/limits, docs, board/worklist, коммит",
+            "status": "completed"
+          }
+        ],
+        "revision": 1,
+        "updated_at": "2026-12-16T22:41:01+00:00"
+      }
     }
   ]
 }

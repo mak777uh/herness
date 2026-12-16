@@ -1,0 +1,20 @@
+GUARD: {"blocked": false, "reasons": []}
+OLD_PID=8048
+OLD_WINDOW=514263404|herness — комната|visible=True|iconic=True
+GRACEFUL_CLOSE=True
+GUARD: {"blocked": false, "reasons": []}
+SHOT1_EXIT=0
+SHOT1=372515
+GUARD: {"blocked": true, "reasons": ["активный воркер: 24944:DeepSeek Harness.exe", "активный воркер: 27760:pwsh.exe"]}
+RESTORED_PID=31092 TITLE=herness — комната RESPONDING=True
+RESTORED_WINDOW=482805924|herness — комната|visible=True|iconic=False
+RESTORED_AFTER_SHOW=482805924|herness — комната|visible=True|iconic=False
+active guard blocked: {"blocked": true, "reasons": ["активный воркер: 24944:DeepSeek Harness.exe", "активный воркер: 27
+760:pwsh.exe"]}
+At C:\111\herness\lab\tasks\T-184-evidence\restart_and_shot.ps1:12 char:32
++     if ($LASTEXITCODE -ne 0) { throw "active guard blocked: $raw" }
++                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (active guard bl...760:pwsh.exe"]}:String) [], RuntimeException
+    + FullyQualifiedErrorId : active guard blocked: {"blocked": true, "reasons": ["активный воркер: 24944:DeepSeek Har 
+   ness.exe", "активный воркер: 27760:pwsh.exe"]}
+ 
