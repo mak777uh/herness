@@ -1,0 +1,16 @@
+
+✓ main gates · 49930844179
+Triggered via push about 11 minutes ago
+
+JOBS
+✓ допуск и test-only репетиция in 28s (ID 153893834195)
+✓ гейты (профиль auto) in 1m15s (ID 153893834706)
+✓ негативные тесты инструмента in 4m16s (ID 153893834717)
+✓ утверждения и их ожидания in 56s (ID 153893834732)
+✓ плагин (кадры HSJ2) in 6s (ID 153893834774)
+✓ Rust-тесты ядра in 31s (ID 153893834800)
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 24s (ID 153893834860)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2

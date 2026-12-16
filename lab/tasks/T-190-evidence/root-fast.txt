@@ -1,0 +1,3 @@
+комната: ok
+readiness: fast 195 ms (cached, проверено 2026-12-17T01:53:10)
+timing: bridge_health 9 ms

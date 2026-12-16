@@ -1,0 +1,66 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-190 CI: c2e1f54 run 49930844179 success all jobs; a3dfd57 run 49930532957 cancelled by c2e1f54 push (not failure; prereg fix included); aa2f665 failure fixed",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "T-190 rough-10 current c2e1f54 temp 8792/8797+lock: 9/10 PASS, 1 FAIL blocked (row9 r-missing-file rubric accepted 1/1, BUG-022 remains accepted); calls 1×8+2+1; seconds median 8.15 (0/10≤4), provider median 2178 (1332–4128), enq 1700.5, room1008, pre+post2361, first_feedback104 (T-186 133.5 improved); host phases inflated vs T-186 (565/236/909.5), T-189 after same code 3.2–3.6 — load, not code; M1 NOT MET; OPT-022 retest",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "T-190 coverage M1/M2/M4/M5 updated; M2 PASS rubric accepted; M1 PARTIAL/NOT MET; G2 4/10 provider-bound this run; verify OK",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "T-190 root/active: guard false, lock free, fast rc0 cached 01:53:10; active GUI 31092 untouched; temp-only; no sealed/room/W03/W18/accept/gates changes; no deploy/restart",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-190-evidence/summary.json",
+      "sha256": "ec581aedcbd9e6be3a45a103a18109770388e58fadda68ecd9da32cb298ad169"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-190-evidence/REPORT.md",
+      "sha256": "dadeea632b97027fd6d6feae60efc89d42f295691e7f29a5d6078f491671b33b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-190-evidence/result.json",
+      "sha256": "74970b24cd048cd7db1288e171b2348640bc286c01f490cfdfbb4257cc94bfb3"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-190-evidence/telemetry.jsonl",
+      "sha256": "7e2430e40ca53dbc2525458e8322583977a19ddb407ff8f29dccb95b2b6eece9"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-190-evidence/ci-c2e1f54.txt",
+      "sha256": "27cd833de1bb8ba4ab8058ad5f950763a00cba6908ca685d263ebfaf22bdd029"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-190-evidence/coverage-before.json",
+      "sha256": "d78e3abcbe59104048252a55cfdf86dbb26dd62a2d3377bd49615eec2cfb29b3"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-190-evidence/coverage-after.json",
+      "sha256": "b1e1c2c2538f5f9799a11742353e3fa188ccc6682bbc380f860e42f355f82961"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/prereg/BUG-022-MISSING-FILE-RUBRIC-R1.json",
+      "sha256": "aab481f88f78dcd780553a3ad0138e4413894c0b62a80a12d54f96ff4d50d731"
+    }
+  ],
+  "limitations": "T-190 PASS (validation): CI c2e1f54 run 49930844179 success all jobs; a3dfd57 run 49930532957 cancelled by c2e1f54 push (not failure; E-0196 sensitivity fix included in c2e1f54); aa2f665 failure fixed. rough-10 current c2e1f54 temp 8792/8797+lock one run: 9/10 PASS, 1 FAIL kind=blocked; row9 r-missing-file rubric accepted 1/1 (BUG-022 remains accepted; calls row9=2); seconds 7.0–13.2 median 8.15, 0/10≤4s; provider median 2178ms (1332–4128), 4/10 provider-bound; host phases inflated enq 1700.5/room 1008/pre+post2361 vs T-186 565/236/909.5 (host-wide load; first_feedback 133.5→104 improved, provider similar; T-189 after same native stream code 3.2–3.6s/enq~511/room~200). Not attributable to c2e1f54 code; no functional regression; OPT-022 OPEN retest under idle; M1 NOT MET; G2 E-0195 unchanged. Coverage M1 PARTIAL/NOT MET, M2 PASS (rubric accepted), M4/M5 PARTIAL; verify OK. Root guard false, lock free, fast rc0 cached 01:53:10; active GUI 31092 untouched; temp only; no sealed/room image/W03/W18/accept/gates/accept changes; no active deploy/restart."
+}
