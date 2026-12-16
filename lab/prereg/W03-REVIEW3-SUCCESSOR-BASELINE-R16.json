@@ -1,0 +1,50 @@
+{
+ "id": "E-0193",
+ "title": "W03-REVIEW3-SUCCESSOR-BASELINE-R16: content-новизна и честная причина остановки loopmod (T-157; loopmod c03a0c51…; accept b5a7c2f0…)",
+ "question": "Как авторизовать T-157 изменение loopmod (anti-stagnation по новому тексту результата; честная причина Reply::Error/Truncated/End), сохранив R1..R15 и claim/anchored?",
+ "hypothesis": "R16 с carrier E-0192; R15 skip loopmod; новый текст без новых слов — прогресс; тот же текст копит stall; ошибка/пустой/обрезанный ответ — отдельная причина, не «шаги кончились»; реальный budget по-прежнему «шаги кончились».",
+ "criterion": "PASS: W03 Review3 9/9; R16 carrier/sidecar + loopmod hash c03a0c51…; accept b5a7c2f0…; W18 14/14; Rust; test_contracts; CI success; sealed R1..R15 не переписаны.",
+ "sensitivity": "loopmod all-CRLF 282258/5170 bytes c03a0c51…; accept b5a7c2f0; QA 2026-12-16: 5×застой + 4×ложные «шаги»; после R16 — новый текст читается, причина честная.",
+ "authorized_successor": {
+  "prereg": "lab/prereg/T157-BIG-TASKS-BASELINE.json",
+  "baseline_commit": "d0cee416f98857b7cc272f2296d7189470393d97",
+  "path": "core-rs/src/loopmod.rs",
+  "sha256": "c03a0c51ba75ced2d4f705e50f5893c4cfbc4bdf5a523e8a5f95183a00d6a815",
+  "representation": "all-CRLF checkout 282258 байт, 5170 CRLF; Git blob LF отдельно (W18)"
+ },
+ "primary_metric": "review3 9/9; W18 14/14; Rust loopmod/t157_big_task; test_contracts; CI success.",
+ "baseline_red": "W03/W18 до R16: loopmod c03a0c51… ≠ R15 пин c04180cd… → FAIL.",
+ "baseline_sha256": {
+  "core-rs/src/loopmod.rs": "c03a0c51ba75ced2d4f705e50f5893c4cfbc4bdf5a523e8a5f95183a00d6a815",
+  "bin/accept.py": "b5a7c2f041af944444f545b512f64fdde93875f2cb217a566af5d7fe03ed2b69",
+  "lab/prereg/T157-BIG-TASKS-BASELINE.json": "148c79dd0bcdb30c2e6e7ccafd1ed72bc9dddee1843eb576172213953276396c",
+  "lab/prereg/T157-BIG-TASKS-BASELINE.json.sha256": "d18b9792b104b43705d05a7fdd3a827e5fda2fa6b6d6ff0e38366f753e009319"
+ },
+ "date": "2026-12-16",
+ "baseline_commit": "d0cee416f98857b7cc272f2296d7189470393d97",
+ "baseline_head": "d0cee416f98857b7cc272f2296d7189470393d97",
+ "status": "open",
+ "schema": 2,
+ "arms": [
+  "R16 — выбираемый; без него T-157 не принимается (пять больших read-only задач зависят от ложного застоя/диагностики)."
+ ],
+ "unit_of_analysis": "один защищённый файл = один sha256-пин; один successor = carrier + authorized_successor + baseline_sha256.",
+ "test": "tests/test_w03_lifecycle_review3.py; tests/test_w18_clean_clone.py; cargo test --release --lib; cargo test --release --test t157_big_task; tests/test_contracts.py; CI success.",
+ "stopping_rule": "PASS при зелёных W03/W18/Rust/contracts/CI; стоп при расхождении hash/ослаблении controls.",
+ "predecessor": "E-0191 R15; T-157",
+ "refs_search": [
+  "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R15.json",
+  "lab/prereg/T37.1d-DIRECT-AFTER-TOOLS-BASELINE.json",
+  "core-rs/tests/t157_big_task.rs",
+  "tests/test_w03_lifecycle_review3.py"
+ ],
+ "known_limits": [
+  "R16 меняет только novelty-детектор застоя loopmod (новый текст результата = прогресс; повтор текста копит stall), причину завершения при Reply::End/Error/Truncated (не называть шагами) и derive_status для этих причин; шаги/loop/claim/anchored после инструментов не ослаблены; accept.py не менялся.",
+  "main.rs дефолты /v1/ask/loop-bridge 24 шага/300с и plan-prompt — вне sealed loopmod; T-139/GUS, T-140/GAS bridge, T-152/планы не затрагиваются.",
+  "Реальные live-провайдерные QA-прогоны не перезапускались (нужны owner/provider); воспроизведение — детерминированный Rust probe и прежние QA evidence."
+ ],
+ "negative_controls": [
+  "подмена loopmod/R16/carrier → RED; старый baseline R1..R15 не переписан; новый текст без новых слов не блокируется; реальный budget=2 всё ещё даёт «шаги кончились»; ошибка модели не маскируется под шаги."
+ ],
+ "implementation_scope": "R16 E-0193 + carrier E-0192; review3 R16-блок (R15 skip loopmod); W18 пины; registry; callgraph."
+}

@@ -1,0 +1,141 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness-lab\\QA-FULL-20261216\\REPORT.md",
+      "sha256": "6b4873a0675200e300aeeaebb55289a42bc173adc7c484453c1ebb83c1b024d3"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness-lab\\QA-FULL-20261216\\Q1-architecture.json",
+      "sha256": "3c005f3db25890ce85d87e033398c4d3568150a33592e7f888d383dd5e540083"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness-lab\\QA-FULL-20261216\\Q2-quality-risks.json",
+      "sha256": "484bfa5a58047ee0aa849153315c256a22b48446cb68f14703018d4c11836bb1"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness-lab\\QA-FULL-20261216\\Q3-law-provider.json",
+      "sha256": "0088f516e90a22232d61038a78a7d19b856b91a881efc7c42a20a1791fef7af5"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness-lab\\QA-FULL-20261216\\Q4-vecdht.json",
+      "sha256": "a347063423c9da1b4f9a9270f92cb7b60ff4a2e7e4f5a7bbd925aeebc2eea3ae"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness-lab\\QA-FULL-20261216\\Q5-roadmap.json",
+      "sha256": "2c1677020d3d7aca2d3c8a85b20548c93686ac7be60f25d9c7358f0e06d5b050"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness-lab\\QA-FULL-20261216\\B1-work-notclaimed.json",
+      "sha256": "24513d31c311ed6944faad5196af49454f5d5d92c7a3166bd28f4a8e68e9fe01"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness-lab\\QA-FULL-20261216\\B2-law-t124.json",
+      "sha256": "723c8ef10406ff6384ebe7f21a5fdbe335c6c3ff233ea70f9e600ec005e8edfa"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness-lab\\QA-FULL-20261216\\B3-vecdht.json",
+      "sha256": "cad0a72772964c7676b8ab8dfb2ef57e3306dce9edc5d95ff6472104254a7dda"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness-lab\\QA-FULL-20261216\\B4-recovery-selfext.json",
+      "sha256": "a28c44207b42bad290b4bbfa0658e77404f7551610456fae0eb29f0a794541ed"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness-lab\\QA-FULL-20261216\\B5-union-compat.json",
+      "sha256": "3692e866e492ee2517ed04cd4f0431e3b2935ba49979cb833b6ceafa1aa85aa3"
+    },
+    {
+      "kind": "command",
+      "rc": 0,
+      "ref": "WSL cargo (offline cache): cargo test --release --test t157_big_task — 1 passed; cargo test --release --lib loopmod:: — 118 passed. Probe: 80-line same-vocabulary file, reads 1/21/41/61 → 4 reads then DONE; synthetic Reply::Error → «остановлен: ошибка модели или провайдера», не «шаги кончились»; Budget{steps:2} → «шаги кончились… (попыток 2)»."
+    },
+    {
+      "kind": "command",
+      "rc": 0,
+      "ref": "python tests/test_w03_lifecycle_review3.py — 9/9 (R16 successor E-0193 + carrier E-0192; R15 skip loopmod; historical R1..R15 not rewritten); python tests/test_contracts.py — 66/66 (Windows); python tests/t157_big_task_cases.py — 8/8; pointer gate 0 после staging/коммита."
+    },
+    {
+      "kind": "command",
+      "rc": 0,
+      "ref": "main.rs: скрытые дефолты 8 шагов/120с заменены на 24/300 в /v1/ask, loop-bridge, loop-bridge-resume; /budget по-прежнему переопределяет; plan/decomposition подсказка в system_for(granted) добавлена; prompt live-моделью не проверялся."
+    },
+    {
+      "kind": "command",
+      "rc": 0,
+      "ref": "QA witness: 10 big tasks: 5 застой (Q2,Q3,Q4,B1,B5) + 4 «шаги кончились» (Q1,Q5,B2,B4) + B3 PASS partial; для 4 шаговых попыток=2/5/7/3 при criteria max_steps=24 и telemetry calls=1/4/6/2 (attempts=calls+1) — это не 24-шаговый budget; loopmod до R16 писал fallback «шаги кончились» и для Reply::Error/Truncated/End. QA streams не сохранены — точный Error/Truncated/End для каждого не восстановим."
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\core-rs\\src\\loopmod.rs",
+      "sha256": "c03a0c51ba75ced2d4f705e50f5893c4cfbc4bdf5a523e8a5f95183a00d6a815"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\core-rs\\src\\main.rs",
+      "sha256": "10d825fdc2adfec38e83f001a1a0c219650a2c395b6f8c0d13ad5e265434f6f0"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\core-rs\\tests\\t157_big_task.rs",
+      "sha256": "20c5603e75e46cc5ab7d3366e8408f6aeeb8b9efa22daa1504f2f3fabf1c2724"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\prereg\\T157-BIG-TASKS-BASELINE.json",
+      "sha256": "18b4dfc2d4266937406d3485cfcce590b81f454d6121b89c3557cbb08f6444ed"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\prereg\\T157-BIG-TASKS-BASELINE.json.sha256",
+      "sha256": "d18b9792b104b43705d05a7fdd3a827e5fda2fa6b6d6ff0e38366f753e009319"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\prereg\\W03-REVIEW3-SUCCESSOR-BASELINE-R16.json",
+      "sha256": "7a4f7039dd15aeb68a63f49645ce51d6f25be09f39add5a275a1bc8e3a9e3a64"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\prereg\\W03-REVIEW3-SUCCESSOR-BASELINE-R16.json.sha256",
+      "sha256": "be33400711d420ce349e5ea39f02e09d3b9f17aa1c1d1da66ceb89300355dd35"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\tests\\test_w03_lifecycle_review3.py",
+      "sha256": "f0cc092f269a2206387ef1a69043785fa22bf5646fcd62d2d2a1a59b9b7ac36b"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\tests\\test_w18_clean_clone.py",
+      "sha256": "fa3b9ec5db9b051e1e34d26f1a872a1a3ba0d3c917c3e6010b4faacaa193b1ea"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\tests\\t157_big_task_cases.py",
+      "sha256": "afce9a06986037db2139fc79fca70059c519fd377538b55bb8444c8edaf256b0"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\tests\\test_contracts.py",
+      "sha256": "ce0faa6d92ed15b3e85043c189afdf776a572b44a54e266bd3b72ed4fe9ef526"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\docs\\BIG-TASKS-T157.md",
+      "sha256": "f37e75d150264ca2163459f973365c898539c71a8b0c368a389d5c154cfe8d0a"
+    }
+  ],
+  "limitations": "T-157 — исправление anti-stagnation и диагностики в sealed loopmod через легальный W03 R16 successor (carrier E-0192/E-0193), без переписывания исторических R1..R15; W18 CHECKOUT/BLOB пины обновлены. Изменения: (H1) новизна результата = новый текст (хеш), а не только новые слова; повтор того же текста копит stall, точный повтор — loop_seen; STALL_STOP/LOOP_STOP=3, claim/anchored после tool/call не ослаблены. (H2) Reply::Error/Truncated/End больше не маскируются под «шаги кончились»: stop_reason и честный run/end, derive_status=no-done; реальный budget=2 всё ещё «шаги кончились». (H3) main.rs default /v1/ask/loop-bridge 24 шага/300с (было 8/120), /budget переопределяет. (H4) в system_for добавлена plan/decomposition/read-continuation подсказка; live-моделью это не проверено. ОГРАНИЧЕНИЯ: live provider/active room прогоны после R16 НЕ перезапускались (owner/provider-gated); нельзя заявлять, что большие Q теперь проходят. QA-сохранённые JSON — только финальные ответы/timing; stream/journal этих прогонов утерян, поэтому для 4 «шаговых» нельзя доказать, какой из Reply::Error/Truncated/End был; доказан код/счётчики: attempts (2/5/7/3) < max_steps 24 при calls=attempts-1, т.е. это не 24-шаговое исчерпание; после R16 причина будет явной. H1 воспроизведён детерминированным Rust probe; H3 — скрытый дефолт, не причина QA warm-прогонов (там criteria 24). QA counts: 5 stall + 4 steps + B3 partial; ранняя версия/лид могла считать 4+1 — все исходные JSON включены. Active root/UI/state/history/keys/intake не менялись; deploy/rebuild нет; новые агенты/ячейки нет; T-139/GUS, T-140/GAS bridge, T-144, T-146, T-152 не затрагивались; release/PASS больших live-задач не заявляется. W18 прогон после коммита — см. evidence/CI; T-155 PARTIAL остаётся до live-перепроверки."
+}

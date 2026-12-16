@@ -1,27 +1,24 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T18:01:19Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T18:16:05Z`.
 
 ## Сводка
 - всего задач: 112
-- open: 2; active: 1; blocked: 54; done: 55
+- open: 1; active: 1; blocked: 54; done: 56
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-152` — Future: реализовать plan/todo-чеклист и полосу активности в herness (чат + board-планы; P0/P1/P2); требует решения владельца по D-38
-  - goal: D-92 plan/todo UX implementation (owner decision)
-  - acceptance: P0 plan state/event + UI чеклист в чате; activity strip из stream; P1 board task plan; тесты/replay/приватность; D-38 решение владельца; не Plan mode; DSH-совместимый контракт; no active root/UI до owner
+- нет готовых open-задач.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-152` · impact 4 · L · tie -30 — Future: реализовать plan/todo-чеклист и полосу активности в herness (чат + board-планы; P0/P1/P2); требует решения владельца по D-38
-  - acceptance: P0 plan state/event + UI чеклист в чате; activity strip из stream; P1 board task plan; тесты/replay/приватность; D-38 решение владельца; не Plan mode; DSH-совместимый контракт; no active root/UI до owner
+- —
 
 ## Активные
 
-- `T-157` — QA follow-up: большие read-only задачи (Q1–Q5) — anti-stagnation/шаги/рамки; отдельный разбор · owner: herness-dev · status: claimed
+- `T-152` — Future: реализовать plan/todo-чеклист и полосу активности в herness (чат + board-планы; P0/P1/P2); требует решения владельца по D-38 · owner: room-ui · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -136,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-157` — PASS · 2026-12-16T18:16:05Z — QA follow-up: большие read-only задачи (Q1–Q5) — anti-stagnation/шаги/рамки; отдельный разбор
 - `T-140` — PASS · 2026-12-16T18:01:19Z — D-92/M7/M32: GAS/GOS verified bridge P1 — read-only owner-signed capability → manifest/health/cell-forge artifact/deed; не доверять открытому /auth
 - `T-159` — PASS · 2026-12-16T17:50:00Z — D-92/license+owner decisions: MIT UI license added; записать 18 решений владельца
 - `T-138` — PASS · 2026-12-16T17:48:50Z — D-92: криптография и ключевая иерархия herness — at-rest AEAD, key broker, per-project DEK, делегирование subkey, PQ hybrid, замеры; без «невозможно сломать»
@@ -155,7 +153,6 @@
 - `T-235` — PASS · 2026-12-16T15:41:51Z — D-92/M28: recovery core — остаток после T-105..108,117..123: owner break-glass, watchdog, минимальный rescue-агент, R1–R10 E2E; без self-mod
 - `T-240` — PASS · 2026-12-16T15:32:27Z — D-92/M31: self-extension MVP spec — owner-gated UI+harness change, capability/flow, tests/rollback, recovery prerequisites (no code)
 - `T-137` — PASS · 2026-12-16T15:23:05Z — D-92: научный отбор технологий — матрица компонентов/языков, prereg-эксперименты, PoC и ADR; Python/Rust — только гипотезы
-- `T-136` — PASS · 2026-12-16T15:06:54Z — D-92/T-131 fix: lead-cycle UI freshness по mtime исходников, а не по времени коммита; убрать false positive T-135
 
 ## Stuck-guard
 

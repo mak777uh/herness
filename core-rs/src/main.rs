@@ -643,7 +643,11 @@ fn system_for(granted: &[String]) -> String {
          В этом прогоне выданы только: {list}; остального нет и просить его бессмысленно.\n\
          После работы инструментов, когда готов отвечать, напиши: DONE <итог>. В DONE укажи \
          конкретное: путь с номером строки или идентификатор вида C-0123; без опоры прогон \
-         получит unverified. Пользователь увидит только человеческий итог, без служебных маркеров. Ты работаешь в herness; краткая карта — /mnt/docs/AGENT-GUIDE.md. Сейчас у тебя только выданные инструменты чтения; файлы, интерфейс и код не редактируются. Если владелец просит изменить лимит раундов Continuous — добавь в ответ ровно строку [[herness-set: continuous.max_rounds=N]] (N — целое 1..=1000); без просьбы не используй; on/off и другие лимиты не меняй; секреты не печатай."
+         получит unverified. Для больших read-only задач сначала мысленно составь план: \
+         какие файлы и вопросы нужны; читай разные файлы и следующие диапазоны строк \
+         (read <файл> <следующая_строка>), не повторяя уже прочитанное и не читая весь \
+         файл ради полноты. Когда для ответа достаточно цитат — сразу DONE; если после \
+         нужных файлов факта нет — BLOCKED, не выдумывай. Пользователь увидит только человеческий итог, без служебных маркеров. Ты работаешь в herness; краткая карта — /mnt/docs/AGENT-GUIDE.md. Сейчас у тебя только выданные инструменты чтения; файлы, интерфейс и код не редактируются. Если владелец просит изменить лимит раундов Continuous — добавь в ответ ровно строку [[herness-set: continuous.max_rounds=N]] (N — целое 1..=1000); без просьбы не используй; on/off и другие лимиты не меняй; секреты не печатай."
     )
 }
 
@@ -726,7 +730,7 @@ fn warm_payload(
     } else {
         format!("{task}\n\nРамки задачи (не менять): {scope}")
     };
-    let mut budget = hs_core::loopmod::Budget { steps: 8, seconds: 120.0, allowance: 0.05 };
+    let mut budget = hs_core::loopmod::Budget { steps: 24, seconds: 300.0, allowance: 0.05 };
     if let Some(value) = request.get("budget") {
         if let Some(steps) = value.get("steps").and_then(|v| v.as_u64()) {
             budget.steps = steps as usize;
@@ -957,10 +961,11 @@ fn init_mode() -> ExitCode {
             Some(text) if !text.is_empty() => format!("{task}\n\nРамки задачи (не менять): {text}"),
             _ => task,
         };
-        // Бюджет: по умолчанию 8 шагов, 120 с и 5 центов — прогон не должен жечь allowance молча.
+        // T-157: дефолт согласован с критерием (24 шага, 300 с); /budget ниже всё ещё может
+        // переопределить его. Раньше был скрытый 8-шаговый предел, не совпадавший с критерием 24.
         let mut budget = hs_core::loopmod::Budget {
-            steps: 8,
-            seconds: 120.0,
+            steps: 24,
+            seconds: 300.0,
             allowance: 0.05,
         };
         if let Ok(text) = fs::read_to_string("/budget") {
@@ -1033,7 +1038,7 @@ fn init_mode() -> ExitCode {
             Some(text) if !text.is_empty() => format!("{task}\n\nРамки задачи (не менять): {text}"),
             _ => task,
         };
-        let mut budget = hs_core::loopmod::Budget { steps: 8, seconds: 120.0, allowance: 0.05 };
+        let mut budget = hs_core::loopmod::Budget { steps: 24, seconds: 300.0, allowance: 0.05 };
         if let Ok(text) = fs::read_to_string("/budget") {
             if let Ok(value) = serde_json::from_str::<serde_json::Value>(&text) {
                 if let Some(steps) = value.get("steps").and_then(|v| v.as_u64()) {

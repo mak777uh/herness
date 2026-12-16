@@ -1371,10 +1371,13 @@ pub fn derive_status(events: &[Event]) -> &'static str {
         return "no-done";
     }
     // «Шаги кончились» — это не «готово без опоры», а «не дошёл»: причина записана в run/end.
-    if events
-        .iter()
-        .any(|event| event.kind == "run/end" && event.detail.starts_with("шаги кончились"))
-    {
+    if events.iter().any(|event| {
+        event.kind == "run/end"
+            && (event.detail.starts_with("шаги кончились")
+                || event.detail.starts_with("остановлен: ошибка модели или провайдера")
+                || event.detail.starts_with("остановлен: провайдер не дал ответа")
+                || event.detail.starts_with("остановлен: ответ модели обрезан"))
+    }) {
         return "no-done";
     }
     if chat {
@@ -2096,7 +2099,7 @@ fn run_task_from(
     let mut loop_hits: usize = 0;
     // Застой: результат не принёс ни одного нового слова. Точный детектор повтора молчит там,
     // где модель перебирает формулировки, а шаги тратятся (A-0017).
-    let mut seen_words: std::collections::HashSet<u64> = std::collections::HashSet::new();
+    let mut seen_results: std::collections::HashSet<u64> = std::collections::HashSet::new();
     let mut stall_hits: usize = 0;
     const STALL_STOP: usize = 3;
     const LOOP_STOP: usize = 3;
@@ -2108,6 +2111,7 @@ fn run_task_from(
     let mut anchor: Option<String> = None;
     let started = std::time::Instant::now();
     let mut status: &'static str = "no-done";
+    let mut stop_reason: Option<&'static str> = None;
 
     let opening = match &start {
         Some(state) => format!(
@@ -2286,15 +2290,22 @@ fn run_task_from(
         ));
         let reply = match reply {
             Reply::Text(text) => text,
-            Reply::End => break,
+            Reply::End => {
+                record(&mut journal, &mut events, "step/error",
+                       "провайдер не дал ответа".to_string())?;
+                stop_reason = Some("provider-empty");
+                break;
+            }
             Reply::Error(error) => {
                 record(&mut journal, &mut events, "step/error", error.clone())?;
                 status = "model-error";
+                stop_reason = Some("model-error");
                 break;
             }
             Reply::Truncated(reason) => {
                 record(&mut journal, &mut events, "step/error", reason.clone())?;
                 status = "truncated";
+                stop_reason = Some("truncated");
                 break;
             }
         };
@@ -2381,22 +2392,18 @@ fn run_task_from(
                         let repeated = loop_seen.get(&key).map(|prev| prev == &text).unwrap_or(false);
                         if repeated { loop_hits += 1; } else { loop_hits = 0; }
                         loop_seen.insert(key, text.clone());
-                        // Новизна: считаем слова длиной от 4 символов; если их не было — застой.
-                        let mut fresh = 0usize;
-                        for word in text.split(|c: char| !c.is_alphanumeric()) {
-                            if word.chars().count() < 4 {
-                                continue;
-                            }
-                            let mut hasher = std::collections::hash_map::DefaultHasher::new();
-                            std::hash::Hash::hash(word, &mut hasher);
-                            if seen_words.insert(std::hash::Hasher::finish(&hasher)) {
-                                fresh += 1;
-                            }
-                        }
-                        if fresh == 0 {
-                            stall_hits += 1;
-                        } else {
+                        // T-157: новизна — это новый текст результата, а не только новые слова.
+                        // Большие read-only документы читаются кусками по 20 строк: продолжение
+                        // часто состоит из уже виденных слов. Считать это застоем — ложный отказ.
+                        // HashSet хранит хеши текстов; повтор того же текста (в т.ч. другим
+                        // запросом) по-прежнему копит stall_hits; точный повтор ловит loop_seen.
+                        let mut hasher = std::collections::hash_map::DefaultHasher::new();
+                        std::hash::Hash::hash(&text, &mut hasher);
+                        let result_new = seen_results.insert(std::hash::Hasher::finish(&hasher));
+                        if result_new {
                             stall_hits = 0;
+                        } else {
+                            stall_hits += 1;
                         }
                         if stall_hits >= STALL_STOP {
                             record(&mut journal, &mut events, "run/blocked",
@@ -2595,6 +2602,13 @@ fn run_task_from(
             format!("остановлен: {detail}")
         } else if status == "bad-step" {
             format!("провайдер не дал разбираемого шага за {attempts} попыток")
+        } else if let Some(reason) = stop_reason {
+            match reason {
+                "provider-empty" => format!("остановлен: провайдер не дал ответа (попыток {attempts})"),
+                "model-error" => format!("остановлен: ошибка модели или провайдера (попыток {attempts})"),
+                "truncated" => format!("остановлен: ответ модели обрезан (попыток {attempts})"),
+                _ => format!("шаги кончились без сигнала завершения (попыток {attempts})"),
+            }
         } else {
             format!("шаги кончились без сигнала завершения (попыток {attempts})")
         };

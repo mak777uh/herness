@@ -467,6 +467,28 @@ def _():
     assert loopmod_hash == successor15_correction["authorized_successor"]["sha256"]
     accept_hash = successor15["baseline_sha256"]["bin/accept.py"]
     for name, expected in successor15_correction["baseline_sha256"].items():
+        if name == "core-rs/src/loopmod.rs":
+            continue  # loopmod авторизован T-157 successor R16 (E-0193) ниже
+        actual = repo_digest.repo_file_digest(ROOT / name)
+        assert actual == expected, (name, expected, actual)
+
+    # T-157 (E-0193, carrier E-0192 T157-BIG-TASKS-BASELINE): R16 разрешает successor
+    # core-rs/src/loopmod.rs — content-новизна (новый текст результата = прогресс; тот же
+    # текст копит stall) и честная причина Reply::End/Error/Truncated вместо «шаги кончились»;
+    # реальный budget=2 всё ещё «шаги кончились»; claim/anchored после tool/call не ослаблены;
+    # accept.py — R15; исторические R1..R15 не переписаны; main.rs default/prompt — вне sealed loopmod.
+    successor16_correction_path = ROOT / "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R16.json"
+    successor16_correction = json.loads(successor16_correction_path.read_text(encoding="utf-8"))
+    successor16_path = ROOT / successor16_correction["authorized_successor"]["prereg"]
+    sealed, message = method_seal.verify(successor16_path)
+    assert sealed, message
+    sealed, message = method_seal.verify(successor16_correction_path)
+    assert sealed, message
+    successor16 = json.loads(successor16_path.read_text(encoding="utf-8"))
+    loopmod_hash = successor16["baseline_sha256"]["core-rs/src/loopmod.rs"]
+    assert loopmod_hash == successor16_correction["authorized_successor"]["sha256"]
+    accept_hash = successor16["baseline_sha256"]["bin/accept.py"]
+    for name, expected in successor16_correction["baseline_sha256"].items():
         actual = repo_digest.repo_file_digest(ROOT / name)
         assert actual == expected, (name, expected, actual)
 

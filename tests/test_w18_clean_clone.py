@@ -27,8 +27,8 @@ RESULTS: list[tuple[bool, str]] = []
 SOURCE_SHA256 = "42fb4a435df7798a0505e459bf315b5582c04bfd20ce76b7fcf8789d7b9c2af5"
 OLD_NEW_TOOL = "sha256:cadd56ad6569165704205e5a336fe9412be61d329363810e8da4d4e2d9c5e816"
 OLD_GENERATOR = "sha256:93c44b990f96705402c6a13c24f713a4f4e5a9101761d9bc72b3f32677501c5b"
-CHECKOUT_SHA256 = "c04180cd74ff11c5611cabc2ac39dd5759f32385ec095538bd4a2c6a3769646e"
-BLOB_SHA256 = "57b5d282f5d48c9bfad9d3df74dc1b56e3372cab2125125b30b00f92993cf0ce"
+CHECKOUT_SHA256 = "c03a0c51ba75ced2d4f705e50f5893c4cfbc4bdf5a523e8a5f95183a00d6a815"
+BLOB_SHA256 = "9c8d7414e4f9f3984d87fcb8ba62eda35bcbb8dccfcd5ce69a6562e8c2e9aaf8"
 REGISTRY_PREFIX_SHA256 = "6fbde54f5538ff69025ee613794825b43e45f496afdb03f0a5bd71b06261f2b8"
 CRLF = bytes((13, 10))
 DEV_FILES = {
@@ -114,10 +114,10 @@ def main() -> int:
     checkout = (ROOT / "core-rs/src/loopmod.rs").read_bytes()
     check(
         "core-rs/src/loopmod.rs text eol=crlf" in attributes
-        and len(checkout) == 280636
-        and checkout.count(CRLF) == 5156
+        and len(checkout) == 282258
+        and checkout.count(CRLF) == 5170
         and hashlib.sha256(checkout).hexdigest() == CHECKOUT_SHA256,
-        "loopmod checkout: CRLF pin, 280636 байт, 5156 CRLF, SHA-256 9382d822… (D-59/task-37 T37.1d plain-after-tools (D-74); W03 R15 E-0191)",
+        "loopmod checkout: CRLF pin, 282258 байт, 5170 CRLF, SHA-256 c03a0c51… (T-157 anti-stagnation/diagnostic; W03 R16 E-0193)",
     )
 
     # 3. Git blob измеряется отдельно и намеренно отличается от checkout.
@@ -127,10 +127,10 @@ def main() -> int:
     )
     blob = blob_proc.stdout
     check(
-        len(blob) == 275480 and blob.count(CRLF) == 0
+        len(blob) == 277088 and blob.count(CRLF) == 0
         and hashlib.sha256(blob).hexdigest() == BLOB_SHA256
         and blob != checkout,
-        "loopmod Git blob: LF, 275480 байт, SHA-256 57b5d282…, blob≠checkout",
+        "loopmod Git blob: LF, 277088 байт, SHA-256 9c8d7414…, blob≠checkout",
     )
 
     # 4. Положительный контроль correction.
