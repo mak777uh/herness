@@ -117,3 +117,7 @@
 - **M9 Memory/Evidence/GAS interop.** SQLite WAL+FTS5 — производный индекс, HSJ/audit — источник; `gas_bridge/`, `compat/`, `tools/`, `docs/` — смотреть актуальные README; миграция/rollback/negative tests обязательны; никаких секретов/owner-gated.
 
 **Коротко: вы не должны помнить нашу переписку. Всё, что нужно для исполнения, должно быть в этом файле, [README.md](README.md), linked docs и вашем PR-пакете. Если чего-то не хватает — спросите в issue, не угадывайте.**
+
+## Дальний горизонт (не в текущих 50 слотах)
+
+[TASKS-FUTURE.md](TASKS-FUTURE.md) — будущие research-задачи. Первая: **F-01 (M10) — можно ли заменить крупные куски кода/функционала herness маленькими моделями (fine-tuned / trained from scratch), и где это оптимально**. Ориентир — [MakazhanAlpamys/Soup](https://github.com/MakazhanAlpamys/Soup); это research-only идея для отдалённого будущего, не партия A/B и не сейчас.
