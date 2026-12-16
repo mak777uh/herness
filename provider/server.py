@@ -52,7 +52,8 @@ def _b64decode(text: str) -> bytes:
 class Provider:
     def __init__(self, cells_path: str | Path, stacks_path: str | Path,
                  owner_pub_path: str | Path, provider_key_path: str | Path,
-                 parts_root: str | Path | None = None):
+                 parts_root: str | Path | None = None,
+                 lexspec_root: str | Path | None = None):
         self.parts_root = Path(parts_root) if parts_root else Path(__file__).resolve().parents[1] / "parts"
         try:
             self.owner_public_key = load_public_key(Path(owner_pub_path).read_text(encoding="utf-8"))
@@ -62,7 +63,7 @@ class Provider:
         self.owner_pub_hex = key_to_hex(self.owner_public_key)
         self.provider_public_key = self.provider_private_key.public_key()
         self.node_id = public_key_text(self.provider_public_key)
-        self.evaluator = LawEvaluator(self.parts_root, stacks_path)
+        self.evaluator = LawEvaluator(self.parts_root, stacks_path, lexspec_root=lexspec_root)
         self.cells = self._load_cells(cells_path)
         self._manifest = sign_object(self._manifest_claims(), self.provider_private_key)
         self._cell_kind = "citizen"
@@ -126,6 +127,8 @@ class Provider:
                 "engine": "nomos+lexspec (pinned parts)",
                 "readiness": "R1/R2; no R3-R5",
                 "pinned": {name: info.get("commit") for name, info in self_pins.items()},
+                "statement_root": ("custom-pilot" if self.evaluator._lexspec_root_override is not None
+                                   else "pinned parts/lexspec"),
                 "claims": ["anchored_atoms", "chain_compat", "fail_closed"],
                 "not_claimed": list(PROVIDER_NOT_CLAIMED),
             },
@@ -404,9 +407,10 @@ def _make_handler(provider: Provider):
 def create_provider_server(cells_path: str | Path, stacks_path: str | Path,
                            owner_pub_path: str | Path, provider_key_path: str | Path,
                            *, parts_root: str | Path | None = None,
+                           lexspec_root: str | Path | None = None,
                            host: str = "127.0.0.1", port: int = 0) -> ProviderHTTPServer:
     if host not in ("127.0.0.1", "localhost", "::1"):
         raise ProviderError("v0 слушает только loopback (без внешней сети)", "HOST_NOT_LOOPBACK", 400)
     provider = Provider(cells_path, stacks_path, owner_pub_path, provider_key_path,
-                        parts_root=parts_root)
+                        parts_root=parts_root, lexspec_root=lexspec_root)
     return ProviderHTTPServer((host, int(port)), provider)

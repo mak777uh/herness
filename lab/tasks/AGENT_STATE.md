@@ -1,14 +1,14 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-16T16:30:29Z`; задач: 105; open: 5; active: 2; blocked: 53; done: 45; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-16T16:30:39Z`; задач: 105; open: 5; active: 1; blocked: 53; done: 46; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- готовых open-задач нет; см. вопросы и blocked.
+- `T-143` — D-92/M7: GAS/GOS compatibility kit — black-box fixtures provider↔GAS/GOS, COMPATIBILITY-GAS.md, issue/PR drafts, pinned commits; без копирования кода
+- acceptance: fixtures manifest/capability/task/deed; двусторонняя проверка (наш verifier ↔ gnu.*); COMPATIBILITY-GAS.md с версиями/полями/тестами; issue/PR drafts для gas-gos-gus и herness; pinned commit; CI без сети; security — приватно; никакого копирования/форка GAS; лицензии/attribution; после T-141; no active root/UI
 
 ## Активные
 
-- `T-142` — D-92/M32: law→software bridge R3/R4 pilot — одна ячейка-гражданин с law stack; nomos/lexspec + norms_pipeline/bridge_contract; policy bundle; fail-closed; generated read-only bridge + tests (owner: herness-dev)
 - `T-144` — D-92/M7/M32: VecDHT — подтвердить R2 (cargo test workspace), зафиксировать v1 readiness/остаток; R3/R4 контракт discovery с herness.provider; обновить parts README/пины (owner: room-ui)
 
 ## Вопросы, требующие ответа

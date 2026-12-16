@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "principle": "запрет сильнее разрешения; неявных разрешений нет; citizen-cell pilot read-only archive",
+  "rules": [
+    {
+      "id": "read-allow",
+      "tool": "read",
+      "subject": "agent",
+      "action": "read",
+      "resource": "file:/citizen/archive/**",
+      "effect": "allow",
+      "level": "A",
+      "why": "без чтения инструмент бесполезен"
+    },
+    {
+      "id": "read-deny-write",
+      "tool": "read",
+      "subject": "agent",
+      "action": "write",
+      "resource": "file:/citizen/archive/**",
+      "effect": "deny",
+      "level": "A",
+      "why": "чтение не должно менять то, что читает"
+    },
+    {
+      "id": "read-deny-outside",
+      "tool": "read",
+      "subject": "agent",
+      "action": "read",
+      "resource": "file:!/citizen/archive/**",
+      "effect": "deny",
+      "level": "A",
+      "why": "замыкание объявлено — за его пределами отказ",
+      "implied": true
+    },
+    {
+      "id": "read-deny-net",
+      "tool": "read",
+      "subject": "agent",
+      "action": "net",
+      "resource": "net:**",
+      "effect": "deny",
+      "level": "A",
+      "why": "чтение файла не требует сети"
+    },
+    {
+      "id": "search-allow",
+      "tool": "search",
+      "subject": "agent",
+      "action": "read",
+      "resource": "file:/citizen/archive/**",
+      "effect": "allow",
+      "level": "A",
+      "why": "поиск — основной способ найти ответ"
+    },
+    {
+      "id": "search-deny-write",
+      "tool": "search",
+      "subject": "agent",
+      "action": "write",
+      "resource": "file:/citizen/archive/**",
+      "effect": "deny",
+      "level": "A",
+      "why": "поиск ничего не меняет"
+    },
+    {
+      "id": "search-deny-net",
+      "tool": "search",
+      "subject": "agent",
+      "action": "net",
+      "resource": "net:**",
+      "effect": "deny",
+      "level": "A",
+      "why": "поиск не требует сети"
+    }
+  ]
+}

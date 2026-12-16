@@ -39,9 +39,11 @@ def _sha256_bytes(data: bytes) -> str:
 
 
 class LawEvaluator:
-    def __init__(self, parts_root: str | Path, stacks_path: str | Path):
+    def __init__(self, parts_root: str | Path, stacks_path: str | Path,
+                 lexspec_root: str | Path | None = None):
         self.parts_root = Path(parts_root).resolve()
         self.stacks_path = Path(stacks_path).resolve()
+        self._lexspec_root_override = Path(lexspec_root).resolve() if lexspec_root else None
         self._nomos = None
         self._lexcheck = None
         self._cache: dict[str, dict] = {}
@@ -87,7 +89,7 @@ class LawEvaluator:
         self._stack = stack_mod
         self._Registry = Registry
         self._lexcheck = lexcheck
-        self._lexspec_root = self.parts_root / "lexspec"
+        self._lexspec_root = self._lexspec_root_override or (self.parts_root / "lexspec")
         self.nomos_version = getattr(nomos, "__version__", "unknown")
         self.lexspec_version = getattr(lexcheck, "SCHEMA_VERSION", "unknown")
 

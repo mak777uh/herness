@@ -1,24 +1,30 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T16:30:29Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T16:30:39Z`.
 
 ## Сводка
 - всего задач: 105
-- open: 5; active: 2; blocked: 53; done: 45
+- open: 5; active: 1; blocked: 53; done: 46
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- нет готовых open-задач.
+- `T-143` — D-92/M7: GAS/GOS compatibility kit — black-box fixtures provider↔GAS/GOS, COMPATIBILITY-GAS.md, issue/PR drafts, pinned commits; без копирования кода
+  - goal: D-92 M7/M32 GAS/GOS compatibility / repo coordination
+  - acceptance: fixtures manifest/capability/task/deed; двусторонняя проверка (наш verifier ↔ gnu.*); COMPATIBILITY-GAS.md с версиями/полями/тестами; issue/PR drafts для gas-gos-gus и herness; pinned commit; CI без сети; security — приватно; никакого копирования/форка GAS; лицензии/attribution; после T-141; no active root/UI
 
 ## Готовые к взятию (порядок `next`)
 
-- —
+- `T-143` · impact 4 · M · tie -25 — D-92/M7: GAS/GOS compatibility kit — black-box fixtures provider↔GAS/GOS, COMPATIBILITY-GAS.md, issue/PR drafts, pinned commits; без копирования кода
+  - acceptance: fixtures manifest/capability/task/deed; двусторонняя проверка (наш verifier ↔ gnu.*); COMPATIBILITY-GAS.md с версиями/полями/тестами; issue/PR drafts для gas-gos-gus и herness; pinned commit; CI без сети; security — приватно; никакого копирования/форка GAS; лицензии/attribution; после T-141; no active root/UI
+- `T-138` · impact 4 · L · tie -27 — D-92: криптография и ключевая иерархия herness — at-rest AEAD, key broker, per-project DEK, делегирование subkey, PQ hybrid, замеры; без «невозможно сломать»
+  - acceptance: 1) docs/CRYPTO-DESIGN.md: модель угроз (диск/бэкап, память, запущенный агент, удалённый провайдер, физический доступ, квант, кража ключа, потеря ключа, cross-project) и явные границы защиты; 2) примитивы без самописной криптографии: AEAD AES-256-GCM/XChaCha20-Poly1305, HKDF, Argon2id; PQ hybrid KEM X25519+ML-KEM-768 и подписи Ed25519+ML-DSA (учесть, что GAS сейчас Ed25519 и Shor его ломает); 3) иерархия: owner root → key broker/TCP → main/project DEK → subagent scoped grant; ключ не в prompt/логах; отдельная изолированная key-room (сеть/LLM/общий FS отключены), TPM/HSM/VBS/SEV как варианты; 4) cross-main делегирование через key wrapping после owner-approval, аудит/ротация/отзыв, не сырые ключи; 5) замеры throughput/latency (AES-GCM vs XChaCha, wrap/unwrap, startup), test vectors, негативные тесты; 6) ADR с рекомендацией, что делать первым (at-rest per-project + key broker) и что не делать (свои шифры/гарантии «невозможно»); 7) без реализации на активных данных/ключах, без root/GUI/деплоя, без новых агентов; учитывать, что шифрование at-rest не защищает plaintext в удалённом inference.
+- `T-140` · impact 4 · L · tie -28 — D-92/M7/M32: GAS/GOS verified bridge P1 — read-only owner-signed capability → manifest/health/cell-forge artifact/deed; не доверять открытому /auth
+  - acceptance: отдельный сайдкар herness-gas-bridge: Ed25519 owner/node keys; owner-подписанная capability (action/resource/limits/TTL/nonce) как trust anchor, не /auth; manifest/health/node_pub; read-only cell forge; artifact+deed подпись/verify; негативные тесты (bad sig/level/replay/expiry/cross-project/output tamper); не использовать открытый /deed как proof и /run; не доверять /auth; no root/UI/state, no network except local; P1 спека/тест-векторы; учесть GAS-GOS-PROPOSAL.md и private security notification; blocked_by T-137; no deploy
 
 ## Активные
 
-- `T-142` — D-92/M32: law→software bridge R3/R4 pilot — одна ячейка-гражданин с law stack; nomos/lexspec + norms_pipeline/bridge_contract; policy bundle; fail-closed; generated read-only bridge + tests · owner: herness-dev · status: claimed
 - `T-144` — D-92/M7/M32: VecDHT — подтвердить R2 (cargo test workspace), зафиксировать v1 readiness/остаток; R3/R4 контракт discovery с herness.provider; обновить parts README/пины · owner: room-ui · status: claimed
 
 ## Заблокированные и вопросы
@@ -132,6 +138,7 @@
 
 ## Закрытые (последние)
 
+- `T-142` — PASS · 2026-12-16T16:30:39Z — D-92/M32: law→software bridge R3/R4 pilot — одна ячейка-гражданин с law stack; nomos/lexspec + norms_pipeline/bridge_contract; policy bundle; fail-closed; generated read-only bridge + tests
 - `T-151` — PASS · 2026-12-16T16:30:29Z — D-92: research/design — план-чеклист и полоса активности в herness (DSH todo_write; board-планы; D-38; научные ориентиры); без кода
 - `T-150` — PASS · 2026-12-16T16:26:28Z — D-92: coordination/ — папка обмена herness↔GAS/GOS/GUS, инструкция, lead-cycle авто-чтение inbox; первое приближение
 - `T-141` — PASS · 2026-12-16T16:17:14Z — D-92/M7/M32: herness.provider.v1 v0 — law-aware API provider для ячейки-гражданина (одна единица); manifest/health/cells/law/policy.evaluate/bridges.check; reuse nomos/lexspec; координация с GAS/GOS
@@ -151,7 +158,6 @@
 - `T-128` — PASS · 2026-12-16T14:10:23Z — D-92/task-75: проектная структура UI — только главные вкладки, сабагенты в отдельной панели, задачи по главному/проекту, авто-разбор в рамках проекта
 - `T-129` — PASS · 2026-12-16T14:09:39Z — D-92/T-126 follow-up: CI allowlist — легализовать синтетический generic_secret в tests/cell_forge_cases.py, вернуть gates/негативы в зелёный
 - `T-127` — PASS · 2026-12-16T13:43:11Z — D-85/task-66: UI-панель «Модули» — журнал последних действий (ui-module-actions.jsonl), read-only, без prompt/секретов; тесты/скриншот
-- `T-126` — PASS · 2026-12-16T13:34:49Z — D-92/task-43 slice 2: sandbox-исполнение одобренной read-only ячейки — capabilities enforcement, timeout/budget, audit; без UI/сети/записи
 
 ## Stuck-guard
 

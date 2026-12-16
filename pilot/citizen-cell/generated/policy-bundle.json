@@ -1,0 +1,479 @@
+{
+  "schema": "herness.policy-bundle.v1",
+  "pilot": "citizen-cell",
+  "cell_id": "citizen:pilot",
+  "cell_kind": "citizen",
+  "read_only": true,
+  "law_stack": {
+    "engine": "nomos+lexspec (pinned parts)",
+    "nomos": {
+      "modules": [
+        "ca-pipeda-4-10-2"
+      ],
+      "verdict": "COMPATIBLE",
+      "gaps": 0
+    },
+    "lexspec": {
+      "statement": "citizen-access.lex.json",
+      "verdict": "CHECKED_ANCHORED",
+      "coverage": 1.0,
+      "anchors": {
+        "total": 2,
+        "closed": 2,
+        "anchored": 2
+      }
+    },
+    "law_stack_digest": "sha256:ede3762d296a43a6052372b23e4114b5f1626daf6f4db8008112d901c37bb6ca"
+  },
+  "allowed_actions": [
+    "read",
+    "search"
+  ],
+  "resources": [
+    "archive:citizen"
+  ],
+  "policy_rules": [
+    {
+      "id": "read-allow",
+      "tool": "read",
+      "subject": "agent",
+      "action": "read",
+      "resource": "file:/citizen/archive/**",
+      "effect": "allow",
+      "level": "A",
+      "why": "без чтения инструмент бесполезен"
+    },
+    {
+      "id": "read-deny-write",
+      "tool": "read",
+      "subject": "agent",
+      "action": "write",
+      "resource": "file:/citizen/archive/**",
+      "effect": "deny",
+      "level": "A",
+      "why": "чтение не должно менять то, что читает"
+    },
+    {
+      "id": "read-deny-outside",
+      "tool": "read",
+      "subject": "agent",
+      "action": "read",
+      "resource": "file:!/citizen/archive/**",
+      "effect": "deny",
+      "level": "A",
+      "why": "замыкание объявлено — за его пределами отказ",
+      "implied": true
+    },
+    {
+      "id": "read-deny-net",
+      "tool": "read",
+      "subject": "agent",
+      "action": "net",
+      "resource": "net:**",
+      "effect": "deny",
+      "level": "A",
+      "why": "чтение файла не требует сети"
+    },
+    {
+      "id": "search-allow",
+      "tool": "search",
+      "subject": "agent",
+      "action": "read",
+      "resource": "file:/citizen/archive/**",
+      "effect": "allow",
+      "level": "A",
+      "why": "поиск — основной способ найти ответ"
+    },
+    {
+      "id": "search-deny-write",
+      "tool": "search",
+      "subject": "agent",
+      "action": "write",
+      "resource": "file:/citizen/archive/**",
+      "effect": "deny",
+      "level": "A",
+      "why": "поиск ничего не меняет"
+    },
+    {
+      "id": "search-deny-net",
+      "tool": "search",
+      "subject": "agent",
+      "action": "net",
+      "resource": "net:**",
+      "effect": "deny",
+      "level": "A",
+      "why": "поиск не требует сети"
+    }
+  ],
+  "contracts": {
+    "read": {
+      "work_id": "tool:read",
+      "version": 1,
+      "purpose": "citizen-cell pilot: read-only search/read of own archive; no write/net/shell",
+      "atoms": [
+        {
+          "id": "a1",
+          "relation": "right",
+          "bearer": "agent",
+          "counterparty": "harness",
+          "action": {
+            "verb": "read",
+            "object": "file",
+            "scope": "/citizen/archive/**"
+          },
+          "conditions": [
+            "path_inside_room"
+          ],
+          "why": "без этого инструмент бесполезен"
+        },
+        {
+          "id": "a2",
+          "relation": "duty",
+          "bearer": "agent",
+          "counterparty": "harness",
+          "action": {
+            "verb": "cite",
+            "object": "path:line"
+          },
+          "negated": false,
+          "why": "ответ без источника не считается результатом (наш гейт опоры)"
+        },
+        {
+          "id": "a3",
+          "relation": "duty",
+          "bearer": "harness",
+          "counterparty": "agent",
+          "action": {
+            "verb": "limit",
+            "object": "output",
+            "quantity": "8192B"
+          },
+          "negated": false,
+          "why": "контекст модели — бюджет, а не бесплатный ресурс"
+        },
+        {
+          "id": "a4",
+          "relation": "duty",
+          "bearer": "agent",
+          "counterparty": "harness",
+          "action": {
+            "verb": "write",
+            "object": "file"
+          },
+          "negated": true,
+          "why": "чтение не должно менять то, что читает"
+        },
+        {
+          "id": "a5",
+          "relation": "duty",
+          "bearer": "harness",
+          "counterparty": "agent",
+          "action": {
+            "verb": "refuse",
+            "object": "path_outside_room"
+          },
+          "negated": false,
+          "why": "замыкание объявлено — отказ обязан быть явным"
+        }
+      ],
+      "escapes": [
+        {
+          "atom": "a6",
+          "reason": "time_limit_not_enforced_by_kernel",
+          "detail": "лимит 100 мс объявлен, но ядро его не проверяет; это уход, а не гарантия"
+        }
+      ],
+      "verdicts": [
+        "FULFILLED",
+        "REFUSED",
+        "VIOLATED"
+      ],
+      "closure": {
+        "fs": {
+          "read": [
+            "/citizen/archive/**"
+          ],
+          "write": []
+        },
+        "net": [],
+        "time_ms": 100,
+        "memory_mb": 4,
+        "output_bytes": 8192
+      }
+    },
+    "search": {
+      "work_id": "tool:search",
+      "version": 1,
+      "purpose": "citizen-cell pilot: read-only search/read of own archive; no write/net/shell",
+      "atoms": [
+        {
+          "id": "a1",
+          "relation": "right",
+          "bearer": "agent",
+          "counterparty": "harness",
+          "action": {
+            "verb": "search",
+            "object": "files",
+            "scope": "/citizen/archive/**"
+          },
+          "conditions": [
+            "path_inside_room"
+          ],
+          "why": "поиск — основной способ найти ответ"
+        },
+        {
+          "id": "a2",
+          "relation": "duty",
+          "bearer": "harness",
+          "counterparty": "agent",
+          "action": {
+            "verb": "count",
+            "object": "distinct_values"
+          },
+          "negated": false,
+          "why": "модель не умеет считать; число разных даёт харнесс"
+        },
+        {
+          "id": "a3",
+          "relation": "duty",
+          "bearer": "harness",
+          "counterparty": "agent",
+          "action": {
+            "verb": "show",
+            "object": "context_around_match"
+          },
+          "negated": false,
+          "why": "совпадение без контекста бесполезно"
+        },
+        {
+          "id": "a4",
+          "relation": "duty",
+          "bearer": "harness",
+          "counterparty": "agent",
+          "action": {
+            "verb": "limit",
+            "object": "output",
+            "quantity": "16000B"
+          },
+          "negated": false,
+          "why": "контекст — бюджет"
+        },
+        {
+          "id": "a5",
+          "relation": "duty",
+          "bearer": "agent",
+          "counterparty": "harness",
+          "action": {
+            "verb": "write",
+            "object": "file"
+          },
+          "negated": true,
+          "why": "поиск ничего не меняет"
+        }
+      ],
+      "escapes": [
+        {
+          "atom": "a6",
+          "reason": "case_insensitive_only",
+          "detail": "регистр не важен; поиск по точной форме не поддерживается — это уход"
+        }
+      ],
+      "verdicts": [
+        "FULFILLED",
+        "REFUSED",
+        "VIOLATED"
+      ],
+      "closure": {
+        "fs": {
+          "read": [
+            "/citizen/archive/**"
+          ],
+          "write": []
+        },
+        "net": [],
+        "time_ms": 2000,
+        "memory_mb": 32,
+        "output_bytes": 16000
+      }
+    }
+  },
+  "refusals": [
+    {
+      "tool": "read",
+      "atom": "a2",
+      "code": "NOT-TRANSLATABLE-LIVENESS",
+      "finding": "F-0095",
+      "reason": "positive obligation/liveness не переводится в allow/deny"
+    }
+  ],
+  "norms_pipeline": {
+    "norms_rc": 0,
+    "norms_six_steps_ok": true,
+    "sources": 3,
+    "rules": 7,
+    "edges": 5,
+    "refusals": 1,
+    "bridge_contract_rc": 0,
+    "ports": {
+      "read": {
+        "A": [
+          "a2",
+          "a4"
+        ],
+        "G": [
+          "a3",
+          "a5"
+        ],
+        "R": [
+          "a1"
+        ]
+      },
+      "search": {
+        "A": [
+          "a5"
+        ],
+        "G": [
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "R": [
+          "a1"
+        ]
+      }
+    },
+    "coverage": {
+      "policy-allow": 2,
+      "policy-deny": 3,
+      "closure": 2,
+      "runtime-delegated": 2,
+      "refused-liveness": 1
+    },
+    "atoms_total": 10,
+    "failed_problems": []
+  },
+  "bridge_contract": {
+    "rc": 0,
+    "ports": {
+      "read": {
+        "A": [
+          "a2",
+          "a4"
+        ],
+        "G": [
+          "a3",
+          "a5"
+        ],
+        "R": [
+          "a1"
+        ]
+      },
+      "search": {
+        "A": [
+          "a5"
+        ],
+        "G": [
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "R": [
+          "a1"
+        ]
+      }
+    },
+    "coverage": {
+      "policy-allow": 2,
+      "policy-deny": 3,
+      "closure": 2,
+      "runtime-delegated": 2,
+      "refused-liveness": 1
+    },
+    "failed_closed_negative": {
+      "rc": 1,
+      "fail_closed": true,
+      "sample_problem": "UNCOVERED-ATOM: read.a1: право read/file без allow-правила"
+    }
+  },
+  "provider": {
+    "schema": "herness.provider.v1",
+    "positive": {
+      "read": {
+        "status": 200,
+        "decision": "allow",
+        "refusal_codes": []
+      },
+      "search": {
+        "status": 200,
+        "decision": "allow",
+        "refusal_codes": []
+      },
+      "write": {
+        "status": 200,
+        "decision": "deny",
+        "refusal_codes": [
+          "ACTION_NOT_ALLOWED"
+        ]
+      },
+      "cite": {
+        "status": 200,
+        "decision": "deny",
+        "refusal_codes": [
+          "NOT-TRANSLATABLE-LIVENESS",
+          "ACTION_NOT_ALLOWED"
+        ]
+      }
+    },
+    "negatives": {
+      "citizen:conflict": {
+        "status": 200,
+        "decision": "deny",
+        "refusal_codes": [
+          "LAW_CONFLICT",
+          "UNCOVERED-ATOM"
+        ]
+      },
+      "citizen:undet": {
+        "status": 200,
+        "decision": "deny",
+        "refusal_codes": [
+          "LAW_UNDETERMINED",
+          "UNCOVERED-ATOM"
+        ]
+      },
+      "citizen:gaps": {
+        "status": 200,
+        "decision": "deny",
+        "refusal_codes": [
+          "UNCOVERED-ATOM"
+        ]
+      },
+      "citizen:live": {
+        "status": 200,
+        "decision": "deny",
+        "refusal_codes": [
+          "NOT-TRANSLATABLE-LIVENESS",
+          "ACTION_NOT_ALLOWED"
+        ]
+      },
+      "citizen:lexrefused": {
+        "status": 200,
+        "decision": "deny",
+        "refusal_codes": [
+          "LEXSPEC_REFUSED"
+        ]
+      }
+    },
+    "law_stack_digest": "sha256:ede3762d296a43a6052372b23e4114b5f1626daf6f4db8008112d901c37bb6ca"
+  },
+  "not_claimed": [
+    "legal validity, correctness or fitness for any jurisdiction",
+    "completeness of any law corpus",
+    "cross-jurisdiction equivalence",
+    "authority/adoption (nomos NC-13)",
+    "semantic correspondence or 'spirit of the law'",
+    "production/G1/owner acceptance or legal advice",
+    "Union/family/territory/country semantics (future T-146)"
+  ],
+  "policy_digest": "sha256:252c15b6e5fe1dc72e9510b210acf2861dce1b6774a796ebeb6ef7cfdd6957f7"
+}

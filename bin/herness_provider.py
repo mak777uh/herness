@@ -32,13 +32,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--owner-pub", required=True)
     parser.add_argument("--provider-key", required=True)
     parser.add_argument("--parts-root", default=str(ROOT / "parts"))
+    parser.add_argument("--lexspec-root", default=None,
+                        help="необязательный pilot-корень lexspec statement (pinned lexcheck остаётся parts/lexspec)")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8798)
     args = parser.parse_args(argv)
     try:
         server = create_provider_server(
             args.cells, args.stacks, args.owner_pub, args.provider_key,
-            parts_root=args.parts_root, host=args.host, port=args.port)
+            parts_root=args.parts_root, lexspec_root=args.lexspec_root,
+            host=args.host, port=args.port)
     except (ProviderError, OSError, ValueError) as error:
         code = getattr(error, "code", "STARTUP_FAILED")
         print(f"FAIL: {code}: {error}", file=sys.stderr)

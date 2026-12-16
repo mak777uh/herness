@@ -1,0 +1,163 @@
+{
+  "schema": "herness.pilot-deed.v1",
+  "pilot": "citizen-cell",
+  "cell_id": "citizen:pilot",
+  "cell_kind": "citizen",
+  "law_stack_digest": "sha256:ede3762d296a43a6052372b23e4114b5f1626daf6f4db8008112d901c37bb6ca",
+  "policy_bundle_digest": "sha256:252c15b6e5fe1dc72e9510b210acf2861dce1b6774a796ebeb6ef7cfdd6957f7",
+  "bridge_sha256": "sha256:e08b8f3725fd3dce2cb35a1098683ce3b3ee0129c18cbceeceb9545139e124c5",
+  "bridge_test_sha256": "sha256:35010c72d9f9ec925cc061be0128e86a74d5e2697f5a8140aafee34bfbe1cc85",
+  "lexspec": {
+    "verdict": "CHECKED_ANCHORED",
+    "coverage": 1.0,
+    "atoms": {
+      "total": 2,
+      "closed": 2,
+      "anchored": 2
+    },
+    "findings": [],
+    "statement_sha256": "4356c91a20c8ea6318142b5cb176d2103b6d219a147e24e8af85d74a58bce576",
+    "corpus_sha256": "8f73aa19902e4320838db1bb4b63eca2155ebb5b9f48234d4a6d3402c4f0ed6c",
+    "path": "pilot/citizen-cell/law/lexspec/citizen-access.lex.json"
+  },
+  "nomos": {
+    "modules": [
+      "ca-pipeda-4-10-2"
+    ],
+    "verdict": "COMPATIBLE",
+    "gaps": 0
+  },
+  "norms_pipeline": {
+    "norms_rc": 0,
+    "norms_six_steps_ok": true,
+    "sources": 3,
+    "rules": 7,
+    "edges": 5,
+    "refusals": 1,
+    "bridge_contract_rc": 0
+  },
+  "bridge_contract": {
+    "ports": {
+      "read": {
+        "A": [
+          "a2",
+          "a4"
+        ],
+        "G": [
+          "a3",
+          "a5"
+        ],
+        "R": [
+          "a1"
+        ]
+      },
+      "search": {
+        "A": [
+          "a5"
+        ],
+        "G": [
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "R": [
+          "a1"
+        ]
+      }
+    },
+    "coverage": {
+      "policy-allow": 2,
+      "policy-deny": 3,
+      "closure": 2,
+      "runtime-delegated": 2,
+      "refused-liveness": 1
+    },
+    "negative": {
+      "rc": 1,
+      "fail_closed": true,
+      "sample_problem": "UNCOVERED-ATOM: read.a1: право read/file без allow-правила"
+    }
+  },
+  "provider_checks": {
+    "positive": {
+      "read": {
+        "status": 200,
+        "decision": "allow",
+        "refusal_codes": []
+      },
+      "search": {
+        "status": 200,
+        "decision": "allow",
+        "refusal_codes": []
+      },
+      "write": {
+        "status": 200,
+        "decision": "deny",
+        "refusal_codes": [
+          "ACTION_NOT_ALLOWED"
+        ]
+      },
+      "cite": {
+        "status": 200,
+        "decision": "deny",
+        "refusal_codes": [
+          "NOT-TRANSLATABLE-LIVENESS",
+          "ACTION_NOT_ALLOWED"
+        ]
+      }
+    },
+    "negatives": {
+      "citizen:conflict": {
+        "status": 200,
+        "decision": "deny",
+        "refusal_codes": [
+          "LAW_CONFLICT",
+          "UNCOVERED-ATOM"
+        ]
+      },
+      "citizen:undet": {
+        "status": 200,
+        "decision": "deny",
+        "refusal_codes": [
+          "LAW_UNDETERMINED",
+          "UNCOVERED-ATOM"
+        ]
+      },
+      "citizen:gaps": {
+        "status": 200,
+        "decision": "deny",
+        "refusal_codes": [
+          "UNCOVERED-ATOM"
+        ]
+      },
+      "citizen:live": {
+        "status": 200,
+        "decision": "deny",
+        "refusal_codes": [
+          "NOT-TRANSLATABLE-LIVENESS",
+          "ACTION_NOT_ALLOWED"
+        ]
+      },
+      "citizen:lexrefused": {
+        "status": 200,
+        "decision": "deny",
+        "refusal_codes": [
+          "LEXSPEC_REFUSED"
+        ]
+      }
+    }
+  },
+  "not_claimed": [
+    "legal validity, correctness or fitness for any jurisdiction",
+    "completeness of any law corpus",
+    "cross-jurisdiction equivalence",
+    "authority/adoption (nomos NC-13)",
+    "semantic correspondence or 'spirit of the law'",
+    "production/G1/owner acceptance or legal advice",
+    "Union/family/territory/country semantics (future T-146)"
+  ],
+  "signed": false,
+  "signature": null,
+  "generated_at": "2026-12-16T16:27:28+00:00",
+  "boundary": "read-only pilot; temp; no active root/UI/state; deed unsigned; T-143 external verify later"
+}

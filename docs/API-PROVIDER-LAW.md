@@ -177,3 +177,25 @@ adoption (nomos NC-13/NC-14) или суд. `not_claimed` присутствуе
   ответах/логах нет тел/секретов. Постоянный аудит/deed — после P1/P2.
 - **GAS/GOS:** координация — `docs/COMPATIBILITY-GAS.md`; v0 не заявляет
   сертификацию совместимости; `/auth`/`/deed`/`/run` не используются.
+
+## 7. T-142 pilot: citizen-cell law→software bridge (R3/R4)
+
+Первый честный пилот находится в `pilot/citizen-cell/` (README + `law/` + `lab/` +
+`generated/`): одна citizen-ячейка `citizen:pilot` (без family/domus/territory/
+country; Union — future T-146), модельный lexspec-текст с двумя анкерованными
+атомами (`CHECKED_ANCHORED`, coverage 1.0), pinned nomos procedure-модуль
+`ca-pipeda-4-10-2` (`COMPATIBLE`, gaps 0), `norms_pipeline` 6 шагов (3 источника,
+7 правил, 5 приоритетов, 1 отказ liveness), `bridge_contract` `A_peer ⊆ G_self`
+(read/search; F-0095 `NOT-TRANSLATABLE-LIVENESS`), policy bundle и generated
+read-only bridge/tests, unsigned deed (`generated/evidence/deed.json`).
+
+Для пилота T-141 provider получил **опциональный** `--lexspec-root` (pilot-корень
+statement; pinned `lexcheck`/`nomos` код остаётся из `parts/`; default — pinned
+`parts/lexspec`). Пилот проверяет через provider: allow для read/search,
+deny для write/cite и fail-closed `LAW_CONFLICT`/`LAW_UNDETERMINED`/
+`UNCOVERED-ATOM`/`NOT-TRANSLATABLE-LIVENESS`/`LEXSPEC_REFUSED`. Все проверки —
+temp/read-only; deed unsigned, не legal advice/validity, не production/G1;
+T-143 (compat kit) и T-144 (VecDHT) — следующие.
+
+Запуск: `python3 bin/law_bridge_pilot.py --out <temp>`; `python3 tests/law_bridge_cases.py`
+(24/24, WSL/cryptography); см. `pilot/citizen-cell/README.md`.

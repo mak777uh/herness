@@ -1,0 +1,7 @@
+{"id": "read-allow", "deontic": "permission", "kind": "safety", "status": "classified", "reason": ""}
+{"id": "read-deny-write", "deontic": "prohibition", "kind": "safety", "status": "classified", "reason": ""}
+{"id": "read-deny-outside", "deontic": "prohibition", "kind": "safety", "status": "classified", "reason": ""}
+{"id": "read-deny-net", "deontic": "prohibition", "kind": "safety", "status": "classified", "reason": ""}
+{"id": "search-allow", "deontic": "permission", "kind": "safety", "status": "classified", "reason": ""}
+{"id": "search-deny-write", "deontic": "prohibition", "kind": "safety", "status": "classified", "reason": ""}
+{"id": "search-deny-net", "deontic": "prohibition", "kind": "safety", "status": "classified", "reason": ""}

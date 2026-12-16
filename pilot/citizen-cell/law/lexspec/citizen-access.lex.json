@@ -1,0 +1,96 @@
+{
+  "lexspec": "0.1",
+  "id": "citizen-access-pilot",
+  "kind": "clause",
+  "jurisdiction": [
+    "INT"
+  ],
+  "corpus": [
+    {
+      "id": "citizen-access",
+      "title": "Model citizen-cell access clause",
+      "revision": "2026-12-16",
+      "text": "corpus/citizen-access-2026-12-16.txt",
+      "text_sha256": "8f73aa19902e4320838db1bb4b63eca2155ebb5b9f48234d4a6d3402c4f0ed6c"
+    }
+  ],
+  "terms": [
+    {
+      "name": "гражданин-ячейка",
+      "def": "владелец и его представитель в одной citizen-ячейке herness",
+      "status": "closed"
+    },
+    {
+      "name": "собственный архив",
+      "def": "файлы, принадлежащие этой citizen-ячейке",
+      "status": "closed"
+    },
+    {
+      "name": "посредник",
+      "def": "локальный harness/посредник citizen-ячейки",
+      "status": "closed"
+    },
+    {
+      "name": "обращение",
+      "def": "запрос доступа к архиву от гражданина-ячейки",
+      "status": "closed"
+    }
+  ],
+  "atoms": [
+    {
+      "id": "a1",
+      "relation": "right",
+      "bearer": "гражданин-ячейка",
+      "counterparty": "посредник",
+      "action": {
+        "verb": "читать",
+        "object": "собственный архив",
+        "open": false,
+        "class": "access_archive",
+        "negated": false
+      },
+      "conditions": [],
+      "temporal": {
+        "from": "2026-12-16",
+        "until": null
+      },
+      "anchor": {
+        "corpus": "citizen-access",
+        "article": "§1",
+        "span": "Гражданин-ячейка вправе читать собственный архив.",
+        "note": "право доступа"
+      }
+    },
+    {
+      "id": "a2",
+      "relation": "duty",
+      "bearer": "посредник",
+      "counterparty": "гражданин-ячейка",
+      "action": {
+        "verb": "обрабатывать",
+        "object": "обращение",
+        "open": false,
+        "class": "handle_access_request",
+        "negated": false
+      },
+      "conditions": [
+        "обращение получено"
+      ],
+      "temporal": {
+        "from": "2026-12-16",
+        "until": null
+      },
+      "anchor": {
+        "corpus": "citizen-access",
+        "article": "§2",
+        "span": "Посредник обрабатывает обращение гражданина-ячейки о доступе к архиву.",
+        "note": "процедура обработки"
+      }
+    }
+  ],
+  "conflicts_policy": {
+    "default": "report",
+    "lex_specialis": []
+  },
+  "escapes": []
+}

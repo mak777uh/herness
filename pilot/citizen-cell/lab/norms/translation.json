@@ -1,0 +1,54 @@
+{
+  "schema": "norms-translation/1",
+  "entries": [
+    {
+      "rule_id": "read-allow",
+      "source_ids": [
+        "S-001"
+      ]
+    },
+    {
+      "rule_id": "read-deny-write",
+      "source_ids": [
+        "S-002"
+      ]
+    },
+    {
+      "rule_id": "read-deny-outside",
+      "source_ids": [
+        "S-002"
+      ]
+    },
+    {
+      "rule_id": "read-deny-net",
+      "source_ids": [
+        "S-002"
+      ]
+    },
+    {
+      "rule_id": "search-allow",
+      "source_ids": [
+        "S-001"
+      ]
+    },
+    {
+      "rule_id": "search-deny-write",
+      "source_ids": [
+        "S-002"
+      ]
+    },
+    {
+      "rule_id": "search-deny-net",
+      "source_ids": [
+        "S-002"
+      ]
+    }
+  ],
+  "refusals": [
+    {
+      "source_id": "S-004",
+      "code": "NOT-ENFORCEABLE-LIVENESS",
+      "reason": "обязанность уведомлять владельца — obligation/liveness; allow/deny её не выражает; честный отказ с кодом"
+    }
+  ]
+}

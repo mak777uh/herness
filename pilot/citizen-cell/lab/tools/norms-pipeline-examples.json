@@ -1,0 +1,79 @@
+{
+ "schema": "norms-pipeline-examples/1",
+ "examples": [
+  {
+   "id": "ok-source",
+   "kind": "source",
+   "record": {
+    "id": "S-001",
+    "jurisdiction": "model/herness",
+    "article": "REG-JOURNAL §5.1",
+    "span": "журнал ячейки: владелец и посредник читают; посредник пишет и дополняет; прочее не допущено",
+    "sha256": "0f61a53172bd28506be386bc2920c360528691131e84ea92ba6c21401a96f5c4",
+    "version": 1
+   },
+   "expect": "ok"
+  },
+  {
+   "id": "refuse-bad-provenance",
+   "kind": "source",
+   "record": {
+    "id": "S-099",
+    "jurisdiction": "model/herness",
+    "article": "REG-JOURNAL §9.9",
+    "span": "подложенная статья с чужим хешем",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "version": 1
+   },
+   "expect": "refuse:BAD-PROVENANCE"
+  },
+  {
+   "id": "refuse-missing-deontic",
+   "kind": "rule",
+   "policy_effects": {"x-allow": "allow"},
+   "record": {
+    "id": "x-allow",
+    "kind": "safety",
+    "status": "classified",
+    "reason": ""
+   },
+   "expect": "refuse:MISSING-DEONTIC"
+  },
+  {
+   "id": "refuse-deontic-effect-mismatch",
+   "kind": "rule",
+   "policy_effects": {"x-deny": "deny"},
+   "record": {
+    "id": "x-deny",
+    "deontic": "permission",
+    "kind": "safety",
+    "status": "classified",
+    "reason": ""
+   },
+   "expect": "refuse:DEONTIC-EFFECT-MISMATCH"
+  },
+  {
+   "id": "refuse-obligation-classified",
+   "kind": "classify",
+   "record": {
+    "id": "x-obligation",
+    "deontic": "obligation",
+    "kind": "liveness",
+    "status": "classified",
+    "reason": ""
+   },
+   "expect": "refuse:OBLIGATION-MUST-REFUSE"
+  },
+  {
+   "id": "refuse-priority-cycle",
+   "kind": "priority",
+   "record": {
+    "edges": [
+     {"over": "rule-a", "under": "rule-b"},
+     {"over": "rule-b", "under": "rule-a"}
+    ]
+   },
+   "expect": "refuse:PRIORITY-CYCLE"
+  }
+ ]
+}

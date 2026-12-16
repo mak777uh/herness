@@ -1,0 +1,5 @@
+{"id": "PR-001", "over": "read-deny-write", "under": "read-allow", "doctrine": "запрет сильнее разрешения", "source": "S-002"}
+{"id": "PR-002", "over": "read-deny-outside", "under": "read-allow", "doctrine": "запрет сильнее разрешения", "source": "S-002"}
+{"id": "PR-003", "over": "read-deny-net", "under": "read-allow", "doctrine": "запрет сильнее разрешения", "source": "S-002"}
+{"id": "PR-004", "over": "search-deny-write", "under": "search-allow", "doctrine": "запрет сильнее разрешения", "source": "S-002"}
+{"id": "PR-005", "over": "search-deny-net", "under": "search-allow", "doctrine": "запрет сильнее разрешения", "source": "S-002"}
