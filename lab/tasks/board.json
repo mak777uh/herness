@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T00:18:50Z",
+  "updated_at": "2026-12-16T00:25:41Z",
   "tasks": [
     {
       "id": "T-101",
@@ -1874,6 +1874,56 @@
         }
       ],
       "limitations": "T-110: аудит только нажатий prompt-кнопок (append-only JSONL: at/module_id/version/action/cell_id/prompt_chars; без текста prompt/секретов). Файл аудита доступен для записи любому с доступом к data; нет подписи/защиты от подмены, нет owner-auth и granular grant; ошибка записи не блокирует вставку, а показывается. Это не полный task-42/76; WASM/код/сеть/файлы модулям недоступны; активный GUI не перезапускался; релиз не публиковался.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-111",
+      "title": "D-92/task-42 slice: owner-gated включение UI-модулей (по умолчанию выкл; enable/disable + аудит)",
+      "kind": "build",
+      "goal": "D-92 / task-42 UI modules owner gate",
+      "acceptance": "новые модули по умолчанию выключены; владелец включает/выключает кнопкой в панели; enabled-состояние persist в data/ui-modules-enabled.json; действия только у включённых; enable/disable пишутся в аудит без секретов; тесты; docs UI-MODULES; owner-auth/код не заявляются",
+      "status": "done",
+      "owner": "lead",
+      "impact": 4,
+      "cost": "S",
+      "tie": -40,
+      "created_at": "2026-12-16T00:24:18Z",
+      "claimed_at": "2026-12-16T00:24:18Z",
+      "finished_at": "2026-12-16T00:25:41Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "command",
+          "ref": "pwsh test.ps1 (herness-ui-rs: 107 tests)",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "cargo build --release (herness-ui-rs)",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-ui-rs/src/ui_modules.rs",
+          "sha256": "6007322195a8aabcca583b4bbe8dce30b687660fa0f0585ea11984bade3ff286"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-ui-rs/src/app.rs",
+          "sha256": "0af6196f5a7fe3934ff4333144cb082e94643a9306d5ab0193bcf613e07f9ef0"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-ui-rs/docs/UI-MODULES.md",
+          "sha256": "e180035c806bb11f1033eb74c92dd93daf8f678aadf2bfe12c44f0ee4e7ff668"
+        }
+      ],
+      "limitations": "T-111: owner-gate — человеческое нажатие «Включить» в панели, не криптографическая авторизация; состояние в data/ui-modules-enabled.json доступно редактированию при наличии доступа к data. По умолчанию новые модули выключены; enable/disable пишутся в append-only аудит. Модули по-прежнему только декларативные prompt-кнопки: нет WASM/кода/сети/файлов и автоотправки. Полный task-42/76 и owner-auth не закрыты.",
       "reason": null,
       "question": null,
       "controls": null,

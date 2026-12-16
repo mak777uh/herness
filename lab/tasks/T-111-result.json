@@ -1,0 +1,31 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "pwsh test.ps1 (herness-ui-rs: 107 tests)",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "cargo build --release (herness-ui-rs)",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-ui-rs/src/ui_modules.rs",
+      "sha256": "6007322195a8aabcca583b4bbe8dce30b687660fa0f0585ea11984bade3ff286"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-ui-rs/src/app.rs",
+      "sha256": "0af6196f5a7fe3934ff4333144cb082e94643a9306d5ab0193bcf613e07f9ef0"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-ui-rs/docs/UI-MODULES.md",
+      "sha256": "e180035c806bb11f1033eb74c92dd93daf8f678aadf2bfe12c44f0ee4e7ff668"
+    }
+  ],
+  "limitations": "T-111: owner-gate — человеческое нажатие «Включить» в панели, не криптографическая авторизация; состояние в data/ui-modules-enabled.json доступно редактированию при наличии доступа к data. По умолчанию новые модули выключены; enable/disable пишутся в append-only аудит. Модули по-прежнему только декларативные prompt-кнопки: нет WASM/кода/сети/файлов и автоотправки. Полный task-42/76 и owner-auth не закрыты."
+}
