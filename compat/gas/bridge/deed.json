@@ -1,0 +1,36 @@
+{
+  "schema": "herness.gas-bridge-deed.v1",
+  "deed_id": "gdeed-4ff112fc99ecd395b89eb978",
+  "task_id": "gtask-9e7707bba56e3a1f5ae03117",
+  "capability_hash": "sha256:c6f7f940d97be08d7752b919d85ce038df16cfcb1dc29d6add2450328df8e60f",
+  "capability_id": "cap-vector-1",
+  "subject": "agent:main",
+  "level": "A2",
+  "project": "project-alpha",
+  "action": "herness.cell.forge",
+  "resource": "cell:cell-read",
+  "cell": "cell-read",
+  "cell_spec_digest": "sha256:99e79028730fda34f16226fba524608f8d60c94308cd47a620fd5eea0eeb3152",
+  "input_digest": "sha256:4ddc5876eea22b933ccea8986bfb1988bf3c517d76316e758532b083b8da99e3",
+  "output_digest": "sha256:ce615594d446b5c8980f1a838575583d0e35914394f4254a70fb4e65beb90949",
+  "artifact_digest": "sha256:ce615594d446b5c8980f1a838575583d0e35914394f4254a70fb4e65beb90949",
+  "verdict": "PASS",
+  "metrics": {
+    "calls": 3,
+    "max_calls": 4,
+    "duration_ms": 126,
+    "timeout_s": 5.0
+  },
+  "runtime": {
+    "bridge": "0.1.0-p1",
+    "cell_id": "cell-read",
+    "cell_version": "1.0.0",
+    "sandbox": "read-only cell-forge (Python audit-hook; not OS isolation)"
+  },
+  "executor": "ed25519:478bd7e90240ab16c8b46f4367c2c7755a652960043d7edcd258ad5b4fc1de10",
+  "executor_pub": "ed25519:478bd7e90240ab16c8b46f4367c2c7755a652960043d7edcd258ad5b4fc1de10",
+  "created_at": "2026-12-16T17:51:49+00:00",
+  "law_stack_digest": "sha256:ede3762d296a43a6052372b23e4114b5f1626daf6f4db8008112d901c37bb6ca",
+  "policy_digest": "sha256:252c15b6e5fe1dc72e9510b210acf2861dce1b6774a796ebeb6ef7cfdd6957f7",
+  "sig": "ed25519:2d8d19aa2ff1d4b711dc4071daf40eeabd4e9649a102d716ab49ca9917edc47e5988f2105892aa0c7e457100598fc97b96115450e079e9907c1298390036f50b"
+}

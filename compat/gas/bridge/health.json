@@ -1,0 +1,16 @@
+{
+  "schema": "herness.gas-bridge-health.v1",
+  "status": "ok",
+  "version": "0.1.0-p1",
+  "node_id": "ed25519:478bd7e90240ab16c8b46f4367c2c7755a652960043d7edcd258ad5b4fc1de10",
+  "node_pub": "ed25519:478bd7e90240ab16c8b46f4367c2c7755a652960043d7edcd258ad5b4fc1de10",
+  "read_only": true,
+  "no_root_ui_state": true,
+  "counters": {
+    "tasks_ok": 1,
+    "tasks_refused": 0,
+    "capabilities_rejected": 0
+  },
+  "at": "2026-12-16T17:51:49+00:00",
+  "sig": "ed25519:0a4c1478966b603d290f1738893993147809fecb70bb54bd371a1f6baa6a92f416c24939578c6d4d30063dc88a37af462d003764a07545ade4495deb106c710e"
+}

@@ -1,0 +1,75 @@
+{
+  "schema": "herness.gas-bridge-artifact.v1",
+  "digest": "sha256:ce615594d446b5c8980f1a838575583d0e35914394f4254a70fb4e65beb90949",
+  "media_type": "application/json",
+  "bytes": 948,
+  "payload": {
+    "schema": "herness.gas-bridge.cell-result.v1",
+    "cell": "cell-read",
+    "run": {
+      "schema": "herness.cell-run.v1",
+      "id": "cell-read",
+      "version": "1.0.0",
+      "status": "ok",
+      "calls": 3,
+      "max_calls": 4,
+      "tools": [
+        "list",
+        "read"
+      ],
+      "duration_ms": 126,
+      "sandbox_cleaned": true,
+      "input": {
+        "kind": "dir",
+        "files": 2,
+        "bytes": 13
+      },
+      "result": {
+        "status": "ok",
+        "calls": 3,
+        "max_calls": 4,
+        "tools": [
+          "list",
+          "read"
+        ],
+        "list": [
+          {
+            "path": "a.txt",
+            "type": "file",
+            "size": 7
+          },
+          {
+            "path": "b.txt",
+            "type": "file",
+            "size": 6
+          }
+        ],
+        "files": [
+          {
+            "path": "a.txt",
+            "size": 7,
+            "truncated": false,
+            "content": "alpha\r\n"
+          },
+          {
+            "path": "b.txt",
+            "size": 6,
+            "truncated": false,
+            "content": "beta\r\n"
+          }
+        ],
+        "search": null,
+        "search_skipped": false,
+        "budget_exhausted": false,
+        "denied": []
+      },
+      "audit": true,
+      "limits": "read/list/search по копии входа; write/shell/network запрещены; Python-guard, не OS-изоляция; LLM/UI/сеть/запись вне среза"
+    },
+    "input_digest": "sha256:4ddc5876eea22b933ccea8986bfb1988bf3c517d76316e758532b083b8da99e3"
+  },
+  "producer": "ed25519:478bd7e90240ab16c8b46f4367c2c7755a652960043d7edcd258ad5b4fc1de10",
+  "producer_pub": "ed25519:478bd7e90240ab16c8b46f4367c2c7755a652960043d7edcd258ad5b4fc1de10",
+  "created_at": "2026-12-16T17:51:49+00:00",
+  "sig": "ed25519:8252d32328e4f36fda4aca69ee0453a9f5bbb505f62c08b055d18cd4d02207222884e373eecdec308866cdd4b4e5de343b1b4af10fa42102abf7bf2a0706aa0b"
+}

@@ -1,0 +1,21 @@
+{
+  "schema": "herness.gas-bridge-capability.v1",
+  "cap_id": "cap-vector-1",
+  "issuer": "owner:62ff7952d5e0138f9eb7bfff0e835107e9e134224cf85d34e58bbffb35e7d479",
+  "subject": "agent:main",
+  "level": "A2",
+  "project": "project-alpha",
+  "aud": "ed25519:478bd7e90240ab16c8b46f4367c2c7755a652960043d7edcd258ad5b4fc1de10",
+  "action": "herness.cell.forge",
+  "resource": "cell:cell-read",
+  "limits": {
+    "max_calls": 4,
+    "timeout_s": 5
+  },
+  "iat": 1797443499.521761,
+  "exp": 1797443809.521761,
+  "nonce": "nonce-vector-1",
+  "law_stack_digest": "sha256:ede3762d296a43a6052372b23e4114b5f1626daf6f4db8008112d901c37bb6ca",
+  "policy_digest": "sha256:252c15b6e5fe1dc72e9510b210acf2861dce1b6774a796ebeb6ef7cfdd6957f7",
+  "sig": "ed25519:7b5bf2f125cc84dd80df56c796d1aadf42ee63d6dd0dc5cee28085afcef76b552eb73dbc2b55f908d96381cde0ccde16bd6fde41905b4182b62eeed075928b06"
+}

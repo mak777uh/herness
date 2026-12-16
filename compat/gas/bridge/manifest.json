@@ -1,0 +1,51 @@
+{
+  "schema": "herness.gas-bridge.v1",
+  "name": "herness-gas-bridge",
+  "version": "0.1.0-p1",
+  "mode": "P1-read-only",
+  "node_id": "ed25519:478bd7e90240ab16c8b46f4367c2c7755a652960043d7edcd258ad5b4fc1de10",
+  "node_pub": "ed25519:478bd7e90240ab16c8b46f4367c2c7755a652960043d7edcd258ad5b4fc1de10",
+  "owner_pub": "ed25519:62ff7952d5e0138f9eb7bfff0e835107e9e134224cf85d34e58bbffb35e7d479",
+  "capability_schema": "herness.gas-bridge-capability.v1",
+  "actions": [
+    "herness.cell.forge"
+  ],
+  "levels": [
+    "A2",
+    "A3",
+    "A4"
+  ],
+  "project": "project-alpha",
+  "cells": [
+    "cell-read"
+  ],
+  "limits": {
+    "max_calls": 8,
+    "max_timeout_s": 10.0,
+    "max_ttl_s": 3600.0
+  },
+  "surface": [
+    "GET /manifest",
+    "GET /health",
+    "GET /node_pub",
+    "GET /surface/json",
+    "POST /tasks"
+  ],
+  "trust": "owner-signed Ed25519 capability (action/resource/limits/TTL/nonce); never /auth; /deed is not used; /run is not used",
+  "not_supported": [
+    "/auth",
+    "/deed",
+    "/deed/verify",
+    "/run",
+    "/v1/bridges/open"
+  ],
+  "not_claimed": [
+    "GAS/GOS certification or full compatibility",
+    "GUS profile, LLM, local inference, wasm, OS isolation",
+    "production/G1, legal validity, external network",
+    "herness root/UI-state/active history access"
+  ],
+  "read_only": true,
+  "network": "loopback only; adapter/CLI is owner-started",
+  "sig": "ed25519:ed65738c621ebd24ce0b087d52f0f9392e896b4e12314c384675a3f7dab3930d4bb253a2b232aed175430d5c141ab5864060dabb740d5dfe26f2b5e529c5ee0d"
+}

@@ -77,7 +77,7 @@ law corpus (lexspec anchors)
 - **T-144** — VecDHT: R2 подтверждён с оговоркой (flaky relay); R3-контракт (draft) и R4-план discovery — `docs/PARTS-VECDHT-R3-R4.md`; выпуск v1 не заявлен.
 - **T-145** — README/контуры (эта страница и обзоры).
 - **T-235** — recovery core (PASS; host-level/temp).
-- **T-140** — GAS/GOS bridge P1; **T-138** — крипто/ключи; **T-139** — GUS/llm.asm.
+- **T-140** — GAS/GOS bridge P1: read-only `herness-gas-bridge` реализован (temp/loopback; owner-signed capability, cell-forge, artifact/deed verify, 54/54 checks; `docs/GAS-BRIDGE-P1.md`); не сертификация GAS/GOS. **T-138** — крипто/ключи; **T-139** — GUS/llm.asm.
 - **T-137/T-240** — техотбор/self-extension spec (PASS).
 
 Текущая цель — **рабочий инструмент**, глобальная — **сеть ячеек-граждан**. Для глобальной цели нужны R3/R4, API-провайдер, law-пилот, GAS/GOS-совместимость, GUS и человеческие институты; всё это не заменяет D-92 и не должно опережать foundation.

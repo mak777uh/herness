@@ -1,0 +1,18 @@
+{
+  "schema": "herness.gas-bridge-p1-vectors.v1",
+  "generated_at": "2026-12-16T17:51:49Z",
+  "note": "public keys only; private keys were ephemeral and discarded; capability TTL is short (signature/format vector); full flow — tests/gas_bridge_cases.py",
+  "node_id": "ed25519:478bd7e90240ab16c8b46f4367c2c7755a652960043d7edcd258ad5b4fc1de10",
+  "owner_pub": "ed25519:62ff7952d5e0138f9eb7bfff0e835107e9e134224cf85d34e58bbffb35e7d479",
+  "node_pub": "ed25519:478bd7e90240ab16c8b46f4367c2c7755a652960043d7edcd258ad5b4fc1de10",
+  "law_stack_digest": "sha256:ede3762d296a43a6052372b23e4114b5f1626daf6f4db8008112d901c37bb6ca",
+  "policy_digest": "sha256:252c15b6e5fe1dc72e9510b210acf2861dce1b6774a796ebeb6ef7cfdd6957f7",
+  "files": [
+    "manifest.json",
+    "health.json",
+    "node_pub.json",
+    "capability.json",
+    "artifact.json",
+    "deed.json"
+  ]
+}

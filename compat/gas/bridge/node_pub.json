@@ -1,0 +1,7 @@
+{
+  "schema": "herness.gas-bridge.node-pub.v1",
+  "node_id": "ed25519:478bd7e90240ab16c8b46f4367c2c7755a652960043d7edcd258ad5b4fc1de10",
+  "node_pub": "ed25519:478bd7e90240ab16c8b46f4367c2c7755a652960043d7edcd258ad5b4fc1de10",
+  "owner_pub": "ed25519:62ff7952d5e0138f9eb7bfff0e835107e9e134224cf85d34e58bbffb35e7d479",
+  "version": "0.1.0-p1"
+}

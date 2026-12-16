@@ -98,7 +98,7 @@ compatibility kit (black-box fixtures, pinned commits, issue/PR drafts); зде�
   приватно по безопасности; без копирования/форка GAS.
 - **T-142** (после T-141): один citizen-cell pilot law→software bridge
   (`norms_pipeline`+`bridge_contract`, policy bundle, fail-closed, evidence/deed).
-- **T-138** — ключи/шифрование/PQ/HSM; **T-140** — GAS bridge P1; **T-146** —
+- **T-138** — ключи/шифрование/PQ/HSM; **T-140** — GAS bridge P1 (read-only срез реализован, см. §8); **T-146** —
   Union/Charter; **T-147** — документационная коррекция (уже PASS).
 
 ---
@@ -173,6 +173,28 @@ Security-детали — только приватно, не в публичн�
 - `compat/gas/drafts/gas-gos-gus-pr.md` — минимальный docs/fixtures PR;
 - `compat/gas/drafts/herness-issue.md` — внутренние findings/asks;
 - `compat/gas/drafts/herness-pr.md` — PR kit в herness.
+
+## 8. T-140 P1 — read-only verified bridge (herness-gas-bridge)
+
+**Статус:** P1-срез реализован в `gas_bridge/` (`bin/herness_gas_bridge.py`,
+`tests/gas_bridge_cases.py`, `compat/gas/bridge/`); **не** сертификация и не
+external parity. Спека/границы — `docs/GAS-BRIDGE-P1.md`.
+
+- Отдельный сайдкар `herness-gas-bridge`: loopback только `/manifest`,
+  `/health`, `/node_pub`, `/surface/json`, `POST /tasks`; `/auth`, `/deed`,
+  `/deed/verify`, `/run` отсутствуют (404) — не trust anchor, не signing oracle.
+- Owner-signed Ed25519 capability (`herness.gas-bridge-capability.v1`):
+  action/resource/project/limits/TTL/nonce/level A2+; отдельный node key
+  подписывает manifest/health/artifact/deed. Owner-auth PBKDF2 не является A2.
+- Только read-only cell forge (approved `herness.cell-spec.v1`, read/list/search)
+  в temp; artifact+deed подписываются после реального исполнения; независимый
+  `verify_artifact`/`verify_deed` с node pubkey; output tamper/negative tests.
+- Негативы: bad sig/level, expiry/TTL, replay nonce, cross-project, cell вне
+  allowlist, limits, unknown options, output tamper, отсутствие capability/
+  Bearer, `/auth`/`/deed`/`/run` 404. 54/54 checks в `tests/gas_bridge_cases.py`.
+- Это **не** GAS adoption: GAS task/deed/схемы по-прежнему не parity (findings
+  §7.4); внешняя отправка/сертификация не выполнялись; security-детали — только
+  приватно. T-144 VecDHT discovery не подключён; T-138 ключи/PQ — отдельно.
 
 Все черновики явно помечены «не отправлено»; внешних отправок/коммитов в
 чужой репозиторий не было. Лицензии/атрибуция — GAS Apache-2.0, herness MIT,
