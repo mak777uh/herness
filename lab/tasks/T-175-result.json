@@ -70,7 +70,7 @@
     {
       "kind": "file",
       "ref": "bin/room_ui.py",
-      "sha256": "aa9646fab865dbeaa24138d3d785c86a32300d60923d49a54cf468cce07a2b1d"
+      "sha256": "67e5f84868b64d34d80e0a4a6c501c6d589d76d5583e3b235c419147d0776bef"
     },
     {
       "kind": "file",
@@ -80,7 +80,7 @@
     {
       "kind": "file",
       "ref": "tests/t175_speed_cases.py",
-      "sha256": "2c8882939423e8d2274dc9243d53d740dacb4ccb55dbe89d54ba69e0640b2fda"
+      "sha256": "4bcd51851793be48e81ba1b6cf1c8992cd9b7dbf6c5f4176215fa6c687d6a93f"
     },
     {
       "kind": "command",

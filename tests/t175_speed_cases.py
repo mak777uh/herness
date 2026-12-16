@@ -35,6 +35,8 @@ def main() -> int:
             img.write_text("img", encoding="utf-8")
             doc.write_text("doc", encoding="utf-8")
             (r / "README.md").write_text("readme", encoding="utf-8")
+            rt = r / "runtime"
+            rt.mkdir()
             room_ui.ROOT = r
             check("missing stamp → not fresh", room_ui._room_stamp_fresh() is False)
             stamp.write_text("2026-12-17T00:00:00+00:00", encoding="ascii")
@@ -52,16 +54,24 @@ def main() -> int:
                 room_ui._refresh_room_stamp_after_prestart()
                 check("fresh stamp → prestart helper does not spawn build_room", run.call_count == 0)
             stamp.unlink()
-            with mock.patch("subprocess.run") as run:
-                run.return_value = SimpleNamespace(returncode=0)
-                room_ui._refresh_room_stamp_after_prestart()
-                cmd = run.call_args[0][0] if run.call_args else []
-                env = (run.call_args.kwargs.get("env") if run.call_args else {}) or {}
-                check("missing stamp → helper runs existing build_room --check in prestart",
-                      run.call_count == 1 and cmd and cmd[0] == sys.executable
-                      and cmd[1].endswith("build_room.py") and "--check" in cmd)
-                check("helper gives runtime shim env to build_room (root WSL loop-mount capable)",
-                      "runtime" in env.get("PYTHONPATH", "").lower() or "runtime" in env.get("PATH", "").lower())
+            old_rt = os.environ.get("HERNESS_RUNTIME_ROOT")
+            os.environ["HERNESS_RUNTIME_ROOT"] = str(rt)
+            try:
+                with mock.patch("subprocess.run") as run:
+                    run.return_value = SimpleNamespace(returncode=0)
+                    room_ui._refresh_room_stamp_after_prestart()
+                    cmd = run.call_args[0][0] if run.call_args else []
+                    env = (run.call_args.kwargs.get("env") if run.call_args else {}) or {}
+                    check("missing stamp → helper runs existing build_room --check in prestart",
+                          run.call_count == 1 and cmd and cmd[0] == sys.executable
+                          and cmd[1].endswith("build_room.py") and "--check" in cmd)
+                    check("helper gives runtime shim env to build_room (root WSL loop-mount capable)",
+                          str(rt) in env.get("PYTHONPATH", "") and str(rt) in env.get("PATH", ""))
+            finally:
+                if old_rt is None:
+                    os.environ.pop("HERNESS_RUNTIME_ROOT", None)
+                else:
+                    os.environ["HERNESS_RUNTIME_ROOT"] = old_rt
             with mock.patch("subprocess.run", side_effect=OSError("boom")):
                 room_ui._refresh_room_stamp_after_prestart()  # must not throw: first ask still enforces
                 check("helper failure is swallowed; accept-run remains the enforcement", True)

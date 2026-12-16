@@ -837,10 +837,16 @@ def _refresh_room_stamp_after_prestart() -> None:
         import subprocess
 
         env = os.environ.copy()
-        runtime = Path(os.environ.get("HERNESS_RUNTIME_ROOT", r"C:\Users\Admin\AppData\Local\herness-ui\runtime"))
-        if runtime.is_dir():
-            env["PATH"] = str(runtime) + os.pathsep + env.get("PATH", "")
-            env["PYTHONPATH"] = str(runtime) + (
+        runtime = os.environ.get("HERNESS_RUNTIME_ROOT", "")
+        if not runtime:
+            import shutil
+            cmd = shutil.which("python.cmd")
+            if cmd:
+                runtime = str(Path(cmd).parent)
+        runtime_path = Path(runtime) if runtime else None
+        if runtime_path and runtime_path.is_dir():
+            env["PATH"] = str(runtime_path) + os.pathsep + env.get("PATH", "")
+            env["PYTHONPATH"] = str(runtime_path) + (
                 os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else ""
             )
         proc = subprocess.run(
