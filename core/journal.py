@@ -135,6 +135,14 @@ class Journal:
         payload = todo_event(todos, revision=revision, task_id=task_id, updated_at=updated_at)
         return self._append("todo/write", payload)
 
+    def ask_card(self, card: dict) -> dict:
+        """D-92/T-160: карточка вопроса владельцу (payload уже провалидирован)."""
+        return self._append("ask/card", card)
+
+    def ask_answer(self, delivery: dict) -> dict:
+        """D-92/T-160: owner-only ответ/пропуск с callId/card_id; данные, не команда."""
+        return self._append("ask/answer", delivery)
+
     def assistant_message(self, text: str) -> dict:
         return self._append("assistant/message", {"text": text})
 

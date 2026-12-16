@@ -210,6 +210,36 @@ class TodoWriteTool:
         return ToolOutput(json.dumps(body, ensure_ascii=False).encode("utf-8"), b"", 0)
 
 
+class AskUserTool:
+    """D-92/T-160: async ask_user — карточка владельцу, агент НЕ блокируется.
+
+    Возвращает pending/callId сразу; ответы приходят позже как отдельные
+    owner-only сообщения с callId/card_id. Recommended/skip/timeout не согласие;
+    сабагент (caller != main) не спрашивает владельца напрямую.
+    """
+
+    name = "ask_user"
+    meta = {"actions": ("спросить", "уточнить", "согласовать"),
+            "objects": ("владелец", "решение", "вопрос"), "effects": ("state",)}
+
+    def __init__(self, root: Path):
+        from .ask_user import QuestionCardStore
+
+        self.store = QuestionCardStore(root)
+
+    def run(self, questions, mode: str = "async", timeout=None, task_id=None,
+            plan_id=None, run_id=None, caller: str = "main") -> ToolOutput:
+        from .ask_user import AskUserError, card_result
+
+        try:
+            card = self.store.create_card(questions, caller=caller, mode=mode or "async",
+                                          timeout=timeout, task_id=task_id, plan_id=plan_id,
+                                          run_id=run_id)
+        except AskUserError as exc:
+            return ToolOutput(b"", f"ask_user: {exc}".encode("utf-8"), 2)
+        return ToolOutput(json.dumps(card_result(card), ensure_ascii=False).encode("utf-8"), b"", 0)
+
+
 class ToolRouter:
     """Маршрутизация вызова по имени инструмента: цикл отдаёт имя и аргументы."""
 
@@ -220,14 +250,19 @@ class ToolRouter:
         self.grepper = GrepTool(self.root)
         self.lister = ListTool(self.root)
         self.todo = TodoWriteTool()
+        self.ask_user = AskUserTool(self.root)
 
     def run(self, command: str) -> ToolOutput:
         """Совместимость с mock-циклом: без имени — это оболочка."""
         return self.shell.run(command)
 
-    def dispatch(self, name: str, args: dict) -> ToolOutput:
+    def dispatch(self, name: str, args: dict, caller: str = "main") -> ToolOutput:
         if name == "todo_write":
             return self.todo.run(args.get("todos", []), task_id=args.get("task_id"))
+        if name == "ask_user":
+            return self.ask_user.run(args.get("questions", []), mode=args.get("mode", "async"),
+                                      timeout=args.get("timeout"), task_id=args.get("task_id"),
+                                      plan_id=args.get("plan_id"), run_id=args.get("run_id"), caller=caller)
         if name == "read_file":
             return self.reader.run(args.get("path", ""), int(args.get("offset", 1) or 1),
                                    int(args.get("limit", 0) or 0))

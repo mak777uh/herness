@@ -100,6 +100,16 @@ def run(task: str, provider: MockProvider, tool, journal: Journal, max_steps: in
                         )
                     except PlanError:
                         plan_revision -= 1
+                if step.tool.get("name") == "ask_user" and out.ok:
+                    try:
+                        data = json.loads(out.text)
+                        from .ask_user import QuestionCardStore
+                        root = Path(getattr(tool, "root", "."))
+                        card = QuestionCardStore(root).get(data.get("card_id", ""))
+                        if card is not None:
+                            journal.ask_card(card)
+                    except (ValueError, AttributeError, OSError):
+                        pass
                 journal.tool_result(call_id, ref, ok=out.ok, preview=out.text[:400])
                 if hasattr(provider, "observe"):
                     provider.observe(out.text, out.ok)

@@ -1,0 +1,106 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "python tests/ask_user_cases.py — 28/28 ok (async/pending, 2 вопроса, recommended первым не авто-выбор, custom, копятся, late answer, batch, callId/card_id, skip/timeout не согласие, owner-only, subagent, negatives, prompt/tool, CLI)",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "WSL python3 tests/test_contracts.py — 68/68 ok, includes T-160 ask_user case",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "herness-ui-rs cargo test --lib --offline (TEMP=target/ui-test-tmp) — 130/130 passed; ask_user 3/3 включая submit_answer owner-event",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "herness-ui-rs cargo check --bin herness-ui --offline — ok (UI form ask_cards_block, selectable/custom/skip/send/answer-all, owner event в cards.jsonl)",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "python bin/journal_typed.py — PASS, 17 строк манифеста (ask/card, ask/answer легализованы как run_type_untyped, host-словарь не знает ask/*)",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "python bin/callgraph_gate.py — 0 проблем",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "python bin/pointers.py --check — 0 проблем после staging/docs fix",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "core/ask_user.py",
+      "sha256": "f3c14b2935e751b9dd0c8f83fae98f1c08bf532dd5dd072991ae8c1f05f729c9"
+    },
+    {
+      "kind": "file",
+      "ref": "core/tools.py",
+      "sha256": "02c2209c50968b942452d0fcf84acc6a7be766c406c48c78d27007d2f0e241ea"
+    },
+    {
+      "kind": "file",
+      "ref": "core/live.py",
+      "sha256": "f907f31da59c516d62924a37dbd07388e4109aebaacb51db96352fe59ea15d64"
+    },
+    {
+      "kind": "file",
+      "ref": "core/loop.py",
+      "sha256": "7a9096f5f89c2bad2f9f22c85a794558b9252deae280e7c516ab82b674f92bf5"
+    },
+    {
+      "kind": "file",
+      "ref": "core/journal.py",
+      "sha256": "ccbbc32a640948d8c466f5ba10a37b5c6903e946322361425bcfab0fea896c0e"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/ask_user_cards.py",
+      "sha256": "8daad6dc869daea2f4deeeb1b624795bc596505619a86cce141ce194597ab677"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/stream_base.py",
+      "sha256": "ff6e63768c4497d7d7f2c45c2c1a6a8e631358a2681edd56fea8e730aa8b8976"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/room_ui.py",
+      "sha256": "db92dedc504433294a054d51e1d73b62b1b706fd46939e970c52b30091c568d4"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/ASK-USER-T160.md",
+      "sha256": "e2a10a4e39edd6a613688a57a4d03e210edc9fec5f7472b735ab119dd5915718"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/ask_user_cases.py",
+      "sha256": "32bdd35fbccb10f1c967712a3a90b57c14cd951a252f7dfe216a1531ade4c034"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-ui-rs/src/ask_user.rs",
+      "sha256": "9ab16f2a90f8db0383fa1d1c46f543c7d1a378a01a2dfe646b34bf13faedf0bb"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-ui-rs/src/stream.rs",
+      "sha256": "34842c130099cc58de78c5285fefe8528639eae21ba9161a4a1848bb10ad7f09"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-ui-rs/src/app.rs",
+      "sha256": "11f3e8e95a2071135e483dbb6e37ca2bf4e6ea28c437362454241b873a97c0f0"
+    }
+  ],
+  "limitations": "T-160 P0: встроенный ask_user и карточки/форма ответа реализованы в Python live-пути + UI; комнатный Rust loopmod НЕ менялся (R17 sealed successor не делали; T-157 R16 не трогали): комнатный LLM-гость пока не умеет ask_user; встроенный инструмент/промпт доступны в core.live/ToolRouter. UI (herness-ui-rs 3c08f03): форма открытой карточки — выбор варианта (в т.ч. multi), своё поле, пропуск вопроса/карточки, «Отправить ответ» и «Ответить все открытые (пустые = пропуск)»; ответ пишется owner-only event в lab/ask-user/cards.jsonl с callId/card_id и читается Python backend/CLI. Ограничения UI: после отправки live/history-проекция обновляется только новым stream/history-событием или перезагрузкой (нет отдельной живой синхронизации), нет постоянной боковой панели «Вопросы» (карточки в ленте), ручные нажатия в GUI и живой провайдер не прогонялись. UI-ответ не зеркалится в журнал/stream автоматически (CLI/host API и store да); ответы можно давать позже/батчем через CLI или UI-кнопку. Owner-only проверен на store API и CLI (actor=owner; agent/subagent → OWNER_ONLY); сабагент/caller!=main → DELEGATED_CALLER; skip/пустой ответ/timeout — не согласие, recommended первым, но не авто-выбор; negative tests 28/28. Активный root/GUI/state/keys/intake не менялись; deploy/rebuild нет; новые агенты нет; T-152/T-157 не переписывались. T-157 CI f7ca387 зелёный (отдельно)."
+}

@@ -513,7 +513,7 @@ def actions_from_journal(journal: Path) -> list[dict]:
             rest = payload[len("tool/call "):].strip()
             name, _, args = rest.partition(" ")
             args = args.strip()
-            if name == "todo_write":
+            if name in ("todo_write", "ask_user"):
                 pending_tool = None
                 continue
             if len(args) > 120:
@@ -527,6 +527,40 @@ def actions_from_journal(journal: Path) -> list[dict]:
                 pending_tool["status"] = "Done" if payload[len("tool/result "):].startswith("ok") else "Failed"
                 pending_tool = None
     return result
+
+
+def ask_cards_from_records(records) -> list[dict]:
+    """T-160: карточки вопросов и ответы из журнала → история/UI (tolerant)."""
+    cards: dict[str, dict] = {}
+    for kind, payload in records:
+        if kind != 1 or not isinstance(payload, str):
+            continue
+        try:
+            if payload.startswith("ask/card "):
+                data = json.loads(payload[len("ask/card "):])
+                if isinstance(data, dict) and data.get("card_id"):
+                    cards[data["card_id"]] = dict(data)
+            elif payload.startswith("ask/answer "):
+                data = json.loads(payload[len("ask/answer "):])
+                cid = data.get("card_id")
+                if cid in cards and isinstance(data, dict):
+                    cards[cid]["answers"] = data.get("answers", [])
+                    cards[cid]["state"] = "skipped" if data.get("skipped") else "answered"
+                    cards[cid]["answered_at"] = data.get("answered_at")
+                    cards[cid]["delivery"] = data
+        except (ValueError, TypeError):
+            continue
+    return list(cards.values())
+
+
+def ask_cards_from_journal(journal: Path) -> list[dict]:
+    if not journal.exists():
+        return []
+    try:
+        records, _tail, _problems = accept_mod.parse_journal(journal.read_bytes())
+    except Exception:  # noqa: BLE001
+        return []
+    return ask_cards_from_records(records)
 
 
 def todos_from_records(records) -> list[dict]:
@@ -651,6 +685,7 @@ def run_task(task: str, timeout: int = 420, enqueued_at: float | None = None,
         answer = answer_from_journal(journal)
         actions = actions_from_journal(journal)
         todos = todos_from_journal(journal)
+        ask_cards = ask_cards_from_journal(journal)
         if not answer:
             raw = journal.read_bytes().decode("utf-8", errors="replace")
             found = re.search(r"run/end ([^\x00\x06\n]+)", raw)
@@ -669,7 +704,7 @@ def run_task(task: str, timeout: int = 420, enqueued_at: float | None = None,
     (DONE / path.name).write_text(
         json.dumps({**criteria, "verdict": verdict, "answer": answer, "metrics": metrics,
                     "user_message": message, "display_answer": message, "kind": kind,
-                    "actions": actions, "todos": todos},
+                    "actions": actions, "todos": todos, "ask_cards": ask_cards},
                    ensure_ascii=False, indent=1) + "\n",
         encoding="utf-8")
 
@@ -678,7 +713,7 @@ def run_task(task: str, timeout: int = 420, enqueued_at: float | None = None,
            "verdict": verdict, "pending": False, "seconds": seconds, "at": asked_at,
            "asked_at": asked_at, "metrics": metrics,
            "usage": metrics.get("usage"), "cached_tokens": metrics.get("cached_tokens"),
-           "cache_percent": metrics.get("cache_percent"), "actions": actions, "todos": todos}
+           "cache_percent": metrics.get("cache_percent"), "actions": actions, "todos": todos, "ask_cards": ask_cards}
     # D-91: атомарно заменяем pending-строку финальной (без дубля); если финальная
     # запись не удалась — pending и intake остаются для восстановления, не теряем ответ.
     try:

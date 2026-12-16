@@ -87,7 +87,7 @@ def _events_from_journal(journal: Path, model_default: str = "") -> None:
             rest = payload[len("tool/call "):].strip()
             name, _, args = rest.partition(" ")
             args = args.strip()
-            if name == "todo_write":
+            if name in ("todo_write", "ask_user"):
                 last_tool = "todo_write"
                 continue
             if len(args) > 120:
@@ -98,16 +98,38 @@ def _events_from_journal(journal: Path, model_default: str = "") -> None:
                 event["args"] = args
             _append(event)
         elif payload.startswith("tool/result "):
-            if last_tool == "todo_write":
+            if last_tool in ("todo_write", "ask_user"):
                 last_tool = ""
                 continue
             rest = payload[len("tool/result "):].strip()
             ok = rest.startswith("ok")
             event = {"type": "tool_result", "name": last_tool, "ok": ok}
             _append(event)
+    for event in ask_events_from_records(records):
+        _append(event)
     # T-152: todo/write events are a separate projection, not part of actions.
     for event in todo_events_from_records(records):
         _append(event)
+
+
+def ask_events_from_records(records) -> list[dict]:
+    """T-160: ask/card и ask/answer журнала → stream ask_user_card/ask_user_answer."""
+    out: list[dict] = []
+    for kind, payload in records:
+        if kind != 1 or not isinstance(payload, str):
+            continue
+        try:
+            if payload.startswith("ask/card "):
+                data = json.loads(payload[len("ask/card "):])
+                if isinstance(data, dict) and data.get("card_id"):
+                    out.append({"type": "ask_user_card", **data})
+            elif payload.startswith("ask/answer "):
+                data = json.loads(payload[len("ask/answer "):])
+                if isinstance(data, dict) and data.get("callId"):
+                    out.append({"type": "ask_user_answer", **data})
+        except (ValueError, TypeError):
+            continue
+    return out
 
 
 def todo_events_from_records(records) -> list[dict]:

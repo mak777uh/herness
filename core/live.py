@@ -19,6 +19,50 @@ TOOL_SPEC = [
     {
         "type": "function",
         "function": {
+            "name": "ask_user",
+            "description": (
+                "Задать владельцу один или несколько вопросов одной карточкой В ЧАТЕ: варианты, "
+                "recommended (первым, но это НЕ согласие) и поле «свой ответ». Неблокирующий async: "
+                "сразу возвращает pending/callId; продолжай независимую работу, не жди. Ответ владельца "
+                "придёт позже с callId/card_id. skip/тишина/таймаут — не согласие; не выдумывай ответ. "
+                "Для решения/выбора владельца — только этот инструмент; сабагент спрашивает через родителя."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "questions": {
+                        "type": "array", "minItems": 1, "maxItems": 8,
+                        "description": "1..8 связанных вопросов в одной карточке",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {"type": "string"},
+                                "header": {"type": "string"},
+                                "question": {"type": "string"},
+                                "options": {"type": "array", "items": {
+                                    "type": "object",
+                                    "properties": {"label": {"type": "string"}, "description": {"type": "string"},
+                                                   "recommended": {"type": "boolean"}},
+                                    "required": ["label"]}},
+                                "multi_select": {"type": "boolean"},
+                                "allow_custom": {"type": "boolean"},
+                            },
+                            "required": ["id", "question"],
+                        },
+                    },
+                    "mode": {"type": "string", "enum": ["async", "timed"]},
+                    "timeout": {"type": "integer"},
+                    "task_id": {"type": "string"},
+                    "plan_id": {"type": "string"},
+                    "run_id": {"type": "string"},
+                },
+                "required": ["questions"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "todo_write",
             "description": (
                 "Короткий план 3–7 пунктов для многошаговой задачи (в чате и для задачи доски). "
@@ -124,7 +168,11 @@ TOOL_SPEC = [
 
 SYSTEM_TOOLS = (
     "Ты — исполнитель в харнессе. Среда: Windows, команды идут в cmd.exe (bash-конструкции "
-    "вроде ls/find/wc недоступны). У тебя инструменты: shell, read_file, grep, list_dir, fetch, todo_write. "
+    "вроде ls/find/wc недоступны). У тебя инструменты: shell, read_file, grep, list_dir, fetch, todo_write, ask_user. "
+    "Если для решения нужен выбор/ответ владельца — вызови ask_user (несколько вопросов в одной карточке, "
+    "recommended первым, варианты и своё поле); он не блокирует: сразу pending/callId, продолжай независимую "
+    "работу. Ответ придёт позже с callId/card_id; recommended/skip/тишина/таймаут — НЕ согласие. Не выдумывай ответ. "
+    "Для многошаговой задачи веди короткий план 3–7 пунктов через todo_write (whole-list, ≤1 in_progress); "
     "Для многошаговой задачи веди короткий план 3–7 пунктов через todo_write (whole-list, ≤1 in_progress); "
     "это рабочий чеклист, не Plan mode и не acceptance/evidence; не для простых задач и без CoT/секретов. "
     "Для поиска по тексту используй grep, для подсчёта — list_dir с count=true, а не find /c. "
