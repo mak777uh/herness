@@ -121,11 +121,63 @@ pub fn apply_answer(cards: &mut Vec<AskCard>, value: &Value) {
         .and_then(|v| serde_json::from_value::<Vec<AskAnswer>>(v.clone()).ok())
         .unwrap_or_default();
     let skipped = value.get("skipped").and_then(|v| v.as_bool()).unwrap_or(false);
+    // Python QuestionCardStore answer events carry state but no top-level `skipped`.
+    let state = value
+        .get("state")
+        .and_then(|v| v.as_str())
+        .filter(|s| matches!(*s, "skipped" | "answered"))
+        .map(str::to_string)
+        .unwrap_or_else(|| if skipped { "skipped".to_string() } else { "answered".to_string() });
     if let Some(card) = cards.iter_mut().find(|c| c.card_id == cid) {
         card.answers = answers;
-        card.state = if skipped { "skipped".into() } else { "answered".into() };
+        card.state = state;
         card.answered_at = value.get("answered_at").and_then(|v| v.as_str()).map(str::to_string);
     }
+}
+
+/// T-161: read all tolerant card-store events (`lab/ask-user/cards.jsonl`).
+pub fn read_store_events(root: &Path) -> Vec<Value> {
+    let path = root.join("lab/ask-user/cards.jsonl");
+    let Ok(text) = std::fs::read_to_string(path) else {
+        return Vec::new();
+    };
+    text.lines()
+        .filter_map(|line| {
+            let line = line.trim();
+            if line.is_empty() { None } else { serde_json::from_str::<Value>(line).ok() }
+        })
+        .filter(|v| v.is_object())
+        .collect()
+}
+
+/// T-161: owner answer/expire events from the store (no new stream/history needed).
+pub fn answer_events(root: &Path) -> Vec<Value> {
+    read_store_events(root)
+        .into_iter()
+        .filter(|v| matches!(v.get("type").and_then(|x| x.as_str()), Some("answer") | Some("expire")))
+        .collect()
+}
+
+/// T-161: apply all store answer events to a live/history projection.
+/// Returns true when a card actually changed (so UI can refresh immediately).
+pub fn apply_answer_events(cards: &mut Vec<AskCard>, events: &[Value]) -> bool {
+    let before = cards.clone();
+    for event in events {
+        match event.get("type").and_then(|v| v.as_str()) {
+            Some("answer") => apply_answer(cards, event),
+            Some("expire") => {
+                if let Some(cid) = event.get("card_id").and_then(|v| v.as_str()) {
+                    if let Some(card) = cards.iter_mut().find(|c| c.card_id == cid) {
+                        if card.state == "open" {
+                            card.state = "expired".to_string();
+                        }
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    *cards != before
 }
 
 /// T-160: owner нажал «Отправить» в UI-карточке. Пишем owner-only answer event в
@@ -172,7 +224,21 @@ pub fn submit_answer(root: &Path, card: &AskCard, answers: Vec<AskAnswer>, skip:
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
     }
+    // T-161: cards can come from stream/history without an original `card` event
+    // in cards.jsonl (e.g. history-only test/old run). Make the owner answer
+    // readable by Python QuestionCardStore/CLI by appending the missing card
+    // event first; existing cards are never overwritten/duplicated.
+    let events = read_store_events(root);
+    let has_card = events.iter().any(|e| {
+        e.get("type").and_then(|v| v.as_str()) == Some("card")
+            && e.pointer("/card/card_id").and_then(|v| v.as_str()) == Some(card.card_id.as_str())
+    });
     let mut fh = OpenOptions::new().create(true).append(true).open(&path).map_err(|e| e.to_string())?;
+    if !has_card {
+        let card_value = serde_json::to_value(card).map_err(|e| e.to_string())?;
+        writeln!(fh, "{}", serde_json::json!({"type": "card", "card": card_value}))
+            .map_err(|e| e.to_string())?;
+    }
     writeln!(fh, "{}", event).map_err(|e| e.to_string())?;
     Ok(())
 }
@@ -221,11 +287,65 @@ mod tests {
         submit_answer(&root, &card, vec![AskAnswer { id: "q1".into(),
             selected: vec!["B".into()], custom: "своё".into(), skipped: false }], false).unwrap();
         let text = std::fs::read_to_string(root.join("lab/ask-user/cards.jsonl")).unwrap();
-        let v: Value = serde_json::from_str(text.lines().next().unwrap()).unwrap();
+        let lines: Vec<&str> = text.lines().collect();
+        let first: Value = serde_json::from_str(lines[0]).unwrap();
+        assert_eq!(first["type"], "card", "missing card event is added for Python store");
+        let v: Value = serde_json::from_str(lines.last().unwrap()).unwrap();
         assert_eq!(v["type"], "answer");
         assert_eq!(v["delivery"]["callId"], "ask-1");
         assert_eq!(v["delivery"]["card_id"], "qcard-1");
         assert_eq!(v["delivery"]["answers"][0]["selected"][0], "B");
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn store_answer_events_refresh_live_cards_and_python_skipped_state() {
+        let unique = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos()).unwrap_or(0);
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target")
+            .join(format!("ask-refresh-test-{}-{unique}", std::process::id()));
+        std::fs::create_dir_all(root.join("lab/ask-user")).unwrap();
+        let card = AskCard {
+            card_id: "qcard-refresh".into(), call_id: "ask-refresh".into(), state: "open".into(),
+            questions: vec![AskQuestion { id: "q1".into(), prompt: "Q?".into(),
+                options: vec![AskOption { label: "A".into(), ..Default::default() }],
+                allow_custom: true, ..Default::default() }],
+            ..Default::default()
+        };
+        let card_event = serde_json::json!({"type":"card","card":card.clone()});
+        // Python QuestionCardStore format: state=skipped, no top-level `skipped`.
+        let answer_event = serde_json::json!({"type":"answer","card_id":"qcard-refresh",
+            "call_id":"ask-refresh","state":"skipped",
+            "answers":[{"id":"q1","selected":[],"custom":"","skipped":true}],
+            "answered_at":"2026-12-16T22:00:00+00:00","actor":"owner"});
+        std::fs::write(root.join("lab/ask-user/cards.jsonl"),
+            format!("{}\n{}\n", card_event, answer_event)).unwrap();
+        let mut cards = vec![card.clone()];
+        let events = answer_events(&root);
+        assert_eq!(events.len(), 1);
+        assert!(apply_answer_events(&mut cards, &events), "state must change");
+        assert_eq!(cards[0].state, "skipped");
+        assert_eq!(cards[0].call_id, "ask-refresh");
+        assert_eq!(cards[0].answered_at.as_deref(), Some("2026-12-16T22:00:00+00:00"));
+        assert!(!apply_answer_events(&mut cards, &events), "idempotent second refresh");
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn store_answers_are_readable_without_new_stream_and_missing_cards_skip() {
+        let unique = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos()).unwrap_or(0);
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target")
+            .join(format!("ask-poll-test-{}-{unique}", std::process::id()));
+        std::fs::create_dir_all(root.join("lab/ask-user")).unwrap();
+        std::fs::write(root.join("lab/ask-user/cards.jsonl"),
+            "not-json\n{\"type\":\"answer\",\"card_id\":\"qcard-other\",\"state\":\"answered\"}\n").unwrap();
+        let mut cards = cards_from_value(&serde_json::json!([{"card_id":"qcard-live","call_id":"ask-live",
+            "state":"open","questions":[{"id":"q1","prompt":"Q?"}]}]));
+        let events = answer_events(&root);
+        assert_eq!(events.len(), 1, "invalid line skipped; answer event parsed");
+        assert!(!apply_answer_events(&mut cards, &events), "unknown card must not break current card");
+        assert_eq!(cards[0].state, "open");
         let _ = std::fs::remove_dir_all(&root);
     }
 }

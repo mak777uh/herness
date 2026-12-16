@@ -853,4 +853,24 @@ mod tests {
         assert!(live.todos.is_empty());
         assert!(live.actions.is_empty());
     }
+
+    #[test]
+    fn ask_cards_from_stream_accumulate_and_owner_answer_applies() {
+        let mut live = LiveRun::default();
+        apply_event(&mut live, &json!({"type":"run_start","id":"T-161"}));
+        apply_event(&mut live, &json!({"type":"ask_user_card","card_id":"qcard-s1","call_id":"ask-s1",
+            "state":"open","questions":[{"id":"q1","prompt":"Q1?","options":[{"label":"A"}]}]}));
+        apply_event(&mut live, &json!({"type":"ask/card","card_id":"qcard-s2","call_id":"ask-s2",
+            "state":"open","questions":[{"id":"q2","prompt":"Q2?","options":[{"label":"B"}]}]}));
+        assert_eq!(live.cards.len(), 2, "stream cards accumulate");
+        assert_eq!(live.cards[0].questions[0].prompt, "Q1?");
+        apply_event(&mut live, &json!({"type":"ask_user_answer","card_id":"qcard-s1",
+            "call_id":"ask-s1","state":"answered","answered_at":"unix-1",
+            "answers":[{"id":"q1","selected":["A"],"custom":"","skipped":false}]}));
+        assert_eq!(live.cards[0].state, "answered");
+        assert_eq!(live.cards[0].answers[0].selected, vec!["A".to_string()]);
+        assert_eq!(live.cards[1].state, "open", "other card unchanged");
+        apply_event(&mut live, &json!({"type":"run_start","id":"T-162"}));
+        assert!(live.cards.is_empty(), "new run clears live cards; history keeps its own");
+    }
 }

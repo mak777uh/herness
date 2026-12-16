@@ -123,6 +123,8 @@ pub struct HerenessApp {
     /// D-91: опрос mtime истории, чтобы pending/финал от host появлялись без рестарта.
     history_mtime: Option<std::time::SystemTime>,
     history_last_poll: Instant,
+    /// T-161: poll owner answers from lab/ask-user/cards.jsonl (live/history refresh).
+    ask_last_poll: Instant,
     /// D-67: одна авто-перепроверка готовности при transient-ошибке.
     auto_recheck_done: bool,
     /// D-67: warm prestart уже запускался при готовой комнате.
@@ -351,7 +353,8 @@ impl HerenessApp {
     history_keep_last: human::keep_last_from_env(),
     prev_focus_true: false,
     history_mtime: None,
-    history_last_poll: Instant::now(),
+            history_last_poll: Instant::now(),
+            ask_last_poll: Instant::now(),
             auto_recheck_done: false,
             warm_prestart_started: false,
             pending_logged: false,
@@ -593,6 +596,52 @@ impl HerenessApp {
             .and_then(|m| m.modified())
             .ok();
         self.request_focus = true;
+    }
+
+    /// T-161: после owner-ответа (UI/CLI) обновить live и history-проекции
+    /// карточек из того же cards.jsonl, без нового stream/history-события.
+    fn refresh_ask_answers(&mut self) {
+        let events = herness_ui::ask_user::answer_events(&self.root);
+        if events.is_empty() {
+            return;
+        }
+        if let Some(live) = &mut self.live_run {
+            herness_ui::ask_user::apply_answer_events(&mut live.cards, &events);
+        }
+        for cell in &mut self.cells {
+            for row in &mut cell.rows {
+                let Some(slot) = row.extra.get_mut("ask_cards") else { continue };
+                let Some(arr) = slot.as_array() else { continue };
+                let mut cards = herness_ui::ask_user::cards_from_value(
+                    &serde_json::Value::Array(arr.clone()),
+                );
+                if herness_ui::ask_user::apply_answer_events(&mut cards, &events) {
+                    if let Ok(value) = serde_json::to_value(&cards) {
+                        *slot = value;
+                    }
+                }
+            }
+        }
+    }
+
+    fn has_open_ask_cards(&self) -> bool {
+        if let Some(live) = &self.live_run {
+            if live.cards.iter().any(|card| card.state == "open") {
+                return true;
+            }
+        }
+        self.cells.iter().any(|cell| {
+            cell.rows.iter().any(|row| {
+                row.extra
+                    .get("ask_cards")
+                    .map(|value| {
+                        herness_ui::ask_user::cards_from_value(value)
+                            .iter()
+                            .any(|card| card.state == "open")
+                    })
+                    .unwrap_or(false)
+            })
+        })
     }
 
     /// T-134: опрос read-only очереди self-spawn. Новые approved-заявки (кроме baseline)
@@ -3976,6 +4025,13 @@ impl eframe::App for HerenessApp {
         self.auto_minimize_step(&ctx);
         self.maybe_screenshot(&ctx);
         self.pump_events(&ctx);
+        if self.ask_last_poll.elapsed() >= Duration::from_millis(250) {
+            self.ask_last_poll = Instant::now();
+            self.refresh_ask_answers();
+        }
+        if self.has_open_ask_cards() {
+            ctx.request_repaint_after(Duration::from_millis(250));
+        }
         self.plus_menu_ui(&ctx);
         // D-92/task-42 slice: декларативные UI-модули перечитываются без рестарта,
         // пока открыта панель «Модули» (ошибки/удаление файлов видны сразу).
@@ -7009,4 +7065,111 @@ fn save_color_image(path: &std::path::Path, image: &egui::ColorImage) -> Result<
     let mut writer = encoder.write_header().map_err(|e| e.to_string())?;
     writer.write_image_data(raw).map_err(|e| e.to_string())?;
     Ok(())
+}
+
+#[cfg(test)]
+mod t161_ask_form_tests {
+    use super::*;
+
+    fn cards() -> Vec<herness_ui::ask_user::AskCard> {
+        herness_ui::ask_user::cards_from_value(&serde_json::json!([
+            {"card_id":"qcard-ui-a","call_id":"ask-ui-a","state":"open","owner_only":true,
+             "questions":[
+               {"id":"q1","prompt":"Выбор?","options":[{"label":"A","recommended":true},{"label":"B"}],"allow_custom":true},
+               {"id":"q2","prompt":"Свой ответ?","options":[],"allow_custom":true}
+             ]},
+            {"card_id":"qcard-ui-b","call_id":"ask-ui-b","state":"open","owner_only":true,
+             "questions":[{"id":"q3","prompt":"Пропустить?","options":[{"label":"Да"},{"label":"Нет"}],"allow_custom":false}]},
+            {"card_id":"qcard-ui-c","call_id":"ask-ui-c","state":"open","owner_only":true,
+             "questions":[{"id":"q4","prompt":"Что включить?","options":[{"label":"X"},{"label":"Y"},{"label":"Z"}],"multi_select":true,"allow_custom":true}]}
+        ]))
+    }
+
+    fn temp_root(label: &str) -> std::path::PathBuf {
+        let root = std::env::var_os("HERNESS_T161_TEST_ROOT")
+            .map(std::path::PathBuf::from)
+            .unwrap_or_else(|| std::env::temp_dir().join(format!(
+                "herness-ui-t161-{label}-{}", std::process::id()
+            )));
+        let cards = root.join("lab/ask-user/cards.jsonl");
+        let _ = std::fs::remove_file(cards);
+        std::fs::create_dir_all(root.join("lab/ask-user")).unwrap();
+        root
+    }
+
+    fn answer_event(root: &std::path::Path, card_id: &str) -> serde_json::Value {
+        herness_ui::ask_user::read_store_events(root)
+            .into_iter()
+            .rev()
+            .find(|v| {
+                v.get("type").and_then(|x| x.as_str()) == Some("answer")
+                    && v.get("card_id").and_then(|x| x.as_str()) == Some(card_id)
+            })
+            .expect("answer event in cards.jsonl")
+    }
+
+    #[test]
+    fn ask_form_handlers_select_custom_skip_multi_and_refresh_on_temp() {
+        let root = temp_root("handler");
+        herness_ui::ask_user::set_ui_root(root.clone());
+        let mut cards = cards();
+        // A: choice + custom answer through the same handler the "Отправить ответ" button calls.
+        ask_draft_set("qcard-ui-a", "q1", AskDraft { selected: vec!["B".into()], custom: String::new(), skipped: false });
+        ask_draft_set("qcard-ui-a", "q2", AskDraft { selected: Vec::new(), custom: "custom-ok".into(), skipped: false });
+        let status = ask_submit_card(&cards[0], false);
+        assert!(status.starts_with("ответ отправлен"), "{status}");
+        let ev = answer_event(&root, "qcard-ui-a");
+        assert_eq!(ev["state"], "answered");
+        assert_eq!(ev["answers"][0]["selected"][0], "B");
+        assert_eq!(ev["answers"][1]["custom"], "custom-ok");
+        assert_eq!(ev["delivery"]["callId"], "ask-ui-a");
+        // B: skip button path (force_skip).
+        let status = ask_submit_card(&cards[1], true);
+        assert!(status.starts_with("ответ отправлен"), "{status}");
+        let ev = answer_event(&root, "qcard-ui-b");
+        assert_eq!(ev["state"], "skipped");
+        assert_eq!(ev["answers"][0]["skipped"], true);
+        // C: multi-select path.
+        ask_draft_set("qcard-ui-c", "q4", AskDraft { selected: vec!["X".into(), "Y".into()], custom: String::new(), skipped: false });
+        let status = ask_submit_card(&cards[2], false);
+        assert!(status.starts_with("ответ отправлен"), "{status}");
+        let ev = answer_event(&root, "qcard-ui-c");
+        assert_eq!(ev["state"], "answered");
+        assert_eq!(ev["answers"][0]["selected"], serde_json::json!(["X", "Y"]));
+        // T-161 live refresh: apply owner events from cards.jsonl (no new stream/history).
+        let events = herness_ui::ask_user::answer_events(&root);
+        assert!(herness_ui::ask_user::apply_answer_events(&mut cards, &events));
+        assert_eq!(cards[0].state, "answered");
+        assert_eq!(cards[1].state, "skipped");
+        assert_eq!(cards[2].state, "answered");
+        assert_eq!(cards[0].answers[1].custom, "custom-ok");
+        assert!(!herness_ui::ask_user::apply_answer_events(&mut cards, &events));
+        let lines = std::fs::read_to_string(root.join("lab/ask-user/cards.jsonl")).unwrap();
+        let parsed: Vec<serde_json::Value> = lines.lines().filter_map(|l| serde_json::from_str(l).ok()).collect();
+        assert_eq!(parsed.iter().filter(|v| v["type"] == "card").count(), 3, "history-only cards get card events");
+        assert_eq!(parsed.iter().filter(|v| v["type"] == "answer").count(), 3);
+    }
+
+    #[test]
+    fn ask_answer_all_handler_answers_selected_and_skips_empty_on_temp() {
+        let root = temp_root("answerall");
+        herness_ui::ask_user::set_ui_root(root.clone());
+        let mut cards = herness_ui::ask_user::cards_from_value(&serde_json::json!([
+            {"card_id":"qcard-all-1","call_id":"ask-all-1","state":"open",
+             "questions":[{"id":"q1","prompt":"A?","options":[{"label":"A1"},{"label":"A2"}],"allow_custom":true}]},
+            {"card_id":"qcard-all-2","call_id":"ask-all-2","state":"open",
+             "questions":[{"id":"q2","prompt":"B?","options":[{"label":"B1"},{"label":"B2"}],"allow_custom":true}]}
+        ]));
+        ask_draft_set("qcard-all-1", "q1", AskDraft { selected: vec!["A1".into()], custom: String::new(), skipped: false });
+        // Empty draft for qcard-all-2; this mirrors "Ответить все открытые (пустые = пропуск)".
+        for card in cards.iter().filter(|c| c.state == "open") {
+            let s = ask_submit_card(card, false);
+            assert!(s.starts_with("ответ отправлен"), "{s}");
+        }
+        let events = herness_ui::ask_user::answer_events(&root);
+        assert!(herness_ui::ask_user::apply_answer_events(&mut cards, &events));
+        assert_eq!(cards[0].state, "answered");
+        assert_eq!(cards[1].state, "skipped");
+        assert_eq!(cards[1].answers[0].skipped, true);
+    }
 }
