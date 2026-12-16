@@ -1,0 +1,33 @@
+{
+  "captured_at": "2026-12-16T21:47:04Z",
+  "ui_base_head": "6d1b6a1",
+  "ui_after": "d9d486e",
+  "temp_exe": {
+    "path": "C:\\Users\\Admin\\herness-ui-t176-temp\\herness-ui-t176.exe",
+    "size": 28911036,
+    "sha256": "370fbe5db6b9f5cc7fc24f583bdecb4a45bf095345049d9e51ffbdd5af607a13"
+  },
+  "active_ui": {
+    "path": "C:\\Users\\Admin\\herness-ui\\herness-ui.exe",
+    "size": 28631999,
+    "sha256": "532c0f1796c6b92338471dac3b2cf9f66188320f736d2e53173f94774d720832"
+  },
+  "active_gui_pid": 28424,
+  "screenshots": {
+    "a11y-focus-trap-100.png": {
+      "path": "C:\\111\\herness-lab\\results\\E2E-PERIODIC\\T-176-20261217\\a11y-focus-trap-100.png",
+      "size": 545317,
+      "sha256": "4b95e252188f7ffb894c567778cd17e80d0d8a16d5a1ef7ef416eeb3ccd18eed"
+    },
+    "a11y-focus-trap-130.png": {
+      "path": "C:\\111\\herness-lab\\results\\E2E-PERIODIC\\T-176-20261217\\a11y-focus-trap-130.png",
+      "size": 551105,
+      "sha256": "e93a75cfbb125cb1018e076a112d5589f370bee572f9aaaefd0b7a95b0fb7713"
+    },
+    "a11y-focus-trap-150.png": {
+      "path": "C:\\111\\herness-lab\\results\\E2E-PERIODIC\\T-176-20261217\\a11y-focus-trap-150.png",
+      "size": 580644,
+      "sha256": "82e33a6b4ef98811fb60ebc0f6ceaaf224e6daf9d20c18b048bdc2530b6ad9d6"
+    }
+  }
+}

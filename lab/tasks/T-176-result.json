@@ -1,0 +1,24 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {"kind": "test", "ref": "herness-ui-rs cargo test --release --lib — 139/139 passed (T-170 138 + T-176 modal focus-trap test)", "rc": 0},
+    {"kind": "test", "ref": "herness-ui-rs cargo test --release --bin herness-ui — 4/4 passed (T-161 2, T-170 AccessKit + Tab tests)", "rc": 0},
+    {"kind": "command", "ref": "herness-ui-rs cargo check --bin herness-ui — ok", "rc": 0},
+    {"kind": "command", "ref": "GitHub Actions herness-ui run 49912506681 on d9d486e — windows success (Test/Build/Self-test/Complete)", "rc": 0},
+    {"kind": "command", "ref": "UI commit d9d486e pushed to origin/master; active GUI PID 28424 and active exe sha256 532c0f17… unchanged; no deploy/release/tag", "rc": 0},
+    {"kind": "file", "ref": "herness-ui-rs/src/a11y.rs", "sha256": "7de51618bdf789f92a8ea8a2a7a4a6fa651a41dfb8f4dad08783cd471de0d3a5"},
+    {"kind": "file", "ref": "herness-ui-rs/src/app.rs", "sha256": "1b2513bcc6fe403388f0e98b8c7637cd220aaec9254fafb2274a34fb9cbc52f2"},
+    {"kind": "file", "ref": "docs/UI-T176-MODAL-FOCUS.md", "sha256": "f9d88421c8ddd5592cb73ae0a5fdda85b93759c7067325f171bb4378f09665fd"},
+    {"kind": "file", "ref": "lab/tasks/T-176-evidence/lib-tests.txt", "sha256": "1579b3bc96a1e0a177cf8b49b749961ee68d9ccf94c6d113286e4ed7a05d5bd8"},
+    {"kind": "file", "ref": "lab/tasks/T-176-evidence/bin-tests.txt", "sha256": "fc331ac422884f73b7abc3b6471ae41aea9cdeb08862c97a75342d217c4369ed"},
+    {"kind": "file", "ref": "lab/tasks/T-176-evidence/cargo-check-bin.txt", "sha256": "8e128a091b768d2dc257856138e6951e927514aafe5692eebe914f980f589df3"},
+    {"kind": "file", "ref": "lab/tasks/T-176-evidence/screenshot-hashes.json", "sha256": "c9dab8ba408dec6c654dc47ca3b1fac88a96defef321728b63c995e5933929c5"},
+    {"kind": "file", "ref": "lab/tasks/T-176-evidence/build-context.json", "sha256": "fb06a8624f6a245afe29c92a2babf08753b847634b8e4963a901d5c3f8a2fa21"},
+    {"kind": "file", "ref": "lab/tasks/T-176-evidence/ci-run-49912506681.json", "sha256": "cde8b5764085a7f4838a984c60fbed4c002258f9e981582a052964015a890cea"},
+    {"kind": "file", "ref": "lab/tasks/T-176-evidence/toolchain-context.json", "sha256": "ab9f387b30d1fd84c0a24f8db8f557b9c0d92d67e4bf1c2291e12fb44423338b"},
+    {"kind": "file", "ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-176-20261217/a11y-focus-trap-100.png", "sha256": "4b95e252188f7ffb894c567778cd17e80d0d8a16d5a1ef7ef416eeb3ccd18eed"},
+    {"kind": "file", "ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-176-20261217/a11y-focus-trap-130.png", "sha256": "e93a75cfbb125cb1018e076a112d5589f370bee572f9aaaefd0b7a95b0fb7713"},
+    {"kind": "file", "ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-176-20261217/a11y-focus-trap-150.png", "sha256": "82e33a6b4ef98811fb60ebc0f6ceaaf224e6daf9d20c18b048bdc2530b6ad9d6"}
+  ],
+  "limitations": "T-176 — targeted safe fix P2 T-170, НЕ полный WCAG/screen-reader. Сделано: ShortcutsHelpState запоминает предыдущий focused Id при open; close(restore=true) возвращает его на F1/Esc/кнопке; Ctrl+K в app закрывает overlay через close(false) и ставит request_focus=true на composer (старый фокус намеренно не возвращается). render_shortcuts_overlay consumes Tab/Shift+Tab пока overlay открыт и каждый кадр просит фокус на кнопке «Закрыть (Esc)»; фоновая кнопка не получает фокус. Открытие из F1/пункта «+» использует тот же state (пункт меню захватывает focus до закрытия меню). Тест t176_modal_traps_tab_closes_esc_and_restores_focus (egui synthetic RawInput, run_pass/root_ui): фон→open запоминает Id→overlay-кнопка имеет focus→5× Tab/Shift+Tab удерживают focus→Esc закрывает и возвращает ровно прежний Id→F1 открывает/закрывает с возвратом→close(false) не восстанавливает. Проверка focus по egui memory Id; AccessKit для overlay Area не использован (Area может не попадать в корневой delta), но прежние T-170 AccessKit tests зелёные. lib 139/139, bin 4/4, cargo check ok; CI 49912506681 windows success; temp screenshots 100/130/150 (demo hook HERNESS_UI_DEMO_SHORTCUTS=1, не ручной F1). ГРАНИЦЫ: ручные CUA-клики/реальный ОС-ввод НЕ выполнялись (APP_APPROVAL_UNAVAILABLE, approval отключены, обход не применялся); focus-trap только keyboard Tab/Shift+Tab на единственном контроле overlay; pointer-события фона за overlay не блокируются; screen-reader/NVDA/Narrator/VoiceOver и полный WCAG не заявляются; если до открытия focus=None, возвращать нечего (no-op); Ctrl+K намеренно ведёт в composer; прочие overlay/меню не являются modal focus-trap. Temp screenshots показывают «комната временно не готова» из-за temp root; live-провайдер не запускался. Active GUI PID 28424, active herness-ui.exe sha256 532c0f17... (28631999 b) не менялись; active root/keys/intake не тронуты; deploy/release/tag нет; T-173 candidate остаётся отдельным и готовым к owner-approved deploy; T-176 temp exe 370fbe5d... (28911036 b) не deployed."
+}

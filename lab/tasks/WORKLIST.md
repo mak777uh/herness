@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T21:22:00Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T21:47:19Z`.
 
 ## Сводка
-- всего задач: 126
-- open: 0; active: 0; blocked: 54; done: 72
+- всего задач: 127
+- open: 0; active: 0; blocked: 54; done: 73
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -133,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-176` — PASS · 2026-12-16T21:47:19Z — UI a11y: focus-trap overlay подсказки + возврат фокуса (после T-170 P2)
 - `T-173` — PASS · 2026-12-16T21:22:00Z — UI deploy-preflight after T-170: candidate build/tests/hashes on 6d1b6a1 (no deploy)
 - `T-174` — PASS · 2026-12-16T21:18:37Z — Root readiness after T-170/T-172: rebuild/deep; verify addcae7 CI and pending intake
 - `T-172` — PARTIAL · 2026-12-16T21:11:53Z — OPT-021 path B Phase 0: host-side task decomposition/scope guard prototype
@@ -152,7 +153,6 @@
 - `T-152` — PASS · 2026-12-16T18:31:10Z — Future: реализовать plan/todo-чеклист и полосу активности в herness (чат + board-планы; P0/P1/P2); требует решения владельца по D-38
 - `T-140` — PASS · 2026-12-16T18:01:19Z — D-92/M7/M32: GAS/GOS verified bridge P1 — read-only owner-signed capability → manifest/health/cell-forge artifact/deed; не доверять открытому /auth
 - `T-159` — PASS · 2026-12-16T17:50:00Z — D-92/license+owner decisions: MIT UI license added; записать 18 решений владельца
-- `T-138` — PASS · 2026-12-16T17:48:50Z — D-92: криптография и ключевая иерархия herness — at-rest AEAD, key broker, per-project DEK, делегирование subkey, PQ hybrid, замеры; без «невозможно сломать»
 
 ## Stuck-guard
 

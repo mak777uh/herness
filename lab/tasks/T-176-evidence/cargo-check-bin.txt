@@ -1,0 +1,93 @@
+   Compiling herness-ui v0.1.0 (C:\111\herness-ui-rs)
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+   --> src\a11y.rs:135:31
+    |
+135 |     egui::Area::new(egui::Id::new("herness-shortcuts-help"))
+    |                               ^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `herness-ui` (lib) generated 1 warning
+warning: use of deprecated method `egui::Panel::show_inside`: Renamed to `show`
+    --> src\app.rs:4339:26
+     |
+4339 |                         .show_inside(ui, |ui| {
+     |                          ^^^^^^^^^^^
+     |
+     = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+    --> src\app.rs:4623:46
+     |
+4623 |         let area = egui::Area::new(egui::Id::new("herness-plus-menu"))
+     |                                              ^^^
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+    --> src\app.rs:4715:55
+     |
+4715 | ...                   .id(egui::Id::new("plus-goal-input"))
+     |                                     ^^^
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+    --> src\app.rs:5520:34
+     |
+5520 |         let input_id = egui::Id::new(("herness-input", cell_id.clone()));
+     |                                  ^^^
+
+warning: use of deprecated method `egui::ColorImage::size`: Renamed 'resolution'
+    --> src\app.rs:7103:33
+     |
+7103 |     let [width, height] = image.size();
+     |                                 ^^^^
+
+warning: unused variable: `project_name`
+    --> src\app.rs:2593:13
+     |
+2593 |         let project_name = self
+     |             ^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_project_name`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> src\app.rs:6179:9
+     |
+6179 |     let mut switch_request: Option<usize> = None;
+     |         ----^^^^^^^^^^^^^^
+     |         |
+     |         help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> src\app.rs:6182:9
+     |
+6182 |     let mut delete_request: Option<String> = None;
+     |         ----^^^^^^^^^^^^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: fields `board_initialized` and `schedule_edit_id` are never read
+   --> src\app.rs:186:5
+    |
+ 98 | pub struct HerenessApp {
+    |            ----------- fields in this struct
+...
+186 |     board_initialized: bool,
+    |     ^^^^^^^^^^^^^^^^^
+...
+207 |     schedule_edit_id: Option<String>,
+    |     ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `stop_goal` is never used
+    --> src\app.rs:1375:8
+     |
+ 210 | impl HerenessApp {
+     | ---------------- method in this implementation
+...
+1375 |     fn stop_goal(&mut self) {
+     |        ^^^^^^^^^
+
+warning: `herness-ui` (bin "herness-ui") generated 10 warnings (run `cargo fix --bin "herness-ui" -p herness-ui` to apply 3 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.60s
