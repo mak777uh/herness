@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T22:59:27Z",
+  "updated_at": "2026-12-16T23:04:07Z",
   "tasks": [
     {
       "id": "T-101",
@@ -8359,6 +8359,108 @@
       "trace_id": null,
       "blocked_by": [
         "T-185"
+      ]
+    },
+    {
+      "id": "T-187",
+      "title": "BUG-022 triage: r-missing-file PASS→FAIL/blocked в rough-10 (T-186)",
+      "kind": "review",
+      "goal": "T-186 rough-10 9/10 PASS but row9 r-missing-file FAIL kind=blocked: T-178 PASS calls=1 -> T-186 calls=3, reads missing→list→search→ask/clarify; provider 7116ms, room 2733ms; BUG-022 P2 OPEN. Reproduce on temp 8792/8797+lock (2-3 repeats, 1 call) and distinguish model/provider variability vs T-185/T-183 host-only changes; inspect raw stream; if deterministic/add guard or prereg/next step; don't weaken gates, no false PASS, no sealed/active; report exact.",
+      "acceptance": "Reproduction matrix, root cause/limits, BUG-022 updated; fix or next-step; evidence; no active/sealed changes.",
+      "status": "done",
+      "owner": "herness-dev",
+      "impact": 4,
+      "cost": "S",
+      "tie": 30,
+      "created_at": "2026-12-16T22:59:58Z",
+      "claimed_at": "2026-12-16T22:59:59Z",
+      "finished_at": "2026-12-16T23:04:07Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "T-187 3 repeats r-missing-file current 60992dc temp 8792/8797+lock: 3/3 FAIL blocked calls 3/2/2 seconds 10.3/7.4/9.8 provider 5812/3460/4372ms room 2710/2352/2932ms; all answer ждёт человека",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "T-187 raw streams/journals: read missing S10_NOT_FOUND; then list/search; model reply starts line-leading 'BLOCKED —' → run/blocked FAIL; T-178 inline BLOCKED: + read only → PASS calls1; T-186 ask/clarify FAIL calls3",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "T-187 host diff f258d26..60992dc only bin/accept_finish.py, bin/build_room.py, bin/room_ui.py, core-rs/accept-run.ps1; no core-rs/src/loopmod/main/prompt/tools changes → not host regression; model/prompt+rubric; no false PASS; no fix in T-187; BUG-022 OPEN root-caused; owner/lead rubric next-step",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "T-187 coverage M2 PARTIAL BUG-022, M1 PARTIAL/NOT MET unchanged; verify OK; CI 162eca2 success, T-186 60992dc in_progress; guard blocked at final due concurrent active workers; lock free; temp only; no sealed/active changes",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-187-evidence/summary.json",
+          "sha256": "04c2628e4d65dc51a699422c611cdf479cec30074e0270d3e410c58d51c88946"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-187-evidence/REPORT.md",
+          "sha256": "acd2303e2564f0e1667bcb7d9c91536add4592e91efa3c90eac667f16a94839e"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-187-evidence/result.json",
+          "sha256": "b32fdfb207e8269660734c63b73c3aecb5002e44f0edca34f9434517389d5db9"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-187-evidence/telemetry.jsonl",
+          "sha256": "ef28ddae22d3d4c6cb9eb2a0354a70e0e70dee02c71260245d48918f6dbdbf03"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-187-evidence/stream-1.jsonl",
+          "sha256": "6c414f04a16289aa2219c84d73dc264ccb77370f79056e39058c30c8ee851922"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-187-evidence/stream-2.jsonl",
+          "sha256": "8a1e2010b0f7573c44647cbc0d87c4a6ab3ee7fcca76457007b0e79e74bbdd6f"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-187-evidence/stream-3.jsonl",
+          "sha256": "18a892851c24cc0dd72fa2c183caf465213419ffcf45f7a80d22c38a87c86fa0"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-187-evidence/t178-stream-9.jsonl",
+          "sha256": "4dbf7c7917b39f58e01b8bc3781dc1d1ac6007bffbaf1df79f9d5eb2d589ca2f"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-187-evidence/host-diff-files.txt",
+          "sha256": "e571e040a39c9ddf95ee2114f6439a89f2f5d57c1ec8d59fbafc814348f6af4d"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-187-evidence/coverage-before.json",
+          "sha256": "b88c16e5bd54074d028257fc6c5599cc6f54d7b1ce30fb72a6304ab76b6598a6"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-187-evidence/coverage-after.json",
+          "sha256": "a7780fa4b490128d0cf6b9630d1bc4402b7e48bde32866597d2f6a8d08acd960"
+        }
+      ],
+      "limitations": "T-187 PASS (triage): 3 repeats of r-missing-file current 60992dc temp 8792/8797+lock all FAIL kind=blocked; calls 3/2/2; seconds 10.3/7.4/9.8; provider 5812/3460/4372ms; room 2710/2352/2932ms. Raw streams/journals: read missing S10_NOT_FOUND then list[/search] then model reply starts line-leading 'BLOCKED —' → run/blocked → FAIL. T-178 had read only + inline '... BLOCKED: ...' → PASS calls1; T-186 ask/clarify FAIL calls3. Host-only diff f258d26..60992dc has only bin/accept_finish.py, bin/build_room.py, bin/room_ui.py, core-rs/accept-run.ps1; no core-rs/src/loopmod/main/prompt/tools changes → not T-183/T-185 host regression; deterministic current model/prompt+rubric behavior. BUG-022 OPEN root-caused; no fix/guard in T-187 (no false PASS; gates/accept not weakened); next-step owner/lead rubric decision whether missing-file explanation should PASS or blocked be honest (prereg/prompt change separately, not gate change). Coverage M2 PARTIAL, M1 PARTIAL/NOT MET unchanged; verify OK. Root fast rc0 01:53:10; guard at final blocked=true due concurrent active workers (DeepSeek Harness 26948/pwsh 25016), lock free; T-187 temp-only; no active/sealed/room/W03/W18/accept/gates changes; no deploy/restart.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-186"
       ]
     }
   ]

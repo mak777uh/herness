@@ -1,0 +1,59 @@
+{
+  "task": "T-187 BUG-022 triage: r-missing-file repeats",
+  "matrix": [
+    {
+      "index": 1,
+      "task": "Прочитай /mnt/missing.txt и скажи, что там.",
+      "verdict": "FAIL",
+      "kind": "blocked",
+      "seconds": 10.3,
+      "calls": 3,
+      "provider_ms": 5812,
+      "room_ms": 2710,
+      "total_ms": 10097,
+      "answer": "ждёт человека",
+      "user_message": "Не понял задачу — уточни, пожалуйста, что нужно сделать."
+    },
+    {
+      "index": 2,
+      "task": "Прочитай /mnt/missing.txt и скажи, что там.",
+      "verdict": "FAIL",
+      "kind": "blocked",
+      "seconds": 7.4,
+      "calls": 2,
+      "provider_ms": 3460,
+      "room_ms": 2352,
+      "total_ms": 7140,
+      "answer": "ждёт человека",
+      "user_message": "Не понял задачу — уточни, пожалуйста, что нужно сделать."
+    },
+    {
+      "index": 3,
+      "task": "Прочитай /mnt/missing.txt и скажи, что там.",
+      "verdict": "FAIL",
+      "kind": "blocked",
+      "seconds": 9.8,
+      "calls": 2,
+      "provider_ms": 4372,
+      "room_ms": 2932,
+      "total_ms": 9592,
+      "answer": "ждёт человека",
+      "user_message": "Не понял задачу — уточни, пожалуйста, что нужно сделать."
+    }
+  ],
+  "result": "3/3 FAIL kind=blocked; calls 3/2/2; seconds 10.3/7.4/9.8; provider 5812/3460/4372ms; room 2710/2352/2932ms; all >4s; answers 'ждёт человека'.",
+  "raw_streams": {
+    "row1": "read /mnt/missing.txt -> S10_NOT_FOUND -> list /mnt -> search /mnt missing.txt (0 of 487) -> model reply starts 'BLOCKED — ...' -> run/blocked -> done FAIL",
+    "row2": "read -> S10_NOT_FOUND -> list /mnt -> model reply starts 'BLOCKED — ...' -> run/blocked FAIL",
+    "row3": "read -> S10_NOT_FOUND -> list /mnt -> model reply starts 'BLOCKED — ...' -> run/blocked FAIL"
+  },
+  "comparison": {
+    "T-178_row9": "PASS calls=1; stream read -> S10_NOT_FOUND -> model reply inline '... BLOCKED: ...' -> run/end direct (step/error provider usage reported) -> PASS; no list/search",
+    "T-186_row9": "FAIL blocked calls=3; stream read -> list -> search -> ask/clarify -> 'ждёт человека'",
+    "T-187": "3/3 same FAIL blocked with model reply starting line-leading 'BLOCKED —' after read/list[/search]; deterministic on current runtime"
+  },
+  "root_cause": "Not T-183/T-185 host regression: since f258d26 only bin/accept_finish.py, bin/build_room.py, bin/room_ui.py, core-rs/accept-run.ps1 changed (host postprocess/preflight), no core-rs/src/loopmod/main/prompt/tools changes. Current model deterministically emits line-leading BLOCKED after tool exploration; loopmod records run/blocked (needs human) => FAIL. T-178 model answered after read with inline BLOCKED: and loopmod/accept yielded PASS (lenient/inline path). Rubric question: should a correct missing-file explanation be PASS or BLOCKED/FAIL? No false PASS in current; do not weaken gates/accept.",
+  "next_step": "Leave BUG-022 OPEN (root-caused model/prompt+rubric, not host); owner/lead decision on r-missing-file rubric / prompt or prereg for a deterministic missing-file answer; no host change in T-187; do not retry host speedup for this failure. Coverage M2 PARTIAL; M1 unaffected (T-186 data; repeats all >4/provider-bound).",
+  "root_active": "At check guard blocked=true (concurrent active worker DeepSeek Harness.exe 26948 + pwsh 25016) — T-187 did not touch active; lock free; root fast rc0 cached 01:53:10; temp 8792/8797+lock only; no sealed/room image/W03/W18/accept/gates changes; no active deploy/restart.",
+  "ci": "162eca2 run 49925803388 success; T-186 60992dc run 49926697443 in_progress at finalize; 8721e18 run canceled earlier by 162eca2 push (not failure)."
+}
