@@ -1,0 +1,15 @@
+{
+  "schema": "herness.capability.v1",
+  "cap_id": "cap-herness-gas-001",
+  "issuer": "owner:18ac63f5b58ad92d91c77db3a73945f280606b82d38307c3a1fe8da7d69a4213",
+  "subject": "agent:main",
+  "cell_id": "citizen:pilot",
+  "aud": "ed25519:ba9da9263e455e6d1cb2e6515fb41095396f2617c085ea4b386fd2db1e6bacaf",
+  "action": "herness.policy.evaluate",
+  "resource": "archive:citizen",
+  "law_stack_digest": "sha256:ede3762d296a43a6052372b23e4114b5f1626daf6f4db8008112d901c37bb6ca",
+  "iat": 1765900000,
+  "exp": 4102444800,
+  "nonce": "herness-gas-compat-001",
+  "sig": "ed25519:6e61e2941cc6c0560aa3ef91ba726ecb5b745e105f636deabb2ad468f3480a268a180717a73719172fb752bc4f0a9f4b0f463e75275f09793b7b452f9cb60606"
+}

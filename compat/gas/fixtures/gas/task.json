@@ -1,0 +1,20 @@
+{
+  "id": "task-herness-compat-001",
+  "kind": "herness.policy.evaluate",
+  "payload": "{\"action\":\"read\",\"cell_id\":\"citizen:pilot\",\"resource\":\"archive:citizen\"}",
+  "status": "queued",
+  "created": "2026-12-16T16:05:00+00:00",
+  "node_id": null,
+  "subject": "agent:main",
+  "auth_level": "A2",
+  "target_node": null,
+  "claimed_by": null,
+  "result": null,
+  "capability_hash": "a16ba97e13404b8f999dae86c168e8da1a2169598f975da2805cba1b4b48444a",
+  "herness": {
+    "cell_id": "citizen:pilot",
+    "law_stack_digest": "sha256:ede3762d296a43a6052372b23e4114b5f1626daf6f4db8008112d901c37bb6ca",
+    "policy_digest": "sha256:252c15b6e5fe1dc72e9510b210acf2861dce1b6774a796ebeb6ef7cfdd6957f7",
+    "note": "GAS task is unsigned in pinned commit"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "schema": "herness.gas-compat-pin.v1",
+  "repo": "https://github.com/maerolove/gas-gos-gus",
+  "commit": "a008190d63ea15535a65c5325774a802f1006c9d",
+  "commit_date": "2026-12-16T17:42:42+03:00",
+  "license": "Apache-2.0",
+  "herness_license": "MIT",
+  "pin_scope": "gnu/ manifest, capability, deed, task schema and gnu.verify behavior; no GAS/GOS source copied into herness",
+  "fixture_kind": "black-box test vectors; not certification",
+  "checked_at": "2026-12-16"
+}

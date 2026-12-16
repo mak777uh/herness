@@ -100,3 +100,87 @@ compatibility kit (black-box fixtures, pinned commits, issue/PR drafts); зде�
   (`norms_pipeline`+`bridge_contract`, policy bundle, fail-closed, evidence/deed).
 - **T-138** — ключи/шифрование/PQ/HSM; **T-140** — GAS bridge P1; **T-146** —
   Union/Charter; **T-147** — документационная коррекция (уже PASS).
+
+---
+
+## 7. T-143 compatibility kit (black-box fixtures, pinned commit)
+
+**Статус:** kit реализован в `compat/gas/`; это **не сертификация** и не
+заявление «полной совместимости». Код gas-gos-gus не копировался/не форкался;
+внешняя отправка issue/PR **не выполнялась** (черновики лежат локально).
+Security-детали — только приватно, не в публичные issue/логи.
+
+### 7.1 Pinned commit и лицензии
+
+- Репозиторий: `https://github.com/maerolove/gas-gos-gus` (атрибуция).
+- Pinned commit: `a008190d63ea15535a65c5325774a802f1006c9d`
+  (2026-12-16T17:42:42+03:00), Apache-2.0; herness — MIT.
+- Зафиксировано в `compat/gas/PINNED.json`; scope — публичные поля
+  `gnu.verify`/manifest/capability/deed/task pinned commit, без копирования кода.
+
+### 7.2 Fixtures/verifier
+
+- `compat/gas/fixtures/gas/` — подписанные GAS-форматные black-box fixtures:
+  manifest, capability, task, deed (+ `deed-input.txt`/`deed-output.txt`);
+  `compat/gas/fixtures/keys/` — только публичные тестовые ключи (base64).
+- `compat/gas/fixtures/herness/` — снимки T-141 provider manifest/capability
+  (наша схема); используются для mapping/демонстрации несовместимости.
+- `compat/gas/verify.py` — наш независимый verifier (без импорта `gnu.*`);
+  `compat/gas/build_fixtures.py` — генератор GAS-форматных fixtures с
+  эфемерными тестовыми ключами (private keys не сохраняются);
+  `bin/gas_compat_verify.py` — CLI нашего verifier.
+- `tests/gas_compat_cases.py` — positive/negative и двусторонняя проверка;
+  `test_contracts.py` запускает helper. CI без сети: внешняя `gnu.*`-часть
+  выполняется только при локальном pinned checkout (`GAS_REPO` или lab/review);
+  без него — явный SKIP, наш verifier/fixtures/negative всё равно проверяются.
+
+### 7.3 Двусторонняя проверка (локально, temp, без сети)
+
+- Наш verifier и `gnu.verify` (pinned) согласованно принимают
+  manifest/capability/deed; deed проверяется с `--cap`; task — только наш
+  структурный verifier (в pinned GAS task не имеет криптографического verify).
+- Tampered manifest/capability/deed отвергаются обоими; expired capability
+  отвергается обоими (наш verifier и `gnu.verify`).
+- Наши generated GAS-форматные fixtures (из T-142 metadata: `citizen:pilot`,
+  law/policy digests в extension/resource) также принимаются `gnu.*`.
+- T-141 provider fixtures принимаются нашим verifier (owner-signed Ed25519
+  capability); `gnu.*` их не проверяет — другая схема manifest/capability;
+  это зафиксировано как несовместимость, а не «полная совместимость».
+
+### 7.4 Несовместимости/findings (не маскируются)
+
+1. **Action namespace:** GAS `ALLOWED_ACTIONS` = infer/summarize/ocr/transcribe/
+   docs/reflex; herness actions (`herness.cell.read`, `herness.law.read`,
+   `herness.policy.evaluate`, `herness.bridge.check`) не входят. Fixture
+   использует `docs` как compat-действие; это не semantic mapping политики/моста.
+2. **Trust/deed/run:** GAS `/auth` не trust anchor herness; `/deed` не
+   используется как proof/signing oracle; `/run` не используются. Наш anchor —
+   owner-signed Ed25519 capability (`herness.capability.v1`).
+3. **Форматы:** GAS — base64 Ed25519/JSON; herness provider/T-142 — ed25519:<hex>/
+   canonical JSON, свои схемы. Прямая взаимозаменяемость не заявляется; нужен
+   adapter/согласование полей.
+4. **Task:** в pinned GAS task не подписан и не имеет verifier; наш verifier
+   проверяет структуру + optional `capability_hash`. Это finding, не parity.
+5. **Deed:** T-142 deed unsigned (`signed:false`), внешний deed.verify/подпись
+   остаётся T-143-обсуждением/P2; GAS deed-подпись не выдаётся за нашу.
+6. **Manifest:** herness provider manifest — не GAS node manifest; extension
+   поля (`cell_id`, `law_stack_digest`, `policy_digest`, cell_kind citizen)
+   передаются в GAS fixtures в extra/resource полях, семантика не согласована.
+
+### 7.5 Drafts (не отправлены)
+
+- `compat/gas/drafts/gas-gos-gus-issue.md` — findings/asks для gas-gos-gus;
+- `compat/gas/drafts/gas-gos-gus-pr.md` — минимальный docs/fixtures PR;
+- `compat/gas/drafts/herness-issue.md` — внутренние findings/asks;
+- `compat/gas/drafts/herness-pr.md` — PR kit в herness.
+
+Все черновики явно помечены «не отправлено»; внешних отправок/коммитов в
+чужой репозиторий не было. Лицензии/атрибуция — GAS Apache-2.0, herness MIT,
+названия `GAS`/`GOS`/`GUS`/`gnu.*` — атрибуция maerolove/gas-gos-gus.
+
+### 7.6 Границы
+
+Не сертификация, не «полная совместимость», не стандарт и не принятие со стороны
+GAS/GOS; GAS/GOS — прототип; security-детали — приватно; нет production/G1,
+нет юридических claims; код GAS не копировался; active root/UI/state не
+менялись; внешняя отправка не выполнялась.

@@ -1,0 +1,1 @@
+{"cell_id":"citizen:pilot","decision":"allow","policy_digest":"sha256:252c15b6e5fe1dc72e9510b210acf2861dce1b6774a796ebeb6ef7cfdd6957f7"}

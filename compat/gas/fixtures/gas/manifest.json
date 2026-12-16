@@ -1,0 +1,38 @@
+{
+  "v": 1,
+  "node_id": "ed25519:3781839c74de729e",
+  "issued_at": "2026-12-16T16:00:00+00:00",
+  "alg": {
+    "sig": "ed25519",
+    "hash": "sha256"
+  },
+  "trust": "self-asserted",
+  "cpu": {
+    "arch": "x86_64",
+    "cores": 4
+  },
+  "mem_mb": 8192,
+  "accel": [],
+  "interfaces": [
+    "loopback"
+  ],
+  "os": {
+    "kind": "herness-provider-pilot",
+    "version": "0.1.0"
+  },
+  "models": [],
+  "env": [
+    "python3.14"
+  ],
+  "artifacts": [],
+  "display": {},
+  "herness": {
+    "provider": "herness.provider.v1",
+    "cell_id": "citizen:pilot",
+    "cell_kind": "citizen",
+    "law_stack_digest": "sha256:ede3762d296a43a6052372b23e4114b5f1626daf6f4db8008112d901c37bb6ca",
+    "policy_digest": "sha256:252c15b6e5fe1dc72e9510b210acf2861dce1b6774a796ebeb6ef7cfdd6957f7",
+    "role": "compat-fixture; not a GUS node"
+  },
+  "sig": "UgZ41cdB/mfAGkC2vEiEZ7TDtXUM6/vsCLj6KQPOrDleQaUXZiUgMLqKtf986NVobNgQ5rNTDOIGmxWCxGCRCA=="
+}

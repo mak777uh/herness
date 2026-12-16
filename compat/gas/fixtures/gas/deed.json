@@ -1,0 +1,26 @@
+{
+  "v": 1,
+  "deed_id": "deed-herness-compat-001",
+  "capability_hash": "a16ba97e13404b8f999dae86c168e8da1a2169598f975da2805cba1b4b48444a",
+  "input_hash": "e82bbf19cddffe0ce854d85b37242efc22c2afeba86620415f2bce86c284cb24",
+  "runtime_hash": "cf75da0926b2cff925c8f05632aa65b98b7ab1aaedf28194d89b60613618d7f9",
+  "weights_hash": "2317764406ddbc55ed50353e18861cf06e2e3cd5b702901e50c396005b45f4cb",
+  "output_hash": "bfc3dc8caf84375c1f7b18410da75a68866693bb1350717dae844791019e170e",
+  "executor": "ed25519:49b89490754e2cdb",
+  "started_at": "2026-12-16T16:06:00+00:00",
+  "metrics": {
+    "policy_digest": "sha256:252c15b6e5fe1dc72e9510b210acf2861dce1b6774a796ebeb6ef7cfdd6957f7",
+    "cell_id": "citizen:pilot"
+  },
+  "prev": null,
+  "alg": {
+    "sig": "ed25519"
+  },
+  "finished_at": "2026-12-16T16:06:00+00:00",
+  "herness": {
+    "cell_id": "citizen:pilot",
+    "law_stack_digest": "sha256:ede3762d296a43a6052372b23e4114b5f1626daf6f4db8008112d901c37bb6ca",
+    "policy_digest": "sha256:252c15b6e5fe1dc72e9510b210acf2861dce1b6774a796ebeb6ef7cfdd6957f7"
+  },
+  "sig": "GBu85VRzZXBysdRT/cJVNANJbO7wtPb1kmpkBwR8jiXizwAY4wt44LWFXuOJerAnF8k+TvqNT2plXgOG7OQCDg=="
+}

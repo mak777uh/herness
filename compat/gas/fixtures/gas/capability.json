@@ -1,0 +1,26 @@
+{
+  "v": 1,
+  "issuer": "ed25519:311403c7141126aa",
+  "subject": "agent:main",
+  "audience": "ed25519:3781839c74de729e",
+  "action": "docs",
+  "resource": {
+    "kind": "herness.policy.evaluate",
+    "cell_id": "citizen:pilot",
+    "resource": "archive:citizen",
+    "law_stack_digest": "sha256:ede3762d296a43a6052372b23e4114b5f1626daf6f4db8008112d901c37bb6ca",
+    "policy_digest": "sha256:252c15b6e5fe1dc72e9510b210acf2861dce1b6774a796ebeb6ef7cfdd6957f7"
+  },
+  "limits": {
+    "max_calls": 1,
+    "max_input_bytes": 4096
+  },
+  "not_before": "2026-12-16T15:59:59+00:00",
+  "expires_at": "2030-01-01T00:00:00+00:00",
+  "nonce": "herness-gas-compat-001",
+  "parent": null,
+  "alg": {
+    "sig": "ed25519"
+  },
+  "sig": "rQYj/eAjpMORzbF9FGiaOqp5+HBtmykX/B9a7PsyUAbJURQsJx6zlfywua3ABUjiaLwmDW2+yvPENnXPNJs/Dg=="
+}

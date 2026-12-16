@@ -1,0 +1,93 @@
+{
+  "schema": "herness.provider.v1",
+  "node_id": "ed25519:ba9da9263e455e6d1cb2e6515fb41095396f2617c085ea4b386fd2db1e6bacaf",
+  "owner_pub": "ed25519:18ac63f5b58ad92d91c77db3a73945f280606b82d38307c3a1fe8da7d69a4213",
+  "provider_kind": "cell-law-provider",
+  "version": "0.1.0",
+  "protocols": [
+    "herness.provider.v1"
+  ],
+  "capabilities": {
+    "cells": [
+      "citizen"
+    ],
+    "actions": [
+      "herness.cell.read",
+      "herness.law.read",
+      "herness.policy.evaluate",
+      "herness.bridge.check"
+    ],
+    "writes": false,
+    "shell": false,
+    "outbound_network": false,
+    "local_http": true,
+    "self_mod": false,
+    "union_types": false
+  },
+  "law_profile": {
+    "engine": "nomos+lexspec (pinned parts)",
+    "readiness": "R1/R2; no R3-R5",
+    "pinned": {
+      "nomos": "b7a386d708c69347edbf1ae3c2693acf2c6373ee",
+      "lexspec": "34853439d381d86009c42e45a13ac6683005fe84"
+    },
+    "statement_root": "custom-pilot",
+    "claims": [
+      "anchored_atoms",
+      "chain_compat",
+      "fail_closed"
+    ],
+    "not_claimed": [
+      "legal validity, correctness or fitness for any jurisdiction",
+      "completeness of any law corpus (absence of a finding is not absence of a conflict)",
+      "cross-jurisdiction equivalence",
+      "authority/adoption (who may enact or change law; nomos NC-13)",
+      "transitivity beyond adjacent nomos layers (NC-14)",
+      "semantic obligations, sanctions, courts, politics, due process",
+      "production readiness, G1/owner acceptance, GAS/GOS compatibility certification"
+    ]
+  },
+  "endpoints": {
+    "manifest": "/.well-known/herness-provider",
+    "health": "/v1/health",
+    "cells": "/v1/cells/{cell}",
+    "law": "/v1/cells/{cell}/law",
+    "policy": "/v1/policy/evaluate",
+    "bridges": "/v1/bridges/check"
+  },
+  "auth": {
+    "scheme": "herness.capability.v1",
+    "owner_signature": "ed25519 (verified against owner_pub)",
+    "trust": "owner-signed capability; no /auth, no bearer, no /deed proof, no /run",
+    "capability_header": "X-Herness-Capability",
+    "capability_in_body_for_post": true
+  },
+  "limits": {
+    "max_body_bytes": 65536,
+    "localhost_only": true,
+    "read_only": true
+  },
+  "not_supported": [
+    "/auth",
+    "/deed",
+    "/run",
+    "/v1/bridges/open",
+    "write",
+    "shell",
+    "network-outbound",
+    "self-mod",
+    "law.adopt",
+    "union layer (future T-146)"
+  ],
+  "not_claimed": [
+    "legal validity, correctness or fitness for any jurisdiction",
+    "completeness of any law corpus (absence of a finding is not absence of a conflict)",
+    "cross-jurisdiction equivalence",
+    "authority/adoption (who may enact or change law; nomos NC-13)",
+    "transitivity beyond adjacent nomos layers (NC-14)",
+    "semantic obligations, sanctions, courts, politics, due process",
+    "production readiness, G1/owner acceptance, GAS/GOS compatibility certification"
+  ],
+  "trust": "self-asserted provider manifest signed by provider key; owner-signed capabilities required for protected reads",
+  "sig": "ed25519:072ea2827cca0862e8e79b45217a7f463ad0dcb1870e7c1daeb10ac4081067438799e70bc91a1539082583af1e2ced471b42a9434e4470f15a40a5de18425c0d"
+}
