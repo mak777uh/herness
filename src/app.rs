@@ -138,6 +138,8 @@ pub struct HerenessApp {
     queued_at: Option<Instant>,
     /// Dev-env HERNESS_UI_AUTO_ASK (D-42): один автоматический прогон через UI за запуск.
     auto_ask: live::AutoAsk,
+    /// D-83/task-59 slice: флаг rescue safe-mode, применяется на старте.
+    safe_mode: bool,
     auto_ask_at: Instant,
     auto_ask_wait_logged: bool,
     /// Single-flight lock AUTO_ASK/UI-smoke (D-42/D-55/D-63), отпускается на ask finish.
@@ -268,7 +270,12 @@ impl HerenessApp {
         let reduce_motion = std::env::var("HERNESS_UI_REDUCE_MOTION").ok().as_deref() == Some("1")
             || store.state.settings.reduce_motion
             || system_reduced_motion();
-        let auto_ask = live::AutoAsk::from_env(std::env::var("HERNESS_UI_AUTO_ASK").ok().as_deref());
+        let safe_mode = herness_ui::safe_mode::is_active(&data_dir);
+        let auto_ask = if safe_mode {
+            live::AutoAsk::from_env(None)
+        } else {
+            live::AutoAsk::from_env(std::env::var("HERNESS_UI_AUTO_ASK").ok().as_deref())
+        };
         if auto_ask.pending() {
             herness_ui::log_line(&format!(
                 "auto-ask: включён ({} симв., один прогон, main-ячейка)",
@@ -302,10 +309,17 @@ impl HerenessApp {
         // D-71/G3: demo live-состояния (фазы/TTFT/usage/текст) без комнаты и без /ask.
         let demo_live = std::env::var("HERNESS_UI_DEMO_LIVE").ok().as_deref() == Some("1");
         let demo_error = std::env::var("HERNESS_UI_DEMO_ERROR").ok().as_deref() == Some("1");
-        let (ui_modules, ui_module_errors) =
+        let (mut ui_modules, mut ui_module_errors) =
             herness_ui::ui_modules::load_dir(&data_dir.join("ui-modules"));
-        let ui_modules_enabled =
-            herness_ui::ui_modules::load_enabled(&data_dir.join("ui-modules-enabled.json"));
+        let ui_modules_enabled = if safe_mode {
+            std::collections::HashSet::new()
+        } else {
+            herness_ui::ui_modules::load_enabled(&data_dir.join("ui-modules-enabled.json"))
+        };
+        if safe_mode {
+            ui_modules.clear();
+            ui_module_errors.clear();
+        }
         let mut app = HerenessApp {
             root,
             runtime,
@@ -337,6 +351,7 @@ impl HerenessApp {
             reduce_motion,
             queued_at: if demo_pending || demo_live { Some(Instant::now()) } else { None },
             auto_ask,
+            safe_mode,
             auto_ask_at: Instant::now(),
             auto_ask_wait_logged: false,
             auto_ask_lock: None,
@@ -733,6 +748,13 @@ impl HerenessApp {
     /// Новых ячеек/вкладок/агентов не создаёт; ждёт известный ok комнаты и мост; если комната
     /// явно «не готова» — не отправляет (лог + action_error). Тайминги/ответ — как у ручного ask.
     fn auto_ask_step(&mut self) {
+        if self.safe_mode {
+            if self.auto_ask.pending() {
+                self.auto_ask.cancel();
+                herness_ui::log_line("safe-mode: AUTO_ASK отменён");
+            }
+            return;
+        }
         if !self.auto_ask.pending() {
             return;
         }
@@ -1894,6 +1916,11 @@ impl HerenessApp {
                 herness_ui::log_line("goal: limit");
             }
             GoalStep::Continue(next) => {
+                if self.safe_mode {
+                    self.notifications
+                        .push("Безопасный режим: авто-раунд цели остановлен".to_string());
+                    return;
+                }
                 if self.store.state.continuous.enabled {
                     if let Err(reason) = self.store.state.continuous.check_budget(schedule::now_secs()) {
                         if !reason.starts_with("backoff") {
@@ -1940,7 +1967,7 @@ impl HerenessApp {
     fn tick_schedules(&mut self) {
         // live-обновление доски + авто-разбор очереди (свободная ячейка берёт следующую pending)
         self.board.reload();
-        let continuous_on = self.store.state.continuous.enabled;
+        let continuous_on = self.store.state.continuous.enabled && !self.safe_mode;
         if continuous_on {
             if let Err(reason) = self.store.state.continuous.check_budget(schedule::now_secs()) {
                 if !reason.starts_with("backoff") {
@@ -1949,7 +1976,7 @@ impl HerenessApp {
                 return;
             }
         }
-        if (self.board_auto || continuous_on) && self.running_cell.is_none() && self.room_known_ok() && self.bridge_ok {
+        if !self.safe_mode && (self.board_auto || continuous_on) && self.running_cell.is_none() && self.room_known_ok() && self.bridge_ok {
             if let Some(task) = self.board.next_pending() {
                 if !self.cells.is_empty() {
                     let idx = self.board_next_cell % self.cells.len();
@@ -2509,6 +2536,17 @@ impl HerenessApp {
         let hr = header_resp.response.rect;
         zone_hline(ui, hr, hr.bottom() + 5.0, theme::BORDER_STRONG);
         ui.add_space(10.0);
+        if self.safe_mode {
+            ui.label(
+                RichText::new(
+                    "Безопасный режим: UI-модули отключены (флаг data/safe-mode). \
+                     Снять флаг: rescue safe-mode --off --ui-home <дом UI>, затем перезапустить UI.",
+                )
+                .color(WARN)
+                .size(herness_ui::typography::px(13.0)),
+            );
+            return;
+        }
         ui.label(
             RichText::new(
                 "Декларативные модули из data/ui-modules: только кнопки-подсказки. \
@@ -3297,7 +3335,7 @@ impl eframe::App for HerenessApp {
         self.plus_menu_ui(&ctx);
         // D-92/task-42 slice: декларативные UI-модули перечитываются без рестарта,
         // пока открыта панель «Модули» (ошибки/удаление файлов видны сразу).
-        if self.right_panel == Some(RightPanel::Modules) {
+        if self.right_panel == Some(RightPanel::Modules) && !self.safe_mode {
             if self.ui_modules_last_poll.elapsed() >= Duration::from_millis(400) {
                 self.ui_modules_last_poll = Instant::now();
                 let (modules, errors) =
@@ -4330,6 +4368,26 @@ impl HerenessApp {
 
     fn chat_ui(&mut self, ui: &mut egui::Ui) {
         let mut recheck = false;
+
+        if self.safe_mode {
+            Frame::new()
+                .fill(theme::DANGER_TINT)
+                .stroke(Stroke::new(1.0, theme::DANGER_BORDER))
+                .corner_radius(CornerRadius::same(10))
+                .inner_margin(Margin::symmetric(10, 8))
+                .show(ui, |ui| {
+                    ui.label(
+                        RichText::new(
+                            "Безопасный режим: UI-модули, авто-ask, continuous и \
+                             авто-раунд цели отключены. Снять: rescue safe-mode --off \
+                             --ui-home <дом UI>, затем перезапустить UI.",
+                        )
+                        .color(TEXT)
+                        .size(herness_ui::typography::px(13.0)),
+                    );
+                });
+            ui.add_space(6.0);
+        }
 
         if self.room.is_none() {
             ui.add_space(8.0);
