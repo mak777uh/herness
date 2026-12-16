@@ -1,0 +1,54 @@
+{
+  "task": "T-169 root readiness after T-168; CI C-0147 transient",
+  "root": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness",
+  "before": {
+    "fast": "rc=1 no valid stamp",
+    "deep": "rc=1: docs 1 missing (247 docs in repo); room НЕ ГОТОВА",
+    "guard": {
+      "blocked": false,
+      "reasons": []
+    }
+  },
+  "guard": {
+    "active_guard_blocked": false,
+    "lock_free": true,
+    "pending_intake": {
+      "name": "T-20261215T173846-aa9b010f.json",
+      "exists": true,
+      "size": 191,
+      "mtime": "2026-12-15T17:38:46.339339",
+      "sha256": "098fe9eb4b7d24ae73038717d8f4b8814972d48173f326125b74ff0931033067"
+    },
+    "pending_hash_same_before_after": true,
+    "stream_last": "{\"type\": \"done\", \"verdict\": \"PASS\", \"seconds\": 13.9, \"t_ms\": 13900, \"first_feedback_ms\": 328}",
+    "stream_mtime": "2026-12-16T20:36:27.157282",
+    "gui_pid_before_after": [
+      28424,
+      28424
+    ],
+    "active_workers": "no accept-run/warm_room --ask/qemu; room_ui 8791 PID 32508, bridge 8790 PID 26528 same"
+  },
+  "rebuild": {
+    "command": "PYTHONPATH=runtime python bin/build_room.py --build",
+    "rc": 0,
+    "output": "собрано; docs 247/247; образ совпадает с манифестом по составу и содержимому",
+    "acc_img": {
+      "size": 167772160,
+      "sha256": "838ee626128cc8044af4ddf24586d89251fe4b9389961bf81a01f3db8e0efb74"
+    },
+    "room_check_ok": "stamp updated by check (see build.txt)"
+  },
+  "after": {
+    "fast": "rc=0 cached 81 ms",
+    "deep": "rc=0 (after-deep.txt)"
+  },
+  "ci": {
+    "run": 49899102935,
+    "commit": "a00f903d4efba8b7a194e02db4b388b31c192467",
+    "attempt1": "failure: gates claims check C-0147 OSError [Errno 107] Transport endpoint is not connected (all other jobs success)",
+    "local_C0147": "python tests/test_bridge.py 11/11, failures 0",
+    "rerun": "attempt 2 via gh run rerun --failed: all jobs success (watch rc=0; ci-rerun.txt)",
+    "gate_changes": "none; no weakening; run same a00f903"
+  },
+  "boundary": "active GUI PID 28424 not touched; active state/keys/history/intake not edited; pending intake preserved same sha; lock free; temp root not involved; T-168 files not modified; sealed R16/R17 untouched; no lead_cycle rerun (root fast/deep only; T-166 UI deploy preflight separate)"
+}

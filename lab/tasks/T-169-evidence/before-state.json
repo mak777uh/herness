@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-16T23:49:00.824134",
+  "pending_intake": {
+    "name": "T-20261215T173846-aa9b010f.json",
+    "exists": true,
+    "size": 191,
+    "mtime": "2026-12-15T17:38:46.339339",
+    "sha256": "098fe9eb4b7d24ae73038717d8f4b8814972d48173f326125b74ff0931033067"
+  },
+  "stream_last": "{\"type\": \"done\", \"verdict\": \"PASS\", \"seconds\": 13.9, \"t_ms\": 13900, \"first_feedback_ms\": 328}",
+  "stream_mtime": "2026-12-16T20:36:27.157282",
+  "lock_exists": false
+}

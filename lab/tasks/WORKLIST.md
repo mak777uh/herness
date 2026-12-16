@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T20:37:06Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T20:52:02Z`.
 
 ## Сводка
-- всего задач: 120
-- open: 0; active: 0; blocked: 54; done: 66
+- всего задач: 122
+- open: 0; active: 1; blocked: 54; done: 67
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -18,7 +18,7 @@
 
 ## Активные
 
-- —
+- `T-170` — UI a11y follow-up after T-168: 115/150, accessible names/contrast/focus order checks · owner: room-ui · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -133,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-169` — PASS · 2026-12-16T20:52:02Z — Root readiness after T-168: rebuild/deep; investigate a00f903 CI C-0147
 - `T-168` — PASS · 2026-12-16T20:37:06Z — UI first slice after T-166: typography + keyboard/focus accessibility (no active deploy)
 - `T-167` — PARTIAL · 2026-12-16T20:31:30Z — OPT-021 follow-up: long-task repeated reads after T-164 prompt mitigation
 - `T-166` — PASS · 2026-12-16T20:00:32Z — UI deploy preflight 928b011: full tests, temp screenshots, candidate build; no active deploy
@@ -152,7 +153,6 @@
 - `T-156` — PASS · 2026-12-16T17:07:55Z — D-92/QA BUG-019: TOOL после преамбулы не исполнялся + ложный PASS; parser fix+тесты
 - `T-153` — PASS · 2026-12-16T17:07:55Z — D-92/CI: починить link-gate после T-142/T-150/T-235/T-240 — root-relative ссылки pilot/coordination, API deed, RECOVERY/SELF-EXTENSION future paths; CI green
 - `T-144` — PASS · 2026-12-16T16:53:56Z — D-92/M7/M32: VecDHT — подтвердить R2 (cargo test workspace), зафиксировать v1 readiness/остаток; R3/R4 контракт discovery с herness.provider; обновить parts README/пины
-- `T-143` — PASS · 2026-12-16T16:48:56Z — D-92/M7: GAS/GOS compatibility kit — black-box fixtures provider↔GAS/GOS, COMPATIBILITY-GAS.md, issue/PR drafts, pinned commits; без копирования кода
 
 ## Stuck-guard
 

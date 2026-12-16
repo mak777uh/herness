@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T20:37:06Z",
+  "updated_at": "2026-12-16T20:52:02Z",
   "tasks": [
     {
       "id": "T-101",
@@ -6400,6 +6400,134 @@
         "revision": 1,
         "updated_at": "2026-12-16T20:37:06+00:00"
       }
+    },
+    {
+      "id": "T-169",
+      "title": "Root readiness after T-168: rebuild/deep; investigate a00f903 CI C-0147",
+      "kind": "build",
+      "goal": "T-168 added docs/evidence and root fast FAIL/нет штампа; rebuild root safely after docs (ops/harness.lock, pending intake not delete, active GUI untouched), run check+deep; CI a00f903 gates failure is C-0147 OSError Errno 107 Transport endpoint is not connected (claims check) — determine if transient and rerun; do not weaken gates.",
+      "acceptance": "Root fast/deep PASS or exact blocked; CI green or precise transient evidence; pending intake preserved; active data untouched; result/evidence.",
+      "status": "done",
+      "owner": "herness-dev",
+      "impact": 5,
+      "cost": "S",
+      "tie": 30,
+      "created_at": "2026-12-16T20:45:49Z",
+      "claimed_at": "2026-12-16T20:45:50Z",
+      "finished_at": "2026-12-16T20:52:02Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "command",
+          "ref": "T-169: lock free; active_guard blocked=false; pending intake T-20261215T173846-aa9b010f.json preserved same sha256 098fe9eb…; active GUI PID 28424 unchanged; no active accept-run/warm --ask/qemu; active state/keys/history untouched",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "before: herness-cli --check --fast rc=1 (no stamp); --check --deep rc=1 (docs 1 missing из 247; room НЕ ГОТОВА)",
+          "rc": 1
+        },
+        {
+          "kind": "command",
+          "ref": "python bin/build_room.py --build (runtime shim, active root, guard allowed) rc=0: собрано; docs 247/247; образ совпадает с манифестом",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "after: herness-cli --check --fast rc=0 cached 81 ms; herness-cli --check --deep rc=0; acc.img sha256 838ee626…; room-check.ok updated",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "CI a00f903 run 49899102935 attempt1 gates failure: C-0147 OSError [Errno 107] Transport endpoint is not connected (other jobs success); local tests/test_bridge.py 11/11; attempt2 rerun same commit all jobs success; no gate changes/weakening",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-169-evidence/summary.json",
+          "sha256": "79f89923111412337b44561f07d21d2d786d4b190522796c1bde960d31b482ae"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-169-evidence/REPORT.md",
+          "sha256": "3e7d244ae2cd86df5b92ee8735bdcbff9c0372a1db79307c94dd80c4597bfbf9"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-169-evidence/before-deep.txt",
+          "sha256": "58924d14890c2328807be2f45c3b52d2a88ddd194cba1bafb9304cee82987b29"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-169-evidence/build.txt",
+          "sha256": "759328a2ea458af9e7c90d9d29b732d9098a5726ac412f4be8154d07da7ee8c8"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-169-evidence/after-fast.txt",
+          "sha256": "7e1e38ae3adbc53b52c3672441d4b206d7ce48892f224058c2a6379955feb5f5"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-169-evidence/after-deep.txt",
+          "sha256": "d96f1a25c6e95decefe3ecb06bb8c88ce9a928a63588e67bc4156df78296661d"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-169-evidence/ci-rerun.txt",
+          "sha256": "706c1be59ef84bc3f2461c9acaf08d750e9e27d89b30130b1553d244ba54d914"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-169-evidence/bridge-local.txt",
+          "sha256": "f24cdbb3df40453639b556eafe726304e5a95d69ea02b4f924265ac64125119b"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-169-evidence/before-state.json",
+          "sha256": "e72258fbcc8236af4abf10e1328fbaf7e7a0171ecb05ecd56c8adb85167dbf7c"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-169-evidence/after-state.json",
+          "sha256": "caf0ef574458419afbcde1c7e7a28f64ac655269d797242cd0dde206cf4ebb62"
+        }
+      ],
+      "limitations": "T-169 PASS: root fast FAIL/no stamp после T-168 исправлен безопасной пересборкой активного образа (docs 1 missing → 247/247), check rc=0, fast rc=0, deep rc=0; active guard blocked=false, lock free, pending intake сохранён (sha256 до=после), active GUI PID 28424 и комнаты 8791/8790 не тронуты, активных воркеров нет. CI a00f903 attempt1 failure — транзиент C-0147 OSError Errno 107 в claims-проверке (tests/test_bridge.py локально 11/11); повторный запуск того же commit a00f903 (attempt 2) — все jobs success; gate не менялся/не ослаблялся. lead_cycle --deep не перезапускался (T-169 root fast/deep); T-166 ui-deploy stale — отдельная активная задача room-ui, не трогали. Sealed R16/R17 не менялись; temp-стенд не использовался.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-168"
+      ]
+    },
+    {
+      "id": "T-170",
+      "title": "UI a11y follow-up after T-168: 115/150, accessible names/contrast/focus order checks",
+      "kind": "review",
+      "goal": "T-168 first slice added type scale/keyboard help; its own limits: 115/150% not screenshotted, no screen-reader/VoiceOver/Narrator, no full WCAG/contrast/all-hit-target audit, focus-trap/reorder not done. Verify/fix these boundaries on temp (no CUA/manual OS input unless available; no active GUI); add tests/screenshots; report honest limits.",
+      "acceptance": "Tests + temp screenshots 100/115/130/150; findings with severity; targeted fixes if safe; no active GUI/root/keys; no deploy.",
+      "status": "claimed",
+      "owner": "room-ui",
+      "impact": 3,
+      "cost": "S",
+      "tie": 10,
+      "created_at": "2026-12-16T20:45:49Z",
+      "claimed_at": "2026-12-16T20:45:50Z",
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-168"
+      ]
     }
   ]
 }
