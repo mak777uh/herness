@@ -681,6 +681,7 @@ def run_task(task: str, timeout: int = 420, enqueued_at: float | None = None,
     fresh_journal = journal.exists() and journal.stat().st_mtime >= started - 0.5
     actions: list[dict] = []
     todos: list[dict] = []
+    ask_cards: list[dict] = []
     if fresh_journal:
         answer = answer_from_journal(journal)
         actions = actions_from_journal(journal)
