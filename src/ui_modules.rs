@@ -1,0 +1,234 @@
+//! D-92/task-42 first safe slice: декларативные UI-модули.
+//!
+//! Модуль — только JSON-манифест, который добавляет кнопки-подсказки в панель
+//! «Модули». Он не исполняет код, не пишет файлы, не ходит в сеть/процессы; кнопка
+//! лишь вставляет prompt в поле ввода (отправляет его владелец). Никакого WASM/
+//! горячего кода здесь пока нет — это минимальный безопасный слой для UI.
+
+use serde::{Deserialize, Serialize};
+use std::fs;
+use std::path::{Path, PathBuf};
+
+pub const SCHEMA: &str = "herness.ui-module.v1";
+pub const SLOTS: &[&str] = &["panel"];
+pub const MAX_MANIFEST_BYTES: u64 = 64 * 1024;
+pub const MAX_DESCRIPTION: usize = 160;
+pub const MAX_TITLE: usize = 80;
+pub const MAX_ACTIONS: usize = 12;
+pub const MAX_ACTION_LABEL: usize = 40;
+pub const MAX_ACTION_PROMPT: usize = 2000;
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UiModuleAction {
+    pub label: String,
+    pub prompt: String,
+    #[serde(default)]
+    pub description: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UiModuleManifest {
+    pub schema: String,
+    pub id: String,
+    pub version: String,
+    pub slot: String,
+    pub title: String,
+    pub description: String,
+    pub permissions: Vec<String>,
+    pub actions: Vec<UiModuleAction>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct UiModule {
+    pub path: PathBuf,
+    pub manifest: UiModuleManifest,
+}
+
+fn slug_ok(id: &str) -> bool {
+    !id.is_empty()
+        && id.len() <= 64
+        && id.chars().next().is_some_and(|c| c.is_ascii_alphanumeric())
+        && id.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
+}
+
+fn version_ok(version: &str) -> bool {
+    let parts: Vec<&str> = version.split('.').collect();
+    parts.len() == 3 && parts.iter().all(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_digit()))
+}
+
+pub fn validate(manifest: &UiModuleManifest) -> Result<(), String> {
+    if manifest.schema != SCHEMA {
+        return Err(format!("schema должен быть {SCHEMA}"));
+    }
+    if !slug_ok(&manifest.id) {
+        return Err("id: только [a-z0-9._-], до 64 символов".into());
+    }
+    if !version_ok(&manifest.version) {
+        return Err("version: ожидалась x.y.z".into());
+    }
+    if !SLOTS.contains(&manifest.slot.as_str()) {
+        return Err(format!("slot: допустимо только {:?}", SLOTS));
+    }
+    if manifest.title.trim().is_empty() || manifest.title.chars().count() > MAX_TITLE {
+        return Err(format!("title: непустой, до {MAX_TITLE} символов"));
+    }
+    if manifest.description.trim().is_empty() || manifest.description.chars().count() > MAX_DESCRIPTION {
+        return Err(format!("description: непустая, до {MAX_DESCRIPTION} символов"));
+    }
+    if manifest.permissions != ["declarative"] {
+        return Err("permissions: разрешён только [\"declarative\"]; fs/net/process запрещены".into());
+    }
+    if manifest.actions.is_empty() || manifest.actions.len() > MAX_ACTIONS {
+        return Err(format!("actions: 1..{MAX_ACTIONS}"));
+    }
+    let mut labels = std::collections::HashSet::new();
+    for (index, action) in manifest.actions.iter().enumerate() {
+        let label = action.label.trim();
+        if label.is_empty() || label.chars().count() > MAX_ACTION_LABEL {
+            return Err(format!("actions[{index}].label: непустой, до {MAX_ACTION_LABEL} символов"));
+        }
+        if !labels.insert(label.to_string()) {
+            return Err(format!("actions[{index}].label: дубль {label:?}"));
+        }
+        if action.prompt.trim().is_empty() || action.prompt.chars().count() > MAX_ACTION_PROMPT {
+            return Err(format!("actions[{index}].prompt: непустой, до {MAX_ACTION_PROMPT} символов"));
+        }
+        if let Some(description) = &action.description {
+            if description.chars().count() > MAX_DESCRIPTION {
+                return Err(format!("actions[{index}].description: до {MAX_DESCRIPTION} символов"));
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Загрузить все .json из каталога; ошибки не скрываются и не роняют остальные.
+pub fn load_dir(dir: &Path) -> (Vec<UiModule>, Vec<String>) {
+    let mut modules = Vec::new();
+    let mut errors = Vec::new();
+    let Ok(entries) = fs::read_dir(dir) else {
+        return (modules, errors);
+    };
+    let mut paths: Vec<PathBuf> = entries
+        .flatten()
+        .map(|entry| entry.path())
+        .filter(|path| path.extension().and_then(|ext| ext.to_str()) == Some("json"))
+        .collect();
+    paths.sort();
+    let mut seen = std::collections::HashSet::new();
+    for path in paths {
+        let name = path.file_name().and_then(|name| name.to_str()).unwrap_or("?").to_string();
+        match fs::metadata(&path) {
+            Ok(meta) if meta.len() > MAX_MANIFEST_BYTES => {
+                errors.push(format!("{name}: манифест больше {MAX_MANIFEST_BYTES} байт"));
+                continue;
+            }
+            Err(error) => {
+                errors.push(format!("{name}: {error}"));
+                continue;
+            }
+            _ => {}
+        }
+        let text = match fs::read_to_string(&path) {
+            Ok(text) => text,
+            Err(error) => {
+                errors.push(format!("{name}: {error}"));
+                continue;
+            }
+        };
+        let manifest: UiModuleManifest = match serde_json::from_str(&text) {
+            Ok(manifest) => manifest,
+            Err(error) => {
+                errors.push(format!("{name}: JSON/схема: {error}"));
+                continue;
+            }
+        };
+        if let Err(error) = validate(&manifest) {
+            errors.push(format!("{name}: {error}"));
+            continue;
+        }
+        if !seen.insert(manifest.id.clone()) {
+            errors.push(format!("{name}: дубль id {}", manifest.id));
+            continue;
+        }
+        modules.push(UiModule { path, manifest });
+    }
+    (modules, errors)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn valid() -> UiModuleManifest {
+        UiModuleManifest {
+            schema: SCHEMA.into(),
+            id: "quick-actions".into(),
+            version: "1.0.0".into(),
+            slot: "panel".into(),
+            title: "Быстрые действия".into(),
+            description: "Готовые подсказки для композера".into(),
+            permissions: vec!["declarative".into()],
+            actions: vec![UiModuleAction {
+                label: "Кратко".into(),
+                prompt: "Ответь кратко и по делу.".into(),
+                description: None,
+            }],
+        }
+    }
+
+    #[test]
+    fn valid_declarative_module_passes() {
+        assert!(validate(&valid()).is_ok());
+    }
+
+    #[test]
+    fn forbidden_permissions_and_unknown_fields_fail() {
+        let mut permissions = valid();
+        permissions.permissions = vec!["declarative".into(), "net".into()];
+        assert!(validate(&permissions).is_err());
+        let mut fs_permission = valid();
+        fs_permission.permissions = vec!["fs".into()];
+        assert!(validate(&fs_permission).is_err());
+        let mut desc = valid();
+        desc.description = "x".repeat(MAX_DESCRIPTION + 1);
+        assert!(validate(&desc).is_err());
+        let mut slot = valid();
+        slot.slot = "anywhere".into();
+        assert!(validate(&slot).is_err());
+        let mut id = valid();
+        id.id = "../escape".into();
+        assert!(validate(&id).is_err());
+        let mut actions = valid();
+        actions.actions = vec![];
+        assert!(validate(&actions).is_err());
+        let mut dup = valid();
+        dup.actions.push(dup.actions[0].clone());
+        assert!(validate(&dup).is_err());
+        let mut prompt = valid();
+        prompt.actions[0].prompt = " ".into();
+        assert!(validate(&prompt).is_err());
+        let raw = r#"{"schema":"herness.ui-module.v1","id":"x","version":"1.0.0","slot":"panel","title":"x","description":"x","permissions":["declarative"],"actions":[{"label":"x","prompt":"x"}],"entry":"script.js"}"#;
+        assert!(serde_json::from_str::<UiModuleManifest>(raw).is_err());
+    }
+
+    #[test]
+    fn load_dir_reports_bad_and_keeps_good_modules() {
+        let dir = std::env::temp_dir().join(format!("herness-ui-modules-{}", crate::room::rand_hex(6)));
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(
+            dir.join("good.json"),
+            serde_json::to_string(&valid()).unwrap(),
+        )
+        .unwrap();
+        fs::write(dir.join("bad.json"), r#"{"schema":"wrong"}"#).unwrap();
+        let (modules, errors) = load_dir(&dir);
+        assert_eq!(modules.len(), 1);
+        assert_eq!(modules[0].manifest.id, "quick-actions");
+        assert_eq!(errors.len(), 1);
+        assert!(errors[0].contains("bad.json"));
+        let _ = fs::remove_dir_all(&dir);
+    }
+}

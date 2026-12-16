@@ -23,6 +23,7 @@ pub mod schedule;
 pub mod stream;
 pub mod theme;
 pub mod typography;
+pub mod ui_modules;
 pub mod worker;
 
 use std::io::Write;

@@ -63,6 +63,7 @@ struct AutoShot {
 enum RightPanel {
     Schedule,
     Settings,
+    Modules,
     Usage,
 }
 
@@ -150,6 +151,10 @@ pub struct HerenessApp {
     last_tick: Instant,
     request_focus: bool,
     right_panel: Option<RightPanel>,
+    /// D-92/task-42 slice: декларативные UI-модули (только вставка prompt; не код).
+    ui_modules: Vec<herness_ui::ui_modules::UiModule>,
+    ui_module_errors: Vec<String>,
+    ui_modules_last_poll: Instant,
     usage_rows: Vec<metrics::MetricRow>,
     /// D-96: строки `runs/telemetry/ask.jsonl` по id прогона — для latency-разбивки.
     telemetry: std::collections::HashMap<String, serde_json::Value>,
@@ -276,6 +281,7 @@ impl HerenessApp {
                 "usage" => Some(RightPanel::Usage),
                 "settings" => Some(RightPanel::Settings),
                 "schedule" => Some(RightPanel::Schedule),
+                "modules" => Some(RightPanel::Modules),
                 _ => {
                     if store.state.settings.usage == "detailed" {
                         Some(RightPanel::Usage)
@@ -295,6 +301,8 @@ impl HerenessApp {
         // D-71/G3: demo live-состояния (фазы/TTFT/usage/текст) без комнаты и без /ask.
         let demo_live = std::env::var("HERNESS_UI_DEMO_LIVE").ok().as_deref() == Some("1");
         let demo_error = std::env::var("HERNESS_UI_DEMO_ERROR").ok().as_deref() == Some("1");
+        let (ui_modules, ui_module_errors) =
+            herness_ui::ui_modules::load_dir(&data_dir.join("ui-modules"));
         let mut app = HerenessApp {
             root,
             runtime,
@@ -354,6 +362,9 @@ impl HerenessApp {
             last_tick: Instant::now(),
             request_focus: true,
             right_panel: initial_right_panel,
+            ui_modules,
+            ui_module_errors,
+            ui_modules_last_poll: Instant::now(),
             usage_rows,
             telemetry,
             sidebar_tab: if std::env::var("HERNESS_UI_SIDEBAR").ok().as_deref() == Some("history") {
@@ -2479,6 +2490,116 @@ impl HerenessApp {
         }
     }
 
+    /// D-92/task-42 slice: декларативные UI-модули. Только prompt-кнопки;
+    /// никакого кода/fs/net/process и никакой автоотправки.
+    fn ui_modules_panel(&mut self, ui: &mut egui::Ui) {
+        ui.add_space(4.0);
+        let header_resp = ui.horizontal(|ui| {
+            ui.label(RichText::new("Модули").size(herness_ui::typography::px(16.0)).strong());
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                if ui.button("×").clicked() {
+                    self.right_panel = None;
+                }
+            });
+        });
+        let hr = header_resp.response.rect;
+        zone_hline(ui, hr, hr.bottom() + 5.0, theme::BORDER_STRONG);
+        ui.add_space(10.0);
+        ui.label(
+            RichText::new(
+                "Декларативные модули из data/ui-modules: только кнопки-подсказки. \
+                 Кнопка вставляет текст в поле ввода; отправляет его владелец. \
+                 Код, сеть, файлы и процессы модулям недоступны.",
+            )
+            .color(DIM)
+            .size(herness_ui::typography::px(13.0)),
+        );
+        ui.add_space(8.0);
+        if !self.ui_module_errors.is_empty() {
+            for error in self.ui_module_errors.clone() {
+                ui.label(
+                    RichText::new(format!("Модуль отклонён: {error}"))
+                        .color(WARN)
+                        .size(herness_ui::typography::px(13.0)),
+                );
+            }
+            ui.add_space(6.0);
+        }
+        let modules = self.ui_modules.clone();
+        if modules.is_empty() {
+            ui.label(
+                RichText::new(
+                    "Модулей пока нет. Положи JSON-манифест в data/ui-modules — \
+                     панель перечитает его без перезапуска окна.",
+                )
+                .color(DIM)
+                .size(herness_ui::typography::px(13.0)),
+            );
+        } else {
+            for module in modules {
+                Frame::new()
+                    .fill(PANEL_HI)
+                    .stroke(Stroke::new(1.0, theme::BORDER_SUBTLE))
+                    .corner_radius(CornerRadius::same(10))
+                    .inner_margin(Margin::symmetric(12, 10))
+                    .show(ui, |ui| {
+                        ui.horizontal(|ui| {
+                            ui.label(
+                                RichText::new(&module.manifest.title)
+                                    .color(TEXT)
+                                    .strong()
+                                    .size(herness_ui::typography::px(14.0)),
+                            );
+                            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                                ui.label(
+                                    RichText::new(format!(
+                                        "{} · v{}",
+                                        module.manifest.id, module.manifest.version
+                                    ))
+                                    .color(DIM)
+                                    .size(herness_ui::typography::px(12.0)),
+                                );
+                            });
+                        });
+                        ui.label(
+                            RichText::new(&module.manifest.description)
+                                .color(DIM)
+                                .size(herness_ui::typography::px(13.0)),
+                        );
+                        ui.add_space(6.0);
+                        let mut chosen: Option<String> = None;
+                        for action in &module.manifest.actions {
+                            let label = action.label.trim();
+                            let hover = action
+                                .description
+                                .as_deref()
+                                .unwrap_or("Вставит подсказку в поле ввода; не отправляет");
+                            if ui.button(label).on_hover_text(hover).clicked() {
+                                chosen = Some(action.prompt.clone());
+                            }
+                        }
+                        if let Some(prompt) = chosen {
+                            if let Some(cell) = self.cells.get_mut(self.selected) {
+                                cell.input = prompt;
+                                self.request_focus = true;
+                                herness_ui::log_line(&format!(
+                                    "gui: UI-модуль {} вставил подсказку в композер",
+                                    module.manifest.id
+                                ));
+                            }
+                        }
+                    });
+                ui.add_space(6.0);
+            }
+        }
+        ui.add_space(8.0);
+        ui.label(
+            RichText::new("Формат: docs/UI-MODULES.md (declarative-only, owner отправляет вручную).")
+                .color(DIM)
+                .size(herness_ui::typography::px(12.0)),
+        );
+    }
+
     fn ui_settings_panel(&mut self, ui: &mut egui::Ui) {
         ui.add_space(4.0);
         let header_resp = ui.horizontal(|ui| {
@@ -3094,6 +3215,20 @@ impl eframe::App for HerenessApp {
         self.maybe_screenshot(&ctx);
         self.pump_events(&ctx);
         self.plus_menu_ui(&ctx);
+        // D-92/task-42 slice: декларативные UI-модули перечитываются без рестарта,
+        // пока открыта панель «Модули» (ошибки/удаление файлов видны сразу).
+        if self.right_panel == Some(RightPanel::Modules) {
+            if self.ui_modules_last_poll.elapsed() >= Duration::from_millis(400) {
+                self.ui_modules_last_poll = Instant::now();
+                let (modules, errors) =
+                    herness_ui::ui_modules::load_dir(&self.data_dir.join("ui-modules"));
+                if modules != self.ui_modules || errors != self.ui_module_errors {
+                    self.ui_modules = modules;
+                    self.ui_module_errors = errors;
+                }
+            }
+            ctx.request_repaint_after(Duration::from_millis(400));
+        }
 
         // drag&drop файлов — в выбранную ячейку
         let dropped: Vec<PathBuf> = ctx.input(|i| {
@@ -3532,6 +3667,7 @@ impl eframe::App for HerenessApp {
                         .show(ui, |ui| match panel {
                             RightPanel::Schedule => self.ui_schedule_panel(ui),
                             RightPanel::Settings => self.ui_settings_panel(ui),
+                            RightPanel::Modules => self.ui_modules_panel(ui),
                             RightPanel::Usage => self.ui_usage_panel(ui),
                         });
                 });
@@ -4093,6 +4229,9 @@ impl HerenessApp {
                 ui.add_space(6.0);
                 if header_action_chip(ui, "Расход", self.right_panel == Some(RightPanel::Usage)).clicked() {
                     self.right_panel = if self.right_panel == Some(RightPanel::Usage) { None } else { Some(RightPanel::Usage) };
+                }
+                if header_action_chip(ui, "Модули", self.right_panel == Some(RightPanel::Modules)).clicked() {
+                    self.right_panel = if self.right_panel == Some(RightPanel::Modules) { None } else { Some(RightPanel::Modules) };
                 }
                 if header_action_chip(ui, "Расписание", self.right_panel == Some(RightPanel::Schedule)).clicked() {
                     self.right_panel = if self.right_panel == Some(RightPanel::Schedule) { None } else { Some(RightPanel::Schedule) };
