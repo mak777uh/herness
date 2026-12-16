@@ -1,14 +1,14 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-16T14:27:03Z`; задач: 84; open: 0; active: 0; blocked: 53; done: 31; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-16T14:29:03Z`; задач: 85; open: 0; active: 1; blocked: 53; done: 31; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - готовых open-задач нет; см. вопросы и blocked.
 
 ## Активные
 
-- —
+- `T-132` — D-92/T-131 CI fix: убрать абсолютные пути чекаутов из lead_cycle (claims/compile gates); schedule/docs передают --ui-repo; вернуть combined CI в зелёный (owner: lead)
 
 ## Вопросы, требующие ответа
 
@@ -45,5 +45,5 @@ python bin/task_protocol.py questions lab/tasks/board.json --sync
 python bin/task_protocol.py worklist lab/tasks/board.json --write
 python bin/task_loop.py lab/tasks/board.json --owner <agent> --lock <lock> --executor <command>
 python bin/task_dispatch.py lab/tasks/board.json --max-per-agent 1
-python bin/lead_cycle.py --root C:/111/herness --lab C:/111/herness-lab
+python bin/lead_cycle.py --root C:/111/herness --lab C:/111/herness-lab --ui-repo C:/111/herness-ui-rs
 ```

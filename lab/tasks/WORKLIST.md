@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T14:27:03Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T14:29:03Z`.
 
 ## Сводка
-- всего задач: 84
-- open: 0; active: 0; blocked: 53; done: 31
+- всего задач: 85
+- open: 0; active: 1; blocked: 53; done: 31
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -18,7 +18,7 @@
 
 ## Активные
 
-- —
+- `T-132` — D-92/T-131 CI fix: убрать абсолютные пути чекаутов из lead_cycle (claims/compile gates); schedule/docs передают --ui-repo; вернуть combined CI в зелёный · owner: lead · status: claimed
 
 ## Заблокированные и вопросы
 

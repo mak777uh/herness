@@ -1,7 +1,7 @@
 """D-92/T-131: lead-cycle — общая проверка готовности herness в каждом цикле.
 
-    python bin/lead_cycle.py --root C:\\111\\herness --lab C:\\111\\herness-lab
-    python bin/lead_cycle.py --root ... --lab ... --deep --json
+    python bin/lead_cycle.py --root <root> --lab <lab> --ui-repo <ui-repo>
+    python bin/lead_cycle.py --root <root> --lab <lab> --ui-repo <ui-repo> --deep --json
 
 Проверяет: root fast (при провале — deep и обновление штампа), check_lab,
 check_plan, доску, процесс активного GUI, свежесть deployed UI, последний E2E.
@@ -22,11 +22,9 @@ from pathlib import Path
 
 ROOT_DEFAULT = Path(__file__).resolve().parents[1]
 LAB_DEFAULT = ROOT_DEFAULT.parent / "herness-lab"
-CLI_DEFAULT = Path(r"C:\Users\Admin\herness-ui\herness-cli.exe")
-UI_REPO_DEFAULT = ROOT_DEFAULT.parent / "herness-ui-rs"
-UI_EXE_DEFAULT = Path(r"C:\Users\Admin\herness-ui\herness-ui.exe")
-if os.name == "nt" and Path(r"C:\111\herness-ui-rs").is_dir():
-    UI_REPO_DEFAULT = Path(r"C:\111\herness-ui-rs")
+CLI_DEFAULT = Path(os.environ.get("HERNESS_CLI") or (Path.home() / "herness-ui" / "herness-cli.exe"))
+UI_REPO_DEFAULT = Path(os.environ.get("HERNESS_UI_REPO") or (Path.home() / "herness-ui-rs"))
+UI_EXE_DEFAULT = Path(os.environ.get("HERNESS_UI_EXE") or (Path.home() / "herness-ui" / "herness-ui.exe"))
 
 if str(ROOT_DEFAULT) not in sys.path:
     sys.path.insert(0, str(ROOT_DEFAULT))
