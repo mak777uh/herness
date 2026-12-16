@@ -129,3 +129,18 @@ Rust loopmod/гейты не трогались.
   (Rust loopmod не менялся), карточки в ленте (нет постоянной панели),
   live-карточки из stream обновляются через тот же poll; answer-all — в
   пределах одного блока карточек (лента/строка истории).
+
+### T-163 fix Windows CI bin tests
+
+- herness-ui bin-тесты T-161 падали в CI run 49884774495 (src/app.rs:7108/7170)
+  при параллельном запуске: оба используют **процесс-глобальный** `ask_user::ui_root()`
+  (как однопоточный реальный UI) и перезаписывали root друг друга. `lib`
+  133/133 при этом был зелёный.
+- Исправление только тестовое: `ASK_FORM_TEST_LOCK` сериализует два
+  in-process handler теста; поведение T-161/live-refresh не менялось.
+  `cargo test --release --bin herness-ui` (2/2), `--lib` (133/133),
+  `cargo check --bin herness-ui` проходят в non-Low temp-копии (эквивалент
+  CI); локальный запуск из Low C:\111 упирается в PermissionDenied temp —
+  это ограничение локальной метки, не теста. В CI (normal integrity) race
+  устранён; ручные CUA-клики по-прежнему не выполнялись (APP_APPROVAL_UNAVAILABLE,
+  без обхода).
