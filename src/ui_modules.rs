@@ -187,19 +187,40 @@ pub fn record_action(
     Ok(path)
 }
 
-/// Включённые модули хранятся отдельно от манифестов: по умолчанию модуль выключен
-/// до явного действия владельца в панели «Модули».
-pub fn load_enabled(path: &Path) -> HashSet<String> {
-    fs::read_to_string(path)
+fn parse_enabled(text: &str) -> Option<HashSet<String>> {
+    serde_json::from_str::<Vec<String>>(text)
         .ok()
-        .and_then(|text| serde_json::from_str::<Vec<String>>(&text).ok())
         .map(|ids| ids.into_iter().collect())
+}
+
+fn enabled_lkg(path: &Path) -> PathBuf {
+    path.with_extension("json.lkg")
+}
+
+/// Включённые модули хранятся отдельно от манифестов: по умолчанию модуль выключен
+/// до явного действия владельца в панели «Модули». Битый основной файл откатывается
+/// на последний валидный `.lkg` (как state.json.lkg в UI).
+pub fn load_enabled(path: &Path) -> HashSet<String> {
+    if let Ok(text) = fs::read_to_string(path) {
+        if let Some(enabled) = parse_enabled(&text) {
+            return enabled;
+        }
+    }
+    fs::read_to_string(enabled_lkg(path))
+        .ok()
+        .and_then(|text| parse_enabled(&text))
         .unwrap_or_default()
 }
 
 pub fn save_enabled(path: &Path, enabled: &HashSet<String>) -> Result<(), String> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(|error| format!("не создать {}: {error}", parent.display()))?;
+    }
+    if let Ok(text) = fs::read_to_string(path) {
+        if parse_enabled(&text).is_some() {
+            fs::copy(path, enabled_lkg(path))
+                .map_err(|error| format!("не сохранить LKG {}: {error}", path.display()))?;
+        }
     }
     let mut ids: Vec<&String> = enabled.iter().collect();
     ids.sort();
@@ -335,6 +356,24 @@ mod tests {
         let audit = fs::read_to_string(dir.join("ui-module-actions.jsonl")).unwrap();
         assert!(audit.contains("\"event\":\"enable\""));
         assert!(!audit.contains("Ответь кратко"));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn corrupted_enabled_state_falls_back_to_lkg() {
+        let dir = std::env::temp_dir().join(format!("herness-ui-enabled-lkg-{}", crate::room::rand_hex(6)));
+        let path = dir.join("ui-modules-enabled.json");
+        let mut first = HashSet::new();
+        first.insert("quick-actions".to_string());
+        save_enabled(&path, &first).unwrap();
+        let mut second = HashSet::new();
+        second.insert("other".to_string());
+        save_enabled(&path, &second).unwrap();
+        assert!(dir.join("ui-modules-enabled.json.lkg").exists());
+        fs::write(&path, "{ не json").unwrap();
+        assert_eq!(load_enabled(&path), first, "битый enabled должен вернуть LKG");
+        fs::write(&path, "[]").unwrap();
+        assert!(load_enabled(&path).is_empty(), "валидный пустой список — не LKG");
         let _ = fs::remove_dir_all(&dir);
     }
 }
