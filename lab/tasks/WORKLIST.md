@@ -1,23 +1,23 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T15:23:44Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T15:32:27Z`.
 
 ## Сводка
 - всего задач: 93
-- open: 5; active: 0; blocked: 51; done: 37
+- open: 4; active: 0; blocked: 51; done: 38
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-240` — D-92/M31: self-extension MVP spec — owner-gated UI+harness change, capability/flow, tests/rollback, recovery prerequisites (no code)
-  - goal: D-92 M31 self-extension / ex legacy task-76
-  - acceptance: docs/SELF-EXTENSION-MVP.md: (1) owner-gated flow UI-модули/WASM-слоты/cell forge; (2) границы read-only→safe transform; (3) capability/approval/audit/rollback; (4) prerequisites: recovery T-235, verification T-241/242, tech T-137; (5) MVP phase-1 с acceptance/negative tests; (6) no code/active root/UI/deploy; ссылки T-109..116, T-124/126, T-133..135; (7) owner/tie decisions; blocked_by T-137; impact 5/M
+- `T-235` — D-92/M28: recovery core — остаток после T-105..108,117..123: owner break-glass, watchdog, минимальный rescue-агент, R1–R10 E2E; без self-mod
+  - goal: D-92 M28 recovery / ex legacy task-59
+  - acceptance: docs/RECOVERY-MVP.md + код/CLI, если нужно: owner break-glass; watchdog; минимальный rescue-агент/CLI; safe-mode/LKG/restore-image/UI/disable-extension уже есть; R1–R10 сценарии и негативные тесты; активный root/GUI не ломать; owner-auth; без self-mod; evidence/limitations
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-240` · impact 5 · M · tie -30 — D-92/M31: self-extension MVP spec — owner-gated UI+harness change, capability/flow, tests/rollback, recovery prerequisites (no code)
-  - acceptance: docs/SELF-EXTENSION-MVP.md: (1) owner-gated flow UI-модули/WASM-слоты/cell forge; (2) границы read-only→safe transform; (3) capability/approval/audit/rollback; (4) prerequisites: recovery T-235, verification T-241/242, tech T-137; (5) MVP phase-1 с acceptance/negative tests; (6) no code/active root/UI/deploy; ссылки T-109..116, T-124/126, T-133..135; (7) owner/tie decisions; blocked_by T-137; impact 5/M
+- `T-235` · impact 5 · L · tie -29 — D-92/M28: recovery core — остаток после T-105..108,117..123: owner break-glass, watchdog, минимальный rescue-агент, R1–R10 E2E; без self-mod
+  - acceptance: docs/RECOVERY-MVP.md + код/CLI, если нужно: owner break-glass; watchdog; минимальный rescue-агент/CLI; safe-mode/LKG/restore-image/UI/disable-extension уже есть; R1–R10 сценарии и негативные тесты; активный root/GUI не ломать; owner-auth; без self-mod; evidence/limitations
 
 ## Активные
 
@@ -130,6 +130,7 @@
 
 ## Закрытые (последние)
 
+- `T-240` — PASS · 2026-12-16T15:32:27Z — D-92/M31: self-extension MVP spec — owner-gated UI+harness change, capability/flow, tests/rollback, recovery prerequisites (no code)
 - `T-137` — PASS · 2026-12-16T15:23:05Z — D-92: научный отбор технологий — матрица компонентов/языков, prereg-эксперименты, PoC и ADR; Python/Rust — только гипотезы
 - `T-136` — PASS · 2026-12-16T15:06:54Z — D-92/T-131 fix: lead-cycle UI freshness по mtime исходников, а не по времени коммита; убрать false positive T-135
 - `T-135` — PASS · 2026-12-16T15:04:44Z — D-92/UI: компактные закрываемые вкладки проектов + профессиональная иерархия левой панели (сабагенты/задачи)
@@ -149,7 +150,6 @@
 - `T-121` — PASS · 2026-12-16T12:44:29Z — D-83/task-59: owner-auth-gated safe-mode --off — выключение safe-mode только с паролем владельца
 - `T-120` — PASS · 2026-12-16T12:37:07Z — D-83/task-59: owner-auth-gated restore-ui-state — восстановление state.json из state.json.lkg с backup и аудитом
 - `T-119` — PASS · 2026-12-16T05:01:17Z — D-83/T-117 closure: WSL восстановился — RESCUE docs, root rebuild/deep, деплой UI safe-mode; owner-auth описан
-- `T-118` — PASS · 2026-12-16T01:23:36Z — D-83/task-59 slice: owner-auth primitive — PBKDF2-хеш пароля владельца в ui-home (setup/verify/status; no plaintext)
 
 ## Stuck-guard
 

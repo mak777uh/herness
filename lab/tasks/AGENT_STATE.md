@@ -1,11 +1,11 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-16T15:23:44Z`; задач: 93; open: 5; active: 0; blocked: 51; done: 37; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-16T15:32:27Z`; задач: 93; open: 4; active: 0; blocked: 51; done: 38; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-240` — D-92/M31: self-extension MVP spec — owner-gated UI+harness change, capability/flow, tests/rollback, recovery prerequisites (no code)
-- acceptance: docs/SELF-EXTENSION-MVP.md: (1) owner-gated flow UI-модули/WASM-слоты/cell forge; (2) границы read-only→safe transform; (3) capability/approval/audit/rollback; (4) prerequisites: recovery T-235, verification T-241/242, tech T-137; (5) MVP phase-1 с acceptance/negative tests; (6) no code/active root/UI/deploy; ссылки T-109..116, T-124/126, T-133..135; (7) owner/tie decisions; blocked_by T-137; impact 5/M
+- `T-235` — D-92/M28: recovery core — остаток после T-105..108,117..123: owner break-glass, watchdog, минимальный rescue-агент, R1–R10 E2E; без self-mod
+- acceptance: docs/RECOVERY-MVP.md + код/CLI, если нужно: owner break-glass; watchdog; минимальный rescue-агент/CLI; safe-mode/LKG/restore-image/UI/disable-extension уже есть; R1–R10 сценарии и негативные тесты; активный root/GUI не ломать; owner-auth; без self-mod; evidence/limitations
 
 ## Активные
 
