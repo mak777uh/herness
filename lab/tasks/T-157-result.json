@@ -89,7 +89,7 @@
     {
       "kind": "file",
       "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\core-rs\\tests\\t157_big_task.rs",
-      "sha256": "20c5603e75e46cc5ab7d3366e8408f6aeeb8b9efa22daa1504f2f3fabf1c2724"
+      "sha256": "eb47df59a699d84aaf3d6adb578a3a7d0413017370812a3b06c271e2bc13dc2e"
     },
     {
       "kind": "file",
@@ -170,7 +170,22 @@
       "kind": "file",
       "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\docs\\KERNEL-SWAP.md",
       "sha256": "0d54b36b7da63287c91aafc5528825666130defdfd442e04c75b2dd144b79ec7"
+    },
+    {
+      "kind": "command",
+      "rc": 0,
+      "ref": "CI-fix2: lab/journal-typed.jsonl — legalized T-152 run_type_untyped todo/write (15 lines, PASS); core-rs/tests/t157_big_task.rs — allow clippy::disallowed_methods/types for temp-room integration test; cargo clippy --release --all-targets rc=0 (warnings only), cargo clippy --release --lib -D warnings clean; bench/target no active data."
+    },
+    {
+      "kind": "command",
+      "rc": 0,
+      "ref": "CI-fix2: registry E-0192/E-0193 linked (lab validate 194 experiments), kernel_profile main.rs:1217/1218 + KERNEL-SWAP.md synced (6/6), W03 9/9, W18 clean-clone 14/14 on 4773b8e; local gates 43/44 only run-index (local active QA logs); T-152 WIP files not committed by T-157."
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\journal-typed.jsonl",
+      "sha256": "fce7b34c8e3e8672075fe18f6fc7e1b13fa65e0ea6ec5bd67263404bb196de5a"
     }
   ],
-  "limitations": "T-157 — исправление anti-stagnation и диагностики в sealed loopmod через легальный W03 R16 successor (carrier E-0192/E-0193), без переписывания исторических R1..R15; W18 CHECKOUT/BLOB пины обновлены. Изменения: (H1) новизна результата = новый текст (хеш), а не только новые слова; повтор того же текста копит stall, точный повтор — loop_seen; STALL_STOP/LOOP_STOP=3, claim/anchored после tool/call не ослаблены. (H2) Reply::Error/Truncated/End больше не маскируются под «шаги кончились»: stop_reason и честный run/end, derive_status=no-done; реальный budget=2 всё ещё «шаги кончились». (H3) main.rs default /v1/ask/loop-bridge 24 шага/300с (было 8/120), /budget переопределяет. (H4) в system_for добавлена plan/decomposition/read-continuation подсказка; live-моделью это не проверено. ОГРАНИЧЕНИЯ: live provider/active room прогоны после R16 НЕ перезапускались (owner/provider-gated); нельзя заявлять, что большие Q теперь проходят. QA-сохранённые JSON — только финальные ответы/timing; stream/journal этих прогонов утерян, поэтому для 4 «шаговых» нельзя доказать, какой из Reply::Error/Truncated/End был; доказан код/счётчики: attempts (2/5/7/3) < max_steps 24 при calls=attempts-1, т.е. это не 24-шаговое исчерпание; после R16 причина будет явной. H1 воспроизведён детерминированным Rust probe; H3 — скрытый дефолт, не причина QA warm-прогонов (там criteria 24). QA counts: 5 stall + 4 steps + B3 partial; ранняя версия/лид могла считать 4+1 — все исходные JSON включены. Active root/UI/state/history/keys/intake не менялись; deploy/rebuild нет; новые агенты/ячейки нет; T-139/GUS, T-140/GAS bridge, T-144, T-146, T-152 не затрагивались; release/PASS больших live-задач не заявляется. W18 clean-clone проверен 14/14 (WSL ext4; локальный Windows W18 требует jsonschema; run-index локально 1 проблема — active QA logs; CI проверяет на чистом clone); CI после исправлений (registry E-0192/E-0193, clippy, kernel_profile) — см. следующий run; T-155 PARTIAL остаётся до live-перепроверки. Приёмка T-157 не заявляется до зелёного CI; локальный test_admit на Windows не может собрать Unix-bin (не clippy); gates 43/44 — только локальный run-index."
+  "limitations": "T-157 — исправление anti-stagnation и диагностики в sealed loopmod через легальный W03 R16 successor (carrier E-0192/E-0193), без переписывания исторических R1..R15; W18 CHECKOUT/BLOB пины обновлены. Изменения: (H1) новизна результата = новый текст (хеш), а не только новые слова; повтор того же текста копит stall, точный повтор — loop_seen; STALL_STOP/LOOP_STOP=3, claim/anchored после tool/call не ослаблены. (H2) Reply::Error/Truncated/End больше не маскируются под «шаги кончились»: stop_reason и честный run/end, derive_status=no-done; реальный budget=2 всё ещё «шаги кончились». (H3) main.rs default /v1/ask/loop-bridge 24 шага/300с (было 8/120), /budget переопределяет. (H4) в system_for добавлена plan/decomposition/read-continuation подсказка; live-моделью это не проверено. ОГРАНИЧЕНИЯ: live provider/active room прогоны после R16 НЕ перезапускались (owner/provider-gated); нельзя заявлять, что большие Q теперь проходят. QA-сохранённые JSON — только финальные ответы/timing; stream/journal этих прогонов утерян, поэтому для 4 «шаговых» нельзя доказать, какой из Reply::Error/Truncated/End был; доказан код/счётчики: attempts (2/5/7/3) < max_steps 24 при calls=attempts-1, т.е. это не 24-шаговое исчерпание; после R16 причина будет явной. H1 воспроизведён детерминированным Rust probe; H3 — скрытый дефолт, не причина QA warm-прогонов (там criteria 24). QA counts: 5 stall + 4 steps + B3 partial; ранняя версия/лид могла считать 4+1 — все исходные JSON включены. Active root/UI/state/history/keys/intake не менялись; deploy/rebuild нет; новые агенты/ячейки нет; T-139/GUS, T-140/GAS bridge, T-144, T-146, T-152 не затрагивались; release/PASS больших live-задач не заявляется. W18 clean-clone проверен 14/14 (WSL ext4; локальный Windows W18 требует jsonschema; run-index локально 1 проблема — active QA logs; CI проверяет на чистом clone); CI после исправлений (registry E-0192/E-0193, clippy, kernel_profile) — см. следующий run; T-155 PARTIAL остаётся до live-перепроверки. Приёмка T-157 не заявляется до зелёного CI; локальный test_admit на Windows не может собрать Unix-bin (не clippy); gates 43/44 — только локальный run-index. CI-fix2: legalized todo/write manifest; integration-test clippy allow; rerun CI после этого коммита."
 }

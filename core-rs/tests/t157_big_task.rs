@@ -1,3 +1,4 @@
+#![allow(clippy::disallowed_methods, clippy::disallowed_types)]
 //! T-157: reproducible regressions for big read-only tasks.
 //! Run: cargo test --release --test t157_big_task
 //! Uses public loopmod/model API + temp room; no active root/UI/keys/network.
