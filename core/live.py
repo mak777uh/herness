@@ -19,6 +19,37 @@ TOOL_SPEC = [
     {
         "type": "function",
         "function": {
+            "name": "todo_write",
+            "description": (
+                "Короткий план 3–7 пунктов для многошаговой задачи (в чате и для задачи доски). "
+                "Whole-list: каждый вызов заменяет весь список; статусы pending|in_progress|completed, "
+                "не больше одного in_progress, без дублей. Пустой список очищает план. "
+                "Это НЕ Plan mode и не acceptance/evidence; не для простых задач; без CoT/секретов."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "todos": {
+                        "type": "array",
+                        "description": "весь список плана (3–7 пунктов) или [] для очистки",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "content": {"type": "string", "description": "короткий пункт, одна строка"},
+                                "status": {"type": "string", "enum": ["pending", "in_progress", "completed"]},
+                            },
+                            "required": ["content", "status"],
+                        },
+                    },
+                    "task_id": {"type": "string", "description": "опционально: id задачи доски"},
+                },
+                "required": ["todos"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "fetch",
             "description": "Забрать страницу по URL (HTTP, без браузера). Не видит JS и капчу.",
             "parameters": {
@@ -93,7 +124,9 @@ TOOL_SPEC = [
 
 SYSTEM_TOOLS = (
     "Ты — исполнитель в харнессе. Среда: Windows, команды идут в cmd.exe (bash-конструкции "
-    "вроде ls/find/wc недоступны). У тебя четыре инструмента: shell, read_file, grep, list_dir. "
+    "вроде ls/find/wc недоступны). У тебя инструменты: shell, read_file, grep, list_dir, fetch, todo_write. "
+    "Для многошаговой задачи веди короткий план 3–7 пунктов через todo_write (whole-list, ≤1 in_progress); "
+    "это рабочий чеклист, не Plan mode и не acceptance/evidence; не для простых задач и без CoT/секретов. "
     "Для поиска по тексту используй grep, для подсчёта — list_dir с count=true, а не find /c. "
     "Если для ответа нужен факт из среды — вызови инструмент. Если не нужен — ответь текстом. "
     "Не выдумывай вывод команд: если не вызывал, не утверждай, что видел результат. "
@@ -189,7 +222,6 @@ class LiveProvider:
             "tool_call_id": "call",
             "content": ("exit=0\n" if ok else "exit!=0\n") + output[:8000],
         })
-
 
 
 

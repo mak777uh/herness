@@ -123,6 +123,18 @@ class Journal:
             "preview": preview[:2000],
         })
 
+    def todo_write(self, todos, *, task_id: str | None = None, revision: int = 1,
+                   updated_at: str | None = None) -> dict:
+        """D-92/T-152: whole-list checklist event (DSH-style `todo/write`).
+
+        Plan text is validated by core.plan_state; it is not a tool result and
+        never carries chain-of-thought/secrets. Single run/session owns it.
+        """
+        from .plan_state import todo_event
+
+        payload = todo_event(todos, revision=revision, task_id=task_id, updated_at=updated_at)
+        return self._append("todo/write", payload)
+
     def assistant_message(self, text: str) -> dict:
         return self._append("assistant/message", {"text": text})
 

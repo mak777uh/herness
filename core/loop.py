@@ -75,6 +75,7 @@ def run(task: str, provider: MockProvider, tool, journal: Journal, max_steps: in
     failed_streak = 0
     same_call_streak = 0
     last_call: tuple | None = None
+    plan_revision = 0
     try:
         while steps < max_steps:
             steps += 1
@@ -88,6 +89,17 @@ def run(task: str, provider: MockProvider, tool, journal: Journal, max_steps: in
                 else:
                     out = tool.run(step.tool.get("args", {}).get("command", ""))
                 ref = journal.put_artifact(out.text.encode("utf-8"))
+                if step.tool.get("name") == "todo_write" and out.ok:
+                    from .plan_state import PlanError
+                    try:
+                        plan_revision += 1
+                        journal.todo_write(
+                            step.tool.get("args", {}).get("todos", []),
+                            task_id=step.tool.get("args", {}).get("task_id"),
+                            revision=plan_revision,
+                        )
+                    except PlanError:
+                        plan_revision -= 1
                 journal.tool_result(call_id, ref, ok=out.ok, preview=out.text[:400])
                 if hasattr(provider, "observe"):
                     provider.observe(out.text, out.ok)
@@ -119,5 +131,4 @@ def run(task: str, provider: MockProvider, tool, journal: Journal, max_steps: in
         journal.close()
 
     return {"steps": steps, "status": status}
-
 

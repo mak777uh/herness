@@ -87,6 +87,9 @@ def _events_from_journal(journal: Path, model_default: str = "") -> None:
             rest = payload[len("tool/call "):].strip()
             name, _, args = rest.partition(" ")
             args = args.strip()
+            if name == "todo_write":
+                last_tool = "todo_write"
+                continue
             if len(args) > 120:
                 args = args[:120] + "…"
             last_tool = name
@@ -95,10 +98,42 @@ def _events_from_journal(journal: Path, model_default: str = "") -> None:
                 event["args"] = args
             _append(event)
         elif payload.startswith("tool/result "):
+            if last_tool == "todo_write":
+                last_tool = ""
+                continue
             rest = payload[len("tool/result "):].strip()
             ok = rest.startswith("ok")
             event = {"type": "tool_result", "name": last_tool, "ok": ok}
             _append(event)
+    # T-152: todo/write events are a separate projection, not part of actions.
+    for event in todo_events_from_records(records):
+        _append(event)
+
+
+def todo_events_from_records(records) -> list[dict]:
+    """T-152: `todo/write` журнала → stream-события `todo_write` (whole-list).
+
+    Битые/невалидные события пропускаются; план не смешивается с «Действиями».
+    """
+    from core.plan_state import PlanError, validate_todos
+
+    out: list[dict] = []
+    for kind, payload in records:
+        if kind != 1 or not isinstance(payload, str) or not payload.startswith("todo/write "):
+            continue
+        try:
+            data = json.loads(payload[len("todo/write "):])
+            if not isinstance(data, dict):
+                continue
+            items = validate_todos(data.get("todos"))
+        except (ValueError, PlanError, TypeError):
+            continue
+        event = {"type": "todo_write", "todos": items}
+        for field in ("revision", "updated_at", "task_id"):
+            if field in data:
+                event[field] = data[field]
+        out.append(event)
+    return out
 
 def main() -> int:
     parser = argparse.ArgumentParser()

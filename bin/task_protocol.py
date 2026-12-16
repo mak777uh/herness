@@ -78,6 +78,25 @@ def cmd_claim(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_plan(args: argparse.Namespace) -> int:
+    """T-152: записать whole-list план в задачу доски (revision +1)."""
+    try:
+        board = _load(args.board)
+        if args.todos_file:
+            todos = json.loads(Path(args.todos_file).read_text(encoding="utf-8"))
+        else:
+            todos = json.loads(args.todos or "[]")
+        if isinstance(todos, dict):
+            todos = todos.get("todos", todos.get("items", todos))
+        task = board.set_plan(args.task, todos)
+        board.save(args.board)
+    except (TaskProtocolError, OSError, json.JSONDecodeError, ValueError) as error:
+        return _print_error(error)
+    plan = task.plan or {}
+    print(f"plan {task.id}: revision {plan.get('revision')} · {len(plan.get('items', []))} пунктов")
+    return 0
+
+
 def cmd_finish(args: argparse.Namespace) -> int:
     try:
         board = _load(args.board)
@@ -271,6 +290,13 @@ def main(argv: list[str] | None = None) -> int:
     p_claim.add_argument("task")
     p_claim.add_argument("--owner", required=True)
     p_claim.set_defaults(func=cmd_claim)
+
+    p_plan = sub.add_parser("plan", help="T-152: whole-list план задачи (items/revision/updated_at)")
+    p_plan.add_argument("board")
+    p_plan.add_argument("task")
+    p_plan.add_argument("--todos", default=None, help="JSON-список [{content,status}]")
+    p_plan.add_argument("--todos-file", default=None, help="файл с JSON-списком/объектом todos|items")
+    p_plan.set_defaults(func=cmd_plan)
 
     p_finish = sub.add_parser("finish", help="закрыть задачу вердиктом")
     p_finish.add_argument("board")

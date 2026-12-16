@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import re
+import json
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
@@ -179,6 +180,36 @@ class ListTool:
         return ToolOutput((chr(10).join(shown) + tail).encode("utf-8"), b"", 0)
 
 
+class TodoWriteTool:
+    """D-92/T-152: state-only todo_write (whole-list, 3..7, one in_progress).
+
+    No filesystem/shell/network access: validates the list and returns JSON.
+    The loop/journal records `todo/write`; the plan is not acceptance/evidence.
+    """
+
+    name = "todo_write"
+    meta = {"actions": ("спланировать", "обновить", "отметить"),
+            "objects": ("план", "чеклист", "шаги"),
+            "effects": ("state",)}
+
+    def run(self, todos, task_id: str | None = None) -> ToolOutput:
+        from .plan_state import PlanError, validate_todos
+
+        try:
+            items = validate_todos(todos)
+        except PlanError as exc:
+            return ToolOutput(b"", f"todo_write: {exc}".encode("utf-8"), 2)
+        body = {
+            "ok": True,
+            "count": len(items),
+            "todos": items,
+            "note": "план — рабочий список, не acceptance/evidence и не Plan mode",
+        }
+        if task_id:
+            body["task_id"] = str(task_id)
+        return ToolOutput(json.dumps(body, ensure_ascii=False).encode("utf-8"), b"", 0)
+
+
 class ToolRouter:
     """Маршрутизация вызова по имени инструмента: цикл отдаёт имя и аргументы."""
 
@@ -188,12 +219,15 @@ class ToolRouter:
         self.reader = ReadTool(self.root)
         self.grepper = GrepTool(self.root)
         self.lister = ListTool(self.root)
+        self.todo = TodoWriteTool()
 
     def run(self, command: str) -> ToolOutput:
         """Совместимость с mock-циклом: без имени — это оболочка."""
         return self.shell.run(command)
 
     def dispatch(self, name: str, args: dict) -> ToolOutput:
+        if name == "todo_write":
+            return self.todo.run(args.get("todos", []), task_id=args.get("task_id"))
         if name == "read_file":
             return self.reader.run(args.get("path", ""), int(args.get("offset", 1) or 1),
                                    int(args.get("limit", 0) or 0))
@@ -215,5 +249,3 @@ class ToolRouter:
             return self.grepper.run(args.get("pattern", ""), args.get("glob", "*.md") or "*.md",
                                     int(args.get("max_results", 0) or 0))
         return self.shell.run(str(args.get("command", "")))
-
-

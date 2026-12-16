@@ -1029,6 +1029,16 @@ def _():
     assert proc.returncode == 0, (proc.stdout or "") + (proc.stderr or "")
 
 
+@case("T-152: plan/todo checklist — DSH whole-list contract, todo/write, history/stream, no Plan mode", False)
+def _():
+    import subprocess
+
+    proc = subprocess.run(
+        [sys.executable, str(Path(__file__).with_name("plan_cases.py"))],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
+    assert proc.returncode == 0, (proc.stdout or "") + (proc.stderr or "")
+
+
 @case("T-138: crypto/key hierarchy — AEAD/HKDF/Argon2id/PQ hybrid/key broker/negative tests", False)
 def _():
     import subprocess

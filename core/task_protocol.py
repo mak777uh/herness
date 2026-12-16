@@ -18,6 +18,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .plan_state import PlanError, make_plan, validate_plan
+
 SCHEMA = "herness.tasks.v1"
 STATUSES = ("open", "claimed", "running", "review", "done", "blocked")
 ACTIVE_STATUSES = ("claimed", "running", "review")
@@ -122,6 +124,8 @@ class Task:
     controls: dict | None = None
     trace_id: str | None = None
     blocked_by: tuple[str, ...] = ()
+    # T-152: optional agent plan {items, revision, updated_at}; old tasks have none.
+    plan: dict | None = None
 
     def validate(self) -> None:
         if not re.fullmatch(r"T-\d{3,}", self.id):
@@ -203,6 +207,11 @@ class Task:
                         raise TaskProtocolError(f"{self.id}: experiment требует controls.{key}")
         for blocker in self.blocked_by:
             _text(blocker, f"{self.id}.blocked_by")
+        if self.plan is not None:
+            try:
+                validate_plan(self.plan)
+            except PlanError as error:
+                raise TaskProtocolError(f"{self.id}.plan: {error}") from error
 
     def as_dict(self) -> dict:
         result = {
@@ -229,6 +238,8 @@ class Task:
             "trace_id": self.trace_id,
             "blocked_by": list(self.blocked_by),
         }
+        if self.plan is not None:
+            result["plan"] = self.plan
         return result
 
     @classmethod
@@ -264,6 +275,7 @@ class Task:
             controls=data.get("controls"),
             trace_id=data.get("trace_id"),
             blocked_by=tuple(str(item) for item in blocked),
+            plan=data.get("plan") if isinstance(data.get("plan"), dict) else None,
         )
 
 
@@ -323,6 +335,19 @@ class TaskBoard:
             task.owner = None
             task.status = "open"
             task.claimed_at = None
+            raise
+        return task
+
+    def set_plan(self, task_id: str, todos) -> Task:
+        """T-152: whole-list plan for a board task; previous revision → next."""
+        task = self.task(task_id)
+        previous = task.plan
+        task.plan = make_plan(todos, previous=previous)
+        self.updated_at = utc_now()
+        try:
+            task.validate()
+        except Exception:
+            task.plan = previous
             raise
         return task
 

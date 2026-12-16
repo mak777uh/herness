@@ -513,6 +513,9 @@ def actions_from_journal(journal: Path) -> list[dict]:
             rest = payload[len("tool/call "):].strip()
             name, _, args = rest.partition(" ")
             args = args.strip()
+            if name == "todo_write":
+                pending_tool = None
+                continue
             if len(args) > 120:
                 args = args[:120] + "…"
             pending_tool = {"kind": "Tool", "title": name, "status": "Running"}
@@ -524,6 +527,37 @@ def actions_from_journal(journal: Path) -> list[dict]:
                 pending_tool["status"] = "Done" if payload[len("tool/result "):].startswith("ok") else "Failed"
                 pending_tool = None
     return result
+
+
+def todos_from_records(records) -> list[dict]:
+    """T-152: последний валидный `todo/write` журнала → проекция `todos` для чата.
+
+    Whole-list: каждое событие заменяет список. Битый/невалидный план не ломает
+    историю и не затирает последний валидный; план не является evidence.
+    """
+    from core.plan_state import PlanError, validate_todos
+
+    last: list[dict] = []
+    for kind, payload in records:
+        if kind != 1 or not isinstance(payload, str) or not payload.startswith("todo/write "):
+            continue
+        try:
+            data = json.loads(payload[len("todo/write "):])
+            if isinstance(data, dict):
+                last = validate_todos(data.get("todos"))
+        except (ValueError, PlanError, TypeError):
+            continue
+    return last
+
+
+def todos_from_journal(journal: Path) -> list[dict]:
+    if not journal.exists():
+        return []
+    try:
+        records, _tail, _problems = accept_mod.parse_journal(journal.read_bytes())
+    except Exception:  # noqa: BLE001 — битый журнал не должен ронять историю
+        return []
+    return todos_from_records(records)
 
 
 def run_task(task: str, timeout: int = 420, enqueued_at: float | None = None,
@@ -612,9 +646,11 @@ def run_task(task: str, timeout: int = 420, enqueued_at: float | None = None,
     metrics = metrics_from_usage_payloads([])
     fresh_journal = journal.exists() and journal.stat().st_mtime >= started - 0.5
     actions: list[dict] = []
+    todos: list[dict] = []
     if fresh_journal:
         answer = answer_from_journal(journal)
         actions = actions_from_journal(journal)
+        todos = todos_from_journal(journal)
         if not answer:
             raw = journal.read_bytes().decode("utf-8", errors="replace")
             found = re.search(r"run/end ([^\x00\x06\n]+)", raw)
@@ -633,7 +669,7 @@ def run_task(task: str, timeout: int = 420, enqueued_at: float | None = None,
     (DONE / path.name).write_text(
         json.dumps({**criteria, "verdict": verdict, "answer": answer, "metrics": metrics,
                     "user_message": message, "display_answer": message, "kind": kind,
-                    "actions": actions},
+                    "actions": actions, "todos": todos},
                    ensure_ascii=False, indent=1) + "\n",
         encoding="utf-8")
 
@@ -642,7 +678,7 @@ def run_task(task: str, timeout: int = 420, enqueued_at: float | None = None,
            "verdict": verdict, "pending": False, "seconds": seconds, "at": asked_at,
            "asked_at": asked_at, "metrics": metrics,
            "usage": metrics.get("usage"), "cached_tokens": metrics.get("cached_tokens"),
-           "cache_percent": metrics.get("cache_percent"), "actions": actions}
+           "cache_percent": metrics.get("cache_percent"), "actions": actions, "todos": todos}
     # D-91: атомарно заменяем pending-строку финальной (без дубля); если финальная
     # запись не удалась — pending и intake остаются для восстановления, не теряем ответ.
     try:
