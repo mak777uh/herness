@@ -1,14 +1,14 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-16T22:05:53Z`; задач: 131; open: 0; active: 0; blocked: 54; done: 77; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-16T22:10:01Z`; задач: 133; open: 0; active: 1; blocked: 54; done: 78; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - готовых open-задач нет; см. вопросы и blocked.
 
 ## Активные
 
-- —
+- `T-181` — Post-deploy G3 visual smoke: активное окно/чат GUI 8048 (d9d486e) (owner: room-ui)
 
 ## Вопросы, требующие ответа
 

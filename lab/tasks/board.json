@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T22:05:53Z",
+  "updated_at": "2026-12-16T22:10:01Z",
   "tasks": [
     {
       "id": "T-101",
@@ -7636,6 +7636,140 @@
         "revision": 1,
         "updated_at": "2026-12-16T22:05:39+00:00"
       }
+    },
+    {
+      "id": "T-180",
+      "title": "M1/G2 E-0195: остаточный host-overhead простого чата (rough-10) → ≤4с или честный provider-bound",
+      "kind": "fix",
+      "goal": "T-178 PASS: rough-10 10/10 PASS, calls=1, 4.4–14.4с; 4/10 provider-bound; M1 NOT MET. Разбери rough-10 result/telemetry и T-175 profile: где остаточный host overhead (enqueue/room/accept-run pre/post) и что безопасно сократить; сделай минимальное host-only изменение или зафиксируй provider-bound решение E-0195; проверь temp 8792/8797 с lock (≤2 задачи), no active deploy/restart; no sealed; не ломать G1/rough; evidence.",
+      "acceptance": "Breakdown + before/after или provider-bound adjudication; tests/evidence; M1/coverage/next-step; no sealed/active.",
+      "status": "done",
+      "owner": "herness-dev",
+      "impact": 5,
+      "cost": "M",
+      "tie": 30,
+      "created_at": "2026-12-16T22:07:17Z",
+      "claimed_at": "2026-12-16T22:07:18Z",
+      "finished_at": "2026-12-16T22:10:01Z",
+      "prereg": null,
+      "verdict": "PARTIAL",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "T-180 breakdown rough-10: 10/10 PASS, calls=1; seconds 4.4–14.4 all >4; median enqueue 750.5, pre+post 1512.5, room 284.5, provider 1892, host=total-provider 2641; T-175 after2 profile pre-warm 645/post 836/telemetry 290/enqueue 674",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "E-0195 adjudication: 4/10 provider-bound (#2 8184ms, #3 4256/63%, #4 2840, #10 2620 ≥2500ms or ≥60%); 6/10 host+provider (provider 1468–1908ms, host 2398–4375ms); E-0195 does not justify full M1 provider-bound; M1 NOT MET",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "T-180 no code change; no active deploy/restart; sealed/loopmod/main/W03/W18/accept/gates untouched; lock free; active GUI 8048/QEMU 7556 untouched",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "T-180 root attempt: fast rc=1 no stamp, deep rc=1 docs 1/253 missing; build rc=1 Permission denied mv acc.img.new -> acc.img due active warm QEMU 7556 (daemon 31548 port 8796); previous image left; pending same; no active kill",
+          "rc": 1
+        },
+        {
+          "kind": "command",
+          "ref": "T-180 coverage: M1 adjudication appended, update_coverage --verify OK (21 groups, active 8, next M1)",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-180-evidence/summary.json",
+          "sha256": "fd2b217fa7736e65ea37c4a044b393729894f7c46c17872cb0a9a77aacfab788"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-180-evidence/REPORT.md",
+          "sha256": "833e34f68fc8147631431499891acb3e88cb2b09da70e5c2ad2bf1ad568dd216"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-180-evidence/rough-result.json",
+          "sha256": "0d4a5c474b108fd0bdd5b7bb7631dc6f98fd8fc099307832215f9a23a763a446"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-180-evidence/rough-telemetry.jsonl",
+          "sha256": "9c60cb03e38b257e3d54d1205937a36d604618d5970aeffe6ed832cab42318e1"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-180-evidence/after2-result.json",
+          "sha256": "0163fa3ac85074c33ad9fc96bcd4bc8b79f0221aece52784fac608dee3e717fc"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-180-evidence/after2-task-1-accept-debug.log",
+          "sha256": "d09d33cf1bb1234a05708a4fae3fba1c8952f0223fa4759cdd9b6a0906a2bbf7"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-180-evidence/root-build.txt",
+          "sha256": "4f95c11fa518ece36945ef4c3f4a2b9c5f8cec02297feba754833dd54d8d9e00"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-180-evidence/active-state.json",
+          "sha256": "e0cdd22cba6976a48f672e90f003f130d574a953673d3709bcc4968652e7dc32"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-180-evidence/coverage-before.json",
+          "sha256": "d035ac6581171770c39c0764ceab98bd55c3615b7fe8136d7701fd9f16f2ae0b"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-180-evidence/coverage-after.json",
+          "sha256": "db73d0eb06def08f1de07c6119c54e96966a4b3d5b7cce3055ea7a1385ce0d36"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/prereg/G2-PROVIDER-LATENCY-R1.json",
+          "sha256": "f1cb3aedbe6bcaa32eedd39fe93a924b3441d7fcdcf24d3ba30aae8fca5dbb74"
+        }
+      ],
+      "limitations": "T-180 PARTIAL (adjudication, no code): M1 ≤4с warm NOT MET. rough-10 T-178 10/10 PASS, all calls=1; seconds 4.4–14.4 (all >4). Median enqueue 750.5ms, accept-run pre+post 1512.5ms, room 284.5ms, provider 1892ms, host 2641ms. E-0195: provider-bound 4/10 (#2 8184ms, #3 4256/63%, #4 2840, #10 2620); 6/10 host+provider (provider 1468–1908ms, host 2398–4375ms); E-0195 does NOT justify full M1 provider-bound, only 4/10. No further minimal safe host change in T-180; larger postprocessing/parallel/persistent-pwsh changes not done; lead/owner decision for 4 provider-bound + separate host work for 6. Root restore attempt failed honestly: after T-179 docs fast rc=1 no stamp, deep rc=1 docs 1/253 missing; guard blocked=false, lock free, pending same, GUI 8048 untouched; `build_room --build` rc=1 Permission denied mv acc.img.new->acc.img because active warm QEMU 7556/daemon 31548 holds image; previous image left; no active kill/restart. Root fast remains blocked. No sealed/loopmod/main/room image/W03/W18/accept/gates changes; active 8791/8048/7556 not touched. Sample=1 rough run n=10; no statistical claim.",
+      "reason": "M1 NOT MET; E-0195 adjudication: 4/10 provider-bound, 6/10 host+provider; no new safe host change; root rebuild blocked by active warm QEMU holding acc.img; no sealed/active changes.",
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-178"
+      ]
+    },
+    {
+      "id": "T-181",
+      "title": "Post-deploy G3 visual smoke: активное окно/чат GUI 8048 (d9d486e)",
+      "kind": "review",
+      "goal": "T-179 PASS только process/store/log/synthetic; активное окно/чат глазами не проверялись. Сделай G3 visual smoke активного GUI PID 8048: снять доступный скриншот окна/комнаты (CUA screenshot если capabilities доступны; без обхода approval; иначе in-app/иной штатный способ), read_image, проверить чат/историю/ask-card/панели/надписи и новые focus-trap/типографику; не перезапускать без нужды; не трогать active run; evidence/limits; при missing — честный blocked.",
+      "acceptance": "Screenshot(s) + визуальные findings/severity; no panic/regression; new UI verified; limits honest; no active disruption.",
+      "status": "claimed",
+      "owner": "room-ui",
+      "impact": 3,
+      "cost": "S",
+      "tie": 15,
+      "created_at": "2026-12-16T22:07:17Z",
+      "claimed_at": "2026-12-16T22:07:18Z",
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-179",
+        "T-177"
+      ]
     }
   ]
 }

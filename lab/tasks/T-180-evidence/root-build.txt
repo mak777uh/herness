@@ -1,0 +1,2 @@
+mv: cannot move 'core-rs/acc.img.new' to 'core-rs/acc.img': Permission denied
+сборка не удалась — прежний образ оставлен как был

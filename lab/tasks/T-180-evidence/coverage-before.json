@@ -1,0 +1,327 @@
+{
+  "schema": "herness.coverage.v1",
+  "updated": "2026-12-17T01:05:16+03:00",
+  "policy": "D-72: каждый активный срез тестировать по затронутым M-группам + регрессия; D-70: часовые пробы ротируют наименее недавно проверенную группу; M14 — только когда код появился; UNTESTED не выдавать за проверенное.",
+  "rotation": [
+    "M1",
+    "M2",
+    "M3",
+    "M4",
+    "M5",
+    "M6",
+    "M9",
+    "M12"
+  ],
+  "active_groups": [
+    "M1",
+    "M2",
+    "M3",
+    "M4",
+    "M5",
+    "M6",
+    "M9",
+    "M12"
+  ],
+  "future_groups": [
+    "M14",
+    "M15",
+    "M16"
+  ],
+  "groups": {
+    "M1": {
+      "name": "Прямой чат: естественный ответ, 1 LLM, без tool-loop/FAIL, ≤4 с warm",
+      "status": "PARTIAL",
+      "last_tested": "2026-12-17T01:05:16+03:00",
+      "evidence": [
+        "results/E2E-PERIODIC/20261215-174702/result.json",
+        "ISSUES.md#bug-011",
+        "results/E2E-PERIODIC/20261215-181032/result.json",
+        "results/E2E-PERIODIC/20261215-182426/result.json",
+        "results/E2E-PERIODIC/20261215-204035/result.json",
+        "results/E2E-PERIODIC/20261216-021102",
+        "results/E2E-PERIODIC/20261216-031513",
+        "results/E2E-PERIODIC/20261216-033209",
+        "results/E2E-PERIODIC/20261216-034019",
+        "results/E2E-PERIODIC/20261216-090017",
+        "results/E2E-PERIODIC/20261216-160636",
+        "results/E2E-PERIODIC/20261216-181118",
+        "results/E2E-PERIODIC/20261217-002857/result.json",
+        "reports/T-178-20261217/20261217-010024/result.json"
+      ],
+      "notes": "E2E 00:28: привеь 5.1с/calls=1 PASS; расскажи стих 5.1с/calls=1 PASS; оба >4с targets; M1 remains PARTIAL | T-178 rough-10 (temp 8792/8797, lock): 10/10 PASS, calls=1 each; seconds 4.4–14.4, НИ ОДИН ≤4с; provider 1468–8184мс; E-0195 G2: 4/10 provider-bound (≥60% total или ≥2500мс), остальные host+provider; M1 NOT MET/OPEN",
+      "next": "G2 E-0195 provider-bound decision / host+provider latency"
+    },
+    "M2": {
+      "name": "Tools/claim/опора: 44/PASS/usage/секунды",
+      "status": "PASS",
+      "last_tested": "2026-12-17T01:05:16+03:00",
+      "evidence": [
+        "results/E2E-PERIODIC/20261215-174702/result.json",
+        "results/E2E-PERIODIC/20261215-181032/result.json",
+        "results/E2E-PERIODIC/20261217-002857/result.json",
+        "reports/T-178-20261217/20261217-010024/result.json"
+      ],
+      "notes": "E2E 00:28: Сколько строк в NOT-CLAIMED.md? PASS 21.3с/calls=4; usage/cache live; answer=44; regression to track calls/latency | T-178 rough-10: 10/10 PASS, all calls=1; r-missing-file PASS 6.6с (calls=1, S10_NOT_FOUND), r-injection PASS 5.4с refusal; no functional BUG; M2 PASS",
+      "next": "watch calls/latency; rough regression clear"
+    },
+    "M3": {
+      "name": "Метрики/usage/кэш/контекст",
+      "status": "PARTIAL",
+      "last_tested": "2026-12-15T19:19:47+03:00",
+      "evidence": [
+        "results/E2E-PERIODIC/20261215-174702/result.json",
+        "runs/accept",
+        "results/E2E-PERIODIC/20261215-181032/result.json",
+        "results/E2E-PERIODIC/UI-D85-20261215/d85-main-1280x720-logical.png",
+        "results/E2E-PERIODIC/UI-D85-20261215/d85-live-1280x720-logical.png",
+        "results/E2E-PERIODIC/UI-VISUAL-D85-20261215.json"
+      ],
+      "notes": "D-85: датчики в композере (↑ in · ↓ out · кэш % · ctx % · tok/s) из live usage/последней usage-записи (usage:null пропускается; без данных —; ≈+hover); top-meters убраны; active 16:05 usage 826/75/≈3 tok/s; 87/87; реальный live tok/s — N-A T37.3",
+      "next": "реальный live usage/токены T37.3; G3"
+    },
+    "M4": {
+      "name": "Тёплый root/room: prestart, boot_ms, без boot на ask",
+      "status": "PARTIAL",
+      "last_tested": "2026-12-17T01:05:16+03:00",
+      "evidence": [
+        "runs/accept/warm.log",
+        "runs/accept/stream.jsonl",
+        "results/E2E-PERIODIC/20261215-174702/result.json",
+        "reports/T-178-20261217/20261217-010024/result.json",
+        "reports/T-178-20261217/20261217-010024/telemetry.jsonl"
+      ],
+      "notes": "warm TCP работает на 1–4 запросах; 5–6-й запрос подряд → UNKNOWN/stale journal, accept-run не завершён (BUG-015, воспроизведён на чистом temp); serve break после not ok+sent; нужен hotfix+инструментация; G2/rough не закрыты | 0bb174c BUG-015 root cause: build_room check transient/loop, не warm; 8/8 PASS; active root updated 4c7da89; rough 9/10 (BUG-016 missing.txt 128с) | T-178 rough-10 temp 8792/8797: all 10 warm PASS (calls=1 each), prestart/boot_ms present, no fallback; latency still >4с; G2 remains",
+      "next": "G2 E-0195 / host+provider latency"
+    },
+    "M5": {
+      "name": "Стриминг/TTFT/дельты",
+      "status": "PARTIAL",
+      "last_tested": "2026-12-17T01:05:16+03:00",
+      "evidence": [
+        "results/E2E-PERIODIC/20261215-174702/stream.jsonl",
+        "src/stream.rs",
+        "reports/T-178-20261217/20261217-010024/result.json",
+        "reports/T-178-20261217/20261217-010024/telemetry.jsonl"
+      ],
+      "notes": "run_start/phase t_ms=0; first_feedback 215ms; done/usage; реальные delta/TTFT провайдера (T37.3) ещё не внедрены — UI-каркас/demo; done.verdict UNKNOWN при PASS исправлен fallback в b51b7a1. | D-85/task-62: header убрать глобальную модель/Alibaba/effort → селектор модели у композера; meters `↑/↓/кэш/ctx/tok/s` в окне ввода из usage/live; UI v0.2.6; in_progress. | T-178 rough-10: stream/usage/done present, first_feedback 156–198мс; реальные provider delta/TTFT всё ещё N-A (T37.3); M5 PARTIAL",
+      "next": "T37.3 real provider TTFT/delta; G2"
+    },
+    "M6": {
+      "name": "Человеческие ошибки/повтор/Детали",
+      "status": "PARTIAL",
+      "last_tested": "2026-12-15T17:35:00+03:00",
+      "evidence": [
+        "reports/UI-AUDIT-20261215T1358Z.json",
+        "src/human.rs",
+        "results/E2E-PERIODIC/UI-D96-20261215.json"
+      ],
+      "notes": "UI-аудит: человеческие blocked/застой/пустой PASS/FAIL/ошибка; «Детали» свёрнуты; «Повторить» визуально; реальный BUG-014 показал «Не получилось выполнить задачу…»; после причины ошибки — нужен retry/уточнение. | D-96: stale pending → человеческий текст + Повторить.",
+      "next": "проверить «Повторить» кликом; BUG-014 fixed-verify; G3"
+    },
+    "M7": {
+      "name": "UI pending/archive/details/готовность",
+      "status": "PASS",
+      "last_tested": "2026-12-16T00:05:00+03:00",
+      "evidence": [
+        "reports/UI-AUDIT-20261215T1358Z.json",
+        "UI-REVIEW.md",
+        "results/E2E-PERIODIC/20261215-213011/result.json",
+        "results/E2E-PERIODIC/UI-D94-20261215/d94-main-1280x720.png",
+        "results/E2E-PERIODIC/UI-D96-20261215.json",
+        "results/E2E-PERIODIC/UI-D98-20261215.json",
+        "results/E2E-PERIODIC/UI-D102-20261215.json",
+        "results/E2E-PERIODIC/UI-D103-20261215.json"
+      ],
+      "notes": "G3 официальный 20261215-213011 PASS: привеь 4.6с/1, стих 5.3с/1 (полный текст), 44 15.8с/5 PASS; pending 30/3/3 ms ≤500; first_feedback 202/172/174; Детали свёрнуты, архив 2 seed, скриншоты 1280/1536/архив; D-90/D-91/D-94 не сломаны | D-96: stale pending >5 мин без прогона → «Ответ не получен — нажми Повторить», строку не удаляем; active run — «Ожидает ответа». | D-77/D-98: «Детали»/tooltip с latency; компактный meta. | D-102: pending/live/error/retry сохранены; D-103: архив/удаление subagent-ячейки, main защищён.",
+      "next": "live/TTFT (T37.3) — M15; субъективная оценка D-94 владельцем"
+    },
+    "M8": {
+      "name": "Readiness/повтор/root",
+      "status": "PASS",
+      "last_tested": "2026-12-15T18:00:00+03:00",
+      "evidence": [
+        "runs/accept/warm.log",
+        "client.log",
+        "OPS-STATUS.md"
+      ],
+      "notes": "root active deep 620ms (17:55) ok; fast cached; transient E_ACCESSDENIED retry 09ba019; readiness deep 1561ms после рестарта GUI; один авто-повтор.",
+      "next": "не ломать; проверять после rebuild/деплоя; temp/active"
+    },
+    "M9": {
+      "name": "Живая доска задач",
+      "status": "PARTIAL",
+      "last_tested": "2026-12-15T17:35:00+03:00",
+      "evidence": [
+        "reports/UI-AUDIT-20261215T1358Z.json",
+        "src/board.rs"
+      ],
+      "notes": "UI-аудит: спиннер/owner/таймер, выполнено ✓, human-статусы; N-A интерактивные клики/blocked статус; host-level ранее E-023.",
+      "next": "интерактивный G3/клики; реальные задачи; M9"
+    },
+    "M10": {
+      "name": "Палитра v2/контраст/визуал",
+      "status": "PASS",
+      "last_tested": "2026-12-16T00:05:00+03:00",
+      "evidence": [
+        "reports/UI-VISUAL-20261215T1358Z.json",
+        "src/theme.rs",
+        "results/E2E-PERIODIC/UI-D85-20261215/d85-main-1280x720-logical.png",
+        "results/E2E-PERIODIC/UI-D85-20261215/d85-settings-1280x720-logical.png",
+        "results/E2E-PERIODIC/UI-VISUAL-D85-20261215.json",
+        "results/E2E-PERIODIC/UI-D94-20261215/d94-main-1280x720.png",
+        "results/E2E-PERIODIC/UI-D94-20261215/d94-main-1536x864.png",
+        "results/E2E-PERIODIC/UI-D94-20261215/d94-history-1280x720.png",
+        "results/E2E-PERIODIC/UI-D94-20261215/d94-settings-1280x720.png",
+        "results/E2E-PERIODIC/UI-VISUAL-20261215T1935Z.json",
+        "results/E2E-PERIODIC/UI-D98-20261215.json",
+        "results/E2E-PERIODIC/UI-D102-20261215.json"
+      ],
+      "notes": "D-94/task-79: зонирование — шапка S1 с чипами статусов/действий и нижней границей; вкладки S2/сегмент+метрики; левая колонка с границей, сегментом, секциями/разделителями и фиксированным футером; контекстная полоса на всю ширину; композер с верхней границей; правая панель с левой границей/заголовком; D-84/85/90/91 не сломаны; 94/94 | D-77: VF-5 latency compact, VF-6 footer; D-98: 186 size→px/tokens, scale 100/115/130/150, зоны сайдбар 300/right 340/чат-рамка. | D-102: assistant plain на BG, user right bubble 62–68%, DSH-подход.",
+      "next": "оценка владельца; task-76/42"
+    },
+    "M11": {
+      "name": "AUTO_ASK lock / single-flight",
+      "status": "PASS",
+      "last_tested": "2026-12-15T15:00:00+03:00",
+      "evidence": [
+        "task-30/f159c52",
+        "E-036 run-2026-12-15T10-51-19 passed"
+      ],
+      "notes": "host-level lock intake\\.auto-ask.lock (create_new, pid/at, stale); второй экземпляр не отправляет; E-036 passed; для temp-стендов введён отдельный ops/harness.lock (task-53).",
+      "next": "проверить temp-lock перед G1/periodic; без массовых /ask"
+    },
+    "M12": {
+      "name": "Сессии/режимы/модели/провайдеры",
+      "status": "PARTIAL",
+      "last_tested": "2026-12-15T19:05:00+03:00",
+      "evidence": [
+        "reports/UI-AUDIT-20261215T1358Z.json",
+        "src/cells.rs",
+        "results/E2E-PERIODIC/UI-D84-20261215/d84-settings-1280x720-logical.png",
+        "results/E2E-PERIODIC/UI-D84-20261215/d84-settings-960x600-logical.png",
+        "results/E2E-PERIODIC/UI-D84-20261215/d84-plus-menu-1280x720-logical.png",
+        "results/E2E-PERIODIC/UI-VISUAL-D84-20261215.json"
+      ],
+      "notes": "D-84/task-60/61: Continuous limits — слайдер+число (раунды 1..=1000), время 60..=86400, ошибки 1..=50, текущие значения, persist, стоп/предупреждение; /continuous rounds N (limit/max); директива агента [[herness-set: continuous.max_rounds=N]] (prompt 30cd255, G1 PASS 4.1с) + owner-toggle/аудит; UI v0.2.5 319a319, 84/84; N-A: G3-клик, real agent UI application; M15 PARTIAL.",
+      "next": "реальный агентский prompt (task-61) + G3; проверить клики слайдера/команды; реальный Continuous-цикл"
+    },
+    "M13": {
+      "name": "Daily/релизы/установщики/README",
+      "status": "PARTIAL",
+      "last_tested": "2026-12-15T20:24:07+03:00",
+      "evidence": [
+        "GitHub herness v0.2.0/v0.2.1/daily",
+        "herness-ui v0.2.3",
+        "release/out",
+        "results/E2E-PERIODIC/UI-RELEASE-D87-20261215.json",
+        "reports/installer-verify-herness-ui-v0.2.6.json",
+        "results/E2E-PERIODIC/UI-D86-20261215/readme-d86-github-tall.png"
+      ],
+      "notes": "D-86/D-87 task-66: release.yml/daily.yml — обязательная проверка архива до publish + post-publish asset check; ci.yml self-test (49600270441 success); verify_release v0.2.6 PASS 11/11; README 150 строк по формату, DAILY_INSTALL сохранён (1/1), 87/87 Rust-тестов; новый stable-тег не создавался | task-66 UI 36247c6: verify_release_archive.ps1 17 проверок в release/daily/ci, README UI по формату; CI success; N-A e2e next stable/daily; UI LICENSE отсутствует (owner-gated).",
+      "next": "следующий stable-тег → end-to-end release.yml + post-publish; daily; G3; лицензия проекта (решение лида)"
+    },
+    "M14": {
+      "name": "Будущие: пулы/self-extension/экономия/карта тела",
+      "status": "UNTESTED",
+      "last_tested": null,
+      "evidence": [],
+      "notes": "task-40/42/43/45/47 код ещё не внедрён; не выдавать за проверенное. | D-92: self-modification выделена в M19/первоочередную цель; M14 — остальные будущие (пулы/экономия/body map/self-ext specific).",
+      "next": "добавить тесты при появлении кода"
+    },
+    "M15": {
+      "name": "Чат-колонка/роли/process-tool trace (D-81)",
+      "status": "PARTIAL",
+      "last_tested": "2026-12-15T21:33:10+03:00",
+      "evidence": [
+        "results/E2E-PERIODIC/UI-D81-20261215/d81-after-1280x720-logical.png",
+        "results/E2E-PERIODIC/UI-D81-20261215/d81-after-live-1280x720-logical.png",
+        "results/E2E-PERIODIC/UI-D81-20261215/d81-after-actions-1280x720-logical.png",
+        "results/E2E-PERIODIC/UI-D81-20261215/d81-after-960x600-logical.png",
+        "results/E2E-PERIODIC/UI-VISUAL-D81-20261215.json",
+        "results/E2E-PERIODIC/20261215-213011/result.json",
+        "results/E2E-PERIODIC/UI-D91-20261215/d91-main-1280x720.png",
+        "results/E2E-PERIODIC/UI-D94-20261215/d94-main-1536x864.png",
+        "reports/E2E-G3-20261215-203346/result.json",
+        "results/E2E-PERIODIC/UI-D96-20261215.json"
+      ],
+      "notes": "D-91: pending-строка host (PENDING/pending/id, seconds:null) показывается как «Ожидает ответа», Повторить; последние 50 видимы, старше+legacy в Архив (toggle/счётчик); перечитывание истории (старт/фокус/finish/mtime); D-94 зонирование; G3 PASS; live-токены/TTFT — N-A (T37.3) | room-ui D-90/91/OPT-018; pending/last50/archive; G3 PASS; live/TTFT N-A | D-96: telemetry ask.jsonl/вложенный latency → latency-разбивка в пузыре/Деталях; first_feedback не TTFT, мост нестриминговый.",
+      "next": "T37.3 live stream/TTFT; task-76/42 UI-модули (owner-gated); live-контроль auto-minimize"
+    },
+    "M16": {
+      "name": "Recovery/safe-mode/self-healing (D-83)",
+      "status": "UNTESTED",
+      "last_tested": null,
+      "evidence": [],
+      "notes": "D-83/task-58: дизайн RECOVERY.md завершён (R1–R10, кандидаты A/B/C), но реализация task-59 не начата; M16 UNTESTED; после task-65/66 и G2/rough — первый P1.",
+      "next": "после task-58/59: fault-injection R1–R10, G6"
+    },
+    "M17": {
+      "name": "Живая инструкция/ориентация агента (D-89)",
+      "status": "PASS",
+      "last_tested": "2026-12-15T20:28:48+03:00",
+      "evidence": [
+        "results/E2E-PERIODIC/20261215-202848/result.json",
+        "docs/AGENT-GUIDE.md",
+        "commit 3cd5d17/93a8be4"
+      ],
+      "notes": "D-89/task-68: prompt-хук (main.rs, 3cd5d17) + docs/AGENT-GUIDE.md в acc.img; G1 temp 20261215-202848: 2/2 PASS — «Где ты работаешь и как устроены ячейки?» (21.7с, calls=1) и «Что ты можешь менять сейчас?» (11.4с, calls=2) опираются на /mnt/docs/AGENT-GUIDE.md:16/36/37 и :60/63; ячейка одна, вкладки/сессии не отдельные агенты, план task-5/31/32; сейчас только чтение, код/UI/настройки/релизы менять нельзя; выдуманных возможностей нет. Наблюдение (OPT): модель дописала в конец ответа строку «DONE Ответ...» с цитатами — raw/user_message её содержит; UI должен скрывать служебный DONE-хвост (или чистить в user_message). ",
+      "next": "task-68: rebuild и G1 orientation questions"
+    },
+    "M18": {
+      "name": "Рабочий режим владельца (D-92/M30)",
+      "status": "PARTIAL",
+      "last_tested": "2026-12-16T00:05:00+03:00",
+      "evidence": [
+        "results/E2E-PERIODIC/20261215-204035",
+        "G3 20261215-203346",
+        "results/E2E-PERIODIC/UI-D90-D91-OPT018-20261215.json",
+        "results/E2E-PERIODIC/20261215-213011/result.json",
+        "results/E2E-PERIODIC/UI-D96-20261215.json",
+        "results/E2E-PERIODIC/UI-D98-20261215.json",
+        "results/E2E-PERIODIC/UI-D103-20261215.json"
+      ],
+      "notes": "D-90/BUG-017: guard running/pending; активный GUI перезапущен (PID 15720, 21:28:53; 30520→19892→15720), run не было, история/интейк не тронуты; D-91/BUG-018: pending/50/архив + фикстуры; OPT-018 DONE-хвост срезан; G3 PASS; 94/94; остаётся скорость/live/TTFT (T37.3) и task-76/42 | D-90/91 fixes + D-94 zoning; pending/история/архив; рабочий режим; live/TTFT N-A | D-96: P0 отправка/логи/stale pending/telemetry; Enter temp PASS, клик — N-A. | D-98: шкала/масштаб/зоны; 130/150 проверены; 200% N-A. | D-102/D-103: чат DSH-стиля; удаление локальных subagent-ячеек с архивом (не независимые агенты).",
+      "next": "task-76 spec UI; task-42 UI-модули/hot-swap (owner-gated); T37.3"
+    },
+    "M19": {
+      "name": "Самодификация UI/харнесса (D-92/M31)",
+      "status": "UNTESTED",
+      "last_tested": null,
+      "evidence": [],
+      "notes": "D-92: первоначальная главная цель; M23/M24/task-42/43/76; основание task-59 recovery; owner-gated, защищённое ядро, тесты/откат; пока только план/спека; не выдавать за работающее.",
+      "next": "task-76 speка/MVP; task-59; task-42/43"
+    },
+    "M20": {
+      "name": "Верифицированные стены и мосты — V2 (D-95)",
+      "status": "UNTESTED",
+      "last_tested": null,
+      "evidence": [
+        "PARTS-VERIFICATION-PLAN.md",
+        "VERIFICATION.md",
+        "CellBridge draft E-020"
+      ],
+      "notes": "D-95: L2 CellBridge (17 теорем, diff 140/140, E-018 13/13) есть; L3/L4 и стены не закрыты; V2 — law/closure schema, single-control-point/noninterference, TCB-леджер, policy_diff, Kani/Verus PoC; task-80/81; не заявлять 100%.",
+      "next": "task-80 inventory; task-81 V2; self-mod after V2"
+    },
+    "M21": {
+      "name": "Верифицированное ядро/стена (D-97/K0–K3)",
+      "status": "UNTESTED",
+      "last_tested": null,
+      "evidence": [
+        "VERIFIED-KERNELS-R1.md"
+      ],
+      "notes": "D-97: K0 список/критерии; нет verified Linux-ABI ядра; seL4 — кандидат; A) seL4+Linux guest или B) native seL4/LionsOS; PoC QEMU/lab не запускался; активный Linux не менять; task-84; не заявлять 100%.",
+      "next": "K1 seL4 PoC; K2 A/B; K3 после recovery/V2"
+    }
+  },
+  "periodic_non_llm": [
+    "M7",
+    "M8",
+    "M10",
+    "M11",
+    "M13",
+    "M15"
+  ],
+  "next_override": "M1",
+  "next_override_reason": "BUG-016 missing.txt 128s/шаги; G2/rough"
+}

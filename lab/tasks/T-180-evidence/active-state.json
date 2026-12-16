@@ -1,0 +1,10 @@
+{
+  "active_gui_pid": 8048,
+  "qemu_pid": 7556,
+  "warm_daemon_pid": 31548,
+  "warm_port": 8796,
+  "warm_ready": true,
+  "boot_ms": 5365,
+  "lock_free": true,
+  "root_build": "rc=1 Permission denied mv acc.img.new -> acc.img (active warm QEMU holds image); previous image left; docs 1/253 missing; no active kill/restart"
+}
