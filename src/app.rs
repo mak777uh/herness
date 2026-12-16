@@ -503,6 +503,33 @@ impl HerenessApp {
             .unwrap_or_else(|| "main".to_string())
     }
 
+    /// T-128: проект выбранной ячейки (main для главной, parent для сабагента).
+    fn current_main_id(&self) -> String {
+        let id = self.cell_id();
+        if let Some(cell) = self.cells.iter().find(|c| c.id == id) {
+            if cell.is_main() {
+                return cell.id.clone();
+            }
+            if let Some(parent) = cell.parent.as_ref() {
+                if self.cells.iter().any(|m| m.id == *parent && m.is_main()) {
+                    return parent.clone();
+                }
+            }
+        }
+        "main".to_string()
+    }
+
+    fn project_cell_ids(&self, main_id: &str) -> Vec<String> {
+        self.cells
+            .iter()
+            .filter(|c| {
+                c.id == main_id
+                    || (c.role == "subagent" && c.parent.as_deref() == Some(main_id))
+            })
+            .map(|c| c.id.clone())
+            .collect()
+    }
+
     fn active_session_id(&self) -> Option<String> {
         self.store
             .state
@@ -624,11 +651,24 @@ impl HerenessApp {
         }
         match self.store.archive_subagent(cell_id, "user", running) {
             Ok(Some(info)) => {
+                let old_selected = self.cell_id();
+                let parent_id = self
+                    .cells
+                    .iter()
+                    .find(|c| c.id == cell_id)
+                    .and_then(|c| c.parent.clone())
+                    .unwrap_or_else(|| cells::MAIN_CELL_ID.to_string());
                 self.cells.retain(|c| c.id != cell_id);
+                let target_id = if old_selected == cell_id {
+                    parent_id
+                } else {
+                    old_selected
+                };
                 let main_index = self
                     .cells
                     .iter()
-                    .position(|c| c.id == cells::MAIN_CELL_ID)
+                    .position(|c| c.id == target_id)
+                    .or_else(|| self.cells.iter().position(|c| c.id == cells::MAIN_CELL_ID))
                     .unwrap_or(0);
                 self.selected = main_index.min(self.cells.len().saturating_sub(1));
                 self.request_focus = true;
@@ -723,7 +763,8 @@ impl HerenessApp {
     }
 
     fn create_cell(&mut self) {
-        match self.store.create_subagent() {
+        let parent = self.current_main_id();
+        match self.store.create_subagent_for(&parent) {
             Ok(meta) => {
                 let path = self.store.session_path(&self.data_dir, &self.root, &meta.id);
                 let cell = Cell::from_meta(&meta, path);
@@ -733,12 +774,36 @@ impl HerenessApp {
                 self.request_focus = true;
                 self.action_error = None;
                 herness_ui::log_line(&format!(
-                    "gui: создана локальная ячейка {} (id={}) — механика сабагентов task-5 позже",
+                    "gui: создан сабагент {} (id={}, parent={})",
+                    meta.name, meta.id, parent
+                ));
+            }
+            Err(err) => {
+                self.action_error = Some(format!("не удалось создать сабагента: {err}"));
+            }
+        }
+    }
+
+    /// T-128: новая главная ячейка-проект (вкладка сверху; свои сабагенты/задачи).
+    fn create_main_cell(&mut self) {
+        match self.store.create_main_cell() {
+            Ok(meta) => {
+                let path = self.store.session_path(&self.data_dir, &self.root, &meta.id);
+                let cell = Cell::from_meta(&meta, path);
+                self.cells.push(cell);
+                let index = self.cells.len() - 1;
+                self.selected = index;
+                self.request_focus = true;
+                self.action_error = None;
+                self.history_mtime = None;
+                self.reload_active_session();
+                herness_ui::log_line(&format!(
+                    "gui: создана главная ячейка-проект {} (id={})",
                     meta.name, meta.id
                 ));
             }
             Err(err) => {
-                self.action_error = Some(format!("не удалось создать ячейку: {err}"));
+                self.action_error = Some(format!("не удалось создать проект: {err}"));
             }
         }
     }
@@ -1977,10 +2042,12 @@ impl HerenessApp {
             }
         }
         if !self.safe_mode && (self.board_auto || continuous_on) && self.running_cell.is_none() && self.room_known_ok() && self.bridge_ok {
-            if let Some(task) = self.board.next_pending() {
-                if !self.cells.is_empty() {
-                    let idx = self.board_next_cell % self.cells.len();
-                    let cell_id = self.cells[idx].id.clone();
+            let project_main = self.current_main_id();
+            if let Some(task) = self.board.next_pending_for(&project_main) {
+                let candidates = self.project_cell_ids(&project_main);
+                if !candidates.is_empty() {
+                    let idx = self.board_next_cell % candidates.len();
+                    let cell_id = candidates[idx].clone();
                     if self.launch_board_task(&task, &cell_id) {
                         self.board_next_cell = self.board_next_cell.wrapping_add(1);
                     }
@@ -2101,9 +2168,127 @@ impl HerenessApp {
         }
     }
 
-    /// Сайдбар «Задачи»: общая доска (TASKBOARD.md), группы, действия, очистка с архивом.
+    /// T-128: панель сабагентов выбранного главного проекта.
+    fn subagents_panel_ui(&self, ui: &mut egui::Ui) -> (Option<usize>, bool, Option<String>) {
+        let main_id = self.current_main_id();
+        let main_name = self
+            .cells
+            .iter()
+            .find(|c| c.id == main_id)
+            .map(|c| c.name.clone())
+            .unwrap_or_else(|| main_id.clone());
+        let selected_id = self.cell_id();
+        let mut switch: Option<usize> = None;
+        let mut create = false;
+        let mut archive: Option<String> = None;
+        let subagents: Vec<(usize, String, String, CellStatus, String, bool)> = self
+            .cells
+            .iter()
+            .enumerate()
+            .filter(|(_, c)| c.role == "subagent" && c.parent.as_deref() == Some(main_id.as_str()))
+            .map(|(index, c)| {
+                let task = c
+                    .rows
+                    .last()
+                    .map(|r| {
+                        let text = r
+                            .display
+                            .clone()
+                            .filter(|s| !s.trim().is_empty())
+                            .unwrap_or_else(|| r.task.clone());
+                        cells::truncate_title(&text, 46)
+                    })
+                    .unwrap_or_else(|| "—".to_string());
+                (index, c.id.clone(), c.name.clone(), c.status(), task, c.status() == CellStatus::Running)
+            })
+            .collect();
+        ui.horizontal(|ui| {
+            ui.label(
+                RichText::new(format!("Сабагенты · {main_name}"))
+                    .size(herness_ui::typography::px(14.0))
+                    .color(TEXT)
+                    .strong(),
+            );
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                if ui
+                    .small_btn_ui("+ сабагент")
+                    .on_hover_text("Создать сабагента выбранного главного проекта")
+                    .clicked()
+                {
+                    create = true;
+                }
+            });
+        });
+        if selected_id != main_id {
+            if let Some(index) = self.cells.iter().position(|c| c.id == main_id && c.is_main()) {
+                if ui.small_btn_ui("← к проекту").clicked() {
+                    switch = Some(index);
+                }
+            }
+        }
+        if subagents.is_empty() {
+            ui.label(
+                RichText::new("Сабагентов пока нет — создайте кнопкой «+ сабагент».")
+                    .color(DIM)
+                    .size(herness_ui::typography::px(13.0)),
+            );
+        } else {
+            for (index, cell_id, name, status, task, running) in subagents {
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(
+                        RichText::new(format!("● {name}"))
+                            .color(if cell_id == selected_id { TEXT } else { DIM })
+                            .size(herness_ui::typography::px(13.0)),
+                    );
+                    ui.label(
+                        RichText::new(status.label())
+                            .color(status_color(status))
+                            .size(herness_ui::typography::px(13.0)),
+                    );
+                });
+                ui.label(
+                    RichText::new(format!("задача: {task}"))
+                        .color(DIM)
+                        .size(herness_ui::typography::px(13.0)),
+                );
+                ui.horizontal(|ui| {
+                    if ui.small_btn_ui("Открыть").clicked() {
+                        switch = Some(index);
+                    }
+                    let a = ui
+                        .add_enabled(!running, egui::Button::new("Архивировать"))
+                        .on_hover_text(if running {
+                            "Сабагент выполняется — дождитесь завершения прогона"
+                        } else {
+                            "Архивировать и удалить локального сабагента (история сохранится в архиве)"
+                        });
+                    if a.clicked() {
+                        archive = Some(cell_id.clone());
+                    }
+                });
+                ui.add_space(4.0);
+            }
+        }
+        (switch, create, archive)
+    }
+
+    /// Сайдбар «Задачи»: задачи выбранного проекта (main_id), группы, действия, очистка с архивом.
     fn board_ui(&mut self, ui: &mut egui::Ui) {
-        let tasks = self.board.state.tasks.clone();
+        let current_main = self.current_main_id();
+        let project_name = self
+            .cells
+            .iter()
+            .find(|c| c.id == current_main)
+            .map(|c| c.name.clone())
+            .unwrap_or_else(|| current_main.clone());
+        let tasks: Vec<BoardTask> = self
+            .board
+            .state
+            .tasks
+            .iter()
+            .filter(|t| t.main_id == current_main)
+            .cloned()
+            .collect();
         let in_progress = tasks.iter().filter(|t| t.is_progress()).count();
         let pending = tasks.iter().filter(|t| t.is_pending()).count();
         let completed = tasks.iter().filter(|t| t.is_completed()).count();
@@ -2119,7 +2304,7 @@ impl HerenessApp {
             ui.add_space(3.0);
         }
         ui.horizontal(|ui| {
-            ui.label(RichText::new("Общие задачи").size(herness_ui::typography::px(16.0)).color(TEXT).strong());
+            ui.label(RichText::new("Задачи проекта").size(herness_ui::typography::px(16.0)).color(TEXT).strong());
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 if ui
                     .small_btn_ui("+")
@@ -2132,6 +2317,11 @@ impl HerenessApp {
         });
         ui.label(
             RichText::new(format!("в работе {in_progress} · ждут {pending} · готово {completed}"))
+                .color(DIM)
+                .size(herness_ui::typography::px(13.0)),
+        );
+        ui.label(
+            RichText::new(format!("Проект: {project_name}"))
                 .color(DIM)
                 .size(herness_ui::typography::px(13.0)),
         );
@@ -2177,7 +2367,8 @@ impl HerenessApp {
                     });
                     if create {
                         let priority = if self.board_priority_high { "high" } else { "normal" };
-                        match self.board.create(
+                        match self.board.create_for(
+                            &current_main,
                             self.board_subject.clone().as_str(),
                             &self.board_desc,
                             priority,
@@ -2208,8 +2399,9 @@ impl HerenessApp {
             .size(herness_ui::typography::px(14.0)),
         )
         .on_hover_text(
-                "Свободная ячейка берёт следующую ожидающую задачу (высокий приоритет раньше, затем FIFO) \
-                 и запускает её в комнате. Пока комната не готова (S13/нет моста) — не берёт.",
+                "Свободная ячейка этого проекта (главная или её сабагент) берёт следующую ожидающую задачу \
+                 проекта (высокий приоритет раньше, затем FIFO) и запускает её в комнате. \
+                 Другие проекты не затрагиваются; пока комната не готова (S13/нет моста) — не берёт.",
             )
             .clicked()
         {
@@ -2239,9 +2431,11 @@ impl HerenessApp {
         ui.separator();
         ui.add_space(4.0);
 
+        let project_cells = self.project_cell_ids(&current_main);
         let cell_names: Vec<(String, String)> = self
             .cells
             .iter()
+            .filter(|c| project_cells.iter().any(|id| id == &c.id))
             .map(|c| (c.id.clone(), c.name.clone()))
             .collect();
         let selected_cell_id = self.cell_id();
@@ -2501,14 +2695,20 @@ impl HerenessApp {
                         Err(err) => self.action_error = Some(format!("доска: {err}")),
                     }
                 }
-                BoardAction::ClearCompleted => match self.board.clear_completed("owner") {
+                BoardAction::ClearCompleted => match self
+                    .board
+                    .clear_completed_for(&self.current_main_id(), "owner")
+                {
                     Ok(n) => {
                         self.board_clear_done_confirm = None;
                         self.notifications.push(format!("В архив перенесено выполненных: {n}"));
                     }
                     Err(err) => self.action_error = Some(format!("доска: {err}")),
                 },
-                BoardAction::ClearAll => match self.board.clear_all("owner") {
+                BoardAction::ClearAll => match self
+                    .board
+                    .clear_all_for(&self.current_main_id(), "owner")
+                {
                     Ok(n) => {
                         self.board_clear_all_confirm = None;
                         self.board_selected = None;
@@ -3459,14 +3659,16 @@ impl eframe::App for HerenessApp {
         zone_hline(ui, header_panel.response.rect, header_panel.response.rect.bottom() - 0.5, theme::BORDER_STRONG);
 
         // вкладки ячеек
-        let cells_snapshot: Vec<(String, String, String, CellStatus)> = self
+        let current_main_id = self.current_main_id();
+        let cells_snapshot: Vec<(usize, String, String, CellStatus)> = self
             .cells
             .iter()
-            .map(|c| (c.id.clone(), c.name.clone(), c.role.clone(), c.status()))
+            .enumerate()
+            .filter(|(_, c)| c.is_main())
+            .map(|(index, c)| (index, c.id.clone(), c.name.clone(), c.status()))
             .collect();
         let mut switch_to: Option<usize> = None;
         let mut create_cell = false;
-        let mut delete_cell: Option<String> = None;
         let tabs_panel = egui::Panel::top("tabs")
             .frame(
                 Frame::new()
@@ -3484,8 +3686,8 @@ impl eframe::App for HerenessApp {
                         .inner_margin(Margin::symmetric(4, 2))
                         .show(ui, |ui| {
                             ui.horizontal(|ui| {
-                                for (index, (cell_id, name, role, status)) in cells_snapshot.iter().enumerate() {
-                                    let selected = index == self.selected;
+                                for (index, cell_id, name, status) in cells_snapshot.iter() {
+                                    let selected = *cell_id == current_main_id;
                                     let color = status_color(*status);
                                     let label = RichText::new(format!("● {name}"))
                                         .color(if selected { TEXT } else { color })
@@ -3493,26 +3695,7 @@ impl eframe::App for HerenessApp {
                                     let resp = nav_selectable(ui, selected, label)
                                         .on_hover_text(format!("{name} — {}", status.label()));
                                     if resp.clicked() {
-                                        switch_to = Some(index);
-                                    }
-                                    if role == "subagent" {
-                                        let running = *status == CellStatus::Running;
-                                        let del = ui
-                                            .add_enabled(
-                                                !running,
-                                                egui::Button::new(
-                                                    RichText::new("×")
-                                                        .size(herness_ui::typography::px(15.0)),
-                                                ),
-                                            )
-                                            .on_hover_text(if running {
-                                                "Ячейка выполняется — дождитесь завершения прогона"
-                                            } else {
-                                                "Архивировать и удалить ячейку (история сохранится в архиве)"
-                                            });
-                                        if del.clicked() {
-                                            delete_cell = Some(cell_id.clone());
-                                        }
+                                        switch_to = Some(*index);
                                     }
                                 }
                             });
@@ -3520,37 +3703,14 @@ impl eframe::App for HerenessApp {
                     ui.add_space(8.0);
                     let mut create = false;
                     if ui
-                        .button("+ новая ячейка (сабагент)")
+                        .button("+ новая главная")
                         .on_hover_text(
-                            "Локальная вкладка-ячейка (сабагент) с тем же агентом комнаты. \
-                             Связь «главный ↔ сабагент», отдельные комнаты и каталог ячеек — механика task-5 (herness-dev); \
-                             модель данных и навигация уже мультиячейковые.",
+                            "Новая главная ячейка-проект: свои сессии, сабагенты и задачи. \
+                             Сверху вкладки только главных; сабагенты — в панели «Сабагенты».",
                         )
                         .clicked()
                     {
                         create = true;
-                    }
-                    if self
-                        .cells
-                        .get(self.selected)
-                        .map(|c| c.role == "subagent")
-                        .unwrap_or(false)
-                    {
-                        let selected_running = self
-                            .cells
-                            .get(self.selected)
-                            .map(|c| c.status() == cells::CellStatus::Running)
-                            .unwrap_or(false);
-                        let del = ui
-                            .add_enabled(!selected_running, egui::Button::new("Удалить"))
-                            .on_hover_text(if selected_running {
-                                "Ячейка выполняется — дождитесь завершения прогона"
-                            } else {
-                                "Архивировать и удалить локальную ячейку-сабагент (история сохранится в архиве)"
-                            });
-                        if del.clicked() {
-                            delete_cell = Some(self.cells[self.selected].id.clone());
-                        }
                     }
                     // статистика активной сессии + Continuous (D-85: датчики — в композере;
                     // D-77: скрыто на узком окне)
@@ -3564,7 +3724,7 @@ impl eframe::App for HerenessApp {
                         let cont = &self.store.state.continuous;
                         let cont_prefix = if cont.enabled {
                             let has_work = self.running_cell.is_some()
-                                || self.board.next_pending().is_some()
+                                || self.board.next_pending_for(&self.current_main_id()).is_some()
                                 || self.store.state.schedules.iter().any(|s| {
                                     s.enabled && s.next_run_at <= schedule::now_secs()
                                 });
@@ -3599,10 +3759,7 @@ impl eframe::App for HerenessApp {
             self.select_cell(index);
         }
         if create_cell {
-            self.create_cell();
-        }
-        if let Some(id) = delete_cell {
-            self.cell_archive_confirm = Some(id);
+            self.create_main_cell();
         }
 
         // композер
@@ -3666,6 +3823,7 @@ impl eframe::App for HerenessApp {
         let stats = self.cells.get(self.selected).map(|c| c.stats()).unwrap_or((0, 0.0, 0, 0, 0, 0));
         let mut sidebar_switch: Option<usize> = None;
         let mut sidebar_create = false;
+        let mut sidebar_archive: Option<String> = None;
         let mut sidebar_fill: Option<String> = None;
         let mut session_switch: Option<String> = None;
         let mut session_new = false;
@@ -3693,7 +3851,7 @@ impl eframe::App for HerenessApp {
                             ui.separator();
                             ui.add_space(4.0);
                             ui.label(
-                                RichText::new("Доска общая для всех ячеек и владельца. Взять задачу может только одна ячейка (claim); ответ прогона → «Выполнено» с вердиктом.")
+                            RichText::new("Доска проекта: задачи выбранного главного и его сабагентов. Взять задачу может только одна ячейка (claim); ответ прогона → «Выполнено» с вердиктом.")
                                     .color(DIM)
                                     .size(herness_ui::typography::px(13.0)),
                             );
@@ -3732,6 +3890,19 @@ impl eframe::App for HerenessApp {
                                     }
                                 });
                             });
+                        ui.add_space(6.0);
+                        ui.separator();
+                        ui.add_space(4.0);
+                        let (sub_switch, sub_create, sub_archive) = self.subagents_panel_ui(ui);
+                        if sub_switch.is_some() {
+                            sidebar_switch = sub_switch;
+                        }
+                        if sub_create {
+                            sidebar_create = true;
+                        }
+                        if sub_archive.is_some() {
+                            sidebar_archive = sub_archive;
+                        }
                         ui.add_space(6.0);
                         ui.separator();
                         ui.add_space(4.0);
@@ -3835,6 +4006,9 @@ impl eframe::App for HerenessApp {
         }
         if sidebar_create {
             self.create_cell();
+        }
+        if let Some(cell_id) = sidebar_archive {
+            self.cell_archive_confirm = Some(cell_id);
         }
         if session_new {
             self.new_session();
@@ -5270,7 +5444,9 @@ fn render_chat_feed(
         let children: Vec<(usize, &Cell)> = cells
             .iter()
             .enumerate()
-            .filter(|(_, c)| c.role == "subagent")
+            .filter(|(_, c)| {
+                c.role == "subagent" && c.parent.as_deref() == Some(cell.id.as_str())
+            })
             .collect();
         ui.add_space(4.0);
         ui.label(RichText::new("Дочерние ячейки").size(herness_ui::typography::px(16.0)).color(DIM).strong());
@@ -5278,7 +5454,7 @@ fn render_chat_feed(
         if children.is_empty() {
             ui.add(Label::new(
                 RichText::new(
-                    "Сабагентов пока нет — кнопка «+ новая ячейка (сабагент)» вверху создаёт вкладку-ячейку.",
+                    "Сабагентов пока нет — кнопка «+ сабагент» в панели «Сабагенты» создаёт сабагента этого проекта.",
                 )
                 .color(DIM)
                 .size(herness_ui::typography::px(13.0)),

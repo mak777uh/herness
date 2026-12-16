@@ -18,6 +18,15 @@ pub const ROOT_HISTORY_MARKER: &str = "@root-history";
 pub const DEFAULT_SESSION_TITLE: &str = "Новая сессия";
 pub const GOAL_DONE_MARKER: &str = "ЦЕЛЬ ДОСТИГНУТА";
 
+/// T-128: главная ячейка-проект. Старые главные имели role="lead"; новые — "main".
+pub fn is_main_role(role: &str) -> bool {
+    matches!(role, "lead" | "main")
+}
+
+pub fn is_main_cell(cell: &CellMeta) -> bool {
+    cell.id == MAIN_CELL_ID || is_main_role(&cell.role)
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]
 pub struct ChatRow {
     #[serde(default)]
@@ -364,6 +373,12 @@ pub struct CellMeta {
     pub parent: Option<String>,
     #[serde(default)]
     pub created_at: String,
+}
+
+impl CellMeta {
+    pub fn is_main(&self) -> bool {
+        self.id == MAIN_CELL_ID || is_main_role(&self.role)
+    }
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -739,6 +754,25 @@ impl Store {
         if !state.cells.iter().any(|c| c.id == state.active_cell) {
             state.active_cell = MAIN_CELL_ID.to_string();
         }
+        // T-128: старые сабагенты без валидного parent мигрируют к main без потери данных.
+        let main_ids: Vec<String> = state
+            .cells
+            .iter()
+            .filter(|c| c.id == MAIN_CELL_ID || is_main_role(&c.role))
+            .map(|c| c.id.clone())
+            .collect();
+        let mut parent_migrated = false;
+        for cell in state.cells.iter_mut().filter(|c| c.role == "subagent") {
+            let valid = cell
+                .parent
+                .as_deref()
+                .map(|p| main_ids.iter().any(|m| m == p))
+                .unwrap_or(false);
+            if !valid {
+                cell.parent = Some(MAIN_CELL_ID.to_string());
+                parent_migrated = true;
+            }
+        }
         let cells_snapshot: Vec<CellMeta> = state.cells.clone();
         for cell in &cells_snapshot {
             if !state.sessions.iter().any(|s| s.cell_id == cell.id) {
@@ -779,7 +813,11 @@ impl Store {
                 goal.normalize();
             }
         }
-        Store { path, state }
+        let store = Store { path, state };
+        if parent_migrated {
+            let _ = store.save();
+        }
+        store
     }
 
     pub fn save(&self) -> Result<(), String> {
@@ -923,8 +961,60 @@ impl Store {
         self.save()
     }
 
+    /// T-128: новая главная ячейка-проект (несколько проектов; top-tabs только они).
+    pub fn create_main_cell(&mut self) -> Result<CellMeta, String> {
+        let n = self
+            .state
+            .cells
+            .iter()
+            .filter(|c| c.is_main())
+            .count()
+            + 1;
+        let id = format!("project-{}-{}", n, crate::room::rand_hex(4));
+        let name = format!("Проект {n}");
+        let meta = CellMeta {
+            id: id.clone(),
+            name: name.clone(),
+            role: "main".to_string(),
+            parent: None,
+            created_at: now_local(),
+        };
+        self.state.cells.push(meta.clone());
+        let sid = format!("{id}-default");
+        let now = now_local();
+        self.state.sessions.push(SessionMeta {
+            id: sid.clone(),
+            cell_id: id.clone(),
+            title: name,
+            created_at: now.clone(),
+            updated_at: now,
+            file: format!("chats/{id}.jsonl"),
+            goal: None,
+            archived: false,
+        });
+        self.state.active_sessions.insert(id.clone(), sid);
+        self.state.active_cell = id;
+        self.save()?;
+        Ok(meta)
+    }
+
     /// Локальная ячейка-сабагент (вкладка с тем же агентом комнаты; механика task-5 — позже).
     pub fn create_subagent(&mut self) -> Result<CellMeta, String> {
+        self.create_subagent_for(MAIN_CELL_ID)
+    }
+
+    /// T-128: сабагент выбранного главного проекта (`parent`).
+    pub fn create_subagent_for(&mut self, parent_id: &str) -> Result<CellMeta, String> {
+        let parent = self
+            .state
+            .cells
+            .iter()
+            .find(|c| c.id == parent_id)
+            .cloned()
+            .ok_or_else(|| format!("главная ячейка {parent_id} не найдена"))?;
+        if !parent.is_main() {
+            return Err("сабагента можно создать только у главной ячейки-проекта".to_string());
+        }
         let n = self
             .state
             .cells
@@ -937,7 +1027,7 @@ impl Store {
             id: id.clone(),
             name: format!("Сабагент {n}"),
             role: "subagent".to_string(),
-            parent: Some(MAIN_CELL_ID.to_string()),
+            parent: Some(parent_id.to_string()),
             created_at: now_local(),
         };
         self.state.cells.push(meta.clone());
@@ -994,6 +1084,11 @@ impl Store {
         if running {
             return Err("ячейка выполняется — дождитесь завершения прогона".to_string());
         }
+        let parent_main = cell
+            .parent
+            .clone()
+            .filter(|p| self.state.cells.iter().any(|c| c.id == *p && c.is_main()))
+            .unwrap_or_else(|| MAIN_CELL_ID.to_string());
         let data_dir = self
             .path
             .parent()
@@ -1131,7 +1226,7 @@ impl Store {
         next.cells.retain(|c| c.id != cell_id);
         next.sessions.retain(|s| s.cell_id != cell_id);
         next.active_sessions.remove(cell_id);
-        next.active_cell = MAIN_CELL_ID.to_string();
+        next.active_cell = parent_main;
         self.state = next;
         if let Err(err) = self.save() {
             self.state = old_state;
@@ -1310,7 +1405,7 @@ impl Cell {
     }
 
     pub fn is_main(&self) -> bool {
-        self.id == MAIN_CELL_ID
+        self.id == MAIN_CELL_ID || is_main_role(&self.role)
     }
 
     pub fn last_row(&self) -> Option<&ChatRow> {
@@ -1846,6 +1941,71 @@ mod tests {
         let loaded = Store::load(&data, &root);
         assert!(loaded.state.cells.iter().any(|c| c.id == id));
         assert_eq!(loaded.state.active_cell, id);
+        let _ = fs::remove_dir_all(&data);
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn projects_have_multiple_mains_and_subagents_belong_to_parent() {
+        let data = temp_dir("projects");
+        let root = temp_dir("projects-root");
+        let mut store = Store::load(&data, &root);
+        let project = store.create_main_cell().unwrap();
+        assert_eq!(project.role, "main");
+        assert!(project.is_main());
+        let sub = store.create_subagent_for(&project.id).unwrap();
+        assert_eq!(sub.parent.as_deref(), Some(project.id.as_str()));
+        assert_eq!(store.state.active_cell, sub.id);
+        let err = store.create_subagent_for("missing").unwrap_err();
+        assert!(err.contains("не найдена"), "{err}");
+        let default_sub = store.create_subagent().unwrap();
+        assert_eq!(default_sub.parent.as_deref(), Some(MAIN_CELL_ID));
+        let reloaded = Store::load(&data, &root);
+        assert!(reloaded.state.cells.iter().filter(|c| c.is_main()).count() >= 2);
+        assert_eq!(
+            reloaded
+                .state
+                .cells
+                .iter()
+                .find(|c| c.id == sub.id)
+                .unwrap()
+                .parent
+                .as_deref(),
+            Some(project.id.as_str())
+        );
+        let _ = fs::remove_dir_all(&data);
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn legacy_subagent_without_parent_migrates_to_main() {
+        let data = temp_dir("legacy-parent");
+        let root = temp_dir("legacy-parent-root");
+        let mut store = Store::load(&data, &root);
+        let sub = store.create_subagent().unwrap();
+        // Имитируем старый state: parent отсутствует/невалиден.
+        let state_path = data.join("state.json");
+        let mut value: serde_json::Value =
+            serde_json::from_str(&fs::read_to_string(&state_path).unwrap()).unwrap();
+        for cell in value["cells"].as_array_mut().unwrap() {
+            if cell["id"] == sub.id.as_str() {
+                cell["parent"] = serde_json::Value::Null;
+            }
+        }
+        fs::write(&state_path, serde_json::to_string_pretty(&value).unwrap()).unwrap();
+        let loaded = Store::load(&data, &root);
+        let migrated = loaded.state.cells.iter().find(|c| c.id == sub.id).unwrap();
+        assert_eq!(migrated.parent.as_deref(), Some(MAIN_CELL_ID));
+        assert_eq!(loaded.state.cells.len(), 2, "старые данные не потеряны");
+        let persisted: serde_json::Value =
+            serde_json::from_str(&fs::read_to_string(&state_path).unwrap()).unwrap();
+        let persisted_sub = persisted["cells"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["id"] == sub.id.as_str())
+            .unwrap();
+        assert_eq!(persisted_sub["parent"], MAIN_CELL_ID);
         let _ = fs::remove_dir_all(&data);
         let _ = fs::remove_dir_all(&root);
     }

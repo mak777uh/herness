@@ -51,10 +51,17 @@ pub struct BoardTask {
     /// Сессия ячейки, в которой шёл прогон (для «открыть чат»).
     #[serde(default)]
     pub session_id: Option<String>,
+    /// T-128: проект-владелец (главная ячейка). Старые задачи без поля → `main`.
+    #[serde(default = "default_main_id")]
+    pub main_id: String,
 }
 
 fn default_priority() -> String {
     "normal".to_string()
+}
+
+pub fn default_main_id() -> String {
+    "main".to_string()
 }
 
 impl BoardTask {
@@ -312,6 +319,18 @@ impl Board {
         priority: &str,
         created_by: &str,
     ) -> Result<BoardTask, String> {
+        self.create_for(default_main_id().as_str(), subject, description, priority, created_by)
+    }
+
+    /// T-128: создать задачу в проекте `main_id` (главная ячейка).
+    pub fn create_for(
+        &mut self,
+        main_id: &str,
+        subject: &str,
+        description: &str,
+        priority: &str,
+        created_by: &str,
+    ) -> Result<BoardTask, String> {
         let subject = subject.trim();
         if subject.is_empty() {
             return Err("пустой заголовок задачи".to_string());
@@ -320,6 +339,11 @@ impl Board {
         let subject_owned = subject.to_string();
         let description_owned = description.trim().to_string();
         let created_by_owned = created_by.to_string();
+        let main_id_owned = if main_id.trim().is_empty() {
+            default_main_id()
+        } else {
+            main_id.trim().to_string()
+        };
         let paths = self.paths.clone();
         let task = locked(&paths, move |state, p| {
             state.seq += 1;
@@ -339,6 +363,7 @@ impl Board {
                 priority: priority.to_string(),
                 tags: Vec::new(),
                 session_id: None,
+                main_id: main_id_owned.clone(),
             };
             state.tasks.push(task.clone());
             log_event(
@@ -575,11 +600,31 @@ impl Board {
 
     /// «Очистить выполненные»: completed → tasks-archive.jsonl, с доски убрать. Возвращает N.
     pub fn clear_completed(&mut self, actor: &str) -> Result<usize, String> {
+        self.clear_completed_scope(None, actor)
+    }
+
+    /// T-128: «Очистить выполненные» только в проекте `main_id`.
+    pub fn clear_completed_for(&mut self, main_id: &str, actor: &str) -> Result<usize, String> {
+        self.clear_completed_scope(Some(main_id), actor)
+    }
+
+    fn clear_completed_scope(
+        &mut self,
+        scope: Option<&str>,
+        actor: &str,
+    ) -> Result<usize, String> {
         let actor_owned = actor.to_string();
+        let scope_owned = scope.map(str::to_string);
         let paths = self.paths.clone();
         let count = locked(&paths, move |state, p| {
             let (done, rest): (Vec<BoardTask>, Vec<BoardTask>) =
-                state.tasks.drain(..).partition(|t| t.is_completed());
+                state.tasks.drain(..).partition(|t| {
+                    t.is_completed()
+                        && scope_owned
+                            .as_deref()
+                            .map(|s| t.main_id == s)
+                            .unwrap_or(true)
+                });
             let count = done.len();
             for task in &done {
                 append_line(
@@ -602,14 +647,31 @@ impl Board {
 
     /// «Очистить всё»: запрещено при in_progress; всё уходит в архив + журнал. Возвращает N.
     pub fn clear_all(&mut self, actor: &str) -> Result<usize, String> {
+        self.clear_all_scope(None, actor)
+    }
+
+    /// T-128: «Очистить всё» только в проекте `main_id`; чужие проекты не трогаются.
+    pub fn clear_all_for(&mut self, main_id: &str, actor: &str) -> Result<usize, String> {
+        self.clear_all_scope(Some(main_id), actor)
+    }
+
+    fn clear_all_scope(&mut self, scope: Option<&str>, actor: &str) -> Result<usize, String> {
         let actor_owned = actor.to_string();
+        let scope_owned = scope.map(str::to_string);
         let paths = self.paths.clone();
         let count = locked(&paths, move |state, p| {
-            if state.tasks.iter().any(|t| t.is_progress()) {
+            let in_scope = |t: &BoardTask| {
+                scope_owned
+                    .as_deref()
+                    .map(|s| t.main_id == s)
+                    .unwrap_or(true)
+            };
+            if state.tasks.iter().any(|t| t.is_progress() && in_scope(t)) {
                 return Err("нельзя очистить всё: есть задачи в работе".to_string());
             }
-            let count = state.tasks.len();
-            let all = std::mem::take(&mut state.tasks);
+            let (all, rest): (Vec<BoardTask>, Vec<BoardTask>) =
+                state.tasks.drain(..).partition(|t| in_scope(t));
+            let count = all.len();
             for task in &all {
                 append_line(
                     &p.archive,
@@ -622,6 +684,7 @@ impl Board {
                 )?;
                 log_event(p, "archived", &task.id, &actor_owned, "clear-all")?;
             }
+            state.tasks = rest;
             Ok(count)
         })?;
         self.reload();
@@ -630,11 +693,17 @@ impl Board {
 
     /// Следующая pending-задача для авто-разбора: high раньше normal, затем FIFO (по id).
     pub fn next_pending(&self) -> Option<BoardTask> {
+        self.next_pending_for(default_main_id().as_str())
+    }
+
+    /// T-128: следующая pending-задача только указанного проекта (main_id).
+    pub fn next_pending_for(&self, main_id: &str) -> Option<BoardTask> {
         let mut candidates: Vec<&BoardTask> = self
             .state
             .tasks
             .iter()
             .filter(|t| t.is_pending())
+            .filter(|t| t.main_id == main_id)
             .filter(|t| {
                 t.blocked_by.iter().all(|blocker| {
                     self.state
@@ -813,6 +882,75 @@ mod tests {
         // создание задачи после предупреждения перезапишет файл — осознанное действие
         let t = board.create("новая", "", "normal", "owner").unwrap();
         assert!(t.id.starts_with("T-"));
+        let _ = fs::remove_dir_all(&data);
+    }
+
+    #[test]
+    fn tasks_are_scoped_by_project_and_old_tasks_default_to_main() {
+        let data = temp_data("project-scope");
+        let mut board = Board::load(&data);
+        let old_main = board.create("старая main", "", "normal", "owner").unwrap();
+        let other = board
+            .create_for("project-2", "задача проекта 2", "", "normal", "owner")
+            .unwrap();
+        assert_eq!(old_main.main_id, "main");
+        assert_eq!(other.main_id, "project-2");
+        assert_eq!(board.next_pending().unwrap().id, old_main.id);
+        assert_eq!(
+            board.next_pending_for("main").unwrap().id,
+            old_main.id,
+            "next_pending_for main не берёт чужой проект"
+        );
+        assert_eq!(
+            board.next_pending_for("project-2").unwrap().id,
+            other.id
+        );
+        assert!(board.next_pending_for("project-3").is_none());
+        // Backward compatibility: старый tasks.json без main_id читается как main.
+        let path = board.paths.tasks.clone();
+        let mut value: serde_json::Value =
+            serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
+        for task in value["tasks"].as_array_mut().unwrap() {
+            if task["id"] == old_main.id.as_str() {
+                task.as_object_mut().unwrap().remove("main_id");
+            }
+        }
+        fs::write(&path, serde_json::to_string_pretty(&value).unwrap()).unwrap();
+        let reloaded = Board::load(&data);
+        let parsed_old = reloaded
+            .state
+            .tasks
+            .iter()
+            .find(|t| t.id == old_main.id)
+            .unwrap();
+        assert_eq!(parsed_old.main_id, "main");
+        assert_eq!(
+            reloaded.next_pending_for("project-2").map(|t| t.id),
+            Some(other.id)
+        );
+        let _ = fs::remove_dir_all(&data);
+    }
+
+    #[test]
+    fn clearing_completed_is_scoped_to_one_project() {
+        let data = temp_data("project-clear");
+        let mut board = Board::load(&data);
+        let p1 = board
+            .create_for("project-1", "p1 done", "", "normal", "owner")
+            .unwrap();
+        let p2 = board
+            .create_for("project-2", "p2 done", "", "normal", "owner")
+            .unwrap();
+        board.claim(&p1.id, "main").unwrap();
+        board.complete(&p1.id, "main", None).unwrap();
+        board.claim(&p2.id, "main").unwrap();
+        board.complete(&p2.id, "main", None).unwrap();
+        assert_eq!(board.clear_completed_for("project-1", "owner").unwrap(), 1);
+        board.reload();
+        assert!(board.state.tasks.iter().any(|t| t.id == p2.id), "чужой проект не очищен");
+        assert!(!board.state.tasks.iter().any(|t| t.id == p1.id));
+        assert_eq!(board.clear_all_for("project-2", "owner").unwrap(), 1);
+        assert!(board.state.tasks.is_empty());
         let _ = fs::remove_dir_all(&data);
     }
 }
