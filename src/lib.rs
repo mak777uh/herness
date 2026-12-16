@@ -9,6 +9,7 @@
 //! главная ячейка читает/пишет `<root>\intake\history.jsonl` (совместимо с room_ui.py).
 
 pub mod actions;
+pub mod a11y;
 pub mod ask_user;
 pub mod attach;
 pub mod board;
