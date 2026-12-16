@@ -4,8 +4,8 @@
 Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T19:29:24Z`.
 
 ## Сводка
-- всего задач: 113
-- open: 0; active: 0; blocked: 54; done: 59
+- всего задач: 114
+- open: 0; active: 1; blocked: 54; done: 59
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -18,7 +18,7 @@
 
 ## Активные
 
-- —
+- `T-162` — T-157 follow-up (herness-dev): live provider anti-stagnation/limits rerun on temp · owner: herness-dev · status: claimed
 
 ## Заблокированные и вопросы
 

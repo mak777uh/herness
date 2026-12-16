@@ -1,0 +1,81 @@
+{
+  "verdict": "PARTIAL",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-162 live rerun temp 8792/8797: 2 controlled /ask (B1 README+NOT-CLAIMED; B5 UNION-LAYER+COMPATIBILITY-GAS), lock ops/harness.lock, temp root only; both FAIL stall after genuine repeated reads",
+      "rc": 1
+    },
+    {
+      "kind": "test",
+      "ref": "raw analysis: task1 51.3s calls_telemetry=10 tool_calls_raw=11 distinct_results=7/11; task2 29.9s calls_telemetry=7 tool_calls_raw=8 distinct_results=5/8; duplicate steps task1 [5=1,9=1,10=2,11=6], task2 [6=1,7=2,8=3]; stop_reason=stall; run/end=остановлен: застой: 3 результата подряд без новых данных",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "defaults: 24 steps / 300 s; observed seconds 51.3/29.9 and calls 10/7 < limits; budget_exhausted=false; provider_error_exercised=false (no provider-empty/model-error/truncated in this live run)",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "raw stop_reason note: stream/result have no separate stop_reason field; derived from raw run/blocked and run/end; both present in evidence",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "H1 live: new distinct text accepted (B1 first reads, B5 first 5 reads); stall happened only after 3 results repeating old texts — not word-vocabulary false stall; H2/H3 no false 'шаги кончились'; H4 prompt did not prevent reread loop",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "active boundary: active 8791/8790/GUI/history/keys/intake untouched; temp root removed; lock freed; sealed R16/R17 unchanged; T-161 not touched",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-162-evidence/summary.json",
+      "sha256": "283aa6dad60dd71dcbcf77fc3e1f38515e5e3ea9a749936b83ba378119b5f448"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-162-evidence/result.json",
+      "sha256": "604c288c4908f61af187f6ca88d05bf40b06cc285ad34b6aa830f0dbb82dcf18"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-162-evidence/stream-1.jsonl",
+      "sha256": "2f46bf0ca4954d1f9eb7e65ee11fb7825952e19757693add558c1422d7532b55"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-162-evidence/stream-2.jsonl",
+      "sha256": "0a2bb0c72504306fab2db38a3c6dd8bf09cdef2b32c120bc99e588a9683a687c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-162-evidence/journal-1.bin",
+      "sha256": "bdd3ff1a40c06435a1381fc46cc85f00f5582d0a0edb0fe33bdfb99d4af8dd02"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-162-evidence/journal-2.bin",
+      "sha256": "78f3f356d9286fe18e1e609b79869021fd100fd0bd8e71a58cafb5d09fb64ae3"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-162-evidence/telemetry.jsonl",
+      "sha256": "0b40bee0a04e3999a3102580bb4361d5c32b47af464ded7c69b4b1712c2e2e90"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-162-evidence/REPORT.md",
+      "sha256": "8c1a53c136fe68e166352d9f9dd2edce9bb40c4783037bb993752ae36df7ae15"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-lab/ISSUES.md",
+      "sha256": "5edb293a57ff540e4b8f160ddefbe5d3657bf35c9bb3101d08ef28be274cee82"
+    }
+  ],
+  "limitations": "T-162 PARTIAL: live rerun выполнен на temp-стенде 8792/8797 (temp root temp-e2e-20261216-222252, lock ops/harness.lock, 2 задачи по одному /ask). Обе задачи (B1, B5) FAIL: anti-stagnation остановил после 3 результатов, повторяющих уже виденные тексты; это реальные повторы чтения, не ложный stall по словам. Новые текстовые шаги (B1 7 distinct/11 results; B5 5 distinct/8) принимались; лимит 24 шага/300 с не исчерпан (seconds 51.3/29.9, calls 10/7, raw tool_calls 11/8); run/end честный «остановлен: застой: 3 результата подряд без новых данных», не «шаги кончились». Ветка provider-empty/model-error/truncated не возникала; отдельного поля stop_reason в stream/result нет — stop_reason=stall выведен из raw run/blocked/run/end. H4 prompt не предотвращает повторное чтение; большие задачи всё ещё не решаются; OPT-021 (P1 OPEN) добавлен в ISSUES. Sealed R16/R17 и T-157 код не менялись. Активные 8791/8790/GUI/история/ключи/intake не трогались; temp root удалён; lock свободен. Ограничение: один прогон на задачу без ретраев; задачи B1/B5 из QA T-157 (read-only, 2 документа), не G1/rough/G3 и не доказательство успеха больших задач; ручной GUI не трогали. T-160/T-161 не затрагивались."
+}

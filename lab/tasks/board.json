@@ -5584,6 +5584,32 @@
         "revision": 1,
         "updated_at": "2026-12-16T19:29:23+00:00"
       }
+    },
+    {
+      "id": "T-162",
+      "title": "T-157 follow-up (herness-dev): live provider anti-stagnation/limits rerun on temp",
+      "kind": "review",
+      "goal": "T-157 закрыт PASS по коду/CI (f7ca387; T-157-result), но live provider rerun не выполнен. Проверить на temp-стенде (8792/8797) 1–2 контролируемых live-задачи: новые текстовые шаги, stop_reason, лимиты шагов/времени, отсутствие застоя/ложного завершения; зафиксировать calls/seconds/stop_reason и raw. Только temp + ops/harness.lock; активные 8791/GUI/историю/ключи/intake не трогать; sealed R16/R17 не менять; при дефекте — BUG/OPT в ISSUES + задача/факты владельцу; при отсутствии доступа/стенда — честный blocked/skip с причиной.",
+      "acceptance": "1–2 контролируемых live-прогона (1 вызов/задача, без массовых /ask) с lock; raw stream/result с calls/seconds/stop_reason; проверены лимиты/анти-застой; PASS/PARTIAL/FAIL с ограничениями; активные данные/ключи не затронуты; evidence в result.",
+      "status": "claimed",
+      "owner": "herness-dev",
+      "impact": 4,
+      "cost": "M",
+      "tie": 15,
+      "created_at": "2026-12-16T19:14:05Z",
+      "claimed_at": "2026-12-16T19:14:05Z",
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-157"
+      ]
     }
   ]
 }
