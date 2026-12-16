@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T13:46:52Z",
+  "generated_at": "2026-12-16T14:12:11Z",
   "agents": [
     "herness-dev",
     "room-ui"
@@ -8,13 +8,13 @@
   "assignments": [
     {
       "agent": "herness-dev",
-      "task_id": "T-129",
-      "title": "D-92/T-126 follow-up: CI allowlist — легализовать синтетический generic_secret в tests/cell_forge_cases.py, вернуть gates/негативы в зелёный",
-      "goal": "D-92 CI green / T-126 closure",
-      "acceptance": "CI gates: allowlist 0 проблем (tests/cell_forge_cases.py generic_secret имеет строку манифеста с причиной); test_allowlist_audit и gates зелёные; новые тесты не ослаблять; без root rebuild/деплоя; зафиксировать evidence и limitations",
+      "task_id": "T-130",
+      "title": "D-92/task-75 follow-up: self-spawn сабагента главным — owner-gated runtime/UI-протокол с лимитами и аудитом, без прямого доступа к state",
+      "goal": "D-92 self-mod / owner-gated self-spawn",
+      "acceptance": "главный агент может запросить создание своего сабагента безопасным owner-gated способом (runtime-tool/команда → хост/UI создаёт, не прямой write state); лимиты (макс. число/имя/саб-агентов), owner approval и аудит; ошибки/отказы без создания; тесты на запрет/лимит/аудит; docs; не заявлять end-to-end без active; активный root/GUI не ломать; если нужен rebuild образа — подготовить и указать блокер",
       "owner": "herness-dev",
       "status": "claimed",
-      "prompt": "Ты — herness-dev. Автодиспетчер назначил тебе задачу T-129 (owner=herness-dev, status=claimed).\n\nЗаголовок: D-92/T-126 follow-up: CI allowlist — легализовать синтетический generic_secret в tests/cell_forge_cases.py, вернуть gates/негативы в зелёный\nЦель: D-92 CI green / T-126 closure\nAcceptance: CI gates: allowlist 0 проблем (tests/cell_forge_cases.py generic_secret имеет строку манифеста с причиной); test_allowlist_audit и gates зелёные; новые тесты не ослаблять; без root rebuild/деплоя; зафиксировать evidence и limitations\n\nОграничения: работай в общем workspace; не создавай новых постоянных агентов/ячеек; не трогай активный root/GUI/историю/интейк владельца; S13/owner-gated — только владельцу; write/shell вне owner-gate не включать; ключи не печатать; массовых /ask нет.\nНе переоткрывай/не дублируй задачу; если блокер — не закрывай её, сообщи причину и evidence.\nПо завершении: python bin/task_protocol.py finish lab/tasks/board.json T-129 --owner herness-dev --result lab/tasks/T-129-result.json; затем worklist --write. Evidence/limitations обязательны."
+      "prompt": "Ты — herness-dev. Автодиспетчер назначил тебе задачу T-130 (owner=herness-dev, status=claimed).\n\nЗаголовок: D-92/task-75 follow-up: self-spawn сабагента главным — owner-gated runtime/UI-протокол с лимитами и аудитом, без прямого доступа к state\nЦель: D-92 self-mod / owner-gated self-spawn\nAcceptance: главный агент может запросить создание своего сабагента безопасным owner-gated способом (runtime-tool/команда → хост/UI создаёт, не прямой write state); лимиты (макс. число/имя/саб-агентов), owner approval и аудит; ошибки/отказы без создания; тесты на запрет/лимит/аудит; docs; не заявлять end-to-end без active; активный root/GUI не ломать; если нужен rebuild образа — подготовить и указать блокер\n\nОграничения: работай в общем workspace; не создавай новых постоянных агентов/ячеек; не трогай активный root/GUI/историю/интейк владельца; S13/owner-gated — только владельцу; write/shell вне owner-gate не включать; ключи не печатать; массовых /ask нет.\nНе переоткрывай/не дублируй задачу; если блокер — не закрывай её, сообщи причину и evidence.\nПо завершении: python bin/task_protocol.py finish lab/tasks/board.json T-130 --owner herness-dev --result lab/tasks/T-130-result.json; затем worklist --write. Evidence/limitations обязательны."
     }
   ],
   "remaining_open": 0

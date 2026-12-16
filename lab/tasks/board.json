@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T14:09:39Z",
+  "updated_at": "2026-12-16T14:12:11Z",
   "tasks": [
     {
       "id": "T-101",
@@ -2845,18 +2845,69 @@
       "kind": "build",
       "goal": "D-92 UI projects / owner IA",
       "acceptance": "UI herness: (1) главные ячейки — проекты; сверху вкладки только role=main, сабагенты не в верхних вкладках; можно создать несколько главных; (2) у сабагента parent=главный; отдельная панель/меню сабагентов выбранного главного (статус/текущая задача/открыть/создать/архивировать), старые subagent мигрируют к main без потери; (3) BoardTask получает main_id/project (default main, backward-compatible); задачи в сайдбаре фильтруются по выбранному главному, новые — текущему; (4) авто-разбор берёт pending только текущего проекта и ячейки только этого главного+его сабагентов, без cross-project; счётчики/группы; (5) тесты (state/board/UI), скриншот двух главных + раздельные сабагенты/задачи, без релиза/деплоя активного GUI; (6) self-spawn сабагента агентом — если нет runtime-инструмента, честно зафиксировать ограничение и follow-up, не заявлять; (7) старые данные не терять",
-      "status": "claimed",
+      "status": "done",
       "owner": "room-ui",
       "impact": 5,
       "cost": "L",
       "tie": -30,
       "created_at": "2026-12-16T13:31:05Z",
       "claimed_at": "2026-12-16T13:44:34Z",
-      "finished_at": null,
+      "finished_at": "2026-12-16T14:10:23Z",
       "prereg": null,
-      "verdict": null,
-      "evidence": [],
-      "limitations": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "herness-ui-rs: 116/116 release lib tests (T-128: projects_have_multiple_mains_and_subagents_belong_to_parent; legacy_subagent_without_parent_migrates_to_main; tasks_are_scoped_by_project_and_old_tasks_default_to_main; clearing_completed_is_scoped_to_one_project + existing)",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "cargo test --release --no-run; copied lib test binary: 116 passed; 0 failed",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-ui-rs/src/cells.rs",
+          "sha256": "2343c7f8657800b1542b17017989cef17c2b6d94810c5c964f19a7a9034b3a9e"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-ui-rs/src/board.rs",
+          "sha256": "8373f14e28ec1048dcb5f711eb2a588138db35ff3d7bb5fcbdfb2a44a27b90a6"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-ui-rs/src/app.rs",
+          "sha256": "ddf0bf072a82c63e8d66d364ed0921014d76bf5d1947544ed62e68b677962bc7"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-ui-rs/docs/UI-PROJECTS.md",
+          "sha256": "dc6298f4230f11da85c34f1594d4ec076d688433f982aa85f7fbac266e1a5b19"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-128-20261216/projects-main-1280x900.png",
+          "sha256": "2547676d40e4391cffce29589abff5af2b59b94fcea3cb2a7b2b608ecccffca3"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-128-20261216/projects-project2-1280x900.png",
+          "sha256": "e8ec988f9bb101711d8c849b86c8417b092844a8e97ced2c31b6e12366dab2c9"
+        },
+        {
+          "kind": "command",
+          "ref": "git push origin master: 3992317 (T-128) after rebase on f22cf59; T-127 = 9409c1a",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "temp-home screenshots only (HERNESS_UI_HOME=<temp>/home-main|home-project2, --root=<temp>/root-empty); active GUI PID 15420 not restarted/deployed; /ask not run",
+          "rc": 0
+        }
+      ],
+      "limitations": "T-128 — UI/Store-уровень: (1) self-spawn сабагента агентом НЕ реализован и не заявлен: в runtime-инструментах модели нет tool для create_subagent_for; follow-up — отдельный owner-gated runtime-tool/команда с лимитами и аудитом (зафиксировано в docs/UI-PROJECTS.md). (2) Скриншоты — temp-стенд с двумя главными (старая role=lead «Главная» + новая role=main «Проект 2»), сабагентами parent и задачами main_id; root пустой, поэтому комната «временно не готова» — это не мешает панелям, но реальный прогон/авто-разбор не выполнялся (активный GUI не деплоился). (3) Авто-разбор проверен unit-тестом next_pending_for и кодом выбора ячеек главная+её сабагенты; живой cross-project прогон не запускался. (4) Миграция старых сабагентов без валидного parent→main покрыта тестом с сохранением остальных данных; старые задачи без main_id читаются как main. (5) Клики UI не автоматизированы; верхние вкладки/панель/фильтр задач/центральные «Дочерние ячейки» проверены скриншотами и сборкой. (6) D-103 archive сохранён, его верхняя ×-кнопка заменена панелью «Архивировать» у сабагента.",
       "reason": null,
       "question": null,
       "controls": null,
@@ -2909,6 +2960,30 @@
         }
       ],
       "limitations": "T-129: легализован только синтетический generic_secret в tests/cell_forge_cases.py (path/pattern_id/reason/date); сканер/зона SECRET_ALLOWLIST и тесты T-126 не ослаблены (tests/ уже был в зоне), generic_secret-строка не даёт доступа к другим файлам. Локальный полный прогон gates авто упирался в чужие незакоммиченные research/outputs/link-check.txt (C-0207) и нехватку памяти WSL на gate_rust — CI на чистом дереве зелёный (gh run 49814534156, 7/7). Root-образ не пересобирался/не деплоился (активный QEMU держит acc.img); активные GUI/root/история/ключи/S13/intake не менялись; docs-долг отдельно.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-130",
+      "title": "D-92/task-75 follow-up: self-spawn сабагента главным — owner-gated runtime/UI-протокол с лимитами и аудитом, без прямого доступа к state",
+      "kind": "build",
+      "goal": "D-92 self-mod / owner-gated self-spawn",
+      "acceptance": "главный агент может запросить создание своего сабагента безопасным owner-gated способом (runtime-tool/команда → хост/UI создаёт, не прямой write state); лимиты (макс. число/имя/саб-агентов), owner approval и аудит; ошибки/отказы без создания; тесты на запрет/лимит/аудит; docs; не заявлять end-to-end без active; активный root/GUI не ломать; если нужен rebuild образа — подготовить и указать блокер",
+      "status": "claimed",
+      "owner": "herness-dev",
+      "impact": 4,
+      "cost": "L",
+      "tie": -28,
+      "created_at": "2026-12-16T14:12:11Z",
+      "claimed_at": "2026-12-16T14:12:11Z",
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
       "reason": null,
       "question": null,
       "controls": null,

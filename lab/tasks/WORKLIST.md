@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T14:09:39Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T14:12:11Z`.
 
 ## Сводка
-- всего задач: 82
-- open: 0; active: 1; blocked: 53; done: 28
+- всего задач: 83
+- open: 0; active: 1; blocked: 53; done: 29
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -18,7 +18,7 @@
 
 ## Активные
 
-- `T-128` — D-92/task-75: проектная структура UI — только главные вкладки, сабагенты в отдельной панели, задачи по главному/проекту, авто-разбор в рамках проекта · owner: room-ui · status: claimed
+- `T-130` — D-92/task-75 follow-up: self-spawn сабагента главным — owner-gated runtime/UI-протокол с лимитами и аудитом, без прямого доступа к state · owner: herness-dev · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -131,6 +131,7 @@
 
 ## Закрытые (последние)
 
+- `T-128` — PASS · 2026-12-16T14:10:23Z — D-92/task-75: проектная структура UI — только главные вкладки, сабагенты в отдельной панели, задачи по главному/проекту, авто-разбор в рамках проекта
 - `T-129` — PASS · 2026-12-16T14:09:39Z — D-92/T-126 follow-up: CI allowlist — легализовать синтетический generic_secret в tests/cell_forge_cases.py, вернуть gates/негативы в зелёный
 - `T-127` — PASS · 2026-12-16T13:43:11Z — D-85/task-66: UI-панель «Модули» — журнал последних действий (ui-module-actions.jsonl), read-only, без prompt/секретов; тесты/скриншот
 - `T-126` — PASS · 2026-12-16T13:34:49Z — D-92/task-43 slice 2: sandbox-исполнение одобренной read-only ячейки — capabilities enforcement, timeout/budget, audit; без UI/сети/записи
@@ -150,7 +151,6 @@
 - `T-112` — PARTIAL · 2026-12-16T00:34:09Z — D-56/speed: тёплый путь — реальный python вместо WindowsApps-шима (HERNESS_PYTHON), build_room/extract_journal остаются через runtime-шим
 - `T-111` — PASS · 2026-12-16T00:25:41Z — D-92/task-42 slice: owner-gated включение UI-модулей (по умолчанию выкл; enable/disable + аудит)
 - `T-110` — PASS · 2026-12-16T00:18:50Z — D-92/task-42 slice: аудит действий UI-модулей (append-only JSONL, без prompt/секретов)
-- `T-109` — PASS · 2026-12-16T00:04:31Z — D-92/task-42 slice: декларативные UI-модули (JSON prompt-actions), панель «Модули», hot-reload без рестарта
 
 ## Stuck-guard
 

@@ -1,0 +1,16 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {"kind": "test", "ref": "herness-ui-rs: 116/116 release lib tests (T-128: projects_have_multiple_mains_and_subagents_belong_to_parent; legacy_subagent_without_parent_migrates_to_main; tasks_are_scoped_by_project_and_old_tasks_default_to_main; clearing_completed_is_scoped_to_one_project + existing)", "rc": 0},
+    {"kind": "command", "ref": "cargo test --release --no-run; copied lib test binary: 116 passed; 0 failed", "rc": 0},
+    {"kind": "file", "ref": "C:/111/herness-ui-rs/src/cells.rs", "sha256": "2343c7f8657800b1542b17017989cef17c2b6d94810c5c964f19a7a9034b3a9e"},
+    {"kind": "file", "ref": "C:/111/herness-ui-rs/src/board.rs", "sha256": "8373f14e28ec1048dcb5f711eb2a588138db35ff3d7bb5fcbdfb2a44a27b90a6"},
+    {"kind": "file", "ref": "C:/111/herness-ui-rs/src/app.rs", "sha256": "ddf0bf072a82c63e8d66d364ed0921014d76bf5d1947544ed62e68b677962bc7"},
+    {"kind": "file", "ref": "C:/111/herness-ui-rs/docs/UI-PROJECTS.md", "sha256": "dc6298f4230f11da85c34f1594d4ec076d688433f982aa85f7fbac266e1a5b19"},
+    {"kind": "file", "ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-128-20261216/projects-main-1280x900.png", "sha256": "2547676d40e4391cffce29589abff5af2b59b94fcea3cb2a7b2b608ecccffca3"},
+    {"kind": "file", "ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-128-20261216/projects-project2-1280x900.png", "sha256": "e8ec988f9bb101711d8c849b86c8417b092844a8e97ced2c31b6e12366dab2c9"},
+    {"kind": "command", "ref": "git push origin master: 3992317 (T-128) after rebase on f22cf59; T-127 = 9409c1a", "rc": 0},
+    {"kind": "command", "ref": "temp-home screenshots only (HERNESS_UI_HOME=<temp>/home-main|home-project2, --root=<temp>/root-empty); active GUI PID 15420 not restarted/deployed; /ask not run", "rc": 0}
+  ],
+  "limitations": "T-128 — UI/Store-уровень: (1) self-spawn сабагента агентом НЕ реализован и не заявлен: в runtime-инструментах модели нет tool для create_subagent_for; follow-up — отдельный owner-gated runtime-tool/команда с лимитами и аудитом (зафиксировано в docs/UI-PROJECTS.md). (2) Скриншоты — temp-стенд с двумя главными (старая role=lead «Главная» + новая role=main «Проект 2»), сабагентами parent и задачами main_id; root пустой, поэтому комната «временно не готова» — это не мешает панелям, но реальный прогон/авто-разбор не выполнялся (активный GUI не деплоился). (3) Авто-разбор проверен unit-тестом next_pending_for и кодом выбора ячеек главная+её сабагенты; живой cross-project прогон не запускался. (4) Миграция старых сабагентов без валидного parent→main покрыта тестом с сохранением остальных данных; старые задачи без main_id читаются как main. (5) Клики UI не автоматизированы; верхние вкладки/панель/фильтр задач/центральные «Дочерние ячейки» проверены скриншотами и сборкой. (6) D-103 archive сохранён, его верхняя ×-кнопка заменена панелью «Архивировать» у сабагента."
+}
