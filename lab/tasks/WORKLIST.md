@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T00:04:31Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T00:18:50Z`.
 
 ## Сводка
-- всего задач: 62
-- open: 0; active: 0; blocked: 53; done: 9
+- всего задач: 63
+- open: 0; active: 0; blocked: 53; done: 10
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -131,6 +131,7 @@
 
 ## Закрытые (последние)
 
+- `T-110` — PASS · 2026-12-16T00:18:50Z — D-92/task-42 slice: аудит действий UI-модулей (append-only JSONL, без prompt/секретов)
 - `T-109` — PASS · 2026-12-16T00:04:31Z — D-92/task-42 slice: декларативные UI-модули (JSON prompt-actions), панель «Модули», hot-reload без рестарта
 - `T-108` — PASS · 2026-12-15T23:49:49Z — D-83/task-59 slice: LKG-образ root — acc.img.lkg перед заменой; rescue видит его
 - `T-107` — PASS · 2026-12-15T23:43:37Z — D-83: rescue status видит UI state/LKG (read-only) — состояние и fallback-файл без секретов

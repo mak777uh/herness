@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T00:04:31Z",
+  "updated_at": "2026-12-16T00:18:50Z",
   "tasks": [
     {
       "id": "T-101",
@@ -1824,6 +1824,56 @@
         }
       ],
       "limitations": "T-109: только декларативные prompt-кнопки (манифест herness.ui-module.v1), панель «Модули» + hot-reload опросом data/ui-modules; действия только вставляют prompt в композер, отправляет владелец. Нет WASM/кода/слотов иной формы, нет криптографической owner-auth/гранта ui.edit, нет подписи/диджеста и доступа к UI-рендереру кода; это не полный task-42 и не self-modification харнесса. Модули — данные, их может положить любой с доступом к файловой системе (write/shell пока выключены); ошибки манифестов видны, но не удаляются. Активные root/история/intake не менялись; UI-релиз не публиковался.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-110",
+      "title": "D-92/task-42 slice: аудит действий UI-модулей (append-only JSONL, без prompt/секретов)",
+      "kind": "build",
+      "goal": "D-92 / task-42 UI modules quality/security",
+      "acceptance": "клик по prompt-кнопке модуля пишет запись в data/ui-modules/../ui-module-actions.jsonl: at/module_id/version/action/cell_id/prompt_chars; prompt-текст и секреты не пишутся; ошибка записи не ломает вставку; тест; docs UI-MODULES",
+      "status": "done",
+      "owner": "lead",
+      "impact": 3,
+      "cost": "S",
+      "tie": -45,
+      "created_at": "2026-12-16T00:17:54Z",
+      "claimed_at": "2026-12-16T00:17:54Z",
+      "finished_at": "2026-12-16T00:18:50Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "command",
+          "ref": "pwsh test.ps1 (herness-ui-rs: 106 tests)",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "cargo build --release (herness-ui-rs)",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-ui-rs/src/ui_modules.rs",
+          "sha256": "bf8d48b1e5fa40d19d96bb3a1e4c4f07800228e2030849c771e64367539326b4"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-ui-rs/src/app.rs",
+          "sha256": "beaea3066fc70e8551df3cb9aa38cacca14b73176bdb1a3cd3652b2e6f07f1dc"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-ui-rs/docs/UI-MODULES.md",
+          "sha256": "c1a1519a7133bb7d50b2b00c9cde1b3bed3774c53f65ce29ccc495702d58e09b"
+        }
+      ],
+      "limitations": "T-110: аудит только нажатий prompt-кнопок (append-only JSONL: at/module_id/version/action/cell_id/prompt_chars; без текста prompt/секретов). Файл аудита доступен для записи любому с доступом к data; нет подписи/защиты от подмены, нет owner-auth и granular grant; ошибка записи не блокирует вставку, а показывается. Это не полный task-42/76; WASM/код/сеть/файлы модулям недоступны; активный GUI не перезапускался; релиз не публиковался.",
       "reason": null,
       "question": null,
       "controls": null,
