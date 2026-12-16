@@ -57,11 +57,17 @@ def entry(path: str, pattern_id: str) -> str:
 
 
 def main() -> int:
-    # C1: честное живое дерево — 1 подавление = 1 строка манифеста.
+    # C1: честное живое дерево — число подавлений равно числу строк манифеста
+    # (не фиксируем 1: легализации добавляются вместе с синтетическими тестами).
+    manifest_lines = sum(
+        1 for line in (ROOT / "lab" / "secrets-allowlist.jsonl").read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    )
     rc, out = run_audit(ROOT)
-    check(rc == 0 and "вердикт: PASS" in out and "подавленных совпадений: 1 пар" in out
-          and "строк манифеста: 1" in out,
-          f"C1 живое дерево: rc={rc}, ожидался PASS с 1 парой и 1 строкой")
+    check(rc == 0 and "вердикт: PASS" in out
+          and f"подавленных совпадений: {manifest_lines} пар" in out
+          and f"строк манифеста: {manifest_lines}" in out,
+          f"C1 живое дерево: rc={rc}, ожидался PASS с {manifest_lines} парой(ами) и строками")
 
     # C2: нелегализованное подавление — bare-токен в зоне, манифест пуст.
     root = make_root({"tests/injected.py": f"# {TOKEN}\n"}, manifest="")
