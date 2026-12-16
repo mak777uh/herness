@@ -1,14 +1,14 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-16T20:59:05Z`; задач: 123; open: 0; active: 1; blocked: 54; done: 68; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-16T21:11:01Z`; задач: 123; open: 0; active: 0; blocked: 54; done: 69; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - готовых open-задач нет; см. вопросы и blocked.
 
 ## Активные
 
-- `T-170` — UI a11y follow-up after T-168: 115/150, accessible names/contrast/focus order checks (owner: room-ui)
+- —
 
 ## Вопросы, требующие ответа
 

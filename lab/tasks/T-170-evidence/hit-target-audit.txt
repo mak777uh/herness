@@ -1,0 +1,20 @@
+T-170 hit-target audit (static inventory of src/app.rs + AccessKit measured ask form)
+Production style: typography::apply sets interact_size >= 40x36; small_btn = 36x36.
+Explicit sizes:
+  L2655 min_size(0, TARGET_MIN=36)             OK (height)
+  L3502 add_sized([140, 20]) slider            P1 FIXED -> [140, MIN_TARGET_PX=28]
+  L3811 min_size(0, TARGET_MIN)                OK (height)
+  L3933/L3943 min_size(60, TARGET_MIN)         OK (60x36)
+  L4129/L4150 interact_size.y = 30 tabs        OK compact (>=28; WCAG 24)
+  L4197 new-main button min_size(28, 30)       OK compact (>=28)
+  L4696 plus-menu row min_size(>=220, TARGET_MIN) OK
+  L4826 add_sized([130, 20]) slider            P1 FIXED -> [130, MIN_TARGET_PX=28]
+  L5032 progress 6px allocate_exact_size hover non-interactive (excluded)
+  L5708 plus button min_size(TARGET_MIN,TARGET_MIN) OK (now named)
+  L6061 activity 3px progress hover            non-interactive (excluded)
+  L6626 small_btn min_size(TARGET_MIN,TARGET_MIN) OK
+  L6741 paint_spinner hover size=12            non-interactive (excluded)
+  L6817 custom button desired >= TARGET_MIN    OK
+AccessKit measured (production style, ask form): all interactive nodes >=28x28.
+Compact 28x30 close/new-main and 30px tabs remain documented compact targets.
+Not measured: every full-app surface (see T-170 result limitations).
