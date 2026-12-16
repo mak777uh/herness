@@ -1,35 +1,37 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T17:48:50Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T17:50:00Z`.
 
 ## Сводка
-- всего задач: 110
-- open: 1; active: 1; blocked: 55; done: 53
+- всего задач: 112
+- open: 2; active: 2; blocked: 54; done: 54
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- нет готовых open-задач.
+- `T-152` — Future: реализовать plan/todo-чеклист и полосу активности в herness (чат + board-планы; P0/P1/P2); требует решения владельца по D-38
+  - goal: D-92 plan/todo UX implementation (owner decision)
+  - acceptance: P0 plan state/event + UI чеклист в чате; activity strip из stream; P1 board task plan; тесты/replay/приватность; D-38 решение владельца; не Plan mode; DSH-совместимый контракт; no active root/UI до owner
 
 ## Готовые к взятию (порядок `next`)
 
-- —
+- `T-152` · impact 4 · L · tie -30 — Future: реализовать plan/todo-чеклист и полосу активности в herness (чат + board-планы; P0/P1/P2); требует решения владельца по D-38
+  - acceptance: P0 plan state/event + UI чеклист в чате; activity strip из stream; P1 board task plan; тесты/replay/приватность; D-38 решение владельца; не Plan mode; DSH-совместимый контракт; no active root/UI до owner
 
 ## Активные
 
 - `T-140` — D-92/M7/M32: GAS/GOS verified bridge P1 — read-only owner-signed capability → manifest/health/cell-forge artifact/deed; не доверять открытому /auth · owner: room-ui · status: claimed
+- `T-157` — QA follow-up: большие read-only задачи (Q1–Q5) — anti-stagnation/шаги/рамки; отдельный разбор · owner: herness-dev · status: claimed
 
 ## Заблокированные и вопросы
 
+- `T-139` — D-92: GUS-профиль herness — узкий read-only узел на llm.asm/UEFI + host tool bridge (feasibility spike, без замены комнат)
+  - вопрос не в очереди: Owner 2026-12-16: GUS/llm.asm — не сейчас; после GAS-моста и крипто.
 - `T-146` — D-92/M33 (future): Union/Charter layer — произвольные рекурсивные союзы ячеек-граждан (family, settlement, city, country, digital community); consent/authority, graph/multi-membership, conflict/forum; Domus не базовый тип
-  - вопрос не в очереди: Future/owner: Union/Charter — после полного QA и отдельного решения; не запускать автоматически.
+  - вопрос не в очереди: Owner 2026-12-16: Union/Charter — после API-провайдера и GAS-моста; название Union/Charter.
 - `T-149` — Future: интерактивная демонстрация/лендинг herness — только на релизной версии, качественно; текущая демо скрыта (index/site/assets/README banner удалены)
   - вопрос не в очереди: Owner: делать только на релизной версии; сейчас демо скрыто; когда и в каком формате возвращать?
-- `T-152` — Future: реализовать plan/todo-чеклист и полосу активности в herness (чат + board-планы; P0/P1/P2); требует решения владельца по D-38
-  - вопрос не в очереди: Owner: добавляем todo-чеклист как отдельный инструмент/UI при сохранении D-38? Объём/приоритет и когда (после T-142/T-144)?
-- `T-157` — QA follow-up: большие read-only задачи (Q1–Q5) — anti-stagnation/шаги/рамки; отдельный разбор
-  - вопрос не в очереди: После T-155: разбираем anti-stagnation/лимиты или считаем большие задачи вне текущих рамок?
 - `T-201` — Ячейки-сабагенты: механика (создание, изоляция, связь)
   - `Q-0001` (owner, open): Legacy-задача task-5 (pending): подтвердить актуальность, владельца и критерий приёмки до взятия. Исходная причина: M4/D-26: отдельные QEMU-ячейки; после task-3/S13, task-25, task-31 (базис/CoW), task-32 (хост-ядро/статусы/дерево), CELLBRIDGE-R1, root-fix; E-018 масштабировать на живые ячейки; UI-вкладки уже есть; D-51/D-52
 - `T-202` — Клиент: вложения/файлы/картинки, goal, таймер, модель/усилие, сессии
@@ -135,6 +137,7 @@
 
 ## Закрытые (последние)
 
+- `T-159` — PASS · 2026-12-16T17:50:00Z — D-92/license+owner decisions: MIT UI license added; записать 18 решений владельца
 - `T-138` — PASS · 2026-12-16T17:48:50Z — D-92: криптография и ключевая иерархия herness — at-rest AEAD, key broker, per-project DEK, делегирование subkey, PQ hybrid, замеры; без «невозможно сломать»
 - `T-155` — PARTIAL · 2026-12-16T17:27:42Z — D-92: независимое полное QA herness — все элементы, 5 больших read-only задач, негативные сценарии; дефекты/быстрые фиксы/отчёт
 - `T-158` — PASS · 2026-12-16T17:07:56Z — D-92/QA BUG-021: accept-run preflight FAIL — $criteriaPath до определения → --criteria expected one argument
@@ -154,7 +157,6 @@
 - `T-137` — PASS · 2026-12-16T15:23:05Z — D-92: научный отбор технологий — матрица компонентов/языков, prereg-эксперименты, PoC и ADR; Python/Rust — только гипотезы
 - `T-136` — PASS · 2026-12-16T15:06:54Z — D-92/T-131 fix: lead-cycle UI freshness по mtime исходников, а не по времени коммита; убрать false positive T-135
 - `T-135` — PASS · 2026-12-16T15:04:44Z — D-92/UI: компактные закрываемые вкладки проектов + профессиональная иерархия левой панели (сабагенты/задачи)
-- `T-134` — PASS · 2026-12-16T14:48:15Z — D-92/task-75: UI self-spawn queue — показать pending/approved заявки из data/self-spawn/requests, обновить state после owner-CLI approve; tests/screenshot; без прямого approve
 
 ## Stuck-guard
 

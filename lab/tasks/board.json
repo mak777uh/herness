@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-16T17:48:50Z",
+  "updated_at": "2026-12-16T17:50:00Z",
   "tasks": [
     {
       "id": "T-101",
@@ -3739,7 +3739,7 @@
       "kind": "research",
       "goal": "D-92 GUS execution profile / incremental path",
       "acceptance": "1) выбрать стенд: физический x86-64 UEFI + поддерживаемая RTX (3090/22GB) или Linux KVM+VFIO; QEMU/OVMF без GPU для boot/Tiny C; учесть RTX 3070 8GB как ограничение; 2) переиспользовать llm.asm (MIT) как внешний GUS-движок: boot, Tiny C/RAM-FS, e1000/сеть; не копировать в ядро herness, не выдавать за production; 3) проверить boot UEFI/QEMU/OVMF + минимальный read-only Tiny C worker; 4) host bridge (Windows/Linux) для tools/network/provider через JSON-RPC/HTTP или virtio-serial; auth, allowlist, signed capability, аудит; GUS не получает ключи провайдера; 5) подписанный manifest/health, один read-only GAS task→artifact/deed (или минимальный контракт); 6) без self-mod, без записи в диск/сеть по умолчанию, без UI/LLM provider keys, без активных данных/root/GUI/деплоя; 7) результат: feasibility-док, что работает, что требует порта/железа, оценка трудозатрат; 8) не дублировать T-137 (там отбор технологий, здесь узкий спайк).",
-      "status": "open",
+      "status": "blocked",
       "owner": null,
       "impact": 4,
       "cost": "L",
@@ -3752,7 +3752,7 @@
       "evidence": [],
       "limitations": null,
       "reason": null,
-      "question": null,
+      "question": "Owner 2026-12-16: GUS/llm.asm — не сейчас; после GAS-моста и крипто.",
       "controls": null,
       "trace_id": null,
       "blocked_by": [
@@ -4374,7 +4374,7 @@
       "evidence": [],
       "limitations": null,
       "reason": null,
-      "question": "Future/owner: Union/Charter — после полного QA и отдельного решения; не запускать автоматически.",
+      "question": "Owner 2026-12-16: Union/Charter — после API-провайдера и GAS-моста; название Union/Charter.",
       "controls": null,
       "trace_id": null,
       "blocked_by": [
@@ -4625,7 +4625,7 @@
       "kind": "build",
       "goal": "D-92 plan/todo UX implementation (owner decision)",
       "acceptance": "P0 plan state/event + UI чеклист в чате; activity strip из stream; P1 board task plan; тесты/replay/приватность; D-38 решение владельца; не Plan mode; DSH-совместимый контракт; no active root/UI до owner",
-      "status": "blocked",
+      "status": "open",
       "owner": null,
       "impact": 4,
       "cost": "L",
@@ -4638,7 +4638,7 @@
       "evidence": [],
       "limitations": null,
       "reason": null,
-      "question": "Owner: добавляем todo-чеклист как отдельный инструмент/UI при сохранении D-38? Объём/приоритет и когда (после T-142/T-144)?",
+      "question": null,
       "controls": null,
       "trace_id": null,
       "blocked_by": [
@@ -4802,20 +4802,20 @@
       "kind": "research",
       "goal": "D-92 QA big-task limits",
       "acceptance": "5 big tasks evidence; гипотезы (застой/лимит шагов/широта); сравнимые задачи/порог; решение — чинить loop или менять рамки",
-      "status": "blocked",
-      "owner": null,
-      "impact": 4,
+      "status": "claimed",
+      "owner": "herness-dev",
+      "impact": 5,
       "cost": "L",
-      "tie": -30,
+      "tie": -40,
       "created_at": "2026-12-16T17:07:41Z",
-      "claimed_at": null,
+      "claimed_at": "2026-12-16T17:50:00Z",
       "finished_at": null,
       "prereg": null,
       "verdict": null,
       "evidence": [],
       "limitations": null,
       "reason": null,
-      "question": "После T-155: разбираем anti-stagnation/лимиты или считаем большие задачи вне текущих рамок?",
+      "question": null,
       "controls": null,
       "trace_id": null,
       "blocked_by": []
@@ -4854,6 +4854,78 @@
       "controls": null,
       "trace_id": null,
       "blocked_by": []
+    },
+    {
+      "id": "T-159",
+      "title": "D-92/license+owner decisions: MIT UI license added; записать 18 решений владельца",
+      "kind": "decision",
+      "goal": "D-92 owner decisions/license",
+      "acceptance": "herness-ui LICENSE MIT + README; UI commit 97c0c90; OWNER-DECISIONS-20261216.md; board updated",
+      "status": "done",
+      "owner": "lead",
+      "impact": 5,
+      "cost": "S",
+      "tie": -50,
+      "created_at": "2026-12-16T17:49:39Z",
+      "claimed_at": "2026-12-16T17:49:40Z",
+      "finished_at": "2026-12-16T17:50:00Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/OWNER-DECISIONS-20261216.md",
+          "sha256": "b5a1f16d55a321ffdb7ce370abf9065341fda65e44d705540585afde2ce04f3b"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-ui-rs/LICENSE",
+          "sha256": "53b79de8ab39173ef09a9a01a290d9f56bc537c9fe017af3b45f34f182560130"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-ui-rs/README.md",
+          "sha256": "e4fbd3167e0b6692be5ac0c5745355ee68bd938d3914e214505a7a9934af7a23"
+        },
+        {
+          "kind": "command",
+          "ref": "herness-ui commit 97c0c90 pushed to origin/master; root herness MIT unchanged; fonts OFL unchanged",
+          "rc": 0
+        }
+      ],
+      "limitations": "T-159: license/decision record only; root herness stays MIT; UI code MIT added; fonts remain OFL; T-157/T-152 unblocked; T-139 blocked not-now; T-146 after bridge; T-160 ask-user feature blocked by T-152/T-157; no runtime/root changes.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-160",
+      "title": "D-92: стандартный ask-user в herness — встроенный инструмент + неблокирующие карточки в чате; варианты/свой ответ; ответы позже (batch); owner-gated",
+      "kind": "build",
+      "goal": "D-92 ask-user interaction",
+      "acceptance": "DSH timed-mode референс; агент продолжает работу; карточки копятся и остаются отвечаемыми; несколько вопросов, recommended первым, multi/custom; ответы приходят с callId; нет auto-approval/блокировки без нужды; owner-only; prompt/tool discoverability; тесты; T-152/T-157; no new agents",
+      "status": "open",
+      "owner": null,
+      "impact": 5,
+      "cost": "L",
+      "tie": -25,
+      "created_at": "2026-12-16T17:49:39Z",
+      "claimed_at": null,
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-152",
+        "T-157"
+      ]
     }
   ]
 }

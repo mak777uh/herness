@@ -1,0 +1,26 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-lab/OWNER-DECISIONS-20261216.md",
+      "sha256": "b5a1f16d55a321ffdb7ce370abf9065341fda65e44d705540585afde2ce04f3b"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-ui-rs/LICENSE",
+      "sha256": "53b79de8ab39173ef09a9a01a290d9f56bc537c9fe017af3b45f34f182560130"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-ui-rs/README.md",
+      "sha256": "e4fbd3167e0b6692be5ac0c5745355ee68bd938d3914e214505a7a9934af7a23"
+    },
+    {
+      "kind": "command",
+      "ref": "herness-ui commit 97c0c90 pushed to origin/master; root herness MIT unchanged; fonts OFL unchanged",
+      "rc": 0
+    }
+  ],
+  "limitations": "T-159: license/decision record only; root herness stays MIT; UI code MIT added; fonts remain OFL; T-157/T-152 unblocked; T-139 blocked not-now; T-146 after bridge; T-160 ask-user feature blocked by T-152/T-157; no runtime/root changes."
+}
