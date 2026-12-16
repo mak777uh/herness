@@ -1,0 +1,27 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {"kind": "test", "ref": "herness-ui-rs T-168: cargo test --release --lib (copied non-Low test exe) — 137/137 passed (baseline 133 + 2 a11y + 2 typography); includes T-161 ask/refresh and T-152 plan tests", "rc": 0},
+    {"kind": "test", "ref": "herness-ui-rs cargo test --release --bin herness-ui — 2/2 passed (parallel-safe T-161 form handlers)", "rc": 0},
+    {"kind": "command", "ref": "herness-ui-rs cargo check --bin herness-ui — ok", "rc": 0},
+    {"kind": "command", "ref": "GitHub Actions herness-ui run 49898519721 on 7ceb3e2 — windows success (Test/Build/Self-test/Complete)", "rc": 0},
+    {"kind": "command", "ref": "UI commit 7ceb3e2 pushed to origin/master; docs/UI-T168-A11Y.md committed in root; no deploy/release/tag", "rc": 0},
+    {"kind": "file", "ref": "herness-ui-rs/src/a11y.rs", "sha256": "d0a9c138e05dd26df1bb2fc24b03deecccbdc7b3f492adcf5269c821a7c519b8"},
+    {"kind": "file", "ref": "herness-ui-rs/src/typography.rs", "sha256": "2e9d8bbd7ac70e51cc105fd45e18ffba9e9e489a8142b1ea8fe9d7e6974f247c"},
+    {"kind": "file", "ref": "herness-ui-rs/src/app.rs", "sha256": "8eec72c344f801ee7c85ca8d9badd3a9e3c730377a229996e892e66f9bf98015"},
+    {"kind": "file", "ref": "herness-ui-rs/src/lib.rs", "sha256": "5d2a6076b405a1c14c0f2a2d9ae50db3e8ddf2be7e9b3d8da82ac41814bb5999"},
+    {"kind": "file", "ref": "docs/UI-T168-A11Y.md", "sha256": "23aa1c03ddaf93fc543d803ce23bdb47bab4a898714b7fb7e19d623101157d89"},
+    {"kind": "file", "ref": "lab/tasks/T-168-evidence/lib-tests.txt", "sha256": "e625ea1bd39cc4c1d89381d89bef991cceebbeb1de26f274024b7317faf9a6ee"},
+    {"kind": "file", "ref": "lab/tasks/T-168-evidence/bin-tests.txt", "sha256": "135e4f1f631cf62b468cb4d729cd97d7c8f74fba46a709b8c9b26512a558c5f4"},
+    {"kind": "file", "ref": "lab/tasks/T-168-evidence/cargo-check-bin.txt", "sha256": "c121b3a161c3897f285d02e1885529837867ff97512d4b98f55ac38d78e79f93"},
+    {"kind": "file", "ref": "lab/tasks/T-168-evidence/screenshot-hashes.json", "sha256": "2d4dd1303dc4cc25faf5fedf14b6cc611781b0a1bffd0817125f46b45cb7fe93"},
+    {"kind": "file", "ref": "lab/tasks/T-168-evidence/build-context.json", "sha256": "40cd4f297f61789e6ec2767a7a9602008234571c3bdf0dda645f9d8a5d40034b"},
+    {"kind": "file", "ref": "lab/tasks/T-168-evidence/ci-run-49898519721.json", "sha256": "fd69d34d32bc29dfcde77d60b2854d33d8868cbba7523f39fb08a6e32c4dd4fb"},
+    {"kind": "file", "ref": "lab/tasks/T-168-evidence/active-check.json", "sha256": "cf99ed9c5737ca99626315158c969397348ad86a256ed142b3918b1c2dc11c80"},
+    {"kind": "file", "ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-168-20261216/a11y-shortcuts-100.png", "sha256": "12a6d44eb8e4293c86c006cd2c25fcd05e286f4a5fb5fdbc9fb365dc5033b2ce"},
+    {"kind": "file", "ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-168-20261216/a11y-shortcuts-130.png", "sha256": "afec61bf3ad73678b00481b593ce565540df0b95afc1f6cefe9dfd52634937fd"},
+    {"kind": "file", "ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-168-20261216/plan-live-130.png", "sha256": "340bff407feb3fe8d9d78f984976c03a373f9cda2a4d854b75bca65639db5f90"},
+    {"kind": "file", "ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-168-20261216/ask-form-100.png", "sha256": "0e48268debd80c1f058c6017ced2595edab970a0c681777c843b6b7bc23e2800"}
+  ],
+  "limitations": "T-168 — первый проверяемый срез, НЕ полный Wave-2 M4. Сделано: семантические type tokens (TypeRole 8 ролей 20/16/16/14/15/13/13/14, TypeRole::base_px, apply использует таблицу), SCALE_STEPS 100/115/130/150 + normalize_scale/effective_px, hit-target токены MIN 28 / COMFORT 36 / PRIMARY 44 (WCAG 2.2 2.5.8 минимум 24; interact_size ≥36), безопасная read-only подсказка «Клавиатура и фокус» (F1 toggle, пункт в «+» → Команды, Esc/кнопка закрыть, focus-ring theme::FOCUS), Ctrl+K фокус в поле сообщения (не отправляет), Esc закрывает подсказку/plus-меню/правую панель, Tab/Shift+Tab/Enter/Space — стандартная focus-навигация egui; Enter/Shift+Enter в поле без изменений. Глобальные клавиши не делают send/approve/delete. Тесты: lib 137/137 (+4 к 133: a11y 2, typography 2), bin 2/2, cargo check ok; CI run 49898519721 windows success. Temp screenshots (candidate temp exe 55f51ff0..., 28,934,196 bytes; active не тронут): shortcuts 100/130, plan+activity 130% (demo live), ask-form 100 (history fixture). ГРАНИЦЫ: ручные CUA-клики НЕ выполнялись (APP_APPROVAL_UNAVAILABLE, обход не применялся); overlay показан demo-hook HERNESS_UI_DEMO_SHORTCUTS=1, а не ручным F1; F1/Ctrl+K/Esc обработчики не нажаты реальным ОС-вводом; Tab/Shift+Tab/Enter/Space — стандартное поведение egui, не полный ручной keyboard-прогон; не делались screen-reader/VoiceOver/Narrator, полный WCAG-аудит, пересчёт контраста, полный аудит hit-target всех виджетов, кастомные focus-trap, drag/reorder; 115/150% отдельно скриншотами не проверялись; temp-скриншоты показывают «комната временно не готова» из-за temp root; live-провайдер не запускался. Active GUI PID 28424, active herness-ui.exe sha256 532c0f17... (size 28631999) не менялись; root/keys/intake не тронуты; deploy не выполнялся; release/tag нет; T-166 candidate отдельно. T-161/T-163/T-166 границы сохраняются."
+}

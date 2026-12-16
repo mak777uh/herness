@@ -1,0 +1,31 @@
+{
+  "captured_at": "2026-12-16T20:34:00Z",
+  "ui_base_head": "928b0113df44f54be143db593204f10c3a382253",
+  "temp_exe": {
+    "path": "C:\\Users\\Admin\\herness-ui-t168-temp\\herness-ui-t168.exe",
+    "size": 28934196,
+    "sha256": "55f51ff02cef8b7aba23e64a712b299ebdedb5da9594ffcead734dd410c54498"
+  },
+  "screenshots": {
+    "a11y-shortcuts-100.png": {
+      "path": "C:\\111\\herness-lab\\results\\E2E-PERIODIC\\T-168-20261216\\a11y-shortcuts-100.png",
+      "size": 543479,
+      "sha256": "12a6d44eb8e4293c86c006cd2c25fcd05e286f4a5fb5fdbc9fb365dc5033b2ce"
+    },
+    "a11y-shortcuts-130.png": {
+      "path": "C:\\111\\herness-lab\\results\\E2E-PERIODIC\\T-168-20261216\\a11y-shortcuts-130.png",
+      "size": 548573,
+      "sha256": "afec61bf3ad73678b00481b593ce565540df0b95afc1f6cefe9dfd52634937fd"
+    },
+    "ask-form-100.png": {
+      "path": "C:\\111\\herness-lab\\results\\E2E-PERIODIC\\T-168-20261216\\ask-form-100.png",
+      "size": 562099,
+      "sha256": "0e48268debd80c1f058c6017ced2595edab970a0c681777c843b6b7bc23e2800"
+    },
+    "plan-live-130.png": {
+      "path": "C:\\111\\herness-lab\\results\\E2E-PERIODIC\\T-168-20261216\\plan-live-130.png",
+      "size": 597743,
+      "sha256": "340bff407feb3fe8d9d78f984976c03a373f9cda2a4d854b75bca65639db5f90"
+    }
+  }
+}
