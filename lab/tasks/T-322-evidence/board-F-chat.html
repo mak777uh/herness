@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=1600, initial-scale=1">
+<title>F — Чат и комментарии</title><link rel="stylesheet" href="boards-v1.css"></head>
+<body>
+<header class="top">
+  <div class="brand">herness <span>галерея вариантов</span></div>
+  <div class="top-title"><b>F ·</b> Чат и комментарии</div>
+  <div class="top-hint"><span class="tiny">ПРИМЕР · синтетические данные</span> · Выберите один или несколько: <span class="pickline">F1 · F2 · F3 · F4</span></div>
+</header>
+<main class="main">
+  <section class="cell">
+    <div class="cellhead"><div class="code">F1</div><div><div class="name">Отдельная вкладка</div><div class="diff">«Обсуждение» — одна из вкладок результата; не отвлекает, пока не нужна.</div></div></div>
+    <div class="mock">
+      <div class="row between"><div class="kicker">Сводка по договору</div><span class="badge green">На приёмке</span></div>
+      <div class="row" style="gap:4px;border-bottom:1px solid var(--line);margin-top:8px;padding-bottom:0"><span class="small" style="padding:5px 8px">Результат</span><span class="small" style="padding:5px 8px">Доказательства</span><span class="badge amber" style="margin-bottom:4px">Обсуждение</span></div>
+      <div class="msg mine" style="margin-top:8px"><div class="who">Вы · владелец</div>Добавь, пожалуйста, ссылку на пункт 8.1 в раздел рисков.</div>
+      <div class="msg" style="margin-top:5px"><div class="who">Агент-посредник</div>Добавил ссылку на п. 8.1 и обновил раздел рисков. Новая версия готова к приёмке.</div>
+      <div class="input" style="margin-top:8px">Написать комментарий…</div>
+    </div>
+  </section>
+
+  <section class="cell">
+    <div class="cellhead"><div class="code">F2</div><div><div class="name">Комментарии под результатом</div><div class="diff">Ветка обсуждения прямо под карточкой: видно, к чему относится.</div></div></div>
+    <div class="mock">
+      <div class="card green" style="padding:8px 10px"><div class="row between"><span class="badge green">На приёмке</span><span class="tiny">Сводка по договору</span></div><div class="small" style="margin-top:4px">1 страница · 4 условия · 2 риска</div></div>
+      <div style="border-left:2px solid #d7d0c0;margin-left:10px;padding-left:10px;margin-top:8px" class="col" >
+        <div class="msg mine"><div class="who">Вы · владелец</div>Добавь ссылку на пункт 8.1.</div>
+        <div class="msg"><div class="who">Агент-посредник</div>Готово: ссылка на п. 8.1 добавлена, версия обновлена.</div>
+      </div>
+      <div class="row" style="margin-top:8px"><span class="input grow">Ответить или спросить…</span><span class="btn primary small">Ответить</span></div>
+    </div>
+  </section>
+
+  <section class="cell">
+    <div class="cellhead"><div class="code">F3</div><div><div class="name">Строка вопроса</div><div class="diff">Минимум места: тонкая строка «спросить / уточнить» под результатом.</div></div></div>
+    <div class="mock">
+      <div class="card green" style="padding:11px 12px"><div class="row between"><span class="kicker">Результат агента</span><span class="badge green">На приёмке</span></div><div style="font-size:16px;line-height:1.3;margin-top:5px">Сводка на 1 стр.: 4 условия, 2 риска, ссылки на п. 3.1, 5.2, 7.4.</div><div class="row between" style="margin-top:9px"><span class="chip green">Доказательства: 3 источника · 1 файл →</span><span class="btn primary small">Принять</span></div></div>
+      <div class="ghostbox" style="margin-top:12px;padding:7px 9px;border-style:solid;border-color:#cfc8ba;background:#fffdf7"><div class="row"><span class="muted">…</span><span class="grow small">Спросить или прокомментировать результат</span><span class="link">Отправить →</span></div></div>
+      <div class="row wrap" style="margin-top:6px"><span class="chip">Почему 2 риска?</span><span class="chip">Добавь п. 8.1</span><span class="chip">Покороче</span></div>
+      <div class="tiny" style="margin-top:9px">Вопросы не разворачивают весь чат — они рядом с результатом и никуда не пропадают.</div>
+    </div>
+  </section>
+
+  <section class="cell">
+    <div class="cellhead"><div class="code">F4</div><div><div class="name">Боковая панель</div><div class="diff">Результат слева, комментарии — в выезжающей панели справа.</div></div></div>
+    <div class="mock" style="padding:0;display:flex">
+      <div style="flex:1;padding:10px 11px;min-width:0">
+        <div class="kicker">Результат агента</div>
+        <div class="bold" style="font-size:14px;margin-top:4px">Сводка по договору</div>
+        <div class="small" style="margin-top:4px">1 страница · 4 условия · 2 риска · ссылки на 3.1, 5.2, 7.4.</div>
+        <div class="row wrap" style="margin-top:9px"><span class="chip green">Доказательства →</span><span class="badge green">На приёмке</span></div>
+        <div class="row" style="margin-top:11px"><span class="btn primary small">Принять</span><span class="btn small">Нужна правка</span></div>
+      </div>
+      <div style="width:44%;border-left:1px solid var(--line);background:#fbf8f0;padding:9px 10px;min-width:0">
+        <div class="row between"><span class="bold" style="font-size:12.5px">Комментарии</span><span class="link">×</span></div>
+        <div class="msg mine" style="margin-top:6px;font-size:11.5px;padding:6px 7px"><div class="who">Вы</div>Добавь ссылку на п. 8.1.</div>
+        <div class="msg" style="margin-top:4px;font-size:11.5px;padding:6px 7px"><div class="who">Агент</div>Добавил, обновил версию.</div>
+        <div class="input" style="margin-top:6px;font-size:11px;padding:5px 6px">Ответить…</div>
+      </div>
+    </div>
+  </section>
+</main>
+</body></html>

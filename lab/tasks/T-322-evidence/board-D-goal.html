@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=1600, initial-scale=1">
+<title>D — Движение к цели</title><link rel="stylesheet" href="boards-v1.css"></head>
+<body>
+<header class="top">
+  <div class="brand">herness <span>галерея вариантов</span></div>
+  <div class="top-title"><b>D ·</b> Общее движение к цели</div>
+  <div class="top-hint"><span class="tiny">ПРИМЕР · синтетические данные</span> · Выберите один или несколько: <span class="pickline">D1 · D2 · D3 · D4</span></div>
+</header>
+<main class="main">
+  <section class="cell">
+    <div class="cellhead"><div class="code">D1</div><div><div class="name">Карточки этапов</div><div class="diff">Путь как ряд вех: что готово, что сейчас, что дальше.</div></div></div>
+    <div class="mock">
+      <div class="row between"><div><div class="kicker">Наша цель</div><div class="mtitle" style="margin-top:3px">Запустить обновлённый продукт к 15 января</div></div><span class="badge plain">15 января</span></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px">
+        <div class="card green" style="padding:9px"><span class="num done">1</span><div class="bold" style="font-size:13px;margin-top:7px">Сводка по договору</div><div class="small">результат готов · на приёмке</div></div>
+        <div class="card amber" style="padding:9px"><span class="num active">2</span><div class="bold" style="font-size:13px;margin-top:7px">Дата старта</div><div class="small" style="color:var(--amber)">ждёт вас · затык</div></div>
+        <div class="card" style="padding:9px"><span class="num">3</span><div class="bold" style="font-size:13px;margin-top:7px">План запуска</div><div class="small">дальше — агент</div></div>
+        <div class="card" style="padding:9px"><span class="num">4</span><div class="bold" style="font-size:13px;margin-top:7px">Старт продукта</div><div class="small">15 января</div></div>
+      </div>
+      <div class="ghostbox" style="margin-top:11px"><b>Где затык:</b> дата старта — без неё агент не может собрать план.</div>
+    </div>
+  </section>
+
+  <section class="cell">
+    <div class="cellhead"><div class="code">D2</div><div><div class="name">Вертикальная дорога</div><div class="diff">Последовательность сверху вниз: где мы и что уже позади.</div></div></div>
+    <div class="mock">
+      <div class="kicker">Наша цель</div><div class="bold" style="font-size:14px;margin-top:2px">Запустить обновлённый продукт к 15 января</div>
+      <div style="display:grid;grid-template-columns:28px 1fr;column-gap:10px;margin-top:8px">
+        <div style="display:flex;flex-direction:column;align-items:center"><span class="num done">1</span><div style="width:2px;flex:1;background:#b8dccb;margin:3px 0"></div><span class="num active">2</span><div style="width:2px;flex:1;background:#d8d1c3;margin:3px 0"></div><span class="num">3</span><div style="width:2px;flex:1;background:#d8d1c3;margin:3px 0"></div><span class="num">4</span></div>
+        <div class="col" style="gap:7px">
+          <div class="row between"><div><b style="font-size:13.5px">Сводка по договору</b><div class="small">результат готов · на приёмке</div></div><span class="badge green">1</span></div>
+          <div class="row between"><div><b style="font-size:13.5px">Дата старта</b><div class="small" style="color:var(--amber)">ждёт вас · сейчас затык</div></div><span class="badge amber">сейчас</span></div>
+          <div class="row between"><div><b style="font-size:13.5px">План запуска</b><div class="small">дальше — агент</div></div><span class="badge blue">после</span></div>
+          <div class="row between"><div><b style="font-size:13.5px">Старт продукта</b><div class="small">цель — 15 января</div></div><span class="badge plain">цель</span></div>
+        </div>
+      </div>
+      <div class="ghostbox" style="margin-top:9px"><b>Затык:</b> дата старта — от неё зависит план запуска.</div>
+    </div>
+  </section>
+
+  <section class="cell">
+    <div class="cellhead"><div class="code">D3</div><div><div class="name">Шаги: вы → агент</div><div class="diff">Две роли и передача: что делает владелец, что отдаёт агент.</div></div></div>
+    <div class="mock">
+      <div class="kicker">Наша цель</div><div class="bold" style="font-size:14px;margin-top:2px">Запустить обновлённый продукт к 15 января</div>
+      <div style="display:grid;grid-template-columns:1fr 36px 1fr;align-items:center;gap:6px;margin-top:10px">
+        <div class="card amber" style="padding:10px"><div class="kicker amber">Вы</div><div class="bold" style="font-size:14px;margin-top:4px">Выбрать дату старта</div><div class="small">до четверга, 14:00 · сейчас затык</div></div>
+        <div style="text-align:center;color:var(--muted);font-size:20px">→</div>
+        <div class="card blue" style="padding:10px"><div class="kicker blue">Агент</div><div class="bold" style="font-size:14px;margin-top:4px">Собрать план запуска</div><div class="small">сразу после вашей даты · этапы, сроки, зависимости</div></div>
+      </div>
+      <div class="hr"></div>
+      <div class="row wrap"><span class="chip green">✓ Сводка по договору — на приёмке</span><span class="chip">Старт — 15 января</span></div>
+      <div class="ghostbox" style="margin-top:10px"><b>Затык сейчас:</b> ваша дата старта. Пока её нет, агент ждёт.</div>
+    </div>
+  </section>
+
+  <section class="cell">
+    <div class="cellhead"><div class="code">D4</div><div><div class="name">Фокус: только следующий шаг</div><div class="diff">Максимально коротко: затык, действие владельца, что даст агент.</div></div></div>
+    <div class="mock">
+      <div class="row between"><div class="kicker">Цель</div><span class="tiny">15 января</span></div>
+      <div class="bold" style="font-size:15px;margin-top:2px">Запустить обновлённый продукт</div>
+      <div class="card amber" style="margin-top:12px;padding:13px"><div class="kicker amber">Где сейчас затык</div><div style="font-size:20px;font-weight:730;margin-top:4px">Дата старта</div><div class="small" style="margin-top:3px">Без вашей даты агент не может собрать план запуска.</div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px">
+        <div class="card" style="padding:9px"><div class="kicker amber">Вы дальше</div><div class="bold" style="font-size:13px;margin-top:4px">Выбрать дату</div><div class="small">до четверга, 14:00</div></div>
+        <div class="card" style="padding:9px"><div class="kicker blue">Агент дальше</div><div class="bold" style="font-size:13px;margin-top:4px">Собрать план</div><div class="small">сразу после даты</div></div>
+      </div>
+      <div class="ghostbox" style="margin-top:9px">1-й шаг — результат готов, на приёмке · 2-й ждёт вас · дальше — план и старт.</div>
+    </div>
+  </section>
+</main>
+</body></html>

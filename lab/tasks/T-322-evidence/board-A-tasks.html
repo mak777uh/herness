@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=1600, initial-scale=1">
+<title>A — Задачи и статусы</title><link rel="stylesheet" href="boards-v1.css"></head>
+<body>
+<header class="top">
+  <div class="brand">herness <span>галерея вариантов</span></div>
+  <div class="top-title"><b>A ·</b> Задачи и статусы</div>
+  <div class="top-hint"><span class="tiny">ПРИМЕР · синтетические данные</span> · Выберите один или несколько: <span class="pickline">A1 · A2 · A3 · A4</span></div>
+</header>
+<main class="main">
+  <section class="cell">
+    <div class="cellhead"><div class="code">A1</div><div><div class="name">Канбан-колонки</div><div class="diff">Три колонки по статусам — видно всю очередь целиком.</div></div></div>
+    <div class="mock">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;height:100%">
+        <div class="col" style="gap:6px">
+          <div class="row between"><span class="badge amber"><span class="dot amber"></span>Ждёт меня</span><span class="tiny">1</span></div>
+          <div class="card amber"><div class="bold" style="font-size:14px;line-height:1.18">Выбрать дату старта</div><div class="small" style="margin-top:4px">Без даты нет плана запуска.</div><div class="link amber" style="margin-top:8px;display:block">Открыть результат →</div></div>
+          <div class="ghostbox" style="margin-top:auto;font-size:11px">чей ход: ваш</div>
+        </div>
+        <div class="col" style="gap:6px">
+          <div class="row between"><span class="badge blue"><span class="dot blue"></span>У агента</span><span class="tiny">1</span></div>
+          <div class="card blue"><div class="bold" style="font-size:14px;line-height:1.18">Подготовить варианты письма</div><div class="small" style="margin-top:4px">Собраны 2 черновика.</div><div class="link blue" style="margin-top:8px;display:block">Открыть результат →</div></div>
+          <div class="ghostbox" style="margin-top:auto;font-size:11px">срок: сегодня, 18:00</div>
+        </div>
+        <div class="col" style="gap:6px">
+          <div class="row between"><span class="badge green"><span class="dot green"></span>На приёмке</span><span class="tiny">1</span></div>
+          <div class="card green"><div class="bold" style="font-size:14px;line-height:1.18">Подготовить сводку по договору</div><div class="small" style="margin-top:4px">Готово, ждёт вашей проверки.</div><div class="link" style="margin-top:8px;display:block">Открыть результат →</div></div>
+          <div class="ghostbox" style="margin-top:auto;font-size:11px">ваше решение</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cell">
+    <div class="cellhead"><div class="code">A2</div><div><div class="name">Фокус-инбокс</div><div class="diff">Один список по приоритету: сверху — что требует вас, остальное ниже.</div></div></div>
+    <div class="mock">
+      <div class="row between" style="margin-bottom:7px"><div class="kicker amber">Сейчас нужно от вас</div><span class="tiny">всего 3 задачи</span></div>
+      <div class="card amber" style="margin-bottom:9px">
+        <div class="row between"><div class="bold" style="font-size:17px">Выбрать дату старта</div><span class="badge amber">Ждёт меня</span></div>
+        <div class="small" style="margin-top:4px">Без вашей даты агент не может собрать план запуска.</div>
+        <div class="row between" style="margin-top:9px"><span class="chip">до четверга, 14:00</span><span class="link amber">Открыть результат →</span></div>
+      </div>
+      <div class="card flat" style="padding:8px 10px;margin-bottom:6px;display:flex;align-items:center;gap:8px"><span class="badge blue">У агента</span><span class="grow" style="font-size:13.5px"><b>Подготовить варианты письма</b><span class="muted"> · сегодня, 18:00</span></span><span class="link blue">→</span></div>
+      <div class="card flat" style="padding:8px 10px;display:flex;align-items:center;gap:8px"><span class="badge green">На приёмке</span><span class="grow" style="font-size:13.5px"><b>Подготовить сводку по договору</b><span class="muted"> · ваше решение</span></span><span class="link">→</span></div>
+      <div class="ghostbox" style="margin-top:9px;font-size:11px">«У агента» и «На приёмке» свёрнуты в строки — не спорят с главным.</div>
+    </div>
+  </section>
+
+  <section class="cell">
+    <div class="cellhead"><div class="code">A3</div><div><div class="name">Лента по времени</div><div class="diff">Задачи на оси сроков — видно, что и когда наступит.</div></div></div>
+    <div class="mock">
+      <div style="display:grid;grid-template-columns:64px 1fr;gap:0;height:100%">
+        <div class="tiny" style="padding-top:2px"><div style="height:85px"><b>ср</b><br>12:00</div><div style="height:85px"><b>чт</b><br>14:00</div><div style="height:85px"><b>пт</b><br>10:00</div></div>
+        <div style="border-left:2px solid #cfc7b6;padding-left:12px;display:flex;flex-direction:column;gap:9px">
+          <div style="position:relative"><span class="dot blue" style="position:absolute;left:-18px;top:14px;width:9px;height:9px"></span><div class="card flat" style="padding:8px 10px"><div class="row between"><span class="badge blue">У агента</span><span class="tiny">сегодня, 18:00</span></div><div class="bold" style="font-size:13.5px;margin-top:4px">Подготовить варианты письма</div></div></div>
+          <div style="position:relative"><span class="dot amber" style="position:absolute;left:-18px;top:14px;width:9px;height:9px"></span><div class="card amber" style="padding:8px 10px"><div class="row between"><span class="badge amber">Ждёт меня</span><span class="tiny">четверг, 14:00</span></div><div class="bold" style="font-size:13.5px;margin-top:4px">Выбрать дату старта</div><div class="link amber" style="margin-top:4px">Открыть результат →</div></div></div>
+          <div style="position:relative"><span class="dot green" style="position:absolute;left:-18px;top:14px;width:9px;height:9px"></span><div class="card green" style="padding:8px 10px"><div class="row between"><span class="badge green">На приёмке</span><span class="tiny">без срока</span></div><div class="bold" style="font-size:13.5px;margin-top:4px">Подготовить сводку по договору</div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cell">
+    <div class="cellhead"><div class="code">A4</div><div><div class="name">Компактный список</div><div class="diff">Строки-таблица: больше задач на экране, статус и переход рядом.</div></div></div>
+    <div class="mock">
+      <table class="ctable">
+        <thead><tr><th style="width:39%">Задача</th><th style="width:22%">Статус</th><th>Результат</th></tr></thead>
+        <tbody>
+          <tr><td><b>Выбрать дату старта</b><div class="tiny">нужно до чт, 14:00</div></td><td><span class="badge amber">Ждёт меня</span></td><td><span class="link amber">Открыть →</span></td></tr>
+          <tr><td><b>Подготовить варианты письма</b><div class="tiny">срок сегодня, 18:00</div></td><td><span class="badge blue">У агента</span></td><td><span class="link blue">Открыть →</span></td></tr>
+          <tr><td><b>Подготовить сводку по договору</b><div class="tiny">результат готов</div></td><td><span class="badge green">На приёмке</span></td><td><span class="link">Открыть →</span></td></tr>
+        </tbody>
+      </table>
+      <div class="ghostbox" style="margin-top:10px;font-size:11px">Тот же стык, но в три строки — быстрее сканировать, меньше контекста.</div>
+    </div>
+  </section>
+</main>
+</body></html>

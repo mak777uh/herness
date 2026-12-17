@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=1600, initial-scale=1">
+<title>B — Задача → результат</title><link rel="stylesheet" href="boards-v1.css"></head>
+<body>
+<header class="top">
+  <div class="brand">herness <span>галерея вариантов</span></div>
+  <div class="top-title"><b>B ·</b> Задача → результат</div>
+  <div class="top-hint"><span class="tiny">ПРИМЕР · синтетические данные</span> · Выберите один или несколько: <span class="pickline">B1 · B2 · B3 · B4</span></div>
+</header>
+<main class="main">
+  <section class="cell">
+    <div class="cellhead"><div class="code">B1</div><div><div class="name">Две колонки</div><div class="diff">Слева условие, справа результат — привычное сравнение бок о бок.</div></div></div>
+    <div class="mock">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;height:100%">
+        <div class="card" style="padding:9px 10px">
+          <div class="kicker">Задача</div>
+          <div class="mtitle" style="font-size:16px;margin-top:4px">Подготовить краткую сводку по договору для клиента.</div>
+          <div class="bold" style="font-size:12.5px;margin-top:11px">Критерий приёмки</div>
+          <ul class="tick-list" style="margin-top:5px">
+            <li><span class="check">✓</span><span>Суть, сроки и риски — на одной странице.</span></li>
+            <li><span class="check">✓</span><span>Каждая цифра — со ссылкой на пункт договора.</span></li>
+            <li><span class="check">✓</span><span>Без юридических выводов.</span></li>
+          </ul>
+          <div class="tiny" style="margin-top:7px">Если всё так — можно принимать.</div>
+        </div>
+        <div class="card green" style="padding:9px 10px">
+          <span class="badge green">На приёмке у вас</span>
+          <div class="bold" style="font-size:14px;margin-top:7px">Краткий результат агента</div>
+          <div style="font-size:14px;line-height:1.3;margin-top:4px">Сводка на одну страницу: 4 ключевых условия, 2 риска и ссылки на п. 3.1, 5.2, 7.4.</div>
+          <div class="chip green" style="margin-top:8px">Доказательства: 3 источника · 1 файл →</div>
+          <div class="hr"></div>
+          <div class="btnrow row"><span class="btn primary small">Принять</span><span class="btn small">Нужна правка</span></div>
+          <div class="small" style="margin-top:6px"><b>Дальше:</b> принять → сводка клиенту; правка → агент вернёт новую версию.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cell">
+    <div class="cellhead"><div class="code">B2</div><div><div class="name">Сначала результат</div><div class="diff">Одна страница: результат крупно сверху, условие и критерии — под ним.</div></div></div>
+    <div class="mock">
+      <div class="kicker">Краткий результат агента</div>
+      <div class="mtitle-lg" style="margin-top:5px">Сводка на одну страницу: 4 ключевых условия, 2 риска и ссылки на пункты 3.1, 5.2 и 7.4.</div>
+      <div class="row wrap" style="margin-top:9px"><span class="chip green">3 источника · 1 файл →</span><span class="badge green">На приёмке у вас</span></div>
+      <div class="hr"></div>
+      <div class="row between"><div class="kicker muted">Что было задано и по каким критериям</div><span class="tiny">задача · критерий приёмки</span></div>
+      <div class="small" style="margin-top:5px"><b>Задача:</b> подготовить краткую сводку по договору для клиента.</div>
+      <ul class="tick-list" style="margin-top:6px;grid-template-columns:1fr 1fr 1fr;display:grid;gap:7px">
+        <li><span class="check">✓</span><span>Суть, сроки и риски — на одной странице.</span></li>
+        <li><span class="check">✓</span><span>Каждая цифра — со ссылкой на пункт договора.</span></li>
+        <li><span class="check">✓</span><span>Без юридических выводов.</span></li>
+      </ul>
+      <div class="row between" style="margin-top:10px"><div class="row"><span class="btn primary small">Принять</span><span class="btn small">Нужна правка</span></div><span class="tiny">Дальше: решение владельца</span></div>
+    </div>
+  </section>
+
+  <section class="cell">
+    <div class="cellhead"><div class="code">B3</div><div><div class="name">Сравнение по критериям</div><div class="diff">Строка = критерий; рядом — что именно дал агент и зачёт/вопрос.</div></div></div>
+    <div class="mock">
+      <div class="row between"><div><div class="kicker">Задача</div><div class="bold" style="font-size:14px;margin-top:2px">Краткая сводка по договору для клиента</div></div><span class="badge green">На приёмке</span></div>
+      <table class="ctable" style="margin-top:8px">
+        <thead><tr><th style="width:33%">Критерий приёмки</th><th>Что дал агент</th><th style="width:17%">Проверка</th></tr></thead>
+        <tbody>
+          <tr><td>Суть, сроки, риски — на 1 странице</td><td>1 страница: 4 условия, 2 риска, сроки</td><td><span class="badge green">✓ есть</span></td></tr>
+          <tr><td>Каждая цифра — со ссылкой на пункт</td><td>Ссылки на п. 3.1, 5.2, 7.4</td><td><span class="badge green">✓ есть</span></td></tr>
+          <tr><td>Без юридических выводов</td><td>Только факты и риски; выводы не сделаны</td><td><span class="badge amber">? оценить</span></td></tr>
+        </tbody>
+      </table>
+      <div class="row between" style="margin-top:8px"><span class="chip green">Доказательства: 3 источника · 1 файл →</span><span class="row"><span class="btn primary small">Принять</span><span class="btn small">Нужна правка</span></span></div>
+      <div class="tiny" style="margin-top:6px">Один сомнительный пункт подсвечен — его видно до нажатия.</div>
+    </div>
+  </section>
+
+  <section class="cell">
+    <div class="cellhead"><div class="code">B4</div><div><div class="name">Коротко + доказательства</div><div class="diff">Минимум текста: результат, доказательства и следующий шаг; условие — свёрнуто.</div></div></div>
+    <div class="mock">
+      <div class="small"><b>Сводка по договору</b> · задача: подготовить для клиента краткую сводку.</div>
+      <div class="card green" style="margin-top:8px;padding:11px 12px">
+        <div class="row between"><div class="kicker">Результат агента</div><span class="badge green">На приёмке</span></div>
+        <div style="font-size:16px;line-height:1.3;margin-top:6px">Одна страница: 4 ключевых условия, 2 риска, ссылки на пункты 3.1, 5.2 и 7.4.</div>
+        <div class="row wrap" style="margin-top:8px"><span class="chip green">Доказательства: 3 источника · 1 файл →</span><span class="chip">Условие и критерий ▾</span></div>
+        <div class="hr"></div>
+        <div class="row between"><div class="row"><span class="btn primary small">Принять</span><span class="btn small">Нужна правка</span></div><span class="tiny">Дальше: отправить клиенту</span></div>
+      </div>
+      <div class="ghostbox" style="margin-top:8px;font-size:11px">Критерий приёмки раскрывается по «Условие и критерий ▾»: 3 пункта, не занимают экран по умолчанию.</div>
+    </div>
+  </section>
+</main>
+</body></html>

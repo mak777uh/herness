@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T22:58:55Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T23:09:30Z`.
 
 ## Сводка
-- всего задач: 216
-- open: 0; active: 0; blocked: 56; done: 160
+- всего задач: 217
+- open: 0; active: 0; blocked: 56; done: 161
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -137,6 +137,7 @@
 
 ## Закрытые (последние)
 
+- `T-322` — PASS · 2026-12-17T23:09:30Z — D-125 UI variant boards: 6 sheets of functional chunks × 4 numbered options for owner selection
 - `T-321` — PASS · 2026-12-17T22:58:55Z — D-124 UI v2: owner tasks ↔ agent results ↔ goal movement — simplified screens + simple questions
 - `T-320` — PASS · 2026-12-17T22:40:42Z — D-123 UI reframe: owner↔agent-mediator coordination surface — first concept/prototype for owner feedback
 - `T-319` — PASS · 2026-12-17T22:29:59Z — P0 enforcement remediation after T-313: reconcile active read/list/search cards vs runtime + missing exceed tests
@@ -156,7 +157,6 @@
 - `T-303` — PASS · 2026-12-17T19:27:08Z — AUDIT 3 — architecture/experiments audit + ordering of CELL-TOOLS-R1 ideas (no implementation)
 - `T-302` — PASS · 2026-12-17T19:12:04Z — AUDIT 2 — code/security factual audit of CELL-TOOLS-R1 claims (read-only)
 - `T-301` — PASS · 2026-12-17T18:56:02Z — Owner-directed audit-first pass: trace D-103/D-104 + CELL-TOOLS-R1 into plan; audit capability/network/coding claims
-- `T-300` — PASS · 2026-12-17T18:50:50Z — BUG-027 P2: fix plus-menu clipped below viewport at 1280x720 (VF-299-1), new screenshots/tests
 
 ## Stuck-guard
 

@@ -1,0 +1,16 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {"kind":"file","ref":"lab/tasks/T-322-evidence/A-tasks-statuses.png","sha256":"173047d8ae46bd76d3a96a494ce7c663e7cdada3bc8cdd992e55634602b3e12f"},
+    {"kind":"file","ref":"lab/tasks/T-322-evidence/B-task-result.png","sha256":"d9c4fad0a59b60415985e5d73ae792c62ad1b35b7f11f4db69fe20931b5cd074"},
+    {"kind":"file","ref":"lab/tasks/T-322-evidence/C-acceptance-decision.png","sha256":"9e7cf9e5e762bc8c7734df773bcd8aa6f6582da35f85cc35810ec657fb1b8b25"},
+    {"kind":"file","ref":"lab/tasks/T-322-evidence/D-goal-movement.png","sha256":"bd936fd2dbfe18ea7831ac159c149092d2631b725c8d77b4da02b72325b7ee72"},
+    {"kind":"file","ref":"lab/tasks/T-322-evidence/E-evidence-nextstep.png","sha256":"0344250c5027643e7642d7e2b2dbc34e19d141e9c970d64bcb4f6976b2dbcad9"},
+    {"kind":"file","ref":"lab/tasks/T-322-evidence/F-chat-comments.png","sha256":"afe1eb723ba9e148229a25a718cc5dfd50825ae4e3a01fb744d904d3af002725"},
+    {"kind":"file","ref":"lab/reports/T-322-UI-VARIANT-BOARDS.md","sha256":"f89986fa17b3f7ecb0e692667ebcfff2fdda5b8b0faabab8e4aaaf580a6279d4"},
+    {"kind":"file","ref":"lab/reports/T-322-UI-VARIANT-BOARDS.json","sha256":"85bc07b52172d2acbd3b46fcfe911a4fa881a8f72b7c4ac96e3f07c47f7af1b8"},
+    {"kind":"file","ref":"lab/tasks/T-322-evidence/index.json","sha256":"bddeb6822907731c2f97528fd2e6b2571bdf698d4f45a1f1baebcbc09a41d9d8"},
+    {"kind":"test","ref":"T-322 static boards only: 6 PNG 1600x1320 verified Pillow, JSON parsed, pointer check 0; no implementation/deploy/network/LLM/active","rc":0}
+  ],
+  "limitations": "T-322 PASS for static UI variant boards only (D-125). Six separate PNG boards 1600x1320, 4 labelled variants each (24 total) with short name/caption and one optional question per board: A tasks/statuses (A1 kanban columns, A2 focused inbox, A3 timeline, A4 compact list); B task→result (B1 two columns, B2 result-first one-page, B3 compare by criteria, B4 brief+evidence); C acceptance/decision (C1 two big actions, C2 checklist, C3 segmented decision, C4 feedback field); D goal (D1 milestone cards, D2 vertical roadmap, D3 owner→agent steps, D4 focus next step); E evidence+next step (E1 compact chip, E2 expandable panel, E3 claim→source table, E4 evidence checklist); F chat/comments (F1 tab, F2 comment thread under result, F3 ask bar, F4 side panel). Focus owner tasks↔agent result↔goal; no agent-world/environment/run/technical primary view. All synthetic data marked «ПРИМЕР · синтетические данные» on every board; synthetic scenario consistent. Owner selects by codes (can choose several/none); HTML/CSS sources local static only, no actions/acceptance sent. No implementation, deploy/restart, herness-ui/runtime/state changes, no network/LLM/keys/write/shell/active/new powers/agents/cells; QF hold T-317 NO-GO/BLOCKED 0/4 and T-318 blocked unchanged; owner approval not claimed; next full mock separate after selection. Pointer gate 0."
+}
