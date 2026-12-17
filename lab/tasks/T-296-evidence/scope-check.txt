@@ -1,0 +1,5 @@
+T-296 staged product/code/frozen/bank/active files (must be empty):
+
+T-296 staged intake/runs files (must be empty):
+
+Only T-296 evidence/result + board/worklist/agentstate staged; active restart evidence; no LLM rerun or code changes.

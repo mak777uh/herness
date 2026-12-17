@@ -1,0 +1,20 @@
+{
+ "old_pid": 9624,
+ "new_pid": 5904,
+ "http_history_ok": true,
+ "http_root_ok": true,
+ "listeners_after": [
+  "5904"
+ ],
+ "intake_history_unchanged": true,
+ "warm_unchanged": false,
+ "hook_enabled_summary": true,
+ "log_out_tail": [
+  "тёплая комната: ready (boot 4106 мс, daemon 18520)",
+  "prestart preflight: build_room --check rc=1 — первый ask проверит снова",
+  "orphan recovery: recovered=0, skipped=1",
+  "окно: http://127.0.0.1:8791"
+ ],
+ "log_err_tail": [],
+ "result": "ACTIVE_RESTARTED"
+}

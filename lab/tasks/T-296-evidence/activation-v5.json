@@ -1,0 +1,116 @@
+{
+  "at": "2026-12-17T19:25:42+03:00",
+  "before": {
+    "at": "2026-12-17T19:25:41+03:00",
+    "head": "4ae5c2b5b747fedfc67d67d128a102793689fc39",
+    "room_ui_pid": 9624,
+    "listeners": [
+      "9624"
+    ],
+    "gui_pid": 31092,
+    "guard_worker": [],
+    "guard_detect": [],
+    "intake_files": [
+      "T-20261215T173846-aa9b010f.json"
+    ],
+    "intake_hashes": {
+      "T-20261215T173846-aa9b010f.json": "098fe9eb4b7d24ae73038717d8f4b8814972d48173f326125b74ff0931033067"
+    },
+    "history_sha": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+    "ledger_exists": false,
+    "ledger_sha": "",
+    "stream_last": {
+      "type": "done",
+      "verdict": "PASS",
+      "seconds": 7.4,
+      "t_ms": 7400,
+      "first_feedback_ms": 73
+    },
+    "warm": {
+      "daemon_pid": null,
+      "qemu_pid": null,
+      "port": null,
+      "ready": null
+    }
+  },
+  "old_pid": 9624,
+  "old_command": "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe -u C:\\111\\herness\\bin\\room_ui.py --port 8791 --orphan-recovery",
+  "port": 8791,
+  "env": {
+    "HERNESS_ORPHAN_RECOVERY": "1",
+    "HERNESS_WARM_PRESTART": "1"
+  },
+  "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+    "-u",
+    "C:\\111\\herness\\bin\\room_ui.py",
+    "--port",
+    "8791",
+    "--orphan-recovery"
+  ],
+  "out_path": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\tasks\\T-296-evidence\\active-room-ui-v5.out.txt",
+  "err_path": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\tasks\\T-296-evidence\\active-room-ui-v5.err.txt",
+  "guard_before": [
+    [],
+    []
+  ],
+  "warm_untouched": false,
+  "port_free_after_stop": true,
+  "new_pid": 5904,
+  "http_history_ok": true,
+  "new_process_poll": null,
+  "listeners_after": [
+    "5904"
+  ],
+  "new_command": "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe -u C:\\111\\herness\\bin\\room_ui.py --port 8791 --orphan-recovery",
+  "log_out_tail": [
+    "тёплая комната: ready (boot 4106 мс, daemon 18520)",
+    "prestart preflight: build_room --check rc=1 — первый ask проверит снова",
+    "orphan recovery: recovered=0, skipped=1",
+    "окно: http://127.0.0.1:8791"
+  ],
+  "log_err_tail": [],
+  "http_root_ok": true,
+  "after": {
+    "at": "2026-12-17T19:25:49+03:00",
+    "head": "4ae5c2b5b747fedfc67d67d128a102793689fc39",
+    "room_ui_pid": 5904,
+    "listeners": [
+      "5904"
+    ],
+    "gui_pid": 31092,
+    "guard_worker": [],
+    "guard_detect": [],
+    "intake_files": [
+      "T-20261215T173846-aa9b010f.json"
+    ],
+    "intake_hashes": {
+      "T-20261215T173846-aa9b010f.json": "098fe9eb4b7d24ae73038717d8f4b8814972d48173f326125b74ff0931033067"
+    },
+    "history_sha": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+    "ledger_exists": false,
+    "ledger_sha": "",
+    "stream_last": {
+      "type": "done",
+      "verdict": "PASS",
+      "seconds": 7.4,
+      "t_ms": 7400,
+      "first_feedback_ms": 73
+    },
+    "warm": {
+      "daemon_pid": 18520,
+      "qemu_pid": 8456,
+      "port": 8796,
+      "ready": true
+    }
+  },
+  "guard_after": [
+    [],
+    []
+  ],
+  "intake_history_unchanged": true,
+  "warm_unchanged": false,
+  "gui_alive": "\nherness-ui.exe               31092 Console                    1    140 712 K\n",
+  "hook_enabled_summary": true,
+  "result": "ACTIVE_RESTARTED"
+}

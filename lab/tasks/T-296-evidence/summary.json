@@ -1,0 +1,91 @@
+{
+  "task": "T-296 activate T-295 calls-metric host fix on active room_ui 8791 under guard; preserve T-284/T-291 orphan hook; verify PID/HTTP/root/lead/hook/intake/rollback",
+  "verdict": "PASS (guarded active activation; no new LLM/ask; hook preserved; intake/history unchanged)",
+  "head": "4ae5c2b5b747fedfc67d67d128a102793689fc39",
+  "ci": {
+    "head": "4ae5c2b5b747fedfc67d67d128a102793689fc39",
+    "run": 50099709258,
+    "conclusion": "success",
+    "prior_T295_commit": "4ae5c2b5"
+  },
+  "activation": {
+    "result": "ACTIVE_RESTARTED",
+    "old_pid": 9624,
+    "new_pid": 5904,
+    "http_history_ok": true,
+    "http_root_ok": true,
+    "listeners_after": [
+      "5904"
+    ],
+    "intake_history_unchanged": true,
+    "hook_enabled_summary": true,
+    "log_out_tail": [
+      "тёплая комната: ready (boot 4106 мс, daemon 18520)",
+      "prestart preflight: build_room --check rc=1 — первый ask проверит снова",
+      "orphan recovery: recovered=0, skipped=1",
+      "окно: http://127.0.0.1:8791"
+    ],
+    "log_err_tail": [],
+    "guard_before": [
+      [],
+      []
+    ],
+    "guard_after": [
+      [],
+      []
+    ]
+  },
+  "before": {
+    "head": "4ae5c2b5b747fedfc67d67d128a102793689fc39",
+    "intake_files": [
+      "T-20261215T173846-aa9b010f.json"
+    ],
+    "intake_hashes": {
+      "T-20261215T173846-aa9b010f.json": "098fe9eb4b7d24ae73038717d8f4b8814972d48173f326125b74ff0931033067"
+    },
+    "history_sha": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+    "warm": {
+      "daemon_pid": null,
+      "qemu_pid": null,
+      "port": null,
+      "ready": null
+    }
+  },
+  "after": {
+    "head": "4ae5c2b5b747fedfc67d67d128a102793689fc39",
+    "intake_files": [
+      "T-20261215T173846-aa9b010f.json"
+    ],
+    "intake_hashes": {
+      "T-20261215T173846-aa9b010f.json": "098fe9eb4b7d24ae73038717d8f4b8814972d48173f326125b74ff0931033067"
+    },
+    "history_sha": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+    "warm": {
+      "daemon_pid": 18520,
+      "qemu_pid": 8456,
+      "port": 8796,
+      "ready": true
+    }
+  },
+  "checks": {
+    "http_history": 200,
+    "http_root": 200,
+    "root_fast_after_lead_deep": 0,
+    "lead_cycle_ok": true,
+    "lead_failures": [],
+    "active_guard_after": [
+      [],
+      []
+    ],
+    "gui_31092_alive": true,
+    "hook_summary": "orphan recovery: recovered=0, skipped=1",
+    "no_new_llm_ask": true
+  },
+  "warm_note": "warm daemon was idle-stopped by its own daemon at 19:01:13 before T-296; new room_ui HERNESS_WARM_PRESTART=1 started fresh warm 18520/qemu 8456 ready port8796; T-296 did not stop warm",
+  "preflight_warning": "prestart preflight: build_room --check rc=1 — первый ask проверит снова (nonfatal; no ask performed)",
+  "rollback": "Stop PID 5904; git checkout e5c55d32 -- bin/room_ui.py bin/telemetry.py; restart same room_ui command/env with --orphan-recovery + HERNESS_ORPHAN_RECOVERY=1 + HERNESS_WARM_PRESTART=1; do not delete active intake. Full block in REPORT.md; not executed.",
+  "bug_note": "T-296 production activation note appended under BUG-026 in lab ISSUES.md; raw T-288/T-292 rows remain frozen",
+  "scope": "evidence + lab ISSUES only; no product/runtime/active-intake changes; no LLM rerun; no sealed/accept/gates/loopmod changes",
+  "seal": "0 problems (after final check)",
+  "pointers": "0 problems (after final check)"
+}

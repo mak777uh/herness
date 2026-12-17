@@ -1,0 +1,91 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-296 guarded activation: active_guard [] [] before/after; old PID 9624 -> new PID 5904 on 8791; command preserved --orphan-recovery; env HERNESS_ORPHAN_RECOVERY=1 + HERNESS_WARM_PRESTART=1; HTTP /history and / 200; listener 8791=5904; startup hook orphan recovery: recovered=0, skipped=1; active pending intake/history hashes unchanged; GUI 31092 alive; new warm 18520/qemu8456 ready (old warm idle-stopped before task); no new LLM/ask.",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "T-296 health/close: lead_cycle ok=true failures=[] warnings=[] deep healed stamp; root fast rc0 bridge/room ok; BUG-026 production note added; rollback recorded; prestart preflight rc1 warning documented; T-295 host calls fix live for future asks; deployed code 4ae5c2b5 gates 50099709258 success.",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-296-evidence/REPORT.md",
+      "sha256": "f5dc35dfe3166bfeec7c45c8c465566541071c90bd8a305cdcbbb1a10fb4d0b0"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-296-evidence/summary.json",
+      "sha256": "8cb4972b1a4e4038402e9cf9c9eed365e4d1bd9a0f15ecba0c7617477e9133f6"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-296-evidence/activation-v5.json",
+      "sha256": "d74362977b92b71ed772762f81a045587fa3bc7293bbd9a64032045391259417"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-296-evidence/activation-v5-run.txt",
+      "sha256": "8c211648b4c0045c975de0e898e8b1eafc737ccbea7afbb5a209195123679a47"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-296-evidence/active-room-ui-v5.out.txt",
+      "sha256": "d2e75405c3de1746a6a399992d1b0b7f36b3342f9fc2098fd4571ef07dbaa698"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-296-evidence/active-room-ui-v5.err.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-296-evidence/root-fast-after.txt",
+      "sha256": "279a35ece586b8c15d388941d394ab93f9a8cb198cdf1d25b17ac22fb3e0eaa8"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-296-evidence/root-fast-after2.txt",
+      "sha256": "85d1267f59f5fd2bc0bdf57bcbd9587a6fc714973cb7b500736b34d238eb8ce2"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-296-evidence/lead-cycle.json",
+      "sha256": "d16d9a70a4fbde22316c9099f4d3549f944d2ea1f65463ffd488478f7bcc3806"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-296-evidence/lead-cycle-run.txt",
+      "sha256": "d16d9a70a4fbde22316c9099f4d3549f944d2ea1f65463ffd488478f7bcc3806"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-296-evidence/active-processes-after.txt",
+      "sha256": "c8c8902f115a147c2f390423e9d5b6db04d51dc0e0d9dd7fd5b22eaa4a1a0302"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-296-evidence/ISSUES-after.txt",
+      "sha256": "db02b8265a58ee0bddb51c3ea06e9958c7f4c473f5d9a5698da425a57fc361b4"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-296-evidence/update_issues.py",
+      "sha256": "3b3d10a62d071d077b07535f978ea72bac8907c3159bb858c28954f9ef42ae44"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-296-evidence/activate_t296.py",
+      "sha256": "1c94f9bfd957f42a37756c560235e6989cf1d1910aff47eb008c63831b529eb7"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-296-evidence/code.diff",
+      "sha256": "f7da410b6a52b39ae7b6ef109924aa49d249e2df3e82911a84e0ab5f032e3915"
+    }
+  ],
+  "limitations": "T-296 PASS (guarded active activation; no new LLM/ask; no prompt/bank/answer/intake deletion). T-295 commit 4ae5c2b5 gates 50099709258 SUCCESS. Active guard free before/after; lock free; old active room_ui PID 9624 stopped, new PID 5904 on 8791 with --orphan-recovery, HERNESS_ORPHAN_RECOVERY=1, HERNESS_WARM_PRESTART=1; HTTP /history 200 and / 200; listener 8791=5904. Startup log: warm ready boot4106 daemon18520; prestart preflight build_room --check rc=1 warning; orphan recovery recovered=0 skipped=1; window8791; stderr empty. Active pending intake hash 098fe9eb… and history hash e5c10f37… unchanged; legacy pending skipped not deleted/replayed; no ledger; GUI31092 alive. Warm daemon 26260/9900 had been idle-stopped by its own daemon at 19:01:13 before T-296; new room_ui started fresh warm 18520/qemu8456 ready, T-296 did not stop warm. lead_cycle ok=true failures=[] warnings=[] after deep stamp heal; direct root fast rc0 bridge/room ok. BUG-026 production activation note added in lab ISSUES; rollback recorded in REPORT.md (not executed): stop 5904, checkout e5c55d32 bin/room_ui.py bin/telemetry.py, restart same command/env, do not delete intake. Preflight rc1 warning documented; no new ask was issued so live metric output not exercised; T-295 host calls fix live for future /ask (U09 derived 21/U06 12); raw T-288/T-292 rows remain frozen. No product code beyond T-295; T-296 evidence only; no sealed/accept/gates/loopmod changes. CI pending at finalize for T-296 evidence commit; deployed code 4ae5c2b5 green."
+}

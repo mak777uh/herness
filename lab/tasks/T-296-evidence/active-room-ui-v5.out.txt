@@ -1,0 +1,4 @@
+тёплая комната: ready (boot 4106 мс, daemon 18520)
+prestart preflight: build_room --check rc=1 — первый ask проверит снова
+orphan recovery: recovered=0, skipped=1
+окно: http://127.0.0.1:8791
