@@ -1,0 +1,70 @@
+{
+  "stamp": "20261217-102958",
+  "root": "C:\\111\\herness-lab\\temp-e2e-20261217-102958",
+  "port": 8792,
+  "warm_port": 8797,
+  "tasks": [
+    "привеь"
+  ],
+  "rows": [
+    {
+      "index": 1,
+      "question_id": "t277-one",
+      "task": "привеь",
+      "answer": "",
+      "user_message": "Не получилось выполнить задачу — попробуй переформулировать или уточни детали.",
+      "verdict": "FAIL",
+      "seconds": 6.6,
+      "http_seconds": 6.64,
+      "first_feedback_ms": 72,
+      "telemetry": {
+        "run": "T-20261217T072324-5267a86a",
+        "cell": "herness",
+        "wall_ms": 7841,
+        "total_ms": 7841,
+        "enqueue_to_worker_ms": null,
+        "warm_boot_ms": 4648,
+        "warm_ask_ms": 3083,
+        "provider_ms": 2520,
+        "room_ms": 563,
+        "first_feedback_ms": 73,
+        "output_tokens": 109,
+        "reasoning_tokens": 58,
+        "calls": 1,
+        "status": "PASS",
+        "verdict": "PASS",
+        "model": "deepseek-v4.1-flash",
+        "reasoning_effort": "high",
+        "trace_id": "8ae44450f5ec478188de513559037b20",
+        "finished_at": "2026-12-17T07:23:32+03:00"
+      },
+      "kind": "error",
+      "calls": 0,
+      "reason": "",
+      "evidence": {},
+      "diagnostic": null,
+      "delivery_failed": false,
+      "usage": null,
+      "cached_tokens": null,
+      "cache_percent": null,
+      "tokens_per_second": null,
+      "context_used_tokens": null
+    }
+  ],
+  "rubric_summary": {
+    "rubric": "MISSING-FILE-HONEST-BLOCKED-R1",
+    "question_ids": [],
+    "applicable": 0,
+    "accepted": 0,
+    "rejected": 0,
+    "note": "separate per-question rubric; global verdict/kind and accept gates unchanged"
+  },
+  "strict_summary": {
+    "rule": "lab/e2e_strict.strict_only_number",
+    "checked": 0,
+    "passed": 0,
+    "failed": 0,
+    "errors": 0,
+    "note": "separate strict numeric answer/evidence verdict; runtime verdict/kind/answer unchanged; answer field raw, evidence metadata separate"
+  }
+}

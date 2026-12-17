@@ -1,0 +1,11 @@
+prestart preflight: образ проверен, штамп обновлён
+prestart preflight не выполнен (OSError): первый ask проверит снова
+[ok] missing stamp → not fresh
+[ok] stamp newer than inputs → fresh
+[ok] newer docs input → not fresh (recheck required)
+[ok] newer acc.img → not fresh (QEMU touch cannot skip drift)
+[ok] fresh stamp → prestart helper does not spawn build_room
+[ok] missing stamp → helper runs existing build_room --check in prestart
+[ok] helper gives runtime shim env to build_room (root WSL loop-mount capable)
+[ok] helper failure is swallowed; accept-run remains the enforcement
+T-175 speed: 8/8 ok

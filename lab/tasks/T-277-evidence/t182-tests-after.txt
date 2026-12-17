@@ -1,0 +1,9 @@
+[ok] POSIX root (drive='') imports and maps to its own posix path (Linux CI safe)
+[ok] Windows drive root maps to /mnt/<drive>/...
+[ok] missing stamp → not fresh
+[ok] stamp newer than acc.img/README/room.json/docs → fresh
+[ok] newer docs file → not fresh (recheck)
+[ok] newer acc.img → not fresh (QEMU touch cannot skip drift)
+[ok] new file under docs → not fresh
+[ok] missing input is skipped like prior Get-ChildItem loop (still fresh)
+T-182 stamp: 8/8 ok

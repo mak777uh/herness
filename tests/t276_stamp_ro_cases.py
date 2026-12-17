@@ -54,10 +54,14 @@ def main() -> int:
 
             def fake_wsl(script: str):
                 scripts.append(script)
+                # T-277: a warm QEMU leaves the ext4 journal dirty; plain `ro`
+                # cannot mount read-only (no journal replay without writes).
+                if "mount -o loop,ro" in script and "noload" not in script:
+                    return 1, "mount: /tmp/room: cannot mount /dev/loop0 read-only.\n"
                 # Emulate the old read-write mount side effect: if a future edit
-                # drops `,ro`, check mutates acc.img mtime and this fixture goes
-                # RED on both the unchanged-mtime and repeated-fast tests.
-                if "mount -o loop,ro " not in script:
+                # drops the read-only options, check mutates acc.img mtime and this
+                # fixture goes RED on both unchanged-mtime and repeated-fast tests.
+                if "mount -o loop,ro,noload " not in script:
                     now_ns = time.time_ns()
                     os.utime(image, ns=(now_ns, now_ns))
                 files = ["README.md", "docs/a.md"]
@@ -86,10 +90,10 @@ def main() -> int:
                     check(f"repeated check {i + 1}: stamp_fresh true without manual touch",
                           build_room.stamp_fresh() is True)
                 check("all check WSL scripts mounted the image read-only",
-                      scripts and all("mount -o loop,ro " in s for s in scripts)
+                      scripts and all("mount -o loop,ro,noload " in s for s in scripts)
                       and all("mount -o loop /" not in s for s in scripts))
-                check("read-only mount is used only by check, not a freshness relaxation",
-                      "mount -o loop,ro " in scripts[0])
+                check("check uses ro,noload (read-only; no journal replay/write), not freshness relaxation",
+                      "mount -o loop,ro,noload " in scripts[0])
 
                 # Freshness is not weakened: a real newer input still invalidates
                 # the stamp; the next successful check heals without manual touch.

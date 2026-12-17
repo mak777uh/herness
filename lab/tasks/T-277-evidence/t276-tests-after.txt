@@ -1,0 +1,36 @@
+файлов в образе: 2, хешей снято: 2
+  README.md                файлов    1  нет в образе   0  разошлись по содержимому   0
+  docs                     файлов    1  нет в образе   0  разошлись по содержимому   0
+образ совпадает с манифестом по составу и содержимому
+файлов в образе: 2, хешей снято: 2
+  README.md                файлов    1  нет в образе   0  разошлись по содержимому   0
+  docs                     файлов    1  нет в образе   0  разошлись по содержимому   0
+образ совпадает с манифестом по составу и содержимому
+файлов в образе: 2, хешей снято: 2
+  README.md                файлов    1  нет в образе   0  разошлись по содержимому   0
+  docs                     файлов    1  нет в образе   0  разошлись по содержимому   0
+образ совпадает с манифестом по составу и содержимому
+файлов в образе: 2, хешей снято: 2
+  README.md                файлов    1  нет в образе   0  разошлись по содержимому   0
+  docs                     файлов    1  нет в образе   0  разошлись по содержимому   0
+образ совпадает с манифестом по составу и содержимому
+[ok] fixture starts with no stamp
+[ok] repeated check 1: rc0
+[ok] repeated check 1: check never touches acc.img mtime
+[ok] repeated check 1: stamp strictly newer than acc.img
+[ok] repeated check 1: stamp_fresh true without manual touch
+[ok] repeated check 2: rc0
+[ok] repeated check 2: check never touches acc.img mtime
+[ok] repeated check 2: stamp strictly newer than acc.img
+[ok] repeated check 2: stamp_fresh true without manual touch
+[ok] repeated check 3: rc0
+[ok] repeated check 3: check never touches acc.img mtime
+[ok] repeated check 3: stamp strictly newer than acc.img
+[ok] repeated check 3: stamp_fresh true without manual touch
+[ok] all check WSL scripts mounted the image read-only
+[ok] check uses ro,noload (read-only; no journal replay/write), not freshness relaxation
+[ok] newer README invalidates freshness
+[ok] next real check restores fresh stamp without manual touch
+[ok] newer acc.img still not fresh (strict > preserved)
+
+T-276 stamp RO: 18/18 ok; провалов: 0

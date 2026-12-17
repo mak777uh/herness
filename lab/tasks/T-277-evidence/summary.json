@@ -1,0 +1,42 @@
+{
+  "task": "T-277 BUG-023 P0: E2E after T-274/T-276 all FAIL/error calls0 — isolate & fix",
+  "verdict": "PASS",
+  "start_head": "884865eb",
+  "head": "884865ebd963c9976a55ecc035e8f34acecc8bdf",
+  "root_cause": "T-276 plain `mount -o loop,ro` in build_room.check fails on warm QEMU dirty ext4 journal: mount: /tmp/room: cannot mount /dev/loop0 read-only. accept-run preflight fails both attempts, removes stamp, writes stream run_start/phase/thinking/done FAIL + generic user message, exits 3 before LLM call; no journal/finalization/telemetry (calls=0). T-274 not implicated.",
+  "fix": "bin/build_room.py check(): mount -o loop,ro -> mount -o loop,ro,noload (+comment). Read-only preserved; no journal replay/write/mtime; build staging still rw. tests/t276_stamp_ro_cases.py fake WSL now models dirty-journal plain-ro failure and requires ro,noload; test_contracts label updated.",
+  "repro": {
+    "before_one_ask": "repro1/20261217-102958: FAIL kind=error calls=0 answer empty generic; stream done FAIL 4.9s; warm ready; no journal/finalization/telemetry",
+    "after_one_ask": "repro2/20261217-103346: PASS kind=ok calls=1 answer «Привет! Чем помочь?» 5.3s; telemetry run matches",
+    "after_3ask": "e2e-after-103519/result.json: 3/3 PASS kind=ok calls=1; 6.0/5.7/7.0s; count answer 44; strict 1/1 passed",
+    "dirty_image_checks": {
+      "plain_ro_884865eb": "rc1 cannot mount /dev/loop0 read-only",
+      "old_rw_38ebe3f4": "rc0 but acc.img mtime changed",
+      "ro_noload_fixed": "rc0, acc.img mtime unchanged"
+    }
+  },
+  "coverage": {
+    "file": "C:\\111\\herness-lab\\results\\E2E-PERIODIC\\coverage.json",
+    "M1": "PARTIAL (3/3 PASS calls1; 6.0/5.7s >4s; provider/rounds dominate)",
+    "M2": "PASS (count 44, strict 1/1 passed, calls1)"
+  },
+  "bug": "BUG-023 live ISSUES.md marked FIXED/CLOSED (T-277) with root cause/fix/verification; raw backup kept outside repo",
+  "tests": {
+    "t276_stamp_ro_cases": "18/18",
+    "t182_stamp_cases": "8/8",
+    "t175_speed_cases": "8/8",
+    "t274_finalization_ui_cases": "15/15",
+    "test_contracts": "86/86",
+    "py_compile": "rc0"
+  },
+  "calls_in_t277": {
+    "failing_pre_fix": "0 LLM calls (preflight fail)",
+    "after_one_ask": "1 real-provider ask PASS calls1",
+    "after_3_ask": "3 real-provider tasks PASS calls1 each (total 4 real calls, no retries/mass)"
+  },
+  "scope": "changed bin/build_room.py, tests/t276_stamp_ro_cases.py, tests/test_contracts.py, evidence/bookkeeping only; no active root/GUI/intake/keys/owner-gated/sealed/gates changes; T-274 untouched; no new agents",
+  "seal": "0 problems (after final check)",
+  "pointers": "0 problems (after final check)",
+  "ci": "pending at finalize; prior T-276 884865eb gates success",
+  "report_sha256": "5106ecac98e236b5982596a1329300a2661cf67c399ef7dd25965ac7a1fde652"
+}

@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T07:10:53Z",
+  "updated_at": "2026-12-17T07:41:03Z",
   "tasks": [
     {
       "id": "T-101",
@@ -11394,6 +11394,134 @@
       "trace_id": null,
       "blocked_by": [
         "T-274"
+      ]
+    },
+    {
+      "id": "T-277",
+      "title": "BUG-023 P0: E2E regression after T-274/T-276 — all tasks FAIL/error calls0; isolate & fix",
+      "kind": "fix",
+      "goal": "Fresh temp E2E 20261217-101550 and 101858 after T-274 (room_ui finalization UI) / T-276 (build_room check ro): all 3 FAIL kind=error calls0 empty answer/generic user message; stream run_start/phase/thinking/done FAIL; warm daemon ready, boot succeeded; previous rough 093834 before changes passed. Isolate cause (bisect T-274 vs T-276 vs root image/state), reproduce with minimal one-ask temp and inspect accept-run/warm/finalization logs WITHOUT active; fix minimal; if T-274 needs room-ui changes coordinate (lead can message room-ui). Restore E2E 3/3 runtime; coverage M1/M2 restore honestly; BUG-023 closed; no active/sealed/gates weakening; evidence/CI.",
+      "acceptance": "Root cause with evidence; clean temp one-ask and periodic E2E pass; regression tests; active untouched; coverage/BUG updated.",
+      "status": "done",
+      "owner": "herness-dev",
+      "impact": 5,
+      "cost": "M",
+      "tie": 60,
+      "created_at": "2026-12-17T07:23:42Z",
+      "claimed_at": "2026-12-17T07:23:44Z",
+      "finished_at": "2026-12-17T07:41:03Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "T-277 RED before fix: fresh one-ask temp E2E 20261217-102958 FAIL kind=error calls0 empty answer generic; stream done FAIL; no journal/finalization/new telemetry; warm ready. Dirty temp image plain-ro check rc1 cannot mount read-only; old rw rc0 but mtime mutated; ro,noload rc0 mtime unchanged. T-274 not implicated (not reached; its tests 15/15).",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "T-277 GREEN after fix: one-ask temp E2E 20261217-103346 PASS kind=ok calls1 5.3s; standard 3-task E2E 20261217-103519 3/3 PASS kind=ok calls1 6.0/5.7/7.0s, count 44 strict passed 1/1; BUG-023 closed; coverage M1 PARTIAL/M2 PASS restored honestly",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "T-277 tests: t276_stamp_ro_cases 18/18 (dirty-journal ro failure, ro,noload, repeated checks, strict freshness); t182 8/8; t175 8/8; t274 15/15; test_contracts 86/86; py_compile rc0",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-277-evidence/REPORT.md",
+          "sha256": "5106ecac98e236b5982596a1329300a2661cf67c399ef7dd25965ac7a1fde652"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-277-evidence/summary.json",
+          "sha256": "138ea7d229eb23666198e0465c059cdb747a20308941b9b8a6bce8850f4b1b17"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-277-evidence/code.diff",
+          "sha256": "0ca1539f8750451adc68964dd7fb8e67ce61eb6bd2d0ae8e9e3998357f7a0427"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-277-evidence/check-dirty-ro-plain.txt",
+          "sha256": "a98745b7f585148c10c35ebea69e6bfc78e1c97259ca6e2c3023921dda4f097e"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-277-evidence/check-dirty-ro-noload.txt",
+          "sha256": "f88ffb438d97b8b271b6c7afe72862f23aa52f6f5d536fbdc632d42418f937e8"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-277-evidence/check-dirty-rw-old.txt",
+          "sha256": "f88ffb438d97b8b271b6c7afe72862f23aa52f6f5d536fbdc632d42418f937e8"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-277-evidence/t276-tests-after.txt",
+          "sha256": "3ff3c9edabad11b153efa84f2de07a7a9d3139e917e2a0577d84afbfe5c0cb79"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-277-evidence/t274-tests-after.txt",
+          "sha256": "0ac5fa5a1fea456b77ccf954b679e5e3ecc9848abd72c4a73e19b3080cc17a0d"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-277-evidence/test-contracts.txt",
+          "sha256": "50f2dbe9e3ff50b42dad2b99f2e93dca2afb5db4615918401a9887d715dfdf3c"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-277-evidence/repro1/20261217-102958/result.json",
+          "sha256": "7a29424659d945cf324548e92f61e2e51d1ee5fd36aef1cb10e5b619a92469a5"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-277-evidence/repro2/20261217-103346/result.json",
+          "sha256": "f81548cb7e0a4cd6d0fd5dd977d7b54b86c402e2aa3a007f43800ef0753e6878"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-277-evidence/e2e-after-103519/result.json",
+          "sha256": "f02d60f290ddb829c3855f22e12f329d5d76ebccac07a3914036786f6c49ed95"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-277-evidence/coverage-before.json",
+          "sha256": "bc26df3a405e97e845f21ff560757dac840ffc7299407e53e6a6548c5741dabd"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-277-evidence/coverage-after.json",
+          "sha256": "e9313d6f835c29fcae11101cea0b9fd783e384fff9032d0b1c808fc513df8417"
+        },
+        {
+          "kind": "file",
+          "ref": "bin/build_room.py",
+          "sha256": "ef8748b0f8984586bc046b8ae75f8d1b31811e44510a18a22d9e38c1eccb2b5c"
+        },
+        {
+          "kind": "file",
+          "ref": "tests/t276_stamp_ro_cases.py",
+          "sha256": "cab1fb90c6cb310abde43712f304e0c422639b0c09d16eb60dd6c3d676ba34c4"
+        },
+        {
+          "kind": "file",
+          "ref": "tests/test_contracts.py",
+          "sha256": "878fa0f06ba406bb1d70a198ab6b53cdbfa24b95709c5f7373f6a88a42ca525b"
+        }
+      ],
+      "limitations": "T-277 PASS: BUG-023 root cause is T-276's plain read-only mount failing on the dirty ext4 journal left by warm QEMU (mount: /tmp/room: cannot mount /dev/loop0 read-only), not T-274. accept-run early preflight fails before any LLM call and writes stream run_start/phase/done FAIL + generic message; no journal/finalization/new telemetry. Deterministic temp repro: preserved dirty image plain-ro rc1, old rw rc0 (mtime mutated), ro,noload rc0 (mtime unchanged). Minimal fix bin/build_room.py: mount -o loop,ro,noload (+comment); T-276 readonly/no-mtime/strict freshness retained; build staging rw unchanged; tests/t276_stamp_ro_cases.py updated to model dirty-journal failure. After: one-ask temp E2E 20261217-103346 PASS kind=ok calls1 5.3s; standard 3-task E2E 20261217-103519 3/3 PASS kind=ok calls1 6.0/5.7/7.0s, count 44 strict 1/1; M1 PARTIAL (still >4s, provider/rounds dominate), M2 PASS honestly restored; BUG-023 live ISSUES fixed/closed. Tests t276 18/18, t182 8/8, t175 8/8, t274 15/15, contracts 86/86, py_compile rc0. Temp calls: failing repro 0 + after one-ask 1 + 3-task 3 = 4 real asks, no retries/mass. No active/GUI/intake/owner-gated/sealed/gates changes; T-274 untouched; no new agents. CI pending at finalize; prior T-276 884865eb gates success.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-274",
+        "T-276"
       ]
     }
   ]

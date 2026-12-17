@@ -1239,7 +1239,7 @@ def _():
     assert proc.returncode == 0, (proc.stdout or "") + (proc.stderr or "")
 
 
-@case("T-276: build_room check mounts readonly, leaves strictly newer stamp on repeated checks", False)
+@case("T-276/T-277: build_room check mounts ro,noload (dirty warm journal), leaves strictly newer stamp on repeated checks", False)
 def _():
     import subprocess
 

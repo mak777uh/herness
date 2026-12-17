@@ -105,13 +105,15 @@ def check(manifest: dict) -> int:
     давал ложное «в образе меньше файлов».
     """
     image = manifest["image"]
-    # T-276: verification must be strictly read-only. A read-write loop mount
-    # lets ext4 update the image/superblock mtime during check; that invalidates
-    # the host readiness fingerprint (and can make the freshly written stamp
-    # tie/older than acc.img on coarse timestamps). Mount readonly so check
-    # never touches the image it is only supposed to verify.
+    # T-276/T-277: verification must be strictly read-only. A read-write loop
+    # mount lets ext4 update the image/superblock mtime during check; that
+    # invalidates the host readiness fingerprint (and can make the freshly
+    # written stamp tie/older than acc.img on coarse timestamps). A warm QEMU
+    # leaves the ext4 journal dirty, so a plain `ro` mount fails ("cannot mount
+    # /dev/loop0 read-only"); `noload` keeps verification read-only without
+    # replaying/writing the journal or touching the image.
     script = (
-        f"cd {WSL_ROOT} && mkdir -p /tmp/room && mount -o loop,ro {image} /tmp/room && "
+        f"cd {WSL_ROOT} && mkdir -p /tmp/room && mount -o loop,ro,noload {image} /tmp/room && "
         "cd /tmp/room && find . -type f | sed 's|^\\./||' | sort && "
         "echo '---файлы-конец---' && "
         "find . -type f -print0 | sort -z | xargs -0 -r sha256sum && "

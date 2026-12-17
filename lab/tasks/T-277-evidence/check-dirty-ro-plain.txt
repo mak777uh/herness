@@ -1,0 +1,2 @@
+образ не смонтировался или хеши не снялись: mount: /tmp/room: cannot mount /dev/loop0 read-only.
+       dmesg(1) may have more information after failed mount system call.

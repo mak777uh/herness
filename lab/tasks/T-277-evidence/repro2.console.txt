@@ -1,0 +1,82 @@
+{
+  "stamp": "20261217-103346",
+  "root": "C:\\111\\herness-lab\\temp-e2e-20261217-103346",
+  "port": 8792,
+  "warm_port": 8797,
+  "tasks": [
+    "привеь"
+  ],
+  "rows": [
+    {
+      "index": 1,
+      "question_id": "t277-one",
+      "task": "привеь",
+      "answer": "Привет! Чем помочь?",
+      "user_message": "Привет! Чем помочь?",
+      "verdict": "PASS",
+      "seconds": 5.3,
+      "http_seconds": 5.41,
+      "first_feedback_ms": 67,
+      "telemetry": {
+        "run": "T-20261217T103445-4e95987e",
+        "cell": "herness",
+        "wall_ms": 3569,
+        "total_ms": 4629,
+        "enqueue_to_worker_ms": 1060,
+        "warm_boot_ms": 6197,
+        "warm_ask_ms": 2061,
+        "provider_ms": 1536,
+        "room_ms": 525,
+        "first_feedback_ms": 67,
+        "output_tokens": 9,
+        "reasoning_tokens": null,
+        "calls": 1,
+        "status": "PASS",
+        "verdict": "PASS",
+        "model": "deepseek-v4.1-flash",
+        "reasoning_effort": null,
+        "trace_id": "2c9ba9ec69db4b1b8c3569fb3504e149",
+        "finished_at": "2026-12-17T10:34:49+03:00"
+      },
+      "kind": "ok",
+      "calls": 1,
+      "reason": "",
+      "evidence": {},
+      "diagnostic": null,
+      "delivery_failed": false,
+      "usage": {
+        "input_tokens": 669,
+        "output_tokens": 9,
+        "total_tokens": 1446,
+        "cache_read_tokens": 768,
+        "cache_write_tokens": null,
+        "reasoning_tokens": null,
+        "estimated": false,
+        "billed_input": 1437,
+        "total": 1446,
+        "cache_hit_rate": 0.534447
+      },
+      "cached_tokens": 768,
+      "cache_percent": 53.4,
+      "tokens_per_second": 5.9,
+      "context_used_tokens": 1437
+    }
+  ],
+  "rubric_summary": {
+    "rubric": "MISSING-FILE-HONEST-BLOCKED-R1",
+    "question_ids": [],
+    "applicable": 0,
+    "accepted": 0,
+    "rejected": 0,
+    "note": "separate per-question rubric; global verdict/kind and accept gates unchanged"
+  },
+  "strict_summary": {
+    "rule": "lab/e2e_strict.strict_only_number",
+    "checked": 0,
+    "passed": 0,
+    "failed": 0,
+    "errors": 0,
+    "note": "separate strict numeric answer/evidence verdict; runtime verdict/kind/answer unchanged; answer field raw, evidence metadata separate"
+  }
+}
+KEEP_TEMP=C:\111\herness-lab\temp-e2e-20261217-103346

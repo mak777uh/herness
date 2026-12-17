@@ -1,0 +1,3 @@
+T-277 staged prohibited files (must be empty):
+
+Only bin/build_room.py, tests/t276_stamp_ro_cases.py, tests/test_contracts.py and task evidence/bookkeeping staged; T-274 files untouched; concurrent intake working-tree files not touched.

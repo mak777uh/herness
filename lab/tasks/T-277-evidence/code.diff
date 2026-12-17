@@ -1,0 +1,75 @@
+diff --git a/bin/build_room.py b/bin/build_room.py
+index bc260f11..4dc5cd58 100644
+--- a/bin/build_room.py
++++ b/bin/build_room.py
+@@ -105,13 +105,15 @@ def check(manifest: dict) -> int:
+     давал ложное «в образе меньше файлов».
+     """
+     image = manifest["image"]
+-    # T-276: verification must be strictly read-only. A read-write loop mount
+-    # lets ext4 update the image/superblock mtime during check; that invalidates
+-    # the host readiness fingerprint (and can make the freshly written stamp
+-    # tie/older than acc.img on coarse timestamps). Mount readonly so check
+-    # never touches the image it is only supposed to verify.
++    # T-276/T-277: verification must be strictly read-only. A read-write loop
++    # mount lets ext4 update the image/superblock mtime during check; that
++    # invalidates the host readiness fingerprint (and can make the freshly
++    # written stamp tie/older than acc.img on coarse timestamps). A warm QEMU
++    # leaves the ext4 journal dirty, so a plain `ro` mount fails ("cannot mount
++    # /dev/loop0 read-only"); `noload` keeps verification read-only without
++    # replaying/writing the journal or touching the image.
+     script = (
+-        f"cd {WSL_ROOT} && mkdir -p /tmp/room && mount -o loop,ro {image} /tmp/room && "
++        f"cd {WSL_ROOT} && mkdir -p /tmp/room && mount -o loop,ro,noload {image} /tmp/room && "
+         "cd /tmp/room && find . -type f | sed 's|^\\./||' | sort && "
+         "echo '---файлы-конец---' && "
+         "find . -type f -print0 | sort -z | xargs -0 -r sha256sum && "
+diff --git a/tests/t276_stamp_ro_cases.py b/tests/t276_stamp_ro_cases.py
+index fb2a042f..f799bc0b 100644
+--- a/tests/t276_stamp_ro_cases.py
++++ b/tests/t276_stamp_ro_cases.py
+@@ -54,10 +54,14 @@ def main() -> int:
+ 
+             def fake_wsl(script: str):
+                 scripts.append(script)
++                # T-277: a warm QEMU leaves the ext4 journal dirty; plain `ro`
++                # cannot mount read-only (no journal replay without writes).
++                if "mount -o loop,ro" in script and "noload" not in script:
++                    return 1, "mount: /tmp/room: cannot mount /dev/loop0 read-only.\n"
+                 # Emulate the old read-write mount side effect: if a future edit
+-                # drops `,ro`, check mutates acc.img mtime and this fixture goes
+-                # RED on both the unchanged-mtime and repeated-fast tests.
+-                if "mount -o loop,ro " not in script:
++                # drops the read-only options, check mutates acc.img mtime and this
++                # fixture goes RED on both unchanged-mtime and repeated-fast tests.
++                if "mount -o loop,ro,noload " not in script:
+                     now_ns = time.time_ns()
+                     os.utime(image, ns=(now_ns, now_ns))
+                 files = ["README.md", "docs/a.md"]
+@@ -86,10 +90,10 @@ def main() -> int:
+                     check(f"repeated check {i + 1}: stamp_fresh true without manual touch",
+                           build_room.stamp_fresh() is True)
+                 check("all check WSL scripts mounted the image read-only",
+-                      scripts and all("mount -o loop,ro " in s for s in scripts)
++                      scripts and all("mount -o loop,ro,noload " in s for s in scripts)
+                       and all("mount -o loop /" not in s for s in scripts))
+-                check("read-only mount is used only by check, not a freshness relaxation",
+-                      "mount -o loop,ro " in scripts[0])
++                check("check uses ro,noload (read-only; no journal replay/write), not freshness relaxation",
++                      "mount -o loop,ro,noload " in scripts[0])
+ 
+                 # Freshness is not weakened: a real newer input still invalidates
+                 # the stamp; the next successful check heals without manual touch.
+diff --git a/tests/test_contracts.py b/tests/test_contracts.py
+index 2d337db8..b985492f 100644
+--- a/tests/test_contracts.py
++++ b/tests/test_contracts.py
+@@ -1239,7 +1239,7 @@ def _():
+     assert proc.returncode == 0, (proc.stdout or "") + (proc.stderr or "")
+ 
+ 
+-@case("T-276: build_room check mounts readonly, leaves strictly newer stamp on repeated checks", False)
++@case("T-276/T-277: build_room check mounts ro,noload (dirty warm journal), leaves strictly newer stamp on repeated checks", False)
+ def _():
+     import subprocess
+ 
