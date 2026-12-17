@@ -213,16 +213,16 @@ Maintenance/Recovery: dependency graph, LKG, safe mode, watchdog,
 
 ---
 
-## 11. Источники (в репозитории)
+## 11. Источники
 
-- lab/reports/AUDIT-2-CODE-SECURITY-20261217.md (+ JSON) — факты кода/безопасности T-302.
-- lab/reports/AUDIT-3-ARCHITECTURE-20261217.md (+ JSON) — 114 идей, противоречия, S0–S5.
-- lab/reports/AUDIT-INTEGRATION-T304-20261217.md (+ JSON) — интеграция, disposition, T-305…T-308.
-- lab/reports/CELL-TOOLS-R1-RESEARCH-SPEC.md, lab/reports/PLAN-AUDIT-20261217-T301.md — spec/аудит плана T-301.
-- lab/reports/CELL-TOOLS-R1-PROPOSAL.md, `...-INGEST-PROPOSAL.md`, `...-TOOLING-FIRST-PRINCIPLES.md` — D-104/D-105/D-106.
-- lab/reports/AUDIT-CANDIDATE-FIRST-PRINCIPLES-20261217.md, `...-WHAT-IS-INVISIBLE-...`, `...-HERNESS-FROM-FIRST-PRINCIPLES-R1-...`, `...-FIRST-PRINCIPLES-20261218.md` — D-108…D-111.
-- lab/reports/PROPOSAL-SELF-MAINTAINING-ORGANIZATION-20261217.md, `PROPOSAL-ORG-KERNEL-20261217.md`, `PROPOSAL-LIFE-LENS-20261218.md`, `PROPOSAL-CELL-ARCHITECTURE-v0-20261218.md` — D-112…D-115.
-- lab/OWNER-DIRECTIVES.md — D-103…D-115; lab/AUDIT-LOG.md; lab/GOAL.md; lab/ROADMAP.md; lab/QUEUE.md.
+В репозитории:
+
+- `lab/reports/AUDIT-2-CODE-SECURITY-20261217.md` (+ JSON) — факты кода/безопасности T-302.
+- `lab/reports/AUDIT-3-ARCHITECTURE-20261217.md` (+ JSON) — 114 идей, противоречия, S0–S5.
+- `lab/reports/AUDIT-INTEGRATION-T304-20261217.md` (+ JSON) — интеграция, disposition, T-305…T-308.
+- `lab/reports/CELL-TOOLS-R1-RESEARCH-SPEC.md`, `lab/reports/PLAN-AUDIT-20261217-T301.md` — spec/аудит плана T-301.
+
+Рабочая лаборатория (вне публикуемого дерева): D-103…D-115, исходные предложения D-104/D-105/D-106, D-108…D-115, OWNER-DIRECTIVES, OWNER-DECISIONS, AUDIT-LOG, GOAL/ROADMAP/QUEUE — их копии и ссылки доступны в lab-каталоге; в репозиторий включены фактические отчёты T-301…T-304.
 
 **Одна строка:** HerNess должен управлять не набором агентов и не набором инструментов, а **пространством допустимых проверяемых преобразований**, сохраняя организацию через журнал, артефакты, контракты и восстановление. Агенты приходят и уходят; организация остаётся; доказательства — снаружи её write-closure.
 
@@ -242,4 +242,4 @@ Maintenance/Recovery: dependency graph, LKG, safe mode, watchdog,
 - **OD-8:** проверить C-0358 (fix или recorded waiver); убрать копирование Chrome-профиля/cookies; отдельная owner-approved browser cell — позже.
 - **T-309 / T-310 (делегировано лиду):** T-309 — только дизайн/предпрог host anchor + pre/post evidence; T-310 — docs-only OrgKernel R0. Никакого кода/переписывания loopmod/новых клеток.
 
-Запись: lab/reports/OWNER-DECISIONS-20261217-2258.md. Следующий диспатч: herness-dev → T-309, room-ui → T-310; T-305/T-306/T-307 — следом по ёмкости. S13/стены/write-shell не ослабляются.
+Запись решения — в рабочей lab (OWNER-DECISIONS-20261217-2258; D-116). Следующий диспатч: herness-dev → T-309, room-ui → T-310; T-305/T-306/T-307 — следом по ёмкости. S13/стены/write-shell не ослабляются.
