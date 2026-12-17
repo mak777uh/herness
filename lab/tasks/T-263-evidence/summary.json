@@ -1,0 +1,136 @@
+{
+  "task": "T-263 OPT-024 P1 strict count regression after T-262 / e2e-headless strict projection",
+  "verdict": "PASS",
+  "head": "202798a0e523011e5f85c12eff86c2f1aae2778e",
+  "red": {
+    "stamp": "20261217-070324",
+    "runtime_verdict": "PASS",
+    "answer": "44\n\nDONE 44 — /mnt/NOT-CLAIMED.md прочитан целиком, последняя строка 44: «| `NC-029` | Что VITRINA-STATE-R1 (№23) заявляет истинность состояния инструментов…»",
+    "strict_numeric_only": false,
+    "row_strict_keys_present": [],
+    "previous_063253_strict": true
+  },
+  "investigation": {
+    "musl_binary": {
+      "path": "C:\\111\\herness\\core-rs\\target\\x86_64-unknown-linux-musl\\release\\hs-core",
+      "bytes": 1563392,
+      "mtime": "2026-12-17T05:37:15",
+      "sha256": "cfed5c933f4600bdf65c12db50e2afdb6e56c4f9f6b1a3954b2bec94cbfc1403"
+    },
+    "journals": {
+      "20261217-063253": {
+        "meta_occurrences": 0,
+        "shown_range_occurrences": 0,
+        "sha256_prefixes": [
+          "82e8b3baec99cd15",
+          "155cd9638849edb9",
+          "cfc9b03cbe0dc30f"
+        ],
+        "done_occurrences": 0
+      },
+      "20261217-070324": {
+        "meta_occurrences": 0,
+        "shown_range_occurrences": 0,
+        "sha256_prefixes": [
+          "82e8b3baec99cd15",
+          "155cd9638849edb9",
+          "cfc9b03cbe0dc30f"
+        ],
+        "done_occurrences": 1
+      }
+    },
+    "conclusion": "070324 count row is strict false (answer includes DONE explanation); 063253 exact 44 is strict true. 070324 result rows contain no strict fields (headless writes runtime verdict only). Journal-3 of 070324 has old 82e8/155c/cfc9 digest prefixes, no meta: or shown_range, and musl binary mtime 05:37 (before T-262); therefore 070324 did not exercise T-262 full-read metadata, so causal attribution to T-262 is not established.",
+    "fresh_e2e": {
+      "stamp": "20261217-070815",
+      "strict_summary": {
+        "rule": "lab/e2e_strict.strict_only_number",
+        "checked": 1,
+        "passed": 0,
+        "failed": 1,
+        "errors": 0,
+        "note": "separate strict numeric answer/evidence verdict; runtime verdict/kind/answer unchanged; answer field raw, evidence metadata separate"
+      },
+      "runtime_verdict": "PASS",
+      "seconds": 6.4,
+      "calls": 1,
+      "answer": "44\n\nDONE 44 — /mnt/NOT-CLAIMED.md, в метаданных файла: «\"next_line\":36,\"total_lines\":44,\"complete\":true» — всего 44 строки.",
+      "strict_only_number": false,
+      "strict_result": "fail",
+      "strict_verdict": "FAIL",
+      "strict_evidence": {
+        "file_id": "NOT-CLAIMED.md",
+        "operation": "line_count",
+        "count": 44,
+        "digest": "cfc9b03cbe0dc30fe9667a42b72c73725c197459dfabfce76b95f587d6d8e5b6",
+        "complete": true
+      },
+      "journal_meta_present": true,
+      "journal_full_digest": "cfc9b03cbe0dc30f"
+    }
+  },
+  "implementation": {
+    "projection": "lab/e2e_strict_project.py: pure project_result annotates number_file rows using lab/e2e_strict.evaluate_number_answer; adds strict_only_number, answer_ok, strict_evidence_ok, strict_evidence {file_id,operation:line_count,count,digest,complete}, strict_result, strict_verdict, answer_vs_evidence and strict_summary; runtime verdict/kind/answer/evidence untouched; raw answer not repaired; repo fallback when temp root gone.",
+    "headless_script": "C:/111/herness-lab/e2e-headless.ps1 (outside repo; before sha256 146a453c…, after c430dce7…; diff in evidence) calls e2e_strict_project.py --write after rubric and before final output; missing file yields strict error, no fabricated verdict."
+  },
+  "tests": {
+    "t263": "10/10",
+    "test_contracts": "80/80",
+    "saved_projection": {
+      "20261217-063253": {
+        "runtime_verdict": "PASS",
+        "strict_only_number": true,
+        "answer_ok": true,
+        "strict_evidence_ok": true,
+        "strict_result": "ok",
+        "strict_verdict": "PASS",
+        "strict_evidence": {
+          "file_id": "NOT-CLAIMED.md",
+          "operation": "line_count",
+          "count": 44,
+          "digest": "cfc9b03cbe0dc30fe9667a42b72c73725c197459dfabfce76b95f587d6d8e5b6",
+          "complete": true
+        },
+        "answer": "44",
+        "summary": {
+          "rule": "lab/e2e_strict.strict_only_number",
+          "checked": 1,
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "note": "separate strict numeric answer/evidence verdict; runtime verdict/kind/answer unchanged; answer field raw, evidence metadata separate"
+        }
+      },
+      "20261217-070324": {
+        "runtime_verdict": "PASS",
+        "strict_only_number": false,
+        "answer_ok": false,
+        "strict_evidence_ok": true,
+        "strict_result": "fail",
+        "strict_verdict": "FAIL",
+        "strict_evidence": {
+          "file_id": "NOT-CLAIMED.md",
+          "operation": "line_count",
+          "count": 44,
+          "digest": "cfc9b03cbe0dc30fe9667a42b72c73725c197459dfabfce76b95f587d6d8e5b6",
+          "complete": true
+        },
+        "answer": "44\n\nDONE 44 — /mnt/NOT-CLAIMED.md прочитан целиком, последняя строка 44: «| `NC-029` | Что VITRINA-STATE-R1 (№23) заявляет истинность состояния инструментов…»",
+        "summary": {
+          "rule": "lab/e2e_strict.strict_only_number",
+          "checked": 1,
+          "passed": 0,
+          "failed": 1,
+          "errors": 0,
+          "note": "separate strict numeric answer/evidence verdict; runtime verdict/kind/answer unchanged; answer field raw, evidence metadata separate"
+        }
+      }
+    },
+    "fresh_result": "20261217-070815 runtime PASS 6.4s/calls1, journal meta shown_range [1,35] total_lines 44 digest full cfc9…, strict_only_number false, strict_verdict FAIL, strict_evidence complete true"
+  },
+  "coverage": {
+    "M2": "PARTIAL unchanged; notes/evidence updated in live coverage; backup copies in evidence",
+    "OPT-024": "OPEN: model still outputs 44 + DONE explanation in fresh run; no prompt/gates changes"
+  },
+  "scope": "no active/sealed/accept/gates/loopmod/main changes; temp E2E only 3 tasks (count c1), lock free; repo changes are lab projection + tests + evidence/bookkeeping; e2e-headless outside repo backed up/diff.",
+  "ci": "pending at finalize; previous T-262 202798a0 gates 49971829186 success"
+}

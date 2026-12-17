@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T03:57:34Z",
+  "updated_at": "2026-12-17T04:11:17Z",
   "tasks": [
     {
       "id": "T-101",
@@ -10171,6 +10171,108 @@
       "trace_id": null,
       "blocked_by": [
         "T-261"
+      ]
+    },
+    {
+      "id": "T-263",
+      "title": "OPT-024 P1: strict count regression after T-262 — answer has DONE explanation; enforce strict in headless E2E",
+      "kind": "fix",
+      "goal": "Fresh E2E 20261217-070324 after T-262: count runtime verdict PASS 26.3s/c3, but lab/e2e_strict.strict_numeric_only(answer,44)=False; answer='44\\n\\nDONE 44 — /mnt/NOT-CLAIMED.md…'; previous 20261217-063253 exact '44'. Investigate whether T-262 read meta/full digest output changed model format; ensure answer='44' separated from evidence metadata; do not weaken prompt/gates or fabricate. Fix e2e-headless.ps1 result projection to include strict answer/evidence verdict (currently runtime verdict only) using lab/e2e_strict; record honest M2 PARTIAL; tests; temp only with lock and <=3 calls; no active/sealed/accept/gates. Evidence.",
+      "acceptance": "Saved row strict False reproduced; e2e-headless strict evaluator integration/fix tests; new temp E2E strict count if feasible; honest coverage/OPT; no prompt/gates weakening; evidence.",
+      "status": "done",
+      "owner": "herness-dev",
+      "impact": 4,
+      "cost": "M",
+      "tie": 40,
+      "created_at": "2026-12-17T04:05:31Z",
+      "claimed_at": "2026-12-17T04:05:31Z",
+      "finished_at": "2026-12-17T04:11:17Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "T-263 RED saved 070324 strict false (answer 44 + DONE explanation; runtime PASS; no strict row fields); 063253 exact 44 strict true; 070324 journal old 82e8/155c/cfc9, no meta, musl mtime 05:37 pre-T-262 → no causal T-262 attribution; RED-saved-row.json",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "T-263 fresh rebuilt-musl temp E2E 20261217-070815: runtime PASS 6.4s/c1; journal meta shown_range[1,35] total_lines44 digest_scope full_file complete true; answer still 44+DONE strict false/FAIL; projection strict_summary/row fields; lock free; 3 tasks",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "T-263 e2e-headless strict projection: lab/e2e_strict_project.py + ps1 hook; raw answer/runtime verdict preserved; evidence separate; t263 10/10; test_contracts 80/80; M2 PARTIAL updated; OPT-024 OPEN; no prompt/gates/accept/loopmod/active changes",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-263-evidence/summary.json",
+          "sha256": "29c179e57365ce70c319a1379865f9e9c99b0f704311ced8902f86c8b6630c99"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-263-evidence/REPORT.md",
+          "sha256": "4b0b3eb86a6b6931d294d9d215d0b9ce6d23ff68031ecdb4e3a10fd2963a9dc6"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-263-evidence/RED-saved-row.json",
+          "sha256": "3d7c5a4775298554a47a077b1e771192bf390a7643ed85cdd0e82f1f4b05ee30"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-263-evidence/saved-projection.json",
+          "sha256": "b7bf300135c5dfe35200347c96dcd69762bfb60c063ec57ca13ba3cc9c972937"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-263-evidence/fresh-e2e-result.json",
+          "sha256": "0244cc913ca1c2a7608e0a3871295cedc7733faf1238db055422f858b588ac83"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-263-evidence/fresh-e2e-summary.json",
+          "sha256": "c6ef2eaac3244c01e462da154a1deebecb2bd3435eeb0bcd7d3f5415e8a4a2e2"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-263-evidence/t263-tests.txt",
+          "sha256": "503d2b15776ac148d3e2dfbf5b1a6b21a0373d16fe8869735b0d1685ce324f3a"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-263-evidence/test-contracts.txt",
+          "sha256": "692e0bfd6b2161f7032dc2f432aee975644afcfec2954b1b42a3c14c1f1ddcc7"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-263-evidence/e2e-headless.diff",
+          "sha256": "a3b9a7d6126b041fe31aea44fbbccc389c67650ace1efa173ccd8022e3822441"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-263-evidence/coverage-after.json",
+          "sha256": "bc535a6398879fdb19ef72f4a19cf321abd891d068242c0fc45954436e41d571"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/e2e_strict_project.py",
+          "sha256": "4ef96bb73cb572dcee6ea0b002ab6a1408c88b0f024e691a014400116e5ceef9"
+        },
+        {
+          "kind": "file",
+          "ref": "tests/t263_e2e_headless_strict_cases.py",
+          "sha256": "1a3e1a9f12ddbd02632304783ef4d208f64cbd74a48ad1eec0fa6520ba9f0113"
+        }
+      ],
+      "limitations": "T-263 PASS for investigation/projection; OPT-024 remains OPEN and M2 remains PARTIAL. Saved 070324: runtime PASS but strict_numeric_only false for answer '44\\n\\nDONE 44 — …'; 063253 exact 44 was true; saved rows lacked strict fields. Investigation: 070324 journal has old 82e8/155c/cfc9 digest prefixes and no meta/shown_range; musl hs-core mtime 05:37 pre-T-262, so that run used stale binary and does not establish T-262 metadata causation. Rebuilt musl fresh temp E2E 070815 (3 tasks, lock free): count runtime PASS 6.4s/c1, journal meta shown_range [1,35] total_lines44 digest_scope full_file complete true, answer still 44 + DONE explanation → strict false/FAIL; T-262 metadata active but format remains non-strict. Integrated lab/e2e_strict_project.py into herness-lab e2e-headless.ps1 after rubric/before output; rows now record strict_only_number/answer_ok/strict_evidence/answer_vs_evidence/strict_summary while preserving runtime verdict/kind/raw answer/runtime evidence; saved projections 063253 true, 070324 false; fresh 070815 has strict_summary fail. Tests t263 10/10, test_contracts 80/80, ps1 parse OK. Live M2 PARTIAL notes/evidence updated; OPT-024 OPEN. No prompt/answer rewriting, no gates/accept/loopmod/active/sealed changes; e2e-headless outside repo backup/diff in evidence. CI pending at finalize.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-262"
       ]
     }
   ]

@@ -1,0 +1,17 @@
+--- before/e2e-headless.ps1
++++ after/e2e-headless.ps1
+@@ -176,6 +176,14 @@
+         & $py $rubricScript --result (Join-Path $logdir 'result.json') --questions $QuestionsPath --logdir $logdir --write | Out-Null
+         if ($LASTEXITCODE -eq 0) { $result = Get-Content (Join-Path $logdir 'result.json') -Raw -Encoding UTF8 | ConvertFrom-Json }
+     }
++    # T-263: project strict numeric answer/evidence verdicts into rows via lab/e2e_strict.
++    # Runtime verdict/kind/answer and accept/gates are preserved; raw answer is not repaired.
++    $strictProject = 'C:\111\herness\lab\e2e_strict_project.py'
++    if (Test-Path $strictProject) {
++        & $py $strictProject --result (Join-Path $logdir 'result.json') --questions $QuestionsPath --repo $repo --write | Out-Null
++        if ($LASTEXITCODE -ne 0) { throw "strict projection не прошёл (rc=$LASTEXITCODE)" }
++        $result = Get-Content (Join-Path $logdir 'result.json') -Raw -Encoding UTF8 | ConvertFrom-Json
++    }
+     $result | ConvertTo-Json -Depth 8
+ } finally {
+     # 5. Останов temp room_ui и temp warm-демона; temp root удаляется (логи остаются в logdir).

@@ -1,0 +1,11 @@
+[ok] saved-style DONE explanation is strict false, runtime PASS preserved
+[ok] DONE explanation row has complete separate evidence metadata
+[ok] exact answer 44 is strict true and strict PASS
+[ok] leading-zero 044 is not strict
+[ok] question_id mapping also projects strict fields
+[ok] non-number row is not annotated
+[ok] strict summary is honest and separate from runtime verdict
+[ok] e2e-headless.ps1 calls strict projection before final result output
+[ok] saved row 20261217-063253 projects strict True and keeps runtime PASS
+[ok] saved row 20261217-070324 projects strict False and keeps runtime PASS
+T-263 projection: 10/10 ok

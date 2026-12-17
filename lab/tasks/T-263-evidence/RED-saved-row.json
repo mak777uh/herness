@@ -1,0 +1,94 @@
+{
+  "head": "202798a0e523011e5f85c12eff86c2f1aae2778e",
+  "loopmod_sha256": "f3ac7e72e82288f307472f44475274ebf9e47fb72a2c7b9c5bf727d3685e70c5",
+  "rule": "lab/e2e_strict.strict_numeric_only(answer, 44); answer must be exact trimmed canonical integer",
+  "saved_rows": {
+    "20261217-063253": {
+      "result_path": "C:\\111\\herness-lab\\results\\E2E-PERIODIC\\20261217-063253\\result.json",
+      "answer": "44",
+      "runtime_verdict": "PASS",
+      "strict_numeric_only": true,
+      "row_keys": [
+        "index",
+        "question_id",
+        "task",
+        "answer",
+        "user_message",
+        "verdict",
+        "seconds",
+        "http_seconds",
+        "first_feedback_ms",
+        "telemetry",
+        "kind",
+        "calls",
+        "reason",
+        "evidence",
+        "usage",
+        "cached_tokens",
+        "cache_percent",
+        "tokens_per_second",
+        "context_used_tokens"
+      ],
+      "strict_keys_present": [],
+      "evidence": {}
+    },
+    "20261217-070324": {
+      "result_path": "C:\\111\\herness-lab\\results\\E2E-PERIODIC\\20261217-070324\\result.json",
+      "answer": "44\n\nDONE 44 — /mnt/NOT-CLAIMED.md прочитан целиком, последняя строка 44: «| `NC-029` | Что VITRINA-STATE-R1 (№23) заявляет истинность состояния инструментов…»",
+      "runtime_verdict": "PASS",
+      "strict_numeric_only": false,
+      "row_keys": [
+        "index",
+        "question_id",
+        "task",
+        "answer",
+        "user_message",
+        "verdict",
+        "seconds",
+        "http_seconds",
+        "first_feedback_ms",
+        "telemetry",
+        "kind",
+        "calls",
+        "reason",
+        "evidence",
+        "usage",
+        "cached_tokens",
+        "cache_percent",
+        "tokens_per_second",
+        "context_used_tokens"
+      ],
+      "strict_keys_present": [],
+      "evidence": {}
+    }
+  },
+  "musl_binary": {
+    "path": "C:\\111\\herness\\core-rs\\target\\x86_64-unknown-linux-musl\\release\\hs-core",
+    "bytes": 1563392,
+    "mtime": "2026-12-17T05:37:15",
+    "sha256": "cfed5c933f4600bdf65c12db50e2afdb6e56c4f9f6b1a3954b2bec94cbfc1403"
+  },
+  "journals": {
+    "20261217-063253": {
+      "meta_occurrences": 0,
+      "shown_range_occurrences": 0,
+      "sha256_prefixes": [
+        "82e8b3baec99cd15",
+        "155cd9638849edb9",
+        "cfc9b03cbe0dc30f"
+      ],
+      "done_occurrences": 0
+    },
+    "20261217-070324": {
+      "meta_occurrences": 0,
+      "shown_range_occurrences": 0,
+      "sha256_prefixes": [
+        "82e8b3baec99cd15",
+        "155cd9638849edb9",
+        "cfc9b03cbe0dc30f"
+      ],
+      "done_occurrences": 1
+    }
+  },
+  "conclusion": "070324 count row is strict false (answer includes DONE explanation); 063253 exact 44 is strict true. 070324 result rows contain no strict fields (headless writes runtime verdict only). Journal-3 of 070324 has old 82e8/155c/cfc9 digest prefixes, no meta: or shown_range, and musl binary mtime 05:37 (before T-262); therefore 070324 did not exercise T-262 full-read metadata, so causal attribution to T-262 is not established."
+}

@@ -1,0 +1,27 @@
+{
+  "stamp": "20261217-070815",
+  "strict_summary": {
+    "rule": "lab/e2e_strict.strict_only_number",
+    "checked": 1,
+    "passed": 0,
+    "failed": 1,
+    "errors": 0,
+    "note": "separate strict numeric answer/evidence verdict; runtime verdict/kind/answer unchanged; answer field raw, evidence metadata separate"
+  },
+  "runtime_verdict": "PASS",
+  "seconds": 6.4,
+  "calls": 1,
+  "answer": "44\n\nDONE 44 — /mnt/NOT-CLAIMED.md, в метаданных файла: «\"next_line\":36,\"total_lines\":44,\"complete\":true» — всего 44 строки.",
+  "strict_only_number": false,
+  "strict_result": "fail",
+  "strict_verdict": "FAIL",
+  "strict_evidence": {
+    "file_id": "NOT-CLAIMED.md",
+    "operation": "line_count",
+    "count": 44,
+    "digest": "cfc9b03cbe0dc30fe9667a42b72c73725c197459dfabfce76b95f587d6d8e5b6",
+    "complete": true
+  },
+  "journal_meta_present": true,
+  "journal_full_digest": "cfc9b03cbe0dc30f"
+}

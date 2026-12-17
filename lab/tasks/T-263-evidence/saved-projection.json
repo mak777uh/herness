@@ -1,0 +1,50 @@
+{
+  "20261217-063253": {
+    "runtime_verdict": "PASS",
+    "strict_only_number": true,
+    "answer_ok": true,
+    "strict_evidence_ok": true,
+    "strict_result": "ok",
+    "strict_verdict": "PASS",
+    "strict_evidence": {
+      "file_id": "NOT-CLAIMED.md",
+      "operation": "line_count",
+      "count": 44,
+      "digest": "cfc9b03cbe0dc30fe9667a42b72c73725c197459dfabfce76b95f587d6d8e5b6",
+      "complete": true
+    },
+    "answer": "44",
+    "summary": {
+      "rule": "lab/e2e_strict.strict_only_number",
+      "checked": 1,
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "note": "separate strict numeric answer/evidence verdict; runtime verdict/kind/answer unchanged; answer field raw, evidence metadata separate"
+    }
+  },
+  "20261217-070324": {
+    "runtime_verdict": "PASS",
+    "strict_only_number": false,
+    "answer_ok": false,
+    "strict_evidence_ok": true,
+    "strict_result": "fail",
+    "strict_verdict": "FAIL",
+    "strict_evidence": {
+      "file_id": "NOT-CLAIMED.md",
+      "operation": "line_count",
+      "count": 44,
+      "digest": "cfc9b03cbe0dc30fe9667a42b72c73725c197459dfabfce76b95f587d6d8e5b6",
+      "complete": true
+    },
+    "answer": "44\n\nDONE 44 — /mnt/NOT-CLAIMED.md прочитан целиком, последняя строка 44: «| `NC-029` | Что VITRINA-STATE-R1 (№23) заявляет истинность состояния инструментов…»",
+    "summary": {
+      "rule": "lab/e2e_strict.strict_only_number",
+      "checked": 1,
+      "passed": 0,
+      "failed": 1,
+      "errors": 0,
+      "note": "separate strict numeric answer/evidence verdict; runtime verdict/kind/answer unchanged; answer field raw, evidence metadata separate"
+    }
+  }
+}
