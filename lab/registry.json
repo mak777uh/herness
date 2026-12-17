@@ -2149,7 +2149,7 @@
    "prereg": "lab/prereg/COMPOSITE-B1-SLOTS-R1.json",
    "status": "running",
    "updated": "2026-12-17",
-   "note": "T-266 host validator implemented opt-in: B1 5+5 slots statement/source/line/quote, unfilled, types/duplicates/counts/uniqueness/quote/conflict; E1..E10 34/34; old T-172 20/20, T-265 16/16, contracts 83/83; synthetic fixture old accepts 9/13 vs new 1/13; real held-out LLM acceptance not measured; no rollout claim."
+   "note": "T-266 host validator implemented opt-in (E1..E10 34/34); T-278 offline audit of saved T-172 B1/B5 live answers through validator: 0/4 subanswers have slots; each parent no_slots+10 missing_slot, filled 0/10, valid=false, no invalid/wrong-source/quote/duplicate/conflict errors; default and slot paths PARTIAL 0/2; old prose answers cannot be retroactively accepted. No live held-out: slot_schema is host-side only, live prompts/e2e lack slot contract, E-0208 freezes prompt/budget, B1/B5 are seen 2-parent sample. New task/prompt integration + new sealed prereg (+ unseen held-out bank) required; zero calls in T-278; E-0208 remains running/unvalidated, no rollout claim."
   },
   {
    "id": "E-0209",

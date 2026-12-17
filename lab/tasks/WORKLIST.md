@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T07:41:03Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T07:56:50Z`.
 
 ## Сводка
-- всего задач: 172
-- open: 0; active: 0; blocked: 54; done: 118
+- всего задач: 173
+- open: 0; active: 0; blocked: 54; done: 119
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -133,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-278` — PASS · 2026-12-17T07:56:50Z — B1 E-0208 held-out validation: offline audit on saved T-172 answers + bounded real-run plan (no rollout)
 - `T-277` — PASS · 2026-12-17T07:41:03Z — BUG-023 P0: E2E regression after T-274/T-276 — all tasks FAIL/error calls0; isolate & fix
 - `T-276` — PASS · 2026-12-17T07:10:53Z — Ops bug: build_room --check leaves room-check.ok not strictly newer than acc.img → fast root readiness fails
 - `T-274` — PASS · 2026-12-17T06:54:22Z — T-267 follow-up: UI finalization failure visibility — exit7 / finalization.json, no fake UNKNOWN
@@ -152,7 +153,6 @@
 - `T-261` — PASS · 2026-12-17T03:43:46Z — Audit 17.12-3 P1: truncated read digest covers non-shown lines — independent RED + prereg
 - `T-260` — PASS · 2026-12-17T03:12:37Z — Audit 17.12-3 P2: UI live stream can miss equal/longer overwrite or done-before-stop
 - `T-259` — PASS · 2026-12-17T03:09:30Z — Audit 17.12-3 P1: strict numeric count + answer vs evidence — test must enforce its own requirement
-- `T-258` — PASS · 2026-12-17T02:57:23Z — T-257 CI integration: authorize new loopmod pin via proper W03/W18 successor, no gate weakening
 
 ## Stuck-guard
 

@@ -1,0 +1,66 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-278 offline audit saved T-172 B1/B5 answers through T-266 validator: 0/4 subanswers have slots; each parent no_slots+10 missing_slot, filled 0/10, valid false, 0 invalid/wrong-source/quote/duplicate/conflict; default and slot paths PARTIAL 0/2 accepted; old answers only structural rejection; zero LLM calls",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "T-278 validator/regression baseline unchanged: t266 b1 slots 34/34, t265 task_scope fix 16/16, old task_scope 20/20; no code edits in T-278",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-278-evidence/offline-audit.json",
+      "sha256": "93d1a3f540afebc18c5cb85020983de619777f940fa2343b43225f2608ad3951"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-278-evidence/offline-audit.txt",
+      "sha256": "93d1a3f540afebc18c5cb85020983de619777f940fa2343b43225f2608ad3951"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-278-evidence/audit_b1_old.py",
+      "sha256": "ade56b839ac6f62899071d7661fb100ed3375422c62819edeade2be361f86ae2"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-278-evidence/HELDOUT-PLAN.md",
+      "sha256": "738f266e0103988b386ed36d9901711a6ae8f57007e8c6065ade079f377d6449"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-278-evidence/REPORT.md",
+      "sha256": "681749816ecd6be5af392fc42480440a3a23bc8db062076892c15516067c9de9"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-278-evidence/summary.json",
+      "sha256": "ba7831ec85d27dd6e9e861850de1d4df13a241dd4159171438a5d4d96862c5a1"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-278-evidence/t266-tests.txt",
+      "sha256": "7f7d6bd661044e338a680b72894221a5e34215881adec963f688c86ff7ecd3ed"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-278-evidence/t265-tests.txt",
+      "sha256": "dac9b6772b1f099de9a71e63d9edcb22c24aabb5d541fade6eab54482e52065b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-278-evidence/task-scope-tests.txt",
+      "sha256": "799e6ca5aff62f9b37732cc0c752784f17fb2eeac904af520bab9967134d2f22"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/registry.json",
+      "sha256": "f4f808dd8c14493f11e3ffb51fda7035a209b7febe645986af00f20e438a06c6"
+    }
+  ],
+  "limitations": "T-278 PASS (offline audit + decision), zero new LLM/network calls. Saved T-172 B1/B5 live answers audited through T-266 validator: 0/4 subanswers have slots; each parent no_slots x1 + missing_slot x10, filled 0/10, valid=false, no invalid/wrong-source/wrong-line-quote/duplicate/conflict errors; default and slot paths PARTIAL 0/2 accepted (upstream B1 part1 truncated, B5 part2 stall; 2/4 subanswers PASS). Old prose answers can only be structurally rejected, not retroactively accepted: old prompts asked prose, not slots; reconstructing slots/historical source would be new integration. DECISION HOLD/NO-GO for live E-0208 held-out now: slot_schema is host-side only and _scope_prompt has no slots contract; no live room_ui/e2e/accept slot wiring; E-0208 freezes prompt/budget/retries; B1/B5 are only 2 seen parents. Prerequisite: new opt-in B1 slot prompt variant + host adapter + new sealed prereg (+ unseen held-out parent set for true holdout). Conditional protocol in HELDOUT-PLAN.md: existing B1/B5 only dev/post-hoc 4 /ask, baseline 31 calls, cap 48 calls/300s per parent, no retries, manual semantic review separate; true heldout N parents, cap 24 calls/parent/arm, no spread unless accepted count rises. E-0208 sealed prereg unchanged, registry note updated, status remains running/unvalidated; no active/GUI/intake/loopmod/accept/gates/prompt/budget/sealed changes; no code diff. Tests t266 34/34, t265 16/16, task_scope 20/20. CI pending at finalize; prior T-277 8aa4c90a gates success."
+}

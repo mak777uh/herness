@@ -1,0 +1,3 @@
+T-278 staged code/prompt/contract files (must be empty):
+
+Only registry/evidence/bookkeeping staged; no new LLM calls; E-0208 sealed prereg unchanged.

@@ -1,0 +1,61 @@
+{
+  "task": "T-278 E-0208 B1 held-out validation: offline audit of saved T-172 live B1/B5 answers through T-266 validator + bounded live protocol/decision",
+  "verdict": "PASS (offline audit + decision)",
+  "start_head": "8aa4c90a",
+  "head": "8aa4c90a23d6375cc3b5d25a97414d036f97f27c",
+  "calls_in_t278": 0,
+  "decision": "HOLD / NO-GO for live E-0208 held-out now; new task/prompt integration + new sealed prereg (+ independent unseen evaluation sample) are prerequisites; E-0208 unchanged and remains running/unvalidated; no rollout claim.",
+  "audit": {
+    "B1": {
+      "default_verdict": "PARTIAL",
+      "slot_verdict": "PARTIAL",
+      "valid": false,
+      "filled": 0,
+      "expected": 10,
+      "unfilled": 10,
+      "errors": "no_slots x1 + missing_slot x10 + group_count x2; zero invalid/wrong_source/quote/duplicate/conflict",
+      "subanswers": "part1 FAIL truncated, part2 PASS done, 0 slots"
+    },
+    "B5": {
+      "default_verdict": "PARTIAL",
+      "slot_verdict": "PARTIAL",
+      "valid": false,
+      "filled": 0,
+      "expected": 10,
+      "unfilled": 10,
+      "errors": "no_slots x1 + missing_slot x10 + group_count x2; zero invalid/wrong_source/quote/duplicate/conflict",
+      "subanswers": "part1 PASS done, part2 FAIL stall, 0 slots"
+    },
+    "totals": {
+      "parents_accepted_default": 0,
+      "parents_accepted_slots_host_only": 0,
+      "parents": 2,
+      "subanswers_pass": 2,
+      "subanswers_total": 4,
+      "subanswers_with_slots": 0,
+      "old_answers_scoreable_as_accepted": false,
+      "scoreable_only_as_structural_rejection": true
+    }
+  },
+  "why_no_live_now": [
+    "slot_schema is host-side only; _scope_prompt has no slots output contract; a live run on old prompts guarantees no_slots",
+    "no live room_ui/e2e/accept adapter collecting per-subanswer slots",
+    "E-0208 freezes prompt/B1-B5 questions/budget/retries; adding slot prompt needs new sealed prereg",
+    "B1/B5 are only two seen parents; not fresh unseen held-out"
+  ],
+  "prerequisite": "New opt-in B1 slot prompt variant + host adapter to carry structured slots + new sealed prereg fixing prompt/flag, unchanged budgets, sources snapshot, sample/split, validator, manual review, stop rules; new unseen parent tasks for true held-out.",
+  "conditional_protocol": {
+    "existing_B1_B5": "dev/post-hoc only: 2 parents x2 subtasks = 4 /ask; temp 8792/8797+lock; baseline 31 calls total (B1 10/59.3s, B5 21/85.9s); cap 48 calls total / 300s per parent; no retries; raw+slots+validator+source hashes; separate manual review; no rollout/M1 claim",
+    "true_heldout": "new unseen parent set/precommitted split; per-parent cap 24 calls, no retries -> 24*N*2 max for N parents/2 arms; N fixed in new prereg (suggest >=4); accepted whole tasks must increase; no spread otherwise",
+    "stops": "any budget/time/error/truncated/stall/empty/refusal, slot invalid/unfilled/duplicate/conflict/wrong source/line/quote, prompt change, active/sealed/loopmod/accept/gates/default/owner-gated change, secret exposure; preserve all rows/no retries"
+  },
+  "tests": {
+    "t266_b1_slots": "34/34",
+    "t265_task_scope_fix": "16/16",
+    "task_scope_cases": "20/20"
+  },
+  "scope": "no new LLM/network calls; no active/GUI/intake/loopmod/accept/gates/prompt/budget/sealed changes; registry E-0208 note updated (status running); evidence only",
+  "seal": "0 problems (after final check)",
+  "pointers": "0 problems (after final check)",
+  "ci": "pending at finalize; prior T-277 8aa4c90a gates success"
+}

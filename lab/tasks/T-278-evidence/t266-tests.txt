@@ -1,0 +1,36 @@
+[ok] E1 valid 10/10: host PASS, complete, unfilled=[], 5+5 counts
+[ok] E1 semantic review is separate/not claimed
+[ok] E1 direct validator agrees; synthesize(sources=...) opt-in also works
+[ok] E2 9/10: not PASS; unfilled contains missing slot working-5
+[ok] E3 two local PASS without categories/slots: not PASS, all 10 unfilled
+[ok] E4 ten copies of one fact: duplicate rejection, not PASS
+[ok] E5 conflicting sources: conflict flagged, not PASS
+[ok] E6 null/wrong types: invalid slots, not PASS, unfilled includes ids
+[ok] E6 JSON null statement is not literally emitted as 'None' answer
+[ok] E7 duplicate slot_id: listed in duplicates, unfilled, not PASS
+[ok] E7 duplicate subtask_id: rejected without overwrite, not PASS
+[ok] E8 wrong source/line/quote: all invalid, unfilled, not PASS
+[ok] E9 wrong counts/extra slot: not PASS, missing undeclared-5, count error
+[ok] E10a empty answer: not PASS; base stop/empty recorded
+[ok] E10b stall: not PASS; base stop/empty recorded
+[ok] E10c truncated: not PASS; base stop/empty recorded
+[ok] E10d missing subtask: not PASS; base stop/empty recorded
+[ok] legacy string path unchanged: default synthesize PASS without slots/sources
+[ok] slot path requires valid slots/sources; unknown schema refused
+[ok] unknown slot schema refused explicitly
+[ok] CLI --slot-schema --sources valid 10/10: PASS/unfilled=[]
+[ok] independent expectation E1_valid_10_of_10: expected_host_accept=True actual=True
+[ok] independent expectation E2_nine_of_ten: expected_host_accept=False actual=False
+[ok] independent expectation E3_two_pass_no_categories: expected_host_accept=False actual=False
+[ok] independent expectation E4_ten_copies_one_fact: expected_host_accept=False actual=False
+[ok] independent expectation E5_conflicting_sources: expected_host_accept=False actual=False
+[ok] independent expectation E6_null_and_wrong_types: expected_host_accept=False actual=False
+[ok] independent expectation E7_duplicate_slot_id: expected_host_accept=False actual=False
+[ok] independent expectation E8_wrong_source_line_quote: expected_host_accept=False actual=False
+[ok] independent expectation E9_wrong_group_counts_extra: expected_host_accept=False actual=False
+[ok] independent expectation E10a_empty_answer: expected_host_accept=False actual=False
+[ok] independent expectation E10b_stall_stop: expected_host_accept=False actual=False
+[ok] independent expectation E10c_truncated_stop: expected_host_accept=False actual=False
+[ok] independent expectation E10d_partial_missing_subanswer: expected_host_accept=False actual=False
+
+T-266 B1 slots: 34/34 ok; провалов: 0
