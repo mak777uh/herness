@@ -1,0 +1,30 @@
+{
+ "attempts": [
+  {
+   "arm": "A0",
+   "attempt": 1,
+   "status": "not_executed",
+   "reason": "wrong QuestionsPath passed to e2e-headless (herness-lab/tasks instead of herness/lab/tasks); failed before any rows; lock free, temp ports free, empty logdir removed"
+  },
+  {
+   "arm": "A0",
+   "attempt": 2,
+   "status": "executed",
+   "stamp": "20261217-085143",
+   "rows": 4,
+   "pass": 4,
+   "calls": [1, 1, 1, 1]
+  },
+  {
+   "arm": "P1",
+   "attempt": 1,
+   "status": "executed",
+   "stamp": "20261217-085334",
+   "rows": 4,
+   "pass": 4,
+   "calls": [1, 1, 1, 1],
+   "note": "provider outlier row3 18009ms preserved; no retry"
+  }
+ ],
+ "no_retry_until_pass": "No outcome-based reruns: A0 path setup failure produced zero rows before any call; after fixing the path, A0 ran once and P1 ran once. P1 row3 22.9s provider outlier was preserved and not retried. All rows are kept."
+}

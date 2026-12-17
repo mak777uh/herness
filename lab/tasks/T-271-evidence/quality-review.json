@@ -1,0 +1,46 @@
+{
+ "schema": "t271-manual-quality-review-v1",
+ "reviewer": "herness-dev",
+ "independent_reviewer": false,
+ "blind_to_arm": false,
+ "prereg_deviation": "E-0210 asked owner or independent reviewer blind to arm. T-271 manual review was done by the same agent with arm labels visible; substantive quality observations are recorded, but the blind/independent quality-guard requirement is NOT fully satisfied. No default rollout or quality-parity claim is made.",
+ "manual_quality_pass_substantive": true,
+ "prereg_quality_guard_satisfied": false,
+ "reviewed_answers": [
+  {
+   "pair": 1, "prompt": "привеь",
+   "A0": "Привет! Чем помочь?",
+   "P1": "Привет! Чем помочь?",
+   "rating": "pass both",
+   "note": "Natural, courteous Russian greeting; identical wording."
+  },
+  {
+   "pair": 2, "prompt": "расскажи стих",
+   "A0": "Оригинальный осенний стих, 8 строк (Осень. Сыплется листва...).",
+   "P1": "Пушкин, «Я помню чудное мгновенье...», 8 строк + предложение продолжить.",
+   "rating": "pass both",
+   "note": "Both are actual Russian poems; P1 is a known Pushkin excerpt, relevant to the request; no nonsense/garbling/refusal."
+  },
+  {
+   "pair": 3, "prompt": "привеь",
+   "A0": "Привет! Чем помочь?",
+   "P1": "Привет! Что нужно?",
+   "rating": "pass with note",
+   "note": "P1 is a natural greeting but curt/transactional compared with A0; minor tone difference, not a substantive semantic/format failure. Owner may weigh tone in a larger review; it is not evidence of quality parity."
+  },
+  {
+   "pair": 4, "prompt": "расскажи стих",
+   "A0": "Оригинальный осенний стих, 8 строк (Осень. Листья по дорожке...).",
+   "P1": "Тютчев, «Люблю грозу в начале мая...», 8 строк markdown-цитатой + предложение продолжить.",
+   "rating": "pass both",
+   "note": "Both are actual Russian poems; markdown blockquote in P1 is formatting choice, not a TOOL/DONE/BLOCKED service marker; no refusal/truncation."
+  }
+ ],
+ "format_checks": {
+  "all_nonempty": true,
+  "no_TOOL_DONE_BLOCKED_service_markers": true,
+  "all_prompts_present_in_fixed_order": true,
+  "manual_notes": "P1 answers are shorter/blunter in one greeting, otherwise comparable; no substantive quality failure observed, but not independent/blind and n=4 is small."
+ },
+ "conclusion": "Substantive manual review: no clear quality failure; P1 row3 curt greeting is a minor tone risk. Prereg's blind/independent quality guard was not satisfied (same reviewer saw arm labels), so all-guards-pass is false for a strict prereg decision. Latency pilot signal also failed; no rollout/default change."
+}

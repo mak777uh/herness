@@ -2166,9 +2166,10 @@
    "title": "M1-PROVIDER-EFFORT-R1: controlled same-prompt default-vs-low reasoning_effort A/B (provider-only candidate; no default change)",
    "hypothesis": "Existing reasoning_effort=low may reduce provider latency on same short direct prompts while preserving quality/format/cost; pilot only, no default/provider/prompt/budget/threshold change; host worker separate.",
    "prereg": "lab/prereg/M1-PROVIDER-EFFORT-R1.json",
-   "status": "open",
+   "status": "closed",
    "updated": "2026-12-17",
-   "note": "T-270 prereg/plan only; zero new calls; current config read without keys; n=4/arm pilot; quality/format/cost guards; host worker separate HOST-WORKER-OPTION.md; no active/sealed changes."
+   "note": "T-271 executed E-0210 pilot A0 default vs P1 low: 4 rows/arm, same prompts, all PASS/calls1; provider median 3420→3842ms (ratio 1.123), paired lower 1/4, total median 6891.5→7875.5; P1 row3 provider 18009ms outlier preserved; no pilot signal -> reject low for now, default unchanged, M1 PARTIAL; manual blind/independent quality guard not met; no active/sealed/default/prompt/budget/threshold changes.",
+   "conclusion": "lab/tasks/T-271-evidence/REPORT.md"
   }
  ]
 }

@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T05:44:03Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T05:58:25Z`.
 
 ## Сводка
-- всего задач: 165
-- open: 0; active: 0; blocked: 54; done: 111
+- всего задач: 166
+- open: 0; active: 0; blocked: 54; done: 112
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -133,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-271` — PASS · 2026-12-17T05:58:25Z — Execute sealed E-0210 pilot: default vs low reasoning_effort, n=4/arm, quality/cost guards
 - `T-270` — PASS · 2026-12-17T05:44:03Z — E-0209 follow-up: provider/effort candidate prereg for M1 (controlled, no default change yet)
 - `T-269` — PASS · 2026-12-17T05:27:13Z — E-0209 controlled M1 latency split: execute mock/real blocks with phase timestamps (no threshold relax)
 - `T-268` — PASS · 2026-12-17T05:09:13Z — M1 remaining >4s: analyze latest telemetry / controlled latency next step after audit fixes
@@ -152,7 +153,6 @@
 - `T-254` — PASS · 2026-12-17T02:18:44Z — Audit 17.12-3 P0: warm send outcome / no silent duplicate after possibly-sent
 - `T-196` — PARTIAL · 2026-12-17T00:38:14Z — Adopt E-0197: canonical count-question instruction suffix (3 calls instead of 4)
 - `T-195` — PARTIAL · 2026-12-17T00:29:54Z — OPT-023: count task 4 LLM calls/provider/tool-loop — безопасный prompt/tool-loop кандидат
-- `T-194` — PASS · 2026-12-17T00:20:11Z — OPT-022/M1: почему e2e-headless 03:07 снова 9.9/10.3/17.1с vs A/B T-193 4.0–4.6с
 
 ## Stuck-guard
 

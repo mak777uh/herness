@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T05:44:03Z",
+  "updated_at": "2026-12-17T05:58:25Z",
   "tasks": [
     {
       "id": "T-101",
@@ -10887,6 +10887,78 @@
       "trace_id": null,
       "blocked_by": [
         "T-269"
+      ]
+    },
+    {
+      "id": "T-271",
+      "title": "Execute sealed E-0210 pilot: default vs low reasoning_effort, n=4/arm, quality/cost guards",
+      "kind": "review",
+      "goal": "Execute sealed E-0210 M1-PROVIDER-EFFORT-R1 per T-270 PROVIDER-EFFORT-PLAN.md: A0 default (no effort) vs P1 reasoning_effort=low, same two direct prompts x2 cycles = n=4 rows/arm, same model/endpoint/prompt/budget, temp 8792/8797+lock, HERNESS_ACCEPT_PROFILE/no retries/p95/mass requests. Check quality/format/manual-blind/cost guards first; stop on any failure or calls!=1/UNKNOWN. Pilot signal only if all guards pass AND provider median(P1)<=0.75*A0, >=3/4 paired rows lower provider, total median lower -> only then larger separate prereg; no default rollout, no M1 PASS on n=4. No active/sealed/default changes; evidence/decision.",
+      "acceptance": "E-0210 executed per plan with exact rows; guards/quality/cost reported; decision per prereg; no default changes; evidence/CI.",
+      "status": "done",
+      "owner": "herness-dev",
+      "impact": 5,
+      "cost": "L",
+      "tie": 40,
+      "created_at": "2026-12-17T05:49:23Z",
+      "claimed_at": "2026-12-17T05:49:23Z",
+      "finished_at": "2026-12-17T05:58:25Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "T-271 E-0210 A0 default vs P1 low: 4 rows/arm same prompts x2, temp 8792/8797+lock, no retries; all 8 PASS calls1/kind ok, A0 effort null/P1 low; A0 median provider 3420ms/total 6891.5ms, P1 provider 3842ms/total 7875.5ms; P1 row3 18009ms outlier preserved; no pilot signal (ratio 1.123, paired lower 1/4, total not lower); default unchanged, M1 PARTIAL",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "T-271 quality/format/cost review: substantive manual pass with P1 row3 curt greeting note, but reviewer not independent/blind -> prereg quality guard unmet; all answers nonempty/no service markers; token use lower P1 but latency worse; no default/provider/prompt/budget/retry/threshold changes",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-271-evidence/summary.json",
+          "sha256": "b8b914820e6db6f576f01021628047a639f7209e0d93c49fb337dd82f3da7714"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-271-evidence/REPORT.md",
+          "sha256": "357b8705ee5aa6a921bec8f68ae78131e0021cbc2b59cc77023c601797839862"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-271-evidence/analysis.json",
+          "sha256": "2260b54c1c1383c4e3fbd3c1d16dbc305fd2ea61ddd23c772d9e77bc3cf3c595"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-271-evidence/quality-review.json",
+          "sha256": "a2720aff8de94f79451d50791e05462e3fa601fa738ee8a0a1ee3b7fed152ece"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-271-evidence/attempts.json",
+          "sha256": "8759cdfd29a243a4bea468df084120cbae4bd3ae111f01cb0f8416e98d19d2de"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-271-evidence/host-probes.jsonl",
+          "sha256": "1da68c6ab77e6645189c31a60fd7a884adff3793f29cdac52ca0faca30bcc601"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-271-evidence/coverage-after.json",
+          "sha256": "1a57a46a5a7257cbf94c7369bbda38814e15596744b84571de10ce61e9863016"
+        }
+      ],
+      "limitations": "T-271 PASS (execution/decision) with M1 PARTIAL and NO PILOT SIGNAL. Executed E-0210 A0 default vs P1 reasoning_effort=low, n=4 rows/arm, same two direct prompts x2, temp 8792/8797+lock, HERNESS_ACCEPT_PROFILE=1; no outcome retries (A0 path setup error before rows; then one A0 run and one P1 run). All 8 rows PASS/calls1/kind ok; A0 effort null/P1 low. A0 medians: seconds 7.7, provider 3420ms, total 6891.5ms; P1: 8.7, 3842ms, 7875.5ms; paired P1 lower provider 1/4; ratio 1.123 (>0.75); total median not lower; P1 row3 provider 18009ms/22.9s outlier preserved without retry. Decision per E-0210: NO PILOT SIGNAL -> reject low for now, default/provider unchanged, no rollout, M1 PARTIAL. Manual quality substantive pass (P1 row3 curt greeting minor; actual poems) but reviewer not independent/blind -> prereg quality guard unmet; latency signal fails anyway. Token use lower P1 (output 453 vs 529; reasoning known 189 vs 317, one None) but latency worse; no cost benefit claim. No default/provider/prompt/budget/retry/threshold/active/existing-sealed changes; E-0210 closed; CI pending at finalize.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-270"
       ]
     }
   ]
