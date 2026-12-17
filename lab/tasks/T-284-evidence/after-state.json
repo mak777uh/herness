@@ -1,0 +1,21 @@
+{
+  "at": "2026-12-17T17:28:28+0300",
+  "head": "f704137ade5254d3d4cd463c287013e01aec3d08",
+  "room_ui_pid": 7124,
+  "gui_pid": 31092,
+  "guard_worker": [],
+  "guard_detect": [],
+  "stream_last": {
+    "type": "done",
+    "verdict": "PASS",
+    "seconds": 7.4,
+    "t_ms": 7400,
+    "first_feedback_ms": 73
+  },
+  "intake_files": [
+    "T-20261215T173846-aa9b010f.json"
+  ],
+  "pending_intake_sha": "098fe9eb4b7d24ae73038717d8f4b8814972d48173f326125b74ff0931033067",
+  "history_sha": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+  "ledger_exists": false
+}

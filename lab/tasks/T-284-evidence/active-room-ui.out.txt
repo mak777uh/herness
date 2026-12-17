@@ -1,0 +1,3 @@
+тёплая комната: ready (boot 4297 мс, daemon 6248)
+prestart preflight: build_room --check rc=1 — первый ask проверит снова
+окно: http://127.0.0.1:8791

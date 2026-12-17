@@ -1,0 +1,3 @@
+T-284 staged prohibited files outside intended scope (must be empty):
+
+Only bin/room_ui.py summary fix, tests/t281 assertion, T-284 evidence/result and board/worklist/agent-state staged; active intake/history untouched and not staged; lab docs/active process config snapshot in evidence.

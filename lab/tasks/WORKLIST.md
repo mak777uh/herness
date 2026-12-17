@@ -1,24 +1,29 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T14:11:07Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T14:31:39Z`.
 
 ## Сводка
-- всего задач: 178
-- open: 0; active: 0; blocked: 54; done: 124
+- всего задач: 182
+- open: 2; active: 1; blocked: 54; done: 125
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- нет готовых open-задач.
+- `T-286` — D-83 recovery first bounded slice (owner-authorized): launcher/safe-mode/LKG/watchdog foundation, temp+tests
+  - goal: Owner authorized first bounded recovery slice after task-59 design/T-273 gap matrix: implement the smallest coherent production-facing slice from D-83 (e.g. launcher/safe-mode/LKG/watchdog/owner break-glass foundation) with temp tests, explicit failure modes, no breaking active root, no sealed/accept/gates/loopmod/owner-gated bypass; no active deployment unless separately gated; provide gap/status update, evidence, plan for remaining slices. Keep scope bounded: no self-extension, no new agents/cells, no write/shell enabling.
+  - acceptance: Minimal coherent recovery slice implemented/tested or honest design if blocked; active untouched; gaps updated; evidence; no overclaim.
 
 ## Готовые к взятию (порядок `next`)
 
-- —
+- `T-286` · impact 5 · L · tie 45 — D-83 recovery first bounded slice (owner-authorized): launcher/safe-mode/LKG/watchdog foundation, temp+tests
+  - acceptance: Minimal coherent recovery slice implemented/tested or honest design if blocked; active untouched; gaps updated; evidence; no overclaim.
+- `T-285` · impact 4 · M · tie 35 — E-0212 B1/B5 live dev on existing parents (owner-authorized; 4 asks, cap 48 calls/300s per parent, no retries)
+  - acceptance: Bounded 4-ask live dev executed under E-0212 or honest stop; raw+slots+validator+limits evidence; no held-out/rollout claim.
 
 ## Активные
 
-- —
+- `T-287` — EXTERNAL-USE-1: build bank from Harness history (owner: take real questions from history, turn into tasks) · owner: room-ui · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -133,6 +138,7 @@
 
 ## Закрытые (последние)
 
+- `T-284` — PASS · 2026-12-17T14:31:39Z — BUG-014 activation: enable opt-in orphan recovery hook on active root/GUI with active-guard + verify
 - `T-283` — PASS · 2026-12-17T14:11:07Z — ISSUES register audit: verify remaining BUG-003/006/007/009 statuses and close stale fixed ones honestly
 - `T-282` — PASS · 2026-12-17T13:57:28Z — OPT-025 investigate r-typo-short extra call (1→2) in fresh rough-10 after T-264/T-277
 - `T-281` — PASS · 2026-12-17T08:40:01Z — BUG-014 hook integration: opt-in orphan recovery on host startup/restart before serving (temp only)
@@ -152,7 +158,6 @@
 - `T-267` — PASS · 2026-12-17T04:55:25Z — Audit 17.12-3 P2: finalization delivery/telemetry separated; no lost message on telemetry failure
 - `T-266` — PASS · 2026-12-17T04:51:47Z — E-0208 successor: B1 5+5 source slots — parent requirement validation (opt-in prototype)
 - `T-265` — PASS · 2026-12-17T04:39:58Z — Audit 17.12-3 P1: composite task_scope — JSON null→'None' PASS, duplicate IDs; B1 schema/RED
-- `T-264` — PASS · 2026-12-17T04:29:25Z — OPT-024 fix: make count answer strictly numeric while keeping evidence separate (prompt/format, sealed successor if needed)
 
 ## Stuck-guard
 

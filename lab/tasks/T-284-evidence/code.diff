@@ -1,0 +1,37 @@
+diff --git a/bin/room_ui.py b/bin/room_ui.py
+index 22f8ad87..c1eed87a 100644
+--- a/bin/room_ui.py
++++ b/bin/room_ui.py
+@@ -277,7 +277,9 @@ def run_orphan_recovery_hook(*, cli_flag: bool = False, root: Path | None = None
+         return {"enabled": False, "applied": False, "recovered": 0, "skipped": 0}
+     try:
+         from core.orphan_recovery import recover_orphans
+-        return recover_orphans(root or ROOT, apply=True)
++        result = recover_orphans(root or ROOT, apply=True)
++        result["enabled"] = True
++        return result
+     except Exception as exc:  # noqa: BLE001 — hook must not block the window
+         print(f"orphan recovery hook failed: {type(exc).__name__}: {exc}", file=sys.stderr)
+         return {"enabled": True, "applied": True, "recovered": 0,
+diff --git a/tests/t281_orphan_recovery_hook_cases.py b/tests/t281_orphan_recovery_hook_cases.py
+index a3f4beb8..626350ec 100644
+--- a/tests/t281_orphan_recovery_hook_cases.py
++++ b/tests/t281_orphan_recovery_hook_cases.py
+@@ -112,7 +112,7 @@ def main() -> int:
+         with mock.patch.dict(os.environ, env, clear=True):
+             res = room_ui.run_orphan_recovery_hook(root=root)
+         check("env HERNESS_ORPHAN_RECOVERY=1 hook recovers complete orphan PASS",
+-              res.get("enabled") is not False and res.get("counts", {}).get("recovered") == 1
++              res.get("enabled") is True and res.get("counts", {}).get("recovered") == 1
+               and res.get("recovered", [{}])[0].get("verdict") == "PASS"
+               and not (root / "intake" / f"{name}.json").exists()
+               and (root / "intake/done" / f"{name}.json").exists()
+@@ -128,7 +128,7 @@ def main() -> int:
+         with mock.patch.dict(os.environ, env, clear=True):
+             res = room_ui.run_orphan_recovery_hook(cli_flag=True, root=root)
+         check("--orphan-recovery flag works independently of env (opt-in)",
+-              res.get("counts", {}).get("recovered") == 1
++              res.get("enabled") is True and res.get("counts", {}).get("recovered") == 1
+               and history_rows(root)[-1].get("verdict") == "PASS"
+               and (root / "intake/done" / f"{name}.json").exists())
+ 

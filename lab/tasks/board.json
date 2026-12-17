@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T14:11:07Z",
+  "updated_at": "2026-12-17T14:31:39Z",
   "tasks": [
     {
       "id": "T-101",
@@ -12226,6 +12226,252 @@
         }
       ],
       "limitations": "T-283 PASS (read-only audit + documentation updates). BUG-003 CLOSED 17.12.2026: fresh temp G1 20261217-165833 3/3 PASS calls1 strict44, warm daemon ready 16:58:59 qemu_pid=10756 boot_ms=4500 before first ask, first_feedback 36/28/27ms, tasks 2/3 same pid/no reboot (warm_boot_ms=4500); task-37 remains in_progress for other items. BUG-006 CLOSED 17.12.2026: commit 8a3898c8 fixes F-0106 format and runtime intake/done pointer; gates CI 50069713617 success at HEAD 6353ab6e; pointers --check 0 problems. BUG-007 OPEN (partial): G1 165833 3/3 PASS strict44 (3.3/3.5/5.3s), rough-10 104709 9 PASS+1 known blocked accepted 1/1, UI-AUDIT UI part 15.12, but task-30/37/54 still in_progress, M1 PARTIAL (≤4s not consistent; provider/rounds-bound), G2 E-0195 open, active/release G1 incomplete, UI-AUDIT N/A real stream T37.3/bridge-off/interactive clicks/Goal/Continuous/task-6/14/15/41/48/memory; all-works unproven. BUG-009 OPEN: task-6/14/15 in_progress in queue; UI-AUDIT-20261215T1808Z ux_debts list attachments/vision e2e, Goal/Continuous rounds, timer, model/effort, streaming, task-14 host-tool/live archive/board, task-15 memory/compaction/provider menu/e2e; full UI modes/G3 not closed. BUG-014 production OPEN unchanged; T-280/T-281 offline/temp only; active activation/verification owner-gated. Updated C:\\111\\herness-lab\\ISSUES.md (rows + T-283 note) and ROADMAP.md head/today facts (header/Done list, E2E 165833, M1 PARTIAL, rough 104709, gates 50069713617/HEAD 6353ab6e, BUG-014, E-0208 HOLD, queue). No code/runtime/active/GUI/deploy changes; no local tests/LLM/QEMU; no sealed/accept/loopmod/gates/owner-gated/prereg/registry changes; pointers 0; ci pending at finalize (prior T-282 6353ab6e gates success).",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-284",
+      "title": "BUG-014 activation: enable opt-in orphan recovery hook on active root/GUI with active-guard + verify",
+      "kind": "fix",
+      "goal": "Owner decision 17.12 17:16: activate HERNESS_ORPHAN_RECOVERY=1 or --orphan-recovery on active root/GUI under active-guard and verify. Use T-280 backend/T-281 hook. Preserve active intake (move not delete), no new LLM call, no deleting owner's active run; stop if active guard says busy. Record config/command, rollback, evidence: status/health/root, hook startup summary or controlled temp/active verification; close BUG-014 production if verification succeeds; no other active changes.",
+      "acceptance": "Hook enabled/verified on active root/GUI under active guard, or honest stop if busy; health/root/lead OK; BUG-014 status updated; evidence.",
+      "status": "done",
+      "owner": "herness-dev",
+      "impact": 5,
+      "cost": "S",
+      "tie": 50,
+      "created_at": "2026-12-17T14:23:46Z",
+      "claimed_at": "2026-12-17T14:23:46Z",
+      "finished_at": "2026-12-17T14:31:39Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "T-284 activation: active room_ui restarted under free active guard (worker [], detect []) from PID 32508 to final PID 7124 with --orphan-recovery + HERNESS_ORPHAN_RECOVERY=1; startup log warm ready -> orphan recovery: recovered=0, skipped=1 -> окно 8791; GUI PID 31092 alive; no active ask/LLM; legacy intake/history hashes unchanged; no ledger.",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "T-284 health/root/lead: HTTP /history 200 and / 200; herness-cli --check --deep rc0 (709ms stamp saved) and --fast rc0 (96ms cached); lead_cycle --no-write --json ok true failures [] warnings []; active guard after worker [] detect []; test t281 10/10, test_contracts 89/89, py_compile rc0.",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-284-evidence/REPORT.md",
+          "sha256": "a0211139a84387570cc583e4d52c39ab5734731dbda0a79dd926705f34633c5f"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-284-evidence/ACTIVATION.md",
+          "sha256": "c53c58e472ff819a4fbd5799cd904b4d77a65dd0a56e6645e6fa6f4a6e5a7b7f"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-284-evidence/summary.json",
+          "sha256": "f0be3ea787a0ce256097c1b3145a555eb3cd7583d802134f83d7be0235c56615"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-284-evidence/before-state.json",
+          "sha256": "4cd94264c08be22919f3e789c80454c41318003d54ecbb5af20c483fcaf944e7"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-284-evidence/after-state.json",
+          "sha256": "971137c37e7a3f4fe4b55d5021934457c87a997527b6f8575cf312e777c439a8"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-284-evidence/activation-v3.json",
+          "sha256": "d72c3f35776e87d47cdc1652e942d0d15894ff26a5802af9a08991f4c38af269"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-284-evidence/activation-v3-run.txt",
+          "sha256": "e39e6bc1275b20ae2cea5130227dcb862f6f20ad4f0650819102eb8c8f127915"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-284-evidence/active-room-ui-v3.out.txt",
+          "sha256": "e988b77be9f5f8af04d4cdb9148806afe5c4b1d6079307ce2d21df8c4985c412"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-284-evidence/active-room-ui-v3.err.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-284-evidence/active-processes.txt",
+          "sha256": "94f738b3ea42707a23e4e6cdbbac86a0dbba8dc2e80f63256772836abfb8a54e"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-284-evidence/root-deep.txt",
+          "sha256": "015603f84e78da66772193bf2cf3b630b932b42273ddc2a510758a3dd8ebdc84"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-284-evidence/root-fast-after.txt",
+          "sha256": "e12952e33df461e0b2582553bce018b1bd62d0980b3e36586ce741b1e4cb17ff"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-284-evidence/lead-cycle.json",
+          "sha256": "d0e1e49ef9be42b5c1796d0ed14355661ff4f38d65f8cf250523aa6eb65c1213"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-284-evidence/http-health.txt",
+          "sha256": "f63e917bc6300c62aedb4f2c06e0c3985cec2d8274a07c28c9e7a2c6bc6e6022"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-284-evidence/t281-regression.txt",
+          "sha256": "b254e9c7b60bf1ec78d4208be5f3495377def476d18927ae4d11dc0bd93ff294"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-284-evidence/test-contracts.txt",
+          "sha256": "9d6468a6e06aea3c802249bcf807f4a931e706df301f4f94114394290bcb1e5d"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-284-evidence/ISSUES-before.txt",
+          "sha256": "0658ca2e4d6f8ef94ca287d60f39ab499d9b5d2c1dbaa094a5151405596806f0"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-284-evidence/ISSUES-after.txt",
+          "sha256": "85b8a799b831af0446ee2eae5fd632171e76a333a7b01ba47a4c29eab2767f61"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-284-evidence/ISSUES-diff.txt",
+          "sha256": "0cd1d9a515948c50192c35e154d63d028fc49e6fe00567b2e431a8c915977dde"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-284-evidence/ROADMAP-before.txt",
+          "sha256": "0bd6d2143f9dcc0313a321cc2c058ef984f076d283c88225825c9cf283af2d13"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-284-evidence/ROADMAP-after.txt",
+          "sha256": "6d301a4607769262a1b58397c5c1de6a7915360124b7ddfc38cab4333a3ac21e"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-284-evidence/ROADMAP-diff.txt",
+          "sha256": "2c425bf2ddd98b3920cedc8e8e00612af42b0e2a2896cdfc77530e62131f72e8"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-284-evidence/activation.json",
+          "sha256": "d273187c2161614dfdb31570d67081f8ce4248fe4aacdc1b932b8cd42bde7ce1"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-284-evidence/activation-v2.json",
+          "sha256": "cb6357c35f0c37dc4cd2bdc43e254b3d6242f02ab70b891029d7a97e70322a37"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-284-evidence/activate_hook.py",
+          "sha256": "f0a5b06a9f3e667eea8cd72ee177a9f6506eb47f63540025af3a1437beed78e8"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-284-evidence/edit_docs_after_activation.py",
+          "sha256": "85f3755181a68df1e2339424eff51e192d45f9f70e715d416f89780b44012286"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-284-evidence/code.diff",
+          "sha256": "e99ad325c8938ca3012fcdac63a4108db3e576d0884cd6eef86b3c48ba62a401"
+        }
+      ],
+      "limitations": "T-284 PASS: owner decision 17.12.2026 17:16 authorized active hook activation. Active room_ui PID 7124 (old 32508) started under free active guard (worker [], detect []) with command python.exe -u C:\\111\\herness\\bin\\room_ui.py --port 8791 --orphan-recovery and env HERNESS_ORPHAN_RECOVERY=1; GUI PID 31092 alive; port 8791 listener 7124. Startup log: warm ready (daemon 6248, boot 4297ms) -> orphan recovery: recovered=0, skipped=1 -> window. Hook ran after pending history upsert before serving. Legacy pending intake intake/T-20261215T173846-aa9b010f.json and history.jsonl byte-identical before/after (sha 098fe9eb.../e5c10f37...); hook skipped because stream.run_start.id T-20261217T072324-5267a86a mismatches; no ledger; legacy owner active run not touched/replayed; no active ask/LLM/QEMU ask; intake not deleted. Summary-only T-281 bug found: enabled hook return dict lacked enabled; fixed bin/room_ui.py result['enabled']=True and T-281 test assertion; T-281 10/10, test_contracts 89/89, py_compile rc0. Health: /history 200 / 200, root deep rc0 709ms, fast rc0 96ms, lead_cycle ok true failures[] warnings[], guard []/[] after. Docs: ISSUES BUG-014 CLOSED production hook active 17.12.2026 with legacy intake untouched caveat; ROADMAP item 4 updated. Rollback: stop 7124, restart without flag and env unset. Activation is process-invocation config (no user/system env/default change); future restarts need same flag/env. No sealed/accept/loopmod/gates/owner-gated changes; no intake deletion. CI pending at finalize; prior T-283 f704137a gates 50072448482 success.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-285",
+      "title": "E-0212 B1/B5 live dev on existing parents (owner-authorized; 4 asks, cap 48 calls/300s per parent, no retries)",
+      "kind": "review",
+      "goal": "Owner authorized live dev on existing B1/B5 per T-278/T-279/E-0212: exactly 4 /ask (2 parents x 2 subtasks), temp stand 8792/8797 with lock, no retries, cap 48 calls and 300s per parent; no active root; use opt-in slot contract prompt/adapter and T-266 validator; record raw answers, parsed slots, validator outcomes, manual semantic review caveat, per-parent calls/seconds/limits, stop rules. This is dev/post-hoc, NOT held-out/rollout/M1 acceptance. If stop condition hits, stop and report; no prompt changes/defaults/E-0208/sealed/loopmod/accept/gates changes.",
+      "acceptance": "Bounded 4-ask live dev executed under E-0212 or honest stop; raw+slots+validator+limits evidence; no held-out/rollout claim.",
+      "status": "open",
+      "owner": null,
+      "impact": 4,
+      "cost": "M",
+      "tie": 35,
+      "created_at": "2026-12-17T14:23:46Z",
+      "claimed_at": null,
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-284"
+      ]
+    },
+    {
+      "id": "T-286",
+      "title": "D-83 recovery first bounded slice (owner-authorized): launcher/safe-mode/LKG/watchdog foundation, temp+tests",
+      "kind": "fix",
+      "goal": "Owner authorized first bounded recovery slice after task-59 design/T-273 gap matrix: implement the smallest coherent production-facing slice from D-83 (e.g. launcher/safe-mode/LKG/watchdog/owner break-glass foundation) with temp tests, explicit failure modes, no breaking active root, no sealed/accept/gates/loopmod/owner-gated bypass; no active deployment unless separately gated; provide gap/status update, evidence, plan for remaining slices. Keep scope bounded: no self-extension, no new agents/cells, no write/shell enabling.",
+      "acceptance": "Minimal coherent recovery slice implemented/tested or honest design if blocked; active untouched; gaps updated; evidence; no overclaim.",
+      "status": "open",
+      "owner": null,
+      "impact": 5,
+      "cost": "L",
+      "tie": 45,
+      "created_at": "2026-12-17T14:23:46Z",
+      "claimed_at": null,
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-284"
+      ]
+    },
+    {
+      "id": "T-287",
+      "title": "EXTERNAL-USE-1: build bank from Harness history (owner: take real questions from history, turn into tasks)",
+      "kind": "review",
+      "goal": "Owner direct decision 17.12 17:16: use C:\\111\\herness\\intake\\history.jsonl (read-only; owner-authorized) to source real owner questions; choose 12 distinct real questions (6 dev / 6 holdout) from history (not synthetic E2E probes; include actual audit/task prompts; preserve wording/ids; sanitize any secrets). Build reports/EXTERNAL-USE-1-HISTORY-BANK.md + JSON, with per-question id, original text, source at/timestamp, expected files, split, difficulty/type; propose task specs for the dev batch and write plan for running them under temp protocol (no live runs in this task). Keep history untouched; no active root/GUI changes. Report ambiguous/too-large questions and replacements.",
+      "acceptance": "12 real history-sourced questions in 6/6 bank with provenance/proposed tasks; no live calls; evidence.",
+      "status": "claimed",
+      "owner": "room-ui",
+      "impact": 5,
+      "cost": "S",
+      "tie": 50,
+      "created_at": "2026-12-17T14:23:46Z",
+      "claimed_at": "2026-12-17T14:23:46Z",
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
       "reason": null,
       "question": null,
       "controls": null,

@@ -112,7 +112,7 @@ def main() -> int:
         with mock.patch.dict(os.environ, env, clear=True):
             res = room_ui.run_orphan_recovery_hook(root=root)
         check("env HERNESS_ORPHAN_RECOVERY=1 hook recovers complete orphan PASS",
-              res.get("enabled") is not False and res.get("counts", {}).get("recovered") == 1
+              res.get("enabled") is True and res.get("counts", {}).get("recovered") == 1
               and res.get("recovered", [{}])[0].get("verdict") == "PASS"
               and not (root / "intake" / f"{name}.json").exists()
               and (root / "intake/done" / f"{name}.json").exists()
@@ -128,7 +128,7 @@ def main() -> int:
         with mock.patch.dict(os.environ, env, clear=True):
             res = room_ui.run_orphan_recovery_hook(cli_flag=True, root=root)
         check("--orphan-recovery flag works independently of env (opt-in)",
-              res.get("counts", {}).get("recovered") == 1
+              res.get("enabled") is True and res.get("counts", {}).get("recovered") == 1
               and history_rows(root)[-1].get("verdict") == "PASS"
               and (root / "intake/done" / f"{name}.json").exists())
 

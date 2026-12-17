@@ -1,0 +1,53 @@
+{
+  "task": "T-284 BUG-014 production activation: enable and verify opt-in orphan-recovery hook on active root/GUI under active guard (owner decision 17.12.2026 17:16)",
+  "verdict": "PASS",
+  "owner_decision": "activate HERNESS_ORPHAN_RECOVERY=1 / --orphan-recovery on active root/GUI under active-guard; intake move not delete; do not touch owner active run; stop if guard busy",
+  "active": {
+    "root": "C:\\111\\herness",
+    "room_ui_pid": 7124,
+    "old_pid": 32508,
+    "gui_pid": 31092,
+    "port": 8791,
+    "command": [
+      "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+      "-u",
+      "C:\\111\\herness\\bin\\room_ui.py",
+      "--port",
+      "8791",
+      "--orphan-recovery"
+    ],
+    "env": {
+      "HERNESS_ORPHAN_RECOVERY": "1"
+    },
+    "startup_summary": "orphan recovery: recovered=0, skipped=1",
+    "guard_before": [
+      [],
+      []
+    ],
+    "guard_after": [
+      [],
+      []
+    ],
+    "legacy_intake_sha": "098fe9eb4b7d24ae73038717d8f4b8814972d48173f326125b74ff0931033067",
+    "history_sha": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+    "intake_history_unchanged": true,
+    "ledger_exists": false,
+    "http_history": 200,
+    "http_root": 200,
+    "root_deep_rc": 0,
+    "root_fast_rc": 0,
+    "lead_cycle_ok": true
+  },
+  "code_change": "bin/room_ui.py: run_orphan_recovery_hook adds enabled=True to recover_orphans result so startup summary prints; tests/t281 asserts enabled true; recovery semantics/default OFF unchanged",
+  "bug_014_docs": "ISSUES.md BUG-014 CLOSED (production hook active 17.12.2026; legacy pending intake untouched because stream.run_start.id mismatch per owner; rollback documented); ROADMAP Wave 0 item 4 updated; T-284 audit note appended",
+  "checks": {
+    "t281_hook": "10/10",
+    "test_contracts": "89/89",
+    "py_compile": "rc0",
+    "pointer_note": "T-284 files produce no new broken pointers; one unrelated working-tree warning from lab/reports/EXTERNAL-USE-1-HISTORY-BANK.md (other task, not staged/touched)",
+    "seal": "0 problems"
+  },
+  "rollback": "stop PID 7124; restart python -u C:\\111\\herness\\bin\\room_ui.py --port 8791 without --orphan-recovery and without HERNESS_ORPHAN_RECOVERY=1; verify port 8791/history/GUI",
+  "no_active_run_touched": "no active ask/QEMU ask/new LLM; old pending intake/history hashes unchanged; no deletion; legacy owner run not replayed; GUI PID 31092 alive",
+  "ci": "pending at finalize; prior T-283 f704137a gates 50072448482 success"
+}

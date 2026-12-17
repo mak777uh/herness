@@ -1,0 +1,32 @@
+{
+ "at": "2026-12-17T17:26:42+0300",
+ "old_pid": 32508,
+ "port": 8791,
+ "env": {
+  "HERNESS_ORPHAN_RECOVERY": "1"
+ },
+ "command": [
+  "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+  "-u",
+  "C:\\111\\herness\\bin\\room_ui.py",
+  "--port",
+  "8791"
+ ],
+ "guard_before": [
+  [],
+  []
+ ],
+ "port_free_after_stop": true,
+ "new_pid": 16144,
+ "http_history_ok": true,
+ "new_process_poll": null,
+ "listeners_after": [
+  "16144"
+ ],
+ "log_out_tail": [
+  "тёплая комната: ready (boot 4297 мс, daemon 6248)",
+  "prestart preflight: build_room --check rc=1 — первый ask проверит снова",
+  "окно: http://127.0.0.1:8791"
+ ],
+ "log_err_tail": []
+}

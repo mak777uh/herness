@@ -1,0 +1,8 @@
+--- active process snapshot
+room_ui_pid=7124 gui_pid=31092
+command:
+C:\Users\Admin\AppData\Local\Programs\Python\Python313\python.exe -u C:\111\herness\bin\room_ui.py --port 8791 --orphan-recovery
+--- listener 8791:
+7124
+--- active guard:
+[] []

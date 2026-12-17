@@ -277,7 +277,9 @@ def run_orphan_recovery_hook(*, cli_flag: bool = False, root: Path | None = None
         return {"enabled": False, "applied": False, "recovered": 0, "skipped": 0}
     try:
         from core.orphan_recovery import recover_orphans
-        return recover_orphans(root or ROOT, apply=True)
+        result = recover_orphans(root or ROOT, apply=True)
+        result["enabled"] = True
+        return result
     except Exception as exc:  # noqa: BLE001 — hook must not block the window
         print(f"orphan recovery hook failed: {type(exc).__name__}: {exc}", file=sys.stderr)
         return {"enabled": True, "applied": True, "recovered": 0,

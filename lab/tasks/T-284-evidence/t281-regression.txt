@@ -1,0 +1,12 @@
+[ok] default OFF: hook returns disabled, does not call recovery/mutate
+[ok] env HERNESS_ORPHAN_RECOVERY=1 hook recovers complete orphan PASS
+[ok] env ON hook creates exactly one ledger line / no duplicate history
+[ok] --orphan-recovery flag works independently of env (opt-in)
+[ok] main default OFF: returns 0, server starts, orphan untouched, no recovery called
+[ok] main env ON (missing history): pending row upserted then orphan recovered before server sees it
+[ok] main --orphan-recovery recovers before serving (flag path)
+[ok] main env ON live worker: active guard skips recovery; server starts; pending intake untouched
+[ok] main env ON incomplete journal: honest UNKNOWN, intake moved, server starts
+[ok] hook exception is swallowed and startup still returns 0/server starts
+
+T-281 orphan recovery hook: 10/10 ok; провалов: 0
