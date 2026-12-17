@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T19:12:04Z",
+  "updated_at": "2026-12-17T19:27:08Z",
   "tasks": [
     {
       "id": "T-101",
@@ -14626,18 +14626,49 @@
       "kind": "review",
       "goal": "Owner D-107 Audit 3: architecture/experiment audit of all three CELL-TOOLS-R1 proposals (general proposal, ingest/edit addendum D-105, tooling-first-principles D-106) against current architecture and evidence (use T-301 outputs if present). Merge overlaps, record contradictions, compare alternative architectures (capability/permission model; Network Intelligence Gateway vs net.sync→fixture; edit/apply + verify in scratch; exec profiles vs disposable jobs; Rust TCB/Python/WASM/QEMU; Operation IR vs finite templates; pinned corpus vs snapshots vs live broker; composition norm-stack). For every interesting idea record disposition: accept-for-research / needs-code-audit / deferred / reject-WITH-reason; nothing discarded silently. Recommend first slice order (lead preliminary S1 envelope+grep no new powers, S2 apply+verify scratch [our prior edit-first], S3 pinned corpus, S4 snapshots+host fetch, S5 composition+injection recall+A/B) and concrete preregs/negative controls/measurements (Q and call/token costs, no speed-only claim). No implementation, no write/shell/network enable, no active/LLM. Output reports/AUDIT-3-ARCHITECTURE-20261217.md + JSON; feed plan integration.",
       "acceptance": "All ideas dispositioned with rationale; alternatives/benchmarks/preregs/ordering; report/JSON; no code/active changes.",
-      "status": "claimed",
+      "status": "done",
       "owner": "room-ui",
       "impact": 4,
       "cost": "M",
       "tie": 45,
       "created_at": "2026-12-17T18:47:51Z",
       "claimed_at": "2026-12-17T18:53:10Z",
-      "finished_at": null,
+      "finished_at": "2026-12-17T19:27:08Z",
       "prereg": null,
-      "verdict": null,
-      "evidence": [],
-      "limitations": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "lab/reports/AUDIT-3-ARCHITECTURE-20261217.md",
+          "sha256": "54ef80448f4f10da1d2bb88adaff1be624849247f8223afb4be06b46af1ca4f0"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/reports/AUDIT-3-ARCHITECTURE-20261217.json",
+          "sha256": "3befad8fb4d755e3389652696069d9aea747fa5c5d0a026ff54c8b77b16bc2cb"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-303-evidence/AUDIT-3-ARCHITECTURE-20261217.md",
+          "sha256": "54ef80448f4f10da1d2bb88adaff1be624849247f8223afb4be06b46af1ca4f0"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-303-evidence/AUDIT-3-ARCHITECTURE-20261217.json",
+          "sha256": "3befad8fb4d755e3389652696069d9aea747fa5c5d0a026ff54c8b77b16bc2cb"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-303-evidence/build_audit3.py",
+          "sha256": "edf066ddab25c66db47063d2d5936517ba1e2dbace440aac6f08c1ce0e81505b"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-303-evidence/build-output.txt",
+          "sha256": "08f8e15d6b327ee816b8b6adccef8bf8a8bd1da5f958de57e9e88c7eedf12396"
+        }
+      ],
+      "limitations": "T-303 PASS (audit-only, no implementation): independent architecture/experiment Audit 3 covering D-104/D-105/D-106 CELL-TOOLS-R1 and all later owner inputs D-108..D-113 read in full (D-108 H1-H10/P1-P8, D-109 invisibility, D-110 Cell=(I,S,A,B,E,R)/N-01..N-04/stages A-E/PROJECT_STATE, D-111 three channels/evidence outside write closure/germline-soma/host anchor/transport/P0-P2/freezes, D-112 organization>agent/two membranes/DYNAMIC-CLOSURE-01/Marfagenez claims to verify, D-113 OrgKernel six entities/four planes/capability algebra/roles/maintenance/R0->Organization/metrics). Registers: 30 CELL-TOOLS ideas + 10 H + 8 P + 12 D-109 ideas/7 consequences + 22 D-110 + 19 D-111 + 13 D-112 + 18 D-113 = 114 ideas, all dispositioned (accept-for-research / needs-verification / deferred / reject-WITH-reason; no silent discard); 20 contradictions/overlaps; 29 claims-to-verify (all D-108..D-113 numbers and code/security/transport/status claims are NOT facts of Audit 3; T-302 PASS already verifies numbers, T-302 report should be used for facts; Audit 3 did not verify live code); Q=(S,T,C,M,R,E), benchmarks A/B/C, 11 negative controls, prereg criteria S0-S5, owner decision inventory, recommended order S1->S2->S3->S4->S5 with S0/H1/H9 owner-gated parallel; S1 no new powers after T-302 baseline; S2 requires independent evidence/host anchor; S4 requires transport (virtio/vsock) + T-302/security prereg; loopmod split/germline-soma is self-change/D-92 prerequisite not S1/S2; Recovery T-286/D-112 dynamic closure is S0/owner-approved isolated staging, owner rescue external; OrgKernel R0/Recovery/Network/Code/Cells/Organization and D-110 stages A-E mapped as stages/gated, not big-bang; OrgKernel/roles/new cells are post-R1/E research with no new agents/cells in T-303. D-109 §9 applies to Audit 3 itself (same-species LLM, not independent external proof); Marfagenez external claims to verify and not biological proof. No implementation, code/active GUI/root/keys/LLM/ask/network/write/shell, no new agents/cells; no live experiments. Board/AUDIT-LOG updated; report+JSON in lab/reports and T-303 evidence; pointer gate 0 problems; build_audit3.py py_compile OK (only docs/evidence changed).",
       "reason": null,
       "question": null,
       "controls": null,

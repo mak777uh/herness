@@ -1,14 +1,15 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-17T19:12:04Z`; задач: 199; open: 1; active: 1; blocked: 54; done: 143; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-17T19:27:08Z`; задач: 199; open: 1; active: 0; blocked: 54; done: 144; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- готовых open-задач нет; см. вопросы и blocked.
+- `T-304` — AUDIT integration — merge all findings/ideas into plan, no silent discard
+- acceptance: All three audit registers reconciled into plan with records/rationale; checks/evidence; no code/active changes.
 
 ## Активные
 
-- `T-303` — AUDIT 3 — architecture/experiments audit + ordering of CELL-TOOLS-R1 ideas (no implementation) (owner: room-ui)
+- —
 
 ## Вопросы, требующие ответа
 

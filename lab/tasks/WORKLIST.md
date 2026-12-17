@@ -1,24 +1,27 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T19:12:04Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T19:27:08Z`.
 
 ## Сводка
 - всего задач: 199
-- open: 1; active: 1; blocked: 54; done: 143
+- open: 1; active: 0; blocked: 54; done: 144
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- нет готовых open-задач.
+- `T-304` — AUDIT integration — merge all findings/ideas into plan, no silent discard
+  - goal: Owner D-107 audit integration: after audits 1–3, consolidate their registers into the plan with zero silent discard. For each idea/finding disposition accepted-for-research / needs-verification / planned task / deferred / rejected-with-recorded-rationale; update lab GOAL/ROADMAP/STATE/STATUS, queue.json/QUEUE, ISSUES/PROBLEMS/QUESTIONS/AUDIT-LOG; keep D-103..D-107 trace; do not overwrite raw. No code/active changes; checks/evidence.
+  - acceptance: All three audit registers reconciled into plan with records/rationale; checks/evidence; no code/active changes.
 
 ## Готовые к взятию (порядок `next`)
 
-- —
+- `T-304` · impact 4 · S · tie 30 — AUDIT integration — merge all findings/ideas into plan, no silent discard
+  - acceptance: All three audit registers reconciled into plan with records/rationale; checks/evidence; no code/active changes.
 
 ## Активные
 
-- `T-303` — AUDIT 3 — architecture/experiments audit + ordering of CELL-TOOLS-R1 ideas (no implementation) · owner: room-ui · status: claimed
+- —
 
 ## Заблокированные и вопросы
 
@@ -133,6 +136,7 @@
 
 ## Закрытые (последние)
 
+- `T-303` — PASS · 2026-12-17T19:27:08Z — AUDIT 3 — architecture/experiments audit + ordering of CELL-TOOLS-R1 ideas (no implementation)
 - `T-302` — PASS · 2026-12-17T19:12:04Z — AUDIT 2 — code/security factual audit of CELL-TOOLS-R1 claims (read-only)
 - `T-301` — PASS · 2026-12-17T18:56:02Z — Owner-directed audit-first pass: trace D-103/D-104 + CELL-TOOLS-R1 into plan; audit capability/network/coding claims
 - `T-300` — PASS · 2026-12-17T18:50:50Z — BUG-027 P2: fix plus-menu clipped below viewport at 1280x720 (VF-299-1), new screenshots/tests
@@ -152,7 +156,6 @@
 - `T-285` — PASS · 2026-12-17T14:40:01Z — E-0212 B1/B5 live dev on existing parents (owner-authorized; 4 asks, cap 48 calls/300s per parent, no retries)
 - `T-287` — PASS · 2026-12-17T14:32:18Z — EXTERNAL-USE-1: build bank from Harness history (owner: take real questions from history, turn into tasks)
 - `T-284` — PASS · 2026-12-17T14:31:39Z — BUG-014 activation: enable opt-in orphan recovery hook on active root/GUI with active-guard + verify
-- `T-283` — PASS · 2026-12-17T14:11:07Z — ISSUES register audit: verify remaining BUG-003/006/007/009 statuses and close stale fixed ones honestly
 
 ## Stuck-guard
 
