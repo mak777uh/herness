@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T03:09:30Z",
+  "updated_at": "2026-12-17T03:12:37Z",
   "tasks": [
     {
       "id": "T-101",
@@ -9903,18 +9903,64 @@
       "kind": "fix",
       "goal": "Audit 17.12-3 sect.4 P2: herness-ui/src/worker.rs starts at previous file size; stream.rs resets offset only when file shrinks, so new same/longer run stream can skip start; on stop no guaranteed final read. Reproduce with Rust unit tests (stream overwrite equal length, longer, done before stop), then fix: bind stream to run_id or detect new run header even when size>=old, final drain on stop before UI marks finished; no missing terminal. Preserve existing semantics; no active/deploy; temp tests/screenshots only; no sealed/accept/gates. Report evidence.",
       "acceptance": "Repro old code/negative tests; fix; all UI tests; temp only; limits; no active/sealed changes.",
-      "status": "claimed",
+      "status": "done",
       "owner": "room-ui",
       "impact": 4,
       "cost": "M",
       "tie": 30,
       "created_at": "2026-12-17T02:59:17Z",
       "claimed_at": "2026-12-17T02:59:18Z",
-      "finished_at": null,
+      "finished_at": "2026-12-17T03:12:37Z",
       "prereg": null,
-      "verdict": null,
-      "evidence": [],
-      "limitations": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-260-evidence/red-before-fix.txt",
+          "sha256": "a536b50740cd89fc786e68836da3734a8a696db0e983aea01474f26a009f82b2"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-260-evidence/all-ui-tests.txt",
+          "sha256": "c1b6bf3dc4cefcc59b9c58ff43dfe975afcd4982655701ef39ba5b8ae3f65476"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-260-evidence/worker-tests-x5.txt",
+          "sha256": "e9539c473ff641c2eddcbbf1d215d9507f90ec3bd550abdee0e42fd9f6d68f88"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-260-evidence/REPORT.md",
+          "sha256": "acf2c395840652ebbff485249b045104eba2adc88a70ca18c27e9a9c23e385d3"
+        },
+        {
+          "kind": "file",
+          "ref": "herness-ui/src/stream.rs",
+          "sha256": "3829750d9b3edf45d0e9123e358fbd71eb28b5dbcaac1037a2517ca5cf5201b7"
+        },
+        {
+          "kind": "file",
+          "ref": "herness-ui/src/worker.rs",
+          "sha256": "6b01f0389d8681e2b3873ab27c2127eb4df516d0a2d9bc73203b67d1ad150164"
+        },
+        {
+          "kind": "file",
+          "ref": "herness-ui/src/a11y.rs",
+          "sha256": "03faa4cb609c527085e9f126e3943686fdd85c4b96291b9facf965245693731a"
+        },
+        {
+          "kind": "file",
+          "ref": "herness-ui/src/app.rs",
+          "sha256": "9b083e4918097881702c69907c1b6b0125ae41480edc43fe93fa15a00332b404"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/ISSUES.md",
+          "sha256": "5c66cc6bb46ae51ce8585e9089d123ee455e463076da51cff85eb7221e24ccdc"
+        }
+      ],
+      "limitations": "T-260 PASS — audit 17.12-3 P2 live stream. RED до фикса (red-before-fix.txt): 3 новых worker-теста на старом коде = 1 passed/3 failed (equal-length overwrite не наблюдался; longer overwrite терял run_start/начало; done-before-stop не доходил до UI). FIX (UI only): herness-ui/src/stream.rs — StreamTailState (offset + FNV-1a fingerprint потреблённого префикса), tail_events_tracked сбрасывает чтение на byte 0 при changed prefix даже если новый размер >= старого; обычный append reset=false; семантика complete-line/broken-line и tail_events сохранены. worker.rs — StreamTailState::at_end захвачен синхронно до spawn потока/прогона, монитор использует tracked tail, после stop гарантированный финальный poll/drain до join; monitor по-прежнему join до отправки Finished. Только test-harness: a11y.rs/app.rs headless debug тесты очищают ignored TexturesDelta (epaint debug assertion при отсутствии renderer), runtime-код не менялся. TESTS: cargo test -- --test-threads=1 в herness-ui: lib 143/143, bin 4/4, CLI/doc 0, rc 0 (all-ui-tests.txt; новые stream+worker тесты и все T-170/T-176 AccessKit/a11y тесты зелёные); worker suite 4/4 ×5 подряд (worker-tests-x5.txt); stream 10/10. LIMITS: только temp-FS Rust unit/bin тесты; live QEMU/real GUI deploy/screenshot/EOF live not run; active GUI/root/data не трогались; no deploy/restart; no sealed/loopmod/accept/gates changes. Final drain — один synchronous poll после stop (writer contract: done пишется до выхода accept-run; worker joins monitor before Finished); тест покрывает done, записанный непосредственно перед stop. Evidence REPORT.md; ISSUES.md §T-260; board T-260 done PASS.",
       "reason": null,
       "question": null,
       "controls": null,

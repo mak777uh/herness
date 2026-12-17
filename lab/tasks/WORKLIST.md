@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T03:09:30Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T03:12:37Z`.
 
 ## Сводка
 - всего задач: 155
-- open: 0; active: 1; blocked: 54; done: 100
+- open: 0; active: 0; blocked: 54; done: 101
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -18,7 +18,7 @@
 
 ## Активные
 
-- `T-260` — Audit 17.12-3 P2: UI live stream can miss equal/longer overwrite or done-before-stop · owner: room-ui · status: claimed
+- —
 
 ## Заблокированные и вопросы
 
@@ -133,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-260` — PASS · 2026-12-17T03:12:37Z — Audit 17.12-3 P2: UI live stream can miss equal/longer overwrite or done-before-stop
 - `T-259` — PASS · 2026-12-17T03:09:30Z — Audit 17.12-3 P1: strict numeric count + answer vs evidence — test must enforce its own requirement
 - `T-258` — PASS · 2026-12-17T02:57:23Z — T-257 CI integration: authorize new loopmod pin via proper W03/W18 successor, no gate weakening
 - `T-257` — PASS · 2026-12-17T02:40:41Z — T-256 successor: cited source canonical path + per-citation outcomes (E-0198 sealed)
@@ -152,7 +153,6 @@
 - `T-186` — PASS · 2026-12-16T22:59:27Z — T-185 follow-up: CI 8721e18/162eca2 + rough-10 on current runtime (M1 overall)
 - `T-185` — PARTIAL · 2026-12-16T22:54:15Z — M1 host next after T-183: enqueue / pre-ask overhead — один безопасный кандидат
 - `T-183` — PARTIAL · 2026-12-16T22:43:03Z — M1 host: next candidate after fast-stamp — accept-run pre/post / enqueue
-- `T-184` — PASS · 2026-12-16T22:41:01Z — Active-window visual smoke: использование owner-approved restart/in-app screenshot (T-181 unblocked path)
 
 ## Stuck-guard
 

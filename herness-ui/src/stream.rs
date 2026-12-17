@@ -547,6 +547,122 @@ pub fn tail_events(path: &Path, offset: u64) -> TailResult {
     }
 }
 
+/// T-260: stateful stream follower. Besides the offset, it keeps a fingerprint
+/// of the already consumed prefix. A new run rewrites stream.jsonl from byte 0;
+/// when the new file is equal-length or longer, the old offset is still inside
+/// the new file, so size comparison alone cannot detect it. A changed consumed
+/// prefix means a new run and resets the read to byte 0. Normal appends keep the
+/// prefix unchanged. `at_end()` is captured by the caller before spawning the
+/// run/thread, so an old stream is skipped without skipping the next run.
+#[derive(Clone, Debug)]
+pub struct StreamTailState {
+    offset: u64,
+    anchor: Option<u64>,
+}
+
+impl Default for StreamTailState {
+    fn default() -> Self {
+        Self {
+            offset: 0,
+            anchor: Some(prefix_fingerprint(&[])),
+        }
+    }
+}
+
+fn prefix_fingerprint(bytes: &[u8]) -> u64 {
+    // FNV-1a: only used to distinguish an unchanged consumed prefix from a
+    // rewritten file; not a security boundary.
+    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+    for &byte in bytes {
+        hash ^= byte as u64;
+        hash = hash.wrapping_mul(0x0000_0100_0000_01b3);
+    }
+    hash
+}
+
+impl StreamTailState {
+    /// Start after the current file (if any), remembering its bytes as the
+    /// old-run anchor. Call synchronously before the new run can rewrite it.
+    pub fn at_end(path: &Path) -> Self {
+        let bytes = fs::read(path).unwrap_or_default();
+        Self {
+            offset: bytes.len() as u64,
+            anchor: Some(prefix_fingerprint(&bytes)),
+        }
+    }
+
+    pub fn at_start() -> Self {
+        Self::default()
+    }
+
+    pub fn offset(&self) -> u64 {
+        self.offset
+    }
+}
+
+/// Read new complete JSONL lines using stateful overwrite detection.
+/// Semantics of complete-line reads and broken-line skipping match `tail_events`.
+pub fn tail_events_tracked(path: &Path, state: &mut StreamTailState) -> TailResult {
+    let bytes = match fs::read(path) {
+        Ok(bytes) => bytes,
+        Err(_) => {
+            return TailResult {
+                events: Vec::new(),
+                new_offset: state.offset,
+                reset: false,
+            }
+        }
+    };
+    let old_offset = state.offset;
+    let mut reset = false;
+    let mut start = old_offset as usize;
+    if old_offset > 0 {
+        let shorter = (bytes.len() as u64) < old_offset;
+        let prefix_changed = !shorter
+            && state
+                .anchor
+                .map(|anchor| prefix_fingerprint(&bytes[..old_offset as usize]) != anchor)
+                .unwrap_or(false);
+        if shorter || prefix_changed {
+            reset = true;
+            start = 0;
+        }
+    }
+    let slice = &bytes[start.min(bytes.len())..];
+    let Some(last_nl) = slice.iter().rposition(|&b| b == b'\n') else {
+        let new_offset = if reset { 0 } else { old_offset };
+        state.offset = new_offset;
+        state.anchor = Some(prefix_fingerprint(&bytes[..new_offset as usize]));
+        return TailResult {
+            events: Vec::new(),
+            new_offset,
+            reset,
+        };
+    };
+    let consumed = last_nl + 1;
+    let text = String::from_utf8_lossy(&slice[..consumed]);
+    let mut events = Vec::new();
+    for line in text.lines() {
+        let line = line.trim();
+        if line.is_empty() {
+            continue;
+        }
+        if let Ok(value) = serde_json::from_str::<Value>(line) {
+            if value.is_object() {
+                events.push(value);
+            }
+        }
+    }
+    let new_offset = (start + consumed) as u64;
+    state.offset = new_offset;
+    state.anchor = Some(prefix_fingerprint(&bytes[..new_offset as usize]));
+    TailResult {
+        events,
+        new_offset,
+        reset,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -688,6 +804,65 @@ mod tests {
         assert!(r4.reset, "truncate → reset");
         assert_eq!(r4.events.len(), 1);
         assert_eq!(r4.new_offset, fs::metadata(&path).unwrap().len());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    /// T-260: tracked tail detects equal-length and longer rewrites via the
+    /// consumed-prefix anchor; normal appends keep reset=false.
+    #[test]
+    fn tracked_tail_resets_on_equal_and_longer_overwrite_but_not_append() {
+        let dir = std::env::temp_dir().join(format!(
+            "herness-stream-tracked-test-{}-{}",
+            std::process::id(),
+            chrono::Local::now().timestamp_millis()
+        ));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("stream.jsonl");
+        let old = "{\"type\":\"run_start\",\"id\":\"OLD-1\"}\n{\"type\":\"done\",\"verdict\":\"PASS\"}\n";
+        fs::write(&path, old).unwrap();
+        let mut state = StreamTailState::at_end(&path);
+        let r0 = tail_events_tracked(&path, &mut state);
+        assert!(!r0.reset && r0.events.is_empty());
+        assert_eq!(state.offset(), old.len() as u64);
+
+        // Равная длина: старый offset указывает на конец нового файла, но
+        // изменившийся consumed-prefix обязан дать reset и чтение с начала.
+        let equal = "{\"type\":\"run_start\",\"id\":\"NEW-1\"}\n{\"type\":\"done\",\"verdict\":\"FAIL\"}\n";
+        assert_eq!(old.len(), equal.len());
+        fs::write(&path, equal).unwrap();
+        let r1 = tail_events_tracked(&path, &mut state);
+        assert!(r1.reset, "equal-length rewrite must reset");
+        assert_eq!(r1.events.len(), 2);
+        assert_eq!(r1.events[0]["id"], "NEW-1");
+        assert_eq!(r1.new_offset, equal.len() as u64);
+
+        // Обычный append не меняет уже потреблённый префикс.
+        {
+            use std::io::Write;
+            let mut f = fs::OpenOptions::new().append(true).open(&path).unwrap();
+            writeln!(f, "{{\"type\":\"delta\",\"text\":\"ok\"}}").unwrap();
+        }
+        let r2 = tail_events_tracked(&path, &mut state);
+        assert!(!r2.reset, "append must not reset");
+        assert_eq!(r2.events.len(), 1);
+        assert_eq!(r2.events[0]["text"], "ok");
+
+        // Более длинная перезапись: старый offset меньше нового размера.
+        let longer = concat!(
+            "{\"type\":\"run_start\",\"id\":\"NEW-LONG\"}\n",
+            "{\"type\":\"phase\",\"phase\":\"thinking\"}\n",
+            "{\"type\":\"llm_start\",\"call\":1}\n",
+            "{\"type\":\"delta\",\"text\":\"Новый\"}\n",
+            "{\"type\":\"done\",\"verdict\":\"PASS\"}\n"
+        );
+        assert!(longer.len() > equal.len() + 30);
+        fs::write(&path, longer).unwrap();
+        let r3 = tail_events_tracked(&path, &mut state);
+        assert!(r3.reset, "longer rewrite must reset from start");
+        assert_eq!(r3.events.len(), 5);
+        assert_eq!(r3.events[0]["id"], "NEW-LONG");
+        assert_eq!(r3.new_offset, longer.len() as u64);
         let _ = fs::remove_dir_all(&dir);
     }
 

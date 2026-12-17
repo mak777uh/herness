@@ -7243,16 +7243,21 @@ mod t161_ask_form_tests {
             egui::pos2(0.0, 0.0),
             egui::vec2(1100.0, 900.0),
         ));
-        let out = ctx.run_ui(raw, |ui| {
+        let mut out = ctx.run_ui(raw, |ui| {
             egui::ScrollArea::vertical().show(ui, |ui| add(ui));
         });
-        out.platform_output
+        let nodes = out.platform_output
             .accesskit_update
+            .take()
             .expect("accesskit tree update")
             .nodes
             .into_iter()
             .map(|(_, node)| node)
-            .collect()
+            .collect();
+        // Headless debug tests have no renderer to consume the ignored texture
+        // uploads; clear them so egui's unapplied-delta assertion is not fatal.
+        out.textures_delta.clear();
+        nodes
     }
 
     #[test]
@@ -7333,9 +7338,10 @@ mod t161_ask_form_tests {
             ));
             raw
         };
-        let _ = ctx.run_ui(base(), |ui| {
+        let mut first = ctx.run_ui(base(), |ui| {
             egui::ScrollArea::vertical().show(ui, |ui| ask_cards_block(ui, &cards));
         });
+        first.textures_delta.clear();
         let mut raw = base();
         raw.events.push(egui::Event::Key {
             key: Key::Tab,
@@ -7344,10 +7350,11 @@ mod t161_ask_form_tests {
             repeat: false,
             modifiers: egui::Modifiers::NONE,
         });
-        let out = ctx.run_ui(raw, |ui| {
+        let mut out = ctx.run_ui(raw, |ui| {
             egui::ScrollArea::vertical().show(ui, |ui| ask_cards_block(ui, &cards));
         });
-        let update = out.platform_output.accesskit_update.expect("accesskit update");
+        let update = out.platform_output.accesskit_update.take().expect("accesskit update");
+        out.textures_delta.clear();
         let focus = update.focus;
         let focused = update.nodes.iter().find(|(id, _)| *id == focus).map(|(_, n)| n);
         assert!(focused.is_some(), "Tab focus id {focus:?} not in tree; nodes={:?}", update.nodes.iter().map(|(id,n)| (format!("{id:?}"), n.role(), n.label().map(str::to_string))).collect::<Vec<_>>());
