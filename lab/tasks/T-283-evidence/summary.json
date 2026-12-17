@@ -1,0 +1,44 @@
+{
+  "task": "T-283 audit stale BUG-003/006/007/009 in ISSUES.md + fix stale ROADMAP head/today facts",
+  "verdict": "PASS (read-only audit + documentation updates)",
+  "start_head": "6353ab6e",
+  "head": "6353ab6ef27afbdef31a1d53966f0c090afcff4b",
+  "calls_in_t283": 0,
+  "code_changed": false,
+  "runtime_or_active_changed": false,
+  "adjudication": {
+    "BUG-003": {
+      "status": "CLOSED",
+      "date": "2026-12-17",
+      "evidence": "E2E 20261217-165833 3/3 PASS calls1 strict44; task warm logs daemon ready 16:58:59 qemu_pid=10756 boot_ms=4500 before first ask; first_feedback 36/28/27ms; tasks 2/3 same pid/no reboot; warm_boot_ms=4500 all rows"
+    },
+    "BUG-006": {
+      "status": "CLOSED",
+      "date": "2026-12-17",
+      "evidence": "commit 8a3898c8 formats F-0106 per lab/failures and removes runtime intake/done pointer; gates CI 50069713617 at HEAD 6353ab6e success; pointers --check 0 problems"
+    },
+    "BUG-007": {
+      "status": "OPEN (partial)",
+      "gap": "temp G1 165833 3/3 PASS strict44 (3.3/3.5/5.3s), rough 104709 9 PASS+1 known blocked accepted, UI-AUDIT UI-часть 15.12; but queue task-30/37/54 still in_progress, M1 PARTIAL/G2 E-0195 open, active/release G1 incomplete, UI-AUDIT N/A real stream T37.3/bridge-off/interactive clicks/Goal/Continuous/task-6/14/15/41/48/memory; all-works unproven"
+    },
+    "BUG-009": {
+      "status": "OPEN",
+      "gap": "queue task-6/14/15 still in_progress; UI-AUDIT-20261215T1808Z ux_debts: task-6 attachments/vision e2e, real Goal/Continuous, timer, model/effort, streaming steps; task-14 host-tool/live archive/board; task-15 memory/compaction/provider menu/e2e; full modes UI audit/G3 not closed"
+    },
+    "BUG-014": {
+      "status": "OPEN (production, unchanged)",
+      "note": "T-280/T-281 offline/temp-tested; active-root activation/verification owner-gated; row untouched"
+    }
+  },
+  "roadmap_updated": "C:\\111\\herness-lab\\ROADMAP.md — header date, Done block, Wave 0 items 1/2/4/5 (E2E 165833, M1 PARTIAL, rough 104709, gates 50069713617/HEAD 6353ab6e, BUG-014 production open), Wave 1 E-0208 HOLD/T-279 offline, queue T-283",
+  "checks": {
+    "gates_run": "50069713617 success at 6353ab6e",
+    "pointers": "0 problems",
+    "local_tests": "none (read-only audit)",
+    "issue_bug014_row_unchanged": true
+  },
+  "scope": "no code/runtime/active/GUI/deploy changes; no sealed/accept/loopmod/gates/owner-gated changes; no new prereg/registry; only ISSUES.md/ROADMAP.md documentation updates in herness-lab and evidence/result/board/worklist/agentstate in repo",
+  "seal": "0 problems (after final check)",
+  "pointers": "0 problems (after final check)",
+  "ci": "pending at finalize; prior T-282 6353ab6e gates 50069713617 success"
+}

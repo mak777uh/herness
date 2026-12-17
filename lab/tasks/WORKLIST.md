@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T13:57:28Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T14:11:07Z`.
 
 ## Сводка
-- всего задач: 177
-- open: 0; active: 0; blocked: 54; done: 123
+- всего задач: 178
+- open: 0; active: 0; blocked: 54; done: 124
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -133,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-283` — PASS · 2026-12-17T14:11:07Z — ISSUES register audit: verify remaining BUG-003/006/007/009 statuses and close stale fixed ones honestly
 - `T-282` — PASS · 2026-12-17T13:57:28Z — OPT-025 investigate r-typo-short extra call (1→2) in fresh rough-10 after T-264/T-277
 - `T-281` — PASS · 2026-12-17T08:40:01Z — BUG-014 hook integration: opt-in orphan recovery on host startup/restart before serving (temp only)
 - `T-280` — PASS · 2026-12-17T08:26:10Z — BUG-014 P0 orphan-recovery backend after GUI deploy/restart: recover without new model call
@@ -152,7 +153,6 @@
 - `T-266` — PASS · 2026-12-17T04:51:47Z — E-0208 successor: B1 5+5 source slots — parent requirement validation (opt-in prototype)
 - `T-265` — PASS · 2026-12-17T04:39:58Z — Audit 17.12-3 P1: composite task_scope — JSON null→'None' PASS, duplicate IDs; B1 schema/RED
 - `T-264` — PASS · 2026-12-17T04:29:25Z — OPT-024 fix: make count answer strictly numeric while keeping evidence separate (prompt/format, sealed successor if needed)
-- `T-263` — PASS · 2026-12-17T04:11:17Z — OPT-024 P1: strict count regression after T-262 — answer has DONE explanation; enforce strict in headless E2E
 
 ## Stuck-guard
 

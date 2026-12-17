@@ -1,0 +1,131 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-283 audit: BUG-003 CLOSED — E2E 20261217-165833 3/3 PASS calls1 strict44, warm daemon ready 16:58:59 pid 10756 boot_ms 4500 before first ask, first_feedback 36/28/27ms, tasks 2/3 same pid/no reboot; BUG-006 CLOSED — 8a3898c8 F-0106 format/runtime pointer fix, gates CI 50069713617 success at 6353ab6e, pointers 0; BUG-007 OPEN gap task-30/37/54 in_progress/M1 PARTIAL/G2 open/active-release G1 incomplete/UI-AUDIT N-A; BUG-009 OPEN gap task-6/14/15 in_progress/ux_debts/UI audit modes not closed; BUG-014 production OPEN row unchanged.",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "T-283 documentation: ISSUES.md rows for BUG-003/006/007/009 updated with evidence/date/gaps + T-283 note; BUG-014 row byte-identical; ROADMAP head/today facts updated (165833, M1 PARTIAL, rough 104709, gates 50069713617/HEAD 6353ab6e, BUG-014 production open, E-0208 HOLD, queue); read-only checks pointers 0/no local tests.",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-283-evidence/REPORT.md",
+      "sha256": "cfb9cfca99d2087a388a1301a04f7a7637e9c64fe3f7b7756d1480a9f8f7d811"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-283-evidence/summary.json",
+      "sha256": "ea828beecd44aa57b2b507e80bea78de3d1f4c0a23b5ce472343149d47886ca6"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-283-evidence/ISSUES-before.txt",
+      "sha256": "8c31356856b0c53720216ce6998e9ea2f4725c338efc939457236b2c421a8490"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-283-evidence/ISSUES-after.txt",
+      "sha256": "0658ca2e4d6f8ef94ca287d60f39ab499d9b5d2c1dbaa094a5151405596806f0"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-283-evidence/ISSUES-diff.txt",
+      "sha256": "c5c35f48ffb26afb9302bcbb60051707b59cd369ace39f2875f05972062928eb"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-283-evidence/ROADMAP-before.txt",
+      "sha256": "ec41def878dc6ead6ed4477aa189c0cc614ae6dea06d7f57149c1aee44b24fda"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-283-evidence/ROADMAP-after.txt",
+      "sha256": "0bd6d2143f9dcc0313a321cc2c058ef984f076d283c88225825c9cf283af2d13"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-283-evidence/ROADMAP-diff.txt",
+      "sha256": "0470c8425a16f91eeca13734889957301ff1ad1ed75c8d90654756311e679147"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-283-evidence/E2E-165833-result.json",
+      "sha256": "2926aaf9f43c62526e94b1b29776ec3d0480e974f4a37980e057a261706735b8"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-283-evidence/E2E-165833-task-1-warm.log",
+      "sha256": "dcde62b7f7064b64d7c77af979c0e8d9c17bde7dcad671d0638e7123ba2b2c1d"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-283-evidence/E2E-165833-task-2-warm.log",
+      "sha256": "dcde62b7f7064b64d7c77af979c0e8d9c17bde7dcad671d0638e7123ba2b2c1d"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-283-evidence/E2E-165833-task-3-warm.log",
+      "sha256": "dcde62b7f7064b64d7c77af979c0e8d9c17bde7dcad671d0638e7123ba2b2c1d"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-283-evidence/E2E-165833-stream-1.jsonl",
+      "sha256": "25e4c7172ea53752a14cf7945a96766eb6af9eb6b9146fd1d349863cba601354"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-283-evidence/E2E-165833-stream-2.jsonl",
+      "sha256": "b6f163bcea8fda6bfe8eee70ea2105eee5e9fe18629db1bca8c653620bdf9c24"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-283-evidence/E2E-165833-stream-3.jsonl",
+      "sha256": "fe90ff992cb77970188508c7bed324d594b959ce84a4bd997a67e26937c5aac0"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-283-evidence/rough-104709-result.json",
+      "sha256": "d546a1cb78e95202ca542a8f10b3b90d17dab3e0dc7e4910b01e53a326e0dd09"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-283-evidence/UI-AUDIT-20261215T1808Z.json",
+      "sha256": "b913345c55bd126f8c2168a4208886bbb2ecf39fc476b795ff7de812877f1eee"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-283-evidence/queue-status-snapshot.json",
+      "sha256": "df1d7011b109b5db005cf3fa2825cab6b965f34e7ee958b7bb572db69fd8b628"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-283-evidence/F-0106.txt",
+      "sha256": "596e0a7b15bf7d176a17d2d8127fe28be362b798e9e239f651914f915e730fa8"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-283-evidence/gates-runs.json",
+      "sha256": "5847fc818e70a0fe4ff163417ffd00ad254de3a191b5288fb614aeadeb401ada"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-283-evidence/pointers-check.txt",
+      "sha256": "cc33a30fff86252f556c808cfb1a7aed02f28e9e0c45cba9cc949011821a3485"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-283-evidence/code.diff",
+      "sha256": "75b59f95903528223aafc1421c8400d91cdf8f12ee2b158eac45ee664971a786"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-283-evidence/apply_audit_edits.py",
+      "sha256": "1b1004634ccce408a33f78145ef9c95618a03292100238c994a3f8bd9abe337b"
+    }
+  ],
+  "limitations": "T-283 PASS (read-only audit + documentation updates). BUG-003 CLOSED 17.12.2026: fresh temp G1 20261217-165833 3/3 PASS calls1 strict44, warm daemon ready 16:58:59 qemu_pid=10756 boot_ms=4500 before first ask, first_feedback 36/28/27ms, tasks 2/3 same pid/no reboot (warm_boot_ms=4500); task-37 remains in_progress for other items. BUG-006 CLOSED 17.12.2026: commit 8a3898c8 fixes F-0106 format and runtime intake/done pointer; gates CI 50069713617 success at HEAD 6353ab6e; pointers --check 0 problems. BUG-007 OPEN (partial): G1 165833 3/3 PASS strict44 (3.3/3.5/5.3s), rough-10 104709 9 PASS+1 known blocked accepted 1/1, UI-AUDIT UI part 15.12, but task-30/37/54 still in_progress, M1 PARTIAL (≤4s not consistent; provider/rounds-bound), G2 E-0195 open, active/release G1 incomplete, UI-AUDIT N/A real stream T37.3/bridge-off/interactive clicks/Goal/Continuous/task-6/14/15/41/48/memory; all-works unproven. BUG-009 OPEN: task-6/14/15 in_progress in queue; UI-AUDIT-20261215T1808Z ux_debts list attachments/vision e2e, Goal/Continuous rounds, timer, model/effort, streaming, task-14 host-tool/live archive/board, task-15 memory/compaction/provider menu/e2e; full UI modes/G3 not closed. BUG-014 production OPEN unchanged; T-280/T-281 offline/temp only; active activation/verification owner-gated. Updated C:\\111\\herness-lab\\ISSUES.md (rows + T-283 note) and ROADMAP.md head/today facts (header/Done list, E2E 165833, M1 PARTIAL, rough 104709, gates 50069713617/HEAD 6353ab6e, BUG-014, E-0208 HOLD, queue). No code/runtime/active/GUI/deploy changes; no local tests/LLM/QEMU; no sealed/accept/loopmod/gates/owner-gated/prereg/registry changes; pointers 0; ci pending at finalize (prior T-282 6353ab6e gates success)."
+}

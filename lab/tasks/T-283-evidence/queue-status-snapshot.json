@@ -1,0 +1,38 @@
+{
+  "task-14": {
+    "id": "task-14",
+    "title": "Общий список задач в сайдбаре (как в DSH): модель/API, UI (Задачи/История; группы; сворачивание; очистка), claim ячейками, авто-разбор; E-023",
+    "status": "in_progress",
+    "owner": "room-ui"
+  },
+  "task-15": {
+    "id": "task-15",
+    "title": "Режимы/композер: плюс-меню (скрепка/файлы), Goal/Continuous (непрерывная работа), выбор модели/усилия, провайдеры (просто); E-024/E-025",
+    "status": "in_progress",
+    "owner": "room-ui"
+  },
+  "task-6": {
+    "id": "task-6",
+    "title": "Клиент: вложения/файлы/картинки, goal, таймер, модель/усилие, сессии",
+    "status": "in_progress",
+    "owner": "room-ui"
+  },
+  "task-30": {
+    "id": "task-30",
+    "title": "E2E-тестирование харнесса через /ask (лид, D-50): исторические вопросы владельца + функциональные/границы/память/забывание/повторы; банк/раннер/прогон; E-036",
+    "status": "in_progress",
+    "owner": "lead"
+  },
+  "task-37": {
+    "id": "task-37",
+    "title": "Тёплая комната + стриминг + короткий путь (D-56): persistent QEMU/hs-core без boot на ask, streaming провайдер→UI (TTFT), 1 LLM-вызов для простого чата, кэш/контекст; E-009/E-008",
+    "status": "in_progress",
+    "owner": "herness-dev"
+  },
+  "task-54": {
+    "id": "task-54",
+    "title": "G2 optimality: prereg, baseline 084dc9c vs 6fad34e, story ×N, ≤4с, cache/usage",
+    "status": "in_progress",
+    "owner": "herness-dev + lead"
+  }
+}

@@ -1,0 +1,3 @@
+T-283 staged code/runtime/active/prereg/gates files (must be empty):
+
+Only T-283 evidence/result + board/worklist/agent-state staged; ISSUES.md/ROADMAP.md edits are in C:\\111\\herness-lab (outside git) and snapshotted in evidence.

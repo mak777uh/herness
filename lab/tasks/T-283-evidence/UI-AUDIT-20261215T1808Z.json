@@ -1,0 +1,47 @@
+{
+ "id": "UI-AUDIT-20261215T1808Z",
+ "kind": "ui-audit",
+ "at": "2026-12-15T18:08:00+03:00",
+ "commit": "b91423d",
+ "bug014": {
+  "facts": "GUI 17:38:46 ask queued 'шалом' (len=5, PID 30052); stream run_start+phase thinking, first_feedback_ms=152; deploy 17:39:19 restarted GUI (stop 30052 → start 29892) → worker died, accept-run orphaned; warm.log daemon ready 17:38:53 (7s after ask); stream done UNKNOWN seconds=458.1 at 17:46:25; user-message.json UNKNOWN/error/raw='' → 'Не получилось выполнить задачу — попробуй переформулировать или уточни детали.'; history/done not appended; criteria intake/T-20261215T173846-aa9b010f.json left.",
+  "ui_verdict": "pending/live/таймаут: карточка одна (дубля нет), 'идёт N с', по Finished убирается; ошибка человеческая, raw/диагностика в «Деталях». Найдено: у failed/UNKNOWN ряда не было «Повторить»; деплой мог убить GUI с активным прогоном.",
+  "fixed": [
+   "human::retry_text + кнопка «Повторить» в assistant_bubble для failed/UNKNOWN/пустых/с диагностикой (кроме архива): ставит исходный task в input, send_selected() → intake; лог gui: retry из ленты; тест; скриншот logs/bug014-retry-logical.png",
+   "deploy.ps1 guard: отказ при активном accept-run.ps1 или stream.jsonl без done свежее 30 мин (обход -Force)"
+  ],
+  "evidence": [
+   "logs/bug014-retry-logical.png",
+   "client.log 17:38–17:46",
+   "runs/accept/stream.jsonl",
+   "runs/accept/user-message.json",
+   "intake/T-20261215T173846-aa9b010f.json"
+  ]
+ },
+ "releases": {
+  "ui": "v0.2.3 = 25f0510 (4 assets: zip/exe/cli/SHA256SUMS); tags v0.2.0–v0.2.3; daily UI f46784b 2026-12-15 11:11 UTC (next 03:00 UTC), README block matches",
+  "full_bundle": "herness v0.2.1 (runtime 084dc9c + UI v0.2.3) assets zip/exe/cli/install.ps1/SHA256/BUILD_INFO; herness daily same",
+  "fixed": [
+   "release.yml: +cargo test --release, +workflow_dispatch(tag, tag_name); ci.yml added (push master/PR: test+build)",
+   "README/INSTALL + update_readme.py: full bundle links herness v0.2.1/daily/install.ps1; README facts (human answers, dispatch, bundle)"
+  ],
+  "findings": [
+   "Cargo.toml version=0.1.0 while tags v0.2.3 — not single source of version",
+   "stable auto-tag not enabled: proposal explicit version bump + dispatch (GITHUB_TOKEN tag push doesn't trigger workflows)"
+  ]
+ },
+ "automation": {
+  "current": "release-windows on tag (now dispatch+test), daily 03:00 UTC updates daily release + README block, new CI on master/PR",
+  "proposed": "auto-tag only on explicit version bump; stable remains lead-controlled"
+ },
+ "ux_debts": [
+  "task-6: e2e вложений/vision, Goal/Continuous реальные раунды, таймер, смена модели/effort, streaming-шаги",
+  "task-14: host-tool задачи для комнаты (T14.5), e2e, live-архив/доска",
+  "task-15: T15.4 память/компакция, меню провайдеров, e2e",
+  "task-41: UI-пул (deferred)",
+  "task-48: UI-карта тела (deferred)",
+  "T37.3 stream/TTFT/дельты; BUG-014 backend warm-hang; orphan-recovery после рестарта GUI"
+ ],
+ "tests": "75/75 debug + release lib",
+ "root_readiness_note": "в 18:07–18:09 active root снова НЕ ГОТОВА: README.md 18:06:41, acc.img пересобран 18:07:23 и 18:08:55; CLI deep 1343 мс rc=1 (README/манифест), GUI PID 5896 показывает человеческий баннер; root/README не трогал (herness-dev пересобирает)"
+}
