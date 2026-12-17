@@ -1,0 +1,16 @@
+[ok] exit7 structured: verdict preserved FAIL
+[FAIL] exit7 structured: human delivery failure message overrides normal message
+[FAIL] exit7 structured: diagnostic contains FINALIZATION_FAILURE/delivery/source
+[ok] exit7 structured: not generic UNKNOWN/false success
+[FAIL] exit7 structured: DONE/history row carry failure message, verdict and diagnostic
+[ok] exit7 missing finalization: stdout verdict PASS preserved
+[FAIL] exit7 missing finalization: fallback human failure message distinct
+[FAIL] exit7 missing finalization: diagnostic notes fallback/exit7/FINALIZATION_FAILURE
+[ok] exit7 missing finalization: DONE verdict preserved
+[FAIL] exit7 corrupt finalization: fallback failure shown, verdict preserved
+[ok] telemetry-only failure: normal human message, no delivery failure
+[ok] telemetry-only failure: no delivery diagnostic/flag
+[ok] telemetry-only failure: normal message restored from journal (missing path)
+[ok] missing finalization + exit0: normal message, no delivery failure
+[FAIL] structured delivery failure authoritative even if process code 0
+T-274 Python room_ui: 8/15 ok

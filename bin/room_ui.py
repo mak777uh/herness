@@ -625,6 +625,93 @@ def parse_accept_status(stdout: str) -> tuple[str, dict | None]:
     return verdict, reason
 
 
+DELIVERY_FAILURE_TEXT = (
+    "Не удалось доставить результат прогона в интерфейс. Проверьте соединение и "
+    "повторите попытку; подробности — в «Деталях»."
+)
+FINALIZATION_FAILURE_CODE = "FINALIZATION_FAILURE"
+
+
+def _read_finalization(root: Path | None = None, run_id: str = "",
+                       since: float | None = None) -> dict | None:
+    """Read fresh structured <root>/runs/accept/finalization.json (tolerant)."""
+    path = (root or ROOT) / "runs" / "accept" / "finalization.json"
+    try:
+        if since is not None and path.stat().st_mtime + 2.0 < since:
+            return None
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(data, dict):
+        return None
+    if run_id and data.get("run") and data.get("run") != run_id:
+        return None
+    return data
+
+
+def inspect_finalization(root: Path | None, run_id: str, since: float | None,
+                         returncode: int | None, stdout: str,
+                         verdict_hint: str = "") -> dict:
+    """T-274: map structured finalization / exit7 to display-safe UI fields.
+
+    finalization.json is authoritative when it has delivery.ok. Missing or
+    corrupt file falls back to exit7 or FINALIZATION_FAILURE in stdout reason.
+    Telemetry-only failure (delivery.ok=true, telemetry.ok=false) is NOT a
+    delivery failure and never produces a delivery-error diagnostic/message.
+    """
+    data = _read_finalization(root, run_id, since)
+    _parsed_verdict, stdout_reason = parse_accept_status(stdout or "")
+    reason = stdout_reason if isinstance(stdout_reason, dict) else {}
+    result = {
+        "delivery_failed": False,
+        "telemetry_failed": False,
+        "recovered": False,
+        "verdict": None,
+        "source": "",
+        "diagnostic": None,
+    }
+    if data is not None:
+        ev = data.get("execution") if isinstance(data.get("execution"), dict) else {}
+        v = data.get("verdict") or ev.get("verdict")
+        if isinstance(v, str) and v.strip():
+            result["verdict"] = v.strip()
+        delivery = data.get("delivery") if isinstance(data.get("delivery"), dict) else {}
+        telemetry = data.get("telemetry") if isinstance(data.get("telemetry"), dict) else {}
+        if isinstance(telemetry.get("ok"), bool):
+            result["telemetry_failed"] = telemetry.get("ok") is False
+        if isinstance(delivery.get("ok"), bool):
+            result["source"] = "finalization.json"
+            result["recovered"] = delivery.get("recovered") is True
+            result["delivery_failed"] = delivery.get("ok") is False
+            if result["delivery_failed"]:
+                effective = verdict_hint.strip() or result["verdict"] or "—"
+                status = str(delivery.get("status") or "failed")
+                err = str(delivery.get("error") or "").replace("\n", " ").replace("\r", " ")[:300]
+                diag = (
+                    f"Доставка ответа не подтверждена: {FINALIZATION_FAILURE_CODE} "
+                    f"(exit={returncode if returncode is not None else '?'}; источник: finalization.json; "
+                    f"delivery={status}; recovered={'true' if result['recovered'] else 'false'}). "
+                    f"Исходный вердикт сохранён: {effective}."
+                )
+                if err:
+                    diag += f" Ошибка доставки: {err}"
+                result["diagnostic"] = diag
+            return result
+    # No valid structured delivery.ok: fallback to explicit exit7 / reason code.
+    code = reason.get("code") if isinstance(reason, dict) else ""
+    if returncode == 7 or code == FINALIZATION_FAILURE_CODE:
+        result["delivery_failed"] = True
+        result["source"] = "stdout_reason" if code == FINALIZATION_FAILURE_CODE else "exit_code"
+        effective = verdict_hint.strip() or result["verdict"] or "—"
+        result["diagnostic"] = (
+            f"Доставка ответа не подтверждена: {FINALIZATION_FAILURE_CODE} "
+            f"(exit={returncode if returncode is not None else '?'}; источник: {result['source']}; "
+            "finalization.json отсутствует, повреждён или не содержит delivery.ok). "
+            f"Исходный вердикт сохранён: {effective}."
+        )
+    return result
+
+
 def run_task(task: str, timeout: int = 420, enqueued_at: float | None = None,
              reasoning_effort: str = "", trace_id: str = "") -> dict:
     """Задача в очередь, прогон в комнате, ответ обратно."""
@@ -694,6 +781,12 @@ def run_task(task: str, timeout: int = 420, enqueued_at: float | None = None,
           outcome="ok" if proc.returncode == 0 else "error",
           duration_ms=float((time.time() - started) * 1000), run_id=name)
     verdict, verdict_reason = parse_accept_status(proc.stdout or "")
+    finalization = inspect_finalization(
+        ROOT, name, started, proc.returncode, proc.stdout or "",
+        "" if verdict == "UNKNOWN" else verdict,
+    )
+    if verdict == "UNKNOWN" and finalization.get("verdict"):
+        verdict = str(finalization["verdict"])
     answer = ""
     if verdict == "UNKNOWN" and proc.returncode != 0:
         # BUG-015: ранний отказ accept-run (например, комната не совпала с манифестом)
@@ -701,7 +794,9 @@ def run_task(task: str, timeout: int = 420, enqueued_at: float | None = None,
         verdict = "FAIL"
     elif verdict == "UNKNOWN" and proc.returncode == 0:
         verdict = "PASS"
-    _emit("ui.ask.finish", "ask finish", outcome="ok" if verdict == "PASS" else "error",
+    delivery_failed = bool(finalization.get("delivery_failed"))
+    _emit("ui.ask.finish", "ask finish",
+          outcome="ok" if verdict == "PASS" and not delivery_failed else "error",
           duration_ms=float((time.time() - enqueued_at) * 1000), run_id=name)
 
     # Ответ агента лежит в журнале событием run/end: accept-run печатает вердикт,
@@ -729,16 +824,24 @@ def run_task(task: str, timeout: int = 420, enqueued_at: float | None = None,
     structured = user_message_mod.structured_result(journal if fresh_journal else None)
     shown = user_message_mod.human_message(answer, verdict, False, structured)
     message, kind = shown
-    try:
-        user_message_mod.write(journal if fresh_journal else None, verdict, False)
-    except OSError:
-        pass
+    diagnostic = finalization.get("diagnostic") if delivery_failed else None
+    if delivery_failed:
+        message = DELIVERY_FAILURE_TEXT
+        kind = "delivery-failed"
+        if not verdict_reason:
+            verdict_reason = {"code": FINALIZATION_FAILURE_CODE, "stage": "delivery", "retry": False}
+    else:
+        try:
+            user_message_mod.write(journal if fresh_journal else None, verdict, False)
+        except OSError:
+            pass
 
     (DONE / path.name).write_text(
         json.dumps({**criteria, "verdict": verdict, "answer": answer, "metrics": metrics,
                     "verdict_reason": verdict_reason,
                     "user_message": message, "display_answer": message, "kind": kind,
                     "reason": structured.get("reason", ""), "evidence": structured,
+                    "diagnostic": diagnostic, "delivery_failed": delivery_failed,
                     "actions": actions, "todos": todos, "ask_cards": ask_cards},
                    ensure_ascii=False, indent=1) + "\n",
         encoding="utf-8")
@@ -746,6 +849,7 @@ def run_task(task: str, timeout: int = 420, enqueued_at: float | None = None,
     row = {"id": name, "task": task, "display": message, "answer": answer,
            "user_message": message, "display_answer": message, "kind": kind,
            "reason": structured.get("reason", ""), "evidence": structured,
+           "diagnostic": diagnostic, "delivery_failed": delivery_failed,
            "verdict": verdict, "verdict_reason": verdict_reason,
            "pending": False, "seconds": seconds, "at": asked_at,
            "asked_at": asked_at, "metrics": metrics,
