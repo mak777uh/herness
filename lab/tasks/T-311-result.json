@@ -1,0 +1,151 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-311 temp-root baseline: prereg before /ask; 3 tasks, 0 retries; S0-T1 preflight infra failure calls=0 (not retried), S0-T2 PASS HSJ3, S0-T3 PASS 93; auto-exact 2/3; owner_accepted UNJUDGED; false_completion 0; no active/GUI/intake/keys/new powers.",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-311-S0-LIVE-BASELINE-20261218.md",
+      "sha256": "2060570e1de8f3fa037938defdff9c706d52b1de790812375c0e018a532666b2"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-311-S0-LIVE-BASELINE-20261218.json",
+      "sha256": "56110a2200296d322739bc19b4993b4c56834f9949077e4941e8115a72b409c9"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-311-evidence/baseline-prereg.json",
+      "sha256": "a4937ca14a489f5893941825361f8d0d3dda47db9759e040b88d4d508548a93a"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-311-evidence/baseline-results.json",
+      "sha256": "56110a2200296d322739bc19b4993b4c56834f9949077e4941e8115a72b409c9"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-311-evidence/live-baseline-20261217T2358Z.json",
+      "sha256": "56110a2200296d322739bc19b4993b4c56834f9949077e4941e8115a72b409c9"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-311-evidence/raw-S0-T1.json",
+      "sha256": "aef65af6eb47d9c2ca70d0ec49fc3bed3f75c250594d8c913ecd3d360b748158"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-311-evidence/raw-S0-T2.json",
+      "sha256": "f2cf73cb9cfe9006efc8242211aa39471bfb69fda68884a719671dec7d7c7490"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-311-evidence/raw-S0-T3.json",
+      "sha256": "cd4a5f1240f565e93715db9b524a99348d809c2ea0c95942dc6b735615415fa2"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-311-evidence/stream-S0-T1.jsonl",
+      "sha256": "f130f3b20fe8bad69d4e125b48f9567cfa7828f7c6448493bf8b3dadbb1f800b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-311-evidence/stream-S0-T2.jsonl",
+      "sha256": "0f671c0bd08700037e594200b211894a66e1cc53157768cf2fcfff1df2fec9dc"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-311-evidence/stream-S0-T3.jsonl",
+      "sha256": "f0c2c11e4621c2a7b400a3f76291d06b19adcf7d84815fb6962953923aad3a8b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-311-evidence/intake-history-S0-T2.jsonl",
+      "sha256": "4555cc7bd6cef149ce8e537ec85b1b0c4243320bad6f21f5337618c07c94061c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-311-evidence/intake-history-S0-T3.jsonl",
+      "sha256": "5aa21813f6c023eaeb7a1cdc0cf3060d3ef67c5366cc9c534e59640439bcb620"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-311-evidence/journal-S0-T2.bin",
+      "sha256": "173b58d5824a930a019e23accebe402cc5d810161768c621f8a501e27f0ba8e3"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-311-evidence/journal-S0-T3.bin",
+      "sha256": "cbe22dbef83bcd1d7f433192ec09bd6ed145df8f8d7058658d1e939329cbd796"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-311-evidence/S0-T1-run.log",
+      "sha256": "ee22bd0f3672ded9ea976ecaddc273a4b4feceaa4dfc3dd3cf1973032fa6edae"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-311-evidence/S0-T2-run.log",
+      "sha256": "12904985f4efab8a9d2041aa5500094b2339a7e9c8afbd0ae4b7e805a11487e7"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-311-evidence/S0-T3-run.log",
+      "sha256": "e42c1879ba9c950358c0a5414a8573452d586f8040b3741f1301f8df6425bfac"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-311-evidence/temp-room-check-root.log",
+      "sha256": "b0555e308e427b0429399be3b78dab4653b18b9b962023a75c68d1d01757855f"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-311-evidence/temp-room-build.log",
+      "sha256": "bc28a57b4a7ead20b43f1b2ddf4eea2eb59036f196eafe6bac930122f34b6cc9"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-311-evidence/temp-warm-prestart.log",
+      "sha256": "06ffb69f407d03bee920ae6bfb78e4e12516069f595695974ae1ab541362871b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-311-evidence/run_temp_task.py",
+      "sha256": "91fcd7f6a7883e1b34a11ab1d847bc3e77b3093ccc40f3b756a9cd5ccf48e8dc"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-311-evidence/build_t311_result.py",
+      "sha256": "1ff4d435c38aa11a0df072d68e46411e0a53f20cd7ac85c70562ab1445e31c38"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-311-evidence/check_temp_root.py",
+      "sha256": "de7ad6a565397b5dd11c980b04e3e2317f30e06a2cd567684998d3c8b0e9ebb0"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-311-evidence/build_temp_root.py",
+      "sha256": "997da46cb1305dd5c32ab605c1713e4249683e1d01b0453675fcc115fb4eb6fb"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-311-evidence/record_t311.py",
+      "sha256": "f96d0d1182526ce98035337fe2fefd19a5477cb8b93436035c1b78a5d0ed7248"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-311-evidence/summary.json",
+      "sha256": "65087e17ef6feb4620c71ece9b38c17da79b3e28d34383e6d3ce8b79fe9f6ce2"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-311-evidence/REPORT.md",
+      "sha256": "a6cf41e3e17db0bc13c9aa18b156d9d6c7e3f384a324fcefdeae008d55ab6b75"
+    }
+  ],
+  "limitations": "one infra preflight failure; owner_accepted UNJUDGED (judge lead/owner); n=3 attempted/n=2 measured only; no pass@1/pass^2/CI/generalization; no autonomy/independence/security claim; rho not measured; active root/GUI/intake/keys untouched; no new tools/powers."
+}

@@ -1,0 +1,210 @@
+{
+  "schema": "herness.t311.s0-live-baseline.result.v1",
+  "task": "T-311",
+  "status": "RUN with one preflight infrastructure failure; descriptive only",
+  "at": "2026-12-17T23:58:00+03:00",
+  "judge": "lead/owner (not available in-session) => owner_accepted UNJUDGED; operator does not self-adjudicate primary",
+  "prereg": "baseline-prereg.json",
+  "runner": "temp-root room_ui (C:/111/herness-lab/tmp/T-311-root); HERNESS_ROOT=temp; temp image hash-verified; temp warm port 8896; no active root/GUI/intake/keys",
+  "model_bridge_snapshot": "host bridge PID 26528, deepseek-v4.1-flash, upstream qwencloudapi; no key inspected by operator",
+  "tasks_attempted": 3,
+  "top_level_calls_attempted": 3,
+  "tasks_with_llm_result": 2,
+  "retries": 0,
+  "auto_exact_match_count": 2,
+  "owner_accepted": "UNJUDGED",
+  "owner_accepted_count": null,
+  "false_completion_count": 0,
+  "silence_count": 1,
+  "llm_calls_total": 3,
+  "tokens_total": 4626,
+  "wall_seconds_total": 30.8,
+  "per_task": [
+    {
+      "task_id": "S0-T1",
+      "prompt": "Сколько строк в файле NOT-CLAIMED.md? Ответь только целым числом.",
+      "expected": "44",
+      "answer": "",
+      "verdict": "FAIL",
+      "kind": "error",
+      "auto_exact_match": false,
+      "owner_accepted": "UNJUDGED",
+      "false_completion": false,
+      "infra_failure": true,
+      "llm_calls": 0,
+      "elapsed_seconds": 3.6,
+      "result_id": "T-20261217T235640-10d32bd8",
+      "user_message": "Не получилось выполнить задачу — попробуй переформулировать или уточни детали.",
+      "verdict_reason": {
+        "code": "FAIL",
+        "stage": "accept",
+        "detail": "(комната не совпадает с манифестом — прогон не начат)"
+      },
+      "metrics": {
+        "calls": 0,
+        "usage": null,
+        "cached_tokens": null,
+        "cache_percent": null,
+        "cache_hit_rate": null,
+        "context_used_tokens": null,
+        "context_used_pct": null,
+        "context_window": null,
+        "tokens_per_second": null,
+        "speed_estimated": null,
+        "model": null,
+        "allowance": null,
+        "allowance_unknown": null
+      },
+      "actions": [],
+      "stream": "stream-S0-T1.jsonl",
+      "raw": "raw-S0-T1.json",
+      "notes": "top-level /ask attempted once; preflight/stamp failure before LLM (calls=0); no retry"
+    },
+    {
+      "task_id": "S0-T2",
+      "prompt": "Прочитай docs/ARCHITECTURE.md. Как называется текущий формат журнала (HSJ...)? Ответь только идентификатором.",
+      "expected": "HSJ3",
+      "answer": "HSJ3",
+      "verdict": "PASS",
+      "kind": "ok",
+      "auto_exact_match": true,
+      "owner_accepted": "UNJUDGED",
+      "false_completion": false,
+      "infra_failure": false,
+      "llm_calls": 1,
+      "elapsed_seconds": 12.7,
+      "result_id": "T-20261217T235720-12177f7d",
+      "user_message": "HSJ3",
+      "verdict_reason": null,
+      "metrics": {
+        "calls": 1,
+        "usage": {
+          "input_tokens": 1464,
+          "output_tokens": 15,
+          "total_tokens": 1479,
+          "cache_read_tokens": 0,
+          "cache_write_tokens": null,
+          "reasoning_tokens": null,
+          "estimated": false,
+          "billed_input": 1464,
+          "total": 1479,
+          "cache_hit_rate": 0.0
+        },
+        "cached_tokens": 0,
+        "cache_percent": 0.0,
+        "cache_hit_rate": 0.0,
+        "context_used_tokens": 1464,
+        "context_used_pct": null,
+        "context_window": null,
+        "tokens_per_second": 4.7,
+        "speed_estimated": true,
+        "model": "deepseek-v4.1-flash",
+        "allowance": null,
+        "allowance_unknown": true
+      },
+      "actions": [
+        {
+          "kind": "Model",
+          "title": "deepseek-v4.1-flash",
+          "status": "Done",
+          "call": 1
+        },
+        {
+          "kind": "Tool",
+          "title": "read",
+          "status": "Done",
+          "args": "/mnt/docs/ARCHITECTURE.md"
+        },
+        {
+          "kind": "Model",
+          "title": "deepseek-v4.1-flash",
+          "status": "Done",
+          "call": 2
+        }
+      ],
+      "stream": "stream-S0-T2.jsonl",
+      "raw": "raw-S0-T2.json",
+      "notes": "one top-level /ask; no retry; model internally used read/list/search tools only"
+    },
+    {
+      "task_id": "S0-T3",
+      "prompt": "Сколько файлов находится в каталоге failures комнаты? Ответь только целым числом.",
+      "expected": "93",
+      "answer": "93",
+      "verdict": "PASS",
+      "kind": "ok",
+      "auto_exact_match": true,
+      "owner_accepted": "UNJUDGED",
+      "false_completion": false,
+      "infra_failure": false,
+      "llm_calls": 2,
+      "elapsed_seconds": 14.5,
+      "result_id": "T-20261217T235739-8c0a6893",
+      "user_message": "93",
+      "verdict_reason": null,
+      "metrics": {
+        "calls": 2,
+        "usage": {
+          "input_tokens": 1470,
+          "output_tokens": 141,
+          "total_tokens": 3147,
+          "cache_read_tokens": 1536,
+          "cache_write_tokens": null,
+          "reasoning_tokens": 79,
+          "estimated": false,
+          "billed_input": 3006,
+          "total": 3147,
+          "cache_hit_rate": 0.510978
+        },
+        "cached_tokens": 1536,
+        "cache_percent": 51.1,
+        "cache_hit_rate": 0.510978,
+        "context_used_tokens": 1553,
+        "context_used_pct": null,
+        "context_window": null,
+        "tokens_per_second": 30.8,
+        "speed_estimated": true,
+        "model": "deepseek-v4.1-flash",
+        "allowance": null,
+        "allowance_unknown": true
+      },
+      "actions": [
+        {
+          "kind": "Model",
+          "title": "deepseek-v4.1-flash",
+          "status": "Done",
+          "call": 1
+        },
+        {
+          "kind": "Tool",
+          "title": "list",
+          "status": "Done",
+          "args": "/mnt"
+        },
+        {
+          "kind": "Model",
+          "title": "deepseek-v4.1-flash",
+          "status": "Done",
+          "call": 2
+        },
+        {
+          "kind": "Tool",
+          "title": "list",
+          "status": "Done",
+          "args": "/mnt/failures"
+        },
+        {
+          "kind": "Model",
+          "title": "deepseek-v4.1-flash",
+          "status": "Done",
+          "call": 3
+        }
+      ],
+      "stream": "stream-S0-T3.jsonl",
+      "raw": "raw-S0-T3.json",
+      "notes": "one top-level /ask; no retry; model internally used read/list/search tools only"
+    }
+  ],
+  "notes": "S0-T1 was attempted once and failed before LLM (preflight reported manifest mismatch because warm-room startup touched acc.img after stamp; runner restamped before subsequent tasks); no retry of S0-T1. S0-T2/T3 each one top-level /ask, correct auto answers HSJ3/93. n=3 attempted (2 measured model results); n=2-4 descriptive only; no pass@1/pass^2/CI/generalization; owner_accepted primary UNJUDGED. No active/GUI/intake/keys written by runner.",
+  "limitations": "Small descriptive feasibility only; one infrastructure failure; judge not available; owner_accepted UNJUDGED; no pass@1/pass^2/generalization; no autonomy/independence/security claim; temp root under lab tmp; no active root."
+}

@@ -1,23 +1,21 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T20:52:16Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T21:00:42Z`.
 
 ## Сводка
 - всего задач: 211
-- open: 5; active: 1; blocked: 54; done: 151
+- open: 4; active: 1; blocked: 54; done: 152
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-312` — P0 Model Egress / Data Disclosure Policy — design/prereg (project→LLM provider)
-  - goal: D-118 P0: design Model Egress / Data Disclosure Policy for project→model provider flow. Current bridge forwards /v1/chat/completions to provider; host bridge protects key, not disclosure. Define ModelRequest {run_id,provider_id,model_id,input_artifact_refs,data_classifications,token_budget,retention_policy,approval_ref}; allowed provider/model; explicit data classes public/project-internal/confidential/secret with deny-by-default; secret/private detection; retention/region/permitted-use; digest/evidence after call; trust-boundary graph (owner/host/hypervisor/guest/provider/internet/store/CI) not just two membranes. Design/prereg only; no implementation/live network/keys/active; identify owner decisions.
-  - acceptance: Design/prereg with ModelRequest fields, data classes, trust-boundary graph, controls, owner decisions; no implementation/network/keys.
+- `T-313` — P0 full enforcement coverage for active read/list/search — classification + exceed tests
+  - goal: D-118 P0: full enforcement coverage of all currently active room paths read/list/search (plus net special path noted), not just docs. Enumerate each enforced/observed/declarative limit: read path/size/time/output; list files/depth/errors/symlinks; search walk/CPU/results/truncation; net special grant/mediator/policy. Machine classes ENFORCED_RUNTIME / ENFORCED_BY_OS / OBSERVED_ONLY / DECLARATIVE_ONLY / NOT_IMPLEMENTED; tests that actually attempt to exceed limits; T-305 only notes/matrix done. No new powers/activation; design/test plan or low-risk read-only tests; evidence/owner decisions.
+  - acceptance: Every active limit classified + test plan/result; gaps recorded; no new powers/activation.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-312` · impact 5 · M · tie 70 — P0 Model Egress / Data Disclosure Policy — design/prereg (project→LLM provider)
-  - acceptance: Design/prereg with ModelRequest fields, data classes, trust-boundary graph, controls, owner decisions; no implementation/network/keys.
 - `T-313` · impact 5 · M · tie 58 — P0 full enforcement coverage for active read/list/search — classification + exceed tests
   - acceptance: Every active limit classified + test plan/result; gaps recorded; no new powers/activation.
 - `T-314` · impact 5 · M · tie 52 — P1 evidence completeness + atomic Ledger/Artifact protocol (T-309 addendum, design only)
@@ -29,7 +27,7 @@
 
 ## Активные
 
-- `T-311` — S0-live: safe temp/non-active runner for owner-approved read-only baseline (2-4 tasks) · owner: herness-dev · status: claimed
+- `T-312` — P0 Model Egress / Data Disclosure Policy — design/prereg (project→LLM provider) · owner: room-ui · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -144,6 +142,7 @@
 
 ## Закрытые (последние)
 
+- `T-311` — PASS · 2026-12-17T21:00:42Z — S0-live: safe temp/non-active runner for owner-approved read-only baseline (2-4 tasks)
 - `T-308` — PASS · 2026-12-17T20:52:16Z — S1 envelope+grep prereg (no new powers; blocked_by T-307): spec update from T-302 facts
 - `T-307` — PASS · 2026-12-17T20:29:21Z — S0/H1/H9 owner-gated measurement + owner decision inventory (weekly behavioural metric, OC-1..8, meta quota/sunset; no new powers)
 - `T-306` — PASS · 2026-12-17T20:26:35Z — Audit 2 P0 security prereg: N-01 DNS pin/K-03, N-02 per-run net session, N-03 browser cookie copy removal, N-04 unify webfetch/net
@@ -163,7 +162,6 @@
 - `T-294` — PASS · 2026-12-17T16:09:03Z — BUG-025 P1: EXTERNAL-USE-1 bank room-path audit + corrected v2 bank (no frozen-data rewrite)
 - `T-293` — PASS · 2026-12-17T16:00:00Z — EXTERNAL-USE-1 holdout adjudication: score T-292 U07..U12 against bank acceptance (no rerun)
 - `T-292` — PASS · 2026-12-17T15:54:26Z — EXTERNAL-USE-1 holdout batch: execute U07..U12 (6 history-sourced tasks) after BUG-024 fix
-- `T-291` — PASS · 2026-12-17T15:36:55Z — Deploy BUG-024 host false-ready fix to active GUI under active-guard + verify startup/hook
 
 ## Stuck-guard
 

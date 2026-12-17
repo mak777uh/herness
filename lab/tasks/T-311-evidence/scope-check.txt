@@ -1,0 +1,5 @@
+T-311 staged code/frozen files (must be empty):
+
+T-311 staged intake/runs files (must be empty):
+
+Only T-311 report/JSON/result/evidence + T-307 owner-packet addendum + board/worklist/agentstate staged; temp root is outside repo lab tmp; no active root/GUI/intake/keys; no code/new powers.

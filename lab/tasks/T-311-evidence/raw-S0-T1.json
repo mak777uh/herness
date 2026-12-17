@@ -1,0 +1,51 @@
+{
+  "task_id": "S0-T1",
+  "prompt": "Сколько строк в файле NOT-CLAIMED.md? Ответь только целым числом.",
+  "started_epoch": 1797541000.2930999,
+  "elapsed_seconds": 3.5612943172454834,
+  "exception": null,
+  "result": {
+    "id": "T-20261217T235640-10d32bd8",
+    "task": "Сколько строк в файле NOT-CLAIMED.md? Ответь только целым числом.",
+    "display": "Не получилось выполнить задачу — попробуй переформулировать или уточни детали.",
+    "answer": "",
+    "user_message": "Не получилось выполнить задачу — попробуй переформулировать или уточни детали.",
+    "display_answer": "Не получилось выполнить задачу — попробуй переформулировать или уточни детали.",
+    "kind": "error",
+    "reason": "",
+    "evidence": {},
+    "diagnostic": null,
+    "delivery_failed": false,
+    "verdict": "FAIL",
+    "verdict_reason": {
+      "code": "FAIL",
+      "stage": "accept",
+      "detail": "(комната не совпадает с манифестом — прогон не начат)"
+    },
+    "pending": false,
+    "seconds": 3.5,
+    "at": "2026-12-17T23:56:40",
+    "asked_at": "2026-12-17T23:56:40",
+    "metrics": {
+      "calls": 0,
+      "usage": null,
+      "cached_tokens": null,
+      "cache_percent": null,
+      "cache_hit_rate": null,
+      "context_used_tokens": null,
+      "context_used_pct": null,
+      "context_window": null,
+      "tokens_per_second": null,
+      "speed_estimated": null,
+      "model": null,
+      "allowance": null,
+      "allowance_unknown": null
+    },
+    "usage": null,
+    "cached_tokens": null,
+    "cache_percent": null,
+    "actions": [],
+    "todos": [],
+    "ask_cards": []
+  }
+}

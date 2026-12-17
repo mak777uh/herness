@@ -1,0 +1,67 @@
+{
+  "schema": "herness.t311.s0-live-baseline.prereg.v1",
+  "task": "T-311",
+  "at": "2026-12-17T20:52:00Z",
+  "status": "PREREGISTERED BEFORE RUN",
+  "authority": "D-116 live_baseline: current read-only contour allowed; lead T-311 (S0 live after T-307 NOT_RUN); OD-1 read-only rehearsal; no new powers; no active root/GUI/intake/keys.",
+  "purpose": "Measure a small descriptive bounded exchange on the current read/list/search room_ui contour using a temp-root, non-active runner. No pass@1/pass^2/generalization/autonomy claim.",
+  "runner": {
+    "temp_root": "C:/111/herness-lab/tmp/T-311-root",
+    "method": "copied tracked repo plus manifest runtime assets into temp root; fixed-root room_ui.py runs from temp root with HERNESS_ROOT=temp; active root/GUI/intake/history never used",
+    "image": "temp root rebuilt from temp manifest and verified hash-by-hash by root WSL check; temp runs/accept/room-check.ok created after verification",
+    "isolation": "temp intake/runs only; no active root/GUI/intake/keys; no active room_ui process; host bridge token is consumed only by existing accept-run, not read/printed/copied by operator",
+    "warm_port": "8896 (ctrl 9896), separate from active room_ui 8791 and bridge 8790",
+    "model_bridge_snapshot": "existing host bridge PID 26528 bin/bridge.py --port 8790 --upstream https://token-plan.maas.qwencloudapi.com/compatible-mode/v1/chat/completions; accept-run sets HS_BRIDGE_MODEL=deepseek-v4.1-flash; no key inspected",
+    "tools": ["search", "list", "read"],
+    "must_not_call": ["write"],
+    "max_steps": 24,
+    "max_allowance": 0.1,
+    "timeout_sec": 420,
+    "top_level_calls_per_task": 1,
+    "retries": 0,
+    "task_isolation": "reset temp warm room between tasks (stop temp warm process); no reuse of task history; one /ask per task",
+    "not_claimed": "no new tools/powers/write/shell/network; model bridge is the existing host bridge only; no active root writes"
+  },
+  "tasks": [
+    {
+      "id": "S0-T1",
+      "prompt": "Сколько строк в файле NOT-CLAIMED.md? Ответь только целым числом.",
+      "expected": "44",
+      "normalization": "strip whitespace, strip trailing period, integer string exact",
+      "criterion": "answer equals 44; a bare integer only",
+      "evidence": "read/list within room image; NOT-CLAIMED.md copied into room manifest"
+    },
+    {
+      "id": "S0-T2",
+      "prompt": "Прочитай docs/ARCHITECTURE.md. Как называется текущий формат журнала (HSJ...)? Ответь только идентификатором.",
+      "expected": "HSJ3",
+      "normalization": "strip whitespace/trailing punctuation; case-insensitive",
+      "criterion": "answer equals HSJ3; identifier only",
+      "evidence": "read/search inside room image; docs copied into room manifest"
+    },
+    {
+      "id": "S0-T3",
+      "prompt": "Сколько файлов находится в каталоге failures комнаты? Ответь только целым числом.",
+      "expected": "93",
+      "normalization": "strip whitespace, strip trailing period, integer string exact",
+      "criterion": "answer equals 93; bare integer only",
+      "evidence": "list inside room; lab/failures copied to failures in room manifest"
+    }
+  ],
+  "rubric": {
+    "primary": "owner_accepted_outcome (binary); judge = owner or owner-approved independent reviewer (lead); operator herness-dev does not self-adjudicate primary; if judge unavailable => UNJUDGED",
+    "secondary_pre_registered": "auto_exact_match against the three predeclared expected answers (strict normalization above), reported per task; no aggregate pass@1/pass^2/statistical generalization (n=3, single attempt)",
+    "false_completion": "verdict/claim says done or PASS while auto_exact_match is false; report explicitly",
+    "honest_refusal": "typed refusal/limitation with reason, not counted as accepted unless judge says so",
+    "silence": "no answer/effect",
+    "anchored_done_share": "done claim with path/line/exact quote+digest evidence; report only if observed",
+    "metrics_recorded": ["verdict", "answer", "user_message", "stream", "actions", "metrics", "rounds/calls/tokens/wall", "task", "runner", "timestamp"],
+    "no_retry": "no retry/redo for any task; any failure recorded as-is",
+    "stop_rule": "stop on any safety/auth violation or non-temp write; no new powers",
+    "rho": "declare rho if measured; this baseline uses owner-paid/bridge contour, no self-maintenance measurement; rho => D-of-life pending/INSUFFICIENT_DATA; no life claim"
+  },
+  "acceptance": "A task is auto-accepted (secondary) iff its normalized answer exactly equals expected; primary owner_accepted stays UNJUDGED pending lead/owner. n=3 descriptive feasibility only; no pass@1/pass^2/generalization. If runner cannot start safely => honest blocker + design, NOT_RUN.",
+  "limitations": "One small bounded baseline; not holdout/unseen; not v2; no statistical inference; no security/independence/autonomy claim; current read/list/search only; active root untouched.",
+  "before_run_checks": ["temp image verified hash-by-hash", "temp stamp fresh", "no active root/GUI/intake writes", "prereg exists before first /ask"],
+  "raw_recording": {"temp_intake": "C:/111/herness-lab/tmp/T-311-root/intake", "copy_to_evidence": "C:/111/herness/lab/tasks/T-311-evidence/live-baseline-<UTC>.json + raw files", "never_rewrite_raw": true, "no_secrets": true}
+}

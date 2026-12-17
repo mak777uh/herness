@@ -1,0 +1,28 @@
+Traceback (most recent call last):
+  File "C:\111\herness-lab\tmp\T-311-root\bin\warm_room.py", line 392, in serve
+    self._start()
+    ~~~~~~~~~~~^^
+  File "C:\111\herness-lab\tmp\T-311-root\bin\warm_room.py", line 196, in _start
+    self._initramfs()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\111\herness-lab\tmp\T-311-root\bin\warm_room.py", line 185, in _initramfs
+    raise RuntimeError(f"initramfs: {proc.stderr.strip() or proc.stdout.strip()[-300:]}")
+RuntimeError: initramfs: ядро для загрузки: vmlinuz-own-hardened2 (3093504 байт)
+нет бинарника: C:\111\herness-lab\tmp\T-311-root\core-rs\target\x86_64-unknown-linux-musl\release\hs-core — сначала cargo build
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\111\herness-lab\tmp\T-311-root\bin\warm_room.py", line 732, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "C:\111\herness-lab\tmp\T-311-root\bin\warm_room.py", line 666, in main
+    return WarmRoom().serve()
+           ~~~~~~~~~~~~~~~~^^
+  File "C:\111\herness-lab\tmp\T-311-root\bin\warm_room.py", line 437, in serve
+    self._stop()
+    ~~~~~~~~~~^^
+  File "C:\111\herness-lab\tmp\T-311-root\bin\warm_room.py", line 288, in _stop
+    proc.wait(timeout=5)
+    ^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'wait'

@@ -1,15 +1,15 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-17T20:52:16Z`; задач: 211; open: 5; active: 1; blocked: 54; done: 151; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-17T21:00:42Z`; задач: 211; open: 4; active: 1; blocked: 54; done: 152; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-312` — P0 Model Egress / Data Disclosure Policy — design/prereg (project→LLM provider)
-- acceptance: Design/prereg with ModelRequest fields, data classes, trust-boundary graph, controls, owner decisions; no implementation/network/keys.
+- `T-313` — P0 full enforcement coverage for active read/list/search — classification + exceed tests
+- acceptance: Every active limit classified + test plan/result; gaps recorded; no new powers/activation.
 
 ## Активные
 
-- `T-311` — S0-live: safe temp/non-active runner for owner-approved read-only baseline (2-4 tasks) (owner: herness-dev)
+- `T-312` — P0 Model Egress / Data Disclosure Policy — design/prereg (project→LLM provider) (owner: room-ui)
 
 ## Вопросы, требующие ответа
 

@@ -1,0 +1,88 @@
+{
+  "task_id": "S0-T2",
+  "prompt": "Прочитай docs/ARCHITECTURE.md. Как называется текущий формат журнала (HSJ...)? Ответь только идентификатором.",
+  "started_epoch": 1797541040.760633,
+  "elapsed_seconds": 12.684431791305542,
+  "exception": null,
+  "result": {
+    "id": "T-20261217T235720-12177f7d",
+    "task": "Прочитай docs/ARCHITECTURE.md. Как называется текущий формат журнала (HSJ...)? Ответь только идентификатором.",
+    "display": "HSJ3",
+    "answer": "HSJ3",
+    "user_message": "HSJ3",
+    "display_answer": "HSJ3",
+    "kind": "ok",
+    "reason": "",
+    "evidence": {},
+    "diagnostic": null,
+    "delivery_failed": false,
+    "verdict": "PASS",
+    "verdict_reason": null,
+    "pending": false,
+    "seconds": 12.7,
+    "at": "2026-12-17T23:57:20",
+    "asked_at": "2026-12-17T23:57:20",
+    "metrics": {
+      "calls": 1,
+      "usage": {
+        "input_tokens": 1464,
+        "output_tokens": 15,
+        "total_tokens": 1479,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": null,
+        "reasoning_tokens": null,
+        "estimated": false,
+        "billed_input": 1464,
+        "total": 1479,
+        "cache_hit_rate": 0.0
+      },
+      "cached_tokens": 0,
+      "cache_percent": 0.0,
+      "cache_hit_rate": 0.0,
+      "context_used_tokens": 1464,
+      "context_used_pct": null,
+      "context_window": null,
+      "tokens_per_second": 4.7,
+      "speed_estimated": true,
+      "model": "deepseek-v4.1-flash",
+      "allowance": null,
+      "allowance_unknown": true
+    },
+    "usage": {
+      "input_tokens": 1464,
+      "output_tokens": 15,
+      "total_tokens": 1479,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": null,
+      "reasoning_tokens": null,
+      "estimated": false,
+      "billed_input": 1464,
+      "total": 1479,
+      "cache_hit_rate": 0.0
+    },
+    "cached_tokens": 0,
+    "cache_percent": 0.0,
+    "actions": [
+      {
+        "kind": "Model",
+        "title": "deepseek-v4.1-flash",
+        "status": "Done",
+        "call": 1
+      },
+      {
+        "kind": "Tool",
+        "title": "read",
+        "status": "Done",
+        "args": "/mnt/docs/ARCHITECTURE.md"
+      },
+      {
+        "kind": "Model",
+        "title": "deepseek-v4.1-flash",
+        "status": "Done",
+        "call": 2
+      }
+    ],
+    "todos": [],
+    "ask_cards": []
+  }
+}

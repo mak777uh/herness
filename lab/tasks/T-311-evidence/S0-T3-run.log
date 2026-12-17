@@ -1,0 +1,4 @@
+ROOM_UI_ROOT C:\111\herness-lab\tmp\T-311-root
+STAMP_FRESH True
+TASK S0-T3 EXC None SECONDS 14.5 STOP {"ok": true, "hard": false}
+VERDICT PASS ANSWER '93' KIND ok

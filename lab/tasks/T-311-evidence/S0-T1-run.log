@@ -1,0 +1,4 @@
+ROOM_UI_ROOT C:\111\herness-lab\tmp\T-311-root
+STAMP_FRESH False
+TASK S0-T1 EXC None SECONDS 3.6 STOP {"ok": true, "hard": false}
+VERDICT FAIL ANSWER '' KIND error

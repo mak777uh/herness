@@ -132,3 +132,7 @@ Owner delegated OD-6; lead decision recorded: **pilot 30% meta cap + sunset audi
 - [rho-scoreboard.json](../tasks/T-307-evidence/rho-scoreboard.json) — rows/levels, hypotheses.
 - [generated-queue-export-scope.json](../tasks/T-307-evidence/generated-queue-export-scope.json) — OD-7 scope (no generator/code).
 - [REPORT.md](../tasks/T-307-evidence/REPORT.md) — summary/checks/hashes.
+
+## T-311 owner update (17.12.2026 ~23:58, bounded baseline executed)
+
+T-311 built/used a temp-root non-active room_ui runner (temp root only; active root/GUI/intake untouched) and preregistered three read-only tasks before the first /ask. Results: 3 attempts, 0 retries; S0-T1 failed preflight before LLM due runner stamp freshness (calls=0, preserved, not retried); S0-T2 returned HSJ3 (PASS, 1 model call, 1479 tokens); S0-T3 returned 93 (PASS, 2 model calls, 3147 tokens). Auto-exact secondary 2/3 attempts; **owner_accepted primary UNJUDGED** (judge lead/owner); false_completion 0; n=3 attempts/n=2 measured results descriptive only; no pass@1/pass^2/generalization. Raw results and runner details: reports/T-311-S0-LIVE-BASELINE-20261218.md and lab/tasks/T-311-evidence. This supersedes the T-307 baseline NOT_RUN operationally; historical template/records preserved.

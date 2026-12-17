@@ -1,0 +1,11 @@
+{"type":"run_start","id":"T-20261217T235739-8c0a6893","t_ms":0}
+{"type":"phase","phase":"thinking","t_ms":0}
+{"type": "llm_start", "call": 1, "model": "deepseek-v4.1-flash"}
+{"type": "tool_call", "name": "list", "args": "/mnt"}
+{"type": "tool_result", "name": "list", "ok": true}
+{"type": "llm_start", "call": 2, "model": "deepseek-v4.1-flash"}
+{"type": "tool_call", "name": "list", "args": "/mnt/failures"}
+{"type": "tool_result", "name": "list", "ok": true}
+{"type": "llm_start", "call": 3, "model": "deepseek-v4.1-flash"}
+{"type": "usage", "call": null, "usage": {"input_tokens": 1470, "output_tokens": 141, "total_tokens": 3147, "cache_read_tokens": 1536, "cache_write_tokens": null, "reasoning_tokens": 79, "estimated": false, "billed_input": 3006, "total": 3147, "cache_hit_rate": 0.510978}, "t_ms": 13600}
+{"type": "done", "verdict": "PASS", "seconds": 13.6, "t_ms": 13600, "first_feedback_ms": 26}

@@ -1,0 +1,51 @@
+{
+  "task": "T-311 S0-live temp-root baseline (owner-approved read-only)",
+  "verdict": "RUN with one preflight infrastructure failure; descriptive only; owner_accepted UNJUDGED",
+  "head": "7aef196f8208361f18674dbccb9746e6151eb15f",
+  "runner": "temp root C:/111/herness-lab/tmp/T-311-root; room_ui ROOT=temp; HERNESS_ROOT=temp; temp image hash-verified; temp warm port 8896; no active root/GUI/intake/keys; existing host bridge deepseek-v4.1-flash; no active writes",
+  "prereg": "baseline-prereg.json (before first /ask)",
+  "attempts": 3,
+  "top_level_calls_attempted": 3,
+  "measured_model_results": 2,
+  "retries": 0,
+  "auto_exact_match": 2,
+  "owner_accepted": "UNJUDGED",
+  "false_completion": 0,
+  "silence": 1,
+  "llm_calls_total": 3,
+  "tokens_total": 4626,
+  "wall_seconds_total": 30.8,
+  "per_task": [
+    {
+      "id": "S0-T1",
+      "expected": "44",
+      "answer": "",
+      "verdict": "FAIL",
+      "reason": "preflight before LLM; calls=0; runner stamp freshness; not retried"
+    },
+    {
+      "id": "S0-T2",
+      "expected": "HSJ3",
+      "answer": "HSJ3",
+      "verdict": "PASS",
+      "calls": 1,
+      "tokens": 1479
+    },
+    {
+      "id": "S0-T3",
+      "expected": "93",
+      "answer": "93",
+      "verdict": "PASS",
+      "calls": 2,
+      "tokens": 3147
+    }
+  ],
+  "checks": {
+    "temp_image_check": "rc0 492 files hash match",
+    "run_lab": "rc0",
+    "check_plan": "0 errors/21 warnings",
+    "pointers": "0",
+    "seal": "checked before commit"
+  },
+  "limitations": "one infra preflight failure; owner_accepted UNJUDGED (judge lead/owner); n=3 attempted/n=2 measured only; no pass@1/pass^2/CI/generalization; no autonomy/independence/security claim; rho not measured; active root/GUI/intake/keys untouched; no new tools/powers."
+}
