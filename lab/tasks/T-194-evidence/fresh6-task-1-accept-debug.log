@@ -1,0 +1,6 @@
+profile after_stream_start t=47 ms
+profile after_preflight t=264 ms
+profile before_warm t=300 ms
+profile after_warm t=2606 ms
+profile after_accept t=2756 ms
+profile after_finish t=3035 ms

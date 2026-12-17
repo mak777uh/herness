@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T00:03:31Z",
+  "updated_at": "2026-12-17T00:20:11Z",
   "tasks": [
     {
       "id": "T-101",
@@ -9046,6 +9046,78 @@
       "trace_id": null,
       "blocked_by": [
         "T-192"
+      ]
+    },
+    {
+      "id": "T-194",
+      "title": "OPT-022/M1: почему e2e-headless 03:07 снова 9.9/10.3/17.1с vs A/B T-193 4.0–4.6с",
+      "kind": "review",
+      "goal": "E2E 03:07 (stamp 20261217-030738, fresh temp headless) привеь 9.9/стих 10.3/count 17.1; T-193 ABAB same 4 rough cases current median 4.25 normal; OPT-022 ambient/intermittent. Reproduce: compare headless fresh temp vs warm already-started same cases; instrument host phases (boot/enqueue/pre+post/room/provider), check background processes/listeners; identify cause (cold boot/warm prestart, ambient, stream native?) and implement safe fix if code; otherwise document. No sealed/active; M1/G2/OPT-022; temp lock.",
+      "acceptance": "Controlled comparison/each phase, root cause or narrowed; safe fix if justified; M1/G2/OPT-022 updated; evidence; no active/sealed.",
+      "status": "done",
+      "owner": "herness-dev",
+      "impact": 5,
+      "cost": "M",
+      "tie": 30,
+      "created_at": "2026-12-17T00:13:13Z",
+      "claimed_at": "2026-12-17T00:13:14Z",
+      "finished_at": "2026-12-17T00:20:11Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "T-194 fresh6 same3×2 temp8792/8797+lock boot4662: 6/6 PASS; first3 [3.8,5.7,16.7] vs warm [5.7,7.7,17.5]; count calls4 provider11472/12108 room3425/3978 — already-warm does not help; stream start37–56ms ff29–44 normal; 5/6 provider-bound",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "T-194 hourly 03:07 boot10093: привеь9.9 (prov2480+enq2387+room1156+prepost3062), стих10.3 (prov4536+enq1780+room1191+prepost2074), count17.1 calls4 (prov7276+enq1679+room4394+prepost2209); fresh host normal → hourly привеь/стих ambient host load; count provider/tool-loop; OPT-022 ambient OPEN, OPT-023 count OPEN; M1 NOT MET; G2 unchanged",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "T-194 idle/background: lock free, only active room 8791, no 8792/8797/qemu; active GUI 31092 untouched; temp-only; no sealed/room/W03/W18/accept/gates changes; root guard false/fast rc0 01:53:10",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "T-194 CI 9486be9 run 49937601219 success; T-194 commit pending; coverage M1/M2/M4/M5 updated; verify OK",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-194-evidence/summary.json",
+          "sha256": "28cf42a19899878ace09ef4b3debe2a5c5ffdd48a0bd823f581947f6743ea111"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-194-evidence/REPORT.md",
+          "sha256": "48358fa9ec0252df36b145910a34c6a4a2cf6621d2c1749480a7063cc648100e"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-194-evidence/fresh6-result.json",
+          "sha256": "e9c14cff6e9042ebc728debb65d5fea989950e795e96b72cbe869794cf5acbbf"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-194-evidence/hourly-result.json",
+          "sha256": "896805ef2c8dfe4c2bbcbdb1233d47109b0053340764c088a289d22e67620b1e"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-194-evidence/coverage-after.json",
+          "sha256": "d853bfebd70f0aa7f31613fc3b15a01b7d3ebec7af8f73aff484f401a2161e05"
+        }
+      ],
+      "limitations": "T-194 PASS (review): fresh temp vs already-warm same 3 cases ×2 (boot4662 normal, temp 8792/8797+lock, 6/6 PASS): first3 [3.8,5.7,16.7] vs warm [5.7,7.7,17.5]; count 4 calls/provider 11.47/12.11s room 3.43/3.98s remains slow already-warm; stream start37–56ms/ff29–44 normal. Hourly 03:07 boot10093ms host phases inflated (привеь9.9: prov2480+enq2387+room1156+prepost3062; стих10.3: prov4536+enq1780+room1191+prepost2074) = ambient load; count17.1 calls4 (prov7276 + enq1679+room4394+prepost2209) provider/tool-loop. No cold boot/warm prestart/stream-native cause; no code fix. Fresh6 5/6 provider-bound, hourly 2/3 by E-0195. OPT-022 remains OPEN ambient; OPT-023 OPEN count 4-call/provider/tool-loop; M1 NOT MET; G2 unchanged. Root guard false, lock free, listeners only active 8791/no 8792/8797/qemu; active GUI 31092 untouched; fast rc0 cached 01:53:10; CI 9486be9 run 49937601219 success; T-194 CI pending; no sealed/room/W03/W18/accept/gates changes.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-193"
       ]
     }
   ]

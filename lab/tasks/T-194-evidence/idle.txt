@@ -1,0 +1,1 @@
+T-194 background/listeners after fresh6: lock free; listeners 8791 only; no 8792/8797; no qemu-system-x86_64; active GUI 31092; no e2e-headless/temp room_ui tasks. See background.txt for current process check.
