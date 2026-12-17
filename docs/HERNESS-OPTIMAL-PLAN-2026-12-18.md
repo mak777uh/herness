@@ -297,7 +297,7 @@ Maintenance/Recovery: dependency graph, LKG, safe mode, watchdog,
 
 ### 14.3 Документационная точность
 
-- Оригиналы D-114/D-115 (Life Lens, Cell Architecture v0) добавлены в repo-архив `lab/reports/sources/` (`PROPOSAL-LIFE-LENS-20261218.md`, `PROPOSAL-CELL-ARCHITECTURE-v0-20261218.md`) с `SHA256SUMS.txt`; T-304 сохраняет их регистрацию и сводку.
+- Оригиналы D-114/D-115 (Life Lens, Cell Architecture v0) добавлены в repo-архив: `lab/reports/sources/PROPOSAL-LIFE-LENS-20261218.md`, `lab/reports/sources/PROPOSAL-CELL-ARCHITECTURE-v0-20261218.md`, digest-файл `lab/reports/sources/SHA256SUMS.txt`; T-304 сохраняет их регистрацию и сводку.
 - Дата: локальное время записей — 17.12.2026, MSK (коммит v0 создан 17.12 ~22:46 MSK); суффикс файла `2026-12-18` — метка исходных внешних заметок. Все времена в этом разделе — MSK.
 - `v0.2.2`: GitHub Release от 17.12 подтверждён; T-298 сам был dry-run и не включал публичный `verify_release`. Утверждение «опубликован и проверен» опирается на post-publication verify-отчёт, а не на локальную проверку кандидата.
 
