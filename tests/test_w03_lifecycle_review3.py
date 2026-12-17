@@ -533,6 +533,27 @@ def _():
     assert loopmod_hash == successor18_correction["authorized_successor"]["sha256"]
     accept_hash = successor18["baseline_sha256"]["bin/accept.py"]
     for name, expected in successor18_correction["baseline_sha256"].items():
+        if name == "core-rs/src/loopmod.rs":
+            continue  # loopmod авторизован successor R19 (E-0207) ниже
+        actual = repo_digest.repo_file_digest(ROOT / name)
+        assert actual == expected, (name, expected, actual)
+
+    # T-264 (E-0207, carrier E-0206 OPT-024-STRICT-COUNT-R1-BASELINE): R19
+    # авторизует только strict-only-number prompt exception в compose_prompt
+    # (loopmod) и system_for (main prompt); answer для «Ответь только числом» —
+    # ровно число, evidence остаётся в tool/result meta/journal; no extraction.
+    successor19_correction_path = ROOT / "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R19.json"
+    successor19_correction = json.loads(successor19_correction_path.read_text(encoding="utf-8"))
+    successor19_path = ROOT / successor19_correction["authorized_successor"]["prereg"]
+    sealed, message = method_seal.verify(successor19_path)
+    assert sealed, message
+    sealed, message = method_seal.verify(successor19_correction_path)
+    assert sealed, message
+    successor19 = json.loads(successor19_path.read_text(encoding="utf-8"))
+    loopmod_hash = successor19["baseline_sha256"]["core-rs/src/loopmod.rs"]
+    assert loopmod_hash == successor19_correction["authorized_successor"]["sha256"]
+    accept_hash = successor19["baseline_sha256"]["bin/accept.py"]
+    for name, expected in successor19_correction["baseline_sha256"].items():
         actual = repo_digest.repo_file_digest(ROOT / name)
         assert actual == expected, (name, expected, actual)
 

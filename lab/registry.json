@@ -2114,6 +2114,33 @@
    "status": "running",
    "updated": "2026-12-17",
    "note": "T-262; R18 E-0204; loopmod f3ac7e72…; W03 9/9; W18 14/14 clean-clone; T-157 helper; test_contracts; CI pending."
+  },
+  {
+   "id": "E-0205",
+   "title": "OPT-024-STRICT-COUNT-R1: strict-only-number prompt/answer contract vs DONE citation conflict (T-264)",
+   "hypothesis": "System/DONE prompt conflicts with user only-number; explicit strict exception in system/compose prompt and, if needed, non-extracting loop rejection gives exact numeric answer while evidence stays metadata/journal.",
+   "prereg": "lab/prereg/OPT-024-STRICT-COUNT-R1.json",
+   "status": "running",
+   "updated": "2026-12-17",
+   "note": "T-264 OPT-024 fix; baseline 070815/071244 strict false; 3 fresh count target; no gates/active."
+  },
+  {
+   "id": "E-0206",
+   "title": "OPT-024-STRICT-COUNT-R1-BASELINE: carrier loopmod/main prompts — strict-only-number exception (T-264)",
+   "hypothesis": "T-264 system/DONE prompt exception авторизуется carrier E-0206 + R19 E-0207; exact answer 44; evidence metadata separate; no gates/accept changes.",
+   "prereg": "lab/prereg/OPT-024-STRICT-COUNT-R1-BASELINE.json",
+   "status": "running",
+   "updated": "2026-12-17",
+   "note": "T-264; carrier E-0206; loopmod 294763d5…; main b27a10e9…; W03 R19 / W18 pins / callgraph."
+  },
+  {
+   "id": "E-0207",
+   "title": "W03-REVIEW3-SUCCESSOR-BASELINE-R19: strict-only-number prompt exception (T-264; loopmod 294763d5…; main prompt b27a10e9…; accept b5a7c2f0…)",
+   "hypothesis": "R19 авторизует только T-264 strict-only-number prompt exception (loopmod compose_prompt + main system_for); R18 skip loopmod; W18 new pins; accept остаётся R15.",
+   "prereg": "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R19.json",
+   "status": "running",
+   "updated": "2026-12-17",
+   "note": "T-264; R19 E-0207; loopmod 294763d5…; main b27a10e9…; W03 9/9; W18 14/14; T157 8/8; test_contracts; CI pending."
   }
  ]
 }

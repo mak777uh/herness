@@ -35,15 +35,15 @@ def main() -> int:
           "seen_results" in loop_text and "stop_reason" in loop_text
           and "provider-empty" in loop_text and "ошибка модели или провайдера" in loop_text
           and "seen_words" not in loop_text)
-    check("loopmod W03 R18 checkout pin: all-CRLF 303241/5624, SHA-256 f3ac7e72…",
-          len(loop) == 303241 and loop.count(b"\r\n") == 5624
-          and loop_hash.startswith("f3ac7e72"))
+    check("loopmod W03 R19 checkout pin: all-CRLF 304894/5645, SHA-256 294763d5…",
+          len(loop) == 304894 and loop.count(b"\r\n") == 5645
+          and loop_hash.startswith("294763d5"))
     check("accept.py canonical pin b5a7c2f0… не изменён (R15)",
           repo_digest.repo_file_digest(ROOT / "bin/accept.py").startswith("b5a7c2f0"))
-    carrier = ROOT / "lab/prereg/READ-DIGEST-SCOPE-R1-BASELINE.json"
-    successor = ROOT / "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R18.json"
-    old_carrier = ROOT / "lab/prereg/CLAIM-CITATION-PATH-R1-BASELINE.json"
-    old_successor = ROOT / "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R17.json"
+    carrier = ROOT / "lab/prereg/OPT-024-STRICT-COUNT-R1-BASELINE.json"
+    successor = ROOT / "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R19.json"
+    old_carrier = ROOT / "lab/prereg/READ-DIGEST-SCOPE-R1-BASELINE.json"
+    old_successor = ROOT / "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R18.json"
     ok_seal_s = seal.verify(successor)[0]
     ok_seal_c = seal.verify(carrier)[0]
     ok_seal_old_s = seal.verify(old_successor)[0]
@@ -51,24 +51,24 @@ def main() -> int:
     succ = json.loads(successor.read_text(encoding="utf-8")) if successor.is_file() else {}
     car = json.loads(carrier.read_text(encoding="utf-8")) if carrier.is_file() else {}
     old_succ = json.loads(old_successor.read_text(encoding="utf-8")) if old_successor.is_file() else {}
-    check("E-0203 carrier + E-0204 R18 sealed; авторизуют новый loopmod hash; R17 historical sealed",
+    check("E-0206 carrier + E-0207 R19 sealed; авторизуют новый loopmod hash; R18 historical sealed",
           ok_seal_s and ok_seal_c and ok_seal_old_s and ok_seal_old_c
-          and succ.get("authorized_successor", {}).get("prereg") == "lab/prereg/READ-DIGEST-SCOPE-R1-BASELINE.json"
+          and succ.get("authorized_successor", {}).get("prereg") == "lab/prereg/OPT-024-STRICT-COUNT-R1-BASELINE.json"
           and succ.get("authorized_successor", {}).get("sha256") == loop_hash
           and succ.get("baseline_sha256", {}).get("core-rs/src/loopmod.rs") == loop_hash
           and car.get("baseline_sha256", {}).get("core-rs/src/loopmod.rs") == loop_hash
-          and old_succ.get("baseline_sha256", {}).get("core-rs/src/loopmod.rs") == "02c58bdb87e9a75219f08c0e3726f7fed9e358ae72b7d7f25bd12ec832d0dcf9")
+          and old_succ.get("baseline_sha256", {}).get("core-rs/src/loopmod.rs") == "f3ac7e72e82288f307472f44475274ebf9e47fb72a2c7b9c5bf727d3685e70c5")
     w03 = (ROOT / "tests/test_w03_lifecycle_review3.py").read_text(encoding="utf-8")
     w18 = (ROOT / "tests/test_w18_clean_clone.py").read_text(encoding="utf-8")
-    check("W03 review3: R18-блок + R17 skip loopmod (исторические R1..R17 не переписаны)",
-          "SUCCESSOR-BASELINE-R18.json" in w03 and "T-262" in w03
-          and "continue  # loopmod авторизован successor R18 (E-0204)" in w03
-          and "SUCCESSOR-BASELINE-R17.json" in w03)
-    check("W18: новые CHECKOUT/BLOB пины R18 (303241/5624, 935d0374…)",
-          "f3ac7e72e82288f307472f44475274ebf9e47fb72a2c7b9c5bf727d3685e70c5" in w18
-          and "935d03741368221bc33d31472388dd2f9092147544bb2c0645ba2e0ddc798c46" in w18
-          and "len(checkout) == 303241" in w18 and "checkout.count(CRLF) == 5624" in w18
-          and "len(blob) == 297617" in w18)
+    check("W03 review3: R19-блок + R18 skip loopmod (исторические R1..R18 не переписаны)",
+          "SUCCESSOR-BASELINE-R19.json" in w03 and "T-264" in w03
+          and "continue  # loopmod авторизован successor R19 (E-0207)" in w03
+          and "SUCCESSOR-BASELINE-R18.json" in w03)
+    check("W18: новые CHECKOUT/BLOB пины R19 (304894/5645, b3827331…)",
+          "294763d5142946bfe5fbd8e0b903c5269a323eb07928274c731f22e599dd5f0e" in w18
+          and "b3827331ac78acd6edb1a2031a3e5c27e1389e7ae9f18ba4accb6dbc51725faa" in w18
+          and "len(checkout) == 304894" in w18 and "checkout.count(CRLF) == 5645" in w18
+          and "len(blob) == 299249" in w18)
     main = (ROOT / "core-rs/src/main.rs").read_text(encoding="utf-8")
     check("main.rs: скрытый дефолт 8 шагов заменён на 24/300; plan-prompt добавлен",
           "steps: 24, seconds: 300.0" in main
@@ -76,8 +76,8 @@ def main() -> int:
           and "следующие диапазоны строк" in main
           and "Для больших read-only задач" in main)
     docs = (ROOT / "docs/BIG-TASKS-T157.md").read_text(encoding="utf-8")
-    check("docs/BIG-TASKS-T157.md: H1/H2/H3/H4, R16/R17/R18 successor, evidence, границы",
-          all(x in docs for x in ("H1", "H2", "H3", "H4", "R16", "R17", "R18", "max_steps: 24",
+    check("docs/BIG-TASKS-T157.md: H1/H2/H3/H4, R16/R17/R18/R19 successor, evidence, границы",
+          all(x in docs for x in ("H1", "H2", "H3", "H4", "R16", "R17", "R18", "R19", "max_steps: 24",
                                   "попыток = calls + 1", "не заявляет"))
           and (ROOT / "core-rs/tests/t157_big_task.rs").is_file())
     # Если явно попросили — прогоняем Rust probe (не по умолчанию: CI без cargo-сборки).

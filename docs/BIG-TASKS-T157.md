@@ -180,3 +180,20 @@ python bin/seal.py --verify                       # все sidecar сходят�
   checkout loopmod: all-CRLF 303241 байт / 5624 CRLF, SHA-256 f3ac7e72…;
   Git blob LF 297617 байт, SHA-256 935d0374…. W18 пины и T-157 helper
   обновлены на R18; R1..R17 не переписаны; bin/accept.py остаётся R15.
+
+## 8. R19 — successor T-264 (OPT-024 strict-only-number prompt exception)
+
+- R18 остаётся историческим sealed successor (E-0204); его baseline и loopmod
+  hash f3ac7e72… не переписаны. T-264 (E-0205) исправляет конфликт system/DONE
+  prompt с явным «Ответь только числом»: system_for в main.rs и compose_prompt
+  в loopmod добавляют исключение — финальный answer ровно одно число, без
+  DONE/пути/цитаты/пояснений; evidence остаётся в tool/result (read meta)
+  и журнале. Ответы не извлекаются постфактум; для остальных задач DONE
+  сохраняется.
+- Штатный W03 successor R19: carrier E-0206
+  lab/prereg/OPT-024-STRICT-COUNT-R1-BASELINE.json + R19 E-0207
+  lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R19.json (+ sidecars). Новый
+  checkout loopmod: all-CRLF 304894 байт / 5645 CRLF, SHA-256 294763d5…;
+  Git blob LF 299249 байт, SHA-256 b3827331…; main prompt repo digest
+  b27a10e9…. W18/T-157 пины обновлены на R19; R1..R18 не переписаны;
+  bin/accept.py остаётся R15.
