@@ -1,0 +1,8 @@
+D-55: один агент/главная сессия, без новых агентов/ячеек; последовательно; стабильный префикс; кэш — главная экономия; один прогон за раз.
+repo=C:\111\herness  head=96b19cd  base=http://127.0.0.1:8791
+suite=smoke  cases=1  repeat=1  timeout=180.0s
+bank=C:\111\herness-lab\e2e\questions.json
+  [c-greeting-typo rep 1] step 1: http=200 verdict=PASS 25.32s 'Привет! Чем помочь?'
+-> c-greeting-typo: check=manual  {'no_stall': True, 'nonempty': True}
+SUMMARY: {"cases": 1, "skipped": [], "room_verdict_last": {"PASS": 1}, "checks_ok": 0, "checks_fail": 0, "checks_manual": 1, "checks_error": 0, "http_errors": 0}
+RECORD: C:\111\herness-lab\results\E2E-PERIODIC\20261217-0119-post-rebuild\run-2026-12-16T22-19-39Z-post-rebuild.json

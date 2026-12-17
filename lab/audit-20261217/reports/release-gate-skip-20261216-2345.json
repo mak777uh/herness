@@ -1,0 +1,10 @@
+{
+  "at": "2026-12-16T23:45:00+03:00",
+  "gate": "scheduled release gate D-79/D-80/D-86/D-87",
+  "result": "SKIPPED",
+  "reason": "CI a00f903 gates failure (C-0147 OSError Errno 107 Transport endpoint is not connected, claims check); root fast FAIL/no valid stamp after T-168 docs; UI 7ceb3e2 CI success; no publish; lock free.",
+  "published": [],
+  "ci": {"herness": "a00f903 failure", "ui": "7ceb3e2 success"},
+  "releases": {"herness": "stable v0.2.1; daily unchanged", "herness_ui": "stable v0.2.6"},
+  "next": "T-169 root rebuild/deep + inspect C-0147; T-170 UI a11y follow-up; no release until CI green/root deep/G1/rough"
+}

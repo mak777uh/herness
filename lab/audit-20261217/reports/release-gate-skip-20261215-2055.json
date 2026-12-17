@@ -1,0 +1,18 @@
+{
+  "at": "2026-12-15T20:55:00+03:00",
+  "gate": "hourly/release D-92",
+  "result": "SKIPPED",
+  "reason": "runtime CI 2957398 in_progress; active root fast no valid stamp after README/AGENT-GUIDE change; runtime dirty (bin/room_ui.py, intake/history.jsonl, tests/test_journal_usage.py; D-90/D-91 WIP); UI repo dirty (app/cells/cli/focus/human/room; D-90/D-91); G3 poem_text false, BUG-014 open; no stable publish",
+  "published": [],
+  "releases": {
+    "herness": {
+      "stable": "v0.2.1",
+      "daily": "daily (runtime 084dc9c + UI v0.2.3; unchanged)"
+    },
+    "herness_ui": {
+      "stable": "v0.2.6",
+      "unchanged": true
+    }
+  },
+  "next": "wait CI 2957398 green, rebuild acc.img/active root (active_guard; no run), finish D-90/D-91, then G2/rough/live/G3; stable only after green; no force push"
+}

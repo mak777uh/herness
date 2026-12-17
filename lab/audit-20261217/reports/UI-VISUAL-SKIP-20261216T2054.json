@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-16T20:54:00+03:00",
+  "gate": "daily visual audit UI herness (D-77)",
+  "result": "SKIPPED",
+  "reason": "UI code unchanged visually: last code commit 2d208ae; 97c0c90 only adds LICENSE/README (MIT). Last UI-VISUAL audit UI-VISUAL-20261215T193500Z.json (2026-12-15 22:36 MSK) is <24h old; newest UI screenshots 2026-12-15 21:10 MSK. No new visual capture/read needed; room-ui busy with T-140, not asked for screenshots. No /ask, no active GUI/root touched.",
+  "ui_head": "97c0c90",
+  "last_audit": "UI-VISUAL-20261215T193500Z.json",
+  "next": "repeat after 24h or when UI visual code changes"
+}

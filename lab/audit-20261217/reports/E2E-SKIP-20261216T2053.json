@@ -1,0 +1,10 @@
+{
+  "stamp": "20261216-205300",
+  "kind": "skipped",
+  "ci": "fe442e7 gates in_progress; 3fde5b4 gates cancelled; UI 97c0c90 ci success",
+  "lock": "free",
+  "checked_at": "2026-12-16T20:53:00+03:00",
+  "reason": "T-140 (room-ui) and T-157 (herness-dev) active with dirty WIP; root --check --deep FAIL (docs 3/243 missing from acc.img, rebuild required); CI fe442e7 in_progress; periodic E2E not run to avoid duplicating active agents / mixing WIP. E2E smoke h-count-not-claimed PASS 16.51s at 20:36 is fresh in E-036 log, but periodic coverage remains M1/last 181118.",
+  "root": "deep FAIL: docs 3/243 not in image; fast no stamp",
+  "coverage_next": "M1"
+}

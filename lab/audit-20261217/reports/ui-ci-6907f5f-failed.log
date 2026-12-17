@@ -1,0 +1,278 @@
+windows	Test	﻿2026-12-16T19:29:10.8990908Z ##[group]Run cargo test --release
+windows	Test	2026-12-16T19:29:10.8991224Z ^[[36;1mcargo test --release^[[0m
+windows	Test	2026-12-16T19:29:10.9648876Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+windows	Test	2026-12-16T19:29:10.9649190Z env:
+windows	Test	2026-12-16T19:29:10.9649366Z   CARGO_HOME: C:\Users\runneradmin\.cargo
+windows	Test	2026-12-16T19:29:10.9649578Z   CARGO_INCREMENTAL: 0
+windows	Test	2026-12-16T19:29:10.9649745Z   CARGO_TERM_COLOR: always
+windows	Test	2026-12-16T19:29:10.9649915Z   CACHE_ON_FAILURE: false
+windows	Test	2026-12-16T19:29:10.9650090Z ##[endgroup]
+windows	Test	2026-12-16T19:29:12.1463883Z ^[[1m^[[92m    Updating^[[0m crates.io index
+windows	Test	2026-12-16T19:29:20.2415136Z ^[[1m^[[92m   Compiling^[[0m herness-ui v0.1.0 (D:\a\herness-ui\herness-ui)
+windows	Test	2026-12-16T19:29:33.1609352Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: variable does not need to be mutable^[[0m
+windows	Test	2026-12-16T19:29:33.1610040Z    ^[[1m^[[96m--> ^[[0msrc\human.rs:804:13
+windows	Test	2026-12-16T19:29:33.1610383Z     ^[[1m^[[96m|^[[0m
+windows	Test	2026-12-16T19:29:33.1610861Z ^[[1m^[[96m804^[[0m ^[[1m^[[96m|^[[0m         let mut r = row("x", text, "PASS", "2026-12-15T19:00:00");
+windows	Test	2026-12-16T19:29:33.1611833Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[96m----^[[0m^[[1m^[[93m^^[[0m
+windows	Test	2026-12-16T19:29:33.1612248Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[96m|^[[0m
+windows	Test	2026-12-16T19:29:33.1612678Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[96mhelp: remove this `mut`^[[0m
+windows	Test	2026-12-16T19:29:33.1613056Z     ^[[1m^[[96m|^[[0m
+windows	Test	2026-12-16T19:29:33.1613554Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+windows	Test	2026-12-16T19:29:33.1613953Z 
+windows	Test	2026-12-16T19:29:50.2655717Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: use of deprecated method `egui::Panel::show_inside`: Renamed to `show`^[[0m
+windows	Test	2026-12-16T19:29:50.2706632Z     ^[[1m^[[96m--> ^[[0msrc\app.rs:4319:26
+windows	Test	2026-12-16T19:29:50.2707205Z      ^[[1m^[[96m|^[[0m
+windows	Test	2026-12-16T19:29:50.2708128Z ^[[1m^[[96m4319^[[0m ^[[1m^[[96m|^[[0m                         .show_inside(ui, |ui| {
+windows	Test	2026-12-16T19:29:50.2709811Z      ^[[1m^[[96m|^[[0m                          ^[[1m^[[93m^^^^^^^^^^^^[[0m
+windows	Test	2026-12-16T19:29:50.2710748Z      ^[[1m^[[96m|^[[0m
+windows	Test	2026-12-16T19:29:50.2711296Z      ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: `#[warn(deprecated)]` on by default
+windows	Test	2026-12-16T19:29:50.2711801Z 
+windows	Test	2026-12-16T19:29:50.2767265Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead^[[0m
+windows	Test	2026-12-16T19:29:50.2768489Z     ^[[1m^[[96m--> ^[[0msrc\app.rs:4591:46
+windows	Test	2026-12-16T19:29:50.2987247Z      ^[[1m^[[96m|^[[0m
+windows	Test	2026-12-16T19:29:50.3045043Z ^[[1m^[[96m4591^[[0m ^[[1m^[[96m|^[[0m         let area = egui::Area::new(egui::Id::new("herness-plus-menu"))
+windows	Test	2026-12-16T19:29:50.3085252Z      ^[[1m^[[96m|^[[0m                                              ^[[1m^[[93m^^^^[[0m
+windows	Test	2026-12-16T19:29:50.3406859Z 
+windows	Test	2026-12-16T19:29:50.3490371Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead^[[0m
+windows	Test	2026-12-16T19:29:50.3547899Z     ^[[1m^[[96m--> ^[[0msrc\app.rs:4683:55
+windows	Test	2026-12-16T19:29:50.3881294Z      ^[[1m^[[96m|^[[0m
+windows	Test	2026-12-16T19:29:50.4079649Z ^[[1m^[[96m4683^[[0m ^[[1m^[[96m|^[[0m ^[[1m^[[96m...^[[0m                   .id(egui::Id::new("plus-goal-input"))
+windows	Test	2026-12-16T19:29:50.4159415Z      ^[[1m^[[96m|^[[0m                                     ^[[1m^[[93m^^^^[[0m
+windows	Test	2026-12-16T19:29:50.4203180Z 
+windows	Test	2026-12-16T19:29:50.4398812Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead^[[0m
+windows	Test	2026-12-16T19:29:50.4400027Z     ^[[1m^[[96m--> ^[[0msrc\app.rs:5480:34
+windows	Test	2026-12-16T19:29:50.4400650Z      ^[[1m^[[96m|^[[0m
+windows	Test	2026-12-16T19:29:50.4401434Z ^[[1m^[[96m5480^[[0m ^[[1m^[[96m|^[[0m         let input_id = egui::Id::new(("herness-input", cell_id.clone()));
+windows	Test	2026-12-16T19:29:50.4402316Z      ^[[1m^[[96m|^[[0m                                  ^[[1m^[[93m^^^^[[0m
+windows	Test	2026-12-16T19:29:50.4402750Z 
+windows	Test	2026-12-16T19:29:50.4403629Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: use of deprecated method `egui::ColorImage::size`: Renamed 'resolution'^[[0m
+windows	Test	2026-12-16T19:29:50.4407914Z     ^[[1m^[[96m--> ^[[0msrc\app.rs:7055:33
+windows	Test	2026-12-16T19:29:50.4408472Z      ^[[1m^[[96m|^[[0m
+windows	Test	2026-12-16T19:29:50.4409068Z ^[[1m^[[96m7055^[[0m ^[[1m^[[96m|^[[0m     let [width, height] = image.size();
+windows	Test	2026-12-16T19:29:50.4409797Z      ^[[1m^[[96m|^[[0m                                 ^[[1m^[[93m^^^^^[[0m
+windows	Test	2026-12-16T19:29:50.4410211Z 
+windows	Test	2026-12-16T19:29:50.7062504Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused variable: `project_name`^[[0m
+windows	Test	2026-12-16T19:29:50.7077701Z     ^[[1m^[[96m--> ^[[0msrc\app.rs:2587:13
+windows	Test	2026-12-16T19:29:50.7282982Z      ^[[1m^[[96m|^[[0m
+windows	Test	2026-12-16T19:29:50.7295206Z ^[[1m^[[96m2587^[[0m ^[[1m^[[96m|^[[0m         let project_name = self
+windows	Test	2026-12-16T19:29:50.7395338Z      ^[[1m^[[96m|^[[0m             ^[[1m^[[93m^^^^^^^^^^^^^[[0m ^[[1m^[[93mhelp: if this is intentional, prefix it with an underscore: `_project_name`^[[0m
+windows	Test	2026-12-16T19:29:50.7414102Z      ^[[1m^[[96m|^[[0m
+windows	Test	2026-12-16T19:29:50.7612348Z      ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+windows	Test	2026-12-16T19:29:50.7616133Z 
+windows	Test	2026-12-16T19:29:50.9291740Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: variable does not need to be mutable^[[0m
+windows	Test	2026-12-16T19:29:50.9344118Z     ^[[1m^[[96m--> ^[[0msrc\app.rs:6131:9
+windows	Test	2026-12-16T19:29:50.9362405Z      ^[[1m^[[96m|^[[0m
+windows	Test	2026-12-16T19:29:50.9374878Z ^[[1m^[[96m6131^[[0m ^[[1m^[[96m|^[[0m     let mut switch_request: Option<usize> = None;
+windows	Test	2026-12-16T19:29:50.9584437Z      ^[[1m^[[96m|^[[0m         ^[[1m^[[96m----^[[0m^[[1m^[[93m^^^^^^^^^^^^^^^[[0m
+windows	Test	2026-12-16T19:29:50.9626408Z      ^[[1m^[[96m|^[[0m         ^[[1m^[[96m|^[[0m
+windows	Test	2026-12-16T19:29:50.9676976Z      ^[[1m^[[96m|^[[0m         ^[[1m^[[96mhelp: remove this `mut`^[[0m
+windows	Test	2026-12-16T19:29:50.9696898Z      ^[[1m^[[96m|^[[0m
+windows	Test	2026-12-16T19:29:50.9915710Z      ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+windows	Test	2026-12-16T19:29:50.9955232Z 
+windows	Test	2026-12-16T19:29:50.9994180Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: variable does not need to be mutable^[[0m
+windows	Test	2026-12-16T19:29:51.0031457Z     ^[[1m^[[96m--> ^[[0msrc\app.rs:6134:9
+windows	Test	2026-12-16T19:29:51.0036839Z      ^[[1m^[[96m|^[[0m
+windows	Test	2026-12-16T19:29:51.0037479Z ^[[1m^[[96m6134^[[0m ^[[1m^[[96m|^[[0m     let mut delete_request: Option<String> = None;
+windows	Test	2026-12-16T19:29:51.0038813Z      ^[[1m^[[96m|^[[0m         ^[[1m^[[96m----^[[0m^[[1m^[[93m^^^^^^^^^^^^^^^[[0m
+windows	Test	2026-12-16T19:29:51.0040028Z      ^[[1m^[[96m|^[[0m         ^[[1m^[[96m|^[[0m
+windows	Test	2026-12-16T19:29:51.0040660Z      ^[[1m^[[96m|^[[0m         ^[[1m^[[96mhelp: remove this `mut`^[[0m
+windows	Test	2026-12-16T19:29:51.0041074Z 
+windows	Test	2026-12-16T19:29:51.0744001Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: fields `board_initialized` and `schedule_edit_id` are never read^[[0m
+windows	Test	2026-12-16T19:29:51.0745280Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:186:5
+windows	Test	2026-12-16T19:29:51.0745832Z     ^[[1m^[[96m|^[[0m
+windows	Test	2026-12-16T19:29:51.0746320Z ^[[1m^[[96m 98^[[0m ^[[1m^[[96m|^[[0m pub struct HerenessApp {
+windows	Test	2026-12-16T19:29:51.0747131Z     ^[[1m^[[96m|^[[0m            ^[[1m^[[96m-----------^[[0m ^[[1m^[[96mfields in this struct^[[0m
+windows	Test	2026-12-16T19:29:51.0747801Z ^[[1m^[[96m...^[[0m
+windows	Test	2026-12-16T19:29:51.0748314Z ^[[1m^[[96m186^[[0m ^[[1m^[[96m|^[[0m     board_initialized: bool,
+windows	Test	2026-12-16T19:29:51.0748893Z     ^[[1m^[[96m|^[[0m     ^[[1m^[[93m^^^^^^^^^^^^^^^^^^[[0m
+windows	Test	2026-12-16T19:29:51.0749382Z ^[[1m^[[96m...^[[0m
+windows	Test	2026-12-16T19:29:51.0749877Z ^[[1m^[[96m205^[[0m ^[[1m^[[96m|^[[0m     schedule_edit_id: Option<String>,
+windows	Test	2026-12-16T19:29:51.0750483Z     ^[[1m^[[96m|^[[0m     ^[[1m^[[93m^^^^^^^^^^^^^^^^^[[0m
+windows	Test	2026-12-16T19:29:51.0750951Z     ^[[1m^[[96m|^[[0m
+windows	Test	2026-12-16T19:29:51.0751579Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+windows	Test	2026-12-16T19:29:51.0752530Z 
+windows	Test	2026-12-16T19:29:51.0752923Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: method `stop_goal` is never used^[[0m
+windows	Test	2026-12-16T19:29:51.0753522Z     ^[[1m^[[96m--> ^[[0msrc\app.rs:1369:8
+windows	Test	2026-12-16T19:29:51.0753973Z      ^[[1m^[[96m|^[[0m
+windows	Test	2026-12-16T19:29:51.0754399Z ^[[1m^[[96m 208^[[0m ^[[1m^[[96m|^[[0m impl HerenessApp {
+windows	Test	2026-12-16T19:29:51.0755086Z      ^[[1m^[[96m|^[[0m ^[[1m^[[96m----------------^[[0m ^[[1m^[[96mmethod in this implementation^[[0m
+windows	Test	2026-12-16T19:29:51.0757203Z ^[[1m^[[96m...^[[0m
+windows	Test	2026-12-16T19:29:51.0757731Z ^[[1m^[[96m1369^[[0m ^[[1m^[[96m|^[[0m     fn stop_goal(&mut self) {
+windows	Test	2026-12-16T19:29:51.0758321Z      ^[[1m^[[96m|^[[0m        ^[[1m^[[93m^^^^^^^^^^[[0m
+windows	Test	2026-12-16T19:29:51.0758683Z 
+windows	Test	2026-12-16T19:29:54.5463990Z ^[[1m^[[93mwarning^[[0m: `herness-ui` (bin "herness-ui" test) generated 10 warnings (run `cargo fix --bin "herness-ui" -p herness-ui --tests` to apply 3 suggestions)
+windows	Test	2026-12-16T19:29:56.2611918Z ^[[1m^[[93mwarning^[[0m: `herness-ui` (lib test) generated 1 warning (run `cargo fix --lib -p herness-ui --tests` to apply 1 suggestion)
+windows	Test	2026-12-16T19:29:56.4887113Z ^[[1m^[[92m    Finished^[[0m `release` profile [optimized] target(s) in 45.20s
+windows	Test	2026-12-16T19:29:56.5165871Z ^[[1m^[[92m     Running^[[0m unittests src\lib.rs (target\release\build\herness-ui/e301a012135c436b\out\herness_ui-e301a012135c436b.exe)
+windows	Test	2026-12-16T19:29:56.5263078Z 
+windows	Test	2026-12-16T19:29:56.5263649Z running 133 tests
+windows	Test	2026-12-16T19:29:56.5267349Z test actions::tests::menu_and_slash_share_one_id ... ok
+windows	Test	2026-12-16T19:29:56.5268234Z test actions::tests::slash_maps_to_registry_ids ... ok
+windows	Test	2026-12-16T19:29:56.5268797Z test actions::tests::registry_covers_all_sections_and_ids_unique ... ok
+windows	Test	2026-12-16T19:29:56.5269330Z test ask_user::tests::answer_by_card_id_keeps_call_id ... ok
+windows	Test	2026-12-16T19:29:56.5272022Z test ask_user::tests::card_keeps_call_id_questions_and_recommended_first ... ok
+windows	Test	2026-12-16T19:29:56.5275274Z test attach::tests::compose_adds_text_block_with_boundaries ... ok
+windows	Test	2026-12-16T19:29:56.5293047Z test ask_user::tests::store_answers_are_readable_without_new_stream_and_missing_cards_skip ... ok
+windows	Test	2026-12-16T19:29:56.5294166Z test ask_user::tests::store_answer_events_refresh_live_cards_and_python_skipped_state ... ok
+windows	Test	2026-12-16T19:29:56.5295280Z test ask_user::tests::submit_answer_appends_owner_event_with_call_id ... ok
+windows	Test	2026-12-16T19:29:56.5383962Z test attach::tests::load_text_truncates_and_limits ... ok
+windows	Test	2026-12-16T19:29:56.5492441Z test board::tests::corrupt_tasks_json_fails_closed_with_warning_and_backup ... ok
+windows	Test	2026-12-16T19:29:56.5664122Z test board::tests::archive_project_tasks_moves_only_project_and_blocks_main_or_progress ... ok
+windows	Test	2026-12-16T19:29:56.5681431Z test board::tests::clear_completed_archives_and_clear_all_respects_in_progress ... ok
+windows	Test	2026-12-16T19:29:56.5706605Z test board::tests::clearing_completed_is_scoped_to_one_project ... ok
+windows	Test	2026-12-16T19:29:56.5755232Z test board::tests::lifecycle_create_claim_complete_reopen_persist ... ok
+windows	Test	2026-12-16T19:29:56.5824025Z test board::tests::parallel_claim_has_exactly_one_winner ... ok
+windows	Test	2026-12-16T19:29:56.5826358Z test bridge::tests::parses_plain_and_quoted_credentials ... ok
+windows	Test	2026-12-16T19:29:56.5847231Z test board::tests::tasks_are_scoped_by_project_and_old_tasks_default_to_main ... ok
+windows	Test	2026-12-16T19:29:56.5849666Z test cells::tests::agent_can_set_rounds_setting_defaults_on_and_old_state_is_on ... ok
+windows	Test	2026-12-16T19:29:56.5852563Z test cells::tests::actions_trace_is_lenient_in_history ... ok
+windows	Test	2026-12-16T19:29:56.5853626Z test cells::tests::agent_round_directive_respects_toggle_clamp_and_stop ... ok
+windows	Test	2026-12-16T19:29:56.5854895Z test board::tests::task_plan_is_optional_revisioned_validated_and_persisted ... ok
+windows	Test	2026-12-16T19:29:56.5904147Z test cells::tests::append_and_read_rows_tolerates_corrupt_tail ... ok
+windows	Test	2026-12-16T19:29:56.6790610Z test board::tests::next_pending_prefers_high_then_fifo_and_skips_blocked ... ok
+windows	Test	2026-12-16T19:29:56.6793732Z test cells::tests::continuous_budget_stops_and_resume_rules ... ok
+windows	Test	2026-12-16T19:29:56.6796707Z test cells::tests::continuous_command_parses_on_off_rounds_aliases_and_errors ... ok
+windows	Test	2026-12-16T19:29:56.6799029Z test cells::tests::continuous_limits_clamp_and_stop_on_lower ... ok
+windows	Test	2026-12-16T19:29:56.6801573Z test cells::tests::goal_phases_pause_resume_block_complete ... ok
+windows	Test	2026-12-16T19:29:56.6804375Z test cells::tests::goal_step_rules ... ok
+windows	Test	2026-12-16T19:29:56.6841764Z test cells::tests::archive_subagent_protects_main_and_blocks_running ... ok
+windows	Test	2026-12-16T19:29:56.6912320Z test cells::tests::legacy_subagent_without_parent_migrates_to_main ... ok
+windows	Test	2026-12-16T19:29:56.6935658Z test cells::tests::load_readonly_does_not_write_state_but_migrates_in_memory ... ok
+windows	Test	2026-12-16T19:29:56.6939148Z test cells::tests::pending_row_with_legacy_answer_is_still_pending ... ok
+windows	Test	2026-12-16T19:29:56.6942489Z test cells::tests::pending_row_with_null_seconds_parses ... ok
+windows	Test	2026-12-16T19:29:56.6943800Z test cells::tests::pending_history_row_roundtrips_and_final_replacement_removes_it ... ok
+windows	Test	2026-12-16T19:29:56.6981765Z test cells::tests::schedule_persists_in_store ... ok
+windows	Test	2026-12-16T19:29:56.7102823Z test cells::tests::sessions_new_switch_title_goal_persist ... ok
+windows	Test	2026-12-16T19:29:56.7114944Z test cells::tests::projects_have_multiple_mains_and_subagents_belong_to_parent ... ok
+windows	Test	2026-12-16T19:29:56.7116630Z test cells::tests::archive_subagent_keeps_history_and_removes_local_sources ... ok
+windows	Test	2026-12-16T19:29:56.7120700Z test composer::tests::enter_sends_and_shift_enter_is_newline ... ok
+windows	Test	2026-12-16T19:29:56.7122517Z test composer::tests::feed_column_is_single_centered_column_like_composer ... ok
+windows	Test	2026-12-16T19:29:56.7125043Z test composer::tests::input_rows_and_height_are_bounded ... ok
+windows	Test	2026-12-16T19:29:56.7129095Z test composer::tests::model_chip_label_is_compact_by_available_width ... ok
+windows	Test	2026-12-16T19:29:56.7131411Z test composer::tests::narrow_window_adaptive_margins ... ok
+windows	Test	2026-12-16T19:29:56.7134293Z test composer::tests::right_panel_keeps_composer_centered_in_visible_feed ... ok
+windows	Test	2026-12-16T19:29:56.7138234Z test composer::tests::user_bubble_width_is_compact_and_right_band ... ok
+windows	Test	2026-12-16T19:29:56.7141099Z test composer::tests::width_is_compact_and_centered_in_chat_area ... ok
+windows	Test	2026-12-16T19:29:56.7144504Z test composer::tests::width_never_exceeds_max_or_available ... ok
+windows	Test	2026-12-16T19:29:56.7145569Z test cells::tests::archive_project_archives_main_and_subagents_without_touching_foreign ... ok
+windows	Test	2026-12-16T19:29:56.7148173Z test focus::tests::already_minimized_and_disabled_never_minimize ... ok
+windows	Test	2026-12-16T19:29:56.7149404Z test focus::tests::alt_tab_cycle_can_minimize_again_after_restore ... ok
+windows	Test	2026-12-16T19:29:56.7151186Z test focus::tests::auto_minimize_guard_combinations ... ok
+windows	Test	2026-12-16T19:29:56.7152010Z test focus::tests::dialog_guard_blocks_and_resumes_after_focus_cycle ... ok
+windows	Test	2026-12-16T19:29:56.7154039Z test focus::tests::focused_then_unfocused_minimizes_once ... ok
+windows	Test	2026-12-16T19:29:56.7155557Z test focus::tests::plus_menu_guard_is_same_as_dialog_guard ... ok
+windows	Test	2026-12-16T19:29:56.7156382Z test cells::tests::store_loads_main_cell_and_creates_subagent_session ... ok
+windows	Test	2026-12-16T19:29:56.7157484Z test focus::tests::running_guard_blocks_auto_minimize_until_run_ends ... ok
+windows	Test	2026-12-16T19:29:56.7158290Z test focus::tests::startup_none_and_initial_unfocused_do_not_minimize ... ok
+windows	Test	2026-12-16T19:29:56.7159536Z test human::tests::agent_directive_off_ignored_and_stripped_allow_on_applies ... ok
+windows	Test	2026-12-16T19:29:56.7160725Z test human::tests::agent_set_directive_parses_strictly_clamps_and_strips ... ok
+windows	Test	2026-12-16T19:29:56.7161354Z test human::tests::archive_marks_old_and_legacy_rows_only ... ok
+windows	Test	2026-12-16T19:29:56.7162804Z test human::tests::human_mapping_blocked_stall_errors_and_markers ... ok
+windows	Test	2026-12-16T19:29:56.7163941Z test human::tests::latency_summary_reads_telemetry_and_details ... ok
+windows	Test	2026-12-16T19:29:56.7166189Z test human::tests::pending_row_is_human_retryable_and_never_archived ... ok
+windows	Test	2026-12-16T19:29:56.7167035Z test human::tests::stale_pending_shows_not_received_and_keeps_retry ... ok
+windows	Test	2026-12-16T19:29:56.7169300Z test human::tests::last_n_rows_stay_visible_and_older_go_to_archive ... ok
+windows	Test	2026-12-16T19:29:56.7170411Z test live::tests::auto_ask_off_by_default_and_once_per_launch ... ok
+windows	Test	2026-12-16T19:29:56.7174178Z test live::tests::captions_carry_status_without_color ... ok
+windows	Test	2026-12-16T19:29:56.7175398Z test live::tests::spinner_only_active_visible_not_reduced ... ok
+windows	Test	2026-12-16T19:29:56.7180241Z test live::tests::spinner_period_is_about_one_second_one_turn ... ok
+windows	Test	2026-12-16T19:29:56.7180830Z test live::tests::timer_formats_and_handles_missing ... ok
+windows	Test	2026-12-16T19:29:56.7183859Z test metrics::tests::anthropic_fields_and_billed ... ok
+windows	Test	2026-12-16T19:29:56.7185106Z test metrics::tests::compact_line_real_vision_fixture ... ok
+windows	Test	2026-12-16T19:29:56.7187770Z test metrics::tests::context_pct_and_thresholds ... ok
+windows	Test	2026-12-16T19:29:56.7189008Z test metrics::tests::composer_meters_prefers_live_usage_and_marks_estimated_tps ... ok
+windows	Test	2026-12-16T19:29:56.7189878Z test metrics::tests::deepseek_hit_miss_semantics ... ok
+windows	Test	2026-12-16T19:29:56.7191328Z test metrics::tests::formatting_helpers ... ok
+windows	Test	2026-12-16T19:29:56.7192943Z test metrics::tests::latest_with_usage_skips_null_usage_and_uses_latest_usage_row ... ok
+windows	Test	2026-12-16T19:29:56.7194025Z test metrics::tests::openai_like_subtracts_cache_and_keeps_reasoning_in_output ... ok
+windows	Test	2026-12-16T19:29:56.7194854Z test metrics::tests::session_totals_sum_only_known_usage ... ok
+windows	Test	2026-12-16T19:29:56.7195986Z test metrics::tests::tps_estimated_vs_exact ... ok
+windows	Test	2026-12-16T19:29:56.7197183Z test metrics::tests::unknown_usage_is_none_not_zero ... ok
+windows	Test	2026-12-16T19:29:56.7198628Z test plan::tests::board_plan_roundtrip_is_backward_compatible ... ok
+windows	Test	2026-12-16T19:29:56.7200108Z test plan::tests::history_row_without_plan_remains_readable ... ok
+windows	Test	2026-12-16T19:29:56.7201222Z test plan::tests::strict_contract_whole_list_3_to_7_and_one_in_progress ... ok
+windows	Test	2026-12-16T19:29:56.7202031Z test plan::tests::tolerant_plan_projection_and_progress ... ok
+windows	Test	2026-12-16T19:29:56.7386778Z test room::readiness_tests::cache_roundtrip_and_corrupt_tolerated ... ok
+windows	Test	2026-12-16T19:29:56.7427560Z test cells::tests::state_lkg_falls_back_when_state_is_corrupt ... ok
+windows	Test	2026-12-16T19:29:56.7441831Z test room::readiness_tests::content_hash_detects_same_size_same_mtime_manifest_change ... ok
+windows	Test	2026-12-16T19:29:56.7456321Z test room::readiness_tests::fast_readiness_requires_matching_fingerprint_and_ok ... ok
+windows	Test	2026-12-16T19:29:56.7458825Z test room::readiness_tests::fingerprint_is_fast_and_stable ... ok
+windows	Test	2026-12-16T19:29:56.7459719Z test room::tests::check_room_reports_missing_root_with_hint ... ok
+windows	Test	2026-12-16T19:29:56.7461731Z test room::tests::criteria_is_single_direct_path_without_chat_gate ... ok
+windows	Test	2026-12-16T19:29:56.7471556Z test room::readiness_tests::fingerprint_changes_when_manifest_source_changes ... ok
+windows	Test	2026-12-16T19:29:56.7474084Z test room::tests::manifest_error_classifier_retries_only_transient ... ok
+windows	Test	2026-12-16T19:29:56.7476362Z test room::tests::tail_text_keeps_last_chars ... ok
+windows	Test	2026-12-16T19:29:56.7713691Z test room::tests::journal_usage_reads_last_canonical_metrics ... ok
+windows	Test	2026-12-16T19:29:56.7717015Z test room::tests::journal_answer_reads_run_end_event ... ok
+windows	Test	2026-12-16T19:29:56.7726280Z test room::tests::warm_prestart_missing_script_is_noop ... ok
+windows	Test	2026-12-16T19:29:56.7730028Z test schedule::tests::next_run_advances ... ok
+windows	Test	2026-12-16T19:29:56.7731873Z test live::tests::auto_ask_lock_is_single_flight_and_recovers_stale ... ok
+windows	Test	2026-12-16T19:29:56.7734200Z test schedule::tests::parses_once_every_daily ... ok
+windows	Test	2026-12-16T19:29:56.7737900Z test safe_mode::tests::safe_mode_flag_activates_and_disappears ... ok
+windows	Test	2026-12-16T19:29:56.7738775Z test room::tests::user_message_reads_fresh_file_and_ignores_stale ... ok
+windows	Test	2026-12-16T19:29:56.7741508Z test stream::tests::ask_cards_from_stream_accumulate_and_owner_answer_applies ... ok
+windows	Test	2026-12-16T19:29:56.7742229Z test stream::tests::confirmed_contract_canonical_usage_and_first_feedback ... ok
+windows	Test	2026-12-16T19:29:56.7745761Z test stream::tests::pending_card_is_immediate_and_worker_started_keeps_stream_phase ... ok
+windows	Test	2026-12-16T19:29:56.7746496Z test stream::tests::phases_llm_ttft_delta_tool_and_done ... ok
+windows	Test	2026-12-16T19:29:56.7749781Z test stream::tests::todo_write_whole_list_clear_and_activity_strip_are_separate ... ok
+windows	Test	2026-12-16T19:29:56.7753562Z test stream::tests::tool_trace_collects_llm_and_tools_with_statuses ... ok
+windows	Test	2026-12-16T19:29:56.7759590Z test stream::tests::unknown_events_ignored_and_text_is_capped ... ok
+windows	Test	2026-12-16T19:29:56.7763274Z test stream::tests::usage_raw_and_canonical_and_journal_metrics ... ok
+windows	Test	2026-12-16T19:29:56.7767022Z test theme::tests::accent_only_links_focus_info ... ok
+windows	Test	2026-12-16T19:29:56.7768686Z test theme::tests::palette_v2_no_old_blues ... ok
+windows	Test	2026-12-16T19:29:56.7770811Z test theme::tests::primary_buttons_pass_aaa ... ok
+windows	Test	2026-12-16T19:29:56.7772861Z test theme::tests::status_colors_on_surfaces ... ok
+windows	Test	2026-12-16T19:29:56.7774273Z test theme::tests::text_pairs_pass_aa ... ok
+windows	Test	2026-12-16T19:29:56.7775648Z test theme::tests::user_bubble_is_neutral ... ok
+windows	Test	2026-12-16T19:29:56.7777382Z test typography::tests::settings_text_scale_defaults_to_100_and_roundtrips ... ok
+windows	Test	2026-12-16T19:29:56.7778822Z test typography::tests::text_scale_clamps_and_scales_tokens ... ok
+windows	Test	2026-12-16T19:29:56.7784828Z test self_spawn::tests::missing_or_invalid_request_dir_does_not_break ... ok
+windows	Test	2026-12-16T19:29:56.7785759Z test stream::tests::tail_reads_only_complete_lines_and_resets_on_truncate ... ok
+windows	Test	2026-12-16T19:29:56.7791270Z test ui_modules::tests::digest_detects_tampering_and_requires_sha256_format ... ok
+windows	Test	2026-12-16T19:29:56.7795838Z test ui_modules::tests::digest_matches_documented_python_canonical_fixture ... ok
+windows	Test	2026-12-16T19:29:56.7807004Z test ui_modules::tests::audit_reader_keeps_last_n_and_hides_prompt_secrets ... ok
+windows	Test	2026-12-16T19:29:56.7812638Z test ui_modules::tests::forbidden_permissions_and_unknown_fields_fail ... ok
+windows	Test	2026-12-16T19:29:56.7830676Z test ui_modules::tests::enabled_state_roundtrips_and_defaults_off ... ok
+windows	Test	2026-12-16T19:29:56.7835834Z test self_spawn::tests::requests_read_all_statuses_tolerates_broken_and_hides_extras ... ok
+windows	Test	2026-12-16T19:29:56.7839402Z test ui_modules::tests::valid_declarative_module_passes ... ok
+windows	Test	2026-12-16T19:29:56.7844638Z test ui_modules::tests::load_dir_reports_bad_and_keeps_good_modules ... ok
+windows	Test	2026-12-16T19:29:56.7849743Z test ui_modules::tests::module_action_audit_has_no_prompt_text ... ok
+windows	Test	2026-12-16T19:29:56.7854112Z test ui_modules::tests::corrupted_enabled_state_falls_back_to_lkg ... ok
+windows	Test	2026-12-16T19:29:57.1506020Z test worker::tests::stream_monitor_emits_live_snapshots_without_room ... ok
+windows	Test	2026-12-16T19:29:57.1506342Z 
+windows	Test	2026-12-16T19:29:57.1506547Z test result: ok. 133 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
+windows	Test	2026-12-16T19:29:57.1506815Z 
+windows	Test	2026-12-16T19:29:57.1529033Z ^[[1m^[[92m     Running^[[0m unittests src\cli.rs (target\release\build\herness-ui/d6afc3cb8dca17af\out\herness_cli-d6afc3cb8dca17af.exe)
+windows	Test	2026-12-16T19:29:57.1618182Z 
+windows	Test	2026-12-16T19:29:57.1618919Z running 0 tests
+windows	Test	2026-12-16T19:29:57.1619070Z 
+windows	Test	2026-12-16T19:29:57.1619302Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+windows	Test	2026-12-16T19:29:57.1619580Z 
+windows	Test	2026-12-16T19:29:57.1635553Z ^[[1m^[[92m     Running^[[0m unittests src\main.rs (target\release\build\herness-ui/8db0a2e7345ec4ed\out\herness_ui-8db0a2e7345ec4ed.exe)
+windows	Test	2026-12-16T19:29:57.1720548Z 
+windows	Test	2026-12-16T19:29:57.1721045Z running 2 tests
+windows	Test	2026-12-16T19:29:57.1771923Z test app::t161_ask_form_tests::ask_form_handlers_select_custom_skip_multi_and_refresh_on_temp ... FAILED
+windows	Test	2026-12-16T19:29:57.1773153Z test app::t161_ask_form_tests::ask_answer_all_handler_answers_selected_and_skips_empty_on_temp ... FAILED
+windows	Test	2026-12-16T19:29:57.1773610Z 
+windows	Test	2026-12-16T19:29:57.1773690Z failures:
+windows	Test	2026-12-16T19:29:57.1773801Z 
+windows	Test	2026-12-16T19:29:57.1774129Z ---- app::t161_ask_form_tests::ask_form_handlers_select_custom_skip_multi_and_refresh_on_temp stdout ----
+windows	Test	2026-12-16T19:29:57.1774584Z 
+windows	Test	2026-12-16T19:29:57.1775016Z thread 'app::t161_ask_form_tests::ask_form_handlers_select_custom_skip_multi_and_refresh_on_temp' (7500) panicked at src\app.rs:7108:14:
+windows	Test	2026-12-16T19:29:57.1775661Z answer event in cards.jsonl
+windows	Test	2026-12-16T19:29:57.1776067Z note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+windows	Test	2026-12-16T19:29:57.1776384Z 
+windows	Test	2026-12-16T19:29:57.1777243Z ---- app::t161_ask_form_tests::ask_answer_all_handler_answers_selected_and_skips_empty_on_temp stdout ----
+windows	Test	2026-12-16T19:29:57.1777781Z 
+windows	Test	2026-12-16T19:29:57.1778281Z thread 'app::t161_ask_form_tests::ask_answer_all_handler_answers_selected_and_skips_empty_on_temp' (7472) panicked at src\app.rs:7170:9:
+windows	Test	2026-12-16T19:29:57.1779635Z assertion failed: herness_ui::ask_user::apply_answer_events(&mut cards, &events)
+windows	Test	2026-12-16T19:29:57.1779879Z 
+windows	Test	2026-12-16T19:29:57.1779883Z 
+windows	Test	2026-12-16T19:29:57.1779952Z failures:
+windows	Test	2026-12-16T19:29:57.1780231Z     app::t161_ask_form_tests::ask_answer_all_handler_answers_selected_and_skips_empty_on_temp
+windows	Test	2026-12-16T19:29:57.1780674Z     app::t161_ask_form_tests::ask_form_handlers_select_custom_skip_multi_and_refresh_on_temp
+windows	Test	2026-12-16T19:29:57.1780913Z 
+windows	Test	2026-12-16T19:29:57.1781118Z test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+windows	Test	2026-12-16T19:29:57.1781384Z 
+windows	Test	2026-12-16T19:29:57.1847870Z ^[[1m^[[91merror^[[0m: test failed, to rerun pass `--bin herness-ui`
+windows	Test	2026-12-16T19:29:57.2841666Z ##[error]Process completed with exit code 1.

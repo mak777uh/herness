@@ -1,0 +1,11 @@
+{
+  "stamp": "20261216-230000",
+  "kind": "skipped",
+  "checked_at": "2026-12-16T23:00:00+03:00",
+  "lock": "free",
+  "ci": "31efca8 gates in_progress; 2cbec0c failure (kernel_profile, fixed in 31efca8)",
+  "root": "fast ok; restored by T-165",
+  "ui": "928b011 CI success; T-166 active; deployed exe stale",
+  "reason": "CI in_progress + T-166 active WIP; no E2E run; skip per D-71/D-72",
+  "coverage_next": "M1"
+}

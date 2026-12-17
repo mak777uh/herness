@@ -1,0 +1,41 @@
+{
+  "kind": "UI-VISUAL-AUDIT",
+  "at": "2026-12-15T19:35:00Z",
+  "local": "2026-12-15T22:35:00+03:00",
+  "ui_commit": "042b7bd",
+  "runtime_commit": "f7a2657",
+  "result": "PARTIAL",
+  "scope": "D-77 scheduled visual audit after D-94/D-96; inspected D-94 main/history/settings and D-96 stale screenshots; fresh full set requested from room-ui (no /ask, temp-home)",
+  "screenshots_reviewed": [
+    "results/E2E-PERIODIC/UI-D94-20261215/d94-main-1536x864-physical.png",
+    "results/E2E-PERIODIC/UI-D94-20261215/d94-history-1280x720-physical.png",
+    "results/E2E-PERIODIC/UI-D94-20261215/d94-settings-1280x720-physical.png",
+    "results/E2E-PERIODIC/UI-D96-20261215/d96-stale-1280x720-physical.png"
+  ],
+  "findings": [
+    {
+      "id": "VF-5",
+      "severity": "medium",
+      "state": "main bubble / latency",
+      "what": "D-96 latency breakdown line is long technical clutter inside main bubble; duplicates elapsed time; reasoning_effort/output/reasoning/calls in primary text",
+      "fix": "compact primary (elapsed + PASS/calls), full breakdown only in Details/tooltip",
+      "owner": "room-ui",
+      "status": "OPEN"
+    },
+    {
+      "id": "VF-6",
+      "severity": "medium",
+      "state": "sidebar footer / settings 1600x900",
+      "what": "sidebar hint footer clipped at bottom when right panel/open; only first line visible",
+      "fix": "make footer fully visible with padding/fixed height or scroll; test 1280/1536/960 with/without right panel",
+      "owner": "room-ui",
+      "status": "OPEN"
+    }
+  ],
+  "n_a": [
+    "fresh D-96 full state set (1280/1536/960, error/retry, archive, board, plus-menu, multi-line) pending room-ui",
+    "live/TTFT N-A (non-streaming)",
+    "interactive mouse clicks N-A"
+  ],
+  "notes": "Scheduled 22:35; previous visual audit 17:03; UI changed D-94/D-96 so audit required. No /ask; active GUI/root untouched."
+}

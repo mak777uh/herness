@@ -1,0 +1,18 @@
+{
+  "at": "2026-12-16T19:16:00+03:00",
+  "gate": "hourly/release D-92",
+  "result": "SKIPPED",
+  "reason": "runtime HEAD 0af54a3: CI gates queued (7c0eb53 gates cancelled); T-141 active with dirty WIP (.github/workflows/gates.yml, tests/test_contracts.py modified; bin/herness_provider.py, provider/, docs/API-PROVIDER-LAW.md, docs/COMPATIBILITY-GAS.md, tests/provider_cases.py untracked); root fast no valid stamp; no fresh G1/rough after T-135 (only M1 E2E 20261216-181118). No stable/daily publish.",
+  "published": [],
+  "releases": {
+    "herness": {
+      "stable": "v0.2.1",
+      "daily": "daily (unchanged)"
+    },
+    "herness_ui": {
+      "stable": "v0.2.6",
+      "unchanged": true
+    }
+  },
+  "next": "wait T-141 commit + CI green; rebuild acc.img/active root + deep; G1 3/3 + rough; then decide UI/runtime release; no publish while dirty/WIP; no force push"
+}

@@ -1,0 +1,11 @@
+{
+  "stamp": "20261216-224600",
+  "kind": "skipped",
+  "checked_at": "2026-12-16T22:46:00+03:00",
+  "lock": "free",
+  "ci": "f20e5d9 in_progress; f8596f8/2d14a83 cancelled; ce46376 failure (pointer gate)",
+  "root": "fast FAIL/no stamp; rebuild blocked by pending intake/WIP",
+  "ui": "928b011, CI success; deployed exe stale",
+  "reason": "CI in progress + root deep FAIL; E2E skipped",
+  "coverage_next": "M1"
+}

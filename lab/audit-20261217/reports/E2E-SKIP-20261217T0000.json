@@ -1,0 +1,11 @@
+{
+  "stamp": "20261217-000200",
+  "kind": "skipped",
+  "checked_at": "2026-12-17T00:02:00+03:00",
+  "lock": "free",
+  "ci": "c196132 gates in_progress; 7f94853 success",
+  "root": "fast FAIL/нет штампа after T-171 docs; rebuild required",
+  "ui": "7ceb3e2 CI success; T-170 active; deploy stale",
+  "reason": "CI in_progress + root fast FAIL + T-170/T-172 active; E2E skipped per D-71/D-72",
+  "coverage_next": "M1"
+}

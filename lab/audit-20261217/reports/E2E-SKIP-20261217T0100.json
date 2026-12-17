@@ -1,0 +1,10 @@
+{
+  "stamp": "20261217-0100",
+  "kind": "skipped",
+  "checked_at": "2026-12-17T01:00:30+03:00",
+  "lock": "busy (T-178 rough-10 temp run)",
+  "ci": "0ceb136 success",
+  "root": "lead_cycle OK fail0/warn0",
+  "reason": "E2E hourly skipped: T-178 active and owns temp/lock (rough-10), do not duplicate; next coverage M1",
+  "active_tasks": ["T-178 herness-dev", "T-179 room-ui"]
+}

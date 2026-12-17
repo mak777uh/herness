@@ -1,31 +1,10 @@
 {
-  "generated_at": "2026-12-16T16:19:33Z",
+  "generated_at": "2026-12-17T00:21:08Z",
   "agents": [
     "herness-dev",
     "room-ui"
   ],
   "max_per_agent": 1,
-  "assignments": [
-    {
-      "agent": "herness-dev",
-      "task_id": "T-142",
-      "title": "D-92/M32: law→software bridge R3/R4 pilot — одна ячейка-гражданин с law stack; nomos/lexspec + norms_pipeline/bridge_contract; policy bundle; fail-closed; generated read-only bridge + tests",
-      "goal": "D-92 M32 law-aware bridge / R3-R4 pilot",
-      "acceptance": "one honest pilot: citizen cell with a law stack (anchored atoms), nomos checks/compat, norms_pipeline six steps, bridge_contract A_peer⊆G_self; policy bundle + generated read-only bridge/tests; CONFLICT/UNDETERMINED/UNCOVERED/NOT-TRANSLATABLE-LIVENESS fail-closed; evidence/deed; no family/territory/country union semantics (future T-146); no legal advice/validity; no active root/UI; T-141 prerequisite",
-      "owner": "herness-dev",
-      "status": "claimed",
-      "prompt": "Ты — herness-dev. Автодиспетчер назначил тебе задачу T-142 (owner=herness-dev, status=claimed).\n\nЗаголовок: D-92/M32: law→software bridge R3/R4 pilot — одна ячейка-гражданин с law stack; nomos/lexspec + norms_pipeline/bridge_contract; policy bundle; fail-closed; generated read-only bridge + tests\nЦель: D-92 M32 law-aware bridge / R3-R4 pilot\nAcceptance: one honest pilot: citizen cell with a law stack (anchored atoms), nomos checks/compat, norms_pipeline six steps, bridge_contract A_peer⊆G_self; policy bundle + generated read-only bridge/tests; CONFLICT/UNDETERMINED/UNCOVERED/NOT-TRANSLATABLE-LIVENESS fail-closed; evidence/deed; no family/territory/country union semantics (future T-146); no legal advice/validity; no active root/UI; T-141 prerequisite\n\nОграничения: работай в общем workspace; не создавай новых постоянных агентов/ячеек; не трогай активный root/GUI/историю/интейк владельца; S13/owner-gated — только владельцу; write/shell вне owner-gate не включать; ключи не печатать; массовых /ask нет.\nНе переоткрывай/не дублируй задачу; если блокер — не закрывай её, сообщи причину и evidence.\nПо завершении: python bin/task_protocol.py finish lab/tasks/board.json T-142 --owner herness-dev --result lab/tasks/T-142-result.json; затем worklist --write. Evidence/limitations обязательны."
-    },
-    {
-      "agent": "room-ui",
-      "task_id": "T-144",
-      "title": "D-92/M7/M32: VecDHT — подтвердить R2 (cargo test workspace), зафиксировать v1 readiness/остаток; R3/R4 контракт discovery с herness.provider; обновить parts README/пины",
-      "goal": "D-92 M32 parts/VecDHT discovery integration",
-      "acceptance": "VecDHT: воспроизвести build/tests; зафиксировать в отчёте реальный статус (v1.0.0 workspace, что осталось: tag/binary/two-host/verifiable delivery); обновить parts/README и README-строку по фактам; R3-контракт части (вход/выход/границы/доказательства) и R4-план discovery для herness.provider/GAS; никаких заявлений «v1 released» без тега/бинаря/двух хостов; no code copy/fork; blocked_by T-141; no active root/UI",
-      "owner": "room-ui",
-      "status": "claimed",
-      "prompt": "Ты — room-ui. Автодиспетчер назначил тебе задачу T-144 (owner=room-ui, status=claimed).\n\nЗаголовок: D-92/M7/M32: VecDHT — подтвердить R2 (cargo test workspace), зафиксировать v1 readiness/остаток; R3/R4 контракт discovery с herness.provider; обновить parts README/пины\nЦель: D-92 M32 parts/VecDHT discovery integration\nAcceptance: VecDHT: воспроизвести build/tests; зафиксировать в отчёте реальный статус (v1.0.0 workspace, что осталось: tag/binary/two-host/verifiable delivery); обновить parts/README и README-строку по фактам; R3-контракт части (вход/выход/границы/доказательства) и R4-план discovery для herness.provider/GAS; никаких заявлений «v1 released» без тега/бинаря/двух хостов; no code copy/fork; blocked_by T-141; no active root/UI\n\nОграничения: работай в общем workspace; не создавай новых постоянных агентов/ячеек; не трогай активный root/GUI/историю/интейк владельца; S13/owner-gated — только владельцу; write/shell вне owner-gate не включать; ключи не печатать; массовых /ask нет.\nНе переоткрывай/не дублируй задачу; если блокер — не закрывай её, сообщи причину и evidence.\nПо завершении: python bin/task_protocol.py finish lab/tasks/board.json T-144 --owner room-ui --result lab/tasks/T-144-result.json; затем worklist --write. Evidence/limitations обязательны."
-    }
-  ],
-  "remaining_open": 5
+  "assignments": [],
+  "remaining_open": 0
 }

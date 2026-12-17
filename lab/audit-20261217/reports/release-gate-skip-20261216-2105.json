@@ -1,0 +1,12 @@
+{
+  "at": "2026-12-16T21:05:00+03:00",
+  "gate": "scheduled autonomous/release D-79/D-80/D-86/D-87",
+  "result": "SKIPPED",
+  "reason": "runtime HEAD d0cee41 gates in_progress; T-157 (herness-dev) active with dirty WIP: core-rs/src/loopmod.rs, core-rs/src/main.rs, core-rs/tests/t157_big_task.rs; T-152 (room-ui) just assigned/active; root --check --deep FAIL (docs 3/243 missing from image; needs rebuild after WIP cleared). T-140 PASS (commits 596f776, 86cf9bd, fa03fce, e683fd5); T-138/T-159 done. No fresh G1/rough; periodic E2E stale (last periodic 181118); check_lab fixed after moving invalid smoke record, 0 failures. Stable unchanged.",
+  "published": [],
+  "releases": {
+    "herness": {"stable": "v0.2.1", "daily": "daily (unchanged)"},
+    "herness_ui": {"stable": "v0.2.6", "head": "97c0c90", "ci": "success"}
+  },
+  "next": "wait T-157/T-152 commits; CI green; rebuild acc.img/root + deep; G1 3/3 + rough + active; then daily/stable decision. No publish while dirty/WIP/CI in_progress; no force push."
+}

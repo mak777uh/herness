@@ -1,0 +1,10 @@
+{
+  "stamp": "20261217-0200",
+  "kind": "skipped",
+  "checked_at": "2026-12-17T02:00:36+03:00",
+  "lock": "busy (pid=17380 port=8792 warm=8797) — T-187 active temp",
+  "ci": "60992dc in_progress; 162eca2 success",
+  "root": "fast ok; lead_cycle was OK at last check",
+  "reason": "E2E hourly skipped: T-187 active/owns lock; do not duplicate; next coverage M1",
+  "active_tasks": ["T-187 herness-dev"]
+}

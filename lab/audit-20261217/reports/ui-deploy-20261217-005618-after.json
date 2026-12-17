@@ -1,0 +1,23 @@
+{
+  "at": "2026-12-17T00:56:30.7989052+03:00",
+  "process": {
+    "pid": 8048,
+    "start": "2026-12-17T00:56:24.7626162+03:00",
+    "mainWindowHandle": {
+      "value": 514263404
+    },
+    "title": "herness — комната"
+  },
+  "uiHash": "bb431d277509fcc757a5c3750da6e4de6d490710e6e8c972fc73d59d5fc5e983",
+  "cliHash": "f7d9a928c0b67e4c98c652ed347acad5dcaad0831294c5d2dcec497692c13d1d",
+  "uiSize": 28911420,
+  "cliSize": 21759078,
+  "lastStream": "{\"type\": \"done\", \"verdict\": \"PASS\", \"seconds\": 13.9, \"t_ms\": 13900, \"first_feedback_ms\": 328}",
+  "streamMtime": "2026-12-16T20:36:27.1572822+03:00",
+  "lock": false,
+  "pendingIntake": {
+    "sha256": "098fe9eb4b7d24ae73038717d8f4b8814972d48173f326125b74ff0931033067",
+    "name": "T-20261215T173846-aa9b010f.json"
+  },
+  "historyHash": "ce7b970b1f0032f22bfa1117fcd8aeeaa80ae6cc78f211845924a92b6a2cac32"
+}

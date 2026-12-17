@@ -1,0 +1,10 @@
+{
+  "at": "2026-12-17T01:45:00+03:00",
+  "gate": "scheduled release gate D-79/D-80/D-86/D-87",
+  "result": "SKIPPED",
+  "reason": "CI 7f245e9 gates in_progress; tree dirty=42; T-185 active (host latency WIP); UI d9d486e CI success; root fast ok; no release.",
+  "published": [],
+  "active_tasks": ["T-185 herness-dev"],
+  "ci": {"herness": "7f245e9 in_progress", "ui": "d9d486e success"},
+  "notes": "No stable/daily publish; M1/G2 still NOT MET (T-183 PARTIAL); wait CI green/G2 before release."
+}

@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-16T21:46:00+03:00",
+  "gate": "scheduled autonomous/release D-79/D-80/D-86/D-87",
+  "result": "SKIPPED",
+  "reason": "CI red: 4f89fd7 gates failure, only remaining gate is depths: ADR-0068 не на карте глубин; prior 4773b8e failure. T-160 (ask-user) claimed by herness-dev; T-157 done but not accepted until CI green; T-152 done (UI bbe3a56, CI success); root --check --deep FAIL; UI deploy STALE (source bbe3a56 vs old exe); periodic E2E stale; inbound_watch SKIP (no new external messages). No publish.",
+  "published": [],
+  "releases": {"herness": {"stable": "v0.2.1", "daily": "daily (unchanged)"}, "herness_ui": {"stable": "v0.2.6", "head": "bbe3a56", "ci": "success"}},
+  "next": "herness-dev: add ADR-0068 to depth map -> CI green -> T-157/T-160; rebuild root/deep; UI deploy/tests/screens; G1/rough; then release decision. No publish while red/WIP."
+}

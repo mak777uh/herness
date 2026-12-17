@@ -1,0 +1,10 @@
+{
+  "stamp": "20261216-210500",
+  "kind": "skipped",
+  "ci": "d0cee41 gates in_progress; e683fd5/6b530b2/3fde5b4 cancelled; fe442e7 failed",
+  "lock": "free",
+  "checked_at": "2026-12-16T21:05:00+03:00",
+  "reason": "CI d0cee41 in_progress; T-157 (herness-dev) active WIP in core-rs (loopmod/main/new test); T-152 assigned room-ui; root --check --deep FAIL; periodic E2E skipped to avoid duplicate/wip. Latest periodic coverage 20261216-181118 (M1). E2E smoke h-count-not-claimed PASS 16.51s at 20:36 is retained in reports/E2E-SMOKE-20261216T1736Z-leadcycle.json (moved out of results because raw E2E run schema is not lab experiment v1; check_lab 0 failures after move).",
+  "root": "deep FAIL: docs 3/243 not in image; fast no stamp",
+  "coverage_next": "M1"
+}

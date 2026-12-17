@@ -1,0 +1,10 @@
+{
+  "stamp": "20261216-191800",
+  "kind": "skipped",
+  "ci": "0af54a3 gates in_progress; 7c0eb53 gates cancelled",
+  "lock": "free",
+  "checked_at": "2026-12-16T19:17:00+03:00",
+  "reason": "T-141 active (dirty WIP: .github/workflows/gates.yml, tests/test_contracts.py, bin/herness_provider.py, provider/, docs/API-PROVIDER-LAW.md, docs/COMPATIBILITY-GAS.md, tests/provider_cases.py); root fast no valid stamp; CI 0af54a3 in_progress; periodic E2E not run to avoid duplicating agent work/race",
+  "root": "fast: no valid stamp (needs --deep)",
+  "coverage_next": "M1"
+}

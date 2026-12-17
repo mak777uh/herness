@@ -1,0 +1,10 @@
+{
+  "stamp": "20261216-212600",
+  "kind": "skipped",
+  "ci": "76f3969 gates failure; d0cee41 failure",
+  "lock": "free",
+  "checked_at": "2026-12-16T21:26:00+03:00",
+  "reason": "CI red (76f3969; see release-gate-skip-20261216-2126.json); T-152 active dirty WIP; T-157 re-opened for CI fix; root --check --deep FAIL; periodic E2E skipped. Coverage remains M1/20261216-181118; last smoke retained in reports/E2E-SMOKE-20261216T1736Z-leadcycle.json. check_lab 0.",
+  "root": "deep FAIL; fast no stamp",
+  "coverage_next": "M1"
+}

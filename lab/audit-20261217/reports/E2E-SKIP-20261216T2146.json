@@ -1,0 +1,10 @@
+{
+  "stamp": "20261216-214600",
+  "kind": "skipped",
+  "ci": "4f89fd7 gates failure (depths: ADR-0068 not on depth map)",
+  "lock": "free",
+  "checked_at": "2026-12-16T21:46:00+03:00",
+  "reason": "CI red; T-160 active; T-157 CI-fix; T-152 done; root --check --deep FAIL; periodic E2E skipped. No new external inbound (inbound_watch SKIP).",
+  "root": "deep FAIL; fast no stamp",
+  "coverage_next": "M1"
+}

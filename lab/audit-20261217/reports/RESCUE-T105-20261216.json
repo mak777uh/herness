@@ -1,0 +1,121 @@
+{
+  "status": {
+    "schema": "herness.rescue.v1",
+    "mode": "read-only-diagnostics",
+    "root": "C:\\111\\herness",
+    "root_exists": true,
+    "generated_at": "2026-12-15T23:17:06+00:00",
+    "image": {
+      "path": "core-rs/acc.img",
+      "exists": true,
+      "size": 167772160,
+      "mtime": "2026-12-15T23:10:04+00:00"
+    },
+    "kernel": {
+      "path": "core-rs/boot/vmlinuz-own-hardened2",
+      "exists": true,
+      "size": 3093504,
+      "mtime": "2026-11-07T04:41:45+00:00"
+    },
+    "room_manifest": {
+      "path": "lab/room.json",
+      "exists": true,
+      "size": 691,
+      "mtime": "2026-11-23T16:45:19+00:00"
+    },
+    "pending_intake": [
+      "T-20261215T173846-aa9b010f.json"
+    ],
+    "stream_last": {
+      "type": "done",
+      "verdict": "PASS",
+      "seconds": 6.5,
+      "t_ms": 6500
+    },
+    "lock_present": false,
+    "history": {
+      "path": "intake/history.jsonl",
+      "exists": true,
+      "size": 5832,
+      "mtime": "2026-12-15T17:58:17+00:00"
+    },
+    "lkg": [],
+    "read_only": true,
+    "limits": [
+      "rescue MVP: только чтение/диагностика",
+      "rollback/disable-extension/restore-lkg/safe-mode/owner-auth не реализованы",
+      "owner-аутентификация/LKG/watchdog — task-59"
+    ]
+  },
+  "logs": [
+    {
+      "file": "runs/accept/accept-debug.log",
+      "exists": false,
+      "lines": []
+    },
+    {
+      "file": "runs/accept/warm.log",
+      "exists": true,
+      "lines": [
+        "2026-12-15T16:05:16 daemon готов: qemu_pid=10692, boot_ms=4577",
+        "2026-12-15T16:07:09 daemon готов: qemu_pid=30112, boot_ms=4169",
+        "2026-12-15T16:19:56 daemon готов: qemu_pid=25328, boot_ms=4159",
+        "2026-12-15T16:29:51 daemon idle — останов QEMU и выход",
+        "2026-12-15T17:11:43 daemon готов: qemu_pid=29596, boot_ms=9276",
+        "2026-12-15T17:21:33 daemon idle — останов QEMU и выход",
+        "2026-12-15T17:38:53 daemon готов: qemu_pid=5764, boot_ms=4842",
+        "2026-12-15T18:09:49 daemon готов: qemu_pid=32596, boot_ms=7219",
+        "2026-12-15T18:19:41 daemon idle — останов QEMU и выход",
+        "2026-12-15T18:22:07 daemon готов: qemu_pid=15928, boot_ms=4271",
+        "2026-12-15T18:32:02 daemon idle — останов QEMU и выход",
+        "2026-12-15T18:46:42 daemon готов: qemu_pid=24220, boot_ms=4296",
+        "2026-12-15T18:47:18 daemon готов: qemu_pid=30260, boot_ms=4278",
+        "2026-12-15T18:53:11 daemon готов: qemu_pid=29920, boot_ms=4081",
+        "2026-12-15T19:03:07 daemon idle — останов QEMU и выход",
+        "2026-12-15T19:06:51 daemon готов: qemu_pid=12712, boot_ms=4311",
+        "2026-12-15T19:13:15 daemon готов: qemu_pid=29344, boot_ms=4110",
+        "2026-12-15T19:23:11 daemon idle — останов QEMU и выход",
+        "2026-12-15T19:53:04 daemon готов: qemu_pid=7024, boot_ms=4195",
+        "2026-12-15T20:03:00 daemon idle — останов QEMU и выход",
+        "2026-12-15T20:11:33 daemon готов: qemu_pid=8624, boot_ms=4728",
+        "2026-12-15T20:21:28 daemon idle — останов QEMU и выход",
+        "2026-12-15T20:28:31 daemon готов: qemu_pid=572, boot_ms=4559",
+        "2026-12-15T20:38:26 daemon idle — останов QEMU и выход",
+        "2026-12-15T20:45:18 daemon готов: qemu_pid=30396, boot_ms=4647",
+        "2026-12-15T20:55:13 daemon idle — останов QEMU и выход",
+        "2026-12-15T20:58:17 daemon готов: qemu_pid=30976, boot_ms=4455",
+        "2026-12-15T21:08:12 daemon idle — останов QEMU и выход",
+        "2026-12-15T21:08:39 daemon готов: qemu_pid=31296, boot_ms=4156",
+        "2026-12-15T21:18:35 daemon idle — останов QEMU и выход",
+        "2026-12-15T22:07:36 daemon готов: qemu_pid=30952, boot_ms=6025",
+        "2026-12-15T22:08:59 daemon готов: qemu_pid=15320, boot_ms=4115",
+        "2026-12-15T22:18:55 daemon idle — останов QEMU и выход",
+        "2026-12-15T22:27:10 daemon готов: qemu_pid=28472, boot_ms=4265",
+        "2026-12-15T22:37:39 daemon idle — останов QEMU и выход",
+        "2026-12-15T22:54:44 daemon готов: qemu_pid=19508, boot_ms=5143",
+        "2026-12-15T23:18:34 daemon готов: qemu_pid=30188, boot_ms=4950",
+        "2026-12-15T23:40:41 daemon готов: qemu_pid=14624, boot_ms=6508",
+        "2026-12-16T00:40:34 daemon idle — останов QEMU и выход"
+      ]
+    },
+    {
+      "file": "runs/accept/warm-error.txt",
+      "exists": false,
+      "lines": []
+    },
+    {
+      "file": "runs/accept/stream.jsonl",
+      "exists": true,
+      "lines": [
+        "{\"type\": \"run_start\", \"id\": \"T-20261215T222732-b35b8ec9\", \"t_ms\": 0}",
+        "{\"type\": \"phase\", \"phase\": \"thinking\", \"t_ms\": 0}",
+        "{\"type\": \"llm_start\", \"call\": 1, \"model\": \"deepseek-v4.1-flash\"}",
+        "{\"type\": \"usage\", \"call\": null, \"usage\": {\"input_tokens\": 703, \"output_tokens\": 387, \"total_tokens\": 1474, \"cache_read_tokens\": 384, \"cache_write_tokens\": null, \"reasoning_tokens\": 238, \"estimated\": false, \"billed_input\": 1087, \"total\": 1474, \"cache_hit_rate\": 0.353266}, \"t_ms\": 6500}",
+        "{\"type\": \"done\", \"verdict\": \"PASS\", \"seconds\": 6.5, \"t_ms\": 6500, \"first_feedback_ms\": 156}"
+      ]
+    }
+  ],
+  "last_errors": [],
+  "schema": "herness.rescue.v1",
+  "read_only_root": true
+}

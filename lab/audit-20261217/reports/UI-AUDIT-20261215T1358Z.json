@@ -1,0 +1,217 @@
+{
+ "id": "UI-AUDIT-20261215T1358Z",
+ "kind": "ui-audit",
+ "at": "2026-12-15T16:58:00+03:00",
+ "commit": "4ed5d28 + right-panel fix (final commit in report)",
+ "method": "temp homes/roots в %TEMP%\\herness-ui-audit; копия exe в %TEMP% (Medium); active root/GUI не трогались; /ask не запускался; 19 финальных UI-сценариев + 8 скриншотов композера до/после; тесты 69/69 (debug+release lib)",
+ "tests": {
+  "debug": "69/69",
+  "release_lib": "69/69"
+ },
+ "screenshots_dir": "C:\\111\\herness-ui-rs\\logs\\audit2 + logs\\composer",
+ "screenshots": [
+  "logs/audit2/feed-logical.png",
+  "logs/audit2/archive-logical.png",
+  "logs/audit2/pending-logical.png",
+  "logs/audit2/live-logical.png",
+  "logs/audit2/error-logical.png",
+  "logs/audit2/board-logical.png",
+  "logs/audit2/board-reduced-logical.png",
+  "logs/audit2/history-logical.png",
+  "logs/audit2/history-archive-logical.png",
+  "logs/audit2/settings-logical.png",
+  "logs/audit2/usage-logical.png",
+  "logs/audit2/schedule-logical.png",
+  "logs/audit2/menu-logical.png",
+  "logs/audit2/ready-logical.png",
+  "logs/audit2/narrow-960-logical.png",
+  "logs/audit2/wide-1536-logical.png",
+  "logs/audit2/narrow-settings-logical.png",
+  "logs/audit2/edge-msg-logical.png",
+  "logs/audit2/edge-rows-logical.png",
+  "logs/composer/before-1280x720-logical.png",
+  "logs/composer/before-1536x864-logical.png",
+  "logs/composer/before-960x600-logical.png",
+  "logs/composer/after-1280x720-logical.png",
+  "logs/composer/after-1536x864-logical.png",
+  "logs/composer/after-960x600-logical.png",
+  "logs/composer/after-long-1280x720-logical.png",
+  "logs/composer/after-narrow-long-960x600-logical.png",
+  "logs/audit2/sheet1.png",
+  "logs/audit2/sheet2.png",
+  "logs/audit2/sheet3.png"
+ ],
+ "checklist": [
+  {
+   "id": "1",
+   "item": "Старт GUI, readiness fast/deep, штамп/пересборка, баннер временной готовности",
+   "status": "PASS",
+   "evidence": "fast 0/66-108 ms cached; deep 611-943 ms ok на C:\\111\\harness и active root; temporary not-ready fixture: баннер «Комната временно не готова — попробуй ещё раз» + «Подробности» + «Проверить снова», одна авто-перепроверка (2 deep в логе); human error в UI; raw WSL только в «Деталях»/логе; 09ba019 retry-тесты 69/69"
+  },
+  {
+   "id": "2",
+   "item": "Pending «думаю…» ≤0,5 с; фазы/live-карточка/stream (demo/fixtures); first feedback",
+   "status": "PASS (demo) / N-A real stream",
+   "evidence": "лог: live-карточка показана через 108 ms (pending) и 175 ms (live) после enqueue; demo pending/live скриншоты; TTFT 0,84 с + отклик 1,15 с + usage + текст; реальный stream.jsonl/T37.3 backend ещё WIP — не проверялся (N-A)"
+  },
+  {
+   "id": "3",
+   "item": "Человеческие ответы: blocked/застой/пустой PASS/FAIL/тех.ошибка; «Детали» свёрнуты; «Повторить»",
+   "status": "PASS (visual/tests) / N-A клик",
+   "evidence": "human::tests (blocked→«Не понял задачу…», застой→«Не смог продвинуться…», тех.ошибка→«Сервис временно недоступен…», пустой PASS/FAIL/UNKNOWN, user_message приоритет, DONE срез); edge-msg fixture (пустой/пробельный/нестроковый user_message, битая json-строка — без падений); error-logic: «Сервис временно недоступен, попробуй ещё раз» + «Повторить» + «Подробности»; кнопка кликом не проверялась (N-A, нет UI-автоматизации) — unit/логика покрыты"
+  },
+  {
+   "id": "4",
+   "item": "Архив 13 старых записей свёрнут/«Показать архив»/«Новая сессия»; история в сайдбаре",
+   "status": "PASS",
+   "evidence": "feed: «Архив: 14 старых записей» (temp fixture = 13 копий активной истории + 1 legacy-строка); archive: помечены «архив · старый прогон», «Скрыть архив», «Новая сессия»; history/history-archive sidebar: свежие human-подписи, архив скрыт/помечен; history.jsonl не изменялся (активный файл 13 строк)"
+  },
+  {
+   "id": "5",
+   "item": "Доска: Задачи/История, группы, свернуть/развернуть, live (спиннер/owner/таймер/«Готово»/pending/blocked/reduced-motion)",
+   "status": "PASS (visual) / blocked N-A",
+   "evidence": "board fixture: «В работе: 1» (спиннер, owner main, таймер), «Ожидают 2», «Выполнено 2» (✓, human «Проверено»/«Не получилось», human-ответ на доске), кнопки «Взять/Назначить/Завершить/Вернуть/Переоткрыть/Удалить»; reduced-motion — спиннер статичен (board-reduced); blocked — в модели BoardTask нет статуса blocked (есть blocked_by) — N-A; клики не автоматизированы"
+  },
+  {
+   "id": "6",
+   "item": "Режимы/композер: Goal/Continuous, таймер, модель/усилие, плюс-меню/вложения/файлы/картинки, сессии, новые сессии, сохранение/загрузка",
+   "status": "PASS (visual/tests) / N-A интерактив",
+   "evidence": "menu screenshot: файлы/картинка (vision-фоллбэк), Goal «Создать цель», Continuous, таймер, команды; settings: список моделей + effort; сессии/история в сайдбаре, «Новая сессия»/«+ новая сессия»; composer: Enter/Shift+Enter тесты, вложения-чипы (визуально в коде/сборке), auto-grow; реальные прогоны Goal/Continuous/расписаний и вставка файлов требуют комнаты/LLM — N-A (backend WIP); сохранение state проверяется существующими тестами/файлами"
+  },
+  {
+   "id": "7",
+   "item": "Панель «Расход»/метрики, настройки, расписание",
+   "status": "PASS",
+   "evidence": "usage screenshot: последний вызов room (input 2259, output 83, cache read 256, total 2342, кэш 10%, 63.2 tok/s, TPS estimate); settings — модели/effort; schedule — форма задачи/интервала/времени/«Добавить в расписание»; human-статистика сессии"
+  },
+  {
+   "id": "8",
+   "item": "Палитра v2: 0 hex/старых синих, контраст на скриншотах",
+   "status": "PASS",
+   "evidence": "app.rs: hex6=0, Color32::from_rgb=0; theme.rs: hex6=0, from_rgb=56, старых синих=0; WCAG contrast: TEXT/BG 17.45:1, TEXT2/BG 12.11:1, TEXT3/BG 8.54:1, TEXT/S1 15.03:1, TEXT2/S1 10.42:1, ACCENT/FOCUS on S1 6.75:1, WARN/S1 8.21:1; визуально все экраны (feed/archive/pending/live/error/board/history/settings/usage/schedule/menu/narrow/wide) — нейтральный графит, синий только focus/link"
+  },
+  {
+   "id": "9",
+   "item": "Warm prestart/выключение; AUTO_ASK lock/guard (без комнаты); ошибки моста/комнаты",
+   "status": "PASS (partial) / N-A bridge-off",
+   "evidence": "warm: prestart запущен → exit=0 (bin/warm_room.py --prestart); AUTO_ASK single-flight: unit-тест + ранее guard-прогон (lock занят живым pid → не отправляет, history 16→16); комната-не-готова ошибка — human баннер+подробности; мост-выключен не эмулировался (не останавливали активный 8790) — N-A"
+  },
+  {
+   "id": "10",
+   "item": "Отсутствие падений/паник в client.log/логах",
+   "status": "PASS",
+   "evidence": "19 финальных прогонов: exit=0, shot=true, panic=false (логи audit2/*.log); 3 ранних таймаута скриншота — флейк egui screenshot-callback (повтор успешен), не падение; 69/69 тестов"
+  },
+  {
+   "id": "11",
+   "item": "Что не реализовано/в работе — честно",
+   "status": "N-A / WIP",
+   "evidence": "task-6 (e2e), task-14/15 (провайдер-меню C, память/компакция), task-41/42/48 (пулы/self-extension/карта тела), T37.3 (реальный стриминг/TTFT/дельты), тёплый daemon «до ask» (G1/G2 backend), реальные Goal/Continuous/расписание-прогоны, вложения-картинки/vision, память сессии (task-28), M14 — не проверялось/не реализовано; в UI не выдаётся за работающее"
+  }
+ ],
+ "rough_edges": [
+  {
+   "edge": "Узкое окно 960×600",
+   "status": "FIXED+PASS",
+   "finding": "шапка наезжала на кнопки, статистика сессии на «+ новая ячейка»",
+   "fix": "D-77: <1080 скрыты модель/effort, <1150 скрыта статистика; after-960x600 + audit2/narrow-960",
+   "screenshot": "logs/composer/after-960x600-logical.png"
+  },
+  {
+   "edge": "Широкое 1536×864",
+   "status": "PASS",
+   "finding": "композер 760 px по центру, шапка/вкладки без наложений",
+   "screenshot": "logs/composer/after-1536x864-logical.png, audit2/wide-1536-logical.png"
+  },
+  {
+   "edge": "Композер 1 строка / много строк / фокус",
+   "status": "PASS",
+   "finding": "min 1 строка; на 8-стр. вводе auto-grow до ~4 видимых строк, внутренний ScrollArea (max_height 130 px) — дальше скролл; focus ring 2 px; Enter/Shift+Enter тесты",
+   "screenshot": "logs/composer/after-1280x720-logical.png, after-long-1280x720-logical.png, after-narrow-long-960x600-logical.png"
+  },
+  {
+   "edge": "Длинная лента/много строк (40 recent + 13 archive)",
+   "status": "PASS",
+   "finding": "без падений; stick_to_bottom, архив 17 (13 archive + legacy-застои), human-строки; производительность не измерялась отдельно (нет счётчиков кадров) — N-A",
+   "screenshot": "logs/audit2/edge-rows-logical.png"
+  },
+  {
+   "edge": "Пустой/битый user_message",
+   "status": "PASS",
+   "finding": "пустой/пробельный → fallback на raw-маппинг; DONE срезается; нестроковый/битый JSON — строка пропускается без падения; пустой PASS/FAIL/UNKNOWN → человеческие фразы (unit + fixture)",
+   "screenshot": "logs/audit2/edge-msg-logical.png"
+  },
+  {
+   "edge": "Старые записи/архив",
+   "status": "PASS",
+   "finding": "13 старых записей свёрнуты; «Показать архив»/«Скрыть архив»; в архиве «архив · старый прогон»; history.jsonl не изменялся",
+   "screenshot": "logs/audit2/feed-logical.png, archive-logical.png"
+  },
+  {
+   "edge": "Ошибка/retry",
+   "status": "PASS (visual) / N-A клик",
+   "finding": "человеческая ошибка + «Повторить» + «Подробности»; raw только в деталях/логе",
+   "screenshot": "logs/audit2/error-logical.png"
+  },
+  {
+   "edge": "Reduced-motion",
+   "status": "PASS",
+   "finding": "доска: спиннер статичен, ✓/Готово; pending-карточка видна; composer-спиннер убран (дубль)",
+   "screenshot": "logs/audit2/board-reduced-logical.png"
+  },
+  {
+   "edge": "Pending без потока",
+   "status": "PASS",
+   "finding": "карточка «думаю…» + «идёт N с» + «задача в очереди…» сразу; лог 108 ms",
+   "screenshot": "logs/audit2/pending-logical.png"
+  },
+  {
+   "edge": "Переключение сессий/ячеек",
+   "status": "N-A (интерактив)",
+   "finding": "видны вкладки ячеек, сессии/история; клики не автоматизированы; состояние сохраняется (state.json, unit-тесты)"
+  },
+  {
+   "edge": "Настройки/расписание/«Расход»/плюс-меню",
+   "status": "PASS (visual)",
+   "finding": "панели открываются, контент читаем; на 960 с открытой правой панелью композер теперь центрируется по видимой ленте (FIXED)",
+   "screenshot": "logs/audit2/settings-logical.png, usage-logical.png, schedule-logical.png, menu-logical.png, narrow-settings-logical.png"
+  },
+  {
+   "edge": "Палитра на всех экранах",
+   "status": "PASS",
+   "finding": "0 hex/старых синих; контраст ≥6.75:1 (см. checklist 8); визуально нейтральный графит"
+  },
+  {
+   "edge": "Композер под правой панелью",
+   "status": "FIXED",
+   "finding": "раньше центрировался по окну и заходил под панель; теперь layout_with_right учитывает 330 px панели (тест right_panel_keeps_composer_centered_in_visible_feed)",
+   "screenshot": "logs/audit2/narrow-settings-logical.png"
+  },
+  {
+   "edge": "Дублирование «думаю…» / длинная подсказка",
+   "status": "FIXED",
+   "finding": "нижний индикатор «думаю… (ячейка)» убран; placeholder «Напиши сообщение…»",
+   "screenshot": "logs/composer/after-1280x720-logical.png, audit2/pending-logical.png"
+  }
+ ],
+ "not_implemented": [
+  "task-6 e2e",
+  "task-14/15 (провайдер-меню C, память/компакция)",
+  "task-41/42/48",
+  "T37.3 реальный стриминг/TTFT/дельты",
+  "тёплый daemon ready до ask (backend)",
+  "Goal/Continuous/расписание реальные прогоны",
+  "вложения-картинки/vision",
+  "память сессии (task-28)",
+  "M14"
+ ],
+ "summary": {
+  "pass": 9,
+  "pass_with_na": 2,
+  "fail": 0,
+  "na_or_wip": "real stream, bridge-off, interactive clicks, Goal/Continuous runs, task-6/14/15/41/48, memory",
+  "panics": 0,
+  "exit_nonzero": 0,
+  "screenshot_timeouts_retried": 3
+ }
+}

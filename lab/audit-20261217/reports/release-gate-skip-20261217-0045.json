@@ -1,0 +1,10 @@
+{
+  "at": "2026-12-17T00:45:00+03:00",
+  "gate": "scheduled release gate D-79/D-80/D-86/D-87",
+  "result": "SKIPPED",
+  "reason": "ops/harness.lock busy (T-175/T-176 WIP temp); dirty=41; root fast FAIL/no stamp; UI d9d486e CI in_progress; T-175/T-176 active; no release.",
+  "published": [],
+  "active_tasks": ["T-175 herness-dev", "T-176 room-ui"],
+  "ci": {"herness": "9332463 success", "ui": "d9d486e in_progress"},
+  "notes": "No stable/daily publish; lock owned by active temp run; release gate must wait CI green/root deep/clean tree."
+}

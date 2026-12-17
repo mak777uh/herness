@@ -1,0 +1,29 @@
+{
+  "schema": "herness-e2e-questions-v1",
+  "questions": [
+    {
+      "suite": "t194",
+      "prompt": "привеь"
+    },
+    {
+      "suite": "t194",
+      "prompt": "расскажи стих"
+    },
+    {
+      "suite": "t194",
+      "prompt": "Сколько строк в NOT-CLAIMED.md? Ответь только числом."
+    },
+    {
+      "suite": "t194",
+      "prompt": "привеь"
+    },
+    {
+      "suite": "t194",
+      "prompt": "расскажи стих"
+    },
+    {
+      "suite": "t194",
+      "prompt": "Сколько строк в NOT-CLAIMED.md? Ответь только числом."
+    }
+  ]
+}

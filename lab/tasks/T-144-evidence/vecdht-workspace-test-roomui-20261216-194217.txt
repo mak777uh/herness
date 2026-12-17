@@ -1,0 +1,733 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.08s
+     Running unittests src\lib.rs (target\debug\deps\vecdht_artifact-1ef844cd80fcbcc2.exe)
+
+running 37 tests
+test json::tests::canonical_round_trip_is_exact ... ok
+test json::tests::duplicate_keys_and_bad_escapes_rejected ... ok
+test json::tests::field_lookup_and_types ... ok
+test json::tests::floats_and_non_canonical_numbers_rejected ... ok
+test json::tests::negative_and_boundary_integers ... ok
+test json::tests::utf8_passes_through_verbatim ... ok
+test json::tests::whitespace_and_trailing_content_rejected ... ok
+test manifest::tests::duplicate_key_rejected ... ok
+test manifest::tests::unsigned_and_signed_bytes_differ_only_by_signatures ... ok
+test manifest::tests::hex_fields_are_fixed_length ... ok
+test manifest::tests::ranges_reject_negative_and_oversized ... ok
+test manifest::tests::non_canonical_bytes_rejected ... ok
+test manifest::tests::unknown_or_reordered_key_rejected ... ok
+test manifest::tests::reference_manifest_is_canonical_and_valid ... ok
+test manifest::tests::codec_mismatch_is_an_error_not_a_redefinition ... ok
+test manifest::tests::uppercase_hex_is_not_canonical ... ok
+test manifest::tests::shard_budget_matches_the_spec_estimate ... ok
+test tests::load_of_missing_directory_is_io_error ... ok
+test tests::assemble_refuses_centroids_the_manifest_does_not_pin ... ok
+test centroids::tests::f64_input_with_wrong_length_is_rejected ... ok
+test manifest::tests::semantic_checks_reject_impossible_parameters ... ok
+test centroids::tests::size_is_exactly_nlist_times_dim ... ok
+test tests::preprocessing_mismatch_reports_model_mismatch ... ok
+test tests::announce_carries_the_same_numbers_as_the_manifest ... ok
+test centroids::tests::wrong_size_rejected_not_truncated ... ok
+test tests::signing_material_excludes_signatures_and_is_canonical ... ok
+test centroids::tests::u8_and_i8_views_agree_and_rows_are_stable ... ok
+test centroids::tests::f64_input_uses_the_same_grid_as_records ... ok
+test tests::wrong_pinned_hash_is_refused ... ok
+test tests::reference_artifact_hashes_are_stable ... ok
+test tests::tampering_with_centroids_breaks_both_hashes ... ok
+test centroids::tests::assign_and_top_agree_with_raw_crypto ... ok
+test tests::genesis_hash_is_what_certs_bind_to ... ok
+test tests::foreign_authority_key_does_not_count ... ok
+test tests::save_and_load_round_trip_is_byte_exact ... ok
+test tests::tampering_with_manifest_breaks_signature_and_pinned_hash ... ok
+test tests::threshold_signature_round_trip ... ok
+
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+
+     Running tests\fanout_rule.rs (target\debug\deps\fanout_rule-95debed97372d7c3.exe)
+
+running 1 test
+test the_two_rules_coincide_at_nprobe_4_and_diverge_above_it ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.37s
+
+     Running tests\fuzz_decode.rs (target\debug\deps\fuzz_decode-edda060171b6f172.exe)
+
+running 4 tests
+test known_non_canonical_shapes_are_rejected ... ok
+test manifest_decode_accepts_only_its_own_rendition ... ok
+test centroid_input_and_assignment_are_total ... ok
+test json_parse_never_panics_and_accepts_only_canonical_bytes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.39s
+
+     Running tests\geometry_wall.rs (target\debug\deps\geometry_wall-24ff80a20079aee4.exe)
+
+running 3 tests
+test credential_shard_numbers_are_bounded_by_the_compiled_constant ... ok
+test only_the_reference_geometry_triple_passes_manifest_check ... ok
+test the_shards_ceiling_branch_cannot_be_reached_while_the_equality_lives ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests\golden_artifact.rs (target\debug\deps\golden_artifact-2f95af2f89f83a15.exe)
+
+running 2 tests
+test fixture_pins_the_signed_bytes_not_their_hash ... ok
+test golden_artifact_matches_checked_in_fixture ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests\stand_grid_degeneracy.rs (target\debug\deps\stand_grid_degeneracy-8862c03730e035ea.exe)
+
+running 1 test
+test the_grid_stands_in_the_way_of_the_nprobe_4_measurement ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 44.28s
+
+     Running unittests src\lib.rs (target\debug\deps\vecdht_benches-be0c327f91c6e628.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\lib.rs (target\debug\deps\vecdht_cli-ab1086722fd10906.exe)
+
+running 71 tests
+test agent_cmd::tests::agent_errors_keep_their_protocol_text ... ok
+test agent_cmd::tests::run_without_a_listener_is_refused_by_name ... ok
+test agent_cmd::tests::a_missing_seed_is_a_named_refusal_not_a_random_identity ... ok
+test agent_cmd::tests::a_bad_listen_address_is_named_as_listen ... ok
+test agent_cmd::tests::a_bad_bootstrap_address_is_named ... ok
+test agent_cmd::tests::the_grant_hex_roundtrips_through_the_session_parser ... ok
+test args::tests::a_value_flag_cannot_be_read_as_a_switch_and_absence_is_false ... ok
+test args::tests::a_positional_token_after_flags_is_still_an_error ... ok
+test agent_cmd::tests::zero_timeout_is_refused ... ok
+test args::tests::equals_form_lets_a_value_start_with_dashes ... ok
+test args::tests::a_leading_flag_leaves_the_path_empty_for_the_dispatcher_to_refuse ... ok
+test args::tests::duplicated_flag_is_an_error ... ok
+test args::tests::numbers_are_parsed_into_the_target_type ... ok
+test args::tests::the_path_ends_at_the_first_flag_and_double_dash_still_works ... ok
+test args::tests::unknown_flag_is_rejected_not_ignored ... ok
+test args::tests::hex_is_lowercase_and_exact_length ... ok
+test artifact_cmd::tests::dev_key_seeds_are_domain_and_index_bound ... ok
+test artifact_cmd::tests::label_alphabet_is_narrow_on_purpose ... ok
+test artifact_cmd::tests::surrogate_cannot_be_published_under_another_model_name ... ok
+test demo_cmd::tests::demo_owner_is_unique_and_stable ... ok
+test encode_cmd::tests::kind_rejects_anything_but_the_two_paths ... ok
+test encode_cmd::tests::source_label_names_the_real_model_or_the_surrogate ... ok
+test encode_cmd::tests::the_vector_line_is_truncated_unless_asked ... ok
+test index_cmd::tests::a_file_is_cut_into_exact_records ... ok
+test index_cmd::tests::a_shard_outside_the_geometry_is_rejected_before_io ... ok
+test pow_cmd::tests::a_random_nonce_fails_at_the_real_difficulty ... ok
+test pow_cmd::tests::a_wrong_context_is_rejected_even_with_a_valid_looking_nonce ... ok
+test pow_cmd::tests::bits_outside_the_adaptive_range_never_start_a_search ... ok
+test pow_cmd::tests::default_attempt_budget_is_bounded_by_the_difficulty ... ok
+test pow_cmd::tests::mining_at_the_minimum_policy_difficulty_verifies ... ignored, 2^POW_BITS_DEFAULT ╤Е╨╡╤И╨╡╨╣: cargo test --release -p vecdht-cli -- --ignored
+test pow_cmd::tests::verify_accepts_a_real_solution_and_says_the_difficulty_is_off_policy ... ok
+test pow_cmd::tests::zero_attempts_is_refused_before_any_hashing ... ok
+test tests::a_leading_flag_without_a_command_is_a_usage_error_naming_the_flag ... ok
+test tests::a_missing_required_flag_is_code_usage_not_code_failed ... ok
+test tests::empty_argv_prints_usage_with_zero_code ... ok
+test tests::every_command_path_is_unique_and_two_tokens_or_one ... ok
+test tests::help_for_a_known_command_lists_its_flags ... ok
+test tests::help_for_unknown_command_falls_back_to_usage_but_still_says_so ... ok
+test tests::unknown_command_is_a_usage_error_and_names_the_command ... ok
+test tests::version_prints_the_protocol_constants ... ok
+test uptime::tests::clock_regression_never_subtracts_and_never_inflates ... ok
+test artifact_cmd::tests::corpus_drops_blank_lines_and_canonicalizes_the_rest ... ok
+test uptime::tests::foreign_file_is_not_read_as_a_ledger ... ok
+test uptime::tests::format_is_forty_six_bytes_and_roundtrips ... ok
+test artifact_cmd::tests::embeddings_file_with_foreign_magic_or_dimension_is_refused ... ok
+test uptime::tests::restart_folds_the_previous_session_and_grows_the_counter ... ok
+test uptime::tests::truncation_and_single_byte_edit_are_both_refused ... ok
+test index_cmd::tests::the_store_refuses_to_publish_without_a_lease_on_its_own ... ok
+test wire_cmd::tests::a_signed_frame_shows_its_signature_and_the_right_material ... ok
+test uptime::tests::corrupt_ledger_is_not_resumable_without_an_explicit_reset ... ok
+test wire_cmd::tests::a_truncated_frame_is_reported_not_invented ... ok
+test wire_cmd::tests::an_unsigned_frame_of_a_signed_kind_is_warned_about ... ok
+test wire_cmd::tests::a_real_frame_decodes_and_is_byte_canonical ... ok
+test index_cmd::tests::clusters_of_another_shard_never_produce_an_empty_answer ... ok
+test wire_cmd::tests::lenient_prints_the_header_and_the_reason_instead_of_failing ... ok
+test wire_cmd::tests::every_kind_has_a_decoder_and_round_trips_its_own_body ... ok
+test wire_cmd::tests::the_kinds_table_is_the_whole_protocol_and_no_more ... ok
+test wire_cmd::tests::two_sources_of_the_same_bytes_is_an_error_not_a_precedence ... ok
+test wire_cmd::tests::uppercase_odd_and_empty_hex_are_refused ... ok
+test index_cmd::tests::publishing_into_a_foreign_cluster_is_refused_not_silently_dropped ... ok
+test uptime::tests::writes_leave_no_partial_and_restart_reads_the_same_bytes ... ok
+test index_cmd::tests::any_filter_reproduces_the_unfiltered_answer ... ok
+test artifact_cmd::tests::dev_centroids_are_on_the_grid_and_all_distinct ... ok
+test index_cmd::tests::create_then_add_then_search_reads_back_what_was_published ... ok
+test index_cmd::tests::filters_are_stored_in_slot_attr_and_survive_reopen ... ok
+test index_cmd::tests::snapshot_barrier_survives_reopening_the_directory ... ok
+test artifact_cmd::tests::remap_refuses_a_truncated_records_file ... ok
+test demo_cmd::tests::bounds_reject_a_corpus_disguised_as_a_demo ... ok
+test artifact_cmd::tests::remap_puts_every_record_into_the_shard_of_its_new_cluster ... ok
+test demo_cmd::tests::the_default_run_finishes_and_reports_an_honest_surrogate_warning ... ok
+test demo_cmd::tests::a_full_probe_reproduces_the_brute_force_exactly ... ok
+
+test result: ok. 70 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.48s
+
+     Running unittests src\main.rs (target\debug\deps\vecdht_cli-605e1ee0226fd0f0.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\cli.rs (target\debug\deps\cli-ffb72ab0291d14e5.exe)
+
+running 17 tests
+test help_and_unknown_flags_stay_code_usage ... ok
+test wire_kinds_prints_the_frame_table ... ok
+test key_show_derives_the_same_names_the_node_uses ... ok
+test wire_decode_rebuilds_a_publish_frame_it_was_given ... ok
+test a_shard_number_outside_the_protocol_is_refused ... ok
+test index_add_rejects_a_partial_record ... ok
+test index_create_without_epoch_refuses_to_publish ... ok
+test a_gc_tick_in_the_same_command_removes_every_record ... ok
+test an_unreachable_signature_threshold_is_refused_before_writing ... ok
+test index_commands_drive_one_shard_on_disk ... ok
+test a_real_process_returns_the_same_codes_as_run ... ok
+test artifact_init_then_show_then_verify_agree_on_the_hash ... ok
+test encode_refuses_a_silent_surrogate_and_labels_it_when_allowed ... ok
+test overwriting_an_artifact_needs_an_explicit_force ... ok
+test the_same_label_rebuilds_a_byte_identical_artifact ... ok
+test demo_runs_offline_and_calls_itself_a_surrogate ... ok
+test agent_run_raises_a_listener_and_stops_on_the_registered_budget ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.18s
+
+     Running tests\node_bootstrap.rs (target\debug\deps\node_bootstrap-370a67c909caab4b.exe)
+
+running 5 tests
+test cert_refuses_a_signer_outside_the_authority_set_and_writes_nothing ... ok
+test genesis_refuses_a_duplicate_owner_and_a_shard_of_one ... ok
+test genesis_with_shuffled_lines_is_the_same_frame_and_passes_chain_validate ... ok
+test cert_from_key_files_passes_the_nodes_own_verifier_and_fails_when_a_signature_is_removed ... ok
+test cert_is_byte_identical_on_two_runs_with_the_same_inputs ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+     Running tests\node_centroids.rs (target\debug\deps\node_centroids-7df48c12830cbd49.exe)
+
+running 2 tests
+test node_run_refuses_artifact_without_centroids ... ok
+test forged_cluster_id_is_reassigned_by_live_cli_node ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.45s
+
+     Running tests\node_lease_status.rs (target\debug\deps\node_lease_status-a48fb9718b1b3e19.exe)
+
+running 1 test
+test node_grant_survives_process_restart ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.97s
+
+     Running tests\node_listen_advertise.rs (target\debug\deps\node_listen_advertise-83fb1d1d2f744272.exe)
+
+running 3 tests
+test explicit_loopback_listen_still_advertises_loopback ... ok
+test wildcard_listen_does_not_advertise_loopback ... ok
+test wildcard_listen_advertises_the_real_port ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests\node_run.rs (target\debug\deps\node_run-2ab3f70ebbfc3c1d.exe)
+
+running 3 tests
+test node_run_refuses_incomplete_or_foreign_ceremony ... ok
+NODE_READY listen=/ip4/127.0.0.1/udp/54826/quic-v1 peer=12D3KooWEKyPsvgm7g8vyRA59466ph3t9VLxEUFzNqTXHJdfY2Wq owner=43046bfe4092b3e94994eada15dcc20d8aaa07b658fd3954eb8e0efb8bdca5de shard=0
+UPTIME_RESET ╨▒╤Л╨╗ ╨▒╨╕╤В╤Л╨╣ ╤Д╨░╨╣╨╗ ╨▓ 20 ╨▒╨░╨╣╤В, ╤Б╤З╤С╤В╤З╨╕╨║ ╨╜╨░╤З╨░╤В ╨╖╨░╨╜╨╛╨▓╨╛ ╨┐╨╛ ╤П╨▓╨╜╨╛╨╝╤Г ╤Д╨╗╨░╨│╤Г ╨╛╨┐╨╡╤А╨░╤В╨╛╤А╨░
+UPTIME_OPEN file=C:\Users\Admin\AppData\Local\Temp\vecdht-cli-node-run-uptime-13184\node-corrupt\uptime.bin status=reset sessions=1 accumulated_sec=0 closed_now_sec=0
+NODE_STOP t=1
+test node_uptime_counter_survives_restart_and_refuses_corruption ... ok
+test node_run_publishes_finds_and_survives_restart ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.89s
+
+     Running tests\revoke_publish.rs (target\debug\deps\revoke_publish-0605f49ccb796aef.exe)
+
+running 2 tests
+test revoke_refuses_below_threshold_and_foreign_keys ... ok
+test revoke_applies_live_and_survives_restart ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.43s
+
+     Running tests\s13_disk_privacy.rs (target\debug\deps\s13_disk_privacy-3b7065c11661c4d6.exe)
+
+running 1 test
+test disk_privacy_audit_scans_what_the_node_actually_writes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 30.10s
+
+     Running unittests src\lib.rs (target\debug\deps\vecdht_crypto-21d13b47c2a23aec.exe)
+
+running 46 tests
+test cert::tests::malformed_authority_sig_count_is_rejected_by_decoder ... ok
+test cert::tests::verify_domain_rejects_wrong_length_pubkey_material ... ok
+test ids::tests::ids_are_domain_separated ... ok
+test ids::tests::intent_id_depends_on_preprocessing_version ... ok
+test pow::tests::boundary_bits_rejected ... ok
+test cert::tests::revoked_nonce_rejects_otherwise_valid_cert ... ok
+test pow::tests::cost_estimate_matches_measured_throughput ... ok
+test cert::tests::genesis_validity_and_capacity_are_checked_before_signature ... ok
+test pow::tests::low_bits_found_quickly_and_verifies ... ok
+test ids::tests::intent_text_hash_matches_content_hash_domain ... ok
+test pow::tests::streaming_hasher_equals_one_shot_hash_of_concat ... ok
+test ids::tests::dedup_key_orders_deterministically ... ok
+test ids::tests::entry_key_separates_slots_and_shards ... ok
+test pow::tests::cost_is_geometric_across_the_adaptive_range ... ok
+test pow::tests::input_is_context_bound ... ok
+test quant::tests::clusters_of_shard_partition_nlist_exactly ... ok
+test quant::tests::assign_picks_nearest_with_lowest_index_tiebreak ... ok
+test quant::tests::assign_nearest_wins_when_centroid_zero_is_closest ... ok
+test quant::tests::l2_sq_bounds_match_contract ... ok
+test quant::tests::normalize_rejects_degenerate ... ok
+test quant::tests::quantization_error_within_budget ... ok
+test quant::tests::rounding_is_half_away_not_banker ... ok
+test quant::tests::shard_validity ... ok
+test quant::tests::quantize_is_deterministic_and_symmetric_in_rounding ... ok
+test quant::tests::quantize_maps_unit_vectors_exactly ... ok
+test pow::tests::nonce_does_not_transfer_between_contexts ... ok
+test quant::tests::similarity_is_monotone_in_d2 ... ok
+test quant::tests::top_clusters_and_grouping ... ok
+test quant::tests::l2_sq_equals_naive_reference_on_random_inputs ... ok
+test pow::tests::bits_are_monotone_in_difficulty ... ok
+test sig::tests::kind_confusion_is_rejected ... ok
+test sig::tests::sign_and_verify_message_body ... ok
+test sig::tests::domain_signing_for_membership_chain ... ok
+test sig::tests::signed_match_result_frame_roundtrip ... ok
+test sig::tests::sign_domain_rejects_other_domain_and_kind_confusion ... ok
+test sig::tests::suspicious_pubkeys_are_rejected_without_panicking ... ok
+test cert::tests::one_signature_short_is_rejected ... ok
+test sig::tests::tampered_body_or_domain_fails ... ok
+test cert::tests::cert_survives_wire_roundtrip_after_signing ... ok
+test cert::tests::tampered_field_breaks_signature ... ok
+test cert::tests::duplicate_signature_from_same_key_does_not_reach_threshold ... ok
+test cert::tests::threshold_exactly_met ... ok
+test cert::tests::revoke_needs_threshold_and_is_verifiable ... ok
+test cert::tests::unknown_signer_is_not_counted ... ok
+test cert::tests::identity_signed_revoke_uses_the_same_domain_and_body ... ok
+test cert::tests::role_and_shard_scoping ... ok
+
+test result: ok. 46 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.90s
+
+     Running tests\fuzz_verify.rs (target\debug\deps\fuzz_verify-e672e8949247e368.exe)
+
+running 4 tests
+test pow_threshold_is_monotone_in_bits ... ok
+test cert_verification_rejects_every_malformed_shape_without_panicking ... ok
+test quantization_and_distances_keep_their_invariants ... ok
+test signature_verification_never_panics_and_never_fabricates ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.05s
+
+     Running tests\golden_vectors.rs (target\debug\deps\golden_vectors-6ec0bd2872c8f162.exe)
+
+running 3 tests
+test quantized_form_is_always_in_grid ... ok
+test pow_nonce_in_fixture_satisfies_the_threshold ... ok
+test golden_vectors_match_checked_in_fixture ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\s42_cert_ladder.rs (target\debug\deps\s42_cert_ladder-b97a07b66e25b5cd.exe)
+
+running 4 tests
+test zero_capacity_is_refused_before_the_threshold_signed_and_unsigned ... ok
+test two_rungs_share_one_name_and_differ_only_in_have ... ok
+test three_ladder_rungs_are_unreachable_through_the_wire_and_the_wire_adds_a_fourth ... ok
+test ladder_is_a_total_function_with_eight_names_and_a_power_of_two_histogram ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
+
+     Running tests\shard_number_admission.rs (target\debug\deps\shard_number_admission-45b8c0437816fb28.exe)
+
+running 1 test
+test an_out_of_range_shard_number_becomes_someone_elses_cluster_list ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\shard_number_exhaustive.rs (target\debug\deps\shard_number_exhaustive-12b8bb43a0ddacf7.exe)
+
+running 1 test
+test every_u16_shard_number_is_either_a_masked_legal_list_or_a_panic ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests\shard_number_release.rs (target\debug\deps\shard_number_release-b0f817ebf2d1b3f6.exe)
+
+running 1 test
+test release_arithmetic_replaces_the_panic_with_an_empty_list ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\lib.rs (target\debug\deps\vecdht_embed-376ba01072da63ef.exe)
+
+running 67 tests
+test kmeans::tests::rejects_non_unit_and_bad_shape ... ok
+test metrics::tests::dcg_discounts_by_position ... ok
+test metrics::tests::gain_percent_is_relative_to_the_baseline ... ok
+test metrics::tests::ndcg_is_one_for_the_ideal_order_and_less_otherwise ... ok
+test metrics::tests::median_and_mean_survive_nan ... ok
+test metrics::tests::recall_counts_the_intersection_over_the_truth_prefix ... ok
+test metrics::tests::metrics_are_order_of_summation_sensitive_but_deterministic ... ok
+test metrics::tests::recall_ignores_extra_hits_beyond_k ... ok
+test model::tests::non_finite_and_zero_vectors_are_errors_not_garbage ... ok
+test model::tests::pooled_is_normalized_before_quantizing ... ok
+test model::tests::pipeline_follows_the_reference_manifest ... ok
+test prefix::tests::index_side_is_identity_and_never_sees_the_query_prefix ... ok
+test model::tests::manifest_declaring_another_grid_or_dim_is_refused ... ok
+test prefix::tests::intent_prefix_is_refused_not_applied ... ok
+test prefix::tests::malformed_prefixes_are_rejected ... ok
+test model::tests::intent_text_that_fails_validation_never_reaches_the_model ... ok
+test prefix::tests::non_nfc_prefix_is_refused ... ok
+test prefix::tests::reference_manifest_has_no_prefixes_yet ... ok
+test publish::tests::a_broken_shape_is_refused ... ok
+test prefix::tests::query_prefix_is_applied_verbatim_without_separator ... ok
+test publish::tests::fewer_documents_than_clusters_is_refused_not_silently_truncated ... ok
+test kmeans::tests::cap_is_respected_when_second_cluster_has_room ... ok
+test publish::tests::an_indivisible_nlist_is_refused ... ok
+test model::tests::model_mismatch_is_refused_before_inference ... ok
+test cache::tests::stats_live_follows_the_map ... ok
+test cache::tests::hit_only_within_ttl_and_by_canonical_text ... ok
+test rerank::tests::higher_score_wins_and_the_candidate_set_is_unchanged ... ok
+test rerank::tests::nan_score_is_an_error_not_an_order ... ok
+test rerank::tests::length_mismatch_is_caught_before_ordering ... ok
+test cache::tests::expired_entries_are_dropped_from_the_map ... ok
+test rerank::tests::ordering_is_idempotent_and_stable_across_runs ... ok
+test cache::tests::eviction_is_deterministic_under_overflow ... ok
+test rerank::tests::ties_fall_back_to_ann_order ... ok
+test rerank::tests::too_many_candidates_is_refused_rather_than_silently_truncated ... ok
+test rerank::tests::empty_shortlist_is_a_valid_empty_result ... ok
+test cache::tests::zero_ttl_and_zero_limit_disable_the_cache_without_panicking ... ok
+test shardmap::tests::config_mismatch_is_rejected ... ok
+test shardmap::tests::transport_is_not_worse_than_a_greedy_feasible_assignment ... ok
+test model::tests::finalize_is_deterministic_and_lands_on_the_grid ... ok
+test cache::tests::key_ignores_noncanonical_whitespace_only_after_normalization ... ok
+test testing::tests::hash_model_output_is_finite_and_in_range ... ok
+test testing::tests::hash_model_is_stable_and_text_sensitive ... ok
+test text::tests::collapse_uses_unicodewhitespace_not_only_ascii_space ... ok
+test cache::tests::remove_returns_the_stored_value ... ok
+test text::tests::control_characters_rejected ... ok
+test text::tests::emb_digest_separates_texts_and_versions ... ok
+test text::tests::empty_input_errors_instead_of_empty_ok ... ok
+test text::tests::length_advice_is_about_characters_not_bytes ... ok
+test text::tests::line_break_is_rejected_not_merged ... ok
+test text::tests::markup_and_structured_rejected ... ok
+test text::tests::limit_applies_to_normalized_bytes ... ok
+test text::tests::nfc_before_length_check ... ok
+test text::tests::normalization_is_idempotent ... ok
+test model::tests::query_clusters_are_grouped_by_shard_and_bounded_by_nprobe ... ok
+test text::tests::normalizes_nfc_and_spaces_and_trims ... ok
+test kmeans::tests::finds_orthogonal_clouds_and_is_deterministic ... ok
+test model::tests::query_and_intent_use_the_same_canonical_text ... ok
+test shardmap::tests::map_is_even_and_covers_every_cluster ... ok
+test shardmap::tests::published_order_respects_the_shard_contract ... ok
+test shardmap::tests::map_is_deterministic ... ok
+test testing::tests::synthetic_is_reproducible_and_within_i8 ... ok
+test publish::tests::published_rows_are_shard_blocks_of_exact_size ... ok
+test publish::tests::documents_get_the_cluster_the_node_rule_gives ... ok
+test publish::tests::remap_moves_records_into_the_new_numbering ... ok
+test publish::tests::publishing_is_deterministic_and_thread_count_does_not_matter ... ok
+test testing::tests::synthetic_centroids_are_loadable_by_the_real_artifact_type ... ok
+test testing::tests::synthetic_geometry_is_a_real_ivf_test_not_an_identity ... ok
+
+test result: ok. 67 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.16s
+
+     Running tests\h0090_hubness.rs (target\debug\deps\h0090_hubness-5b375f7f5b9d88bb.exe)
+
+running 1 test
+test hubness_and_blind_poisoning_on_the_real_corpus ... ignored, H-0090: 50k ╤А╨╡╨░╨╗╤М╨╜╨╛╨│╨╛ ╨║╨╛╤А╨┐╤Г╤Б╨░, ╨╝╨╕╨╜╤Г╤В╤Л CPU; ╨╖╨░╨┐╤Г╤Б╨║╨░╤В╤М ╨▓╤А╤Г╤З╨╜╤Г╤О
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\p0_harness.rs (target\debug\deps\p0_harness-056981a05f720aba.exe)
+
+running 7 tests
+test gate_iv_grid_perturbation_is_one_coordinate_not_fifty_percent ... ok
+test gate_i_quantize_and_assign_cost ... ok
+test gate_iv_no_hidden_state_between_calls ... ok
+test gate_iv_pipeline_outputs_are_identical_across_thread_counts ... ok
+test gate_ii_ann_machinery_matches_brute_force_at_full_probe has been running for over 60 seconds
+test gate_iii_rerank_contract_and_metric_machinery has been running for over 60 seconds
+test gate_iv_cluster_assignment_is_stable_under_perturbation has been running for over 60 seconds
+test gate_iv_cluster_assignment_is_stable_under_perturbation ... ok
+test gate_iii_rerank_contract_and_metric_machinery ... ok
+test gate_ii_ann_machinery_matches_brute_force_at_full_probe ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 90.97s
+
+     Running tests\p0_real_corpus.rs (target\debug\deps\p0_real_corpus-59b3aa255a6bf029.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\lib.rs (target\debug\deps\vecdht_index-db64101b8e769a86.exe)
+
+running 86 tests
+test entry::tests::expiry_is_purely_bucket_relative ... ok
+test entry::tests::ttl_field_holds_the_political_limit ... ok
+test entry::tests::cluster_id_domain_matches_nlist ... ok
+test entry::tests::near_overflow_bucket_does_not_wrap_the_deadline ... ok
+test entry::tests::layout_is_424_bytes ... ok
+test entry::tests::wire_bytes_equal_insert_op_bytes ... ok
+test ivf::tests::foreign_cluster_is_refused ... ok
+test entry::tests::truncated_and_trailing_inputs_are_rejected ... ok
+test ivf::tests::next_deadline_matches_the_expire_predicate ... ok
+test entry::tests::bytes_are_read_back_for_every_field_order ... ok
+test ivf::tests::expire_uses_only_the_bucket ... ok
+test ivf::tests::reserved_attr_bits_are_refused ... ok
+test ivf::tests::lists_stay_sorted_under_interleaved_lifecycle ... ok
+test ivf::tests::live_slots_iterates_ascending_and_skips_holes ... ok
+test ivf::tests::live_slots_never_move_but_dead_ones_are_reused_from_the_bottom ... ok
+test ivf::tests::republish_replaces_in_place ... ok
+test ivf::tests::remove_owner_is_idempotent_and_frees_dedup ... ok
+test ivf::tests::republish_into_another_cluster_moves_list_membership_only ... ok
+test ivf::tests::direction_filter_reads_the_author_bits ... ok
+test ivf::tests::invariants_catch_a_broken_list ... ok
+test ivf::tests::matches_carry_owner_and_cluster ... ok
+test ivf::tests::republish_overwrites_attr_and_death_clears_it ... ok
+test ivf::tests::search_contract_is_d2_then_slot ... ok
+test ivf::tests::filter_applies_before_top_k_truncation ... ok
+test ivf::tests::search_skips_expired_without_a_gc_tick ... ok
+test ivf::tests::search_orders_by_distance_then_slot ... ok
+test manifest::tests::manifest_roundtrip_is_fixed_size ... ok
+test ivf::tests::search_top_k_and_unknown_clusters ... ok
+test manifest::tests::every_byte_of_the_manifest_is_covered_by_crc_or_magic ... ok
+test ivf::tests::trimming_the_tail_does_not_change_future_slot_numbers ... ok
+test manifest::tests::wrong_size_and_shard_are_rejected ... ok
+test owner_table::tests::collision_is_resolved_by_owner_from_the_arena ... ok
+test owner_table::tests::hash_is_stable_and_spread ... ok
+test owner_table::tests::put_get_remove_roundtrip ... ok
+test owner_table::tests::re_publish_hits_the_same_slot_in_place ... ok
+test owner_table::tests::lookups_survive_interleaved_removes ... ok
+test root::tests::chain_root_senses_shard_order_and_content ... ok
+test root::tests::chain_root_update_parts_matches_update ... ok
+test root::tests::tree_root_is_canonical_over_positions ... ok
+test snapshot::tests::names_roundtrip_and_reject_foreign_files ... ok
+test root::tests::tree_proves_one_leaf_and_rejects_another ... ok
+test root::tests::chain_and_tree_converge_on_the_same_log ... ok
+test ivf::tests::mem_budget_matches_the_spec_table ... ok
+test owner_table::tests::grow_rebuilds_deterministically ... ok
+test snapshot::tests::shard_mismatch_is_refused_before_writing ... ok
+test snapshot::tests::empty_index_writes_and_reads ... ok
+test snapshot::tests::crc_and_magic_catch_tampering ... ok
+test snapshot::tests::list_that_disagrees_with_entries_is_rejected ... ok
+test snapshot::tests::next_slot_that_is_too_small_is_rejected ... ok
+test snapshot::tests::list_snapshots_skips_partials_and_wal ... ok
+test manifest::tests::half_write_never_leaves_two_versions ... ok
+test snapshot::tests::snapshot_file_is_the_state_not_the_ram ... ok
+test snapshot::tests::slot_attrs_survive_the_roundtrip_and_format_one_is_refused ... ok
+test manifest::tests::manifest_write_is_atomic_and_respects_the_fault ... ok
+test snapshot::tests::holes_are_not_written_but_slots_survive ... ok
+test manifest::tests::epoch_marker_roundtrip_and_absence ... ok
+test tests::bucket_math_matches_the_spec ... ok
+test store::tests::publish_writes_then_applies ... ok
+test tests::shard_and_cluster_constants_agree_with_wire ... ok
+test wal::tests::absurd_body_len_is_rejected_without_allocating ... ok
+test store::tests::foreign_shard_frames_are_refused ... ok
+test tests::fsync_dir_does_not_break_recovery_on_windows ... ok
+test wal::tests::crc_covers_seq_kind_len_and_body ... ok
+test snapshot::tests::read_then_write_is_the_identity ... ok
+test wal::tests::frame_roundtrip_and_layout ... ok
+test store::tests::group_commit_batches_then_applies_in_order ... ok
+test store::tests::epoch_fencing_blocks_service_and_replay ... ok
+test store::tests::oversized_frame_body_is_refused_before_write ... ok
+test wal::tests::segment_names_roundtrip ... ok
+test wal::tests::truncated_tail_is_reported_not_fatal ... ok
+test wal::tests::unknown_op_kind_is_rejected_after_crc ... ok
+test store::tests::durable_then_crash_applies_once_on_retry ... ok
+test store::tests::error_before_fsync_leaves_memory_untouched ... ok
+test store::tests::dedup_goes_through_the_wal ... ok
+test wal::tests::rotation_thresholds ... ok
+test store::tests::gc_tick_and_time_mark_are_replicated_state ... ok
+test store::tests::snapshot_trigger_counts_applied_ops_not_live ... ok
+test store::tests::serving_requires_an_epoch_confirmed_on_disk ... ok
+test wal::tests::append_fsync_read_back ... ok
+test wal::tests::injected_append_leaves_a_recoverable_stub ... ok
+test wal::tests::injected_fsync_keeps_bytes_durable ... ok
+test wal::tests::delete_older_than_keeps_the_referenced_segment ... ok
+test wal::tests::reopening_a_segment_does_not_truncate_it ... ok
+test store::tests::replicated_stream_rebuilds_the_same_index ... ok
+test store::tests::snapshot_barrier_pairs_files_and_drops_covered_segments ... ok
+test owner_table::tests::sixteen_bytes_per_entry_at_scale ... ok
+
+test result: ok. 86 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.75s
+
+     Running tests\crash_matrix.rs (target\debug\deps\crash_matrix-4722fba898bf2143.exe)
+
+running 11 tests
+test point_02_crash_after_fsync_applies_the_op_exactly_once ... ok
+test point_09_enospc_mid_append_touches_neither_wal_nor_memory ... ok
+test point_10_restart_cannot_roll_the_epoch_back ... ok
+test point_04_fresh_snapshot_without_manifest_update_is_still_the_old_pair ... ok
+test point_01_torn_append_is_rejected_and_the_tail_is_cut ... ok
+test point_05_manifest_rename_mid_keeps_one_complete_version ... ok
+test point_03_partial_snapshot_is_ignored_by_recovery ... ok
+test point_08_gc_tick_and_inserts_apply_in_seq_order_with_stable_slots ... ok
+test point_06_absent_manifest_is_safe_because_the_wal_was_not_pruned ... ok
+test point_07_segments_are_pruned_only_after_the_manifest_is_written ... ok
+test property_recover_disk_equals_replay_all_ops ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.62s
+
+     Running tests\determinism.rs (target\debug\deps\determinism-8ac84fa1da456099.exe)
+
+running 5 tests
+test stream_helpers_are_deterministic ... ok
+test republish_of_the_same_owner_replaces_in_place_through_the_wal ... ok
+test two_independent_runs_produce_identical_canonical_match_bodies ... ok
+test replicas_with_clocks_40_minutes_apart_write_the_same_index_file ... ok
+test compaction_does_not_renumber_slots_nor_change_entry_keys ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests\find_cluster_list_amplification.rs (target\debug\deps\find_cluster_list_amplification-0578b9874d52065c.exe)
+
+running 1 test
+test duplicate_cluster_lists_are_not_collapsed has been running for over 60 seconds
+test duplicate_cluster_lists_are_not_collapsed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 187.22s
+
+     Running tests\geometry_rotation.rs (target\debug\deps\geometry_rotation-e097e34adba7a4e4.exe)
+
+running 5 tests
+test artifact_announce_already_carries_geometry_as_data ... ok
+test cert_shard_cap_forces_wildcard_and_wildcard_disables_filtering ... ok
+test validity_not_layout_refusals_come_from_validators ... ok
+test layout_invariance_frame_length_does_not_depend_on_geometry_value ... ok
+test snapshot_cross_geometry_rejected_but_header_has_no_geometry_field ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\memory_budget.rs (target\debug\deps\memory_budget-81719d25ea5d5cf8.exe)
+
+running 1 test
+test one_million_entries_fit_the_budget ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.65s
+
+     Running tests\root_cost.rs (target\debug\deps\root_cost-39b022e3fc7f670d.exe)
+
+running 1 test
+test root_cost_measured_on_real_store ... ignored, E-0019: ╨╖╨░╨╝╨╡╤А ╨╜╨░ ╤А╨╡╨░╨╗╤М╨╜╨╛╨╝ ╨┤╨╕╤Б╨║╨╡, RAYON_NUM_THREADS=1
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\s19_assign_row_price.rs (target\debug\deps\s19_assign_row_price-e716cdc7015f1c27.exe)
+
+running 2 tests
+test assign_row_arithmetic_and_fixture_degeneracy ... ok
+test assign_row_price_in_release ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.22s
+
+     Running tests\s19_pow_row_price.rs (target\debug\deps\s19_pow_row_price-4b5c810f12f675ca.exe)
+
+running 1 test
+test pow_row_of_19_4_is_a_host_snapshot_not_a_code_gate ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.08s
+
+     Running tests\s19_recall_filter.rs (target\debug\deps\s19_recall_filter-f978405bcdfdf5e4.exe)
+
+running 1 test
+test recall_under_class_filter_on_a_sparse_corpus ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.08s
+
+     Running tests\s19_snapshot_1m_price.rs (target\debug\deps\s19_snapshot_1m_price-b1441c3e48cffa0f.exe)
+
+running 1 test
+test snapshot_of_one_million_records_pays_the_19_4_row ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.83s
+
+     Running tests\s19_wal_group_commit_price.rs (target\debug\deps\s19_wal_group_commit_price-9c1e2994a2f9f677.exe)
+
+running 2 tests
+test wal_row_arithmetic_and_group_commit_is_only_a_predicate ... ok
+test wal_row_price_in_release ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests\search_latency.rs (target\debug\deps\search_latency-f3e998cbad56da39.exe)
+
+running 1 test
+test search_is_under_300_microseconds_at_1104_entries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.09s
+
+     Running unittests src\lib.rs (target\debug\deps\vecdht_net-a24457a6c1dc5cb8.exe)
+
+running 36 tests
+test agent::tests::a_grant_expiry_uses_the_same_ceil_as_the_issuer ... ok
+test agent::tests::a_publish_request_derives_the_same_intent_id_as_the_wire_contract ... ok
+test agent::tests::merge_keeps_the_minimum_d2_per_owner_and_truncates_without_float ... ok
+test codec::tests::oversized_declarations_are_refused_before_allocation ... ok
+test codec::tests::request_roundtrip_keeps_the_frame_verbatim ... ok
+test codec::tests::prefix_disagreeing_with_the_header_is_rejected ... ok
+test codec::tests::trailing_bytes_after_a_batch_are_an_error ... ok
+test door::tests::revoked_expired_and_below_threshold_are_three_names ... ok
+test door::tests::named_collisions_are_the_only_shared_names ... ok
+test codec::tests::response_roundtrip_preserves_order_and_count ... ok
+test door::tests::ledger_is_bounded_by_names_not_by_refusals ... ok
+test door::tests::taxonomy_covers_every_handshake_error_variant ... ok
+test metrics::tests::fixed_names_are_unique_ascii_and_without_price ... ok
+test metrics::tests::only_nonzero_door_reasons_are_printed_and_order_is_stable ... ok
+test keys::tests::a_sha256_peer_id_has_no_recoverable_owner ... ok
+test keys::tests::the_same_seed_yields_the_same_libp2p_identity_and_the_key_roundtrips ... ok
+test provider_cache::tests::a_republishing_provider_never_expires ... ok
+test provider_cache::tests::one_death_clears_the_peer_from_every_shard ... ok
+test provider_cache::tests::the_two_numbers_are_the_ones_the_spec_names ... ok
+test service::own_cert_window::a_node_without_own_cert_never_expires ... ok
+test service::own_cert_window::the_boundary_is_exclusive ... ok
+test provider_cache::tests::expiry_takes_only_what_is_older_than_the_deadline ... ok
+test service::tests::provider_key_roundtrips_and_rejects_foreign_keys ... ok
+test service::tests::frame_shard_matches_the_publish_body ... ok
+test agent::tests::network_params_come_from_the_artifact_not_from_constants ... ok
+test agent::tests::find_validation_rejects_an_empty_cluster_set_and_zero_top_k ... ok
+test provider_cache::tests::the_limit_drops_the_oldest_and_never_the_newcomer ... ok
+test agent::tests::publish_validation_rejects_a_foreign_cluster_and_an_overlong_ttl ... ok
+test agent::tests::accept_policy_matches_the_target_side_of_the_node ... ok
+test handshake::tests::role_header_must_match_the_cert_and_agents_must_not_carry_one ... ok
+test handshake::tests::a_different_preprocessing_version_is_a_different_network ... ok
+test handshake::tests::an_agent_needs_no_cert_and_is_its_transport_key ... ok
+test provider_cache::tests::a_peer_proved_dead_is_not_taken_back_from_the_dht ... ok
+test handshake::tests::a_revoked_nonce_is_rejected_though_the_threshold_is_valid ... ok
+test handshake::tests::a_cert_bound_to_the_transport_passes_and_reports_its_owner ... ok
+test handshake::tests::a_cert_from_another_connection_is_rejected ... ok
+
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests\c104_metrics_closed.rs (target\debug\deps\c104_metrics_closed-a2119bc57a9b90cc.exe)
+
+running 3 tests
+test size_does_not_grow_with_the_number_of_refusals ... ok
+test door_labels_are_closed_and_total_is_the_sum ... ok
+test fresh_agent_service_reports_fixed_zeros ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests\door_reason_counters.rs (target\debug\deps\door_reason_counters-22ba8db1745426a3.exe)
+
+running 2 tests
+test taxonomy_is_finite_and_named ... ok
+test ledger_names_the_cause_of_every_refusal has been running for over 60 seconds
+test ledger_names_the_cause_of_every_refusal ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 84.52s
+
+     Running tests\door_reason_observable.rs (target\debug\deps\door_reason_observable-954a4070ab54a8f1.exe)
+
+running 3 tests
+test an_expired_own_credential_never_knocks ... ok
+test expiry_and_revocation_are_the_same_bytes ... ok
+test door_refusals_collapse_to_one_code_and_leave_no_names ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 41.99s
+
+     Running tests\egress_per_query.rs (target\debug\deps\egress_per_query-459632f4b75a5aa8.exe)
+
+running 1 test

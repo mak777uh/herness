@@ -1,0 +1,10 @@
+{
+  "at": "2026-12-17T02:45:00+03:00",
+  "gate": "scheduled release gate D-79/D-80/D-86/D-87",
+  "result": "SKIPPED",
+  "reason": "CI 6e7ebf9 gates in_progress; tree dirty=42; T-193 active (OPT-022 A/B WIP); UI d9d486e CI success; root fast ok; lead OK/warn e2e 2.3h; no release.",
+  "published": [],
+  "active_tasks": ["T-193 herness-dev"],
+  "ci": {"herness": "6e7ebf9 in_progress; 202af40 success", "ui": "d9d486e success"},
+  "notes": "No stable/daily publish; M1 NOT MET (T-192 idle 0/10≤4s); OPT-022 open; wait A/B T-193/G2."
+}

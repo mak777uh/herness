@@ -1,0 +1,13 @@
+{
+  "stamp": "20261216-220300",
+  "kind": "skipped",
+  "checked_at": "2026-12-16T22:03:00+03:00",
+  "lock": "free",
+  "ci": "c82929b gates success; f7ca387 gates success",
+  "root": "fast FAIL/none stamp; needs rebuild/deep",
+  "ui": "bbe3a56, dirty=4 (T-160 WIP), deployed exe stale",
+  "task": "T-160 ask-user claimed herness-dev; T-157/T-152 done",
+  "reason": "Root deep FAIL, T-160 WIP and UI dirty; no E2E run; skip per D-71/D-72",
+  "coverage_next": "M1",
+  "external": "Qwen EXT-001 artifacts saved and small benchmark rerun; large not rerun (see external-chats/EXT-001/VERIFY-20261216-2203.md)"
+}

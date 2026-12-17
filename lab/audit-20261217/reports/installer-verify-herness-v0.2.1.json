@@ -1,0 +1,96 @@
+{
+  "tool": "verify_release.ps1",
+  "repo": "mak777uh/herness",
+  "tag": "v0.2.1",
+  "started_at": "2026-12-15T17:15:08.1498558Z",
+  "temp": "C:\\Users\\Admin\\AppData\\Local\\Temp\\herness-verify-herness-v0.2.1-dc52ae1e",
+  "checks": [
+    {
+      "name": "ассеты скачаны",
+      "ok": true,
+      "detail": "файлов: 6"
+    },
+    {
+      "name": "SHA256SUMS.txt есть",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "SHA256SUMS читается",
+      "ok": true,
+      "detail": "строк: 5"
+    },
+    {
+      "name": "SHA256 всех перечисленных файлов совпадает",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "zip-ассет найден",
+      "ok": true,
+      "detail": "herness-v0.2.1-windows-x64.zip"
+    },
+    {
+      "name": "в zip нет запрещённых файлов",
+      "ok": true,
+      "detail": "записей: 5438; плохих: 0"
+    },
+    {
+      "name": "состав full bundle",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "есть BUILD_INFO.txt",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "install.ps1 (чистая установка) rc=0",
+      "ok": true,
+      "detail": "rc=0; log=C:\\Users\\Admin\\AppData\\Local\\Temp\\herness-verify-herness-v0.2.1-dc52ae1e\\install1.log"
+    },
+    {
+      "name": "runtime/CLI/UI после установки на месте",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "существующий intake сохранён после установки",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "в установленном runtime нет ключей/секретов",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "herness-cli --check --deep (после установки) rc=0",
+      "ok": true,
+      "detail": "rc=0; log=C:\\Users\\Admin\\AppData\\Local\\Temp\\herness-verify-herness-v0.2.1-dc52ae1e\\deep1.log"
+    },
+    {
+      "name": "повторная установка (update) rc=0",
+      "ok": true,
+      "detail": "rc=0"
+    },
+    {
+      "name": "intake сохранён после повторной установки",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "UI-бинарник присутствует (запуск GUI не выполняется в этом гейте)",
+      "ok": true,
+      "detail": "размер: 10976768"
+    },
+    {
+      "name": "ключей/секретов нет среди скачанных ассетов",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "result": "PASS",
+  "finished_at": "2026-12-15T17:19:42.9525997Z"
+}

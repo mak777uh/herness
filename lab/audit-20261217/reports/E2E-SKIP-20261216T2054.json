@@ -1,0 +1,10 @@
+{
+  "stamp": "20261216-205400",
+  "kind": "skipped",
+  "ci": "fe442e7 gates in_progress",
+  "lock": "free",
+  "checked_at": "2026-12-16T20:54:00+03:00",
+  "reason": "CI fe442e7 in_progress; T-140 (room-ui) and T-157 (herness-dev) active with dirty WIP; root --check --deep FAIL (docs 3/243 missing from image); periodic E2E skipped to avoid duplicating active work / mixing WIP. Latest periodic coverage remains 20261216-181118; smoke h-count-not-claimed PASS 16.51s (20:36) is in E-036.",
+  "root": "deep FAIL: docs 3/243 not in image; fast no stamp",
+  "coverage_next": "M1"
+}

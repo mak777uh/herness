@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-16T21:26:00+03:00",
+  "gate": "scheduled autonomous/release D-79/D-80/D-86/D-87",
+  "result": "SKIPPED",
+  "reason": "CI red: 76f3969 gates failure (C-0084 R16 prereg not bound to experiment; depths 1; lab 2; test_admit 5/6 + clippy rc=101; kernel_profile 2/6); d0cee41 failure. T-157 done was re-opened as claimed pending fix. T-152 (room-ui) active with dirty UI source (9 files) and host/board WIP; UI deploy STALE. Root --check --deep FAIL (docs missing, needs rebuild after WIP); lock free; check_lab 0, check_plan 0. No fresh G1/rough; periodic E2E stale. No publish.",
+  "published": [],
+  "releases": {"herness": {"stable": "v0.2.1", "daily": "daily (unchanged)"}, "herness_ui": {"stable": "v0.2.6", "head": "97c0c90", "ci": "success"}},
+  "next": "T-157 CI fix (R16 experiment binding, registry/lab/depths, clippy, kernel_profile/docs); T-152 commit; then CI green; rebuild acc.img/root + deep; UI deploy/tests; G1/rough/active; only then release decision. No publish while red/dirty/WIP."
+}

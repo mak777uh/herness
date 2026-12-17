@@ -1,0 +1,10 @@
+{
+  "stamp": "20261217-0300",
+  "kind": "skipped",
+  "checked_at": "2026-12-17T03:04:09+03:00",
+  "lock": "free",
+  "ci": "9486be9 gates in_progress; 6e7ebf9 success",
+  "root": "fast ok; lead_cycle OK/warn e2e 2.6h",
+  "reason": "E2E hourly skipped: CI 9486be9 still in progress; do not run while CI WIP; no active tasks; next M1",
+  "active_tasks": []
+}

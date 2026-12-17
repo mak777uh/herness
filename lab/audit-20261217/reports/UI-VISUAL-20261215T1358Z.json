@@ -1,0 +1,119 @@
+{
+ "id": "UI-VISUAL-20261215T1358Z",
+ "kind": "ui-visual-review",
+ "at": "2026-12-15T16:58:00+03:00",
+ "states": [
+  "feed",
+  "archive",
+  "pending",
+  "live",
+  "error",
+  "board",
+  "board-reduced",
+  "history",
+  "history-archive",
+  "settings",
+  "usage",
+  "schedule",
+  "menu",
+  "ready",
+  "narrow-960",
+  "wide-1536",
+  "narrow-settings",
+  "edge-msg",
+  "edge-rows",
+  "composer before/after 1280/1536/960/long"
+ ],
+ "findings": [
+  {
+   "id": "VF-1",
+   "status": "FIXED",
+   "sev": "P1",
+   "what": "На 960×600 шапка наезжала на кнопки; статистика сессии — на «+ новая ячейка»",
+   "fix": "адаптив: <1080 скрыт model/effort, <1150 скрыта статистика",
+   "evidence": "logs/composer/after-960x600-logical.png, logs/audit2/narrow-960-logical.png",
+   "test": "composer layout tests + screenshots"
+  },
+  {
+   "id": "VF-2",
+   "status": "FIXED",
+   "sev": "P1",
+   "what": "Композер растянут на всю ширину, длинная подсказка (D-75/OPT-002)",
+   "fix": "max 760 px, центр по ленте, поля 24/12, placeholder «Напиши сообщение…», auto-grow/скролл, 32px кнопки",
+   "evidence": "logs/composer/before-* vs after-*",
+   "test": "composer::tests (width/center/margins/rows/enter) — 69/69"
+  },
+  {
+   "id": "VF-3",
+   "status": "FIXED",
+   "sev": "P2",
+   "what": "Дублирование pending-статуса в ленте и внизу (BUG-008)",
+   "fix": "убран «думаю… (ячейка)» из композера; статус только в ленте + строка причины блокировки",
+   "evidence": "logs/audit2/pending-logical.png",
+   "test": "stream pending test + screenshot"
+  },
+  {
+   "id": "VF-4",
+   "status": "FIXED",
+   "sev": "P2",
+   "what": "С открытой правой панелью (330 px) композер центрировался по окну и заходил под панель",
+   "fix": "composer::layout_with_right учитывает правую панель; центр по видимой ленте",
+   "evidence": "logs/audit2/narrow-settings-logical.png, settings-logical.png",
+   "test": "right_panel_keeps_composer_centered_in_visible_feed"
+  },
+  {
+   "id": "VF-5",
+   "status": "OPEN/N-A",
+   "sev": "P3",
+   "what": "На 8-строчном вводе видно ~4 строки, не 6 (внутренний скролл есть; desired_rows=6 не увеличивает высоту в egui)",
+   "fix": "не блокирует: 1–4 строки по D-75; при желании — поднять лимит видимой высоты после замера",
+   "evidence": "logs/composer/after-long-1280x720-logical.png"
+  },
+  {
+   "id": "VF-6",
+   "status": "N-A",
+   "sev": "P3",
+   "what": "Blocked-статус на доске не показан (в BoardTask нет статуса blocked — blocked_by); клики/интерактив не автоматизированы",
+   "evidence": "board fixture; TEST-MATRIX M9"
+  },
+  {
+   "id": "VF-7",
+   "status": "PASS",
+   "sev": "-",
+   "what": "Палитра v2 и контраст: 0 hex/старых синих; WCAG ≥6.75:1; все экраны нейтральный графит",
+   "evidence": "contrast script; logs/audit2/*"
+  }
+ ],
+ "screenshots": [
+  "logs/audit2/feed-logical.png",
+  "logs/audit2/archive-logical.png",
+  "logs/audit2/pending-logical.png",
+  "logs/audit2/live-logical.png",
+  "logs/audit2/error-logical.png",
+  "logs/audit2/board-logical.png",
+  "logs/audit2/board-reduced-logical.png",
+  "logs/audit2/history-logical.png",
+  "logs/audit2/history-archive-logical.png",
+  "logs/audit2/settings-logical.png",
+  "logs/audit2/usage-logical.png",
+  "logs/audit2/schedule-logical.png",
+  "logs/audit2/menu-logical.png",
+  "logs/audit2/ready-logical.png",
+  "logs/audit2/narrow-960-logical.png",
+  "logs/audit2/wide-1536-logical.png",
+  "logs/audit2/narrow-settings-logical.png",
+  "logs/audit2/edge-msg-logical.png",
+  "logs/audit2/edge-rows-logical.png",
+  "logs/composer/before-1280x720-logical.png",
+  "logs/composer/before-1536x864-logical.png",
+  "logs/composer/before-960x600-logical.png",
+  "logs/composer/after-1280x720-logical.png",
+  "logs/composer/after-1536x864-logical.png",
+  "logs/composer/after-960x600-logical.png",
+  "logs/composer/after-long-1280x720-logical.png",
+  "logs/composer/after-narrow-long-960x600-logical.png",
+  "logs/audit2/sheet1.png",
+  "logs/audit2/sheet2.png",
+  "logs/audit2/sheet3.png"
+ ]
+}

@@ -1,0 +1,12 @@
+{
+  "at": "2026-12-16T20:53:00+03:00",
+  "gate": "scheduled autonomous/release D-79/D-80/D-86/D-87",
+  "result": "SKIPPED",
+  "reason": "runtime HEAD fe442e7: CI gates in_progress; active T-140 (room-ui) dirty WIP: bin/herness_gas_bridge.py, compat/gas/bridge/, docs/GAS-BRIDGE-P1.md, gas_bridge/, tests/test_contracts.py modified; T-157 (herness-dev) claimed/active. Root fast no stamp; root --check --deep FAIL: docs 3/243 missing from image (needs rebuild after T-138 docs and after WIP cleared). No fresh G1/rough after T-135; only E2E smoke (h-count-not-claimed PASS 16.51s, 20:36) and periodic coverage stale (last 20261216-181118). Stable tags unchanged; no publish.",
+  "published": [],
+  "releases": {
+    "herness": {"stable": "v0.2.1", "daily": "daily (unchanged)"},
+    "herness_ui": {"stable": "v0.2.6", "head": "97c0c90", "ci": "success"}
+  },
+  "next": "wait T-140/T-157 commit; rebuild acc.img/root + deep; run G1 3/3 + rough and active; then daily/stable decision. No publish while CI in_progress or dirty/WIP; no force push."
+}

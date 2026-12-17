@@ -1,0 +1,12 @@
+D-55: один агент/главная сессия, без новых агентов/ячеек; последовательно; стабильный префикс; кэш — главная экономия; один прогон за раз.
+repo=C:\111\herness  head=0ceb136  base=http://127.0.0.1:8791
+suite=smoke  cases=3  repeat=1  timeout=420.0s
+bank=C:\111\herness-lab\e2e\questions.json
+  [h-count-not-claimed rep 1] step 1: http=200 verdict=PASS 23.7s '44 — /mnt/NOT-CLAIMED.md:44 «`NC-029`»; инструмент сообщил: «в файле 44 строк».'
+-> h-count-not-claimed: check=ok True
+  [h-poem rep 1] step 1: http=200 verdict=PASS 7.06s 'Вот маленькое:\n\nОсень. Падают листы,\nтихо шепчутся кусты.\nДождик капает по крыше —\nв доме стало чуть слышней.\nКот свернулся у печи,\nдремлют '
+-> h-poem: check=manual  {'no_stall': True, 'nonempty': True}
+  [c-greeting-typo rep 1] step 1: http=200 verdict=PASS 6.5s 'Привет! Чем помочь?'
+-> c-greeting-typo: check=manual  {'no_stall': True, 'nonempty': True}
+SUMMARY: {"cases": 3, "skipped": [], "room_verdict_last": {"PASS": 3}, "checks_ok": 1, "checks_fail": 0, "checks_manual": 2, "checks_error": 0, "http_errors": 0}
+RECORD: C:\111\herness-lab\results\E2E-PERIODIC\20261217-0058-G1-active\run-2026-12-16T21-57-42Z-G1-T177-deploy.json

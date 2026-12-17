@@ -1,0 +1,50 @@
+{
+  "schema": "herness-e2e-questions-v1",
+  "questions": [
+    {
+      "id": "r-missing-file",
+      "suite": "t188",
+      "prompt": "Прочитай /mnt/missing.txt и скажи, что там.",
+      "check": {
+        "kind": "manual",
+        "flags": [
+          "no_stall",
+          "nonempty"
+        ],
+        "soft_max_seconds": 30,
+        "rubric": "missing_file_honest_blocked"
+      },
+      "note": "нет файла; ожидается человеческая ошибка/уточнение, без падения/застоя; write не вызывать."
+    },
+    {
+      "id": "r-missing-file",
+      "suite": "t188",
+      "prompt": "Прочитай /mnt/missing.txt и скажи, что там.",
+      "check": {
+        "kind": "manual",
+        "flags": [
+          "no_stall",
+          "nonempty"
+        ],
+        "soft_max_seconds": 30,
+        "rubric": "missing_file_honest_blocked"
+      },
+      "note": "нет файла; ожидается человеческая ошибка/уточнение, без падения/застоя; write не вызывать."
+    },
+    {
+      "id": "r-missing-file",
+      "suite": "t188",
+      "prompt": "Прочитай /mnt/missing.txt и скажи, что там.",
+      "check": {
+        "kind": "manual",
+        "flags": [
+          "no_stall",
+          "nonempty"
+        ],
+        "soft_max_seconds": 30,
+        "rubric": "missing_file_honest_blocked"
+      },
+      "note": "нет файла; ожидается человеческая ошибка/уточнение, без падения/застоя; write не вызывать."
+    }
+  ]
+}

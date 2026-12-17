@@ -1,0 +1,10 @@
+{
+  "stamp": "20261215-191013",
+  "kind": "skipped",
+  "ci": "91727d6 gates in_progress",
+  "lock": "free",
+  "checked_at": "2026-12-15T19:11:00+03:00",
+  "reason": "CI 91727d6 in_progress; активный root --fast без штампа (README входит в образ, идёт пересборка после docs-коммита); herness-dev в процессе rebuild/CI; temp-прогон не запускался, чтобы не повторить гонку build_room/WSL (BUG-015)",
+  "root": "fast: no valid stamp (needs --deep)",
+  "coverage_next": "M1"
+}

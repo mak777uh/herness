@@ -1,0 +1,10 @@
+{
+  "at": "2026-12-16T22:46:00+03:00",
+  "gate": "scheduled release gate D-79/D-80/D-86/D-87",
+  "result": "SKIPPED",
+  "reason": "CI f20e5d9 gates in_progress; root fast FAIL/no stamp; UI deploy STALE (UI 928b011 success); pointer gate has 3 issues from old research docs; no publish; lock free.",
+  "published": [],
+  "ci": {"herness": "f20e5d9 in_progress", "ui": "928b011 success"},
+  "releases": {"herness": "stable v0.2.1; daily unchanged", "herness_ui": "stable v0.2.6"},
+  "next": "after CI green/root deep/stable slice -> rebuild/deploy -> G1/rough -> release decision"
+}
