@@ -1,0 +1,5 @@
+2026-12-17 20:38:09 gui: старт root=C:\111\herness-lab\temp-ui-t299\runs\explore-feed-narrow-960x720\root
+2026-12-17 20:38:09 gui: старт root=C:\111\herness-lab\temp-ui-t299\runs\explore-feed-narrow-960x720\root cells=2 selected=0 bridge_ok=true
+2026-12-17 20:38:09 gui: readiness fast 11 ms cached=true (ok=true)
+2026-12-17 20:38:09 gui: мост ok (работает) за 7 ms
+2026-12-17 20:38:12 gui: снимок окна lab\tasks\T-299-evidence\explore\raw\feed-narrow-960x720-raw.png

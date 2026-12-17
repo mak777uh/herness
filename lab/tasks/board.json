@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T17:08:50Z",
+  "updated_at": "2026-12-17T18:07:04Z",
   "tasks": [
     {
       "id": "T-101",
@@ -14240,6 +14240,71 @@
       "blocked_by": [
         "T-296"
       ]
+    },
+    {
+      "id": "T-299",
+      "title": "Daily UI visual audit after latest UI changes: capture fresh temp-home screenshot set (no /ask/active)",
+      "kind": "review",
+      "goal": "Scheduled visual audit 17:00Z: last UI-VISUAL is 15.12 but UI changed through 17.12 (focus trap etc), screenshots stale. Room-ui capture fresh set on temp-home (not active GUI/root), 1280x720, 1536x864, narrow: chat/composer single & many lines/focus, pending, live/stream if available, error/retry, Details, archive collapsed/expanded, board, settings, usage, plus-menu/attachments, sessions. No /ask; no active GUI/root; no keys; no new agents/cells; write/shell unchanged. Produce reports/UI-VISUAL-<UTC>.json + screenshot index and summary; lead will inspect actual images with read_image; obvious defects -> room-ui tests/fix/new screens next; subjective/owner-gated -> report A/B. Update UI-REVIEW/STATE/ISSUES as appropriate.",
+      "acceptance": "Fresh screenshot set and UI-VISUAL report on temp-home; no /ask/active changes; images available for lead inspection; defects triaged honestly.",
+      "status": "done",
+      "owner": "room-ui",
+      "impact": 3,
+      "cost": "M",
+      "tie": 20,
+      "created_at": "2026-12-17T17:21:53Z",
+      "claimed_at": "2026-12-17T17:21:54Z",
+      "finished_at": "2026-12-17T18:07:04Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "lab/reports/UI-VISUAL-20261217T1739Z.json",
+          "sha256": "ff5a3393f812c66ade7d4342499c56c4eeca1209a1cace93e1c4bfbdeb7b2979"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/reports/UI-VISUAL-20261217T1739Z-summary.md",
+          "sha256": "5d89bae8fd5ec600693b44032177407449fcd76d50f3d4e7613bda72406fa733"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/reports/UI-VISUAL-20261217T1739Z/index.json",
+          "sha256": "1977f5fb94add0a9eb0126b151c538280c466205de12c4a55f90f7f01fe6dca1"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/reports/UI-VISUAL-20261217T1739Z/README.md",
+          "sha256": "5d89bae8fd5ec600693b44032177407449fcd76d50f3d4e7613bda72406fa733"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-299-evidence/capture-manifest.json",
+          "sha256": "4b8bc68e7580f5e155a58e9a14583dcb23aa9fa5427272853e6569a9df25de79"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-299-evidence/REPORT.md",
+          "sha256": "5d89bae8fd5ec600693b44032177407449fcd76d50f3d4e7613bda72406fa733"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-299-evidence/click-details-test5.png",
+          "sha256": "33c6aa0704e7d914ae5b3de07d33f608c8149799016b3b491c4f6d934931537c"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-299-evidence/click-details-test5-client.log",
+          "sha256": "56e4b04005ed35d56d0ac17d299071a8abcc33bb0f954f248997f94f779990e1"
+        }
+      ],
+      "limitations": "T-299 PASS for a fresh temp-home visual set + report/summary (lead visual review pending); NOT a clean visual sign-off. 26 screenshots at logical 1280x720 / 1536x864 / narrow 960x720 (raw DPI copies retained only during capture; final reports screens are downscaled logical copies) from current UI release exe sha256 6f83145bbf7483f6559d688a8e8454f1f39bf9867aec567fafd92e24fd6449e3 (HEAD a40930bc UI build) on synthetic temp-home + minimal temp root with matching readiness cache; 7 synthetic history rows, 4 board tasks, 5 metrics, sessions; no real keys (dummy placeholder HERNESS_ENV_DIR), no /ask, no LLM calls; bridge health read-only localhost only; active root/history hash e5c10f37 unchanged; active GUI PID 31092 restored to non-iconic normal window after one temp real-pointer probe, no restart/process changes; temp fixture removed. Covered: feed/chat 3 sizes, composer single/long 3 sizes, pending + live (existing demo hooks), error banner+retry, historical FAIL/retry, archive collapsed/expanded button, board 3 sizes, settings 3 sizes, usage 3 sizes, plus-menu 2, sessions 2, shortcuts/focus-trap. Findings: VF-299-1 P2 OPEN confirmed plus-menu at 1280x720 clipped at bottom (lower items cut; fix anchor/clamp; separate follow-up, not fixed here); VF-299-2 P2 UNCONFIRMED/POSSIBLE DEFECT row Details did not expand in temp screenshot-mode background click tests (last evidence click-details-test5.png + client.log; may be inactive-window/click harness, not proven product bug; no more click cycles per lead); VF-299-3 P3 sessions sidebar only default Главная rendered though state-after lists s2/s3 non-archived; VF-299-4 P3 board completed group/in-work card clipped in 720px sidebar without scroll; VF-299-5 P3 archive expanded button changes to Скрыть архив but archived rows above viewport; VF-299-6 P3 composer attachment chips unverified (plus-menu attachment entries + feed file labels only); VF-299-7 P3 long composer ~3 lines/internal scroll and focus/caret not conclusively captured (known old VF-5 class; subjective). No code fix performed; lead to triage findings/owner-gated A-B. pointers --check 0 problems; scripts py_compile rc0; report/index/screens: lab/reports/UI-VISUAL-20261217T1739Z/ (26 PNG in screens), UI-VISUAL-20261217T1739Z.json, summary; evidence lab/tasks/T-299-evidence/.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
     }
   ]
 }

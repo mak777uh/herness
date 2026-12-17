@@ -1,0 +1,9 @@
+{
+  "base": "C:\\111\\herness-lab\\temp-ui-t299",
+  "template": "C:\\111\\herness-lab\\temp-ui-t299\\template",
+  "fingerprint": "789caa8a5576438c",
+  "history_rows": 7,
+  "tasks": 4,
+  "metrics": 5,
+  "manifest_files": 21
+}

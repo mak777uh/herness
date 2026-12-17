@@ -1,0 +1,6 @@
+2026-12-17 20:38:33 gui: старт root=C:\111\herness-lab\temp-ui-t299\runs\explore-live-1280x720\root
+2026-12-17 20:38:34 gui: старт root=C:\111\herness-lab\temp-ui-t299\runs\explore-live-1280x720\root cells=2 selected=0 bridge_ok=true
+2026-12-17 20:38:34 gui: readiness fast 8 ms cached=true (ok=true)
+2026-12-17 20:38:34 gui: live-карточка показана через 55 ms после enqueue (phase=Tool)
+2026-12-17 20:38:34 gui: мост ok (работает) за 2 ms
+2026-12-17 20:38:37 gui: снимок окна lab\tasks\T-299-evidence\explore\raw\live-1280x720-raw.png

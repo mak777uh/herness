@@ -1,0 +1,82 @@
+{
+  "version": 2,
+  "settings": {
+    "root": "C:\\111\\herness-lab\\temp-ui-t299\\template\\root",
+    "model": "deepseek-v4.1-flash-1214",
+    "reasoning_effort": "high",
+    "bridge_port": 8790,
+    "upstream": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1/chat/completions",
+    "max_goal_rounds": 5,
+    "usage": "compact",
+    "reduce_motion": true,
+    "text_scale": 100,
+    "agent_can_set_rounds": true
+  },
+  "cells": [
+    {
+      "id": "main",
+      "name": "Главная",
+      "role": "main",
+      "parent": null,
+      "created_at": "2026-12-17T19:00:00"
+    },
+    {
+      "id": "project-2",
+      "name": "Проект 2",
+      "role": "main",
+      "parent": null,
+      "created_at": "2026-12-17T19:05:00"
+    }
+  ],
+  "active_cell": "main",
+  "sessions": [
+    {
+      "id": "main-default",
+      "cell_id": "main",
+      "title": "Главная",
+      "created_at": "2026-12-17T19:00:00",
+      "updated_at": "2026-12-17T19:30:00",
+      "file": "@root-history",
+      "goal": null,
+      "archived": false
+    },
+    {
+      "id": "s2",
+      "cell_id": "main",
+      "title": "Сверка STATUS и README",
+      "created_at": "2026-12-17T17:15:00",
+      "updated_at": "2026-12-17T17:20:00",
+      "file": "sessions/main/s2.jsonl",
+      "goal": null,
+      "archived": false
+    },
+    {
+      "id": "s3",
+      "cell_id": "main",
+      "title": "Проверка ссылок",
+      "created_at": "2026-12-17T16:45:00",
+      "updated_at": "2026-12-17T16:50:00",
+      "file": "sessions/main/s3.jsonl",
+      "goal": null,
+      "archived": false
+    },
+    {
+      "id": "project-2-default",
+      "cell_id": "project-2",
+      "title": "Главная",
+      "created_at": "2026-12-17T19:05:00",
+      "updated_at": "2026-12-17T19:06:00",
+      "file": "chats/project-2.jsonl",
+      "goal": null,
+      "archived": false
+    }
+  ],
+  "active_sessions": {
+    "main": "main-default",
+    "project-2": "project-2-default"
+  },
+  "schedules": [],
+  "continuous": {
+    "enabled": false
+  }
+}

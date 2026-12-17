@@ -1,0 +1,97 @@
+{
+  "created_at_utc": "2026-12-17T17:35:10.587809+00:00",
+  "stamp": "20261217T173510Z",
+  "base": "C:\\111\\herness-lab\\temp-ui-t299",
+  "template": "C:\\111\\herness-lab\\temp-ui-t299\\template",
+  "home": "C:\\111\\herness-lab\\temp-ui-t299\\template\\home",
+  "root": "C:\\111\\herness-lab\\temp-ui-t299\\template\\root",
+  "env": "C:\\111\\herness-lab\\temp-ui-t299\\template\\env",
+  "fingerprint": "feed3a66f426448c",
+  "files": {
+    "env/bridge-token.txt": {
+      "sha256": "ac3358aa478c8c4f5425b50f4ba908006f332cbd057146bdd959ee557d234dd6",
+      "bytes": 35
+    },
+    "env/secrets/bailian_key.txt": {
+      "sha256": "23d738f9cceac2d91d9d3dde8cda765b17ecac8e61c57f50b736d37935a77024",
+      "bytes": 33
+    },
+    "home/data/chats/project-2.jsonl": {
+      "sha256": "0456994a501135290b4445b5593ffae1995d4119b67baba14a4bacc275dc7d0e",
+      "bytes": 284
+    },
+    "home/data/metrics.jsonl": {
+      "sha256": "c8977046de3d294ea044c2abb02f0b0cabe08f2cd64d2877a19241b32047b4e8",
+      "bytes": 2413
+    },
+    "home/data/room-check.json": {
+      "sha256": "50d4da85e5a000ab15e3f99cc3745d5044fb450db28f46b1906a80f0302343db",
+      "bytes": 189
+    },
+    "home/data/sessions/main/s2.jsonl": {
+      "sha256": "bde63ca3bd4ab470bd203f031203129ffbcc4e9c53842ad34b72ebef90fee41e",
+      "bytes": 365
+    },
+    "home/data/sessions/main/s3.jsonl": {
+      "sha256": "56b29e6bad52875dc43c861184c3c8f0da1231e484afd64c641ab6a86de0115d",
+      "bytes": 321
+    },
+    "home/data/state.json": {
+      "sha256": "fdb8989b280afe275751dc3652ab7ad851c35a0677df5928a2faea1121013042",
+      "bytes": 2126
+    },
+    "home/data/tasks.json": {
+      "sha256": "52ffc2f4f81734edacfdcda9b79d63dc323e97eaed4c4da17fa47efee21d78aa",
+      "bytes": 2821
+    },
+    "root/bin/placeholder.txt": {
+      "sha256": "a1c0c04789eafdee678d7449f00d81a20352765be619e706a57e047440af06fa",
+      "bytes": 29
+    },
+    "root/CLAIMS.md": {
+      "sha256": "0ea47488c48b6db231d611f24fc02c0d4f5f5aed076c9ecc295b936491e330ff",
+      "bytes": 47
+    },
+    "root/core-rs/acc.img": {
+      "sha256": "153e65ff92438880cb4f9c7c01921ce2825d7fc270543ee9fd06e29acd51c672",
+      "bytes": 40
+    },
+    "root/core-rs/boot/initramfs.cpio.gz": {
+      "sha256": "c2ede939d6ccec3edfe96d6bfecc0140dc17bad8891b057ba1c15b04a03961fb",
+      "bytes": 37
+    },
+    "root/core-rs/boot/vmlinuz-own-hardened2": {
+      "sha256": "b598f171c96c534a8e19b70b6bef37fc9db96adce8ed92349421e7dc16ac9a79",
+      "bytes": 34
+    },
+    "root/core-rs/hs-core": {
+      "sha256": "3c0936061dc0e8318822798ab11f11f726b09326be008da484ccc04099f85639",
+      "bytes": 35
+    },
+    "root/docs/RECOVERY.md": {
+      "sha256": "c8598dab58ba72fd1764e74c7698c8ba9da95e7cbdd30088efb807c14cb2bcc4",
+      "bytes": 34
+    },
+    "root/docs/STATUS.md": {
+      "sha256": "078502c79a368684bba27cd6ecdeac8d96789bff1d43df51a8609a75947240e3",
+      "bytes": 32
+    },
+    "root/intake/history.jsonl": {
+      "sha256": "67deaafb77ff45ea0b6645f09746d84d18d965a7cf924c60291366dbb5104c30",
+      "bytes": 4493
+    },
+    "root/lab/room.json": {
+      "sha256": "5bd3e08ccd94ecdf0ece4e9b380916841875e1ae8b5340aafeac78ba0b272e6c",
+      "bytes": 73
+    },
+    "root/NOT-CLAIMED.md": {
+      "sha256": "0ea47488c48b6db231d611f24fc02c0d4f5f5aed076c9ecc295b936491e330ff",
+      "bytes": 47
+    },
+    "root/README.md": {
+      "sha256": "08b8a44a78888d2ccff6cf3510f2f0599b043813825ae05525ccf2cadb253ddb",
+      "bytes": 63
+    }
+  },
+  "note": "Synthetic fixture only; no active data/keys; bridge health is read-only localhost; HERNESS_ENV_DIR points here with dummy placeholders."
+}

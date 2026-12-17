@@ -1,0 +1,577 @@
+{
+  "captured_at_utc": "2026-12-17T17:39:53.559882+00:00",
+  "exe": "C:\\111\\herness\\herness-ui\\target\\release\\herness-ui.exe",
+  "exe_sha256": "6f83145bbf7483f6559d688a8e8454f1f39bf9867aec567fafd92e24fd6449e3",
+  "scenarios": [
+    {
+      "name": "feed-1280x720",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "raw_file": "raw/feed-1280x720-raw.png",
+      "file": "feed-1280x720.png",
+      "bytes": 256382,
+      "sha256": "23bc94b5cedae680a46899d8fe985e36d1c0b597dbb95b58ca93f548c8e8eebe",
+      "raw_sha256": "fd33bbdb7bb04f98a5e9c26c0d4812b03d4c8bfb7d08f37a07686b36d7432a34",
+      "raw_bytes": 398064,
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3"
+      },
+      "exit": 0,
+      "elapsed_s": 3.76,
+      "note": ""
+    },
+    {
+      "name": "feed-1536x864",
+      "width": 1536,
+      "height": 864,
+      "raw_size": [
+        1920,
+        1080
+      ],
+      "raw_file": "raw/feed-1536x864-raw.png",
+      "file": "feed-1536x864.png",
+      "bytes": 315000,
+      "sha256": "c4131be990ccd81745c980663533ca7e144150e05d8b782a59299d734a3490ba",
+      "raw_sha256": "78ebb4e8fe9df028eb463cd95b3f1bb0e53867799e69ff7417b29fe7cfa1004b",
+      "raw_bytes": 496356,
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3"
+      },
+      "exit": 0,
+      "elapsed_s": 3.76,
+      "note": ""
+    },
+    {
+      "name": "feed-narrow-960x720",
+      "width": 960,
+      "height": 720,
+      "raw_size": [
+        1200,
+        900
+      ],
+      "raw_file": "raw/feed-narrow-960x720-raw.png",
+      "file": "feed-narrow-960x720.png",
+      "bytes": 229392,
+      "sha256": "ea326fc163c5a6d87a9a468a350fbe9b5aef00a501e46412cd3e9634ee26c651",
+      "raw_sha256": "57a17ce7045e0ff5b9a368774c005bfcbacc66e2f5aea59b11323526201e7a9d",
+      "raw_bytes": 350407,
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3"
+      },
+      "exit": 0,
+      "elapsed_s": 3.84,
+      "note": ""
+    },
+    {
+      "name": "composer-single-1280x720",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "raw_file": "raw/composer-single-1280x720-raw.png",
+      "file": "composer-single-1280x720.png",
+      "bytes": 261717,
+      "sha256": "ca63711e4eac9533537f7aa3212f24fff15129c987982a5e760387c2b692ef77",
+      "raw_sha256": "92b7db6e373e9de71847b0d2b7c6a1e926b0725095fa6237009739c88347a1d5",
+      "raw_bytes": 404284,
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_DEMO_INPUT": "Короткий вопрос одним сообщением"
+      },
+      "exit": 0,
+      "elapsed_s": 3.78,
+      "note": ""
+    },
+    {
+      "name": "composer-long-1280x720",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "raw_file": "raw/composer-long-1280x720-raw.png",
+      "file": "composer-long-1280x720.png",
+      "bytes": 309412,
+      "sha256": "045250869f6165094988d753012f578cbfe52e242e987d861ef795ab86ad6a4c",
+      "raw_sha256": "5daa7fbd41759945108d184f8d526bdda80a4d4f093028223fb0f1d464cc359e",
+      "raw_bytes": 479543,
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_DEMO_INPUT": "long"
+      },
+      "exit": 0,
+      "elapsed_s": 3.7,
+      "note": ""
+    },
+    {
+      "name": "composer-long-1536x864",
+      "width": 1536,
+      "height": 864,
+      "raw_size": [
+        1920,
+        1080
+      ],
+      "raw_file": "raw/composer-long-1536x864-raw.png",
+      "file": "composer-long-1536x864.png",
+      "bytes": 363134,
+      "sha256": "520b9cc46cb94a295dcc20101c52b7ce1380ed58440558eb7c55dbcb5f01e687",
+      "raw_sha256": "fcabff2961938bc88e77db36d56cd192578643d203f652f2550c27273446fdcf",
+      "raw_bytes": 569092,
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_DEMO_INPUT": "long"
+      },
+      "exit": 0,
+      "elapsed_s": 3.71,
+      "note": ""
+    },
+    {
+      "name": "composer-long-narrow-960x720",
+      "width": 960,
+      "height": 720,
+      "raw_size": [
+        1200,
+        900
+      ],
+      "raw_file": "raw/composer-long-narrow-960x720-raw.png",
+      "file": "composer-long-narrow-960x720.png",
+      "bytes": 256533,
+      "sha256": "cfa634931fde7e51faabddd28a050ecc03f37a27a22ecc411ece10e737ed9648",
+      "raw_sha256": "09c1b7ca16f8a2995d95cf662f1b2d7aae6912143b7fdc1676e8f185a7379ce0",
+      "raw_bytes": 394496,
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_DEMO_INPUT": "long"
+      },
+      "exit": 0,
+      "elapsed_s": 3.65,
+      "note": ""
+    },
+    {
+      "name": "pending-1280x720",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "raw_file": "raw/pending-1280x720-raw.png",
+      "file": "pending-1280x720.png",
+      "bytes": 247747,
+      "sha256": "ea1335ebf19e41942010e5334a9acf1d7bbda0dffc7126d5d7888ae82f4f3e65",
+      "raw_sha256": "6831c8695b9b9dcac1f4a5926dc35d5f78dadc7f1d53ae8ae44e9cf021516421",
+      "raw_bytes": 394793,
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_DEMO_PENDING": "1"
+      },
+      "exit": 0,
+      "elapsed_s": 3.64,
+      "note": ""
+    },
+    {
+      "name": "live-1280x720",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "raw_file": "raw/live-1280x720-raw.png",
+      "file": "live-1280x720.png",
+      "bytes": 245196,
+      "sha256": "9e0cf1b734a2cb7aef6ec4c2ad531e68a27077c2df8d45b695093dc6d6dc3bcc",
+      "raw_sha256": "97d140d4b0125850f1a86810c686d2bfddcf2e90c59150dcac3e22a7414a9745",
+      "raw_bytes": 397361,
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_DEMO_LIVE": "1"
+      },
+      "exit": 0,
+      "elapsed_s": 3.74,
+      "note": ""
+    },
+    {
+      "name": "error-demo-1280x720",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "raw_file": "raw/error-demo-1280x720-raw.png",
+      "file": "error-demo-1280x720.png",
+      "bytes": 282095,
+      "sha256": "300d0b9e5efe2fcd80c7ad1207754b77aed673c00bf0fed6de80f9f96259d674",
+      "raw_sha256": "0f838abd1071baab701e744078bb9b0baa9dac1d7e2e987d43632a835cef97ca",
+      "raw_bytes": 521462,
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_DEMO_ERROR": "1"
+      },
+      "exit": 0,
+      "elapsed_s": 3.73,
+      "note": ""
+    },
+    {
+      "name": "archive-collapsed-1280x720",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "raw_file": "raw/archive-collapsed-1280x720-raw.png",
+      "file": "archive-collapsed-1280x720.png",
+      "bytes": 256685,
+      "sha256": "6542133ee3e3700313ad60afc49aa6ab5a4bcb600c66c79504942b28c624de30",
+      "raw_sha256": "8a036ef772a7dfff74e10945f0fd75d44da2c280ad738ae6412fa6b54c7e4163",
+      "raw_bytes": 397996,
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "2"
+      },
+      "exit": 0,
+      "elapsed_s": 3.75,
+      "note": ""
+    },
+    {
+      "name": "archive-expanded-1280x720",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "raw_file": "raw/archive-expanded-1280x720-raw.png",
+      "file": "archive-expanded-1280x720.png",
+      "bytes": 255967,
+      "sha256": "e06e1af7b0413ca240191d17b3068b4d92ba27c0091962bb4211050c65bc3e4c",
+      "raw_sha256": "e7fbc1b57ef101c45cc39cf6c049213cd1f2f0c5dac91a48a7ad985757ced4ae",
+      "raw_bytes": 397325,
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "2",
+        "HERNESS_UI_SHOW_ARCHIVE": "1"
+      },
+      "exit": 0,
+      "elapsed_s": 3.69,
+      "note": ""
+    },
+    {
+      "name": "board-1280x720",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "raw_file": "raw/board-1280x720-raw.png",
+      "file": "board-1280x720.png",
+      "bytes": 256394,
+      "sha256": "4ad004c355075da70baff0b28f77e0926160e7fc8ec73f0417ca0781dd19d813",
+      "raw_sha256": "f72be526d098ad941c93c51f60e82e041ec5ff6dfb230224f13f8de776c52f50",
+      "raw_bytes": 397972,
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_BOARD_OPEN": "completed"
+      },
+      "exit": 0,
+      "elapsed_s": 3.68,
+      "note": ""
+    },
+    {
+      "name": "board-1536x864",
+      "width": 1536,
+      "height": 864,
+      "raw_size": [
+        1920,
+        1080
+      ],
+      "raw_file": "raw/board-1536x864-raw.png",
+      "file": "board-1536x864.png",
+      "bytes": 314987,
+      "sha256": "b006b3b5454164b88125a8e2cd1a819e4f090f95325974d4f42c553497cd3fc4",
+      "raw_sha256": "fce8df7861ea9f92548d5a662eaa51978b88d870257fe6ac5896cc92f06e2c14",
+      "raw_bytes": 496244,
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_BOARD_OPEN": "completed"
+      },
+      "exit": 0,
+      "elapsed_s": 3.73,
+      "note": ""
+    },
+    {
+      "name": "board-narrow-960x720",
+      "width": 960,
+      "height": 720,
+      "raw_size": [
+        1200,
+        900
+      ],
+      "raw_file": "raw/board-narrow-960x720-raw.png",
+      "file": "board-narrow-960x720.png",
+      "bytes": 229487,
+      "sha256": "464f994b4bbd2b0f0cd0c5e2c0bcb3fd1fd31c51c64e884366d34b357a3f5235",
+      "raw_sha256": "b6d6be9097659e516ada9b7e9c3d57f7effdbe67dcc0b5c8728c69e1e89732ea",
+      "raw_bytes": 350592,
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_BOARD_OPEN": "completed"
+      },
+      "exit": 0,
+      "elapsed_s": 3.8,
+      "note": ""
+    },
+    {
+      "name": "settings-1280x720",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "raw_file": "raw/settings-1280x720-raw.png",
+      "file": "settings-1280x720.png",
+      "bytes": 350039,
+      "sha256": "6a50318a1b6ba21152cb64e1abefa73bf272d2fb4320417080abfe96ded5c06e",
+      "raw_sha256": "a6a379e76da51b9fb6313283db9a51df7aa7c495f10da3fe1364a69b1e691158",
+      "raw_bytes": 520243,
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_OPEN_PANEL": "settings"
+      },
+      "exit": 0,
+      "elapsed_s": 3.88,
+      "note": ""
+    },
+    {
+      "name": "settings-1536x864",
+      "width": 1536,
+      "height": 864,
+      "raw_size": [
+        1920,
+        1080
+      ],
+      "raw_file": "raw/settings-1536x864-raw.png",
+      "file": "settings-1536x864.png",
+      "bytes": 459428,
+      "sha256": "10e5d73349e7fc833a5a85cd5c506fad73fc2814686b070cc8ed0e45b5553f23",
+      "raw_sha256": "2f7c95859929604e2fe0b505b58b6b8ebd638a43939b1ee7e2d378e3a5b4aee0",
+      "raw_bytes": 685231,
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_OPEN_PANEL": "settings"
+      },
+      "exit": 0,
+      "elapsed_s": 3.8,
+      "note": ""
+    },
+    {
+      "name": "settings-narrow-960x720",
+      "width": 960,
+      "height": 720,
+      "raw_size": [
+        1200,
+        900
+      ],
+      "raw_file": "raw/settings-narrow-960x720-raw.png",
+      "file": "settings-narrow-960x720.png",
+      "bytes": 270915,
+      "sha256": "075c07d80892be6c07cb8f1ad0fada2c5412252536061e54a66b5553071e9ec1",
+      "raw_sha256": "5b8b0ab70d5a000bb3606a7f8d64cd32d5a53f48f15f94b7c0656990e2601660",
+      "raw_bytes": 401807,
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_OPEN_PANEL": "settings"
+      },
+      "exit": 0,
+      "elapsed_s": 3.73,
+      "note": ""
+    },
+    {
+      "name": "usage-1280x720",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "raw_file": "raw/usage-1280x720-raw.png",
+      "file": "usage-1280x720.png",
+      "bytes": 316118,
+      "sha256": "907f52b2f85a315122171cafcc8c4096e5e80d2413d094bf6e775e4e8ca32220",
+      "raw_sha256": "2e18bb0740864f03da411f5feb2f42dea2ead99c55327361dfe5ad7abe21b3af",
+      "raw_bytes": 468070,
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_OPEN_USAGE": "1"
+      },
+      "exit": 0,
+      "elapsed_s": 3.67,
+      "note": ""
+    },
+    {
+      "name": "usage-1536x864",
+      "width": 1536,
+      "height": 864,
+      "raw_size": [
+        1920,
+        1080
+      ],
+      "raw_file": "raw/usage-1536x864-raw.png",
+      "file": "usage-1536x864.png",
+      "bytes": 401291,
+      "sha256": "a8f13310ed22b4a22b8a99195ae9283f69eecfdb35715b149b7f042be06f1739",
+      "raw_sha256": "ba6fbcf584ba7b24f13a8c37e7b73694e3e868862a93dadc233e352de9aed906",
+      "raw_bytes": 599080,
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_OPEN_USAGE": "1"
+      },
+      "exit": 0,
+      "elapsed_s": 3.73,
+      "note": ""
+    },
+    {
+      "name": "usage-narrow-960x720",
+      "width": 960,
+      "height": 720,
+      "raw_size": [
+        1200,
+        900
+      ],
+      "raw_file": "raw/usage-narrow-960x720-raw.png",
+      "file": "usage-narrow-960x720.png",
+      "bytes": 242163,
+      "sha256": "09cefe1354451f5038ed7f04792e56073d6ca3cae5a539ef55b90806fe4f8616",
+      "raw_sha256": "ac3d71e3fd937a2a495b2975baced3cd9ee53bfd812d20b1f175337d5eb63a4a",
+      "raw_bytes": 357354,
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_OPEN_USAGE": "1"
+      },
+      "exit": 0,
+      "elapsed_s": 3.72,
+      "note": ""
+    },
+    {
+      "name": "plus-menu-1280x720",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "raw_file": "raw/plus-menu-1280x720-raw.png",
+      "file": "plus-menu-1280x720.png",
+      "bytes": 278702,
+      "sha256": "b63b69b3e77fff0311799334a60b02c89427038c6cec02b673dd53bfa05a35b9",
+      "raw_sha256": "ab1fcbc4cb38ecf845b8642e3a70476d511a67a35a4133b87435bb84a10a7360",
+      "raw_bytes": 442055,
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_OPEN_MENU": "1"
+      },
+      "exit": 0,
+      "elapsed_s": 3.96,
+      "note": ""
+    },
+    {
+      "name": "plus-menu-model-1536x864",
+      "width": 1536,
+      "height": 864,
+      "raw_size": [
+        1920,
+        1080
+      ],
+      "raw_file": "raw/plus-menu-model-1536x864-raw.png",
+      "file": "plus-menu-model-1536x864.png",
+      "bytes": 374722,
+      "sha256": "520e973b6302ea7de96315ffc920bcb75f21cd86fb1edfa1c265f126518b579a",
+      "raw_sha256": "f3997ebf11b2f3ca8fc31d43755ef6acd8f57c0b308e35c137ef0a563a2a5933",
+      "raw_bytes": 589871,
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_OPEN_MENU": "1",
+        "HERNESS_UI_MENU_FOCUS_MODEL": "1"
+      },
+      "exit": 0,
+      "elapsed_s": 4.25,
+      "note": ""
+    },
+    {
+      "name": "sessions-1280x720",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "raw_file": "raw/sessions-1280x720-raw.png",
+      "file": "sessions-1280x720.png",
+      "bytes": 253376,
+      "sha256": "5c965cc2689327aa13c2b6bf477a75d0cf316069ecd22c7033a1f9eb017d4208",
+      "raw_sha256": "cecca16679929438ed2df9bee16492bd1fe86f515cd1000bdf2e0843048f8d21",
+      "raw_bytes": 400750,
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_SIDEBAR": "history"
+      },
+      "exit": 0,
+      "elapsed_s": 4.47,
+      "note": ""
+    },
+    {
+      "name": "sessions-1536x864",
+      "width": 1536,
+      "height": 864,
+      "raw_size": [
+        1920,
+        1080
+      ],
+      "raw_file": "raw/sessions-1536x864-raw.png",
+      "file": "sessions-1536x864.png",
+      "bytes": 307180,
+      "sha256": "d39154648195ea6273c17ebf1e87bee84398fe7f5f680c3f94460a7cc626d1e6",
+      "raw_sha256": "187498f5b2e00d2117dd7e15ebd2be4228ef23d5d8dd7d3158d9d2cf3fd9c89b",
+      "raw_bytes": 488952,
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_SIDEBAR": "history"
+      },
+      "exit": 0,
+      "elapsed_s": 3.88,
+      "note": ""
+    },
+    {
+      "name": "shortcuts-focus-trap-1280x720",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "raw_file": "raw/shortcuts-focus-trap-1280x720-raw.png",
+      "file": "shortcuts-focus-trap-1280x720.png",
+      "bytes": 335008,
+      "sha256": "877a7f093bcedc58d5d5f536a1ccc3b1d485de9848068180126e2878fd2b42dd",
+      "raw_sha256": "5345eb259e2f376924d220d0604b7a15296c8264a7d342dbc1b9897edeecedaf",
+      "raw_bytes": 484640,
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_DEMO_SHORTCUTS": "1"
+      },
+      "exit": 0,
+      "elapsed_s": 4.58,
+      "note": ""
+    }
+  ],
+  "note": "In-app --screenshot on synthetic temp-home; no /ask; raw is physical DPI capture; file is logical-size downscale."
+}
