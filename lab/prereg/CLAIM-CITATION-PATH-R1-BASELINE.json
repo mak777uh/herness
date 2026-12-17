@@ -1,0 +1,42 @@
+{
+ "id": "E-0200",
+ "title": "CLAIM-CITATION-PATH-R1-BASELINE: carrier loopmod — canonical path / per-citation citation verification (T-257/T-258)",
+ "question": "Как легально закрепить новый loopmod.rs после T-257 (canonical path citation verification по E-0198/E-0199) через W03 successor и W18 пины, не ослабляя controls и не переписывая исторические R1..R16?",
+ "hypothesis": "E-0199 sealed prereg и T-257 tests фиксируют исправление ложного Verified (wrong extension/dir/ambiguous/search) и all-required done; carrier E-0200 + R17 E-0201 авторизуют новый loopmod hash; accept.py не меняется.",
+ "criterion": "PASS: carrier E-0200 + R17 E-0201 sealed; W03 review3 9/9; W18 14/14 на новом checkout/blob; T-157 helper; test_contracts; Rust tests; callgraph report; CI gates success; исторические R1..R16 не переписаны.",
+ "sensitivity": "Новый loopmod checkout all-CRLF 293839 байт / 5441 CRLF, SHA-256 02c58bdb…; Git blob LF 288398 байт, SHA-256 f1dbb730…; любое расхождение хэша/Crlf — красный; T-257 tests (16 cases + all-required) остаются зелёными; accept.py b5a7c2f0 не меняется.",
+ "implementation_scope": "Carrier E-0200 + R17 E-0201 (+sidecars), review3 R17-блок (R16 skip loopmod), W18 новые CHECKOUT/BLOB пины, t157 helper, docs BIG-TASKS-T157 R17 note, registry, callgraph report. loopmod уже изменён T-257 a7f559b4; T-258 только интегрирует легитимные pins/authorizations.",
+ "success_criteria": "W03 review3 9/9; W18 14/14; test_contracts; Rust core tests; CI gates success; no gate weakening; historical R1..R16 untouched.",
+ "primary_metric": "W03 Review3 9/9; W18 14/14 clean-clone; test_contracts; Rust; CI success.",
+ "baseline_red": "T-257 a7f559b4 CI 49961314089: W03 R16 pin old 40341ac4 ≠ new 02c58bdb; E-0192/E-0193 authorize old loopmod; W18 checkout/blob pins old; graph report stale.",
+ "date": "2026-12-17",
+ "baseline_commit": "a7f559b442787029600676523e07193b7618ddef",
+ "baseline_head": "a7f559b442787029600676523e07193b7618ddef",
+ "status": "open",
+ "schema": 2,
+ "arms": [
+  "R17 — выбираемый successor: авторизует только T-257/E-0199 loopmod citation-path изменение; без него T-258 не принимается."
+ ],
+ "unit_of_analysis": "один защищённый файл = один sha256-пин; один successor = carrier + authorized_successor + baseline_sha256.",
+ "test": "tests/test_w03_lifecycle_review3.py; tests/test_w18_clean_clone.py; tests/t157_big_task_cases.py; cargo test --release --lib t257_; tests/test_contracts.py; python bin/callgraph_gate.py; CI gates.",
+ "stopping_rule": "PASS при зелёных W03/W18/T-157/contracts/Rust/CI; стоп при расхождении hash/ослаблении controls; если successor не может быть sealed — честный revert loopmod и тестов.",
+ "predecessor": "E-0199 T-257; E-0193 R16 (historical); E-0198 T-256",
+ "refs_search": [
+  "lab/prereg/CLAIM-CITATION-PATH-R1-IMPL.json",
+  "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R16.json",
+  "lab/prereg/T157-BIG-TASKS-BASELINE.json",
+  "lab/tasks/T-257-evidence/fix.diff",
+  "tests/test_w03_lifecycle_review3.py"
+ ],
+ "baseline_sha256": {
+  "core-rs/src/loopmod.rs": "02c58bdb87e9a75219f08c0e3726f7fed9e358ae72b7d7f25bd12ec832d0dcf9",
+  "bin/accept.py": "b5a7c2f041af944444f545b512f64fdde93875f2cb217a566af5d7fe03ed2b69"
+ },
+ "known_limits": [
+  "T-257 loopmod меняет только citation verification (canonical path, full normalized path, unique bare/stem, ambiguity, per-citation outcomes, all-required done); accept/gates/partial S15 не ослаблены. Исторические E-0192/E-0193 и R1..R16 не переписываются.",
+  "W03/W18 pins и t157 helper обновляются как successor authorization R17 E-0201; R16 historical sealed остаётся проверяемым."
+ ],
+ "negative_controls": [
+  "подмена loopmod/R17/carrier → RED; старые R1..R16 не переписаны; E-0192/E-0193 остаются sealed; W18 checkout/blob CRLF pins; T-257 16 cases и all-required negative; graph report byte-equal."
+ ]
+}

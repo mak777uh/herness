@@ -489,6 +489,28 @@ def _():
     assert loopmod_hash == successor16_correction["authorized_successor"]["sha256"]
     accept_hash = successor16["baseline_sha256"]["bin/accept.py"]
     for name, expected in successor16_correction["baseline_sha256"].items():
+        if name == "core-rs/src/loopmod.rs":
+            continue  # loopmod авторизован successor R17 (E-0201) ниже
+        actual = repo_digest.repo_file_digest(ROOT / name)
+        assert actual == expected, (name, expected, actual)
+
+    # T-257/T-258 (E-0201, carrier E-0200 CLAIM-CITATION-PATH-R1-BASELINE): R17
+    # разрешает successor только для core-rs/src/loopmod.rs — canonical path citation
+    # verification по E-0198/E-0199 (wrong extension/dir/ambiguous/search отклоняются,
+    # per-citation outcomes, all-required done; partial S15 сохраняется). accept.py — R15;
+    # исторические R1..R16 не переписаны.
+    successor17_correction_path = ROOT / "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R17.json"
+    successor17_correction = json.loads(successor17_correction_path.read_text(encoding="utf-8"))
+    successor17_path = ROOT / successor17_correction["authorized_successor"]["prereg"]
+    sealed, message = method_seal.verify(successor17_path)
+    assert sealed, message
+    sealed, message = method_seal.verify(successor17_correction_path)
+    assert sealed, message
+    successor17 = json.loads(successor17_path.read_text(encoding="utf-8"))
+    loopmod_hash = successor17["baseline_sha256"]["core-rs/src/loopmod.rs"]
+    assert loopmod_hash == successor17_correction["authorized_successor"]["sha256"]
+    accept_hash = successor17["baseline_sha256"]["bin/accept.py"]
+    for name, expected in successor17_correction["baseline_sha256"].items():
         actual = repo_digest.repo_file_digest(ROOT / name)
         assert actual == expected, (name, expected, actual)
 

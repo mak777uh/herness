@@ -149,3 +149,18 @@ python bin/seal.py --verify                       # все sidecar сходят�
   не anti-stagnation и не автоматически «24 шага».
 - Активные root/UI/state/history/keys/intake не менялись; deploy/rebuild нет;
   T-139/GUS, T-140/GAS bridge, T-144, T-146, T-152 не затрагиваются.
+
+## 6. R17 — successor T-257/T-258 (canonical-path citation verification)
+
+- R16 остаётся историческим sealed successor (E-0193); его baseline и loopmod
+  hash 40341ac4… не переписаны. Новый T-257 loopmod проходит штатный W03
+  successor R17: carrier E-0200 lab/prereg/CLAIM-CITATION-PATH-R1-BASELINE.json
+  + R17 E-0201 lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R17.json (+ sidecars).
+- Новый checkout loopmod: all-CRLF 293839 байт / 5441 CRLF, SHA-256
+  `02c58bdb…`; Git blob LF 288398 байт, SHA-256 `f1dbb730…`. W18 пины и
+  `tests/t157_big_task_cases.py` обновлены на R17; R1..R16 не переписаны,
+  `bin/accept.py` остаётся R15/pin b5a7c2f0.
+- R17 авторизует только T-257/E-0199 canonical-path citation verification:
+  wrong extension/dir, ambiguous, wrong-source/misquoted/unanchored отклоняются;
+  per-citation outcomes; all-required done; partial S15 и legacy any_anchored
+  сохранены. T-257 tests остаются зелёными; gates/accept не ослаблены.

@@ -2069,6 +2069,24 @@
    "status": "running",
    "updated": "2026-12-17",
    "note": "T-257 successor to E-0198; RED 85407142 recorded before edit; implement loopmod citation path + tests; no accept/gates."
+  },
+  {
+   "id": "E-0200",
+   "title": "CLAIM-CITATION-PATH-R1-BASELINE: carrier loopmod — canonical path / per-citation citation verification (T-257/T-258)",
+   "hypothesis": "E-0199 T-257 citation-path loopmod авторизуется carrier E-0200 + R17 E-0201; accept.py не меняется; исторические R1..R16 не переписаны.",
+   "prereg": "lab/prereg/CLAIM-CITATION-PATH-R1-BASELINE.json",
+   "status": "running",
+   "updated": "2026-12-17",
+   "note": "T-258; carrier E-0200; loopmod 02c58bdb…; W03 R17 / W18 pins / callgraph."
+  },
+  {
+   "id": "E-0201",
+   "title": "W03-REVIEW3-SUCCESSOR-BASELINE-R17: canonical-path citation verification loopmod (T-257/T-258; loopmod 02c58bdb…; accept b5a7c2f0…)",
+   "hypothesis": "R17 авторизует только T-257/E-0199 canonical-path citation loopmod; R16 skip loopmod; W18 new checkout/blob pins; accept.py остаётся R15.",
+   "prereg": "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R17.json",
+   "status": "running",
+   "updated": "2026-12-17",
+   "note": "T-258; R17 E-0201; loopmod 02c58bdb…; W03 9/9; W18 14/14 clean-clone; T-157 helper; test_contracts; CI pending."
   }
  ]
 }

@@ -1,0 +1,49 @@
+{
+ "id": "E-0201",
+ "title": "W03-REVIEW3-SUCCESSOR-BASELINE-R17: canonical-path citation verification loopmod (T-257/T-258; loopmod 02c58bdb…; accept b5a7c2f0…)",
+ "question": "Как авторизовать T-257 изменение loopmod (canonical path citation verification per E-0198/E-0199, per-citation outcomes, all-required done), сохранив R1..R16 и accept b5a7c2f0?",
+ "hypothesis": "R17 с carrier E-0200; R16 skip loopmod; новый loopmod hash 02c58bdb…; T-257 tests 16 cases + all-required; partial S15 и legacy any_anchored сохранены; accept не меняется; W18 пины обновлены на new checkout/blob.",
+ "criterion": "PASS: W03 Review3 9/9; R17 carrier/sidecar + loopmod hash 02c58bdb…; accept b5a7c2f0…; W18 14/14; T-157 helper; test_contracts; Rust; callgraph; CI success; sealed R1..R16 не переписаны.",
+ "sensitivity": "loopmod all-CRLF 293839/5441 bytes 02c58bdb…; Git blob LF 288398 bytes f1dbb730…; accept b5a7c2f0; E-0198/T-256 RED и E-0199/T-257 GREEN 16 cases; любой drift пина — RED.",
+ "authorized_successor": {
+  "prereg": "lab/prereg/CLAIM-CITATION-PATH-R1-BASELINE.json",
+  "baseline_commit": "a7f559b442787029600676523e07193b7618ddef",
+  "path": "core-rs/src/loopmod.rs",
+  "sha256": "02c58bdb87e9a75219f08c0e3726f7fed9e358ae72b7d7f25bd12ec832d0dcf9",
+  "representation": "all-CRLF checkout 293839 байт, 5441 CRLF; Git blob LF отдельно (W18)"
+ },
+ "primary_metric": "review3 9/9; W18 14/14; T-157 helper; test_contracts; Rust T-257 tests; CI gates success.",
+ "baseline_red": "T-257 a7f559b4 CI 49961314089: W03 review3 8/9; T-157 6/8; test_contracts 70/1; W18 11/14 loopmod CRLF/blob pins; graph report stale.",
+ "baseline_sha256": {
+  "core-rs/src/loopmod.rs": "02c58bdb87e9a75219f08c0e3726f7fed9e358ae72b7d7f25bd12ec832d0dcf9",
+  "bin/accept.py": "b5a7c2f041af944444f545b512f64fdde93875f2cb217a566af5d7fe03ed2b69",
+  "lab/prereg/CLAIM-CITATION-PATH-R1-BASELINE.json": "d054de962f718f42abfa6f1fa6b43a99390f4c141f47d8addba38440b190b154",
+  "lab/prereg/CLAIM-CITATION-PATH-R1-BASELINE.json.sha256": "b9ff7862d2b618809ff3b93b7261d18ca4d97df136876a39fe8b7d3390a030e9"
+ },
+ "date": "2026-12-17",
+ "baseline_commit": "a7f559b442787029600676523e07193b7618ddef",
+ "baseline_head": "a7f559b442787029600676523e07193b7618ddef",
+ "status": "open",
+ "schema": 2,
+ "arms": [
+  "R17 — выбираемый; без него T-258 не принимается; T-257 tests остаются."
+ ],
+ "unit_of_analysis": "один защищённый файл = один sha256-пин; один successor = carrier + authorized_successor + baseline_sha256.",
+ "test": "tests/test_w03_lifecycle_review3.py; tests/test_w18_clean_clone.py; tests/t157_big_task_cases.py; cargo test --release --lib t257_; tests/test_contracts.py; python bin/callgraph_gate.py; CI success.",
+ "stopping_rule": "PASS при зелёных W03/W18/T-157/contracts/Rust/CI; стоп при расхождении hash/ослаблении controls.",
+ "predecessor": "E-0199 T-257; E-0193 R16; E-0192 carrier; T-258",
+ "refs_search": [
+  "lab/prereg/CLAIM-CITATION-PATH-R1-BASELINE.json",
+  "lab/prereg/CLAIM-CITATION-PATH-R1-IMPL.json",
+  "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R16.json",
+  "tests/test_w03_lifecycle_review3.py"
+ ],
+ "known_limits": [
+  "R17 авторизует только T-257 citation-path loopmod изменение; accept.py и gates не меняются; исторические R1..R16 и их baseline не переписаны.",
+  "W18 пины обновляются на new checkout/blob; t157 helper обновлён на R17 carrier/correction; docs BIG-TASKS-T157 получает R17 note."
+ ],
+ "negative_controls": [
+  "подмена loopmod/R17/carrier → RED; старый baseline R1..R16 не переписан; T-257 16 cases negative; W18 CRLF/blob pins; graph report byte equal."
+ ],
+ "implementation_scope": "R17 E-0201 + carrier E-0200; review3 R17-блок (R16 skip loopmod); W18 пины; t157 helper; docs; registry; callgraph."
+}
