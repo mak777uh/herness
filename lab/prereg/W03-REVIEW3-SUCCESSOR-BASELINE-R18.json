@@ -1,0 +1,49 @@
+{
+ "id": "E-0204",
+ "title": "W03-REVIEW3-SUCCESSOR-BASELINE-R18: full-file read digest/total scan + shown metadata (T-262; loopmod f3ac7e72…; accept b5a7c2f0…)",
+ "question": "Как авторизовать T-262 изменение loopmod (E-0202 read digest scope/full EOF scan, shown_range/next_line/total_lines/digest_scope/complete), сохранив R1..R17 и accept b5a7c2f0?",
+ "hypothesis": "R18 с carrier E-0203; R17 skip loopmod; новый loopmod hash f3ac7e72…; T-262 golden/boundary/cost tests; old read/claim/S15; accept не меняется; W18 пины обновлены на new checkout/blob; callgraph обновлён.",
+ "criterion": "PASS: W03 Review3 9/9; R18 carrier/sidecar + loopmod hash f3ac7e72…; accept b5a7c2f0…; W18 14/14; T-157 helper 8/8; test_contracts; Rust; callgraph; CI success; sealed R1..R17 не переписаны.",
+ "sensitivity": "loopmod all-CRLF 303241/5624 bytes f3ac7e72…; Git blob LF 297617 bytes 935d0374…; accept b5a7c2f0; NOT-CLAIMED 17105 bytes/44 lines full digest cfc9b03cbe0dc30f; любой drift пина/ложный complete/full → RED.",
+ "authorized_successor": {
+  "prereg": "lab/prereg/READ-DIGEST-SCOPE-R1-BASELINE.json",
+  "baseline_commit": "39ba68c33c466e5820cab8959fe7701519cd0edd",
+  "path": "core-rs/src/loopmod.rs",
+  "sha256": "f3ac7e72e82288f307472f44475274ebf9e47fb72a2c7b9c5bf727d3685e70c5",
+  "representation": "all-CRLF checkout 303241 байт, 5624 CRLF; Git blob LF отдельно (W18)"
+ },
+ "primary_metric": "review3 9/9; W18 14/14; T-157 helper 8/8; test_contracts; Rust T-262/old; callgraph; CI success.",
+ "baseline_red": "T-261 f9b3e43d/loopmod 02c58bdb…: visible 1–35 digest 1–36 82e8…; 36–42 digest 1–43 155c…; 43–44 digest 1–44 cfc9…; from43 false full; third invisible line same digest; tail UTF-8/read error missed.",
+ "baseline_sha256": {
+  "core-rs/src/loopmod.rs": "f3ac7e72e82288f307472f44475274ebf9e47fb72a2c7b9c5bf727d3685e70c5",
+  "bin/accept.py": "b5a7c2f041af944444f545b512f64fdde93875f2cb217a566af5d7fe03ed2b69",
+  "lab/prereg/READ-DIGEST-SCOPE-R1-BASELINE.json": "21b1b94250c1333f5b4d6b95d921fd5370aecee5c4d0168550b57b8e9d23b346",
+  "lab/prereg/READ-DIGEST-SCOPE-R1-BASELINE.json.sha256": "97fe0aeb3647952042a4103d76ec7692c567b42df9590f6158801c9996aacce5"
+ },
+ "date": "2026-12-17",
+ "baseline_commit": "39ba68c33c466e5820cab8959fe7701519cd0edd",
+ "baseline_head": "39ba68c33c466e5820cab8959fe7701519cd0edd",
+ "status": "open",
+ "schema": 2,
+ "arms": [
+  "R18 — выбираемый; без него T-262 не принимается; T-262 tests stay green."
+ ],
+ "unit_of_analysis": "один защищённый файл = один sha256-пин; один successor = carrier + authorized_successor + baseline_sha256.",
+ "test": "tests/test_w03_lifecycle_review3.py; tests/test_w18_clean_clone.py; tests/t157_big_task_cases.py; cargo test --release --lib t262_; cargo test --release --lib claims_replay; tests/test_contracts.py; python bin/callgraph_gate.py; CI success.",
+ "stopping_rule": "PASS при зелёных W03/W18/T-157/contracts/Rust/callgraph/CI; стоп при расхождении hash/ослаблении controls.",
+ "predecessor": "E-0203 carrier; E-0201 R17; E-0202 T-261; T-262",
+ "refs_search": [
+  "lab/prereg/READ-DIGEST-SCOPE-R1-BASELINE.json",
+  "lab/prereg/READ-DIGEST-SCOPE-R1.json",
+  "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R17.json",
+  "lab/tasks/T-262-evidence/PLAN.md"
+ ],
+ "known_limits": [
+  "R18 авторизует только T-262/E-0202 read digest scope/full scan/metadata и связанные тесты; accept.py и gates не меняются; исторические R1..R17 и их baseline не переписаны.",
+  "W18 пины обновляются на new checkout/blob; t157 helper и docs BIG-TASKS-T157 получают R18 note; callgraph report обновлён."
+ ],
+ "negative_controls": [
+  "подмена loopmod/R18/carrier → RED; старый baseline R1..R17 не переписан; T-262 golden read negative; old read/claim/S15; W18 CRLF/blob pins; graph report byte equal."
+ ],
+ "implementation_scope": "R18 E-0204 + carrier E-0203; review3 R18-блок (R17 skip loopmod); W18 пины; t157 helper; docs; registry; callgraph."
+}

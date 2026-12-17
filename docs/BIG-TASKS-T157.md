@@ -164,3 +164,19 @@ python bin/seal.py --verify                       # все sidecar сходят�
   wrong extension/dir, ambiguous, wrong-source/misquoted/unanchored отклоняются;
   per-citation outcomes; all-required done; partial S15 и legacy any_anchored
   сохранены. T-257 tests остаются зелёными; gates/accept не ослаблены.
+
+## 7. R18 — successor T-262 (E-0202 read digest scope/full EOF scan)
+
+- R17 остаётся историческим sealed successor (E-0201); его baseline и loopmod
+  hash 02c58bdb… не переписаны. T-262 read digest scope реализует E-0202
+  (T-261 RED): после заполнения 8KiB-окна форматирование прекращается, но
+  открытый bounded поток дочитывается до чистого EOF с SHA256 всех raw bytes
+  и total_lines; метаданные отдельно сообщают shown_range, next_line,
+  total_lines, digest_scope, complete. Ошибки чтения/UTF-8 и длинная первая
+  строка не дают full/complete; from>1 не обещает, что модель видела весь текст.
+- Штатный W03 successor R18: carrier E-0203
+  lab/prereg/READ-DIGEST-SCOPE-R1-BASELINE.json + R18 E-0204
+  lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R18.json (+ sidecars). Новый
+  checkout loopmod: all-CRLF 303241 байт / 5624 CRLF, SHA-256 f3ac7e72…;
+  Git blob LF 297617 байт, SHA-256 935d0374…. W18 пины и T-157 helper
+  обновлены на R18; R1..R17 не переписаны; bin/accept.py остаётся R15.

@@ -511,6 +511,28 @@ def _():
     assert loopmod_hash == successor17_correction["authorized_successor"]["sha256"]
     accept_hash = successor17["baseline_sha256"]["bin/accept.py"]
     for name, expected in successor17_correction["baseline_sha256"].items():
+        if name == "core-rs/src/loopmod.rs":
+            continue  # loopmod авторизован successor R18 (E-0204) ниже
+        actual = repo_digest.repo_file_digest(ROOT / name)
+        assert actual == expected, (name, expected, actual)
+
+    # T-262 (E-0204, carrier E-0203 READ-DIGEST-SCOPE-R1-BASELINE): R18 разрешает
+    # successor только для core-rs/src/loopmod.rs — read digest scope/full EOF scan по
+    # E-0202/T-261 (shown_range/next_line/total_lines/digest_scope/complete раздельно;
+    # ошибки хвоста/UTF-8 не дают full/complete; from>1 не обещает весь текст).
+    # accept.py — R15; исторические R1..R17 не переписаны.
+    successor18_correction_path = ROOT / "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R18.json"
+    successor18_correction = json.loads(successor18_correction_path.read_text(encoding="utf-8"))
+    successor18_path = ROOT / successor18_correction["authorized_successor"]["prereg"]
+    sealed, message = method_seal.verify(successor18_path)
+    assert sealed, message
+    sealed, message = method_seal.verify(successor18_correction_path)
+    assert sealed, message
+    successor18 = json.loads(successor18_path.read_text(encoding="utf-8"))
+    loopmod_hash = successor18["baseline_sha256"]["core-rs/src/loopmod.rs"]
+    assert loopmod_hash == successor18_correction["authorized_successor"]["sha256"]
+    accept_hash = successor18["baseline_sha256"]["bin/accept.py"]
+    for name, expected in successor18_correction["baseline_sha256"].items():
         actual = repo_digest.repo_file_digest(ROOT / name)
         assert actual == expected, (name, expected, actual)
 

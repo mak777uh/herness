@@ -1144,18 +1144,22 @@ fn tool_read_in(arg: &str, workspace: &Path) -> Result<String, String> {
         return Err(format!("K4_RESOURCE_LIMIT: файл больше {MAX_FILE} байт"));
     }
     // Потоковое чтение: файл не материализуется целиком, а строка проверяется ДО добавления.
-    // Иначе одна длинная строка могла переполнить ответ, а «файл прочитан целиком» было бы
-    // сказано без чтения хвоста. Файл уже открыт read_beneath выше — второй раз не открывается.
+    // Окно выдачи (READ_OUTPUT) отделено от полного скана: когда очередная строка не влезает,
+    // перестаём форматировать, но дочитываем уже открытый поток до EOF — считаем строки,
+    // валидируем UTF-8 и хешируем все raw bytes. Файл открыт read_beneath выше — второй раз не открывается.
     let mut reader = std::io::BufReader::new(file);
     let mut out = String::new();
     let mut bytes = Vec::new();
-    // CLAIM-REPLAY-R1 (E-0126): дайджест читается тем же стримом до EOF — файл и
-    // так читается целиком; хвост «sha256:16hex» связывает результат с содержанием
-    // в журнале (цитата сверяется по журналу, хеш — гарантия полнодержимости).
+    // CLAIM-REPLAY-R1 (E-0126) + READ-DIGEST-SCOPE-R1 (E-0202): дайджест всегда
+    // читается тем же стримом до EOF, независимо от показанного окна. Хвост
+    // sha256:16hex + meta связывает результат с полным содержимым и отдельно
+    // сообщает, какие строки реально показаны.
     let mut hasher = Sha256::new();
     let mut total = 0usize;
     let mut next = from;
     let mut stopped = false;
+    let mut shown_first: Option<usize> = None;
+    let mut shown_last: Option<usize> = None;
     loop {
         bytes.clear();
         let read = reader
@@ -1164,13 +1168,16 @@ fn tool_read_in(arg: &str, workspace: &Path) -> Result<String, String> {
         if read == 0 {
             break;
         }
-        hasher.update(&bytes);
         total += 1;
+        hasher.update(&bytes);
+        let raw = std::str::from_utf8(&bytes)
+            .map_err(|_| format!("S12_ENCODING: {} не UTF-8 (строка {total})", joined.display()))?;
         if total < from {
             continue;
         }
-        let raw = std::str::from_utf8(&bytes)
-            .map_err(|_| format!("S12_ENCODING: {} не UTF-8 (строка {total})", joined.display()))?;
+        if stopped {
+            continue;
+        }
         let line = raw.strip_suffix('\n').unwrap_or(raw);
         let line = line.strip_suffix('\r').unwrap_or(line);
         let rendered = format!("{total}: {line}\n");
@@ -1182,27 +1189,46 @@ fn tool_read_in(arg: &str, workspace: &Path) -> Result<String, String> {
             }
             stopped = true;
             next = total;
-            break;
+            continue;
         }
         out.push_str(&rendered);
+        if shown_first.is_none() {
+            shown_first = Some(total);
+        }
+        shown_last = Some(total);
         next = total + 1;
     }
+    let digest = hex::encode(hasher.finalize());
+    let shown_meta = match (shown_first, shown_last) {
+        (Some(first), Some(last)) => format!("[{first},{last}]"),
+        _ => "null".to_string(),
+    };
+    let next_meta = if stopped { next.to_string() } else { "null".to_string() };
+    let meta = format!(
+        "{{\"shown_range\":{shown_meta},\"next_line\":{next_meta},\"total_lines\":{total},\"digest_scope\":\"full_file\",\"complete\":true}}"
+    );
     if out.is_empty() {
-        return Ok(format!("строк {from} и далее нет: в файле {total} строк"));
-    }
-    if stopped {
-        let digest = hex::encode(hasher.finalize());
-        out.push_str(&format!(
-            "… (обрезано по {READ_OUTPUT} байт; продолжи: read {name} {next})\nsha256:{}",
+        return Ok(format!(
+            "строк {from} и далее нет: в файле {total} строк\nsha256:{}\nmeta:{meta}\n",
             &digest[..16]
         ));
-    } else {
-        let digest = hex::encode(hasher.finalize());
-        // Файл прочитан до EOF: сказать это явно и запретить искать то же самое.
-        // Найдено прогоном S20: файл прочитан, потом восемь шагов поиска того же файла.
+    }
+    if stopped {
         out.push_str(&format!(
-            "(файл прочитан целиком, {total} строк; повторно искать его не нужно — ответ уже здесь)\nsha256:{}",
-            &digest[..16]
+            "… (обрезано по {READ_OUTPUT} байт; продолжи: read {name} {next})\nsha256:{}\nmeta:{meta}\n",
+            &digest[..16],
+        ));
+    } else if from == 1 {
+        // Весь файл показан с начала: только здесь можно честно сказать «прочитан целиком».
+        out.push_str(&format!(
+            "(файл прочитан целиком, {total} строк; повторно искать его не нужно — ответ уже здесь)\nsha256:{}\nmeta:{meta}\n",
+            &digest[..16],
+        ));
+    } else {
+        // Хвост дочитан до EOF, но начало файла не показывалось: не говорить «видел весь текст».
+        out.push_str(&format!(
+            "(дочитано до EOF; показаны строки {shown_meta} из {total}; начало файла не показано; повторно искать его не нужно — ответ уже здесь)\nsha256:{}\nmeta:{meta}\n",
+            &digest[..16],
         ));
     }
     Ok(out)
@@ -4947,6 +4973,163 @@ mod tests {
         std::fs::write(dir.join("bad.bin"), [0xff, 0xfe, 0x00]).unwrap();
         let bad = tool_read_in("bad.bin", &dir).unwrap_err();
         assert!(bad.contains("S12_ENCODING"), "{bad}");
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    fn t262_meta(out: &str) -> String {
+        out.lines()
+            .find_map(|line| line.strip_prefix("meta:"))
+            .unwrap_or("")
+            .to_string()
+    }
+
+    #[test]
+    fn t262_read_digest_scope_not_claimed_golden() {
+        let dir = fixture("t262-read-digest");
+        let repo_file = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../NOT-CLAIMED.md");
+        let bytes = std::fs::read(&repo_file).unwrap();
+        std::fs::write(dir.join("NOT-CLAIMED.md"), &bytes).unwrap();
+        // Independent golden from T-261/E-0202: NOT-CLAIMED bytes, 44 lines, full file hash.
+        let full16 = "cfc9b03cbe0dc30f";
+        let from1 = tool_read_in("NOT-CLAIMED.md", &dir).unwrap();
+        assert!(from1.contains(&format!("sha256:{full16}")), "{from1}");
+        assert_eq!(
+            t262_meta(&from1),
+            "{\"shown_range\":[1,35],\"next_line\":36,\"total_lines\":44,\"digest_scope\":\"full_file\",\"complete\":true}",
+            "{from1}"
+        );
+        assert!(from1.contains("обрезано по"), "{from1}");
+        let from36 = tool_read_in("NOT-CLAIMED.md 36", &dir).unwrap();
+        assert_eq!(
+            t262_meta(&from36),
+            "{\"shown_range\":[36,42],\"next_line\":43,\"total_lines\":44,\"digest_scope\":\"full_file\",\"complete\":true}",
+            "{from36}"
+        );
+        assert!(from36.contains(&format!("sha256:{full16}")), "{from36}");
+        let from43 = tool_read_in("NOT-CLAIMED.md 43", &dir).unwrap();
+        assert_eq!(
+            t262_meta(&from43),
+            "{\"shown_range\":[43,44],\"next_line\":null,\"total_lines\":44,\"digest_scope\":\"full_file\",\"complete\":true}",
+            "{from43}"
+        );
+        assert!(from43.contains(&format!("sha256:{full16}")), "{from43}");
+        assert!(!from43.contains("файл прочитан целиком"), "{from43}");
+        assert!(from43.contains("начало файла не показано"), "{from43}");
+
+        // Change only line 38 (third invisible line after 1..35): prefix digest must change now.
+        let mut lines: Vec<Vec<u8>> = bytes
+            .split_inclusive(|&byte| byte == b'\n')
+            .map(|line| line.to_vec())
+            .collect();
+        lines[37].extend_from_slice(b" [third-invisible-change]");
+        let changed: Vec<u8> = lines.concat();
+        std::fs::write(dir.join("changed.md"), &changed).unwrap();
+        let changed_out = tool_read_in("changed.md", &dir).unwrap();
+        let changed16 = hex::encode(Sha256::digest(&changed));
+        assert!(changed_out.contains(&format!("sha256:{}", &changed16[..16])), "{changed_out}");
+        assert!(!changed_out.contains(&format!("sha256:{full16}")), "{changed_out}");
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn t262_read_digest_scope_boundaries() {
+        let dir = fixture("t262-read-boundaries");
+        let sha16 = |bytes: &[u8]| hex::encode(Sha256::digest(bytes))[..16].to_string();
+
+        // No trailing LF: last line is still counted and hashed; complete clean EOF scan.
+        let no_lf = b"one\ntwo\nthree";
+        std::fs::write(dir.join("no-lf.txt"), no_lf).unwrap();
+        let no_lf_out = tool_read_in("no-lf.txt", &dir).unwrap();
+        assert!(no_lf_out.contains(&format!("sha256:{}", sha16(no_lf))), "{no_lf_out}");
+        assert_eq!(
+            t262_meta(&no_lf_out),
+            "{\"shown_range\":[1,3],\"next_line\":null,\"total_lines\":3,\"digest_scope\":\"full_file\",\"complete\":true}"
+        );
+
+        // CRLF is hashed raw, but display strips CR.
+        let crlf = b"a\r\nb\r\n";
+        std::fs::write(dir.join("crlf.txt"), crlf).unwrap();
+        let crlf_out = tool_read_in("crlf.txt", &dir).unwrap();
+        assert!(crlf_out.contains("1: a\n2: b\n"), "{crlf_out}");
+        assert!(!crlf_out.contains('\r'), "{crlf_out}");
+        assert!(crlf_out.contains(&format!("sha256:{}", sha16(crlf))), "{crlf_out}");
+        assert!(crlf_out.contains("\"total_lines\":2"), "{crlf_out}");
+
+        // Empty and start past EOF: total_lines, null shown_range, full empty/file digest.
+        std::fs::write(dir.join("empty.txt"), b"").unwrap();
+        let empty_out = tool_read_in("empty.txt", &dir).unwrap();
+        assert_eq!(
+            t262_meta(&empty_out),
+            "{\"shown_range\":null,\"next_line\":null,\"total_lines\":0,\"digest_scope\":\"full_file\",\"complete\":true}"
+        );
+        assert!(empty_out.contains("sha256:e3b0c44298fc1c14"), "{empty_out}");
+        let past_out = tool_read_in("no-lf.txt 9", &dir).unwrap();
+        assert_eq!(
+            t262_meta(&past_out),
+            "{\"shown_range\":null,\"next_line\":null,\"total_lines\":3,\"digest_scope\":\"full_file\",\"complete\":true}"
+        );
+        assert!(!past_out.contains("файл прочитан целиком"), "{past_out}");
+
+        // Long line after a shown prefix: never emitted; tail still counted/hashed.
+        let mut long_after = b"a\nb\n".to_vec();
+        long_after.extend(std::iter::repeat(b'x').take(READ_OUTPUT));
+        long_after.extend_from_slice(b"\ntail\n");
+        std::fs::write(dir.join("long-after.txt"), &long_after).unwrap();
+        let long_out = tool_read_in("long-after.txt", &dir).unwrap();
+        assert_eq!(
+            t262_meta(&long_out),
+            "{\"shown_range\":[1,2],\"next_line\":3,\"total_lines\":4,\"digest_scope\":\"full_file\",\"complete\":true}"
+        );
+        assert!(long_out.contains(&format!("sha256:{}", sha16(&long_after))), "{long_out}");
+        assert!(!long_out.contains("xxxxxxxx"), "{long_out}");
+
+        // Large file without final LF: window remains partial but digest/total cover EOF.
+        let mut no_lf_big = "a".repeat(7999).into_bytes();
+        no_lf_big.push(b'\n');
+        no_lf_big.extend(std::iter::repeat(b'b').take(3999));
+        std::fs::write(dir.join("no-lf-big.txt"), &no_lf_big).unwrap();
+        let big_out = tool_read_in("no-lf-big.txt", &dir).unwrap();
+        assert_eq!(
+            t262_meta(&big_out),
+            "{\"shown_range\":[1,1],\"next_line\":2,\"total_lines\":2,\"digest_scope\":\"full_file\",\"complete\":true}"
+        );
+        assert!(big_out.contains(&format!("sha256:{}", sha16(&no_lf_big))), "{big_out}");
+
+        // Invalid UTF-8 after the visible window must fail the full scan, not return truncated success.
+        let mut bad_tail = Vec::new();
+        for index in 1..=400 {
+            bad_tail.extend(format!("line {index:04}: {}\n", "v".repeat(20)).as_bytes());
+        }
+        bad_tail.extend_from_slice(b"\xff\xfe\n");
+        std::fs::write(dir.join("bad-tail.txt"), &bad_tail).unwrap();
+        let error = tool_read_in("bad-tail.txt", &dir).unwrap_err();
+        assert!(error.contains("S12_ENCODING"), "{error}");
+        assert!(!error.contains("complete"), "{error}");
+        assert!(!error.contains("full_file"), "{error}");
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn t262_read_full_scan_cost_probe() {
+        let dir = fixture("t262-cost");
+        let line = format!("{}\n", "x".repeat(63));
+        let count = 16_384usize;
+        let body = line.repeat(count);
+        std::fs::write(dir.join("large.txt"), &body).unwrap();
+        let started = std::time::Instant::now();
+        let out = tool_read_in("large.txt", &dir).unwrap();
+        let elapsed = started.elapsed();
+        assert!(out.contains("\"total_lines\":16384"), "{out}");
+        assert!(out.contains("\"digest_scope\":\"full_file\""), "{out}");
+        assert!(out.contains("\"complete\":true"), "{out}");
+        assert!(out.len() <= READ_OUTPUT + 200, "out {} bytes", out.len());
+        println!(
+            "t262_cost large_bytes={} lines={} elapsed_ms={} out_bytes={}",
+            body.len(),
+            count,
+            elapsed.as_millis(),
+            out.len()
+        );
         std::fs::remove_dir_all(&dir).ok();
     }
 

@@ -2096,6 +2096,24 @@
    "status": "open",
    "updated": "2026-12-17",
    "note": "T-261 review/RED only; no loopmod/main/accept/gates edits; successor required; independent expectations in prereg."
+  },
+  {
+   "id": "E-0203",
+   "title": "READ-DIGEST-SCOPE-R1-BASELINE: carrier loopmod — full-file read digest/total scan + shown metadata (T-262; E-0202)",
+   "hypothesis": "E-0202/T-261 read digest scope/full scan авторизуется carrier E-0203 + R18 E-0204; accept.py/gates не меняются; исторические R1..R17 не переписаны.",
+   "prereg": "lab/prereg/READ-DIGEST-SCOPE-R1-BASELINE.json",
+   "status": "running",
+   "updated": "2026-12-17",
+   "note": "T-262; carrier E-0203; loopmod f3ac7e72…; W03 R18 / W18 pins / callgraph."
+  },
+  {
+   "id": "E-0204",
+   "title": "W03-REVIEW3-SUCCESSOR-BASELINE-R18: full-file read digest/total scan + shown metadata (T-262; loopmod f3ac7e72…; accept b5a7c2f0…)",
+   "hypothesis": "R18 авторизует только T-262/E-0202 read digest scope/metadata; R17 skip loopmod; W18 new checkout/blob pins; accept.py остаётся R15.",
+   "prereg": "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R18.json",
+   "status": "running",
+   "updated": "2026-12-17",
+   "note": "T-262; R18 E-0204; loopmod f3ac7e72…; W03 9/9; W18 14/14 clean-clone; T-157 helper; test_contracts; CI pending."
   }
  ]
 }
