@@ -1,0 +1,22 @@
+status updated: 17.12.2026; runtime 0123456; stable v0.2.1; ui ui-v0.2.6; ui_rolling ui-daily
+status updated: 17.12.2026; runtime 0123456; stable v0.2.1; ui ui-v0.2.6; ui_rolling ui-daily
+[ok] families: vX.Y.Z full stable; ui-vX.Y.Z UI stable; daily/ui-daily rolling
+[ok] draft/prerelease/unknown never enter stable/UI stable
+[ok] rolling exact tags: drafts rejected, prerelease rolling allowed (nightly semantics)
+[ok] independence: UI published later than runtime does not displace full stable
+[ok] rolling newer than both selected independently; draft/prerelease/unknown excluded
+[ok] stable version selection uses numeric order, not API order
+[ok] CI: older SHA is not accepted
+[ok] CI: same SHA accepted even when a newer old-SHA run is first in list
+[ok] CI: empty commit SHA never matches
+[ok] main same SHA: reports matching current run, not latest old SHA
+[ok] main same SHA: four explicit families in STATUS output
+[ok] main same SHA: draft/prerelease/unknown tags absent from STATUS output
+[ok] main same SHA: old herness-ui repo never queried; no network (fake API only)
+[ok] main same SHA: API call list has no unexpected endpoint
+[ok] main latest old SHA only: CI gates is —, old run URL absent
+[ok] main latest old SHA only: stable/UI families still correct; no herness-ui query
+[ok] main latest old SHA only: same explicit API endpoints (no fallback/latest workaround)
+[ok] main with no same-SHA run never falls back to old run
+
+T-272 update_status: 18/18 ok; провалов: 0

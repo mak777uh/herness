@@ -1,0 +1,28 @@
+{
+  "task": "T-272 release automation: explicit STATUS tag families and CI SHA validation with offline fixtures",
+  "verdict": "PASS",
+  "head": "049a8ac529af6b5c13265799db17deedf6657781",
+  "implementation": {
+    "families": "classify_release / select_release_families: full_stable ^v(\\d+)\\.(\\d+)\\.(\\d+)$ (not ui), full_rolling exact daily, ui_stable ^ui-v...$, ui_rolling exact ui-daily; draft all excluded, prerelease/unknown excluded from stable/UI stable, rolling prerelease allowed; highest numeric stable version; independent selections",
+    "ci": "select_ci_run(runs, full_commit_sha): exact head_sha match only; gates runs query per_page=100; no fallback to latest old run; missing current run -> CI line —; output no old URL",
+    "output": "STATUS facts show Full bundle stable/rolling + UI stable/rolling; temp STATUS only in tests; real STATUS not updated; no live network/token in main test path",
+    "tests": "tests/t272_update_status_cases.py: 18/18 offline fake API fixtures; test_contracts 84/84; py_compile 0"
+  },
+  "fixtures": [
+    "UI published later than runtime",
+    "rolling daily/ui-daily newer than both selected independently",
+    "draft + prerelease + unknown tags excluded from stable/UI stable",
+    "old herness-ui endpoint absent (fake API raises)",
+    "latest CI old SHA vs same SHA: old rejected, matching current run selected even if not first; no fallback"
+  ],
+  "external_use": "lab/reports/EXTERNAL-USE-1.md draft saved; no owner questions asked/sent; no rounds scheduled; open owner decisions listed",
+  "scope": "no active/release/sealed/loopmod/accept/gates/workflow changes; scripts/update_status.py read-only against GitHub; no live STATUS write; no network in tests (monkeypatched api + temp STATUS); one read-only gh api metadata lookup was used during analysis, not by tests",
+  "checks": {
+    "t272": "18/18",
+    "test_contracts": "84/84",
+    "py_compile": "rc0",
+    "seal": "0 problems",
+    "pointers": "0 problems (after final report check)"
+  },
+  "ci": "pending at finalize; previous T-271 049a8ac5 gates 49988013984 success"
+}

@@ -1,0 +1,56 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-272 update_status explicit families + CI SHA fixture tests 18/18 offline (fake API/temp STATUS): UI later, rolling newer, drafts/prereleases/unknown, old herness-ui absent, latest old SHA vs same SHA, numeric versions; old URL never shown",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "T-272 test_contracts 84/84; py_compile scripts/update_status.py + t272 tests rc0",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-272-evidence/t272-tests.txt",
+      "sha256": "46860b2ed21e0de802367421ef59749edb6c45fae7cee4383465f41e9b9d26b6"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-272-evidence/test-contracts.txt",
+      "sha256": "b93696f02b36f857b4da243a1593727ee67cbf8fd267d75e3ba39bd5bf1e5bb3"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-272-evidence/summary.json",
+      "sha256": "8ffd1df409bc1774fdf360c52a6ab27f1fb5a6caba222d0127e3339fe395ed9b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-272-evidence/REPORT.md",
+      "sha256": "db692e20b74629f9ccf76a14af00ec89c14a0cb2a0ba66e522792b508376ca4c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-272-evidence/code.diff",
+      "sha256": "fd1a93c07ab7d1f553916c387a19437f8ac8944daa4674bf2ba6844b2e9ba5aa"
+    },
+    {
+      "kind": "file",
+      "ref": "scripts/update_status.py",
+      "sha256": "a799763fe32af2f9d25ffe546d68ac8fccc930f5526704fb6738cf85901b49ab"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/t272_update_status_cases.py",
+      "sha256": "5672b3ddf835a17fb3006989cf35851392231717ccc9b5e310f71034a656d72f"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/EXTERNAL-USE-1.md",
+      "sha256": "f29df24cdf49396f604304c9286c96479caf56342556e85c29d9f3798981810a"
+    }
+  ],
+  "limitations": "T-272 PASS: explicit release families in scripts/update_status.py (full_stable vX.Y.Z, full_rolling daily, ui_stable ui-vX.Y.Z, ui_rolling ui-daily), drafts/prereleases/unknown excluded from stable/UI stable, numeric max, independent selections; CI selects gates run only with head_sha equal current full commit SHA (per_page=100, no latest fallback). Offline fixtures 18/18 using fake API/temp STATUS (UI later than runtime, rolling newer, drafts/prereleases/unknown, old herness-ui absent, old/new SHA CI, numeric order); test_contracts 84/84; py_compile rc0. No live STATUS update, no active/release/sealed/workflow changes; tests made no network calls (one read-only public gh api release-metadata lookup was used during analysis, not by tests). EXTERNAL-USE-1 protocol draft saved lab/reports; no owner questions asked/sent, no sessions scheduled. CI pending at finalize; previous T-271 049a8ac5 CI 49988013984 success."
+}
