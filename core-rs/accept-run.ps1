@@ -274,19 +274,30 @@ if ($Mode -eq "loop-bridge" -and $Net -and -not $env:HS_COLD -and -not $HostRun 
         $runOutcome = if ($verdict -eq "PASS") { "ok" } else { "error" }
         Write-HernessEvent "accept.run.end" "run finished" $runOutcome "" ([double]$wallMs)
         exit $acceptCode
-    } elseif ($warmCode -eq 11) {
+    } elseif ($warmCode -eq 10) {
+    # T-254: only warmCode 10 is the explicit allowlisted proven-not_sent
+    # result. This is the only branch allowed to continue to the cold path.
+    # BUG-015: if the old warm contour still holds acc.img, stop it best-effort.
+    & $python (Join-Path $root "bin\warm_room.py") --stop | Out-Null
+    } else {
+    # T-254: 11 or any unexpected nonzero code means uncertain delivery
+    # (or another post-attempt error): UNKNOWN, no cold retry.
     & $python (Join-Path $root "bin\user_message.py") --verdict "UNKNOWN" --criteria $criteriaAbs | Out-Null
     & $python $streamScript done --verdict "UNKNOWN" --seconds ([math]::Round(((Get-Date) - $acceptStarted).TotalSeconds, 1)) --first-feedback-ms $firstFeedbackMs | Out-Null
         $wallMs = [int]((Get-Date) - $acceptStarted).TotalMilliseconds
     & $python $telemetryScript --root $root --run $streamId --cell "herness" --status "UNKNOWN" --verdict "UNKNOWN" --wall-ms $wallMs --warm-ask-ms $warmAskMs --first-feedback-ms $firstFeedbackMs | Out-Null
         Write-HernessEvent "accept.run.end" "run finished" "unknown" "RUN_UNKNOWN" ([double]$wallMs)
-        Write-Host "итог: UNKNOWN (тёплая комната: задача отправлена, ответа нет — ретрай запрещён)" -ForegroundColor Yellow
+        $reasonCode = if ($warmCode -eq 11) { "WARM_SEND_UNKNOWN" } else { "WARM_UNEXPECTED_CODE" }
+        $reason = [ordered]@{
+            code = $reasonCode
+            stage = "warm_ask"
+            retry = $false
+            warm_code = "$warmCode"
+        } | ConvertTo-Json -Compress
+        Write-Host "итог: UNKNOWN" -ForegroundColor Yellow
+        Write-Host "причина: $reason"
         exit 6
     }
-    # warmCode 10 (или иной) — тёплая недоступна ДО отправки: холодный путь ниже.
-    # BUG-015: если тёплая недоступна до отправки, но её QEMU/демон ещё держит образ,
-    # холодный QEMU не сможет открыть acc.img. Останавливаем старый контур (best-effort).
-    & $python (Join-Path $root "bin\warm_room.py") --stop | Out-Null
 }
 & $python (Join-Path $root "bin\make_initramfs.py") | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "упаковка initramfs не прошла" }

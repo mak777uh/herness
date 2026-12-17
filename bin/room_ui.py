@@ -594,6 +594,37 @@ def todos_from_journal(journal: Path) -> list[dict]:
     return todos_from_records(records)
 
 
+def parse_accept_status(stdout: str) -> tuple[str, dict | None]:
+    """T-254: keep the verdict code separate from its structured reason.
+
+    Accepts the new `итог: UNKNOWN` + `причина: {json}` lines and remains
+    compatible with legacy `итог: UNKNOWN (description)` text.
+    """
+    verdict = "UNKNOWN"
+    reason: dict | None = None
+    legacy_detail = ""
+    for line in (stdout or "").splitlines():
+        stripped = line.strip()
+        if stripped.startswith("итог:"):
+            raw = stripped.split(":", 1)[1].strip()
+            parts = raw.split(None, 1)
+            if parts:
+                verdict = parts[0]
+                if len(parts) > 1:
+                    legacy_detail = parts[1].strip()
+        elif stripped.startswith("причина:"):
+            raw = stripped.split(":", 1)[1].strip()
+            try:
+                parsed = json.loads(raw)
+                if isinstance(parsed, dict):
+                    reason = parsed
+            except (ValueError, TypeError):
+                pass
+    if reason is None and legacy_detail:
+        reason = {"code": verdict, "stage": "accept", "detail": legacy_detail}
+    return verdict, reason
+
+
 def run_task(task: str, timeout: int = 420, enqueued_at: float | None = None,
              reasoning_effort: str = "", trace_id: str = "") -> dict:
     """Задача в очередь, прогон в комнате, ответ обратно."""
@@ -662,12 +693,8 @@ def run_task(task: str, timeout: int = 420, enqueued_at: float | None = None,
     _emit("room.run.end", "room run end",
           outcome="ok" if proc.returncode == 0 else "error",
           duration_ms=float((time.time() - started) * 1000), run_id=name)
-    verdict = "UNKNOWN"
+    verdict, verdict_reason = parse_accept_status(proc.stdout or "")
     answer = ""
-    for line in (proc.stdout or "").splitlines():
-        stripped = line.strip()
-        if stripped.startswith("итог:"):
-            verdict = stripped.split(":", 1)[1].strip()
     if verdict == "UNKNOWN" and proc.returncode != 0:
         # BUG-015: ранний отказ accept-run (например, комната не совпала с манифестом)
         # без разобранной строки «итог:» — это FAIL, а не UNKNOWN; причина — в stdout.
@@ -708,6 +735,7 @@ def run_task(task: str, timeout: int = 420, enqueued_at: float | None = None,
 
     (DONE / path.name).write_text(
         json.dumps({**criteria, "verdict": verdict, "answer": answer, "metrics": metrics,
+                    "verdict_reason": verdict_reason,
                     "user_message": message, "display_answer": message, "kind": kind,
                     "actions": actions, "todos": todos, "ask_cards": ask_cards},
                    ensure_ascii=False, indent=1) + "\n",
@@ -715,7 +743,8 @@ def run_task(task: str, timeout: int = 420, enqueued_at: float | None = None,
 
     row = {"id": name, "task": task, "display": message, "answer": answer,
            "user_message": message, "display_answer": message, "kind": kind,
-           "verdict": verdict, "pending": False, "seconds": seconds, "at": asked_at,
+           "verdict": verdict, "verdict_reason": verdict_reason,
+           "pending": False, "seconds": seconds, "at": asked_at,
            "asked_at": asked_at, "metrics": metrics,
            "usage": metrics.get("usage"), "cached_tokens": metrics.get("cached_tokens"),
            "cache_percent": metrics.get("cache_percent"), "actions": actions, "todos": todos, "ask_cards": ask_cards}

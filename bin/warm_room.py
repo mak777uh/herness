@@ -45,6 +45,30 @@ IS_WINDOWS = os.name == "nt"
 DETACHED = 0x00000008 | 0x00000200 if IS_WINDOWS else 0
 NO_WINDOW = 0x08000000 if IS_WINDOWS else 0
 
+# T-254 (audit 17.12-3 P0): delivery outcomes. Once sendall is attempted P0
+# must never fall back to a cold execution, even if the write/read failed.
+OUTCOME_NOT_SENT = "not_sent"
+OUTCOME_POSSIBLY_SENT = "possibly_sent"
+OUTCOME_COMPLETED = "completed"
+OUTCOMES = (OUTCOME_NOT_SENT, OUTCOME_POSSIBLY_SENT, OUTCOME_COMPLETED)
+
+
+def _reason(code: str, stage: str, detail: object = "") -> dict:
+    return {"code": str(code), "stage": str(stage), "detail": str(detail)[:400]}
+
+
+def _outcome(outcome: str, ok: bool, code: str, stage: str, detail: object = "",
+             error: str | None = None, **extra) -> dict:
+    payload = {"ok": bool(ok), "outcome": outcome,
+               "sent": outcome != OUTCOME_NOT_SENT,
+               "reason": _reason(code, stage, detail)}
+    if error is not None:
+        payload["error"] = error
+    elif not ok:
+        payload["error"] = str(detail) or code
+    payload.update(extra)
+    return payload
+
 
 def _log(text: str) -> None:
     try:
@@ -297,9 +321,9 @@ class WarmRoom:
         try:
             self._ensure()
         except RuntimeError as exc:
-            return {"ok": False, "sent": False, "restarted": False, "error": str(exc)}
+            return _outcome(OUTCOME_NOT_SENT, False, "ENSURE_FAILED", "ensure", exc, restarted=False)
         if self.proc is None or self.proc.stdin is None:
-            return {"ok": False, "sent": False, "restarted": False, "error": "нет QEMU"}
+            return _outcome(OUTCOME_NOT_SENT, False, "NO_QEMU", "pre_send", "нет QEMU", restarted=False)
         payload = {
             "kind": "ask", "id": ident, "task": request.get("task", ""),
             "chat": bool(request.get("chat")), "tools": request.get("tools", []),
@@ -308,25 +332,51 @@ class WarmRoom:
             "trace_id": request.get("trace_id", ""),
         }
         try:
-            with socket.create_connection(("127.0.0.1", self.ctrl_port), timeout=5) as conn:
-                conn.settimeout(timeout)
-                conn.sendall((json.dumps(payload, ensure_ascii=False) + "\n").encode("utf-8"))
-                line = conn.makefile("r", encoding="utf-8").readline()
+            conn = socket.create_connection(("127.0.0.1", self.ctrl_port), timeout=5)
         except OSError as exc:
-            return {"ok": False, "sent": False, "restarted": False,
-                    "error": f"канал задачи до отправки: {exc}"}
+            return _outcome(OUTCOME_NOT_SENT, False, "CONNECT_FAILED", "connect", exc, restarted=False)
+        line = None
+        try:
+            try:
+                conn.settimeout(timeout)
+            except (OSError, ValueError) as exc:
+                return _outcome(OUTCOME_NOT_SENT, False, "SOCKET_CONFIG", "pre_send", exc, restarted=False)
+            try:
+                conn.sendall((json.dumps(payload, ensure_ascii=False) + "\n").encode("utf-8"))
+            except (OSError, ValueError) as exc:
+                # sendall may have written a prefix; this is not a proven no-op.
+                return _outcome(OUTCOME_POSSIBLY_SENT, False, "SEND_ERROR", "send", exc, restarted=False)
+            try:
+                line = conn.makefile("r", encoding="utf-8").readline()
+            except (socket.timeout, TimeoutError) as exc:
+                return _outcome(OUTCOME_POSSIBLY_SENT, False, "READ_TIMEOUT", "read", exc, restarted=False)
+            except (OSError, ValueError, UnicodeError) as exc:
+                return _outcome(OUTCOME_POSSIBLY_SENT, False, "READ_ERROR", "read", exc, restarted=False)
+        finally:
+            try:
+                conn.close()
+            except Exception:  # noqa: BLE001
+                pass
         if not line:
-            return {"ok": False, "sent": True, "error": "QEMU закрыл канал после отправки задачи (ретрай запрещён)"}
+            return _outcome(OUTCOME_POSSIBLY_SENT, False, "EOF", "read",
+                            "QEMU закрыл канал после отправки задачи", restarted=False)
         try:
             data = json.loads(line)
-        except ValueError:
-            return {"ok": False, "sent": True, "error": "битый ответ QEMU (ретрай запрещён)"}
+        except (ValueError, TypeError) as exc:
+            return _outcome(OUTCOME_POSSIBLY_SENT, False, "BAD_JSON", "reply", exc, restarted=False)
+        if not isinstance(data, dict):
+            return _outcome(OUTCOME_POSSIBLY_SENT, False, "BAD_REPLY", "reply",
+                            "ответ QEMU не объект", restarted=False)
         self.last_active = time.time()
         if data.get("kind") == "result":
-            return {"ok": True, "sent": True, **data}
+            result = _outcome(OUTCOME_COMPLETED, True, "RESULT", "result", restarted=False)
+            result.update(data)
+            return result
         if data.get("kind") == "error":
-            return {"ok": False, "sent": True, "error": str(data.get("error", "неизвестная ошибка"))}
-        return {"ok": False, "sent": True, "error": "неизвестный ответ QEMU (ретрай запрещён)"}
+            msg = str(data.get("error", "неизвестная ошибка"))
+            return _outcome(OUTCOME_COMPLETED, False, "QEMU_ERROR", "result", msg, error=msg, restarted=False)
+        return _outcome(OUTCOME_POSSIBLY_SENT, False, "UNKNOWN_RESPONSE", "reply",
+                        "неизвестный ответ QEMU", restarted=False)
 
     def serve(self) -> int:
         RUNS.mkdir(parents=True, exist_ok=True)
@@ -373,14 +423,9 @@ class WarmRoom:
                             reply = {"ok": False, "error": "неизвестная команда"}
                         conn.sendall((json.dumps(reply, ensure_ascii=False) + "\n").encode("utf-8"))
                         if request.get("cmd") == "ask":
-                            err = str(reply.get("error", ""))
-                            # BUG-015: детерминированная ошибка гостя (например, инструмент не
-                            # выдан) — не повод выходить и перезапускать QEMU; выходим только при
-                            # потере ответа после отправки (ретрай запрещён).
-                            lost_after_send = any(
-                                marker in err for marker in ("таймаут", "закрыл", "умер", "после отправки")
-                            )
-                            if not reply.get("ok") and reply.get("sent") and lost_after_send:
+                            # T-254: exit only on the structured uncertain-delivery outcome,
+                            # never by searching free-text error markers.
+                            if reply.get("outcome") == OUTCOME_POSSIBLY_SENT:
                                 break
                             self.last_active = time.time()
                     except (OSError, ValueError) as exc:
@@ -399,20 +444,65 @@ class WarmRoom:
 
 
 # ---------------- клиент ----------------
-def _connect(request: dict, timeout: float = 20.0) -> dict | None:
+def _connect_outcome(request: dict, timeout: float = 20.0) -> dict:
     state = _read_state()
     if not state or not state.get("ready"):
-        return None
+        return {"outcome": OUTCOME_NOT_SENT, "reply": None,
+                "reason": _reason("STATE_UNAVAILABLE", "pre_send", "warm state not ready")}
     payload = dict(request)
     payload["token"] = state.get("token", "")
+    port = int(state.get("port", PORT))
     try:
-        with socket.create_connection(("127.0.0.1", int(state.get("port", PORT))), timeout=3) as sock:
+        sock = socket.create_connection(("127.0.0.1", port), timeout=3)
+    except OSError as exc:
+        return {"outcome": OUTCOME_NOT_SENT, "reply": None,
+                "reason": _reason("CONNECT_FAILED", "connect", exc)}
+    line = None
+    try:
+        try:
             sock.settimeout(timeout)
+        except (OSError, ValueError) as exc:
+            return {"outcome": OUTCOME_NOT_SENT, "reply": None,
+                    "reason": _reason("SOCKET_CONFIG", "pre_send", exc)}
+        try:
             sock.sendall((json.dumps(payload, ensure_ascii=False) + "\n").encode("utf-8"))
+        except (OSError, ValueError) as exc:
+            return {"outcome": OUTCOME_POSSIBLY_SENT, "reply": None,
+                    "reason": _reason("SEND_ERROR", "send", exc)}
+        try:
             line = sock.makefile("r", encoding="utf-8").readline()
-            return json.loads(line) if line else None
-    except (OSError, ValueError):
-        return None
+        except (socket.timeout, TimeoutError) as exc:
+            return {"outcome": OUTCOME_POSSIBLY_SENT, "reply": None,
+                    "reason": _reason("READ_TIMEOUT", "read", exc)}
+        except (OSError, ValueError, UnicodeError) as exc:
+            return {"outcome": OUTCOME_POSSIBLY_SENT, "reply": None,
+                    "reason": _reason("READ_ERROR", "read", exc)}
+    finally:
+        try:
+            sock.close()
+        except Exception:  # noqa: BLE001
+            pass
+    if not line:
+        return {"outcome": OUTCOME_POSSIBLY_SENT, "reply": None,
+                "reason": _reason("EOF", "read", "daemon closed connection after request")}
+    try:
+        reply = json.loads(line)
+    except (ValueError, TypeError) as exc:
+        return {"outcome": OUTCOME_POSSIBLY_SENT, "reply": None,
+                "reason": _reason("BAD_JSON", "reply", exc)}
+    if not isinstance(reply, dict):
+        return {"outcome": OUTCOME_POSSIBLY_SENT, "reply": None,
+                "reason": _reason("BAD_REPLY", "reply", "daemon reply is not an object")}
+    return {"outcome": OUTCOME_COMPLETED, "reply": reply,
+            "reason": _reason("REPLY", "reply")}
+
+
+def _connect(request: dict, timeout: float = 20.0) -> dict | None:
+    """Compatibility wrapper for ping/stop: only a completed reply is usable."""
+    result = _connect_outcome(request, timeout)
+    if result.get("outcome") == OUTCOME_COMPLETED and isinstance(result.get("reply"), dict):
+        return result["reply"]
+    return None
 
 
 def _spawn_daemon() -> None:
@@ -515,25 +605,50 @@ def client_ask(criteria_path: Path, out_path: Path, seconds: float) -> int:
             pass
         print("warm: тёплая комната недоступна (холодный fallback)" + (f": {error}" if error else ""))
         return 10
-    reply = _connect(request, timeout=float(seconds or 420) + 40.0)
-    if reply is None:
-        print("warm: нет ответа демона (до отправки — холодный fallback)")
+    client_result = _connect_outcome(request, timeout=float(seconds or 420) + 40.0)
+    client_outcome = client_result.get("outcome")
+    client_reason = client_result.get("reason") or {}
+    if client_outcome == OUTCOME_NOT_SENT:
+        print(f"warm: outcome=not_sent reason={client_reason.get('code', 'UNKNOWN')} "
+              f"detail={client_reason.get('detail', '')} (холодный fallback)")
         return 10
-    if reply.get("ok"):
-        try:
-            journal = bytes.fromhex(str(reply.get("journal_hex", "")))
-        except ValueError:
-            print("warm: битый журнал от демона (ретрай запрещён)")
-            return 11
+    if client_outcome != OUTCOME_COMPLETED:
+        print(f"warm: outcome=possibly_sent reason={client_reason.get('code', 'UNKNOWN')} "
+              f"detail={client_reason.get('detail', '')} (ретрай запрещён)")
+        return 11
+    reply = client_result.get("reply")
+    if not isinstance(reply, dict):
+        print("warm: outcome=possibly_sent reason=BAD_REPLY (ретрай запрещён)")
+        return 11
+    reply_outcome = reply.get("outcome")
+    reply_reason = reply.get("reason") if isinstance(reply.get("reason"), dict) else {}
+    if reply_outcome == OUTCOME_NOT_SENT:
+        print(f"warm: outcome=not_sent reason={reply_reason.get('code', 'UNKNOWN')} "
+              f"detail={reply_reason.get('detail', '')} (холодный fallback)")
+        return 10
+    if reply_outcome != OUTCOME_COMPLETED:
+        print(f"warm: outcome=possibly_sent reason={reply_reason.get('code', 'UNKNOWN_OUTCOME')} "
+              f"detail={reply_reason.get('detail', '')} (ретрай запрещён)")
+        return 11
+    if not reply.get("ok"):
+        code = reply_reason.get("code", "DAEMON_ERROR")
+        print(f"warm: outcome=completed reason={code} "
+              f"detail={reply_reason.get('detail', reply.get('error', ''))} (ретрай запрещён)")
+        return 11
+    try:
+        journal = bytes.fromhex(str(reply.get("journal_hex", "")))
+    except (ValueError, TypeError):
+        print("warm: outcome=completed reason=BAD_JOURNAL (ретрай запрещён)")
+        return 11
+    try:
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_bytes(journal)
-        print(f"warm: готово, журнал {len(journal)} байт, статус {reply.get('status')}")
-        return 0
-    if reply.get("sent"):
-        print(f"warm: задача отправлена, ответа нет: {reply.get('error')} (ретрай запрещён)")
+    except OSError as exc:
+        print(f"warm: outcome=completed reason=JOURNAL_SAVE_FAILED detail={exc} (ретрай запрещён)")
         return 11
-    print(f"warm: до отправки не вышло: {reply.get('error')} (холодный fallback)")
-    return 10
+    print(f"warm: outcome=completed reason=RESULT detail={reply_reason.get('code', 'RESULT')}")
+    print(f"warm: готово, журнал {len(journal)} байт, статус {reply.get('status')}")
+    return 0
 
 
 def main() -> int:
