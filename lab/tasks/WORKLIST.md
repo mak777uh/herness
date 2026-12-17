@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T22:11:24Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T22:29:59Z`.
 
 ## Сводка
-- всего задач: 213
-- open: 1; active: 0; blocked: 55; done: 157
+- всего задач: 214
+- open: 1; active: 0; blocked: 55; done: 158
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -138,6 +138,7 @@
 
 ## Закрытые (последние)
 
+- `T-319` — PASS · 2026-12-17T22:29:59Z — P0 enforcement remediation after T-313: reconcile active read/list/search cards vs runtime + missing exceed tests
 - `T-313` — PASS · 2026-12-17T22:11:24Z — P0 full enforcement coverage for active read/list/search — classification + exceed tests
 - `T-315` — PASS · 2026-12-17T22:08:36Z — P1 EXTERNAL-USE-2 — genuinely new frozen benchmark design (distinct from v2)
 - `T-317` — PASS · 2026-12-17T21:16:20Z — QF living-organism gates: E1/E2/E6/E3 cheap refutations with kill criteria
@@ -157,7 +158,6 @@
 - `T-300` — PASS · 2026-12-17T18:50:50Z — BUG-027 P2: fix plus-menu clipped below viewport at 1280x720 (VF-299-1), new screenshots/tests
 - `T-299` — PASS · 2026-12-17T18:07:04Z — Daily UI visual audit after latest UI changes: capture fresh temp-home screenshot set (no /ask/active)
 - `T-298` — PASS · 2026-12-17T17:08:50Z — Release candidate dry-run: build v0.2.2 full bundle with runtime d3220c8c + UI ui-v0.2.6 (no publish)
-- `T-297` — PASS · 2026-12-17T16:36:55Z — EXTERNAL-USE-1 final results synthesis + owner decisions reconciliation (docs only, no calls)
 
 ## Stuck-guard
 

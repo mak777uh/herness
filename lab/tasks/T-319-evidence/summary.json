@@ -1,0 +1,38 @@
+{
+  "task": "T-319 enforcement remediation after T-313 (active read/list/search only)",
+  "verdict": "PASS as bounded assessment/blocker record; NO runtime/card/registry/behavior change remains; all gaps OWNER DECISION/WAIVER REQUIRED; no operator waiver",
+  "head": "9731e654deaa7c9bb32767351f97cb8945fbeca5",
+  "attempted_reverted": "read/search card truth edits; validation passed but build_registry/check_policy_parity failed due owner-signed pinned card hashes; cards reverted; both checks pass after revert",
+  "gaps": [
+    "read output 8192 vs card 8000; line_count/lines.max unused; max_bytes_read 64KiB vs 1MiB",
+    "search card 0/0/0/100 vs runtime 500/4/1MiB/40; query256 unenforced",
+    "list/search output_bytes 8000/32000 vs no runtime cap; search registry 16000",
+    "wall/cpu/memory/max_open_fds declarative/no setrlimit",
+    "read >1MiB exceed test blocked W03 loopmod test edit; no new tests"
+  ],
+  "owner_decisions": [
+    "T319-D1 re-admit corrected read/search cards or waive card/runtime drift",
+    "T319-D2 list/search output truncation or waiver",
+    "T319-D3 OS wall/cpu/memory/fd enforcement or declarative waiver",
+    "T319-D4 W03 successor for read >1MiB test/query/line_count enforcement or waiver",
+    "T319-D5 net special unchanged"
+  ],
+  "checks": {
+    "build_registry_after_revert": "rc0",
+    "policy_parity_after_revert": "rc0",
+    "run_lab": "rc0",
+    "check_plan": "0 errors/21 warnings",
+    "pointers": "0",
+    "seal": "checked"
+  },
+  "not_claimed": [
+    "no card truth fixed",
+    "no runtime/loopmod change",
+    "no new tests added",
+    "no owner waiver granted",
+    "no OS enforcement/output cap",
+    "no net change",
+    "no new powers/active/network",
+    "no new audit"
+  ]
+}

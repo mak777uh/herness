@@ -1,0 +1,20 @@
+{
+ "schema":"herness.t319.enforcement-remediation.v1","task":"T-319","status":"PASS as bounded remediation assessment/blocker record; NO runtime/card/registry/behavior changes remain; all gaps OWNER DECISION/WAIVER REQUIRED; no operator waiver claimed; QF-hold T-317 NO-GO; T-318 blocked",
+ "base":"T-313 active coverage 51 rows; T-302 facts; active read/list/search; net special not active",
+ "attempt_reverted":{"changes_tried":["read card output_bytes 8000->8192, max_bytes_read 65536->1048576, purpose corrected, stale line_count/lines.max removed, from_line optional","search card max_files 0->500, max_depth 0->4, max_bytes_read 0->1048576, matches.max 100->40, query max 256 removed, purpose 40"],"result":"card edits made registry/parity fail: card SHA differs from owner-signed admitted registry events; cards reverted; no card/registry/runtime change in final tree","evidence":["build-registry-check.log rc1","policy-parity.log rc1","build-registry-check-after-revert.log rc0","policy-parity-after-revert.log rc0"]},
+ "pinned_cards":{"read":"sha256:ee8bc900338b1be27bbb571a6ea2487b61885f3de93d09cd40d12a2cd008221d","search":"sha256:018f40712d8af7dbc1e644f2131d2d4f706963eafd7c71eda1a02301b6ac6dfd","list":"sha256:2cce4b7d33a8851e5a0c122dbd29484243bac9beb42c4b9b51d7ffe15589e661","note":"README values abbreviated in report; exact state values in registry.state.json, owner_signed true D-42 seq 18/20"},
+ "dispositions":[
+  {"id":"T319-D1","gap":"read card output_bytes 8000 vs runtime 8192","status":"OWNER DECISION/WAIVER REQUIRED","detail":"card owner-pinned; card truth needs owner-signed re-admission; no runtime change"},
+  {"id":"T319-D1","gap":"read line_count input / outputs.lines.max 200 unused","status":"OWNER DECISION/WAIVER REQUIRED","detail":"removal needs card re-admission/design; runtime from_line only; no runtime change"},
+  {"id":"T319-D1","gap":"read max_bytes_read 65536 vs runtime 1MiB","status":"OWNER DECISION/WAIVER REQUIRED","detail":"card pinned; no runtime change"},
+  {"id":"T319-D1","gap":"search card zeros/100 vs runtime 500/4/1MiB/40","status":"OWNER DECISION/WAIVER REQUIRED","detail":"card pinned; no runtime change"},
+  {"id":"T319-D1","gap":"search query max_bytes 256 not enforced","status":"OWNER DECISION/WAIVER REQUIRED","detail":"card stale; removal needs owner re-admission or safe W03 enforcement; no code"},
+  {"id":"T319-D2","gap":"list/search output_bytes 8000/32000 vs no runtime cap; search registry 16000","status":"OWNER DECISION/WAIVER REQUIRED","detail":"truncation semantics; registry conflict; no enforcement"},
+  {"id":"T319-D3","gap":"wall/cpu/memory/max_open_fds declarative; no setrlimit","status":"OWNER DECISION/WAIVER REQUIRED","detail":"no OS enforcement claim; separate OS prereg or waiver"},
+  {"id":"T319-D4","gap":"missing read >1MiB exceed test","status":"BLOCKED OWNER/W03 DECISION REQUIRED","detail":"requires W03-governed loopmod test edit/successor/prereg; not done; static check loopmod.rs:1149 remains; existing cargo 257 passed baseline"},
+  {"id":"T319-D4","gap":"missing line_count/query max/output cap tests","status":"OWNER DECISION/WAIVER REQUIRED","detail":"stale card limits; existing runtime-enforced caps tested; non-enforced output caps not silently tested"},
+  {"id":"T319-D5","gap":"net special path","status":"unchanged","detail":"not active/granted; T-319 active read/list/search only; no live/net/activation"}
+ ],
+ "not_claimed":["no card truth fixed","no runtime/loopmod behavior change","no new tests added","no owner waiver granted by operator","no OS enforcement","no list/search output byte cap","no net change","no new powers/active/network","no new audit"],
+ "evidence":["lab/reports/T-319-ENFORCEMENT-REMEDIATION.md","lab/tasks/T-319-evidence/REPORT.md","lab/tasks/T-319-evidence/gap-register.json","lab/tasks/T-319-evidence/build-registry-check-after-revert.log","lab/tasks/T-319-evidence/policy-parity-after-revert.log","research/outputs/enforcement-active-remediation-t319.json"]
+}

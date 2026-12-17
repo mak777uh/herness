@@ -1,0 +1,91 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-319 PASS bounded assessment/blocker: attempted card truth edits reverted because owner-signed registry pins active cards; all gaps OWNER DECISION/WAIVER REQUIRED; no runtime/card/registry/loopmod/behavior change; no new tests/powers/active/network; QF-hold T-317 NO-GO; T-318 blocked.",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-319-ENFORCEMENT-REMEDIATION.md",
+      "sha256": "a03d3120272eee67ff61fc5a008eddf4975b8fcbdb4980bcf2fafab647b53270"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-319-ENFORCEMENT-REMEDIATION.json",
+      "sha256": "fedb622264b664ca1ea06f898e8f6107b57ae37f87c2dd4866dbf72848d2459a"
+    },
+    {
+      "kind": "file",
+      "ref": "research/outputs/enforcement-active-remediation-t319.json",
+      "sha256": "fedb622264b664ca1ea06f898e8f6107b57ae37f87c2dd4866dbf72848d2459a"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-319-evidence/REPORT.md",
+      "sha256": "1f823626035a6406995a237354827dd65f72c5f0d8eec5b12d3a855f84c3cfb1"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-319-evidence/gap-register.json",
+      "sha256": "fedb622264b664ca1ea06f898e8f6107b57ae37f87c2dd4866dbf72848d2459a"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-319-evidence/summary.json",
+      "sha256": "ce8744520af1fb9ad11101c5c2bc825e12876e0e6b7e70110732b835c72a031d"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-319-evidence/build-registry-check.log",
+      "sha256": "f8a74d4a97cdd1ab70980c0414da8590efeb725fb50b9e43926e3776b5676378"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-319-evidence/build-registry-check-after-revert.log",
+      "sha256": "a5451826fe8ac643cac1dcd44723417411fb78c9e0a9d99ff1b0de33a8fc3f36"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-319-evidence/policy-parity.log",
+      "sha256": "ee920ca161acb9cb8129dfb49068963afc4b7a22dd0c07af10e10e9581406f8e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-319-evidence/policy-parity-after-revert.log",
+      "sha256": "6ed6af0a70cbcdb6efe2d7f4b512b4660a9cf6bb9b1b1519ab518f06a67ffa3b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-319-evidence/record.log",
+      "sha256": "0015409216749cb73516efe87106fbe179ecde792488ed6c1d619753807a734a"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-319-evidence/build-lab.log",
+      "sha256": "3d4dfa9f21bc152857e647e558fafae0ed368ff37a98d76e456c6056aabb018c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-319-evidence/run-lab.log",
+      "sha256": "09bff1dd6a8160d9004d8179a00a9327e04c362664584109a48afba5b08f1405"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-319-evidence/finalize_t319.py",
+      "sha256": "5fb19561911f7af837913e774cac631aa4fa1cbd2b1c04156d718c242b894ea5"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-319-evidence/fix_t319_final.py",
+      "sha256": "6289ce85a482465dd462bea99e9cec2e1877121c709448775ea79f481251d493"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-319-evidence/finalize.log",
+      "sha256": "387fd11bb8c948ccd43fd4469145ea23ae3f9fe1c80f58406df5c41517ebc0a6"
+    }
+  ],
+  "limitations": "Bounded assessment/blocker record only. Card truth edits were attempted then fully reverted: active read/list/search cards are pinned in owner-signed registry admission; changing cards breaks build_registry/check_policy_parity. No runtime/loopmod/card/registry/behavior changes remain; no new tests; all gaps need OWNER DECISION/WAIVER (T319-D1..D4); read >1MiB test blocked on W03 successor; no operator waiver; no new powers/active/network; QF-hold T-317 NO-GO; T-318 blocked."
+}
