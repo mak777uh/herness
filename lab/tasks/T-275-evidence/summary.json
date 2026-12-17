@@ -1,0 +1,46 @@
+{
+  "task": "T-275 M1 host-worker/Python launcher separate feasibility + sealed prereg (no active change)",
+  "verdict": "PASS (plan/prereg only)",
+  "start_head": "0a4270ae",
+  "head": "0a4270aef025ae92ca39b985a90bd515f7eed321",
+  "prereg": {
+    "id": "E-0211",
+    "path": "lab/prereg/M1-HOST-WORKER-R1.json",
+    "sha256": "b6b64dea66bc7c3a8a1d5c45fbd606721b2a1d34ba647961bb47271095033fad",
+    "status": "open"
+  },
+  "calls_in_t275": 0,
+  "implementation_in_t275": false,
+  "m1_status": "PARTIAL",
+  "m1_answer": "NO — host-worker/Python launcher cannot close M1 alone: max pwsh child 819.6ms; T-269 real median total 5546 -> optimistic floor 4726.4ms >4s; T-271 A0 6891.5 -> optimistic 6071.9ms >4s; provider medians 2326/3420ms dominate; even removing full enqueue median 1089 gives 4457ms >4s.",
+  "max_gain_ms": 819.6,
+  "candidate": "temp-only persistent host worker/Python launcher (one warm accept executor per block); thin Python wrapper rejected",
+  "pilot": {
+    "prompts": [
+      "привеь",
+      "расскажи стих"
+    ],
+    "cycles": 2,
+    "n_per_arm": 4,
+    "order": "pre-chosen/recorded; one block/arm pilot limitation",
+    "env": "temp 8792/8797+lock; HERNESS_ACCEPT_PROFILE=1; local fixed upstream/temp bridge only; zero real provider calls",
+    "primary": "enqueue_to_worker_ms median and paired rows; co-primary total_ms/server/HTTP",
+    "decision": "feasibility/parity gate first; signal only if all guards pass AND enqueue median drop >=300ms AND >=3/4 paired lower AND total median lower -> larger separate prereg only; no M1 PASS on n=4"
+  },
+  "risks": [
+    "persistent entrypoint/owner-gated bypass",
+    "owner-auth credentials in worker/logs",
+    "accept/stream/state leak across asks",
+    "provider key isolation",
+    "orphan worker/lifecycle",
+    "implementation size/semantic parity"
+  ],
+  "scope": "no implementation; no active/GUI/intake/launcher/recovery owner-gated/default/provider/prompt/budget/existing-sealed/loopmod/accept/gates changes; no new agents; zero calls",
+  "checks": {
+    "prereg": "rc0 201 preregs sensitivity 201/201",
+    "lab_validate": "rc0 212 experiments",
+    "seal": "0 problems",
+    "pointers": "0 problems (after final report check)"
+  },
+  "ci": "pending at finalize; prior T-273 0a4270ae gates 49992956542 success"
+}

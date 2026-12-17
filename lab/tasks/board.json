@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T06:32:55Z",
+  "updated_at": "2026-12-17T06:49:04Z",
   "tasks": [
     {
       "id": "T-101",
@@ -11123,6 +11123,124 @@
       "trace_id": null,
       "blocked_by": [
         "T-267"
+      ]
+    },
+    {
+      "id": "T-274",
+      "title": "T-267 follow-up: UI finalization failure visibility — exit7 / finalization.json, no fake UNKNOWN",
+      "kind": "fix",
+      "goal": "T-267 introduced execution/delivery/telemetry separation: unrecoverable delivery exits 7 with finalization.json; GUI display for finalization failure was not added. Reproduce/define temp UI/room_ui mapping for exit7 + FINALIZATION_FAILURE: show human-readable delivery failure with next step, preserve verdict, no generic UNKNOWN/false success; telemetry-only failure after delivered answer must not show failure; use structured finalization.json if present. Add tests (temp, no active) covering exit7, telemetry fail non-fatal, missing/corrupt finalization; no sealed/accept/loopmod/gates weakening; no deploy/active; evidence/CI.",
+      "acceptance": "UI/room_ui display of delivery failure distinct from generic UNKNOWN; telemetry fail non-fatal; tests; no active/sealed; evidence/CI.",
+      "status": "claimed",
+      "owner": "room-ui",
+      "impact": 4,
+      "cost": "S",
+      "tie": 30,
+      "created_at": "2026-12-17T06:42:30Z",
+      "claimed_at": "2026-12-17T06:42:30Z",
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-267"
+      ]
+    },
+    {
+      "id": "T-275",
+      "title": "M1 host-worker/Python launcher separate feasibility + sealed prereg (no active change)",
+      "kind": "review",
+      "goal": "After E-0209/E-0210 and T-268: provider/rounds dominate; pwsh child 614–820ms; mock host path ≤4s; real still >4s. T-268 says host-worker/Python launcher separate A/B only; T-273 recovery launcher owner-gated. Read HOST-WORKER-OPTION.md, do not modify active/deploy; produce sealed prereg/plan for a bounded temp-only host worker/Python launcher A/B (what changes, expected max gain, risks to recovery/owner-auth, tests, same prompts/cost guards, n, decision rule; explicitly say whether it can close M1 given provider). No implementation if it would touch launcher/recovery owner-gated; no default/provider/prompt/budget/active/sealed changes; evidence/CI.",
+      "acceptance": "Sealed host-worker prereg/decision or honest stop; no active/owner-gated change; evidence.",
+      "status": "done",
+      "owner": "herness-dev",
+      "impact": 4,
+      "cost": "S",
+      "tie": 25,
+      "created_at": "2026-12-17T06:42:49Z",
+      "claimed_at": "2026-12-17T06:42:50Z",
+      "finished_at": "2026-12-17T06:49:04Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "T-275 sealed E-0211 host-worker/Python launcher prereg/plan: temp-only persistent worker feasibility, max gain ~0.82s, honest M1 NO, feasibility/parity gate, same prompts/local fixed upstream, n=4/arm pilot, quality/format/cost guards, owner-gated/recovery risk register; zero calls/implementation in T-275",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "T-275 arithmetic from T-268 microbench/T-269/T-271: T-269 real median 5546ms minus max pwsh 819.6ms = 4726.4ms >4s; T-271 A0 median 6891.5->6071.9ms; provider medians 2326/3420ms dominate; host candidate margin-only",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-275-evidence/HOST-WORKER-PLAN.md",
+          "sha256": "8359719521c5d50fa891f321ad43af57639848682f4044bfad1149609f4f4a8a"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-275-evidence/REPORT.md",
+          "sha256": "9dcafd62ce792ade3a9369593ebfed0cc33728cfd3c4f1b73276bfa1e632b83e"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-275-evidence/summary.json",
+          "sha256": "f9a9af6bc808372c4b006daa5d3ca99096a052e77198bd90f2abd4de05eac999"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-275-evidence/analysis.json",
+          "sha256": "e1c699ee4bbd897fe7798d45521aaf7f96fdfe1a8a389e6bd8b82019b6ad04ce"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-275-evidence/analyze_host_worker_option.py",
+          "sha256": "c4896730edcbdc88fda70ff3a07ad824adbfbb9edfdc0838f5f32c9b7573d033"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-275-evidence/prereg-sealed.txt",
+          "sha256": "cc3bb08ac3472bf4a63a84d46e1b9e912b471accdfeebc0320f317b1bbf0d3cd"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-275-evidence/prereg-check.txt",
+          "sha256": "223967fc59c1a109bde965d7ac005a5f2a9345cce51e5e3fcb14ea914d1e048e"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-275-evidence/lab-validate.txt",
+          "sha256": "bd52d638099c51afd0c14a38a3528e010fc8b93dd664af1ef1427a4e17ae4ed4"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/prereg/M1-HOST-WORKER-R1.json",
+          "sha256": "b6b64dea66bc7c3a8a1d5c45fbd606721b2a1d34ba647961bb47271095033fad"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/prereg/M1-HOST-WORKER-R1.json.sha256",
+          "sha256": "612478830e7011bce7505d6ba203e0c9a8a27d47d5b90449ef43fba30ce4d0e2"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/registry.json",
+          "sha256": "aed274d9307eb6af947037400f621f4fe50e6a18fdaca4f4776d7568d1028a3f"
+        }
+      ],
+      "limitations": "T-275 PASS (feasibility/plan/prereg only), M1 PARTIAL, zero calls/implementation. Sealed E-0211 lab/prereg/M1-HOST-WORKER-R1.json (open) for a bounded temp-only persistent host-worker/Python-launcher A/B: A0 current per-ask pwsh vs H1 one warm accept executor per block; thin Python wrapper rejected; temp 8792/8797+lock, local fixed upstream only (no real provider), same two prompts x2 cycles n=4/arm pilot, quality/format/cost guards, pre-A/B parity/feasibility gate, signal requires >=300ms enqueue median drop AND >=3/4 paired lower AND total median lower, then larger separate prereg only; no default/active/rollout/M1 PASS on n=4. Honest M1 answer NO: max pwsh child 819.6ms; T-269 real median 5546 -> optimistic floor 4726.4ms >4s; T-271 A0 6891.5 -> 6071.9ms; provider medians 2326/3420ms dominate; even full median enqueue removal 1089ms -> 4457ms >4s. Risks: persistent host entrypoint/recovery/owner-auth boundaries, no credentials/new permissions, accept/stream/state leakage across asks, provider/key isolation, orphan worker/lifecycle, parity implementation nontrivial; any active/owner-gated launcher/recovery changes -> honest stop. No active/GUI/intake/launcher/recovery owner-gated/default/provider/prompt/budget/existing-sealed/loopmod/accept/gates changes; no new agents. Prereg 201/201 sensitivity; lab validate 212 experiments; seal/pointers 0. CI pending at finalize; prior T-273 0a4270ae CI 49992956542 success.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-273"
       ]
     }
   ]

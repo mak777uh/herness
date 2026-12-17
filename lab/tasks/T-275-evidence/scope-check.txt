@@ -1,0 +1,3 @@
+T-275 staged prohibited files (must be empty):
+
+Note: unstaged concurrent T-274 room_ui/herness-ui changes and intake working-tree files were not modified or staged by T-275.

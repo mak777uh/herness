@@ -2170,6 +2170,15 @@
    "updated": "2026-12-17",
    "note": "T-271 executed E-0210 pilot A0 default vs P1 low: 4 rows/arm, same prompts, all PASS/calls1; provider median 3420→3842ms (ratio 1.123), paired lower 1/4, total median 6891.5→7875.5; P1 row3 provider 18009ms outlier preserved; no pilot signal -> reject low for now, default unchanged, M1 PARTIAL; manual blind/independent quality guard not met; no active/sealed/default/prompt/budget/threshold changes.",
    "conclusion": "lab/tasks/T-271-evidence/REPORT.md"
+  },
+  {
+   "id": "E-0211",
+   "title": "M1-HOST-WORKER-R1: temp-only persistent host worker/Python launcher feasibility + local-fixed-provider A/B (separate from provider/effort)",
+   "hypothesis": "Persistent temp-only host worker/Python launcher may remove per-ask pwsh startup (enqueue_to_worker_ms) within temp constraints without semantic/quality/cost/owner-gated regression, but cannot close real M1 alone; provider/rounds dominate.",
+   "prereg": "lab/prereg/M1-HOST-WORKER-R1.json",
+   "status": "open",
+   "updated": "2026-12-17",
+   "note": "T-275 plan-only: sealed E-0211, zero calls/implementation. Bounded temp-only A/B plan (A0 current per-ask pwsh vs H1 persistent host worker/Python launcher) with feasibility/parity gate, same prompts/local fixed upstream, n=4/arm pilot, quality/format/cost guards, owner-gated/recovery risk register; no active/default/provider/prompt/budget/existing-sealed changes. Honest M1 answer: host alone cannot close M1 (max gain ~0.8s; real median remains >4s)."
   }
  ]
 }

@@ -1,0 +1,116 @@
+{
+  "schema": "t275-host-worker-feasibility-v1",
+  "calls": 0,
+  "inputs": {
+    "pwsh_child_ms_all": [
+      613.9,
+      614.5,
+      637.5,
+      640.5,
+      643.2,
+      673.7,
+      695.8,
+      695.9,
+      739.7,
+      746.4,
+      747.1,
+      819.6
+    ],
+    "python_child_ms_all": [
+      91.7,
+      97.0,
+      98.4,
+      101.1,
+      103.4,
+      103.5,
+      106.5,
+      107.1,
+      108.7,
+      114.5,
+      116.9,
+      135.4
+    ],
+    "pwsh_child_min": 613.9,
+    "pwsh_child_max": 819.6,
+    "python_child_min": 91.7,
+    "python_child_max": 135.4,
+    "t269_mock_total_ms": [
+      3107,
+      2887,
+      2802,
+      2760
+    ],
+    "t269_mock_median_total_ms": 2844.5,
+    "t269_real_total_ms": [
+      4955,
+      7146,
+      5088,
+      6004
+    ],
+    "t269_real_median_total_ms": 5546.0,
+    "t269_real_enqueue_ms": [
+      1073,
+      1091,
+      1087,
+      1106
+    ],
+    "t269_real_median_enqueue_ms": 1089.0,
+    "t269_real_provider_ms": [
+      1900,
+      3896,
+      1732,
+      2752
+    ],
+    "t269_real_provider_median_ms": 2326.0,
+    "t269_real_host_total_median_ms": 3251.0,
+    "t269_mock_provider_median_ms": 78.0,
+    "t271_A0_total_ms": [
+      6008,
+      7589,
+      6480,
+      7303
+    ],
+    "t271_A0_median_total_ms": 6891.5,
+    "t271_A0_provider_median_ms": 3420.0,
+    "t271_A0_host_total_median_ms": 3620.0,
+    "t271_P1_median_total_ms": 7875.5,
+    "t271_P1_provider_median_ms": 3842.0
+  },
+  "bounds": {
+    "max_save_from_pwsh_child_ms": 819.6,
+    "real_rows_after_max_save_ms": [
+      4135.4,
+      6326.4,
+      4268.4,
+      5184.4
+    ],
+    "real_median_after_max_save_ms": 4726.4,
+    "a0_rows_after_max_save_ms": [
+      5188.4,
+      6769.4,
+      5660.4,
+      6483.4
+    ],
+    "a0_median_after_max_save_ms": 6071.9,
+    "unrealistic_all_enqueue_removed_real_rows_ms": [
+      3882,
+      6055,
+      4001,
+      4898
+    ],
+    "unrealistic_all_enqueue_removed_real_median_ms": 4457.0,
+    "max_remove_entire_enqueue_ms": 1106,
+    "m1_can_close_on_host_alone": false,
+    "why": "Even subtracting the max observed pwsh child startup (819.6ms) from every T-269 real row leaves all rows and median >4s; even unrealistic removal of entire median enqueue (1089ms) leaves median 4457ms >4s; T-271 A0 provider median 3420ms dominates. Host candidate is margin-only; provider/rounds must change separately."
+  },
+  "decision": {
+    "sealed_prereg": "lab/prereg/M1-HOST-WORKER-R1.json",
+    "experiment": "E-0211",
+    "plan_only": true,
+    "implementation_in_t275": false,
+    "m1": "PARTIAL",
+    "candidate": "temp-only persistent host worker/Python launcher (one warm accept worker per block); thin Python wrapper rejected",
+    "pilot_signal_rule": "all guards pass AND enqueue median drop >=300ms AND >=3/4 paired enqueue lower AND total median lower -> larger separate prereg only",
+    "max_gain_statement": "observed pwsh child 614-820ms upper bound; Python child 92-135ms; expected net host saving <=~0.82s, not enough for M1 alone"
+  }
+}
