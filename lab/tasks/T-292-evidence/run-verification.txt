@@ -1,0 +1,47 @@
+[ok] six rows exactly — 6
+[ok] row ids U07..U12 in order
+[ok] every prompt exact frozen bank wording
+[ok] prompt hashes match frozen snapshot
+[ok] questions file has only holdout prompts, no dev
+[ok] all calls <= 24 budget — [3, 3, 20, 7, 1, 11]
+[ok] all seconds <= 420 budget — [13.6, 19.5, 74.8, 48.2, 13.2, 63.8]
+[ok] all rows delivered (delivery_failed false)
+[ok] all rows have nonempty raw answer
+[ok] six T-292 run ids in telemetry — 6
+[ok] telemetry rows = six T-292 + retained pre-existing — lines=9 uniqueRuns=9 preexisting=3
+[ok] telemetry fields consistent with result rows (finished_at normalized)
+[ok] U07 stream exists/id matches telemetry — run=T-20261217T184905-a52af921; stream_ids=['T-20261217T184905-a52af921']
+[ok] U07 journal nonempty — 28832
+[ok] U07 stream has done event — last=done
+[ok] U08 stream exists/id matches telemetry — run=T-20261217T184919-bb8fc6c9; stream_ids=['T-20261217T184919-bb8fc6c9']
+[ok] U08 journal nonempty — 27918
+[ok] U08 stream has done event — last=done
+[ok] U09 stream exists/id matches telemetry — run=T-20261217T184938-78c1cc83; stream_ids=['T-20261217T184938-78c1cc83']
+[ok] U09 journal nonempty — 88168
+[ok] U09 stream has done event — last=done
+[ok] U10 stream exists/id matches telemetry — run=T-20261217T185053-5fb21a71; stream_ids=['T-20261217T185053-5fb21a71']
+[ok] U10 journal nonempty — 57792
+[ok] U10 stream has done event — last=done
+[ok] U11 stream exists/id matches telemetry — run=T-20261217T185141-9a74c03b; stream_ids=['T-20261217T185141-9a74c03b']
+[ok] U11 journal nonempty — 11435
+[ok] U11 stream has done event — last=done
+[ok] U12 stream exists/id matches telemetry — run=T-20261217T185155-ff78e30b; stream_ids=['T-20261217T185155-ff78e30b']
+[ok] U12 journal nonempty — 79177
+[ok] U12 stream has done event — last=done
+[ok] frozen docs unchanged after
+[ok] T-288 frozen snapshot unchanged
+[ok] bank unchanged after
+[ok] history unchanged after
+[ok] lock released
+[ok] raw temp root removed
+[ok] six per-question answer files present
+[ok] six per-question stream files present
+[ok] six per-question journal files present
+T-292 run verification: 39/39 ok; failed=0
+raw rows summary:
+  U07: verdict=PASS kind=ok calls=3 seconds=13.6 http_seconds=13.67 answer_chars=879 first_feedback_ms=31 reason= diagnostic=None
+  U08: verdict=FAIL kind=error calls=3 seconds=19.5 http_seconds=19.48 answer_chars=44 first_feedback_ms=27 reason= diagnostic=None
+  U09: verdict=FAIL kind=stalled calls=20 seconds=74.8 http_seconds=74.8 answer_chars=56 first_feedback_ms=25 reason=missing_path_without_path diagnostic=None
+  U10: verdict=FAIL kind=error calls=7 seconds=48.2 http_seconds=48.35 answer_chars=44 first_feedback_ms=29 reason= diagnostic=None
+  U11: verdict=PASS kind=ok calls=1 seconds=13.2 http_seconds=13.27 answer_chars=1422 first_feedback_ms=25 reason= diagnostic=None
+  U12: verdict=FAIL kind=error calls=11 seconds=63.8 http_seconds=63.8 answer_chars=45 first_feedback_ms=51 reason=missing_path_without_path diagnostic=None

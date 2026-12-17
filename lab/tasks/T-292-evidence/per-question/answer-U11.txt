@@ -1,0 +1,18 @@
+Таблица по /mnt/docs/SELF-EXTENSION-MVP.md (документ — спека, но в §2 перечислены реальные строительные блоки):
+
+**Уже реализовано / проверено**
+
+| # | Элемент | Цитата и строка |
+|---|---|---|
+| 1 | Декларативные UI-модули (манифест `herness.ui-module.v1`, панель «Модули», hot-reload, digest SHA-256, LKG enabled) | `docs/SELF-EXTENSION-MVP.md:39` «T-109..116/127: манифест `herness.ui-module.v1`» |
+| 2 | Cell forge read-only (спека `herness.cell-spec.v1`, только read/list/search, owner-auth approve/revoke, запуск в temp-копии) | `docs/SELF-EXTENSION-MVP.md:40` «T-124: `herness.cell-spec.v1`, только `read/list/search`» |
+| 3 | Self-spawn, owner-gated (request → pending-очередь → owner CLI approve/deny → host-брокер) | `docs/SELF-EXTENSION-MVP.md:41` «T-130: request → pending-очередь → owner CLI approve/deny» |
+
+**Будущее / нереализованное**
+
+| # | Элемент | Цитата и строка |
+|---|---|---|
+| 1 | R1 Sandboxed patch (MVP phase 1: staging → canonical/digest → owner approval → verify → атомарное применение) | `docs/SELF-EXTENSION-MVP.md:57` «**эта спецификация; не реализовано**» |
+| 2 | Остаток recovery core (owner break-glass, watchdog, rescue-агент/CLI, R1–R10 E2E) — обязателен до активации self-extension | `docs/SELF-EXTENSION-MVP.md:42` «**T-235 open (blocked)**: остаток recovery core» |
+
+Дополнительно к нереализованному: `docs/SELF-EXTENSION-MVP.md:48` «нет WASM/UI-слотов/cell builder (T-226/T-227)».

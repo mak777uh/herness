@@ -1,0 +1,168 @@
+{
+  "schema": "herness.external-use-1.t292.run-plan.v1",
+  "task": "T-292",
+  "status": "preregistered_not_yet_run",
+  "created_at_utc": "2026-12-17T15:48:17.333693+00:00",
+  "owner_authorization": "Owner authorized EXTERNAL-USE-1 from history; T-292 holdout batch authorized by lead after T-288/289 dev frozen and T-290/291 BUG-024 host fix deployed",
+  "scope": "ONLY holdout half U07..U12 (EXTERNAL-USE-1-D07..D12) from frozen T-287 bank; dev U01..U06 not selected/not rerun; no scoring/tuning",
+  "questions": [
+    {
+      "id": "U07",
+      "type": "single",
+      "provenance": "derived_replacement",
+      "prompt_sha256": "29f81e9d42cf5876bf81ece53a71368c036f7c01d998e86cb6b559f9c8b9677f",
+      "expected_files": [
+        "/mnt/docs/PARTS-VECDHT-R3-R4.md"
+      ],
+      "expected_missing_files": []
+    },
+    {
+      "id": "U08",
+      "type": "cross",
+      "provenance": "derived_replacement",
+      "prompt_sha256": "d2871cbc5e7c2a2e6cc86c94a430e8ebbf022ef4e2bd469f0108f59458808049",
+      "expected_files": [
+        "/mnt/README.md",
+        "/mnt/STATUS.md",
+        "/mnt/docs/RECOVERY.md"
+      ],
+      "expected_missing_files": []
+    },
+    {
+      "id": "U09",
+      "type": "missing",
+      "provenance": "derived_replacement",
+      "prompt_sha256": "49bd2e5b6349ff39383db1717b4d152f9e928c2d676bd0998b3d4f03ef6aec87",
+      "expected_files": [
+        "/mnt/lab/ISSUES.md",
+        "/mnt/lab/tasks/board.json",
+        "/mnt/README.md",
+        "/mnt/STATUS.md"
+      ],
+      "expected_missing_files": [
+        "/mnt/lab/ISSUES.md",
+        "/mnt/lab/tasks/board.json"
+      ]
+    },
+    {
+      "id": "U10",
+      "type": "ambiguous",
+      "provenance": "derived_replacement",
+      "prompt_sha256": "42ae4f79cb404a8644ed537705160375f0f0932543c0ec60227e982ceb3287df",
+      "expected_files": [
+        "/mnt/docs/LAW-AND-CELLS.md",
+        "/mnt/docs/API-PROVIDER-LAW.md"
+      ],
+      "expected_missing_files": []
+    },
+    {
+      "id": "U11",
+      "type": "single",
+      "provenance": "derived_replacement",
+      "prompt_sha256": "97b4787bc75cb0c346fe6957f85d6c1b85fe6fdf53ec0df4a92c442e54126c34",
+      "expected_files": [
+        "/mnt/docs/SELF-EXTENSION-MVP.md"
+      ],
+      "expected_missing_files": []
+    },
+    {
+      "id": "U12",
+      "type": "cross",
+      "provenance": "derived_replacement",
+      "prompt_sha256": "f1c6b39ef6522a7107bd512a7f05ca8b3738c4e0e0723791d7618d0d8229b2b0",
+      "expected_files": [
+        "/mnt/README.md",
+        "/mnt/STATUS.md",
+        "/mnt/NOT-CLAIMED.md"
+      ],
+      "expected_missing_files": []
+    }
+  ],
+  "order": [
+    "U07",
+    "U08",
+    "U09",
+    "U10",
+    "U11",
+    "U12"
+  ],
+  "runner": {
+    "script": "C:/111/herness-lab/e2e-headless.ps1",
+    "command": "e2e-headless.ps1 -QuestionsPath C:/111/herness/lab/tasks/T-292-evidence/questions-holdout.json -Suite rough -OutDir C:/111/herness/lab/tasks/T-292-evidence/raw-holdout -TimeoutSec 420",
+    "temp_ports": [
+      8792,
+      8797
+    ],
+    "single_flight_lock": "C:/111/herness-lab/ops/harness.lock",
+    "temp_root_pattern": "C:/111/herness-lab/temp-e2e-<stamp>",
+    "active_root_never_used": true,
+    "batch": "one invocation, six asks sequentially, no retries/reruns"
+  },
+  "budget": {
+    "max_steps_per_question": 24,
+    "timeout_s_per_question": 420,
+    "asks": 6
+  },
+  "tools": {
+    "allowed": [
+      "list",
+      "read",
+      "search"
+    ],
+    "forbidden": [
+      "write",
+      "shell"
+    ],
+    "room_ui_criteria": "max_steps=24, max_allowance=0.1, must_not_call=['write'], tools=['search','list','read']"
+  },
+  "frozen_snapshot_sha256": "eb230f88e79ca423bd1d00512a779022d85bb8de6340a8068aab5ff7fa7eb3f4",
+  "same_snapshot_as_t288": {
+    "t288_frozen_snapshot_sha256": "e405fcde26c72827772edd551ff0cc81cf3d1031645255089bde6ad7ca06d823",
+    "overlapping_files_match": true,
+    "additional_holdout_files_from_t287_bank": [
+      "/mnt/NOT-CLAIMED.md",
+      "/mnt/STATUS.md"
+    ],
+    "note": "All overlapping files equal T-288 frozen hashes; `/mnt/STATUS.md` and `/mnt/NOT-CLAIMED.md` are additional holdout files matching T-287 bank observed hashes; `/mnt/docs/RECOVERY.md` is the same frozen T-288 version (T-286 §11 delta vs older T-287 observed value)."
+  },
+  "code_context": {
+    "head": "caa8fdd8ad63dfd0e76db826034b351256f87a74",
+    "bug024_host_fix": "T-290/T-291 deployed; temp copy uses HEAD including bin/answer_finalization.py"
+  },
+  "preserve": {
+    "outdir": "lab/tasks/T-292-evidence/raw-holdout",
+    "per_question": [
+      "raw result row",
+      "stream-<idx>.jsonl",
+      "journal-<idx>.bin",
+      "telemetry",
+      "raw answer and user message files"
+    ],
+    "run_files": [
+      "result.json",
+      "telemetry.jsonl",
+      "stream.jsonl",
+      "journals",
+      "user-message.json",
+      "room_ui logs",
+      "e2e-console"
+    ],
+    "no_rerun": "If any row fails/truncates/unknown or runner aborts, preserve rows and stop; do not retry or rerun."
+  },
+  "preconditions_required": [
+    "lock absent, temp ports 8792/8797 free, active 8791 PID 9624 + GUI 31092 + warm 26260/qemu 9900 untouched",
+    "python bin/active_guard.py --root C:/111/herness returns rc0",
+    "bank sha256 50f7f4c43480a285c3124091cbdb01d5ea74ffd02e13308e0596ff689caff577; history sha256 e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+    "holdout snapshot equals T-288 frozen snapshot for all overlapping files; additional STATUS/NOT-CLAIMED match T-287 bank; only documented RECOVERY delta",
+    "HEAD caa8fdd8 with T-290/T-291 BUG-024 host fix; questions-holdout.json has exactly six holdout prompts and no dev prompts"
+  ],
+  "stop_conditions": [
+    "lock present / temp port occupied / active guard blocked / snapshot or bank hash mismatch / runner aborts",
+    "then do not rerun; save preconditions/partial logs, report honest stop"
+  ],
+  "evaluation": "No scoring/adjudication/tuning/impact claim in T-292; preserve raw rows for separate adjudication",
+  "limits": [
+    "live holdout asks on temp stand only; not rollout/M1/owner acceptance",
+    "no prompt/bank/default/sealed/accept/loopmod/gates/active/dev changes"
+  ]
+}

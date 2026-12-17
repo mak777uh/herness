@@ -1,0 +1,16 @@
+T-292 postconditions (read-only; after holdout batch)
+utc=2026-12-17T15:53:28.4235573Z
+lock_absent=True
+ports:
+  listen 127.0.0.1:8791 pid=9624
+active_processes:
+  pid=31092 name=herness-ui.exe
+  pid=26260 name=python.exe
+  pid=9900 name=qemu-system-x86_64.exe
+  pid=9624 name=python.exe
+temp_dirs:
+  none
+  active guard: ok
+active_guard_rc=0
+history_sha256=e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e
+bank_sha256=50f7f4c43480a285c3124091cbdb01d5ea74ffd02e13308e0596ff689caff577

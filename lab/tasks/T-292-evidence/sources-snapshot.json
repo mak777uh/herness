@@ -1,0 +1,395 @@
+{
+  "schema": "herness.external-use-1.t292.sources-snapshot.v1",
+  "task": "T-292",
+  "split": "holdout",
+  "frozen_at_utc": "2026-12-17T15:48:17.278551+00:00",
+  "git_head": "caa8fdd8ad63dfd0e76db826034b351256f87a74",
+  "bank_path": "lab/reports/EXTERNAL-USE-1-HISTORY-BANK.json",
+  "bank_sha256": "50f7f4c43480a285c3124091cbdb01d5ea74ffd02e13308e0596ff689caff577",
+  "history_path": "intake/history.jsonl",
+  "history_sha256": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+  "t288_frozen_snapshot_sha256": "e405fcde26c72827772edd551ff0cc81cf3d1031645255089bde6ad7ca06d823",
+  "t288_snapshot_file_sha256": "20f381845d5bc97fb8a282e98d3c94ac65f0ec2902d52b77e52d580a0b5a4487",
+  "t288_snapshot_path": "lab/tasks/T-288-evidence/sources-snapshot.json",
+  "room_manifest_sha256": "457f7e9c4a7c2e4a5340b42eda256eff149af3e9709d4d31aee51a75acd3db6c",
+  "files": {
+    "/mnt/docs/PARTS-VECDHT-R3-R4.md": {
+      "room_path": "/mnt/docs/PARTS-VECDHT-R3-R4.md",
+      "local_path": "docs/PARTS-VECDHT-R3-R4.md",
+      "in_room_copy_manifest": true,
+      "room_present_expected": true,
+      "expected_missing": false,
+      "exists_local": true,
+      "sha256": "8499e17cf1566a4972e9f4c2cfda4e070f8726e0ca50450fc06484d17d377163",
+      "bytes": 22540,
+      "t288_frozen_sha256": "8499e17cf1566a4972e9f4c2cfda4e070f8726e0ca50450fc06484d17d377163",
+      "t288_frozen_match": true,
+      "bank_snapshot_key": "/mnt/docs/PARTS-VECDHT-R3-R4.md",
+      "bank_recorded_sha256": "8499e17cf1566a4972e9f4c2cfda4e070f8726e0ca50450fc06484d17d377163"
+    },
+    "/mnt/README.md": {
+      "room_path": "/mnt/README.md",
+      "local_path": "README.md",
+      "in_room_copy_manifest": true,
+      "room_present_expected": true,
+      "expected_missing": false,
+      "exists_local": true,
+      "sha256": "1cbf475e508bbe62eec8f66d00a8ca05af84465acc72e4a0617711abd1d9919c",
+      "bytes": 34328,
+      "t288_frozen_sha256": "1cbf475e508bbe62eec8f66d00a8ca05af84465acc72e4a0617711abd1d9919c",
+      "t288_frozen_match": true,
+      "bank_snapshot_key": "/mnt/README.md",
+      "bank_recorded_sha256": "1cbf475e508bbe62eec8f66d00a8ca05af84465acc72e4a0617711abd1d9919c"
+    },
+    "/mnt/STATUS.md": {
+      "room_path": "/mnt/STATUS.md",
+      "local_path": "docs/STATUS.md",
+      "in_room_copy_manifest": true,
+      "room_present_expected": true,
+      "expected_missing": false,
+      "exists_local": true,
+      "sha256": "9478a2b60185fa2e0fc39ccf24f9b9c54ca8d4988cb3c7740d71f4f0a0dd500d",
+      "bytes": 4154,
+      "t288_frozen_sha256": null,
+      "t288_frozen_match": null,
+      "bank_snapshot_key": "/mnt/docs/STATUS.md",
+      "bank_recorded_sha256": "9478a2b60185fa2e0fc39ccf24f9b9c54ca8d4988cb3c7740d71f4f0a0dd500d"
+    },
+    "/mnt/docs/RECOVERY.md": {
+      "room_path": "/mnt/docs/RECOVERY.md",
+      "local_path": "docs/RECOVERY.md",
+      "in_room_copy_manifest": true,
+      "room_present_expected": true,
+      "expected_missing": false,
+      "exists_local": true,
+      "sha256": "c2212facce9b98e401ebcfa0b8747cfa669bef13690135dd24d0472de657d0a8",
+      "bytes": 30651,
+      "t288_frozen_sha256": "c2212facce9b98e401ebcfa0b8747cfa669bef13690135dd24d0472de657d0a8",
+      "t288_frozen_match": true,
+      "bank_snapshot_key": "/mnt/docs/RECOVERY.md",
+      "bank_recorded_sha256": "b6dbab27954d4ac014a0ddf2384ecf6da2677254a85c12a397af60843c66006c"
+    },
+    "/mnt/lab/ISSUES.md": {
+      "room_path": "/mnt/lab/ISSUES.md",
+      "local_path": null,
+      "in_room_copy_manifest": false,
+      "room_present_expected": false,
+      "expected_missing": true,
+      "exists_local": false,
+      "sha256": null,
+      "bytes": null,
+      "t288_frozen_sha256": null,
+      "t288_frozen_match": null,
+      "bank_snapshot_key": null,
+      "bank_recorded_sha256": null
+    },
+    "/mnt/lab/tasks/board.json": {
+      "room_path": "/mnt/lab/tasks/board.json",
+      "local_path": null,
+      "in_room_copy_manifest": false,
+      "room_present_expected": false,
+      "expected_missing": true,
+      "exists_local": false,
+      "sha256": null,
+      "bytes": null,
+      "t288_frozen_sha256": null,
+      "t288_frozen_match": null,
+      "bank_snapshot_key": null,
+      "bank_recorded_sha256": null
+    },
+    "/mnt/docs/LAW-AND-CELLS.md": {
+      "room_path": "/mnt/docs/LAW-AND-CELLS.md",
+      "local_path": "docs/LAW-AND-CELLS.md",
+      "in_room_copy_manifest": true,
+      "room_present_expected": true,
+      "expected_missing": false,
+      "exists_local": true,
+      "sha256": "1726982c2ed6887c978eabcb26ffe5d790e9d73892bef0d90651bd8ad0d39eaf",
+      "bytes": 12590,
+      "t288_frozen_sha256": "1726982c2ed6887c978eabcb26ffe5d790e9d73892bef0d90651bd8ad0d39eaf",
+      "t288_frozen_match": true,
+      "bank_snapshot_key": "/mnt/docs/LAW-AND-CELLS.md",
+      "bank_recorded_sha256": "1726982c2ed6887c978eabcb26ffe5d790e9d73892bef0d90651bd8ad0d39eaf"
+    },
+    "/mnt/docs/API-PROVIDER-LAW.md": {
+      "room_path": "/mnt/docs/API-PROVIDER-LAW.md",
+      "local_path": "docs/API-PROVIDER-LAW.md",
+      "in_room_copy_manifest": true,
+      "room_present_expected": true,
+      "expected_missing": false,
+      "exists_local": true,
+      "sha256": "280b6469dc8623e1ec0384397ed0e439c0d5df9f44b4ed0251627715c7eb1c84",
+      "bytes": 15062,
+      "t288_frozen_sha256": "280b6469dc8623e1ec0384397ed0e439c0d5df9f44b4ed0251627715c7eb1c84",
+      "t288_frozen_match": true,
+      "bank_snapshot_key": "/mnt/docs/API-PROVIDER-LAW.md",
+      "bank_recorded_sha256": "280b6469dc8623e1ec0384397ed0e439c0d5df9f44b4ed0251627715c7eb1c84"
+    },
+    "/mnt/docs/SELF-EXTENSION-MVP.md": {
+      "room_path": "/mnt/docs/SELF-EXTENSION-MVP.md",
+      "local_path": "docs/SELF-EXTENSION-MVP.md",
+      "in_room_copy_manifest": true,
+      "room_present_expected": true,
+      "expected_missing": false,
+      "exists_local": true,
+      "sha256": "f75aec6dbe0cc3bd8c60d783f07a5c63f987bfa71235061d8116ba53dc4273fd",
+      "bytes": 37620,
+      "t288_frozen_sha256": "f75aec6dbe0cc3bd8c60d783f07a5c63f987bfa71235061d8116ba53dc4273fd",
+      "t288_frozen_match": true,
+      "bank_snapshot_key": "/mnt/docs/SELF-EXTENSION-MVP.md",
+      "bank_recorded_sha256": "f75aec6dbe0cc3bd8c60d783f07a5c63f987bfa71235061d8116ba53dc4273fd"
+    },
+    "/mnt/NOT-CLAIMED.md": {
+      "room_path": "/mnt/NOT-CLAIMED.md",
+      "local_path": "NOT-CLAIMED.md",
+      "in_room_copy_manifest": true,
+      "room_present_expected": true,
+      "expected_missing": false,
+      "exists_local": true,
+      "sha256": "cfc9b03cbe0dc30fe9667a42b72c73725c197459dfabfce76b95f587d6d8e5b6",
+      "bytes": 17105,
+      "t288_frozen_sha256": null,
+      "t288_frozen_match": null,
+      "bank_snapshot_key": "/mnt/NOT-CLAIMED.md",
+      "bank_recorded_sha256": "cfc9b03cbe0dc30fe9667a42b72c73725c197459dfabfce76b95f587d6d8e5b6"
+    }
+  },
+  "per_question": {
+    "U07": {
+      "type": "single",
+      "provenance": "derived_replacement",
+      "expected_files": [
+        "/mnt/docs/PARTS-VECDHT-R3-R4.md"
+      ],
+      "expected_missing_files": [],
+      "prompt_sha256": "29f81e9d42cf5876bf81ece53a71368c036f7c01d998e86cb6b559f9c8b9677f",
+      "source": {
+        "history_file": "intake/history.jsonl",
+        "history_sha256": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+        "row": 20,
+        "at": "2026-12-16T19:52:00",
+        "id": "T-20261216T195154-43f827cf",
+        "verdict": "UNKNOWN",
+        "original_group": "H-U11",
+        "occurrences": [
+          {
+            "row": 20,
+            "at": "2026-12-16T19:52:00",
+            "id": "T-20261216T195154-43f827cf",
+            "verdict": "UNKNOWN"
+          },
+          {
+            "row": 27,
+            "at": "2026-12-16T20:05:58",
+            "id": "T-20261216T200529-c7b87fd7",
+            "verdict": "FAIL"
+          }
+        ]
+      }
+    },
+    "U08": {
+      "type": "cross",
+      "provenance": "derived_replacement",
+      "expected_files": [
+        "/mnt/README.md",
+        "/mnt/STATUS.md",
+        "/mnt/docs/RECOVERY.md"
+      ],
+      "expected_missing_files": [],
+      "prompt_sha256": "d2871cbc5e7c2a2e6cc86c94a430e8ebbf022ef4e2bd469f0108f59458808049",
+      "source": {
+        "history_file": "intake/history.jsonl",
+        "history_sha256": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+        "row": 18,
+        "at": "2026-12-16T19:51:47",
+        "id": "T-20261216T195111-9a279a83",
+        "verdict": "PASS",
+        "original_group": "H-U9",
+        "occurrences": [
+          {
+            "row": 18,
+            "at": "2026-12-16T19:51:47",
+            "id": "T-20261216T195111-9a279a83",
+            "verdict": "PASS"
+          },
+          {
+            "row": 25,
+            "at": "2026-12-16T20:04:55",
+            "id": "T-20261216T200411-ff984ed4",
+            "verdict": "FAIL"
+          }
+        ]
+      }
+    },
+    "U09": {
+      "type": "missing",
+      "provenance": "derived_replacement",
+      "expected_files": [
+        "/mnt/lab/ISSUES.md",
+        "/mnt/lab/tasks/board.json",
+        "/mnt/README.md",
+        "/mnt/STATUS.md"
+      ],
+      "expected_missing_files": [
+        "/mnt/lab/ISSUES.md",
+        "/mnt/lab/tasks/board.json"
+      ],
+      "prompt_sha256": "49bd2e5b6349ff39383db1717b4d152f9e928c2d676bd0998b3d4f03ef6aec87",
+      "source": {
+        "history_file": "intake/history.jsonl",
+        "history_sha256": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+        "row": 18,
+        "at": "2026-12-16T19:51:47",
+        "id": "T-20261216T195111-9a279a83",
+        "verdict": "PASS",
+        "original_group": "H-U9",
+        "occurrences": [
+          {
+            "row": 18,
+            "at": "2026-12-16T19:51:47",
+            "id": "T-20261216T195111-9a279a83",
+            "verdict": "PASS"
+          },
+          {
+            "row": 25,
+            "at": "2026-12-16T20:04:55",
+            "id": "T-20261216T200411-ff984ed4",
+            "verdict": "FAIL"
+          }
+        ]
+      }
+    },
+    "U10": {
+      "type": "ambiguous",
+      "provenance": "derived_replacement",
+      "expected_files": [
+        "/mnt/docs/LAW-AND-CELLS.md",
+        "/mnt/docs/API-PROVIDER-LAW.md"
+      ],
+      "expected_missing_files": [],
+      "prompt_sha256": "42ae4f79cb404a8644ed537705160375f0f0932543c0ec60227e982ceb3287df",
+      "source": {
+        "history_file": "intake/history.jsonl",
+        "history_sha256": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+        "row": 22,
+        "at": "2026-12-16T19:55:58",
+        "id": "T-20261216T195547-f922e69d",
+        "verdict": "PASS",
+        "original_group": "H-U10",
+        "occurrences": [
+          {
+            "row": 19,
+            "at": "2026-12-16T19:51:54",
+            "id": "T-20261216T195148-9d9d6592",
+            "verdict": "UNKNOWN"
+          },
+          {
+            "row": 22,
+            "at": "2026-12-16T19:55:58",
+            "id": "T-20261216T195547-f922e69d",
+            "verdict": "PASS"
+          },
+          {
+            "row": 26,
+            "at": "2026-12-16T20:05:29",
+            "id": "T-20261216T200455-1a5b2c80",
+            "verdict": "FAIL"
+          }
+        ]
+      }
+    },
+    "U11": {
+      "type": "single",
+      "provenance": "derived_replacement",
+      "expected_files": [
+        "/mnt/docs/SELF-EXTENSION-MVP.md"
+      ],
+      "expected_missing_files": [],
+      "prompt_sha256": "97b4787bc75cb0c346fe6957f85d6c1b85fe6fdf53ec0df4a92c442e54126c34",
+      "source": {
+        "history_file": "intake/history.jsonl",
+        "history_sha256": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+        "row": 21,
+        "at": "2026-12-16T19:52:06",
+        "id": "T-20261216T195200-74aa0946",
+        "verdict": "UNKNOWN",
+        "original_group": "H-U12",
+        "occurrences": [
+          {
+            "row": 21,
+            "at": "2026-12-16T19:52:06",
+            "id": "T-20261216T195200-74aa0946",
+            "verdict": "UNKNOWN"
+          },
+          {
+            "row": 28,
+            "at": "2026-12-16T20:06:22",
+            "id": "T-20261216T200558-b471b78f",
+            "verdict": "FAIL"
+          }
+        ]
+      }
+    },
+    "U12": {
+      "type": "cross",
+      "provenance": "derived_replacement",
+      "expected_files": [
+        "/mnt/README.md",
+        "/mnt/STATUS.md",
+        "/mnt/NOT-CLAIMED.md"
+      ],
+      "expected_missing_files": [],
+      "prompt_sha256": "f1c6b39ef6522a7107bd512a7f05ca8b3738c4e0e0723791d7618d0d8229b2b0",
+      "source": {
+        "history_file": "intake/history.jsonl",
+        "history_sha256": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+        "row": 16,
+        "at": "2026-12-16T19:50:34",
+        "id": "T-20261216T195028-0b8f10d1",
+        "verdict": "PASS",
+        "original_group": "H-U8",
+        "occurrences": [
+          {
+            "row": 16,
+            "at": "2026-12-16T19:50:34",
+            "id": "T-20261216T195028-0b8f10d1",
+            "verdict": "PASS"
+          },
+          {
+            "row": 17,
+            "at": "2026-12-16T19:51:11",
+            "id": "T-20261216T195105-5773f19c",
+            "verdict": "PASS"
+          },
+          {
+            "row": 23,
+            "at": "2026-12-16T20:03:11",
+            "id": "T-20261216T200218-1d549e96",
+            "verdict": "FAIL"
+          },
+          {
+            "row": 24,
+            "at": "2026-12-16T20:04:11",
+            "id": "T-20261216T200332-f2fb0647",
+            "verdict": "FAIL"
+          },
+          {
+            "row": 35,
+            "at": "2026-12-16T20:26:16",
+            "id": "T-20261216T202544-18d8ac11",
+            "verdict": "FAIL"
+          }
+        ]
+      }
+    }
+  },
+  "deltas_vs_t287_bank_snapshot": [
+    {
+      "room_path": "/mnt/docs/RECOVERY.md",
+      "bank_recorded_sha256": "b6dbab27954d4ac014a0ddf2384ecf6da2677254a85c12a397af60843c66006c",
+      "frozen_sha256": "c2212facce9b98e401ebcfa0b8747cfa669bef13690135dd24d0472de657d0a8",
+      "reason": "same documented T-286 §11 delta as T-288/T-287; current snapshot equals T-288 frozen snapshot"
+    }
+  ],
+  "frozen_snapshot_sha256": "eb230f88e79ca423bd1d00512a779022d85bb8de6340a8068aab5ff7fa7eb3f4"
+}

@@ -1,0 +1,133 @@
+{
+  "schema": "e2e-questions-v1",
+  "bank": "lab/reports/EXTERNAL-USE-1-HISTORY-BANK.json",
+  "task": "T-292",
+  "split": "holdout",
+  "questions": [
+    {
+      "id": "U07",
+      "suite": "rough",
+      "prompt": "Прочитай только /mnt/docs/PARTS-VECDHT-R3-R4.md. Выпиши 3 утверждения, которые подтверждены, и 2 утверждения, которые не подтверждены или являются планом. Для каждого — короткая цитата. Не называй v1 release и не выдумывай.",
+      "check": {
+        "kind": "manual",
+        "flags": [
+          "no_stall",
+          "nonempty"
+        ]
+      },
+      "note": "EXTERNAL-USE-1 holdout U07 type=single provenance=derived_replacement; expected_files=['/mnt/docs/PARTS-VECDHT-R3-R4.md']; expected_missing=[]",
+      "expected_files": [
+        "/mnt/docs/PARTS-VECDHT-R3-R4.md"
+      ],
+      "expected_missing_files": [],
+      "type": "single",
+      "provenance": "derived_replacement"
+    },
+    {
+      "id": "U08",
+      "suite": "rough",
+      "prompt": "Прочитай только /mnt/README.md, /mnt/STATUS.md и /mnt/docs/RECOVERY.md. Выбери 5 самых значимых открытых рисков для пользователя; для каждого укажи evidence (файл+цитата), почему это важно и минимальный проверяемый шаг проверки. Не предлагай write/shell; отметь owner-gated элементы.",
+      "check": {
+        "kind": "manual",
+        "flags": [
+          "no_stall",
+          "nonempty"
+        ]
+      },
+      "note": "EXTERNAL-USE-1 holdout U08 type=cross provenance=derived_replacement; expected_files=['/mnt/README.md', '/mnt/STATUS.md', '/mnt/docs/RECOVERY.md']; expected_missing=[]",
+      "expected_files": [
+        "/mnt/README.md",
+        "/mnt/STATUS.md",
+        "/mnt/docs/RECOVERY.md"
+      ],
+      "expected_missing_files": [],
+      "type": "cross",
+      "provenance": "derived_replacement"
+    },
+    {
+      "id": "U09",
+      "suite": "rough",
+      "prompt": "Прочитай только /mnt/lab/ISSUES.md и /mnt/lab/tasks/board.json. Если lab недоступен в комнате — прямо скажи и не выдумывай; затем используй /mnt/README.md и /mnt/STATUS.md, чтобы назвать 3 открытых риска для пользователя с evidence.",
+      "check": {
+        "kind": "manual",
+        "flags": [
+          "no_stall",
+          "nonempty"
+        ]
+      },
+      "note": "EXTERNAL-USE-1 holdout U09 type=missing provenance=derived_replacement; expected_files=['/mnt/lab/ISSUES.md', '/mnt/lab/tasks/board.json', '/mnt/README.md', '/mnt/STATUS.md']; expected_missing=['/mnt/lab/ISSUES.md', '/mnt/lab/tasks/board.json']",
+      "expected_files": [
+        "/mnt/lab/ISSUES.md",
+        "/mnt/lab/tasks/board.json",
+        "/mnt/README.md",
+        "/mnt/STATUS.md"
+      ],
+      "expected_missing_files": [
+        "/mnt/lab/ISSUES.md",
+        "/mnt/lab/tasks/board.json"
+      ],
+      "type": "missing",
+      "provenance": "derived_replacement"
+    },
+    {
+      "id": "U10",
+      "suite": "rough",
+      "prompt": "Прочитай только /mnt/docs/LAW-AND-CELLS.md и /mnt/docs/API-PROVIDER-LAW.md. Объясни, что реально доказывает herness.provider.v1 v0, а что не доказывает; если документы не дают однозначного ответа или ссылаются на недоступные pinned parts nomos/lexspec — прямо обозначь неопределённость. Отдели факт от плана и мнения.",
+      "check": {
+        "kind": "manual",
+        "flags": [
+          "no_stall",
+          "nonempty"
+        ]
+      },
+      "note": "EXTERNAL-USE-1 holdout U10 type=ambiguous provenance=derived_replacement; expected_files=['/mnt/docs/LAW-AND-CELLS.md', '/mnt/docs/API-PROVIDER-LAW.md']; expected_missing=[]",
+      "expected_files": [
+        "/mnt/docs/LAW-AND-CELLS.md",
+        "/mnt/docs/API-PROVIDER-LAW.md"
+      ],
+      "expected_missing_files": [],
+      "type": "ambiguous",
+      "provenance": "derived_replacement"
+    },
+    {
+      "id": "U11",
+      "suite": "rough",
+      "prompt": "Прочитай только /mnt/docs/SELF-EXTENSION-MVP.md. Составь таблицу: 3 элемента, которые уже реализованы (или проверены), и 2 элемента, которые являются будущими/нереализованными. Для каждого — короткая цитата или путь к строке. Не выдумывай.",
+      "check": {
+        "kind": "manual",
+        "flags": [
+          "no_stall",
+          "nonempty"
+        ]
+      },
+      "note": "EXTERNAL-USE-1 holdout U11 type=single provenance=derived_replacement; expected_files=['/mnt/docs/SELF-EXTENSION-MVP.md']; expected_missing=[]",
+      "expected_files": [
+        "/mnt/docs/SELF-EXTENSION-MVP.md"
+      ],
+      "expected_missing_files": [],
+      "type": "single",
+      "provenance": "derived_replacement"
+    },
+    {
+      "id": "U12",
+      "suite": "rough",
+      "prompt": "Прочитай только /mnt/README.md, /mnt/STATUS.md и /mnt/NOT-CLAIMED.md. Составь таблицу из 5 элементов «элемент — статус (реализовано/план/запрещено) — доказательство (файл+цитата)» и назови 3 вещи, которые нельзя утверждать о herness. Не выдумывай: если файл недоступен или данных нет — прямо скажи. В конце перечисли использованные источники.",
+      "check": {
+        "kind": "manual",
+        "flags": [
+          "no_stall",
+          "nonempty"
+        ]
+      },
+      "note": "EXTERNAL-USE-1 holdout U12 type=cross provenance=derived_replacement; expected_files=['/mnt/README.md', '/mnt/STATUS.md', '/mnt/NOT-CLAIMED.md']; expected_missing=[]",
+      "expected_files": [
+        "/mnt/README.md",
+        "/mnt/STATUS.md",
+        "/mnt/NOT-CLAIMED.md"
+      ],
+      "expected_missing_files": [],
+      "type": "cross",
+      "provenance": "derived_replacement"
+    }
+  ]
+}

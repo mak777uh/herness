@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T15:36:55Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T15:54:26Z`.
 
 ## Сводка
-- всего задач: 186
-- open: 0; active: 0; blocked: 54; done: 132
+- всего задач: 187
+- open: 0; active: 0; blocked: 54; done: 133
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -133,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-292` — PASS · 2026-12-17T15:54:26Z — EXTERNAL-USE-1 holdout batch: execute U07..U12 (6 history-sourced tasks) after BUG-024 fix
 - `T-291` — PASS · 2026-12-17T15:36:55Z — Deploy BUG-024 host false-ready fix to active GUI under active-guard + verify startup/hook
 - `T-290` — PASS · 2026-12-17T15:23:59Z — BUG-024 P0 false-ready: raw DSML/tool markup or unexecuted read command marked PASS/ok (EXTERNAL-USE-1 U03/U04)
 - `T-289` — PASS · 2026-12-17T15:07:33Z — EXTERNAL-USE-1 dev adjudication: score T-288 U01..U06 against bank acceptance (no rerun)
@@ -152,7 +153,6 @@
 - `T-274` — PASS · 2026-12-17T06:54:22Z — T-267 follow-up: UI finalization failure visibility — exit7 / finalization.json, no fake UNKNOWN
 - `T-275` — PASS · 2026-12-17T06:49:04Z — M1 host-worker/Python launcher separate feasibility + sealed prereg (no active change)
 - `T-273` — PASS · 2026-12-17T06:32:55Z — D-83 task-59 recovery: gap assessment vs RECOVERY.md; first bounded slice/evidence (P1)
-- `T-272` — PASS · 2026-12-17T06:11:00Z — Release automation: explicit STATUS tag families and CI-SHA validation with fixtures
 
 ## Stuck-guard
 

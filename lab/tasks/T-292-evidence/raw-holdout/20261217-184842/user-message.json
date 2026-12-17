@@ -1,0 +1,15 @@
+{
+ "verdict": "FAIL",
+ "kind": "error",
+ "reason": "missing_path_without_path",
+ "evidence": {
+  "reason": "missing_path_without_path",
+  "code": "S10_NOT_FOUND",
+  "source": "tool/result",
+  "tool": "read"
+ },
+ "answer": "остановлен: ответ модели обрезан (попыток 12)",
+ "raw_answer": "остановлен: ответ модели обрезан (попыток 12)",
+ "user_message": "Не получилось выполнить задачу — попробуй переформулировать или уточни детали.",
+ "display_answer": "Не получилось выполнить задачу — попробуй переформулировать или уточни детали."
+}

@@ -1,0 +1,28 @@
+{
+  "holdout_ids": [
+    "U07",
+    "U08",
+    "U09",
+    "U10",
+    "U11",
+    "U12"
+  ],
+  "head": "caa8fdd8ad63dfd0e76db826034b351256f87a74",
+  "bank_sha256": "50f7f4c43480a285c3124091cbdb01d5ea74ffd02e13308e0596ff689caff577",
+  "history_sha256": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+  "frozen_snapshot_sha256": "eb230f88e79ca423bd1d00512a779022d85bb8de6340a8068aab5ff7fa7eb3f4",
+  "snapshot_files": 10,
+  "deltas": [
+    {
+      "room_path": "/mnt/docs/RECOVERY.md",
+      "bank_recorded_sha256": "b6dbab27954d4ac014a0ddf2384ecf6da2677254a85c12a397af60843c66006c",
+      "frozen_sha256": "c2212facce9b98e401ebcfa0b8747cfa669bef13690135dd24d0472de657d0a8",
+      "reason": "same documented T-286 §11 delta as T-288/T-287; current snapshot equals T-288 frozen snapshot"
+    }
+  ],
+  "additional_files": [
+    "/mnt/NOT-CLAIMED.md",
+    "/mnt/STATUS.md"
+  ],
+  "questions_path": "C:\\111\\herness\\lab\\tasks\\T-292-evidence\\questions-holdout.json"
+}

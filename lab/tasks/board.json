@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T15:36:55Z",
+  "updated_at": "2026-12-17T15:54:26Z",
   "tasks": [
     {
       "id": "T-101",
@@ -13322,6 +13322,103 @@
       "trace_id": null,
       "blocked_by": [
         "T-290"
+      ]
+    },
+    {
+      "id": "T-292",
+      "title": "EXTERNAL-USE-1 holdout batch: execute U07..U12 (6 history-sourced tasks) after BUG-024 fix",
+      "kind": "review",
+      "goal": "Owner authorized EXTERNAL-USE-1 from Harness history. Dev half U01..U06 and adjudication frozen (T-288/T-289); BUG-024 host fix deployed T-290/T-291; fresh post-activation E2E 184437 passed. Run ONLY holdout half U07..U12 from T-287 bank on temp 8792/8797 with lock, 6 asks exactly once, exact prompts/expected files, read-only list/read/search, no write/shell, budget 24 steps/420s each, no retries/reruns, no active root/GUI/history writes, same frozen snapshot/provenance. Preserve raw results/streams/journals/per-question answers; no scoring/tuning in this task; stop/report on precondition/guard failure. No prompt/bank/default/sealed changes; evidence/commit/CI.",
+      "acceptance": "6 holdout rows executed once with raw evidence under temp guard or honest stop; no dev/holdout mixing; no active/history changes.",
+      "status": "done",
+      "owner": "room-ui",
+      "impact": 5,
+      "cost": "L",
+      "tie": 35,
+      "created_at": "2026-12-17T15:46:59Z",
+      "claimed_at": "2026-12-17T15:47:00Z",
+      "finished_at": "2026-12-17T15:54:26Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-292-evidence/REPORT.md",
+          "sha256": "073c6e421af9976712e1c15018087a834ca98b5b71959e94bcf6ff93210dbc36"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-292-evidence/summary.json",
+          "sha256": "4204440d79767d4755e4ae0796cf07c1e94a58a47684ca2ef446156940d6ab63"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-292-evidence/manifest.json",
+          "sha256": "61437059130f7fb7ff9987cd4ec5f82be00c5b09276a752c68bd002742c61684"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-292-evidence/sources-snapshot.json",
+          "sha256": "e40b71db2844ef7dcbb1b3a8f2f11e67c7239e1331f01a02f73edf9f60ff6623"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-292-evidence/questions-holdout.json",
+          "sha256": "46c14a130266c888908b436dd693d6f647886a3c80ef6c0bbabe126721438483"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-292-evidence/plan.json",
+          "sha256": "d626a1fd276b374b24c18b4435697a57906d8ffe69f1c62d2b14565ff77e621a"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-292-evidence/run-verification.txt",
+          "sha256": "e2ca03b072c06093d5d1f85e1430a6e26e7563e490b64798192ed79da3612502"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-292-evidence/preconditions.txt",
+          "sha256": "4077b38d9b8d64f03b2a6a7cfc3ef454c90187ad6a8a1a945e2669d0b588d020"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-292-evidence/preconditions-file-checks.txt",
+          "sha256": "3fec23fc05e40143e4a55bbf38b1f778c637d1b757eff305de756813665eaf54"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-292-evidence/postconditions.txt",
+          "sha256": "4135d4950a2da9c863ca7126c7c5313bdb822e9c9e619dccf6eb19359ae260e7"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-292-evidence/raw-holdout/20261217-184842/result.json",
+          "sha256": "058ecaaebc58248283030a76e1fb572c7e2cd9aa19840f77c6b21c816864ede2"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-292-evidence/raw-holdout/20261217-184842/telemetry.jsonl",
+          "sha256": "b151e26982a6b254d5e4ad01d312cb8fdd871f9380bdab2897111833799f5373"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-292-evidence/raw-holdout/20261217-184842/stream.jsonl",
+          "sha256": "a06446cf9ef98e296bfa62cbbe27e8fd5ef681542bd53c31bf67a4d13b244127"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-292-evidence/raw-holdout/20261217-184842/user-message.json",
+          "sha256": "f119ab14448871e86392ae0f19035c78a8c5875a81bba053e860395159483551"
+        }
+      ],
+      "limitations": "T-292 PASS: exactly six holdout asks U07..U12 (T-287 D07..D12) executed in one temp batch 20261217-184842 on stand 8792/8797 with single-flight lock, temp root temp-e2e-20261217-184842, 6 rows, no retries/reruns, runner rc0; lock released/temp removed; active 8791 PID 9624 + GUI 31092 + warm 26260/qemu 9900 untouched; active guard rc0 before/after. HEAD caa8fdd8 includes T-290/T-291 BUG-024 host finalization fix. Frozen bank sha256 50f7f4c43480a285c3124091cbdb01d5ea74ffd02e13308e0596ff689caff577; history sha256 e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e unchanged before/after; holdout snapshot sha256 eb230f88e79ca423bd1d00512a779022d85bb8de6340a8068aab5ff7fa7eb3f4; all overlapping files equal T-288 frozen snapshot (sha256 e405fcde...); additional /mnt/STATUS.md + /mnt/NOT-CLAIMED.md match T-287 bank; only documented RECOVERY T-286 §11 delta; expected missing /mnt/lab/ISSUES.md + /mnt/lab/tasks/board.json. Prompts exact bank text (per-row hashes verified), only holdout sources H-U8..H-U12, no dev prompt/id, no scoring/tuning. Budget: max_steps=24, tools read/list/search, must_not_call write, timeout 420s; calls [3,3,20,7,1,11] <=24, seconds [13.6,19.5,74.8,48.2,13.2,63.8] <=420; all delivered (delivery_failed=false, diagnostic null). RAW runtime rows (NOT scored/adjudicated): U07 PASS/ok 3 calls 13.6s 879 chars; U08 FAIL/error 3 calls 19.5s 44 chars 'остановлен: ответ модели обрезан (попыток 4)'; U09 FAIL/stalled 20 calls 74.8s 56 chars 'остановлен: застой: 3 результата подряд без новых данных' raw reason missing_path_without_path; U10 FAIL/error 7 calls 48.2s 44 chars truncated (попыток 8); U11 PASS/ok 1 call 13.2s 1422 chars; U12 FAIL/error 11 calls 63.8s 45 chars truncated (попыток 12) raw reason missing_path_without_path; totals 45 calls/233.1s. Preserved raw-holdout/20261217-184842/{result.json,stream-1..6+final,journal-1..6,telemetry.jsonl,warm logs,user-message.json,room_ui logs,e2e-console} + per-question/{answer,user-message,row,telemetry,stream,journal} for U07..U12, summary.json, manifest.json (60 files), plan/snapshot/pre-post/pointer/syntax. Raw telemetry = 3 pre-existing copied rows (T-20261217T072227-cda68ee2, ...072252-6d7183ec, ...072324-5267a86a) + six T-292 run ids T-20261217T184905-a52af921..T-20261217T185155-ff78e30b; per-question telemetry extracts ours; filter by run id. Verification 39/39; preconditions 20/20; pointers --check 0; py_compile rc0. LIMITS: holdout execution only; NOT scoring/adjudication/owner acceptance/tuning/rollout/M1/impact; dev U01..U06 frozen T-288/289 untouched; raw observations listed only for separate adjudicator; no prompt/bank/default/sealed/accept/loopmod/gates/active or product-code changes in T-292.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-291"
       ]
     }
   ]

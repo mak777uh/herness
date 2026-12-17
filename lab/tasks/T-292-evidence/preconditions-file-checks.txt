@@ -1,0 +1,21 @@
+[ok] bank sha frozen
+[ok] history sha unchanged
+[ok] T-288 frozen snapshot unchanged
+[ok] frozen documents unchanged — snapshot=eb230f88e79ca423bd1d00512a779022d85bb8de6340a8068aab5ff7fa7eb3f4
+[ok] all overlapping files equal T-288 frozen hashes
+[ok] only expected missing are lab ISSUES/board
+[ok] only delta is documented RECOVERY
+[ok] exactly six holdout questions in bank
+[ok] questions file exactly six holdout in order
+[ok] all prompts exact bank wording
+[ok] all questions suite=rough
+[ok] no dev prompt/id in questions file
+[ok] questions expected files match bank
+[ok] snapshot has 10 expected path entries
+[ok] HEAD is caa8fdd8
+[ok] T-290 host finalization file present
+[ok] port 8792 free
+[ok] port 8797 free
+[ok] active 8791 listening (untouched)
+[ok] single-flight lock absent
+T-292 preconditions file checks: 20/20 ok
