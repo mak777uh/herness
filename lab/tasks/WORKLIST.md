@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T00:29:54Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T00:38:14Z`.
 
 ## Сводка
-- всего задач: 147
-- open: 0; active: 0; blocked: 54; done: 93
+- всего задач: 148
+- open: 0; active: 0; blocked: 54; done: 94
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -133,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-196` — PASS · 2026-12-17T00:38:14Z — Adopt E-0197: canonical count-question instruction suffix (3 calls instead of 4)
 - `T-195` — PASS · 2026-12-17T00:29:54Z — OPT-023: count task 4 LLM calls/provider/tool-loop — безопасный prompt/tool-loop кандидат
 - `T-194` — PASS · 2026-12-17T00:20:11Z — OPT-022/M1: почему e2e-headless 03:07 снова 9.9/10.3/17.1с vs A/B T-193 4.0–4.6с
 - `T-193` — PASS · 2026-12-17T00:03:31Z — OPT-022 A/B: rough-10 pre-T-189 (162eca2) vs current c2e1f54/5e65e55 idle — T-189 regression?
@@ -152,7 +153,6 @@
 - `T-178` — PASS · 2026-12-16T22:05:53Z — Post-deploy P0: CI/root deep + rough-10/G2 validation
 - `T-179` — PASS · 2026-12-16T22:05:40Z — Post-deploy G3 UI smoke: active GUI 8048 / d9d486e (no CUA bypass)
 - `T-177` — PASS · 2026-12-16T21:54:50Z — UI deploy-preflight after T-176: текущий UI d9d486e, candidate/hashes (no deploy)
-- `T-175` — PARTIAL · 2026-12-16T21:48:33Z — M1 speed: простой чат 5.1с > цели ≤4с — разбор и минимальное безопасное ускорение
 
 ## Stuck-guard
 

@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T00:29:54Z",
+  "updated_at": "2026-12-17T00:38:14Z",
   "tasks": [
     {
       "id": "T-101",
@@ -9195,6 +9195,113 @@
       "trace_id": null,
       "blocked_by": [
         "T-194"
+      ]
+    },
+    {
+      "id": "T-196",
+      "title": "Adopt E-0197: canonical count-question instruction suffix (3 calls instead of 4)",
+      "kind": "fix",
+      "goal": "T-195 PASS: E-0197 safe instruction suffix 'Файл: /mnt/NOT-CLAIMED.md. Не ищи его — читай сразу и продолжай по подсказке обрезки.' -> control 4 calls vs candidate 3 calls; 3/3 PASS/44 both; combined median 15.5→10.2s (provider-confound); canonical bank unchanged. Lead decision: adopt this suffix for the count question via canonical E2E bank/runner (identify question id), preserving answer/criteria/gates, with tests/negative controls and prereg reference; rerun a small before/after on temp vs CLI; update coverage M1/M2/OPT-023; no sealed/loopmod/main/accept; active not touched.",
+      "acceptance": "Canonical bank/runner change for suffix; tests; before/after evidence; coverage/OPT-023 note; no sealed/active; no false PASS.",
+      "status": "done",
+      "owner": "herness-dev",
+      "impact": 4,
+      "cost": "S",
+      "tie": 25,
+      "created_at": "2026-12-17T00:31:13Z",
+      "claimed_at": "2026-12-17T00:31:13Z",
+      "finished_at": "2026-12-17T00:38:14Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "T-196 canonical bank/runner adoption of E-0197 for h-count-not-claimed: tests 14/14 incl negative controls (non-count instruction, missing instruction, changed prompt/check/prereg, answer 44 leak) + test_contracts case; canonical bank validates only count has instruction; prompt/check unchanged",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "T-196 small before/after default runner temp8792/8797+lock boot4254/4385: before count PASS12.0s calls4 (list+read1/36/43) vs after count PASS10.3s calls3 (read1/36/43), controls привеь/стих PASS both; no false PASS; no sealed/loopmod/main/accept/gates change",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "T-196 CI 895f2cd run 49941858898 success; 43645a1 success; T-196 commit pending; root guard false, lock free, fast rc0 01:53:10; only active room 8791, no 8792/8797/qemu; active GUI 31092 untouched; temp-only",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "T-196 coverage M1/M2 updated; OPT-023 remains OPEN for further reduction (remaining 3 read chunks; loopmod/read out of scope); E-0197 adopted; verify OK",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-196-evidence/summary.json",
+          "sha256": "d1689830e0879dae7eb01c3a1557816c5cbf2867a1b14e25b8b1b4d2042e1bcc"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-196-evidence/REPORT.md",
+          "sha256": "c5778b9324589e0f7e4fed1b873a1a7d33cab7a6a3c8241523e6730a6d9cb738"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-196-evidence/before-run-result.json",
+          "sha256": "d85fb5ee7c9b5ba747f3fe210681b7aea57899090c38e0ad6b9ced8db6f2ed34"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-196-evidence/after-run-result.json",
+          "sha256": "ab0a277db1aab6bb086d7b47acf5e46411a7b7136b6d26e170cf9c068f4659f9"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-196-evidence/tests-t196.txt",
+          "sha256": "423e385a006565d6161e315b8959a87efba4ac857b66b0686516543dfcb7e2b6"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-196-evidence/diff-questions.diff",
+          "sha256": "ba7cbe91cd5ee8eb736e0ceb4a9f7f3cbe1b787d76f3638f04ba25fbc1a92a43"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-196-evidence/diff-run_e2e.diff",
+          "sha256": "1808cb761910ba48269238c3d582b3d85b1a64f0f924c796a25698a8f9804fab"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-196-evidence/diff-e2e-headless.diff",
+          "sha256": "680c1c4b2785281ed574c828de3d4e75e23e2997938c6c535c875d99b646072c"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/e2e_instruction.py",
+          "sha256": "8286a7bbdbd71f5f064007b8479bf9e673ec8ccd7ea9c92e769b2f9f24ad9e3d"
+        },
+        {
+          "kind": "file",
+          "ref": "tests/t196_count_instruction_cases.py",
+          "sha256": "fb0d033890426b48a848ad0c1313937fbfb19c9a09d5dcc66fedb86a862aa0ef"
+        },
+        {
+          "kind": "file",
+          "ref": "tests/test_contracts.py",
+          "sha256": "650da9c929d04e5ba3092e70a45a08e7941378db3880881eef12bfadea4ec081"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-196-evidence/coverage-after.json",
+          "sha256": "3212800f689f2a79d611d0cddddd3c19734d42d4acf51d3866193a412d23d74d"
+        }
+      ],
+      "limitations": "T-196 PASS: E-0197 adopted for canonical question h-count-not-claimed via e2e/questions.json (instruction + instruction_prereg=E-0197), e2e-headless.ps1 (suite+default/hourly match), e2e/run_e2e.py (build_prompts), helper lab/e2e_instruction.py; prompt/check criteria unchanged (number_file/file/strict_only_number), no answer leak; tests 14/14 + test_contracts; canonical bank validates only count has instruction. Small before/after default runner temp 8792/8797+lock boot4254/4385: before count 12.0s calls4 PASS44 (list+read1/36/43), after 10.3s calls3 PASS44 (read1/36/43), controls привеь/стих PASS both. After answer includes explanation; strict_only_number flag false in sample but number_file result ok; existing check unchanged; no false PASS/gates. Remaining 3 reads from 8KiB READ_OUTPUT (loopmod) — further reduction out of scope; OPT-023 remains OPEN; M1 NOT MET; G2 unchanged. CI 895f2cd run 49941858898 success; 43645a1 success; T-196 CI pending. Root guard false, lock free, fast rc0 01:53:10; only active room 8791; no 8792/8797/qemu; active GUI 31092 untouched; temp-only; no sealed/loopmod/main/accept/gates changes.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-195"
       ]
     }
   ]

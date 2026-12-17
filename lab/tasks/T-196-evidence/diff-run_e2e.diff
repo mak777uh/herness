@@ -1,0 +1,35 @@
+--- before-run_e2e.py
+
++++ after-run_e2e.py
+
+@@ -25,6 +25,9 @@
+
+ DEFAULT_OUT = LAB / "results" / "E-036-e2e-harness"
+ DEFAULT_BASE = "http://127.0.0.1:8791"
+ SUITES_DEFAULT = "historical,functional,edge"
++if str(DEFAULT_REPO) not in sys.path:
++    sys.path.insert(0, str(DEFAULT_REPO))
++from lab.e2e_instruction import build_prompts  # T-196 canonical question instruction (E-0197)
+ 
+ 
+ def now_utc() -> str:
+@@ -308,7 +311,7 @@
+
+             for st in q.get("steps", []):
+                 print("    step:", st.get("prompt"))
+             if q.get("prompt"):
+-                print("    prompt:", q["prompt"][:150])
++                print("    prompt:", build_prompts(q)[0][:150])
+         return 0
+ 
+     cases_out: list[dict] = []
+@@ -318,7 +321,7 @@
+
+             skipped.append({"id": q["id"], "reason": f"available_after={q['available_after']}"})
+             print(f"SKIP {q['id']} ({q['available_after']})")
+             continue
+-        prompts = [q["prompt"]] if q.get("prompt") else [s["prompt"] for s in q.get("steps", [])]
++        prompts = build_prompts(q)
+         for rep in range(1, args.repeat + 1):
+             steps_out = []
+             final_answer = ""

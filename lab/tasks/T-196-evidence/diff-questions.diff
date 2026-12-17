@@ -1,0 +1,16 @@
+--- before-questions.json
+
++++ after-questions.json
+
+@@ -39,7 +39,9 @@
+
+     "kind": "number_file",
+     "file": "NOT-CLAIMED.md",
+     "strict_only_number": true
+-   }
++   },
++   "instruction": "Файл: /mnt/NOT-CLAIMED.md. Не ищи его — читай сразу и продолжай по подсказке обрезки.",
++   "instruction_prereg": "E-0197"
+   },
+   {
+    "id": "h-say-ok",

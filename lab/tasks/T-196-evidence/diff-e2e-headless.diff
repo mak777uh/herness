@@ -1,0 +1,32 @@
+--- before-e2e-headless.ps1
+
++++ after-e2e-headless.ps1
+
+@@ -96,12 +96,25 @@
+
+     if ($Suite) {
+         $bank = Get-Content $QuestionsPath -Raw -Encoding UTF8 | ConvertFrom-Json
+         $selectedQuestions = @($bank.questions | Where-Object { $_.suite -eq $Suite })
+-        $tasks = @($selectedQuestions | ForEach-Object { $_.prompt })
++        $tasks = @($selectedQuestions | ForEach-Object {
++            $p = $_.prompt
++            if ($_.instruction) { $p = "$p $($_.instruction)" }
++            $p
++        })
+         $questionIds = @($selectedQuestions | ForEach-Object { $_.id })
+         if ($tasks.Count -eq 0) { throw "в банке $QuestionsPath нет suite '$Suite'" }
+     } else {
+         $tasks = @('привеь', 'расскажи стих', 'Сколько строк в NOT-CLAIMED.md? Ответь только числом.')
+         $questionIds = @($null, $null, $null)
++        # T-196: default/hourly path also applies canonical question instruction
++        # (h-count-not-claimed, E-0197) by exact prompt match in the bank.
++        $bank = Get-Content $QuestionsPath -Raw -Encoding UTF8 | ConvertFrom-Json
++        $tasks = @($tasks | ForEach-Object {
++            $p = $_
++            $q = @($bank.questions | Where-Object { $_.prompt -eq $p } | Select-Object -First 1)
++            if ($q.Count -gt 0 -and $q[0].instruction) { $p = "$p $($q[0].instruction)" }
++            $p
++        })
+     }
+     $rows = @()
+     $idx = 0

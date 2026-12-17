@@ -1,0 +1,15 @@
+[ok] prereg reference E-0197 and question id h-count-not-claimed
+[ok] compose original prompt + suffix exactly once
+[ok] idempotent apply_instruction
+[ok] no instruction leaves prompt unchanged
+[ok] check criteria are not mutated by composition
+[ok] valid canonical count question passes validation
+[ok] negative: instruction on another question rejected
+[ok] negative: missing instruction rejected
+[ok] negative: changed prompt rejected
+[ok] negative: changed strict criteria rejected
+[ok] negative: missing/wrong prereg reference rejected
+[ok] negative: instruction leaking 44 rejected
+[ok] canonical bank h-count-not-claimed has suffix and unchanged answer criteria
+[ok] canonical bank: only h-count-not-claimed carries instruction
+T-196 count-instruction: 14/14 ok
