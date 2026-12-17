@@ -1,0 +1,28 @@
+{
+  "task": "T-314 evidence completeness + atomic Ledger/Artifact protocol (T-309 addendum; design only)",
+  "verdict": "PASS design addendum ONLY; no implementation/code/keys/active",
+  "head": "ef22c9830e3f8523ee1a7a3ed7fc620c783c8723",
+  "retained": "T-309 design/facts, HSJ3 unchanged, host anchor/pre-post not implemented; D-118/T-312 egress, D-119 living organism inputs",
+  "adds": [
+    "digest vs chain/Merkle vs signature vs independent verifier distinctions",
+    "completeness relative to expected set; missing/duplicate/replay/fork",
+    "PREPARE->CREATE ARTIFACT->VERIFY DIGEST->RECORD EFFECTS->HOST ANCHOR->COMMIT->UPDATE PROJECTION",
+    "crash windows artifact<->commit; orphan not accepted; projection committed-only/rebuildable",
+    "anchor holder/threat model; L1 local host anchor -> L2 owner-signed -> L3 external independent witness (never call L1 third; no owner key required for small scratch at L1)",
+    "D-118 metadata compatibility; D1-D8 retained + D9-D15 open; NC-11..NC-23"
+  ],
+  "not_claimed": [
+    "no implementation",
+    "no host anchor/atomic protocol/HSJ4",
+    "no keys/custody/verifier/witness",
+    "no S2/S4/capability/network/write/shell",
+    "no completeness/truth/independence/life/security proof from digest/chain/signature/verifier",
+    "L1 not L3; L2 not third"
+  ],
+  "checks": {
+    "run_lab": "rc0",
+    "check_plan": "0 errors/21 warnings",
+    "pointers": "checked before commit",
+    "seal": "checked before commit"
+  }
+}

@@ -1,0 +1,5 @@
+T-314 staged code/frozen files (must be empty):
+
+T-314 staged intake/runs files (must be empty):
+
+Only T-314 design addendum report/JSON + evidence/result + board/worklist/agentstate staged; T-317 untracked files not staged; no implementation/keys/active/network/LLM.

@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-17T21:02:18Z`; задач: 211; open: 4; active: 0; blocked: 54; done: 153; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-17T21:14:37Z`; задач: 213; open: 4; active: 1; blocked: 54; done: 154; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - `T-313` — P0 full enforcement coverage for active read/list/search — classification + exceed tests
@@ -9,7 +9,7 @@
 
 ## Активные
 
-- —
+- `T-317` — QF living-organism gates: E1/E2/E6/E3 cheap refutations with kill criteria (owner: room-ui)
 
 ## Вопросы, требующие ответа
 

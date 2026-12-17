@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T21:11:11Z",
+  "updated_at": "2026-12-17T21:14:37Z",
   "tasks": [
     {
       "id": "T-101",
@@ -15481,18 +15481,69 @@
       "kind": "review",
       "goal": "D-118 P1: refine T-309 evidence semantics beyond digest/chain/signature: completeness, missing/duplicate events, old-session replay/history fork, crash between Artifact save and commit event, trusted anchor holder and threat model. Propose atomic Ledger+Artifact protocol PREPARE→CREATE ARTIFACT→VERIFY DIGEST→RECORD EFFECTS→HOST ANCHOR→COMMIT→UPDATE PROJECTION; orphan artifact not accepted, transaction blocked if artifact missing, projections from committed events only. Three assurance levels: local host-controlled anchor for limited scratch experiment; owner-signed checkpoints; external independent witness. Never call first third; no requirement for owner key before small reversible scratch tests. Design/addendum only; no implementation/keys/active.",
       "acceptance": "Addendum/threat model/protocol/levels defined; no implementation/keys/active; T-309 facts retained.",
-      "status": "claimed",
+      "status": "done",
       "owner": "herness-dev",
       "impact": 5,
       "cost": "M",
       "tie": 52,
       "created_at": "2026-12-17T20:51:52Z",
       "claimed_at": "2026-12-17T21:11:11Z",
-      "finished_at": null,
+      "finished_at": "2026-12-17T21:14:37Z",
       "prereg": null,
-      "verdict": null,
-      "evidence": [],
-      "limitations": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "T-314 PASS design addendum only: completeness expected-set/missing/duplicate/replay/fork; PREPARE→ARTIFACT→VERIFY→EFFECTS→HOST ANCHOR→COMMIT→PROJECTION; crash windows/orphans; L1 host anchor/L2 owner-signed/L3 external witness distinctions; D-118 metadata; T-309 retained; no implementation/keys/active.",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/reports/T-314-EVIDENCE-COMPLETENESS-ATOMIC-LEDGER.md",
+          "sha256": "036edabef393e889a96007b1907d1e38c7f6b7fa1ea9cf753cec168a32ed05da"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/reports/T-314-EVIDENCE-COMPLETENESS-ATOMIC-LEDGER.json",
+          "sha256": "fa56cf0f26391ffdfe82f17ddff66dd4ac950390f110146686e8c5bb90541d6e"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-314-evidence/REPORT.md",
+          "sha256": "f68c685d62fded346c521310d5dac4b554b0a3507c12e2bf9fb3731842d6e40b"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-314-evidence/summary.json",
+          "sha256": "22a8f2ef2a86f5c8a6102637c629b47ea700264b61a4bbd6dd43022611b2bde7"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-314-evidence/record_t314.py",
+          "sha256": "31df4052771790f4f94145885c7cc57156af35835cbd4126992eb34af3d87be4"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-314-evidence/record.log",
+          "sha256": "aa5a622c01b3eb2d062b587e1f011a9de3fe3114d9a0e21b0b315ae806df8788"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-314-evidence/build-lab.log",
+          "sha256": "3d4dfa9f21bc152857e647e558fafae0ed368ff37a98d76e456c6056aabb018c"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-314-evidence/run-lab.log",
+          "sha256": "09bff1dd6a8160d9004d8179a00a9327e04c362664584109a48afba5b08f1405"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-314-evidence/code.diff",
+          "sha256": "638531a49a5f8f933b0a3cb4e62d6a26999bdb0a2fe705e4d3afae018fb85bc2"
+        }
+      ],
+      "limitations": "Design addendum only; T-309 retained; no implementation/code/keys/custody/active/network/write/shell/LLM; D1-D15 owner decisions open; L1 does not protect host compromise; L2 not third; L3 external witness not required for small scratch; no claim digest/chain/signature/verifier proves completeness/truth/independence; T-318 QO blocked by T-317 QF; no new audit/capability.",
       "reason": null,
       "question": null,
       "controls": null,
