@@ -14,7 +14,7 @@
     {
       "kind": "file",
       "ref": "lab/tasks/T-290-evidence/REPORT.md",
-      "sha256": "733aa5c27531b9cd3d90fdccb1f1add43dd09c460b2868097c67ea0d3d8c30f4"
+      "sha256": "8fe2f314335b48a06da4bf142f870b09989dd9f06b3bbd6221fb81e18974078e"
     },
     {
       "kind": "file",
@@ -79,7 +79,7 @@
     {
       "kind": "file",
       "ref": "bin/answer_finalization.py",
-      "sha256": "21d8d4dab961cef255016fffbb8a98ea3716947844dfad91477263729e105318"
+      "sha256": "f931e353ddac9ea850b50a4fa5bbc17b219ea85c69bb519b2e035b8579f9ab28"
     },
     {
       "kind": "file",
@@ -94,7 +94,7 @@
     {
       "kind": "file",
       "ref": "tests/t290_protocol_fragment_cases.py",
-      "sha256": "37e786a0e067a4744c2f35649b6769dc7cb3950029bfb97ff609e9cc137e61fd"
+      "sha256": "9d3e69c8727c3ca9b126deffc9aaccc330b1501d54efc4f31fd230eca30a9392"
     },
     {
       "kind": "file",
@@ -122,5 +122,5 @@
       "sha256": "a8a85b6c400e891df0ba59200c7bb3047c0d19c30888076032c6b3158ebf72b3"
     }
   ],
-  "limitations": "T-290 PASS (bounded host-finalization fix; no rerun/tuning). RED: T-288 raw U03 PASS/ok 1 call/4.3s DSML tool markup and U04 PASS/ok 3 calls/11.1s literal 'read /mnt/docs/RECOVERY.md 136' both returned accept.check True and human_message kind ok; root cause loopmod HS_DIRECT_PLAIN plain-final path records any nonempty reply after tools/no-tools, accept.py unknown-cost completion_done accepts any nonempty run/end, room_ui/user_message lacked final-answer classifier. FIX: new bin/answer_finalization.py narrow protocol_fragment_problem + finalize_verdict; room_ui downgrades before display/done/history and ui.ask.finish emit; user_message hides raw fragment with generic error kind. GREEN: U03/U04 PASS/ok -> FAIL/error PROTOCOL_FRAGMENT; U01/U05 remain PASS/ok; U02/U06 honest stops unchanged; raw answers not rewritten; exact T-288 raw fixtures hash-matched. Tests t290 12/12, test_accept 41/41, test_contracts 91/91, recovery 32/32, py_compile rc0. Sealed core-rs/src/loopmod.rs and bin/accept.py deliberately unchanged (W03/E-0207 + accept canonical pin intact; sealed successor prereg would be required for core change); residual: direct accept.check on legacy journals still PASS in isolation, host /ask finalization authoritative; not a full core-loopmod fix. No prompt/bank/answer edits, no active/deploy/registry/prereg changes. CI pending at finalize; T-289 330d5ad0 gates 50084342320 success."
+  "limitations": "T-290 PASS (bounded host-finalization fix; no rerun/tuning). RED: T-288 raw U03 PASS/ok 1 call/4.3s DSML tool markup and U04 PASS/ok 3 calls/11.1s literal 'read /mnt/docs/RECOVERY.md 136' both returned accept.check True and human_message kind ok; root cause loopmod HS_DIRECT_PLAIN plain-final path records any nonempty reply after tools/no-tools, accept.py unknown-cost completion_done accepts any nonempty run/end, room_ui/user_message lacked final-answer classifier. FIX: new bin/answer_finalization.py narrow protocol_fragment_problem + finalize_verdict; room_ui downgrades before display/done/history and ui.ask.finish emit; user_message hides raw fragment with generic error kind. GREEN: U03/U04 PASS/ok -> FAIL/error PROTOCOL_FRAGMENT; U01/U05 remain PASS/ok; U02/U06 honest stops unchanged; raw answers not rewritten; exact T-288 raw fixtures hash-matched. Tests t290 12/12, test_accept 41/41, test_contracts 91/91, recovery 32/32, py_compile rc0. Sealed core-rs/src/loopmod.rs and bin/accept.py deliberately unchanged (W03/E-0207 + accept canonical pin intact; sealed successor prereg would be required for core change); residual: direct accept.check on legacy journals still PASS in isolation, host /ask finalization authoritative; not a full core-loopmod fix. No prompt/bank/answer edits, no active/deploy/registry/prereg changes. CI pending at finalize; T-289 330d5ad0 gates 50084342320 success. CI-fix follow-up: allow honest BLOCKED in classifier (D-68); t290 12/12; test_contracts 91/91; sealed pins intact."
 }

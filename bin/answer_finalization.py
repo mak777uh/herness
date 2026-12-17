@@ -14,7 +14,7 @@ from __future__ import annotations
 import re
 
 PROTOCOL_FRAGMENT_CODE = "PROTOCOL_FRAGMENT"
-_STOP_PREFIXES = ("остановлен", "ждёт человека", "шаги кончились", "делать нечего")
+_STOP_PREFIXES = ("остановлен", "ждёт человека", "шаги кончились", "делать нечего", "BLOCKED")
 _DSML_MARKERS = ("<\uff5cDSML\uff5c", "</\uff5cDSML\uff5c", "<|DSML|", "</|DSML|")
 _TOOL_LINE_RE = re.compile(r"^(?:read|list|search)\s+\S+.*$")
 

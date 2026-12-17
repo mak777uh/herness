@@ -33,6 +33,6 @@
 | U05 | PASS/ok | PASS/ok (unchanged) |
 | U06 | FAIL/stalled | FAIL/stalled (unchanged) |
 
-- T-290 regression: **12/12**; `test_accept.py` **41/41**; `test_contracts.py` **91/91**; `recovery_cases.py` **32/32**; py_compile rc0. No rerun of T-288, no prompt/bank/answer edits, no registry/prereg/active changes. Residual: direct `accept.check` on legacy raw journals still returns PASS in isolation because sealed `bin/accept.py` was not changed; the `/ask` host finalization guard is authoritative for runtime rows/done/history/display. This is **not** a full core-loopmod fix; sealed successor prereg remains for that.
+- T-290 regression: **12/12**; `test_accept.py` **41/41**; `test_contracts.py` **91/91**; `recovery_cases.py` **32/32**; py_compile rc0; D-68 test in `test_journal_usage.py` passed after allowing honest `BLOCKED` text (CI fix follow-up). No rerun of T-288, no prompt/bank/answer edits, no registry/prereg/active changes. Residual: direct `accept.check` on legacy raw journals still returns PASS in isolation because sealed `bin/accept.py` was not changed; the `/ask` host finalization guard is authoritative for runtime rows/done/history/display. This is **not** a full core-loopmod fix; sealed successor prereg remains for that.
 
 Evidence: `REPORT.md`, red-current.json/.txt, green-current.json/.txt, `repro_red.py`, `repro_green.py`, `t290-tests.txt`, `test-accept.txt`, `test-contracts.txt`, `recovery-tests.txt`, fixtures above, `code.diff`, `summary.json`.

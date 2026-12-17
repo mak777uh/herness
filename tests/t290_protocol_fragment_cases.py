@@ -41,6 +41,7 @@ def main() -> int:
     check("integer, honest stop and prose mentioning a path remain allowed",
           not fin.protocol_fragment_problem("44")
           and not fin.protocol_fragment_problem("остановлен: ответ модели обрезан (попыток 10)")
+          and not fin.protocol_fragment_problem("BLOCKED почему-то")
           and not fin.protocol_fragment_problem("Ответ: read /mnt/docs/RECOVERY.md 136"))
 
     # Host finalization: verdict downgrade only for protocol fragments; raw answer untouched.

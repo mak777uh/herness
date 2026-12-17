@@ -104,12 +104,14 @@
     "test_accept": "41/41",
     "test_contracts": "91/91",
     "recovery_cases": "32/32",
-    "py_compile": "rc0"
+    "py_compile": "rc0",
+    "test_journal_usage_d68": "ok"
   },
   "pins": "core-rs/src/loopmod.rs and bin/accept.py unchanged from HEAD (sealed W03/E-0207 + accept canonical pin intact); no sealed/accept/gates changes",
   "residual": "direct accept.check on legacy raw journals still PASS in isolation because sealed accept.py not changed; room_ui host finalization is authoritative for /ask rows/done/history/display; full core-loopmod fix would need legitimate sealed successor prereg (not done, no bypass)",
   "scope": "no rerun; no prompt/bank/answer rewrite; raw answers preserved and exact fixtures copied byte-identical; no active/deploy/registry changes; temp tests only",
   "seal": "0 problems (after final check)",
   "pointers": "0 problems (after final check)",
-  "ci": "pending at finalize; T-289 330d5ad0 gates 50084342320 success"
+  "ci": "pending at finalize; T-289 330d5ad0 gates 50084342320 success",
+  "ci_fix": "allow honest BLOCKED in protocol classifier (D-68); test_journal_usage D-68 ok; t290 12/12; test_contracts 91/91"
 }
