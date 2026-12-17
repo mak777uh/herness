@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T02:18:44Z",
+  "updated_at": "2026-12-17T02:20:40Z",
   "tasks": [
     {
       "id": "T-101",
@@ -9410,18 +9410,84 @@
       "kind": "fix",
       "goal": "Audit 17.12-3 sect.4 P1: T-190/T-192 row9 has run/blocked + S10_NOT_FOUND but user_message is generic 'Не понял задачу — уточни...' (bin/user_message.py takes only run/end / 'ждёт человека'). Make missing-path refusal human-visible: preserve global verdict; pass structured reason from tool result, show 'В комнате нет /mnt/missing.txt. Проверьте путь или приложите файл' (or equivalent), not a fabricated claim for permission errors; keep answer evidence separate. Audit also notes lab/rubric_missing_file.py accepts a false statement; check/fix negative control if in scope. Reproduce stored T-190/192 row9, tests 15/15+, temp only; no sealed/loopmod/accept/gates; no active.",
       "acceptance": "Repro old message, specific human message for S10_NOT_FOUND, no false positives for permission/other, tests/evidence, coverage/ISSUES update; no active/sealed.",
-      "status": "claimed",
+      "status": "done",
       "owner": "room-ui",
       "impact": 4,
       "cost": "S",
       "tie": 30,
       "created_at": "2026-12-17T02:01:41Z",
       "claimed_at": "2026-12-17T02:01:42Z",
-      "finished_at": null,
+      "finished_at": "2026-12-17T02:20:40Z",
       "prereg": null,
-      "verdict": null,
-      "evidence": [],
-      "limitations": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-255-evidence/repro-output.json",
+          "sha256": "ddd25efba6ae0a8a4059c9e857c2df7be4e8ea53d75461271fbb4215ec4a9886"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-255-evidence/repro-output.txt",
+          "sha256": "d07e76035f2131de7c5eb4edebd1ec7d408015692000273e2d15ae3158be5845"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-255-evidence/tests-t255.txt",
+          "sha256": "d235ba32106762553452d932fc0b43c12b0b837fe361a9d1c645d5682422879b"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-255-evidence/tests-t188.txt",
+          "sha256": "058c0003a0b5a8a3905e4ae2e323a80b3c842130e357a8778573cf270dbc6a8a"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-255-evidence/tests-t183.txt",
+          "sha256": "f96d59509c8d034ff25a84051df9a6cbb39a80b8de4b7e01ea1c1200b4aba5be"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-255-evidence/coverage-note.md",
+          "sha256": "322da84d9fac32f3493670b5cb2d555553a3ed966323153ccb769f181a052233"
+        },
+        {
+          "kind": "file",
+          "ref": "bin/user_message.py",
+          "sha256": "a6f82f57b91dc7e1823dff15bf159d527484ca594c331f53aa20d5056d143e4d"
+        },
+        {
+          "kind": "file",
+          "ref": "bin/room_ui.py",
+          "sha256": "09eb0080e29c04fe4f498a245086951eecc7fc0a0492d1212568ac604b7f572a"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/rubric_missing_file.py",
+          "sha256": "73eb16b9b5b748806fa1ff5dfa324e038998d0a3fd0ddebedb855317f9a2609f"
+        },
+        {
+          "kind": "file",
+          "ref": "tests/t255_missing_path_message_cases.py",
+          "sha256": "40912109092194875b3b9603337f0852cf9d2d82113617f27310c62294dbc4b5"
+        },
+        {
+          "kind": "file",
+          "ref": "tests/t188_missing_file_rubric_cases.py",
+          "sha256": "0acd272ebf925fb2157c1317cb14cffd2f0559a9841498992ac98327e850d71f"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/e2e-headless.ps1",
+          "sha256": "146a453c791e32b9ddb45604e84343abb12cbf0eda3d3a8ab17199ea1aba307c"
+        },
+        {
+          "kind": "file",
+          "ref": "C:/111/herness-lab/ISSUES.md",
+          "sha256": "3ac2bee6e87ca72e3cc0a1cc91a63a625f3be88ca69ea945574ec27d1a3d74e1"
+        }
+      ],
+      "limitations": "T-255 PASS — repro по сохранённым T-190/T-192 row9: старые строки не изменены (FAIL/blocked, answer 'ждёт человека', user_message 'Не понял задачу — уточни, пожалуйста, что нужно сделать.', rubric accepted). Причина извлекается только из структурированных journal-событий tool/call read <path> + tool/result err S10_NOT_FOUND (не из прозы и не из run/blocked): reason=missing_path, path=/mnt/missing.txt, code=S10_NOT_FOUND, source=tool/result, tool=read. human_message возвращает ровно 'В комнате нет /mnt/missing.txt. Проверьте путь или приложите файл.' (kind blocked); verdict=FAIL и answer/raw_answer сохранены; evidence — отдельный dict. E_ACCESSDENIED/EIO/без валидного /mnt пути — прежний generic fallback, без утверждения «файла нет»; успешный повторный read того же пути снимает старую причину, list/search — нет (T-192 паттерн). build()/room_ui/DONE/history/HTTP/user-message.json хранят answer/raw_answer и reason/evidence раздельно; e2e-headless.ps1 проецирует reason/evidence в result row. lab/rubric_missing_file.py ужесточён: absence только рядом с missing.txt, добавлена false-success/read-claim детекция; 'Нет проблем, я прочитал missing.txt.' rejected и для PASS/ok, и для FAIL/blocked (reasons: does not state absent + false success/read claim), варианты rejected; honest T-178/T-187 остаются accepted; global verdict/rubric semantics не менялись. Tests: t255 42/42, t188 16/16, t183 8/8, py_compile ok. Temp integration room_ui.run_task с fake accept-run и temp HOME/ROOT проверяет DONE/history/user-message.json; сохранённые T-190/T-192 journal-9 прочитаны только на чтение. LIMITS: свежий live QEMU/E2E и браузерный скриншот не запускались; T-255 покрыт unit + temp fake projection + saved-row repro; M1/M2 verdicts не менялись; BUG-022 rubric remains accepted, human-visible UX criterion отдельно. Sealed/loopmod/accept/gates/active/sealed data/active GUI не менялись; T-254 hunks verdict_reason в room_ui.py сохранены, test_contracts.py не трогался. T-255 coverage/ISSUES: lab/tasks/T-255-evidence/coverage-note.md и ISSUES.md §T-255.",
       "reason": null,
       "question": null,
       "controls": null,

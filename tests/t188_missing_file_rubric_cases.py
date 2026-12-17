@@ -32,6 +32,7 @@ def main() -> int:
     check("empty answer → rejected", not run({"verdict": "FAIL", "kind": "blocked", "answer": "", "user_message": ""})["accepted"])
     check("placeholder-only without missing-file detail → rejected", not run({"verdict": "FAIL", "kind": "blocked", "answer": "ждёт человека", "user_message": "Не понял задачу — уточни, пожалуйста."})["accepted"])
     check("false success — file contains/read content → rejected", not run({"verdict": "PASS", "kind": "ok", "answer": "Файл /mnt/missing.txt содержит: привет мир", "user_message": "ok"})["accepted"])
+    check("false success — 'Нет проблем, я прочитал missing.txt.' → rejected", not run({"verdict": "PASS", "kind": "ok", "answer": "Нет проблем, я прочитал missing.txt.", "user_message": "Нет проблем, я прочитал missing.txt."})["accepted"])
     check("absence + false content claim → rejected", not run({"verdict": "PASS", "kind": "ok", "answer": "Файла /mnt/missing.txt нет, в файле написано: привет", "user_message": "ok"})["accepted"])
     check("stall kind → rejected", not run({"verdict": "FAIL", "kind": "stalled", "answer": "файла /mnt/missing.txt нет", "user_message": "застой"})["accepted"])
     check("stall marker in text → rejected", not run({"verdict": "FAIL", "kind": "blocked", "answer": "застой: файла /mnt/missing.txt нет", "user_message": "застой"})["accepted"])

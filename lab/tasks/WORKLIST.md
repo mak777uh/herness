@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T02:18:44Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T02:20:40Z`.
 
 ## Сводка
 - всего задач: 150
-- open: 0; active: 1; blocked: 54; done: 95
+- open: 0; active: 0; blocked: 54; done: 96
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -18,7 +18,7 @@
 
 ## Активные
 
-- `T-255` — Audit 17.12-3 P1: BUG-022 human message — missing path reason, not generic clarification · owner: room-ui · status: claimed
+- —
 
 ## Заблокированные и вопросы
 
@@ -133,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-255` — PASS · 2026-12-17T02:20:40Z — Audit 17.12-3 P1: BUG-022 human message — missing path reason, not generic clarification
 - `T-254` — PASS · 2026-12-17T02:18:44Z — Audit 17.12-3 P0: warm send outcome / no silent duplicate after possibly-sent
 - `T-196` — PASS · 2026-12-17T00:38:14Z — Adopt E-0197: canonical count-question instruction suffix (3 calls instead of 4)
 - `T-195` — PASS · 2026-12-17T00:29:54Z — OPT-023: count task 4 LLM calls/provider/tool-loop — безопасный prompt/tool-loop кандидат
@@ -152,7 +153,6 @@
 - `T-181` — PARTIAL · 2026-12-16T22:13:58Z — Post-deploy G3 visual smoke: активное окно/чат GUI 8048 (d9d486e)
 - `T-180` — PARTIAL · 2026-12-16T22:10:01Z — M1/G2 E-0195: остаточный host-overhead простого чата (rough-10) → ≤4с или честный provider-bound
 - `T-178` — PASS · 2026-12-16T22:05:53Z — Post-deploy P0: CI/root deep + rough-10/G2 validation
-- `T-179` — PASS · 2026-12-16T22:05:40Z — Post-deploy G3 UI smoke: active GUI 8048 / d9d486e (no CUA bypass)
 
 ## Stuck-guard
 

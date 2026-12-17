@@ -726,7 +726,8 @@ def run_task(task: str, timeout: int = 420, enqueued_at: float | None = None,
         # D-47/task-25: canonical usage/cache/context из usage-событий журнала.
         metrics = aggregate_metrics(journal)
     seconds = round(time.time() - started, 1)
-    shown = user_message_mod.human_message(answer, verdict, False)
+    structured = user_message_mod.structured_result(journal if fresh_journal else None)
+    shown = user_message_mod.human_message(answer, verdict, False, structured)
     message, kind = shown
     try:
         user_message_mod.write(journal if fresh_journal else None, verdict, False)
@@ -737,12 +738,14 @@ def run_task(task: str, timeout: int = 420, enqueued_at: float | None = None,
         json.dumps({**criteria, "verdict": verdict, "answer": answer, "metrics": metrics,
                     "verdict_reason": verdict_reason,
                     "user_message": message, "display_answer": message, "kind": kind,
+                    "reason": structured.get("reason", ""), "evidence": structured,
                     "actions": actions, "todos": todos, "ask_cards": ask_cards},
                    ensure_ascii=False, indent=1) + "\n",
         encoding="utf-8")
 
     row = {"id": name, "task": task, "display": message, "answer": answer,
            "user_message": message, "display_answer": message, "kind": kind,
+           "reason": structured.get("reason", ""), "evidence": structured,
            "verdict": verdict, "verdict_reason": verdict_reason,
            "pending": False, "seconds": seconds, "at": asked_at,
            "asked_at": asked_at, "metrics": metrics,

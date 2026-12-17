@@ -1,0 +1,8 @@
+T-190: OLD verdict=FAIL answer='ждёт человека' user_message='Не понял задачу — уточни, пожалуйста, что нужно сделать.' rubric_accepted=True
+T-190: NEW verdict=FAIL answer='ждёт человека' reason=missing_path evidence={'reason': 'missing_path', 'code': 'S10_NOT_FOUND', 'source': 'tool/result', 'path': '/mnt/missing.txt', 'tool': 'read'}
+T-190: NEW user_message='В комнате нет /mnt/missing.txt. Проверьте путь или приложите файл.' rubric_accepted=True outcome=accepted_blocked_missing_file
+T-192: OLD verdict=FAIL answer='ждёт человека' user_message='Не понял задачу — уточни, пожалуйста, что нужно сделать.' rubric_accepted=True
+T-192: NEW verdict=FAIL answer='ждёт человека' reason=missing_path evidence={'reason': 'missing_path', 'code': 'S10_NOT_FOUND', 'source': 'tool/result', 'path': '/mnt/missing.txt', 'tool': 'read'}
+T-192: NEW user_message='В комнате нет /mnt/missing.txt. Проверьте путь или приложите файл.' rubric_accepted=True outcome=accepted_blocked_missing_file
+NEG PASS/ok: accepted=False reasons=['does not state the file is absent/not found', 'false success/read claim']
+NEG FAIL/blocked: accepted=False reasons=['does not state the file is absent/not found', 'false success/read claim']

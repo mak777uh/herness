@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -36,7 +37,77 @@ def raw_answer(journal_bytes: bytes) -> str:
     return answers[-1].strip() if answers else ""
 
 
-def human_message(raw: str, verdict: str, chat: bool) -> tuple[str, str]:
+def _safe_display_path(value: object) -> str:
+    """Allow only a concrete /mnt path from the structured tool result in UI text."""
+    if not isinstance(value, str):
+        return ""
+    path = value.strip().strip("`")
+    if (len(path) > 240
+            or not re.fullmatch(r"/mnt/[A-Za-z0-9._/\-]+", path)):
+        return ""
+    return path
+
+
+def structured_result_from_records(records: object) -> dict:
+    """Extract the display-safe cause type from structured journal events.
+
+    Only tool/result errors are used; we never copy the internal run/blocked
+    diagnostic into the human message. The path comes from the structured
+    read call, never from model prose. Permission/other errors keep their own
+    reason and must not be described as a missing file.
+    """
+    last_call: dict | None = None
+    last_error: dict | None = None
+    for item in records or []:
+        try:
+            kind, payload = item
+        except (TypeError, ValueError):
+            continue
+        if kind != 1 or not isinstance(payload, str):
+            continue
+        if payload.startswith("tool/call "):
+            body = payload[len("tool/call "):].strip()
+            tool, _, arg = body.partition(" ")
+            last_call = {"tool": tool.strip(), "arg": arg.strip()}
+        elif payload.startswith("tool/result "):
+            body = payload[len("tool/result "):].strip()
+            if body.startswith("err "):
+                error = body[4:].strip()
+                code = error.split(":", 1)[0].strip().split()[0] if error else "UNKNOWN"
+                path = _safe_display_path(last_call.get("arg") if last_call else "")
+                reason = "tool_error"
+                if code == "S10_NOT_FOUND":
+                    reason = "missing_path" if path else "missing_path_without_path"
+                elif code.upper() in {"E_ACCESSDENIED", "EACCES", "EPERM", "ACCESS_DENIED"}:
+                    reason = "access_denied"
+                entry: dict = {"reason": reason, "code": code, "source": "tool/result"}
+                if path:
+                    entry["path"] = path
+                if last_call and last_call.get("tool"):
+                    entry["tool"] = last_call["tool"]
+                last_error = entry
+            elif body.startswith("ok") and last_error and last_call:
+                # A later successful read of the same path invalidates an old
+                # S10 error; list/search successes do not.
+                if (last_call.get("tool") == "read"
+                        and _safe_display_path(last_call.get("arg")) == last_error.get("path")):
+                    last_error = None
+    return last_error or {}
+
+
+def structured_result(journal: Path | None) -> dict:
+    """Read cause type/path from the journal's structured tool events only."""
+    if journal is None or not Path(journal).exists():
+        return {}
+    try:
+        records, _tail, _problems = accept_mod.parse_journal(Path(journal).read_bytes())
+    except Exception:  # noqa: BLE001 — broken journal falls back to generic text
+        return {}
+    return structured_result_from_records(records)
+
+
+def human_message(raw: str, verdict: str, chat: bool,
+                  structured: dict | None = None) -> tuple[str, str]:
     """Возвращает (user_message, kind); verdict/raw не подменяются."""
     text = (raw or "").strip()
     low = text.lower()
@@ -53,6 +124,14 @@ def human_message(raw: str, verdict: str, chat: bool) -> tuple[str, str]:
         return "Извини, не могу ответить на это. Попробуй спросить иначе.", "chat-blocked"
     if verdict == "PASS" and text and not stopped:
         return text, "ok"
+    if (not chat and isinstance(structured, dict)
+            and structured.get("reason") == "missing_path"
+            and (verdict != "PASS" or stopped
+                 or any(word in low for word in blocked_words))):
+        path = _safe_display_path(structured.get("path"))
+        if path:
+            return (f"В комнате нет {path}. Проверьте путь или приложите файл.",
+                    "blocked")
     if any(word in low for word in blocked_words):
         return "Не понял задачу — уточни, пожалуйста, что нужно сделать.", "blocked"
     if any(word in low for word in stalled_words):
@@ -70,10 +149,14 @@ def build(journal: Path | None, verdict: str, chat: bool) -> dict:
     raw = ""
     if journal and journal.exists():
         raw = raw_answer(journal.read_bytes())
-    message, kind = human_message(raw, verdict, chat)
+    structured = structured_result(journal)
+    message, kind = human_message(raw, verdict, chat, structured)
     return {
         "verdict": verdict,
         "kind": kind,
+        "reason": structured.get("reason", ""),
+        "evidence": structured,
+        "answer": raw,
         "raw_answer": raw,
         "user_message": message,
         "display_answer": message,
