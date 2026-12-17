@@ -51,10 +51,15 @@ def main() -> int:
     else:
         ci = "—"
     releases = api(f"https://api.github.com/repos/{OWNER}/herness/releases?per_page=30")
-    stable = next((r for r in releases if not r.get("draft") and not r.get("prerelease") and r.get("tag_name") != "daily"), None)
+    stable = next((r for r in releases if not r.get("draft") and not r.get("prerelease") and r.get("tag_name") != "daily" and not str(r.get("tag_name", "")).startswith("ui-")), None)
     daily = next((r for r in releases if r.get("tag_name") == "daily"), None)
-    ui_releases = api(f"https://api.github.com/repos/{OWNER}/herness-ui/releases?per_page=10")
-    ui = next((r for r in ui_releases if not r.get("draft") and not r.get("prerelease")), None)
+    ui_releases = [r for r in releases if str(r.get("tag_name", "")).startswith("ui-v") and not r.get("draft") and not r.get("prerelease")]
+    def _ver(r):
+        try:
+            return tuple(int(x) for x in r.get("tag_name", "").split("ui-v", 1)[1].split("."))
+        except Exception:
+            return ()
+    ui = max(ui_releases, key=_ver) if ui_releases else None
 
     def rel(r):
         if not r:

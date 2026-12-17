@@ -3,21 +3,20 @@
 Ежедневная фактическая сводка (commit, CI, релизы). Идея, реализованное, план и ограничения — в [README.md](README.md). Историю решений см. также в `docs/` и релизах.
 
 <!-- status-facts:begin -->
-_Автообновление: 16.12.2026 (UTC). Факты — GitHub; фокус/известные проблемы — ниже, обновляются goal-review._
+_Автообновление: 17.12.2026 (UTC). Факты — GitHub; фокус/известные проблемы — ниже, обновляются goal-review._
 
-- **Runtime `main`:** `cbe4e30` — D-92/T-130,T-132: T-130 self-spawn host PASS принят; T-132 CI path fix PASS; T-133/T-134 (runtime hook + UI queue) назначены агентам
-- **CI gates:** in_progress/— · [run](https://github.com/mak777uh/herness/actions/runs/49821921909)
+- **Runtime `main`:** `69ee0af` — T-197: fix monorepo note pointer to UI update_readme.py
+- **CI gates:** completed/success · [run](https://github.com/mak777uh/herness/actions/runs/49953092977)
 - **Full bundle herness:** stable [v0.2.1](https://github.com/mak777uh/herness/releases/tag/v0.2.1) · rolling [daily](https://github.com/mak777uh/herness/releases/tag/daily)
-- **UI herness-ui:** [v0.2.6](https://github.com/mak777uh/herness/releases/tag/ui-v0.2.6)
+- **UI herness-ui:** [ui-v0.2.6](https://github.com/mak777uh/herness/releases/tag/ui-v0.2.6)
 <!-- status-facts:end -->
 
 ## Фокус и известные проблемы
 
-_Обновляется goal-review/lead; не автоматически._
+_Обновляется goal-review/lead; не автоматически. Снимок 17.12.2026 (UTC)._
 
-- **Сейчас:** root готов (16.12 08:00, `deep`/`fast` ok после T-119); активный GUI PID 15420 (сборка T-117 с safe-mode). Цель D-92 — **blocked** (WSL-авария 15–17 раундов), после восстановления WSL ждёт явного «продолжай».
-- **Self-mod UI:** T-109…T-116 — декларативные модули (`herness.ui-module.v1`), панель «Модули», hot-reload, owner-gate, аудит, LKG enabled, digest; UI-тесты 111/111; активный GUI с ними. Без WASM/кода/сети; owner-auth — только primitive (T-118).
-- **Recovery:** T-105…T-108 read-only rescue + LKG-образ/UI state; T-115 LKG enabled; T-117 safe-mode (PARTIAL; root/docs/deploy закрыты T-119); T-118 owner-auth setup/verify/status, к destructive не подключён. Rollback/restore/watchdog — открыты.
-- **Проверки:** rough-10 `20261216-034648` — 9 PASS + #9 blocked 6.9 с; M1 `20261216-090017` — 3/3 PASS 4.7/5.1/3.8 с, M1 PARTIAL (цель ≤4 с); T-112/T-113 speed — PARTIAL; T37.3 live/TTFT — открыт.
-- **Релизы:** runtime stable v0.2.1, UI stable v0.2.6; T-117/T-118/T-119 не публиковались; release gate skipped (нет свежего active/G1/rough для stable).
-- **Границы:** комната read-only; write/shell не включены; ключи не печатаются; task-59/42/43/76 не закрыты; окончательный переезд не выполнен.
+- **Состояние:** root/lead_cycle OK после восстановления образов; активный GUI — d9d486e, PID 31092; HEAD main 69ee0af2. M1 PARTIAL/NOT MET; G2 E-0195 не закрыт; release gate skipped (M1/G2 open).
+- **Проверки:** E2E после пересборки текущего hs-core/initramfs (20261217-044934): 3/3 PASS — привеь 3.8с, стих 5.5с, count 9.4с/calls=3; coverage M1 PARTIAL/M2 PASS. OPT-022 (ambient host latency), OPT-023 (count/provider tool-loop) OPEN.
+- **UI/monorepo:** исходники и история UI — в herness-ui/; 9 UI-релизов перенесены (ui-v0.1.0…ui-v0.2.6, ui-daily); старый mak777uh/herness-ui архивирован (для удаления нужен delete_repo scope). CI gates/ui-ci success; ui-release/daily workflow в корне.
+- **Self-mod/parts:** UI-модули декларативны; unified owner-gated self-extension MVP — спецификация, не реализовано. parts вендорены; новые части не развиваем. write/shell/seal/netprobe остаются отключены; recovery-остаток открыт.
+- **Ограничения:** no full WCAG/screen-reader; active ask-card отсутствует; impact-метрика не измеряется (NC-011); нет внешней валидации/первого внешнего пользователя. Внешние аудиты проверяются по текущему коду/CI, не по устаревшим обзорам.
