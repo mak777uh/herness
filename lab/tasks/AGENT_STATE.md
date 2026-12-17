@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-17T21:00:42Z`; задач: 211; open: 4; active: 1; blocked: 54; done: 152; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-17T21:02:18Z`; задач: 211; open: 4; active: 0; blocked: 54; done: 153; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - `T-313` — P0 full enforcement coverage for active read/list/search — classification + exceed tests
@@ -9,7 +9,7 @@
 
 ## Активные
 
-- `T-312` — P0 Model Egress / Data Disclosure Policy — design/prereg (project→LLM provider) (owner: room-ui)
+- —
 
 ## Вопросы, требующие ответа
 

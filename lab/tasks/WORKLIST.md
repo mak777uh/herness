@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T21:00:42Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T21:02:18Z`.
 
 ## Сводка
 - всего задач: 211
-- open: 4; active: 1; blocked: 54; done: 152
+- open: 4; active: 0; blocked: 54; done: 153
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -27,7 +27,7 @@
 
 ## Активные
 
-- `T-312` — P0 Model Egress / Data Disclosure Policy — design/prereg (project→LLM provider) · owner: room-ui · status: claimed
+- —
 
 ## Заблокированные и вопросы
 
@@ -142,6 +142,7 @@
 
 ## Закрытые (последние)
 
+- `T-312` — PASS · 2026-12-17T21:02:18Z — P0 Model Egress / Data Disclosure Policy — design/prereg (project→LLM provider)
 - `T-311` — PASS · 2026-12-17T21:00:42Z — S0-live: safe temp/non-active runner for owner-approved read-only baseline (2-4 tasks)
 - `T-308` — PASS · 2026-12-17T20:52:16Z — S1 envelope+grep prereg (no new powers; blocked_by T-307): spec update from T-302 facts
 - `T-307` — PASS · 2026-12-17T20:29:21Z — S0/H1/H9 owner-gated measurement + owner decision inventory (weekly behavioural metric, OC-1..8, meta quota/sunset; no new powers)
@@ -161,7 +162,6 @@
 - `T-295` — PASS · 2026-12-17T16:20:51Z — BUG-026 P1: calls metric undercounts 20 vs 21 raw llm_start/tool pairs in T-292 U09 stalled path
 - `T-294` — PASS · 2026-12-17T16:09:03Z — BUG-025 P1: EXTERNAL-USE-1 bank room-path audit + corrected v2 bank (no frozen-data rewrite)
 - `T-293` — PASS · 2026-12-17T16:00:00Z — EXTERNAL-USE-1 holdout adjudication: score T-292 U07..U12 against bank acceptance (no rerun)
-- `T-292` — PASS · 2026-12-17T15:54:26Z — EXTERNAL-USE-1 holdout batch: execute U07..U12 (6 history-sourced tasks) after BUG-024 fix
 
 ## Stuck-guard
 

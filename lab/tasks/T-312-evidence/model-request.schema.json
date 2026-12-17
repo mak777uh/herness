@@ -1,0 +1,300 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://herness.invalid/contracts/model-request/v1",
+  "title": "HerNess ModelRequest v1 (T-312 design-only; no implementation)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "request_id",
+    "run_id",
+    "provider_id",
+    "model_id",
+    "input_artifact_refs",
+    "context_manifest",
+    "data_classifications",
+    "purpose",
+    "token_budget",
+    "retention_policy",
+    "approval_ref",
+    "created_at"
+  ],
+  "properties": {
+    "schema": {
+      "const": "herness.model-request.v1"
+    },
+    "request_id": {
+      "type": "string",
+      "pattern": "^mreq_[0-9a-f-]{36}$"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provider_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "allowlist ID, never a URL"
+    },
+    "model_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "input_artifact_refs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "artifact_id",
+          "digest",
+          "role"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "artifact_id": {
+            "type": "string"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "role": {
+            "enum": [
+              "system",
+              "user",
+              "memory",
+              "tool_output",
+              "document",
+              "code",
+              "other"
+            ]
+          }
+        }
+      }
+    },
+    "context_manifest": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "segment_id",
+          "kind",
+          "digest",
+          "class"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "segment_id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "class": {
+            "enum": [
+              "public",
+              "project-internal",
+              "confidential",
+              "secret"
+            ]
+          },
+          "artifact_ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "data_classifications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "ref",
+          "class",
+          "source"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "ref": {
+            "type": "string"
+          },
+          "class": {
+            "enum": [
+              "public",
+              "project-internal",
+              "confidential",
+              "secret"
+            ]
+          },
+          "source": {
+            "enum": [
+              "metadata",
+              "owner",
+              "classifier",
+              "policy"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1
+    },
+    "token_budget": {
+      "type": "object",
+      "required": [
+        "max_input_tokens",
+        "max_output_tokens",
+        "max_context_bytes",
+        "max_cost_units"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "max_input_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_output_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_context_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_cost_units": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string"
+        }
+      }
+    },
+    "retention_policy": {
+      "type": "object",
+      "required": [
+        "provider_retention",
+        "training_use",
+        "region",
+        "permitted_use",
+        "version"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "provider_retention": {
+          "enum": [
+            "zero",
+            "short",
+            "unknown"
+          ]
+        },
+        "retention_days": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "training_use": {
+          "enum": [
+            "no",
+            "allowed",
+            "unknown"
+          ]
+        },
+        "region": {
+          "type": "string"
+        },
+        "permitted_use": {
+          "type": "string"
+        },
+        "human_access": {
+          "type": "string"
+        },
+        "subprocessors_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "approval_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "policy_decision_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Gateway-derived; not trusted when client-supplied"
+    },
+    "context_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "allowlist_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "pattern": "Z$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "data_classifications": {
+            "contains": {
+              "properties": {
+                "class": {
+                  "const": "confidential"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "data_classifications"
+        ]
+      },
+      "then": {
+        "properties": {
+          "approval_ref": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ],
+  "x-design-status": "proposed design-only; T-312 does not implement/validate/enforce; owner decisions open; secret external always denied; unknown/missing classifications denied; no endpoint/keys in request"
+}

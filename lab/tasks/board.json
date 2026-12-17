@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T21:00:42Z",
+  "updated_at": "2026-12-17T21:02:18Z",
   "tasks": [
     {
       "id": "T-101",
@@ -15402,18 +15402,49 @@
       "kind": "review",
       "goal": "D-118 P0: design Model Egress / Data Disclosure Policy for project→model provider flow. Current bridge forwards /v1/chat/completions to provider; host bridge protects key, not disclosure. Define ModelRequest {run_id,provider_id,model_id,input_artifact_refs,data_classifications,token_budget,retention_policy,approval_ref}; allowed provider/model; explicit data classes public/project-internal/confidential/secret with deny-by-default; secret/private detection; retention/region/permitted-use; digest/evidence after call; trust-boundary graph (owner/host/hypervisor/guest/provider/internet/store/CI) not just two membranes. Design/prereg only; no implementation/live network/keys/active; identify owner decisions.",
       "acceptance": "Design/prereg with ModelRequest fields, data classes, trust-boundary graph, controls, owner decisions; no implementation/network/keys.",
-      "status": "claimed",
+      "status": "done",
       "owner": "room-ui",
       "impact": 5,
       "cost": "M",
       "tie": 70,
       "created_at": "2026-12-17T20:51:52Z",
       "claimed_at": "2026-12-17T20:53:31Z",
-      "finished_at": null,
+      "finished_at": "2026-12-17T21:02:18Z",
       "prereg": null,
-      "verdict": null,
-      "evidence": [],
-      "limitations": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "lab/reports/T-312-MODEL-EGRESS-POLICY.md",
+          "sha256": "69c830f27823210e85984a04b4b1c0f0ac8a6cdd7a6b9e0a5b416a3410b2872c"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/reports/T-312-MODEL-EGRESS-POLICY.json",
+          "sha256": "0a268dacd8aac9ddd4ec1d41e023d0219dce13a7ff40c57179ec554424aeb22a"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-312-evidence/REPORT.md",
+          "sha256": "241a1b77d0b764a5f7cd26787db8f318786b07b154214486a9793d73bb37ef87"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-312-evidence/model-request.schema.json",
+          "sha256": "b8092e1bbef5fd43efd90cab69f2ca564377895e9c0ba6ef680872220e9330b7"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-312-evidence/scope-check.txt",
+          "sha256": "256c65dcbb04e366f99c68f91547478f1920a4455641af1a49c332eb2a155e96"
+        },
+        {
+          "kind": "test",
+          "ref": "JSON evidence parsed; model-request schema JSON Schema Draft 2020-12 check_schema valid; pointer check 0 problems; no code/implementation/network/keys/active",
+          "rc": 0
+        }
+      ],
+      "limitations": "T-312 PASS for P0 Model Egress / Data Disclosure Policy design/prereg ONLY (docs/evidence). Current boundary: read-only source inspection of bin/bridge.py (~18-20,341-356: raw model body forwarded to fixed upstream with host provider key) and core-rs/src/model.rs (~31,82-114; 8MiB max body); host bridge protects key, not data disclosure; this is not a T-302 code audit and no code/runtime/bridge/model change was made. Design defines data classes public/project-internal/confidential/secret with unknown/unclassified/missing digest deny-by-default, mixed=max, secret always denied external; ModelRequest fields run_id/provider_id/model_id/input_artifact_refs/context_manifest/data_classifications/purpose/token_budget/retention_policy/approval_ref/policy_decision_ref/context_digest/allowlist_version/created_at; owner provider/model allowlist and contract retention/region/permitted-use (provider terms are claims; unknown deny; owner/legal verification separate); owner-only approval bound to digest/run/provider/model/purpose/budget/expiry; secret/private conservative detection (no raw secrets in logs); pre-call request/context digests and post-call egress receipt metadata; trust-boundary graph owner/host/QEMU/guest/gateway/provider/provider storage/internet/artifact store/CI/logs; 15 threats, 14 negative controls, 10 owner decisions M-OD-1..10, staged D1-D5. No implementation/gateway/bridge/allowlist/classifier/approval code, no provider contracts/keys/network/LLM/ask, no active root/GUI/history, no new tools/policies/grants/cells/agents, no host anchor/HSJ4/pre-post, no compliance/security/independence/retention claim; future gateway is sole path and current /v1/chat/completions is not claimed compliant. Draft policy/owner decisions open; separate code audit + owner-approved implementation required; T-313..T-316 plans separate.",
       "reason": null,
       "question": null,
       "controls": null,

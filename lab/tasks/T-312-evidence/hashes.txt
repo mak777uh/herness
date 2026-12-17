@@ -1,0 +1,6 @@
+69c830f27823210e85984a04b4b1c0f0ac8a6cdd7a6b9e0a5b416a3410b2872c 32670 lab/reports/T-312-MODEL-EGRESS-POLICY.md
+0a268dacd8aac9ddd4ec1d41e023d0219dce13a7ff40c57179ec554424aeb22a 13187 lab/reports/T-312-MODEL-EGRESS-POLICY.json
+241a1b77d0b764a5f7cd26787db8f318786b07b154214486a9793d73bb37ef87 1664 lab/tasks/T-312-evidence/REPORT.md
+256c65dcbb04e366f99c68f91547478f1920a4455641af1a49c332eb2a155e96 328 lab/tasks/T-312-evidence/scope-check.txt
+b8092e1bbef5fd43efd90cab69f2ca564377895e9c0ba6ef680872220e9330b7 6697 lab/tasks/T-312-evidence/model-request.schema.json
+431d35cde0e85393dfffbc497d7c46f5d65cc83d117757b01e5b09ef48b549a8 18587 lab/tasks/T-312-evidence/build_t312.py

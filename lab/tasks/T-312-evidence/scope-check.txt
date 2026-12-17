@@ -1,0 +1,1 @@
+T-312 design/prereg only; reports/evidence/schema changed; no code/runtime/bridge/model change; no provider network/keys/LLM/ask; no active root/GUI/history; no new tools/policies/grants/cells/agents; no actual provider contracts/terms verified; no host anchor/HSJ4/pre-post; secret external always deny; controls future only.
