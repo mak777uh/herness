@@ -15,6 +15,7 @@ import re
 from typing import Any
 
 from core.b1_slots import B1_SLOT_SCHEMA, validate_b1_slots
+from core.b1_slot_contract import apply_slot_contract
 
 VERSION = "opt021-host-decompose-v1"
 ENV_FLAG = "HERNESS_TASK_DECOMPOSE"
@@ -58,8 +59,16 @@ def _scope_prompt(part: int, total: int, parent: str, files: list[str], parent_t
     )
 
 
-def decompose_task(task: str, *, enabled: bool | None = None) -> dict[str, Any]:
-    """Return a plan; if not enabled/unsplittable, parent_task is untouched and subtasks=[]."""
+def decompose_task(task: str, *, enabled: bool | None = None,
+                   slot_contract: bool = False,
+                   slot_ids_by_subtask: Any = None) -> dict[str, Any]:
+    """Return a plan; if not enabled/unsplittable, parent_task is untouched and subtasks=[].
+
+    ``slot_contract=True`` is the opt-in T-279 prompt variant: it appends the
+    b1-slots-prompt-v1 instruction to generated subtask prompts without changing
+    default prompts, task text, budgets or retries.  The default (False) path is
+    byte-for-byte the old task_scope plan.
+    """
     if not isinstance(task, str):
         raise TypeError("task must be a string")
     base: dict[str, Any] = {
@@ -95,6 +104,8 @@ def decompose_task(task: str, *, enabled: bool | None = None) -> dict[str, Any]:
         })
     base.update({"decomposed": True, "subtasks": subtasks, "subtask_count": len(subtasks),
                  "reason": "decomposed_explicit_files"})
+    if slot_contract:
+        base = apply_slot_contract(base, slot_ids_by_subtask=slot_ids_by_subtask)
     return base
 
 

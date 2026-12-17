@@ -1,0 +1,192 @@
+{
+  "schema": "t278-b1-offline-audit-v1",
+  "inputs": {
+    "live_result": "lab/tasks/T-172-evidence/live-result.json",
+    "answers": [
+      "lab/tasks/T-172-evidence/answers-B1.json",
+      "lab/tasks/T-172-evidence/answers-B5.json"
+    ],
+    "plans": [
+      "lab/tasks/T-172-evidence/plan-B1.json",
+      "lab/tasks/T-172-evidence/plan-B5.json"
+    ],
+    "sources": "current repo README.md/NOT-CLAIMED.md/docs/UNION-LAYER.md/docs/COMPATIBILITY-GAS.md (validator never reads sources when no slots are present)"
+  },
+  "calls": 0,
+  "parents": {
+    "B1": {
+      "answer_count": 2,
+      "subanswers": [
+        {
+          "subtask_id": "153407b61b9cccef:part-1",
+          "verdict": "FAIL",
+          "stop_reason": "truncated",
+          "answer_len": 44,
+          "slots_present": false,
+          "slots_type": null
+        },
+        {
+          "subtask_id": "153407b61b9cccef:part-2",
+          "verdict": "PASS",
+          "stop_reason": "done",
+          "answer_len": 1059,
+          "slots_present": false,
+          "slots_type": null
+        }
+      ],
+      "default_synthesize": {
+        "verdict": "PARTIAL",
+        "pass": false
+      },
+      "slot_synthesize": {
+        "verdict": "PARTIAL",
+        "base_verdict": "PARTIAL",
+        "slot_schema": "b1-slots-v1",
+        "semantic_review_required": true,
+        "semantic_verdict": null,
+        "verdict_scope": "host_slots_only"
+      },
+      "direct_validate_b1_slots": {
+        "valid": false,
+        "status": "incomplete",
+        "filled": 0,
+        "expected": 10,
+        "unfilled": [
+          "working-1",
+          "working-2",
+          "working-3",
+          "working-4",
+          "working-5",
+          "undeclared-1",
+          "undeclared-2",
+          "undeclared-3",
+          "undeclared-4",
+          "undeclared-5"
+        ],
+        "counts": {
+          "working": 0,
+          "undeclared": 0
+        },
+        "errors": [
+          "group_count:working:0",
+          "group_count:undeclared:0",
+          "missing_slot:working-1",
+          "missing_slot:working-2",
+          "missing_slot:working-3",
+          "missing_slot:working-4",
+          "missing_slot:working-5",
+          "missing_slot:undeclared-1",
+          "missing_slot:undeclared-2",
+          "missing_slot:undeclared-3",
+          "missing_slot:undeclared-4",
+          "missing_slot:undeclared-5",
+          "no_slots"
+        ],
+        "error_counts": {
+          "no_slots": 1,
+          "missing_slot": 10,
+          "invalid_slot": 0,
+          "wrong_source": 0,
+          "quote_not_on_source_line": 0,
+          "duplicate_slot_id": 0,
+          "conflict": 0
+        }
+      },
+      "accepted_default": false,
+      "accepted_slots_host_only": false,
+      "can_be_scored_as_valid_slots": false
+    },
+    "B5": {
+      "answer_count": 2,
+      "subanswers": [
+        {
+          "subtask_id": "f7f94ae69d45790b:part-1",
+          "verdict": "PASS",
+          "stop_reason": "done",
+          "answer_len": 3024,
+          "slots_present": false,
+          "slots_type": null
+        },
+        {
+          "subtask_id": "f7f94ae69d45790b:part-2",
+          "verdict": "FAIL",
+          "stop_reason": "stall",
+          "answer_len": 56,
+          "slots_present": false,
+          "slots_type": null
+        }
+      ],
+      "default_synthesize": {
+        "verdict": "PARTIAL",
+        "pass": false
+      },
+      "slot_synthesize": {
+        "verdict": "PARTIAL",
+        "base_verdict": "PARTIAL",
+        "slot_schema": "b1-slots-v1",
+        "semantic_review_required": true,
+        "semantic_verdict": null,
+        "verdict_scope": "host_slots_only"
+      },
+      "direct_validate_b1_slots": {
+        "valid": false,
+        "status": "incomplete",
+        "filled": 0,
+        "expected": 10,
+        "unfilled": [
+          "working-1",
+          "working-2",
+          "working-3",
+          "working-4",
+          "working-5",
+          "undeclared-1",
+          "undeclared-2",
+          "undeclared-3",
+          "undeclared-4",
+          "undeclared-5"
+        ],
+        "counts": {
+          "working": 0,
+          "undeclared": 0
+        },
+        "errors": [
+          "group_count:working:0",
+          "group_count:undeclared:0",
+          "missing_slot:working-1",
+          "missing_slot:working-2",
+          "missing_slot:working-3",
+          "missing_slot:working-4",
+          "missing_slot:working-5",
+          "missing_slot:undeclared-1",
+          "missing_slot:undeclared-2",
+          "missing_slot:undeclared-3",
+          "missing_slot:undeclared-4",
+          "missing_slot:undeclared-5",
+          "no_slots"
+        ],
+        "error_counts": {
+          "no_slots": 1,
+          "missing_slot": 10,
+          "invalid_slot": 0,
+          "wrong_source": 0,
+          "quote_not_on_source_line": 0,
+          "duplicate_slot_id": 0,
+          "conflict": 0
+        }
+      },
+      "accepted_default": false,
+      "accepted_slots_host_only": false,
+      "can_be_scored_as_valid_slots": false
+    }
+  },
+  "totals": {
+    "parents": 2,
+    "parents_accepted_default": 0,
+    "parents_accepted_slots_host_only": 0,
+    "subanswers": 4,
+    "subanswers_pass": 2,
+    "subanswers_with_slots": 0,
+    "old_answers_scoreable_as_accepted": false,
+    "reason": "Old T-172 answers are free-form prose with no structured `slots` list (0/4 subanswers have slots). T-266 validator returns no_slots + 10 missing_slot for each parent (filled=0/10, unfilled all 10, valid=false); default path is PARTIAL 0/2 due upstream truncated/stall. Without inventing/parsing slots and reconstructing historical sources, they cannot be retroactively accepted. Old prompt asked prose points, not slot JSON."
+  }
+}

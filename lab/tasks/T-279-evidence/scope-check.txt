@@ -1,0 +1,3 @@
+T-279 staged prohibited files (must be empty):
+
+Only core/b1_slot_contract.py, core/task_scope.py, bin/task_decompose.py, tests/t279, new E-0212 prereg/registry and task evidence/bookkeeping staged.

@@ -2179,6 +2179,15 @@
    "status": "open",
    "updated": "2026-12-17",
    "note": "T-275 plan-only: sealed E-0211, zero calls/implementation. Bounded temp-only A/B plan (A0 current per-ask pwsh vs H1 persistent host worker/Python launcher) with feasibility/parity gate, same prompts/local fixed upstream, n=4/arm pilot, quality/format/cost guards, owner-gated/recovery risk register; no active/default/provider/prompt/budget/existing-sealed changes. Honest M1 answer: host alone cannot close M1 (max gain ~0.8s; real median remains >4s)."
+  },
+  {
+   "id": "E-0212",
+   "title": "B1-SLOT-CONTRACT-R1: opt-in B1 slot prompt variant + host raw-answer adapter (T-279 implementation; no live calls, no rollout)",
+   "hypothesis": "Opt-in b1-slots-prompt-v1 prompt suffix plus host JSON-slots adapter can let parsed subanswer slots reach T-266 validator without changing default path, B1/B5 questions/budgets/retries, or E-0208; malformed/partial/stale slots must fail, semantic review separate, zero live calls.",
+   "prereg": "lab/prereg/B1-SLOT-CONTRACT-R1.json",
+   "status": "open",
+   "updated": "2026-12-17",
+   "note": "T-279 implemented opt-in prompt variant + host adapter offline only; tests prompt contract/malformed/partial/adapter/no stale; default path unchanged; E-0208 untouched/running; zero live calls; new sealed E-0212 prereg (prompt/flag/sources/split/caps/manual semantic/no rollout); no active/loopmod/accept/gates changes."
   }
  ]
 }

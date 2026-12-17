@@ -1,0 +1,33 @@
+{
+  "task": "T-279 E-0208 follow-up: opt-in B1 slot contract prompt variant + host parsed-slots adapter (offline, no live calls)",
+  "verdict": "PASS (offline implementation/tests/prereg)",
+  "start_head": "d5d2b239",
+  "head": "d5d2b23927ef33e84a5a0388d675b1ad518e69e3",
+  "calls_in_t279": 0,
+  "live_execution": false,
+  "prereg": {
+    "id": "E-0212",
+    "path": "lab/prereg/B1-SLOT-CONTRACT-R1.json",
+    "sha256": "9e8fa086dbd5c564b3ab5b638b3dae8e1ace2e094b99e44fee1b2216b5de6a64",
+    "status": "open",
+    "executed": false
+  },
+  "implementation": {
+    "prompt_contract": "core/b1_slot_contract.py + core/task_scope.py decompose_task(slot_contract=True, slot_ids_by_subtask=...) + CLI plan --slot-contract; b1-slots-prompt-v1 additive suffix; base prompt strict prefix; default path byte-identical; default B1/B5 assignment working-1..5 then undeclared-1..5; explicit assignment validation",
+    "adapter": "parse_slot_answer / adapt_subanswer(s) / synthesize_from_answers + CLI synthesize --parse-slot-answers; parses one explicit slots JSON object from current raw answer; malformed/missing/multiple/wrong-schema -> no slots+errors; partial preserved; invalid items passed to validator; overwrites stale slots; no caller mutation; host-valid keeps semantic_review_required=true/semantic_verdict=null/host_slots_only",
+    "unchanged": "E-0208 sealed prereg untouched/running; B1/B5 bank/questions unchanged; budgets/retries/tools unchanged; default synthesize/decompose unchanged; no loopmod/accept/gates/room_ui/e2e/active changes; no live calls"
+  },
+  "tests": {
+    "t279_b1_slot_contract": "38/38",
+    "t266_b1_slots": "34/34",
+    "t265_task_scope_fix": "16/16",
+    "task_scope": "20/20",
+    "t278_saved_audit_after": "0/2 accepted, 0 slots",
+    "test_contracts": "87/87",
+    "py_compile": "rc0"
+  },
+  "scope": "offline host library/CLI + tests + new E-0212 sealed prereg only; no live LLM/network, no active/deploy, no E-0208 change; live run requires separate owner approval/execution + pipeline wiring to call adapter",
+  "seal": "0 problems (after final check)",
+  "pointers": "0 problems (after final check)",
+  "ci": "pending at finalize; prior T-278 d5d2b239 gates success"
+}

@@ -1,0 +1,65 @@
+{
+ "id": "E-0212",
+ "title": "B1-SLOT-CONTRACT-R1: opt-in B1 slot prompt variant + host raw-answer adapter (T-279 implementation; no live calls, no rollout)",
+ "question": "После T-278 HOLD: можно ли минимально и обратимо добавить opt-in B1 slot prompt contract и host-адаптер, чтобы JSON-slots из сырых subanswer-ответов доходили до host-валидатора synthesize(..., slot_schema='b1-slots-v1', sources=...) без изменения default-пути, B1/B5 вопросов, бюджетов, retries, E-0208 sealed prereg и без live-вызовов?",
+ "hypothesis": "Новый opt-in variant b1-slots-prompt-v1 явно требует от каждой подзадачи JSON-объект slots с назначенными slot_id и полями slot_id/group/statement/source/line/quote; host adapter разбирает только валидный JSON из текущего raw answer, очищает stale slots и передаёт их в существующий T-266 validator. Default task_scope/CLI path и B1/B5 bank остаются байт-в-байт прежними; malformed/partial/invalid slots не получают PASS и не исправляются. T-279 — только offline implementation/tests/prereg; live-вызовы и семантическая приёмка остаются на отдельное owner-решение.",
+ "criterion": "T-279 PASS: opt-in prompt variant и adapter реализованы и покрыты offline-тестами (prompt contract, malformed/partial slots, adapter, no stale slots, default unchanged); default decompose/synthesize path, B1/B5 вопросы, бюджеты/retries и E-0208 не изменены; новый sealed prereg E-0212; ноль live LLM/сетевых вызовов; никаких active/loopmod/accept/gates/owner-gated изменений; E-0208 остаётся running. Приёмочный live-запуск и rollout в T-279 не выполняются.",
+ "sensitivity": "T-278 audit: старые T-172 B1/B5 prose-ответы не имеют slots (0/4 subanswers; 0/10 filled у каждого parent; 0/2 accepted) — без prompt contract и парсера validator структурно не может отличить заполненный slot-ответ от prose. Новый prompt variant даёт модели явный контракт, а adapter — детерминированный путь parsed slots -> существующий validator: valid 5+5 может дать host PASS (semantic_review_required=true), partial/invalid/malformed/stale должны давать invalid/unfilled/ошибку и не PASS. Это проверяется offline на фикстурах; B1/B5 всего два уже виденных parent-задания, поэтому T-279 не делает статистического/семантического/live-вывода и не заявляет M1/rollout.",
+ "baseline_red": "T-278 offline audit T-172 saved answers: B1 part1 FAIL/truncated, part2 PASS/done; B5 part1 PASS/done, part2 FAIL/stall; 2/4 subanswers PASS, 0/4 have `slots`; validator no_slots x1 + missing_slot x10, filled 0/10, unfilled all 10, valid=false per parent; default and slot synthesis PARTIAL 0/2 accepted; zero invalid/wrong-source/quote/duplicate/conflict errors (no slot objects). T-266 validator tests 34/34, t265 16/16, old task_scope 20/20. E-0208 frozen prompt has no slots contract and no live slot wiring.",
+ "arms": [
+  "A0 default unchanged: decompose_task(task, enabled=True) byte-for-byte equals saved T-172 plan-B1/B5; no slot_contract key/prompt suffix; default synthesize/CLI unchanged; B1/B5 bank/tasks unchanged.",
+  "P1 opt-in prompt variant b1-slots-prompt-v1: decompose_task(..., slot_contract=True) or `bin/task_decompose.py plan ... --enable-decomposition --slot-contract`; appends contract to generated subtask prompts only; original prompt prefix/parent task/files/scope preserved; default 2-subtask assignment working-1..5 then undeclared-1..5, explicit slot_ids_by_subtask override supported; invalid assignments rejected; none for unsplittable tasks.",
+  "H1 host raw-answer adapter: adapt_subanswer(s)/synthesize_from_answers or `bin/task_decompose.py synthesize ... --parse-slot-answers --sources ...`; parses exactly one JSON object containing slots from each current raw answer, never repairs/invents, overwrites any pre-existing stale slots, preserves raw answer/verdict/stop/calls/seconds; parsed slots reach synthesize(..., slot_schema='b1-slots-v1', sources=...).",
+  "C control: no live LLM/network calls in T-279; no prompt change to existing bank/default; no budget/retry/tool changes; no loopmod/accept/gates/active/sealed E-0208 changes; no live E2E/room_ui wiring or deployment in T-279."
+ ],
+ "primary_metric": "Offline correctness of opt-in prompt contract + host adapter: default path equality; valid parsed slots yield host validator valid/PASS only with semantic review separate; malformed/partial/invalid/stale-slot answers yield invalid/unfilled/error, never false PASS; zero live calls.",
+ "success_criteria": "T-279 tests all green (t279 contract/adapter; existing validator/task_scope tests remain green); new sealed E-0212; default/B1-B5 bank/budgets/retries unchanged; no active/loopmod/accept/gates/E-0208 change; zero live calls. This is implementation readiness only — no live held-out acceptance or rollout claim.",
+ "prompt_contract": {
+  "version": "b1-slots-prompt-v1",
+  "flag": "--slot-contract (plan) / slot_contract=True; --parse-slot-answers on synthesize is the host adapter opt-in",
+  "where": "Additive suffix on opt-in generated subtask prompts only; original prompt is a strict prefix; original question wording/files/scope unchanged; default plan byte-identical.",
+  "required_output": "Exactly one JSON object containing schema b1-slots-v1 and slots list (at most one slot JSON object in answer); slots objects require slot_id, group, statement, source, line, quote; 5 working IDs working-1..working-5 + 5 undeclared IDs undeclared-1..undeclared-5 across the parent; no invented/extra slots; unfilled may list missing assigned IDs; model self-report never accepted as validator truth.",
+  "assignment": "For B1/B5 (2 subtasks): part-1 assigned working-1..working-5; part-2 assigned undeclared-1..undeclared-5; explicit slot_ids_by_subtask must cover exactly EXPECTED_IDS without duplicates/unknown ids; other subtask counts use deterministic balanced assignment only opt-in."
+ },
+ "sources": "Host adapter passes canonical sources mapping (B1: /mnt/README.md, /mnt/NOT-CLAIMED.md; B5: /mnt/docs/UNION-LAYER.md, /mnt/docs/COMPATIBILITY-GAS.md) to synthesize(..., slot_schema='b1-slots-v1', sources=...). Validator checks exact source/line/quote from snapshot, not provider self-report; snapshot hashes must be recorded for any future live run. No source content is read by validator when no slots exist.",
+ "split": "T-279 has no live run. Existing B1/B5 are only 2 seen parents (T-172 baseline + schema design) and can be at most a bounded post-hoc/dev evaluation; true held-out requires a new unseen parent set/precommitted split before any schema prompt live run. No live execution authorized by T-279; separate owner approval required.",
+ "caps": {
+  "t279_live_calls": 0,
+  "baseline_t172": "B1 10 calls/59.3s; B5 21 calls/85.9s; 31 calls total, 4 subtask asks; per-parent cap 24 calls/300s.",
+  "conditional_existing_B1_B5_dev_only": "4 /ask; no retries; hard cap 48 calls total / 300s per parent; temp 8792/8797+lock; no active.",
+  "true_heldout": "new unseen N parents/precommitted split, N fixed in a separate sealed prereg; no retries; hard ceiling 24 calls per parent per arm (24*N*2 for both arms); no live calls until owner-approved.",
+  "budget_change": "none: original B1/B5 prompts/budgets/tools/retries unchanged; prompt suffix only opt-in contract output format."
+ },
+ "manual_semantic": "Host-valid slots are host_slots_only; semantic_review_required=true, semantic_verdict=null. Any live candidate requires owner or independent blind semantic review of each row (natural answer quality, correct statements/citations, no overclaims/refusals); any substantive quality loss or semantic failure rejects even if host slots valid or faster. No automatic PASS=quality claim; unavailable blind reviewer means no semantic acceptance.",
+ "decision_rules": [
+  "T-279 PASS if offline prompt contract/adapter tests and default-equality/regression tests pass, E-0212 is sealed, zero live calls, and E-0208/B1-B5/default/budgets/retries/loopmod/accept/gates/active remain unchanged.",
+  "Future live run is NOT authorized by T-279; it requires explicit owner approval and an execution task against a sealed prereg. No live calls are made now.",
+  "Any future run: stop/reject on malformed/missing/partial/unfilled/invalid/duplicate/conflict/wrong-source/wrong-line/quote slots, stale slots, FAIL/UNKNOWN/calls!=1/truncated/stall/empty/refusal, any budget/timeout exceed, or any active/sealed/default/owner-gated change; preserve all rows; no retries/rerun-to-PASS.",
+  "Existing B1/B5 dev pilot only if owner approves separately; accepted count compared honestly to old 0/2; no rollout/M1 claim from 2 seen parents. True held-out requires new unseen parent set; spread only if whole accepted tasks increase and semantic/manual review passes; otherwise no rollout.",
+  "No threshold/budget/prompt/default/provider/active/sealed-E-0208 changes; E-0208 remains running/unvalidated; E-0212 is the new sealed implementation prereg only, not a live acceptance or rollout."
+ ],
+ "quality_guards": [
+  "Prompt contract: default plan unchanged; opt-in prompt preserves original prompt prefix and original B1/B5 question; explicit assigned IDs 5+5; no budget/tool/retry change.",
+  "Adapter: parses only one explicit JSON object with slots; malformed/missing/multiple/not-list/wrong-schema answer yields no slots + parse error; partial well-formed list is preserved for validator to mark unfilled; structurally invalid slot items are passed through for validator rejection, never repaired.",
+  "No stale slots: adapter always recomputes slots solely from current raw answer and overwrites/clears any pre-existing slots; input subanswer list/objects are not mutated; repeated adapt gets fresh result.",
+  "Host validator remains authoritative and separate from semantic truth; semantic_verdict null; manual blind/independent review required for any semantic/live acceptance; no rollout without fresh heldout whole-accepted increase."
+ ],
+ "negative_controls": ["default path and saved T-172 plan-B1/B5 equality", "B1/B5 questions/bank unchanged", "prompt suffix only opt-in", "malformed/partial/invalid/wrong-quote slots not PASS", "no stale slots leak", "zero live calls", "E-0208 sealed/status untouched", "no active/loopmod/accept/gates changes", "no budget/retry changes", "no rollout/M1 claim"],
+ "unit_of_analysis": "One opt-in prompt variant on a B1/B5 subtask (prompt suffix + assigned slot IDs) or one raw subanswer -> parsed slot list -> host validation result; offline tests only; no live rows in T-279.",
+ "test": "T-279 offline tests/t279_b1_slot_contract_cases.py: default equality, prompt contract/preservation, valid/partial/malformed/invalid slots, stale-slot clearing, adapter->synthesize host PASS/caveat, CLI flags; existing t266 validator 34/34, t265 16/16, task_scope 20/20; test_contracts. No live LLM/E2E calls in T-279.",
+ "stopping_rule": "T-279 stops after code/tests/sealed E-0212/evidence; no live calls, no active/deploy, no rollout. Future live execution stops on any parse/validation/semantic/upstream/budget/safety failure or active/default/sealed change; all rows preserved, no retries.",
+ "scope": "T-279 offline opt-in B1 prompt contract + host parsed-slots adapter and E-0212 sealed prereg only. E-0208 sealed prereg untouched/running; no existing E-0208 questions/prompt/budget/retries changes; no loopmod/accept/gates/active/GUI/intake changes; no live calls.",
+ "refs_search": ["lab/tasks/T-278-evidence/REPORT.md", "lab/tasks/T-278-evidence/HELDOUT-PLAN.md", "lab/tasks/T-278-evidence/offline-audit.json", "core/b1_slots.py", "core/task_scope.py", "bin/task_decompose.py", "tests/t266_b1_slots_cases.py", "tests/t279_b1_slot_contract_cases.py"],
+ "known_limits": [
+  "T-279 is offline implementation/tests/prereg only: zero LLM/network calls, no live held-out acceptance, no semantic acceptance, no rollout/M1 claim.",
+  "Existing B1/B5 are only two seen parent tasks; even a future B1/B5 dev pilot is post-hoc, not independent held-out; true held-out needs new unseen tasks/precommitted split.",
+  "Prompt contract tells the model the schema but cannot guarantee model compliance; malformed/partial slots are expected failure modes and must be rejected by validator/manual review.",
+  "Adapter parses explicit JSON only; it does not extract prose into slots and does not repair/coerce; live pipeline integration/orchestration must call the adapter on collected raw subanswers (not changed in T-279).",
+  "No budget/retry/tool changes; per-parent caps from T-172 (24 calls/300s); true held-out N/call budget must be fixed in a separate sealed prereg before live."
+ ],
+ "date": "2026-12-17",
+ "owner": "herness-dev",
+ "status": "open",
+ "schema": 2,
+ "predecessor": "T-278 (HOLD); E-0208 (running, untouched); T-266 validator; T-172/T-162/T-164/T-167 baseline"
+}

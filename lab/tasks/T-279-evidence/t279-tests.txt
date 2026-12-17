@@ -1,0 +1,40 @@
+[ok] default decompose B1 equals saved T-172 plan (no slot_contract key/prompt change)
+[ok] default decompose B5 equals saved T-172 plan (no slot_contract key/prompt change)
+[ok] explicit slot_contract=False and default path identical
+[ok] opt-in flag constants are explicit
+[ok] B1 opt-in keeps parent task/subtask ids/count/files unchanged
+[ok] B1 each opt-in prompt starts with unchanged original prompt and contains original question
+[ok] B1 prompt contains full b1-slots-prompt-v1 field/JSON contract
+[ok] B1 slot ids are explicit, non-overlapping, exactly 5+5
+[ok] B5 opt-in keeps parent task/subtask ids/count/files unchanged
+[ok] B5 each opt-in prompt starts with unchanged original prompt and contains original question
+[ok] B5 prompt contains full b1-slots-prompt-v1 field/JSON contract
+[ok] B5 slot ids are explicit, non-overlapping, exactly 5+5
+[ok] default plans were not mutated by slot_contract variant
+[ok] apply_slot_contract deep-copies (input plan untouched)
+[ok] explicit slot assignment supported
+[ok] invalid slot assignments rejected (not silently repaired)
+[ok] non-decomposed task gets no slot contract
+[ok] valid JSON slots parsed (prose/DONE around one object allowed)
+[ok] well-formed partial slots preserved for validator (not padded/repaired)
+[ok] parser rejects malformed JSON: no_slot_json, no slots invented
+[ok] parser rejects missing slots: missing_slots, no slots invented
+[ok] parser rejects slots not list: slots_not_list, no slots invented
+[ok] parser rejects wrong schema: schema_mismatch, no slots invented
+[ok] parser rejects multiple slot objects: multiple_slot_objects, no slots invented
+[ok] parser rejects non-string answer: answer_not_string, no slots invented
+[ok] parser passes structurally invalid slot item through to validator (no repair)
+[ok] adapter returns copies; raw answers/fields unchanged; parsed slots added
+[ok] host adapter feeds parsed slots into synthesize(slot_schema=b1-slots-v1, sources)
+[ok] host validation stays separate from semantic truth
+[ok] CLI contract flag/adapter names exposed in module are documented values
+[ok] adapter ignores pre-existing stale slots and replaces from current raw answer
+[ok] answer without slot JSON clears stale slots (no stale slots leak)
+[ok] malformed answer cannot pass and does not retain stale slots
+[ok] partial slots: host validator reports unfilled, not PASS/repair
+[ok] invalid quote/content fails in host validator; adapter does not repair
+[ok] repeated adapter call gets fresh partial slots and does not mutate caller
+[ok] CLI plan --slot-contract emits contract and preserves original prompt prefix
+[ok] CLI synthesize --parse-slot-answers reaches host validator and preserves semantic caveat
+
+T-279 B1 slot contract: 38/38 ok; провалов: 0

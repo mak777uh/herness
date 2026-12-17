@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T07:56:50Z",
+  "updated_at": "2026-12-17T08:08:12Z",
   "tasks": [
     {
       "id": "T-101",
@@ -11609,6 +11609,118 @@
       "trace_id": null,
       "blocked_by": [
         "T-266"
+      ]
+    },
+    {
+      "id": "T-279",
+      "title": "E-0208 follow-up: opt-in B1 slot contract prompt + host adapter (default unchanged, no live calls)",
+      "kind": "fix",
+      "goal": "T-278 HOLD: E-0208 slot_schema host-only; _scope_prompt lacks slots output contract; no live room_ui/e2e/accept adapter collecting per-subanswer slots. Implement opt-in B1 slot contract in prompt variant + host adapter so parsed subanswer slots reach synthesize(..., slot_schema='b1-slots-v1', sources=...); default path/B1/B5 questions/budgets/retries unchanged; new sealed prereg for prompt/flag/sources/split/caps with manual semantic review and no rollout claim; add unit tests for prompt contract, malformed/partial slots, host adapter, no stale slots; no live calls/no active/no sealed change of E-0208/no loopmod/accept/gates; evidence/CI.",
+      "acceptance": "Opt-in slot contract + adapter implemented/tested; default unchanged; E-0208 untouched (running); new sealed prereg/plan; no live calls; evidence/CI.",
+      "status": "done",
+      "owner": "herness-dev",
+      "impact": 4,
+      "cost": "M",
+      "tie": 30,
+      "created_at": "2026-12-17T08:02:40Z",
+      "claimed_at": "2026-12-17T08:02:40Z",
+      "finished_at": "2026-12-17T08:08:12Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "T-279 offline tests: t279 prompt contract/adapter 38/38; default B1/B5 plans equal saved T-172; malformed/partial/invalid/stale slots rejected; adapter reaches synthesize(slot_schema=b1-slots-v1, sources); host semantic caveat retained; zero live/LLM calls",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "T-279 regressions: t266 34/34, t265 16/16, task_scope 20/20, T-278 saved audit 0/2 accepted/0 slots; test_contracts 87/87; py_compile rc0",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-279-evidence/REPORT.md",
+          "sha256": "d2facfc1812855436d09d4abc0ea5ccd287ada3b72e12e8d20d41c015465a5a5"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-279-evidence/summary.json",
+          "sha256": "5cb0e94df3d67490d69ef55f931d994ccc078f3a96c668a99341314b29cc12d4"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-279-evidence/t279-tests.txt",
+          "sha256": "5028990e6173daafee38a731cb3c4799a08cd2ed4f271e9eb79af407f759e46a"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-279-evidence/test-contracts.txt",
+          "sha256": "1a70b5de3caff259f57e1de389c124eb8adbc2256e7d2a6ae607ec0ab801677e"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-279-evidence/prereg-check.txt",
+          "sha256": "f61fec061ec0cb742ef8d223dd88599b1cda211a7151da9048ab7b4741c256fa"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-279-evidence/lab-validate.txt",
+          "sha256": "8b8207f188c2884c06f8ce354abce2614ed6998e765a7af3bab71fa536a60874"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-279-evidence/code.diff",
+          "sha256": "bf6717d2afe97b8c3c7e29c998a5ca9b88491183e2bd066358975052cf8b6e8f"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/prereg/B1-SLOT-CONTRACT-R1.json",
+          "sha256": "9e8fa086dbd5c564b3ab5b638b3dae8e1ace2e094b99e44fee1b2216b5de6a64"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/prereg/B1-SLOT-CONTRACT-R1.json.sha256",
+          "sha256": "4ceeb044a9dfdec43c87fee519b948817835b62fd61df079a5dd2877e1941000"
+        },
+        {
+          "kind": "file",
+          "ref": "core/b1_slot_contract.py",
+          "sha256": "a61b193c790fcc2f447c3fec8c2327c9dca55b5d837ca7839c9dbf1780f9da64"
+        },
+        {
+          "kind": "file",
+          "ref": "core/task_scope.py",
+          "sha256": "c815fd16539638db8e432da480b7d00c4c513c6f7d40aac3563d6c8ce72948d0"
+        },
+        {
+          "kind": "file",
+          "ref": "bin/task_decompose.py",
+          "sha256": "43465857ae3409bda1ce774f225ba98b61db3c58e6777ee2bf5d70350ee4ae33"
+        },
+        {
+          "kind": "file",
+          "ref": "tests/t279_b1_slot_contract_cases.py",
+          "sha256": "b40cda3f0b709639720addb024c0df465b59112e2211dc05ae6f351bd02db820"
+        },
+        {
+          "kind": "file",
+          "ref": "tests/test_contracts.py",
+          "sha256": "dd446c0c20adc01b3e81dd9e12f399bec1fe522080c6997140b2a3bcccc4a6aa"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/registry.json",
+          "sha256": "b0397c3b52bd24506512dd31b25674fdff05ec651e2129d6ec6f988f7648ac6a"
+        }
+      ],
+      "limitations": "T-279 PASS (offline implementation/tests/prereg), zero LLM/network calls. Implemented core/b1_slot_contract.py: opt-in b1-slots-prompt-v1 additive prompt variant via decompose_task(slot_contract=True)/CLI --slot-contract (base prompt strict prefix, default plan byte-identical, B1/B5 assignments working-1..5/undeclared-1..5, explicit assignment validation), host adapter parse_slot_answer/adapt_subanswer(s)/synthesize_from_answers + CLI --parse-slot-answers: parses one explicit slots JSON object from current raw answer, malformed/missing/multiple/wrong-schema -> no slots+parse error, partial preserved, invalid slot items passed through, stale slots overwritten, caller unmutated, host-valid keeps semantic_review_required=true/semantic_verdict=null/host_slots_only. Tests t279 38/38; t266 34/34; t265 16/16; task_scope 20/20; T-278 saved audit still 0/2 accepted/0 slots; contracts 87/87; py_compile rc0. New sealed E-0212 lab/prereg/B1-SLOT-CONTRACT-R1.json (sha 9e8fa086..., open/not executed) covers prompt/flag/sources/split/caps/manual semantic/no rollout; existing B1/B5 only dev/post-hoc, true heldout unseen; zero live calls. E-0208 untouched/running; no active/loopmod/accept/gates/room_ui/e2e changes; no live pipeline wiring executed. CI pending at finalize; prior T-278 d5d2b239 gates success.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-278"
       ]
     }
   ]

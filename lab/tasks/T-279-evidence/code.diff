@@ -1,0 +1,126 @@
+diff --git a/bin/task_decompose.py b/bin/task_decompose.py
+index f8cbf804..a2b1bf80 100644
+--- a/bin/task_decompose.py
++++ b/bin/task_decompose.py
+@@ -2,9 +2,12 @@
+ """T-172 / OPT-021 path B Phase 0: opt-in host-side task decomposition CLI.
+ 
+     python bin/task_decompose.py plan --task "..." --enable-decomposition
++    python bin/task_decompose.py plan --task "..." --enable-decomposition --slot-contract
+     python bin/task_decompose.py synthesize --plan plan.json --answers answers.json
+     python bin/task_decompose.py synthesize --plan plan.json --answers answers.json \
+         --slot-schema b1-slots-v1 --sources sources.json
++    python bin/task_decompose.py synthesize --plan plan.json --answers answers.json \
++        --parse-slot-answers --sources sources.json
+ 
+ Default is OFF (returns the original task unchanged). No network/LLM/loopmod/room
+ changes; --out writes only a caller-chosen host file.
+@@ -21,6 +24,7 @@ if str(ROOT) not in sys.path:
+     sys.path.insert(0, str(ROOT))
+ 
+ from core.task_scope import decompose_task, synthesize  # noqa: E402
++from core.b1_slot_contract import synthesize_from_answers  # noqa: E402
+ 
+ 
+ def _read(path: str) -> str:
+@@ -35,6 +39,8 @@ def main(argv=None) -> int:
+     plan.add_argument("--task-file", default="", help="read task text from UTF-8 file")
+     plan.add_argument("--enable-decomposition", action="store_true",
+                       help="explicit opt-in; default OFF (HERNESS_TASK_DECOMPOSE=1 also enables)")
++    plan.add_argument("--slot-contract", action="store_true",
++                      help="T-279 opt-in b1-slots-prompt-v1 prompt variant (does not change default prompts/task/budget)")
+     plan.add_argument("--out", default="", help="write plan JSON here")
+     syn = sub.add_parser("synthesize", help="deterministic synthesis from subanswers")
+     syn.add_argument("--plan", required=True)
+@@ -43,6 +49,8 @@ def main(argv=None) -> int:
+                      help="opt-in B1 5+5 source-slot validation (requires --sources)")
+     syn.add_argument("--sources", default="",
+                      help="JSON mapping canonical /mnt source -> text or lines; enables B1 slots")
++    syn.add_argument("--parse-slot-answers", action="store_true",
++                     help="T-279 host adapter: parse slots JSON from each raw answer before validation")
+     syn.add_argument("--out", default="", help="write synthesis JSON here")
+     args = ap.parse_args(argv)
+     try:
+@@ -51,7 +59,8 @@ def main(argv=None) -> int:
+             if not task:
+                 print("нужен --task или --task-file", file=sys.stderr)
+                 return 2
+-            out = decompose_task(task, enabled=(True if args.enable_decomposition else None))
++            out = decompose_task(task, enabled=(True if args.enable_decomposition else None),
++                                 slot_contract=args.slot_contract)
+             text = json.dumps(out, ensure_ascii=False, indent=2)
+             if args.out:
+                 Path(args.out).write_text(text + "\n", encoding="utf-8")
+@@ -62,7 +71,10 @@ def main(argv=None) -> int:
+             answers = json.loads(_read(args.answers))
+             sources = json.loads(_read(args.sources)) if args.sources else None
+             schema = args.slot_schema or ("b1-slots-v1" if sources is not None else None)
+-            out = synthesize(p, answers, slot_schema=schema, sources=sources)
++            if args.parse_slot_answers:
++                out = synthesize_from_answers(p, answers, sources, slot_schema=schema or "b1-slots-v1")
++            else:
++                out = synthesize(p, answers, slot_schema=schema, sources=sources)
+             text = json.dumps(out, ensure_ascii=False, indent=2)
+             if args.out:
+                 Path(args.out).write_text(text + "\n", encoding="utf-8")
+diff --git a/core/task_scope.py b/core/task_scope.py
+index e814b2d3..3f394028 100644
+--- a/core/task_scope.py
++++ b/core/task_scope.py
+@@ -15,6 +15,7 @@ import re
+ from typing import Any
+ 
+ from core.b1_slots import B1_SLOT_SCHEMA, validate_b1_slots
++from core.b1_slot_contract import apply_slot_contract
+ 
+ VERSION = "opt021-host-decompose-v1"
+ ENV_FLAG = "HERNESS_TASK_DECOMPOSE"
+@@ -58,8 +59,16 @@ def _scope_prompt(part: int, total: int, parent: str, files: list[str], parent_t
+     )
+ 
+ 
+-def decompose_task(task: str, *, enabled: bool | None = None) -> dict[str, Any]:
+-    """Return a plan; if not enabled/unsplittable, parent_task is untouched and subtasks=[]."""
++def decompose_task(task: str, *, enabled: bool | None = None,
++                   slot_contract: bool = False,
++                   slot_ids_by_subtask: Any = None) -> dict[str, Any]:
++    """Return a plan; if not enabled/unsplittable, parent_task is untouched and subtasks=[].
++
++    ``slot_contract=True`` is the opt-in T-279 prompt variant: it appends the
++    b1-slots-prompt-v1 instruction to generated subtask prompts without changing
++    default prompts, task text, budgets or retries.  The default (False) path is
++    byte-for-byte the old task_scope plan.
++    """
+     if not isinstance(task, str):
+         raise TypeError("task must be a string")
+     base: dict[str, Any] = {
+@@ -95,6 +104,8 @@ def decompose_task(task: str, *, enabled: bool | None = None) -> dict[str, Any]:
+         })
+     base.update({"decomposed": True, "subtasks": subtasks, "subtask_count": len(subtasks),
+                  "reason": "decomposed_explicit_files"})
++    if slot_contract:
++        base = apply_slot_contract(base, slot_ids_by_subtask=slot_ids_by_subtask)
+     return base
+ 
+ 
+diff --git a/tests/test_contracts.py b/tests/test_contracts.py
+index b985492f..fdfde30a 100644
+--- a/tests/test_contracts.py
++++ b/tests/test_contracts.py
+@@ -1249,6 +1249,16 @@ def _():
+     assert proc.returncode == 0, (proc.stdout or "") + (proc.stderr or "")
+ 
+ 
++@case("T-279: opt-in B1 slot prompt contract + host raw-answer adapter (default unchanged)", False)
++def _():
++    import subprocess
++
++    proc = subprocess.run(
++        [sys.executable, str(Path(__file__).with_name("t279_b1_slot_contract_cases.py"))],
++        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
++    assert proc.returncode == 0, (proc.stdout or "") + (proc.stderr or "")
++
++
+ @case("T-131: lead_cycle — fail делает цикл красным, warn не валит, отчёт содержит итог", False)
+ def _():
+     red = summarize([
