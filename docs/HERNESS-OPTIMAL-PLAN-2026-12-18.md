@@ -1,6 +1,7 @@
 # HerNess — единая картина и очередь из первых принципов
 
-**Версия:** v4, 18.12.2026 00:20 MSK (v0 — 17.12 23:44; v1 — после D-117; v2 — после D-118; v3 — owner выбрал «Живой организм»; v4 — результат QF T-317). **Статус:** рабочая основа; не реализация и не отмена истории. Имя файла содержит метку внешних заметок 18.12; локальные даты — MSK 18.12.2026.
+**Версия:** v5, 18.12.2026 00:55 MSK (v0 — 17.12 23:44; v1 — после D-117; v2 — после D-118; v3 — owner выбрал «Живой организм»; v4 — результат QF T-317; v5 — Cicada-дельты D-121). **Статус:** рабочая основа; не реализация и не отмена истории. Имя файла содержит метку внешних заметок 18.12; локальные даты — MSK 18.12.2026.
+**Revision v5 (D-121):** шесть измеримых Q0-дельт из Cicada: C1 P0 Rust↔Lean differential vectors; C2 P0 mutation power by defect family; C3 P1 re-audit old claims + drift queue; C4 P1 artifact byte pins + raw test/statistics results; C5 P2 crash-space sweep with coverage/resume; C6 P2 impact÷hours (NC-011). Документ — `docs/TRANSFER-FROM-CICADA.md`. Это только усиление свидетельств; **QF-hold T-317 и QO/T-318 blocked не меняются**.
 **Revision v4 (T-317, QF):** QF-ворота **NO-GO / BLOCKED (0/4)**: E1 ρ-window BLOCKED (owner_accepted UNJUDGED, нет дохода/ремонта), E2 boundary-ownership NOT_RUN, E6 picture-vs-point NOT_RUN, E3 meta-repair NOT_RUN. **QO/T-318, новые способности и life-object остановлены; удерживается sober read-only harness.** Повторный вход — только отдельная owner-approved задача/prereg с измеренными QF-данными и adjudication. T-318 переведён в blocked. T-314 PASS (design only).
 **Revision v3 (owner, D-119) — ПРИОРИТЕТ:** владелец явно выбрал **«Живой организм»**. Это отменяет выбор v1/v2 «слуга-организация». Цель — **adaptation-per-lifetime**, life-lens D-114 снова несущая, D-117 порядок обязателен: **QF (E1/E2/E6/E3) — ворота до способности; QO (split loopmod + объектная модель + anchor implementation + ремонт) — до capability; Dynamic proof, не только Structural.** Q0 остаётся истинностью/обменом; v1/v2 сохраняются как история. Ответы D-119: egress public+project-internal, confidential по approval, secret никогда; любой провайдер из настроек; retention как сейчас у текущего провайдера; key/custody — варианты/цена позже; судья EXTERNAL-USE-2 — отдельный LLM по запечатанной рубрике; baseline — новые вопросы из истории владельца.
 **Revision v2 (D-118, историческая часть):** Model Egress/Data Disclosure; полное enforcement-покрытие активных read/list/search; T-309 add-on completeness/атомарный Ledger+Artifact; EXTERNAL-USE-2 отдельно; Code Workbench offline до S4; ISF_j по компонентам; ≤1500 LOC — не цель; T-312…T-316.
@@ -371,3 +372,19 @@ T-317 (room-ui, PASS as an audit/prereg task) оценил QF-ворота по 
 
 - README и docs/GOAL.md/ARCHITECTURE.md обновлены: цель — живой организм по выбору владельца D-119, но **QF NO-GO** и QO остановлен; никаких заявлений о «живой организации» или self-maintenance нет.
 - Следующая работа — только Q0-безопасность/истина/точность и подготовка owner-approved QF-измерений (если владелец захочет повторный вход); не capability.
+
+---
+
+## 17. D-121 — Cicada-дельты: измеримые границы вместо прозы
+
+Принято как **D-121**, отдельный документ — [TRANSFER-FROM-CICADA.md](TRANSFER-FROM-CICADA.md). Это Q0-работа по качеству свидетельств, **не разблокировка QO/способностей**: QF-hold T-317 и `T-318 blocked` в силе; новых полномочий нет.
+
+Ключевые дельты (расширять существующие швы, не дублировать):
+1. **C1 P0 — Rust↔Lean differential vectors** на шве NC-019: общий корпус байтов/векторов политики с planted divergence; существующие `bin/policy_diff.py --templates`, `docs/REFINEMENT.md`, C-0451 уже дают finite matrix и модельную симуляцию, но не произвольное расхождение реализации. Приёмка: расхождение ловится обоими парсерами на одних байтах, покрытие объявлено.
+2. **C2 P0 — мощность по семействам дефектов** для эмпирических гейтов (секрет-скан, crash-resume, E2E): матрица семейство×вариант, detection rate with denominator; `0.00` — измеренная мощность. Не применять к Lean-доказательствам.
+3. **C3 P1 — постоянный ре-аудит старых claims** (самый старый непереаудированный; только `FOUND-ERROR` / `NO-ERROR-FOUND`; дрейф среды → очередь ре-аудита, не инверсия вердикта; метрика возраста).
+4. **C4 P1 — pin sha256 байтов артефакта** в verification-record + machine-readable сырые test/statistics результаты, чтобы пересчитать вердикт без перезапуска QEMU.
+5. **C5 P2 — crash-space sweep** с объявленной сеткой/покрытием и PARKED/resume (расширение существующего crash-resume/T-314).
+6. **C6 P2 — impact÷hours** вместо NC-011: измеренное время из логов, отдельно от оценок; EVSI-очередь.
+
+Первая волна: C1/C2 (P0) и C4 (начать раньше). Не переносить power-машинерию на Lean, язык exhausted/closed и не плодить новые подсистемы. Внешний red-team бриф — reproduce, refute, extend. Ни один пункт не доказывает жизнь/безопасность; это лишь уменьшение ложных PASS.
