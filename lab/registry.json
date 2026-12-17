@@ -2160,6 +2160,15 @@
    "updated": "2026-12-17",
    "note": "T-269 executed sealed E-0209: mock 4/4 PASS <=4 (3.3–3.7s; provider 68–88ms), real 4/4 PASS >4 (5.6–7.8s; provider 1732–3896ms); median total 2844.5 vs 5546ms; provider delta +2248ms vs host_total delta +486.5ms; decision provider/rounds-bound, M1 PARTIAL; no code/threshold/prompt/budget/retry/active/sealed changes; next provider/effort prereg + host persistent-worker/Python launcher A/B.",
    "conclusion": "lab/tasks/T-269-evidence/REPORT.md"
+  },
+  {
+   "id": "E-0210",
+   "title": "M1-PROVIDER-EFFORT-R1: controlled same-prompt default-vs-low reasoning_effort A/B (provider-only candidate; no default change)",
+   "hypothesis": "Existing reasoning_effort=low may reduce provider latency on same short direct prompts while preserving quality/format/cost; pilot only, no default/provider/prompt/budget/threshold change; host worker separate.",
+   "prereg": "lab/prereg/M1-PROVIDER-EFFORT-R1.json",
+   "status": "open",
+   "updated": "2026-12-17",
+   "note": "T-270 prereg/plan only; zero new calls; current config read without keys; n=4/arm pilot; quality/format/cost guards; host worker separate HOST-WORKER-OPTION.md; no active/sealed changes."
   }
  ]
 }

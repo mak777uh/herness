@@ -1,0 +1,51 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-270 current config snapshot without keys: default model deepseek-v4.1-flash, profile steps6/max_tokens8000, gateway host token-plan.maas.qwencloudapi.com, default reasoning_effort null, accepted low|medium|high via -ReasoningEffort; no secrets copied",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "T-270 sealed E-0210 provider/effort prereg + PROVIDER-EFFORT-PLAN: A0 default vs P1 low same prompts/model/endpoint/budget, n=4/arm pilot, temp 8792/8797+lock, quality/format/cost guards, pilot signal rules, no default/provider/prompt/budget/threshold changes, zero calls in T-270",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "T-270 host worker/Python launcher separate HOST-WORKER-OPTION: pwsh probes 614–747ms, provider delta +2248ms dominates; future separate prereg/approval/tests; not mixed with E-0210",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-270-evidence/summary.json",
+      "sha256": "8d788338682cc5fcc9ac195f04b857879006e01d57904983db654ce9a291a7fa"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-270-evidence/REPORT.md",
+      "sha256": "5b1247ec23e3480e823562a5e6bdb1f4529e3aed8ad0d2f3d155a17e40690d2c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-270-evidence/PROVIDER-EFFORT-PLAN.md",
+      "sha256": "386377202e2d0def4d9dfb0b37ae48a5ee83567bb1473e0a5ee03786feb7a34c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-270-evidence/HOST-WORKER-OPTION.md",
+      "sha256": "dae050bf909120f4534df20db3796c01ca11ab3124c163e42d463679212c154a"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-270-evidence/config-snapshot.json",
+      "sha256": "87b5925fdb4bcb4a6ac27ebf8811a401137b9238851665053b963f4f283ecd1d"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/prereg/M1-PROVIDER-EFFORT-R1.json",
+      "sha256": "2c50299252e5941873f626610fcc5c85e615c60756677ef35670177881b9351e"
+    }
+  ],
+  "limitations": "T-270 PASS (review/plan only; M1 PARTIAL): E-0209/T-269 provider-bound (mock <=4, real >4; provider delta +2248ms, host_total +486.5ms). Read current non-secret config: default deepseek-v4.1-flash, profile steps6/max_tokens8000, gateway host token-plan.maas.qwencloudapi.com, reasoning_effort default null, existing low|medium|high option; no keys printed. Sealed E-0210 + provider plan: default A0 vs low P1, same two direct prompts x2 cycles = n=4 rows/arm pilot, temp 8792/8797+lock, no retries/p95/mass requests; quality/format/manual blind/cost guards, pilot signal only (provider median <=0.75x, >=3/4 paired lower, total median lower) then larger separate prereg; no default/provider/prompt/budget/retry/threshold change; zero new calls in T-270. Host worker/Python launcher separate HOST-WORKER-OPTION (pwsh 614–747ms; cannot alone close provider gap), not mixed. Prereg 200/200 sensitivity, lab validate 211 experiments OK. T-269 evidence CI fix committed separately; pending at finalize."
+}

@@ -1,0 +1,53 @@
+{
+ "id": "E-0210",
+ "title": "M1-PROVIDER-EFFORT-R1: controlled same-prompt default-vs-low reasoning_effort A/B (provider-only candidate; no default change)",
+ "question": "После E-0209/T-269 (>4с real при 5.5с median total, provider 2326мс, mock host path ≤4с) может ли существующая безопасная опция reasoning_effort=low снизить provider latency на тех же коротких direct-вопросах без ухудшения качества/формата/стоимости — без изменения default, provider, prompt, бюджета или повторов?",
+ "hypothesis": "Текущий профиль: default model deepseek-v4.1-flash, steps 6, max_tokens 8000; reasoning_effort по умолчанию отсутствует (telemetry null). room_ui принимает low|medium|high, main.rs/warm_room передают его как HS_REASONING_EFFORT/request; E-0197/промпты/бюджет не меняются. В E-0209 real provider давал 1900/3896/1732/2752мс (median 2326), mock — 78мс; все calls=1. Гипотеза: low может сократить provider-время при том же исходном качестве; это пилот, а не доказательство M1.",
+ "criterion": "T-270 PASS: prereg E-0210 sealed; текущий конфиг прочитан без ключей и зафиксирован; E-0210 описывает только provider/effort A/B (default vs low), same prompts/model/endpoint/budget, temp 8792/8797+lock, n=4 строки на arm (2 prompts ×2 cycles), без retry-until-PASS/mass-запросов; quality/format/cost guard и предзарегистрированные decision rules; default/provider не изменяются; отдельный host worker/Python launcher кандидат в отдельном документе, не смешан с E-0210. Successor: только после отдельного запроса/запуска; negative quality/format/cost → reject; M1 остаётся PARTIAL до доказательства ≤4с на достаточной парной выборке.",
+ "sensitivity": "Порог M1 = 4.0с не меняется. low не должен считаться успехом только по latency: если ухудшились смысл/формат/полнота, появились refusal/пустой/служебный DONE/TOOL, больше 1 вызова, UNKNOWN/FAIL, выросли стоимость/токены без выигрыша — кандидат отклоняется. Сравнение только парное: одинаковые prompt, модель, endpoint, бюджет; E-0210 не предполагает host-worker вмешательство. n=4 на arm — пилот; p95 на малом n не считать, M1 PASS по нему не объявлять. Если low не даёт устойчивого снижения provider и/или total ≤4с — M1 остаётся PARTIAL; default остаётся прежним.",
+ "baseline_red": "T-269/E-0209 controlled: mock (local fixed provider) 4/4 PASS calls1, server 3.7/3.5/3.4/3.3с HTTP 3.75/3.52/3.44/3.38 (all <=4); real (default, reasoning_effort null) 4/4 PASS calls1, server 5.6/7.8/5.8/6.7с HTTP 5.66/7.9/5.87/6.71 (all >4); medians mock total 2844.5мс vs real 5546мс; provider 78 vs 2326мс (+2248мс), host_total 2764.5 vs 3251мс (+486.5мс); provider delta dominates -> provider/rounds-bound, M1 PARTIAL. T-270 не запускает новые real-запросы.",
+ "current_config": {
+  "model_default": "deepseek-v4.1-flash (profiles.json default and code fallback; no key printed)",
+  "profile_steps": 6,
+  "profile_max_tokens": 8000,
+  "provider_gateway_host_from_active_bridge_cmdline": "token-plan.maas.qwencloudapi.com (host only; no token/key read or printed)",
+  "active_bridge_has_no_HS_REASONING_EFFORT_default_seen": "T-269 real rows telemetry.reasoning_effort=null; e2e-headless has optional -ReasoningEffort passing low|medium|high to room_ui; main.rs only sets HS_REASONING_EFFORT for low|medium|high; default remains empty",
+  "config_sources": ["lab/task T-270", "profiles.json", "bin/room_ui.py:800-807", "bin/warm_room.py:331,567", "core-rs/src/main.rs:760", "E-0209 real rows"],
+  "keys": "not read/printed; no secrets in evidence"
+ },
+ "arms": [
+  "A0 default (control): exactly current default, no reasoning_effort field (or empty); same model deepseek-v4.1-flash, same endpoint, prompt, tools/budget, 2 canonical direct prompts (привеь, расскажи стих), 2 cycles = 4 rows; temp 8792/8797+lock.",
+  "P1 low candidate: identical prompts/model/endpoint/budget, existing reasoning_effort=low via e2e-headless -ReasoningEffort low; 4 rows; no other change. Only low; medium/high not in this prereg.",
+  "P0 no host-worker arm in E-0210: host worker/Python launcher proposal is a separate document/candidate; do not mix its times, budgets, prompts or metrics into provider A/B.",
+  "Control: no retries on a row; preserve PASS/FAIL/UNKNOWN and raw rows; record provider_ms, room_ms, wall_ms, total_ms, seconds/http_seconds, usage (output/reasoning/total tokens), calls, telemetry reasoning_effort, answer text, quality/format guard and cost; no threshold/prompt/budget/default/provider changes."
+ ],
+ "primary_metric": "Provider_ms (median and every paired row), total_ms, server seconds and HTTP seconds for A0 vs P1 on the same prompts; quality/format/cost guards must pass before any latency claim.",
+ "success_criteria": "Pilot only: all A0 and P1 rows PASS/calls=1; quality/format/cost guards green; pre-agreed latency signal met on paired rows; then (only) a larger separate controlled prereg may be proposed. M1 PASS requires a future adequate paired sample with all rows within 4.0s and quality review; this prereg does not declare M1 PASS.",
+ "decision_rules": [
+  "No-go / stop immediately: low request rejected, model/bridge error, any FAIL/UNKNOWN, calls≠1, unexpected retry, or any quality/format/cost guard failure. Do not change defaults or prompt.",
+  "Pilot signal only if all quality guards pass AND provider median(P1) <= 0.75 × provider median(A0) AND at least 3 of 4 paired rows have lower provider_ms AND total median(P1) < total median(A0). This justifies a larger separate prereg only; no rollout/default change on n=4 and no M1 PASS claim.",
+  "If provider signal without total<=4s: still only a provider candidate signal; do not claim M1; larger prereg must test total/quality/cost with adequate n and pre-agreed threshold. If median total <=4s on every row but quality mixed: reject; latency never overrides quality.",
+  "If no signal or quality/cost guard fails: reject low candidate for now; keep default unchanged; M1 remains PARTIAL; consider only separate host-worker/Python launcher A/B per its own document; never merge its effect into P1.",
+  "Report every row and paired delta; n=4 per arm is pilot, no p95, no retry-until-PASS, no post-hoc subgroup search; any deviation is a failed prereg."
+ ],
+ "quality_guards": [
+  "Automated/format: runtime verdict PASS, kind ok, calls=1, no UNKNOWN/FAIL; answer nonempty, no TOOL/DONE/BLOCKED service markers, no truncation/refusal template; keep raw answer and stream/telemetry; both prompts present in fixed order.",
+  "Semantic/manual: owner or independent reviewer blind to arm rates A0/P1 side-by-side for the two prompts; привеь must be a natural greeting, расскажи стих must be an actual short Russian poem; no nonsense/degenerate/garbled/English-only; any substantive quality loss rejects candidate even if faster. Manual rating recorded per row; no automatic 'PASS = quality' claim.",
+  "Cost: record prompt/completion/reasoning/total tokens, calls, provider_ms and wall/total; no extra calls/retries or budget/allowance changes; a cheaper/faster answer with lower quality or more errors is rejected; no monetary claim unless tariff is known (not used)."
+ ],
+ "negative_controls": ["same prompts/model/endpoint/budget", "no default or provider change", "no prompt/budget/retry/threshold changes", "no host-worker timing in P1", "no retries/retry-until-PASS", "no p95 on n=4", "no mass requests", "keys never read/printed", "no active/sealed(existing)/loopmod/accept/gates changes", "quality/format/cost rejection has priority over speed"],
+ "unit_of_analysis": "Одна строка direct ask (2 prompts ×2 cycles = 4 на arm); парная разница A0/P1 по prompt; блок = 4 строки на arm; прогон temp-only, без active.",
+ "test": "T-270: статическая проверка конфига без ключей, sealed prereg E-0210, evidence/plan; никаких новых real/mock запросов в T-270. Successor: e2e-headless.ps1 -Suite <two-direct-bank> -ReasoningEffort low vs default на temp 8792/8797+lock, HERNESS_ACCEPT_PROFILE=1, same bank, raw rows/telemetry/stream/debug; quality/format manual review; no retries; report all rows.",
+ "stopping_rule": "T-270: только анализ/прereg/план; ноль LLM-вызовов, никаких изменений default/provider/active/sealed/prompt/budget/retry/threshold. Successor: stop/reject on quality/format/cost failure, no signal, calls≠1, any retry/UNKNOWN, or absent ≤4s evidence; no rollout on n=4; M1 PARTIAL until separate adequate evidence.",
+ "scope": "T-270 provider/effort follow-up only. E-0210 sealed prereg/plan; host worker/Python launcher in separate HOST-WORKER-OPTION.md, not an arm of E-0210. No active/sealed(existing)/loopmod/accept/gates changes; no new live calls in T-270.",
+ "refs_search": ["lab/tasks/T-269-evidence/analysis.json", "lab/tasks/T-269-evidence/REPORT.md", "lab/tasks/T-268-evidence/M1-CONTROLLED-PLAN.md", "profiles.json", "bin/room_ui.py", "bin/warm_room.py", "core-rs/src/main.rs"],
+ "known_limits": [
+  "n=4 на arm — минимальный пилот; поставщик недетерминирован, кэш/сессия/ambient host влияют; p95 и окончательный M1 PASS по нему не заявлять.",
+  "reasoning_effort=low может игнорироваться шлюзом/моделью или влиять на качество; качество проверяется отдельно вручную, не по PASS/латентности.",
+  "Провайдерский endpoint — совместимый шлюз; модель default deepseek-v4.1-flash зафиксирована профилем; это не сравнение всех моделей/провайдеров, менять default/provider нельзя.",
+  "Только direct M1-вопросы; strict count/M2, сложные задачи и инструментальный loop здесь не проверяются; отдельный host worker не смешивается и требует отдельного prereg/controlled A/B.",
+  "Нет денежного тарифа/цен; cost guard по токенам/вызовам/времени, не по деньгам. Ноль live-вызовов в T-270; никаких mass-запросов."
+ ],
+ "date": "2026-12-17", "owner": "herness-dev", "status": "open", "schema": 2,
+ "predecessor": "T-269/E-0209; T-268; T-267 7603af9b; T-264 907900db"
+}

@@ -1,0 +1,77 @@
+{
+  "task": "T-270 E-0209 follow-up: provider/effort candidate prereg E-0210 + separate host worker option",
+  "verdict": "PASS",
+  "m1_status": "PARTIAL",
+  "head": "45f4f5c2c18e17b428d41d27fe04c918d98d10c0",
+  "plan": {
+    "prereg": "lab/prereg/M1-PROVIDER-EFFORT-R1.json",
+    "id": "E-0210",
+    "plan": "lab/tasks/T-270-evidence/PROVIDER-EFFORT-PLAN.md",
+    "host_option": "lab/tasks/T-270-evidence/HOST-WORKER-OPTION.md"
+  },
+  "config_snapshot": {
+    "schema": "t270-provider-config-safe-v1",
+    "note": "Read-only snapshot of non-secret provider/effort settings; no env key/token values copied",
+    "profile_default": {
+      "model": "deepseek-v4.1-flash",
+      "tools": true,
+      "steps": 6,
+      "max_tokens": 8000
+    },
+    "active_bridge_upstream_host": "token-plan.maas.qwencloudapi.com",
+    "active_bridge_endpoint_path": "/compatible-mode/v1/chat/completions",
+    "current_reasoning_effort_default": null,
+    "accepted_reasoning_effort_values": [
+      "low",
+      "medium",
+      "high"
+    ],
+    "e2e_reasoning_effort_parameter": "-ReasoningEffort",
+    "t269_real_rows": {
+      "reasoning_effort": null,
+      "reasoning_tokens": [
+        30,
+        146,
+        29,
+        19
+      ],
+      "provider_ms": [
+        1900,
+        3896,
+        1732,
+        2752
+      ],
+      "calls": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "all_pass": true
+    },
+    "secret_files_read": false,
+    "source_refs": [
+      "profiles.json",
+      "bin/room_ui.py:800-807",
+      "bin/warm_room.py:331,567",
+      "core-rs/src/main.rs:760",
+      "lab/tasks/T-269-evidence/analysis.json"
+    ]
+  },
+  "provider_candidate": {
+    "arms": "A0 default (no effort) vs P1 reasoning_effort=low; same 2 canonical direct prompts ×2 cycles = 4 rows/arm; temp 8792/8797+lock; model deepseek-v4.1-flash; same endpoint/prompt/budget; no retries; n=4 pilot",
+    "guards": "runtime PASS/kind ok/calls1/no service markers; manual blind semantic review per prompt; cost tokens/calls/time/allowance; no extra calls/retries or budget changes",
+    "decision": "stop on any quality/format/cost fail; pilot signal only if all guards pass and provider median(P1)≤0.75×A0, ≥3/4 paired rows lower provider, total median lower -> larger separate prereg only; no default change, no M1 PASS on n=4; no p95",
+    "limitations": "n=4 small; provider nondeterminism/cache/ambient; low may be ignored or degrade quality; direct M1 only; tokens not money; zero calls in T-270"
+  },
+  "host_candidate": "separate HOST-WORKER-OPTION.md: pwsh 614–747ms probes; enqueue 934–1106ms; mock host path ≤4s; persistent worker/Python launcher future separate prereg/approval; not mixed with E-0210; cannot alone close provider >4s",
+  "checks": {
+    "prereg": "200 preregs sensitivity 200/200; lab validate 211 experiments; E-0210 sealed",
+    "zero_new_calls": true,
+    "default_provider_unchanged": true,
+    "no_active_sealed_changes": true,
+    "seal": "0 problems",
+    "pointers": "0 problems (after final report check)"
+  },
+  "ci": "T-269 fix 45f4f5c2 CI pending at finalize; T-270 commit separate; no code changes"
+}

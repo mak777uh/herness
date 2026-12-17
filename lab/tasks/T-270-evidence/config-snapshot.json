@@ -1,0 +1,24 @@
+{
+ "schema": "t270-provider-config-safe-v1",
+ "note": "Read-only snapshot of non-secret provider/effort settings; no env key/token values copied",
+ "profile_default": {
+  "model": "deepseek-v4.1-flash",
+  "tools": true,
+  "steps": 6,
+  "max_tokens": 8000
+ },
+ "active_bridge_upstream_host": "token-plan.maas.qwencloudapi.com",
+ "active_bridge_endpoint_path": "/compatible-mode/v1/chat/completions",
+ "current_reasoning_effort_default": null,
+ "accepted_reasoning_effort_values": ["low", "medium", "high"],
+ "e2e_reasoning_effort_parameter": "-ReasoningEffort",
+ "t269_real_rows": {
+  "reasoning_effort": null,
+  "reasoning_tokens": [30, 146, 29, 19],
+  "provider_ms": [1900, 3896, 1732, 2752],
+  "calls": [1, 1, 1, 1],
+  "all_pass": true
+ },
+ "secret_files_read": false,
+ "source_refs": ["profiles.json", "bin/room_ui.py:800-807", "bin/warm_room.py:331,567", "core-rs/src/main.rs:760", "lab/tasks/T-269-evidence/analysis.json"]
+}
