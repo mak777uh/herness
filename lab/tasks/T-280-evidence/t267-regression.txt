@@ -1,0 +1,21 @@
+[ok] telemetry failure after done: finish does not raise
+[ok] telemetry failure after done: delivery exit 0
+[ok] telemetry failure after done: explicit delivery ok / telemetry failed
+[ok] telemetry failure after done: verdict preserved and no UNKNOWN
+[ok] telemetry failure: outcome is separate from delivery error
+[ok] delivery failure: recovery succeeds without raising
+[ok] delivery failure: outcome marks recovered delivery
+[ok] delivery failure: message restored from journal
+[ok] delivery failure: terminal done restored from journal without duplicate terminal
+[ok] delivery failure: verdict unchanged
+[ok] delivery failure: recovery is journal-only (write retried, no model run)
+[ok] done delivery failure: recovery succeeds
+[ok] done delivery failure: marked recovered and terminal done restored once
+[ok] unrecoverable delivery: no exception escapes finish
+[ok] unrecoverable delivery: nonzero finalization exit, delivery ok=false
+[ok] unrecoverable delivery: verdict preserved, not UNKNOWN
+[ok] direct recovery: journal-only, no subprocess/model call
+[ok] direct recovery: message + single terminal done restored
+[ok] accept-run captures finishRc and gates delivery failure
+[ok] accept-run still calls hook from both finalization paths
+T-267: 20/20 ok

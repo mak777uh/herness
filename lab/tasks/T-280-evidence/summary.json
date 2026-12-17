@@ -1,0 +1,29 @@
+{
+  "task": "T-280 BUG-014 P0 orphan-recovery backend after deploy/restart (offline host module/CLI; no live/active changes)",
+  "verdict": "PASS (offline backend + temp tests + integration plan)",
+  "start_head": "27671132",
+  "head": "27671132357ce37d7175466ea5ae0b110d6b4afb",
+  "calls_in_t280": 0,
+  "live_execution": false,
+  "deployed": false,
+  "bug_014_production": "OPEN until launcher/restart hook calls backend and active root verified (owner-gated; no active/deploy changes in T-280)",
+  "implementation": {
+    "module": "core/orphan_recovery.py: recover_orphans(root, apply=False, now=None, worker_alive=None, min_age_sec=300, stream_grace_sec=120)",
+    "cli": "bin/orphan_recover.py --root <root> [--apply] — dry-run default; JSON report",
+    "detection": "pending top-level intake T-*.json + history pending:true + stream run_start.id == intake stem; active guard skip live worker (active_guard._active_worker/injected), young intake (<300s), fresh unfinished stream (<120s); no mutation on skip",
+    "recovery": "complete journal via accept.parse_journal integrity + non-empty run/end + accept.check(criteria, records) pure host no LLM/subprocess -> PASS/FAIL + original answer; rebuild user-message.json + stream.jsonl (journal events/usage only, done); incomplete/missing/corrupt/unverifiable -> honest UNKNOWN empty answer, raw journal untouched; no fabrication",
+    "consume": "move orphan intake original bytes to intake/done/<name>.json (never delete); atomically replace history row pending:false with verdict/answer/message/recovered/source; append one offline ledger runs/accept/orphan-recovery.jsonl; second run recovers nothing/appends nothing; dry-run touches nothing",
+    "unchanged": "no active root/GUI/intake deletion/deploy; no room_ui/runner/accept/loopmod/gates/sealed/owner-gated changes; no live QEMU/E2E/LLM calls; no new registry/prereg"
+  },
+  "tests": {
+    "t280_orphan_recovery": "12/12",
+    "t267_finalization": "20/20",
+    "t274_ui_finalization": "15/15",
+    "test_contracts": "88/88",
+    "py_compile": "rc0"
+  },
+  "scope": "offline host module/CLI + tests + evidence/plan only; zero LLM/network/subprocess in recovery path; active root untouched; production hook/deploy remains owner-gated separate task",
+  "seal": "0 problems (after final check)",
+  "pointers": "0 problems (after final check)",
+  "ci": "pending at finalize; prior T-279 27671132 gates success"
+}

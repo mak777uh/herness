@@ -1,0 +1,606 @@
+diff --git a/bin/orphan_recover.py b/bin/orphan_recover.py
+new file mode 100644
+index 00000000..00afc54b
+--- /dev/null
++++ b/bin/orphan_recover.py
+@@ -0,0 +1,23 @@
++#!/usr/bin/env python3
++"""T-280 / BUG-014: host-side orphan recovery CLI.
++
++Dry-run by default; --apply restores delivery/history from the executed journal
++or writes an honest UNKNOWN, moves the orphan intake to intake/done, and appends
++one ledger line. No model/LLM call; no active/live worker is touched.
++
++    python bin/orphan_recover.py --root <herness-root>
++    python bin/orphan_recover.py --root <herness-root> --apply
++"""
++from __future__ import annotations
++
++import sys
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[1]
++if str(ROOT) not in sys.path:
++    sys.path.insert(0, str(ROOT))
++
++from core.orphan_recovery import main_cli  # noqa: E402
++
++if __name__ == "__main__":
++    raise SystemExit(main_cli())
+diff --git a/core/orphan_recovery.py b/core/orphan_recovery.py
+new file mode 100644
+index 00000000..efb88acb
+--- /dev/null
++++ b/core/orphan_recovery.py
+@@ -0,0 +1,354 @@
++"""T-280 / BUG-014: bounded orphan recovery backend (host-only, no LLM).
++
++Detects a pending intake whose run_start matches and whose worker is dead/stale,
++then recovers delivery from the already-executed journal without any new model
++call. Full journal + accept.check -> original verdict/answer; otherwise honest
++UNKNOWN. Orphan intake is moved to intake/done (never deleted), history is
++updated once, and a ledger line is appended. A live worker/fresh stream is
++protected and left untouched. Dry-run is the default; callers must opt in to
++apply.
++"""
++from __future__ import annotations
++
++import argparse
++import json
++import os
++import sys
++import time
++from datetime import datetime, timezone
++from pathlib import Path
++from typing import Any, Callable
++
++ROOT = Path(__file__).resolve().parents[1]
++if str(ROOT) not in sys.path:
++    sys.path.insert(0, str(ROOT))
++
++from bin import accept, active_guard, stream_base, user_message  # noqa: E402
++
++ORPHAN_SCHEMA = "herness.orphan-recovery.v1"
++DEFAULT_MIN_AGE_SEC = 300.0
++DEFAULT_STREAM_GRACE_SEC = 120.0
++
++
++def _iso(now: float | None = None) -> str:
++    return datetime.fromtimestamp(time.time() if now is None else now, timezone.utc).isoformat(timespec="seconds")
++
++
++def _read_json(path: Path) -> dict | None:
++    try:
++        value = json.loads(path.read_text(encoding="utf-8"))
++        return value if isinstance(value, dict) else None
++    except (OSError, ValueError):
++        return None
++
++
++def _read_history(path: Path) -> list[dict]:
++    rows: list[dict] = []
++    try:
++        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
++            if not line.strip():
++                continue
++            try:
++                value = json.loads(line)
++            except ValueError:
++                continue
++            if isinstance(value, dict) and value.get("id"):
++                rows.append(value)
++    except OSError:
++        pass
++    return rows
++
++
++def _upsert_history(path: Path, row: dict) -> None:
++    """Replace the pending row with one final row atomically; never delete rows."""
++    path.parent.mkdir(parents=True, exist_ok=True)
++    try:
++        raw_lines = path.read_text(encoding="utf-8").splitlines()
++    except OSError:
++        raw_lines = []
++    out: list[str] = []
++    replaced = False
++    ident = str(row.get("id") or "")
++    for line in raw_lines:
++        if not line.strip():
++            continue
++        try:
++            old = json.loads(line)
++        except ValueError:
++            out.append(line)
++            continue
++        if ident and isinstance(old, dict) and str(old.get("id") or "") == ident:
++            merged = dict(row)
++            if not merged.get("asked_at") and old.get("asked_at"):
++                merged["asked_at"] = old["asked_at"]
++            if not merged.get("task") and old.get("task"):
++                merged["task"] = old["task"]
++            out.append(json.dumps(merged, ensure_ascii=False))
++            replaced = True
++        else:
++            out.append(line)
++    if not replaced:
++        out.append(json.dumps(row, ensure_ascii=False))
++    tmp = path.with_name(f"{path.name}.tmp-{os.getpid()}-{time.time_ns()}")
++    tmp.write_text("\n".join(out) + "\n", encoding="utf-8")
++    os.replace(tmp, path)
++
++
++def _stream_events(path: Path) -> list[dict]:
++    out: list[dict] = []
++    try:
++        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
++    except OSError:
++        return out
++    for line in lines:
++        try:
++            value = json.loads(line)
++        except ValueError:
++            continue
++        if isinstance(value, dict):
++            out.append(value)
++    return out
++
++
++def _stream_run_id(events: list[dict]) -> str:
++    for event in events:
++        if event.get("type") == "run_start" and event.get("id"):
++            return str(event["id"])
++    return ""
++
++
++def _current_worker_alive() -> bool:
++    """Use existing active-guard worker probe; never touches the worker."""
++    try:
++        return bool(active_guard._active_worker())
++    except Exception:  # noqa: BLE001 — uncertain liveness is never proof of death
++        return True
++
++
++def _evaluate_journal(journal: Path, criteria: dict) -> dict:
++    """Judge a saved journal without model/network; no writes here."""
++    result: dict[str, Any] = {
++        "journal_exists": journal.is_file(),
++        "complete": False,
++        "verdict": "UNKNOWN",
++        "answer": "",
++        "source": "incomplete_journal",
++        "reason": "",
++        "records": 0,
++        "problems": [],
++    }
++    if not journal.is_file():
++        result["reason"] = "missing_journal"
++        return result
++    try:
++        records, tail, problems = accept.parse_journal(journal.read_bytes())
++    except Exception as exc:  # noqa: BLE001 — corrupt journal is honest UNKNOWN
++        result["reason"] = f"journal_parse_error:{type(exc).__name__}"
++        return result
++    result["records"] = len(records)
++    result["problems"] = list(problems)[:8]
++    complete = bool(getattr(records, "complete", not tail and not problems)) and not problems and not tail
++    if not complete:
++        result["reason"] = "journal_incomplete"
++        return result
++    evs = accept.events(records)
++    ends = [rest for kind, rest in evs if kind == "run/end"]
++    if not ends:
++        result["reason"] = "missing_run_end"
++        return result
++    answer = ends[-1].strip()
++    if not answer:
++        result["reason"] = "empty_run_end"
++        return result
++    try:
++        ok, rows = accept.check(criteria, records)
++    except Exception as exc:  # noqa: BLE001 — unverifiable is not PASS
++        result["complete"] = True
++        result["answer"] = answer
++        result["verdict"] = "UNKNOWN"
++        result["source"] = "journal_unverifiable"
++        result["reason"] = f"accept_check_error:{type(exc).__name__}"
++        return result
++    result.update({
++        "complete": True,
++        "answer": answer,
++        "verdict": "PASS" if ok else "FAIL",
++        "source": "journal_complete",
++        "reason": "" if ok else "accept_check_failed",
++        "accept_checks": len(rows),
++    })
++    return result
++
++
++def _write_stream(root: Path, run: str, verdict: str, seconds: float,
++                  journal: Path | None) -> None:
++    stream_path = root / "runs" / "accept" / "stream.jsonl"
++    stream_path.parent.mkdir(parents=True, exist_ok=True)
++    old = os.environ.get("HERNESS_STREAM_FILE")
++    os.environ["HERNESS_STREAM_FILE"] = str(stream_path)
++    try:
++        stream_base._write_initial(run)
++        if journal is not None and journal.is_file():
++            stream_base._events_from_journal(journal)
++            usage = stream_base._usage_from_journal(journal)
++            if usage:
++                t_ms = int(max(0.0, seconds) * 1000)
++                stream_base._append({"type": "usage", "call": None, "usage": usage, "t_ms": t_ms})
++        t_ms = int(max(0.0, seconds) * 1000)
++        stream_base._append({"type": "done", "verdict": verdict, "seconds": round(max(0.0, seconds), 1), "t_ms": t_ms})
++    finally:
++        if old is None:
++            os.environ.pop("HERNESS_STREAM_FILE", None)
++        else:
++            os.environ["HERNESS_STREAM_FILE"] = old
++
++
++def _write_message(root: Path, journal: Path | None, verdict: str, chat: bool) -> dict:
++    payload = user_message.build(journal, verdict, chat)
++    target = root / "runs" / "accept" / "user-message.json"
++    target.parent.mkdir(parents=True, exist_ok=True)
++    tmp = target.with_name(f"{target.name}.tmp-{os.getpid()}-{time.time_ns()}")
++    tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
++    os.replace(tmp, target)
++    return payload
++
++
++def _done_file(root: Path, name: str) -> Path:
++    done = root / "intake" / "done"
++    done.mkdir(parents=True, exist_ok=True)
++    base = done / f"{name}.json"
++    if not base.exists():
++        return base
++    n = 1
++    while True:
++        candidate = done / f"{name}.recovered-{n}.json"
++        if not candidate.exists():
++            return candidate
++        n += 1
++
++
++def recover_orphans(root: str | Path, *, apply: bool = False, now: float | None = None,
++                    worker_alive: Callable[[], bool] | bool | None = None,
++                    min_age_sec: float = DEFAULT_MIN_AGE_SEC,
++                    stream_grace_sec: float = DEFAULT_STREAM_GRACE_SEC) -> dict:
++    """Inspect/recover orphan pending intake(s). Dry-run unless apply=True."""
++    base = Path(root)
++    intake = base / "intake"
++    history_path = intake / "history.jsonl"
++    runs = base / "runs" / "accept"
++    stream_path = runs / "stream.jsonl"
++    journal_path = runs / "journal.bin"
++    current = time.time() if now is None else float(now)
++    history_rows = _read_history(history_path)
++    history_by_id = {str(row.get("id")): row for row in history_rows}
++    events = _stream_events(stream_path)
++    stream_id = _stream_run_id(events)
++    stream_mtime = stream_path.stat().st_mtime if stream_path.exists() else None
++    last_event = events[-1] if events else {}
++    alive = _current_worker_alive() if worker_alive is None else (worker_alive() if callable(worker_alive) else bool(worker_alive))
++    result: dict[str, Any] = {
++        "schema": ORPHAN_SCHEMA, "root": str(base), "applied": bool(apply),
++        "generated_at": _iso(current), "candidates": [], "skipped": [],
++        "recovered": [], "counts": {"pending_intake": 0, "recovered": 0, "skipped": 0, "active": 0},
++    }
++    if not intake.is_dir():
++        return result
++    for path in sorted(intake.glob("T-*.json")):
++        if not path.is_file():
++            continue
++        name = path.stem
++        result["counts"]["pending_intake"] += 1
++        criteria = _read_json(path)
++        if not isinstance(criteria, dict) or not str(criteria.get("task") or "").strip():
++            result["skipped"].append({"id": name, "reason": "invalid_intake"})
++            continue
++        if (intake / "done" / f"{name}.json").exists():
++            result["skipped"].append({"id": name, "reason": "already_consumed"})
++            continue
++        hist = history_by_id.get(name)
++        if not hist or hist.get("pending") is not True:
++            result["skipped"].append({"id": name, "reason": "not_pending_in_history"})
++            continue
++        if stream_id != name:
++            result["skipped"].append({"id": name, "reason": "no_matching_run_stream", "stream_run_id": stream_id})
++            continue
++        if alive:
++            result["skipped"].append({"id": name, "reason": "live_worker"})
++            result["counts"]["active"] += 1
++            continue
++        age = max(0.0, current - path.stat().st_mtime)
++        if age < min_age_sec:
++            result["skipped"].append({"id": name, "reason": "young_intake", "age_s": round(age, 1)})
++            result["counts"]["active"] += 1
++            continue
++        if (stream_mtime is not None and current - stream_mtime < stream_grace_sec
++                and last_event.get("type") != "done"):
++            result["skipped"].append({"id": name, "reason": "fresh_unfinished_stream", "age_s": round(current - stream_mtime, 1)})
++            result["counts"]["active"] += 1
++            continue
++
++        judged = _evaluate_journal(journal_path, criteria)
++        source = judged["source"]
++        verdict = judged["verdict"]
++        complete = bool(judged["complete"] and judged["verdict"] in ("PASS", "FAIL"))
++        answer = judged["answer"] if complete else ""
++        seconds = round(max(0.0, current - path.stat().st_mtime), 1)
++        entry: dict[str, Any] = {
++            "id": name, "task": str(criteria.get("task") or ""), "journal_complete": judged["complete"],
++            "verdict": verdict, "answer_present": bool(answer), "source": source,
++            "reason": judged.get("reason", ""), "seconds": seconds, "applied": False,
++        }
++        result["candidates"].append(entry)
++        if not apply:
++            continue
++
++        chat = bool(criteria.get("chat")) if isinstance(criteria.get("chat"), bool) else False
++        journal_for_delivery = journal_path if complete else None
++        payload = _write_message(base, journal_for_delivery, verdict, chat)
++        _write_stream(base, name, verdict, seconds, journal_for_delivery)
++        target = _done_file(base, name)
++        os.replace(path, target)
++        final_row = {
++            "id": name, "task": str(hist.get("task") or criteria.get("task") or ""),
++            "display": str(hist.get("display") or criteria.get("task") or ""),
++            "answer": answer, "user_message": payload.get("user_message", ""),
++            "display_answer": payload.get("display_answer", ""),
++            "kind": payload.get("kind", "error" if verdict == "UNKNOWN" else "ok"),
++            "reason": payload.get("reason", ""), "evidence": payload.get("evidence", {}),
++            "verdict": verdict, "pending": False, "seconds": seconds,
++            "at": hist.get("at") or hist.get("asked_at") or "", "asked_at": hist.get("asked_at") or hist.get("at") or "",
++            "recovered": True, "recovery": "orphan_journal" if complete else "orphan_unknown",
++            "recovery_source": source, "recovery_seconds": seconds,
++        }
++        _upsert_history(history_path, final_row)
++        ledger = runs / "orphan-recovery.jsonl"
++        ledger.parent.mkdir(parents=True, exist_ok=True)
++        with ledger.open("a", encoding="utf-8") as handle:
++            handle.write(json.dumps({
++                "schema": ORPHAN_SCHEMA, "at": _iso(current), "run": name,
++                "verdict": verdict, "source": source, "journal_complete": judged["complete"],
++                "answer_present": bool(answer), "intake_moved_to": str(target.relative_to(base)),
++                "history_pending_after": False,
++            }, ensure_ascii=False) + "\n")
++        entry.update({"applied": True, "intake_moved_to": str(target.relative_to(base))})
++        result["recovered"].append(entry)
++        result["counts"]["recovered"] += 1
++    result["counts"]["skipped"] = len(result["skipped"])
++    return result
++
++
++def main_cli(argv: list[str] | None = None) -> int:
++    parser = argparse.ArgumentParser(description="T-280 BUG-014 host orphan recovery (dry-run unless --apply; no LLM)")
++    parser.add_argument("--root", required=True, help="root herness (temp or active; dry-run unless --apply)")
++    parser.add_argument("--apply", action="store_true", help="write recovery delivery/history/ledger and move orphan intake to intake/done")
++    parser.add_argument("--min-age-sec", type=float, default=DEFAULT_MIN_AGE_SEC)
++    parser.add_argument("--stream-grace-sec", type=float, default=DEFAULT_STREAM_GRACE_SEC)
++    args = parser.parse_args(argv)
++    try:
++        result = recover_orphans(args.root, apply=args.apply,
++                                 min_age_sec=args.min_age_sec, stream_grace_sec=args.stream_grace_sec)
++    except Exception as exc:  # noqa: BLE001 — CLI reports refusal/failure, never claims recovery
++        print(json.dumps({"error": f"{type(exc).__name__}: {exc}"}, ensure_ascii=False), file=sys.stderr)
++        return 1
++    print(json.dumps(result, ensure_ascii=False, indent=2))
++    return 0
+diff --git a/tests/t280_orphan_recovery_cases.py b/tests/t280_orphan_recovery_cases.py
+new file mode 100644
+index 00000000..10ade453
+--- /dev/null
++++ b/tests/t280_orphan_recovery_cases.py
+@@ -0,0 +1,190 @@
++"""T-280 / BUG-014: temp-only orphan recovery backend tests (no LLM/network)."""
++from __future__ import annotations
++
++import json
++import os
++import shutil
++import subprocess
++import sys
++import tempfile
++import time
++from pathlib import Path
++from unittest import mock
++
++ROOT = Path(__file__).resolve().parents[1]
++if str(ROOT) not in sys.path:
++    sys.path.insert(0, str(ROOT))
++
++from core import orphan_recovery as orphan  # noqa: E402
++
++JOURNAL = ROOT / "lab" / "tasks" / "T-172-evidence" / "live-journal-2.bin"
++CRITERIA = {
++    "require_status": "done",
++    "allow_direct": True,
++    "max_steps": 24,
++    "max_allowance": 0.1,
++    "must_not_call": ["write"],
++    "tools": ["search", "list", "read"],
++}
++CASES: list[tuple[str, bool]] = []
++
++
++def check(name: str, ok: object) -> None:
++    CASES.append((name, bool(ok)))
++
++
++def prepare(td: str, *, complete: bool = True, old_artifacts: bool = True,
++            worker_alive: bool = False) -> tuple[Path, str, Path]:
++    root = Path(td)
++    intake = root / "intake"
++    runs = root / "runs" / "accept"
++    intake.mkdir(parents=True)
++    runs.mkdir(parents=True)
++    name = "T-20261217T120000-orphan01"
++    crit = dict(CRITERIA)
++    full_criteria = dict(crit, task="тест orphan")
++    (intake / f"{name}.json").write_text(json.dumps(full_criteria, ensure_ascii=False), encoding="utf-8")
++    (intake / "history.jsonl").write_text(json.dumps({
++        "id": name, "task": "тест orphan", "display": "тест orphan", "answer": "",
++        "verdict": "PENDING", "pending": True, "at": "2026-12-17T12:00:00+00:00",
++        "asked_at": "2026-12-17T12:00:00+00:00", "kind": "pending", "seconds": None,
++    }, ensure_ascii=False) + "\n", encoding="utf-8")
++    stream = runs / "stream.jsonl"
++    stream.write_text(json.dumps({"type": "run_start", "id": name, "t_ms": 0}) + "\n"
++                      + json.dumps({"type": "phase", "phase": "thinking", "t_ms": 0}) + "\n",
++                      encoding="utf-8")
++    if complete:
++        shutil.copyfile(JOURNAL, runs / "journal.bin")
++    else:
++        raw = JOURNAL.read_bytes()
++        (runs / "journal.bin").write_bytes(raw[: max(32, len(raw) // 3)])
++    if old_artifacts:
++        old = time.time() - 600
++        for p in (intake / f"{name}.json", stream, runs / "journal.bin"):
++            if p.exists():
++                os.utime(p, (old, old))
++    return root, name, runs / "journal.bin"
++
++
++def main() -> int:
++    # 1. Dead worker + complete journal -> recover original verdict/answer without model.
++    with tempfile.TemporaryDirectory(prefix="t280-complete-") as td:
++        root, name, journal = prepare(td, complete=True, old_artifacts=True)
++        original_intake = (root / "intake" / f"{name}.json").read_bytes()
++        with mock.patch("subprocess.run", side_effect=AssertionError("no subprocess/LLM allowed")):
++            res = orphan.recover_orphans(root, apply=True, worker_alive=False)
++        hist = [json.loads(x) for x in (root / "intake/history.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
++        msg = json.loads((root / "runs/accept/user-message.json").read_text(encoding="utf-8")) if (root / "runs/accept/user-message.json").exists() else {}
++        stream = [json.loads(x) for x in (root / "runs/accept/stream.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
++        done = [e for e in stream if e.get("type") == "done"]
++        ledger = root / "runs/accept/orphan-recovery.jsonl"
++        entry = res["recovered"][0] if res.get("recovered") else {}
++        expected_answer = orphan.user_message.raw_answer(journal.read_bytes())
++        done_path = root / "intake/done" / f"{name}.json"
++        check("complete journal: orphan detected/recovered once with PASS verdict",
++              res.get("counts", {}).get("recovered") == 1 and entry.get("verdict") == "PASS"
++              and entry.get("source") == "journal_complete" and entry.get("journal_complete") is True
++              and entry.get("answer_present") is True)
++        check("complete journal: original answer preserved and delivery/message rebuilt",
++              bool(expected_answer) and hist[-1].get("answer") == expected_answer
++              and hist[-1].get("verdict") == "PASS" and hist[-1].get("pending") is False
++              and msg.get("verdict") == "PASS" and done and done[-1].get("verdict") == "PASS")
++        check("complete journal: intake moved (not deleted) to intake/done with original bytes",
++              not (root / "intake" / f"{name}.json").exists() and done_path.exists()
++              and done_path.read_bytes() == original_intake)
++        check("complete journal: one offline ledger line; no LLM/network/subprocess call",
++              ledger.exists() and len(ledger.read_text(encoding="utf-8").splitlines()) == 1
++              and json.loads(ledger.read_text(encoding="utf-8").splitlines()[0]).get("source") == "journal_complete")
++        before_ledger = ledger.read_text(encoding="utf-8")
++        res2 = orphan.recover_orphans(root, apply=True, worker_alive=False)
++        check("once-only consume/report: second run recovers nothing and does not append ledger",
++              res2.get("counts", {}).get("recovered") == 0 and res2.get("recovered") == []
++              and ledger.read_text(encoding="utf-8") == before_ledger)
++
++    # 2. Incomplete journal -> honest UNKNOWN, no fabricated answer/PASS, still consumed once.
++    with tempfile.TemporaryDirectory(prefix="t280-incomplete-") as td:
++        root, name, journal = prepare(td, complete=False, old_artifacts=True)
++        raw_before = journal.read_bytes()
++        res = orphan.recover_orphans(root, apply=True, worker_alive=False)
++        hist = [json.loads(x) for x in (root / "intake/history.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
++        msg = json.loads((root / "runs/accept/user-message.json").read_text(encoding="utf-8")) if (root / "runs/accept/user-message.json").exists() else {}
++        stream = [json.loads(x) for x in (root / "runs/accept/stream.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
++        entry = res["recovered"][0] if res.get("recovered") else {}
++        check("incomplete journal: honest UNKNOWN, no PASS/answer fabrication",
++              entry.get("verdict") == "UNKNOWN" and entry.get("answer_present") is False
++              and entry.get("source") == "incomplete_journal"
++              and hist[-1].get("verdict") == "UNKNOWN" and hist[-1].get("answer") == ""
++              and msg.get("verdict") == "UNKNOWN" and stream[-1].get("verdict") == "UNKNOWN")
++        check("incomplete journal: original partial journal preserved, intake moved, consumed once",
++              journal.read_bytes() == raw_before and (root / "intake/done" / f"{name}.json").exists()
++              and not (root / "intake" / f"{name}.json").exists()
++              and res.get("counts", {}).get("recovered") == 1
++              and orphan.recover_orphans(root, apply=True, worker_alive=False).get("counts", {}).get("recovered") == 0)
++
++    # 3. Active guard: live worker / fresh stream / young intake leave everything untouched.
++    for label, kwargs, reason in [
++        ("live worker", {"worker_alive": True}, "live_worker"),
++        ("fresh stream", {"worker_alive": False, "fresh_stream": True}, "fresh_unfinished_stream"),
++        ("young intake", {"worker_alive": False, "young_intake": True}, "young_intake"),
++    ]:
++        with tempfile.TemporaryDirectory(prefix="t280-active-") as td:
++            root, name, journal = prepare(td, complete=True, old_artifacts=True)
++            if kwargs.pop("fresh_stream", False):
++                now = time.time()
++                os.utime(root / "runs/accept/stream.jsonl", (now, now))
++            if kwargs.pop("young_intake", False):
++                now = time.time()
++                os.utime(root / "intake" / f"{name}.json", (now, now))
++            before = {
++                "intake": (root / "intake" / f"{name}.json").read_bytes(),
++                "hist": (root / "intake/history.jsonl").read_text(encoding="utf-8"),
++                "stream": (root / "runs/accept/stream.jsonl").read_bytes(),
++                "journal": journal.read_bytes(),
++            }
++            res = orphan.recover_orphans(root, apply=True, **kwargs)
++            check(f"active guard protects {label}: skipped, no mutation/ledger",
++                  res.get("counts", {}).get("recovered") == 0
++                  and any(s.get("reason") == reason for s in res.get("skipped", []))
++                  and not (root / "runs/accept/orphan-recovery.jsonl").exists()
++                  and (root / "intake" / f"{name}.json").read_bytes() == before["intake"]
++                  and (root / "intake/history.jsonl").read_text(encoding="utf-8") == before["hist"]
++                  and (root / "runs/accept/stream.jsonl").read_bytes() == before["stream"]
++                  and journal.read_bytes() == before["journal"])
++
++    # 4. Dry-run default: reports recoverable candidate but changes nothing.
++    with tempfile.TemporaryDirectory(prefix="t280-dry-") as td:
++        root, name, journal = prepare(td, complete=True, old_artifacts=True)
++        before_intake = (root / "intake" / f"{name}.json").read_bytes()
++        before_hist = (root / "intake/history.jsonl").read_bytes()
++        before_stream = (root / "runs/accept/stream.jsonl").read_bytes()
++        res = orphan.recover_orphans(root, apply=False, worker_alive=False)
++        check("dry-run: detects complete candidate but leaves intake/history/stream/ledger untouched",
++              res.get("applied") is False and res.get("counts", {}).get("recovered") == 0
++              and res.get("candidates") and res["candidates"][0].get("verdict") == "PASS"
++              and not (root / "runs/accept/orphan-recovery.jsonl").exists()
++              and (root / "intake" / f"{name}.json").read_bytes() == before_intake
++              and (root / "intake/history.jsonl").read_bytes() == before_hist
++              and (root / "runs/accept/stream.jsonl").read_bytes() == before_stream)
++
++    # 5. CLI --apply on temp root reaches same recovery; no active root touched.
++    with tempfile.TemporaryDirectory(prefix="t280-cli-") as td:
++        root, name, journal = prepare(td, complete=True, old_artifacts=True)
++        env = dict(os.environ)
++        env["PYTHONPATH"] = str(ROOT)
++        proc = subprocess.run([sys.executable, str(ROOT / "bin/orphan_recover.py"),
++                               "--root", str(root), "--apply"],
++                              capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
++        check("CLI --root --apply works on temp root and returns recovered PASS summary",
++              proc.returncode == 0 and '"recovered": 1' in proc.stdout
++              and '"verdict": "PASS"' in proc.stdout
++              and (root / "intake/done" / f"{name}.json").exists())
++
++    failed = sum(1 for _, ok in CASES if not ok)
++    for name, ok in CASES:
++        print(f"[{'ok' if ok else 'FAIL'}] {name}")
++    print(f"\nT-280 orphan recovery: {len(CASES) - failed}/{len(CASES)} ok; провалов: {failed}")
++    return 0 if failed == 0 else 1
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/tests/test_contracts.py b/tests/test_contracts.py
+index fdfde30a..b848e05c 100644
+--- a/tests/test_contracts.py
++++ b/tests/test_contracts.py
+@@ -1259,6 +1259,16 @@ def _():
+     assert proc.returncode == 0, (proc.stdout or "") + (proc.stderr or "")
+ 
+ 
++@case("T-280: BUG-014 orphan recovery backend (complete/incomplete/active guard/once-only, no LLM)", False)
++def _():
++    import subprocess
++
++    proc = subprocess.run(
++        [sys.executable, str(Path(__file__).with_name("t280_orphan_recovery_cases.py"))],
++        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
++    assert proc.returncode == 0, (proc.stdout or "") + (proc.stderr or "")
++
++
+ @case("T-131: lead_cycle — fail делает цикл красным, warn не валит, отчёт содержит итог", False)
+ def _():
+     red = summarize([

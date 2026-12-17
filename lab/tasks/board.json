@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T08:08:12Z",
+  "updated_at": "2026-12-17T08:26:10Z",
   "tasks": [
     {
       "id": "T-101",
@@ -11721,6 +11721,108 @@
       "trace_id": null,
       "blocked_by": [
         "T-278"
+      ]
+    },
+    {
+      "id": "T-280",
+      "title": "BUG-014 P0 orphan-recovery backend after GUI deploy/restart: recover without new model call",
+      "kind": "fix",
+      "goal": "BUG-014 OPEN: active 'шалом' 17:38 run UNKNOWN 458s, worker died when GUI restarted during run, accept-run orphaned, intake not moved. T-267 delivery recovery handles failed delivery from journal; orphan case still lacks automatic backend recovery. Design/implement minimal orphan detection + journal-based recovery when launcher/host detects a stale/unfinished run after deploy/restart: use existing journal/stream/finalization, never call model/LLM again, never delete active intake, preserve original verdict/answer or return honest UNKNOWN if unrecoverable; consume/report once; temp tests (dead worker/orphan, recoverable complete journal, incomplete journal, active guard prevents interfering with live run); no active/GUI/intake deletion, no sealed/accept/gates/owner-gated bypass; evidence/CI.",
+      "acceptance": "RED for orphan; bounded recovery implementation or honest plan; tests; no model call; no active/intake deletion; evidence/CI.",
+      "status": "done",
+      "owner": "herness-dev",
+      "impact": 5,
+      "cost": "M",
+      "tie": 40,
+      "created_at": "2026-12-17T08:14:30Z",
+      "claimed_at": "2026-12-17T08:14:31Z",
+      "finished_at": "2026-12-17T08:26:10Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "T-280 temp orphan tests 12/12: dead worker + complete journal -> PASS original answer preserved, intake moved not deleted, history final, ledger once, subprocess patched to fail; once-only second run; incomplete -> honest UNKNOWN/empty answer; live worker/fresh stream/young intake active guard skip no mutation; dry-run; CLI --root --apply",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "T-280 regressions: T-267 finalization 20/20, T-274 UI finalization 15/15, test_contracts 88/88, py_compile rc0; no live/LLM calls",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-280-evidence/REPORT.md",
+          "sha256": "207e87276da2f6df94d6962da6b3ea0011e81cbcfcf9dce21a4e5338ab16e156"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-280-evidence/ORPHAN-RECOVERY-PLAN.md",
+          "sha256": "f9cab5ee58620391fe6d337eaf91a275e1eb9c5e48fa670c125adcfe51411d76"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-280-evidence/red-before-fix.txt",
+          "sha256": "d1f784a986addccbf83dc4f1798cb21e65e69ea4be3b3484dc96084a877e3113"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-280-evidence/summary.json",
+          "sha256": "8d50f195b8bd02e4f89e4be8927ea2ddb66a04c3d61c3ec07e979cdceb8fa8a0"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-280-evidence/t280-tests.txt",
+          "sha256": "14681e1f94ff074bbd2182ab0e365558060ae7141dc8a74d233973188506f459"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-280-evidence/test-contracts.txt",
+          "sha256": "09e1e85c6997d189b60ba2dc7e99ff30d099be8a6666f46d0b51395846b76a76"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-280-evidence/t267-regression.txt",
+          "sha256": "590552539ed98c2a16200c64f62eca257aadb51e2171ce2a5abc1e61a1cf2e35"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-280-evidence/t274-regression.txt",
+          "sha256": "0ac5fa5a1fea456b77ccf954b679e5e3ecc9848abd72c4a73e19b3080cc17a0d"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-280-evidence/code.diff",
+          "sha256": "1d5bb7181acc0ec486c92ed643d3b7d7f01333e73b3e5ed582f170232d777c24"
+        },
+        {
+          "kind": "file",
+          "ref": "core/orphan_recovery.py",
+          "sha256": "ab239a15284cdfce9e42b1da4251bc758662d02da2479cbbb9a84e6befa7eb51"
+        },
+        {
+          "kind": "file",
+          "ref": "bin/orphan_recover.py",
+          "sha256": "508cab7b7ce98fdd109f2f005ab0862389246d05515a501f4b3c041c7803432b"
+        },
+        {
+          "kind": "file",
+          "ref": "tests/t280_orphan_recovery_cases.py",
+          "sha256": "b5f3803594e774e6a872e33750904817013a30adda145abeb1786d8ab27cca88"
+        },
+        {
+          "kind": "file",
+          "ref": "tests/test_contracts.py",
+          "sha256": "4ed47cd579c2545cc64e11aba4eb822a873653c78beacc3de3758b7fe0eca0da"
+        }
+      ],
+      "limitations": "T-280 PASS (offline backend + temp tests + integration plan), zero LLM/network/subprocess calls in recovery path. New core/orphan_recovery.py + bin/orphan_recover.py: dry-run default; detects pending T-*.json with history pending:true and matching stream run_start.id; skips live worker via active_guard probe, young intake <300s, fresh unfinished stream <120s; complete journal via accept.parse_journal integrity + non-empty run/end + accept.check(criteria, records) pure host -> PASS/FAIL + answer, rebuilds user-message/stream; incomplete/missing/corrupt/unverifiable -> honest UNKNOWN empty answer, raw journal untouched; moves orphan intake original bytes to intake/done (never deletes), replaces history pending row once with verdict/answer/recovered/source, appends one offline ledger line; second run recovers nothing/appends nothing; dry-run no mutation. Tests t280 12/12; T-267 20/20; T-274 15/15; contracts 88/88; py_compile rc0. No active root/GUI/deploy changes, no intake deletion, no room_ui/runner/accept/loopmod/gates/sealed/owner-gated changes, no prereg/registry changes, no live QEMU/E2E/LLM calls. BUG-014 production remains OPEN until owner-approved launcher/restart hook calls backend and active root verified; integration plan in ORPHAN-RECOVERY-PLAN.md. No crash-atomicity across files; current criteria accept.check used for complete journal; shared runs/accept artifacts require exact run_start.id. CI pending at finalize; prior T-279 27671132 gates success.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-267"
       ]
     }
   ]

@@ -1,0 +1,8 @@
+T-280 RED (baseline commit 27671132, before T-280 code):
+git ls-tree baseline for orphan backend (expected empty):
+baseline room_ui recovery is only pending-history upsert (no orphan verdict/answer recovery, no intake consume):
+def recover_pending_intake() -> list[str]:
+history как pending-строку, без дублей; сами intake-файлы не удаляются."""
+def _pending_is_active() -> bool:
+# D-91: атомарно заменяем pending-строку финальной (без дубля); если финальная
+Observed BUG-014 evidence: intake T-20261215T173846-aa9b010f remains; stream done UNKNOWN 458100ms; raw empty; no automatic backend adapter existed.

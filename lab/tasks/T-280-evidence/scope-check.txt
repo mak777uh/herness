@@ -1,0 +1,3 @@
+T-280 staged prohibited active/runner/accept/gates files (must be empty):
+
+Only core/orphan_recovery.py, bin/orphan_recover.py, tests/t280 + tests/test_contracts.py, T-280 evidence/result and board/worklist/agent-state staged; intake/history.jsonl (pre-existing unrelated dirty) NOT staged.
