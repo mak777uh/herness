@@ -1,11 +1,11 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-17T19:27:08Z`; задач: 199; open: 1; active: 0; blocked: 54; done: 144; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-17T19:38:37Z`; задач: 203; open: 4; active: 0; blocked: 54; done: 145; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-304` — AUDIT integration — merge all findings/ideas into plan, no silent discard
-- acceptance: All three audit registers reconciled into plan with records/rationale; checks/evidence; no code/active changes.
+- `T-307` — S0/H1/H9 owner-gated measurement + owner decision inventory (weekly behavioural metric, OC-1..8, meta quota/sunset; no new powers)
+- acceptance: Owner decision packet + metric baseline plan/prereg; no new powers or implementation; evidence.
 
 ## Активные
 

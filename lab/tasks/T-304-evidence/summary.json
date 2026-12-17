@@ -1,0 +1,58 @@
+{
+  "task": "T-304 audit integration — T-301/T-302/T-303/D-103..D-115 into plan, no silent discard",
+  "verdict": "PASS integration only; no implementation",
+  "head": "42cad26888070b39ecfe3ffbf20fa420234ea263",
+  "outputs": {
+    "report": "lab/reports/AUDIT-INTEGRATION-T304-20261217.md",
+    "json": "lab/reports/AUDIT-INTEGRATION-T304-20261217.json",
+    "register": "lab/tasks/T-304-evidence/audit-integration-register.json"
+  },
+  "integrated": {
+    "t301": "plan/trace/spec",
+    "t302": "authoritative code/security facts",
+    "t303": "114 ideas + H/P + 20 contradictions + 29 claims + 6 preregs + 8 owner decisions carried",
+    "d108": "H1-H10/8 moves mapped; numbers T-302 verified/stale",
+    "d109": "conceptual preserved unverified",
+    "d110": "Cell/Operation/Capability/Operation Engine; A-E mapped",
+    "d111": "channels/anchors/transport claims recorded",
+    "d112": "self-maintaining organization research only, tension recorded",
+    "d113": "OrgKernel R0→Recovery→Network→Code→Cells→Organization nested; no implementation",
+    "d114": "Life Lens hypotheses/E1-E7; tension with persistence recorded; not discarded; task-111",
+    "d115": "Cell Architecture v0 hypotheses; contradictions with 299KB loopmod/HSJ3/sealed bytes/persistence recorded; task-112"
+  },
+  "order": "S0 owner-gated parallel -> S1 envelope+grep -> S2 apply+verify scratch -> S3 pinned corpus -> S4 snapshots+host fetch/broker -> S5 composition/injection/A-B; net.send last; D-113 stages nested; D-110 A-E mapped",
+  "open_p0": [
+    "N-01 DNS pin/K-03",
+    "N-02 shared net session",
+    "N-03 browser cookie copy",
+    "N-04 webfetch/net split",
+    "head run_tool_g dispatch gap",
+    "HSJ3 pre/post absent",
+    "matrix only head/list/no setrlimit",
+    "stale STATUS/HSJ2 docs",
+    "E-0126 local 4/6"
+  ],
+  "next_board_tasks": [
+    "T-305 Audit 2 P0 fixes",
+    "T-306 Audit 2 P0 security prereg",
+    "T-307 S0/H1/H9 measurement + owner decisions + D-114 rho scoreboard",
+    "T-308 S1 envelope+grep prereg (blocked_by T-307)"
+  ],
+  "queue_added": [
+    "task-107",
+    "task-108",
+    "task-109",
+    "task-110",
+    "task-111",
+    "task-112"
+  ],
+  "checks": {
+    "run_lab": "rc0",
+    "build_lab": "rc0",
+    "check_plan": "0 errors/21 warnings",
+    "check_lab": "rc0",
+    "pointers": "checked before commit",
+    "seal": "checked before commit"
+  },
+  "limitations": "T-304 integration only; T-302 facts used; T-303 claims-to-verify and D-108..D-115 hypotheses preserved; D-114/D-115 not measured/implemented; no implementation/write/shell/network/new agents/cells/active/GUI/LLM/raw-bank/sealed changes; next tasks T-305..T-308 + queue 107..112; T-305/T-306 security/code fixes not executed."
+}

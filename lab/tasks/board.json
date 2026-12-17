@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T19:27:08Z",
+  "updated_at": "2026-12-17T19:38:37Z",
   "tasks": [
     {
       "id": "T-101",
@@ -14683,12 +14683,187 @@
       "kind": "review",
       "goal": "Owner D-107 audit integration: after audits 1–3, consolidate their registers into the plan with zero silent discard. For each idea/finding disposition accepted-for-research / needs-verification / planned task / deferred / rejected-with-recorded-rationale; update lab GOAL/ROADMAP/STATE/STATUS, queue.json/QUEUE, ISSUES/PROBLEMS/QUESTIONS/AUDIT-LOG; keep D-103..D-107 trace; do not overwrite raw. No code/active changes; checks/evidence.",
       "acceptance": "All three audit registers reconciled into plan with records/rationale; checks/evidence; no code/active changes.",
-      "status": "open",
-      "owner": null,
+      "status": "done",
+      "owner": "herness-dev",
       "impact": 4,
       "cost": "S",
       "tie": 30,
       "created_at": "2026-12-17T18:47:51Z",
+      "claimed_at": "2026-12-17T19:28:27Z",
+      "finished_at": "2026-12-17T19:38:37Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "T-304 integration: all T-303 114 ideas/H/P/20 contradictions/29 claims + D-108..D-115 carried with dispositions; T-302 facts authoritative; conflicts resolved; next board T-305..T-308 added; queue task-107..112 added; lab GOAL/ROADMAP/STATE/STATUS/QUEUE/ISSUES/PROBLEMS/QUESTIONS/AUDIT-LOG updated; no implementation/code/active/network/LLM.",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/reports/AUDIT-INTEGRATION-T304-20261217.md",
+          "sha256": "52c52459261d107f8cc6e5668207cbb8dfda477164300490033243d8e6595e75"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/reports/AUDIT-INTEGRATION-T304-20261217.json",
+          "sha256": "67465214b45fc3d3fb6afb4250dc48f95802f4a47ba78ee1c09589dcdae629fd"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-304-evidence/REPORT.md",
+          "sha256": "6444e7c467f9c8306a0f6e4da5385f935e6805b79eb4cbbebe47413ad8a09d0f"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-304-evidence/summary.json",
+          "sha256": "d755a78251141770829082e1607cabf6f44ca445e8d42bb532df7f822ca8ef23"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-304-evidence/audit-integration-register.json",
+          "sha256": "67465214b45fc3d3fb6afb4250dc48f95802f4a47ba78ee1c09589dcdae629fd"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-304-evidence/t303-probe.txt",
+          "sha256": "690f67be3d66ae2f89b06c653aaab4adfec711416a64111bd1db37ec86f6a336"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-304-evidence/build-t304-json.log",
+          "sha256": "ad94eb86e7f6750bbb13c62b50e4831ed4cf49b993ea7148589937cbaddacdc8"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-304-evidence/apply-t304.log",
+          "sha256": "16da2f3bee63daa9716eb6d0e4c3f1ae2c571ffbb663d5143911565b6cf3884a"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-304-evidence/build-lab.log",
+          "sha256": "3d4dfa9f21bc152857e647e558fafae0ed368ff37a98d76e456c6056aabb018c"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-304-evidence/run-lab.log",
+          "sha256": "09bff1dd6a8160d9004d8179a00a9327e04c362664584109a48afba5b08f1405"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-304-evidence/build_t304_json.py",
+          "sha256": "6e88e67ee0cda28f45500ce8030b97046af03fefdc1a05c196bdc99eb15fbcb4"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-304-evidence/apply_t304.py",
+          "sha256": "002d938ce58816d8be7b6eeab69f24aa95ed06e7374c0a2909e4e26be00eba4e"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-304-evidence/t303_probe.py",
+          "sha256": "a78c427aac709e69067eb4153c1a4a1e4268033f169a7bb9039af776d28958d5"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-304-evidence/code.diff",
+          "sha256": "d3674b01c641d6bfd505e12817e35e75e065f70fd658b85ea25de04c36d57ef6"
+        }
+      ],
+      "limitations": "T-304 integration only; T-302 facts used; T-303 claims-to-verify and D-108..D-115 hypotheses preserved; D-114/D-115 not measured/implemented; no implementation/write/shell/network/new agents/cells/active/GUI/LLM/raw-bank/sealed changes; next tasks T-305..T-308 + queue 107..112; T-305/T-306 security/code fixes not executed.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-302",
+        "T-303"
+      ]
+    },
+    {
+      "id": "T-305",
+      "title": "Audit 2 P0 fixes: head run_tool_g dispatch + HSJ3/HSJ2 docs + stale surfaces + matrix/guard notes + E-0126 local 4/6 triage",
+      "kind": "fix",
+      "goal": "From T-304 integration: remediate open Audit 2 P0 code/doc gaps with no new capability: add/test head dispatch (candidate only, no activation), fix docs/ARCHITECTURE HSJ2->HSJ3 and stale STATUS/WHERE/PLAN-AUTONOMY surfaces, record matrix coverage/guard limitations, investigate local E-0126 claims replay 4/6 rc1. No write/shell/network enable, no active/GUI/LLM, no raw/bank/sealed changes without separate prereg; owner-gated for loopmod/sealed changes.",
+      "acceptance": "Fix/prereg/evidence recorded; head dispatch tested or blocker documented; stale docs corrected or explicitly deferred; E-0126 failure triaged; no activation/new powers; tests/evidence/CI.",
+      "status": "open",
+      "owner": null,
+      "impact": 5,
+      "cost": "M",
+      "tie": 60,
+      "created_at": "2026-12-17T19:36:22Z",
+      "claimed_at": null,
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-306",
+      "title": "Audit 2 P0 security prereg: N-01 DNS pin/K-03, N-02 per-run net session, N-03 browser cookie copy removal, N-04 unify webfetch/net",
+      "kind": "fix",
+      "goal": "From T-304: produce owner-gated security prereg/fix plan for N-01 peer-IP pin + redirect revalidation, N-02 per-cell/run session isolation, N-03 stop Chrome profile/cookie copy or isolate separate browser cell, N-04 one shared network enforcement contour for webfetch/net; include NC-017/018/K-03, no live network/browser/cookies, no capability enable.",
+      "acceptance": "Prereg/threat model/negative controls and fix plan/evidence; no live calls or network/write/shell activation; review/CI.",
+      "status": "open",
+      "owner": null,
+      "impact": 5,
+      "cost": "M",
+      "tie": 60,
+      "created_at": "2026-12-17T19:36:22Z",
+      "claimed_at": null,
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-307",
+      "title": "S0/H1/H9 owner-gated measurement + owner decision inventory (weekly behavioural metric, OC-1..8, meta quota/sunset; no new powers)",
+      "kind": "review",
+      "goal": "From T-303/T-304: prepare owner decision inventory OD-1..OD-8 (EVSI), weekly behavioural metric baseline, rho-window/D-114 scoreboard re-sort, meta quota/sunset pilot scope, queue-in-git/generated numeric showcases; no new tools/write/shell/network/new agents/cells/LLM; owner-gated.",
+      "acceptance": "Owner decision packet + metric baseline plan/prereg; no new powers or implementation; evidence.",
+      "status": "open",
+      "owner": null,
+      "impact": 5,
+      "cost": "S",
+      "tie": 60,
+      "created_at": "2026-12-17T19:36:22Z",
+      "claimed_at": null,
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-308",
+      "title": "S1 envelope+grep prereg (no new powers; blocked_by T-307): spec update from T-302 facts",
+      "kind": "review",
+      "goal": "From T-303/T-304: prepare S1 envelope+grep prereg (capped handles/stop_reason/remainder, current read/search/list only; optional grep-library research; no policy/grant/card/secrets; no A3 pre/post schema sneak-in); refresh T-301 spec facts with T-302/T-303; no code until owner approval.",
+      "acceptance": "Prereg/spec/negative controls and owner packet; no implementation/new powers; evidence.",
+      "status": "open",
+      "owner": null,
+      "impact": 4,
+      "cost": "M",
+      "tie": 50,
+      "created_at": "2026-12-17T19:36:22Z",
       "claimed_at": null,
       "finished_at": null,
       "prereg": null,
@@ -14700,8 +14875,7 @@
       "controls": null,
       "trace_id": null,
       "blocked_by": [
-        "T-302",
-        "T-303"
+        "T-307"
       ]
     }
   ]

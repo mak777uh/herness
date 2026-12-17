@@ -1,0 +1,10 @@
+ideas_register 30 Counter({'accept-for-research': 24, 'deferred': 3, 'reject-WITH-reason': 2, 'needs-verification': 1})
+h_register 10 Counter({'accept-for-research': 8, 'needs-verification': 2})
+prescriptions 8 Counter({'accept-for-research': 8})
+d109_ideas 12 Counter({'accept-for-research': 10, 'needs-verification': 1, 'deferred': 1})
+d109_prescriptions 7 Counter({'accept-for-research': 7})
+d110_ideas 22 Counter({'accept-for-research': 17, 'needs-verification': 5})
+d111_ideas 19 Counter({'accept-for-research': 17, 'deferred': 1, 'needs-verification': 1})
+d112_ideas 13 Counter({'accept-for-research': 12, 'needs-verification': 1})
+d113_ideas 18 Counter({'accept-for-research': 18})
+wrote T304 json; ideas 139

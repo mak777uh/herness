@@ -1,23 +1,27 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T19:27:08Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T19:38:37Z`.
 
 ## Сводка
-- всего задач: 199
-- open: 1; active: 0; blocked: 54; done: 144
+- всего задач: 203
+- open: 4; active: 0; blocked: 54; done: 145
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-304` — AUDIT integration — merge all findings/ideas into plan, no silent discard
-  - goal: Owner D-107 audit integration: after audits 1–3, consolidate their registers into the plan with zero silent discard. For each idea/finding disposition accepted-for-research / needs-verification / planned task / deferred / rejected-with-recorded-rationale; update lab GOAL/ROADMAP/STATE/STATUS, queue.json/QUEUE, ISSUES/PROBLEMS/QUESTIONS/AUDIT-LOG; keep D-103..D-107 trace; do not overwrite raw. No code/active changes; checks/evidence.
-  - acceptance: All three audit registers reconciled into plan with records/rationale; checks/evidence; no code/active changes.
+- `T-307` — S0/H1/H9 owner-gated measurement + owner decision inventory (weekly behavioural metric, OC-1..8, meta quota/sunset; no new powers)
+  - goal: From T-303/T-304: prepare owner decision inventory OD-1..OD-8 (EVSI), weekly behavioural metric baseline, rho-window/D-114 scoreboard re-sort, meta quota/sunset pilot scope, queue-in-git/generated numeric showcases; no new tools/write/shell/network/new agents/cells/LLM; owner-gated.
+  - acceptance: Owner decision packet + metric baseline plan/prereg; no new powers or implementation; evidence.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-304` · impact 4 · S · tie 30 — AUDIT integration — merge all findings/ideas into plan, no silent discard
-  - acceptance: All three audit registers reconciled into plan with records/rationale; checks/evidence; no code/active changes.
+- `T-307` · impact 5 · S · tie 60 — S0/H1/H9 owner-gated measurement + owner decision inventory (weekly behavioural metric, OC-1..8, meta quota/sunset; no new powers)
+  - acceptance: Owner decision packet + metric baseline plan/prereg; no new powers or implementation; evidence.
+- `T-305` · impact 5 · M · tie 60 — Audit 2 P0 fixes: head run_tool_g dispatch + HSJ3/HSJ2 docs + stale surfaces + matrix/guard notes + E-0126 local 4/6 triage
+  - acceptance: Fix/prereg/evidence recorded; head dispatch tested or blocker documented; stale docs corrected or explicitly deferred; E-0126 failure triaged; no activation/new powers; tests/evidence/CI.
+- `T-306` · impact 5 · M · tie 60 — Audit 2 P0 security prereg: N-01 DNS pin/K-03, N-02 per-run net session, N-03 browser cookie copy removal, N-04 unify webfetch/net
+  - acceptance: Prereg/threat model/negative controls and fix plan/evidence; no live calls or network/write/shell activation; review/CI.
 
 ## Активные
 
@@ -136,6 +140,7 @@
 
 ## Закрытые (последние)
 
+- `T-304` — PASS · 2026-12-17T19:38:37Z — AUDIT integration — merge all findings/ideas into plan, no silent discard
 - `T-303` — PASS · 2026-12-17T19:27:08Z — AUDIT 3 — architecture/experiments audit + ordering of CELL-TOOLS-R1 ideas (no implementation)
 - `T-302` — PASS · 2026-12-17T19:12:04Z — AUDIT 2 — code/security factual audit of CELL-TOOLS-R1 claims (read-only)
 - `T-301` — PASS · 2026-12-17T18:56:02Z — Owner-directed audit-first pass: trace D-103/D-104 + CELL-TOOLS-R1 into plan; audit capability/network/coding claims
@@ -155,7 +160,6 @@
 - `T-286` — PASS · 2026-12-17T14:50:24Z — D-83 recovery first bounded slice (owner-authorized): launcher/safe-mode/LKG/watchdog foundation, temp+tests
 - `T-285` — PASS · 2026-12-17T14:40:01Z — E-0212 B1/B5 live dev on existing parents (owner-authorized; 4 asks, cap 48 calls/300s per parent, no retries)
 - `T-287` — PASS · 2026-12-17T14:32:18Z — EXTERNAL-USE-1: build bank from Harness history (owner: take real questions from history, turn into tasks)
-- `T-284` — PASS · 2026-12-17T14:31:39Z — BUG-014 activation: enable opt-in orphan recovery hook on active root/GUI with active-guard + verify
 
 ## Stuck-guard
 

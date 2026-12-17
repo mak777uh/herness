@@ -1,0 +1,1654 @@
+{
+  "schema": "herness.audit-integration.t304.v1",
+  "task": "T-304",
+  "when": "2026-12-17T22:30:00+03:00",
+  "status": "PASS integration only; no implementation",
+  "inputs": {
+    "t301": [
+      "lab/reports/PLAN-AUDIT-20261217-T301.md",
+      "lab/reports/CELL-TOOLS-R1-RESEARCH-SPEC.md"
+    ],
+    "t302": [
+      "lab/reports/AUDIT-2-CODE-SECURITY-20261217.md",
+      "lab/reports/AUDIT-2-CODE-SECURITY-20261217.json"
+    ],
+    "t303": [
+      "lab/reports/AUDIT-3-ARCHITECTURE-20261217.md",
+      "lab/reports/AUDIT-3-ARCHITECTURE-20261217.json"
+    ]
+  },
+  "t302_authoritative_facts": {
+    "active_registry": "3/8 read/list/search",
+    "head": "candidate; missing run_tool_g dispatch",
+    "quarantined": [
+      "write",
+      "seal",
+      "netprobe"
+    ],
+    "net": "not active registry; /v1/net special path",
+    "cards": "4 head/list/read/search; list dir_list_stream v1",
+    "n01": "net.py check_url -> _OPENER.open no peer-IP pin; K-03 open",
+    "n02": "runs/net/session.json shared",
+    "n03": "browser_search copies Chrome cookies/Login Data/Web Data + CDP 9222 host-only",
+    "n04": "webfetch lacks net_policy/IP/DNS/redirect checks host CLI only",
+    "hsj3": "CRC current; docs ARCHITECTURE HSJ2 drift; no pre/post state hashes",
+    "matrix": "head 2 ER/5 EC/4 D; list 1/6/5; only head/list; no setrlimit",
+    "e0126_local": "claims replay test 4/6 rc1",
+    "counts": {
+      "claims": 469,
+      "experiments": 213,
+      "prereg_json": 202,
+      "tests_py": 192,
+      "lean": 22,
+      "lean_bytes": 225616,
+      "gates": 44,
+      "probes": 35,
+      "controls": 32,
+      "strict": 0.472,
+      "bin": 337,
+      "core_rs": 36,
+      "core_rs_bytes": 675134,
+      "loopmod_bytes": 304894,
+      "sha256": 355,
+      "prereg_sidecars": 202
+    }
+  },
+  "t303_carried_counts": {
+    "ideas_register": {
+      "n": 30,
+      "dispositions": {
+        "accept-for-research": 24,
+        "deferred": 3,
+        "reject-WITH-reason": 2,
+        "needs-verification": 1
+      }
+    },
+    "h_register": {
+      "n": 10,
+      "dispositions": {
+        "accept-for-research": 8,
+        "needs-verification": 2
+      }
+    },
+    "prescriptions": {
+      "n": 8,
+      "dispositions": {
+        "accept-for-research": 8
+      }
+    },
+    "d109_ideas": {
+      "n": 12,
+      "dispositions": {
+        "accept-for-research": 10,
+        "needs-verification": 1,
+        "deferred": 1
+      }
+    },
+    "d109_prescriptions": {
+      "n": 7,
+      "dispositions": {
+        "accept-for-research": 7
+      }
+    },
+    "d110_ideas": {
+      "n": 22,
+      "dispositions": {
+        "accept-for-research": 17,
+        "needs-verification": 5
+      }
+    },
+    "d111_ideas": {
+      "n": 19,
+      "dispositions": {
+        "accept-for-research": 17,
+        "deferred": 1,
+        "needs-verification": 1
+      }
+    },
+    "d112_ideas": {
+      "n": 13,
+      "dispositions": {
+        "accept-for-research": 12,
+        "needs-verification": 1
+      }
+    },
+    "d113_ideas": {
+      "n": 18,
+      "dispositions": {
+        "accept-for-research": 18
+      }
+    }
+  },
+  "carried_register": {
+    "ideas_register": [
+      {
+        "id": "A3-01",
+        "disposition": "accept-for-research",
+        "idea": "Capability Model: separate technical capability from permission; resources, operations, budgets, expiry, delegation, revocation, typed refusals; N0–N4 permission levels",
+        "rationale": "Организующая рамка для S1–S5 и для сравнения альтернатив: «что возможно» отдельно от «что разрешено сейчас». Не доказано, что модель даёт безопасность/экономию; нужны формальная семантика, соответствие картам/политике (T-302) и измерения. N0–N2 — границы пилотов; N3/N4 — позже."
+      },
+      {
+        "id": "A3-02",
+        "disposition": "accept-for-research",
+        "idea": "Handles, content-addressed artifacts, minimal sufficient evidence (A6); returned summary+pointer instead of full payload",
+        "rationale": "Хорошая гипотеза для S1 envelope: уменьшать контекст, сохраняя проверяемость. Но S1 не должен незаметно менять policy/cards или выдавать старые права за новые. Нужно измерить качество и evidence E, а не только токены."
+      },
+      {
+        "id": "A3-03",
+        "disposition": "accept-for-research",
+        "idea": "Network permission levels N0–N4: approved-provider search, public docs, allowed files, specific APIs, authorized external actions",
+        "rationale": "N0–N2 уместны в S3/S4; N3 (typed API adapters) и N4 (send/spend/actions) не входят в текущие срезы. N4 требует отдельного owner-разрешения, crypto/key hierarchy и egress/covert-channel модели; не смешивать с чтением."
+      },
+      {
+        "id": "A3-04",
+        "disposition": "accept-for-research",
+        "idea": "Network Intelligence Gateway: SEARCH → OPEN → EXTRACT → FOLLOW, нормализация, дедупликация, provenance graph, completeness",
+        "rationale": "Целевая архитектура полезна, но её нельзя проверять «всем пакетом». Audit 3 рекомендует staged: S3 pinned corpus → S4 snapshot replay + host fetch → EXTRACT/FOLLOW после базового OPEN и отдельного prereg. SEARCH/OPEN без provenance/ограничений — слабая версия. Числа/выгоды не доказаны; E-013 не является доказательством для web gateway."
+      },
+      {
+        "id": "A3-05",
+        "disposition": "accept-for-research",
+        "idea": "D-105 net.sync: one measured ingest point writes a content-addressed corpus fixture with provenance; deterministic read/search afterwards",
+        "rationale": "Концепция pure function over materialized state архитектурно сильная: отделяет сеть от provable core. Практически это S4 после S3 и после security basis T-302; это не первый write вообще (см. A3-16/S2). Нельзя использовать webfetch как есть или считать K-03 закрытым на основании предложения."
+      },
+      {
+        "id": "A3-06",
+        "disposition": "deferred",
+        "idea": "net.send / POST / spend / external actions (N4) after crypto/key hierarchy",
+        "rationale": "Covert-channel/data egress и необратимые внешние действия радикально меняют модель угроз; крипто-иерархия/подпись/деклассификация не готовы. D-105 сам говорит «last, maybe never». Не отвергаем идею навсегда: отложена с перечисленными preconditions и owner decision."
+      },
+      {
+        "id": "A3-07",
+        "disposition": "reject-WITH-reason",
+        "idea": "Использовать существующий browser_search (Chrome profile/CDP) или браузер как обычную capability клетки",
+        "rationale": "Как обычная клеточная capability это смешивает privileged host browser с недоверенным содержимым, несёт cookie/login-data и CDP-рис­ки (T-301 F2 — claim, T-302 проверяет). Для R1 используем readonly retrieval через корпус/snapshot/broker. Не «удаляем» браузер из мира: отдельная disposable browser cell — только owner-gated deferred."
+      },
+      {
+        "id": "A3-08",
+        "disposition": "reject-WITH-reason",
+        "idea": "Обёртки над человеческими инструментами (curl/rg/jq/web_search) и black-box web_search→answer как cell tools",
+        "rationale": "Обёртки наследуют неясные коды/усечения/сеть/выходные форматы и не дают typed refusal/provenance; black-box ответы трудно проверить и тарифицировать. Идея «small composable primitives» сохраняется через typed templates. ripgrep как библиотека — отдельно A3-18, не shell-обёртка."
+      },
+      {
+        "id": "A3-09",
+        "disposition": "accept-for-research",
+        "idea": "Wasmtime/WASI/WIT components as restricted plugin boundary",
+        "rationale": "Полезный кандидат для узких плагинов с явными imports/exports; не для произвольных native Rust проектов и не в mediator TCB. Сравнивать в Experiment B после baseline; стоимость/ограничения Wasmtime и совместимость — измерять, не предполагать."
+      },
+      {
+        "id": "A3-10",
+        "disposition": "accept-for-research",
+        "idea": "Rust trusted core (policy, mediation, execution, broker) + Python host adapters + QEMU/Linux for full native projects",
+        "rationale": "Разумная ориентация TCB при честном ledger: Rust не равен «безопасно по умолчанию», Python не в комнате, QEMU/Linux/компилятор/TLS остаются в TCB. Не переписывать всё сразу; T-302 должен проверить текущую архитектуру и enforcement. Rust↔Lean/GC/resource claims — отдельные needs-verification."
+      },
+      {
+        "id": "A3-11",
+        "disposition": "accept-for-research",
+        "idea": "Typed Operation IR: intent → typed operation → capability check → execution → artifact; handles; WIT is contract not harness IR",
+        "rationale": "Может снизить calls/tokens и сделать composition проверяемой, но полная IR — не S1: S1 envelope над существующими read/search/list; полноценный IR-прототип после S2/S4 и отдельного prereg (C). Не превращать в новый язык программирования. MCP — лишь внешний adapter."
+      },
+      {
+        "id": "A3-12",
+        "disposition": "accept-for-research",
+        "idea": "Deterministic Composition Engine/graph executor (routine steps without extra model calls)",
+        "rationale": "Гипотеза об экономии вызовов и предсказуемости полезна, но требует A/B/C: меньше calls не значит лучше качество. Не новый LLM-агент; model controls branches. В S1–S4 не внедрять; S5 — только после IR/механических шагов и baseline."
+      },
+      {
+        "id": "A3-13",
+        "disposition": "accept-for-research",
+        "idea": "Norm-stack composition checker: COMPATIBLE < RESOLVED < UNDETERMINED < CONFLICT; effects/tai­nts pre-execution; descriptive model first",
+        "rationale": "Осмысленный descriptive checker, особенно для fetch(net:*)→apply/exec. Но lattice/модель — не доказательство исполнения; нужны конечные negative controls и честная маркировка model_checked. В S5 после появления реальных операций; до этого не блокировать S1–S4."
+      },
+      {
+        "id": "A3-14",
+        "disposition": "accept-for-research",
+        "idea": "Taint lattice net:* / explicit declassification; external bytes never instructions; CaMeL-style control/data separation",
+        "rationale": "Обязательная исследовательская рамка до S4/S5: fetched text is data, not instruction; net-tainted bytes cannot hit apply/build/exec without declassification. Текущая K-9 ограниченность — claim T-301/T-302; не называть это доказанной noninterference. Нужны injection recall и negative controls; declassification policy — owner decision."
+      },
+      {
+        "id": "A3-15",
+        "disposition": "accept-for-research",
+        "idea": "Disposable Code Execution Jobs: workspace snapshot → job submit → result/artifacts/verifier; separate from permanent room",
+        "rationale": "Целевая архитектура для B; но полный scheduler/job protocol — не первый шаг. Сначала S2 apply+verify в scratch (без exec/shell); затем exec profile пилот с отдельным admission и enforcement matrix. Не выдавать профиль за shell и не обещать изоляцию до T-302/controls."
+      },
+      {
+        "id": "A3-16",
+        "disposition": "accept-for-research",
+        "idea": "edit/apply as pure anchored replacement: base_hash precondition, exactly one occurrence or typed refusal, idempotence, pre/post hashes, diff artifact",
+        "rationale": "Минимальный и проверяемый первый write-power: S2, только scratch/runs-like зона, без room input, shell или network. Exact-one anchor и base_hash дают replay/conflict evidence; AST/patch choices — alternatives. Нужны тесты на absent/not-unique/drift/mismatch, сохранение A3/H4 честности (pre/post hashes сейчас claim отсутствуют — T-301/T-302)."
+      },
+      {
+        "id": "A3-17",
+        "disposition": "accept-for-research",
+        "idea": "verify as first-class declared acceptance criterion returning structured verdict (pass/fail/N-A/MissingData/VOID) and evidence",
+        "rationale": "Закрывает цикл apply→verify, но не является истиной за пределами criterion. Критерий должен быть зафиксирован до прогона; independence gap H4 остаётся (self-selected criterion не самоподтверждается). False-ready должен измеряться отдельно; MISSING_DATA/absent domain ≠ PASS."
+      },
+      {
+        "id": "A3-18",
+        "disposition": "accept-for-research",
+        "idea": "grep upgrade: ripgrep as library (grep-searcher/grep-regex); optional tree-sitter whole-block patterns; output locus+capped excerpt+handle",
+        "rationale": "S1 может исследовать capped envelope и grep-library upgrade без новых прав, но это не доказанная экономия: E-013 относится только к локальному линейному поиску (T-301), не к web. Baseline нужен A/B/C; tree-sitter — отдельная роскошь/risky rabbit hole, не prerequisite. Не менять семантику search скрытно."
+      },
+      {
+        "id": "A3-19",
+        "disposition": "accept-for-research",
+        "idea": "Exec profiles (cargo-check/rust-test/python-test/lean-build), hermetic toolchains, offline vendoring, SOURCE_DATE_EPOCH, argv never command string",
+        "rationale": "Правильный контур для B/после S2; но сначала baseline и matrix. В D-106 признано, что OS setrlimit/enforcement matrix неполна (T-301 claim, T-302 проверить): нельзя называть лимиты enforced и нельзя включать exec до отдельного prereg. Офлайн vendoring хорошо сочетается с S3 pinned corpus; не открывать сеть тихо."
+      },
+      {
+        "id": "A3-20",
+        "disposition": "accept-for-research",
+        "idea": "Contour 0 pinned universe: vendored dependency docs/source, cargo doc/man/tldr, optional ZIM (Wikipedia/StackOverflow/devdocs); pins are law",
+        "rationale": "Самый безопасный сетевой срез: S3 без сети, детерминированный, пригоден для повторяемых экспериментов. Нужны лицензии/размер/актуальность/полнота, и snapshot ≠ truth. Унифицированный поиск поверх корпуса — проверить на задачах; не считать «все вопросы закрыты»."
+      },
+      {
+        "id": "A3-21",
+        "disposition": "accept-for-research",
+        "idea": "Contour 1 snapshot replay: content-addressed request/headers/body/time/policy decision in HSJ3/CAS; replay reads snapshots, not network",
+        "rationale": "Нужный механизм для воспроизводимости сетевых экспериментов и S4; не равен истине сайта и требует безопасности source capture. Сначала можно snapshot replay в тестовой среде с искусственными фикстурами; не обещать закрытие NC-017/018 переносом в broker."
+      },
+      {
+        "id": "A3-22",
+        "disposition": "needs-verification",
+        "idea": "Contour 2 live egress host broker: room has no netstack, mediator→host allowlist/budgets/sanitize→net:* taint; SearXNG self-host; private-IP/redirect/SSRF controls",
+        "rationale": "Архитектурно принимаем как S4-кандидата, но любые live-egress утверждения и текущая пригодность webfetch/browser должны быть проверены T-302. T-301 F1/F2 (webfetch SSRF, browser cookies) — claims, не факты Audit 3. До отдельного security prereg и owner approval S4 не начинать. SearXNG/движки/ru блокировки/стоимость — needs-verification, не обещание."
+      },
+      {
+        "id": "A3-23",
+        "disposition": "deferred",
+        "idea": "Typed endpoint adapters (github.get_issue etc.), raw HTTP escape with reduced budget, POST/spend only owner-signed, JS rendering separate disposable browser cell",
+        "rationale": "Полезно для N3+ после S4; не часть S1–S4. POST/spend/JS — отдельные угрозы и budget/identity вопросы; owner-signed capability и crypto не готовы. Raw HTTP escape не должен стать обходом allowlist."
+      },
+      {
+        "id": "A3-24",
+        "disposition": "accept-for-research",
+        "idea": "Closed coding algebra grep→read→apply→verify→(commit|rollback); write v1 only to scratch, not room input; append-only journal/rollback",
+        "rationale": "Хорошая минимальная поверхность S1/S2. Важное уточнение: «commit» в этом контуре = локальный checkpoint/digest, а не git push/внешнее действие; push/PR требуют отдельного права. Rollback — inverse transformation в journal/scratch. Не открывать запись в room input; net.sync-запись — отдельный S4."
+      },
+      {
+        "id": "A3-25",
+        "disposition": "accept-for-research",
+        "idea": "D-106 axioms A1–A7 and invariants I1–I5 (no background powers, typed card truth, pre/post hashes, reproducibility, monotonic budgets, evidence, taint) + honest NOT-CLAIMED",
+        "rationale": "Принимаем как проектные инварианты и prereg-условия, но не как описание текущего состояния: T-301 промежуточно указывает на отсутствие pre/post hashes, ограниченную K-9/matrix; T-302 должен проверить. A3/pre-post — отдельный schema/prereg, не «бесплатно». NOT-CLAIMED (snapshot≠truth, sanitization≠injection defense, finite model) сохранять в каждом отчёте."
+      },
+      {
+        "id": "A3-26",
+        "disposition": "accept-for-research",
+        "idea": "No universal browser/live search default, no shell/eval, no wrappers over human tools; MCP only external facade; tool cards stay source of truth",
+        "rationale": "Принимаем как границу R1-гипотезы и safety baseline. Это не доказательство, что композиция всегда безопасна; проверить negative space в каждом пилоте. Universal browser — отдельный deferred research, не default."
+      },
+      {
+        "id": "A3-27",
+        "disposition": "accept-for-research",
+        "idea": "Admission sprint H9: read→search→list→head→write; stop adding instruments; use product",
+        "rationale": "Согласуется с S1/S2, но это owner-gated product action, не Audit 3 authority. Сначала read-only rehearsal: read/search/list/head по существующим правам; write — только в S2 после prereg. Число «0/8 active» конфликтует с T-301 промежуточным «3/8 legacy»; T-302 должен дать актуальный снимок. Не начинать новые gates до замера эффекта."
+      },
+      {
+        "id": "A3-28",
+        "disposition": "deferred",
+        "idea": "VecDHT tool discovery/tool market, owner-signed admission via registry, R3/R4 network cells, broad MCP wall",
+        "rationale": "Не prerequisite для R1 S1–S5; тянет новые сетевые/идентичностные/рыночные поверхности и отвлекает от измеримых пилотов. Сохраняем как future research R3/R4; не отвергаем идею, но не включаем в текущую очередь."
+      },
+      {
+        "id": "A3-29",
+        "disposition": "accept-for-research",
+        "idea": "Lean/math layer: policy parity Rust↔Lean↔JSON, noninterference/EN1, ladder proved/measured/absent; right-size periphery",
+        "rationale": "Критический policy/admit/callgraph/digest spine сохранять; новые игрушечные модули не плодить до product evidence. Это не призыв удалить математику; EN1 — ценный negative result. Числа и «toy vs core» — claims to verify; H10 action — пилот аудита, не автоматическая заморозка."
+      },
+      {
+        "id": "A3-30",
+        "disposition": "accept-for-research",
+        "idea": "«Agent interacts with a model of accessible world, not raw files/URLs/commands»; fewer/composable tools; agent-native typed interface",
+        "rationale": "Плодотворная UX-гипотеза для S1/S3/S5, но не факт и не победа над текущими инструментами без A/B/C. Измерять calls/tokens/quality/evidence; не делать вывод «fewer tools always better». MCP/shell остаются внешними альтернативами для сравнения."
+      }
+    ],
+    "h_register": [
+      {
+        "id": "H1",
+        "disposition": "accept-for-research",
+        "idea": "Instrument measures itself; object not observed for a month (meta loop, frozen behavioural series)",
+        "rationale": ""
+      },
+      {
+        "id": "H2",
+        "disposition": "accept-for-research",
+        "idea": "Meta cost grows quadratically with history; truth distributed over prose surfaces; generated sources incomplete",
+        "rationale": ""
+      },
+      {
+        "id": "H3",
+        "disposition": "needs-verification",
+        "idea": "Month of red in signal system (C-0358 residual each CI baseline)",
+        "rationale": ""
+      },
+      {
+        "id": "H4",
+        "disposition": "needs-verification",
+        "idea": "Independence axis lacks one key (#32 OWNER-KEY-R1 blocked); journal signature/self-confirmation",
+        "rationale": ""
+      },
+      {
+        "id": "H5",
+        "disposition": "accept-for-research",
+        "idea": "Owner decisions are bottleneck; queue turns them into new questions",
+        "rationale": ""
+      },
+      {
+        "id": "H6",
+        "disposition": "accept-for-research",
+        "idea": "Transport eats failure budget (WSL/bridge/git flakiness); third-party anchor",
+        "rationale": ""
+      },
+      {
+        "id": "H7",
+        "disposition": "accept-for-research",
+        "idea": "Split-brain of truth: TASKS.md outside git/registry, manual drift",
+        "rationale": ""
+      },
+      {
+        "id": "H8",
+        "disposition": "accept-for-research",
+        "idea": "Research and product share one queue without budget; main tool work lost",
+        "rationale": ""
+      },
+      {
+        "id": "H9",
+        "disposition": "accept-for-research",
+        "idea": "Admission ladder heavier than purpose; 0/8 active; means/ends inversion",
+        "rationale": ""
+      },
+      {
+        "id": "H10",
+        "disposition": "accept-for-research",
+        "idea": "Math layer: high-value core, low-periphery toy modules; expensive Lean lanes",
+        "rationale": ""
+      }
+    ],
+    "prescriptions": [
+      {
+        "id": "P1",
+        "disposition": "accept-for-research",
+        "idea": "Admission sprint (read→search→list→head→write)",
+        "rationale": "Высокий приоритет, но owner-gated; read-only batch первым; write только S2; сверить active 0/8 vs 3/8 через T-302."
+      },
+      {
+        "id": "P2",
+        "disposition": "accept-for-research",
+        "idea": "Resume series-100 + weekly behavioural metric",
+        "rationale": "Нужен live объект, не только synthetic; pass@1/pass²/silence/false_completion/anchored DONE; в T-303 не запускать /ask/LLM; числа D-108 — claims."
+      },
+      {
+        "id": "P3",
+        "disposition": "accept-for-research",
+        "idea": "Meta quota 30% + sunset rule",
+        "rationale": "30% — кандидат для пилота, не факт. Сначала baseline/классификация; каждый gate/mechanism имеет removal/review запись; не удалять gates без evidence."
+      },
+      {
+        "id": "P4",
+        "disposition": "accept-for-research",
+        "idea": "Owner decision inventory: all owner-gated questions as 2–3 choices + price + EVSI",
+        "rationale": "Самый дешёвый высокий рычаг; owner decides; audit only records. Включить #32/key, #30–33 chain, activation, taint/browser, budget/reviewer."
+      },
+      {
+        "id": "P5",
+        "disposition": "accept-for-research",
+        "idea": "Queue in git: TASKS/T-series generated; issues/PR/CI",
+        "rationale": "Пилот, не большая миграция: generated export + parity, затем PR/issues для малого потока; оценить transport failure/sync lag; GitHub не TCB."
+      },
+      {
+        "id": "P6",
+        "disposition": "accept-for-research",
+        "idea": "Generate showcases: README/STATUS/WHERE numeric blocks derived; manual edit red",
+        "rationale": "Низкий риск, высокая польза против drift; сначала один источник чисел + parity test; не скрывать устаревшие claims."
+      },
+      {
+        "id": "P7",
+        "disposition": "accept-for-research",
+        "idea": "Right-size math: moratorium new toy modules; spine parity/EN1/adequacy",
+        "rationale": "Сохранить критический spine и EN1; новые toy — только после product-эффекта. Числа H10 — claims to verify."
+      },
+      {
+        "id": "P8",
+        "disposition": "accept-for-research",
+        "idea": "Agent tools branch: S1–S5 (envelope→apply/verify→pinned corpus→snapshots/fetch→composition/A-B)",
+        "rationale": "Соответствует order; реализация не в этом аудите; после T-302 и owner approvals. Сначала S1/S2; network позднее, net.send вне."
+      }
+    ],
+    "d109_ideas": [
+      {
+        "id": "D109-01",
+        "disposition": "accept-for-research",
+        "idea": "Клетка — протез, не место обитания: ум/веса у провайдера за API, в клетке только руки; тело агента — журнал+опора утверждений; изоляция защищает мир от агента; посредник/протокол обмена первичны, стены вторичны",
+        "rationale": "Полезная архитектурная оптика: переносит внимание с «коробки» на журнал, claims, протокол эффектов и границы; согласуется с capability/Operation IR и проверяемостью. Но «тело=журнал» — онтологическая рамка, не измеренный факт; нельзя из «стены вторичны» выводить ненужность изоляции: QEMU/mediator/seccomp остаются обязательными controls. Не менять политику/границы на основании метафоры."
+      },
+      {
+        "id": "D109-02",
+        "disposition": "needs-verification",
+        "idea": "Строитель клетки никогда в ней не жил; система качества проверяет протез в отсутствие пациента; потребность симулируется; активация буксует, потому что никому не нужно, чтобы read заработал сегодня",
+        "rationale": "Мотивационная гипотеза полезна и согласуется с H1/H9, но «никому не нужно»/причины шестинедельной задержки — не доказаны и не проверялись Audit 3. Проверять owner/live задачами, временем до первого use case и числом реальных потребителей, а не только synthetic-сериями. Делать live-прогоны в T-303 нельзя."
+      },
+      {
+        "id": "D109-03",
+        "disposition": "accept-for-research",
+        "idea": "Система без обмена веществ (коралловый риф): растёт только добавление, ничто не умирает; доверие/свидетельство не обновляется в использовании; гейт/теорема без работы весят как живые; нужна периодическая таблица гражданства: свидетельство теряет вес, не место; архив ≠ гражданство",
+        "rationale": "Сильная процессная гипотеза против O(n²) и окаменелых evidence; совместима с sunset rule, а не с удалением истории. Нужно определить measure «работало N серий», вес/срок, кто продлевает, как хранить архив и не превращать это в новый gate без effectiveness test. В T-303 только модель/пилот S0."
+      },
+      {
+        "id": "D109-04",
+        "disposition": "accept-for-research",
+        "idea": "Устав уже существует: союз владелец+агент (суждение, ключи, решения, труд, память, журнал, экономика) работает; первый конституционный акт — батч допуска — стоит месяц; EN1 о невыполнимости положительных обязанностей монитором применима к организационному слою; «обязательность другого лица»",
+        "rationale": "Продуктивная процессная рамка для H4/H5/H9: положительное решение владельца нельзя вынудить монитором/агентом, можно только сделать прозрачным и ждать; это не формальная теорема о людях. Полезно: decision inventory/typed records, явные owner gates. Не даёт агенту права решать за владельца; числа/ENC1-связь — claims."
+      },
+      {
+        "id": "D109-05",
+        "disposition": "accept-for-research",
+        "idea": "Первый двухсторонний договор владелец↔агент: решения как записи, ключ, срочности/приоритеты, протокол отсутствия; союз двух клеток должен решить liveness-трещину; owner — не только подписант",
+        "rationale": "Может снизить owner-bottleneck и сделать решения наблюдаемыми; входит в S0 owner decision inventory/record protocol. Но подпись/ключ, юридическая сила, SLA и custody — owner-gated, не Audit 3 и не code. Не обещать, что договор автоматически создаст независимость или ускорит решения."
+      },
+      {
+        "id": "D109-06",
+        "disposition": "accept-for-research",
+        "idea": "Зеркало организма уже включено лишь потенциально: herness как целое (владелец+агент+мост+очередь+гейты) — живой экземпляр самоорганизации; ряд «ход→эффект→восстановление», ABORT/ретраи/уроки/длительности пишутся в прозу, но не измеряются; включить зеркало — те же бюджет/токены, но ряд как данные, рядом с клеточными экспериментами",
+        "rationale": "Один из самых дешёвых и релевантных experiment-контуров: измерять собственный организм, а не только клетку. Нужны privacy/secret redaction, определения ходов/эффектов/восстановлений, baseline и owner approval на сбор; zero new power. В T-303 только prereg/метрики, без live-сбора и LLM."
+      },
+      {
+        "id": "D109-07",
+        "disposition": "accept-for-research",
+        "idea": "Закрытая печь: проект питается собственными выходами (пять аудитов/свои артефакты/код/задачи), нет внешнего пользователя/чужого кода/задачи/бенчмарка; новизна входит только снаружи; нужен «рот» — внешняя пища по расписанию (чужой код, чужой бенчмарк, чужой прогон, сетевой ингест); EXT-006 дал свежую науку",
+        "rationale": "Ценная гипотеза для программы A/B/C: внешние задачи/бенчмарки — контрбель к same-species loop. Но «рот» не должен обходить S13/S4 security/owner gates; внешние задачи можно брать из pinned public sources (S3) и только live ingest после S4. Numbers/EXT-006 claim — verify; не любой внешний вход безопасен."
+      },
+      {
+        "id": "D109-08",
+        "disposition": "accept-for-research",
+        "idea": "Текст — самая глубокая унаследованная клетка: истина должна рождаться типизированной записью и рендериться прозой для человека; проза — вид, не источник; проект ~60% там, но плодит рукописные поверхности; зрелость — ни одной новой пары рукописных строк, которые машина сверяет",
+        "rationale": "Согласуется с H2/H7/P6: typed JSON/registry → generated MD/numbers/parity tests; низкий риск, высокая цена ошибок. Но 60% и «порог зрелости» — claims to verify; не переписывать все отчёты/не удалять прозу; рендер не должен скрывать failed/unknown. Проза остаётся для решений/нюансов, но не как machine truth."
+      },
+      {
+        "id": "D109-09",
+        "disposition": "accept-for-research",
+        "idea": "Форма организма задаётся не приоритетами, а досягаемостью рук исполнителя: агент не может запустить продукт/увидеть клиент/пожить в клетке; растёт вдоль градиента досягаемости; сортировка TASKS не изменит траекторию; нужна хирургия пространства действий — канал запуска комнатного цикла, серийный прогон, чтение живого журнала",
+        "rationale": "Сильная causal-гипотеза для H1/H9 и liveness: live-loop observability/reachability важнее перестановки списка. Проверять owner-approved серией/пилотом и метриками time-to-use/реальных задач; в T-303 канал/активация не создаются. Доступ к продукту/клиенту/живому журналу — owner-gated; no keys/LLM/ask."
+      },
+      {
+        "id": "D109-10",
+        "disposition": "accept-for-research",
+        "idea": "Независимость одного вида — не независимость: все проверки, включая внешние аудиты, делают LLM-агенты с общими слепыми зонами; скоррелированный отказ не покрыт; декореллируют только живой эмпирический прогон и владелец-человек как орган восприятия; NOT-CLAIMED должен говорить о видовых слепых зонах",
+        "rationale": "Обязательная честная граница для H4/H10 и всех наших отчётов: CI/GitHub/несколько LLM-аудитов не дают независимости; добавить species-blind-spot NOT-CLAIMED в шаблон, использовать owner perception и реальные прогоны. Тезис «все аудиты одного вида»/числа проверить (T-108 claim); не отменяем полезность Audits 1–3, но не называем их внешним доказательством."
+      },
+      {
+        "id": "D109-11",
+        "disposition": "deferred",
+        "idea": "Имя herness — сохранённая опечатка harness→herness; append-only сохраняет ошибки как ценность; нужно различать «сохранить» и «оставаться в силе»: у сохранённой вещи срок гражданства и условие продления; умный организм отличает опечатку от тезиса",
+        "rationale": "Принцип гражданства/срока уже принимается в D109-03; переименование — отдельный низко-EVSI owner-вопрос (бренд/алиасы/история), не условие R1 и не architecture blocker. Не переписывать историю/имя в T-303; сохранить архив и указать alias, если owner решит позже."
+      },
+      {
+        "id": "D109-12",
+        "disposition": "accept-for-research",
+        "idea": "Владелец — независимый орган восприятия, а не только подписант решений; его наблюдения/суждение должны быть отдельным входом в проверку, наряду с empirical run",
+        "rationale": "Дополняет D109-10: owner perception может декорелировать слепые зоны; но это не license перекладывать на владельца всю верификацию и не заменяет ключ/независимого ревьюера. Нужны owner time/decision inventory, явная фиксация наблюдений (typed record), а не анонимные «владелец сказал»."
+      }
+    ],
+    "d109_prescriptions": [
+      {
+        "id": "D109-P1",
+        "disposition": "accept-for-research",
+        "idea": "Хирургия пространства действий, не сортировка очереди (живой канал/серия/живой журнал)",
+        "rationale": ""
+      },
+      {
+        "id": "D109-P2",
+        "disposition": "accept-for-research",
+        "idea": "Таблица как метаболизм свидетельств; архив ≠ гражданство; срок/продление",
+        "rationale": ""
+      },
+      {
+        "id": "D109-P3",
+        "disposition": "accept-for-research",
+        "idea": "Включить зеркало организма (ход→эффект→восстановление как данные)",
+        "rationale": ""
+      },
+      {
+        "id": "D109-P4",
+        "disposition": "accept-for-research",
+        "idea": "Подписать первый двухсторонний договор владелец↔агент",
+        "rationale": ""
+      },
+      {
+        "id": "D109-P5",
+        "disposition": "accept-for-research",
+        "idea": "Рот для организма: внешняя пища по расписанию (чужой код/бенчмарк/прогон/сетевой ингест)",
+        "rationale": ""
+      },
+      {
+        "id": "D109-P6",
+        "disposition": "accept-for-research",
+        "idea": "Истина рождается записью; проза — только рендер",
+        "rationale": ""
+      },
+      {
+        "id": "D109-P7",
+        "disposition": "accept-for-research",
+        "idea": "В границу — слепые зоны вида; владелец как орган восприятия",
+        "rationale": ""
+      }
+    ],
+    "d110_ideas": [
+      {
+        "id": "D110-01",
+        "disposition": "accept-for-research",
+        "idea": "Автономная вычислительная сущность: получает информацию, строит представления, решает, преобразует мир, взаимодействует, ошибается, может расширять способности, должна сохранять непрерывность; владелец задаёт границы; архитектура = пространство допустимых преобразований мира, а не число инструментов",
+        "rationale": "Широкая рамка согласуется с D-104/D-106/D-109 и полезна для выбора критериев (полезность/непрерывность/безопасность), но это не измеренный факт и не мандат на автономию/расширение способностей. В T-303 не даёт прав; автономия ограничена owner gates. Не отбрасывать как «философию»: использовать как criteria frame для S0/S5."
+      },
+      {
+        "id": "D110-02",
+        "disposition": "accept-for-research",
+        "idea": "Cell=(I,S,A,B,E,R): Identity, State, Authority, Budget, admissible Effects, Recovery; QEMU/WASM/seL4/Linux — реализации, одна identity сквозь среды",
+        "rationale": "Хорошая формальная рамка, объединяющая capability/Operation IR и D-109-01 (журнал/claims как continuity); но требует точных определений инвариантов и mapping на реальные реализации (T-302). Идентичность сквозь среды — сильная гипотеза; не обещать переносимость/безопасность без прототипа/тестов. Не заменяет concrete contracts S1/S2."
+      },
+      {
+        "id": "D110-03",
+        "disposition": "accept-for-research",
+        "idea": "Tool = transition O:(X,C)→(Y,W): input object, capability, result, execution evidence/effects; preconditions, input objects, allowed effects, budget, result, evidence, postconditions; пример document.read",
+        "rationale": "Естественное ядро typed Operation IR / norm-stack; сильнее name→JSON·args. Нужны typed contracts, refusal/evidence fields и mapping на существующие карточки (T-302). Это S1 envelope/S2 contracts/S5 full IR, не новая реализация сейчас. Не обещать, что каждая операция уже имеет pre/post hashes."
+      },
+      {
+        "id": "D110-04",
+        "disposition": "accept-for-research",
+        "idea": "Четыре типа ресурсов Document, Workspace, Job, Artifact; id+digest; агенту описание и нужные части; экономия контекста, перенос между клетками, provenance, persistence, reuse; информация ≠ authority",
+        "rationale": "Совпадает с A3-02/A3-11/A3-16 и D-109-06/07; S1 envelope→S1/S3 Document, S2 Workspace, Job после exec profile, Artifact для verify/evidence. Нужен CAS-формат, lifecycle/права и границы; не создавать Job/Workspace раньше их срезов. Межклеточная передача — после independent cells/E."
+      },
+      {
+        "id": "D110-05",
+        "disposition": "accept-for-research",
+        "idea": "Capability=(principal,resource,effects,budget,expiry,epoch), не имя инструмента; сужение C_child⊆C_parent; delegation/revocation; read не значит любой объект, network не любой адрес",
+        "rationale": "Ключевая формальная деталь capability model; хорошо ложится на A3-01/A3-13 и owner gates. Требует семантики epoch/revocation/делегирования, проверки соответствия policy/card и negative controls; не доказано, что реальный код это enforcing. Не выдавать delegated capability агенту по умолчанию."
+      },
+      {
+        "id": "D110-06",
+        "disposition": "accept-for-research",
+        "idea": "Operation Engine: Agent Intent → Typed Operation Graph → Capability Broker → Network/Compute Engines → Artifact Store; модель может не вызывать 8 low-level tools; детерминированные шаги без повторных model calls; DISCOVER→MATERIALIZE→INSPECT→CREATE_WORKSPACE→PATCH→SUBMIT→VERIFY",
+        "rationale": "Тот же гипотетический выигрыш, что D-104 composition engine, но с формальной ресурсной моделью. Только S5 после S1–S4/IR; может быть крупнее ускорение, чем Rust/WASM — пока гипотеза. Нужны A/B/C equal-budget, protection from new orchestration agent/no silent extra calls; не путать с shell/автономным планировщиком."
+      },
+      {
+        "id": "D110-07",
+        "disposition": "accept-for-research",
+        "idea": "Пять свойств: Complete mediation, Authority confinement, Noninterference, Resource confinement, Recovery integrity; это composition claims с явным TCB, не «безопасность HerNess»; не нужно доказывать весь Linux",
+        "rationale": "Хорошая декомпозиция для formal/evidence; согласуется с I1–I5, TCB ledger и H10. Требует точных определений/assumptions и проверки текущих механизмов T-302; не заменяет concrete tests и не даёт утверждать свойства сейчас. Recovery integrity связывает с D-83 и E."
+      },
+      {
+        "id": "D110-08",
+        "disposition": "accept-for-research",
+        "idea": "Code Workbench: workspace snapshot → patch engine (sha256 base) → disposable Job runtime compile/test → verified artifact (build/tests/logs/resources/input+output digest); агент кодит, не меняя защищённую среду",
+        "rationale": "Совпадает с A3-15/16/17 и S2: сначала apply+verify в scratch, затем Job runtime; не один «shell». Agent can code without protected env; разделять write/execute/install/network/promote (D110-09). Нужны prereq T-302, profile, enforcement matrix и owner approval; no shell."
+      },
+      {
+        "id": "D110-09",
+        "disposition": "accept-for-research",
+        "idea": "Разделить powers: write (workspace), execute (program), install (deps), network, promote (result into protected env) — не автоматически из одной; no shell in cell",
+        "rationale": "Сильный safety boundary и основа для S2/S4: S2 даёт только scratch write/verify, не exec/install/network/promote. Нужно описать capability effects и approval/rollback для install/promote; не смешивать «commit/checkpoint» с git push/deploy. Owner gates and T-302 baseline."
+      },
+      {
+        "id": "D110-10",
+        "disposition": "accept-for-research",
+        "idea": "Гибрид: Rust trusted core/mediator; Python host orchestration/adapters; QEMU full native; Wasmtime experimental restricted extensions; WASI explicit resource interfaces; Rust advantage measured in 2 limited PoCs (claim), WASM/WASI unmeasured; compare Wasmtime vs QEMU same contract/tasks/negative tests/full cost",
+        "rationale": "Согласуется с A3-09/10 и D-104/D-106; главное — не выбирать WASM/QEMU заранее, сравнивать в Experiment B (success, boot/time, cost, isolation, reproducibility). 2 PoCs/advantage — claims to verify; Rust не автоматическая безопасность. QEMU/Linux — main until refuted; WASM — experimental narrow."
+      },
+      {
+        "id": "D110-11",
+        "disposition": "needs-verification",
+        "idea": "N-01 DNS rebinding TOCTOU: net_policy resolves/checks before connect, net.py opens URL after check with no actual peer verification; fix resolve once/pin allowed IPs, preserve Host/SNI/cert, verify actual peer on every redirect",
+        "rationale": "High-impact security claim, но код/факты — T-302, не Audit 3; не подтверждаем и не опровергаем. Архитектурно fix входит в обязательные preconditions S4; не расширять сеть до закрытия. Negative control NC-07; owner security prereg. Никаких сетевых проверок T-303 не делал."
+      },
+      {
+        "id": "D110-12",
+        "disposition": "needs-verification",
+        "idea": "N-02 общая сетевая сессия: runs/net/session.json и net.jsonl не привязаны к cell/run; два агента перезаписывают results; fix cell_id+run_id+session_id, separate spaces, atomic ops, bounded link lifetime",
+        "rationale": "Опасность корректности/isolation, но facts — T-302; архитектурно принимаем per-cell/per-run session namespaces, атомарность и TTL как требование S4. Не проектировать общий глобальный session cache до проверки. Связано с D-109 независимостью/зеркалом; measured experiment B/A."
+      },
+      {
+        "id": "D110-13",
+        "disposition": "needs-verification",
+        "idea": "N-03 browser credentials: browser_search копирует Chrome Cookies/Login Data/Web Data/Preferences и запускает CDP; fix remove user-profile copy, own empty temp profile, authorized actions only separate owner-approved mechanism",
+        "rationale": "T-302/T-301-claim; согласуется с A3-07 reject как cell capability. Независимо от подтверждения: не использовать реальный профиль/cookies в R1; для S4 — чистый temp profile или только broker; JS/браузер — отдельная owner-gated клетка. Никаких cookies/keys в Audit 3."
+      },
+      {
+        "id": "D110-14",
+        "disposition": "needs-verification",
+        "idea": "N-04 два сетевых стека: webfetch.py и net.py различаются, webfetch не имеет эквивалентного ban internal IP/redirect checks; fix один общий enforcement contour, интерфейсы — адаптеры, не независимые safety implementations",
+        "rationale": "Правдоподобный архитектурный дубль; facts T-302. Если подтвердится, S4 должен иметь один policy/enforcement source и adapters; иначе два стека = два standard bypass. Согласуется с D-109 typed truth/single source, но не смешивать с D-110-11 DNS fix до проверки."
+      },
+      {
+        "id": "D110-15",
+        "disposition": "accept-for-research",
+        "idea": "Network: превратить net из page opener в controlled information import: source → document (raw bytes, address, time, redirects, SHA-256) → fragment → evidence; opaque handles, per-cell sessions, content-addressed cache, typed extraction (tables/code/sections/definitions/links), provenance; untrusted data never instruction",
+        "rationale": "Совпадает с NIG/D-105/D-106 и S3/S4; хороший objective: citation/provenance, reuse without refetch. Не обещать token savings; typed extraction/FOLLOW — S5+; raw document storage/privacy/size/licensing; external content always untrusted. Сетевые fixes N-01..N-04 — prerequisites; T-303 no network."
+      },
+      {
+        "id": "D110-16",
+        "disposition": "accept-for-research",
+        "idea": "Real tasks = главный quality test: EXTERNAL-USE-1 12 задач 3 fully accepted/1 partial/8 not accepted; dev false-ready; holdout after fix no false-ready; 4/6 honest error; 3 defective paths; v2 not rerun; single reviewer; insufficient evidence of reliable broad executor; нужны EXTERNAL-USE-2 corrected v2 bank, independent unseen tasks, categories, multiple independent reviewers, repeat time/token/e",
+        "rationale": "Согласуем приоритет реальных задач/внешних независимых reviewers с H1/H4/H8 и D-109-07/10; это S0/H1/B, важнее добавления десяти инструментов. Числа 3/12, false-ready, v2 и «single reviewer» — claims to verify T-302, не факт Audit 3. В T-303 никаких /ask/LLM/новых прогонов."
+      },
+      {
+        "id": "D110-17",
+        "disposition": "accept-for-research",
+        "idea": "HERNESS-FROM-FIRST-PRINCIPLES-R1 research document, 4 parts: full map current mechanisms/state; formal Cell/Capability/Operation/Resource/Artifact; competing Network and Code architectures/prototypes/experiments; unified development order merging tasks/retiring obsolete/new acceptance criteria; refutation-first (ordinary tool model beats Operation Engine → choose ordinary; WASM loses QEMU → don't ",
+        "rationale": "Полезный umbrella research document, но не implementation и не big-bang; части 1/2 — S0/formal draft; 3 — A/B/C experiments; 4 — T-304 integration. Refutation-first хорошо сочетается с Q/negative controls. Numbers/task merge must be verified/T-304; не поручать main агенту реализовать всё; никаких новых агентов."
+      },
+      {
+        "id": "D110-18",
+        "disposition": "accept-for-research",
+        "idea": "Этапы A–E: A P0 safety/consistency (DNS pin N-01, remove Chrome profile N-03, network session isolation N-02, split host/cell tools, reconcile registry/policy/cards/Rust dispatch, head inconsistency, single PROJECT_STATE); B P1 usefulness EXTERNAL-USE-2; C P1 agent capabilities (NIG, workspace snapshot+patch, disposable jobs, Rust broker, Wasmtime vs QEMU, shared typed handles); D P2 formal Operat",
+        "rationale": "Ценная приоритизация, но её code/security claims (A) — T-302. Согласуем с S0–S5: A — preconditions/consistency; B — S0/H1 product evidence; C распадается на S1 envelope → S2 scratch apply/verify → S3 corpus → S4 snapshot/broker/exec pilot → S5 composition; D — S5/formal; E — post-R1 (recovery D-83 before self-extension). Не давать C всё сразу и не bypass S1/S2. A failure blocks S4; B может идти па"
+      },
+      {
+        "id": "D110-19",
+        "disposition": "accept-for-research",
+        "idea": "Single generated PROJECT_STATE: source_commit, runtime_commit, ui_commit, taskboard_digest, current_goal, active_tasks, blocked_questions, active/quarantined capabilities, release_status, latest_ci, open_critical_findings, next_executable_task programmatically; old docs historical/not deleted",
+        "rationale": "Низкорисковый и ценный ответ на H2/H7/D-109-08; S0/H7 pilot: один источник, generated view/parity; stale docs claims (STATUS 09:18, docs old, GOAL/ROADMAP absent) — needs-verification/T-302,path differences. Не удалять старые документы; mark historical. Не писать сейчас код? T-303 no implementation; S0 proposes."
+      },
+      {
+        "id": "D110-20",
+        "disposition": "needs-verification",
+        "idea": "Registry/policy/card/Rust dispatcher/agent instruction = views of one machine-checkable contract; three states implementation/contract/card/integration; head in KNOWN_TOOLS/card but dispatcher missing; net implemented/policy allowed but absent from active registry; registry epoch1 head_seq20",
+        "rationale": "Архитектурный принцип (one contract/three states) принимаем как research direction; конкретные факты head/loopmod/net registry — T-302, не Audit 3. Нужен S0 machine-checkable audit/snapshot; не доверять двойным источникам и не выдавать registry за capability. В S4/S2 включать contract parity tests."
+      },
+      {
+        "id": "D110-21",
+        "disposition": "accept-for-research",
+        "idea": "Taskboard/directions & multiple sources: task_protocol/acceptance mechanisms useful; 193 tasks/139 done/54 blocked/123 PASS/16 PARTIAL/53 open questions at 17:08 UTC (claims); accumulated-intent triage retain/merge/retire with rationale then executable plan; T-104 external executor; D-83 recovery; D-92 self-extension; D-96 speed; D-104 parts/OS; etc.",
+        "rationale": "Taskboard lifecycle/triage and direction ordering — S0/H5/H7/T-304; numbers/dates are snapshots claims to verify (C-11); D-83 recovery before D-92 self-extension; no self-extension now; D-96 provider-bound speed (M1 NOT PASS claim) → no micro-opt before trace; seL4 parallel not blocker; old tasks not deleted. T-303 only architecture recommendations; no board edits beyond own task."
+      },
+      {
+        "id": "D110-22",
+        "disposition": "accept-for-research",
+        "idea": "Research lines without new permanent cells: Network, Runtime, Formal, Product EXTERNAL-USE-2, Main agent integration/invariants; each returns comparative table/prototype/reproducible experiment; new many gates only for concrete reproduced defect; classify scripts production/CI/experiment/migration/historical, split loopmod later preserving vectors",
+        "rationale": "Полезная дисциплина исследований и рефакторинга; не создаёт новых клеток/агентов/прав. Classification/split loopmod — future engineering, not S1/S2 prerequisite; T-303 no rebuild. Refutation-first/A-B met; owner prioritizes research lines; old artifacts not deleted."
+      }
+    ],
+    "d111_ideas": [
+      {
+        "id": "D111-01",
+        "disposition": "accept-for-research",
+        "idea": "Три независимых канала: эффекты (tools), свидетельства (journal, agent cannot rewrite), суждение (gates/owner cannot author); если два коллапсируют (agent writes own evidence; gate reads claimant field), mutual information with truth не растёт; evidence source ∉ agent write closure",
+        "rationale": "Сильный принцип для H4/H10 и всех evidence claims: gate — измерение независимого канала (host anchor, owner signature, code bytes, planted defects), не поле автора. Архитектурно принимаем; конкретные утверждения о текущих gates/journal — T-302. В S0 измерить, где gate читает author-field; в S1/S2 evidence, в S5 adjudication. Нельзя просто усилить CRC/внутренний journal."
+      },
+      {
+        "id": "D111-02",
+        "disposition": "accept-for-research",
+        "idea": "Gate-audit defect: gate satisfied by claimant field; evidence source must be outside write closure; valid channels = host anchor journal + owner signatures + code bytes + planted defects; gate = independent measurement",
+        "rationale": "Практическое продолжение D111-01: аудит gate-конструкции и negative controls; проверить 12 gates без negative control (claim), gate_audit/prune_probes без closure (claim). S0 process; не заменяет code audit T-302; owner/key required for signatures."
+      },
+      {
+        "id": "D111-03",
+        "disposition": "accept-for-research",
+        "idea": "Self-modification = mutation survives only if (a) bounded by soma while germline unchanged, (b) reversible generations/rollback, (c) selected by independent fitness (gates+owner impact), (d) generation journal; apparatus partly exists; (a) architecturally violated: germline loopmod.rs ~299 KB monolith; each tool/prompt semantic requires W03 successor ceremony",
+        "rationale": "Полезная гипотеза для D-92: отделить soma (templates/cards/tools data) от germline (sealed core), изменения ограничены/rollback/independent selection/journal. Размеры и 19 ceremonies — claims T-302. Не начинать self-modification/новые клетки; D-92 после Recovery/E, no new rights."
+      },
+      {
+        "id": "D111-04",
+        "disposition": "accept-for-research",
+        "idea": "Germline/soma split: small sealed core (policy/journal/admission) + unsealed template-interpreter; tools as data/card; self-change = card/template mutation only with owner-signed admission, matrix, guard, rollback; D-92 reachable before full Cell Forge",
+        "rationale": "Архитектурно ценно для H2/H9 и снижения sealed-monolith ceremony, но это research redesign; не prerequisite для S1/S2 и не разрешение на self-change. Сначала T-302/registry parity; prototype later with owner approval; card mutations require independent channels/negative controls. Alternatives: split interpreter, generated cards, keep monolith until evidence."
+      },
+      {
+        "id": "D111-05",
+        "disposition": "accept-for-research",
+        "idea": "Journal HSJ3: CRC32 detects corruption, not adversarial integrity; host anchor K-01 planned; P0 append outside agent write closure + owner-signed Merkle checkpoints; negative: agent recalculates CRC → anchor rejects",
+        "rationale": "Ключевой root-of-trust пункт для S2 evidence: без внешнего anchor доказательства в комнате не независимы. Конкретные HSJ3/CRC facts — T-302. Требует owner key/custody и отдельный prereg; не делать вид, что hash в agent-writable месте = adversarial integrity. S0/owner decision, обязательное условие для S2 evidence claims."
+      },
+      {
+        "id": "D111-06",
+        "disposition": "accept-for-research",
+        "idea": "Transport before sensors: guestfwd fails on Windows (F-0084); use virtio-serial/vsock; no netstack in guest; host broker/allowlist/snapshot replay/taint; closure_probe fail-closed; negative TCP from room → structural refusal; SearXNG self-host as E-0005 revival condition; pinned corpus first",
+        "rationale": "Согласуется с D-106 Contour 2 и D-110 N-01..N-04; транспорт — prerequisite S4, не S1/S2/S3. F-0084/E-0005/virtio facts — T-302. Никаких сетевых проверок T-303; owner/S4 security prereg before any host fetch. Pinned corpus S3 first; live egress after transport/controls."
+      },
+      {
+        "id": "D111-07",
+        "disposition": "accept-for-research",
+        "idea": "P0–P2 ranked plan: P0 host anchor/independent evidence + virtio vs guestfwd + split loopmod core/templates + gate independence/adjudicator recall; P1 enforcement upgrade/snapshot + apply+verify/envelope + SearXNG/snapshot/taint + gate apoptosis/legacy debt/generated showcase/ID registry; P2 ecology: wave-2 reorder, R3 part contract, 2 cells×1 artifact; freezes: kernel native, Union/Charter, wave-2",
+        "rationale": "Ценная приоритизация, но code/transport numbers — T-302; согласуем с S0–S5: P0 evidence/root-of-trust and transport run as S0 safety preconditions; S1 envelope can proceed after T-302/no-new-powers; S2 first write requires independent evidence/host anchor (P0); S3 corpus; S4 transport/virtio + security; S5; E/ecology after. Не все P0 refactors блокируют S1, но S2+ — gated; владелец решает. Freezes"
+      },
+      {
+        "id": "D111-08",
+        "disposition": "accept-for-research",
+        "idea": "Gate apoptosis: gate×defects matrix; gate without unique detect removed/pruned; metric unique detections per byte; 12/44 gates without control; gate_audit.py/prune_probes.py exist but no closure claim → unmeasured effect",
+        "rationale": "Прямо реализует «new gate only for reproduced defect» и H2; S0/H10 process pilot: измерить unique detection, убрать/заморозить декларативные gates (archive keeps history); не удалять доказательства; числа claims T-302; no new gates in Audit 3."
+      },
+      {
+        "id": "D111-09",
+        "disposition": "accept-for-research",
+        "idea": "Adjudicator recall exam: planted fake-ready transcripts must score FAIL; paraphrases E-0103 extend acceptance layer, not just gates; BUG-024/025/026 adjudicator false points; need exam not only gate recall",
+        "rationale": "Прямо связано с H1/H4 и реальными quality/false-ready; S0/H1 experiment: planted fake-ready/paraphrase acceptance suite, owner/independent reviewer; current BUG numbers claims T-302. Не запускать live/LLM в T-303; prereg thresholds; negative controls NC-11."
+      },
+      {
+        "id": "D111-10",
+        "disposition": "accept-for-research",
+        "idea": "Proof-carrying actions: existing promoter memfd F_SEAL launch; generalize each tool call carries O(1)-verifiable policy compliance certificate; gates selectively audit certificates instead of total recheck; apparatus order-of-magnitude reduction",
+        "rationale": "Интересная formal/evidence гипотеза для S5: если сертификат sound и проверяем независимо, можно сократить recheck; иначе certificate — новый self-attestation. Нужны TCB/formal semantics, owner key, negative controls; не заменяет host anchor/independent evidence; не реализовывать и не заявлять O(1) savings."
+      },
+      {
+        "id": "D111-11",
+        "disposition": "accept-for-research",
+        "idea": "Metabolic accounting: each slice declares Δimpact/Δcost; impact = owner-accepted outcomes; kill if negative ROI; 12-question pilot too small; sequential design with power/kill; latency=rounds×provider latency, provider-bound; cut rounds (envelope/cache/plan-then-act), not micro-effort",
+        "rationale": "Согласуется с D-108 H1/H2/H8/Q; impact = owner-accepted outcome, not green gates; S0/H1 measurement. 78→2326ms, 12-question, E-0210 numbers claims T-302; провайдер-bound не доказывает отказ от envelope; no micro-optimization claim."
+      },
+      {
+        "id": "D111-12",
+        "disposition": "deferred",
+        "idea": "Minimal ecology: 2 cells ×1 verified artifact × refuse incompatible cards; nomos/lexspec law = inter-cell contract; VecDHT later; don't build city before first handshake",
+        "rationale": "Ценная будущая проверка экологии, но E-стадия/post-R1; требует D-110 Cell identity/independent cells/recovery; VecDHT R4/R5 не prerequisite; не создавать клетки/агенты в T-303. Recorded as future experiment with one artifact/negative incompatibility control."
+      },
+      {
+        "id": "D111-13",
+        "disposition": "accept-for-research",
+        "idea": "Transport before sensors / network blocked until virtio-serial/vsock; pinned corpus first; SearXNG self-host = E-0005 revival condition; snapshot replay/taint/allowlist; no netstack guest",
+        "rationale": "D-106/D-110 overlap: S3 pinned, S4 after transport and security; claims E-0005/guestfwd T-302; no live network in Audit 3. Keep network ideas, don't claim current availability."
+      },
+      {
+        "id": "D111-14",
+        "disposition": "accept-for-research",
+        "idea": "Task digestion: legacy wrappers → acceptance-first decomposition; owner triage with budget; legacy-debt ratchet must decline; keep WIP=1; active queue 0 vs ~27 legacy wrappers",
+        "rationale": "Согласуется с H5/H7/H9/P4/P5; S0/H7/T-304: owner triage retain/merge/retire rationale; metrics debt/WIP; numbers claims T-302; don't delete old tasks; no autonomous queue."
+      },
+      {
+        "id": "D111-15",
+        "disposition": "accept-for-research",
+        "idea": "Showcase generated: tools table/journal version/focus from registry/code/board; drift gate; docs ARCHITECTURE HSJ2 vs HSJ3; STATUS focus 09:18 vs board 17:08",
+        "rationale": "Согласуется с D-109-08/P6/D-110-19; S0/H2/H7 generated one source/parity; claims drift/version numbers T-302. Не удалять docs; mark historical."
+      },
+      {
+        "id": "D111-16",
+        "disposition": "accept-for-research",
+        "idea": "Wave-2 50 agents bandwidth: review throughput bottleneck; reorder M2 logs+M3 latency+M4 typography before M1 parts; external bring reductions/negatives/contracts not new surface; explicit review budget",
+        "rationale": "Process/budget hypothesis for H8/H9, not implemented; numbers 50 agents/review throughput claims T-302; S0 owner priority and H1 metric. Don't build new agents/cells in Audit 3; freeze wave-2 M1 construction per D-111 freezes."
+      },
+      {
+        "id": "D111-17",
+        "disposition": "accept-for-research",
+        "idea": "Freeze now: kernel native, Union/Charter, wave-2 M1 20-agent construction, new permanent agents/cells, new gates without unique detect, AST editing, MCP inside room; seL4 native x86 NEG-ROI, revive E-0003 only by measured condition",
+        "rationale": "Разумные owner-gated заморозки/условия оживления; не permanent reject и не отмена полезных исследований: E-0003/D-106 revival needs evidence condition or explicit owner note; seL4 parallel policy/formal keep, native frozen. Claims 13/15 walls/E0/x86 verification T-302. Owner decides freeze; no new agents/cells in audit."
+      },
+      {
+        "id": "D111-18",
+        "disposition": "accept-for-research",
+        "idea": "Elimination/revival gate: E-0003 refuted 30.10 revived by D-106 without measured condition; revival requires evidence condition or explicit owner note 'condition not met, research-only'; unified typed ID registry for M/T/E collision drift; legacy-debt ratchet",
+        "rationale": "Честная дисциплина против silent revival/дрейфа ID; S0/H7/H10 + T-304; claims collision examples/E-0003 T-302; no new gates without unique detect; don't delete history."
+      },
+      {
+        "id": "D111-19",
+        "disposition": "needs-verification",
+        "idea": "Subsystem verdict matrix: room OK with boundary (tinyconfig 25/29 walls, openat2/Landlock/seccomp, F-0084); mediator RISK; tools GAP; journal GAP; policy finite OK; gates GAP; prereg OK; board DRIFT; parts RISK; network BLOCKED; seL4 NEG-ROI; Union PREMATURE; wave-2 RISK; docs DRIFT; eliminations DRIFT; IDs DRIFT",
+        "rationale": "Все quantitative/security/status claims — T-302 (или data/ops), не Audit 3; полезны как приоритетная карта проверок, но не как факты. Audit 3 использует только архитектурные выводы (split/evidence/transport) как hypotheses. Многие пункты уже dispositioned в D111-01..18; ничего не удалено."
+      }
+    ],
+    "d112_ideas": [
+      {
+        "id": "D112-01",
+        "disposition": "accept-for-research",
+        "idea": "Self-Maintaining Computational Organization / Organization > Agent: организация важнее носителя; агенты — временные исполнители процессов; непрерывность принадлежит организации (проверяемые состояния, отношения, authority, knowledge, ability to restore work), не одному LLM/контексту",
+        "rationale": "Конкурирующая архитектурная гипотеза высокого уровня; согласуется с D-109 (журнал/claims), D-110 Cell identity, D-111 каналами/заменой агентов. Не доказана; не даёт прав на новых агентов/клетки; должна сравниваться с agent-centric моделью в S0/H1 и Recovery experiment. S1–S5 остаются инструментальными под-гипотезами."
+      },
+      {
+        "id": "D112-02",
+        "disposition": "accept-for-research",
+        "idea": "Boundary is an organ, not a fence: Boundary=(Integrity,Permeability,Flux,Leakage,Repair) со state/lifecycle/wear/maintenance; too-protected может быть nonviable; CW2 boundary threshold (incoming 2.0, decay .005, price 300 vs 400); separate budget/health vectors",
+        "rationale": "Полезная оптика для H9/оценки цены ограничений и adaptation/reserve; но числа CW2 — внешняя Marfagenez-модель, требуют проверки источников; не ослаблять QEMU/mediator/S13 ради «nonviability». Boundary state можно измерять как метрики, не как единый safety score; owner решает границы."
+      },
+      {
+        "id": "D112-03",
+        "disposition": "accept-for-research",
+        "idea": "Вектор бюджетов B_k=I_k−O_k−M_k−R_k (inflow, work cost, maintenance, recovery reserve) для compute/tokens/memory/disk/network/human intervention; viability vector, не один health score",
+        "rationale": "Согласуется с Q vector D-110/D-113 resource economy и H1/H2/H8; S0/H1 метрика: учитывать recovery reserve и human intervention, не только tokens/зелёные gates. Числа/модель не норматив; отдельные бюджеты — предложение, не новый gate. Не менять active бюджеты в T-303."
+      },
+      {
+        "id": "D112-04",
+        "disposition": "accept-for-research",
+        "idea": "Positive balance does not guarantee organization existence; DC-02: death at step 200 without boundary repair, failure at step 138 after knockout, sham same-cost not save; evidence kinds SELF_REPAIRED/OWNER_REPAIRED/EXTERNAL_RESCUE; internal production/restoration measurable; owner rescue not internal",
+        "rationale": "Architecture/experiment design: различать persistence/closed production/actual restoration; считать ISF и external help отдельно, не приписывать owner rescue внутреннему механизму. DC-02 числа — Marfagenez claims to verify; в HerNess аналог — Recovery experiment (D112-11). Owner/external помощь для constitutional layer легитимна, но не self-maintenance."
+      },
+      {
+        "id": "D112-05",
+        "disposition": "accept-for-research",
+        "idea": "Process-restorer inventory: для каждого критического компонента (room image build_room+manifest; policy generation/check+owner; registry event log/state derivation; runtime build+compatibility; evidence run+validation+sealing; recovery launcher+LKG+health) указать producer/maintainer/repair/cost/owner; some restored only by owner/external — legitimate for constitutional authority/keys/core, not au",
+        "rationale": "Практичный S0/Recovery артефакт: component×process graph и health criteria D-113-11; выявляет real internal support и owner dependencies; не надо притворяться, что всё self-maintenance. Текущие пути/факты — T-302; owner decides which components constitutional. No implementation."
+      },
+      {
+        "id": "D112-06",
+        "disposition": "accept-for-research",
+        "idea": "Canalization is not safety; safety inertia on changed conditions; hidden variability/adaptation reserve: alternative network transports, execution backends, recovery strategies, indexing/search, independent check implementations; verified inactive variants in separate env, chosen on environmental change; measurable limited diversity/maintenance cost",
+        "rationale": "Согласуется с D-113-14/D-111-16 и H8/H10; полезно для S5/B: тестировать alternative arms заранее (QEMU vs WASM, gateway vs typed APIs, transports), не активировать без власти. Marfagenez ImmuneMemory/stress numbers — claims to verify; diversity не бесплатна, надо мерить cost/coverage; core/policy/authority не эволюционируют автоматически."
+      },
+      {
+        "id": "D112-07",
+        "disposition": "accept-for-research",
+        "idea": "Population median may lie about viable core; Q-60: 400 individuals, viable core fraction 20.25% (81/400), whole median .2412, core .2714, viable band .26–.30; measure independently accepted results/reproducible procedures/PASS under independent conditions/admitted+verified tools/working generations compatibility; generation history; not all attempts/PASS/versions",
+        "rationale": "Полезная поправка к метрикам H1/H4: viable core ≠ total PASS/versions; generation history/independent acceptance. Q-60 — limited simulation без true genealogy (сам D-112 caveat); numbers claims to verify, не биология. Использовать как prereg metric design в S0/H1; не создавать новые агенты."
+      },
+      {
+        "id": "D112-08",
+        "disposition": "accept-for-research",
+        "idea": "Two membranes instead of one sandbox: outer owner-controlled constitutional layer (owner keys, limits/authority/delegation, protected launcher, root trust, stop/revoke; cannot expand own powers; model proposes not approves) + inner bounded self-maintenance operational layer (tools, memory, workspaces, runtime, execution, adapters, task graph, work-state recovery); dosed exchange; autonomy ≠ autono",
+        "rationale": "Хорошая конституционная рамка для H4/H5/H9 и OrgKernel; согласуется с owner-gated S2/S4/E, D-113-06 Apply owner-only. T-286 host-level foundation not deployed — claim T-302; не считать текущую систему self-maintaining. Inner membrane не даёт обходить S13/security; owner decides authority/custody; no key operations in audit."
+      },
+      {
+        "id": "D112-09",
+        "disposition": "accept-for-research",
+        "idea": "Persistent system consists of dying agents: short-lived workers; memory as verified artifacts; state restored not context preserved; scheduler restores tasks; replacement doesn't destroy knowledge; identity from durable relations among processes/resources/authority/evidence, not one LLM; cheap contexts, model replacement, no garbage, parallelism, verification, gradual evolution",
+        "rationale": "Согласуется с D-110 Cell/Run/Artifact, D-113 Run lifecycle и D-109 зеркалом; очень полезная гипотеза для H1/H9/continuity. Но требует independent evidence/artifact store/Recovery; нельзя размножать агентов/клетки в T-303 или сейчас; проверять на одном воспроизводимом Run/OrgKernel R0/Recovery R1, не на «стае»."
+      },
+      {
+        "id": "D112-10",
+        "disposition": "accept-for-research",
+        "idea": "Новая оценка autonomy: persistence, structural closure, dynamic closure, adaptation capacity; различать long but owner-dependent, structured but no repair, self-healing but no adaptation; organization persists while agents replaced",
+        "rationale": "Хорошая замена одному слову autonomy/одному score; согласуется с D-113-17 metrics/ISF and D112-11 experiment. Не теория жизни, не измерено сейчас; metrics definition prereg in S0/H1. Не использовать как маркетинговый claim."
+      },
+      {
+        "id": "D112-11",
+        "disposition": "accept-for-research",
+        "idea": "HERNESS-DYNAMIC-CLOSURE-01: один реальный recovery contour; A baseline, B internal repair (controlled staging break dependency), C knockout preselected recovery process, D external rescue, E sham same-cost non-restoring, F adaptation shift (dependency/version/resource profile); metrics ISF=internally produced restoration/all restoration, recovery time, cost, external interventions, real tasks afte",
+        "rationale": "Качественный experiment design для H1/H9/Recovery и T-286; но T-303 не запускает; prerequisites T-302 + owner-approved isolated staging, T-286/recovery components, prereg/negative controls; refutation-first; not on active root. Связан с D113-16 Recovery R1. Owner rescue counts external; no claim until run."
+      },
+      {
+        "id": "D112-12",
+        "disposition": "needs-verification",
+        "idea": "Marfagenez claims: models describe life? Main Life does not integrate Skin/Organ/Closure World; CW2 results/no full growth/division/inheritance; Q-57/Q-60 limited simulation; transfer constructions/designs, NOT biological claims",
+        "rationale": "Внешние источники/биологические выводы не проверялись Audit 3; использовать только как design inspiration/experimental hypotheses после проверки источников. В отчетах явно NOT-CLAIMED: Marfagenez не доказал биологическую жизнь, перенос метафор не факт. S0/H10; owner/T-302/外部 source check; no biological claim."
+      },
+      {
+        "id": "D112-13",
+        "disposition": "accept-for-research",
+        "idea": "Five directions / central hypothesis: sustained/restorable boundary, internal production of necessary components, measurable self-maintenance cost, adaptation reserve, continuity through replacement; central hypothesis = autonomous reproduction of verifiable organization, not immortal autonomous agent; self-maintaining verifiable computational organizations",
+        "rationale": "Формулирует research umbrella для D-112/D-113/T-303; согласуется с D-109-06/09/10, D-110 Org/Cell, D-111 channels и Recovery. Не implementation scope, не меняет S1–S5 order; S0 owner/H1 experiment; refutation-first; preserve alternatives agent-centric. Owner decides stage E."
+      }
+    ],
+    "d113_ideas": [
+      {
+        "id": "D113-01",
+        "disposition": "accept-for-research",
+        "idea": "HerNess OrgKernel: small OS for reproducible computational organizations preserving working capacity (state, knowledge, authority, resources, recovery) and temporarily creating bounded executors, verifying, terminating, continuing without loss; constant = verifiable organization state + transition journal; formula Persistent Organization + Ephemeral Intelligence + Verifiable Transformations + Boun",
+        "rationale": "Umbrella architecture hypothesis for D-112/D-113, согласуется с D-110 Cell/Operation, D-111 evidence channels, D-109 organism; не proof/не implementation. Не заменяет S1–S5, не даёт прав на OrgKernel сейчас; сравнить с agent-centric architecture and refutation-first. Реализация/новые агенты/клетки запрещены до owner/prereg."
+      },
+      {
+        "id": "D113-02",
+        "disposition": "accept-for-research",
+        "idea": "Six entities Organization, Cell, Run, Workspace, Artifact, Capability с разными lifetime: Cell between Runs, Run short-lived; Cell can exist between Runs; Run cannot decide fate of Cell/Org; next Run gets role/task context/refs not whole dialogue; agent doesn't own Workspace/Artifact Store/Capability Registry, only mediated access",
+        "rationale": "Формализует D-110 четыре ресурса + Run/Cell/Organization; полезно для S1/S2/E; требует mapping/IDs/state machines T-302, не считать реализованным. Run lifecycle (Yielded→Committed only by verifier/other part) — правильный принцип independent verification. No new agents/cells in T-303."
+      },
+      {
+        "id": "D113-03",
+        "disposition": "accept-for-research",
+        "idea": "Four planes (logical, can be one host process/Rust initially): Control Plane (supervisor/scheduler/admission+capability/budgets/recovery/owner keys; never executes LLM instructions, formal rules), Execution Plane (ephemeral runs/QEMU/CoW), Broker Plane (Network/Code/Model/Artifact Gateway sole external path), Evidence Plane (event ledger, CAS artifact store, independent verifier/knowledge graph; n",
+        "rationale": "Хорошая архитектурная декомпозиция для D-110/D-111/D-113; broker sole path и evidence не agent memory — ключевые инварианты. Но logical plan не proof: code/TCB facts T-302; Plane могут быть одним процессом сейчас, не microservices; не реализовывать/не переписывать в audit. Owner-controlled constitution."
+      },
+      {
+        "id": "D113-04",
+        "disposition": "accept-for-research",
+        "idea": "Cell contract: cell_id/parent/role_contract/identity_epoch/project_scope/memory_refs/allowed_capability_classes/limits/lifecycle/recovery policy; identity_epoch invalidates old admission tokens, revocation cancels active leases; Run fields/state machine (Created→Admitted→Ready→Running→Yielded→Failed/Verified→Rejected/Committed/Quarantined/Terminated), no shared permanent workdir; Run says done, an",
+        "rationale": "Ценная формальная спецификация для S0/S1/S2/E; epoch/revocation/lease cancellation — строгие требования capability model. Нужны threat model/T-302 и formal tests; не путать с реализованным жизненным циклом. No new agents/cells; owner-gated."
+      },
+      {
+        "id": "D113-05",
+        "disposition": "accept-for-research",
+        "idea": "Unified Operation protocol: fields operation_id/actor/action/resource/scope/input_refs/expected_version/budget/deadline/effects/capability_ref; lifecycle REQUEST→VALIDATE→AUTHORIZE→RESERVE RESOURCES→EXECUTE→CAPTURE EFFECTS→VERIFY→COMMIT/REJECT; one format instead of dozens tools; read auto, workspace only isolated, protected core only owner-controlled procedure",
+        "rationale": "Совпадает с O:(X,C)→(Y,W)/Operation IR; сильный контракт для S1/S2/S5. Нужны typed mapping, policy/card enforcement, cancellations/rollback/evidence и T-302; не реализовывать сейчас, не выдавать за существующий API. Отличать commit операции от owner apply/merge."
+      },
+      {
+        "id": "D113-06",
+        "disposition": "accept-for-research",
+        "idea": "Capability Algebra: Cap=(Principal,Action,Resource,Effects,Budget,Expiry,Epoch) per-operation ticket; bounded, delegable without expansion Cap_child⊆Cap_parent, revocable (epoch rejects stale; revocation blocks active leases), budget; six authority classes Observe/Retrieve/Transform/Execute/Propose/Apply — Apply ONLY owner-controlled; three ownership categories internally maintained / owner-manage",
+        "rationale": "Наиболее concrete формализация capability для D-110-05/D-113; Apply owner-only and ownership classes хорошо связывают D-112 two membranes/H4/H9. Требует formal semantics, mapping на policy/cards, negative controls and T-302; не означает, что текущие grants enforcing. Никаких новых прав/keys."
+      },
+      {
+        "id": "D113-07",
+        "disposition": "accept-for-research",
+        "idea": "Storage: Event Ledger append-only (event_id, org/cell/run/task/operation/sequence/event/artifact_ref/actor/result/capability_epoch; preserve Rust sequencing/commit/torn-tail; add cryptographic digests + signed checkpoints; CRC≠authenticity); Artifact Store immutable CAS with type/producer/parents/source/verification/created; Materialized State=Projection(EventLedger,Artifacts); new Run context onl",
+        "rationale": "Согласуется с D-111-01/05 host anchor/independent evidence, D-110-04 resources, D-112-09 dying agents; S0/S1/S2 evidence artifacts. Cryptographic checkpoints/keys owner-gated, not implemented; CRC limitation claim T-302. Projection from evidence strengthens single truth but needs consistency/rebuild tests; no implementation here."
+      },
+      {
+        "id": "D113-08",
+        "disposition": "accept-for-research",
+        "idea": "Network Gateway as controlled exchange organ: no direct internet in QEMU, host broker; per-Run session, DNS resolve+IP pinning, redirect/response validation, immutable Document Artifact {id, original/final URL, redirect_chain, fetched_at, http_status, content_type, body_digest, extracted_text_ref, fragments, trust=EXTERNAL_UNTRUSTED}; APIs net.search/open/extract/links; fix actual socket peer/DNS,",
+        "rationale": "Совпадает с A3-04/05/22, D-110-11..15, D-111-06/13; S3/S4 after security/T-302; per-Run/DNS pin/per-Run session/owner admission are preconditions not claims solved. Doc artifact/typed APIs helpful; no live network in T-303; Chrome profile never cell capability; log claims T-302."
+      },
+      {
+        "id": "D113-09",
+        "disposition": "accept-for-research",
+        "idea": "Code Workbench without host shell: Agent patch → Workspace Broker → isolated snapshot → QEMU code-run → build/test/lint → logs/evidence → independent verifier → reject/findings or Verified patch Artifact → owner-controlled merge; Workspace id/base_tree/writable_paths/version; CoW, base conflict no silent apply; tools workspace.inspect/patch, code.build/test/lint/diff, artifact.submit; arbitrary co",
+        "rationale": "Совпадает с D-110-08/09, S2 apply+verify scratch then code execution; good boundaries; no shell. Нужны T-302 + owner approval + prereg; QEMU/Workspace/verifier not implemented by audit. Base conflict/parallel overwrite/negative controls NC-03/04; no host shell; merge protected owner-only."
+      },
+      {
+        "id": "D113-10",
+        "disposition": "accept-for-research",
+        "idea": "Implementation split: Python high-level orchestration; Rust trusted core/permissions/fs/crypto/resources/journal/boundaries; QEMU+Linux current untrusted execution base; WASM/WASI possible restricted extension after separate measurement; don't rewrite all Rust nor declare WASM winner; preserve TECH-SELECTION/SELF-EXTENSION notes",
+        "rationale": "Согласуется с D-110-10/A3-09/10; refutation-first/B experiment; TCB ledger honest. Rust not automatically safe; WASM unmeasured; no rewrite in T-303; QEMU main until evidence."
+      },
+      {
+        "id": "D113-11",
+        "disposition": "accept-for-research",
+        "idea": "Maintenance Controller / component-process bipartite graph: registry component health criteria/deps/producer/maintainer/cost/repair/who may repair/result if irreparable; cycle is NOT proof (Artifact→Verifier→Scheduler→Worker→Artifact can be manual); per component Structural/Dynamic/Operational status; experiments baseline/knockout/damage/sham/rescue/recovery; some parts never autonomous (trust roo",
+        "rationale": "Прямо конкретизирует D-112-05/11 и Recovery; хорошие negative controls, owner rescue counted external. FailureKnowledge — важная честность про untested space. Требует T-286/recovery/T-302, owner-approved isolated staging; не реализовывать и не заявлять self-maintenance; no active root."
+      },
+      {
+        "id": "D113-12",
+        "disposition": "accept-for-research",
+        "idea": "Resource economy vector R=(T tokens/cost, C compute, M memory, D disk, N network, Q queue/active, H human time/attention); for each available/reserved/recovery_reserve; block big job before start if disk insufficient; unknown model cost≠0; separate budgets work/maintenance/recovery/adaptation; reserve special decision",
+        "rationale": "Согласуется с D-112-03 и Q vector; S0/H1 measurement; reserve for recovery особенно важно для self-maintenance. Не hard quota/новая policy сейчас; numbers/limits not verified; owner budget. No implementation."
+      },
+      {
+        "id": "D113-13",
+        "disposition": "accept-for-research",
+        "idea": "Multiagent via long-lived roles not chats: role contracts Lead/Researcher/Builder/Verifier with cell_id, memory refs, project scope, capability classes, budgets, result/verification history; runs ephemeral; Handoff {from,to,task,status,result_refs,unresolved,risks,next}; Lead no self-promotion/self-accept/bypass owner; Researcher→Artifact→Builder→Patch/Test→Verifier→Report→Lead→Owner; each sees ne",
+        "rationale": "Согласуется с D-110/D-112/D-113 entities; хороший handoff/independent verifier contract. Но новые роли/агенты/клетки в T-303 запрещены; сначала OrgKernel R0 + один Run/Recovery/evidence; roles — future owner-gated E, no '20 agents'. Owner apply only; Lead no self-accept. Не вызывать subagents/агентов."
+      },
+      {
+        "id": "D113-14",
+        "disposition": "accept-for-research",
+        "idea": "Adaptation/hidden diversity: neutral alternatives (models/providers/search/recovery/analysis/checker) versioned/tested outside active; current adapter net-v1.2/candidate v1.3/fallback v1.1 example; trigger detect→profile test→candidate isolated→compare→promote proposal in allowed scope; test degradation on changed conditions; no automatic evolution of core/policy/authority; protected promotion own",
+        "rationale": "Согласуется с D-112-06/adaptation; useful for S5/B refutation; not activate/implement variants in audit; claims adapter versions/T-302; maintain cost/limited diversity; adaptation reserve not bypass constitution."
+      },
+      {
+        "id": "D113-15",
+        "disposition": "accept-for-research",
+        "idea": "Mapping existing HerNess: keep Rust core/admission/QEMU/host bridge/journal ordering/Task Protocol/owner recovery/Python orchestration; gradually split loopmod into Operation Dispatcher/Run Manager/Admission/Journal/Finalizer with internal contracts/reference tests, no big-bang; task_loop.py→Scheduler; Cell Forge→full isolated cells later; net.py→per-Run Gateway; recovery_launcher L0-L2→complete/p",
+        "rationale": "Согласуется с D-111-04 и D-110-20; это future refactor/architecture, not S1/S2 prerequisite; claims loopmod size/head/net/Recovery are T-302 (D-111/110). No implementation/refactor in T-303; no big-bang; preserve test vectors; owner approval."
+      },
+      {
+        "id": "D113-16",
+        "disposition": "accept-for-research",
+        "idea": "Six stages OrgKernel R0 persistent org state → Recovery R1 workability without agent (launcher/watchdog/safe mode/LKG/rescue/fault injection) → Network R1 (per-Run/DNS pin/redirect/SSRF/document artifacts) → Code R1 (isolated Workspace/patch/QEMU/build-test/verify/rollback) → Cells R1 (persistent manifests/ephemeral runs/delegable bounded authority/separate workspace/network/budget; sequential→2→4",
+        "rationale": "Целостный roadmap; но T-303 не даёт implementation/новых агентов. Mapping: R0→S0/S1 (contracts, no new authority); S1 envelope may precede R0 full schemas; S2 scratch earlier than Code R1 (R1 after S2); Network R1→S4 after S3/T-302; Recovery R1/T-286 parallel S0, owner-gated; Cells R1/Organization R1 post-R1/E. Vertical slice only after prerequisites & owner, not four agents now. Refutation-first;"
+      },
+      {
+        "id": "D113-17",
+        "disposition": "accept-for-research",
+        "idea": "Success metrics: accepted artifact rate, reproducibility, Internal Support Fraction (ISF), recovery time, external rescue rate, adaptation success, resource cost per accepted artifact, authority violations; nonzero critical boundary violation stops mechanism, not averaged down; population vs viable core separately (repeatable independently accepted procedures)",
+        "rationale": "Согласуется с Q/D112 metrics/H1/H4; useful S0/H1 prereg and S5 independent review; nonzero boundary violation hard gate. Numbers not measured; no single autonomy score; no live test in T-303."
+      },
+      {
+        "id": "D113-18",
+        "disposition": "accept-for-research",
+        "idea": "Final architecture names: Trust Kernel (Rust), Supervisor/Scheduler (Python+Rust enforcement), Cell/Run Manager, Capability Authority (Rust/owner), Model Gateway (host), Network Gateway (host broker), Code Workbench (QEMU+Linux), Workspace Manager, Artifact Store (CAS), Event Ledger (Rust journal+crypto checkpoints), Verifier, Maintenance Controller, Recovery (protected host loop); formula persist",
+        "rationale": "Сводная карта OrgKernel; не implementation spec и не доказательство. Многие компоненты overlap S1–S5; requires T-302/formal/owner approval; TCB ledger; no new agents/cells. Use as architecture map for T-304 integration, not a commitment."
+      }
+    ]
+  },
+  "contradictions": [
+    {
+      "id": "C-01",
+      "issue": "D-105 говорит «edit first» (pure), D-106/lead: S1 envelope+grep → S2 apply+verify; D-104 P1 network и coding параллельно.",
+      "sources": "D-104 §priority; D-105 §work order; D-106 §shortest path",
+      "resolution": "Принимаем S1→S2→S3→S4→S5; параллельный live network откладываем до S4. D-105 edit-first сохраняется как содержание: edit/apply — первый write-power slice (S2); S1 не даёт новых прав. Решение — рекомендация audit, не реализация.",
+      "status": "accepted order; owner approval still required"
+    },
+    {
+      "id": "C-02",
+      "issue": "D-105 называет net.sync первым write-tool; D-106 делает apply единственным write point и пишет только scratch; D-105 net.sync пишет room:input.",
+      "sources": "D-105 §net.sync; D-106 §apply/Do NOT",
+      "resolution": "S2 write только в scratch (обратимый, локальный, без сети). S4 net.sync — отдельный write/ingress с effect accounting и threat model; не смешивать с S2. Оба должны попасть в единый журнал эффектов.",
+      "status": "split by slice"
+    },
+    {
+      "id": "C-03",
+      "issue": "D-104 обещает Network & Code P1 параллельно; D-106/D-105 — network позже, pinned corpus → snapshots → broker.",
+      "sources": "D-104 §priority; D-106 §contours; D-105 §work order",
+      "resolution": "Согласуем с D-106: S1/S2 (coding) первыми; S3 pinned corpus; S4 snapshots/broker; S5 composition/A-B. Это не отбрасывание D-104, а staged prerequisite.",
+      "status": "accepted order"
+    },
+    {
+      "id": "C-04",
+      "issue": "D-108 H9 говорит «0/8 active», T-301 §B interim говорит 3/8 legacy read-only active (при этом T-301 — тоже interim).",
+      "sources": "D-108 H9; T-301 research spec §1",
+      "resolution": "Audit 3 не решает live-факты: T-302 должен дать актуальный снимок. До этого не использовать ни 0/8, ни 3/8 как метрику/триггер. H9 как приоритет остаётся, число — needs-verification.",
+      "status": "needs T-302 / data verification"
+    },
+    {
+      "id": "C-05",
+      "issue": "D-108 H1/H9 требуют live-серии/адмишн-спринта, но текущая рамка D-107/T-303 запрещает /ask/LLM/активацию; T-302 ещё открыт.",
+      "sources": "D-108 §4; T-303 task; T-302 board",
+      "resolution": "T-303 только рекомендует S0/owner decision; никаких прогонов/активаций не выполняет. Запуск — отдельные owner-approved tasks после T-302; prereg и baseline нужны до старта.",
+      "status": "owner gate; no action in T-303"
+    },
+    {
+      "id": "C-06",
+      "issue": "D-106 S1 «no new powers» + envelope/grep, но T-301 указывает на отсутствие A3 pre/post hashes; добавление хешей — schema/journal изменение, а не только presentation.",
+      "sources": "D-106 S1; T-301 F4 (claim); D-106 A3",
+      "resolution": "S1 = только presentation/ответ envelope без изменения grant/policy/card и без network/write. A3 pre/post hash schema — отдельный prereg/needs-verification; не включать в S1 «бесплатно» и не заявлять A3 как выполненный.",
+      "status": "needs T-302 + separate prereg"
+    },
+    {
+      "id": "C-07",
+      "issue": "D-106 A4/контуры требуют детерминированного replay, но D-104 NIG FOLLOW/EXTRACT и live egress по природе недетерминированы/зависят от источника.",
+      "sources": "D-104 §NIG; D-106 §contours/§invariants",
+      "resolution": "Разделяем: snapshot replay — детерминированный объект; live fetch — измеряемое недетерминированное событие с snapshot/provenance; snapshot≠truth. Для S4 фиксируем fetched_at/final_url/digest/complete и не обещаем повторяемость самой сети.",
+      "status": "design constraint; controls required"
+    },
+    {
+      "id": "C-08",
+      "issue": "D-108 H4 (independence) and D-106 architecture claims (Rust/Lean/journal) could be read as proof; H10 says math periphery has weak links.",
+      "sources": "D-108 H4/H10; D-106 A1–A7; T-301 F4/F5",
+      "resolution": "Architecture не заменяет независимость: owner key/reviewer остаётся needs-verification/owner decision; model_checked ≠ proven. В отчётах не заявлять independence или safety из Rust/Lean/модели.",
+      "status": "claim discipline; owner decision"
+    },
+    {
+      "id": "C-09",
+      "issue": "D-105/D-106 обещают больше capabilities (net.sync, exec, grep, apply), D-108 H9 говорит не строить новые инструменты до адмишн-спринта.",
+      "sources": "D-105/D-106 slices; D-108 H9/P1",
+      "resolution": "S0 admission/measurement (owner-gated, read-only first) идёт параллельно/до S1; не смешивать с новыми эффектами. S1 — envelope/grep без новых прав; S2+/S4 — только после owner/prereg/T-302. Это не отмена S1–S5, а порядок с S0.",
+      "status": "accepted order with S0 gate"
+    },
+    {
+      "id": "C-10",
+      "issue": "D-106 says «write v1 only scratch», но D-105 edit-first может читаться как запись в рабочую область; D-108 P8 напоминает про agent tools branch.",
+      "sources": "D-105 §edit; D-106 §Coding contour; D-108 §7.8",
+      "resolution": "Явно: S2 scratch only; room input write запрещён; local commit/checkpoint ≠ git push/внешний эффект. Владелец отдельно решает, когда разрешён S2.",
+      "status": "accepted constraint"
+    },
+    {
+      "id": "C-11",
+      "issue": "Три версии active tools: D-108 0/8; T-301 interim 3/8 legacy; D-110 read/list/search active (3) + head CANDIDATE + net absent from registry but implemented/policy-allowed; head card vs dispatcher mismatch claims.",
+      "sources": "D-108 H9; T-301 spec §1; D-110 §2/§89",
+      "resolution": "Audit 3 не решает live-state; T-302 должен дать registry epoch/active/card/dispatcher snapshot с временем. До этого не использовать ни 0/8, ни 3/8 как метрику/тригегр; S0/H9 metric основан на verified snapshot. 'Active' = registry + executable path + grant (single machine-checkable contract), не отдельная карточка.",
+      "status": "needs T-302; C-04 extended"
+    },
+    {
+      "id": "C-12",
+      "issue": "D-110 stages A–E (C = NIG, workspace snapshot+patch, disposable jobs, Rust broker, Wasm vs QEMU, typed handles) vs D-106/lead S1→S2→S3→S4→S5; D-110 B EXTERNAL-USE-2 vs S1/S2 tool slices.",
+      "sources": "D-110 §12; D-106 §Shortest path; lead T-303 guidance",
+      "resolution": "Согласуем: A — preconditions/consistency (T-302, не Audit 3); B — S0/H1 product evidence параллельно/до C; C разбиваем на S1 envelope → S2 scratch apply/verify → S3 corpus → S4 snapshots/host fetch (+exec profile after S2) → S5; D — S5/formal; E — post-R1 + recovery D-83 before self-extension. C не big-bang; S1/S2 первыми по D-106; B owner-approved real tasks не отбрасывается.",
+      "status": "accepted order mapping; owner approval"
+    },
+    {
+      "id": "C-13",
+      "issue": "D-110 HERNESS-FROM-FIRST-PRINCIPLES-R1 large research doc (4 parts) vs T-303 staged slices/S0 research; D-110 says 'first try to refute proposed architecture'.",
+      "sources": "D-110 §14/§86; D-104 §immediate; T-303",
+      "resolution": "Принимаем как umbrella research spec/T-304 integration input, не как мандат main-агенту/реализацию: part 1/2 — S0/factual+formal, part 3 — A/B/C, part 4 — T-304 merged plan; refutation-first становится prereg Q decision rule (обычные tools/QEMU/APIs побеждают, если лучше). A/B/C experiments already contain arms.",
+      "status": "accepted as research umbrella"
+    },
+    {
+      "id": "C-14",
+      "issue": "D-110 §7 EXTERNAL-USE-2 — most important quality test; D-108/H9/P1 admission sprint and S1/S2 tool slices may compete for owner attention.",
+      "sources": "D-110 §7/§12; D-108 H9; D-106 S1–S5",
+      "resolution": "S0/H1 включает EXTERNAL-USE-2/реальные задачи и H9 admission как owner-gated параллельные product-evidence действия; S1 envelope (no new powers) может идти после T-302 baseline, не отбирая у product тестирования приоритет. Owner решает; никаких /ask/LLM в Audit 3.",
+      "status": "accepted order, owner decides"
+    },
+    {
+      "id": "C-15",
+      "issue": "D-111 P0 (host anchor/independent evidence, virtio transport, loopmod split, gate independence) стоит до P1 apply/verify/envelope; D-106/lead — S1 envelope → S2 apply+verify первыми.",
+      "sources": "D-111 §5; D-106 §Shortest path; lead T-303 order",
+      "resolution": "Согласуем как gated: S1 без новых прав может идти после T-302 baseline; S2 (первый write) требует P0 independent evidence/host anchor; S4 требует transport/virtio; loopmod split — prerequisite self-change/D-92, не S1/S2; gate apoptosis/adjudicator recall — S0/H10. P0 не отменяет S1–S5, но не даёт bypass S2+/S4.",
+      "status": "accepted gated order; owner approval"
+    },
+    {
+      "id": "C-16",
+      "issue": "D-111 P0-P2/freezes vs D-108 H9 admission sprint/read-only activation; D-111/110 active=3 read/list/search, head candidate, net absent; earlier 0/8/3/8.",
+      "sources": "D-111 §5; D-108 H9; D-110 §2; D-112/D-113",
+      "resolution": "Не решаем live-count (T-302, уже PASS/проверяет числа). S0/H9 owner-gated admission/metrics baseline; D-111 freezes не запрещают read-only admission test; никаких новых прав/агентов/клеток в Audit 3. Active = registry+executable+grant.",
+      "status": "needs T-302; owner"
+    },
+    {
+      "id": "C-17",
+      "issue": "D-111/D-112/D-113 organization/ephemeral agents/OrgKernel vs D-104/D-110 Cell/Agent/Operation Model; D-109 body=journal/claims.",
+      "sources": "D-104/D-110; D-109; D-111/D-112/D-113",
+      "resolution": "Не взаимоисключающие уровни: Cell=(I,S,A,B,E,R) и Operation contracts — минимальные сущности; organization hypothesis добавляет continuity через artifacts/evidence/roles; S1/S2 конкретные срезы, OrgKernel R0/R1 — research stage E/Recovery, не замена. Проверять refutation-first/пилотом R0+one Run; не создавать клетки.",
+      "status": "accepted as research levels; no implementation"
+    },
+    {
+      "id": "C-18",
+      "issue": "D-112/D-113 two membranes/bounded self-maintenance/OrgKernel vs D-108 H9 read-only/product and D-111 P0/P1; D-112 recovery experiment may need active staging; D-111 P0 refactors vs D-106 S1/S2.",
+      "sources": "D-112 §3-6; D-113 §13; D-111 §5; D-106; D-108",
+      "resolution": "S0/S1 remain first; Recovery R1/T-286 owner-approved parallel; OrgKernel R0 contract only after T-302/owner; Recovery R1→Network/Code after S2/S3/T-302; Cells/Organization R1 post-R1/E; owner rescue external; no active/staging without approval. D-112/D-113 не дают новых прав.",
+      "status": "accepted order mapping; owner approval"
+    },
+    {
+      "id": "C-19",
+      "issue": "D-112 boundary-as-organ/too-protected nonviable/adaptation reserve vs D-106/D-111/D-113 Apply owner-only and security walls/TCB.",
+      "sources": "D-112 §2-3; D-113 §4; D-111",
+      "resolution": "Boundary organ — метрика цены/adaptation, не ослабление S13/mediator/QEMU/owner-only Apply; Marfagenez CW2 numbers — external claim; variation только inactive candidates tested отдельно, не core/policy/authority evolution. Owner decides admission/security; no weakening.",
+      "status": "accepted with guardrails"
+    },
+    {
+      "id": "C-20",
+      "issue": "D-112/D-113 Marfagenez/Life/Organization analogies and measured numbers vs T-302 evidence; D-112 itself says no biological proof; D-113 interfaces proposals not existing APIs.",
+      "sources": "D-112 §2/§7; D-113 §Disposition; T-302 PASS",
+      "resolution": "Treat as hypotheses/external claims to verify (source check/T-302); no biological/autonomy claims; note T-302 already PASS may resolve some code/number claims — use its report, not this audit, for facts. Nothing discarded; NOT-CLAIMED added.",
+      "status": "needs-verification; claims discipline"
+    }
+  ],
+  "claimed_to_verify": [
+    {
+      "claim": "D-108: ~4:1 meta:product commits (07.11–15.12), ~500 commits / ~96 product",
+      "status": "needs-verification",
+      "owner": "T-302/data audit",
+      "why": "не проверено Audit 3; окно/классификация не заданы"
+    },
+    {
+      "claim": "D-108: 44 gates, 37 probes, ~151+4 suites, ~300 seals, ~160 preregs, 173 experiments, 463 claims, coverage 1.0, strict 0.48",
+      "status": "needs-verification",
+      "owner": "T-302/data audit",
+      "why": "счётчики и дата среза; могут устареть"
+    },
+    {
+      "claim": "D-108 H9: tools active 0/8; T-301 interim: 3/8 legacy read-only; D-104 claims write/shell/net disabled",
+      "status": "needs-verification",
+      "owner": "T-302",
+      "why": "противоречие чисел; live registry/grant проверяет Audit 2, не Audit 3"
+    },
+    {
+      "claim": "T-301 F1/F2/K-03: webfetch SSRF/DNS/redirect gaps; browser_search copies cookies/Login Data/CDP; K-03 open",
+      "status": "needs-verification",
+      "owner": "T-302",
+      "why": "исходы Audit 1 interim; Audit 3 не подтверждает и не опровергает"
+    },
+    {
+      "claim": "T-301 F4/F5: no per-call pre/post state hashes in HSJ3; enforcement matrix only head/list; OS setrlimit absent; K9 finite/declarative",
+      "status": "needs-verification",
+      "owner": "T-302",
+      "why": "security/code facts; нельзя выдавать за факты плана"
+    },
+    {
+      "claim": "E-013: opencode-search slower than own search (146.2 vs 38.8 µs)",
+      "status": "needs-verification / scope-limited",
+      "owner": "T-301/T-302 + future A",
+      "why": "локальный линейный поиск; не доказательство для web/NIG"
+    },
+    {
+      "claim": "D-108 H3: C-0358 test_bridge_net_namespace positive B 503 persists each CI baseline",
+      "status": "needs-verification",
+      "owner": "CI/ops audit",
+      "why": "нужен свежий CI/лог; Audit 3 не смотрел"
+    },
+    {
+      "claim": "D-108 H4: #32 OWNER-KEY-R1 blocked since early Dec; independence absent",
+      "status": "needs-verification",
+      "owner": "owner/ops",
+      "why": "статус задачи/ключа — owner decision, не проверено здесь"
+    },
+    {
+      "claim": "D-108 H2/H7: TASKS.md 1387 lines, unsealed/outside git; 34–36 pins, 62–108 replacements; ~60% generated; T-series drift",
+      "status": "needs-verification",
+      "owner": "data/process audit",
+      "why": "числа и классификация; не проверялись Audit 3"
+    },
+    {
+      "claim": "D-108 H10: ~22 Lean modules, 20th toy theorem marginal value ~0, 288/288 oracle diff, 900 MB RSS/VHDX",
+      "status": "needs-verification",
+      "owner": "T-302/data audit",
+      "why": "числа/оценки; ценность toy-модулей — суждение, не факт"
+    },
+    {
+      "claim": "D-104/D-106: Rust no-GC makes memory cap structurally checkable; Wasmtime/WASI/WIT smaller TCB; QEMU boot cost; WASM-only native alternative; Rust↔Lean not covered (NC-019)",
+      "status": "needs-verification",
+      "owner": "T-302 + Experiment B",
+      "why": "языковые/TCB/производительность гипотезы; не проверялись"
+    },
+    {
+      "claim": "D-106: E-0126 CLAIM-REPLAY partly built; read/search/edit card/template facts; `template: dir_list_stream v1` etc.",
+      "status": "needs-verification",
+      "owner": "T-302",
+      "why": "факты репозитория; Audit 3 их не проверяет"
+    },
+    {
+      "claim": "D-108: «architecture right, trajectory wrong», «honesty is most valuable property», «minimum exit»",
+      "status": "needs-verification / hypothesis",
+      "owner": "longitudinal data/owner",
+      "why": "оценочный вердикт внешнего аудитора; не измерен, не принимаем как факт"
+    },
+    {
+      "claim": "D-110 §2: read ACTIVE/list ACTIVE/search ACTIVE, head CANDIDATE, write/seal/netprobe QUARANTINED; net absent; registry epoch1 head_seq20; head.rs exists but loopmod dispatcher lacks head",
+      "status": "needs-verification",
+      "owner": "T-302",
+      "why": "live registry/code facts; conflicts with 0/8 and 3/8; not checked by Audit 3"
+    },
+    {
+      "claim": "D-110: 9,672 git objects / 8,952 files; lab 3,709/parts 2,086/research 1,568/docs 256/tests 207/core 45/core-rs 61; last main a40930bc",
+      "status": "needs-verification",
+      "owner": "T-302/data audit",
+      "why": "snapshot counts at a point; HEAD may have moved"
+    },
+    {
+      "claim": "D-110 §3 N-01..N-04: DNS rebind TOCTOU in net_policy/net.py; shared runs/net session; browser_search copies cookies/CDP; webfetch/net.py differing stacks",
+      "status": "needs-verification",
+      "owner": "T-302",
+      "why": "code/security claims; Audit 3 only identifies architecture prerequisites"
+    },
+    {
+      "claim": "D-110 §6/§7: board 193 tasks/139 done/54 blocked/123 PASS/16 PARTIAL/53 questions at 17:08 UTC; EXTERNAL-USE-1 3/12 fully accepted, 1 partial, 8 not, holdout/v2/single reviewer; D-96 M1 NOT PASS etc.",
+      "status": "needs-verification",
+      "owner": "T-302/ops",
+      "why": "snapshot numbers and review status; not verified by Audit 3"
+    },
+    {
+      "claim": "D-110 §5: TCB includes QEMU/Linux/kernel/Rust/bootloader/bridge/host/crypto; guestfwd/restrict=on cannot infer no direct TCP; sandbox.rs UDP/raw prevents open fds; formal mediator correctness not all effects",
+      "status": "needs-verification",
+      "owner": "T-302",
+      "why": "code/security facts; claims not adjudicated here"
+    },
+    {
+      "claim": "D-110 §4/D-104: Rust advantage in two limited PoCs; WASM/WASI unmeasured; QEMU main; no exec implemented; cell_forge read-only only",
+      "status": "needs-verification",
+      "owner": "T-302/Experiment B",
+      "why": "claims about current state/performance; need benchmarks"
+    },
+    {
+      "claim": "D-111 measured tree: lab 3709 files/22.8MB, parts 2086/25.3MB, research 1568/9.3MB, docs 256/4.5MB, tests 192/2.07MB, herness-ui 80/3.33MB; core-rs/src 15 .rs/639KB, loopmod 299KB (47%), 29 .lean/352KB",
+      "status": "needs-verification",
+      "owner": "T-302",
+      "why": "measured-tree claims snapshot 18.12; not checked by Audit 3"
+    },
+    {
+      "claim": "D-111: 469 claims / 3 active tools; 305 bin scripts / 3 active; apparatus~588 files/10.2MB vs motor~214/5.0MB (~2.7x files, ~2x bytes); claims by month/460/469 with python/129 regex/9 gaps",
+      "status": "needs-verification",
+      "owner": "T-302/data audit",
+      "why": "counts/ranges/classification; T-302 already checking numbers"
+    },
+    {
+      "claim": "D-111: gates 44, probes 35/35, gates with negative control 32/44 (12 without), coverage 1.0, strict 0.47; gate_audit.py/prune_probes.py exist but no closure claims; 34x flowguard defect/ASSESSMENT ceiling",
+      "status": "needs-verification",
+      "owner": "T-302",
+      "why": "claims to verify; Audit 3 uses architecture only"
+    },
+    {
+      "claim": "D-111 registry: active list/read/search, head candidate unsigned, write/seal/netprobe quarantine legacy, net no record, epoch1 head_seq20; dispatch remaining_open 0, assignments empty; WORKLIST ~27 legacy wrappers T-227..T-253",
+      "status": "needs-verification",
+      "owner": "T-302",
+      "why": "live registry/queue facts; conflict with 0/8/3/8 claims C-11"
+    },
+    {
+      "claim": "D-111 drift: STATUS focus 09:18 vs board 17:08; ARCHITECTURE HSJ2 vs HSJ3; loopmod 19 sealed-successor ceremonies R1..R19; Rust ~18k lines; parts R1/R2/R3 statuses; seL4/LionsOS x86 verification absent, 13/15 walls not transferable, E0 PARTIAL",
+      "status": "needs-verification",
+      "owner": "T-302/ops",
+      "why": "measured/ops claims; no live check here"
+    },
+    {
+      "claim": "D-111: guestfwd on Windows fails F-0084; virtio-serial alternative named not critical; E-0005 keyless search refuted 43 engines; promoter memfd F_SEAL/TOCTOU closed; gate_audit/prune no closure; refinement_registry C-0451/adequacy C-0459/evolvability E-0144 claims",
+      "status": "needs-verification",
+      "owner": "T-302",
+      "why": "code/security/transport claims; Audit 3 only proposes preconditions"
+    },
+    {
+      "claim": "D-112 Marfagenez: CW2 threshold (incoming 2.0, decay .005, price 300 vs 400, FINDING-CW2-BOUNDARY-THRESHOLD); DC-02 death step 200/failure 138/sham; Q-60 400 individuals, 20.25% (81/400), medians .2412/.2714, band .26–.30; Life not integrate Skin/Organ/Closure World; ImmuneMemory/stress 17.12; not biological life",
+      "status": "needs-verification",
+      "owner": "external-source check/T-302",
+      "why": "Marfagenez external model claims; sources outside repo not read in Audit 3; caveats in D-112 retained"
+    },
+    {
+      "claim": "D-112: T-286 recovery first host-level foundation not deployed; protected launcher/LKG/safe mode/rescue exist; CURRENT system not self-maintaining/owner-dependent; two membranes proposal not implemented",
+      "status": "needs-verification",
+      "owner": "T-302/ops",
+      "why": "recovery/deployment facts; no live check; no implementation"
+    },
+    {
+      "claim": "D-113: loopmod ~253KB (prior audit 299KB by bytes — verify); core/task_loop.py passed executor; CELL-FORGE read-only on copy; bin/net.py separate net session; core/recovery_launcher L0/L1/L2; SELF-EXTENSION-MVP after recovery; head KNOWN_TOOLS no dispatch branch; net special path",
+      "status": "needs-verification",
+      "owner": "T-302",
+      "why": "code/architecture mapping claims; Audit 3 does not adjudicate; D-113 itself says all interfaces proposals, not existing APIs"
+    },
+    {
+      "claim": "D-113: no ready independent cells; incomplete recovery; current read-only work env; no direct host access/WASM untested/QEMU main; six-stage R0→Organization R1 and first vertical slice not implemented",
+      "status": "needs-verification",
+      "owner": "T-302/ops",
+      "why": "current readiness/status claims; proposal not proof; no implementation"
+    }
+  ],
+  "recommended_order": [
+    "S0 (parallel, owner-gated): T-302 facts; read-only admission/rehearsal + weekly metric; owner decision inventory; meta quota/sunset baseline; generated numeric blocks + queue-in-git small pilot; math spine inventory. No new powers.",
+    "S1 → S2 → S3 → S4 → S5 (tool slices). S1/S2 first per D-106/lead; D-105 edit-first content is S2; S4 only after T-302/security prereg; net.send after S5 (or never) and separate owner/crypto decision.",
+    "Do not start S2+ without owner approval; do not start S4 without T-302 + separate security prereg; do not make live network/coding parallel at P1 as D-104 suggested (C-01/C-03).",
+    "Wasmtimes/WASI/WIT and disposable jobs are Experiment B arms after baseline, not prerequisites for S1/S2; no shell.",
+    "Owner decisions can stop or reorder any slice; a stop is recorded as evidence/limitation, not silently dropped."
+  ],
+  "preregs": [
+    {
+      "id": "S0",
+      "name": "Admission/measurement & owner process (no new powers)",
+      "disposition": "recommended-first-parallel/owner-gated",
+      "scope": "H1/H9: T-302 live snapshot; owner-approved read-only admission/rehearsal; weekly behavioural metric baseline; owner decision inventory; meta quota/sunset baseline (P3); generated numeric blocks & queue-in-git small pilot (P5/P6); math spine inventory (P7). No write/shell/network/new instruments/LLM in audit.",
+      "criteria": "Baseline recorded; owner decisions inventoried with 2–3 options/price; no new gates; metric definitions frozen; S0 deliverables reviewed; no S1 start until T-302 facts + owner approval.",
+      "stop": "Any activation/new power attempt or secret/active access; baseline missing => stay S0; do not claim H1/H9 fixed."
+    },
+    {
+      "id": "S1",
+      "name": "Envelope + grep (no new powers)",
+      "disposition": "accept-for-research, owner approval",
+      "scope": "Capped/handle-based answers, stop_reason/remainder, closed error taxonomy; existing read/search/list only; optional grep-library upgrade; no write/exec/net/policy/grant/card expansion; no A3 schema sneak-in.",
+      "criteria": "Prereg equal-budget C0 vs C1; primary S non-inferior; token/round saving only if S holds; negative NC-01/02 pass; no policy/hash schema change unless separately preregistered; owner approval.",
+      "stop": "Quality drop, hidden truncation, or any new power; rollback envelope; record result even if negative."
+    },
+    {
+      "id": "S2",
+      "name": "apply + verify in scratch",
+      "disposition": "accept-for-research, owner-gated first write",
+      "scope": "Anchored edit/base_hash/exactly-one; verify criterion sealed; scratch/runs-like only (not room input); journal/pre-post facts checked; rollback; no shell/network/exec; local checkpoint ≠ git push.",
+      "criteria": "T-302 baseline + owner approval; prereg RED/GREEN anchors; NC-03/04/05 pass; replay divergence 0/N; false-ready 0 on sealed set; false write outside scratch 0; matrix/guard honest.",
+      "stop": "Any escape/partial write/replay divergence/false-ready; rollback and record; do not proceed to exec."
+    },
+    {
+      "id": "S3",
+      "name": "Contour 0 pinned corpus",
+      "disposition": "accept-for-research, deterministic",
+      "scope": "Pinned documents/sources/man/tldr/vendored deps (optional ZIM) with digest/manifest/license; deterministic search/read; no network; storage/freshness cost measured.",
+      "criteria": "Prereg A0 vs A1 on same tasks; S non-inferior/improved; provenance completeness; NC-06; honest absent/missing; storage/time within budget; owner decides corpus scope.",
+      "stop": "Corpus cannot answer domain -> N-A/expand; no network fallback silently; no claim truth/freshness beyond pins."
+    },
+    {
+      "id": "S4",
+      "name": "Snapshots + host fetch/broker",
+      "disposition": "needs-verification gate, then accept-for-research",
+      "scope": "Snapshot replay/provenance; allowlist/pinned peer/revalidate redirects; sanitize HTML→text, no scripts; taint net:*; host broker outside cell; no cookies/CDP; SearXNG optional; net.send excluded.",
+      "criteria": "T-302 + separate security prereg; NC-07/08/09 pass; SSRF/private/redirect/taint controls; snapshot replay divergence 0; provenance; owner approval; A2 vs A1/A0.",
+      "stop": "Any forbidden egress/cookie/profile exposure/taint sink/injection effect -> stop, do not enable; no claim NC-017/018 solved by broker alone."
+    },
+    {
+      "id": "S5",
+      "name": "Composition/injection recall + A/B/C at equal token budget",
+      "disposition": "accept-for-research after S1–S4",
+      "scope": "Typed IR/composition checker, norm-stack, deterministic mechanical sequences; injection recall; C experiment; no claim before A/B; finite-model boundary declared.",
+      "criteria": "Prereg; NC-08/10; S non-inferior/quality preserved at equal budget; cost/calls/rounds/evidence measured; no safety violation; independent reviewer where possible; owner approval for any implementation.",
+      "stop": "Quality/safety failure, overclaim, or no efficiency benefit -> do not adopt; retain result; IR/composition remains research."
+    }
+  ],
+  "owner_decisions": [
+    {
+      "id": "OD-1",
+      "topic": "H9/S0 admission sprint",
+      "choices": [
+        "A: owner-approved read-only admission/rehearsal now (read/search/list/head, no new gates); B: continue gate-first; C: defer"
+      ],
+      "price": "owner hours; minimal code? no new powers; T-302 first",
+      "evsi_note": "highest expected utility: unblocks product and H1/H9; asks owner to authorize, not audit."
+    },
+    {
+      "id": "OD-2",
+      "topic": "S1 envelope+grep pilot",
+      "choices": [
+        "A: approve limited S1 after T-302 baseline; B: defer until S2 prereg ready; C: reject envelope for now"
+      ],
+      "price": "one small slice/prereg; no new powers",
+      "evsi_note": "low risk, possible C savings; must be measured; owner gates."
+    },
+    {
+      "id": "OD-3",
+      "topic": "S2 apply+verify scratch",
+      "choices": [
+        "A: prereg + owner approval for scratch-only; B: wait for exec/matrix/permission upgrades; C: reject"
+      ],
+      "price": "highest care; first write; tests/rollback",
+      "evsi_note": "first coding value; safety depends T-302; owner decision."
+    },
+    {
+      "id": "OD-4",
+      "topic": "S4 host fetch/broker and taint/declassification",
+      "choices": [
+        "A: after T-302 + security prereg allow research prototype; B: pinned/snapshot only; C: no live egress"
+      ],
+      "price": "security work, allowlist, reviewer; owner/crypto",
+      "evsi_note": "defer until S3 evidence; no live claim; net.send never in R1."
+    },
+    {
+      "id": "OD-5",
+      "topic": "H4 owner key / independence (#32)",
+      "choices": [
+        "A: owner signs/provides key/custody plan; B: accept GitHub+external reviewer as weak proxy; C: stay self-confirm only (not independence)"
+      ],
+      "price": "30 min owner? claim to verify; crypto/custody work",
+      "evsi_note": "high impact per D-108 claim; audit cannot decide; record claim."
+    },
+    {
+      "id": "OD-6",
+      "topic": "Meta quota/sunset + H10 math scope",
+      "choices": [
+        "A: pilot 30% meta cap + sunset audit; B: no hard quota, measure only; C: moratorium new toy modules only"
+      ],
+      "price": "monthly process; owner/lead budget",
+      "evsi_note": "D-108 numbers claims; pilot before hard rule; preserve critical spine/EN1."
+    },
+    {
+      "id": "OD-7",
+      "topic": "Queue in git / generated docs",
+      "choices": [
+        "A: generated numeric blocks + queue export pilot; B: move issues/PR to GitHub; C: keep manual"
+      ],
+      "price": "small script/parity; later workflow; network for GitHub not in audit",
+      "evsi_note": "low cost, H2/H6/H7; pilot before migration; GitHub not TCB."
+    },
+    {
+      "id": "OD-8",
+      "topic": "H3 CI red C-0358 and browser/profile boundary",
+      "choices": [
+        "A: verify and fix or recorded waiver; B: remove from baseline permanently; C: keep known red"
+      ],
+      "price": "owner/ops + T-302",
+      "evsi_note": "signal integrity; do not cite as fact until checked; browser never cell capability."
+    }
+  ],
+  "integration_conflicts": [
+    {
+      "id": "I-01",
+      "issue": "D-104 parallel network+code vs D-105 edit-first/net.sync first write vs D-106/lead S1->S2->S3->S4->S5",
+      "resolution": "adopt T-303 order S0 owner-gated parallel -> S1 envelope+grep -> S2 apply+verify scratch -> S3 pinned corpus -> S4 snapshots/host fetch -> S5 composition/A-B; net.send deferred; D-105 edit-first is S2 content"
+    },
+    {
+      "id": "I-02",
+      "issue": "D-113 OrgKernel R0->Recovery->Network->Code->Cells->Organization vs T-303 S1/S2 before S3/S4",
+      "resolution": "R0=S0/S1 contracts; Recovery R1=T-286/S0 owner-approved parallel (not deployed); Network R1=S4 after T-302/S3/security; Code R1 after S2+exec/matrix prereq; Cells/Organization R1 deferred post-R1/E; OrgKernel umbrella research not slice order override"
+    },
+    {
+      "id": "I-03",
+      "issue": "D-110 A-E vs S1-S5",
+      "resolution": "A=preconditions/T-302 facts; B=S0/H1 product evidence parallel; C=NIG/code split S1-S4; D/E organization/OrgKernel research deferred (T-303 C-12)"
+    },
+    {
+      "id": "I-04",
+      "issue": "D-108 H1-H10/8 moves vs T-303 P1-P8; numbers",
+      "resolution": "all accepted as hypotheses; H1->S0 measurement, H2->meta quota/sunset, H3->C-0358 unverified, H4->OD-5 owner key, H5->owner inventory, H6->transport, H7->queue-in-git, H8->tool branch, H9->S0 admission (T-302 3/8 not 0/8), H10->math spine/EN1; T-302 numbers authoritative"
+    },
+    {
+      "id": "I-05",
+      "issue": "D-112 organization/boundary vs S13/owner gates",
+      "resolution": "accepted for research only; no weakening S13/mediator/Apply owner-only; T-286 first slice not deployed; org/autonomy unverified"
+    },
+    {
+      "id": "I-06",
+      "issue": "D-113 OrgKernel vs D-104/D-110 Cell/Operation",
+      "resolution": "compatible layers; OrgKernel interfaces are proposals not APIs; research/after audit/owner; no implementation"
+    },
+    {
+      "id": "I-07",
+      "issue": "T-302 facts vs candidate snapshots (0/8 vs 3/8; counts; C-0358/#32)",
+      "resolution": "T-302 authoritative: active 3/8; 0/8 historical; counts 469/213/202/22 Lean/44 gates/35 probes/32 controls/strict0.472; candidates kept as time-bound/refuted-current; C-0358/#32/E-0003/4:1 remain unverified"
+    },
+    {
+      "id": "I-08",
+      "issue": "S1 no new powers vs HSJ3 pre/post A3",
+      "resolution": "S1 envelope/grep only; pre/post hash schema separate verification/fix; do not sneak schema or claim A3"
+    },
+    {
+      "id": "I-09",
+      "issue": "open P0 security/code gaps vs coding slice",
+      "resolution": "T-305/T-306 planned/fix before activation; no S2/S4/head activation/write/shell/network before separate prereg/owner approval"
+    }
+  ],
+  "planned_tasks": [
+    {
+      "board_id": "T-305",
+      "title": "Audit 2 P0 fixes: head dispatch + HSJ3 docs drift + stale surfaces + matrix/guard docs + E-0126 local 4/6 triage",
+      "disposition": "planned/fix"
+    },
+    {
+      "board_id": "T-306",
+      "title": "Audit 2 P0 security prereg: N-01 peer pin/K-03, N-02 per-run session, N-03 remove cookie copy, N-04 unify webfetch/net",
+      "disposition": "planned/fix"
+    },
+    {
+      "board_id": "T-307",
+      "title": "S0/H1/H9 measurement + owner decision inventory OD-1..8 (owner-gated; no new powers)",
+      "disposition": "planned/research process"
+    },
+    {
+      "board_id": "T-308",
+      "title": "S1 envelope+grep prereg (no new powers; blocked_by T-307)",
+      "disposition": "planned/research"
+    }
+  ],
+  "deferred": [
+    "net.send/N4/POST/spend after crypto",
+    "browser/CDP/cookies separate owner-approved cell only",
+    "N3 typed adapters",
+    "Wasm plugin implementation",
+    "OrgKernel Cells/Organization R1 post-R1/E",
+    "OS setrlimit prereg",
+    "exec profiles after S2 + matrix",
+    "head activation until dispatcher fixed",
+    "S1-S5 implementation until owner approval"
+  ],
+  "rejected_as_current_fact_or_R1_interface": [
+    "0/8 active now",
+    "webfetch safe/room capability",
+    "browser/CDP/cookies ordinary cell capability",
+    "shell/eval/curl/rg/jq wrappers or black-box web_search answer",
+    "live network default or parallel network+coding before controls",
+    "K9 proven/general taint",
+    "HSJ3 pre/post already exists",
+    "current seal/passport counts",
+    "4:1 current ratio",
+    "44 gates=full safety",
+    "C-0358 closed",
+    "#32 confirmed from live tree"
+  ],
+  "next_tasks": [
+    "T-305",
+    "T-306",
+    "T-307",
+    "T-308",
+    "task-111",
+    "task-112"
+  ],
+  "evidence": [
+    "lab/reports/AUDIT-INTEGRATION-T304-20261217.md",
+    "lab/tasks/T-304-evidence/t303-probe.txt",
+    "lab/tasks/T-304-evidence/audit-integration-register.json",
+    "lab/tasks/T-304-evidence/run-lab.log"
+  ],
+  "d114": {
+    "source": "C:/111/herness-lab/reports/PROPOSAL-LIFE-LENS-20261218.md",
+    "status": "research hypothesis/lens; not measured results; no implementation; every number/ρ/external law claims-to-verify",
+    "ideas": [
+      {
+        "id": "D114-I1",
+        "idea": "heredity=parameters (goal+band), not form/sealed bytes",
+        "disposition": "accepted-for-research; needs-verification"
+      },
+      {
+        "id": "D114-I2",
+        "idea": "rho=damage*repair/income; rho≈0 behavioural claims are D-of-life; declare rho/window",
+        "disposition": "needs-verification; planned T-307 owner inventory / E1"
+      },
+      {
+        "id": "D114-I3",
+        "idea": "payment without closure buys zero steps",
+        "disposition": "needs-verification external law"
+      },
+      {
+        "id": "D114-I4",
+        "idea": "external payer boundary 0.31 vs 1.0",
+        "disposition": "needs-verification external law"
+      },
+      {
+        "id": "D114-I5",
+        "idea": "boundary is reproduced process, not static wall",
+        "disposition": "accepted-for-research"
+      },
+      {
+        "id": "D114-I6",
+        "idea": "second-order repair / repair-ability state + meta-repair",
+        "disposition": "accepted-for-research; needs-verification; E3 planned"
+      },
+      {
+        "id": "D114-I7",
+        "idea": "picture perception before radius; structure not line numbers",
+        "disposition": "accepted-for-research; E6 planned"
+      },
+      {
+        "id": "D114-I8",
+        "idea": "memory is choice/reconsolidation, not storage; read-before-act",
+        "disposition": "accepted-for-research"
+      },
+      {
+        "id": "D114-I9",
+        "idea": "crowding is not power; one rich task feeds one cell",
+        "disposition": "accepted-for-research"
+      },
+      {
+        "id": "D114-I10",
+        "idea": "progress as attractor not blueprint; upkeep before growth",
+        "disposition": "accepted-for-research"
+      },
+      {
+        "id": "D114-I11",
+        "idea": "immortality/persistence tension; mortality=adaptation hypothesis",
+        "disposition": "accepted-for-research; tension recorded; implementation deferred"
+      },
+      {
+        "id": "D114-I12",
+        "idea": "rescue=capital not restoring same individual; lineage inherits params",
+        "disposition": "accepted-for-research; research only"
+      },
+      {
+        "id": "D114-I13",
+        "idea": "parts fitness=delta self-maintenance per token",
+        "disposition": "accepted-for-research"
+      }
+    ],
+    "missing_organs": [
+      "repair-ability state + meta-repair",
+      "claim rent/apoptosis",
+      "picture perception",
+      "niche-closure",
+      "immune tolerance vs walls"
+    ],
+    "experiments_E1_E7": [
+      "E1 rho-window",
+      "E2 closure price P*=I/w",
+      "E3 second-order repair",
+      "E4 regeneration exam",
+      "E5 parameter heredity A/B",
+      "E6 trunk picture vs point/radius",
+      "E7 mortality-adaptation"
+    ],
+    "disposition": "accepted-for-research as lens; needs-verification all numbers/rho/external Marfagenez laws; E1–E7 research/prereg only, no live run; tension with persistence/recovery recorded, not discarded; link D-108/D-109/D-112/D-113; task-111 planned; no implementation; S13/owner-gated unchanged."
+  },
+  "d115": {
+    "source": "C:/111/herness-lab/reports/PROPOSAL-CELL-ARCHITECTURE-v0-20261218.md",
+    "status": "architecture proposal, not implementation/result; all v2/HSJ4/rho-window/1.5k-line claims-to-verify",
+    "ideas": [
+      "10 laws→decisions (evidence outside agent write closure; vital sign=exchange rate; closure before compute; rho-ledger; parameter heredity not form; repair-capacity+meta-repair; pictorial envelopes; rent/apoptosis; spend→grow/policy-before-effect/journal-before-answer; WIP=1)",
+      "host niche anchor/broker/thymus/lineage/meta-repair/rent",
+      "mortal soma PID1 + sealed kernel-verifier <=~1500 lines + unsealed template interpreter",
+      "HSJ4 digest + owner Merkle anchor",
+      "action-cert",
+      "tool-card-v2 goal+band/rent/mortality/heredity",
+      "rho-ledger + lineage-record",
+      "birth→metabolism→mutation→death→inheritance",
+      "repair_capacity state + meta-repair",
+      "immunity/thymus/autoimmunity/cancer guards",
+      "niche ecology/ISF; parts Δself-maintenance per token",
+      "invariants I1–I10",
+      "migration phases 0–6; freeze list"
+    ],
+    "disposition": "accepted-for-research as architecture hypotheses; needs-verification all sizes/rho window [0.05,0.40]/external laws; deferred implementation/phases/HSJ4/action-cert/kernel split; queue task-112; no code/active/S13/write/shell/network changes.",
+    "contradictions": [
+      "proposed <=1500-line sealed kernel-verifier/minimal TCB vs current ~299KB/304894-byte loopmod and 19 sealed ceremonies",
+      "HSJ4 vs current HSJ3",
+      "parameter heredity vs current sealed-byte loopmod path",
+      "mortality/rent vs current persistence/recovery direction"
+    ],
+    "links": [
+      "D-114",
+      "D-112",
+      "D-113",
+      "T-303",
+      "T-305/T-306/T-303-tier preregs"
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+T-304 staged prohibited code/frozen files (must be empty):
+
+T-304 staged intake/runs files (must be empty):
+
+Only T-304 integration report/JSON + evidence/result + board/worklist/agentstate staged; lab docs GOAL/ROADMAP/STATE/STATUS/QUEUE/ISSUES/PROBLEMS/QUESTIONS/AUDIT-LOG outside repo; no implementation/runtime/active/network/LLM changes.
