@@ -1,0 +1,215 @@
+{
+  "schema": "herness.t324-auto-ui-proposals.prereg.v1",
+  "task": "T-324",
+  "at": "2026-12-17T23:39:27Z",
+  "authority": "D-127 owner request; D-123/D-125/D-126; D-122/D-124 focus owner tasks↔result↔goal; QF hold T-317 NO-GO/BLOCKED 0/4 and T-318 blocked unchanged",
+  "status": "design/prereg only; no implementation/deploy/new powers; no automatic proposals in running harness",
+  "must_be_true_for_optimal": [
+    "owner preference genuinely needed; variants change how owner works with task/result; not derivable from requirements/data; if one option clearly best -> just do it",
+    "trigger fires: T1 new class or T2 repeated friction >=2 or T3 costly ambiguity high or T6 explicit; and T4 preference + T5 cheap",
+    "cheap variants: 2–4 distinct static previews within <=5 agent minutes/<=8k tokens (draft), no new tools/build/network/keys/runtime",
+    "expected benefit > interruption cost; if not, do not ask",
+    "no already chosen/suppressed preference; budget not exhausted; max 1 active/task; <=1 new/day; <=3/7 days; class <=once/14 days (draft)",
+    "UI-only: never disguise authority/boundary/security/policy/egress/data/network/acceptance-rule changes as UI preference",
+    "owner can ignore/defer; no push; queue only; never auto-choose recommendation; blocking only if choice is on critical path"
+  ],
+  "gate": "show = preference_needed AND cheap_variants AND ui_scope_only AND NOT already_answered_or_suppressed AND budget_ok AND (new_class OR repeated_friction>=2 OR costly_ambiguity_high OR owner_request) AND expected_benefit > interruption_cost",
+  "triggers": [
+    {
+      "code": "T1",
+      "name": "new task class",
+      "signal": "first task of a new class/new UI pattern; no stored preference",
+      "threshold": "first occurrence; preference_needed=true",
+      "example": "first 100-task list: how to show it",
+      "anti_example": "routine one-document report with accepted template"
+    },
+    {
+      "code": "T2",
+      "name": "repeated UI friction",
+      "signal": "same correction/complaint/rework in >=2 tasks or >=2 review loops",
+      "threshold": ">=2 cases in 7 days (or 2 tasks in a row), confirmed by owner feedback",
+      "example": "owner asked twice for denser/shorter/no huge cards",
+      "anti_example": "one random wording remark"
+    },
+    {
+      "code": "T3",
+      "name": "costly ambiguity",
+      "signal": ">=2 reasonable defaults with materially different consequences; wrong default causes rework/block",
+      "threshold": "expected rework >15 owner minutes OR full repeat of a step; not resolvable by evidence",
+      "example": "dense list vs focus inbox for 100 tasks",
+      "anti_example": "cosmetic 'make it bolder' — just do it"
+    },
+    {
+      "code": "T4",
+      "name": "owner preference needed",
+      "signal": "subjective alternatives: density, placement, one-click vs batch, order; requirements allow several",
+      "threshold": ">=2 materially distinct variants; no stored preference",
+      "example": "where to show decisions: task or separate queue",
+      "anti_example": "fact/deadline/source — ask data, not UI variant"
+    },
+    {
+      "code": "T5",
+      "name": "cheap to variant",
+      "signal": "2–4 variants from existing patterns as mini previews; no new capability",
+      "threshold": "<=4 variants; <=5 agent minutes/<=8k tokens draft budget; no build/network/keys",
+      "example": "three mini previews for task list",
+      "anti_example": "need engine rewrite/app build to compare"
+    },
+    {
+      "code": "T6",
+      "name": "explicit owner request",
+      "signal": "'show variants'/'board'",
+      "threshold": "allowed if T4+T5 and not suppressed",
+      "example": "owner asks for a board to choose",
+      "anti_example": "'just do it' — just do it"
+    }
+  ],
+  "when_not": [
+    "trivial task / single obvious option",
+    "accepted template exists",
+    "cannot cheaply preview distinct variants",
+    "owner already answered or said decide yourself",
+    "access/safety/policy/money/deadline as UI preference",
+    "already 1 active proposal in this task",
+    "daily/weekly budget exhausted",
+    "owner asleep/away — no wake, queue and one mention in while-away",
+    "question resolvable by fact or single clarification"
+  ],
+  "budgets_draft": {
+    "max_active_per_task": 1,
+    "max_new_per_day": 1,
+    "max_new_per_7_days": 3,
+    "same_class_cooldown_days": 14,
+    "defer_cooldown_hours": 24,
+    "never_for_class": "suppress until explicit owner reopen",
+    "two_ignored_or_deferred_in_row": "pause/stop",
+    "agent_minutes_per_proposal": 5,
+    "tokens_per_proposal": 8000,
+    "variants_min": 2,
+    "variants_max": 4
+  },
+  "proposal_contract": {
+    "variants": "2–4 materially distinct options + exactly one recommended (with reason) when recommendation exists",
+    "tradeoffs": "each variant has honest upside and downside; no hidden minuses/strawmen",
+    "custom": "field 'свой вариант' always available; custom saved as preference text",
+    "actions": [
+      "choose variant (one click)",
+      "custom text",
+      "later/defer",
+      "never ask for this class"
+    ],
+    "recommendation": "not auto-selected/default; not silently prefilled in batch; owner must explicitly choose",
+    "non_blocking": "if not critical path, continue independent work with reversible provisional default labelled; if blocking, task status ждёт вас and queue; never silent final choice",
+    "placement": "task context + decision queue (ui_preference item) + one mention in while-away; not separate meta-chat; chat may link only",
+    "why_now": "one plain line; no agent-world/technical noise"
+  },
+  "synthetic_example": {
+    "task": "Показывать 100 задач в списке",
+    "question": "Как показывать 100 задач?",
+    "triggers": [
+      "T1",
+      "T2",
+      "T3",
+      "T4",
+      "T5"
+    ],
+    "recommended": "A1",
+    "recommendation_reason": "задач много, а вы просили видеть всё сразу",
+    "variants": [
+      {
+        "code": "A1",
+        "title": "Плотные строки",
+        "plus": "все задачи на экране, быстрый скан",
+        "minus": "нужен фильтр «требует решения», чтобы не утонуть",
+        "recommended": true
+      },
+      {
+        "code": "A2",
+        "title": "Фокус-инбокс",
+        "plus": "меньше шума, заметнее ваши действия",
+        "minus": "выполненные/остальные не видны без клика",
+        "recommended": false
+      },
+      {
+        "code": "A3",
+        "title": "Две вкладки",
+        "plus": "чистое разделение режимов",
+        "minus": "лишний клик; две точки входа",
+        "recommended": false
+      }
+    ]
+  },
+  "measurement": {
+    "baseline": "NOT_RUN / UNKNOWN; static mocks T-321/322/323 are not baseline measurements",
+    "window": "first 6–8 triggered proposals or 14 days (whichever first); descriptive; no statistical generalization",
+    "primary": [
+      "owner_accepted_without_manual_fix",
+      "time_to_acceptance",
+      "manual_fix_count vs baseline"
+    ],
+    "secondary": [
+      "answer_rate",
+      "recommendation_acceptance",
+      "custom_rate",
+      "later_rate",
+      "ignore_rate",
+      "never_ask_rate",
+      "median time_to_choose",
+      "owner_seconds",
+      "agent_minutes/tokens",
+      "changed_later/regret",
+      "proposals per task/day/week",
+      "false trigger rate"
+    ],
+    "continue": [
+      "owner says useful",
+      "answer rate >=50% shown",
+      "no 2 ignored/deferred in a row",
+      "no never-ask/noise complaint",
+      "measurable acceptance/time improvement vs baseline OR clear savings without deterioration",
+      "cost within budget"
+    ],
+    "pause_stop": [
+      "immediate: owner says never ask/this is noise -> suppress class; global stop on owner request",
+      "pause: 2 consecutive ignored/deferred or >50% ignored in last 6–10; answer rate <50% after 6 shown; low recommendation acceptance -> revise variants; duplicate known preference; false trigger; budget exceeded",
+      "stop after window: no measurable benefit vs baseline after 6–8 proposals/14 days, or owner does not want to continue",
+      "never count impulses/clicks/autonomy/PASS as success; success = less time/rework at acceptable noise + preserved owner authority"
+    ],
+    "success_definition": "less owner time/rework and/or better accepted result vs baseline at acceptable noise, with owner authority preserved; not number of proposals/clicks/PASS"
+  },
+  "choice_record_schema": {
+    "proposal_id": "string",
+    "task_ref": "string",
+    "task_class": "string",
+    "trigger_codes": "array",
+    "shown_at": "timestamp",
+    "chosen": "variant|code|custom|text|later|never",
+    "recommended_code": "string|null",
+    "matched_recommendation": "boolean",
+    "response": {
+      "latency_ms": "integer",
+      "owner_comment": "string?",
+      "fit": "yes|partly|no?"
+    },
+    "outcome": "accepted? manual_fixes? changed_later? final_acceptance_ref?",
+    "cost": "agent_minutes/tokens/owner_seconds",
+    "suppression": "class/global, until?, reason?"
+  },
+  "owner_decisions": {
+    "P-OD-1": "trigger conditions",
+    "P-OD-2": "budgets/anti-spam",
+    "P-OD-3": "2–4 variants/recommendation",
+    "P-OD-4": "placement",
+    "P-OD-5": "batch behavior",
+    "P-OD-6": "record/feedback",
+    "P-OD-7": "measurement/stop",
+    "P-OD-8": "separate owner-approved implementation task"
+  },
+  "mock": {
+    "png": "lab/tasks/T-324-evidence/proposal-in-context.png",
+    "html": "lab/tasks/T-324-evidence/proposal-in-context.html",
+    "dimensions": "1600x860",
+    "synthetic": true,
+    "demo_only": true
+  }
+}

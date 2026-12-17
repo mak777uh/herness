@@ -1,0 +1,10 @@
+0e3a77ce9829e44ccc86ee7567f836931e1bfeaf81498bf9340cdc755624abdc 27352 lab/reports/T-324-AUTO-UI-VARIANT-PROPOSALS.md
+83505ce9a7ac9fc107348962938143805f4e79c10f48059bf52e0e349171f4bc 8597 lab/reports/T-324-AUTO-UI-VARIANT-PROPOSALS.json
+a0e99f718141249b63432c687e34b82c9bd90e709ad0197583f6caed4a29f3b8 109827 lab/tasks/T-324-evidence/proposal-in-context.png
+8c4e86a4d3d1955a127b3f1a5ac1ff7db2890a0a28e54be9162bb9608e965e3c 15560 lab/tasks/T-324-evidence/proposal-in-context.html
+3f7645fa76ceb8bb85ca5d8df9b8383ca80932746c31ea5f299751be2e2fa056 10114 lab/tasks/T-324-evidence/prereg.json
+180a80d1dfc798396016d5a7d7ab84e7ab0f2a3e638c2d41edb82215a1bbe4c7 3424 lab/tasks/T-324-evidence/proposal.schema.json
+dc93b5b7d0994c1dbb5946b0bdb29d9381f55058581ace8bd8a732db41816a34 484 lab/tasks/T-324-evidence/feedback-questions.json
+65a760017e9c884fb65824cf27cba3bc0bc113ebb5a7e6c704ac4320a40009e9 1882 lab/tasks/T-324-evidence/README.md
+415248661edf73cd518cc15ce68bbb174ea05d5dc3138526b5e3e9ebf5774cb3 270 lab/tasks/T-324-evidence/scope-check.txt
+b2c04ac43708ec20fb992d69dc14e2c919ba4d62f41cc190ce2dffccceead7b7 19523 lab/tasks/T-324-evidence/build_t324.py

@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T23:26:03Z",
+  "updated_at": "2026-12-17T23:41:46Z",
   "tasks": [
     {
       "id": "T-101",
@@ -16190,6 +16190,71 @@
         }
       ],
       "limitations": "T-323 PASS for static UI v3 screens for owner feedback ONLY. 3 PNG: 01-dense-tasks.png 1600x3050 — exactly 100 compact 26px task rows (not huge cards), statuses by dot/color/short label: ждёт вас 7 / на приёмке 8 / выполняется 5 / выполнена 80; title + one-line result summary; filter/sort «Требует решения · 15» first (7 ждёт вас + 8 на приёмке), then 5 выполняется, 80 выполнена; sort требует решения → срок; filters and counts shown; выполняется dot subtle CSS pulse in HTML source, static frame in PNG. 02-result-short.png 1600x820 — plain 2–3 line result, Подробности and Доказательства (3 источника · 1 файл) collapsed by default via <details> and expandable on click in HTML, one-click Принять / Нужна правка, next step. 03-decision-queue.png 1600x940 — «Пока вас не было» 8 ч: 23 выполнены, 2 готовы к приёмке, 4 решения ждут; queue sorted by urgency with wait time (Срочно 9ч, Сегодня 5ч, До четверга 3ч, Обычное 1ч); each item 2–3 one-click options + «свой вариант» custom field; batch bar «Пакетный ответ · раз в день утром или вечером» with «подставить лучшие варианты» and «Ответить разом · 4»; agent works 24/7 framing. Each screen has 3 short questions printed in footer; captions in report/JSON. All data synthetic, marked «ПРИМЕР · синтетические данные» on every screen; HTML buttons/options/custom fields are demo only (no send/save/accept); PNG static. No agent-world/tech-noise primary view; no implementation/deploy/restart/UI/runtime/state/network/LLM/keys/write/shell/active/new powers/cells; QF hold T-317 NO-GO/BLOCKED 0/4 and T-318 blocked unchanged; owner approval not claimed.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-324",
+      "title": "D-127 auto UI-variant proposals: when optimal, how agent offers 2–4 interface variants for a task + owner choice/feedback",
+      "kind": "review",
+      "goal": "D-127 owner: add task so that in Harness the agent can AUTOMATICALLY offer interface variants to choose from for tasks when optimal. Design only first: (a) optimality triggers — new task class, repeated UI friction, costly ambiguity, need for owner preference, low cost of variants; NOT every task, no spam; (b) proposal format — 2–4 distinct variants relevant to the task, one recommended with reason, trade-offs, synthetic example/board, one-click choose / custom alternative; (c) placement — in task context, decision queue/next step; not a separate meta-chat; (d) selection records/feedback and evaluation: measure whether variant proposals save time / improve acceptance vs baseline, stop if noise; (e) how agent generates/offers it without blocking main task, and how owner can ignore/defer; (f) ties to D-123/D-125/D-126, owner tasks↔agent results↔goal, no agent-world primary. Produce design/prereg + optional static mock using T-321/322/323 assets; no runtime implementation/deploy/new powers; QF-hold T-317/T-318 blocked unchanged. State what must be true for 'optimal'.",
+      "acceptance": "Design/prereg: optimality triggers, variant contract (2–4+recommended+tradeoffs), UI placement, selection/feedback record, evaluation/stop rule; no runtime/deploy; owner review; optional static mock.",
+      "status": "done",
+      "owner": "room-ui",
+      "impact": 5,
+      "cost": "M",
+      "tie": 70,
+      "created_at": "2026-12-17T23:32:50Z",
+      "claimed_at": "2026-12-17T23:32:50Z",
+      "finished_at": "2026-12-17T23:41:46Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "lab/reports/T-324-AUTO-UI-VARIANT-PROPOSALS.md",
+          "sha256": "0e3a77ce9829e44ccc86ee7567f836931e1bfeaf81498bf9340cdc755624abdc"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/reports/T-324-AUTO-UI-VARIANT-PROPOSALS.json",
+          "sha256": "83505ce9a7ac9fc107348962938143805f4e79c10f48059bf52e0e349171f4bc"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-324-evidence/proposal-in-context.png",
+          "sha256": "a0e99f718141249b63432c687e34b82c9bd90e709ad0197583f6caed4a29f3b8"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-324-evidence/prereg.json",
+          "sha256": "3f7645fa76ceb8bb85ca5d8df9b8383ca80932746c31ea5f299751be2e2fa056"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-324-evidence/proposal.schema.json",
+          "sha256": "180a80d1dfc798396016d5a7d7ab84e7ab0f2a3e638c2d41edb82215a1bbe4c7"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-324-evidence/feedback-questions.json",
+          "sha256": "dc93b5b7d0994c1dbb5946b0bdb29d9381f55058581ace8bd8a732db41816a34"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-324-evidence/scope-check.txt",
+          "sha256": "415248661edf73cd518cc15ce68bbb174ea05d5dc3138526b5e3e9ebf5774cb3"
+        },
+        {
+          "kind": "test",
+          "ref": "T-324 design/prereg only: JSON parsed, proposal schema Draft 2020-12 check_schema valid, PNG 1600x860 verified, pointer gate 0; no implementation/deploy/network/LLM/active",
+          "rc": 0
+        }
+      ],
+      "limitations": "T-324 PASS for D-127 design/prereg + optional static mock ONLY. Triggers: T1 new task class, T2 repeated UI friction (>=2 cases in 7 days), T3 costly ambiguity (>15 owner minutes or full redo), T4 owner preference needed, T5 cheap variants (2–4, draft <=5 agent min/<=8k tokens), T6 explicit owner request; show only if T4+T5+one trigger, no existing/suppressed preference, budgets; when-not list and must-be-true-for-optimal included. Budgets draft <=1 active/task, <=1 new/day, <=3/7d, same class 14d cooldown, defer 24h, never_for_class suppress; two ignored/deferred in row pause. Format: 2–4 materially distinct variants, exactly one recommended with reason, honest upside/downside, one-click choose + custom field + later/never; recommendation not auto-selected/default/prefilled in batch; non-blocking provisional default or status ждёт вас; no silent final choice. Placement: task context + decision queue (ui_preference item) + one while-away mention; not meta-chat. Choice record schema (variant/custom/later/never, matched recommendation, latency, optional fit feedback, outcome/cost) + reuse preference; owner-only acceptance. Evaluation: baseline NOT_RUN/UNKNOWN; first 6–8 triggered proposals or 14 days; primary owner_accepted_without_manual_fix/time_to_acceptance/manual_fix_count vs baseline; secondary answer/recommendation/custom/defer/ignore/never/time/cost/changed_later; continue/pause/stop rules (owner noise -> immediate; 2 ignored/deferred or >50% ignore; <50% answer; no benefit after window). Optional mock proposal-in-context.png 1600x860 synthetic: «Как показывать 100 задач?» A1 dense rows recommended, A2 focus inbox, A3 two tabs; trade-offs; custom, later, never; demo only. No implementation/runtime/deploy/restart/UI/state/network/LLM/keys/active/write/shell/new powers/agents/cells; QF hold T-317 NO-GO/BLOCKED 0/4 and T-318 blocked unchanged; owner approval not claimed; static mocks T-321/322/323 not baseline; no life/autonomy/impact/QF claim.",
       "reason": null,
       "question": null,
       "controls": null,

@@ -1,0 +1,12 @@
+{
+  "schema": "herness.t324-feedback.v1",
+  "task": "T-324",
+  "at": "2026-12-17T23:39:27Z",
+  "mock_png": "proposal-in-context.png",
+  "questions": [
+    "Понятны ли варианты и почему рекомендован A1?",
+    "Удобно ли выбрать в один клик или написать свой?",
+    "Когда такие вопросы уместны, а когда это шум?"
+  ],
+  "note": "mock only; not owner approval"
+}

@@ -1,0 +1,1 @@
+T-324 design/prereg only + optional static mock: reports/evidence/HTML/PNG only; no runtime implementation/deploy/restart/network/LLM/keys/active/write/shell/new powers; synthetic data, demo buttons; no agent-world primary; QF hold T-317 NO-GO/T-318 blocked unchanged.

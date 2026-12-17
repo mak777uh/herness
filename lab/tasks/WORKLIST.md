@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T23:26:03Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T23:41:46Z`.
 
 ## Сводка
-- всего задач: 218
-- open: 0; active: 0; blocked: 56; done: 162
+- всего задач: 219
+- open: 0; active: 0; blocked: 56; done: 163
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -137,6 +137,7 @@
 
 ## Закрытые (последние)
 
+- `T-324` — PASS · 2026-12-17T23:41:46Z — D-127 auto UI-variant proposals: when optimal, how agent offers 2–4 interface variants for a task + owner choice/feedback
 - `T-323` — PASS · 2026-12-17T23:26:03Z — D-126 UI v3: dense 100-task list, short result summary with collapsed details, one-click/batch decision queue
 - `T-322` — PASS · 2026-12-17T23:09:30Z — D-125 UI variant boards: 6 sheets of functional chunks × 4 numbered options for owner selection
 - `T-321` — PASS · 2026-12-17T22:58:55Z — D-124 UI v2: owner tasks ↔ agent results ↔ goal movement — simplified screens + simple questions
@@ -156,7 +157,6 @@
 - `T-309` — PASS · 2026-12-17T20:06:17Z — P0 evidence root: host-anchored journal + pre/post evidence — prereg design (no implementation)
 - `T-304` — PASS · 2026-12-17T19:38:37Z — AUDIT integration — merge all findings/ideas into plan, no silent discard
 - `T-303` — PASS · 2026-12-17T19:27:08Z — AUDIT 3 — architecture/experiments audit + ordering of CELL-TOOLS-R1 ideas (no implementation)
-- `T-302` — PASS · 2026-12-17T19:12:04Z — AUDIT 2 — code/security factual audit of CELL-TOOLS-R1 claims (read-only)
 
 ## Stuck-guard
 

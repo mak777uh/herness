@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=1600, initial-scale=1">
+<title>T-324 — предложение вариантов в контексте задачи</title>
+<style>
+  :root{--paper:#f5f1e7;--card:#fffdf7;--ink:#1e2b25;--muted:#64716a;--line:#ddd7ca;--green:#1d6d55;--green-bg:#e7f2ea;--green-line:#b8dccb;--amber:#98550e;--amber-bg:#faefd9;--amber-line:#e6c58e;--blue:#2c5c89;--blue-bg:#eaf1f8;--blue-line:#bfd4e8;--font:"Segoe UI Variable","Segoe UI",system-ui,-apple-system,sans-serif}
+  *{box-sizing:border-box}
+  html,body{margin:0;width:1600px;height:860px;overflow:hidden;background:var(--paper);color:var(--ink);font-family:var(--font)}
+  .top{height:62px;display:flex;align-items:center;gap:18px;padding:0 32px;border-bottom:1px solid var(--line);background:#faf7ef}
+  .brand{font-size:22px;font-weight:750;letter-spacing:-.4px}.brand span{font-weight:400;color:var(--muted);font-size:13px;margin-left:7px;letter-spacing:0}
+  .top-title{font-size:18px;font-weight:650;margin-left:6px}.top-title b{color:var(--green)}
+  .sample{margin-left:auto;border:1px solid var(--amber-line);background:var(--amber-bg);color:var(--amber);padding:5px 10px;border-radius:99px;font-size:11.5px;letter-spacing:.03em}
+  .toplink{font-size:13px;color:var(--muted)}.toplink b{color:var(--ink)}
+  .wrap{height:calc(860px - 62px);padding:18px 56px 14px;display:flex;flex-direction:column}
+  .ctx{display:flex;align-items:center;gap:10px;margin-bottom:7px;font-size:13px;color:var(--muted)}
+  .ctx b{color:var(--ink);font-weight:650}.ctx .sep{color:#b4b0a4}
+  .badge{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:99px;padding:3px 9px;font-size:11.5px;font-weight:650;color:var(--muted);background:#fffdf7}
+  .badge.amber{color:var(--amber);background:var(--amber-bg);border-color:var(--amber-line)}
+  .badge.green{color:var(--green);background:var(--green-bg);border-color:var(--green-line)}
+  .head{display:flex;align-items:flex-end;gap:14px;margin-bottom:6px}
+  h1{font-size:34px;line-height:1.08;letter-spacing:-.8px;margin:0 0 5px;font-weight:730}
+  .why{font-size:14px;line-height:1.3;color:var(--muted);max-width:1160px}
+  .rec{display:flex;align-items:center;gap:8px;margin:9px 0 10px;padding:8px 12px;background:#f1f8f3;border:1px solid var(--green-line);border-radius:10px;font-size:14px;color:#2c4a3c;width:fit-content;max-width:1270px}
+  .rec b{color:var(--green)}.rec .star{font-size:15px}
+  .variants{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .variant{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:11px 12px 12px;display:flex;flex-direction:column;min-width:0;position:relative}
+  .variant.reco{border-color:#7ebda3;box-shadow:0 0 0 1px #cbe8db,0 8px 20px rgba(40,70,50,.06)}
+  .vhead{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+  .code{background:var(--ink);color:#fffdf6;font-size:13px;font-weight:750;border-radius:7px;padding:4px 7px;line-height:1}
+  .vname{font-size:16px;font-weight:700;letter-spacing:-.15px}
+  .ribb{margin-left:auto;color:var(--green);font-size:11px;font-weight:700;background:var(--green-bg);border:1px solid var(--green-line);border-radius:99px;padding:3px 7px;white-space:nowrap}
+  .thumb{height:122px;background:#f7f4eb;border:1px solid #e6e0d3;border-radius:8px;padding:8px;overflow:hidden;display:flex;flex-direction:column;gap:4px}
+  .th-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:1px}
+  .tlabel{font-size:10px;color:var(--muted);font-weight:650}
+  .tres{font-size:10px;color:var(--muted)}
+  .trow{display:flex;align-items:center;gap:5px;height:15px;border-bottom:1px solid #ece7db;font-size:9px;color:#4c5a51}
+  .trow:last-child{border-bottom:0}
+  .tdot{width:5px;height:5px;border-radius:50%;background:#d28a27;flex:none}.tdot.green{background:#429378}.tdot.blue{background:#5b8bb8}.tdot.done{background:#a7b4a9}
+  .tline{height:5px;background:#d9d4c6;border-radius:3px;flex:1;max-width:150px}.tline.short{max-width:95px}.tline.long{max-width:190px}
+  .ttag{margin-left:auto;font-size:8px;color:var(--muted);white-space:nowrap}
+  .tbig{border:1px solid var(--amber-line);background:var(--amber-bg);border-radius:5px;padding:5px 6px;margin-bottom:2px}
+  .tbig b{display:block;font-size:10px;color:#6f4b1f}
+  .tabs{display:flex;gap:3px;margin-bottom:2px}.tabs span{font-size:9px;border:1px solid var(--line);border-radius:4px;padding:2px 5px;color:var(--muted)}.tabs span.on{background:var(--ink);color:#fffdf6;border-color:var(--ink)}
+  .vdesc{font-size:15px;font-weight:650;line-height:1.22;margin-top:8px}
+  .vsub{font-size:12.5px;line-height:1.28;color:var(--muted);margin-top:3px;min-height:32px}
+  .trade{display:flex;gap:7px;align-items:flex-start;font-size:12.5px;line-height:1.25;margin-top:5px}
+  .trade .plus{color:var(--green);font-weight:750;flex:none}.trade .minus{color:#a45d1c;font-weight:750;flex:none}
+  .vbest{font-size:11.5px;line-height:1.25;color:var(--muted);margin-top:6px}
+  .vbtn{margin-top:9px;width:100%;border:1.3px solid var(--ink);background:transparent;border-radius:8px;padding:7px 9px;font-size:13px;font-weight:700;text-align:center}
+  .vbtn.reco{background:var(--green);border-color:var(--green);color:#fffdf6}
+  .customrow{display:flex;align-items:center;gap:8px;margin-top:11px;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:9px 12px}
+  .customrow label{font-size:13px;font-weight:650;white-space:nowrap;color:#36473e}
+  .custominput{flex:1;border:1px dashed #c9c2b4;background:#fbf9f3;border-radius:7px;padding:7px 9px;font-size:13px;color:#8a938b}
+  .actions{display:flex;gap:6px;white-space:nowrap}
+  .ghost{border:1px solid var(--line);border-radius:7px;padding:6px 9px;font-size:12px;color:var(--muted);background:#fffdf7}
+  .btn{background:var(--ink);border:1px solid var(--ink);border-radius:7px;padding:6px 10px;font-size:12px;font-weight:650;color:#fffdf6}
+  .below{display:grid;grid-template-columns:1.2fr .8fr;gap:12px;margin-top:10px}
+  .infobox{border:1px solid var(--line);background:#fbf8f0;border-radius:9px;padding:8px 11px;font-size:12px;line-height:1.35;color:var(--muted)}
+  .infobox b{color:var(--ink)}
+  .qfoot{flex:1;display:flex;align-items:flex-end;padding-top:8px}
+  .qbox{border-top:1px solid var(--line);width:100%;padding-top:9px;display:grid;grid-template-columns:138px 1fr;gap:14px}
+  .qtitle{font-size:14px;font-weight:700;padding-top:1px}
+  .qs{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+  .q{display:flex;gap:7px;font-size:13px;line-height:1.28;color:#2b372f}
+  .qn{width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fffdf6;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex:none;margin-top:1px}
+  .demo{font-size:11px;color:var(--muted);margin-top:5px}
+</style></head>
+<body>
+<header class="top">
+  <div class="brand">herness <span>решения</span></div>
+  <div class="top-title"><b>Выбор интерфейса</b></div>
+  <div class="toplink" style="margin-left:auto">← <b>Мои задачи</b></div>
+  <div class="sample" style="margin-left:0">ПРИМЕР · синтетические данные</div>
+</header>
+<div class="wrap">
+  <div class="ctx"><span>Очередь решений</span><span class="sep">/</span><b>Задача: «Показывать 100 задач в списке»</b><span class="badge amber">Ждёт вашего предпочтения</span></div>
+  <div class="head"><div><h1>Как показывать 100 задач?</h1><div class="why">Агент подготовил 3 варианта. Это новый для нас тип задачи — выбор зависит от того, как вам удобнее смотреть список.</div></div></div>
+  <div class="rec"><span class="star">★</span><span><b>Рекомендуем A1 · Плотные строки</b> — потому что задач много, а вы просили видеть всё сразу.</span></div>
+
+  <div class="variants">
+    <section class="variant reco">
+      <div class="vhead"><span class="code">A1</span><span class="vname">Плотные строки</span><span class="ribb">★ рекомендован</span></div>
+      <div class="thumb">
+        <div class="th-head"><span class="tlabel">Мои задачи · 100</span><span class="tres">Требует решения · 15</span></div>
+        <div class="trow"><span class="tdot"></span><span class="tline long"></span><span class="ttag">ждёт вас</span></div>
+        <div class="trow"><span class="tdot"></span><span class="tline"></span><span class="ttag">ждёт вас</span></div>
+        <div class="trow"><span class="tdot green"></span><span class="tline long"></span><span class="ttag">на приёмке</span></div>
+        <div class="trow"><span class="tdot green"></span><span class="tline"></span><span class="ttag">на приёмке</span></div>
+        <div class="trow"><span class="tdot blue"></span><span class="tline long"></span><span class="ttag">выполняется</span></div>
+        <div class="trow"><span class="tdot done"></span><span class="tline"></span><span class="ttag">выполнена</span></div>
+      </div>
+      <div class="vdesc">Все 100 задач — компактными строками</div>
+      <div class="vsub">Статус — точкой и меткой; в строке название и короткий результат.</div>
+      <div class="trade"><span class="plus">+</span><span>Все задачи на экране, быстрый скан.</span></div>
+      <div class="trade"><span class="minus">−</span><span>Нужен фильтр «требует решения», чтобы не утонуть.</span></div>
+      <div class="vbest">Лучше, когда задач много и важно видеть всё сразу.</div>
+      <button class="vbtn reco" type="button" data-demo="Выбрать A1">Выбрать A1</button>
+    </section>
+
+    <section class="variant">
+      <div class="vhead"><span class="code">A2</span><span class="vname">Фокус-инбокс</span></div>
+      <div class="thumb">
+        <div class="tbig"><b>Сейчас нужно от вас</b><span style="font-size:9px;color:#7b5d36">Выбрать дату старта</span></div>
+        <div class="trow"><span class="tdot blue"></span><span class="tline"></span><span class="ttag">у агента</span></div>
+        <div class="trow"><span class="tdot green"></span><span class="tline short"></span><span class="ttag">на приёмке</span></div>
+        <div class="trow"><span class="tline short" style="margin-left:10px"></span><span class="ttag">свёрнуто</span></div>
+      </div>
+      <div class="vdesc">Сверху только то, что требует вас</div>
+      <div class="vsub">Остальное свёрнуто в короткие строки; меньше шума.</div>
+      <div class="trade"><span class="plus">+</span><span>Заметнее ваши решения.</span></div>
+      <div class="trade"><span class="minus">−</span><span>Выполненные и остальные не видны без клика.</span></div>
+      <div class="vbest">Лучше, когда важно не пропустить свои действия.</div>
+      <button class="vbtn" type="button" data-demo="Выбрать A2">Выбрать A2</button>
+    </section>
+
+    <section class="variant">
+      <div class="vhead"><span class="code">A3</span><span class="vname">Две вкладки</span></div>
+      <div class="thumb">
+        <div class="tabs"><span class="on">Решения · 15</span><span>Все · 100</span></div>
+        <div class="trow"><span class="tdot"></span><span class="tline long"></span><span class="ttag">ждёт вас</span></div>
+        <div class="trow"><span class="tdot green"></span><span class="tline"></span><span class="ttag">на приёмке</span></div>
+        <div class="trow"><span class="tdot blue"></span><span class="tline long"></span><span class="ttag">выполняется</span></div>
+        <div class="trow"><span class="tdot done"></span><span class="tline short"></span><span class="ttag">выполнена</span></div>
+      </div>
+      <div class="vdesc">Отдельно «Решения» и «Все задачи»</div>
+      <div class="vsub">Решения не смешиваются с длинным хвостом выполненных.</div>
+      <div class="trade"><span class="plus">+</span><span>Чистое разделение режимов.</span></div>
+      <div class="trade"><span class="minus">−</span><span>Лишний клик и две точки входа.</span></div>
+      <div class="vbest">Лучше, если 100 задач — постоянный поток.</div>
+      <button class="vbtn" type="button" data-demo="Выбрать A3">Выбрать A3</button>
+    </section>
+  </div>
+
+  <div class="customrow">
+    <label for="own">Свой вариант:</label>
+    <div class="custominput" id="own">Опишите, как вы хотите видеть список…</div>
+    <div class="actions"><span class="btn">Выбрать свой</span><span class="ghost">Позже</span><span class="ghost">Не спрашивать для таких задач</span></div>
+  </div>
+
+  <div class="below">
+    <div class="infobox"><b>Что запишется:</b> выбранный вариант, совпал ли он с рекомендацией A1, время выбора и ваш короткий комментарий. Выбор можно изменить позже. <b>После выбора:</b> «попал / почти / не попал» — необязательно.</div>
+    <div class="infobox"><b>Не блокирует остальное:</b> другие задачи продолжаются; ответ можно дать сейчас или в вечернем разборе. Рекомендация не выбирается за вас.</div>
+  </div>
+
+  <div class="qfoot"><div class="qbox"><div class="qtitle">Вопросы к вам</div><div class="qs">
+    <div class="q"><span class="qn">1</span><span>Понятны ли варианты и почему рекомендован A1?</span></div>
+    <div class="q"><span class="qn">2</span><span>Удобно ли выбрать в один клик или написать свой?</span></div>
+    <div class="q"><span class="qn">3</span><span>Когда такие вопросы уместны, а когда это шум?</span></div>
+  </div></div></div>
+  <div class="demo">Кнопки и поля — статический пример; ничего не отправляется и не выбирается. Это не реализация.</div>
+</div>
+<div id="toast" style="display:none;position:fixed;right:30px;bottom:28px;background:#1e2b25;color:#fffdf6;padding:10px 14px;border-radius:10px;font-size:14px"></div>
+<script>
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-demo]'); if(!b)return;
+    var t=document.getElementById('toast'); t.textContent='Прототип: «'+b.dataset.demo+'» не выбрано. Это пример.'; t.style.display='block';
+    clearTimeout(window.__t); window.__t=setTimeout(function(){t.style.display='none'},2600);
+  });
+</script>
+</body></html>

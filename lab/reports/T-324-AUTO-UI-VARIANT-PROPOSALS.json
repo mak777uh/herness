@@ -1,0 +1,132 @@
+{
+  "id": "T-324-AUTO-UI-VARIANT-PROPOSALS",
+  "task": "T-324",
+  "status": "DESIGN/PREREG ONLY + optional static mock; not runtime implementation/deploy/new powers",
+  "verdict": "PASS",
+  "at": "2026-12-17T23:39:27Z",
+  "authority": "D-127 owner request; D-123/D-125/D-126; D-122/D-124 focus owner tasks↔result↔goal; QF hold T-317 NO-GO/BLOCKED 0/4 and T-318 blocked unchanged",
+  "primary_doc": {
+    "ref": "lab/reports/T-324-AUTO-UI-VARIANT-PROPOSALS.md",
+    "sha256": "0e3a77ce9829e44ccc86ee7567f836931e1bfeaf81498bf9340cdc755624abdc",
+    "bytes": 27352
+  },
+  "mock": {
+    "ref": "lab/tasks/T-324-evidence/proposal-in-context.png",
+    "sha256": "a0e99f718141249b63432c687e34b82c9bd90e709ad0197583f6caed4a29f3b8",
+    "dimensions": "1600x860",
+    "html_ref": "lab/tasks/T-324-evidence/proposal-in-context.html",
+    "html_sha256": "8c4e86a4d3d1955a127b3f1a5ac1ff7db2890a0a28e54be9162bb9608e965e3c",
+    "synthetic": true,
+    "demo_only": true
+  },
+  "prereg": {
+    "ref": "lab/tasks/T-324-evidence/prereg.json",
+    "sha256": "3f7645fa76ceb8bb85ca5d8df9b8383ca80932746c31ea5f299751be2e2fa056",
+    "triggers": [
+      "T1",
+      "T2",
+      "T3",
+      "T4",
+      "T5",
+      "T6"
+    ],
+    "budgets": {
+      "max_active_per_task": 1,
+      "max_new_per_day": 1,
+      "max_new_per_7_days": 3,
+      "same_class_cooldown_days": 14,
+      "defer_cooldown_hours": 24,
+      "never_for_class": "suppress until explicit owner reopen",
+      "two_ignored_or_deferred_in_row": "pause/stop",
+      "agent_minutes_per_proposal": 5,
+      "tokens_per_proposal": 8000,
+      "variants_min": 2,
+      "variants_max": 4
+    },
+    "baseline": "NOT_RUN/UNKNOWN"
+  },
+  "schema": {
+    "ref": "lab/tasks/T-324-evidence/proposal.schema.json",
+    "sha256": "180a80d1dfc798396016d5a7d7ab84e7ab0f2a3e638c2d41edb82215a1bbe4c7",
+    "status": "design-only; not implemented"
+  },
+  "key_design": {
+    "must_be_true": [
+      "owner preference genuinely needed; variants change how owner works with task/result; not derivable from requirements/data; if one option clearly best -> just do it",
+      "trigger fires: T1 new class or T2 repeated friction >=2 or T3 costly ambiguity high or T6 explicit; and T4 preference + T5 cheap",
+      "cheap variants: 2–4 distinct static previews within <=5 agent minutes/<=8k tokens (draft), no new tools/build/network/keys/runtime",
+      "expected benefit > interruption cost; if not, do not ask",
+      "no already chosen/suppressed preference; budget not exhausted; max 1 active/task; <=1 new/day; <=3/7 days; class <=once/14 days (draft)",
+      "UI-only: never disguise authority/boundary/security/policy/egress/data/network/acceptance-rule changes as UI preference",
+      "owner can ignore/defer; no push; queue only; never auto-choose recommendation; blocking only if choice is on critical path"
+    ],
+    "when_not": [
+      "trivial task / single obvious option",
+      "accepted template exists",
+      "cannot cheaply preview distinct variants",
+      "owner already answered or said decide yourself",
+      "access/safety/policy/money/deadline as UI preference",
+      "already 1 active proposal in this task",
+      "daily/weekly budget exhausted",
+      "owner asleep/away — no wake, queue and one mention in while-away",
+      "question resolvable by fact or single clarification"
+    ],
+    "format": "2–4 distinct variants; exactly one recommended with reason; honest upside/downside; custom field; choose one click; later/never_for_class; recommendation not auto-selected",
+    "placement": "task context + decision queue (ui_preference) + one while-away mention; not meta-chat",
+    "non_blocking": "continue independent work with reversible provisional default; if blocking -> status ждёт вас and queue; no silent final choice",
+    "record_feedback": "choice record (variant/custom/later/never, matched recommendation, latency, feedback fit yes/partly/no, outcome, cost); optional short feedback; owner-only acceptance; reuse preference for class",
+    "measurement": {
+      "baseline": "NOT_RUN / UNKNOWN; static mocks T-321/322/323 are not baseline measurements",
+      "window": "first 6–8 triggered proposals or 14 days (whichever first); descriptive; no statistical generalization",
+      "primary": [
+        "owner_accepted_without_manual_fix",
+        "time_to_acceptance",
+        "manual_fix_count vs baseline"
+      ],
+      "secondary": [
+        "answer_rate",
+        "recommendation_acceptance",
+        "custom_rate",
+        "later_rate",
+        "ignore_rate",
+        "never_ask_rate",
+        "median time_to_choose",
+        "owner_seconds",
+        "agent_minutes/tokens",
+        "changed_later/regret",
+        "proposals per task/day/week",
+        "false trigger rate"
+      ],
+      "continue": [
+        "owner says useful",
+        "answer rate >=50% shown",
+        "no 2 ignored/deferred in a row",
+        "no never-ask/noise complaint",
+        "measurable acceptance/time improvement vs baseline OR clear savings without deterioration",
+        "cost within budget"
+      ],
+      "pause_stop": [
+        "immediate: owner says never ask/this is noise -> suppress class; global stop on owner request",
+        "pause: 2 consecutive ignored/deferred or >50% ignored in last 6–10; answer rate <50% after 6 shown; low recommendation acceptance -> revise variants; duplicate known preference; false trigger; budget exceeded",
+        "stop after window: no measurable benefit vs baseline after 6–8 proposals/14 days, or owner does not want to continue",
+        "never count impulses/clicks/autonomy/PASS as success; success = less time/rework at acceptable noise + preserved owner authority"
+      ],
+      "success_definition": "less owner time/rework and/or better accepted result vs baseline at acceptable noise, with owner authority preserved; not number of proposals/clicks/PASS"
+    },
+    "stop_rule": "immediate on owner 'noise/never'; pause after 2 ignored/deferred or >50% over last 6–10; stop after window no benefit; budgets ≤1/task, ≤1/day, ≤3/7d, class cooldown 14d"
+  },
+  "links": {
+    "D-123": "interface may change; owner preference still decides",
+    "D-125": "bits/boards gallery; D-127 is targeted context-specific 2–4 proposal, not dumping 24 variants",
+    "D-126": "decision queue/batch/one-click; recommendation not prefilled; while-away one mention",
+    "D-122/D-124": "owner tasks↔agent result↔goal; no agent-world primary",
+    "T-317/T-318": "QF hold NO-GO/BLOCKED 0/4; T-318 blocked unchanged"
+  },
+  "not_claimed": [
+    "not implemented/running automatic proposals in current harness",
+    "no runtime/deploy/restart/UI/state/network/LLM/keys/active/new tools/powers/agents/cells",
+    "no measured benefit/baseline; static mock only; no life/autonomy/impact/QF PASS",
+    "recommendation is not a command/auto-choice; owner decides"
+  ],
+  "limitations": "T-324 PASS for design/prereg + optional static mock ONLY: optimality gate/triggers T1 new class, T2 repeated UI friction (>=2 in 7 days), T3 costly ambiguity (>15 owner min or full repeat), T4 owner preference needed, T5 cheap variants (2–4; draft <=5 agent min/<=8k tokens), T6 explicit owner request; mandatory T4+T5+one trigger, no existing/suppressed preference, budget; when-not list. Format 2–4 distinct variants, exactly one recommended with reason, honest trade-offs/upside+downside, one-click choose/custom field, later/never-for-class; recommendation not auto-selected; non-blocking provisional default or status ждёт вас. Placement: task context + decision queue item + one while-away mention, not meta-chat. Choice record schema + optional short fit feedback; reuse preference. Evaluation: first 6–8 triggered proposals or 14 days; baseline NOT_RUN/UNKNOWN; primary acceptance/time/manual fixes vs baseline; noise/ignore/defer/recommendation/custom/cost/secondary metrics; stop/pause thresholds and budgets (<=1 active/task, <=1/day, <=3/7 days, class 14 days). Mock proposal-in-context.png 1600x860 synthetic (A1 dense rows recommended, A2 focus inbox, A3 two tabs; custom/own, later, never; demo only). No implementation/runtime/deploy/network/LLM/keys/active/new powers; current UI unchanged; QF hold T-317 NO-GO/BLOCKED 0/4 and T-318 blocked unchanged; owner approval not claimed; baseline not measured. D-123/D-125/D-126 linked; no agent-world primary. Prereg thresholds are drafts for owner decisions P-OD-1..8."
+}

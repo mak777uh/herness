@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://herness.invalid/contracts/ui-proposal/v1",
+  "title": "HerNess auto UI-variant proposal v1 (T-324 design-only; not implemented)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "proposal_id",
+    "task_ref",
+    "task_class",
+    "status",
+    "trigger_codes",
+    "why_now",
+    "question",
+    "variants",
+    "recommendation",
+    "custom_allowed",
+    "blocking",
+    "created_at"
+  ],
+  "properties": {
+    "proposal_id": {
+      "type": "string"
+    },
+    "task_ref": {
+      "type": "string"
+    },
+    "task_class": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "chosen",
+        "custom",
+        "deferred",
+        "never",
+        "expired"
+      ]
+    },
+    "trigger_codes": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "T1",
+          "T2",
+          "T3",
+          "T4",
+          "T5",
+          "T6"
+        ]
+      },
+      "minItems": 1
+    },
+    "why_now": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "question": {
+      "type": "string",
+      "maxLength": 70
+    },
+    "variants": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "title",
+          "one_line",
+          "how_it_works",
+          "upside",
+          "downside",
+          "best_when",
+          "preview_ref",
+          "recommended"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "one_line": {
+            "type": "string"
+          },
+          "how_it_works": {
+            "type": "string"
+          },
+          "upside": {
+            "type": "string"
+          },
+          "downside": {
+            "type": "string"
+          },
+          "best_when": {
+            "type": "string"
+          },
+          "preview_ref": {
+            "type": "string"
+          },
+          "recommended": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "recommendation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "reason"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 160
+        }
+      }
+    },
+    "custom_allowed": {
+      "const": true
+    },
+    "blocking": {
+      "type": "boolean"
+    },
+    "budget": {
+      "type": "object",
+      "properties": {
+        "max_variants": {
+          "type": "integer"
+        },
+        "agent_minutes": {
+          "type": "integer"
+        },
+        "tokens": {
+          "type": "integer"
+        }
+      }
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "expires_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "x-design-status": "proposal only; T-324 does not implement/run/automatically offer proposals; recommendation is not auto-selected; owner choice required; no authority changes disguised as UI preference"
+}
