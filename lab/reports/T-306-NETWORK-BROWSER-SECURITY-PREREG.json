@@ -1,0 +1,28 @@
+{
+ "schema":"herness.t306.network-browser-security.prereg.v1","task":"T-306","status":"PASS as prereg/fix plan ONLY; not implemented; no live network/browser/cookies/capability enable; no active/keys",
+ "head":"61fb723f","facts":{"n01":"bin/net.py:304-324 check_url then _OPENER.open; no peer-IP pin; _CheckedRedirect:280-295 rechecks URL but no socket pin; K-03/SSRF-HARDEN-R1 open","n02":"bin/net.py:55-57 fixed runs/net/session.json + net.jsonl; no run/cell/epoch context; global writes :207-256","n03":"core/browser_search.py:71-77 copies Local State/Preferences/Secure Preferences/Cookies/Login Data/Web Data to C:/111/chrome-cdp; :82 launches --remote-debugging-port=9222; host-only; copied dir exists mtime 24.11.2026; contents not read in T-306","n04":"core/webfetch.py:74 host hs fetch/ToolRouter lacks net_policy/IP/DNS/redirect checks; bin/net.py partial contour; separate stacks","nc017_018":"low-IL/Landlock and /v1/net not safety/K9 proof; no taint proof","owner":"OD-4 pinned/snapshot only, live later; OD-8 remove Chrome profile/cookie copy, separate owner-approved browser cell later"},
+ "threats":["DNS rebinding between check/connect","redirect to private/loopback/metadata/non-http","proxy/raw-socket bypass","getpeername mismatch/absent","shared run net session/cookies/journal","path traversal/symlink/partial session","Chrome user profile/cookie copying/default-profile CDP 9222","webfetch/net policy split","low-IL/Landlock/K9 overclaim"],
+ "phases":[
+  {"id":"P0","title":"common guard N-04/K-03","items":["one host-only guard for bin/net.py and core/webfetch.py","http/https only; userinfo/IDNA/port parsing; no proxy env; allowlist/private/link-local/multicast/unspecified/CGNAT/IPv4-mapped/metadata blocking","pin resolved IP, verify getpeername==pinned, original SNI/Host/cert verification; refuse if peer cannot be verified","manual redirect loop max<=5; revalidate fresh DNS/pin/scheme/port; no credential forwarding cross-origin","webfetch/net same decisions/limits/taint; host-only; room fetch disabled; /v1/net blocked until guard; no live"]},
+  {"id":"P1","title":"per-Run session N-02","items":["explicit immutable run_id/cell_id/epoch; missing fails closed","per-run paths runs/<run_id>/net/session.json + net.jsonl; no global fallback; reject ../symlink; atomic/fsync","schema run/cell/epoch/cookies/headers/seq; no cross-run reuse; corrupt partial fails closed; per-run journal/anchor integration"]},
+  {"id":"P2","title":"stop profile/cookie copy N-03 OD-8","items":["remove browser_search.py:71-77 copy block/all reads of profile files","no user-profile Chrome --remote-debugging-port 9222; host hs browser fail closed until separate owner-approved cell","existing C:/111/chrome-cdp owner cleanup/quarantine + cookie/session rotation; do not read/print secrets; not touched in T-306","future browser fresh ephemeral profile no cookies/passwords, no fixed port; separate owner cell"]},
+  {"id":"P3","title":"verification/rollout","items":["owner-approved prereg before code; pure tests with fake resolver/socket, no live","RED before GREEN; parity matrix; NC-S1..S12; pointers/seal; no active/quarantine changes","rollout N-04/N-01 first, then N-02, N-03; live enable later by owner; no K9/taint claim"]}
+ ],
+ "negative_controls":[
+  {"id":"NC-S1","control":"DNS public->private between check and connect","expect":"pin mismatch/refusal, no request"},
+  {"id":"NC-S2","control":"redirect public->loopback/metadata/private/file","expect":"blocked before follow"},
+  {"id":"NC-S3","control":"IP literal/private/IPv6-mapped/decimal/userinfo/port tricks","expect":"denied by parser/classification"},
+  {"id":"NC-S4","control":"proxy env/raw socket bypass","expect":"proxy disabled; only guard transport"},
+  {"id":"NC-S5","control":"peer getpeername differs or unavailable","expect":"fail closed before body/response"},
+  {"id":"NC-S6","control":"two Runs concurrency/cookie replay","expect":"no shared session/journal; cross-run refused"},
+  {"id":"NC-S7","control":"missing run_id/traversal/symlink","expect":"fail closed no path escape"},
+  {"id":"NC-S8","control":"browser profile-copy call/user-profile read","expect":"source/callgraph reject; mocked browser only empty ephemeral profile"},
+  {"id":"NC-S9","control":"webfetch vs net parity","expect":"same guard decisions, no bypass"},
+  {"id":"NC-S10","control":"low-IL/Landlock/v1/net as K9 proof","expect":"NC-017/018 not-claimed assertions; no claim"},
+  {"id":"NC-S11","control":"corrupt/partial session/missing context","expect":"typed refusal; no silent reset"},
+  {"id":"NC-S12","control":"default-profile or fixed 9222 launch","expect":"blocked; separate owner cell only"}
+ ],
+ "owner_decisions":["egress allowlist/public policy and live timing (OD-4 pinned/snapshot now)","proxy/CA/TLS/IPv6/DNS resolver policy","owner cleanup/quarantine C:/111/chrome-cdp + rotate Chrome cookies/sessions","separate owner-approved browser cell timing/scope; host hs browser fails closed meanwhile","per-run session/journal retention/ACL/revocation","proceed to implementation prereg?","/v1/net disabled until unified guard/owner decision"],
+ "not_claimed":["no fix implemented","N-01..N-04/K-03 remain open","no live network/browser/cookie test","no capability enable/active/key","no room network/S4 live/shell/write","no K9/taint/low-IL/Landlock safety proof","no browser cell"],
+ "next":"separate owner-approved implementation prereg; P0 N-01/N-04 first, then P1 N-02, P2 N-03; owner cleanup C:/111/chrome-cdp"
+}

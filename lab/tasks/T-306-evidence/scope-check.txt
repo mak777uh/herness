@@ -1,0 +1,5 @@
+T-306 staged code/frozen files (must be empty):
+
+T-306 staged intake/runs files (must be empty):
+
+Only T-306 prereg report/JSON + evidence/result + board/worklist/agentstate staged; T-307 untracked evidence not staged; no implementation/active/network/browser/cookie/LLM changes.

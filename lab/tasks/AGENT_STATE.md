@@ -1,11 +1,10 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-17T20:20:04Z`; задач: 205; open: 2; active: 1; blocked: 54; done: 148; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-17T20:26:35Z`; задач: 205; open: 1; active: 1; blocked: 54; done: 149; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-306` — Audit 2 P0 security prereg: N-01 DNS pin/K-03, N-02 per-run net session, N-03 browser cookie copy removal, N-04 unify webfetch/net
-- acceptance: Prereg/threat model/negative controls and fix plan/evidence; no live calls or network/write/shell activation; review/CI.
+- готовых open-задач нет; см. вопросы и blocked.
 
 ## Активные
 

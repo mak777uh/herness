@@ -1,0 +1,56 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-306 PASS plan only: N-01..N-04/K-03/NC-017/018 prereg/fix plan; common host network guard with IP peer pin and redirect revalidation; per-Run session; remove Chrome profile copy (OD-8); unify webfetch/net; NC-S1..S12; no live network/browser/cookies; no code/active/keys/capability enable.",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-306-NETWORK-BROWSER-SECURITY-PREREG.md",
+      "sha256": "4a2586196f13dba633a1dc6edad28d315c795777d033065e188c4e61f3c19bd3"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-306-NETWORK-BROWSER-SECURITY-PREREG.json",
+      "sha256": "9cc9c274d9b242f8f8a83b57f7b7f8dc7280f4c78a2c162e39ca2fc782122302"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-306-evidence/REPORT.md",
+      "sha256": "2c3e7f679a08eeaa28a91f9686ced9ef7a0ae4b2f48ad06211fcc5d410d56342"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-306-evidence/summary.json",
+      "sha256": "ca6ae28b47393e4d146e631eaf6fa6924c43890007f449519e9123cc2635808c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-306-evidence/record_t306.py",
+      "sha256": "a0b8c7de87ad219a20bccd99a1e1d1233bbd30f0ce2f50d321faf6e3ef6e3d24"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-306-evidence/record.log",
+      "sha256": "15a106d84c87b7694cfc14497723902e0ca450bf5e91ceeeb611a97d36cce8f1"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-306-evidence/build-lab.log",
+      "sha256": "3d4dfa9f21bc152857e647e558fafae0ed368ff37a98d76e456c6056aabb018c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-306-evidence/run-lab.log",
+      "sha256": "09bff1dd6a8160d9004d8179a00a9327e04c362664584109a48afba5b08f1405"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-306-evidence/code.diff",
+      "sha256": "4cabfa529f6914cefc8f1b0647546236cf01d62a47baab97e9b3d0b462c14931"
+    }
+  ],
+  "limitations": "Prereg/fix plan only; no implementation; N-01..N-04/K-03 remain open; no live network/browser/cookie tests; no capability enable/active/key; OD-4 pinned/snapshot only, live later; OD-8 remove copy but code change deferred to owner-approved implementation prereg; existing C:/111/chrome-cdp copied profile not read/deleted, owner cleanup/rotation required; no K9/taint/safety proof."
+}

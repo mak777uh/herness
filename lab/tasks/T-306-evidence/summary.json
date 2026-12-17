@@ -1,0 +1,44 @@
+{
+  "task": "T-306 network/browser security prereg/fix plan (N-01..N-04, K-03, NC-017/018)",
+  "verdict": "PASS as prereg/fix plan ONLY; not implemented; no live network/browser/cookies; no capability enable/active/keys",
+  "head": "61fb723f7728b474f4776b094a3987097f29270d",
+  "facts": {
+    "n01": "bin/net.py check_url then _OPENER.open no peer-IP pin; redirect recheck only; K-03 open",
+    "n02": "fixed runs/net/session.json + net.jsonl shared",
+    "n03": "browser_search copies Chrome profile files to C:/111/chrome-cdp + CDP 9222 host only; copied dir exists 24.11.2026; contents not read",
+    "n04": "webfetch lacks net_policy/IP/DNS/redirect; split contour",
+    "nc017_018": "low-IL/Landlock/v1/net not K9/safety proof"
+  },
+  "plan": [
+    "N-01/K-03 common host guard, IP pin + getpeername verify, redirect revalidation",
+    "N-04 unified net/webfetch guard; host-only; /v1/net blocked; S4 pinned/snapshot only",
+    "N-02 per-Run run_id/cell_id/epoch session paths; no global fallback",
+    "N-03 remove profile-cookie copy block OD-8; host browser fail closed; separate owner-approved browser cell later; owner cleanup C:/111/chrome-cdp + rotate cookies",
+    "NC-S1..S12 offline/mocked negative controls"
+  ],
+  "owner_decisions": [
+    "egress allowlist/live timing",
+    "proxy/CA/TLS/IPv6/DNS",
+    "owner cleanup/quarantine existing C:/111/chrome-cdp and rotate cookies/sessions",
+    "separate browser cell scope/timing",
+    "retention/ACL/revocation",
+    "implementation prereg",
+    "/v1/net disabled until guard/owner"
+  ],
+  "not_claimed": [
+    "no fix implemented",
+    "N-01..N-04/K-03 open",
+    "no live network/browser/cookie tests",
+    "no capability enable/active/keys",
+    "no room network/S4 live/shell/write",
+    "no K9/taint/low-IL/Landlock proof",
+    "no browser cell"
+  ],
+  "queue": "task-108 completed",
+  "checks": {
+    "run_lab": "rc0",
+    "check_plan": "0 errors/21 warnings",
+    "pointers": "checked before commit",
+    "seal": "checked before commit"
+  }
+}
