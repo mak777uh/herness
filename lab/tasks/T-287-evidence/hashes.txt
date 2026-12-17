@@ -1,0 +1,11 @@
+7059d1e78206481eb3f879702d567b0d598853afdedba6cbc21b2b2f3df02c2d 30178 lab/reports/EXTERNAL-USE-1-HISTORY-BANK.md
+50f7f4c43480a285c3124091cbdb01d5ea74ffd02e13308e0596ff689caff577 67194 lab/reports/EXTERNAL-USE-1-HISTORY-BANK.json
+3b29689a95ee6f161617f7140eccbf07ac3a5e5e75082648946faf71d6664f43 39310 lab/tasks/T-287-evidence/build_bank.py
+740b463bf3c05063688846151cd878c82b644e03fada50e391ea7c6b3e5b6ef5 5764 lab/tasks/T-287-evidence/verify_bank.py
+691af2b77773d0826f8ad9bffa27fe64638061fc708a63be0be043ba0b267ba6 7161 lab/tasks/T-287-evidence/REPORT.md
+1e762e3cbd20963878dfee486e280cff48fd425a6ea5061467c1375bba529235 520 lab/tasks/T-287-evidence/bank-validation.json
+bdbce36d4ec249592ded6fd38758188bd89a4269c57d13e5f8c810f01930de9e 2624 lab/tasks/T-287-evidence/bank-verification.txt
+c0307381293b87e7e2015d3222c5a8fcddd3d8ebcf764398e0c75d9f5130ea28 3974 lab/tasks/T-287-evidence/history-snapshot.json
+560b608bf1211a9c71695bdd841ec57fd033cf3978a2496516faa8e728cfc49e 845 lab/tasks/T-287-evidence/build-output.txt
+52cd88d94a735d847d4ab34950da151802c2073784c60b679a2083f3e324bde2 16 lab/tasks/T-287-evidence/syntax-check.txt
+54e5213231086ee8ebdae22f2bdab0a75598cb03fb6e8e6cb013eb55c51dddf0 72 lab/tasks/T-287-evidence/history-hash-after.txt

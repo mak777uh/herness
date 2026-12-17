@@ -1,0 +1,32 @@
+{
+ "history_sha256": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+ "rows": 41,
+ "unique": 18,
+ "selected_sources": {
+  "U01": "H-U13",
+  "U02": "H-U14",
+  "U03": "H-U15",
+  "U04": "H-U16",
+  "U05": "H-U16",
+  "U06": "H-U17",
+  "U07": "H-U11",
+  "U08": "H-U9",
+  "U09": "H-U9",
+  "U10": "H-U10",
+  "U11": "H-U12",
+  "U12": "H-U8"
+ },
+ "counts": {
+  "dev/single": 2,
+  "dev/cross": 2,
+  "dev/missing": 1,
+  "dev/ambiguous": 1,
+  "holdout/single": 2,
+  "holdout/cross": 2,
+  "holdout/missing": 1,
+  "holdout/ambiguous": 1
+ },
+ "json": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\reports\\EXTERNAL-USE-1-HISTORY-BANK.json",
+ "md": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\reports\\EXTERNAL-USE-1-HISTORY-BANK.md",
+ "checks_ok": 17
+}

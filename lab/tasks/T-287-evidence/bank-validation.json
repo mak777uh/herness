@@ -1,0 +1,19 @@
+{
+  "history_unchanged": true,
+  "history_rows_41": true,
+  "unique_18": true,
+  "substantive_10_used": true,
+  "bank_12": true,
+  "distinct_texts_12": true,
+  "split_6_6": true,
+  "types_4_4_2_2": true,
+  "dev_specs_6": true,
+  "dev_specs_prompts_match_questions": true,
+  "verbatim_exact": true,
+  "replacements_have_original": true,
+  "source_at_id_present": true,
+  "expected_files_nonempty": true,
+  "no_secret_hits": true,
+  "no_synthetic_probe_text": true,
+  "holdout_not_in_dev_specs": true
+}

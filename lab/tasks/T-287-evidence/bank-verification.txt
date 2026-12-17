@@ -1,0 +1,40 @@
+[ok] schema
+[ok] 12 questions — 12
+[ok] ids unique
+[ok] texts distinct
+[ok] split 6/6
+[ok] types 4/4/2/2
+[ok] history sha matches bank snapshot
+[ok] history rows 41
+[ok] history unchanged by build
+[ok] source at/id present
+[ok] all source ids provenance present
+[ok] verbatim exact wording
+[ok] original text preserved for replacements
+[ok] source row/at/id points at original row
+[ok] all 10 substantive prompt groups used
+[ok] dev/holdout source groups disjoint
+[ok] no excluded/synthetic-probe text selected
+[ok] expected files nonempty
+[ok] missing expected paths declared
+[ok] dev specs count 6
+[ok] dev specs map exactly dev question ids
+[ok] dev specs prompts match questions
+[ok] holdout absent from dev specs
+[ok] run plan not run
+[ok] markdown has 12 ids and dev specs
+[ok] room manifest copies README/NOT-CLAIMED/docs
+[ok] U01 expected file availability matches missing declaration — present=['/mnt/README.md'] absent=[]
+[ok] U02 expected file availability matches missing declaration — present=['/mnt/docs/LAW-AND-CELLS.md', '/mnt/docs/API-PROVIDER-LAW.md'] absent=[]
+[ok] U03 expected file availability matches missing declaration — present=['/mnt/docs/PARTS-VECDHT-R3-R4.md'] absent=['/mnt/parts/VecDHT/README.md']
+[ok] U04 expected file availability matches missing declaration — present=['/mnt/docs/RECOVERY.md', '/mnt/docs/SELF-EXTENSION-MVP.md'] absent=[]
+[ok] U05 expected file availability matches missing declaration — present=['/mnt/docs/RECOVERY.md'] absent=[]
+[ok] U06 expected file availability matches missing declaration — present=['/mnt/docs/UNION-LAYER.md', '/mnt/docs/COMPATIBILITY-GAS.md'] absent=[]
+[ok] U07 expected file availability matches missing declaration — present=['/mnt/docs/PARTS-VECDHT-R3-R4.md'] absent=[]
+[ok] U08 expected file availability matches missing declaration — present=['/mnt/README.md', '/mnt/STATUS.md', '/mnt/docs/RECOVERY.md'] absent=[]
+[ok] U09 expected file availability matches missing declaration — present=['/mnt/README.md', '/mnt/STATUS.md'] absent=['/mnt/lab/ISSUES.md', '/mnt/lab/tasks/board.json']
+[ok] U10 expected file availability matches missing declaration — present=['/mnt/docs/LAW-AND-CELLS.md', '/mnt/docs/API-PROVIDER-LAW.md'] absent=[]
+[ok] U11 expected file availability matches missing declaration — present=['/mnt/docs/SELF-EXTENSION-MVP.md'] absent=[]
+[ok] U12 expected file availability matches missing declaration — present=['/mnt/README.md', '/mnt/STATUS.md', '/mnt/NOT-CLAIMED.md'] absent=[]
+[ok] no secret-pattern hits — []
+T-287 bank verification: 39/39 ok; failed=0

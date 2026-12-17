@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-17T14:31:39Z`; задач: 182; open: 2; active: 1; blocked: 54; done: 125; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-17T14:32:18Z`; задач: 182; open: 2; active: 0; blocked: 54; done: 126; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - `T-286` — D-83 recovery first bounded slice (owner-authorized): launcher/safe-mode/LKG/watchdog foundation, temp+tests
@@ -9,7 +9,7 @@
 
 ## Активные
 
-- `T-287` — EXTERNAL-USE-1: build bank from Harness history (owner: take real questions from history, turn into tasks) (owner: room-ui)
+- —
 
 ## Вопросы, требующие ответа
 

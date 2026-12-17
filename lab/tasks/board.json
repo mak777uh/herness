@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T14:31:39Z",
+  "updated_at": "2026-12-17T14:32:18Z",
   "tasks": [
     {
       "id": "T-101",
@@ -12460,18 +12460,64 @@
       "kind": "review",
       "goal": "Owner direct decision 17.12 17:16: use C:\\111\\herness\\intake\\history.jsonl (read-only; owner-authorized) to source real owner questions; choose 12 distinct real questions (6 dev / 6 holdout) from history (not synthetic E2E probes; include actual audit/task prompts; preserve wording/ids; sanitize any secrets). Build reports/EXTERNAL-USE-1-HISTORY-BANK.md + JSON, with per-question id, original text, source at/timestamp, expected files, split, difficulty/type; propose task specs for the dev batch and write plan for running them under temp protocol (no live runs in this task). Keep history untouched; no active root/GUI changes. Report ambiguous/too-large questions and replacements.",
       "acceptance": "12 real history-sourced questions in 6/6 bank with provenance/proposed tasks; no live calls; evidence.",
-      "status": "claimed",
+      "status": "done",
       "owner": "room-ui",
       "impact": 5,
       "cost": "S",
       "tie": 50,
       "created_at": "2026-12-17T14:23:46Z",
       "claimed_at": "2026-12-17T14:23:46Z",
-      "finished_at": null,
+      "finished_at": "2026-12-17T14:32:18Z",
       "prereg": null,
-      "verdict": null,
-      "evidence": [],
-      "limitations": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "lab/reports/EXTERNAL-USE-1-HISTORY-BANK.md",
+          "sha256": "7059d1e78206481eb3f879702d567b0d598853afdedba6cbc21b2b2f3df02c2d"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/reports/EXTERNAL-USE-1-HISTORY-BANK.json",
+          "sha256": "50f7f4c43480a285c3124091cbdb01d5ea74ffd02e13308e0596ff689caff577"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-287-evidence/REPORT.md",
+          "sha256": "691af2b77773d0826f8ad9bffa27fe64638061fc708a63be0be043ba0b267ba6"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-287-evidence/bank-validation.json",
+          "sha256": "1e762e3cbd20963878dfee486e280cff48fd425a6ea5061467c1375bba529235"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-287-evidence/bank-verification.txt",
+          "sha256": "bdbce36d4ec249592ded6fd38758188bd89a4269c57d13e5f8c810f01930de9e"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-287-evidence/history-snapshot.json",
+          "sha256": "c0307381293b87e7e2015d3222c5a8fcddd3d8ebcf764398e0c75d9f5130ea28"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-287-evidence/build_bank.py",
+          "sha256": "3b29689a95ee6f161617f7140eccbf07ac3a5e5e75082648946faf71d6664f43"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-287-evidence/verify_bank.py",
+          "sha256": "740b463bf3c05063688846151cd878c82b644e03fada50e391ea7c6b3e5b6ef5"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-287-evidence/history-hash-after.txt",
+          "sha256": "54e5213231086ee8ebdae22f2bdab0a75598cb03fb6e8e6cb013eb55c51dddf0"
+        }
+      ],
+      "limitations": "T-287 PASS (bank only; 0 live LLM calls). Source: owner-authorized read-only intake/history.jsonl, sha256 e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e (42741 bytes, 41 rows, unchanged before/after; no active root/GUI/history writes; no sealed/accept/loopmod/gates changes). Audit: 41 rows -> 18 unique task texts -> only 10 unique substantive document/audit prompts (H-U8..H-U17); 8 unique greeting/typo/probe texts excluded (incl. repeated exact-count NOT-CLAIMED probe — 7 occurrences). All 10 substantive prompts used as sources. Bank lab/reports/EXTERNAL-USE-1-HISTORY-BANK.md + .json: 12 distinct questions, 6 dev / 6 holdout, each half 2 single / 2 cross / 1 missing / 1 ambiguous, alternating order; 3 verbatim (U02=H-U14, U03=H-U15, U06=H-U17) + 9 explicit focused replacements (provenance=derived_replacement; original_text/source.row/at/id preserved; all originals are real history prompts; no synthetic probe repeats selected); dev sources H-U13..H-U17 vs holdout H-U8..H-U12 disjoint. Each JSON question has id/text/original_text/split/type/difficulty/provenance/source occurrences/expected_files/expected_missing_files/acceptance/replacement note. U03 missing target /mnt/parts/VecDHT/README.md (history row 31 PASS S10_NOT_FOUND; absent from room manifest); U09 missing /mnt/lab/ISSUES.md + /mnt/lab/tasks/board.json (lab not copied into room). Dev task specs EXTERNAL-USE-1-D01..D06 proposed only (proposed_only_not_run, live_calls=0) with expected files/acceptance/output contract; temp-protocol run plan in JSON, not executed. Verification: bank-validation 17/17; verify_bank 39/39 (source row/at/id match history, verbatim exact, 12 distinct, split/type counts, original text retained, dev/holdout source disjoint, holdout absent from dev specs, expected-file availability vs room manifest, secret scan 10 patterns 0 hits/redactions[]); py_compile rc0. LIMITS: history contains only 10 unique substantive prompts, so 9 of 12 are derived focused replacements, not owner-verbatim wording — strict 12 verbatim substantive history questions do not exist in this file without counting synthetic/probe repeats; original wording is preserved in original_text for every replacement. Bank proposed, not run; no pilot/impact measurement; holdout not used for tuning; future dev runs need separate authorization, temp-only protocol, identical snapshots/prompts, blind scoring. U03/U09 absence inferred from room manifest + history answer; no live room run.",
       "reason": null,
       "question": null,
       "controls": null,

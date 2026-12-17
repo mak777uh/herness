@@ -1,0 +1,159 @@
+{
+  "path": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\intake\\history.jsonl",
+  "sha256": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+  "size": 42741,
+  "rows": 41,
+  "unique_task_texts": 18,
+  "substantive_prompts": [
+    "H-U8",
+    "H-U9",
+    "H-U10",
+    "H-U11",
+    "H-U12",
+    "H-U13",
+    "H-U14",
+    "H-U15",
+    "H-U16",
+    "H-U17"
+  ],
+  "excluded_groups": [
+    {
+      "group": "H-U1",
+      "occurrences": 7,
+      "preview": "Сколько строк в NOT-CLAIMED.md? Ответь только числом."
+    },
+    {
+      "group": "H-U2",
+      "occurrences": 5,
+      "preview": "привет"
+    },
+    {
+      "group": "H-U3",
+      "occurrences": 1,
+      "preview": "рр"
+    },
+    {
+      "group": "H-U4",
+      "occurrences": 1,
+      "preview": "найди все текстовые файлы"
+    },
+    {
+      "group": "H-U5",
+      "occurrences": 4,
+      "preview": "раскажи стих"
+    },
+    {
+      "group": "H-U6",
+      "occurrences": 1,
+      "preview": "найди все"
+    },
+    {
+      "group": "H-U7",
+      "occurrences": 1,
+      "preview": "шалом"
+    },
+    {
+      "group": "H-U18",
+      "occurrences": 2,
+      "preview": "привеь"
+    }
+  ],
+  "source_rows_used": [
+    {
+      "question_id": "U01",
+      "row": 29,
+      "at": "2026-12-16T20:13:52",
+      "id": "T-20261216T201323-1b2ec309",
+      "original_group": "H-U13",
+      "provenance": "derived_replacement"
+    },
+    {
+      "question_id": "U02",
+      "row": 30,
+      "at": "2026-12-16T20:14:20",
+      "id": "T-20261216T201352-3314fff4",
+      "original_group": "H-U14",
+      "provenance": "verbatim_history"
+    },
+    {
+      "question_id": "U03",
+      "row": 31,
+      "at": "2026-12-16T20:14:47",
+      "id": "T-20261216T201420-61f3a70f",
+      "original_group": "H-U15",
+      "provenance": "verbatim_history"
+    },
+    {
+      "question_id": "U04",
+      "row": 32,
+      "at": "2026-12-16T20:15:09",
+      "id": "T-20261216T201447-9f1b5a68",
+      "original_group": "H-U16",
+      "provenance": "derived_replacement"
+    },
+    {
+      "question_id": "U05",
+      "row": 32,
+      "at": "2026-12-16T20:15:09",
+      "id": "T-20261216T201447-9f1b5a68",
+      "original_group": "H-U16",
+      "provenance": "derived_replacement"
+    },
+    {
+      "question_id": "U06",
+      "row": 33,
+      "at": "2026-12-16T20:15:34",
+      "id": "T-20261216T201509-3de1bf9d",
+      "original_group": "H-U17",
+      "provenance": "verbatim_history"
+    },
+    {
+      "question_id": "U07",
+      "row": 20,
+      "at": "2026-12-16T19:52:00",
+      "id": "T-20261216T195154-43f827cf",
+      "original_group": "H-U11",
+      "provenance": "derived_replacement"
+    },
+    {
+      "question_id": "U08",
+      "row": 18,
+      "at": "2026-12-16T19:51:47",
+      "id": "T-20261216T195111-9a279a83",
+      "original_group": "H-U9",
+      "provenance": "derived_replacement"
+    },
+    {
+      "question_id": "U09",
+      "row": 18,
+      "at": "2026-12-16T19:51:47",
+      "id": "T-20261216T195111-9a279a83",
+      "original_group": "H-U9",
+      "provenance": "derived_replacement"
+    },
+    {
+      "question_id": "U10",
+      "row": 22,
+      "at": "2026-12-16T19:55:58",
+      "id": "T-20261216T195547-f922e69d",
+      "original_group": "H-U10",
+      "provenance": "derived_replacement"
+    },
+    {
+      "question_id": "U11",
+      "row": 21,
+      "at": "2026-12-16T19:52:06",
+      "id": "T-20261216T195200-74aa0946",
+      "original_group": "H-U12",
+      "provenance": "derived_replacement"
+    },
+    {
+      "question_id": "U12",
+      "row": 16,
+      "at": "2026-12-16T19:50:34",
+      "id": "T-20261216T195028-0b8f10d1",
+      "original_group": "H-U8",
+      "provenance": "derived_replacement"
+    }
+  ]
+}
