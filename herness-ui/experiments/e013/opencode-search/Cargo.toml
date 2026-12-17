@@ -1,0 +1,13 @@
+[package]
+name = "opencode-search"
+version = "0.0.1"
+description = "Vendored copy (E-013) of opencode-search from anomalyco/opencode-rune (MIT, Copyright (c) 2026 Anomaly): local list search and document find over original UTF-8 text"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+icu_normalizer = { version = "2", default-features = false, features = ["compiled_data"] }
+icu_properties = "2"
+memchr = "2"
+unicode-segmentation = "1"

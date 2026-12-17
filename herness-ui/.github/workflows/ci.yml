@@ -1,0 +1,57 @@
+name: ci
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "."
+
+      - name: Test
+        run: cargo test --release
+
+      - name: Build
+        run: cargo build --release --bins
+
+      - name: Self-test release archive verifier
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $tag = "ci-self-test"
+          $dist = "dist-ci-verify"
+          New-Item -ItemType Directory -Force -Path $dist | Out-Null
+          Copy-Item "target/release/herness-ui.exe" $dist
+          Copy-Item "target/release/herness-cli.exe" $dist
+          Copy-Item "assets/herness.ico" $dist
+          Copy-Item "README.md" $dist
+          Copy-Item "INSTALL.md" $dist
+          Copy-Item "LICENSES" $dist -Recurse
+          $zip = "herness-ui-$tag-windows-x64.zip"
+          Compress-Archive -Path "$dist\*" -DestinationPath $zip -Force
+          $sums = @()
+          foreach ($f in @($zip, "$dist/herness-ui.exe", "$dist/herness-cli.exe")) {
+            $sums += "$((Get-FileHash $f -Algorithm SHA256).Hash)  $(Split-Path $f -Leaf)"
+          }
+          $sums | Set-Content -Path "SHA256SUMS.txt" -Encoding ascii
+          pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/verify_release_archive.ps1 -Zip $zip -Sums SHA256SUMS.txt -ExeDir $dist

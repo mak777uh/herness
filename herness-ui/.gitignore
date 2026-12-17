@@ -1,0 +1,9 @@
+/target/
+/experiments/*/target/
+/data/
+/logs/
+/dist/
+__pycache__/
+*.pyc
+*.exe
+*.pdb
