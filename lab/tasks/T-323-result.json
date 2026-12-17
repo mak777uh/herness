@@ -1,0 +1,14 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {"kind":"file","ref":"lab/tasks/T-323-evidence/01-dense-tasks.png","sha256":"ad4cb99e52944139ff49d07d34b00156fc0990558675981ed710d4a8f687687d"},
+    {"kind":"file","ref":"lab/tasks/T-323-evidence/02-result-short.png","sha256":"f441cf0e1bf14f77d63fd02b712d32e36b7460fc58d8514b619d01aa5032a418"},
+    {"kind":"file","ref":"lab/tasks/T-323-evidence/03-decision-queue.png","sha256":"64b53ae5af2c87520d42157fededc499fb9fc780872b73eae1a97c531e95c500"},
+    {"kind":"file","ref":"lab/reports/T-323-UI-V3-DENSE.md","sha256":"7d1b430121682a8f19b5f70433c9d02095dddbf80712887164000cf883cf8a3f"},
+    {"kind":"file","ref":"lab/reports/T-323-UI-V3-DENSE.json","sha256":"d976ffd3f698992db8119517f3a37ace5c7d01b18ee90a1d96d2ec2ab2754738"},
+    {"kind":"file","ref":"lab/tasks/T-323-evidence/feedback-questions-v3.json","sha256":"0d2a27881d3a0eeef67b542282b477571fc716797556226d3549f5192d9fd4a7"},
+    {"kind":"file","ref":"lab/tasks/T-323-evidence/scope-check.txt","sha256":"70aa412a4ec9413a0157025820fae865b6a16ab2b0c2ac008d4c153d3902da9b"},
+    {"kind":"test","ref":"T-323 static screens v3: 3 PNG verified Pillow (1600x3050, 1600x820, 1600x940), dense HTML has exactly 100 data rows, JSON parsed, pointer check 0; no implementation/deploy/network/LLM/active","rc":0}
+  ],
+  "limitations": "T-323 PASS for static UI v3 screens for owner feedback ONLY. 3 PNG: 01-dense-tasks.png 1600x3050 — exactly 100 compact 26px task rows (not huge cards), statuses by dot/color/short label: ждёт вас 7 / на приёмке 8 / выполняется 5 / выполнена 80; title + one-line result summary; filter/sort «Требует решения · 15» first (7 ждёт вас + 8 на приёмке), then 5 выполняется, 80 выполнена; sort требует решения → срок; filters and counts shown; выполняется dot subtle CSS pulse in HTML source, static frame in PNG. 02-result-short.png 1600x820 — plain 2–3 line result, Подробности and Доказательства (3 источника · 1 файл) collapsed by default via <details> and expandable on click in HTML, one-click Принять / Нужна правка, next step. 03-decision-queue.png 1600x940 — «Пока вас не было» 8 ч: 23 выполнены, 2 готовы к приёмке, 4 решения ждут; queue sorted by urgency with wait time (Срочно 9ч, Сегодня 5ч, До четверга 3ч, Обычное 1ч); each item 2–3 one-click options + «свой вариант» custom field; batch bar «Пакетный ответ · раз в день утром или вечером» with «подставить лучшие варианты» and «Ответить разом · 4»; agent works 24/7 framing. Each screen has 3 short questions printed in footer; captions in report/JSON. All data synthetic, marked «ПРИМЕР · синтетические данные» on every screen; HTML buttons/options/custom fields are demo only (no send/save/accept); PNG static. No agent-world/tech-noise primary view; no implementation/deploy/restart/UI/runtime/state/network/LLM/keys/write/shell/active/new powers/cells; QF hold T-317 NO-GO/BLOCKED 0/4 and T-318 blocked unchanged; owner approval not claimed."
+}

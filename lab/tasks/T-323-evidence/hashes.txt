@@ -1,0 +1,14 @@
+7d1b430121682a8f19b5f70433c9d02095dddbf80712887164000cf883cf8a3f 10297 lab/reports/T-323-UI-V3-DENSE.md
+d976ffd3f698992db8119517f3a37ace5c7d01b18ee90a1d96d2ec2ab2754738 9538 lab/reports/T-323-UI-V3-DENSE.json
+ad4cb99e52944139ff49d07d34b00156fc0990558675981ed710d4a8f687687d 362271 lab/tasks/T-323-evidence/01-dense-tasks.png
+f441cf0e1bf14f77d63fd02b712d32e36b7460fc58d8514b619d01aa5032a418 64207 lab/tasks/T-323-evidence/02-result-short.png
+64b53ae5af2c87520d42157fededc499fb9fc780872b73eae1a97c531e95c500 95028 lab/tasks/T-323-evidence/03-decision-queue.png
+40bb807429f6c2a910ac2a2617f29f12b695f0c92c1d5de86b5f9ab8af827f6d 37158 lab/tasks/T-323-evidence/screen-01-dense-tasks.html
+7a7215320c94773f12552b40354aa0b733aa4d26b17c04a9ff0d66bdcc52e103 5327 lab/tasks/T-323-evidence/screen-02-result-short.html
+677f5dd96f820b248a35d12ca61774e0e146309605a5c5cfd0a2514c1e72a2b5 8006 lab/tasks/T-323-evidence/screen-03-decision-queue.html
+6d81c2175e72a5a8d3a60bafdbcc1697f68b969701c1bb9a8b14e5e8e3de2e83 10922 lab/tasks/T-323-evidence/v3.css
+d067dfe1304863caf2d421124eeded79fd0d9b38535c85cafec9cf9964342dff 7154 lab/tasks/T-323-evidence/make_dense_screen.py
+0d2a27881d3a0eeef67b542282b477571fc716797556226d3549f5192d9fd4a7 2703 lab/tasks/T-323-evidence/feedback-questions-v3.json
+a4b66c42545f22a12e857a3fca33f59047b72d968b6613a4aac6e91fa1adb353 2525 lab/tasks/T-323-evidence/README.md
+70aa412a4ec9413a0157025820fae865b6a16ab2b0c2ac008d4c153d3902da9b 266 lab/tasks/T-323-evidence/scope-check.txt
+34671c95ce749f8a9b588c7d1715cba2ef738f580aa8598a4b1b15058a7167e7 12900 lab/tasks/T-323-evidence/build_t323.py

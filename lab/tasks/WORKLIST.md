@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T23:09:30Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T23:26:03Z`.
 
 ## Сводка
-- всего задач: 217
-- open: 0; active: 0; blocked: 56; done: 161
+- всего задач: 218
+- open: 0; active: 0; blocked: 56; done: 162
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -137,6 +137,7 @@
 
 ## Закрытые (последние)
 
+- `T-323` — PASS · 2026-12-17T23:26:03Z — D-126 UI v3: dense 100-task list, short result summary with collapsed details, one-click/batch decision queue
 - `T-322` — PASS · 2026-12-17T23:09:30Z — D-125 UI variant boards: 6 sheets of functional chunks × 4 numbered options for owner selection
 - `T-321` — PASS · 2026-12-17T22:58:55Z — D-124 UI v2: owner tasks ↔ agent results ↔ goal movement — simplified screens + simple questions
 - `T-320` — PASS · 2026-12-17T22:40:42Z — D-123 UI reframe: owner↔agent-mediator coordination surface — first concept/prototype for owner feedback
@@ -156,7 +157,6 @@
 - `T-304` — PASS · 2026-12-17T19:38:37Z — AUDIT integration — merge all findings/ideas into plan, no silent discard
 - `T-303` — PASS · 2026-12-17T19:27:08Z — AUDIT 3 — architecture/experiments audit + ordering of CELL-TOOLS-R1 ideas (no implementation)
 - `T-302` — PASS · 2026-12-17T19:12:04Z — AUDIT 2 — code/security factual audit of CELL-TOOLS-R1 claims (read-only)
-- `T-301` — PASS · 2026-12-17T18:56:02Z — Owner-directed audit-first pass: trace D-103/D-104 + CELL-TOOLS-R1 into plan; audit capability/network/coding claims
 
 ## Stuck-guard
 

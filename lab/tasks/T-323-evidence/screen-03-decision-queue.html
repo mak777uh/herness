@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=1600, initial-scale=1">
+<title>T-323 — очередь решений</title><link rel="stylesheet" href="v3.css">
+<style>
+  .custom input{border:0;background:transparent;outline:none;font:inherit;color:var(--ink);width:140px;min-width:0}
+  .custom input::placeholder{color:#8a938b}
+  .batchcheck{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#33443a;white-space:nowrap}
+  .batchcheck .box{width:16px;height:16px;border:1px solid #aab5ab;border-radius:4px;background:var(--green);color:#fffdf6;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:750}
+</style></head>
+<body>
+<header class="top">
+  <div class="brand">herness <span>решения</span></div>
+  <div class="top-title"><b>Очередь решений</b></div>
+  <div class="toplink" style="margin-left:auto">← <b>Мои задачи</b></div>
+  <div class="sample" style="margin-left:0">ПРИМЕР · синтетические данные</div>
+</header>
+<div class="screen" style="height:calc(940px - 62px)">
+  <main class="main" style="padding-top:20px;padding-bottom:14px">
+    <div class="while-away">
+      <div class="while-title">Пока вас не было<small>8 часов · вы не у ноутбука</small></div>
+      <div class="awaystats">
+        <div class="awaystat"><b>23</b>задачи выполнены</div>
+        <div class="awaystat"><b>2</b>результата готовы к приёмке</div>
+        <div class="awaystat"><b>4</b>решения ждут вас</div>
+      </div>
+      <div class="awhint">Агент работал 24/7. Всё, что требует вашего выбора, собрано ниже.</div>
+    </div>
+
+    <div class="dhead">
+      <div><h2>Очередь решений</h2><div class="sub">Сначала то, где решение ждёт дольше и срок горит. Можно ответить сразу на все.</div></div>
+      <div class="sortchips"><span class="chip active">По срочности ↓</span><span class="chips">4 решения</span></div>
+    </div>
+
+    <div class="dlist">
+      <section class="ditem red" data-item="1">
+        <div class="urg"><span class="u">Срочно</span><span class="wait">ждёт 9 ч</span></div>
+        <div>
+          <div class="dtitle">Выбрать дату старта</div>
+          <div class="ddesc">От даты зависит план запуска и следующие шаги.</div>
+          <div class="opts">
+            <span class="opt" data-opt="12 января">12 января</span>
+            <span class="opt" data-opt="19 января">19 января</span>
+            <span class="custom">✎ <input type="text" placeholder="свой вариант…" aria-label="Свой вариант для выбора даты старта"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="ditem amber" data-item="2">
+        <div class="urg"><span class="u">Сегодня</span><span class="wait">ждёт 5 ч</span></div>
+        <div>
+          <div class="dtitle">Подтвердить письмо клиенту</div>
+          <div class="ddesc">Черновик готов — можно отправлять.</div>
+          <div class="opts">
+            <span class="opt" data-opt="Отправить">Отправить</span>
+            <span class="opt" data-opt="Доработать">Доработать</span>
+            <span class="opt" data-opt="Показать ещё раз">Показать ещё раз</span>
+            <span class="custom">✎ <input type="text" placeholder="свой вариант…" aria-label="Свой вариант для письма клиенту"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="ditem amber" data-item="3">
+        <div class="urg"><span class="u">До четверга</span><span class="wait">ждёт 3 ч</span></div>
+        <div>
+          <div class="dtitle">Что сделать с риском в договоре</div>
+          <div class="ddesc">Пункт 5.2: риск задержки на две недели.</div>
+          <div class="opts">
+            <span class="opt" data-opt="Принять риск">Принять риск</span>
+            <span class="opt" data-opt="Исключить пункт">Исключить пункт</span>
+            <span class="opt" data-opt="Спросить клиента">Спросить клиента</span>
+            <span class="custom">✎ <input type="text" placeholder="свой вариант…" aria-label="Свой вариант для риска в договоре"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="ditem blue" data-item="4">
+        <div class="urg"><span class="u">Обычное</span><span class="wait">ждёт 1 ч</span></div>
+        <div>
+          <div class="dtitle">Опубликовать сводку по договору?</div>
+          <div class="ddesc">Сводка готова, клиент ждёт.</div>
+          <div class="opts">
+            <span class="opt" data-opt="Опубликовать">Опубликовать</span>
+            <span class="opt" data-opt="Не публиковать">Не публиковать</span>
+            <span class="opt" data-opt="Позже">Позже</span>
+            <span class="custom">✎ <input type="text" placeholder="свой вариант…" aria-label="Свой вариант для публикации сводки"></span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="batchbar">
+      <div class="btext"><b>Пакетный ответ</b> · раз в день утром или вечером<br>Агент работает 24/7 — вы отвечаете, когда удобно.</div>
+      <label class="batchcheck"><span class="box">✓</span>подставить лучшие варианты</label>
+      <button class="btn primary small" id="batch-btn" type="button">Ответить разом · 4</button>
+    </div>
+    <div class="tiny" style="margin-top:7px">Кнопки и поля — элемент статического примера; в прототипе ничего не отправляется.</div>
+  </main>
+
+  <footer class="qfoot">
+    <div class="qfoot-title">Вопросы к вам</div>
+    <div class="questions">
+      <div class="question"><span class="qnum">1</span><span>Понятно ли, почему задачи именно в таком порядке?</span></div>
+      <div class="question"><span class="qnum">2</span><span>Удобны ли готовые ответы в один клик и поле «свой вариант»?</span></div>
+      <div class="question"><span class="qnum">3</span><span>Хотите ли отвечать пакетно — раз в день или два?</span></div>
+    </div>
+  </footer>
+</div>
+<div id="demo-toast" role="status" aria-live="polite" style="display:none;position:fixed;right:28px;bottom:108px;background:#1e2b25;color:#fffdf6;padding:11px 15px;border-radius:10px;font-size:15px"></div>
+<script>
+  document.addEventListener('click', function (e) {
+    var opt = e.target.closest('.opt');
+    if (opt) {
+      var item = opt.closest('.ditem');
+      item.querySelectorAll('.opt').forEach(function (o) { o.classList.toggle('selected', o === opt); });
+      return;
+    }
+    if (e.target.closest('#batch-btn')) {
+      var t = document.getElementById('demo-toast');
+      t.textContent = 'Прототип: пакетный ответ не отправлен. Это пример.';
+      t.style.display = 'block';
+      clearTimeout(window.__demoTimer);
+      window.__demoTimer = setTimeout(function () { t.style.display = 'none'; }, 2600);
+    }
+  });
+</script>
+</body></html>

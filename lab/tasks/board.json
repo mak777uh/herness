@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T23:09:30Z",
+  "updated_at": "2026-12-17T23:26:03Z",
   "tasks": [
     {
       "id": "T-101",
@@ -16125,6 +16125,71 @@
         }
       ],
       "limitations": "T-322 PASS for static UI variant boards only (D-125). Six separate PNG boards 1600x1320, 4 labelled variants each (24 total) with short name/caption and one optional question per board: A tasks/statuses (A1 kanban columns, A2 focused inbox, A3 timeline, A4 compact list); B task→result (B1 two columns, B2 result-first one-page, B3 compare by criteria, B4 brief+evidence); C acceptance/decision (C1 two big actions, C2 checklist, C3 segmented decision, C4 feedback field); D goal (D1 milestone cards, D2 vertical roadmap, D3 owner→agent steps, D4 focus next step); E evidence+next step (E1 compact chip, E2 expandable panel, E3 claim→source table, E4 evidence checklist); F chat/comments (F1 tab, F2 comment thread under result, F3 ask bar, F4 side panel). Focus owner tasks↔agent result↔goal; no agent-world/environment/run/technical primary view. All synthetic data marked «ПРИМЕР · синтетические данные» on every board; synthetic scenario consistent. Owner selects by codes (can choose several/none); HTML/CSS sources local static only, no actions/acceptance sent. No implementation, deploy/restart, herness-ui/runtime/state changes, no network/LLM/keys/write/shell/active/new powers/agents/cells; QF hold T-317 NO-GO/BLOCKED 0/4 and T-318 blocked unchanged; owner approval not claimed; next full mock separate after selection. Pointer gate 0.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-323",
+      "title": "D-126 UI v3: dense 100-task list, short result summary with collapsed details, one-click/batch decision queue",
+      "kind": "review",
+      "goal": "D-126 owner feedback on UI v2. Build next static v3 exactly around: (1) DENSE task list for up to ~100 tasks, not huge cards: compact rows, status by color/dot/short label (e.g. выполняется/выполнена/ждёт вас/на приёмке; subtle animation only as concept), one-line title + one-line very short result summary; sorting/filter for 'требует решения' first, priority/deadline; no huge hero. (2) RESULT screen: short plain-language statement of what was done (2-3 lines), details/evidence collapsed by default below (click to expand); minimal actions one-click Accept/Needs change; no wall of text. (3) One-click DECISION queue: all items needing owner decision sorted by urgency/waiting; each has 2-3 quick answer options (one click) plus custom text below; bulk/batch 'ответить на все' flow for a twice-a-day review (agent works 24/7, owner sleeps/not at laptop after); show 'что случилось, пока вас не было' summary if useful. No agent-world primary view; focus my tasks ↔ agent result ↔ goal. Static PNG(s), synthetic data, no implementation/deploy/network/LLM/active/new powers; QF-hold/T-318 blocked unchanged.",
+      "acceptance": "3 readable PNG (dense task list; plain result + collapsed details; one-click decision queue with custom + sort/batch) + captions + few confirmation questions; synthetic/static; no agent-world; no implementation/deploy.",
+      "status": "done",
+      "owner": "room-ui",
+      "impact": 5,
+      "cost": "M",
+      "tie": 76,
+      "created_at": "2026-12-17T23:20:50Z",
+      "claimed_at": "2026-12-17T23:20:50Z",
+      "finished_at": "2026-12-17T23:26:03Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-323-evidence/01-dense-tasks.png",
+          "sha256": "ad4cb99e52944139ff49d07d34b00156fc0990558675981ed710d4a8f687687d"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-323-evidence/02-result-short.png",
+          "sha256": "f441cf0e1bf14f77d63fd02b712d32e36b7460fc58d8514b619d01aa5032a418"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-323-evidence/03-decision-queue.png",
+          "sha256": "64b53ae5af2c87520d42157fededc499fb9fc780872b73eae1a97c531e95c500"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/reports/T-323-UI-V3-DENSE.md",
+          "sha256": "7d1b430121682a8f19b5f70433c9d02095dddbf80712887164000cf883cf8a3f"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/reports/T-323-UI-V3-DENSE.json",
+          "sha256": "d976ffd3f698992db8119517f3a37ace5c7d01b18ee90a1d96d2ec2ab2754738"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-323-evidence/feedback-questions-v3.json",
+          "sha256": "0d2a27881d3a0eeef67b542282b477571fc716797556226d3549f5192d9fd4a7"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-323-evidence/scope-check.txt",
+          "sha256": "70aa412a4ec9413a0157025820fae865b6a16ab2b0c2ac008d4c153d3902da9b"
+        },
+        {
+          "kind": "test",
+          "ref": "T-323 static screens v3: 3 PNG verified Pillow (1600x3050, 1600x820, 1600x940), dense HTML has exactly 100 data rows, JSON parsed, pointer check 0; no implementation/deploy/network/LLM/active",
+          "rc": 0
+        }
+      ],
+      "limitations": "T-323 PASS for static UI v3 screens for owner feedback ONLY. 3 PNG: 01-dense-tasks.png 1600x3050 — exactly 100 compact 26px task rows (not huge cards), statuses by dot/color/short label: ждёт вас 7 / на приёмке 8 / выполняется 5 / выполнена 80; title + one-line result summary; filter/sort «Требует решения · 15» first (7 ждёт вас + 8 на приёмке), then 5 выполняется, 80 выполнена; sort требует решения → срок; filters and counts shown; выполняется dot subtle CSS pulse in HTML source, static frame in PNG. 02-result-short.png 1600x820 — plain 2–3 line result, Подробности and Доказательства (3 источника · 1 файл) collapsed by default via <details> and expandable on click in HTML, one-click Принять / Нужна правка, next step. 03-decision-queue.png 1600x940 — «Пока вас не было» 8 ч: 23 выполнены, 2 готовы к приёмке, 4 решения ждут; queue sorted by urgency with wait time (Срочно 9ч, Сегодня 5ч, До четверга 3ч, Обычное 1ч); each item 2–3 one-click options + «свой вариант» custom field; batch bar «Пакетный ответ · раз в день утром или вечером» with «подставить лучшие варианты» and «Ответить разом · 4»; agent works 24/7 framing. Each screen has 3 short questions printed in footer; captions in report/JSON. All data synthetic, marked «ПРИМЕР · синтетические данные» on every screen; HTML buttons/options/custom fields are demo only (no send/save/accept); PNG static. No agent-world/tech-noise primary view; no implementation/deploy/restart/UI/runtime/state/network/LLM/keys/write/shell/active/new powers/cells; QF hold T-317 NO-GO/BLOCKED 0/4 and T-318 blocked unchanged; owner approval not claimed.",
       "reason": null,
       "question": null,
       "controls": null,

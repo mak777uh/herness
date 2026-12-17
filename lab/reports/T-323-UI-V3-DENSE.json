@@ -1,0 +1,164 @@
+{
+  "id": "T-323-UI-V3-DENSE",
+  "task": "T-323",
+  "status": "STATIC SCREENS v3 for owner feedback; not implementation/deploy/new powers",
+  "verdict": "PASS",
+  "at": "2026-12-17T23:25:37Z",
+  "authority": "D-126 owner feedback on T-321/T-322: dense 100-task list with compact rows/status colors; short plain result with collapsed details; one-click/custom/batch decision queue sorted by urgency; agent 24/7 + what happened while away; D-124 focus tasks↔result↔goal; QF hold T-317 NO-GO/BLOCKED and T-318 blocked unchanged",
+  "primary_doc": {
+    "ref": "lab/reports/T-323-UI-V3-DENSE.md",
+    "sha256": "7d1b430121682a8f19b5f70433c9d02095dddbf80712887164000cf883cf8a3f",
+    "bytes": 10297
+  },
+  "screens": [
+    {
+      "screen": 1,
+      "title": "Мои задачи — плотный список 100 задач",
+      "png": "01-dense-tasks.png",
+      "html": "screen-01-dense-tasks.html",
+      "dimensions": "1600x3050",
+      "caption": "100 задач · сначала то, что требует вашего решения. В строке — название, короткий результат и статус.",
+      "questions": [
+        "Удобно ли, что задач 100, а каждая — одна строка?",
+        "Понятны ли статусы по цвету и короткой метке?",
+        "Что должно быть первым в списке: решение или срок?"
+      ],
+      "contents": "100 compact 26px rows; statuses ждёт вас/на приёмке/выполняется/выполнена by color+dot+short label; filter/sort Требует решения first: 15 (7 ждёт вас + 8 на приёмке), then 5 выполняется, 80 выполнена; each row title + one-line result summary; filters Требует решения 15/Все 100/Выполняется 5/На приёмке 8/Выполнено 80; sort требует решения → срок; light pulse for выполняется in HTML source (static frame in PNG)",
+      "png_sha256": "ad4cb99e52944139ff49d07d34b00156fc0990558675981ed710d4a8f687687d",
+      "html_sha256": "40bb807429f6c2a910ac2a2617f29f12b695f0c92c1d5de86b5f9ab8af827f6d"
+    },
+    {
+      "screen": 2,
+      "title": "Результат — коротко, подробности свёрнуты",
+      "png": "02-result-short.png",
+      "html": "screen-02-result-short.html",
+      "dimensions": "1600x820",
+      "caption": "Коротко — что сделано. Подробности и доказательства — ниже, по клику.",
+      "questions": [
+        "Понятно ли за несколько секунд, что сделано?",
+        "Достаточно ли короткого описания или что-то важное потерялось?",
+        "Удобно ли, что подробности и доказательства свёрнуты?"
+      ],
+      "contents": "plain-language result in 2-3 lines; details <details> (task, criteria, what's inside) and evidence <details> (3 sources · 1 file) collapsed by default, expandable on click in HTML; one-click actions Принять / Нужна правка; next-step line",
+      "png_sha256": "f441cf0e1bf14f77d63fd02b712d32e36b7460fc58d8514b619d01aa5032a418",
+      "html_sha256": "7a7215320c94773f12552b40354aa0b733aa4d26b17c04a9ff0d66bdcc52e103"
+    },
+    {
+      "screen": 3,
+      "title": "Очередь решений — one-click/свой вариант/пакетно",
+      "png": "03-decision-queue.png",
+      "html": "screen-03-decision-queue.html",
+      "dimensions": "1600x940",
+      "caption": "Сначала то, где решение ждёт дольше и срок горит. Можно ответить сразу на все.",
+      "questions": [
+        "Понятно ли, почему задачи именно в таком порядке?",
+        "Удобны ли готовые ответы в один клик и поле «свой вариант»?",
+        "Хотите ли отвечать пакетно — раз в день или два?"
+      ],
+      "contents": "«Пока вас не было» 8h summary: 23 done, 2 ready for acceptance, 4 decisions waiting; 4 decision items sorted by urgency with wait time: Срочно 9h / Сегодня 5h / До четверга 3h / Обычное 1h; each 2-3 one-click options + custom field «свой вариант»; bottom batch bar «Ответить разом · 4» with best-options checkbox; agent works 24/7; HTML options/batch buttons demo only",
+      "png_sha256": "64b53ae5af2c87520d42157fededc499fb9fc780872b73eae1a97c531e95c500",
+      "html_sha256": "677f5dd96f820b248a35d12ca61774e0e146309605a5c5cfd0a2514c1e72a2b5"
+    }
+  ],
+  "dense_list": {
+    "rows": 100,
+    "row_height_px": 26,
+    "status_counts": {
+      "ждёт вас": 7,
+      "на приёмке": 8,
+      "выполняется": 5,
+      "выполнена": 80
+    },
+    "requires_decision_first": 15,
+    "sort": "требует решения → срок",
+    "filters": [
+      "Требует решения · 15",
+      "Все · 100",
+      "Выполняется · 5",
+      "На приёмке · 8",
+      "Выполнено · 80"
+    ],
+    "tall_png_reason": "all 100 rows visible for audit; 1600x3050; not giant cards",
+    "animation_note": "выполняется dot has subtle pulse via CSS in HTML source; PNG is a static frame"
+  },
+  "result_screen": {
+    "short_plain_lines": "2-3 lines; no wall of text",
+    "details_evidence_collapsed_by_default": true,
+    "html_details_expand_on_click": true,
+    "actions": [
+      "Принять",
+      "Нужна правка"
+    ],
+    "buttons_demo_only": true
+  },
+  "decision_queue": {
+    "sorted_by": "urgency/waiting time",
+    "count": 4,
+    "items": [
+      {
+        "title": "Выбрать дату старта",
+        "urgency": "Срочно",
+        "waited": "9 ч",
+        "options": [
+          "12 января",
+          "19 января"
+        ]
+      },
+      {
+        "title": "Подтвердить письмо клиенту",
+        "urgency": "Сегодня",
+        "waited": "5 ч",
+        "options": [
+          "Отправить",
+          "Доработать",
+          "Показать ещё раз"
+        ]
+      },
+      {
+        "title": "Что сделать с риском в договоре",
+        "urgency": "До четверга",
+        "waited": "3 ч",
+        "options": [
+          "Принять риск",
+          "Исключить пункт",
+          "Спросить клиента"
+        ]
+      },
+      {
+        "title": "Опубликовать сводку по договору?",
+        "urgency": "Обычное",
+        "waited": "1 ч",
+        "options": [
+          "Опубликовать",
+          "Не публиковать",
+          "Позже"
+        ]
+      }
+    ],
+    "each_has_custom_field": true,
+    "batch_panel": "Пакетный ответ · раз в день утром или вечером; checkbox подставить лучшие варианты; button Ответить разом · 4",
+    "while_away": "Пока вас не было: 8 часов; 23 задачи выполнены; 2 результата готовы к приёмке; 4 решения ждут вас; агент работал 24/7",
+    "buttons_demo_only": true
+  },
+  "constraints": {
+    "synthetic_data": true,
+    "static_only": true,
+    "no_implementation": true,
+    "no_deploy": true,
+    "no_restart": true,
+    "no_ui_runtime_state_changes": true,
+    "no_network_llm_keys": true,
+    "no_new_powers": true,
+    "qf_hold": "T-317 NO-GO/BLOCKED 0/4; T-318 blocked unchanged",
+    "agent_world_primary": false
+  },
+  "not_claimed": [
+    "not implementation",
+    "not active deploy/restart",
+    "no owner approval",
+    "no real tasks/results/goals/costs",
+    "no impact/life/QF proof",
+    "no new capabilities/tools/network/keys/LLM/write/shell/agents/cells/active"
+  ],
+  "limitations": "T-323 PASS for static UI v3 screens only: 3 PNGs (1600x3050 dense 100-row task list; 1600x820 short result; 1600x940 decision queue) + captions + 3 short questions per screen printed in footer + HTML/CSS sources. Dense list: 100 compact 26px rows, statuses by dot/color/label (ждёт вас/на приёмке/выполняется/выполнена), one-line title+result, Требует решения first (15 rows: 7 ждёт вас + 8 на приёмке; then 5 выполняется, 80 выполнена), filters/sort. Result screen: plain 2-3 line summary, details/evidence <details> collapsed by default and expandable in HTML, one-click Accept/Needs fix; buttons demo only. Decision queue: 4 items sorted by urgency, 2-3 one-click options each + custom field, while-away block (8h, 23 done, 2 ready, 4 decisions), batch bar for twice-a-day review, agent 24/7 framing. No agent-world/tech noise primary. All synthetic data marked; no implementation/deploy/restart/UI/runtime/state changes/network/LLM/keys/write/shell/active/new powers/cells; QF hold T-317 NO-GO/BLOCKED 0/4 and T-318 blocked unchanged; owner approval not claimed. Pointer gate 0."
+}

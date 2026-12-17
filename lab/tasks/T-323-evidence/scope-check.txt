@@ -1,0 +1,1 @@
+T-323 static UI v3 screens only: 3 PNG + HTML/CSS sources/report/evidence; synthetic data marked; no implementation/deploy/restart/UI/runtime/state/network/LLM/keys/active/write/shell/new powers; no agent-world primary; QF hold T-317 NO-GO/T-318 blocked unchanged.

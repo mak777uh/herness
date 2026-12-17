@@ -1,0 +1,44 @@
+{
+  "schema": "herness.t323-feedback.v1",
+  "task": "T-323",
+  "at": "2026-12-17T23:25:37Z",
+  "status": "static v3 screens for owner feedback; synthetic data; buttons/inputs demo only",
+  "how": "show three PNGs; after each screen read only its 3 questions printed on PNG; record answers; do not ask architecture questions",
+  "screens": [
+    {
+      "screen": 1,
+      "title": "Мои задачи — плотный список 100 задач",
+      "png": "01-dense-tasks.png",
+      "caption": "100 задач · сначала то, что требует вашего решения. В строке — название, короткий результат и статус.",
+      "questions": [
+        "Удобно ли, что задач 100, а каждая — одна строка?",
+        "Понятны ли статусы по цвету и короткой метке?",
+        "Что должно быть первым в списке: решение или срок?"
+      ]
+    },
+    {
+      "screen": 2,
+      "title": "Результат — коротко, подробности свёрнуты",
+      "png": "02-result-short.png",
+      "caption": "Коротко — что сделано. Подробности и доказательства — ниже, по клику.",
+      "questions": [
+        "Понятно ли за несколько секунд, что сделано?",
+        "Достаточно ли короткого описания или что-то важное потерялось?",
+        "Удобно ли, что подробности и доказательства свёрнуты?"
+      ]
+    },
+    {
+      "screen": 3,
+      "title": "Очередь решений — one-click/свой вариант/пакетно",
+      "png": "03-decision-queue.png",
+      "caption": "Сначала то, где решение ждёт дольше и срок горит. Можно ответить сразу на все.",
+      "questions": [
+        "Понятно ли, почему задачи именно в таком порядке?",
+        "Удобны ли готовые ответы в один клик и поле «свой вариант»?",
+        "Хотите ли отвечать пакетно — раз в день или два?"
+      ]
+    }
+  ],
+  "synthetic_data": "all tasks/numbers/times/statuses/comments/while-away counts are invented example; badge «ПРИМЕР · синтетические данные» on every screen",
+  "demo_only": "HTML buttons/options/custom fields are mock; no acceptance/sending/saving; PNG static"
+}

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=1600, initial-scale=1">
+<title>T-323 — короткий результат</title><link rel="stylesheet" href="v3.css"></head>
+<body>
+<header class="top">
+  <div class="brand">herness <span>результат</span></div>
+  <div class="top-title"><b>Результат</b></div>
+  <div class="sample">ПРИМЕР · синтетические данные</div>
+</header>
+<div class="screen" style="height:calc(820px - 62px)">
+  <main class="main">
+    <div class="result-wrap">
+      <div class="backlink"><a href="screen-01-dense-tasks.html">← Мои задачи</a></div>
+      <div class="head" style="margin-bottom:8px">
+        <div><h1>Результат</h1><p class="sub">Коротко — что сделано. Подробности и доказательства — ниже, по клику.</p></div>
+        <div class="headnote">Экран 2 из 3</div>
+      </div>
+      <div class="taskline"><span class="tname">Подготовить сводку по договору</span><span class="badge green"><span class="dot green"></span>На приёмке у вас</span></div>
+      <p class="short-result">Сводка готова. В ней — <b>четыре главных условия</b> договора и <b>два риска</b>. Каждая цифра снабжена ссылкой на нужный пункт.</p>
+      <div class="quick-actions">
+        <button class="btn primary" type="button" data-demo="Принять">Принять</button>
+        <button class="btn" type="button" data-demo="Нужна правка">Нужна правка</button>
+      </div>
+      <p class="nextline">После принятия сводка уходит клиенту. Если нужна правка — напишите, что изменить.</p>
+
+      <div class="collapsed">
+        <details class="fold">
+          <summary><span class="chev">▸</span><span>Подробности</span><span class="hint">задача, критерии и что внутри</span></summary>
+          <div class="foldbody">
+            <b>Задача:</b> подготовить краткую сводку по договору для клиента.<br>
+            <b>Критерий приёмки:</b>
+            <div class="crit-row"><span class="chk">✓</span><span>Суть, сроки и риски — на одной странице.</span></div>
+            <div class="crit-row"><span class="chk">✓</span><span>Каждая цифра — со ссылкой на пункт договора.</span></div>
+            <div class="crit-row"><span class="chk">✓</span><span>Без юридических выводов.</span></div>
+            <div class="hintline">Внутри: 4 ключевых условия, 2 риска, ссылки на пункты 3.1, 5.2 и 7.4.</div>
+          </div>
+        </details>
+        <details class="fold">
+          <summary><span class="chev">▸</span><span>Доказательства</span><span class="hint">3 источника · 1 файл</span></summary>
+          <div class="foldbody">
+            <ul>
+              <li><b>Договор, п. 3.1</b> — сроки поставки.</li>
+              <li><b>Договор, п. 5.2</b> — риск задержки.</li>
+              <li><b>Договор, п. 7.4</b> — ответственность и штраф.</li>
+              <li><b>svodka.pdf</b> — итоговая сводка на одну страницу.</li>
+            </ul>
+            <div class="hintline">Нажмите «Доказательства», чтобы закрыть панель.</div>
+          </div>
+        </details>
+      </div>
+      <div class="hintline">Кнопки в примере ничего не отправляют. Всё — синтетический пример.</div>
+    </div>
+  </main>
+  <footer class="qfoot">
+    <div class="qfoot-title">Вопросы к вам</div>
+    <div class="questions">
+      <div class="question"><span class="qnum">1</span><span>Понятно ли за несколько секунд, что сделано?</span></div>
+      <div class="question"><span class="qnum">2</span><span>Достаточно ли короткого описания или что-то важное потерялось?</span></div>
+      <div class="question"><span class="qnum">3</span><span>Удобно ли, что подробности и доказательства свёрнуты?</span></div>
+    </div>
+  </footer>
+</div>
+<div id="demo-toast" role="status" aria-live="polite" style="display:none;position:fixed;right:28px;bottom:112px;background:#1e2b25;color:#fffdf6;padding:11px 15px;border-radius:10px;font-size:15px"></div>
+<script>
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-demo]');
+    if (!b) return;
+    var t = document.getElementById('demo-toast');
+    t.textContent = 'Прототип: «' + b.dataset.demo + '» не отправлено. Это пример.';
+    t.style.display = 'block';
+    clearTimeout(window.__demoTimer);
+    window.__demoTimer = setTimeout(function () { t.style.display = 'none'; }, 2600);
+  });
+</script>
+</body></html>
