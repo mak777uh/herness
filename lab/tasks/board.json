@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T00:20:11Z",
+  "updated_at": "2026-12-17T00:29:54Z",
   "tasks": [
     {
       "id": "T-101",
@@ -9118,6 +9118,83 @@
       "trace_id": null,
       "blocked_by": [
         "T-193"
+      ]
+    },
+    {
+      "id": "T-195",
+      "title": "OPT-023: count task 4 LLM calls/provider/tool-loop — безопасный prompt/tool-loop кандидат",
+      "kind": "review",
+      "goal": "T-194 fresh vs warm: count 'Сколько строк в NOT-CLAIMED.md' 16.7–17.5s, 4 calls, provider 11.5–12.1s (fresh+warm); M2 account/latency; not host. Investigate WHY 4 calls (read/list/search/answer?) and whether a safe prompt/tool-loop/instruction/prereg candidate reduces calls/time without weakening correctness/claims; test temp 8792/8797+lock, same cases/controls; no sealed/loopmod/main/accept/gates changes; if no safe win, document OPT-023. No active.",
+      "acceptance": "Call/tool trace + root cause; safe candidate/prereg or explicit limitation; temp before/after; M1/G2/OPT-023 updated; no sealed/active.",
+      "status": "done",
+      "owner": "herness-dev",
+      "impact": 4,
+      "cost": "M",
+      "tie": 25,
+      "created_at": "2026-12-17T00:20:36Z",
+      "claimed_at": "2026-12-17T00:20:37Z",
+      "finished_at": "2026-12-17T00:29:54Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "T-195 E-0197 prereg sealed/registered (187 preregs sensitivity, registry198); final6 3 control/3 candidate alternating count: control 3/3 PASS/44 calls4 median15.5s/provider10103ms; candidate 3/3 PASS/44 calls3 median13.3s/provider9113ms; explore 2+2 consistent 4→3 calls 14.5→10.1s; all PASS/44; no gates/claims change",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "T-195 root cause: read tool 8KiB chunks (loopmod.rs READ_OUTPUT) → 3 reads (1→36→43) inherent; control adds list/search = 4 tool calls/5 llm_start; candidate path hint removes search → 3 tool calls/4 llm_start; further reduction needs read metadata/loopmod (out of scope). M1 NOT MET; G2 unchanged; OPT-023 remains OPEN for adoption; canonical bank unchanged",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "T-195 CI 43645a1 run 49940330759 success; T-195 commit pending; root guard false, lock free, fast rc0 01:53:10; only active room 8791, no 8792/8797/qemu; active GUI 31092 untouched; no sealed/room/W03/W18/accept/gates changes",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "T-195 coverage M1/M2 updated; verify OK; evidence temp 8792/8797+lock only",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-195-evidence/summary.json",
+          "sha256": "3b0d3f5c1ab98783366d227944e02968a23614e5ebdfe6f6a3c84673be0ba031"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-195-evidence/REPORT.md",
+          "sha256": "9550bd5e01e381300248bd0b468155a937fcb4bc9ad18537fa7a525e522cedb6"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-195-evidence/final6-result.json",
+          "sha256": "53476267d10a05c45ca6543c6ad6d9eebef7cc080220a2d17a6b2d6395a0ceae"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-195-evidence/explore-result.json",
+          "sha256": "7f6b0ba6a13b97f1b4c59487b7a1270c54eca63cdcd16dec9216fd50b90628bb"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/prereg/OPT-023-COUNT-PATH-HINT-R1.json",
+          "sha256": "617987300f53d7ffbf2b5f133e512cf2deb518a09f58144e43c307b60e740441"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-195-evidence/coverage-after.json",
+          "sha256": "e82250fe6ddeb384232e29456ae71945aa39c2125fa1c291a8100c4bb7db93f7"
+        }
+      ],
+      "limitations": "T-195 PASS (review): count root cause = 4 tool calls (5 llm_start): control list/search + 3 read chunks; read tool 8KiB READ_OUTPUT → 1→36→43 inherent for 17KiB/44-line NOT-CLAIMED.md. Safe E-0197 instruction candidate (path + no-search; no answer/claims/gate change): final6 3 control/3 candidate alternating, all 3/3 PASS/44; calls4→3; seconds median15.5→13.3; provider median10103→9113ms; explore 2+2 calls4→3 seconds14.5→10.1; combined5+5 median15.5→10.2s. Canonical bank not changed; candidate is prereg arm; OPT-023 remains OPEN for adoption. Remaining 3 reads need read metadata/tool-loop (loopmod) change — out of scope. M1 overall NOT MET; G2 E-0195 unchanged (all count runs provider-bound). CI 43645a1 run 49940330759 success; T-195 CI pending. Root guard false, lock free, fast rc0 cached 01:53:10; only active room 8791; no 8792/8797/qemu; active GUI 31092 untouched; temp 8792/8797+lock only; no sealed/loopmod/main/accept/gates changes.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-194"
       ]
     }
   ]

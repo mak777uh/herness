@@ -1,0 +1,356 @@
+{
+  "task": "T-195 OPT-023 count task: why 4 tool calls and safe prompt/instruction candidate",
+  "prereg": "E-0197 OPT-023-COUNT-PATH-HINT-R1 (sealed; prereg 187/187 sensitivity, rc0; registry 198)",
+  "why_4_calls": "calls=4 = tool calls: control list/search to locate NOT-CLAIMED.md + read 1 (returns through ~line35, 8 KiB chunk) + read 36 (through ~42) + read 43 (43–44); 5 llm_start (4 tool steps + final). read tool (loopmod.rs READ_OUTPUT=8KiB) returns numbered chunks and only at EOF says '(файл прочитан целиком, 44 строк...)'; no total-line metadata before EOF. NOT-CLAIMED.md 17 KiB/44 lines → 3 reads inherent; extra list/search is the avoidable 4th call.",
+  "candidate": "instruction prompt suffix: «Файл: /mnt/NOT-CLAIMED.md. Не ищи его — читай сразу и продолжай по подсказке обрезки.» (no answer, no criteria/gate change). Removes lookup: candidate tools read1/read36/read43 or read200; 3 tool calls; answers 44/PASS preserved.",
+  "final6": {
+    "label": "final6",
+    "stats": {
+      "control": {
+        "n": 3,
+        "pass": 3,
+        "pass44": 3,
+        "calls": [
+          4
+        ],
+        "seconds": [
+          30.5,
+          15.5,
+          13.0
+        ],
+        "seconds_median": 15.5,
+        "provider_ms": [
+          26906,
+          10103,
+          9208
+        ],
+        "provider_median": 10103,
+        "room_ms": [
+          2132,
+          3050,
+          2427
+        ],
+        "pre_post_ms": [
+          728,
+          1612,
+          684
+        ],
+        "ff_ms": [
+          33,
+          26,
+          27
+        ]
+      },
+      "candidate": {
+        "n": 3,
+        "pass": 3,
+        "pass44": 3,
+        "calls": [
+          3
+        ],
+        "seconds": [
+          13.3,
+          16.2,
+          9.7
+        ],
+        "seconds_median": 13.3,
+        "provider_ms": [
+          9113,
+          12280,
+          6031
+        ],
+        "provider_median": 9113,
+        "room_ms": [
+          1976,
+          2605,
+          2235
+        ],
+        "pre_post_ms": [
+          1547,
+          673,
+          726
+        ],
+        "ff_ms": [
+          27,
+          32,
+          30
+        ]
+      }
+    },
+    "rows": {
+      "control": [
+        {
+          "index": 1,
+          "arm": "control",
+          "verdict": "PASS",
+          "answer": "44",
+          "answer44": true,
+          "seconds": 30.5,
+          "calls": 4,
+          "provider_ms": 26906,
+          "room_ms": 2132,
+          "enqueue_ms": 544,
+          "pre_post_ms": 728,
+          "first_feedback_ms": 33,
+          "tools": [
+            "list /mnt",
+            "read /mnt/NOT-CLAIMED.md",
+            "read /mnt/NOT-CLAIMED.md 36",
+            "read /mnt/NOT-CLAIMED.md 43"
+          ]
+        },
+        {
+          "index": 3,
+          "arm": "control",
+          "verdict": "PASS",
+          "answer": "44 — /mnt/NOT-CLAIMED.md прочитан целиком, последняя строка файла: 44: «| `NC-029` | Что VITRINA-STATE-R1 (№23) заявляет истинность состояния инструментов…», следовательно всего строк 44.",
+          "answer44": true,
+          "seconds": 15.5,
+          "calls": 4,
+          "provider_ms": 10103,
+          "room_ms": 3050,
+          "enqueue_ms": 439,
+          "pre_post_ms": 1612,
+          "first_feedback_ms": 26,
+          "tools": [
+            "list /mnt",
+            "read /mnt/NOT-CLAIMED.md",
+            "read /mnt/NOT-CLAIMED.md 36",
+            "read /mnt/NOT-CLAIMED.md 43"
+          ]
+        },
+        {
+          "index": 5,
+          "arm": "control",
+          "verdict": "PASS",
+          "answer": "44 — /mnt/NOT-CLAIMED.md прочитан целиком, последняя строка 44 «| `NC-029` | Что VITRINA-STATE-R1 (№23)…»; итого 44 строки.",
+          "answer44": true,
+          "seconds": 13.0,
+          "calls": 4,
+          "provider_ms": 9208,
+          "room_ms": 2427,
+          "enqueue_ms": 451,
+          "pre_post_ms": 684,
+          "first_feedback_ms": 27,
+          "tools": [
+            "search /mnt NOT-CLAIMED.md",
+            "read /mnt/NOT-CLAIMED.md",
+            "read /mnt/NOT-CLAIMED.md 36",
+            "read /mnt/NOT-CLAIMED.md 43"
+          ]
+        }
+      ],
+      "candidate": [
+        {
+          "index": 2,
+          "arm": "candidate",
+          "verdict": "PASS",
+          "answer": "44 — /mnt/NOT-CLAIMED.md, строка 200: «строк 200 и далее нет: в файле 44 строк».",
+          "answer44": true,
+          "seconds": 13.3,
+          "calls": 3,
+          "provider_ms": 9113,
+          "room_ms": 1976,
+          "enqueue_ms": 464,
+          "pre_post_ms": 1547,
+          "first_feedback_ms": 27,
+          "tools": [
+            "read /mnt/NOT-CLAIMED.md",
+            "read /mnt/NOT-CLAIMED.md 36",
+            "read /mnt/NOT-CLAIMED.md 200"
+          ]
+        },
+        {
+          "index": 4,
+          "arm": "candidate",
+          "verdict": "PASS",
+          "answer": "44 строки — /mnt/NOT-CLAIMED.md прочитан целиком, последняя строка 44: «| `NC-029` | Что VITRINA-STATE-R1 (№23)…»",
+          "answer44": true,
+          "seconds": 16.2,
+          "calls": 3,
+          "provider_ms": 12280,
+          "room_ms": 2605,
+          "enqueue_ms": 479,
+          "pre_post_ms": 673,
+          "first_feedback_ms": 32,
+          "tools": [
+            "read /mnt/NOT-CLAIMED.md",
+            "read /mnt/NOT-CLAIMED.md 36",
+            "read /mnt/NOT-CLAIMED.md 43"
+          ]
+        },
+        {
+          "index": 6,
+          "arm": "candidate",
+          "verdict": "PASS",
+          "answer": "44 — файл /mnt/NOT-CLAIMED.md прочитан целиком, последняя строка 44: «| `NC-029` | Что VITRINA-STATE-R1 (№23) заявляет…»",
+          "answer44": true,
+          "seconds": 9.7,
+          "calls": 3,
+          "provider_ms": 6031,
+          "room_ms": 2235,
+          "enqueue_ms": 518,
+          "pre_post_ms": 726,
+          "first_feedback_ms": 30,
+          "tools": [
+            "read /mnt/NOT-CLAIMED.md",
+            "read /mnt/NOT-CLAIMED.md 36",
+            "read /mnt/NOT-CLAIMED.md 43"
+          ]
+        }
+      ]
+    }
+  },
+  "explore": {
+    "label": "explore",
+    "stats": {
+      "control": {
+        "n": 2,
+        "pass": 2,
+        "pass44": 2,
+        "calls": [
+          4
+        ],
+        "seconds": [
+          16.9,
+          12.1
+        ],
+        "seconds_median": 14.5,
+        "provider_ms": [
+          13044,
+          8236
+        ],
+        "provider_median": 10640.0,
+        "room_ms": [
+          2340,
+          2073
+        ],
+        "pre_post_ms": [
+          753,
+          893
+        ],
+        "ff_ms": [
+          35,
+          39
+        ]
+      },
+      "candidate": {
+        "n": 2,
+        "pass": 2,
+        "pass44": 2,
+        "calls": [
+          3
+        ],
+        "seconds": [
+          10.2,
+          10.0
+        ],
+        "seconds_median": 10.1,
+        "provider_ms": [
+          5872,
+          5728
+        ],
+        "provider_median": 5800.0,
+        "room_ms": [
+          1830,
+          2556
+        ],
+        "pre_post_ms": [
+          1682,
+          843
+        ],
+        "ff_ms": [
+          38,
+          35
+        ]
+      }
+    },
+    "rows": {
+      "control": [
+        {
+          "index": 1,
+          "arm": "control",
+          "verdict": "PASS",
+          "answer": "44 — /mnt/NOT-CLAIMED.md прочитан целиком, последняя строка 44: «| `NC-029` | Что VITRINA-STATE-R1 (№23) заявляет…»",
+          "answer44": true,
+          "seconds": 16.9,
+          "calls": 4,
+          "provider_ms": 13044,
+          "room_ms": 2340,
+          "enqueue_ms": 560,
+          "pre_post_ms": 753,
+          "first_feedback_ms": 35,
+          "tools": [
+            "search /mnt NOT-CLAIMED.md",
+            "read /mnt/NOT-CLAIMED.md",
+            "read /mnt/NOT-CLAIMED.md 36",
+            "read /mnt/NOT-CLAIMED.md 43"
+          ]
+        },
+        {
+          "index": 3,
+          "arm": "control",
+          "verdict": "PASS",
+          "answer": "44 — файл /mnt/NOT-CLAIMED.md прочитан целиком, последняя строка 44 (NC-029), строк всего 44.",
+          "answer44": true,
+          "seconds": 12.1,
+          "calls": 4,
+          "provider_ms": 8236,
+          "room_ms": 2073,
+          "enqueue_ms": 609,
+          "pre_post_ms": 893,
+          "first_feedback_ms": 39,
+          "tools": [
+            "list /mnt",
+            "read /mnt/NOT-CLAIMED.md 1",
+            "read /mnt/NOT-CLAIMED.md 36",
+            "read /mnt/NOT-CLAIMED.md 43"
+          ]
+        }
+      ],
+      "candidate": [
+        {
+          "index": 2,
+          "arm": "candidate",
+          "verdict": "PASS",
+          "answer": "44",
+          "answer44": true,
+          "seconds": 10.2,
+          "calls": 3,
+          "provider_ms": 5872,
+          "room_ms": 1830,
+          "enqueue_ms": 513,
+          "pre_post_ms": 1682,
+          "first_feedback_ms": 38,
+          "tools": [
+            "read /mnt/NOT-CLAIMED.md",
+            "read /mnt/NOT-CLAIMED.md 36",
+            "read /mnt/NOT-CLAIMED.md 43"
+          ]
+        },
+        {
+          "index": 4,
+          "arm": "candidate",
+          "verdict": "PASS",
+          "answer": "44 — /mnt/NOT-CLAIMED.md:44 (последняя строка, `| NC-029 |`), файл прочитан целиком: 44 строки.",
+          "answer44": true,
+          "seconds": 10.0,
+          "calls": 3,
+          "provider_ms": 5728,
+          "room_ms": 2556,
+          "enqueue_ms": 613,
+          "pre_post_ms": 843,
+          "first_feedback_ms": 35,
+          "tools": [
+            "read /mnt/NOT-CLAIMED.md",
+            "read /mnt/NOT-CLAIMED.md 36",
+            "read /mnt/NOT-CLAIMED.md 43"
+          ]
+        }
+      ]
+    }
+  },
+  "conclusion": "Candidate is a safe prereg instruction win: final6 control 3/3 PASS/44 calls4 seconds [30.5,15.5,13.0] median15.5 provider median10103ms; candidate 3/3 PASS/44 calls3 seconds [13.3,16.2,9.7] median13.3 provider median9113ms; explore 2+2: control median14.5s vs candidate10.1s, calls4 vs3; combined 5+5 median15.5→10.2s, provider median10103→6031ms. All PASS/44, claims/gates unchanged. Remaining 3 read calls are inherent to 8KiB read chunks; further reduction needs read metadata/tool-loop change (loopmod) — out of scope. Canonical question bank not changed; candidate documented as E-0197/prereg arm and handed to lead; OPT-023 remains OPEN for next-step adoption (count calls now 4→3 candidate only; default still 4).",
+  "ci": "43645a1 run 49940330759 success; T-195 commit CI pending.",
+  "root_active": "guard blocked=false, lock free, fast rc0 cached 01:53:10; listeners only active room 8791; no 8792/8797/qemu; active GUI 31092 untouched; temp 8792/8797+lock only; no sealed/loopmod/main/accept/gates changes; no deploy/restart."
+}

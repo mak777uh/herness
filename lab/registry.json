@@ -2042,6 +2042,15 @@
    "status": "running",
    "updated": "2026-12-17",
    "note": "T-188; rubric accepted 3/3; tests 15/15; sensitivity added; BUG-022 closed via rubric; coverage M2 PASS, M1 unchanged; no sealed/active."
+  },
+  {
+   "id": "E-0197",
+   "title": "OPT-023-COUNT-PATH-HINT-R1: path/no-search instruction for count task (T-195)",
+   "hypothesis": "Path/no-search instruction removes 1 search, count calls 4→3 and time lower while answer 44/PASS preserved; 3 read chunks remain due 8 KiB read cap.",
+   "prereg": "lab/prereg/OPT-023-COUNT-PATH-HINT-R1.json",
+   "status": "running",
+   "updated": "2026-12-17",
+   "note": "T-195; 3x control/3x candidate alternating; no loopmod/main/accept/gates changes."
   }
  ]
 }
