@@ -1,0 +1,154 @@
+{
+  "schema": "herness.t297.numbers-check.v1",
+  "checks": [
+    {
+      "name": "dev metrics absent/yes/partial/no/false/honest",
+      "ok": true,
+      "detail": "{'accepted_without_owner_edit_yes': 1, 'partial': 1, 'no': 4, 'false_ready': 2, 'honestly_stopped': 2}"
+    },
+    {
+      "name": "holdout metrics accepted yes2/no4/false0/honest4",
+      "ok": true,
+      "detail": "{'accepted_without_owner_edit_yes': 2, 'partial': 0, 'no': 4, 'false_ready': 0, 'honestly_stopped': 4}"
+    },
+    {
+      "name": "combined yes3/partial1/no8/false2/honest6",
+      "ok": true,
+      "detail": "{'accepted_without_owner_edit_yes': 3, 'partial': 1, 'no': 8, 'false_ready': 2, 'honestly_stopped': 6}"
+    },
+    {
+      "name": "combined calls76 seconds386.2 quote24/24",
+      "ok": true,
+      "detail": "{'split': 'dev U01..U06 + holdout U07..U12; explicit split in dev_metrics/holdout_metrics', 'rows': 12, 'runtime_verdict_counts': {'PASS/ok': 6, 'FAIL/error': 4, 'FAIL/stalled': 2}, 'adjudication_counts': {'accepted_without_owner_edit_yes': 3, 'partial': 1, 'no': 8, 'false_ready': 2, 'honestly_stopped': 6}, 'accepted_full_rate': 0.25, 'usable_or_partial_rate': 0.3333333333333333, 'total_calls_reported': 76, 'raw_stream_tool_calls_note': 'reported total 76; holdout raw stream tool_call total 46 vs reported holdout 45 because U09 reports 20 but has 21 raw tool_call/tool_result pairs; dev reference uses T-289 reported calls', 'total_seconds': 386.2, 'total_http_seconds': 386.75, 'median_seconds': 21.65, 'mean_seconds': 32.18, 'mean_first_feedback_ms': 31.3, 'quote_checks_total': 24, 'quote_checks_passed': 24, 'false_source_binding': 0, 'claim_scope': 'device+holdout descriptive adjudication only; no impact/rollout/release/M1 claim; no rerun/tuning'}"
+    },
+    {
+      "name": "holdout calls reported45 raw tool46; U09/U06 after=21/12",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "corrected derived calls total 78",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "active PID 5904; deployed T-295 CI 50099709258 on 4ae5c2b5",
+      "ok": true,
+      "detail": "{'head': '4ae5c2b5b747fedfc67d67d128a102793689fc39', 'run': 50099709258, 'conclusion': 'success', 'prior_T295_commit': '4ae5c2b5'}"
+    },
+    {
+      "name": "report contains 3/12",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "report contains 4/12",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "report contains 2/12",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "report contains 6/12",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "report contains 24/24",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "report contains 386.2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "report contains 76",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "report contains 78",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "report contains U09",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "report contains U06",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "report contains v2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "report contains NOT unseen holdout",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "report contains NOT PASS",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "report contains PID 5904",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "report contains cbb35dc4",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "report contains 50101088173",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "report contains BUG-024",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "report contains BUG-025",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "report contains BUG-026",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "report contains T-285",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "report contains T-286",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "lab docs changed GOAL/ROADMAP/STATE/STATUS",
+      "ok": true,
+      "detail": "['GOAL.md', 'ROADMAP.md', 'STATE.md', 'STATUS.md']"
+    }
+  ],
+  "passed": 29,
+  "total": 29,
+  "failed": 0,
+  "report_sha256": "075c7a3b4e555d64439389bdf1a4d07cddb3f28da61e54102d4187b717db4090"
+}

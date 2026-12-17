@@ -1,0 +1,71 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-297 synthesis numbers verified 29/29 against T-289/T-293/T-295/T-296 evidence: combined accepted yes3/12 partial1/12 no8 false_ready2 honest_stops6 quotes24/24 seconds386.2 calls76 (corrected derived78); holdout contamination U08/U09/U12; active PID5904; report/docs reconciled.",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "T-297 lab docs reconciled outside repo: GOAL.md ROADMAP.md STATE.md updated, new STATUS.md; lab-docs-sync hashes recorded; QUEUE unchanged; repo docs/STATUS.md frozen snapshot untouched; no raw/code/runtime/active changes.",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/EXTERNAL-USE-1-FINAL-REPORT.md",
+      "sha256": "075c7a3b4e555d64439389bdf1a4d07cddb3f28da61e54102d4187b717db4090"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-297-evidence/REPORT.md",
+      "sha256": "3ad4f55cf6d2b59397b039cca03c79bdc522c28721e949bb1115453f926f1db1"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-297-evidence/summary.json",
+      "sha256": "1c98de21aa14683db0487821af5d97050e8ed60fec8f19276825920911b09e2a"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-297-evidence/numbers-check.json",
+      "sha256": "3f1d1540108647899b33f6f3208744275fc48400cab5e29f20cb7f301aeb62f4"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-297-evidence/numbers-check.txt",
+      "sha256": "03ff2b128b341aee02e19844f277535ca71011456f9cdb6d0fa4c7d18cbfecd2"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-297-evidence/numbers-check-run.txt",
+      "sha256": "10dfcd13fce452b462f953399f8745453f237a5015d682de55f9fcd586b2eb66"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-297-evidence/verify_synthesis.py",
+      "sha256": "47849a2be28f3b3b52ffc4d2d89dd14955bacc6493beeba6d9f5ce3496324f4f"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-297-evidence/sync_lab_docs.py",
+      "sha256": "e45f739886440f37708dfd3fa57e9d1540ad5342f11c83a9d4611cc4a4b9d232"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-297-evidence/lab-docs-sync.json",
+      "sha256": "9564003f5449db507fb3a8f19cee7f08556062c6c46481991128bb003f8e243b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-297-evidence/lab-docs-sync-run.txt",
+      "sha256": "9739ebb5451a7f4d71a55ebff62eebb622d079192f9c5b6e483c36083c8b2538"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-297-evidence/code.diff",
+      "sha256": "b2291e9bf63de5e3ccd2de22b939a1741ddef3f0875c57d07ffbe5fbc0fefeec"
+    }
+  ],
+  "limitations": "T-297 PASS (docs-only synthesis + owner decisions reconciliation; no live LLM calls; no raw/code/runtime/active changes). Repo final report lab/reports/EXTERNAL-USE-1-FINAL-REPORT.md; numbers verified 29/29 against T-289 dev, T-293 holdout/combined, T-295 calls audit, T-296 summary. Metrics: dev accepted yes1 partial1 no4 false_ready2 honest2 calls31 seconds153.1 quotes13/13; holdout yes2 partial0 no4 false_ready0 honest4 calls45 reported/raw46 seconds233.1 quotes11/11; combined yes3/12 partial1/12 no8 false_ready2 honest6 quotes24/24 seconds386.2 reported calls76 (corrected derived78 after U09 21/U06 12); single-reviewer caveat; holdout path contamination U08/U09/U12 (BUG-025; v2 future-only not unseen holdout); BUG-024 host finalization fixed false_ready; BUG-026 calls fixed host metric; no impact/rollout/release/M1 PASS claim. Owner decisions: M1 accepted provider-bound limit NOT PASS; BUG-014 closed active hook PID5904; T-285/E-0212 stopped 0/2; T-286 first recovery slice host-level only not deployed; T-294 v2 future-only; T-296 active PID5904/head cbb35dc4/gates CI 50101088173 success; preflight rc1 warning. Lab GOAL/ROADMAP/STATE updated + new lab STATUS.md; QUEUE unchanged; repo docs/STATUS.md frozen snapshot untouched. Repo commit/CI pending at finalize; no raw/bank/history/prompt edits."
+}

@@ -1,0 +1,30 @@
+[ok] dev metrics absent/yes/partial/no/false/honest
+[ok] holdout metrics accepted yes2/no4/false0/honest4
+[ok] combined yes3/partial1/no8/false2/honest6
+[ok] combined calls76 seconds386.2 quote24/24
+[ok] holdout calls reported45 raw tool46; U09/U06 after=21/12
+[ok] corrected derived calls total 78
+[ok] active PID 5904; deployed T-295 CI 50099709258 on 4ae5c2b5
+[ok] report contains 3/12
+[ok] report contains 4/12
+[ok] report contains 2/12
+[ok] report contains 6/12
+[ok] report contains 24/24
+[ok] report contains 386.2
+[ok] report contains 76
+[ok] report contains 78
+[ok] report contains U09
+[ok] report contains U06
+[ok] report contains v2
+[ok] report contains NOT unseen holdout
+[ok] report contains NOT PASS
+[ok] report contains PID 5904
+[ok] report contains cbb35dc4
+[ok] report contains 50101088173
+[ok] report contains BUG-024
+[ok] report contains BUG-025
+[ok] report contains BUG-026
+[ok] report contains T-285
+[ok] report contains T-286
+[ok] lab docs changed GOAL/ROADMAP/STATE/STATUS
+T-297 numbers: 29/29 ok

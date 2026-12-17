@@ -1,0 +1,82 @@
+{
+  "task": "T-297 EXTERNAL-USE-1 final synthesis + owner decisions reconciliation (docs only, no calls)",
+  "verdict": "PASS (docs-only; numbers verified 29/29; no raw/code/runtime/active changes; no impact/rollout claim)",
+  "start_head": "cbb35dc4",
+  "head": "cbb35dc474272e0f30bdd99f7f9e0a59cde19f28",
+  "final_report": "lab/reports/EXTERNAL-USE-1-FINAL-REPORT.md",
+  "final_report_sha256": "075c7a3b4e555d64439389bdf1a4d07cddb3f28da61e54102d4187b717db4090",
+  "metrics": {
+    "dev": {
+      "accepted_yes": 1,
+      "partial": 1,
+      "no": 4,
+      "false_ready": 2,
+      "honest_stops": 2,
+      "calls": 31,
+      "seconds": 153.1,
+      "quotes": "13/13"
+    },
+    "holdout": {
+      "accepted_yes": 2,
+      "partial": 0,
+      "no": 4,
+      "false_ready": 0,
+      "honest_stops": 4,
+      "calls_reported": 45,
+      "raw_tool_calls": 46,
+      "seconds": 233.1,
+      "quotes": "11/11"
+    },
+    "combined": {
+      "accepted_yes": 3,
+      "partial": 1,
+      "no": 8,
+      "false_ready": 2,
+      "honest_stops": 6,
+      "calls_reported": 76,
+      "corrected_derived_calls": 78,
+      "seconds": 386.2,
+      "quotes": "24/24",
+      "false_source_binding": 0
+    }
+  },
+  "owner_decisions": {
+    "M1": "accepted provider-bound limit, NOT PASS; no new micro-optimizations; G2/E-0195 limitation only",
+    "BUG-014": "CLOSED; orphan hook active; current active PID 5904; startup recovered=0 skipped=1",
+    "T-285_E-0212": "STOPPED; 4 dev asks; B1 5/10, B5 0/10; 0/2 accepted; caps respected; dev/post-hoc only",
+    "T-286": "first recovery slice host-level only, NOT deployed; remaining slices documented",
+    "EXTERNAL-USE-1": "final accepted yes3/12, partial1/12, false_ready2 dev pre-fix, honest6; path contamination U08/U09/U12; v2 future-only not unseen; no impact/rollout/release claim",
+    "active": "room_ui PID 5904 on 8791, T-295 calls fix live; T-296; root/lead OK; preflight rc1 warning",
+    "HEAD/CI": "cbb35dc4; T-296 gates 50101088173 success; T-295 gates 50099709258 success"
+  },
+  "lab_docs": {
+    "changed": [
+      "GOAL.md",
+      "ROADMAP.md",
+      "STATE.md",
+      "STATUS.md"
+    ],
+    "after": {
+      "GOAL.md": "b70e60fecf2dd7892fe65ff2d8ff4d372b705ba476d0b01a3519be03c663f626",
+      "ROADMAP.md": "e8b5b244b702ac10ca95d8bccac99fcb7ded9415e0c5055146d06b038597ecef",
+      "STATE.md": "3ac96e1478779d65517b19503e0c920ffcbaaa74940522e004ca3155d02cd13a",
+      "STATUS.md": "31dbe1dcdb3d553196b7c85ce124d0debed2ddb461fa2b9dc531feb86d88adba"
+    },
+    "before": {
+      "GOAL.md": "b66fe56f2c37655ddcc180cfde6916ac38c74003bb266ef3d26e16a9c1c89bd6",
+      "ROADMAP.md": "6d301a4607769262a1b58397c5c1de6a7915360124b7ddfc38cab4333a3ac21e",
+      "STATE.md": "2fef6bd80e4a0feb5f1559d550b1c075d8f1b401e0fe55d7394abdf1d1be98ad",
+      "STATUS.md": ""
+    },
+    "repo_docs_status_untouched": true
+  },
+  "numbers_check": {
+    "passed": 29,
+    "total": 29,
+    "failed": 0
+  },
+  "scope": "repo final report + T-297 evidence + lab GOAL/ROADMAP/STATE/STATUS docs only; no raw/answer/bank/prompt edits; no product code/runtime/active changes; no live LLM calls; no v2 run",
+  "seal": "0 problems (after final check)",
+  "pointers": "0 problems (after final check)",
+  "ci": "pending at finalize; T-296 cbb35dc4 gates 50101088173 success"
+}

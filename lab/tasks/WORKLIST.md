@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T16:27:10Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T16:36:55Z`.
 
 ## Сводка
-- всего задач: 191
-- open: 0; active: 0; blocked: 54; done: 137
+- всего задач: 192
+- open: 0; active: 0; blocked: 54; done: 138
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -133,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-297` — PASS · 2026-12-17T16:36:55Z — EXTERNAL-USE-1 final results synthesis + owner decisions reconciliation (docs only, no calls)
 - `T-296` — PASS · 2026-12-17T16:27:10Z — Activate T-295 calls-metric host fix on active room_ui under active-guard (preserve orphan hook), verify
 - `T-295` — PASS · 2026-12-17T16:20:51Z — BUG-026 P1: calls metric undercounts 20 vs 21 raw llm_start/tool pairs in T-292 U09 stalled path
 - `T-294` — PASS · 2026-12-17T16:09:03Z — BUG-025 P1: EXTERNAL-USE-1 bank room-path audit + corrected v2 bank (no frozen-data rewrite)
@@ -152,7 +153,6 @@
 - `T-280` — PASS · 2026-12-17T08:26:10Z — BUG-014 P0 orphan-recovery backend after GUI deploy/restart: recover without new model call
 - `T-279` — PASS · 2026-12-17T08:08:12Z — E-0208 follow-up: opt-in B1 slot contract prompt + host adapter (default unchanged, no live calls)
 - `T-278` — PASS · 2026-12-17T07:56:50Z — B1 E-0208 held-out validation: offline audit on saved T-172 answers + bounded real-run plan (no rollout)
-- `T-277` — PASS · 2026-12-17T07:41:03Z — BUG-023 P0: E2E regression after T-274/T-276 — all tasks FAIL/error calls0; isolate & fix
 
 ## Stuck-guard
 

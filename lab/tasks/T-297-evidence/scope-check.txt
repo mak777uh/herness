@@ -1,0 +1,5 @@
+T-297 staged prohibited code/frozen/bank/active files (must be empty):
+
+T-297 staged intake/runs files (must be empty):
+
+Only repo final report + T-297 evidence/result + board/worklist/agentstate staged; lab GOAL/ROADMAP/STATE/STATUS updated outside repo; raw/code/runtime/active untouched.

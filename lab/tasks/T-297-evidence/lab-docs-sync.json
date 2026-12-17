@@ -1,0 +1,24 @@
+{
+  "schema": "herness.t297.lab-docs-sync.v1",
+  "task": "T-297",
+  "lab": "C:\\111\\herness-lab",
+  "before": {
+    "GOAL.md": "b66fe56f2c37655ddcc180cfde6916ac38c74003bb266ef3d26e16a9c1c89bd6",
+    "ROADMAP.md": "6d301a4607769262a1b58397c5c1de6a7915360124b7ddfc38cab4333a3ac21e",
+    "STATE.md": "2fef6bd80e4a0feb5f1559d550b1c075d8f1b401e0fe55d7394abdf1d1be98ad",
+    "STATUS.md": ""
+  },
+  "after": {
+    "GOAL.md": "b70e60fecf2dd7892fe65ff2d8ff4d372b705ba476d0b01a3519be03c663f626",
+    "ROADMAP.md": "e8b5b244b702ac10ca95d8bccac99fcb7ded9415e0c5055146d06b038597ecef",
+    "STATE.md": "3ac96e1478779d65517b19503e0c920ffcbaaa74940522e004ca3155d02cd13a",
+    "STATUS.md": "31dbe1dcdb3d553196b7c85ce124d0debed2ddb461fa2b9dc531feb86d88adba"
+  },
+  "changed": [
+    "GOAL.md",
+    "ROADMAP.md",
+    "STATE.md",
+    "STATUS.md"
+  ],
+  "note": "Docs-only reconciliation; repo docs/STATUS.md frozen snapshot source not modified; no raw/code/runtime/active changes."
+}
