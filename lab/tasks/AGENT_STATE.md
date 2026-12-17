@@ -1,15 +1,15 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-17T20:29:21Z`; задач: 205; open: 1; active: 0; blocked: 54; done: 150; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-17T20:52:16Z`; задач: 211; open: 5; active: 1; blocked: 54; done: 151; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-308` — S1 envelope+grep prereg (no new powers; blocked_by T-307): spec update from T-302 facts
-- acceptance: Prereg/spec/negative controls and owner packet; no implementation/new powers; evidence.
+- `T-312` — P0 Model Egress / Data Disclosure Policy — design/prereg (project→LLM provider)
+- acceptance: Design/prereg with ModelRequest fields, data classes, trust-boundary graph, controls, owner decisions; no implementation/network/keys.
 
 ## Активные
 
-- —
+- `T-311` — S0-live: safe temp/non-active runner for owner-approved read-only baseline (2-4 tasks) (owner: herness-dev)
 
 ## Вопросы, требующие ответа
 

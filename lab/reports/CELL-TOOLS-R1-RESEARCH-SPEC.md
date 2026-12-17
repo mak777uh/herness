@@ -1,6 +1,6 @@
 # CELL-TOOLS-R1 — research specification (D-104 / D-105 / D-106)
 
-**Статус:** **research specification / proposal for audit**, not approved implementation, not a result, not a claim of safety. T-301 (17.12.2026) produced this from the owner proposal + two addenda; no tool was implemented, no write/shell/network enabled, no new agent/cell created, no active/GUI/LLM call, no raw/bank/sealed change. **D-107:** T-301 = Audit 1 (plan/trace/spec); T-302 = Audit 2 (code/security facts), T-303 = Audit 3 (architecture/experiments/order), T-304 = integration. This spec is a research draft; code/security facts in §1 are interim evidence from T-301 and must be rechecked by T-302 before any implementation.
+**Статус:** **research specification / proposal for audit**, not approved implementation, not a result, not a claim of safety. T-301 (17.12.2026) produced this from the owner proposal + two addenda; no tool was implemented, no write/shell/network enabled, no new agent/cell created, no active/GUI/LLM call, no raw/bank/sealed change. **D-107:** T-301 = Audit 1 (plan/trace/spec); T-302 = Audit 2 (code/security facts), T-303 = Audit 3 (architecture/experiments/order), T-304 = integration. **T-308 refresh (18.12.2026): §11 below carries the authoritative T-302 facts and later task statuses; §1's "T-301 interim" paragraph is historical and must not be used as current facts. S1 prereg/spec is `T-308-S1-ENVELOPE-GREP-PREREG.md`; no S1 pilot was run (T-307 baseline NOT_RUN).**
 
 **Sources (all preserved, nothing discarded):**
 - reports/CELL-TOOLS-R1-PROPOSAL.md — D-104: web search + coding from first principles, Capability Model / Network Intelligence Gateway / Code Execution Jobs / Operation IR / Wasm / benchmarks.
@@ -20,7 +20,7 @@
 **H6 (Rust core + Python adapters + QEMU).** Rust trusted core for policy/mediation/execution; Python only host adapters/parsers/prototypes behind narrow interfaces; Linux/QEMU for native work.
 **Alternatives to compare (not silently discard):** A status quo read-only `read/list/search`; B incremental hardening of existing host tools (`webfetch`, `net.py`, `browser_search`); C MCP/shell/browser wrappers (explicitly not the default; security negative space); D full Rust-only toolchain; E Wasm-only runtime; F hybrid above; G do nothing/pin corpus only. Each alternative must be judged by the same Q and safety controls.
 
-**What is already verified (T-301 audit):** `read/list/search` active legacy (3/8 registry tools; `head` candidate; `write/seal/netprobe` quarantined; `net` is a separate bridge path, absent from default grants); four cards (`head/list/read/search`) exist; `list` uses `dir_list_stream v1`; `webfetch` lacks IP/DNS/redirect checks and `browser_search` copies Chrome cookies/Login Data (both host-only, not room tools); `net.py` has start/redirect `net_policy` but no socket pin; K-03 SSRF-HARDEN-R1 remains open; HSJ3 has CRC chain but **no per-call pre/post state hashes**; matrix covers only `head/list` (head 2 enforced_runtime/4 declarative; list 1/5), OS setrlimit absent; K9 taint is only `secret:*`/network, `K9_model_checked` not `K9_proven`; `/v1/net` exists with NC-017/018 open; cell_forge slice2 runs an approved read-only worker in temp (Python guard, not OS isolation); E-013 only rejects opencode-search for local linear search (146.2 vs 38.8 µs).
+**What was verified in T-301 interim (historical; superseded by T-302 facts in §11):** `read/list/search` active legacy; `head` candidate; `write/seal/netprobe` quarantined; `net` separate bridge path; four cards; `webfetch`/`browser_search` host-only with gaps; HSJ3 CRC chain without pre/post; matrix and enforcement were interim; E-013 only local linear search. Use §11 for current facts and task statuses; nothing here is an implementation approval.
 
 ## 2. Capability Model (to formalize, not implement here)
 
@@ -100,3 +100,40 @@
 1. Card JSONs (new kinds e.g. `net_ingest`, `file_write`, `exec_profile`; typed `uri`, exactly-one anchor; `template` for grep/read) & closed refusal codes.
 2. Prereg (hypothesis, arms, sample size, metrics, thresholds, negative controls, stopping rule) — before code; RED/GREEN fixtures; evidence/limitations; owner gates.
 3. Capability Model formal draft; Operation IR prototype (small Rust) only after contract; benchmark A/B/C results recorded with Q and limitations; no rollout without owner decision.
+
+## 11. T-308 fact refresh — T-302/T-303/T-304 and later statuses (18.12.2026)
+
+**Authoritative current-code facts are T-302** (`AUDIT-2-CODE-SECURITY-20261217.md`/`.json`, base `ec360dad`); T-303 (`AUDIT-3-ARCHITECTURE-20261217.md`/`.json`, 114 idea records/20 contradictions/29 claims) is architecture/experiments only; T-304 (`AUDIT-INTEGRATION-T304-20261217.md`/`.json`) integrated all with no silent discard. T-308 replaces the interim claims in §1; old text is preserved as historical, not current.
+
+### 11.1 Facts (T-302, live snapshot `ec360dad`)
+
+- Active registry **3/8 = read/list/search** (legacy E-0175); `head` **candidate**; `write/seal/netprobe` quarantined; `net` absent from active registry (special `/v1/net` path outside registry); default room grants read/list/search. `head` in `KNOWN_TOOLS` but **no `run_tool_g` dispatch arm** — T-302/T-305 confirmed gap; activation blocked; T-305 docs/triage did not implement loopmod change (W03 successor/prereg needed).
+- Four cards `head/list/read/search`; `tool-card-v1`; `list.template=dir_list_stream v1`, others `file_read_stream`; host ShellTool is not room capability.
+- **N-01** `net.py` check_url→open without actual peer-IP pin (K-03 open); **N-02** shared `runs/net/session.json`/`net.jsonl`; **N-03** `browser_search.py` copies Chrome Cookies/Login Data/Web Data + CDP 9222 (host-only privileged); **N-04** `webfetch.py` lacks equivalent net policy/peer/redirect checks vs `net.py`; `/v1/net` and NC-017/018 remain open risks. T-306 is **prereg/fix plan only**, not implementation; OD-4 pinned/snapshot only, live later. OD-8 cleanup of existing copied profile is owner action; no browser/cookies in S1.
+- **HSJ3** current (`core-rs/src/journal.rs` CRC chain; HSJ2 docs drift corrected by T-305); **no generic pre/post hashes**; host anchor K-01 not implemented; T-309 design-only; **S1 must not introduce pre/post schema or HSJ3/HSJ4 changes**. T-305 fixed docs/archival banners and recorded matrix notes; `T-286` recovery first host slice only, not production-proven.
+- Matrix covers only `head`/`list`; active `read`/`search` legacy outside matrix; no `setrlimit`/RLIMIT; limits largely declarative. T-302 counts at `ec360dad`: claims 469, experiments 213, prereg 202, tests .py 192, Lean 22/225616B, gates 44/probes 35/controls 32, strict 0.472; these are snapshots, not current auto-updating numbers.
+- T-305: docs HSJ3/archival banners, matrix/guard notes, head blocker documented; E-0126 4/6 traced to stale root-owned `/tmp/hsj_*.bin`, cleaned → `test_claims_replay 6/6 rc0`; residual temp-hygiene risk open; **no activation/loopmod change**.
+- T-307: owner packet/metric baseline plan/prereg PASS; **live baseline NOT_RUN** (bounded D-116 permission preserved; no temp/non-active runner for fixed-root `room_ui.py`; no active/LLM writes). T-308 is **prereg only; no S1 pilot**, blocked until baseline is actually run/owner waiver; `pass^2` N/A single attempt; rho/window mandatory (D-114 hypothesis, existing behavioural claims D-of-life).
+- T-309 design-only (host anchor/pre-post evidence; S2 blocked by separate owner prereg); T-310 OrgKernel R0 docs-only; T-305/T-306 PASS as docs/prereg only; no new powers/keys/network/write/shell/agents/cells. T-308 does not unblock S1 implementation or S2.
+
+### 11.2 S1 envelope+grep boundary (T-308 prereg)
+
+- S1 is **limited pilot after an actual baseline**, only on the current read/list/search contour; **no code, no activation, no new tools/policies/grants/cards/roles**, no write/exec/network/agents/cells/keys, no A3 pre/post schema, no HSJ3/host anchor, no loopmod rewrite. Owner D-116 OD-2 allows a limited S1 after baseline; T-307 baseline is NOT_RUN, so T-308 is **prereg/spec only** and no pilot runs.
+- Primary S1-E hypothesis: a capped read-only envelope (`stop_reason`, `remainder`, `truncated`, opaque same-run handle) reduces context tokens/rounds without quality loss vs current responses under equal budget. Primary S1-G hypothesis (optional research arm, separate): grep-library backend improves search quality/efficiency without quality loss vs current linear search; E-013 is local-only and not evidence for S1-G.
+- Prereg requirements: paired C0/E (and separately C0/G) tasks; quality non-inferiority gates before efficiency claims; false-completion=0, truncation/handle negative controls, typed refusals, empty≠error≠truncated, no new authority/policy diff, owner/independent judge, no retries, no pass^2 claim, rho/window; thresholds/sample/budget are draft for owner approval; missing baseline => NOT_STARTED, no speed-only adoption. Details: `T-308-S1-ENVELOPE-GREP-PREREG.md` + `.json`.
+- S1 implementation (if ever approved) is a separate owner-approved task and must stop if it requires loopmod/sealed-core change, new capability, handle persistence beyond read-only presentation, or pre/post schema; does not authorize T-309/S2/S4/T-310 runtime.
+
+### 11.3 Status map at T-308 (no silent discard)
+
+| item | status | boundary |
+|---|---|---|
+| T-301 plan/spec | PASS (historical; updated here) | no implementation |
+| T-302 code/security facts | PASS | authoritative code facts |
+| T-303 architecture/experiments | PASS audit-only | 114 ideas/29 claims preserved |
+| T-304 integration | PASS | no silent discard |
+| T-305 docs/triage | PASS docs/test triage | head dispatch not fixed; no activation |
+| T-306 security prereg | PASS plan only | N-01..N-04/K-03 open; no live network |
+| T-307 owner metric baseline | PASS plan; baseline NOT_RUN | no active/LLM; T-308 was blocked |
+| T-309 evidence-root | PASS design only | S2 blocked; no host anchor/keys |
+| T-310 OrgKernel R0 | PASS docs-only | no runtime/cells/loopmod |
+| T-308 S1 prereg | THIS document | prereg/spec only; no pilot/code |

@@ -1,0 +1,1 @@
+T-308 prereg/spec only: docs/report/evidence changed; no code/runtime/loopmod/journal/registry/card/policy/roles/active/keys; no write/shell/network/exec/LLM/ask; no pre/post schema; no pilot; no new tools/agents/cells. T-301 spec facts refresh only; T-307 baseline NOT_RUN; T-308 does not unblock S1 implementation.

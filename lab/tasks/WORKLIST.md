@@ -1,27 +1,35 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T20:29:21Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T20:52:16Z`.
 
 ## Сводка
-- всего задач: 205
-- open: 1; active: 0; blocked: 54; done: 150
+- всего задач: 211
+- open: 5; active: 1; blocked: 54; done: 151
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-308` — S1 envelope+grep prereg (no new powers; blocked_by T-307): spec update from T-302 facts
-  - goal: From T-303/T-304: prepare S1 envelope+grep prereg (capped handles/stop_reason/remainder, current read/search/list only; optional grep-library research; no policy/grant/card/secrets; no A3 pre/post schema sneak-in); refresh T-301 spec facts with T-302/T-303; no code until owner approval.
-  - acceptance: Prereg/spec/negative controls and owner packet; no implementation/new powers; evidence.
+- `T-312` — P0 Model Egress / Data Disclosure Policy — design/prereg (project→LLM provider)
+  - goal: D-118 P0: design Model Egress / Data Disclosure Policy for project→model provider flow. Current bridge forwards /v1/chat/completions to provider; host bridge protects key, not disclosure. Define ModelRequest {run_id,provider_id,model_id,input_artifact_refs,data_classifications,token_budget,retention_policy,approval_ref}; allowed provider/model; explicit data classes public/project-internal/confidential/secret with deny-by-default; secret/private detection; retention/region/permitted-use; digest/evidence after call; trust-boundary graph (owner/host/hypervisor/guest/provider/internet/store/CI) not just two membranes. Design/prereg only; no implementation/live network/keys/active; identify owner decisions.
+  - acceptance: Design/prereg with ModelRequest fields, data classes, trust-boundary graph, controls, owner decisions; no implementation/network/keys.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-308` · impact 4 · M · tie 50 — S1 envelope+grep prereg (no new powers; blocked_by T-307): spec update from T-302 facts
-  - acceptance: Prereg/spec/negative controls and owner packet; no implementation/new powers; evidence.
+- `T-312` · impact 5 · M · tie 70 — P0 Model Egress / Data Disclosure Policy — design/prereg (project→LLM provider)
+  - acceptance: Design/prereg with ModelRequest fields, data classes, trust-boundary graph, controls, owner decisions; no implementation/network/keys.
+- `T-313` · impact 5 · M · tie 58 — P0 full enforcement coverage for active read/list/search — classification + exceed tests
+  - acceptance: Every active limit classified + test plan/result; gaps recorded; no new powers/activation.
+- `T-314` · impact 5 · M · tie 52 — P1 evidence completeness + atomic Ledger/Artifact protocol (T-309 addendum, design only)
+  - acceptance: Addendum/threat model/protocol/levels defined; no implementation/keys/active; T-309 facts retained.
+- `T-315` · impact 5 · M · tie 48 — P1 EXTERNAL-USE-2 — genuinely new frozen benchmark design (distinct from v2)
+  - acceptance: New frozen-before-run design/criteria/judging plan, distinct from v2; owner decisions; no run yet.
+- `T-316` · impact 5 · L · tie 46 — P1 Code Workbench R0 offline execution — design/prereg (after S2/S3, before S4)
+  - acceptance: Offline disposable QEMU job contract, limits/negative controls, verification chain; no implementation/enablement.
 
 ## Активные
 
-- —
+- `T-311` — S0-live: safe temp/non-active runner for owner-approved read-only baseline (2-4 tasks) · owner: herness-dev · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -136,6 +144,7 @@
 
 ## Закрытые (последние)
 
+- `T-308` — PASS · 2026-12-17T20:52:16Z — S1 envelope+grep prereg (no new powers; blocked_by T-307): spec update from T-302 facts
 - `T-307` — PASS · 2026-12-17T20:29:21Z — S0/H1/H9 owner-gated measurement + owner decision inventory (weekly behavioural metric, OC-1..8, meta quota/sunset; no new powers)
 - `T-306` — PASS · 2026-12-17T20:26:35Z — Audit 2 P0 security prereg: N-01 DNS pin/K-03, N-02 per-run net session, N-03 browser cookie copy removal, N-04 unify webfetch/net
 - `T-305` — PASS · 2026-12-17T20:20:04Z — Audit 2 P0 fixes: head run_tool_g dispatch + HSJ3/HSJ2 docs + stale surfaces + matrix/guard notes + E-0126 local 4/6 triage
@@ -155,7 +164,6 @@
 - `T-293` — PASS · 2026-12-17T16:00:00Z — EXTERNAL-USE-1 holdout adjudication: score T-292 U07..U12 against bank acceptance (no rerun)
 - `T-292` — PASS · 2026-12-17T15:54:26Z — EXTERNAL-USE-1 holdout batch: execute U07..U12 (6 history-sourced tasks) after BUG-024 fix
 - `T-291` — PASS · 2026-12-17T15:36:55Z — Deploy BUG-024 host false-ready fix to active GUI under active-guard + verify startup/hook
-- `T-290` — PASS · 2026-12-17T15:23:59Z — BUG-024 P0 false-ready: raw DSML/tool markup or unexecuted read command marked PASS/ok (EXTERNAL-USE-1 U03/U04)
 
 ## Stuck-guard
 
