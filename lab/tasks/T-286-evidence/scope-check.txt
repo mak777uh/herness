@@ -1,0 +1,3 @@
+T-286 staged prohibited active/owner-gated/existing recovery/gates/sealed files (must be empty):
+
+Only new core/recovery_launcher.py, bin/recovery_launcher.py, tests/t286 + tests/test_contracts.py, docs/RECOVERY.md section 11, T-286 evidence/result/board/worklist/agent-state staged. No active/DEPLOY; existing owner-gated logic untouched.

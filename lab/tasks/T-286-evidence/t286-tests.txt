@@ -1,0 +1,20 @@
+[ok] healthy L0: normal mode, no reasons, no process spawn, plan read-only
+[ok] healthy L0: exit code 0
+[ok] safe-mode active: L1 safe mode, no normal launch, flag preserved (not rewritten/cleared)
+[ok] safe-mode L1 exit code 10
+[ok] broken state + valid LKG: L1 safe mode, state/LKG unchanged, owner restore suggestion only
+[ok] apply writes launch-decision.json with L1/reason and no normal launch
+[ok] broken enabled extension: L1, manifest/enabled unchanged, safe-mode flag created
+[ok] broken extension plan has no owner bypass: no state restore and no module deletion
+[ok] corrupt enabled list: L1 enabled_modules_invalid
+[ok] corrupt watchdog state: L1 watchdog_state_corrupt, not silently normal
+[ok] watchdog triggered: L1 triggered, apply preserves watchdog state, safe-mode not cleared
+[ok] watchdog L1 has owner action; no auto retry/process spawn flags
+[ok] missing acc.img: L2 rescue, reason image_missing, no normal launch
+[ok] L2 exit code 20 and decision records rescue
+[ok] missing root: L2 rescue
+[ok] missing ui-home: L2 rescue
+[ok] CLI plan is read-only L1 exit 10 and does not create safe-mode/decision
+[ok] CLI apply writes safe-mode/decision but still exits 10 (normal launch not allowed)
+
+T-286 recovery launcher: 18/18 ok; провалов: 0

@@ -1,0 +1,35 @@
+{
+  "task": "T-286 D-83/task-59 first bounded recovery slice: host-level recovery launcher foundation (L0/L1/L2, safe-mode/LKG/watchdog/extension checks, no active deploy)",
+  "verdict": "PASS (bounded host-level slice + temp tests; not deployed, not production/G1 acceptance)",
+  "start_head": "6babc209",
+  "head": "6babc2098a10cbddce3a4376208471270cb202b8",
+  "outcome": "LAUNCHER FOUNDATION ONLY: deterministic L0/L1/L2 decision, protective safe-mode on L1 apply, decision record; remaining slices documented",
+  "implemented": {
+    "core": "core/recovery_launcher.py: evaluate_launch(root, ui_home, state_file=None) read-only; enforce_launch(..., apply=False); exit codes L0=0 L1=10 L2=20; checks root/acc.img, safe-mode flag, watchdog triggered/corrupt/unavailable, UI state valid vs state.json.lkg, enabled declarative extension manifests (digest/permissions/actions), ui-home",
+    "cli": "bin/recovery_launcher.py plan|apply --root <root> --ui-home <ui-home> [--state-file ...] [--json] (explicit paths, no active default)",
+    "apply_semantics": "apply on L1 writes only protective ui_home/data/safe-mode if absent + atomic ui_home/data/launch-decision.json; no process/UI/room/QEMU spawn; no network/model; no auto retry; never clears safe-mode, resets watchdog, restores LKG/state or deletes modules; owner-gated actions stay in rescue/break-glass",
+    "failure_modes": "safe-mode active -> L1 preserve flag; corrupt state + valid LKG -> L1 unchanged state/LKG owner restore hint; broken enabled extension/digest or corrupt enabled list -> L1 untouched; watchdog triggered/corrupt -> L1 preserve state; missing acc.img/root/ui-home -> L2 rescue; no safe-mode fabricated on L2"
+  },
+  "tests": {
+    "t286_recovery_launcher": "18/18",
+    "recovery_cases": "32/32",
+    "t273_recovery_check": "14/14",
+    "test_contracts": "90/90",
+    "py_compile": "rc0"
+  },
+  "docs": {
+    "RECOVERY": "docs/RECOVERY.md section 11 updated",
+    "GAPS": "lab/tasks/T-286-evidence/GAP-UPDATE.md R1-R10 status + remaining slices"
+  },
+  "remaining": [
+    "real outer launcher executable/UI/room restart-reload integration + active/G1/owner acceptance",
+    "Windows Task Scheduler/service install + protected state path + live health loop/backoff",
+    "signed staged update/multi-version LKG (R8)",
+    "immutable protected audit/trust boundary + owner post-repair health->L0 automation",
+    "live QEMU/room fault injection and R1-R10 production evidence"
+  ],
+  "scope": "temp tests only; active PID 7124/GUI 31092 untouched; no deployment; no new agents/cells/write/shell; no sealed/accept/gates/loopmod/owner-gate bypass; no registry/prereg change",
+  "seal": "0 problems (after final check)",
+  "pointers": "0 problems (after final check)",
+  "ci": "pending at finalize; prior T-285 6babc209 gates 50078439185 success"
+}

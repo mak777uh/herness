@@ -1,0 +1,86 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-286 temp tests: t286 recovery launcher 18/18 (healthy L0; safe-mode/state+LKG/broken extension/corrupt enabled list/corrupt watchdog/watchdog triggered -> L1; missing image/root/ui-home -> L2; CLI plan read-only/apply safe-mode+decision; no process spawn/no owner bypass/state/LKG untouched); recovery_cases 32/32, t273 14/14, test_contracts 90/90, py_compile rc0",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "T-286 docs/gap: docs/RECOVERY.md section 11 + GAP-UPDATE R1-R10; launcher foundation only, outer launcher/UI spawn, Task Scheduler/service/protected state/live loop, signed staged LKG, immutable audit, live fault + active/G1 acceptance remain; active untouched/no deploy/no sealed/accept/gates/loopmod changes.",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-286-evidence/REPORT.md",
+      "sha256": "c7b6262320592a258e731310539896fa2b255f5504bfe1b7949f5f43b73197f2"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-286-evidence/GAP-UPDATE.md",
+      "sha256": "7d35a03e7be4afbd14b143d398ad208c95b7cfa073a9781112eebfad1d188f6d"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-286-evidence/summary.json",
+      "sha256": "2f93fb83a7bb722d958c4189bbe570494ce331aeff14bd3c7bc827b450cf7bee"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-286-evidence/t286-tests.txt",
+      "sha256": "fbd88a997c70c48e183f088161f9b7fea562112e19b8d5882ae761fdbc4a10ee"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-286-evidence/recovery-tests.txt",
+      "sha256": "fad4f81c1cf45d80544aa2b410a1c8ee9671d83ce406fbaf43eb4c29cd099694"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-286-evidence/t273-tests.txt",
+      "sha256": "58feb093a4604dc0f6231db97a7a76f4533bbbc0d57f93c2a8c9db8bed9a9a4c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-286-evidence/test-contracts.txt",
+      "sha256": "7ed76ffc64815d639aaafa70bd2f22380ec33e77e8fb146b1c83199730591eda"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-286-evidence/code.diff",
+      "sha256": "6e27dd074c658a42306b854b8901a0290181b8c254974c24b3a643a109c84c76"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-286-evidence/update_docs.py",
+      "sha256": "c5c1efe057367f7a6720ee12ed5ebf5d82b6280076833cd7f707d9a36ac8b23e"
+    },
+    {
+      "kind": "file",
+      "ref": "core/recovery_launcher.py",
+      "sha256": "64fbda2a1a3e8116682d3cd59269f320fb7ae5fce28791725ff5f2aef1c45996"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/recovery_launcher.py",
+      "sha256": "679aa7ad2f2abf5cb2cc52d318fecceb63cc38a83ee9804f4e2eb8bf86135ff9"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/t286_recovery_launcher_cases.py",
+      "sha256": "397af67224f70bfdb50f135bd22f87c5410f7dc93b62e0854289da35b42adb60"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_contracts.py",
+      "sha256": "8bf0d87b59ed250301a2c5ee118c6c17a3ad59f62104f8a8e57f44bf29f87ad3"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/RECOVERY.md",
+      "sha256": "c2212facce9b98e401ebcfa0b8747cfa669bef13690135dd24d0472de657d0a8"
+    }
+  ],
+  "limitations": "T-286 PASS (bounded host-level slice + temp tests; not deployed, not production/G1). Added core/recovery_launcher.py + bin/recovery_launcher.py: deterministic pre-launch L0 normal / L1 safe-mode / L2 rescue from root/acc.img, safe-mode flag, watchdog triggered/corrupt/unavailable, UI state vs state.json.lkg, enabled declarative module manifests digest/permissions/actions, ui-home; plan read-only; apply on L1 writes protective safe-mode flag only if absent + atomic launch-decision.json in ui_home; exit 0/10/20. No process/UI/room/QEMU spawn, no network/model, no auto retry; never clears safe-mode/resets watchdog/restores LKG/state/deletes modules; owner-gated restore/disable/reset untouched. Failure modes tested: safe-mode active -> L1 preserve; corrupt state + valid LKG -> L1 state/LKG byte-identical owner hint; broken extension/digest or corrupt enabled list -> L1 untouched; watchdog triggered/corrupt -> L1 preserve; missing acc.img/root/ui-home -> L2; healthy valid manifest -> L0. Tests t286 18/18, recovery_cases 32/32, t273 14/14, test_contracts 90/90, py_compile rc0. Docs/RECOVERY section 11 + GAP-UPDATE; remaining slices: real outer launcher executable/UI/room restart integration, Task Scheduler/service + protected state path + live health loop, signed staged update/multi-version LKG, immutable audit/trust boundary/owner post-repair health->L0, live QEMU/room fault + active/G1/owner acceptance; R1-R10 not production complete. Active PID 7124/GUI 31092 untouched; no deployment; no new agents/cells/write/shell; no sealed/accept/gates/loopmod/owner-gate bypass; no registry/prereg change. CI pending at finalize; prior T-285 6babc209 gates 50078439185 success."
+}

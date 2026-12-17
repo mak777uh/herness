@@ -1,23 +1,23 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T14:40:01Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T14:50:24Z`.
 
 ## Сводка
-- всего задач: 182
-- open: 1; active: 0; blocked: 54; done: 127
+- всего задач: 183
+- open: 1; active: 0; blocked: 54; done: 128
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-286` — D-83 recovery first bounded slice (owner-authorized): launcher/safe-mode/LKG/watchdog foundation, temp+tests
-  - goal: Owner authorized first bounded recovery slice after task-59 design/T-273 gap matrix: implement the smallest coherent production-facing slice from D-83 (e.g. launcher/safe-mode/LKG/watchdog/owner break-glass foundation) with temp tests, explicit failure modes, no breaking active root, no sealed/accept/gates/loopmod/owner-gated bypass; no active deployment unless separately gated; provide gap/status update, evidence, plan for remaining slices. Keep scope bounded: no self-extension, no new agents/cells, no write/shell enabling.
-  - acceptance: Minimal coherent recovery slice implemented/tested or honest design if blocked; active untouched; gaps updated; evidence; no overclaim.
+- `T-288` — EXTERNAL-USE-1 dev batch: execute 6 history-sourced U01..U06 on temp herness (owner-authorized)
+  - goal: Owner direct: use real owner questions from Harness history and turn into tasks. T-287 bank gives dev specs EXTERNAL-USE-1-D01..D06 (U01..U06) with provenance; run ONLY dev half (6 asks) on temp stand 8792/8797 with single-flight lock, temp root, read-only tools list/read/search, no write/shell, budget 24 steps / 420s per question, no retries/reruns, no active root/GUI. Preserve exact prompts/expected files/split; use frozen source snapshot; record per-question result/stream/telemetry/calls/seconds/answer and raw provenance; no holdout leak/tuning. Evaluation/adjudication separate; no impact claim yet. Stop/report if lock/temp/active guard/preconditions not met; no prompt/default/sealed/accept/loopmod/gates changes.
+  - acceptance: 6 dev questions executed under temp guard or honest stop; raw result/stream/telemetry preserved; no active/holdout changes; evidence/commit/CI; results ready for adjudication.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-286` · impact 5 · L · tie 45 — D-83 recovery first bounded slice (owner-authorized): launcher/safe-mode/LKG/watchdog foundation, temp+tests
-  - acceptance: Minimal coherent recovery slice implemented/tested or honest design if blocked; active untouched; gaps updated; evidence; no overclaim.
+- `T-288` · impact 5 · L · tie 35 — EXTERNAL-USE-1 dev batch: execute 6 history-sourced U01..U06 on temp herness (owner-authorized)
+  - acceptance: 6 dev questions executed under temp guard or honest stop; raw result/stream/telemetry preserved; no active/holdout changes; evidence/commit/CI; results ready for adjudication.
 
 ## Активные
 
@@ -136,6 +136,7 @@
 
 ## Закрытые (последние)
 
+- `T-286` — PASS · 2026-12-17T14:50:24Z — D-83 recovery first bounded slice (owner-authorized): launcher/safe-mode/LKG/watchdog foundation, temp+tests
 - `T-285` — PASS · 2026-12-17T14:40:01Z — E-0212 B1/B5 live dev on existing parents (owner-authorized; 4 asks, cap 48 calls/300s per parent, no retries)
 - `T-287` — PASS · 2026-12-17T14:32:18Z — EXTERNAL-USE-1: build bank from Harness history (owner: take real questions from history, turn into tasks)
 - `T-284` — PASS · 2026-12-17T14:31:39Z — BUG-014 activation: enable opt-in orphan recovery hook on active root/GUI with active-guard + verify
@@ -155,7 +156,6 @@
 - `T-270` — PASS · 2026-12-17T05:44:03Z — E-0209 follow-up: provider/effort candidate prereg for M1 (controlled, no default change yet)
 - `T-269` — PASS · 2026-12-17T05:27:13Z — E-0209 controlled M1 latency split: execute mock/real blocks with phase timestamps (no threshold relax)
 - `T-268` — PASS · 2026-12-17T05:09:13Z — M1 remaining >4s: analyze latest telemetry / controlled latency next step after audit fixes
-- `T-267` — PASS · 2026-12-17T04:55:25Z — Audit 17.12-3 P2: finalization delivery/telemetry separated; no lost message on telemetry failure
 
 ## Stuck-guard
 
