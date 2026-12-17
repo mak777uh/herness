@@ -1,0 +1,1 @@
+{"blocked": true, "reasons": ["активный воркер: 19888:DeepSeek Harness.exe", "активный воркер: 28080:pwsh.exe"]}

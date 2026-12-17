@@ -1,0 +1,2 @@
+[FAIL] state constants and structured _connect_outcome exist [False, False, False]
+T-254 send-outcome: 0/1 ok (RED: old code has no outcome API)

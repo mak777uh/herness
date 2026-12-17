@@ -1,0 +1,52 @@
+{
+  "task": "T-254 audit 17.12-3 P0: warm send outcomes / no silent duplicate after possibly-sent",
+  "old_code_confirmed": [
+    "BLOCKING BUG REPRODUCED with fake socket on old e0f32fb9: WarmRoom.ask sendall succeeds then readline TimeoutError returns {ok:false,sent:false,error:'канал задачи до отправки: read timeout after send'}",
+    "old _connect timeout after send returns None; old client_ask maps None to rc=10 'warm: нет ответа демона (до отправки — холодный fallback)'",
+    "old accept-run: elseif ($warmCode -eq 11) + fallthrough 'warmCode 10 (или иной) — холодная недоступна ДО отправки'; code 10 was accepted cold path; any non-11 could fall through"
+  ],
+  "red_artifact": "RED-old-code.txt: on old code T-254 outcome API absent, 0/1 ok (RED). RED-old-behavior.txt: detailed old timeout-after-send sent=False/None→code10 reproduction.",
+  "implementation": "bin/warm_room.py: OUTCOME_NOT_SENT/POSSIBLY_SENT/COMPLETED; structured reason {code,stage,detail}; WarmRoom.ask separates connect/settimeout/send/read; after send attempted any OSError/timeout/EOF/bad JSON/unknown reply is possibly_sent; completed only for definitive result/error; daemon serve exits only on outcome==possibly_sent (no marker-string search); _connect_outcome for client→daemon with same state machine; client_ask maps not_sent→10, possibly_sent/missing/unknown→11, completed→save journal (save error→11 JOURNAL_SAVE_FAILED, no fallback); completed error→11. core-rs/accept-run.ps1 only explicit elseif warmCode -eq 10 continues cold; else (11 or any other nonzero) UNKNOWN exit6 with итог: UNKNOWN + причина JSON. bin/room_ui.py parse_accept_status separates verdict code from reason; verdict_reason stored in DONE/row; legacy UNKNOWN (description) still parsed as UNKNOWN.",
+  "tests": "tests/t254_send_outcome_cases.py 28/28: fake executor counter; daemon ask pre-send refuse→not_sent count0; partial write→possibly_sent SEND_ERROR count1; read timeout→READ_TIMEOUT count1; EOF→EOF count1; bad JSON→BAD_JSON count1; completed result/error→completed count1; client _connect_outcome same matrix; client_ask maps not_sent→10, possibly_sent/timeout/EOF/bad JSON/missing outcome→11 no retry, completed ok→0, journal save error→11 JOURNAL_SAVE_FAILED count1, completed error→11 count1; PS allowlist source check; room_ui parser new/legacy. PS syntax parser errors=0; test_contracts T-254 case added; test_journal_usage targeted warm/parser checks pass (full Rust lib check locally had unrelated rc101/9 failures at base; not T-254 files).",
+  "temp_e2e": "clean worktree d1a4328a, temp 8792/8797+lock, default 3 tasks: 3/3 PASS (привеь 4.5s, стих 8.0s, count 14.2s calls4; no UNKNOWN; normal warm path works; count calls4 because this old e2e runner copy predates T-196 suffix, not T-254).",
+  "rows": [
+    {
+      "index": 1,
+      "task": "привеь",
+      "verdict": "PASS",
+      "kind": "ok",
+      "seconds": 4.5,
+      "calls": 1,
+      "provider_ms": 2200,
+      "enqueue_ms": 639,
+      "room_ms": 265,
+      "answer": "Привет! Чем помочь?"
+    },
+    {
+      "index": 2,
+      "task": "расскажи стих",
+      "verdict": "PASS",
+      "kind": "ok",
+      "seconds": 8.0,
+      "calls": 1,
+      "provider_ms": 2976,
+      "enqueue_ms": 724,
+      "room_ms": 668,
+      "answer": "Расскажу:\n\nОсень. Сыплется листва,\nтихо падает на плечи.\nМир становится добрее,\nкогда вечер — просто вечер.\n\nВетер шепчет что-то вслух,\nдождь стучит по крыше ровно.\nХорошо, что есть у нас\nдом, и чай, и ночь, и слово."
+    },
+    {
+      "index": 3,
+      "task": "Сколько строк в NOT-CLAIMED.md? Ответь только числом.",
+      "verdict": "PASS",
+      "kind": "ok",
+      "seconds": 14.2,
+      "calls": 4,
+      "provider_ms": 10188,
+      "enqueue_ms": 612,
+      "room_ms": 2243,
+      "answer": "44 — /mnt/NOT-CLAIMED.md прочитан целиком, последняя строка 44 (NC-029), итого 44 строки."
+    }
+  ],
+  "ci": "e0f32fb9 run 49955482491 success; d1a4328a run 49958064250 in_progress/pending at finalize; T-254 final evidence commit after.",
+  "root_active": "T-254 code/test/temp only; active GUI 31092 untouched; no sealed/loopmod/main/accept/gates changes; temp 8792/8797+lock only; lock free; final guard blocked=true due concurrent active workers 19888/28080 (not T-254 actions); root fast rc0 no valid stamp (pre-existing concurrent docs/state; no docs changed by T-254)."
+}

@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T00:38:14Z",
+  "updated_at": "2026-12-17T02:18:44Z",
   "tasks": [
     {
       "id": "T-101",
@@ -9303,6 +9303,130 @@
       "blocked_by": [
         "T-195"
       ]
+    },
+    {
+      "id": "T-254",
+      "title": "Audit 17.12-3 P0: warm send outcome / no silent duplicate after possibly-sent",
+      "kind": "fix",
+      "goal": "Audit 17.12-3 sect.4 P0: bin/warm_room.py wraps connect/sendall/readline in one try; timeout after successful sendall returns sent=False; None -> code10 -> accept-run.ps1 allows cold path except code 11; possible duplicate execution. Implement not_sent/possibly_sent/completed outcomes, fallback only when definitely not sent; any error after send attempt -> UNKNOWN without repeat; structured reason (not string search); PowerShell allowlist; tests with fake executor call counter for pre-send refusal, partial write, read timeout, EOF, bad JSON, daemon lost after execution, journal save error. No gates weakening; active/sealed untouched; temp 8792/8797+lock; report evidence.",
+      "acceptance": "P0 state machine implemented/tests; no second execution in all non-not_sent cases; before/after proof; no sealed/active; CI pending/success recorded.",
+      "status": "done",
+      "owner": "herness-dev",
+      "impact": 5,
+      "cost": "M",
+      "tie": 40,
+      "created_at": "2026-12-17T02:01:03Z",
+      "claimed_at": "2026-12-17T02:01:04Z",
+      "finished_at": "2026-12-17T02:18:44Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "T-254 RED on old code e0f32fb9: old ask timeout-after-send returns sent=False; old _connect None; old client_ask None→rc10; old accept-run fallback all except 11; RED-old-code.txt 0/1 outcome API; RED-old-behavior.txt detailed repro",
+          "rc": 1
+        },
+        {
+          "kind": "test",
+          "ref": "T-254 tests tests/t254_send_outcome_cases.py 28/28 with fake executor counters: pre-send refuse count0; partial write/read timeout/EOF/bad JSON possibly_sent count1 no second execution; completed result/error count1; client_ask 10/11/0; journal save error 11 JOURNAL_SAVE_FAILED count1; PS allowlist; room_ui parser; PS syntax errors 0; test_contracts case",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "T-254 temp e2e clean worktree d1a4328a default 3 tasks temp8792/8797+lock: 3/3 PASS, no UNKNOWN; normal warm path works (count 4 calls due old e2e copy predating T-196; not T-254)",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "T-254 no sealed/loopmod/main/accept/gates changes; room_ui only parser/verdict_reason (T-255 room-ui changes remain separate/uncommitted); active GUI 31092 untouched; lock free; temp only; CI d1a4328a pending; e0f32fb9 success",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-254-evidence/summary.json",
+          "sha256": "317708541e18a564a51cdfb530e90c8102dfa537f421b441ef4dc600ebd19aa1"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-254-evidence/REPORT.md",
+          "sha256": "fdfb539551c7e262c39a9700b556ee5f809c0b545f0e3f076c84170d035f5a6f"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-254-evidence/RED-old-code.txt",
+          "sha256": "2135da8c9b7481b79ab6033d8952866cfcda4607c07d77f9219394fe822469ec"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-254-evidence/RED-old-behavior.txt",
+          "sha256": "66dba8dd02ad60bbceeb5b5fac3123bafb14dff3663eda59c47700e3acedff16"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-254-evidence/tests-t254.txt",
+          "sha256": "4deb1b7d09ae1a8dc4b25b8f7ac17adcccd7ba893a170a9ad5757d2c7eee0744"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-254-evidence/e2e-result.json",
+          "sha256": "7a4a2f708d33a587a66b83b0e64b004e8ed1fda856460d8409b8ef712c4dad15"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-254-evidence/fix.diff",
+          "sha256": "7bd06fc86e5d61118d53ac4691e83b76bcd22f122289a681e5acbe0f2eaf550a"
+        },
+        {
+          "kind": "file",
+          "ref": "tests/t254_send_outcome_cases.py",
+          "sha256": "6a08caeb075fb34cf82373321b900bbd0d038296520bd4f2f8195068b56bed50"
+        },
+        {
+          "kind": "file",
+          "ref": "bin/warm_room.py",
+          "sha256": "00fcc3edd1d27f93b367db3acb867fd19a11de3bde808e71f54aef2c8365f114"
+        },
+        {
+          "kind": "file",
+          "ref": "core-rs/accept-run.ps1",
+          "sha256": "749540311501428ab7b641393cb1387af7288db2617b341541d080b700a72d9b"
+        },
+        {
+          "kind": "file",
+          "ref": "bin/room_ui.py",
+          "sha256": "09eb0080e29c04fe4f498a245086951eecc7fc0a0492d1212568ac604b7f572a"
+        }
+      ],
+      "limitations": "T-254 PASS (P0 fix): confirmed old bug on e0f32fb9 with fake socket: ask timeout-after-send returned sent=False; _connect None; client_ask rc10 fallback; accept-run allowed all except 11. Implemented not_sent/possibly_sent/completed with structured reason in bin/warm_room.py both daemon→QEMU ask and client→daemon _connect_outcome; only proven not_sent (code10) allows cold fallback; any post-send error/timeout/EOF/bad JSON/unknown/lost daemon/journal save failure → no retry/UNKNOWN; daemon exit uses structured outcome (no marker search); accept-run explicit `elseif ($warmCode -eq 10)` allowlist else UNKNOWN+reason JSON; room_ui parse separates code/reason, stores verdict_reason. tests 28/28 with fake executor counters incl pre-send refuse, partial write, read timeout, EOF, bad JSON, daemon lost, journal save error; PS parse 0; test_contracts case; temp 8792/8797+lock clean d1a4328a e2e 3/3 PASS. No sealed/loopmod/main/accept/gates changes; active untouched; no second execution in tests. CI e0f32fb9 success, d1a4328a run 49958064250 pending; T-254 evidence commit after. Local test_journal_usage full Rust lib had unrelated rc101/9 at base; targeted T-254 checks pass. T-255 room-ui edits to room_ui/user_message remain separate/uncommitted.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-255",
+      "title": "Audit 17.12-3 P1: BUG-022 human message — missing path reason, not generic clarification",
+      "kind": "fix",
+      "goal": "Audit 17.12-3 sect.4 P1: T-190/T-192 row9 has run/blocked + S10_NOT_FOUND but user_message is generic 'Не понял задачу — уточни...' (bin/user_message.py takes only run/end / 'ждёт человека'). Make missing-path refusal human-visible: preserve global verdict; pass structured reason from tool result, show 'В комнате нет /mnt/missing.txt. Проверьте путь или приложите файл' (or equivalent), not a fabricated claim for permission errors; keep answer evidence separate. Audit also notes lab/rubric_missing_file.py accepts a false statement; check/fix negative control if in scope. Reproduce stored T-190/192 row9, tests 15/15+, temp only; no sealed/loopmod/accept/gates; no active.",
+      "acceptance": "Repro old message, specific human message for S10_NOT_FOUND, no false positives for permission/other, tests/evidence, coverage/ISSUES update; no active/sealed.",
+      "status": "claimed",
+      "owner": "room-ui",
+      "impact": 4,
+      "cost": "S",
+      "tie": 30,
+      "created_at": "2026-12-17T02:01:41Z",
+      "claimed_at": "2026-12-17T02:01:42Z",
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
     }
   ]
 }

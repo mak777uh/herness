@@ -1,0 +1,4 @@
+OLD ask timeout-after-send: {"ok": false, "sent": false, "restarted": false, "error": "канал задачи до отправки: read timeout after send"}
+OLD _connect timeout-after-send: None
+OLD client_ask after _connect None: rc= 10 stdout= warm: нет ответа демона (до отправки — холодный fallback)
+OLD accept-run fallback markers: ['} elseif ($warmCode -eq 11) {', '# warmCode 10 (или иной) — тёплая недоступна ДО отправки: холодный путь ниже.']
