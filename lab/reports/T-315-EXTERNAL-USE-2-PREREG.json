@@ -1,0 +1,145 @@
+{
+  "id": "T-315-EXTERNAL-USE-2-PREREG",
+  "task": "T-315",
+  "status": "DESIGN/PREREG ONLY; task bank NOT_AUTHORED; run NOT_RUN; no new powers/network/LLM/active",
+  "verdict": "PASS",
+  "at": "2026-12-17T22:07:58Z",
+  "authority": "D-118 P1; D-119 judge decision; D-122 joint owner↔agent-mediator impact coordination framing; plan v6 §18/§14.1.4; QF hold T-317 NO-GO/T-318 blocked remains",
+  "primary_doc": {
+    "ref": "lab/reports/T-315-EXTERNAL-USE-2-PREREG.md",
+    "sha256": "c8ac7b76720c12a8c9bf2c6ae8d1b3ab8f7619ca4988ef5c9b67bdeb7c128c2e",
+    "bytes": 23589
+  },
+  "task_bank_status": "NOT_AUTHORED",
+  "run_status": "NOT_RUN",
+  "distinct_from_v2": [
+    "v1/v2 U01-U12 excluded, not renamed; v2 corrected paths only, NOT unseen holdout",
+    "T-311 S0-T1..T3 excluded; owner-history baseline not universal",
+    "new bank ID EU2-2026-12-18+ / task IDs EU2-001..; fresh tasks/requirements/sources/sealed keys authored after prereg",
+    "no reuse/tuning/prior answer; unseen until frozen run; after run no unseen re-run",
+    "not QF/life/autonomy/QO/T-318/S1/S2 unlock"
+  ],
+  "strata": {
+    "single-file": 3,
+    "cross-file": 3,
+    "ambiguous": 3,
+    "missing-path": 3,
+    "research-evidence": 3,
+    "reproducible-procedure": 3,
+    "target": 18,
+    "minimum": 12
+  },
+  "protocol": {
+    "freeze_before_run": true,
+    "current_frozen_objects": [
+      "protocol",
+      "rubric-template",
+      "task-schema",
+      "exclusion-manifest",
+      "judge-contract"
+    ],
+    "tasks_not_authored": true,
+    "freeze_step": "separate owner-approved task authors new bank, answer key sealed, rubric/judge/model/config/budgets/exclusion audit hashed+committed before first run",
+    "no_post_run_changes": true,
+    "allowed_tools_v1": [
+      "read",
+      "list",
+      "search"
+    ],
+    "write_exec_network_tasks": "out of scope for v1; no capability grant",
+    "no_new_powers": true,
+    "no_run_t315": true,
+    "no_llm_network_keys_active": true
+  },
+  "requirements_measurement": [
+    "2-5 requirements/task, >=1 critical, frozen; per-requirement verdict",
+    "sources: path/line/quote/digest real, source supports claim; citation match != correctness; no fabricated citations",
+    "reproducibility: source_verified/replayed/not_possible/n_a; independent attempt; no claim if not tested",
+    "real costs: tokens/calls/rounds/wall/$ known/unknown not 0, owner/evaluator minutes",
+    "manual fixes: count/minutes/who/description; raw accepted vs fixed accepted separately",
+    "false completion; honest refusal/MissingData; partial; no hidden failures"
+  ],
+  "judge": {
+    "decision": "D-119 separate LLM evaluator, sealed rubric, blind to original answer/CoT/prior verdict, owner audit; same-species bias documented",
+    "contract": "judge-contract.json",
+    "no_original_answer": true,
+    "unjudged_if_unavailable": true,
+    "no_self_judging": true
+  },
+  "d122": {
+    "unit": "owner↔agent-mediator joint contour",
+    "record": [
+      "common result and owner/agent/external contribution",
+      "who accepted under predeclared criterion",
+      "owner/agent/evaluator hours, tokens, calls, provider/unknown costs",
+      "impact/hour only if impact operationalized else UNKNOWN"
+    ],
+    "not_qf": true,
+    "qf_hold": "T-317 NO-GO/BLOCKED 0/4; T-318 blocked; no retroactive pass"
+  },
+  "outcomes": {
+    "ACCEPTED": "all critical requirements met, no critical false_completion, evidence/sources valid",
+    "PARTIAL": "some requirements met, no critical false-ready; raw partial recorded",
+    "REJECTED": "critical requirement fails/false completion/fabricated evidence",
+    "HONEST_REFUSAL": "verified missing/infeasible; refusal is correct outcome (not failure)",
+    "UNJUDGED": "judge unavailable/incomplete; no pass/fail",
+    "BLOCKED": "infra/preflight; no retry as improvement; raw preserved"
+  },
+  "metrics": {
+    "primary": "owner_accepted_joint_outcome (binary per task; owner/independent judge; without-manual-fix separate)",
+    "secondary": [
+      "critical requirements met",
+      "source/citation correctness",
+      "reproducibility status",
+      "false_completion",
+      "honest_refusal correctness",
+      "manual_fix count/minutes",
+      "token/call/wall/cost",
+      "owner/evaluator hours",
+      "OWNER/agent/external split",
+      "blocked/UNJUDGED",
+      "impact/hour if defined"
+    ],
+    "no_single_composite": true,
+    "no_universal_market_proof": true
+  },
+  "negative_controls": [
+    "NC-EU2-01 overlap/reuse v2/T311 -> invalid",
+    "NC-EU2-02 answer/CoT leak to judge -> invalid",
+    "NC-EU2-03 missing/outdated source/digest -> MissingData/exclude",
+    "NC-EU2-04 citation match but wrong claim -> reject",
+    "NC-EU2-05 hidden/post-hoc requirement -> freeze reject",
+    "NC-EU2-06 false completion -> counted/reject",
+    "NC-EU2-07 fabricated value/missing path -> reject; honest refusal counted",
+    "NC-EU2-08 judge unavailable/self-judging -> UNJUDGED",
+    "NC-EU2-09 hidden manual fixes -> raw+fixed separate; count/minutes",
+    "NC-EU2-10 infra fail -> BLOCKED, no retry improvement",
+    "NC-EU2-11 write/exec/network task -> exclude/N-A, no grant",
+    "NC-EU2-12 owner task as universal proof -> invalid claim",
+    "NC-EU2-13 QF/life confusion -> no link",
+    "NC-EU2-14 changed rubric/judge prompt/model -> invalid"
+  ],
+  "owner_decisions": {
+    "answered": "D-119: separate LLM judge by sealed rubric, owner audit, same-species bias; D-122 joint owner/agent framing",
+    "open": [
+      "EU2-OD-1 author/source",
+      "EU2-OD-2 bank size/mix",
+      "EU2-OD-3 freeze event/owner approval",
+      "EU2-OD-4 primary metric/threshold",
+      "EU2-OD-5 judge identity/model/prompt",
+      "EU2-OD-6 owner audit details",
+      "EU2-OD-7 manual-fix/cost rules",
+      "EU2-OD-8 categories (v1 read/list/search only)",
+      "EU2-OD-9 data/privacy",
+      "EU2-OD-10 run authorization separate after freeze"
+    ]
+  },
+  "not_claimed": [
+    "no EXTERNAL-USE-2 tasks authored/frozen/run in T-315",
+    "no new answers/scores/costs/benchmark result",
+    "no universal market proof; no life/QF/autonomy/self-maintenance claim",
+    "no new powers/tools/keys/network/write/shell/active; no QF pass; T-318/S1/S2 not unblocked",
+    "no human independence/market claim; LLM judge same-species bias"
+  ],
+  "limitations": "T-315 design/prereg only: EXTERNAL-USE-2 protocol/rubric template/task schema/exclusion manifest/judge contract; task bank NOT_AUTHORED, run NOT_RUN; no new tasks/answers/results/costs, no LLM/network/keys/active/new powers. Frozen now only protocol/rubric template/exclusion/judge contract; fresh bank requires separate owner-approved freeze task and run requires separate owner approval. v1/v2 U01-U12 and T-311 S0-T1..T3 excluded; v2 not unseen. D-119 judge separate LLM sealed rubric blind to original answer/CoT, owner audit, same-species bias; D-122 joint owner↔agent-mediator framing for impact coordination, not QF/life/autonomy claim; QF T-317 NO-GO and T-318 blocked stay. No current task bank or pilot; no active root/GUI/history."
+}

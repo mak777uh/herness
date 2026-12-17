@@ -1,0 +1,39 @@
+{
+  "schema": "herness.external-use-2.judge-contract.v1",
+  "at": "2026-12-17T22:07:58Z",
+  "owner_decision": "D-119: separate LLM evaluator by sealed rubric before run; owner can audit; same-species bias documented",
+  "judge_role": "independent evaluator, not agent/executor/owner; no self-judging; separate run/provider/model if possible; disclose if same family/provider",
+  "sees": [
+    "task prompt",
+    "frozen requirements",
+    "frozen rubric",
+    "deliverable artifact(s)",
+    "deliverable citations and evidence refs",
+    "frozen source manifest/sources needed to verify claims",
+    "usage/cost/manual-fix fields"
+  ],
+  "must_not_see": [
+    "sealed expected answer key/reference answer",
+    "original/prior answer or prior verdict",
+    "agent chain-of-thought/hidden transcript",
+    "other judges scores",
+    "target verdict",
+    "post-hoc hints"
+  ],
+  "procedure": [
+    "pre-run judge fixture/blind check",
+    "judge prompt/rubric/model/config frozen+hashed",
+    "judge fills per-requirement verdict with quote/evidence/confidence",
+    "aggregate outcome; UNJUDGED if unavailable",
+    "owner audit sample/all; owner may override with recorded reason",
+    "raw judge output preserved; no answer rewrite"
+  ],
+  "blindness_controls": [
+    "reference key path not in judge packet",
+    "redact CoT/prior verdict",
+    "leakage audit",
+    "no tool/network access in judge; only frozen packet",
+    "hash mismatch -> invalid"
+  ],
+  "bias_limit": "LLM judge may share same-species blind spots; not independent human/market proof; owner audit + bias statement required; no security/independence claim"
+}

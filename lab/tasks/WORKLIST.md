@@ -1,33 +1,27 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T21:16:20Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T22:08:36Z`.
 
 ## Сводка
 - всего задач: 213
-- open: 4; active: 0; blocked: 54; done: 155
+- open: 1; active: 1; blocked: 55; done: 156
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-313` — P0 full enforcement coverage for active read/list/search — classification + exceed tests
-  - goal: D-118 P0: full enforcement coverage of all currently active room paths read/list/search (plus net special path noted), not just docs. Enumerate each enforced/observed/declarative limit: read path/size/time/output; list files/depth/errors/symlinks; search walk/CPU/results/truncation; net special grant/mediator/policy. Machine classes ENFORCED_RUNTIME / ENFORCED_BY_OS / OBSERVED_ONLY / DECLARATIVE_ONLY / NOT_IMPLEMENTED; tests that actually attempt to exceed limits; T-305 only notes/matrix done. No new powers/activation; design/test plan or low-risk read-only tests; evidence/owner decisions.
-  - acceptance: Every active limit classified + test plan/result; gaps recorded; no new powers/activation.
+- `T-316` — P1 Code Workbench R0 offline execution — design/prereg (after S2/S3, before S4)
+  - goal: D-118 P1: add concrete offline Code Workbench R0 slice after S2 and pinned corpus S3, before live network S4. Design/prereg-only now: pinned sources/vendored deps → workspace snapshot → disposable QEMU Code Job (cargo check/test, python test, Lean build) → logs/artifact/hashes → independent verification → patch proposal. Separate QEMU room; enforced CPU/RAM/process/FD/disk/wall limits; no network route, isolated worktree, no host commands as agent. No arbitrary shell in current room. Define admission, acceptance and negative controls; no implementation/capability enable/active changes.
+  - acceptance: Offline disposable QEMU job contract, limits/negative controls, verification chain; no implementation/enablement.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-313` · impact 5 · M · tie 58 — P0 full enforcement coverage for active read/list/search — classification + exceed tests
-  - acceptance: Every active limit classified + test plan/result; gaps recorded; no new powers/activation.
-- `T-315` · impact 5 · M · tie 48 — P1 EXTERNAL-USE-2 — genuinely new frozen benchmark design (distinct from v2)
-  - acceptance: New frozen-before-run design/criteria/judging plan, distinct from v2; owner decisions; no run yet.
-- `T-318` · impact 5 · L · tie 72 — QO ontology before capability: split loopmod + object model + anchor implementation + repair organ → Dynamic proof
-  - acceptance: Ontology design/prereg + staged implementation plan; Dynamic proof requirements; no big-bang; no new powers.
 - `T-316` · impact 5 · L · tie 46 — P1 Code Workbench R0 offline execution — design/prereg (after S2/S3, before S4)
   - acceptance: Offline disposable QEMU job contract, limits/negative controls, verification chain; no implementation/enablement.
 
 ## Активные
 
-- —
+- `T-313` — P0 full enforcement coverage for active read/list/search — classification + exceed tests · owner: herness-dev · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -139,9 +133,12 @@
   - `Q-0052` (owner, open): Legacy-задача owner-q1 (owner_gated): подтвердить актуальность, владельца и критерий приёмки до взятия. Исходная причина: Q-1; D-27; не входит в переезд
 - `T-253` — Root-параметризация accept-run/build (убрать жёсткий $root=C:\111\herness): старый --root не изолирован
   - `Q-0053` (owner, open): Legacy-задача root-fix (pending): подтвердить актуальность, владельца и критерий приёмки до взятия. Исходная причина: после S13/task-25 (небольшой срез): убрать жёсткий $root=C:\111\herness в accept-run/build; старый --root не изолирован; нужен до task-5/реальной приёмки
+- `T-318` — QO ontology before capability: split loopmod + object model + anchor implementation + repair organ → Dynamic proof
+  - вопрос не в очереди: QF T-317 NO-GO/BLOCKED 0/4 (E1 BLOCKED, E2/E6/E3 NOT_RUN): QO/capability/life-object held; re-entry only by separate owner-approved task/prereg with measured QF data and adjudication; sober read-only harness.
 
 ## Закрытые (последние)
 
+- `T-315` — PASS · 2026-12-17T22:08:36Z — P1 EXTERNAL-USE-2 — genuinely new frozen benchmark design (distinct from v2)
 - `T-317` — PASS · 2026-12-17T21:16:20Z — QF living-organism gates: E1/E2/E6/E3 cheap refutations with kill criteria
 - `T-314` — PASS · 2026-12-17T21:14:37Z — P1 evidence completeness + atomic Ledger/Artifact protocol (T-309 addendum, design only)
 - `T-312` — PASS · 2026-12-17T21:02:18Z — P0 Model Egress / Data Disclosure Policy — design/prereg (project→LLM provider)
@@ -161,7 +158,6 @@
 - `T-298` — PASS · 2026-12-17T17:08:50Z — Release candidate dry-run: build v0.2.2 full bundle with runtime d3220c8c + UI ui-v0.2.6 (no publish)
 - `T-297` — PASS · 2026-12-17T16:36:55Z — EXTERNAL-USE-1 final results synthesis + owner decisions reconciliation (docs only, no calls)
 - `T-296` — PASS · 2026-12-17T16:27:10Z — Activate T-295 calls-metric host fix on active room_ui under active-guard (preserve orphan hook), verify
-- `T-295` — PASS · 2026-12-17T16:20:51Z — BUG-026 P1: calls metric undercounts 20 vs 21 raw llm_start/tool pairs in T-292 U09 stalled path
 
 ## Stuck-guard
 

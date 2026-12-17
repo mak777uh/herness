@@ -1,0 +1,83 @@
+{
+  "schema": "herness.external-use-2.exclusion.v1",
+  "task": "T-315",
+  "at": "2026-12-17T22:07:58Z",
+  "task_bank_status": "NOT_AUTHORED",
+  "run_status": "NOT_RUN",
+  "excluded_banks": [
+    {
+      "bank": "EXTERNAL-USE-1 v1",
+      "ids": [
+        "U01",
+        "U02",
+        "U03",
+        "U04",
+        "U05",
+        "U06",
+        "U07",
+        "U08",
+        "U09",
+        "U10",
+        "U11",
+        "U12"
+      ],
+      "why": "old bank; tuning/dev/holdout exposure; v2 is corrected future-only bank, not unseen holdout"
+    },
+    {
+      "bank": "EXTERNAL-USE-1 v2",
+      "ids": [
+        "U01",
+        "U02",
+        "U03",
+        "U04",
+        "U05",
+        "U06",
+        "U07",
+        "U08",
+        "U09",
+        "U10",
+        "U11",
+        "U12"
+      ],
+      "why": "corrected paths only; NOT unseen; must not be renamed/counted as EXTERNAL-USE-2"
+    },
+    {
+      "bank": "T-311 S0 baseline",
+      "ids": [
+        "S0-T1",
+        "S0-T2",
+        "S0-T3"
+      ],
+      "why": "owner-history feasibility baseline, exposed; not EXTERNAL-USE-2"
+    }
+  ],
+  "excluded_artifacts": [
+    "lab/reports/EXTERNAL-USE-1-HISTORY-BANK-v2.json",
+    "lab/reports/EXTERNAL-USE-1-HISTORY-BANK-v2.md",
+    "lab/reports/EXTERNAL-USE-1-FINAL-REPORT.md",
+    "lab/tasks/T-311-evidence/baseline-prereg.json",
+    "lab/tasks/T-311-evidence/baseline-results.json",
+    "lab/reports/T-317-QF-GATES.md",
+    "lab/reports/T-308-S1-ENVELOPE-GREP-PREREG.md",
+    "lab/reports/T-312-MODEL-EGRESS-POLICY.md"
+  ],
+  "rules": [
+    "new fresh task instances/requirements/sources/answer keys after prereg",
+    "not paraphrase/copy/minor path fix of exclusions",
+    "not used for tuning/dev/prior answers",
+    "author attestation + overlap audit before freeze",
+    "no post-run changes; new version only",
+    "after first run tasks exposed; re-run not unseen"
+  ],
+  "freeze_requirements": [
+    "owner-approved author/source/bank id/version",
+    "new tasks EU2-001.. target 18 min 12, 6 strata",
+    "frozen rubric/prompt/judge config/answer key sealed",
+    "sha256 freeze manifest + owner approval before first run",
+    "leakage/overlap audit pass"
+  ],
+  "known_old_hashes": {
+    "EXTERNAL-USE-1-HISTORY-BANK-v1": "50f7f4c43480a285c3124091cbdb01d5ea74ffd02e13308e0596ff689caff577",
+    "EXTERNAL-USE-1-HISTORY-BANK-v2": "977e182e… (verify exact from file before freeze)"
+  }
+}

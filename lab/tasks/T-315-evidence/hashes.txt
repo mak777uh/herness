@@ -1,0 +1,9 @@
+c8ac7b76720c12a8c9bf2c6ae8d1b3ab8f7619ca4988ef5c9b67bdeb7c128c2e 23589 lab/reports/T-315-EXTERNAL-USE-2-PREREG.md
+a2bf1addb57dd44a7bde21277fca8acf7da8315613e9d80c76eefc0ed419b7a4 7228 lab/reports/T-315-EXTERNAL-USE-2-PREREG.json
+f8967187f3cd91039c6a184be5efd5fda2cc5238bc66add07d0d04d25c2b75a0 1778 lab/tasks/T-315-evidence/REPORT.md
+b2a841182eae8ffd04f85293b4d7c4bf8e1c04bc6f3e5ad12819cbb1c5152551 260 lab/tasks/T-315-evidence/scope-check.txt
+2f983cf59d4f217d03232aefcdf906fc9e6784c52f3bbb4fa0afc9577928aafa 4105 lab/tasks/T-315-evidence/task-bank.schema.json
+5b60775b93f161dc1e3a6e27cd38fdb9c5f3d2f9c8fc0d1ae372f73cfb44faca 3090 lab/tasks/T-315-evidence/rubric.json
+91b421b8e34740747bc99b8c12db43492b59480e96ddff7d90d9103c0cf29989 2489 lab/tasks/T-315-evidence/exclusion-manifest.json
+2b7706b1c57e867a07ca9af4689a181b0490753b47f249ad75261601db51eb2e 1671 lab/tasks/T-315-evidence/judge-contract.json
+b4d88f528200ed5be1cf48ec9f3c0a57ffe8b64acdfd2100cca36faeda9844a5 18608 lab/tasks/T-315-evidence/build_t315.py

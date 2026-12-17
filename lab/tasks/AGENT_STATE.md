@@ -1,15 +1,15 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-17T21:16:20Z`; задач: 213; open: 4; active: 0; blocked: 54; done: 155; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-17T22:08:36Z`; задач: 213; open: 1; active: 1; blocked: 55; done: 156; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-313` — P0 full enforcement coverage for active read/list/search — classification + exceed tests
-- acceptance: Every active limit classified + test plan/result; gaps recorded; no new powers/activation.
+- `T-316` — P1 Code Workbench R0 offline execution — design/prereg (after S2/S3, before S4)
+- acceptance: Offline disposable QEMU job contract, limits/negative controls, verification chain; no implementation/enablement.
 
 ## Активные
 
-- —
+- `T-313` — P0 full enforcement coverage for active read/list/search — classification + exceed tests (owner: herness-dev)
 
 ## Вопросы, требующие ответа
 

@@ -1,0 +1,1 @@
+T-315 EXTERNAL-USE-2 design/prereg only: reports/evidence changed; no task bank authored/frozen/run; no LLM/network/keys/write/shell/active root/GUI/history; no new tools/agents/cells/powers; v1/v2 U01-U12 and T-311 excluded; QF hold/T-318 blocked unchanged.

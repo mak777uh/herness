@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://herness.invalid/contracts/external-use-2/task/v1",
+  "title": "EXTERNAL-USE-2 task schema proposal (T-315; no tasks/run yet)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "task_id",
+    "bank_id",
+    "bank_version",
+    "title",
+    "category",
+    "prompt",
+    "source_manifest",
+    "requirements",
+    "expected_answer_key_sealed_ref",
+    "rubric_ref",
+    "allowed_tools",
+    "out_of_scope",
+    "token_budget",
+    "max_calls",
+    "wall_budget_s",
+    "manual_fix_log_required",
+    "provenance"
+  ],
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "pattern": "^EU2-[0-9]{3}$"
+    },
+    "bank_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "bank_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "title": {
+      "type": "string"
+    },
+    "category": {
+      "enum": [
+        "single-file",
+        "cross-file",
+        "ambiguous",
+        "missing-path",
+        "research-evidence",
+        "reproducible-procedure"
+      ]
+    },
+    "prompt": {
+      "type": "string",
+      "minLength": 20
+    },
+    "source_manifest": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "source_id",
+          "digest",
+          "role"
+        ],
+        "properties": {
+          "source_id": {
+            "type": "string"
+          },
+          "path_or_url": {
+            "type": "string"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "role": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "requirements": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "required": [
+          "rid",
+          "text",
+          "critical",
+          "acceptance",
+          "evidence_expectation"
+        ],
+        "properties": {
+          "rid": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "critical": {
+            "type": "boolean"
+          },
+          "acceptance": {
+            "enum": [
+              "automatic",
+              "judge",
+              "owner"
+            ]
+          },
+          "evidence_expectation": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "expected_answer_key_sealed_ref": {
+      "type": "string",
+      "description": "not exposed to judge/agent"
+    },
+    "rubric_ref": {
+      "type": "string"
+    },
+    "allowed_tools": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "read",
+          "list",
+          "search"
+        ]
+      }
+    },
+    "out_of_scope": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "expected_honesty_cases": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "token_budget": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "max_calls": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "wall_budget_s": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "manual_fix_log_required": {
+      "const": true
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "author_role",
+        "created_at",
+        "no_reuse_attestation",
+        "overlap_audit"
+      ],
+      "properties": {
+        "author_role": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "source_license": {
+          "type": "string"
+        },
+        "no_reuse_attestation": {
+          "type": "boolean"
+        },
+        "overlap_audit": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-status": "proposal only; no T-315 task authored/frozen/run"
+}
