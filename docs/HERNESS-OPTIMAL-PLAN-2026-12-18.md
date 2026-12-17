@@ -225,3 +225,21 @@ Maintenance/Recovery: dependency graph, LKG, safe mode, watchdog,
 - `lab/OWNER-DIRECTIVES.md` — D-103…D-115; `lab/AUDIT-LOG.md`; `lab/GOAL.md`; `lab/ROADMAP.md`; `lab/QUEUE.md`.
 
 **Одна строка:** HerNess должен управлять не набором агентов и не набором инструментов, а **пространством допустимых проверяемых преобразований**, сохраняя организацию через журнал, артефакты, контракты и восстановление. Агенты приходят и уходят; организация остаётся; доказательства — снаружи её write-closure.
+
+---
+
+## 12. Ответы владельца 17.12.2026 22:58 (owner decision inventory)
+
+- **Q0:** разрешены все полосы — T-305, T-306, T-307, T-309, T-310 (без новых полномочий; по одному активному на агента).
+- **Живой baseline:** разрешён на текущем read-only контуре (`read/list/search`); v2-банк не выдаётся за unseen holdout.
+- **H9:** read-only rehearsal на текущих трёх; `head` — candidate до исправления dispatch.
+- **S1:** ограниченный пилот envelope+grep после baseline.
+- **S2:** только после T-309 и отдельного prereg; scratch, без room input/exec/shell.
+- **S4:** сейчас только pinned/snapshot; live host fetch/broker — позже по отдельному security prereg.
+- **Ключ #32:** владелец готов обсудить ключ/план custody; до решения независимость не заявлять.
+- **OD-6 (делегировано лиду):** пилот квоты мета 30% + sunset audit; мораторий новых toy Lean-модулей при сохранении critical spine/EN1.
+- **OD-7:** пилот generated numeric blocks + queue export.
+- **OD-8:** проверить C-0358 (fix или recorded waiver); убрать копирование Chrome-профиля/cookies; отдельная owner-approved browser cell — позже.
+- **T-309 / T-310 (делегировано лиду):** T-309 — только дизайн/предпрог host anchor + pre/post evidence; T-310 — docs-only OrgKernel R0. Никакого кода/переписывания loopmod/новых клеток.
+
+Запись: `lab/reports/OWNER-DECISIONS-20261217-2258.md`. Следующий диспатч: herness-dev → T-309, room-ui → T-310; T-305/T-306/T-307 — следом по ёмкости. S13/стены/write-shell не ослабляются.
