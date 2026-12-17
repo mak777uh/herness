@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-17T19:38:37Z`; задач: 203; open: 4; active: 0; blocked: 54; done: 145; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-17T20:06:17Z`; задач: 205; open: 4; active: 1; blocked: 54; done: 146; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - `T-307` — S0/H1/H9 owner-gated measurement + owner decision inventory (weekly behavioural metric, OC-1..8, meta quota/sunset; no new powers)
@@ -9,7 +9,7 @@
 
 ## Активные
 
-- —
+- `T-310` — OrgKernel R0 minimal contract (docs-only): Cell/Run/Workspace/Operation/Artifact/Capability + materialized state (owner: room-ui)
 
 ## Вопросы, требующие ответа
 

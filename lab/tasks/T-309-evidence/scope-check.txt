@@ -1,0 +1,5 @@
+T-309 staged prohibited code/frozen files (must be empty):
+
+T-309 staged intake/runs files (must be empty):
+
+Only T-309 design report/JSON + evidence/result + board/worklist/agentstate + docs plan pointer-hygiene staged; lab GOAL/ROADMAP/STATE/STATUS/ISSUES/PROBLEMS/QUESTIONS/AUDIT-LOG/queue/QUEUE outside repo updated; no implementation/code/keys/active/network/LLM.

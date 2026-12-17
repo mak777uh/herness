@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T20:02:00Z",
+  "updated_at": "2026-12-17T20:06:17Z",
   "tasks": [
     {
       "id": "T-101",
@@ -14884,18 +14884,69 @@
       "kind": "review",
       "goal": "Owner-requested first-principles plan (docs/HERNESS-OPTIMAL-PLAN-2026-12-18.md) and D-111/D-115/T-303: create a design/prereg only for the evidence root needed by S2: host-owned append-only journal anchor (owner-signed Merkle checkpoints / independent host evidence, outside agent write closure) and mandatory pre/post state hash evidence for mutating operations. Start from T-302 facts (HSJ3 CRC only, no pre/post hashes; K-01/host anchor not implemented). Produce threat model, minimal schema, rollback/compatibility with HSJ3, validation/test/negative-control plan (agent recomputes chain -> anchor rejects), cost/owner decision; identify what is NOT claimed. No implementation/code changes, no active/keys/network/write/shell; needs owner-gated prereg before any code.",
       "acceptance": "Design/prereg/spec exists with concrete schema, controls, risks, open decisions; no implementation or active changes.",
-      "status": "claimed",
+      "status": "done",
       "owner": "herness-dev",
       "impact": 5,
       "cost": "M",
       "tie": 65,
       "created_at": "2026-12-17T19:44:44Z",
       "claimed_at": "2026-12-17T20:02:00Z",
-      "finished_at": null,
+      "finished_at": "2026-12-17T20:06:17Z",
       "prereg": null,
-      "verdict": null,
-      "evidence": [],
-      "limitations": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "T-309 design-only: host-anchored journal + pre/post evidence design/prereg; HSJ3-compatible additive evidence payloads; owner-signed Merkle checkpoints; threats T1-T10; NC-01..NC-10; D1-D8 owner decisions open; no implementation/key/active/network/write/shell/LLM; S2 blocked.",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/reports/T-309-HOST-ANCHOR-PREPOST-EVIDENCE.md",
+          "sha256": "414db0ca9e0a5a095a6e0a56ac474aa525b7bd15469dbe6ed614ca86707e6cdc"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/reports/T-309-HOST-ANCHOR-PREPOST-EVIDENCE.json",
+          "sha256": "ae66467e9a966c033f28cc269c20ce66d12551c6d44f2f01d6254b69c08f8437"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-309-evidence/REPORT.md",
+          "sha256": "b2ba51581f7c4ca8ddfafaeb46178ec49cdf32dd42e59da15cdfb9db732286d9"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-309-evidence/summary.json",
+          "sha256": "22722a253440afc36032ed349957523ba79c4ffeaf7b54428ed1f758a647b3c8"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-309-evidence/record_t309.py",
+          "sha256": "341e601f4bd5ea8712f24f4702d7cc32479750aebf1a757185c0a2c581279893"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-309-evidence/record.log",
+          "sha256": "24568825278cf53fbc6c97c844f7b9bfba63252ffbd94d90209280073e7d7356"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-309-evidence/build-lab.log",
+          "sha256": "3d4dfa9f21bc152857e647e558fafae0ed368ff37a98d76e456c6056aabb018c"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-309-evidence/run-lab.log",
+          "sha256": "09bff1dd6a8160d9004d8179a00a9327e04c362664584109a48afba5b08f1405"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-309-evidence/code.diff",
+          "sha256": "52eaff61c906b146325ca3986c9720d0783d93d418138c541d440a10f1f0640b"
+        }
+      ],
+      "limitations": "T-309 design/prereg only; no implementation/key/custody/active/network/write/shell/LLM; S2 blocked until separate owner-approved prereg; D1-D8 open; not claimed host anchor/pre-post/HSJ4/action-cert/security/independence/measurement; existing M1/T-286/E-0212/v2/BUG status unchanged.",
       "reason": null,
       "question": null,
       "controls": null,

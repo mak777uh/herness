@@ -1,0 +1,45 @@
+{
+  "task": "T-309 host-anchored journal + pre/post evidence design/prereg (no implementation)",
+  "verdict": "PASS design/prereg only; S2 blocked until separate owner-approved prereg",
+  "head": "ff47b54b88990bd2b68fee914f10f35cc8cc3f1e",
+  "status": "design/prereg only; no code/key/active/network/write/shell/LLM",
+  "deliverables": [
+    "lab/reports/T-309-HOST-ANCHOR-PREPOST-EVIDENCE.md",
+    "lab/reports/T-309-HOST-ANCHOR-PREPOST-EVIDENCE.json",
+    "lab/tasks/T-309-evidence/REPORT.md"
+  ],
+  "baseline_facts": {
+    "hsj3": "CRC chain; header HSJ3 version3; 17-byte record; no host anchor",
+    "pre_post": "no generic pre/post hashes (T-302)",
+    "hsj4": "not implemented; future option"
+  },
+  "design": {
+    "host_anchor": "append-only host anchor ledger outside write closure; owner-signed Merkle checkpoint herness.anchor-checkpoint.v1; leaf/root domain-separated",
+    "hsj3_compat": "binary format unchanged; additive Data payload evidence + canonical JSON; no HSJ4 switch; sidecar fallback if legacy rejects",
+    "pre_post": "herness.evidence.v1 paired op/pre+op/post; op_id/pre_seq/base_hash/workspace digests; mandatory for mutations",
+    "threats": "T1-T10",
+    "negative_controls": "NC-01..NC-10",
+    "rollback": "no silent rollback/anchor edit; explicit signed rollback; fail-closed on invalid/missing; pending != proof"
+  },
+  "owner_decisions_open": [
+    "D1 anchor path/ACL",
+    "D2 owner key/custody",
+    "D3 checkpoint cadence/pending",
+    "D4 additive HSJ3 vs sidecar",
+    "D5 retention/backup/key loss",
+    "D6 owner signs at S2 first",
+    "D7 revocation",
+    "D8 separate implementation prereg"
+  ],
+  "queue_added": [
+    "task-113"
+  ],
+  "checks": {
+    "run_lab": "rc0",
+    "build_lab": "rc0",
+    "check_plan": "0 errors/21 warnings",
+    "pointers": "checked before commit",
+    "seal": "checked before commit"
+  },
+  "limitations": "T-309 design/prereg only; no implementation/key/custody/active/network/write/shell/LLM; S2 blocked until separate owner-approved prereg; D1-D8 open; not claimed host anchor/pre-post/HSJ4/action-cert/security/independence/measurement; existing M1/T-286/E-0212/v2/BUG status unchanged."
+}

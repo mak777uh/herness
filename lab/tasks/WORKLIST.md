@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T19:38:37Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T20:06:17Z`.
 
 ## Сводка
-- всего задач: 203
-- open: 4; active: 0; blocked: 54; done: 145
+- всего задач: 205
+- open: 4; active: 1; blocked: 54; done: 146
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -25,7 +25,7 @@
 
 ## Активные
 
-- —
+- `T-310` — OrgKernel R0 minimal contract (docs-only): Cell/Run/Workspace/Operation/Artifact/Capability + materialized state · owner: room-ui · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -140,6 +140,7 @@
 
 ## Закрытые (последние)
 
+- `T-309` — PASS · 2026-12-17T20:06:17Z — P0 evidence root: host-anchored journal + pre/post evidence — prereg design (no implementation)
 - `T-304` — PASS · 2026-12-17T19:38:37Z — AUDIT integration — merge all findings/ideas into plan, no silent discard
 - `T-303` — PASS · 2026-12-17T19:27:08Z — AUDIT 3 — architecture/experiments audit + ordering of CELL-TOOLS-R1 ideas (no implementation)
 - `T-302` — PASS · 2026-12-17T19:12:04Z — AUDIT 2 — code/security factual audit of CELL-TOOLS-R1 claims (read-only)
@@ -159,7 +160,6 @@
 - `T-288` — PASS · 2026-12-17T14:59:15Z — EXTERNAL-USE-1 dev batch: execute 6 history-sourced U01..U06 on temp herness (owner-authorized)
 - `T-286` — PASS · 2026-12-17T14:50:24Z — D-83 recovery first bounded slice (owner-authorized): launcher/safe-mode/LKG/watchdog foundation, temp+tests
 - `T-285` — PASS · 2026-12-17T14:40:01Z — E-0212 B1/B5 live dev on existing parents (owner-authorized; 4 asks, cap 48 calls/300s per parent, no retries)
-- `T-287` — PASS · 2026-12-17T14:32:18Z — EXTERNAL-USE-1: build bank from Harness history (owner: take real questions from history, turn into tasks)
 
 ## Stuck-guard
 
