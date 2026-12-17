@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T21:02:18Z",
+  "updated_at": "2026-12-17T21:11:11Z",
   "tasks": [
     {
       "id": "T-101",
@@ -15481,13 +15481,13 @@
       "kind": "review",
       "goal": "D-118 P1: refine T-309 evidence semantics beyond digest/chain/signature: completeness, missing/duplicate events, old-session replay/history fork, crash between Artifact save and commit event, trusted anchor holder and threat model. Propose atomic Ledger+Artifact protocol PREPARE→CREATE ARTIFACT→VERIFY DIGEST→RECORD EFFECTS→HOST ANCHOR→COMMIT→UPDATE PROJECTION; orphan artifact not accepted, transaction blocked if artifact missing, projections from committed events only. Three assurance levels: local host-controlled anchor for limited scratch experiment; owner-signed checkpoints; external independent witness. Never call first third; no requirement for owner key before small reversible scratch tests. Design/addendum only; no implementation/keys/active.",
       "acceptance": "Addendum/threat model/protocol/levels defined; no implementation/keys/active; T-309 facts retained.",
-      "status": "open",
-      "owner": null,
+      "status": "claimed",
+      "owner": "herness-dev",
       "impact": 5,
       "cost": "M",
       "tie": 52,
       "created_at": "2026-12-17T20:51:52Z",
-      "claimed_at": null,
+      "claimed_at": "2026-12-17T21:11:11Z",
       "finished_at": null,
       "prereg": null,
       "verdict": null,
@@ -15546,6 +15546,56 @@
       "controls": null,
       "trace_id": null,
       "blocked_by": []
+    },
+    {
+      "id": "T-317",
+      "title": "QF living-organism gates: E1/E2/E6/E3 cheap refutations with kill criteria",
+      "kind": "review",
+      "goal": "Owner D-119 chose living organism; D-117 critique order applies. QF gate: define/preregister and, where safe (temp/non-active, existing read-only slice), run cheap life-frame refutations with predeclared kill criteria: E1 rho-window (is a valid rho measurable/in window? if not, life object claim fails here); E2 boundary-ownership/closure-price (does it rise above ~0.31 without subsidy? arm C); E6 picture-vs-point payoff (does structured picture beat point snippets enough to justify radius later?); E3 meta-repair (detect second-order damage/adjudicator loss and regenerate). Use T-311 runner/new owner-history tasks; no new tools/powers/write/shell/network/keys/active; no claiming laws before measurement. Output: prereg/gates, measured results or honest NOT_RUN/blocker, kill/rollback decision. No new audits before measured exchange.",
+      "acceptance": "Prereg/gates with kill criteria; measured/blocked/NOT_RUN outcome; no new powers; decision recorded.",
+      "status": "claimed",
+      "owner": "room-ui",
+      "impact": 5,
+      "cost": "L",
+      "tie": 80,
+      "created_at": "2026-12-17T21:07:49Z",
+      "claimed_at": "2026-12-17T21:07:50Z",
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-318",
+      "title": "QO ontology before capability: split loopmod + object model + anchor implementation + repair organ → Dynamic proof",
+      "kind": "review",
+      "goal": "Owner D-119 chooses living organism; D-117: ontology before capability. QO gate: specify and stage the minimal ontology spine before S1/S2 capabilities: split loopmod into sealed kernel-verifier + unsealed template interpreter with W03 successor/reference equivalence tests; object model Cell/Run/Workspace/Operation/Artifact/Capability as proven minimal contracts; host anchor implementation (not merely design); repair-capacity state/meta-repair organ; demonstrate Dynamic restoration after intervention (not only Structural). Start docs/design if needed; do not big-bang; no new powers/cells/agents/active/keys; every change needs W03/prereg. If owner approval lacking for code, return design/prereg and blockers, not silent work. Consume T-314/T-309 findings. Before capabilities.",
+      "acceptance": "Ontology design/prereg + staged implementation plan; Dynamic proof requirements; no big-bang; no new powers.",
+      "status": "open",
+      "owner": null,
+      "impact": 5,
+      "cost": "L",
+      "tie": 72,
+      "created_at": "2026-12-17T21:07:49Z",
+      "claimed_at": null,
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-317"
+      ]
     }
   ]
 }

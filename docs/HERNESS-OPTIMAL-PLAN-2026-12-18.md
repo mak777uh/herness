@@ -1,8 +1,9 @@
 # HerNess — единая картина и очередь из первых принципов
 
-**Версия:** v2, 17.12.2026 23:55 MSK (v0 — 23:44; v1 — после критики D-117; v2 — после D-118). **Статус:** рабочая основа для дальнейших аудитов; не реализация и не отмена истории. Имя файла содержит метку внешних заметок 18.12; локальные даты в документе — MSK 17.12.2026.
-**Revision v2, главное (D-118):** план сохранить и уточнить. Приняты P0-пробелы: **Model Egress / Data Disclosure Policy** (project→LLM provider; классы данных, allowlist, retention, approvals, digest); **полное enforcement-покрытие активных read/list/search** с машинной классификацией и тестами превышения; T-309 add-on о **семантике доказательства, completeness и атомарном Ledger+Artifact** (Digest≠цепочка≠подпись≠независимый verifier). **EXTERNAL-USE-2** явно и отдельно от исправленного v2; **Code Workbench R0 offline** после S2/S3 и **до live network S4**. Разделить вечность исходных свидетельств и срок жизни компонентов; ISF_j по компонентам; ≤1500 LOC — не цель. Новые задачи T-312…T-316. Head — не P0, а условие перед допуском.
-**Revision v1, главное:** закрыта развилка D-117. **HerNess — проверяемая вычислительная организация на службе у владельца (owner-accepted работа), а не биологический организм.** Жизнь-линза D-114 (ρ, boundary, mortality, adaptation-per-lifetime, lineage) остаётся **исследовательской гипотезой**, не конституцией и не воротами S1/S2/S3/S4. Поэтому Q0→Q1→Q2→Q3 в силе; QF из критики не выносится перед способностями. При этом приняты её полезные поправки: живой обмен — heartbeat (T-307 baseline пока NOT_RUN → T-311), никаких новых аудитов/планов до измеренного обмена, словарь органов сворачивается, производные артефакты могут умирать.
+**Версия:** v3, 18.12.2026 00:05 MSK (v0 — 17.12 23:44; v1 — после D-117; v2 — после D-118; v3 — owner выбрав «Живой организм»). **Статус:** рабочая основа; не реализация и не отмена истории. Имя файла содержит метку внешних заметок 18.12; локальные даты — MSK 18.12.2026.
+**Revision v3 (owner, D-119) — ПРИОРИТЕТ:** владелец явно выбрал **«Живой организм»**. Это отменяет выбор v1/v2 «слуга-организация». Цель — **adaptation-per-lifetime**, life-lens D-114 снова несущая, D-117 порядок обязателен: **QF (E1/E2/E6/E3) — ворота до способности; QO (split loopmod + объектная модель + anchor implementation + ремонт) — до capability; Dynamic proof, не только Structural.** Q0 остаётся истинностью/обменом; v1/v2 сохраняются как история. Ответы D-119: egress public+project-internal, confidential по approval, secret никогда; любой провайдер из настроек; retention как сейчас у текущего провайдера; key/custody — варианты/цена позже; судья EXTERNAL-USE-2 — отдельный LLM по запечатанной рубрике; baseline — новые вопросы из истории владельца.
+**Revision v2 (D-118, историческая часть):** Model Egress/Data Disclosure; полное enforcement-покрытие активных read/list/search; T-309 add-on completeness/атомарный Ledger+Artifact; EXTERNAL-USE-2 отдельно; Code Workbench offline до S4; ISF_j по компонентам; ≤1500 LOC — не цель; T-312…T-316.
+**Revision v1 (D-117, отменена v3):** выбор «проверяемая организация на службе у владельца, а не биологический организм»; life-lens research-only; Q0→Q1→Q2→Q3. Сохранено только как история решения.
 **База фактов:** T-302 (lab/reports/AUDIT-2-CODE-SECURITY-20261217.md) — живой код и числа.
 **Регистр идей:** T-303 (lab/reports/AUDIT-3-ARCHITECTURE-20261217.md) и T-304 (lab/reports/AUDIT-INTEGRATION-T304-20261217.md) — сохранены все идеи D-104…D-115, disposition и противоречия.
 **Смысл этого файла:** увидеть один объект за всеми предложениями и перестроить верхний приоритет работ. Где расходятся старые планы и этот файл, этот файл задаёт новый верхний порядок; фактические утверждения берутся из T-302, а не из ранних оценок.
@@ -302,3 +303,42 @@ Maintenance/Recovery: dependency graph, LKG, safe mode, watchdog,
 - `v0.2.2`: GitHub Release от 17.12 подтверждён; T-298 сам был dry-run и не включал публичный `verify_release`. Утверждение «опубликован и проверен» опирается на post-publication verify-отчёт, а не на локальную проверку кандидата.
 
 **Итог v2:** план остаётся «проверяемая организация на службе у владельца»; критика D-118 принята как уточнение границ/доказательств/порядка, а не как возврат к life-конституции. Главный сдвиг порядка — **offline Code Workbench до live network** и **EXTERNAL-USE-2 как явный heartbeat-стандарт**.
+
+---
+
+## 15. Revision v3 — выбор владельца: «Живой организм» (18.12.2026 00:05 MSK, D-119)
+
+**Решение Owner:** на вопрос «слуга-организация или живой организм?» выбран **«Живой организм»**. Это отменяет выбор v1/v2 и вводит D-117-порядок как обязательный. v1/v2 не удаляются — остаются историей смены курса.
+
+### 15.1 Что это меняет
+
+- **Цель:** adaptation-per-lifetime (развитие + адаптация + смертность линий), а не только accepted work. Owner-accepted работа остаётся важным измерением/вкладом, но не единственным телосом.
+- **Life-lens D-114 снова несущая, не витрина:** `ρ`, boundary-ownership, mortality/rent, picture-before-radius, meta-repair — не просто research; они становятся воротами/условиями там, где определяют жизнеспособность.
+- **QF до способности:** E1 (ρ-окно), E2 (boundary-ownership/closure price, плечо C), E6 (картина окупает радиус), E3 (meta-repair обнаруживает урон 2-го порядка) — с kill-критериями **до** S1/S2. Если QF говорит «нет» — не строить life-объект здесь; откат к трезвому харнессу или смена субстрата.
+- **QO до capability:** split loopmod (W03 successor + эталонные тесты), минимальная объектная модель, anchor implementation (не только дизайн), repair-capacity/meta-repair → **Dynamic proof восстановления**, а не только Structural. Затем capability рождается как шаблоны/параметры.
+- **Head:** не P0; условие до допуска.
+- **Мета-лимит:** никаких новых аудитов/планов, пока нет измеренного обмена/опровержения; текущие Q0-отчёты — последний мета-пакет.
+
+### 15.2 Новый хребет очереди
+
+1. **Q0' / Q0 — truth + continuous exchange:** T-305 PASS, T-306 PASS, T-307 PASS, T-309 PASS, T-310 PASS; T-311 executed: 3 attempts, 2 measured model results, auto-exact 2/3, false-completion 0, silence 1 (infra pre-LLM), `owner_accepted UNJUDGED` (owner/lead must judge); T-308 S1 prereg PASS (no pilot); T-312 Model Egress design PASS.
+2. **QF — T-317 (claimed room-ui):** cheap life-frame refutations E1/E2/E6/E3 on current slice/temp runner, with predeclared kill criteria and measured/blocked/NOT_RUN result. Its outcome decides whether to proceed to QO or rollback to sober harness.
+3. **QO — T-318 (open, blocked_by T-317):** loopmod split + minimal object model + anchor implementation + repair-capacity/meta-repair; Dynamic restoration proof. W03 successor/owner approvals where required; no big-bang.
+4. **QC — capability born right:** only after QF gates + QO proof: S1 envelope/grep; S2 apply+verify scratch; S3 pinned corpus; **offline Code Workbench R0**; Recovery R1; S4 network; S5 composition; net.send last.
+5. **QL — lineages:** parameter heredity, mortality, selection adaptation/lifetime; **QE — ecology:** 2 cells ×1 artifact, part fitness Δself-maintenance/token. No early cells/Union.
+6. **Self-extension** — last; after QF/QO/Recovery.
+
+### 15.3 Ответы D-119 по Model Egress, ключу, судье и baseline
+
+- **Egress data classes:** public + project-internal allowed; confidential — explicit approval; secret — never; unknown deny.
+- **Providers:** любой провайдер из настроек (с owner-controlled allowlist entry; no arbitrary URL/fallback); текущий провайдер разрешён как сейчас.
+- **Retention/region:** owner принимает текущего провайдера «как сейчас»; это явное решение, а не утверждение проверенного контракта; для новых провайдеров — отдельные claims/allowlist.
+- **Key/custody #32:** T-314/T-309 готовят варианты и цену; владелец решит позже; независимость не заявляется.
+- **EXTERNAL-USE-2 judge:** отдельный LLM-оценщик по запечатанной до запуска рубрике; owner может аудитить; same-species bias фиксируется.
+- **T-311 baseline source:** новые вопросы из реальной истории владельца (2–4), не EXTERNAL-USE-1 v2 и не unseen holdout.
+
+### 15.4 Результат T-311 (до решения владельца)
+
+T-311 PASS (temp-root, no active): 3 attempts; S0-T1 — preflight infra failure before LLM (0 calls, raw preserved, not retried); S0-T2 PASS (HSJ3, 1 call, 1479 tokens); S0-T3 PASS (93, 2 calls, 3147 tokens); total 3 internal calls, 4626 tokens, 30.8 s; false_completion 0; silence 1; owner_accepted = **UNJUDGED**. No pass@1/pass²/generalization claim. Next: owner/lead adjudication of the two measured answers; then QF gates. T-308/S1 remains prereg only; no pilot.
+
+**Итог v3:** HerNess идёт как **живая проверяемая организация** (выбор владельца); v1/v2 «слуга» — исторический слой. Очередь: Q0' → QF (T-317) → QO (T-318) → QC → QL → QE. Любая жизнь-претензия должна иметь заявленное ρ/окно/критерий и kill-условие; ничего не объявляем найденным до измерения.
