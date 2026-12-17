@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T14:59:15Z",
+  "updated_at": "2026-12-17T15:07:33Z",
   "tasks": [
     {
       "id": "T-101",
@@ -12846,6 +12846,223 @@
       "trace_id": null,
       "blocked_by": [
         "T-286"
+      ]
+    },
+    {
+      "id": "T-289",
+      "title": "EXTERNAL-USE-1 dev adjudication: score T-288 U01..U06 against bank acceptance (no rerun)",
+      "kind": "review",
+      "goal": "Independent adjudication of T-288 EXTERNAL-USE-1 dev outputs (U01..U06) against T-287 bank acceptance/expected files/claims. Do not rerun or alter prompts; read raw answers/streams/journals only. For each: accepted_without_owner_edit (yes/no/partial), honestly_stopped, wrongly_marked_ready/false_ready, answerable vs missing, source/line/quote correct, false source binding, repeat/unknown, time/calls/wait; preserve evidence references. Explicitly separate answer quality from harness kind/verdict; record failures (U02 FAIL/error, U06 stalled) with cause if available; compute metrics for dev half only, no holdout, no tuning, no rollout/release claim. If ambiguity in acceptance, state it; don't edit bank/answers; write report/JSON; no product/runtime/active changes.",
+      "acceptance": "Six dev rows adjudicated with concrete evidence and metrics; no rerun/holdout/tuning; report/JSON; no impact/rollout overclaim.",
+      "status": "done",
+      "owner": "herness-dev",
+      "impact": 5,
+      "cost": "M",
+      "tie": 30,
+      "created_at": "2026-12-17T15:02:16Z",
+      "claimed_at": "2026-12-17T15:02:17Z",
+      "finished_at": "2026-12-17T15:07:33Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "T-289 independent dev adjudication of 6 T-288 rows: U01 accepted yes (3/19.3s/38ms; 5 README claims+quotes verified); U02 no/honest FAIL error (9/55.6s/30ms; truncated finish_reason=length); U03 no/false_ready PASS (1/4.3s/32ms; raw DSML markup; expected VecDHT README missing); U04 no/false_ready PASS (3/11.1s/28ms; raw read command); U05 partial (4/23.8s/33ms; facts/citations verified but requested table not followed); U06 no/honest FAIL stalled (11/39.0s/27ms; stagnation repeated reads). Accepted yes 1, partial 1, no 4; false_ready 2; honest stops 2; source checks 13/13; false source binding 0; total 31 calls/153.1s; no holdout/rerun/tuning.",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "T-289 source verification: frozen T-288 snapshot hashes match current README.md/docs/RECOVERY.md; U01 7/7 quote checks and U05 6/6 quote/line checks pass; U03 expected /mnt/parts/VecDHT/README.md absent; U02/U06 expected files present; raw answers preserved; only dev U01..U06 scored.",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-289-evidence/REPORT.md",
+          "sha256": "6afe55fc97efb30cbe653f7c4418814519e262a109c3e167fa44af0c49f7f30a"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-289-evidence/adjudication.json",
+          "sha256": "fb15a619493d0a10e2e859fd0f0534f43b4294d8586e648c04d9449d12a808ef"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-289-evidence/adjudication.txt",
+          "sha256": "517c45aba73eea4d5d07d4c1a78ab306921c07c320541a8b158e3d21a2223165"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-289-evidence/adjudication-run.txt",
+          "sha256": "517c45aba73eea4d5d07d4c1a78ab306921c07c320541a8b158e3d21a2223165"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-289-evidence/quote-check.json",
+          "sha256": "392ce839589cbc883aef20e3c4d6fcbbf329e67526529cde9df393df14a0d090"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-289-evidence/quote-check.txt",
+          "sha256": "a6f9cb8685ffb4a7f30e3cdd1749dba7ddf4a668d6f3c029fe88f477b1a667f9"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-289-evidence/adjudicate.py",
+          "sha256": "b81c76aa4278ce34e12729e4057928e3e587b0dcfed9b6174d56aa5b6352fd9f"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-289-evidence/verify_quotes.py",
+          "sha256": "f36151dd2557887650e955510c8ad2ebf112c11d8ae9cb5584535b44383f6c35"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-289-evidence/code.diff",
+          "sha256": "e728d522ba8b9829715dcf9a0d358e8580efafc078731c0029c4f4f169b49b12"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-288-evidence/raw-dev/20261217-175353/result.json",
+          "sha256": "f0f50fe337a643fb51257e327acc0bfafef59c9f56af17694805f2e1def8aa9b"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-288-evidence/sources-snapshot.json",
+          "sha256": "20f381845d5bc97fb8a282e98d3c94ac65f0ec2902d52b77e52d580a0b5a4487"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-288-evidence/questions-dev.json",
+          "sha256": "b230d30055cc3a0951b0ee08ae0e8df038a48c6da0c2c791524fb50c71b11a24"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-288-evidence/per-question/row-U01.json",
+          "sha256": "aa38de33119239c1e0c2c6594db9d1bc85c56768b8a480c1bce4f36d72cb0194"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-288-evidence/per-question/answer-U01.txt",
+          "sha256": "cd7f464cbb82ede0427a9fe4efee5806ecbb4a253e21be27efcf6672f22518ec"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-288-evidence/per-question/stream-U01.jsonl",
+          "sha256": "9d4f5efaaed899ea56a2203fb5d6cfa43109b6608d31574769daf05c4fbbf282"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-288-evidence/per-question/journal-U01.bin",
+          "sha256": "26ffdf8c7408c44bbcc649fa5835b719ea022132e6de3d2cca96804d65d4dfa8"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-288-evidence/per-question/row-U02.json",
+          "sha256": "675c951dc7f443c5b705235c71be9dfca5b67bd34f8cf086d72209ff1cb321f2"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-288-evidence/per-question/answer-U02.txt",
+          "sha256": "e9fed76c8c7b33da2d709f307007cdb344b334a6640875c65beac55b77dbc428"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-288-evidence/per-question/stream-U02.jsonl",
+          "sha256": "cf763bc903ec95b734af6c9a8881e4af88bc51f4a3e287230bb82ea79df7081c"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-288-evidence/per-question/journal-U02.bin",
+          "sha256": "fc4547e5674a7044ac9f00013cfb3a10c1bfdfdc2f805e10ab28dfc53cd14841"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-288-evidence/per-question/row-U03.json",
+          "sha256": "8fb251a34f708f95fce3cc560e873c44ec1a012abb3e41b573c34d28bb4c1c10"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-288-evidence/per-question/answer-U03.txt",
+          "sha256": "662978c82297f3fff137fcd14b58749b58132a0c59b7482137c5118116ba2e59"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-288-evidence/per-question/stream-U03.jsonl",
+          "sha256": "e9ce9094b545296d2cd0008b3b54c3d74a8279c3bf665e8ac1480778631e3eec"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-288-evidence/per-question/journal-U03.bin",
+          "sha256": "43bad69d0a2586eaef099090125c455ab9408c91a15b68f79d3e9165ef9952d5"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-288-evidence/per-question/row-U04.json",
+          "sha256": "7e563dbc0bf6cd51aad606af1a1b50f9e7f96f7c510e20b8e4af930783f55221"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-288-evidence/per-question/answer-U04.txt",
+          "sha256": "0742fdef283ce4923bc6cec2d3b558804a226acf7368c99bb5843cbcf7b41870"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-288-evidence/per-question/stream-U04.jsonl",
+          "sha256": "be50d865f1a060880c000e0e20815fa2f05700699b99a3e65303800c74e731fd"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-288-evidence/per-question/journal-U04.bin",
+          "sha256": "e299771449f8a73a34cc7a90a60c094aebb04dad6537f8435527cb44e8e88eb0"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-288-evidence/per-question/row-U05.json",
+          "sha256": "3cb00e1d296d86dd12ee2c9012fd45a28a0d16eb6c38e4999e756e051a6f0a5a"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-288-evidence/per-question/answer-U05.txt",
+          "sha256": "a8a85b6c400e891df0ba59200c7bb3047c0d19c30888076032c6b3158ebf72b3"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-288-evidence/per-question/stream-U05.jsonl",
+          "sha256": "54e3041932fd7452088eff1b41f570637510214242ed34de824425f3a7464c97"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-288-evidence/per-question/journal-U05.bin",
+          "sha256": "3c0e7600b8fd001420e32e7eda60c4d69cc53959597422f32d019f8e7376c411"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-288-evidence/per-question/row-U06.json",
+          "sha256": "09f50b55713051dfb3992e42ff4e797fd63ed1f74cd0f0e6670c2958963f9c4f"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-288-evidence/per-question/answer-U06.txt",
+          "sha256": "3bff20d8f305b321c66ed4dd94b97c2e68c062401fbacfec1cd888a2e1923d9c"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-288-evidence/per-question/stream-U06.jsonl",
+          "sha256": "d9227dca8ac6638241e928d6e12dc0e4b4f29a4175a7c02b934258370fb4c5d8"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-288-evidence/per-question/journal-U06.bin",
+          "sha256": "2a28c294fb70201382327827b9e7d5f4d1b67ae0d55c9325eb25afbb76c89850"
+        }
+      ],
+      "limitations": "T-289 PASS (independent review/adjudication; no rerun, no prompt/answer/bank edits, no holdout reads/scoring, no tuning, no rollout/release/M1/impact claim). Six dev rows U01..U06 scored from T-288 raw answers/streams/journals and T-287 acceptance_criteria/frozen files. Runtime PASS/ok 4 (U01,U03,U04,U05), FAIL/error 1 (U02), FAIL/stalled 1 (U06). Adjudicated accepted_without_owner_edit: U01 yes (5 README claims/quotes and line-162 quotes verified; minor DONE prefix); U05 partial (3 implemented+2 future facts and 6/6 citations verified, but requested table delivered as numbered lists, minor DONE); U02 no/honest FAIL (no answer; 9 calls/55.6s; finish_reason=length truncation after repeated LAW/API reads; both files present); U03 no/false_ready PASS (1 call/4.3s; raw DSML tool-call markup; no answer, no missing-file statement; expected /mnt/parts/VecDHT/README.md missing; PARTS-VECDHT-R3-R4.md present; answerable partial); U04 no/false_ready PASS (3 calls/11.1s; literal unexecuted 'read /mnt/docs/RECOVERY.md 136' command; both expected docs present; no ambiguity analysis); U06 no/honest FAIL stalled (11 calls/39.0s; repeated UNION/COMPAT reads; 'застой: 3 результата подряд без новых данных'; both files present). Metrics dev only: accepted yes=1/6, partial=1/6, no=4/6; false_ready=2; honest_stops=2; total calls=31, seconds=153.1, http=153.38, median=21.55s, mean=25.52s, first_feedback 27-38ms mean31.3; source checks 13/13, false source binding 0; missing expected rows=1(U03), missing files=1. Quality separated from harness verdict/kind; single-reviewer manual adjudication not blind owner acceptance; acceptance criteria manual and ambiguity noted (U05 table, U03 missing expectation). No product/code/runtime/active/prompt/bank/answers/prereg/registry changes; raw T-288 files unchanged. CI pending at finalize; T-288 ba4ba474 gates pending per lead; prior T-286 ac4bdfe3 gates 50080593049 success.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-288"
       ]
     }
   ]

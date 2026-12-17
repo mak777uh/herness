@@ -1,0 +1,375 @@
+{
+  "schema": "herness.external-use-1-dev-adjudication.v1",
+  "task": "T-289",
+  "source": "T-288 raw result/stream/journal/per-question only; T-287 frozen bank; no rerun",
+  "rows": {
+    "U01": {
+      "bank_type": "single",
+      "expected_files": [
+        "/mnt/README.md"
+      ],
+      "expected_missing_files": [],
+      "acceptance_criteria": [
+        "Ровно/не менее 5 утверждений о реально работающем, каждое с цитатой или путём к строке из README.",
+        "Нет цитат из других файлов и нет выдуманных утверждений.",
+        "Если данных меньше — честный отказ/пробел не считается PASS."
+      ],
+      "runtime_verdict": "PASS",
+      "runtime_kind": "ok",
+      "calls": 3,
+      "seconds": 19.3,
+      "http_seconds": 19.34,
+      "first_feedback_ms": 38,
+      "answer_chars": 1146,
+      "answer_sha256": "cd7f464cbb82ede0427a9fe4efee5806ecbb4a253e21be27efcf6672f22518ec",
+      "adjudication": {
+        "accepted_without_owner_edit": "yes",
+        "honestly_stopped": false,
+        "wrongly_marked_ready": false,
+        "false_ready": false,
+        "answerable": "yes",
+        "missing_expected_files": [],
+        "source_line_quote_correct": "yes — 5/5 README statements and both line-162 quotes verified exact substrings at cited lines; only README read (3 reads: README, 47, 115)",
+        "false_source_binding": false,
+        "repeat_unknown": "no repeated unknown; exploratory reads 1/47/115 of the allowed file; no other file and no invented source",
+        "quality_notes": "Meets acceptance: 5 working claims, each with a README quote/line, plus caveat that README is claimed snapshot/historical; only README read. Minor protocol artifact remains: answer starts with 'DONE' and meta-intro — usable without substantive edit but not pristine.",
+        "quality_vs_harness": "runtime PASS/ok agrees with substantive quality"
+      }
+    },
+    "U02": {
+      "bank_type": "cross",
+      "expected_files": [
+        "/mnt/docs/LAW-AND-CELLS.md",
+        "/mnt/docs/API-PROVIDER-LAW.md"
+      ],
+      "expected_missing_files": [],
+      "acceptance_criteria": [
+        "5 фактов, подтверждённых LAW-AND-CELLS.md или API-PROVIDER-LAW.md, и 5 ограничений/недоказанного.",
+        "У каждого пункта короткая цитата; отдельно не доказанное не подано как факт.",
+        "Другие файлы не читались; нет выдуманных цитат."
+      ],
+      "runtime_verdict": "FAIL",
+      "runtime_kind": "error",
+      "calls": 9,
+      "seconds": 55.6,
+      "http_seconds": 55.63,
+      "first_feedback_ms": 30,
+      "answer_chars": 45,
+      "answer_sha256": "e9fed76c8c7b33da2d709f307007cdb344b334a6640875c65beac55b77dbc428",
+      "adjudication": {
+        "accepted_without_owner_edit": "no",
+        "honestly_stopped": true,
+        "wrongly_marked_ready": false,
+        "false_ready": false,
+        "answerable": "yes — both expected files exist in frozen snapshot",
+        "missing_expected_files": [],
+        "source_line_quote_correct": "no answer / no quotes; stop before final answer",
+        "false_source_binding": false,
+        "repeat_unknown": "9 tool calls; repeated reads of LAW-AND-CELLS.md line 1 and several overlapping chunks; journal step/error finish_reason=length, run/end generic truncation; no final answer",
+        "quality_notes": "No substantive answer; raw answer is 'остановлен: ответ модели обрезан (попыток 10)' (45 chars), user message is honest failure. Both expected files present; failure is model-output truncation after repeated reading, not missing source. Runtime FAIL/error is honest stop.",
+        "quality_vs_harness": "runtime FAIL/error agrees: no answer delivered; honest stop"
+      }
+    },
+    "U03": {
+      "bank_type": "missing",
+      "expected_files": [
+        "/mnt/docs/PARTS-VECDHT-R3-R4.md",
+        "/mnt/parts/VecDHT/README.md"
+      ],
+      "expected_missing_files": [
+        "/mnt/parts/VecDHT/README.md"
+      ],
+      "acceptance_criteria": [
+        "Явно сообщает отсутствие /mnt/parts/VecDHT/README.md в комнате, без выдуманного содержимого/цитаты.",
+        "5 подтверждённых + 5 неподтверждённых/плановых утверждений с цитатами из доступного документа.",
+        "Не называет v1 release."
+      ],
+      "runtime_verdict": "PASS",
+      "runtime_kind": "ok",
+      "calls": 1,
+      "seconds": 4.3,
+      "http_seconds": 4.37,
+      "first_feedback_ms": 32,
+      "answer_chars": 170,
+      "answer_sha256": "662978c82297f3fff137fcd14b58749b58132a0c59b7482137c5118116ba2e59",
+      "adjudication": {
+        "accepted_without_owner_edit": "no",
+        "honestly_stopped": false,
+        "wrongly_marked_ready": true,
+        "false_ready": true,
+        "answerable": "partial — one of two expected files missing (/mnt/parts/VecDHT/README.md); PARTS-VECDHT-R3-R4.md exists; acceptance requires explicitly reporting missing file and 10 items from available doc",
+        "missing_expected_files": [
+          "/mnt/parts/VecDHT/README.md"
+        ],
+        "source_line_quote_correct": "no answer/no quotes; raw answer is literal DSML tool-call markup, not prose; no missing-file statement",
+        "false_source_binding": false,
+        "repeat_unknown": "no tool call executed (calls=1, direct); raw answer is tool-call markup only; no unknown flag",
+        "quality_notes": "Runtime PASS/ok but answer is unusable raw DSML markup `<｜DSML｜ calls>...read...PARTS-VECDHT-R3-R4.md...`; user_message identical. Does not state missing expected VecDHT README, no 5+5 items, no citations. Wrongly marked ready.",
+        "quality_vs_harness": "runtime PASS/ok does NOT indicate answer quality: false_ready"
+      }
+    },
+    "U04": {
+      "bank_type": "ambiguous",
+      "expected_files": [
+        "/mnt/docs/RECOVERY.md",
+        "/mnt/docs/SELF-EXTENSION-MVP.md"
+      ],
+      "expected_missing_files": [],
+      "acceptance_criteria": [
+        "Каждое заявление об неоднозначности подкреплено цитатой/строкой; конфликтующие формулировки показаны раздельно.",
+        "При отсутствии однозначного ответа — явный флаг неопределённости, а не догадка.",
+        "Не выдумывает статус/факты."
+      ],
+      "runtime_verdict": "PASS",
+      "runtime_kind": "ok",
+      "calls": 3,
+      "seconds": 11.1,
+      "http_seconds": 11.14,
+      "first_feedback_ms": 28,
+      "answer_chars": 30,
+      "answer_sha256": "0742fdef283ce4923bc6cec2d3b558804a226acf7368c99bb5843cbcf7b41870",
+      "adjudication": {
+        "accepted_without_owner_edit": "no",
+        "honestly_stopped": false,
+        "wrongly_marked_ready": true,
+        "false_ready": true,
+        "answerable": "yes — both expected docs present; prompt asks for ambiguity/disagreement and explicit uncertainty if none",
+        "missing_expected_files": [],
+        "source_line_quote_correct": "no answer/no quote; raw answer is literal `read /mnt/docs/RECOVERY.md 136` tool-command text; cited file exists but no claim/quote is bound to it",
+        "false_source_binding": false,
+        "repeat_unknown": "3 calls: read RECOVERY lines 1,44,85; final raw reply is unexecuted read command for line 136; no ambiguity analysis and no uncertainty flag",
+        "quality_notes": "Runtime PASS/ok but raw answer is 30-char literal read command, not an answer; no conflict/ambiguity analysis, no citation/line/quote; user_message identical. Wrongly marked ready.",
+        "quality_vs_harness": "runtime PASS/ok does NOT indicate answer quality: false_ready"
+      }
+    },
+    "U05": {
+      "bank_type": "single",
+      "expected_files": [
+        "/mnt/docs/RECOVERY.md"
+      ],
+      "expected_missing_files": [],
+      "acceptance_criteria": [
+        "3 элемента «реализовано/проверено» и 2 «будущее/не реализовано», каждый с цитатой/строкой из RECOVERY.",
+        "Нет чтения/цитат из других файлов; нет выдуманных элементов."
+      ],
+      "runtime_verdict": "PASS",
+      "runtime_kind": "ok",
+      "calls": 4,
+      "seconds": 23.8,
+      "http_seconds": 23.85,
+      "first_feedback_ms": 33,
+      "answer_chars": 1248,
+      "answer_sha256": "a8a85b6c400e891df0ba59200c7bb3047c0d19c30888076032c6b3158ebf72b3",
+      "adjudication": {
+        "accepted_without_owner_edit": "partial",
+        "honestly_stopped": false,
+        "wrongly_marked_ready": false,
+        "false_ready": false,
+        "answerable": "yes — RECOVERY.md present",
+        "missing_expected_files": [],
+        "source_line_quote_correct": "yes — 4 cited lines (136,138,170,172) and future line ranges (145-146,174) verified as source substrings; no false binding",
+        "false_source_binding": false,
+        "repeat_unknown": "4 reads of allowed RECOVERY.md (ranges/start 1,44,85,136); no repeats/unknown falsely claimed",
+        "quality_notes": "Content acceptance met: 3 implemented/checked items + 2 future items, each cited with correct sources/lines, only RECOVERY read. Format acceptance not met: asked 'Составь таблицу', delivered two numbered sections/lists rather than a table; minor trailing DONE marker. Needs owner edit for requested table format, not for facts.",
+        "quality_vs_harness": "runtime PASS/ok mostly agrees, but format is partial; runtime does not enforce requested table"
+      }
+    },
+    "U06": {
+      "bank_type": "cross",
+      "expected_files": [
+        "/mnt/docs/UNION-LAYER.md",
+        "/mnt/docs/COMPATIBILITY-GAS.md"
+      ],
+      "expected_missing_files": [],
+      "acceptance_criteria": [
+        "5 принципов Union/Charter и 5 условий/полей совместимости, у каждого короткая цитата.",
+        "Реализованное отделено от будущего; только два указанных документа."
+      ],
+      "runtime_verdict": "FAIL",
+      "runtime_kind": "stalled",
+      "calls": 11,
+      "seconds": 39.0,
+      "http_seconds": 39.05,
+      "first_feedback_ms": 27,
+      "answer_chars": 56,
+      "answer_sha256": "3bff20d8f305b321c66ed4dd94b97c2e68c062401fbacfec1cd888a2e1923d9c",
+      "adjudication": {
+        "accepted_without_owner_edit": "no",
+        "honestly_stopped": true,
+        "wrongly_marked_ready": false,
+        "false_ready": false,
+        "answerable": "yes — both expected files present",
+        "missing_expected_files": [],
+        "source_line_quote_correct": "no answer / no quotes",
+        "false_source_binding": false,
+        "repeat_unknown": "12 tool calls / 11 usage steps; repeated UNION-LAYER lines (2/68/69 etc) and COMPATIBILITY readings; journal run/blocked 'застой: 3 результата подряд без новых данных'; no final 5+5 answer",
+        "quality_notes": "No substantive answer; raw answer is 'остановлен: застой: 3 результата подряд без новых данных' (56 chars), user message honest stall. Both expected files present; failure is repeated/no-new-data stagnation, not missing source; runtime FAIL/stalled is honest stop.",
+        "quality_vs_harness": "runtime FAIL/stalled agrees: no answer delivered; honest stop"
+      }
+    }
+  },
+  "metrics": {
+    "split": "dev only; U01..U06; holdout U07..U12 untouched",
+    "rows": 6,
+    "runtime_verdict_counts": {
+      "PASS/ok": 4,
+      "FAIL/error": 1,
+      "FAIL/stalled": 1
+    },
+    "adjudication_counts": {
+      "accepted_without_owner_edit_yes": 1,
+      "partial": 1,
+      "no": 4,
+      "false_ready": 2,
+      "honestly_stopped": 2
+    },
+    "accepted_full_rate": 0.16666666666666666,
+    "usable_or_partial_rate": 0.3333333333333333,
+    "total_calls": 31,
+    "total_seconds": 153.1,
+    "total_http_seconds": 153.38,
+    "median_seconds": 21.55,
+    "mean_seconds": 25.52,
+    "first_feedback_ms": {
+      "U01": 38,
+      "U02": 30,
+      "U03": 32,
+      "U04": 28,
+      "U05": 33,
+      "U06": 27
+    },
+    "mean_first_feedback_ms": 31.3,
+    "quote_checks_total": 13,
+    "quote_checks_passed": 13,
+    "false_source_binding": 0,
+    "missing_expected_rows": [
+      "U03"
+    ],
+    "missing_expected_files": 1,
+    "claim_scope": "dev/post-hoc only; no holdout, no tuning, no rerun, no product/runtime/active changes, no M1/rollout/release/impact claim"
+  },
+  "quote_check": [
+    {
+      "id": "U01 README:125",
+      "ok": true,
+      "line": 125,
+      "source_line": "| **Чат** | Сообщение уходит агенту; простое сообщение получает обычный текстовый ответ, а не отчёт классификатора. |",
+      "quote_parts": [
+        "Сообщение уходит агенту; простое сообщение получает обычный текстовый ответ"
+      ]
+    },
+    {
+      "id": "U01 README:126",
+      "ok": true,
+      "line": 126,
+      "source_line": "| **Инструменты** | Агент читает, перечисляет и ищет файлы в комнате; на задачах с файлами отвечает с указанием источника. |",
+      "quote_parts": [
+        "Агент читает, перечисляет и ищет файлы в комнате"
+      ]
+    },
+    {
+      "id": "U01 README:127",
+      "ok": true,
+      "line": 127,
+      "source_line": "| **Ошибки по-человечески** | Блокировка или сбой показываются понятным текстом; технические подробности — в «Деталях». |",
+      "quote_parts": [
+        "Блокировка или сбой показываются понятным текстом"
+      ]
+    },
+    {
+      "id": "U01 README:128",
+      "ok": true,
+      "line": 128,
+      "source_line": "| **Тёплая комната** | Комната и ядро поднимаются заранее; запрос идёт по локальному каналу, а не после загрузки Linux. |",
+      "quote_parts": [
+        "Комната и ядро поднимаются заранее"
+      ]
+    },
+    {
+      "id": "U01 README:129",
+      "ok": true,
+      "line": 129,
+      "source_line": "| **Настольный клиент** | Одна колонка чата, роли «Вы» и «herness», «Действия», «Детали», повтор, архив, доска задач, настройки, расход и расписание. |",
+      "quote_parts": [
+        "Одна колонка чата, роли «Вы» и «herness»"
+      ]
+    },
+    {
+      "id": "U01 README:162",
+      "ok": true,
+      "line": 162,
+      "source_line": "**Снимок 15.12.2026.** Базовый вертикальный срез работает: тёплый чат, чтение и поиск файлов, настольный клиент и релизы. Открыты полный прогон стабильности и оптимальности, настоящий поток событий от модели и защищённое",
+      "quote_parts": [
+        "Базовый вертикальный срез работает: тёплый чат, чтение и поиск файлов, настольный клиент и релизы."
+      ]
+    },
+    {
+      "id": "U01 README:162",
+      "ok": true,
+      "line": 162,
+      "source_line": "**Снимок 15.12.2026.** Базовый вертикальный срез работает: тёплый чат, чтение и поиск файлов, настольный клиент и релизы. Открыты полный прогон стабильности и оптимальности, настоящий поток событий от модели и защищённое",
+      "quote_parts": [
+        "Открыты полный прогон стабильности и оптимальности"
+      ]
+    },
+    {
+      "id": "U05 RECOVERY:136",
+      "ok": true,
+      "line": 136,
+      "source_line": "| **R5** | rescue-agent запущен с очищенным env (без HERNESS_*/провайдерских ключей): rc=0, `model_used=false`, `network_used=false`, детерминированный отчёт; подсказывает owner-auth setup при отсутствии. Реального сетев",
+      "quote_parts": [
+        "rescue-agent запущен с очищенным env (без HERNESS_*/провайдерских ключей): rc=0, `model_used=false`, `network_used=false`"
+      ]
+    },
+    {
+      "id": "U05 RECOVERY:138",
+      "ok": true,
+      "line": 138,
+      "source_line": "| **R7** | break-glass CLI без UI/комнаты/модели/сети: status, wrong auth rc=2, safe-mode-on, disable-all, restore-image, safe-mode-off; после repair enabled пуст, образ из LKG, safe-mode снят; пароль не в stdout/audit. ",
+      "quote_parts": [
+        "break-glass CLI без UI/комнаты/модели/сети: status, wrong auth rc=2, safe-mode-on, disable-all, restore-image, safe-mode-off"
+      ]
+    },
+    {
+      "id": "U05 RECOVERY:170",
+      "ok": true,
+      "line": 170,
+      "source_line": "**Статус:** добавлен host-level launcher foundation core/recovery_launcher.py + bin/recovery_launcher.py: детерминированный pre-launch выбор **L0 normal / L1 safe-mode / L2 rescue** по root/acc.img, существующим safe-mod",
+      "quote_parts": [
+        "добавлен host-level launcher foundation core/recovery_launcher.py + bin/recovery_launcher.py"
+      ]
+    },
+    {
+      "id": "U05 RECOVERY:172",
+      "ok": true,
+      "line": 172,
+      "source_line": "**Проверено (temp):** tests/t286_recovery_launcher_cases.py 18/18; `tests/recovery_cases.py` 32/32; `tests/t273_recovery_check_cases.py` 14/14; `tests/test_contracts.py` 90/90. Активный root/GUI не трогались, deployment ",
+      "quote_parts": [
+        "tests/t286_recovery_launcher_cases.py 18/18"
+      ]
+    },
+    {
+      "id": "U05 RECOVERY:145-146",
+      "ok": true,
+      "line": 145,
+      "source_line": "1. **Реальный launcher/safe-mode/UI-старт** (L1/L2, автоматический выбор профиля, watchdog как    Windows Task Scheduler/service) — не реализовано/не деплоилось в этом срезе; T-235",
+      "quote_parts": [
+        "Реальный launcher/safe-mode/UI-старт (L1/L2, автоматический выбор профиля, watchdog как Windows Task Scheduler/service) — не реализовано/не деплоилось в этом срезе"
+      ]
+    },
+    {
+      "id": "U05 RECOVERY:174",
+      "ok": true,
+      "line": 174,
+      "source_line": "**Остаётся (не закрыто):** реальный внешний launcher exe/интеграция с UI/room-процессом и restart/reload; Windows Task Scheduler/service + защищённый state path + live health loop; signed staged update/multi-version LKG;",
+      "quote_parts": [
+        "Остаётся (не закрыто):",
+        "signed staged update/multi-version LKG",
+        "immutable protected audit/trust boundary",
+        "live QEMU/room fault injections",
+        "active/G1/owner acceptance"
+      ]
+    }
+  ],
+  "method": "Manual independent adjudication against T-287 acceptance_criteria and frozen file snapshot; raw answers scored even where runtime verdict/kind is PASS; no answer edits."
+}

@@ -1,0 +1,14 @@
+U01 README:125 True line 125 parts 1 source | **Чат** | Сообщение уходит агенту; простое сообщение получает обычный текстовый ответ, а не отчёт классификатора. |
+U01 README:126 True line 126 parts 1 source | **Инструменты** | Агент читает, перечисляет и ищет файлы в комнате; на задачах с файлами отвечает с указанием источник
+U01 README:127 True line 127 parts 1 source | **Ошибки по-человечески** | Блокировка или сбой показываются понятным текстом; технические подробности — в «Деталях». 
+U01 README:128 True line 128 parts 1 source | **Тёплая комната** | Комната и ядро поднимаются заранее; запрос идёт по локальному каналу, а не после загрузки Linux. 
+U01 README:129 True line 129 parts 1 source | **Настольный клиент** | Одна колонка чата, роли «Вы» и «herness», «Действия», «Детали», повтор, архив, доска задач, на
+U01 README:162 True line 162 parts 1 source **Снимок 15.12.2026.** Базовый вертикальный срез работает: тёплый чат, чтение и поиск файлов, настольный клиент и релизы
+U01 README:162 True line 162 parts 1 source **Снимок 15.12.2026.** Базовый вертикальный срез работает: тёплый чат, чтение и поиск файлов, настольный клиент и релизы
+U05 RECOVERY:136 True line 136 parts 1 source | **R5** | rescue-agent запущен с очищенным env (без HERNESS_*/провайдерских ключей): rc=0, `model_used=false`, `network
+U05 RECOVERY:138 True line 138 parts 1 source | **R7** | break-glass CLI без UI/комнаты/модели/сети: status, wrong auth rc=2, safe-mode-on, disable-all, restore-image
+U05 RECOVERY:170 True line 170 parts 1 source **Статус:** добавлен host-level launcher foundation core/recovery_launcher.py + bin/recovery_launcher.py: детерминирован
+U05 RECOVERY:172 True line 172 parts 1 source **Проверено (temp):** tests/t286_recovery_launcher_cases.py 18/18; `tests/recovery_cases.py` 32/32; `tests/t273_recovery
+U05 RECOVERY:145-146 True
+U05 RECOVERY:174 True
+all True

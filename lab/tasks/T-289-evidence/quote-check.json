@@ -1,0 +1,123 @@
+[
+  {
+    "id": "U01 README:125",
+    "ok": true,
+    "line": 125,
+    "source_line": "| **Чат** | Сообщение уходит агенту; простое сообщение получает обычный текстовый ответ, а не отчёт классификатора. |",
+    "quote_parts": [
+      "Сообщение уходит агенту; простое сообщение получает обычный текстовый ответ"
+    ]
+  },
+  {
+    "id": "U01 README:126",
+    "ok": true,
+    "line": 126,
+    "source_line": "| **Инструменты** | Агент читает, перечисляет и ищет файлы в комнате; на задачах с файлами отвечает с указанием источника. |",
+    "quote_parts": [
+      "Агент читает, перечисляет и ищет файлы в комнате"
+    ]
+  },
+  {
+    "id": "U01 README:127",
+    "ok": true,
+    "line": 127,
+    "source_line": "| **Ошибки по-человечески** | Блокировка или сбой показываются понятным текстом; технические подробности — в «Деталях». |",
+    "quote_parts": [
+      "Блокировка или сбой показываются понятным текстом"
+    ]
+  },
+  {
+    "id": "U01 README:128",
+    "ok": true,
+    "line": 128,
+    "source_line": "| **Тёплая комната** | Комната и ядро поднимаются заранее; запрос идёт по локальному каналу, а не после загрузки Linux. |",
+    "quote_parts": [
+      "Комната и ядро поднимаются заранее"
+    ]
+  },
+  {
+    "id": "U01 README:129",
+    "ok": true,
+    "line": 129,
+    "source_line": "| **Настольный клиент** | Одна колонка чата, роли «Вы» и «herness», «Действия», «Детали», повтор, архив, доска задач, настройки, расход и расписание. |",
+    "quote_parts": [
+      "Одна колонка чата, роли «Вы» и «herness»"
+    ]
+  },
+  {
+    "id": "U01 README:162",
+    "ok": true,
+    "line": 162,
+    "source_line": "**Снимок 15.12.2026.** Базовый вертикальный срез работает: тёплый чат, чтение и поиск файлов, настольный клиент и релизы. Открыты полный прогон стабильности и оптимальности, настоящий поток событий от модели и защищённое",
+    "quote_parts": [
+      "Базовый вертикальный срез работает: тёплый чат, чтение и поиск файлов, настольный клиент и релизы."
+    ]
+  },
+  {
+    "id": "U01 README:162",
+    "ok": true,
+    "line": 162,
+    "source_line": "**Снимок 15.12.2026.** Базовый вертикальный срез работает: тёплый чат, чтение и поиск файлов, настольный клиент и релизы. Открыты полный прогон стабильности и оптимальности, настоящий поток событий от модели и защищённое",
+    "quote_parts": [
+      "Открыты полный прогон стабильности и оптимальности"
+    ]
+  },
+  {
+    "id": "U05 RECOVERY:136",
+    "ok": true,
+    "line": 136,
+    "source_line": "| **R5** | rescue-agent запущен с очищенным env (без HERNESS_*/провайдерских ключей): rc=0, `model_used=false`, `network_used=false`, детерминированный отчёт; подсказывает owner-auth setup при отсутствии. Реального сетев",
+    "quote_parts": [
+      "rescue-agent запущен с очищенным env (без HERNESS_*/провайдерских ключей): rc=0, `model_used=false`, `network_used=false`"
+    ]
+  },
+  {
+    "id": "U05 RECOVERY:138",
+    "ok": true,
+    "line": 138,
+    "source_line": "| **R7** | break-glass CLI без UI/комнаты/модели/сети: status, wrong auth rc=2, safe-mode-on, disable-all, restore-image, safe-mode-off; после repair enabled пуст, образ из LKG, safe-mode снят; пароль не в stdout/audit. ",
+    "quote_parts": [
+      "break-glass CLI без UI/комнаты/модели/сети: status, wrong auth rc=2, safe-mode-on, disable-all, restore-image, safe-mode-off"
+    ]
+  },
+  {
+    "id": "U05 RECOVERY:170",
+    "ok": true,
+    "line": 170,
+    "source_line": "**Статус:** добавлен host-level launcher foundation core/recovery_launcher.py + bin/recovery_launcher.py: детерминированный pre-launch выбор **L0 normal / L1 safe-mode / L2 rescue** по root/acc.img, существующим safe-mod",
+    "quote_parts": [
+      "добавлен host-level launcher foundation core/recovery_launcher.py + bin/recovery_launcher.py"
+    ]
+  },
+  {
+    "id": "U05 RECOVERY:172",
+    "ok": true,
+    "line": 172,
+    "source_line": "**Проверено (temp):** tests/t286_recovery_launcher_cases.py 18/18; `tests/recovery_cases.py` 32/32; `tests/t273_recovery_check_cases.py` 14/14; `tests/test_contracts.py` 90/90. Активный root/GUI не трогались, deployment ",
+    "quote_parts": [
+      "tests/t286_recovery_launcher_cases.py 18/18"
+    ]
+  },
+  {
+    "id": "U05 RECOVERY:145-146",
+    "ok": true,
+    "line": 145,
+    "source_line": "1. **Реальный launcher/safe-mode/UI-старт** (L1/L2, автоматический выбор профиля, watchdog как    Windows Task Scheduler/service) — не реализовано/не деплоилось в этом срезе; T-235",
+    "quote_parts": [
+      "Реальный launcher/safe-mode/UI-старт (L1/L2, автоматический выбор профиля, watchdog как Windows Task Scheduler/service) — не реализовано/не деплоилось в этом срезе"
+    ]
+  },
+  {
+    "id": "U05 RECOVERY:174",
+    "ok": true,
+    "line": 174,
+    "source_line": "**Остаётся (не закрыто):** реальный внешний launcher exe/интеграция с UI/room-процессом и restart/reload; Windows Task Scheduler/service + защищённый state path + live health loop; signed staged update/multi-version LKG;",
+    "quote_parts": [
+      "Остаётся (не закрыто):",
+      "signed staged update/multi-version LKG",
+      "immutable protected audit/trust boundary",
+      "live QEMU/room fault injections",
+      "active/G1/owner acceptance"
+    ]
+  }
+]

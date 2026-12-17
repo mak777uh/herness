@@ -1,0 +1,3 @@
+T-289 staged prohibited code/active/prompt/bank/sealed files (must be empty):
+
+Only T-289 evidence/result + board/worklist/agent-state staged; T-288 raw rows and T-287 bank untouched; no rerun/tuning/active changes.

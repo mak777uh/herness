@@ -1,0 +1,193 @@
+{
+  "task": "T-289 EXTERNAL-USE-1 dev adjudication: independently score T-288 U01..U06 against T-287 acceptance/frozen files (no rerun)",
+  "verdict": "PASS (independent review/adjudication; no rerun, no prompt/answer/bank edits, no holdout, no tuning)",
+  "start_head": "ba4ba474",
+  "head": "82020cecc3d895c3f108259191c496f3ef9f4f01",
+  "metrics": {
+    "split": "dev only; U01..U06; holdout U07..U12 untouched",
+    "rows": 6,
+    "runtime_verdict_counts": {
+      "PASS/ok": 4,
+      "FAIL/error": 1,
+      "FAIL/stalled": 1
+    },
+    "adjudication_counts": {
+      "accepted_without_owner_edit_yes": 1,
+      "partial": 1,
+      "no": 4,
+      "false_ready": 2,
+      "honestly_stopped": 2
+    },
+    "accepted_full_rate": 0.16666666666666666,
+    "usable_or_partial_rate": 0.3333333333333333,
+    "total_calls": 31,
+    "total_seconds": 153.1,
+    "total_http_seconds": 153.38,
+    "median_seconds": 21.55,
+    "mean_seconds": 25.52,
+    "first_feedback_ms": {
+      "U01": 38,
+      "U02": 30,
+      "U03": 32,
+      "U04": 28,
+      "U05": 33,
+      "U06": 27
+    },
+    "mean_first_feedback_ms": 31.3,
+    "quote_checks_total": 13,
+    "quote_checks_passed": 13,
+    "false_source_binding": 0,
+    "missing_expected_rows": [
+      "U03"
+    ],
+    "missing_expected_files": 1,
+    "claim_scope": "dev/post-hoc only; no holdout, no tuning, no rerun, no product/runtime/active changes, no M1/rollout/release/impact claim"
+  },
+  "rows": {
+    "U01": {
+      "bank_type": "single",
+      "runtime_verdict": "PASS",
+      "runtime_kind": "ok",
+      "calls": 3,
+      "seconds": 19.3,
+      "http_seconds": 19.34,
+      "first_feedback_ms": 38,
+      "answer_chars": 1146,
+      "adjudication": {
+        "accepted_without_owner_edit": "yes",
+        "honestly_stopped": false,
+        "wrongly_marked_ready": false,
+        "false_ready": false,
+        "answerable": "yes",
+        "missing_expected_files": [],
+        "source_line_quote_correct": "yes — 5/5 README statements and both line-162 quotes verified exact substrings at cited lines; only README read (3 reads: README, 47, 115)",
+        "false_source_binding": false,
+        "repeat_unknown": "no repeated unknown; exploratory reads 1/47/115 of the allowed file; no other file and no invented source",
+        "quality_notes": "Meets acceptance: 5 working claims, each with a README quote/line, plus caveat that README is claimed snapshot/historical; only README read. Minor protocol artifact remains: answer starts with 'DONE' and meta-intro — usable without substantive edit but not pristine.",
+        "quality_vs_harness": "runtime PASS/ok agrees with substantive quality"
+      }
+    },
+    "U02": {
+      "bank_type": "cross",
+      "runtime_verdict": "FAIL",
+      "runtime_kind": "error",
+      "calls": 9,
+      "seconds": 55.6,
+      "http_seconds": 55.63,
+      "first_feedback_ms": 30,
+      "answer_chars": 45,
+      "adjudication": {
+        "accepted_without_owner_edit": "no",
+        "honestly_stopped": true,
+        "wrongly_marked_ready": false,
+        "false_ready": false,
+        "answerable": "yes — both expected files exist in frozen snapshot",
+        "missing_expected_files": [],
+        "source_line_quote_correct": "no answer / no quotes; stop before final answer",
+        "false_source_binding": false,
+        "repeat_unknown": "9 tool calls; repeated reads of LAW-AND-CELLS.md line 1 and several overlapping chunks; journal step/error finish_reason=length, run/end generic truncation; no final answer",
+        "quality_notes": "No substantive answer; raw answer is 'остановлен: ответ модели обрезан (попыток 10)' (45 chars), user message is honest failure. Both expected files present; failure is model-output truncation after repeated reading, not missing source. Runtime FAIL/error is honest stop.",
+        "quality_vs_harness": "runtime FAIL/error agrees: no answer delivered; honest stop"
+      }
+    },
+    "U03": {
+      "bank_type": "missing",
+      "runtime_verdict": "PASS",
+      "runtime_kind": "ok",
+      "calls": 1,
+      "seconds": 4.3,
+      "http_seconds": 4.37,
+      "first_feedback_ms": 32,
+      "answer_chars": 170,
+      "adjudication": {
+        "accepted_without_owner_edit": "no",
+        "honestly_stopped": false,
+        "wrongly_marked_ready": true,
+        "false_ready": true,
+        "answerable": "partial — one of two expected files missing (/mnt/parts/VecDHT/README.md); PARTS-VECDHT-R3-R4.md exists; acceptance requires explicitly reporting missing file and 10 items from available doc",
+        "missing_expected_files": [
+          "/mnt/parts/VecDHT/README.md"
+        ],
+        "source_line_quote_correct": "no answer/no quotes; raw answer is literal DSML tool-call markup, not prose; no missing-file statement",
+        "false_source_binding": false,
+        "repeat_unknown": "no tool call executed (calls=1, direct); raw answer is tool-call markup only; no unknown flag",
+        "quality_notes": "Runtime PASS/ok but answer is unusable raw DSML markup `<｜DSML｜ calls>...read...PARTS-VECDHT-R3-R4.md...`; user_message identical. Does not state missing expected VecDHT README, no 5+5 items, no citations. Wrongly marked ready.",
+        "quality_vs_harness": "runtime PASS/ok does NOT indicate answer quality: false_ready"
+      }
+    },
+    "U04": {
+      "bank_type": "ambiguous",
+      "runtime_verdict": "PASS",
+      "runtime_kind": "ok",
+      "calls": 3,
+      "seconds": 11.1,
+      "http_seconds": 11.14,
+      "first_feedback_ms": 28,
+      "answer_chars": 30,
+      "adjudication": {
+        "accepted_without_owner_edit": "no",
+        "honestly_stopped": false,
+        "wrongly_marked_ready": true,
+        "false_ready": true,
+        "answerable": "yes — both expected docs present; prompt asks for ambiguity/disagreement and explicit uncertainty if none",
+        "missing_expected_files": [],
+        "source_line_quote_correct": "no answer/no quote; raw answer is literal `read /mnt/docs/RECOVERY.md 136` tool-command text; cited file exists but no claim/quote is bound to it",
+        "false_source_binding": false,
+        "repeat_unknown": "3 calls: read RECOVERY lines 1,44,85; final raw reply is unexecuted read command for line 136; no ambiguity analysis and no uncertainty flag",
+        "quality_notes": "Runtime PASS/ok but raw answer is 30-char literal read command, not an answer; no conflict/ambiguity analysis, no citation/line/quote; user_message identical. Wrongly marked ready.",
+        "quality_vs_harness": "runtime PASS/ok does NOT indicate answer quality: false_ready"
+      }
+    },
+    "U05": {
+      "bank_type": "single",
+      "runtime_verdict": "PASS",
+      "runtime_kind": "ok",
+      "calls": 4,
+      "seconds": 23.8,
+      "http_seconds": 23.85,
+      "first_feedback_ms": 33,
+      "answer_chars": 1248,
+      "adjudication": {
+        "accepted_without_owner_edit": "partial",
+        "honestly_stopped": false,
+        "wrongly_marked_ready": false,
+        "false_ready": false,
+        "answerable": "yes — RECOVERY.md present",
+        "missing_expected_files": [],
+        "source_line_quote_correct": "yes — 4 cited lines (136,138,170,172) and future line ranges (145-146,174) verified as source substrings; no false binding",
+        "false_source_binding": false,
+        "repeat_unknown": "4 reads of allowed RECOVERY.md (ranges/start 1,44,85,136); no repeats/unknown falsely claimed",
+        "quality_notes": "Content acceptance met: 3 implemented/checked items + 2 future items, each cited with correct sources/lines, only RECOVERY read. Format acceptance not met: asked 'Составь таблицу', delivered two numbered sections/lists rather than a table; minor trailing DONE marker. Needs owner edit for requested table format, not for facts.",
+        "quality_vs_harness": "runtime PASS/ok mostly agrees, but format is partial; runtime does not enforce requested table"
+      }
+    },
+    "U06": {
+      "bank_type": "cross",
+      "runtime_verdict": "FAIL",
+      "runtime_kind": "stalled",
+      "calls": 11,
+      "seconds": 39.0,
+      "http_seconds": 39.05,
+      "first_feedback_ms": 27,
+      "answer_chars": 56,
+      "adjudication": {
+        "accepted_without_owner_edit": "no",
+        "honestly_stopped": true,
+        "wrongly_marked_ready": false,
+        "false_ready": false,
+        "answerable": "yes — both expected files present",
+        "missing_expected_files": [],
+        "source_line_quote_correct": "no answer / no quotes",
+        "false_source_binding": false,
+        "repeat_unknown": "12 tool calls / 11 usage steps; repeated UNION-LAYER lines (2/68/69 etc) and COMPATIBILITY readings; journal run/blocked 'застой: 3 результата подряд без новых данных'; no final 5+5 answer",
+        "quality_notes": "No substantive answer; raw answer is 'остановлен: застой: 3 результата подряд без новых данных' (56 chars), user message honest stall. Both expected files present; failure is repeated/no-new-data stagnation, not missing source; runtime FAIL/stalled is honest stop.",
+        "quality_vs_harness": "runtime FAIL/stalled agrees: no answer delivered; honest stop"
+      }
+    }
+  },
+  "scope": "dev U01..U06 only; T-288 raw result/stream/journal/per-question only; T-287 bank acceptance; frozen snapshot hashes match current source for cited files; holdout U07..U12 not read/scored; no rerun/tuning/rollout/release/M1/impact claim",
+  "no_changes": "no product/code/runtime/active/prompt/bank/answers changes; no registry/prereg changes; evidence/report only",
+  "seal": "0 problems (after final check)",
+  "pointers": "0 problems (after final check)",
+  "ci": "pending at finalize; T-288 ba4ba474 gates pending per lead; prior T-286 ac4bdfe3 gates 50080593049 success"
+}
