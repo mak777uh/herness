@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=1600, initial-scale=1">
+<title>herness — v2 — Мои задачи</title>
+<link rel="stylesheet" href="v2.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">herness <span>общий контур</span></div>
+    <nav class="tabs" aria-label="Экраны прототипа">
+      <a class="tab active" href="screen-01-my-tasks.html">Мои задачи</a>
+      <a class="tab" href="screen-02-task-result.html">Задача → результат</a>
+      <a class="tab" href="screen-03-goal.html">Цель</a>
+    </nav>
+    <span class="sample">ПРИМЕР · синтетические данные</span>
+  </header>
+  <main class="main">
+    <div class="head">
+      <div>
+        <h1>Мои задачи</h1>
+        <p class="sub">Что сейчас ждёт вашего решения, что делает агент и что уже готово к вашей проверке.</p>
+      </div>
+      <div class="headnote">Экран 1 из 3</div>
+    </div>
+    <div class="content">
+      <div class="taskgrid">
+        <section class="statuscol amber">
+          <div class="statushead"><span class="sdot"></span>Ждёт меня<small>ваш ход</small></div>
+          <article class="taskcard amber">
+            <div class="tasklabel">Ваша задача</div>
+            <h2 class="tasktitle">Выбрать дату старта</h2>
+            <p class="taskdesc">Без вашей даты агент не может собрать план запуска.</p>
+            <div class="extra">Нужно решение до четверга, 14:00.</div>
+            <a class="resultlink" href="screen-02-task-result.html">Открыть результат →</a>
+          </article>
+        </section>
+
+        <section class="statuscol blue">
+          <div class="statushead"><span class="sdot"></span>У агента<small>он работает</small></div>
+          <article class="taskcard blue">
+            <div class="tasklabel">Задача в работе</div>
+            <h2 class="tasktitle">Подготовить варианты письма</h2>
+            <p class="taskdesc">Агент собрал два черновика и проверяет их по критериям.</p>
+            <div class="extra">Обещанный срок: сегодня, 18:00.</div>
+            <a class="resultlink" href="screen-02-task-result.html">Открыть результат →</a>
+          </article>
+        </section>
+
+        <section class="statuscol green">
+          <div class="statushead"><span class="sdot"></span>На приёмке<small>ждёт вашей проверки</small></div>
+          <article class="taskcard green">
+            <div class="tasklabel">Результат готов</div>
+            <h2 class="tasktitle">Подготовить сводку по договору</h2>
+            <p class="taskdesc">Нужно ваше решение: принять результат или попросить правку.</p>
+            <div class="extra">Критерий приёмки — на следующем экране.</div>
+            <a class="resultlink" href="screen-02-task-result.html">Открыть результат →</a>
+          </article>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="foot screen1foot">
+    <div class="foot-title">Вопросы к вам</div>
+    <div class="questions">
+      <div class="question"><span class="qnum">1</span><span>Понятно ли, что значит каждый статус?</span></div>
+      <div class="question"><span class="qnum">2</span><span>Хотите видеть здесь свои задачи или только результаты агента?</span></div>
+      <div class="question"><span class="qnum">3</span><span>Чего не хватает, чтобы быстро понять, чей сейчас ход?</span></div>
+    </div>
+  </footer>
+</body>
+</html>

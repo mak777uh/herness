@@ -1,0 +1,44 @@
+{
+  "schema": "herness.t321-feedback.v1",
+  "task": "T-321",
+  "at": "2026-12-17T22:58:36Z",
+  "status": "static mock v2 for owner feedback; buttons/links demo only; synthetic data",
+  "how": "show three PNGs in order (or contact sheet); after each screen read only its 1-3 printed questions; record short answers; do not ask architecture questions",
+  "screens": [
+    {
+      "screen": 1,
+      "title": "Мои задачи",
+      "png": "01-my-tasks.png",
+      "caption": "Что сейчас ждёт вашего решения, что делает агент и что уже готово к вашей проверке.",
+      "questions": [
+        "Понятно ли, что значит каждый статус?",
+        "Хотите видеть здесь свои задачи или только результаты агента?",
+        "Чего не хватает, чтобы быстро понять, чей сейчас ход?"
+      ]
+    },
+    {
+      "screen": 2,
+      "title": "Задача → результат",
+      "png": "02-task-result.png",
+      "caption": "Что нужно было сделать, что получилось и что решить вам.",
+      "questions": [
+        "Достаточно ли этого, чтобы принять решение?",
+        "Понятен ли критерий приёмки?",
+        "Чего не хватает, чтобы нажать «Принять»?"
+      ]
+    },
+    {
+      "screen": 3,
+      "title": "Цель",
+      "png": "03-goal.png",
+      "caption": "Куда мы движемся вместе и кто делает следующий шаг.",
+      "questions": [
+        "Понятно, где сейчас затык?",
+        "Понятно, что дальше делаете вы, а что — агент?",
+        "Эти этапы и сроки похожи на правду?"
+      ]
+    }
+  ],
+  "synthetic_data": "all names/tasks/dates/numbers/evidence are invented example; badge «ПРИМЕР · синтетические данные» on each screen; not owner/room real data",
+  "demo_only": "buttons Принять/Нужна правка show toast not sent; evidence link expands/collapses a synthetic example in HTML; PNG is static"
+}

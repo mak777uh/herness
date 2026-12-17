@@ -1,0 +1,1 @@
+T-321 simplified v2 static screens for feedback only: 3 PNG + contact sheet + report/evidence; synthetic data explicitly marked; no implementation/deploy/restart/UI/runtime/code/state/network/LLM/keys/active/new powers; no agent-world primary view; QF hold T-317 NO-GO/T-318 blocked unchanged.

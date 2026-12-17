@@ -1,23 +1,20 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T22:40:42Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T22:58:55Z`.
 
 ## Сводка
-- всего задач: 215
-- open: 1; active: 0; blocked: 55; done: 159
+- всего задач: 216
+- open: 0; active: 0; blocked: 56; done: 160
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-316` — P1 Code Workbench R0 offline execution — design/prereg (after S2/S3, before S4)
-  - goal: D-118 P1: add concrete offline Code Workbench R0 slice after S2 and pinned corpus S3, before live network S4. Design/prereg-only now: pinned sources/vendored deps → workspace snapshot → disposable QEMU Code Job (cargo check/test, python test, Lean build) → logs/artifact/hashes → independent verification → patch proposal. Separate QEMU room; enforced CPU/RAM/process/FD/disk/wall limits; no network route, isolated worktree, no host commands as agent. No arbitrary shell in current room. Define admission, acceptance and negative controls; no implementation/capability enable/active changes.
-  - acceptance: Offline disposable QEMU job contract, limits/negative controls, verification chain; no implementation/enablement.
+- нет готовых open-задач.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-316` · impact 5 · L · tie 46 — P1 Code Workbench R0 offline execution — design/prereg (after S2/S3, before S4)
-  - acceptance: Offline disposable QEMU job contract, limits/negative controls, verification chain; no implementation/enablement.
+- —
 
 ## Активные
 
@@ -133,11 +130,14 @@
   - `Q-0052` (owner, open): Legacy-задача owner-q1 (owner_gated): подтвердить актуальность, владельца и критерий приёмки до взятия. Исходная причина: Q-1; D-27; не входит в переезд
 - `T-253` — Root-параметризация accept-run/build (убрать жёсткий $root=C:\111\herness): старый --root не изолирован
   - `Q-0053` (owner, open): Legacy-задача root-fix (pending): подтвердить актуальность, владельца и критерий приёмки до взятия. Исходная причина: после S13/task-25 (небольшой срез): убрать жёсткий $root=C:\111\herness в accept-run/build; старый --root не изолирован; нужен до task-5/реальной приёмки
+- `T-316` — P1 Code Workbench R0 offline execution — design/prereg (after S2/S3, before S4)
+  - вопрос не в очереди: Held by QF T-317 NO-GO/BLOCKED 0/4 and T-318 blocked: Code Workbench R0 is capability design, queued only after QF gates + QO proof; re-entry requires owner-approved QF measurement prereg; no capability work during hold.
 - `T-318` — QO ontology before capability: split loopmod + object model + anchor implementation + repair organ → Dynamic proof
   - вопрос не в очереди: QF T-317 NO-GO/BLOCKED 0/4 (E1 BLOCKED, E2/E6/E3 NOT_RUN): QO/capability/life-object held; re-entry only by separate owner-approved task/prereg with measured QF data and adjudication; sober read-only harness.
 
 ## Закрытые (последние)
 
+- `T-321` — PASS · 2026-12-17T22:58:55Z — D-124 UI v2: owner tasks ↔ agent results ↔ goal movement — simplified screens + simple questions
 - `T-320` — PASS · 2026-12-17T22:40:42Z — D-123 UI reframe: owner↔agent-mediator coordination surface — first concept/prototype for owner feedback
 - `T-319` — PASS · 2026-12-17T22:29:59Z — P0 enforcement remediation after T-313: reconcile active read/list/search cards vs runtime + missing exceed tests
 - `T-313` — PASS · 2026-12-17T22:11:24Z — P0 full enforcement coverage for active read/list/search — classification + exceed tests
@@ -157,7 +157,6 @@
 - `T-302` — PASS · 2026-12-17T19:12:04Z — AUDIT 2 — code/security factual audit of CELL-TOOLS-R1 claims (read-only)
 - `T-301` — PASS · 2026-12-17T18:56:02Z — Owner-directed audit-first pass: trace D-103/D-104 + CELL-TOOLS-R1 into plan; audit capability/network/coding claims
 - `T-300` — PASS · 2026-12-17T18:50:50Z — BUG-027 P2: fix plus-menu clipped below viewport at 1280x720 (VF-299-1), new screenshots/tests
-- `T-299` — PASS · 2026-12-17T18:07:04Z — Daily UI visual audit after latest UI changes: capture fresh temp-home screenshot set (no /ask/active)
 
 ## Stuck-guard
 

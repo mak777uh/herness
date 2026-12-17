@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=1600, initial-scale=1">
+<title>herness — v2 — Задача → результат</title>
+<link rel="stylesheet" href="v2.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">herness <span>общий контур</span></div>
+    <nav class="tabs" aria-label="Экраны прототипа">
+      <a class="tab" href="screen-01-my-tasks.html">Мои задачи</a>
+      <a class="tab active" href="screen-02-task-result.html">Задача → результат</a>
+      <a class="tab" href="screen-03-goal.html">Цель</a>
+    </nav>
+    <span class="sample">ПРИМЕР · синтетические данные</span>
+  </header>
+  <main class="main">
+    <div class="backlink"><a href="screen-01-my-tasks.html">← Мои задачи</a></div>
+    <div class="head" style="margin-bottom:18px">
+      <div>
+        <h1>Задача → результат</h1>
+        <p class="sub">Что нужно было сделать, что получилось и что решить вам.</p>
+      </div>
+      <div class="headnote">Экран 2 из 3</div>
+    </div>
+    <div class="content">
+      <div class="rungrid">
+        <section class="card">
+          <div class="kicker">Задача</div>
+          <h2 class="statement">Подготовить краткую сводку по договору для клиента.</h2>
+          <h3 class="sectionlabel">Критерий приёмки</h3>
+          <ul class="criteria">
+            <li><span class="tick">✓</span><span>Суть, сроки и риски — на одной странице.</span></li>
+            <li><span class="tick">✓</span><span>Каждая цифра — со ссылкой на пункт договора.</span></li>
+            <li><span class="tick">✓</span><span>Без юридических выводов.</span></li>
+          </ul>
+          <p class="critnote">Если всё так — результат можно принять.</p>
+        </section>
+
+        <section class="card">
+          <div class="acceptedline"><span class="sdot"></span>На приёмке у вас</div>
+          <h2 class="resulttitle">Краткий результат агента</h2>
+          <p class="resulttext">Сводка на одну страницу: 4 ключевых условия, 2 риска и ссылки на пункты 3.1, 5.2 и 7.4 договора.</p>
+          <a class="evidencelink" href="#evidence" id="evidence-link">
+            <span>Доказательства: 3 источника · 1 файл</span><span>Открыть →</span>
+          </a>
+          <div class="evidencepanel" id="evidence-panel" hidden>
+            <b>В примере:</b> сводка на 1 странице; ссылки на пункты 3.1, 5.2 и 7.4 договора; файл «summary.pdf». Это синтетические данные.
+          </div>
+          <div class="resultdivider"></div>
+          <div class="actions">
+            <button class="btn primary" type="button" data-demo="Принять">Принять</button>
+            <button class="btn" type="button" data-demo="Нужна правка">Нужна правка</button>
+          </div>
+          <p class="nextstep"><b>Следующий шаг:</b> если принять — сводка уходит клиенту. Если нужна правка — вы пишете, что изменить, и агент возвращает новую версию.</p>
+          <p class="inlinehint">Кнопки в этом примере ничего не отправляют.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="foot screen2foot">
+    <div class="foot-title">Вопросы к вам</div>
+    <div class="questions">
+      <div class="question"><span class="qnum">1</span><span>Достаточно ли этого, чтобы принять решение?</span></div>
+      <div class="question"><span class="qnum">2</span><span>Понятен ли критерий приёмки?</span></div>
+      <div class="question"><span class="qnum">3</span><span>Чего не хватает, чтобы нажать «Принять»?</span></div>
+    </div>
+  </footer>
+  <div id="demo-toast" role="status" aria-live="polite" style="display:none;position:fixed;right:28px;bottom:122px;background:#1e2b25;color:#fffdf6;padding:11px 15px;border-radius:10px;font-size:15px"></div>
+  <script>
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-demo]');
+      if (b) {
+        var t = document.getElementById('demo-toast');
+        t.textContent = 'Прототип: «' + b.dataset.demo + '» не отправлено. Это пример.';
+        t.style.display = 'block';
+        clearTimeout(window.__demoTimer);
+        window.__demoTimer = setTimeout(function () { t.style.display = 'none'; }, 2600);
+        return;
+      }
+      var ev = e.target.closest('#evidence-link');
+      if (ev) {
+        e.preventDefault();
+        var p = document.getElementById('evidence-panel');
+        p.hidden = !p.hidden;
+        ev.querySelector('span:last-child').textContent = p.hidden ? 'Открыть →' : 'Скрыть ↑';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {"kind":"file","ref":"lab/tasks/T-321-evidence/01-my-tasks.png","sha256":"1b166a146d7aa5d2f3394a6c551df8947677561574bb17d46ec22b4b3692b4f0"},
+    {"kind":"file","ref":"lab/tasks/T-321-evidence/02-task-result.png","sha256":"8d014dd189eb4677eb7643fe72c8d905f2e172653d4592ff1102ef8bf6d9d783"},
+    {"kind":"file","ref":"lab/tasks/T-321-evidence/03-goal.png","sha256":"1113de9a9dabd3a25719fa31ec638fb539af575cfdbd159facd9e8e02482a813"},
+    {"kind":"file","ref":"lab/tasks/T-321-evidence/contact-sheet-v2.png","sha256":"e6558447de3eee1a5cc78584ac8f8eada0db115c5f72d9c64999b53b6d0a5436"},
+    {"kind":"file","ref":"lab/reports/T-321-UI-V2-SIMPLIFIED.md","sha256":"7a21e99f3d6c1bb30d6065d09f6c60dec94479b28f397ac68ec3b07a00aee176"},
+    {"kind":"file","ref":"lab/reports/T-321-UI-V2-SIMPLIFIED.json","sha256":"727036d2789b7e494c72ca06c2e4d67a89927ad5721e0ce6a5b73c48e4561a66"},
+    {"kind":"file","ref":"lab/tasks/T-321-evidence/feedback-questions-v2.json","sha256":"e9a9986deedef3d56aff74a1950e20ef16861f4e51c37cf8a4c89376ad724e11"},
+    {"kind":"file","ref":"lab/tasks/T-321-evidence/scope-check.txt","sha256":"758ebf2005a00b43c4ca9562311f493b9cb53e39a095e8e906a010b6c80c9f87"},
+    {"kind":"test","ref":"T-321 static screens v2: 3 PNGs 1600x1000 + contact sheet verified with Pillow, JSON parsed, 3 HTML tags parsed, pointer check 0; no implementation/deploy/network/LLM/active","rc":0}
+  ],
+  "limitations": "T-321 PASS for simplified v2 static screens for owner feedback ONLY. Three separate PNGs 1600x1000: 01-my-tasks.png (Мои задачи: statuses Ждёт меня / У агента / На приёмке, synthetic tasks + link «Открыть результат →», 3 questions); 02-task-result.png (Задача → результат: task statement, 3 acceptance criteria, concise agent result, evidence link «3 источника · 1 файл», Принять / Нужна правка buttons, next step, 3 questions); 03-goal.png (Цель: «Запустить обновлённый продукт к 15 января», 4 stages, bottleneck «Дата старта», owner next step, agent next delivery, 3 questions); optional contact-sheet-v2.png 1200x2496. Each screen has 1–3 simple questions printed in footer; no agent-environment/agent-mediator column/workbench, no technical/diagnostic noise, no 6-zone rail. All data synthetic and marked «ПРИМЕР · синтетические данные»; no real tasks/results/goals/costs; HTML buttons show demo toast only, evidence link expands synthetic example; PNG static. No implementation, deploy/restart, herness-ui/herness-ui-rs/runtime/state changes, no network/LLM/keys/write/shell/active/new powers; QF hold T-317 NO-GO/BLOCKED 0/4 and T-318 blocked unchanged; T-320 remains history; owner approval not claimed; feedback guide ready (show PNGs in order, read questions per screen)."
+}

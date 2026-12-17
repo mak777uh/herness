@@ -1,0 +1,14 @@
+7a21e99f3d6c1bb30d6065d09f6c60dec94479b28f397ac68ec3b07a00aee176 11527 lab/reports/T-321-UI-V2-SIMPLIFIED.md
+727036d2789b7e494c72ca06c2e4d67a89927ad5721e0ce6a5b73c48e4561a66 5435 lab/reports/T-321-UI-V2-SIMPLIFIED.json
+1b166a146d7aa5d2f3394a6c551df8947677561574bb17d46ec22b4b3692b4f0 77222 lab/tasks/T-321-evidence/01-my-tasks.png
+8d014dd189eb4677eb7643fe72c8d905f2e172653d4592ff1102ef8bf6d9d783 102102 lab/tasks/T-321-evidence/02-task-result.png
+1113de9a9dabd3a25719fa31ec638fb539af575cfdbd159facd9e8e02482a813 92140 lab/tasks/T-321-evidence/03-goal.png
+e6558447de3eee1a5cc78584ac8f8eada0db115c5f72d9c64999b53b6d0a5436 633242 lab/tasks/T-321-evidence/contact-sheet-v2.png
+c77fc33066c50a803d03c7225845a15aa458c8533db24baaea5c93ab12d35f1c 4094 lab/tasks/T-321-evidence/screen-01-my-tasks.html
+4dd1baed5a1baf66aae36b434992c94189bfa743cbb4159cdf724e686507bf3c 5396 lab/tasks/T-321-evidence/screen-02-task-result.html
+833cbee268e4fd351e2e86b93322e49454bf0c8a7748deb4490853de456e05b0 4641 lab/tasks/T-321-evidence/screen-03-goal.html
+2bbe01516ba0f69522784a0101d361545cc5460a333929e1026c03bc18b7f964 9908 lab/tasks/T-321-evidence/v2.css
+e9a9986deedef3d56aff74a1950e20ef16861f4e51c37cf8a4c89376ad724e11 2347 lab/tasks/T-321-evidence/feedback-questions-v2.json
+f8a33de9588cd29a79fa07f94344dbc2dcbbee5fad2fbf397a9f047510bd38b0 2539 lab/tasks/T-321-evidence/README.md
+758ebf2005a00b43c4ca9562311f493b9cb53e39a095e8e906a010b6c80c9f87 295 lab/tasks/T-321-evidence/scope-check.txt
+117470f7a330b237a54ea0445edf18508d06dbbdf4af2622f6f359126bcfda43 12147 lab/tasks/T-321-evidence/build_t321.py

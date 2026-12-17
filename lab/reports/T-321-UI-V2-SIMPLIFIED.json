@@ -1,0 +1,99 @@
+{
+  "id": "T-321-UI-V2-SIMPLIFIED",
+  "task": "T-321",
+  "status": "DESIGN / STATIC SCREENS v2 for owner feedback; not implementation/deploy/new powers",
+  "verdict": "PASS",
+  "at": "2026-12-17T22:58:36Z",
+  "authority": "D-124 owner feedback on T-320: remove agent-world primary view; focus on junction of owner tasks and agent results + shared movement to goal; D-122/D-123; QF hold T-317 NO-GO/BLOCKED and T-318 blocked unchanged",
+  "primary_doc": {
+    "ref": "lab/reports/T-321-UI-V2-SIMPLIFIED.md",
+    "sha256": "7a21e99f3d6c1bb30d6065d09f6c60dec94479b28f397ac68ec3b07a00aee176",
+    "bytes": 11527
+  },
+  "screens": [
+    {
+      "ref": "lab/tasks/T-321-evidence/01-my-tasks.png",
+      "sha256": "1b166a146d7aa5d2f3394a6c551df8947677561574bb17d46ec22b4b3692b4f0",
+      "dimensions": "1600x1000",
+      "title": "Мои задачи",
+      "caption": "Что сейчас ждёт вашего решения, что делает агент и что уже готово к вашей проверке.",
+      "questions": [
+        "Понятно ли, что значит каждый статус?",
+        "Хотите видеть здесь свои задачи или только результаты агента?",
+        "Чего не хватает, чтобы быстро понять, чей сейчас ход?"
+      ],
+      "contents": "status columns Ждёт меня / У агента / На приёмке; 3 synthetic owner tasks with status, short context, link «Открыть результат →»"
+    },
+    {
+      "ref": "lab/tasks/T-321-evidence/02-task-result.png",
+      "sha256": "8d014dd189eb4677eb7643fe72c8d905f2e172653d4592ff1102ef8bf6d9d783",
+      "dimensions": "1600x1000",
+      "title": "Задача → результат",
+      "caption": "Что нужно было сделать, что получилось и что решить вам.",
+      "questions": [
+        "Достаточно ли этого, чтобы принять решение?",
+        "Понятен ли критерий приёмки?",
+        "Чего не хватает, чтобы нажать «Принять»?"
+      ],
+      "contents": "task statement, 3 acceptance criteria, concise agent result, evidence link (3 sources/1 file), Принять / Нужна правка buttons, next step"
+    },
+    {
+      "ref": "lab/tasks/T-321-evidence/03-goal.png",
+      "sha256": "1113de9a9dabd3a25719fa31ec638fb539af575cfdbd159facd9e8e02482a813",
+      "dimensions": "1600x1000",
+      "title": "Цель",
+      "caption": "Куда мы движемся вместе и кто делает следующий шаг.",
+      "questions": [
+        "Понятно, где сейчас затык?",
+        "Понятно, что дальше делаете вы, а что — агент?",
+        "Эти этапы и сроки похожи на правду?"
+      ],
+      "contents": "goal «Запустить обновлённый продукт к 15 января», 4 stages, bottleneck «Дата старта», owner next step, agent next delivery"
+    }
+  ],
+  "contact_sheet": {
+    "ref": "lab/tasks/T-321-evidence/contact-sheet-v2.png",
+    "sha256": "e6558447de3eee1a5cc78584ac8f8eada0db115c5f72d9c64999b53b6d0a5436",
+    "note": "optional 3-screen stacked contact sheet, labelled"
+  },
+  "removed_from_primary": [
+    "agent-environment/agent-mediator column",
+    "agent workbench/run screen",
+    "room/bridge/technical/diagnostic noise",
+    "archive/settings",
+    "long metrics/time/cost blocks",
+    "five abstract questions",
+    "side rail with 6 zones"
+  ],
+  "synthetic_data": true,
+  "demo_buttons": "Принять/Нужна правка only show demo toast; evidence link expands synthetic example; no real state",
+  "feedback_guide": {
+    "order": [
+      "01-my-tasks.png",
+      "02-task-result.png",
+      "03-goal.png"
+    ],
+    "per_screen_questions": 3,
+    "questions_source": "printed in footer of each PNG; feedback-questions-v2.json",
+    "how": "show PNGs, ask only 1-3 printed questions, record answers, iterate; owner approval not claimed"
+  },
+  "constraints": {
+    "no_implementation": true,
+    "no_deploy": true,
+    "no_restart": true,
+    "no_ui_code_changes": true,
+    "no_network_llm_keys": true,
+    "no_write_shell_active_new_powers": true,
+    "qf_hold": "T-317 NO-GO/BLOCKED 0/4 and T-318 blocked unchanged"
+  },
+  "not_claimed": [
+    "not implementation",
+    "not active deploy/restart",
+    "no current UI/runtime/state changes",
+    "no owner approval",
+    "no real tasks/results/goals/costs",
+    "no impact/life/QF proof",
+    "no new capabilities/tools/network/keys/LLM/write/shell/agents/cells/active"
+  ],
+  "limitations": "T-321 PASS for simplified v2 static screens only. Three 1600x1000 PNGs + optional contact sheet + 1-3 simple questions per screen printed on PNG; no agent-world primary view, no agent environment/technical noise. Synthetic data explicitly marked (badge on each screen); buttons/demo link in HTML not real. No implementation/deploy/restart/UI/runtime changes/network/LLM/keys/active/new powers; QF hold T-317 NO-GO/BLOCKED 0/4 and T-318 blocked remain. Current herness-ui/herness-ui-rs not modified. T-320 stays history; no owner approval yet; feedback loop ready."
+}
