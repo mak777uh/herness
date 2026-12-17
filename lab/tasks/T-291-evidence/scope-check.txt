@@ -1,0 +1,5 @@
+T-291 staged code/prompt/sealed/active files (must be empty):
+
+T-291 staged intake/runs files (must be empty):
+
+Only T-291 evidence/result + board/worklist/agentstate staged; active restart evidence; no code/prompt/bank/intake changes.

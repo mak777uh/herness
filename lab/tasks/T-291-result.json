@@ -1,0 +1,91 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-291 activation under guard: old active room_ui PID 7124 -> new PID 9624 on 8791; command preserved --orphan-recovery; env HERNESS_ORPHAN_RECOVERY=1 + HERNESS_WARM_PRESTART=1; HTTP /history 200 and / 200; listener 8791=9624; startup hook orphan recovery: recovered=0, skipped=1; active intake+history hashes unchanged; legacy pending intake skipped not deleted/replayed; ledger absent; warm daemon 26260/qemu 9900 untouched; GUI 31092 alive; active guard [] [] before/after.",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "T-291 health/close: lead_cycle ok=true failures=[] warnings=[] (deep healed readiness stamp); root fast rc0 bridge/room ok; BUG-024 updated CLOSED production host finalization active 17.12.2026; rollback command recorded; no new LLM/ask. CI deployed d4e540f9 gates 50089152938 success (b2161565 failed D-68, fixed d4e540f9).",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-291-evidence/REPORT.md",
+      "sha256": "1f95b6e641f2feec58926fc744d1f2c4f418fc9dba856b5132fce21e6a9fa0a7"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-291-evidence/summary.json",
+      "sha256": "bfed7e417fdc6ad66a47189392bb87736a4788f138e55151e6696ed8efabc447"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-291-evidence/activation-v4.json",
+      "sha256": "5d09798c9ea4d22376b7cc516ad44da762fa736d4e0c1fbac375e1a74d2da7a9"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-291-evidence/activation-v4-run.txt",
+      "sha256": "5abc24f5c023d7d685a98876a82a6c64918345bdd88d3a22fd8f0f27c86e69f8"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-291-evidence/active-room-ui-v4.out.txt",
+      "sha256": "ac44132fe013f3a880038894301b57896e156ad4d937bb54f47ff10792973a12"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-291-evidence/active-room-ui-v4.err.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-291-evidence/root-fast-after.txt",
+      "sha256": "b757790fa1b9846ba28f0a9131af2dcd3951f75266fdad96369456ff0b1c8de6"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-291-evidence/root-fast-after2.txt",
+      "sha256": "5ffd91d960051e8ba1e5535572dc8bf693125b4fda8242b3b46b3d80f785fcf1"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-291-evidence/lead-cycle.json",
+      "sha256": "d1d93e64c924aa539b65985d98f0dbf8f3c7eb090cf947c12b59a1c9cad8450e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-291-evidence/lead-cycle-run.txt",
+      "sha256": "d1d93e64c924aa539b65985d98f0dbf8f3c7eb090cf947c12b59a1c9cad8450e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-291-evidence/active-processes-after.txt",
+      "sha256": "19a04395bcfb02d07fb8f608c0079b0396f267c3ce1bd1d45db61492ab2a4bee"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-291-evidence/ISSUES-after.txt",
+      "sha256": "a1e9f004d8eb578c09bfda860f3ad1fee325e496a8ecba366c6211773591da92"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-291-evidence/update_issues.py",
+      "sha256": "9723d72f68b79b3660d2874f20a955e3d60d41e8a84e239fa18a8513e455c338"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-291-evidence/activate_t291.py",
+      "sha256": "c004c806216a110eeb222568e320e18a3ae768131cd6c082bee885c9fac8e54a"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-291-evidence/code.diff",
+      "sha256": "1a50e781c287e430a1c8850deb729364f5d22a483880fd0eb8e157c62a5236da"
+    }
+  ],
+  "limitations": "T-291 PASS (guarded active activation; no new LLM/ask; no prompt/bank/answer/intake deletion). T-290 follow-up CI d4e540f9 gates 50089152938 SUCCESS (original b2161565 gates 50087859987 failed only D-68 BLOCKED; fixed in d4e540f9). Active old room_ui PID 7124 stopped after active_guard free; new PID 9624 on 8791 running same command --orphan-recovery, HERNESS_ORPHAN_RECOVERY=1, HERNESS_WARM_PRESTART=1; HTTP /history and / 200; listener 8791=9624; startup log 'тёплая комната: ready (boot 4288 мс, daemon 26260)', 'orphan recovery: recovered=0, skipped=1', 'окно: http://127.0.0.1:8791'; stderr empty. Active pending intake intake/T-20261215T173846-aa9b010f.json hash 098fe9eb… and history hash e5c10f37… unchanged; legacy intake skipped not deleted/replayed; no ledger; warm daemon 26260/qemu 9900 untouched; GUI 31092 alive; active guard [] [] after. Lead cycle ok=true failures=[] warnings=[] (deep healed readiness stamp); direct root-fast then rc0 bridge/room ok. BUG-024 CLOSED production host finalization active 17.12.2026 in lab ISSUES with residual note. Rollback command recorded in REPORT.md (not executed): stop 9624, restore bin/room_ui.py + bin/user_message.py from 330d5ad0, remove bin/answer_finalization.py, restart same room_ui command/env, do not kill warm/delete intake. Residual: sealed loopmod/accept.py unchanged/pins intact; direct accept.check on legacy journals still PASS in isolation; host finalization authoritative; full core fix needs sealed successor prereg. No repo code changes in T-291. CI pending for T-291 evidence commit (deployed code d4e540f9 green)."
+}

@@ -1,0 +1,160 @@
+{
+  "task": "T-291 deploy T-290 BUG-024 host-finalization fix to active GUI room_ui 8791 under active-guard; preserve T-284 orphan-recovery activation; verify startup/hook/root/lead/intake; close BUG-024 production",
+  "verdict": "PASS (guarded active activation; no new LLM/ask; warm/GUI untouched; hook preserved)",
+  "head": "d4e540f998e9058fe9749de6adb062da8191d5db",
+  "ci": {
+    "head": "d4e540f998e9058fe9749de6adb062da8191d5db",
+    "run": 50089152938,
+    "conclusion": "success",
+    "note": "T-290 b2161565 gates 50087859987 failed only D-68 BLOCKED; d4e540f9 CI fix green; T-291 deployed d4e540f9"
+  },
+  "activation": {
+    "at": "2026-12-17T18:35:12+03:00",
+    "before": {
+      "at": "2026-12-17T18:35:11+03:00",
+      "head": "d4e540f998e9058fe9749de6adb062da8191d5db",
+      "room_ui_pid": 7124,
+      "listeners": [
+        "7124"
+      ],
+      "gui_pid": 31092,
+      "guard_worker": [],
+      "guard_detect": [],
+      "intake_files": [
+        "T-20261215T173846-aa9b010f.json"
+      ],
+      "intake_hashes": {
+        "T-20261215T173846-aa9b010f.json": "098fe9eb4b7d24ae73038717d8f4b8814972d48173f326125b74ff0931033067"
+      },
+      "history_sha": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+      "ledger_exists": false,
+      "ledger_sha": "",
+      "stream_last": {
+        "type": "done",
+        "verdict": "PASS",
+        "seconds": 7.4,
+        "t_ms": 7400,
+        "first_feedback_ms": 73
+      },
+      "warm": {
+        "daemon_pid": 26260,
+        "qemu_pid": 9900,
+        "port": 8796,
+        "ready": true
+      }
+    },
+    "old_pid": 7124,
+    "old_command": "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe -u C:\\111\\herness\\bin\\room_ui.py --port 8791 --orphan-recovery",
+    "port": 8791,
+    "env": {
+      "HERNESS_ORPHAN_RECOVERY": "1",
+      "HERNESS_WARM_PRESTART": "1"
+    },
+    "command": [
+      "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+      "-u",
+      "C:\\111\\herness\\bin\\room_ui.py",
+      "--port",
+      "8791",
+      "--orphan-recovery"
+    ],
+    "out_path": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\tasks\\T-291-evidence\\active-room-ui-v4.out.txt",
+    "err_path": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\tasks\\T-291-evidence\\active-room-ui-v4.err.txt",
+    "guard_before": [
+      [],
+      []
+    ],
+    "warm_untouched": true,
+    "port_free_after_stop": true,
+    "new_pid": 9624,
+    "http_history_ok": true,
+    "new_process_poll": null,
+    "listeners_after": [
+      "9624"
+    ],
+    "new_command": "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe -u C:\\111\\herness\\bin\\room_ui.py --port 8791 --orphan-recovery",
+    "log_out_tail": [
+      "тёплая комната: ready (boot 4288 мс, daemon 26260)",
+      "orphan recovery: recovered=0, skipped=1",
+      "окно: http://127.0.0.1:8791"
+    ],
+    "log_err_tail": [],
+    "http_root_ok": true,
+    "after": {
+      "at": "2026-12-17T18:35:14+03:00",
+      "head": "d4e540f998e9058fe9749de6adb062da8191d5db",
+      "room_ui_pid": 9624,
+      "listeners": [
+        "9624"
+      ],
+      "gui_pid": 31092,
+      "guard_worker": [],
+      "guard_detect": [],
+      "intake_files": [
+        "T-20261215T173846-aa9b010f.json"
+      ],
+      "intake_hashes": {
+        "T-20261215T173846-aa9b010f.json": "098fe9eb4b7d24ae73038717d8f4b8814972d48173f326125b74ff0931033067"
+      },
+      "history_sha": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+      "ledger_exists": false,
+      "ledger_sha": "",
+      "stream_last": {
+        "type": "done",
+        "verdict": "PASS",
+        "seconds": 7.4,
+        "t_ms": 7400,
+        "first_feedback_ms": 73
+      },
+      "warm": {
+        "daemon_pid": 26260,
+        "qemu_pid": 9900,
+        "port": 8796,
+        "ready": true
+      }
+    },
+    "guard_after": [
+      [],
+      []
+    ],
+    "intake_history_unchanged": true,
+    "warm_unchanged": true,
+    "gui_alive": "\nherness-ui.exe               31092 Console                    1    140 748 K\n",
+    "hook_enabled_summary": true,
+    "result": "ACTIVE_RESTARTED"
+  },
+  "checks": {
+    "http_history": 200,
+    "http_root": 200,
+    "root_fast_rc_after_lead_deep": 0,
+    "lead_cycle_ok": true,
+    "lead_failures": [],
+    "active_guard_after": [
+      [],
+      []
+    ],
+    "hook_summary": "orphan recovery: recovered=0, skipped=1",
+    "intake_history_unchanged": true,
+    "warm_unchanged": true,
+    "gui_alive": true,
+    "no_new_llm_ask": true
+  },
+  "rollback": "Stop new PID 9624; restore pre-T-290 bin/room_ui.py, bin/user_message.py from 330d5ad0 and remove bin/answer_finalization.py; restart same room_ui command/env with --orphan-recovery and HERNESS_ORPHAN_RECOVERY=1; do not kill warm 26260/9900 or delete active intake. Full command block in REPORT.md. Not executed.",
+  "bug_close": "C:\\111\\herness-lab\\ISSUES.md BUG-024 updated to CLOSED (production host finalization active 17.12.2026) with residual sealed loopmod/accept note",
+  "residual": "sealed core-rs/src/loopmod.rs + bin/accept.py unchanged/pins intact; direct accept.check on legacy journals PASS in isolation; host finalization authoritative for active /ask; full core fix needs legitimate sealed successor prereg",
+  "no_new_ask": true,
+  "warm": {
+    "daemon_pid": 26260,
+    "qemu_pid": 9900,
+    "port": 8796,
+    "ready": true,
+    "untouched": true
+  },
+  "old_pid": 7124,
+  "new_pid": 9624,
+  "port": 8791,
+  "no_repo_code_change": true,
+  "evidence_only_commit": true,
+  "seal": "0 problems (after final check)",
+  "pointers": "0 problems (after final check)"
+}

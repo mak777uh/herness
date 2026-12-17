@@ -1,0 +1,5 @@
+root: C:\111\herness
+мост 8790: ok
+комната: ok
+readiness: fast 82 ms (cached, проверено 2026-12-17T18:35:25)
+timing: bridge_health 2 ms

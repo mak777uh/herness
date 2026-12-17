@@ -1,0 +1,19 @@
+{
+ "old_pid": 7124,
+ "new_pid": 9624,
+ "http_history_ok": true,
+ "http_root_ok": true,
+ "listeners_after": [
+  "9624"
+ ],
+ "intake_history_unchanged": true,
+ "warm_unchanged": true,
+ "hook_enabled_summary": true,
+ "log_out_tail": [
+  "тёплая комната: ready (boot 4288 мс, daemon 26260)",
+  "orphan recovery: recovered=0, skipped=1",
+  "окно: http://127.0.0.1:8791"
+ ],
+ "log_err_tail": [],
+ "result": "ACTIVE_RESTARTED"
+}
