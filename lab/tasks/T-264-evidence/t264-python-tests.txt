@@ -1,0 +1,7 @@
+[ok] main system prompt has explicit only-number exception
+[ok] loop compose_prompt has strict numeric format exception
+[ok] loop detects strict request phrase in task
+[ok] strict prompt says evidence stays metadata/log, not answer
+[ok] E-0197 prompt/check/instruction unchanged (no answer leak / no prompt gaming)
+[ok] plain-after-tools path and DONE parser remain (no extraction branch)
+T-264 strict-prompt: 6/6 ok

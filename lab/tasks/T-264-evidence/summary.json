@@ -1,0 +1,164 @@
+{
+  "task": "T-264 OPT-024 fix: strict-only-number prompt exception vs DONE citation conflict",
+  "verdict": "PASS",
+  "head": "0f9c19fcc9856ba2f740d7f172a46f2154f6f5f0",
+  "before": {
+    "head": "b114ed18d7c4f2b4536c5f26767c8fceea525747",
+    "loopmod_sha256": "f3ac7e72e82288f307472f44475274ebf9e47fb72a2c7b9c5bf727d3685e70c5",
+    "rows": {
+      "20261217-070815": {
+        "result_path": "lab\\tasks\\T-263-evidence\\fresh-e2e-result.json",
+        "answer": "44\n\nDONE 44 — /mnt/NOT-CLAIMED.md, в метаданных файла: «\"next_line\":36,\"total_lines\":44,\"complete\":true» — всего 44 строки.",
+        "runtime_verdict": "PASS",
+        "strict_numeric_only": false,
+        "calls": 1,
+        "seconds": 6.4,
+        "row_strict_fields": [
+          "strict_only_number",
+          "answer_ok",
+          "strict_evidence_ok",
+          "strict_evidence",
+          "strict_result",
+          "strict_verdict",
+          "answer_vs_evidence"
+        ],
+        "journal_has_meta": true,
+        "journal_meta_line": "meta:{\"shown_range\":[1,35],\"next_line\":36,\"total_lines\":44,\"digest_scope\":\"full_file\",\"complete\":true}",
+        "journal_has_full_digest": true
+      },
+      "20261217-071244": {
+        "result_path": "C:\\111\\herness-lab\\results\\E2E-PERIODIC\\20261217-071244\\result.json",
+        "answer": "44\n\nDONE 44 — в /mnt/NOT-CLAIMED.md всего 44 строки (метаданные чтения: «total_lines:44», последняя показанная строка — 35 из 44; файл дочитан не требовался для счёта).",
+        "runtime_verdict": "PASS",
+        "strict_numeric_only": false,
+        "calls": 1,
+        "seconds": 6.2,
+        "row_strict_fields": [
+          "strict_only_number",
+          "answer_ok",
+          "strict_evidence_ok",
+          "strict_evidence",
+          "strict_result",
+          "strict_verdict",
+          "answer_vs_evidence"
+        ],
+        "journal_has_meta": true,
+        "journal_meta_line": "meta:{\"shown_range\":[1,35],\"next_line\":36,\"total_lines\":44,\"digest_scope\":\"full_file\",\"complete\":true}",
+        "journal_has_full_digest": true
+      }
+    },
+    "conclusion": "current code rows 070815 and 071244 have T-262 meta active (journal meta full digest) but strict_numeric_only false for answer 44 + DONE explanation; runtime verdict PASS; calls 1"
+  },
+  "root_cause": "main.rs system_for and loopmod compose_prompt required DONE with path/line/quote; main /ask sets HS_DIRECT_PLAIN=1 and loopmod accepts plain reply after tool as final raw answer; model wrote 44 + DONE explanation, strict false. No post-hoc number extraction.",
+  "fix": "Explicit strict-only-number exception in main.rs system_for and loopmod compose_prompt: final answer exactly one integer, no DONE/path/quote/explanation; evidence stays tool/result meta (total_lines, sha256) and journal. E-0197 prompt/instruction/check unchanged; other tasks keep DONE; HS_DIRECT_PLAIN plain path untouched.",
+  "after": [
+    {
+      "tag": "T-264-a",
+      "stamp": "20261217-071944",
+      "result_source": "C:\\111\\herness-lab\\reports\\T-264-a\\20261217-071944\\result.json",
+      "runtime_verdict": "PASS",
+      "seconds": 7.0,
+      "calls": 1,
+      "answer": "44",
+      "strict_only_number": true,
+      "strict_result": "ok",
+      "strict_verdict": "PASS",
+      "strict_evidence": {
+        "file_id": "NOT-CLAIMED.md",
+        "operation": "line_count",
+        "count": 44,
+        "digest": "cfc9b03cbe0dc30fe9667a42b72c73725c197459dfabfce76b95f587d6d8e5b6",
+        "complete": true
+      },
+      "strict_summary": {
+        "rule": "lab/e2e_strict.strict_only_number",
+        "checked": 1,
+        "passed": 1,
+        "failed": 0,
+        "errors": 0,
+        "note": "separate strict numeric answer/evidence verdict; runtime verdict/kind/answer unchanged; answer field raw, evidence metadata separate"
+      },
+      "journal_meta": "meta:{\"shown_range\":[1,35],\"next_line\":36,\"total_lines\":44,\"digest_scope\":\"full_file\",\"complete\":true}",
+      "journal_has_full_digest": true
+    },
+    {
+      "tag": "T-264-b",
+      "stamp": "20261217-072139",
+      "result_source": "C:\\111\\herness-lab\\reports\\T-264-b\\20261217-072139\\result.json",
+      "runtime_verdict": "PASS",
+      "seconds": 8.3,
+      "calls": 1,
+      "answer": "44",
+      "strict_only_number": true,
+      "strict_result": "ok",
+      "strict_verdict": "PASS",
+      "strict_evidence": {
+        "file_id": "NOT-CLAIMED.md",
+        "operation": "line_count",
+        "count": 44,
+        "digest": "cfc9b03cbe0dc30fe9667a42b72c73725c197459dfabfce76b95f587d6d8e5b6",
+        "complete": true
+      },
+      "strict_summary": {
+        "rule": "lab/e2e_strict.strict_only_number",
+        "checked": 1,
+        "passed": 1,
+        "failed": 0,
+        "errors": 0,
+        "note": "separate strict numeric answer/evidence verdict; runtime verdict/kind/answer unchanged; answer field raw, evidence metadata separate"
+      },
+      "journal_meta": "meta:{\"shown_range\":[1,35],\"next_line\":36,\"total_lines\":44,\"digest_scope\":\"full_file\",\"complete\":true}",
+      "journal_has_full_digest": true
+    },
+    {
+      "tag": "T-264-c",
+      "stamp": "20261217-072338",
+      "result_source": "C:\\111\\herness-lab\\reports\\T-264-c\\20261217-072338\\result.json",
+      "runtime_verdict": "PASS",
+      "seconds": 5.0,
+      "calls": 1,
+      "answer": "44",
+      "strict_only_number": true,
+      "strict_result": "ok",
+      "strict_verdict": "PASS",
+      "strict_evidence": {
+        "file_id": "NOT-CLAIMED.md",
+        "operation": "line_count",
+        "count": 44,
+        "digest": "cfc9b03cbe0dc30fe9667a42b72c73725c197459dfabfce76b95f587d6d8e5b6",
+        "complete": true
+      },
+      "strict_summary": {
+        "rule": "lab/e2e_strict.strict_only_number",
+        "checked": 1,
+        "passed": 1,
+        "failed": 0,
+        "errors": 0,
+        "note": "separate strict numeric answer/evidence verdict; runtime verdict/kind/answer unchanged; answer field raw, evidence metadata separate"
+      },
+      "journal_meta": "meta:{\"shown_range\":[1,35],\"next_line\":36,\"total_lines\":44,\"digest_scope\":\"full_file\",\"complete\":true}",
+      "journal_has_full_digest": true
+    }
+  ],
+  "successor": "R19 E-0207 carrier E-0206 sealed OPT-024-STRICT-COUNT-R1-BASELINE; loopmod raw checkout 304894/5645 sha256 294763d5…; LF blob 299249 b3827331…; main prompt repo digest b27a10e9…; accept b5a7c2f0 unchanged; historical R1..R18 intact.",
+  "tests": {
+    "t264_python": "6/6",
+    "t264_rust": "1/1",
+    "claims_replay": "8/8",
+    "t262": "3/3",
+    "t257": "2/2",
+    "test_contracts": "81/81",
+    "W03_review3": "9/9 local+clone",
+    "W18": "14/14 clean-clone at 0f9c19fc",
+    "T157": "8/8 local+clone",
+    "callgraph": "0 problems",
+    "seal": "0 problems",
+    "pointers": "0 problems",
+    "prereg": "208 experiments; 197/197 sensitivity rc0; lab validate OK"
+  },
+  "coverage": {
+    "M2": "PARTIAL -> PASS after 3/3 strict count (runtime PASS + strict PASS exact 44); live coverage notes/evidence updated; backup copies in evidence",
+    "OPT-024": "fixed-verify T-264 in herness-lab ISSUES; M2 restored PASS"
+  },
+  "ci": "pending at finalize; previous T-263 b114ed18 CI 49973692264 success"
+}

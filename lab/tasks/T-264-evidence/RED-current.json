@@ -1,0 +1,47 @@
+{
+  "head": "b114ed18d7c4f2b4536c5f26767c8fceea525747",
+  "loopmod_sha256": "f3ac7e72e82288f307472f44475274ebf9e47fb72a2c7b9c5bf727d3685e70c5",
+  "rows": {
+    "20261217-070815": {
+      "result_path": "lab\\tasks\\T-263-evidence\\fresh-e2e-result.json",
+      "answer": "44\n\nDONE 44 — /mnt/NOT-CLAIMED.md, в метаданных файла: «\"next_line\":36,\"total_lines\":44,\"complete\":true» — всего 44 строки.",
+      "runtime_verdict": "PASS",
+      "strict_numeric_only": false,
+      "calls": 1,
+      "seconds": 6.4,
+      "row_strict_fields": [
+        "strict_only_number",
+        "answer_ok",
+        "strict_evidence_ok",
+        "strict_evidence",
+        "strict_result",
+        "strict_verdict",
+        "answer_vs_evidence"
+      ],
+      "journal_has_meta": true,
+      "journal_meta_line": "meta:{\"shown_range\":[1,35],\"next_line\":36,\"total_lines\":44,\"digest_scope\":\"full_file\",\"complete\":true}",
+      "journal_has_full_digest": true
+    },
+    "20261217-071244": {
+      "result_path": "C:\\111\\herness-lab\\results\\E2E-PERIODIC\\20261217-071244\\result.json",
+      "answer": "44\n\nDONE 44 — в /mnt/NOT-CLAIMED.md всего 44 строки (метаданные чтения: «total_lines:44», последняя показанная строка — 35 из 44; файл дочитан не требовался для счёта).",
+      "runtime_verdict": "PASS",
+      "strict_numeric_only": false,
+      "calls": 1,
+      "seconds": 6.2,
+      "row_strict_fields": [
+        "strict_only_number",
+        "answer_ok",
+        "strict_evidence_ok",
+        "strict_evidence",
+        "strict_result",
+        "strict_verdict",
+        "answer_vs_evidence"
+      ],
+      "journal_has_meta": true,
+      "journal_meta_line": "meta:{\"shown_range\":[1,35],\"next_line\":36,\"total_lines\":44,\"digest_scope\":\"full_file\",\"complete\":true}",
+      "journal_has_full_digest": true
+    }
+  },
+  "conclusion": "current code rows 070815 and 071244 have T-262 meta active (journal meta full digest) but strict_numeric_only false for answer 44 + DONE explanation; runtime verdict PASS; calls 1"
+}

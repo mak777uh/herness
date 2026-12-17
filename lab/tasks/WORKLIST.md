@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T04:11:17Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T04:29:25Z`.
 
 ## Сводка
-- всего задач: 158
-- open: 0; active: 0; blocked: 54; done: 104
+- всего задач: 159
+- open: 0; active: 0; blocked: 54; done: 105
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -133,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-264` — PASS · 2026-12-17T04:29:25Z — OPT-024 fix: make count answer strictly numeric while keeping evidence separate (prompt/format, sealed successor if needed)
 - `T-263` — PASS · 2026-12-17T04:11:17Z — OPT-024 P1: strict count regression after T-262 — answer has DONE explanation; enforce strict in headless E2E
 - `T-262` — PASS · 2026-12-17T03:57:34Z — T-261 successor E-0202: separate read window from full-file digest/total scan (sealed successor)
 - `T-261` — PASS · 2026-12-17T03:43:46Z — Audit 17.12-3 P1: truncated read digest covers non-shown lines — independent RED + prereg
@@ -152,7 +153,6 @@
 - `T-190` — PASS · 2026-12-16T23:34:41Z — T-189 follow-up: CI a3dfd57/c2e1f54 + rough-10 current for M1 overall
 - `T-189` — PASS · 2026-12-16T23:22:26Z — M1 host round 3 после T-185: остаточные enqueue/pre-ask/accept-run — безопасный кандидат
 - `T-188` — PASS · 2026-12-16T23:10:58Z — BUG-022 rubric: honest blocked/clarify for r-missing-file (prereg + negative controls)
-- `T-187` — PASS · 2026-12-16T23:04:07Z — BUG-022 triage: r-missing-file PASS→FAIL/blocked в rough-10 (T-186)
 
 ## Stuck-guard
 

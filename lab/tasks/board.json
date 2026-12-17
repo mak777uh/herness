@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T04:11:17Z",
+  "updated_at": "2026-12-17T04:29:25Z",
   "tasks": [
     {
       "id": "T-101",
@@ -10273,6 +10273,113 @@
       "trace_id": null,
       "blocked_by": [
         "T-262"
+      ]
+    },
+    {
+      "id": "T-264",
+      "title": "OPT-024 fix: make count answer strictly numeric while keeping evidence separate (prompt/format, sealed successor if needed)",
+      "kind": "fix",
+      "goal": "T-263 confirmed T-262 metadata active (total_lines44, c1, 6.4s) but count runtime PASS answer='44\\n\\nDONE 44 — ...' strict False; 06:32 exact44 vs later DONE inconsistent. Audit 17.12-3 says answer/evidence separate: answer='44', evidence metadata separate; no post-hoc first-number extraction. Fix root cause without gaming/weakening gates: inspect request/system/DONE prompt and response handling; make answer field strictly the requested numeric answer when user says only number, keep evidence in structured metadata/log, adapt format/prompt via legitimate process and sealed successor if loopmod changes. Reproduce at least 3 strict count cases (max 3 calls, temp lock, no retries), verify runtime+strict; preserve old tests; no prompt trick that ignores explicit format; no active/sealed/gates weakening; report honest before/after and whether reproducible. Evidence/CI.",
+      "acceptance": "Strict count PASS consistently (>=3 if feasible) and evidence metadata present; runtime PASS; no weakening; legit successor if needed; old tests; coverage M2 updated; evidence/CI.",
+      "status": "done",
+      "owner": "herness-dev",
+      "impact": 5,
+      "cost": "M",
+      "tie": 45,
+      "created_at": "2026-12-17T04:15:50Z",
+      "claimed_at": "2026-12-17T04:15:50Z",
+      "finished_at": "2026-12-17T04:29:25Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "T-264 RED current 070815/071244: T-262 meta active, runtime PASS calls1, answer 44 + DONE explanation strict false; root cause system_for/compose_prompt DONE citation + HS_DIRECT_PLAIN plain final; no extraction; RED-current.json",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "T-264 prompt exception after rebuild: 3 fresh temp E2E 071944/072139/072338 runtime PASS calls1 7.0/8.3/5.0s answer exact 44 strict PASS; strict_evidence complete; journal meta total_lines44 full digest; no retries",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "T-264 tests W18 14/14 clean-clone at 0f9c19fc; W03 9/9; T157 8/8; t264 Python 6/6 + Rust 1/1; claims 8/8; t262 3/3; t257 2/2; test_contracts 81/81; callgraph/seal/pointers 0; prereg 208/197",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "T-264 R19 E-0207 + carrier E-0206 sealed; loopmod 294763d5… (304894/5645) blob b3827331…/299249; main prompt b27a10e9…; accept b5a7c2f0 unchanged; historical R1..R18 intact; no gates/accept/READ_OUTPUT/active changes; M2 PARTIAL→PASS",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-264-evidence/summary.json",
+          "sha256": "b832c1dd997d81fc0e662506ff04d20cf82e8ac613ef690f083cdc9204c90e47"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-264-evidence/REPORT.md",
+          "sha256": "ff9190856f6a4824456d781fb720571182d8426c122b803adfccea89dd67a91f"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-264-evidence/RED-current.json",
+          "sha256": "d61cd0e33092e12ee491340a5cbe620245ee0e0fa6082657f5c8ee28758e3429"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-264-evidence/after-3-samples.json",
+          "sha256": "24e30034a80d6c7fd95c2f9fbc19764b1905aa94f8e46b02d33fad39cdcbdc85"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-264-evidence/test-contracts.txt",
+          "sha256": "ee0c6dc64bccc6f8a3d70c8a2fe4c8eeb13dbaa92874bf4e0ff6df9afa24f6dc"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-264-evidence/W18-clean-clone.txt",
+          "sha256": "b64ef6efef752c6b4d7e73cce724743f875bc474c3d5bd38dc5ff342912f3c12"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-264-evidence/code.diff",
+          "sha256": "cdb4d85b828c4b7973973fe07f17eaa39ea7b9019c9a94fed91d60a525d101f5"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-264-evidence/coverage-after.json",
+          "sha256": "877c63edf95bb1f088122110868cee43ade33cc092cd1ef49c37d482fabf1235"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/prereg/OPT-024-STRICT-COUNT-R1-BASELINE.json",
+          "sha256": "1e0a49a98f2aa80bb9d852ad59c35f91d166555fdbcc22d725ac901d2f244ec6"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R19.json",
+          "sha256": "f98f767ec166c973ef746651c7fe7279a58cf87f87f3913eba46449f7de4acfa"
+        },
+        {
+          "kind": "file",
+          "ref": "core-rs/src/loopmod.rs",
+          "sha256": "294763d5142946bfe5fbd8e0b903c5269a323eb07928274c731f22e599dd5f0e"
+        },
+        {
+          "kind": "file",
+          "ref": "core-rs/src/main.rs",
+          "sha256": "c8e1484fd2f8123e1fe36445f8a99ed81d215ffea3f53b2f3ff5b853634f7e6e"
+        }
+      ],
+      "limitations": "T-264 PASS (fix): root cause was prompt conflict — main system_for and loopmod compose_prompt required DONE citation, while /ask HS_DIRECT_PLAIN=1 accepts plain-after-tools reply as final raw answer; model had answer 44 + DONE explanation (strict false). Added explicit strict-only-number exception in system_for (main.rs) and compose_prompt (loopmod): final answer exactly one integer, no DONE/path/citation/explanation; evidence stays tool/result meta/journal; E-0197 prompt/check unchanged, other tasks keep DONE, plain path unchanged, no post-hoc extraction. After rebuilding musl, 3 fresh temp E2E (lock free, no retries): 071944 7.0s, 072139 8.3s, 072338 5.0s — all runtime PASS calls1, answer '44', strict PASS, strict_evidence complete; 3/3. Old tests/t264/W03 9/9/W18 14/14 clean-clone at 0f9c19fc/T157 8/8/test_contracts 81/81/callgraph/seal/pointers 0. R19 E-0207 + carrier E-0206 sealed; accept unchanged; historical R1..R18 intact. M2 PARTIAL→PASS updated; OPT-024 fixed-verify; 3 samples small; CI pending at finalize; no active/gates/accept/READ_OUTPUT changes.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-263"
       ]
     }
   ]
