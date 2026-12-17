@@ -1,0 +1,91 @@
+[ok] валидное наблюдение проходит
+[ok] «доказано» при observation отбивается (P3)
+[ok] утверждение без границы отбивается (P5)
+[ok] тип test без свидетельства отбивается (P2)
+[ok] origin=model не может быть proof (P16)
+[ok] плохой sha артефакта отбивается
+[ok] событие без домена в типе отбивается
+[ok] отчёт без границы не создаётся (P5)
+[ok] вердикт в закрытом словаре (P6)
+[ok] вердикт с покрытием вне диапазона отбивается
+[ok] валидная граница проходит
+[ok] разрешено и запрещено одновременно — отказ
+[ok] граница без not_claimed — отказ
+[ok] пустая граница — отказ
+[ok] версия меньше единицы — отказ
+[ok] плохой срок действия — отказ
+[ok] разбор запроса с закрытой неопределённостью проходит
+[ok] разбор без цели — отказ
+[ok] разбор без действий — отказ
+[ok] неопределённость без закрытия — отказ
+[ok] task: открытая задача с критерием проходит
+[ok] task: без acceptance — отказ
+[ok] task: done без вердикта — отказ
+[ok] task: PASS без limitations — отказ
+[ok] task: PASS с rc=0 и limitations — проходит
+[ok] task: PASS только с файлом без sha256 — отказ
+[ok] task: VOID без reason — отказ
+[ok] task: N-A без reason — отказ
+[ok] task: UNKNOWN не закрывает задачу
+[ok] task: experiment требует prereg до работы
+[ok] task: experiment done требует controls fires/silent/specific
+[ok] task: evidence command без rc — отказ
+[ok] board: дубль id — отказ
+[ok] board: next берёт impact/cost/tie и пропускает blocker
+[ok] board: claim/finish проходит и требует владельца
+[ok] board: finish чужим владельцем — отказ
+[ok] board: blocked без question — отказ
+[ok] T-102: активные legacy → blocked-триаж; legacy не переписан; completed не импортирован
+[ok] T-103: вопрос сохраняется, ответ не удаляет запись, unblock только после ответа
+[ok] T-103: 3 одинаковых FAIL/measure — stuck-guard, вопрос и разбор; 2 — нет
+[ok] T-103: worklist/AGENT_STATE генерируются детерминированно и показывают next/вопросы
+[ok] T-125: автодиспетчер — round-robin open→двум агентам, не более max/агента, blocked не назначается, dry-run
+[ok] T-104: раннер сам берёт next, finish, пишет видимость и соблюдает бюджет
+[ok] T-104: вопрос executor блокирует задачу и останавливает цикл, ответ не выдумывается
+[ok] T-104: три одинаковых attempt → stuck; цикл останавливается, вопрос/разбор записаны
+[ok] T-104: активные задачи и занятый lock — отказ, без дублирования
+[ok] T-105: rescue read-only — статус/логи без секретов, экспорт, destructive отказ
+[ok] T-117: safe-mode — флаг UI пишется/снимается rescue; root не меняется
+[ok] T-118: owner-auth primitive — PBKDF2 без plaintext; verify; status; короткий/повтор
+[ok] T-120: owner-auth-gated restore-ui-state — backup, аудит, без пароля/при неверном пароле state не меняется
+[ok] T-124: cell forge slice 1 — строгий read-only манифест, propose/owner-approve/revoke, аудит, без исполнения
+[ok] T-121: safe-mode --off owner-gated — без/неверный пароль флаг остаётся; верный снимает
+[ok] T-122: owner-auth restore-image — lkg→img, backup, снятие readiness-штампа, аудит; без пароля отказ
+[ok] T-123: disable-extension — owner-auth, удаление id из enabled, LKG, аудит; манифест не трогается
+[ok] T-108: rescue видит LKG-образ acc.img.lkg; статус не читает содержимое
+[ok] T-126: cell_forge run — read-only sandbox, запреты write/shell/network, timeout/max_calls, audit/очистка
+[ok] T-235: recovery core — break-glass/watchdog/rescue-agent R1–R10, LKG/restore, отказы auth/active-guard
+[ok] T-130: self-spawn сабагента — owner-gated заявка/owner-auth/лимиты/аудит/state-брокер
+[ok] T-133: self-spawn runtime/host hook — маркер главного → pending-заявка, state не меняется
+[ok] T-141: herness.provider.v1 v0 — read-only law-aware API provider, capability, fail-closed
+[ok] T-142: citizen-cell law→bridge pilot — lexspec/nomos/norms/bridge_contract/provider/deed
+[ok] T-143: GAS/GOS compatibility kit — black-box fixtures, our verifier ↔ gnu.*, drafts
+[ok] T-140: herness-gas-bridge P1 — owner-signed capability, read-only cell forge, artifact/deed verify, negatives
+[ok] T-152: plan/todo checklist — DSH whole-list contract, todo/write, history/stream, no Plan mode
+[ok] T-138: crypto/key hierarchy — AEAD/HKDF/Argon2id/PQ hybrid/key broker/negative tests
+[ok] T-157: big read-only tasks — R16 content-новизна/честная причина, W03/W18 пины, 24-шаговый default
+[ok] T-160: ask_user — async карточки/ответы с callId, recommended не согласие, owner-only, prompt/tool
+[ok] T-161: UI ask-user owner answers readable by Python backend/CLI (history-only, custom/skip)
+[ok] T-172: OPT-021 path B host-side task decomposition/scope guard — opt-in, provenance, synthesis, negatives
+[ok] T-175: prestart preflight moves existing room stamp check out of first ask; freshness negative controls
+[ok] T-182: fast host-only room-check stamp freshness — Python helper same inputs, negative controls
+[ok] T-183: merged accept-run postprocess — same stream/user_message/telemetry order and argv
+[ok] T-185: room_ui warm preflight token only on fresh stamp/warm enabled; fail-safe negative controls
+[ok] T-188: r-missing-file-only rubric — honest blocked accepted; empty/stall/UNKNOWN/false content rejected
+[ok] T-189: in-process stream start (no Python subprocess); run_start/phase JSONL contract
+[ok] T-196: canonical count-question instruction E-0197 (only h-count-not-claimed; criteria unchanged)
+[ok] T-254: warm send outcomes not_sent/possibly_sent/completed; no cold retry after possibly-sent; PS code 10 allowlist
+[ok] T-259: strict numeric-only answer + separate evidence metadata; saved rows honest
+[ok] T-263: e2e-headless strict count projection — raw answer/evidence separate, runtime verdict preserved
+[ok] T-264: strict-only-number prompt exception vs DONE citation conflict; no answer extraction
+[ok] T-265: task_scope opaque null/non-string answer and duplicate subtask_id cannot PASS
+[ok] T-266: opt-in B1 5+5 source slots — host validator E1..E10, legacy string path preserved
+[ok] T-272: update_status explicit release families and CI gates head_sha match (offline)
+[ok] T-273: read-only rescue check — recovery verdict/read-only fixtures (offline)
+[ok] T-276/T-277: build_room check mounts ro,noload (dirty warm journal), leaves strictly newer stamp on repeated checks
+[ok] T-279: opt-in B1 slot prompt contract + host raw-answer adapter (default unchanged)
+[ok] T-280: BUG-014 orphan recovery backend (complete/incomplete/active guard/once-only, no LLM)
+[ok] T-281: opt-in room_ui orphan-recovery startup hook (default off, env/flag, active guard, ordering)
+[ok] T-131: lead_cycle — fail делает цикл красным, warn не валит, отчёт содержит итог
+
+контракты: 89/89 ok

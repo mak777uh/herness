@@ -1,0 +1,4 @@
+T-281 baseline (3f0ca1d8, before T-281): no opt-in orphan hook in room_ui startup.
+baseline room_ui occurrences of orphan_recovery (expected none):
+baseline main order: warm prestart -> recover_pending_intake -> ThreadingHTTPServer -> serve_forever; no recovery call after upsert/before serving.
+T-280 recovery backend existed, but no startup/restart caller was wired; default path therefore left orphan untouched.

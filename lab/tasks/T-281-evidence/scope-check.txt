@@ -1,0 +1,3 @@
+T-281 staged prohibited active/warm/accept/gates/sealed/prereg files (must be empty):
+
+Only bin/room_ui.py hook, tests/t281 + tests/test_contracts.py, T-281 evidence/result and board/worklist/agent-state staged; intake/history.jsonl and untracked intake files (pre-existing unrelated dirty) NOT staged.

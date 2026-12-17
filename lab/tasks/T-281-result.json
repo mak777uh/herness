@@ -1,0 +1,81 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-281 hook tests 10/10: default off no recovery; env=1 and --orphan-recovery recover complete orphan PASS; missing history upserted by recover_pending_intake then recovered before fake server construction; live worker active guard skips/no mutation; incomplete UNKNOWN/moved; hook failure swallowed; no duplicate history/one ledger; no model calls",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "T-281 regressions: T-280 12/12, T-267 20/20, T-274 15/15, test_contracts 89/89, py_compile rc0",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-281-evidence/REPORT.md",
+      "sha256": "a3a60f5e871f468644b6a432abd6a26dbd7cb2d35fd9fbf812674dc1a96f011d"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-281-evidence/HOOK-INTEGRATION.md",
+      "sha256": "41f5401c917d8190f0e00a2f0557305ce54a761e8254a713cf07463f9004c512"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-281-evidence/red-before-fix.txt",
+      "sha256": "8637c7074c2ea2c479f1863fc535b2c167a128a910fa71e16a121949dd74aded"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-281-evidence/summary.json",
+      "sha256": "04d7f9955c0fb7383ccd9ca533d91b6cf4a8db130c130debcffd266015998646"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-281-evidence/t281-tests.txt",
+      "sha256": "b254e9c7b60bf1ec78d4208be5f3495377def476d18927ae4d11dc0bd93ff294"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-281-evidence/t280-regression.txt",
+      "sha256": "14681e1f94ff074bbd2182ab0e365558060ae7141dc8a74d233973188506f459"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-281-evidence/t267-regression.txt",
+      "sha256": "590552539ed98c2a16200c64f62eca257aadb51e2171ce2a5abc1e61a1cf2e35"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-281-evidence/t274-regression.txt",
+      "sha256": "0ac5fa5a1fea456b77ccf954b679e5e3ecc9848abd72c4a73e19b3080cc17a0d"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-281-evidence/test-contracts.txt",
+      "sha256": "9d6468a6e06aea3c802249bcf807f4a931e706df301f4f94114394290bcb1e5d"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-281-evidence/code.diff",
+      "sha256": "2647a09f80721b56eb5dfd99ff56b684b5de287567e6b19a93e5611dd6ed86e0"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/room_ui.py",
+      "sha256": "9f8ec0a131497cb09a174df74f9283c84a286b70851dc80c53283e2b2db43843"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/t281_orphan_recovery_hook_cases.py",
+      "sha256": "90d32bc0d2fd97489c11e53c0a0db62a9243da0888b5a6f086802d22139f2cdb"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_contracts.py",
+      "sha256": "b712beb6b99d16487e4a5c6b01e7e6b4bde9926d120fd42965a3ec4016445eb4"
+    }
+  ],
+  "limitations": "T-281 PASS (opt-in startup hook + temp tests), zero live model/network/QEMU/E2E/deploy calls. bin/room_ui.py adds HERNESS_ORPHAN_RECOVERY env exact '1' and --orphan-recovery flag (both default OFF); run_orphan_recovery_hook calls T-280 recover_orphans(root or ROOT, apply=True) only when enabled, after existing recover_pending_intake() history upsert and before ThreadingHTTPServer creation/serve (warm prestart unchanged before both). Hook exceptions printed/swallowed; default path unchanged. T-280 active guard protects live worker/young intake/fresh unfinished stream; complete journal preserves PASS/answer, incomplete UNKNOWN; intake moved to intake/done not deleted; history/ledger once; no duplicate. Tests t281 10/10, t280 12/12, t267 20/20, t274 15/15, test_contracts 89/89, py_compile rc0. No active root/GUI/intake/deploy changes; no accept/loopmod/gates/sealed/owner-gated/registry/prereg changes. BUG-014 production remains OPEN pending owner-approved activation on active root and verification; activation notes in HOOK-INTEGRATION.md. CI pending at finalize; prior T-280 3f0ca1d8 gates success."
+}

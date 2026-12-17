@@ -258,6 +258,30 @@ def recover_pending_intake() -> list[str]:
 
 
 STALE_PENDING_SEC = 300  # D-96/task-82: pending старше 5 мин без активного воркера — stale
+ORPHAN_RECOVERY_ENV = "HERNESS_ORPHAN_RECOVERY"
+
+
+def _orphan_recovery_enabled(cli_flag: bool = False) -> bool:
+    """T-281: opt-in only; default OFF unless CLI flag or env == '1'."""
+    return bool(cli_flag) or os.environ.get(ORPHAN_RECOVERY_ENV) == "1"
+
+
+def run_orphan_recovery_hook(*, cli_flag: bool = False, root: Path | None = None) -> dict:
+    """Opt-in startup hook: recover orphan pending intake after history upsert.
+
+    Calls T-280 recover_orphans(apply=True), which applies its own active guard
+    (live worker / young intake / fresh stream) and never calls a model.  Any
+    failure is reported and swallowed so startup is not broken; default OFF.
+    """
+    if not _orphan_recovery_enabled(cli_flag):
+        return {"enabled": False, "applied": False, "recovered": 0, "skipped": 0}
+    try:
+        from core.orphan_recovery import recover_orphans
+        return recover_orphans(root or ROOT, apply=True)
+    except Exception as exc:  # noqa: BLE001 — hook must not block the window
+        print(f"orphan recovery hook failed: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return {"enabled": True, "applied": True, "recovered": 0,
+                "error": f"{type(exc).__name__}: {exc}"}
 
 
 def _pending_is_active() -> bool:
@@ -916,6 +940,8 @@ class Handler(BaseHTTPRequestHandler):
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="окно с чатом для реальных задач")
     parser.add_argument("--port", type=int, default=8791)
+    parser.add_argument("--orphan-recovery", action="store_true",
+                        help="T-281 opt-in: recover dead-worker orphan at startup (also HERNESS_ORPHAN_RECOVERY=1); default OFF")
     args = parser.parse_args(argv if argv is not None else sys.argv[1:])
     # D-67: тёплый QEMU+hs-core поднимается ДО первого запроса (prestart), не лениво.
     if os.environ.get("HERNESS_WARM_PRESTART", "1") != "0" and os.environ.get("HS_COLD") != "1":
@@ -941,6 +967,12 @@ def main(argv: list[str] | None = None) -> int:
             print(f"pending intake восстановлены в истории: {', '.join(recovered)}")
     except OSError as exc:
         print(f"pending intake recovery failed: {exc}", file=sys.stderr)
+    # T-281: opt-in orphan recovery only AFTER pending history upsert and BEFORE
+    # creating/serving the HTTP server. Default off; failures never block startup.
+    recovery = run_orphan_recovery_hook(cli_flag=args.orphan_recovery)
+    if recovery.get("enabled"):
+        print(f"orphan recovery: recovered={len(recovery.get('recovered') or [])}, "
+              f"skipped={len(recovery.get('skipped') or [])}")
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     print(f"окно: http://127.0.0.1:{args.port}")
     try:

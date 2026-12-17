@@ -1,0 +1,30 @@
+{
+  "task": "T-281 BUG-014 follow-up: opt-in orphan-recovery hook at room_ui startup/restart (default off; temp tests only)",
+  "verdict": "PASS (opt-in startup hook + temp tests; no active/deploy change)",
+  "start_head": "3f0ca1d8",
+  "head": "3f0ca1d8c6d2eb6dbf79058e0ca6648509a1d722",
+  "calls_in_t281": 0,
+  "live_execution": false,
+  "deployed": false,
+  "bug_014_production": "OPEN for active-root activation/verification (owner-approved separate task); T-281 wires opt-in hook in code only",
+  "hook": {
+    "env": "HERNESS_ORPHAN_RECOVERY=1 (exact; default OFF otherwise)",
+    "cli": "python bin/room_ui.py --orphan-recovery (default OFF)",
+    "function": "bin/room_ui.py: _orphan_recovery_enabled + run_orphan_recovery_hook(cli_flag=False, root=None) -> recover_orphans(root or ROOT, apply=True); disabled path returns without calling recovery",
+    "order": "after recover_pending_intake() pending-history upsert, before ThreadingHTTPServer creation/serve; warm prestart unchanged before both",
+    "safety": "T-280 recover_orphans active guard (live worker active_guard._active_worker, young intake <300s, fresh unfinished stream <120s); no model/LLM call; intake moved to intake/done not deleted; history once; ledger once; hook exception printed/swallowed so startup continues"
+  },
+  "unchanged": "T-280 backend semantics; warm launcher; accept/loopmod/gates/sealed/owner-gated paths; registry/prereg; no active root/GUI/intake/deploy changes",
+  "tests": {
+    "t281_hook": "10/10",
+    "t280_orphan_recovery": "12/12",
+    "t267_finalization": "20/20",
+    "t274_ui_finalization": "15/15",
+    "test_contracts": "89/89",
+    "py_compile": "rc0"
+  },
+  "scope": "offline code + temp tests/evidence only; zero live model/network/QEMU/E2E/deploy calls; activation requires owner approval/env or flag on deploy",
+  "seal": "0 problems (after final check)",
+  "pointers": "0 problems (after final check)",
+  "ci": "pending at finalize; prior T-280 3f0ca1d8 gates success"
+}

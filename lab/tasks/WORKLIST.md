@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T08:26:10Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T08:40:01Z`.
 
 ## Сводка
-- всего задач: 175
-- open: 0; active: 0; blocked: 54; done: 121
+- всего задач: 176
+- open: 0; active: 0; blocked: 54; done: 122
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -133,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-281` — PASS · 2026-12-17T08:40:01Z — BUG-014 hook integration: opt-in orphan recovery on host startup/restart before serving (temp only)
 - `T-280` — PASS · 2026-12-17T08:26:10Z — BUG-014 P0 orphan-recovery backend after GUI deploy/restart: recover without new model call
 - `T-279` — PASS · 2026-12-17T08:08:12Z — E-0208 follow-up: opt-in B1 slot contract prompt + host adapter (default unchanged, no live calls)
 - `T-278` — PASS · 2026-12-17T07:56:50Z — B1 E-0208 held-out validation: offline audit on saved T-172 answers + bounded real-run plan (no rollout)
@@ -152,7 +153,6 @@
 - `T-264` — PASS · 2026-12-17T04:29:25Z — OPT-024 fix: make count answer strictly numeric while keeping evidence separate (prompt/format, sealed successor if needed)
 - `T-263` — PASS · 2026-12-17T04:11:17Z — OPT-024 P1: strict count regression after T-262 — answer has DONE explanation; enforce strict in headless E2E
 - `T-262` — PASS · 2026-12-17T03:57:34Z — T-261 successor E-0202: separate read window from full-file digest/total scan (sealed successor)
-- `T-261` — PASS · 2026-12-17T03:43:46Z — Audit 17.12-3 P1: truncated read digest covers non-shown lines — independent RED + prereg
 
 ## Stuck-guard
 

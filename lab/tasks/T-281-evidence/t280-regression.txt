@@ -1,0 +1,14 @@
+[ok] complete journal: orphan detected/recovered once with PASS verdict
+[ok] complete journal: original answer preserved and delivery/message rebuilt
+[ok] complete journal: intake moved (not deleted) to intake/done with original bytes
+[ok] complete journal: one offline ledger line; no LLM/network/subprocess call
+[ok] once-only consume/report: second run recovers nothing and does not append ledger
+[ok] incomplete journal: honest UNKNOWN, no PASS/answer fabrication
+[ok] incomplete journal: original partial journal preserved, intake moved, consumed once
+[ok] active guard protects live worker: skipped, no mutation/ledger
+[ok] active guard protects fresh stream: skipped, no mutation/ledger
+[ok] active guard protects young intake: skipped, no mutation/ledger
+[ok] dry-run: detects complete candidate but leaves intake/history/stream/ledger untouched
+[ok] CLI --root --apply works on temp root and returns recovered PASS summary
+
+T-280 orphan recovery: 12/12 ok; провалов: 0
