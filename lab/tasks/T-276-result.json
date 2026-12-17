@@ -1,0 +1,76 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-276 deterministic temp RED/GREEN: before rw check changed acc.img mtime + CLI --fast rc1 3/3 despite stamp_fresh rc0; after ro check image mtime unchanged + CLI --fast rc0 3/3 without manual touch",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "T-276 offline t276_stamp_ro_cases 18/18: repeated checks, image mtime unchanged, stamp strictly newer, freshness invalidation/recheck, strict acc.img rejection; t182 8/8; t175 8/8; test_contracts 86/86; py_compile rc0",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-276-evidence/REPORT.md",
+      "sha256": "564b77b8f4ab391f8a8ba8aef5f8851f1c79da2df097c02832c4dec770b49096"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-276-evidence/summary.json",
+      "sha256": "acfe63345f6f67c90db62b5a42a0cff0bfe3481d9456ff713ad5530e239eb27c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-276-evidence/repro.json",
+      "sha256": "03545526e178c1f6e6c791fff342ee8b834d0507f274b4a9fe9b89dc5230a16b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-276-evidence/repro.log.txt",
+      "sha256": "1ef4c87337d873cc4b00dbfe37083c7f21cfc9d25f935e135a0121d01ab96be3"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-276-evidence/repro_t276.py",
+      "sha256": "9cb7d208809e261b17a8bc845a692242b6ff018d28684962eb1e1616a150f146"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-276-evidence/build_room.before.py",
+      "sha256": "0c30d49530f51b8f7e865e56423c5e92ed85ca4db05fb74313c7a7b39dc7ed8b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-276-evidence/t276-tests.txt",
+      "sha256": "edae480a100972c741abaa3eeaf3d1889e04b186d4bb5f8a49e65d74f7705ed7"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-276-evidence/test-contracts.txt",
+      "sha256": "da1a17d7ffc3bb8b9a9f4434ff83e0625f76cb350d54d1fb9d5f1f13dc4aa3fc"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-276-evidence/code.diff",
+      "sha256": "85277786ce2115386a3e5e43df6258be933cd6d8552c366f548963b491545690"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/build_room.py",
+      "sha256": "499762f471121bb6b9c49b9d7c8157a34a67ddb022be4b378d8f40a00df9ee5b"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/t276_stamp_ro_cases.py",
+      "sha256": "5e0e40355ba4a2ffee0d1d76c2a3ed3325d140241cb2f96a7dd2e49b7c2826e2"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_contracts.py",
+      "sha256": "7ceadad59fbabf678c4a4d3a834b84f38cbf2c27ad585382709e87ca05151848"
+    }
+  ],
+  "limitations": "T-276 PASS. Deterministic temp RED/GREEN: bin/build_room.py check() mounted acc.img read-write (`mount -o loop`), so ext4 mount/unmount changed acc.img mtime on every check. Stamp was still ~24–32ms newer (stamp_fresh rc0; same displayed second), but herness-cli --check --fast uses Rust UI readiness cache room-check.json whose fingerprint includes acc.img size+mtime; rw check invalidated it -> fast rc1 'валидного штампа нет' / status_snapshot Root fast FAIL; deep fallback re-seeded cache. Fix: mount -o loop,ro in check only (build stays rw); strict `stamp_fresh` > unchanged; tests offline 18/18 repeated checks + newer inputs invalidate + recheck heals; t182 8/8, t175 8/8, contracts 86/86, py_compile rc0. Temp host repro before/after with installed CLI + temp HERNESS_UI_HOME in repro.json (before 3/3 image changed/fast rc1; after 3/3 image unchanged/stamp fresh/fast rc0 no manual touch). No active root/GUI/intake/root keys/sealed/gates/owner-gated changes; no active build/check run by T-276; no new agents. After a real rebuild (`--build` changes acc.img) one deep check still legitimately refreshes UI cache — freshness not weakened. CI pending at finalize; prior T-274 38ebe3f4 gates success."
+}

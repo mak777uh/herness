@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T06:54:22Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T07:10:53Z`.
 
 ## Сводка
-- всего задач: 170
-- open: 0; active: 0; blocked: 54; done: 116
+- всего задач: 171
+- open: 0; active: 0; blocked: 54; done: 117
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -133,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-276` — PASS · 2026-12-17T07:10:53Z — Ops bug: build_room --check leaves room-check.ok not strictly newer than acc.img → fast root readiness fails
 - `T-274` — PASS · 2026-12-17T06:54:22Z — T-267 follow-up: UI finalization failure visibility — exit7 / finalization.json, no fake UNKNOWN
 - `T-275` — PASS · 2026-12-17T06:49:04Z — M1 host-worker/Python launcher separate feasibility + sealed prereg (no active change)
 - `T-273` — PASS · 2026-12-17T06:32:55Z — D-83 task-59 recovery: gap assessment vs RECOVERY.md; first bounded slice/evidence (P1)
@@ -152,7 +153,6 @@
 - `T-259` — PASS · 2026-12-17T03:09:30Z — Audit 17.12-3 P1: strict numeric count + answer vs evidence — test must enforce its own requirement
 - `T-258` — PASS · 2026-12-17T02:57:23Z — T-257 CI integration: authorize new loopmod pin via proper W03/W18 successor, no gate weakening
 - `T-257` — PASS · 2026-12-17T02:40:41Z — T-256 successor: cited source canonical path + per-citation outcomes (E-0198 sealed)
-- `T-256` — PASS · 2026-12-17T02:28:33Z — Audit 17.12-3 P0: citation path ambiguity — independent RED + successor prereg (no loopmod edit)
 
 ## Stuck-guard
 

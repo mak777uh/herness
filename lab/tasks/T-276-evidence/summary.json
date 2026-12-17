@@ -1,0 +1,26 @@
+{
+  "task": "T-276 ops bug: build_room --check mutates acc.img mtime, invalidating fast readiness cache/stamp margin",
+  "verdict": "PASS",
+  "start_head": "38ebe3f4",
+  "head": "38ebe3f424b8ab822082c55081a7a9afb0f722fd",
+  "root_cause": "bin/build_room.py check() used read-write loop mount (`mount -o loop`); ext4 mount/unmount updated core-rs/acc.img mtime. The stamp was written after (~24–32ms newer; same displayed second) and stamp_fresh passed, but herness-cli --check --fast uses Rust UI readiness cache room-check.json whose fingerprint includes acc.img size+mtime; rw check invalidated that fingerprint -> \"валидного штампа нет\" / Root fast FAIL. Running --build changes image too, so one deep check remains legitimately needed after rebuild; repeated --check must not invalidate cache.",
+  "fix": "bin/build_room.py check(): mount -o loop {image} -> mount -o loop,ro {image} (+comment); build remains rw staging. Strict stamp_fresh (`>`) unchanged; freshness not weakened.",
+  "repro": {
+    "script": "lab/tasks/T-276-evidence/repro_t276.py",
+    "result": "lab/tasks/T-276-evidence/repro.json",
+    "before": "build_room 38ebe3f4: 3/3 check rc0, image mtime changed 3/3, stamp_fresh rc0 3/3, CLI --fast rc1 3/3 (валидного штампа нет)",
+    "after": "fixed: 3/3 check rc0, image mtime unchanged 3/3, stamp strictly newer, stamp_fresh rc0 3/3, CLI --fast rc0 3/3 with no manual touch"
+  },
+  "tests": {
+    "t276_stamp_ro_cases": "18/18",
+    "t182_stamp_cases": "8/8",
+    "t175_speed_cases": "8/8",
+    "test_contracts": "86/86",
+    "py_compile": "rc0"
+  },
+  "scope": "changed bin/build_room.py, tests/t276_stamp_ro_cases.py, tests/test_contracts.py, evidence only; no active/GUI/intake/root/keys/sealed/gates/owner-gated changes; no active build/check run by T-276; no new agents",
+  "seal": "0 problems (after final check)",
+  "pointers": "0 problems (after final check)",
+  "ci": "pending at finalize; prior T-274 38ebe3f4 gates success",
+  "report_sha256": "564b77b8f4ab391f8a8ba8aef5f8851f1c79da2df097c02832c4dec770b49096"
+}

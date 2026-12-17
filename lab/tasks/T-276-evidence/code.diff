@@ -1,0 +1,40 @@
+diff --git a/bin/build_room.py b/bin/build_room.py
+index 95739a46..bc260f11 100644
+--- a/bin/build_room.py
++++ b/bin/build_room.py
+@@ -105,8 +105,13 @@ def check(manifest: dict) -> int:
+     давал ложное «в образе меньше файлов».
+     """
+     image = manifest["image"]
++    # T-276: verification must be strictly read-only. A read-write loop mount
++    # lets ext4 update the image/superblock mtime during check; that invalidates
++    # the host readiness fingerprint (and can make the freshly written stamp
++    # tie/older than acc.img on coarse timestamps). Mount readonly so check
++    # never touches the image it is only supposed to verify.
+     script = (
+-        f"cd {WSL_ROOT} && mkdir -p /tmp/room && mount -o loop {image} /tmp/room && "
++        f"cd {WSL_ROOT} && mkdir -p /tmp/room && mount -o loop,ro {image} /tmp/room && "
+         "cd /tmp/room && find . -type f | sed 's|^\\./||' | sort && "
+         "echo '---файлы-конец---' && "
+         "find . -type f -print0 | sort -z | xargs -0 -r sha256sum && "
+diff --git a/tests/test_contracts.py b/tests/test_contracts.py
+index 32cebf3a..2d337db8 100644
+--- a/tests/test_contracts.py
++++ b/tests/test_contracts.py
+@@ -1239,6 +1239,16 @@ def _():
+     assert proc.returncode == 0, (proc.stdout or "") + (proc.stderr or "")
+ 
+ 
++@case("T-276: build_room check mounts readonly, leaves strictly newer stamp on repeated checks", False)
++def _():
++    import subprocess
++
++    proc = subprocess.run(
++        [sys.executable, str(Path(__file__).with_name("t276_stamp_ro_cases.py"))],
++        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
++    assert proc.returncode == 0, (proc.stdout or "") + (proc.stderr or "")
++
++
+ @case("T-131: lead_cycle — fail делает цикл красным, warn не валит, отчёт содержит итог", False)
+ def _():
+     red = summarize([

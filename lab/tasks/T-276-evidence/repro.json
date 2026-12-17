@@ -1,0 +1,152 @@
+{
+  "schema": "t276-repro-v1",
+  "calls": 0,
+  "old_commit": "38ebe3f4",
+  "before": {
+    "label": "before",
+    "base": "38ebe3f4",
+    "build_rc": 0,
+    "build_tail": [
+      "образ совпадает с манифестом по составу и содержимому"
+    ],
+    "deep1": {
+      "rc": 0,
+      "lines": [
+        "root: C:\\111\\herness-lab\\t276-repro-4j2du52j\\before\\root",
+        "мост 8790: ok",
+        "комната: ok",
+        "readiness: deep 581 ms (сохранён штамп)"
+      ]
+    },
+    "fast_before_check": {
+      "rc": 0,
+      "lines": [
+        "root: C:\\111\\herness-lab\\t276-repro-4j2du52j\\before\\root",
+        "мост 8790: ok"
+      ]
+    },
+    "baseline": {
+      "img_mtime_ns": 1797491307579444300,
+      "stamp_mtime_ns": 1797491307606913200
+    },
+    "checks": [
+      {
+        "iteration": 1,
+        "check_rc": 0,
+        "image_mtime_ns": 1797491308354763100,
+        "stamp_mtime_ns": 1797491308383772500,
+        "image_changed_from_baseline": true,
+        "stamp_strictly_newer_than_image": true,
+        "delta_ns": 29009400,
+        "stamp_fresh_rc": 0,
+        "fast_rc": 1,
+        "fast_lines": [
+          "readiness: fast 3 ms — валидного штампа нет (нужен --deep)"
+        ]
+      },
+      {
+        "iteration": 2,
+        "check_rc": 0,
+        "image_mtime_ns": 1797491309214405100,
+        "stamp_mtime_ns": 1797491309238747800,
+        "image_changed_from_baseline": true,
+        "stamp_strictly_newer_than_image": true,
+        "delta_ns": 24342700,
+        "stamp_fresh_rc": 0,
+        "fast_rc": 1,
+        "fast_lines": [
+          "readiness: fast 4 ms — валидного штампа нет (нужен --deep)"
+        ]
+      },
+      {
+        "iteration": 3,
+        "check_rc": 0,
+        "image_mtime_ns": 1797491310061460100,
+        "stamp_mtime_ns": 1797491310093255100,
+        "image_changed_from_baseline": true,
+        "stamp_strictly_newer_than_image": true,
+        "delta_ns": 31795000,
+        "stamp_fresh_rc": 0,
+        "fast_rc": 1,
+        "fast_lines": [
+          "readiness: fast 3 ms — валидного штампа нет (нужен --deep)"
+        ]
+      }
+    ]
+  },
+  "after": {
+    "label": "after",
+    "base": "38ebe3f4",
+    "build_rc": 0,
+    "build_tail": [
+      "образ совпадает с манифестом по составу и содержимому"
+    ],
+    "deep1": {
+      "rc": 0,
+      "lines": [
+        "root: C:\\111\\herness-lab\\t276-repro-4j2du52j\\after\\root",
+        "мост 8790: ok",
+        "комната: ok",
+        "readiness: deep 593 ms (сохранён штамп)"
+      ]
+    },
+    "fast_before_check": {
+      "rc": 0,
+      "lines": [
+        "root: C:\\111\\herness-lab\\t276-repro-4j2du52j\\after\\root",
+        "мост 8790: ok"
+      ]
+    },
+    "baseline": {
+      "img_mtime_ns": 1797491311302551800,
+      "stamp_mtime_ns": 1797491312301659200
+    },
+    "checks": [
+      {
+        "iteration": 1,
+        "check_rc": 0,
+        "image_mtime_ns": 1797491311302551800,
+        "stamp_mtime_ns": 1797491313029593100,
+        "image_changed_from_baseline": false,
+        "stamp_strictly_newer_than_image": true,
+        "delta_ns": 1727041300,
+        "stamp_fresh_rc": 0,
+        "fast_rc": 0,
+        "fast_lines": [
+          "root: C:\\111\\herness-lab\\t276-repro-4j2du52j\\after\\root",
+          "мост 8790: ok"
+        ]
+      },
+      {
+        "iteration": 2,
+        "check_rc": 0,
+        "image_mtime_ns": 1797491311302551800,
+        "stamp_mtime_ns": 1797491313899011600,
+        "image_changed_from_baseline": false,
+        "stamp_strictly_newer_than_image": true,
+        "delta_ns": 2596459800,
+        "stamp_fresh_rc": 0,
+        "fast_rc": 0,
+        "fast_lines": [
+          "root: C:\\111\\herness-lab\\t276-repro-4j2du52j\\after\\root",
+          "мост 8790: ok"
+        ]
+      },
+      {
+        "iteration": 3,
+        "check_rc": 0,
+        "image_mtime_ns": 1797491311302551800,
+        "stamp_mtime_ns": 1797491314708155000,
+        "image_changed_from_baseline": false,
+        "stamp_strictly_newer_than_image": true,
+        "delta_ns": 3405603200,
+        "stamp_fresh_rc": 0,
+        "fast_rc": 0,
+        "fast_lines": [
+          "root: C:\\111\\herness-lab\\t276-repro-4j2du52j\\after\\root",
+          "мост 8790: ok"
+        ]
+      }
+    ]
+  }
+}
