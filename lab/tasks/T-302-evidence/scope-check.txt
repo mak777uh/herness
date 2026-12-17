@@ -1,0 +1,5 @@
+T-302 staged prohibited code/frozen files (must be empty):
+
+T-302 staged intake/runs files (must be empty):
+
+Only Audit 2 report/JSON + T-302 evidence/result + board/worklist/agentstate staged; T-303 untracked files not touched/staged; no implementation/runtime/active/network/LLM changes.

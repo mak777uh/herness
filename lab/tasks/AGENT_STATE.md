@@ -1,11 +1,10 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-17T18:56:02Z`; задач: 199; open: 2; active: 1; blocked: 54; done: 142; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-17T19:12:04Z`; задач: 199; open: 1; active: 1; blocked: 54; done: 143; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-302` — AUDIT 2 — code/security factual audit of CELL-TOOLS-R1 claims (read-only)
-- acceptance: Every proposal claim relevant to code/security adjudicated with evidence; no discard without rationale; actionable items listed; no runtime changes; report/JSON committed.
+- готовых open-задач нет; см. вопросы и blocked.
 
 ## Активные
 

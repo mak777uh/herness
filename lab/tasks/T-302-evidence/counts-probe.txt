@@ -1,0 +1,32 @@
+sha256 sidecars repo 355
+sha256 prereg 202
+claims 469
+experiments 213
+prereg json 202
+lean 22
+tests py 192
+FILE docs/STATUS.md exists True size 4154
+FILE docs/WHERE-I-STOPPED.md exists True size 178654
+  # ГДЕ ОСТАНОВИЛСЯ — 26.11.2026 (rolling-карта смены)
+  > **Принято в план 06.12.2026, VITRINA-R1 (задача №45; аудит принят владельцем
+  > (F-0094: 7 чисел, 0 команд рядом, доля 0.0). Ревизия внешней модели 06.12
+FILE docs/PLAN-AUTONOMY.md exists True size 11560
+  Обновлён 04.12.2026. Владелец: ilia vladimirov (mak777uh). Ведущий агент: Vibe (Mistral/GLM).
+  | Пре-регистрации (99) | `lab/prereg/` (`lab/prereg/`) — критерий/arms/sensitivity/stopping_rule; запечатано 99/99 sha256-sidecar'ами, из них 12 ретроактивно 04.12.2026 — триаж J-02 SEAL-COVERAGE-R1 выполнен (disposition
+FILE AGENT-GUIDE.md exists False size None
+FILE lab/GOAL.md exists False size None
+FILE lab/ROADMAP.md exists False size None
+FILE lab/TASKS.md exists False size None
+FILE TASKS.md exists False size None
+board tasks 199
+status Counter({'done': 142, 'blocked': 54, 'claimed': 2, 'open': 1})
+verdict Counter({'PASS': 126, 'PARTIAL': 16})
+questions 54
+active claim/list [('T-302', 'claimed', 'herness-dev'), ('T-303', 'claimed', 'room-ui')]
+DATES docs/STATUS.md []
+DATES docs/WHERE-I-STOPPED.md ['26.11.2026', '06.12.2026', '06.12', '06.12.2026', '06.12.2026', '06.12.2026', '06.12.2026', '26.11.2026']
+DATES docs/PLAN-AUTONOMY.md ['04.12.2026', '04.12.2026', '04.12.2026']
+net state lines ['STATE = ROOT / "runs" / "net"', 'SESSION = STATE / "session.json"', 'JOURNAL = STATE / "net.jsonl"']
+net getpeer False False
+head dispatch match False
+lab prereg coverage file True

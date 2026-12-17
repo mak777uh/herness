@@ -1,0 +1,7 @@
+[ok] claims_replay-тестов 8/8, провалено 0 (rc=0)
+[FAIL] полный lib-прогон без провалов (rc=101, failed=9)
+[FAIL] интеграционный прогон без провалов (rc=101, failed=9)
+[ok] rule_genesis PASS с 13 кодами (rc=0)
+[ok] манифест знает suite (minimum_checks 6): True
+[ok] claims_replay-прибор PASS (rc=0)
+итог: 4/6

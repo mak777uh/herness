@@ -1,23 +1,20 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T18:56:02Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T19:12:04Z`.
 
 ## Сводка
 - всего задач: 199
-- open: 2; active: 1; blocked: 54; done: 142
+- open: 1; active: 1; blocked: 54; done: 143
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-302` — AUDIT 2 — code/security factual audit of CELL-TOOLS-R1 claims (read-only)
-  - goal: Owner D-107 Audit 2: independently verify the factual code/security claims made in the three CELL-TOOLS-R1 proposals against current HEAD, read-only. Verify at least: HSJ3 vs HSJ2; which/how many tools active; tool cards head/list/read/search and templates; K9 taint scope (only secret:*/network vs net:*); /v1/net host helper NC-017/018 status; webfetch.py SSRF/DNS-rebinding/IP checks after DNS and redirects; browser_search.py Chrome profile/cookie/Login Data copying; core/tools.py host ShellTool vs room tools; cell_forge.py/cell_sandbox.py and loopmod journal/budget; enforcement matrix (enforced_runtime vs declarative, setrlimit / E-0095); E-013 opencode-search slower; E-0126 claim replay; limit/refusal/truncation mechanisms. For each claim record confirmed/refuted/unverified with file:line/commit/CI evidence, severity/gap and disposition (fix/test/research/defer/reject WITH rationale). Do not discard any finding. No code/active changes; no write/shell/network enable; no live /ask. Output reports/AUDIT-2-CODE-SECURITY-20261217.md + JSON; hand findings to plan integration T-304 and T-301 spec. Impactful security or honesty gaps to ISSUES/AUDIT-LOG.
-  - acceptance: Every proposal claim relevant to code/security adjudicated with evidence; no discard without rationale; actionable items listed; no runtime changes; report/JSON committed.
+- нет готовых open-задач.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-302` · impact 5 · M · tie 55 — AUDIT 2 — code/security factual audit of CELL-TOOLS-R1 claims (read-only)
-  - acceptance: Every proposal claim relevant to code/security adjudicated with evidence; no discard without rationale; actionable items listed; no runtime changes; report/JSON committed.
+- —
 
 ## Активные
 
@@ -136,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-302` — PASS · 2026-12-17T19:12:04Z — AUDIT 2 — code/security factual audit of CELL-TOOLS-R1 claims (read-only)
 - `T-301` — PASS · 2026-12-17T18:56:02Z — Owner-directed audit-first pass: trace D-103/D-104 + CELL-TOOLS-R1 into plan; audit capability/network/coding claims
 - `T-300` — PASS · 2026-12-17T18:50:50Z — BUG-027 P2: fix plus-menu clipped below viewport at 1280x720 (VF-299-1), new screenshots/tests
 - `T-299` — PASS · 2026-12-17T18:07:04Z — Daily UI visual audit after latest UI changes: capture fresh temp-home screenshot set (no /ask/active)
@@ -155,7 +153,6 @@
 - `T-287` — PASS · 2026-12-17T14:32:18Z — EXTERNAL-USE-1: build bank from Harness history (owner: take real questions from history, turn into tasks)
 - `T-284` — PASS · 2026-12-17T14:31:39Z — BUG-014 activation: enable opt-in orphan recovery hook on active root/GUI with active-guard + verify
 - `T-283` — PASS · 2026-12-17T14:11:07Z — ISSUES register audit: verify remaining BUG-003/006/007/009 statuses and close stale fixed ones honestly
-- `T-282` — PASS · 2026-12-17T13:57:28Z — OPT-025 investigate r-typo-short extra call (1→2) in fresh rough-10 after T-264/T-277
 
 ## Stuck-guard
 

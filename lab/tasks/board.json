@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T18:56:02Z",
+  "updated_at": "2026-12-17T19:12:04Z",
   "tasks": [
     {
       "id": "T-101",
@@ -14504,18 +14504,114 @@
       "kind": "review",
       "goal": "Owner D-107 Audit 2: independently verify the factual code/security claims made in the three CELL-TOOLS-R1 proposals against current HEAD, read-only. Verify at least: HSJ3 vs HSJ2; which/how many tools active; tool cards head/list/read/search and templates; K9 taint scope (only secret:*/network vs net:*); /v1/net host helper NC-017/018 status; webfetch.py SSRF/DNS-rebinding/IP checks after DNS and redirects; browser_search.py Chrome profile/cookie/Login Data copying; core/tools.py host ShellTool vs room tools; cell_forge.py/cell_sandbox.py and loopmod journal/budget; enforcement matrix (enforced_runtime vs declarative, setrlimit / E-0095); E-013 opencode-search slower; E-0126 claim replay; limit/refusal/truncation mechanisms. For each claim record confirmed/refuted/unverified with file:line/commit/CI evidence, severity/gap and disposition (fix/test/research/defer/reject WITH rationale). Do not discard any finding. No code/active changes; no write/shell/network enable; no live /ask. Output reports/AUDIT-2-CODE-SECURITY-20261217.md + JSON; hand findings to plan integration T-304 and T-301 spec. Impactful security or honesty gaps to ISSUES/AUDIT-LOG.",
       "acceptance": "Every proposal claim relevant to code/security adjudicated with evidence; no discard without rationale; actionable items listed; no runtime changes; report/JSON committed.",
-      "status": "open",
-      "owner": null,
+      "status": "done",
+      "owner": "herness-dev",
       "impact": 5,
       "cost": "M",
       "tie": 55,
       "created_at": "2026-12-17T18:47:51Z",
-      "claimed_at": null,
-      "finished_at": null,
+      "claimed_at": "2026-12-17T18:58:47Z",
+      "finished_at": "2026-12-17T19:12:04Z",
       "prereg": null,
-      "verdict": null,
-      "evidence": [],
-      "limitations": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "T-302 Audit 2 code/security: current active 3/8 read/list/search, head candidate, write/seal/netprobe quarantined; head missing run_tool_g dispatch; N-01 DNS pin, N-02 shared net session, N-03 browser cookies, N-04 webfetch/net split open; HSJ3 CRC current/HSJ2 docs drift/no pre-post; matrix head 2/4/5 list 1/5/6 no setrlimit; counts claims469/exp213/prereg202/Lean22/gates44/probes35/controls32/strict.472; candidate deltas; local claims replay 4/6; no implementation/active/network/LLM.",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/reports/AUDIT-2-CODE-SECURITY-20261217.md",
+          "sha256": "73f8a20eae9a0b2441a05930aa9fdfb4f6c32ae38c3a2f8f76c39698612d0c98"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/reports/AUDIT-2-CODE-SECURITY-20261217.json",
+          "sha256": "221560d544853b2e6afce6b08692fb31b0ecfc017b8548fe2ddc975b20d6d3b2"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-302-evidence/REPORT.md",
+          "sha256": "2470ab7f8b2e5d47ab7ffd7d1cbd8c3339ca2680406592dd2ce5d8f78ddc98d3"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-302-evidence/summary.json",
+          "sha256": "bfb1d0a5cabe9ac0b7543ca2b75e076411497cd2bdf1eb67ffc01d3cea1eb71a"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-302-evidence/inventory-probe.txt",
+          "sha256": "843ef4c2dcaa8060ebe1058570f25abaa4efa281f1011709e630640c8c4ef7a9"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-302-evidence/counts-probe.txt",
+          "sha256": "fb125ff3fe44e2ec636f42248557efde1ec12e47ab9a03977d3085c5d63d39b0"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-302-evidence/last-probe.txt",
+          "sha256": "4d2db0ad9f5f3bebc913cbaa5abea67b693c5a8db68817fdc5d74abd32a8055a"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-302-evidence/claim-detail.txt",
+          "sha256": "ac918c3dbc915324aa162c64bb6ebf932815f9e1a448621973bc4efd0d63a802"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-302-evidence/test-claims-replay.log",
+          "sha256": "b426e7d7f9b8957b522622646d85302aea8d3bc37b3936edffdfe04e11e94422"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-302-evidence/test-webfetch.log",
+          "sha256": "073c64636b954c216c6f4306cde123a84989f00d0e55bd22a50f783b3836bb0b"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-302-evidence/record.log",
+          "sha256": "5c4e5947922f3967c4fdc4a393f6525e656fbf54e8900850a4792801a0036b9a"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-302-evidence/run-lab.log",
+          "sha256": "09bff1dd6a8160d9004d8179a00a9327e04c362664584109a48afba5b08f1405"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-302-evidence/inventory_probe.py",
+          "sha256": "fbbad0addaaeb228d861f89dd1e11f5eef23578d34c7e74aae2b2dc0b63701c6"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-302-evidence/counts_probe.py",
+          "sha256": "6b1df3bb7158ac2b3b81b1173a80527cdf0b9a526c4338400cf3288f73fddf83"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-302-evidence/last_probe.py",
+          "sha256": "1982c67a7bed201530e97982d6a1f399ab304f611e5681a27d0329f8e35a9a3b"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-302-evidence/claim_detail.py",
+          "sha256": "36ab02a0999fc731abb47b91aae4cc383619611e25367869691346466cc643f0"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-302-evidence/record_t302.py",
+          "sha256": "0bc3e8a4e7949296be6618b2a03e0a07a1db5580c382fccd727eba013ca93713"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-302-evidence/code.diff",
+          "sha256": "033d1e15afd9582bab946079cd7fa191bfa34c34d968a6f0d1328a91fd97789c"
+        }
+      ],
+      "limitations": "T-302 is Audit 2 only; no implementation/network/active/GUI/LLM; some claims time-sensitive/unverified (C-0358 clean-tree, #32, E-0003, 4:1, D-109 conceptual); local claims replay suite not green (4/6); candidate numbers from older snapshots refuted/current counts computed ec360dad; T-303/T-304 follow; no raw/bank/sealed changes.",
       "reason": null,
       "question": null,
       "controls": null,

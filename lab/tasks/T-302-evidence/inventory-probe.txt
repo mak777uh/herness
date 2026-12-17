@@ -1,0 +1,51 @@
+HEAD ec360dad98da717230cd272a9a0be51ce241ae9f
+git status (filtered)
+ M lab/tasks/board.json
+?? lab/reports/AUDIT-3-ARCHITECTURE-20261217.json
+?? lab/reports/AUDIT-3-ARCHITECTURE-20261217.md
+?? lab/tasks/T-302-evidence/
+?? lab/tasks/T-303-evidence/
+=== DIR C:\111\herness
+lab/prereg 405 sample ['lab\\prereg\\3CELL-R1.json', 'lab\\prereg\\3CELL-R1.json.sha256', 'lab\\prereg\\ACTIVATION-CLAIM-GUARD-R1-MATRIX-ALLOWLIST-CORRECTION.json', 'lab\\prereg\\ACTIVATION-CLAIM-GUARD-R1-MATRIX-ALLOWLIST-CORRECTION.json.sha256', 'lab\\prereg\\ACTIVATION-CLAIM-GUARD-R1.json']
+lab/tools/cards 4 sample ['lab\\tools\\cards\\head.json', 'lab\\tools\\cards\\list.json', 'lab\\tools\\cards\\read.json', 'lab\\tools\\cards\\search.json']
+proofs/Proofs 20 sample ['proofs\\Proofs\\Adequacy.lean', 'proofs\\Proofs\\Bridge.lean', 'proofs\\Proofs\\BridgeNegative.lean', 'proofs\\Proofs\\ChainInstances.lean', 'proofs\\Proofs\\Compose.lean']
+proofs 25 sample ['proofs\\lake-manifest.json', 'proofs\\lakefile.toml', 'proofs\\lean-toolchain', 'proofs\\Probe.lean', 'proofs\\Proofs.lean']
+tests 223 sample ['tests\\ask_user_cases.py', 'tests\\ask_user_ui_cases.py', 'tests\\cell_forge_cases.py', 'tests\\coordination_cases.py', 'tests\\crypto_cases.py']
+=== DIR C:\111\herness-lab
+results 1313 sample ['results\\.gitkeep', 'results\\T-144-pointers-check-final.txt', 'results\\T-144-pointers-check.txt', 'results\\E-001-ui-toolkit\\run-2026-12-15T08-23-43.json', 'results\\E-001-ui-toolkit\\run-2026-12-15T09-25-36.json']
+claims rows C- 469 all C ids 469
+registry keys dict_keys(['schema_version', 'updated_at', 'program', 'experiments'])
+{'schema_version': 1, 'updated_at': '2026-12-16T21:25:00+03:00', 'program': 4}
+experiments 213 [{'id': 'E-0001', 'title': 'Дисциплина свидетельств против свободного ответа (короткая задача с противоречием)', 'hypothesis': 'H-0001', 'prereg': None, 'status': 'retro', 'note': 'проведён до введени
+prereg json files no lab lab
+PREDIR C:\111\herness\lab\prereg 202 405
+PREDIR C:\111\herness\lab\prereg 202 405
+hits C:\111\herness seal 33 ['bin\\seal.py', 'tests\\test_seal.py', 'tests\\vectors\\seal.json', 'runs\\exp-ci-residuals\\e0094-seals-closure.txt', 'runs\\exp-ci-residuals\\e0096-correction-seals.txt', 'research\\hn-reports\\03-methodseal-earns-an-8979-proof-of-usefulness-score-for-enforcing-reproducible', 'research\\outputs\\HOST-JOURNAL-SAFETY-W07B-AUTHORITY-seals.txt', 'research\\outputs\\HOST-JOURNAL-SAFETY-W07B-CLOSURE-FINAL-closure-seals.txt']
+hits C:\111\herness seals 19 ['runs\\exp-ci-residuals\\e0094-seals-closure.txt', 'runs\\exp-ci-residuals\\e0096-correction-seals.txt', 'research\\outputs\\HOST-JOURNAL-SAFETY-W07B-AUTHORITY-seals.txt', 'research\\outputs\\HOST-JOURNAL-SAFETY-W07B-CLOSURE-FINAL-closure-seals.txt', 'research\\outputs\\HOST-JOURNAL-SAFETY-W07B-CLOSURE-FINAL-seals.txt', 'research\\outputs\\HOST-JOURNAL-SAFETY-W07B-CLOSURE-seals.txt', 'research\\outputs\\HOST-JOURNAL-SAFETY-W07B-REVIEW-seals.txt', 'research\\outputs\\HOST-JOURNAL-SAFETY-W07B-REVIEW2-seals.txt']
+hits C:\111\herness passport 0 []
+hits C:\111\herness passports 0 []
+hits C:\111\herness-lab seal 218 ['tmp\\T-264-clone-0f9c19fc\\bin\\seal.py', 'tmp\\T-264-clone-0f9c19fc\\tests\\test_seal.py', 'tmp\\T-264-clone-0f9c19fc\\tests\\vectors\\seal.json', 'tmp\\T-264-clone-0f9c19fc\\runs\\exp-ci-residuals\\e0094-seals-closure.txt', 'tmp\\T-264-clone-0f9c19fc\\runs\\exp-ci-residuals\\e0096-correction-seals.txt', 'tmp\\T-264-clone-0f9c19fc\\research\\hn-reports\\03-methodseal-earns-an-8979-proof-of-usefulness-score-f', 'tmp\\T-264-clone-0f9c19fc\\research\\outputs\\HOST-JOURNAL-SAFETY-W07B-AUTHORITY-seals.txt', 'tmp\\T-264-clone-0f9c19fc\\research\\outputs\\HOST-JOURNAL-SAFETY-W07B-CLOSURE-FINAL-closure-seals.txt']
+hits C:\111\herness-lab seals 133 ['tmp\\T-264-clone-0f9c19fc\\runs\\exp-ci-residuals\\e0094-seals-closure.txt', 'tmp\\T-264-clone-0f9c19fc\\runs\\exp-ci-residuals\\e0096-correction-seals.txt', 'tmp\\T-264-clone-0f9c19fc\\research\\outputs\\HOST-JOURNAL-SAFETY-W07B-AUTHORITY-seals.txt', 'tmp\\T-264-clone-0f9c19fc\\research\\outputs\\HOST-JOURNAL-SAFETY-W07B-CLOSURE-FINAL-closure-seals.txt', 'tmp\\T-264-clone-0f9c19fc\\research\\outputs\\HOST-JOURNAL-SAFETY-W07B-CLOSURE-FINAL-seals.txt', 'tmp\\T-264-clone-0f9c19fc\\research\\outputs\\HOST-JOURNAL-SAFETY-W07B-CLOSURE-seals.txt', 'tmp\\T-264-clone-0f9c19fc\\research\\outputs\\HOST-JOURNAL-SAFETY-W07B-REVIEW-seals.txt', 'tmp\\T-264-clone-0f9c19fc\\research\\outputs\\HOST-JOURNAL-SAFETY-W07B-REVIEW2-seals.txt']
+hits C:\111\herness-lab passport 0 []
+hits C:\111\herness-lab passports 0 []
+TERM C-0358 ['CLAIMS.md', 'NOT-CLAIMED.md', 'bin\\assurance_graph.py', 'bin\\bridge_contract.py', 'bin\\norms_pipeline.py', 'cross-audit\\2026-12-04-ci-speedup-review.md', 'cross-audit\\2026-12-04-external-review-3lenses.md', 'cross-audit\\2026-12-04-principles-and-instruments-audit.md']
+TERM OWNER-KEY-R1 ['lab\\prereg\\CLAIM-REPLAY-R1.json', 'lab\\prereg\\JOURNAL-USAGE-R1.json', 'lab\\reports\\AUDIT-3-ARCHITECTURE-20261217.json', 'lab\\reports\\AUDIT-3-ARCHITECTURE-20261217.md', 'lab\\tasks\\T-302-evidence\\inventory_probe.py', 'lab\\tasks\\T-303-evidence\\AUDIT-3-ARCHITECTURE-20261217.json', 'lab\\tasks\\T-303-evidence\\AUDIT-3-ARCHITECTURE-20261217.md', 'lab\\tasks\\T-303-evidence\\build_audit3.py']
+TERM #32 ['docs\\ADR-0047-provider-contract.md', 'lab\\reports\\AUDIT-3-ARCHITECTURE-20261217.json', 'lab\\reports\\AUDIT-3-ARCHITECTURE-20261217.md', 'lab\\reports\\PLAN-AUDIT-20261217-T301.md', 'lab\\tasks\\T-301-evidence\\register_d108.py', 'lab\\tasks\\T-301-evidence\\REPORT.md', 'lab\\tasks\\T-302-evidence\\inventory_probe.py', 'lab\\tasks\\T-303-evidence\\AUDIT-3-ARCHITECTURE-20261217.json']
+TERM TASKS.md ['CLAIMS.md', 'bin\\adequacy_registry.py', 'bin\\assurance_graph.py', 'bin\\bridge_contract.py', 'bin\\bridge_policy.py', 'bin\\interchange.py', 'bin\\interface_semantics.py', 'bin\\noninterference.py']
+TERM E-0126 ['CLAIMS.md', 'bin\\accept.py', 'bin\\claims_replay.py', 'bin\\oracle_cases.py', 'bin\\oracle_run.py', 'core-rs\\src\\loopmod.rs', 'docs\\WHERE-I-STOPPED.md', 'lab\\registry.json']
+TERM HSJ3 ['CLAIMS.md', 'bin\\accept.py', 'bin\\hsj2.py', 'bin\\observability_map.py', 'bin\\room_ui.py', 'bin\\sequence_dataset.py', 'core-rs\\src\\journal.rs', 'core-rs\\src\\ownersig.rs']
+TERM 3/8 ['CLAIMS.md', 'docs\\AUDIT-PLAN.md', 'docs\\PLAN-AND-PREREGS-2026-11-11.md', 'docs\\REPO-REVIEW-2026-11-11.md', 'docs\\WHERE-I-STOPPED.md', 'lab\\registry.json', 'lab\\reports\\AUDIT-3-ARCHITECTURE-20261217.json', 'lab\\reports\\AUDIT-3-ARCHITECTURE-20261217.md']
+TERM 0/8 ['CLAIMS.md', 'docs\\PLAN-AND-PREREGS-2026-12-04.md', 'docs\\R8-SYNTHESIS.md', 'docs\\WHERE-I-STOPPED.md', 'docs\\research\\external\\2026-11-17-R6-answer-E.txt', 'lab\\registry.json', 'lab\\audit-20261217\\ISSUES.md.txt', 'lab\\audit-20261217\\reports\\G2-E0195-ADJUDICATION-20261217.md.txt']
+TERM 44 gате ['lab\\tasks\\T-302-evidence\\inventory_probe.py']
+TERM 44 гейта ['bin\\readme_numbers.py', 'lab\\failures\\F-0105.md', 'lab\\prereg\\CELLBRIDGE-R1.json', 'lab\\prereg\\VITRINA-R1.json', 'lab\\prereg\\VITRINA-STATE-R1.json', 'lab\\tasks\\T-302-evidence\\inventory_probe.py', 'research\\AUDIT-EXTERNAL-2026-12-11-PROCESSING.md', 'research\\AUDIT-EXTERNAL-2026-12-13-PROCESSING.md']
+TERM 173 ['CLAIMS.md', 'harnesses.json', 'bin\\readme_check.py', 'compat\\gas\\bridge\\health.json', 'docs\\ASSUMPTIONS.md', 'docs\\CRITERIA.md', 'docs\\NEXT-AGENT-HANDOFF-2026-11-26.md', 'docs\\UI-T176-MODAL-FOCUS.md']
+TERM 463 ['CLAIMS.md', 'compat\\gas\\fixtures\\herness\\provider-capability.json', 'compat\\gas\\fixtures\\herness\\provider-manifest.json', 'docs\\REPO-ANALYSIS-2026-11-09.md', 'docs\\WHERE-I-STOPPED.md', 'lab\\assumptions-map.json', 'lab\\registry.json', 'lab\\audit-20261217\\LEAD-LOG.md.txt']
+TERM 300 печат ['lab\\tasks\\T-302-evidence\\inventory_probe.py']
+TERM 102 паспорт ['lab\\tasks\\T-302-evidence\\inventory_probe.py']
+TERM 22 Lean ['lab\\reports\\AUDIT-3-ARCHITECTURE-20261217.json', 'lab\\reports\\AUDIT-3-ARCHITECTURE-20261217.md', 'lab\\tasks\\T-302-evidence\\inventory_probe.py', 'lab\\tasks\\T-303-evidence\\AUDIT-3-ARCHITECTURE-20261217.json', 'lab\\tasks\\T-303-evidence\\AUDIT-3-ARCHITECTURE-20261217.md', 'lab\\tasks\\T-303-evidence\\build_audit3.py']
+TERM 4:1 ['intake\\history.jsonl', 'lab\\audit-20261217\\UI-REVIEW.md.txt', 'lab\\audit-20261217\\reports\\UI-AUDIT-20261215T1358Z.json', 'lab\\h2\\results-round1.json', 'lab\\h2\\B\\run-2\\trace\\events.jsonl', 'lab\\h2\\B\\run-3\\trace\\events.jsonl', 'lab\\h2\\B\\run-3\\trace\\artifacts\\9e6a40c5138dba179f35c3aa695f8fca746c7f4b22bd5fc4cf7a9ecd3801bd95.txt', 'lab\\h5\\A\\task-08\\trace\\events.jsonl']
+TERM E-0175 ['CLAIMS.md', 'lab\\registry.json', 'lab\\audit-20261217\\STATE.md.txt', 'lab\\prereg\\S13-ACTIVATE-READ-R1-BASELINE.json', 'lab\\prereg\\S13-ACTIVATE-READ-R1.json', 'lab\\prereg\\W03-LIFECYCLE-R1-INSTRUMENT-BASELINE.json', 'lab\\prereg\\W03-REVIEW3-SUCCESSOR-BASELINE-R8.json', 'lab\\prereg\\W03-REVIEW3-SUCCESSOR-BASELINE-R9.json']
+TERM E-013 ['CLAIMS.md', 'bin\\assumptions_registry.py', 'bin\\callgraph_gate.py', 'bin\\existence_map.py', 'bin\\hs.py', 'bin\\monitor_selftest.py', 'bin\\observability_map.py', 'bin\\prediction_contract.py']
+TASKS? C:\111\herness\TASKS.md False
+TASKS? C:\111\herness-lab\TASKS.md False
+TASKS? C:\111\herness\docs\TASKS.md False

@@ -1,0 +1,125 @@
+{
+  "task": "T-302 Audit 2 — code/security factual audit of CELL-TOOLS-R1 claims (D-104..D-111)",
+  "verdict": "PASS as Audit 2 evidence; open security/honesty gaps remain open, not fixed",
+  "head": "ec360dad98da717230cd272a9a0be51ce241ae9f",
+  "deliverables": {
+    "report": "lab/reports/AUDIT-2-CODE-SECURITY-20261217.md",
+    "json": "lab/reports/AUDIT-2-CODE-SECURITY-20261217.json"
+  },
+  "confirmed_current": [
+    "active registry 3/8 read/list/search; head candidate; write/seal/netprobe quarantined; net absent active registry",
+    "4 cards head/list/read/search; list dir_list_stream v1",
+    "host ShellTool not room",
+    "policy 23 rules and parity ok",
+    "E-0175 active legacy 3/8",
+    "E-013 local search only 146.2 vs 38.8us",
+    "HSJ3 CRC current; docs/ARCHITECTURE HSJ2 drift",
+    "enforcement head 2 ER/5 EC/4 D; list 1/6/5; no setrlimit",
+    "hsj3 no generic pre/post hashes"
+  ],
+  "confirmed_gaps": [
+    "head in KNOWN_TOOLS but missing run_tool_g dispatch arm",
+    "N-01 net.py check_url then _OPENER.open no peer-IP pin; K-03 open",
+    "N-02 runs/net/session.json shared no cell/run identity",
+    "N-03 browser_search copies Chrome Cookies/Login Data/Web Data + CDP 9222 host-only",
+    "N-04 webfetch lacks net_policy/IP/DNS/redirect checks host CLI only",
+    "HSJ3 pre/post hashes absent (D-106 A3 proposal)",
+    "C-0358 residual unverified clean-tree",
+    "#32 OWNER-KEY not found/unverified",
+    "stale docs STATUS 29.10/WHERE 26.11/PLAN 04.12; repo lab GOAL/ROADMAP absent"
+  ],
+  "counts_live": {
+    "claims": 469,
+    "experiments": 213,
+    "prereg_json": 202,
+    "tests_py": 192,
+    "lean": 22,
+    "lean_bytes": 225616,
+    "gates": 44,
+    "probes": 35,
+    "controls": 32,
+    "strict": 0.472,
+    "bin_files": 337,
+    "core_rs": 36,
+    "core_rs_bytes": 675134,
+    "loopmod_bytes": 304894,
+    "sha256_files": 355,
+    "prereg_sidecars": 202,
+    "passport_files_found": 0,
+    "board_tasks": 199,
+    "done": 142,
+    "blocked": 54,
+    "PASS": 126,
+    "PARTIAL": 16,
+    "questions": 54
+  },
+  "candidate_deltas": {
+    "claims_463": "refuted current (469)",
+    "experiments_173": "refuted current (213)",
+    "prereg_160": "refuted current (202)",
+    "lean_29_352KB": "refuted current (22/225616)",
+    "bin_305_rs15_loopmod299KB": "refuted current (337/36/304894)",
+    "strict_0.48": "stale (0.472)",
+    "0_8_active": "historical refuted current 3/8",
+    "4_to_1": "unverified",
+    "c0358": "unverified current clean-tree",
+    "ownerkey32": "not found/unverified",
+    "d109_conceptual": "preserved unverified"
+  },
+  "local_tests": {
+    "webfetch": "6/6 ok",
+    "claims_replay": "4/6 rc1; full lib/integration rc101 failed9; not green locally",
+    "policy_check": "23 rules ok",
+    "policy_parity": "ok",
+    "enforcement_matrix": "--allow-dirty diagnostic rc0 (not sealed)"
+  },
+  "dispositions": {
+    "fix_test": [
+      "N-01",
+      "N-02",
+      "N-03",
+      "N-04",
+      "head dispatcher",
+      "HSJ3 pre/post",
+      "matrix/stale docs"
+    ],
+    "research": [
+      "CELL-TOOLS-R1",
+      "D-108 H1-H10/8 moves",
+      "D-109 conceptual",
+      "D-110 architecture",
+      "D-111 claims",
+      "T-303/T-304"
+    ],
+    "defer": [
+      "net.send after crypto",
+      "browser separate owner cell",
+      "OS setrlimit prereg",
+      "head activation until dispatcher fixed",
+      "S1-S5 until approval"
+    ],
+    "reject_as_current_facts_only": [
+      "0/8 now",
+      "webfetch safe",
+      "K9 proven",
+      "HSJ3 pre/post exists",
+      "current seal/passport counts",
+      "4:1 current",
+      "44 gates = safety",
+      "C-0358 closed",
+      "#32 confirmed"
+    ],
+    "no_discard": "candidate/historical claims preserved with timing; no idea silently discarded; no implementation"
+  },
+  "docs_updated": [
+    "lab/tasks/T-302-evidence/*",
+    "lab/reports/AUDIT-2-CODE-SECURITY-20261217.md+json",
+    "lab/ISSUES.md",
+    "lab/AUDIT-LOG.md",
+    "lab/STATE.md",
+    "lab/STATUS.md",
+    "lab/PROBLEMS.md",
+    "queue task-105 in_progress"
+  ],
+  "limitations": "T-302 is Audit 2 only; no implementation/network/active/GUI/LLM; some claims time-sensitive/unverified (C-0358 clean-tree, #32, E-0003, 4:1, D-109 conceptual); local claims replay suite not green (4/6); candidate numbers from older snapshots refuted/current counts computed ec360dad; T-303/T-304 follow; no raw/bank/sealed changes."
+}

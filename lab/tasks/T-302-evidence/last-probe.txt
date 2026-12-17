@@ -1,0 +1,25 @@
+bin files 337
+core-rs rs 36 bytes 675134 loopmod bytes 304894
+lean 22 bytes 225616
+audit-report head # Аудит (вычислен, не написан)
+
+утверждений: 469 (дублей 0) · ядро: 17
+покрытие: 1.0 (якорено) · строгое: 0.472 · вердикт: ANCHORED_WEAK
+отказов: 92 · гейтов: 44 · проб: 35 · гейтов с контролем: 32
+артефактов: 906 · без ссылок: 601
+решений в складе: 45
+
+## FAIL (инварианты)
+- гейты не зелёные
+
+## WARN (долги, вычисляются каждый запуск)
+remaining_open []
+HSJ2 ['docs\\ARCHITECTURE.md', 'core-rs\\src\\loopmod.rs']
+E-0003 []
+gate_audit ['bin\\gate_probe.py']
+prune_probes []
+promoter []
+memfd []
+architecture HSJ lines
+rev-list objects 20479
+tracked files 9186
