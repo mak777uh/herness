@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T21:14:37Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T21:16:20Z`.
 
 ## Сводка
 - всего задач: 213
-- open: 4; active: 1; blocked: 54; done: 154
+- open: 4; active: 0; blocked: 54; done: 155
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -20,12 +20,14 @@
   - acceptance: Every active limit classified + test plan/result; gaps recorded; no new powers/activation.
 - `T-315` · impact 5 · M · tie 48 — P1 EXTERNAL-USE-2 — genuinely new frozen benchmark design (distinct from v2)
   - acceptance: New frozen-before-run design/criteria/judging plan, distinct from v2; owner decisions; no run yet.
+- `T-318` · impact 5 · L · tie 72 — QO ontology before capability: split loopmod + object model + anchor implementation + repair organ → Dynamic proof
+  - acceptance: Ontology design/prereg + staged implementation plan; Dynamic proof requirements; no big-bang; no new powers.
 - `T-316` · impact 5 · L · tie 46 — P1 Code Workbench R0 offline execution — design/prereg (after S2/S3, before S4)
   - acceptance: Offline disposable QEMU job contract, limits/negative controls, verification chain; no implementation/enablement.
 
 ## Активные
 
-- `T-317` — QF living-organism gates: E1/E2/E6/E3 cheap refutations with kill criteria · owner: room-ui · status: claimed
+- —
 
 ## Заблокированные и вопросы
 
@@ -140,6 +142,7 @@
 
 ## Закрытые (последние)
 
+- `T-317` — PASS · 2026-12-17T21:16:20Z — QF living-organism gates: E1/E2/E6/E3 cheap refutations with kill criteria
 - `T-314` — PASS · 2026-12-17T21:14:37Z — P1 evidence completeness + atomic Ledger/Artifact protocol (T-309 addendum, design only)
 - `T-312` — PASS · 2026-12-17T21:02:18Z — P0 Model Egress / Data Disclosure Policy — design/prereg (project→LLM provider)
 - `T-311` — PASS · 2026-12-17T21:00:42Z — S0-live: safe temp/non-active runner for owner-approved read-only baseline (2-4 tasks)
@@ -159,7 +162,6 @@
 - `T-297` — PASS · 2026-12-17T16:36:55Z — EXTERNAL-USE-1 final results synthesis + owner decisions reconciliation (docs only, no calls)
 - `T-296` — PASS · 2026-12-17T16:27:10Z — Activate T-295 calls-metric host fix on active room_ui under active-guard (preserve orphan hook), verify
 - `T-295` — PASS · 2026-12-17T16:20:51Z — BUG-026 P1: calls metric undercounts 20 vs 21 raw llm_start/tool pairs in T-292 U09 stalled path
-- `T-294` — PASS · 2026-12-17T16:09:03Z — BUG-025 P1: EXTERNAL-USE-1 bank room-path audit + corrected v2 bank (no frozen-data rewrite)
 
 ## Stuck-guard
 

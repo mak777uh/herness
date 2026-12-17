@@ -1,0 +1,93 @@
+{
+  "id": "T-317-QF-GATES",
+  "task": "T-317",
+  "status": "QF gate prereg + evaluated outcome; no new LLM/network/code",
+  "verdict": "PASS",
+  "at": "2026-12-17T21:15:48Z",
+  "authority": "D-119 living organism; plan v3 §15; D-117 QF before capability; D-114 E1/E2/E6/E3; T-311 baseline results used; no new LLM/network/measurement by T-317",
+  "primary_doc": {
+    "ref": "lab/reports/T-317-QF-GATES.md",
+    "sha256": "087fa5d4efe3e93af253a7538fd2e1b90ed432e4cd62ec2424da4f51218e2c84"
+  },
+  "t311_facts": {
+    "attempts": 3,
+    "model_measured": 2,
+    "auto_exact": "2/3",
+    "false_completion": 0,
+    "silence": 1,
+    "owner_accepted": "UNJUDGED",
+    "internal_calls": 3,
+    "tokens": 4626,
+    "wall_s": 30.8,
+    "rho": "not measured",
+    "income": "not measured/UNJUDGED",
+    "maintenance_damage_repair": "not measured",
+    "source": "lab/reports/T-311-S0-LIVE-BASELINE-20261218.md + lab/tasks/T-311-evidence/"
+  },
+  "outcome": "QF NO-GO / BLOCKED on current substrate (0/4 PASS)",
+  "gates": [
+    {
+      "id": "E1",
+      "outcome": "FAIL/BLOCKED",
+      "why": "T-311: 3 attempts/2 measured results, owner_accepted UNJUDGED, owner-paid model bridge, no income/maintenance/damage/repair measurement; rho unmeasurable and no in-window evidence; D-114 rho≈0 claim under owner-paid is not life evidence",
+      "numbers": null
+    },
+    {
+      "id": "E2",
+      "outcome": "NOT_RUN/BLOCKED",
+      "why": "T-311 has normal read-only tasks only; no closed twin/arm C/boundary wear-I-P instrumentation; owner pays bridge; no boundary-ownership numbers",
+      "numbers": null
+    },
+    {
+      "id": "E6",
+      "outcome": "NOT_RUN/BLOCKED",
+      "why": "only point read/list/search lookups; no structured picture/AST/graph/radius arm or equal-budget A/B; no judged accepted outcomes; no payoff evidence",
+      "numbers": null
+    },
+    {
+      "id": "E3",
+      "outcome": "NOT_RUN/BLOCKED",
+      "why": "no adjudicator/meta-repair/repair-capacity organ; owner_accepted UNJUDGED; T-311 S0-T1 preflight infra failure corrected by runner, not autonomous meta-repair; no second-order defect/regeneration evidence",
+      "numbers": null
+    }
+  ],
+  "decision": "NO-GO for QO/T-318/life-object/capability build on current substrate; hold/rollback to sober read-only harness; no new powers; record blocker; no new audits/plans before measured exchange",
+  "rollback": "no runtime rollback needed (no life-object implementation); current sober read-only slice remains; T-311 raw/results preserved",
+  "reentry": [
+    "owner/lead adjudicates T-311 two measured answers",
+    "measured income/owner-accepted outcome + maintenance/damage/repair and valid rho",
+    "E2 closed-twin arm C/I,w,P",
+    "E6 structured picture vs point equal-budget A/B",
+    "E3 adjudicator/meta-repair + controlled second-order damage",
+    "all under separate owner-approved temp/non-active prereg; no new powers"
+  ],
+  "d119_t312_answers": {
+    "providers": "any provider from owner settings; only via owner-controlled allowlist entry; no arbitrary URL/fallback; current provider allowed as now",
+    "data_classes": "public + project-internal allowed (allowlisted provider/contract); confidential only with explicit owner approval; secret never; unknown deny",
+    "retention_region": "owner accepts current provider retention 'as now' — explicit owner risk decision, not verified contract claim; new providers need separate claims/allowlist evidence"
+  },
+  "d119_still_open": [
+    "M-OD-4 approval custody/mechanics",
+    "M-OD-5 secret/private detector details",
+    "M-OD-6 budgets",
+    "M-OD-7 evidence retention/location",
+    "M-OD-8 local model",
+    "M-OD-9 suspend current calls?",
+    "M-OD-10 implementation task"
+  ],
+  "not_claimed": [
+    "no claim owner life goal false in principle",
+    "no pass/rho/E2/E6/E3 numbers fabricated",
+    "no life/autonomy/self-maintenance evidence",
+    "T-311 auto-exact 2/3 is two small lookups only; owner_accepted UNJUDGED; no pass@1/pass^2/generalization",
+    "no new tools/powers/code/network/keys/active"
+  ],
+  "limitations": "QF evaluated on existing T-311/current slice only; no new measurements/LLM/network; missing evidence fail-closed; D-114 formulas/windows are hypotheses; 0/4 pass means QF blocked, not a general impossibility; T-318 remains blocked_by T-317; T-308 S1 prereg not unblocked; T-311 raw preserved; no active root/GUI/keys.",
+  "evidence": {
+    "prereg": "lab/tasks/T-317-evidence/qf-prereg.json",
+    "outcome": "lab/tasks/T-317-evidence/qf-outcome.json",
+    "d119_answers": "lab/tasks/T-317-evidence/d119-owner-answers-for-t312.json",
+    "report_md": "lab/reports/T-317-QF-GATES.md",
+    "t311_report": "lab/reports/T-311-S0-LIVE-BASELINE-20261218.md"
+  }
+}

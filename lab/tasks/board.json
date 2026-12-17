@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T21:14:37Z",
+  "updated_at": "2026-12-17T21:16:20Z",
   "tasks": [
     {
       "id": "T-101",
@@ -15604,18 +15604,59 @@
       "kind": "review",
       "goal": "Owner D-119 chose living organism; D-117 critique order applies. QF gate: define/preregister and, where safe (temp/non-active, existing read-only slice), run cheap life-frame refutations with predeclared kill criteria: E1 rho-window (is a valid rho measurable/in window? if not, life object claim fails here); E2 boundary-ownership/closure-price (does it rise above ~0.31 without subsidy? arm C); E6 picture-vs-point payoff (does structured picture beat point snippets enough to justify radius later?); E3 meta-repair (detect second-order damage/adjudicator loss and regenerate). Use T-311 runner/new owner-history tasks; no new tools/powers/write/shell/network/keys/active; no claiming laws before measurement. Output: prereg/gates, measured results or honest NOT_RUN/blocker, kill/rollback decision. No new audits before measured exchange.",
       "acceptance": "Prereg/gates with kill criteria; measured/blocked/NOT_RUN outcome; no new powers; decision recorded.",
-      "status": "claimed",
+      "status": "done",
       "owner": "room-ui",
       "impact": 5,
       "cost": "L",
       "tie": 80,
       "created_at": "2026-12-17T21:07:49Z",
       "claimed_at": "2026-12-17T21:07:50Z",
-      "finished_at": null,
+      "finished_at": "2026-12-17T21:16:20Z",
       "prereg": null,
-      "verdict": null,
-      "evidence": [],
-      "limitations": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "lab/reports/T-317-QF-GATES.md",
+          "sha256": "087fa5d4efe3e93af253a7538fd2e1b90ed432e4cd62ec2424da4f51218e2c84"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/reports/T-317-QF-GATES.json",
+          "sha256": "13aed1f5c0ee87c41b42395c961b3073bf667880da47b3783061d96d2a69c734"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-317-evidence/qf-prereg.json",
+          "sha256": "7b88669b98931fc1cfc3687a1efe7ce2e9e1eb0644904295eba09756d278d841"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-317-evidence/qf-outcome.json",
+          "sha256": "d7a96a3380bbd66acd6df2b022f604045430e5bb9b880a0ffe7c89fe7e475cdd"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-317-evidence/d119-owner-answers-for-t312.json",
+          "sha256": "f94c92c517f4707963070ddd109a32aadfbc26d03dd62e62e773c0646b235f6c"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-317-evidence/REPORT.md",
+          "sha256": "2a11e785d7330b4486d14b92420f38abd91298abec2fbf213b717d455f06cd2a"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-317-evidence/scope-check.txt",
+          "sha256": "34da7ca2123190836348942ad8e089e7b33e46503b6f8483d917014891e900a8"
+        },
+        {
+          "kind": "test",
+          "ref": "QF prereg/outcome JSON parsed; pointer gate 0; T-311 raw/results preserved; no new LLM/network/calls/code/keys/active by T-317",
+          "rc": 0
+        }
+      ],
+      "limitations": "T-317 PASS for QF prereg/gates with honest outcome, NOT a QF PASS: **QF NO-GO / BLOCKED (0/4 PASS) on current substrate.** Uses existing T-311 temp-root baseline only (3 attempts, 2 measured results, auto-exact 2/3, owner_accepted UNJUDGED, false_completion 0, silence 1, 3 internal calls, 4626 tokens, 30.8 s, owner-paid bridge; n small descriptive only); no new /ask/LLM/network calls, no new measurement, no code/tools/keys/write/shell/agents/cells/active root/GUI/history. Predeclared gates: E1 rho-window FAIL/BLOCKED — no income (owner_accepted UNJUDGED), owner-paid maintenance, no damage/repair measurements, rho unmeasurable / in-window not established; D-114 rho≈0 claim not life evidence. E2 boundary-ownership/closure-price arm C NOT_RUN/BLOCKED — no closed twin/arm C/boundary wear I,w,P. E6 picture-vs-point payoff NOT_RUN/BLOCKED — only point read/list/search; no structured picture/radius arm or equal-budget A/B; no judged accepted outcomes. E3 meta-repair NOT_RUN/BLOCKED — no adjudicator/meta-repair/repair-capacity; T-311 S0-T1 preflight failure corrected by runner/human, not autonomous meta-repair; no second-order defect/regeneration evidence. Overall all-four required/no averaging; no missing evidence pass; no fabricated rho/E2/E6/E3 numbers; owner's living-organism goal not declared false in principle; current substrate QF fails/blocks. **Decision: no QO/T-318/life-object/capability build; hold/rollback to sober read-only harness; T-318 remains blocked_by T-317/decision; re-entry only separate owner-approved task/prereg with measured QF evidence (owner/lead adjudication, valid rho inputs, E2 closed-twin/arm C, E6 structured picture arm, E3 meta-repair/controlled damage).** D-119 owner answers for T-312 recorded as addendum (any provider from settings via owner allowlist; public+project-internal allowed; confidential explicit approval; secret never; current provider retention 'as now' explicit owner risk decision not verified contract; remaining M-OD open; no T-312 primary/runtime change). No new powers/audits/plans before measured exchange; no life/autonomy/self-maintenance claim. Pointer gate 0.",
       "reason": null,
       "question": null,
       "controls": null,

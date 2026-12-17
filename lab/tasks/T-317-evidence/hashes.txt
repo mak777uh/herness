@@ -1,0 +1,8 @@
+087fa5d4efe3e93af253a7538fd2e1b90ed432e4cd62ec2424da4f51218e2c84 14221 lab/reports/T-317-QF-GATES.md
+13aed1f5c0ee87c41b42395c961b3073bf667880da47b3783061d96d2a69c734 4846 lab/reports/T-317-QF-GATES.json
+2a11e785d7330b4486d14b92420f38abd91298abec2fbf213b717d455f06cd2a 1935 lab/tasks/T-317-evidence/REPORT.md
+34da7ca2123190836348942ad8e089e7b33e46503b6f8483d917014891e900a8 240 lab/tasks/T-317-evidence/scope-check.txt
+7b88669b98931fc1cfc3687a1efe7ce2e9e1eb0644904295eba09756d278d841 4578 lab/tasks/T-317-evidence/qf-prereg.json
+d7a96a3380bbd66acd6df2b022f604045430e5bb9b880a0ffe7c89fe7e475cdd 3357 lab/tasks/T-317-evidence/qf-outcome.json
+f94c92c517f4707963070ddd109a32aadfbc26d03dd62e62e773c0646b235f6c 1261 lab/tasks/T-317-evidence/d119-owner-answers-for-t312.json
+ec14dd78d212cfee57b9badd3a79e961ece33049985c57d6bc858fdbec7900a4 13153 lab/tasks/T-317-evidence/build_t317.py

@@ -1,0 +1,83 @@
+{
+  "schema": "herness.qf-gates.prereg.v1",
+  "task": "T-317",
+  "at": "2026-12-17T21:15:48Z",
+  "authority": "D-119 owner chosen living organism; plan v3 §15; D-117 QF before capability; D-114 E1/E2/E6/E3; T-311 temp-root baseline results used; no new LLM/network/measurement by T-317",
+  "timing": "gate definitions and kill criteria predeclared before evaluating QF outcome using already-existing T-311 data; not a retroactive prereg of T-311",
+  "goal": "Decide whether current substrate passes cheap life-frame refutation gates E1/E2/E6/E3 before QO/T-318/capability; if not -> rollback/hold to sober harness",
+  "common_rules": {
+    "all_four_required": true,
+    "weights": "no averaging",
+    "outcomes": [
+      "PASS",
+      "FAIL",
+      "BLOCKED",
+      "NOT_RUN"
+    ],
+    "no_missing_evidence_pass": true,
+    "adjudicator": "owner/lead/independent; operator does not self-judge; UNJUDGED != accepted",
+    "no_new_powers": true,
+    "no_new_llm_network_calls": true,
+    "no_new_audits_plans": true,
+    "small_n": "T-311 n=3 attempts/2 measured descriptive only; no pass@1/pass^2/generalization"
+  },
+  "gates": [
+    {
+      "id": "E1",
+      "name": "rho-window",
+      "hypothesis": "a valid rho measurable/in window [0.05,0.40] for current slice (D-114 hypothesis)",
+      "required_evidence": [
+        "income>0 (owner-accepted outcome or owner-approved token budget with unit)",
+        "actual maintenance cost/verification/anchor/repair",
+        "damage_rate (planted defects/injections/escape attempts)",
+        "repair_cost",
+        "rho formula/uncertainty/window",
+        "negative control rho->0 under owner-paid/free maintenance -> D-of-life",
+        "owner/independent acceptance"
+      ],
+      "kill_criterion": "FAIL/BLOCK if rho not computable from measured income/maintenance/damage/repair, income<=0/UNJUDGED, or rho outside [0.05,0.40]; no life-object claim"
+    },
+    {
+      "id": "E2",
+      "name": "boundary-ownership / closure-price (arm C)",
+      "hypothesis": "boundary ownership/closure price rises above ~0.31 without external subsidy; arm C pay tools but disable closure -> bought steps=0 (D-114 claim)",
+      "required_evidence": [
+        "closed twin + arm C",
+        "boundary wear w (escape/injection attempts per step)",
+        "income I",
+        "closure price P*/P",
+        "boundary-ownership level with external payer accounting",
+        "comparable operations/resources"
+      ],
+      "kill_criterion": "FAIL/BLOCK if no closed twin/arm C and measured I,w,P/ownership; external owner-paid subsidy cannot count; no number claim"
+    },
+    {
+      "id": "E6",
+      "name": "picture-vs-point payoff",
+      "hypothesis": "structured picture (AST/relations/diff graph) beats point snippets enough to justify radius later at equal cost (D-114 hypothesis)",
+      "required_evidence": [
+        "structured picture arm vs point arm",
+        "equal token/call/cost budget",
+        "owner-accepted outcomes/rubric",
+        "cost and radius decision",
+        "negative: radius expansion under point perception has no gain"
+      ],
+      "kill_criterion": "FAIL/BLOCK if no structured-picture arm+point baseline at equal budget with measured accepted-quality/cost gain; do not expand radius/picture"
+    },
+    {
+      "id": "E3",
+      "name": "meta-repair detection",
+      "hypothesis": "detect second-order damage/adjudicator loss and regenerate (meta-repair), not only fail-closed (D-114 E3 hypothesis)",
+      "required_evidence": [
+        "adjudicator/meta-repair/repair-capacity organ",
+        "controlled second-order damage/adjudicator defect",
+        "detect loss of repair ability",
+        "regenerate/meta-repair proof",
+        "negative: kill meta-organ -> second-order damage detected, not '0 violations'"
+      ],
+      "kill_criterion": "FAIL/BLOCK if no controlled second-order damage test and detected repair-capacity loss+regeneration; fail-closed alone not enough; owner/runner rescue is not internal meta-repair"
+    }
+  ],
+  "overall_rule": "PASS only if all four PASS with measured evidence+independent/owner adjudication; otherwise QF NO-GO/BLOCKED for living-organism object on this substrate; rollback/hold sober harness; T-318 blocked; no capability build",
+  "rollback": "No life-object code exists; hold current read-only sober harness; no QO/life-object build; no new powers; preserve T-311 raw/evidence; re-entry only separate owner-approved task/prereg with measured QF evidence"
+}

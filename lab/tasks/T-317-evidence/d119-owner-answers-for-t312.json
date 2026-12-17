@@ -1,0 +1,21 @@
+{
+  "schema": "herness.d119-owner-answers-for-t312.v1",
+  "at": "2026-12-17T21:15:48Z",
+  "owner_authority": "D-119 plan v3 §15.3 (18.12.2026 00:05 MSK)",
+  "for_task": "T-312 Model Egress design (already PASS; no runtime change)",
+  "answers": {
+    "providers": "any provider from owner settings; only via owner-controlled allowlist entry; no arbitrary URL/fallback; current provider allowed as now",
+    "data_classes": "public + project-internal allowed (allowlisted provider/contract); confidential only with explicit owner approval; secret never; unknown deny",
+    "retention_region": "owner accepts current provider retention 'as now' — explicit owner risk decision, not verified contract claim; new providers need separate claims/allowlist evidence"
+  },
+  "still_open": [
+    "M-OD-4 approval custody/mechanics",
+    "M-OD-5 secret/private detector details",
+    "M-OD-6 budgets",
+    "M-OD-7 evidence retention/location",
+    "M-OD-8 local model",
+    "M-OD-9 suspend current calls?",
+    "M-OD-10 implementation task"
+  ],
+  "note": "recorded in T-317 addendum; T-312 primary design files not changed; no gateway/bridge/provider/key/network implementation; T-312 remains design only; current bridge not claimed compliant."
+}
