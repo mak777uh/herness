@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T20:52:16Z",
+  "updated_at": "2026-12-17T20:53:31Z",
   "tasks": [
     {
       "id": "T-101",
@@ -15256,13 +15256,13 @@
       "kind": "review",
       "goal": "D-118 P0: design Model Egress / Data Disclosure Policy for project→model provider flow. Current bridge forwards /v1/chat/completions to provider; host bridge protects key, not disclosure. Define ModelRequest {run_id,provider_id,model_id,input_artifact_refs,data_classifications,token_budget,retention_policy,approval_ref}; allowed provider/model; explicit data classes public/project-internal/confidential/secret with deny-by-default; secret/private detection; retention/region/permitted-use; digest/evidence after call; trust-boundary graph (owner/host/hypervisor/guest/provider/internet/store/CI) not just two membranes. Design/prereg only; no implementation/live network/keys/active; identify owner decisions.",
       "acceptance": "Design/prereg with ModelRequest fields, data classes, trust-boundary graph, controls, owner decisions; no implementation/network/keys.",
-      "status": "open",
-      "owner": null,
+      "status": "claimed",
+      "owner": "room-ui",
       "impact": 5,
       "cost": "M",
       "tie": 70,
       "created_at": "2026-12-17T20:51:52Z",
-      "claimed_at": null,
+      "claimed_at": "2026-12-17T20:53:31Z",
       "finished_at": null,
       "prereg": null,
       "verdict": null,
