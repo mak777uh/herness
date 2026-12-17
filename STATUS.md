@@ -5,8 +5,8 @@
 <!-- status-facts:begin -->
 _Автообновление: 17.12.2026 (UTC). Факты — GitHub; фокус/известные проблемы — ниже, обновляются goal-review._
 
-- **Runtime `main`:** `6c71f22` — T-272 PASS: update_status explicit release families (vX.Y.Z, daily, ui-vX.Y.Z, ui-daily), drafts/prereleases/unknown excluded from stable, numeric version selec
-- **CI gates:** completed/success · [run](https://github.com/mak777uh/herness/actions/runs/49989818298)
+- **Runtime `main`:** `02e2392` — chore(readme): daily install block 2026-12-17 09:03 UTC
+- **CI gates:** —
 - **Full bundle herness:** stable [v0.2.1](https://github.com/mak777uh/herness/releases/tag/v0.2.1) · rolling [daily](https://github.com/mak777uh/herness/releases/tag/daily)
 - **UI herness-ui:** stable [ui-v0.2.6](https://github.com/mak777uh/herness/releases/tag/ui-v0.2.6) · rolling [ui-daily](https://github.com/mak777uh/herness/releases/tag/ui-daily)
 <!-- status-facts:end -->
