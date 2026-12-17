@@ -14,6 +14,8 @@ import os
 import re
 from typing import Any
 
+from core.b1_slots import B1_SLOT_SCHEMA, validate_b1_slots
+
 VERSION = "opt021-host-decompose-v1"
 ENV_FLAG = "HERNESS_TASK_DECOMPOSE"
 MAX_SUBTASKS = 3
@@ -96,11 +98,15 @@ def decompose_task(task: str, *, enabled: bool | None = None) -> dict[str, Any]:
     return base
 
 
-def synthesize(plan: dict[str, Any], subanswers: list[dict[str, Any]]) -> dict[str, Any]:
+def synthesize(plan: dict[str, Any], subanswers: list[dict[str, Any]], *,
+               slot_schema: str | None = None, sources: Any = None) -> dict[str, Any]:
     """Deterministic host synthesis from subanswers; never a fresh LLM/read call.
 
     A PASS requires every planned subtask answer present, non-empty, verdict PASS
     and no anti-stagnation/limit stop reason; otherwise PARTIAL/FAIL (never false PASS).
+    Opt-in B1 slot schema: pass ``slot_schema="b1-slots-v1"`` and a ``sources``
+    mapping (or simply ``sources=...``) to require and host-validate the 5+5
+    structured slots. The default string path is unchanged.
     """
     if not isinstance(plan, dict) or not plan.get("decomposed"):
         raise ValueError("plan is not a decomposed task")
@@ -141,12 +147,44 @@ def synthesize(plan: dict[str, Any], subanswers: list[dict[str, Any]]) -> dict[s
         "PARTIAL" if present else "FAIL")
     body = (f"# Синтез декомпозиции (host-only; parent={plan.get('parent_sha256')})\n"
             f"Исходная задача: {plan.get('parent_task', '')}\n\n" + "\n\n".join(parts))
-    return {"schema": "opt021-host-synthesis-v1", "verdict": verdict,
-            "parent_sha256": plan.get("parent_sha256"),
-            "parent_task": plan.get("parent_task", ""), "answer": body, "parts": parts,
-            "subanswers": seen, "provenance": {"parent": plan.get("parent_sha256"),
-            "subtasks": [{"id": st.get("id"), "files": st.get("files", [])} for st in subtasks]},
-            "duplicates": sorted(duplicate_ids)}
+    result: dict[str, Any] = {
+        "schema": "opt021-host-synthesis-v1", "verdict": verdict,
+        "parent_sha256": plan.get("parent_sha256"),
+        "parent_task": plan.get("parent_task", ""), "answer": body, "parts": parts,
+        "subanswers": seen, "provenance": {"parent": plan.get("parent_sha256"),
+        "subtasks": [{"id": st.get("id"), "files": st.get("files", [])} for st in subtasks]},
+        "duplicates": sorted(duplicate_ids),
+    }
+    if slot_schema is None and sources is not None:
+        slot_schema = B1_SLOT_SCHEMA
+    if slot_schema is not None:
+        if slot_schema != B1_SLOT_SCHEMA:
+            raise ValueError(f"unknown slot schema: {slot_schema}")
+        validation = validate_b1_slots(plan, subanswers, sources)
+        base_verdict = result["verdict"]
+        result["base_verdict"] = base_verdict
+        result["slot_schema"] = B1_SLOT_SCHEMA
+        result["slot_validation"] = validation
+        result["slots"] = validation["slots"]
+        result["unfilled"] = validation["unfilled"]
+        result["slot_errors"] = validation["errors"]
+        result["duplicates"] = sorted(set(result["duplicates"]) | set(validation["duplicates"]))
+        result["duplicate_statements"] = validation["duplicate_statements"]
+        result["duplicate_supports"] = validation["duplicate_supports"]
+        result["duplicate_subtask_ids"] = validation["duplicate_subtask_ids"]
+        result["conflicts"] = validation["conflicts"]
+        result["verdict"] = ("PASS" if base_verdict == "PASS" and validation["valid"] else
+                             "FAIL" if base_verdict == "FAIL" else "PARTIAL")
+        result["semantic_review_required"] = True
+        result["semantic_verdict"] = None
+        result["verdict_scope"] = "host_slots_only"
+    return result
+
+
+def synthesize_b1_slots(plan: dict[str, Any], subanswers: list[dict[str, Any]],
+                        sources: Any) -> dict[str, Any]:
+    """Explicit opt-in helper: synthesize with E-0208 B1 5+5 host validation."""
+    return synthesize(plan, subanswers, slot_schema=B1_SLOT_SCHEMA, sources=sources)
 
 
 def dumps(value: Any) -> str:

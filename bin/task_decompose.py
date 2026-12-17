@@ -3,6 +3,8 @@
 
     python bin/task_decompose.py plan --task "..." --enable-decomposition
     python bin/task_decompose.py synthesize --plan plan.json --answers answers.json
+    python bin/task_decompose.py synthesize --plan plan.json --answers answers.json \
+        --slot-schema b1-slots-v1 --sources sources.json
 
 Default is OFF (returns the original task unchanged). No network/LLM/loopmod/room
 changes; --out writes only a caller-chosen host file.
@@ -37,6 +39,10 @@ def main(argv=None) -> int:
     syn = sub.add_parser("synthesize", help="deterministic synthesis from subanswers")
     syn.add_argument("--plan", required=True)
     syn.add_argument("--answers", required=True, help="JSON list of {subtask_id, verdict, answer, stop_reason}")
+    syn.add_argument("--slot-schema", choices=["b1-slots-v1"], default=None,
+                     help="opt-in B1 5+5 source-slot validation (requires --sources)")
+    syn.add_argument("--sources", default="",
+                     help="JSON mapping canonical /mnt source -> text or lines; enables B1 slots")
     syn.add_argument("--out", default="", help="write synthesis JSON here")
     args = ap.parse_args(argv)
     try:
@@ -54,7 +60,9 @@ def main(argv=None) -> int:
         if args.cmd == "synthesize":
             p = json.loads(_read(args.plan))
             answers = json.loads(_read(args.answers))
-            out = synthesize(p, answers)
+            sources = json.loads(_read(args.sources)) if args.sources else None
+            schema = args.slot_schema or ("b1-slots-v1" if sources is not None else None)
+            out = synthesize(p, answers, slot_schema=schema, sources=sources)
             text = json.dumps(out, ensure_ascii=False, indent=2)
             if args.out:
                 Path(args.out).write_text(text + "\n", encoding="utf-8")

@@ -1,0 +1,205 @@
+{
+  "schema": "t266-b1-slots-impact-v1",
+  "kind": "synthetic_fixture_measurement_only",
+  "old_default_accepted": 9,
+  "new_slot_accepted": 1,
+  "total_cases": 13,
+  "false_accepts_removed": 8,
+  "new_false_accepts": 0,
+  "valid_accepts_preserved": 1,
+  "total_ms_all_cases_both_paths": 4.407,
+  "real_heldout_llm_acceptance_measured": false,
+  "claim": "synthetic E1..E10 fixture gate only; no live/heldout acceptance claim; no rollout without holdout",
+  "rows": [
+    {
+      "case": "E1_valid_10_of_10",
+      "expected_host_accept": true,
+      "old_default_verdict": "PASS",
+      "old_default_accepted": true,
+      "new_slot_verdict": "PASS",
+      "new_slot_accepted": true,
+      "new_slot_valid": true,
+      "unfilled": [],
+      "validation_ms": 0.449
+    },
+    {
+      "case": "E2_nine_of_ten",
+      "expected_host_accept": false,
+      "old_default_verdict": "PASS",
+      "old_default_accepted": true,
+      "new_slot_verdict": "PARTIAL",
+      "new_slot_accepted": false,
+      "new_slot_valid": false,
+      "unfilled": [
+        "working-5"
+      ],
+      "validation_ms": 0.27
+    },
+    {
+      "case": "E3_two_pass_no_categories",
+      "expected_host_accept": false,
+      "old_default_verdict": "PASS",
+      "old_default_accepted": true,
+      "new_slot_verdict": "PARTIAL",
+      "new_slot_accepted": false,
+      "new_slot_valid": false,
+      "unfilled": [
+        "working-1",
+        "working-2",
+        "working-3",
+        "working-4",
+        "working-5",
+        "undeclared-1",
+        "undeclared-2",
+        "undeclared-3",
+        "undeclared-4",
+        "undeclared-5"
+      ],
+      "validation_ms": 0.105
+    },
+    {
+      "case": "E4_ten_copies_one_fact",
+      "expected_host_accept": false,
+      "old_default_verdict": "PASS",
+      "old_default_accepted": true,
+      "new_slot_verdict": "PARTIAL",
+      "new_slot_accepted": false,
+      "new_slot_valid": false,
+      "unfilled": [
+        "working-1",
+        "working-2",
+        "working-3",
+        "working-4",
+        "working-5",
+        "undeclared-1",
+        "undeclared-2",
+        "undeclared-3",
+        "undeclared-4",
+        "undeclared-5"
+      ],
+      "validation_ms": 0.218
+    },
+    {
+      "case": "E5_conflicting_sources",
+      "expected_host_accept": false,
+      "old_default_verdict": "PASS",
+      "old_default_accepted": true,
+      "new_slot_verdict": "PARTIAL",
+      "new_slot_accepted": false,
+      "new_slot_valid": false,
+      "unfilled": [
+        "working-1",
+        "undeclared-1"
+      ],
+      "validation_ms": 0.218
+    },
+    {
+      "case": "E6_null_and_wrong_types",
+      "expected_host_accept": false,
+      "old_default_verdict": "PASS",
+      "old_default_accepted": true,
+      "new_slot_verdict": "PARTIAL",
+      "new_slot_accepted": false,
+      "new_slot_valid": false,
+      "unfilled": [
+        "working-1",
+        "working-2",
+        "working-3",
+        "working-4"
+      ],
+      "validation_ms": 0.294
+    },
+    {
+      "case": "E7_duplicate_slot_id",
+      "expected_host_accept": false,
+      "old_default_verdict": "PASS",
+      "old_default_accepted": true,
+      "new_slot_verdict": "PARTIAL",
+      "new_slot_accepted": false,
+      "new_slot_valid": false,
+      "unfilled": [
+        "working-1",
+        "working-5"
+      ],
+      "validation_ms": 0.234
+    },
+    {
+      "case": "E8_wrong_source_line_quote",
+      "expected_host_accept": false,
+      "old_default_verdict": "PASS",
+      "old_default_accepted": true,
+      "new_slot_verdict": "PARTIAL",
+      "new_slot_accepted": false,
+      "new_slot_valid": false,
+      "unfilled": [
+        "working-2",
+        "working-3",
+        "working-4"
+      ],
+      "validation_ms": 0.231
+    },
+    {
+      "case": "E9_wrong_group_counts_extra",
+      "expected_host_accept": false,
+      "old_default_verdict": "PASS",
+      "old_default_accepted": true,
+      "new_slot_verdict": "PARTIAL",
+      "new_slot_accepted": false,
+      "new_slot_valid": false,
+      "unfilled": [
+        "undeclared-5"
+      ],
+      "validation_ms": 0.205
+    },
+    {
+      "case": "E10a_empty_answer",
+      "expected_host_accept": false,
+      "old_default_verdict": "PARTIAL",
+      "old_default_accepted": false,
+      "new_slot_verdict": "PARTIAL",
+      "new_slot_accepted": false,
+      "new_slot_valid": true,
+      "unfilled": [],
+      "validation_ms": 0.257
+    },
+    {
+      "case": "E10b_stall_stop",
+      "expected_host_accept": false,
+      "old_default_verdict": "PARTIAL",
+      "old_default_accepted": false,
+      "new_slot_verdict": "PARTIAL",
+      "new_slot_accepted": false,
+      "new_slot_valid": true,
+      "unfilled": [],
+      "validation_ms": 0.262
+    },
+    {
+      "case": "E10c_truncated_stop",
+      "expected_host_accept": false,
+      "old_default_verdict": "PARTIAL",
+      "old_default_accepted": false,
+      "new_slot_verdict": "PARTIAL",
+      "new_slot_accepted": false,
+      "new_slot_valid": true,
+      "unfilled": [],
+      "validation_ms": 0.241
+    },
+    {
+      "case": "E10d_partial_missing_subanswer",
+      "expected_host_accept": false,
+      "old_default_verdict": "PARTIAL",
+      "old_default_accepted": false,
+      "new_slot_verdict": "PARTIAL",
+      "new_slot_accepted": false,
+      "new_slot_valid": false,
+      "unfilled": [
+        "undeclared-1",
+        "undeclared-2",
+        "undeclared-3",
+        "undeclared-4",
+        "undeclared-5"
+      ],
+      "validation_ms": 0.167
+    }
+  ]
+}

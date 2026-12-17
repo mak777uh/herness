@@ -1,0 +1,137 @@
+diff --git a/bin/task_decompose.py b/bin/task_decompose.py
+index e0d7317c..f8cbf804 100644
+--- a/bin/task_decompose.py
++++ b/bin/task_decompose.py
+@@ -3,6 +3,8 @@
+ 
+     python bin/task_decompose.py plan --task "..." --enable-decomposition
+     python bin/task_decompose.py synthesize --plan plan.json --answers answers.json
++    python bin/task_decompose.py synthesize --plan plan.json --answers answers.json \
++        --slot-schema b1-slots-v1 --sources sources.json
+ 
+ Default is OFF (returns the original task unchanged). No network/LLM/loopmod/room
+ changes; --out writes only a caller-chosen host file.
+@@ -37,6 +39,10 @@ def main(argv=None) -> int:
+     syn = sub.add_parser("synthesize", help="deterministic synthesis from subanswers")
+     syn.add_argument("--plan", required=True)
+     syn.add_argument("--answers", required=True, help="JSON list of {subtask_id, verdict, answer, stop_reason}")
++    syn.add_argument("--slot-schema", choices=["b1-slots-v1"], default=None,
++                     help="opt-in B1 5+5 source-slot validation (requires --sources)")
++    syn.add_argument("--sources", default="",
++                     help="JSON mapping canonical /mnt source -> text or lines; enables B1 slots")
+     syn.add_argument("--out", default="", help="write synthesis JSON here")
+     args = ap.parse_args(argv)
+     try:
+@@ -54,7 +60,9 @@ def main(argv=None) -> int:
+         if args.cmd == "synthesize":
+             p = json.loads(_read(args.plan))
+             answers = json.loads(_read(args.answers))
+-            out = synthesize(p, answers)
++            sources = json.loads(_read(args.sources)) if args.sources else None
++            schema = args.slot_schema or ("b1-slots-v1" if sources is not None else None)
++            out = synthesize(p, answers, slot_schema=schema, sources=sources)
+             text = json.dumps(out, ensure_ascii=False, indent=2)
+             if args.out:
+                 Path(args.out).write_text(text + "\n", encoding="utf-8")
+diff --git a/core/task_scope.py b/core/task_scope.py
+index 48df71a4..e814b2d3 100644
+--- a/core/task_scope.py
++++ b/core/task_scope.py
+@@ -14,6 +14,8 @@ import os
+ import re
+ from typing import Any
+ 
++from core.b1_slots import B1_SLOT_SCHEMA, validate_b1_slots
++
+ VERSION = "opt021-host-decompose-v1"
+ ENV_FLAG = "HERNESS_TASK_DECOMPOSE"
+ MAX_SUBTASKS = 3
+@@ -96,11 +98,15 @@ def decompose_task(task: str, *, enabled: bool | None = None) -> dict[str, Any]:
+     return base
+ 
+ 
+-def synthesize(plan: dict[str, Any], subanswers: list[dict[str, Any]]) -> dict[str, Any]:
++def synthesize(plan: dict[str, Any], subanswers: list[dict[str, Any]], *,
++               slot_schema: str | None = None, sources: Any = None) -> dict[str, Any]:
+     """Deterministic host synthesis from subanswers; never a fresh LLM/read call.
+ 
+     A PASS requires every planned subtask answer present, non-empty, verdict PASS
+     and no anti-stagnation/limit stop reason; otherwise PARTIAL/FAIL (never false PASS).
++    Opt-in B1 slot schema: pass ``slot_schema="b1-slots-v1"`` and a ``sources``
++    mapping (or simply ``sources=...``) to require and host-validate the 5+5
++    structured slots. The default string path is unchanged.
+     """
+     if not isinstance(plan, dict) or not plan.get("decomposed"):
+         raise ValueError("plan is not a decomposed task")
+@@ -141,12 +147,44 @@ def synthesize(plan: dict[str, Any], subanswers: list[dict[str, Any]]) -> dict[s
+         "PARTIAL" if present else "FAIL")
+     body = (f"# Синтез декомпозиции (host-only; parent={plan.get('parent_sha256')})\n"
+             f"Исходная задача: {plan.get('parent_task', '')}\n\n" + "\n\n".join(parts))
+-    return {"schema": "opt021-host-synthesis-v1", "verdict": verdict,
+-            "parent_sha256": plan.get("parent_sha256"),
+-            "parent_task": plan.get("parent_task", ""), "answer": body, "parts": parts,
+-            "subanswers": seen, "provenance": {"parent": plan.get("parent_sha256"),
+-            "subtasks": [{"id": st.get("id"), "files": st.get("files", [])} for st in subtasks]},
+-            "duplicates": sorted(duplicate_ids)}
++    result: dict[str, Any] = {
++        "schema": "opt021-host-synthesis-v1", "verdict": verdict,
++        "parent_sha256": plan.get("parent_sha256"),
++        "parent_task": plan.get("parent_task", ""), "answer": body, "parts": parts,
++        "subanswers": seen, "provenance": {"parent": plan.get("parent_sha256"),
++        "subtasks": [{"id": st.get("id"), "files": st.get("files", [])} for st in subtasks]},
++        "duplicates": sorted(duplicate_ids),
++    }
++    if slot_schema is None and sources is not None:
++        slot_schema = B1_SLOT_SCHEMA
++    if slot_schema is not None:
++        if slot_schema != B1_SLOT_SCHEMA:
++            raise ValueError(f"unknown slot schema: {slot_schema}")
++        validation = validate_b1_slots(plan, subanswers, sources)
++        base_verdict = result["verdict"]
++        result["base_verdict"] = base_verdict
++        result["slot_schema"] = B1_SLOT_SCHEMA
++        result["slot_validation"] = validation
++        result["slots"] = validation["slots"]
++        result["unfilled"] = validation["unfilled"]
++        result["slot_errors"] = validation["errors"]
++        result["duplicates"] = sorted(set(result["duplicates"]) | set(validation["duplicates"]))
++        result["duplicate_statements"] = validation["duplicate_statements"]
++        result["duplicate_supports"] = validation["duplicate_supports"]
++        result["duplicate_subtask_ids"] = validation["duplicate_subtask_ids"]
++        result["conflicts"] = validation["conflicts"]
++        result["verdict"] = ("PASS" if base_verdict == "PASS" and validation["valid"] else
++                             "FAIL" if base_verdict == "FAIL" else "PARTIAL")
++        result["semantic_review_required"] = True
++        result["semantic_verdict"] = None
++        result["verdict_scope"] = "host_slots_only"
++    return result
++
++
++def synthesize_b1_slots(plan: dict[str, Any], subanswers: list[dict[str, Any]],
++                        sources: Any) -> dict[str, Any]:
++    """Explicit opt-in helper: synthesize with E-0208 B1 5+5 host validation."""
++    return synthesize(plan, subanswers, slot_schema=B1_SLOT_SCHEMA, sources=sources)
+ 
+ 
+ def dumps(value: Any) -> str:
+diff --git a/tests/test_contracts.py b/tests/test_contracts.py
+index 807bd172..856e300e 100644
+--- a/tests/test_contracts.py
++++ b/tests/test_contracts.py
+@@ -1209,6 +1209,16 @@ def _():
+     assert proc.returncode == 0, (proc.stdout or "") + (proc.stderr or "")
+ 
+ 
++@case("T-266: opt-in B1 5+5 source slots — host validator E1..E10, legacy string path preserved", False)
++def _():
++    import subprocess
++
++    proc = subprocess.run(
++        [sys.executable, str(Path(__file__).with_name("t266_b1_slots_cases.py"))],
++        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
++    assert proc.returncode == 0, (proc.stdout or "") + (proc.stderr or "")
++
++
+ @case("T-131: lead_cycle — fail делает цикл красным, warn не валит, отчёт содержит итог", False)
+ def _():
+     red = summarize([

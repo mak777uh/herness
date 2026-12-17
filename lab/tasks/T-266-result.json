@@ -1,0 +1,76 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-266 E1..E10 host validator 34/34: valid 10/10 PASS, 9/10 unfilled, local PASS without categories fail, 10 copies, conflicts, null/types, duplicate slot/subtask, wrong source/line/quote, counts/extra, empty/stall/truncated; legacy string path preserved",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "T-266 old T-172 task_scope 20/20; T-265 fix 16/16; test_contracts 83/83; CLI --slot-schema/--sources opt-in tested",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "T-266 synthetic impact: 13 fixtures old default accepted 9, new host accepted 1, false accepts removed 8, new false 0, valid preserved 1; real held-out LLM acceptance NOT measured; no rollout claim",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-266-evidence/summary.json",
+      "sha256": "87f6c24eb01c7f795f55a30ecc14666d1013920b54e2c83b16e775f6dd96a943"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-266-evidence/REPORT.md",
+      "sha256": "5b65fb784588c0ae4b210ab5c99e31ea2936048dda1dd9286ed8a1692d8631a0"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-266-evidence/impact.json",
+      "sha256": "d267df1a2b7f074b4248914a7de66fe667d53f91f46f120e6d97cd3f81fa6821"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-266-evidence/t266-tests.txt",
+      "sha256": "7f7d6bd661044e338a680b72894221a5e34215881adec963f688c86ff7ecd3ed"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-266-evidence/old-task-scope-tests.txt",
+      "sha256": "799e6ca5aff62f9b37732cc0c752784f17fb2eeac904af520bab9967134d2f22"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-266-evidence/t265-tests.txt",
+      "sha256": "dac9b6772b1f099de9a71e63d9edcb22c24aabb5d541fade6eab54482e52065b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-266-evidence/test-contracts.txt",
+      "sha256": "24c17141270ee456ae9cfa7a9cf7663d0532d8dd98ff945630813505eaf6404f"
+    },
+    {
+      "kind": "file",
+      "ref": "core/b1_slots.py",
+      "sha256": "c855bf1e1d7f010bb5c0021c5df0350368b21ef1f0ba784ff394704123bb8fc9"
+    },
+    {
+      "kind": "file",
+      "ref": "core/task_scope.py",
+      "sha256": "98af6ccf1916facb5b9ac9ad546c7e05251b53cc9c3422bfb758336251614912"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/t266_b1_slots_cases.py",
+      "sha256": "73a38c27082a44161c80bb0dd07ad5223b55a9e2d7d44362ebe2b379a8c357ff"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/task_decompose.py",
+      "sha256": "29152211cb0e2dd33567b4ebcfa840f881b7de9b8562c8cc5e056f13d9a9a01e"
+    }
+  ],
+  "limitations": "T-266 PASS for opt-in host B1 5+5 slot validator prototype. Implemented core/b1_slots.py + core/task_scope.py optional slot_schema/sources (and synthesize_b1_slots), CLI opt-in flags; exactly 5 working + 5 undeclared stable slots with statement/source/line/quote, unfilled, strict types/null, duplicate slot/subtask IDs, counts, uniqueness, quote-on-source-line, wrong source and conflicts; local PASS without slots cannot make parent PASS; valid 10/10 host PASS; semantic review separate (semantic_verdict null). E1..E10 34/34, old T-172 20/20, T-265 16/16, test_contracts 83/83. Synthetic pre/post: old default accepted 9/13 vs new 1/13, 8 false accepts removed, 0 new false, 1 valid preserved; 4.407 ms. REAL held-out LLM acceptance NOT measured; no rollout claim; E-0208 remains running. No loopmod/accept/gates/prompt/budget/retry/active/sealed changes; B1/B5 questions unchanged."
+}

@@ -1,0 +1,227 @@
+{
+  "task": "T-266 E-0208 successor: opt-in host B1 5+5 source-slot validator (prototype)",
+  "verdict": "PASS",
+  "head": "4fd3d7410b7105f5606055412f39d240b41ae5c9",
+  "implementation": {
+    "core/b1_slots.py": "validate_b1_slots(plan, subanswers, sources): pure host deterministic; expected working-1..5 + undeclared-1..5; slot_id/group/statement/source/line/quote; line 1-based int; quote must be exact substring of source line from canonical plan source; unfilled; types/null; duplicate slot IDs/subtask IDs; duplicate statements/supports; conflicts (same statement different support); wrong source; exact counts; semantic_review_required=True, semantic_verdict=None, verdict_scope=host_slots_only",
+    "core/task_scope.py": "synthesize(plan, subanswers, slot_schema=\"b1-slots-v1\", sources=mapping) and synthesize_b1_slots(plan, subanswers, sources); passing sources alone also opts in; default old string path unchanged; local base PASS required for parent PASS; local PASS without slots fails; top-level slot_validation/unfilled/slot_errors/conflicts/duplicates plus base_verdict; parent verdict PASS only if base PASS and valid slots",
+    "bin/task_decompose.py": "CLI synthesize --slot-schema b1-slots-v1 --sources sources.json (optional opt-in; default CLI unchanged)",
+    "tests/t266_b1_slots_cases.py": "E1..E10 independent expectations + legacy/CLI/opt-in checks, 34/34"
+  },
+  "tests": {
+    "t266_b1_slots": "34/34",
+    "old_T172_task_scope": "20/20",
+    "T265_fix": "16/16",
+    "test_contracts": "83/83",
+    "prereg_check": "sealed E-0208 and registry valid; lab validate 209 experiments",
+    "seal": "0 problems",
+    "pointers": "0 problems (after final report check)"
+  },
+  "impact": {
+    "schema": "t266-b1-slots-impact-v1",
+    "kind": "synthetic_fixture_measurement_only",
+    "old_default_accepted": 9,
+    "new_slot_accepted": 1,
+    "total_cases": 13,
+    "false_accepts_removed": 8,
+    "new_false_accepts": 0,
+    "valid_accepts_preserved": 1,
+    "total_ms_all_cases_both_paths": 4.407,
+    "real_heldout_llm_acceptance_measured": false,
+    "claim": "synthetic E1..E10 fixture gate only; no live/heldout acceptance claim; no rollout without holdout",
+    "rows": [
+      {
+        "case": "E1_valid_10_of_10",
+        "expected_host_accept": true,
+        "old_default_verdict": "PASS",
+        "old_default_accepted": true,
+        "new_slot_verdict": "PASS",
+        "new_slot_accepted": true,
+        "new_slot_valid": true,
+        "unfilled": [],
+        "validation_ms": 0.449
+      },
+      {
+        "case": "E2_nine_of_ten",
+        "expected_host_accept": false,
+        "old_default_verdict": "PASS",
+        "old_default_accepted": true,
+        "new_slot_verdict": "PARTIAL",
+        "new_slot_accepted": false,
+        "new_slot_valid": false,
+        "unfilled": [
+          "working-5"
+        ],
+        "validation_ms": 0.27
+      },
+      {
+        "case": "E3_two_pass_no_categories",
+        "expected_host_accept": false,
+        "old_default_verdict": "PASS",
+        "old_default_accepted": true,
+        "new_slot_verdict": "PARTIAL",
+        "new_slot_accepted": false,
+        "new_slot_valid": false,
+        "unfilled": [
+          "working-1",
+          "working-2",
+          "working-3",
+          "working-4",
+          "working-5",
+          "undeclared-1",
+          "undeclared-2",
+          "undeclared-3",
+          "undeclared-4",
+          "undeclared-5"
+        ],
+        "validation_ms": 0.105
+      },
+      {
+        "case": "E4_ten_copies_one_fact",
+        "expected_host_accept": false,
+        "old_default_verdict": "PASS",
+        "old_default_accepted": true,
+        "new_slot_verdict": "PARTIAL",
+        "new_slot_accepted": false,
+        "new_slot_valid": false,
+        "unfilled": [
+          "working-1",
+          "working-2",
+          "working-3",
+          "working-4",
+          "working-5",
+          "undeclared-1",
+          "undeclared-2",
+          "undeclared-3",
+          "undeclared-4",
+          "undeclared-5"
+        ],
+        "validation_ms": 0.218
+      },
+      {
+        "case": "E5_conflicting_sources",
+        "expected_host_accept": false,
+        "old_default_verdict": "PASS",
+        "old_default_accepted": true,
+        "new_slot_verdict": "PARTIAL",
+        "new_slot_accepted": false,
+        "new_slot_valid": false,
+        "unfilled": [
+          "working-1",
+          "undeclared-1"
+        ],
+        "validation_ms": 0.218
+      },
+      {
+        "case": "E6_null_and_wrong_types",
+        "expected_host_accept": false,
+        "old_default_verdict": "PASS",
+        "old_default_accepted": true,
+        "new_slot_verdict": "PARTIAL",
+        "new_slot_accepted": false,
+        "new_slot_valid": false,
+        "unfilled": [
+          "working-1",
+          "working-2",
+          "working-3",
+          "working-4"
+        ],
+        "validation_ms": 0.294
+      },
+      {
+        "case": "E7_duplicate_slot_id",
+        "expected_host_accept": false,
+        "old_default_verdict": "PASS",
+        "old_default_accepted": true,
+        "new_slot_verdict": "PARTIAL",
+        "new_slot_accepted": false,
+        "new_slot_valid": false,
+        "unfilled": [
+          "working-1",
+          "working-5"
+        ],
+        "validation_ms": 0.234
+      },
+      {
+        "case": "E8_wrong_source_line_quote",
+        "expected_host_accept": false,
+        "old_default_verdict": "PASS",
+        "old_default_accepted": true,
+        "new_slot_verdict": "PARTIAL",
+        "new_slot_accepted": false,
+        "new_slot_valid": false,
+        "unfilled": [
+          "working-2",
+          "working-3",
+          "working-4"
+        ],
+        "validation_ms": 0.231
+      },
+      {
+        "case": "E9_wrong_group_counts_extra",
+        "expected_host_accept": false,
+        "old_default_verdict": "PASS",
+        "old_default_accepted": true,
+        "new_slot_verdict": "PARTIAL",
+        "new_slot_accepted": false,
+        "new_slot_valid": false,
+        "unfilled": [
+          "undeclared-5"
+        ],
+        "validation_ms": 0.205
+      },
+      {
+        "case": "E10a_empty_answer",
+        "expected_host_accept": false,
+        "old_default_verdict": "PARTIAL",
+        "old_default_accepted": false,
+        "new_slot_verdict": "PARTIAL",
+        "new_slot_accepted": false,
+        "new_slot_valid": true,
+        "unfilled": [],
+        "validation_ms": 0.257
+      },
+      {
+        "case": "E10b_stall_stop",
+        "expected_host_accept": false,
+        "old_default_verdict": "PARTIAL",
+        "old_default_accepted": false,
+        "new_slot_verdict": "PARTIAL",
+        "new_slot_accepted": false,
+        "new_slot_valid": true,
+        "unfilled": [],
+        "validation_ms": 0.262
+      },
+      {
+        "case": "E10c_truncated_stop",
+        "expected_host_accept": false,
+        "old_default_verdict": "PARTIAL",
+        "old_default_accepted": false,
+        "new_slot_verdict": "PARTIAL",
+        "new_slot_accepted": false,
+        "new_slot_valid": true,
+        "unfilled": [],
+        "validation_ms": 0.241
+      },
+      {
+        "case": "E10d_partial_missing_subanswer",
+        "expected_host_accept": false,
+        "old_default_verdict": "PARTIAL",
+        "old_default_accepted": false,
+        "new_slot_verdict": "PARTIAL",
+        "new_slot_accepted": false,
+        "new_slot_valid": false,
+        "unfilled": [
+          "undeclared-1",
+          "undeclared-2",
+          "undeclared-3",
+          "undeclared-4",
+          "undeclared-5"
+        ],
+        "validation_ms": 0.167
+      }
+    ]
+  },
+  "scope": "no loopmod/accept/gates/prompt/budget/retry/active changes; no sealed E-0208 rewrite; only opt-in host validator + CLI flag + tests + evidence/bookkeeping; B1/B5 questions untouched; semantic truth manually separate; real held-out LLM acceptance NOT measured, synthetic only, no rollout claim",
+  "ci": "pending at finalize; previous T-265 4fd3d741 CI 49977504836 success"
+}
