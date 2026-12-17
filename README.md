@@ -13,7 +13,7 @@
 [Установка](#быстрый-старт) · [Что уже работает](#что-уже-работает) · [Куда движемся](#куда-движемся) · [Статус](STATUS.md) · [Релизы](https://github.com/mak777uh/herness/releases)
 
 <!-- herness-daily:begin -->
-**README обновлён:** 16.12.2026. Свежие факты — [STATUS.md](STATUS.md) (обновляется автоматически раз в сутки); релизы — [herness](https://github.com/mak777uh/herness/releases), [клиент](https://github.com/mak777uh/herness/releases) (теги `ui-v*`).
+**README обновлён:** 17.12.2026. Свежие факты — [STATUS.md](STATUS.md) (обновляется автоматически раз в сутки); релизы — [herness](https://github.com/mak777uh/herness/releases), [клиент](https://github.com/mak777uh/herness/releases) (теги `ui-v*`).
 <!-- herness-daily:end -->
 
 > **English.** Herness is a personal agent harness: an agent works in an isolated Linux room with read-only tools and an append-only journal, while a desktop client talks to it and the owner controls the boundaries. It is a research preview with a Windows bundle; the basic slice works, many capabilities are planned, and the limits are documented. Russian text is authoritative.
