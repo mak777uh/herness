@@ -20,10 +20,10 @@
 - Runtime herness (корень) с:
   - `core-rs/accept-run.ps1`,
   - `core-rs/boot/vmlinuz-own-hardened2` и `initramfs.cpio.gz`,
-  - `core-rs/acc.img` (образ комнаты; собирается `python bin/build_room.py --build`),
-  - `core-rs/hs-core` (собранный Rust-цикл),
+  - `acc.img` в `core-rs/` (образ комнаты; собирается `python bin/build_room.py --build`),
+  - `hs-core` в `core-rs/` (собранный Rust-цикл),
   - `lab/room.json`, `bin/bridge.py`, `bin/room_ui.py`, `bin/build_room.py`,
-  - документацией комнаты (`README.md`, `CLAIMS.md`, `NOT-CLAIMED.md`, `docs/`, `runs/dump/`,
+  - документацией комнаты (`README.md`, `CLAIMS.md`, `NOT-CLAIMED.md`, `herness-ui/docs/`, `runs/dump/`,
     `history/gitlog.txt` — то, что перечислено в `lab/room.json`).
 - **WSL2 + Ubuntu** (в ней loop-mount/образ комнаты), **QEMU** (`qemu-system-x86_64.exe`),
   **PowerShell 7** (`pwsh`), **Python 3.13**.
@@ -102,4 +102,4 @@ cargo build --release --bins
 ```
 
 Тесты: `cargo test` (35 тестов на 15.12.2026). Релиз собирается GitHub Actions на windows-latest
-по тегу `v*` (`.github/workflows/release.yml`).
+по тегу `ui-v*` (`.github/workflows/ui-release.yml`).

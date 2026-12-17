@@ -1,0 +1,126 @@
+name: ui-release-windows
+
+on:
+  push:
+    tags:
+      - "ui-v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing git tag to release (e.g. ui-v0.2.6)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-windows-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: herness-ui
+    steps:
+      - name: Resolve tag
+        id: tag
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $tag = "${{ inputs.tag || github.ref_name }}"
+          if ($tag -notmatch '^ui-v\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$') {
+            throw "invalid release tag: $tag"
+          }
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          Write-Output "release tag: $tag"
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.tag.outputs.tag }}
+          fetch-depth: 0
+
+      - name: Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "herness-ui"
+
+      - name: Test
+        run: cargo test --release
+
+      - name: Build
+        run: cargo build --release --bins
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $tag = "${{ steps.tag.outputs.tag }}"
+          $dist = "dist"
+          New-Item -ItemType Directory -Force -Path $dist | Out-Null
+          Copy-Item "target/release/herness-ui.exe" $dist
+          Copy-Item "target/release/herness-cli.exe" $dist
+          Copy-Item "assets/herness.ico" $dist
+          Copy-Item "README.md" $dist
+          Copy-Item "INSTALL.md" $dist
+          Copy-Item "LICENSES" $dist -Recurse
+          $zip = "herness-ui-$tag-windows-x64.zip"
+          Compress-Archive -Path "$dist\*" -DestinationPath $zip -Force
+          $sums = @()
+          foreach ($f in @($zip, "$dist/herness-ui.exe", "$dist/herness-cli.exe")) {
+            $h = (Get-FileHash $f -Algorithm SHA256).Hash
+            $sums += "$h  $(Split-Path $f -Leaf)"
+          }
+          $sums | Set-Content -Path "SHA256SUMS.txt" -Encoding ascii
+          Get-Content "SHA256SUMS.txt"
+
+      - name: Verify built archive (mandatory before publish)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $tag = "${{ steps.tag.outputs.tag }}"
+          pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/verify_release_archive.ps1 -Zip "herness-ui-$tag-windows-x64.zip" -Sums "SHA256SUMS.txt" -ExeDir "dist"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.tag }}
+          name: herness-ui ${{ steps.tag.outputs.tag }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            herness-ui/herness-ui-*-windows-x64.zip
+            herness-ui/dist/herness-ui.exe
+            herness-ui/dist/herness-cli.exe
+            herness-ui/SHA256SUMS.txt
+
+      - name: Verify published release assets (no tag/asset rewrite)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $tag = "${{ steps.tag.outputs.tag }}"
+          $repo = "${{ github.repository }}"
+          $rel = gh release view $tag -R $repo --json assets,isDraft,isPrerelease | ConvertFrom-Json
+          if ($rel.isDraft) { throw "release $tag is draft" }
+          $need = @("herness-ui-$tag-windows-x64.zip", "herness-ui.exe", "herness-cli.exe", "SHA256SUMS.txt")
+          $names = @($rel.assets | ForEach-Object { $_.name })
+          $missing = @($need | Where-Object { $names -notcontains $_ })
+          if ($missing.Count -gt 0) { throw ("missing assets: " + ($missing -join ', ')) }
+          $tmp = Join-Path $env:TEMP ("herness-ui-published-" + $tag)
+          Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force -Path $tmp | Out-Null
+          try {
+            gh release download $tag -R $repo -D $tmp --clobber
+            if ($LASTEXITCODE -ne 0) { throw "gh release download failed rc=$LASTEXITCODE" }
+            pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/verify_release_archive.ps1 -Zip (Join-Path $tmp "herness-ui-$tag-windows-x64.zip") -Sums (Join-Path $tmp "SHA256SUMS.txt") -ExeDir $tmp
+          } finally {
+            Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
+          }
