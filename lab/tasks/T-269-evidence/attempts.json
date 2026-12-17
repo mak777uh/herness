@@ -1,0 +1,29 @@
+{
+ "attempts": [
+  {
+   "block": "mock",
+   "attempt": 1,
+   "status": "not_executed",
+   "reason": "bridge.py refused non-loopback bind on 192.168.112.1:8790 without --allow-remote; wait_port failed before e2e/room_ui started; no rows, lock free, active untouched"
+  },
+  {
+   "block": "mock",
+   "attempt": 2,
+   "status": "executed",
+   "stamp": "20261217-082032",
+   "rows": 4,
+   "pass": 4,
+   "note": "same local mock holder; only temp mock bridge command gained --allow-remote; e2e ran once"
+  },
+  {
+   "block": "real",
+   "attempt": 1,
+   "status": "executed",
+   "stamp": "20261217-082215",
+   "rows": 4,
+   "pass": 4,
+   "note": "single real block; no retries after results"
+  }
+ ],
+ "no_retry_until_pass": "No outcome-based reruns: the only repeated setup step was mock bridge bind refusal with zero rows before e2e; after fixing temp-only bind flag, mock and real were each executed once. Any failing rows would be preserved."
+}

@@ -1,0 +1,27 @@
+{
+ "schema": "t269-m1-direct-v1",
+ "created": "2026-12-17",
+ "note": "T-269 controlled M1: same two direct prompts, two cycles (M then R)",
+ "questions": [
+  {
+   "id": "m1-direct-1",
+   "suite": "m1-direct",
+   "prompt": "привеь"
+  },
+  {
+   "id": "m1-direct-2",
+   "suite": "m1-direct",
+   "prompt": "расскажи стих"
+  },
+  {
+   "id": "m1-direct-3",
+   "suite": "m1-direct",
+   "prompt": "привеь"
+  },
+  {
+   "id": "m1-direct-4",
+   "suite": "m1-direct",
+   "prompt": "расскажи стих"
+  }
+ ]
+}

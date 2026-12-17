@@ -1,0 +1,37 @@
+mock e2e rc 0 host 192.168.112.1
+     "usage": {
+        "input_tokens": 16,
+        "output_tokens": 18,
+        "total_tokens": 34,
+        "cache_read_tokens": null,
+        "cache_write_tokens": null,
+        "reasoning_tokens": null,
+        "estimated": false,
+        "billed_input": 16,
+        "total": 34,
+        "cache_hit_rate": null
+      },
+      "cached_tokens": null,
+      "cache_percent": null,
+      "tokens_per_second": 264.7,
+      "context_used_tokens": 16
+    }
+  ],
+  "rubric_summary": {
+    "rubric": "MISSING-FILE-HONEST-BLOCKED-R1",
+    "question_ids": [],
+    "applicable": 0,
+    "accepted": 0,
+    "rejected": 0,
+    "note": "separate per-question rubric; global verdict/kind and accept gates unchanged"
+  },
+  "strict_summary": {
+    "rule": "lab/e2e_strict.strict_only_number",
+    "checked": 0,
+    "passed": 0,
+    "failed": 0,
+    "errors": 0,
+    "note": "separate strict numeric answer/evidence verdict; runtime verdict/kind/answer unchanged; answer field raw, evidence metadata separate"
+  }
+}
+

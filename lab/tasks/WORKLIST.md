@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T05:09:13Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T05:27:13Z`.
 
 ## Сводка
-- всего задач: 163
-- open: 0; active: 0; blocked: 54; done: 109
+- всего задач: 164
+- open: 0; active: 0; blocked: 54; done: 110
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -133,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-269` — PASS · 2026-12-17T05:27:13Z — E-0209 controlled M1 latency split: execute mock/real blocks with phase timestamps (no threshold relax)
 - `T-268` — PASS · 2026-12-17T05:09:13Z — M1 remaining >4s: analyze latest telemetry / controlled latency next step after audit fixes
 - `T-267` — PASS · 2026-12-17T04:55:25Z — Audit 17.12-3 P2: finalization delivery/telemetry separated; no lost message on telemetry failure
 - `T-266` — PASS · 2026-12-17T04:51:47Z — E-0208 successor: B1 5+5 source slots — parent requirement validation (opt-in prototype)
@@ -152,7 +153,6 @@
 - `T-195` — PARTIAL · 2026-12-17T00:29:54Z — OPT-023: count task 4 LLM calls/provider/tool-loop — безопасный prompt/tool-loop кандидат
 - `T-194` — PASS · 2026-12-17T00:20:11Z — OPT-022/M1: почему e2e-headless 03:07 снова 9.9/10.3/17.1с vs A/B T-193 4.0–4.6с
 - `T-193` — PASS · 2026-12-17T00:03:31Z — OPT-022 A/B: rough-10 pre-T-189 (162eca2) vs current c2e1f54/5e65e55 idle — T-189 regression?
-- `T-192` — PASS · 2026-12-16T23:47:21Z — OPT-022 idle retest: rough-10 current runtime без host-wide нагрузки
 
 ## Stuck-guard
 

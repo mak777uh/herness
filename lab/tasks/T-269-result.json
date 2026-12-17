@@ -1,0 +1,56 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-269 E-0209 mock block (local fixed provider; temp bridge 192.168.112.1:8790; active 127.0.0.1:8790 untouched): 4/4 PASS calls1, server 3.7/3.5/3.4/3.3s, HTTP 3.75/3.52/3.44/3.38, provider 68–88ms, host path all <=4s; raw rows/journal/stream/debug logs",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "T-269 real block same 2 direct prompts x2: 4/4 PASS calls1, server 5.6/7.8/5.8/6.7s, HTTP 5.66/7.9/5.87/6.71, provider 1732–3896ms; all >4s; provider delta +2248ms vs host_total delta +486.5ms; provider/rounds-bound per E-0209; M1 PARTIAL",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "T-269 HERNESS_ACCEPT_PROFILE phase logs and probes: prewarm ~0.58–0.74s, warm→accept ~0.35–0.48s, accept→finish ~0.51–0.70s explain wall−warm_ask; pwsh child 614–747ms (>0.5s), lock/listeners clean; no unexplained >1s",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-269-evidence/summary.json",
+      "sha256": "1b49c0d5689580082fd1e58f25f6f20be1efbb372eaad4792f6d444831591d80"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-269-evidence/REPORT.md",
+      "sha256": "c4ebfb336a8f603fe628b69f2c4df1698dd9b26ad07e7b4e8be1c434d842ef24"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-269-evidence/analysis.json",
+      "sha256": "0b49c86a6c8c67c5db6a91989e6c2f75b1ce336f3503dc916c97de4854a1b6c7"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-269-evidence/host-probes.jsonl",
+      "sha256": "8aeaed2caf38cbaf6f36cca92285e1edb1a0c67a9163b3c03cd7a88bdce95dea"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-269-evidence/attempts.json",
+      "sha256": "a7eaef2945f631ab9472af83cf07e8550fa21b28b6266b0a9a22041e0222a1e7"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-269-evidence/mock-bridge-sanitized.log",
+      "sha256": "3eae73556f8e26de2602bd4f40d41566a63c15b4a0c014a32123be0fd4a82802"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-269-evidence/coverage-after.json",
+      "sha256": "dbd2f4fc110bfeafb71c4ed29ba0cc615977aad4d68f8bd87f6a6c5430dbc03e"
+    }
+  ],
+  "limitations": "T-269 PASS (execution/decision) with M1 remaining PARTIAL. Executed E-0209 controlled blocks, same two direct prompts x2, temp 8792/8797+lock, HERNESS_ACCEPT_PROFILE=1, no outcome retries: mock local fixed provider (temp bridge host LAN 192.168.112.1:8790; active 127.0.0.1:8790 untouched) 4/4 PASS calls1, server 3.7/3.5/3.4/3.3s/HTTP 3.75/3.52/3.44/3.38 all <=4; real 4/4 PASS calls1, server 5.6/7.8/5.8/6.7s/HTTP 5.66/7.9/5.87/6.71 all >4. Median totals 2844.5 vs 5546ms; provider 78 vs 2326ms (+2248ms), host_total 2764.5 vs 3251ms (+486.5ms), enqueue +155ms, room +91ms; provider delta dominates (83% of total delta), E-0195 provider-bound 2/4 real rows -> provider/rounds-bound per pre-agreed E-0209 rule; no low-risk code fix, M1 stays PARTIAL. Phase logs explain wall−warm_ask via prewarm/warm→accept/accept→finish; pwsh child probes 614–747ms (>0.5) but mock host path already <=4; persistent worker/Python launcher is a separate host A/B candidate; primary next is provider/effort separate prereg. No code/threshold/prompt/budget/retry/active/existing-sealed changes; E-0209 registry closed. First mock setup attempt failed bridge bind without --allow-remote before any e2e rows; temp-only flag then one executed mock block and one real block; no outcome retries. CI pending at finalize."
+}
