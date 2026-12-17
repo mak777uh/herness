@@ -1,0 +1,71 @@
+--- before/run_e2e.py
++++ after/run_e2e.py
+@@ -8,6 +8,7 @@
+ from __future__ import annotations
+ 
+ import argparse
++import hashlib
+ import json
+ import re
+ import subprocess
+@@ -28,6 +29,7 @@
+ if str(DEFAULT_REPO) not in sys.path:
+     sys.path.insert(0, str(DEFAULT_REPO))
+ from lab.e2e_instruction import build_prompts  # T-196 canonical question instruction (E-0197)
++from lab.e2e_strict import evaluate_number_answer, line_count_evidence, strict_numeric_only  # T-259
+ 
+ 
+ def now_utc() -> str:
+@@ -40,6 +42,10 @@
+ 
+ def file_lines(repo: Path, name: str) -> int:
+     return len(file_text(repo, name).splitlines())
++
++
++def file_digest(repo: Path, name: str) -> str:
++    return hashlib.sha256((repo / name).read_bytes()).hexdigest()
+ 
+ 
+ def first_line(repo: Path, name: str) -> str:
+@@ -116,6 +122,7 @@
+         if kind == "number_file":
+             try:
+                 snap["lines:" + chk["file"]] = file_lines(repo, chk["file"])
++                snap["digest:" + chk["file"]] = file_digest(repo, chk["file"])
+             except Exception as e:
+                 snap["lines:" + chk["file"]] = f"ERR: {e}"
+         elif kind == "first_line":
+@@ -140,15 +147,31 @@
+         except Exception as e:
+             res.update({"error": f"cannot read {name}: {e}", "result": "error"})
+             return res
++        if not isinstance(expected, int) or isinstance(expected, bool):
++            res.update({"error": f"invalid expected line count for {name}: {expected!r}", "result": "error"})
++            return res
+         nums = re.findall(r"(?<!\d)\d+(?!\d)", a)
++        strict_only = strict_numeric_only(a, expected)
++        digest = (snap or {}).get("digest:" + name)
++        if not isinstance(digest, str) or len(digest) != 64:
++            try:
++                digest = file_digest(repo, name)
++            except Exception:
++                digest = ""
++        evidence = line_count_evidence(name, int(expected), digest, complete=True)
++        answer_vs_evidence = evaluate_number_answer(a, expected, evidence)
++        ok = (answer_vs_evidence["result"] == "ok") if check.get("strict_only_number") else (str(expected) in nums)
+         res.update({
+             "file": name,
+             "expected": expected,
+             "numbers_in_answer": nums[:12],
+             "expected_source": "snapshot_before_run" if snap and ("lines:" + name) in snap else "read_at_eval",
+             "correct_number": str(expected) in nums,
+-            "strict_only_number": a.strip() == str(expected),
+-            "result": "ok" if str(expected) in nums else "fail",
++            "strict_only_number": strict_only,
++            "answer_ok": answer_vs_evidence["answer_ok"],
++            "evidence": evidence,
++            "answer_vs_evidence": answer_vs_evidence,
++            "result": "ok" if ok else "fail",
+         })
+     elif kind == "first_line":
+         name = check["file"]

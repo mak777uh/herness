@@ -1,0 +1,111 @@
+{
+  "task": "T-259 audit 17.12-3 P1 strict numeric count + answer vs evidence",
+  "verdict": "PASS",
+  "base_head": "89b85995555e20a48a9c84779177a475133518ea",
+  "red": {
+    "old_evaluator": "C:\\111\\herness\\lab\\tasks\\T-196-evidence\\after-run_e2e.py",
+    "old_evaluator_sha256": "043b48774a627a7b162d04bba638ff291309573cf7eefeb7fdced434fb3f4170",
+    "old_live_runner_sha256": "043b48774a627a7b162d04bba638ff291309573cf7eefeb7fdced434fb3f4170",
+    "old_result_rule": "ok iff expected number appears in answer; strict_only_number computed but unused",
+    "isolated": [
+      {
+        "answer": "Не 44, а 45",
+        "old_result": "ok",
+        "old_strict_only_number": false
+      },
+      {
+        "answer": "44 — файл прочитан, всего строк 44",
+        "old_result": "ok",
+        "old_strict_only_number": false
+      },
+      {
+        "answer": "44 строки",
+        "old_result": "ok",
+        "old_strict_only_number": false
+      },
+      {
+        "answer": "44 45",
+        "old_result": "ok",
+        "old_strict_only_number": false
+      },
+      {
+        "answer": "44.0",
+        "old_result": "ok",
+        "old_strict_only_number": false
+      },
+      {
+        "answer": "+44",
+        "old_result": "ok",
+        "old_strict_only_number": false
+      }
+    ],
+    "saved_strict": {
+      "explore-result:control": {
+        "n": 2,
+        "strict_exact": 0,
+        "old_ok": 2
+      },
+      "explore-result:hint": {
+        "n": 2,
+        "strict_exact": 1,
+        "old_ok": 2
+      },
+      "final6-result:control": {
+        "n": 3,
+        "strict_exact": 1,
+        "old_ok": 3
+      },
+      "final6-result:hint": {
+        "n": 3,
+        "strict_exact": 0,
+        "old_ok": 3
+      },
+      "before-run-result:control": {
+        "n": 1,
+        "strict_exact": 1,
+        "old_ok": 1
+      },
+      "after-run-result:hint": {
+        "n": 1,
+        "strict_exact": 0,
+        "old_ok": 1
+      }
+    }
+  },
+  "fix": {
+    "helper": "lab/e2e_strict.py",
+    "rule": "trimmed canonical ASCII integer == expected; rejects leading zeros, two numbers, explanations, decimal/sign/non-ASCII/empty; evidence separate line_count_evidence {file_id,operation:line_count,count,digest,complete}; malformed answer fails even with complete evidence",
+    "live_runner": "C:/111/herness-lab/e2e/run_e2e.py separate from repo (before sha 043b4877..., after sha 6edf1afc...); strict_only_number now controls result; answer_ok/evidence/answer_vs_evidence recorded; snapshot digest; no prompt/check change",
+    "tests": "t259 34/34; t196 14/14; test_contracts 79/79"
+  },
+  "corrections": {
+    "T-195": {
+      "old_verdict": "PASS",
+      "new_verdict": "PARTIAL",
+      "reason": "T-259 strict_only_number correction: old check made result ok on presence of 44, so PASS claim not valid; strict exact final6 control 1/3, hint 0/3 (explore control 0/2, hint 1/2); call reduction real (4→3) but output format not met. Verdict PASS→PARTIAL; original evidence preserved; T-259 evidence strict-saved-rows.json."
+    },
+    "T-196": {
+      "old_verdict": "PASS",
+      "new_verdict": "PARTIAL",
+      "reason": "T-259 strict_only_number correction: old check made result ok on presence of 44; strict exact before 1/1, after hint 0/1 (after answer 44 + explanation); canonical suffix adoption remains, but strict format and PASS claim not met. Verdict PASS→PARTIAL; original evidence preserved; T-259 evidence strict-saved-rows.json."
+    },
+    "coverage_M2": {
+      "file": "C:\\111\\herness-lab\\results\\E2E-PERIODIC\\coverage.json",
+      "old_status": "PASS",
+      "new_status": "PARTIAL",
+      "updated": "2026-12-17T06:07:36+03:00"
+    },
+    "evidence_unchanged": true
+  },
+  "coverage": {
+    "file": "C:\\111\\herness-lab\\results\\E2E-PERIODIC\\coverage.json",
+    "before": "C:\\111\\herness\\lab\\tasks\\T-259-evidence\\coverage-before.json",
+    "after": "C:\\111\\herness\\lab\\tasks\\T-259-evidence\\coverage-after.json",
+    "M2": "PASS -> PARTIAL; strict answer/evidence notes + evidence reference"
+  },
+  "ci": {
+    "base": "89b8599 run 49963581846 success; 8540714 success",
+    "T-259": "pending at finalize"
+  },
+  "scope": "no prompt gaming; E-0197 instruction/check unchanged; no sealed/active/gates/loopmod changes; historical T-195/T-196 evidence files untouched; no live provider/e2e rerun."
+}

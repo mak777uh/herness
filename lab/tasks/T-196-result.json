@@ -1,5 +1,5 @@
 {
-  "verdict": "PASS",
+  "verdict": "PARTIAL",
   "evidence": [
     {
       "kind": "test",
@@ -82,5 +82,13 @@
       "sha256": "3212800f689f2a79d611d0cddddd3c19734d42d4acf51d3866193a412d23d74d"
     }
   ],
-  "limitations": "T-196 PASS: E-0197 adopted for canonical question h-count-not-claimed via e2e/questions.json (instruction + instruction_prereg=E-0197), e2e-headless.ps1 (suite+default/hourly match), e2e/run_e2e.py (build_prompts), helper lab/e2e_instruction.py; prompt/check criteria unchanged (number_file/file/strict_only_number), no answer leak; tests 14/14 + test_contracts; canonical bank validates only count has instruction. Small before/after default runner temp 8792/8797+lock boot4254/4385: before count 12.0s calls4 PASS44 (list+read1/36/43), after 10.3s calls3 PASS44 (read1/36/43), controls привеь/стих PASS both. After answer includes explanation; strict_only_number flag false in sample but number_file result ok; existing check unchanged; no false PASS/gates. Remaining 3 reads from 8KiB READ_OUTPUT (loopmod) — further reduction out of scope; OPT-023 remains OPEN; M1 NOT MET; G2 unchanged. CI 895f2cd run 49941858898 success; 43645a1 success; T-196 CI pending. Root guard false, lock free, fast rc0 01:53:10; only active room 8791; no 8792/8797/qemu; active GUI 31092 untouched; temp-only; no sealed/loopmod/main/accept/gates changes."
+  "limitations": "T-196 PASS: E-0197 adopted for canonical question h-count-not-claimed via e2e/questions.json (instruction + instruction_prereg=E-0197), e2e-headless.ps1 (suite+default/hourly match), e2e/run_e2e.py (build_prompts), helper lab/e2e_instruction.py; prompt/check criteria unchanged (number_file/file/strict_only_number), no answer leak; tests 14/14 + test_contracts; canonical bank validates only count has instruction. Small before/after default runner temp 8792/8797+lock boot4254/4385: before count 12.0s calls4 PASS44 (list+read1/36/43), after 10.3s calls3 PASS44 (read1/36/43), controls привеь/стих PASS both. After answer includes explanation; strict_only_number flag false in sample but number_file result ok; existing check unchanged; no false PASS/gates. Remaining 3 reads from 8KiB READ_OUTPUT (loopmod) — further reduction out of scope; OPT-023 remains OPEN; M1 NOT MET; G2 unchanged. CI 895f2cd run 49941858898 success; 43645a1 success; T-196 CI pending. Root guard false, lock free, fast rc0 01:53:10; only active room 8791; no 8792/8797/qemu; active GUI 31092 untouched; temp-only; no sealed/loopmod/main/accept/gates changes. | T-259 strict_only_number correction: old check made result ok on presence of 44; strict exact before 1/1, after hint 0/1 (after answer 44 + explanation); canonical suffix adoption remains, but strict format and PASS claim not met. Verdict PASS→PARTIAL; original evidence preserved; T-259 evidence strict-saved-rows.json.",
+  "old_verdict": "PASS",
+  "reason": "T-259 strict_only_number correction: old check made result ok on presence of 44; strict exact before 1/1, after hint 0/1 (after answer 44 + explanation); canonical suffix adoption remains, but strict format and PASS claim not met. Verdict PASS→PARTIAL; original evidence preserved; T-259 evidence strict-saved-rows.json.",
+  "correction": {
+    "by": "T-259",
+    "date": "2026-12-17",
+    "rule": "exact_canonical_integer_no_leading_zero_or_extra_text",
+    "strict_saved": "lab/tasks/T-259-evidence/strict-saved-rows.json"
+  }
 }

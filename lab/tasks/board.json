@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T02:57:23Z",
+  "updated_at": "2026-12-17T03:09:30Z",
   "tasks": [
     {
       "id": "T-101",
@@ -9135,7 +9135,7 @@
       "claimed_at": "2026-12-17T00:20:37Z",
       "finished_at": "2026-12-17T00:29:54Z",
       "prereg": null,
-      "verdict": "PASS",
+      "verdict": "PARTIAL",
       "evidence": [
         {
           "kind": "test",
@@ -9188,8 +9188,8 @@
           "sha256": "e82250fe6ddeb384232e29456ae71945aa39c2125fa1c291a8100c4bb7db93f7"
         }
       ],
-      "limitations": "T-195 PASS (review): count root cause = 4 tool calls (5 llm_start): control list/search + 3 read chunks; read tool 8KiB READ_OUTPUT → 1→36→43 inherent for 17KiB/44-line NOT-CLAIMED.md. Safe E-0197 instruction candidate (path + no-search; no answer/claims/gate change): final6 3 control/3 candidate alternating, all 3/3 PASS/44; calls4→3; seconds median15.5→13.3; provider median10103→9113ms; explore 2+2 calls4→3 seconds14.5→10.1; combined5+5 median15.5→10.2s. Canonical bank not changed; candidate is prereg arm; OPT-023 remains OPEN for adoption. Remaining 3 reads need read metadata/tool-loop (loopmod) change — out of scope. M1 overall NOT MET; G2 E-0195 unchanged (all count runs provider-bound). CI 43645a1 run 49940330759 success; T-195 CI pending. Root guard false, lock free, fast rc0 cached 01:53:10; only active room 8791; no 8792/8797/qemu; active GUI 31092 untouched; temp 8792/8797+lock only; no sealed/loopmod/main/accept/gates changes.",
-      "reason": null,
+      "limitations": "T-195 PASS (review): count root cause = 4 tool calls (5 llm_start): control list/search + 3 read chunks; read tool 8KiB READ_OUTPUT → 1→36→43 inherent for 17KiB/44-line NOT-CLAIMED.md. Safe E-0197 instruction candidate (path + no-search; no answer/claims/gate change): final6 3 control/3 candidate alternating, all 3/3 PASS/44; calls4→3; seconds median15.5→13.3; provider median10103→9113ms; explore 2+2 calls4→3 seconds14.5→10.1; combined5+5 median15.5→10.2s. Canonical bank not changed; candidate is prereg arm; OPT-023 remains OPEN for adoption. Remaining 3 reads need read metadata/tool-loop (loopmod) change — out of scope. M1 overall NOT MET; G2 E-0195 unchanged (all count runs provider-bound). CI 43645a1 run 49940330759 success; T-195 CI pending. Root guard false, lock free, fast rc0 cached 01:53:10; only active room 8791; no 8792/8797/qemu; active GUI 31092 untouched; temp 8792/8797+lock only; no sealed/loopmod/main/accept/gates changes. | T-259 strict_only_number correction: old check made result ok on presence of 44, so PASS claim not valid; strict exact final6 control 1/3, hint 0/3 (explore control 0/2, hint 1/2); call reduction real (4→3) but output format not met. Verdict PASS→PARTIAL; original evidence preserved; T-259 evidence strict-saved-rows.json.",
+      "reason": "T-259 strict_only_number correction: old check made result ok on presence of 44, so PASS claim not valid; strict exact final6 control 1/3, hint 0/3 (explore control 0/2, hint 1/2); call reduction real (4→3) but output format not met. Verdict PASS→PARTIAL; original evidence preserved; T-259 evidence strict-saved-rows.json.",
       "question": null,
       "controls": null,
       "trace_id": null,
@@ -9212,7 +9212,7 @@
       "claimed_at": "2026-12-17T00:31:13Z",
       "finished_at": "2026-12-17T00:38:14Z",
       "prereg": null,
-      "verdict": "PASS",
+      "verdict": "PARTIAL",
       "evidence": [
         {
           "kind": "test",
@@ -9295,8 +9295,8 @@
           "sha256": "3212800f689f2a79d611d0cddddd3c19734d42d4acf51d3866193a412d23d74d"
         }
       ],
-      "limitations": "T-196 PASS: E-0197 adopted for canonical question h-count-not-claimed via e2e/questions.json (instruction + instruction_prereg=E-0197), e2e-headless.ps1 (suite+default/hourly match), e2e/run_e2e.py (build_prompts), helper lab/e2e_instruction.py; prompt/check criteria unchanged (number_file/file/strict_only_number), no answer leak; tests 14/14 + test_contracts; canonical bank validates only count has instruction. Small before/after default runner temp 8792/8797+lock boot4254/4385: before count 12.0s calls4 PASS44 (list+read1/36/43), after 10.3s calls3 PASS44 (read1/36/43), controls привеь/стих PASS both. After answer includes explanation; strict_only_number flag false in sample but number_file result ok; existing check unchanged; no false PASS/gates. Remaining 3 reads from 8KiB READ_OUTPUT (loopmod) — further reduction out of scope; OPT-023 remains OPEN; M1 NOT MET; G2 unchanged. CI 895f2cd run 49941858898 success; 43645a1 success; T-196 CI pending. Root guard false, lock free, fast rc0 01:53:10; only active room 8791; no 8792/8797/qemu; active GUI 31092 untouched; temp-only; no sealed/loopmod/main/accept/gates changes.",
-      "reason": null,
+      "limitations": "T-196 PASS: E-0197 adopted for canonical question h-count-not-claimed via e2e/questions.json (instruction + instruction_prereg=E-0197), e2e-headless.ps1 (suite+default/hourly match), e2e/run_e2e.py (build_prompts), helper lab/e2e_instruction.py; prompt/check criteria unchanged (number_file/file/strict_only_number), no answer leak; tests 14/14 + test_contracts; canonical bank validates only count has instruction. Small before/after default runner temp 8792/8797+lock boot4254/4385: before count 12.0s calls4 PASS44 (list+read1/36/43), after 10.3s calls3 PASS44 (read1/36/43), controls привеь/стих PASS both. After answer includes explanation; strict_only_number flag false in sample but number_file result ok; existing check unchanged; no false PASS/gates. Remaining 3 reads from 8KiB READ_OUTPUT (loopmod) — further reduction out of scope; OPT-023 remains OPEN; M1 NOT MET; G2 unchanged. CI 895f2cd run 49941858898 success; 43645a1 success; T-196 CI pending. Root guard false, lock free, fast rc0 01:53:10; only active room 8791; no 8792/8797/qemu; active GUI 31092 untouched; temp-only; no sealed/loopmod/main/accept/gates changes. | T-259 strict_only_number correction: old check made result ok on presence of 44; strict exact before 1/1, after hint 0/1 (after answer 44 + explanation); canonical suffix adoption remains, but strict format and PASS claim not met. Verdict PASS→PARTIAL; original evidence preserved; T-259 evidence strict-saved-rows.json.",
+      "reason": "T-259 strict_only_number correction: old check made result ok on presence of 44; strict exact before 1/1, after hint 0/1 (after answer 44 + explanation); canonical suffix adoption remains, but strict format and PASS claim not met. Verdict PASS→PARTIAL; original evidence preserved; T-259 evidence strict-saved-rows.json.",
       "question": null,
       "controls": null,
       "trace_id": null,
@@ -9783,6 +9783,144 @@
       "trace_id": null,
       "blocked_by": [
         "T-257"
+      ]
+    },
+    {
+      "id": "T-259",
+      "title": "Audit 17.12-3 P1: strict numeric count + answer vs evidence — test must enforce its own requirement",
+      "kind": "fix",
+      "goal": "Audit 17.12-3 sect.3.2: after-run_e2e check computes strict_only_number but ok uses only expected-number presence; 'Не 44, а 45' passes; T-195/196 exact 44 0/3 with hint; done prompt asks path+line+quote while user asks only number. Reproduce on saved T-195/196 rows and isolated check with 'Не 44, а 45', leading zeros/two numbers/explanation. Define separate answer vs evidence (answer='44'; evidence metadata), decide strict numeric acceptance for this question without weakening; add negative tests, preserve E-0197 result honesty (if strict fails say so; update coverage/M2 if needed); no prompt gaming; no sealed/active changes; lab/e2e and tests only; evidence.",
+      "acceptance": "RED on old check; strict semantics tested with explicit negative/positive; saved row gets honest verdict; separate answer/evidence plan/implementation; coverage corrected; no active/sealed/gates weaken.",
+      "status": "done",
+      "owner": "herness-dev",
+      "impact": 4,
+      "cost": "S",
+      "tie": 35,
+      "created_at": "2026-12-17T02:59:05Z",
+      "claimed_at": "2026-12-17T02:59:05Z",
+      "finished_at": "2026-12-17T03:09:30Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "T-259 RED on old T-196 snapshot/live evaluator: Не 44, а 45 -> old ok strict false; 44 —…44 ok false; 44 45 ok false; 44.0 ok false; old sha 043b4877…; saved rows strict control 2/6, hint 1/6 (final6 hint 0/3; T-196 after 0/1), old ok 12/12; red-old-check.json + strict-saved-rows.json",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "T-259 strict fix: lab/e2e_strict.py canonical integer rule + separate line_count evidence; live run_e2e.py strict result/answer_vs_evidence; tests t259 34/34, t196 14/14, test_contracts 79/79; no prompt/check change",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "T-259 honest corrections: T-195/T-196 verdict PASS->PARTIAL with reasons in result+board; M2 coverage PASS->PARTIAL with strict notes/evidence; historical evidence files untouched; no sealed/active/gates/loopmod changes",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-259-evidence/summary.json",
+          "sha256": "447c638f80fb18fce097ee38a43abb37f6be16b5a644f3649df8730630245722"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-259-evidence/REPORT.md",
+          "sha256": "f427c3a4879829d49ac2e30d87bef0b83506df715a04946ad10fdbb193c221c2"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-259-evidence/red-old-check.json",
+          "sha256": "7854711d8ba298d21a6d4bf9af8b9f4376d445c266b8617d25c99d3e09ea1e9d"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-259-evidence/strict-saved-rows.json",
+          "sha256": "0a1fd5e15adc5ad61aab3356ba35ae1e55cbb55b7251beea0a1eaa35fa6c476c"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-259-evidence/verdict-correction.json",
+          "sha256": "d3f217f7895cd7adb77d68e383a8bb3daf87b4a49faa89566fc70a0517caa36e"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-259-evidence/live-run_e2e.diff",
+          "sha256": "3906892d14289238bb5013a2ba0be72b683b83314a0b7876b1498414e3053af2"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-259-evidence/t259-tests.txt",
+          "sha256": "6941fd61d359b976822ef7e62910e6d7c9bf2511b7faeff42bf01356e76e9f84"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-259-evidence/t196-tests.txt",
+          "sha256": "423e385a006565d6161e315b8959a87efba4ac857b66b0686516543dfcb7e2b6"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-259-evidence/test-contracts.txt",
+          "sha256": "33dda79fb35d3e85e34a426ad97906e2e4f325680975a6a4c00ab68acb6cdb6a"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/e2e_strict.py",
+          "sha256": "70b01006d68519d9a0a361ad87b344b11028a529e48a2fa4c01f98ac9f1513c1"
+        },
+        {
+          "kind": "file",
+          "ref": "tests/t259_strict_number_cases.py",
+          "sha256": "a4999a81d142531f74f4352e2d851c2303caab0fce472bfaf68defd19e284cfb"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-195-result.json",
+          "sha256": "d195c2e477e5e304aacadc9f71a8bc6607096f74df990f3a023599a1dcab9875"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-196-result.json",
+          "sha256": "8c47aed81bcdff7b891ea1eb8757a7893878a0ca63846db8f2b4e43a052dc227"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-259-evidence/coverage-after.json",
+          "sha256": "f6ed2d0ab57bb4423298c205ea9dd1e08625a0fe8b059c2d27b4e5f54481387e"
+        }
+      ],
+      "limitations": "T-259 PASS: RED confirmed old evaluator/live runner result=ok by presence of 44; isolated 'Не 44, а 45' -> ok with strict_only_number=false; saved strict exact T-195 explore control 0/2 hint 1/2, final6 control 1/3 hint 0/3, T-196 before 1/1 after hint 0/1; total control 2/6 hint 1/6; old rows all PASS/ok (12/12). Added lab/e2e_strict.py canonical-integer rule (leading zeros/two numbers/explanation/decimal/sign/non-ASCII negative), separate evidence metadata (file_id, operation line_count, count, digest, complete), answer_vs_evidence requiring both; live herness-lab e2e/run_e2e.py strict_only_number now controls result, old sha 043b4877 -> new 6edf1afc; no prompt/check/E-0197 change. Corrected T-195/T-196 verdicts PASS->PARTIAL (with reasons) and board, live M2 coverage PASS->PARTIAL with strict notes; original T-195/T-196 evidence files untouched. Tests t259 34/34, t196 14/14, test_contracts 79/79. No sealed/active/gates/loopmod changes; no live e2e/model rerun. T-259 commit pending; base 89b8599 CI success.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-257"
+      ]
+    },
+    {
+      "id": "T-260",
+      "title": "Audit 17.12-3 P2: UI live stream can miss equal/longer overwrite or done-before-stop",
+      "kind": "fix",
+      "goal": "Audit 17.12-3 sect.4 P2: herness-ui/src/worker.rs starts at previous file size; stream.rs resets offset only when file shrinks, so new same/longer run stream can skip start; on stop no guaranteed final read. Reproduce with Rust unit tests (stream overwrite equal length, longer, done before stop), then fix: bind stream to run_id or detect new run header even when size>=old, final drain on stop before UI marks finished; no missing terminal. Preserve existing semantics; no active/deploy; temp tests/screenshots only; no sealed/accept/gates. Report evidence.",
+      "acceptance": "Repro old code/negative tests; fix; all UI tests; temp only; limits; no active/sealed changes.",
+      "status": "claimed",
+      "owner": "room-ui",
+      "impact": 4,
+      "cost": "M",
+      "tie": 30,
+      "created_at": "2026-12-17T02:59:17Z",
+      "claimed_at": "2026-12-17T02:59:18Z",
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-176"
       ]
     }
   ]

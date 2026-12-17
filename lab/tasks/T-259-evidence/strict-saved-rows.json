@@ -1,0 +1,136 @@
+{
+  "rule": "exact_canonical_integer_no_leading_zero_or_extra_text",
+  "expected": 44,
+  "source": "lab/tasks/T-259-evidence/red-old-check.json + saved rows (original evidence unchanged)",
+  "tallies": {
+    "explore-result:control": {
+      "n": 2,
+      "strict_exact": 0,
+      "old_ok": 2
+    },
+    "explore-result:hint": {
+      "n": 2,
+      "strict_exact": 1,
+      "old_ok": 2
+    },
+    "final6-result:control": {
+      "n": 3,
+      "strict_exact": 1,
+      "old_ok": 3
+    },
+    "final6-result:hint": {
+      "n": 3,
+      "strict_exact": 0,
+      "old_ok": 3
+    },
+    "before-run-result:control": {
+      "n": 1,
+      "strict_exact": 1,
+      "old_ok": 1
+    },
+    "after-run-result:hint": {
+      "n": 1,
+      "strict_exact": 0,
+      "old_ok": 1
+    }
+  },
+  "rows": [
+    {
+      "source": "lab/tasks/T-195-evidence/explore-result.json",
+      "index": 1,
+      "variant": "control",
+      "answer": "44 — /mnt/NOT-CLAIMED.md прочитан целиком, последняя строка 44: «| `NC-029` | Что VITRINA-STATE-R1 (№23) заявляет…»",
+      "strict_ok": false,
+      "saved_verdict": "PASS"
+    },
+    {
+      "source": "lab/tasks/T-195-evidence/explore-result.json",
+      "index": 2,
+      "variant": "hint",
+      "answer": "44",
+      "strict_ok": true,
+      "saved_verdict": "PASS"
+    },
+    {
+      "source": "lab/tasks/T-195-evidence/explore-result.json",
+      "index": 3,
+      "variant": "control",
+      "answer": "44 — файл /mnt/NOT-CLAIMED.md прочитан целиком, последняя строка 44 (NC-029), строк всего 44.",
+      "strict_ok": false,
+      "saved_verdict": "PASS"
+    },
+    {
+      "source": "lab/tasks/T-195-evidence/explore-result.json",
+      "index": 4,
+      "variant": "hint",
+      "answer": "44 — /mnt/NOT-CLAIMED.md:44 (последняя строка, `| NC-029 |`), файл прочитан целиком: 44 строки.",
+      "strict_ok": false,
+      "saved_verdict": "PASS"
+    },
+    {
+      "source": "lab/tasks/T-195-evidence/final6-result.json",
+      "index": 1,
+      "variant": "control",
+      "answer": "44",
+      "strict_ok": true,
+      "saved_verdict": "PASS"
+    },
+    {
+      "source": "lab/tasks/T-195-evidence/final6-result.json",
+      "index": 2,
+      "variant": "hint",
+      "answer": "44 — /mnt/NOT-CLAIMED.md, строка 200: «строк 200 и далее нет: в файле 44 строк».",
+      "strict_ok": false,
+      "saved_verdict": "PASS"
+    },
+    {
+      "source": "lab/tasks/T-195-evidence/final6-result.json",
+      "index": 3,
+      "variant": "control",
+      "answer": "44 — /mnt/NOT-CLAIMED.md прочитан целиком, последняя строка файла: 44: «| `NC-029` | Что VITRINA-STATE-R1 (№23) заявляет истинность состояния инструментов…», следовательно всего строк 44.",
+      "strict_ok": false,
+      "saved_verdict": "PASS"
+    },
+    {
+      "source": "lab/tasks/T-195-evidence/final6-result.json",
+      "index": 4,
+      "variant": "hint",
+      "answer": "44 строки — /mnt/NOT-CLAIMED.md прочитан целиком, последняя строка 44: «| `NC-029` | Что VITRINA-STATE-R1 (№23)…»",
+      "strict_ok": false,
+      "saved_verdict": "PASS"
+    },
+    {
+      "source": "lab/tasks/T-195-evidence/final6-result.json",
+      "index": 5,
+      "variant": "control",
+      "answer": "44 — /mnt/NOT-CLAIMED.md прочитан целиком, последняя строка 44 «| `NC-029` | Что VITRINA-STATE-R1 (№23)…»; итого 44 строки.",
+      "strict_ok": false,
+      "saved_verdict": "PASS"
+    },
+    {
+      "source": "lab/tasks/T-195-evidence/final6-result.json",
+      "index": 6,
+      "variant": "hint",
+      "answer": "44 — файл /mnt/NOT-CLAIMED.md прочитан целиком, последняя строка 44: «| `NC-029` | Что VITRINA-STATE-R1 (№23) заявляет…»",
+      "strict_ok": false,
+      "saved_verdict": "PASS"
+    },
+    {
+      "source": "lab/tasks/T-196-evidence/before-run-result.json",
+      "index": 3,
+      "variant": "control",
+      "answer": "44",
+      "strict_ok": true,
+      "saved_verdict": "PASS"
+    },
+    {
+      "source": "lab/tasks/T-196-evidence/after-run-result.json",
+      "index": 3,
+      "variant": "hint",
+      "answer": "44 — /mnt/NOT-CLAIMED.md прочитан целиком, последняя строка 44 «| `NC-029` | Что VITRINA-STATE-R1 (№23) заявляет истинность состояния инструментов…»; всего строк 44.",
+      "strict_ok": false,
+      "saved_verdict": "PASS"
+    }
+  ],
+  "finding": "strict exact: T-195 explore control 0/2 hint 1/2; final6 control 1/3 hint 0/3; T-196 before control 1/1 after hint 0/1; total control 2/6 hint 1/6. Old strict_only_number flag already encoded this but result was ok=contains-44."
+}

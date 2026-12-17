@@ -1,0 +1,93 @@
+[
+  {
+    "answer": "44",
+    "result": "ok",
+    "answer_ok": true,
+    "strict_only_number": true,
+    "evidence": {
+      "file_id": "NOT-CLAIMED.md",
+      "operation": "line_count",
+      "count": 44,
+      "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "complete": true
+    }
+  },
+  {
+    "answer": " 44\n",
+    "result": "ok",
+    "answer_ok": true,
+    "strict_only_number": true,
+    "evidence": {
+      "file_id": "NOT-CLAIMED.md",
+      "operation": "line_count",
+      "count": 44,
+      "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "complete": true
+    }
+  },
+  {
+    "answer": "Не 44, а 45",
+    "result": "fail",
+    "answer_ok": false,
+    "strict_only_number": false,
+    "evidence": {
+      "file_id": "NOT-CLAIMED.md",
+      "operation": "line_count",
+      "count": 44,
+      "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "complete": true
+    }
+  },
+  {
+    "answer": "44 — файл прочитан, всего строк 44",
+    "result": "fail",
+    "answer_ok": false,
+    "strict_only_number": false,
+    "evidence": {
+      "file_id": "NOT-CLAIMED.md",
+      "operation": "line_count",
+      "count": 44,
+      "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "complete": true
+    }
+  },
+  {
+    "answer": "044",
+    "result": "fail",
+    "answer_ok": false,
+    "strict_only_number": false,
+    "evidence": {
+      "file_id": "NOT-CLAIMED.md",
+      "operation": "line_count",
+      "count": 44,
+      "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "complete": true
+    }
+  },
+  {
+    "answer": "44 45",
+    "result": "fail",
+    "answer_ok": false,
+    "strict_only_number": false,
+    "evidence": {
+      "file_id": "NOT-CLAIMED.md",
+      "operation": "line_count",
+      "count": 44,
+      "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "complete": true
+    }
+  },
+  {
+    "answer": "44.0",
+    "result": "fail",
+    "answer_ok": false,
+    "strict_only_number": false,
+    "evidence": {
+      "file_id": "NOT-CLAIMED.md",
+      "operation": "line_count",
+      "count": 44,
+      "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "complete": true
+    }
+  }
+]

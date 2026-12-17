@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T02:57:23Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T03:09:30Z`.
 
 ## Сводка
-- всего задач: 153
-- open: 0; active: 0; blocked: 54; done: 99
+- всего задач: 155
+- open: 0; active: 1; blocked: 54; done: 100
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -18,7 +18,7 @@
 
 ## Активные
 
-- —
+- `T-260` — Audit 17.12-3 P2: UI live stream can miss equal/longer overwrite or done-before-stop · owner: room-ui · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -133,13 +133,14 @@
 
 ## Закрытые (последние)
 
+- `T-259` — PASS · 2026-12-17T03:09:30Z — Audit 17.12-3 P1: strict numeric count + answer vs evidence — test must enforce its own requirement
 - `T-258` — PASS · 2026-12-17T02:57:23Z — T-257 CI integration: authorize new loopmod pin via proper W03/W18 successor, no gate weakening
 - `T-257` — PASS · 2026-12-17T02:40:41Z — T-256 successor: cited source canonical path + per-citation outcomes (E-0198 sealed)
 - `T-256` — PASS · 2026-12-17T02:28:33Z — Audit 17.12-3 P0: citation path ambiguity — independent RED + successor prereg (no loopmod edit)
 - `T-255` — PASS · 2026-12-17T02:20:40Z — Audit 17.12-3 P1: BUG-022 human message — missing path reason, not generic clarification
 - `T-254` — PASS · 2026-12-17T02:18:44Z — Audit 17.12-3 P0: warm send outcome / no silent duplicate after possibly-sent
-- `T-196` — PASS · 2026-12-17T00:38:14Z — Adopt E-0197: canonical count-question instruction suffix (3 calls instead of 4)
-- `T-195` — PASS · 2026-12-17T00:29:54Z — OPT-023: count task 4 LLM calls/provider/tool-loop — безопасный prompt/tool-loop кандидат
+- `T-196` — PARTIAL · 2026-12-17T00:38:14Z — Adopt E-0197: canonical count-question instruction suffix (3 calls instead of 4)
+- `T-195` — PARTIAL · 2026-12-17T00:29:54Z — OPT-023: count task 4 LLM calls/provider/tool-loop — безопасный prompt/tool-loop кандидат
 - `T-194` — PASS · 2026-12-17T00:20:11Z — OPT-022/M1: почему e2e-headless 03:07 снова 9.9/10.3/17.1с vs A/B T-193 4.0–4.6с
 - `T-193` — PASS · 2026-12-17T00:03:31Z — OPT-022 A/B: rough-10 pre-T-189 (162eca2) vs current c2e1f54/5e65e55 idle — T-189 regression?
 - `T-192` — PASS · 2026-12-16T23:47:21Z — OPT-022 idle retest: rough-10 current runtime без host-wide нагрузки
@@ -152,7 +153,6 @@
 - `T-185` — PARTIAL · 2026-12-16T22:54:15Z — M1 host next after T-183: enqueue / pre-ask overhead — один безопасный кандидат
 - `T-183` — PARTIAL · 2026-12-16T22:43:03Z — M1 host: next candidate after fast-stamp — accept-run pre/post / enqueue
 - `T-184` — PASS · 2026-12-16T22:41:01Z — Active-window visual smoke: использование owner-approved restart/in-app screenshot (T-181 unblocked path)
-- `T-182` — PARTIAL · 2026-12-16T22:28:00Z — M1 host overhead после T-180: 6/10 host+provider — минимальное безопасное сокращение
 
 ## Stuck-guard
 

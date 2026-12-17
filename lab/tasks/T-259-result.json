@@ -1,0 +1,91 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-259 RED on old T-196 snapshot/live evaluator: Не 44, а 45 -> old ok strict false; 44 —…44 ok false; 44 45 ok false; 44.0 ok false; old sha 043b4877…; saved rows strict control 2/6, hint 1/6 (final6 hint 0/3; T-196 after 0/1), old ok 12/12; red-old-check.json + strict-saved-rows.json",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "T-259 strict fix: lab/e2e_strict.py canonical integer rule + separate line_count evidence; live run_e2e.py strict result/answer_vs_evidence; tests t259 34/34, t196 14/14, test_contracts 79/79; no prompt/check change",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "T-259 honest corrections: T-195/T-196 verdict PASS->PARTIAL with reasons in result+board; M2 coverage PASS->PARTIAL with strict notes/evidence; historical evidence files untouched; no sealed/active/gates/loopmod changes",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-259-evidence/summary.json",
+      "sha256": "447c638f80fb18fce097ee38a43abb37f6be16b5a644f3649df8730630245722"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-259-evidence/REPORT.md",
+      "sha256": "f427c3a4879829d49ac2e30d87bef0b83506df715a04946ad10fdbb193c221c2"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-259-evidence/red-old-check.json",
+      "sha256": "7854711d8ba298d21a6d4bf9af8b9f4376d445c266b8617d25c99d3e09ea1e9d"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-259-evidence/strict-saved-rows.json",
+      "sha256": "0a1fd5e15adc5ad61aab3356ba35ae1e55cbb55b7251beea0a1eaa35fa6c476c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-259-evidence/verdict-correction.json",
+      "sha256": "d3f217f7895cd7adb77d68e383a8bb3daf87b4a49faa89566fc70a0517caa36e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-259-evidence/live-run_e2e.diff",
+      "sha256": "3906892d14289238bb5013a2ba0be72b683b83314a0b7876b1498414e3053af2"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-259-evidence/t259-tests.txt",
+      "sha256": "6941fd61d359b976822ef7e62910e6d7c9bf2511b7faeff42bf01356e76e9f84"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-259-evidence/t196-tests.txt",
+      "sha256": "423e385a006565d6161e315b8959a87efba4ac857b66b0686516543dfcb7e2b6"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-259-evidence/test-contracts.txt",
+      "sha256": "33dda79fb35d3e85e34a426ad97906e2e4f325680975a6a4c00ab68acb6cdb6a"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/e2e_strict.py",
+      "sha256": "70b01006d68519d9a0a361ad87b344b11028a529e48a2fa4c01f98ac9f1513c1"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/t259_strict_number_cases.py",
+      "sha256": "a4999a81d142531f74f4352e2d851c2303caab0fce472bfaf68defd19e284cfb"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-195-result.json",
+      "sha256": "d195c2e477e5e304aacadc9f71a8bc6607096f74df990f3a023599a1dcab9875"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-196-result.json",
+      "sha256": "8c47aed81bcdff7b891ea1eb8757a7893878a0ca63846db8f2b4e43a052dc227"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-259-evidence/coverage-after.json",
+      "sha256": "f6ed2d0ab57bb4423298c205ea9dd1e08625a0fe8b059c2d27b4e5f54481387e"
+    }
+  ],
+  "limitations": "T-259 PASS: RED confirmed old evaluator/live runner result=ok by presence of 44; isolated 'Не 44, а 45' -> ok with strict_only_number=false; saved strict exact T-195 explore control 0/2 hint 1/2, final6 control 1/3 hint 0/3, T-196 before 1/1 after hint 0/1; total control 2/6 hint 1/6; old rows all PASS/ok (12/12). Added lab/e2e_strict.py canonical-integer rule (leading zeros/two numbers/explanation/decimal/sign/non-ASCII negative), separate evidence metadata (file_id, operation line_count, count, digest, complete), answer_vs_evidence requiring both; live herness-lab e2e/run_e2e.py strict_only_number now controls result, old sha 043b4877 -> new 6edf1afc; no prompt/check/E-0197 change. Corrected T-195/T-196 verdicts PASS->PARTIAL (with reasons) and board, live M2 coverage PASS->PARTIAL with strict notes; original T-195/T-196 evidence files untouched. Tests t259 34/34, t196 14/14, test_contracts 79/79. No sealed/active/gates/loopmod changes; no live e2e/model rerun. T-259 commit pending; base 89b8599 CI success."
+}
