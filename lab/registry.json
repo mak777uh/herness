@@ -2060,6 +2060,15 @@
    "status": "open",
    "updated": "2026-12-17",
    "note": "T-256 review only; no loopmod edit; successor required; 16 hand-authored RED cases."
+  },
+  {
+   "id": "E-0199",
+   "title": "CLAIM-CITATION-PATH-R1-IMPL: canonical-path citation verification successor (T-257)",
+   "hypothesis": "Canonical path + full normalized compare + unique bare/stem + ambiguity + per-citation outcomes + all-required done eliminate false Verified and first-match masking, preserving partial S15 and old tests.",
+   "prereg": "lab/prereg/CLAIM-CITATION-PATH-R1-IMPL.json",
+   "status": "running",
+   "updated": "2026-12-17",
+   "note": "T-257 successor to E-0198; RED 85407142 recorded before edit; implement loopmod citation path + tests; no accept/gates."
   }
  ]
 }

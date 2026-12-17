@@ -1,0 +1,27 @@
+{
+ "id": "E-0199",
+ "title": "CLAIM-CITATION-PATH-R1-IMPL: canonical-path citation verification successor (T-257)",
+ "question": "Реализует ли successor loopmod claim_citation canonical path из результата/нормализованного вызова, полный нормализованный путь, unique bare/stem only, ambiguity и per-citation outcomes, чтобы 16 RED-кейсов E-0198 перестали давать ложный Verified, а done требовал все required verified?",
+ "hypothesis": "Замена stem-match на canonical path + полный normalized path, unique abbreviation, ambiguous/wrong_source/misquoted/unanchored per-citation и all-required aggregate устранит ложные Verified (report.txt, b/report.md, ambiguous, search) и first-match masks, сохранив exact/p01↔p01.md unique, partial S15 и старые тесты. accept/gates не меняются.",
+ "criterion": "T-257 PASS: prereg E-0199 sealed до правки; RED T-256 16 кейсов воспроизведён на 85407142; после имплементации все 16 hand-authored ожиданий E-0198 + all-required multi positive/negative проходят; wrong ext/dir/search/ambiguous не Verified; per-citation outcomes доступны; done Anchored только все required clean Verified; partial S15 → PartialScan; старые Rust citation tests зелёные; accept/gates не ослаблены; temp 8792/8797+lock smoke.",
+ "sensitivity": "Чувствительность к canonical path: a/report.md ≠ a/report.txt; b/report.md ≠ a/report.md; search result path canonical too. К unique: bare report.md/report допустимы только при одном canonical candidate; при двух → ambiguous. К конфликту explicit dir/ext → wrong_source, не Verified. К порядку: true+unanchored/misquoted не aggregate Verified; false first + true second не маскируется. К цитате: same path wrong quote → misquoted. К partial: S15 partial never done. К gates: никаких изменений accept/gates/allowlist.",
+ "baseline_red": "T-257 pre-edit RED on 85407142 (loopmod 40341ac4...): RED-85407142.txt from exact loopmod fragment harness: 04 report.txt Verified, 05 b/report.md Verified, 08 ambiguous Verified, 09 b/report.md quote-from-a Verified, 15 search wrong-ext Verified; 11–14/16 first-match masking; 06 other.md None.",
+ "arms": [
+  "A: canonical path from normalized read call arg / search result path, under room root; exact normalized compare",
+  "B: unique abbreviation only (bare basename/stem p01↔p01.md; no explicit conflict); multiple candidates → Ambiguous",
+  "C: per-citation outcomes verified/misquoted/unanchored/ambiguous/wrong_source/partial; no first-match shortcut",
+  "D: done only all required clean Verified; partial→PartialScan; nonverified blocks Anckored; any_anchored/claim_verdict legacy separate",
+  "E: no accept/gates/allowlist/partial S15 changes"
+ ],
+ "primary_metric": "All 16 E-0198 cases (wrong-source/ambiguous never Verified, per-citation statuses) + all-required multi positive/negative; old citation tests green.",
+ "success_criteria": "E-0198 01–16 expectations pass per-citation; done Anchored only all required clean verified; multiple requirements counted independently; partial S15 retained; tests/CI; temp smoke; no gates weaken.",
+ "negative_controls": ["report.txt vs report.md → not Verified", "b/report.md vs a/report.md → not Verified", "ambiguous b/report.md+other.md → Ambiguous", "search wrong ext → not Verified", "quote from a on explicit b → Misquoted", "true+unanchored and true+misquoted not Anchored", "all-required 3 citations with one missing → not Anchored", "partial S15 → PartialScan not Anchored", "no gates/accept changes"],
+ "unit_of_analysis": "одна citation (path,line,quote) против sources (canonical path, read result/search lines); затем all-required aggregate/done.",
+ "test": "Rust tests в loopmod tests: 16 E-0198 cases per-citation + all-required multi positive/negative + old tests; isolated harness GREEN output; temp 8792/8797+lock default smoke; CI.",
+ "stopping_rule": "Перед правкой запечатать E-0199 и сохранить RED; остановиться при любом false Verified/ослаблении partial/gates; иначе завершить GREEN + evidence.",
+ "scope": "loopmod.rs citation path verification and tests only; no accept.py/accept-run/gates changes; no active; T-257 successor process; temp 8792/8797+lock.",
+ "refs_search": ["lab/tasks/T-256-evidence/fix-plan.md", "lab/tasks/T-256-evidence/RED-outcomes.txt", "lab/prereg/CLAIM-CITATION-PATH-R1.json", "lab/tasks/T-257-evidence/RED-85407142.txt"],
+ "known_limits": ["Canonical read path derives from normalized call arg (read result has no path); search uses result path. Workspace root is /mnt; relative paths normalized under it.", "Old claim_citation wrapper remains for callers; done_verdict uses per-citation all-required function.", "Isolated harness plus unit tests; live e2e smoke only; T-257 sample."],
+ "date": "2026-12-17", "owner": "herness-dev", "status": "open", "schema": 2,
+ "predecessor": "E-0198 / T-256"
+}

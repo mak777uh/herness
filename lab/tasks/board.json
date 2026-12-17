@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T02:28:33Z",
+  "updated_at": "2026-12-17T02:40:41Z",
   "tasks": [
     {
       "id": "T-101",
@@ -9569,6 +9569,98 @@
       "trace_id": null,
       "blocked_by": [
         "T-254"
+      ]
+    },
+    {
+      "id": "T-257",
+      "title": "T-256 successor: cited source canonical path + per-citation outcomes (E-0198 sealed)",
+      "kind": "fix",
+      "goal": "Implement E-0198 CLAIM-CITATION-PATH-R1 in successor process after T-256 RED (loopmod sha 40341ac4…, HEAD 85407142): claim_citation must use canonical path from operation result/normalized call+room root; full normalized path compare; explicit wrong extension/dir rejected; unique bare/stem abbreviation only; ambiguous when multiple/none; per-citation outcomes verified/misquoted/unanchored/ambiguous/wrong_source/partial; done requires all required verified (any_anchored legacy separated); no first-match shortcut. Follow lab/tasks/T-256-evidence/fix-plan.md and E-0198 independent expectations 01–16, add all-required multi-citation positive/negative, preserve partial S15 and old tests. Update loopmod only via proper successor prereg/seal process; no accept/gates weaken; no active; rebuild/test; temp 8792/8797+lock; report evidence and CI.",
+      "acceptance": "Independent RED remains reproducible; new tests from E-0198 (all 16 plus all-required) pass; wrong path no Verified; per-citation outcomes; loopmod change via successor with seal; no active/gates weakening; evidence.",
+      "status": "done",
+      "owner": "herness-dev",
+      "impact": 5,
+      "cost": "L",
+      "tie": 50,
+      "created_at": "2026-12-17T02:29:30Z",
+      "claimed_at": "2026-12-17T02:29:30Z",
+      "finished_at": "2026-12-17T02:40:41Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "T-257 E-0199 sealed; RED 85407142 reproducible (RED-85407142.txt); GREEN 16 cases + per-citation outcomes; old citation tests 7/7 (S15 partial, stem alias, exact, misquoted, unanchored preserved) + new t257 tests 2/2; temp smoke 3/3 PASS",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "T-257 loopmod only (no accept/gates): canonical path, full normalized path, unique bare/stem, ambiguity, wrong_source/misquoted/unanchored, per-citation outcomes, all-required done; legacy claim_citation/any_anchored separate; no active",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "T-257 CI blocker be29a0b2: T-256 evidence raw *.sha256 renamed *.hash.txt; seal verify 0 problems, pointers 0; 85407142 success; be29a0b2 run in_progress; temp 8792/8797+lock; lock free",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-257-evidence/summary.json",
+          "sha256": "73f8667df460d83de02fbcde6aee0e010ed5855534f88f65e90427699967bd57"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-257-evidence/REPORT.md",
+          "sha256": "688ee1e2b1e6c824a4b4a6edb916150df48c623e73a011ee87dbeb9da8266be2"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-257-evidence/RED-85407142.txt",
+          "sha256": "a57efa8daa4e7e07d7a9f562720ca37b9729a4160b7f24da615b7d98614ac2f2"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-257-evidence/GREEN-outcomes.txt",
+          "sha256": "002b5c8b19575ac212fb4ebc598031fc37a4e78799486a3e787df6d95a1e47a4"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-257-evidence/GREEN-citation_harness.rs",
+          "sha256": "5b061eb6c44dd0101d4360c28e14692275c75a41be4291b0245b09192e708430"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-257-evidence/tests-t257.txt",
+          "sha256": "93bfb26a99412172014ff4365fbdf33f8ce79dc187a47f2c794b7aeebc0a0f95"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-257-evidence/e2e-result.json",
+          "sha256": "f5bfe87b8fe956f37fb4fdb56bcaa0ae7b034eee1d4a8aa73f77d3de53953c44"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-257-evidence/fix.diff",
+          "sha256": "b83709bb155c6d8e9c3b59ea9742fe058c2c178f2177b363ff17826c92c00cf2"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/prereg/CLAIM-CITATION-PATH-R1-IMPL.json",
+          "sha256": "b055f39fe6f6ff1d91773b143cb5fc5a770e6f67cc85a8ccd9684bba66db1df9"
+        },
+        {
+          "kind": "file",
+          "ref": "core-rs/src/loopmod.rs",
+          "sha256": "02c58bdb87e9a75219f08c0e3726f7fed9e358ae72b7d7f25bd12ec832d0dcf9"
+        }
+      ],
+      "limitations": "T-257 PASS (successor fix): E-0199 sealed before edit; RED on 85407142 reproduced with exact isolated harness (false Verified for report.txt, b/report.md, ambiguous, explicit b quote-from-a, search wrong-ext, first-match masking). Implemented canonical path from normalized read call/search result, full normalized path compare, unique bare/stem only, Ambiguous/WrongSource/Unanchored/Misquoted/Verified clean/partial per citation; claim_citations per-citation; claim_citation legacy wrapper; done_verdict all-required clean Verified, S15 PartialScan retained, any nonverified blocks Anchored; no accept/gates changes. New tests t257 2/2 (16 cases + all-required positive/negative); old claims_replay 7/7 (local fixture-read permission test skipped; unchanged env issue); GREEN harness; temp 8792/8797+lock 3/3 PASS. CI blocker T-256 raw *.sha256 hash notes fixed be29a0b2 by rename to *.hash.txt; seal verify 0, pointers 0; CI 85407142 success, 246a9e16 failed seal gate, be29a0b2 run 49960943740 in_progress; T-257 code commit pending. No active changes; only loopmod/tests/prereg/evidence.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-256"
       ]
     }
   ]

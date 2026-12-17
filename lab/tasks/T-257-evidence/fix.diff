@@ -1,0 +1,528 @@
+diff --git a/core-rs/src/loopmod.rs b/core-rs/src/loopmod.rs
+index 1f1d0f8e..df50675c 100644
+--- a/core-rs/src/loopmod.rs
++++ b/core-rs/src/loopmod.rs
+@@ -1771,124 +1771,291 @@ fn parse_citations(final_text: &str) -> Vec<Citation> {
+     out
+ }
+ 
+-/// Стем имени файла: «p01.md» → «p01» (фиксация F-0031, тест p01↔p01.md жив).
+-/// Модель называет источник без расширения — резолвер кандидатов цитаты тот же.
+-fn stem_of(path: &str) -> &str {
+-    let name = path.rsplit('/').next().unwrap_or(path);
+-    name.split('.').next().unwrap_or(name)
++/// Canonical room-relative path for citation matching (T-257/E-0198).
++/// `/mnt/a/report.md` and `a/report.md` normalize to the same room path;
++/// non-/mnt absolute paths keep their leading `/`; `..` is resolved lexically.
++fn normalize_citation_path(raw: &str) -> String {
++    let s = raw.trim().replace('\\', "/");
++    let (body, absolute) = if s == "/mnt" {
++        ("", false)
++    } else if s.starts_with("/mnt/") {
++        (&s[5..], false)
++    } else {
++        (s.as_str(), s.starts_with('/'))
++    };
++    let mut parts: Vec<&str> = Vec::new();
++    for part in body.split('/') {
++        match part {
++            "" | "." => {}
++            ".." => {
++                if let Some(last) = parts.last() {
++                    if *last != ".." {
++                        parts.pop();
++                    } else if !absolute {
++                        parts.push("..");
++                    }
++                } else if !absolute {
++                    parts.push("..");
++                }
++            }
++            other => parts.push(other),
++        }
++    }
++    let joined = parts.join("/");
++    if absolute { format!("/{joined}") } else { joined }
+ }
+ 
+-fn stem_match(cited: &str, journal: &str) -> bool {
+-    let left = stem_of(cited);
+-    let right = stem_of(journal);
+-    !left.is_empty() && left == right
++fn citation_path_name(path: &str) -> &str {
++    path.rsplit('/').next().unwrap_or(path)
+ }
+ 
+-/// Путь кандидата адресует эту пару «вызов-результат»: read — по аргументу вызова
+-/// (результат пути не содержит), search — по путям в строках результата «путь:N: текст».
+-fn citation_touched(citation: &Citation, call: &str, result: &str) -> bool {
+-    if let Some(arg) = call.strip_prefix("read ") {
+-        let trimmed = arg.trim().rsplit_once(' ').map_or(arg.trim(), |(left, right)| {
+-            if right.chars().all(|c| c.is_ascii_digit()) && !right.is_empty() {
+-                left.trim()
+-            } else {
+-                arg.trim()
++fn citation_path_dir(path: &str) -> &str {
++    path.rsplit_once('/').map(|(dir, _)| dir).unwrap_or("")
++}
++
++/// Exact full normalized path when the citation has a directory or explicit
++/// extension; bare basename/stem (p01↔p01.md) only as a unique abbreviation.
++fn citation_path_matches(cited_norm: &str, canonical: &str) -> bool {
++    if cited_norm.is_empty() || canonical.is_empty() {
++        return false;
++    }
++    let cited_dir = citation_path_dir(cited_norm);
++    let canonical_dir = citation_path_dir(canonical);
++    if !cited_dir.is_empty() && cited_dir != canonical_dir {
++        return false;
++    }
++    let cited_name = citation_path_name(cited_norm);
++    let canonical_name = citation_path_name(canonical);
++    if cited_name.contains('.') {
++        return cited_name == canonical_name;
++    }
++    let cited_stem = cited_name.split('.').next().unwrap_or(cited_name);
++    let canonical_stem = canonical_name.split('.').next().unwrap_or(canonical_name);
++    !cited_stem.is_empty() && cited_stem == canonical_stem
++}
++
++#[derive(Debug, Clone, PartialEq, Eq)]
++struct CitationSource {
++    canonical: String,
++    result: String,
++    search_path: Option<String>,
++}
++
++#[derive(Debug, Clone)]
++struct CitationCheck {
++    citation: Citation,
++    outcome: CiteOutcome,
++}
++
++/// Canonical sources from operation results/normalized calls. Read has no path
++/// in its result text: its canonical path is the normalized call argument.
++/// Search lines carry their own path; both are normalized under the room root.
++fn citation_sources(pairs: &[(String, String)]) -> Vec<CitationSource> {
++    let mut out = Vec::new();
++    for (call, result) in pairs {
++        if let Some(arg) = call.strip_prefix("read ") {
++            let trimmed = arg.trim().rsplit_once(' ').map_or(arg.trim(), |(left, right)| {
++                if !right.is_empty() && right.chars().all(|c| c.is_ascii_digit()) {
++                    left.trim()
++                } else {
++                    arg.trim()
++                }
++            });
++            let canonical = normalize_citation_path(trimmed);
++            if !canonical.is_empty() {
++                out.push(CitationSource { canonical, result: result.clone(), search_path: None });
+             }
+-        });
+-        return stem_match(&citation.path, trimmed);
++            continue;
++        }
++        if call.starts_with("search ") {
++            for line in result.lines() {
++                let Some((head, _text)) = line.split_once(": ") else { continue };
++                let Some((path, _number)) = head.rsplit_once(':') else { continue };
++                let canonical = normalize_citation_path(path);
++                if !canonical.is_empty() {
++                    out.push(CitationSource {
++                        canonical, result: result.clone(), search_path: Some(path.to_string()),
++                    });
++                }
++            }
++        }
+     }
+-    if call.starts_with("search ") {
+-        return result.lines().any(|line| {
+-            line.split_once(": ")
+-                .and_then(|(head, _)| head.rsplit_once(':'))
+-                .is_some_and(|(path, _)| stem_match(&citation.path, path))
+-        });
++    out
++}
++
++fn citation_source_line_text<'a>(source: &'a CitationSource, line: usize) -> Option<&'a str> {
++    if source.search_path.is_some() {
++        for item in source.result.lines() {
++            let Some((head, text)) = item.split_once(": ") else { continue };
++            let Some((path, number)) = head.rsplit_once(':') else { continue };
++            if number == line.to_string()
++                && normalize_citation_path(path) == source.canonical
++            {
++                return Some(text);
++            }
++        }
++        return None;
+     }
+-    false
++    let prefix = format!("{line}: ");
++    source.result.lines().find_map(|item| item.strip_prefix(&prefix))
+ }
+ 
+-/// Точная подстрока в строке журнала: read — строка «N: текст», search — «путь:N: текст».
+-fn citation_verified_in(citation: &Citation, call: &str, result: &str) -> bool {
+-    if call.starts_with("read ") {
+-        let prefix = format!("{}: ", citation.line);
+-        return result.lines().any(|line| {
+-            line.strip_prefix(&prefix)
++fn citation_quote_elsewhere(
++    citation: &Citation,
++    sources: &[CitationSource],
++    skip_canonical: Option<&str>,
++) -> bool {
++    sources.iter().any(|source| {
++        if skip_canonical.is_some_and(|canonical| canonical == source.canonical) {
++            return false;
++        }
++        citation_source_line_text(source, citation.line)
++            .is_some_and(|text| text.contains(citation.quote.as_str()))
++    })
++}
++
++fn evaluate_citation(citation: &Citation, sources: &[CitationSource]) -> CiteOutcome {
++    let cited_norm = normalize_citation_path(&citation.path);
++    let mut matched: Vec<String> = sources
++        .iter()
++        .filter(|source| citation_path_matches(&cited_norm, &source.canonical))
++        .map(|source| source.canonical.clone())
++        .collect();
++    matched.sort();
++    matched.dedup();
++
++    if matched.len() > 1 {
++        return CiteOutcome::Ambiguous(format!(
++            "{}:{}: несколько canonical источников: {}",
++            citation.path, citation.line, matched.join(", ")
++        ));
++    }
++    if let Some(canonical) = matched.first() {
++        let relevant: Vec<&CitationSource> = sources
++            .iter()
++            .filter(|source| source.canonical == *canonical)
++            .collect();
++        let mut clean = false;
++        let mut partial = false;
++        for source in &relevant {
++            if citation_source_line_text(source, citation.line)
+                 .is_some_and(|text| text.contains(citation.quote.as_str()))
+-        });
++            {
++                if source.result.contains("S15_SCAN_PARTIAL") {
++                    partial = true;
++                } else {
++                    clean = true;
++                }
++            }
++        }
++        if clean {
++            return CiteOutcome::Verified {
++                detail: format!("{}:{}:{}", canonical, citation.line, citation.quote),
++                partial: false,
++            };
++        }
++        if partial {
++            return CiteOutcome::Verified {
++                detail: format!("{}:{}:{}", canonical, citation.line, citation.quote),
++                partial: true,
++            };
++        }
++        if citation_quote_elsewhere(citation, sources, Some(canonical.as_str())) {
++            return CiteOutcome::WrongSource(format!(
++                "{}:{}: цитата относится к другому canonical источнику",
++                citation.path, citation.line
++            ));
++        }
++        return CiteOutcome::Misquoted(format!(
++            "{}:{}: цитата «{}» не сверяется по журналу",
++            canonical, citation.line, citation.quote
++        ));
+     }
+-    if call.starts_with("search ") {
+-        return result.lines().any(|line| {
+-            let Some((head, text)) = line.split_once(": ") else { return false };
+-            let Some((path, number)) = head.rsplit_once(':') else { return false };
+-            stem_match(&citation.path, path)
+-                && number == citation.line.to_string()
+-                && text.contains(citation.quote.as_str())
++
++    // No canonical path match. If a same-stem source holds this exact quote at
++    // this line, it is an explicit wrong-source conflict; otherwise unanchored.
++    let cited_name = citation_path_name(&cited_norm);
++    let cited_stem = cited_name.split('.').next().unwrap_or(cited_name);
++    let same_stem_source = !cited_stem.is_empty()
++        && sources.iter().any(|source| {
++            let name = citation_path_name(&source.canonical);
++            let stem = name.split('.').next().unwrap_or(name);
++            stem == cited_stem
+         });
++    if same_stem_source && citation_quote_elsewhere(citation, sources, None) {
++        return CiteOutcome::WrongSource(format!(
++            "{}:{}: путь не совпадает с canonical источником",
++            citation.path, citation.line
++        ));
+     }
+-    false
++    CiteOutcome::Unanchored(format!(
++        "{}:{}: источник не читался или не найден",
++        citation.path, citation.line
++    ))
++}
++
++/// One outcome per citation, in answer order. No first-match shortcut.
++fn claim_citations(final_text: &str, pairs: &[(String, String)]) -> Vec<CitationCheck> {
++    let candidates = parse_citations(final_text);
++    if candidates.is_empty() {
++        return Vec::new();
++    }
++    let sources = citation_sources(pairs);
++    candidates
++        .into_iter()
++        .map(|citation| {
++            let outcome = evaluate_citation(&citation, &sources);
++            CitationCheck { citation, outcome }
++        })
++        .collect()
+ }
+ 
+ /// Исход цитатной сверки по журналу.
+-#[derive(Debug)]
++#[derive(Debug, Clone, PartialEq, Eq)]
+ enum CiteOutcome {
+     /// Цитата сверена; partial — только в обрезанном скане (S15), не опора.
+     Verified { detail: String, partial: bool },
+     /// Цитата есть, подстроки в строке журнала нет (или строки нет).
+     Misquoted(String),
++    /// Ни один canonical источник не соответствует ссылке.
++    Unanchored(String),
++    /// Несколько canonical источников подходят под сокращённую ссылку.
++    Ambiguous(String),
++    /// Явный путь/расширение конфликтует с canonical источником.
++    WrongSource(String),
+ }
+ 
+-/// Сверка цитатной тройки по журналу: пары «вызов-результат», живая ФС не читается.
+-///
+-/// Совпало в чистой паре → Verified; совпало только в S15-обрезанной → Verified с
+-/// partial (partial-scan, не done); цитата адресует читанный/искомый файл, но
+-/// подстроки в строке журнала нет → Misquoted; ни один кандидат не адресует
+-/// журнал → None — валидной ссылки-цитаты нет (файл не читался — unanchored,
+-/// журнал единственный свидетель).
++/// Legacy single-result wrapper (kept for old callers/tests). Returns Verified
++/// only when every citation is verified; mixed true+unanchored is None, and
++/// misquoted/ambiguous/wrong-source remain visible as Some(non-Verified).
+ fn claim_citation(final_text: &str, pairs: &[(String, String)]) -> Option<CiteOutcome> {
+-    let candidates = parse_citations(final_text);
+-    if candidates.is_empty() {
++    let checks = claim_citations(final_text, pairs);
++    if checks.is_empty() {
+         return None;
+     }
+-    let mut touched: Option<&Citation> = None;
+-    let mut verified_partial = false;
+-    for citation in &candidates {
+-        let mut verified_clean = false;
+-        for (call, result) in pairs {
+-            if !citation_touched(citation, call, result) {
+-                continue;
+-            }
+-            touched = Some(citation);
+-            if citation_verified_in(citation, call, result) {
+-                if result.contains("S15_SCAN_PARTIAL") {
+-                    verified_partial = true;
+-                } else {
+-                    verified_clean = true;
+-                }
++    let all_verified = checks
++        .iter()
++        .all(|check| matches!(check.outcome, CiteOutcome::Verified { .. }));
++    if all_verified {
++        let mut detail = Vec::new();
++        let mut partial = false;
++        for check in &checks {
++            if let CiteOutcome::Verified { detail: d, partial: p } = &check.outcome {
++                detail.push(d.clone());
++                partial |= *p;
+             }
+         }
+-        if verified_clean {
+-            return Some(CiteOutcome::Verified {
+-                detail: format!("{}:{}:{}", citation.path, citation.line, citation.quote),
+-                partial: false,
+-            });
+-        }
+-    }
+-    if verified_partial {
+-        return Some(CiteOutcome::Verified {
+-            detail: format!("{}: цитата сверена только в обрезанном скане", candidates[0].path),
+-            partial: true,
+-        });
+-    }
+-    if let Some(citation) = touched {
+-        return Some(CiteOutcome::Misquoted(format!(
+-            "{}:{}: цитата «{}» не сверяется по журналу",
+-            citation.path, citation.line, citation.quote
+-        )));
++        return Some(CiteOutcome::Verified { detail: detail.join("; "), partial });
+     }
+-    None
++    checks.iter().find_map(|check| match &check.outcome {
++        CiteOutcome::Verified { .. } | CiteOutcome::Unanchored(_) => None,
++        other => Some(other.clone()),
++    })
+ }
+ 
+-/// Вердикт опоры DONE (CLAIM-REPLAY-R1, E-0126): цитата-тройка, не токен.
++/// Вердикт опоры DONE (CLAIM-REPLAY-R1, E-0126; T-257/E-0198): цитата-тройка,
++/// не токен. DONE возможен только когда ВСЕ найденные ссылки дали clean Verified;
++/// partial S15 и любой unanchored/misquoted/ambiguous/wrong_source блокируют done.
+ #[derive(Debug)]
+ enum DoneSupport {
+     Anchored(String),
+@@ -1897,21 +2064,43 @@ enum DoneSupport {
+     Unanchored,
+ }
+ 
+-/// Опора DONE = цитата, сверяемая по журналу. Токен без цитаты больше не опора
+-/// (F10: совпавший токен мог быть водой); S15-контур E-0120 сохранён: опора,
+-/// существующая только в обрезанном скане, по-прежнему partial-scan, а не done.
+ fn done_verdict(
+     final_text: &str,
+     pairs: &[(String, String)],
+     tool_results: &[String],
+ ) -> DoneSupport {
+-    match claim_citation(final_text, pairs) {
+-        Some(CiteOutcome::Verified { detail, partial: false }) => {
+-            return DoneSupport::Anchored(detail)
++    let checks = claim_citations(final_text, pairs);
++    if !checks.is_empty() {
++        let mut details = Vec::new();
++        let mut any_partial = false;
++        let mut any_unanchored = false;
++        let mut blocking: Option<DoneSupport> = None;
++        for check in &checks {
++            match &check.outcome {
++                CiteOutcome::Verified { detail, partial } => {
++                    details.push(detail.clone());
++                    any_partial |= *partial;
++                }
++                CiteOutcome::Ambiguous(message)
++                | CiteOutcome::WrongSource(message)
++                | CiteOutcome::Misquoted(message) => {
++                    if blocking.is_none() {
++                        blocking = Some(DoneSupport::Misquoted(message.clone()));
++                    }
++                }
++                CiteOutcome::Unanchored(_) => any_unanchored = true,
++            }
++        }
++        if let Some(blocking) = blocking {
++            return blocking;
++        }
++        if any_unanchored {
++            return DoneSupport::Unanchored;
+         }
+-        Some(CiteOutcome::Verified { partial: true, .. }) => return DoneSupport::PartialScan,
+-        Some(CiteOutcome::Misquoted(detail)) => return DoneSupport::Misquoted(detail),
+-        None => {}
++        if any_partial {
++            return DoneSupport::PartialScan;
++        }
++        return DoneSupport::Anchored(details.join("; "));
+     }
+     let (_, partial_only) = claim_verdict(final_text, tool_results);
+     if partial_only {
+@@ -4555,6 +4744,91 @@ mod tests {
+         }
+     }
+ 
++    fn t257_pairs(items: &[(&str, &str)]) -> Vec<(String, String)> {
++        items.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect()
++    }
++
++    fn t257_kind(outcome: &CiteOutcome) -> &'static str {
++        match outcome {
++            CiteOutcome::Verified { partial: false, .. } => "verified",
++            CiteOutcome::Verified { partial: true, .. } => "partial",
++            CiteOutcome::Misquoted(_) => "misquoted",
++            CiteOutcome::Unanchored(_) => "unanchored",
++            CiteOutcome::Ambiguous(_) => "ambiguous",
++            CiteOutcome::WrongSource(_) => "wrong_source",
++        }
++    }
++
++    fn t257_kinds(text: &str, pairs: &[(String, String)]) -> Vec<&'static str> {
++        claim_citations(text, pairs).iter().map(|c| t257_kind(&c.outcome)).collect()
++    }
++
++    #[test]
++    fn t257_claim_citations_e0198_16_cases() {
++        let one = t257_pairs(&[("read /mnt/a/report.md", "1: real text")]);
++        let two = t257_pairs(&[
++            ("read /mnt/a/report.md", "1: real text"),
++            ("read /mnt/b/report.md", "1: other text"),
++        ]);
++        let search = t257_pairs(&[("search /mnt report.md", "/mnt/a/report.md:1: real text")]);
++        let cases: Vec<(&str, &str, &[(String, String)], Vec<&str>)> = vec![
++            ("01", "/mnt/a/report.md:1 «real text»", &one, vec!["verified"]),
++            ("02", "a/report.md:1 «real text»", &one, vec!["verified"]),
++            ("03", "report.md:1 «real text»", &one, vec!["verified"]),
++            ("04", "a/report.txt:1 «real text»", &one, vec!["wrong_source"]),
++            ("05", "b/report.md:1 «real text»", &one, vec!["wrong_source"]),
++            ("06", "other.md:1 «real text»", &one, vec!["unanchored"]),
++            ("07", "report:1 «real text»", &one, vec!["verified"]),
++            ("08", "report.md:1 «real text»", &two, vec!["ambiguous"]),
++            ("09", "b/report.md:1 «real text»", &two, vec!["wrong_source"]),
++            ("10", "b/report.md:1 «other text»", &two, vec!["verified"]),
++            ("11", "a/report.md:1 «real text»\nother.md:1 «real text»", &one, vec!["verified", "unanchored"]),
++            ("12", "other.md:1 «real text»\na/report.md:1 «real text»", &one, vec!["unanchored", "verified"]),
++            ("13", "a/report.md:1 «real text»\na/report.md:1 «wrong quote»", &one, vec!["verified", "misquoted"]),
++            ("14", "a/report.txt:1 «real text»\na/report.md:1 «wrong quote»", &one, vec!["wrong_source", "misquoted"]),
++            ("15", "b/report.txt:1 «real text»", &search, vec!["wrong_source"]),
++            ("16", "a/report.md:1 «real text»\nb/report.md:1 «other text»", &one, vec!["verified", "unanchored"]),
++        ];
++        for (id, text, pairs, expected) in &cases {
++            assert_eq!(&t257_kinds(text, pairs), expected, "case {id}: {text}");
++            let anchored = matches!(done_verdict(text, pairs, &[]), DoneSupport::Anchored(_));
++            assert_eq!(anchored, expected.iter().all(|k| *k == "verified"), "case {id} done aggregate");
++        }
++        // No first-match short-cut: the non-Verified citation remains visible.
++        assert!(claim_citation("a/report.md:1 «real text»\nother.md:1 «real text»", &one).is_none());
++        assert!(matches!(claim_citation("a/report.txt:1 «real text»", &one), Some(CiteOutcome::WrongSource(_))));
++        assert!(matches!(claim_citation("report.md:1 «real text»", &two), Some(CiteOutcome::Ambiguous(_))));
++    }
++
++    #[test]
++    fn t257_all_required_multi_citation_done() {
++        let pairs = t257_pairs(&[
++            ("read /mnt/a/report.md", "1: real text"),
++            ("read /mnt/b/report.md", "1: other text"),
++            ("read /mnt/c/third.md", "1: third text"),
++        ]);
++        let positive = "a/report.md:1 «real text»\nb/report.md:1 «other text»\nc/third.md:1 «third text»";
++        assert_eq!(t257_kinds(positive, &pairs), vec!["verified", "verified", "verified"]);
++        match done_verdict(positive, &pairs, &[]) {
++            DoneSupport::Anchored(detail) => {
++                assert!(detail.contains("a/report.md:1:real text"));
++                assert!(detail.contains("b/report.md:1:other text"));
++                assert!(detail.contains("c/third.md:1:third text"));
++            }
++            other => panic!("all-required positive expected Anchored, got {other:?}"),
++        }
++        let negative = "a/report.md:1 «real text»\nb/report.md:1 «other text»\nmissing.md:1 «third text»";
++        assert_eq!(t257_kinds(negative, &pairs), vec!["verified", "verified", "unanchored"]);
++        match done_verdict(negative, &pairs, &[]) {
++            DoneSupport::Anchored(_) => panic!("all-required negative must not be Anchored"),
++            DoneSupport::Unanchored | DoneSupport::Misquoted(_) => {}
++            other => panic!("unexpected blocking status {other:?}"),
++        }
++        let misquoted = "a/report.md:1 «real text»\nb/report.md:1 «other text»\nc/third.md:1 «wrong third»";
++        assert_eq!(t257_kinds(misquoted, &pairs), vec!["verified", "verified", "misquoted"]);
++        assert!(!matches!(done_verdict(misquoted, &pairs, &[]), DoneSupport::Anchored(_)));
++    }
++
+     #[test]
+     fn claims_replay_read_печатает_sha256_в_обеих_ветках() {
+         use sha2::{Digest, Sha256};

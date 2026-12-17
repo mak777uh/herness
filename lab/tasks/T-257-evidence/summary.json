@@ -1,0 +1,34 @@
+{
+  "task": "T-257 successor E-0199: canonical-path citation verification (claim_citation)",
+  "prereg": "E-0199 lab/prereg/CLAIM-CITATION-PATH-R1-IMPL.json (sealed; 200 experiments; 189/189 sensitivity rc0)",
+  "predecessor": "E-0198/T-256 fix-plan; red-loopmod before 40341ac486ddc759474ec9bbaced12d60bab8612fa0afedc51bfb7d96fede1e7",
+  "red": "T-256 exact fragment harness RED on 85407142 loopmod reproduced in RED-85407142.txt (same false Verified: a/report.txt, b/report.md, ambiguous, explicit b quote-from-a, search wrong-ext; first-match masking).",
+  "implementation": "core-rs/src/loopmod.rs: canonical path normalized under /mnt for read (normalized call arg) and search result lines; full normalized path compare; explicit dir/ext mismatch rejected; unique bare basename/stem only (p01↔p01.md) else ambiguous; per-citation CiteOutcome {Verified(clean/partial), Misquoted, Unanchored, Ambiguous, WrongSource}; no first-match shortcut; claim_citation legacy wrapper returns Verified only all citations verified; done_verdict uses claim_citations and requires ALL required clean Verified, partial S15→PartialScan, any unanchored/misquoted/ambiguous/wrong_source blocks Anchored; any_anchored/claim_verdict legacy unchanged. No accept.py/accept_finish/accept-run/gates changes.",
+  "tests": "t257_claim_citations_e0198_16_cases + t257_all_required_multi_citation_done: 2/2 passed (16 cases per-citation + all-required positive 3 verified→Anchored and negative unanchored/misquoted not Anchored); old citation tests 7/7 passed (claims_replay filter excluding locally permission-denied fixture-read test); S15 PartialScan preserved; GREEN harness 16 cases; temp smoke 3/3 PASS (count calls3 with E-0197 suffix).",
+  "red_after": "RED-85407142.txt (old) + GREEN-outcomes.txt (new) + RED/GREEN harness sources; post-loopmod hash in post-loopmod.hash.txt; post hs-core hash in post-hs-core.hash.txt.",
+  "temp_e2e": [
+    {
+      "index": 1,
+      "verdict": "PASS",
+      "seconds": 4.5,
+      "calls": 1,
+      "answer": "Здравствуйте! Вы, кажется, хотели написать «привет» — я на связи. Чем помочь? Файлы в /mnt посмотрю, если понадобится что-то найти или проверить."
+    },
+    {
+      "index": 2,
+      "verdict": "PASS",
+      "seconds": 7.5,
+      "calls": 1,
+      "answer": "Вот короткое:\n\nОсень. Сыплется листва,\nтихо шепчет мостовая.\nЯ иду, едва дыша,\nстарых улиц не узнавая.\n\nДождь по крышам — тук да тук,\nфонари горят устало.\nВсё пройдёт: печаль, разлук\nгрусть, и то, что не сбывалось.\n\nЕсли хочешь другое — про любовь, про зиму или что-то весёлое — скажи, расскажу."
+    },
+    {
+      "index": 3,
+      "verdict": "PASS",
+      "seconds": 11.7,
+      "calls": 3,
+      "answer": "44 — файл /mnt/NOT-CLAIMED.md прочитан целиком, последняя строка 44 «| `NC-029` | Что VITRINA-STATE-R1 (№23) заявляет истинность состояния инструментов…»."
+    }
+  ],
+  "ci": "85407142 run 49958516700 success; 246a9e16 run 49959720231 failed seal sidecars (raw hash files named *.sha256); fixed be29a0b2 (renamed *.hash.txt; seal verify 0, pointers 0); be29a0b2 run 49960943740 in_progress at finalize; T-257 code commit after.",
+  "root_active": "guard false, lock free, root fast rc0 cached 05:21:25; temp 8792/8797+lock only; active GUI untouched; no accept/gates changes; no active/sealed contract changes (new prereg E-0199 sealed)."
+}

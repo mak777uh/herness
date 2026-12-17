@@ -1,0 +1,16 @@
+CASE	01_unique_exact_abs	TEXT	/mnt/a/report.md:1 «real text»	PER	verified(partial=false)	OUTCOME	Verified|partial=false|detail=a/report.md:1:real text
+CASE	02_unique_relative	TEXT	a/report.md:1 «real text»	PER	verified(partial=false)	OUTCOME	Verified|partial=false|detail=a/report.md:1:real text
+CASE	03_unique_bare_md	TEXT	report.md:1 «real text»	PER	verified(partial=false)	OUTCOME	Verified|partial=false|detail=a/report.md:1:real text
+CASE	04_wrong_extension_txt	TEXT	a/report.txt:1 «real text»	PER	wrong_source	OUTCOME	WrongSource|detail=a/report.txt:1: путь не совпадает с canonical источником
+CASE	05_wrong_dir_b	TEXT	b/report.md:1 «real text»	PER	wrong_source	OUTCOME	WrongSource|detail=b/report.md:1: путь не совпадает с canonical источником
+CASE	06_other_md	TEXT	other.md:1 «real text»	PER	unanchored	OUTCOME	None
+CASE	07_bare_stem_alias	TEXT	report:1 «real text»	PER	verified(partial=false)	OUTCOME	Verified|partial=false|detail=a/report.md:1:real text
+CASE	08_ambiguous_bare_md	TEXT	report.md:1 «real text»	PER	ambiguous	OUTCOME	Ambiguous|detail=report.md:1: несколько canonical источников: a/report.md, b/report.md
+CASE	09_ambiguous_explicit_b_quote_from_a	TEXT	b/report.md:1 «real text»	PER	wrong_source	OUTCOME	WrongSource|detail=b/report.md:1: цитата относится к другому canonical источнику
+CASE	10_ambiguous_explicit_b_correct_quote	TEXT	b/report.md:1 «other text»	PER	verified(partial=false)	OUTCOME	Verified|partial=false|detail=b/report.md:1:other text
+CASE	11_true_then_unanchored	TEXT	a/report.md:1 «real text»\nother.md:1 «real text»	PER	verified(partial=false),unanchored	OUTCOME	None
+CASE	12_unanchored_then_true	TEXT	other.md:1 «real text»\na/report.md:1 «real text»	PER	unanchored,verified(partial=false)	OUTCOME	None
+CASE	13_true_and_misquoted_same_path	TEXT	a/report.md:1 «real text»\na/report.md:1 «wrong quote»	PER	verified(partial=false),misquoted	OUTCOME	Misquoted|detail=a/report.md:1: цитата «wrong quote» не сверяется по журналу
+CASE	14_wrong_ext_then_misquoted	TEXT	a/report.txt:1 «real text»\na/report.md:1 «wrong quote»	PER	wrong_source,misquoted	OUTCOME	WrongSource|detail=a/report.txt:1: путь не совпадает с canonical источником
+CASE	15_search_wrong_extension	TEXT	b/report.txt:1 «real text»	PER	wrong_source	OUTCOME	WrongSource|detail=b/report.txt:1: путь не совпадает с canonical источником
+CASE	16_two_exact_sources	TEXT	a/report.md:1 «real text»\nb/report.md:1 «other text»	PER	verified(partial=false),unanchored	OUTCOME	None
