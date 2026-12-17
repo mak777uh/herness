@@ -1,0 +1,15 @@
+[ok] исходный PILOT-GENERATOR-R1 и historical digests сохранены
+[ok] loopmod checkout: CRLF pin, 293839 байт, 5441 CRLF, SHA-256 02c58bdb… (T-257 successor; W03 R17 E-0201)
+[ok] loopmod Git blob: LF, 288398 байт, SHA-256 f1dbb730…, blob≠checkout
+[ok] pilot --verify принимает текущую sealed correction
+[ok] missing correction отвергнута
+[ok] tampered correction отвергнута sidecar
+[ok] wrong source digest отвергнут
+[ok] wrong corrected new_tool/generator digests отвергнуты
+[ok] foreign path и threshold mutation отвергнуты
+[ok] registry: seq=0..8 неизменны, seq=9 canonical candidate, later events не меняют head, active = owner-admitted read-only (D-42)
+[ok] V1/V6 chain и proof exact bytes: 0 провалов (rc=0)
+[ok] V4 head/tool-card/card-atoms: 0 провалов
+[ok] W03 Review3: 9/9 (rc=0)
+[ok] clean worktree: пусто (HEAD=d92a3490d921c67f33fe905ba17e1cbe4fa85ee6)
+W18 controls: 14/14 ok; провалов: 0; mode=clean-clone

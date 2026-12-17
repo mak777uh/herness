@@ -1,0 +1,31 @@
+{
+  "task": "T-258 T-257 CI integration: authorize new loopmod via W03 R17 / carrier E-0200 + E-0201",
+  "verdict": "PASS",
+  "commits": {
+    "T-257": "a7f559b442787029600676523e07193b7618ddef",
+    "T-258": "d92a3490d921c67f33fe905ba17e1cbe4fa85ee6"
+  },
+  "prereg": "E-0200 carrier lab/prereg/CLAIM-CITATION-PATH-R1-BASELINE.json + E-0201 R17 lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R17.json sealed (registry 202; prereg 191/191 sensitivity; lab validate OK)",
+  "pins": {
+    "loopmod_checkout_sha256": "02c58bdb87e9a75219f08c0e3726f7fed9e358ae72b7d7f25bd12ec832d0dcf9",
+    "loopmod_checkout_bytes": 293839,
+    "loopmod_checkout_crlf": 5441,
+    "loopmod_git_blob_sha256": "f1dbb73042eb89cd5cc54b16e26156454387fa6986408aa97669423129745eed",
+    "loopmod_git_blob_bytes": 288398,
+    "accept_sha256": "b5a7c2f041af944444f545b512f64fdde93875f2cb217a566af5d7fe03ed2b69"
+  },
+  "integration": "W03 test_w03_lifecycle_review3 R16 loop skips loopmod -> R17 block verifies E-0201/E-0200 sealed, authorized loopmod hash 02c58bdb, accept hash and carrier hashes; R1..R16 historical sealed untouched. W18 CHECKOUT/BLOB pins updated to 293839/5441/02c58bdb and 288398/f1dbb730. t157_big_task_cases updated to R17 pins + old R16 historical sealed check; docs/BIG-TASKS-T157.md added R17 note (pointer-clean); callgraph report regenerated from T-257 loopmod (4 lines diff). accept.py/gates untouched.",
+  "test_evidence": {
+    "W03_review3": "9/9 ok (local + clean clone)",
+    "W18_clean_clone": "14/14 ok mode=clean-clone on clone at d92a3490",
+    "T157_helper": "8/8 ok",
+    "test_contracts_local": "78/78 ok",
+    "callgraph_gate": "[ok] граф: 0 проблем",
+    "seal_verify": "0 problems",
+    "pointers": "0 problems",
+    "prereg_check": "191/191 sensitivity, rc0",
+    "CI": "run 49962862129 success: all 7 jobs incl gates auto, negative tests, Rust, Lean, contract checks"
+  },
+  "files": "W03-review3.txt, W18-clean-clone.txt, T157-helper.txt, test-contracts.txt, callgraph-gate.txt, seal-verify.txt, pointers.txt, prereg-check.txt, ci-view.txt, ci-status.txt, fix.diff, summary.json, REPORT.md",
+  "active": "no active/GUI/state changes; temp work only clean clone under herness-lab/tmp; lock not used; no gates/accept weakening; no sealed historical rewrite; new E-0200/E-0201 sealed."
+}

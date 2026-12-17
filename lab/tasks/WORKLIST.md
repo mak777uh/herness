@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T02:40:41Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T02:57:23Z`.
 
 ## Сводка
-- всего задач: 152
-- open: 0; active: 0; blocked: 54; done: 98
+- всего задач: 153
+- open: 0; active: 0; blocked: 54; done: 99
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -133,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-258` — PASS · 2026-12-17T02:57:23Z — T-257 CI integration: authorize new loopmod pin via proper W03/W18 successor, no gate weakening
 - `T-257` — PASS · 2026-12-17T02:40:41Z — T-256 successor: cited source canonical path + per-citation outcomes (E-0198 sealed)
 - `T-256` — PASS · 2026-12-17T02:28:33Z — Audit 17.12-3 P0: citation path ambiguity — independent RED + successor prereg (no loopmod edit)
 - `T-255` — PASS · 2026-12-17T02:20:40Z — Audit 17.12-3 P1: BUG-022 human message — missing path reason, not generic clarification
@@ -152,7 +153,6 @@
 - `T-183` — PARTIAL · 2026-12-16T22:43:03Z — M1 host: next candidate after fast-stamp — accept-run pre/post / enqueue
 - `T-184` — PASS · 2026-12-16T22:41:01Z — Active-window visual smoke: использование owner-approved restart/in-app screenshot (T-181 unblocked path)
 - `T-182` — PARTIAL · 2026-12-16T22:28:00Z — M1 host overhead после T-180: 6/10 host+provider — минимальное безопасное сокращение
-- `T-181` — PARTIAL · 2026-12-16T22:13:58Z — Post-deploy G3 visual smoke: активное окно/чат GUI 8048 (d9d486e)
 
 ## Stuck-guard
 

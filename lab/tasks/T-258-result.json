@@ -1,0 +1,101 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-258 W03 review3 9/9 + W18 14/14 clean-clone at d92a3490 + T157 8/8 + test_contracts 78/78; graph 0; seal 0; pointers 0; prereg 191/191 sensitivity rc0",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "T-258 successor E-0200 carrier + E-0201 R17 sealed; authorized loopmod 02c58bdb…; historical R1..R16 untouched; accept.py b5a7c2f0 untouched; no gates weakened; no active",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "CI run 49962862129 success on d92a3490 (gates auto, negative tests, Rust tests, Lean, plugin, contract checks)",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-258-evidence/summary.json",
+      "sha256": "4cf92f78df3ccc650fa1a7dd7282b69bf0f5746eb79fa4d5432dc8619587a3e5"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-258-evidence/REPORT.md",
+      "sha256": "6b7ec204c00f20128c228c896f5093a8d83b8c3ce36f5cbc1d8213c2894190e9"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-258-evidence/W03-review3.txt",
+      "sha256": "c0e1d3f655dff1db21f914adbcee5556367a4296cda81cfb8f828e2e35187185"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-258-evidence/W18-clean-clone.txt",
+      "sha256": "74f6b701ed1ca91c40e134c3ed2424371304ba85b72b3184a6b3cb5006b4c3ed"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-258-evidence/T157-helper.txt",
+      "sha256": "089c53fbe8647d1f064e30221d6ae10dba9467d4a94778f5787a8d98a56915ff"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-258-evidence/test-contracts.txt",
+      "sha256": "2d7fa55d05b86764c90a2dac5193527312b810aa61f8fb55ef90234f86107a7c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-258-evidence/callgraph-gate.txt",
+      "sha256": "114dbca40aa649ec15d781a52795de59684ab27c333169042bdd5d01ee3eacc7"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-258-evidence/fix.diff",
+      "sha256": "86ddcbf81d6117327f1196a612400dd172b378ac8c030ede9e5e401a15e9c20e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/prereg/CLAIM-CITATION-PATH-R1-BASELINE.json",
+      "sha256": "79b9355eb04e3b1c54140c741bb4fa0b91417255986169893f148840874ed534"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R17.json",
+      "sha256": "869eaea95cbd0a3a21c7b1bac58a265fe8ab452d104c2227f035317a91eb48ff"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_w03_lifecycle_review3.py",
+      "sha256": "73a78f622c0677adfe131a549abae6a2ba498d0a760ca0fe1110540196b27b88"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_w18_clean_clone.py",
+      "sha256": "6f8a4a3660f524633f253b2085f8cf9edacb072a6d5ac11af0b889f3a2a28481"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/t157_big_task_cases.py",
+      "sha256": "d87842d5c2ca445cf6fcb2eb9767e2acf3fa4714df80c1c87d219697966583fa"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/BIG-TASKS-T157.md",
+      "sha256": "71e752b1b0d064cd7617071f6d632582c455b08ebcd836cd948e754c266c2fe6"
+    },
+    {
+      "kind": "file",
+      "ref": "research/outputs/callgraph-report.json",
+      "sha256": "05cd0a810b38a9085b6d57a36284105de9330e4c93513dd647d54a4661555c92"
+    },
+    {
+      "kind": "file",
+      "ref": "core-rs/src/loopmod.rs",
+      "sha256": "02c58bdb87e9a75219f08c0e3726f7fed9e358ae72b7d7f25bd12ec832d0dcf9"
+    }
+  ],
+  "limitations": "T-258 PASS: T-257 commit a7f559b4 CI 49961314089 failed graph 1 (stale callgraph report), W03/T-157 old loopmod pin 40341ac4 vs 02c58bdb and old E-0192/E-0193 authorizations, W18 old checkout/blob pins. Fixed via legitimate sealed W03 successor R17: carrier E-0200 + correction E-0201 (+sidecars, registry 202; 191/191 preregs sensitivity; lab validate OK), R16 historical skip->R17, new loopmod pins 293839/5441/02c58bdb + blob 288398/f1dbb730, W18 14/14 clean-clone, W03 9/9, T157 8/8, test_contracts 78/78, graph 0, seal 0, pointers 0; CI run 49962862129 SUCCESS all 7 jobs. No gates/accept weakened, accept b5a7c2f0 unchanged, R1..R16 historical sealed unchanged, no active/GUI/state. Evidence lab/tasks/T-258-evidence. Remaining: none; T-258 board finish commit follows."
+}

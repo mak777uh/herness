@@ -1,0 +1,333 @@
+diff --git a/docs/BIG-TASKS-T157.md b/docs/BIG-TASKS-T157.md
+index 987392c7..d1db453f 100644
+--- a/docs/BIG-TASKS-T157.md
++++ b/docs/BIG-TASKS-T157.md
+@@ -149,3 +149,18 @@ python bin/seal.py --verify                       # все sidecar сходят
+   не anti-stagnation и не автоматически «24 шага».
+ - Активные root/UI/state/history/keys/intake не менялись; deploy/rebuild нет;
+   T-139/GUS, T-140/GAS bridge, T-144, T-146, T-152 не затрагиваются.
++
++## 6. R17 — successor T-257/T-258 (canonical-path citation verification)
++
++- R16 остаётся историческим sealed successor (E-0193); его baseline и loopmod
++  hash 40341ac4… не переписаны. Новый T-257 loopmod проходит штатный W03
++  successor R17: carrier E-0200 lab/prereg/CLAIM-CITATION-PATH-R1-BASELINE.json
++  + R17 E-0201 lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R17.json (+ sidecars).
++- Новый checkout loopmod: all-CRLF 293839 байт / 5441 CRLF, SHA-256
++  `02c58bdb…`; Git blob LF 288398 байт, SHA-256 `f1dbb730…`. W18 пины и
++  `tests/t157_big_task_cases.py` обновлены на R17; R1..R16 не переписаны,
++  `bin/accept.py` остаётся R15/pin b5a7c2f0.
++- R17 авторизует только T-257/E-0199 canonical-path citation verification:
++  wrong extension/dir, ambiguous, wrong-source/misquoted/unanchored отклоняются;
++  per-citation outcomes; all-required done; partial S15 и legacy any_anchored
++  сохранены. T-257 tests остаются зелёными; gates/accept не ослаблены.
+diff --git a/lab/prereg/CLAIM-CITATION-PATH-R1-BASELINE.json b/lab/prereg/CLAIM-CITATION-PATH-R1-BASELINE.json
+new file mode 100644
+index 00000000..3ccab3b4
+--- /dev/null
++++ b/lab/prereg/CLAIM-CITATION-PATH-R1-BASELINE.json
+@@ -0,0 +1,42 @@
++{
++ "id": "E-0200",
++ "title": "CLAIM-CITATION-PATH-R1-BASELINE: carrier loopmod — canonical path / per-citation citation verification (T-257/T-258)",
++ "question": "Как легально закрепить новый loopmod.rs после T-257 (canonical path citation verification по E-0198/E-0199) через W03 successor и W18 пины, не ослабляя controls и не переписывая исторические R1..R16?",
++ "hypothesis": "E-0199 sealed prereg и T-257 tests фиксируют исправление ложного Verified (wrong extension/dir/ambiguous/search) и all-required done; carrier E-0200 + R17 E-0201 авторизуют новый loopmod hash; accept.py не меняется.",
++ "criterion": "PASS: carrier E-0200 + R17 E-0201 sealed; W03 review3 9/9; W18 14/14 на новом checkout/blob; T-157 helper; test_contracts; Rust tests; callgraph report; CI gates success; исторические R1..R16 не переписаны.",
++ "sensitivity": "Новый loopmod checkout all-CRLF 293839 байт / 5441 CRLF, SHA-256 02c58bdb…; Git blob LF 288398 байт, SHA-256 f1dbb730…; любое расхождение хэша/Crlf — красный; T-257 tests (16 cases + all-required) остаются зелёными; accept.py b5a7c2f0 не меняется.",
++ "implementation_scope": "Carrier E-0200 + R17 E-0201 (+sidecars), review3 R17-блок (R16 skip loopmod), W18 новые CHECKOUT/BLOB пины, t157 helper, docs BIG-TASKS-T157 R17 note, registry, callgraph report. loopmod уже изменён T-257 a7f559b4; T-258 только интегрирует легитимные pins/authorizations.",
++ "success_criteria": "W03 review3 9/9; W18 14/14; test_contracts; Rust core tests; CI gates success; no gate weakening; historical R1..R16 untouched.",
++ "primary_metric": "W03 Review3 9/9; W18 14/14 clean-clone; test_contracts; Rust; CI success.",
++ "baseline_red": "T-257 a7f559b4 CI 49961314089: W03 R16 pin old 40341ac4 ≠ new 02c58bdb; E-0192/E-0193 authorize old loopmod; W18 checkout/blob pins old; graph report stale.",
++ "date": "2026-12-17",
++ "baseline_commit": "a7f559b442787029600676523e07193b7618ddef",
++ "baseline_head": "a7f559b442787029600676523e07193b7618ddef",
++ "status": "open",
++ "schema": 2,
++ "arms": [
++  "R17 — выбираемый successor: авторизует только T-257/E-0199 loopmod citation-path изменение; без него T-258 не принимается."
++ ],
++ "unit_of_analysis": "один защищённый файл = один sha256-пин; один successor = carrier + authorized_successor + baseline_sha256.",
++ "test": "tests/test_w03_lifecycle_review3.py; tests/test_w18_clean_clone.py; tests/t157_big_task_cases.py; cargo test --release --lib t257_; tests/test_contracts.py; python bin/callgraph_gate.py; CI gates.",
++ "stopping_rule": "PASS при зелёных W03/W18/T-157/contracts/Rust/CI; стоп при расхождении hash/ослаблении controls; если successor не может быть sealed — честный revert loopmod и тестов.",
++ "predecessor": "E-0199 T-257; E-0193 R16 (historical); E-0198 T-256",
++ "refs_search": [
++  "lab/prereg/CLAIM-CITATION-PATH-R1-IMPL.json",
++  "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R16.json",
++  "lab/prereg/T157-BIG-TASKS-BASELINE.json",
++  "lab/tasks/T-257-evidence/fix.diff",
++  "tests/test_w03_lifecycle_review3.py"
++ ],
++ "baseline_sha256": {
++  "core-rs/src/loopmod.rs": "02c58bdb87e9a75219f08c0e3726f7fed9e358ae72b7d7f25bd12ec832d0dcf9",
++  "bin/accept.py": "b5a7c2f041af944444f545b512f64fdde93875f2cb217a566af5d7fe03ed2b69"
++ },
++ "known_limits": [
++  "T-257 loopmod меняет только citation verification (canonical path, full normalized path, unique bare/stem, ambiguity, per-citation outcomes, all-required done); accept/gates/partial S15 не ослаблены. Исторические E-0192/E-0193 и R1..R16 не переписываются.",
++  "W03/W18 pins и t157 helper обновляются как successor authorization R17 E-0201; R16 historical sealed остаётся проверяемым."
++ ],
++ "negative_controls": [
++  "подмена loopmod/R17/carrier → RED; старые R1..R16 не переписаны; E-0192/E-0193 остаются sealed; W18 checkout/blob CRLF pins; T-257 16 cases и all-required negative; graph report byte-equal."
++ ]
++}
+diff --git a/lab/prereg/CLAIM-CITATION-PATH-R1-BASELINE.json.sha256 b/lab/prereg/CLAIM-CITATION-PATH-R1-BASELINE.json.sha256
+new file mode 100644
+index 00000000..bfc8d3fb
+--- /dev/null
++++ b/lab/prereg/CLAIM-CITATION-PATH-R1-BASELINE.json.sha256
+@@ -0,0 +1 @@
++d054de962f718f42abfa6f1fa6b43a99390f4c141f47d8addba38440b190b154
+diff --git a/lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R17.json b/lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R17.json
+new file mode 100644
+index 00000000..b5452185
+--- /dev/null
++++ b/lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R17.json
+@@ -0,0 +1,49 @@
++{
++ "id": "E-0201",
++ "title": "W03-REVIEW3-SUCCESSOR-BASELINE-R17: canonical-path citation verification loopmod (T-257/T-258; loopmod 02c58bdb…; accept b5a7c2f0…)",
++ "question": "Как авторизовать T-257 изменение loopmod (canonical path citation verification per E-0198/E-0199, per-citation outcomes, all-required done), сохранив R1..R16 и accept b5a7c2f0?",
++ "hypothesis": "R17 с carrier E-0200; R16 skip loopmod; новый loopmod hash 02c58bdb…; T-257 tests 16 cases + all-required; partial S15 и legacy any_anchored сохранены; accept не меняется; W18 пины обновлены на new checkout/blob.",
++ "criterion": "PASS: W03 Review3 9/9; R17 carrier/sidecar + loopmod hash 02c58bdb…; accept b5a7c2f0…; W18 14/14; T-157 helper; test_contracts; Rust; callgraph; CI success; sealed R1..R16 не переписаны.",
++ "sensitivity": "loopmod all-CRLF 293839/5441 bytes 02c58bdb…; Git blob LF 288398 bytes f1dbb730…; accept b5a7c2f0; E-0198/T-256 RED и E-0199/T-257 GREEN 16 cases; любой drift пина — RED.",
++ "authorized_successor": {
++  "prereg": "lab/prereg/CLAIM-CITATION-PATH-R1-BASELINE.json",
++  "baseline_commit": "a7f559b442787029600676523e07193b7618ddef",
++  "path": "core-rs/src/loopmod.rs",
++  "sha256": "02c58bdb87e9a75219f08c0e3726f7fed9e358ae72b7d7f25bd12ec832d0dcf9",
++  "representation": "all-CRLF checkout 293839 байт, 5441 CRLF; Git blob LF отдельно (W18)"
++ },
++ "primary_metric": "review3 9/9; W18 14/14; T-157 helper; test_contracts; Rust T-257 tests; CI gates success.",
++ "baseline_red": "T-257 a7f559b4 CI 49961314089: W03 review3 8/9; T-157 6/8; test_contracts 70/1; W18 11/14 loopmod CRLF/blob pins; graph report stale.",
++ "baseline_sha256": {
++  "core-rs/src/loopmod.rs": "02c58bdb87e9a75219f08c0e3726f7fed9e358ae72b7d7f25bd12ec832d0dcf9",
++  "bin/accept.py": "b5a7c2f041af944444f545b512f64fdde93875f2cb217a566af5d7fe03ed2b69",
++  "lab/prereg/CLAIM-CITATION-PATH-R1-BASELINE.json": "d054de962f718f42abfa6f1fa6b43a99390f4c141f47d8addba38440b190b154",
++  "lab/prereg/CLAIM-CITATION-PATH-R1-BASELINE.json.sha256": "b9ff7862d2b618809ff3b93b7261d18ca4d97df136876a39fe8b7d3390a030e9"
++ },
++ "date": "2026-12-17",
++ "baseline_commit": "a7f559b442787029600676523e07193b7618ddef",
++ "baseline_head": "a7f559b442787029600676523e07193b7618ddef",
++ "status": "open",
++ "schema": 2,
++ "arms": [
++  "R17 — выбираемый; без него T-258 не принимается; T-257 tests остаются."
++ ],
++ "unit_of_analysis": "один защищённый файл = один sha256-пин; один successor = carrier + authorized_successor + baseline_sha256.",
++ "test": "tests/test_w03_lifecycle_review3.py; tests/test_w18_clean_clone.py; tests/t157_big_task_cases.py; cargo test --release --lib t257_; tests/test_contracts.py; python bin/callgraph_gate.py; CI success.",
++ "stopping_rule": "PASS при зелёных W03/W18/T-157/contracts/Rust/CI; стоп при расхождении hash/ослаблении controls.",
++ "predecessor": "E-0199 T-257; E-0193 R16; E-0192 carrier; T-258",
++ "refs_search": [
++  "lab/prereg/CLAIM-CITATION-PATH-R1-BASELINE.json",
++  "lab/prereg/CLAIM-CITATION-PATH-R1-IMPL.json",
++  "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R16.json",
++  "tests/test_w03_lifecycle_review3.py"
++ ],
++ "known_limits": [
++  "R17 авторизует только T-257 citation-path loopmod изменение; accept.py и gates не меняются; исторические R1..R16 и их baseline не переписаны.",
++  "W18 пины обновляются на new checkout/blob; t157 helper обновлён на R17 carrier/correction; docs BIG-TASKS-T157 получает R17 note."
++ ],
++ "negative_controls": [
++  "подмена loopmod/R17/carrier → RED; старый baseline R1..R16 не переписан; T-257 16 cases negative; W18 CRLF/blob pins; graph report byte equal."
++ ],
++ "implementation_scope": "R17 E-0201 + carrier E-0200; review3 R17-блок (R16 skip loopmod); W18 пины; t157 helper; docs; registry; callgraph."
++}
+diff --git a/lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R17.json.sha256 b/lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R17.json.sha256
+new file mode 100644
+index 00000000..fa225bb2
+--- /dev/null
++++ b/lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R17.json.sha256
+@@ -0,0 +1 @@
++3b8fa5cbad20cd1dc00d1d05b7ced9d2570fa10c7c9e69e60b224d7196aa6b88
+diff --git a/lab/registry.json b/lab/registry.json
+index 2703bd88..b12722df 100644
+--- a/lab/registry.json
++++ b/lab/registry.json
+@@ -2069,6 +2069,24 @@
+    "status": "running",
+    "updated": "2026-12-17",
+    "note": "T-257 successor to E-0198; RED 85407142 recorded before edit; implement loopmod citation path + tests; no accept/gates."
++  },
++  {
++   "id": "E-0200",
++   "title": "CLAIM-CITATION-PATH-R1-BASELINE: carrier loopmod — canonical path / per-citation citation verification (T-257/T-258)",
++   "hypothesis": "E-0199 T-257 citation-path loopmod авторизуется carrier E-0200 + R17 E-0201; accept.py не меняется; исторические R1..R16 не переписаны.",
++   "prereg": "lab/prereg/CLAIM-CITATION-PATH-R1-BASELINE.json",
++   "status": "running",
++   "updated": "2026-12-17",
++   "note": "T-258; carrier E-0200; loopmod 02c58bdb…; W03 R17 / W18 pins / callgraph."
++  },
++  {
++   "id": "E-0201",
++   "title": "W03-REVIEW3-SUCCESSOR-BASELINE-R17: canonical-path citation verification loopmod (T-257/T-258; loopmod 02c58bdb…; accept b5a7c2f0…)",
++   "hypothesis": "R17 авторизует только T-257/E-0199 canonical-path citation loopmod; R16 skip loopmod; W18 new checkout/blob pins; accept.py остаётся R15.",
++   "prereg": "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R17.json",
++   "status": "running",
++   "updated": "2026-12-17",
++   "note": "T-258; R17 E-0201; loopmod 02c58bdb…; W03 9/9; W18 14/14 clean-clone; T-157 helper; test_contracts; CI pending."
+   }
+  ]
+ }
+diff --git a/research/outputs/callgraph-report.json b/research/outputs/callgraph-report.json
+index fe8d82a0..56de36d8 100644
+--- a/research/outputs/callgraph-report.json
++++ b/research/outputs/callgraph-report.json
+@@ -1,10 +1,10 @@
+ {
+   "verdict": "PASS",
+   "files": 15,
+-  "functions": 296,
++  "functions": 301,
+   "authorized_functions": ["admission_error", "admission_for", "admit", "anchor", "append", "as_str", "billed_input", "body", "boolean", "bridge_config", "bridge_host", "byte", "byte_cap_never_exceeds_limit", "byte_invariants_hold_on_generated_inputs", "cache_hit_rate", "call", "canonical_json_bytes", "canonical_request", "cap_below_first_line_is_k4", "capabilities", "chat_system", "check_admission", "class_error", "class_gate", "classes_are_fail_closed", "closure_error", "code_of", "complete", "connect", "connect_bridge", "create_new", "days_from_civil", "days_in_month", "deny_symlink_arg", "deny_udp", "deserialize", "digest_bytes", "digest_file", "dns_probe", "duplicate_fixture_manifest_key_is_s1", "emit", "emit_line", "empty_file_is_eof_and_empty_line_is_a_line", "encoding_error", "eof_proves_untruncated_and_preserves_cr", "exact_cap_at_line_boundary_respects_line_cap_first", "expecting", "export_journal", "fail", "field", "file_read_stream", "first_u64", "fixture_above_hash_cap_is_k4_without_reading", "fixture_bytes", "fmt", "from_byte", "from_usage", "get_u64", "glob_path", "glob_segments", "guest_poweroff", "harden_command", "harden_self", "header", "huge_line_is_output_cap_not_k4", "init_mode", "inspect", "integer", "invalid_utf8_final_partial_at_eof_is_s12", "invalid_utf8_in_unemitted_partial_is_not_s12", "invalid_utf8_is_s12", "is_leap", "is_regular", "journal_durability", "kernel_release", "landlock_abi", "last_model", "last_usage", "limit_error", "line_count_and_max_are_schema_checked_before_path", "line_exactly_output_cap_is_emitted", "line_exceeds_output", "load_grants", "lone_cr_is_preserved_and_not_a_separator", "loop_repeat", "loop_verify", "main", "manifest_value", "maybe_sync", "message", "metadata", "missing_declared_file_is_s10_and_directory_is_s11", "missing_error", "missing_or_mismatched_admission_is_k11", "mount_disk", "mount_filesystem", "mount_share", "multibyte_utf8_split_across_chunks_stays_whole", "net_request", "new", "object", "open", "open_beneath", "order_from_journal", "outcome", "output_cap_stops_without_exceeding_and_without_k4", "outside_root_and_dotdot_are_s6", "parse", "parse_content_length", "parse_document", "parse_policy", "parse_response", "parse_response_body", "parse_response_bytes", "parse_response_head", "parse_rfc3339_utc", "parse_usage", "parse_usage_body", "partial_line_at_byte_cap_is_not_emitted", "partial_line_at_eof_is_emitted_once_and_not_truncated", "policy_allows", "policy_rules", "positive_control_returns_first_three_lines", "post_event", "print_last_model_reply", "print_last_tool_result", "probe", "program", "prompt_cache_key", "quarantine", "reach", "read_beneath", "read_bytes", "read_capped", "read_dir", "read_file", "read_job", "read_response", "read_stdin", "read_to_string", "refuse", "regular_error", "report", "report_loop", "report_order_from_file", "request", "request_relative", "require_grants", "resource_matches", "resource_of", "response_read_error", "response_snippet", "resume_state", "run_bytes", "run_case", "run_task_from", "run_task_resume", "safe_relative", "safe_segment", "same_size_different_bytes_is_k11_sha256", "schema_error", "seal_many", "seal_method", "send_request", "sha256", "size_mismatch_with_manifest_is_k11", "spawn_check", "spawn_cost", "split_crlf", "split_scheme", "strict_json_value", "strip_preamble_before_tool", "symlink_outside_and_inside_are_s6", "sync", "system_for", "tag_external", "temp_root", "text", "three_repeats_are_deterministic", "to_json", "token_usage", "total", "transport_retryable", "unmount_workspace", "unshare_works", "unsupported", "uptime_seconds", "valid_digest", "valid_header_name", "valid_header_value", "valid_host", "valid_status_line", "validate_crlf", "validate_request", "verify_admission", "verify_admission_case", "verify_checks", "verify_file_digest", "visit_bool", "visit_f64", "visit_i64", "visit_map", "visit_none", "visit_seq", "visit_some", "visit_str", "visit_string", "visit_u64", "visit_unit", "walk", "wall_seconds", "warm_bridge", "warm_hex", "warm_payload", "workspace_mounted", "workspace_root", "write_beneath", "write_canonical", "write_escaped", "yes"],
+   "macros": 0,
+-  "edges": 579,
++  "edges": 594,
+   "roots": ["fn:tool_read_in", "fn:tool_seal_in", "fn:tool_search_in", "fn:tool_list_in", "fn:tool_write_in", "fn:tool_net", "fn:tool_netprobe"],
+   "sinks": ["std::fs::read", "std::fs::read_to_string", "std::fs::write", "std::fs::read_dir", "std::fs::metadata", "std::fs::symlink_metadata", "std::fs::copy", "std::fs::rename", "std::fs::remove_file", "std::fs::remove_dir", "std::fs::remove_dir_all", "std::fs::create_dir", "std::fs::create_dir_all", "std::fs::read_link", "std::fs::set_permissions", "std::fs::File::open", "std::fs::File::create", "std::fs::OpenOptions::new", "std::fs::OpenOptions::open", "std::net::TcpStream::connect", "std::net::TcpListener::bind", "std::net::UdpSocket::bind", "std::env::var", "std::env::var_os", "std::env::set_var", "std::env::remove_var", "libc::open", "libc::openat", "libc::read", "libc::write", "libc::close", "libc::socket", "libc::connect", "libc::bind", "libc::accept", "libc::syscall"],
+   "violations": []
+diff --git a/tests/t157_big_task_cases.py b/tests/t157_big_task_cases.py
+index 2827c26c..af2ba983 100644
+--- a/tests/t157_big_task_cases.py
++++ b/tests/t157_big_task_cases.py
+@@ -35,32 +35,40 @@ def main() -> int:
+           "seen_results" in loop_text and "stop_reason" in loop_text
+           and "provider-empty" in loop_text and "ошибка модели или провайдера" in loop_text
+           and "seen_words" not in loop_text)
+-    check("loopmod W03 R16 checkout pin: all-CRLF 282102/5167, SHA-256 40341ac4…",
+-          len(loop) == 282102 and loop.count(b"\r\n") == 5167
+-          and loop_hash.startswith("40341ac4"))
++    check("loopmod W03 R17 checkout pin: all-CRLF 293839/5441, SHA-256 02c58bdb…",
++          len(loop) == 293839 and loop.count(b"\r\n") == 5441
++          and loop_hash.startswith("02c58bdb"))
+     check("accept.py canonical pin b5a7c2f0… не изменён (R15)",
+           repo_digest.repo_file_digest(ROOT / "bin/accept.py").startswith("b5a7c2f0"))
+-    carrier = ROOT / "lab/prereg/T157-BIG-TASKS-BASELINE.json"
+-    successor = ROOT / "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R16.json"
++    carrier = ROOT / "lab/prereg/CLAIM-CITATION-PATH-R1-BASELINE.json"
++    successor = ROOT / "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R17.json"
++    old_carrier = ROOT / "lab/prereg/T157-BIG-TASKS-BASELINE.json"
++    old_successor = ROOT / "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R16.json"
+     ok_seal_s = seal.verify(successor)[0]
+     ok_seal_c = seal.verify(carrier)[0]
++    ok_seal_old_s = seal.verify(old_successor)[0]
++    ok_seal_old_c = seal.verify(old_carrier)[0]
+     succ = json.loads(successor.read_text(encoding="utf-8")) if successor.is_file() else {}
+     car = json.loads(carrier.read_text(encoding="utf-8")) if carrier.is_file() else {}
+-    check("E-0192 carrier + E-0193 R16 sealed; авторизуют новый loopmod hash",
+-          ok_seal_s and ok_seal_c
+-          and succ.get("authorized_successor", {}).get("prereg") == "lab/prereg/T157-BIG-TASKS-BASELINE.json"
++    old_succ = json.loads(old_successor.read_text(encoding="utf-8")) if old_successor.is_file() else {}
++    check("E-0200 carrier + E-0201 R17 sealed; авторизуют новый loopmod hash; R16 historical sealed",
++          ok_seal_s and ok_seal_c and ok_seal_old_s and ok_seal_old_c
++          and succ.get("authorized_successor", {}).get("prereg") == "lab/prereg/CLAIM-CITATION-PATH-R1-BASELINE.json"
+           and succ.get("authorized_successor", {}).get("sha256") == loop_hash
+           and succ.get("baseline_sha256", {}).get("core-rs/src/loopmod.rs") == loop_hash
+-          and car.get("baseline_sha256", {}).get("core-rs/src/loopmod.rs") == loop_hash)
++          and car.get("baseline_sha256", {}).get("core-rs/src/loopmod.rs") == loop_hash
++          and old_succ.get("baseline_sha256", {}).get("core-rs/src/loopmod.rs") == "40341ac486ddc759474ec9bbaced12d60bab8612fa0afedc51bfb7d96fede1e7")
+     w03 = (ROOT / "tests/test_w03_lifecycle_review3.py").read_text(encoding="utf-8")
+     w18 = (ROOT / "tests/test_w18_clean_clone.py").read_text(encoding="utf-8")
+-    check("W03 review3: R16-блок + R15 skip loopmod (исторические R1..R15 не переписаны)",
+-          "SUCCESSOR-BASELINE-R16.json" in w03 and "T-157 successor R16" in w03
+-          and "continue  # loopmod авторизован T-157 successor R16" in w03)
+-    check("W18: новые CHECKOUT/BLOB пины (282102/5167, e273ffe0…)",
+-          "40341ac486ddc759474ec9bbaced12d60bab8612fa0afedc51bfb7d96fede1e7" in w18
+-          and "e273ffe0262d6091b9f2fbcbfb1f46d5598e626cfe6dbdc5d4217c73ed476d02" in w18
+-          and "len(checkout) == 282102" in w18 and "checkout.count(CRLF) == 5167" in w18)
++    check("W03 review3: R17-блок + R16 skip loopmod (исторические R1..R16 не переписаны)",
++          "SUCCESSOR-BASELINE-R17.json" in w03 and "T-257/T-258" in w03
++          and "continue  # loopmod авторизован successor R17 (E-0201)" in w03
++          and "SUCCESSOR-BASELINE-R16.json" in w03)
++    check("W18: новые CHECKOUT/BLOB пины R17 (293839/5441, f1dbb730…)",
++          "02c58bdb87e9a75219f08c0e3726f7fed9e358ae72b7d7f25bd12ec832d0dcf9" in w18
++          and "f1dbb73042eb89cd5cc54b16e26156454387fa6986408aa97669423129745eed" in w18
++          and "len(checkout) == 293839" in w18 and "checkout.count(CRLF) == 5441" in w18
++          and "len(blob) == 288398" in w18)
+     main = (ROOT / "core-rs/src/main.rs").read_text(encoding="utf-8")
+     check("main.rs: скрытый дефолт 8 шагов заменён на 24/300; plan-prompt добавлен",
+           "steps: 24, seconds: 300.0" in main
+@@ -68,8 +76,8 @@ def main() -> int:
+           and "следующие диапазоны строк" in main
+           and "Для больших read-only задач" in main)
+     docs = (ROOT / "docs/BIG-TASKS-T157.md").read_text(encoding="utf-8")
+-    check("docs/BIG-TASKS-T157.md: H1/H2/H3/H4, R16 successor, evidence, границы",
+-          all(x in docs for x in ("H1", "H2", "H3", "H4", "R16", "max_steps: 24",
++    check("docs/BIG-TASKS-T157.md: H1/H2/H3/H4, R16/R17 successor, evidence, границы",
++          all(x in docs for x in ("H1", "H2", "H3", "H4", "R16", "R17", "max_steps: 24",
+                                   "попыток = calls + 1", "не заявляет"))
+           and (ROOT / "core-rs/tests/t157_big_task.rs").is_file())
+     # Если явно попросили — прогоняем Rust probe (не по умолчанию: CI без cargo-сборки).
+diff --git a/tests/test_w03_lifecycle_review3.py b/tests/test_w03_lifecycle_review3.py
+index 4f8b10c0..be7534c9 100644
+--- a/tests/test_w03_lifecycle_review3.py
++++ b/tests/test_w03_lifecycle_review3.py
+@@ -489,6 +489,28 @@ def _():
+     assert loopmod_hash == successor16_correction["authorized_successor"]["sha256"]
+     accept_hash = successor16["baseline_sha256"]["bin/accept.py"]
+     for name, expected in successor16_correction["baseline_sha256"].items():
++        if name == "core-rs/src/loopmod.rs":
++            continue  # loopmod авторизован successor R17 (E-0201) ниже
++        actual = repo_digest.repo_file_digest(ROOT / name)
++        assert actual == expected, (name, expected, actual)
++
++    # T-257/T-258 (E-0201, carrier E-0200 CLAIM-CITATION-PATH-R1-BASELINE): R17
++    # разрешает successor только для core-rs/src/loopmod.rs — canonical path citation
++    # verification по E-0198/E-0199 (wrong extension/dir/ambiguous/search отклоняются,
++    # per-citation outcomes, all-required done; partial S15 сохраняется). accept.py — R15;
++    # исторические R1..R16 не переписаны.
++    successor17_correction_path = ROOT / "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R17.json"
++    successor17_correction = json.loads(successor17_correction_path.read_text(encoding="utf-8"))
++    successor17_path = ROOT / successor17_correction["authorized_successor"]["prereg"]
++    sealed, message = method_seal.verify(successor17_path)
++    assert sealed, message
++    sealed, message = method_seal.verify(successor17_correction_path)
++    assert sealed, message
++    successor17 = json.loads(successor17_path.read_text(encoding="utf-8"))
++    loopmod_hash = successor17["baseline_sha256"]["core-rs/src/loopmod.rs"]
++    assert loopmod_hash == successor17_correction["authorized_successor"]["sha256"]
++    accept_hash = successor17["baseline_sha256"]["bin/accept.py"]
++    for name, expected in successor17_correction["baseline_sha256"].items():
+         actual = repo_digest.repo_file_digest(ROOT / name)
+         assert actual == expected, (name, expected, actual)
+ 
+diff --git a/tests/test_w18_clean_clone.py b/tests/test_w18_clean_clone.py
+index 10970b93..cbe28de5 100644
+--- a/tests/test_w18_clean_clone.py
++++ b/tests/test_w18_clean_clone.py
+@@ -27,8 +27,8 @@ RESULTS: list[tuple[bool, str]] = []
+ SOURCE_SHA256 = "42fb4a435df7798a0505e459bf315b5582c04bfd20ce76b7fcf8789d7b9c2af5"
+ OLD_NEW_TOOL = "sha256:cadd56ad6569165704205e5a336fe9412be61d329363810e8da4d4e2d9c5e816"
+ OLD_GENERATOR = "sha256:93c44b990f96705402c6a13c24f713a4f4e5a9101761d9bc72b3f32677501c5b"
+-CHECKOUT_SHA256 = "40341ac486ddc759474ec9bbaced12d60bab8612fa0afedc51bfb7d96fede1e7"
+-BLOB_SHA256 = "e273ffe0262d6091b9f2fbcbfb1f46d5598e626cfe6dbdc5d4217c73ed476d02"
++CHECKOUT_SHA256 = "02c58bdb87e9a75219f08c0e3726f7fed9e358ae72b7d7f25bd12ec832d0dcf9"
++BLOB_SHA256 = "f1dbb73042eb89cd5cc54b16e26156454387fa6986408aa97669423129745eed"
+ REGISTRY_PREFIX_SHA256 = "6fbde54f5538ff69025ee613794825b43e45f496afdb03f0a5bd71b06261f2b8"
+ CRLF = bytes((13, 10))
+ DEV_FILES = {
+@@ -114,10 +114,10 @@ def main() -> int:
+     checkout = (ROOT / "core-rs/src/loopmod.rs").read_bytes()
+     check(
+         "core-rs/src/loopmod.rs text eol=crlf" in attributes
+-        and len(checkout) == 282102
+-        and checkout.count(CRLF) == 5167
++        and len(checkout) == 293839
++        and checkout.count(CRLF) == 5441
+         and hashlib.sha256(checkout).hexdigest() == CHECKOUT_SHA256,
+-        "loopmod checkout: CRLF pin, 282102 байт, 5167 CRLF, SHA-256 40341ac4… (T-157 anti-stagnation/diagnostic; W03 R16 E-0193)",
++        "loopmod checkout: CRLF pin, 293839 байт, 5441 CRLF, SHA-256 02c58bdb… (T-257 successor; W03 R17 E-0201)",
+     )
+ 
+     # 3. Git blob измеряется отдельно и намеренно отличается от checkout.
+@@ -127,10 +127,10 @@ def main() -> int:
+     )
+     blob = blob_proc.stdout
+     check(
+-        len(blob) == 276935 and blob.count(CRLF) == 0
++        len(blob) == 288398 and blob.count(CRLF) == 0
+         and hashlib.sha256(blob).hexdigest() == BLOB_SHA256
+         and blob != checkout,
+-        "loopmod Git blob: LF, 276935 байт, SHA-256 e273ffe0…, blob≠checkout",
++        "loopmod Git blob: LF, 288398 байт, SHA-256 f1dbb730…, blob≠checkout",
+     )
+ 
+     # 4. Положительный контроль correction.
