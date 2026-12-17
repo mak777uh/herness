@@ -1,0 +1,34 @@
+[ok] R1: неверный owner-auth не включает safe-mode
+[ok] R1: safe-mode включён, root/state не тронуты
+[ok] R1: disable-all отключает включённые модули, манифесты целы
+[ok] R1: disabled-список имеет LKG; audit содержит safe-mode/disable
+[ok] R1: owner снял safe-mode (host-level; UI/launcher не запускались)
+[ok] R2: restore-ui-state при неверном auth отвергнут, state не изменён
+[ok] R2: LKG восстановлен, backup создан, аудит есть
+[ok] R2: rescue-agent видит валидный state (без ложной тревоги)
+[ok] R3: до порога safe-mode не включён
+[ok] R3: на пороге 3 включён safe-mode и triggered
+[ok] R3: успех сбрасывает счётчик, но не снимает safe-mode/trigger
+[ok] R3: повторные fail не перезапускают/не дублируют цикл; safe-mode остаётся
+[ok] R3: reset-watchdog без верного owner-auth отвергнут
+[ok] R3: owner reset сбрасывает счётчик/trigger, но safe-mode не снимает
+[ok] R3: break-glass safe-mode-off снимает флаг; audit без пароля
+[ok] R3: watchdog CLI record fail→safe-mode, status JSON, reset без auth rc=2
+[ok] R4: rescue-agent видит отсутствие acc.img и LKG, предлагает restore-image
+[ok] R4: restore-image восстановил acc.img из LKG, снял readiness-штамп
+[ok] R4: rescue-agent после восстановления не предлагает restore-image
+[ok] R5: rescue-agent работает без модели/ключей/сети, model_used=false
+[ok] R5: rescue-agent подсказывает owner-auth setup, если он не настроен
+[ok] R6: active-guard блокирует restore-image активного root
+[ok] R6: неверный auth не пишет safe-mode/не меняет root
+[ok] R6: rescue-agent диагностика не меняет файлы root
+[ok] R7: break-glass CLI работает без UI/комнаты/модели; неверный auth rc=2
+[ok] R7: после repair enabled пуст, образ из LKG, safe-mode снят, пароль не в выводе/audit
+[ok] R8: LKG-откат образа, backup сломанного обновления, история/intake целы
+[ok] R8: при отсутствии LKG restore-image отказывает и не портит образ
+[ok] R9: rescue-agent read-only (root/ui не изменены, нет subprocess/socket/ writes)
+[ok] R9: без owner-auth ремонт не выполняется; rescue-agent не даёт прав
+[ok] R10: rescue-agent даёт человеческий отчёт без raw/циклов и не трогает docs
+[ok] R10: отчёт не содержит пароль/секрет
+
+T-235: 32/32 ok; провалов: 0

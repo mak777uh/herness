@@ -1,8 +1,9 @@
-"""D-83/task-59 slice: read-only rescue CLI (status/logs/диагностика).
+"""D-83/task-59 slice: read-only rescue CLI (status/check/logs/диагностика).
 
-Только чтение. Destructive-команды намеренно отказывают: owner-auth/LKG/
-safe mode/rollback ещё не реализованы (task-59). Никаких ключей/секретов в
-выводе; экспорт диагностики пишет только в явно указанный --out.
+Чтение/диагностика не меняют root; owner-gated восстановления (T-117..T-123,
+T-235) остаются явными командами. Generic rollback/restore-lkg намеренно
+отказывают. Никаких ключей/секретов в выводе; экспорт диагностики пишет только
+в явно указанный --out.
 """
 
 from __future__ import annotations
@@ -21,9 +22,9 @@ if str(ROOT) not in sys.path:
 from core.rescue import (  # noqa: E402
     DESTRUCTIVE_COMMANDS, DISABLE_EXTENSION_COMMAND, OWNER_AUTH_COMMAND, READ_ONLY_COMMANDS,
     RESTORE_IMAGE_COMMAND, RESTORE_UI_COMMAND, SAFE_MODE_COMMAND, RescueError,
-    disable_ui_extension, rescue_destructive, rescue_export, rescue_last_error, rescue_list_lkg,
-    rescue_logs, rescue_safe_mode, rescue_safe_mode_off, rescue_status, restore_image_lkg,
-    restore_ui_state,
+    disable_ui_extension, rescue_check, rescue_destructive, rescue_export, rescue_last_error,
+    rescue_list_lkg, rescue_logs, rescue_safe_mode, rescue_safe_mode_off, rescue_status,
+    restore_image_lkg, restore_ui_state,
 )
 from bin import active_guard  # noqa: E402
 from core.owner_auth import (  # noqa: E402
@@ -39,7 +40,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--tail", type=int, default=40)
     parser.add_argument("--file", help="один из известных rescue-логов")
     parser.add_argument("--out", help="куда записать export-diagnostics (обязателен для экспорта)")
-    parser.add_argument("--json", action="store_true", help="JSON для status/list-lkg")
+    parser.add_argument("--json", action="store_true", help="JSON для status/check/list-lkg")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--on", action="store_true", help="safe-mode: включить флаг UI")
     mode.add_argument("--off", action="store_true", help="safe-mode: снять флаг UI")
@@ -172,6 +173,18 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"stream: {data['stream_last']}")
                 for limit in data["limits"]:
                     print(f"- {limit}")
+        elif args.command == "check":
+            data = rescue_check(args.root, ui_home=args.ui_home)
+            if args.json:
+                print(json.dumps(data, ensure_ascii=False, indent=2))
+            else:
+                print(f"rescue check: {data['verdict']} (read-only; root не изменён)")
+                for item in data["checks"]:
+                    mark = "ok" if item["ok"] else ("WARN" if item["severity"] != "blocked" else "BLOCK")
+                    print(f"[{mark}] {item['id']}: {item['detail']}")
+                for suggestion in data.get("suggestions", []):
+                    print(f"- {suggestion.get('symptom', '')}: {suggestion.get('hint', '')}")
+            return 0 if data["verdict"] == "ok" else 1
         elif args.command == "logs":
             for item in rescue_logs(args.root, args.tail, args.file):
                 print(f"== {item['file']} ==")

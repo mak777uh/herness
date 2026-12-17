@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T06:11:00Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T06:32:55Z`.
 
 ## Сводка
-- всего задач: 167
-- open: 0; active: 0; blocked: 54; done: 113
+- всего задач: 168
+- open: 0; active: 0; blocked: 54; done: 114
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -133,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-273` — PASS · 2026-12-17T06:32:55Z — D-83 task-59 recovery: gap assessment vs RECOVERY.md; first bounded slice/evidence (P1)
 - `T-272` — PASS · 2026-12-17T06:11:00Z — Release automation: explicit STATUS tag families and CI-SHA validation with fixtures
 - `T-271` — PASS · 2026-12-17T05:58:25Z — Execute sealed E-0210 pilot: default vs low reasoning_effort, n=4/arm, quality/cost guards
 - `T-270` — PASS · 2026-12-17T05:44:03Z — E-0209 follow-up: provider/effort candidate prereg for M1 (controlled, no default change yet)
@@ -152,7 +153,6 @@
 - `T-256` — PASS · 2026-12-17T02:28:33Z — Audit 17.12-3 P0: citation path ambiguity — independent RED + successor prereg (no loopmod edit)
 - `T-255` — PASS · 2026-12-17T02:20:40Z — Audit 17.12-3 P1: BUG-022 human message — missing path reason, not generic clarification
 - `T-254` — PASS · 2026-12-17T02:18:44Z — Audit 17.12-3 P0: warm send outcome / no silent duplicate after possibly-sent
-- `T-196` — PARTIAL · 2026-12-17T00:38:14Z — Adopt E-0197: canonical count-question instruction suffix (3 calls instead of 4)
 
 ## Stuck-guard
 

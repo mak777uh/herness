@@ -1,0 +1,16 @@
+[ok] check is explicitly listed as read-only rescue command
+[ok] ok fixture: verdict ok, no blockers/warnings
+[ok] ok fixture: read-only/model-free/network-free flags
+[ok] ok fixture: check leaves root/ui bytes untouched
+[ok] ok fixture: never executes repair or adds owner auth/safe-mode files
+[ok] CLI check --json ok: rc0, JSON verdict ok, root/ui unchanged
+[ok] degraded fixture: safe-mode is a warning, not auto-cleared
+[ok] degraded fixture: suggestions only mention owner-gated recovery, no repair executed
+[ok] CLI check degraded: rc1, JSON degraded, no writes
+[ok] blocked fixture: missing image is blocked, not falsely ok
+[ok] CLI check blocked: rc1, JSON blocked, no writes
+[ok] no ui-home: explicit degraded warning, no writes
+[ok] no ui-home: no fabricated UI/owner/safe-mode data
+[ok] corrupt UI state: warning suggests owner-gated restore only; files untouched
+
+T-273 rescue check: 14/14 ok; провалов: 0

@@ -20,7 +20,8 @@ from typing import Any
 from .owner_auth import verify_owner_auth
 
 RESCUE_SCHEMA = "herness.rescue.v1"
-READ_ONLY_COMMANDS = ("status", "logs", "last-error", "export-diagnostics", "list-lkg")
+CHECK_SCHEMA = "herness.rescue-check.v1"
+READ_ONLY_COMMANDS = ("status", "check", "logs", "last-error", "export-diagnostics", "list-lkg")
 SAFE_MODE_COMMAND = "safe-mode"
 OWNER_AUTH_COMMAND = "owner-auth"
 RESTORE_UI_COMMAND = "restore-ui-state"
@@ -151,9 +152,9 @@ def rescue_status(root: str | Path, ui_home: str | Path | None = None) -> dict:
         "ui_state": _ui_state_info(ui_home),
         "read_only": True,
         "limits": [
-            "rescue MVP: только чтение/диагностика",
-            "rollback/disable-extension/restore-lkg не реализованы; owner-auth — только setup/verify (примитив)",
-            "safe-mode — только флаг UI; watchdog — task-59",
+            "rescue read-only срез: diagnostics/check; не запускает/останавливает UI, комнату или QEMU",
+            "generic rollback/restore-lkg намеренно отказывают; канонические восстановления — restore-ui-state/restore-image/disable-extension/break-glass",
+            "safe-mode — флаг UI; watchdog host-level; реальный launcher/сервис не установлен",
         ],
     }
 
@@ -174,6 +175,80 @@ def rescue_logs(root: str | Path, tail: int = 40, file_name: str | None = None) 
             "lines": [redact(line) for line in _tail(path, tail).splitlines()],
         })
     return result
+
+
+def rescue_check(root: str | Path, ui_home: str | Path | None = None) -> dict:
+    """T-273: bounded read-only recovery readiness check.
+
+    This is a host-level diagnostic composition (no model/provider/network,
+    no subprocess, no shell, no writes). It reuses the deterministic rescue
+    agent's read-only diagnosis and reports a small explicit verdict with
+    blockers/warnings and owner-gated suggestions. It never executes a
+    repair and does not change owner-gated commands.
+    """
+    from .rescue_agent import diagnose  # lazy: rescue_agent imports this module
+
+    diagnosed = diagnose(root, ui_home=ui_home)
+    checks: list[dict] = []
+
+    def add(check_id: str, ok: bool, severity: str, detail: str) -> None:
+        checks.append({"id": check_id, "ok": bool(ok), "severity": severity, "detail": detail})
+
+    add("root_exists", bool(diagnosed.get("root_exists")), "blocked",
+        "корень herness существует" if diagnosed.get("root_exists") else "корень herness не найден")
+    image = diagnosed.get("image") or {}
+    image_lkg = diagnosed.get("image_lkg") or {}
+    add("image_exists", bool(image.get("exists")), "blocked",
+        "core-rs/acc.img найден" if image.get("exists") else "core-rs/acc.img отсутствует")
+    add("image_lkg_exists", bool(image_lkg.get("exists")), "warning",
+        "core-rs/acc.img.lkg найден" if image_lkg.get("exists") else "LKG-образ отсутствует")
+    pending = diagnosed.get("pending_intake") or []
+    add("pending_intake_clear", not pending, "warning",
+        "pending intake нет" if not pending else f"pending intake: {len(pending)} (не трогать активную очередь)")
+    lock_present = bool(diagnosed.get("lock_present"))
+    add("lock_clear", not lock_present, "warning",
+        "lock отсутствует" if not lock_present else "lock присутствует (возможен активный прогон)")
+
+    if ui_home:
+        safe = diagnosed.get("safe_mode") or {}
+        watchdog = diagnosed.get("watchdog") or {}
+        auth = diagnosed.get("owner_auth") or {}
+        ui_state = diagnosed.get("ui_state") or {}
+        add("safe_mode_off", not safe.get("enabled"), "warning",
+            "safe-mode выключен" if not safe.get("enabled") else "safe-mode включён (защитный режим)")
+        add("watchdog_not_triggered", not watchdog.get("triggered"), "warning",
+            "watchdog не triggered" if not watchdog.get("triggered") else "watchdog triggered: нужен owner-gated reset после ремонта")
+        add("owner_auth_configured", bool(auth.get("configured")), "warning",
+            "owner-auth настроен" if auth.get("configured") else "owner-auth не настроен")
+        state_corrupt = bool(ui_state.get("state_exists")) and not bool(ui_state.get("state_valid"))
+        add("ui_state_not_corrupt", not state_corrupt, "warning",
+            "state.json валиден или отсутствует" if not state_corrupt else "state.json повреждён; доступен owner-gated restore-ui-state при валидном LKG")
+        add("ui_state_lkg_present", bool(ui_state.get("lkg_exists")), "warning",
+            "state.json.lkg найден" if ui_state.get("lkg_exists") else "state.json.lkg отсутствует")
+        modules_in_safe = bool(safe.get("enabled")) and bool(diagnosed.get("enabled_modules"))
+        add("modules_disallowed_in_safe_mode", not modules_in_safe, "warning",
+            "UI-модули не активны при safe-mode" if not modules_in_safe else "UI-модули включены при safe-mode")
+    else:
+        add("ui_home_provided", False, "warning",
+            "ui-home не указан; safe-mode/owner-auth/watchdog/UI LKG не проверены")
+
+    blockers = [item["id"] for item in checks if not item["ok"] and item["severity"] == "blocked"]
+    warnings = [item["id"] for item in checks if not item["ok"] and item["severity"] != "blocked"]
+    verdict = "blocked" if blockers else ("degraded" if warnings else "ok")
+    return {
+        "schema": CHECK_SCHEMA,
+        "read_only": True,
+        "model_used": False,
+        "network_used": False,
+        "root": diagnosed.get("root"),
+        "ui_home": diagnosed.get("ui_home"),
+        "verdict": verdict,
+        "blockers": blockers,
+        "warnings": warnings,
+        "checks": checks,
+        "suggestions": diagnosed.get("suggestions", []),
+        "note": "Host-level read-only check: не запускает/не останавливает активные UI/комнату/QEMU и не выполняет ремонт; owner-gated действия остаются явными.",
+    }
 
 
 def rescue_last_error(root: str | Path) -> list[dict]:

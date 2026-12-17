@@ -1,0 +1,47 @@
+{
+  "task": "T-273 D-83 task-59 recovery gap assessment vs RECOVERY.md R1-R10 + bounded read-only rescue check slice",
+  "verdict": "PASS",
+  "start_head": "9fd7d43b",
+  "head": "fa9ff99cc95b69c6631615f764234faaf5e650f2",
+  "gap_matrix": "lab/tasks/T-273-evidence/GAP-MATRIX.md",
+  "r1_r10_status": {
+    "R1": "host-level partial: safe-mode flag/UI hook/disable-all; missing real launcher/L1-L2/UI restart",
+    "R2": "host-level partial: state LKG restore; missing launcher/profile/part/config LKG fallback",
+    "R3": "host-level partial: watchdog counter/threshold/reset; missing service install/protected state/live health",
+    "R4": "host-level partial: diagnose + restore-image; missing live QEMU/room-start fault, generic rollback/reinstall",
+    "R5": "host-level partial: deterministic no-model agent; missing live network/key outage and model-unavailable report",
+    "R6": "host-level partial: active-guard/wrong-auth/read-only; missing production protected-layer/immutable store proof; S13 unchanged",
+    "R7": "host-level partial: break-glass/owner-auth; missing production/G1/owner acceptance and post-repair L0 health loop",
+    "R8": "host-level partial: manual image LKG restore/backup; missing signed staging/activation updater",
+    "R9": "host-level implemented: deterministic rescue-agent read-only/no new rights/owner-gated audit; production walls not claimed",
+    "R10": "host-level partial: human deterministic report; missing real user/GUI noise and active acceptance"
+  },
+  "bounded_slice": {
+    "name": "read-only rescue check",
+    "code": [
+      "core/rescue.py:180 rescue_check",
+      "bin/rescue.py:176 check CLI",
+      "docs/RESCUE.md check row",
+      "core/rescue.py limits refreshed"
+    ],
+    "tests": [
+      "tests/t273_recovery_check_cases.py 14/14",
+      "tests/recovery_cases.py 32/32",
+      "tests/test_contracts.py 85/85",
+      "py_compile rc0"
+    ],
+    "properties": "read_only=true; model_used=false; network_used=false; no writes/repair/owner-gated bypass; verdict ok/degraded/blocked; rc0 only ok"
+  },
+  "scope": "no active root/GUI/intake/state/write/shell/S13 changes; no owner-gated bypass; no new agents; generic rollback/restore-lkg remain explicit refuses; production/G1/owner acceptance not claimed",
+  "checks": {
+    "t273": "14/14",
+    "recovery_cases": "32/32",
+    "test_contracts": "85/85",
+    "py_compile": "rc0",
+    "seal": "0 problems",
+    "pointers": "0 problems (after final report check)"
+  },
+  "ci": "pending at finalize; prior T-272 6c71f22b gates 49989818298 success; daily review HEAD 9fd7d43b docs was in_progress",
+  "gap_matrix_sha256": "7b7c901ef1723334aaaca0c4df7e14714b21454d301936bcec1d796fba2541c5",
+  "report_sha256": "748b5db588350b1cd7f0c13b4020b0e3aa53d58d7f80be746012de166da86ca3"
+}

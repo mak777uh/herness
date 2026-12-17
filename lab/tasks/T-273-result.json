@@ -1,0 +1,66 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "T-273 gap assessment R1-R10 host-level: existing recovery_cases 32/32; new rescue check 14/14; test_contracts 85/85; py_compile rc0; no active/GUI/intake changes",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-273-evidence/GAP-MATRIX.md",
+      "sha256": "7b7c901ef1723334aaaca0c4df7e14714b21454d301936bcec1d796fba2541c5"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-273-evidence/REPORT.md",
+      "sha256": "748b5db588350b1cd7f0c13b4020b0e3aa53d58d7f80be746012de166da86ca3"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-273-evidence/t273-check-tests.txt",
+      "sha256": "58feb093a4604dc0f6231db97a7a76f4533bbbc0d57f93c2a8c9db8bed9a9a4c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-273-evidence/recovery-tests.txt",
+      "sha256": "fad4f81c1cf45d80544aa2b410a1c8ee9671d83ce406fbaf43eb4c29cd099694"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-273-evidence/test-contracts.txt",
+      "sha256": "00eb77b10e752fb2176a20bc8f20294e59f847d12cb5910d85cb001189e34cc1"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-273-evidence/code.diff",
+      "sha256": "9bb4d2185cf36bf3d89e22d2044550765d5695f1ba64538d7943889a319377a4"
+    },
+    {
+      "kind": "file",
+      "ref": "core/rescue.py",
+      "sha256": "0961024406ebe69dd9128f97ec2e29ea3999d102208e96584a9fa2bdd3530709"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/rescue.py",
+      "sha256": "6911cafcb37162ca119314571864cdd13a66b993d8c9ea3a2a8b30b69b4f4d11"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/RESCUE.md",
+      "sha256": "e181a5621310ea95ecce2bd6a6348df9ba4c2e97f8a00889a6d3976b27351522"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/t273_recovery_check_cases.py",
+      "sha256": "972f608750618e3f823ebfba6d4dda8e19417872deaab26f6dba578cac3ee1e5"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_contracts.py",
+      "sha256": "0b6d51b9687e589274626d3ea478189b236ceba2b400a62c6d9a4f7d4a9ad8a9"
+    }
+  ],
+  "limitations": "T-273 PASS (host-level review + bounded slice), not production/G1. Existing host-level recovery core covers R1-R10 only on temp fixtures (recovery_cases 32/32); missing real launcher/L1-L2 safe-mode startup, watchdog service/protected state/live health, signed staged updater, live QEMU/room failure, immutable protected audit/trust-boundary proof, post-repair L0 health loop, and active/G1/owner acceptance. R1,R2,R3,R4,R5,R6,R7,R8,R10 remain host-level partial; R9 implemented host-level. Generic rollback/restore-lkg intentionally refuse; canonical operations are owner-gated. Bounded slice: read-only rescue check (core/rescue.py, bin/rescue.py, docs/RESCUE.md, tests/t273_recovery_check_cases.py 14/14) with verdict/blockers/warnings and read_only/model_used=false/network_used=false; tests prove temp root/ui bytes untouched and no repair/owner-gated bypass. No active/GUI/intake/state/write/shell/S13 changes, no new agents. Next candidate (temp/staged launcher or watchdog service plan) requires explicit owner approval. CI pending at finalize; prior T-272 6c71f22b gates 49989818298 success."
+}

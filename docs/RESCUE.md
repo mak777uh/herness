@@ -14,6 +14,7 @@ rescue-agent не LLM; generic `rollback`/`restore-lkg` остаются явн�
 | Команда | Что делает |
 |---|---|
 | `status` | root/образ/ядро/манифест, pending intake, последний stream-событие, наличие lock, LKG-каталоги; с `--ui-home` — метаданные UI `state.json`/`state.json.lkg` (без чтения содержимого) |
+| `check` | read-only host-проверка готовности recovery: root/acc.img/LKG, pending/lock, а с `--ui-home` — safe-mode, watchdog, owner-auth, UI state/LKG, включённые модули при safe-mode; JSON `verdict` (`ok`/`degraded`/`blocked`), списки checks/blockers/warnings и owner-gated подсказки; не запускает ремонт и не меняет root (rc 0 только при `ok`) |
 | `logs` | хвосты известных логов с редактированием секретов |
 | `last-error` | последние строки с error/fail/unknown/exception |
 | `export-diagnostics --out FILE` | диагностический JSON в явно указанный файл; root не меняется |

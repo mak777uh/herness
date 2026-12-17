@@ -1,0 +1,200 @@
+diff --git a/bin/rescue.py b/bin/rescue.py
+index 35583505..c03cc6a2 100644
+--- a/bin/rescue.py
++++ b/bin/rescue.py
+@@ -1,8 +1,9 @@
+-"""D-83/task-59 slice: read-only rescue CLI (status/logs/диагностика).
++"""D-83/task-59 slice: read-only rescue CLI (status/check/logs/диагностика).
+ 
+-Только чтение. Destructive-команды намеренно отказывают: owner-auth/LKG/
+-safe mode/rollback ещё не реализованы (task-59). Никаких ключей/секретов в
+-выводе; экспорт диагностики пишет только в явно указанный --out.
++Чтение/диагностика не меняют root; owner-gated восстановления (T-117..T-123,
++T-235) остаются явными командами. Generic rollback/restore-lkg намеренно
++отказывают. Никаких ключей/секретов в выводе; экспорт диагностики пишет только
++в явно указанный --out.
+ """
+ 
+ from __future__ import annotations
+@@ -21,9 +22,9 @@ if str(ROOT) not in sys.path:
+ from core.rescue import (  # noqa: E402
+     DESTRUCTIVE_COMMANDS, DISABLE_EXTENSION_COMMAND, OWNER_AUTH_COMMAND, READ_ONLY_COMMANDS,
+     RESTORE_IMAGE_COMMAND, RESTORE_UI_COMMAND, SAFE_MODE_COMMAND, RescueError,
+-    disable_ui_extension, rescue_destructive, rescue_export, rescue_last_error, rescue_list_lkg,
+-    rescue_logs, rescue_safe_mode, rescue_safe_mode_off, rescue_status, restore_image_lkg,
+-    restore_ui_state,
++    disable_ui_extension, rescue_check, rescue_destructive, rescue_export, rescue_last_error,
++    rescue_list_lkg, rescue_logs, rescue_safe_mode, rescue_safe_mode_off, rescue_status,
++    restore_image_lkg, restore_ui_state,
+ )
+ from bin import active_guard  # noqa: E402
+ from core.owner_auth import (  # noqa: E402
+@@ -39,7 +40,7 @@ def main(argv: list[str] | None = None) -> int:
+     parser.add_argument("--tail", type=int, default=40)
+     parser.add_argument("--file", help="один из известных rescue-логов")
+     parser.add_argument("--out", help="куда записать export-diagnostics (обязателен для экспорта)")
+-    parser.add_argument("--json", action="store_true", help="JSON для status/list-lkg")
++    parser.add_argument("--json", action="store_true", help="JSON для status/check/list-lkg")
+     mode = parser.add_mutually_exclusive_group()
+     mode.add_argument("--on", action="store_true", help="safe-mode: включить флаг UI")
+     mode.add_argument("--off", action="store_true", help="safe-mode: снять флаг UI")
+@@ -172,6 +173,18 @@ def main(argv: list[str] | None = None) -> int:
+                 print(f"stream: {data['stream_last']}")
+                 for limit in data["limits"]:
+                     print(f"- {limit}")
++        elif args.command == "check":
++            data = rescue_check(args.root, ui_home=args.ui_home)
++            if args.json:
++                print(json.dumps(data, ensure_ascii=False, indent=2))
++            else:
++                print(f"rescue check: {data['verdict']} (read-only; root не изменён)")
++                for item in data["checks"]:
++                    mark = "ok" if item["ok"] else ("WARN" if item["severity"] != "blocked" else "BLOCK")
++                    print(f"[{mark}] {item['id']}: {item['detail']}")
++                for suggestion in data.get("suggestions", []):
++                    print(f"- {suggestion.get('symptom', '')}: {suggestion.get('hint', '')}")
++            return 0 if data["verdict"] == "ok" else 1
+         elif args.command == "logs":
+             for item in rescue_logs(args.root, args.tail, args.file):
+                 print(f"== {item['file']} ==")
+diff --git a/core/rescue.py b/core/rescue.py
+index a7246d44..ecabd7d8 100644
+--- a/core/rescue.py
++++ b/core/rescue.py
+@@ -20,7 +20,8 @@ from typing import Any
+ from .owner_auth import verify_owner_auth
+ 
+ RESCUE_SCHEMA = "herness.rescue.v1"
+-READ_ONLY_COMMANDS = ("status", "logs", "last-error", "export-diagnostics", "list-lkg")
++CHECK_SCHEMA = "herness.rescue-check.v1"
++READ_ONLY_COMMANDS = ("status", "check", "logs", "last-error", "export-diagnostics", "list-lkg")
+ SAFE_MODE_COMMAND = "safe-mode"
+ OWNER_AUTH_COMMAND = "owner-auth"
+ RESTORE_UI_COMMAND = "restore-ui-state"
+@@ -151,9 +152,9 @@ def rescue_status(root: str | Path, ui_home: str | Path | None = None) -> dict:
+         "ui_state": _ui_state_info(ui_home),
+         "read_only": True,
+         "limits": [
+-            "rescue MVP: только чтение/диагностика",
+-            "rollback/disable-extension/restore-lkg не реализованы; owner-auth — только setup/verify (примитив)",
+-            "safe-mode — только флаг UI; watchdog — task-59",
++            "rescue read-only срез: diagnostics/check; не запускает/останавливает UI, комнату или QEMU",
++            "generic rollback/restore-lkg намеренно отказывают; канонические восстановления — restore-ui-state/restore-image/disable-extension/break-glass",
++            "safe-mode — флаг UI; watchdog host-level; реальный launcher/сервис не установлен",
+         ],
+     }
+ 
+@@ -176,6 +177,80 @@ def rescue_logs(root: str | Path, tail: int = 40, file_name: str | None = None)
+     return result
+ 
+ 
++def rescue_check(root: str | Path, ui_home: str | Path | None = None) -> dict:
++    """T-273: bounded read-only recovery readiness check.
++
++    This is a host-level diagnostic composition (no model/provider/network,
++    no subprocess, no shell, no writes). It reuses the deterministic rescue
++    agent's read-only diagnosis and reports a small explicit verdict with
++    blockers/warnings and owner-gated suggestions. It never executes a
++    repair and does not change owner-gated commands.
++    """
++    from .rescue_agent import diagnose  # lazy: rescue_agent imports this module
++
++    diagnosed = diagnose(root, ui_home=ui_home)
++    checks: list[dict] = []
++
++    def add(check_id: str, ok: bool, severity: str, detail: str) -> None:
++        checks.append({"id": check_id, "ok": bool(ok), "severity": severity, "detail": detail})
++
++    add("root_exists", bool(diagnosed.get("root_exists")), "blocked",
++        "корень herness существует" if diagnosed.get("root_exists") else "корень herness не найден")
++    image = diagnosed.get("image") or {}
++    image_lkg = diagnosed.get("image_lkg") or {}
++    add("image_exists", bool(image.get("exists")), "blocked",
++        "core-rs/acc.img найден" if image.get("exists") else "core-rs/acc.img отсутствует")
++    add("image_lkg_exists", bool(image_lkg.get("exists")), "warning",
++        "core-rs/acc.img.lkg найден" if image_lkg.get("exists") else "LKG-образ отсутствует")
++    pending = diagnosed.get("pending_intake") or []
++    add("pending_intake_clear", not pending, "warning",
++        "pending intake нет" if not pending else f"pending intake: {len(pending)} (не трогать активную очередь)")
++    lock_present = bool(diagnosed.get("lock_present"))
++    add("lock_clear", not lock_present, "warning",
++        "lock отсутствует" if not lock_present else "lock присутствует (возможен активный прогон)")
++
++    if ui_home:
++        safe = diagnosed.get("safe_mode") or {}
++        watchdog = diagnosed.get("watchdog") or {}
++        auth = diagnosed.get("owner_auth") or {}
++        ui_state = diagnosed.get("ui_state") or {}
++        add("safe_mode_off", not safe.get("enabled"), "warning",
++            "safe-mode выключен" if not safe.get("enabled") else "safe-mode включён (защитный режим)")
++        add("watchdog_not_triggered", not watchdog.get("triggered"), "warning",
++            "watchdog не triggered" if not watchdog.get("triggered") else "watchdog triggered: нужен owner-gated reset после ремонта")
++        add("owner_auth_configured", bool(auth.get("configured")), "warning",
++            "owner-auth настроен" if auth.get("configured") else "owner-auth не настроен")
++        state_corrupt = bool(ui_state.get("state_exists")) and not bool(ui_state.get("state_valid"))
++        add("ui_state_not_corrupt", not state_corrupt, "warning",
++            "state.json валиден или отсутствует" if not state_corrupt else "state.json повреждён; доступен owner-gated restore-ui-state при валидном LKG")
++        add("ui_state_lkg_present", bool(ui_state.get("lkg_exists")), "warning",
++            "state.json.lkg найден" if ui_state.get("lkg_exists") else "state.json.lkg отсутствует")
++        modules_in_safe = bool(safe.get("enabled")) and bool(diagnosed.get("enabled_modules"))
++        add("modules_disallowed_in_safe_mode", not modules_in_safe, "warning",
++            "UI-модули не активны при safe-mode" if not modules_in_safe else "UI-модули включены при safe-mode")
++    else:
++        add("ui_home_provided", False, "warning",
++            "ui-home не указан; safe-mode/owner-auth/watchdog/UI LKG не проверены")
++
++    blockers = [item["id"] for item in checks if not item["ok"] and item["severity"] == "blocked"]
++    warnings = [item["id"] for item in checks if not item["ok"] and item["severity"] != "blocked"]
++    verdict = "blocked" if blockers else ("degraded" if warnings else "ok")
++    return {
++        "schema": CHECK_SCHEMA,
++        "read_only": True,
++        "model_used": False,
++        "network_used": False,
++        "root": diagnosed.get("root"),
++        "ui_home": diagnosed.get("ui_home"),
++        "verdict": verdict,
++        "blockers": blockers,
++        "warnings": warnings,
++        "checks": checks,
++        "suggestions": diagnosed.get("suggestions", []),
++        "note": "Host-level read-only check: не запускает/не останавливает активные UI/комнату/QEMU и не выполняет ремонт; owner-gated действия остаются явными.",
++    }
++
++
+ def rescue_last_error(root: str | Path) -> list[dict]:
+     base = Path(root)
+     hits: list[dict] = []
+diff --git a/docs/RESCUE.md b/docs/RESCUE.md
+index e2d10f06..2dbc7a92 100644
+--- a/docs/RESCUE.md
++++ b/docs/RESCUE.md
+@@ -14,6 +14,7 @@ rescue-agent не LLM; generic `rollback`/`restore-lkg` остаются явн
+ | Команда | Что делает |
+ |---|---|
+ | `status` | root/образ/ядро/манифест, pending intake, последний stream-событие, наличие lock, LKG-каталоги; с `--ui-home` — метаданные UI `state.json`/`state.json.lkg` (без чтения содержимого) |
++| `check` | read-only host-проверка готовности recovery: root/acc.img/LKG, pending/lock, а с `--ui-home` — safe-mode, watchdog, owner-auth, UI state/LKG, включённые модули при safe-mode; JSON `verdict` (`ok`/`degraded`/`blocked`), списки checks/blockers/warnings и owner-gated подсказки; не запускает ремонт и не меняет root (rc 0 только при `ok`) |
+ | `logs` | хвосты известных логов с редактированием секретов |
+ | `last-error` | последние строки с error/fail/unknown/exception |
+ | `export-diagnostics --out FILE` | диагностический JSON в явно указанный файл; root не меняется |
+diff --git a/tests/test_contracts.py b/tests/test_contracts.py
+index 6dfbb7d0..32cebf3a 100644
+--- a/tests/test_contracts.py
++++ b/tests/test_contracts.py
+@@ -1229,6 +1229,16 @@ def _():
+     assert proc.returncode == 0, (proc.stdout or "") + (proc.stderr or "")
+ 
+ 
++@case("T-273: read-only rescue check — recovery verdict/read-only fixtures (offline)", False)
++def _():
++    import subprocess
++
++    proc = subprocess.run(
++        [sys.executable, str(Path(__file__).with_name("t273_recovery_check_cases.py"))],
++        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
++    assert proc.returncode == 0, (proc.stdout or "") + (proc.stderr or "")
++
++
+ @case("T-131: lead_cycle — fail делает цикл красным, warn не валит, отчёт содержит итог", False)
+ def _():
+     red = summarize([
