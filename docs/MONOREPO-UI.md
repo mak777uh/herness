@@ -11,7 +11,7 @@
 - Исходники, тесты, документация, ассеты и история `herness-ui` (master `d9d486e`) импортированы через `git subtree` в каталог `herness-ui/`; история 73 коммитов UI остаётся достижимой.
 - В корне репозитория добавлены workflow: `ui-ci.yml` (Windows cargo test/build), `ui-release.yml` и `ui-daily.yml`; они работают с каталогом `herness-ui/`.
 - 9 релизов UI перенесены в основной репозиторий: теги `ui-v0.1.0` … `ui-v0.2.6` и `ui-daily`; их ассеты (zip, exe, CLI, SHA256SUMS) и примечания перенесены без пересборки. Стабильный `ui-v0.2.6` и `ui-daily` прошли локальный архивный verifier (17 проверок).
-- Ссылки в UI-документах и `scripts/update_readme.py` переведены на `mak777uh/herness`, теги `ui-v*`/`ui-daily`; вложенные дубли workflow удалены, используются корневые `ui-*.yml`.
+- Ссылки в UI-документах и `herness-ui/scripts/update_readme.py` переведены на `mak777uh/herness`, теги `ui-v*`/`ui-daily`; вложенные дубли workflow удалены, используются корневые `ui-*.yml`.
 - `STATUS.md`, `README.md`, `docs/AGENT-GUIDE.md` отражают перенос; `herness-ui-ci` в основном repo проверяет UI (CI success).
 
 ## Состояние старого репозитория
