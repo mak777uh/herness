@@ -2150,6 +2150,15 @@
    "status": "running",
    "updated": "2026-12-17",
    "note": "T-266 host validator implemented opt-in: B1 5+5 slots statement/source/line/quote, unfilled, types/duplicates/counts/uniqueness/quote/conflict; E1..E10 34/34; old T-172 20/20, T-265 16/16, contracts 83/83; synthetic fixture old accepts 9/13 vs new 1/13; real held-out LLM acceptance not measured; no rollout claim."
+  },
+  {
+   "id": "E-0209",
+   "title": "M1-LATENCY-SPLIT-R1: controlled mock/real + enqueue/worker phase decomposition after T-264/T-267 (T-268 successor candidate)",
+   "hypothesis": "080039 host+provider mixed; controlled mock vs real and monotonic enqueue/worker/accept phases identify whether >4s persists without provider and which host phase to target without changing M1 threshold/prompt/budget/retry.",
+   "prereg": "lab/prereg/M1-LATENCY-SPLIT-R1.json",
+   "status": "open",
+   "updated": "2026-12-17",
+   "note": "T-268 prereg/plan only; no code/metric/threshold/active/sealed changes; 080039 M1 PARTIAL; mock/real + enqueue/worker next."
   }
  ]
 }

@@ -1,0 +1,51 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-268 saved-row quantitative analysis: 080039 6.0/5.9/7.1s HTTP 6.08/5.89/7.13, provider 2000/2744/2224, host_total 3560/2669/4440, enqueue 1428/1007/786, wall-warm_ask 1787/1336/1510, room 345/326/2144; direct median 6.0/5.985s; 1/3 provider-bound, 2/3 host+provider; M1 PARTIAL",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "T-268 comparisons: 071244 direct median 4.0s, 073233 direct 5.7s + 38.3s outlier ~34s post-warm residual; microbench child pwsh 614–820ms, python 92–135ms; removing pwsh alone leaves all >4s; no low-risk fix; E-0209 prereg/plan",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-268-evidence/summary.json",
+      "sha256": "3daf99dd28d84095ebc6c65a1dbb843d7ac6b82f9d04c84d1b7486c383707b01"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-268-evidence/REPORT.md",
+      "sha256": "b8d35d54fc377ecfe7896272cddc2349451bd055fe3db229b8685c6ca5df8eaa"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-268-evidence/latency-analysis.json",
+      "sha256": "c93c05fe91a3ebe515b4431a9daca02b772c90cd8e2d42881c6a1a8e8467106f"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-268-evidence/M1-CONTROLLED-PLAN.md",
+      "sha256": "02d62fd88184f22f200b44b0d94eee91bb8657cb5181defc26336e4f2230b3de"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-268-evidence/microbench.json",
+      "sha256": "a6ea9cd9d118cc076f37e3b8f11f46025577f631772c382f0b8fad5dcde1066c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/prereg/M1-LATENCY-SPLIT-R1.json",
+      "sha256": "7f566e665fd0b9e2b0046edd5da244ce82685a5171779d1919434b23f68adabc"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-268-evidence/coverage-after.json",
+      "sha256": "428a2aac5db6b7dfc3cf2c7c8dff1ff684940eac5e4d73e510790b6c273ff12d"
+    }
+  ],
+  "limitations": "T-268 PASS (review) with M1 remaining PARTIAL: fresh 080039 3/3 PASS strict 44, server 6.0/5.9/7.1s, HTTP 6.08/5.89/7.13; all >4s. Provider 2000/2744/2224ms; host_total 3560/2669/4440ms; enqueue 1428/1007/786ms; wall-warm_ask 1787/1336/1510ms; direct room 345/326ms, count 2144ms. 1/3 provider-bound by E-0195, 2/3 host+provider; no single low-risk fix. Child pwsh microbench 614–820ms, removing it alone still leaves all rows >4s. 071244 direct median 4.0s; 073233 38.3s outlier mostly 34s post-warm residual. No code/threshold/prompt/budget/retry/active/existing-sealed changes; M1 coverage stays PARTIAL. Sealed prereg E-0209 + M1-CONTROLLED-PLAN: mock fixed local provider vs real same direct sequence, opt-in phase/debug logs for enqueue/worker/accept/finalization, child-start/queue probes, pre-agreed decision rules; real heldout/live experiment not run in T-268. CI pending at finalize."
+}
