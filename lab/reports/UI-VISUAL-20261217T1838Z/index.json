@@ -1,0 +1,69 @@
+{
+  "schema": "herness.ui-visual.index.v1",
+  "id": "UI-VISUAL-20261217T1838Z",
+  "task": "T-300",
+  "captured_at_utc": "2026-12-17T18:38:41.608902+00:00",
+  "exe_sha256": "b8a5cb3b78bd921064794bf9c2b261926c3dff2bf51c299d7bbacf6318e6095c",
+  "screens": [
+    {
+      "name": "plus-menu-1280x720",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "file": "screens/plus-menu-1280x720.png",
+      "sha256": "8a76114ecd97af1b478ec63a98ae081efd38526ae82c973abfcdccfdfcc2f319",
+      "bytes": 282362,
+      "raw_file": "raw/plus-menu-1280x720-raw.png",
+      "raw_sha256": "4aadfb9bc2105c7f8653cbeda243d85c4505bacd68a83f5e5a81cc855512b870",
+      "env": {
+        "HERNESS_UI_OPEN_MENU": "1",
+        "HERNESS_UI_KEEP_LAST": "3"
+      },
+      "exit": 0,
+      "elapsed_s": 5.88
+    },
+    {
+      "name": "plus-menu-1536x864",
+      "width": 1536,
+      "height": 864,
+      "raw_size": [
+        1920,
+        1080
+      ],
+      "file": "screens/plus-menu-1536x864.png",
+      "sha256": "e60aae37264f1ae9a04329ed2cd3f05205491bc52614dc12ffb0b5b3bc367381",
+      "bytes": 340727,
+      "raw_file": "raw/plus-menu-1536x864-raw.png",
+      "raw_sha256": "ec18a5b91602cc6749481c60c2e2a09f32ddfab5bf1ce2d4f6935debf7fcff0c",
+      "env": {
+        "HERNESS_UI_OPEN_MENU": "1",
+        "HERNESS_UI_KEEP_LAST": "3"
+      },
+      "exit": 0,
+      "elapsed_s": 3.87
+    },
+    {
+      "name": "plus-menu-narrow-960x720",
+      "width": 960,
+      "height": 720,
+      "raw_size": [
+        1200,
+        900
+      ],
+      "file": "screens/plus-menu-narrow-960x720.png",
+      "sha256": "f5c0d9bb5c18a9058db26d0162f68629d3b8acf0605c8e123434793e0333b7f8",
+      "bytes": 231611,
+      "raw_file": "raw/plus-menu-narrow-960x720-raw.png",
+      "raw_sha256": "14a01eb966e492fd369efe74ad91481e2d10685350bdd98102ab628ea05c50c3",
+      "env": {
+        "HERNESS_UI_OPEN_MENU": "1",
+        "HERNESS_UI_KEEP_LAST": "3"
+      },
+      "exit": 0,
+      "elapsed_s": 3.7
+    }
+  ]
+}

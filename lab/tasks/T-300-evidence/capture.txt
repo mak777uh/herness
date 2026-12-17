@@ -1,0 +1,4 @@
+plus-menu-1280x720 0 [1600, 900] 282362
+plus-menu-1536x864 0 [1920, 1080] 340727
+plus-menu-narrow-960x720 0 [1200, 900] 231611
+{"stamp": "20261217T1838Z", "rep": "C:\\111\\herness\\lab\\reports\\UI-VISUAL-20261217T1838Z", "exe_sha256": "b8a5cb3b78bd921064794bf9c2b261926c3dff2bf51c299d7bbacf6318e6095c"}

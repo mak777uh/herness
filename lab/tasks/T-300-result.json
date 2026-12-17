@@ -1,0 +1,51 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-300-evidence/REPORT.md",
+      "sha256": "ec407ade3f9e39dbe7e2c3a21ba675b03f4ddd745e2aa81ba91b918e3337a30b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/UI-VISUAL-20261217T1838Z.json",
+      "sha256": "dc8c4b03d2f055b792c83b32151f6bfd0b68e4b05e05389ff6ad461a4983051f"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/UI-VISUAL-20261217T1838Z/index.json",
+      "sha256": "a36dff714c01aae7804054db75376543a11375ae3b691255222271dbbf21d8ff"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/UI-VISUAL-20261217T1838Z/screens/plus-menu-1280x720.png",
+      "sha256": "8a76114ecd97af1b478ec63a98ae081efd38526ae82c973abfcdccfdfcc2f319"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/UI-VISUAL-20261217T1838Z/screens/plus-menu-1536x864.png",
+      "sha256": "e60aae37264f1ae9a04329ed2cd3f05205491bc52614dc12ffb0b5b3bc367381"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/UI-VISUAL-20261217T1838Z/screens/plus-menu-narrow-960x720.png",
+      "sha256": "f5c0d9bb5c18a9058db26d0162f68629d3b8acf0605c8e123434793e0333b7f8"
+    },
+    {
+      "kind": "file",
+      "ref": "herness-ui/src/app.rs",
+      "sha256": "59ec31feb249860b8a1ddc0971126a1878bdd19eb8c3face46e654fee48596d2"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-300-evidence/capture-manifest.json",
+      "sha256": "70a6f872058a5f7c11a6508b114bb09a0d3c57fc243daa013c48f60af5ff7ac0"
+    },
+    {
+      "kind": "test",
+      "ref": "T-300 plus-menu regression: app::t300_plus_menu_tests 2/2; full UI lib 146/146 + bin 6/6; placement inside viewport 1280x720/960x720/1536x864, up-open above button, x-clamp/tight anchors, all plus-menu registry features preserved",
+      "rc": 0
+    }
+  ],
+  "limitations": "T-300 PASS: BUG-027 / VF-299-1 fixed minimally in herness-ui/src/app.rs: added plus_menu_placement (explicit LEFT_TOP anchor above composer button, x/y clamp to ctx.content_rect with margin 8, dynamic ScrollArea max-height; outer rect = scroll_h + 20 frame ≤ viewport); all plus-menu rows/features preserved (files/image/Goal/Continuous/round limit/commands/model/effort/vision); scrollable content remains scrollable. Tests: t300_plus_menu_tests 2/2 (placement assertions 1280x720/960x720/1536x864 + extremes + up-open + action registry feature list); full UI lib 146/146 + bin 6/6; evidence t300-tests.txt/all-ui-tests.txt. Fresh temp-home screenshots after release rebuild: lab/reports/UI-VISUAL-20261217T1838Z/screens plus-menu-1280x720.png / plus-menu-1536x864.png / plus-menu-narrow-960x720.png; exe sha256 b8a5cb3b78bd921064794bf9c2b261926c3dff2bf51c299d7bbacf6318e6095c; 1280 and 960 panels fully within viewport (top~166/bottom~568/566; previously clipped below 720), all items retained in menu scroll; no prompt/default/sealed/accept/loopmod/gates/active changes. Updated T-299 UI-VISUAL JSON/summary VF-299-1 FIXED (T-300), new UI-VISUAL-20261217T1838Z.json/summary, UI-REVIEW.md §T-300, ISSUES BUG-027 CLOSED. VF-299-2 Details remains unconfirmed/possible; VF-299-3..7 remain notes/unverified; no click cycles. No /ask/LLM/real keys; synthetic temp-home; active GUI PID 31092 restored non-iconic normal; active root/history hash e5c10f37 unchanged; temp fixture removed; pointers --check 0; py_compile rc0. Scope limit: menu content taller than viewport is intentionally scrollable; scrolling content visually not exercised."
+}

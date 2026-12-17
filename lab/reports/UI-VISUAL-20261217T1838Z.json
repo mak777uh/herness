@@ -1,0 +1,60 @@
+{
+  "id": "UI-VISUAL-20261217T1838Z",
+  "kind": "UI-VISUAL-FIX-VERIFY",
+  "task": "T-300",
+  "bug": "BUG-027",
+  "at": "2026-12-17T18:38:41.608902+00:00",
+  "ui_parent_commit": "b7cb9fe9",
+  "ui_exe_sha256": "b8a5cb3b78bd921064794bf9c2b261926c3dff2bf51c299d7bbacf6318e6095c",
+  "result": "FIXED_VERIFIED",
+  "scope": "Re-capture of BUG-027/VF-299-1 plus-menu after minimal T-300 placement fix; fresh temp-home only; no /ask; no active/keys.",
+  "fix": {
+    "summary": "plus_menu_placement(anchor, screen, outer_width, max_scroll_height, margin, frame_extra): explicit LEFT_TOP placement above composer button, x/y clamp to viewport and dynamic ScrollArea max_height; all plus-menu rows/features kept (files, image, Goal, Continuous, round limit, commands, model/effort/vision).",
+    "code": "herness-ui/src/app.rs: plus_menu_placement + plus_menu_ui uses fixed top-left pos and clamped ScrollArea max_height",
+    "tests": "app::t300_plus_menu_tests::{t300_plus_menu_placement_keeps_outer_rect_inside_viewport,t300_plus_menu_keeps_all_features_in_registry}: 2/2 pass"
+  },
+  "screenshots": [
+    {
+      "name": "plus-menu-1280x720",
+      "file": "screens/plus-menu-1280x720.png",
+      "width": 1280,
+      "height": 720,
+      "sha256": "8a76114ecd97af1b478ec63a98ae081efd38526ae82c973abfcdccfdfcc2f319",
+      "bytes": 282362,
+      "exit": 0
+    },
+    {
+      "name": "plus-menu-1536x864",
+      "file": "screens/plus-menu-1536x864.png",
+      "width": 1536,
+      "height": 864,
+      "sha256": "e60aae37264f1ae9a04329ed2cd3f05205491bc52614dc12ffb0b5b3bc367381",
+      "bytes": 340727,
+      "exit": 0
+    },
+    {
+      "name": "plus-menu-narrow-960x720",
+      "file": "screens/plus-menu-narrow-960x720.png",
+      "width": 960,
+      "height": 720,
+      "sha256": "f5c0d9bb5c18a9058db26d0162f68629d3b8acf0605c8e123434793e0333b7f8",
+      "bytes": 231611,
+      "exit": 0
+    }
+  ],
+  "verified": [
+    "plus-menu outer panel fully inside viewport at 1280x720, 1536x864 and narrow 960x720",
+    "menu opens above composer button, all lower rows remain inside scroll area (no viewport clipping)",
+    "all plus-menu features remain in action registry/menu source; no feature removed",
+    "full UI tests: lib 146/146 + bin 6/6 pass; t300 regression 2/2"
+  ],
+  "unchanged_findings": [
+    "VF-299-2 Details click remains unconfirmed/possible (not changed; no extra click cycles in T-300)",
+    "VF-299-3..7 remain notes/unverified from T-299; not changed by T-300"
+  ],
+  "limits": [
+    "Synthetic temp-home fixture; no active data/keys; bridge health read-only localhost; no /ask/LLM.",
+    "Menu content taller than viewport remains scrollable by design; screenshot shows top portion + panel bottom within viewport; scrolling menu content not visually exercised in T-300.",
+    "No active GUI/root changes; temp fixture removed after capture."
+  ]
+}

@@ -65,14 +65,15 @@
     {
       "id": "VF-299-1",
       "severity": "P2",
-      "status": "OPEN",
+      "status": "FIXED (T-300 / BUG-027)",
       "confidence": "confirmed in screenshot",
       "state": "plus-menu at 1280x720",
       "evidence": "screens/plus-menu-1280x720.png",
       "what": "Plus-menu is anchored near the composer and extends past the bottom of the 1280x720 viewport; lower menu rows (including lower modes/controls) are cut off by the window edge. It is inside a scroll area, but the visible bottom is clipped.",
       "fix": "Anchor popup upward when near bottom / clamp ScrollArea max_height to available rect above composer; verify 1280x720, 960x720, 1536x864.",
       "owner": "room-ui",
-      "follow_up": "separate fix task; not changed in T-299"
+      "follow_up": "separate fix task; not changed in T-299",
+      "resolution": "T-300: plus_menu_placement clamp/open-up; fresh verification UI-VISUAL-20261217T1838Z.json + screenshots 1280x720/1536x864/960x720; t300 tests 2/2."
     },
     {
       "id": "VF-299-2",
@@ -159,5 +160,6 @@
     "No /ask and no LLM call; live/pending/error are existing demo hooks where used.",
     "Some interaction states (Details/attachments/focus/archive scroll/session list) unverified; findings marked unconfirmed where appropriate.",
     "No code fix performed; VF-299-1 needs separate room-ui fix task; subjective items for owner/A-B."
-  ]
+  ],
+  "t300_resolution": "VF-299-1 FIXED; verification UI-VISUAL-20261217T1838Z.json; BUG-027 CLOSED"
 }

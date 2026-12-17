@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T18:07:04Z",
+  "updated_at": "2026-12-17T18:50:50Z",
   "tasks": [
     {
       "id": "T-101",
@@ -14305,6 +14305,181 @@
       "controls": null,
       "trace_id": null,
       "blocked_by": []
+    },
+    {
+      "id": "T-300",
+      "title": "BUG-027 P2: fix plus-menu clipped below viewport at 1280x720 (VF-299-1), new screenshots/tests",
+      "kind": "fix",
+      "goal": "T-299 visual audit fresh temp-home screenshots; lead inspected full plus-menu-1280x720.png: plus-menu from composer extends below bottom edge, lower items clipped at 1280x720. Implement minimal UI fix: clamp max-height and/or anchor upward so menu stays within viewport while preserving plus-menu features (files, image, Goal, Continuous, rounds limit, model/effort); check 1280x720, 1536x864, narrow 960x720 and other modal/overlay unaffected. Add UI regression test(s)/assertions for placement/clipping, rebuild UI temp release, capture new fresh screenshots and update UI-VISUAL report/UI-REVIEW/ISSUES. Inspect VF-299-2 Details click only if quick (unconfirmed; screenshot focus caveat) — don't block fix on it. No active GUI/root/keys/LLM/ask; no write/shell; no new agents/cells; evidence/commit/CI.",
+      "acceptance": "Plus-menu fully within viewport at 1280 and narrow, tests + fresh screenshots, no regressions; BUG-027 closed; VF-299-2 note; evidence/CI.",
+      "status": "done",
+      "owner": "room-ui",
+      "impact": 3,
+      "cost": "S",
+      "tie": 25,
+      "created_at": "2026-12-17T18:15:21Z",
+      "claimed_at": "2026-12-17T18:15:22Z",
+      "finished_at": "2026-12-17T18:50:50Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-300-evidence/REPORT.md",
+          "sha256": "ec407ade3f9e39dbe7e2c3a21ba675b03f4ddd745e2aa81ba91b918e3337a30b"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/reports/UI-VISUAL-20261217T1838Z.json",
+          "sha256": "dc8c4b03d2f055b792c83b32151f6bfd0b68e4b05e05389ff6ad461a4983051f"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/reports/UI-VISUAL-20261217T1838Z/index.json",
+          "sha256": "a36dff714c01aae7804054db75376543a11375ae3b691255222271dbbf21d8ff"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/reports/UI-VISUAL-20261217T1838Z/screens/plus-menu-1280x720.png",
+          "sha256": "8a76114ecd97af1b478ec63a98ae081efd38526ae82c973abfcdccfdfcc2f319"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/reports/UI-VISUAL-20261217T1838Z/screens/plus-menu-1536x864.png",
+          "sha256": "e60aae37264f1ae9a04329ed2cd3f05205491bc52614dc12ffb0b5b3bc367381"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/reports/UI-VISUAL-20261217T1838Z/screens/plus-menu-narrow-960x720.png",
+          "sha256": "f5c0d9bb5c18a9058db26d0162f68629d3b8acf0605c8e123434793e0333b7f8"
+        },
+        {
+          "kind": "file",
+          "ref": "herness-ui/src/app.rs",
+          "sha256": "59ec31feb249860b8a1ddc0971126a1878bdd19eb8c3face46e654fee48596d2"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-300-evidence/capture-manifest.json",
+          "sha256": "70a6f872058a5f7c11a6508b114bb09a0d3c57fc243daa013c48f60af5ff7ac0"
+        },
+        {
+          "kind": "test",
+          "ref": "T-300 plus-menu regression: app::t300_plus_menu_tests 2/2; full UI lib 146/146 + bin 6/6; placement inside viewport 1280x720/960x720/1536x864, up-open above button, x-clamp/tight anchors, all plus-menu registry features preserved",
+          "rc": 0
+        }
+      ],
+      "limitations": "T-300 PASS: BUG-027 / VF-299-1 fixed minimally in herness-ui/src/app.rs: added plus_menu_placement (explicit LEFT_TOP anchor above composer button, x/y clamp to ctx.content_rect with margin 8, dynamic ScrollArea max-height; outer rect = scroll_h + 20 frame ≤ viewport); all plus-menu rows/features preserved (files/image/Goal/Continuous/round limit/commands/model/effort/vision); scrollable content remains scrollable. Tests: t300_plus_menu_tests 2/2 (placement assertions 1280x720/960x720/1536x864 + extremes + up-open + action registry feature list); full UI lib 146/146 + bin 6/6; evidence t300-tests.txt/all-ui-tests.txt. Fresh temp-home screenshots after release rebuild: lab/reports/UI-VISUAL-20261217T1838Z/screens plus-menu-1280x720.png / plus-menu-1536x864.png / plus-menu-narrow-960x720.png; exe sha256 b8a5cb3b78bd921064794bf9c2b261926c3dff2bf51c299d7bbacf6318e6095c; 1280 and 960 panels fully within viewport (top~166/bottom~568/566; previously clipped below 720), all items retained in menu scroll; no prompt/default/sealed/accept/loopmod/gates/active changes. Updated T-299 UI-VISUAL JSON/summary VF-299-1 FIXED (T-300), new UI-VISUAL-20261217T1838Z.json/summary, UI-REVIEW.md §T-300, ISSUES BUG-027 CLOSED. VF-299-2 Details remains unconfirmed/possible; VF-299-3..7 remain notes/unverified; no click cycles. No /ask/LLM/real keys; synthetic temp-home; active GUI PID 31092 restored non-iconic normal; active root/history hash e5c10f37 unchanged; temp fixture removed; pointers --check 0; py_compile rc0. Scope limit: menu content taller than viewport is intentionally scrollable; scrolling content visually not exercised.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-299"
+      ]
+    },
+    {
+      "id": "T-301",
+      "title": "Owner-directed audit-first pass: trace D-103/D-104 + CELL-TOOLS-R1 into plan; audit capability/network/coding claims",
+      "kind": "review",
+      "goal": "Owner redirected: audits first, per PLAN-AUDIT rules; goals flexible; do not discard findings; add interesting items to plan. New D-103 (audit priority, no discard, goals may change, everything into plan) and D-104 (web search + coding, first principles, possible Rust-only tool, CELL-TOOLS-R1 proposal) are recorded in lab OWNER-DIRECTIVES; proposal captured at lab/reports/CELL-TOOLS-R1-PROPOSAL.md. Perform a PLAN-AUDIT (A-H): trace D-103/D-104; verify current evidence/statuses; re-rank/record audit findings without deleting/discarding anything; add to lab GOAL/ROADMAP/STATE/STATUS/queue.json/QUEUE/PROBLEMS/QUESTIONS/AUDIT-LOG as appropriate. Independently audit the proposal's factual claims about current code/security (read-only): webfetch SSRF/DNS-rebinding/IP checks, browser_search profile/cookies boundary, tools/policy/registry, cell_forge/cell_sandbox/loopmod, existing search E-013; state what is confirmed/unconfirmed. Produce a research specification 'CELL-TOOLS-R1' (or plan for it): hypothesis/alternatives (capability model, Network Intelligence Gateway, disposable Code Execution Jobs, Operation IR, Wasm/Wasmtime/WASI/WIT, Rust trusted core/Python adapters/QEMU), benchmarks A/B/C, negative controls, selection criteria Q=(S,T,C,M,R,E), risks, owner-gated/ S13 boundaries; no implementation/no write/shell enable/no new agents/cells/no active changes. Run check_plan/run_lab as appropriate; evidence/commit/CI.",
+      "acceptance": "Plan audit with D-103/D-104 trace and all relevant items in plan; code claims independently verified/unverified; CELL-TOOLS-R1 research spec produced; no data discarded; no code/active changes; checks/evidence.",
+      "status": "claimed",
+      "owner": "herness-dev",
+      "impact": 5,
+      "cost": "L",
+      "tie": 55,
+      "created_at": "2026-12-17T18:34:50Z",
+      "claimed_at": "2026-12-17T18:34:51Z",
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-302",
+      "title": "AUDIT 2 — code/security factual audit of CELL-TOOLS-R1 claims (read-only)",
+      "kind": "review",
+      "goal": "Owner D-107 Audit 2: independently verify the factual code/security claims made in the three CELL-TOOLS-R1 proposals against current HEAD, read-only. Verify at least: HSJ3 vs HSJ2; which/how many tools active; tool cards head/list/read/search and templates; K9 taint scope (only secret:*/network vs net:*); /v1/net host helper NC-017/018 status; webfetch.py SSRF/DNS-rebinding/IP checks after DNS and redirects; browser_search.py Chrome profile/cookie/Login Data copying; core/tools.py host ShellTool vs room tools; cell_forge.py/cell_sandbox.py and loopmod journal/budget; enforcement matrix (enforced_runtime vs declarative, setrlimit / E-0095); E-013 opencode-search slower; E-0126 claim replay; limit/refusal/truncation mechanisms. For each claim record confirmed/refuted/unverified with file:line/commit/CI evidence, severity/gap and disposition (fix/test/research/defer/reject WITH rationale). Do not discard any finding. No code/active changes; no write/shell/network enable; no live /ask. Output reports/AUDIT-2-CODE-SECURITY-20261217.md + JSON; hand findings to plan integration T-304 and T-301 spec. Impactful security or honesty gaps to ISSUES/AUDIT-LOG.",
+      "acceptance": "Every proposal claim relevant to code/security adjudicated with evidence; no discard without rationale; actionable items listed; no runtime changes; report/JSON committed.",
+      "status": "open",
+      "owner": null,
+      "impact": 5,
+      "cost": "M",
+      "tie": 55,
+      "created_at": "2026-12-17T18:47:51Z",
+      "claimed_at": null,
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-301"
+      ]
+    },
+    {
+      "id": "T-303",
+      "title": "AUDIT 3 — architecture/experiments audit + ordering of CELL-TOOLS-R1 ideas (no implementation)",
+      "kind": "review",
+      "goal": "Owner D-107 Audit 3: architecture/experiment audit of all three CELL-TOOLS-R1 proposals (general proposal, ingest/edit addendum D-105, tooling-first-principles D-106) against current architecture and evidence (use T-301 outputs if present). Merge overlaps, record contradictions, compare alternative architectures (capability/permission model; Network Intelligence Gateway vs net.sync→fixture; edit/apply + verify in scratch; exec profiles vs disposable jobs; Rust TCB/Python/WASM/QEMU; Operation IR vs finite templates; pinned corpus vs snapshots vs live broker; composition norm-stack). For every interesting idea record disposition: accept-for-research / needs-code-audit / deferred / reject-WITH-reason; nothing discarded silently. Recommend first slice order (lead preliminary S1 envelope+grep no new powers, S2 apply+verify scratch [our prior edit-first], S3 pinned corpus, S4 snapshots+host fetch, S5 composition+injection recall+A/B) and concrete preregs/negative controls/measurements (Q and call/token costs, no speed-only claim). No implementation, no write/shell/network enable, no active/LLM. Output reports/AUDIT-3-ARCHITECTURE-20261217.md + JSON; feed plan integration.",
+      "acceptance": "All ideas dispositioned with rationale; alternatives/benchmarks/preregs/ordering; report/JSON; no code/active changes.",
+      "status": "open",
+      "owner": null,
+      "impact": 4,
+      "cost": "M",
+      "tie": 45,
+      "created_at": "2026-12-17T18:47:51Z",
+      "claimed_at": null,
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-300"
+      ]
+    },
+    {
+      "id": "T-304",
+      "title": "AUDIT integration — merge all findings/ideas into plan, no silent discard",
+      "kind": "review",
+      "goal": "Owner D-107 audit integration: after audits 1–3, consolidate their registers into the plan with zero silent discard. For each idea/finding disposition accepted-for-research / needs-verification / planned task / deferred / rejected-with-recorded-rationale; update lab GOAL/ROADMAP/STATE/STATUS, queue.json/QUEUE, ISSUES/PROBLEMS/QUESTIONS/AUDIT-LOG; keep D-103..D-107 trace; do not overwrite raw. No code/active changes; checks/evidence.",
+      "acceptance": "All three audit registers reconciled into plan with records/rationale; checks/evidence; no code/active changes.",
+      "status": "open",
+      "owner": null,
+      "impact": 4,
+      "cost": "S",
+      "tie": 30,
+      "created_at": "2026-12-17T18:47:51Z",
+      "claimed_at": null,
+      "finished_at": null,
+      "prereg": null,
+      "verdict": null,
+      "evidence": [],
+      "limitations": null,
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-302",
+        "T-303"
+      ]
     }
   ]
 }

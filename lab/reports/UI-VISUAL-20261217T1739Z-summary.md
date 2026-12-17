@@ -14,3 +14,6 @@
 - **VF-299-7 (P3, known class):** long composer shows ~3 lines with internal scroll; focus ring not conclusively captured; subjective/A-B.
 
 **Artifacts:** lab/reports/UI-VISUAL-20261217T1739Z/screens/ (26 PNG), index.json, UI-VISUAL-20261217T1739Z.json, this summary; evidence lab/tasks/T-299-evidence/ (capture manifest, logs, fixture, click evidence). Lead visual review pending.
+
+
+**Update T-300 / BUG-027:** VF-299-1 (plus-menu clipping) FIXED_VERIFIED — see UI-VISUAL-20261217T1838Z.json and UI-VISUAL-20261217T1838Z/screens (1280x720/1536x864/960x720); rebuild/test evidence lab/tasks/T-300-evidence. VF-299-2 remains unconfirmed; VF-299-3..7 notes.

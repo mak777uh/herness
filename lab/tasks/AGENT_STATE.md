@@ -1,14 +1,15 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-17T18:07:04Z`; задач: 194; open: 0; active: 0; blocked: 54; done: 140; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-17T18:50:50Z`; задач: 199; open: 3; active: 1; blocked: 54; done: 141; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- готовых open-задач нет; см. вопросы и blocked.
+- `T-303` — AUDIT 3 — architecture/experiments audit + ordering of CELL-TOOLS-R1 ideas (no implementation)
+- acceptance: All ideas dispositioned with rationale; alternatives/benchmarks/preregs/ordering; report/JSON; no code/active changes.
 
 ## Активные
 
-- —
+- `T-301` — Owner-directed audit-first pass: trace D-103/D-104 + CELL-TOOLS-R1 into plan; audit capability/network/coding claims (owner: herness-dev)
 
 ## Вопросы, требующие ответа
 

@@ -1,24 +1,27 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T18:07:04Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T18:50:50Z`.
 
 ## Сводка
-- всего задач: 194
-- open: 0; active: 0; blocked: 54; done: 140
+- всего задач: 199
+- open: 3; active: 1; blocked: 54; done: 141
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- нет готовых open-задач.
+- `T-303` — AUDIT 3 — architecture/experiments audit + ordering of CELL-TOOLS-R1 ideas (no implementation)
+  - goal: Owner D-107 Audit 3: architecture/experiment audit of all three CELL-TOOLS-R1 proposals (general proposal, ingest/edit addendum D-105, tooling-first-principles D-106) against current architecture and evidence (use T-301 outputs if present). Merge overlaps, record contradictions, compare alternative architectures (capability/permission model; Network Intelligence Gateway vs net.sync→fixture; edit/apply + verify in scratch; exec profiles vs disposable jobs; Rust TCB/Python/WASM/QEMU; Operation IR vs finite templates; pinned corpus vs snapshots vs live broker; composition norm-stack). For every interesting idea record disposition: accept-for-research / needs-code-audit / deferred / reject-WITH-reason; nothing discarded silently. Recommend first slice order (lead preliminary S1 envelope+grep no new powers, S2 apply+verify scratch [our prior edit-first], S3 pinned corpus, S4 snapshots+host fetch, S5 composition+injection recall+A/B) and concrete preregs/negative controls/measurements (Q and call/token costs, no speed-only claim). No implementation, no write/shell/network enable, no active/LLM. Output reports/AUDIT-3-ARCHITECTURE-20261217.md + JSON; feed plan integration.
+  - acceptance: All ideas dispositioned with rationale; alternatives/benchmarks/preregs/ordering; report/JSON; no code/active changes.
 
 ## Готовые к взятию (порядок `next`)
 
-- —
+- `T-303` · impact 4 · M · tie 45 — AUDIT 3 — architecture/experiments audit + ordering of CELL-TOOLS-R1 ideas (no implementation)
+  - acceptance: All ideas dispositioned with rationale; alternatives/benchmarks/preregs/ordering; report/JSON; no code/active changes.
 
 ## Активные
 
-- —
+- `T-301` — Owner-directed audit-first pass: trace D-103/D-104 + CELL-TOOLS-R1 into plan; audit capability/network/coding claims · owner: herness-dev · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -133,6 +136,7 @@
 
 ## Закрытые (последние)
 
+- `T-300` — PASS · 2026-12-17T18:50:50Z — BUG-027 P2: fix plus-menu clipped below viewport at 1280x720 (VF-299-1), new screenshots/tests
 - `T-299` — PASS · 2026-12-17T18:07:04Z — Daily UI visual audit after latest UI changes: capture fresh temp-home screenshot set (no /ask/active)
 - `T-298` — PASS · 2026-12-17T17:08:50Z — Release candidate dry-run: build v0.2.2 full bundle with runtime d3220c8c + UI ui-v0.2.6 (no publish)
 - `T-297` — PASS · 2026-12-17T16:36:55Z — EXTERNAL-USE-1 final results synthesis + owner decisions reconciliation (docs only, no calls)
@@ -152,7 +156,6 @@
 - `T-283` — PASS · 2026-12-17T14:11:07Z — ISSUES register audit: verify remaining BUG-003/006/007/009 statuses and close stale fixed ones honestly
 - `T-282` — PASS · 2026-12-17T13:57:28Z — OPT-025 investigate r-typo-short extra call (1→2) in fresh rough-10 after T-264/T-277
 - `T-281` — PASS · 2026-12-17T08:40:01Z — BUG-014 hook integration: opt-in orphan recovery on host startup/restart before serving (temp only)
-- `T-280` — PASS · 2026-12-17T08:26:10Z — BUG-014 P0 orphan-recovery backend after GUI deploy/restart: recover without new model call
 
 ## Stuck-guard
 

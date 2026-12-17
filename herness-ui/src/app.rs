@@ -207,6 +207,36 @@ pub struct HerenessApp {
     schedule_edit_id: Option<String>,
 }
 
+/// BUG-027/T-300: place the plus-menu above the composer button and keep its
+/// outer rectangle (scrollable height + frame margins) inside the viewport.
+/// Pure geometry so the 1280x720 / 960x720 / 1536x864 regression is testable.
+pub(crate) fn plus_menu_placement(
+    anchor: egui::Pos2,
+    screen: egui::Rect,
+    outer_width: f32,
+    max_scroll_height: f32,
+    margin: f32,
+    frame_extra: f32,
+) -> (egui::Pos2, f32) {
+    let width = outer_width.min((screen.width() - 2.0 * margin).max(220.0));
+    let min_x = screen.left() + margin;
+    let max_x = (screen.right() - margin - width).max(min_x);
+    let x = anchor.x.clamp(min_x, max_x);
+
+    let min_y = screen.top() + margin;
+    let max_outer = (screen.height() - 2.0 * margin).max(frame_extra + 160.0);
+    let scroll_h = max_scroll_height
+        .min((max_outer - frame_extra).max(160.0))
+        .max(160.0);
+    let outer_h = scroll_h + frame_extra;
+    let max_y = (screen.bottom() - margin - outer_h).max(min_y);
+    // Prefer opening upward from the composer; if there is not enough room
+    // above, pin to the top margin instead of going off-screen.
+    let wanted_y = anchor.y - outer_h - 6.0;
+    let y = wanted_y.clamp(min_y, max_y);
+    (egui::pos2(x, y), scroll_h)
+}
+
 impl HerenessApp {
     pub fn new(cc: &eframe::CreationContext<'_>, root: PathBuf) -> Self {
         let runtime = runtime_dir();
@@ -4608,10 +4638,17 @@ impl HerenessApp {
             self.plus_menu_open = false;
             return;
         }
-        let pos = self.plus_btn_rect.map(|r| r.left_top()).unwrap_or_else(|| {
-            let s = ctx.content_rect();
-            egui::pos2(s.left() + 24.0, s.bottom() - 150.0)
+        // BUG-027/T-300: anchor the popup explicitly above the composer button and
+        // clamp its outer rect (scroll height + frame margins) to the viewport.
+        // The previous bottom-pivot + fixed max-height could leave the popup below
+        // the window at 1280x720 (lower menu rows unreachable). Keep all menu rows:
+        // the menu remains scrollable, only its visible height is clamped.
+        let screen = ctx.content_rect();
+        let anchor = self.plus_btn_rect.map(|r| r.left_top()).unwrap_or_else(|| {
+            egui::pos2(screen.left() + 24.0, screen.bottom() - 150.0)
         });
+        let (pos, menu_scroll_max_h) =
+            plus_menu_placement(anchor, screen, 412.0, 480.0, 8.0, 20.0);
         let goal = self
             .active_session_id()
             .and_then(|sid| self.store.session_by_id(&sid).map(|s| s.goal.clone()))
@@ -4623,7 +4660,7 @@ impl HerenessApp {
         let area = egui::Area::new(egui::Id::new("herness-plus-menu"))
             .order(egui::Order::Foreground)
             .fixed_pos(pos)
-            .pivot(egui::Align2::LEFT_BOTTOM)
+            .pivot(egui::Align2::LEFT_TOP)
             .show(ctx, |ui| {
                 Frame::new()
                     .fill(PANEL_HI)
@@ -4644,7 +4681,7 @@ impl HerenessApp {
                             )
                             .clicked()
                         };
-                        ScrollArea::vertical().max_height(480.0).show(ui, |ui| {
+                        ScrollArea::vertical().max_height(menu_scroll_max_h).show(ui, |ui| {
                             ui.label(RichText::new("Файлы").color(DIM).size(herness_ui::typography::px(13.0)).strong());
                             for id in ["attach-file", "attach-image"] {
                                 if let Some(def) = herness_ui::actions::find(id) {
@@ -7363,4 +7400,56 @@ mod t161_ask_form_tests {
         assert!(n.label().map_or(false, |l| !l.trim().is_empty()), "Tab-focused ask control has no accessible name");
     }
 
+}
+
+#[cfg(test)]
+mod t300_plus_menu_tests {
+    use super::plus_menu_placement;
+
+    #[test]
+    fn t300_plus_menu_placement_keeps_outer_rect_inside_viewport() {
+        // Outer width 412 = 390 content + 20 frame margins + border; frame extra 20.
+        let cases = [
+            (1280.0, 720.0, 412.0, 677.0), // 1280x720 current composer button
+            (960.0, 720.0, 330.0, 677.0),  // narrow 960x720
+            (1536.0, 864.0, 412.0, 821.0), // 1536x864
+            (1280.0, 720.0, 20.0, 60.0),   // fallback/top anchor
+            (960.0, 600.0, 900.0, 590.0),  // tight/low anchor, x clamp
+        ];
+        for (sw, sh, ax, ay) in cases {
+            let screen = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(sw, sh));
+            let (pos, scroll_h) =
+                plus_menu_placement(egui::pos2(ax, ay), screen, 412.0, 480.0, 8.0, 20.0);
+            let outer = egui::Rect::from_min_size(
+                pos,
+                egui::vec2(412.0_f32.min(sw - 16.0), scroll_h + 20.0),
+            );
+            assert!(outer.left() >= screen.left() + 8.0 - 0.01, "{sw}x{sh}: left {outer:?}");
+            assert!(outer.right() <= screen.right() - 8.0 + 0.01, "{sw}x{sh}: right {outer:?}");
+            assert!(outer.top() >= screen.top() + 8.0 - 0.01, "{sw}x{sh}: top {outer:?}");
+            assert!(outer.bottom() <= screen.bottom() - 8.0 + 0.01, "{sw}x{sh}: bottom {outer:?}");
+            assert!(scroll_h >= 160.0 && scroll_h <= 480.0, "{sw}x{sh}: scroll {scroll_h}");
+        }
+        // 1280x720 must open above the composer button and end within the viewport.
+        let screen = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1280.0, 720.0));
+        let (pos, scroll_h) =
+            plus_menu_placement(egui::pos2(412.0, 677.0), screen, 412.0, 480.0, 8.0, 20.0);
+        assert_eq!(scroll_h, 480.0);
+        assert!(
+            pos.y + scroll_h + 20.0 <= 677.0,
+            "plus-menu should open upward above the button: {pos:?} + {scroll_h} + 20"
+        );
+        assert!(pos.y + scroll_h + 20.0 <= 720.0 - 8.0 + 0.01);
+    }
+
+    #[test]
+    fn t300_plus_menu_keeps_all_features_in_registry() {
+        for id in [
+            "attach-file", "attach-image", "goal", "continuous-toggle",
+            "new-session", "timer", "help", "model", "effort",
+            "goal-pause", "goal-resume", "goal-complete", "goal-block", "goal-clear",
+        ] {
+            assert!(herness_ui::actions::find(id).is_some(), "plus-menu action missing: {id}");
+        }
+    }
 }
