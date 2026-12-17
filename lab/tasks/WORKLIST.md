@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T20:06:17Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T20:13:34Z`.
 
 ## Сводка
 - всего задач: 205
-- open: 4; active: 1; blocked: 54; done: 146
+- open: 3; active: 1; blocked: 54; done: 147
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -18,14 +18,12 @@
 
 - `T-307` · impact 5 · S · tie 60 — S0/H1/H9 owner-gated measurement + owner decision inventory (weekly behavioural metric, OC-1..8, meta quota/sunset; no new powers)
   - acceptance: Owner decision packet + metric baseline plan/prereg; no new powers or implementation; evidence.
-- `T-305` · impact 5 · M · tie 60 — Audit 2 P0 fixes: head run_tool_g dispatch + HSJ3/HSJ2 docs + stale surfaces + matrix/guard notes + E-0126 local 4/6 triage
-  - acceptance: Fix/prereg/evidence recorded; head dispatch tested or blocker documented; stale docs corrected or explicitly deferred; E-0126 failure triaged; no activation/new powers; tests/evidence/CI.
 - `T-306` · impact 5 · M · tie 60 — Audit 2 P0 security prereg: N-01 DNS pin/K-03, N-02 per-run net session, N-03 browser cookie copy removal, N-04 unify webfetch/net
   - acceptance: Prereg/threat model/negative controls and fix plan/evidence; no live calls or network/write/shell activation; review/CI.
 
 ## Активные
 
-- `T-310` — OrgKernel R0 minimal contract (docs-only): Cell/Run/Workspace/Operation/Artifact/Capability + materialized state · owner: room-ui · status: claimed
+- `T-305` — Audit 2 P0 fixes: head run_tool_g dispatch + HSJ3/HSJ2 docs + stale surfaces + matrix/guard notes + E-0126 local 4/6 triage · owner: herness-dev · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -140,6 +138,7 @@
 
 ## Закрытые (последние)
 
+- `T-310` — PASS · 2026-12-17T20:13:34Z — OrgKernel R0 minimal contract (docs-only): Cell/Run/Workspace/Operation/Artifact/Capability + materialized state
 - `T-309` — PASS · 2026-12-17T20:06:17Z — P0 evidence root: host-anchored journal + pre/post evidence — prereg design (no implementation)
 - `T-304` — PASS · 2026-12-17T19:38:37Z — AUDIT integration — merge all findings/ideas into plan, no silent discard
 - `T-303` — PASS · 2026-12-17T19:27:08Z — AUDIT 3 — architecture/experiments audit + ordering of CELL-TOOLS-R1 ideas (no implementation)
@@ -159,7 +158,6 @@
 - `T-289` — PASS · 2026-12-17T15:07:33Z — EXTERNAL-USE-1 dev adjudication: score T-288 U01..U06 against bank acceptance (no rerun)
 - `T-288` — PASS · 2026-12-17T14:59:15Z — EXTERNAL-USE-1 dev batch: execute 6 history-sourced U01..U06 on temp herness (owner-authorized)
 - `T-286` — PASS · 2026-12-17T14:50:24Z — D-83 recovery first bounded slice (owner-authorized): launcher/safe-mode/LKG/watchdog foundation, temp+tests
-- `T-285` — PASS · 2026-12-17T14:40:01Z — E-0212 B1/B5 live dev on existing parents (owner-authorized; 4 asks, cap 48 calls/300s per parent, no retries)
 
 ## Stuck-guard
 

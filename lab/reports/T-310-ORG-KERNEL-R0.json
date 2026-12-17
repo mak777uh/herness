@@ -1,0 +1,129 @@
+{
+  "id": "T-310-ORG-KERNEL-R0",
+  "task": "T-310",
+  "status": "docs-only / design contract",
+  "verdict": "PASS",
+  "at": "2026-12-17T20:12:52Z",
+  "ui_commit": null,
+  "owner_authority": "D-116 (17.12.2026 22:58): all Q0 lanes authorized; T-310 scope delegated to lead -> docs-only OrgKernel R0; no code/loopmod/cells/active; S2 after T-309 + separate prereg",
+  "primary_documents": {
+    "contract": {
+      "ref": "docs/ORG-KERNEL-R0-CONTRACT.md",
+      "sha256": "7c51a666950545ddae5c8d2ec0bfe0cb4dee76268e835693ec2d3f0f4889b3bf",
+      "bytes": 43910
+    },
+    "schemas": {
+      "ref": "docs/ORG-KERNEL-R0-SCHEMAS.json",
+      "sha256": "96c5fa9298508047b38da37357baebe0bf5a57492df799d2be66d6b6d8f2fc4b",
+      "bytes": 17976
+    },
+    "preview_example": {
+      "ref": "lab/tasks/T-310-evidence/r0-preview-example.json",
+      "sha256": "34fe5422db6fd2f4864e8f9638aa7d89273b87f9b06eab75705c6c2b48291e13",
+      "bytes": 2916
+    }
+  },
+  "baseline_facts_source": {
+    "t302_report": {
+      "ref": "lab/reports/AUDIT-2-CODE-SECURITY-20261217.md",
+      "sha256": "73f8a20eae9a0b2441a05930aa9fdfb4f6c32ae38c3a2f8f76c39698612d0c98"
+    },
+    "t302_json": {
+      "ref": "lab/reports/AUDIT-2-CODE-SECURITY-20261217.json",
+      "sha256": "221560d544853b2e6afce6b08692fb31b0ecfc017b8548fe2ddc975b20d6d3b2"
+    },
+    "t309_design": {
+      "ref": "lab/reports/T-309-HOST-ANCHOR-PREPOST-EVIDENCE.md",
+      "sha256": "414db0ca9e0a5a095a6e0a56ac474aa525b7bd15469dbe6ed614ca86707e6cdc"
+    }
+  },
+  "baseline_facts": [
+    "T-302 base ec360dad: active 3/8 read/list/search; head candidate; write/seal/netprobe quarantined; net absent registry (special /v1/net path); default room grants read/list/search (E-0175).",
+    "head in KNOWN_TOOLS but no run_tool_g dispatch arm; T-305 fix/test; no activation.",
+    "T-302: HSJ3 current CRC-chain, generic pre/post hashes absent; host anchor K-01 not implemented; HSJ2 in docs/ARCHITECTURE.md is stale docs drift.",
+    "T-302: matrix covers head/list only; read/search legacy outside matrix; setrlimit/RLIMIT absent; limits largely declarative.",
+    "T-302: write/shell/network not room capabilities; host ShellTool is not room capability; no Workspace/CAS/Cell/Run persistent store exists.",
+    "T-309 design-only: additive HSJ3 evidence payloads, owner-signed Merkle host anchor, mandatory pre/post for future mutations; not implemented; S2 after T-309 review + separate owner prereg.",
+    "T-286 Recovery first host slice only, not production/complete E2E; R0 does not claim recovery/self-maintenance.",
+    "board/task protocol: herness.tasks.v1 with acceptance/evidence/verdict/limitations; result JSON; WORKLIST/AGENT_STATE generated; task T-310 is not a Cell/Run; evidence dirs are not Workspaces."
+  ],
+  "entities": [
+    "Organization manifest (root context)",
+    "Cell",
+    "Run",
+    "Workspace",
+    "Operation",
+    "Artifact",
+    "Capability"
+  ],
+  "schema_ids": [
+    "herness.org.r0.v1",
+    "herness.cell.r0.v1",
+    "herness.run.r0.v1",
+    "herness.workspace.r0.v1",
+    "herness.operation.r0.v1",
+    "herness.artifact.r0.v1",
+    "herness.capability.r0.v1",
+    "herness.evidence-ref.r0.v1",
+    "herness.handoff.r0.v1",
+    "herness.org-state.r0.v1"
+  ],
+  "mapping": {
+    "board_task": "lab/tasks/board.json herness.tasks.v1 + task_protocol result JSON -> task_ref/legacy (NOT Cell/Run; no backfill)",
+    "evidence_artifacts": "lab/tasks/T-*/ files, lab/reports/*, screenshots -> Artifact only with real sha256; otherwise legacy unverified ref; no CAS exists",
+    "journal": "core-rs/src/journal.rs HSJ3 CRC-chain; no pre/post; T-309 evidence payload design only -> EvidenceRef/journal_ref; no HSJ3 format change",
+    "registry_cards_policy": "lab/tools/registry.state.json + lab/tools/cards/* + admit.rs/policy -> current authority only; R0 Capability is schema/proposed, no grants/epoch/lease/revoke implementation",
+    "roles_handoff": "current task owner/lead fields are not durable Cells; R0 role_contract/Handoff are proposals only",
+    "recovery": "T-286 host slice only; T-309 anchor design only -> no recovery claim, no self-maintenance claim"
+  },
+  "gaps": [
+    "R0-G1 no persistent Cell/Run/Workspace/Artifact/Capability store; docs/schema only",
+    "R0-G2 board/task not event ledger; no ledger-backed projection/event history; WORKLIST/AGENT_STATE not ledger projections",
+    "R0-G3 HSJ3 no pre/post; no host anchor; HSJ2 docs drift; S2 blocked",
+    "R0-G4 no per-Run Capability/epoch/lease/revoke; head dispatch gap; net special path; no Apply class enforcement",
+    "R0-G5 no Workspace/CoW/apply/root-digest/unified CAS; legacy evidence sometimes lacks sha",
+    "R0-G6 no scheduler/roles/Handoff/independent verifier runtime; task protocol manual/owner",
+    "R0-G7 Recovery T-286 not production-proven; no Maintenance Controller/FailureKnowledge/ISF",
+    "R0-G8 stale docs/source drift; owner key/custody decisions open; artifact hashes vary"
+  ],
+  "owner_decisions": {
+    "OD-R0-1": "start R0-B read-only preview? (recommended: after T-309/T-307 baseline + owner approval)",
+    "OD-R0-2": "ID scheme + canonicalization/digest (recommended UUIDv7 + JCS + sha256)",
+    "OD-R0-3": "storage of schemas/preview: docs + generated report artifact only; no runtime store",
+    "OD-R0-4": "authority epoch/revocation semantics; owner-only; no keys now",
+    "OD-R0-5": "T-309 host anchor/key/custody/cadence D1-D8; S2 blocked",
+    "OD-R0-6": "legacy mapping: no backfill; unassigned; only sha256 evidence becomes ArtifactRef",
+    "OD-R0-7": "roles/Handoff: schema only; no new agents/cells; owner decides later",
+    "OD-R0-8": "R0-B/C implementation only in separate owner-approved tasks; R0-B read-only static projection",
+    "OD-R0-9": "missing artifact digest -> legacy/unverified, no silent rehash",
+    "OD-R0-10": "S1 no new powers; S2 after T-309 + separate prereg; R0-C only after S1/S2; no blocker on T-305/T-307"
+  },
+  "thin_slice": {
+    "R0-A": "THIS TASK: docs/schema/evidence only; no runtime change",
+    "R0-B": "future separate owner-approved read-only preview generator; writes only own report artifact; all legacy tasks unassigned; no loopmod/journal/board/tool change",
+    "R0-C": "future after T-309/T-307 + S1/S2 approval: attach real S1 read-only and S2 pre/post evidence refs; R0 stays read-only projection; no new authority"
+  },
+  "controls_future": [
+    "attempted non-owner Apply / mutation -> refusal; no agent can create capabilities",
+    "parent capability not subset of child -> refusal; old epoch token -> invalid",
+    "missing digest / missing pair / pending anchor -> unverified/refusal, never PASS",
+    "tampered artifact/report; stale projection/state_digest mismatch -> refuse/stale",
+    "legacy task auto-backfilled as Cell/Run -> must be 0; unassigned=true",
+    "loopmod/journal/registry/tool diff -> 0; only docs/evidence changes"
+  ],
+  "not_claimed": [
+    "R0 is implemented; no Cells/Runs/Workspaces/Capability tickets exist",
+    "no scheduler/loopmod rewrite; no host anchor/pre-post/HSJ4; no CAS; no recovery/self-maintenance",
+    "no security/independence/safety/autonomy proof; no keys/signatures; examples are design_only",
+    "no new tools/grants/network/write/shell/exec; S13/owner boundaries unchanged"
+  ],
+  "evidence": {
+    "preview_example": {
+      "ref": "lab/tasks/T-310-evidence/r0-preview-example.json",
+      "sha256": "34fe5422db6fd2f4864e8f9638aa7d89273b87f9b06eab75705c6c2b48291e13"
+    },
+    "report_md": "lab/tasks/T-310-evidence/REPORT.md",
+    "scope_check": "lab/tasks/T-310-evidence/scope-check.txt"
+  },
+  "limitations": "T-310 docs-only; no code/runtime/active/key/network/write/shell/LLM/ask changes. Current facts are T-302 only; T-309/T-304/T-303 architecture is referenced as design, not implementation. R0 preview is static design evidence, not OrgKernel runtime; no actual Organization/Cell/Run/Workspace/Capability records created. S2 remains blocked by T-309 review + separate prereg; S1 remains future after T-307 baseline/owner approval. Owner decisions OD-R0-1..10 open; no claim of authority, independence, security or recovery. T-310 does not change board/task protocol code."
+}

@@ -1,0 +1,5 @@
+T-310 scope check (docs-only)
+Task: OrgKernel R0 minimal contract (Cell/Run/Workspace/Operation/Artifact/Capability + materialized state)
+Allowed/actual deliverable scope: docs/ORG-KERNEL-R0-CONTRACT.md, docs/ORG-KERNEL-R0-SCHEMAS.json, lab/reports/T-310-ORG-KERNEL-R0.json, lab/tasks/T-310-evidence/*, lab/tasks/T-310-result.json, shared board/WORKLIST/AGENT_STATE bookkeeping.
+No runtime/product changes: no herness-ui/, core-rs/, core/, lab/tools/, intake/, active root/GUI/history/keys, no loopmod/journal/registry/tool/card/policy edits. No new agents/cells, no keys, no LLM/ask, no network/write/shell/exec activation.
+Checks: JSON schema (Draft 2020-12) valid; r0-preview-example validates against materializedState; implementation=false/unassigned=true/projection_status=preview_only; empty Cells/Runs/Workspaces/Capabilities/Handoffs; only unverified legacy Artifact refs. pointers --check = 0 problems. No code implementation; build_t310.py is evidence-only helper (writes docs-adjacent evidence JSON/report, no runtime).

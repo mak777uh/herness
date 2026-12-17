@@ -1,0 +1,85 @@
+{
+  "schema": "herness.org-state.r0.v1",
+  "org_id": null,
+  "ledger_seq": 0,
+  "state_digest": "sha256:a8a67887f8f179303424467a4ab6e6b7ae92fa189b03a17dd60d3eb9b1cd8cf9",
+  "projected_at": "2026-12-17T20:12:52Z",
+  "projection_status": "preview_only",
+  "source_refs": [
+    "lab/tasks/board.json",
+    "lab/reports/AUDIT-2-CODE-SECURITY-20261217.md",
+    "lab/reports/T-309-HOST-ANCHOR-PREPOST-EVIDENCE.md"
+  ],
+  "cells": [],
+  "runs": [],
+  "workspaces": [],
+  "operations": [],
+  "artifacts": [
+    {
+      "schema": "herness.artifact.r0.v1",
+      "artifact_id": "art_sha256:73f8a20eae9a0b2441a05930aa9fdfb4f6c32ae38c3a2f8f76c39698612d0c98",
+      "digest": "sha256:73f8a20eae9a0b2441a05930aa9fdfb4f6c32ae38c3a2f8f76c39698612d0c98",
+      "media_type": "text/markdown",
+      "kind": "evidence_report",
+      "byte_length": 14968,
+      "created_at": "2026-12-17T20:12:52Z",
+      "producer": {
+        "kind": "task",
+        "id": "T-302"
+      },
+      "source_refs": [
+        {
+          "path": "lab/reports/AUDIT-2-CODE-SECURITY-20261217.md",
+          "sha256": "sha256:73f8a20eae9a0b2441a05930aa9fdfb4f6c32ae38c3a2f8f76c39698612d0c98"
+        }
+      ],
+      "verification_status": "unverified",
+      "verification_refs": [],
+      "source_path": "lab/reports/AUDIT-2-CODE-SECURITY-20261217.md",
+      "extensions": {
+        "legacy_ref_only": true,
+        "note": "T-310 preview references current evidence; no CAS/registration is claimed."
+      }
+    },
+    {
+      "schema": "herness.artifact.r0.v1",
+      "artifact_id": "art_sha256:414db0ca9e0a5a095a6e0a56ac474aa525b7bd15469dbe6ed614ca86707e6cdc",
+      "digest": "sha256:414db0ca9e0a5a095a6e0a56ac474aa525b7bd15469dbe6ed614ca86707e6cdc",
+      "media_type": "text/markdown",
+      "kind": "research_report",
+      "byte_length": 18955,
+      "created_at": "2026-12-17T20:12:52Z",
+      "producer": {
+        "kind": "task",
+        "id": "T-309"
+      },
+      "source_refs": [
+        {
+          "path": "lab/reports/T-309-HOST-ANCHOR-PREPOST-EVIDENCE.md",
+          "sha256": "sha256:414db0ca9e0a5a095a6e0a56ac474aa525b7bd15469dbe6ed614ca86707e6cdc"
+        }
+      ],
+      "verification_status": "unverified",
+      "verification_refs": [],
+      "source_path": "lab/reports/T-309-HOST-ANCHOR-PREPOST-EVIDENCE.md",
+      "extensions": {
+        "legacy_ref_only": true,
+        "note": "T-310 preview references current evidence; no CAS/registration is claimed."
+      }
+    }
+  ],
+  "capabilities": [],
+  "handoffs": [],
+  "legacy_task_refs": [
+    "T-302",
+    "T-309",
+    "T-310"
+  ],
+  "unassigned": true,
+  "implementation": false,
+  "extensions": {
+    "design_only": true,
+    "no_runtime_records": true,
+    "state_digest_rule": "sha256 of canonical JSON of this object with state_digest replaced by 64 zero hex; not a runtime anchor"
+  }
+}

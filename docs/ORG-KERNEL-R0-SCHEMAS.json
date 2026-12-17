@@ -1,0 +1,335 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://herness.invalid/contracts/org-kernel-r0/2026-12-18",
+  "title": "HerNess OrgKernel R0 contract schemas (design-only)",
+  "description": "Proposed docs-only schemas from T-310. No runtime implementation; no authority is granted. Current facts are T-302.",
+  "x-status": "design-only; no implementation; no new powers",
+  "$defs": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^herness\\.[a-z-]+\\.r0\\.v1$"
+    },
+    "uuid7Id": {
+      "type": "string",
+      "pattern": "^(org|cell|run|ws|op|cap)_[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "artifactDigest": {
+      "type": "string",
+      "pattern": "^art_sha256:[0-9a-f]{64}$"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "idRef": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "artifactRef": {
+      "type": "object",
+      "required": ["artifact_id", "digest"],
+      "additionalProperties": false,
+      "properties": {
+        "artifact_id": {"$ref": "#/$defs/artifactDigest"},
+        "digest": {"$ref": "#/$defs/digest"},
+        "media_type": {"type": "string"},
+        "kind": {"type": "string"}
+      }
+    },
+    "legacyRef": {
+      "type": "object",
+      "required": ["path"],
+      "additionalProperties": false,
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"anyOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+        "note": {"type": "string"}
+      }
+    },
+    "evidenceRef": {
+      "type": "object",
+      "required": ["schema", "kind", "verified"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "herness.evidence-ref.r0.v1"},
+        "kind": {"enum": ["pre_evidence", "post_evidence", "artifact", "verdict", "anchor_receipt", "legacy"]},
+        "op_id": {"$ref": "#/$defs/uuid7Id"},
+        "run_id": {"$ref": "#/$defs/uuid7Id"},
+        "journal": {"const": "HSJ3"},
+        "journal_seq": {"type": "integer", "minimum": 0},
+        "record_digest": {"$ref": "#/$defs/digest"},
+        "artifact_ref": {"$ref": "#/$defs/artifactRef"},
+        "anchor_ref": {
+          "type": "object",
+          "required": ["status"],
+          "additionalProperties": false,
+          "properties": {
+            "anchor_seq": {"type": "integer", "minimum": 1},
+            "anchor_id": {"type": "string"},
+            "status": {"enum": ["signed", "pending", "absent"]}
+          }
+        },
+        "legacy_ref": {"$ref": "#/$defs/legacyRef"},
+        "verified": {"type": "boolean", "description": "Derived only; never manual authority."}
+      }
+    },
+    "organization": {
+      "type": "object",
+      "required": ["schema", "org_id", "authority_epoch", "constitution_ref", "created_at", "contract_versions"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "herness.org.r0.v1"},
+        "org_id": {"$ref": "#/$defs/uuid7Id"},
+        "authority_epoch": {"type": "integer", "minimum": 0},
+        "constitution_ref": {"anyOf": [{"$ref": "#/$defs/evidenceRef"}, {"$ref": "#/$defs/legacyRef"}]},
+        "name": {"type": "string", "maxLength": 200},
+        "created_at": {"$ref": "#/$defs/timestamp"},
+        "contract_versions": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "org": {"const": "herness.org.r0.v1"},
+            "cell": {"const": "herness.cell.r0.v1"},
+            "run": {"const": "herness.run.r0.v1"},
+            "workspace": {"const": "herness.workspace.r0.v1"},
+            "operation": {"const": "herness.operation.r0.v1"},
+            "artifact": {"const": "herness.artifact.r0.v1"},
+            "capability": {"const": "herness.capability.r0.v1"},
+            "state": {"const": "herness.org-state.r0.v1"}
+          }
+        },
+        "owner_actions": {"type": "array", "items": {"enum": ["stop", "revoke", "apply"]}, "uniqueItems": true}
+      }
+    },
+    "cell": {
+      "type": "object",
+      "required": ["schema", "cell_id", "org_id", "role_contract", "identity_epoch", "project_scope", "allowed_capability_classes", "lifecycle_policy", "created_at", "created_by"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "herness.cell.r0.v1"},
+        "cell_id": {"$ref": "#/$defs/uuid7Id"},
+        "org_id": {"$ref": "#/$defs/uuid7Id"},
+        "parent_cell_id": {"anyOf": [{"$ref": "#/$defs/uuid7Id"}, {"type": "null"}]},
+        "role_contract": {"enum": ["lead", "researcher", "builder", "verifier", "owner_defined"]},
+        "identity_epoch": {"type": "integer", "minimum": 0},
+        "project_scope": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "memory_refs": {"type": "array", "items": {"anyOf": [{"$ref": "#/$defs/evidenceRef"}, {"$ref": "#/$defs/artifactRef"}]}},
+        "allowed_capability_classes": {"type": "array", "items": {"enum": ["observe", "retrieve", "transform", "execute", "propose", "apply"]}, "uniqueItems": true},
+        "resource_limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "max_runtime_s": {"type": "integer", "minimum": 0},
+            "max_model_tokens": {"type": "integer", "minimum": 0},
+            "max_artifact_bytes": {"type": "integer", "minimum": 0},
+            "enforcement": {"const": "proposed_declarative_not_enforcement"}
+          }
+        },
+        "lifecycle_policy": {
+          "type": "object",
+          "required": ["state"],
+          "additionalProperties": false,
+          "properties": {
+            "state": {"enum": ["proposed", "active", "retired"]},
+            "retire_requires": {"const": "owner"}
+          }
+        },
+        "recovery_policy": {"type": "object"},
+        "created_at": {"$ref": "#/$defs/timestamp"},
+        "created_by": {"type": "string", "minLength": 1},
+        "extensions": {"type": "object"}
+      }
+    },
+    "run": {
+      "type": "object",
+      "required": ["schema", "run_id", "org_id", "cell_id", "task_ref", "journal_ref", "status", "created_at"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "herness.run.r0.v1"},
+        "run_id": {"$ref": "#/$defs/uuid7Id"},
+        "org_id": {"$ref": "#/$defs/uuid7Id"},
+        "cell_id": {"$ref": "#/$defs/uuid7Id"},
+        "task_ref": {"type": "string", "minLength": 1, "description": "Existing board task reference (e.g. T-310), not a Run ID."},
+        "model_id": {"type": "string"},
+        "provider_id": {"type": "string"},
+        "input_artifact_refs": {"type": "array", "items": {"$ref": "#/$defs/artifactRef"}},
+        "workspace_snapshot_ref": {"anyOf": [{"$ref": "#/$defs/artifactRef"}, {"type": "null"}]},
+        "capability_token_refs": {"type": "array", "items": {"$ref": "#/$defs/uuid7Id"}},
+        "budget_lease": {"type": "object"},
+        "deadline": {"anyOf": [{"$ref": "#/$defs/timestamp"}, {"type": "null"}]},
+        "journal_ref": {
+          "type": "object",
+          "required": ["journal_id", "journal_seq_start", "journal_seq_end", "anchor_ref"],
+          "additionalProperties": false,
+          "properties": {
+            "journal_id": {"const": "HSJ3"},
+            "journal_seq_start": {"type": "integer", "minimum": 0},
+            "journal_seq_end": {"anyOf": [{"type": "integer", "minimum": 0}, {"type": "null"}]},
+            "anchor_ref": {"anyOf": [{"type": "object"}, {"type": "null"}]}
+          }
+        },
+        "status": {"enum": ["created", "admitted", "ready", "running", "yielded", "verified", "rejected", "committed", "quarantined", "terminated"]},
+        "created_at": {"$ref": "#/$defs/timestamp"},
+        "started_at": {"anyOf": [{"$ref": "#/$defs/timestamp"}, {"type": "null"}]},
+        "ended_at": {"anyOf": [{"$ref": "#/$defs/timestamp"}, {"type": "null"}]},
+        "result_refs": {"type": "array", "items": {"anyOf": [{"$ref": "#/$defs/evidenceRef"}, {"$ref": "#/$defs/artifactRef"}]}},
+        "handoff_out": {"anyOf": [{"type": "object"}, {"type": "null"}]},
+        "extensions": {"type": "object"}
+      }
+    },
+    "workspace": {
+      "type": "object",
+      "required": ["schema", "workspace_id", "org_id", "task_ref", "writable_paths", "version", "status", "created_at"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "herness.workspace.r0.v1"},
+        "workspace_id": {"$ref": "#/$defs/uuid7Id"},
+        "org_id": {"$ref": "#/$defs/uuid7Id"},
+        "task_ref": {"type": "string", "minLength": 1},
+        "run_id": {"anyOf": [{"$ref": "#/$defs/uuid7Id"}, {"type": "null"}]},
+        "repository_ref": {"type": "string"},
+        "base_tree_digest": {"anyOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+        "workspace_root_digest": {"anyOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+        "writable_paths": {"type": "array", "items": {"type": "string", "minLength": 1}, "description": "Scratch-relative paths only; empty means read-only."},
+        "version": {"type": "integer", "minimum": 0},
+        "isolation": {"enum": ["scratch", "copy_on_write", "snapshot"]},
+        "status": {"enum": ["proposed", "unmaterialized", "ready", "sealed", "abandoned"]},
+        "created_at": {"$ref": "#/$defs/timestamp"},
+        "sealed_at": {"anyOf": [{"$ref": "#/$defs/timestamp"}, {"type": "null"}]},
+        "snapshot_ref": {"anyOf": [{"$ref": "#/$defs/artifactRef"}, {"type": "null"}]},
+        "extensions": {"type": "object"}
+      }
+    },
+    "operation": {
+      "type": "object",
+      "required": ["schema", "operation_id", "org_id", "actor", "action", "resource", "effects", "phase", "requested_at"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "herness.operation.r0.v1"},
+        "operation_id": {"$ref": "#/$defs/uuid7Id"},
+        "org_id": {"$ref": "#/$defs/uuid7Id"},
+        "actor": {
+          "type": "object",
+          "required": ["kind", "id"],
+          "additionalProperties": false,
+          "properties": {"kind": {"enum": ["run", "cell", "owner"]}, "id": {"type": "string", "minLength": 1}}
+        },
+        "action": {"type": "string", "minLength": 1, "description": "Typed action vocabulary proposal; does not add tools."},
+        "resource": {
+          "type": "object",
+          "required": ["kind", "id"],
+          "additionalProperties": false,
+          "properties": {"kind": {"enum": ["document", "workspace", "job", "artifact", "org"]}, "id": {"type": "string", "minLength": 1}}
+        },
+        "scope": {"type": "object"},
+        "input_refs": {"type": "array", "items": {"anyOf": [{"$ref": "#/$defs/evidenceRef"}, {"$ref": "#/$defs/artifactRef"}]}},
+        "expected_version": {"anyOf": [{"type": "integer"}, {"$ref": "#/$defs/digest"}, {"type": "null"}]},
+        "effects": {"type": "array", "items": {"enum": ["observe", "retrieve", "transform", "execute", "propose", "apply"]}, "uniqueItems": true},
+        "capability_ref": {"anyOf": [{"$ref": "#/$defs/uuid7Id"}, {"type": "null"}]},
+        "budget": {"type": "object"},
+        "deadline": {"anyOf": [{"$ref": "#/$defs/timestamp"}, {"type": "null"}]},
+        "phase": {"enum": ["REQUEST", "VALIDATE", "AUTHORIZE", "RESERVE", "EXECUTE", "CAPTURE_EFFECTS", "VERIFY", "COMMIT", "REJECT"]},
+        "pre_evidence_ref": {"anyOf": [{"$ref": "#/$defs/evidenceRef"}, {"type": "null"}]},
+        "post_evidence_ref": {"anyOf": [{"$ref": "#/$defs/evidenceRef"}, {"type": "null"}]},
+        "result_artifact_ref": {"anyOf": [{"$ref": "#/$defs/artifactRef"}, {"type": "null"}]},
+        "requested_at": {"$ref": "#/$defs/timestamp"},
+        "finished_at": {"anyOf": [{"$ref": "#/$defs/timestamp"}, {"type": "null"}]},
+        "failure_code": {"type": "string"},
+        "extensions": {"type": "object"}
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "required": ["schema", "artifact_id", "digest", "media_type", "kind", "byte_length", "created_at", "producer", "verification_status"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "herness.artifact.r0.v1"},
+        "artifact_id": {"$ref": "#/$defs/artifactDigest"},
+        "digest": {"$ref": "#/$defs/digest"},
+        "media_type": {"type": "string", "minLength": 1},
+        "kind": {"enum": ["document", "research_report", "evidence_report", "workspace_patch", "build_output", "test_report", "screenshot", "other"]},
+        "byte_length": {"type": "integer", "minimum": 0},
+        "created_at": {"$ref": "#/$defs/timestamp"},
+        "producer": {"type": "object", "required": ["kind", "id"], "additionalProperties": false, "properties": {"kind": {"enum": ["run", "task", "owner", "tool"]}, "id": {"type": "string", "minLength": 1}}},
+        "source_refs": {"type": "array", "items": {"anyOf": [{"$ref": "#/$defs/evidenceRef"}, {"$ref": "#/$defs/legacyRef"}]}},
+        "parent_artifacts": {"type": "array", "items": {"$ref": "#/$defs/artifactDigest"}},
+        "verification_status": {"enum": ["unverified", "verified", "rejected", "not_applicable"]},
+        "verification_refs": {"type": "array", "items": {"$ref": "#/$defs/evidenceRef"}},
+        "source_path": {"type": "string"},
+        "extensions": {"type": "object"}
+      }
+    },
+    "capability": {
+      "type": "object",
+      "required": ["schema", "capability_id", "org_id", "principal", "action", "resource", "effect_classes", "budget", "expires_at", "epoch", "issued_by", "issued_at", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "herness.capability.r0.v1"},
+        "capability_id": {"$ref": "#/$defs/uuid7Id"},
+        "org_id": {"$ref": "#/$defs/uuid7Id"},
+        "principal": {"type": "object", "required": ["kind", "id"], "additionalProperties": false, "properties": {"kind": {"enum": ["cell", "run", "owner"]}, "id": {"type": "string", "minLength": 1}}},
+        "action": {"type": "string", "minLength": 1},
+        "resource": {"type": "object", "required": ["kind", "id"], "additionalProperties": false, "properties": {"kind": {"enum": ["document", "workspace", "job", "artifact", "org"]}, "id": {"type": "string", "minLength": 1}}},
+        "effect_classes": {"type": "array", "items": {"enum": ["observe", "retrieve", "transform", "execute", "propose", "apply"]}, "uniqueItems": true},
+        "budget": {"type": "object", "required": ["unit", "amount"], "additionalProperties": false, "properties": {"unit": {"type": "string", "minLength": 1}, "amount": {"type": "integer", "minimum": 0}}},
+        "expires_at": {"$ref": "#/$defs/timestamp"},
+        "epoch": {"type": "integer", "minimum": 0},
+        "parent_capability_id": {"anyOf": [{"$ref": "#/$defs/uuid7Id"}, {"type": "null"}]},
+        "issued_by": {"type": "string", "minLength": 1},
+        "issued_at": {"$ref": "#/$defs/timestamp"},
+        "revoked_at": {"anyOf": [{"$ref": "#/$defs/timestamp"}, {"type": "null"}]},
+        "signature_ref": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+        "status": {"enum": ["proposed", "active", "revoked", "expired", "exhausted"]},
+        "extensions": {"type": "object"}
+      }
+    },
+    "handoff": {
+      "type": "object",
+      "required": ["schema", "from_cell_id", "to_cell_id", "task_ref", "status", "result_refs", "unresolved_questions", "risks", "suggested_next_steps", "created_at"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "herness.handoff.r0.v1"},
+        "from_cell_id": {"$ref": "#/$defs/uuid7Id"},
+        "to_cell_id": {"$ref": "#/$defs/uuid7Id"},
+        "task_ref": {"type": "string", "minLength": 1},
+        "status": {"enum": ["yielded", "verified", "rejected", "blocked", "needs_data"]},
+        "result_refs": {"type": "array", "items": {"anyOf": [{"$ref": "#/$defs/artifactRef"}, {"$ref": "#/$defs/evidenceRef"}]}},
+        "unresolved_questions": {"type": "array", "items": {"type": "string"}},
+        "risks": {"type": "array", "items": {"type": "string"}},
+        "suggested_next_steps": {"type": "array", "items": {"type": "string"}},
+        "created_at": {"$ref": "#/$defs/timestamp"}
+      }
+    },
+    "materializedState": {
+      "type": "object",
+      "required": ["schema", "org_id", "ledger_seq", "state_digest", "projected_at", "projection_status", "source_refs", "cells", "runs", "workspaces", "operations", "artifacts", "capabilities", "handoffs", "legacy_task_refs", "unassigned", "implementation"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "herness.org-state.r0.v1"},
+        "org_id": {"anyOf": [{"$ref": "#/$defs/uuid7Id"}, {"type": "null"}]},
+        "ledger_seq": {"type": "integer", "minimum": 0},
+        "state_digest": {"$ref": "#/$defs/digest"},
+        "projected_at": {"$ref": "#/$defs/timestamp"},
+        "projection_status": {"enum": ["preview_only", "derived_only"]},
+        "source_refs": {"type": "array", "items": {"type": "string"}},
+        "cells": {"type": "array", "items": {"$ref": "#/$defs/cell"}},
+        "runs": {"type": "array", "items": {"$ref": "#/$defs/run"}},
+        "workspaces": {"type": "array", "items": {"$ref": "#/$defs/workspace"}},
+        "operations": {"type": "array", "items": {"$ref": "#/$defs/operation"}},
+        "artifacts": {"type": "array", "items": {"$ref": "#/$defs/artifact"}},
+        "capabilities": {"type": "array", "items": {"$ref": "#/$defs/capability"}},
+        "handoffs": {"type": "array", "items": {"$ref": "#/$defs/handoff"}},
+        "legacy_task_refs": {"type": "array", "items": {"type": "string"}},
+        "unassigned": {"type": "boolean"},
+        "implementation": {"const": false},
+        "extensions": {"type": "object"}
+      }
+    }
+  }
+}
