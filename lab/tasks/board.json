@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T22:40:42Z",
+  "updated_at": "2026-12-17T22:45:57Z",
   "tasks": [
     {
       "id": "T-101",
@@ -15702,7 +15702,7 @@
       "kind": "review",
       "goal": "D-118 P1: add concrete offline Code Workbench R0 slice after S2 and pinned corpus S3, before live network S4. Design/prereg-only now: pinned sources/vendored deps → workspace snapshot → disposable QEMU Code Job (cargo check/test, python test, Lean build) → logs/artifact/hashes → independent verification → patch proposal. Separate QEMU room; enforced CPU/RAM/process/FD/disk/wall limits; no network route, isolated worktree, no host commands as agent. No arbitrary shell in current room. Define admission, acceptance and negative controls; no implementation/capability enable/active changes.",
       "acceptance": "Offline disposable QEMU job contract, limits/negative controls, verification chain; no implementation/enablement.",
-      "status": "open",
+      "status": "blocked",
       "owner": null,
       "impact": 5,
       "cost": "L",
@@ -15715,7 +15715,7 @@
       "evidence": [],
       "limitations": null,
       "reason": null,
-      "question": null,
+      "question": "Held by QF T-317 NO-GO/BLOCKED 0/4 and T-318 blocked: Code Workbench R0 is capability design, queued only after QF gates + QO proof; re-entry requires owner-approved QF measurement prereg; no capability work during hold.",
       "controls": null,
       "trace_id": null,
       "blocked_by": []
