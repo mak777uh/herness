@@ -28,6 +28,7 @@ jobs:
       - name: Resolve tag
         id: tag
         shell: pwsh
+        working-directory: .
         run: |
           $ErrorActionPreference = "Stop"
           $tag = "${{ inputs.tag || github.ref_name }}"
