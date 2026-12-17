@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T03:43:46Z",
+  "updated_at": "2026-12-17T03:57:34Z",
   "tasks": [
     {
       "id": "T-101",
@@ -10049,6 +10049,128 @@
       "trace_id": null,
       "blocked_by": [
         "T-257"
+      ]
+    },
+    {
+      "id": "T-262",
+      "title": "T-261 successor E-0202: separate read window from full-file digest/total scan (sealed successor)",
+      "kind": "fix",
+      "goal": "Implement E-0202 READ-DIGEST-SCOPE-R1 after T-261 RED: read window emitted up to READ_OUTPUT; once full do not format/append, but continue bounded scan to clean EOF updating total_lines and SHA256 over every raw byte; shown_range/next_line/total_lines/digest_scope/complete separate; no complete/full claim on tail/UTF-8 error; from>1 never claims file seen fully unless shown_range [1,total]; preserve READ_OUTPUT and old output size; no new permissions/tools; max file bound; measure cost; add independent golden tests as plan; proper W03 sealed successor + pins if loopmod changes; no accept/gates weaken; no active; evidence/CI.",
+      "acceptance": "E-0202 cases 3rd invisible line/no LF/CRLF/empty/tail errors/long line/different starts pass; old read/claim/S15 tests; proper sealed successor/pins; CI green; no active/gates weakening.",
+      "status": "done",
+      "owner": "herness-dev",
+      "impact": 4,
+      "cost": "L",
+      "tie": 40,
+      "created_at": "2026-12-17T03:47:55Z",
+      "claimed_at": "2026-12-17T03:47:55Z",
+      "finished_at": "2026-12-17T03:57:34Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "T-262 implementation: E-0202 read digest scope/full EOF scan; golden NOT-CLAIMED [1,35] next36 total44 full cfc9…; [36,42] next43; [43,44] nextnull; third line changed; no LF/CRLF/empty/long line/invalid UTF8 tail; cost 1MiB 16384 lines ~21ms, out 8384; t262 3/3, old read 4/4, claims 8/8, t257 2/2",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "T-262 W03 review3 9/9 + W18 14/14 clean-clone at a92053ef + T157 8/8 + test_contracts 79/79 + callgraph 0 + seal 0 + pointers 0 + prereg 194/194 sensitivity (205 experiments)",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "T-262 R18 successor sealed: carrier E-0203 READ-DIGEST-SCOPE-R1-BASELINE + E-0204 W03-REVIEW3-SUCCESSOR-BASELINE-R18; loopmod f3ac7e72…, blob 935d0374…; historical R1..R17 intact; accept b5a7c2f0 unchanged; no READ_OUTPUT/accept/gates changes; no active",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-262-evidence/summary.json",
+          "sha256": "1e69c3ed5ce9c1de82aa9af4c699af00051a7f949d44e7f6e235e7a8236bae72"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-262-evidence/REPORT.md",
+          "sha256": "6099252cb0ecf171d5946d294b60fee3af11137e2b0013d91d6bab6dd046b365"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-262-evidence/PLAN.md",
+          "sha256": "872c1f5a61698b8a576216b3c4b2ff912e577098667cf1da7125c8f94cb7a521"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-262-evidence/t262-tests.txt",
+          "sha256": "78fc9f3bfc675c13d3a1bd59698f5652d342c10fd78c6ab7801a01131b28e66e"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-262-evidence/old-read-tests.txt",
+          "sha256": "a8c0485a75d2de33297b972c31f78e065c8870828c8ae083a4df5a74a6337d4d"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-262-evidence/claims-tests.txt",
+          "sha256": "afcc573aee33b9f4185bff192404ea6d82bda92c0881dc92fbbe720d4c435365"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-262-evidence/t257-tests.txt",
+          "sha256": "8bc8eadb9a280e0520961f6e92804e38e1c1bca440f795021a1ca23d4ab5d7ae"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-262-evidence/test-contracts.txt",
+          "sha256": "33dda79fb35d3e85e34a426ad97906e2e4f325680975a6a4c00ab68acb6cdb6a"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-262-evidence/W18-clean-clone.txt",
+          "sha256": "8eff672155cf3aa44b5e53f400c92d0231cfdff7fe25c903b1958d66bdb1c1d5"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-262-evidence/W03-review3.txt",
+          "sha256": "c0e1d3f655dff1db21f914adbcee5556367a4296cda81cfb8f828e2e35187185"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-262-evidence/T157-helper.txt",
+          "sha256": "33eb1effd6669049696f61f23c9376f21f8ca3aa1770f847959c1147e5257d1b"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-262-evidence/fix.diff",
+          "sha256": "7f33dd937efff2f028347b7dfdc84398f6ee52cb6bbc9b521438da069e3dc37b"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-262-evidence/baseline-red.json",
+          "sha256": "c13f346ddf52c4f006c70cb7616e6d6c2f712312fc37cfac41d82b98b301c19d"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R18.json",
+          "sha256": "06f31861bfd34b9a60ff0015ccae351fdbdcd90e65506d6abb654b5ebe063293"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/prereg/READ-DIGEST-SCOPE-R1-BASELINE.json",
+          "sha256": "f1442fbcabb4b60817683ac336be6881b59d48e4b3fb5e806a59e044b147c570"
+        },
+        {
+          "kind": "file",
+          "ref": "core-rs/src/loopmod.rs",
+          "sha256": "f3ac7e72e82288f307472f44475274ebf9e47fb72a2c7b9c5bf727d3685e70c5"
+        }
+      ],
+      "limitations": "T-262 PASS: implemented E-0202 in loopmod read (commit a92053ef): READ_OUTPUT window kept; after first non-fitting line stop formatting but continue bounded BufReader to EOF; validate UTF-8 and SHA256 every raw byte; total_lines through EOF; separate compact meta JSON shown_range/next_line/total_lines/digest_scope/complete; sha256 now full file. T-261 RED 82e8…/155c… flat prefixes replaced by full cfc9…; from43 no whole-file claim; third invisible line changes digest; no trailing LF/CRLF/empty/long line/invalid UTF-8 tail covered; errors no complete/full. Costs 1MiB/16384 lines ~21ms/out 8384 bytes. W03 R18 E-0204 + carrier E-0203 sealed; W18 14/14 clean clone at a92053ef; W03 9/9; T157 8/8; t262 3/3; old read 4/4 (skipped local Windows directory-open test only), claims 8/8, t257 2/2; test_contracts 79/79; callgraph/seal/pointers 0. No READ_OUTPUT/accept/gates/active changes. CI a92053ef pending at finalize; T-261 39ba68c3 CI 49970055340 success.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-261"
       ]
     }
   ]

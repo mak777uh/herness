@@ -1,0 +1,10 @@
+[ok] loopmod content-новизна: seen_results, stop_reason, новые stop-сообщения
+[ok] loopmod W03 R18 checkout pin: all-CRLF 303241/5624, SHA-256 f3ac7e72…
+[ok] accept.py canonical pin b5a7c2f0… не изменён (R15)
+[ok] E-0203 carrier + E-0204 R18 sealed; авторизуют новый loopmod hash; R17 historical sealed
+[ok] W03 review3: R18-блок + R17 skip loopmod (исторические R1..R17 не переписаны)
+[ok] W18: новые CHECKOUT/BLOB пины R18 (303241/5624, 935d0374…)
+[ok] main.rs: скрытый дефолт 8 шагов заменён на 24/300; plan-prompt добавлен
+[ok] docs/BIG-TASKS-T157.md: H1/H2/H3/H4, R16/R17/R18 successor, evidence, границы
+
+T-157: 8/8 ok; провалов: 0

@@ -1,0 +1,58 @@
+{
+  "task": "T-262 E-0202 successor: separate read window from full-file digest/total scan",
+  "verdict": "PASS",
+  "head": "a92053ef51bed81cc8b12f786794b96cd07394ad",
+  "previous_head": "39ba68c33c466e5820cab8959fe7701519cd0edd",
+  "loopmod": {
+    "before_sha256": "02c58bdb87e9a75219f08c0e3726f7fed9e358ae72b7d7f25bd12ec832d0dcf9",
+    "after_checkout_sha256": "f3ac7e72e82288f307472f44475274ebf9e47fb72a2c7b9c5bf727d3685e70c5",
+    "after_checkout_bytes": 303241,
+    "after_checkout_crlf": 5624,
+    "after_git_blob_sha256": "935d03741368221bc33d31472388dd2f9092147544bb2c0645ba2e0ddc798c46",
+    "after_git_blob_bytes": 297617,
+    "accept_sha256": "b5a7c2f041af944444f545b512f64fdde93875f2cb217a566af5d7fe03ed2b69"
+  },
+  "implementation": "loopmod read: keep 8KiB shown window; after first non-fitting line stop formatting/appending but continue bounded BufReader to EOF; validate UTF-8 all lines; hash all raw bytes; total_lines all lines; footer sha256 full digest + compact meta JSON with shown_range/next_line/total_lines/digest_scope=full_file/complete=true on clean EOF; errors return Err (no meta/full); long first line stays K4 error; long line after prefix not emitted, next_line points at it, tail scanned; from>1 no «файл прочитан целиком»; READ_OUTPUT unchanged.",
+  "red": {
+    "source": "T-261/E-0202",
+    "visible_1_35_digest_1_36": "82e8b3baec99cd15",
+    "visible_36_42_digest_1_43": "155cd9638849edb9",
+    "visible_43_44_digest_1_44": "cfc9b03cbe0dc30f",
+    "third_invisible_same": true,
+    "tail_error_after_break_missed": true
+  },
+  "golden_after": {
+    "NOT-CLAIMED_1_35": "shown [1,35], next 36, total 44, digest cfc9b03cbe0dc30f, scope full_file, complete true",
+    "NOT-CLAIMED_36_42": "shown [36,42], next 43, total 44, digest cfc9b03cbe0dc30f",
+    "NOT-CLAIMED_43_44": "shown [43,44], next null, total 44, digest cfc9b03cbe0dc30f, no whole-text claim",
+    "third_line38_change": "digest changes",
+    "no_LF": "counts/hashes final line",
+    "CRLF": "raw CRLF digest, CR stripped display",
+    "empty": "total 0, shown null, empty sha, complete true",
+    "long_line": "not emitted; scan tail total/digest",
+    "invalid_UTF8_tail": "S12_ENCODING error, no complete/full"
+  },
+  "tests": {
+    "t262": "3/3 (golden+boundaries+cost)",
+    "old_read": "4/4 (skipped Windows directory-open test only; env)",
+    "claims_replay": "8/8",
+    "t257": "2/2",
+    "W03_review3": "9/9 local + clean clone at a92053ef",
+    "W18_clean_clone": "14/14 clean-clone at a92053ef",
+    "T157_helper": "8/8",
+    "test_contracts": "79/79",
+    "callgraph": "0 problems",
+    "seal": "0 problems",
+    "pointers": "0 problems",
+    "prereg": "205 experiments; 194/194 sensitivity rc0; lab validate OK"
+  },
+  "cost": {
+    "large_bytes": 1048576,
+    "lines": 16384,
+    "elapsed_ms": 21,
+    "out_bytes": 8384
+  },
+  "successor": "W03 R18 E-0204 + carrier E-0203 sealed (READ-DIGEST-SCOPE-R1-BASELINE); historical R1..R17 intact; accept unchanged; callgraph report refreshed",
+  "scope": "no active/GUI/e2e/model; no accept/gates/READ_OUTPUT changes; no loopmod/main unrelated; only read digest scope/tests/R18/pins/evidence",
+  "ci": "a92053ef CI pending at finalize; 39ba68c3 T-261 run 49970055340 success"
+}

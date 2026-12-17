@@ -1,0 +1,60 @@
+warning: variable does not need to be mutable
+    --> src\model.rs:1288:13
+     |
+1288 |         let mut link = HttpBridge::new("127.0.0.1", 9, "local-tk\r\nX: y", "m");
+     |             ----^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `missing_error` is never used
+   --> src\head.rs:133:4
+    |
+133 | fn missing_error(reason: impl AsRef<str>) -> String {
+    |    ^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `citation` is never read
+    --> src\loopmod.rs:1872:5
+     |
+1871 | struct CitationCheck {
+     |        ------------- field in this struct
+1872 |     citation: Citation,
+     |     ^^^^^^^^
+     |
+     = note: `CitationCheck` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: function `шаг_без_метки_TOOL_но_с_именем_инструмента_принимается` should have a snake case name
+    --> src\loopmod.rs:3864:8
+     |
+3864 |     fn шаг_без_метки_TOOL_но_с_именем_инструмента_принимается() {
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `шаг_без_метки_tool_но_с_именем_инструмента_принимается`
+     |
+     = note: `#[warn(non_snake_case)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: function `стаб_заканчивается_как_End_а_не_как_ошибка` should have a snake case name
+    --> src\model.rs:1528:8
+     |
+1528 |     fn стаб_заканчивается_как_End_а_не_как_ошибка() {
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `стаб_заканчивается_как_end_а_не_как_ошибка`
+
+warning: function `недоступный_мост_это_Error_а_не_End` should have a snake case name
+    --> src\model.rs:1573:8
+     |
+1573 |     fn недоступный_мост_это_Error_а_не_End() {
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `недоступный_мост_это_error_а_не_end`
+
+warning: `hs-core` (lib test) generated 6 warnings (run `cargo fix --lib -p hs-core --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 0.19s
+     Running unittests src\lib.rs (C:\111\herness\core-rs\target\release\deps\hs_core-fcaa3a0605054919.exe)
+
+running 4 tests
+test loopmod::tests::чтение_даёт_номера_строк ... ok
+test loopmod::tests::чтение_не_переполняется_одной_строкой ... ok
+test loopmod::tests::чтение_останавливается_до_потолка_выдачи ... ok
+test loopmod::tests::чтение_продолжается_с_указанной_строки ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 213 filtered out; finished in 0.06s
+

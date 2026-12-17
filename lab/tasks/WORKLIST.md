@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T03:43:46Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T03:57:34Z`.
 
 ## Сводка
-- всего задач: 156
-- open: 0; active: 0; blocked: 54; done: 102
+- всего задач: 157
+- open: 0; active: 0; blocked: 54; done: 103
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -133,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-262` — PASS · 2026-12-17T03:57:34Z — T-261 successor E-0202: separate read window from full-file digest/total scan (sealed successor)
 - `T-261` — PASS · 2026-12-17T03:43:46Z — Audit 17.12-3 P1: truncated read digest covers non-shown lines — independent RED + prereg
 - `T-260` — PASS · 2026-12-17T03:12:37Z — Audit 17.12-3 P2: UI live stream can miss equal/longer overwrite or done-before-stop
 - `T-259` — PASS · 2026-12-17T03:09:30Z — Audit 17.12-3 P1: strict numeric count + answer vs evidence — test must enforce its own requirement
@@ -152,7 +153,6 @@
 - `T-188` — PASS · 2026-12-16T23:10:58Z — BUG-022 rubric: honest blocked/clarify for r-missing-file (prereg + negative controls)
 - `T-187` — PASS · 2026-12-16T23:04:07Z — BUG-022 triage: r-missing-file PASS→FAIL/blocked в rough-10 (T-186)
 - `T-186` — PASS · 2026-12-16T22:59:27Z — T-185 follow-up: CI 8721e18/162eca2 + rough-10 on current runtime (M1 overall)
-- `T-185` — PARTIAL · 2026-12-16T22:54:15Z — M1 host next after T-183: enqueue / pre-ask overhead — один безопасный кандидат
 
 ## Stuck-guard
 
