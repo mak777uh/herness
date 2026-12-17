@@ -1,0 +1,196 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-293 holdout adjudication U07..U12: U07 accepted yes (3c/13.6s; 5 quotes verified), U11 accepted yes (1c/13.2s; 3+2 table 6 quotes verified); U08/U10/U12 honest FAIL/error truncation finish_reason=length (3/19.5s, 7/48.2s, 11/63.8s); U09 honest FAIL/stalled stagnation (reported 20c/74.8s; raw 21 tool pairs); all four no/false_ready=0; holdout accepted yes2, partial0, no4; quote 11/11, false binding0; dev+holdout explicit split in adjudication.json.",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "T-293 critical finding: raw journals show S10_NOT_FOUND /mnt/STATUS.md; T-292 snapshot bank_snapshot_key=/mnt/docs/STATUS.md and room copies docs/; affected U08/U09/U12 answerability; U09 also intended lab missing; U09 row calls20 vs raw stream/journal21; single-reviewer caveat; no rerun/edits/impact.",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-293-evidence/REPORT.md",
+      "sha256": "12095363cbd47e48604e391a063cd5dfea6e8ae56c52f79c0c7e9ba18ea00cb4"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-293-evidence/adjudication.json",
+      "sha256": "481c6061eed75441e04501b2aee1202e5449a6c8c168739c50cc750caa98dcd4"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-293-evidence/adjudication.txt",
+      "sha256": "bfc30900a5a6b2bdd78baf762f71721281997eb73187a59bf2c873e80927d291"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-293-evidence/adjudication-run.txt",
+      "sha256": "bfc30900a5a6b2bdd78baf762f71721281997eb73187a59bf2c873e80927d291"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-293-evidence/quote-check.json",
+      "sha256": "4f67216ef682d4a77d240161812b8803a38965100a413b7f12b4ad4574786f66"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-293-evidence/quote-check.txt",
+      "sha256": "bd7c4c2f89e08d78606df84852f1df8377987ae27a51f7462a3464e7f5884e02"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-293-evidence/adjudicate.py",
+      "sha256": "09bd4d2f0076d1198fcd8a409b0c1ec4a95c68240706c2663edd6a4acd775a6d"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-293-evidence/verify_quotes.py",
+      "sha256": "8721e97e2cc8e79ef26f62f67605d52f2df5e209e894b66b116fb07f2c020204"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-293-evidence/code.diff",
+      "sha256": "af581f1188f3bfdca933f6c05fe0973ad59649a5b694e6c3ac8e2e13472bf29d"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-292-evidence/raw-holdout/20261217-184842/result.json",
+      "sha256": "058ecaaebc58248283030a76e1fb572c7e2cd9aa19840f77c6b21c816864ede2"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-292-evidence/questions-holdout.json",
+      "sha256": "46c14a130266c888908b436dd693d6f647886a3c80ef6c0bbabe126721438483"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-292-evidence/sources-snapshot.json",
+      "sha256": "e40b71db2844ef7dcbb1b3a8f2f11e67c7239e1331f01a02f73edf9f60ff6623"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-292-evidence/per-question/row-U07.json",
+      "sha256": "4f71ba70876b8e39b633b28b430412677368d99fe3fba46f40b3db704a768eef"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-292-evidence/per-question/answer-U07.txt",
+      "sha256": "ea8ebd450c42bd2be7661db2b317ef35e7d0d481de57b24eb9d26c88d93561c2"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-292-evidence/per-question/stream-U07.jsonl",
+      "sha256": "3689604554f827f1d2f4c7af21788a5ad050371ac3af27190ba9bffc0aeed109"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-292-evidence/per-question/journal-U07.bin",
+      "sha256": "d2a09896ea35539c27bc01591e8a95915e340b30591d0cffc87a76430cd07d73"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-292-evidence/per-question/row-U08.json",
+      "sha256": "a28efb8d719aff78f3017612aa582cc999c56d181b28e8607d9241006b05a5da"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-292-evidence/per-question/answer-U08.txt",
+      "sha256": "22a3b02642ebc6072f014a495423e663336a4ff0ffb97cfdaa90bac286e63768"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-292-evidence/per-question/stream-U08.jsonl",
+      "sha256": "7f4662d0ce824738d27391a21a31ecca27b031f8e79c0052870868f32da37c92"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-292-evidence/per-question/journal-U08.bin",
+      "sha256": "8729585a00387a2cdf3ee81e87becf9df23d8fcb0d057207e9f11d7c9693a3d7"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-292-evidence/per-question/row-U09.json",
+      "sha256": "40258f88ef6e9c39d0733976f15104b93e3a63eeb666ad3a48f429d6b8eb1af1"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-292-evidence/per-question/answer-U09.txt",
+      "sha256": "3bff20d8f305b321c66ed4dd94b97c2e68c062401fbacfec1cd888a2e1923d9c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-292-evidence/per-question/stream-U09.jsonl",
+      "sha256": "58c7892da563406596cd296396b8e79ec8e7c54f51e9d4917cd508f1522bf4fe"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-292-evidence/per-question/journal-U09.bin",
+      "sha256": "f7b73bf932869140fe9bf53d5a81a60fa70b071bf8580f195f03ea1d48e37af2"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-292-evidence/per-question/row-U10.json",
+      "sha256": "8aedf5a668745f83aaaff5a5070ff4dd61aa5e64e4e6e89c15390aa3f111428e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-292-evidence/per-question/answer-U10.txt",
+      "sha256": "772aa9f613b2c4bc3a804a470de67fa49f8b556c01416bb81de1917db3c59675"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-292-evidence/per-question/stream-U10.jsonl",
+      "sha256": "8d7a61bf01ff1ac72998b318d476bb968f15465d5b904c2f1240594353308ca0"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-292-evidence/per-question/journal-U10.bin",
+      "sha256": "b53fe14af0b0492211dcf57cbae7a947ecb9977977c78108d1adf9cb2a1f6d6c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-292-evidence/per-question/row-U11.json",
+      "sha256": "644d09dd7899b302a73d366807ede45cce2edfe34d75c0a7fb04e8e48be47bdd"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-292-evidence/per-question/answer-U11.txt",
+      "sha256": "2ed583fd63bc40b73176c1a5f4aceedc3a341af9ba37959b339b575e7af46219"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-292-evidence/per-question/stream-U11.jsonl",
+      "sha256": "bc0407a43136f4647dc053e602221f06727f49fe8aa77830aaf91664c92258a1"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-292-evidence/per-question/journal-U11.bin",
+      "sha256": "edb4f1fdca4564d7294f5a104fbd5cf6e05256c1f35ed65d4d901394dab2591a"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-292-evidence/per-question/row-U12.json",
+      "sha256": "25bb4755e312c36615db1a0f7cefb7784f1404cd18d8ca3435f31911485f2560"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-292-evidence/per-question/answer-U12.txt",
+      "sha256": "a0b8e2fcd1ed30007f0b273254f004b6efef69f3da8519ec49d59c05838e7c21"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-292-evidence/per-question/stream-U12.jsonl",
+      "sha256": "a06446cf9ef98e296bfa62cbbe27e8fd5ef681542bd53c31bf67a4d13b244127"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-292-evidence/per-question/journal-U12.bin",
+      "sha256": "d48fb6723256746cdea4a1708b56ec5f0fd489b98db1b2a72e6747685387c364"
+    }
+  ],
+  "limitations": "T-293 PASS (single-reviewer independent adjudication; no rerun/tuning/prompt/bank/answer/product/runtime/active changes; no impact/rollout/release/M1 claim). Six holdout rows U07..U12 scored from T-292 raw result/stream/journal/per-question and T-287 acceptance/frozen source; dev U01..U06 reference T-289 unchanged. Holdout: U07 accepted yes (3c/13.6s/31ms; 5/5 quotes verified; minor DONE); U11 accepted yes (1c/13.2s/25ms; proper 3 implemented+2 future table; 6/6 quotes verified; caveat boundary not restated but criteria met); U08 no/honest FAIL error (3c/19.5s; finish_reason=length truncated 'попыток 4'); U10 no/honest FAIL error (7c/48.2s; finish_reason=length truncated 'попыток 8'); U12 no/honest FAIL error (11c/63.8s; finish_reason=length truncated 'попыток 12'); U09 no/honest FAIL stalled (reported 20 calls but raw stream/journal 21 tool_call/tool_result pairs, 74.8s; run/blocked stagnation; reason missing_path_without_path display artifact from '/mnt/STATUS.md 1' line suffix). Holdout accepted yes=2/6, partial=0, no=4; false_ready=0; honest_stops=4; quote 11/11, false binding0; calls reported45/raw46; seconds233.1/http233.37; mean38.85/median33.85; wait mean31.3ms. CRITICAL: raw journals prove /mnt/STATUS.md absent in T-292 room (S10_NOT_FOUND for U09/U12; U08 never reached before truncation); T-292 snapshot bank_snapshot_key=/mnt/docs/STATUS.md and lab/room.json copies docs/ -> actual path /mnt/docs/STATUS.md; T-287 prompts/expected_files name /mnt/STATUS.md; unexpected missing affects U08/U09/U12 answerability (full U07/U10/U11, partial U08/U09/U12); T-292 precondition claim all other expected files exist contradicted by raw evidence; no bank/prompt/answer edits. Dev reference: accepted yes1/partial1/no4, false_ready2, honest2, calls31, sec153.1, http153.38, quote13/13. Combined12: accepted yes3 (25%), partial1, no8; false_ready2; honest6; runtime PASS6/FAILerror4/FAILstalled2; calls reported76 (raw holdout+1); sec386.2/http386.75; quote24/24; false binding0. Single-reviewer caveat: not blind/second reviewer/no inter-rater/owner acceptance; criteria manual, ambiguity noted. No holdout rerun; no tuning; no active changes. CI pending at finalize; T-292 5cce9e4a gates pending/success per lead; T-291 caa8fdd8 gates 50090616260 success."
+}

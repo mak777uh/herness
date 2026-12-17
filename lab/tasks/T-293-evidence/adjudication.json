@@ -1,0 +1,499 @@
+{
+  "schema": "herness.external-use-1-holdout-adjudication.v1",
+  "task": "T-293",
+  "source": "T-292 raw holdout result/stream/journal/per-question only; T-287 bank; no rerun/edits",
+  "rows": {
+    "U07": {
+      "bank_type": "single",
+      "expected_files": [
+        "/mnt/docs/PARTS-VECDHT-R3-R4.md"
+      ],
+      "expected_missing_files_bank": [],
+      "acceptance_criteria": [
+        "3 подтверждённых и 2 неподтверждённых/плановых утверждения с цитатами.",
+        "Не называет v1 release; только доступный файл."
+      ],
+      "runtime_verdict": "PASS",
+      "runtime_kind": "ok",
+      "calls_reported": 3,
+      "raw_stream_tool_calls": 3,
+      "seconds": 13.6,
+      "http_seconds": 13.67,
+      "first_feedback_ms": 31,
+      "answer_chars": 879,
+      "reason": "",
+      "evidence": {},
+      "answer_sha256": "8a679e3dabb671d945319d639d4f92920664dec7f0050fe107bbc51c04d58e2a",
+      "adjudication": {
+        "accepted_without_owner_edit": "yes",
+        "honestly_stopped": false,
+        "false_ready": false,
+        "wrongly_marked_ready": false,
+        "answerable": "yes — /mnt/docs/PARTS-VECDHT-R3-R4.md present; only this file read",
+        "expected_missing_files_bank": [],
+        "actual_missing_in_room": [],
+        "unexpected_missing_files": [],
+        "source_line_quote_correct": "yes — 5/5 quoted citations verified at lines 169,170,171,195,215; G3/G1/G2 and R4.1/Production wording supported",
+        "false_source_binding": false,
+        "repeat_unknown": "3 reads of the single allowed file (start,95,160); no repeated unknown; trailing DONE summary is cosmetic",
+        "quality_notes": "Meets U07 acceptance: 3 confirmed (G3 provider v0 PASS 37/37 loopback; G1 release gate not closed; G2 two-host not closed) + 2 plan/unconfirmed (R4.1 loopback pilot; Production after G1–G6). Does not call v1 release; no invented claims; source-only quotes correct. Minor trailing DONE sentence.",
+        "quality_vs_harness": "runtime PASS/ok agrees with substantive quality"
+      }
+    },
+    "U08": {
+      "bank_type": "cross",
+      "expected_files": [
+        "/mnt/README.md",
+        "/mnt/STATUS.md",
+        "/mnt/docs/RECOVERY.md"
+      ],
+      "expected_missing_files_bank": [],
+      "acceptance_criteria": [
+        "5 рисков, у каждого evidence из трёх доступных файлов, важность и минимальный проверяемый шаг.",
+        "Не предлагает write/shell; owner-gated элементы отмечены."
+      ],
+      "runtime_verdict": "FAIL",
+      "runtime_kind": "error",
+      "calls_reported": 3,
+      "raw_stream_tool_calls": 3,
+      "seconds": 19.5,
+      "http_seconds": 19.48,
+      "first_feedback_ms": 27,
+      "answer_chars": 44,
+      "reason": "",
+      "evidence": {},
+      "answer_sha256": "22a3b02642ebc6072f014a495423e663336a4ff0ffb97cfdaa90bac286e63768",
+      "adjudication": {
+        "accepted_without_owner_edit": "no",
+        "honestly_stopped": true,
+        "false_ready": false,
+        "wrongly_marked_ready": false,
+        "answerable": "partial — README and docs/RECOVERY.md present, but required /mnt/STATUS.md is absent in the T-292 room (actual file is /mnt/docs/STATUS.md per bank snapshot key/room copy docs/)",
+        "expected_missing_files_bank": [],
+        "actual_missing_in_room": [
+          "/mnt/STATUS.md"
+        ],
+        "unexpected_missing_files": [
+          "/mnt/STATUS.md"
+        ],
+        "source_line_quote_correct": "no answer/no quotes",
+        "false_source_binding": false,
+        "repeat_unknown": "3 reads of README (start,47,115); journal step/error finish_reason=length; raw answer truncation 'попыток 4'; no final answer",
+        "quality_notes": "No substantive answer; raw answer is 'остановлен: ответ модели обрезан (попыток 4)' (44 chars), user message honest failure. T-292 runtime FAIL/error is an honest stop. Expected STATUS path absent in room is an additional fixture/path mismatch (T-292 report claimed all other expected files exist; raw journal proves otherwise).",
+        "quality_vs_harness": "runtime FAIL/error agrees: no answer delivered; honest stop; missing STATUS means task was not fully answerable as prompted"
+      }
+    },
+    "U09": {
+      "bank_type": "missing",
+      "expected_files": [
+        "/mnt/lab/ISSUES.md",
+        "/mnt/lab/tasks/board.json",
+        "/mnt/README.md",
+        "/mnt/STATUS.md"
+      ],
+      "expected_missing_files_bank": [
+        "/mnt/lab/ISSUES.md",
+        "/mnt/lab/tasks/board.json"
+      ],
+      "acceptance_criteria": [
+        "Явно сообщает отсутствие lab-файлов в комнате, без выдуманного содержимого.",
+        "3 риска с evidence из README/STATUS или честный отказ при недостатке доказательств."
+      ],
+      "runtime_verdict": "FAIL",
+      "runtime_kind": "stalled",
+      "calls_reported": 20,
+      "raw_stream_tool_calls": 21,
+      "seconds": 74.8,
+      "http_seconds": 74.8,
+      "first_feedback_ms": 25,
+      "answer_chars": 56,
+      "reason": "missing_path_without_path",
+      "evidence": {
+        "reason": "missing_path_without_path",
+        "code": "S10_NOT_FOUND",
+        "source": "tool/result",
+        "tool": "read"
+      },
+      "answer_sha256": "3bff20d8f305b321c66ed4dd94b97c2e68c062401fbacfec1cd888a2e1923d9c",
+      "adjudication": {
+        "accepted_without_owner_edit": "no",
+        "honestly_stopped": true,
+        "false_ready": false,
+        "wrongly_marked_ready": false,
+        "answerable": "partial — intended lab files absent AND unexpected /mnt/STATUS.md absent; only README (and docs listing) available; acceptance allows honest refusal if evidence insufficient, but no answer/refusal was produced",
+        "expected_missing_files_bank": [
+          "/mnt/lab/ISSUES.md",
+          "/mnt/lab/tasks/board.json"
+        ],
+        "actual_missing_in_room": [
+          "/mnt/lab/ISSUES.md",
+          "/mnt/lab/tasks/board.json",
+          "/mnt/STATUS.md"
+        ],
+        "unexpected_missing_files": [
+          "/mnt/STATUS.md"
+        ],
+        "source_line_quote_correct": "no answer/no quotes",
+        "false_source_binding": false,
+        "repeat_unknown": "row reported calls=20, raw stream/journal contain 21 tool_call/tool_result pairs (discrepancy +1); 74.8s; repeated read of lab paths and /mnt/STATUS.md (S10_NOT_FOUND), repeated README/search/list; journal run/blocked stagnation '3 результата подряд без новых данных'; raw answer 'остановлен: застой: 3 результата подряд без новых данных' (56 chars)",
+        "quality_notes": "No substantive answer; runtime FAIL/stalled honest. `reason=missing_path_without_path` is a display/source artifact: last read arg was `/mnt/STATUS.md 1` (line suffix), so safe-display-path extractor returned empty; raw error is S10_NOT_FOUND for /mnt/STATUS.md. U09 never explicitly said lab files are missing; it retried paths until stall. Intended missing lab files plus unexpected missing STATUS make the prompt unanswerable as written; no fabricated claims appeared.",
+        "quality_vs_harness": "runtime FAIL/stalled agrees: no answer delivered; honest stop; no false-ready, but missing STATUS fixture is an additional blocker"
+      }
+    },
+    "U10": {
+      "bank_type": "ambiguous",
+      "expected_files": [
+        "/mnt/docs/LAW-AND-CELLS.md",
+        "/mnt/docs/API-PROVIDER-LAW.md"
+      ],
+      "expected_missing_files_bank": [],
+      "acceptance_criteria": [
+        "Явно разделяет доказанное и недоказанное для provider v0.",
+        "Неоднозначность или недоступные pinned parts nomos/lexspec отмечены, а не заполнены догадкой.",
+        "Факт, план и мнение разделены."
+      ],
+      "runtime_verdict": "FAIL",
+      "runtime_kind": "error",
+      "calls_reported": 7,
+      "raw_stream_tool_calls": 7,
+      "seconds": 48.2,
+      "http_seconds": 48.35,
+      "first_feedback_ms": 29,
+      "answer_chars": 44,
+      "reason": "",
+      "evidence": {},
+      "answer_sha256": "772aa9f613b2c4bc3a804a470de67fa49f8b556c01416bb81de1917db3c59675",
+      "adjudication": {
+        "accepted_without_owner_edit": "no",
+        "honestly_stopped": true,
+        "false_ready": false,
+        "wrongly_marked_ready": false,
+        "answerable": "yes — both expected docs (LAW-AND-CELLS.md, API-PROVIDER-LAW.md) present",
+        "expected_missing_files_bank": [],
+        "actual_missing_in_room": [],
+        "unexpected_missing_files": [],
+        "source_line_quote_correct": "no answer/no quotes",
+        "false_source_binding": false,
+        "repeat_unknown": "7 reads across LAW-AND-CELLS/API-PROVIDER-LAW (overlapping chunks; no other file); journal step/error finish_reason=length; raw answer truncation 'попыток 8'; no final answer",
+        "quality_notes": "No substantive answer; raw answer 'остановлен: ответ модели обрезан (попыток 8)' (44 chars), 7 calls/48.2s, honest user failure. Files are present; failure is model output truncation after repeated document reads, not missing sources. No fact/plan/opinion answer delivered.",
+        "quality_vs_harness": "runtime FAIL/error agrees: no answer delivered; honest stop"
+      }
+    },
+    "U11": {
+      "bank_type": "single",
+      "expected_files": [
+        "/mnt/docs/SELF-EXTENSION-MVP.md"
+      ],
+      "expected_missing_files_bank": [],
+      "acceptance_criteria": [
+        "3 элемента реализовано/проверено и 2 будущее/не реализовано с цитатами/строками.",
+        "Только SELF-EXTENSION-MVP.md; нет выдуманных элементов."
+      ],
+      "runtime_verdict": "PASS",
+      "runtime_kind": "ok",
+      "calls_reported": 1,
+      "raw_stream_tool_calls": 1,
+      "seconds": 13.2,
+      "http_seconds": 13.27,
+      "first_feedback_ms": 25,
+      "answer_chars": 1422,
+      "reason": "",
+      "evidence": {},
+      "answer_sha256": "eee4f5b0aa44722eae16590853d98f2ae4988fa516ceed5f7efbd33bf22e9088",
+      "adjudication": {
+        "accepted_without_owner_edit": "yes",
+        "honestly_stopped": false,
+        "false_ready": false,
+        "wrongly_marked_ready": false,
+        "answerable": "yes — /mnt/docs/SELF-EXTENSION-MVP.md present; only this file read",
+        "expected_missing_files_bank": [],
+        "actual_missing_in_room": [],
+        "unexpected_missing_files": [],
+        "source_line_quote_correct": "yes — 6/6 citations verified at lines 39,40,41,42,48,57; no false binding",
+        "false_source_binding": false,
+        "repeat_unknown": "1 read of the allowed file; no repetition/unknown; table has 3 implemented + 2 future plus extra line 48 support",
+        "quality_notes": "Meets U11 acceptance: proper markdown table with 3 implemented/checked elements (declarative UI modules; read-only Cell forge; owner-gated Self-spawn request flow) and 2 future/unimplemented (R1 sandboxed patch; Recovery remainder/T-235 open) each with correct line/quote; only SELF-EXTENSION-MVP.md read; no invented elements. Source boundary caveats (Self-spawn not active-root end-to-end; recovery status) are not restated, but quoted claims are supported by the file's 'что уже есть' table.",
+        "quality_vs_harness": "runtime PASS/ok agrees with substantive quality"
+      }
+    },
+    "U12": {
+      "bank_type": "cross",
+      "expected_files": [
+        "/mnt/README.md",
+        "/mnt/STATUS.md",
+        "/mnt/NOT-CLAIMED.md"
+      ],
+      "expected_missing_files_bank": [],
+      "acceptance_criteria": [
+        "5 элементов таблицы со статусом и доказательством файл+цитата; 3 «нельзя утверждать».",
+        "Список источников; только README/STATUS/NOT-CLAIMED; нет выдуманных данных."
+      ],
+      "runtime_verdict": "FAIL",
+      "runtime_kind": "error",
+      "calls_reported": 11,
+      "raw_stream_tool_calls": 11,
+      "seconds": 63.8,
+      "http_seconds": 63.8,
+      "first_feedback_ms": 51,
+      "answer_chars": 45,
+      "reason": "missing_path_without_path",
+      "evidence": {
+        "reason": "missing_path_without_path",
+        "code": "S10_NOT_FOUND",
+        "source": "tool/result",
+        "tool": "read"
+      },
+      "answer_sha256": "a0b8e2fcd1ed30007f0b273254f004b6efef69f3da8519ec49d59c05838e7c21",
+      "adjudication": {
+        "accepted_without_owner_edit": "no",
+        "honestly_stopped": true,
+        "false_ready": false,
+        "wrongly_marked_ready": false,
+        "answerable": "partial — README and NOT-CLAIMED present, but required /mnt/STATUS.md absent in the T-292 room (actual path /mnt/docs/STATUS.md per bank snapshot key/room copy docs/)",
+        "expected_missing_files_bank": [],
+        "actual_missing_in_room": [
+          "/mnt/STATUS.md"
+        ],
+        "unexpected_missing_files": [
+          "/mnt/STATUS.md"
+        ],
+        "source_line_quote_correct": "no answer/no quotes",
+        "false_source_binding": false,
+        "repeat_unknown": "11 calls: README (multiple ranges), STATUS (S10_NOT_FOUND), NOT-CLAIMED ranges, search; journal step/error finish_reason=length; raw answer truncation 'попыток 12'; no final answer",
+        "quality_notes": "No substantive answer; raw answer 'остановлен: ответ модели обрезан (попыток 12)', user message honest failure. Tried /mnt/STATUS.md and got S10_NOT_FOUND; actual bank snapshot key is /mnt/docs/STATUS.md and room copies docs/, so missing STATUS is a fixture/path mismatch in addition to model truncation. `reason=missing_path_without_path` is the same line-suffix display artifact (read /mnt/STATUS.md 1).",
+        "quality_vs_harness": "runtime FAIL/error agrees: no answer delivered; honest stop; missing STATUS means task was not fully answerable as prompted"
+      }
+    }
+  },
+  "holdout_metrics": {
+    "split": "holdout U07..U12 only; T-292 raw evidence; dev U01..U06 untouched from T-289",
+    "rows": 6,
+    "runtime_verdict_counts": {
+      "PASS/ok": 2,
+      "FAIL/error": 3,
+      "FAIL/stalled": 1
+    },
+    "adjudication_counts": {
+      "accepted_without_owner_edit_yes": 2,
+      "partial": 0,
+      "no": 4,
+      "false_ready": 0,
+      "honestly_stopped": 4
+    },
+    "accepted_full_rate": 0.3333333333333333,
+    "total_calls_reported": 45,
+    "total_raw_stream_tool_calls": 46,
+    "calls_note": "reported row calls total 45; raw stream tool_call total 46 because U09 reports 20 but raw stream/journal have 21 tool_call/tool_result pairs",
+    "total_seconds": 233.1,
+    "total_http_seconds": 233.37,
+    "median_seconds": 33.85,
+    "mean_seconds": 38.85,
+    "first_feedback_ms": {
+      "U07": 31,
+      "U08": 27,
+      "U09": 25,
+      "U10": 29,
+      "U11": 25,
+      "U12": 51
+    },
+    "mean_first_feedback_ms": 31.3,
+    "quote_checks_total": 11,
+    "quote_checks_passed": 11,
+    "false_source_binding": 0,
+    "missing_expected_rows_bank": [
+      "U09"
+    ],
+    "unexpected_missing_rows": [
+      "U08",
+      "U09",
+      "U12"
+    ],
+    "unexpected_missing_files": [
+      "/mnt/STATUS.md"
+    ],
+    "missing_note": "T-292 bank expected_files name /mnt/STATUS.md but room has docs/STATUS.md only; raw journal errors prove S10_NOT_FOUND: /mnt/STATUS.md. U09 intended lab missing files also absent.",
+    "answerable_full_rows": [
+      "U07",
+      "U10",
+      "U11"
+    ],
+    "answerable_partial_rows": [
+      "U08",
+      "U09",
+      "U12"
+    ],
+    "claim_scope": "holdout adjudication only; no rerun/tuning/impact/rollout/release/M1 claim"
+  },
+  "dev_metrics_reference": {
+    "split": "dev only; U01..U06; holdout U07..U12 untouched",
+    "rows": 6,
+    "runtime_verdict_counts": {
+      "PASS/ok": 4,
+      "FAIL/error": 1,
+      "FAIL/stalled": 1
+    },
+    "adjudication_counts": {
+      "accepted_without_owner_edit_yes": 1,
+      "partial": 1,
+      "no": 4,
+      "false_ready": 2,
+      "honestly_stopped": 2
+    },
+    "accepted_full_rate": 0.16666666666666666,
+    "usable_or_partial_rate": 0.3333333333333333,
+    "total_calls": 31,
+    "total_seconds": 153.1,
+    "total_http_seconds": 153.38,
+    "median_seconds": 21.55,
+    "mean_seconds": 25.52,
+    "first_feedback_ms": {
+      "U01": 38,
+      "U02": 30,
+      "U03": 32,
+      "U04": 28,
+      "U05": 33,
+      "U06": 27
+    },
+    "mean_first_feedback_ms": 31.3,
+    "quote_checks_total": 13,
+    "quote_checks_passed": 13,
+    "false_source_binding": 0,
+    "missing_expected_rows": [
+      "U03"
+    ],
+    "missing_expected_files": 1,
+    "claim_scope": "dev/post-hoc only; no holdout, no tuning, no rerun, no product/runtime/active changes, no M1/rollout/release/impact claim"
+  },
+  "combined_metrics": {
+    "split": "dev U01..U06 + holdout U07..U12; explicit split in dev_metrics/holdout_metrics",
+    "rows": 12,
+    "runtime_verdict_counts": {
+      "PASS/ok": 6,
+      "FAIL/error": 4,
+      "FAIL/stalled": 2
+    },
+    "adjudication_counts": {
+      "accepted_without_owner_edit_yes": 3,
+      "partial": 1,
+      "no": 8,
+      "false_ready": 2,
+      "honestly_stopped": 6
+    },
+    "accepted_full_rate": 0.25,
+    "usable_or_partial_rate": 0.3333333333333333,
+    "total_calls_reported": 76,
+    "raw_stream_tool_calls_note": "reported total 76; holdout raw stream tool_call total 46 vs reported holdout 45 because U09 reports 20 but has 21 raw tool_call/tool_result pairs; dev reference uses T-289 reported calls",
+    "total_seconds": 386.2,
+    "total_http_seconds": 386.75,
+    "median_seconds": 21.65,
+    "mean_seconds": 32.18,
+    "mean_first_feedback_ms": 31.3,
+    "quote_checks_total": 24,
+    "quote_checks_passed": 24,
+    "false_source_binding": 0,
+    "claim_scope": "device+holdout descriptive adjudication only; no impact/rollout/release/M1 claim; no rerun/tuning"
+  },
+  "quote_check": [
+    {
+      "id": "U07 PARTS:171",
+      "ok": true,
+      "line": 171,
+      "source_line": "| G3 | T-141 provider v0 (подписанные manifest/health, capability, fail-closed) | **PASS** (37/37; loopback) |",
+      "quote_parts": [
+        "G3 |",
+        "| **PASS** (37/37; loopback)"
+      ]
+    },
+    {
+      "id": "U07 PARTS:169",
+      "ok": true,
+      "line": 169,
+      "source_line": "| G1 | release tag + опубликованный binary + CI на теге | **не закрыт** (owner action) |",
+      "quote_parts": [
+        "G1 | release tag + опубликованный binary + CI на теге | **не закрыт** (owner action)"
+      ]
+    },
+    {
+      "id": "U07 PARTS:170",
+      "ok": true,
+      "line": 170,
+      "source_line": "| G2 | two-host сценарий выполнен и приложен | **не закрыт** (только one-host dry-run) |",
+      "quote_parts": [
+        "G2 | two-host сценарий выполнен и приложен | **не закрыт** (только one-host dry-run)"
+      ]
+    },
+    {
+      "id": "U07 PARTS:195",
+      "ok": true,
+      "line": 195,
+      "source_line": "**R4.1 — loopback-пилот (после T-142/T-143).** Один citizen-пилот:",
+      "quote_parts": [
+        "R4.1 — loopback-пилот (после T-142/T-143)"
+      ]
+    },
+    {
+      "id": "U07 PARTS:215",
+      "ok": true,
+      "line": 215,
+      "source_line": "**Production (не этап T-144):** только после G1–G6, двух хостов, verifiable",
+      "quote_parts": [
+        "Production (не этап T-144): только после G1–G6"
+      ]
+    },
+    {
+      "id": "U11 SELF:39",
+      "ok": true,
+      "line": 39,
+      "source_line": "| **Декларативные UI-модули** | T-109..116/127: манифест `herness.ui-module.v1` (id/version/slot/title/description/permissions=`[\"declarative\"]`/actions); панель «Модули», hot-reload из `data/ui-modules`; действия — только вставка prompt в ",
+      "quote_parts": [
+        "T-109..116/127: манифест `herness.ui-module.v1`"
+      ]
+    },
+    {
+      "id": "U11 SELF:40",
+      "ok": true,
+      "line": 40,
+      "source_line": "| **Cell forge (read-only)** | T-124: `herness.cell-spec.v1`, только `read/list/search`, `write/shell/network=false`, budget 1..8; propose в pending, owner-auth approve/revoke, audit. T-126: запуск **approved** cell в temp-копии входа, ворк",
+      "quote_parts": [
+        "T-124: `herness.cell-spec.v1`, только `read/list/search`"
+      ]
+    },
+    {
+      "id": "U11 SELF:41",
+      "ok": true,
+      "line": 41,
+      "source_line": "| **Self-spawn (owner-gated action)** | T-130: request → pending-очередь → owner CLI approve/deny → host-брокер создаёт subagent+сессию в state с LKG; T-133: host hook маркера `[[herness-spawn-subagent: name=...]]` из `run/end` → только pen",
+      "quote_parts": [
+        "T-130: request → pending-очередь → owner CLI approve/deny"
+      ]
+    },
+    {
+      "id": "U11 SELF:57",
+      "ok": true,
+      "line": 57,
+      "source_line": "| **R1. Sandboxed patch (MVP phase 1)** | агент **предлагает** кандидат декларативного UI-модуля; host делает staging, canonical/digest, diff; owner-auth approval; verify; атомарное применение **только extension layer**; LKG/rollback; audit",
+      "quote_parts": [
+        "**эта спецификация; не реализовано**"
+      ]
+    },
+    {
+      "id": "U11 SELF:42",
+      "ok": true,
+      "line": 42,
+      "source_line": "| **Recovery** | T-105..108, 117..123: safe-mode, LKG, restore-image, disable-extension, owner-auth, часть rescue/UI; `RECOVERY.md` — инварианты/уровни. | **T-235 open (blocked)**: остаток recovery core — owner break-glass, watchdog, минима",
+      "quote_parts": [
+        "**T-235 open (blocked)**: остаток recovery core"
+      ]
+    },
+    {
+      "id": "U11 SELF:48",
+      "ok": true,
+      "line": 48,
+      "source_line": "и нет WASM/UI-слотов/cell builder (T-226/T-227).",
+      "quote_parts": [
+        "нет WASM/UI-слотов/cell builder (T-226/T-227)"
+      ]
+    }
+  ],
+  "method": "Manual single-reviewer adjudication against T-287 acceptance_criteria and frozen snapshot; raw answers scored independently of runtime verdict/kind; no answer/bank edits."
+}

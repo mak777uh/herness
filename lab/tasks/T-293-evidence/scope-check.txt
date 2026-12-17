@@ -1,0 +1,5 @@
+T-293 staged code/prompt/bank/sealed/active files (must be empty):
+
+T-293 staged intake/runs files (must be empty):
+
+Only T-293 evidence/result + board/worklist/agentstate staged; raw T-292/dev/bank unchanged; no rerun/tuning.

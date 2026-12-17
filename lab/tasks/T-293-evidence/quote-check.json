@@ -1,0 +1,102 @@
+[
+  {
+    "id": "U07 PARTS:171",
+    "ok": true,
+    "line": 171,
+    "source_line": "| G3 | T-141 provider v0 (подписанные manifest/health, capability, fail-closed) | **PASS** (37/37; loopback) |",
+    "quote_parts": [
+      "G3 |",
+      "| **PASS** (37/37; loopback)"
+    ]
+  },
+  {
+    "id": "U07 PARTS:169",
+    "ok": true,
+    "line": 169,
+    "source_line": "| G1 | release tag + опубликованный binary + CI на теге | **не закрыт** (owner action) |",
+    "quote_parts": [
+      "G1 | release tag + опубликованный binary + CI на теге | **не закрыт** (owner action)"
+    ]
+  },
+  {
+    "id": "U07 PARTS:170",
+    "ok": true,
+    "line": 170,
+    "source_line": "| G2 | two-host сценарий выполнен и приложен | **не закрыт** (только one-host dry-run) |",
+    "quote_parts": [
+      "G2 | two-host сценарий выполнен и приложен | **не закрыт** (только one-host dry-run)"
+    ]
+  },
+  {
+    "id": "U07 PARTS:195",
+    "ok": true,
+    "line": 195,
+    "source_line": "**R4.1 — loopback-пилот (после T-142/T-143).** Один citizen-пилот:",
+    "quote_parts": [
+      "R4.1 — loopback-пилот (после T-142/T-143)"
+    ]
+  },
+  {
+    "id": "U07 PARTS:215",
+    "ok": true,
+    "line": 215,
+    "source_line": "**Production (не этап T-144):** только после G1–G6, двух хостов, verifiable",
+    "quote_parts": [
+      "Production (не этап T-144): только после G1–G6"
+    ]
+  },
+  {
+    "id": "U11 SELF:39",
+    "ok": true,
+    "line": 39,
+    "source_line": "| **Декларативные UI-модули** | T-109..116/127: манифест `herness.ui-module.v1` (id/version/slot/title/description/permissions=`[\"declarative\"]`/actions); панель «Модули», hot-reload из `data/ui-modules`; действия — только вставка prompt в ",
+    "quote_parts": [
+      "T-109..116/127: манифест `herness.ui-module.v1`"
+    ]
+  },
+  {
+    "id": "U11 SELF:40",
+    "ok": true,
+    "line": 40,
+    "source_line": "| **Cell forge (read-only)** | T-124: `herness.cell-spec.v1`, только `read/list/search`, `write/shell/network=false`, budget 1..8; propose в pending, owner-auth approve/revoke, audit. T-126: запуск **approved** cell в temp-копии входа, ворк",
+    "quote_parts": [
+      "T-124: `herness.cell-spec.v1`, только `read/list/search`"
+    ]
+  },
+  {
+    "id": "U11 SELF:41",
+    "ok": true,
+    "line": 41,
+    "source_line": "| **Self-spawn (owner-gated action)** | T-130: request → pending-очередь → owner CLI approve/deny → host-брокер создаёт subagent+сессию в state с LKG; T-133: host hook маркера `[[herness-spawn-subagent: name=...]]` из `run/end` → только pen",
+    "quote_parts": [
+      "T-130: request → pending-очередь → owner CLI approve/deny"
+    ]
+  },
+  {
+    "id": "U11 SELF:57",
+    "ok": true,
+    "line": 57,
+    "source_line": "| **R1. Sandboxed patch (MVP phase 1)** | агент **предлагает** кандидат декларативного UI-модуля; host делает staging, canonical/digest, diff; owner-auth approval; verify; атомарное применение **только extension layer**; LKG/rollback; audit",
+    "quote_parts": [
+      "**эта спецификация; не реализовано**"
+    ]
+  },
+  {
+    "id": "U11 SELF:42",
+    "ok": true,
+    "line": 42,
+    "source_line": "| **Recovery** | T-105..108, 117..123: safe-mode, LKG, restore-image, disable-extension, owner-auth, часть rescue/UI; `RECOVERY.md` — инварианты/уровни. | **T-235 open (blocked)**: остаток recovery core — owner break-glass, watchdog, минима",
+    "quote_parts": [
+      "**T-235 open (blocked)**: остаток recovery core"
+    ]
+  },
+  {
+    "id": "U11 SELF:48",
+    "ok": true,
+    "line": 48,
+    "source_line": "и нет WASM/UI-слотов/cell builder (T-226/T-227).",
+    "quote_parts": [
+      "нет WASM/UI-слотов/cell builder (T-226/T-227)"
+    ]
+  }
+]

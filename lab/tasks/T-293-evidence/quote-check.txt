@@ -1,0 +1,12 @@
+U07 PARTS:171 True line 171 source | G3 | T-141 provider v0 (подписанные manifest/health, capability, fail-closed) | **PASS** (37/37; loopback) |
+U07 PARTS:169 True line 169 source | G1 | release tag + опубликованный binary + CI на теге | **не закрыт** (owner action) |
+U07 PARTS:170 True line 170 source | G2 | two-host сценарий выполнен и приложен | **не закрыт** (только one-host dry-run) |
+U07 PARTS:195 True line 195 source **R4.1 — loopback-пилот (после T-142/T-143).** Один citizen-пилот:
+U07 PARTS:215 True line 215 source **Production (не этап T-144):** только после G1–G6, двух хостов, verifiable
+U11 SELF:39 True line 39 source | **Декларативные UI-модули** | T-109..116/127: манифест `herness.ui-module.v1` (id/version/slot/title/description/permi
+U11 SELF:40 True line 40 source | **Cell forge (read-only)** | T-124: `herness.cell-spec.v1`, только `read/list/search`, `write/shell/network=false`, bu
+U11 SELF:41 True line 41 source | **Self-spawn (owner-gated action)** | T-130: request → pending-очередь → owner CLI approve/deny → host-брокер создаёт 
+U11 SELF:57 True line 57 source | **R1. Sandboxed patch (MVP phase 1)** | агент **предлагает** кандидат декларативного UI-модуля; host делает staging, c
+U11 SELF:42 True line 42 source | **Recovery** | T-105..108, 117..123: safe-mode, LKG, restore-image, disable-extension, owner-auth, часть rescue/UI; `R
+U11 SELF:48 True line 48 source и нет WASM/UI-слотов/cell builder (T-226/T-227).
+all True count 11
