@@ -1,0 +1,7 @@
+[ok] T1 живое --check rc=0 (rc=0)
+[ok] T2 Enforceability.lean отсутствует → красный fail-closed (rc=1)
+[ok] T3 агрегат без import Proofs.Enforceability → красный (rc=1)
+[ok] T4 пример с обязанностью при ожидании ok → красный (rc=1)
+[ok] T5 детектор: обязанность → отказ NOT-ENFORCEABLE-LIVENESS (True), гибрид → отказ NOT-ENFORCEABLE-HYBRID (True), перевод в deny → отказ NOT-TRANSLATABLE-LIVENESS (True), битая → отказ «битая норма» (True), норма-запрет → ok (True), свидетель → ok (True)
+[ok] T6 манифест + entry + статика прибора
+итог: 6/6

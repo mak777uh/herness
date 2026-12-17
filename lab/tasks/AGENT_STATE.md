@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-17T22:08:36Z`; задач: 213; open: 1; active: 1; blocked: 55; done: 156; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-17T22:11:24Z`; задач: 213; open: 1; active: 0; blocked: 55; done: 157; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - `T-316` — P1 Code Workbench R0 offline execution — design/prereg (after S2/S3, before S4)
@@ -9,7 +9,7 @@
 
 ## Активные
 
-- `T-313` — P0 full enforcement coverage for active read/list/search — classification + exceed tests (owner: herness-dev)
+- —
 
 ## Вопросы, требующие ответа
 

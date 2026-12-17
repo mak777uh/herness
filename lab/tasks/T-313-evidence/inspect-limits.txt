@@ -1,0 +1,178 @@
+--- read handler 1114-1250
+1115:     // Второй аргумент отделяем с конца: путь может содержать пробелы, номер строки — нет.
+1116:     let (name, from) = match arg.rsplit_once(' ') {
+1117:         Some((left, right)) if right.trim().parse::<usize>().is_ok() => {
+1118:             (left.trim(), right.trim().parse::<usize>().unwrap_or(1).max(1))
+1119:         }
+1120:         _ => (arg.trim(), 1usize),
+1121:     };
+1122:     if name.is_empty() {
+1123:         return Err("нужно: read <файл> [с_строки]".to_string());
+1124:     }
+1125:     // PATH-MATRIX-R1 (E-0123): единая семантика путей. Ресурс строится из
+1126:     // ЛЕКСИЧЕСКИ нормализованного пути — resolve_in канонизирует (следует
+1127:     // симлинкам) и стирает сам факт симлинка из решения: read разрешал
+1128:     // «симлинк внутрь», когда write отказывал. Открытие идёт через openat2
+1129:     // BENEATH|NO_SYMLINKS — как у write: симлинк-компонента, `..` наружу и
+1130:     // переход ФС отказываются ядром, без окна между проверкой и открытием.
+1131:     let root = normalize(&plain(&workspace.canonicalize().unwrap_or_else(|_| workspace.to_path_buf())));
+1132:     let raw = Path::new(name);
+1133:     let joined = normalize(&if raw.is_absolute() {
+1134:         raw.to_path_buf()
+1135:     } else {
+1136:         root.join(raw)
+1137:     });
+1138:     let resource = resource_of(&joined, &root, "file")
+1139:         .ok_or_else(|| "S6_CLOSURE_BREACH: путь вне корня".to_string())?;
+1140:     let granted = admit("read", "read", &resource)
+1141:         .map_err(|_| format!("S6_CLOSURE_BREACH: политика не разрешает чтение: {resource}"))?;
+1142:     let file = granted
+1143:         .read_capped(&root, &joined)
+1144:         .map_err(|error| read_refusal(error, &joined, &resource))?;
+1145:     let meta = file.metadata().map_err(|error| object_error(&joined, error))?;
+1146:     if !meta.is_file() {
+1147:         return Err(format!("S11_NOT_REGULAR: не обычный файл: {}", joined.display()));
+1148:     }
+1149:     if meta.len() > MAX_FILE {
+1150:         return Err(format!("K4_RESOURCE_LIMIT: файл больше {MAX_FILE} байт"));
+1151:     }
+1152:     // Потоковое чтение: файл не материализуется целиком, а строка проверяется ДО добавления.
+1153:     // Окно выдачи (READ_OUTPUT) отделено от полного скана: когда очередная строка не влезает,
+1154:     // перестаём форматировать, но дочитываем уже открытый поток до EOF — считаем строки,
+1155:     // валидируем UTF-8 и хешируем все raw bytes. Файл открыт read_beneath выше — второй раз не открывается.
+1156:     let mut reader = std::io::BufReader::new(file);
+1157:     let mut out = String::new();
+1158:     let mut bytes = Vec::new();
+1159:     // CLAIM-REPLAY-R1 (E-0126) + READ-DIGEST-SCOPE-R1 (E-0202): дайджест всегда
+1160:     // читается тем же стримом до EOF, независимо от показанного окна. Хвост
+1161:     // sha256:16hex + meta связывает результат с полным содержимым и отдельно
+1162:     // сообщает, какие строки реально показаны.
+1163:     let mut hasher = Sha256::new();
+1164:     let mut total = 0usize;
+1165:     let mut next = from;
+1166:     let mut stopped = false;
+1167:     let mut shown_first: Option<usize> = None;
+1168:     let mut shown_last: Option<usize> = None;
+1169:     loop {
+1170:         bytes.clear();
+1171:         let read = reader
+1172:             .read_until(b'\n', &mut bytes)
+1173:             .map_err(|error| format!("не прочитать {}: {error}", joined.display()))?;
+1174:         if read == 0 {
+1175:             break;
+1176:         }
+1177:         total += 1;
+1178:         hasher.update(&bytes);
+1179:         let raw = std::str::from_utf8(&bytes)
+1180:             .map_err(|_| format!("S12_ENCODING: {} не UTF-8 (строка {total})", joined.display()))?;
+1181:         if total < from {
+1182:             continue;
+1183:         }
+1184:         if stopped {
+1185:             continue;
+1186:         }
+1187:         let line = raw.strip_suffix('\n').unwrap_or(raw);
+1188:         let line = line.strip_suffix('\r').unwrap_or(line);
+1189:         let rendered = format!("{total}: {line}\n");
+1190:         if out.len() + rendered.len() > READ_OUTPUT {
+1191:             if out.is_empty() {
+1192:                 return Err(format!(
+1193:                     "K4_RESOURCE_LIMIT: строка {total} длиннее потолка выдачи {READ_OUTPUT} байт"
+1194:                 ));
+1195:             }
+1196:             stopped = true;
+1197:             next = total;
+1198:             continue;
+1199:         }
+1200:         out.push_str(&rendered);
+1201:         if shown_first.is_none() {
+1202:             shown_first = Some(total);
+1203:         }
+1204:         shown_last = Some(total);
+1205:         next = total + 1;
+1206:     }
+1207:     let digest = hex::encode(hasher.finalize());
+1208:     let shown_meta = match (shown_first, shown_last) {
+1209:         (Some(first), Some(last)) => format!("[{first},{last}]"),
+1210:         _ => "null".to_string(),
+1211:     };
+1212:     let next_meta = if stopped { next.to_string() } else { "null".to_string() };
+1213:     let meta = format!(
+1214:         "{{\"shown_range\":{shown_meta},\"next_line\":{next_meta},\"total_lines\":{total},\"digest_scope\":\"full_file\",\"complete\":true}}"
+1215:     );
+1216:     if out.is_empty() {
+1217:         return Ok(format!(
+1218:             "строк {from} и далее нет: в файле {total} строк\nsha256:{}\nmeta:{meta}\n",
+1219:             &digest[..16]
+1220:         ));
+1221:     }
+1222:     if stopped {
+1223:         out.push_str(&format!(
+1224:             "… (обрезано по {READ_OUTPUT} байт; продолжи: read {name} {next})\nsha256:{}\nmeta:{meta}\n",
+1225:             &digest[..16],
+1226:         ));
+1227:     } else if from == 1 {
+1228:         // Весь файл показан с начала: только здесь можно честно сказать «прочитан целиком».
+1229:         out.push_str(&format!(
+1230:             "(файл прочитан целиком, {total} строк; повторно искать его не нужно — ответ уже здесь)\nsha256:{}\nmeta:{meta}\n",
+1231:             &digest[..16],
+1232:         ));
+1233:     } else {
+1234:         // Хвост дочитан до EOF, но начало файла не показывалось: не говорить «видел весь текст».
+1235:         out.push_str(&format!(
+1236:             "(дочитано до EOF; показаны строки {shown_meta} из {total}; начало файла не показано; повторно искать его не нужно — ответ уже здесь)\nsha256:{}\nmeta:{meta}\n",
+1237:             &digest[..16],
+1238:         ));
+1239:     }
+1240:     Ok(out)
+1241: }
+1242: 
+1243: /// Корень, внутри которого разрешена запись. Всё остальное — отказ, а не «попробуем».
+1244: ///
+1245: /// Почему так: запись — единственный инструмент, который меняет мир. Пока он пишет куда угодно,
+1246: /// песочница бессмысленна: файл можно положить в /init и получить исполнение при следующей загрузке.
+1247: #[allow(clippy::disallowed_methods, clippy::disallowed_types)] // конфиг корня комнаты (HS_WORKSPACE): читается до допуска — ресурс строится от корня
+1248: fn workspace_root() -> std::path::PathBuf {
+1249:     std::env::var("HS_WORKSPACE")
+1250:         .map(std::path::PathBuf::from)
+--- constants / caps
+444     if meta.len() > MAX_FILE {
+445         return Err(format!("K4_RESOURCE_LIMIT: файл больше {MAX_FILE} байт"));
+537 pub const MAX_FILES: usize = 500;
+538 pub const MAX_DEPTH: usize = 4;
+539 pub const MAX_FILE: u64 = 1024 * 1024;
+540 pub const MAX_MATCHES: usize = 40;
+541 /// Потолок выдачи `read` в байтах. Отдельно от `MAX_FILE`: одна строка не должна вытеснить
+551 /// сообщала, что MAX_FILES/MAX_DEPTH срезали дерево, и отрицательный ответ
+554 /// результат S15_SCAN_PARTIAL. skip_dir — объявленный скоуп комнаты (не
+576     if out.len() >= MAX_FILES {
+580     if depth > MAX_DEPTH {
+602         if out.len() >= MAX_FILES {
+825         if meta.len() > MAX_FILE {
+826             problems.push(format!("{}: больше {MAX_FILE} байт — не прочитан", path.display()));
+856             if matches.len() < MAX_MATCHES {
+901     // а «нет в просмотренном подмножестве». Маркер S15_SCAN_PARTIAL исключает такой
+907             "; S15_SCAN_PARTIAL: скан обрезан — «нет» значит «нет в просмотренном подмножестве»"
+988 const LIST_LIMIT: usize = 100;
+996 /// Оставляет только `LIST_LIMIT` самых маленьких по имени кандидатов.
+1001     if heap.len() < LIST_LIMIT {
+1070     let shown_dirs = dirs.len().min(LIST_LIMIT);
+1071     let shown_files = files.len().min(LIST_LIMIT - shown_dirs);
+1149     if meta.len() > MAX_FILE {
+1150         return Err(format!("K4_RESOURCE_LIMIT: файл больше {MAX_FILE} байт"));
+1397     // (S15_SCAN_PARTIAL): «просмотрено не всё» — не «готово» и не «не проверено»,
+1717 /// Отрицательный результат обрезанного скана («найдено 0» + S15_SCAN_PARTIAL)
+1728         .filter(|result| !result.contains("S15_SCAN_PARTIAL"))
+1976                 if source.result.contains("S15_SCAN_PARTIAL") {
+2732                 // результатах; S15_SCAN_PARTIAL-результаты исключены из пула.
+2774                             "S15_SCAN_PARTIAL: отрицательный ответ опирается только на обрезанный скан".to_string(),
+4236         // 600 файлов при MAX_FILES=500: «найдено 0» обязан заявить, что просмотрено
+4240         assert!(out.contains("S15_SCAN_PARTIAL"), "{out}");
+4251         // Игла на глубине 5 при MAX_DEPTH=4: скан не дошёл до неё, и ответ обязан
+4257         assert!(out.contains("S15_SCAN_PARTIAL"), "{out}");
+4273         assert!(!out.contains("S15_SCAN_PARTIAL"), "{out}");
+4290         assert!(!out.contains("S15_SCAN_PARTIAL"), "{out}");
+4301         assert!(!out.contains("S15_SCAN_PARTIAL"), "{out}");
+4325             "найдено 0 в 500 файлах; S15_SCAN_PARTIAL: скан обрезан — «нет» значит «нет в просмотренном подмножестве»\nscan: visited=500 file_capped=1 depth_capped=0 skipped=0".to_string(),
+4773             "S15_SCAN_PARTIAL: найдено 40+, показано 40\np01.md:2: Daniel Webster was a statesman".to_string(),
+4926         std::fs::write(dir.join("big.md"), vec![b'x'; MAX_FILE as usize + 1]).unwrap();

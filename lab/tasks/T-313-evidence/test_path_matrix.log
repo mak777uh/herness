@@ -1,0 +1,7 @@
+[ok] path_matrix-тестов 8/8, провалено 0 (rc=0)
+[ok] полный lib-прогон без провалов (rc=0, failed=0)
+[ok] интеграционный прогон без провалов (rc=0, failed=0)
+[ok] rule_genesis PASS с 13 кодами (rc=0)
+[ok] манифест знает suite (minimum_checks 6): True
+[ok] path_matrix-прибор PASS 72/72 (rc=0)
+итог: 6/6

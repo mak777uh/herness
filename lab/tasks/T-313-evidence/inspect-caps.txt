@@ -1,0 +1,137 @@
+--- 520-620
+520:             all_ok = false;
+521:         }
+522:         parts.push(format!("{name}: {}", if ok { "да" } else { "НЕТ" }));
+523:     }
+524:     let mut out = format!("sandbox: {}", parts.join(", "));
+525:     // Вторая строка отвечает на другой вопрос: не «работает ли фильтр», а «доступен ли адрес».
+526:     match crate::sandbox::reach(address) {
+527:         Ok(()) => out.push_str(&format!("\nreach: {address} доступен")),
+528:         Err(error) => {
+529:             out.push_str(&format!("\nreach: {address} недоступен ({error})"));
+530:             all_ok = false;
+531:         }
+532:     }
+533:     if all_ok { Ok(out) } else { Err(out) }
+534: }
+535: 
+536: /// Пределы инструментов: лучше честный обрезанный ответ, чем съеденная память.
+537: pub const MAX_FILES: usize = 500;
+538: pub const MAX_DEPTH: usize = 4;
+539: pub const MAX_FILE: u64 = 1024 * 1024;
+540: pub const MAX_MATCHES: usize = 40;
+541: /// Потолок выдачи `read` в байтах. Отдельно от `MAX_FILE`: одна строка не должна вытеснить
+542: /// весь ответ, даже если файл в пределах лимита.
+543: pub const READ_OUTPUT: usize = 8 * 1024;
+544: 
+545: fn skip_dir(name: &str) -> bool {
+546:     matches!(name, ".git" | "target" | "node_modules" | "__pycache__" | ".venv")
+547: }
+548: 
+549: /// Покрытие скана (SCAN-COVERAGE-R1, E-0120): «искал, но нет» обязан отличаться
+550: /// от «нет в просмотренном подмножестве». Раньше обрезка молчала: выдача не
+551: /// сообщала, что MAX_FILES/MAX_DEPTH срезали дерево, и отрицательный ответ
+552: /// звучал как утверждение о всём дереве. Счётчики печатает инструмент в
+553: /// машинном хвосте; file_capped/depth_capped вдобавок помечают отрицательный
+554: /// результат S15_SCAN_PARTIAL. skip_dir — объявленный скоуп комнаты (не
+555: /// обрезка), считается в skipped, в partial-условие не входит.
+556: #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+557: pub struct ScanCoverage {
+558:     pub file_capped: bool,
+559:     pub depth_capped: bool,
+560:     pub skipped: usize,
+561:     /// Симлинк-записи, пропущенные сканом (PATH-MATRIX-R1, E-0123): скан не
+562:     /// следует симлинкам, и раньше этот пропуск был молчаливым (`Ok(_) => {}`).
+563:     /// Теперь пропуски считаются и печатаются в выдаче — «не видел» обязан
+564:     /// отличаться от «видел всё».
+565:     pub symlinks: usize,
+566: }
+567: 
+568: fn collect_files(
+569:     granted: &Granted,
+570:     dir: &Path,
+571:     depth: usize,
+572:     out: &mut Vec<std::path::PathBuf>,
+573:     problems: &mut Vec<String>,
+574:     coverage: &mut ScanCoverage,
+575: ) {
+576:     if out.len() >= MAX_FILES {
+577:         coverage.file_capped = true;
+578:         return;
+579:     }
+580:     if depth > MAX_DEPTH {
+581:         coverage.depth_capped = true;
+582:         return;
+583:     }
+584:     let entries = match granted.read_dir(dir) {
+585:         Ok(entries) => entries,
+586:         Err(error) => {
+587:             problems.push(format!("{}: каталог не прочитан ({error})", dir.display()));
+588:             return;
+589:         }
+590:     };
+591:     let mut items = Vec::new();
+592:     for entry in entries {
+593:         match entry {
+594:             Ok(entry) => items.push(entry),
+595:             Err(error) => {
+596:                 problems.push(format!("{}: запись не прочитана ({error})", dir.display()));
+597:             }
+598:         }
+599:     }
+600:     items.sort_by_key(|entry| entry.file_name());
+601:     for entry in items {
+602:         if out.len() >= MAX_FILES {
+603:             coverage.file_capped = true;
+604:             return;
+605:         }
+606:         let path = entry.path();
+607:         let name = entry.file_name().to_string_lossy().to_string();
+608:         match entry.file_type() {
+609:             Ok(kind) if kind.is_dir() => {
+610:                 if !skip_dir(&name) {
+611:                     collect_files(granted, &path, depth + 1, out, problems, coverage);
+612:                 } else {
+613:                     coverage.skipped += 1;
+614:                 }
+615:             }
+616:             Ok(kind) if kind.is_file() => out.push(path),
+617:             // PATH-MATRIX-R1 (E-0123): симлинк-запись — не «никакая», а пропущенная
+618:             // по объявлению symlink: deny. Раньше ветка `Ok(_) => {}` пропускала её
+619:             // молча; теперь счёт печатается в выдаче search.
+620:             Ok(kind) if kind.is_symlink() => coverage.symlinks += 1,
+--- READ_OUTPUT/MAX_* occurrences
+444     if meta.len() > MAX_FILE {
+445         return Err(format!("K4_RESOURCE_LIMIT: файл больше {MAX_FILE} байт"));
+537 pub const MAX_FILES: usize = 500;
+538 pub const MAX_DEPTH: usize = 4;
+539 pub const MAX_FILE: u64 = 1024 * 1024;
+540 pub const MAX_MATCHES: usize = 40;
+541 /// Потолок выдачи `read` в байтах. Отдельно от `MAX_FILE`: одна строка не должна вытеснить
+543 pub const READ_OUTPUT: usize = 8 * 1024;
+551 /// сообщала, что MAX_FILES/MAX_DEPTH срезали дерево, и отрицательный ответ
+576     if out.len() >= MAX_FILES {
+580     if depth > MAX_DEPTH {
+602         if out.len() >= MAX_FILES {
+825         if meta.len() > MAX_FILE {
+826             problems.push(format!("{}: больше {MAX_FILE} байт — не прочитан", path.display()));
+856             if matches.len() < MAX_MATCHES {
+988 const LIST_LIMIT: usize = 100;
+996 /// Оставляет только `LIST_LIMIT` самых маленьких по имени кандидатов.
+1001     if heap.len() < LIST_LIMIT {
+1070     let shown_dirs = dirs.len().min(LIST_LIMIT);
+1071     let shown_files = files.len().min(LIST_LIMIT - shown_dirs);
+1149     if meta.len() > MAX_FILE {
+1150         return Err(format!("K4_RESOURCE_LIMIT: файл больше {MAX_FILE} байт"));
+1153     // Окно выдачи (READ_OUTPUT) отделено от полного скана: когда очередная строка не влезает,
+1190         if out.len() + rendered.len() > READ_OUTPUT {
+1193                     "K4_RESOURCE_LIMIT: строка {total} длиннее потолка выдачи {READ_OUTPUT} байт"
+1224             "… (обрезано по {READ_OUTPUT} байт; продолжи: read {name} {next})\nsha256:{}\nmeta:{meta}\n",
+4236         // 600 файлов при MAX_FILES=500: «найдено 0» обязан заявить, что просмотрено
+4251         // Игла на глубине 5 при MAX_DEPTH=4: скан не дошёл до неё, и ответ обязан
+4890         // Обрезанная ветка: вторая строка не влезает в потолок READ_OUTPUT,
+4926         std::fs::write(dir.join("big.md"), vec![b'x'; MAX_FILE as usize + 1]).unwrap();
+4973         assert!(out.len() <= READ_OUTPUT + 200, "выдача {} байт", out.len());
+4980         let long = "х".repeat(READ_OUTPUT);
+5096         long_after.extend(std::iter::repeat(b'x').take(READ_OUTPUT));
+5146         assert!(out.len() <= READ_OUTPUT + 200, "out {} bytes", out.len());

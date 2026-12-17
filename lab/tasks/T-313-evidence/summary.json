@@ -1,0 +1,42 @@
+{
+  "task": "T-313 active enforcement coverage (read/list/search + net special path)",
+  "verdict": "PASS evidence/classification + existing tests; no implementation/new powers/activation",
+  "head": "ff6ded5b44880ec1ccfdf298bc5ead9c64d1d110",
+  "rows": 51,
+  "counts": {
+    "ENFORCED_RUNTIME": 28,
+    "ENFORCED_BY_OS": 1,
+    "OBSERVED_ONLY": 0,
+    "DECLARATIVE_ONLY": 18,
+    "NOT_IMPLEMENTED": 4
+  },
+  "enforced_facts": [
+    "read READ_OUTPUT=8192 byte window (card 8000 mismatch), MAX_FILE=1MiB, openat2 path scope",
+    "list LIST_LIMIT=100 (tests 100/101/200/201)",
+    "search MAX_FILES=500, MAX_DEPTH=4, MAX_FILE=1MiB, MAX_MATCHES=40, min 2-char needle",
+    "path/symlink checks; no write/spawn/bridge by construction",
+    "net special not active: registry special but authority requires grant; policy allow only bridge; default grants read/list/search"
+  ],
+  "gaps": [
+    "read line_count 1..200 not used/NOT_IMPLEMENTED; outputs.lines.max 200 not enforced; max_bytes_read 65536 not enforced (runtime 1MiB); read >1MiB exceed test absent",
+    "list output_bytes 8000 no cap; wall/cpu/memory/max_open_fds declarative",
+    "search card max_files/max_depth/max_bytes_read/matches.max 0/0/0/100 vs runtime 500/4/1MiB/40; query max256 not enforced; output_bytes 32000 no explicit cap; wall/cpu/memory/max_open_fds declarative",
+    "no setrlimit/RLIMIT; no OS CPU/mem/fd limits; OBSERVED_ONLY none",
+    "net special has no card/timeouts/live test; not active/granted by default"
+  ],
+  "tests": {
+    "cargo_lib": "257 passed 0 failed 0 ignored 3.63s",
+    "test_enforcement_matrix": "10/10",
+    "test_list_card_matrix": "10/10",
+    "test_list_contract": "8/8",
+    "test_path_matrix": "72/72; 6/6",
+    "test_enforceability_r1": "6/6"
+  },
+  "checks": {
+    "run_lab": "rc0",
+    "check_plan": "0 errors/21 warnings",
+    "pointers": "0",
+    "seal": "checked"
+  },
+  "limitations": "No code/active changes; no net live test; QF-hold T-317 NO-GO remains; T-318 blocked; no new audits before measured exchange; all gaps recorded, none fixed/waived here."
+}

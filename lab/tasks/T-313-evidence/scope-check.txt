@@ -1,0 +1,5 @@
+T-313 staged code/frozen files (must be empty):
+
+T-313 staged intake/runs files (must be empty):
+
+Only T-313 coverage report/JSON + evidence/result + board/worklist/agentstate + research/outputs/enforcement-active-coverage.json staged; no implementation/powers/activation/active/network/LLM; claims-audit.txt dispatch not staged.
