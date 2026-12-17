@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-16T23:47:21Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T00:03:31Z`.
 
 ## Сводка
-- всего задач: 144
-- open: 0; active: 0; blocked: 54; done: 90
+- всего задач: 145
+- open: 0; active: 0; blocked: 54; done: 91
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -133,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-193` — PASS · 2026-12-17T00:03:31Z — OPT-022 A/B: rough-10 pre-T-189 (162eca2) vs current c2e1f54/5e65e55 idle — T-189 regression?
 - `T-192` — PASS · 2026-12-16T23:47:21Z — OPT-022 idle retest: rough-10 current runtime без host-wide нагрузки
 - `T-191` — PASS · 2026-12-16T23:39:46Z — UI docs sync after T-184: UI-REVIEW/STATE/открытые UI-дефекты (без deploy)
 - `T-190` — PASS · 2026-12-16T23:34:41Z — T-189 follow-up: CI a3dfd57/c2e1f54 + rough-10 current for M1 overall
@@ -152,7 +153,6 @@
 - `T-175` — PARTIAL · 2026-12-16T21:48:33Z — M1 speed: простой чат 5.1с > цели ≤4с — разбор и минимальное безопасное ускорение
 - `T-176` — PASS · 2026-12-16T21:47:19Z — UI a11y: focus-trap overlay подсказки + возврат фокуса (после T-170 P2)
 - `T-173` — PASS · 2026-12-16T21:22:00Z — UI deploy-preflight after T-170: candidate build/tests/hashes on 6d1b6a1 (no deploy)
-- `T-174` — PASS · 2026-12-16T21:18:37Z — Root readiness after T-170/T-172: rebuild/deep; verify addcae7 CI and pending intake
 
 ## Stuck-guard
 

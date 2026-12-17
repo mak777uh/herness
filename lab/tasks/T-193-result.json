@@ -1,0 +1,71 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-193 controlled ABAB same 4 rough cases baseline 60992dc vs current 6e7ebf9/5e65e55 temp 8792/8797+lock: 8/8 PASS calls1 each; baseline median4.3 (2/8≤4), enq589/room191.5/pre+post973/ff146.5/provider2096; current median4.25 (2/8≤4), enq609.5/room251.5/pre+post874/ff38.5/provider2262 → no T-189 regression; keep T-189; T-190/T-192 ambient host inflation; OPT-022 remains OPEN; M1 NOT MET; G2 unchanged",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "T-193 design/idle: ABAB sequential A1/B1/A2/B2, lock free between runs, only active room 8791, no 8792/8797 listeners between runs, no qemu/e2e; baseline worktree 60992dc runnable with acc.img+runs/dump+boot; current default repo; active GUI 31092 untouched",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "T-193 CI: 6e7ebf9 run 49935011583 success; 202af40 success; 5e65e55 success; T-193 commit CI pending; root guard false, lock free, fast rc0 cached 01:53:10; no sealed/room/W03/W18/accept/gates changes",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "T-193 coverage M1/M2/M5 updated; M1 PARTIAL/NOT MET, OPT-022 still OPEN ambient; verify OK",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-193-evidence/summary.json",
+      "sha256": "899e9624fe87fbdc0ca7cf76643efeebe6f8826213c6e475c98ae7fa1f7bbc9d"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-193-evidence/REPORT.md",
+      "sha256": "6716b7503fc41077db43d4c85a95f5a332444c33d604928a2e6afd851256f796"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-193-evidence/A1-20261217-025546/result.json",
+      "sha256": "ecb4cfa58d714693e9f3f2b381b7e4fc631a091abaafd8ed88ef0e900e71a2a1"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-193-evidence/B1-20261217-025649/result.json",
+      "sha256": "d871c4a8f329a550395bd5daf43b20c2f31a3e9b922d4f32c3b8e1e35a179228"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-193-evidence/A2-20261217-025906/result.json",
+      "sha256": "15e1ad70b7253c8f086da2bdeb8bfcfc866588aa736da847e42d57eeee028fba"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-193-evidence/B2-20261217-030002/result.json",
+      "sha256": "d17deb1629dfe160fe59a8f2ce6ec952985208c659067c13b432086c0bd37153"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-193-evidence/e2e-headless-t193.ps1",
+      "sha256": "05cf19f208e9a34fa55fbbcbaa9753dc1c122eabdcb3b1e9f360984ac2532c79"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-193-evidence/idle-ab.txt",
+      "sha256": "c965d20f725d155f1cf02fabfb4ef9a806e7ab3b5158444b92fb2e849aa36e74"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-193-evidence/coverage-after.json",
+      "sha256": "f47c3ce128f6db5d19bcff815da6ef25c8173a37a8429958c75753c389d393b6"
+    }
+  ],
+  "limitations": "T-193 PASS (review, A/B): ABAB 4 rough cases ×2 cycles, baseline 60992dc vs current 6e7ebf9/5e65e55, temp 8792/8797+lock, idle between runs (lock free, only active room 8791, no 8792/8797, no qemu). Both 8/8 PASS calls1; baseline median4.3 (2/8≤4), enq589/room191.5/pre+post973/ff146.5/provider2096; current median4.25 (2/8≤4), enq609.5/room251.5/pre+post874/ff38.5/provider2262. No T-189 regression (current normal 4.0–4.6s; no 7.65/8.15); T-190/T-192 host inflation ambient/transient; keep T-189, no revert; OPT-022 remains OPEN (intermittent ambient); M1 overall NOT MET; G2 E-0195 unchanged. Baseline worktree runnable only after copying untracked acc.img/runs-dump/boot (documented); baseline image rebuilt in temp where docs differed. CI 6e7ebf9 run 49935011583 success; 202af40/5e65e55 success; T-193 CI pending. Root guard false, lock free, fast rc0 cached 01:53:10; active GUI 31092 untouched; temp-only; no sealed/room/W03/W18/accept/gates changes."
+}

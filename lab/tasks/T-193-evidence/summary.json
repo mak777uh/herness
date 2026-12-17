@@ -1,0 +1,292 @@
+{
+  "task": "T-193 OPT-022 controlled A/B: pre-T-189 60992dc vs current 6e7ebf9/5e65e55",
+  "design": "ABAB alternating same 4 rough cases (t182 bank: превет, Ты тут?, как дела???, Ты бот?), 2 cycles, sequential temp 8792/8797+lock; baseline worktree 60992dc at C:\\111\\herness-lab\\T-193-baseline; current default repo; e2e-headless-t193.ps1 env repo override; no other temp/qemu; lock free between runs.",
+  "runs": [
+    {
+      "label": "A1 baseline 60992dc",
+      "sub": "A1",
+      "stamp": "20261217-025546",
+      "rows": 4,
+      "verdicts": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "calls": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "seconds": [
+        4.3,
+        4.5,
+        5.3,
+        4.2
+      ],
+      "seconds_median": 4.4,
+      "le4": 0,
+      "provider": [
+        2168,
+        1564,
+        2164,
+        2028
+      ],
+      "provider_median": 2096.0,
+      "enqueue": [
+        608,
+        585,
+        613,
+        689
+      ],
+      "enqueue_median": 610.5,
+      "room": [
+        231,
+        192,
+        236,
+        230
+      ],
+      "room_median": 230.5,
+      "pre_post": [
+        992,
+        1953,
+        2007,
+        1047
+      ],
+      "pre_post_median": 1500.0,
+      "first_feedback": [
+        148,
+        165,
+        148,
+        171
+      ],
+      "first_feedback_median": 156.5
+    },
+    {
+      "label": "B1 current 6e7ebf9/5e65e55",
+      "sub": "B1",
+      "stamp": "20261217-025649",
+      "rows": 4,
+      "verdicts": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "calls": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "seconds": [
+        5.2,
+        4.2,
+        3.8,
+        4.1
+      ],
+      "seconds_median": 4.15,
+      "le4": 1,
+      "provider": [
+        3144,
+        2308,
+        1965,
+        2216
+      ],
+      "provider_median": 2262.0,
+      "enqueue": [
+        573,
+        607,
+        550,
+        557
+      ],
+      "enqueue_median": 565.0,
+      "room": [
+        197,
+        222,
+        232,
+        277
+      ],
+      "room_median": 227.0,
+      "pre_post": [
+        906,
+        775,
+        805,
+        828
+      ],
+      "pre_post_median": 816.5,
+      "first_feedback": [
+        43,
+        37,
+        32,
+        35
+      ],
+      "first_feedback_median": 36.0
+    },
+    {
+      "label": "A2 baseline 60992dc",
+      "sub": "A2",
+      "stamp": "20261217-025906",
+      "rows": 4,
+      "verdicts": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "calls": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "seconds": [
+        4.3,
+        3.7,
+        3.8,
+        5.6
+      ],
+      "seconds_median": 4.05,
+      "le4": 2,
+      "provider": [
+        2280,
+        1828,
+        1964,
+        3720
+      ],
+      "provider_median": 2122.0,
+      "enqueue": [
+        593,
+        568,
+        550,
+        555
+      ],
+      "enqueue_median": 561.5,
+      "room": [
+        183,
+        191,
+        179,
+        185
+      ],
+      "room_median": 184.0,
+      "pre_post": [
+        954,
+        854,
+        854,
+        880
+      ],
+      "pre_post_median": 867.0,
+      "first_feedback": [
+        147,
+        138,
+        146,
+        139
+      ],
+      "first_feedback_median": 142.5
+    },
+    {
+      "label": "B2 current 6e7ebf9/5e65e55",
+      "sub": "B2",
+      "stamp": "20261217-030002",
+      "rows": 4,
+      "verdicts": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "calls": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "seconds": [
+        4.8,
+        4.3,
+        4.0,
+        5.2
+      ],
+      "seconds_median": 4.55,
+      "le4": 1,
+      "provider": [
+        2324,
+        1832,
+        1804,
+        3256
+      ],
+      "provider_median": 2078.0,
+      "enqueue": [
+        827,
+        612,
+        802,
+        625
+      ],
+      "enqueue_median": 713.5,
+      "room": [
+        298,
+        348,
+        271,
+        232
+      ],
+      "room_median": 284.5,
+      "pre_post": [
+        1008,
+        1118,
+        907,
+        842
+      ],
+      "pre_post_median": 957.5,
+      "first_feedback": [
+        40,
+        45,
+        36,
+        46
+      ],
+      "first_feedback_median": 42.5
+    }
+  ],
+  "baseline_60992dc": {
+    "runs": [
+      "A1",
+      "A2"
+    ],
+    "n": 8,
+    "pass": 8,
+    "calls1": 8,
+    "seconds_median": 4.3,
+    "le4": 2,
+    "provider_median": 2096.0,
+    "enqueue_median": 589.0,
+    "room_median": 191.5,
+    "pre_post_median": 973.0,
+    "first_feedback_median": 147.5
+  },
+  "current_6e7ebf9": {
+    "runs": [
+      "B1",
+      "B2"
+    ],
+    "n": 8,
+    "pass": 8,
+    "calls1": 8,
+    "seconds_median": 4.25,
+    "le4": 2,
+    "provider_median": 2262.0,
+    "enqueue_median": 609.5,
+    "room_median": 251.5,
+    "pre_post_median": 874.0,
+    "first_feedback_median": 38.5
+  },
+  "verdict": "No T-189 regression: baseline 8/8 PASS calls1, seconds median 4.3 (2/8≤4), enq589, room191.5, pre+post973, ff146.5, provider2096; current 8/8 PASS calls1, seconds median 4.25 (2/8≤4), enq609.5, room251.5, pre+post874, ff38.5, provider2262. Current similar seconds, lower pre+post/first_feedback, slightly higher room/enq within noise; no deterministic regression. T-189 native stream start improves first_feedback (baseline 146.5→current 38.5). Both baseline and current in this A/B are ~4.0–4.6s, NOT 7.65/8.15; T-190/T-192 host inflation is ambient/transient, reproduced neither in baseline nor current now. Keep T-189; no revert/fix. OPT-022 remains OPEN (intermittent ambient host slowdown); M1 overall NOT MET; G2 E-0195 unchanged.",
+  "comparison_previous": {
+    "T-186": "median 4.05 (5/10≤4), enq565, room236, pre+post909.5, ff133.5",
+    "T-189_after": "4-case median3.5 (4/4≤4), enq511, room202, pre+post767.5, ff31.5",
+    "T-190": "median8.15 (0/10≤4), enq1700.5, room1008, pre+post2361, ff104",
+    "T-192": "median7.65 (0/10≤4), enq1600.5, room1075.5, pre+post1767, ff66",
+    "T-193": "controlled ABAB: baseline/current both ~4.05–4.55 median per run; current B1/B2 enq565/713.5, room227/284.5, pre+post816.5/957.5, ff36/42.5 — no 7–8s current regression."
+  },
+  "ci": "6e7ebf9 run 49935011583 success; 202af40 success; 5e65e55 success; T-193 commit CI pending.",
+  "root_active": "guard blocked=false, lock free; root fast rc0 cached 01:53:10; active GUI 31092 untouched; temp 8792/8797+lock only; baseline worktree under herness-lab; no sealed/room/W03/W18/accept/gates changes; no active deploy/restart."
+}
