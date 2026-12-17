@@ -1,0 +1,186 @@
+{
+  "task": "T-261 audit 17.12-3 P1 truncated read digest — independent RED + E-0202 prereg/plan",
+  "verdict": "PASS",
+  "head": "f9b3e43d1261f17dda86c76a0f596c18e83aa1e6",
+  "loopmod_sha256": "02c58bdb87e9a75219f08c0e3726f7fed9e358ae72b7d7f25bd12ec832d0dcf9",
+  "not_claimed": "NOT-CLAIMED.md 17105 bytes/44 LF lines, sha256 cfc9b03cbe0dc30fe9667a42b72c73725c197459dfabfce76b95f587d6d8e5b6",
+  "read_output": 8192,
+  "red_facts": {
+    "visible_1_35_digest_covers_1_36": "82e8b3baec99cd15",
+    "visible_36_42_digest_covers_1_43": "155cd9638849edb9",
+    "visible_43_44_digest_covers_1_44": "cfc9b03cbe0dc30f",
+    "audit_expected_1_35": "82e8b3baec99cd15",
+    "audit_expected_36_42": "155cd9638849edb9",
+    "audit_expected_43_44": "cfc9b03cbe0dc30f",
+    "matches_audit": true,
+    "third_invisible_same_digest": true,
+    "tail_error_after_break_returns": {
+      "ok": true,
+      "message_kind": "truncated",
+      "total_seen": 36,
+      "shown_range": [
+        1,
+        35
+      ],
+      "next_line": 36,
+      "digest": "82e8b3baec99cd156f6f906b987c596bfd067354bb332314aa13f979dc2023e9",
+      "digest_scope": "lines:1..36",
+      "complete": false
+    }
+  },
+  "actual_runs": {
+    "NOT-CLAIMED from 1": {
+      "shown_range": [
+        1,
+        35
+      ],
+      "total_seen": 36,
+      "next_line": 36,
+      "digest": "82e8b3baec99cd156f6f906b987c596bfd067354bb332314aa13f979dc2023e9",
+      "message_kind": "truncated"
+    },
+    "NOT-CLAIMED from 36": {
+      "shown_range": [
+        36,
+        42
+      ],
+      "total_seen": 43,
+      "next_line": 43,
+      "digest": "155cd9638849edb9bc86e256b333d7ec4f3e7dce06d5adcaa286aaaa0f663de8",
+      "message_kind": "truncated"
+    },
+    "NOT-CLAIMED from 43": {
+      "shown_range": [
+        43,
+        44
+      ],
+      "total_seen": 44,
+      "next_line": 45,
+      "digest": "cfc9b03cbe0dc30fe9667a42b72c73725c197459dfabfce76b95f587d6d8e5b6",
+      "message_kind": "claims_file_read_in_full"
+    }
+  },
+  "boundary_facts": {
+    "third_invisible_line": {
+      "changed_line": 38,
+      "changed_sha256": "81cc5a12ff5156f0269fe64becd47e81954638ac91ece02ccb4b2b0d85f1dda2",
+      "changed_full_digest16": "81cc5a12ff5156f0",
+      "run_from_1": {
+        "ok": true,
+        "message_kind": "truncated",
+        "total_seen": 36,
+        "shown_range": [
+          1,
+          35
+        ],
+        "next_line": 36,
+        "digest": "82e8b3baec99cd156f6f906b987c596bfd067354bb332314aa13f979dc2023e9",
+        "digest_scope": "lines:1..36",
+        "complete": false
+      },
+      "note": "same visible 1..35 and same digest16 as original while full file differs"
+    },
+    "no_trailing_lf": {
+      "ok": true,
+      "message_kind": "truncated",
+      "total_seen": 36,
+      "shown_range": [
+        1,
+        35
+      ],
+      "next_line": 36,
+      "digest": "82e8b3baec99cd156f6f906b987c596bfd067354bb332314aa13f979dc2023e9",
+      "digest_scope": "lines:1..36",
+      "complete": false
+    },
+    "crlf": {
+      "ok": true,
+      "message_kind": "truncated",
+      "total_seen": 36,
+      "shown_range": [
+        1,
+        35
+      ],
+      "next_line": 36,
+      "digest": "5e8e032dc848daa44fc846f004f3c550a4148b213cc9f318109a94d4a9076a83",
+      "digest_scope": "lines:1..36",
+      "complete": false
+    },
+    "empty": {
+      "ok": true,
+      "message_kind": "empty_or_start_past_eof",
+      "total_seen": 0,
+      "shown_range": null,
+      "next_line": 1,
+      "digest": null,
+      "digest_scope": "none",
+      "complete": false
+    },
+    "tail_error_before_fit": {
+      "ok": false,
+      "error": "injected read error at line 20",
+      "total_seen": 19,
+      "shown_range": [
+        1,
+        19
+      ],
+      "next_line": null,
+      "digest": null,
+      "digest_scope": "none_on_error",
+      "complete": false
+    },
+    "tail_error_after_break": {
+      "ok": true,
+      "message_kind": "truncated",
+      "total_seen": 36,
+      "shown_range": [
+        1,
+        35
+      ],
+      "next_line": 36,
+      "digest": "82e8b3baec99cd156f6f906b987c596bfd067354bb332314aa13f979dc2023e9",
+      "digest_scope": "lines:1..36",
+      "complete": false
+    },
+    "long_line_first": {
+      "ok": false,
+      "error": "K4_RESOURCE_LIMIT: first line longer than READ_OUTPUT",
+      "total_seen": 1,
+      "shown_range": null,
+      "next_line": null,
+      "digest": "8c5f748551afcf61035b60ed82f15a3863fe0f213beba30c9c16af4886cc7319",
+      "digest_scope": "prefix_including_unshown_line",
+      "complete": false
+    },
+    "long_line_after_prefix": {
+      "ok": true,
+      "message_kind": "truncated",
+      "total_seen": 3,
+      "shown_range": [
+        1,
+        2
+      ],
+      "next_line": 3,
+      "digest": "d6d44b397d90471f798fbd292fc426fc401d6ef135a069b7b30b23255d5f1494",
+      "digest_scope": "lines:1..3",
+      "complete": false
+    },
+    "start2": {
+      "ok": true,
+      "message_kind": "truncated",
+      "total_seen": 36,
+      "shown_range": [
+        2,
+        35
+      ],
+      "next_line": 36,
+      "digest": "82e8b3baec99cd156f6f906b987c596bfd067354bb332314aa13f979dc2023e9",
+      "digest_scope": "lines:1..36",
+      "complete": false
+    }
+  },
+  "prereg": "E-0202 lab/prereg/READ-DIGEST-SCOPE-R1.json (sealed; registry 203; prereg 192/192 sensitivity rc0; lab validate OK)",
+  "plan": "lab/tasks/T-261-evidence/fix-plan.md",
+  "scope": "no loopmod/main/accept/gates edits (scope-check.txt empty); no active; only RED/prereg/plan/evidence + bookkeeping",
+  "next": "Lead assigns separate successor task/process from E-0202; implement shown_range/next_line/total_lines/digest_scope/complete and EOF scan; no code in T-261."
+}

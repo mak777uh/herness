@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T03:12:37Z",
+  "updated_at": "2026-12-17T03:43:46Z",
   "tasks": [
     {
       "id": "T-101",
@@ -9967,6 +9967,88 @@
       "trace_id": null,
       "blocked_by": [
         "T-176"
+      ]
+    },
+    {
+      "id": "T-261",
+      "title": "Audit 17.12-3 P1: truncated read digest covers non-shown lines — independent RED + prereg",
+      "kind": "review",
+      "goal": "Audit 17.12-3 P1: loopmod read updates hash before checking size, breaks after first non-fitting line; digest can cover one line beyond shown window; CLAIM-REPLAY says full-file hash. Independently reproduce on current HEAD exact loopmod fragment or isolated model for NOT-CLAIMED-like bytes: visible 1–35 digest covers 1–36; 36–42 covers 1–43; 43–44 covers 1–44; cases no trailing LF, CRLF, empty, read error tail, long line, different start. Prepare prereg (E-0202 candidate) + plan: shown_range, next_line, total_lines, digest_scope, complete; do NOT change loopmod/main/accept/gates; no active. Evidence.",
+      "acceptance": "RED confirmed/denied with hashes and exact cases; prereg/plan; no code/loopmod edits; evidence.",
+      "status": "done",
+      "owner": "herness-dev",
+      "impact": 4,
+      "cost": "S",
+      "tie": 40,
+      "created_at": "2026-12-17T03:40:37Z",
+      "claimed_at": "2026-12-17T03:40:38Z",
+      "finished_at": "2026-12-17T03:43:46Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "T-261 independent read-loop model RED on current f9b3e43d/loopmod 02c58bdb…: NOT-CLAIMED visible 1–35 digest 1–36 82e8b3baec99cd15; 36–42 digest 1–43 155cd9638849edb9; 43–44 digest 1–44 cfc9b03cbe0dc30f; from43 false full text claim; third invisible line change same digest; tail error after break missed; no trailing LF/CRLF/empty/long line/different start",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "T-261 E-0202 READ-DIGEST-SCOPE-R1 sealed/registered (203 experiments; 192/192 sensitivity rc0; lab validate OK); fix-plan.md; no loopmod/main/accept/gates edits (scope-check empty); no active",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-261-evidence/summary.json",
+          "sha256": "d738b30043855358874621aa84d8d257eda95e51a9da5c14d6f85c24d68f7c40"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-261-evidence/REPORT.md",
+          "sha256": "75abe8f7f91fe849a665eb96a76bd056a5685271c41c66017ef8f7c93ae7d922"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-261-evidence/read_digest_model.py",
+          "sha256": "695609df40cc42529e6542b55911c4801cb3bec6996882cdf94da90b0d24a35e"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-261-evidence/RED-read-digest.json",
+          "sha256": "7739c4b885d33259692e60604d7afc2fdf422608cbed592c6c10ae77ec4b3222"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-261-evidence/fix-plan.md",
+          "sha256": "c91ec012d2f9329727505e8eaf5d5f6e26fd6a1776eb497d870d7a9013f7994d"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/prereg/READ-DIGEST-SCOPE-R1.json",
+          "sha256": "54b0db65d4ef130ab4816dd4e852bb5f054bed3110cefc1705e594c239f347ed"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-261-evidence/loopmod-read-excerpt.txt",
+          "sha256": "e69df33e7c2c01f7aa48406c078c98ddbbb706bdddab4ab27390e76fc764ea70"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-261-evidence/audit-P1-excerpt.txt",
+          "sha256": "469680331eeb00c43ae093d6c55a1391295e2a62a407331004d76d741100be64"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-261-evidence/scope-check.txt",
+          "sha256": "997f95e33320a2a178501b2ea15911cb5d0c2b85fde0f84ac0834f2698cb6d1b"
+        }
+      ],
+      "limitations": "T-261 PASS (review/RED): independent Python model of current loopmod read loop on HEAD f9b3e43d (loopmod 02c58bdb…; no loopmod/main/accept/gates edits) reproduces audit hashes: visible 1–35 digest covers 1–36 82e8b3baec99cd15; 36–42 covers 1–43 155cd9638849edb9; 43–44 covers 1–44 cfc9b03cbe0dc30f (from43 claims full though lines 1–42 not shown). Third invisible line change leaves prefix digest unchanged while full changes; no trailing LF/CRLF/empty/tail error before/after break/long line/different start recorded in RED-read-digest.json. E-0202 READ-DIGEST-SCOPE-R1 sealed (registry 203; 192/192 sensitivity rc0; lab validate OK); fix-plan.md defines shown_range/next_line/total_lines/digest_scope/complete, EOF scan without materializing content, errors, cost, and successor tests. No loopmod/main/accept/gates edits (scope-check empty); no active; only prereg/plan/evidence. MODEL is isolated Python model, not full QEMU/integration. Successor required.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-257"
       ]
     }
   ]

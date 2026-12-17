@@ -2087,6 +2087,15 @@
    "status": "running",
    "updated": "2026-12-17",
    "note": "T-258; R17 E-0201; loopmod 02c58bdb…; W03 9/9; W18 14/14 clean-clone; T-157 helper; test_contracts; CI pending."
+  },
+  {
+   "id": "E-0202",
+   "title": "READ-DIGEST-SCOPE-R1: shown_range/next_line/total_lines/digest_scope/complete + full-file read digest (T-261)",
+   "hypothesis": "Current read hasher.update before fit/break: digest covers one unshown line; total only to break; from>1 claims full text. Decoupling shown window from EOF scan + separate metadata gives true full-file digest/count/errors without increasing READ_OUTPUT or permissions.",
+   "prereg": "lab/prereg/READ-DIGEST-SCOPE-R1.json",
+   "status": "open",
+   "updated": "2026-12-17",
+   "note": "T-261 review/RED only; no loopmod/main/accept/gates edits; successor required; independent expectations in prereg."
   }
  ]
 }

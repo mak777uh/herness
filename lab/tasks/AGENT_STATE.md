@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-17T03:12:37Z`; задач: 155; open: 0; active: 0; blocked: 54; done: 101; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-17T03:43:46Z`; задач: 156; open: 0; active: 0; blocked: 54; done: 102; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - готовых open-задач нет; см. вопросы и blocked.

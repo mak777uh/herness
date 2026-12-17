@@ -1,0 +1,57 @@
+1150:     let mut out = String::new();
+1151:     let mut bytes = Vec::new();
+1152:     // CLAIM-REPLAY-R1 (E-0126): дайджест читается тем же стримом до EOF — файл и
+1153:     // так читается целиком; хвост «sha256:16hex» связывает результат с содержанием
+1154:     // в журнале (цитата сверяется по журналу, хеш — гарантия полнодержимости).
+1155:     let mut hasher = Sha256::new();
+1156:     let mut total = 0usize;
+1157:     let mut next = from;
+1158:     let mut stopped = false;
+1159:     loop {
+1160:         bytes.clear();
+1161:         let read = reader
+1162:             .read_until(b'\n', &mut bytes)
+1163:             .map_err(|error| format!("не прочитать {}: {error}", joined.display()))?;
+1164:         if read == 0 {
+1165:             break;
+1166:         }
+1167:         hasher.update(&bytes);
+1168:         total += 1;
+1169:         if total < from {
+1170:             continue;
+1171:         }
+1172:         let raw = std::str::from_utf8(&bytes)
+1173:             .map_err(|_| format!("S12_ENCODING: {} не UTF-8 (строка {total})", joined.display()))?;
+1174:         let line = raw.strip_suffix('\n').unwrap_or(raw);
+1175:         let line = line.strip_suffix('\r').unwrap_or(line);
+1176:         let rendered = format!("{total}: {line}\n");
+1177:         if out.len() + rendered.len() > READ_OUTPUT {
+1178:             if out.is_empty() {
+1179:                 return Err(format!(
+1180:                     "K4_RESOURCE_LIMIT: строка {total} длиннее потолка выдачи {READ_OUTPUT} байт"
+1181:                 ));
+1182:             }
+1183:             stopped = true;
+1184:             next = total;
+1185:             break;
+1186:         }
+1187:         out.push_str(&rendered);
+1188:         next = total + 1;
+1189:     }
+1190:     if out.is_empty() {
+1191:         return Ok(format!("строк {from} и далее нет: в файле {total} строк"));
+1192:     }
+1193:     if stopped {
+1194:         let digest = hex::encode(hasher.finalize());
+1195:         out.push_str(&format!(
+1196:             "… (обрезано по {READ_OUTPUT} байт; продолжи: read {name} {next})\nsha256:{}",
+1197:             &digest[..16]
+1198:         ));
+1199:     } else {
+1200:         let digest = hex::encode(hasher.finalize());
+1201:         // Файл прочитан до EOF: сказать это явно и запретить искать то же самое.
+1202:         // Найдено прогоном S20: файл прочитан, потом восемь шагов поиска того же файла.
+1203:         out.push_str(&format!(
+1204:             "(файл прочитан целиком, {total} строк; повторно искать его не нужно — ответ уже здесь)\nsha256:{}",
+1205:             &digest[..16]
+1206:         ));

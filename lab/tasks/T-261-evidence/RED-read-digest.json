@@ -1,0 +1,317 @@
+{
+  "schema": "t261-read-digest-model-v1",
+  "head": "f9b3e43d1261f17dda86c76a0f596c18e83aa1e6",
+  "loopmod_sha256": "02c58bdb87e9a75219f08c0e3726f7fed9e358ae72b7d7f25bd12ec832d0dcf9",
+  "read_output": 8192,
+  "model": "independent Python model of loopmod read loop; no loopmod/main/accept/gates edits",
+  "model_sha256": "695609df40cc42529e6542b55911c4801cb3bec6996882cdf94da90b0d24a35e",
+  "not_claimed_file": "NOT-CLAIMED.md",
+  "actual": {
+    "NOT-CLAIMED from 1": {
+      "ok": true,
+      "message_kind": "truncated",
+      "total_seen": 36,
+      "shown_range": [
+        1,
+        35
+      ],
+      "next_line": 36,
+      "digest": "82e8b3baec99cd156f6f906b987c596bfd067354bb332314aa13f979dc2023e9",
+      "digest_scope": "lines:1..36",
+      "complete": false
+    },
+    "NOT-CLAIMED from 36": {
+      "ok": true,
+      "message_kind": "truncated",
+      "total_seen": 43,
+      "shown_range": [
+        36,
+        42
+      ],
+      "next_line": 43,
+      "digest": "155cd9638849edb9bc86e256b333d7ec4f3e7dce06d5adcaa286aaaa0f663de8",
+      "digest_scope": "lines:1..43",
+      "complete": false
+    },
+    "NOT-CLAIMED from 43": {
+      "ok": true,
+      "message_kind": "claims_file_read_in_full",
+      "total_seen": 44,
+      "shown_range": [
+        43,
+        44
+      ],
+      "next_line": 45,
+      "digest": "cfc9b03cbe0dc30fe9667a42b72c73725c197459dfabfce76b95f587d6d8e5b6",
+      "digest_scope": "lines:1..44",
+      "complete": true
+    }
+  },
+  "cases": {
+    "actual_not_claimed": {
+      "bytes": 17105,
+      "lines": 44,
+      "sha256": "cfc9b03cbe0dc30fe9667a42b72c73725c197459dfabfce76b95f587d6d8e5b6",
+      "line_lengths": [
+        61,
+        1,
+        162,
+        1,
+        48,
+        10,
+        138,
+        178,
+        145,
+        175,
+        207,
+        174,
+        181,
+        168,
+        245,
+        155,
+        177,
+        223,
+        341,
+        204,
+        506,
+        252,
+        1,
+        164,
+        81,
+        1,
+        12,
+        1,
+        171,
+        115,
+        171,
+        466,
+        769,
+        634,
+        722,
+        1072,
+        981,
+        909,
+        976,
+        1140,
+        668,
+        1123,
+        1658,
+        1518
+      ],
+      "runs": {
+        "NOT-CLAIMED from 1": {
+          "ok": true,
+          "message_kind": "truncated",
+          "total_seen": 36,
+          "shown_range": [
+            1,
+            35
+          ],
+          "next_line": 36,
+          "digest": "82e8b3baec99cd156f6f906b987c596bfd067354bb332314aa13f979dc2023e9",
+          "digest_scope": "lines:1..36",
+          "complete": false
+        },
+        "NOT-CLAIMED from 36": {
+          "ok": true,
+          "message_kind": "truncated",
+          "total_seen": 43,
+          "shown_range": [
+            36,
+            42
+          ],
+          "next_line": 43,
+          "digest": "155cd9638849edb9bc86e256b333d7ec4f3e7dce06d5adcaa286aaaa0f663de8",
+          "digest_scope": "lines:1..43",
+          "complete": false
+        },
+        "NOT-CLAIMED from 43": {
+          "ok": true,
+          "message_kind": "claims_file_read_in_full",
+          "total_seen": 44,
+          "shown_range": [
+            43,
+            44
+          ],
+          "next_line": 45,
+          "digest": "cfc9b03cbe0dc30fe9667a42b72c73725c197459dfabfce76b95f587d6d8e5b6",
+          "digest_scope": "lines:1..44",
+          "complete": true
+        }
+      },
+      "full_file_digest16": "cfc9b03cbe0dc30f",
+      "prefix35_36_43_44": [
+        "648d6fb145e30511",
+        "82e8b3baec99cd15",
+        "dff669d305c1e4c7",
+        "155cd9638849edb9",
+        "cfc9b03cbe0dc30f"
+      ]
+    },
+    "third_invisible_line_changed": {
+      "changed_line": 38,
+      "changed_sha256": "81cc5a12ff5156f0269fe64becd47e81954638ac91ece02ccb4b2b0d85f1dda2",
+      "changed_full_digest16": "81cc5a12ff5156f0",
+      "run_from_1": {
+        "ok": true,
+        "message_kind": "truncated",
+        "total_seen": 36,
+        "shown_range": [
+          1,
+          35
+        ],
+        "next_line": 36,
+        "digest": "82e8b3baec99cd156f6f906b987c596bfd067354bb332314aa13f979dc2023e9",
+        "digest_scope": "lines:1..36",
+        "complete": false
+      },
+      "note": "same visible 1..35 and same digest16 as original while full file differs"
+    },
+    "no_trailing_lf": {
+      "bytes": 17104,
+      "sha256": "351d9e034e0a31e152b472a2227ad8376d259d5fdc51801c7689b84e1b00e93d",
+      "run_from_1": {
+        "ok": true,
+        "message_kind": "truncated",
+        "total_seen": 36,
+        "shown_range": [
+          1,
+          35
+        ],
+        "next_line": 36,
+        "digest": "82e8b3baec99cd156f6f906b987c596bfd067354bb332314aa13f979dc2023e9",
+        "digest_scope": "lines:1..36",
+        "complete": false
+      },
+      "full_digest16": "351d9e034e0a31e1"
+    },
+    "crlf": {
+      "bytes": 17149,
+      "sha256": "ec41de51ad105f68ab1cbfccd533e839a7dee01f6be181aac68152a19ba8f153",
+      "run_from_1": {
+        "ok": true,
+        "message_kind": "truncated",
+        "total_seen": 36,
+        "shown_range": [
+          1,
+          35
+        ],
+        "next_line": 36,
+        "digest": "5e8e032dc848daa44fc846f004f3c550a4148b213cc9f318109a94d4a9076a83",
+        "digest_scope": "lines:1..36",
+        "complete": false
+      },
+      "full_digest16": "ec41de51ad105f68"
+    },
+    "empty": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "run_from_1": {
+        "ok": true,
+        "message_kind": "empty_or_start_past_eof",
+        "total_seen": 0,
+        "shown_range": null,
+        "next_line": 1,
+        "digest": null,
+        "digest_scope": "none",
+        "complete": false
+      }
+    },
+    "tail_read_error_before_fit": {
+      "run_from_1_error_line_20": {
+        "ok": false,
+        "error": "injected read error at line 20",
+        "total_seen": 19,
+        "shown_range": [
+          1,
+          19
+        ],
+        "next_line": null,
+        "digest": null,
+        "digest_scope": "none_on_error",
+        "complete": false
+      }
+    },
+    "tail_read_error_after_break": {
+      "run_from_1_error_line_37": {
+        "ok": true,
+        "message_kind": "truncated",
+        "total_seen": 36,
+        "shown_range": [
+          1,
+          35
+        ],
+        "next_line": 36,
+        "digest": "82e8b3baec99cd156f6f906b987c596bfd067354bb332314aa13f979dc2023e9",
+        "digest_scope": "lines:1..36",
+        "complete": false
+      },
+      "note": "current loop breaks at line 36 and never detects error at 37"
+    },
+    "long_line_first": {
+      "run_from_1": {
+        "ok": false,
+        "error": "K4_RESOURCE_LIMIT: first line longer than READ_OUTPUT",
+        "total_seen": 1,
+        "shown_range": null,
+        "next_line": null,
+        "digest": "8c5f748551afcf61035b60ed82f15a3863fe0f213beba30c9c16af4886cc7319",
+        "digest_scope": "prefix_including_unshown_line",
+        "complete": false
+      }
+    },
+    "long_line_after_prefix": {
+      "run_from_1": {
+        "ok": true,
+        "message_kind": "truncated",
+        "total_seen": 3,
+        "shown_range": [
+          1,
+          2
+        ],
+        "next_line": 3,
+        "digest": "d6d44b397d90471f798fbd292fc426fc401d6ef135a069b7b30b23255d5f1494",
+        "digest_scope": "lines:1..3",
+        "complete": false
+      }
+    },
+    "different_start_2": {
+      "run_from_2": {
+        "ok": true,
+        "message_kind": "truncated",
+        "total_seen": 36,
+        "shown_range": [
+          2,
+          35
+        ],
+        "next_line": 36,
+        "digest": "82e8b3baec99cd156f6f906b987c596bfd067354bb332314aa13f979dc2023e9",
+        "digest_scope": "lines:1..36",
+        "complete": false
+      }
+    }
+  },
+  "red_facts": {
+    "visible_1_35_digest_covers_1_36": "82e8b3baec99cd15",
+    "visible_36_42_digest_covers_1_43": "155cd9638849edb9",
+    "visible_43_44_digest_covers_1_44": "cfc9b03cbe0dc30f",
+    "audit_expected_1_35": "82e8b3baec99cd15",
+    "audit_expected_36_42": "155cd9638849edb9",
+    "audit_expected_43_44": "cfc9b03cbe0dc30f",
+    "matches_audit": true,
+    "third_invisible_same_digest": true,
+    "tail_error_after_break_returns": {
+      "ok": true,
+      "message_kind": "truncated",
+      "total_seen": 36,
+      "shown_range": [
+        1,
+        35
+      ],
+      "next_line": 36,
+      "digest": "82e8b3baec99cd156f6f906b987c596bfd067354bb332314aa13f979dc2023e9",
+      "digest_scope": "lines:1..36",
+      "complete": false
+    }
+  }
+}

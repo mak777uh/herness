@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T03:12:37Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T03:43:46Z`.
 
 ## Сводка
-- всего задач: 155
-- open: 0; active: 0; blocked: 54; done: 101
+- всего задач: 156
+- open: 0; active: 0; blocked: 54; done: 102
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -133,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-261` — PASS · 2026-12-17T03:43:46Z — Audit 17.12-3 P1: truncated read digest covers non-shown lines — independent RED + prereg
 - `T-260` — PASS · 2026-12-17T03:12:37Z — Audit 17.12-3 P2: UI live stream can miss equal/longer overwrite or done-before-stop
 - `T-259` — PASS · 2026-12-17T03:09:30Z — Audit 17.12-3 P1: strict numeric count + answer vs evidence — test must enforce its own requirement
 - `T-258` — PASS · 2026-12-17T02:57:23Z — T-257 CI integration: authorize new loopmod pin via proper W03/W18 successor, no gate weakening
@@ -152,7 +153,6 @@
 - `T-187` — PASS · 2026-12-16T23:04:07Z — BUG-022 triage: r-missing-file PASS→FAIL/blocked в rough-10 (T-186)
 - `T-186` — PASS · 2026-12-16T22:59:27Z — T-185 follow-up: CI 8721e18/162eca2 + rough-10 on current runtime (M1 overall)
 - `T-185` — PARTIAL · 2026-12-16T22:54:15Z — M1 host next after T-183: enqueue / pre-ask overhead — один безопасный кандидат
-- `T-183` — PARTIAL · 2026-12-16T22:43:03Z — M1 host: next candidate after fast-stamp — accept-run pre/post / enqueue
 
 ## Stuck-guard
 
