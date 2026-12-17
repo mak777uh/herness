@@ -38,8 +38,8 @@
 - Run dir: `raw-dev/20261217-175353/`.
   - `result.json` (all six rows; prompt/task, answer, user_message, runtime verdict/kind, calls, seconds, http_seconds, first_feedback_ms, metrics, usage, telemetry, evidence, diagnostic, delivery_failed)
   - `telemetry.jsonl` (raw; includes **3 pre-existing rows copied from repo telemetry** with run IDs `T-20261217T072227-cda68ee2`, `...072252-6d7183ec`, `...072324-5267a86a`, plus the six T-288 rows `T-20261217T175429-f45dd142` … `T-20261217T175624-62d76a07`; filter by run ID for this batch)
-  - `stream-1..6.jsonl` + final `stream.jsonl`, `journal-1..6.bin`, `task-1..6-warm.log`, `user-message.json`, `room_ui.out/err.txt`, `e2e-console.txt` / `-rc.txt`
-- Per-question extracts: `per-question/answer-UXX.txt`, `user-message-UXX.txt`, `row-UXX.json`, `telemetry-UXX.json`, `stream-UXX.jsonl`, `journal-UXX.bin` (exact copies for streams/journals; answer/row from raw result rows).
+  - `stream-1.jsonl` … `stream-6.jsonl` + final `stream.jsonl`, `journal-1.bin` … `journal-6.bin`, `task-1-warm.log` … `task-6-warm.log`, `user-message.json`, room_ui output/error logs, `e2e-console.txt`, `e2e-console-rc.txt`
+- Per-question extracts under `per-question/`: answers, user messages, rows, telemetry, streams and journals (one each for U01..U06; exact copies for streams/journals; answer/row from raw result rows).
 - `summary.json` (per-question provenance/expected files/prompt hashes/runtime fields); `manifest.json` (sha256+sizes of raw run files and per-question files; 60 files at collect time); `collect.txt`; `run-verification.txt` (38/38 checks: six rows/order/exact prompts, budgets, delivery, stream run-id + done match, telemetry six T-288 ids, frozen files/bank/history unchanged, lock released, temp removed, per-question files present); `verify_run.py`; `collect_results.py`.
 - `question-bank` freeze: `questions-dev.json`; snapshot/plan: `sources-snapshot.json`, `plan.md`, `plan.json`, `prepare_t288.py`, `prepare.txt`; pre/post: `preconditions.txt`, `preconditions-file-checks.txt`, `run-start.txt`, `postconditions.txt`.
 

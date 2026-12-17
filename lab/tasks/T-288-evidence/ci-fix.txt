@@ -1,0 +1,4 @@
+CI for T-288:
+- commit ba4ba474, gates run 50082453908: FAILED at pointer gate only; two new broken pointers in lab/tasks/T-288-evidence/REPORT.md: `per-question/answer-UXX.txt`, `room_ui.out/err.txt` (placeholders, not real paths).
+- Fix: REPORT.md now uses real paths/prose (no unresolved backtick placeholders); local `python bin/pointers.py --check` => problems:0, rc0 (pointer-check.txt).
+- No asks rerun; raw results untouched. Follow-up commit triggers new CI.
