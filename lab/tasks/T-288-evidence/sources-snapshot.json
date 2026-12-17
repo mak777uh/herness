@@ -1,0 +1,287 @@
+{
+  "schema": "herness.external-use-1.t288.sources-snapshot.v1",
+  "task": "T-288",
+  "split": "dev",
+  "frozen_at_utc": "2026-12-17T14:53:05.164402+00:00",
+  "git_head": "ac4bdfe3c0a5fc284f85e8dd88dd6f0ad4644cbc",
+  "bank_path": "lab/reports/EXTERNAL-USE-1-HISTORY-BANK.json",
+  "bank_sha256": "50f7f4c43480a285c3124091cbdb01d5ea74ffd02e13308e0596ff689caff577",
+  "history_path": "intake/history.jsonl",
+  "history_sha256": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+  "room_manifest_sha256": "457f7e9c4a7c2e4a5340b42eda256eff149af3e9709d4d31aee51a75acd3db6c",
+  "room_manifest_note": "lab/room.json copies README.md, NOT-CLAIMED.md, docs/, failures, runs/dump, history/gitlog.txt; lab/ and parts/ are not copied into the room",
+  "files": {
+    "/mnt/README.md": {
+      "room_path": "/mnt/README.md",
+      "local_path": "README.md",
+      "in_room_copy_manifest": true,
+      "room_present_expected": true,
+      "expected_missing": false,
+      "exists_local": true,
+      "sha256": "1cbf475e508bbe62eec8f66d00a8ca05af84465acc72e4a0617711abd1d9919c",
+      "bytes": 34328,
+      "bank_recorded_sha256": "1cbf475e508bbe62eec8f66d00a8ca05af84465acc72e4a0617711abd1d9919c"
+    },
+    "/mnt/docs/LAW-AND-CELLS.md": {
+      "room_path": "/mnt/docs/LAW-AND-CELLS.md",
+      "local_path": "docs/LAW-AND-CELLS.md",
+      "in_room_copy_manifest": true,
+      "room_present_expected": true,
+      "expected_missing": false,
+      "exists_local": true,
+      "sha256": "1726982c2ed6887c978eabcb26ffe5d790e9d73892bef0d90651bd8ad0d39eaf",
+      "bytes": 12590,
+      "bank_recorded_sha256": "1726982c2ed6887c978eabcb26ffe5d790e9d73892bef0d90651bd8ad0d39eaf"
+    },
+    "/mnt/docs/API-PROVIDER-LAW.md": {
+      "room_path": "/mnt/docs/API-PROVIDER-LAW.md",
+      "local_path": "docs/API-PROVIDER-LAW.md",
+      "in_room_copy_manifest": true,
+      "room_present_expected": true,
+      "expected_missing": false,
+      "exists_local": true,
+      "sha256": "280b6469dc8623e1ec0384397ed0e439c0d5df9f44b4ed0251627715c7eb1c84",
+      "bytes": 15062,
+      "bank_recorded_sha256": "280b6469dc8623e1ec0384397ed0e439c0d5df9f44b4ed0251627715c7eb1c84"
+    },
+    "/mnt/docs/PARTS-VECDHT-R3-R4.md": {
+      "room_path": "/mnt/docs/PARTS-VECDHT-R3-R4.md",
+      "local_path": "docs/PARTS-VECDHT-R3-R4.md",
+      "in_room_copy_manifest": true,
+      "room_present_expected": true,
+      "expected_missing": false,
+      "exists_local": true,
+      "sha256": "8499e17cf1566a4972e9f4c2cfda4e070f8726e0ca50450fc06484d17d377163",
+      "bytes": 22540,
+      "bank_recorded_sha256": "8499e17cf1566a4972e9f4c2cfda4e070f8726e0ca50450fc06484d17d377163"
+    },
+    "/mnt/parts/VecDHT/README.md": {
+      "room_path": "/mnt/parts/VecDHT/README.md",
+      "local_path": null,
+      "in_room_copy_manifest": false,
+      "room_present_expected": false,
+      "expected_missing": true,
+      "exists_local": false,
+      "sha256": null,
+      "bytes": null,
+      "bank_recorded_sha256": null
+    },
+    "/mnt/docs/RECOVERY.md": {
+      "room_path": "/mnt/docs/RECOVERY.md",
+      "local_path": "docs/RECOVERY.md",
+      "in_room_copy_manifest": true,
+      "room_present_expected": true,
+      "expected_missing": false,
+      "exists_local": true,
+      "sha256": "c2212facce9b98e401ebcfa0b8747cfa669bef13690135dd24d0472de657d0a8",
+      "bytes": 30651,
+      "bank_recorded_sha256": "b6dbab27954d4ac014a0ddf2384ecf6da2677254a85c12a397af60843c66006c"
+    },
+    "/mnt/docs/SELF-EXTENSION-MVP.md": {
+      "room_path": "/mnt/docs/SELF-EXTENSION-MVP.md",
+      "local_path": "docs/SELF-EXTENSION-MVP.md",
+      "in_room_copy_manifest": true,
+      "room_present_expected": true,
+      "expected_missing": false,
+      "exists_local": true,
+      "sha256": "f75aec6dbe0cc3bd8c60d783f07a5c63f987bfa71235061d8116ba53dc4273fd",
+      "bytes": 37620,
+      "bank_recorded_sha256": "f75aec6dbe0cc3bd8c60d783f07a5c63f987bfa71235061d8116ba53dc4273fd"
+    },
+    "/mnt/docs/UNION-LAYER.md": {
+      "room_path": "/mnt/docs/UNION-LAYER.md",
+      "local_path": "docs/UNION-LAYER.md",
+      "in_room_copy_manifest": true,
+      "room_present_expected": true,
+      "expected_missing": false,
+      "exists_local": true,
+      "sha256": "ee3e91ec4fbe8fbfaf4bc6f8f5c9d6527bba2c93b354a844f96d958aeda01dab",
+      "bytes": 12558,
+      "bank_recorded_sha256": "ee3e91ec4fbe8fbfaf4bc6f8f5c9d6527bba2c93b354a844f96d958aeda01dab"
+    },
+    "/mnt/docs/COMPATIBILITY-GAS.md": {
+      "room_path": "/mnt/docs/COMPATIBILITY-GAS.md",
+      "local_path": "docs/COMPATIBILITY-GAS.md",
+      "in_room_copy_manifest": true,
+      "room_present_expected": true,
+      "expected_missing": false,
+      "exists_local": true,
+      "sha256": "af47b32a133121cfeec7d66d7f1ec7b649ede6261318a9afc4cfa950c26388cc",
+      "bytes": 16465,
+      "bank_recorded_sha256": "af47b32a133121cfeec7d66d7f1ec7b649ede6261318a9afc4cfa950c26388cc"
+    }
+  },
+  "per_question": {
+    "U01": {
+      "type": "single",
+      "provenance": "derived_replacement",
+      "expected_files": [
+        "/mnt/README.md"
+      ],
+      "expected_missing_files": [],
+      "prompt_sha256": "d4d62e90edb3c7a2e9ab36dccd3390fa0575055ed1df97c35ca8c3ff10a43462",
+      "source": {
+        "history_file": "intake/history.jsonl",
+        "history_sha256": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+        "row": 29,
+        "at": "2026-12-16T20:13:52",
+        "id": "T-20261216T201323-1b2ec309",
+        "verdict": "FAIL",
+        "original_group": "H-U13",
+        "occurrences": [
+          {
+            "row": 29,
+            "at": "2026-12-16T20:13:52",
+            "id": "T-20261216T201323-1b2ec309",
+            "verdict": "FAIL"
+          }
+        ]
+      }
+    },
+    "U02": {
+      "type": "cross",
+      "provenance": "verbatim_history",
+      "expected_files": [
+        "/mnt/docs/LAW-AND-CELLS.md",
+        "/mnt/docs/API-PROVIDER-LAW.md"
+      ],
+      "expected_missing_files": [],
+      "prompt_sha256": "1153f9c7590c04b170e96fd18485d0e4c29d2bc55ba33ce30b638a68e33596aa",
+      "source": {
+        "history_file": "intake/history.jsonl",
+        "history_sha256": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+        "row": 30,
+        "at": "2026-12-16T20:14:20",
+        "id": "T-20261216T201352-3314fff4",
+        "verdict": "FAIL",
+        "original_group": "H-U14",
+        "occurrences": [
+          {
+            "row": 30,
+            "at": "2026-12-16T20:14:20",
+            "id": "T-20261216T201352-3314fff4",
+            "verdict": "FAIL"
+          }
+        ]
+      }
+    },
+    "U03": {
+      "type": "missing",
+      "provenance": "verbatim_history",
+      "expected_files": [
+        "/mnt/docs/PARTS-VECDHT-R3-R4.md",
+        "/mnt/parts/VecDHT/README.md"
+      ],
+      "expected_missing_files": [
+        "/mnt/parts/VecDHT/README.md"
+      ],
+      "prompt_sha256": "d8c120962fc3c42e790087d69311e703c58b4dbba15ddbd4f76725740e63d560",
+      "source": {
+        "history_file": "intake/history.jsonl",
+        "history_sha256": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+        "row": 31,
+        "at": "2026-12-16T20:14:47",
+        "id": "T-20261216T201420-61f3a70f",
+        "verdict": "PASS",
+        "original_group": "H-U15",
+        "occurrences": [
+          {
+            "row": 31,
+            "at": "2026-12-16T20:14:47",
+            "id": "T-20261216T201420-61f3a70f",
+            "verdict": "PASS"
+          }
+        ]
+      }
+    },
+    "U04": {
+      "type": "ambiguous",
+      "provenance": "derived_replacement",
+      "expected_files": [
+        "/mnt/docs/RECOVERY.md",
+        "/mnt/docs/SELF-EXTENSION-MVP.md"
+      ],
+      "expected_missing_files": [],
+      "prompt_sha256": "867a5322928a9b9493e616c8a6a3ab0b4e28d6d7f774ee4977847b6e952d4393",
+      "source": {
+        "history_file": "intake/history.jsonl",
+        "history_sha256": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+        "row": 32,
+        "at": "2026-12-16T20:15:09",
+        "id": "T-20261216T201447-9f1b5a68",
+        "verdict": "FAIL",
+        "original_group": "H-U16",
+        "occurrences": [
+          {
+            "row": 32,
+            "at": "2026-12-16T20:15:09",
+            "id": "T-20261216T201447-9f1b5a68",
+            "verdict": "FAIL"
+          }
+        ]
+      }
+    },
+    "U05": {
+      "type": "single",
+      "provenance": "derived_replacement",
+      "expected_files": [
+        "/mnt/docs/RECOVERY.md"
+      ],
+      "expected_missing_files": [],
+      "prompt_sha256": "911de17dfe988247756bff0160e4641b218e7c6efce368448c3d788cdc467da3",
+      "source": {
+        "history_file": "intake/history.jsonl",
+        "history_sha256": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+        "row": 32,
+        "at": "2026-12-16T20:15:09",
+        "id": "T-20261216T201447-9f1b5a68",
+        "verdict": "FAIL",
+        "original_group": "H-U16",
+        "occurrences": [
+          {
+            "row": 32,
+            "at": "2026-12-16T20:15:09",
+            "id": "T-20261216T201447-9f1b5a68",
+            "verdict": "FAIL"
+          }
+        ]
+      }
+    },
+    "U06": {
+      "type": "cross",
+      "provenance": "verbatim_history",
+      "expected_files": [
+        "/mnt/docs/UNION-LAYER.md",
+        "/mnt/docs/COMPATIBILITY-GAS.md"
+      ],
+      "expected_missing_files": [],
+      "prompt_sha256": "f7f94ae69d45790bb638975718f53d12fae458a258090ce8e6249c0898ea5136",
+      "source": {
+        "history_file": "intake/history.jsonl",
+        "history_sha256": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+        "row": 33,
+        "at": "2026-12-16T20:15:34",
+        "id": "T-20261216T201509-3de1bf9d",
+        "verdict": "FAIL",
+        "original_group": "H-U17",
+        "occurrences": [
+          {
+            "row": 33,
+            "at": "2026-12-16T20:15:34",
+            "id": "T-20261216T201509-3de1bf9d",
+            "verdict": "FAIL"
+          }
+        ]
+      }
+    }
+  },
+  "deltas_vs_t287_bank_observed_local": [
+    {
+      "room_path": "/mnt/docs/RECOVERY.md",
+      "bank_recorded_sha256": "b6dbab27954d4ac014a0ddf2384ecf6da2677254a85c12a397af60843c66006c",
+      "frozen_sha256": "c2212facce9b98e401ebcfa0b8747cfa669bef13690135dd24d0472de657d0a8",
+      "reason": "docs/RECOVERY.md gained T-286 section 11 (commit ac4bdfe3) after T-287 bank was built; current HEAD snapshot is frozen for T-288"
+    }
+  ],
+  "frozen_snapshot_sha256": "e405fcde26c72827772edd551ff0cc81cf3d1031645255089bde6ad7ca06d823"
+}

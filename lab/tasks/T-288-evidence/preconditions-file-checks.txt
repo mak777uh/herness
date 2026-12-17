@@ -1,0 +1,18 @@
+[ok] bank sha frozen
+[ok] history sha unchanged
+[ok] frozen documents unchanged — snapshot=e405fcde26c72827772edd551ff0cc81cf3d1031645255089bde6ad7ca06d823
+[ok] exactly six dev questions in bank
+[ok] questions file exactly six dev in order
+[ok] all question prompts exact bank wording
+[ok] all questions suite=rough for runner selection
+[ok] no holdout prompt/id in questions file
+[ok] questions expected files match bank
+[ok] snapshot has 9 expected path entries
+[ok] only expected missing is VecDHT README
+[ok] snapshot delta is only RECOVERY
+[ok] port 8792 free
+[ok] port 8797 free
+[ok] active 8791 is listening (untouched)
+[ok] single-flight lock absent
+[ok] active guard output expected ok (external check rc0)
+T-288 preconditions file checks: 17/17 ok

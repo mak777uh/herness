@@ -1,0 +1,46 @@
+[ok] six rows exactly — 6
+[ok] row ids U01..U06 in order
+[ok] every prompt exact frozen bank wording
+[ok] prompt hashes match frozen snapshot
+[ok] all calls <= 24 budget — [3, 9, 1, 3, 4, 11]
+[ok] all seconds <= 420 budget — [19.3, 55.6, 4.3, 11.1, 23.8, 39.0]
+[ok] all rows delivered (delivery_failed false)
+[ok] all rows have nonempty raw answer
+[ok] telemetry matches rows
+[ok] six T-288 run ids in telemetry — 6
+[ok] telemetry file has six T-288 rows plus retained pre-existing rows — lines=9; preexisting=3
+[ok] telemetry fields consistent with result rows (finished_at timezone normalized)
+[ok] U01 stream exists/id matches telemetry — run=T-20261217T175429-f45dd142; stream_ids=['T-20261217T175429-f45dd142']
+[ok] U01 journal nonempty — 29767
+[ok] U01 stream has done event — last=done
+[ok] U02 stream exists/id matches telemetry — run=T-20261217T175449-f9a9254b; stream_ids=['T-20261217T175449-f9a9254b']
+[ok] U02 journal nonempty — 70362
+[ok] U02 stream has done event — last=done
+[ok] U03 stream exists/id matches telemetry — run=T-20261217T175544-6b8155ec; stream_ids=['T-20261217T175544-6b8155ec']
+[ok] U03 journal nonempty — 1540
+[ok] U03 stream has done event — last=done
+[ok] U04 stream exists/id matches telemetry — run=T-20261217T175549-d11cbcf7; stream_ids=['T-20261217T175549-d11cbcf7']
+[ok] U04 journal nonempty — 28000
+[ok] U04 stream has done event — last=done
+[ok] U05 stream exists/id matches telemetry — run=T-20261217T175600-ef0dcb83; stream_ids=['T-20261217T175600-ef0dcb83']
+[ok] U05 journal nonempty — 37786
+[ok] U05 stream has done event — last=done
+[ok] U06 stream exists/id matches telemetry — run=T-20261217T175624-62d76a07; stream_ids=['T-20261217T175624-62d76a07']
+[ok] U06 journal nonempty — 96903
+[ok] U06 stream has done event — last=done
+[ok] frozen docs unchanged after
+[ok] bank unchanged after
+[ok] history unchanged after
+[ok] lock released
+[ok] raw temp root removed
+[ok] six per-question answer files present
+[ok] six per-question stream files present
+[ok] six per-question journal files present
+T-288 run verification: 38/38 ok; failed=0
+raw rows summary:
+  U01: verdict=PASS kind=ok calls=3 seconds=19.3 http_seconds=19.34 answer_chars=1146 first_feedback_ms=38
+  U02: verdict=FAIL kind=error calls=9 seconds=55.6 http_seconds=55.63 answer_chars=45 first_feedback_ms=30
+  U03: verdict=PASS kind=ok calls=1 seconds=4.3 http_seconds=4.37 answer_chars=170 first_feedback_ms=32
+  U04: verdict=PASS kind=ok calls=3 seconds=11.1 http_seconds=11.14 answer_chars=30 first_feedback_ms=28
+  U05: verdict=PASS kind=ok calls=4 seconds=23.8 http_seconds=23.85 answer_chars=1248 first_feedback_ms=33
+  U06: verdict=FAIL kind=stalled calls=11 seconds=39.0 http_seconds=39.05 answer_chars=56 first_feedback_ms=27

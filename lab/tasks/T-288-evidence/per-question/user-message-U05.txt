@@ -1,0 +1,12 @@
+Уже реализовано / проверено:
+
+1. **rescue-agent в очищенном окружении** — RECOVERY.md:136 «rescue-agent запущен с очищенным env (без HERNESS_*/провайдерских ключей): rc=0, `model_used=false`, `network_used=false`»
+2. **break-glass CLI без UI/модели/сети** — RECOVERY.md:138 «break-glass CLI без UI/комнаты/модели/сети: status, wrong auth rc=2, safe-mode-on, disable-all, restore-image, safe-mode-off»
+3. **launcher foundation (T-286)** — RECOVERY.md:170 «добавлен host-level launcher foundation core/recovery_launcher.py + bin/recovery_launcher.py»; проверка — :172 «tests/t286_recovery_launcher_cases.py 18/18»
+
+Будущее / не реализовано:
+
+1. **Реальный запуск launcher/safe-mode/UI** — RECOVERY.md:145-146 «**Реальный launcher/safe-mode/UI-старт** (L1/L2, автоматический выбор профиля, watchdog как Windows Task Scheduler/service) — не реализовано/не деплоилось в этом срезе»
+2. **Подписанные обновления, защищённый audit, live-проверки** — RECOVERY.md:174 «**Остаётся (не закрыто):** … signed staged update/multi-version LKG; immutable protected audit/trust boundary; live QEMU/room fault injections; active/G1/owner acceptance»
+
+DONE Таблица составлена по /mnt/docs/RECOVERY.md: сделано — строки 136, 138, 170/172; будущее — строки 145-146, 174.

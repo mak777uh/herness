@@ -1,0 +1,21 @@
+{
+  "run": "T-20261217T175429-f45dd142",
+  "cell": "herness",
+  "wall_ms": 18316,
+  "total_ms": 19043,
+  "enqueue_to_worker_ms": 727,
+  "warm_boot_ms": 4754,
+  "warm_ask_ms": 16653,
+  "provider_ms": 9192,
+  "room_ms": 7461,
+  "first_feedback_ms": 38,
+  "output_tokens": 158,
+  "reasoning_tokens": 120,
+  "calls": 3,
+  "status": "PASS",
+  "verdict": "PASS",
+  "model": "deepseek-v4.1-flash",
+  "reasoning_effort": null,
+  "trace_id": "a0507d1f09834953a6977c9ed66d6504",
+  "finished_at": "2026-12-17T17:54:48+03:00"
+}

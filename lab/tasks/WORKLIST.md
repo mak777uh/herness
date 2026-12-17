@@ -1,23 +1,20 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T14:50:24Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T14:59:15Z`.
 
 ## Сводка
 - всего задач: 183
-- open: 1; active: 0; blocked: 54; done: 128
+- open: 0; active: 0; blocked: 54; done: 129
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-288` — EXTERNAL-USE-1 dev batch: execute 6 history-sourced U01..U06 on temp herness (owner-authorized)
-  - goal: Owner direct: use real owner questions from Harness history and turn into tasks. T-287 bank gives dev specs EXTERNAL-USE-1-D01..D06 (U01..U06) with provenance; run ONLY dev half (6 asks) on temp stand 8792/8797 with single-flight lock, temp root, read-only tools list/read/search, no write/shell, budget 24 steps / 420s per question, no retries/reruns, no active root/GUI. Preserve exact prompts/expected files/split; use frozen source snapshot; record per-question result/stream/telemetry/calls/seconds/answer and raw provenance; no holdout leak/tuning. Evaluation/adjudication separate; no impact claim yet. Stop/report if lock/temp/active guard/preconditions not met; no prompt/default/sealed/accept/loopmod/gates changes.
-  - acceptance: 6 dev questions executed under temp guard or honest stop; raw result/stream/telemetry preserved; no active/holdout changes; evidence/commit/CI; results ready for adjudication.
+- нет готовых open-задач.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-288` · impact 5 · L · tie 35 — EXTERNAL-USE-1 dev batch: execute 6 history-sourced U01..U06 on temp herness (owner-authorized)
-  - acceptance: 6 dev questions executed under temp guard or honest stop; raw result/stream/telemetry preserved; no active/holdout changes; evidence/commit/CI; results ready for adjudication.
+- —
 
 ## Активные
 
@@ -136,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-288` — PASS · 2026-12-17T14:59:15Z — EXTERNAL-USE-1 dev batch: execute 6 history-sourced U01..U06 on temp herness (owner-authorized)
 - `T-286` — PASS · 2026-12-17T14:50:24Z — D-83 recovery first bounded slice (owner-authorized): launcher/safe-mode/LKG/watchdog foundation, temp+tests
 - `T-285` — PASS · 2026-12-17T14:40:01Z — E-0212 B1/B5 live dev on existing parents (owner-authorized; 4 asks, cap 48 calls/300s per parent, no retries)
 - `T-287` — PASS · 2026-12-17T14:32:18Z — EXTERNAL-USE-1: build bank from Harness history (owner: take real questions from history, turn into tasks)
@@ -155,7 +153,6 @@
 - `T-271` — PASS · 2026-12-17T05:58:25Z — Execute sealed E-0210 pilot: default vs low reasoning_effort, n=4/arm, quality/cost guards
 - `T-270` — PASS · 2026-12-17T05:44:03Z — E-0209 follow-up: provider/effort candidate prereg for M1 (controlled, no default change yet)
 - `T-269` — PASS · 2026-12-17T05:27:13Z — E-0209 controlled M1 latency split: execute mock/real blocks with phase timestamps (no threshold relax)
-- `T-268` — PASS · 2026-12-17T05:09:13Z — M1 remaining >4s: analyze latest telemetry / controlled latency next step after audit fixes
 
 ## Stuck-guard
 

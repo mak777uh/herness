@@ -1,0 +1,73 @@
+{
+  "status": "batch_completed_rows_preserved",
+  "run_dir": "C:\\111\\herness\\lab\\tasks\\T-288-evidence\\raw-dev\\20261217-175353",
+  "rows": [
+    {
+      "question_id": "U01",
+      "verdict": "PASS",
+      "kind": "ok",
+      "seconds": 19.3,
+      "calls": 3,
+      "answer_chars": 1146,
+      "prompt_exact_match": true,
+      "diagnostic": null,
+      "delivery_failed": false
+    },
+    {
+      "question_id": "U02",
+      "verdict": "FAIL",
+      "kind": "error",
+      "seconds": 55.6,
+      "calls": 9,
+      "answer_chars": 45,
+      "prompt_exact_match": true,
+      "diagnostic": null,
+      "delivery_failed": false
+    },
+    {
+      "question_id": "U03",
+      "verdict": "PASS",
+      "kind": "ok",
+      "seconds": 4.3,
+      "calls": 1,
+      "answer_chars": 170,
+      "prompt_exact_match": true,
+      "diagnostic": null,
+      "delivery_failed": false
+    },
+    {
+      "question_id": "U04",
+      "verdict": "PASS",
+      "kind": "ok",
+      "seconds": 11.1,
+      "calls": 3,
+      "answer_chars": 30,
+      "prompt_exact_match": true,
+      "diagnostic": null,
+      "delivery_failed": false
+    },
+    {
+      "question_id": "U05",
+      "verdict": "PASS",
+      "kind": "ok",
+      "seconds": 23.8,
+      "calls": 4,
+      "answer_chars": 1248,
+      "prompt_exact_match": true,
+      "diagnostic": null,
+      "delivery_failed": false
+    },
+    {
+      "question_id": "U06",
+      "verdict": "FAIL",
+      "kind": "stalled",
+      "seconds": 39.0,
+      "calls": 11,
+      "answer_chars": 56,
+      "prompt_exact_match": true,
+      "diagnostic": null,
+      "delivery_failed": false
+    }
+  ],
+  "files_manifested": 60
+}

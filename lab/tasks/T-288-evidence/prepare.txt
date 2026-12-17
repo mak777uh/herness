@@ -1,0 +1,23 @@
+{
+  "dev_ids": [
+    "U01",
+    "U02",
+    "U03",
+    "U04",
+    "U05",
+    "U06"
+  ],
+  "bank_sha256": "50f7f4c43480a285c3124091cbdb01d5ea74ffd02e13308e0596ff689caff577",
+  "history_sha256": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+  "frozen_snapshot_sha256": "e405fcde26c72827772edd551ff0cc81cf3d1031645255089bde6ad7ca06d823",
+  "snapshot_files": 9,
+  "deltas": [
+    {
+      "room_path": "/mnt/docs/RECOVERY.md",
+      "bank_recorded_sha256": "b6dbab27954d4ac014a0ddf2384ecf6da2677254a85c12a397af60843c66006c",
+      "frozen_sha256": "c2212facce9b98e401ebcfa0b8747cfa669bef13690135dd24d0472de657d0a8",
+      "reason": "docs/RECOVERY.md gained T-286 section 11 (commit ac4bdfe3) after T-287 bank was built; current HEAD snapshot is frozen for T-288"
+    }
+  ],
+  "questions_path": "C:\\111\\herness\\lab\\tasks\\T-288-evidence\\questions-dev.json"
+}

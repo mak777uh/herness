@@ -1,0 +1,71 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-288-evidence/REPORT.md",
+      "sha256": "354e8d64214fa6c62c899560937062006b1dcfd780ae4341906cc4c0337e09b5"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-288-evidence/summary.json",
+      "sha256": "6ce6b30b14b934fff0251df4277028e809a8cf2c7dd5b4786182d47981019782"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-288-evidence/manifest.json",
+      "sha256": "5310be12a3b0fca2d4d2084c79abb4d9af49f4ee6a917944f75e44f23885716b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-288-evidence/sources-snapshot.json",
+      "sha256": "20f381845d5bc97fb8a282e98d3c94ac65f0ec2902d52b77e52d580a0b5a4487"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-288-evidence/questions-dev.json",
+      "sha256": "b230d30055cc3a0951b0ee08ae0e8df038a48c6da0c2c791524fb50c71b11a24"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-288-evidence/plan.json",
+      "sha256": "ae917f2ed0d772b3e09067ddb2d382f956c5f92614382cc0b38adcb95fca2b4d"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-288-evidence/run-verification.txt",
+      "sha256": "8c8a0c99b3ccef9d32dd4fb2fb767db31b77c5cca48063462d6c986863876e43"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-288-evidence/preconditions.txt",
+      "sha256": "268a7f7a09149ee50402749b389ba75b7024444b0f129706cb4a5ccaf4340e90"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-288-evidence/postconditions.txt",
+      "sha256": "fdc9d1d825084e315e083d95ac664698a7ca2d3dde7d6a1276c988661390ac17"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-288-evidence/raw-dev/20261217-175353/result.json",
+      "sha256": "f0f50fe337a643fb51257e327acc0bfafef59c9f56af17694805f2e1def8aa9b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-288-evidence/raw-dev/20261217-175353/telemetry.jsonl",
+      "sha256": "1af956bda8c9842b2e6d26cdd036156196d62ed7cde618e8a5d0c0803e0bd7b8"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-288-evidence/raw-dev/20261217-175353/stream.jsonl",
+      "sha256": "d9227dca8ac6638241e928d6e12dc0e4b4f29a4175a7c02b934258370fb4c5d8"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-288-evidence/raw-dev/20261217-175353/user-message.json",
+      "sha256": "f80f0e6cd26031885120d87966490bc211a7822a2287262afadf8d0433ff44bb"
+    }
+  ],
+  "limitations": "T-288 PASS: exactly six dev asks U01..U06 (T-287 D01..D06) executed in one temp batch 20261217-175353 on stand 8792/8797 with single-flight lock, temp root temp-e2e-20261217-175353, 6 rows, no retries/reruns, runner rc0; lock released and temp removed; active 8791 PID 7124 + GUI 31092 + warm/qemu untouched; active guard rc0 before/after. Frozen bank sha256 50f7f4c43480a285c3124091cbdb01d5ea74ffd02e13308e0596ff689caff577; history sha256 e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e unchanged before/after; frozen docs snapshot sha256 e405fcde26c72827772edd551ff0cc81cf3d1031645255089bde6ad7ca06d823; all six prompts exact bank text (per-row prompt hashes verified), only dev sources H-U13..H-U17, no holdout/tuning; bank observed snapshot delta only docs/RECOVERY.md (T-286 §11; bank b6dbab.. -> frozen c2212f..), recorded pre-run. Budget: room_ui criteria max_steps=24, tools read/list/search, must_not_call write, timeout 420s/question; all rows calls [3,9,1,3,4,11] <=24 and seconds [19.3,55.6,4.3,11.1,23.8,39.0] <=420; all delivered (delivery_failed=false, diagnostic null). RAW runtime rows (NOT adjudicated): U01 PASS/ok 3 calls 19.3s 1146 chars; U02 FAIL/error 9 calls 55.6s 45 chars 'остановлен: ответ модели обрезан (попыток 10)'; U03 PASS/ok 1 call 4.3s 170 chars raw DSML tool markup; U04 PASS/ok 3 calls 11.1s 30 chars 'read /mnt/docs/RECOVERY.md 136'; U05 PASS/ok 4 calls 23.8s 1248 chars; U06 FAIL/stalled 11 calls 39.0s 56 chars 'остановлен: застой: 3 результата подряд без новых данных'; total 31 calls/153.1s. Preserved raw-dev/20261217-175353/{result.json,stream-1..6.jsonl,stream.jsonl,journal-1..6.bin,telemetry.jsonl,warm logs,user-message.json,room_ui logs,e2e-console} plus per-question/{answer,user-message,row,telemetry,stream,journal} for U01..U06, summary.json, manifest.json (60 files), plan/snapshot/pre-post conditions; raw telemetry contains 3 pre-existing copied repo rows (run IDs T-20261217T072227-cda68ee2, ...072252-6d7183ec, ...072324-5267a86a) plus six T-288 run-id rows T-20261217T175429-f45dd142 .. T-20261217T175624-62d76a07; per-question telemetry extracts ours; filter by run id. Verification 38/38 (six rows/order/exact prompts, budgets, delivery, stream id+done, telemetry six T-288 ids, frozen files/bank/history unchanged, lock released/temp removed, per-question files); preconditions 17/17; py_compile rc0. LIMITS: dev/post-hoc only, NOT held-out/rollout/M1; no semantic/owner acceptance or impact claim; adjudication separate; no prompt/default/sealed/accept/loopmod/gates/active changes; no product code changes in T-288. Raw anomalies listed only for the separate adjudicator; raw files are source of truth."
+}

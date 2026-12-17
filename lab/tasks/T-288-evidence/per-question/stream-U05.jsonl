@@ -1,0 +1,17 @@
+{"type":"run_start","id":"T-20261217T175600-ef0dcb83","t_ms":0}
+{"type":"phase","phase":"thinking","t_ms":0}
+{"type": "llm_start", "call": 1, "model": "deepseek-v4.1-flash"}
+{"type": "tool_call", "name": "read", "args": "/mnt/docs/RECOVERY.md"}
+{"type": "tool_result", "name": "read", "ok": true}
+{"type": "llm_start", "call": 2, "model": "deepseek-v4.1-flash"}
+{"type": "tool_call", "name": "read", "args": "/mnt/docs/RECOVERY.md 44"}
+{"type": "tool_result", "name": "read", "ok": true}
+{"type": "llm_start", "call": 3, "model": "deepseek-v4.1-flash"}
+{"type": "tool_call", "name": "read", "args": "/mnt/docs/RECOVERY.md 85"}
+{"type": "tool_result", "name": "read", "ok": true}
+{"type": "llm_start", "call": 4, "model": "deepseek-v4.1-flash"}
+{"type": "tool_call", "name": "read", "args": "/mnt/docs/RECOVERY.md 136"}
+{"type": "tool_result", "name": "read", "ok": true}
+{"type": "llm_start", "call": 5, "model": "deepseek-v4.1-flash"}
+{"type": "usage", "call": null, "usage": {"input_tokens": 8529, "output_tokens": 1380, "total_tokens": 13365, "cache_read_tokens": 3456, "cache_write_tokens": null, "reasoning_tokens": 440, "estimated": false, "billed_input": 11985, "total": 13365, "cache_hit_rate": 0.28836}, "t_ms": 22800}
+{"type": "done", "verdict": "PASS", "seconds": 22.8, "t_ms": 22800, "first_feedback_ms": 33}

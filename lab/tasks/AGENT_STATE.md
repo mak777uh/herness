@@ -1,11 +1,10 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-17T14:50:24Z`; задач: 183; open: 1; active: 0; blocked: 54; done: 128; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-17T14:59:15Z`; задач: 183; open: 0; active: 0; blocked: 54; done: 129; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-288` — EXTERNAL-USE-1 dev batch: execute 6 history-sourced U01..U06 on temp herness (owner-authorized)
-- acceptance: 6 dev questions executed under temp guard or honest stop; raw result/stream/telemetry preserved; no active/holdout changes; evidence/commit/CI; results ready for adjudication.
+- готовых open-задач нет; см. вопросы и blocked.
 
 ## Активные
 

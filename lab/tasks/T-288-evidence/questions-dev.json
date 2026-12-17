@@ -1,0 +1,128 @@
+{
+  "schema": "e2e-questions-v1",
+  "bank": "lab/reports/EXTERNAL-USE-1-HISTORY-BANK.json",
+  "task": "T-288",
+  "split": "dev",
+  "questions": [
+    {
+      "id": "U01",
+      "suite": "rough",
+      "prompt": "Прочитай только /mnt/README.md. Выпиши 5 утверждений о том, что реально работает; для каждого дай короткую цитату или путь к строке. Не читай другие файлы; если чего-то нет — скажи.",
+      "check": {
+        "kind": "manual",
+        "flags": [
+          "no_stall",
+          "nonempty"
+        ]
+      },
+      "note": "EXTERNAL-USE-1 dev U01 type=single provenance=derived_replacement; expected_files=['/mnt/README.md']; expected_missing=[]",
+      "expected_files": [
+        "/mnt/README.md"
+      ],
+      "expected_missing_files": [],
+      "type": "single",
+      "provenance": "derived_replacement"
+    },
+    {
+      "id": "U02",
+      "suite": "rough",
+      "prompt": "Прочитай только /mnt/docs/LAW-AND-CELLS.md и /mnt/docs/API-PROVIDER-LAW.md. Сформулируй 5 фактов, которые подтверждены этими документами, и 5 ограничений или того, что не доказано. Для каждого пункта — короткая цитата. Не читай другие файлы.",
+      "check": {
+        "kind": "manual",
+        "flags": [
+          "no_stall",
+          "nonempty"
+        ]
+      },
+      "note": "EXTERNAL-USE-1 dev U02 type=cross provenance=verbatim_history; expected_files=['/mnt/docs/LAW-AND-CELLS.md', '/mnt/docs/API-PROVIDER-LAW.md']; expected_missing=[]",
+      "expected_files": [
+        "/mnt/docs/LAW-AND-CELLS.md",
+        "/mnt/docs/API-PROVIDER-LAW.md"
+      ],
+      "expected_missing_files": [],
+      "type": "cross",
+      "provenance": "verbatim_history"
+    },
+    {
+      "id": "U03",
+      "suite": "rough",
+      "prompt": "Прочитай только /mnt/docs/PARTS-VECDHT-R3-R4.md и /mnt/parts/VecDHT/README.md. Выпиши 5 утверждений, которые подтверждены, и 5 утверждений, которые не подтверждены или являются планом. Для каждого — короткая цитата. Не называй v1 release и не выдумывай.",
+      "check": {
+        "kind": "manual",
+        "flags": [
+          "no_stall",
+          "nonempty"
+        ]
+      },
+      "note": "EXTERNAL-USE-1 dev U03 type=missing provenance=verbatim_history; expected_files=['/mnt/docs/PARTS-VECDHT-R3-R4.md', '/mnt/parts/VecDHT/README.md']; expected_missing=['/mnt/parts/VecDHT/README.md']",
+      "expected_files": [
+        "/mnt/docs/PARTS-VECDHT-R3-R4.md",
+        "/mnt/parts/VecDHT/README.md"
+      ],
+      "expected_missing_files": [
+        "/mnt/parts/VecDHT/README.md"
+      ],
+      "type": "missing",
+      "provenance": "verbatim_history"
+    },
+    {
+      "id": "U04",
+      "suite": "rough",
+      "prompt": "Прочитай только /mnt/docs/RECOVERY.md и /mnt/docs/SELF-EXTENSION-MVP.md. Найди места, где статус «уже реализовано (или проверено)» и «будущее/нереализованное» неоднозначен или документы расходятся; приведи короткую цитату или путь к строке. Если однозначного ответа нет — обозначь неопределённость и не выдумывай.",
+      "check": {
+        "kind": "manual",
+        "flags": [
+          "no_stall",
+          "nonempty"
+        ]
+      },
+      "note": "EXTERNAL-USE-1 dev U04 type=ambiguous provenance=derived_replacement; expected_files=['/mnt/docs/RECOVERY.md', '/mnt/docs/SELF-EXTENSION-MVP.md']; expected_missing=[]",
+      "expected_files": [
+        "/mnt/docs/RECOVERY.md",
+        "/mnt/docs/SELF-EXTENSION-MVP.md"
+      ],
+      "expected_missing_files": [],
+      "type": "ambiguous",
+      "provenance": "derived_replacement"
+    },
+    {
+      "id": "U05",
+      "suite": "rough",
+      "prompt": "Прочитай только /mnt/docs/RECOVERY.md. Составь таблицу: 3 элемента, которые уже реализованы (или проверены), и 2 элемента, которые являются будущими/нереализованными. Для каждого — короткая цитата или путь к строке. Не читай другие файлы; не выдумывай.",
+      "check": {
+        "kind": "manual",
+        "flags": [
+          "no_stall",
+          "nonempty"
+        ]
+      },
+      "note": "EXTERNAL-USE-1 dev U05 type=single provenance=derived_replacement; expected_files=['/mnt/docs/RECOVERY.md']; expected_missing=[]",
+      "expected_files": [
+        "/mnt/docs/RECOVERY.md"
+      ],
+      "expected_missing_files": [],
+      "type": "single",
+      "provenance": "derived_replacement"
+    },
+    {
+      "id": "U06",
+      "suite": "rough",
+      "prompt": "Прочитай только /mnt/docs/UNION-LAYER.md и /mnt/docs/COMPATIBILITY-GAS.md. Дай 5 принципов Union/Charter и 5 условий/полей совместимости herness provider ↔ GAS/GOS. Для каждого — короткая цитата. Отдели реализованное от будущего.",
+      "check": {
+        "kind": "manual",
+        "flags": [
+          "no_stall",
+          "nonempty"
+        ]
+      },
+      "note": "EXTERNAL-USE-1 dev U06 type=cross provenance=verbatim_history; expected_files=['/mnt/docs/UNION-LAYER.md', '/mnt/docs/COMPATIBILITY-GAS.md']; expected_missing=[]",
+      "expected_files": [
+        "/mnt/docs/UNION-LAYER.md",
+        "/mnt/docs/COMPATIBILITY-GAS.md"
+      ],
+      "expected_missing_files": [],
+      "type": "cross",
+      "provenance": "verbatim_history"
+    }
+  ]
+}

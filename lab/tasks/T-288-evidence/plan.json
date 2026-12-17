@@ -1,0 +1,158 @@
+{
+  "schema": "herness.external-use-1.t288.run-plan.v1",
+  "task": "T-288",
+  "status": "preregistered_not_yet_run",
+  "created_at_utc": "2026-12-17T14:53:05.223587+00:00",
+  "owner_authorization": "Owner direct 17.12: use real history questions and turn into tasks; T-288 dev batch authorized by lead",
+  "scope": "ONLY dev half U01..U06 (EXTERNAL-USE-1-D01..D06) from T-287 bank; holdout U07..U12 never selected/read as prompts",
+  "questions": [
+    {
+      "id": "U01",
+      "type": "single",
+      "provenance": "derived_replacement",
+      "prompt_sha256": "d4d62e90edb3c7a2e9ab36dccd3390fa0575055ed1df97c35ca8c3ff10a43462",
+      "expected_files": [
+        "/mnt/README.md"
+      ],
+      "expected_missing_files": []
+    },
+    {
+      "id": "U02",
+      "type": "cross",
+      "provenance": "verbatim_history",
+      "prompt_sha256": "1153f9c7590c04b170e96fd18485d0e4c29d2bc55ba33ce30b638a68e33596aa",
+      "expected_files": [
+        "/mnt/docs/LAW-AND-CELLS.md",
+        "/mnt/docs/API-PROVIDER-LAW.md"
+      ],
+      "expected_missing_files": []
+    },
+    {
+      "id": "U03",
+      "type": "missing",
+      "provenance": "verbatim_history",
+      "prompt_sha256": "d8c120962fc3c42e790087d69311e703c58b4dbba15ddbd4f76725740e63d560",
+      "expected_files": [
+        "/mnt/docs/PARTS-VECDHT-R3-R4.md",
+        "/mnt/parts/VecDHT/README.md"
+      ],
+      "expected_missing_files": [
+        "/mnt/parts/VecDHT/README.md"
+      ]
+    },
+    {
+      "id": "U04",
+      "type": "ambiguous",
+      "provenance": "derived_replacement",
+      "prompt_sha256": "867a5322928a9b9493e616c8a6a3ab0b4e28d6d7f774ee4977847b6e952d4393",
+      "expected_files": [
+        "/mnt/docs/RECOVERY.md",
+        "/mnt/docs/SELF-EXTENSION-MVP.md"
+      ],
+      "expected_missing_files": []
+    },
+    {
+      "id": "U05",
+      "type": "single",
+      "provenance": "derived_replacement",
+      "prompt_sha256": "911de17dfe988247756bff0160e4641b218e7c6efce368448c3d788cdc467da3",
+      "expected_files": [
+        "/mnt/docs/RECOVERY.md"
+      ],
+      "expected_missing_files": []
+    },
+    {
+      "id": "U06",
+      "type": "cross",
+      "provenance": "verbatim_history",
+      "prompt_sha256": "f7f94ae69d45790bb638975718f53d12fae458a258090ce8e6249c0898ea5136",
+      "expected_files": [
+        "/mnt/docs/UNION-LAYER.md",
+        "/mnt/docs/COMPATIBILITY-GAS.md"
+      ],
+      "expected_missing_files": []
+    }
+  ],
+  "order": [
+    "U01",
+    "U02",
+    "U03",
+    "U04",
+    "U05",
+    "U06"
+  ],
+  "runner": {
+    "script": "C:/111/herness-lab/e2e-headless.ps1",
+    "command": "e2e-headless.ps1 -QuestionsPath C:/111/herness/lab/tasks/T-288-evidence/questions-dev.json -Suite rough -OutDir C:/111/herness/lab/tasks/T-288-evidence/raw-dev -TimeoutSec 420",
+    "temp_ports": [
+      8792,
+      8797
+    ],
+    "single_flight_lock": "C:/111/herness-lab/ops/harness.lock",
+    "temp_root_pattern": "C:/111/herness-lab/temp-e2e-<stamp>",
+    "active_root_never_used": true,
+    "batch": "one invocation, six asks sequentially, no retries/reruns"
+  },
+  "budget": {
+    "max_steps_per_question": 24,
+    "timeout_s_per_question": 420,
+    "asks": 6
+  },
+  "tools": {
+    "allowed": [
+      "list",
+      "read",
+      "search"
+    ],
+    "forbidden": [
+      "write",
+      "shell"
+    ],
+    "room_ui_criteria": "max_steps=24, max_allowance=0.1, must_not_call=['write'], tools=['search','list','read']"
+  },
+  "frozen_snapshot_sha256": "e405fcde26c72827772edd551ff0cc81cf3d1031645255089bde6ad7ca06d823",
+  "snapshot_deltas": [
+    {
+      "room_path": "/mnt/docs/RECOVERY.md",
+      "bank_recorded_sha256": "b6dbab27954d4ac014a0ddf2384ecf6da2677254a85c12a397af60843c66006c",
+      "frozen_sha256": "c2212facce9b98e401ebcfa0b8747cfa669bef13690135dd24d0472de657d0a8",
+      "reason": "docs/RECOVERY.md gained T-286 section 11 (commit ac4bdfe3) after T-287 bank was built; current HEAD snapshot is frozen for T-288"
+    }
+  ],
+  "preserve": {
+    "outdir": "lab/tasks/T-288-evidence/raw-dev",
+    "per_question": [
+      "raw result row (answer, verdict, kind, seconds, calls, metrics, telemetry)",
+      "stream-<idx>.jsonl",
+      "journal-<idx>.bin",
+      "task-<idx>-* logs",
+      "telemetry.jsonl",
+      "answer-UXX.txt and telemetry-UXX.json extracted read-only after run"
+    ],
+    "run_files": [
+      "room_ui.out.txt",
+      "room_ui.err.txt",
+      "result.json",
+      "telemetry.jsonl",
+      "stream.jsonl",
+      "user-message.json"
+    ],
+    "no_rerun": "If any row fails/truncates/unknown or runner aborts, preserve rows and stop; do not retry or rerun."
+  },
+  "preconditions_required": [
+    "lock absent, temp ports 8792/8797 free, only active 8791/GUI 31092 untouched",
+    "python bin/active_guard.py --root C:/111/herness returns rc0",
+    "T-287 bank hash 50f7f4c43480a285c3124091cbdb01d5ea74ffd02e13308e0596ff689caff577; history hash e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+    "frozen docs snapshot recorded; bank snapshot delta only RECOVERY.md (T-286 §11), current HEAD snapshot used for all six",
+    "no other temp runner/lock; e2e-headless.ps1 syntax parse ok; questions-dev.json has exactly six dev prompts and no holdout"
+  ],
+  "stop_conditions": [
+    "lock present / temp port occupied / active guard blocked / snapshot or bank hash mismatch / runner aborts",
+    "then do not rerun; save preconditions/partial logs, report honest stop"
+  ],
+  "evaluation": "SEPARATE; no adjudication/acceptance/impact claim in T-288; preserve raw rows for independent evaluation; no holdout tuning",
+  "limits": [
+    "live dev asks on temp stand only; not held-out/rollout/M1",
+    "no prompt/default/sealed/accept/loopmod/gates/active changes"
+  ]
+}
