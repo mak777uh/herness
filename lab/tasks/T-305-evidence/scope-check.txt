@@ -1,0 +1,5 @@
+T-305 staged code/frozen files (must be empty):
+
+T-305 staged intake/runs files (must be empty):
+
+Only docs/ARCHITECTURE STATUS WHERE PLAN-AUTONOMY AUDIT-2 notes + T-305 report/evidence/result + board/worklist/agentstate staged; no code/loopmod/sealed/active/network/LLM changes.

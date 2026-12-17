@@ -1,6 +1,8 @@
 # План автономной разработки herness (для внешних аудитов)
 
-Обновлён 04.12.2026. Владелец: ilia vladimirov (mak777uh). Ведущий агент: Vibe (Mistral/GLM).
+> **ARCHIVAL PLAN (04.12.2026) — NOT CURRENT (T-305).** Superseded by owner redirect D-103…D-116 and docs/HERNESS-OPTIMAL-PLAN-2026-12-18.md; current lab plan status: C:/111/herness-lab/STATUS.md; Audit 2 facts: lab/reports/AUDIT-2-CODE-SECURITY-20261217.md. Preserved for history; numbers/statuses below are not current.
+
+Обновлён 04.12.2026 (архив; T-305 banner 17.12.2026). Владелец: ilia vladimirov (mak777uh). Ведущий агент: Vibe (Mistral/GLM).
 Актуальный полный список задач ведётся агентом вне репо (сквозная нумерация 1–56, фазы A–K);
 в репо его зеркала — носители состояния: `lab/registry.json` (`lab/registry.json`) (реестр
 экспериментов со статусами), `docs/WHERE-I-STOPPED.md` (`docs/WHERE-I-STOPPED.md`) (блок на каждый

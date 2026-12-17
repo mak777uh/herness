@@ -1,6 +1,8 @@
 # STATUS — где мы сейчас
 
-Обновлено: 29.10.2026, конец сессии. Следующее действие — M2.
+> **ARCHIVAL SNAPSHOT — NOT CURRENT.** Last updated 29.10.2026; preserved for history (T-305). Current plan: docs/HERNESS-OPTIMAL-PLAN-2026-12-18.md; current lab status/GOAL/ROADMAP: C:/111/herness-lab/STATUS.md (outside repo); Audit 2 facts: lab/reports/AUDIT-2-CODE-SECURITY-20261217.md. Do not use this file for current readiness/numbers.
+
+Обновлено: 29.10.2026, конец сессии (архив; T-305 banner 17.12.2026). Следующее действие — M2 (историческое).
 
 ## Одной строкой
 

@@ -1,29 +1,27 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T20:13:34Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T20:20:04Z`.
 
 ## Сводка
 - всего задач: 205
-- open: 3; active: 1; blocked: 54; done: 147
+- open: 2; active: 1; blocked: 54; done: 148
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-307` — S0/H1/H9 owner-gated measurement + owner decision inventory (weekly behavioural metric, OC-1..8, meta quota/sunset; no new powers)
-  - goal: From T-303/T-304: prepare owner decision inventory OD-1..OD-8 (EVSI), weekly behavioural metric baseline, rho-window/D-114 scoreboard re-sort, meta quota/sunset pilot scope, queue-in-git/generated numeric showcases; no new tools/write/shell/network/new agents/cells/LLM; owner-gated.
-  - acceptance: Owner decision packet + metric baseline plan/prereg; no new powers or implementation; evidence.
+- `T-306` — Audit 2 P0 security prereg: N-01 DNS pin/K-03, N-02 per-run net session, N-03 browser cookie copy removal, N-04 unify webfetch/net
+  - goal: From T-304: produce owner-gated security prereg/fix plan for N-01 peer-IP pin + redirect revalidation, N-02 per-cell/run session isolation, N-03 stop Chrome profile/cookie copy or isolate separate browser cell, N-04 one shared network enforcement contour for webfetch/net; include NC-017/018/K-03, no live network/browser/cookies, no capability enable.
+  - acceptance: Prereg/threat model/negative controls and fix plan/evidence; no live calls or network/write/shell activation; review/CI.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-307` · impact 5 · S · tie 60 — S0/H1/H9 owner-gated measurement + owner decision inventory (weekly behavioural metric, OC-1..8, meta quota/sunset; no new powers)
-  - acceptance: Owner decision packet + metric baseline plan/prereg; no new powers or implementation; evidence.
 - `T-306` · impact 5 · M · tie 60 — Audit 2 P0 security prereg: N-01 DNS pin/K-03, N-02 per-run net session, N-03 browser cookie copy removal, N-04 unify webfetch/net
   - acceptance: Prereg/threat model/negative controls and fix plan/evidence; no live calls or network/write/shell activation; review/CI.
 
 ## Активные
 
-- `T-305` — Audit 2 P0 fixes: head run_tool_g dispatch + HSJ3/HSJ2 docs + stale surfaces + matrix/guard notes + E-0126 local 4/6 triage · owner: herness-dev · status: claimed
+- `T-307` — S0/H1/H9 owner-gated measurement + owner decision inventory (weekly behavioural metric, OC-1..8, meta quota/sunset; no new powers) · owner: room-ui · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -138,6 +136,7 @@
 
 ## Закрытые (последние)
 
+- `T-305` — PASS · 2026-12-17T20:20:04Z — Audit 2 P0 fixes: head run_tool_g dispatch + HSJ3/HSJ2 docs + stale surfaces + matrix/guard notes + E-0126 local 4/6 triage
 - `T-310` — PASS · 2026-12-17T20:13:34Z — OrgKernel R0 minimal contract (docs-only): Cell/Run/Workspace/Operation/Artifact/Capability + materialized state
 - `T-309` — PASS · 2026-12-17T20:06:17Z — P0 evidence root: host-anchored journal + pre/post evidence — prereg design (no implementation)
 - `T-304` — PASS · 2026-12-17T19:38:37Z — AUDIT integration — merge all findings/ideas into plan, no silent discard
@@ -157,7 +156,6 @@
 - `T-290` — PASS · 2026-12-17T15:23:59Z — BUG-024 P0 false-ready: raw DSML/tool markup or unexecuted read command marked PASS/ok (EXTERNAL-USE-1 U03/U04)
 - `T-289` — PASS · 2026-12-17T15:07:33Z — EXTERNAL-USE-1 dev adjudication: score T-288 U01..U06 against bank acceptance (no rerun)
 - `T-288` — PASS · 2026-12-17T14:59:15Z — EXTERNAL-USE-1 dev batch: execute 6 history-sourced U01..U06 on temp herness (owner-authorized)
-- `T-286` — PASS · 2026-12-17T14:50:24Z — D-83 recovery first bounded slice (owner-authorized): launcher/safe-mode/LKG/watchdog foundation, temp+tests
 
 ## Stuck-guard
 

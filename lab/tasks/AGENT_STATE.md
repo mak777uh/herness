@@ -1,15 +1,15 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-17T20:13:34Z`; задач: 205; open: 3; active: 1; blocked: 54; done: 147; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-17T20:20:04Z`; задач: 205; open: 2; active: 1; blocked: 54; done: 148; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-307` — S0/H1/H9 owner-gated measurement + owner decision inventory (weekly behavioural metric, OC-1..8, meta quota/sunset; no new powers)
-- acceptance: Owner decision packet + metric baseline plan/prereg; no new powers or implementation; evidence.
+- `T-306` — Audit 2 P0 security prereg: N-01 DNS pin/K-03, N-02 per-run net session, N-03 browser cookie copy removal, N-04 unify webfetch/net
+- acceptance: Prereg/threat model/negative controls and fix plan/evidence; no live calls or network/write/shell activation; review/CI.
 
 ## Активные
 
-- `T-305` — Audit 2 P0 fixes: head run_tool_g dispatch + HSJ3/HSJ2 docs + stale surfaces + matrix/guard notes + E-0126 local 4/6 triage (owner: herness-dev)
+- `T-307` — S0/H1/H9 owner-gated measurement + owner decision inventory (weekly behavioural metric, OC-1..8, meta quota/sunset; no new powers) (owner: room-ui)
 
 ## Вопросы, требующие ответа
 

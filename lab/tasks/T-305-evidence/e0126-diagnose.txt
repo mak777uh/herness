@@ -1,0 +1,40 @@
+LABEL lib rc 101 failures 9
+test journal::tests::append_and_recover ... FAILED
+test journal::tests::append_rejects_invalid_utf8 ... FAILED
+test journal::tests::append_to_existing_keeps_prefix ... FAILED
+test journal::tests::commit_boundary_counts ... FAILED
+test journal::tests::corrupted_record_stops_reading ... FAILED
+test journal::tests::file_starts_with_magic ... FAILED
+test journal::tests::kind_flip_is_detected ... FAILED
+test journal::tests::open_quarantines_torn_tail_without_losing_prefix ... FAILED
+test journal::tests::torn_tail_is_detected_not_repaired ... FAILED
+thread 'journal::tests::append_and_recover' panicked at src/journal.rs:301:48:
+thread 'journal::tests::append_rejects_invalid_utf8' panicked at src/journal.rs:316:48:
+thread 'journal::tests::append_to_existing_keeps_prefix' panicked at src/journal.rs:409:52:
+thread 'journal::tests::commit_boundary_counts' panicked at src/journal.rs:380:48:
+thread 'journal::tests::corrupted_record_stops_reading' panicked at src/journal.rs:355:52:
+thread 'journal::tests::file_starts_with_magic' panicked at src/journal.rs:396:48:
+thread 'journal::tests::kind_flip_is_detected' panicked at src/journal.rs:435:52:
+thread 'journal::tests::open_quarantines_torn_tail_without_losing_prefix' panicked at src/journal.rs:463:52:
+thread 'journal::tests::torn_tail_is_detected_not_repaired' panicked at src/journal.rs:329:52:
+test result: FAILED. 248 passed; 9 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.29s
+LABEL tests rc 101 failures 9
+test journal::tests::append_and_recover ... FAILED
+test journal::tests::append_rejects_invalid_utf8 ... FAILED
+test journal::tests::append_to_existing_keeps_prefix ... FAILED
+test journal::tests::commit_boundary_counts ... FAILED
+test journal::tests::corrupted_record_stops_reading ... FAILED
+test journal::tests::file_starts_with_magic ... FAILED
+test journal::tests::kind_flip_is_detected ... FAILED
+test journal::tests::open_quarantines_torn_tail_without_losing_prefix ... FAILED
+test journal::tests::torn_tail_is_detected_not_repaired ... FAILED
+thread 'journal::tests::append_and_recover' panicked at src/journal.rs:301:48:
+thread 'journal::tests::append_rejects_invalid_utf8' panicked at src/journal.rs:316:48:
+thread 'journal::tests::append_to_existing_keeps_prefix' panicked at src/journal.rs:409:52:
+thread 'journal::tests::commit_boundary_counts' panicked at src/journal.rs:380:48:
+thread 'journal::tests::corrupted_record_stops_reading' panicked at src/journal.rs:355:52:
+thread 'journal::tests::file_starts_with_magic' panicked at src/journal.rs:396:48:
+thread 'journal::tests::kind_flip_is_detected' panicked at src/journal.rs:435:52:
+thread 'journal::tests::open_quarantines_torn_tail_without_losing_prefix' panicked at src/journal.rs:463:52:
+thread 'journal::tests::torn_tail_is_detected_not_repaired' panicked at src/journal.rs:329:52:
+test result: FAILED. 248 passed; 9 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.33s

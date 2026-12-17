@@ -1,5 +1,7 @@
 # ГДЕ ОСТАНОВИЛСЯ — 26.11.2026 (rolling-карта смены)
 
+> **HISTORICAL ROLLING MAP — NOT CURRENT (T-305).** Snapshot dated 26.11.2026 with later 06.12 notes; preserved for history. Current plan: docs/HERNESS-OPTIMAL-PLAN-2026-12-18.md; current Audit 2 facts: lab/reports/AUDIT-2-CODE-SECURITY-20261217.md; live lab status: C:/111/herness-lab/STATUS.md. Do not treat the numbers/statuses below as current.
+
 > **Принято в план 06.12.2026, VITRINA-R1 (задача №45; аудит принят владельцем
 > дословно: «все правильное — в план»).** Класс дефекта: витрина (README)
 > дрейфует от источников — проза разошлась с собственным блоком чисел (41/35

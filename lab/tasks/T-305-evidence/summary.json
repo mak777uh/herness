@@ -1,0 +1,31 @@
+{
+  "task": "T-305 Audit 2 P0 fixes/triage (docs/test evidence; no activation)",
+  "verdict": "PASS fixes/triage recorded; head dispatch fix blocked on W03 successor/prereg; no activation",
+  "head": "7fc7dca20477d5836f79ed9b9503112788400c52",
+  "done": [
+    "docs/ARCHITECTURE HSJ2->HSJ3; STATUS/WHERE/PLAN-AUTONOMY archival banners; docs/AUDIT-2-P0-NOTES added",
+    "matrix/guard notes head/list only; head 2 ER/5 EC/4 D; list 1/6/5; active read/search outside; no setrlimit",
+    "head gap confirmed; loopmod change blocked W03 successor/prereg; activation separate owner decision",
+    "E-0126 root cause stale root-owned /tmp/hsj_*.bin; cleanup; test_claims_replay 6/6 rc0; residual temp-name hygiene open"
+  ],
+  "not_claimed": [
+    "head dispatch fixed",
+    "loopmod/sealed change",
+    "active/new tools",
+    "OS rlimit",
+    "full matrix",
+    "E-0126 code fix",
+    "full repo suite green"
+  ],
+  "next": [
+    "T-306 N-01..N-04/K-03 security prereg",
+    "W03 successor/prereg head dispatch",
+    "journal test temp-dir hygiene follow-up"
+  ],
+  "checks": {
+    "run_lab": "rc0",
+    "check_plan": "0 errors/21 warnings",
+    "pointers": "checked before commit",
+    "seal": "checked before commit"
+  }
+}

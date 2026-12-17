@@ -1,0 +1,91 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-305 PASS docs/triage: docs HSJ3/archival banners + matrix notes; head dispatch gap documented/not changed (W03 successor/prereg required, no activation); E-0126 root cause stale root-owned /tmp/hsj_*.bin, cleanup -> test_claims_replay 6/6 rc0; no code/active/network/LLM.",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-305-AUDIT2-P0-FIXES.md",
+      "sha256": "542c480cdd3b33f8264ef18e8261d3aea5de2bf461d4aa262315e3ba174527fc"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-305-AUDIT2-P0-FIXES.json",
+      "sha256": "d70e9ef6d96f3dd0f22ef18e6445eec59b38a2670a154e702d23f8cb70eb5a7c"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/AUDIT-2-P0-NOTES.md",
+      "sha256": "2c219b17048495755b5bfccd867533fa3082c7a8fe3bd3f70a405f46ab83ccc4"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/ARCHITECTURE.md",
+      "sha256": "13f2786dbd342d98433e23f582b05177022899cf71865639a2f3537f02ec28bf"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/STATUS.md",
+      "sha256": "4a788467fdaabfbb985ec9cb4bef8de2d4a2fb886d0cb8ec63bcd306b3b7332b"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/WHERE-I-STOPPED.md",
+      "sha256": "e9e2db7a38712a0010de0bee4ebe20b0befb1d6190d36a403ecaa7507cad329a"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/PLAN-AUTONOMY.md",
+      "sha256": "c253e264692e23326e9ef922fe42851b0bace17ac91bb0a2b789dc222a2477f7"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-305-evidence/REPORT.md",
+      "sha256": "85c6ef460586fe31cb5d9f9e8b1b697714fac1caf1b4dd05a40abe51c3e28a3d"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-305-evidence/summary.json",
+      "sha256": "b711c5a7ed00bc7911df7c89d5cc80ce16958dc3faced965aa65f141737786d0"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-305-evidence/e0126-diagnose.txt",
+      "sha256": "8c149e68d546a45c1cff91a4aaf98617f9705cedb82f1303b06e72c86cab8e42"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-305-evidence/e0126-lib.log",
+      "sha256": "4bba0f906bab83afd0ecf5a3b3f45a6ef40ea378a1c46b1fcd0f77011423ae3c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-305-evidence/e0126-tests.log",
+      "sha256": "5c7a83c29b1528b40209efd26b3f2ab7abddd12c5156ffd48e26252851cde38a"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-305-evidence/test-claims-replay-after.log",
+      "sha256": "426e33a3f18da88551a1f1e394e8e215bd4a7cf0f75393e119c8bcf6534ea0a9"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-305-evidence/diagnose_e0126.py",
+      "sha256": "245374ade5386b30a11b35e17b2f1c294f2ae9a5f68b16a18385300db00fb69a"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-305-evidence/record_t305.py",
+      "sha256": "9bbb6c143905d8989d9efdb91bc9da60c88f9f1a9ce1aca3d12be4a77e41039b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-305-evidence/run-lab.log",
+      "sha256": "09bff1dd6a8160d9004d8179a00a9327e04c362664584109a48afba5b08f1405"
+    }
+  ],
+  "limitations": "Head dispatch and loopmod/sealed fix not implemented: W03 successor/prereg + guard required, activation separate owner decision; no active/new powers; E-0126 environment artifact resolved by temp cleanup, residual test-hygiene risk open; docs banners only; no code changes; no full repo suite claim."
+}
