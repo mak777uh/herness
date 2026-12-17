@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>herness — Контур: прототип v1</title>
+<style>
+  :root {
+    --bg: #0d1015; --panel: #151a21; --panel2: #1b212b; --line: #2a323f;
+    --text: #e9edf3; --muted: #8e9aaf; --dim: #647086;
+    --owner: #f0b46a; --agent: #7db7ff; --shared: #6fe0c2; --danger: #ff8b7b;
+    --radius: 14px; --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--text); font: 14px/1.42 var(--sans); overflow: hidden; }
+  button, input, textarea, select { font: inherit; }
+  button { color: inherit; cursor: pointer; }
+  .app { height: 100vh; display: grid; grid-template-rows: 58px minmax(0, 1fr); }
+  header { display: flex; align-items: center; gap: 16px; padding: 0 18px; border-bottom: 1px solid var(--line); background: #10141a; }
+  .brand { font-weight: 700; letter-spacing: -.2px; white-space: nowrap; }
+  .brand small { display: block; color: var(--dim); font-weight: 500; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+  .proto { margin-left: 10px; color: #f5cb7a; border: 1px solid #514224; background: #211b12; padding: 4px 8px; border-radius: 99px; font-size: 11px; white-space: nowrap; }
+  .headline { margin-left: auto; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .health { display: flex; gap: 7px; flex-wrap: wrap; justify-content: flex-end; }
+  .pill { border: 1px solid var(--line); border-radius: 99px; padding: 4px 9px; font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .pill.ok { color: #a8e7cc; border-color: #294d42; background: #10201c; }
+  .pill.hold { color: #f0cc8c; border-color: #57452b; background: #221b12; }
+  .layout { display: grid; grid-template-columns: 68px minmax(0, 1fr); min-height: 0; }
+  nav.rail { border-right: 1px solid var(--line); background: #10141a; padding: 10px 8px; display: flex; flex-direction: column; gap: 5px; }
+  .navbtn { display: flex; flex-direction: column; align-items: center; gap: 3px; border: 1px solid transparent; background: transparent; color: var(--muted); border-radius: 10px; padding: 8px 2px; font-size: 10px; line-height: 1.15; }
+  .navbtn .ico { font-size: 17px; line-height: 1; }
+  .navbtn:hover { background: var(--panel2); color: var(--text); }
+  .navbtn.active { background: #1c2a2a; border-color: #2d5d54; color: var(--shared); }
+  .rail-spacer { flex: 1; }
+  main { min-width: 0; min-height: 0; overflow: auto; padding: 14px 16px 16px; }
+  .view { display: none; min-height: 100%; }
+  .view.active { display: block; }
+  .viewhead { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 10px; }
+  h1 { font-size: 19px; margin: 0 0 2px; letter-spacing: -.2px; }
+  h2 { font-size: 14px; margin: 0 0 2px; }
+  h3 { font-size: 12px; margin: 0 0 7px; color: var(--muted); font-weight: 600; letter-spacing: .02em; }
+  p { margin: 0; }
+  .sub { color: var(--muted); font-size: 12px; }
+  .thead { margin-left: auto; color: var(--dim); font-size: 11px; text-align: right; max-width: 330px; }
+  .grid-main { display: grid; grid-template-columns: 252px minmax(0, 1fr) 302px; gap: 12px; align-items: stretch; }
+  .column { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 13px; }
+  .panel.owner { border-top: 2px solid #6b532f; }
+  .panel.agent { border-top: 2px solid #2e507c; }
+  .panel.shared { border-top: 2px solid #2d6f64; background: linear-gradient(180deg, #16201f 0%, var(--panel) 100%); }
+  .roleline { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; margin-bottom: 9px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; background: var(--muted); flex: none; }
+  .dot.owner { background: var(--owner); } .dot.agent { background: var(--agent); } .dot.shared { background: var(--shared); }
+  .role-title { font-weight: 650; color: var(--text); font-size: 12px; }
+  .task { border: 1px solid var(--line); background: #11161d; border-radius: 10px; padding: 10px; margin-top: 8px; }
+  .task.attention { border-color: #6b532f; background: #1c1811; }
+  .task-title { font-weight: 600; margin-bottom: 4px; }
+  .task small { display: block; color: var(--muted); font-size: 11px; }
+  .btnrow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  button.btn { border: 1px solid #3b4656; background: #222b37; border-radius: 8px; padding: 6px 9px; font-size: 12px; }
+  button.btn:hover { background: #2b3747; }
+  button.btn.primary { color: #0c1614; background: var(--shared); border-color: var(--shared); font-weight: 700; }
+  button.btn.owner { color: #1e170d; background: var(--owner); border-color: var(--owner); font-weight: 700; }
+  button.btn.ghost { background: transparent; color: var(--muted); }
+  .kicker { color: var(--shared); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; margin-bottom: 6px; }
+  .outcome-title { font-size: 23px; line-height: 1.15; margin: 0 0 6px; letter-spacing: -.4px; }
+  .status { display: inline-flex; align-items: center; gap: 5px; border: 1px solid #5b4c2c; background: #211b12; color: #f2d296; border-radius: 99px; padding: 3px 8px; font-size: 11px; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); font-size: 11px; margin-top: 10px; }
+  .meta-row b { color: var(--text); font-weight: 600; }
+  .divider { height: 1px; background: var(--line); margin: 11px 0; }
+  .criteria { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+  .criteria li { display: flex; gap: 7px; align-items: flex-start; font-size: 12px; }
+  .check { color: var(--shared); font-weight: 700; } .wait { color: #f0cc8c; font-weight: 700; }
+  .evidence { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .chip { border: 1px solid #33404b; border-radius: 7px; background: #121a1f; color: #c8d4de; padding: 4px 7px; font-size: 11px; }
+  .handoff { border: 1px solid #315b53; background: #10211d; border-radius: 10px; padding: 10px; margin-top: 11px; }
+  .handoff .who { display: flex; align-items: center; gap: 7px; font-weight: 600; margin-bottom: 4px; }
+  .arrow { color: var(--dim); }
+  .cost { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 10px; }
+  .cost div { border: 1px solid var(--line); background: #11161d; border-radius: 8px; padding: 7px 8px; }
+  .cost b { display: block; font-size: 14px; } .cost span { color: var(--muted); font-size: 10px; }
+  .timeline { list-style: none; padding: 0; margin: 0; display: grid; gap: 7px; }
+  .timeline li { display: grid; grid-template-columns: 11px minmax(0,1fr); gap: 6px; font-size: 11px; color: var(--muted); }
+  .timeline .dotline { padding-top: 4px; }
+  .timeline b { color: var(--text); font-weight: 600; }
+  .dock { margin-top: 12px; border: 1px dashed #3a4a59; background: #111820; border-radius: 12px; padding: 9px 12px; display: flex; gap: 10px; align-items: center; }
+  .dock .messages { flex: 1; min-width: 0; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dock b { color: var(--text); }
+  .two-col { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(300px,.7fr); gap: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { color: var(--muted); font-weight: 500; text-align: left; vertical-align: bottom; padding: 6px 7px; border-bottom: 1px solid var(--line); }
+  td { padding: 8px 7px; border-bottom: 1px solid #222a35; vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  .muted { color: var(--muted); } .tiny { font-size: 11px; color: var(--muted); } .owner-text { color: var(--owner); } .agent-text { color: var(--agent); }
+  .badge { display: inline-block; border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; font-size: 10px; color: var(--muted); }
+  .chat-layout { display: grid; grid-template-columns: minmax(0, 780px) 300px; gap: 14px; justify-content: center; }
+  .chat-layout .panel { min-width: 0; }
+  .msg { border: 1px solid var(--line); background: #11161d; border-radius: 10px; padding: 10px; margin-bottom: 8px; }
+  .msg.user { margin-left: 32px; border-color: #54432b; background: #1a1712; }
+  .msg .who { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .composer { border: 1px solid #344151; background: #11161d; border-radius: 10px; padding: 10px; color: var(--muted); margin-top: 10px; }
+  .composer .fake-input { border: 1px solid #2b3644; border-radius: 7px; padding: 9px; background: #0d1218; }
+  .composer .bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+  .placeholder { color: var(--dim); font-size: 11px; }
+  dialog { background: var(--panel); color: var(--text); border: 1px solid #415063; border-radius: 14px; width: min(620px, 92vw); padding: 0; }
+  dialog::backdrop { background: #000a; }
+  .dlg-head { display: flex; align-items: center; padding: 13px 16px; border-bottom: 1px solid var(--line); }
+  .dlg-body { padding: 13px 16px; display: grid; gap: 10px; max-height: 68vh; overflow: auto; }
+  .q { border: 1px solid var(--line); border-radius: 9px; padding: 9px; background: #11161d; }
+  .q label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 12px; }
+  .q select, .q textarea { width: 100%; color: var(--text); background: #0d1218; border: 1px solid #334151; border-radius: 6px; padding: 6px; }
+  .dlg-foot { padding: 11px 16px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 8px; }
+  .toast { position: fixed; bottom: 18px; right: 18px; z-index: 20; background: #173229; border: 1px solid #2f6d5c; color: #cbf4e6; border-radius: 10px; padding: 10px 13px; font-size: 12px; display: none; max-width: 370px; }
+  .feedback-fab { position: fixed; right: 17px; bottom: 17px; z-index: 9; border-color: #6c5a34; background: #2a2215; color: #f2d296; }
+  @media (max-width: 1180px) {
+    .grid-main { grid-template-columns: 220px minmax(0, 1fr); }
+    .grid-main .column.agentcol { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .headline { display: none; }
+  }
+  @media (max-width: 820px) {
+    .grid-main, .chat-layout, .two-col { grid-template-columns: 1fr; }
+    .grid-main .column.agentcol { grid-column: auto; display: flex; }
+    .cost { grid-template-columns: 1fr; }
+    .health { display: none; }
+  }
+  @media (prefers-reduced-motion: no-preference) { .btn, .navbtn { transition: background .12s ease; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">herness <small>контур координации</small></div>
+    <span class="proto">СТАТИЧЕСКИЙ ПРОТОТИП · синтетические данные · без комнаты и сети</span>
+    <div class="headline">общая цель: понять, где мы помогаем друг другу, а не кто «ведёт» разговор</div>
+    <div class="health">
+      <span class="pill ok">Комната: read-only</span>
+      <span class="pill hold">QF: hold</span>
+    </div>
+  </header>
+  <div class="layout">
+    <nav class="rail" aria-label="Главная навигация">
+      <button class="navbtn active" data-go="contour"><span class="ico">◎</span>Контур</button>
+      <button class="navbtn" data-go="owner"><span class="ico">◐</span>Моя работа</button>
+      <button class="navbtn" data-go="agent"><span class="ico">◇</span>Агент</button>
+      <button class="navbtn" data-go="evidence"><span class="ico">▤</span>Доказат.</button>
+      <button class="navbtn" data-go="chat"><span class="ico">◌</span>Диалог</button>
+      <div class="rail-spacer"></div>
+      <button class="navbtn" data-go="archive" aria-label="Архив и диагностика"><span class="ico">⋯</span>Архив</button>
+    </nav>
+    <main>
+      <!-- СОГЛАСОВАНИЕ / ОБЩИЙ КОНТУР -->
+      <section class="view active" id="view-contour" aria-labelledby="h-contour">
+        <div class="viewhead">
+          <div><h1 id="h-contour">Общий контур</h1><div class="sub">Что происходит между нами сейчас. Не лента сообщений: две работы и одна договорённость.</div></div>
+          <div class="thead">Прототип v1 · для фидбека владельца<br>D-122 · D-123 · без новых полномочий</div>
+        </div>
+        <div class="grid-main">
+          <!-- OWNER -->
+          <div class="column">
+            <section class="panel owner" aria-label="Работа владельца">
+              <div class="roleline"><span class="dot owner"></span><span class="role-title">Ваша работа</span><span style="margin-left:auto" class="badge">владелец</span></div>
+              <div class="tiny">у вас своя среда, задачи и решения</div>
+              <div class="task attention">
+                <div class="task-title">Нужно ваше решение</div>
+                <small>Принять v1 координационной поверхности или просить правку?</small>
+                <div class="btnrow"><button class="btn owner" data-toast="Прототип: решение не отправлено. Это макет.">Принять v1</button><button class="btn" data-toast="Прототип: правка не отправлена.">Нужна правка</button></div>
+              </div>
+              <div class="task">
+                <div class="task-title">Ваши обязательства</div>
+                <small>Ответить на 5 вопросов фидбека · до 20 мин</small>
+                <small style="margin-top:4px">Выбрать: чат — вкладка или боковая панель?</small>
+              </div>
+              <div class="task">
+                <div class="task-title">Ваша среда</div>
+                <small>2 личные заметки · 1 решение · 1 ссылка</small>
+                <button class="btn ghost" style="margin-top:6px" data-toast="Прототип: личная среда не подключена.">Открыть мою работу →</button>
+              </div>
+              <div class="divider"></div>
+              <div class="tiny">Ваше время в этом контуре: <b class="owner-text">35 мин</b> · это не оценка «вклада», а факт для координации.</div>
+            </section>
+          </div>
+          <!-- SHARED OUTCOME -->
+          <div class="column">
+            <section class="panel shared" aria-label="Общий результат">
+              <div class="kicker">общий результат · один предмет координации</div>
+              <h2 class="outcome-title">Как нам работать вместе, а не переписываться?</h2>
+              <span class="status">● на согласовании у владельца</span>
+              <div class="meta-row"><span>Этап: <b>прототип v1</b></span><span>Ответственный за следующий шаг: <b>владелец</b></span><span>Цель: <b>фидбек до правок</b></span></div>
+              <div class="divider"></div>
+              <h3>Договорённость / критерий приёмки</h3>
+              <ul class="criteria">
+                <li><span class="check">✓</span><span>Первый экран показывает <b>две работы</b> и <b>общий результат</b>, а не только чат.</span></li>
+                <li><span class="check">✓</span><span>Видно, <b>кто что сделал</b>, что ждёт владельца и где handoff.</span></li>
+                <li><span class="check">✓</span><span>Чат и диагностика доступны, но не являются центром.</span></li>
+                <li><span class="wait">◌</span><span><b>Ждём вас:</b> какие зоны нужны, а какие — лишний шум?</span></li>
+              </ul>
+              <div class="evidence"><span class="chip">▤ 3 источника</span><span class="chip">1 артефакт</span><span class="chip">источник: DESIGN / README / D-122</span><span class="chip">цитаты проверяемы</span></div>
+              <div class="handoff"><div class="who"><span class="dot agent"></span>Агент-посредник <span class="arrow">→</span><span class="dot owner"></span>Владелец</div><div class="tiny">Передано: макет + 5 вопросов. Нужно: ваше решение о направлении. Не нужно: писать ТЗ на всё сразу.</div></div>
+              <div class="cost">
+                <div><b>35 мин</b><span>ваше время</span></div>
+                <div><b>1 ч 20</b><span>время агента (оценка)</span></div>
+                <div><b>$0.42 ≈</b><span>внешние расходы</span></div>
+              </div>
+              <div class="btnrow"><button class="btn primary" data-go="evidence">Открыть доказательства →</button><button class="btn" data-open-feedback>Дать фидбек (5 вопросов)</button></div>
+            </section>
+            <section class="panel" aria-label="Следующий шаг и открытые вопросы">
+              <div style="display:flex;align-items:center;gap:8px"><h2>Что дальше</h2><span class="badge">не приоритеты — обязательства</span></div>
+              <div class="divider"></div>
+              <ul class="timeline">
+                <li><span class="dotline"><span class="dot owner"></span></span><span><b>Сейчас:</b> владелец смотрит прототип и отвечает на 5 вопросов. <span class="muted">без запуска и деплоя.</span></span></li>
+                <li><span class="dotline"><span class="dot shared"></span></span><span><b>После фидбека:</b> агент делает следующий статический макет (не реализацию) под выбранные зоны.</span></li>
+                <li><span class="dotline"><span class="dot agent"></span></span><span><b>Только потом:</b> отдельная задача на реализацию в UI-коде и проверку; active deploy — с active-guard.</span></li>
+              </ul>
+              <div class="divider"></div>
+              <div class="tiny"><b>QF hold и T-318 blocked остаются.</b> Этот экран — про координацию, не про новые способности или «жизнь».</div>
+            </section>
+            <div class="dock">
+              <span class="dot shared"></span><div class="messages"><b>Диалог</b> — один из каналов, не центр · 3 сообщения · последнее: «Какой экран вы бы открыли первым?»</div>
+              <button class="btn" data-go="chat">Открыть диалог →</button>
+            </div>
+          </div>
+          <!-- AGENT -->
+          <div class="column agentcol">
+            <section class="panel agent" aria-label="Работа агента-посредника">
+              <div class="roleline"><span class="dot agent"></span><span class="role-title">Работа агента-посредника</span><span style="margin-left:auto" class="badge">своя среда</span></div>
+              <div class="tiny">что происходит в его контуре; не ваш личный рабочий стол</div>
+              <div class="task">
+                <div class="task-title">Прототип T-320 · v1</div>
+                <small>Статус: <b class="agent-text">подготовлен для фидбека</b></small>
+                <small style="margin-top:4px">Среда: read-only · 3 инструмента</small>
+                <div class="btnrow"><button class="btn" data-go="agent">Рабочая среда →</button></div>
+              </div>
+              <div class="task">
+                <div class="task-title">Что уже сделано</div>
+                <small>прочитаны README / DESIGN herness-ui-rs и текущие экраны</small>
+                <small style="margin-top:4px">собраны зоны, keep/move/drop, 5 вопросов</small>
+                <small style="margin-top:4px">создан статический макет; код и runtime не менялись</small>
+              </div>
+              <div class="task" style="border-color:#5b4c2c;background:#1c1811">
+                <div class="task-title">Граница</div>
+                <small>QF hold · T-318 blocked · новых полномочий нет</small>
+                <small style="margin-top:4px">статус «комната/мост» — в «Архиве», не в центре.</small>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- OWNER WORK -->
+      <section class="view" id="view-owner" aria-labelledby="h-owner">
+        <div class="viewhead"><div><h1 id="h-owner">Моя работа</h1><div class="sub">Ваша среда, задачи и обязательства. Агент не говорит за вас и не принимает за вас.</div></div><button class="btn ghost" data-go="contour">← Контур</button></div>
+        <div class="two-col">
+          <section class="panel owner">
+            <div class="roleline"><span class="dot owner"></span><span class="role-title">Ваши задачи и решения</span></div>
+            <table><thead><tr><th>что</th><th>зачем</th><th>цена</th><th></th></tr></thead><tbody>
+              <tr><td><b>Принять v1 или просить правку</b></td><td>определить, что из зон оставить</td><td>20 мин</td><td><button class="btn owner" data-toast="Прототип: выбор не сохраняется.">Ответить</button></td></tr>
+              <tr><td>Ваши личные заметки</td><td>контекст, который агент не видит</td><td>—</td><td><span class="badge">приватно у вас</span></td></tr>
+              <tr><td>Одобрить следующий макет</td><td>после вашего фидбека</td><td>5 мин</td><td><span class="badge">не сейчас</span></td></tr>
+            </tbody></table>
+            <div class="divider"></div>
+            <div class="tiny">Вкладка «Моя работа» не является социальной лентой. Здесь только то, что требует вашего действия или памяти.</div>
+          </section>
+          <section class="panel">
+            <h2>Ваши границы</h2><div class="divider"></div>
+            <ul class="timeline">
+              <li><span class="dotline"><span class="dot owner"></span></span><span><b>Вы решаете:</b> что показать, что принять, что отложить.</span></li>
+              <li><span class="dotline"><span class="dot owner"></span></span><span><b>Вы не обязаны</b> читать журнал и технические детали, чтобы видеть общий результат.</span></li>
+              <li><span class="dotline"><span class="dot agent"></span></span><span><b>Агент не знает</b> ваши личные заметки и не действует от вашего имени.</span></li>
+            </ul>
+            <div class="task"><div class="task-title">QF · честная рамка</div><small>Текущий субстрат: hold 0/4; T-318 blocked. Прототип интерфейса не меняет эти факты.</small></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- AGENT WORK -->
+      <section class="view" id="view-agent" aria-labelledby="h-agent">
+        <div class="viewhead"><div><h1 id="h-agent">Рабочая среда агента</h1><div class="sub">Среда, прогон и следы работы агента-посредника. Здесь наблюдают, но не управляют полномочиями.</div></div><button class="btn ghost" data-go="contour">← Контур</button></div>
+        <div class="two-col">
+          <section class="panel agent">
+            <div class="roleline"><span class="dot agent"></span><span class="role-title">Текущий прогон · T-320</span><span class="badge" style="margin-left:auto">read-only</span></div>
+            <div class="task"><div class="task-title">Прототип координационной поверхности v1</div><small>Сделано: прочитаны DESIGN/README, текущие экраны; создан статический макет; фидбек-вопросы готовы.</small></div>
+            <div class="divider"></div><h3>Доступно в среде</h3>
+            <div class="evidence"><span class="chip">read</span><span class="chip">list</span><span class="chip">search</span><span class="chip">без записи и сети</span><span class="chip">QF hold</span></div>
+            <div class="divider"></div><h3>Артефакт</h3>
+            <div class="task"><div class="task-title">coordination-surface-v1.html</div><small>статический прототип · 1 файл · локально · без active deploy</small></div>
+            <div class="divider"></div><div class="tiny">Никаких новых инструментов/полномочий/ключей; комната не управляется из этой вкладки.</div>
+          </section>
+          <section class="panel">
+            <h2>Наблюдение, не пульт</h2><div class="divider"></div>
+            <ul class="timeline">
+              <li><span class="dotline"><span class="dot agent"></span></span><span><b>Что делает:</b> статический макет, без LLM/сети/деплоя.</span></li>
+              <li><span class="dotline"><span class="dot shared"></span></span><span><b>Что проверить:</b> карточка результата, зоны, keep/move/drop.</span></li>
+              <li><span class="dotline"><span class="dot owner"></span></span><span><b>Что нужно от вас:</b> 5 ответов — не техдетали.</span></li>
+            </ul>
+            <div class="task attention"><div class="task-title">Не в этой вкладке</div><small>Нижний уровень (комната/мост/журнал/логи/настройки) — в «Архиве». Диагностика не должна быть первым экраном.</small></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- EVIDENCE -->
+      <section class="view" id="view-evidence" aria-labelledby="h-evidence">
+        <div class="viewhead"><div><h1 id="h-evidence">Доказательства результата</h1><div class="sub">Один предмет координации: что должно быть верно, чем это подтверждено и сколько это стоило.</div></div><button class="btn ghost" data-go="contour">← Контур</button></div>
+        <div class="two-col">
+          <section class="panel shared">
+            <div class="kicker">T-320 · общий результат v1</div><h2 class="outcome-title">Координационная поверхность</h2>
+            <div class="divider"></div><h3>Требования к результату</h3>
+            <table><thead><tr><th>требование</th><th>статус</th><th>доказательство</th></tr></thead><tbody>
+              <tr><td>Первый экран: две работы + общий результат</td><td><span class="check">✓ принято агентом</span></td><td class="tiny">макет · зона «Общий контур»</td></tr>
+              <tr><td>Видно, кто что сделал, что ждёт владельца, где handoff</td><td><span class="check">✓</span></td><td class="tiny">карточки «Ваша работа», «Работа агента», handoff</td></tr>
+              <tr><td>Чат доступен, но не центр; диагностика — в «Архиве»</td><td><span class="check">✓</span></td><td class="tiny">вкладка «Диалог», вкладка «Архив»</td></tr>
+              <tr><td>Владелец дал фидбек по зонам</td><td><span class="wait">◌ ждём владельца</span></td><td class="tiny">5 вопросов · не начато</td></tr>
+            </tbody></table>
+            <div class="divider"></div><h3>Источники</h3>
+            <div class="evidence"><span class="chip">README herness-ui-rs (снимок 15.12)</span><span class="chip">DESIGN §1–5</span><span class="chip">D-122 plan §18</span><span class="chip">T-320 board</span></div>
+            <div class="tiny" style="margin-top:7px">Это дизайн-прототип: цитаты/источники — указатели на документы, а не проверка runtime.</div>
+          </section>
+          <section class="panel">
+            <h2>Вклад и цена</h2><div class="divider"></div>
+            <div class="cost">
+              <div><b>35 мин</b><span>владелец · оценка</span></div><div><b>1 ч 20</b><span>агент · оценка</span></div><div><b>$0.42 ≈</b><span>внешние расходы</span></div>
+            </div>
+            <div class="task"><div class="task-title">Ручные правки</div><small>0 в этом прототипе. Любая правка должна быть записана отдельно; принятый «сырой» результат не смешивается с исправленным.</small></div>
+            <div class="task"><div class="task-title">Граница доказательства</div><small>Прототип показывает концепцию и не доказывает, что новая UI-архитектура уже реализована или полезна. Для этого — отдельный фидбек/пилот.</small></div>
+            <div class="task"><div class="task-title">Что не является вкладом</div><small>число сообщений, число PASS, активность. Вклад = принятый общий результат, время, артефакты, handoff.</small></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- CHAT -->
+      <section class="view" id="view-chat" aria-labelledby="h-chat">
+        <div class="viewhead"><div><h1 id="h-chat">Диалог</h1><div class="sub">Один из каналов координации, а не главный экран. Здесь можно уточнить, но результат и обязательства живут в «Контуре».</div></div><button class="btn ghost" data-go="contour">← Контур</button></div>
+        <div class="chat-layout">
+          <section class="panel">
+            <div class="msg user"><div class="who">Вы · владелец</div>Можно было бы менять интерфейс как угодно. Что покажешь первым?</div>
+            <div class="msg"><div class="who">herness · агент-посредник</div>Покажу не чат, а <b>Контур</b>: вашу работу, мою работу и общий результат. Сначала дайте фидбек по зонам — потом решим, что переносить в код.</div>
+            <div class="msg user"><div class="who">Вы · владелец</div>Где аргументы, цена и что я должен решить?</div>
+            <div class="msg"><div class="who">herness · агент-посредник</div>В карточке результата и во вкладке «Доказательства». Вопросов пять; ответы — в «Фидбеке».</div>
+            <div class="composer"><div class="fake-input">Напишите здесь, если хотите уточнить…</div><div class="bar"><span class="chip">＋ вложение</span><span class="chip">deepseek-v4.1-flash · Alibaba</span><span class="chip">conversation</span><span class="placeholder" style="margin-left:auto">прототип: отправка отключена</span></div></div>
+          </section>
+          <aside class="panel">
+            <h2>Чат — канал, не дом</h2><div class="divider"></div>
+            <p class="tiny">В этой версии сообщения нужны для уточнений. Решения, обязательства, handoff и приёмка не должны теряться в ленте.</p>
+            <div class="task"><div class="task-title">Что осталось от старого</div><small>Вложения, выбор модели, действия — доступны здесь или в «Архиве» как техническая глубина.</small></div>
+            <div class="task"><div class="task-title">Что не переносим в центр</div><small>Одноколоночную ленту как главный экран, «Детали» под каждым сообщением, длинные счётчики под композером.</small></div>
+            <button class="btn" data-go="contour">Вернуться в Контур →</button>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ARCHIVE -->
+      <section class="view" id="view-archive" aria-labelledby="h-archive">
+        <div class="viewhead"><div><h1 id="h-archive">Архив, диагностика и настройки</h1><div class="sub">Подчинённый слой: всё, что нужно для проверки и обслуживания, но не должно быть первым экраном.</div></div><button class="btn ghost" data-go="contour">← Контур</button></div>
+        <div class="two-col">
+          <section class="panel">
+            <h2>Подчинённые разделы</h2><div class="divider"></div>
+            <table><thead><tr><th>раздел</th><th>куда переехал</th><th>статус</th></tr></thead><tbody>
+              <tr><td>Настройки</td><td>этот экран, группа «Система»</td><td><span class="badge">вторично</span></td></tr>
+              <tr><td>Расход / usage</td><td>«Доказательства» → цена; детали здесь</td><td><span class="badge">вторично</span></td></tr>
+              <tr><td>Расписание / таймеры</td><td>«Моя работа» → обязательства (позже)</td><td><span class="badge">не в v1</span></td></tr>
+              <tr><td>Модули / архив сессий</td><td>здесь, поиск и история</td><td><span class="badge">вторично</span></td></tr>
+              <tr><td>Комната / мост / журнал / ошибки</td><td>«Диагностика» ниже</td><td><span class="badge">только по требованию</span></td></tr>
+            </tbody></table>
+            <div class="divider"></div><p class="tiny">В прототипе вкладки не подключены к реальным данным; это карта переезда, а не экран реализации.</p>
+          </section>
+          <section class="panel">
+            <h2>Границы прототипа</h2><div class="divider"></div>
+            <div class="task"><div class="task-title">Read-only</div><small>Комната остаётся read-only; QF hold и T-318 blocked не меняются.</small></div>
+            <div class="task"><div class="task-title">Никаких сетевых/LLM/ключей</div><small>Этот HTML не делает запросов и не меняет состояние.</small></div>
+            <div class="task"><div class="task-title">Реализация — позже</div><small>После фидбека — отдельная задача на UI-код и карту переноса; active deploy только с active-guard.</small></div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<button class="btn feedback-fab" data-open-feedback aria-label="Открыть вопросы для фидбека">Фидбек v1 · 5 вопросов</button>
+<dialog id="feedback-dialog" aria-labelledby="fb-title">
+  <div class="dlg-head"><h2 id="fb-title">Ваш фидбек по концепту v1</h2><span class="badge" style="margin-left:auto">статический макет</span></div>
+  <div class="dlg-body">
+    <div class="q"><label for="fb1">1. Какой экран вы бы открыли первым?</label><select id="fb1"><option>Общий контур (три зоны)</option><option>Моя работа</option><option>Работа агента</option><option>Диалог, как сейчас</option><option>Затрудняюсь</option></select></div>
+    <div class="q"><label for="fb2">2. Что должно быть в центре?</label><select id="fb2"><option>Общий результат и договорённость</option><option>Мои задачи/решения</option><option>Работа агента</option><option>Лента диалога</option><option>Другое / скажу в комментарии</option></select></div>
+    <div class="q"><label for="fb3">3. Где должен жить чат?</label><select id="fb3"><option>Отдельная вкладка «Диалог»</option><option>Боковая панель как сейчас</option><option>Нижняя шторка на «Контуре»</option><option>Не знаю</option></select></div>
+    <div class="q"><label for="fb4">4. Что убрать из первого экрана?</label><select id="fb4"><option>Ничего, только перенести вглубь</option><option>Ленту чата из центра</option><option>Статусы комнаты/моста из шапки</option><option>Датчики расхода/модель</option><option>Несколько из этого (в комментарии)</option></select></div>
+    <div class="q"><label for="fb5">5. Что проверять первым в следующем макете?</label><select id="fb5"><option>Приёмка результата и доказательства</option><option>Моя работа и решения</option><option>Работа агента и среда</option><option>Переезд чата</option><option>Другое / скажу в комментарии</option></select></div>
+    <div class="q"><label for="fbc">Комментарий (не отправляется — прототип)</label><textarea id="fbc" rows="3" placeholder="Что добавить, убрать, переставить?"></textarea></div>
+    <div class="tiny">В настоящем фидбеке ответы станут owner-решением: мы покажем их вам для подтверждения. В прототипе не сохраняются и никуда не отправляются.</div>
+  </div>
+  <div class="dlg-foot"><button class="btn ghost" onclick="document.getElementById('feedback-dialog').close()">Закрыть</button><button class="btn primary" data-toast="Прототип: ответы не отправлены. Скажите агенту в чате — это станет фидбеком." onclick="document.getElementById('feedback-dialog').close()">Готово (демо)</button></div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+  const toast = document.getElementById('toast');
+  let toastTimer;
+  function showToast(text) {
+    toast.textContent = text;
+    toast.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 3200);
+  }
+  function go(id) {
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + id));
+    document.querySelectorAll('.navbtn').forEach(b => b.classList.toggle('active', b.dataset.go === id));
+    document.querySelector('main').scrollTo({top: 0, behavior: 'instant'});
+  }
+  document.addEventListener('click', (e) => {
+    const goEl = e.target.closest('[data-go]');
+    if (goEl) { go(goEl.dataset.go); return; }
+    const toastEl = e.target.closest('[data-toast]');
+    if (toastEl) { showToast(toastEl.dataset.toast); }
+    if (e.target.closest('[data-open-feedback]')) {
+      document.getElementById('feedback-dialog').showModal();
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+{
+  "id": "T-320-COORDINATION-SURFACE-V1",
+  "task": "T-320",
+  "status": "DESIGN / STATIC PROTOTYPE v1 for owner feedback; not implementation/deploy/new powers",
+  "verdict": "PASS",
+  "at": "2026-12-17T22:40:27Z",
+  "authority": "D-122 plan §18 (living organism = owner↔agent-mediator collaboration; shared impact coordination); D-123 plan §19 (owner authorizes radical UI changes, will give feedback); T-320 board acceptance; herness-ui-rs README/DESIGN and current UI inspected read-only",
+  "primary_doc": {
+    "ref": "lab/reports/T-320-COORDINATION-SURFACE-V1.md",
+    "sha256": "f214b4a0ad200fff6b493134b6d73a51b15d8a7e843b0bf82801088ca778ccb1",
+    "bytes": 29774
+  },
+  "prototype": {
+    "ref": "lab/tasks/T-320-evidence/coordination-surface-v1.html",
+    "sha256": "23a35f9cf84489b8783738c9125b006f7a907b7ff792f89780a767e7dbd1106f",
+    "bytes": 41866,
+    "kind": "self-contained static HTML/CSS/JS; no network/backend/LLM/keys; synthetic data; tab switching; feedback dialog (demo only)"
+  },
+  "screenshot": {
+    "ref": "lab/tasks/T-320-evidence/prototype-v1.png",
+    "sha256": "982b30a7ed61db6cfd904895b52e27ad5a083724c16b354f2cb8e96c0c7c4459",
+    "dimensions": "1440x900",
+    "note": "first screen rendered headlessly from HTML; synthetic data"
+  },
+  "concept": {
+    "idea": "three works — one agreement",
+    "not_one_column_chat": true,
+    "first_screen": "Общий контур: left Ваша работа (owner), center Общий результат (shared agreement/outcome/acceptance/evidence/handoff/cost/next), right Работа агента-посредника (environment/run/artifacts/boundary), bottom dock Диалог, feedback CTA",
+    "screens": [
+      "Общий контур (default)",
+      "Моя работа (owner)",
+      "Работа агента (mediator environment)",
+      "Доказательства (requirements/evidence/cost)",
+      "Диалог (chat as one channel)",
+      "Архив/Диагностика/Настройки (subordinate)"
+    ],
+    "zones": [
+      "Ваша работа",
+      "Общий результат",
+      "Работа агента-посредника"
+    ],
+    "owner_work": [
+      "нужно ваше решение",
+      "ваши обязательства",
+      "ваша среда/личные заметки",
+      "ваше время (факт для координации)"
+    ],
+    "shared_outcome": [
+      "один общий результат",
+      "критерий приёмки/договорённость",
+      "источники/артефакты",
+      "handoff агент→владелец",
+      "цена: владелец/агент/внешние",
+      "что дальше",
+      "QF hold/T-318 blocked reminder"
+    ],
+    "agent_work": [
+      "своя среда",
+      "текущий прогон",
+      "что сделано",
+      "артефакты",
+      "границы/наблюдение не пульт"
+    ],
+    "chat": "one channel (tab), not default; messages/composer/attachments/model remain accessible; action details/usage/model/continuous demoted to agent/evidence/archive",
+    "diagnostics": "Архив subordinate: settings/usage/schedule/modules/archive sessions/room/bridge/journal/errors"
+  },
+  "keep_move_drop": {
+    "keep": [
+      "chat capability/history/attachments/send",
+      "action details/retry/errors",
+      "tasks/board as commitments",
+      "attachments/sessions/settings",
+      "dark palette/reduced motion/accessibility"
+    ],
+    "move": [
+      "chat to Диалог tab",
+      "action details to agent workbench/archive",
+      "tasks/schedule to shared outcomes/owner work",
+      "usage/cost to evidence + archive",
+      "room/bridge status to header indicator + archive",
+      "model/effort/continuous to dialog settings/agent mode/archive",
+      "sessions/archive to archive"
+    ],
+    "drop_from_primary": [
+      "one-column chat as default",
+      "inline details under every message",
+      "always-visible token meters/model under composer",
+      "duplicated status in header/feed",
+      "sidebar tasks/history as primary navigation",
+      "auto-minimize as primary mode"
+    ],
+    "note": "drop = demote/remove from first layer, not delete capability; no code removed; UI untouched"
+  },
+  "smallest_prototype_now": {
+    "built": "one self-contained HTML file + PNG screenshot; 6 switchable views; synthetic data; no network/backend/LLM/keys; no Rust/egui build; no active deploy/restart; current herness-ui / herness-ui-rs unchanged",
+    "next_after_feedback": [
+      "v2 static mock based on owner answers / 2-3 first-screen variants",
+      "read-only map of existing state/tasks/journal/usage/health to cards; no new fields/powers; no data -> НЕТ ДАННЫХ/НЕ ИЗМЕРЕНО",
+      "separate UI implementation slice in branch, read-only projection; active deploy only with active-guard + approval",
+      "check screenshots/a11y/contrast/reduced motion/no network; QF hold/T-318 blocked stay"
+    ],
+    "not_now": "no UI rewrite, no GUI/room/archive/active/root/history/keys, no deploy/restart, no new capabilities/powers, no real data connection"
+  },
+  "feedback_questions": {
+    "core_count": 5,
+    "optional_count": 2,
+    "ref": "lab/tasks/T-320-evidence/feedback-questions.json",
+    "core": [
+      "which screen first",
+      "what in center",
+      "where chat lives",
+      "what to remove from first screen",
+      "what to validate first in next mock"
+    ],
+    "optional": [
+      "terminology/agent-mediator naming",
+      "depth of agent workbench/what never on first screen"
+    ],
+    "answers_via": "open HTML feedback dialog (demo only) or reply in chat/list; not saved/sent by prototype"
+  },
+  "owner_decisions": [
+    "approve direction of three works + shared outcome + chat as channel, or request changes",
+    "default landing screen",
+    "chat placement",
+    "what to drop from first screen",
+    "priority for next static mock",
+    "whether to authorize separate read-only UI implementation task later (active-guard for deploy)"
+  ],
+  "risks": [
+    "three columns density at 1280-1440; alternative B two zones, C full-width outcome + drawers",
+    "owner work vs shared duplicates",
+    "accept buttons are stubs/owner-only",
+    "synthetic time/cost marked estimate/approx; no impact claims",
+    "room/bridge status must stay visible enough if broken",
+    "chat familiarity may matter",
+    "no implementation/data mapping in T-320",
+    "QF/D-122 no life/autonomy proof"
+  ],
+  "not_claimed": [
+    "not implementation",
+    "not active deploy/restart",
+    "no UI/runtime/code/state changes",
+    "no new capabilities/powers/tools/network/keys/LLM/write/shell/agents/cells",
+    "no active root/GUI/history",
+    "no QF change/T-318 unlock",
+    "no owner approval yet; proposal for feedback",
+    "no measured impact; synthetic time/cost not evidence"
+  ],
+  "limitations": "T-320 PASS for first concept/static prototype for owner feedback ONLY: concrete zones/screens, keep/move/drop, smallest feasible prototype now (static HTML+PNG), 5 core + 2 optional feedback questions, owner decisions/open tradeoffs. No implementation in herness-ui-rs or herness-ui, no active deploy/restart, no network/LLM/keys/active/root/GUI/history/new powers; QF hold T-317 NO-GO/BLOCKED and T-318 blocked unchanged. Prototype uses synthetic data (35 min/1h20/$0.42 estimated, not measured); no real data connection; accept buttons/demo only. herness-ui-rs README/DESIGN snapshot 15.12; current UI inspected read-only; no UI code changed. Next iteration only after owner feedback."
+}

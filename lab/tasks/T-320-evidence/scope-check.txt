@@ -1,0 +1,1 @@
+T-320 concept/static prototype for owner feedback only: report+evidence/PNG changed; no implementation/UI/runtime/code/state; no deploy/restart/GUI/active/root/history/keys/network/LLM/write/shell/new powers; QF hold/T-318 blocked unchanged; synthetic data only.

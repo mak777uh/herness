@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T22:35:30Z",
+  "updated_at": "2026-12-17T22:40:42Z",
   "tasks": [
     {
       "id": "T-101",
@@ -15927,18 +15927,59 @@
       "kind": "review",
       "goal": "D-123 owner authorization: interface may be radically changed, owner gives feedback. D-122 basis: living organism = owner↔agent-mediator collaboration; each has own environment/tasks/work; shared impact coordination. First iteration: inspect herness-ui-rs DESIGN/README + current UI; produce concrete concept/prototype for a coordination surface (not one-column chat centered): owner work, agent-mediator work/environment/evidence, shared commitments/outcomes/handoff/impact/cost; chat as one channel; diagnostics/archive subordinate. List what existing UI keep/move/drop; define first small prototype feasible now and feedback questions. No new capabilities/powers/write/shell/network; no active UI deploy/restart without active-guard; QF-hold/T-318 blocked unchanged. Return proposal for owner feedback; after feedback iterate.",
       "acceptance": "Concept/зоны/первый экран + keep/move/drop + first prototype plan + feedback questions; no capability change/deploy; owner feedback loop ready.",
-      "status": "claimed",
+      "status": "done",
       "owner": "room-ui",
       "impact": 5,
       "cost": "M",
       "tie": 62,
       "created_at": "2026-12-17T22:35:30Z",
       "claimed_at": "2026-12-17T22:35:30Z",
-      "finished_at": null,
+      "finished_at": "2026-12-17T22:40:42Z",
       "prereg": null,
-      "verdict": null,
-      "evidence": [],
-      "limitations": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "lab/reports/T-320-COORDINATION-SURFACE-V1.md",
+          "sha256": "f214b4a0ad200fff6b493134b6d73a51b15d8a7e843b0bf82801088ca778ccb1"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/reports/T-320-COORDINATION-SURFACE.json",
+          "sha256": "66b9a9929e9814771677bb5abc60873fa58ecaf0f13536bdd4546e70f79bac05"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-320-evidence/coordination-surface-v1.html",
+          "sha256": "23a35f9cf84489b8783738c9125b006f7a907b7ff792f89780a767e7dbd1106f"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-320-evidence/prototype-v1.png",
+          "sha256": "982b30a7ed61db6cfd904895b52e27ad5a083724c16b354f2cb8e96c0c7c4459"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-320-evidence/README.md",
+          "sha256": "25862676bb32f749023c0c695c0b65cf1d452565705ab9f518b1cbb605eedcc4"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-320-evidence/feedback-questions.json",
+          "sha256": "16577a98a08c15e448bb7037a5535c8f63d300304c6757ce1f60f493b5db3c06"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-320-evidence/scope-check.txt",
+          "sha256": "b607b0b276febb3e288dbdf3eebfcc87e3983f9058b906401c3292efcff5c4f4"
+        },
+        {
+          "kind": "test",
+          "ref": "T-320 concept/static prototype only: HTML parsed (0 tag errors), JSON parsed, PNG rendered 1440x900 headlessly, pointer check 0; no implementation/deploy/network/LLM/active",
+          "rc": 0
+        }
+      ],
+      "limitations": "T-320 PASS for first concept/static prototype v1 for owner feedback ONLY. Primary: lab/reports/T-320-COORDINATION-SURFACE-V1.md + JSON; prototype lab/tasks/T-320-evidence/coordination-surface-v1.html (self-contained static HTML/CSS/JS, 6 switchable views, 5-question demo feedback dialog that does NOT save/send) + prototype-v1.png 1440x900. Concept: three works — one agreement; first screen «Общий контур» with left «Ваша работа» (decisions/commitments/private environment/owner time), center «Общий результат» (acceptance criteria/sources/handoff/cost/next steps/QF reminder), right «Работа агента-посредника» (environment/run/artifacts/boundary); chat is one channel (Диалог tab + bottom dock), diagnostics/archive subordinate; screens Моя работа, Работа агента, Доказательства, Диалог, Архив. Keep/move/drop documented: keep chat capability/history/attachments, actions/errors, tasks/board as commitments, settings/accessibility; move chat to tab, actions to agent/archive, tasks/schedule to shared/owner work, usage/cost to evidence/archive, room/bridge status to header indicator + archive, model/effort/continuous to dialog/agent/archive; drop from primary = one-column chat default, inline details under every message, central token/model meters, duplicated status, sidebar as primary navigation, auto-minimize as main mode (demote, not delete capability). Smallest prototype now: single static HTML + PNG, synthetic data clearly marked, no Rust/egui build, no herness-ui/herness-ui-rs changes, no network/backend/LLM/keys, no real data, no active deploy/restart/GUI/room/root/history, no write/shell/agents/cells/new powers; QF T-317 NO-GO/BLOCKED 0/4 and T-318 blocked unchanged. 5 core + 2 optional feedback questions ready (which screen first, what center, chat placement, what drop, next mock priority; optional terminology/agent depth); owner approval not claimed; time/cost 35m/1h20/$0.42 are synthetic estimates not measured impact. Next iteration only after owner feedback; possible read-only data map and UI implementation are separate owner-approved tasks; active deploy only with active-guard. No owner approval/deploy/content changes beyond T-320 evidence; pointer gate 0.",
       "reason": null,
       "question": null,
       "controls": null,
