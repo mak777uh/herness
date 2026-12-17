@@ -1,0 +1,5 @@
+<｜DSML｜ calls>
+<｜DSML｜ invoke name="read">
+<｜DSML｜ parameter name="file" string="true">/mnt/docs/PARTS-VECDHT-R3-R4.md</｜DSML｜ parameter>
+</｜DSML｜ invoke>
+</｜DSML｜ calls>

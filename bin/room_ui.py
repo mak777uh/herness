@@ -32,6 +32,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from bin import accept as accept_mod  # noqa: E402 — чтение HSJ3-журнала (D-47/task-25)
 from bin import user_message as user_message_mod  # noqa: E402 — D-68 человекочитаемый ответ
+from bin import answer_finalization as answer_finalization_mod  # noqa: E402 — T-290/BUG-024
 
 PAGE = """<!doctype html>
 <html lang="ru">
@@ -821,9 +822,6 @@ def run_task(task: str, timeout: int = 420, enqueued_at: float | None = None,
     elif verdict == "UNKNOWN" and proc.returncode == 0:
         verdict = "PASS"
     delivery_failed = bool(finalization.get("delivery_failed"))
-    _emit("ui.ask.finish", "ask finish",
-          outcome="ok" if verdict == "PASS" and not delivery_failed else "error",
-          duration_ms=float((time.time() - enqueued_at) * 1000), run_id=name)
 
     # Ответ агента лежит в журнале событием run/end: accept-run печатает вердикт,
     # но не текст ответа. Читаем журнал, иначе в чате будет пусто при PASS.
@@ -848,6 +846,12 @@ def run_task(task: str, timeout: int = 420, enqueued_at: float | None = None,
         metrics = aggregate_metrics(journal)
     seconds = round(time.time() - started, 1)
     structured = user_message_mod.structured_result(journal if fresh_journal else None)
+    verdict, verdict_reason = answer_finalization_mod.finalize_verdict(
+        answer, verdict, verdict_reason,
+    )
+    _emit("ui.ask.finish", "ask finish",
+          outcome="ok" if verdict == "PASS" and not delivery_failed else "error",
+          duration_ms=float((time.time() - enqueued_at) * 1000), run_id=name)
     shown = user_message_mod.human_message(answer, verdict, False, structured)
     message, kind = shown
     diagnostic = finalization.get("diagnostic") if delivery_failed else None

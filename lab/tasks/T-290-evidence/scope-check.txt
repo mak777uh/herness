@@ -1,0 +1,5 @@
+T-290 sealed core-rs staged files (must be empty):
+
+T-290 accept/sealed/registry staged files (must be empty):
+
+Only host finalization files bin/answer_finalization.py, bin/room_ui.py, bin/user_message.py, test fixtures/tests, evidence/result/board/worklist/agent-state staged; loopmod and accept.py byte-identical to HEAD; no rerun/prompt/bank/answer/active changes.

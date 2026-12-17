@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T15:07:33Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T15:23:59Z`.
 
 ## Сводка
-- всего задач: 184
-- open: 0; active: 0; blocked: 54; done: 130
+- всего задач: 185
+- open: 0; active: 0; blocked: 54; done: 131
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -133,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-290` — PASS · 2026-12-17T15:23:59Z — BUG-024 P0 false-ready: raw DSML/tool markup or unexecuted read command marked PASS/ok (EXTERNAL-USE-1 U03/U04)
 - `T-289` — PASS · 2026-12-17T15:07:33Z — EXTERNAL-USE-1 dev adjudication: score T-288 U01..U06 against bank acceptance (no rerun)
 - `T-288` — PASS · 2026-12-17T14:59:15Z — EXTERNAL-USE-1 dev batch: execute 6 history-sourced U01..U06 on temp herness (owner-authorized)
 - `T-286` — PASS · 2026-12-17T14:50:24Z — D-83 recovery first bounded slice (owner-authorized): launcher/safe-mode/LKG/watchdog foundation, temp+tests
@@ -152,7 +153,6 @@
 - `T-273` — PASS · 2026-12-17T06:32:55Z — D-83 task-59 recovery: gap assessment vs RECOVERY.md; first bounded slice/evidence (P1)
 - `T-272` — PASS · 2026-12-17T06:11:00Z — Release automation: explicit STATUS tag families and CI-SHA validation with fixtures
 - `T-271` — PASS · 2026-12-17T05:58:25Z — Execute sealed E-0210 pilot: default vs low reasoning_effort, n=4/arm, quality/cost guards
-- `T-270` — PASS · 2026-12-17T05:44:03Z — E-0209 follow-up: provider/effort candidate prereg for M1 (controlled, no default change yet)
 
 ## Stuck-guard
 

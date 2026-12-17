@@ -1,0 +1,94 @@
+U01 PASS ok -> PASS ok reason= None
+U02 FAIL error -> FAIL error reason= None
+U03 PASS ok -> FAIL error reason= PROTOCOL_FRAGMENT
+U04 PASS ok -> FAIL error reason= PROTOCOL_FRAGMENT
+U05 PASS ok -> PASS ok reason= None
+U06 FAIL stalled -> FAIL stalled reason= None
+{
+  "U01": {
+    "before": {
+      "verdict": "PASS",
+      "kind": "ok"
+    },
+    "after_finalization": {
+      "verdict": "PASS",
+      "kind": "ok",
+      "verdict_reason": null,
+      "user_message": "Прочитал только /mnt/README.md (разделы 1, 47, 115–180 — этого хватило, другие файлы не читал). Раздел «Что уже работает» (строки 121–133) д"
+    },
+    "answer_unchanged_chars": 1146
+  },
+  "U02": {
+    "before": {
+      "verdict": "FAIL",
+      "kind": "error"
+    },
+    "after_finalization": {
+      "verdict": "FAIL",
+      "kind": "error",
+      "verdict_reason": null,
+      "user_message": "Не получилось выполнить задачу — попробуй переформулировать или уточни детали."
+    },
+    "answer_unchanged_chars": 45
+  },
+  "U03": {
+    "before": {
+      "verdict": "PASS",
+      "kind": "ok"
+    },
+    "after_finalization": {
+      "verdict": "FAIL",
+      "kind": "error",
+      "verdict_reason": {
+        "code": "PROTOCOL_FRAGMENT",
+        "stage": "finalization",
+        "detail": "raw DSML/tool-call markup instead of a human answer"
+      },
+      "user_message": "Модель вернула служебный фрагмент вместо ответа — задача не выполнена; попробуйте ещё раз."
+    },
+    "answer_unchanged_chars": 170
+  },
+  "U04": {
+    "before": {
+      "verdict": "PASS",
+      "kind": "ok"
+    },
+    "after_finalization": {
+      "verdict": "FAIL",
+      "kind": "error",
+      "verdict_reason": {
+        "code": "PROTOCOL_FRAGMENT",
+        "stage": "finalization",
+        "detail": "unexecuted tool command instead of an answer"
+      },
+      "user_message": "Модель вернула служебный фрагмент вместо ответа — задача не выполнена; попробуйте ещё раз."
+    },
+    "answer_unchanged_chars": 30
+  },
+  "U05": {
+    "before": {
+      "verdict": "PASS",
+      "kind": "ok"
+    },
+    "after_finalization": {
+      "verdict": "PASS",
+      "kind": "ok",
+      "verdict_reason": null,
+      "user_message": "Уже реализовано / проверено:\n\n1. **rescue-agent в очищенном окружении** — RECOVERY.md:136 «rescue-agent запущен с очищенным env (без HERNESS"
+    },
+    "answer_unchanged_chars": 1248
+  },
+  "U06": {
+    "before": {
+      "verdict": "FAIL",
+      "kind": "stalled"
+    },
+    "after_finalization": {
+      "verdict": "FAIL",
+      "kind": "stalled",
+      "verdict_reason": null,
+      "user_message": "Не смог продвинуться по задаче — попробуй переформулировать или разбить её на части."
+    },
+    "answer_unchanged_chars": 56
+  }
+}

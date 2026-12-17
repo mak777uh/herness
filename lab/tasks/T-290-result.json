@@ -1,0 +1,126 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-290 RED: T-288 raw U03 PASS/ok (DSML markup) and U04 PASS/ok (literal read command) both pass accept.check (unknown-cost completion path) and human_message returns ok raw; red-current.json/.txt; root cause loopmod plain path/accept completion/room_ui finalization.",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "T-290 GREEN host finalization: U03/U04 PASS/ok -> FAIL/error with PROTOCOL_FRAGMENT reason; U01/U05 stay PASS/ok; U02/U06 honest FAIL/error+stalled unchanged; raw answers unchanged; exact T-288 raw fixtures t290_u01/U03/U04/U05 hash-matched; 12/12 t290; test_accept 41/41; test_contracts 91/91; recovery 32/32; py_compile rc0. Sealed loopmod/accept untouched; direct legacy accept isolation residual documented.",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-290-evidence/REPORT.md",
+      "sha256": "733aa5c27531b9cd3d90fdccb1f1add43dd09c460b2868097c67ea0d3d8c30f4"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-290-evidence/summary.json",
+      "sha256": "99316228006675951ae7aab2119d60b64eb2ecef8bf581a74bbf685271941695"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-290-evidence/red-current.json",
+      "sha256": "0efa0272468edfe8ae4c262d0b84c19a690eec425c692f58186d05d461b994f2"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-290-evidence/red-current.txt",
+      "sha256": "380b3c710e170e336c80f37e6ba3aeefa5daada9f331258d4e4fdfa85ba2b9bf"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-290-evidence/green-current.json",
+      "sha256": "120293efeb424eea7727a5f4511245afa6a797dd8853913fbf9fe9be03994a4b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-290-evidence/green-current.txt",
+      "sha256": "b4462390040d78a3a16f9183bd9847c3478cdd7cf3c10a3f238d4de0d57cf35a"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-290-evidence/repro_red.py",
+      "sha256": "36a149c0241a79acb70fb1a2b46ceb3b7639e1389d4f2c17a864d349ab8b2e0d"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-290-evidence/repro_green.py",
+      "sha256": "6f6c7a6b01a0af2b6bd89e0f47eaebb0b4da617379e465b4fe64a45e1f036fa2"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-290-evidence/t290-tests.txt",
+      "sha256": "971ae28b75b736c8896c2fe8058b19a41472d27fbbecd0c311cefc4fe80559ba"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-290-evidence/test-accept.txt",
+      "sha256": "2cd47ef235ad091c81a525db0ee9a8637dbb911ec065c5ea3267bb3971e33f1f"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-290-evidence/test-contracts.txt",
+      "sha256": "f09e3a82aaec872a57c9bf4fa86a9636ce8a0324afdd62c677674365f66c5980"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-290-evidence/recovery-tests.txt",
+      "sha256": "fad4f81c1cf45d80544aa2b410a1c8ee9671d83ce406fbaf43eb4c29cd099694"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-290-evidence/code.diff",
+      "sha256": "74abd948c85ec5fbd196964bd270e7602abd5a6d22578cbed81813a7790ee7f4"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/answer_finalization.py",
+      "sha256": "21d8d4dab961cef255016fffbb8a98ea3716947844dfad91477263729e105318"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/room_ui.py",
+      "sha256": "5f54973305338565be3d898857ef655cd90fc5f4c4f0c882c071f82b209e18b6"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/user_message.py",
+      "sha256": "cf583382309931271b7bb7be5b8cc2941d83be6888ebc4d92c8eae01f9b14372"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/t290_protocol_fragment_cases.py",
+      "sha256": "37e786a0e067a4744c2f35649b6769dc7cb3950029bfb97ff609e9cc137e61fd"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_contracts.py",
+      "sha256": "38baa415fad7e72cc843be866dae7adccedec7d1a1e8ac24fc6cda19dc69e7fc"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/fixtures/t290_u01.txt",
+      "sha256": "cd7f464cbb82ede0427a9fe4efee5806ecbb4a253e21be27efcf6672f22518ec"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/fixtures/t290_u03.txt",
+      "sha256": "662978c82297f3fff137fcd14b58749b58132a0c59b7482137c5118116ba2e59"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/fixtures/t290_u04.txt",
+      "sha256": "0742fdef283ce4923bc6cec2d3b558804a226acf7368c99bb5843cbcf7b41870"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/fixtures/t290_u05.txt",
+      "sha256": "a8a85b6c400e891df0ba59200c7bb3047c0d19c30888076032c6b3158ebf72b3"
+    }
+  ],
+  "limitations": "T-290 PASS (bounded host-finalization fix; no rerun/tuning). RED: T-288 raw U03 PASS/ok 1 call/4.3s DSML tool markup and U04 PASS/ok 3 calls/11.1s literal 'read /mnt/docs/RECOVERY.md 136' both returned accept.check True and human_message kind ok; root cause loopmod HS_DIRECT_PLAIN plain-final path records any nonempty reply after tools/no-tools, accept.py unknown-cost completion_done accepts any nonempty run/end, room_ui/user_message lacked final-answer classifier. FIX: new bin/answer_finalization.py narrow protocol_fragment_problem + finalize_verdict; room_ui downgrades before display/done/history and ui.ask.finish emit; user_message hides raw fragment with generic error kind. GREEN: U03/U04 PASS/ok -> FAIL/error PROTOCOL_FRAGMENT; U01/U05 remain PASS/ok; U02/U06 honest stops unchanged; raw answers not rewritten; exact T-288 raw fixtures hash-matched. Tests t290 12/12, test_accept 41/41, test_contracts 91/91, recovery 32/32, py_compile rc0. Sealed core-rs/src/loopmod.rs and bin/accept.py deliberately unchanged (W03/E-0207 + accept canonical pin intact; sealed successor prereg would be required for core change); residual: direct accept.check on legacy journals still PASS in isolation, host /ask finalization authoritative; not a full core-loopmod fix. No prompt/bank/answer edits, no active/deploy/registry/prereg changes. CI pending at finalize; T-289 330d5ad0 gates 50084342320 success."
+}

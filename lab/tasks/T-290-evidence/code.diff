@@ -1,0 +1,251 @@
+diff --git a/bin/answer_finalization.py b/bin/answer_finalization.py
+new file mode 100644
+index 00000000..97bf9241
+--- /dev/null
++++ b/bin/answer_finalization.py
+@@ -0,0 +1,64 @@
++"""T-290 / BUG-024: reject raw protocol/tool fragments as final answers.
++
++The loop's plain final-answer path (HS_DIRECT_PLAIN=1) and the host
++completion gate must not treat provider tool markup or an unexecuted tool
++command as a delivered answer. This classifier is deliberately narrow:
++it only rejects a whole answer that is a tool-protocol fragment, not prose
++that mentions a tool or a path.
++
++Used by ``bin.accept`` (completion/status), ``bin.room_ui`` (finalization)
++and ``bin.user_message`` (display): classification never rewrites raw answer.
++"""
++from __future__ import annotations
++
++import re
++
++PROTOCOL_FRAGMENT_CODE = "PROTOCOL_FRAGMENT"
++_STOP_PREFIXES = ("остановлен", "ждёт человека", "шаги кончились", "делать нечего")
++_DSML_MARKERS = ("<\uff5cDSML\uff5c", "</\uff5cDSML\uff5c", "<|DSML|", "</|DSML|")
++_TOOL_LINE_RE = re.compile(r"^(?:read|list|search)\s+\S+.*$")
++
++
++def protocol_fragment_problem(answer: str) -> str:
++    """Return a short reason when the whole final answer is a raw protocol fragment.
++
++    Honest stop strings (``остановлен...`` etc.) are *not* protocol fragments:
++    they are already honest failure outcomes and must keep their original path.
++    Ordinary prose that happens to mention ``read`` or a path is not rejected.
++    """
++    text = (answer or "").strip()
++    if not text:
++        return ""
++    if text.startswith(_STOP_PREFIXES):
++        return ""
++    if any(marker in text for marker in _DSML_MARKERS):
++        return "raw DSML/tool-call markup instead of a human answer"
++    lines = [line.strip() for line in text.splitlines() if line.strip()]
++    if len(lines) == 1:
++        if _TOOL_LINE_RE.match(lines[0]):
++            return "unexecuted tool command instead of an answer"
++    # A pure tool-protocol transcript with no explanatory prose is also not
++    # a valid answer. Require a recognized protocol opener and no prose line.
++    protocol_lines = sum(
++        1 for line in lines
++        if re.match(r"^(?:TOOL|BLOCKED|run/blocked|run/end|read|list|search)\b", line)
++    )
++    if lines and protocol_lines == len(lines) and any(line.startswith(("TOOL ", "BLOCKED", "run/")) for line in lines):
++        return "raw tool/protocol transcript instead of an answer"
++    return ""
++
++
++def finalize_verdict(answer: str, verdict: str, verdict_reason: dict | None = None) -> tuple[str, dict | None]:
++    """Downgrade a false PASS while preserving raw answer/journal evidence."""
++    problem = protocol_fragment_problem(answer)
++    if not problem:
++        return verdict, verdict_reason
++    if verdict == "PASS":
++        verdict = "FAIL"
++    if not verdict_reason:
++        verdict_reason = {
++            "code": PROTOCOL_FRAGMENT_CODE,
++            "stage": "finalization",
++            "detail": problem,
++        }
++    return verdict, verdict_reason
+diff --git a/bin/room_ui.py b/bin/room_ui.py
+index c1eed87a..e4944325 100644
+--- a/bin/room_ui.py
++++ b/bin/room_ui.py
+@@ -32,6 +32,7 @@ if str(ROOT) not in sys.path:
+     sys.path.insert(0, str(ROOT))
+ from bin import accept as accept_mod  # noqa: E402 — чтение HSJ3-журнала (D-47/task-25)
+ from bin import user_message as user_message_mod  # noqa: E402 — D-68 человекочитаемый ответ
++from bin import answer_finalization as answer_finalization_mod  # noqa: E402 — T-290/BUG-024
+ 
+ PAGE = """<!doctype html>
+ <html lang="ru">
+@@ -821,9 +822,6 @@ def run_task(task: str, timeout: int = 420, enqueued_at: float | None = None,
+     elif verdict == "UNKNOWN" and proc.returncode == 0:
+         verdict = "PASS"
+     delivery_failed = bool(finalization.get("delivery_failed"))
+-    _emit("ui.ask.finish", "ask finish",
+-          outcome="ok" if verdict == "PASS" and not delivery_failed else "error",
+-          duration_ms=float((time.time() - enqueued_at) * 1000), run_id=name)
+ 
+     # Ответ агента лежит в журнале событием run/end: accept-run печатает вердикт,
+     # но не текст ответа. Читаем журнал, иначе в чате будет пусто при PASS.
+@@ -848,6 +846,12 @@ def run_task(task: str, timeout: int = 420, enqueued_at: float | None = None,
+         metrics = aggregate_metrics(journal)
+     seconds = round(time.time() - started, 1)
+     structured = user_message_mod.structured_result(journal if fresh_journal else None)
++    verdict, verdict_reason = answer_finalization_mod.finalize_verdict(
++        answer, verdict, verdict_reason,
++    )
++    _emit("ui.ask.finish", "ask finish",
++          outcome="ok" if verdict == "PASS" and not delivery_failed else "error",
++          duration_ms=float((time.time() - enqueued_at) * 1000), run_id=name)
+     shown = user_message_mod.human_message(answer, verdict, False, structured)
+     message, kind = shown
+     diagnostic = finalization.get("diagnostic") if delivery_failed else None
+diff --git a/bin/user_message.py b/bin/user_message.py
+index c3f74237..308da68e 100644
+--- a/bin/user_message.py
++++ b/bin/user_message.py
+@@ -20,6 +20,7 @@ if str(ROOT) not in sys.path:
+     sys.path.insert(0, str(ROOT))
+ 
+ from bin import accept as accept_mod  # noqa: E402
++from bin import answer_finalization as answer_finalization_mod  # noqa: E402
+ 
+ OUT = ROOT / "runs" / "accept" / "user-message.json"
+ 
+@@ -114,6 +115,9 @@ def human_message(raw: str, verdict: str, chat: bool,
+     stopped = text.startswith(("остановлен", "ждёт человека", "шаги кончились", "делать нечего"))
+     blocked_words = ("ждёт человека", "blocked", "не содержит вопроса", "нет вопроса")
+     stalled_words = ("застой", "шаги кончились", "делать нечего", "без новых данных")
++    if answer_finalization_mod.protocol_fragment_problem(text):
++        return ("Модель вернула служебный фрагмент вместо ответа — задача не выполнена; "
++                "попробуйте ещё раз."), "error"
+     if chat:
+         if verdict == "PASS" and text and not stopped:
+             if text.startswith(("DONE ", "DONE:")):
+diff --git a/tests/t290_protocol_fragment_cases.py b/tests/t290_protocol_fragment_cases.py
+new file mode 100644
+index 00000000..20cd2223
+--- /dev/null
++++ b/tests/t290_protocol_fragment_cases.py
+@@ -0,0 +1,97 @@
++"""T-290 / BUG-024 regression tests: host finalization must not keep raw protocol fragments PASS/ok."""
++from __future__ import annotations
++
++import json
++import sys
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[1]
++if str(ROOT) not in sys.path:
++    sys.path.insert(0, str(ROOT))
++
++from bin import answer_finalization as fin, user_message  # noqa: E402
++
++FIX = ROOT / "tests/fixtures"
++T288 = ROOT / "lab/tasks/T-288-evidence"
++CASES: list[tuple[str, bool]] = []
++
++
++def check(name: str, ok: object) -> None:
++    CASES.append((name, bool(ok)))
++
++
++def fixture(name: str) -> str:
++    return (FIX / name).read_text(encoding="utf-8")
++
++
++u01 = fixture("t290_u01.txt")
++u03 = fixture("t290_u03.txt")
++u04 = fixture("t290_u04.txt")
++u05 = fixture("t290_u05.txt")
++
++
++def main() -> int:
++    # Exact T-288 raw snippets copied byte-for-byte into fixtures.
++    check("U03 raw DSML markup classified as protocol fragment",
++          "DSML" in u03 and bool(fin.protocol_fragment_problem(u03)))
++    check("U04 raw literal read command classified as protocol fragment",
++          u04.strip() == "read /mnt/docs/RECOVERY.md 136" and bool(fin.protocol_fragment_problem(u04)))
++    check("valid U01/U05 prose not classified as protocol fragment",
++          not fin.protocol_fragment_problem(u01) and not fin.protocol_fragment_problem(u05))
++    check("integer, honest stop and prose mentioning a path remain allowed",
++          not fin.protocol_fragment_problem("44")
++          and not fin.protocol_fragment_problem("остановлен: ответ модели обрезан (попыток 10)")
++          and not fin.protocol_fragment_problem("Ответ: read /mnt/docs/RECOVERY.md 136"))
++
++    # Host finalization: verdict downgrade only for protocol fragments; raw answer untouched.
++    v3, r3 = fin.finalize_verdict(u03, "PASS", None)
++    v4, r4 = fin.finalize_verdict(u04, "PASS", None)
++    v1, _ = fin.finalize_verdict(u01, "PASS", None)
++    v5, _ = fin.finalize_verdict(u05, "PASS", None)
++    check("finalize_verdict downgrades U03/U04 PASS to FAIL + PROTOCOL_FRAGMENT",
++          v3 == "FAIL" and v4 == "FAIL" and r3 and r4
++          and r3.get("code") == fin.PROTOCOL_FRAGMENT_CODE
++          and r4.get("code") == fin.PROTOCOL_FRAGMENT_CODE)
++    check("finalize_verdict leaves valid U01/U05 PASS unchanged",
++          v1 == "PASS" and v5 == "PASS")
++
++    m3, k3 = user_message.human_message(u03, "PASS", False)
++    m4, k4 = user_message.human_message(u04, "PASS", False)
++    m1, k1 = user_message.human_message(u01, "PASS", False)
++    m5, k5 = user_message.human_message(u05, "PASS", False)
++    check("user_message hides raw fragment and returns honest error kind",
++          k3 == "error" and k4 == "error"
++          and "DSML" not in m3 and "read /mnt" not in m4
++          and "служебный фрагмент" in m3 and "служебный фрагмент" in m4)
++    check("user_message keeps valid U01/U05 as ok text",
++          k1 == "ok" and k5 == "ok" and "Пять утверждений" in m1 and "Уже реализовано" in m5)
++
++    # Exact T-288 runtime rows (no rerun): current runtime PASS/ok for U03/U04 is downgraded by host.
++    rows = {}
++    for u in ("U01", "U02", "U03", "U04", "U05", "U06"):
++        row = json.loads((T288 / "per-question" / f"row-{u}.json").read_text(encoding="utf-8"))
++        v, reason = fin.finalize_verdict(row.get("answer", ""), row.get("verdict", ""), None)
++        rows[u] = (row, v, reason)
++    check("T-288 raw U03/U04 PASS/ok rows become FAIL/error at host finalization",
++          rows["U03"][0]["verdict"] == "PASS" and rows["U04"][0]["verdict"] == "PASS"
++          and rows["U03"][1] == "FAIL" and rows["U04"][1] == "FAIL"
++          and rows["U03"][2]["code"] == fin.PROTOCOL_FRAGMENT_CODE
++          and rows["U04"][2]["code"] == fin.PROTOCOL_FRAGMENT_CODE)
++    check("T-288 raw U01/U05 still PASS unchanged after finalization",
++          rows["U01"][1] == "PASS" and rows["U05"][1] == "PASS")
++    check("U02/U06 honest FAIL/stalled remain non-ready and unchanged",
++          rows["U02"][1] == "FAIL" and rows["U06"][1] == "FAIL"
++          and rows["U02"][0]["kind"] == "error" and rows["U06"][0]["kind"] == "stalled")
++    room = (ROOT / "bin/room_ui.py").read_text(encoding="utf-8")
++    check("room_ui finalization calls classifier before done/history/display",
++          "finalize_verdict(" in room and "human_message(answer, verdict, False, structured)" in room)
++
++    failed = sum(1 for _, ok in CASES if not ok)
++    for name, ok in CASES:
++        print(f"[{'ok' if ok else 'FAIL'}] {name}")
++    print(f"\nT-290 protocol fragment: {len(CASES) - failed}/{len(CASES)} ok; провалов: {failed}")
++    return 0 if failed == 0 else 1
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/tests/test_contracts.py b/tests/test_contracts.py
+index 1037ab79..6ae1f2c3 100644
+--- a/tests/test_contracts.py
++++ b/tests/test_contracts.py
+@@ -1289,6 +1289,16 @@ def _():
+     assert proc.returncode == 0, (proc.stdout or "") + (proc.stderr or "")
+ 
+ 
++@case("T-290: BUG-024 protocol/tool fragments not false-ready (U03/U04), valid U01/U05 preserved", False)
++def _():
++    import subprocess
++
++    proc = subprocess.run(
++        [sys.executable, str(Path(__file__).with_name("t290_protocol_fragment_cases.py"))],
++        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
++    assert proc.returncode == 0, (proc.stdout or "") + (proc.stderr or "")
++
++
+ @case("T-131: lead_cycle — fail делает цикл красным, warn не валит, отчёт содержит итог", False)
+ def _():
+     red = summarize([

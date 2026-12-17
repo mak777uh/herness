@@ -20,6 +20,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from bin import accept as accept_mod  # noqa: E402
+from bin import answer_finalization as answer_finalization_mod  # noqa: E402
 
 OUT = ROOT / "runs" / "accept" / "user-message.json"
 
@@ -114,6 +115,9 @@ def human_message(raw: str, verdict: str, chat: bool,
     stopped = text.startswith(("остановлен", "ждёт человека", "шаги кончились", "делать нечего"))
     blocked_words = ("ждёт человека", "blocked", "не содержит вопроса", "нет вопроса")
     stalled_words = ("застой", "шаги кончились", "делать нечего", "без новых данных")
+    if answer_finalization_mod.protocol_fragment_problem(text):
+        return ("Модель вернула служебный фрагмент вместо ответа — задача не выполнена; "
+                "попробуйте ещё раз."), "error"
     if chat:
         if verdict == "PASS" and text and not stopped:
             if text.startswith(("DONE ", "DONE:")):

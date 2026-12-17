@@ -1,0 +1,14 @@
+[ok] U03 raw DSML markup classified as protocol fragment
+[ok] U04 raw literal read command classified as protocol fragment
+[ok] valid U01/U05 prose not classified as protocol fragment
+[ok] integer, honest stop and prose mentioning a path remain allowed
+[ok] finalize_verdict downgrades U03/U04 PASS to FAIL + PROTOCOL_FRAGMENT
+[ok] finalize_verdict leaves valid U01/U05 PASS unchanged
+[ok] user_message hides raw fragment and returns honest error kind
+[ok] user_message keeps valid U01/U05 as ok text
+[ok] T-288 raw U03/U04 PASS/ok rows become FAIL/error at host finalization
+[ok] T-288 raw U01/U05 still PASS unchanged after finalization
+[ok] U02/U06 honest FAIL/stalled remain non-ready and unchanged
+[ok] room_ui finalization calls classifier before done/history/display
+
+T-290 protocol fragment: 12/12 ok; провалов: 0

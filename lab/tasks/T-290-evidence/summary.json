@@ -1,0 +1,115 @@
+{
+  "task": "T-290 BUG-024 P0 false-ready protocol/tool fragments: host finalization guard using exact T-288 raw U03/U04 fixtures",
+  "verdict": "PASS (bounded host-finalization fix; U03/U04 now FAIL/error at runtime; U01/U05 unaffected; sealed core untouched; no rerun/tuning)",
+  "start_head": "330d5ad0",
+  "head": "330d5ad04172cd1c6bbba180affa9ca323e513e4",
+  "red": "T-288 raw U03 PASS/ok 1c/4.3s DSML markup and U04 PASS/ok 3c/11.1s read command both accept.check=True and human_message=PASS/ok; root cause loopmod HS_DIRECT_PLAIN plain path + accept unknown-cost completion_done + room_ui/user_message no final-answer classifier",
+  "green": {
+    "U01": {
+      "before": {
+        "verdict": "PASS",
+        "kind": "ok"
+      },
+      "after_finalization": {
+        "verdict": "PASS",
+        "kind": "ok",
+        "verdict_reason": null,
+        "user_message": "Прочитал только /mnt/README.md (разделы 1, 47, 115–180 — этого хватило, другие файлы не читал). Раздел «Что уже работает» (строки 121–133) д"
+      },
+      "answer_unchanged_chars": 1146
+    },
+    "U02": {
+      "before": {
+        "verdict": "FAIL",
+        "kind": "error"
+      },
+      "after_finalization": {
+        "verdict": "FAIL",
+        "kind": "error",
+        "verdict_reason": null,
+        "user_message": "Не получилось выполнить задачу — попробуй переформулировать или уточни детали."
+      },
+      "answer_unchanged_chars": 45
+    },
+    "U03": {
+      "before": {
+        "verdict": "PASS",
+        "kind": "ok"
+      },
+      "after_finalization": {
+        "verdict": "FAIL",
+        "kind": "error",
+        "verdict_reason": {
+          "code": "PROTOCOL_FRAGMENT",
+          "stage": "finalization",
+          "detail": "raw DSML/tool-call markup instead of a human answer"
+        },
+        "user_message": "Модель вернула служебный фрагмент вместо ответа — задача не выполнена; попробуйте ещё раз."
+      },
+      "answer_unchanged_chars": 170
+    },
+    "U04": {
+      "before": {
+        "verdict": "PASS",
+        "kind": "ok"
+      },
+      "after_finalization": {
+        "verdict": "FAIL",
+        "kind": "error",
+        "verdict_reason": {
+          "code": "PROTOCOL_FRAGMENT",
+          "stage": "finalization",
+          "detail": "unexecuted tool command instead of an answer"
+        },
+        "user_message": "Модель вернула служебный фрагмент вместо ответа — задача не выполнена; попробуйте ещё раз."
+      },
+      "answer_unchanged_chars": 30
+    },
+    "U05": {
+      "before": {
+        "verdict": "PASS",
+        "kind": "ok"
+      },
+      "after_finalization": {
+        "verdict": "PASS",
+        "kind": "ok",
+        "verdict_reason": null,
+        "user_message": "Уже реализовано / проверено:\n\n1. **rescue-agent в очищенном окружении** — RECOVERY.md:136 «rescue-agent запущен с очищенным env (без HERNESS"
+      },
+      "answer_unchanged_chars": 1248
+    },
+    "U06": {
+      "before": {
+        "verdict": "FAIL",
+        "kind": "stalled"
+      },
+      "after_finalization": {
+        "verdict": "FAIL",
+        "kind": "stalled",
+        "verdict_reason": null,
+        "user_message": "Не смог продвинуться по задаче — попробуй переформулировать или разбить её на части."
+      },
+      "answer_unchanged_chars": 56
+    }
+  },
+  "changes": [
+    "bin/answer_finalization.py (new narrow classifier + finalize_verdict)",
+    "bin/room_ui.py finalizes verdict before human_message/done/history and emits ui.ask.finish after finalization",
+    "bin/user_message.py hides protocol fragments with generic honest error kind",
+    "tests/t290_protocol_fragment_cases.py + exact raw fixtures in tests/fixtures/t290_u01/U03/U04/U05.txt",
+    "tests/test_contracts.py T-290 case"
+  ],
+  "tests": {
+    "t290_protocol_fragment": "12/12",
+    "test_accept": "41/41",
+    "test_contracts": "91/91",
+    "recovery_cases": "32/32",
+    "py_compile": "rc0"
+  },
+  "pins": "core-rs/src/loopmod.rs and bin/accept.py unchanged from HEAD (sealed W03/E-0207 + accept canonical pin intact); no sealed/accept/gates changes",
+  "residual": "direct accept.check on legacy raw journals still PASS in isolation because sealed accept.py not changed; room_ui host finalization is authoritative for /ask rows/done/history/display; full core-loopmod fix would need legitimate sealed successor prereg (not done, no bypass)",
+  "scope": "no rerun; no prompt/bank/answer rewrite; raw answers preserved and exact fixtures copied byte-identical; no active/deploy/registry changes; temp tests only",
+  "seal": "0 problems (after final check)",
+  "pointers": "0 problems (after final check)",
+  "ci": "pending at finalize; T-289 330d5ad0 gates 50084342320 success"
+}
