@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T14:32:18Z",
+  "updated_at": "2026-12-17T14:40:01Z",
   "tasks": [
     {
       "id": "T-101",
@@ -12408,18 +12408,169 @@
       "kind": "review",
       "goal": "Owner authorized live dev on existing B1/B5 per T-278/T-279/E-0212: exactly 4 /ask (2 parents x 2 subtasks), temp stand 8792/8797 with lock, no retries, cap 48 calls and 300s per parent; no active root; use opt-in slot contract prompt/adapter and T-266 validator; record raw answers, parsed slots, validator outcomes, manual semantic review caveat, per-parent calls/seconds/limits, stop rules. This is dev/post-hoc, NOT held-out/rollout/M1 acceptance. If stop condition hits, stop and report; no prompt changes/defaults/E-0208/sealed/loopmod/accept/gates changes.",
       "acceptance": "Bounded 4-ask live dev executed under E-0212 or honest stop; raw+slots+validator+limits evidence; no held-out/rollout claim.",
-      "status": "open",
-      "owner": null,
+      "status": "done",
+      "owner": "herness-dev",
       "impact": 4,
       "cost": "M",
       "tie": 35,
       "created_at": "2026-12-17T14:23:46Z",
-      "claimed_at": null,
-      "finished_at": null,
+      "claimed_at": "2026-12-17T14:32:43Z",
+      "finished_at": "2026-12-17T14:40:01Z",
       "prereg": null,
-      "verdict": null,
-      "evidence": [],
-      "limitations": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "T-285 E-0212 bounded dev: exactly 4 /ask on temp 8792/8797+lock 20261217-173453, no retries; b1-part1 FAIL/error truncated (4 calls/19.6s/no slots), b1-part2 PASS/ok (4/21.2s/5 undeclared slots only), b5-part1 FAIL/error truncated (10/43.3s/no slots), b5-part2 FAIL/error truncated (12/45.6s/no slots). B1 8 calls/40.8s PARTIAL invalid; B5 22 calls/88.9s FAIL invalid; total 30 calls under caps; 0/2 host-valid/base accepted; semantic_verdict null; stop conditions hit.",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "T-285 validation/registry: T-279 synthesize_from_answers -> T-266 validator: B1 PARTIAL invalid filled 5/unfilled 5 missing working-1..5; B5 FAIL invalid filled 0/unfilled 10 no_slots; stop_conditions=5; caps_ok true; E-0212 registry closed; prereg.py check 0, hs.py lab validate 0 (213 experiments), pointers 0; no code/prompt/default/E-0208/sealed/accept/gates changes.",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-285-evidence/REPORT.md",
+          "sha256": "802953600c17be7aa09abc1427b82754997685fb9494320bf5eaca7db0de2b9c"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-285-evidence/summary.json",
+          "sha256": "0b3087d685b1109bd56cbc252dbaa3fa880b667a6f8d56059d40a5a5fb273062"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-285-evidence/dev-analysis.json",
+          "sha256": "badf4e965df5e4458a5f0af1c733a8f962dd4d71f0ac51df3e0d3a778a03261d"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-285-evidence/dev-analysis.txt",
+          "sha256": "34f41ff670d7acdf633cc80aa25462deb6986c74b7ac4c15e4a7f7e6580c7155"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-285-evidence/dev-analysis-run.txt",
+          "sha256": "34f41ff670d7acdf633cc80aa25462deb6986c74b7ac4c15e4a7f7e6580c7155"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-285-evidence/plans.json",
+          "sha256": "db7edb7790d22652ad454911a37829d869da78a619b8ec9e826ae941ad892b52"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-285-evidence/questions-b1-b5-slots.json",
+          "sha256": "4874b3b545b3482d026c00429a28f5ebca1248a6d208ab543ea2b3a3479f53a5"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-285-evidence/sources-snapshot.json",
+          "sha256": "4a932457e35e13f1c9dc5e674a0d29989ea776806605b00a7cb94c0276a1500b"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-285-evidence/prepare.txt",
+          "sha256": "b0f5862e22d54bb4d164253af66fea3a3563b2ab011f6aa375bed8ae210d00a7"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-285-evidence/prepare_e0212.py",
+          "sha256": "512cf78f2905e96603264ed2b7275ec1d7862c037d52f937aba02cfdb4a3983c"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-285-evidence/analyze_dev.py",
+          "sha256": "fb9e4c5ce561f83bad3c3117e40a4d0ee3466cbc89bd152fb2b5d7f4137afbd4"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-285-evidence/e2e-console.txt",
+          "sha256": "de6048eae3cf2a7369b890635e3ab82ca11e92f4698670debf34163c5eba671d"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-285-evidence/prereg-check.txt",
+          "sha256": "f61fec061ec0cb742ef8d223dd88599b1cda211a7151da9048ab7b4741c256fa"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-285-evidence/lab-validate.txt",
+          "sha256": "8b8207f188c2884c06f8ce354abce2614ed6998e765a7af3bab71fa536a60874"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-285-evidence/code.diff",
+          "sha256": "00e0b75fa48f447fe13a7605a8d3097230cacff4c3938ee4addec3517dc6ee1a"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-285-evidence/raw-dev/20261217-173453/result.json",
+          "sha256": "de6048eae3cf2a7369b890635e3ab82ca11e92f4698670debf34163c5eba671d"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-285-evidence/raw-dev/20261217-173453/telemetry.jsonl",
+          "sha256": "e4b868d02c3f6d6b2f222c34a334943a68f55245297d943e986b54613ee1e4c2"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-285-evidence/raw-dev/20261217-173453/stream.jsonl",
+          "sha256": "4e14da9d2439fa76ebfd4771dd80a56324706784697047f87becd29a9002acaf"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-285-evidence/raw-dev/20261217-173453/stream-1.jsonl",
+          "sha256": "119b4835c2679471957347985c7f3b05ee550cf320420a3778564d4dc0b21041"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-285-evidence/raw-dev/20261217-173453/stream-2.jsonl",
+          "sha256": "9969f6c2ce44ab381e47f83fb6d637b3921f6360b81efed70154986eaa099019"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-285-evidence/raw-dev/20261217-173453/stream-3.jsonl",
+          "sha256": "9f560b09d0d7bbcc8a9f7f6e2be9a562269ebbd4fc88f8f550fdbe727436cf4c"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-285-evidence/raw-dev/20261217-173453/stream-4.jsonl",
+          "sha256": "4e14da9d2439fa76ebfd4771dd80a56324706784697047f87becd29a9002acaf"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-285-evidence/raw-dev/20261217-173453/journal-1.bin",
+          "sha256": "057fd9d367251f6420b58204ff27738b5b58070e3212fc325e4a5120bf783699"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-285-evidence/raw-dev/20261217-173453/journal-2.bin",
+          "sha256": "4c2c7bf9f156f4bdfa28ca6651e7791cdaaa9d9656fdfd41fd003a9304446304"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-285-evidence/raw-dev/20261217-173453/journal-3.bin",
+          "sha256": "a539dd22f4d9b562d9faf72bf8eef445e97a133c8bf65cbf39acb08f87f5c10f"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-285-evidence/raw-dev/20261217-173453/journal-4.bin",
+          "sha256": "af112cf3e2b07523a778baa0dd4dfbe3562add51bfaacf9e9d1044675d776a32"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-285-evidence/raw-dev/20261217-173453/user-message.json",
+          "sha256": "fdd618224b4ba354ac4e65ecebe21d07ee0c0613915250668c0e8d0f2261fabe"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/registry.json",
+          "sha256": "79ce8b2939ba780e07be9e107f66ad0cb2cd146ed545fba75f24ae4044438ef0"
+        }
+      ],
+      "limitations": "T-285 PASS (bounded review executed; E-0212 stop conditions triggered; dev/post-hoc only, NOT held-out/rollout/M1). Exactly 4 /ask on temp 8792/8797 with lock (20261217-173453), no retries: b1-part1 FAIL/error 'ответ модели обрезан (попыток 5)' calls4 19.6s no_slot_json; b1-part2 PASS/ok calls4 21.2s 5 undeclared slots only; b5-part1 FAIL/error truncated calls10 43.3s no slots; b5-part2 FAIL/error truncated calls12 45.6s no slots. Journals show finish_reason=length in rows 1/3/4. B1 PARTIAL host_slots_only invalid filled 5/unfilled 5 missing working-1..5; B5 FAIL invalid filled 0/unfilled 10 no_slots; 0/2 host-valid/base accepted (old T-172 baseline 0/2); total 30 calls (B1 8/48, B5 22/48; seconds 40.8 and 88.9 of 300) caps respected; stop_conditions=5. Batch runner had already executed all 4 before first FAIL was observed; after analysis no further asks/retries/rerun; all rows preserved. semantic_review_required=true, semantic_verdict=null, host_slots_only; no independent/blind manual semantic review, no acceptance. No prompt/default/E-0208/sealed/loopmod/accept/gates changes; active PID 7124/GUI 31092 untouched. E-0212 registry closed with conclusion; prereg sealed file unchanged; prereg check 0; lab validate 0; pointers 0. CI pending at finalize; prior T-284 a480eefa gates 50076679683 cancelled by newer T-287 push (T-284 accepted); prior T-283 f704137a gates 50072448482 success.",
       "reason": null,
       "question": null,
       "controls": null,

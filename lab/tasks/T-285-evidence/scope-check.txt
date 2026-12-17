@@ -1,0 +1,3 @@
+T-285 staged prohibited code/prompt/default/sealed/prereg/active files (must be empty):
+
+Only T-285 evidence/result, registry E-0212 status/note and board/worklist/agent-state staged; no prompt/default/E-0208/sealed/active changes.

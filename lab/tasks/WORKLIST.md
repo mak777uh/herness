@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T14:32:18Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T14:40:01Z`.
 
 ## Сводка
 - всего задач: 182
-- open: 2; active: 0; blocked: 54; done: 126
+- open: 1; active: 0; blocked: 54; done: 127
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -18,8 +18,6 @@
 
 - `T-286` · impact 5 · L · tie 45 — D-83 recovery first bounded slice (owner-authorized): launcher/safe-mode/LKG/watchdog foundation, temp+tests
   - acceptance: Minimal coherent recovery slice implemented/tested or honest design if blocked; active untouched; gaps updated; evidence; no overclaim.
-- `T-285` · impact 4 · M · tie 35 — E-0212 B1/B5 live dev on existing parents (owner-authorized; 4 asks, cap 48 calls/300s per parent, no retries)
-  - acceptance: Bounded 4-ask live dev executed under E-0212 or honest stop; raw+slots+validator+limits evidence; no held-out/rollout claim.
 
 ## Активные
 
@@ -138,6 +136,7 @@
 
 ## Закрытые (последние)
 
+- `T-285` — PASS · 2026-12-17T14:40:01Z — E-0212 B1/B5 live dev on existing parents (owner-authorized; 4 asks, cap 48 calls/300s per parent, no retries)
 - `T-287` — PASS · 2026-12-17T14:32:18Z — EXTERNAL-USE-1: build bank from Harness history (owner: take real questions from history, turn into tasks)
 - `T-284` — PASS · 2026-12-17T14:31:39Z — BUG-014 activation: enable opt-in orphan recovery hook on active root/GUI with active-guard + verify
 - `T-283` — PASS · 2026-12-17T14:11:07Z — ISSUES register audit: verify remaining BUG-003/006/007/009 statuses and close stale fixed ones honestly
@@ -157,7 +156,6 @@
 - `T-269` — PASS · 2026-12-17T05:27:13Z — E-0209 controlled M1 latency split: execute mock/real blocks with phase timestamps (no threshold relax)
 - `T-268` — PASS · 2026-12-17T05:09:13Z — M1 remaining >4s: analyze latest telemetry / controlled latency next step after audit fixes
 - `T-267` — PASS · 2026-12-17T04:55:25Z — Audit 17.12-3 P2: finalization delivery/telemetry separated; no lost message on telemetry failure
-- `T-266` — PASS · 2026-12-17T04:51:47Z — E-0208 successor: B1 5+5 source slots — parent requirement validation (opt-in prototype)
 
 ## Stuck-guard
 

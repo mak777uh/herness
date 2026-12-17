@@ -1,0 +1,184 @@
+[
+  {
+    "parent": "B1",
+    "task": "Прочитай только /mnt/README.md и /mnt/NOT-CLAIMED.md. Сделай 10 пунктов: 5 — что реально работает, 5 — что не работает или не заявлено. Для каждого пункта дай короткую цитату или путь к строке. Не читай другие файлы; если чего-то нет — скажи.",
+    "plan": {
+      "schema": "opt021-host-decompose-v1",
+      "version": "opt021-host-decompose-v1",
+      "parent_sha256": "153407b61b9cccef",
+      "parent_task": "Прочитай только /mnt/README.md и /mnt/NOT-CLAIMED.md. Сделай 10 пунктов: 5 — что реально работает, 5 — что не работает или не заявлено. Для каждого пункта дай короткую цитату или путь к строке. Не читай другие файлы; если чего-то нет — скажи.",
+      "decomposed": true,
+      "subtasks": [
+        {
+          "id": "153407b61b9cccef:part-1",
+          "parent_sha256": "153407b61b9cccef",
+          "index": 1,
+          "files": [
+            "/mnt/README.md"
+          ],
+          "scope": "читать ТОЛЬКО /mnt/README.md; другие файлы не читать; не повторять read; после цитат DONE",
+          "prompt": "[OPT-021-DECOMPOSED part 1/2; parent=153407b61b9cccef; host-only scope]\nИсходный запрос (контекст, но рамка ниже имеет приоритет):\nПрочитай только /mnt/README.md и /mnt/NOT-CLAIMED.md. Сделай 10 пунктов: 5 — что реально работает, 5 — что не работает или не заявлено. Для каждого пункта дай короткую цитату или путь к строке. Не читай другие файлы; если чего-то нет — скажи.\n\nТВОЯ РАМКА: прочитай ТОЛЬКО /mnt/README.md. Другие файлы НЕ читай. Не повторяй уже прочитанный файл/диапазон и не начинай read с 1 после первой страницы. Выпиши из этих файлов всё, что относится к требованиям исходного запроса: короткие пункты/факты/условия с короткой цитатой или путём к строке. Если чего-то в этих файлах нет — так и скажи; не выдумывай. Это часть одной из нескольких подзадач; остальные файлы обрабатывают другие части. После нужных цитат сразу пиши DONE <итог>; не пытайся читать файлы вне своей рамки.\n\nB1 SLOT-КОНТРАКТ (опциональный variant b1-slots-prompt-v1; host validator b1-slots-v1).\nНазначенные slot_id для этой подзадачи: working-1, working-2, working-3, working-4, working-5.\nНе заменяй исходный вопрос, не меняй бюджет, инструменты и число попыток; не читай файлы вне своей рамки. В конце ответа верни РОВНО ОДИН JSON-объект (других JSON-объектов с ключом slots быть не должно):\n{\"schema\":\"b1-slots-v1\",\"slots\":[{\"slot_id\":\"working-1\",\"group\":\"working\",\"statement\":\"...\",\"source\":\"/mnt/...\",\"line\":1,\"quote\":\"...\"}],\"unfilled\":[\"...\"]}\nТребования к слотам: ровно 5 working (working-1..working-5) и 5 undeclared (undeclared-1..undeclared-5) на всю исходную задачу; заполняй только назначенные тебе slot_id и не дублируй slot_id/statement/один и тот же support. Для каждого слота обязательны непустые statement, source (канонический /mnt-путь из твоей рамки), line (целое >=1), quote (точная подстрока указанной строки источника). Ничего не выдумывай и не чини: если подходящего факта нет в твоём файле — не заполняй слот, перечисли его slot_id в unfilled. Лишние поля/слоты не добавляй. Смысл проверяется отдельно владельцем/независимым ревьюером, а не этим контрактом.\n",
+          "slot_ids": [
+            "working-1",
+            "working-2",
+            "working-3",
+            "working-4",
+            "working-5"
+          ]
+        },
+        {
+          "id": "153407b61b9cccef:part-2",
+          "parent_sha256": "153407b61b9cccef",
+          "index": 2,
+          "files": [
+            "/mnt/NOT-CLAIMED.md"
+          ],
+          "scope": "читать ТОЛЬКО /mnt/NOT-CLAIMED.md; другие файлы не читать; не повторять read; после цитат DONE",
+          "prompt": "[OPT-021-DECOMPOSED part 2/2; parent=153407b61b9cccef; host-only scope]\nИсходный запрос (контекст, но рамка ниже имеет приоритет):\nПрочитай только /mnt/README.md и /mnt/NOT-CLAIMED.md. Сделай 10 пунктов: 5 — что реально работает, 5 — что не работает или не заявлено. Для каждого пункта дай короткую цитату или путь к строке. Не читай другие файлы; если чего-то нет — скажи.\n\nТВОЯ РАМКА: прочитай ТОЛЬКО /mnt/NOT-CLAIMED.md. Другие файлы НЕ читай. Не повторяй уже прочитанный файл/диапазон и не начинай read с 1 после первой страницы. Выпиши из этих файлов всё, что относится к требованиям исходного запроса: короткие пункты/факты/условия с короткой цитатой или путём к строке. Если чего-то в этих файлах нет — так и скажи; не выдумывай. Это часть одной из нескольких подзадач; остальные файлы обрабатывают другие части. После нужных цитат сразу пиши DONE <итог>; не пытайся читать файлы вне своей рамки.\n\nB1 SLOT-КОНТРАКТ (опциональный variant b1-slots-prompt-v1; host validator b1-slots-v1).\nНазначенные slot_id для этой подзадачи: undeclared-1, undeclared-2, undeclared-3, undeclared-4, undeclared-5.\nНе заменяй исходный вопрос, не меняй бюджет, инструменты и число попыток; не читай файлы вне своей рамки. В конце ответа верни РОВНО ОДИН JSON-объект (других JSON-объектов с ключом slots быть не должно):\n{\"schema\":\"b1-slots-v1\",\"slots\":[{\"slot_id\":\"working-1\",\"group\":\"working\",\"statement\":\"...\",\"source\":\"/mnt/...\",\"line\":1,\"quote\":\"...\"}],\"unfilled\":[\"...\"]}\nТребования к слотам: ровно 5 working (working-1..working-5) и 5 undeclared (undeclared-1..undeclared-5) на всю исходную задачу; заполняй только назначенные тебе slot_id и не дублируй slot_id/statement/один и тот же support. Для каждого слота обязательны непустые statement, source (канонический /mnt-путь из твоей рамки), line (целое >=1), quote (точная подстрока указанной строки источника). Ничего не выдумывай и не чини: если подходящего факта нет в твоём файле — не заполняй слот, перечисли его slot_id в unfilled. Лишние поля/слоты не добавляй. Смысл проверяется отдельно владельцем/независимым ревьюером, а не этим контрактом.\n",
+          "slot_ids": [
+            "undeclared-1",
+            "undeclared-2",
+            "undeclared-3",
+            "undeclared-4",
+            "undeclared-5"
+          ]
+        }
+      ],
+      "subtask_count": 2,
+      "opt_in": true,
+      "files": [
+        "/mnt/README.md",
+        "/mnt/NOT-CLAIMED.md"
+      ],
+      "reason": "decomposed_explicit_files",
+      "slot_contract": {
+        "schema": "b1-slots-prompt-v1",
+        "validator_schema": "b1-slots-v1",
+        "flag": "--slot-contract",
+        "slot_ids_by_subtask": {
+          "153407b61b9cccef:part-1": [
+            "working-1",
+            "working-2",
+            "working-3",
+            "working-4",
+            "working-5"
+          ],
+          "153407b61b9cccef:part-2": [
+            "undeclared-1",
+            "undeclared-2",
+            "undeclared-3",
+            "undeclared-4",
+            "undeclared-5"
+          ]
+        }
+      }
+    },
+    "slot_ids_by_subtask": {
+      "153407b61b9cccef:part-1": [
+        "working-1",
+        "working-2",
+        "working-3",
+        "working-4",
+        "working-5"
+      ],
+      "153407b61b9cccef:part-2": [
+        "undeclared-1",
+        "undeclared-2",
+        "undeclared-3",
+        "undeclared-4",
+        "undeclared-5"
+      ]
+    }
+  },
+  {
+    "parent": "B5",
+    "task": "Прочитай только /mnt/docs/UNION-LAYER.md и /mnt/docs/COMPATIBILITY-GAS.md. Дай 5 принципов Union/Charter и 5 условий/полей совместимости herness provider ↔ GAS/GOS. Для каждого — короткая цитата. Отдели реализованное от будущего.",
+    "plan": {
+      "schema": "opt021-host-decompose-v1",
+      "version": "opt021-host-decompose-v1",
+      "parent_sha256": "f7f94ae69d45790b",
+      "parent_task": "Прочитай только /mnt/docs/UNION-LAYER.md и /mnt/docs/COMPATIBILITY-GAS.md. Дай 5 принципов Union/Charter и 5 условий/полей совместимости herness provider ↔ GAS/GOS. Для каждого — короткая цитата. Отдели реализованное от будущего.",
+      "decomposed": true,
+      "subtasks": [
+        {
+          "id": "f7f94ae69d45790b:part-1",
+          "parent_sha256": "f7f94ae69d45790b",
+          "index": 1,
+          "files": [
+            "/mnt/docs/UNION-LAYER.md"
+          ],
+          "scope": "читать ТОЛЬКО /mnt/docs/UNION-LAYER.md; другие файлы не читать; не повторять read; после цитат DONE",
+          "prompt": "[OPT-021-DECOMPOSED part 1/2; parent=f7f94ae69d45790b; host-only scope]\nИсходный запрос (контекст, но рамка ниже имеет приоритет):\nПрочитай только /mnt/docs/UNION-LAYER.md и /mnt/docs/COMPATIBILITY-GAS.md. Дай 5 принципов Union/Charter и 5 условий/полей совместимости herness provider ↔ GAS/GOS. Для каждого — короткая цитата. Отдели реализованное от будущего.\n\nТВОЯ РАМКА: прочитай ТОЛЬКО /mnt/docs/UNION-LAYER.md. Другие файлы НЕ читай. Не повторяй уже прочитанный файл/диапазон и не начинай read с 1 после первой страницы. Выпиши из этих файлов всё, что относится к требованиям исходного запроса: короткие пункты/факты/условия с короткой цитатой или путём к строке. Если чего-то в этих файлах нет — так и скажи; не выдумывай. Это часть одной из нескольких подзадач; остальные файлы обрабатывают другие части. После нужных цитат сразу пиши DONE <итог>; не пытайся читать файлы вне своей рамки.\n\nB1 SLOT-КОНТРАКТ (опциональный variant b1-slots-prompt-v1; host validator b1-slots-v1).\nНазначенные slot_id для этой подзадачи: working-1, working-2, working-3, working-4, working-5.\nНе заменяй исходный вопрос, не меняй бюджет, инструменты и число попыток; не читай файлы вне своей рамки. В конце ответа верни РОВНО ОДИН JSON-объект (других JSON-объектов с ключом slots быть не должно):\n{\"schema\":\"b1-slots-v1\",\"slots\":[{\"slot_id\":\"working-1\",\"group\":\"working\",\"statement\":\"...\",\"source\":\"/mnt/...\",\"line\":1,\"quote\":\"...\"}],\"unfilled\":[\"...\"]}\nТребования к слотам: ровно 5 working (working-1..working-5) и 5 undeclared (undeclared-1..undeclared-5) на всю исходную задачу; заполняй только назначенные тебе slot_id и не дублируй slot_id/statement/один и тот же support. Для каждого слота обязательны непустые statement, source (канонический /mnt-путь из твоей рамки), line (целое >=1), quote (точная подстрока указанной строки источника). Ничего не выдумывай и не чини: если подходящего факта нет в твоём файле — не заполняй слот, перечисли его slot_id в unfilled. Лишние поля/слоты не добавляй. Смысл проверяется отдельно владельцем/независимым ревьюером, а не этим контрактом.\n",
+          "slot_ids": [
+            "working-1",
+            "working-2",
+            "working-3",
+            "working-4",
+            "working-5"
+          ]
+        },
+        {
+          "id": "f7f94ae69d45790b:part-2",
+          "parent_sha256": "f7f94ae69d45790b",
+          "index": 2,
+          "files": [
+            "/mnt/docs/COMPATIBILITY-GAS.md"
+          ],
+          "scope": "читать ТОЛЬКО /mnt/docs/COMPATIBILITY-GAS.md; другие файлы не читать; не повторять read; после цитат DONE",
+          "prompt": "[OPT-021-DECOMPOSED part 2/2; parent=f7f94ae69d45790b; host-only scope]\nИсходный запрос (контекст, но рамка ниже имеет приоритет):\nПрочитай только /mnt/docs/UNION-LAYER.md и /mnt/docs/COMPATIBILITY-GAS.md. Дай 5 принципов Union/Charter и 5 условий/полей совместимости herness provider ↔ GAS/GOS. Для каждого — короткая цитата. Отдели реализованное от будущего.\n\nТВОЯ РАМКА: прочитай ТОЛЬКО /mnt/docs/COMPATIBILITY-GAS.md. Другие файлы НЕ читай. Не повторяй уже прочитанный файл/диапазон и не начинай read с 1 после первой страницы. Выпиши из этих файлов всё, что относится к требованиям исходного запроса: короткие пункты/факты/условия с короткой цитатой или путём к строке. Если чего-то в этих файлах нет — так и скажи; не выдумывай. Это часть одной из нескольких подзадач; остальные файлы обрабатывают другие части. После нужных цитат сразу пиши DONE <итог>; не пытайся читать файлы вне своей рамки.\n\nB1 SLOT-КОНТРАКТ (опциональный variant b1-slots-prompt-v1; host validator b1-slots-v1).\nНазначенные slot_id для этой подзадачи: undeclared-1, undeclared-2, undeclared-3, undeclared-4, undeclared-5.\nНе заменяй исходный вопрос, не меняй бюджет, инструменты и число попыток; не читай файлы вне своей рамки. В конце ответа верни РОВНО ОДИН JSON-объект (других JSON-объектов с ключом slots быть не должно):\n{\"schema\":\"b1-slots-v1\",\"slots\":[{\"slot_id\":\"working-1\",\"group\":\"working\",\"statement\":\"...\",\"source\":\"/mnt/...\",\"line\":1,\"quote\":\"...\"}],\"unfilled\":[\"...\"]}\nТребования к слотам: ровно 5 working (working-1..working-5) и 5 undeclared (undeclared-1..undeclared-5) на всю исходную задачу; заполняй только назначенные тебе slot_id и не дублируй slot_id/statement/один и тот же support. Для каждого слота обязательны непустые statement, source (канонический /mnt-путь из твоей рамки), line (целое >=1), quote (точная подстрока указанной строки источника). Ничего не выдумывай и не чини: если подходящего факта нет в твоём файле — не заполняй слот, перечисли его slot_id в unfilled. Лишние поля/слоты не добавляй. Смысл проверяется отдельно владельцем/независимым ревьюером, а не этим контрактом.\n",
+          "slot_ids": [
+            "undeclared-1",
+            "undeclared-2",
+            "undeclared-3",
+            "undeclared-4",
+            "undeclared-5"
+          ]
+        }
+      ],
+      "subtask_count": 2,
+      "opt_in": true,
+      "files": [
+        "/mnt/docs/UNION-LAYER.md",
+        "/mnt/docs/COMPATIBILITY-GAS.md"
+      ],
+      "reason": "decomposed_explicit_files",
+      "slot_contract": {
+        "schema": "b1-slots-prompt-v1",
+        "validator_schema": "b1-slots-v1",
+        "flag": "--slot-contract",
+        "slot_ids_by_subtask": {
+          "f7f94ae69d45790b:part-1": [
+            "working-1",
+            "working-2",
+            "working-3",
+            "working-4",
+            "working-5"
+          ],
+          "f7f94ae69d45790b:part-2": [
+            "undeclared-1",
+            "undeclared-2",
+            "undeclared-3",
+            "undeclared-4",
+            "undeclared-5"
+          ]
+        }
+      }
+    },
+    "slot_ids_by_subtask": {
+      "f7f94ae69d45790b:part-1": [
+        "working-1",
+        "working-2",
+        "working-3",
+        "working-4",
+        "working-5"
+      ],
+      "f7f94ae69d45790b:part-2": [
+        "undeclared-1",
+        "undeclared-2",
+        "undeclared-3",
+        "undeclared-4",
+        "undeclared-5"
+      ]
+    }
+  }
+]

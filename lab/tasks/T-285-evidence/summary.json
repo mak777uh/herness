@@ -1,0 +1,471 @@
+{
+  "task": "T-285 E-0212 bounded live dev on existing B1/B5 (4 /ask, temp 8792/8797+lock, caps 48 calls/300s per parent, no retries; dev/post-hoc only)",
+  "verdict": "PASS (bounded review executed; E-0212 stop conditions triggered; 0/2 accepted; no heldout/rollout/M1 claim)",
+  "start_head": "10a81553",
+  "head": "10a81553807946e7826750e1f39eda095ff6f0c9",
+  "outcome": "STOP (E-0212 stop conditions: 3/4 rows FAIL/error truncated finish_reason=length; B1 slot validator invalid 5/10 filled only undeclared; B5 no slots; 0/2 host/base accepted)",
+  "execution": {
+    "stamp": "20261217-173453",
+    "asks": 4,
+    "temp_ports": [
+      8792,
+      8797
+    ],
+    "lock": "C:\\111\\herness-lab\\ops\\harness.lock acquired/released by e2e-headless",
+    "retries": 0,
+    "prompt_variant": "b1-slots-prompt-v1",
+    "adapter": "T-279 synthesize_from_answers",
+    "validator": "T-266 b1-slots-v1",
+    "sources_hashes": {
+      "/mnt/README.md": {
+        "repo_path": "README.md",
+        "sha256": "1cbf475e508bbe62eec8f66d00a8ca05af84465acc72e4a0617711abd1d9919c",
+        "bytes": 34328,
+        "lines": 238
+      },
+      "/mnt/NOT-CLAIMED.md": {
+        "repo_path": "NOT-CLAIMED.md",
+        "sha256": "cfc9b03cbe0dc30fe9667a42b72c73725c197459dfabfce76b95f587d6d8e5b6",
+        "bytes": 17105,
+        "lines": 44
+      },
+      "/mnt/docs/UNION-LAYER.md": {
+        "repo_path": "docs\\UNION-LAYER.md",
+        "sha256": "ee3e91ec4fbe8fbfaf4bc6f8f5c9d6527bba2c93b354a844f96d958aeda01dab",
+        "bytes": 12558,
+        "lines": 105
+      },
+      "/mnt/docs/COMPATIBILITY-GAS.md": {
+        "repo_path": "docs\\COMPATIBILITY-GAS.md",
+        "sha256": "af47b32a133121cfeec7d66d7f1ec7b649ede6261318a9afc4cfa950c26388cc",
+        "bytes": 16465,
+        "lines": 208
+      }
+    }
+  },
+  "rows": {
+    "b1-part-1-slots": {
+      "verdict": "FAIL",
+      "kind": "error",
+      "calls": 4,
+      "seconds": 19.6,
+      "first_feedback_ms": 34,
+      "answer_len": 44,
+      "answer_head": "остановлен: ответ модели обрезан (попыток 5)",
+      "telemetry": {
+        "run": "T-20261217T173519-7f5e4174",
+        "calls": 4,
+        "provider_ms": 8594,
+        "room_ms": 9606,
+        "warm_ask_ms": 18200,
+        "warm_boot_ms": 4250,
+        "output_tokens": 92,
+        "reasoning_tokens": 22
+      },
+      "slot_parse": {
+        "ok": false,
+        "errors": [
+          "no_slot_json"
+        ],
+        "slots_seen": 0
+      }
+    },
+    "b1-part-2-slots": {
+      "verdict": "PASS",
+      "kind": "ok",
+      "calls": 4,
+      "seconds": 21.2,
+      "first_feedback_ms": 26,
+      "answer_len": 2211,
+      "answer_head": "В /mnt/NOT-CLAIMED.md пункты «чего не утверждаем» идут таблицей с кодами NC-001…NC-016; для 5 «не заявлено» беру: /mnt/NOT-CLAIMED.md:7 `NC-001` «Что собственный харнесс лучше DSH. Пока это гипотеза, а не измерение.»; :8 `NC-002` «Перенос сессий запрещён на этом этапе»; :11 `NC-005` «Он ловит только",
+      "telemetry": {
+        "run": "T-20261217T173538-ee0a4afa",
+        "calls": 4,
+        "provider_ms": 9881,
+        "room_ms": 9262,
+        "warm_ask_ms": 19143,
+        "warm_boot_ms": 4250,
+        "output_tokens": 680,
+        "reasoning_tokens": 413
+      },
+      "slot_parse": {
+        "ok": true,
+        "errors": [],
+        "slots_seen": 5
+      }
+    },
+    "b5-part-1-slots": {
+      "verdict": "FAIL",
+      "kind": "error",
+      "calls": 10,
+      "seconds": 43.3,
+      "first_feedback_ms": 25,
+      "answer_len": 45,
+      "answer_head": "остановлен: ответ модели обрезан (попыток 11)",
+      "telemetry": {
+        "run": "T-20261217T173559-a20fd6a9",
+        "calls": 10,
+        "provider_ms": 30275,
+        "room_ms": 10989,
+        "warm_ask_ms": 41264,
+        "warm_boot_ms": 4250,
+        "output_tokens": 1858,
+        "reasoning_tokens": 1394
+      },
+      "slot_parse": {
+        "ok": false,
+        "errors": [
+          "no_slot_json"
+        ],
+        "slots_seen": 0
+      }
+    },
+    "b5-part-2-slots": {
+      "verdict": "FAIL",
+      "kind": "error",
+      "calls": 12,
+      "seconds": 45.6,
+      "first_feedback_ms": 29,
+      "answer_len": 45,
+      "answer_head": "остановлен: ответ модели обрезан (попыток 13)",
+      "telemetry": {
+        "run": "T-20261217T173643-27591bde",
+        "calls": 12,
+        "provider_ms": 33625,
+        "room_ms": 10689,
+        "warm_ask_ms": 44314,
+        "warm_boot_ms": 4250,
+        "output_tokens": 2540,
+        "reasoning_tokens": 1895
+      },
+      "slot_parse": {
+        "ok": false,
+        "errors": [
+          "no_slot_json"
+        ],
+        "slots_seen": 0
+      }
+    }
+  },
+  "parents": {
+    "B1": {
+      "base_verdict": "PARTIAL",
+      "slot_verdict": "PARTIAL",
+      "host_only_scope": "host_slots_only",
+      "semantic_review_required": true,
+      "semantic_verdict": null,
+      "calls_sum": 8,
+      "seconds_sum": 40.8,
+      "caps_ok": true,
+      "slot_validation": {
+        "schema": "b1-slots-v1",
+        "valid": false,
+        "status": "incomplete",
+        "slots": [
+          {
+            "slot_id": "undeclared-1",
+            "group": "undeclared",
+            "statement": "Не утверждается, что собственный харнесс лучше DSH — это гипотеза, а не измерение.",
+            "source": "/mnt/NOT-CLAIMED.md",
+            "line": 7,
+            "quote": "Что собственный харнесс лучше DSH. Пока это гипотеза, а не измерение."
+          },
+          {
+            "slot_id": "undeclared-2",
+            "group": "undeclared",
+            "statement": "Не утверждается, что миграция сохранит текущие сессии и настройки: перенос сессий на этом этапе запрещён.",
+            "source": "/mnt/NOT-CLAIMED.md",
+            "line": 8,
+            "quote": "Что миграция сохранит текущие сессии и настройки."
+          },
+          {
+            "slot_id": "undeclared-3",
+            "group": "undeclared",
+            "statement": "Не утверждается, что слой истины (гейты) покрывает все классы ошибок агента — он ловит только то, для чего написан детектор.",
+            "source": "/mnt/NOT-CLAIMED.md",
+            "line": 11,
+            "quote": "Он ловит только то, для чего написан детектор."
+          },
+          {
+            "slot_id": "undeclared-4",
+            "group": "undeclared",
+            "statement": "«Серия M: 9 из 10» не является измеренным результатом: артефакта M-серии в дереве нет, а «серия M» в CLAIMS.md — это MuSiQue (C-0202).",
+            "source": "/mnt/NOT-CLAIMED.md",
+            "line": 21,
+            "quote": "Артефакта M-серии в дереве нет"
+          },
+          {
+            "slot_id": "undeclared-5",
+            "group": "undeclared",
+            "statement": "Не утверждается, что утверждения со свидетельствами вне git проверяемы из клона: такие наблюдения вынесены в lab/observations-local.md и в покрытие не входят.",
+            "source": "/mnt/NOT-CLAIMED.md",
+            "line": 22,
+            "quote": "в покрытие не входят"
+          }
+        ],
+        "unfilled": [
+          "working-1",
+          "working-2",
+          "working-3",
+          "working-4",
+          "working-5"
+        ],
+        "filled": 5,
+        "expected": 10,
+        "counts": {
+          "working": 0,
+          "undeclared": 5
+        },
+        "errors": [
+          "group_count:working:0",
+          "missing_slot:working-1",
+          "missing_slot:working-2",
+          "missing_slot:working-3",
+          "missing_slot:working-4",
+          "missing_slot:working-5"
+        ],
+        "duplicates": [],
+        "duplicate_statements": [],
+        "duplicate_supports": [],
+        "duplicate_subtask_ids": [],
+        "conflicts": [],
+        "semantic_review_required": true,
+        "semantic_verdict": null,
+        "verdict_scope": "host_slots_only"
+      },
+      "slot_parse": [
+        {
+          "ok": false,
+          "errors": [
+            "no_slot_json"
+          ],
+          "prompt_version": "b1-slots-prompt-v1",
+          "validator_schema": "b1-slots-v1",
+          "slots_seen": 0
+        },
+        {
+          "ok": true,
+          "errors": [],
+          "prompt_version": "b1-slots-prompt-v1",
+          "validator_schema": "b1-slots-v1",
+          "slots_seen": 5
+        }
+      ],
+      "slot_errors": [
+        "group_count:working:0",
+        "missing_slot:working-1",
+        "missing_slot:working-2",
+        "missing_slot:working-3",
+        "missing_slot:working-4",
+        "missing_slot:working-5"
+      ],
+      "unfilled": [
+        "working-1",
+        "working-2",
+        "working-3",
+        "working-4",
+        "working-5"
+      ],
+      "slots_count": 5,
+      "subanswers": [
+        {
+          "subtask_id": "153407b61b9cccef:part-1",
+          "present": true,
+          "verdict": "FAIL",
+          "stop_reason": "truncated",
+          "files": [
+            "/mnt/README.md"
+          ],
+          "duplicate": false,
+          "answer_type_ok": true
+        },
+        {
+          "subtask_id": "153407b61b9cccef:part-2",
+          "present": true,
+          "verdict": "PASS",
+          "stop_reason": "done",
+          "files": [
+            "/mnt/NOT-CLAIMED.md"
+          ],
+          "duplicate": false,
+          "answer_type_ok": true
+        }
+      ],
+      "answer": "# Синтез декомпозиции (host-only; parent=153407b61b9cccef)\nИсходная задача: Прочитай только /mnt/README.md и /mnt/NOT-CLAIMED.md. Сделай 10 пунктов: 5 — что реально работает, 5 — что не работает или не заявлено. Для каждого пункта дай короткую цитату или путь к строке. Не читай другие файлы; если чего-то нет — скажи.\n\n## Часть 1/2 — /mnt/README.md\nостановлен: ответ модели обрезан (попыток 5)\n\n## Часть 2/2 — /mnt/NOT-CLAIMED.md\nВ /mnt/NOT-CLAIMED.md пункты «чего не утверждаем» идут таблицей с кодами NC-001…NC-016; для 5 «не заявлено» беру: /mnt/NOT-CLAIMED.md:7 `NC-001` «Что собственный харнесс лучше DSH. Пока это гипотеза, а не измерение.»; :8 `NC-002` «Перенос сессий запрещён на этом этапе»; :11 `NC-005` «Он ловит только то, для чего написан детектор»; :21 `NC-015` «Артефакта M-серии в дереве нет»; :22 `NC-016` «в покрытие не входят». Отдельно оговорено ядро: :29–31 «Не утверждаем, что \"плоскость свидетельств\" — правильное ядро продукта… предпосылка не проверена» и :32–34, что low-IL/Landlock-барьеры «не активация» и «Это `K9_model_checked`, не `K9_proven`». Пунктов «что реально работает» в этом файле нет — он целиком про отказы от утверждений (working-слоты заполняет другая часть).\n\n{\"schema\":\"b1-slots-v1\",\"slots\":[{\"slot_id\":\"undeclared-1\",\"group\":\"undeclared\",\"statement\":\"Не утверждается, что собственный харнесс лучше DSH — это гипотеза, а не измерение.\",\"source\":\"/mnt/NOT-CLAIMED.md\",\"line\":7,\"quote\":\"Что собственный харнесс лучше DSH. Пока это гипотеза, а не измерение.\"},{\"slot_id\":\"undeclared-2\",\"group\":\"undeclared\",\"statement\":\"Не утверждается, что миграция сохранит текущие сессии и настройки: перенос сессий на этом этапе запрещён.\",\"source\":\"/mnt/NOT-CLAIMED.md\",\"line\":8,\"quote\":\"Что миграция сохранит текущие сессии и настройки.\"},{\"slot_id\":\"undeclared-3\",\"group\":\"undeclared\",\"statement\":\"Не утверждается, что слой истины (гейты) покрывает все классы ошибок агента — он ловит только то, для чего написан детектор.\",\"source\":\"/mnt/NOT-CLAIMED.md\",\"line\":11,\"quote\":\"Он ловит только то, для чего написан детектор.\"},{\"slot_id\":\"undeclared-4\",\"group\":\"undeclared\",\"statement\":\"«Серия M: 9 из 10» не является измеренным результатом: артефакта M-серии в дереве нет, а «серия M» в CLAIMS.md — это MuSiQue (C-0202).\",\"source\":\"/mnt/NOT-CLAIMED.md\",\"line\":21,\"quote\":\"Артефакта M-серии в дереве нет\"},{\"slot_id\":\"undeclared-5\",\"group\":\"undeclared\",\"statement\":\"Не утверждается, что утверждения со свидетельствами вне git проверяемы из клона: такие наблюдения вынесены в lab/observations-local.md и в покрытие не входят.\",\"source\":\"/mnt/NOT-CLAIMED.md\",\"line\":22,\"quote\":\"в покрытие не входят\"}],\"unfilled\":[]}"
+    },
+    "B5": {
+      "base_verdict": "FAIL",
+      "slot_verdict": "FAIL",
+      "host_only_scope": "host_slots_only",
+      "semantic_review_required": true,
+      "semantic_verdict": null,
+      "calls_sum": 22,
+      "seconds_sum": 88.9,
+      "caps_ok": true,
+      "slot_validation": {
+        "schema": "b1-slots-v1",
+        "valid": false,
+        "status": "incomplete",
+        "slots": [],
+        "unfilled": [
+          "working-1",
+          "working-2",
+          "working-3",
+          "working-4",
+          "working-5",
+          "undeclared-1",
+          "undeclared-2",
+          "undeclared-3",
+          "undeclared-4",
+          "undeclared-5"
+        ],
+        "filled": 0,
+        "expected": 10,
+        "counts": {
+          "working": 0,
+          "undeclared": 0
+        },
+        "errors": [
+          "group_count:working:0",
+          "group_count:undeclared:0",
+          "missing_slot:working-1",
+          "missing_slot:working-2",
+          "missing_slot:working-3",
+          "missing_slot:working-4",
+          "missing_slot:working-5",
+          "missing_slot:undeclared-1",
+          "missing_slot:undeclared-2",
+          "missing_slot:undeclared-3",
+          "missing_slot:undeclared-4",
+          "missing_slot:undeclared-5",
+          "no_slots"
+        ],
+        "duplicates": [],
+        "duplicate_statements": [],
+        "duplicate_supports": [],
+        "duplicate_subtask_ids": [],
+        "conflicts": [],
+        "semantic_review_required": true,
+        "semantic_verdict": null,
+        "verdict_scope": "host_slots_only"
+      },
+      "slot_parse": [
+        {
+          "ok": false,
+          "errors": [
+            "no_slot_json"
+          ],
+          "prompt_version": "b1-slots-prompt-v1",
+          "validator_schema": "b1-slots-v1",
+          "slots_seen": 0
+        },
+        {
+          "ok": false,
+          "errors": [
+            "no_slot_json"
+          ],
+          "prompt_version": "b1-slots-prompt-v1",
+          "validator_schema": "b1-slots-v1",
+          "slots_seen": 0
+        }
+      ],
+      "slot_errors": [
+        "group_count:working:0",
+        "group_count:undeclared:0",
+        "missing_slot:working-1",
+        "missing_slot:working-2",
+        "missing_slot:working-3",
+        "missing_slot:working-4",
+        "missing_slot:working-5",
+        "missing_slot:undeclared-1",
+        "missing_slot:undeclared-2",
+        "missing_slot:undeclared-3",
+        "missing_slot:undeclared-4",
+        "missing_slot:undeclared-5",
+        "no_slots"
+      ],
+      "unfilled": [
+        "working-1",
+        "working-2",
+        "working-3",
+        "working-4",
+        "working-5",
+        "undeclared-1",
+        "undeclared-2",
+        "undeclared-3",
+        "undeclared-4",
+        "undeclared-5"
+      ],
+      "slots_count": 0,
+      "subanswers": [
+        {
+          "subtask_id": "f7f94ae69d45790b:part-1",
+          "present": true,
+          "verdict": "FAIL",
+          "stop_reason": "truncated",
+          "files": [
+            "/mnt/docs/UNION-LAYER.md"
+          ],
+          "duplicate": false,
+          "answer_type_ok": true
+        },
+        {
+          "subtask_id": "f7f94ae69d45790b:part-2",
+          "present": true,
+          "verdict": "FAIL",
+          "stop_reason": "truncated",
+          "files": [
+            "/mnt/docs/COMPATIBILITY-GAS.md"
+          ],
+          "duplicate": false,
+          "answer_type_ok": true
+        }
+      ],
+      "answer": "# Синтез декомпозиции (host-only; parent=f7f94ae69d45790b)\nИсходная задача: Прочитай только /mnt/docs/UNION-LAYER.md и /mnt/docs/COMPATIBILITY-GAS.md. Дай 5 принципов Union/Charter и 5 условий/полей совместимости herness provider ↔ GAS/GOS. Для каждого — короткая цитата. Отдели реализованное от будущего.\n\n## Часть 1/2 — /mnt/docs/UNION-LAYER.md\nостановлен: ответ модели обрезан (попыток 11)\n\n## Часть 2/2 — /mnt/docs/COMPATIBILITY-GAS.md\nостановлен: ответ модели обрезан (попыток 13)"
+    }
+  },
+  "stop_conditions": [
+    {
+      "question_id": "b1-part-1-slots",
+      "reason": "row verdict=FAIL kind=error answer=остановлен: ответ модели обрезан (попыток 5)"
+    },
+    {
+      "question_id": "b5-part-1-slots",
+      "reason": "row verdict=FAIL kind=error answer=остановлен: ответ модели обрезан (попыток 11)"
+    },
+    {
+      "question_id": "b5-part-2-slots",
+      "reason": "row verdict=FAIL kind=error answer=остановлен: ответ модели обрезан (попыток 13)"
+    },
+    {
+      "parent": "B1",
+      "reason": "host slot validation valid=false / unfilled or missing slots"
+    },
+    {
+      "parent": "B5",
+      "reason": "host slot validation valid=false / unfilled or missing slots"
+    }
+  ],
+  "stop_conditions_count": 5,
+  "caps": {
+    "calls_per_parent": 48,
+    "seconds_per_parent": 300,
+    "B1_calls": 8,
+    "B1_seconds": 40.8,
+    "B5_calls": 22,
+    "B5_seconds": 88.9,
+    "total_calls": 30,
+    "caps_ok": true
+  },
+  "accepted": {
+    "host_valid": 0,
+    "base_accepted": 0,
+    "old_baseline_accepted": 0,
+    "semantic_verdict": null,
+    "semantic_review_required": true,
+    "manual_semantic": "not independently/blind-reviewed; no host-valid parent; not counted"
+  },
+  "notes": "E-0212 registry closed with conclusion; sealed prereg file untouched; prereg check 0; lab validate 0 (213 experiments); pointers 0; no code/prompt/default/E-0208/sealed/loopmod/accept/gates changes; active PID 7124/GUI 31092 untouched; no further asks after stop",
+  "seal": "0 problems (after final check)",
+  "ci": "pending at finalize; prior T-284 a480eefa gates run 50076679683 cancelled by newer T-287 push; prior T-283 f704137a gates 50072448482 success"
+}

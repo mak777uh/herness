@@ -1,0 +1,46 @@
+{
+  "questions": [
+    {
+      "id": "b1-part-1-slots",
+      "len": 2077
+    },
+    {
+      "id": "b1-part-2-slots",
+      "len": 2097
+    },
+    {
+      "id": "b5-part-1-slots",
+      "len": 2074
+    },
+    {
+      "id": "b5-part-2-slots",
+      "len": 2095
+    }
+  ],
+  "source_hashes": {
+    "/mnt/README.md": {
+      "repo_path": "README.md",
+      "sha256": "1cbf475e508bbe62eec8f66d00a8ca05af84465acc72e4a0617711abd1d9919c",
+      "bytes": 34328,
+      "lines": 238
+    },
+    "/mnt/NOT-CLAIMED.md": {
+      "repo_path": "NOT-CLAIMED.md",
+      "sha256": "cfc9b03cbe0dc30fe9667a42b72c73725c197459dfabfce76b95f587d6d8e5b6",
+      "bytes": 17105,
+      "lines": 44
+    },
+    "/mnt/docs/UNION-LAYER.md": {
+      "repo_path": "docs\\UNION-LAYER.md",
+      "sha256": "ee3e91ec4fbe8fbfaf4bc6f8f5c9d6527bba2c93b354a844f96d958aeda01dab",
+      "bytes": 12558,
+      "lines": 105
+    },
+    "/mnt/docs/COMPATIBILITY-GAS.md": {
+      "repo_path": "docs\\COMPATIBILITY-GAS.md",
+      "sha256": "af47b32a133121cfeec7d66d7f1ec7b649ede6261318a9afc4cfa950c26388cc",
+      "bytes": 16465,
+      "lines": 208
+    }
+  }
+}

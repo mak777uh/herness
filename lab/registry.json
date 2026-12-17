@@ -2185,9 +2185,10 @@
    "title": "B1-SLOT-CONTRACT-R1: opt-in B1 slot prompt variant + host raw-answer adapter (T-279 implementation; no live calls, no rollout)",
    "hypothesis": "Opt-in b1-slots-prompt-v1 prompt suffix plus host JSON-slots adapter can let parsed subanswer slots reach T-266 validator without changing default path, B1/B5 questions/budgets/retries, or E-0208; malformed/partial/stale slots must fail, semantic review separate, zero live calls.",
    "prereg": "lab/prereg/B1-SLOT-CONTRACT-R1.json",
-   "status": "open",
+   "status": "closed",
    "updated": "2026-12-17",
-   "note": "T-279 implemented opt-in prompt variant + host adapter offline only; tests prompt contract/malformed/partial/adapter/no stale; default path unchanged; E-0208 untouched/running; zero live calls; new sealed E-0212 prereg (prompt/flag/sources/split/caps/manual semantic/no rollout); no active/loopmod/accept/gates changes."
+   "note": "T-285 executed bounded E-0212 live dev on existing B1/B5 (4 /ask, temp 8792/8797+lock, no retries): b1-part1 FAIL/error truncated calls4 19.6s no slots; b1-part2 PASS/ok calls4 21.2s 5 undeclared slots only; b5-part1 FAIL/error truncated calls10 43.3s; b5-part2 FAIL/error truncated calls12 45.6s. B1 PARTIAL 8 calls/40.8s; B5 FAIL 22 calls/88.9s; caps 48 calls/300s per parent respected; 0/2 host-valid/base accepted; stop conditions hit; semantic_verdict null/no semantic acceptance; no prompt/default/E-0208/sealed/active changes; dev/post-hoc only, no held-out/rollout/M1 claim.",
+   "conclusion": "lab/tasks/T-285-evidence/REPORT.md"
   }
  ]
 }

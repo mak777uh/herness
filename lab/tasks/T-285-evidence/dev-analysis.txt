@@ -1,0 +1,8 @@
+stamp=20261217-173453
+stop_conditions=5
+b1-part-1-slots: FAIL/error calls=4 sec=19.6 len=44 slot_parse={'ok': False, 'errors': ['no_slot_json'], 'slots_seen': 0}
+b1-part-2-slots: PASS/ok calls=4 sec=21.2 len=2211 slot_parse={'ok': True, 'errors': [], 'slots_seen': 5}
+b5-part-1-slots: FAIL/error calls=10 sec=43.3 len=45 slot_parse={'ok': False, 'errors': ['no_slot_json'], 'slots_seen': 0}
+b5-part-2-slots: FAIL/error calls=12 sec=45.6 len=45 slot_parse={'ok': False, 'errors': ['no_slot_json'], 'slots_seen': 0}
+B1: base=PARTIAL host_slot_verdict=PARTIAL calls=8/48 seconds=40.8/300 caps_ok=True valid=False filled=5 unfilled=5 errors=['group_count:working:0', 'missing_slot:working-1', 'missing_slot:working-2'] scope=host_slots_only semantic=None
+B5: base=FAIL host_slot_verdict=FAIL calls=22/48 seconds=88.9/300 caps_ok=True valid=False filled=0 unfilled=10 errors=['group_count:working:0', 'group_count:undeclared:0', 'missing_slot:working-1'] scope=host_slots_only semantic=None
