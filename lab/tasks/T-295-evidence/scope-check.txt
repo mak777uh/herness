@@ -1,0 +1,5 @@
+T-295 staged prohibited code/frozen/bank/active files (must be empty):
+
+T-295 staged intake/runs files (must be empty):
+
+Only host metrics bin/room_ui.py + bin/telemetry.py, tests/fixtures+t295+test_contracts, T-295 evidence/result, board/worklist/agentstate staged; raw/bank untouched; no LLM rerun/active.

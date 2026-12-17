@@ -1,0 +1,141 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-295 pre/post audit: T-292 U09 reported/telemetry 20, journal usage20, tool/call21, tool/result21, stream llm_start21/tool_call21, 74.8s; T-288 U06 reported11 usage11 toolcalls12 llm_start12; after fix room_ui=21/telemetry=21 U09 and room_ui=12/telemetry=12 U06; all other T-288/T-292 rows unchanged incl direct U03=1; current mismatch lists empty.",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "T-295 regression: exact raw U09/U06 journal+stream fixtures hash-matched; t295 35/35, test_contracts 92/92, test_accept 41/41, py_compile rc0; calls=max(usage,toolcalls) host code only; raw row/telemetry/bank untouched; BUG-026 closed; no rerun/active.",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-295-evidence/REPORT.md",
+      "sha256": "5251ae271c2c0a94dfe1092b563012a8a8abf8f76e99daecb7c44291283735b1"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-295-evidence/summary.json",
+      "sha256": "f8d7c47d1e22c8097dfe7c04cf1b750e69fa068ca26b00dc9046b2ac1a8c8c57"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-295-evidence/calls-audit-before.json",
+      "sha256": "9229eebafd89b28c4b267a1427af6d0892cab74602be5281cedca9a78659d481"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-295-evidence/calls-audit-before.txt",
+      "sha256": "a63cb7ba8f09a4040f85e94c1a032558269a86bb93506b790ff927cf4f403ad2"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-295-evidence/calls-audit-before-lines.txt",
+      "sha256": "74a15ba3e5597da8dbaac9d9f4d3fb92b24568865e6ef46475ccdeec65f1f190"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-295-evidence/calls-audit-before-run.txt",
+      "sha256": "b8dfdbbf46d455c4beb4d02420188fc0324914bb8933f1d65b3d766ab2e3e8b0"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-295-evidence/calls-audit-after.json",
+      "sha256": "4cc194359599f84392bcf992a2a7bfbb908eea1163e5bdbe06c5062bd186e8c4"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-295-evidence/calls-audit-after.txt",
+      "sha256": "4b24ac6bbb74cea9bc9851bec52f07170670fbdb7a171a75f036b4949dff2116"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-295-evidence/calls-audit-after-lines.txt",
+      "sha256": "4b24ac6bbb74cea9bc9851bec52f07170670fbdb7a171a75f036b4949dff2116"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-295-evidence/calls-audit-after-run.txt",
+      "sha256": "5db348876583165b1caccaef4ebe3277f795859be5806b367e1f5f8386e74a48"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-295-evidence/audit_calls.py",
+      "sha256": "4b8a1a1e48047f7b9bd2457772a662961edb9825f593be5b7b1e0f8eaff15f00"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-295-evidence/t295-tests.txt",
+      "sha256": "d9bb9fe3e8351620dd851735081302fdde7eca29c3b7118ab6dc88240fc0cfc6"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-295-evidence/test-contracts.txt",
+      "sha256": "24f43cab1f843321d11e95ab924c1cbafbe202f0cfc30da6bef527d1720d19fb"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-295-evidence/test-accept.txt",
+      "sha256": "2cd47ef235ad091c81a525db0ee9a8637dbb911ec065c5ea3267bb3971e33f1f"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-295-evidence/ISSUES-after.txt",
+      "sha256": "df0e2d8c66e15aa85f0f8dc3dc2435661c1ee6a3074a50d00494c2c0c78c0bcc"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-295-evidence/update_issues.py",
+      "sha256": "d2a266252735abe8f4417c68529310fad1ae23fcb58a1bfc8c3452da17374f1f"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-295-evidence/code.diff",
+      "sha256": "262066e0c41bc261d844e113963470a028551e6b95eaf51325f175e9fe285db3"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/room_ui.py",
+      "sha256": "5b8a7555c5bb194d5ebf5eadcc289af0c0501179798085a82190f7e853051a4b"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/telemetry.py",
+      "sha256": "dfa71fc0a82fa61a1281423d55431f537b6a6e421f4bcf1ed05faaed0da1c9ba"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/t295_calls_metric_cases.py",
+      "sha256": "e100a754fff50231c09235797333e84819d42b2c4e25b0b2fede6aedfb1da31b"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_contracts.py",
+      "sha256": "76ae329ebf838d898e80f7fe4559eaafaa5d4bcb511ef189dd2271abe6b21113"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/fixtures/t295_u09_journal.bin",
+      "sha256": "f7b73bf932869140fe9bf53d5a81a60fa70b071bf8580f195f03ea1d48e37af2"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/fixtures/t295_u09_stream.jsonl",
+      "sha256": "58c7892da563406596cd296396b8e79ec8e7c54f51e9d4917cd508f1522bf4fe"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/fixtures/t295_u06_journal.bin",
+      "sha256": "2a28c294fb70201382327827b9e7d5f4d1b67ae0d55c9325eb25afbb76c89850"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/fixtures/t295_u06_stream.jsonl",
+      "sha256": "d9227dca8ac6638241e928d6e12dc0e4b4f29a4175a7c02b934258370fb4c5d8"
+    }
+  ],
+  "limitations": "T-295 PASS (BUG-026 real undercount fixed host-side; no LLM rerun; raw/bank untouched). Audit T-288/T-292 raw: only stalled rows undercount: T-292 U09 reported/telemetry 20 vs journal usage20, tool/call21, tool/result21, stream llm_start21/tool_call21, 74.8s; T-288 U06 reported11 vs usage11/toolcalls12/llm_start12. Root cause: loopmod STALL_STOP breaks after tool/call+tool/result before post-step usage event; room_ui.aggregate_metrics and telemetry._usage_and_provider counted usage events only. Semantics: calls counts tool rounds for tool tasks (docs BIG-TASKS-T157); direct no-tool U03 usage1/calls1; PASS rows final answer rounds not counted (U07 3 vs llm_start4, U11 1 vs2) unchanged. Fix bin/room_ui.py metrics_from_usage_payloads(tool_calls) calls=max(usage,toolcalls), aggregate_metrics counts journal tool/call; bin/telemetry.py counts tool/call and sets calls=max; token/provider unchanged. Tests t295 35/35 incl exact raw U09/U06 fixtures; test_contracts 92/92; test_accept 41/41; py_compile rc0. After: U09 room_ui=21/telemetry=21, U06=12/12; all other rows unchanged; current mismatch lists empty. Raw T-292/T-288 reported rows remain frozen (20/11) and T-293/T-289 metrics quoted those; no rewrite/rerun; no active/GUI/loopmod/accept/gates/raw answer/bank/prompt changes. BUG-026 closed in ISSUES. CI pending at finalize; prior T-294 e5c55d32 gates 50097025522 success."
+}

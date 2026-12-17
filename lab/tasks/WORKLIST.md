@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T16:09:03Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T16:20:51Z`.
 
 ## Сводка
-- всего задач: 189
-- open: 0; active: 0; blocked: 54; done: 135
+- всего задач: 190
+- open: 0; active: 0; blocked: 54; done: 136
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -133,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-295` — PASS · 2026-12-17T16:20:51Z — BUG-026 P1: calls metric undercounts 20 vs 21 raw llm_start/tool pairs in T-292 U09 stalled path
 - `T-294` — PASS · 2026-12-17T16:09:03Z — BUG-025 P1: EXTERNAL-USE-1 bank room-path audit + corrected v2 bank (no frozen-data rewrite)
 - `T-293` — PASS · 2026-12-17T16:00:00Z — EXTERNAL-USE-1 holdout adjudication: score T-292 U07..U12 against bank acceptance (no rerun)
 - `T-292` — PASS · 2026-12-17T15:54:26Z — EXTERNAL-USE-1 holdout batch: execute U07..U12 (6 history-sourced tasks) after BUG-024 fix
@@ -152,7 +153,6 @@
 - `T-278` — PASS · 2026-12-17T07:56:50Z — B1 E-0208 held-out validation: offline audit on saved T-172 answers + bounded real-run plan (no rollout)
 - `T-277` — PASS · 2026-12-17T07:41:03Z — BUG-023 P0: E2E regression after T-274/T-276 — all tasks FAIL/error calls0; isolate & fix
 - `T-276` — PASS · 2026-12-17T07:10:53Z — Ops bug: build_room --check leaves room-check.ok not strictly newer than acc.img → fast root readiness fails
-- `T-274` — PASS · 2026-12-17T06:54:22Z — T-267 follow-up: UI finalization failure visibility — exit7 / finalization.json, no fake UNKNOWN
 
 ## Stuck-guard
 

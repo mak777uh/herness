@@ -1,0 +1,37 @@
+[ok] U09/U06 raw fixtures are exact copies of T-292/T-288 raw journal+stream
+[ok] U09 reported row/telemetry calls was 20 before fix (regression fixture)
+[ok] U06 reported row/telemetry calls was 11 before fix (same stalled pattern)
+[ok] room_ui U09 stalled calls = 21 (was 20), matches raw tool rounds/llm_start
+[ok] telemetry U09 stalled calls = 21 (was 20)
+[ok] room_ui U06 stalled calls = 12 (was 11)
+[ok] telemetry U06 stalled calls = 12 (was 11)
+[ok] U09 usage/context fields remain from 20 usage events, not fabricated
+[ok] T-288 U01: room_ui calls=3 (usage=3, toolcalls=3)
+[ok] T-288 U01: telemetry calls=3
+[ok] T-288 U02: room_ui calls=9 (usage=9, toolcalls=9)
+[ok] T-288 U02: telemetry calls=9
+[ok] T-288 U03: room_ui calls=1 (usage=1, toolcalls=0)
+[ok] T-288 U03: telemetry calls=1
+[ok] T-288 U04: room_ui calls=3 (usage=3, toolcalls=3)
+[ok] T-288 U04: telemetry calls=3
+[ok] T-288 U05: room_ui calls=4 (usage=4, toolcalls=4)
+[ok] T-288 U05: telemetry calls=4
+[ok] T-288 U06: room_ui calls=12 (usage=11, toolcalls=12)
+[ok] T-288 U06: telemetry calls=12
+[ok] T-292 U07: room_ui calls=3 (usage=3, toolcalls=3)
+[ok] T-292 U07: telemetry calls=3
+[ok] T-292 U08: room_ui calls=3 (usage=3, toolcalls=3)
+[ok] T-292 U08: telemetry calls=3
+[ok] T-292 U09: room_ui calls=21 (usage=20, toolcalls=21)
+[ok] T-292 U09: telemetry calls=21
+[ok] T-292 U10: room_ui calls=7 (usage=7, toolcalls=7)
+[ok] T-292 U10: telemetry calls=7
+[ok] T-292 U11: room_ui calls=1 (usage=1, toolcalls=1)
+[ok] T-292 U11: telemetry calls=1
+[ok] T-292 U12: room_ui calls=11 (usage=11, toolcalls=11)
+[ok] T-292 U12: telemetry calls=11
+[ok] metrics_from_usage_payloads direct usage-only still calls=1
+[ok] empty metrics still calls=0
+[ok] no usage but tool/call lower bound gives calls=2, usage stays None
+
+T-295 calls metric: 35/35 ok; провалов: 0

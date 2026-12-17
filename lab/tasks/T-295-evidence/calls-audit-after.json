@@ -1,0 +1,269 @@
+{
+  "schema": "herness.t295.calls-audit.v1",
+  "sources": {
+    "T-288": "lab/tasks/T-288-evidence/per-question",
+    "T-292": "lab/tasks/T-292-evidence/per-question"
+  },
+  "rows": {
+    "U01": {
+      "T-288": {
+        "runtime": "PASS/ok",
+        "reported_calls": 3,
+        "telemetry_calls": 3,
+        "journal_usage_events": 3,
+        "journal_tool_call_events": 3,
+        "journal_tool_result_events": 3,
+        "stream_llm_start": 4,
+        "stream_tool_call": 3,
+        "current_room_ui_calls": 3,
+        "current_telemetry_calls": 3,
+        "derived_calls_max_usage_toolcalls": 3,
+        "toolcalls_mismatch_reported": false,
+        "undercount_mismatch_reported_vs_expected": false,
+        "seconds": 19.3
+      }
+    },
+    "U02": {
+      "T-288": {
+        "runtime": "FAIL/error",
+        "reported_calls": 9,
+        "telemetry_calls": 9,
+        "journal_usage_events": 9,
+        "journal_tool_call_events": 9,
+        "journal_tool_result_events": 9,
+        "stream_llm_start": 9,
+        "stream_tool_call": 9,
+        "current_room_ui_calls": 9,
+        "current_telemetry_calls": 9,
+        "derived_calls_max_usage_toolcalls": 9,
+        "toolcalls_mismatch_reported": false,
+        "undercount_mismatch_reported_vs_expected": false,
+        "seconds": 55.6
+      }
+    },
+    "U03": {
+      "T-288": {
+        "runtime": "PASS/ok",
+        "reported_calls": 1,
+        "telemetry_calls": 1,
+        "journal_usage_events": 1,
+        "journal_tool_call_events": 0,
+        "journal_tool_result_events": 0,
+        "stream_llm_start": 1,
+        "stream_tool_call": 0,
+        "current_room_ui_calls": 1,
+        "current_telemetry_calls": 1,
+        "derived_calls_max_usage_toolcalls": 1,
+        "toolcalls_mismatch_reported": true,
+        "undercount_mismatch_reported_vs_expected": false,
+        "seconds": 4.3
+      }
+    },
+    "U04": {
+      "T-288": {
+        "runtime": "PASS/ok",
+        "reported_calls": 3,
+        "telemetry_calls": 3,
+        "journal_usage_events": 3,
+        "journal_tool_call_events": 3,
+        "journal_tool_result_events": 3,
+        "stream_llm_start": 4,
+        "stream_tool_call": 3,
+        "current_room_ui_calls": 3,
+        "current_telemetry_calls": 3,
+        "derived_calls_max_usage_toolcalls": 3,
+        "toolcalls_mismatch_reported": false,
+        "undercount_mismatch_reported_vs_expected": false,
+        "seconds": 11.1
+      }
+    },
+    "U05": {
+      "T-288": {
+        "runtime": "PASS/ok",
+        "reported_calls": 4,
+        "telemetry_calls": 4,
+        "journal_usage_events": 4,
+        "journal_tool_call_events": 4,
+        "journal_tool_result_events": 4,
+        "stream_llm_start": 5,
+        "stream_tool_call": 4,
+        "current_room_ui_calls": 4,
+        "current_telemetry_calls": 4,
+        "derived_calls_max_usage_toolcalls": 4,
+        "toolcalls_mismatch_reported": false,
+        "undercount_mismatch_reported_vs_expected": false,
+        "seconds": 23.8
+      }
+    },
+    "U06": {
+      "T-288": {
+        "runtime": "FAIL/stalled",
+        "reported_calls": 11,
+        "telemetry_calls": 11,
+        "journal_usage_events": 11,
+        "journal_tool_call_events": 12,
+        "journal_tool_result_events": 12,
+        "stream_llm_start": 12,
+        "stream_tool_call": 12,
+        "current_room_ui_calls": 12,
+        "current_telemetry_calls": 12,
+        "derived_calls_max_usage_toolcalls": 12,
+        "toolcalls_mismatch_reported": true,
+        "undercount_mismatch_reported_vs_expected": true,
+        "seconds": 39.0
+      }
+    },
+    "U07": {
+      "T-292": {
+        "runtime": "PASS/ok",
+        "reported_calls": 3,
+        "telemetry_calls": 3,
+        "journal_usage_events": 3,
+        "journal_tool_call_events": 3,
+        "journal_tool_result_events": 3,
+        "stream_llm_start": 4,
+        "stream_tool_call": 3,
+        "current_room_ui_calls": 3,
+        "current_telemetry_calls": 3,
+        "derived_calls_max_usage_toolcalls": 3,
+        "toolcalls_mismatch_reported": false,
+        "undercount_mismatch_reported_vs_expected": false,
+        "seconds": 13.6
+      }
+    },
+    "U08": {
+      "T-292": {
+        "runtime": "FAIL/error",
+        "reported_calls": 3,
+        "telemetry_calls": 3,
+        "journal_usage_events": 3,
+        "journal_tool_call_events": 3,
+        "journal_tool_result_events": 3,
+        "stream_llm_start": 3,
+        "stream_tool_call": 3,
+        "current_room_ui_calls": 3,
+        "current_telemetry_calls": 3,
+        "derived_calls_max_usage_toolcalls": 3,
+        "toolcalls_mismatch_reported": false,
+        "undercount_mismatch_reported_vs_expected": false,
+        "seconds": 19.5
+      }
+    },
+    "U09": {
+      "T-292": {
+        "runtime": "FAIL/stalled",
+        "reported_calls": 20,
+        "telemetry_calls": 20,
+        "journal_usage_events": 20,
+        "journal_tool_call_events": 21,
+        "journal_tool_result_events": 21,
+        "stream_llm_start": 21,
+        "stream_tool_call": 21,
+        "current_room_ui_calls": 21,
+        "current_telemetry_calls": 21,
+        "derived_calls_max_usage_toolcalls": 21,
+        "toolcalls_mismatch_reported": true,
+        "undercount_mismatch_reported_vs_expected": true,
+        "seconds": 74.8
+      }
+    },
+    "U10": {
+      "T-292": {
+        "runtime": "FAIL/error",
+        "reported_calls": 7,
+        "telemetry_calls": 7,
+        "journal_usage_events": 7,
+        "journal_tool_call_events": 7,
+        "journal_tool_result_events": 7,
+        "stream_llm_start": 7,
+        "stream_tool_call": 7,
+        "current_room_ui_calls": 7,
+        "current_telemetry_calls": 7,
+        "derived_calls_max_usage_toolcalls": 7,
+        "toolcalls_mismatch_reported": false,
+        "undercount_mismatch_reported_vs_expected": false,
+        "seconds": 48.2
+      }
+    },
+    "U11": {
+      "T-292": {
+        "runtime": "PASS/ok",
+        "reported_calls": 1,
+        "telemetry_calls": 1,
+        "journal_usage_events": 1,
+        "journal_tool_call_events": 1,
+        "journal_tool_result_events": 1,
+        "stream_llm_start": 2,
+        "stream_tool_call": 1,
+        "current_room_ui_calls": 1,
+        "current_telemetry_calls": 1,
+        "derived_calls_max_usage_toolcalls": 1,
+        "toolcalls_mismatch_reported": false,
+        "undercount_mismatch_reported_vs_expected": false,
+        "seconds": 13.2
+      }
+    },
+    "U12": {
+      "T-292": {
+        "runtime": "FAIL/error",
+        "reported_calls": 11,
+        "telemetry_calls": 11,
+        "journal_usage_events": 11,
+        "journal_tool_call_events": 11,
+        "journal_tool_result_events": 11,
+        "stream_llm_start": 11,
+        "stream_tool_call": 11,
+        "current_room_ui_calls": 11,
+        "current_telemetry_calls": 11,
+        "derived_calls_max_usage_toolcalls": 11,
+        "toolcalls_mismatch_reported": false,
+        "undercount_mismatch_reported_vs_expected": false,
+        "seconds": 63.8
+      }
+    }
+  },
+  "summary": {
+    "mismatches_reported_vs_expected": [
+      {
+        "u": "U06",
+        "label": "T-288",
+        "reported": 11,
+        "expected_max_usage_toolcalls": 12
+      },
+      {
+        "u": "U09",
+        "label": "T-292",
+        "reported": 20,
+        "expected_max_usage_toolcalls": 21
+      }
+    ],
+    "direct_no_tool_U03": "reported 1 == usage 1, toolcalls 0: legitimate direct model round, not an undercount",
+    "stalled_current_values": [
+      {
+        "u": "U06",
+        "label": "T-288",
+        "reported": 11,
+        "room_ui": 12,
+        "telemetry": 12,
+        "toolcalls": 12,
+        "usage": 11,
+        "llm_start": 12
+      },
+      {
+        "u": "U09",
+        "label": "T-292",
+        "reported": 20,
+        "room_ui": 21,
+        "telemetry": 21,
+        "toolcalls": 21,
+        "usage": 20,
+        "llm_start": 21
+      }
+    ],
+    "current_room_ui_mismatches": [],
+    "current_telemetry_mismatches": [],
+    "all_other_rows_reported_eq_usage_eq_toolcalls": "see rows",
+    "root_cause": "room_ui.aggregate_metrics and telemetry._usage_and_provider count usage events; stalled loop breaks on STALL_STOP after recording tool/call+tool/result but before the post-step usage event, so one model/tool round is missing in usage count. PASS rows with final answer rounds remain calls=toolcalls because this metric counts tool rounds (docs BIG-TASKS-T157); direct no-tool asks have one usage event and calls=1.",
+    "expected_after_fix": "calls = max(usage-bearing rounds, journal tool/call events) => U09 21, U06 12; all other rows unchanged."
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "task": "T-295 BUG-026 P1 calls metric undercount in stalled U09/U06; audit T-288/T-292 raw rows; host metric fix; no rerun/raw rewrite",
+  "verdict": "PASS (real undercount fixed host-side; U09 20->21, U06 11->12; normal rows and direct U03 unchanged; no LLM rerun; raw/bank untouched)",
+  "start_head": "e5c55d32",
+  "head": "e5c55d32ed9fb6175c3cbdead6d975167380a274",
+  "root_cause": "Stalled loop breaks on STALL_STOP after tool/call+tool/result but before post-step usage event; room_ui.aggregate_metrics and telemetry._usage_and_provider counted usage events only. U09 had 20 usage vs 21 tool/call and 21 llm_start; U06 11 vs 12. calls semantics = tool rounds (direct no-tool U03 usage1/call1); PASS rows with final answer round unchanged (U07 calls3 vs llm_start4; U11 1 vs2).",
+  "fix": {
+    "room_ui.py": "metrics_from_usage_payloads(payloads, tool_calls=0) returns calls=max(usage_calls, tool_calls); aggregate_metrics counts journal tool/call records and passes lower bound",
+    "telemetry.py": "_usage_and_provider counts tool/call records and sets calls=max(usage calls, tool_calls) when usage or tool calls seen; token/provider fields unchanged",
+    "no_loopmod_accept_changes": true
+  },
+  "audit_after": {
+    "mismatches_reported_vs_expected": [
+      {
+        "u": "U06",
+        "label": "T-288",
+        "reported": 11,
+        "expected_max_usage_toolcalls": 12
+      },
+      {
+        "u": "U09",
+        "label": "T-292",
+        "reported": 20,
+        "expected_max_usage_toolcalls": 21
+      }
+    ],
+    "direct_no_tool_U03": "reported 1 == usage 1, toolcalls 0: legitimate direct model round, not an undercount",
+    "stalled_current_values": [
+      {
+        "u": "U06",
+        "label": "T-288",
+        "reported": 11,
+        "room_ui": 12,
+        "telemetry": 12,
+        "toolcalls": 12,
+        "usage": 11,
+        "llm_start": 12
+      },
+      {
+        "u": "U09",
+        "label": "T-292",
+        "reported": 20,
+        "room_ui": 21,
+        "telemetry": 21,
+        "toolcalls": 21,
+        "usage": 20,
+        "llm_start": 21
+      }
+    ],
+    "current_room_ui_mismatches": [],
+    "current_telemetry_mismatches": [],
+    "all_other_rows_reported_eq_usage_eq_toolcalls": "see rows",
+    "root_cause": "room_ui.aggregate_metrics and telemetry._usage_and_provider count usage events; stalled loop breaks on STALL_STOP after recording tool/call+tool/result but before the post-step usage event, so one model/tool round is missing in usage count. PASS rows with final answer rounds remain calls=toolcalls because this metric counts tool rounds (docs BIG-TASKS-T157); direct no-tool asks have one usage event and calls=1.",
+    "expected_after_fix": "calls = max(usage-bearing rounds, journal tool/call events) => U09 21, U06 12; all other rows unchanged."
+  },
+  "tests": {
+    "t295_calls_metric": "35/35",
+    "test_contracts": "92/92",
+    "test_accept": "41/41",
+    "py_compile": "rc0"
+  },
+  "fixtures": {
+    "u09_journal": "f7b73bf932869140fe9bf53d5a81a60fa70b071bf8580f195f03ea1d48e37af2",
+    "u09_stream": "58c7892da563406596cd296396b8e79ec8e7c54f51e9d4917cd508f1522bf4fe",
+    "u06_journal": "2a28c294fb70201382327827b9e7d5f4d1b67ae0d55c9325eb25afbb76c89850",
+    "u06_stream": "d9227dca8ac6638241e928d6e12dc0e4b4f29a4175a7c02b934258370fb4c5d8"
+  },
+  "frozen_note": "raw T-292 U09 row/telemetry 20 and T-288 U06 row 11 remain frozen/unrewritten; T-293/T-289 adjudication used frozen values; corrected derived U09=21/U06=12 for future host output/audit; no LLM rerun or active restart",
+  "bug_close": "C:\\111\\herness-lab\\ISSUES.md BUG-026 closed host calls metric fix (17.12.2026)",
+  "scope": "host metrics/test/evidence only; no raw answers/bank/prompts/docs/active/GUI/loopmod/accept/gates changes; no live ask",
+  "seal": "0 problems (after final check)",
+  "pointers": "0 problems (after final check)",
+  "ci": "pending at finalize; T-294 e5c55d32 gates 50097025522 success"
+}

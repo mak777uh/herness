@@ -352,7 +352,7 @@ def read_history(limit: int = 50) -> list[dict]:
     return rows
 
 
-def metrics_from_usage_payloads(payloads: list[str]) -> dict:
+def metrics_from_usage_payloads(payloads: list[str], tool_calls: int = 0) -> dict:
     """Canonical metrics из usage-событий журнала (D-47/task-25).
 
     Суммирует usage-поля записей с metrics; неизвестное — None, не 0.
@@ -434,7 +434,8 @@ def metrics_from_usage_payloads(payloads: list[str]) -> dict:
             allow_known = True
         elif allowance is None:
             allow_unknown = True
-    if calls == 0:
+    tool_calls = max(0, int(tool_calls or 0))
+    if calls == 0 and tool_calls == 0:
         return empty
     usage_out = None
     cache_percent = None
@@ -461,7 +462,9 @@ def metrics_from_usage_payloads(payloads: list[str]) -> dict:
     tps = last_speed
     speed_estimated = last_speed_estimated
     return {
-        "calls": calls,
+        # BUG-026/T-295: stalled runs break after tool/call+tool/result but before
+        # the post-step usage event; never report fewer than the actual tool rounds.
+        "calls": max(calls, tool_calls),
         "usage": usage_out,
         "cached_tokens": totals["cache_read_tokens"] if known["cache_read"] else None,
         "cache_percent": cache_percent,
@@ -487,7 +490,11 @@ def aggregate_metrics(journal: Path) -> dict:
         return metrics_from_usage_payloads([])
     payloads = [payload for kind, payload in records
                 if kind == 1 and isinstance(payload, str) and payload.startswith("usage ")]
-    return metrics_from_usage_payloads(payloads)
+    tool_calls = sum(
+        1 for kind, payload in records
+        if kind == 1 and isinstance(payload, str) and payload.startswith("tool/call ")
+    )
+    return metrics_from_usage_payloads(payloads, tool_calls=tool_calls)
 
 
 def answer_from_journal(journal: Path) -> str:

@@ -32,12 +32,18 @@ def _usage_and_provider(journal: Path) -> dict:
         return out
     provider_ms = 0
     calls = 0
+    tool_calls = 0
     output_tokens = 0
     reasoning_tokens = 0
     saw_usage = False
     model = None
     for kind, payload in records:
-        if kind != 1 or not payload.startswith("usage "):
+        if kind != 1 or not isinstance(payload, str):
+            continue
+        if payload.startswith("tool/call "):
+            tool_calls += 1
+            continue
+        if not payload.startswith("usage "):
             continue
         try:
             data = json.loads(payload[len("usage "):])
@@ -58,9 +64,12 @@ def _usage_and_provider(journal: Path) -> dict:
             model = metrics["model"]
     if saw_usage:
         out["provider_ms"] = provider_ms if provider_ms > 0 else None
-        out["calls"] = calls
         out["output_tokens"] = output_tokens
         out["reasoning_tokens"] = reasoning_tokens if reasoning_tokens else None
+    if saw_usage or tool_calls:
+        # BUG-026/T-295: usage events miss the stalled final round; tool/call
+        # events are the lower bound for actual model/tool rounds.
+        out["calls"] = max(calls, tool_calls)
     out["model"] = model or os.environ.get("HS_BRIDGE_MODEL")
     return out
 

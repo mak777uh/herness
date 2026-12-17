@@ -1,0 +1,14 @@
+T-295 calls audit
+T-288 U01 PASS/ok reported=3 tel=3 room_ui=3 telemetry_now=3 usage=3 toolcalls=3 llm_start=4 tool_stream=3 sec=19.3 mismatch=False
+T-288 U02 FAIL/error reported=9 tel=9 room_ui=9 telemetry_now=9 usage=9 toolcalls=9 llm_start=9 tool_stream=9 sec=55.6 mismatch=False
+T-288 U03 PASS/ok reported=1 tel=1 room_ui=1 telemetry_now=1 usage=1 toolcalls=0 llm_start=1 tool_stream=0 sec=4.3 mismatch=False
+T-288 U04 PASS/ok reported=3 tel=3 room_ui=3 telemetry_now=3 usage=3 toolcalls=3 llm_start=4 tool_stream=3 sec=11.1 mismatch=False
+T-288 U05 PASS/ok reported=4 tel=4 room_ui=4 telemetry_now=4 usage=4 toolcalls=4 llm_start=5 tool_stream=4 sec=23.8 mismatch=False
+T-288 U06 FAIL/stalled reported=11 tel=11 room_ui=11 telemetry_now=11 usage=11 toolcalls=12 llm_start=12 tool_stream=12 sec=39.0 mismatch=True
+T-292 U07 PASS/ok reported=3 tel=3 room_ui=3 telemetry_now=3 usage=3 toolcalls=3 llm_start=4 tool_stream=3 sec=13.6 mismatch=False
+T-292 U08 FAIL/error reported=3 tel=3 room_ui=3 telemetry_now=3 usage=3 toolcalls=3 llm_start=3 tool_stream=3 sec=19.5 mismatch=False
+T-292 U09 FAIL/stalled reported=20 tel=20 room_ui=20 telemetry_now=20 usage=20 toolcalls=21 llm_start=21 tool_stream=21 sec=74.8 mismatch=True
+T-292 U10 FAIL/error reported=7 tel=7 room_ui=7 telemetry_now=7 usage=7 toolcalls=7 llm_start=7 tool_stream=7 sec=48.2 mismatch=False
+T-292 U11 PASS/ok reported=1 tel=1 room_ui=1 telemetry_now=1 usage=1 toolcalls=1 llm_start=2 tool_stream=1 sec=13.2 mismatch=False
+T-292 U12 FAIL/error reported=11 tel=11 room_ui=11 telemetry_now=11 usage=11 toolcalls=11 llm_start=11 tool_stream=11 sec=63.8 mismatch=False
+{"mismatches_reported_vs_expected": [{"u": "U06", "label": "T-288", "reported": 11, "expected_max_usage_toolcalls": 12}, {"u": "U09", "label": "T-292", "reported": 20, "expected_max_usage_toolcalls": 21}], "direct_no_tool_U03": "reported 1 == usage 1, toolcalls 0: legitimate direct model round, not an undercount", "stalled_current_values": [{"u": "U06", "label": "T-288", "reported": 11, "room_ui": 11, "telemetry": 11, "toolcalls": 12, "usage": 11, "llm_start": 12}, {"u": "U09", "label": "T-292", "reported": 20, "room_ui": 20, "telemetry": 20, "toolcalls": 21, "usage": 20, "llm_start": 21}], "all_other_rows_reported_eq_usage_eq_toolcalls": "see rows", "root_cause": "room_ui.aggregate_metrics and telemetry._usage_and_provider count usage events; stalled loop breaks on STALL_STOP after recording tool/call+tool/result but before the post-step usage event, so one model/tool round is missing in usage count. PASS rows with final answer rounds remain calls=toolcalls because this metric counts tool rounds (docs BIG-TASKS-T157); direct no-tool asks have one usage event and calls=1.", "expected_after_fix": "calls = max(usage-bearing rounds, journal tool/call events) => U09 21, U06 12; all other rows unchanged."}
