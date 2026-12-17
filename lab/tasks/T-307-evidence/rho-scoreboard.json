@@ -1,0 +1,58 @@
+{
+  "schema": "herness.rho-scoreboard.v1",
+  "task": "T-307",
+  "at": "2026-12-17T20:28:13Z",
+  "status": "RESEARCH HYPOTHESIS / NOT MEASURED; D-114",
+  "definition_claim": "D-114 working formula rho=(damage_rate*repair_cost)/income; window [0.05,0.40]; default rho=0.015 outside; hypothesis, not fact",
+  "rule": "Behavioral/life claim must declare rho and show window; missing/outside => level D-of-life (not claim of life/autonomy/self-maintenance). Work quality/safety still judged separately. No silent discard; label level only.",
+  "current_herness_claim": "D-114 says maintenance nearly free/owner-paid -> rho≈0 -> behavioral claims D-of-life; not measured by T-307; do not use as fact.",
+  "rows": [
+    {
+      "id": "D114-illustrative",
+      "source": "D-114 §4 illustrative pass@1 .72/false-done .03/cost .0052",
+      "values": "claims/examples, not HerNess baseline",
+      "rho_declared": null,
+      "window": null,
+      "level": "D-of-life",
+      "note": "do not cite as current HerNess result"
+    },
+    {
+      "id": "EXTERNAL-USE-1",
+      "source": "D-110/D-108 claim 3/12 accepted, 1 partial, 8 not; T-307 not re-verified",
+      "values": "claim; exact numbers T-302 did not adjudicate",
+      "rho_declared": null,
+      "window": null,
+      "level": "D-of-life (source claim)",
+      "note": "preserve; not new baseline; v2 not unseen"
+    },
+    {
+      "id": "T302-operational-facts",
+      "source": "T-302 facts ec360dad",
+      "values": "claims 469/exp 213/prereg 202/gates 44/probes 35/controls 32/strict .472",
+      "rho_declared": null,
+      "window": null,
+      "level": "operational facts, not behavioural score",
+      "note": "not life result; no rho"
+    },
+    {
+      "id": "T307-baseline",
+      "source": "this T-307 evidence",
+      "values": "NOT_RUN",
+      "rho_declared": null,
+      "window": null,
+      "level": "D-of-life pending / INSUFFICIENT_DATA",
+      "note": "no numbers until bounded temp/non-active run"
+    },
+    {
+      "id": "FUTURE-S1",
+      "source": "T-308 future prereg",
+      "values": null,
+      "rho_declared": "must declare",
+      "window": "must state",
+      "level": "unknown; likely D-of-life if owner-paid rho≈0",
+      "note": "no claim now"
+    }
+  ],
+  "negative_control": "rho->0 (owner pays maintenance) must demote behavioral claim to D; E1/E2 future experiments only; no self-maintenance/life claim.",
+  "limits": "D-114 formula/window/0.31 vs 1.0 are Marfagenez research hypotheses; no HerNess evidence here."
+}

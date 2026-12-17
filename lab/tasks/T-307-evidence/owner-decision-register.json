@@ -1,0 +1,113 @@
+{
+  "schema": "herness.owner-decision-register.v1",
+  "task": "T-307",
+  "at": "2026-12-17T20:28:13Z",
+  "authority": "D-116 (17.12.2026 22:58) OWNER-DECISIONS-20261217-2258; lead T-307 message",
+  "decisions": [
+    {
+      "id": "OD-1",
+      "topic": "H9 admission / read-only rehearsal",
+      "owner_answer": "Разрешить read-only rehearsal по текущим 3 (read/list/search); head remains candidate until dispatch gap fixed",
+      "status": "answered",
+      "effect": "read-only rehearsal only; no new gates; T-305 head fix separate",
+      "evsi_rank": 3,
+      "next": "T-307 rehearsal plan; T-308 after baseline"
+    },
+    {
+      "id": "OD-2",
+      "topic": "S1 envelope+grep",
+      "owner_answer": "Да, ограниченный пилот после baseline; no policy/grant/card change; measure accepted outcomes/tokens/rounds",
+      "status": "answered",
+      "effect": "T-308 blocked_by T-307; no code before prereg/approval",
+      "evsi_rank": 4,
+      "next": "T-307 baseline plan -> T-308 prereg"
+    },
+    {
+      "id": "OD-3",
+      "topic": "S2 apply+verify scratch",
+      "owner_answer": "После T-309 и отдельного prereg; scratch only; no room input/exec/shell",
+      "status": "answered",
+      "effect": "blocked; T-309 design PASS only, no implementation",
+      "evsi_rank": 2,
+      "next": "T-309 review + separate owner-approved prereg"
+    },
+    {
+      "id": "OD-4",
+      "topic": "S4 live network",
+      "owner_answer": "Только pinned/snapshot; live позже",
+      "status": "answered",
+      "effect": "S3 pinned corpus research; live host fetch/broker deferred; T-306 N-01..N-04 open",
+      "evsi_rank": 6,
+      "next": "T-306 security prereg"
+    },
+    {
+      "id": "OD-5",
+      "topic": "Owner key / independence",
+      "owner_answer": "Готов обсудить ключ/план custody",
+      "status": "open_owner_discussion",
+      "effect": "no key handling; independence not claimed; lead prepares options/custody plan",
+      "evsi_rank": 1,
+      "next": "owner short sitting; T-309 D1-D8"
+    },
+    {
+      "id": "OD-6",
+      "topic": "Meta quota / sunset / Lean moratorium",
+      "owner_answer": "delegated to lead; lead chooses pilot 30% meta cap + sunset audit + moratorium new toy Lean modules; preserve critical spine/EN1; measure before hard rule",
+      "status": "answered_pilot_scope",
+      "effect": "pilot scope only; no hard rule; no deletion; no new toy Lean modules",
+      "evsi_rank": 5,
+      "next": "pilot report after measured window"
+    },
+    {
+      "id": "OD-7",
+      "topic": "Queue in git / generated numeric blocks",
+      "owner_answer": "Пилот generated numeric blocks + queue export; Issues/PR later",
+      "status": "answered_pilot_scope",
+      "effect": "scope only in T-307; no code/docs rewrite/GitHub migration",
+      "evsi_rank": 7,
+      "next": "owner-approved generated pilot later"
+    },
+    {
+      "id": "OD-8",
+      "topic": "C-0358 / browser profile boundary",
+      "owner_answer": "Проверить C-0358: fix or recorded waiver; браузер — убрать копирование профиля; browser later separate owner-approved cell",
+      "status": "answered_action_pending",
+      "effect": "T-305/T-306 follow-ups; no browser/keys/network in T-307",
+      "evsi_rank": 4,
+      "next": "verify/waiver record; no profile copying"
+    }
+  ],
+  "open_not_silently_dropped": {
+    "T309_D1_D8": [
+      "anchor path/ACL",
+      "owner key/custody",
+      "checkpoint cadence",
+      "HSJ3 additive vs sidecar",
+      "retention/backup",
+      "owner signs at S2",
+      "revocation",
+      "separate implementation prereg"
+    ],
+    "OD_R0_1_10": "T-310 OrgKernel R0 owner decisions (scope/storage/id/canonicalization/epoch/anchor/legacy/roles/R0-B-C/digest/S1-S2 boundary) — open; see T-310 report",
+    "T307_baseline": [
+      "temp/non-active runner",
+      "independent judge/rubric",
+      "2-4 owner tasks"
+    ],
+    "T306": "N-01..N-04 security prereg (not started)",
+    "T305": "head run_tool_g dispatch fix + docs/stale/C-0358 triage (herness-dev active)",
+    "T308": "blocked_by T-307",
+    "quota_hard_rule": "owner decision after pilot measurement",
+    "queue_issues_pr": "later separate owner decision; no GitHub write in T-307"
+  },
+  "evsi_order_proposed": [
+    "OD-5/owner key + T-309 D1-D8",
+    "T-309 review for S2",
+    "OD-1 read-only rehearsal + baseline",
+    "OD-8 C-0358 + browser profile",
+    "OD-6/OD-7 pilots",
+    "OD-4 live network",
+    "OD-3 S2"
+  ],
+  "evsi_note": "ordinal proposal only; not numeric EVSI, not owner decision; owner/lead may reorder."
+}

@@ -1,0 +1,62 @@
+{
+  "schema": "herness.generated-queue-export-scope.v1",
+  "task": "T-307",
+  "at": "2026-12-17T20:28:13Z",
+  "owner_answer": "OD-7 accepted: pilot generated numeric blocks + queue export; Issues/PR later separately",
+  "status": "scope only; no code/generator implemented in T-307",
+  "single_source": {
+    "authority": "current board/task protocol/result evidence, live registry/measurement tools, git; T-302 facts for current code snapshot",
+    "rule": "generated blocks are rendered, never manual truth; derived view read-only; no rival source of truth; source provenance+digest+time; fail closed if source missing/changed"
+  },
+  "candidate_numeric_blocks": [
+    {
+      "name": "active_registry",
+      "value_at_T302": "3/8 read/list/search; head candidate; write/seal/netprobe quarantine; net special outside registry",
+      "source": "lab/tools/registry.state.json + cards/policy; T-302",
+      "stale_after": "generated at read; never manual"
+    },
+    {
+      "name": "counts",
+      "value_at_T302": "claims 469, experiments 213, prereg 202, tests .py 192, Lean 22/225616B, gates 44/probes 35/controls 32/strict .472",
+      "source": "T-302 live counts snapshot ec360dad",
+      "stale_after": "snapshot only; re-read live before publish"
+    },
+    {
+      "name": "board",
+      "value_at_T302": "199 tasks/142 done/54 blocked/126 PASS/16 PARTIAL/54 questions snapshot",
+      "source": "lab/tasks/board.json + task_protocol",
+      "stale_after": "live read"
+    }
+  ],
+  "queue_export": {
+    "sources": [
+      "lab/tasks/board.json",
+      "queue.json if present",
+      "WORKLIST/AGENT_STATE derived; never edit source"
+    ],
+    "format": "JSON + Markdown queue summary with digest",
+    "parity_checks": [
+      "counts equal source",
+      "state/claims equal source",
+      "no dropped tasks",
+      "no invented numeric block",
+      "stale/missing source -> fail not blank"
+    ],
+    "target": "owner-approved generated report/queue export; Issues/PR/GitHub migration later separately"
+  },
+  "negative_controls": [
+    "edit source -> generated block stale; regenerate not manual fix",
+    "missing source -> fail closed, no zero",
+    "numeric block mismatch with source -> red",
+    "no active board/queue mutation",
+    "no network/GitHub writes in T-307"
+  ],
+  "pilot_metrics": [
+    "manual drift errors",
+    "stale-block detection",
+    "parity rate",
+    "maintenance cost"
+  ],
+  "evaluation": "measure before claim; owner approves pilot; rollback stop generation/restore generated-only files; evidence/history retained",
+  "boundary": "No implementation in T-307; no docs rewrite beyond owner packet; OD-7 pilot later separate owner-approved task."
+}

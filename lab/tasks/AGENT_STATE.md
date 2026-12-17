@@ -1,14 +1,15 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-17T20:26:35Z`; задач: 205; open: 1; active: 1; blocked: 54; done: 149; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-17T20:29:21Z`; задач: 205; open: 1; active: 0; blocked: 54; done: 150; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- готовых open-задач нет; см. вопросы и blocked.
+- `T-308` — S1 envelope+grep prereg (no new powers; blocked_by T-307): spec update from T-302 facts
+- acceptance: Prereg/spec/negative controls and owner packet; no implementation/new powers; evidence.
 
 ## Активные
 
-- `T-307` — S0/H1/H9 owner-gated measurement + owner decision inventory (weekly behavioural metric, OC-1..8, meta quota/sunset; no new powers) (owner: room-ui)
+- —
 
 ## Вопросы, требующие ответа
 

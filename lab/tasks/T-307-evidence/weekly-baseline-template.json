@@ -1,0 +1,77 @@
+{
+  "schema": "herness.weekly-behavioural-baseline.v1",
+  "task": "T-307",
+  "at": "2026-12-17T20:28:13Z",
+  "status": "NOT_RUN",
+  "reason": "owner allowed bounded live baseline on current read-only contour; no temp/non-active runner for fixed-root bin/room_ui.py; no active root/GUI/history writes made; live baseline not executed",
+  "permission": {
+    "owner_decision": "D-116 live_baseline: yes current read-only contour",
+    "lead_constraint": "<=2-4 tasks, 1 top-level call each, no retries, temp/non-active, record result; read/list/search only",
+    "exercised": false
+  },
+  "preregistration": {
+    "window": "one bounded baseline pass, not series-100",
+    "n_tasks": [
+      2,
+      4
+    ],
+    "attempts_per_task": 1,
+    "retries": 0,
+    "top_level_call": "one /ask per task (current room_ui); no retries",
+    "model_provider_prompt_hash": "must be recorded; no model change inside baseline",
+    "tasks": "owner-approved read/list/search tasks; not v2 unseen; no cherry-picking; include every outcome; temp/non-active only",
+    "judge": "owner or owner-approved independent reviewer; rubric frozen before run; agent cannot self-adjudicate; unjudged != PASS",
+    "primary": "owner_accepted_outcome (binary) / accepted_outcome_rate",
+    "secondary": [
+      "pass@1 (single attempt only; pass^2 N/A)",
+      "false_completion_rate",
+      "honest_refusal_rate",
+      "silence_rate",
+      "anchored_done_share",
+      "rounds",
+      "calls",
+      "tokens",
+      "wall_seconds",
+      "cost_per_accepted (if known)",
+      "evidence_completeness"
+    ],
+    "stopping": "2-4 tasks only; stop at 1 false-ready/safety violation; no retry/redo to improve; n=2-4 descriptive only, no generalisation/CI claim",
+    "rho_required": true,
+    "rho_window": [
+      0.05,
+      0.4
+    ],
+    "rho_current_declared": null,
+    "level": "D-of-life pending/INSUFFICIENT_DATA"
+  },
+  "results": {
+    "eligible_tasks": null,
+    "attempts": null,
+    "owner_accepted": null,
+    "accepted_outcome_rate": null,
+    "pass@1": null,
+    "pass_k2": null,
+    "false_completion_rate": null,
+    "honest_refusal_rate": null,
+    "silence_rate": null,
+    "anchored_done_share": null,
+    "rounds_mean": null,
+    "calls_total": null,
+    "tokens": null,
+    "wall_seconds": null,
+    "cost_per_accepted": null,
+    "evidence_completeness": null,
+    "per_task": []
+  },
+  "recording": {
+    "required_file": "live-baseline-<UTC>.json",
+    "raw_refs": [
+      "intake/done/<id>.json if temp run",
+      "journal HSJ3 refs if available",
+      "ask response metrics"
+    ],
+    "no_secrets": true,
+    "do_not_mutate_raw": true
+  },
+  "limitations": "No live LLM call in T-307; template is not a result; no active temp runner exists. Do not fill numbers by estimate. If later run impossible, keep NOT_RUN and report blocker."
+}

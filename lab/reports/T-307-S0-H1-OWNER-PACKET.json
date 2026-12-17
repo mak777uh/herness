@@ -1,0 +1,115 @@
+{
+  "id": "T-307-S0-H1-OWNER-PACKET",
+  "task": "T-307",
+  "status": "plan/prereg + owner packet; docs/evidence only",
+  "verdict": "PASS",
+  "at": "2026-12-17T20:28:13Z",
+  "scope": "S0/H1/H9 owner inventory + weekly behavioural metric baseline plan/prereg + rho scoreboard + OD-6 meta quota/sunset/Lean moratorium pilot scope + OD-7 generated numeric blocks/queue export scope",
+  "authority": "D-116 (OWNER-DECISIONS-20261217-2258); lead T-307 message; baseline permission bounded: <=2-4 tasks, 1 top-level call/task, no retries, temp/non-active, record result; no new powers",
+  "primary_docs": {
+    "owner_packet_md": {
+      "ref": "lab/reports/T-307-S0-H1-OWNER-PACKET.md",
+      "sha256": "27dd8efa11775e4804da305435ab6500c27d518138d6ef05f31df031c9a075e9"
+    }
+  },
+  "artifacts": {
+    "owner_decision_register": {
+      "ref": "lab/tasks/T-307-evidence/owner-decision-register.json",
+      "sha256": "b28a01ffa0c1bcf9f86ee4677b6798b6d47fc36d7732c68d7ecffae582757969"
+    },
+    "weekly_baseline_template": {
+      "ref": "lab/tasks/T-307-evidence/weekly-baseline-template.json",
+      "sha256": "a2610f4862b5e385c3c52025e5998ef4f7a15d2f45412050237a1f60e494d439"
+    },
+    "rho_scoreboard": {
+      "ref": "lab/tasks/T-307-evidence/rho-scoreboard.json",
+      "sha256": "476881f1c63702f32c0a064d05576a03e60503730f0e8dd0e150f100d09a6b00"
+    },
+    "generated_queue_export_scope": {
+      "ref": "lab/tasks/T-307-evidence/generated-queue-export-scope.json",
+      "sha256": "15802c4ab789fff5411565ee58fe4adbeef354f8b04eb6468ef3998e2f8c0c18"
+    }
+  },
+  "owner_decisions": {
+    "OD-1": "answered read-only rehearsal current 3; head candidate",
+    "OD-2": "S1 after baseline",
+    "OD-3": "S2 after T-309 + separate prereg",
+    "OD-4": "pinned/snapshot only; live later",
+    "OD-5": "open: discuss key/custody; no key handling; independence not claimed",
+    "OD-6": "delegated accepted pilot 30% meta cap + sunset + Lean toy moratorium, preserve spine/EN1; measure before hard rule",
+    "OD-7": "generated numeric blocks + queue export pilot; Issues/PR later",
+    "OD-8": "verify C-0358 fix/waiver; remove profile copy; browser later"
+  },
+  "open": [
+    "OD-5 key/custody",
+    "T-309 D1-D8",
+    "OD-R0-1..10",
+    "baseline temp runner + judge + 2-4 tasks",
+    "quota hard rule after pilot",
+    "T-306 security prereg",
+    "T-305 head/docs/C-0358"
+  ],
+  "baseline": {
+    "status": "NOT_RUN",
+    "reason": "no temp/non-active runner for fixed-root bin/room_ui.py; active root/GUI/history untouched; no /ask/LLM call",
+    "permission_recorded": true,
+    "n_allowed": "2-4 tasks, 1 top-level call each, no retries",
+    "template": "weekly-baseline-template.json",
+    "no_fabricated_numbers": true
+  },
+  "metrics": [
+    "owner_accepted_outcome (primary)",
+    "accepted_outcome_rate",
+    "pass@1",
+    "pass^k (N/A single attempt)",
+    "false_completion_rate",
+    "honest_refusal_rate",
+    "silence_rate",
+    "anchored_done_share",
+    "rounds",
+    "calls",
+    "tokens",
+    "wall_seconds",
+    "cost_per_accepted",
+    "evidence_completeness",
+    "rho/window"
+  ],
+  "rho": {
+    "status": "D-114 hypothesis only; not measured",
+    "formula_claim": "rho=(damage_rate*repair_cost)/income",
+    "window_claim": [
+      0.05,
+      0.4
+    ],
+    "current_claim": "D-114 says rho≈0 under owner-paid free maintenance -> behavioral claims D-of-life; not fact",
+    "scoreboard": "all existing behavioral items level D-of-life/pending; no life/autonomy claim",
+    "negative_control": "rho->0 demotes; E1/E2 future only"
+  },
+  "od6_scope": {
+    "status": "accepted pilot scope, not hard rule",
+    "meta_quota_candidate": 0.3,
+    "quota_measure": "classify meta/instrument vs product/research/maintenance; baseline share must be measured (4:1 unverified); no silent reclass",
+    "sunset": "inventory last-used/unique detect/removal-archive; no delete evidence; owner approval; critical spine retained",
+    "lean": "moratorium new toy Lean modules; preserve critical spine/EN1; exception owner/lead + concrete need",
+    "boundary": "no changes now"
+  },
+  "od7_scope": {
+    "status": "scope only; no generator in T-307",
+    "single_source": "board/task/result/registry/git; derived read-only; digest+time; fail closed",
+    "numeric_blocks": "T-302 snapshot examples only; live read required before publish",
+    "queue_export": "board.json + queue if present -> JSON/MD summary; parity checks; Issues/PR later separate",
+    "no_code": true
+  },
+  "not_claimed": [
+    "no live baseline result; no /ask/LLM call",
+    "no new tools/grants/agents/cells; no active writes",
+    "no quota enforcement/hard rule yet; no generated code/implementation; no rho/life/autonomy result; no roadmap/plan changes to active system",
+    "T-307 does not unblock S1/S2/S4; T-308 remains blocked_by T-307 until lead review"
+  ],
+  "limitations": "T-307 outputs are owner packet/plans/scopes/evidence, not a measured weekly baseline. D-116 allowed bounded live baseline but T-307 did not execute because no temp/non-active runner for fixed-root room_ui; active root/GUI/history untouched; no /ask/LLM. Baseline must be run in an owner-approved temp/non-active harness with judge/rubric and 2-4 tasks, one top-level call each, no retries; else remains NOT_RUN. OD-5/T-309 D1-D8/OD-R0-1..10 open; OD-6/OD-7 are pilots not hard rules; all numeric T-302 facts are snapshots; generated views must not become second truth. No new authority or implementation.",
+  "evidence": {
+    "report_md": "lab/reports/T-307-S0-H1-OWNER-PACKET.md",
+    "report_json": "lab/reports/T-307-S0-H1-OWNER-PACKET.json",
+    "evidence_dir": "lab/tasks/T-307-evidence/"
+  }
+}
