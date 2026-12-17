@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T16:00:00Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T16:09:03Z`.
 
 ## Сводка
-- всего задач: 188
-- open: 0; active: 0; blocked: 54; done: 134
+- всего задач: 189
+- open: 0; active: 0; blocked: 54; done: 135
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -133,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-294` — PASS · 2026-12-17T16:09:03Z — BUG-025 P1: EXTERNAL-USE-1 bank room-path audit + corrected v2 bank (no frozen-data rewrite)
 - `T-293` — PASS · 2026-12-17T16:00:00Z — EXTERNAL-USE-1 holdout adjudication: score T-292 U07..U12 against bank acceptance (no rerun)
 - `T-292` — PASS · 2026-12-17T15:54:26Z — EXTERNAL-USE-1 holdout batch: execute U07..U12 (6 history-sourced tasks) after BUG-024 fix
 - `T-291` — PASS · 2026-12-17T15:36:55Z — Deploy BUG-024 host false-ready fix to active GUI under active-guard + verify startup/hook
@@ -152,7 +153,6 @@
 - `T-277` — PASS · 2026-12-17T07:41:03Z — BUG-023 P0: E2E regression after T-274/T-276 — all tasks FAIL/error calls0; isolate & fix
 - `T-276` — PASS · 2026-12-17T07:10:53Z — Ops bug: build_room --check leaves room-check.ok not strictly newer than acc.img → fast root readiness fails
 - `T-274` — PASS · 2026-12-17T06:54:22Z — T-267 follow-up: UI finalization failure visibility — exit7 / finalization.json, no fake UNKNOWN
-- `T-275` — PASS · 2026-12-17T06:49:04Z — M1 host-worker/Python launcher separate feasibility + sealed prereg (no active change)
 
 ## Stuck-guard
 

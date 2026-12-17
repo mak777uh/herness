@@ -1,0 +1,141 @@
+{
+  "schema": "herness.external-use-1.verify-v2.v1",
+  "checks": [
+    {
+      "name": "v1 T-287 bank untouched sha",
+      "ok": true,
+      "detail": "50f7f4c43480a285c3124091cbdb01d5ea74ffd02e13308e0596ff689caff577"
+    },
+    {
+      "name": "room manifest sha matches audited manifest",
+      "ok": true,
+      "detail": "457f7e9c4a7c2e4a5340b42eda256eff149af3e9709d4d31aee51a75acd3db6c"
+    },
+    {
+      "name": "v2 bank exists, versioned schema, not overwriting v1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v2 supersedes v1 sha and records frozen_unchanged",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v2 provenance records source bank + room manifest sha",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v2 status/run_plan future-pilot not run, 0 live calls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v2 provenance explicitly not unseen holdout",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "exactly 12 questions preserved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "only U08/U09/U12 questions differ from v1; all other questions byte-equal as JSON",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v2 U08/U09/U12 prompts replace /mnt/STATUS.md with /mnt/docs/STATUS.md",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v2 U08/U09/U12 expected_files replace root STATUS with docs STATUS",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v2 preserves U09 intended lab expected_missing_files",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v2 corrected questions preserve v1_frozen original text/expected_files",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v2 has correction entries only for U08/U09/U12",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "actual room manifest covers /mnt/docs/STATUS.md",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "actual room manifest does NOT cover root /mnt/STATUS.md",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "all v2 non-missing expected files covered by actual room manifest",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "all v2 expected_missing files absent by actual room manifest",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "v2 intended missing preserved (U03 VecDHT README; U09 lab ISSUES+board)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v2 room_path_audit says all non-missing covered and lists 3 mismatches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "T-292 raw U09/U12 prove root /mnt/STATUS.md S10_NOT_FOUND",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "T-292 raw U08 did not hit STATUS before truncation (still fixture mismatch)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "T-292 frozen raw/evidence manifest unchanged (60 files)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "T-288 frozen raw/evidence manifest unchanged (60 files)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "T-292 frozen bank snapshot / T-287 history hashes recorded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v2 markdown declares future pilot, not unseen holdout, correction U08/U09/U12",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "passed": 26,
+  "total": 26,
+  "failed": 0,
+  "v2_sha256": "977e182e89207aef496f7521c9ac2da34ac224e126bb0045f6c3a39f75f1994d",
+  "v1_sha256": "50f7f4c43480a285c3124091cbdb01d5ea74ffd02e13308e0596ff689caff577",
+  "room_manifest_sha256": "457f7e9c4a7c2e4a5340b42eda256eff149af3e9709d4d31aee51a75acd3db6c"
+}

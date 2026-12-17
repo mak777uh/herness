@@ -1,0 +1,10 @@
+T-294 BUG-025 room-path audit
+bank_sha256=50f7f4c43480a285c3124091cbdb01d5ea74ffd02e13308e0596ff689caff577
+room_manifest_sha256=457f7e9c4a7c2e4a5340b42eda256eff149af3e9709d4d31aee51a75acd3db6c
+mismatches=3 rows=['U08', 'U09', 'U12']
+intended_missing=3
+MISMATCH U08 /mnt/STATUS.md -> /mnt/docs/STATUS.md
+MISMATCH U09 /mnt/STATUS.md -> /mnt/docs/STATUS.md
+MISMATCH U12 /mnt/STATUS.md -> /mnt/docs/STATUS.md
+copy={"CLAIMS.md": "CLAIMS.md", "NOT-CLAIMED.md": "NOT-CLAIMED.md", "README.md": "README.md", "docs": "docs", "lab/failures": "failures", "runs/dump": "runs/dump", "history/gitlog.txt": "history/gitlog.txt"}
+raw_t292={"U08": {"journal_s10_not_found_root_status": false}, "U09": {"journal_s10_not_found_root_status": true}, "U12": {"journal_s10_not_found_root_status": true}}

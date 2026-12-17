@@ -1,0 +1,27 @@
+[ok] v1 T-287 bank untouched sha :: 50f7f4c43480a285c3124091cbdb01d5ea74ffd02e13308e0596ff689caff577
+[ok] room manifest sha matches audited manifest :: 457f7e9c4a7c2e4a5340b42eda256eff149af3e9709d4d31aee51a75acd3db6c
+[ok] v2 bank exists, versioned schema, not overwriting v1
+[ok] v2 supersedes v1 sha and records frozen_unchanged
+[ok] v2 provenance records source bank + room manifest sha
+[ok] v2 status/run_plan future-pilot not run, 0 live calls
+[ok] v2 provenance explicitly not unseen holdout
+[ok] exactly 12 questions preserved
+[ok] only U08/U09/U12 questions differ from v1; all other questions byte-equal as JSON
+[ok] v2 U08/U09/U12 prompts replace /mnt/STATUS.md with /mnt/docs/STATUS.md
+[ok] v2 U08/U09/U12 expected_files replace root STATUS with docs STATUS
+[ok] v2 preserves U09 intended lab expected_missing_files
+[ok] v2 corrected questions preserve v1_frozen original text/expected_files
+[ok] v2 has correction entries only for U08/U09/U12
+[ok] actual room manifest covers /mnt/docs/STATUS.md
+[ok] actual room manifest does NOT cover root /mnt/STATUS.md
+[ok] all v2 non-missing expected files covered by actual room manifest :: []
+[ok] all v2 expected_missing files absent by actual room manifest :: []
+[ok] v2 intended missing preserved (U03 VecDHT README; U09 lab ISSUES+board)
+[ok] v2 room_path_audit says all non-missing covered and lists 3 mismatches
+[ok] T-292 raw U09/U12 prove root /mnt/STATUS.md S10_NOT_FOUND
+[ok] T-292 raw U08 did not hit STATUS before truncation (still fixture mismatch)
+[ok] T-292 frozen raw/evidence manifest unchanged (60 files) :: []
+[ok] T-288 frozen raw/evidence manifest unchanged (60 files) :: []
+[ok] T-292 frozen bank snapshot / T-287 history hashes recorded
+[ok] v2 markdown declares future pilot, not unseen holdout, correction U08/U09/U12
+T-294 verify: 26/26 ok; failed=0

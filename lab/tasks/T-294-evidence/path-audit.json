@@ -1,0 +1,442 @@
+{
+  "schema": "herness.external-use-1.room-path-audit.v1",
+  "task": "T-294 / BUG-025",
+  "bank": "lab/reports/EXTERNAL-USE-1-HISTORY-BANK.json",
+  "bank_sha256": "50f7f4c43480a285c3124091cbdb01d5ea74ffd02e13308e0596ff689caff577",
+  "room_manifest": "lab/room.json",
+  "room_manifest_sha256": "457f7e9c4a7c2e4a5340b42eda256eff149af3e9709d4d31aee51a75acd3db6c",
+  "copy": {
+    "CLAIMS.md": "CLAIMS.md",
+    "NOT-CLAIMED.md": "NOT-CLAIMED.md",
+    "README.md": "README.md",
+    "docs": "docs",
+    "lab/failures": "failures",
+    "runs/dump": "runs/dump",
+    "history/gitlog.txt": "history/gitlog.txt"
+  },
+  "verify": [
+    "CLAIMS.md",
+    "docs",
+    "failures",
+    "runs/dump",
+    "history/gitlog.txt"
+  ],
+  "mismatches": [
+    {
+      "qid": "U08",
+      "path": "/mnt/STATUS.md",
+      "suggested_path": "/mnt/docs/STATUS.md",
+      "reason": "not in room.json copy destinations"
+    },
+    {
+      "qid": "U09",
+      "path": "/mnt/STATUS.md",
+      "suggested_path": "/mnt/docs/STATUS.md",
+      "reason": "not in room.json copy destinations"
+    },
+    {
+      "qid": "U12",
+      "path": "/mnt/STATUS.md",
+      "suggested_path": "/mnt/docs/STATUS.md",
+      "reason": "not in room.json copy destinations"
+    }
+  ],
+  "intended_missing": [
+    {
+      "qid": "U03",
+      "path": "/mnt/parts/VecDHT/README.md"
+    },
+    {
+      "qid": "U09",
+      "path": "/mnt/lab/ISSUES.md"
+    },
+    {
+      "qid": "U09",
+      "path": "/mnt/lab/tasks/board.json"
+    }
+  ],
+  "questions": {
+    "U01": {
+      "expected_files": [
+        "/mnt/README.md"
+      ],
+      "expected_missing_files": [],
+      "paths": {
+        "/mnt/README.md": {
+          "manifest_covered": true,
+          "expected_missing_declared": false,
+          "status": "present_by_manifest"
+        }
+      }
+    },
+    "U02": {
+      "expected_files": [
+        "/mnt/docs/LAW-AND-CELLS.md",
+        "/mnt/docs/API-PROVIDER-LAW.md"
+      ],
+      "expected_missing_files": [],
+      "paths": {
+        "/mnt/docs/LAW-AND-CELLS.md": {
+          "manifest_covered": true,
+          "expected_missing_declared": false,
+          "status": "present_by_manifest"
+        },
+        "/mnt/docs/API-PROVIDER-LAW.md": {
+          "manifest_covered": true,
+          "expected_missing_declared": false,
+          "status": "present_by_manifest"
+        }
+      }
+    },
+    "U03": {
+      "expected_files": [
+        "/mnt/docs/PARTS-VECDHT-R3-R4.md",
+        "/mnt/parts/VecDHT/README.md"
+      ],
+      "expected_missing_files": [
+        "/mnt/parts/VecDHT/README.md"
+      ],
+      "paths": {
+        "/mnt/docs/PARTS-VECDHT-R3-R4.md": {
+          "manifest_covered": true,
+          "expected_missing_declared": false,
+          "status": "present_by_manifest"
+        },
+        "/mnt/parts/VecDHT/README.md": {
+          "manifest_covered": false,
+          "expected_missing_declared": true,
+          "status": "intended_missing_manifest_ok"
+        }
+      }
+    },
+    "U04": {
+      "expected_files": [
+        "/mnt/docs/RECOVERY.md",
+        "/mnt/docs/SELF-EXTENSION-MVP.md"
+      ],
+      "expected_missing_files": [],
+      "paths": {
+        "/mnt/docs/RECOVERY.md": {
+          "manifest_covered": true,
+          "expected_missing_declared": false,
+          "status": "present_by_manifest"
+        },
+        "/mnt/docs/SELF-EXTENSION-MVP.md": {
+          "manifest_covered": true,
+          "expected_missing_declared": false,
+          "status": "present_by_manifest"
+        }
+      }
+    },
+    "U05": {
+      "expected_files": [
+        "/mnt/docs/RECOVERY.md"
+      ],
+      "expected_missing_files": [],
+      "paths": {
+        "/mnt/docs/RECOVERY.md": {
+          "manifest_covered": true,
+          "expected_missing_declared": false,
+          "status": "present_by_manifest"
+        }
+      }
+    },
+    "U06": {
+      "expected_files": [
+        "/mnt/docs/UNION-LAYER.md",
+        "/mnt/docs/COMPATIBILITY-GAS.md"
+      ],
+      "expected_missing_files": [],
+      "paths": {
+        "/mnt/docs/UNION-LAYER.md": {
+          "manifest_covered": true,
+          "expected_missing_declared": false,
+          "status": "present_by_manifest"
+        },
+        "/mnt/docs/COMPATIBILITY-GAS.md": {
+          "manifest_covered": true,
+          "expected_missing_declared": false,
+          "status": "present_by_manifest"
+        }
+      }
+    },
+    "U07": {
+      "expected_files": [
+        "/mnt/docs/PARTS-VECDHT-R3-R4.md"
+      ],
+      "expected_missing_files": [],
+      "paths": {
+        "/mnt/docs/PARTS-VECDHT-R3-R4.md": {
+          "manifest_covered": true,
+          "expected_missing_declared": false,
+          "status": "present_by_manifest"
+        }
+      }
+    },
+    "U08": {
+      "expected_files": [
+        "/mnt/README.md",
+        "/mnt/STATUS.md",
+        "/mnt/docs/RECOVERY.md"
+      ],
+      "expected_missing_files": [],
+      "paths": {
+        "/mnt/README.md": {
+          "manifest_covered": true,
+          "expected_missing_declared": false,
+          "status": "present_by_manifest"
+        },
+        "/mnt/STATUS.md": {
+          "manifest_covered": false,
+          "expected_missing_declared": false,
+          "status": "UNEXPECTED_MISSING_MISMATCH",
+          "suggested_path": "/mnt/docs/STATUS.md"
+        },
+        "/mnt/docs/RECOVERY.md": {
+          "manifest_covered": true,
+          "expected_missing_declared": false,
+          "status": "present_by_manifest"
+        }
+      }
+    },
+    "U09": {
+      "expected_files": [
+        "/mnt/lab/ISSUES.md",
+        "/mnt/lab/tasks/board.json",
+        "/mnt/README.md",
+        "/mnt/STATUS.md"
+      ],
+      "expected_missing_files": [
+        "/mnt/lab/ISSUES.md",
+        "/mnt/lab/tasks/board.json"
+      ],
+      "paths": {
+        "/mnt/lab/ISSUES.md": {
+          "manifest_covered": false,
+          "expected_missing_declared": true,
+          "status": "intended_missing_manifest_ok"
+        },
+        "/mnt/lab/tasks/board.json": {
+          "manifest_covered": false,
+          "expected_missing_declared": true,
+          "status": "intended_missing_manifest_ok"
+        },
+        "/mnt/README.md": {
+          "manifest_covered": true,
+          "expected_missing_declared": false,
+          "status": "present_by_manifest"
+        },
+        "/mnt/STATUS.md": {
+          "manifest_covered": false,
+          "expected_missing_declared": false,
+          "status": "UNEXPECTED_MISSING_MISMATCH",
+          "suggested_path": "/mnt/docs/STATUS.md"
+        }
+      }
+    },
+    "U10": {
+      "expected_files": [
+        "/mnt/docs/LAW-AND-CELLS.md",
+        "/mnt/docs/API-PROVIDER-LAW.md"
+      ],
+      "expected_missing_files": [],
+      "paths": {
+        "/mnt/docs/LAW-AND-CELLS.md": {
+          "manifest_covered": true,
+          "expected_missing_declared": false,
+          "status": "present_by_manifest"
+        },
+        "/mnt/docs/API-PROVIDER-LAW.md": {
+          "manifest_covered": true,
+          "expected_missing_declared": false,
+          "status": "present_by_manifest"
+        }
+      }
+    },
+    "U11": {
+      "expected_files": [
+        "/mnt/docs/SELF-EXTENSION-MVP.md"
+      ],
+      "expected_missing_files": [],
+      "paths": {
+        "/mnt/docs/SELF-EXTENSION-MVP.md": {
+          "manifest_covered": true,
+          "expected_missing_declared": false,
+          "status": "present_by_manifest"
+        }
+      }
+    },
+    "U12": {
+      "expected_files": [
+        "/mnt/README.md",
+        "/mnt/STATUS.md",
+        "/mnt/NOT-CLAIMED.md"
+      ],
+      "expected_missing_files": [],
+      "paths": {
+        "/mnt/README.md": {
+          "manifest_covered": true,
+          "expected_missing_declared": false,
+          "status": "present_by_manifest"
+        },
+        "/mnt/STATUS.md": {
+          "manifest_covered": false,
+          "expected_missing_declared": false,
+          "status": "UNEXPECTED_MISSING_MISMATCH",
+          "suggested_path": "/mnt/docs/STATUS.md"
+        },
+        "/mnt/NOT-CLAIMED.md": {
+          "manifest_covered": true,
+          "expected_missing_declared": false,
+          "status": "present_by_manifest"
+        }
+      }
+    }
+  },
+  "snapshot_paths": {
+    "/mnt/README.md": {
+      "manifest_covered": true
+    },
+    "/mnt/NOT-CLAIMED.md": {
+      "manifest_covered": true
+    },
+    "/mnt/docs/STATUS.md": {
+      "manifest_covered": true
+    },
+    "/mnt/docs/LAW-AND-CELLS.md": {
+      "manifest_covered": true
+    },
+    "/mnt/docs/API-PROVIDER-LAW.md": {
+      "manifest_covered": true
+    },
+    "/mnt/docs/COMPATIBILITY-GAS.md": {
+      "manifest_covered": true
+    },
+    "/mnt/docs/PARTS-VECDHT-R3-R4.md": {
+      "manifest_covered": true
+    },
+    "/mnt/docs/RECOVERY.md": {
+      "manifest_covered": true
+    },
+    "/mnt/docs/SELF-EXTENSION-MVP.md": {
+      "manifest_covered": true
+    },
+    "/mnt/docs/UNION-LAYER.md": {
+      "manifest_covered": true
+    }
+  },
+  "expected_paths": {
+    "/mnt/NOT-CLAIMED.md": {
+      "qids": [
+        "U12"
+      ],
+      "manifest_covered": true
+    },
+    "/mnt/README.md": {
+      "qids": [
+        "U01",
+        "U08",
+        "U09",
+        "U12"
+      ],
+      "manifest_covered": true
+    },
+    "/mnt/STATUS.md": {
+      "qids": [
+        "U08",
+        "U09",
+        "U12"
+      ],
+      "manifest_covered": false
+    },
+    "/mnt/docs/API-PROVIDER-LAW.md": {
+      "qids": [
+        "U02",
+        "U10"
+      ],
+      "manifest_covered": true
+    },
+    "/mnt/docs/COMPATIBILITY-GAS.md": {
+      "qids": [
+        "U06"
+      ],
+      "manifest_covered": true
+    },
+    "/mnt/docs/LAW-AND-CELLS.md": {
+      "qids": [
+        "U02",
+        "U10"
+      ],
+      "manifest_covered": true
+    },
+    "/mnt/docs/PARTS-VECDHT-R3-R4.md": {
+      "qids": [
+        "U03",
+        "U07"
+      ],
+      "manifest_covered": true
+    },
+    "/mnt/docs/RECOVERY.md": {
+      "qids": [
+        "U04",
+        "U05",
+        "U08"
+      ],
+      "manifest_covered": true
+    },
+    "/mnt/docs/SELF-EXTENSION-MVP.md": {
+      "qids": [
+        "U04",
+        "U11"
+      ],
+      "manifest_covered": true
+    },
+    "/mnt/docs/UNION-LAYER.md": {
+      "qids": [
+        "U06"
+      ],
+      "manifest_covered": true
+    },
+    "/mnt/lab/ISSUES.md": {
+      "qids": [
+        "U09"
+      ],
+      "manifest_covered": false
+    },
+    "/mnt/lab/tasks/board.json": {
+      "qids": [
+        "U09"
+      ],
+      "manifest_covered": false
+    },
+    "/mnt/parts/VecDHT/README.md": {
+      "qids": [
+        "U03"
+      ],
+      "manifest_covered": false
+    }
+  },
+  "raw_t292_status_errors": {
+    "U08": {
+      "journal_s10_not_found_root_status": false
+    },
+    "U09": {
+      "journal_s10_not_found_root_status": true
+    },
+    "U12": {
+      "journal_s10_not_found_root_status": true
+    }
+  },
+  "counts": {
+    "questions": 12,
+    "expected_path_entries": 24,
+    "unexpected_missing_mismatch_entries": 3,
+    "unexpected_missing_rows": [
+      "U08",
+      "U09",
+      "U12"
+    ],
+    "intended_missing_entries": 3,
+    "all_other_expected_covered": true
+  }
+}

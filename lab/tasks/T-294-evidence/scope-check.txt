@@ -1,0 +1,5 @@
+T-294 staged code/frozen v1/active files (must be empty):
+
+T-294 staged intake/runs files (must be empty):
+
+Only new v2 bank JSON/MD + T-294 evidence/result + board/worklist/agentstate staged; v1 bank and T-288/T-292 raw untouched; no LLM rerun.

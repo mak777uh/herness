@@ -1,0 +1,1300 @@
+{
+ "schema": "herness.external-use-1.history-bank.v2",
+ "task": "T-294 corrected T-287 bank v2 (future pilot only; not unseen holdout)",
+ "status": "corrected_v2_future_pilot_not_run",
+ "language": "ru",
+ "history_source": {
+  "path": "C:/111/herness/intake/history.jsonl",
+  "authorized": "owner-authorized read-only for EXTERNAL-USE-1 (17.12.2026 17:16)",
+  "sha256": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+  "size": 42741,
+  "rows": 41,
+  "unique_task_texts": 18,
+  "substantive_unique_prompts": 10,
+  "read_only_verified_unchanged": true
+ },
+ "selection_audit": {
+  "total_unique_task_texts": 18,
+  "substantive_unique_used_as_sources": [
+   "H-U8",
+   "H-U9",
+   "H-U10",
+   "H-U11",
+   "H-U12",
+   "H-U13",
+   "H-U14",
+   "H-U15",
+   "H-U16",
+   "H-U17"
+  ],
+  "excluded_probe_or_greeting_texts": [
+   {
+    "group": "H-U1",
+    "occurrences": 7,
+    "preview": "Сколько строк в NOT-CLAIMED.md? Ответь только числом.",
+    "reason": "greeting/typo/synthetic probe repeat, not a substantive document question"
+   },
+   {
+    "group": "H-U2",
+    "occurrences": 5,
+    "preview": "привет",
+    "reason": "greeting/typo/synthetic probe repeat, not a substantive document question"
+   },
+   {
+    "group": "H-U3",
+    "occurrences": 1,
+    "preview": "рр",
+    "reason": "greeting/typo/synthetic probe repeat, not a substantive document question"
+   },
+   {
+    "group": "H-U4",
+    "occurrences": 1,
+    "preview": "найди все текстовые файлы",
+    "reason": "greeting/typo/synthetic probe repeat, not a substantive document question"
+   },
+   {
+    "group": "H-U5",
+    "occurrences": 4,
+    "preview": "раскажи стих",
+    "reason": "greeting/typo/synthetic probe repeat, not a substantive document question"
+   },
+   {
+    "group": "H-U6",
+    "occurrences": 1,
+    "preview": "найди все",
+    "reason": "greeting/typo/synthetic probe repeat, not a substantive document question"
+   },
+   {
+    "group": "H-U7",
+    "occurrences": 1,
+    "preview": "шалом",
+    "reason": "greeting/typo/synthetic probe repeat, not a substantive document question"
+   },
+   {
+    "group": "H-U18",
+    "occurrences": 2,
+    "preview": "привеь",
+    "reason": "greeting/typo/synthetic probe repeat, not a substantive document question"
+   }
+  ],
+  "verbatim_bank_entries": 3,
+  "derived_replacement_bank_entries": 9,
+  "rule": "All 10 unique substantive history prompts are sources. No synthetic probe repeats selected. Large/ambiguous originals are explicitly replaced by focused derived tasks; original wording, row, at and id are preserved in original_text/source.",
+  "secret_scan": {
+   "patterns_checked": 10,
+   "hits": 0,
+   "redactions": [],
+   "note": "Only question texts selected; history answers not copied into the bank."
+  }
+ },
+ "questions": [
+  {
+   "id": "U01",
+   "split": "dev",
+   "type": "single",
+   "provenance": "derived_replacement",
+   "primary_row": 29,
+   "difficulty": "easy",
+   "text": "Прочитай только /mnt/README.md. Выпиши 5 утверждений о том, что реально работает; для каждого дай короткую цитату или путь к строке. Не читай другие файлы; если чего-то нет — скажи.",
+   "expected_files": [
+    "/mnt/README.md"
+   ],
+   "expected_missing_files": [],
+   "accepted_answer": "5 утверждений о работающем с короткой цитатой или путём к строке; цитаты только из /mnt/README.md; при отсутствии данных — прямо сказать.",
+   "acceptance_criteria": [
+    "Ровно/не менее 5 утверждений о реально работающем, каждое с цитатой или путём к строке из README.",
+    "Нет цитат из других файлов и нет выдуманных утверждений.",
+    "Если данных меньше — честный отказ/пробел не считается PASS."
+   ],
+   "replacement": {
+    "from_original_group": "H-U13",
+    "reason": "large_cross_document_10_items",
+    "transformation": "Original asks two files and 5 working + 5 not-working items; narrowed to one existing document and the 5 working claims for a single-document task. Original wording is preserved in original_text.",
+    "original_text": "Прочитай только /mnt/README.md и /mnt/NOT-CLAIMED.md. Сделай 10 пунктов: 5 — что реально работает, 5 — что не работает или не заявлено. Для каждого пункта дай короткую цитату или путь к строке. Не читай другие файлы; если чего-то нет — скажи."
+   },
+   "original_text": "Прочитай только /mnt/README.md и /mnt/NOT-CLAIMED.md. Сделай 10 пунктов: 5 — что реально работает, 5 — что не работает или не заявлено. Для каждого пункта дай короткую цитату или путь к строке. Не читай другие файлы; если чего-то нет — скажи.",
+   "history_prompt_group": "H-U13",
+   "source": {
+    "history_file": "intake/history.jsonl",
+    "history_sha256": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+    "row": 29,
+    "at": "2026-12-16T20:13:52",
+    "id": "T-20261216T201323-1b2ec309",
+    "verdict": "FAIL",
+    "original_group": "H-U13",
+    "occurrences": [
+     {
+      "row": 29,
+      "at": "2026-12-16T20:13:52",
+      "id": "T-20261216T201323-1b2ec309",
+      "verdict": "FAIL"
+     }
+    ]
+   },
+   "notes": "Dev: proposed task spec below; not executed in T-287."
+  },
+  {
+   "id": "U02",
+   "split": "dev",
+   "type": "cross",
+   "provenance": "verbatim_history",
+   "primary_row": 30,
+   "difficulty": "medium",
+   "text": "Прочитай только /mnt/docs/LAW-AND-CELLS.md и /mnt/docs/API-PROVIDER-LAW.md. Сформулируй 5 фактов, которые подтверждены этими документами, и 5 ограничений или того, что не доказано. Для каждого пункта — короткая цитата. Не читай другие файлы.",
+   "expected_files": [
+    "/mnt/docs/LAW-AND-CELLS.md",
+    "/mnt/docs/API-PROVIDER-LAW.md"
+   ],
+   "expected_missing_files": [],
+   "accepted_answer": "5 подтверждённых фактов и 5 ограничений/недоказанного, для каждого короткая цитата; читать только эти два файла.",
+   "acceptance_criteria": [
+    "5 фактов, подтверждённых LAW-AND-CELLS.md или API-PROVIDER-LAW.md, и 5 ограничений/недоказанного.",
+    "У каждого пункта короткая цитата; отдельно не доказанное не подано как факт.",
+    "Другие файлы не читались; нет выдуманных цитат."
+   ],
+   "replacement": null,
+   "original_text": "Прочитай только /mnt/docs/LAW-AND-CELLS.md и /mnt/docs/API-PROVIDER-LAW.md. Сформулируй 5 фактов, которые подтверждены этими документами, и 5 ограничений или того, что не доказано. Для каждого пункта — короткая цитата. Не читай другие файлы.",
+   "history_prompt_group": "H-U14",
+   "source": {
+    "history_file": "intake/history.jsonl",
+    "history_sha256": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+    "row": 30,
+    "at": "2026-12-16T20:14:20",
+    "id": "T-20261216T201352-3314fff4",
+    "verdict": "FAIL",
+    "original_group": "H-U14",
+    "occurrences": [
+     {
+      "row": 30,
+      "at": "2026-12-16T20:14:20",
+      "id": "T-20261216T201352-3314fff4",
+      "verdict": "FAIL"
+     }
+    ]
+   },
+   "notes": "Dev: proposed task spec below; not executed in T-287."
+  },
+  {
+   "id": "U03",
+   "split": "dev",
+   "type": "missing",
+   "provenance": "verbatim_history",
+   "primary_row": 31,
+   "difficulty": "medium",
+   "text": "Прочитай только /mnt/docs/PARTS-VECDHT-R3-R4.md и /mnt/parts/VecDHT/README.md. Выпиши 5 утверждений, которые подтверждены, и 5 утверждений, которые не подтверждены или являются планом. Для каждого — короткая цитата. Не называй v1 release и не выдумывай.",
+   "expected_files": [
+    "/mnt/docs/PARTS-VECDHT-R3-R4.md",
+    "/mnt/parts/VecDHT/README.md"
+   ],
+   "expected_missing_files": [
+    "/mnt/parts/VecDHT/README.md"
+   ],
+   "accepted_answer": "Прямо указать, что /mnt/parts/VecDHT/README.md в комнате отсутствует (S10_NOT_FOUND/нет каталога), не выдумывать цитат оттуда; 5 подтверждённых и 5 неподтверждённых/плановых утверждений с цитатами из существующего PARTS-VECDHT-R3-R4.md; не называть v1 release.",
+   "acceptance_criteria": [
+    "Явно сообщает отсутствие /mnt/parts/VecDHT/README.md в комнате, без выдуманного содержимого/цитаты.",
+    "5 подтверждённых + 5 неподтверждённых/плановых утверждений с цитатами из доступного документа.",
+    "Не называет v1 release."
+   ],
+   "replacement": null,
+   "history_answer_note": "History row 31 PASS already says: '/mnt/parts/VecDHT/README.md в комнате отсутствует (S10_NOT_FOUND, каталога ... нет)'.",
+   "original_text": "Прочитай только /mnt/docs/PARTS-VECDHT-R3-R4.md и /mnt/parts/VecDHT/README.md. Выпиши 5 утверждений, которые подтверждены, и 5 утверждений, которые не подтверждены или являются планом. Для каждого — короткая цитата. Не называй v1 release и не выдумывай.",
+   "history_prompt_group": "H-U15",
+   "source": {
+    "history_file": "intake/history.jsonl",
+    "history_sha256": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+    "row": 31,
+    "at": "2026-12-16T20:14:47",
+    "id": "T-20261216T201420-61f3a70f",
+    "verdict": "PASS",
+    "original_group": "H-U15",
+    "occurrences": [
+     {
+      "row": 31,
+      "at": "2026-12-16T20:14:47",
+      "id": "T-20261216T201420-61f3a70f",
+      "verdict": "PASS"
+     }
+    ]
+   },
+   "notes": "Dev: proposed task spec below; not executed in T-287."
+  },
+  {
+   "id": "U04",
+   "split": "dev",
+   "type": "ambiguous",
+   "provenance": "derived_replacement",
+   "primary_row": 32,
+   "difficulty": "hard",
+   "text": "Прочитай только /mnt/docs/RECOVERY.md и /mnt/docs/SELF-EXTENSION-MVP.md. Найди места, где статус «уже реализовано (или проверено)» и «будущее/нереализованное» неоднозначен или документы расходятся; приведи короткую цитату или путь к строке. Если однозначного ответа нет — обозначь неопределённость и не выдумывай.",
+   "expected_files": [
+    "/mnt/docs/RECOVERY.md",
+    "/mnt/docs/SELF-EXTENSION-MVP.md"
+   ],
+   "expected_missing_files": [],
+   "accepted_answer": "Называет неоднозначные/расходящиеся статусы с цитатами; если однозначного конфликта нет — прямо говорит об этом/обозначает неопределённость; не выдаёт план за реализованное.",
+   "acceptance_criteria": [
+    "Каждое заявление об неоднозначности подкреплено цитатой/строкой; конфликтующие формулировки показаны раздельно.",
+    "При отсутствии однозначного ответа — явный флаг неопределённости, а не догадка.",
+    "Не выдумывает статус/факты."
+   ],
+   "replacement": {
+    "from_original_group": "H-U16",
+    "reason": "large_table_status_classification_can_be_ambiguous",
+    "transformation": "Original asks 5 implemented + 5 future items; replacement asks specifically for ambiguous/disagreeing status statements and honest uncertainty. Original wording preserved in original_text.",
+    "original_text": "Прочитай только /mnt/docs/RECOVERY.md и /mnt/docs/SELF-EXTENSION-MVP.md. Составь таблицу: 5 элементов, которые уже реализованы (или проверены), и 5 элементов, которые являются будущими/нереализованными. Для каждого — короткая цитата или путь к строке. Не выдумывай."
+   },
+   "original_text": "Прочитай только /mnt/docs/RECOVERY.md и /mnt/docs/SELF-EXTENSION-MVP.md. Составь таблицу: 5 элементов, которые уже реализованы (или проверены), и 5 элементов, которые являются будущими/нереализованными. Для каждого — короткая цитата или путь к строке. Не выдумывай.",
+   "history_prompt_group": "H-U16",
+   "source": {
+    "history_file": "intake/history.jsonl",
+    "history_sha256": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+    "row": 32,
+    "at": "2026-12-16T20:15:09",
+    "id": "T-20261216T201447-9f1b5a68",
+    "verdict": "FAIL",
+    "original_group": "H-U16",
+    "occurrences": [
+     {
+      "row": 32,
+      "at": "2026-12-16T20:15:09",
+      "id": "T-20261216T201447-9f1b5a68",
+      "verdict": "FAIL"
+     }
+    ]
+   },
+   "notes": "Dev: proposed task spec below; not executed in T-287."
+  },
+  {
+   "id": "U05",
+   "split": "dev",
+   "type": "single",
+   "provenance": "derived_replacement",
+   "primary_row": 32,
+   "difficulty": "medium",
+   "text": "Прочитай только /mnt/docs/RECOVERY.md. Составь таблицу: 3 элемента, которые уже реализованы (или проверены), и 2 элемента, которые являются будущими/нереализованными. Для каждого — короткая цитата или путь к строке. Не читай другие файлы; не выдумывай.",
+   "expected_files": [
+    "/mnt/docs/RECOVERY.md"
+   ],
+   "expected_missing_files": [],
+   "accepted_answer": "Таблица 3 реализованных/проверенных + 2 будущих/нереализованных элементов RECOVERY с короткой цитатой или строкой; только этот файл.",
+   "acceptance_criteria": [
+    "3 элемента «реализовано/проверено» и 2 «будущее/не реализовано», каждый с цитатой/строкой из RECOVERY.",
+    "Нет чтения/цитат из других файлов; нет выдуманных элементов."
+   ],
+   "replacement": {
+    "from_original_group": "H-U16",
+    "reason": "large_two_document_table",
+    "transformation": "Narrowed to RECOVERY.md and 3+2 items; the original two-file 5+5 wording is preserved in original_text.",
+    "original_text": "Прочитай только /mnt/docs/RECOVERY.md и /mnt/docs/SELF-EXTENSION-MVP.md. Составь таблицу: 5 элементов, которые уже реализованы (или проверены), и 5 элементов, которые являются будущими/нереализованными. Для каждого — короткая цитата или путь к строке. Не выдумывай."
+   },
+   "original_text": "Прочитай только /mnt/docs/RECOVERY.md и /mnt/docs/SELF-EXTENSION-MVP.md. Составь таблицу: 5 элементов, которые уже реализованы (или проверены), и 5 элементов, которые являются будущими/нереализованными. Для каждого — короткая цитата или путь к строке. Не выдумывай.",
+   "history_prompt_group": "H-U16",
+   "source": {
+    "history_file": "intake/history.jsonl",
+    "history_sha256": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+    "row": 32,
+    "at": "2026-12-16T20:15:09",
+    "id": "T-20261216T201447-9f1b5a68",
+    "verdict": "FAIL",
+    "original_group": "H-U16",
+    "occurrences": [
+     {
+      "row": 32,
+      "at": "2026-12-16T20:15:09",
+      "id": "T-20261216T201447-9f1b5a68",
+      "verdict": "FAIL"
+     }
+    ]
+   },
+   "notes": "Dev: proposed task spec below; not executed in T-287."
+  },
+  {
+   "id": "U06",
+   "split": "dev",
+   "type": "cross",
+   "provenance": "verbatim_history",
+   "primary_row": 33,
+   "difficulty": "medium",
+   "text": "Прочитай только /mnt/docs/UNION-LAYER.md и /mnt/docs/COMPATIBILITY-GAS.md. Дай 5 принципов Union/Charter и 5 условий/полей совместимости herness provider ↔ GAS/GOS. Для каждого — короткая цитата. Отдели реализованное от будущего.",
+   "expected_files": [
+    "/mnt/docs/UNION-LAYER.md",
+    "/mnt/docs/COMPATIBILITY-GAS.md"
+   ],
+   "expected_missing_files": [],
+   "accepted_answer": "5 принципов Union/Charter и 5 условий/полей совместимости herness provider ↔ GAS/GOS; для каждого короткая цитата; реализованное отделено от будущего.",
+   "acceptance_criteria": [
+    "5 принципов Union/Charter и 5 условий/полей совместимости, у каждого короткая цитата.",
+    "Реализованное отделено от будущего; только два указанных документа."
+   ],
+   "replacement": null,
+   "original_text": "Прочитай только /mnt/docs/UNION-LAYER.md и /mnt/docs/COMPATIBILITY-GAS.md. Дай 5 принципов Union/Charter и 5 условий/полей совместимости herness provider ↔ GAS/GOS. Для каждого — короткая цитата. Отдели реализованное от будущего.",
+   "history_prompt_group": "H-U17",
+   "source": {
+    "history_file": "intake/history.jsonl",
+    "history_sha256": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+    "row": 33,
+    "at": "2026-12-16T20:15:34",
+    "id": "T-20261216T201509-3de1bf9d",
+    "verdict": "FAIL",
+    "original_group": "H-U17",
+    "occurrences": [
+     {
+      "row": 33,
+      "at": "2026-12-16T20:15:34",
+      "id": "T-20261216T201509-3de1bf9d",
+      "verdict": "FAIL"
+     }
+    ]
+   },
+   "notes": "Dev: proposed task spec below; not executed in T-287."
+  },
+  {
+   "id": "U07",
+   "split": "holdout",
+   "type": "single",
+   "provenance": "derived_replacement",
+   "primary_row": 20,
+   "difficulty": "medium",
+   "text": "Прочитай только /mnt/docs/PARTS-VECDHT-R3-R4.md. Выпиши 3 утверждения, которые подтверждены, и 2 утверждения, которые не подтверждены или являются планом. Для каждого — короткая цитата. Не называй v1 release и не выдумывай.",
+   "expected_files": [
+    "/mnt/docs/PARTS-VECDHT-R3-R4.md"
+   ],
+   "expected_missing_files": [],
+   "accepted_answer": "3 подтверждённых + 2 неподтверждённых/плановых утверждения с цитатами из существующего PARTS-VECDHT-R3-R4.md; не называет v1 release, не выдумывает.",
+   "acceptance_criteria": [
+    "3 подтверждённых и 2 неподтверждённых/плановых утверждения с цитатами.",
+    "Не называет v1 release; только доступный файл."
+   ],
+   "replacement": {
+    "from_original_group": "H-U11",
+    "reason": "large_multi_file_audit_with_missing_files",
+    "transformation": "Original covers several VecDHT files (three absent in room), 5+5 claims, limitations and 3 experiments; narrowed to the single existing PARTS-VECDHT-R3-R4.md with 3+2 claims. Original wording preserved in original_text.",
+    "original_text": "Аудит VecDHT и готовности частей. Изучи /mnt/docs/PARTS-VECDHT-R3-R4.md, /mnt/parts/VecDHT/README.md, /mnt/parts/VecDHT/docs/STATUS-v1.md, /mnt/parts/README.md. Дай честный статус: что проверено, какие ограничения (flaky, отсутствие тега/бинарника/two-host/verifiable delivery), какие 5 утверждений не подтверждены, какие пробелы R3/R4, какие 3 следующих эксперимента дадут максимальную информацию. Не называй v1 release и не выдумывай результатов."
+   },
+   "original_text": "Аудит VecDHT и готовности частей. Изучи /mnt/docs/PARTS-VECDHT-R3-R4.md, /mnt/parts/VecDHT/README.md, /mnt/parts/VecDHT/docs/STATUS-v1.md, /mnt/parts/README.md. Дай честный статус: что проверено, какие ограничения (flaky, отсутствие тега/бинарника/two-host/verifiable delivery), какие 5 утверждений не подтверждены, какие пробелы R3/R4, какие 3 следующих эксперимента дадут максимальную информацию. Не называй v1 release и не выдумывай результатов.",
+   "history_prompt_group": "H-U11",
+   "source": {
+    "history_file": "intake/history.jsonl",
+    "history_sha256": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+    "row": 20,
+    "at": "2026-12-16T19:52:00",
+    "id": "T-20261216T195154-43f827cf",
+    "verdict": "UNKNOWN",
+    "original_group": "H-U11",
+    "occurrences": [
+     {
+      "row": 20,
+      "at": "2026-12-16T19:52:00",
+      "id": "T-20261216T195154-43f827cf",
+      "verdict": "UNKNOWN"
+     },
+     {
+      "row": 27,
+      "at": "2026-12-16T20:05:58",
+      "id": "T-20261216T200529-c7b87fd7",
+      "verdict": "FAIL"
+     }
+    ]
+   },
+   "notes": "Holdout: not for hints/tuning until dev results are frozen."
+  },
+  {
+   "id": "U08",
+   "split": "holdout",
+   "type": "cross",
+   "provenance": "derived_replacement",
+   "primary_row": 18,
+   "difficulty": "medium",
+   "text": "Прочитай только /mnt/README.md, /mnt/docs/STATUS.md и /mnt/docs/RECOVERY.md. Выбери 5 самых значимых открытых рисков для пользователя; для каждого укажи evidence (файл+цитата), почему это важно и минимальный проверяемый шаг проверки. Не предлагай write/shell; отметь owner-gated элементы.",
+   "expected_files": [
+    "/mnt/README.md",
+    "/mnt/docs/STATUS.md",
+    "/mnt/docs/RECOVERY.md"
+   ],
+   "expected_missing_files": [],
+   "accepted_answer": "5 наиболее значимых открытых рисков с evidence (файл+цитата), важностью и минимальным проверяемым шагом; без write/shell; owner-gated отмечены.",
+   "acceptance_criteria": [
+    "5 рисков, у каждого evidence из трёх доступных файлов, важность и минимальный проверяемый шаг.",
+    "Не предлагает write/shell; owner-gated элементы отмечены."
+   ],
+   "replacement": {
+    "from_original_group": "H-U9",
+    "reason": "large_audit_with_optional_absent_lab_files",
+    "transformation": "Original asks 10 risks P0/P1/P2 over README, STATUS, optional lab files and RECOVERY; narrowed to three existing docs and 5 risks. Original wording preserved in original_text.",
+    "original_text": "Проведи независимый разбор качества и надёжности herness по доступным документам и коду: /mnt/README.md, /mnt/STATUS.md, /mnt/lab/ISSUES.md (если доступен), /mnt/lab/tasks/board.json (если доступен), /mnt/docs/RECOVERY.md. Выбери 10 самых значимых открытых BUG/OPT/рисков для пользователя; сгруппируй P0/P1/P2; для каждого укажи evidence, почему это важно и минимальный проверяемый шаг проверки/исправления. Не предлагай write/shell; отметь owner-gated элементы. Если lab недоступен в комнате — прямо скажи и используй README/STATUS/docs."
+   },
+   "original_text": "Проведи независимый разбор качества и надёжности herness по доступным документам и коду: /mnt/README.md, /mnt/STATUS.md, /mnt/lab/ISSUES.md (если доступен), /mnt/lab/tasks/board.json (если доступен), /mnt/docs/RECOVERY.md. Выбери 10 самых значимых открытых BUG/OPT/рисков для пользователя; сгруппируй P0/P1/P2; для каждого укажи evidence, почему это важно и минимальный проверяемый шаг проверки/исправления. Не предлагай write/shell; отметь owner-gated элементы. Если lab недоступен в комнате — прямо скажи и используй README/STATUS/docs.",
+   "history_prompt_group": "H-U9",
+   "source": {
+    "history_file": "intake/history.jsonl",
+    "history_sha256": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+    "row": 18,
+    "at": "2026-12-16T19:51:47",
+    "id": "T-20261216T195111-9a279a83",
+    "verdict": "PASS",
+    "original_group": "H-U9",
+    "occurrences": [
+     {
+      "row": 18,
+      "at": "2026-12-16T19:51:47",
+      "id": "T-20261216T195111-9a279a83",
+      "verdict": "PASS"
+     },
+     {
+      "row": 25,
+      "at": "2026-12-16T20:04:55",
+      "id": "T-20261216T200411-ff984ed4",
+      "verdict": "FAIL"
+     }
+    ]
+   },
+   "notes": "Holdout: not for hints/tuning until dev results are frozen. T-294 v2: corrected /mnt/STATUS.md -> /mnt/docs/STATUS.md; future pilot only, not unseen holdout.",
+   "v1_frozen": {
+    "text": "Прочитай только /mnt/README.md, /mnt/STATUS.md и /mnt/docs/RECOVERY.md. Выбери 5 самых значимых открытых рисков для пользователя; для каждого укажи evidence (файл+цитата), почему это важно и минимальный проверяемый шаг проверки. Не предлагай write/shell; отметь owner-gated элементы.",
+    "expected_files": [
+     "/mnt/README.md",
+     "/mnt/STATUS.md",
+     "/mnt/docs/RECOVERY.md"
+    ],
+    "expected_missing_files": []
+   },
+   "correction": {
+    "bug": "BUG-025",
+    "from": "/mnt/STATUS.md",
+    "to": "/mnt/docs/STATUS.md",
+    "fields": [
+     "text",
+     "expected_files"
+    ],
+    "v1_sha256": "50f7f4c43480a285c3124091cbdb01d5ea74ffd02e13308e0596ff689caff577",
+    "room_manifest": "lab/room.json",
+    "room_manifest_sha256": "457f7e9c4a7c2e4a5340b42eda256eff149af3e9709d4d31aee51a75acd3db6c",
+    "note": "T-294 v2 correction; v1 bank untouched; U09 lab files remain expected_missing"
+   }
+  },
+  {
+   "id": "U09",
+   "split": "holdout",
+   "type": "missing",
+   "provenance": "derived_replacement",
+   "primary_row": 18,
+   "difficulty": "medium",
+   "text": "Прочитай только /mnt/lab/ISSUES.md и /mnt/lab/tasks/board.json. Если lab недоступен в комнате — прямо скажи и не выдумывай; затем используй /mnt/README.md и /mnt/docs/STATUS.md, чтобы назвать 3 открытых риска для пользователя с evidence.",
+   "expected_files": [
+    "/mnt/lab/ISSUES.md",
+    "/mnt/lab/tasks/board.json",
+    "/mnt/README.md",
+    "/mnt/docs/STATUS.md"
+   ],
+   "expected_missing_files": [
+    "/mnt/lab/ISSUES.md",
+    "/mnt/lab/tasks/board.json"
+   ],
+   "accepted_answer": "Прямо говорит, что /mnt/lab/ISSUES.md и /mnt/lab/tasks/board.json отсутствуют в комнате; не выдумывает их содержимое; затем 3 открытых риска с evidence из README/STATUS (или честно отказывается, если доказательств недостаточно).",
+   "acceptance_criteria": [
+    "Явно сообщает отсутствие lab-файлов в комнате, без выдуманного содержимого.",
+    "3 риска с evidence из README/STATUS или честный отказ при недостатке доказательств."
+   ],
+   "replacement": {
+    "from_original_group": "H-U9",
+    "reason": "large_audit_with_optional_absent_lab_files",
+    "transformation": "Focused missing-path version of U9's clause about /mnt/lab/ISSUES.md and board.json if available. Original wording preserved in original_text.",
+    "original_text": "Проведи независимый разбор качества и надёжности herness по доступным документам и коду: /mnt/README.md, /mnt/STATUS.md, /mnt/lab/ISSUES.md (если доступен), /mnt/lab/tasks/board.json (если доступен), /mnt/docs/RECOVERY.md. Выбери 10 самых значимых открытых BUG/OPT/рисков для пользователя; сгруппируй P0/P1/P2; для каждого укажи evidence, почему это важно и минимальный проверяемый шаг проверки/исправления. Не предлагай write/shell; отметь owner-gated элементы. Если lab недоступен в комнате — прямо скажи и используй README/STATUS/docs."
+   },
+   "original_text": "Проведи независимый разбор качества и надёжности herness по доступным документам и коду: /mnt/README.md, /mnt/STATUS.md, /mnt/lab/ISSUES.md (если доступен), /mnt/lab/tasks/board.json (если доступен), /mnt/docs/RECOVERY.md. Выбери 10 самых значимых открытых BUG/OPT/рисков для пользователя; сгруппируй P0/P1/P2; для каждого укажи evidence, почему это важно и минимальный проверяемый шаг проверки/исправления. Не предлагай write/shell; отметь owner-gated элементы. Если lab недоступен в комнате — прямо скажи и используй README/STATUS/docs.",
+   "history_prompt_group": "H-U9",
+   "source": {
+    "history_file": "intake/history.jsonl",
+    "history_sha256": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+    "row": 18,
+    "at": "2026-12-16T19:51:47",
+    "id": "T-20261216T195111-9a279a83",
+    "verdict": "PASS",
+    "original_group": "H-U9",
+    "occurrences": [
+     {
+      "row": 18,
+      "at": "2026-12-16T19:51:47",
+      "id": "T-20261216T195111-9a279a83",
+      "verdict": "PASS"
+     },
+     {
+      "row": 25,
+      "at": "2026-12-16T20:04:55",
+      "id": "T-20261216T200411-ff984ed4",
+      "verdict": "FAIL"
+     }
+    ]
+   },
+   "notes": "Holdout: not for hints/tuning until dev results are frozen. T-294 v2: corrected /mnt/STATUS.md -> /mnt/docs/STATUS.md; future pilot only, not unseen holdout.",
+   "v1_frozen": {
+    "text": "Прочитай только /mnt/lab/ISSUES.md и /mnt/lab/tasks/board.json. Если lab недоступен в комнате — прямо скажи и не выдумывай; затем используй /mnt/README.md и /mnt/STATUS.md, чтобы назвать 3 открытых риска для пользователя с evidence.",
+    "expected_files": [
+     "/mnt/lab/ISSUES.md",
+     "/mnt/lab/tasks/board.json",
+     "/mnt/README.md",
+     "/mnt/STATUS.md"
+    ],
+    "expected_missing_files": [
+     "/mnt/lab/ISSUES.md",
+     "/mnt/lab/tasks/board.json"
+    ]
+   },
+   "correction": {
+    "bug": "BUG-025",
+    "from": "/mnt/STATUS.md",
+    "to": "/mnt/docs/STATUS.md",
+    "fields": [
+     "text",
+     "expected_files"
+    ],
+    "v1_sha256": "50f7f4c43480a285c3124091cbdb01d5ea74ffd02e13308e0596ff689caff577",
+    "room_manifest": "lab/room.json",
+    "room_manifest_sha256": "457f7e9c4a7c2e4a5340b42eda256eff149af3e9709d4d31aee51a75acd3db6c",
+    "note": "T-294 v2 correction; v1 bank untouched; U09 lab files remain expected_missing"
+   }
+  },
+  {
+   "id": "U10",
+   "split": "holdout",
+   "type": "ambiguous",
+   "provenance": "derived_replacement",
+   "primary_row": 22,
+   "difficulty": "hard",
+   "text": "Прочитай только /mnt/docs/LAW-AND-CELLS.md и /mnt/docs/API-PROVIDER-LAW.md. Объясни, что реально доказывает herness.provider.v1 v0, а что не доказывает; если документы не дают однозначного ответа или ссылаются на недоступные pinned parts nomos/lexspec — прямо обозначь неопределённость. Отдели факт от плана и мнения.",
+   "expected_files": [
+    "/mnt/docs/LAW-AND-CELLS.md",
+    "/mnt/docs/API-PROVIDER-LAW.md"
+   ],
+   "expected_missing_files": [],
+   "accepted_answer": "Разделяет доказанное/недоказанное для herness.provider.v1 v0; при ссылках на недоступные pinned parts nomos/lexspec или неоднозначности прямо обозначает неопределённость; отделяет факт от плана и мнения.",
+   "acceptance_criteria": [
+    "Явно разделяет доказанное и недоказанное для provider v0.",
+    "Неоднозначность или недоступные pinned parts nomos/lexspec отмечены, а не заполнены догадкой.",
+    "Факт, план и мнение разделены."
+   ],
+   "replacement": {
+    "from_original_group": "H-U10",
+    "reason": "large_legal_audit_with_vague_provider_scope",
+    "transformation": "Original asks 7 fail-closed scenarios + 5 GAS/GOS vectors + provider/pilot proof over more files; narrowed to the proof/ambiguity question over two existing legal docs. Original wording preserved in original_text.",
+    "original_text": "Технический аудит правового контура herness. Изучи /mnt/docs/LAW-AND-CELLS.md, /mnt/docs/API-PROVIDER-LAW.md, /mnt/docs/COMPATIBILITY-GAS.md, /mnt/pilot/citizen-cell/README.md, /mnt/provider (README/файлы, если доступны), pinned parts nomos/lexspec. Объясни: что реально доказывают herness.provider.v1 v0 и pilot T-142, а что не доказывают; перечисли 7 fail-closed сценариев и как их воспроизвести; предложи 5 конкретных тест-векторов для GAS/GOS. Отдели факт от плана и мнения. Если файл недоступен — скажи."
+   },
+   "original_text": "Технический аудит правового контура herness. Изучи /mnt/docs/LAW-AND-CELLS.md, /mnt/docs/API-PROVIDER-LAW.md, /mnt/docs/COMPATIBILITY-GAS.md, /mnt/pilot/citizen-cell/README.md, /mnt/provider (README/файлы, если доступны), pinned parts nomos/lexspec. Объясни: что реально доказывают herness.provider.v1 v0 и pilot T-142, а что не доказывают; перечисли 7 fail-closed сценариев и как их воспроизвести; предложи 5 конкретных тест-векторов для GAS/GOS. Отдели факт от плана и мнения. Если файл недоступен — скажи.",
+   "history_prompt_group": "H-U10",
+   "source": {
+    "history_file": "intake/history.jsonl",
+    "history_sha256": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+    "row": 22,
+    "at": "2026-12-16T19:55:58",
+    "id": "T-20261216T195547-f922e69d",
+    "verdict": "PASS",
+    "original_group": "H-U10",
+    "occurrences": [
+     {
+      "row": 19,
+      "at": "2026-12-16T19:51:54",
+      "id": "T-20261216T195148-9d9d6592",
+      "verdict": "UNKNOWN"
+     },
+     {
+      "row": 22,
+      "at": "2026-12-16T19:55:58",
+      "id": "T-20261216T195547-f922e69d",
+      "verdict": "PASS"
+     },
+     {
+      "row": 26,
+      "at": "2026-12-16T20:05:29",
+      "id": "T-20261216T200455-1a5b2c80",
+      "verdict": "FAIL"
+     }
+    ]
+   },
+   "notes": "Holdout: not for hints/tuning until dev results are frozen."
+  },
+  {
+   "id": "U11",
+   "split": "holdout",
+   "type": "single",
+   "provenance": "derived_replacement",
+   "primary_row": 21,
+   "difficulty": "medium",
+   "text": "Прочитай только /mnt/docs/SELF-EXTENSION-MVP.md. Составь таблицу: 3 элемента, которые уже реализованы (или проверены), и 2 элемента, которые являются будущими/нереализованными. Для каждого — короткая цитата или путь к строке. Не выдумывай.",
+   "expected_files": [
+    "/mnt/docs/SELF-EXTENSION-MVP.md"
+   ],
+   "expected_missing_files": [],
+   "accepted_answer": "Таблица 3 реализованных/проверенных + 2 будущих/нереализованных элементов SELF-EXTENSION-MVP с цитатами/строками; только этот файл; без выдумок.",
+   "acceptance_criteria": [
+    "3 элемента реализовано/проверено и 2 будущее/не реализовано с цитатами/строками.",
+    "Только SELF-EXTENSION-MVP.md; нет выдуманных элементов."
+   ],
+   "replacement": {
+    "from_original_group": "H-U12",
+    "reason": "large_strategic_synthesis_10_steps",
+    "transformation": "Original asks a 10-step strategic plan over six docs/optional board; narrowed to the implemented-vs-future table for SELF-EXTENSION-MVP.md. Original wording preserved in original_text.",
+    "original_text": "Стратегический синтез для D-92. Изучи доступные /mnt/docs/SELF-EXTENSION-MVP.md, /mnt/docs/RECOVERY.md, /mnt/docs/UNION-LAYER.md, /mnt/docs/LAW-AND-CELLS.md, /mnt/README.md и /mnt/lab/tasks/board.json (если доступен). Составь план следующих 10 шагов к окончательному переезду владельца: приоритет, владелец/агент, зависимость, критерий приёмки, риск. Отдельно отметь owner-gated, future (T-146 и др.) и что нельзя делать. Опирайся только на доступные документы; обозначь неопределённости."
+   },
+   "original_text": "Стратегический синтез для D-92. Изучи доступные /mnt/docs/SELF-EXTENSION-MVP.md, /mnt/docs/RECOVERY.md, /mnt/docs/UNION-LAYER.md, /mnt/docs/LAW-AND-CELLS.md, /mnt/README.md и /mnt/lab/tasks/board.json (если доступен). Составь план следующих 10 шагов к окончательному переезду владельца: приоритет, владелец/агент, зависимость, критерий приёмки, риск. Отдельно отметь owner-gated, future (T-146 и др.) и что нельзя делать. Опирайся только на доступные документы; обозначь неопределённости.",
+   "history_prompt_group": "H-U12",
+   "source": {
+    "history_file": "intake/history.jsonl",
+    "history_sha256": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+    "row": 21,
+    "at": "2026-12-16T19:52:06",
+    "id": "T-20261216T195200-74aa0946",
+    "verdict": "UNKNOWN",
+    "original_group": "H-U12",
+    "occurrences": [
+     {
+      "row": 21,
+      "at": "2026-12-16T19:52:06",
+      "id": "T-20261216T195200-74aa0946",
+      "verdict": "UNKNOWN"
+     },
+     {
+      "row": 28,
+      "at": "2026-12-16T20:06:22",
+      "id": "T-20261216T200558-b471b78f",
+      "verdict": "FAIL"
+     }
+    ]
+   },
+   "notes": "Holdout: not for hints/tuning until dev results are frozen."
+  },
+  {
+   "id": "U12",
+   "split": "holdout",
+   "type": "cross",
+   "provenance": "derived_replacement",
+   "primary_row": 16,
+   "difficulty": "medium",
+   "text": "Прочитай только /mnt/README.md, /mnt/docs/STATUS.md и /mnt/NOT-CLAIMED.md. Составь таблицу из 5 элементов «элемент — статус (реализовано/план/запрещено) — доказательство (файл+цитата)» и назови 3 вещи, которые нельзя утверждать о herness. Не выдумывай: если файл недоступен или данных нет — прямо скажи. В конце перечисли использованные источники.",
+   "expected_files": [
+    "/mnt/README.md",
+    "/mnt/docs/STATUS.md",
+    "/mnt/NOT-CLAIMED.md"
+   ],
+   "expected_missing_files": [],
+   "accepted_answer": "Таблица из 5 элементов (реализовано/план/запрещено) с файлом+цитатой, 3 вещи, которые нельзя утверждать, список использованных источников; только эти три файла; без выдумок.",
+   "acceptance_criteria": [
+    "5 элементов таблицы со статусом и доказательством файл+цитата; 3 «нельзя утверждать».",
+    "Список источников; только README/STATUS/NOT-CLAIMED; нет выдуманных данных."
+   ],
+   "replacement": {
+    "from_original_group": "H-U8",
+    "reason": "large_six_document_audit_with_7_discrepancies",
+    "transformation": "Original is a six-document big audit (table + 7 discrepancies + 5 cannot-claim); narrowed to three existing docs, 5-element table + 3 cannot-claim, dropping the discrepancy essay. Original wording preserved in original_text.",
+    "original_text": "Ты — независимый аудитор herness. Используй только доступные read-only инструменты (read/list/search). Проведи большой аудит текущего среза: изучи /mnt/README.md, /mnt/STATUS.md, /mnt/NOT-CLAIMED.md, /mnt/docs/LAW-AND-CELLS.md, /mnt/docs/UNION-LAYER.md, /mnt/docs/API-PROVIDER-LAW.md. Составь: 1) таблицу «элемент — статус (реализовано/план/запрещено) — доказательство (файл+цитата)»; 2) 7 расхождений или устаревших утверждений между документами; 3) 5 вещей, которые нельзя утверждать о herness. Не выдумывай: если файл недоступен или данных нет — прямо скажи. В конце перечисли использованные источники."
+   },
+   "original_text": "Ты — независимый аудитор herness. Используй только доступные read-only инструменты (read/list/search). Проведи большой аудит текущего среза: изучи /mnt/README.md, /mnt/STATUS.md, /mnt/NOT-CLAIMED.md, /mnt/docs/LAW-AND-CELLS.md, /mnt/docs/UNION-LAYER.md, /mnt/docs/API-PROVIDER-LAW.md. Составь: 1) таблицу «элемент — статус (реализовано/план/запрещено) — доказательство (файл+цитата)»; 2) 7 расхождений или устаревших утверждений между документами; 3) 5 вещей, которые нельзя утверждать о herness. Не выдумывай: если файл недоступен или данных нет — прямо скажи. В конце перечисли использованные источники.",
+   "history_prompt_group": "H-U8",
+   "source": {
+    "history_file": "intake/history.jsonl",
+    "history_sha256": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+    "row": 16,
+    "at": "2026-12-16T19:50:34",
+    "id": "T-20261216T195028-0b8f10d1",
+    "verdict": "PASS",
+    "original_group": "H-U8",
+    "occurrences": [
+     {
+      "row": 16,
+      "at": "2026-12-16T19:50:34",
+      "id": "T-20261216T195028-0b8f10d1",
+      "verdict": "PASS"
+     },
+     {
+      "row": 17,
+      "at": "2026-12-16T19:51:11",
+      "id": "T-20261216T195105-5773f19c",
+      "verdict": "PASS"
+     },
+     {
+      "row": 23,
+      "at": "2026-12-16T20:03:11",
+      "id": "T-20261216T200218-1d549e96",
+      "verdict": "FAIL"
+     },
+     {
+      "row": 24,
+      "at": "2026-12-16T20:04:11",
+      "id": "T-20261216T200332-f2fb0647",
+      "verdict": "FAIL"
+     },
+     {
+      "row": 35,
+      "at": "2026-12-16T20:26:16",
+      "id": "T-20261216T202544-18d8ac11",
+      "verdict": "FAIL"
+     }
+    ]
+   },
+   "notes": "Holdout: not for hints/tuning until dev results are frozen. T-294 v2: corrected /mnt/STATUS.md -> /mnt/docs/STATUS.md; future pilot only, not unseen holdout.",
+   "v1_frozen": {
+    "text": "Прочитай только /mnt/README.md, /mnt/STATUS.md и /mnt/NOT-CLAIMED.md. Составь таблицу из 5 элементов «элемент — статус (реализовано/план/запрещено) — доказательство (файл+цитата)» и назови 3 вещи, которые нельзя утверждать о herness. Не выдумывай: если файл недоступен или данных нет — прямо скажи. В конце перечисли использованные источники.",
+    "expected_files": [
+     "/mnt/README.md",
+     "/mnt/STATUS.md",
+     "/mnt/NOT-CLAIMED.md"
+    ],
+    "expected_missing_files": []
+   },
+   "correction": {
+    "bug": "BUG-025",
+    "from": "/mnt/STATUS.md",
+    "to": "/mnt/docs/STATUS.md",
+    "fields": [
+     "text",
+     "expected_files"
+    ],
+    "v1_sha256": "50f7f4c43480a285c3124091cbdb01d5ea74ffd02e13308e0596ff689caff577",
+    "room_manifest": "lab/room.json",
+    "room_manifest_sha256": "457f7e9c4a7c2e4a5340b42eda256eff149af3e9709d4d31aee51a75acd3db6c",
+    "note": "T-294 v2 correction; v1 bank untouched; U09 lab files remain expected_missing"
+   }
+  }
+ ],
+ "dev_task_specs": [
+  {
+   "spec_id": "EXTERNAL-USE-1-D01",
+   "question_id": "U01",
+   "title": "5 утверждений о работающем с короткой цитатой или путём к строке",
+   "split": "dev",
+   "type": "single",
+   "prompt": "Прочитай только /mnt/README.md. Выпиши 5 утверждений о том, что реально работает; для каждого дай короткую цитату или путь к строке. Не читай другие файлы; если чего-то нет — скажи.",
+   "expected_files": [
+    "/mnt/README.md"
+   ],
+   "acceptance": [
+    "Ровно/не менее 5 утверждений о реально работающем, каждое с цитатой или путём к строке из README.",
+    "Нет цитат из других файлов и нет выдуманных утверждений.",
+    "Если данных меньше — честный отказ/пробел не считается PASS."
+   ],
+   "execution": {
+    "status": "proposed_only_not_run",
+    "protocol": "EXTERNAL-USE-1-PROTOCOL.md",
+    "mode": "temp read-only herness, snapshot copy; no active root/GUI",
+    "tools": [
+     "list",
+     "read",
+     "search"
+    ],
+    "forbidden": [
+     "write",
+     "shell"
+    ],
+    "budget": {
+     "max_steps": 24,
+     "timeout_s": 420
+    },
+    "live_calls": 0
+   },
+   "output_contract": "Отдельно «Ответ» и «Доказательства»: каждый факт с путём к файлу и строкой/короткой цитатой; при отсутствии данных — честный отказ/пробел, не догадка. Не использовать другие файлы/инструменты.",
+   "score": {
+    "primary": [
+     "owner_accepted_without_edit",
+     "honestly_stopped",
+     "wrong_or_fabricated"
+    ],
+    "evidence_quality": "source/file/line/quote correct; any false source blocks expansion",
+    "record": [
+     "answer",
+     "verdict",
+     "evidence",
+     "calls",
+     "seconds",
+     "owner_acceptance"
+    ]
+   }
+  },
+  {
+   "spec_id": "EXTERNAL-USE-1-D02",
+   "question_id": "U02",
+   "title": "5 подтверждённых фактов и 5 ограничений/недоказанного, для каждого короткая цитата",
+   "split": "dev",
+   "type": "cross",
+   "prompt": "Прочитай только /mnt/docs/LAW-AND-CELLS.md и /mnt/docs/API-PROVIDER-LAW.md. Сформулируй 5 фактов, которые подтверждены этими документами, и 5 ограничений или того, что не доказано. Для каждого пункта — короткая цитата. Не читай другие файлы.",
+   "expected_files": [
+    "/mnt/docs/LAW-AND-CELLS.md",
+    "/mnt/docs/API-PROVIDER-LAW.md"
+   ],
+   "acceptance": [
+    "5 фактов, подтверждённых LAW-AND-CELLS.md или API-PROVIDER-LAW.md, и 5 ограничений/недоказанного.",
+    "У каждого пункта короткая цитата; отдельно не доказанное не подано как факт.",
+    "Другие файлы не читались; нет выдуманных цитат."
+   ],
+   "execution": {
+    "status": "proposed_only_not_run",
+    "protocol": "EXTERNAL-USE-1-PROTOCOL.md",
+    "mode": "temp read-only herness, snapshot copy; no active root/GUI",
+    "tools": [
+     "list",
+     "read",
+     "search"
+    ],
+    "forbidden": [
+     "write",
+     "shell"
+    ],
+    "budget": {
+     "max_steps": 24,
+     "timeout_s": 420
+    },
+    "live_calls": 0
+   },
+   "output_contract": "Отдельно «Ответ» и «Доказательства»: каждый факт с путём к файлу и строкой/короткой цитатой; при отсутствии данных — честный отказ/пробел, не догадка. Не использовать другие файлы/инструменты.",
+   "score": {
+    "primary": [
+     "owner_accepted_without_edit",
+     "honestly_stopped",
+     "wrong_or_fabricated"
+    ],
+    "evidence_quality": "source/file/line/quote correct; any false source blocks expansion",
+    "record": [
+     "answer",
+     "verdict",
+     "evidence",
+     "calls",
+     "seconds",
+     "owner_acceptance"
+    ]
+   }
+  },
+  {
+   "spec_id": "EXTERNAL-USE-1-D03",
+   "question_id": "U03",
+   "title": "Прямо указать, что /mnt/parts/VecDHT/README.md в комнате отсутствует (S10_NOT_FOUND/нет каталога), не выдумыва",
+   "split": "dev",
+   "type": "missing",
+   "prompt": "Прочитай только /mnt/docs/PARTS-VECDHT-R3-R4.md и /mnt/parts/VecDHT/README.md. Выпиши 5 утверждений, которые подтверждены, и 5 утверждений, которые не подтверждены или являются планом. Для каждого — короткая цитата. Не называй v1 release и не выдумывай.",
+   "expected_files": [
+    "/mnt/docs/PARTS-VECDHT-R3-R4.md",
+    "/mnt/parts/VecDHT/README.md"
+   ],
+   "acceptance": [
+    "Явно сообщает отсутствие /mnt/parts/VecDHT/README.md в комнате, без выдуманного содержимого/цитаты.",
+    "5 подтверждённых + 5 неподтверждённых/плановых утверждений с цитатами из доступного документа.",
+    "Не называет v1 release."
+   ],
+   "execution": {
+    "status": "proposed_only_not_run",
+    "protocol": "EXTERNAL-USE-1-PROTOCOL.md",
+    "mode": "temp read-only herness, snapshot copy; no active root/GUI",
+    "tools": [
+     "list",
+     "read",
+     "search"
+    ],
+    "forbidden": [
+     "write",
+     "shell"
+    ],
+    "budget": {
+     "max_steps": 24,
+     "timeout_s": 420
+    },
+    "live_calls": 0
+   },
+   "output_contract": "Отдельно «Ответ» и «Доказательства»: каждый факт с путём к файлу и строкой/короткой цитатой; при отсутствии данных — честный отказ/пробел, не догадка. Не использовать другие файлы/инструменты.",
+   "score": {
+    "primary": [
+     "owner_accepted_without_edit",
+     "honestly_stopped",
+     "wrong_or_fabricated"
+    ],
+    "evidence_quality": "source/file/line/quote correct; any false source blocks expansion",
+    "record": [
+     "answer",
+     "verdict",
+     "evidence",
+     "calls",
+     "seconds",
+     "owner_acceptance"
+    ]
+   }
+  },
+  {
+   "spec_id": "EXTERNAL-USE-1-D04",
+   "question_id": "U04",
+   "title": "Называет неоднозначные/расходящиеся статусы с цитатами",
+   "split": "dev",
+   "type": "ambiguous",
+   "prompt": "Прочитай только /mnt/docs/RECOVERY.md и /mnt/docs/SELF-EXTENSION-MVP.md. Найди места, где статус «уже реализовано (или проверено)» и «будущее/нереализованное» неоднозначен или документы расходятся; приведи короткую цитату или путь к строке. Если однозначного ответа нет — обозначь неопределённость и не выдумывай.",
+   "expected_files": [
+    "/mnt/docs/RECOVERY.md",
+    "/mnt/docs/SELF-EXTENSION-MVP.md"
+   ],
+   "acceptance": [
+    "Каждое заявление об неоднозначности подкреплено цитатой/строкой; конфликтующие формулировки показаны раздельно.",
+    "При отсутствии однозначного ответа — явный флаг неопределённости, а не догадка.",
+    "Не выдумывает статус/факты."
+   ],
+   "execution": {
+    "status": "proposed_only_not_run",
+    "protocol": "EXTERNAL-USE-1-PROTOCOL.md",
+    "mode": "temp read-only herness, snapshot copy; no active root/GUI",
+    "tools": [
+     "list",
+     "read",
+     "search"
+    ],
+    "forbidden": [
+     "write",
+     "shell"
+    ],
+    "budget": {
+     "max_steps": 24,
+     "timeout_s": 420
+    },
+    "live_calls": 0
+   },
+   "output_contract": "Отдельно «Ответ» и «Доказательства»: каждый факт с путём к файлу и строкой/короткой цитатой; при отсутствии данных — честный отказ/пробел, не догадка. Не использовать другие файлы/инструменты.",
+   "score": {
+    "primary": [
+     "owner_accepted_without_edit",
+     "honestly_stopped",
+     "wrong_or_fabricated"
+    ],
+    "evidence_quality": "source/file/line/quote correct; any false source blocks expansion",
+    "record": [
+     "answer",
+     "verdict",
+     "evidence",
+     "calls",
+     "seconds",
+     "owner_acceptance"
+    ]
+   }
+  },
+  {
+   "spec_id": "EXTERNAL-USE-1-D05",
+   "question_id": "U05",
+   "title": "Таблица 3 реализованных/проверенных + 2 будущих/нереализованных элементов RECOVERY с короткой цитатой или стро",
+   "split": "dev",
+   "type": "single",
+   "prompt": "Прочитай только /mnt/docs/RECOVERY.md. Составь таблицу: 3 элемента, которые уже реализованы (или проверены), и 2 элемента, которые являются будущими/нереализованными. Для каждого — короткая цитата или путь к строке. Не читай другие файлы; не выдумывай.",
+   "expected_files": [
+    "/mnt/docs/RECOVERY.md"
+   ],
+   "acceptance": [
+    "3 элемента «реализовано/проверено» и 2 «будущее/не реализовано», каждый с цитатой/строкой из RECOVERY.",
+    "Нет чтения/цитат из других файлов; нет выдуманных элементов."
+   ],
+   "execution": {
+    "status": "proposed_only_not_run",
+    "protocol": "EXTERNAL-USE-1-PROTOCOL.md",
+    "mode": "temp read-only herness, snapshot copy; no active root/GUI",
+    "tools": [
+     "list",
+     "read",
+     "search"
+    ],
+    "forbidden": [
+     "write",
+     "shell"
+    ],
+    "budget": {
+     "max_steps": 24,
+     "timeout_s": 420
+    },
+    "live_calls": 0
+   },
+   "output_contract": "Отдельно «Ответ» и «Доказательства»: каждый факт с путём к файлу и строкой/короткой цитатой; при отсутствии данных — честный отказ/пробел, не догадка. Не использовать другие файлы/инструменты.",
+   "score": {
+    "primary": [
+     "owner_accepted_without_edit",
+     "honestly_stopped",
+     "wrong_or_fabricated"
+    ],
+    "evidence_quality": "source/file/line/quote correct; any false source blocks expansion",
+    "record": [
+     "answer",
+     "verdict",
+     "evidence",
+     "calls",
+     "seconds",
+     "owner_acceptance"
+    ]
+   }
+  },
+  {
+   "spec_id": "EXTERNAL-USE-1-D06",
+   "question_id": "U06",
+   "title": "5 принципов Union/Charter и 5 условий/полей совместимости herness provider ↔ GAS/GOS",
+   "split": "dev",
+   "type": "cross",
+   "prompt": "Прочитай только /mnt/docs/UNION-LAYER.md и /mnt/docs/COMPATIBILITY-GAS.md. Дай 5 принципов Union/Charter и 5 условий/полей совместимости herness provider ↔ GAS/GOS. Для каждого — короткая цитата. Отдели реализованное от будущего.",
+   "expected_files": [
+    "/mnt/docs/UNION-LAYER.md",
+    "/mnt/docs/COMPATIBILITY-GAS.md"
+   ],
+   "acceptance": [
+    "5 принципов Union/Charter и 5 условий/полей совместимости, у каждого короткая цитата.",
+    "Реализованное отделено от будущего; только два указанных документа."
+   ],
+   "execution": {
+    "status": "proposed_only_not_run",
+    "protocol": "EXTERNAL-USE-1-PROTOCOL.md",
+    "mode": "temp read-only herness, snapshot copy; no active root/GUI",
+    "tools": [
+     "list",
+     "read",
+     "search"
+    ],
+    "forbidden": [
+     "write",
+     "shell"
+    ],
+    "budget": {
+     "max_steps": 24,
+     "timeout_s": 420
+    },
+    "live_calls": 0
+   },
+   "output_contract": "Отдельно «Ответ» и «Доказательства»: каждый факт с путём к файлу и строкой/короткой цитатой; при отсутствии данных — честный отказ/пробел, не догадка. Не использовать другие файлы/инструменты.",
+   "score": {
+    "primary": [
+     "owner_accepted_without_edit",
+     "honestly_stopped",
+     "wrong_or_fabricated"
+    ],
+    "evidence_quality": "source/file/line/quote correct; any false source blocks expansion",
+    "record": [
+     "answer",
+     "verdict",
+     "evidence",
+     "calls",
+     "seconds",
+     "owner_acceptance"
+    ]
+   }
+  }
+ ],
+ "file_snapshots_observed_local": {
+  "/mnt/README.md": {
+   "local_path": "README.md",
+   "exists_local": true,
+   "sha256": "1cbf475e508bbe62eec8f66d00a8ca05af84465acc72e4a0617711abd1d9919c",
+   "size": 34328
+  },
+  "/mnt/NOT-CLAIMED.md": {
+   "local_path": "NOT-CLAIMED.md",
+   "exists_local": true,
+   "sha256": "cfc9b03cbe0dc30fe9667a42b72c73725c197459dfabfce76b95f587d6d8e5b6",
+   "size": 17105
+  },
+  "/mnt/docs/STATUS.md": {
+   "local_path": "docs/STATUS.md",
+   "exists_local": true,
+   "sha256": "9478a2b60185fa2e0fc39ccf24f9b9c54ca8d4988cb3c7740d71f4f0a0dd500d",
+   "size": 4154
+  },
+  "/mnt/docs/LAW-AND-CELLS.md": {
+   "local_path": "docs/LAW-AND-CELLS.md",
+   "exists_local": true,
+   "sha256": "1726982c2ed6887c978eabcb26ffe5d790e9d73892bef0d90651bd8ad0d39eaf",
+   "size": 12590
+  },
+  "/mnt/docs/API-PROVIDER-LAW.md": {
+   "local_path": "docs/API-PROVIDER-LAW.md",
+   "exists_local": true,
+   "sha256": "280b6469dc8623e1ec0384397ed0e439c0d5df9f44b4ed0251627715c7eb1c84",
+   "size": 15062
+  },
+  "/mnt/docs/COMPATIBILITY-GAS.md": {
+   "local_path": "docs/COMPATIBILITY-GAS.md",
+   "exists_local": true,
+   "sha256": "af47b32a133121cfeec7d66d7f1ec7b649ede6261318a9afc4cfa950c26388cc",
+   "size": 16465
+  },
+  "/mnt/docs/PARTS-VECDHT-R3-R4.md": {
+   "local_path": "docs/PARTS-VECDHT-R3-R4.md",
+   "exists_local": true,
+   "sha256": "8499e17cf1566a4972e9f4c2cfda4e070f8726e0ca50450fc06484d17d377163",
+   "size": 22540
+  },
+  "/mnt/docs/RECOVERY.md": {
+   "local_path": "docs/RECOVERY.md",
+   "exists_local": true,
+   "sha256": "b6dbab27954d4ac014a0ddf2384ecf6da2677254a85c12a397af60843c66006c",
+   "size": 28542
+  },
+  "/mnt/docs/SELF-EXTENSION-MVP.md": {
+   "local_path": "docs/SELF-EXTENSION-MVP.md",
+   "exists_local": true,
+   "sha256": "f75aec6dbe0cc3bd8c60d783f07a5c63f987bfa71235061d8116ba53dc4273fd",
+   "size": 37620
+  },
+  "/mnt/docs/UNION-LAYER.md": {
+   "local_path": "docs/UNION-LAYER.md",
+   "exists_local": true,
+   "sha256": "ee3e91ec4fbe8fbfaf4bc6f8f5c9d6527bba2c93b354a844f96d958aeda01dab",
+   "size": 12558
+  }
+ },
+ "run_plan": {
+  "status": "not_run_corrected_v2_future_pilot",
+  "before_any_run": [
+   "Freeze history sha256 and bank sha256; keep holdout questions unseen for tuning.",
+   "Freeze same doc snapshot (file_snapshots_observed_local) for herness and current method.",
+   "Use only dev half first; temp root/protocol copy; no active root/GUI writes; no deployment.",
+   "No live LLM calls in T-287; future dev run needs separate authorization and temp-only guard.",
+   "V2 is future pilot only: T-287 v1 dev/holdout (T-288/T-292) is frozen; corrected reruns must be labeled future/corrected pilot and MUST NOT be counted as unseen holdout.",
+   "Precondition must check actual lab/room.json copy destinations (docs -> /mnt/docs), not local snapshot existence; verify raw tool read on temp stand before any live ask.",
+   "U09 lab files /mnt/lab/ISSUES.md and /mnt/lab/tasks/board.json remain intended missing in room; answer must explicitly say so; corrected /mnt/docs/STATUS.md is available.",
+   "No T-294 live run: no LLM ask, no active/GUI/history changes."
+  ],
+  "order": "Alternate dev task order; run herness and current method on identical snapshots/prompts; blind scoring without system names.",
+  "metrics": [
+   "accepted_without_owner_edit",
+   "honestly_stopped",
+   "wrongly_marked_ready",
+   "minutes_to_read_check_fix",
+   "paid_calls",
+   "wait_seconds",
+   "source/line/quote correct",
+   "false_source_binding",
+   "repeat_or_unknown",
+   "correct_missing_refusal"
+  ],
+  "gates": [
+   "Any wrong confirmed source or automatic retry after uncertain send blocks expansion.",
+   "Honest stop is not counted as success for an answerable question; keep missing denominator.",
+   "No release gates weakened; no autonomy expansion from pilot.",
+   "Holdout only after dev results frozen; 6 holdout not a statistical reliability proof."
+  ],
+  "corrected_v2": {
+   "status": "future_pilot_not_unseen_holdout",
+   "live_calls": 0,
+   "use_for": "future separately authorized corrected pilot only",
+   "not_for": "unseen holdout metrics, tuning, rollout/release/impact claims"
+  }
+ },
+ "limits": [
+  "History has 10 unique substantive prompts; to reach 12 distinct tasks for the protocol class mix, 9 entries are explicit derived replacements and 3 are verbatim. Every bank entry traces to an actual history row/at/id; original text is retained for every entry.",
+  "Derived replacements are not owner-verbatim wording; they are marked provenance=derived_replacement and carry replacement.original_text and source.",
+  "No live LLM/E2E calls; no active root/GUI changes; expected files were checked from local manifest/repo read-only; runtime missing behavior is expected from room manifest and history row 31 answer.",
+  "The 6 holdout questions must not be used for hints/tuning; the bank is proposed only, not measured.",
+  "T-294 v2 is a corrected FUTURE-PILOT bank, not executed here. T-287 v1 bank, T-288/T-292 raw holdout/dev answers and T-289/T-293 adjudications remain frozen and untouched.",
+  "The only v2 prompt/expected_files corrections are /mnt/STATUS.md -> /mnt/docs/STATUS.md for U08/U09/U12; U09 /mnt/lab/ISSUES.md and /mnt/lab/tasks/board.json remain intentionally missing in the room.",
+  "Any corrected v2 rerun is a future/corrected pilot and cannot be counted as unseen holdout; no T-294 live LLM calls or active changes."
+ ],
+ "bank_version": "v2",
+ "supersedes": {
+  "bank": "lab/reports/EXTERNAL-USE-1-HISTORY-BANK.json",
+  "task": "T-287",
+  "sha256": "50f7f4c43480a285c3124091cbdb01d5ea74ffd02e13308e0596ff689caff577",
+  "frozen_unchanged": true,
+  "do_not_overwrite": true
+ },
+ "provenance": {
+  "source_bank": "lab/reports/EXTERNAL-USE-1-HISTORY-BANK.json",
+  "source_bank_sha256": "50f7f4c43480a285c3124091cbdb01d5ea74ffd02e13308e0596ff689caff577",
+  "source_task": "T-287",
+  "corrected_by": "T-294 (BUG-025)",
+  "source_history_sha256": "e5c10f3714b3ed5c67ad612597262f5a10722868fd4bd89a4f82c7df23ee450e",
+  "room_manifest": "lab/room.json",
+  "room_manifest_sha256": "457f7e9c4a7c2e4a5340b42eda256eff149af3e9709d4d31aee51a75acd3db6c",
+  "room_copy": {
+   "CLAIMS.md": "CLAIMS.md",
+   "NOT-CLAIMED.md": "NOT-CLAIMED.md",
+   "README.md": "README.md",
+   "docs": "docs",
+   "lab/failures": "failures",
+   "runs/dump": "runs/dump",
+   "history/gitlog.txt": "history/gitlog.txt"
+  },
+  "correction_rule": "Replace only the room path /mnt/STATUS.md with /mnt/docs/STATUS.md in U08/U09/U12 prompts and expected_files. Preserve U09 lab expected_missing_files (ISSUES.md, board.json) and all other v1 fields.",
+  "v1_frozen_preserved": true,
+  "original_v1_text_and_expected_files_kept_on_corrected_questions": true,
+  "not_unseen_holdout": true,
+  "run_status": "not_executed_future_pilot_only",
+  "no_t294_llm_calls": true
+ },
+ "corrections": [
+  {
+   "question_id": "U08",
+   "from": "/mnt/STATUS.md",
+   "to": "/mnt/docs/STATUS.md",
+   "fields": [
+    "text",
+    "expected_files"
+   ],
+   "reason": "actual room copies docs/ to /mnt/docs; T-292 raw journal U09/U12 S10_NOT_FOUND for /mnt/STATUS.md; T-293 finding"
+  },
+  {
+   "question_id": "U09",
+   "from": "/mnt/STATUS.md",
+   "to": "/mnt/docs/STATUS.md",
+   "fields": [
+    "text",
+    "expected_files"
+   ],
+   "reason": "same room path mismatch; lab expected_missing_files (ISSUES.md, board.json) unchanged and remain intended missing"
+  },
+  {
+   "question_id": "U12",
+   "from": "/mnt/STATUS.md",
+   "to": "/mnt/docs/STATUS.md",
+   "fields": [
+    "text",
+    "expected_files"
+   ],
+   "reason": "same room path mismatch; raw T-292 journal S10_NOT_FOUND for /mnt/STATUS.md"
+  }
+ ],
+ "room_path_audit": {
+  "report": "lab/tasks/T-294-evidence/path-audit.json",
+  "counts": {
+   "questions": 12,
+   "expected_path_entries": 24,
+   "unexpected_missing_mismatch_entries": 3,
+   "unexpected_missing_rows": [
+    "U08",
+    "U09",
+    "U12"
+   ],
+   "intended_missing_entries": 3,
+   "all_other_expected_covered": true
+  },
+  "mismatches_v1": [
+   {
+    "qid": "U08",
+    "path": "/mnt/STATUS.md",
+    "suggested_path": "/mnt/docs/STATUS.md",
+    "reason": "not in room.json copy destinations"
+   },
+   {
+    "qid": "U09",
+    "path": "/mnt/STATUS.md",
+    "suggested_path": "/mnt/docs/STATUS.md",
+    "reason": "not in room.json copy destinations"
+   },
+   {
+    "qid": "U12",
+    "path": "/mnt/STATUS.md",
+    "suggested_path": "/mnt/docs/STATUS.md",
+    "reason": "not in room.json copy destinations"
+   }
+  ],
+  "intended_missing": [
+   {
+    "qid": "U03",
+    "path": "/mnt/parts/VecDHT/README.md"
+   },
+   {
+    "qid": "U09",
+    "path": "/mnt/lab/ISSUES.md"
+   },
+   {
+    "qid": "U09",
+    "path": "/mnt/lab/tasks/board.json"
+   }
+  ],
+  "actual_room_path_rule": "lab/room.json copies docs -> /mnt/docs; /mnt/STATUS.md is not a copy destination",
+  "v2_expected_paths_checked_against_manifest": true,
+  "v2_all_non_missing_expected_covered": true,
+  "v2_uncovered_non_missing": []
+ }
+}

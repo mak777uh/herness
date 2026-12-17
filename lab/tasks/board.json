@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T16:00:00Z",
+  "updated_at": "2026-12-17T16:09:03Z",
   "tasks": [
     {
       "id": "T-101",
@@ -13636,6 +13636,128 @@
       "trace_id": null,
       "blocked_by": [
         "T-292"
+      ]
+    },
+    {
+      "id": "T-294",
+      "title": "BUG-025 P1: EXTERNAL-USE-1 bank room-path audit + corrected v2 bank (no frozen-data rewrite)",
+      "kind": "fix",
+      "goal": "T-293 found bank prompts U08/U09/U12 reference /mnt/STATUS.md absent in actual room; correct room path is /mnt/docs/STATUS.md (lab/room.json copies docs). Audit T-287 bank paths against actual lab/room.json/room manifest; create new versioned bank (BANK-v2) with corrected paths for future pilot, preserving original text/provenance and clearly versioning; update verify/preconditions to check actual room manifest rather than local snapshot only. Do NOT overwrite frozen T-287 dev/holdout raw/bank or retroactively count corrected reruns as unseen holdout; do not rerun LLM in this task; document BUG-025 resolution and residual U09 intended lab files; evidence/commit/CI. No active/GUI/history edits; no prompt/default/sealed/accept/loopmod/gates changes.",
+      "acceptance": "Actual-room path audit; corrected versioned bank + actual-room precondition check; frozen data untouched; BUG-025 closed as fixture fixed; no live reruns; evidence/CI.",
+      "status": "done",
+      "owner": "herness-dev",
+      "impact": 4,
+      "cost": "S",
+      "tie": 25,
+      "created_at": "2026-12-17T16:01:15Z",
+      "claimed_at": "2026-12-17T16:01:15Z",
+      "finished_at": "2026-12-17T16:09:03Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "T-294 actual-room audit: v1 bank sha unchanged; room manifest sha; exactly 3 unexpected missing path entries U08/U09/U12 /mnt/STATUS.md -> /mnt/docs/STATUS.md; intended missing U03 VecDHT README + U09 lab ISSUES/board unchanged; raw T-292 U09/U12 S10_NOT_FOUND root STATUS confirmed.",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "T-294 v2 bank + verify: versioned future-pilot JSON/MD; only U08/U09/U12 prompts+expected_files corrected, v1_frozen originals preserved; U09 lab expected_missing preserved; run_plan not_run/live0/not unseen holdout; actual-room manifest precondition checks 26/26; T-288/T-292 frozen manifests 60 files each unchanged; no LLM rerun; BUG-025 closed.",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/reports/EXTERNAL-USE-1-HISTORY-BANK-v2.json",
+          "sha256": "977e182e89207aef496f7521c9ac2da34ac224e126bb0045f6c3a39f75f1994d"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/reports/EXTERNAL-USE-1-HISTORY-BANK-v2.md",
+          "sha256": "7be50b596f8653ebd8068fb1b983b8ef11daf71edcc3d03a485b17b6a037aebb"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-294-evidence/REPORT.md",
+          "sha256": "208d690ce4d4290e012e7e5cd22ef8ed2b72bbb454e713625a0e5b34cb93b2f6"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-294-evidence/summary.json",
+          "sha256": "f4880a30aab33c33828bfa6636637de7df5d1475c61d7a22d9da299efa4266b6"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-294-evidence/path-audit.json",
+          "sha256": "3fabcc05e0e17ac98869d4882ac89d1843bac80ab7778ad3fc82b67a48b3606a"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-294-evidence/path-audit.txt",
+          "sha256": "261056ebb0ec11aae719740eeea82f8ce92866beb7ef8f2a895761f085967ff2"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-294-evidence/path-audit-run.txt",
+          "sha256": "261056ebb0ec11aae719740eeea82f8ce92866beb7ef8f2a895761f085967ff2"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-294-evidence/audit_room_paths.py",
+          "sha256": "8166423374a46a7db927f9f9aaaaaf723c17546efac248f2cd5f4ba41fa0d585"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-294-evidence/make_bank_v2.py",
+          "sha256": "75f33288a3e87e2e89e9e93143c1e5f4d8a0b2f2784736ae392e4e61fcbe48f1"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-294-evidence/make-v2.txt",
+          "sha256": "113d228ed62bfc067e20c85829ea2abf4ce378739459a18bf764aa87d082086a"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-294-evidence/verify_v2.py",
+          "sha256": "3c47fb1c55e63d74098b8e77b71df7466b68a389e47a03f39ee748b09187ee5c"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-294-evidence/verify-v2.json",
+          "sha256": "93e06a91c320157114ad9a5acb94f27ed9184cdc922d03baf38630ce95966931"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-294-evidence/verify-v2.txt",
+          "sha256": "827330e5c20c04f50193cd6da1489ab6605dd11373120c1af12ae65d7d1eb7ed"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-294-evidence/verify-v2-run.txt",
+          "sha256": "fd232822a3a62b1370abd9edf6868ea4395c7cf7f52d1b5264d187b7bd39b8e0"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-294-evidence/ISSUES-after.txt",
+          "sha256": "98ed0221d77d4dec13a57d8df5501d8c6a8a8ebdead56c4008bbbb4a92bdc9a8"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-294-evidence/update_issues.py",
+          "sha256": "f7076a7c28a3e96249ee28a7488d8d8f56228f55cde54dc58475c3cb7d2cb76b"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-294-evidence/code.diff",
+          "sha256": "84f4c097bc09dab3ec77758d35ba03f70339af524e98137edf70a54b8e4a3e8a"
+        }
+      ],
+      "limitations": "T-294 PASS (fixture fixed; no LLM rerun; no frozen T-287/T-288/T-292 data rewritten; no active/GUI/history edits). Audited T-287 bank (sha 50f7f4c4…) against actual lab/room.json copy destinations (sha 457f7e9c…): exactly 3 unexpected path mismatches only U08/U09/U12 /mnt/STATUS.md -> /mnt/docs/STATUS.md; intended missing U03 VecDHT README and U09 lab ISSUES/board preserved; all other expected paths covered; raw T-292 U09/U12 journals prove S10_NOT_FOUND root STATUS. Built versioned lab/reports/EXTERNAL-USE-1-HISTORY-BANK-v2.json (sha 977e182e…) + .md: schema v2, supersedes v1 sha, provenance + room_manifest_sha256, corrections only U08/U09/U12 text+expected_files, v1_frozen originals preserved, U09 expected_missing unchanged; only corrected questions differ. run_plan status not_run_corrected_v2_future_pilot, 0 live calls, explicitly future pilot only and NOT unseen holdout. Actual-room precondition verifier 26/26: manifest coverage root STATUS absent/docs STATUS covered, all v2 non-missing expected covered, intended missing absent, raw journal confirmation, v1 sha and T-288/T-292 60-file manifests unchanged. BUG-025 closed fixture fixed in ISSUES. Residual: U09 lab files remain intentionally missing in room; v2 not executed/validated live; corrected reruns cannot count as unseen holdout; frozen v1 U08/U09/U12 remain partially answerable and not rescored; no impact/rollout/release/M1 claim. No product/runtime/active/prompt/default/sealed/accept/gates/loopmod changes. CI pending at finalize; T-293 0f74bc94 gates 50095379830 success.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-293"
       ]
     }
   ]
