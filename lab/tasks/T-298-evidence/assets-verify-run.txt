@@ -1,0 +1,32 @@
+[ok] SHA256SUMS has 5 expected assets
+[ok] SHA256 herness-v0.2.2-windows-x64.zip
+[ok] SHA256 install.ps1
+[ok] SHA256 BUILD_INFO.txt
+[ok] SHA256 herness-ui.exe
+[ok] SHA256 herness-cli.exe
+[ok] zip entry count is 8591
+[ok] zip no forbidden entries (incl runs/accept, pycache, intake, secrets)
+[ok] zip has no acc.img.lkg
+[ok] zip contains runtime + UI + install
+[ok] zip herness/bin/room_ui.py matches runtime d3220c8c
+[ok] zip herness/bin/telemetry.py matches runtime d3220c8c
+[ok] zip herness/bin/answer_finalization.py matches runtime d3220c8c
+[ok] BUILD_INFO runtime commit full d3220c8c and CI 50103232687
+[ok] BUILD_INFO UI release ui-v0.2.6 and commit 0a38879
+[ok] UI exe/cli SHA equal ui-v0.2.6 released assets
+[ok] notes contains M1
+[ok] notes contains НЕ объявляется PASS
+[ok] notes contains T-286
+[ok] notes contains НЕ развёрнут
+[ok] notes contains E-0212
+[ok] notes contains v2
+[ok] notes contains НЕ unseen holdout
+[ok] notes contains BUG-007
+[ok] notes contains BUG-009
+[ok] notes contains не проверялся
+[ok] notes contains dry-run
+[ok] notes contains d3220c8c
+[ok] notes contains ui-v0.2.6
+[ok] notes contains 50103232687
+[ok] notes no unresolved HTML placeholder
+T-298 assets: 31/31 ok; failed=0

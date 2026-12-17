@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T16:36:55Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T17:08:50Z`.
 
 ## Сводка
-- всего задач: 192
-- open: 0; active: 0; blocked: 54; done: 138
+- всего задач: 193
+- open: 0; active: 0; blocked: 54; done: 139
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -133,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-298` — PASS · 2026-12-17T17:08:50Z — Release candidate dry-run: build v0.2.2 full bundle with runtime d3220c8c + UI ui-v0.2.6 (no publish)
 - `T-297` — PASS · 2026-12-17T16:36:55Z — EXTERNAL-USE-1 final results synthesis + owner decisions reconciliation (docs only, no calls)
 - `T-296` — PASS · 2026-12-17T16:27:10Z — Activate T-295 calls-metric host fix on active room_ui under active-guard (preserve orphan hook), verify
 - `T-295` — PASS · 2026-12-17T16:20:51Z — BUG-026 P1: calls metric undercounts 20 vs 21 raw llm_start/tool pairs in T-292 U09 stalled path
@@ -152,7 +153,6 @@
 - `T-281` — PASS · 2026-12-17T08:40:01Z — BUG-014 hook integration: opt-in orphan recovery on host startup/restart before serving (temp only)
 - `T-280` — PASS · 2026-12-17T08:26:10Z — BUG-014 P0 orphan-recovery backend after GUI deploy/restart: recover without new model call
 - `T-279` — PASS · 2026-12-17T08:08:12Z — E-0208 follow-up: opt-in B1 slot contract prompt + host adapter (default unchanged, no live calls)
-- `T-278` — PASS · 2026-12-17T07:56:50Z — B1 E-0208 held-out validation: offline audit on saved T-172 answers + bounded real-run plan (no rollout)
 
 ## Stuck-guard
 

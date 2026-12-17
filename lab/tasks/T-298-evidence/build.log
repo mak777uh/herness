@@ -1,0 +1,60 @@
+Сборка herness-v0.2.2-windows-x64: runtime d3220c8 (d3220c8c), UI ui-v0.2.6
+Пересборка образа комнаты в staged runtime (build_room.py --build)...
+собрано
+файлов в образе: 488, хешей снято: 488
+  CLAIMS.md                файлов    1  нет в образе   0  разошлись по содержимому   0
+  NOT-CLAIMED.md           файлов    1  нет в образе   0  разошлись по содержимому   0
+  README.md                файлов    1  нет в образе   0  разошлись по содержимому   0
+  docs                     файлов  256  нет в образе   0  разошлись по содержимому   0
+  lab/failures             файлов   93  нет в образе   0  разошлись по содержимому   0
+  runs/dump                файлов  135  нет в образе   0  разошлись по содержимому   0
+  history/gitlog.txt       файлов    1  нет в образе   0  разошлись по содержимому   0
+образ совпадает с манифестом по составу и содержимому
+Проверка runtime: build_room.py --check (staged)...
+файлов в образе: 488, хешей снято: 488
+  CLAIMS.md                файлов    1  нет в образе   0  разошлись по содержимому   0
+  NOT-CLAIMED.md           файлов    1  нет в образе   0  разошлись по содержимому   0
+  README.md                файлов    1  нет в образе   0  разошлись по содержимому   0
+  docs                     файлов  256  нет в образе   0  разошлись по содержимому   0
+  lab/failures             файлов   93  нет в образе   0  разошлись по содержимому   0
+  runs/dump                файлов  135  нет в образе   0  разошлись по содержимому   0
+  history/gitlog.txt       файлов    1  нет в образе   0  разошлись по содержимому   0
+образ совпадает с манифестом по составу и содержимому
+Упаковка zip...
+Проверка состава/распаковки...
+zip: 8591 записей; запрещённых нет.
+herness: установка из C:\Users\Admin\AppData\Local\Temp\herness-bundle-20261217-195950\unpack
+  runtime -> C:\Users\Admin\AppData\Local\Temp\herness-bundle-20261217-195950\install-test\herness
+  UI      -> C:\Users\Admin\AppData\Local\Temp\herness-bundle-20261217-195950\install-test\herness-ui
+Копирую runtime (данные/ключи в архиве отсутствуют; существующие data не удаляются)...
+Копирую UI...
+
+Ключи (не входят в архив, положите сами):
+  C:\Users\Admin\AppData\Local\Temp\herness-bundle-20261217-195950\install-test\herness\env\secrets\bailian_key.txt
+  C:\Users\Admin\AppData\Local\Temp\herness-bundle-20261217-195950\install-test\herness\env\bridge-token.txt
+  (иные провайдеры — см. README/INSTALL; ключи не логируются и не печатаются)
+Комната read-only: read/list/search; write/shell выключены (S13).
+Запуск: ярлык «herness — комната» или:
+  "C:\Users\Admin\AppData\Local\Temp\herness-bundle-20261217-195950\install-test\herness-ui\herness-ui.exe" --root "C:\Users\Admin\AppData\Local\Temp\herness-bundle-20261217-195950\install-test\herness"
+
+Готово. Если комната не готовится: проверьте WSL2/QEMU/Python, запускайте exe из каталога не C:\111 (Medium), см. INSTALL.
+Проверка установленной копии комнаты (herness-cli --check --deep)...
+root: C:\Users\Admin\AppData\Local\Temp\herness-bundle-20261217-195950\install-test\herness
+мост 8790: ok
+комната: ok
+readiness: deep 3668 ms (сохранён штамп)
+timing: bridge_health 2 ms
+  ✓ root: C:\Users\Admin\AppData\Local\Temp\herness-bundle-20261217-195950\install-test\herness
+  ✓ ядро: vmlinuz-own-hardened2 — есть
+  ✓ образ: core-rs/acc.img (160 МБ) — есть
+  ✓ qemu: C:\Program Files\qemu\qemu-system-x86_64.exe — есть
+  ✓ pwsh: C:\Users\Admin\AppData\Local\Microsoft\WindowsApps\pwsh.exe — есть
+  ✓ python: C:\Users\Admin\AppData\Local\Programs\Python\Python313\python.exe — есть
+  ✓ runtime-шим: C:\Users\Admin\AppData\Local\herness-ui\runtime\python.cmd — есть
+  ✓ wsl.exe — есть
+  ✓ hs-core (musl): есть
+  ✓ манифест: образ совпадает с манифестом по составу и содержимому
+
+Собрано: C:\111\herness-lab\release\out\full-0.2.2\herness-v0.2.2-windows-x64.zip
+Ассеты: C:\111\herness-lab\release\out\full-0.2.2
+SHA256SUMS: C:\111\herness-lab\release\out\full-0.2.2\SHA256SUMS.txt

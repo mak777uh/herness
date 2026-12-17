@@ -1,0 +1,185 @@
+{
+  "passed": 31,
+  "total": 31,
+  "failed": 0,
+  "assets": {
+    "BUILD_INFO.txt": {
+      "sha256": "a9debbb086a3232bdef158d5671075245f6b96023548d90ba059e9cd6a3eb399",
+      "size": 432
+    },
+    "herness-cli.exe": {
+      "sha256": "98f3d90302dd200479b773aef42f46e97a914c35653bf978f1f726a46356fc65",
+      "size": 822784
+    },
+    "herness-ui.exe": {
+      "sha256": "ec6705e0d4ac1d03199c4986267aff17a16509df28d557813a6413a4a01777ea",
+      "size": 11119104
+    },
+    "herness-v0.2.2-windows-x64.zip": {
+      "sha256": "d31d3e56981769f89ba8a643c3e472e14f24fbb4fde27909611588ea1e145089",
+      "size": 48161182
+    },
+    "install.ps1": {
+      "sha256": "e493884aee90b7fbec180006f68853db31aaf44d56bba3e8c0d15bd8d8d72dc5",
+      "size": 5569
+    }
+  },
+  "zip_entries": 8591,
+  "checks": [
+    {
+      "name": "SHA256SUMS has 5 expected assets",
+      "ok": true,
+      "detail": "{'herness-v0.2.2-windows-x64.zip': 'd31d3e56981769f89ba8a643c3e472e14f24fbb4fde27909611588ea1e145089', 'install.ps1': 'e493884aee90b7fbec180006f68853db31aaf44d56bba3e8c0d15bd8d8d72dc5', 'BUILD_INFO.txt': 'a9debbb086a3232bdef158d5671075245f6b96023548d90ba059e9cd6a3eb399', 'herness-ui.exe': 'ec6705e0d4ac1d03199c4986267aff17a16509df28d557813a6413a4a01777ea', 'herness-cli.exe': '98f3d90302dd200479b773aef42f46e97a914c35653bf978f1f726a46356fc65'}"
+    },
+    {
+      "name": "SHA256 herness-v0.2.2-windows-x64.zip",
+      "ok": true,
+      "detail": "want d31d3e56981769f89ba8a643c3e472e14f24fbb4fde27909611588ea1e145089"
+    },
+    {
+      "name": "SHA256 install.ps1",
+      "ok": true,
+      "detail": "want e493884aee90b7fbec180006f68853db31aaf44d56bba3e8c0d15bd8d8d72dc5"
+    },
+    {
+      "name": "SHA256 BUILD_INFO.txt",
+      "ok": true,
+      "detail": "want a9debbb086a3232bdef158d5671075245f6b96023548d90ba059e9cd6a3eb399"
+    },
+    {
+      "name": "SHA256 herness-ui.exe",
+      "ok": true,
+      "detail": "want ec6705e0d4ac1d03199c4986267aff17a16509df28d557813a6413a4a01777ea"
+    },
+    {
+      "name": "SHA256 herness-cli.exe",
+      "ok": true,
+      "detail": "want 98f3d90302dd200479b773aef42f46e97a914c35653bf978f1f726a46356fc65"
+    },
+    {
+      "name": "zip entry count is 8591",
+      "ok": true,
+      "detail": "8591"
+    },
+    {
+      "name": "zip no forbidden entries (incl runs/accept, pycache, intake, secrets)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "zip has no acc.img.lkg",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "zip contains runtime + UI + install",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "zip herness/bin/room_ui.py matches runtime d3220c8c",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "zip herness/bin/telemetry.py matches runtime d3220c8c",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "zip herness/bin/answer_finalization.py matches runtime d3220c8c",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "BUILD_INFO runtime commit full d3220c8c and CI 50103232687",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "BUILD_INFO UI release ui-v0.2.6 and commit 0a38879",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "UI exe/cli SHA equal ui-v0.2.6 released assets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notes contains M1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notes contains НЕ объявляется PASS",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notes contains T-286",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notes contains НЕ развёрнут",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notes contains E-0212",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notes contains v2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notes contains НЕ unseen holdout",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notes contains BUG-007",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notes contains BUG-009",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notes contains не проверялся",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notes contains dry-run",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notes contains d3220c8c",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notes contains ui-v0.2.6",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notes contains 50103232687",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notes no unresolved HTML placeholder",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

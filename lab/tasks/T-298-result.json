@@ -1,0 +1,96 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-298 RC built and verified: v0.2.2 bundle runtime d3220c8c + UI ui-v0.2.6 in lab release/out/full-0.2.2; zip 48161182 bytes sha d31d3e56…; 8591 entries, no forbidden; code matches runtime d3220c8c, UI asset hashes match ui-v0.2.6; build_room --build/--check PASS after staged rebuild; helper clean install rc0 + deep rc0; independent install/deep/reinstall rc0 with intake marker preserved; no publish/tag/public verify_release.",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "T-298 notes draft per RELEASE-FORMAT with limitations M1 provider-bound NOT PASS, T-286 host-level not deployed, E-0212 stopped, EXTERNAL-USE-1 v2 future not run/not unseen, BUG-007/009 open; public installer not verified stated. Helper fixes: main-repo UI fallback, -RebuildRoom staged image (active image stale docs AGENT-GUIDE/RECOVERY; active untouched), cleanup pycache/runs/accept/acc.img.lkg. Active PID5904 alive guard ok; no active/GUI/LLM calls; no raw/bank/sealed changes.",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-298-evidence/REPORT.md",
+      "sha256": "6ad787e1989a449970bd73a3e6b8e166efeba4854ec0d6cf8d5e513ee46c7e58"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-298-evidence/summary.json",
+      "sha256": "b4892d392d1de67c4d6d9c26768478f1266b083884a824665cba95bb9125b7a5"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-298-evidence/release-notes-draft.md",
+      "sha256": "153a7024122684b01bfd4539345b3a0393a44954763ee081448c4f09a4f2490c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-298-evidence/notes.generated.md",
+      "sha256": "30a5d7f7a819dbbfc36efbbb6c8aa59290b05c8dcd677c4aa45279292ceaf61a"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-298-evidence/build.log",
+      "sha256": "2f0f10909fb194db92faa602e37551241fc7976ddbba01e80a3729b23e7053d6"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-298-evidence/independent-verify.txt",
+      "sha256": "5bb451fbcdffa7468cf1f134133522f46e01608e4aaaa13695758a5c49e1ab17"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-298-evidence/assets-verify.json",
+      "sha256": "c83230fddfa374aaea2020ce393112e10ffbe9a2238ce5893fabacddab70a8e4"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-298-evidence/assets-verify.txt",
+      "sha256": "8988ae40fa17691797f90480775c4c033258379e15cd452baf68b503e84ccdf3"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-298-evidence/make_bundle-after.ps1",
+      "sha256": "9cf3d4da24df248ab417f01df97e081ed78673526246767fbecc759dd26aebb9"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-298-evidence/verify_rc.ps1",
+      "sha256": "8511bd625799a8ef7944a55923de19480f4435673c83beb0c9517b5e36f9e2d1"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-298-evidence/verify_assets.py",
+      "sha256": "c8aa9f0609177e2af9c07e67970c4ba2839a3afbb39421d5f3c1e22458cf93ba"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-298-evidence/docs-mismatch.txt",
+      "sha256": "5633b1710ae88961c4e435617542c1b482980d333f4ebbd23adedb76ee036796"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-298-evidence/stage-room-build.log",
+      "sha256": "04f546297b5cee648f7ea552126b9e804fe30888ee4e4d346d69e89be4076aba"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-298-evidence/stage-room-check-after-build.log",
+      "sha256": "f88ffb438d97b8b271b6c7afe72862f23aa52f6f5d536fbdc632d42418f937e8"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-298-evidence/diagnose_docs.py",
+      "sha256": "62e3556a609a28aef4f25a4efffe90cc4877225aff7f6caf88b0651b0246d156"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-298-evidence/code.diff",
+      "sha256": "0d98747fb5cde850bcf7527536df7ea7dae971dddb3093912f38fab883fd2d35"
+    }
+  ],
+  "limitations": "T-298 PASS: RC built/verified locally; no publish/tag/GitHub Release, verify_release not run. Active root image was stale vs d3220c8c docs (AGENT-GUIDE.md, RECOVERY.md) and was NOT changed; fresh image rebuilt in staged runtime only and matches manifest. Notes draft per RELEASE-FORMAT with M1 provider-bound NOT PASS, T-286 host-level not deployed, E-0212 stopped, EXTERNAL-USE-1 v2 future not run/not unseen, BUG-007/009 open; public installer explicitly not verified. Fresh temp evidence referenced: E2E 184437 3/3 PASS strict44; rough-194234 9 PASS + accepted blocked. Helper patched outside repo (main-repo UI asset fallback, -RebuildRoom, cleanup of runs/accept, acc.img.lkg, pycache). No active/GUI/LLM calls; active PID5904 alive, guard ok, active acc.img mtime unchanged; no repo product code changes; no raw/bank/sealed changes. Bundle path in lab release/out/full-0.2.2; zip sha d31d3e56…; notes sha; evidence hashes."
+}

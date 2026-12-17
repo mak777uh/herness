@@ -1,0 +1,5 @@
+T-298 staged prohibited product/frozen files (must be empty):
+
+T-298 staged intake/runs files (must be empty):
+
+Only T-298 evidence/result + board/worklist/agentstate staged; bundle and lab helper patch outside repo; no raw/bank/sealed/active changes.

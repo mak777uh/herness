@@ -1,0 +1,79 @@
+{
+  "task": "T-298 release candidate dry-run: build/verify v0.2.2 full bundle runtime d3220c8c + UI ui-v0.2.6; no publish/tag",
+  "verdict": "PASS (RC built and tested in lab release/out; notes draft; no publish/tag/public verify_release; no active/GUI/LLM calls; no raw/bank/sealed changes)",
+  "start_head": "d3220c8c5f80e4a46473201544d650ede49f6f0f",
+  "output_dir": "C:\\111\\herness-lab\\release\\out\\full-0.2.2",
+  "bundle": {
+    "path": "C:\\111\\herness-lab\\release\\out\\full-0.2.2\\herness-v0.2.2-windows-x64.zip",
+    "bytes": 48161182,
+    "sha256": "d31d3e56981769f89ba8a643c3e472e14f24fbb4fde27909611588ea1e145089"
+  },
+  "assets": {
+    "BUILD_INFO.txt": {
+      "sha256": "a9debbb086a3232bdef158d5671075245f6b96023548d90ba059e9cd6a3eb399",
+      "size": 432
+    },
+    "herness-cli.exe": {
+      "sha256": "98f3d90302dd200479b773aef42f46e97a914c35653bf978f1f726a46356fc65",
+      "size": 822784
+    },
+    "herness-ui.exe": {
+      "sha256": "ec6705e0d4ac1d03199c4986267aff17a16509df28d557813a6413a4a01777ea",
+      "size": 11119104
+    },
+    "herness-v0.2.2-windows-x64.zip": {
+      "sha256": "d31d3e56981769f89ba8a643c3e472e14f24fbb4fde27909611588ea1e145089",
+      "size": 48161182
+    },
+    "install.ps1": {
+      "sha256": "e493884aee90b7fbec180006f68853db31aaf44d56bba3e8c0d15bd8d8d72dc5",
+      "size": 5569
+    }
+  },
+  "zip_entries": 8591,
+  "assets_verify": {
+    "passed": 31,
+    "total": 31,
+    "failed": 0
+  },
+  "build_info": "herness full bundle v0.2.2\nruntime_commit: d3220c8c5f80e4a46473201544d650ede49f6f0f\nruntime_ci: 50103232687 (gates) success\nui_release: ui-v0.2.6\nui_commit: 0a38879234d5a839e594c039301c85b379869df1\nbuilt: 2026-12-17 17:00:20 UTC\nbundle: herness-v0.2.2-windows-x64.zip\ninstall: install.ps1\nS13: read/list/search active; write/shell not active; owner-gated not included.\nSecrets/data/logs/.git/intake/runs are not included.\n",
+  "notes": {
+    "path": "C:\\111\\herness-lab\\release\\out\\full-0.2.2\\notes.md",
+    "draft_sha256": "153a7024122684b01bfd4539345b3a0393a44954763ee081448c4f09a4f2490c",
+    "notes_sha256": "153a7024122684b01bfd4539345b3a0393a44954763ee081448c4f09a4f2490c",
+    "draft_matches_output": true
+  },
+  "tooling_fixes": [
+    "make_bundle.ps1 UI download prefers main repo ui-vX.Y.Z tag, archived fallback; UI commit lookup falls back to runtime repo (resolved 0a38879)",
+    "added -RebuildRoom: rebuild room acc.img in staged runtime only from d3220c8c docs/manifest because active image stale (AGENT-GUIDE.md, RECOVERY.md mismatch); active acc.img untouched",
+    "clean staged runs/accept/room-check.ok, core-rs/acc.img.lkg and __pycache__/*.pyc before zip"
+  ],
+  "helper_sha256": "9cf3d4da24df248ab417f01df97e081ed78673526246767fbecc759dd26aebb9",
+  "ui_asset": {
+    "source": "mak777uh/herness release ui-v0.2.6",
+    "file": "herness-ui-v0.2.6-windows-x64.zip",
+    "bytes": 5129333,
+    "sha256": "94e5a2f95d6e04c6c54edae2cd8ce1f33adbbc815d819845f7820bb775ada240"
+  },
+  "tests": {
+    "build_room_check": "PASS (staged; 488 files/488 hashes; 0 mismatches after -RebuildRoom)",
+    "zip_forbidden": "none; 8591 entries",
+    "helper_install_test": "install rc0; deep rc0; readiness deep 3668 ms",
+    "independent_verify": "install1 rc0; deep1 rc0; reinstall rc0; intake marker preserved; deep2 rc0",
+    "fresh_e2e": "20261217-184437 3/3 PASS, calls 1/1/1, seconds 3.4/5.9/5.7, strict count 44",
+    "fresh_rough10": "20261217-194234 9 PASS + 1 accepted blocked (r-missing-file), calls PASS1/blocked2, 3.0-8.5s, no false-ready/UNKNOWN/stall",
+    "t298_new_llm_calls": 0
+  },
+  "safety": {
+    "no_publish": true,
+    "v022_tag_exists": false,
+    "v022_github_release": "not found",
+    "public_verify_release_run": false,
+    "active_pid": 5904,
+    "active_pid_alive": true,
+    "active_acc_img_mtime": "2026-12-17T19:25:47.1802239+03:00 (unchanged; stage rebuilt only)",
+    "active_guard": "ok",
+    "repo_docs_raw_bank_sealed_unchanged": true
+  },
+  "limitations": "T-298 PASS: RC built/verified locally; no publish/tag/GitHub Release, verify_release not run. Active root image was stale vs d3220c8c docs (AGENT-GUIDE.md, RECOVERY.md) and was NOT changed; fresh image rebuilt in staged runtime only and matches manifest. Notes draft per RELEASE-FORMAT with M1 provider-bound NOT PASS, T-286 host-level not deployed, E-0212 stopped, EXTERNAL-USE-1 v2 future not run/not unseen, BUG-007/009 open; public installer explicitly not verified. Fresh temp evidence referenced: E2E 184437 3/3 PASS strict44; rough-194234 9 PASS + accepted blocked. Helper patched outside repo (main-repo UI asset fallback, -RebuildRoom, cleanup of runs/accept, acc.img.lkg, pycache). No active/GUI/LLM calls; active PID5904 alive, guard ok, active acc.img mtime unchanged; no repo product code changes; no raw/bank/sealed changes. Bundle path in lab release/out/full-0.2.2; zip sha d31d3e56…; notes sha; evidence hashes."
+}
