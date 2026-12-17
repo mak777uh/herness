@@ -15669,7 +15669,7 @@
       "kind": "review",
       "goal": "Owner D-119 chooses living organism; D-117: ontology before capability. QO gate: specify and stage the minimal ontology spine before S1/S2 capabilities: split loopmod into sealed kernel-verifier + unsealed template interpreter with W03 successor/reference equivalence tests; object model Cell/Run/Workspace/Operation/Artifact/Capability as proven minimal contracts; host anchor implementation (not merely design); repair-capacity state/meta-repair organ; demonstrate Dynamic restoration after intervention (not only Structural). Start docs/design if needed; do not big-bang; no new powers/cells/agents/active/keys; every change needs W03/prereg. If owner approval lacking for code, return design/prereg and blockers, not silent work. Consume T-314/T-309 findings. Before capabilities.",
       "acceptance": "Ontology design/prereg + staged implementation plan; Dynamic proof requirements; no big-bang; no new powers.",
-      "status": "open",
+      "status": "blocked",
       "owner": null,
       "impact": 5,
       "cost": "L",
@@ -15682,7 +15682,7 @@
       "evidence": [],
       "limitations": null,
       "reason": null,
-      "question": null,
+      "question": "QF T-317 NO-GO/BLOCKED 0/4 (E1 BLOCKED, E2/E6/E3 NOT_RUN): QO/capability/life-object held; re-entry only by separate owner-approved task/prereg with measured QF data and adjudication; sober read-only harness.",
       "controls": null,
       "trace_id": null,
       "blocked_by": [

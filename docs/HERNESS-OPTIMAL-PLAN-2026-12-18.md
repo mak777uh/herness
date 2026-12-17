@@ -1,6 +1,7 @@
 # HerNess — единая картина и очередь из первых принципов
 
-**Версия:** v3, 18.12.2026 00:05 MSK (v0 — 17.12 23:44; v1 — после D-117; v2 — после D-118; v3 — owner выбрав «Живой организм»). **Статус:** рабочая основа; не реализация и не отмена истории. Имя файла содержит метку внешних заметок 18.12; локальные даты — MSK 18.12.2026.
+**Версия:** v4, 18.12.2026 00:20 MSK (v0 — 17.12 23:44; v1 — после D-117; v2 — после D-118; v3 — owner выбрал «Живой организм»; v4 — результат QF T-317). **Статус:** рабочая основа; не реализация и не отмена истории. Имя файла содержит метку внешних заметок 18.12; локальные даты — MSK 18.12.2026.
+**Revision v4 (T-317, QF):** QF-ворота **NO-GO / BLOCKED (0/4)**: E1 ρ-window BLOCKED (owner_accepted UNJUDGED, нет дохода/ремонта), E2 boundary-ownership NOT_RUN, E6 picture-vs-point NOT_RUN, E3 meta-repair NOT_RUN. **QO/T-318, новые способности и life-object остановлены; удерживается sober read-only harness.** Повторный вход — только отдельная owner-approved задача/prereg с измеренными QF-данными и adjudication. T-318 переведён в blocked. T-314 PASS (design only).
 **Revision v3 (owner, D-119) — ПРИОРИТЕТ:** владелец явно выбрал **«Живой организм»**. Это отменяет выбор v1/v2 «слуга-организация». Цель — **adaptation-per-lifetime**, life-lens D-114 снова несущая, D-117 порядок обязателен: **QF (E1/E2/E6/E3) — ворота до способности; QO (split loopmod + объектная модель + anchor implementation + ремонт) — до capability; Dynamic proof, не только Structural.** Q0 остаётся истинностью/обменом; v1/v2 сохраняются как история. Ответы D-119: egress public+project-internal, confidential по approval, secret никогда; любой провайдер из настроек; retention как сейчас у текущего провайдера; key/custody — варианты/цена позже; судья EXTERNAL-USE-2 — отдельный LLM по запечатанной рубрике; baseline — новые вопросы из истории владельца.
 **Revision v2 (D-118, историческая часть):** Model Egress/Data Disclosure; полное enforcement-покрытие активных read/list/search; T-309 add-on completeness/атомарный Ledger+Artifact; EXTERNAL-USE-2 отдельно; Code Workbench offline до S4; ISF_j по компонентам; ≤1500 LOC — не цель; T-312…T-316.
 **Revision v1 (D-117, отменена v3):** выбор «проверяемая организация на службе у владельца, а не биологический организм»; life-lens research-only; Q0→Q1→Q2→Q3. Сохранено только как история решения.
@@ -342,3 +343,31 @@ Maintenance/Recovery: dependency graph, LKG, safe mode, watchdog,
 T-311 PASS (temp-root, no active): 3 attempts; S0-T1 — preflight infra failure before LLM (0 calls, raw preserved, not retried); S0-T2 PASS (HSJ3, 1 call, 1479 tokens); S0-T3 PASS (93, 2 calls, 3147 tokens); total 3 internal calls, 4626 tokens, 30.8 s; false_completion 0; silence 1; owner_accepted = **UNJUDGED**. No pass@1/pass²/generalization claim. Next: owner/lead adjudication of the two measured answers; then QF gates. T-308/S1 remains prereg only; no pilot.
 
 **Итог v3:** HerNess идёт как **живая проверяемая организация** (выбор владельца); v1/v2 «слуга» — исторический слой. Очередь: Q0' → QF (T-317) → QO (T-318) → QC → QL → QE. Любая жизнь-претензия должна иметь заявленное ρ/окно/критерий и kill-условие; ничего не объявляем найденным до измерения.
+
+---
+
+## 16. QF-результат T-317 и удержание (18.12.2026 00:20 MSK)
+
+T-317 (room-ui, PASS as an audit/prereg task) оценил QF-ворота по уже имеющимся результатам T-311 и без новых `/ask`/LLM/сети/кода/ключей/активных изменений.
+
+| gate | результат | причина |
+|---|---|---|
+| E1 ρ-window | **BLOCKED** | `owner_accepted` = UNJUDGED; дохода нет; maintenance/damage/repair не измерены; ρ не вычислим; нахождение в окне [0.05,0.40] не показано |
+| E2 boundary-ownership/closure price (arm C) | **NOT_RUN/BLOCKED** | нет closed twin, плеча C, износа/дохода/цены; T-311 — обычные read-only lookup-задачи, не boundary-эксперимент |
+| E6 picture-vs-point payoff | **NOT_RUN/BLOCKED** | только point read/list/search; нет structured picture/AST/radius arm, равнобюджетного A/B |
+| E3 meta-repair | **NOT_RUN/BLOCKED** | нет adjudicator/meta-repair/repair-capacity; preflight-сбой T-311 исправлен runner/человеком, не автономным meta-repair |
+
+Усреднение запрещено; auto-exact 2/3 из T-311 не компенсирует отсутствие этих измерений. **QF = NO-GO/BLOCKED (0/4).**
+
+### Решение (немедленно)
+
+- **Не переходим к QO/T-318, новым способностям, S1/S2/S3/S4/S5 или life-object на текущем субстрате.**
+- **Удерживается sober read-only harness**: 3 активных инструмента (`read/list/search`), Q0-правки/дизайн-документы остаются в силе; откатывать runtime не нужно, т.к. life-код не строился.
+- **T-318 → blocked**; QF-ворот не пройдены, формальная зависимость T-317 закрыта, но решение — hold.
+- **Повторный вход** — только отдельная **owner-approved** задача/prereg с реально измеренными QF-данными и adjudication; не новые аудиты/планы и не «ещё один заход» без данных.
+- T-314 PASS (evidence completeness/atomic Ledger+Artifact design, `743d027a`; merged in `699d8ee8`): дизайн, не реализация; HSJ3/host anchor/атомарный протокол пока не реализованы. T-309/T-314 — исходные дизайн-вклады для возможного будущего QO; они не являются основанием обойти QF.
+
+### Что это значит для README/репозитория
+
+- README и docs/GOAL.md/ARCHITECTURE.md обновлены: цель — живой организм по выбору владельца D-119, но **QF NO-GO** и QO остановлен; никаких заявлений о «живой организации» или self-maintenance нет.
+- Следующая работа — только Q0-безопасность/истина/точность и подготовка owner-approved QF-измерений (если владелец захочет повторный вход); не capability.
