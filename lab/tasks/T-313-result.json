@@ -9,27 +9,27 @@
     {
       "kind": "file",
       "ref": "lab/reports/T-313-ACTIVE-ENFORCEMENT-COVERAGE.md",
-      "sha256": "c0a39477b6d7cb412228f62adea9877637bebee7e8ecbc3f61927671c00885a5"
+      "sha256": "a87bf84554a282cba0c2da72c3730e4b56146910e12f87ae179e0aec4a3b1bc0"
     },
     {
       "kind": "file",
       "ref": "lab/reports/T-313-ACTIVE-ENFORCEMENT-COVERAGE.json",
-      "sha256": "dac486f90e30f350549313818cbe4c9b6eba104ff46d2b0e8df494394fecab1f"
+      "sha256": "0f58ce6218f98028b1bd22589b1cf6d1692fade66acb1c784b02546e00572a9d"
     },
     {
       "kind": "file",
       "ref": "research/outputs/enforcement-active-coverage.json",
-      "sha256": "dac486f90e30f350549313818cbe4c9b6eba104ff46d2b0e8df494394fecab1f"
+      "sha256": "0f58ce6218f98028b1bd22589b1cf6d1692fade66acb1c784b02546e00572a9d"
     },
     {
       "kind": "file",
       "ref": "lab/tasks/T-313-evidence/REPORT.md",
-      "sha256": "7c3950bf6b1c90f495350fcacec973ab2ba9a440497cd467202bb3eff99f1944"
+      "sha256": "37ba47de8185d94b0bfbcca3be4fff07849e84c36aea596ef222aea94c20dfbe"
     },
     {
       "kind": "file",
       "ref": "lab/tasks/T-313-evidence/summary.json",
-      "sha256": "88eba57b0a1709ef6dbf61b4ba51c3d5d76c37f183581fe2b2e7f36c1ba50b1c"
+      "sha256": "64969a9feb9419a8f691a85c1acc8cbcfa19b3e49670ee0cb79bb31a6677b0db"
     },
     {
       "kind": "file",
@@ -64,7 +64,7 @@
     {
       "kind": "file",
       "ref": "lab/tasks/T-313-evidence/build_coverage.py",
-      "sha256": "030c1baaab2c9a6810cdb281fc095d163c256c0d44a594556aca188db9c58623"
+      "sha256": "ffe789b5b976e6fd3cde0932531bfe2b225338f57dedb6469135af337648260c"
     },
     {
       "kind": "file",
@@ -80,7 +80,12 @@
       "kind": "file",
       "ref": "lab/tasks/T-313-evidence/code.diff",
       "sha256": "3fa8b05676c0e816ba9b74c70866eb05769c29bc58d0faaa1a0def46ab3a2885"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-313-evidence/bridge-profile-r1.log",
+      "sha256": "4bda45619853e08375b9d5d15c3a830054900404bc59f71ac1bb2f160db56660"
     }
   ],
-  "limitations": "Evidence/classification and existing tests only; no implementation/new powers/activation; gaps recorded: read line_count/200-line/64KiB, read >1MiB exceed test absent, list/search output_bytes/query256/timeouts/cpu/mem/fds, search card/runtime mismatches, no setrlimit, net special not active/no card/no live test; QF-hold T-317 NO-GO, T-318 blocked; no new audits before measured exchange."
+  "limitations": "Evidence/classification and existing tests only; no implementation/new powers/activation; gaps recorded: read line_count/200-line/64KiB, read >1MiB exceed test absent, list/search output_bytes/query256/timeouts/cpu/mem/fds, search card/runtime mismatches, no setrlimit, net special not active/no card/no live test; QF-hold T-317 NO-GO, T-318 blocked; no new audits before measured exchange. Bridge gate fix: raw bridge literal removed from T-313 evidence/report; bridge_policy PASS; test_bridge_profile_r1 12/12; no product code."
 }

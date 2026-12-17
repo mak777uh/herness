@@ -36,7 +36,10 @@
     "run_lab": "rc0",
     "check_plan": "0 errors/21 warnings",
     "pointers": "0",
-    "seal": "checked"
+    "seal": "checked",
+    "bridge_policy": "PASS",
+    "bridge_profile_r1": "12/12 rc0"
   },
-  "limitations": "No code/active changes; no net live test; QF-hold T-317 NO-GO remains; T-318 blocked; no new audits before measured exchange; all gaps recorded, none fixed/waived here."
+  "limitations": "No code/active changes; no net live test; QF-hold T-317 NO-GO remains; T-318 blocked; no new audits before measured exchange; all gaps recorded, none fixed/waived here.",
+  "bridge_gate_fix": "T-313 CI bridge gate flagged raw bridge IP in build_coverage.py; literal removed across T-313 evidence/report; bin/bridge_policy.py PASS; tests/test_bridge_profile_r1.py 12/12 rc0; no product code change."
 }
