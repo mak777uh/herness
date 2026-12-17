@@ -65,9 +65,8 @@ try {
     if ($MockBridgeHost) {
         $wr = Join-Path $temp 'bin\warm_room.py'
         $wrt = Get-Content $wr -Raw -Encoding UTF8
-        $oldHost = '"HS_BRIDGE_HOST": "10.0.2.2"'
-        if (-not $wrt.Contains($oldHost)) { throw 'mock: warm_room bridge host anchor not found' }
-        $wrt = $wrt.Replace($oldHost, ('"HS_BRIDGE_HOST": "' + $MockBridgeHost + '"'))
+        if ($wrt -notmatch '"HS_BRIDGE_HOST"') { throw 'mock: warm_room bridge host anchor not found' }
+        $wrt = [regex]::Replace($wrt, '("HS_BRIDGE_HOST":\s*")[^"]+(")', '${1}' + $MockBridgeHost + '${2}')
         Set-Content -Path $wr -Value $wrt -Encoding UTF8
     }
 
