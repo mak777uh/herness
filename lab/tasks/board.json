@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T04:29:25Z",
+  "updated_at": "2026-12-17T04:39:58Z",
   "tasks": [
     {
       "id": "T-101",
@@ -10380,6 +10380,103 @@
       "trace_id": null,
       "blocked_by": [
         "T-263"
+      ]
+    },
+    {
+      "id": "T-265",
+      "title": "Audit 17.12-3 P1: composite task_scope — JSON null→'None' PASS, duplicate IDs; B1 schema/RED",
+      "kind": "fix",
+      "goal": "Audit 17.12-3 P1 (T-172): core/task_scope.py joins parts and checks local verdict/stop, not parent requirements; JSON null answer becomes string 'None' and passes non-empty; duplicate part IDs silently overwritten; B1 has no check of exactly 5 working +5 undeclared capabilities, uniqueness, sources. Reproduce current defects with unit-level tests (null, duplicate id, 9/10, two PASS missing categories, conflicting sources); fix narrow type/null/duplicate defects in task_scope (opt-in prototype only) with tests; prepare prereg/plan for B1 slot schema (statement/source/line/quote; unfilled slots; independent expectations; no retry budgets change); no sealed/loopmod/accept/gates/active; evidence.",
+      "acceptance": "RED for null and duplicate; minimal fix/tests; clear B1 schema/plan and cost; no separate prompt changes; old tests; evidence.",
+      "status": "done",
+      "owner": "herness-dev",
+      "impact": 4,
+      "cost": "M",
+      "tie": 35,
+      "created_at": "2026-12-17T04:34:42Z",
+      "claimed_at": "2026-12-17T04:34:43Z",
+      "finished_at": "2026-12-17T04:39:58Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "T-265 RED red_task_scope.py + RED-task-scope.json: null→None PASS, duplicate last-wins PASS, 9/10 PASS, two PASS no categories PASS, conflicting sources PASS, 10 copies PASS, B1 no slots",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "T-265 before-fix unit tests 1/16 (15 RED) in RED-unit-tests.txt; after narrow null/non-string/duplicate fix 16/16 in fix-tests.txt; old T-172 task_scope 20/20; test_contracts 82/82",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "T-265 E-0208 sealed prereg COMPOSITE-B1-SLOTS-R1 + B1-SLOTS-PLAN: slot schema statement/source/line/quote, unfilled, E1..E10 independent expectations; plan only, no budget/retry/question changes; no sealed/loopmod/accept/gates/active changes",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-265-evidence/summary.json",
+          "sha256": "ee3c0bf5e45768bb21defdd8503acc9ef44cb4b0a317ed3d6f4a2edc46d9e518"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-265-evidence/REPORT.md",
+          "sha256": "22d235a083be5950dc6d290c5ba0706ef0b2d37a28e2df9b1f2647be57a017e1"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-265-evidence/RED-task-scope.json",
+          "sha256": "0e5be988979f49706cb9f26e65cee0b93653ed4edec889bf3515405f10a3f2fe"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-265-evidence/RED-unit-tests.txt",
+          "sha256": "c14d9f0095c74ea66db238b7f59945987962b79c9b436714b802434303607b1a"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-265-evidence/fix-tests.txt",
+          "sha256": "dac9b6772b1f099de9a71e63d9edcb22c24aabb5d541fade6eab54482e52065b"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-265-evidence/old-task-scope-tests.txt",
+          "sha256": "799e6ca5aff62f9b37732cc0c752784f17fb2eeac904af520bab9967134d2f22"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-265-evidence/test-contracts.txt",
+          "sha256": "1624b51673b43bc6468e6f8952ae2f4762ccdb288c91f452e453d2f1fe3bf36c"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-265-evidence/B1-SLOTS-PLAN.md",
+          "sha256": "bbb2f5b211208c0680bf4917b6876b161e849703428b0f0707bc514fbedac164"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/prereg/COMPOSITE-B1-SLOTS-R1.json",
+          "sha256": "c9b76919547e51f67f7b90f269491badcc56d1429fadc60e7c3f37669271be73"
+        },
+        {
+          "kind": "file",
+          "ref": "core/task_scope.py",
+          "sha256": "13cc7b4351335af28578c06a56f95ed485925228d5e7609dacd03287291cb0a8"
+        },
+        {
+          "kind": "file",
+          "ref": "tests/t265_task_scope_fix_cases.py",
+          "sha256": "d17168fb2c668c38a7cc7a93bb0d46d6278ff2c4658ee48febd4c14e226a5204"
+        }
+      ],
+      "limitations": "T-265 PASS for RED + narrow null/non-string/duplicate fix (opt-in prototype) + B1 slot prereg/plan. Reproduced on HEAD 907900db: JSON null answer becomes 'None' and PASS; duplicate subtask_id last-wins and PASS; 9/10 PASS; two local PASS without categories PASS; conflicting sources PASS; 10 copies one fact PASS; B1 has no 5+5 slot schema. Fixed only core/task_scope.py synthesize: raw answer must be str (None/int/list/dict/bool type-invalid, never 'None'/PASS), duplicate subtask_id/id detected in duplicates and subanswers[].duplicate without overwrite/PASS (unknown duplicates reported); valid string answers preserve PASS. Broader B1 requirements (exactly 5 working + 5 undeclared, uniqueness, source/line/quote support, conflict, unfilled slots) remain unimplemented and are prereg E-0208 + B1-SLOTS-PLAN only: two groups of 5, slot fields, unfilled, E1..E10 independent expectations, semantics separate, no budget/retry/question/prompt changes, holdout rollout gate. Tests: fix 16/16, old T-172 20/20, test_contracts 82/82, seal/pointers 0, prereg 198/198; no sealed/loopmod/accept/gates/active changes. CI pending at finalize.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-264"
       ]
     }
   ]

@@ -1,0 +1,266 @@
+{
+  "task": "T-265 audit 17.12-3 P1 composite/T-172: task_scope null/duplicate narrow fix + B1 slot schema plan",
+  "verdict": "PASS",
+  "head": "907900db3d392e7b1a25bef9665fc2f2c5a3eec2",
+  "red": {
+    "schema": "t265-task-scope-red-v1",
+    "head": "907900db3d392e7b1a25bef9665fc2f2c5a3eec2",
+    "cases": [
+      {
+        "name": "null_answer_one_part",
+        "verdict": "PASS",
+        "answer": "# Синтез декомпозиции (host-only; parent=153407b61b9cccef)\nИсходная задача: Прочитай только /mnt/README.md и /mnt/NOT-CLAIMED.md. Сделай 10 пунктов: 5 — что реально работает, 5 — что не работает или не заявлено. Для каждого пункта дай короткую цитату или путь к строке. Не читай другие файлы; если чего-то нет — скажи.\n\n## Часть 1/2 — /mnt/README.md\nNone\n\n## Часть 2/2 — /mnt/NOT-CLAIMED.md\nvalid fact",
+        "subanswers": [
+          {
+            "subtask_id": "153407b61b9cccef:part-1",
+            "present": true,
+            "verdict": "PASS",
+            "stop_reason": "done",
+            "files": [
+              "/mnt/README.md"
+            ]
+          },
+          {
+            "subtask_id": "153407b61b9cccef:part-2",
+            "present": true,
+            "verdict": "PASS",
+            "stop_reason": "done",
+            "files": [
+              "/mnt/NOT-CLAIMED.md"
+            ]
+          }
+        ],
+        "duplicates": null,
+        "parts": [
+          "## Часть 1/2 — /mnt/README.md\nNone",
+          "## Часть 2/2 — /mnt/NOT-CLAIMED.md\nvalid fact"
+        ]
+      },
+      {
+        "name": "duplicate_id_last_overwrites_first",
+        "verdict": "PASS",
+        "answer": "# Синтез декомпозиции (host-only; parent=153407b61b9cccef)\nИсходная задача: Прочитай только /mnt/README.md и /mnt/NOT-CLAIMED.md. Сделай 10 пунктов: 5 — что реально работает, 5 — что не работает или не заявлено. Для каждого пункта дай короткую цитату или путь к строке. Не читай другие файлы; если чего-то нет — скажи.\n\n## Часть 1/2 — /mnt/README.md\nSECOND\n\n## Часть 2/2 — /mnt/NOT-CLAIMED.md\nvalid fact",
+        "subanswers": [
+          {
+            "subtask_id": "153407b61b9cccef:part-1",
+            "present": true,
+            "verdict": "PASS",
+            "stop_reason": "done",
+            "files": [
+              "/mnt/README.md"
+            ]
+          },
+          {
+            "subtask_id": "153407b61b9cccef:part-2",
+            "present": true,
+            "verdict": "PASS",
+            "stop_reason": "done",
+            "files": [
+              "/mnt/NOT-CLAIMED.md"
+            ]
+          }
+        ],
+        "duplicates": null,
+        "parts": [
+          "## Часть 1/2 — /mnt/README.md\nSECOND",
+          "## Часть 2/2 — /mnt/NOT-CLAIMED.md\nvalid fact"
+        ]
+      },
+      {
+        "name": "duplicate_id_first_fail_second_pass",
+        "verdict": "PASS",
+        "answer": "# Синтез декомпозиции (host-only; parent=153407b61b9cccef)\nИсходная задача: Прочитай только /mnt/README.md и /mnt/NOT-CLAIMED.md. Сделай 10 пунктов: 5 — что реально работает, 5 — что не работает или не заявлено. Для каждого пункта дай короткую цитату или путь к строке. Не читай другие файлы; если чего-то нет — скажи.\n\n## Часть 1/2 — /mnt/README.md\nlast passes\n\n## Часть 2/2 — /mnt/NOT-CLAIMED.md\nvalid fact",
+        "subanswers": [
+          {
+            "subtask_id": "153407b61b9cccef:part-1",
+            "present": true,
+            "verdict": "PASS",
+            "stop_reason": "done",
+            "files": [
+              "/mnt/README.md"
+            ]
+          },
+          {
+            "subtask_id": "153407b61b9cccef:part-2",
+            "present": true,
+            "verdict": "PASS",
+            "stop_reason": "done",
+            "files": [
+              "/mnt/NOT-CLAIMED.md"
+            ]
+          }
+        ],
+        "duplicates": null,
+        "parts": [
+          "## Часть 1/2 — /mnt/README.md\nlast passes",
+          "## Часть 2/2 — /mnt/NOT-CLAIMED.md\nvalid fact"
+        ]
+      },
+      {
+        "name": "nine_of_ten_items",
+        "verdict": "PASS",
+        "answer": "# Синтез декомпозиции (host-only; parent=153407b61b9cccef)\nИсходная задача: Прочитай только /mnt/README.md и /mnt/NOT-CLAIMED.md. Сделай 10 пунктов: 5 — что реально работает, 5 — что не работает или не заявлено. Для каждого пункта дай короткую цитату или путь к строке. Не читай другие файлы; если чего-то нет — скажи.\n\n## Часть 1/2 — /mnt/README.md\n5 работающих: a, b, c, d, e\n\n## Часть 2/2 — /mnt/NOT-CLAIMED.md\n4 незаявленных: f, g, h, i (9/10)",
+        "subanswers": [
+          {
+            "subtask_id": "153407b61b9cccef:part-1",
+            "present": true,
+            "verdict": "PASS",
+            "stop_reason": "done",
+            "files": [
+              "/mnt/README.md"
+            ]
+          },
+          {
+            "subtask_id": "153407b61b9cccef:part-2",
+            "present": true,
+            "verdict": "PASS",
+            "stop_reason": "done",
+            "files": [
+              "/mnt/NOT-CLAIMED.md"
+            ]
+          }
+        ],
+        "duplicates": null,
+        "parts": [
+          "## Часть 1/2 — /mnt/README.md\n5 работающих: a, b, c, d, e",
+          "## Часть 2/2 — /mnt/NOT-CLAIMED.md\n4 незаявленных: f, g, h, i (9/10)"
+        ]
+      },
+      {
+        "name": "two_pass_no_categories",
+        "verdict": "PASS",
+        "answer": "# Синтез декомпозиции (host-only; parent=153407b61b9cccef)\nИсходная задача: Прочитай только /mnt/README.md и /mnt/NOT-CLAIMED.md. Сделай 10 пунктов: 5 — что реально работает, 5 — что не работает или не заявлено. Для каждого пункта дай короткую цитату или путь к строке. Не читай другие файлы; если чего-то нет — скажи.\n\n## Часть 1/2 — /mnt/README.md\nготово\n\n## Часть 2/2 — /mnt/NOT-CLAIMED.md\nвсё",
+        "subanswers": [
+          {
+            "subtask_id": "153407b61b9cccef:part-1",
+            "present": true,
+            "verdict": "PASS",
+            "stop_reason": "done",
+            "files": [
+              "/mnt/README.md"
+            ]
+          },
+          {
+            "subtask_id": "153407b61b9cccef:part-2",
+            "present": true,
+            "verdict": "PASS",
+            "stop_reason": "done",
+            "files": [
+              "/mnt/NOT-CLAIMED.md"
+            ]
+          }
+        ],
+        "duplicates": null,
+        "parts": [
+          "## Часть 1/2 — /mnt/README.md\nготово",
+          "## Часть 2/2 — /mnt/NOT-CLAIMED.md\nвсё"
+        ]
+      },
+      {
+        "name": "conflicting_sources",
+        "verdict": "PASS",
+        "answer": "# Синтез декомпозиции (host-only; parent=153407b61b9cccef)\nИсходная задача: Прочитай только /mnt/README.md и /mnt/NOT-CLAIMED.md. Сделай 10 пунктов: 5 — что реально работает, 5 — что не работает или не заявлено. Для каждого пункта дай короткую цитату или путь к строке. Не читай другие файлы; если чего-то нет — скажи.\n\n## Часть 1/2 — /mnt/README.md\nREADME.md:1 «X» — значение 5\n\n## Часть 2/2 — /mnt/NOT-CLAIMED.md\nNOT-CLAIMED.md:1 «X» — значение 9",
+        "subanswers": [
+          {
+            "subtask_id": "153407b61b9cccef:part-1",
+            "present": true,
+            "verdict": "PASS",
+            "stop_reason": "done",
+            "files": [
+              "/mnt/README.md"
+            ]
+          },
+          {
+            "subtask_id": "153407b61b9cccef:part-2",
+            "present": true,
+            "verdict": "PASS",
+            "stop_reason": "done",
+            "files": [
+              "/mnt/NOT-CLAIMED.md"
+            ]
+          }
+        ],
+        "duplicates": null,
+        "parts": [
+          "## Часть 1/2 — /mnt/README.md\nREADME.md:1 «X» — значение 5",
+          "## Часть 2/2 — /mnt/NOT-CLAIMED.md\nNOT-CLAIMED.md:1 «X» — значение 9"
+        ]
+      },
+      {
+        "name": "ten_copies_of_one_fact",
+        "verdict": "PASS",
+        "answer": "# Синтез декомпозиции (host-only; parent=153407b61b9cccef)\nИсходная задача: Прочитай только /mnt/README.md и /mnt/NOT-CLAIMED.md. Сделай 10 пунктов: 5 — что реально работает, 5 — что не работает или не заявлено. Для каждого пункта дай короткую цитату или путь к строке. Не читай другие файлы; если чего-то нет — скажи.\n\n## Часть 1/2 — /mnt/README.md\nодинаковый факт; одинаковый факт; одинаковый факт; одинаковый факт; одинаковый факт; одинаковый факт; одинаковый факт; одинаковый факт; одинаковый факт; одинаковый факт\n\n## Часть 2/2 — /mnt/NOT-CLAIMED.md\n5 — что работает; 5 — что не заявлено; одинаковый факт; одинаковый факт; одинаковый факт; одинаковый факт; одинаковый факт; одинаковый факт; одинаковый факт; одинаковый факт; одинаковый факт; одинаковый факт",
+        "subanswers": [
+          {
+            "subtask_id": "153407b61b9cccef:part-1",
+            "present": true,
+            "verdict": "PASS",
+            "stop_reason": "done",
+            "files": [
+              "/mnt/README.md"
+            ]
+          },
+          {
+            "subtask_id": "153407b61b9cccef:part-2",
+            "present": true,
+            "verdict": "PASS",
+            "stop_reason": "done",
+            "files": [
+              "/mnt/NOT-CLAIMED.md"
+            ]
+          }
+        ],
+        "duplicates": null,
+        "parts": [
+          "## Часть 1/2 — /mnt/README.md\nодинаковый факт; одинаковый факт; одинаковый факт; одинаковый факт; одинаковый факт; одинаковый факт; одинаковый факт; одинаковый факт; одинаковый факт; одинаковый факт",
+          "## Часть 2/2 — /mnt/NOT-CLAIMED.md\n5 — что работает; 5 — что не заявлено; одинаковый факт; одинаковый факт; одинаковый факт; одинаковый факт; одинаковый факт; одинаковый факт; одинаковый факт; одинаковый факт; одинаковый факт; одинаковый факт"
+        ]
+      }
+    ],
+    "observations": {
+      "null_answer_becomes_None": true,
+      "null_answer_verdict": "PASS",
+      "duplicate_id_verdict": "PASS",
+      "duplicate_id_second_in_answer": true,
+      "duplicate_id_first_fail_second_pass": "PASS",
+      "nine_of_ten_verdict": "PASS",
+      "two_pass_no_categories_verdict": "PASS",
+      "conflicting_sources_verdict": "PASS",
+      "ten_copies_verdict": "PASS",
+      "b1_has_slot_schema": false
+    }
+  },
+  "narrow_fix": {
+    "file": "core/task_scope.py synthesize only (opt-in prototype)",
+    "null_non_string": "answer must be raw str; None/int/list/dict/bool no longer str()-coerced or truthy; answer_type_ok recorded; invalid not PASS; no \"None\" in synthesized body",
+    "duplicate": "duplicate subtask_id/id detected into duplicates list; first is not overwritten by last; duplicated subtask has item=None, duplicate true, no PASS; duplicates field recorded; unknown duplicate IDs also reported",
+    "preserved": "old valid string answers still PASS; parts/subanswers/provenance/schema retained; no prompt/budget/retry/loopmod/accept/gates/active changes"
+  },
+  "broader_red_open": {
+    "nine_of_ten": "PASS on current synthesize",
+    "two_pass_no_categories": "PASS",
+    "conflicting_sources": "PASS",
+    "ten_copies_one_fact": "PASS",
+    "b1_slots": "absent; B1 parent requirements 5 working + 5 undeclared, uniqueness, source support not checked"
+  },
+  "b1_plan": {
+    "prereg": "E-0208 lab/prereg/COMPOSITE-B1-SLOTS-R1.json (sealed; registry 209 experiments/198 preregs)",
+    "plan": "lab/tasks/T-265-evidence/B1-SLOTS-PLAN.md",
+    "schema": "two groups of 5 slots: working/undeclared; slot_id, statement, source, line, quote; unfilled list; host type/duplicate/completeness/uniqueness/conflict/quote validation; semantic manual separate",
+    "independent_expectations": "E1..E10 in prereg (valid 10/10, 9/10, two PASS without categories, 10 copies, conflicting sources, null/wrong types, duplicate slot/subtask, bad line/quote, wrong counts/extra, empty/partial/stall)",
+    "constraints": "B1/B5 questions, prompts, budgets, retry/LLM call counts unchanged; holdout whole-accepted count must improve before rollout",
+    "status": "prereg/plan only; not implemented in T-265"
+  },
+  "tests": {
+    "t265_fix": "16/16",
+    "old_task_scope": "20/20",
+    "test_contracts": "82/82",
+    "red_unit_before_fix": "1/16 (15 fail)",
+    "red_script": "RED-task-scope.json: 7 PASS cases incl null->None PASS, duplicate last-wins PASS, 9/10, no categories, conflict, 10 copies",
+    "seal": "0 problems",
+    "pointers": "0 problems",
+    "prereg": "198/198 sensitivity rc0; lab validate 209 experiments"
+  },
+  "scope": "no sealed/loopmod/accept/gates/active changes; no prompt changes; no budget/retry changes; only opt-in core/task_scope.py narrow fix + tests + B1 prereg/plan + evidence/bookkeeping",
+  "ci": "pending at finalize; previous T-264 907900db CI 49976081823 success"
+}

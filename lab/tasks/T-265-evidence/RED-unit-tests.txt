@@ -1,0 +1,17 @@
+[ok] control: valid non-empty string answers still PASS
+[FAIL] non-string answer None never becomes a PASS string
+[FAIL] non-string answer None is marked type-invalid
+[FAIL] non-string answer int never becomes a PASS string
+[FAIL] non-string answer int is marked type-invalid
+[FAIL] non-string answer list never becomes a PASS string
+[FAIL] non-string answer list is marked type-invalid
+[FAIL] non-string answer dict never becomes a PASS string
+[FAIL] non-string answer dict is marked type-invalid
+[FAIL] non-string answer bool never becomes a PASS string
+[FAIL] non-string answer bool is marked type-invalid
+[FAIL] both JSON null answers cannot PASS
+[FAIL] duplicate subtask_id cannot silently overwrite and PASS
+[FAIL] duplicate subtask is flagged in subanswers/provenance
+[FAIL] duplicate first FAIL / second PASS cannot become PASS
+[FAIL] duplicate ids of unknown subtasks are reported, not dropped completely
+T-265 task_scope fix: 1/16 ok; провалов: 15

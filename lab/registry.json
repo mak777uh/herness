@@ -2141,6 +2141,15 @@
    "status": "running",
    "updated": "2026-12-17",
    "note": "T-264; R19 E-0207; loopmod 294763d5…; main b27a10e9…; W03 9/9; W18 14/14; T157 8/8; test_contracts; CI pending."
+  },
+  {
+   "id": "E-0208",
+   "title": "COMPOSITE-B1-SLOTS-R1: B1 5+5 slot schema with statement/source/line/quote, unfilled slots, host validation (T-265 successor candidate)",
+   "hypothesis": "Mandatory B1 5 working + 5 undeclared slots with typed statement/source/line/quote and host validation/unfilled/duplicates/conflicts prevents 9/10, two PASS without categories, ten copies and conflicting sources from passing, without changing questions/budgets/retries.",
+   "prereg": "lab/prereg/COMPOSITE-B1-SLOTS-R1.json",
+   "status": "open",
+   "updated": "2026-12-17",
+   "note": "T-265 prereg/plan only; not implemented; successor required; independent expectations E1-E10."
   }
  ]
 }

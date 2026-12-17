@@ -106,26 +106,35 @@ def synthesize(plan: dict[str, Any], subanswers: list[dict[str, Any]]) -> dict[s
         raise ValueError("plan is not a decomposed task")
     subtasks = plan.get("subtasks") or []
     by_id = {}
+    duplicate_ids: set[str] = set()
     for item in subanswers or []:
         if isinstance(item, dict):
             sid = item.get("subtask_id") or item.get("id")
             if sid:
-                by_id[sid] = item
+                if sid in by_id:
+                    duplicate_ids.add(sid)
+                else:
+                    by_id[sid] = item
     parts = []
     ok = True
     seen = []
     for st in subtasks:
         sid = st.get("id")
-        item = by_id.get(sid)
-        answer = str((item or {}).get("answer", "")).strip()
+        duplicated = sid in duplicate_ids
+        item = None if duplicated else by_id.get(sid)
+        raw_answer = item.get("answer") if isinstance(item, dict) else None
+        answer_type_ok = isinstance(raw_answer, str)
+        answer = raw_answer.strip() if answer_type_ok else ""
         verdict = str((item or {}).get("verdict", "")).upper()
         stop = str((item or {}).get("stop_reason", "")).lower()
-        good = bool(item) and bool(answer) and verdict == "PASS" and stop not in {
-            "stall", "steps_exhausted", "truncated", "provider-empty", "model-error"
-        }
+        good = bool(item) and not duplicated and answer_type_ok and bool(answer) \
+            and verdict == "PASS" and stop not in {
+                "stall", "steps_exhausted", "truncated", "provider-empty", "model-error"
+            }
         ok = ok and good
         seen.append({"subtask_id": sid, "present": bool(item), "verdict": verdict or None,
-                     "stop_reason": stop or None, "files": st.get("files", [])})
+                     "stop_reason": stop or None, "files": st.get("files", []),
+                     "duplicate": duplicated, "answer_type_ok": answer_type_ok})
         parts.append(f"## Часть {st.get('index')}/{len(subtasks)} — {', '.join(st.get('files', []))}\n{answer or '(нет ответа)'}")
     present = sum(1 for x in seen if x["present"] and x["verdict"] == "PASS")
     verdict = "PASS" if subtasks and ok and len(seen) == len(subtasks) else (
@@ -136,7 +145,8 @@ def synthesize(plan: dict[str, Any], subanswers: list[dict[str, Any]]) -> dict[s
             "parent_sha256": plan.get("parent_sha256"),
             "parent_task": plan.get("parent_task", ""), "answer": body, "parts": parts,
             "subanswers": seen, "provenance": {"parent": plan.get("parent_sha256"),
-            "subtasks": [{"id": st.get("id"), "files": st.get("files", [])} for st in subtasks]}}
+            "subtasks": [{"id": st.get("id"), "files": st.get("files", [])} for st in subtasks]},
+            "duplicates": sorted(duplicate_ids)}
 
 
 def dumps(value: Any) -> str:
