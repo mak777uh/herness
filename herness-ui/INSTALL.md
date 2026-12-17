@@ -1,6 +1,6 @@
 # herness-ui — установка (Windows)
 
-**Скачать:** [Releases](https://github.com/mak777uh/herness-ui/releases) → `herness-ui-<version>-windows-x64.zip`
+**Скачать:** [Releases](https://github.com/mak777uh/herness/releases) → `herness-ui-<version>-windows-x64.zip`
 или отдельный `herness-ui.exe`.
 
 Релиз UI содержит **клиент** (`herness-ui.exe`, `herness-cli.exe`, иконку, лицензии, этот файл).
@@ -95,7 +95,7 @@
 ## Сборка из исходников
 
 ```powershell
-git clone https://github.com/mak777uh/herness-ui.git
+git clone https://github.com/mak777uh/herness.git
 cd herness-ui
 cargo build --release --bins
 # exe: target\release\herness-ui.exe, target\release\herness-cli.exe

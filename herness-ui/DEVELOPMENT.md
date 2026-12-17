@@ -51,9 +51,9 @@ Release-бинарники следует запускать из обычног
 
 ## Релиз
 
-- `.github/workflows/ui-ci.yml` — `cargo test --release`, сборка и self-test проверки архива на push в `master`/PR.
-- `.github/workflows/ui-release.yml` — на тег `v*` или вручную (`workflow_dispatch`, вход `tag` — существующий тег): `cargo test --release` → сборка → zip + `SHA256SUMS.txt` → **обязательная проверка архива** `herness-ui/scripts/verify_release_archive.ps1` (состав, хеши, распаковка, `herness-cli --help`, запрещённые файлы/секреты) → публикация → скачивание опубликованных ассетов и повторная проверка. При провале проверки релиз не публикуется.
-- `.github/workflows/ui-daily.yml` — 03:00 UTC или вручную: тесты, сборка, обновление блока `DAILY_INSTALL` в README (`scripts/update_readme.py --date … --commit …`), упаковка, та же проверка архива до обновления rolling-релиза `daily`, затем проверка загруженных ассетов. Маркеры `<!-- DAILY_INSTALL:START -->` / `<!-- DAILY_INSTALL:END -->` и их единственность обязательны; блок генерируется скриптом, руками его не правят.
+- `.github/workflows/ui-ci.yml` — `cargo test --release`, сборка и self-test проверки архива на push в `main`/PR.
+- `.github/workflows/ui-release.yml` — на тег `ui-v*` или вручную (`workflow_dispatch`, вход `tag` — существующий тег): `cargo test --release` → сборка → zip + `SHA256SUMS.txt` → **обязательная проверка архива** `herness-ui/scripts/verify_release_archive.ps1` (состав, хеши, распаковка, `herness-cli --help`, запрещённые файлы/секреты) → публикация → скачивание опубликованных ассетов и повторная проверка. При провале проверки релиз не публикуется.
+- `.github/workflows/ui-daily.yml` — 03:00 UTC или вручную: тесты, сборка, обновление блока `DAILY_INSTALL` в README (`scripts/update_readme.py --date … --commit …`), упаковка, та же проверка архива до обновления rolling-релиза `ui-daily`, затем проверка загруженных ассетов. Маркеры `<!-- DAILY_INSTALL:START -->` / `<!-- DAILY_INSTALL:END -->` и их единственность обязательны; блок генерируется скриптом, руками его не правят.
 - `herness-ui/scripts/verify_release_archive.ps1` можно запускать локально до коммита тега:
 
 ```powershell
