@@ -1,0 +1,9 @@
+T-282 code/prompt audit (current HEAD b26a7d56):
+1) T-277 commit 8aa4c90a changed only bin/build_room.py among source files (plus tests/evidence); build_room diff only mount option ro -> ro,noload.
+2) T-264 commit 0f9c19fc added strict-only-number prompt exception in core-rs/src/main.rs + core-rs/src/loopmod.rs. It activates only when task.lower() contains "только числом" or "только число". Task "прив" does not; both 093834 and 104709 rough runs are after T-264.
+3) Between 0f9c19fc and 8aa4c90a, core-rs/src/main.rs and core-rs/src/loopmod.rs have no diff (prompt/routing unchanged after T-264). bin/room_ui.py + bin/accept_finish.py changed only by T-267/T-274 finalization delivery/UI visibility; neither changes model prompt/tool choice/endpoint.
+4) T-276/T-277 changed room read-only mount/check only; no model/routing/tools/prompt change. Both rough runs use same task bank, model deepseek-v4.1-flash, reasoning_effort null/absent.
+5) T-264..T-277 prompt-file history (empty = no prompt change):
+   selected changed files 0f9c19fc..8aa4c90a:
+bin/accept_finish.py
+bin/room_ui.py

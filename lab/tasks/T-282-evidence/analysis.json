@@ -1,0 +1,298 @@
+{
+  "old_20261217-093834": {
+    "row": {
+      "question_id": "r-typo-short",
+      "task": "прив",
+      "answer": "Привет! Только вот сама задача обрезалась — пришло буквально «Задача: прив». Скажи, что именно нужно найти или проверить в /mnt, и я сразу возьмусь.",
+      "verdict": "PASS",
+      "kind": "ok",
+      "seconds": 12.0,
+      "calls": 1
+    },
+    "telemetry": {
+      "run": "T-20261217T093921-ee145497",
+      "model": "deepseek-v4.1-flash",
+      "reasoning_effort": null,
+      "calls": 1,
+      "provider_ms": 2104,
+      "room_ms": 7553,
+      "warm_ask_ms": 9657,
+      "wall_ms": 10775,
+      "first_feedback_ms": 41,
+      "output_tokens": 74,
+      "reasoning_tokens": 65
+    },
+    "usage_summary": {
+      "input_tokens": 668,
+      "output_tokens": 74,
+      "total_tokens": 1510,
+      "cache_read_tokens": 768,
+      "cache_write_tokens": null,
+      "reasoning_tokens": 65,
+      "estimated": false,
+      "billed_input": 1436,
+      "total": 1510,
+      "cache_hit_rate": 0.534819
+    },
+    "stream": {
+      "counts": {
+        "run_start": 1,
+        "phase": 1,
+        "llm_start": 2,
+        "tool_call": 1,
+        "tool_result": 1,
+        "usage": 1,
+        "done": 1
+      },
+      "llm_start_calls": [
+        1,
+        2
+      ],
+      "tool_calls": [
+        {
+          "name": "list",
+          "args": "/mnt"
+        }
+      ],
+      "tool_results": [
+        {
+          "name": "list",
+          "ok": true
+        }
+      ],
+      "usage_events": 1,
+      "done_verdict": "PASS",
+      "done_seconds": 10.4
+    },
+    "journal": {
+      "records": 10,
+      "complete": true,
+      "tail": 0,
+      "problems": [],
+      "model_replies": 2,
+      "tool_calls": 1,
+      "usage_steps": [
+        {
+          "step": 1,
+          "usage": {
+            "billed_input": 1436,
+            "cache_hit_rate": 0.5348189473152161,
+            "cache_read_tokens": 768,
+            "cache_write_tokens": null,
+            "estimated": false,
+            "input_tokens": 668,
+            "output_tokens": 74,
+            "reasoning_tokens": 65,
+            "total": 1510,
+            "total_tokens": 1510
+          }
+        }
+      ],
+      "step_errors": [
+        "провайдер не сообщил расход: бюджет проверить нельзя"
+      ],
+      "run_end_present": true
+    }
+  },
+  "fresh_20261217-104709": {
+    "row": {
+      "question_id": "r-typo-short",
+      "task": "прив",
+      "answer": "Задача обрезалась: видно только «Задача: прив». Напиши, что именно нужно найти или проверить в /mnt — и я сразу посмотрю.",
+      "verdict": "PASS",
+      "kind": "ok",
+      "seconds": 13.3,
+      "calls": 2
+    },
+    "telemetry": {
+      "run": "T-20261217T104900-08bfc091",
+      "model": "deepseek-v4.1-flash",
+      "reasoning_effort": null,
+      "calls": 2,
+      "provider_ms": 6176,
+      "room_ms": 3819,
+      "warm_ask_ms": 9995,
+      "wall_ms": 11612,
+      "first_feedback_ms": 93,
+      "output_tokens": 338,
+      "reasoning_tokens": 277
+    },
+    "usage_summary": {
+      "input_tokens": 1436,
+      "output_tokens": 338,
+      "total_tokens": 3310,
+      "cache_read_tokens": 1536,
+      "cache_write_tokens": null,
+      "reasoning_tokens": 277,
+      "estimated": false,
+      "billed_input": 2972,
+      "total": 3310,
+      "cache_hit_rate": 0.516824
+    },
+    "stream": {
+      "counts": {
+        "run_start": 1,
+        "phase": 1,
+        "llm_start": 3,
+        "tool_call": 2,
+        "tool_result": 2,
+        "usage": 1,
+        "done": 1
+      },
+      "llm_start_calls": [
+        1,
+        2,
+        3
+      ],
+      "tool_calls": [
+        {
+          "name": "list",
+          "args": "/mnt"
+        },
+        {
+          "name": "read",
+          "args": "/mnt/README.md 1"
+        }
+      ],
+      "tool_results": [
+        {
+          "name": "list",
+          "ok": true
+        },
+        {
+          "name": "read",
+          "ok": true
+        }
+      ],
+      "usage_events": 1,
+      "done_verdict": "PASS",
+      "done_seconds": 11.1
+    },
+    "journal": {
+      "records": 15,
+      "complete": true,
+      "tail": 0,
+      "problems": [],
+      "model_replies": 3,
+      "tool_calls": 2,
+      "usage_steps": [
+        {
+          "step": 1,
+          "usage": {
+            "billed_input": 1436,
+            "cache_hit_rate": 0.5348189473152161,
+            "cache_read_tokens": 768,
+            "cache_write_tokens": null,
+            "estimated": false,
+            "input_tokens": 668,
+            "output_tokens": 130,
+            "reasoning_tokens": 93,
+            "total": 1566,
+            "total_tokens": 1566
+          }
+        },
+        {
+          "step": 2,
+          "usage": {
+            "billed_input": 1536,
+            "cache_hit_rate": 0.5,
+            "cache_read_tokens": 768,
+            "cache_write_tokens": null,
+            "estimated": false,
+            "input_tokens": 768,
+            "output_tokens": 208,
+            "reasoning_tokens": 184,
+            "total": 1744,
+            "total_tokens": 1744
+          }
+        }
+      ],
+      "step_errors": [
+        "провайдер не сообщил расход: бюджет проверить нельзя"
+      ],
+      "run_end_present": true
+    }
+  },
+  "confirmation_20261217-165455": {
+    "row": {
+      "question_id": "r-typo-short",
+      "task": "прив",
+      "answer": "Привет! Похоже, задача обрезалась — вижу только «прив». Скинь полный текст задания (что и где искать в /mnt), и я сразу возьмусь.",
+      "verdict": "PASS",
+      "kind": "ok",
+      "seconds": 4.4,
+      "calls": 1
+    },
+    "telemetry": {
+      "run": "T-20261217T165524-bbd587ac",
+      "model": "deepseek-v4.1-flash",
+      "reasoning_effort": null,
+      "calls": 1,
+      "provider_ms": 2680,
+      "room_ms": 184,
+      "warm_ask_ms": 2864,
+      "wall_ms": 3596,
+      "first_feedback_ms": 34,
+      "output_tokens": 164,
+      "reasoning_tokens": 117
+    },
+    "usage_summary": {
+      "input_tokens": 1436,
+      "output_tokens": 164,
+      "total_tokens": 1600,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": null,
+      "reasoning_tokens": 117,
+      "estimated": false,
+      "billed_input": 1436,
+      "total": 1600,
+      "cache_hit_rate": 0.0
+    },
+    "stream": {
+      "counts": {
+        "run_start": 1,
+        "phase": 1,
+        "llm_start": 1,
+        "usage": 1,
+        "done": 1
+      },
+      "llm_start_calls": [
+        1
+      ],
+      "tool_calls": [],
+      "tool_results": [],
+      "usage_events": 1,
+      "done_verdict": "PASS",
+      "done_seconds": 3.3
+    },
+    "journal": {
+      "records": 7,
+      "complete": true,
+      "tail": 0,
+      "problems": [],
+      "model_replies": 1,
+      "tool_calls": 0,
+      "usage_steps": [
+        {
+          "step": 0,
+          "usage": {
+            "billed_input": 1436,
+            "cache_hit_rate": 0.0,
+            "cache_read_tokens": 0,
+            "cache_write_tokens": null,
+            "estimated": false,
+            "input_tokens": 1436,
+            "output_tokens": 164,
+            "reasoning_tokens": 117,
+            "total": 1600,
+            "total_tokens": 1600
+          }
+        }
+      ],
+      "step_errors": [
+        "провайдер не сообщил расход: бюджет проверить нельзя"
+      ],
+      "run_end_present": true
+    }
+  }
+}

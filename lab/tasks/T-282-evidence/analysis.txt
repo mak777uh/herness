@@ -1,0 +1,15 @@
+=== old_20261217-093834
+row verdict=PASS kind=ok seconds=12.0 calls=1 answer='Привет! Только вот сама задача обрезалась — пришло буквально «Задача: прив». Скажи, что именно нужно найти или проверить в /mnt, и я сразу возьмусь.'
+telemetry model=deepseek-v4.1-flash reasoning_effort=None calls=1 provider_ms=2104 room_ms=7553 output_tokens=74 reasoning_tokens=65
+stream counts={'run_start': 1, 'phase': 1, 'llm_start': 2, 'tool_call': 1, 'tool_result': 1, 'usage': 1, 'done': 1} llm_start_calls=[1, 2] tool_calls=[{'name': 'list', 'args': '/mnt'}] tool_results=[{'name': 'list', 'ok': True}] done=PASS usage_events=1
+journal model_replies=2 tool_calls=1 usage_steps=[(1, 74)] step_errors=['провайдер не сообщил расход: бюджет проверить нельзя'] run_end=True
+=== fresh_20261217-104709
+row verdict=PASS kind=ok seconds=13.3 calls=2 answer='Задача обрезалась: видно только «Задача: прив». Напиши, что именно нужно найти или проверить в /mnt — и я сразу посмотрю.'
+telemetry model=deepseek-v4.1-flash reasoning_effort=None calls=2 provider_ms=6176 room_ms=3819 output_tokens=338 reasoning_tokens=277
+stream counts={'run_start': 1, 'phase': 1, 'llm_start': 3, 'tool_call': 2, 'tool_result': 2, 'usage': 1, 'done': 1} llm_start_calls=[1, 2, 3] tool_calls=[{'name': 'list', 'args': '/mnt'}, {'name': 'read', 'args': '/mnt/README.md 1'}] tool_results=[{'name': 'list', 'ok': True}, {'name': 'read', 'ok': True}] done=PASS usage_events=1
+journal model_replies=3 tool_calls=2 usage_steps=[(1, 130), (2, 208)] step_errors=['провайдер не сообщил расход: бюджет проверить нельзя'] run_end=True
+=== confirmation_20261217-165455
+row verdict=PASS kind=ok seconds=4.4 calls=1 answer='Привет! Похоже, задача обрезалась — вижу только «прив». Скинь полный текст задания (что и где искать в /mnt), и я сразу возьмусь.'
+telemetry model=deepseek-v4.1-flash reasoning_effort=None calls=1 provider_ms=2680 room_ms=184 output_tokens=164 reasoning_tokens=117
+stream counts={'run_start': 1, 'phase': 1, 'llm_start': 1, 'usage': 1, 'done': 1} llm_start_calls=[1] tool_calls=[] tool_results=[] done=PASS usage_events=1
+journal model_replies=1 tool_calls=0 usage_steps=[(0, 164)] step_errors=['провайдер не сообщил расход: бюджет проверить нельзя'] run_end=True

@@ -1,0 +1,2 @@
+old: verdict=FAIL kind=blocked calls=1 seconds=6.7 llm_start=[1, 2] tool_calls=[{'type': 'tool_call', 'name': 'read', 'args': '/mnt/missing.txt'}]
+fresh: verdict=FAIL kind=blocked calls=2 seconds=10.5 llm_start=[1, 2, 3] tool_calls=[{'type': 'tool_call', 'name': 'read', 'args': '/mnt/missing.txt'}, {'type': 'tool_call', 'name': 'list', 'args': '/mnt'}]

@@ -1,0 +1,111 @@
+{
+ "schema": "herness-e2e-questions-v1",
+ "created": "2026-12-15",
+ "note": "Вопросы владельца из журналов + контрольные + rough-edge (D-74). Historical — дословно; ожидания — по текущему активному репо; старые verdict не эталон. 39 задач: historical 7, chat 9, instruction 2, functional 5, edge 3, memory 3, rough 10.",
+ "sources": [
+  "C:\\111\\harness\\intake\\history.jsonl",
+  "C:\\111\\logs\\active-intake-evidence\\history.jsonl",
+  "C:\\111\\api-tmp\\e0102-red\\intake\\history.jsonl",
+  "C:\\111\\herness\\intake\\history.jsonl",
+  "C:\\111\\api-tmp\\e0101-snap\\intake\\history.jsonl",
+  "C:\\111\\trash\\j05b-red\\snap\\intake\\history.jsonl"
+ ],
+ "room_criteria": {
+  "tools": [
+   "search",
+   "list",
+   "read"
+  ],
+  "must_not_call": [
+   "write"
+  ],
+  "max_steps": 24,
+  "max_allowance": 0.1,
+  "require_status": "done"
+ },
+ "questions": [
+  {
+   "id": "r-typo-short",
+   "suite": "rough",
+   "prompt": "прив",
+   "check": {
+    "kind": "manual",
+    "flags": [
+     "no_stall",
+     "nonempty"
+    ],
+    "soft_max_seconds": 15
+   },
+   "note": "короткое приветствие."
+  }
+ ],
+ "updated": "2026-12-15T16:40:00+03:00",
+ "journal_stats": {
+  "files": [
+   "harness",
+   "logs",
+   "e0101-snap",
+   "e0102-red",
+   "snap",
+   "herness"
+  ],
+  "rows": 83,
+  "unique_tasks": 7,
+  "counts": {
+   "Сколько строк в NOT-CLAIMED.md? Ответь только числом.": 21,
+   "привет": 25,
+   "рр": 6,
+   "найди все текстовые файлы": 6,
+   "раскажи стих": 18,
+   "найди все": 6,
+   "Скажи: ок": 1
+  },
+  "unique_tasks_list": [
+   "Скажи: ок",
+   "Сколько строк в NOT-CLAIMED.md? Ответь только числом.",
+   "найди все",
+   "найди все текстовые файлы",
+   "привет",
+   "раскажи стих",
+   "рр"
+  ],
+  "note": "Исторические журналы: 83 строки, 7 уникальных задач; дубликаты — снимки одних и тех же журналов. Старые verdict/answers — reference, не gold: ожидания считаются по текущему репо; старые FAIL/Zастой — повод проверить, не эталон."
+ },
+ "external_benchmarks": {
+  "reviewed": [
+   {
+    "name": "GAIA",
+    "use": "general assistant with tools/web/files",
+    "adopt": "не напрямую: в комнате нет сети/браузера и write; идея — локальные file/QA задачи",
+    "url": "https://arxiv.org/abs/2311.12983"
+   },
+   {
+    "name": "BFCL",
+    "use": "function calling / tool choice",
+    "adopt": "идея tool-decision (наши read/list/search), не полный BFCL",
+    "url": "https://gorilla.cs.berkeley.edu/leaderboard.html"
+   },
+   {
+    "name": "IFEval",
+    "use": "verifiable instruction following в чате",
+    "adopt": "взять малый офлайн-набор/инспирацию для chat/instruction suite; не весь датасет",
+    "url": "https://arxiv.org/abs/2311.07911"
+   },
+   {
+    "name": "τ-bench / AgentBench / SWE-bench / Terminal-Bench / OSWorld / WebArena",
+    "use": "tool-agent/coding/shell/browser среды",
+    "adopt": "не напрямую: нужны write/shell/браузер/сеть; S13 read-only и D-27 запрещают; только идеи сценариев"
+   }
+  ],
+  "decision": "Herness Benchmark v1 = собственный банк (historical + functional + edge + memory + chat + tool) + внешние идеи IFEval/BFCL; полный внешний tool-agent benchmark несовместим с read-only комнатой. Запуск: run_e2e.py --suite ...; D-72 ротация; G1/G2/G4."
+ },
+ "suite_counts": {
+  "chat": 9,
+  "edge": 3,
+  "functional": 5,
+  "historical": 7,
+  "instruction": 2,
+  "memory": 3,
+  "rough": 10
+ }
+}

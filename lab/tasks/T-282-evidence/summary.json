@@ -1,0 +1,79 @@
+{
+  "task": "T-282 OPT-025: r-typo-short extra call (1->2) in fresh rough-10 after T-264/T-277 — investigate cause, bounded confirmation",
+  "verdict": "PASS (review; no code/prompt/default change)",
+  "start_head": "b26a7d56",
+  "head": "b26a7d56d9a7e51c9049db2416c3dd490d35374f",
+  "calls_in_t282": {
+    "investigation_llm_calls": 0,
+    "bounded_confirmation_asks": 1
+  },
+  "classification": "extra model-chosen tool round (read /mnt/README.md 1 after list /mnt), not provider retry, not T-264/T-277 prompt/routing regression; transient/stochastic model behavior; confirmation calls=1 direct no tool; no prompt change justified",
+  "old_093834": {
+    "verdict": "PASS",
+    "seconds": 12.0,
+    "calls": 1,
+    "stream_llm_start": [
+      1,
+      2
+    ],
+    "tool_calls": [
+      "list /mnt"
+    ],
+    "journal_model_replies": 2,
+    "journal_tool_calls": 1,
+    "usage_steps": 1,
+    "provider_ms": 2104,
+    "room_ms": 7553,
+    "output_tokens": 74,
+    "reasoning_tokens": 65
+  },
+  "fresh_104709": {
+    "verdict": "PASS",
+    "seconds": 13.3,
+    "calls": 2,
+    "stream_llm_start": [
+      1,
+      2,
+      3
+    ],
+    "tool_calls": [
+      "list /mnt",
+      "read /mnt/README.md 1"
+    ],
+    "journal_model_replies": 3,
+    "journal_tool_calls": 2,
+    "usage_steps": 2,
+    "provider_ms": 6176,
+    "room_ms": 3819,
+    "output_tokens": 338,
+    "reasoning_tokens": 277
+  },
+  "confirmation_165455": {
+    "verdict": "PASS",
+    "seconds": 4.4,
+    "calls": 1,
+    "stream_llm_start": [
+      1
+    ],
+    "tool_calls": [],
+    "journal_model_replies": 1,
+    "usage_steps": 1,
+    "answer": "correct clarification",
+    "temp_only": true,
+    "lock_free_after": true,
+    "reproduced": false
+  },
+  "other_row": "r-missing-file old calls1 (read) -> fresh calls2 (read+list); both expected blocked/rubric accepted; supports broader model exploration variation",
+  "code_audit": {
+    "T-264": "strict-only-number prompt exception only for tasks containing только числом/только число; task прив absent; both rough runs after T-264; main.rs/loopmod.rs no diff T-264..T-277",
+    "T-277": "only build_room.py mount ro -> ro,noload among source; no prompt/model/routing change",
+    "T-267_T-274": "finalization delivery/UI only; no prompt change",
+    "same_model": "deepseek-v4.1-flash, reasoning_effort null"
+  },
+  "metric_note": "bin/telemetry.py counts usage payloads in journal; old 1/fresh 2; stream aggregate usage event 1 in both, but llm_start 3 vs 2. calls=2 reflects real extra tool/usage step, not provider retry.",
+  "scope": "no code/prompt/default/prereg/registry/sealed/accept/loopmod/gates/owner-gated changes; active root/GUI untouched; one temp bounded ask only; lock free after; no mass calls",
+  "tests": "offline analysis scripts + existing unchanged tests previously green (T-281 10/10, T-280 12/12, T-267 20/20, T-274 15/15, contracts 89/89); no code changes in T-282",
+  "seal": "0 problems (after final check)",
+  "pointers": "0 problems (after final check)",
+  "ci": "pending at finalize; prior T-281 b26a7d56 gates success"
+}

@@ -1,0 +1,8 @@
+{"type":"run_start","id":"T-20261217T093921-ee145497","t_ms":0}
+{"type":"phase","phase":"thinking","t_ms":0}
+{"type": "llm_start", "call": 1, "model": "deepseek-v4.1-flash"}
+{"type": "tool_call", "name": "list", "args": "/mnt"}
+{"type": "tool_result", "name": "list", "ok": true}
+{"type": "llm_start", "call": 2, "model": "deepseek-v4.1-flash"}
+{"type": "usage", "call": null, "usage": {"input_tokens": 668, "output_tokens": 74, "total_tokens": 1510, "cache_read_tokens": 768, "cache_write_tokens": null, "reasoning_tokens": 65, "estimated": false, "billed_input": 1436, "total": 1510, "cache_hit_rate": 0.534819}, "t_ms": 10400}
+{"type": "done", "verdict": "PASS", "seconds": 10.4, "t_ms": 10400, "first_feedback_ms": 41}

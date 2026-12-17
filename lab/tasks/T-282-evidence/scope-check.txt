@@ -1,0 +1,3 @@
+T-282 staged code/prompt/default/prereg/accept/gates/active files (must be empty):
+
+Only T-282 evidence/result and board/worklist/agent-state staged; no code/prompt/default changes; active root/GUI/intake untouched; temp confirmation raw under evidence only.

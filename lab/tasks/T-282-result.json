@@ -1,0 +1,136 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-282 old/fresh/confirmation analysis: old PASS 12.0s calls1, stream llm_start [1,2], tool list /mnt, journal model replies2/tool calls1/usage steps1; fresh PASS 13.3s calls2, stream llm_start [1,2,3], tool list /mnt + read /mnt/README.md 1 ok, journal replies3/tool calls2/usage steps2; no retry/provider-error event; both complete run_end/commit. Metric calls=journal usage payloads count.",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "T-282 bounded confirmation 20261217-165455 temp root 8792/8797+lock, HEAD b26a7d56: r-typo-short PASS 4.4s calls1 no tool direct clarification, stream llm_start [1], journal replies1/usage step0; lock free/no listeners/active_worker [] after; extra round not reproduced in one sample.",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "T-282 code audit: T-277 only build_room mount ro->ro,noload among source; T-264 strict numeric prompt exception only for только числом/только число (not прив); both rough runs after T-264; no prompt/routing diff main.rs/loopmod.rs T-264..T-277; T-267/T-274 finalization/UI only; same model deepseek-v4.1-flash, effort null.",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-282-evidence/REPORT.md",
+      "sha256": "50c6ff13b7ab513f8177357df4520659104032f9cac0c8c2f70c60fdad6a7188"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-282-evidence/summary.json",
+      "sha256": "2c62432e4378fc4f2ef99946c68be50d370ebaad647bf516b306616e3baae3a8"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-282-evidence/analysis.json",
+      "sha256": "bbcc4728933c77dd5568b865de76d44370fc5bcba3c3be6e5db88958ce8218c9"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-282-evidence/analysis.txt",
+      "sha256": "66c20f4cae43aa12829407be02b6593b301ed7c8e12cdd5a634d6f0d62bd3efc"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-282-evidence/code-audit.txt",
+      "sha256": "537701b3394682ef61d06be863a9bebc03be870f98d067ace3cac866d4fb0f6c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-282-evidence/r-missing-file-comparison.txt",
+      "sha256": "716bbc18eceb79167ec83cf5a7b3105fa175293152262748f543aa28fec6da64"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-282-evidence/post-run-guard.txt",
+      "sha256": "12eb2772daa1e72672051fd05545200f90897094a76f1df21b1e6ef1a7c2698a"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-282-evidence/confirmation-console.txt",
+      "sha256": "920645c786fe9f9f4fa66d3072f4d8e84cbadaae1fbc3a35b4c6051b721f5a12"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-282-evidence/questions-r-typo-short.json",
+      "sha256": "57fc1ace7f83062a952af1749958acb4123e625fe6abbdb9687821509ae6769e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-282-evidence/code.diff",
+      "sha256": "8921aa90bee571b4892543bc05b01b01e234e00ebb7162808c6d4a9374dd5781"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-282-evidence/analyze.py",
+      "sha256": "0ed2543b10246c68c356cbc2d15f31673974a22229e816974efdbd99622e5969"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-282-evidence/analyze_other.py",
+      "sha256": "4d8013bd158dabb4242d22a5b9241adde36b3af378f759aefa46929c181fdd77"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-282-evidence/raw-old/result.json",
+      "sha256": "43922eb1451137d3c0e99dd29ac4fb6f253aafc5cf378b80450a45e94a1b1fc7"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-282-evidence/raw-old/telemetry.jsonl",
+      "sha256": "b34f3d3d2450b9b97e0ecc2436e7c74c00b65e1f6ce133a2990ca0e0ac5538d0"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-282-evidence/raw-old/stream-2.jsonl",
+      "sha256": "6016b1a67040d5a28657f6490dfbea18bda503e48f4f6ade8e271e7150b32a9d"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-282-evidence/raw-old/journal-2.bin",
+      "sha256": "42323b401cc9dd4616b990e8fef49016ef9dcdf10d75ef963dad2427bb44036a"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-282-evidence/raw-fresh/result.json",
+      "sha256": "d546a1cb78e95202ca542a8f10b3b90d17dab3e0dc7e4910b01e53a326e0dd09"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-282-evidence/raw-fresh/telemetry.jsonl",
+      "sha256": "82b880419db87c661a639d84ceee3561aae52c9ec07f734360cd44bcc74a3552"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-282-evidence/raw-fresh/stream-2.jsonl",
+      "sha256": "648c55f27202c99fb710d7866ac0388c740e5545580595e96b4b386aafef1df2"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-282-evidence/raw-fresh/journal-2.bin",
+      "sha256": "5733501550a658578f6c590eb59b4cbc5c431243f49502fff18da48660a8bc21"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-282-evidence/raw-confirmation/20261217-165455/result.json",
+      "sha256": "920645c786fe9f9f4fa66d3072f4d8e84cbadaae1fbc3a35b4c6051b721f5a12"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-282-evidence/raw-confirmation/20261217-165455/stream-1.jsonl",
+      "sha256": "cf622b70da52a721a644d876df3acaa872d0a675baacd8e4ac0d56cfed5f2d1c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-282-evidence/raw-confirmation/20261217-165455/journal-1.bin",
+      "sha256": "41f362453f674fa7b9958013041f61f1602829647bcf6b7a285baec0fa709542"
+    }
+  ],
+  "limitations": "T-282 PASS (review; no code/prompt/default change). Saved rough-10 r-typo-short: old 20261217-093834 PASS 12.0s calls=1, stream llm_start [1,2], tool list /mnt, journal model replies2/tool calls1/usage steps1; fresh 20261217-104709 PASS 13.3s calls=2, stream llm_start [1,2,3], tool calls list /mnt then read /mnt/README.md 1 (both ok), journal model replies3/tool calls2/usage steps2, output 338 vs 74, reasoning 277 vs 65, provider 6176 vs 2104ms. No retry/provider-error event (step/error 'провайдер не сообщил расход…' identical both, after final). bin/telemetry.py calls = number of usage payloads in journal; old 1/fresh 2; difference is a real extra model-chosen tool round, not provider retry. T-277 only build_room mount ro->ro,noload among source; T-264 strict-only-number prompt applies only to 'только числом/только число' (not 'прив'); both rough runs after T-264; main.rs/loopmod.rs no diff T-264..T-277; T-267/T-274 finalization/UI only; same model deepseek-v4.1-flash, effort null. Fresh r-missing-file also calls1->2 (extra list /mnt) though both blocked rubric accepted; supports broader stochastic tool exploration. Bounded 1 temp one-question confirmation with lock at HEAD b26a7d56 (20261217-165455): PASS 4.4s calls=1 direct clarification, zero tool calls, llm_start [1], not reproduced in one sample; lock free/no 8792/8797 listeners/active_worker [] after; active root/GUI untouched; no mass/active asks. No code/prompt/default/prereg/registry/sealed/accept/loopmod/gates/owner-gated changes. CI pending at finalize; prior T-281 b26a7d56 gates success."
+}
