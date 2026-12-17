@@ -1,0 +1,5 @@
+T-301 staged prohibited code/frozen files (must be empty):
+
+T-301 staged intake/runs files (must be empty):
+
+Only repo reports (audit/spec) + T-301 evidence/result + board/worklist/agentstate staged; lab GOAL/ROADMAP/STATE/STATUS/queue/QUEUE/FEATURES/PROBLEMS/QUESTIONS/AUDIT-LOG outside repo; no implementation/code/active/GUI/LLM.

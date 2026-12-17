@@ -1,0 +1,166 @@
+{
+  "schema": "herness.t301.claims-audit.v1",
+  "task": "T-301",
+  "audit": "Audit 1 (plan/trace/spec); code/security checks are interim evidence for T-302 per D-107",
+  "method": "read-only source/card/registry inspection; no LLM/live network/Chrome/active calls",
+  "claims": [
+    {
+      "id": "webfetch_ssrf",
+      "claim": "webfetch has limits/timeouts/classification but no full IP check after DNS and on redirects",
+      "status": "CONFIRMED for host CLI",
+      "evidence": "core/webfetch.py: http/https only, exact 3 loopback names proxy heuristic, no net_policy, default urllib redirects, no peer IP check; used by hs fetch/host ToolRouter; not room tool"
+    },
+    {
+      "id": "browser_search_cookies",
+      "claim": "browser_search copies Chrome profile incl Cookies/Login Data into separate profile",
+      "status": "CONFIRMED",
+      "evidence": "core/browser_search.py: Local State, Preferences, Secure Preferences, Network/Cookies, Login Data, Web Data -> C:\\111\\chrome-cdp; Chrome --remote-debugging-port=9222; ensure=True; hs browser/collector only; not room; no live test"
+    },
+    {
+      "id": "room_tools",
+      "claim": "room uses only Rust loop; fetch/browser/shell not room tools",
+      "status": "CONFIRMED",
+      "evidence": "loopmod KNOWN_TOOLS 8 = seal/netprobe/net/search/list/read/write/head; no fetch/browser/shell; warm BASE_TOOLS=[search,list,read]; core/tools.py ShellTool is host side"
+    },
+    {
+      "id": "cell_forge_only_manifest",
+      "claim": "cell_forge.py only forms/checks manifest, no execution",
+      "status": "PARTIAL/OUTDATED wording",
+      "evidence": "core/cell_forge.py run_cell slice2 executes approved read-only worker bin/cell_worker.py in temp with read/list/search; no arbitrary code/shell/network/write; Python audit hook only, not OS isolation"
+    },
+    {
+      "id": "policy_registry",
+      "claim": "policy/registry/loopmod enforcement facts",
+      "status": "CONFIRMED",
+      "evidence": "admit.rs private policy_allows/Granted; registry.state active=[list,read,search] (3/8); head candidate; write/seal/netprobe quarantined; net special path not in registry; default grant excludes net; E-0175/C-0475/C-0476"
+    },
+    {
+      "id": "cards",
+      "claim": "four cards / templates",
+      "status": "CONFIRMED",
+      "evidence": "lab/tools/cards: head,list,read,search; list template dir_list_stream v1; others file_read_stream; head/list matrix only"
+    },
+    {
+      "id": "k03_ssrf_harden",
+      "claim": "K-03 SSRF-HARDEN-R1 open",
+      "status": "CONFIRMED OPEN",
+      "evidence": "SSRF-R1 closed with residual N6 -> SSRF-HARDEN-R1; docs/AUDIT-PLAN N6 open; net_policy start/redirect check in net.py but no socket pinning; webfetch no net_policy"
+    },
+    {
+      "id": "enforcement_matrix",
+      "claim": "head 2 enforced_runtime vs declarative; OS setrlimit absent",
+      "status": "CONFIRMED with nuance",
+      "evidence": "enforcement_matrix --allow-dirty rc0: head enforced_runtime 2 (max_bytes_read, output_bytes), declarative 4 (wall_ms,cpu_ms,memory_bytes,max_open_fds), enforced_construction 5; list 1 enforced_runtime/5 declarative; no setrlimit/RLIMIT in core-rs; matrix covered_tools=[head,list]; active read/search legacy outside matrix"
+    },
+    {
+      "id": "hsj3_pre_post",
+      "claim": "each call produces HSJ3 event with pre/post hashes (A3)",
+      "status": "NOT CURRENT / proposal",
+      "evidence": "HSJ3 CRC chain exists in core-rs/src/journal.rs; no pre_hash/post_hash found in repo/code; tool events have no generic pre/post workspace hashes"
+    },
+    {
+      "id": "k9_taint",
+      "claim": "K9 taint only secret:*/network, not K9_proven",
+      "status": "CONFIRMED",
+      "evidence": "NOT-CLAIMED NC-019; ROOM-EXTERNAL-TAINT-R1 text label only; K9 finite/declarative; active empty"
+    },
+    {
+      "id": "v1_net",
+      "claim": "/v1/net existing network path; NC-017/018 open",
+      "status": "CONFIRMED",
+      "evidence": "bin/bridge.py POST_ROUTES includes /v1/net; unshare/Low-IL fail-closed; NC-017/018 explicitly do not prove safety/K9"
+    },
+    {
+      "id": "e013",
+      "claim": "E-013 decided own local linear search; opencode-search slower",
+      "status": "CONFIRMED",
+      "evidence": "lab result: 146.2 vs 38.8 us/query, +4 deps, +1.03 MiB, failed; local search only; not web search benchmark"
+    },
+    {
+      "id": "proposed_tools",
+      "claim": "edit/apply/verify/net.sync/exec/Operation IR/Wasm/SearXNG",
+      "status": "PROPOSAL not current",
+      "evidence": "no such cards/tools in current repo; write quarantined; search is linear substring; no implementation in T-301"
+    }
+  ],
+  "findings": [
+    {
+      "id": "T301-F1",
+      "severity": "high",
+      "title": "webfetch host CLI lacks allowlist/IP/DNS-rebind/redirect guard",
+      "disposition": "recorded; no fix in T-301; prereq before S4/NIG"
+    },
+    {
+      "id": "T301-F2",
+      "severity": "high",
+      "title": "browser_search copies Chrome cookies/Login Data + CDP 9222",
+      "disposition": "host-only privileged; not room capability; no live test"
+    },
+    {
+      "id": "T301-F3",
+      "severity": "medium",
+      "title": "D-103/D-104 legacy queue id collision; old task-90..93 comments preserved",
+      "disposition": "date-qualified new refs; logged HP-24; no rewrite"
+    },
+    {
+      "id": "T301-F4",
+      "severity": "medium",
+      "title": "HSJ3 no generic pre/post state hashes; A3 proposal",
+      "disposition": "logged HP-25; S2/prereg must add"
+    },
+    {
+      "id": "T301-F5",
+      "severity": "medium",
+      "title": "enforcement matrix only head/list; no OS setrlimit; active read/search legacy outside",
+      "disposition": "logged HP-26; no silent enforcement claim"
+    },
+    {
+      "id": "T301-F6",
+      "severity": "low",
+      "title": "cell_forge slice2 read-only worker wording outdated; Python guard not OS isolation",
+      "disposition": "logged HP-27; corrected wording"
+    },
+    {
+      "id": "T301-F7",
+      "severity": "medium",
+      "title": "net not globally disabled: /v1/net special path outside registry; default grant excludes",
+      "disposition": "logged HP-28; capability model must model net separately"
+    },
+    {
+      "id": "T301-F8",
+      "severity": "medium",
+      "title": "E-013 local-search only; no web retrieval benchmark",
+      "disposition": "logged HP-29; benchmark A/B/C in spec"
+    },
+    {
+      "id": "T301-F9",
+      "severity": "medium",
+      "title": "CELL-TOOLS-R1 ideas/proposals not implemented; no write/shell/network/new agents/cells",
+      "disposition": "logged HP-30; F-036/E-051 planned; queue task-98..106; no implementation"
+    }
+  ],
+  "checks": {
+    "policy_check": "ok 23 rules",
+    "policy_parity": "ok",
+    "enforcement_matrix_allow_dirty": "rc0; dirty instrument diagnostic; not a claimed sealed run",
+    "webfetch_tests": "6/6 ok",
+    "net_policy_tests": "not run: pytest missing"
+  },
+  "queue_new": [
+    "task-98",
+    "task-99",
+    "task-100",
+    "task-101",
+    "task-102",
+    "task-103",
+    "task-104",
+    "task-105",
+    "task-106"
+  ],
+  "feature": "F-036",
+  "experiment": "E-051-cell-tools-r1",
+  "audit_split": {
+    "D-107": "T-301 Audit 1 (this); T-302 Audit 2 code/security; T-303 Audit 3 architecture/experiments; T-304 integration"
+  },
+  "d108": "owner candidate audit H1–H10 + 8 moves registered as claims-to-verify; numbers to T-302 Audit 2; architecture/order T-303; integration T-304; 0/8 stale vs current confirmed 3/8"
+}

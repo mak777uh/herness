@@ -1,27 +1,27 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T18:50:50Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T18:56:02Z`.
 
 ## Сводка
 - всего задач: 199
-- open: 3; active: 1; blocked: 54; done: 141
+- open: 2; active: 1; blocked: 54; done: 142
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-303` — AUDIT 3 — architecture/experiments audit + ordering of CELL-TOOLS-R1 ideas (no implementation)
-  - goal: Owner D-107 Audit 3: architecture/experiment audit of all three CELL-TOOLS-R1 proposals (general proposal, ingest/edit addendum D-105, tooling-first-principles D-106) against current architecture and evidence (use T-301 outputs if present). Merge overlaps, record contradictions, compare alternative architectures (capability/permission model; Network Intelligence Gateway vs net.sync→fixture; edit/apply + verify in scratch; exec profiles vs disposable jobs; Rust TCB/Python/WASM/QEMU; Operation IR vs finite templates; pinned corpus vs snapshots vs live broker; composition norm-stack). For every interesting idea record disposition: accept-for-research / needs-code-audit / deferred / reject-WITH-reason; nothing discarded silently. Recommend first slice order (lead preliminary S1 envelope+grep no new powers, S2 apply+verify scratch [our prior edit-first], S3 pinned corpus, S4 snapshots+host fetch, S5 composition+injection recall+A/B) and concrete preregs/negative controls/measurements (Q and call/token costs, no speed-only claim). No implementation, no write/shell/network enable, no active/LLM. Output reports/AUDIT-3-ARCHITECTURE-20261217.md + JSON; feed plan integration.
-  - acceptance: All ideas dispositioned with rationale; alternatives/benchmarks/preregs/ordering; report/JSON; no code/active changes.
+- `T-302` — AUDIT 2 — code/security factual audit of CELL-TOOLS-R1 claims (read-only)
+  - goal: Owner D-107 Audit 2: independently verify the factual code/security claims made in the three CELL-TOOLS-R1 proposals against current HEAD, read-only. Verify at least: HSJ3 vs HSJ2; which/how many tools active; tool cards head/list/read/search and templates; K9 taint scope (only secret:*/network vs net:*); /v1/net host helper NC-017/018 status; webfetch.py SSRF/DNS-rebinding/IP checks after DNS and redirects; browser_search.py Chrome profile/cookie/Login Data copying; core/tools.py host ShellTool vs room tools; cell_forge.py/cell_sandbox.py and loopmod journal/budget; enforcement matrix (enforced_runtime vs declarative, setrlimit / E-0095); E-013 opencode-search slower; E-0126 claim replay; limit/refusal/truncation mechanisms. For each claim record confirmed/refuted/unverified with file:line/commit/CI evidence, severity/gap and disposition (fix/test/research/defer/reject WITH rationale). Do not discard any finding. No code/active changes; no write/shell/network enable; no live /ask. Output reports/AUDIT-2-CODE-SECURITY-20261217.md + JSON; hand findings to plan integration T-304 and T-301 spec. Impactful security or honesty gaps to ISSUES/AUDIT-LOG.
+  - acceptance: Every proposal claim relevant to code/security adjudicated with evidence; no discard without rationale; actionable items listed; no runtime changes; report/JSON committed.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-303` · impact 4 · M · tie 45 — AUDIT 3 — architecture/experiments audit + ordering of CELL-TOOLS-R1 ideas (no implementation)
-  - acceptance: All ideas dispositioned with rationale; alternatives/benchmarks/preregs/ordering; report/JSON; no code/active changes.
+- `T-302` · impact 5 · M · tie 55 — AUDIT 2 — code/security factual audit of CELL-TOOLS-R1 claims (read-only)
+  - acceptance: Every proposal claim relevant to code/security adjudicated with evidence; no discard without rationale; actionable items listed; no runtime changes; report/JSON committed.
 
 ## Активные
 
-- `T-301` — Owner-directed audit-first pass: trace D-103/D-104 + CELL-TOOLS-R1 into plan; audit capability/network/coding claims · owner: herness-dev · status: claimed
+- `T-303` — AUDIT 3 — architecture/experiments audit + ordering of CELL-TOOLS-R1 ideas (no implementation) · owner: room-ui · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -136,6 +136,7 @@
 
 ## Закрытые (последние)
 
+- `T-301` — PASS · 2026-12-17T18:56:02Z — Owner-directed audit-first pass: trace D-103/D-104 + CELL-TOOLS-R1 into plan; audit capability/network/coding claims
 - `T-300` — PASS · 2026-12-17T18:50:50Z — BUG-027 P2: fix plus-menu clipped below viewport at 1280x720 (VF-299-1), new screenshots/tests
 - `T-299` — PASS · 2026-12-17T18:07:04Z — Daily UI visual audit after latest UI changes: capture fresh temp-home screenshot set (no /ask/active)
 - `T-298` — PASS · 2026-12-17T17:08:50Z — Release candidate dry-run: build v0.2.2 full bundle with runtime d3220c8c + UI ui-v0.2.6 (no publish)
@@ -155,7 +156,6 @@
 - `T-284` — PASS · 2026-12-17T14:31:39Z — BUG-014 activation: enable opt-in orphan recovery hook on active root/GUI with active-guard + verify
 - `T-283` — PASS · 2026-12-17T14:11:07Z — ISSUES register audit: verify remaining BUG-003/006/007/009 statuses and close stale fixed ones honestly
 - `T-282` — PASS · 2026-12-17T13:57:28Z — OPT-025 investigate r-typo-short extra call (1→2) in fresh rough-10 after T-264/T-277
-- `T-281` — PASS · 2026-12-17T08:40:01Z — BUG-014 hook integration: opt-in orphan recovery on host startup/restart before serving (temp only)
 
 ## Stuck-guard
 

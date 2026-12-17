@@ -1,0 +1,140 @@
+=== TERM fetch
+=== TERM webfetch
+=== TERM browser
+=== TERM search
+120:     ["seal", "netprobe", "net", "search", "list", "read", "write", "head"];
+213: Если в результатах уже есть ответ — сразу DONE, не ищи синонимы и другие формулировки.\nЕсли ответа нет и найти его в комнате нельзя — ответь BLOCKED и не выдумывай ответ.\nЕсли файл уже прочитан и ответа в нём нет — переходи к другому файл
+453: /// Выход в сеть для агента (ADR-0054): `net search|open|links|follow`.
+460: /// Аргумент передаётся мосту как есть: `search <запрос>`, `open 3`, `links`,
+476:         return Err("пустой запрос: нужно search <запрос> | open <номер|адрес> | links | follow <номер>"
+619:             // молча; теперь счёт печатается в выдаче search.
+674: /// `search`, `write`), и решать за него — значит проверять чужое правило.
+704: /// сам факт симлинка исчезает из решения, и read/list/search расходились с write
+763: /// `search <путь> <подстрока>`: искать по содержимому, без shell и без внешних программ.
+769: /// `search /mnt/CLAIMS.md statistics` — то есть попросила ровно то, что имела в виду, — и
+771: fn tool_search(arg: &str) -> Result<String, String> {
+772:     tool_search_in(arg, &workspace_root())
+775: fn tool_search_in(arg: &str, workspace: &Path) -> Result<String, String> {
+778:         .ok_or_else(|| "нужно: search <путь> <подстрока>".to_string())?;
+787:     let granted = admit("search", "read", &resource)
+857:                 // Окно показа ДОЛЖНО содержать само совпадение (F-SEARCH-1, 09.11.2026).
+1523: /// В R8 все шесть legacy переведены в `quarantined`, `search` — в `rejected`, `head` остаётся
+1531:              включить может владелец owner-церемонией (admitted read-only legacy: read/list/search); \
+1532:              альтернативы: read/list/search, если они active",
+1540:         "search" => tool_search(arg),
+=== TERM "read"
+120:     ["seal", "netprobe", "net", "search", "list", "read", "write", "head"];
+787:     let granted = admit("search", "read", &resource)
+1140:     let granted = admit("read", "read", &resource)
+1542:         "read" => tool_read(arg),
+3174:         for name in ["read", "list", "search"] {
+3748:         let outcome = run_task_with_budget(&path, "найти X", &mut stub, budget, vec!["read".to_string()]).unwrap();
+3798:         let outcome = run_task_resume(&path, &mut stub, budget, vec!["read".to_string()]).unwrap();
+3889:             Step::Tool { name: "read".to_string(), arg: "/mnt/CLAIMS.md 91".to_string() }
+4444:             ("read", read.is_ok(), format!("{read:?}")),
+4495:                     ["read", "seal", "search", "list", "write"],
+4529:             ("read", tool_read_in("work/inward-dir/deep.txt", &matrix.root)),
+4941:         let dir = fixture("read");
+=== TERM "list"
+120:     ["seal", "netprobe", "net", "search", "list", "read", "write", "head"];
+1026:     let granted = admit("list", "list", &resource)
+1541:         "list" => tool_list(arg),
+3174:         for name in ["read", "list", "search"] {
+3893:             Step::Tool { name: "list".to_string(), arg: "/mnt".to_string() }
+4447:             ("list", list.is_ok(), format!("{list:?}")),
+4495:                     ["read", "seal", "search", "list", "write"],
+5159:         let dir = fixture("list");
+=== TERM "write"
+120:     ["seal", "netprobe", "net", "search", "list", "read", "write", "head"];
+1270:     let granted = admit("write", "write", &resource)
+1543:         "write" => tool_write(arg),
+3166:         for name in ["seal", "netprobe", "write", "head"] {
+3190:         assert_eq!(registry_state_for("write"), "quarantined");
+3464:         let error = tool_authority("write", &["search".to_string()]).unwrap_err();
+4448:             ("write", write.is_ok(), format!("{write:?}")),
+4495:                     ["read", "seal", "search", "list", "write"],
+4531:             ("write", tool_write_in("work/inward-dir/new.txt ПОДМЕНА", &matrix.root)),
+5496:         let dir = fixture("write");
+=== TERM "head"
+120:     ["seal", "netprobe", "net", "search", "list", "read", "write", "head"];
+3166:         for name in ["seal", "netprobe", "write", "head"] {
+3191:         assert_eq!(registry_state_for("head"), "candidate");
+3198:         assert!(registry_allows_state("active", "head"));
+3199:         assert!(!registry_allows_state("admitted_inactive", "head"));
+3200:         assert!(!registry_allows_state("candidate", "head"));
+3201:         assert!(!registry_allows_state("unreviewed", "head"));
+3205:         assert_eq!(registry_state_for("head"), "candidate");
+=== TERM "shell"
+=== TERM policy
+30: /// связаны, расхождение ловит bin/policy_binary.py — дыра C-0308 для политики
+32: pub const POLICY_DIGEST: &str = env!("HS_POLICY_SHA256");
+660: // Политика переехала в admit.rs (ADMIT-R1, E-0129): решение — private policy_allows
+663: // гейт «посредник»; policy_allows вне admit.rs — красный).
+1261:     // Путь нормализуется ДО policy: `work/../work2/x` иначе выглядит как `work/**`.
+3068:         // policy_разбирается_целиком: переехал в admit.rs (ADMIT-R1): решение политики тестируется у посредника.
+3071:         // policy_с_битым_правилом_закрывает_всё: переехал в admit.rs (ADMIT-R1): решение политики тестируется у посредника.
+3074:         // policy_запрещает_вне_корня_и_похожий_префикс: переехал в admit.rs (ADMIT-R1): решение политики тестируется у посредника.
+3077:         // policy_понимает_дополнение: переехал в admit.rs (ADMIT-R1): решение политики тестируется у посредника.
+3080:         // policy_не_смешивает_схемы: переехал в admit.rs (ADMIT-R1): решение политики тестируется у посредника.
+=== TERM registry
+1467: /// Это не допуск инструмента: допуск выводится из `registry.state.json` ниже. Грант может
+1480: /// `active` не хранится ни в `registry.jsonl`, ни здесь: файл — снимок состояния, который
+1481: /// `bin/registry_state.py` пересобирает из append-only событий. Неизвестное имя и битый JSON
+1483: fn registry_state_for(name: &str) -> &'static str {
+1487:             serde_json::from_str(include_str!("../../lab/tools/registry.state.json"))
+1509: /// тестом на синтетическом состоянии, не подменяя production `registry.state.json`.
+1510: fn registry_allows_state(state: &str, name: &str) -> bool {
+1514: fn registry_allows(name: &str) -> bool {
+1515:     registry_allows_state(registry_state_for(name), name)
+1527:     if !registry_allows(name) {
+1533:             registry_state_for(name)
+3114:         assert!(registry_allows("net"));
+3175:             assert!(registry_allows(name), "{name}: owner-admitted read-only должен быть active");
+3176:             assert_eq!(registry_state_for(name), "active");
+3187:         assert!(registry_allows("net"));
+3189:         assert_eq!(registry_state_for("search"), "active");
+3190:         assert_eq!(registry_state_for("write"), "quarantined");
+3191:         assert_eq!(registry_state_for("head"), "candidate");
+3198:         assert!(registry_allows_state("active", "head"));
+3199:         assert!(!registry_allows_state("admitted_inactive", "head"));
+=== TERM tool_allowed
+=== TERM Tool::
+=== TERM allowed_tools
+=== TERM fn run_tool
+1525: fn run_tool_g(name: &str, arg: &str, granted: &[String]) -> Result<String, String> {
+=== TERM fn execute
+=== TERM S13
+1524: /// `candidate`; поэтому запуск каждого из них обязан вернуть `S13_TOOL_INACTIVE`.
+1529:             "S13_TOOL_INACTIVE: {name} в состоянии {}; допуска нет — причина: инструмент не active \
+3165:         // допускаются; write/seal/netprobe и head (candidate) — по-прежнему S13-отказ.
+3170:                 error.contains("S13_TOOL_INACTIVE"),
+3171:                 "{name}: ожидался S13_TOOL_INACTIVE, получено {error}"
+3178:             // Аргумент-проба может быть ошибкой инструмента, но не S13-отказом.
+3179:             if let Err(error) = run_tool_g(name, "s13-probe-no-such-path", &granted) {
+3181:                     !error.contains("S13_TOOL_INACTIVE"),
+3182:                     "{name}: S13-отказ не ожидался, получено {error}"
+3507:                     // POST-RED (E-0126): «TOOL list /» в quarantined даёт S13,
+3755:         // quarantined, run_tool_g даёт S13, поэтому DONE не может заякориться
+=== TERM tools:
+119: pub const KNOWN_TOOLS: [&str; 8] =
+=== TERM Tools
+108:     if KNOWN_TOOLS.contains(&first) {
+119: pub const KNOWN_TOOLS: [&str; 8] =
+131: /// Разобрать `/tools` строго: JSON-массив известных строк, без фильтрации плохих элементов.
+144:         if !KNOWN_TOOLS.contains(&name) {
+1487:             serde_json::from_str(include_str!("../../lab/tools/registry.state.json"))
+1490:         if let Some(tools) = value.get("tools").and_then(serde_json::Value::as_object) {
+1491:             for (key, record) in tools {
+2238:     let granted = KNOWN_TOOLS.iter().map(|name| name.to_string()).collect();
+2559:             let no_tools = !events.iter().any(|event| event.kind == "tool/call");
+2567:                 if no_tools {
+3088:         assert!(KNOWN_TOOLS.contains(&"net"));
+3090:         assert!(KNOWN_TOOLS.contains(&"netprobe"));
+3096:         let path = dir.join("tools.json");
+3534:                 all_tools(),
+4174:     fn all_tools() -> Vec<String> {
+4175:         KNOWN_TOOLS.iter().map(|name| name.to_string()).collect()
+4181:         let dir = std::env::temp_dir().join(format!("hs-tools-{}-{}", std::process::id(), tag));
+5179:             let dir = std::env::temp_dir().join(format!("hs-tools-{}-{tag}", std::process::id()));
+5392:         let outcome = run_task_with_budget(&journal, "тест", &mut link, budget, all_tools()).unwrap();
+5405:         let outcome = run_task_with_budget(&journal, "тест", &mut link, budget, all_tools()).unwrap();

@@ -1,0 +1,15 @@
+T-301 Audit 1 — interim code/security claims (read-only; no live network/browser/LLM)
+CONFIRMED: room tools = KNOWN_TOOLS [seal,netprobe,net,search,list,read,write,head]; no fetch/browser/shell; warm BASE_TOOLS=[search,list,read]
+CONFIRMED: active registry 3/8 = [list,read,search]; head candidate; write/seal/netprobe quarantined; net special path (not registry; default grant excludes)
+CONFIRMED: 4 cards head/list/read/search; list template dir_list_stream v1; head/list matrix only
+CONFIRMED: policy_allows private in admit.rs; Python mirror; policy check 23 rules ok; parity ok
+CONFIRMED: head matrix enforced_runtime 2 (max_bytes_read, output_bytes) / declarative 4 (wall_ms,cpu_ms,memory_bytes,max_open_fds); list 1/5; no setrlimit in core-rs
+CONFIRMED: webfetch host CLI no net_policy/IP/DNS-pinning/redirect check; browser_search copies Chrome Cookies/Login Data/Web Data -> C:\111\chrome-cdp, CDP 9222; both not room tools; no live test
+CONFIRMED: K-03 SSRF-HARDEN-R1 open; net.py checks start/redirect via net_policy but no socket pinning
+CONFIRMED: HSJ3 CRC chain exists; no pre_hash/post_hash generic state hashes found (D-106 A3 not current)
+CONFIRMED: K9 taint only secret:*/network (NC-019); K9_model_checked not proven; /v1/net exists; NC-017/018 open
+CONFIRMED: E-013 local search failed opencode-search (146.2 vs 38.8 us/query; +4 deps; +1.03 MiB); not a web retrieval benchmark
+PARTIAL: cell_forge slice2 run_cell executes approved read-only worker in temp (read/list/search); Python audit hook only, not OS isolation; no arbitrary code
+PROPOSAL: edit/apply/verify/net.sync/exec/Operation IR/Wasm/SearXNG — no cards/implementation in current repo; no write/shell/network enabled
+Findings T301-F1..F9 recorded in PROBLEMS HP-21..HP-30; F-036/E-051 planned; queue task-98..104; T-302 Audit 2, T-303 Audit 3, T-304 integration per D-107.
+Checks: webfetch tests 6/6 ok; net_policy tests not run (pytest missing); enforcement_matrix --allow-dirty rc0 (diagnostic, dirty tree); run_lab rc0; check_plan 0 errors/21 warnings; check_lab 0 failures.

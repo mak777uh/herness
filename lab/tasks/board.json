@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T18:50:50Z",
+  "updated_at": "2026-12-17T18:56:02Z",
   "tasks": [
     {
       "id": "T-101",
@@ -14384,18 +14384,114 @@
       "kind": "review",
       "goal": "Owner redirected: audits first, per PLAN-AUDIT rules; goals flexible; do not discard findings; add interesting items to plan. New D-103 (audit priority, no discard, goals may change, everything into plan) and D-104 (web search + coding, first principles, possible Rust-only tool, CELL-TOOLS-R1 proposal) are recorded in lab OWNER-DIRECTIVES; proposal captured at lab/reports/CELL-TOOLS-R1-PROPOSAL.md. Perform a PLAN-AUDIT (A-H): trace D-103/D-104; verify current evidence/statuses; re-rank/record audit findings without deleting/discarding anything; add to lab GOAL/ROADMAP/STATE/STATUS/queue.json/QUEUE/PROBLEMS/QUESTIONS/AUDIT-LOG as appropriate. Independently audit the proposal's factual claims about current code/security (read-only): webfetch SSRF/DNS-rebinding/IP checks, browser_search profile/cookies boundary, tools/policy/registry, cell_forge/cell_sandbox/loopmod, existing search E-013; state what is confirmed/unconfirmed. Produce a research specification 'CELL-TOOLS-R1' (or plan for it): hypothesis/alternatives (capability model, Network Intelligence Gateway, disposable Code Execution Jobs, Operation IR, Wasm/Wasmtime/WASI/WIT, Rust trusted core/Python adapters/QEMU), benchmarks A/B/C, negative controls, selection criteria Q=(S,T,C,M,R,E), risks, owner-gated/ S13 boundaries; no implementation/no write/shell enable/no new agents/cells/no active changes. Run check_plan/run_lab as appropriate; evidence/commit/CI.",
       "acceptance": "Plan audit with D-103/D-104 trace and all relevant items in plan; code claims independently verified/unverified; CELL-TOOLS-R1 research spec produced; no data discarded; no code/active changes; checks/evidence.",
-      "status": "claimed",
+      "status": "done",
       "owner": "herness-dev",
       "impact": 5,
       "cost": "L",
       "tie": 55,
       "created_at": "2026-12-17T18:34:50Z",
       "claimed_at": "2026-12-17T18:34:51Z",
-      "finished_at": null,
+      "finished_at": "2026-12-17T18:56:02Z",
       "prereg": null,
-      "verdict": null,
-      "evidence": [],
-      "limitations": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "T-301 Audit 1: D-103..D-107 traced to GOAL/ROADMAP/STATE/STATUS/queue/QUEUE/FEATURES/PROBLEMS/QUESTIONS/AUDIT-LOG; F-036/E-051 planned; queue task-98..106 added (old 97 retained); HP-21..30/Q-4..9 recorded; no silent discard; no implementation/write/shell/network/new agents/cells/active/GUI/LLM changes.",
+          "rc": 0
+        },
+        {
+          "kind": "test",
+          "ref": "T-301 independent read-only claims interim: active registry 3/8 read/list/search; 4 cards; head/list matrix 2/4 and 1/5; no setrlimit; K9 taint only secret:*/net; HSJ3 no pre/post hashes; K-03 open; /v1/net NC-017/018 open; webfetch host SSRF and browser_search cookies/CDP host-only findings recorded.",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/reports/PLAN-AUDIT-20261217-T301.md",
+          "sha256": "8d68d9e28df749e2ac87719a536ea5c268a12c415e81160db0fc8bcb026e847c"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/reports/CELL-TOOLS-R1-RESEARCH-SPEC.md",
+          "sha256": "23c2711366b2d6cce686fbff3d22e315ff048cf2dfa72895874871013f87d607"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-301-evidence/REPORT.md",
+          "sha256": "8747ccd3fd737c6e07148e037816bd2e1cd3896542966226726c776ed7abcc8e"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-301-evidence/summary.json",
+          "sha256": "033710a57565860873ebbe1925bf3844ed2ba3bb3cc739d7a221d5d53a9b7ff4"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-301-evidence/claims-audit.json",
+          "sha256": "bdd075771ce84852e1cbce424d5c6b0db6089d90212c638e7e456d2925bf9a5a"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-301-evidence/claims-audit.txt",
+          "sha256": "1bce54bdd8cf353408c7cc6cb246128a3db7db942974dbe0a74144a2d098267a"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-301-evidence/plan-docs-sync.json",
+          "sha256": "79a04a2df1100b79a17b57914c7f2d1d6b23bddff52ecee4c32594d605dcc4f3"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-301-evidence/update_plan_docs.py",
+          "sha256": "2246b04bbd180b7044f04bcab9b591dc3abf3353ecbbc7ee80f94164c140f911"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-301-evidence/build-lab.log",
+          "sha256": "3d4dfa9f21bc152857e647e558fafae0ed368ff37a98d76e456c6056aabb018c"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-301-evidence/check-plan.log",
+          "sha256": "3f6bfe8407df245fb26193a05d240013a7215d0bdf78fe8e05cb9ecc10f7c69f"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-301-evidence/check-lab.log",
+          "sha256": "d728f567a40c2c46c97a2d28d89a0ceaeb98a8e3c3caec0c047b3c2915bffa02"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-301-evidence/run-lab.log",
+          "sha256": "09bff1dd6a8160d9004d8179a00a9327e04c362664584109a48afba5b08f1405"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-301-evidence/test-webfetch.log",
+          "sha256": "073c64636b954c216c6f4306cde123a84989f00d0e55bd22a50f783b3836bb0b"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-301-evidence/claims_probe.py",
+          "sha256": "b9741881b2e9cc725689bd34dee69ee90d8813c2dd0a363f0a851cf7d9d2348f"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-301-evidence/audit_probe.py",
+          "sha256": "ab85294733223930b16c6ec12559918a9a7d891de600a8a198fcd400f80815c6"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-301-evidence/search_loopmod.py",
+          "sha256": "0440a3e3bbbbb77c1d5de58f9eb9412cf205c0fd8aecd16632fc4c8814dd12b7"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-301-evidence/code.diff",
+          "sha256": "818059d9ddab3b5148317e8f3a61fefa92b55a5f7eff64d5268f5ad1c46c3ab4"
+        }
+      ],
+      "limitations": "T-301 is Audit 1 only; code/security claims are interim evidence for T-302; no implementation/benchmark; spec is proposal not result; no live network/Chrome/LLM; no active/GUI changes; no raw/bank/sealed changes. T-302/T-303/T-304 pending according to D-107.",
       "reason": null,
       "question": null,
       "controls": null,
@@ -14434,13 +14530,13 @@
       "kind": "review",
       "goal": "Owner D-107 Audit 3: architecture/experiment audit of all three CELL-TOOLS-R1 proposals (general proposal, ingest/edit addendum D-105, tooling-first-principles D-106) against current architecture and evidence (use T-301 outputs if present). Merge overlaps, record contradictions, compare alternative architectures (capability/permission model; Network Intelligence Gateway vs net.sync→fixture; edit/apply + verify in scratch; exec profiles vs disposable jobs; Rust TCB/Python/WASM/QEMU; Operation IR vs finite templates; pinned corpus vs snapshots vs live broker; composition norm-stack). For every interesting idea record disposition: accept-for-research / needs-code-audit / deferred / reject-WITH-reason; nothing discarded silently. Recommend first slice order (lead preliminary S1 envelope+grep no new powers, S2 apply+verify scratch [our prior edit-first], S3 pinned corpus, S4 snapshots+host fetch, S5 composition+injection recall+A/B) and concrete preregs/negative controls/measurements (Q and call/token costs, no speed-only claim). No implementation, no write/shell/network enable, no active/LLM. Output reports/AUDIT-3-ARCHITECTURE-20261217.md + JSON; feed plan integration.",
       "acceptance": "All ideas dispositioned with rationale; alternatives/benchmarks/preregs/ordering; report/JSON; no code/active changes.",
-      "status": "open",
-      "owner": null,
+      "status": "claimed",
+      "owner": "room-ui",
       "impact": 4,
       "cost": "M",
       "tie": 45,
       "created_at": "2026-12-17T18:47:51Z",
-      "claimed_at": null,
+      "claimed_at": "2026-12-17T18:53:10Z",
       "finished_at": null,
       "prereg": null,
       "verdict": null,

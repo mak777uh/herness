@@ -1,0 +1,81 @@
+{
+  "task": "T-301 Audit 1 — PLAN-AUDIT D-103..D-107 trace + CELL-TOOLS-R1 research spec; interim code/security claims",
+  "verdict": "PASS (Audit 1; docs/spec only; D-107 split; no implementation; no write/shell/network; no new agents/cells; no active/GUI/LLM/raw/bank/sealed changes)",
+  "start_head": "0445a96e10224fc931d546691264230d110e8188",
+  "audit_split": {
+    "D-107": "T-301 Audit 1 plan/trace/spec; T-302 Audit 2 code/security; T-303 Audit 3 architecture/experiments; T-304 integration"
+  },
+  "deliverables": {
+    "spec": "lab/reports/CELL-TOOLS-R1-RESEARCH-SPEC.md",
+    "audit": "lab/reports/PLAN-AUDIT-20261217-T301.md",
+    "evidence_report": "lab/tasks/T-301-evidence/REPORT.md"
+  },
+  "docs_changed": {
+    "lab": "C:\\111\\herness-lab",
+    "files": [
+      "GOAL.md",
+      "ROADMAP.md",
+      "STATE.md",
+      "STATUS.md",
+      "queue.json",
+      "QUEUE.md",
+      "feature-map.json",
+      "FEATURE-MAP.md",
+      "FEATURES.md",
+      "PROBLEMS.md",
+      "QUESTIONS.md",
+      "AUDIT-LOG.md"
+    ],
+    "new_queue": "task-98..106 (106 total; old 97 preserved)",
+    "new_feature": "F-036",
+    "new_experiment": "E-051-cell-tools-r1",
+    "new_problems": "HP-21..HP-30",
+    "new_questions": "Q-4..Q-9"
+  },
+  "findings": [
+    "T301-F1 webfetch host CLI no allowlist/IP/DNS-rebind/redirect guard (not room tool)",
+    "T301-F2 browser_search copies Chrome Cookies/Login Data/Web Data + CDP 9222 (privileged host-only, not room)",
+    "T301-F3 D-103/D-104 legacy queue id collision; old task-90..93 preserved, date-qualified refs",
+    "T301-F4 HSJ3 has CRC chain but no generic pre/post state hashes (D-106 A3 proposed)",
+    "T301-F5 matrix covers head/list only; head 2 enforced_runtime/4 declarative; list 1/5; no setrlimit",
+    "T301-F6 cell_forge slice2 read-only worker wording outdated; Python guard not OS isolation",
+    "T301-F7 net special /v1/net path not registry active; default grants read/list/search",
+    "T301-F8 E-013 local-search only; no web retrieval benchmark",
+    "T301-F9 proposals not implemented / no write-shell-network / owner-gated boundaries"
+  ],
+  "verified_claims_interim": {
+    "active_registry": "list,read,search (3/8)",
+    "head": "candidate",
+    "quarantined": "write,seal,netprobe",
+    "cards": "head,list,read,search (4)",
+    "list_template": "dir_list_stream v1",
+    "k9_taint": "secret:*/network only; NC-019",
+    "v1_net": "exists; NC-017/018 open",
+    "e013": "146.2 vs 38.8 us; local only",
+    "hsj3": "CRC chain; no pre/post hashes",
+    "k03": "SSRF-HARDEN-R1 open",
+    "policy": "23 rules OK; parity OK",
+    "webfetch_tests": "6/6; net_policy tests not run (pytest missing)"
+  },
+  "checks": {
+    "build_lab": "rc0",
+    "check_plan": "rc0 (0 errors, 21 warnings)",
+    "check_lab": "rc0 (35 records, 141 E2E files)",
+    "run_lab": "rc0",
+    "webfetch_tests": "6/6",
+    "policy_check": "23 rules OK",
+    "policy_parity": "OK",
+    "enforcement_matrix": "--allow-dirty diagnostic rc0 (not claimed sealed)",
+    "pointers": "0 problems",
+    "seal": "0 problems"
+  },
+  "proposed_slices": [
+    "S1 envelope+grep (no new powers)",
+    "S2 apply/edit+verify scratch",
+    "S3 pinned corpus",
+    "S4 snapshots+host fetch/broker (network later)",
+    "S5 composition+injection recall+A/B; net.send last after crypto"
+  ],
+  "owner_boundaries": "write/shell/network off; S13/owner-gated unchanged; no new agents/cells; no implementation before separate approval; M1 provider-bound NOT PASS; T-286 not deployed; E-0212 stopped; EXTERNAL-USE-1 v2 future-only not run; BUG-007/009 open",
+  "limitations": "T-301 is Audit 1 only; code/security claims are interim evidence for T-302; no implementation/benchmark; spec is proposal not result; no live network/Chrome/LLM; no active/GUI changes; no raw/bank/sealed changes. T-302/T-303/T-304 pending according to D-107."
+}
