@@ -1,6 +1,6 @@
 # T-196 — adopt E-0197 for canonical count question h-count-not-claimed
 
-**Canonical change:** `e2e/questions.json` question `h-count-not-claimed` adds `instruction` (exact E-0197 suffix) and `instruction_prereg: E-0197`; prompt and check (`number_file`, `file: NOT-CLAIMED.md`, `strict_only_number: true`) unchanged. `e2e-headless.ps1` appends the field for -Suite and default/hourly exact-prompt match; `e2e/run_e2e.py` uses `build_prompts()`; repo helper `lab/e2e_instruction.py` validates only count has instruction, suffix once, no `44` leak, criteria unchanged. Tests `t196_count_instruction_cases.py` 14/14 incl negatives + test_contracts case; canonical bank validates.
+**Canonical change:** `канонический банк в herness-lab (вне repo)` question `h-count-not-claimed` adds `instruction` (exact E-0197 suffix) and `instruction_prereg: E-0197`; prompt and check (`number_file`, `file: NOT-CLAIMED.md`, `strict_only_number: true`) unchanged. `e2e-headless.ps1` appends the field for -Suite and default/hourly exact-prompt match; `lead E2E runner в herness-lab (вне repo)` uses `build_prompts()`; repo helper `lab/e2e_instruction.py` validates only count has instruction, suffix once, no `44` leak, criteria unchanged. Tests `t196_count_instruction_cases.py` 14/14 incl negatives + test_contracts case; canonical bank validates.
 
 **Small before/after (default 3 tasks, temp 8792/8797+lock, boot 4254 vs 4385 normal, profile):**
 | run | привеь | стих | count | count calls | count tools |
