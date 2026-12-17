@@ -2051,6 +2051,15 @@
    "status": "running",
    "updated": "2026-12-17",
    "note": "T-195; 3x control/3x candidate alternating; no loopmod/main/accept/gates changes."
+  },
+  {
+   "id": "E-0198",
+   "title": "CLAIM-CITATION-PATH-R1: canonical path, ambiguity and per-citation outcomes (T-256 successor prereg)",
+   "hypothesis": "Canonical path from operation result + full normalized path + ambiguity + per-citation outcomes eliminate false Verified for wrong extension/directory/ambiguous and first-match masking, while preserving p01↔p01.md unique compatibility and gates.",
+   "prereg": "lab/prereg/CLAIM-CITATION-PATH-R1.json",
+   "status": "open",
+   "updated": "2026-12-17",
+   "note": "T-256 review only; no loopmod edit; successor required; 16 hand-authored RED cases."
   }
  ]
 }

@@ -1,0 +1,28 @@
+{
+  "task": "T-256 audit 17.12-3 P0 citation path ambiguity: independent RED + successor prereg",
+  "current_head": "85407142bb3c58bc2fb406ef4c4692fcfcf8fd20",
+  "loopmod_sha256": "40341ac486ddc759474ec9bbaced12d60bab8612fa0afedc51bfb7d96fede1e7",
+  "audit_sha256": "43b1e2ec05b36c76fbd461f9de64f06b72d74c7cf7fe6761baf26f4cdc1aaf02",
+  "harness_sha256": "00395c7ceda5fbb3ccdadf4b969b5202c3d8dcb7385c256c167139f7f35336c5",
+  "harness": "exact loopmod.rs fragment lines for Citation/guillemet_quotes/parse_citations/stem_of/stem_match/citation_touched/citation_verified_in/CiteOutcome/claim_citation copied verbatim + case driver; rustc 1.99.1 --edition 2021 -O; no loopmod edit",
+  "red_outcomes": {},
+  "false_positives": [
+    "04 wrong extension a/report.txt Verified",
+    "05 wrong dir b/report.md Verified",
+    "08 ambiguous bare report.md Verified",
+    "09 explicit b/report.md with quote from a Verified",
+    "14 wrong extension first hides misquoted Verified",
+    "15 search wrong extension Verified"
+  ],
+  "first_match_masking": [
+    "11 true+unanchored only first Verified",
+    "12 unanchored+true Verified only",
+    "13 true+misquoted same path Verified only",
+    "16 two exact citations only first Verified"
+  ],
+  "prereg": "E-0198 lab/prereg/CLAIM-CITATION-PATH-R1.json (sealed; 199 experiments; 188 preregs sensitivity, rc0)",
+  "plan": "lab/tasks/T-256-evidence/fix-plan.md",
+  "expected": "16 hand-authored cases in E-0198 independent_expectations; wrong ext/dir/search/ambiguous not verified; per-citation outcomes; all-required done; p01↔p01.md unique/no-conflict only",
+  "scope": "no loopmod/main/accept/gates edits (scope-check.txt empty); no active; no sealed change",
+  "next": "Lead assign separate successor task/process with E-0198 prereg; T-256 review only"
+}

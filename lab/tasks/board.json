@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T02:20:40Z",
+  "updated_at": "2026-12-17T02:28:33Z",
   "tasks": [
     {
       "id": "T-101",
@@ -9493,6 +9493,83 @@
       "controls": null,
       "trace_id": null,
       "blocked_by": []
+    },
+    {
+      "id": "T-256",
+      "title": "Audit 17.12-3 P0: citation path ambiguity — independent RED + successor prereg (no loopmod edit)",
+      "kind": "review",
+      "goal": "Audit says core-rs/src/loopmod.rs claim_citation compares last path components before first dot; read /mnt/a/report.md + '1: real text' makes b/report.txt:1 and maybe .md path Verified; first clean match completes; actual path in detail. Reproduce independently on current 85407142/expected files with an isolated model/compiled fragment: cases report.md vs report.txt, other.md, b/report.md, unique vs ambiguous, first-match true+false; record exact current behavior and hashes. Do NOT edit loopmod/main/accept/gates without successor process. Write a prereg/plan for the fix (canonical path from result, full normalized path, ambiguity -> ambiguous, per-citation outcomes, independent expectations) and identify successor requirements. Evidence/no active/sealed.",
+      "acceptance": "RED reproduction current code with exact cases; no false source; prereg/plan; no loopmod change; evidence; next decision.",
+      "status": "done",
+      "owner": "herness-dev",
+      "impact": 5,
+      "cost": "S",
+      "tie": 40,
+      "created_at": "2026-12-17T02:25:35Z",
+      "claimed_at": "2026-12-17T02:25:35Z",
+      "finished_at": "2026-12-17T02:28:33Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "T-256 independent RED on current 85407142: isolated exact loopmod fragment compiled rustc; 04 report.txt Verified, 05 b/report.md Verified, 08 ambiguous report.md Verified, 09 b/report.md quote-from-a Verified, 15 search report.txt Verified; 11-14/16 first-match masking; 06 other.md None; facts RED-outcomes.txt + hashes",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "T-256 no loopmod/main/accept/accept_finish/accept-run edits (scope-check empty); prereg E-0198 sealed/registered (199 experiments, 188/188 sensitivity rc0); lab validate OK; no active/sealed changes",
+          "rc": 0
+        },
+        {
+          "kind": "command",
+          "ref": "T-256 fix-plan.md + E-0198 independent expected outcomes; successor required; p01↔p01.md unique/no-conflict, canonical path, full normalized compare, ambiguous, per-citation, all-required done",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-256-evidence/summary.json",
+          "sha256": "1ddfcde9ef2a0652e195709b215a9188914d47ffc32217bf2e21af706d9e0f8d"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-256-evidence/REPORT.md",
+          "sha256": "c763aee7249cfc9222ab4b306f74221f7e23cb0a400ad39fdddea6e33fba2d14"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-256-evidence/fix-plan.md",
+          "sha256": "019f4ef801f33198ea928f28cc79af5504d961bc10ae22a8bbaa423e2f393764"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/prereg/CLAIM-CITATION-PATH-R1.json",
+          "sha256": "a57f4b0653e224c6d17f06764a5eec1150e01282c42317c472e3fec5f58a8a14"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-256-evidence/citation_harness.rs",
+          "sha256": "00395c7ceda5fbb3ccdadf4b969b5202c3d8dcb7385c256c167139f7f35336c5"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-256-evidence/RED-outcomes.txt",
+          "sha256": "a57efa8daa4e7e07d7a9f562720ca37b9729a4160b7f24da615b7d98614ac2f2"
+        },
+        {
+          "kind": "file",
+          "ref": "core-rs/src/loopmod.rs",
+          "sha256": "40341ac486ddc759474ec9bbaced12d60bab8612fa0afedc51bfb7d96fede1e7"
+        }
+      ],
+      "limitations": "T-256 PASS (review/RED): independent harness compiled from exact current loopmod fragment (current 85407142, loopmod sha256 40341ac4..., audit sha256 43b1e2ec..., harness sha256 00395c7c...). RED facts: wrong extension a/report.txt Verified, wrong dir b/report.md Verified, ambiguous bare report.md Verified, explicit b/report.md quote-from-a Verified, search wrong-ext Verified; true+unanchored/misquoted and two-exact only first Verified; other.md None. E-0198 prereg sealed (199 experiments; 188/188 sensitivity rc0), fix-plan.md hand-authored independent expectations 01–16, successor requirements canonical path from result, full normalized path, unique p01↔p01.md only, ambiguity, per-citation outcomes, all-required done, no gate weakening. No loopmod/main/accept/gates edits (scope-check empty); no active/sealed changes. Isolated Rust fragment not full journal/UI integration; successor required; no BUG id assigned. Evidence lab/tasks/T-256-evidence.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": [
+        "T-254"
+      ]
     }
   ]
 }

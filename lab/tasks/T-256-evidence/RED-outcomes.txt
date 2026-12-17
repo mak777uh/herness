@@ -1,0 +1,16 @@
+CASE	01_unique_exact_abs	TEXT	/mnt/a/report.md:1 «real text»	OUTCOME	Verified|partial=false|detail=/mnt/a/report.md:1:real text
+CASE	02_unique_relative	TEXT	a/report.md:1 «real text»	OUTCOME	Verified|partial=false|detail=a/report.md:1:real text
+CASE	03_unique_bare_md	TEXT	report.md:1 «real text»	OUTCOME	Verified|partial=false|detail=report.md:1:real text
+CASE	04_wrong_extension_txt	TEXT	a/report.txt:1 «real text»	OUTCOME	Verified|partial=false|detail=a/report.txt:1:real text
+CASE	05_wrong_dir_b	TEXT	b/report.md:1 «real text»	OUTCOME	Verified|partial=false|detail=b/report.md:1:real text
+CASE	06_other_md	TEXT	other.md:1 «real text»	OUTCOME	None
+CASE	07_bare_stem_alias	TEXT	report:1 «real text»	OUTCOME	Verified|partial=false|detail=report:1:real text
+CASE	08_ambiguous_bare_md	TEXT	report.md:1 «real text»	OUTCOME	Verified|partial=false|detail=report.md:1:real text
+CASE	09_ambiguous_explicit_b_quote_from_a	TEXT	b/report.md:1 «real text»	OUTCOME	Verified|partial=false|detail=b/report.md:1:real text
+CASE	10_ambiguous_explicit_b_correct_quote	TEXT	b/report.md:1 «other text»	OUTCOME	Verified|partial=false|detail=b/report.md:1:other text
+CASE	11_true_then_unanchored	TEXT	a/report.md:1 «real text»\nother.md:1 «real text»	OUTCOME	Verified|partial=false|detail=a/report.md:1:real text
+CASE	12_unanchored_then_true	TEXT	other.md:1 «real text»\na/report.md:1 «real text»	OUTCOME	Verified|partial=false|detail=a/report.md:1:real text
+CASE	13_true_and_misquoted_same_path	TEXT	a/report.md:1 «real text»\na/report.md:1 «wrong quote»	OUTCOME	Verified|partial=false|detail=a/report.md:1:real text
+CASE	14_wrong_ext_then_misquoted	TEXT	a/report.txt:1 «real text»\na/report.md:1 «wrong quote»	OUTCOME	Verified|partial=false|detail=a/report.txt:1:real text
+CASE	15_search_wrong_extension	TEXT	b/report.txt:1 «real text»	OUTCOME	Verified|partial=false|detail=b/report.txt:1:real text
+CASE	16_two_exact_sources_no_citation	TEXT	a/report.md:1 «real text»\nb/report.md:1 «other text»	OUTCOME	Verified|partial=false|detail=a/report.md:1:real text

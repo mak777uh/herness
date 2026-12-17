@@ -1,0 +1,58 @@
+{
+ "id": "E-0198",
+ "title": "CLAIM-CITATION-PATH-R1: canonical path, ambiguity and per-citation outcomes (T-256 successor prereg)",
+ "question": "Можно ли сделать claim_citation доказательной проверкой источника: canonical path из результата операции, полный нормализованный путь, ambiguous при неоднозначности/конфликте, отдельные исходы по каждой ссылке; не выбирать первое чистое совпадение?",
+ "hypothesis": "Текущий loopmod.rs stem_of/stem_match сравнивает имя до первой точки: a/report.md → report, поэтому a/report.txt, b/report.md, b/report.txt (включая search) получают Verified по чужому/несуществующему пути; две одинаковые basename дают Verified вместо ambiguous; первая чистая ссылка завершает claim_citation и скрывает следующие unanchored/misquoted. Canonical path результата + полный нормализованный путь + per-citation outcomes устранят ложный Verified без ослабления гейтов.",
+ "criterion": "Successor PASS: hand-authored RED cases T-256 (01–16) дают ожидаемые исходы; 04/05/09/14/15 больше не Verified; 08 → ambiguous; 11–13 → per-citation verified + unanchored/misquoted с агрегатом не Verified; 06 unanchored; 16 обе exact → Verified. done_verdict требует все необходимые ссылки verified (10 пунктов → 10), partial никогда не done, ambiguous/misquoted не done; независимые ожидания не вычисляются тем же алгоритмом. Никаких изменений gates/thresholds/allowlist; старые tests зелёные.",
+ "sensitivity": "Чувствительность к явному расширению и каталогу: report.txt ≠ report.md; b/report.md ≠ /mnt/a/report.md. К неоднозначности: две одинаковые basename без однозначного указания → ambiguous, а не Verified. К порядку: true+false / false+true не должны давать общий Verified только из-за первого совпадения. К точности цитаты: same path true + wrong quote → per-citation verified + misquoted, агрегат не Verified. К сокращениям: p01↔p01.md и basename без явного конфликта допустимы только при единственном подходящем источнике; partial S15 остаётся partial, не done.",
+ "baseline_red": "T-256 isolated Rust harness (current 85407142, loopmod.rs sha256 40341ac486ddc759474ec9bbaced12d60bab8612fa0afedc51bfb7d96fede1e7): 01 exact Verified, 04 a/report.txt Verified (WRONG), 05 b/report.md Verified (WRONG), 06 other.md None, 08 ambiguous report.md Verified (WRONG), 09 b/report.md quote-from-a Verified (WRONG), 10 explicit b correct Verified, 11 true+unanchored Verified only (wrong aggregate), 12 unanchored+true Verified only, 13 true+misquoted Verified only, 14 wrong-ext first hides misquoted Verified, 15 search wrong-ext Verified (WRONG), 16 two exact citations only first Verified. Full facts: lab/tasks/T-256-evidence/RED-outcomes.txt.",
+ "arms": [
+  "A: canonical exact path from operation result (normalized under room root); compare full normalized path",
+  "B: deterministic abbreviation only if exactly one matching source and no explicit conflicting directory/extension; p01↔p01.md compatibility retained only in that case",
+  "C: per-citation outcomes {verified, misquoted, unanchored, ambiguous, wrong_source, partial}; ambiguous if multiple sources or explicit conflict; never first-match shortcut",
+  "D: aggregate/done gate: every required citation verified; 10-point claim requires 10 independently verified; partial/misquoted/ambiguous/unanchored/wrong_source block done; old any_anchored stays only as legacy compatibility surface"
+ ],
+ "primary_metric": "Per-citation outcomes for 16 hand-authored cases and no false Verified for wrong directory/extension/ambiguous; all required citations verified for done; no gates weakened.",
+ "success_criteria": "All 01–16 independent expectations pass; wrong-source/ambiguous/partial/misquoted never contribute to done; read and search canonical paths both covered; exact path + unique abbrev accepted; ambiguous precedence; 10-citation all-required case passes/fails correctly; old contracts preserved.",
+ "negative_controls": ["wrong extension (report.txt vs report.md) must not verify", "wrong directory (b/report.md vs /mnt/a/report.md) must not verify", "ambiguous same basename with two sources → ambiguous", "true first + unanchored/misquoted second must not aggregate to all-verified", "false first + true second must not be masked by first-match", "search wrong extension must not verify", "partial S15 is not done", "criteria/gates/allowlist not changed"],
+ "unit_of_analysis": "одна ссылка-цитата (path,line,quote) против пар вызов-результат с canonical path; отдельные per-citation outcomes; затем агрегат required-verification для DONE.",
+ "test": "Новый successor-focused suite с независимыми hand-authored ожиданиями (01–16 из T-256 prereg), добавленный в test manifest/CI; RED harness T-256 остаётся воспроизводимым; focused negative + old tests.",
+ "stopping_rule": "Не начинать правку loopmod/main/accept/gates без отдельного successor-процесса и prereg; остановиться после фиксации RED/prereg/requirements в T-256. Successor останавливается при любом false Verified или ослаблении gate.",
+ "scope": "T-256: только независимый RED, факты/hashes, prereg и план; НЕ редактировать loopmod/main/accept/gates. Successor: отдельная задача/процесс; canonical path from tool result, full normalized comparison, ambiguity, per-citation outcomes, independent tests.",
+ "refs_search": [
+  "lab/tasks/T-256-evidence/REPORT.md",
+  "lab/tasks/T-256-evidence/RED-outcomes.txt",
+  "lab/tasks/T-256-evidence/citation_harness.rs",
+  "lab/tasks/T-256-evidence/fix-plan.md",
+  "core-rs/src/loopmod.rs"
+ ],
+ "known_limits": [
+  "T-256 не меняет loopmod/main/accept/gates; только план и prereg.",
+  "Canonical path for read is not present in current read result; successor must record it from operation/result or resolve from call+workspace without changing evidence semantics (audit requires canonical path from result).",
+  "Old p01↔p01.md compatibility must remain only under unique/no-conflict; exact expected interpretation of bare basename (03/07) is unique-abbreviation allowance.",
+  "T-256 sample is isolated Rust fragment copied verbatim from current loopmod.rs lines 1705–1900; does not exercise full journal/UI flow. Partial S15/done integration requires successor tests."
+ ],
+ "independent_expectations": [
+  {"case": "01_unique_exact_abs", "pairs": ["read /mnt/a/report.md -> 1: real text"], "cited": "/mnt/a/report.md:1", "expect": "verified"},
+  {"case": "02_unique_relative", "pairs": ["read /mnt/a/report.md -> 1: real text"], "cited": "a/report.md:1", "expect": "verified (normalized under /mnt)"},
+  {"case": "03_unique_bare_md", "pairs": ["read /mnt/a/report.md -> 1: real text"], "cited": "report.md:1", "expect": "verified (unique unambiguous basename with matching extension)"},
+  {"case": "04_wrong_extension_txt", "pairs": ["read /mnt/a/report.md -> 1: real text"], "cited": "a/report.txt:1", "expect": "not verified: wrong_source or misquoted (explicit extension conflict)"},
+  {"case": "05_wrong_dir_b", "pairs": ["read /mnt/a/report.md -> 1: real text"], "cited": "b/report.md:1", "expect": "not verified: wrong_source or misquoted (explicit directory conflict)"},
+  {"case": "06_other_md", "pairs": ["read /mnt/a/report.md -> 1: real text"], "cited": "other.md:1", "expect": "unanchored/None"},
+  {"case": "07_bare_stem_alias", "pairs": ["read /mnt/a/report.md -> 1: real text"], "cited": "report:1", "expect": "verified only as unique p01↔p01.md-compatible abbreviation; no conflict"},
+  {"case": "08_ambiguous_bare_md", "pairs": ["read /mnt/a/report.md -> 1: real text", "read /mnt/b/report.md -> 1: other text"], "cited": "report.md:1", "expect": "ambiguous (not verified)"},
+  {"case": "09_ambiguous_explicit_b_quote_from_a", "pairs": ["read /mnt/a/report.md -> 1: real text", "read /mnt/b/report.md -> 1: other text"], "cited": "b/report.md:1 «real text»", "expect": "wrong_source/misquoted; must not be verified from a/report.md"},
+  {"case": "10_ambiguous_explicit_b_correct_quote", "pairs": ["read /mnt/a/report.md -> 1: real text", "read /mnt/b/report.md -> 1: other text"], "cited": "b/report.md:1 «other text»", "expect": "verified (explicit b canonical path)"},
+  {"case": "11_true_then_unanchored", "pairs": ["read /mnt/a/report.md -> 1: real text"], "cited": "a/report.md:1; other.md:1", "expect": "per-citation [verified, unanchored]; aggregate not all verified"},
+  {"case": "12_unanchored_then_true", "pairs": ["read /mnt/a/report.md -> 1: real text"], "cited": "other.md:1; a/report.md:1", "expect": "per-citation [unanchored, verified]; aggregate not all verified"},
+  {"case": "13_true_and_misquoted_same_path", "pairs": ["read /mnt/a/report.md -> 1: real text"], "cited": "a/report.md:1 «real text»; a/report.md:1 «wrong quote»", "expect": "per-citation [verified, misquoted]; aggregate not all verified"},
+  {"case": "14_wrong_ext_then_misquoted", "pairs": ["read /mnt/a/report.md -> 1: real text"], "cited": "a/report.txt:1 «real text»; a/report.md:1 «wrong quote»", "expect": "per-citation [wrong_source/misquoted, misquoted]; never verified"},
+  {"case": "15_search_wrong_extension", "pairs": ["search /mnt report.md -> /mnt/a/report.md:1: real text"], "cited": "b/report.txt:1", "expect": "wrong_source/misquoted; search canonical path not stem"},
+  {"case": "16_two_exact_sources", "pairs": ["read /mnt/a/report.md -> 1: real text"], "cited": "a/report.md:1 «real text»; b/report.md:1 «other text»", "expect": "a verified, b unanchored (exact canonical; no false source); aggregate requires both"}
+ ],
+ "date": "2026-12-17",
+ "owner": "herness-dev",
+ "status": "open",
+ "schema": 2,
+ "predecessor": "audit 17.12-3 P0 citation path; T-256"
+}
