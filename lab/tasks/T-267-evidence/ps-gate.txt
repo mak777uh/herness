@@ -1,0 +1,5 @@
+telemetry_fail_delivery_ok: got=0 want=0 ok
+delivery_failed: got=7 want=7 ok
+delivery_recovered: got=0 want=0 ok
+finish_nonzero: got=7 want=7 ok
+outcome_missing: got=0 want=0 ok

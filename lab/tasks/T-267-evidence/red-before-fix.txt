@@ -1,0 +1,17 @@
+[FAIL] telemetry failure after done: finish does not raise
+[FAIL] telemetry failure after done: delivery exit 0
+[FAIL] telemetry failure after done: explicit delivery ok / telemetry failed
+[FAIL] telemetry failure after done: verdict preserved and no UNKNOWN
+[FAIL] telemetry failure: outcome is separate from delivery error
+[FAIL] delivery failure: recovery succeeds without raising
+[FAIL] delivery failure: outcome marks recovered delivery
+[FAIL] delivery failure: message restored from journal
+[FAIL] delivery failure: terminal done restored from journal without duplicate terminal
+[FAIL] delivery failure: verdict unchanged
+[FAIL] delivery failure: recovery is journal-only (write retried, no model run)
+[FAIL] done delivery failure: recovery succeeds
+[FAIL] done delivery failure: marked recovered and terminal done restored once
+[FAIL] unrecoverable delivery: no exception escapes finish
+[FAIL] unrecoverable delivery: nonzero finalization exit, delivery ok=false
+[FAIL] unrecoverable delivery: verdict preserved, not UNKNOWN
+T-267: 0/16 ok

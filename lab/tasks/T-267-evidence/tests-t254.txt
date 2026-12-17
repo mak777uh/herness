@@ -1,0 +1,29 @@
+[ok] state constants and structured _connect_outcome exist
+[ok] states are exact names
+[ok] daemon ask: pre-send connect refuse -> not_sent, executor 0
+[ok] daemon ask: partial write -> possibly_sent SEND_ERROR, executor 1
+[ok] daemon ask: read timeout after send -> possibly_sent READ_TIMEOUT, executor 1
+[ok] daemon ask: EOF after send -> possibly_sent EOF, executor 1
+[ok] daemon ask: bad JSON after send -> possibly_sent BAD_JSON, executor 1
+[ok] daemon ask: completed result -> completed, executor 1
+[ok] daemon ask: definitive error reply -> completed (no retry), executor 1
+[ok] client connect: pre-send refuse -> not_sent, executor 0
+[ok] client connect: partial write -> possibly_sent SEND_ERROR, executor 1
+[ok] client connect: read timeout after send -> possibly_sent READ_TIMEOUT, executor 1
+[ok] client connect: EOF (demo lost after execution) -> possibly_sent EOF, executor 1
+[ok] client connect: bad JSON -> possibly_sent BAD_JSON, executor 1
+[ok] client connect: completed reply -> completed, executor 1
+[ok] client_ask: proven not_sent -> code 10 (fallback allowed)
+[ok] client_ask: possibly_sent EOF -> code 11, no retry
+[ok] client_ask: possibly_sent READ_TIMEOUT -> code 11, no retry
+[ok] client_ask: possibly_sent BAD_JSON -> code 11, no retry
+[ok] client_ask: missing outcome reply -> code 11, no retry
+[ok] client_ask: completed ok -> code 0, journal written, no retry
+[ok] client_ask: journal save error after completion -> code 11, no retry
+[ok] client_ask: completed error reply -> code 11, no retry
+[ok] PowerShell fallback only explicit warmCode 10 allowlist
+[ok] daemon exit uses structured possibly_sent, no error-string marker search
+[ok] room_ui separates UNKNOWN code from explanation
+[ok] room_ui parser: UNKNOWN code separated from structured reason
+[ok] room_ui parser: legacy UNKNOWN (description) yields code UNKNOWN
+T-254 send-outcome: 28/28 ok

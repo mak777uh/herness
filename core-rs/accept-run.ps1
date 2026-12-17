@@ -96,6 +96,26 @@ function Write-ProfilePhase([string]$Name) {
         } catch { }
     }
 }
+function Get-FinalizationExit([int]$FinishRc, [string]$Root) {
+    # T-267: execution verdict is already in accept.py; delivery and telemetry
+    # are separate outcomes in finalization.json. Telemetry failure after a
+    # durable delivery must not change the accept exit code or verdict.
+    if ($FinishRc -ne 0) { return $FinishRc }
+    $outcomePath = Join-Path $Root "runs\accept\finalization.json"
+    if (-not (Test-Path -LiteralPath $outcomePath)) { return 0 }
+    try {
+        $outcome = Get-Content -LiteralPath $outcomePath -Raw -Encoding UTF8 | ConvertFrom-Json
+    } catch { return 0 }
+    $deliveryOk = $true
+    if ($null -ne $outcome.delivery) { $deliveryOk = ($outcome.delivery.ok -ne $false) }
+    if (-not $deliveryOk) { return 7 }
+    if ($null -ne $outcome.telemetry -and $outcome.telemetry.ok -eq $false) {
+        Write-Host "финализация: ответ доставлен; ошибка telemetry записана отдельно (finalization.json)"
+    } elseif ($null -ne $outcome.delivery -and $outcome.delivery.recovered -eq $true) {
+        Write-Host "финализация: ответ доставлен восстановлением из журнала"
+    }
+    return 0
+}
 $firstFeedbackMs = -1
 if ($Mode -eq "loop-bridge") {
     # T-189: stream start is two fixed JSONL lines; write them in-process and
@@ -268,7 +288,16 @@ if ($Mode -eq "loop-bridge" -and $Net -and -not $env:HS_COLD -and -not $HostRun 
     # Python process (same functions/order; no extra LLM/read; wall_ms measured
     # inside the helper before telemetry). Invoke-SelfSpawnHook stays after it.
     & $python (Join-Path $root "bin\accept_finish.py") --root $root --journal $journalPath --criteria $criteriaAbs --verdict $verdict --seconds $elapsed --run $streamId --cell "herness" --warm-ask-ms $warmAskMs --first-feedback-ms $firstFeedbackMs --accept-start-ms $acceptStartMs | Out-Null
+    $finishRc = $LASTEXITCODE
     Write-ProfilePhase "after_finish"
+    $finalizationExit = Get-FinalizationExit -FinishRc $finishRc -Root $root
+    if ($finalizationExit -ne 0) {
+        Write-Host ("финализация: доставка ответа не подтверждена (rc={0}); исходный вердикт {1} сохранён" -f $finishRc, $verdict)
+        Write-Host 'причина: {"code":"FINALIZATION_FAILURE","stage":"delivery","retry":false}'
+        $wallMs = [int]((Get-Date) - $acceptStarted).TotalMilliseconds
+        Write-HernessEvent "accept.run.end" "run finished" "error" "FINALIZATION_FAILURE" ([double]$wallMs)
+        exit $finalizationExit
+    }
     Invoke-SelfSpawnHook $journalPath $verdict
         $wallMs = [int]((Get-Date) - $acceptStarted).TotalMilliseconds
         $runOutcome = if ($verdict -eq "PASS") { "ok" } else { "error" }
@@ -403,14 +432,24 @@ foreach ($line in $acceptOut) {
     Write-Host $text
 }
 if ($Mode -eq "loop-bridge") {
-    & $python (Join-Path $root "bin\user_message.py") --journal $journal --verdict $verdict --criteria $criteriaArg | Out-Null
-    Invoke-SelfSpawnHook $journal $verdict
     $elapsed = [math]::Round(((Get-Date) - $acceptStarted).TotalSeconds, 1)
-    & $python $streamScript events --journal $journal | Out-Null
-    & $python $streamScript done --verdict $verdict --seconds $elapsed --journal $journal --first-feedback-ms $firstFeedbackMs | Out-Null
-$wallMs = [int]((Get-Date) - $acceptStarted).TotalMilliseconds
-    & $python $telemetryScript --root $root --run $streamId --cell "herness" --status $verdict --verdict $verdict --wall-ms $wallMs --first-feedback-ms $firstFeedbackMs | Out-Null
-$runOutcome = if ($verdict -eq "PASS") { "ok" } else { "error" }
-Write-HernessEvent "accept.run.end" "run finished" $runOutcome "" ([double]$wallMs)
+    $acceptStartMs = ([DateTimeOffset]$acceptStarted).ToUnixTimeMilliseconds()
+    # T-267: accept_finish.py performs the stream_base.py events projection
+    # (the old `$streamScript events` step) and writes message/done/telemetry
+    # with separated delivery/telemetry outcomes.
+    & $python (Join-Path $root "bin\accept_finish.py") --root $root --journal $journal --criteria $criteriaArg --verdict $verdict --seconds $elapsed --run $streamId --cell "herness" --first-feedback-ms $firstFeedbackMs --accept-start-ms $acceptStartMs | Out-Null
+    $finishRc = $LASTEXITCODE
+    $finalizationExit = Get-FinalizationExit -FinishRc $finishRc -Root $root
+    if ($finalizationExit -ne 0) {
+        Write-Host ("финализация: доставка ответа не подтверждена (rc={0}); исходный вердикт {1} сохранён" -f $finishRc, $verdict)
+        Write-Host 'причина: {"code":"FINALIZATION_FAILURE","stage":"delivery","retry":false}'
+        $wallMs = [int]((Get-Date) - $acceptStarted).TotalMilliseconds
+        Write-HernessEvent "accept.run.end" "run finished" "error" "FINALIZATION_FAILURE" ([double]$wallMs)
+        exit $finalizationExit
+    }
+    Invoke-SelfSpawnHook $journal $verdict
+    $wallMs = [int]((Get-Date) - $acceptStarted).TotalMilliseconds
+    $runOutcome = if ($verdict -eq "PASS") { "ok" } else { "error" }
+    Write-HernessEvent "accept.run.end" "run finished" $runOutcome "" ([double]$wallMs)
 }
 exit $acceptCode

@@ -1,0 +1,9 @@
+[ok] return 0
+[ok] events first, telemetry last
+[ok] one usage projection + done in order
+[ok] done verdict/seconds/first_feedback preserved
+[ok] user_message gets verdict and criteria chat=True
+[ok] telemetry argv keeps root/run/cell/verdict/warm/first
+[ok] wall_ms computed in helper (non-negative)
+[ok] no usage → only done; first_feedback omitted
+T-183 finish: 8/8 ok

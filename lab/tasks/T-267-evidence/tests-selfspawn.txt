@@ -1,0 +1,20 @@
+[ok] hook: маркер из run/end → pending-заявка
+[ok] hook: state байт-в-байт не изменён
+[ok] hook: сабагент/сессия не созданы
+[ok] hook: audit request T-130
+[ok] hook: заявка только pending, не approved/denied
+[ok] hook: audit/заявка без текста ответа
+[ok] hook: маркер вне run/end не создаёт заявку
+[ok] hook: злые/битые маркеры не создают заявку/ячейку
+[ok] hook: audit содержит refused по злым маркерам
+[ok] hook: не больше 2 заявок за ответ
+[ok] hook: дубль имени в одном ответе отвергнут
+[ok] hook: лимит 4 pending T-130 соблюдён
+[ok] hook: отсутствует/битый журнал — no-op
+[ok] hook: ошибка журнала отмечена, но не исключение
+[ok] CLI hook: rc=0, pending-заявка, state не изменён
+[ok] CLI hook: сырой текст ответа не в выводе/аудите
+[ok] accept-run: hook gated env и вызов после ответа
+[ok] hook: approve/deny не импортируются и не вызываются
+
+T-133: 18/18 ok; провалов: 0

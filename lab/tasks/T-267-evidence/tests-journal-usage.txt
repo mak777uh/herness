@@ -1,0 +1,22 @@
+[ok] journal_usage_r1-тестов 5/5, провалено 0 (rc=0)
+[ok] ownersig_r1-тестов 3/3, провалено 0 (rc=0)
+[FAIL] полный lib-прогон без провалов (rc=101, failed=9)
+[ok] resume не парсит прозу: split("потрачено ") удалён из loopmod.rs
+[ok] писатель: проза step + типизированная usage вместе, decode_event знает usage
+[ok] типизация журналов PASS — Rust-писатель вне словаря core/*.py (rc=0)
+[ok] манифест знает suite (minimum_checks 7, python 151/151)
+[ok] bridge usage_summary: DeepSeek/OpenAI/Anthropic/OpenCode/Alibaba, без выдуманных нулей
+[ok] room_ui metrics: usage/cached_tokens/cache%/context% из журнала; без usage — null, не 0
+[ok] loopmod: metrics в usage-событии; model.rs: prompt_cache_key/CallMetrics
+[ok] D-69: is_simple_chat/chat-ворота убраны из room_ui; критерий allow_direct
+[ok] D-68: blocked/застой/chat-blocked → человеческий текст; PASS → ответ как есть
+[ok] warm: критерий с host_run/host_session не идёт тёплым путём (холодный fallback)
+[ok] stream_base: run_start/phase/done без фальшивого ttft; usage только при журнале
+[ok] warm-bridge: маркер/режим/allowlist согласованы между hs-core и warm_room
+[ok] D-67: warm prestart при старте room_ui; stream run_start до проверки комнаты; user_message в accept-run
+[ok] D-81: stream events llm_start/tool_call/tool_result из журнала (args≤120, без reasoning)
+[ok] D-81: accept-run пишет tool/llm-события в stream.jsonl до done
+[ok] D-90: active_guard блокирует свежий intake/незавершённый stream, пропускает старый/temp-root
+[ok] D-91: pending виден сразу/во время run; recovery «шалом» без дубля; финал upsert; crash оставляет pending; concurrent lock
+[ok] D-96/task-83: herness_logs 18/18 (schema/canary/spool/FTS5/why_slow/zstd rotate/rebuild)
+итог: 20/21

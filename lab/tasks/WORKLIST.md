@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T04:51:47Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-17T04:55:25Z`.
 
 ## Сводка
 - всего задач: 162
-- open: 0; active: 1; blocked: 54; done: 107
+- open: 0; active: 0; blocked: 54; done: 108
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -18,7 +18,7 @@
 
 ## Активные
 
-- `T-267` — Audit 17.12-3 P2: finalization delivery/telemetry separated; no lost message on telemetry failure · owner: room-ui · status: claimed
+- —
 
 ## Заблокированные и вопросы
 
@@ -133,6 +133,7 @@
 
 ## Закрытые (последние)
 
+- `T-267` — PASS · 2026-12-17T04:55:25Z — Audit 17.12-3 P2: finalization delivery/telemetry separated; no lost message on telemetry failure
 - `T-266` — PASS · 2026-12-17T04:51:47Z — E-0208 successor: B1 5+5 source slots — parent requirement validation (opt-in prototype)
 - `T-265` — PASS · 2026-12-17T04:39:58Z — Audit 17.12-3 P1: composite task_scope — JSON null→'None' PASS, duplicate IDs; B1 schema/RED
 - `T-264` — PASS · 2026-12-17T04:29:25Z — OPT-024 fix: make count answer strictly numeric while keeping evidence separate (prompt/format, sealed successor if needed)
@@ -152,7 +153,6 @@
 - `T-193` — PASS · 2026-12-17T00:03:31Z — OPT-022 A/B: rough-10 pre-T-189 (162eca2) vs current c2e1f54/5e65e55 idle — T-189 regression?
 - `T-192` — PASS · 2026-12-16T23:47:21Z — OPT-022 idle retest: rough-10 current runtime без host-wide нагрузки
 - `T-191` — PASS · 2026-12-16T23:39:46Z — UI docs sync after T-184: UI-REVIEW/STATE/открытые UI-дефекты (без deploy)
-- `T-190` — PASS · 2026-12-16T23:34:41Z — T-189 follow-up: CI a3dfd57/c2e1f54 + rough-10 current for M1 overall
 
 ## Stuck-guard
 
