@@ -13,7 +13,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterable
 
-from .task_protocol import ACTIVE_STATUSES, COST_ORDER, TaskBoard, TaskProtocolError
+from .task_protocol import (
+    ACTIVE_STATUSES, CLOSED_STATUSES, COST_ORDER, TaskBoard, TaskProtocolError,
+)
 
 AGENTS = ("herness-dev", "room-ui")
 MAX_PER_AGENT = 1
@@ -74,7 +76,7 @@ def dispatch(
 
     board = TaskBoard.load(board_path)
     board.validate()
-    done_ids = {task.id for task in board.tasks if task.status == "done"}
+    done_ids = {task.id for task in board.tasks if task.status in CLOSED_STATUSES}
     candidates = [
         task for task in board.tasks
         if task.status == "open"

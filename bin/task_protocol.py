@@ -109,6 +109,56 @@ def cmd_finish(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_submit(args: argparse.Namespace) -> int:
+    """T-347: submit evidence; does NOT accept or close the task."""
+    try:
+        result = json.loads(Path(args.result).read_text(encoding="utf-8"))
+        task = TaskBoard.mutate(
+            args.board, lambda board: board.submit(args.task, args.owner, result)
+        )
+    except (TaskProtocolError, OSError, json.JSONDecodeError) as error:
+        return _print_error(error)
+    print(
+        f"submitted {task.id}: {task.verdict}; evidence {len(task.evidence)}; "
+        "waiting independent verification"
+    )
+    return 0
+
+
+def cmd_verify(args: argparse.Namespace) -> int:
+    """T-347: independent verifier records PASS/FAIL/NEEDS_REVISION + evidence."""
+    try:
+        result = json.loads(Path(args.result).read_text(encoding="utf-8"))
+        task = TaskBoard.mutate(
+            args.board, lambda board: board.verify(args.task, args.verifier, result)
+        )
+    except (TaskProtocolError, OSError, json.JSONDecodeError) as error:
+        return _print_error(error)
+    record = task.verification or {}
+    print(
+        f"{task.status} {task.id}: verifier {record.get('verifier')} · "
+        f"outcome {record.get('outcome')}"
+    )
+    return 0
+
+
+def cmd_accept(args: argparse.Namespace) -> int:
+    """T-347: lead (routine) or owner (important) accepts a verified task."""
+    try:
+        task = TaskBoard.mutate(
+            args.board,
+            lambda board: board.accept(args.task, args.by, args.by, args.note),
+        )
+    except (TaskProtocolError, OSError, json.JSONDecodeError) as error:
+        return _print_error(error)
+    record = task.acceptance_record or {}
+    print(
+        f"accepted {task.id}: by {record.get('accepted_by')} · "
+        f"role {record.get('role')} at {task.finished_at}"
+    )
+    return 0
+
+
 def cmd_stats(args: argparse.Namespace) -> int:
     try:
         board = _load(args.board)
@@ -304,6 +354,27 @@ def main(argv: list[str] | None = None) -> int:
     p_finish.add_argument("--owner", required=True)
     p_finish.add_argument("--result", required=True, help="JSON с verdict/evidence/limitations/reason/...")
     p_finish.set_defaults(func=cmd_finish)
+
+    p_submit = sub.add_parser("submit", help="T-347: сдать evidence; НЕ принимать задачу")
+    p_submit.add_argument("board")
+    p_submit.add_argument("task")
+    p_submit.add_argument("--owner", required=True, help="исполнитель (task.owner)")
+    p_submit.add_argument("--result", required=True, help="JSON с verdict/evidence/limitations/reason/...")
+    p_submit.set_defaults(func=cmd_submit)
+
+    p_verify = sub.add_parser("verify", help="T-347: независимая проверка submitted (verifier != owner)")
+    p_verify.add_argument("board")
+    p_verify.add_argument("task")
+    p_verify.add_argument("--verifier", required=True)
+    p_verify.add_argument("--result", required=True, help="JSON: outcome PASS|FAIL|NEEDS_REVISION, evidence, note")
+    p_verify.set_defaults(func=cmd_verify)
+
+    p_accept = sub.add_parser("accept", help="T-347: принять verified (lead — рутина, owner — важное)")
+    p_accept.add_argument("board")
+    p_accept.add_argument("task")
+    p_accept.add_argument("--by", required=True, choices=("lead", "owner"))
+    p_accept.add_argument("--note", default=None)
+    p_accept.set_defaults(func=cmd_accept)
 
     p_stats = sub.add_parser("stats", help="сводка")
     p_stats.add_argument("board")

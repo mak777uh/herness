@@ -1,0 +1,76 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "docs/INDEPENDENT-ACCEPTANCE-R1.md",
+      "sha256": "f3df54ebad0126d5557b271d6c14ef7169c6f2c3e8d2fb4d19b77a759036aa11"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-347-INDEPENDENT-ACCEPTANCE.md",
+      "sha256": "bf70361f8d6f67f6e97af9a07f9c08033035ba8410602c9587c1b5880aa13557"
+    },
+    {
+      "kind": "file",
+      "ref": "core/task_protocol.py",
+      "sha256": "406b66ccfc53353fc53282f5a5987f31734fc23ad90312df56ab4b6a72fe9bd0"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/task_protocol.py",
+      "sha256": "767edd4a472f8f87b96e832c61ad55b38b5e98af373036d4513a6f94d063836f"
+    },
+    {
+      "kind": "file",
+      "ref": "core/task_dispatch.py",
+      "sha256": "966c6a9552a56bcdce12cebc20dff70b90ac2a583c6e6fed0cc671ceabdbce6d"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/t347_acceptance_cases.py",
+      "sha256": "ff025bdd43f21535159839cdc487587d4c91553d7f9a07ba2ea456dd1dff8a10"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_contracts.py",
+      "sha256": "22f6168c9745c6498c22837979fadc12a67a1775122d4e02604990b663072e1f"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-347-evidence/red-before.txt",
+      "sha256": "a0d6c2c4ee6393448ac213907f843bcd9d503ce62417cfb4e3e83dce53cde084"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-347-evidence/t347-tests.txt",
+      "sha256": "36ac16497f8ee99cc3c7c0642ed31a04f6a6e319d75eee2fef9386d120be5af4"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-347-evidence/t346-regression.txt",
+      "sha256": "7a8b2aaade5437e5c56b51d548b1b790b81d7475a2a1b8b0804b304bd184a2db"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-347-evidence/board-validate.txt",
+      "sha256": "e621900038fde2c5681022e02cf6d7f364064d1684ad6be8b1533715709e7328"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-347-evidence/run_contracts_except_t263.py",
+      "sha256": "4c60eafff8c17ff1c5163cbd8c5c1aefabdb2823c988fc633e5f0e26c67e1292"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-347-evidence/contracts-excluding-t263.txt",
+      "sha256": "284d40c0a49a2ab0b7784ad1f727abfa40c458c79820893e23e3bfb11a1e05d1"
+    },
+    {
+      "kind": "test",
+      "ref": "tests/t347_acceptance_cases.py 25/25 ok; t346 8/8 ok; test_contracts 100 cases excluding local external T-263 artifact: 0 failed; board validate 246 tasks schema herness.tasks.v1",
+      "rc": 0
+    }
+  ],
+  "limitations": "T-347 staged independent acceptance slice ready for lead review; board T-347 left claimed. ui_impact=no. New statuses submitted/verified/accepted/rejected/needs_revision + STRICT verification/acceptance records; submit by task.owner; verify by verifier != owner with own evidence; accept by lead only routine (not decision/impact>=5/owner-marked), by owner for important; actor != owner (no self-acceptance); UI gate enforced at submit; accepted counted closed in next_task/task_dispatch; legacy finish()->done unchanged for compatibility; old board 246 tasks validates and legacy as_dict adds no keys. CLI submit/verify/accept added. Tests: T-347 25/25; T-346 8/8; 100 contract cases excluding local T-263 external saved artifact (outside repo) 0 failed; t157 8/8, W03 9/9 earlier after T-349 pin fixes; full CI after T-347 commit pending. Limits: legacy finish still direct done; task_loop not migrated; no append-only acceptance history (verification cleared on resubmit); no accept-level REJECTED API (reached via verifier FAIL); no separate permanent verifier agent; roles are string actor checks, not auth; no UI changes; no new powers/network/agents/active data. Lead review and CI pending."
+}

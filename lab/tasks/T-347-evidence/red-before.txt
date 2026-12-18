@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "C:\111\herness\tests\t347_acceptance_cases.py", line 70, in <module>
+    board = TaskBoard(tasks=[task()])
+                             ~~~~^^
+  File "C:\111\herness\tests\t347_acceptance_cases.py", line 38, in task
+    return Task(
+        id=tid, title="T-347 acceptance fixture", kind=kind,
+    ...<5 lines>...
+        owner=owner, claimed_at="2026-12-19T00:00:01Z", status="claimed",
+    )
+TypeError: Task.__init__() got an unexpected keyword argument 'acceptance_authority'

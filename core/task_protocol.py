@@ -24,8 +24,17 @@ from pathlib import Path
 from .plan_state import PlanError, make_plan, validate_plan
 
 SCHEMA = "herness.tasks.v1"
-STATUSES = ("open", "claimed", "running", "review", "done", "blocked")
+STATUSES = (
+    "open", "claimed", "running", "review", "done", "blocked",
+    # T-347 staged independent acceptance. Legacy "done" stays terminal for
+    # existing tasks; new work can use submitted -> verified -> accepted.
+    "submitted", "verified", "accepted", "rejected", "needs_revision",
+)
 ACTIVE_STATUSES = ("claimed", "running", "review")
+STAGED_STATUSES = ("submitted", "verified", "accepted", "rejected", "needs_revision")
+CLOSED_STATUSES = ("done", "accepted")
+ACCEPTANCE_ROLES = ("lead", "owner")
+VERIFICATION_OUTCOMES = ("PASS", "FAIL", "NEEDS_REVISION")
 KINDS = ("research", "experiment", "build", "fix", "review", "decision")
 LEGACY_ACTIVE_STATUSES = ("pending", "in_progress", "owner_gated")
 LEGACY_MIGRATION_SCHEMA = "herness.legacy-migration.v1"
@@ -191,6 +200,12 @@ class Task:
     ui_impact: str = "unknown"
     ui_note: str | None = None
     ui_evidence: str | None = None
+    # T-347 staged independent acceptance (all optional; legacy records omit
+    # these and serialize byte-compatibly without new keys).
+    submitted_at: str | None = None
+    verification: dict | None = None
+    acceptance_record: dict | None = None
+    acceptance_authority: str | None = None
 
     def validate(self) -> None:
         if not re.fullmatch(r"T-\d{3,}", self.id):
@@ -212,7 +227,7 @@ class Task:
         if self.owner is not None:
             _text(self.owner, f"{self.id}.owner")
         for field_name in ("claimed_at", "finished_at", "prereg", "verdict", "limitations", "reason",
-                           "question", "trace_id"):
+                           "question", "trace_id", "submitted_at"):
             if getattr(self, field_name) is not None:
                 _text(getattr(self, field_name), f"{self.id}.{field_name}")
         if self.verdict is not None and self.verdict not in VERDICTS:
@@ -270,6 +285,48 @@ class Task:
                     value = self.controls.get(key)
                     if not value:
                         raise TaskProtocolError(f"{self.id}: experiment требует controls.{key}")
+        elif self.status == "submitted":
+            self._require_submission_payload()
+            if self.finished_at is not None:
+                raise TaskProtocolError(f"{self.id}: submitted не может иметь finished_at")
+            if self.verification is not None or self.acceptance_record is not None:
+                raise TaskProtocolError(f"{self.id}: submitted не может иметь verification/acceptance_record")
+        elif self.status == "verified":
+            self._require_submission_payload()
+            if self.finished_at is not None or self.acceptance_record is not None:
+                raise TaskProtocolError(f"{self.id}: verified не может иметь finished_at/acceptance_record")
+            validate_verification_record(self, self.verification, required_outcome="PASS")
+        elif self.status == "needs_revision":
+            self._require_submission_payload()
+            if self.finished_at is not None or self.acceptance_record is not None:
+                raise TaskProtocolError(f"{self.id}: needs_revision не может иметь finished_at/acceptance_record")
+            validate_verification_record(self, self.verification, required_outcome="NEEDS_REVISION")
+        elif self.status == "rejected":
+            self._require_submission_payload()
+            if not self.finished_at:
+                raise TaskProtocolError(f"{self.id}: rejected требует finished_at")
+            if self.verification is not None:
+                validate_verification_record(self, self.verification, required_outcome="FAIL")
+            elif self.acceptance_record is not None:
+                validate_acceptance_record(self, self.acceptance_record, expected_decision="REJECTED")
+            else:
+                raise TaskProtocolError(f"{self.id}: rejected требует verification или acceptance_record")
+        elif self.status == "accepted":
+            self._require_submission_payload()
+            if not self.finished_at:
+                raise TaskProtocolError(f"{self.id}: accepted требует finished_at")
+            validate_verification_record(self, self.verification, required_outcome="PASS")
+            validate_acceptance_record(self, self.acceptance_record, expected_decision="ACCEPTED")
+        if self.acceptance_authority is not None and self.acceptance_authority not in ACCEPTANCE_ROLES:
+            raise TaskProtocolError(f"{self.id}.acceptance_authority: ожидалось lead|owner")
+        if self.status not in STAGED_STATUSES and (
+            self.submitted_at is not None
+            or self.verification is not None
+            or self.acceptance_record is not None
+        ):
+            raise TaskProtocolError(
+                f"{self.id}: submitted_at/verification/acceptance_record допустимы только в staged-статусах"
+            )
         for blocker in self.blocked_by:
             _text(blocker, f"{self.id}.blocked_by")
         if self.ui_impact not in UI_IMPACTS:
@@ -284,7 +341,8 @@ class Task:
             _text(self.ui_note, f"{self.id}.ui_note")
         if self.ui_evidence is not None:
             _text(self.ui_evidence, f"{self.id}.ui_evidence")
-        if (self.status == "done" and self.ui_impact == "yes"
+        if (self.status in ("done", "submitted", "verified", "needs_revision", "rejected", "accepted")
+                and self.ui_impact == "yes"
                 and self.verdict in ("PASS", "PARTIAL")):
             if not self.ui_evidence:
                 raise TaskProtocolError(
@@ -304,6 +362,43 @@ class Task:
                 validate_plan(self.plan)
             except PlanError as error:
                 raise TaskProtocolError(f"{self.id}.plan: {error}") from error
+
+    def _require_submission_payload(self) -> None:
+        """Validate the executor's submission packet (same evidence rules as
+        legacy done, but explicitly before independent verification)."""
+        if not self.owner or not self.claimed_at or not self.submitted_at:
+            raise TaskProtocolError(
+                f"{self.id}: submitted-состояние требует owner, claimed_at и submitted_at"
+            )
+        if self.verdict not in DONE_VERDICTS:
+            raise TaskProtocolError(
+                f"{self.id}: вердикт submit — одно из {DONE_VERDICTS}; "
+                "UNKNOWN/пусто оставляют задачу открытой или blocked"
+            )
+        if not self.limitations:
+            raise TaskProtocolError(f"{self.id}: submit без limitations запрещён")
+        if not self.evidence:
+            raise TaskProtocolError(f"{self.id}: submit без evidence запрещён")
+        for index, item in enumerate(self.evidence):
+            item.validate(f"{self.id}.evidence[{index}]")
+        if self.verdict in ("VOID", "N-A", "PARTIAL") and not self.reason:
+            raise TaskProtocolError(f"{self.id}: {self.verdict} требует reason")
+        if self.verdict == "PASS" and not any(
+            (item.kind in ("command", "test", "ci") and item.rc == 0)
+            or (item.kind in ("file", "report") and item.sha256)
+            for item in self.evidence
+        ):
+            raise TaskProtocolError(
+                f"{self.id}: PASS требует успешную команду/тест/CI (rc=0) или файл/отчёт с sha256"
+            )
+        if self.kind == "experiment":
+            if not self.prereg:
+                raise TaskProtocolError(f"{self.id}: experiment submit без prereg")
+            if not isinstance(self.controls, dict):
+                raise TaskProtocolError(f"{self.id}: experiment требует controls")
+            for key in ("fires", "silent", "specific"):
+                if not self.controls.get(key):
+                    raise TaskProtocolError(f"{self.id}: experiment требует controls.{key}")
 
     def as_dict(self) -> dict:
         result = {
@@ -338,6 +433,16 @@ class Task:
             result["ui_note"] = self.ui_note
         if self.ui_evidence is not None:
             result["ui_evidence"] = self.ui_evidence
+        # T-347 optional staged-acceptance fields: omitted for legacy tasks so
+        # the existing board payload does not grow until the staged flow is used.
+        if self.submitted_at is not None:
+            result["submitted_at"] = self.submitted_at
+        if self.verification is not None:
+            result["verification"] = self.verification
+        if self.acceptance_record is not None:
+            result["acceptance_record"] = self.acceptance_record
+        if self.acceptance_authority is not None:
+            result["acceptance_authority"] = self.acceptance_authority
         return result
 
     @classmethod
@@ -381,7 +486,108 @@ class Task:
             ),
             ui_note=data.get("ui_note"),
             ui_evidence=data.get("ui_evidence"),
+            submitted_at=data.get("submitted_at"),
+            verification=data.get("verification"),
+            acceptance_record=data.get("acceptance_record"),
+            acceptance_authority=data.get("acceptance_authority"),
         )
+
+
+def required_acceptance_authority(task: Task) -> str:
+    """Who may accept: owner for decisions/high-impact (or explicitly marked),
+    lead for routine technical work. Legacy done tasks are not affected."""
+    if task.kind == "decision" or task.impact >= 5:
+        return "owner"
+    if task.acceptance_authority == "owner":
+        return "owner"
+    return "lead"
+
+
+def validate_verification_record(task: Task, record: object, required_outcome: str | None = None) -> None:
+    """Strict independent-verifier record. Verifier != executor owner; own
+    evidence is required and a PASS needs a successful command/test/CI or a
+    file/report with sha256. Unknown keys fail closed."""
+    if not isinstance(record, dict):
+        raise TaskProtocolError(f"{task.id}.verification: ожидался объект")
+    unknown = set(record) - {"verifier", "at", "outcome", "evidence", "note"}
+    if unknown:
+        raise TaskProtocolError(f"{task.id}.verification: неизвестные поля {sorted(unknown)}")
+    for key in ("verifier", "at", "outcome"):
+        _text(record.get(key), f"{task.id}.verification.{key}")
+    outcome = record["outcome"]
+    if outcome not in VERIFICATION_OUTCOMES:
+        raise TaskProtocolError(
+            f"{task.id}.verification.outcome: ожидалось {'|'.join(VERIFICATION_OUTCOMES)}"
+        )
+    if required_outcome is not None and outcome != required_outcome:
+        raise TaskProtocolError(
+            f"{task.id}.verification.outcome: ожидалось {required_outcome}, получено {outcome}"
+        )
+    if record["verifier"] == task.owner:
+        raise TaskProtocolError(
+            f"{task.id}: исполнитель {task.owner!r} не может быть независимым верификатором"
+        )
+    evidence_data = record.get("evidence")
+    if not isinstance(evidence_data, list) or not evidence_data:
+        raise TaskProtocolError(f"{task.id}.verification: независимый верификатор обязан дать evidence")
+    evidence_items: list[Evidence] = []
+    for index, item in enumerate(evidence_data):
+        evidence = Evidence.from_dict(item, f"{task.id}.verification.evidence[{index}]")
+        evidence.validate(f"{task.id}.verification.evidence[{index}]")
+        evidence_items.append(evidence)
+    if outcome == "PASS" and not any(
+        (item.kind in ("command", "test", "ci") and item.rc == 0)
+        or (item.kind in ("file", "report") and item.sha256)
+        for item in evidence_items
+    ):
+        raise TaskProtocolError(
+            f"{task.id}.verification: PASS требует успешную команду/тест/CI (rc=0) "
+            "или файл/отчёт с sha256"
+        )
+    note = record.get("note")
+    if note is not None:
+        _text(note, f"{task.id}.verification.note")
+    if outcome in ("FAIL", "NEEDS_REVISION") and not (isinstance(note, str) and note.strip()):
+        raise TaskProtocolError(f"{task.id}.verification: {outcome} требует непустой note")
+
+
+def validate_acceptance_record(task: Task, record: object, expected_decision: str | None = None) -> None:
+    """Acceptance is separate from verification and never self-granted."""
+    if not isinstance(record, dict):
+        raise TaskProtocolError(f"{task.id}.acceptance_record: ожидался объект")
+    unknown = set(record) - {"accepted_by", "role", "decision", "at", "note"}
+    if unknown:
+        raise TaskProtocolError(f"{task.id}.acceptance_record: неизвестные поля {sorted(unknown)}")
+    for key in ("accepted_by", "role", "decision", "at"):
+        _text(record.get(key), f"{task.id}.acceptance_record.{key}")
+    role = record["role"]
+    if role not in ACCEPTANCE_ROLES:
+        raise TaskProtocolError(f"{task.id}.acceptance_record.role: ожидалось lead|owner")
+    decision = record["decision"]
+    if decision not in ("ACCEPTED", "REJECTED"):
+        raise TaskProtocolError(f"{task.id}.acceptance_record.decision: ожидалось ACCEPTED|REJECTED")
+    if expected_decision is not None and decision != expected_decision:
+        raise TaskProtocolError(
+            f"{task.id}.acceptance_record.decision: ожидалось {expected_decision}, получено {decision}"
+        )
+    actor = record["accepted_by"]
+    if actor == task.owner:
+        raise TaskProtocolError(
+            f"{task.id}: исполнитель {task.owner!r} не может принимать собственную работу"
+        )
+    if (role == "lead" and actor != "lead") or (role == "owner" and actor != "owner"):
+        raise TaskProtocolError(
+            f"{task.id}.acceptance_record: роль {role!r} может использовать только {role!r}"
+        )
+    if role == "lead" and required_acceptance_authority(task) == "owner":
+        raise TaskProtocolError(
+            f"{task.id}: важная задача/решение требует принятия владельцем (role=owner)"
+        )
+    note = record.get("note")
+    if note is not None:
+        _text(note, f"{task.id}.acceptance_record.note")
+    if decision == "REJECTED" and not (isinstance(note, str) and note.strip()):
+        raise TaskProtocolError(f"{task.id}.acceptance_record: REJECTED требует непустой note")
 
 
 @dataclass
@@ -413,7 +619,7 @@ class TaskBoard:
         raise TaskProtocolError(f"нет задачи {task_id}")
 
     def next_task(self) -> Task | None:
-        done_ids = {task.id for task in self.tasks if task.status == "done"}
+        done_ids = {task.id for task in self.tasks if task.status in CLOSED_STATUSES}
         candidates = []
         for task in self.tasks:
             if task.status != "open":
@@ -498,6 +704,140 @@ class TaskBoard:
             task.limitations = None
             task.reason = None
             task.ui_impact, task.ui_note, task.ui_evidence = ui_before
+            raise
+        return task
+
+    def submit(self, task_id: str, owner: str, result: dict) -> Task:
+        """T-347: executor submits a packet; status becomes submitted, NOT done.
+
+        The submitter is task.owner. Independent verification is a separate
+        `verify(...)` call; acceptance is another separate `accept(...)`.
+        Legacy `finish()` below is intentionally kept for old-compatible direct
+        done closure; new work uses this staged flow.
+        """
+        _text(owner, "owner")
+        task = self.task(task_id)
+        if task.status not in ("claimed", "running", "review", "needs_revision"):
+            raise TaskProtocolError(
+                f"{task_id}: submit возможен из active/needs_revision, сейчас {task.status}"
+            )
+        if task.owner != owner:
+            raise TaskProtocolError(f"{task_id}: владелец {owner!r} не совпадает с {task.owner!r}")
+        if not isinstance(result, dict):
+            raise TaskProtocolError("result: ожидался объект")
+        evidence_data = result.get("evidence") or []
+        if not isinstance(evidence_data, list):
+            raise TaskProtocolError("result.evidence: ожидался список")
+        before = (
+            task.status, task.submitted_at, task.finished_at, task.verdict,
+            task.evidence, task.limitations, task.reason, task.prereg,
+            task.controls, task.ui_impact, task.ui_note, task.ui_evidence,
+            task.verification, task.acceptance_record,
+        )
+        if "ui_impact" in result:
+            task.ui_impact = str(result.get("ui_impact") or "")
+        if "ui_note" in result:
+            task.ui_note = result.get("ui_note")
+        if "ui_evidence" in result:
+            task.ui_evidence = result.get("ui_evidence")
+        task.verdict = result.get("verdict")
+        task.evidence = tuple(Evidence.from_dict(item) for item in evidence_data)
+        task.limitations = result.get("limitations")
+        task.reason = result.get("reason")
+        task.prereg = result.get("prereg", task.prereg)
+        task.controls = result.get("controls", task.controls)
+        task.submitted_at = result.get("submitted_at") or utc_now()
+        task.finished_at = None
+        task.verification = None
+        task.acceptance_record = None
+        task.status = "submitted"
+        self.updated_at = utc_now()
+        try:
+            task.validate()
+        except Exception:
+            (task.status, task.submitted_at, task.finished_at, task.verdict,
+             task.evidence, task.limitations, task.reason, task.prereg,
+             task.controls, task.ui_impact, task.ui_note, task.ui_evidence,
+             task.verification, task.acceptance_record) = before
+            raise
+        return task
+
+    def verify(self, task_id: str, verifier: str, result: dict) -> Task:
+        """T-347: independent verifier checks a SUBMITTED packet.
+
+        PASS -> verified (not accepted); FAIL -> rejected; NEEDS_REVISION ->
+        needs_revision (owner may resubmit). Verifier must differ from owner
+        and provide own evidence; no state is accepted here.
+        """
+        _text(verifier, "verifier")
+        task = self.task(task_id)
+        if task.status != "submitted":
+            raise TaskProtocolError(f"{task_id}: verify возможен только из submitted, сейчас {task.status}")
+        if verifier == task.owner:
+            raise TaskProtocolError(
+                f"{task_id}: исполнитель {task.owner!r} не может быть независимым верификатором"
+            )
+        if not isinstance(result, dict):
+            raise TaskProtocolError("result: ожидался объект")
+        outcome = result.get("outcome")
+        record: dict = {
+            "verifier": verifier,
+            "at": result.get("at") or utc_now(),
+            "outcome": outcome,
+            "evidence": result.get("evidence") or [],
+        }
+        if result.get("note") is not None:
+            record["note"] = result.get("note")
+        validate_verification_record(task, record)
+        before = (task.status, task.verification, task.finished_at)
+        task.verification = record
+        if outcome == "PASS":
+            task.status = "verified"
+            task.finished_at = None
+        elif outcome == "NEEDS_REVISION":
+            task.status = "needs_revision"
+            task.finished_at = None
+        else:
+            task.status = "rejected"
+            task.finished_at = record["at"]
+        self.updated_at = utc_now()
+        try:
+            task.validate()
+        except Exception:
+            task.status, task.verification, task.finished_at = before
+            raise
+        return task
+
+    def accept(self, task_id: str, actor: str, role: str, note: str | None = None) -> Task:
+        """T-347: accept a VERIFIED task. Never by the executor; lead only
+        routine work, owner for decisions/high-impact. Records its own act."""
+        _text(actor, "actor")
+        _text(role, "role")
+        task = self.task(task_id)
+        if task.status != "verified":
+            raise TaskProtocolError(f"{task_id}: accept возможен только из verified, сейчас {task.status}")
+        if actor == task.owner:
+            raise TaskProtocolError(
+                f"{task_id}: исполнитель {task.owner!r} не может принимать собственную работу"
+            )
+        record: dict = {
+            "accepted_by": actor,
+            "role": role,
+            "decision": "ACCEPTED",
+            "at": utc_now(),
+        }
+        if note is not None:
+            record["note"] = note
+        validate_acceptance_record(task, record, expected_decision="ACCEPTED")
+        before = (task.status, task.acceptance_record, task.finished_at)
+        task.acceptance_record = record
+        task.status = "accepted"
+        task.finished_at = record["at"]
+        self.updated_at = utc_now()
+        try:
+            task.validate()
+        except Exception:
+            task.status, task.acceptance_record, task.finished_at = before
             raise
         return task
 
@@ -1101,11 +1441,16 @@ def render_worklist(board: TaskBoard, questions: QuestionQueue, attempts: Attemp
     """Детерминированный worklist; не зависит от текущего времени."""
     attempts = attempts or AttemptLog()
     stuck_records = stuck_records or _load_stuck(None)
+    closed_ids = {x.id for x in board.tasks if x.status in CLOSED_STATUSES}
     open_tasks = sorted([t for t in board.tasks if t.status == "open" and all(
-        b in {x.id for x in board.tasks if x.status == "done"} for b in t.blocked_by)], key=_priority)
+        b in closed_ids for b in t.blocked_by)], key=_priority)
     active = sorted([t for t in board.tasks if t.status in ACTIVE_STATUSES], key=lambda t: t.id)
+    awaiting = sorted([t for t in board.tasks if t.status in ("submitted", "verified", "needs_revision")],
+                      key=lambda t: t.id)
     blocked = sorted([t for t in board.tasks if t.status == "blocked"], key=lambda t: t.id)
-    done = sorted([t for t in board.tasks if t.status == "done"], key=lambda t: (t.finished_at or "", t.id), reverse=True)
+    done = sorted([t for t in board.tasks if t.status in CLOSED_STATUSES],
+                  key=lambda t: (t.finished_at or "", t.id), reverse=True)
+    awaiting_bit = f" awaiting: {len(awaiting)};" if awaiting else ""
     lines = [
         "# WORKLIST — HERNESS",
         "",
@@ -1115,7 +1460,7 @@ def render_worklist(board: TaskBoard, questions: QuestionQueue, attempts: Attemp
         "## Сводка",
         f"- всего задач: {len(board.tasks)}",
         f"- open: {sum(1 for t in board.tasks if t.status == 'open')}; "
-        f"active: {len(active)}; blocked: {len(blocked)}; done: {len(done)}",
+        f"active: {len(active)};{awaiting_bit} blocked: {len(blocked)}; done: {len(done)}",
         f"- вопросов: {len(questions.questions)} (open {len(questions.open_questions())})",
         f"- stuck-записей: {len(stuck_records)}",
         "",
@@ -1137,6 +1482,12 @@ def render_worklist(board: TaskBoard, questions: QuestionQueue, attempts: Attemp
         lines.append("- —")
     for task in active:
         lines.append(f"- `{task.id}` — {task.title} · owner: {task.owner} · status: {task.status}")
+    if awaiting:
+        lines += ["", "## Ждут проверки/приёмки", ""]
+        for task in awaiting:
+            lines.append(
+                f"- `{task.id}` — {task.title} · owner: {task.owner} · status: {task.status}"
+            )
     lines += ["", "## Заблокированные и вопросы", ""]
     if not blocked:
         lines.append("- —")
@@ -1170,6 +1521,7 @@ def render_agent_state(board: TaskBoard, questions: QuestionQueue, attempts: Att
     stuck_records = stuck_records or []
     open_q = questions.open_questions()
     active = [t for t in board.tasks if t.status in ACTIVE_STATUSES]
+    awaiting = [t for t in board.tasks if t.status in ("submitted", "verified", "needs_revision")]
     blocked = [t for t in board.tasks if t.status == "blocked"]
     nxt = board.next_task()
     lines = [
@@ -1178,7 +1530,8 @@ def render_agent_state(board: TaskBoard, questions: QuestionQueue, attempts: Att
         "<!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->",
         f"Доска обновлена: `{board.updated_at}`; задач: {len(board.tasks)}; "
         f"open: {sum(1 for t in board.tasks if t.status == 'open')}; active: {len(active)}; "
-        f"blocked: {len(blocked)}; done: {sum(1 for t in board.tasks if t.status == 'done')}; "
+        + (f"awaiting: {len(awaiting)}; " if awaiting else "")
+        + f"blocked: {len(blocked)}; done: {sum(1 for t in board.tasks if t.status in CLOSED_STATUSES)}; "
         f"вопросов open: {len(open_q)}; stuck: {len(stuck_records)}.",
         "",
         "## Следующий шаг",
@@ -1192,6 +1545,10 @@ def render_agent_state(board: TaskBoard, questions: QuestionQueue, attempts: Att
         lines.append("- —")
     for task in active:
         lines.append(f"- `{task.id}` — {task.title} (owner: {task.owner})")
+    if awaiting:
+        lines += ["", "## Ждут проверки/приёмки", ""]
+        for task in awaiting:
+            lines.append(f"- `{task.id}` — {task.title} (owner: {task.owner}; status: {task.status})")
     lines += ["", "## Вопросы, требующие ответа", ""]
     if not open_q:
         lines.append("- —")
