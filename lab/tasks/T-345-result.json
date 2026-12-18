@@ -125,7 +125,23 @@
       "kind": "file",
       "ref": "lab/tasks/T-345-evidence/tests-release.txt",
       "sha256": "c386acb9445baae6618e6c50df0ad314f6375d153e7f9bd9511d3c85a2fa1367"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-345-LIVE-CUA.md",
+      "sha256": "78a29ec376244ef1a9afa3b46919e0d68f78244dec5ebde49c64c16309b285fa"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-345-evidence/t345-live-queue-1477.png",
+      "sha256": "0d9fe523027ee776d8769567b8aa7966319d6847a0a3c9b6b21124288871d3c0"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-345-evidence/t345-live-after-arrow.png",
+      "sha256": "e428040e248d3d74ed5e9601aa1449d5ea09d9381831254d79e776d27ddb5011"
     }
   ],
-  "limitations": "T-345 local implementation ready for lead deploy/live CUA/ui_evidence. ui_impact=yes. herness-ui-rs commit c0f66c670512a46a375a0185af9eaa28dba929f9 on c0ba4c7: new taskqueue.rs herness.taskqueue.r1 strict validation, numbering, atomic owner reorder/rev++/owner, external mtime reload/FileChanged conflict; third Goal Map tab «Очередь» summary/running spinner/waiting_owner amber/queued numbered rows drag+↑↓/blocked red/done collapsed; shared inspector click; tree/map per-goal task strips incl root + uniform +16px graph height; goalmap schema untouched; 173 lib + 16 bin release tests passed; 17 temp screenshots 1477x1014/1280x720/narrow 900x700 + fixture/reorder proof. Live drag not manually CUA-tested (approval unavailable delegated); production taskqueue.json seed not written (active data untouched); optional edge auto-scroll not implemented; board T-345 left claimed for lead live CUA + ui_evidence; no /ask/active data/keys/new deps/network/powers"
+  "limitations": "Live CUA verified tabs/summary/running card/numbered queue/shared inspector; live pointer reorder (drag/↑↓) not confirmed (click landed on row and opened goal; revision unchanged). Scripted reorder proof + unit tests passed. No worker/LLM launch; UI visualization/edit only; other D-77 findings untouched; auto-scroll drag edge absent. No new powers/network; QF-hold unchanged.",
+  "ui_evidence": "Live deploy 18.12 23:25: UI c0f66c67 exe AC88ADDC..., PID 25256, queue tab 1477x1014: summary 2 queued/1 running/5 done, running T-345 worker agent-1, numbered queued #1 lifecycle reliability/#2 independent acceptance, done collapsed; click row opened g-trust inspector, no reorder actually happened (revision1). Scripted reorder proof revision8 in T-345-evidence/reorder-proof.json, live drag/↑↓ success NOT confirmed. Report lab/reports/T-345-LIVE-CUA.md; screenshot lab/tasks/T-345-evidence/t345-live-queue-1477.png."
 }

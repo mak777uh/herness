@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-18T18:39:43Z",
+"updated_at": "2026-12-18T20:29:06Z",
 "tasks": [
 {
 "id": "T-101",
@@ -18016,13 +18016,181 @@
 "kind": "build",
 "goal": "Owner 18.12 21:28: graph is great. Show tasks automatically on graph/list: running at an agent (animated), waiting for owner decision, done; queue numbers/order everywhere; third tab «Общая очередь задач» showing what is running/next, owner can drag reorder with mouse and agent can change it too. Implement docs/TASK-QUEUE-R0.md in herness-ui-rs: data/taskqueue.json (herness.taskqueue.r1) separate from goalmap/gtd; tabs Дерево|Карта связей|Очередь; summary; sections running (spinner+worker), waiting_owner (amber ! + note), numbered queued rows with drag-handle (and ↑/↓ fallback), done collapsed, blocked; atomic owner write revision++, external agent state/order changes reload by mtime without clobbering; tree/map per-goal summaries from queue incl. running spinner and waiting !; click row -> its goal in shared inspector. No workers/LLM/launch; no new powers/deps; goalmap schema untouched. ui_impact=yes; live CUA/ui_evidence required at close.",
 "acceptance": "Implement queue model+validation, tab UI, drag/↑↓ persisted reorder, running/waiting_owner/done/blocked statuses+animation, per-goal task badges in tree & map, inspector queue block, tests/screens 1477x1014+1280x720+narrow 900x700, report; existing 166+14 tests kept; lead deploy/live CUA. ui_evidence required at close.",
-"status": "claimed",
+"status": "done",
 "owner": "room-ui",
 "impact": 5,
 "cost": "L",
 "tie": 92,
 "created_at": "2026-12-18T18:39:43Z",
 "claimed_at": "2026-12-18T18:39:43Z",
+"finished_at": "2026-12-18T20:29:06Z",
+"prereg": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "file",
+"ref": "lab/reports/T-345-GOAL-MAP-R3.md",
+"sha256": "eab14bbf6e9fd5ddffc63c66106465a76d6c381cc68a6fe5877d0f034662c999"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-345-evidence/capture-manifest.json",
+"sha256": "67b8251b8831a36375b935ccc0f190db3c99425f657bc95aaeb62d6c747c9a04"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-345-evidence/capture.txt",
+"sha256": "3acd3b67d1f956d340c2f79e60ea87f12fd034503944f0d8bd3c9190d0eeb9ea"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-345-evidence/fixture-taskqueue-10.json",
+"sha256": "60edf15664747e958fa07942b3b244c0dbda90f583ad04930a331bc28a92633b"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-345-evidence/reorder-proof.json",
+"sha256": "2c95994867b635b63925fab162858693d80f813124b9d9d9880dd8ac8d497907"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-345-evidence/capture_t345.py",
+"sha256": "231734511209d4311014902b6cee85ac493c6a59e31ee8d2c76b3d5115eadd86"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-345-evidence/screens/map-with-tasks-1280x720.png",
+"sha256": "96457ea41a1615888b6b180c5ae8c61395ab94839661ea013e8d2007717f4312"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-345-evidence/screens/map-with-tasks-1477x1014.png",
+"sha256": "ad3b3eb960d70a57690c7892f404af44c21ad02a79b8a38366eea7ff129b0429"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-345-evidence/screens/map-with-tasks-narrow-900x700.png",
+"sha256": "d7dff12994bf6595e44865f5291881e7d7357181fe86555b4c5d6e15677df24b"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-345-evidence/screens/queue-after-reorder-1280x720.png",
+"sha256": "3e85fc6ba8cc004ffd157e740adfbace0282aa959911afd7fabed67a038ed507"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-345-evidence/screens/queue-done-collapsed-1280x720.png",
+"sha256": "8cae1e7e9a8befa04596791507e2f6b2b8e63bea28fa4e565e052c2fc945e3c7"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-345-evidence/screens/queue-done-expanded-1280x720.png",
+"sha256": "ed3768e47a51db9bb9b18edcc65534cd1c7df54bed9009ae3454703ff25d8eb2"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-345-evidence/screens/queue-empty-1280x720.png",
+"sha256": "93fd0a8c4e0150b1ea3565622739e7e2d677355e3c1da2349d2c5667c01494e4"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-345-evidence/screens/queue-populated-1280x720.png",
+"sha256": "d3e35bb0f6b08e33cb29077c310cb05cbd47210ddcdb86541d9934c385f17a93"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-345-evidence/screens/queue-populated-1477x1014.png",
+"sha256": "4a302d2da75475423d80e30fa1fc742ee40b6e2618c1d1cf852e13a3703f8799"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-345-evidence/screens/queue-populated-narrow-900x700.png",
+"sha256": "ef73be07f8d20ef2a3f5b0f88d9cc456d248fd51ab1bac29151fa2b333a6083a"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-345-evidence/screens/queue-queued-1280x720.png",
+"sha256": "f27f3e03232ba90db82378bf635632c3e6cbfce44b3bfe702d167780d4410703"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-345-evidence/screens/queue-queued-1477x1014.png",
+"sha256": "e771d0f461d7fd280a28fec9b8112ea540c00b7298012f8b4e8ff3cb91262147"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-345-evidence/screens/queue-queued-narrow-900x700.png",
+"sha256": "a733f1cd4313b9071fae3aa845cc25efdc2f5688b77ad09fb879dcf667170bb9"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-345-evidence/screens/queue-running-animated-1280x720.png",
+"sha256": "5776c90b6645ed7560aa86c6cc8bf0544b34e6d4b6cfa7e81d45418ba5a0bc0a"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-345-evidence/screens/tree-with-tasks-1280x720.png",
+"sha256": "a4b7d137093114f5eb53619ee1f36590631190b76db1324146a2d5a171b9ad4d"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-345-evidence/screens/tree-with-tasks-1477x1014.png",
+"sha256": "aef29858248fe34a12aeca008211d799b041375ccb34ea158fd75548ef9780d6"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-345-evidence/screens/tree-with-tasks-narrow-900x700.png",
+"sha256": "60546463055af4f7d137c1e3f73484bec914bbd3a7a27ab9d3ae5b8ccbca8e8c"
+},
+{
+"kind": "test",
+"ref": "herness-ui-rs c0f66c67: cargo test --release 173 lib + 16 bin passed, 0 failed; new taskqueue 6 tests + goal_graph 1 + app 2; release exe sha256 ac88addc4266e3ef3db6c6dd756d8cd756c8931a4a4197764fa2f25814834be2",
+"rc": 0
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-345-evidence/tests-release.txt",
+"sha256": "c386acb9445baae6618e6c50df0ad314f6375d153e7f9bd9511d3c85a2fa1367"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-345-LIVE-CUA.md",
+"sha256": "78a29ec376244ef1a9afa3b46919e0d68f78244dec5ebde49c64c16309b285fa"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-345-evidence/t345-live-queue-1477.png",
+"sha256": "0d9fe523027ee776d8769567b8aa7966319d6847a0a3c9b6b21124288871d3c0"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-345-evidence/t345-live-after-arrow.png",
+"sha256": "e428040e248d3d74ed5e9601aa1449d5ea09d9381831254d79e776d27ddb5011"
+}
+],
+"limitations": "Live CUA verified tabs/summary/running card/numbered queue/shared inspector; live pointer reorder (drag/↑↓) not confirmed (click landed on row and opened goal; revision unchanged). Scripted reorder proof + unit tests passed. No worker/LLM launch; UI visualization/edit only; other D-77 findings untouched; auto-scroll drag edge absent. No new powers/network; QF-hold unchanged.",
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "yes",
+"ui_note": "Goal Map tabs: new «Очередь» tab and task status/queue badges on tree and graph; visible UI change",
+"ui_evidence": "Live deploy 18.12 23:25: UI c0f66c67 exe AC88ADDC..., PID 25256, queue tab 1477x1014: summary 2 queued/1 running/5 done, running T-345 worker agent-1, numbered queued #1 lifecycle reliability/#2 independent acceptance, done collapsed; click row opened g-trust inspector, no reorder actually happened (revision1). Scripted reorder proof revision8 in T-345-evidence/reorder-proof.json, live drag/↑↓ success NOT confirmed. Report lab/reports/T-345-LIVE-CUA.md; screenshot lab/tasks/T-345-evidence/t345-live-queue-1477.png."
+},
+{
+"id": "T-346",
+"title": "Task lifecycle reliability: file lock, atomic dispatch outbox, lease/heartbeat, crash recovery",
+"kind": "build",
+"goal": "External architecture audit 18.12: make task lifecycle reliable under concurrency and crash. Design + tests first: interprocess board lock/optimistic revision; atomic claim+dispatch outbox or idempotent delivery; lease/heartbeat/expiry and crash recovery; preserve current read-only and owner boundaries; no new agents/powers.",
+"acceptance": "Design/tests/evidence; compatibility/regressions; no new powers; lead review.",
+"status": "open",
+"owner": null,
+"impact": 5,
+"cost": "L",
+"tie": 86,
+"created_at": "2026-12-18T20:24:24Z",
+"claimed_at": null,
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -18033,8 +18201,34 @@
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
-"ui_impact": "yes",
-"ui_note": "Goal Map tabs: new «Очередь» tab and task status/queue badges on tree and graph; visible UI change"
+"ui_impact": "no",
+"ui_note": "Протокол/бэкенд задача; видимая поверхность не меняется. Если позднее появится отображение статусов — отдельная ui_impact=yes задача."
+},
+{
+"id": "T-347",
+"title": "Independent acceptance: SUBMITTED → VERIFIED → ACCEPTED with separate verifier (design + slice)",
+"kind": "build",
+"goal": "External architecture audit 18.12: finish() currently conflates submission and acceptance. Design and implement a staged lifecycle (SUBMITTED, VERIFIED, ACCEPTED; plus REJECTED/NEEDS_REVISION/BLOCKED), with independent verification criteria/evidence and main-agent or owner acceptance; no self-acceptance of own work; no new agents/powers; tests.",
+"acceptance": "Design/tests/evidence; compatibility/regressions; no new powers; lead review.",
+"status": "open",
+"owner": null,
+"impact": 5,
+"cost": "L",
+"tie": 86,
+"created_at": "2026-12-18T20:24:24Z",
+"claimed_at": null,
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Протокол/бэкенд задача; видимая поверхность не меняется. Если позднее появится отображение статусов — отдельная ui_impact=yes задача."
 }
 ]
 }
