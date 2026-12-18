@@ -1,0 +1,9 @@
+f0adc6abdb5d41d2f2f8f5fde6cfb212878bf3cce91bfdac1631a07c2c5f4d85 17686 lab/reports/T-326-UI-IMPLEMENTATION-R0.md
+29d6d35f54e8278404e37b25fbf5ba51041eefa643ea03924cd994fb18e7de3f 9095 lab/reports/T-326-UI-IMPLEMENTATION-R0.json
+0320b7b3df0187fcd63401fdd4ab0484192dcc044a4443edef0a883c1cf880a9 861690 lab/tasks/T-326-evidence/t326-dense-tasks-ui.png
+067210dde67e5b29418e453d0b07b9506dee60b19d8d54edd8fa924d411ee54e 474092 lab/tasks/T-326-evidence/t326-default-ui.png
+c7245a1aaee4f9036ec9c4b0d99151c69146b4b889772658b81257cad98c9efa 63693 lab/tasks/T-326-evidence/fixture-tasks-100.json
+9379c1e5b0caf2ef25bba1c7d79f78d93d202c2d32f6229f9186ed4589499012 1393 lab/tasks/T-326-evidence/ui-commit.txt
+5b68e1eb32028d4ba594f934ef053578a986dfe6555331b7d24c7efea65999ae 1856 lab/tasks/T-326-evidence/README.md
+e594612aa2520e154f0a8e8fb6734c746166f7a05bfbb27812a62bfd9d9c6fe6 314 lab/tasks/T-326-evidence/scope-check.txt
+1a7c8f569750ee8fb3b1bcd07f100e8cd18828c26d9a857aa5b5951500564e0b 11549 lab/tasks/T-326-evidence/build_t326.py

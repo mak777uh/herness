@@ -1,0 +1,1 @@
+T-326 bounded UI implementation slice: herness-ui-rs local commit 31475c0; additive read-only dense tasks modal; no active deploy/restart; no new powers/write/shell/network/LLM/keys; temp home/root synthetic fixture; QF hold/T-318 blocked; push blocked 403 archived remote; Result/decision queue not implemented.

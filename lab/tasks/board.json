@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-18T00:00:24Z",
+  "updated_at": "2026-12-18T00:23:26Z",
   "tasks": [
     {
       "id": "T-101",
@@ -16390,6 +16390,76 @@
         }
       ],
       "limitations": "Bounded slice: actual Lean differential NOT_RUN/N/A because toolchain absent; clean corpus and planted skip_by_two detection verified with in-process/subprocess stub oracle; existing --templates/--self-test semantics unchanged; no compiled Rust binary differential, no exhaustive/universal proof, bridge allow endpoint omitted from new corpus; no new powers/active/network; QF-hold T-317 NO-GO; T-318 blocked.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-326",
+      "title": "D-128 implementation R0: accepted v3 UI baseline → first bounded slice in herness-ui-rs (dense tasks/short result/decision queue)",
+      "kind": "review",
+      "goal": "D-128 owner approved T-323 v3 static screens as baseline. First bounded implementation slice in herness-ui-rs (not lab HTML): inspect source/board/task data model; map accepted v3 views (dense 'Мои задачи' rows with statuses + one-line result; short result with collapsed details/evidence; decision queue one-click/batch) to existing widgets/data; report data gaps explicitly (no fake prod data; synthetic only clearly marked demo/opt-in). Then implement the smallest safe slice feasible now (start with 'Мои задачи' dense view if data supports; add 'Результат' if feasible) without breaking current UI or gates; no active deploy/restart without active-guard; no new powers/write/shell/network; no runtime capability changes; QF hold/T-318 blocked. If code implementation is too large for this slice, deliver concrete implementation map + exact files + minimal patch/plan and blocker; do not just re-describe mock. Commits/tests/temp screenshot (if UI build) + evidence.",
+      "acceptance": "Implementation map + smallest safe code slice (or explicit blocker), data gaps, tests/temp screenshot if built; no active deploy/powers; current UI preserved.",
+      "status": "done",
+      "owner": "room-ui",
+      "impact": 5,
+      "cost": "L",
+      "tie": 72,
+      "created_at": "2026-12-18T00:07:50Z",
+      "claimed_at": "2026-12-18T00:07:50Z",
+      "finished_at": "2026-12-18T00:23:26Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "lab/reports/T-326-UI-IMPLEMENTATION-R0.md",
+          "sha256": "f0adc6abdb5d41d2f2f8f5fde6cfb212878bf3cce91bfdac1631a07c2c5f4d85"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/reports/T-326-UI-IMPLEMENTATION-R0.json",
+          "sha256": "29d6d35f54e8278404e37b25fbf5ba51041eefa643ea03924cd994fb18e7de3f"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-326-evidence/t326-dense-tasks-ui.png",
+          "sha256": "0320b7b3df0187fcd63401fdd4ab0484192dcc044a4443edef0a883c1cf880a9"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-326-evidence/t326-default-ui.png",
+          "sha256": "067210dde67e5b29418e453d0b07b9506dee60b19d8d54edd8fa924d411ee54e"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-326-evidence/fixture-tasks-100.json",
+          "sha256": "c7245a1aaee4f9036ec9c4b0d99151c69146b4b889772658b81257cad98c9efa"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-326-evidence/ui-commit.txt",
+          "sha256": "9379c1e5b0caf2ef25bba1c7d79f78d93d202c2d32f6229f9186ed4589499012"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-326-evidence/README.md",
+          "sha256": "5b68e1eb32028d4ba594f934ef053578a986dfe6555331b7d24c7efea65999ae"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-326-evidence/scope-check.txt",
+          "sha256": "e594612aa2520e154f0a8e8fb6734c746166f7a05bfbb27812a62bfd9d9c6fe6"
+        },
+        {
+          "kind": "test",
+          "ref": "herness-ui-rs local commit 31475c0: cargo test --release 144 lib + 4 bin passed, 0 failed; cargo test dense_tasks 5 passed; debug full 143/144 (existing a11y t176 epaint texture fail only in debug, passes in release); temp UI screenshots at 1920x1080 from 100-task synthetic fixture; pointer gate 0",
+          "rc": 0
+        }
+      ],
+      "limitations": "T-326 PASS for bounded read-only implementation slice ONLY, not full v3. herness-ui-rs local commit 31475c0 (3 files src/app.rs, src/lib.rs, src/dense_tasks.rs; +490/-3): additive egui::Modal default off; sidebar button «Список»; env HERNESS_UI_DENSE_TASKS=1 for temp screenshot; reads real BoardTask current main_id; filters Все/Ожидают/В работе/Выполнено from real statuses with counts; 31px rows via ScrollArea::show_rows (100 tasks); statuses honest (pending=ожидает, NOT fake ждёт вас; in_progress=выполняется; completed=выполнена), high priority within status; summary from humanized answer/evidence/description else —; no mutations/new fields. Default UI preserved (screenshot). Data gaps explicit: no owner-decision/на приёмке/accepted/needs changes; no due_at/urgency; no Decision/options/custom/batch; no structured details/citations (evidence is String); no acceptance feedback; no Goal/milestones; no while-away; no D-127 proposals. «Результат», «Очередь решений», «Цель», «Пока вас не было» NOT implemented; implementation map + exact files/next slice in report. Release tests 144 lib + 4 bin pass, 5 new dense tests; debug 143/144 with existing a11y t176 epaint texture fail that passes release. Temp screenshots 1920x1080 (requested 1600x900, DPI 120%) from synthetic 100-task fixture in temp home/root; no active deploy/restart/root/GUI/history/network/LLM/keys/new powers. **Push BLOCKED 403: herness-ui remote archived/read-only; UI commit local only, no CI for it; lead must choose mirror/new remote/transfer patch.** QF hold T-317 NO-GO/BLOCKED 0/4 and T-318 blocked unchanged. Main herness evidence commit records report; no active UI changes. Pre-existing unstaged runtime files untouched.",
       "reason": null,
       "question": null,
       "controls": null,

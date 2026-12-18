@@ -1,0 +1,8 @@
+commit=31475c0605cba3f532241c5e6d1881915d39c5ec
+subject=T-326/D-128: read-only dense «Мои задачи» slice — additive modal from real tasks.json (statuses ожидает/выполняется/выполнена, high priority within status, one-line humanized result/description), filters by real statuses, 100 tasks scroll; sidebar «Список» entry; env HERNESS_UI_DENSE_TASKS=1 for temp screenshots; data gaps (no ждёт вас/на приёмке, due date, decision/acceptance, structured evidence) not faked; no runtime/deploy/new powers; 144 lib + 4 bin release tests pass.
+31475c0 T-326/D-128: read-only dense «Мои задачи» slice — additive modal from real tasks.json (statuses ожидает/выполняется/выполнена, high priority within status, one-line humanized result/description), filters by real statuses, 100 tasks scroll; sidebar «Список» entry; env HERNESS_UI_DENSE_TASKS=1 for temp screenshots; data gaps (no ждёт вас/на приёмке, due date, decision/acceptance, structured evidence) not faked; no runtime/deploy/new powers; 144 lib + 4 bin release tests pass.
+ src/app.rs         | 231 ++++++++++++++++++++++++++++++++++++++++++++++-
+ src/dense_tasks.rs | 261 +++++++++++++++++++++++++++++++++++++++++++++++++++++
+ src/lib.rs         |   1 +
+ 3 files changed, 490 insertions(+), 3 deletions(-)
+

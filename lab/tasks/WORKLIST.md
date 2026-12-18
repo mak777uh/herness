@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-18T00:00:24Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-18T00:23:26Z`.
 
 ## Сводка
-- всего задач: 220
-- open: 0; active: 0; blocked: 56; done: 164
+- всего задач: 221
+- open: 0; active: 0; blocked: 56; done: 165
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -137,6 +137,7 @@
 
 ## Закрытые (последние)
 
+- `T-326` — PASS · 2026-12-18T00:23:26Z — D-128 implementation R0: accepted v3 UI baseline → first bounded slice in herness-ui-rs (dense tasks/short result/decision queue)
 - `T-325` — PASS · 2026-12-18T00:00:24Z — D-121 C1 P0: Rust↔Lean policy differential vector corpus with planted divergence tests
 - `T-324` — PASS · 2026-12-17T23:41:46Z — D-127 auto UI-variant proposals: when optimal, how agent offers 2–4 interface variants for a task + owner choice/feedback
 - `T-323` — PASS · 2026-12-17T23:26:03Z — D-126 UI v3: dense 100-task list, short result summary with collapsed details, one-click/batch decision queue
@@ -156,7 +157,6 @@
 - `T-305` — PASS · 2026-12-17T20:20:04Z — Audit 2 P0 fixes: head run_tool_g dispatch + HSJ3/HSJ2 docs + stale surfaces + matrix/guard notes + E-0126 local 4/6 triage
 - `T-310` — PASS · 2026-12-17T20:13:34Z — OrgKernel R0 minimal contract (docs-only): Cell/Run/Workspace/Operation/Artifact/Capability + materialized state
 - `T-309` — PASS · 2026-12-17T20:06:17Z — P0 evidence root: host-anchored journal + pre/post evidence — prereg design (no implementation)
-- `T-304` — PASS · 2026-12-17T19:38:37Z — AUDIT integration — merge all findings/ideas into plan, no silent discard
 
 ## Stuck-guard
 
