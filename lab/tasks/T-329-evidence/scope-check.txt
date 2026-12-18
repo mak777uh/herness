@@ -1,0 +1,1 @@
+T-329 bounded read-only result view: local herness-ui-rs commit 07f824a; temp screenshot only; no active deploy/restart; no new powers/write/network/LLM/keys; old UI preserved; QF hold/T-318 blocked; push blocked 403 archived remote.

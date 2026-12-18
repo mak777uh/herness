@@ -1,0 +1,8 @@
+c5d7bad5fb340574a567415557da97ffb0eafd1679546571c5a6e5f80c25be47 9225 lab/reports/T-329-RESULT-READONLY.md
+1a3b344a4cbee80ee1e1b7948164301c4518303638ee870d8e4f8d45d2361dc2 5793 lab/reports/T-329-RESULT-READONLY.json
+ac704ee0e3e69b5c2c2980aa846913e62bc9bafc5ed44470a9aa99745fa0213c 925278 lab/tasks/T-329-evidence/t329-result-detail-ui.png
+590e012b61d39d247dde1e6056625b524d793b57b84a8a052d9896ae41e301ca 1034 lab/tasks/T-329-evidence/ui-commit.txt
+5d354032e21169747b491c90b40606b81c087ce9412c9132b63dfd4537145662 23071 lab/tasks/T-329-evidence/ui.patch
+0f9c9008c793246e8a9a10f285f17ee1bf6a924d09e2b7ff73ccc99b420b54ea 1475 lab/tasks/T-329-evidence/README.md
+cb1a807e2dfd09628135471b8e77ae0486accbe9ebc0d729c5bfbf13de78fbde 235 lab/tasks/T-329-evidence/scope-check.txt
+7005c3f9d760c07775dd3b314d322b9b1a25bc33e5a11ef1b1071d579962b020 8200 lab/tasks/T-329-evidence/build_t329.py

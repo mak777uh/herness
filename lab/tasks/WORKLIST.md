@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-18T00:23:26Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-18T01:05:28Z`.
 
 ## Сводка
-- всего задач: 221
-- open: 0; active: 0; blocked: 56; done: 165
+- всего задач: 224
+- open: 0; active: 0; blocked: 56; done: 168
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -137,6 +137,9 @@
 
 ## Закрытые (последние)
 
+- `T-329` — PASS · 2026-12-18T01:05:28Z — D-130 follow-up: read-only «Результат» by clicking a task — short answer + collapsed details/evidence on existing TaskResult
+- `T-328` — PASS · 2026-12-18T00:56:29Z — D-130 Pilot A: owner-A test tasks ↔ agent-mediator; let the interface emerge from real work
+- `T-327` — PASS · 2026-12-18T00:49:44Z — D-129 self-test actual UI: deploy T-326 slice under active-guard, CUA screenshot, evaluate and iterate
 - `T-326` — PASS · 2026-12-18T00:23:26Z — D-128 implementation R0: accepted v3 UI baseline → first bounded slice in herness-ui-rs (dense tasks/short result/decision queue)
 - `T-325` — PASS · 2026-12-18T00:00:24Z — D-121 C1 P0: Rust↔Lean policy differential vector corpus with planted divergence tests
 - `T-324` — PASS · 2026-12-17T23:41:46Z — D-127 auto UI-variant proposals: when optimal, how agent offers 2–4 interface variants for a task + owner choice/feedback
@@ -154,9 +157,6 @@
 - `T-308` — PASS · 2026-12-17T20:52:16Z — S1 envelope+grep prereg (no new powers; blocked_by T-307): spec update from T-302 facts
 - `T-307` — PASS · 2026-12-17T20:29:21Z — S0/H1/H9 owner-gated measurement + owner decision inventory (weekly behavioural metric, OC-1..8, meta quota/sunset; no new powers)
 - `T-306` — PASS · 2026-12-17T20:26:35Z — Audit 2 P0 security prereg: N-01 DNS pin/K-03, N-02 per-run net session, N-03 browser cookie copy removal, N-04 unify webfetch/net
-- `T-305` — PASS · 2026-12-17T20:20:04Z — Audit 2 P0 fixes: head run_tool_g dispatch + HSJ3/HSJ2 docs + stale surfaces + matrix/guard notes + E-0126 local 4/6 triage
-- `T-310` — PASS · 2026-12-17T20:13:34Z — OrgKernel R0 minimal contract (docs-only): Cell/Run/Workspace/Operation/Artifact/Capability + materialized state
-- `T-309` — PASS · 2026-12-17T20:06:17Z — P0 evidence root: host-anchored journal + pre/post evidence — prereg design (no implementation)
 
 ## Stuck-guard
 

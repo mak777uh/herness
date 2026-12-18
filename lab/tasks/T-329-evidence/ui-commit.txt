@@ -1,0 +1,7 @@
+commit=07f824a63885e44756db97b33c9f54af1216ad74
+subject=T-329/D-130: read-only «Результат» by clicking a dense task — short plain answer from TaskResult.answer (2–3 lines), collapsed Подробности/Доказательства from existing fields, description/— fallback, no accept/needs-fix or fake statuses; row clickable; env HERNESS_UI_DENSE_TASK for temp screenshot; old UI preserved; 145 lib + 4 bin release tests pass.
+07f824a T-329/D-130: read-only «Результат» by clicking a dense task — short plain answer from TaskResult.answer (2–3 lines), collapsed Подробности/Доказательства from existing fields, description/— fallback, no accept/needs-fix or fake statuses; row clickable; env HERNESS_UI_DENSE_TASK for temp screenshot; old UI preserved; 145 lib + 4 bin release tests pass.
+ src/app.rs         | 333 +++++++++++++++++++++++++++++++++++++++++++----------
+ src/dense_tasks.rs |  60 +++++++++-
+ 2 files changed, 333 insertions(+), 60 deletions(-)
+

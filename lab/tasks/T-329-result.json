@@ -1,0 +1,14 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {"kind":"file","ref":"lab/reports/T-329-RESULT-READONLY.md","sha256":"c5d7bad5fb340574a567415557da97ffb0eafd1679546571c5a6e5f80c25be47"},
+    {"kind":"file","ref":"lab/reports/T-329-RESULT-READONLY.json","sha256":"1a3b344a4cbee80ee1e1b7948164301c4518303638ee870d8e4f8d45d2361dc2"},
+    {"kind":"file","ref":"lab/tasks/T-329-evidence/t329-result-detail-ui.png","sha256":"ac704ee0e3e69b5c2c2980aa846913e62bc9bafc5ed44470a9aa99745fa0213c"},
+    {"kind":"file","ref":"lab/tasks/T-329-evidence/ui-commit.txt","sha256":"590e012b61d39d247dde1e6056625b524d793b57b84a8a052d9896ae41e301ca"},
+    {"kind":"file","ref":"lab/tasks/T-329-evidence/ui.patch","sha256":"5d354032e21169747b491c90b40606b81c087ce9412c9132b63dfd4537145662"},
+    {"kind":"file","ref":"lab/tasks/T-329-evidence/README.md","sha256":"0f9c9008c793246e8a9a10f285f17ee1bf6a924d09e2b7ff73ccc99b420b54ea"},
+    {"kind":"file","ref":"lab/tasks/T-329-evidence/scope-check.txt","sha256":"cb1a807e2dfd09628135471b8e77ae0486accbe9ebc0d729c5bfbf13de78fbde"},
+    {"kind":"test","ref":"herness-ui-rs local commit 07f824a (base 31475c0): cargo test --release 145 lib + 4 bin passed, 0 failed; cargo test dense_tasks 6 passed; temp screenshot 1920x1080 synthetic fixture with HERNESS_UI_DENSE_TASK=EU-017; pointer gate 0","rc":0}
+  ],
+  "limitations": "T-329 PASS for bounded read-only «Результат» slice ONLY in herness-ui-rs, local commit 07f824a on 31475c0 (src/app.rs, src/dense_tasks.rs): dense rows clickable (29px, Sense::click, hover highlight), row click opens in-modal result with ← К списку, close/Esc/backdrop; short plain answer 2–3 lines from TaskResult.answer via human_from_raw truncated 320; empty/missing answer falls back description then — (evidence not in short answer; empty raw answer no placeholder); collapsed default-off «Подробности» (description/ID/status/priority/verdict/run_id; full answer if >320) and «Доказательства» (TaskResult.evidence plain string else —; note no structured citations); no Принять/Нужна правка or write/accept actions, no fake statuses/acceptance; old UI preserved; dev env HERNESS_UI_DENSE_TASK=EU-017 used for screenshot preselection, actual click/CUA not manually tested. Release tests 145 lib + 4 bin pass, dense 6 pass. Temp screenshot 1920x1080 (requested 1600x900 DPI120), synthetic 100-task fixture. No active deploy/restart (lead will deploy under active-guard); no new powers/network/LLM/keys/active. Push herness-ui blocked 403 remote archived/read-only; local commit only, remote CI not run; ui.patch in evidence. Data gaps: no structured details/citations, no acceptance/Decision contract/feedback, no due/goal/while-away; accept/needs-fix/decision queue not implemented. QF hold T-317 NO-GO/BLOCKED 0/4 and T-318 blocked unchanged. Pre-existing unstaged runtime files untouched."
+}
