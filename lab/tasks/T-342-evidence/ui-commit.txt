@@ -1,0 +1,9 @@
+commit=925d08bb3105c97d116ffa057c76ee89a9da0243
+subject=T-342/D-137 Goal Map R2: clear hierarchy tree (32px indent, fixed twisty column, hand-drawn rails/elbows, level badges, tinted capsules, semibold top-level rows) + breadcrumb; new read-only «Карта связей» tab on same goalmap.json with deterministic horizontal layered layout (pure goal_graph), bezier edges, status dots, accent selected path, shared selection/collapse set, −/+ and double-click collapse, fit/zoom/pan toolbar, click → same inspector/edit/history. No schema change/deps; 166 lib + 13 bin release tests (3 layout + 3 UI t342); temp screenshots 1477x1014 & 1280x900.
+925d08b T-342/D-137 Goal Map R2: clear hierarchy tree (32px indent, fixed twisty column, hand-drawn rails/elbows, level badges, tinted capsules, semibold top-level rows) + breadcrumb; new read-only «Карта связей» tab on same goalmap.json with deterministic horizontal layered layout (pure goal_graph), bezier edges, status dots, accent selected path, shared selection/collapse set, −/+ and double-click collapse, fit/zoom/pan toolbar, click → same inspector/edit/history. No schema change/deps; 166 lib + 13 bin release tests (3 layout + 3 UI t342); temp screenshots 1477x1014 & 1280x900.
+ docs/GOAL-MAP-R2.md |  126 ++++++
+ src/app.rs          | 1217 +++++++++++++++++++++++++++++++++++++++++++++++++--
+ src/goal_graph.rs   |  314 +++++++++++++
+ src/lib.rs          |    1 +
+ 4 files changed, 1613 insertions(+), 45 deletions(-)
+

@@ -1,0 +1,196 @@
+{
+  "schema": "herness.goalmap.r1",
+  "projects": {
+    "main": {
+      "title": "Главная",
+      "revisions": [
+        {
+          "goal_id": "g-root",
+          "revision": 1,
+          "parent_id": null,
+          "statement": "Построить систему целей для herness.",
+          "done_when": "Есть карта главной цели и подцелей, по которой видно путь и доказательства.",
+          "next_step": "Собрать первую карту.",
+          "status": "active",
+          "task_refs": [
+            "T-339"
+          ],
+          "evidence_refs": [
+            "docs/GOAL.md"
+          ],
+          "author": "owner",
+          "at": "2026-12-18T05:40:00Z",
+          "why": "первая формулировка"
+        },
+        {
+          "goal_id": "g-root",
+          "revision": 2,
+          "parent_id": null,
+          "statement": "herness помогает владельцу доводить важные цели до проверенного результата — без ручного трекера.",
+          "done_when": "3 из 3 подцелей закрыты по своим критериям; владелец подтвердил: путь от цели до доказанного результата занимает меньше дня.",
+          "next_step": "Показать карту целей на реальном проекте.",
+          "status": "active",
+          "task_refs": [
+            "T-339"
+          ],
+          "evidence_refs": [
+            "docs/GOAL.md"
+          ],
+          "author": "agent",
+          "at": "2026-12-18T06:05:00Z",
+          "why": "убрали «систему» — владелец попросил проще"
+        },
+        {
+          "goal_id": "g-1",
+          "revision": 1,
+          "parent_id": "g-root",
+          "statement": "Владелец видит, что происходит.",
+          "done_when": "Владелец без переспрашивания находит: что идёт, что готово, что ждёт его.",
+          "next_step": "Показать карту целей на herness.",
+          "status": "active",
+          "task_refs": [
+            "T-339"
+          ],
+          "evidence_refs": [],
+          "author": "owner",
+          "at": "2026-12-18T05:45:00Z",
+          "why": "первая ветка"
+        },
+        {
+          "goal_id": "g-1-1",
+          "revision": 1,
+          "parent_id": "g-1",
+          "statement": "Плотный список задач.",
+          "done_when": "Задачи читаются с одного экрана без карточек и лишних экранов.",
+          "next_step": "—",
+          "status": "done",
+          "task_refs": [
+            "T-329",
+            "T-331"
+          ],
+          "evidence_refs": [
+            "T-331 live CUA",
+            "T-329 result view"
+          ],
+          "author": "owner",
+          "at": "2026-12-18T05:46:00Z",
+          "why": "подтверждено live-проверкой"
+        },
+        {
+          "goal_id": "g-1-2",
+          "revision": 1,
+          "parent_id": "g-1",
+          "statement": "Результат с одного экрана.",
+          "done_when": "Короткий ответ, подробности и доказательства доступны по клику на задачу.",
+          "next_step": "—",
+          "status": "done",
+          "task_refs": [
+            "T-329",
+            "T-332"
+          ],
+          "evidence_refs": [
+            "T-332 scroll polish"
+          ],
+          "author": "owner",
+          "at": "2026-12-18T05:47:00Z",
+          "why": "подтверждено скриншотами и тестом"
+        },
+        {
+          "goal_id": "g-1-3",
+          "revision": 1,
+          "parent_id": "g-1",
+          "statement": "Отдельный экран карты целей.",
+          "done_when": "Владелец находит подцель и её доказательство за два клика; агент читает ту же карту без пересказа.",
+          "next_step": "Выбрать направление и показать владельцу.",
+          "status": "active",
+          "task_refs": [
+            "T-337",
+            "T-339"
+          ],
+          "evidence_refs": [
+            "lab/reports/T-337-GOAL-MAP-UI-DIRECTIONS.md"
+          ],
+          "author": "owner",
+          "at": "2026-12-18T05:48:00Z",
+          "why": "первая формулировка"
+        },
+        {
+          "goal_id": "g-1-3",
+          "revision": 2,
+          "parent_id": "g-1",
+          "statement": "Карта целей — часть плотного «Мои задачи».",
+          "done_when": "Владелец находит подцель и её доказательство за два клика; агент читает ту же карту без пересказа.",
+          "next_step": "Выбрать направление и показать владельцу.",
+          "status": "active",
+          "task_refs": [
+            "T-337",
+            "T-339"
+          ],
+          "evidence_refs": [
+            "lab/reports/T-337-GOAL-MAP-UI-DIRECTIONS.md"
+          ],
+          "author": "agent",
+          "at": "2026-12-18T05:55:00Z",
+          "why": "решили не делать отдельный экран"
+        },
+        {
+          "goal_id": "g-1-3",
+          "revision": 3,
+          "parent_id": "g-1",
+          "statement": "Цели видны как дерево, а не как ещё один список задач.",
+          "done_when": "Владелец находит подцель и её доказательство за два клика; агент читает ту же карту без пересказа.",
+          "next_step": "Выбрать направление и показать владельцу.",
+          "status": "active",
+          "task_refs": [
+            "T-337",
+            "T-339"
+          ],
+          "evidence_refs": [
+            "lab/reports/T-337-GOAL-MAP-UI-DIRECTIONS.md",
+            "docs/GOAL-MAP-R0.md"
+          ],
+          "author": "agent",
+          "at": "2026-12-18T06:10:00Z",
+          "why": "владелец сказал: «не копия трекера»"
+        },
+        {
+          "goal_id": "g-2",
+          "revision": 1,
+          "parent_id": "g-root",
+          "statement": "Результат можно проверить.",
+          "done_when": "У каждой цели есть критерий и доказательство, которое владелец может открыть.",
+          "next_step": "Привязать доказательства к целям.",
+          "status": "active",
+          "task_refs": [
+            "T-330",
+            "T-339"
+          ],
+          "evidence_refs": [],
+          "author": "owner",
+          "at": "2026-12-18T05:49:00Z",
+          "why": "первая ветка"
+        },
+        {
+          "goal_id": "g-2-1",
+          "revision": 1,
+          "parent_id": "g-2",
+          "statement": "У каждой цели есть критерий готовности.",
+          "done_when": "Цель без done_when не может быть создана или сохранена.",
+          "next_step": "—",
+          "status": "done",
+          "task_refs": [
+            "T-330",
+            "T-339"
+          ],
+          "evidence_refs": [
+            "T-330 DECISION-CONTRACT-R0",
+            "T-339 goal_map validation"
+          ],
+          "author": "owner",
+          "at": "2026-12-18T05:50:00Z",
+          "why": "критерий проверяется контрактом"
+        }
+      ]
+    }
+  }
+}
