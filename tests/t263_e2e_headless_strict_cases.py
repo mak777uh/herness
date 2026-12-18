@@ -30,17 +30,17 @@ def main() -> int:
     }
     questions = [question, {"id": "other", "prompt": "привеь", "check": {"kind": "manual"}}]
     raw_done = (
-        "44\n\nDONE 44 — /mnt/NOT-CLAIMED.md прочитан целиком, последняя строка 44: "
-        "«| `NC-029` | Что VITRINA-STATE-R1 (№23) заявляет истинность состояния инструментов…»"
+        "45\n\nDONE 45 — /mnt/NOT-CLAIMED.md прочитан целиком, последняя строка 45: "
+        "«| `NC-030` | Что `core-rs` применяет Landlock или что Landlock ограничивает пути/сеть в песочнице инструментов…»"
     )
     result = {
         "stamp": "synthetic-T263",
         "root": str(ROOT / "__missing_temp_root_for_test__"),
         "rows": [
             {"index": 1, "task": composed, "question_id": None, "answer": raw_done, "verdict": "PASS", "kind": "ok", "evidence": {}},
-            {"index": 2, "task": composed, "question_id": None, "answer": "44", "verdict": "PASS", "kind": "ok", "evidence": {}},
-            {"index": 3, "task": composed, "question_id": None, "answer": "044", "verdict": "PASS", "kind": "ok", "evidence": {}},
-            {"index": 4, "task": ORIGINAL_PROMPT, "question_id": "h-count-not-claimed", "answer": "44", "verdict": "PASS", "kind": "ok", "evidence": {}},
+            {"index": 2, "task": composed, "question_id": None, "answer": "45", "verdict": "PASS", "kind": "ok", "evidence": {}},
+            {"index": 3, "task": composed, "question_id": None, "answer": "045", "verdict": "PASS", "kind": "ok", "evidence": {}},
+            {"index": 4, "task": ORIGINAL_PROMPT, "question_id": "h-count-not-claimed", "answer": "45", "verdict": "PASS", "kind": "ok", "evidence": {}},
             {"index": 5, "task": "привеь", "question_id": None, "answer": "привет", "verdict": "PASS", "kind": "ok", "evidence": {}},
         ],
     }
@@ -54,13 +54,13 @@ def main() -> int:
           and first["verdict"] == "PASS" and first["answer"] == raw_done)
     check("DONE explanation row has complete separate evidence metadata",
           first["strict_evidence_ok"] is True
-          and first["strict_evidence"] == {"file_id": "NOT-CLAIMED.md", "operation": "line_count", "count": 44, "digest": digest, "complete": True}
+          and first["strict_evidence"] == {"file_id": "NOT-CLAIMED.md", "operation": "line_count", "count": 45, "digest": digest, "complete": True}
           and first["answer_vs_evidence"]["result"] == "fail"
           and first["answer_vs_evidence"]["answer"] == raw_done)
-    check("exact answer 44 is strict true and strict PASS",
+    check("exact answer 45 is strict true and strict PASS",
           rows[1]["strict_only_number"] is True and rows[1]["answer_ok"] is True
           and rows[1]["strict_result"] == "ok" and rows[1]["strict_verdict"] == "PASS")
-    check("leading-zero 044 is not strict", rows[2]["strict_only_number"] is False and rows[2]["strict_verdict"] == "FAIL")
+    check("leading-zero 045 is not strict", rows[2]["strict_only_number"] is False and rows[2]["strict_verdict"] == "FAIL")
     check("question_id mapping also projects strict fields", rows[3]["strict_only_number"] is True)
     check("non-number row is not annotated", "strict_only_number" not in rows[4])
     check("strict summary is honest and separate from runtime verdict",
