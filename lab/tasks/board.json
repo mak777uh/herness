@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-18T18:34:51Z",
+"updated_at": "2026-12-18T18:39:43Z",
 "tasks": [
 {
 "id": "T-101",
@@ -18009,6 +18009,32 @@
 "ui_impact": "yes",
 "ui_note": "Goal Map map tab narrow toolbar/hint layout (cosmetic P3 fix); visible UI change in «Карта связей»",
 "ui_evidence": "Live deploy 18.12 21:30: UI c0ba4c7 exe 22F4F650..., PID 27424, map view 1477x1014: full legend unchanged, toolbar visible, no overlap (t344-live-map-1477.png). Narrow 900x700 after fix verified from room-ui T-344 evidence: short hint 'панорама: фон · масштаб: колесо' + Вписать/75%/−/+ fully visible, no clipping (t344-map-selected-narrow-900x700.png); lead live narrow resize not completed (UIA transform auto-minimized; restored). 166 lib + 14 bin tests pass. Report lab/reports/T-344-LIVE-CUA.md."
+},
+{
+"id": "T-345",
+"title": "D-138 Goal Map R3: third tab «Очередь» + taskqueue.json + queue badges/spinner/waiting-owner/task summaries on tree and graph; drag/↑↓ reorder",
+"kind": "build",
+"goal": "Owner 18.12 21:28: graph is great. Show tasks automatically on graph/list: running at an agent (animated), waiting for owner decision, done; queue numbers/order everywhere; third tab «Общая очередь задач» showing what is running/next, owner can drag reorder with mouse and agent can change it too. Implement docs/TASK-QUEUE-R0.md in herness-ui-rs: data/taskqueue.json (herness.taskqueue.r1) separate from goalmap/gtd; tabs Дерево|Карта связей|Очередь; summary; sections running (spinner+worker), waiting_owner (amber ! + note), numbered queued rows with drag-handle (and ↑/↓ fallback), done collapsed, blocked; atomic owner write revision++, external agent state/order changes reload by mtime without clobbering; tree/map per-goal summaries from queue incl. running spinner and waiting !; click row -> its goal in shared inspector. No workers/LLM/launch; no new powers/deps; goalmap schema untouched. ui_impact=yes; live CUA/ui_evidence required at close.",
+"acceptance": "Implement queue model+validation, tab UI, drag/↑↓ persisted reorder, running/waiting_owner/done/blocked statuses+animation, per-goal task badges in tree & map, inspector queue block, tests/screens 1477x1014+1280x720+narrow 900x700, report; existing 166+14 tests kept; lead deploy/live CUA. ui_evidence required at close.",
+"status": "claimed",
+"owner": "room-ui",
+"impact": 5,
+"cost": "L",
+"tie": 92,
+"created_at": "2026-12-18T18:39:43Z",
+"claimed_at": "2026-12-18T18:39:43Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "yes",
+"ui_note": "Goal Map tabs: new «Очередь» tab and task status/queue badges on tree and graph; visible UI change"
 }
 ]
 }
