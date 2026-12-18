@@ -1,0 +1,5 @@
+runtime evidence excerpt from research/outputs/kernel-net-cost.txt (current guest boot log):
+ядро: 6.18.60
+landlock ABI: 7
+Interpretation: kernel exposes Landlock LSM/ABI 7; this is a probe print only, not proof that a ruleset was created/applied.
+NOTE: T-349 did not activate any Landlock syscall outside the existing VERSION_FLAG probe; no active GUI/room/data/keys touched.

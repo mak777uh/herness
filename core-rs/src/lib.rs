@@ -13,6 +13,11 @@ pub mod loopmod;
 pub mod model;
 pub mod ownersig;
 pub mod relay;
+// F-AUD-2/T-349 boundary (NOT-CLAIMED NC-030): the kernel has Landlock ABI 7,
+// but this crate does NOT apply a Landlock ruleset. main.rs only probes the
+// ABI (landlock_create_ruleset with VERSION_FLAG); there is no landlock_add_rule
+// or landlock_restrict_self. Current path/socket enforcement in core-rs is
+// openat2 (RESOLVE_*) plus the seccomp-BPF socket filter, not Landlock.
 pub mod sandbox;
 
 use serde_json::{Map, Value};

@@ -5010,27 +5010,28 @@ mod tests {
         let repo_file = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../NOT-CLAIMED.md");
         let bytes = std::fs::read(&repo_file).unwrap();
         std::fs::write(dir.join("NOT-CLAIMED.md"), &bytes).unwrap();
-        // Independent golden from T-261/E-0202: NOT-CLAIMED bytes, 44 lines, full file hash.
-        let full16 = "cfc9b03cbe0dc30f";
+        // Independent golden from T-261/E-0202, refreshed 19.12.2026 for NC-030:
+        // NOT-CLAIMED bytes, 45 lines, full file hash.
+        let full16 = "748c0ac1966862cc";
         let from1 = tool_read_in("NOT-CLAIMED.md", &dir).unwrap();
         assert!(from1.contains(&format!("sha256:{full16}")), "{from1}");
         assert_eq!(
             t262_meta(&from1),
-            "{\"shown_range\":[1,35],\"next_line\":36,\"total_lines\":44,\"digest_scope\":\"full_file\",\"complete\":true}",
+            "{\"shown_range\":[1,35],\"next_line\":36,\"total_lines\":45,\"digest_scope\":\"full_file\",\"complete\":true}",
             "{from1}"
         );
         assert!(from1.contains("обрезано по"), "{from1}");
         let from36 = tool_read_in("NOT-CLAIMED.md 36", &dir).unwrap();
         assert_eq!(
             t262_meta(&from36),
-            "{\"shown_range\":[36,42],\"next_line\":43,\"total_lines\":44,\"digest_scope\":\"full_file\",\"complete\":true}",
+            "{\"shown_range\":[36,42],\"next_line\":43,\"total_lines\":45,\"digest_scope\":\"full_file\",\"complete\":true}",
             "{from36}"
         );
         assert!(from36.contains(&format!("sha256:{full16}")), "{from36}");
         let from43 = tool_read_in("NOT-CLAIMED.md 43", &dir).unwrap();
         assert_eq!(
             t262_meta(&from43),
-            "{\"shown_range\":[43,44],\"next_line\":null,\"total_lines\":44,\"digest_scope\":\"full_file\",\"complete\":true}",
+            "{\"shown_range\":[43,45],\"next_line\":null,\"total_lines\":45,\"digest_scope\":\"full_file\",\"complete\":true}",
             "{from43}"
         );
         assert!(from43.contains(&format!("sha256:{full16}")), "{from43}");

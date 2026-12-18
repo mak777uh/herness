@@ -1,0 +1,26 @@
+{
+  "files_scanned": 13,
+  "forbidden_code_hits": 0,
+  "landlock_lines": [
+    "core-rs/src/lib.rs:16: // F-AUD-2/T-349 boundary (NOT-CLAIMED NC-030): the kernel has Landlock ABI 7,",
+    "core-rs/src/lib.rs:17: // but this crate does NOT apply a Landlock ruleset. main.rs only probes the",
+    "core-rs/src/lib.rs:18: // ABI (landlock_create_ruleset with VERSION_FLAG); there is no landlock_add_rule",
+    "core-rs/src/lib.rs:19: // or landlock_restrict_self. Current path/socket enforcement in core-rs is",
+    "core-rs/src/lib.rs:20: // openat2 (RESOLVE_*) plus the seccomp-BPF socket filter, not Landlock.",
+    "core-rs/src/main.rs:25: fn landlock_abi() -> i64 {",
+    "core-rs/src/main.rs:26: const SYS_LANDLOCK_CREATE_RULESET: libc::c_long = 444;",
+    "core-rs/src/main.rs:31: SYS_LANDLOCK_CREATE_RULESET,",
+    "core-rs/src/main.rs:849: println!(\"landlock ABI: {}\", landlock_abi());",
+    "core-rs/src/sandbox.rs:1: //! Песочница процесса: то, чего Landlock ABI 7 не умеет.",
+    "core-rs/src/sandbox.rs:3: //! Наше ядро 6.18.60 объявляет только `LANDLOCK_ACCESS_NET_BIND_TCP` и `CONNECT_TCP` — прав на UDP",
+    "core-rs/src/sandbox.rs:5: //! означала бы неограниченный UDP: дыру, которую нечем закрыть на уровне Landlock."
+  ],
+  "probe_tokens": {
+    "landlock_create_ruleset": true,
+    "SYS_LANDLOCK_CREATE_RULESET": true,
+    "VERSION_FLAG": true,
+    "landlock ABI:": true
+  },
+  "negative_control_caught": true,
+  "nc_030": true
+}
