@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-18T15:26:51Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-18T17:51:47Z`.
 
 ## Сводка
-- всего задач: 235
-- open: 0; active: 0; blocked: 56; done: 179
+- всего задач: 238
+- open: 0; active: 0; blocked: 56; done: 182
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -137,6 +137,9 @@
 
 ## Закрытые (последние)
 
+- `T-343` — PASS · 2026-12-18T17:51:47Z — D-77 daily visual audit 18.12: fresh temp-home screenshot set after T-340/T-342 (1280x720, 1536x864, narrow; changed Goal Map tabs + Inbox + core states)
+- `T-342` — PASS · 2026-12-18T17:08:05Z — D-137 Goal Map R2: clear hierarchy rails in tree + second view «Карта связей» (hierarchical node-link map, same goalmap data, shared inspector)
+- `T-341` — PASS · 2026-12-18T16:06:16Z — D-136 UI-impact gate: ui_impact/ui_note on new tasks, lead_cycle fail on unknown, ui_evidence for yes at close; human-proxy shell testing policy
 - `T-340` — PASS · 2026-12-18T15:26:51Z — D-135 R1: GTD «Входящие» — quick capture, persistent inbox, main-agent triage records, UI
 - `T-339` — PASS · 2026-12-18T06:39:25Z — D-131 R1: goal map in herness-ui — real persisted tree + owner edit/revisions + agent-visible contract
 - `T-338` — PASS · 2026-12-18T05:39:28Z — D-132: non-currency blockchain audit R0 — 3 external models + literature; what (if anything) to test
@@ -154,9 +157,6 @@
 - `T-326` — PASS · 2026-12-18T00:23:26Z — D-128 implementation R0: accepted v3 UI baseline → first bounded slice in herness-ui-rs (dense tasks/short result/decision queue)
 - `T-325` — PASS · 2026-12-18T00:00:24Z — D-121 C1 P0: Rust↔Lean policy differential vector corpus with planted divergence tests
 - `T-324` — PASS · 2026-12-17T23:41:46Z — D-127 auto UI-variant proposals: when optimal, how agent offers 2–4 interface variants for a task + owner choice/feedback
-- `T-323` — PASS · 2026-12-17T23:26:03Z — D-126 UI v3: dense 100-task list, short result summary with collapsed details, one-click/batch decision queue
-- `T-322` — PASS · 2026-12-17T23:09:30Z — D-125 UI variant boards: 6 sheets of functional chunks × 4 numbered options for owner selection
-- `T-321` — PASS · 2026-12-17T22:58:55Z — D-124 UI v2: owner tasks ↔ agent results ↔ goal movement — simplified screens + simple questions
 
 ## Stuck-guard
 

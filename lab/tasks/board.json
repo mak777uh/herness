@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-18T17:08:05Z",
+"updated_at": "2026-12-18T17:51:47Z",
 "tasks": [
 {
 "id": "T-101",
@@ -17794,6 +17794,113 @@
 "ui_impact": "yes",
 "ui_note": "Goal Map tab: readable tree hierarchy + new «Карта связей» geometric node-link view; shared inspector; visible UI change",
 "ui_evidence": "Deployed UI 925d08b (exe 3188CF90…, PID 15636, active-guard backup before-T342) live 1477x1014: tree 32px rails/elbow badges + breadcrumb; «Карта связей» node-link map with bezier edges/status dots; click «Понятный интерфейс…» node -> same inspector; switch back to tree preserves selection; root collapse shows +4 подцели and expand restores; zoom + 126% -> Вписать 110%. Screens lab/tasks/T-342-evidence/live-cua/; report lab/reports/T-342-LIVE-CUA.md."
+},
+{
+"id": "T-343",
+"title": "D-77 daily visual audit 18.12: fresh temp-home screenshot set after T-340/T-342 (1280x720, 1536x864, narrow; changed Goal Map tabs + Inbox + core states)",
+"kind": "review",
+"goal": "Owner daily UI visual audit D-77: UI changed today (T-340 GTD Inbox, T-342 Goal Map R2). Capture current temp-home screenshots at 1280x720, 1536x864 and narrow (~900x700) for chat/composer 1 & multi-line, pending/live/error/retry/details, archive collapsed/expanded, board, settings, spend, plus-menu, sessions; plus Goal Map tree/map and Inbox; no /ask, no active GUI/root. Report any obvious visual defect (with image), provide paths/hashes so lead can read images and record UI-VISUAL-20261218T1700Z.",
+"acceptance": "Fresh screenshot set in lab/reports/UI-VISUAL-20261218T1700Z/ or lab/tasks/T-343-evidence; README/checklist mapping states->files; report of visible defects; no active/LLM/ask; ui_impact=no (audit only, no code change). If defect requires fix, propose a separate ui_impact=yes task.",
+"status": "done",
+"owner": "room-ui",
+"impact": 4,
+"cost": "M",
+"tie": 88,
+"created_at": "2026-12-18T17:19:39Z",
+"claimed_at": "2026-12-18T17:19:39Z",
+"finished_at": "2026-12-18T17:51:47Z",
+"prereg": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "file",
+"ref": "lab/reports/UI-VISUAL-20261218T1700Z/README.md",
+"sha256": "5431cb7e2c6ccc628c797c8b832a94295d9076fdb4cb089921015158a3b51094"
+},
+{
+"kind": "file",
+"ref": "lab/reports/UI-VISUAL-20261218T1700Z/index.json",
+"sha256": "6104740882b9f7efb39957479ddf1f52e245cb6b0a2fcd82b0bece927a4d13ac"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-343-evidence/REPORT.md",
+"sha256": "bc7f44127a41e41d2e648c86fb8fe7c7e991d9178cc665b29b259b28a54df172"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-343-evidence/capture_t343.py",
+"sha256": "9e2bd924331e6a8bb012548434fec441a001270adc1c2a40428bdbbcf5bdc167"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-343-evidence/prepare_fixture.py",
+"sha256": "f8233fa182e61a58c9b7eabfc3c8db67cd97a0a7a215584930b6355c69f824f2"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-343-evidence/fixture-manifest.json",
+"sha256": "8cb2282f756b0453f5bc5b49da692e9f09b98aafd0de0d428399062b9e13f592"
+},
+{
+"kind": "file",
+"ref": "lab/reports/UI-VISUAL-20261218T1700Z/screens/feed-1280x720.png",
+"sha256": "58e70a6f9fa1294feadcae0838eefa54a4be9a6319437e0939e43104d910193e"
+},
+{
+"kind": "file",
+"ref": "lab/reports/UI-VISUAL-20261218T1700Z/screens/goalmap-map-selected-narrow-900x700.png",
+"sha256": "940282f9d809a905eaca2dc9812705c8fad0ce8bdf12f684ef31f581e019647e"
+},
+{
+"kind": "file",
+"ref": "lab/reports/UI-VISUAL-20261218T1700Z/screens/goalmap-tree-selected-1280x720.png",
+"sha256": "6d7c9481eb81c751b39873dcae9f5ec4addc8b991cc888500da7bdf07b4aeb52"
+},
+{
+"kind": "file",
+"ref": "lab/reports/UI-VISUAL-20261218T1700Z/screens/board-1280x720.png",
+"sha256": "58e70a6f9fa1294feadcae0838eefa54a4be9a6319437e0939e43104d910193e"
+},
+{
+"kind": "file",
+"ref": "lab/reports/UI-VISUAL-20261218T1700Z/screens/board-1536x864.png",
+"sha256": "3e5ae935e5af7d49c75f32f78d6afa867b9e9079125a9ad4a00a8e9e86963e9a"
+},
+{
+"kind": "file",
+"ref": "lab/reports/UI-VISUAL-20261218T1700Z/screens/plus-menu-1280x720.png",
+"sha256": "e437dc76589a4c10a7cbfb00a9f3137e29145495c251748dff9469547e1ecb9d"
+},
+{
+"kind": "file",
+"ref": "lab/reports/UI-VISUAL-20261218T1700Z/screens/inbox-selected-1280x720.png",
+"sha256": "3eae6aa91afb8f28db8f1c8d7672ae2a5cc35b710796e897da7d59645c15b15b"
+},
+{
+"kind": "file",
+"ref": "lab/reports/UI-VISUAL-20261218T1700Z/screens/dense-result-expanded-1280x720.png",
+"sha256": "8d5b32eef0c40ff6ba2c477942df8b1da026c62bae1cf9f79bcbca159edfd2f3"
+},
+{
+"kind": "file",
+"ref": "lab/reports/UI-VISUAL-20261218T1700Z/screens/dense-result-collapsed-1280x720.png",
+"sha256": "43dc3336f63d5725bebedfa87817bfb67354dd4dbab0b35fb206279002cb2a9b"
+},
+{
+"kind": "test",
+"ref": "temp-home capture: 54/54 primary screenshots exit 0 (18 states × 1280x720, 1536x864, narrow 900x700) + 2 dense-result proxy screenshots exit 0; no /ask, no active GUI/root/data/keys; synthetic fixture; index.json manifest/hash present",
+"rc": 0
+}
+],
+"limitations": "T-343 PASS audit/capture only with findings; no product code changed, ui_impact=no. Fresh temp-home set in lab/reports/UI-VISUAL-20261218T1700Z/: 54 screenshots (18 states x 1280x720/1536x864/narrow 900x700) + 2 dense-result detail proxy screenshots; README state→file mapping + index.json hashes/env; fixture derived T-299 temp home/root with current goalmap 7 goals/10 rev + gtd 7 items/6 decisions, dummy HERNESS_ENV_DIR, warm port 8799, no /ask/active/keys. Findings for lead UI-VISUAL: VF-343-1 narrow map hint crowded/clipped by toolbar (goalmap-map-selected-narrow-900x700, map-collapsed-narrow); VF-343-2 Goal Map tree bottom row clipped at 1280x720/narrow scroll boundary no visible scroll cue; VF-343-3 board groups below sidebar fold at 1280x720/narrow (screens identical to feed; 1536 only В работе:1; known VF-299-4); VF-343-4 plus-menu last row visually clipped all sizes though clamped; VF-343-5 active Goal Map tab subtle; VF-343-6 scroll containers clip rows without cue (Inbox list/tree/multiline composer). NOT CAPTURED: chat-row «Детали» expanded (screenshot mode cannot click; CUA approval unavailable to delegated room-ui APP_APPROVAL_UNAVAILABLE; feed-* shows collapsed; dense-result-expanded proxy is dense Подробности only); archived rows while expanded; pending/live are demo hooks not live LLM. No active GUI/root/data/keys; no /ask; no new powers; fixes not done (propose separate ui_impact=yes if lead decides).",
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "D-77 visual audit screenshot capture only; no UI product code change; changed surfaces from T-340/T-342 already ui_impact=yes."
 }
 ]
 }

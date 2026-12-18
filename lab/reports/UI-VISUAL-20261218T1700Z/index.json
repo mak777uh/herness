@@ -1,0 +1,1224 @@
+{
+  "captured_at_utc": "2026-12-18T17:32:12.752003+00:00",
+  "task": "T-343",
+  "kind": "D-77 daily UI visual audit screenshot capture only",
+  "ui_head": "925d08bb3105c97d116ffa057c76ee89a9da0243",
+  "exe": "C:\\111\\herness-ui-rs\\target\\debug\\herness-ui.exe",
+  "exe_sha256": "316068fca0957f1faf037d2bdfa264a0fdbe73ac5d8ce93d2ec6d8c639fb81c8",
+  "fixture_template": "C:\\111\\herness-lab\\temp-ui-t343\\template",
+  "sizes": [
+    {
+      "name": "1280x720",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "1536x864",
+      "width": 1536,
+      "height": 864
+    },
+    {
+      "name": "narrow-900x700",
+      "width": 900,
+      "height": 700
+    }
+  ],
+  "states": [
+    "feed",
+    "composer-single",
+    "composer-multiline",
+    "pending",
+    "live",
+    "error-retry",
+    "archive-collapsed",
+    "archive-expanded",
+    "board",
+    "settings",
+    "spend",
+    "plus-menu",
+    "sessions",
+    "goalmap-tree-selected",
+    "goalmap-tree-collapsed",
+    "goalmap-map-selected",
+    "goalmap-map-collapsed",
+    "inbox-selected"
+  ],
+  "notes": "Synthetic temp home/root only; no /ask; no active GUI/root/keys; HERNESS_ENV_DIR=dummy, HERNESS_WARM_PORT=8799; raw physical DPI capture resized (LANCZOS) to requested logical size. Screens are product captures, not live CUA evidence.",
+  "scenarios": [
+    {
+      "name": "feed-1280x720",
+      "state": "feed",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "raw_bytes": 407379,
+      "file": "screens/feed-1280x720.png",
+      "bytes": 261021,
+      "sha256": "58e70a6f9fa1294feadcae0838eefa54a4be9a6319437e0939e43104d910193e",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3"
+      },
+      "note": "chat feed, row Детали collapsed, archive collapsed",
+      "exit": 0,
+      "elapsed_s": 3.05
+    },
+    {
+      "name": "feed-1536x864",
+      "state": "feed",
+      "width": 1536,
+      "height": 864,
+      "raw_size": [
+        1920,
+        1080
+      ],
+      "raw_bytes": 497908,
+      "file": "screens/feed-1536x864.png",
+      "bytes": 316279,
+      "sha256": "a4ab49a5a73760b412292c8bbe3c2f92f9137f0d6b5274fc21f0dadd0c4dd8e2",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3"
+      },
+      "note": "chat feed, row Детали collapsed, archive collapsed",
+      "exit": 0,
+      "elapsed_s": 3.19
+    },
+    {
+      "name": "feed-narrow-900x700",
+      "state": "feed",
+      "width": 900,
+      "height": 700,
+      "raw_size": [
+        1125,
+        875
+      ],
+      "raw_bytes": 349367,
+      "file": "screens/feed-narrow-900x700.png",
+      "bytes": 228091,
+      "sha256": "606025ca56fe2419535a3b5277b2c81dd804656bd6e4c6d021e4dc8047847bad",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3"
+      },
+      "note": "chat feed, row Детали collapsed, archive collapsed",
+      "exit": 0,
+      "elapsed_s": 2.92
+    },
+    {
+      "name": "composer-single-1280x720",
+      "state": "composer-single",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "raw_bytes": 413725,
+      "file": "screens/composer-single-1280x720.png",
+      "bytes": 266385,
+      "sha256": "a91a983cb4c407b58f1ff322fbb19503372b1a593d70722f88e6acb5cdeed1d3",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_DEMO_INPUT": "Короткий вопрос одним сообщением"
+      },
+      "note": "single-line composer draft",
+      "exit": 0,
+      "elapsed_s": 3.0
+    },
+    {
+      "name": "composer-single-1536x864",
+      "state": "composer-single",
+      "width": 1536,
+      "height": 864,
+      "raw_size": [
+        1920,
+        1080
+      ],
+      "raw_bytes": 504302,
+      "file": "screens/composer-single-1536x864.png",
+      "bytes": 321636,
+      "sha256": "dc046e5dd53b3b611d7fcf5730fd3c4dea6ea8ab3fb0008cdf6dc73292755b11",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_DEMO_INPUT": "Короткий вопрос одним сообщением"
+      },
+      "note": "single-line composer draft",
+      "exit": 0,
+      "elapsed_s": 3.1
+    },
+    {
+      "name": "composer-single-narrow-900x700",
+      "state": "composer-single",
+      "width": 900,
+      "height": 700,
+      "raw_size": [
+        1125,
+        875
+      ],
+      "raw_bytes": 355139,
+      "file": "screens/composer-single-narrow-900x700.png",
+      "bytes": 233201,
+      "sha256": "71d58e19176bf7becb1711db26f2a4924fbef52bf6a47c87464c693f21743e4e",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_DEMO_INPUT": "Короткий вопрос одним сообщением"
+      },
+      "note": "single-line composer draft",
+      "exit": 0,
+      "elapsed_s": 3.01
+    },
+    {
+      "name": "composer-multiline-1280x720",
+      "state": "composer-multiline",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "raw_bytes": 489321,
+      "file": "screens/composer-multiline-1280x720.png",
+      "bytes": 315924,
+      "sha256": "698acb9be974362cb7ffbf43af4ab0a129279ddc38c5d301f61c223a47d4bc1c",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_DEMO_INPUT": "long"
+      },
+      "note": "multi-line composer draft (internal scroll)",
+      "exit": 0,
+      "elapsed_s": 3.0
+    },
+    {
+      "name": "composer-multiline-1536x864",
+      "state": "composer-multiline",
+      "width": 1536,
+      "height": 864,
+      "raw_size": [
+        1920,
+        1080
+      ],
+      "raw_bytes": 571091,
+      "file": "screens/composer-multiline-1536x864.png",
+      "bytes": 362850,
+      "sha256": "ecc9c81a3fc1ea09fe5a0cb2bd731eecdc46f166dc6ee0a8940a699849a1c057",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_DEMO_INPUT": "long"
+      },
+      "note": "multi-line composer draft (internal scroll)",
+      "exit": 0,
+      "elapsed_s": 3.17
+    },
+    {
+      "name": "composer-multiline-narrow-900x700",
+      "state": "composer-multiline",
+      "width": 900,
+      "height": 700,
+      "raw_size": [
+        1125,
+        875
+      ],
+      "raw_bytes": 383964,
+      "file": "screens/composer-multiline-narrow-900x700.png",
+      "bytes": 250549,
+      "sha256": "cbd060a4938bf328caee7484ed350d30e2436dd3b3acc779c64cabb38555b4bd",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_DEMO_INPUT": "long"
+      },
+      "note": "multi-line composer draft (internal scroll)",
+      "exit": 0,
+      "elapsed_s": 3.03
+    },
+    {
+      "name": "pending-1280x720",
+      "state": "pending",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "raw_bytes": 406153,
+      "file": "screens/pending-1280x720.png",
+      "bytes": 255418,
+      "sha256": "5471b7f261e108df74a49b70b3aaadf2a09c1238741e16a570895b583a2fb474",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_DEMO_PENDING": "1"
+      },
+      "note": "pending assistant state",
+      "exit": 0,
+      "elapsed_s": 3.09
+    },
+    {
+      "name": "pending-1536x864",
+      "state": "pending",
+      "width": 1536,
+      "height": 864,
+      "raw_size": [
+        1920,
+        1080
+      ],
+      "raw_bytes": 492475,
+      "file": "screens/pending-1536x864.png",
+      "bytes": 309199,
+      "sha256": "06fe8a74bf785a40978302602fa131e8e92e628c5ba880b70674cbd2fae7be68",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_DEMO_PENDING": "1"
+      },
+      "note": "pending assistant state",
+      "exit": 0,
+      "elapsed_s": 3.14
+    },
+    {
+      "name": "pending-narrow-900x700",
+      "state": "pending",
+      "width": 900,
+      "height": 700,
+      "raw_size": [
+        1125,
+        875
+      ],
+      "raw_bytes": 331994,
+      "file": "screens/pending-narrow-900x700.png",
+      "bytes": 209330,
+      "sha256": "177240522d4357148eaed2eb53e7eeeea648d07fdc79b0ea8e4c33ec06f6883c",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_DEMO_PENDING": "1"
+      },
+      "note": "pending assistant state",
+      "exit": 0,
+      "elapsed_s": 2.96
+    },
+    {
+      "name": "live-1280x720",
+      "state": "live",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "raw_bytes": 408641,
+      "file": "screens/live-1280x720.png",
+      "bytes": 252572,
+      "sha256": "ab112575cb9e199d695c2b1cc676baa4e638f37a153c0b27ee543e1c78bceeb6",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_DEMO_LIVE": "1"
+      },
+      "note": "live/demo streaming state",
+      "exit": 0,
+      "elapsed_s": 3.1
+    },
+    {
+      "name": "live-1536x864",
+      "state": "live",
+      "width": 1536,
+      "height": 864,
+      "raw_size": [
+        1920,
+        1080
+      ],
+      "raw_bytes": 481530,
+      "file": "screens/live-1536x864.png",
+      "bytes": 298578,
+      "sha256": "3ecf308fa07d1e8057dd2663c28404f1b969856a0c0a0d02f4133d4a5be305b6",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_DEMO_LIVE": "1"
+      },
+      "note": "live/demo streaming state",
+      "exit": 0,
+      "elapsed_s": 3.1
+    },
+    {
+      "name": "live-narrow-900x700",
+      "state": "live",
+      "width": 900,
+      "height": 700,
+      "raw_size": [
+        1125,
+        875
+      ],
+      "raw_bytes": 341921,
+      "file": "screens/live-narrow-900x700.png",
+      "bytes": 214750,
+      "sha256": "f3e1070ed162eb2aff266b710ab5ba47b7782bb110d409dfe54c9cf905b07f97",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_DEMO_LIVE": "1"
+      },
+      "note": "live/demo streaming state",
+      "exit": 0,
+      "elapsed_s": 3.05
+    },
+    {
+      "name": "error-retry-1280x720",
+      "state": "error-retry",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "raw_bytes": 530896,
+      "file": "screens/error-retry-1280x720.png",
+      "bytes": 287072,
+      "sha256": "333779492fb934fcf5e7353f029f4383944bcdd5b6196e094ff7e4cc0fbafd30",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_DEMO_ERROR": "1"
+      },
+      "note": "error banner and retry",
+      "exit": 0,
+      "elapsed_s": 3.06
+    },
+    {
+      "name": "error-retry-1536x864",
+      "state": "error-retry",
+      "width": 1536,
+      "height": 864,
+      "raw_size": [
+        1920,
+        1080
+      ],
+      "raw_bytes": 623411,
+      "file": "screens/error-retry-1536x864.png",
+      "bytes": 341063,
+      "sha256": "d998d29283340ae76615949a746481bf44ea73b016fa9e078ba40d4a39b709d0",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_DEMO_ERROR": "1"
+      },
+      "note": "error banner and retry",
+      "exit": 0,
+      "elapsed_s": 3.2
+    },
+    {
+      "name": "error-retry-narrow-900x700",
+      "state": "error-retry",
+      "width": 900,
+      "height": 700,
+      "raw_size": [
+        1125,
+        875
+      ],
+      "raw_bytes": 426060,
+      "file": "screens/error-retry-narrow-900x700.png",
+      "bytes": 245171,
+      "sha256": "fe12ae6be896960cdc9106cb6e0833b33d8fe53747928a3e98db95b94e5d4234",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_DEMO_ERROR": "1"
+      },
+      "note": "error banner and retry",
+      "exit": 0,
+      "elapsed_s": 2.97
+    },
+    {
+      "name": "archive-collapsed-1280x720",
+      "state": "archive-collapsed",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "raw_bytes": 413432,
+      "file": "screens/archive-collapsed-1280x720.png",
+      "bytes": 264153,
+      "sha256": "ed9319e877e4fa668073f03dede056544daeff9c6deb1d4b8b4c0166933aef38",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "2"
+      },
+      "note": "archive button collapsed",
+      "exit": 0,
+      "elapsed_s": 3.05
+    },
+    {
+      "name": "archive-collapsed-1536x864",
+      "state": "archive-collapsed",
+      "width": 1536,
+      "height": 864,
+      "raw_size": [
+        1920,
+        1080
+      ],
+      "raw_bytes": 467067,
+      "file": "screens/archive-collapsed-1536x864.png",
+      "bytes": 308411,
+      "sha256": "cde9a0cc8eccc34874b965a9cd3c2f7925dac1730e6ed1f70150f9e11f1a77f3",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "2"
+      },
+      "note": "archive button collapsed",
+      "exit": 0,
+      "elapsed_s": 3.19
+    },
+    {
+      "name": "archive-collapsed-narrow-900x700",
+      "state": "archive-collapsed",
+      "width": 900,
+      "height": 700,
+      "raw_size": [
+        1125,
+        875
+      ],
+      "raw_bytes": 349401,
+      "file": "screens/archive-collapsed-narrow-900x700.png",
+      "bytes": 228001,
+      "sha256": "2d4461ef83deec7f4326b420f30f1e46bd712db3311406f4a6abb5a6a31f5872",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "2"
+      },
+      "note": "archive button collapsed",
+      "exit": 0,
+      "elapsed_s": 2.93
+    },
+    {
+      "name": "archive-expanded-1280x720",
+      "state": "archive-expanded",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "raw_bytes": 406695,
+      "file": "screens/archive-expanded-1280x720.png",
+      "bytes": 260623,
+      "sha256": "3c3d43f9d0e72a8959738ef05bb8ba501d8d04402071d9680539bdb91a7d62d9",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "2",
+        "HERNESS_UI_SHOW_ARCHIVE": "1"
+      },
+      "note": "archive button expanded",
+      "exit": 0,
+      "elapsed_s": 2.99
+    },
+    {
+      "name": "archive-expanded-1536x864",
+      "state": "archive-expanded",
+      "width": 1536,
+      "height": 864,
+      "raw_size": [
+        1920,
+        1080
+      ],
+      "raw_bytes": 509532,
+      "file": "screens/archive-expanded-1536x864.png",
+      "bytes": 324428,
+      "sha256": "21b7939491f980b7e0c357d0434e97eb25a5380c8b468e0782beb032da9fcd50",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "2",
+        "HERNESS_UI_SHOW_ARCHIVE": "1"
+      },
+      "note": "archive button expanded",
+      "exit": 0,
+      "elapsed_s": 3.12
+    },
+    {
+      "name": "archive-expanded-narrow-900x700",
+      "state": "archive-expanded",
+      "width": 900,
+      "height": 700,
+      "raw_size": [
+        1125,
+        875
+      ],
+      "raw_bytes": 348714,
+      "file": "screens/archive-expanded-narrow-900x700.png",
+      "bytes": 227694,
+      "sha256": "29190bdd3c577d629d114c84499784b277d077809c4d44452ba712d338bb71a7",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "2",
+        "HERNESS_UI_SHOW_ARCHIVE": "1"
+      },
+      "note": "archive button expanded",
+      "exit": 0,
+      "elapsed_s": 2.99
+    },
+    {
+      "name": "board-1280x720",
+      "state": "board",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "raw_bytes": 407379,
+      "file": "screens/board-1280x720.png",
+      "bytes": 261021,
+      "sha256": "58e70a6f9fa1294feadcae0838eefa54a4be9a6319437e0939e43104d910193e",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_BOARD_OPEN": "completed"
+      },
+      "note": "board/tasks sidebar",
+      "exit": 0,
+      "elapsed_s": 3.06
+    },
+    {
+      "name": "board-1536x864",
+      "state": "board",
+      "width": 1536,
+      "height": 864,
+      "raw_size": [
+        1920,
+        1080
+      ],
+      "raw_bytes": 505873,
+      "file": "screens/board-1536x864.png",
+      "bytes": 319666,
+      "sha256": "3e5ae935e5af7d49c75f32f78d6afa867b9e9079125a9ad4a00a8e9e86963e9a",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_BOARD_OPEN": "completed"
+      },
+      "note": "board/tasks sidebar",
+      "exit": 0,
+      "elapsed_s": 3.13
+    },
+    {
+      "name": "board-narrow-900x700",
+      "state": "board",
+      "width": 900,
+      "height": 700,
+      "raw_size": [
+        1125,
+        875
+      ],
+      "raw_bytes": 349367,
+      "file": "screens/board-narrow-900x700.png",
+      "bytes": 228091,
+      "sha256": "606025ca56fe2419535a3b5277b2c81dd804656bd6e4c6d021e4dc8047847bad",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_BOARD_OPEN": "completed"
+      },
+      "note": "board/tasks sidebar",
+      "exit": 0,
+      "elapsed_s": 2.95
+    },
+    {
+      "name": "settings-1280x720",
+      "state": "settings",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "raw_bytes": 529483,
+      "file": "screens/settings-1280x720.png",
+      "bytes": 354032,
+      "sha256": "b152c12c85931101a0f6606ed451a23654f209c38d60ca227c67a184f03f94d3",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_OPEN_PANEL": "settings"
+      },
+      "note": "settings right panel",
+      "exit": 0,
+      "elapsed_s": 3.06
+    },
+    {
+      "name": "settings-1536x864",
+      "state": "settings",
+      "width": 1536,
+      "height": 864,
+      "raw_size": [
+        1920,
+        1080
+      ],
+      "raw_bytes": 695061,
+      "file": "screens/settings-1536x864.png",
+      "bytes": 464370,
+      "sha256": "9af5294529064c0f9d355785a2437b89d5a9826db1d1043bd72aff72ed2720fb",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_OPEN_PANEL": "settings"
+      },
+      "note": "settings right panel",
+      "exit": 0,
+      "elapsed_s": 3.13
+    },
+    {
+      "name": "settings-narrow-900x700",
+      "state": "settings",
+      "width": 900,
+      "height": 700,
+      "raw_size": [
+        1125,
+        875
+      ],
+      "raw_bytes": 370812,
+      "file": "screens/settings-narrow-900x700.png",
+      "bytes": 248735,
+      "sha256": "a86eeffed90317b4c5f08d958f221f57f64b0aeebe8383a8c89de8ef5a83bf84",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_OPEN_PANEL": "settings"
+      },
+      "note": "settings right panel",
+      "exit": 0,
+      "elapsed_s": 2.97
+    },
+    {
+      "name": "spend-1280x720",
+      "state": "spend",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "raw_bytes": 482903,
+      "file": "screens/spend-1280x720.png",
+      "bytes": 323400,
+      "sha256": "a2a8655a21a744f47b02b963865daf04cd6daeb33285df4361313a80dd636c90",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_OPEN_USAGE": "1"
+      },
+      "note": "Расход/usage right panel",
+      "exit": 0,
+      "elapsed_s": 3.03
+    },
+    {
+      "name": "spend-1536x864",
+      "state": "spend",
+      "width": 1536,
+      "height": 864,
+      "raw_size": [
+        1920,
+        1080
+      ],
+      "raw_bytes": 609045,
+      "file": "screens/spend-1536x864.png",
+      "bytes": 406763,
+      "sha256": "d3e5989f46ee20a6a496ccceb064f24fbbfc1763bcbae42d03c33960e7407f3e",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_OPEN_USAGE": "1"
+      },
+      "note": "Расход/usage right panel",
+      "exit": 0,
+      "elapsed_s": 3.1
+    },
+    {
+      "name": "spend-narrow-900x700",
+      "state": "spend",
+      "width": 900,
+      "height": 700,
+      "raw_size": [
+        1125,
+        875
+      ],
+      "raw_bytes": 340285,
+      "file": "screens/spend-narrow-900x700.png",
+      "bytes": 228197,
+      "sha256": "86588528f367295953497665666993b147f680aad5bbdb92a35f697a7732bfd7",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_OPEN_USAGE": "1"
+      },
+      "note": "Расход/usage right panel",
+      "exit": 0,
+      "elapsed_s": 3.0
+    },
+    {
+      "name": "plus-menu-1280x720",
+      "state": "plus-menu",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "raw_bytes": 451392,
+      "file": "screens/plus-menu-1280x720.png",
+      "bytes": 283898,
+      "sha256": "e437dc76589a4c10a7cbfb00a9f3137e29145495c251748dff9469547e1ecb9d",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_OPEN_MENU": "1"
+      },
+      "note": "plus-menu open",
+      "exit": 0,
+      "elapsed_s": 3.11
+    },
+    {
+      "name": "plus-menu-1536x864",
+      "state": "plus-menu",
+      "width": 1536,
+      "height": 864,
+      "raw_size": [
+        1920,
+        1080
+      ],
+      "raw_bytes": 542295,
+      "file": "screens/plus-menu-1536x864.png",
+      "bytes": 339010,
+      "sha256": "c284b60460a71cc39e56ba4ebbbc3608df369f03f063f2ce634e6e9a2d4b321b",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_OPEN_MENU": "1"
+      },
+      "note": "plus-menu open",
+      "exit": 0,
+      "elapsed_s": 3.18
+    },
+    {
+      "name": "plus-menu-narrow-900x700",
+      "state": "plus-menu",
+      "width": 900,
+      "height": 700,
+      "raw_size": [
+        1125,
+        875
+      ],
+      "raw_bytes": 361629,
+      "file": "screens/plus-menu-narrow-900x700.png",
+      "bytes": 222139,
+      "sha256": "9452b344cbcb5962a3f490a5b9d845cdbeec41a38de8e0304fb5f5da10077372",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_OPEN_MENU": "1"
+      },
+      "note": "plus-menu open",
+      "exit": 0,
+      "elapsed_s": 3.01
+    },
+    {
+      "name": "sessions-1280x720",
+      "state": "sessions",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "raw_bytes": 400636,
+      "file": "screens/sessions-1280x720.png",
+      "bytes": 252686,
+      "sha256": "afaa8d506e3d4dea9daa92c5ea6a932fcecff8a11bb931b9ec80bedfe1a24804",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_SIDEBAR": "history"
+      },
+      "note": "sessions/history sidebar",
+      "exit": 0,
+      "elapsed_s": 3.17
+    },
+    {
+      "name": "sessions-1536x864",
+      "state": "sessions",
+      "width": 1536,
+      "height": 864,
+      "raw_size": [
+        1920,
+        1080
+      ],
+      "raw_bytes": 488857,
+      "file": "screens/sessions-1536x864.png",
+      "bytes": 306585,
+      "sha256": "9a486440270d4918c4e3b04fb8fa9830560457def62185fac4c7acaa0e9d79a0",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_SIDEBAR": "history"
+      },
+      "note": "sessions/history sidebar",
+      "exit": 0,
+      "elapsed_s": 3.34
+    },
+    {
+      "name": "sessions-narrow-900x700",
+      "state": "sessions",
+      "width": 900,
+      "height": 700,
+      "raw_size": [
+        1125,
+        875
+      ],
+      "raw_bytes": 340534,
+      "file": "screens/sessions-narrow-900x700.png",
+      "bytes": 217727,
+      "sha256": "6ca4a75d8d28a54df0f09c520e2593fbbd2df35c4fd0bb4f84c9154ff5277615",
+      "env": {
+        "HERNESS_UI_KEEP_LAST": "3",
+        "HERNESS_UI_SIDEBAR": "history"
+      },
+      "note": "sessions/history sidebar",
+      "exit": 0,
+      "elapsed_s": 3.05
+    },
+    {
+      "name": "goalmap-tree-selected-1280x720",
+      "state": "goalmap-tree-selected",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "raw_bytes": 633130,
+      "file": "screens/goalmap-tree-selected-1280x720.png",
+      "bytes": 355789,
+      "sha256": "6d7c9481eb81c751b39873dcae9f5ec4addc8b991cc888500da7bdf07b4aeb52",
+      "env": {
+        "HERNESS_UI_GOALMAP": "1",
+        "HERNESS_UI_GOALMAP_SELECT": "g-1-3"
+      },
+      "note": "Goal Map R2 tree, deep child selected, breadcrumb + history inspector",
+      "exit": 0,
+      "elapsed_s": 3.17
+    },
+    {
+      "name": "goalmap-tree-selected-1536x864",
+      "state": "goalmap-tree-selected",
+      "width": 1536,
+      "height": 864,
+      "raw_size": [
+        1920,
+        1080
+      ],
+      "raw_bytes": 878644,
+      "file": "screens/goalmap-tree-selected-1536x864.png",
+      "bytes": 477444,
+      "sha256": "31a907d68e987e71bee137f7a22f45122f2b4f07c436d3483cead61ff161d98b",
+      "env": {
+        "HERNESS_UI_GOALMAP": "1",
+        "HERNESS_UI_GOALMAP_SELECT": "g-1-3"
+      },
+      "note": "Goal Map R2 tree, deep child selected, breadcrumb + history inspector",
+      "exit": 0,
+      "elapsed_s": 3.27
+    },
+    {
+      "name": "goalmap-tree-selected-narrow-900x700",
+      "state": "goalmap-tree-selected",
+      "width": 900,
+      "height": 700,
+      "raw_size": [
+        1125,
+        875
+      ],
+      "raw_bytes": 523777,
+      "file": "screens/goalmap-tree-selected-narrow-900x700.png",
+      "bytes": 318278,
+      "sha256": "790fc49131ffadef46f746887ab49786ff559f8a54e6b5caf8c6a04c224deb8c",
+      "env": {
+        "HERNESS_UI_GOALMAP": "1",
+        "HERNESS_UI_GOALMAP_SELECT": "g-1-3"
+      },
+      "note": "Goal Map R2 tree, deep child selected, breadcrumb + history inspector",
+      "exit": 0,
+      "elapsed_s": 3.1
+    },
+    {
+      "name": "goalmap-tree-collapsed-1280x720",
+      "state": "goalmap-tree-collapsed",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "raw_bytes": 633026,
+      "file": "screens/goalmap-tree-collapsed-1280x720.png",
+      "bytes": 356086,
+      "sha256": "3493099246fb50c1aea0ff844502a8045baff96a39ce9df22b47d6bf9277328f",
+      "env": {
+        "HERNESS_UI_GOALMAP": "1",
+        "HERNESS_UI_GOALMAP_SELECT": "g-1-3",
+        "HERNESS_UI_GOALMAP_COLLAPSE": "g-2"
+      },
+      "note": "Goal Map R2 tree with g-2 collapsed",
+      "exit": 0,
+      "elapsed_s": 3.15
+    },
+    {
+      "name": "goalmap-tree-collapsed-1536x864",
+      "state": "goalmap-tree-collapsed",
+      "width": 1536,
+      "height": 864,
+      "raw_size": [
+        1920,
+        1080
+      ],
+      "raw_bytes": 859699,
+      "file": "screens/goalmap-tree-collapsed-1536x864.png",
+      "bytes": 462575,
+      "sha256": "93e3a42535d9310561a70cdc184ba72543f112e1d344c8151b670280261c2830",
+      "env": {
+        "HERNESS_UI_GOALMAP": "1",
+        "HERNESS_UI_GOALMAP_SELECT": "g-1-3",
+        "HERNESS_UI_GOALMAP_COLLAPSE": "g-2"
+      },
+      "note": "Goal Map R2 tree with g-2 collapsed",
+      "exit": 0,
+      "elapsed_s": 3.23
+    },
+    {
+      "name": "goalmap-tree-collapsed-narrow-900x700",
+      "state": "goalmap-tree-collapsed",
+      "width": 900,
+      "height": 700,
+      "raw_size": [
+        1125,
+        875
+      ],
+      "raw_bytes": 520562,
+      "file": "screens/goalmap-tree-collapsed-narrow-900x700.png",
+      "bytes": 317534,
+      "sha256": "d56850cfdce91a449bfb1cb15e6c250ed3aeab89b331fa6232f29d56f4aa74b2",
+      "env": {
+        "HERNESS_UI_GOALMAP": "1",
+        "HERNESS_UI_GOALMAP_SELECT": "g-1-3",
+        "HERNESS_UI_GOALMAP_COLLAPSE": "g-2"
+      },
+      "note": "Goal Map R2 tree with g-2 collapsed",
+      "exit": 0,
+      "elapsed_s": 3.09
+    },
+    {
+      "name": "goalmap-map-selected-1280x720",
+      "state": "goalmap-map-selected",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "raw_bytes": 588362,
+      "file": "screens/goalmap-map-selected-1280x720.png",
+      "bytes": 353282,
+      "sha256": "5621bab98406c87bad8abdca3f65f3267e7e3b493f3c7d0108ae06033d7588c4",
+      "env": {
+        "HERNESS_UI_GOALMAP": "1",
+        "HERNESS_UI_GOALMAP_SELECT": "g-1-3",
+        "HERNESS_UI_GOALMAP_VIEW": "map"
+      },
+      "note": "Goal Map R2 «Карта связей» selected path",
+      "exit": 0,
+      "elapsed_s": 3.16
+    },
+    {
+      "name": "goalmap-map-selected-1536x864",
+      "state": "goalmap-map-selected",
+      "width": 1536,
+      "height": 864,
+      "raw_size": [
+        1920,
+        1080
+      ],
+      "raw_bytes": 816029,
+      "file": "screens/goalmap-map-selected-1536x864.png",
+      "bytes": 457490,
+      "sha256": "ac3614fc0386d9796c3f64ac204b06194442d534ad50e80d7afa0e7a2fe3bd8b",
+      "env": {
+        "HERNESS_UI_GOALMAP": "1",
+        "HERNESS_UI_GOALMAP_SELECT": "g-1-3",
+        "HERNESS_UI_GOALMAP_VIEW": "map"
+      },
+      "note": "Goal Map R2 «Карта связей» selected path",
+      "exit": 0,
+      "elapsed_s": 3.24
+    },
+    {
+      "name": "goalmap-map-selected-narrow-900x700",
+      "state": "goalmap-map-selected",
+      "width": 900,
+      "height": 700,
+      "raw_size": [
+        1125,
+        875
+      ],
+      "raw_bytes": 475745,
+      "file": "screens/goalmap-map-selected-narrow-900x700.png",
+      "bytes": 309377,
+      "sha256": "940282f9d809a905eaca2dc9812705c8fad0ce8bdf12f684ef31f581e019647e",
+      "env": {
+        "HERNESS_UI_GOALMAP": "1",
+        "HERNESS_UI_GOALMAP_SELECT": "g-1-3",
+        "HERNESS_UI_GOALMAP_VIEW": "map"
+      },
+      "note": "Goal Map R2 «Карта связей» selected path",
+      "exit": 0,
+      "elapsed_s": 3.07
+    },
+    {
+      "name": "goalmap-map-collapsed-1280x720",
+      "state": "goalmap-map-collapsed",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "raw_bytes": 571606,
+      "file": "screens/goalmap-map-collapsed-1280x720.png",
+      "bytes": 341567,
+      "sha256": "3b773ee708adf08886e8630a45e5646f61cb39bf84f7c396636dd35c14ec6ed9",
+      "env": {
+        "HERNESS_UI_GOALMAP": "1",
+        "HERNESS_UI_GOALMAP_SELECT": "g-1-3",
+        "HERNESS_UI_GOALMAP_VIEW": "map",
+        "HERNESS_UI_GOALMAP_COLLAPSE": "g-2"
+      },
+      "note": "Goal Map R2 «Карта связей» with g-2 collapsed",
+      "exit": 0,
+      "elapsed_s": 3.1
+    },
+    {
+      "name": "goalmap-map-collapsed-1536x864",
+      "state": "goalmap-map-collapsed",
+      "width": 1536,
+      "height": 864,
+      "raw_size": [
+        1920,
+        1080
+      ],
+      "raw_bytes": 799030,
+      "file": "screens/goalmap-map-collapsed-1536x864.png",
+      "bytes": 445466,
+      "sha256": "4d23e60611b525215ce4b48e205d768d3da7312b7c4b3f68984364ab88fd4dd5",
+      "env": {
+        "HERNESS_UI_GOALMAP": "1",
+        "HERNESS_UI_GOALMAP_SELECT": "g-1-3",
+        "HERNESS_UI_GOALMAP_VIEW": "map",
+        "HERNESS_UI_GOALMAP_COLLAPSE": "g-2"
+      },
+      "note": "Goal Map R2 «Карта связей» with g-2 collapsed",
+      "exit": 0,
+      "elapsed_s": 3.2
+    },
+    {
+      "name": "goalmap-map-collapsed-narrow-900x700",
+      "state": "goalmap-map-collapsed",
+      "width": 900,
+      "height": 700,
+      "raw_size": [
+        1125,
+        875
+      ],
+      "raw_bytes": 467616,
+      "file": "screens/goalmap-map-collapsed-narrow-900x700.png",
+      "bytes": 303409,
+      "sha256": "20f953fe7cbaa284cf8cc66fdc3b22109a7ddfd6322aac25853a22283ad53139",
+      "env": {
+        "HERNESS_UI_GOALMAP": "1",
+        "HERNESS_UI_GOALMAP_SELECT": "g-1-3",
+        "HERNESS_UI_GOALMAP_VIEW": "map",
+        "HERNESS_UI_GOALMAP_COLLAPSE": "g-2"
+      },
+      "note": "Goal Map R2 «Карта связей» with g-2 collapsed",
+      "exit": 0,
+      "elapsed_s": 2.93
+    },
+    {
+      "name": "inbox-selected-1280x720",
+      "state": "inbox-selected",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "raw_bytes": 856423,
+      "file": "screens/inbox-selected-1280x720.png",
+      "bytes": 408096,
+      "sha256": "3eae6aa91afb8f28db8f1c8d7672ae2a5cc35b710796e897da7d59645c15b15b",
+      "env": {
+        "HERNESS_UI_GTD": "1",
+        "HERNESS_UI_GTD_SELECT": "in-20261218-1540"
+      },
+      "note": "GTD Входящие modal, item with two decisions selected",
+      "exit": 0,
+      "elapsed_s": 3.06
+    },
+    {
+      "name": "inbox-selected-1536x864",
+      "state": "inbox-selected",
+      "width": 1536,
+      "height": 864,
+      "raw_size": [
+        1920,
+        1080
+      ],
+      "raw_bytes": 1263041,
+      "file": "screens/inbox-selected-1536x864.png",
+      "bytes": 552380,
+      "sha256": "1dda2014405fb63a7432e5f3ab39d7e4d1921e28dd1a2484637481c1d5397718",
+      "env": {
+        "HERNESS_UI_GTD": "1",
+        "HERNESS_UI_GTD_SELECT": "in-20261218-1540"
+      },
+      "note": "GTD Входящие modal, item with two decisions selected",
+      "exit": 0,
+      "elapsed_s": 3.15
+    },
+    {
+      "name": "inbox-selected-narrow-900x700",
+      "state": "inbox-selected",
+      "width": 900,
+      "height": 700,
+      "raw_size": [
+        1125,
+        875
+      ],
+      "raw_bytes": 612184,
+      "file": "screens/inbox-selected-narrow-900x700.png",
+      "bytes": 336196,
+      "sha256": "1319050aa8701f835aefea00c70dee17e1c5e577ddcf2abb02ab2a43516c3f7d",
+      "env": {
+        "HERNESS_UI_GTD": "1",
+        "HERNESS_UI_GTD_SELECT": "in-20261218-1540"
+      },
+      "note": "GTD Входящие modal, item with two decisions selected",
+      "exit": 0,
+      "elapsed_s": 3.02
+    }
+  ],
+  "additional_scenarios": [
+    {
+      "name": "dense-result-collapsed-1280x720",
+      "state": "dense-result-collapsed",
+      "width": 1280,
+      "height": 720,
+      "file": "screens/dense-result-collapsed-1280x720.png",
+      "bytes": 190494,
+      "sha256": "43dc3336f63d5725bebedfa87817bfb67354dd4dbab0b35fb206279002cb2a9b",
+      "env": {
+        "HERNESS_UI_DENSE_TASKS": "1",
+        "HERNESS_UI_DENSE_TASK": "T-343"
+      },
+      "note": "dense «Мои задачи» result proxy: Подробности collapsed/expanded; not chat-row Детали (interactive click unavailable in delegated screenshot mode)"
+    },
+    {
+      "name": "dense-result-expanded-1280x720",
+      "state": "dense-result-expanded",
+      "width": 1280,
+      "height": 720,
+      "file": "screens/dense-result-expanded-1280x720.png",
+      "bytes": 236956,
+      "sha256": "8d5b32eef0c40ff6ba2c477942df8b1da026c62bae1cf9f79bcbca159edfd2f3",
+      "env": {
+        "HERNESS_UI_DENSE_TASKS": "1",
+        "HERNESS_UI_DENSE_TASK": "T-343",
+        "HERNESS_UI_DENSE_EXPAND": "1"
+      },
+      "note": "dense «Мои задачи» result proxy: Подробности collapsed/expanded; not chat-row Детали (interactive click unavailable in delegated screenshot mode)"
+    }
+  ],
+  "not_captured": [
+    "chat-row «Детали» expanded: needs real click; screenshot mode cannot interact and CUA app approval unavailable to delegated room-ui; feed-* shows Детали collapsed; dense-result-expanded proxy captured.",
+    "archived rows visible while expanded: archive-expanded shows header count 5 and button «Скрыть архив» but content remains scrolled at recent rows."
+  ]
+}
