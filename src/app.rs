@@ -18,6 +18,7 @@ use herness_ui::attach;
 use herness_ui::board::{Board, BoardTask, TaskResult};
 use herness_ui::bridge;
 use herness_ui::dense_tasks::{self, DenseFilter, DenseStatusKind};
+use herness_ui::gtd::{self, GtdStore};
 use herness_ui::goal_map::{self, Author, GoalMapStore, GoalStatus};
 use herness_ui::human;
 use herness_ui::live;
@@ -320,6 +321,119 @@ mod t339_goal_map_tests {
     }
 }
 
+#[cfg(test)]
+mod t340_gtd_tests {
+    use super::*;
+
+    fn item(id: &str, text: &str, at: &str) -> gtd::GtdItem {
+        gtd::GtdItem {
+            id: id.to_string(),
+            text: text.to_string(),
+            author: gtd::Author::Owner,
+            at: at.to_string(),
+            status: gtd::ItemStatus::New,
+        }
+    }
+
+    fn decision(item_id: &str) -> gtd::GtdDecision {
+        gtd::GtdDecision {
+            item_id: item_id.to_string(),
+            outcome: gtd::Outcome::Task,
+            why: "why".to_string(),
+            goal_refs: vec![],
+            task_refs: vec![],
+            author: gtd::Author::Agent,
+            at: "2026-12-18T15:00:00Z".to_string(),
+        }
+    }
+
+    fn raw_input(events: Vec<egui::Event>) -> egui::RawInput {
+        let mut raw = egui::RawInput::default();
+        raw.screen_rect = Some(egui::Rect::from_min_size(
+            egui::pos2(0.0, 0.0),
+            egui::vec2(1000.0, 300.0),
+        ));
+        raw.events = events;
+        raw
+    }
+
+    fn click_gtd_row(
+        ctx: &egui::Context,
+        item: &gtd::GtdItem,
+        decision: &gtd::GtdDecision,
+    ) -> bool {
+        let mut row_pos = egui::Pos2::ZERO;
+        let out = ctx.run_ui(raw_input(vec![]), |ui| {
+            row_pos = ui.next_widget_position();
+            let _ = gtd_row_ui(ui, item, Some(decision), gtd::InboxState::Triaged, false);
+        });
+        out.drop_without_applying_deltas();
+        let target = row_pos + egui::vec2(80.0, 30.0);
+        let frames = [
+            vec![egui::Event::PointerMoved(target)],
+            vec![
+                egui::Event::PointerMoved(target),
+                egui::Event::PointerButton {
+                    pos: target,
+                    button: egui::PointerButton::Primary,
+                    pressed: true,
+                    modifiers: egui::Modifiers::NONE,
+                },
+            ],
+            vec![
+                egui::Event::PointerMoved(target),
+                egui::Event::PointerButton {
+                    pos: target,
+                    button: egui::PointerButton::Primary,
+                    pressed: false,
+                    modifiers: egui::Modifiers::NONE,
+                },
+            ],
+        ];
+        let mut clicked = false;
+        for events in frames {
+            let out = ctx.run_ui(raw_input(events), |ui| {
+                if gtd_row_ui(ui, item, Some(decision), gtd::InboxState::Triaged, false) {
+                    clicked = true;
+                }
+            });
+            out.drop_without_applying_deltas();
+        }
+        clicked
+    }
+
+    #[test]
+    fn inbox_rows_are_newest_first_even_if_seed_order_is_odd() {
+        let mut file = gtd::GtdFile::empty();
+        file.items = vec![
+            item("in-1", "old", "2026-12-18T11:00:00Z"),
+            item("in-2", "newest", "2026-12-18T13:00:00Z"),
+            item("in-3", "middle", "2026-12-18T12:00:00Z"),
+        ];
+        let ids: Vec<String> = gtd_items_newest_first(&file)
+            .into_iter()
+            .map(|row| row.id.clone())
+            .collect();
+        assert_eq!(ids, vec!["in-2", "in-3", "in-1"]);
+    }
+
+    /// T-340: an inbox row click must open its detail even when the pointer is
+    /// over the labels; same top-most interaction pattern as T-331/T-339.
+    #[test]
+    fn gtd_row_click_opens_detail_on_top_of_labels() {
+        herness_ui::typography::set_scale_percent(100);
+        let ctx = egui::Context::default();
+        herness_ui::typography::apply(&ctx);
+        let item = item(
+            "in-click",
+            "Идея, которую надо открыть кликом по строке",
+            "2026-12-18T14:00:00Z",
+        );
+        let decision = decision("in-click");
+        assert!(click_gtd_row(&ctx, &item, &decision));
+    }
+}
+
 struct AutoShot {
     path: PathBuf,
     delay: Duration,
@@ -547,6 +661,14 @@ pub struct HerenessApp {
     goal_notice: Option<(String, bool)>,
     goal_autostart_edit: bool,
     goal_scroll_history: bool,
+    /// D-135/T-340: GTD «Входящие» — persistent inbox and triage records.
+    gtd: GtdStore,
+    gtd_open: bool,
+    gtd_selected: Option<String>,
+    gtd_capture: String,
+    gtd_notice: Option<(String, bool)>,
+    gtd_capture_error: Option<String>,
+    gtd_scroll_detail: bool,
     board_clear_done_confirm: Option<usize>,
     board_clear_all_confirm: Option<usize>,
     board_auto: bool,
@@ -600,6 +722,7 @@ impl HerenessApp {
         }
         let board = Board::load(&data_dir);
         let goal_map = GoalMapStore::load(data_dir.join(goal_map::FILE_NAME));
+        let gtd = GtdStore::load(data_dir.join(gtd::FILE_NAME));
         let telemetry = read_telemetry_file(&root);
         let mut cells = cells::load_cells(&store, &root, &data_dir);
         for cell in &mut cells {
@@ -815,6 +938,18 @@ impl HerenessApp {
         goal_notice: None,
         goal_autostart_edit: std::env::var("HERNESS_UI_GOALMAP_EDIT").ok().as_deref() == Some("1"),
         goal_scroll_history: std::env::var("HERNESS_UI_GOALMAP_HISTORY").ok().as_deref() == Some("1"),
+        gtd,
+        gtd_open: std::env::var("HERNESS_UI_GTD").ok().as_deref() == Some("1"),
+        gtd_selected: std::env::var("HERNESS_UI_GTD_SELECT")
+            .ok()
+            .filter(|id| !id.trim().is_empty()),
+        gtd_capture: std::env::var("HERNESS_UI_GTD_CAPTURE_TEXT").unwrap_or_default(),
+        gtd_notice: None,
+        gtd_capture_error: None,
+        gtd_scroll_detail: std::env::var("HERNESS_UI_GTD_SCROLL_DETAIL")
+            .ok()
+            .as_deref()
+            == Some("1"),
         board_clear_done_confirm: None,
             board_clear_all_confirm: None,
             board_auto: false,
@@ -2996,6 +3131,12 @@ impl HerenessApp {
         let in_progress = tasks.iter().filter(|t| t.is_progress()).count();
         let pending = tasks.iter().filter(|t| t.is_pending()).count();
         let completed = tasks.iter().filter(|t| t.is_completed()).count();
+        let inbox_open = self.gtd.file.as_ref().map(|file| file.open_count()).unwrap_or(0);
+        let inbox_label = if inbox_open > 0 {
+            format!("Входящие · {inbox_open}")
+        } else {
+            "Входящие".to_string()
+        };
         if let Some(warning) = self.board.warning.clone() {
             Frame::new()
                 .fill(theme::DANGER_TINT)
@@ -3024,7 +3165,7 @@ impl HerenessApp {
                 }
             });
         });
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if ui
                 .small_btn_ui("Мои задачи")
                 .on_hover_text("Мои задачи: плотный список (только чтение)")
@@ -3040,6 +3181,13 @@ impl HerenessApp {
                 self.goal_map_open = true;
                 self.goal_edit = None;
                 self.goal_notice = None;
+            }
+            if ui
+                .small_btn_ui(inbox_label)
+                .on_hover_text("Входящие: быстрый захват мыслей; число — ждут разбора (новые или нужен контекст)")
+                .clicked()
+            {
+                self.gtd_open = true;
             }
         });
         ui.label(
@@ -4146,6 +4294,425 @@ impl HerenessApp {
         }
     }
 
+    /// D-135/T-340: poll data/gtd.json every frame (cheap stat) so the sidebar
+    /// badge and an open inbox modal follow the main agent's appended
+    /// decisions. Read-only; a sync never touches gtd_capture (unsaved text).
+    fn gtd_sync(&mut self) {
+        match self.gtd.sync_from_disk() {
+            gtd::GtdSync::Unchanged => {}
+            gtd::GtdSync::Reloaded {
+                added_items,
+                added_decisions,
+                last_author,
+            } => {
+                let message = if added_items == 0 && added_decisions == 0 {
+                    let empty = self
+                        .gtd
+                        .file
+                        .as_ref()
+                        .map(|file| file.items.is_empty())
+                        .unwrap_or(true);
+                    if empty {
+                        "Входящие перечитаны с диска: файл пуст или удалён.".to_string()
+                    } else {
+                        "Входящие перечитаны с диска.".to_string()
+                    }
+                } else {
+                    let mut parts: Vec<String> = Vec::new();
+                    if added_items > 0 {
+                        parts.push(format!("+{added_items} входящих"));
+                    }
+                    if added_decisions > 0 {
+                        parts.push(format!("+{added_decisions} решений"));
+                    }
+                    let tail = last_author
+                        .map(|author| format!(" · последний автор — {}", author.label()))
+                        .unwrap_or_default();
+                    format!("Входящие перечитаны с диска: {}{tail}", parts.join(", "))
+                };
+                self.gtd_notice = Some((message, false));
+            }
+            gtd::GtdSync::Error(err) => {
+                self.gtd_notice = Some((format!("Входящие не обновлены: {err}"), true));
+            }
+        }
+    }
+
+    /// D-135/T-340: additive GTD «Входящие» modal — owner quick capture,
+    /// newest-first inbox rows, detail and main-agent triage decisions.
+    fn gtd_ui(&mut self, ctx: &egui::Context) {
+        if !self.gtd_open {
+            return;
+        }
+        let file_snapshot = self.gtd.file.clone();
+        let warning = self.gtd.warning.clone();
+        let notice = self.gtd_notice.clone();
+        let capture_error = self.gtd_capture_error.clone();
+        let scroll_detail = self.gtd_scroll_detail;
+        let mut capture = self.gtd_capture.clone();
+        let mut selected_id = self.gtd_selected.clone();
+        if let Some(file) = &file_snapshot {
+            if selected_id
+                .as_ref()
+                .map(|id| file.item(id).is_none())
+                .unwrap_or(true)
+            {
+                selected_id = gtd_items_newest_first(file)
+                    .first()
+                    .map(|item| item.id.clone());
+            }
+        }
+
+        let mut close = false;
+        let mut clear_notice = false;
+        let mut submit_capture = false;
+        let mut select_after: Option<String> = None;
+
+        let content = ctx.content_rect();
+        let modal_w = (content.width() - 72.0).clamp(760.0, 1180.0);
+        let modal_h = (content.height() - 72.0).clamp(480.0, 820.0);
+        let content_w = (modal_w - 36.0).max(300.0);
+        let body_h = (modal_h - 300.0).max(220.0);
+
+        let response = egui::Modal::new(egui::Id::new("gtd-inbox-modal"))
+            .frame(
+                Frame::new()
+                    .fill(PANEL)
+                    .stroke(Stroke::new(1.0, theme::BORDER_STRONG))
+                    .corner_radius(CornerRadius::same(12))
+                    .inner_margin(Margin::symmetric(18, 14)),
+            )
+            .show(ctx, |ui| {
+                ui.set_width(modal_w);
+                ui.horizontal(|ui| {
+                    ui.label(
+                        RichText::new("Входящие")
+                            .size(herness_ui::typography::px(23.0))
+                            .strong()
+                            .color(TEXT),
+                    );
+                    let counts = match &file_snapshot {
+                        Some(file) => format!(
+                            "{} записей · {} ждут разбора · {} решений",
+                            file.items.len(),
+                            file.open_count(),
+                            file.decisions.len()
+                        ),
+                        None => "файл не прочитан".to_string(),
+                    };
+                    ui.label(
+                        RichText::new(counts)
+                            .color(DIM)
+                            .size(herness_ui::typography::px(12.5)),
+                    );
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        if small_btn(ui, "Закрыть").clicked() {
+                            close = true;
+                        }
+                    });
+                });
+                ui.label(
+                    RichText::new("Входящие — буфер сырых мыслей, а не задачи. Захват ничего не решает; решение главного агента остаётся в истории и не переписывает запись.")
+                        .color(DIM)
+                        .size(herness_ui::typography::px(11.5)),
+                );
+                if let Some((message, warn)) = &notice {
+                    Frame::new()
+                        .fill(if *warn { theme::DANGER_TINT } else { theme::INFO_TINT })
+                        .stroke(Stroke::new(
+                            1.0,
+                            if *warn { theme::DANGER_BORDER } else { theme::INFO_BORDER },
+                        ))
+                        .corner_radius(CornerRadius::same(6))
+                        .inner_margin(Margin::symmetric(8, 4))
+                        .show(ui, |ui| {
+                            ui.horizontal(|ui| {
+                                ui.add(
+                                    Label::new(
+                                        RichText::new(message)
+                                            .color(if *warn { WARN } else { ACCENT })
+                                            .size(herness_ui::typography::px(11.5)),
+                                    )
+                                    .wrap(),
+                                );
+                                if small_btn(ui, "×").clicked() {
+                                    clear_notice = true;
+                                }
+                            });
+                        });
+                }
+                ui.add_space(5.0);
+                Frame::new()
+                    .fill(PANEL)
+                    .stroke(Stroke::new(1.0, theme::BORDER))
+                    .corner_radius(CornerRadius::same(8))
+                    .inner_margin(Margin::symmetric(10, 7))
+                    .show(ui, |ui| {
+                        ui.set_width((content_w - 22.0).max(200.0));
+                        ui.horizontal(|ui| {
+                            ui.label(
+                                RichText::new("Быстрый захват")
+                                    .color(TEXT)
+                                    .size(herness_ui::typography::px(12.5))
+                                    .strong(),
+                            );
+                            ui.label(
+                                RichText::new("сырая мысль · автор — вы · статус new")
+                                    .color(DIM)
+                                    .size(herness_ui::typography::px(10.5)),
+                            );
+                        });
+                        ui.horizontal(|ui| {
+                            let field_w = (ui.available_width() - 140.0).max(180.0);
+                            let response = ui.add(
+                                TextEdit::singleline(&mut capture)
+                                    .hint_text("Что пришло в голову? Мысль, идея, комментарий… Enter — сохранить")
+                                    .min_size(egui::vec2(field_w, theme::TARGET_MIN))
+                                    .desired_width(field_w),
+                            );
+                            let enter = response.lost_focus()
+                                && ui.input(|i| i.key_pressed(Key::Enter));
+                            let clicked = small_btn(ui, "Во Входящие").clicked();
+                            if enter || clicked {
+                                submit_capture = true;
+                            }
+                        });
+                        if let Some(error) = &capture_error {
+                            Frame::new()
+                                .fill(theme::DANGER_TINT)
+                                .stroke(Stroke::new(1.0, theme::DANGER_BORDER))
+                                .corner_radius(CornerRadius::same(6))
+                                .inner_margin(Margin::symmetric(8, 4))
+                                .show(ui, |ui| {
+                                    ui.add(
+                                        Label::new(
+                                            RichText::new(error)
+                                                .color(WARN)
+                                                .size(herness_ui::typography::px(11.0)),
+                                        )
+                                        .wrap(),
+                                    );
+                                });
+                        }
+                        ui.label(
+                            RichText::new("Enter или кнопка — добавить во Входящие. Захват не решает, задача ли это; разбор делает главный агент.")
+                                .color(DIM)
+                                .size(herness_ui::typography::px(10.5)),
+                        );
+                    });
+                ui.add_space(5.0);
+                match &file_snapshot {
+                    None => {
+                        Frame::new()
+                            .fill(PANEL)
+                            .stroke(Stroke::new(1.0, theme::BORDER))
+                            .corner_radius(CornerRadius::same(8))
+                            .inner_margin(Margin::symmetric(16, 14))
+                            .show(ui, |ui| {
+                                ui.set_width((content_w - 32.0).max(200.0));
+                                ui.label(
+                                    RichText::new("Файл входящих не прочитан")
+                                        .color(TEXT)
+                                        .size(herness_ui::typography::px(17.0))
+                                        .strong(),
+                                );
+                                ui.add(
+                                    Label::new(
+                                        RichText::new(warning.clone().unwrap_or_else(|| "data/gtd.json не прошёл проверку.".to_string()))
+                                            .color(WARN)
+                                            .size(herness_ui::typography::px(12.0)),
+                                    )
+                                    .wrap(),
+                                );
+                                ui.add(
+                                    Label::new(
+                                        RichText::new("Файл не перезаписывается. Исправьте data/gtd.json — карта перечитается по mtime; уже набранный текст останется в поле выше.")
+                                            .color(DIM)
+                                            .size(herness_ui::typography::px(11.5)),
+                                    )
+                                    .wrap(),
+                                );
+                            });
+                    }
+                    Some(file) if file.items.is_empty() => {
+                        Frame::new()
+                            .fill(PANEL)
+                            .stroke(Stroke::new(1.0, theme::BORDER))
+                            .corner_radius(CornerRadius::same(8))
+                            .inner_margin(Margin::symmetric(16, 14))
+                            .show(ui, |ui| {
+                                ui.set_width((content_w - 32.0).max(200.0));
+                                ui.add_space(8.0);
+                                ui.label(
+                                    RichText::new("Входящих пока нет")
+                                        .color(TEXT)
+                                        .size(herness_ui::typography::px(18.0))
+                                        .strong(),
+                                );
+                                ui.add(
+                                    Label::new(
+                                        RichText::new("Напишите первую мысль в поле «Быстрый захват» выше — она сразу сохранится в data/gtd.json как сырая запись, не задача. Демо-записей здесь нет.")
+                                            .color(TEXT)
+                                            .size(herness_ui::typography::px(12.5)),
+                                    )
+                                    .wrap(),
+                                );
+                                ui.add(
+                                    Label::new(
+                                        RichText::new("Когда главный агент разберёт запись, в файле появится решение (outcome/why/author/at); эта карточка обновится без перезапуска.")
+                                            .color(DIM)
+                                            .size(herness_ui::typography::px(11.5)),
+                                    )
+                                    .wrap(),
+                                );
+                                ui.add_space(8.0);
+                            });
+                    }
+                    Some(file) => {
+                        let list_w = (content_w * 0.47).clamp(360.0, 520.0);
+                        let detail_w = (content_w - list_w - 12.0).max(280.0);
+                        ui.allocate_ui_with_layout(
+                            egui::vec2(content_w, body_h),
+                            Layout::left_to_right(Align::Min),
+                            |ui| {
+                                ui.spacing_mut().item_spacing.x = 12.0;
+                                ui.allocate_ui_with_layout(
+                                    egui::vec2(list_w, body_h),
+                                    Layout::top_down(Align::Min),
+                                    |ui| {
+                                        Frame::new()
+                                            .fill(PANEL)
+                                            .stroke(Stroke::new(1.0, theme::BORDER))
+                                            .corner_radius(CornerRadius::same(8))
+                                            .inner_margin(Margin::same(10))
+                                            .show(ui, |ui| {
+                                                ui.set_width((list_w - 20.0).max(100.0));
+                                                ui.set_min_height((body_h - 20.0).max(80.0));
+                                                ui.horizontal(|ui| {
+                                                    ui.label(
+                                                        RichText::new("Лента входящих")
+                                                            .color(TEXT)
+                                                            .size(herness_ui::typography::px(12.5))
+                                                            .strong(),
+                                                    );
+                                                    ui.label(
+                                                        RichText::new("новые сверху · клик → детали")
+                                                            .color(DIM)
+                                                            .size(herness_ui::typography::px(10.5)),
+                                                    );
+                                                });
+                                                ui.separator();
+                                                let list_scroll_h = (body_h - 68.0).max(120.0);
+                                                ScrollArea::vertical()
+                                                    .id_salt("gtd-inbox-list")
+                                                    .auto_shrink([false, false])
+                                                    .max_height(list_scroll_h)
+                                                    .show(ui, |ui| {
+                                                        for item in gtd_items_newest_first(file) {
+                                                            let state = file
+                                                                .state(&item.id)
+                                                                .unwrap_or(gtd::InboxState::New);
+                                                            let latest = file.latest_decision(&item.id);
+                                                            let is_selected = selected_id
+                                                                .as_deref()
+                                                                == Some(item.id.as_str());
+                                                            if gtd_row_ui(
+                                                                ui,
+                                                                item,
+                                                                latest,
+                                                                state,
+                                                                is_selected,
+                                                            ) {
+                                                                select_after = Some(item.id.clone());
+                                                            }
+                                                        }
+                                                    });
+                                            });
+                                    },
+                                );
+                                ui.allocate_ui_with_layout(
+                                    egui::vec2(detail_w, body_h),
+                                    Layout::top_down(Align::Min),
+                                    |ui| {
+                                        Frame::new()
+                                            .fill(PANEL)
+                                            .stroke(Stroke::new(1.0, theme::BORDER))
+                                            .corner_radius(CornerRadius::same(8))
+                                            .inner_margin(Margin::same(10))
+                                            .show(ui, |ui| {
+                                                ui.set_width((detail_w - 20.0).max(100.0));
+                                                ui.set_min_height((body_h - 20.0).max(80.0));
+                                                if let Some(item) = selected_id
+                                                    .as_deref()
+                                                    .and_then(|id| file.item(id))
+                                                {
+                                                    let state = file
+                                                        .state(&item.id)
+                                                        .unwrap_or(gtd::InboxState::New);
+                                                    let history = file.decision_history(&item.id);
+                                                    let detail_scroll_h = (body_h - 68.0).max(120.0);
+                                                    gtd_detail_ui(
+                                                        ui,
+                                                        item,
+                                                        state,
+                                                        &history,
+                                                        detail_scroll_h,
+                                                        scroll_detail,
+                                                    );
+                                                } else {
+                                                    ui.label(
+                                                        RichText::new("Выберите входящее в ленте.")
+                                                            .color(DIM)
+                                                            .size(herness_ui::typography::px(12.0)),
+                                                    );
+                                                }
+                                            });
+                                    },
+                                );
+                            },
+                        );
+                    }
+                }
+                ui.add_space(3.0);
+                ui.label(
+                    RichText::new("data/gtd.json · herness.gtd.r1 · решения главного агента только добавляются · исполнители и автопул в этот срез не входят")
+                        .color(DIM)
+                        .size(herness_ui::typography::px(10.5)),
+                );
+            });
+
+        self.gtd_selected = selected_id;
+        if let Some(id) = select_after {
+            self.gtd_selected = Some(id);
+        }
+        self.gtd_capture = capture;
+        if clear_notice {
+            self.gtd_notice = None;
+        }
+        if submit_capture {
+            self.gtd_capture_error = None;
+            let text = self.gtd_capture.clone();
+            match self.gtd.capture(&text) {
+                Ok(item) => {
+                    self.gtd_capture.clear();
+                    self.gtd_selected = Some(item.id);
+                    self.gtd_capture_error = None;
+                    self.gtd_notice = Some((
+                        format!("Добавлено во Входящие · {}", goal_short_at(&item.at)),
+                        false,
+                    ));
+                }
+                Err(err) => {
+                    self.gtd_capture_error = Some(err.to_string());
+                }
+            }
+        }
+        if close || response.should_close() {
+            self.gtd_open = false;
+            self.gtd_capture_error = None;
+        }
+    }
+
     /// T-134: read-only панель заявок self-spawn (T-130). Owner-gate: approve/deny
     /// делает только владелец через CLI; UI не вызывает approve/deny и не пишет state.
     fn spawn_panel_ui(&mut self, ui: &mut egui::Ui) {
@@ -5161,6 +5728,7 @@ impl eframe::App for HerenessApp {
         let ctx = ui.ctx().clone();
         herness_ui::typography::set_scale_percent(self.store.state.settings.text_scale);
         herness_ui::typography::apply(&ctx);
+        self.gtd_sync();
         self.auto_minimize_step(&ctx);
         self.maybe_screenshot(&ctx);
         self.pump_events(&ctx);
@@ -5717,6 +6285,7 @@ impl eframe::App for HerenessApp {
         self.cell_archive_confirm_ui(&ctx);
         self.project_archive_confirm_ui(&ctx);
         self.goal_map_ui(&ctx);
+        self.gtd_ui(&ctx);
         self.dense_tasks_ui(&ctx);
         self.shortcuts_help_ui(&ctx);
     }
@@ -8078,6 +8647,325 @@ fn goal_edit_form_ui(
             .color(DIM)
             .size(herness_ui::typography::px(10.5)),
     );
+}
+
+fn gtd_state_color(state: gtd::InboxState) -> Color32 {
+    match state {
+        gtd::InboxState::New => ACCENT,
+        gtd::InboxState::Triaged => OK,
+        gtd::InboxState::Deferred => DIM,
+        gtd::InboxState::NeedsContext => WARN,
+    }
+}
+
+/// Show the newest inbox item first regardless of how a seed file ordered its
+/// items array. `at` is UTC RFC3339 in normal writes; ties use append order.
+fn gtd_items_newest_first(file: &gtd::GtdFile) -> Vec<&gtd::GtdItem> {
+    let mut rows: Vec<(usize, &gtd::GtdItem)> = file.items.iter().enumerate().collect();
+    rows.sort_by(|a, b| b.1.at.cmp(&a.1.at).then_with(|| b.0.cmp(&a.0)));
+    rows.into_iter().map(|(_, item)| item).collect()
+}
+
+fn gtd_outcome_color(outcome: gtd::Outcome) -> Color32 {
+    match outcome {
+        gtd::Outcome::Task | gtd::Outcome::Subgoal => OK,
+        gtd::Outcome::Reference | gtd::Outcome::Someday | gtd::Outcome::Ignored => DIM,
+        gtd::Outcome::NeedsContext => WARN,
+    }
+}
+
+fn gtd_author_color(author: gtd::Author) -> Color32 {
+    match author {
+        gtd::Author::Owner => ACCENT,
+        gtd::Author::Agent => theme::VIOLET,
+    }
+}
+
+fn gtd_refs_ui(ui: &mut egui::Ui, label: &str, refs: &[String]) {
+    ui.label(
+        RichText::new(label)
+            .color(DIM)
+            .size(herness_ui::typography::px(10.0)),
+    );
+    if refs.is_empty() {
+        ui.label(RichText::new("—").color(DIM).size(herness_ui::typography::px(11.5)));
+        return;
+    }
+    for reference in refs {
+        ui.horizontal_wrapped(|ui| {
+            ui.label(RichText::new("•").color(ACCENT).size(herness_ui::typography::px(11.0)));
+            ui.add(
+                Label::new(
+                    RichText::new(reference)
+                        .color(TEXT)
+                        .size(herness_ui::typography::px(11.5)),
+                )
+                .wrap(),
+            );
+        });
+    }
+}
+
+/// One compact clickable inbox row. The top-most interaction is registered
+/// after its labels (same T-331 lesson as dense rows and goal rows) so a click
+/// on text opens the detail instead of being swallowed by a label.
+fn gtd_row_ui(
+    ui: &mut egui::Ui,
+    item: &gtd::GtdItem,
+    latest: Option<&gtd::GtdDecision>,
+    state: gtd::InboxState,
+    selected: bool,
+) -> bool {
+    let state_color = gtd_state_color(state);
+    let (rect, _) = ui.allocate_exact_size(
+        egui::vec2(ui.available_width(), 60.0),
+        egui::Sense::click(),
+    );
+    let pointer_over = ui
+        .ctx()
+        .input(|i| i.pointer.hover_pos())
+        .map(|p| rect.contains(p))
+        .unwrap_or(false);
+    if selected || pointer_over {
+        let fill = if selected {
+            theme::ACCENT_SELECTION
+        } else {
+            theme::S1_HOVER
+        };
+        ui.painter().rect_filled(rect, CornerRadius::same(6), fill);
+    }
+    let inner = rect.shrink2(egui::vec2(8.0, 3.0));
+    ui.scope_builder(
+        egui::UiBuilder::new()
+            .max_rect(inner)
+            .layout(Layout::top_down(Align::LEFT)),
+        |ui| {
+            ui.spacing_mut().item_spacing.y = 2.0;
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 5.0;
+                ui.label(
+                    RichText::new("●")
+                        .color(state_color)
+                        .size(herness_ui::typography::px(11.0)),
+                );
+                ui.label(
+                    RichText::new(state.label())
+                        .color(state_color)
+                        .size(herness_ui::typography::px(11.0))
+                        .strong(),
+                );
+                if let Some(decision) = latest {
+                    ui.label(
+                        RichText::new(format!("→ {}", decision.outcome.label()))
+                            .color(gtd_outcome_color(decision.outcome))
+                            .size(herness_ui::typography::px(11.0)),
+                    );
+                } else {
+                    ui.label(
+                        RichText::new("→ ждёт разбора")
+                            .color(DIM)
+                            .size(herness_ui::typography::px(11.0)),
+                    );
+                }
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    ui.label(
+                        RichText::new(format!(
+                            "{} · {}",
+                            item.author.label(),
+                            goal_short_at(&item.at)
+                        ))
+                        .color(DIM)
+                        .size(herness_ui::typography::px(10.5)),
+                    );
+                });
+            });
+            let text_w = inner.width();
+            ui.allocate_ui_with_layout(
+                egui::vec2(text_w, 25.0),
+                Layout::left_to_right(Align::Center),
+                |ui| {
+                    ui.add(
+                        Label::new(
+                            RichText::new(&item.text)
+                                .color(TEXT)
+                                .size(herness_ui::typography::px(13.0))
+                                .strong(),
+                        )
+                        .truncate(),
+                    );
+                },
+            );
+        },
+    );
+    ui.painter().hline(
+        rect.x_range(),
+        rect.bottom(),
+        Stroke::new(1.0, theme::BORDER_SUBTLE),
+    );
+    ui.interact(
+        rect,
+        ui.make_persistent_id(("gtd-row", item.id.as_str())),
+        egui::Sense::click(),
+    )
+    .clicked()
+}
+
+fn gtd_detail_ui(
+    ui: &mut egui::Ui,
+    item: &gtd::GtdItem,
+    state: gtd::InboxState,
+    decisions: &[&gtd::GtdDecision],
+    scroll_h: f32,
+    scroll_to_bottom: bool,
+) {
+    let state_color = gtd_state_color(state);
+    ui.horizontal(|ui| {
+        ui.label(
+            RichText::new("ВХОДЯЩЕЕ")
+                .color(DIM)
+                .size(herness_ui::typography::px(10.5))
+                .strong(),
+        );
+        ui.label(
+            RichText::new(format!("● {}", state.label()))
+                .color(state_color)
+                .size(herness_ui::typography::px(12.0)),
+        );
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            ui.label(
+                RichText::new(&item.id)
+                    .color(DIM)
+                    .size(herness_ui::typography::px(10.0)),
+            );
+        });
+    });
+    ui.separator();
+    let mut area = ScrollArea::vertical();
+    if scroll_to_bottom {
+        area = area.stick_to_bottom(true);
+    }
+    area
+        .id_salt(("gtd-detail", item.id.as_str()))
+        .auto_shrink([false, false])
+        .max_height(scroll_h)
+        .show(ui, |ui| {
+            ui.add(
+                Label::new(
+                    RichText::new(&item.text)
+                        .size(herness_ui::typography::px(19.0))
+                        .strong()
+                        .color(TEXT),
+                )
+                .wrap(),
+            );
+            ui.horizontal_wrapped(|ui| {
+                ui.label(
+                    RichText::new(item.author.label())
+                        .color(gtd_author_color(item.author))
+                        .size(herness_ui::typography::px(11.5))
+                        .strong(),
+                );
+                ui.label(
+                    RichText::new(goal_short_at(&item.at))
+                        .color(DIM)
+                        .size(herness_ui::typography::px(11.0)),
+                );
+                ui.label(
+                    RichText::new(format!("сырая запись · status {}", item.status.label()))
+                        .color(DIM)
+                        .size(herness_ui::typography::px(10.5)),
+                );
+            });
+            ui.add_space(7.0);
+            ui.label(
+                RichText::new(format!(
+                    "РЕШЕНИЯ ГЛАВНОГО АГЕНТА · {}",
+                    decisions.len()
+                ))
+                .color(DIM)
+                .size(herness_ui::typography::px(10.0))
+                .strong(),
+            );
+            if decisions.is_empty() {
+                Frame::new()
+                    .fill(theme::INFO_TINT)
+                    .stroke(Stroke::new(1.0, theme::INFO_BORDER))
+                    .corner_radius(CornerRadius::same(6))
+                    .inner_margin(Margin::symmetric(10, 8))
+                    .show(ui, |ui| {
+                        ui.label(
+                            RichText::new("Ещё не разобрано")
+                                .color(ACCENT)
+                                .size(herness_ui::typography::px(12.5))
+                                .strong(),
+                        );
+                        ui.add(
+                            Label::new(
+                                RichText::new("Главный агент разберёт запись, когда будет свободен, и допишет решение в data/gtd.json. Здесь оно появится сразу; исходный текст не меняется.")
+                                    .color(TEXT)
+                                    .size(herness_ui::typography::px(11.5)),
+                            )
+                            .wrap(),
+                        );
+                    });
+            } else {
+                for (display_index, decision) in decisions.iter().rev().enumerate() {
+                    let is_current = display_index == 0;
+                    Frame::new()
+                        .fill(if is_current { theme::INFO_TINT } else { PANEL })
+                        .stroke(Stroke::new(
+                            1.0,
+                            if is_current { theme::INFO_BORDER } else { theme::BORDER },
+                        ))
+                        .corner_radius(CornerRadius::same(6))
+                        .inner_margin(Margin::symmetric(10, 8))
+                        .show(ui, |ui| {
+                            ui.set_width((ui.available_width()).max(120.0));
+                            ui.horizontal_wrapped(|ui| {
+                                ui.label(
+                                    RichText::new(decision.outcome.label())
+                                        .color(gtd_outcome_color(decision.outcome))
+                                        .size(herness_ui::typography::px(14.0))
+                                        .strong(),
+                                );
+                                if is_current {
+                                    ui.label(
+                                        RichText::new("· текущее")
+                                            .color(ACCENT)
+                                            .size(herness_ui::typography::px(10.5)),
+                                    );
+                                }
+                                ui.label(
+                                    RichText::new(format!(
+                                        "{} · {}",
+                                        decision.author.label(),
+                                        goal_short_at(&decision.at)
+                                    ))
+                                    .color(theme::VIOLET)
+                                    .size(herness_ui::typography::px(10.5)),
+                                );
+                            });
+                            ui.add(
+                                Label::new(
+                                    RichText::new(format!("почему: {}", decision.why))
+                                        .color(TEXT)
+                                        .size(herness_ui::typography::px(12.0)),
+                                )
+                                .wrap(),
+                            );
+                            gtd_refs_ui(ui, "ЦЕЛИ · goal_refs", &decision.goal_refs);
+                            gtd_refs_ui(ui, "ЗАДАЧИ · task_refs", &decision.task_refs);
+                        });
+                    ui.add_space(4.0);
+                }
+            }
+            ui.add_space(5.0);
+            ui.label(
+                RichText::new("Запись и решения не переписываются: новое решение только добавляется в конец.")
+                    .color(DIM)
+                    .size(herness_ui::typography::px(10.5)),
+            );
+        });
 }
 
 fn dense_status_color(kind: DenseStatusKind) -> Color32 {
