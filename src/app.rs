@@ -24,6 +24,7 @@ use herness_ui::goal_map::{self, Author, GoalMapStore, GoalStatus};
 use herness_ui::taskqueue::{
     self, QueueSummary, QueueTask, TaskQueueStore, TaskState,
 };
+use herness_ui::taskcomments::{self, CommentSource, TaskCommentsStore, TaskCommentsSync};
 use herness_ui::human;
 use herness_ui::live;
 use herness_ui::stream;
@@ -784,6 +785,7 @@ struct QueueDragUi {
 enum QueueUiAction {
     SelectGoal(String),
     Move { task_id: String, to_index: usize },
+    OpenComments(String),
 }
 
 pub struct HerenessApp {
@@ -900,6 +902,12 @@ pub struct HerenessApp {
     queue_done_open: bool,
     queue_drag: Option<QueueDragUi>,
     queue_autostart_move: Option<(String, usize)>,
+    /// D-139/T-350: append-only per-task comments + chat-like owner modal.
+    task_comments: TaskCommentsStore,
+    comments_task: Option<String>,
+    comments_draft: String,
+    comments_voice: bool,
+    comments_notice: Option<(String, bool)>,
     /// D-135/T-340: GTD «Входящие» — persistent inbox and triage records.
     gtd: GtdStore,
     gtd_open: bool,
@@ -962,6 +970,10 @@ impl HerenessApp {
         let board = Board::load(&data_dir);
         let goal_map = GoalMapStore::load(data_dir.join(goal_map::FILE_NAME));
         let task_queue = TaskQueueStore::load(data_dir.join(taskqueue::FILE_NAME));
+        let task_comments = TaskCommentsStore::load(data_dir.join(taskcomments::FILE_NAME));
+        let comments_initial = std::env::var("HERNESS_UI_GOALMAP_COMMENTS")
+            .ok()
+            .filter(|id| !id.trim().is_empty());
         let gtd = GtdStore::load(data_dir.join(gtd::FILE_NAME));
         let telemetry = read_telemetry_file(&root);
         let mut cells = cells::load_cells(&store, &root, &data_dir);
@@ -1169,7 +1181,8 @@ impl HerenessApp {
             .as_deref()
             == Some("1"),
         goal_map,
-        goal_map_open: std::env::var("HERNESS_UI_GOALMAP").ok().as_deref() == Some("1"),
+        goal_map_open: std::env::var("HERNESS_UI_GOALMAP").ok().as_deref() == Some("1")
+            || comments_initial.is_some(),
         goal_selected: std::env::var("HERNESS_UI_GOALMAP_SELECT")
             .ok()
             .filter(|id| !id.trim().is_empty()),
@@ -1202,6 +1215,11 @@ impl HerenessApp {
         queue_autostart_move: std::env::var("HERNESS_UI_QUEUE_MOVE")
             .ok()
             .and_then(|raw| parse_queue_move_env(&raw)),
+        task_comments,
+        comments_task: comments_initial,
+        comments_draft: std::env::var("HERNESS_UI_COMMENTS_DRAFT").unwrap_or_default(),
+        comments_voice: std::env::var("HERNESS_UI_COMMENTS_VOICE").ok().as_deref() == Some("1"),
+        comments_notice: None,
         gtd,
         gtd_open: std::env::var("HERNESS_UI_GTD").ok().as_deref() == Some("1"),
         gtd_selected: std::env::var("HERNESS_UI_GTD_SELECT")
@@ -4031,6 +4049,7 @@ impl HerenessApp {
         if self.queue_drag.is_none() {
             self.task_queue_sync();
         }
+        self.task_comments_sync();
         if let Some((task_id, to_index)) = self.queue_autostart_move.take() {
             self.queue_move(&task_id, to_index);
         }
@@ -4087,6 +4106,11 @@ impl HerenessApp {
             },
             _ => (None, std::collections::BTreeMap::new(), QueueSummary::default()),
         };
+        let comment_counts = self.task_comments.file.as_ref()
+            .map(taskcomments::comment_counts).unwrap_or_default();
+        let comment_known = self.known_task_ids();
+        let comment_unknown = self.task_comments.file.as_ref()
+            .map(|file| taskcomments::unknown_task_ids(file, &comment_known)).unwrap_or_default();
         if self.goal_autostart_edit {
             self.goal_autostart_edit = false;
             if self.goal_edit.is_none() {
@@ -4129,6 +4153,7 @@ impl HerenessApp {
         let mut queue_drag = self.queue_drag.clone();
         let mut queue_actions: Vec<QueueUiAction> = Vec::new();
         let mut clear_queue_notice = false;
+        let mut open_comments_request: Option<String> = None;
 
         let content = ctx.content_rect();
         let modal_w = (content.width() - 72.0).clamp(760.0, 1280.0);
@@ -4512,6 +4537,7 @@ impl HerenessApp {
                                                                         &mut queue_done_open,
                                                                         &mut queue_drag,
                                                                         !self.reduce_motion,
+                                                                        &comment_counts,
                                                                         &mut queue_actions,
                                                                     );
                                                                 });
@@ -4562,6 +4588,8 @@ impl HerenessApp {
                                                             queue_file.as_ref(),
                                                             !self.reduce_motion,
                                                             &mut edit_request,
+                                                            &comment_counts,
+                                                            &mut open_comments_request,
                                                         );
                                                         if let Some(mode) = edit_request {
                                                             start_edit = Some(mode);
@@ -4643,10 +4671,17 @@ impl HerenessApp {
                 }
                 ui.add_space(3.0);
                 ui.label(
-                    RichText::new("Локальные файлы: goalmap.json (карта) · taskqueue.json (очередь) · внешние правки перечитываются по mtime")
+                    RichText::new("Локальные файлы: goalmap.json (карта) · taskqueue.json (очередь) · taskcomments.json (комментарии) · внешние правки перечитываются по mtime")
                         .color(DIM)
                         .size(herness_ui::typography::px(10.5)),
                 );
+                if !comment_unknown.is_empty() {
+                    ui.label(
+                        RichText::new(format!("Комментарии: неизвестные task_id — {}", comment_unknown.join(", ")))
+                            .color(WARN)
+                            .size(herness_ui::typography::px(10.5)),
+                    );
+                }
             });
 
         self.goal_view = view_mode;
@@ -4666,7 +4701,13 @@ impl HerenessApp {
                     task_id,
                     to_index,
                 } => self.queue_move(&task_id, to_index),
+                QueueUiAction::OpenComments(task_id) => {
+                    open_comments_request = Some(task_id);
+                }
             }
+        }
+        if let Some(task_id) = open_comments_request {
+            self.open_comments(&task_id);
         }
         if let Some(id) = select_after {
             self.goal_selected = Some(id);
@@ -4826,6 +4867,165 @@ impl HerenessApp {
             Err(err) => {
                 self.queue_notice = Some((format!("Очередь не сохранена: {err}"), true));
             }
+        }
+    }
+
+    /// D-139/T-350 helpers: known ids from the UI task queue and board.
+    fn known_task_ids(&self) -> BTreeSet<String> {
+        let mut known = BTreeSet::new();
+        if let Some(file) = &self.task_queue.file {
+            known.extend(file.tasks.iter().map(|task| task.id.clone()));
+        }
+        known.extend(self.board.state.tasks.iter().map(|task| task.id.clone()));
+        known
+    }
+
+    /// Re-read taskcomments.json by mtime+len; external agent appends produce a notice.
+    fn task_comments_sync(&mut self) {
+        match self.task_comments.sync_from_disk() {
+            TaskCommentsSync::Unchanged => {}
+            TaskCommentsSync::Reloaded { revision, last_author, comments, added } => {
+                let message = if added > 0 {
+                    format!("Комментарии перечитаны с диска: +{added} (всего {comments}) · рев. {revision} · автор — {}", last_author.label())
+                } else {
+                    format!("Комментарии перечитаны с диска: рев. {revision} · автор — {}", last_author.label())
+                };
+                self.comments_notice = Some((message, false));
+            }
+            TaskCommentsSync::Error(err) => {
+                self.comments_notice = Some((format!("Комментарии не обновлены: {err}"), true));
+            }
+        }
+    }
+
+    fn open_comments(&mut self, task_id: &str) {
+        self.comments_task = Some(task_id.to_string());
+        self.comments_draft.clear();
+        self.comments_voice = false;
+        self.task_comments_sync();
+    }
+
+    /// D-139/T-350: chat-like per-task comment modal. Owner can type or use
+    /// system dictation into the same field; comments append-only and preserve
+    /// unsaved draft on external reload. Voice source stores text only.
+    fn task_comments_ui(&mut self, ctx: &egui::Context) {
+        let Some(task_id) = self.comments_task.clone() else { return; };
+        self.task_comments_sync();
+        let known = self.known_task_ids();
+        let file = self.task_comments.file.clone();
+        let comments: Vec<taskcomments::TaskComment> = file.as_ref()
+            .and_then(|f| f.tasks.iter().find(|t| t.task_id == task_id))
+            .map(|t| t.comments.clone()).unwrap_or_default();
+        let queue_title = self.task_queue.file.as_ref()
+            .and_then(|f| f.tasks.iter().find(|t| t.id == task_id))
+            .map(|t| t.title.clone());
+        let board_title = self.board.state.tasks.iter()
+            .find(|t| t.id == task_id).map(|t| t.subject.clone());
+        let task_title = queue_title.or(board_title).unwrap_or_else(|| "задача".to_string());
+        let unknown = file.as_ref()
+            .map(|f| taskcomments::unknown_task_ids(f, &known)).unwrap_or_default();
+        let mut draft = std::mem::take(&mut self.comments_draft);
+        let mut voice = self.comments_voice;
+        let notice = self.comments_notice.clone();
+        let mut close = false;
+        let autosend = std::env::var("HERNESS_UI_COMMENTS_AUTOSEND").ok().as_deref() == Some("1");
+        let mut send = autosend && !draft.trim().is_empty();
+        let mut clear_notice = false;
+        let content = ctx.content_rect();
+        let modal_w = (content.width() - 80.0).clamp(420.0, 680.0);
+        let modal_h = (content.height() - 80.0).clamp(360.0, 700.0);
+        let response = egui::Modal::new(egui::Id::new("task-comments-modal"))
+            .frame(Frame::new().fill(PANEL)
+                .stroke(Stroke::new(1.0, theme::BORDER_STRONG))
+                .corner_radius(CornerRadius::same(12))
+                .inner_margin(Margin::symmetric(16, 12)))
+            .show(ctx, |ui| {
+                ui.set_width(modal_w);
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new("КОММЕНТАРИИ").size(herness_ui::typography::px(20.0)).strong().color(TEXT));
+                    ui.label(RichText::new(format!("{task_id} · {task_title}")).color(DIM).size(herness_ui::typography::px(11.5)));
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        if small_btn(ui, "Закрыть").clicked() { close = true; }
+                    });
+                });
+                ui.add(Label::new(RichText::new("Комментарии только добавляются; старые не переписываются. В порядке времени; новый комментарий важнее старого брифа, но конфликт показывается.").color(DIM).size(herness_ui::typography::px(10.5))).wrap());
+                if let Some((msg, warn)) = &notice {
+                    Frame::new().fill(if *warn { theme::DANGER_TINT } else { theme::INFO_TINT })
+                        .stroke(Stroke::new(1.0, if *warn { theme::DANGER_BORDER } else { theme::INFO_BORDER }))
+                        .corner_radius(CornerRadius::same(6)).inner_margin(Margin::symmetric(8, 4))
+                        .show(ui, |ui| {
+                            ui.horizontal(|ui| {
+                                ui.add(Label::new(RichText::new(msg).color(if *warn { WARN } else { ACCENT }).size(herness_ui::typography::px(11.0))).wrap());
+                                if small_btn(ui, "×").clicked() { clear_notice = true; }
+                            });
+                        });
+                }
+                if !unknown.is_empty() {
+                    ui.label(RichText::new(format!("⚠ Комментарии с неизвестным task_id: {}", unknown.join(", "))).color(WARN).size(herness_ui::typography::px(10.5)));
+                }
+                ui.separator();
+                let thread_h = (modal_h - 240.0).max(140.0);
+                ScrollArea::vertical().id_salt(("task-comments-scroll", task_id.as_str()))
+                    .auto_shrink([false, false]).max_height(thread_h).stick_to_bottom(true)
+                    .show(ui, |ui| {
+                        if comments.is_empty() {
+                            ui.label(RichText::new("Комментариев пока нет. Напишите первый.").color(DIM).size(herness_ui::typography::px(12.5)));
+                        }
+                        for c in &comments {
+                            let author_color = goal_author_color(c.author);
+                            Frame::new().fill(theme::S1).stroke(Stroke::new(1.0, theme::BORDER_SUBTLE))
+                                .corner_radius(CornerRadius::same(7)).inner_margin(Margin::symmetric(9, 7))
+                                .show(ui, |ui| {
+                                    ui.horizontal_wrapped(|ui| {
+                                        ui.label(RichText::new(c.author.label()).color(author_color).size(herness_ui::typography::px(11.5)).strong());
+                                        ui.label(RichText::new(&c.at).color(DIM).size(herness_ui::typography::px(10.5)));
+                                        ui.label(RichText::new(if c.source == CommentSource::Voice { "🎙 голос" } else { "текст" }).color(if c.source == CommentSource::Voice { ACCENT } else { DIM }).size(herness_ui::typography::px(10.5)));
+                                    });
+                                    ui.add(Label::new(RichText::new(&c.text).color(TEXT).size(herness_ui::typography::px(12.5))).wrap());
+                                });
+                            ui.add_space(4.0);
+                        }
+                    });
+                ui.separator();
+                ui.label(RichText::new("НОВЫЙ КОММЕНТАРИЙ").color(DIM).size(herness_ui::typography::px(10.0)).strong());
+                ui.add(TextEdit::multiline(&mut draft)
+                    .id_salt(("task-comments-draft", task_id.as_str()))
+                    .desired_width(f32::INFINITY).desired_rows(3)
+                    .hint_text("Напишите комментарий…"));
+                ui.horizontal(|ui| {
+                    ui.checkbox(&mut voice, "Голосовая диктовка в поле (source=voice)");
+                });
+                ui.add(Label::new(RichText::new("Win+H — системная диктовка прямо в это поле; звук не сохраняется").color(DIM).size(herness_ui::typography::px(10.0))).wrap());
+                ui.horizontal(|ui| {
+                    let can_send = !draft.trim().is_empty();
+                    if ui.add_enabled(can_send, egui::Button::new("Отправить")).clicked() { send = true; }
+                    ui.label(RichText::new("Ctrl+Enter — отправить · Esc — закрыть").color(DIM).size(herness_ui::typography::px(10.0)));
+                });
+                if ui.input(|i| i.key_pressed(egui::Key::Escape)) { close = true; }
+                if ui.input(|i| i.modifiers.command && i.key_pressed(egui::Key::Enter)) && !draft.trim().is_empty() { send = true; }
+            });
+        self.comments_draft = draft;
+        self.comments_voice = voice;
+        if clear_notice { self.comments_notice = None; }
+        if send {
+            let source = if voice { CommentSource::Voice } else { CommentSource::Typed };
+            let text = self.comments_draft.clone();
+            match self.task_comments.append_owner(&task_id, &text, source, &known) {
+                Ok(c) => {
+                    self.comments_draft.clear();
+                    self.comments_voice = false;
+                    self.comments_notice = Some((format!("Комментарий сохранён · {} · {}", c.author.label(), c.source.label()), false));
+                }
+                Err(err) => {
+                    self.comments_notice = Some((format!("Комментарий не сохранён: {err}"), true));
+                }
+            }
+        }
+        if close || response.should_close() {
+            self.comments_task = None;
+            self.comments_notice = None;
+            self.comments_draft.clear();
+            self.comments_voice = false;
         }
     }
 
@@ -6820,6 +7020,7 @@ impl eframe::App for HerenessApp {
         self.cell_archive_confirm_ui(&ctx);
         self.project_archive_confirm_ui(&ctx);
         self.goal_map_ui(&ctx);
+        self.task_comments_ui(&ctx);
         self.gtd_ui(&ctx);
         self.dense_tasks_ui(&ctx);
         self.shortcuts_help_ui(&ctx);
@@ -9245,7 +9446,13 @@ fn goal_queue_summary_strip_ui(
     }
 }
 
-fn goal_queue_inspector_task_ui(ui: &mut egui::Ui, task: &QueueTask, reduce_motion: bool) {
+fn goal_queue_inspector_task_ui(
+    ui: &mut egui::Ui,
+    task: &QueueTask,
+    reduce_motion: bool,
+    comment_count: usize,
+    comments_request: &mut Option<String>,
+) {
     let color = goal_queue_state_color(task.state);
     ui.add_space(3.0);
     ui.horizontal_wrapped(|ui| {
@@ -9277,6 +9484,9 @@ fn goal_queue_inspector_task_ui(ui: &mut egui::Ui, task: &QueueTask, reduce_moti
                 .size(herness_ui::typography::px(10.5))
                 .strong(),
         );
+        if small_btn(ui, &format!("💬 {comment_count}")).clicked() {
+            *comments_request = Some(task.id.clone());
+        }
     });
     let mut meta: Vec<String> = Vec::new();
     if let Some(worker) = task.worker.as_deref().map(str::trim).filter(|v| !v.is_empty()) {
@@ -9307,6 +9517,8 @@ fn goal_queue_card_ui(
     view: &goal_map::GoalView,
     selected_goal: Option<&str>,
     reduce_motion: bool,
+    comment_count: usize,
+    comments_request: &mut Option<String>,
 ) -> bool {
     let color = goal_queue_state_color(task.state);
     let selected = selected_goal == Some(task.goal_id.as_str());
@@ -9366,6 +9578,9 @@ fn goal_queue_card_ui(
                             .size(herness_ui::typography::px(10.5))
                             .strong(),
                     );
+                    if small_btn(ui, &format!("💬 {comment_count}")).clicked() {
+                        *comments_request = Some(task.id.clone());
+                    }
                 });
             });
             let mut meta = format!("→ {}", goal_queue_goal_label(view, &task.goal_id));
@@ -9429,6 +9644,7 @@ fn goal_queue_tab_ui(
     done_open: &mut bool,
     drag: &mut Option<QueueDragUi>,
     reduce_motion: bool,
+    comment_counts: &std::collections::BTreeMap<String, usize>,
     actions: &mut Vec<QueueUiAction>,
 ) {
     let Some(file) = file else {
@@ -9499,7 +9715,14 @@ fn goal_queue_tab_ui(
     if !running.is_empty() {
         goal_queue_section_label(ui, format!("Сейчас в работе · {}", running.len()), ACCENT);
         for task in running {
-            if goal_queue_card_ui(ui, task, view, selected_goal, reduce_motion) {
+            let mut comment_request = None;
+            let clicked = goal_queue_card_ui(
+                ui, task, view, selected_goal, reduce_motion,
+                *comment_counts.get(task.id.as_str()).unwrap_or(&0), &mut comment_request,
+            );
+            if let Some(task_id) = comment_request {
+                actions.push(QueueUiAction::OpenComments(task_id));
+            } else if clicked {
                 actions.push(QueueUiAction::SelectGoal(task.goal_id.clone()));
             }
             ui.add_space(3.0);
@@ -9513,7 +9736,14 @@ fn goal_queue_tab_ui(
     if !waiting.is_empty() {
         goal_queue_section_label(ui, format!("Ждут вашего решения · {}", waiting.len()), WARN);
         for task in waiting {
-            if goal_queue_card_ui(ui, task, view, selected_goal, reduce_motion) {
+            let mut comment_request = None;
+            let clicked = goal_queue_card_ui(
+                ui, task, view, selected_goal, reduce_motion,
+                *comment_counts.get(task.id.as_str()).unwrap_or(&0), &mut comment_request,
+            );
+            if let Some(task_id) = comment_request {
+                actions.push(QueueUiAction::OpenComments(task_id));
+            } else if clicked {
                 actions.push(QueueUiAction::SelectGoal(task.goal_id.clone()));
             }
             ui.add_space(3.0);
@@ -9579,6 +9809,7 @@ fn goal_queue_tab_ui(
                 egui::Sense::click(),
             );
             let mut handle_response: Option<egui::Response> = None;
+            let mut row_comment_clicked = false;
             let inner = row_rect.shrink2(egui::vec2(7.0, 5.0));
             ui.scope_builder(
                 egui::UiBuilder::new()
@@ -9657,6 +9888,10 @@ fn goal_queue_tab_ui(
                         },
                     );
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        let count = *comment_counts.get(task.id.as_str()).unwrap_or(&0);
+                        if small_btn(ui, &format!("💬 {count}")).clicked() {
+                            row_comment_clicked = true;
+                        }
                         let down = ui.add_enabled(
                             index + 1 < queued.len(),
                             egui::Button::new("↓").min_size(egui::vec2(22.0, 24.0)),
@@ -9681,7 +9916,9 @@ fn goal_queue_tab_ui(
                 },
             );
             let _ = handle_response;
-            if row_response.clicked() {
+            if row_comment_clicked {
+                actions.push(QueueUiAction::OpenComments(task.id.clone()));
+            } else if row_response.clicked() {
                 actions.push(QueueUiAction::SelectGoal(task.goal_id.clone()));
             }
             ui.add_space(3.0);
@@ -9707,7 +9944,14 @@ fn goal_queue_tab_ui(
     if !blocked.is_empty() {
         goal_queue_section_label(ui, format!("Заблокировано · {}", blocked.len()), BAD);
         for task in blocked {
-            if goal_queue_card_ui(ui, task, view, selected_goal, reduce_motion) {
+            let mut comment_request = None;
+            let clicked = goal_queue_card_ui(
+                ui, task, view, selected_goal, reduce_motion,
+                *comment_counts.get(task.id.as_str()).unwrap_or(&0), &mut comment_request,
+            );
+            if let Some(task_id) = comment_request {
+                actions.push(QueueUiAction::OpenComments(task_id));
+            } else if clicked {
                 actions.push(QueueUiAction::SelectGoal(task.goal_id.clone()));
             }
             ui.add_space(3.0);
@@ -9742,7 +9986,14 @@ fn goal_queue_tab_ui(
         if *done_open {
             for task in done {
                 ui.add_space(3.0);
-                if goal_queue_card_ui(ui, task, view, selected_goal, reduce_motion) {
+                let mut comment_request = None;
+                let clicked = goal_queue_card_ui(
+                    ui, task, view, selected_goal, reduce_motion,
+                    *comment_counts.get(task.id.as_str()).unwrap_or(&0), &mut comment_request,
+                );
+                if let Some(task_id) = comment_request {
+                    actions.push(QueueUiAction::OpenComments(task_id));
+                } else if clicked {
                     actions.push(QueueUiAction::SelectGoal(task.goal_id.clone()));
                 }
             }
@@ -9794,6 +10045,8 @@ fn goal_inspector_ui(
     queue_file: Option<&taskqueue::TaskQueueFile>,
     reduce_motion: bool,
     edit_request: &mut Option<GoalEditMode>,
+    comment_counts: &std::collections::BTreeMap<String, usize>,
+    comments_request: &mut Option<String>,
 ) {
     if !breadcrumb.is_empty() {
         ui.add(
@@ -9916,7 +10169,8 @@ fn goal_inspector_ui(
                         .strong(),
                 );
                 for task in queue_tasks {
-                    goal_queue_inspector_task_ui(ui, task, reduce_motion);
+                    let count = *comment_counts.get(task.id.as_str()).unwrap_or(&0);
+                    goal_queue_inspector_task_ui(ui, task, reduce_motion, count, comments_request);
                 }
             }
             ui.add_space(4.0);

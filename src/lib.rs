@@ -31,6 +31,7 @@ pub mod schedule;
 pub mod self_spawn;
 pub mod stream;
 pub mod taskqueue;
+pub mod taskcomments;
 pub mod theme;
 pub mod typography;
 pub mod ui_modules;
