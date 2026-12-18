@@ -1,0 +1,16 @@
+73f3da5191cb4ab19fa5363cfa979b626a0434416c12e65f79c9e4e0faed76d0 12972 lab/reports/T-339-GOALMAP-R1.md
+d5962888d05fb8d8e101ac2aceffb90179146e2fb7f4dcdfc5831f47c05cdc12 8531 lab/reports/T-339-GOALMAP-R1.json
+c14195cbc620ce18e5f64f389cae4386180d10fead9b6edca7ec0e18888304ab 10472 lab/tasks/T-339-evidence/GOALMAP-R1.md
+bdc9202e8b0e6115cb6f356a2b204cfacd6b68f4f7d2ae4bb6c7ab3a5acab9c8 1866 lab/tasks/T-339-evidence/seed-goalmap-r5.json
+017d32fb36314e34894ef6ae90f464d33f898ded13c002949ad87bfb4b734d38 10423 lab/tasks/T-339-evidence/fixture-goalmap-13rev.json
+c305f269dae61804514895cddccb6f48eba21a9975a1f35c8416beb13b0b9bf8 662675 lab/tasks/T-339-evidence/t339-goalmap-main-1477x1014.png
+e9e984fede25631e12f6b5d15206413a61b0cd61025cfbb514ee12a878b8ee98 670339 lab/tasks/T-339-evidence/t339-goalmap-history-1477x1014.png
+631f1271e58dd2acb15ff10edb0760b50dfa70e7b3220b7d32a5d843eb2aa302 689483 lab/tasks/T-339-evidence/t339-goalmap-edit-1477x1014.png
+18dbd77213d1c181ba4fd3edc8940b474af0f6859886ca02880fd2f898eca597 772388 lab/tasks/T-339-evidence/t339-goalmap-empty-1477x1014.png
+2bc4d884ab4c5271f5244380c0f627f882c4a3b0d5d8340287d1fb17524c5606 399330 lab/tasks/T-339-evidence/t339-sidebar-1280.png
+22fb813c1e7176ad809d81b07a7b46f754383d3af26109a73bc71987b19bf2b3 428254 lab/tasks/T-339-evidence/t339-sidebar-1477.png
+bd2da92139998f9a68db7faf8bf51d02ba24eb6a33cd7e1eb3d320e4cc5b2127 1353 lab/tasks/T-339-evidence/ui-commit.txt
+68c3d61b5b62456264d62fcaff5cc286308659572617f4d5886cf39f544a5ff9 128473 lab/tasks/T-339-evidence/ui.patch
+e82782590fbd60e337049ee09d7dc636706f495c6438524837d19a5fb00e6976 2083 lab/tasks/T-339-evidence/README.md
+3a99469be1aed57de9260c3cbf34e6e17f49d6613fbf315f17ce8064d8ac4a49 429 lab/tasks/T-339-evidence/scope-check.txt
+a00eb903ac55d1e60df11df9402baf8d4993c35c3c3adea2a70ddc6ed79acf6f 10740 lab/tasks/T-339-evidence/build_t339.py

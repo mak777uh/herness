@@ -1,0 +1,9 @@
+commit=bb7d12a7c37a00f03da62dce4fa69a21340ed057
+subject=T-339/D-131 Goal Map R1: real persisted goalmap.json (herness.goalmap.r1) — append-only per-goal revisions, pinned root, collapsible tree/statuses/done-of-total, goal inspector with done_when/next_step/tasks/evidence/history+diff; owner edit/add child via new revisions with expected_revision guard; external agent edits via same JSON reloaded by file stamp without overwrite; honest empty state; sidebar «Карта целей»; contract docs; 154 lib + 8 bin release tests (9 goal_map + 2 UI tests).
+bb7d12a T-339/D-131 Goal Map R1: real persisted goalmap.json (herness.goalmap.r1) — append-only per-goal revisions, pinned root, collapsible tree/statuses/done-of-total, goal inspector with done_when/next_step/tasks/evidence/history+diff; owner edit/add child via new revisions with expected_revision guard; external agent edits via same JSON reloaded by file stamp without overwrite; honest empty state; sidebar «Карта целей»; contract docs; 154 lib + 8 bin release tests (9 goal_map + 2 UI tests).
+ docs/GOALMAP-R1.md |  199 ++++++++
+ src/app.rs         | 1413 +++++++++++++++++++++++++++++++++++++++++++++++++++-
+ src/goal_map.rs    | 1116 +++++++++++++++++++++++++++++++++++++++++
+ src/lib.rs         |    1 +
+ 4 files changed, 2722 insertions(+), 7 deletions(-)
+

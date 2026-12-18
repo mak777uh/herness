@@ -1,0 +1,2866 @@
+From bb7d12a7c37a00f03da62dce4fa69a21340ed057 Mon Sep 17 00:00:00 2001
+From: herness-ui <herness-ui@localhost>
+Date: Fri, 18 Dec 2026 09:32:56 +0300
+Subject: [PATCH] =?UTF-8?q?T-339/D-131=20Goal=20Map=20R1:=20real=20persist?=
+ =?UTF-8?q?ed=20goalmap.json=20(herness.goalmap.r1)=20=E2=80=94=20append-o?=
+ =?UTF-8?q?nly=20per-goal=20revisions,=20pinned=20root,=20collapsible=20tr?=
+ =?UTF-8?q?ee/statuses/done-of-total,=20goal=20inspector=20with=20done=5Fw?=
+ =?UTF-8?q?hen/next=5Fstep/tasks/evidence/history+diff;=20owner=20edit/add?=
+ =?UTF-8?q?=20child=20via=20new=20revisions=20with=20expected=5Frevision?=
+ =?UTF-8?q?=20guard;=20external=20agent=20edits=20via=20same=20JSON=20relo?=
+ =?UTF-8?q?aded=20by=20file=20stamp=20without=20overwrite;=20honest=20empt?=
+ =?UTF-8?q?y=20state;=20sidebar=20=C2=AB=D0=9A=D0=B0=D1=80=D1=82=D0=B0=20?=
+ =?UTF-8?q?=D1=86=D0=B5=D0=BB=D0=B5=D0=B9=C2=BB;=20contract=20docs;=20154?=
+ =?UTF-8?q?=20lib=20+=208=20bin=20release=20tests=20(9=20goal=5Fmap=20+=20?=
+ =?UTF-8?q?2=20UI=20tests).?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ docs/GOALMAP-R1.md |  199 +++++++
+ src/app.rs         | 1413 +++++++++++++++++++++++++++++++++++++++++++-
+ src/goal_map.rs    | 1116 ++++++++++++++++++++++++++++++++++
+ src/lib.rs         |    1 +
+ 4 files changed, 2722 insertions(+), 7 deletions(-)
+ create mode 100644 docs/GOALMAP-R1.md
+ create mode 100644 src/goal_map.rs
+
+diff --git a/docs/GOALMAP-R1.md b/docs/GOALMAP-R1.md
+new file mode 100644
+index 0000000..5a1c6d8
+--- /dev/null
++++ b/docs/GOALMAP-R1.md
+@@ -0,0 +1,199 @@
++# Goal Map R1 — on-disk contract (`herness.goalmap.r1`)
++
++**Status:** implemented in `herness-ui-rs` (T-339, D-131). Persistent file:
++`<data_dir>\goalmap.json`, where `data_dir` is `%LOCALAPPDATA%\herness-ui\data`
++(or `%HERNESS_UI_HOME%\data` when the env override is set). Source of truth:
++`src/goal_map.rs`; UI entry: sidebar **«Карта целей»** next to «Мои задачи».
++
++The file is a per-project append-only revision log. Every goal is created by
++revision 1; later wording/criterion/status/task/evidence edits append a new
++revision. The current goal is derived from the highest revision per
++`goal_id`. **Old revisions are never edited or deleted.**
++
++## File shape
++
++```json
++{
++  "schema": "herness.goalmap.r1",
++  "projects": {
++    "main": {
++      "title": "Главная",
++      "revisions": [
++        {
++          "goal_id": "g-root",
++          "revision": 1,
++          "parent_id": null,
++          "statement": "herness помогает владельцу доводить важные цели до проверенного результата.",
++          "done_when": "3 из 3 подцелей закрыты по своим критериям; владелец подтвердил результат.",
++          "next_step": "Показать карту целей на реальном проекте.",
++          "status": "active",
++          "task_refs": ["T-339"],
++          "evidence_refs": ["docs/GOAL.md"],
++          "author": "owner",
++          "at": "2026-12-18T09:00:00Z",
++          "why": "первая формулировка"
++        }
++      ]
++    }
++  }
++}
++```
++
++### Project
++
++- key in `projects` = project id (the same id as `BoardTask.main_id` /
++  current main cell, e.g. `main`); each project has its own root and tree.
++- `title` — display title (usually cell name).
++- `revisions` — all goal revisions of this project (goals are derived).
++
++### Revision fields
++
++| field | rule |
++|---|---|
++| `goal_id` | stable goal id; never changes across revisions. New id: `g-<random>` |
++| `revision` | per-goal sequence starting at 1, strictly `1..N` without gaps/duplicates |
++| `parent_id` | `null` only for the single project root; for any other goal — id of an existing goal |
++| `statement` | non-empty plain-language wording |
++| `done_when` | non-empty observable acceptance criterion |
++| `next_step` | what is being done now / what waits for the owner; may be empty |
++| `status` | `draft` \| `active` \| `waiting` \| `blocked` \| `done` \| `paused` |
++| `task_refs` | optional array of task ids (e.g. `T-339`); strings are shown/links, not verified |
++| `evidence_refs` | optional array of evidence references (paths, report ids, task ids); plain strings, not verified |
++| `author` | `owner` \| `agent` — who wrote this revision |
++| `at` | UTC timestamp string (RFC3339 recommended), e.g. `2026-12-18T09:00:00Z` |
++| `why` | non-empty reason for this revision |
++
++Unknown fields are rejected (`deny_unknown_fields`) so an unexpected field is
++not silently dropped on the next save.
++
++### Invariants (validated on load and before every save)
++
++- `schema` must equal `herness.goalmap.r1`.
++- For each goal: revisions are exactly `1..N`; history is preserved.
++- The current tree has **exactly one root** (`parent_id == null`), every other
++  parent exists, no self-parent, no cycles, every goal is reachable from root.
++- `statement`, `done_when`, `at`, `why` are non-empty; `task_refs` and
++  `evidence_refs` contain no empty strings.
++- `status == "done"` requires at least one `evidence_refs` entry. Merely
++  changing status to done without evidence is rejected.
++- An empty project (`revisions: []`) or an absent file is a valid empty map;
++  the UI shows an honest «создать главную цель» empty state and never inserts
++  demo goals into production data.
++
++## UI operations (owner, author = `owner`)
++
++- **Вход:** кнопка «Карта целей» в сайдбаре. Modal: закреплённая главная цель
++  (statement, `done_when`, версия/автор/время, прогресс подцелей), дерево
++  подцелей со статусами и `done/total` (например `2/3`), клик по строке →
++  инспектор: statement, `done_when`, next step, статус, задачи/evidence refs,
++  история версий с автором/временем/why и diff (было → стало).
++- **«✎ Изменить»** (в инспекторе или у главной цели) открывает форму:
++  формулировка, `done_when`, следующий шаг, статус, задачи/доказательства,
++  «почему изменилось». Сохранение добавляет следующую ревизию выбранной цели
++  с `author: "owner"`, `at: now UTC`, `why` из формы. Старые ревизии не
++  трогаются.
++- **«+ Подцель»** добавляет новую цель с revision 1 и `parent_id` выбранной
++  цели (автор owner).
++- **Пустая карта:** «Создать главную цель» создаёт цель revision 1 с
++  `parent_id: null` в текущем проекте; пока root нет, вторая главная цель
++  отклоняется.
++- **Revision guard:** форма помнит `expected_revision` (vN). Перед записью
++  store заново читает файл с диска и применяет изменение к свежему состоянию.
++  Если у цели уже есть другая последняя ревизия — `Conflict`: форма не
++  перезаписывает чужую правку, показывает ошибку и просит перечитать/повторить.
++  Если файл изменился во время записи — `FileChanged`; временный файл удаляется.
++  Запись атомарная: `goalmap.json.tmp` → `goalmap.json`.
++
++## External agent edits (author = `agent`) — same file
++
++An external agent edits the same JSON file; no separate API/store is needed.
++
++1. Read `<data_dir>\goalmap.json` (if absent, use
++   `{"schema":"herness.goalmap.r1","projects":{}}`).
++2. Validate/understand the current latest revision for the target `goal_id`
++   (highest `revision` in that goal's history).
++3. **Append a new object** to `projects["<project>"].revisions`; do not edit or
++   remove earlier objects. Use the same `goal_id` and `parent_id`, the next
++   `revision` number for that goal, full current fields, `author: "agent"`,
++   a fresh `at` and a non-empty `why`.
++4. For a new goal append revision 1 with a new `goal_id` and an existing
++   `parent_id` (only one root is allowed).
++5. Write the whole valid file (prefer temp + replace). Unknown fields are
++   rejected; `done` still requires `evidence_refs`.
++6. The open UI checks the file stamp (`modified` + length) every frame and
++   reloads by mtime without restarting. It shows «Карта перечитана с диска:
++   +N рев. · последний автор — агент». An in-progress UI form is **not**
++   replaced; if its `expected_revision` became stale, Save returns the conflict
++   above and leaves the agent revision intact.
++
++### Example: append an agent revision (Python, illustrative)
++
++```python
++import json, datetime
++from pathlib import Path
++
++path = Path(r"C:\Users\Admin\AppData\Local\herness-ui\data\goalmap.json")
++data = json.loads(path.read_text(encoding="utf-8"))
++revs = data["projects"]["main"]["revisions"]
++latest = max((r for r in revs if r["goal_id"] == "g-root"), key=lambda r: r["revision"])
++new = dict(latest)
++new.update(
++    revision=latest["revision"] + 1,
++    statement="...",
++    next_step="...",
++    author="agent",
++    at=datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
++    why="агент уточнил формулировку по свидетельству",
++)
++revs.append(new)
++tmp = path.with_suffix(".json.tmp")
++tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
++tmp.replace(path)
++```
++
++The example is documentation only; this crate ships no network/API and does
++not write files outside the UI data directory.
++
++## UI notice / reload semantics
++
++- Sync compares `modified` + file length with the last observed stamp. If the
++  file appears, changes, or disappears, the UI re-reads and validates it.
++- `GoalSync::Reloaded { added_revisions, last_author }` → non-error notice in
++  the modal; `GoalSync::Error(err)` → visible warning. No automatic overwrite.
++- Invalid/corrupt JSON → `GoalMapStore` keeps no state, shows the error, and
++  save is refused with `InvalidFile`; the bad file is not replaced by UI.
++- Own successful save updates the stamp, so it does not trigger an external
++  notice next frame.
++- External edits are expected to be whole-file atomic writes; mtime+length
++  is the R1 change detector. A same-size edit within the same mtime tick could
++  theoretically be missed by the OS filesystem timestamp; use atomic replace
++  (above) for normal edits.
++
++## R1 boundaries
++
++Implemented: tree + pinned root, statuses, `done/total`, inspector,
++task/evidence refs, append-only history/diff, owner editing, add child, empty
++state, external JSON reload by mtime, optimistic revision guard.
++
++Not in R1: deletion, reparenting/move, drag/drop, owner-acceptance/Decision
++state, automatic goal closing from task results, structured evidence parsing,
++goal↔task automatic linking, “while you were away” feed, portfolio across
++projects, agent UI author mode (agent edits the file as author `agent`).
++Those are later owner-approved slices.
++
++## Testing
++
++`src/goal_map.rs` tests cover root/edit/child revision append, stale
++`expected_revision` conflict, done-without-evidence rejection, tree invariants,
++external agent revision reload by stamp, stale save preserving agent revision,
++add-child after external change preserving agent revision, corrupt-file
++fail-closed, and revision diff. UI tests for the sidebar entry/goal rows live
++in `src/app.rs` (`t339_goal_map_tests`).
++
++Run (with a writable `TEMP`/`TMP` if needed on this host):
++
++```powershell
++cargo test goal_map
++cargo test t339
++cargo test --release
++```
+diff --git a/src/app.rs b/src/app.rs
+index a3f3e3c..28f8cba 100644
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -2,6 +2,7 @@
+ //! расписание, вложения, настройки; task-4 + task-6).
+ 
+ use std::path::PathBuf;
++use std::collections::BTreeSet;
+ use std::sync::mpsc::{channel, Receiver, Sender};
+ use std::sync::Arc;
+ use std::thread;
+@@ -17,6 +18,7 @@ use herness_ui::attach;
+ use herness_ui::board::{Board, BoardTask, TaskResult};
+ use herness_ui::bridge;
+ use herness_ui::dense_tasks::{self, DenseFilter, DenseStatusKind};
++use herness_ui::goal_map::{self, Author, GoalMapStore, GoalStatus};
+ use herness_ui::human;
+ use herness_ui::live;
+ use herness_ui::stream;
+@@ -197,6 +199,127 @@ mod t332_dense_result_scroll_tests {
+     }
+ }
+ 
++#[cfg(test)]
++mod t339_goal_map_tests {
++    use super::*;
++
++    fn rev(goal_id: &str, revision: u32, parent_id: Option<&str>, statement: &str) -> goal_map::GoalRevision {
++        goal_map::GoalRevision {
++            goal_id: goal_id.to_string(),
++            revision,
++            parent_id: parent_id.map(|s| s.to_string()),
++            statement: statement.to_string(),
++            done_when: "done".to_string(),
++            next_step: "next".to_string(),
++            status: GoalStatus::Active,
++            task_refs: vec![],
++            evidence_refs: vec![],
++            author: Author::Owner,
++            at: "2026-12-18T09:00:00Z".to_string(),
++            why: "test".to_string(),
++        }
++    }
++
++    fn node(id: &str, parent: Option<&str>, children: Vec<&str>) -> goal_map::GoalNode {
++        let current = rev(id, 1, parent, id);
++        goal_map::GoalNode {
++            history: vec![current.clone()],
++            current,
++            children: children.into_iter().map(|s| s.to_string()).collect(),
++        }
++    }
++
++    #[test]
++    fn visible_rows_respect_collapsed_nodes() {
++        let mut nodes = std::collections::BTreeMap::new();
++        nodes.insert("g-root".to_string(), node("g-root", None, vec!["g-1", "g-2"]));
++        nodes.insert("g-1".to_string(), node("g-1", Some("g-root"), vec!["g-1-1"]));
++        nodes.insert("g-1-1".to_string(), node("g-1-1", Some("g-1"), vec![]));
++        nodes.insert("g-2".to_string(), node("g-2", Some("g-root"), vec![]));
++        let view = goal_map::GoalView {
++            project_id: "main".to_string(),
++            title: "test".to_string(),
++            root_id: Some("g-root".to_string()),
++            nodes,
++            order: vec!["g-root".into(), "g-1".into(), "g-1-1".into(), "g-2".into()],
++        };
++        let open: Vec<String> = goal_visible_rows(&view, &BTreeSet::new()).into_iter().map(|(id, _)| id).collect();
++        assert_eq!(open, vec!["g-1", "g-1-1", "g-2"]);
++        let mut collapsed = BTreeSet::new();
++        collapsed.insert("g-1".to_string());
++        let closed: Vec<String> = goal_visible_rows(&view, &collapsed).into_iter().map(|(id, _)| id).collect();
++        assert_eq!(closed, vec!["g-1", "g-2"]);
++    }
++
++    fn raw_input(events: Vec<egui::Event>) -> egui::RawInput {
++        let mut raw = egui::RawInput::default();
++        raw.screen_rect = Some(egui::Rect::from_min_size(
++            egui::pos2(0.0, 0.0),
++            egui::vec2(1000.0, 300.0),
++        ));
++        raw.events = events;
++        raw
++    }
++
++    fn click_goal_row(ctx: &egui::Context, node: &goal_map::GoalNode, x: f32) -> Option<GoalRowHit> {
++        let mut row_pos = egui::Pos2::ZERO;
++        let out = ctx.run_ui(raw_input(vec![]), |ui| {
++            row_pos = ui.next_widget_position();
++            let _ = goal_tree_row_ui(ui, node, 0, (0, 1), false, false);
++        });
++        out.drop_without_applying_deltas();
++        let target = row_pos + egui::vec2(x, 21.0);
++        let mut hit = None;
++        let frames = [
++            vec![egui::Event::PointerMoved(target)],
++            vec![
++                egui::Event::PointerMoved(target),
++                egui::Event::PointerButton {
++                    pos: target,
++                    button: egui::PointerButton::Primary,
++                    pressed: true,
++                    modifiers: egui::Modifiers::NONE,
++                },
++            ],
++            vec![
++                egui::Event::PointerMoved(target),
++                egui::Event::PointerButton {
++                    pos: target,
++                    button: egui::PointerButton::Primary,
++                    pressed: false,
++                    modifiers: egui::Modifiers::NONE,
++                },
++            ],
++        ];
++        for events in frames {
++            let mut frame_hit = None;
++            let out = ctx.run_ui(raw_input(events), |ui| {
++                frame_hit = goal_tree_row_ui(ui, node, 0, (0, 1), false, false);
++            });
++            out.drop_without_applying_deltas();
++            if frame_hit.is_some() {
++                hit = frame_hit;
++            }
++        }
++        hit
++    }
++
++    /// T-339: goal rows use the same top-most interaction pattern as T-331,
++    /// so clicking the title/row (over its labels) selects the goal, while
++    /// clicking the disclosure caret toggles only the branch.
++    #[test]
++    fn goal_row_click_selects_and_caret_toggles_on_top_of_labels() {
++        herness_ui::typography::set_scale_percent(100);
++        let node = node("g-1", Some("g-root"), vec!["g-1-1"]);
++        let select_ctx = egui::Context::default();
++        herness_ui::typography::apply(&select_ctx);
++        assert_eq!(click_goal_row(&select_ctx, &node, 80.0), Some(GoalRowHit::Select));
++        let toggle_ctx = egui::Context::default();
++        herness_ui::typography::apply(&toggle_ctx);
++        assert_eq!(click_goal_row(&toggle_ctx, &node, 10.0), Some(GoalRowHit::Toggle));
++    }
++}
++
+ struct AutoShot {
+     path: PathBuf,
+     delay: Duration,
+@@ -241,6 +364,87 @@ enum SchedKind {
+     Daily,
+ }
+ 
++#[derive(Clone, Copy, PartialEq, Eq)]
++enum GoalEditMode {
++    Edit,
++    AddChild,
++    AddRoot,
++}
++
++struct GoalEditUi {
++    mode: GoalEditMode,
++    goal_id: String,
++    parent_id: Option<String>,
++    expected_revision: Option<u32>,
++    statement: String,
++    done_when: String,
++    next_step: String,
++    status: GoalStatus,
++    task_refs: String,
++    evidence_refs: String,
++    why: String,
++    error: Option<String>,
++}
++
++impl GoalEditUi {
++    fn from_node(node: &goal_map::GoalNode) -> Self {
++        Self {
++            mode: GoalEditMode::Edit,
++            goal_id: node.current.goal_id.clone(),
++            parent_id: node.current.parent_id.clone(),
++            expected_revision: Some(node.current.revision),
++            statement: node.current.statement.clone(),
++            done_when: node.current.done_when.clone(),
++            next_step: node.current.next_step.clone(),
++            status: node.current.status,
++            task_refs: node.current.task_refs.join(", "),
++            evidence_refs: node.current.evidence_refs.join(", "),
++            why: String::new(),
++            error: None,
++        }
++    }
++
++    fn new_child(parent_id: String, goal_id: String) -> Self {
++        Self {
++            mode: GoalEditMode::AddChild,
++            goal_id,
++            parent_id: Some(parent_id),
++            expected_revision: None,
++            statement: String::new(),
++            done_when: String::new(),
++            next_step: String::new(),
++            status: GoalStatus::Active,
++            task_refs: String::new(),
++            evidence_refs: String::new(),
++            why: "новая подцель".to_string(),
++            error: None,
++        }
++    }
++
++    fn new_root(goal_id: String) -> Self {
++        Self {
++            mode: GoalEditMode::AddRoot,
++            goal_id,
++            parent_id: None,
++            expected_revision: None,
++            statement: String::new(),
++            done_when: String::new(),
++            next_step: String::new(),
++            status: GoalStatus::Active,
++            task_refs: String::new(),
++            evidence_refs: String::new(),
++            why: "первая формулировка".to_string(),
++            error: None,
++        }
++    }
++}
++
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++enum GoalRowHit {
++    Select,
++    Toggle,
++}
++
+ pub struct HerenessApp {
+     root: PathBuf,
+     runtime: PathBuf,
+@@ -334,6 +538,15 @@ pub struct HerenessApp {
+     dense_result_expand: bool,
+     /// T-332: dev-only temp screenshot flag to show the bottom of result scroll.
+     dense_result_scroll_bottom: bool,
++    /// D-131/T-339: real persisted goal map modal (tree + inspector).
++    goal_map: GoalMapStore,
++    goal_map_open: bool,
++    goal_selected: Option<String>,
++    goal_collapsed: BTreeSet<String>,
++    goal_edit: Option<GoalEditUi>,
++    goal_notice: Option<(String, bool)>,
++    goal_autostart_edit: bool,
++    goal_scroll_history: bool,
+     board_clear_done_confirm: Option<usize>,
+     board_clear_all_confirm: Option<usize>,
+     board_auto: bool,
+@@ -386,6 +599,7 @@ impl HerenessApp {
+             }
+         }
+         let board = Board::load(&data_dir);
++        let goal_map = GoalMapStore::load(data_dir.join(goal_map::FILE_NAME));
+         let telemetry = read_telemetry_file(&root);
+         let mut cells = cells::load_cells(&store, &root, &data_dir);
+         for cell in &mut cells {
+@@ -591,6 +805,16 @@ impl HerenessApp {
+             .ok()
+             .as_deref()
+             == Some("1"),
++        goal_map,
++        goal_map_open: std::env::var("HERNESS_UI_GOALMAP").ok().as_deref() == Some("1"),
++        goal_selected: std::env::var("HERNESS_UI_GOALMAP_SELECT")
++            .ok()
++            .filter(|id| !id.trim().is_empty()),
++        goal_collapsed: BTreeSet::new(),
++        goal_edit: None,
++        goal_notice: None,
++        goal_autostart_edit: std::env::var("HERNESS_UI_GOALMAP_EDIT").ok().as_deref() == Some("1"),
++        goal_scroll_history: std::env::var("HERNESS_UI_GOALMAP_HISTORY").ok().as_deref() == Some("1"),
+         board_clear_done_confirm: None,
+             board_clear_all_confirm: None,
+             board_auto: false,
+@@ -2798,15 +3022,26 @@ impl HerenessApp {
+                 {
+                     self.board_show_create = !self.board_show_create;
+                 }
+-                if ui
+-                    .small_btn_ui("Мои задачи")
+-                    .on_hover_text("Мои задачи: плотный список (только чтение)")
+-                    .clicked()
+-                {
+-                    self.dense_tasks_open = true;
+-                }
+             });
+         });
++        ui.horizontal(|ui| {
++            if ui
++                .small_btn_ui("Мои задачи")
++                .on_hover_text("Мои задачи: плотный список (только чтение)")
++                .clicked()
++            {
++                self.dense_tasks_open = true;
++            }
++            if ui
++                .small_btn_ui("Карта целей")
++                .on_hover_text("Карта целей проекта: дерево, ревизии, доказательства")
++                .clicked()
++            {
++                self.goal_map_open = true;
++                self.goal_edit = None;
++                self.goal_notice = None;
++            }
++        });
+         ui.label(
+             RichText::new(format!("в работе {in_progress} · ждут {pending} · готово {completed}"))
+                 .color(DIM)
+@@ -3374,6 +3609,543 @@ impl HerenessApp {
+         }
+     }
+ 
++    /// D-131/T-339: real goal-map R1 modal (recommended A: pinned root,
++    /// collapsible tree, inspector/history, owner edit; external agent
++    /// revisions arrive through data/goalmap.json and reload by file stamp).
++    fn goal_map_ui(&mut self, ctx: &egui::Context) {
++        if !self.goal_map_open {
++            return;
++        }
++        match self.goal_map.sync_from_disk() {
++            goal_map::GoalSync::Unchanged => {}
++            goal_map::GoalSync::Reloaded { added_revisions, last_author } => {
++                let who = last_author.map(|a| a.label()).unwrap_or("—");
++                let msg = if added_revisions > 0 {
++                    format!("Карта перечитана с диска: +{added_revisions} рев. · последний автор — {who}")
++                } else {
++                    "Карта перечитана с диска.".to_string()
++                };
++                self.goal_notice = Some((msg, false));
++            }
++            goal_map::GoalSync::Error(err) => {
++                self.goal_notice = Some((format!("Карта не обновлена: {err}"), true));
++            }
++        }
++
++        let project_id = self.current_main_id();
++        let project_title = self
++            .cells
++            .iter()
++            .find(|cell| cell.id == project_id)
++            .map(|cell| cell.name.clone())
++            .unwrap_or_else(|| project_id.clone());
++        let view = match self.goal_map.view(&project_id) {
++            Ok(view) => Some(view),
++            Err(err) => {
++                self.goal_notice = Some((format!("Карта целей: {err}"), true));
++                None
++            }
++        };
++        if let Some(view) = &view {
++            if self
++                .goal_selected
++                .as_ref()
++                .map(|id| !view.nodes.contains_key(id))
++                .unwrap_or(true)
++            {
++                self.goal_selected = view.root_id.clone();
++            }
++        }
++        if self.goal_autostart_edit {
++            self.goal_autostart_edit = false;
++            if self.goal_edit.is_none() {
++                if let Some(view) = &view {
++                    if let Some(node) = self
++                        .goal_selected
++                        .as_deref()
++                        .and_then(|id| view.node(id))
++                    {
++                        self.goal_edit = Some(GoalEditUi::from_node(node));
++                    }
++                }
++            }
++        }
++
++        let collapsed = self.goal_collapsed.clone();
++        let selected_id = self.goal_selected.clone();
++        let tasks: Vec<BoardTask> = self
++            .board
++            .state
++            .tasks
++            .iter()
++            .filter(|task| task.main_id == project_id)
++            .cloned()
++            .collect();
++        let mut edit_state = self.goal_edit.take();
++        let mut close = false;
++        let mut select_after: Option<String> = None;
++        let mut toggle_after: Option<String> = None;
++        let mut start_edit: Option<GoalEditMode> = None;
++        let mut save_requested = false;
++        let mut cancel_edit = false;
++        let mut clear_notice = false;
++
++        let content = ctx.content_rect();
++        let modal_w = (content.width() - 72.0).clamp(760.0, 1280.0);
++        let modal_h = (content.height() - 72.0).clamp(420.0, 820.0);
++        let body_h = (modal_h - 248.0).max(220.0);
++        let content_w = (modal_w - 36.0).max(300.0);
++        let inspector_w = 392.0_f32.min((content_w * 0.36).max(300.0));
++        let tree_w = (content_w - inspector_w - 12.0).max(280.0);
++        let response = egui::Modal::new(egui::Id::new("goal-map-modal"))
++            .frame(
++                Frame::new()
++                    .fill(PANEL)
++                    .stroke(Stroke::new(1.0, theme::BORDER_STRONG))
++                    .corner_radius(CornerRadius::same(12))
++                    .inner_margin(Margin::symmetric(18, 14)),
++            )
++            .show(ctx, |ui| {
++                ui.set_width(modal_w);
++                ui.horizontal(|ui| {
++                    ui.label(
++                        RichText::new("Карта целей")
++                            .size(herness_ui::typography::px(23.0))
++                            .strong()
++                            .color(TEXT),
++                    );
++                    let counts = view
++                        .as_ref()
++                        .map(|v| format!("{} · {} целей · {} ревизий", project_title, v.nodes.len(), v.total_revisions()))
++                        .unwrap_or_else(|| project_title.clone());
++                    ui.label(
++                        RichText::new(counts)
++                            .color(DIM)
++                            .size(herness_ui::typography::px(12.5)),
++                    );
++                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
++                        if small_btn(ui, "Закрыть").clicked() {
++                            close = true;
++                        }
++                    });
++                });
++                ui.label(
++                    RichText::new("Цель — утверждение и критерий готовности. Каждая правка создаёт новую ревизию; старые формулировки сохраняются.")
++                        .color(DIM)
++                        .size(herness_ui::typography::px(11.5)),
++                );
++                if let Some((msg, warn)) = &self.goal_notice {
++                    Frame::new()
++                        .fill(if *warn { theme::DANGER_TINT } else { theme::INFO_TINT })
++                        .stroke(Stroke::new(
++                            1.0,
++                            if *warn { theme::DANGER_BORDER } else { theme::INFO_BORDER },
++                        ))
++                        .corner_radius(CornerRadius::same(6))
++                        .inner_margin(Margin::symmetric(8, 4))
++                        .show(ui, |ui| {
++                            ui.horizontal(|ui| {
++                                ui.add(
++                                    Label::new(
++                                        RichText::new(msg)
++                                            .color(if *warn { WARN } else { ACCENT })
++                                            .size(herness_ui::typography::px(11.5)),
++                                    )
++                                    .wrap(),
++                                );
++                                if small_btn(ui, "×").clicked() {
++                                    clear_notice = true;
++                                }
++                            });
++                        });
++                }
++                ui.add_space(5.0);
++                match &view {
++                    None => {
++                        ui.label(
++                            RichText::new("Карта не прочитана. Файл карты не перезаписан; исправьте файл и он перечитается автоматически.")
++                                .color(WARN)
++                                .size(herness_ui::typography::px(13.0)),
++                        );
++                    }
++                    Some(view) => {
++                        if let Some(root_id) = &view.root_id {
++                            if let Some(root) = view.node(root_id) {
++                                let (done, total) = view.progress(root_id);
++                                let editing = edit_state.is_some();
++                                Frame::new()
++                                    .fill(PANEL)
++                                    .stroke(Stroke::new(1.0, theme::BORDER_STRONG))
++                                    .corner_radius(CornerRadius::same(10))
++                                    .inner_margin(Margin::symmetric(14, 9))
++                                    .show(ui, |ui| {
++                                        ui.set_width(content_w - 28.0);
++                                        ui.horizontal(|ui| {
++                                            ui.label(
++                                                RichText::new("ГЛАВНАЯ ЦЕЛЬ ПРОЕКТА")
++                                                    .color(DIM)
++                                                    .size(herness_ui::typography::px(10.0))
++                                                    .strong(),
++                                            );
++                                            ui.label(
++                                                RichText::new(format!("● {}", root.current.status.label()))
++                                                    .color(goal_status_color(root.current.status))
++                                                    .size(herness_ui::typography::px(11.5)),
++                                            );
++                                            ui.label(
++                                                RichText::new(format!(
++                                                    "v{} · {} · {}",
++                                                    root.current.revision,
++                                                    root.current.author.label(),
++                                                    goal_short_at(&root.current.at)
++                                                ))
++                                                .color(goal_author_color(root.current.author))
++                                                .size(herness_ui::typography::px(10.5)),
++                                            );
++                                        });
++                                        ui.add(
++                                            Label::new(
++                                                RichText::new(&root.current.statement)
++                                                    .size(herness_ui::typography::px(18.0))
++                                                    .strong()
++                                                    .color(TEXT),
++                                            )
++                                            .wrap(),
++                                        );
++                                        ui.add(
++                                            Label::new(
++                                                RichText::new(format!(
++                                                    "Done when: {}",
++                                                    root.current.done_when
++                                                ))
++                                                .color(DIM)
++                                                .size(herness_ui::typography::px(11.5)),
++                                            )
++                                            .wrap(),
++                                        );
++                                        ui.horizontal(|ui| {
++                                            let progress = if total > 0 {
++                                                format!("{done} из {total} подцелей")
++                                            } else {
++                                                "подцелей пока нет".to_string()
++                                            };
++                                            ui.label(
++                                                RichText::new(progress)
++                                                    .color(if total > 0 && done == total { OK } else { TEXT })
++                                                    .size(herness_ui::typography::px(12.0))
++                                                    .strong(),
++                                            );
++                                            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
++                                                if !editing && small_btn(ui, "✎ Изменить").clicked() {
++                                                    select_after = Some(root.current.goal_id.clone());
++                                                    start_edit = Some(GoalEditMode::Edit);
++                                                }
++                                                if !editing && small_btn(ui, "Открыть").clicked() {
++                                                    select_after = Some(root.current.goal_id.clone());
++                                                }
++                                            });
++                                        });
++                                    });
++                            }
++                            ui.add_space(5.0);
++                            let editing = edit_state.is_some();
++                            ui.allocate_ui_with_layout(
++                                egui::vec2(content_w, body_h),
++                                Layout::left_to_right(Align::Min),
++                                |ui| {
++                                    ui.spacing_mut().item_spacing.x = 12.0;
++                                    ui.allocate_ui_with_layout(
++                                        egui::vec2(tree_w, body_h),
++                                        Layout::top_down(Align::Min),
++                                        |ui| {
++                                            Frame::new()
++                                                .fill(PANEL)
++                                                .stroke(Stroke::new(1.0, theme::BORDER))
++                                                .corner_radius(CornerRadius::same(8))
++                                                .inner_margin(Margin::same(10))
++                                                .show(ui, |ui| {
++                                                    ui.set_width((tree_w - 20.0).max(100.0));
++                                                    ui.set_min_height((body_h - 20.0).max(80.0));
++                                                    ui.horizontal(|ui| {
++                                                        ui.label(
++                                                            RichText::new("Дерево целей")
++                                                                .color(TEXT)
++                                                                .size(herness_ui::typography::px(12.5))
++                                                                .strong(),
++                                                        );
++                                                        ui.label(
++                                                            RichText::new("сворачиваемое · клик → карточка")
++                                                                .color(DIM)
++                                                                .size(herness_ui::typography::px(10.5)),
++                                                        );
++                                                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
++                                                            if !editing && small_btn(ui, "+ Подцель").clicked() {
++                                                                start_edit = Some(GoalEditMode::AddChild);
++                                                            }
++                                                        });
++                                                    });
++                                                    ui.separator();
++                                                    let visible = goal_visible_rows(view, &collapsed);
++                                                    let tree_scroll_h = (body_h - 72.0).max(120.0);
++                                                    ScrollArea::vertical()
++                                                        .id_salt("goal-map-tree")
++                                                        .auto_shrink([false, false])
++                                                        .max_height(tree_scroll_h)
++                                                        .show(ui, |ui| {
++                                                            if visible.is_empty() {
++                                                                ui.label(
++                                                                    RichText::new("Подцелей пока нет. Нажмите «+ Подцель», чтобы добавить первую.")
++                                                                        .color(DIM)
++                                                                        .size(herness_ui::typography::px(12.0)),
++                                                                );
++                                                            }
++                                                            for (id, depth) in visible {
++                                                                let Some(node) = view.node(&id) else { continue };
++                                                                let progress = view.progress(&id);
++                                                                let is_collapsed = collapsed.contains(&id);
++                                                                let is_selected = selected_id.as_deref() == Some(id.as_str());
++                                                                if let Some(hit) = goal_tree_row_ui(
++                                                                    ui,
++                                                                    node,
++                                                                    depth,
++                                                                    progress,
++                                                                    is_collapsed,
++                                                                    is_selected,
++                                                                ) {
++                                                                    if !editing {
++                                                                        match hit {
++                                                                            GoalRowHit::Select => select_after = Some(id.clone()),
++                                                                            GoalRowHit::Toggle => toggle_after = Some(id.clone()),
++                                                                        }
++                                                                    }
++                                                                }
++                                                            }
++                                                        });
++                                                });
++                                        },
++                                    );
++                                    ui.allocate_ui_with_layout(
++                                        egui::vec2(inspector_w, body_h),
++                                        Layout::top_down(Align::Min),
++                                        |ui| {
++                                            Frame::new()
++                                                .fill(PANEL)
++                                                .stroke(Stroke::new(1.0, theme::BORDER))
++                                                .corner_radius(CornerRadius::same(8))
++                                                .inner_margin(Margin::same(10))
++                                                .show(ui, |ui| {
++                                                    ui.set_width((inspector_w - 20.0).max(100.0));
++                                                    ui.set_min_height((body_h - 20.0).max(80.0));
++                                                    let inner_scroll_h = (body_h - 68.0).max(120.0);
++                                                    let edit_scroll_h = (body_h - 235.0).max(120.0);
++                                                    if let Some(edit) = edit_state.as_mut() {
++                                                        goal_edit_form_ui(
++                                                            ui,
++                                                            edit,
++                                                            view,
++                                                            edit_scroll_h,
++                                                            &mut save_requested,
++                                                            &mut cancel_edit,
++                                                        );
++                                                    } else if let Some(node) = selected_id
++                                                        .as_deref()
++                                                        .and_then(|id| view.node(id))
++                                                    {
++                                                        let mut edit_request: Option<GoalEditMode> = None;
++                                                        goal_inspector_ui(
++                                                            ui,
++                                                            node,
++                                                            &tasks,
++                                                            inner_scroll_h,
++                                                            self.goal_scroll_history,
++                                                            &mut edit_request,
++                                                        );
++                                                        if let Some(mode) = edit_request {
++                                                            start_edit = Some(mode);
++                                                        }
++                                                    } else {
++                                                        ui.label(
++                                                            RichText::new("Выберите цель в дереве.")
++                                                                .color(DIM)
++                                                                .size(herness_ui::typography::px(12.0)),
++                                                        );
++                                                    }
++                                                });
++                                        },
++                                    );
++                                },
++                            );
++                        } else {
++                            let editing_root = edit_state
++                                .as_ref()
++                                .map(|e| e.mode == GoalEditMode::AddRoot)
++                                .unwrap_or(false);
++                            Frame::new()
++                                .fill(PANEL)
++                                .stroke(Stroke::new(1.0, theme::BORDER))
++                                .corner_radius(CornerRadius::same(8))
++                                .inner_margin(Margin::symmetric(16, 14))
++                                .show(ui, |ui| {
++                                    ui.set_width((modal_w - 24.0).min(760.0));
++                                    if let Some(edit) = edit_state.as_mut() {
++                                        if editing_root {
++                                            let scroll_h = (body_h - 255.0).max(120.0);
++                                            goal_edit_form_ui(
++                                                ui,
++                                                edit,
++                                                view,
++                                                scroll_h,
++                                                &mut save_requested,
++                                                &mut cancel_edit,
++                                            );
++                                        } else {
++                                            ui.label(
++                                                RichText::new("Сначала завершите или отмените текущую правку.")
++                                                    .color(DIM)
++                                                    .size(herness_ui::typography::px(12.0)),
++                                            );
++                                        }
++                                    } else {
++                                        ui.add_space(12.0);
++                                        ui.label(
++                                            RichText::new("Карта целей пока пуста")
++                                                .color(TEXT)
++                                                .size(herness_ui::typography::px(18.0))
++                                                .strong(),
++                                        );
++                                        ui.add(
++                                            Label::new(
++                                                RichText::new("Главная цель — это утверждение о будущем и критерий, по которому поймём, что оно наступило. Сформулируйте её первой; дальше её можно уточнять, а старые версии останутся.")
++                                                    .color(TEXT)
++                                                    .size(herness_ui::typography::px(12.5)),
++                                            )
++                                            .wrap(),
++                                        );
++                                        ui.add(
++                                            Label::new(
++                                                RichText::new("Пустая карта честная: демо-цели не подставляются. Всё сохраняется в goalmap.json.")
++                                                    .color(DIM)
++                                                    .size(herness_ui::typography::px(11.5)),
++                                            )
++                                            .wrap(),
++                                        );
++                                        ui.add_space(8.0);
++                                        if small_btn(ui, "Создать главную цель").clicked() {
++                                            start_edit = Some(GoalEditMode::AddRoot);
++                                        }
++                                    }
++                                });
++                        }
++                    }
++                }
++                ui.add_space(3.0);
++                ui.label(
++                    RichText::new("Только локальный файл карты · ревизии append-only · внешние правки перечитываются по mtime")
++                        .color(DIM)
++                        .size(herness_ui::typography::px(10.5)),
++                );
++            });
++
++        if let Some(id) = select_after {
++            self.goal_selected = Some(id);
++        }
++        if let Some(id) = toggle_after {
++            if !self.goal_collapsed.remove(&id) {
++                self.goal_collapsed.insert(id);
++            }
++        }
++        if clear_notice {
++            self.goal_notice = None;
++        }
++        if save_requested {
++            if let Some(mut edit) = edit_state.take() {
++                let change = match edit.mode {
++                    GoalEditMode::Edit => goal_map::GoalChange::Edit {
++                        goal_id: edit.goal_id.clone(),
++                        expected_revision: edit.expected_revision.unwrap_or(0),
++                    },
++                    GoalEditMode::AddChild => goal_map::GoalChange::AddChild {
++                        parent_id: edit.parent_id.clone().unwrap_or_default(),
++                        goal_id: edit.goal_id.clone(),
++                    },
++                    GoalEditMode::AddRoot => goal_map::GoalChange::CreateRoot {
++                        goal_id: edit.goal_id.clone(),
++                    },
++                };
++                let fields = goal_map::GoalFields {
++                    statement: edit.statement.clone(),
++                    done_when: edit.done_when.clone(),
++                    next_step: edit.next_step.clone(),
++                    status: edit.status,
++                    task_refs: goal_parse_refs(&edit.task_refs),
++                    evidence_refs: goal_parse_refs(&edit.evidence_refs),
++                };
++                match self.goal_map.save_change(
++                    &project_id,
++                    &project_title,
++                    change,
++                    fields,
++                    Author::Owner,
++                    &goal_map::now_utc(),
++                    &edit.why,
++                ) {
++                    Ok(rev) => {
++                        self.goal_selected = Some(rev.goal_id.clone());
++                        self.goal_notice = Some((
++                            format!("Сохранено: v{} · {}", rev.revision, rev.author.label()),
++                            false,
++                        ));
++                        edit_state = None;
++                    }
++                    Err(err) => {
++                        edit.error = Some(err.to_string());
++                        edit_state = Some(edit);
++                    }
++                }
++            }
++        }
++        if cancel_edit {
++            edit_state = None;
++        }
++        if let Some(mode) = start_edit {
++            if edit_state.is_none() {
++                if let Some(view) = &view {
++                    match mode {
++                        GoalEditMode::Edit => {
++                            if let Some(node) = self
++                                .goal_selected
++                                .as_deref()
++                                .and_then(|id| view.node(id))
++                            {
++                                edit_state = Some(GoalEditUi::from_node(node));
++                            }
++                        }
++                        GoalEditMode::AddChild => {
++                            if let Some(parent) = self
++                                .goal_selected
++                                .clone()
++                                .or_else(|| view.root_id.clone())
++                            {
++                                let id = goal_new_id(view);
++                                edit_state = Some(GoalEditUi::new_child(parent, id));
++                            }
++                        }
++                        GoalEditMode::AddRoot => {
++                            edit_state = Some(GoalEditUi::new_root(goal_new_id(view)));
++                        }
++                    }
++                }
++            }
++        }
++        if close || response.should_close() {
++            self.goal_map_open = false;
++            self.goal_edit = None;
++            self.goal_notice = None;
++        } else {
++            self.goal_edit = edit_state;
++        }
++    }
++
+     /// T-134: read-only панель заявок self-spawn (T-130). Owner-gate: approve/deny
+     /// делает только владелец через CLI; UI не вызывает approve/deny и не пишет state.
+     fn spawn_panel_ui(&mut self, ui: &mut egui::Ui) {
+@@ -4944,6 +5716,7 @@ impl eframe::App for HerenessApp {
+             });
+         self.cell_archive_confirm_ui(&ctx);
+         self.project_archive_confirm_ui(&ctx);
++        self.goal_map_ui(&ctx);
+         self.dense_tasks_ui(&ctx);
+         self.shortcuts_help_ui(&ctx);
+     }
+@@ -6681,6 +7454,632 @@ fn status_color_for_board(status: &str) -> Color32 {
+     }
+ }
+ 
++fn goal_status_color(status: GoalStatus) -> Color32 {
++    match status {
++        GoalStatus::Done => OK,
++        GoalStatus::Active => ACCENT,
++        GoalStatus::Waiting => WARN,
++        GoalStatus::Blocked => BAD,
++        GoalStatus::Draft | GoalStatus::Paused => DIM,
++    }
++}
++
++fn goal_author_color(author: Author) -> Color32 {
++    match author {
++        Author::Owner => ACCENT,
++        Author::Agent => theme::VIOLET,
++    }
++}
++
++fn goal_short_at(at: &str) -> String {
++    let trimmed = at.trim();
++    if trimmed.is_empty() {
++        return "—".to_string();
++    }
++    let compact = trimmed.replace('T', " ");
++    compact.chars().take(16).collect()
++}
++
++fn goal_parse_refs(text: &str) -> Vec<String> {
++    let mut out: Vec<String> = Vec::new();
++    for raw in text.split(|c| c == ',' || c == ';' || c == '\n') {
++        let value = raw.trim();
++        if !value.is_empty() && !out.iter().any(|existing| existing == value) {
++            out.push(value.to_string());
++        }
++    }
++    out
++}
++
++fn goal_task_count_text(count: usize) -> String {
++    match count {
++        0 => String::new(),
++        1 => "1 задача".to_string(),
++        2..=4 => format!("{count} задачи"),
++        _ => format!("{count} задач"),
++    }
++}
++
++fn goal_new_id(view: &goal_map::GoalView) -> String {
++    for _ in 0..50 {
++        let id = format!("g-{}", herness_ui::room::rand_hex(5));
++        if !view.nodes.contains_key(&id) {
++            return id;
++        }
++    }
++    format!("g-{}", goal_map::now_utc().replace([':', 'T', 'Z', '-'], ""))
++}
++
++fn goal_visible_rows(
++    view: &goal_map::GoalView,
++    collapsed: &BTreeSet<String>,
++) -> Vec<(String, usize)> {
++    fn walk(
++        view: &goal_map::GoalView,
++        id: &str,
++        depth: usize,
++        collapsed: &BTreeSet<String>,
++        out: &mut Vec<(String, usize)>,
++    ) {
++        let Some(node) = view.node(id) else { return };
++        out.push((id.to_string(), depth));
++        if !collapsed.contains(id) {
++            for child in &node.children {
++                walk(view, child, depth + 1, collapsed, out);
++            }
++        }
++    }
++    let mut out = Vec::new();
++    if let Some(root_id) = &view.root_id {
++        if let Some(root) = view.node(root_id) {
++            for child in &root.children {
++                walk(view, child, 0, collapsed, &mut out);
++            }
++        }
++    }
++    out
++}
++
++fn goal_tree_row_ui(
++    ui: &mut egui::Ui,
++    node: &goal_map::GoalNode,
++    depth: usize,
++    progress: (usize, usize),
++    collapsed: bool,
++    selected: bool,
++) -> Option<GoalRowHit> {
++    let status_color = goal_status_color(node.current.status);
++    let (rect, _) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 42.0), egui::Sense::click());
++    let pointer_over = ui
++        .ctx()
++        .input(|i| i.pointer.hover_pos())
++        .map(|p| rect.contains(p))
++        .unwrap_or(false);
++    if selected || pointer_over {
++        let fill = if selected { theme::ACCENT_SELECTION } else { theme::S1_HOVER };
++        ui.painter().rect_filled(rect, CornerRadius::same(6), fill);
++    }
++    let inner = rect.shrink2(egui::vec2(6.0, 2.0));
++    let has_children = !node.children.is_empty();
++    ui.scope_builder(
++        egui::UiBuilder::new()
++            .max_rect(inner)
++            .layout(Layout::left_to_right(Align::Center)),
++        |ui| {
++            ui.spacing_mut().item_spacing.x = 5.0;
++            let indent = (depth as f32) * 16.0;
++            ui.add_space(indent);
++            let caret = if !has_children { " " } else if collapsed { "▸" } else { "▾" };
++            ui.add_sized(
++                [12.0, 22.0],
++                Label::new(RichText::new(caret).color(DIM).size(herness_ui::typography::px(11.0))),
++            );
++            ui.label(RichText::new("●").color(status_color).size(herness_ui::typography::px(11.0)));
++            let text_w = (inner.width() - 6.0 - indent - 24.0 - 150.0).max(100.0);
++            ui.allocate_ui_with_layout(
++                egui::vec2(text_w, inner.height()),
++                Layout::top_down(Align::LEFT),
++                |ui| {
++                    ui.spacing_mut().item_spacing.y = 1.0;
++                    let title_color = if node.current.status == GoalStatus::Done { DIM } else { TEXT };
++                    ui.allocate_ui_with_layout(
++                        egui::vec2(text_w, 20.0),
++                        Layout::left_to_right(Align::Center),
++                        |ui| {
++                            ui.add(
++                                Label::new(
++                                    RichText::new(&node.current.statement)
++                                        .color(title_color)
++                                        .size(herness_ui::typography::px(13.0))
++                                        .strong(),
++                                )
++                                .truncate(),
++                            );
++                        },
++                    );
++                    let next = node.current.next_step.trim();
++                    let sub = if next.is_empty() { "—".to_string() } else { format!("→ {next}") };
++                    ui.allocate_ui_with_layout(
++                        egui::vec2(text_w, 15.0),
++                        Layout::left_to_right(Align::Center),
++                        |ui| {
++                            ui.add(
++                                Label::new(
++                                    RichText::new(sub)
++                                        .color(DIM)
++                                        .size(herness_ui::typography::px(11.0)),
++                                )
++                                .truncate(),
++                            );
++                        },
++                    );
++                },
++            );
++            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
++                let count_text = if progress.1 > 0 {
++                    format!("{}/{}", progress.0, progress.1)
++                } else if !node.current.task_refs.is_empty() {
++                    goal_task_count_text(node.current.task_refs.len())
++                } else {
++                    String::new()
++                };
++                if !count_text.is_empty() {
++                    let count_color = if progress.1 > 0 && progress.0 == progress.1 { OK } else { DIM };
++                    ui.label(
++                        RichText::new(count_text)
++                            .color(count_color)
++                            .size(herness_ui::typography::px(11.5)),
++                    );
++                }
++                let chip_text = if node.current.author == Author::Agent {
++                    format!("v{} · агент", node.current.revision)
++                } else if selected {
++                    format!("v{} · {}", node.current.revision, node.current.author.label())
++                } else {
++                    format!("v{}", node.current.revision)
++                };
++                let chip_color = if node.current.author == Author::Agent {
++                    goal_author_color(Author::Agent)
++                } else if selected {
++                    ACCENT
++                } else {
++                    DIM
++                };
++                ui.label(
++                    RichText::new(chip_text)
++                        .color(chip_color)
++                        .size(herness_ui::typography::px(10.5)),
++                );
++            });
++        },
++    );
++    ui.painter().hline(
++        rect.x_range(),
++        rect.bottom(),
++        Stroke::new(1.0, theme::BORDER_SUBTLE),
++    );
++    let response = ui.interact(
++        rect,
++        ui.make_persistent_id(("goal-row", node.current.goal_id.as_str())),
++        egui::Sense::click(),
++    );
++    if response.clicked() {
++        let hit_caret = response
++            .interact_pointer_pos()
++            .map(|p| p.x <= rect.left() + 6.0 + (depth as f32) * 16.0 + 18.0)
++            .unwrap_or(false);
++        if has_children && hit_caret {
++            Some(GoalRowHit::Toggle)
++        } else {
++            Some(GoalRowHit::Select)
++        }
++    } else {
++        None
++    }
++}
++
++fn goal_refs_block_ui(ui: &mut egui::Ui, label: &str, refs: &[String], tasks: &[BoardTask], empty: &str) {
++    ui.label(
++        RichText::new(label)
++            .color(DIM)
++            .size(herness_ui::typography::px(10.0)),
++    );
++    if refs.is_empty() {
++        ui.label(RichText::new(empty).color(DIM).size(herness_ui::typography::px(11.5)));
++        return;
++    }
++    for reference in refs {
++        let text = match tasks.iter().find(|task| task.id == *reference) {
++            Some(task) => format!("{reference} · {}", task.subject),
++            None => reference.clone(),
++        };
++        ui.horizontal_wrapped(|ui| {
++            ui.label(RichText::new("•").color(ACCENT).size(herness_ui::typography::px(11.0)));
++            ui.add(
++                Label::new(RichText::new(text).color(TEXT).size(herness_ui::typography::px(11.5)))
++                    .wrap(),
++            );
++        });
++    }
++}
++
++fn goal_inspector_ui(
++    ui: &mut egui::Ui,
++    node: &goal_map::GoalNode,
++    tasks: &[BoardTask],
++    scroll_h: f32,
++    scroll_to_history: bool,
++    edit_request: &mut Option<GoalEditMode>,
++) {
++    ui.horizontal(|ui| {
++        ui.label(
++            RichText::new("ЦЕЛЬ")
++                .color(DIM)
++                .size(herness_ui::typography::px(10.5))
++                .strong(),
++        );
++        let status_color = goal_status_color(node.current.status);
++        ui.label(
++            RichText::new(format!("● {}", node.current.status.label()))
++                .color(status_color)
++                .size(herness_ui::typography::px(12.0)),
++        );
++        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
++            if small_btn(ui, "✎ Изменить").clicked() {
++                *edit_request = Some(GoalEditMode::Edit);
++            }
++        });
++    });
++    ui.separator();
++    let mut area = ScrollArea::vertical();
++    if scroll_to_history {
++        area = area.stick_to_bottom(true);
++    }
++    area
++        .id_salt(("goal-inspector", node.current.goal_id.as_str()))
++        .auto_shrink([false, false])
++        .max_height(scroll_h)
++        .show(ui, |ui| {
++            ui.add(
++                Label::new(
++                    RichText::new(&node.current.statement)
++                        .size(herness_ui::typography::px(18.0))
++                        .strong()
++                        .color(TEXT),
++                )
++                .wrap(),
++            );
++            ui.horizontal_wrapped(|ui| {
++                let author_color = goal_author_color(node.current.author);
++                ui.label(
++                    RichText::new(format!("v{} · {}", node.current.revision, node.current.author.label()))
++                        .color(author_color)
++                        .size(herness_ui::typography::px(11.0))
++                        .strong(),
++                );
++                ui.label(
++                    RichText::new(goal_short_at(&node.current.at))
++                        .color(DIM)
++                        .size(herness_ui::typography::px(11.0)),
++                );
++            });
++            if !node.current.next_step.trim().is_empty() || node.current.status == GoalStatus::Active {
++                ui.add_space(6.0);
++                Frame::new()
++                    .fill(theme::INFO_TINT)
++                    .stroke(Stroke::new(1.0, theme::INFO_BORDER))
++                    .corner_radius(CornerRadius::same(6))
++                    .inner_margin(Margin::symmetric(10, 7))
++                    .show(ui, |ui| {
++                        ui.label(
++                            RichText::new("Следующий шаг")
++                                .color(ACCENT)
++                                .size(herness_ui::typography::px(10.0))
++                                .strong(),
++                        );
++                        let next = node.current.next_step.trim();
++                        ui.add(
++                            Label::new(
++                                RichText::new(if next.is_empty() { "—" } else { next })
++                                    .color(TEXT)
++                                    .size(herness_ui::typography::px(12.5)),
++                            )
++                            .wrap(),
++                        );
++                    });
++            }
++            ui.add_space(6.0);
++            ui.label(
++                RichText::new("Критерий готовности · done_when")
++                    .color(DIM)
++                    .size(herness_ui::typography::px(10.0)),
++            );
++            ui.add(
++                Label::new(
++                    RichText::new(&node.current.done_when)
++                        .color(TEXT)
++                        .size(herness_ui::typography::px(12.5)),
++                )
++                .wrap(),
++            );
++            ui.add_space(6.0);
++            goal_refs_block_ui(ui, "ЗАДАЧИ", &node.current.task_refs, tasks, "Задач пока нет.");
++            ui.add_space(4.0);
++            goal_refs_block_ui(
++                ui,
++                "ДОКАЗАТЕЛЬСТВА",
++                &node.current.evidence_refs,
++                tasks,
++                "Ссылок-доказательств пока нет.",
++            );
++            ui.add_space(8.0);
++            ui.separator();
++            ui.label(
++                RichText::new(format!(
++                    "ИСТОРИЯ ФОРМУЛИРОВКИ · {} {}",
++                    node.history.len(),
++                    if node.history.len() == 1 { "версия" } else { "версии" }
++                ))
++                .color(DIM)
++                .size(herness_ui::typography::px(10.0))
++                .strong(),
++            );
++            for (index, rev) in node.history.iter().enumerate().rev() {
++                let prev = index.checked_sub(1).and_then(|i| node.history.get(i));
++                let diffs = goal_map::diff_revision(prev, rev);
++                let author_color = goal_author_color(rev.author);
++                ui.add_space(5.0);
++                ui.horizontal_wrapped(|ui| {
++                    ui.label(
++                        RichText::new(format!("v{}", rev.revision))
++                            .color(author_color)
++                            .size(herness_ui::typography::px(11.5))
++                            .strong(),
++                    );
++                    ui.label(
++                        RichText::new(rev.author.label())
++                            .color(author_color)
++                            .size(herness_ui::typography::px(11.0)),
++                    );
++                    ui.label(
++                        RichText::new(goal_short_at(&rev.at))
++                            .color(DIM)
++                            .size(herness_ui::typography::px(10.5)),
++                    );
++                });
++                if !rev.why.trim().is_empty() {
++                    ui.add(
++                        Label::new(
++                            RichText::new(format!("почему: {}", rev.why))
++                                .color(DIM)
++                                .size(herness_ui::typography::px(11.0)),
++                        )
++                        .wrap(),
++                    );
++                }
++                if prev.is_none() {
++                    ui.label(
++                        RichText::new("первая версия")
++                            .color(DIM)
++                            .size(herness_ui::typography::px(10.5)),
++                    );
++                } else if diffs.is_empty() {
++                    ui.label(
++                        RichText::new("поля не менялись")
++                            .color(DIM)
++                            .size(herness_ui::typography::px(10.5)),
++                    );
++                }
++                for diff in diffs {
++                    ui.label(
++                        RichText::new(format!("{}:", diff.label))
++                            .color(DIM)
++                            .size(herness_ui::typography::px(10.5)),
++                    );
++                    ui.add(
++                        Label::new(
++                            RichText::new(format!("было: {}", diff.old))
++                                .color(DIM)
++                                .size(herness_ui::typography::px(11.0)),
++                        )
++                        .wrap(),
++                    );
++                    ui.add(
++                        Label::new(
++                            RichText::new(format!("стало: {}", diff.new))
++                                .color(TEXT)
++                                .size(herness_ui::typography::px(11.0)),
++                        )
++                        .wrap(),
++                    );
++                }
++                if index > 0 {
++                    ui.separator();
++                }
++            }
++        });
++}
++
++fn goal_edit_form_ui(
++    ui: &mut egui::Ui,
++    edit: &mut GoalEditUi,
++    view: &goal_map::GoalView,
++    scroll_h: f32,
++    save_requested: &mut bool,
++    cancel_edit: &mut bool,
++) {
++    let title = match edit.mode {
++        GoalEditMode::Edit => "Редактировать цель",
++        GoalEditMode::AddChild => "Новая подцель",
++        GoalEditMode::AddRoot => "Создать главную цель",
++    };
++    ui.horizontal(|ui| {
++        ui.label(
++            RichText::new(title)
++                .color(TEXT)
++                .size(herness_ui::typography::px(16.0))
++                .strong(),
++        );
++        ui.label(
++            RichText::new(match edit.mode {
++                GoalEditMode::Edit => format!(
++                    "v{} → v{}",
++                    edit.expected_revision.unwrap_or(0),
++                    edit.expected_revision.unwrap_or(0) + 1
++                ),
++                GoalEditMode::AddChild => "v1 · новая ветка".to_string(),
++                GoalEditMode::AddRoot => "v1 · первая цель".to_string(),
++            })
++            .color(DIM)
++            .size(herness_ui::typography::px(11.0)),
++        );
++    });
++    ui.label(
++        RichText::new(match edit.mode {
++            GoalEditMode::Edit => "Сохраним новую ревизию; старые останутся в истории.",
++            GoalEditMode::AddChild => "Подцель появится внутри выбранной цели. Её можно будет уточнять так же.",
++            GoalEditMode::AddRoot => "Цель — это утверждение и способ проверить, что оно наступило.",
++        })
++        .color(DIM)
++        .size(herness_ui::typography::px(11.0)),
++    );
++    if edit.mode == GoalEditMode::AddChild {
++        if let Some(parent_id) = &edit.parent_id {
++            if let Some(parent) = view.node(parent_id) {
++                ui.add(
++                    Label::new(
++                        RichText::new(format!("Родитель: {}", parent.current.statement))
++                            .color(DIM)
++                            .size(herness_ui::typography::px(11.0)),
++                    )
++                    .truncate(),
++                );
++            }
++        }
++    }
++    ui.separator();
++    ScrollArea::vertical()
++        .id_salt(("goal-edit", edit.goal_id.as_str()))
++        .auto_shrink([false, false])
++        .max_height(scroll_h)
++        .show(ui, |ui| {
++            ui.label(RichText::new("Формулировка").color(DIM).size(herness_ui::typography::px(10.5)));
++            ui.add(
++                TextEdit::multiline(&mut edit.statement)
++                    .desired_rows(2)
++                    .desired_width(f32::INFINITY)
++                    .hint_text("Одно-два простых предложения: к чему идём…"),
++            );
++            ui.label(
++                RichText::new("Критерий готовности · done_when")
++                    .color(DIM)
++                    .size(herness_ui::typography::px(10.5)),
++            );
++            ui.add(
++                TextEdit::multiline(&mut edit.done_when)
++                    .desired_rows(2)
++                    .desired_width(f32::INFINITY)
++                    .hint_text("По какому наблюдаемому признаку поймём, что готово…"),
++            );
++            ui.label(RichText::new("Следующий шаг").color(DIM).size(herness_ui::typography::px(10.5)));
++            ui.add(
++                TextEdit::singleline(&mut edit.next_step)
++                    .desired_width(f32::INFINITY)
++                    .hint_text("Что делаем сейчас или что ждёт владельца…"),
++            );
++            ui.horizontal(|ui| {
++                ui.label(RichText::new("Статус").color(DIM).size(herness_ui::typography::px(10.5)));
++                egui::ComboBox::from_id_salt(("goal-edit-status", edit.goal_id.as_str()))
++                    .selected_text(edit.status.label())
++                    .show_ui(ui, |ui| {
++                        for status in GoalStatus::ALL {
++                            ui.selectable_value(&mut edit.status, status, status.label());
++                        }
++                    });
++            });
++            if edit.status == GoalStatus::Done {
++                ui.label(
++                    RichText::new("Для статуса «готова» нужна хотя бы одна ссылка-доказательство.")
++                        .color(WARN)
++                        .size(herness_ui::typography::px(10.5)),
++                );
++            }
++            egui::CollapsingHeader::new(
++                RichText::new("Задачи и доказательства · ссылки")
++                    .color(DIM)
++                    .size(herness_ui::typography::px(11.0)),
++            )
++            .id_salt(("goal-edit-refs", edit.goal_id.as_str()))
++            .default_open(false)
++            .show(ui, |ui| {
++                ui.label(
++                    RichText::new("Задачи · id через запятую")
++                        .color(DIM)
++                        .size(herness_ui::typography::px(10.5)),
++                );
++                ui.add(
++                    TextEdit::singleline(&mut edit.task_refs)
++                        .desired_width(f32::INFINITY)
++                        .hint_text("например T-339, T-340"),
++                );
++                ui.label(
++                    RichText::new("Доказательства · ссылки через запятую")
++                        .color(DIM)
++                        .size(herness_ui::typography::px(10.5)),
++                );
++                ui.add(
++                    TextEdit::singleline(&mut edit.evidence_refs)
++                        .desired_width(f32::INFINITY)
++                        .hint_text("например lab/reports/T-339.md, docs/GOAL.md"),
++                );
++            });
++        });
++    ui.label(
++        RichText::new("Почему изменилось · why")
++            .color(DIM)
++            .size(herness_ui::typography::px(10.5)),
++    );
++    ui.add(
++        TextEdit::singleline(&mut edit.why)
++            .desired_width(f32::INFINITY)
++            .hint_text("Коротко: что стало яснее или что изменилось…"),
++    );
++    if let Some(err) = &edit.error {
++        Frame::new()
++            .fill(theme::DANGER_TINT)
++            .stroke(Stroke::new(1.0, theme::DANGER_BORDER))
++            .corner_radius(CornerRadius::same(6))
++            .inner_margin(Margin::symmetric(8, 5))
++            .show(ui, |ui| {
++                ui.add(
++                    Label::new(RichText::new(err).color(WARN).size(herness_ui::typography::px(11.0)))
++                        .wrap(),
++                );
++            });
++    }
++    ui.add_space(4.0);
++    ui.horizontal(|ui| {
++        let save_label = match edit.mode {
++            GoalEditMode::Edit => format!(
++                "Сохранить как v{}",
++                edit.expected_revision.unwrap_or(0) + 1
++            ),
++            _ => "Создать".to_string(),
++        };
++        if small_btn(ui, &save_label).clicked() {
++            *save_requested = true;
++        }
++        if small_btn(ui, "Отменить").clicked() {
++            *cancel_edit = true;
++        }
++    });
++    ui.label(
++        RichText::new("Новая ревизия: автор — владелец. Если файл на диске уже изменился, сохранение остановится и попросит перечитать.")
++            .color(DIM)
++            .size(herness_ui::typography::px(10.5)),
++    );
++}
++
+ fn dense_status_color(kind: DenseStatusKind) -> Color32 {
+     match kind {
+         DenseStatusKind::Pending => WARN,
+diff --git a/src/goal_map.rs b/src/goal_map.rs
+new file mode 100644
+index 0000000..8486c2e
+--- /dev/null
++++ b/src/goal_map.rs
+@@ -0,0 +1,1116 @@
++//! D-131 / T-339: persistent goal map R1.
++//!
++//! The on-disk truth is an append-only revision log per project:
++//! `data/goalmap.json` with schema `herness.goalmap.r1`. A goal is created by
++//! its revision 1; every later wording/criterion/status/parent/refs change is
++//! another revision. Current goal state is derived from the latest revision,
++//! so old formulations are never overwritten. External agents edit the same
++//! file (append a revision with `author: "agent"` and `why`); the UI reloads
++//! it by file stamp and refuses stale optimistic edits.
++
++use serde::{Deserialize, Serialize};
++use std::collections::BTreeMap;
++use std::fmt;
++use std::fs;
++use std::path::{Path, PathBuf};
++use std::time::SystemTime;
++
++pub const SCHEMA: &str = "herness.goalmap.r1";
++pub const FILE_NAME: &str = "goalmap.json";
++
++/// UTC timestamp used in revisions (RFC3339, seconds, Z).
++pub fn now_utc() -> String {
++    chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, true)
++}
++
++#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq, Hash)]
++#[serde(rename_all = "lowercase")]
++pub enum Author {
++    Owner,
++    Agent,
++}
++
++impl Author {
++    pub fn label(self) -> &'static str {
++        match self {
++            Author::Owner => "владелец",
++            Author::Agent => "агент",
++        }
++    }
++}
++
++#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq, Hash)]
++#[serde(rename_all = "lowercase")]
++pub enum GoalStatus {
++    Draft,
++    Active,
++    Waiting,
++    Blocked,
++    Done,
++    Paused,
++}
++
++impl GoalStatus {
++    pub const ALL: [GoalStatus; 6] = [
++        GoalStatus::Draft,
++        GoalStatus::Active,
++        GoalStatus::Waiting,
++        GoalStatus::Blocked,
++        GoalStatus::Done,
++        GoalStatus::Paused,
++    ];
++
++    pub fn label(self) -> &'static str {
++        match self {
++            GoalStatus::Draft => "черновик",
++            GoalStatus::Active => "в работе",
++            GoalStatus::Waiting => "ждёт",
++            GoalStatus::Blocked => "заблокирована",
++            GoalStatus::Done => "готова",
++            GoalStatus::Paused => "на паузе",
++        }
++    }
++}
++
++#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
++#[serde(deny_unknown_fields)]
++pub struct GoalRevision {
++    pub goal_id: String,
++    pub revision: u32,
++    #[serde(default)]
++    pub parent_id: Option<String>,
++    pub statement: String,
++    pub done_when: String,
++    #[serde(default)]
++    pub next_step: String,
++    pub status: GoalStatus,
++    #[serde(default)]
++    pub task_refs: Vec<String>,
++    #[serde(default)]
++    pub evidence_refs: Vec<String>,
++    pub author: Author,
++    pub at: String,
++    pub why: String,
++}
++
++#[derive(Clone, Debug, Default, Serialize, Deserialize)]
++#[serde(deny_unknown_fields)]
++pub struct GoalProject {
++    #[serde(default)]
++    pub title: String,
++    #[serde(default)]
++    pub revisions: Vec<GoalRevision>,
++}
++
++#[derive(Clone, Debug, Serialize, Deserialize)]
++#[serde(deny_unknown_fields)]
++pub struct GoalMapFile {
++    pub schema: String,
++    #[serde(default)]
++    pub projects: BTreeMap<String, GoalProject>,
++}
++
++impl Default for GoalMapFile {
++    fn default() -> Self {
++        Self::empty()
++    }
++}
++
++impl GoalMapFile {
++    pub fn empty() -> Self {
++        Self { schema: SCHEMA.to_string(), projects: BTreeMap::new() }
++    }
++
++    pub fn view(&self, project_id: &str) -> Result<GoalView, String> {
++        match self.projects.get(project_id) {
++            Some(project) => build_view(project, project_id),
++            None => Ok(GoalView::empty(project_id, project_id)),
++        }
++    }
++
++    /// Append one revision to the project, creating the project if needed.
++    /// The whole resulting file is validated before it is returned.
++    pub fn apply_change(
++        &mut self,
++        project_id: &str,
++        project_title: &str,
++        change: GoalChange,
++        fields: GoalFields,
++        author: Author,
++        at: &str,
++        why: &str,
++    ) -> Result<GoalRevision, GoalEditError> {
++        validate_file(self).map_err(GoalEditError::InvalidFile)?;
++        if project_id.trim().is_empty() {
++            return Err(GoalEditError::Validation("пустой id проекта".to_string()));
++        }
++        let before_len = self.projects.get(project_id).map(|p| p.revisions.len()).unwrap_or(0);
++        let project = self.projects.entry(project_id.to_string()).or_default();
++        if !project_title.trim().is_empty() {
++            project.title = project_title.trim().to_string();
++        }
++        match apply_change(project, change, fields, author, at, why) {
++            Ok(rev) => {
++                if let Err(err) = validate_file(self) {
++                    if let Some(p) = self.projects.get_mut(project_id) {
++                        p.revisions.truncate(before_len);
++                    }
++                    return Err(GoalEditError::InvalidFile(err));
++                }
++                Ok(rev)
++            }
++            Err(err) => Err(err),
++        }
++    }
++}
++
++/// A new revision snapshot supplied by the editor (UI or tests).
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub struct GoalFields {
++    pub statement: String,
++    pub done_when: String,
++    pub next_step: String,
++    pub status: GoalStatus,
++    pub task_refs: Vec<String>,
++    pub evidence_refs: Vec<String>,
++}
++
++impl GoalFields {
++    pub fn from_revision(rev: &GoalRevision) -> Self {
++        Self {
++            statement: rev.statement.clone(),
++            done_when: rev.done_when.clone(),
++            next_step: rev.next_step.clone(),
++            status: rev.status,
++            task_refs: rev.task_refs.clone(),
++            evidence_refs: rev.evidence_refs.clone(),
++        }
++    }
++
++    pub fn normalized(&self) -> Result<Self, GoalEditError> {
++        let statement = self.statement.trim().to_string();
++        let done_when = self.done_when.trim().to_string();
++        let next_step = self.next_step.trim().to_string();
++        if statement.is_empty() {
++            return Err(GoalEditError::Validation("формулировка цели не может быть пустой".into()));
++        }
++        if done_when.is_empty() {
++            return Err(GoalEditError::Validation(
++                "критерий готовности (done_when) не может быть пустым".into(),
++            ));
++        }
++        let task_refs = normalize_refs(&self.task_refs);
++        let evidence_refs = normalize_refs(&self.evidence_refs);
++        if self.status == GoalStatus::Done && evidence_refs.is_empty() {
++            return Err(GoalEditError::Validation(
++                "для статуса «готова» добавьте хотя бы одну ссылку-доказательство".into(),
++            ));
++        }
++        Ok(Self { statement, done_when, next_step, status: self.status, task_refs, evidence_refs })
++    }
++}
++
++fn normalize_refs(refs: &[String]) -> Vec<String> {
++    let mut out: Vec<String> = Vec::new();
++    for value in refs {
++        let trimmed = value.trim();
++        if !trimmed.is_empty() && !out.iter().any(|existing| existing == trimmed) {
++            out.push(trimmed.to_string());
++        }
++    }
++    out
++}
++
++/// The only structural operations supported by R1. Reparenting/deletion are
++/// intentionally absent; wording/criterion/status/tasks/evidence edits use Edit.
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub enum GoalChange {
++    Edit { goal_id: String, expected_revision: u32 },
++    AddChild { parent_id: String, goal_id: String },
++    CreateRoot { goal_id: String },
++}
++
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub enum GoalEditError {
++    Validation(String),
++    Conflict { expected: u32, actual: u32 },
++    FileChanged,
++    InvalidFile(String),
++    Io(String),
++}
++
++impl fmt::Display for GoalEditError {
++    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++        match self {
++            GoalEditError::Validation(msg) => write!(f, "{msg}"),
++            GoalEditError::Conflict { expected, actual } => write!(
++                f,
++                "ревизия устарела: форма ожидала v{expected}, на диске уже v{actual} — перечитайте карту и повторите"
++            ),
++            GoalEditError::FileChanged => {
++                write!(f, "файл карты изменился на диске — перечитайте карту и повторите")
++            }
++            GoalEditError::InvalidFile(msg) => write!(f, "файл карты не принят: {msg}"),
++            GoalEditError::Io(msg) => write!(f, "{msg}"),
++        }
++    }
++}
++
++impl std::error::Error for GoalEditError {}
++
++fn validate_revision_fields(rev: &GoalRevision) -> Result<(), String> {
++    if rev.goal_id.trim().is_empty() {
++        return Err("пустой goal_id".to_string());
++    }
++    if rev.revision == 0 {
++        return Err(format!("{}: revision должен быть >= 1", rev.goal_id));
++    }
++    if rev.statement.trim().is_empty() {
++        return Err(format!("{}: пустая формулировка", rev.goal_id));
++    }
++    if rev.done_when.trim().is_empty() {
++        return Err(format!("{}: пустой done_when", rev.goal_id));
++    }
++    if rev.at.trim().is_empty() {
++        return Err(format!("{}: пустое время ревизии", rev.goal_id));
++    }
++    if rev.why.trim().is_empty() {
++        return Err(format!("{}: пустой why у ревизии", rev.goal_id));
++    }
++    if rev.task_refs.iter().any(|r| r.trim().is_empty()) {
++        return Err(format!("{}: пустая ссылка в task_refs", rev.goal_id));
++    }
++    if rev.evidence_refs.iter().any(|r| r.trim().is_empty()) {
++        return Err(format!("{}: пустая ссылка в evidence_refs", rev.goal_id));
++    }
++    if rev.status == GoalStatus::Done && rev.evidence_refs.iter().all(|r| r.trim().is_empty()) {
++        return Err(format!(
++            "{}: статус done требует хотя бы одну ссылку-доказательство в evidence_refs",
++            rev.goal_id
++        ));
++    }
++    Ok(())
++}
++
++#[derive(Clone, Debug)]
++pub struct GoalNode {
++    pub current: GoalRevision,
++    /// Ascending by revision number; every version is kept forever.
++    pub history: Vec<GoalRevision>,
++    pub children: Vec<String>,
++}
++
++#[derive(Clone, Debug, Default)]
++pub struct GoalView {
++    pub project_id: String,
++    pub title: String,
++    pub root_id: Option<String>,
++    pub nodes: BTreeMap<String, GoalNode>,
++    /// Preorder from root; only current goal ids.
++    pub order: Vec<String>,
++}
++
++impl GoalView {
++    pub fn empty(project_id: &str, title: &str) -> Self {
++        Self {
++            project_id: project_id.to_string(),
++            title: title.to_string(),
++            root_id: None,
++            nodes: BTreeMap::new(),
++            order: Vec::new(),
++        }
++    }
++
++    pub fn node(&self, id: &str) -> Option<&GoalNode> {
++        self.nodes.get(id)
++    }
++
++    /// Direct subgoals: (done, total). Parent is not auto-done because of
++    /// this counter; its own status stays derived from its own revisions.
++    pub fn progress(&self, id: &str) -> (usize, usize) {
++        let Some(node) = self.nodes.get(id) else {
++            return (0, 0);
++        };
++        let total = node.children.len();
++        let done = node
++            .children
++            .iter()
++            .filter(|child| self.nodes.get(*child).map(|n| n.current.status == GoalStatus::Done).unwrap_or(false))
++            .count();
++        (done, total)
++    }
++
++    pub fn total_revisions(&self) -> usize {
++        self.nodes.values().map(|node| node.history.len()).sum()
++    }
++}
++
++/// Build and validate the current tree for one project. The current state of
++/// each goal is its highest revision; history is kept ascending.
++pub fn build_view(project: &GoalProject, project_id: &str) -> Result<GoalView, String> {
++    let mut grouped: BTreeMap<String, Vec<GoalRevision>> = BTreeMap::new();
++    let mut first_order: Vec<String> = Vec::new();
++    for rev in &project.revisions {
++        validate_revision_fields(rev)?;
++        if !grouped.contains_key(&rev.goal_id) {
++            first_order.push(rev.goal_id.clone());
++        }
++        grouped.entry(rev.goal_id.clone()).or_default().push(rev.clone());
++    }
++    if grouped.is_empty() {
++        return Ok(GoalView::empty(project_id, &project.title));
++    }
++
++    let mut current: BTreeMap<String, GoalRevision> = BTreeMap::new();
++    let mut history: BTreeMap<String, Vec<GoalRevision>> = BTreeMap::new();
++    for (goal_id, mut revisions) in grouped {
++        revisions.sort_by_key(|r| r.revision);
++        for (index, rev) in revisions.iter().enumerate() {
++            let expected = (index + 1) as u32;
++            if rev.revision != expected {
++                return Err(format!(
++                    "{goal_id}: ревизии должны идти 1..N без пропусков и дубликатов (ожидалась v{expected}, есть v{})",
++                    rev.revision
++                ));
++            }
++        }
++        let latest = revisions.last().expect("non-empty revisions").clone();
++        current.insert(goal_id.clone(), latest);
++        history.insert(goal_id, revisions);
++    }
++
++    let mut roots: Vec<String> = Vec::new();
++    for (goal_id, rev) in &current {
++        match &rev.parent_id {
++            None => roots.push(goal_id.clone()),
++            Some(parent) => {
++                if parent == goal_id {
++                    return Err(format!("{goal_id}: цель не может быть родителем сама себе"));
++                }
++                if !current.contains_key(parent) {
++                    return Err(format!("{goal_id}: родитель {parent} не найден"));
++                }
++            }
++        }
++    }
++    if roots.len() != 1 {
++        return Err(format!(
++            "в проекте должна быть ровно одна главная цель без parent_id (сейчас {})",
++            roots.len()
++        ));
++    }
++    let root_id = roots[0].clone();
++
++    let mut children: BTreeMap<String, Vec<String>> = BTreeMap::new();
++    for goal_id in &first_order {
++        if let Some(parent) = current.get(goal_id).and_then(|r| r.parent_id.clone()) {
++            children.entry(parent).or_default().push(goal_id.clone());
++        }
++    }
++
++    let mut order: Vec<String> = Vec::new();
++    let mut stack: Vec<String> = vec![root_id.clone()];
++    while let Some(goal_id) = stack.pop() {
++        order.push(goal_id.clone());
++        if let Some(kids) = children.get(&goal_id) {
++            for kid in kids.iter().rev() {
++                stack.push(kid.clone());
++            }
++        }
++    }
++    if order.len() != current.len() {
++        return Err("дерево целей содержит цикл или недостижимую от главной цели ветку".to_string());
++    }
++
++    let mut nodes: BTreeMap<String, GoalNode> = BTreeMap::new();
++    for (goal_id, rev) in current {
++        let kids = children.get(&goal_id).cloned().unwrap_or_default();
++        nodes.insert(
++            goal_id.clone(),
++            GoalNode {
++                current: rev,
++                history: history.remove(&goal_id).unwrap_or_default(),
++                children: kids,
++            },
++        );
++    }
++    Ok(GoalView { project_id: project_id.to_string(), title: project.title.clone(), root_id: Some(root_id), nodes, order })
++}
++
++pub fn validate_file(file: &GoalMapFile) -> Result<(), String> {
++    if file.schema != SCHEMA {
++        return Err(format!(
++            "ожидалась схема {SCHEMA}, в файле {:?}",
++            file.schema
++        ));
++    }
++    for (project_id, project) in &file.projects {
++        if project_id.trim().is_empty() {
++            return Err("пустой id проекта в projects".to_string());
++        }
++        build_view(project, project_id).map_err(|err| format!("проект {project_id}: {err}"))?;
++    }
++    Ok(())
++}
++
++/// Append a revision to a project. Existing revisions are never edited.
++pub fn apply_change(
++    project: &mut GoalProject,
++    change: GoalChange,
++    fields: GoalFields,
++    author: Author,
++    at: &str,
++    why: &str,
++) -> Result<GoalRevision, GoalEditError> {
++    let fields = fields.normalized()?;
++    let why = why.trim().to_string();
++    if why.is_empty() {
++        return Err(GoalEditError::Validation("заполните «почему изменилось» (why)".into()));
++    }
++    let at = at.trim().to_string();
++    if at.is_empty() {
++        return Err(GoalEditError::Validation("пустое время ревизии".into()));
++    }
++    let before = build_view(project, "_").map_err(GoalEditError::InvalidFile)?;
++
++    let (goal_id, revision, parent_id) = match change {
++        GoalChange::Edit { goal_id, expected_revision } => {
++            let Some(node) = before.nodes.get(&goal_id) else {
++                return Err(GoalEditError::Validation(format!("цель {goal_id} не найдена")));
++            };
++            let actual = node.current.revision;
++            if actual != expected_revision {
++                return Err(GoalEditError::Conflict { expected: expected_revision, actual });
++            }
++            (goal_id, actual + 1, node.current.parent_id.clone())
++        }
++        GoalChange::AddChild { parent_id, goal_id } => {
++            if before.nodes.contains_key(&goal_id) {
++                return Err(GoalEditError::Validation(format!("цель {goal_id} уже существует")));
++            }
++            if !before.nodes.contains_key(&parent_id) {
++                return Err(GoalEditError::Validation(format!("родитель {parent_id} не найден")));
++            }
++            if before.nodes.len() >= 200 {
++                return Err(GoalEditError::Validation("в проекте уже слишком много целей (200)".into()));
++            }
++            (goal_id, 1, Some(parent_id))
++        }
++        GoalChange::CreateRoot { goal_id } => {
++            if before.root_id.is_some() || !before.nodes.is_empty() {
++                return Err(GoalEditError::Validation(
++                    "главная цель уже существует — откройте её для редактирования".into(),
++                ));
++            }
++            (goal_id, 1, None)
++        }
++    };
++    if goal_id.trim().is_empty() {
++        return Err(GoalEditError::Validation("пустой goal_id".into()));
++    }
++
++    let rev = GoalRevision {
++        goal_id: goal_id.clone(),
++        revision,
++        parent_id,
++        statement: fields.statement,
++        done_when: fields.done_when,
++        next_step: fields.next_step,
++        status: fields.status,
++        task_refs: fields.task_refs,
++        evidence_refs: fields.evidence_refs,
++        author,
++        at,
++        why,
++    };
++    project.revisions.push(rev.clone());
++    if let Err(err) = build_view(project, "_") {
++        project.revisions.pop();
++        return Err(GoalEditError::Validation(err));
++    }
++    Ok(rev)
++}
++
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub struct GoalFieldDiff {
++    pub field: &'static str,
++    pub label: &'static str,
++    pub old: String,
++    pub new: String,
++}
++
++fn refs_text(refs: &[String]) -> String {
++    if refs.is_empty() {
++        "—".to_string()
++    } else {
++        refs.join(", ")
++    }
++}
++
++/// Field-level diff between consecutive revisions for the history view.
++pub fn diff_revision(prev: Option<&GoalRevision>, current: &GoalRevision) -> Vec<GoalFieldDiff> {
++    let Some(prev) = prev else {
++        return Vec::new();
++    };
++    let mut out = Vec::new();
++    if prev.statement != current.statement {
++        out.push(GoalFieldDiff { field: "statement", label: "Формулировка", old: prev.statement.clone(), new: current.statement.clone() });
++    }
++    if prev.done_when != current.done_when {
++        out.push(GoalFieldDiff { field: "done_when", label: "Критерий готовности", old: prev.done_when.clone(), new: current.done_when.clone() });
++    }
++    if prev.next_step != current.next_step {
++        out.push(GoalFieldDiff { field: "next_step", label: "Следующий шаг", old: prev.next_step.clone(), new: current.next_step.clone() });
++    }
++    if prev.status != current.status {
++        out.push(GoalFieldDiff { field: "status", label: "Статус", old: prev.status.label().to_string(), new: current.status.label().to_string() });
++    }
++    if prev.parent_id != current.parent_id {
++        out.push(GoalFieldDiff { field: "parent_id", label: "Родитель", old: prev.parent_id.clone().unwrap_or_else(|| "—".into()), new: current.parent_id.clone().unwrap_or_else(|| "—".into()) });
++    }
++    if prev.task_refs != current.task_refs {
++        out.push(GoalFieldDiff { field: "task_refs", label: "Задачи", old: refs_text(&prev.task_refs), new: refs_text(&current.task_refs) });
++    }
++    if prev.evidence_refs != current.evidence_refs {
++        out.push(GoalFieldDiff { field: "evidence_refs", label: "Доказательства", old: refs_text(&prev.evidence_refs), new: refs_text(&current.evidence_refs) });
++    }
++    out
++}
++
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++struct FileStamp {
++    modified: Option<SystemTime>,
++    len: u64,
++}
++
++fn file_stamp(path: &Path) -> Option<FileStamp> {
++    let meta = fs::metadata(path).ok()?;
++    Some(FileStamp { modified: meta.modified().ok(), len: meta.len() })
++}
++
++fn revision_count(file: &GoalMapFile) -> usize {
++    file.projects.values().map(|p| p.revisions.len()).sum()
++}
++
++fn last_author(file: &GoalMapFile) -> Option<Author> {
++    file.projects.values().flat_map(|p| p.revisions.iter()).last().map(|r| r.author)
++}
++
++/// Result of checking whether data/goalmap.json changed on disk.
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub enum GoalSync {
++    Unchanged,
++    Reloaded { added_revisions: usize, last_author: Option<Author> },
++    Error(String),
++}
++
++/// File-backed goal map with mtime/len reload and fresh-disk revision guard.
++pub struct GoalMapStore {
++    pub path: PathBuf,
++    pub file: Option<GoalMapFile>,
++    pub warning: Option<String>,
++    stamp: Option<FileStamp>,
++}
++
++impl GoalMapStore {
++    pub fn load(path: impl AsRef<Path>) -> Self {
++        let mut store = Self {
++            path: path.as_ref().to_path_buf(),
++            file: None,
++            warning: None,
++            stamp: None,
++        };
++        let _ = store.reload_from_disk();
++        store
++    }
++
++    fn reload_from_disk(&mut self) -> Result<(usize, Option<Author>), String> {
++        let old_count = self.file.as_ref().map(revision_count).unwrap_or(0);
++        let stamp = file_stamp(&self.path);
++        match fs::read_to_string(&self.path) {
++            Ok(text) => {
++                let parsed = match serde_json::from_str::<GoalMapFile>(&text) {
++                    Ok(file) => file,
++                    Err(err) => {
++                        let msg = format!("goalmap.json не разобран: {err}");
++                        self.file = None;
++                        self.warning = Some(msg.clone());
++                        self.stamp = stamp;
++                        return Err(msg);
++                    }
++                };
++                if let Err(err) = validate_file(&parsed) {
++                    let msg = format!("goalmap.json не прошёл проверку: {err}");
++                    self.file = None;
++                    self.warning = Some(msg.clone());
++                    self.stamp = stamp;
++                    return Err(msg);
++                }
++                let count = revision_count(&parsed);
++                let latest_author = last_author(&parsed);
++                self.file = Some(parsed);
++                self.warning = None;
++                self.stamp = stamp;
++                Ok((count.saturating_sub(old_count), latest_author))
++            }
++            Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
++                self.file = Some(GoalMapFile::empty());
++                self.warning = None;
++                self.stamp = None;
++                Ok((0, None))
++            }
++            Err(err) => {
++                let msg = format!("не прочитать {}: {err}", self.path.display());
++                self.file = None;
++                self.warning = Some(msg.clone());
++                self.stamp = stamp;
++                Err(msg)
++            }
++        }
++    }
++
++    /// Reload only when the file stamp (mtime + length) changed. Never
++    /// silently overwrites anything: this only reads.
++    pub fn sync_from_disk(&mut self) -> GoalSync {
++        if file_stamp(&self.path) == self.stamp {
++            return GoalSync::Unchanged;
++        }
++        match self.reload_from_disk() {
++            Ok((added_revisions, last_author)) => GoalSync::Reloaded { added_revisions, last_author },
++            Err(err) => GoalSync::Error(err),
++        }
++    }
++
++    pub fn view(&self, project_id: &str) -> Result<GoalView, String> {
++        match &self.file {
++            Some(file) => file.view(project_id),
++            None => Err(self.warning.clone().unwrap_or_else(|| "карта целей не прочитана".to_string())),
++        }
++    }
++
++    /// Append a revision to the freshest disk file, then atomically replace it.
++    /// For Edit, expected_revision is checked against the fresh disk state.
++    /// The file stamp is checked again just before replace (no lost update
++    /// when another writer changed it during this operation).
++    pub fn save_change(
++        &mut self,
++        project_id: &str,
++        project_title: &str,
++        change: GoalChange,
++        fields: GoalFields,
++        author: Author,
++        at: &str,
++        why: &str,
++    ) -> Result<GoalRevision, GoalEditError> {
++        let stamp_before = file_stamp(&self.path);
++        let mut file = match fs::read_to_string(&self.path) {
++            Ok(text) => {
++                let parsed = serde_json::from_str::<GoalMapFile>(&text).map_err(|err| {
++                    GoalEditError::InvalidFile(format!("goalmap.json не разобран: {err}"))
++                })?;
++                validate_file(&parsed).map_err(GoalEditError::InvalidFile)?;
++                parsed
++            }
++            Err(err) if err.kind() == std::io::ErrorKind::NotFound => GoalMapFile::empty(),
++            Err(err) => {
++                return Err(GoalEditError::Io(format!("не прочитать {}: {err}", self.path.display())));
++            }
++        };
++        let rev = file.apply_change(project_id, project_title, change, fields, author, at, why)?;
++        validate_file(&file).map_err(GoalEditError::InvalidFile)?;
++        let text = serde_json::to_string_pretty(&file)
++            .map_err(|err| GoalEditError::Io(err.to_string()))?
++            + "\n";
++        if let Some(parent) = self.path.parent() {
++            fs::create_dir_all(parent)
++                .map_err(|err| GoalEditError::Io(format!("не создать {}: {err}", parent.display())))?;
++        }
++        let tmp = self.path.with_extension("json.tmp");
++        fs::write(&tmp, text)
++            .map_err(|err| GoalEditError::Io(format!("не записать {}: {err}", tmp.display())))?;
++        if file_stamp(&self.path) != stamp_before {
++            let _ = fs::remove_file(&tmp);
++            return Err(GoalEditError::FileChanged);
++        }
++        fs::rename(&tmp, &self.path).map_err(|err| {
++            let _ = fs::remove_file(&tmp);
++            GoalEditError::Io(format!("не заменить {}: {err}", self.path.display()))
++        })?;
++        self.file = Some(file);
++        self.warning = None;
++        self.stamp = file_stamp(&self.path);
++        Ok(rev)
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    fn fields(statement: &str, status: GoalStatus) -> GoalFields {
++        GoalFields {
++            statement: statement.to_string(),
++            done_when: "Владелец видит результат и может его открыть.".to_string(),
++            next_step: "Показать владельцу.".to_string(),
++            status,
++            task_refs: vec!["T-339".to_string()],
++            evidence_refs: vec!["lab/reports/T-339.md".to_string()],
++        }
++    }
++
++    fn temp_path(label: &str) -> PathBuf {
++        let dir = std::env::temp_dir().join(format!(
++            "herness-goalmap-{label}-{}-{}",
++            std::process::id(),
++            crate::room::rand_hex(6)
++        ));
++        std::fs::create_dir_all(&dir).unwrap();
++        dir.join(FILE_NAME)
++    }
++
++    #[test]
++    fn root_edit_and_add_child_append_revisions_and_keep_old_ones() {
++        let mut project = GoalProject { title: "herness".into(), revisions: Vec::new() };
++        let root = apply_change(
++            &mut project,
++            GoalChange::CreateRoot { goal_id: "g-root".into() },
++            fields("Первая формулировка", GoalStatus::Active),
++            Author::Owner,
++            "2026-12-18T09:00:00Z",
++            "первая формулировка",
++        )
++        .unwrap();
++        assert_eq!(root.revision, 1);
++        assert!(root.parent_id.is_none());
++
++        let edited = apply_change(
++            &mut project,
++            GoalChange::Edit { goal_id: "g-root".into(), expected_revision: 1 },
++            fields("Вторая формулировка", GoalStatus::Active),
++            Author::Owner,
++            "2026-12-18T09:05:00Z",
++            "уточнили формулировку",
++        )
++        .unwrap();
++        assert_eq!(edited.revision, 2);
++        assert_eq!(project.revisions.len(), 2);
++        assert_eq!(project.revisions[0].statement, "Первая формулировка");
++        assert_eq!(project.revisions[1].statement, "Вторая формулировка");
++
++        let child = apply_change(
++            &mut project,
++            GoalChange::AddChild { parent_id: "g-root".into(), goal_id: "g-1".into() },
++            fields("Подцель", GoalStatus::Active),
++            Author::Owner,
++            "2026-12-18T09:06:00Z",
++            "новая подцель",
++        )
++        .unwrap();
++        assert_eq!(child.revision, 1);
++        assert_eq!(child.parent_id.as_deref(), Some("g-root"));
++        let view = build_view(&project, "main").unwrap();
++        assert_eq!(view.root_id.as_deref(), Some("g-root"));
++        assert_eq!(view.nodes["g-root"].current.statement, "Вторая формулировка");
++        assert_eq!(view.nodes["g-root"].history.len(), 2);
++        assert_eq!(view.nodes["g-root"].children, vec!["g-1".to_string()]);
++        assert_eq!(view.nodes["g-1"].history.len(), 1);
++        assert_eq!(view.progress("g-root"), (0, 1));
++        assert_eq!(project.revisions.len(), 3);
++    }
++
++    #[test]
++    fn edit_with_stale_expected_revision_conflicts_without_changing_project() {
++        let mut project = GoalProject::default();
++        apply_change(
++            &mut project,
++            GoalChange::CreateRoot { goal_id: "g-root".into() },
++            fields("Первая", GoalStatus::Active),
++            Author::Owner,
++            "t1",
++            "first",
++        )
++        .unwrap();
++        let before = project.revisions.clone();
++        let err = apply_change(
++            &mut project,
++            GoalChange::Edit { goal_id: "g-root".into(), expected_revision: 9 },
++            fields("Чужая", GoalStatus::Active),
++            Author::Owner,
++            "t2",
++            "stale",
++        )
++        .unwrap_err();
++        assert_eq!(err, GoalEditError::Conflict { expected: 9, actual: 1 });
++        assert_eq!(project.revisions, before);
++    }
++
++    #[test]
++    fn done_requires_evidence_refs_and_empty_fields_are_rejected() {
++        let mut project = GoalProject::default();
++        let mut f = fields("Цель", GoalStatus::Done);
++        f.evidence_refs.clear();
++        let err = apply_change(
++            &mut project,
++            GoalChange::CreateRoot { goal_id: "g-root".into() },
++            f,
++            Author::Owner,
++            "t1",
++            "why",
++        )
++        .unwrap_err();
++        assert!(matches!(err, GoalEditError::Validation(_)));
++        assert!(project.revisions.is_empty());
++
++        let mut empty = fields("   ", GoalStatus::Active);
++        empty.done_when.clear();
++        assert!(matches!(empty.normalized(), Err(GoalEditError::Validation(_))));
++        let mut f = fields("Цель", GoalStatus::Done);
++        f.evidence_refs = vec!["  ".into()];
++        assert!(matches!(
++            apply_change(
++                &mut project,
++                GoalChange::CreateRoot { goal_id: "g-root".into() },
++                f,
++                Author::Owner,
++                "t1",
++                "why"
++            )
++            .unwrap_err(),
++            GoalEditError::Validation(_)
++        ));
++    }
++
++    #[test]
++    fn second_root_and_bad_tree_shapes_are_rejected() {
++        let mut project = GoalProject::default();
++        apply_change(
++            &mut project,
++            GoalChange::CreateRoot { goal_id: "g-root".into() },
++            fields("root", GoalStatus::Active),
++            Author::Owner,
++            "t1",
++            "first",
++        )
++        .unwrap();
++        let err = apply_change(
++            &mut project,
++            GoalChange::CreateRoot { goal_id: "g-other".into() },
++            fields("second root", GoalStatus::Active),
++            Author::Owner,
++            "t2",
++            "no",
++        )
++        .unwrap_err();
++        assert!(matches!(err, GoalEditError::Validation(_)));
++        assert_eq!(project.revisions.len(), 1);
++
++        // A manually corrupted project: self-parent, missing parent, or cycle.
++        let mut bad = project.clone();
++        let mut child = apply_change(
++            &mut bad,
++            GoalChange::AddChild { parent_id: "g-root".into(), goal_id: "g-1".into() },
++            fields("child", GoalStatus::Active),
++            Author::Owner,
++            "t3",
++            "child",
++        )
++        .unwrap();
++        child.parent_id = Some("g-1".into());
++        bad.revisions.pop();
++        bad.revisions.push(child);
++        assert!(build_view(&bad, "main").is_err());
++
++        let mut gap = project.clone();
++        let mut rev = gap.revisions[0].clone();
++        rev.revision = 3;
++        gap.revisions = vec![rev];
++        assert!(build_view(&gap, "main").is_err());
++    }
++
++    #[test]
++    fn external_agent_revision_is_reloaded_by_stamp_and_keeps_history() {
++        let path = temp_path("external");
++        let mut store = GoalMapStore::load(&path);
++        assert_eq!(store.sync_from_disk(), GoalSync::Unchanged);
++        let root = store
++            .save_change(
++                "main",
++                "herness",
++                GoalChange::CreateRoot { goal_id: "g-root".into() },
++                fields("Формулировка владельца", GoalStatus::Active),
++                Author::Owner,
++                "2026-12-18T09:00:00Z",
++                "первая формулировка",
++            )
++            .unwrap();
++        assert_eq!(root.revision, 1);
++        // Simulate an external agent editing the same on-disk JSON contract.
++        let text = std::fs::read_to_string(&path).unwrap();
++        let mut file: GoalMapFile = serde_json::from_str(&text).unwrap();
++        let mut agent = file.projects["main"].revisions[0].clone();
++        agent.revision = 2;
++        agent.author = Author::Agent;
++        agent.at = "2026-12-18T09:10:00Z".into();
++        agent.why = "агент уточнил формулировку по свидетельству".into();
++        agent.statement = "Формулировка агента".into();
++        agent.next_step = "Проверить с владельцем.".into();
++        file.projects.get_mut("main").unwrap().revisions.push(agent);
++        std::fs::write(&path, serde_json::to_string_pretty(&file).unwrap() + "\n").unwrap();
++
++        let sync = store.sync_from_disk();
++        assert_eq!(
++            sync,
++            GoalSync::Reloaded { added_revisions: 1, last_author: Some(Author::Agent) }
++        );
++        let view = store.view("main").unwrap();
++        let node = view.node("g-root").unwrap();
++        assert_eq!(node.current.statement, "Формулировка агента");
++        assert_eq!(node.current.author, Author::Agent);
++        assert_eq!(node.history.len(), 2);
++        assert_eq!(node.history[0].statement, "Формулировка владельца");
++        assert_eq!(node.history[1].why, "агент уточнил формулировку по свидетельству");
++        let _ = std::fs::remove_dir_all(path.parent().unwrap());
++    }
++
++    #[test]
++    fn stale_save_after_external_edit_conflicts_and_preserves_disk_revision() {
++        let path = temp_path("conflict");
++        let mut store = GoalMapStore::load(&path);
++        store
++            .save_change(
++                "main",
++                "herness",
++                GoalChange::CreateRoot { goal_id: "g-root".into() },
++                fields("Владелец v1", GoalStatus::Active),
++                Author::Owner,
++                "2026-12-18T09:00:00Z",
++                "первая",
++            )
++            .unwrap();
++        let mut file: GoalMapFile =
++            serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
++        let mut agent = file.projects["main"].revisions[0].clone();
++        agent.revision = 2;
++        agent.author = Author::Agent;
++        agent.at = "2026-12-18T09:10:00Z".into();
++        agent.why = "агентская правка".into();
++        agent.statement = "Агент v2".into();
++        file.projects.get_mut("main").unwrap().revisions.push(agent);
++        std::fs::write(&path, serde_json::to_string_pretty(&file).unwrap() + "\n").unwrap();
++
++        // UI form still thinks it edits v1. Store re-reads fresh disk file,
++        // sees v2, refuses; the agent revision stays in the file.
++        let err = store
++            .save_change(
++                "main",
++                "herness",
++                GoalChange::Edit { goal_id: "g-root".into(), expected_revision: 1 },
++                fields("Владелец v2 (stale)", GoalStatus::Active),
++                Author::Owner,
++                "2026-12-18T09:20:00Z",
++                "устаревшая форма",
++            )
++            .unwrap_err();
++        assert_eq!(err, GoalEditError::Conflict { expected: 1, actual: 2 });
++        let after: GoalMapFile =
++            serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
++        assert_eq!(after.projects["main"].revisions.len(), 2);
++        assert_eq!(after.projects["main"].revisions.last().unwrap().statement, "Агент v2");
++        assert_eq!(after.projects["main"].revisions.last().unwrap().author, Author::Agent);
++        let _ = std::fs::remove_dir_all(path.parent().unwrap());
++    }
++
++    #[test]
++    fn add_child_after_external_change_keeps_agent_revision_and_appends() {
++        let path = temp_path("addchild");
++        let mut store = GoalMapStore::load(&path);
++        store
++            .save_change(
++                "main",
++                "herness",
++                GoalChange::CreateRoot { goal_id: "g-root".into() },
++                fields("root", GoalStatus::Active),
++                Author::Owner,
++                "t1",
++                "root",
++            )
++            .unwrap();
++        let mut file: GoalMapFile =
++            serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
++        let mut agent = file.projects["main"].revisions[0].clone();
++        agent.revision = 2;
++        agent.author = Author::Agent;
++        agent.at = "t2".into();
++        agent.why = "external wording".into();
++        agent.statement = "root by agent".into();
++        file.projects.get_mut("main").unwrap().revisions.push(agent);
++        std::fs::write(&path, serde_json::to_string_pretty(&file).unwrap() + "\n").unwrap();
++
++        let child = store
++            .save_change(
++                "main",
++                "herness",
++                GoalChange::AddChild { parent_id: "g-root".into(), goal_id: "g-1".into() },
++                fields("child", GoalStatus::Active),
++                Author::Owner,
++                "t3",
++                "new child",
++            )
++            .unwrap();
++        assert_eq!(child.revision, 1);
++        let after: GoalMapFile =
++            serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
++        let revisions = &after.projects["main"].revisions;
++        assert!(revisions.iter().any(|r| r.why == "external wording"));
++        assert_eq!(revisions.iter().filter(|r| r.goal_id == "g-1").count(), 1);
++        assert_eq!(store.view("main").unwrap().nodes["g-root"].current.statement, "root by agent");
++        let _ = std::fs::remove_dir_all(path.parent().unwrap());
++    }
++
++    #[test]
++    fn invalid_file_fails_closed_and_save_does_not_overwrite_it() {
++        let path = temp_path("invalid");
++        std::fs::write(&path, "{ это не json").unwrap();
++        let broken = std::fs::read_to_string(&path).unwrap();
++        let mut store = GoalMapStore::load(&path);
++        assert!(store.warning.is_some());
++        assert!(store.view("main").is_err());
++        let err = store
++            .save_change(
++                "main",
++                "herness",
++                GoalChange::CreateRoot { goal_id: "g-root".into() },
++                fields("root", GoalStatus::Active),
++                Author::Owner,
++                "t1",
++                "root",
++            )
++            .unwrap_err();
++        assert!(matches!(err, GoalEditError::InvalidFile(_)));
++        assert_eq!(std::fs::read_to_string(&path).unwrap(), broken);
++        let _ = std::fs::remove_dir_all(path.parent().unwrap());
++    }
++
++    #[test]
++    fn diff_reports_statement_status_and_refs_changes() {
++        let prev = GoalRevision {
++            goal_id: "g".into(), revision: 1, parent_id: None,
++            statement: "old".into(), done_when: "d".into(), next_step: "".into(),
++            status: GoalStatus::Active, task_refs: vec![], evidence_refs: vec![],
++            author: Author::Owner, at: "t1".into(), why: "first".into(),
++        };
++        let mut cur = prev.clone();
++        cur.revision = 2;
++        cur.statement = "new".into();
++        cur.status = GoalStatus::Done;
++        cur.evidence_refs = vec!["report.md".into()];
++        cur.task_refs = vec!["T-1".into()];
++        let diffs = diff_revision(Some(&prev), &cur);
++        let fields: Vec<_> = diffs.iter().map(|d| d.field).collect();
++        assert_eq!(fields, vec!["statement", "status", "task_refs", "evidence_refs"]);
++        assert_eq!(diffs[0].old, "old");
++        assert_eq!(diffs[0].new, "new");
++        assert_eq!(diffs[1].new, "готова");
++        assert!(diff_revision(None, &prev).is_empty());
++    }
++}
+diff --git a/src/lib.rs b/src/lib.rs
+index 633b4ca..3bfc33d 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -21,6 +21,7 @@ pub mod live;
+ pub mod metrics;
+ pub mod plan;
+ pub mod focus;
++pub mod goal_map;
+ pub mod human;
+ pub mod room;
+ pub mod safe_mode;
+-- 
+2.53.0.windows.1
+

@@ -1,0 +1,81 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-339-GOALMAP-R1.md",
+      "sha256": "73f3da5191cb4ab19fa5363cfa979b626a0434416c12e65f79c9e4e0faed76d0"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-339-GOALMAP-R1.json",
+      "sha256": "d5962888d05fb8d8e101ac2aceffb90179146e2fb7f4dcdfc5831f47c05cdc12"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-339-evidence/t339-goalmap-main-1477x1014.png",
+      "sha256": "c305f269dae61804514895cddccb6f48eba21a9975a1f35c8416beb13b0b9bf8"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-339-evidence/t339-goalmap-history-1477x1014.png",
+      "sha256": "e9e984fede25631e12f6b5d15206413a61b0cd61025cfbb514ee12a878b8ee98"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-339-evidence/t339-goalmap-edit-1477x1014.png",
+      "sha256": "631f1271e58dd2acb15ff10edb0760b50dfa70e7b3220b7d32a5d843eb2aa302"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-339-evidence/t339-goalmap-empty-1477x1014.png",
+      "sha256": "18dbd77213d1c181ba4fd3edc8940b474af0f6859886ca02880fd2f898eca597"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-339-evidence/t339-sidebar-1280.png",
+      "sha256": "2bc4d884ab4c5271f5244380c0f627f882c4a3b0d5d8340287d1fb17524c5606"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-339-evidence/t339-sidebar-1477.png",
+      "sha256": "22fb813c1e7176ad809d81b07a7b46f754383d3af26109a73bc71987b19bf2b3"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-339-evidence/GOALMAP-R1.md",
+      "sha256": "c14195cbc620ce18e5f64f389cae4386180d10fead9b6edca7ec0e18888304ab"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-339-evidence/seed-goalmap-r5.json",
+      "sha256": "bdc9202e8b0e6115cb6f356a2b204cfacd6b68f4f7d2ae4bb6c7ab3a5acab9c8"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-339-evidence/ui-commit.txt",
+      "sha256": "bd2da92139998f9a68db7faf8bf51d02ba24eb6a33cd7e1eb3d320e4cc5b2127"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-339-evidence/ui.patch",
+      "sha256": "68c3d61b5b62456264d62fcaff5cc286308659572617f4d5886cf39f544a5ff9"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-339-evidence/README.md",
+      "sha256": "e82782590fbd60e337049ee09d7dc636706f495c6438524837d19a5fb00e6976"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-339-evidence/scope-check.txt",
+      "sha256": "3a99469be1aed57de9260c3cbf34e6e17f49d6613fbf315f17ce8064d8ac4a49"
+    },
+    {
+      "kind": "test",
+      "ref": "herness-ui-rs local commit bb7d12a on dece048: cargo test --release 154 lib + 8 bin passed 0 failed (9 goal_map tests + 2 UI t339 tests; T-331/T-332 regression kept); JSON seed parsed; link gate for T-339 clean",
+      "rc": 0
+    }
+  ],
+  "limitations": "T-339 PASS for local Goal Map R1 implementation in herness-ui-rs, local commit bb7d12a on dece048: new src/goal_map.rs persistent append-only revision log data/goalmap.json schema herness.goalmap.r1 + src/app.rs modal + docs/GOALMAP-R1.md. Sidebar «Карта целей» next to «Мои задачи»; pinned root statement/done_when/status/version/progress; compact collapsible tree status dots/done-of-total (2/3 etc) and caret; click → inspector with statement/done_when/next_step/status/tasks/evidence refs/history author/time/why + diff; owner edit (statement/done_when/next_step/status/why + collapsed refs) appends new revision author owner, old history preserved; add child creates new revision 1; revision guard expected_revision checked against fresh disk read, conflict/file-changed/atomic tmp replace; external agent edits same JSON (author agent, why) reloaded by modified+len file stamp with notice, no form overwrite; corrupt file fail-closed; honest empty state creates root; per-project maps. Tests: cargo test --release 154 lib + 8 bin passed; 9 goal_map tests + 2 UI tests; screenshots 1477x1014 main/history/edit/empty and sidebars 1280/1477 temp synthetic fixture; seed candidate docs/GOAL.md R5 in evidence; path %LOCALAPPDATA%\\herness-ui\\data\\goalmap.json (or %HERNESS_UI_HOME%\\data\\goalmap.json); active data not modified. No active deploy/CUA (lead deploys bb7d12a/ui.patch under active-guard and verifies live button→modal→row→inspector/history→edit/save→add child→reload); no new powers/network/LLM/keys; QF hold T-317 NO-GO/BLOCKED 0/4 and T-318 blocked unchanged. Push herness-ui 403 archived/read-only; local commit only; remote CI not run. R1 limitations: no delete/reparent/drag, acceptance/Decision, automatic goal done, structured evidence, auto task-goal linking, while-away, portfolio; external reload detector mtime+length (atomic replace recommended). Local link gate for T-339 0; pointer gate only unrelated pre-existing E2E report pointer remains."
+}
