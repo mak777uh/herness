@@ -2,7 +2,7 @@
 
 **Статус: PASS для ограниченного read-only среза «Результат».** В `herness-ui-rs` строки плотного modal стали кликабельными; клик открывает внутри того же modal короткий ответ простым языком и две свёрнутые секции «Подробности» и «Доказательства» на существующих `TaskResult.answer` / `TaskResult.evidence`. Кнопок «Принять / Нужна правка», acceptance и фейковых статусов нет. Старый UI сохранён. **Active deploy/restart не выполнялся** — это сделает lead под active-guard; no new powers/network/LLM/keys; QF-hold T-317 NO-GO/BLOCKED 0/4 и T-318 blocked остаются.
 
-**Код:** `herness-ui-rs`, local commit **`07f824a`** поверх `31475c0`; изменены [app.rs](C:/111/herness-ui-rs/src/app.rs) и [dense_tasks.rs](C:/111/herness-ui-rs/src/dense_tasks.rs). Push в `herness-ui` снова **403: remote archived/read-only**; коммит локальный, CI на remote не запускался. Патч для переноса/деплоя: [ui.patch](../tasks/T-329-evidence/ui.patch). Затронутые чужие unstaged runtime-файлы не staged/не изменены.
+**Код:** `herness-ui-rs`, local commit **`07f824a`** поверх `31475c0`; изменены app.rs и dense_tasks.rs в `herness-ui-rs`. Push в `herness-ui` снова **403: remote archived/read-only**; коммит локальный, CI на remote не запускался. Патч для переноса/деплоя: [ui.patch](../tasks/T-329-evidence/ui.patch). Затронутые чужие unstaged runtime-файлы не staged/не изменены.
 
 **Temp screenshot (synthetic fixture, 100 задач):** [t329-result-detail-ui.png](../tasks/T-329-evidence/t329-result-detail-ui.png) — 1920×1080 (запрошено 1600×900, DPI 120%), temp home/root; открыт `EU-017` через dev-env `HERNESS_UI_DENSE_TASK=EU-017` (эквивалент выбранной строки для screenshot; сам клик по строке реализован, но без active deploy вручную не проверялся).
 
