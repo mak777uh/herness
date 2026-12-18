@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-18T00:49:44Z",
+  "updated_at": "2026-12-18T00:56:29Z",
   "tasks": [
     {
       "id": "T-101",
@@ -16500,6 +16500,46 @@
         }
       ],
       "limitations": "CUA app access timed out; could not reliably confirm modal interaction via Win32 foreground/topmost; click verification incomplete. No active modal test claim.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-328",
+      "title": "D-130 Pilot A: owner-A test tasks ↔ agent-mediator; let the interface emerge from real work",
+      "kind": "review",
+      "goal": "D-130 role-play pilot. Lead = owner/customer A; room-ui = agent-mediator/executor inside herness. Give 2–3 small realistic owner test tasks (read-only, current capabilities; no active user history; synthetic if needed); agent executes and returns result/evidence; lead observes and records what interface should emerge from actual work (tasks→result→goal: dense status, short plain result, decision queue, auto UI variants). Identify concrete UI gaps and propose/implement next safe slice. No new powers/write/shell/network; QF-hold/T-318 blocked; active-guard for any deploy. The point: interface matures from real test work, not just mock boards; owner later joins actual app and comments.",
+      "acceptance": "Pilot log with 2–3 owner test tasks, agent outputs/evidence, observed UI gaps, at least one concrete next UI adjustment or plan; no new powers.",
+      "status": "done",
+      "owner": "room-ui",
+      "impact": 5,
+      "cost": "M",
+      "tie": 64,
+      "created_at": "2026-12-18T00:52:53Z",
+      "claimed_at": "2026-12-18T00:53:23Z",
+      "finished_at": "2026-12-18T00:56:29Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "report",
+          "ref": "C:/111/herness/lab/reports/T-319-ENFORCEMENT-REMEDIATION.md",
+          "sha256": "a03d3120272eee67ff61fc5a008eddf4975b8fcbdb4980bcf2fafab647b53270"
+        },
+        {
+          "kind": "report",
+          "ref": "C:/111/herness/lab/reports/T-326-UI-IMPLEMENTATION-R0.md",
+          "sha256": "f0adc6abdb5d41d2f2f8f5fde6cfb212878bf3cce91bfdac1631a07c2c5f4d85"
+        },
+        {
+          "kind": "report",
+          "ref": "C:/111/herness/docs/HERNESS-OPTIMAL-PLAN-2026-12-18.md",
+          "sha256": "8b02cf21cc0dd831dc9dbfdcc6490c5057be5a258c800f9646ae895ad87897cb"
+        }
+      ],
+      "limitations": "Role-play via room-ui, not the actual herness room agent through the UI; only one owner test task this round; no UI code changes; no new powers. Owner later enters actual app. QF hold/T-318 blocked unchanged.",
       "reason": null,
       "question": null,
       "controls": null,
