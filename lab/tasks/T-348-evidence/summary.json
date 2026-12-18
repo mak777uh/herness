@@ -24,7 +24,8 @@
     "c0142": "rc0",
     "build_musl": "rc0",
     "w03_review3": "9/9 rc0",
-    "repo_digest": "9/9 rc0"
+    "repo_digest": "9/9 rc0",
+    "manifest": "151 Python + 5 Rust; rust:sandbox_allowlist cargo-smoke 1/1 rc0"
   },
   "evidence_note": "Guest probes used custom evidence-only initramfs with sandbox_allowlist as /init; default boot initramfs restored check. main.rs reverted to pre-T-348 baseline to preserve W03 sealed hashes; no hs-core CLI/guest mode changes.",
   "not_claimed": [

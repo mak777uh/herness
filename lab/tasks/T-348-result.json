@@ -9,12 +9,12 @@
     {
       "kind": "file",
       "ref": "lab/reports/T-348-SECCOMP-ALLOWLIST.md",
-      "sha256": "a9206181f4445f80ac3a0d7792abcbb14cae63e3c4fcfa4e9a10eb304f349233"
+      "sha256": "db178be9ec0f6ebeb5799581ba207b995ea611641b7bc8602290f7f00d87d3cb"
     },
     {
       "kind": "file",
       "ref": "lab/reports/T-348-SECCOMP-ALLOWLIST.json",
-      "sha256": "2cde3be120c4382c16366ee6050c426451afc1f8423b7a8053b9a83502f46e59"
+      "sha256": "006b9333a9d38b0436368488aaf211daa46217857a54e3ba2cfad15f7039b48f"
     },
     {
       "kind": "file",
@@ -33,8 +33,13 @@
     },
     {
       "kind": "file",
+      "ref": "tests/test-manifest.json",
+      "sha256": "01652cd9d8190a0bec8f39c31cb6fab81972ba27411bbc733ed968ffb5d325b6"
+    },
+    {
+      "kind": "file",
       "ref": "lab/tasks/T-348-evidence/summary.json",
-      "sha256": "0e55e578b3de7f2d5fae9a2c11ab4ab8aad87d5b1a9874bb07a2a9ac5446c843"
+      "sha256": "90e3931e8d3ead6fb5758caae6eefbf4613c656b9f1a55afeb2cdbd403b38444"
     },
     {
       "kind": "file",
@@ -153,13 +158,18 @@
     },
     {
       "kind": "file",
+      "ref": "lab/tasks/T-348-evidence/manifest-smoke.log",
+      "sha256": "7185d32539a53bbb327531e21ed913acc7ca06b89a57d2dd6128da795e1e4128"
+    },
+    {
+      "kind": "file",
       "ref": "lab/tasks/T-348-evidence/record_t348.py",
       "sha256": "99d2549948c70cb8444d08b0a17a1a4dd29e2254fba6a9e5477dab8741c68977"
     },
     {
       "kind": "file",
       "ref": "lab/tasks/T-348-evidence/finalize_t348.py",
-      "sha256": "a7f8ae634d8dc3f2d82915b8c6b79794f613d65572c0c31e1c688a5f88faf86b"
+      "sha256": "23918df18fa6e0ab940cea87350b971320e7e1dc25a367fe074b2947eebec8ea"
     },
     {
       "kind": "file",

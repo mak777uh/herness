@@ -967,6 +967,19 @@
     "JOB_FD"
    ],
    "minimum_checks": 1
+  },
+  {
+   "id": "rust:sandbox_allowlist",
+   "runner": "cargo-smoke",
+   "binary": "sandbox_allowlist",
+   "args": [],
+   "expected_rc": 0,
+   "stdout_contains": [
+    "sandbox-allowlist:",
+    "unix stream не запрещён: да",
+    "packet EACCES: да"
+   ],
+   "minimum_checks": 1
   }
  ]
 }

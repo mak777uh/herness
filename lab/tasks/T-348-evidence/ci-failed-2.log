@@ -1,0 +1,39 @@
+гейты (профиль auto)	Покрытие test manifest	﻿2026-12-18T21:27:44.1714173Z ##[group]Run python bin/test_manifest.py --check
+гейты (профиль auto)	Покрытие test manifest	2026-12-18T21:27:44.1714595Z ^[[36;1mpython bin/test_manifest.py --check^[[0m
+гейты (профиль auto)	Покрытие test manifest	2026-12-18T21:27:44.1744375Z shell: /usr/bin/bash -e {0}
+гейты (профиль auto)	Покрытие test manifest	2026-12-18T21:27:44.1744655Z env:
+гейты (профиль auto)	Покрытие test manifest	2026-12-18T21:27:44.1745010Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+гейты (профиль auto)	Покрытие test manifest	2026-12-18T21:27:44.1745398Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+гейты (профиль auto)	Покрытие test manifest	2026-12-18T21:27:44.1745839Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+гейты (профиль auto)	Покрытие test manifest	2026-12-18T21:27:44.1746196Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+гейты (профиль auto)	Покрытие test manifest	2026-12-18T21:27:44.1746528Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+гейты (профиль auto)	Покрытие test manifest	2026-12-18T21:27:44.1747022Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+гейты (профиль auto)	Покрытие test manifest	2026-12-18T21:27:44.1747401Z ##[endgroup]
+гейты (профиль auto)	Покрытие test manifest	2026-12-18T21:27:44.3976537Z [FAIL] rust: для бинаря sandbox_allowlist нет cargo-smoke
+гейты (профиль auto)	Покрытие test manifest	2026-12-18T21:27:44.4052399Z ##[error]Process completed with exit code 1.
+негативные тесты инструмента	Покрытие test manifest	﻿2026-12-18T21:27:55.5905655Z ##[group]Run python bin/test_manifest.py --check
+негативные тесты инструмента	Покрытие test manifest	2026-12-18T21:27:55.5906027Z ^[[36;1mpython bin/test_manifest.py --check^[[0m
+негативные тесты инструмента	Покрытие test manifest	2026-12-18T21:27:55.5933452Z shell: /usr/bin/bash -e {0}
+негативные тесты инструмента	Покрытие test manifest	2026-12-18T21:27:55.5933744Z env:
+негативные тесты инструмента	Покрытие test manifest	2026-12-18T21:27:55.5934084Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+негативные тесты инструмента	Покрытие test manifest	2026-12-18T21:27:55.5934464Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+негативные тесты инструмента	Покрытие test manifest	2026-12-18T21:27:55.5934829Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+негативные тесты инструмента	Покрытие test manifest	2026-12-18T21:27:55.5935193Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+негативные тесты инструмента	Покрытие test manifest	2026-12-18T21:27:55.5935555Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+негативные тесты инструмента	Покрытие test manifest	2026-12-18T21:27:55.5935913Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+негативные тесты инструмента	Покрытие test manifest	2026-12-18T21:27:55.5936226Z   CARGO_HOME: /home/runner/.cargo
+негативные тесты инструмента	Покрытие test manifest	2026-12-18T21:27:55.5936487Z   CARGO_INCREMENTAL: 0
+негативные тесты инструмента	Покрытие test manifest	2026-12-18T21:27:55.5936747Z   CARGO_TERM_COLOR: always
+негативные тесты инструмента	Покрытие test manifest	2026-12-18T21:27:55.5936976Z ##[endgroup]
+негативные тесты инструмента	Покрытие test manifest	2026-12-18T21:27:55.8864985Z [FAIL] rust: для бинаря sandbox_allowlist нет cargo-smoke
+негативные тесты инструмента	Покрытие test manifest	2026-12-18T21:27:55.8956320Z ##[error]Process completed with exit code 1.
+Rust-тесты ядра	Rust manifest: lib, integration и binary smoke	﻿2026-12-18T21:27:49.5953922Z ##[group]Run python bin/test_manifest.py --run --rust-only
+Rust-тесты ядра	Rust manifest: lib, integration и binary smoke	2026-12-18T21:27:49.5954300Z ^[[36;1mpython bin/test_manifest.py --run --rust-only^[[0m
+Rust-тесты ядра	Rust manifest: lib, integration и binary smoke	2026-12-18T21:27:49.5975741Z shell: /usr/bin/bash -e {0}
+Rust-тесты ядра	Rust manifest: lib, integration и binary smoke	2026-12-18T21:27:49.5976072Z env:
+Rust-тесты ядра	Rust manifest: lib, integration и binary smoke	2026-12-18T21:27:49.5976297Z   CARGO_HOME: /home/runner/.cargo
+Rust-тесты ядра	Rust manifest: lib, integration и binary smoke	2026-12-18T21:27:49.5976539Z   CARGO_INCREMENTAL: 0
+Rust-тесты ядра	Rust manifest: lib, integration и binary smoke	2026-12-18T21:27:49.5976819Z   CARGO_TERM_COLOR: always
+Rust-тесты ядра	Rust manifest: lib, integration и binary smoke	2026-12-18T21:27:49.5977060Z ##[endgroup]
+Rust-тесты ядра	Rust manifest: lib, integration и binary smoke	2026-12-18T21:27:49.7926610Z [FAIL] rust: для бинаря sandbox_allowlist нет cargo-smoke
+Rust-тесты ядра	Rust manifest: lib, integration и binary smoke	2026-12-18T21:27:49.8020645Z ##[error]Process completed with exit code 1.

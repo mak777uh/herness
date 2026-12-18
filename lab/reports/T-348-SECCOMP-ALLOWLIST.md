@@ -43,6 +43,7 @@ New 15-instruction BPF allowlist in `sandbox.rs::program()`:
   - `vmlinuz-own-hardened2` kernel **6.18.60**: `sandbox-allowlist: ... 16/16 да` (`guest-vmlinuz-own-hardened2.out.txt`).
   - Guest exits 0 after probe (`Attempted to kill init! exitcode=0x00000000` is expected shutdown); no host active state touched. Default boot initramfs restored to `check` after evidence; custom allowlist initramfs is evidence-only under lab/tasks/T-348-evidence.
 - `bin/check_artifacts.py C-0141` / `C-0142` → rc0; old probe artifact expectations intact (`check-C-0141.log`, `check-C-0142.log`).
+- Rust test manifest: `tests/test-manifest.json` now registers `rust:sandbox_allowlist` as `cargo-smoke` (151 Python + 5 Rust entries); `bin/test_manifest.py --check` rc0 and `--run --only rust:sandbox_allowlist` **1/1 rc0** (`manifest-smoke.log`).
 - Build: `cargo build --release --target x86_64-unknown-linux-musl` with `CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER=rust-lld` → rc0 (`build-musl.log`). WSL native cargo test rc0 (259).
 
 ## Review / reproduce
