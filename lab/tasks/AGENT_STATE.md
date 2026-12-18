@@ -1,15 +1,14 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-18T21:55:15Z`; задач: 246; open: 2; active: 1; blocked: 56; done: 187; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-18T23:27:59Z`; задач: 246; open: 0; active: 1; blocked: 56; done: 189; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-350` — D-139 task comments: per-task chat-like comment thread incl. voice dictation + all comments in executor context pack
-- acceptance: Design/UX/spec + owner-approved staged implementation; ui_impact=yes needs screenshots/tests/live ui_evidence; no new powers; QF-hold unchanged.
+- готовых open-задач нет; см. вопросы и blocked.
 
 ## Активные
 
-- `T-347` — Independent acceptance: SUBMITTED → VERIFIED → ACCEPTED with separate verifier (design + slice) (owner: room-ui)
+- `T-351` — D-140 auto-pool design: auto checkboxes on goals/tasks, two scoped worker slots (global pool or own subgoals), claim→execute→submit→main/owner accept (owner: room-ui)
 
 ## Вопросы, требующие ответа
 

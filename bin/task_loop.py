@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -44,6 +45,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--questions")
     parser.add_argument("--attempts")
     parser.add_argument("--stuck")
+    parser.add_argument("--comments", help="taskcomments.json (default: рядом с board или HERNESS_TASK_COMMENTS)")
     parser.add_argument("--out-dir")
     parser.add_argument("--workdir", help="рабочий каталог executor")
     parser.add_argument("--timeout", type=int, default=600, help="секунд на один запуск executor")
@@ -51,6 +53,9 @@ def main(argv: list[str] | None = None) -> int:
     if not args.executor:
         print("FAIL: executor не задан", file=sys.stderr)
         return 2
+    comments_path = Path(args.comments) if args.comments else (
+        Path(os.environ["HERNESS_TASK_COMMENTS"]) if os.environ.get("HERNESS_TASK_COMMENTS") else None
+    )
     paths = LoopPaths(
         board=Path(args.board),
         questions=_path(args.questions, args.board, "questions.jsonl"),
@@ -58,6 +63,7 @@ def main(argv: list[str] | None = None) -> int:
         stuck=_path(args.stuck, args.board, "stuck.jsonl"),
         out_dir=_path(args.out_dir, args.board, "."),
         lock=Path(args.lock),
+        comments=comments_path,
     )
     executor = SubprocessExecutor(args.executor, Path(args.workdir) if args.workdir else None, args.timeout)
     try:

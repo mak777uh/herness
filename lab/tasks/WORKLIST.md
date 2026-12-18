@@ -1,29 +1,24 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-18T21:55:15Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-18T23:27:59Z`.
 
 ## Сводка
 - всего задач: 246
-- open: 2; active: 1; blocked: 56; done: 187
+- open: 0; active: 1; blocked: 56; done: 189
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-350` — D-139 task comments: per-task chat-like comment thread incl. voice dictation + all comments in executor context pack
-  - goal: Owner 21:14: comment under any task (tree/map/queue), chat-like window, voice dictation; every new agent sees all task fields and owner comments and uses them. Design+implement separate taskcomments.json (herness.taskcomments.r1) append-only, strict; UI thread/input; external agent reload; comments included in brief/context pack; conflicts newest comment wins but shown. ui_impact=yes; no new STT service/powers.
-  - acceptance: Design/UX/spec + owner-approved staged implementation; ui_impact=yes needs screenshots/tests/live ui_evidence; no new powers; QF-hold unchanged.
+- нет готовых open-задач.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-350` · impact 4 · L · tie 80 — D-139 task comments: per-task chat-like comment thread incl. voice dictation + all comments in executor context pack
-  - acceptance: Design/UX/spec + owner-approved staged implementation; ui_impact=yes needs screenshots/tests/live ui_evidence; no new powers; QF-hold unchanged.
-- `T-351` · impact 4 · L · tie 80 — D-140 auto-pool design: auto checkboxes on goals/tasks, two scoped worker slots (global pool or own subgoals), claim→execute→submit→main/owner accept
-  - acceptance: Design/UX/spec + owner-approved staged implementation; ui_impact=yes needs screenshots/tests/live ui_evidence; no new powers; QF-hold unchanged.
+- —
 
 ## Активные
 
-- `T-347` — Independent acceptance: SUBMITTED → VERIFIED → ACCEPTED with separate verifier (design + slice) · owner: room-ui · status: claimed
+- `T-351` — D-140 auto-pool design: auto checkboxes on goals/tasks, two scoped worker slots (global pool or own subgoals), claim→execute→submit→main/owner accept · owner: room-ui · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -142,6 +137,8 @@
 
 ## Закрытые (последние)
 
+- `T-350` — PASS · 2026-12-18T23:27:59Z — D-139 task comments: per-task chat-like comment thread incl. voice dictation + all comments in executor context pack
+- `T-347` — PASS · 2026-12-18T23:20:18Z — Independent acceptance: SUBMITTED → VERIFIED → ACCEPTED with separate verifier (design + slice)
 - `T-346` — PASS · 2026-12-18T21:55:15Z — Task lifecycle reliability: file lock, atomic dispatch outbox, lease/heartbeat, crash recovery
 - `T-349` — PASS · 2026-12-18T21:38:17Z — F-AUD-2 P1: Landlock ruleset actually applied OR honest boundary docs; no false implication (openat2+seccomp)
 - `T-348` — PASS · 2026-12-18T21:14:54Z — F-AUD-1 P1: verify and close seccomp AF_PACKET/other-family bypass — allowlist patch + guest negative controls
@@ -160,8 +157,6 @@
 - `T-333` — PASS · 2026-12-18T03:02:55Z — CI flake: test_bridge shutdown(SHUT_WR) ENOTCONN after server close — make harness robust
 - `T-332` — PASS · 2026-12-18T02:36:20Z — D-129 UX polish: explicit «Мои задачи» entry + scrollable result details/evidence
 - `T-331` — PASS · 2026-12-18T01:55:33Z — BUG T-329 live: row click does not open result (labels likely intercept pointer) — fix + tests
-- `T-330` — PASS · 2026-12-18T01:41:02Z — D-130 pilot task 2: one owner decision card on T-319 → Decision contract R0 (design only)
-- `T-329` — PASS · 2026-12-18T01:05:28Z — D-130 follow-up: read-only «Результат» by clicking a task — short answer + collapsed details/evidence on existing TaskResult
 
 ## Stuck-guard
 

@@ -1,0 +1,15 @@
+{
+  "task": "T-350",
+  "status": "PASS design + staged implementation; ui_impact=yes with 6 UI screenshots, owner voice-append proof, external reload proof, unit tests; live manual CUA click-through for lead/room-ui review",
+  "contract": "docs/TASK-COMMENTS-R1.md",
+  "ui_commit": "e338bc5",
+  "tests": {
+    "t350_comments": "19/19 rc0",
+    "ui_cargo": "176 lib + 16 bin passed rc0 (TEMP override)",
+    "screenshots": 6,
+    "owner_voice_append": "old 3 preserved, +1 owner voice, revision 3->4",
+    "external_reload": "agent +1 while UI running, notice shown",
+    "local_contracts": "stops at unrelated T-263 saved-row artifact; T-350 wrapper 19/19"
+  },
+  "report": "lab/reports/T-350-TASK-COMMENTS.md"
+}

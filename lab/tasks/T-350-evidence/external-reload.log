@@ -1,0 +1,10 @@
+{
+  "task": "T-350 external agent reload proof",
+  "ui_exit": 0,
+  "external_comment_at": "2026-12-18T23:26:02Z",
+  "screenshot": "C:\\111\\herness\\lab\\tasks\\T-350-evidence\\raw\\external-reload-raw.png",
+  "screenshot_exists": true,
+  "screenshot_sha256": "caabdb78f2ad376899200a9bf6ec5a3d77236b9904380211aca4d8379b233b84",
+  "file_revision": 4,
+  "comments_total": 5
+}

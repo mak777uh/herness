@@ -1,0 +1,23 @@
+{
+  "task": "T-350 UI owner voice append proof",
+  "exe": "C:\\111\\herness-ui-rs\\target\\release\\herness-ui.exe",
+  "exe_sha256": "4ad6d492e71560da4861b759475f38c87ef93ee6bb892a094dc5c25a25843d6c",
+  "ui_exit": 0,
+  "before_revision": 3,
+  "after_revision": 4,
+  "before_comments": 3,
+  "after_comments": 4,
+  "old_comments_preserved": true,
+  "new_comments": [
+    {
+      "id": "tc-ui-82046595",
+      "author": "owner",
+      "at": "2026-12-18T23:25:56Z",
+      "text": "Голосом: UI-сохранение проверено.",
+      "source": "voice"
+    }
+  ],
+  "new_source_voice": true,
+  "new_author_owner": true,
+  "new_text": "Голосом: UI-сохранение проверено."
+}

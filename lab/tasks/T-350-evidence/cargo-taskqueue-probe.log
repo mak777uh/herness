@@ -1,0 +1,40 @@
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+   --> src\a11y.rs:135:31
+    |
+135 |     egui::Area::new(egui::Id::new("herness-shortcuts-help"))
+    |                               ^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: variable does not need to be mutable
+   --> src\human.rs:804:13
+    |
+804 |         let mut r = row("x", text, "PASS", "2026-12-15T19:00:00");
+    |             ----^
+    |             |
+    |             help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `herness-ui` (lib test) generated 2 warnings (run `cargo fix --lib -p herness-ui --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 0.59s
+     Running unittests src\lib.rs (target\release\deps\herness_ui-02f6589aab61f885.exe)
+
+running 1 test
+test taskqueue::tests::missing_file_is_honest_empty_and_sync_tracks_creation ... FAILED
+
+failures:
+
+---- taskqueue::tests::missing_file_is_honest_empty_and_sync_tracks_creation stdout ----
+
+thread 'taskqueue::tests::missing_file_is_honest_empty_and_sync_tracks_creation' (13892) panicked at src\taskqueue.rs:691:34:
+called `Result::unwrap()` on an `Err` value: Os { code: 5, kind: PermissionDenied, message: "Отказано в доступе." }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    taskqueue::tests::missing_file_is_honest_empty_and_sync_tracks_creation
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 175 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

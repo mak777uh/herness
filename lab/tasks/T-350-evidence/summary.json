@@ -1,0 +1,39 @@
+{
+  "task": "T-350 / D-139 task comments: chat-like thread + voice dictation path + executor context",
+  "verdict": "PASS design + staged implementation; ui_impact=yes with 6 UI screenshots, owner voice-append proof, external reload proof, unit tests; live manual CUA click-through for lead/room-ui review",
+  "contract": "docs/TASK-COMMENTS-R1.md; separate append-only taskcomments.json herness.taskcomments.r1; strict unknown fields; typed|voice; owner|agent; unknown task honest error/notice",
+  "backend": [
+    "core/task_comments.py",
+    "bin/task_comments.py",
+    "core/task_loop.py",
+    "bin/task_loop.py",
+    "tests/t350_comments_cases.py",
+    "tests/test_contracts.py",
+    "docs/TASK-COMMENTS-R1.md"
+  ],
+  "ui": {
+    "repo": "C:\\111\\herness-ui-rs",
+    "commit": "e338bc5",
+    "files": [
+      "src/taskcomments.rs",
+      "src/app.rs",
+      "src/lib.rs"
+    ],
+    "exe_sha256": "4ad6d492e71560da4861b759475f38c87ef93ee6bb892a094dc5c25a25843d6c"
+  },
+  "tests": {
+    "t350_comments": "19/19 rc0",
+    "ui_cargo": "176 lib + 16 bin passed rc0 (TEMP override)",
+    "screenshots": 6,
+    "owner_voice_append": "old 3 preserved, +1 owner voice, revision 3->4",
+    "external_reload": "agent +1 while UI running, notice shown",
+    "local_contracts": "stops at unrelated T-263 saved-row artifact; T-350 wrapper 19/19"
+  },
+  "not_claimed": [
+    "no STT service/audio storage",
+    "no new powers/agents/network",
+    "no production data modified/seeded",
+    "manual live CUA click-through not performed",
+    "no worker launch"
+  ]
+}

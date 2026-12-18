@@ -20,6 +20,7 @@ from core.task_protocol import (
     block_task, ensure_questions, load_stuck, record_attempt, render_agent_state,
     render_worklist, utc_now,
 )
+from core.task_comments import TaskCommentsError, TaskCommentsStore, build_context_pack
 
 
 class LoopError(ValueError):
@@ -38,6 +39,7 @@ class LoopPaths:
     stuck: Path
     out_dir: Path
     lock: Path | None = None
+    comments: Path | None = None
 
 
 Executor = Callable[[dict], dict]
@@ -144,6 +146,11 @@ def run_loop(paths: LoopPaths, owner: str, executor: Executor, max_tasks: int = 
             raise LoopError(f"уже есть активные задачи: {', '.join(active)}; не дублирую цикл")
         questions = QuestionQueue.load(paths.questions)
         attempts = AttemptLog.load(paths.attempts)
+        comments_path = paths.comments if paths.comments is not None else paths.board.parent / "taskcomments.json"
+        try:
+            TaskCommentsStore.load(comments_path)
+        except TaskCommentsError as error:
+            raise LoopError(f"taskcomments: {error}") from error
         added = ensure_questions(board, questions)
         if added:
             questions.save(paths.questions)
@@ -183,9 +190,17 @@ def run_loop(paths: LoopPaths, owner: str, executor: Executor, max_tasks: int = 
                 return False
 
             for attempt_no in range(1, max_attempts + 1):
+                try:
+                    comments_now = TaskCommentsStore.load(comments_path).comments_for(task.id)
+                except TaskCommentsError as error:
+                    raise LoopError(f"taskcomments: {error}") from error
+                task_dict = task.as_dict()
+                context_pack = build_context_pack(task_dict, comments_now)
                 context = {
-                    "task": task.as_dict(), "attempt": attempt_no, "max_attempts": max_attempts,
+                    "task": task_dict, "attempt": attempt_no, "max_attempts": max_attempts,
                     "owner": owner, "board": str(paths.board), "questions": str(paths.questions),
+                    "comments": context_pack["comments"], "context_pack": context_pack,
+                    "comments_file": str(comments_path),
                 }
                 response = _call_executor(executor, context)
                 action = response.get("action")
@@ -321,6 +336,8 @@ class SubprocessExecutor:
                 "HERNESS_ATTEMPT": str(context.get("attempt", 1)),
                 "HERNESS_MAX_ATTEMPTS": str(context.get("max_attempts", 1)),
                 "HERNESS_RESULT_JSON": str(result_path),
+                "HERNESS_TASK_COMMENTS_JSON": json.dumps(context.get("comments") or [], ensure_ascii=False),
+                "HERNESS_CONTEXT_PACK_JSON": json.dumps(context.get("context_pack") or {}, ensure_ascii=False),
             })
             proc = subprocess.run(
                 self.command, cwd=self.workdir, env=env, capture_output=True, text=True,

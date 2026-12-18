@@ -1,0 +1,164 @@
+{
+  "verdict": "PASS",
+  "ui_impact": "yes",
+  "ui_note": "Task comments visible in Goal Map queue/inspector + chat modal; screenshots/tests/UI automation evidence attached; manual live CUA by lead pending.",
+  "ui_evidence": "(UI task comments thread/modal/screenshots/proofs: lab/reports/T-350-TASK-COMMENTS.md; 6 screenshots + owner voice-append proof + external reload proof)",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-350 PASS design+staged comments: append-only taskcomments r1 + UI chat modal/voice field + executor context pack; t350 19/19; UI cargo 176 lib+16 bin; 6 screenshots; owner voice append revision 3->4; external reload notice; no new powers/STT/audio",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-350-TASK-COMMENTS.md",
+      "sha256": "bc6ab57869afdfea1f4593a37c6bc72e3be281945ee7b4c9e87f7b463979093d"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-350-TASK-COMMENTS.json",
+      "sha256": "ab5c52f672a5d2e612d50b9a5864782aa828245307056f64f95def47278dc996"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/TASK-COMMENTS-R1.md",
+      "sha256": "2000ccdb55a82da2e801b355eebf8cce55927ef87f0aa3ddfcf60b82a8bc03b9"
+    },
+    {
+      "kind": "file",
+      "ref": "core/task_comments.py",
+      "sha256": "9dc46078ff8cd8ca73c0abed7b6f7477594e04bb8306874d5e3276e01a5a26eb"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/task_comments.py",
+      "sha256": "33d026ca54755e4bdc1fd35604071da243de44147f3dd71079a6dcefda224706"
+    },
+    {
+      "kind": "file",
+      "ref": "core/task_loop.py",
+      "sha256": "9b4b3a986ae75b01ffc7c515130dfb8cef8d6fa44d8135c3ef7892217cd842f5"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/task_loop.py",
+      "sha256": "0cb00737d7fc8c73104f7843575a3585b134f89bfded75bc868b4e25562ae54f"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/t350_comments_cases.py",
+      "sha256": "4a7c4829faa7ea7428d945cf084600aa7491440230a8ddd5222e860439679050"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_contracts.py",
+      "sha256": "505c3a1f7d720c92010d0e640824789eaa7beb7d28c1e4be8cc6c8f05060d454"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-350-evidence/summary.json",
+      "sha256": "2721b289a99da9aa6893a3f60c8115339980b83fd95399c50a7f0c85e5ace929"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-350-evidence/t350-comments-cases.log",
+      "sha256": "6c16e41c025bc75234105fecaf0a0d5e5909ce44692ef3812441fb3157d0385c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-350-evidence/capture.log",
+      "sha256": "d0b28ec2ba40e695816218cf60d6a2aa42a3aaadba945fa29eff4d61185e36cd"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-350-evidence/capture-manifest.json",
+      "sha256": "779ef8f380ef647a9a1a06c00819908d08a32530e1c53f46072918a864855266"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-350-evidence/ui-voice-append.log",
+      "sha256": "1ea010cfcdfef15fcc2fcccced2ff8e6ee512ad07f87f60693922ae5ef498b67"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-350-evidence/ui-voice-append-proof.json",
+      "sha256": "1ea010cfcdfef15fcc2fcccced2ff8e6ee512ad07f87f60693922ae5ef498b67"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-350-evidence/external-reload.log",
+      "sha256": "0eec07cb682116b58cf83736ae8d002bb90eba451d869c5526e46a737256dd72"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-350-evidence/external-reload-proof.json",
+      "sha256": "0eec07cb682116b58cf83736ae8d002bb90eba451d869c5526e46a737256dd72"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-350-evidence/cargo-test-release.log",
+      "sha256": "060a0d209199c26b6e7d253cc3edefbe427381388d0df01ec2d9cfe125e944a3"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-350-evidence/cargo-build-release.log",
+      "sha256": "f2c0527d057de8c7822c6c46e2293419959139934725b05e3b2687fb56c69b62"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-350-evidence/test-contracts.log",
+      "sha256": "8fd29ee1f2d57e9a40ea7fa8f1bb778668de64c2bab607fd0b4c4fede3ab776b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-350-evidence/finalize_t350.py",
+      "sha256": "0d6ed1b41a10da26eb190942666295ca7ba93d4d03c76551040fecfdba2834cf"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-350-evidence/capture_t350.py",
+      "sha256": "c3aa7f85c0135fa611b083a7e61109bf1bde643765c1eeb103312d2571569a1d"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-350-evidence/verify_ui_voice_append.py",
+      "sha256": "7179c60f152a0e04e3b8821e9504ffd4bc8f17af43110276f6f119f9862d860e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-350-evidence/verify_external_reload.py",
+      "sha256": "7aa0cb0ba049ab5852f4ce1021cbfa89c955530d5513cbb1761eae59f42c517a"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-350-evidence/screens/comments-empty-1280x720.png",
+      "sha256": "1f4ae8aa03218b7e49bedab7656e8649fbd4c3ba809be9ee6268b0fb82c648fa"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-350-evidence/screens/comments-queue-buttons-1280x720.png",
+      "sha256": "689bd1ed4e560a0b11cd5b21113e63f917f4f1ee1beca90100c4cb7ec93637f2"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-350-evidence/screens/comments-thread-1280x720.png",
+      "sha256": "a4916c9a5fec59df4f3f2cb514a40cfaaa37e26f75e2c7058d943a4ef620597f"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-350-evidence/screens/comments-thread-narrow-900x700.png",
+      "sha256": "0631b479e4f4c64c9492ef1e3693fa3456ad0bbf51c699139fca89d0b2ec87b5"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-350-evidence/screens/comments-voice-draft-1280x720.png",
+      "sha256": "937b479641f9177cc80375858b401d0768b0746e459a398d946d8684965f5ca6"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-350-evidence/screens/comments-voice-sent-1280x720.png",
+      "sha256": "539476b9a93853949a6201d1630bac9a30f26644cff4a6553536caae49fa5c3b"
+    }
+  ],
+  "limitations": "Staged slice: append-only taskcomments.json + Python/Rust models/CLI + Goal Map comment modal (queue rows/cards + inspector task rows) + executor context pack comments/context_pack/env. User uses system/browser dictation (Win+H) into the same field; source=voice only marks text, no audio/STT. Live manual CUA click-through and production deployment/seeding not done in this delegated session (temp-home screenshots + UI autosend/reload proofs + unit tests). Local full test_contracts stops at unrelated T-263 saved-row artifact; T-350 wrapper 19/19. No new powers/agents/network; QF-hold unchanged."
+}
