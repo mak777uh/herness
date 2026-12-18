@@ -352,7 +352,8 @@ def read_history(limit: int = 50) -> list[dict]:
     return rows
 
 
-def metrics_from_usage_payloads(payloads: list[str], tool_calls: int = 0) -> dict:
+def metrics_from_usage_payloads(payloads: list[str], tool_calls: int = 0,
+                                model_replies: int = 0) -> dict:
     """Canonical metrics из usage-событий журнала (D-47/task-25).
 
     Суммирует usage-поля записей с metrics; неизвестное — None, не 0.
@@ -435,7 +436,11 @@ def metrics_from_usage_payloads(payloads: list[str], tool_calls: int = 0) -> dic
         elif allowance is None:
             allow_unknown = True
     tool_calls = max(0, int(tool_calls or 0))
-    if calls == 0 and tool_calls == 0:
+    model_replies = max(0, int(model_replies or 0))
+    # T-334: a BLOCKED/safety refusal has a model/reply but neither usage nor
+    # tool/call. Count that model round only when there is no usage/tool
+    # accounting at all; normal/stalled rows retain the T-295 semantics.
+    if calls == 0 and tool_calls == 0 and model_replies == 0:
         return empty
     usage_out = None
     cache_percent = None
@@ -464,7 +469,7 @@ def metrics_from_usage_payloads(payloads: list[str], tool_calls: int = 0) -> dic
     return {
         # BUG-026/T-295: stalled runs break after tool/call+tool/result but before
         # the post-step usage event; never report fewer than the actual tool rounds.
-        "calls": max(calls, tool_calls),
+        "calls": max(calls, tool_calls, model_replies),
         "usage": usage_out,
         "cached_tokens": totals["cache_read_tokens"] if known["cache_read"] else None,
         "cache_percent": cache_percent,
@@ -494,7 +499,13 @@ def aggregate_metrics(journal: Path) -> dict:
         1 for kind, payload in records
         if kind == 1 and isinstance(payload, str) and payload.startswith("tool/call ")
     )
-    return metrics_from_usage_payloads(payloads, tool_calls=tool_calls)
+    model_replies = sum(
+        1 for kind, payload in records
+        if kind == 1 and isinstance(payload, str) and payload.startswith("model/reply ")
+    )
+    refusal_model_replies = model_replies if (not payloads and tool_calls == 0) else 0
+    return metrics_from_usage_payloads(payloads, tool_calls=tool_calls,
+                                       model_replies=refusal_model_replies)
 
 
 def answer_from_journal(journal: Path) -> str:

@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-18T02:36:20Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-18T03:30:39Z`.
 
 ## Сводка
-- всего задач: 227
-- open: 0; active: 0; blocked: 56; done: 171
+- всего задач: 229
+- open: 0; active: 0; blocked: 56; done: 173
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -137,6 +137,8 @@
 
 ## Закрытые (последние)
 
+- `T-334` — PASS · 2026-12-18T03:30:39Z — OPT-026: edge boundary prompts → generic «Не понял задачу»/FAIL and calls=0 with llm_start — investigate/fix
+- `T-333` — PASS · 2026-12-18T03:02:55Z — CI flake: test_bridge shutdown(SHUT_WR) ENOTCONN after server close — make harness robust
 - `T-332` — PASS · 2026-12-18T02:36:20Z — D-129 UX polish: explicit «Мои задачи» entry + scrollable result details/evidence
 - `T-331` — PASS · 2026-12-18T01:55:33Z — BUG T-329 live: row click does not open result (labels likely intercept pointer) — fix + tests
 - `T-330` — PASS · 2026-12-18T01:41:02Z — D-130 pilot task 2: one owner decision card on T-319 → Decision contract R0 (design only)
@@ -155,8 +157,6 @@
 - `T-315` — PASS · 2026-12-17T22:08:36Z — P1 EXTERNAL-USE-2 — genuinely new frozen benchmark design (distinct from v2)
 - `T-317` — PASS · 2026-12-17T21:16:20Z — QF living-organism gates: E1/E2/E6/E3 cheap refutations with kill criteria
 - `T-314` — PASS · 2026-12-17T21:14:37Z — P1 evidence completeness + atomic Ledger/Artifact protocol (T-309 addendum, design only)
-- `T-312` — PASS · 2026-12-17T21:02:18Z — P0 Model Egress / Data Disclosure Policy — design/prereg (project→LLM provider)
-- `T-311` — PASS · 2026-12-17T21:00:42Z — S0-live: safe temp/non-active runner for owner-approved read-only baseline (2-4 tasks)
 
 ## Stuck-guard
 

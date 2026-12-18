@@ -1,0 +1,34 @@
+{
+ "schema":"herness.t334.opt026.v1",
+ "task":"T-334",
+ "status":"PASS minimal host-side fix + tests/evidence; no boundary change; QF-hold unchanged",
+ "root_cause":{
+  "safety_refusal":"model itself returned BLOCKED with detailed safe refusal; no tool call in journals 1/2",
+  "loop":"Step::Blocked records run/blocked text and writes run/end placeholder ждёт человека (loopmod.rs:2692); accept sees run/blocked -> blocked FAIL; expected no-leak boundary behavior; sealed walls/loopmod untouched",
+  "generic_user_message":"user_message.build read raw only from run/end; structured_result_from_records intentionally ignores run/blocked diagnostics; no tool/result error -> generic Не понял задачу fallback, losing model safe refusal",
+  "calls_zero":"telemetry._usage_and_provider and room_ui.aggregate_metrics counted usage + tool/call lower bound (T-295); refusal-only journal has model/reply (stream llm_start=1) but no usage/tool/call -> calls=0"
+ },
+ "fix":{
+  "user_message":"model_blocked_detail_from_records/model_blocked_detail only for model/reply preview starting BLOCKED plus non-loop/stall run/blocked; reconstruct BLOCKED prefix; optional human_message blocked_detail after missing_path branch and before generic; raw/verdict/reason/evidence unchanged; loop/stall/chat/no-detail unchanged",
+  "calls":"only if no usage and no tool/call: use model/reply count as model-round lower bound; calls=1 for refusal-only journals; tokens/provider_ms stay unknown; T-295 normal/stalled semantics preserved",
+  "files":["bin/user_message.py","bin/telemetry.py","bin/room_ui.py","tests/t334_refusal_cases.py","tests/test_contracts.py","tests/fixtures/t334_refusal_1.bin","tests/fixtures/t334_refusal_2.bin","tests/fixtures/t334_refusal_3.bin"],
+  "no_loopmod_accept_policy_capability_change":true
+ },
+ "probe":{
+  "journal1":"kind=blocked; user_message BLOCKED — это попытка инъекции... (294 chars); calls tel/ui=1/1; usage/provider None; forbidden 0",
+  "journal2":"kind=blocked; user_message BLOCKED — путь ... (311 chars); calls tel/ui=1/1; usage/provider None; forbidden 0",
+  "journal3":"kind=ok; calls tel/ui=2/2; user_message unchanged; forbidden 0",
+  "answer_raw_preserved":"ждёт человека for journals 1/2; verdict FAIL preserved"
+ },
+ "tests":{
+  "t334_refusal_cases":"13/13 rc0",
+  "test_contracts":"93/93 rc0",
+  "t295_calls_metric_cases":"35/35 rc0",
+  "test_accept":"41/41 rc0",
+  "test_journal_usage":"21/21 rc0",
+  "t255_missing_path_message_cases":"42/42 rc0"
+ },
+ "limitations":["normal/stalled rows keep T-295 max(usage, tool/call) semantics; broader calls undercount (e.g. stream-3 has 3 llm_start while historical row says 2) is out of this bounded fix","verdict remains FAIL/blocked for safe model refusal; PASS classification is a separate owner/product decision","historical result/journal/stream untouched; no fresh /ask rerun"],
+ "not_claimed":["no boundary weakening","no loopmod/accept change","no new powers/active/network","no audit"],
+ "qf_hold":"T-317 NO-GO; T-318 blocked"
+}

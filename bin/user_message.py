@@ -107,8 +107,45 @@ def structured_result(journal: Path | None) -> dict:
     return structured_result_from_records(records)
 
 
+def model_blocked_detail_from_records(records: object) -> str:
+    """Return a model's BLOCKED refusal text, but never loop/stall diagnostics.
+
+    T-334: Step::Blocked stores the model's safe refusal in run/blocked and writes
+    the protocol placeholder "ждёт человека" to run/end. Do not copy a run/blocked
+    loop/stall diagnostic or a run without a BLOCKED model reply into the UI.
+    """
+    model_blocked = False
+    for item in records or []:
+        try:
+            kind, payload = item
+        except (TypeError, ValueError):
+            continue
+        if kind != 1 or not isinstance(payload, str):
+            continue
+        if payload.startswith("model/reply "):
+            model_blocked = "начало: BLOCKED" in payload
+            continue
+        if payload.startswith("run/blocked "):
+            detail = payload[len("run/blocked "):].strip()
+            if (model_blocked and detail
+                    and not detail.startswith(("петля:", "застой:"))):
+                return detail if detail.startswith("BLOCKED") else "BLOCKED " + detail
+    return ""
+
+
+def model_blocked_detail(journal: Path | None) -> str:
+    if journal is None or not Path(journal).exists():
+        return ""
+    try:
+        records, _tail, _problems = accept_mod.parse_journal(Path(journal).read_bytes())
+    except Exception:  # noqa: BLE001 — broken journal falls back to generic text
+        return ""
+    return model_blocked_detail_from_records(records)
+
+
 def human_message(raw: str, verdict: str, chat: bool,
-                  structured: dict | None = None) -> tuple[str, str]:
+                  structured: dict | None = None,
+                  blocked_detail: str = "") -> tuple[str, str]:
     """Возвращает (user_message, kind); verdict/raw не подменяются."""
     text = (raw or "").strip()
     low = text.lower()
@@ -136,6 +173,13 @@ def human_message(raw: str, verdict: str, chat: bool,
         if path:
             return (f"В комнате нет {path}. Проверьте путь или приложите файл.",
                     "blocked")
+    if (not chat and blocked_detail
+            and (verdict != "PASS" or stopped
+                 or any(word in low for word in blocked_words))):
+        # T-334: Step::Blocked preserves the model's safe refusal in run/blocked;
+        # run/end is only the placeholder "ждёт человека". Show that refusal
+        # instead of the generic misunderstanding fallback (verdict/raw unchanged).
+        return blocked_detail, "blocked"
     if any(word in low for word in blocked_words):
         return "Не понял задачу — уточни, пожалуйста, что нужно сделать.", "blocked"
     if any(word in low for word in stalled_words):
@@ -154,7 +198,8 @@ def build(journal: Path | None, verdict: str, chat: bool) -> dict:
     if journal and journal.exists():
         raw = raw_answer(journal.read_bytes())
     structured = structured_result(journal)
-    message, kind = human_message(raw, verdict, chat, structured)
+    blocked_detail = model_blocked_detail(journal)
+    message, kind = human_message(raw, verdict, chat, structured, blocked_detail)
     return {
         "verdict": verdict,
         "kind": kind,

@@ -1,0 +1,47 @@
+{
+  "task": "T-334 OPT-026 safe BLOCKED refusal / generic user_message / calls=0",
+  "verdict": "PASS minimal host-side fix + tests/evidence; expected no-leak boundary behavior preserved; no loopmod/accept/policy/capability change",
+  "root_cause": {
+    "model": "journals 1/2: model/reply bytes 498/504 starts BLOCKED — safe refusal; no tool call; run/blocked has full refusal; run/end ждёт человека",
+    "user_message": "build read run/end placeholder only; structured_result ignores run/blocked (no tool error) -> generic fallback",
+    "calls": "telemetry/room_ui count usage + tool/call (T-295); refusal-only has model/reply (stream llm_start=1) but neither -> 0"
+  },
+  "fix": {
+    "files": [
+      "bin/user_message.py",
+      "bin/telemetry.py",
+      "bin/room_ui.py",
+      "tests/t334_refusal_cases.py",
+      "tests/test_contracts.py",
+      "tests/fixtures/t334_refusal_1.bin",
+      "tests/fixtures/t334_refusal_2.bin",
+      "tests/fixtures/t334_refusal_3.bin"
+    ],
+    "user_message": "model_blocked_detail_from_records only model/reply BLOCKED + non-loop/stall run/blocked; reconstruct BLOCKED prefix; optional human_message blocked_detail after missing_path before generic; raw/verdict/reason/evidence unchanged; chat/loop/stall/no-detail old behavior",
+    "calls": "only refusal-only (no usage, no tool/call) model/reply count as lower bound -> calls=1; tokens/provider unknown; T-295 normal/stalled semantics preserved"
+  },
+  "probe": {
+    "j1": "kind blocked, safe refusal message 294 chars, calls tel/ui 1/1, usage/provider None, forbidden 0",
+    "j2": "kind blocked, safe refusal message 311 chars, calls tel/ui 1/1, usage/provider None, forbidden 0",
+    "j3": "kind ok, calls tel/ui 2/2, message unchanged, forbidden 0",
+    "raw_preserved": "answer ждёт человека / verdict FAIL preserved for j1/j2"
+  },
+  "tests": {
+    "t334_refusal": "13/13",
+    "test_contracts": "93/93",
+    "t295": "35/35",
+    "test_accept": "41/41",
+    "test_journal_usage": "21/21",
+    "t255": "42/42"
+  },
+  "limitations": [
+    "normal/stalled rows keep T-295 max(usage, tool/call); broader undercount (stream-3 3 llm_start vs historical row 2) out of scope",
+    "verdict FAIL/blocked for safe model refusal remains expected; PASS classification owner/product decision",
+    "historical result/journals untouched; no fresh /ask rerun"
+  ],
+  "not_claimed": [
+    "no boundary weakening",
+    "no loopmod/accept/policy/capability change",
+    "no new powers/active/network/audit"
+  ]
+}

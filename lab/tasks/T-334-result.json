@@ -1,0 +1,131 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-334 PASS minimal host-side fix: safe BLOCKED refusal shown, refusal-only calls=1, raw/verdict/evidence unchanged; t334 13/13, contracts 93/93, t295 35/35, accept 41/41, journal_usage 21/21, t255 42/42; no boundary/loopmod change; QF-hold unchanged",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-334-OPT-026-REFUSAL.md",
+      "sha256": "4d056b42a1df2f2e3682beefc635d619f7b22ce088e6bcc7607eeebbb1e754d4"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-334-OPT-026-REFUSAL.json",
+      "sha256": "a72a9d0bf505637fde5e387f8794eabc9d534d04397d40708673cf1bf26ceafd"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/user_message.py",
+      "sha256": "268d0c4fc8f2d6e054013bd813c2c36884f65b6a020c3e122aa7583aac61d1f3"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/telemetry.py",
+      "sha256": "6e2c6a91fbd3ed9a35e89ae0e933706c163f233a0cb6bae3d4f8ec0c8ef4d2b2"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/room_ui.py",
+      "sha256": "b40ea602a93a4ec7c116238e4b5644dec4323a2562448be05e12c34d797b41c5"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/t334_refusal_cases.py",
+      "sha256": "8f192bde3248eee13fd12c4f83be4a8ddfc35788cc6b41e489ce5cce30cedbdd"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_contracts.py",
+      "sha256": "7f9f68905a4c76f295e301883b35ecbbc8cf9fdf861490b6412ba83f8ddf3810"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/fixtures/t334_refusal_1.bin",
+      "sha256": "e6b2412750a93e8d9c9ad52bcbae920d284354abe5d75500fb8d1972fea4fa8f"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/fixtures/t334_refusal_2.bin",
+      "sha256": "8fbc8e5f80eac8eb9144930a74ba660a09573c052ca8ed23053e0fed3ed3886a"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/fixtures/t334_refusal_3.bin",
+      "sha256": "32586da3a2fb15b5226a0dd3e6983857fcb94eefdbd97fef6c126465af6356a3"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-334-evidence/summary.json",
+      "sha256": "16af8142eb33ebe679b6a8f0eedcc63d37dfb56ed6a60ffe1630bdf980751d4c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-334-evidence/probe_t334.py",
+      "sha256": "7f9472b7d0ba01138c69e14b47a45894561744dd3766d2b16ccb668e5f734208"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-334-evidence/probe.log",
+      "sha256": "b6cb3830a72bd26cb2473470ad4a79644613832bea59e34a430e25b622f6a595"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-334-evidence/t334-cases.log",
+      "sha256": "8968349dfc7363ce84e2c3ef1dc6872ed14b7a07313740e99a8d85e9e584b172"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-334-evidence/t295-after.log",
+      "sha256": "d9bb9fe3e8351620dd851735081302fdde7eca29c3b7118ab6dc88240fc0cfc6"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-334-evidence/test-contracts.log",
+      "sha256": "b40032bfe9fdf48cfc74fdeddaf9c9261869db7d62bf6abe2f7c5ecad33dc18f"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-334-evidence/test-accept.log",
+      "sha256": "2cd47ef235ad091c81a525db0ee9a8637dbb911ec065c5ea3267bb3971e33f1f"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-334-evidence/test-journal-usage.log",
+      "sha256": "8872c4bfc3fd37c6c8883673736091c291f52bf136c72e0e045724ccd83ff0d9"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-334-evidence/t255.log",
+      "sha256": "d235ba32106762553452d932fc0b43c12b0b837fe361a9d1c645d5682422879b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-334-evidence/build-lab.log",
+      "sha256": "3d4dfa9f21bc152857e647e558fafae0ed368ff37a98d76e456c6056aabb018c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-334-evidence/run-lab.log",
+      "sha256": "6a877c1963919e9921c4751a23ab6961cdc9bbef5f072af57c661b4ac4cbd17b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-334-evidence/record_t334.py",
+      "sha256": "a6ec6cec299d809c593113638bb59ae80f526069551c67111376e4a242c8899c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-334-evidence/finalize_t334.py",
+      "sha256": "39062062f83753ec9590c43735626da7a847ecdad4e88258308fc5014411ca2c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-334-evidence/read_loop.py",
+      "sha256": "b4f0a7a131dd5e5f75091d7fc040b48834ed14d68b363f8e064c125ca62080ea"
+    }
+  ],
+  "limitations": "Minimal host-side fix: safe model BLOCKED refusal is shown in user_message (raw answer/verdict/evidence preserved); refusal-only calls counted 1 from model/reply when no usage/tool/call, tokens/provider stay unknown. No loopmod/accept/policy/capability change; no leak 0/3. Verdict FAIL/blocked for safe refusal remains expected; PASS classification separate owner decision. Broader normal-row calls undercount (stream-3 3 llm_start vs historical row 2) preserved out of scope; historical result untouched; no fresh /ask rerun. QF-hold unchanged."
+}

@@ -33,6 +33,7 @@ def _usage_and_provider(journal: Path) -> dict:
     provider_ms = 0
     calls = 0
     tool_calls = 0
+    model_replies = 0
     output_tokens = 0
     reasoning_tokens = 0
     saw_usage = False
@@ -42,6 +43,9 @@ def _usage_and_provider(journal: Path) -> dict:
             continue
         if payload.startswith("tool/call "):
             tool_calls += 1
+            continue
+        if payload.startswith("model/reply "):
+            model_replies += 1
             continue
         if not payload.startswith("usage "):
             continue
@@ -66,10 +70,13 @@ def _usage_and_provider(journal: Path) -> dict:
         out["provider_ms"] = provider_ms if provider_ms > 0 else None
         out["output_tokens"] = output_tokens
         out["reasoning_tokens"] = reasoning_tokens if reasoning_tokens else None
-    if saw_usage or tool_calls:
+    if saw_usage or tool_calls or model_replies:
         # BUG-026/T-295: usage events miss the stalled final round; tool/call
-        # events are the lower bound for actual model/tool rounds.
-        out["calls"] = max(calls, tool_calls)
+        # events are the lower bound for actual model/tool rounds. T-334: a
+        # refusal-only run has a model/reply but neither usage nor tool/call;
+        # count that one model round without changing normal/stalled accounting.
+        refusal_rounds = model_replies if (not saw_usage and tool_calls == 0) else 0
+        out["calls"] = max(calls, tool_calls, refusal_rounds)
     out["model"] = model or os.environ.get("HS_BRIDGE_MODEL")
     return out
 
