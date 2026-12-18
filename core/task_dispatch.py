@@ -1,20 +1,28 @@
-"""D-92: автоматическое распределение open-задач доски между двумя постоянными агентами.
+"""D-92 / T-352: automatic claim + append-only dispatch outbox.
 
-Диспетчер только назначает (claim) готовые open-задачи herness-dev/room-ui и
-готовит сообщения владельцам. Отправка сообщений и выполнение — у lead/агентов;
-никаких новых агентов, ячеек и LLM внутри скрипта нет.
+The dispatcher only claims ready open tasks for herness-dev/room-ui and prepares
+messages.  Sending and executing stay with lead/agents; no new agents, cells,
+LLM calls or network are performed here.
+
+T-352: the board claim and its outbox event are committed under the board
+interprocess lock.  The event is derived deterministically from the claim
+(task_id, owner, claimed_at); a crash after the board commit before the outbox
+append is found by the read-only recovery probe and can be repaired explicitly
+(``bin/task_outbox.py repair --apply``) without editing the board.
 """
-
 from __future__ import annotations
 
 import json
 import os
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterable
 
+from .task_outbox import OutboxStore, default_outbox_path, make_claim_event
 from .task_protocol import (
     ACTIVE_STATUSES, CLOSED_STATUSES, COST_ORDER, TaskBoard, TaskProtocolError,
+    _board_lock,
 )
 
 AGENTS = ("herness-dev", "room-ui")
@@ -56,26 +64,8 @@ def _message(task, agent: str) -> str:
     )
 
 
-def dispatch(
-    board_path: str | Path,
-    agents: Iterable[str] = AGENTS,
-    max_per_agent: int = MAX_PER_AGENT,
-    write: bool = True,
-) -> dict:
-    """Назначить round-robin готовые open-задачи; вернуть assignments/messages."""
-    if max_per_agent < 1:
-        raise TaskProtocolError("max_per_agent: нужно >= 1")
-    agent_list: list[str] = []
-    for agent in agents:
-        if not isinstance(agent, str) or not agent.strip():
-            raise TaskProtocolError("agent: непустая строка")
-        if agent not in agent_list:
-            agent_list.append(agent)
-    if not agent_list:
-        raise TaskProtocolError("agents: нужен хотя бы один агент")
-
-    board = TaskBoard.load(board_path)
-    board.validate()
+def _plan_assignments(board: TaskBoard, agent_list: list[str], max_per_agent: int) -> list[dict]:
+    """Claim ready open tasks in-memory and return assignment rows (no IO)."""
     done_ids = {task.id for task in board.tasks if task.status in CLOSED_STATUSES}
     candidates = [
         task for task in board.tasks
@@ -119,23 +109,98 @@ def dispatch(
             })
         if not progressed:
             break
-    board.updated_at = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
-    result = {
-        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
-        "agents": agent_list,
-        "max_per_agent": max_per_agent,
-        "assignments": assignments,
-        "remaining_open": sum(1 for task in board.tasks if task.status == "open"),
-        "unclassified_open": [
-            task.id for task in board.tasks
-            if task.status == "open" and task.ui_impact not in ("yes", "no")
-        ],
-    }
-    if write:
-        board.save(board_path)
+    return assignments
+
+
+def _write_dispatch_file(path: Path, result: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = (json.dumps(result, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    fd, temp_name = tempfile.mkstemp(prefix=path.name + ".", suffix=".tmp", dir=str(path.parent))
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(payload)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temp_name, path)
+    except BaseException:
+        try:
+            os.unlink(temp_name)
+        except OSError:
+            pass
+        raise
+
+
+def dispatch(
+    board_path: str | Path,
+    agents: Iterable[str] = AGENTS,
+    max_per_agent: int = MAX_PER_AGENT,
+    write: bool = True,
+    outbox_path: str | Path | None = None,
+) -> dict:
+    """Claim ready open tasks and return assignments/messages.
+
+    With write=True the whole claim plan is loaded, applied and saved under the
+    board interprocess lock.  Only after the board commit is each deterministic
+    claim.dispatch event appended to the outbox (append-only, outbox lock), then
+    dispatch.json is written as a projection.  A crash in either window is
+    detectable by recovery_probe and repairable with task_outbox.py.
+    """
+    if max_per_agent < 1:
+        raise TaskProtocolError("max_per_agent: нужно >= 1")
+    agent_list: list[str] = []
+    for agent in agents:
+        if not isinstance(agent, str) or not agent.strip():
+            raise TaskProtocolError("agent: непустая строка")
+        if agent not in agent_list:
+            agent_list.append(agent)
+    if not agent_list:
+        raise TaskProtocolError("agents: нужен хотя бы один агент")
+
+    if not write:
+        board = TaskBoard.load(board_path)
+        board.validate()
+        assignments = _plan_assignments(board, agent_list, max_per_agent)
+        return {
+            "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+            "agents": agent_list,
+            "max_per_agent": max_per_agent,
+            "assignments": assignments,
+            "remaining_open": sum(1 for task in board.tasks if task.status == "open"),
+            "unclassified_open": [
+                task.id for task in board.tasks
+                if task.status == "open" and task.ui_impact not in ("yes", "no")
+            ],
+        }
+
+    target = Path(outbox_path) if outbox_path is not None else default_outbox_path(board_path)
+    with _board_lock(Path(board_path)):
+        board = TaskBoard.load(board_path)
+        board.validate()
+        assignments = _plan_assignments(board, agent_list, max_per_agent)
+        board.updated_at = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+        result = {
+            "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+            "agents": agent_list,
+            "max_per_agent": max_per_agent,
+            "assignments": assignments,
+            "remaining_open": sum(1 for task in board.tasks if task.status == "open"),
+            "unclassified_open": [
+                task.id for task in board.tasks
+                if task.status == "open" and task.ui_impact not in ("yes", "no")
+            ],
+        }
+        # Commit the board first; only then append the outbox records.  A crash
+        # before the board commit leaves open tasks/no phantom event; a crash
+        # after it leaves a missing deterministic event that the probe finds.
+        board.save_locked(board_path)
+        outbox = OutboxStore.load(target)
+        for item in assignments:
+            task = board.task(item["task_id"])
+            event = make_claim_event(task, item["agent"], message=item["prompt"])
+            stored = outbox.append_event(event)
+            item["event_id"] = stored["event_id"]
+        result["outbox_file"] = str(target)
         dispatch_path = Path(board_path).parent / "dispatch.json"
-        tmp = dispatch_path.with_suffix(".json.tmp")
-        tmp.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        os.replace(tmp, dispatch_path)
+        _write_dispatch_file(dispatch_path, result)
         result["dispatch_file"] = str(dispatch_path)
     return result

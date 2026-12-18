@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-18T23:27:59Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-18T23:49:53Z`.
 
 ## Сводка
-- всего задач: 246
-- open: 0; active: 1; blocked: 56; done: 189
+- всего задач: 247
+- open: 0; active: 1; blocked: 56; done: 190
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -137,6 +137,7 @@
 
 ## Закрытые (последние)
 
+- `T-352` — PASS · 2026-12-18T23:49:53Z — T-346 slice 2: transactional claim+dispatch outbox, idempotent delivery/ack, lost-wake recovery probe
 - `T-350` — PASS · 2026-12-18T23:27:59Z — D-139 task comments: per-task chat-like comment thread incl. voice dictation + all comments in executor context pack
 - `T-347` — PASS · 2026-12-18T23:20:18Z — Independent acceptance: SUBMITTED → VERIFIED → ACCEPTED with separate verifier (design + slice)
 - `T-346` — PASS · 2026-12-18T21:55:15Z — Task lifecycle reliability: file lock, atomic dispatch outbox, lease/heartbeat, crash recovery
@@ -156,7 +157,6 @@
 - `T-334` — PASS · 2026-12-18T03:30:39Z — OPT-026: edge boundary prompts → generic «Не понял задачу»/FAIL and calls=0 with llm_start — investigate/fix
 - `T-333` — PASS · 2026-12-18T03:02:55Z — CI flake: test_bridge shutdown(SHUT_WR) ENOTCONN after server close — make harness robust
 - `T-332` — PASS · 2026-12-18T02:36:20Z — D-129 UX polish: explicit «Мои задачи» entry + scrollable result details/evidence
-- `T-331` — PASS · 2026-12-18T01:55:33Z — BUG T-329 live: row click does not open result (labels likely intercept pointer) — fix + tests
 
 ## Stuck-guard
 

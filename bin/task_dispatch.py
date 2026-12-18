@@ -29,6 +29,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--board", default="lab/tasks/board.json")
     parser.add_argument("--agents", nargs="+", default=list(AGENTS))
     parser.add_argument("--max-per-agent", type=int, default=1)
+    parser.add_argument("--outbox", help="append-only dispatch outbox JSONL (default: <board>.outbox.jsonl)")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
@@ -38,6 +39,7 @@ def main(argv: list[str] | None = None) -> int:
             agents=args.agents,
             max_per_agent=args.max_per_agent,
             write=not args.dry_run,
+            outbox_path=args.outbox,
         )
     except (TaskProtocolError, OSError, ValueError) as error:
         print(f"FAIL: {error}", file=sys.stderr)

@@ -1,6 +1,6 @@
 # Task lifecycle reliability — T-346 (design + slice 1)
 
-**Status:** design + smallest implemented slice (board optimistic revision / interprocess lock / crash-safe save + locked claim retry). Outbox/idempotent delivery and lease/heartbeat/expiry are specified here but **not implemented yet**; no new powers, statuses, agents, network or active paths.
+**Status:** design + implemented slice 1 (board optimistic revision / interprocess lock / crash-safe save + locked claim retry) and slice 2 (T-352 transactional claim + append-only dispatch outbox, idempotent deliver/ack, read-only recovery probe). Lease/heartbeat/expiry (slice 3) is specified here but **not implemented yet**; no new powers, statuses, agents, network or active paths.
 
 Context: `docs/AUTONOMY-AUDIT-R0.md` §3 identifies (a) separate board/dispatch writes with lost-wake risk, (b) `TaskBoard.save` temp+rename without interprocess lock/lost updates, (c) no lease/heartbeat/expiry. Existing lifecycle and owner/read-only boundaries stay as-is.
 
@@ -15,14 +15,26 @@ Context: `docs/AUTONOMY-AUDIT-R0.md` §3 identifies (a) separate board/dispatch 
 - Tests tests/t346_lifecycle_cases.py (8/8, wrapped in `tests/test_contracts.py`): two stale writers (second refused, no lost update); six concurrent same-task claims (exactly one rc0, board valid); four concurrent different-task claims (all succeed via retry); simulated crash before replace (old bytes intact, no temp left, lock released, fresh save succeeds); retry helper retries conflict but not semantic errors; digest not serialized.
 - Compatibility: `TaskBoard.as_dict()` unchanged, existing board schema/status/verdict/owner/read-only boundaries unchanged; old in-memory `TaskBoard(...).save()` fixtures still work; no new dependencies.
 
-## Design — atomic claim + dispatch outbox (next slice, not implemented)
+## Implemented slice 2 (T-352) — transactional claim + append-only outbox
 
-Goal: a claim and its dispatch message cannot diverge on crash or concurrent dispatcher; delivery is idempotent and lost wake can be replayed without an LLM/agent.
+**Storage.** Default outbox is sibling to the board: `<board-stem>.outbox.jsonl` (e.g. lab/tasks/board.outbox.jsonl); `--outbox` overrides. Append-only JSONL records, schema `herness.taskdispatch.outbox.v1`:
 
-- Outbox record (append-only JSONL or per-event files under lab/tasks/outbox/, beside board): `event_id` (stable hash/UUID), `kind="claim.dispatch"`, `task_id`, `owner`, `board_revision` (digest after claim), `message`, `created_at`, `status=queued|acked`, `acked_at`, `attempts`.
-- A single locked transaction owns board+outbox: load board with digest, apply claims, compute deterministic assignments, append outbox events, then save board under the same lock; dispatch.json becomes a read-only projection written after commit. If crash before board save, outbox append must be rolled back/not visible (use staging+rename or append after board save with a "prepare" marker; exact protocol to be preregistered). Preferred simpler first implementation: derive pending events from board claims that have no ack (idempotent by `(task_id, claimed_at, owner)`), so no second source of truth.
-- Deliverer reads queued/unacked events, sends via the existing lead/send_message capability (not added here), records ack by `event_id`. Duplicate delivery of same `event_id` must be a no-op (receiver-side dedup table/claim record); a crash between send and ack may redeliver, never lose.
-- Recovery command is read-only unless `--apply`: lists stale claims/queued events; `--apply` only reclaims/requeues where explicit owner/lead criteria allow. No auto agent creation, no new permissions.
+- `claim.dispatch`: `schema, kind, event_id, task_id, owner, claimed_at, message`. `event_id = evt-<sha256("herness.taskdispatch.claim.v1\n" + task_id + "\n" + owner + "\n" + claimed_at)>` — deterministic across processes/retries; no UUID/time randomness.
+- `claim.ack`: `schema, kind, event_id, ack_id, by, acked_at, note`; `ack_id = ack-<event_id>`; at most one ack per event. Unknown fields, bad kinds, duplicate event ids/acks, ack-before-event, non-deterministic event_id are rejected on load (fail-closed).
+
+**Commit protocol (`core/task_dispatch.py`).** With `write=True`, hold the existing board interprocess lock; load/validate the board; compute claims (same D-136 filtering and T-347 status semantics); call `board.save_locked(path)` (same optimistic digest check + atomic replace); then append deterministic `claim.dispatch` records under the outbox lock; then write `dispatch.json` atomically as a projection. `board.save_locked` is the same save logic used by `TaskBoard.save`/`mutate` without re-acquiring the non-reentrant lock. Crash windows:
+
+1. **Before board commit** — board remains open; no outbox event (no phantom claim/dispatch).
+2. **After board commit, before outbox append** — board is claimed; read-only probe reports `missing_events` (the deterministic event can be derived); `task_outbox.py repair --apply` appends only missing deterministic events, board untouched.
+3. **After outbox append, before dispatch.json** — probe reports `pending_delivery`; `deliver` reads from the outbox, so lost wake is recoverable without the projection.
+
+The board remains the source of truth; outbox never edits board fields. Existing Task schema/fields are unchanged; no lease fields.
+
+**Read-only probe / idempotent deliver+ack.** `python bin/task_outbox.py probe --board ... [--json]` is read-only; it reports active claims, missing deterministic events, mismatched events, orphaned events (event outside active claims), pending delivery and `ok` (exit 0 iff clean; exit 1 on findings). `pending` lists unacked events. `deliver EVENT_ID` returns the deterministic payload/message without sending anything and is repeatable byte-identically. `ack EVENT_ID --by lead` appends exactly one ack (repeat returns existing ack; no new line). Duplicate `append_event` with identical content is a no-op; same event_id + different content is rejected. `repair` without `--apply` is read-only dry-run; `repair --apply` appends missing events only (no external send/LLM/agent, no board edit). No automatic delivery is added; lead uses its existing send_message path with the event payload.
+
+**Tests (tests/t352_outbox_cases.py, 22/22, wrapped in `tests/test_contracts.py`):** deterministic event ids/messages; probe read-only; duplicate delivery payload; repeated ack no new line; duplicate event idempotent/conflicting content rejected; crash after board commit before outbox (probe missing, explicit repair deterministic/idempotent, deliver+ack); lost wake after outbox append before dispatch.json (probe pending, deliver/ack); crash before board commit (open/no phantom); stale writer refused; strict parser; CLI probe/deliver/ack exit semantics; D-136 unclassified/question gate; Task schema unchanged. Regression: T-346 8/8, T-347 25/25, existing T-125 dispatch wrapper green. Local full `test_contracts.py` stops at unrelated local T-263 saved-row artifact (same as T-350).
+
+**Slice 2 boundaries:** no automatic send/delivery; no new agents/LLM/network; no lease/heartbeat/expiry/reaper (slice 3 separate); `dispatch.json` is a projection only, not a second source of truth; no production board/outbox mutated by tests.
 
 ## Design — lease / heartbeat / expiry (next slice)
 

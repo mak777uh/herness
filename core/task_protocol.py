@@ -872,34 +872,48 @@ class TaskBoard:
         self.validate()
         target = Path(path)
         target.parent.mkdir(parents=True, exist_ok=True)
+        with _board_lock(target):
+            self._save_locked(target)
+
+    def save_locked(self, path: str | Path) -> None:
+        """Save while the caller already holds ``_board_lock(path)``.
+
+        Used by T-352 for the board+outbox transaction.  The optimistic digest
+        check and atomic temp+replace are identical to ``save``.
+        """
+        self.validate()
+        target = Path(path)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        self._save_locked(target)
+
+    def _save_locked(self, target: Path) -> None:
         # Board has a 1 MiB gate; indent=0 keeps one line per value while preserving headroom
         # (1 MiB gate reached with T-340; measured size ~959 KB vs ~1.048 MB with indent=1).
         payload = (json.dumps(self.as_dict(), ensure_ascii=False, indent=0) + "\n").encode("utf-8")
-        with _board_lock(target):
-            current = target.read_bytes() if target.exists() else None
-            if self._source_sha256 is not None:
-                current_sha = hashlib.sha256(current).hexdigest() if current is not None else None
-                if current_sha != self._source_sha256:
-                    raise TaskBoardConflict(
-                        f"{target}: доска изменилась после загрузки; перезагрузите и повторите"
-                    )
-            # Unique temp in target dir + atomic replace: a crash before replace leaves
-            # the previous board bytes intact; under the lock no stale .tmp can win.
-            fd, temp_name = tempfile.mkstemp(prefix=target.name + ".", suffix=".tmp",
-                                             dir=str(target.parent))
+        current = target.read_bytes() if target.exists() else None
+        if self._source_sha256 is not None:
+            current_sha = hashlib.sha256(current).hexdigest() if current is not None else None
+            if current_sha != self._source_sha256:
+                raise TaskBoardConflict(
+                    f"{target}: доска изменилась после загрузки; перезагрузите и повторите"
+                )
+        # Unique temp in target dir + atomic replace: a crash before replace leaves
+        # the previous board bytes intact; under the lock no stale .tmp can win.
+        fd, temp_name = tempfile.mkstemp(prefix=target.name + ".", suffix=".tmp",
+                                         dir=str(target.parent))
+        try:
+            with os.fdopen(fd, "wb") as handle:
+                handle.write(payload)
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(temp_name, target)
+        except BaseException:
             try:
-                with os.fdopen(fd, "wb") as handle:
-                    handle.write(payload)
-                    handle.flush()
-                    os.fsync(handle.fileno())
-                os.replace(temp_name, target)
-            except BaseException:
-                try:
-                    os.unlink(temp_name)
-                except OSError:
-                    pass
-                raise
-            self._source_sha256 = hashlib.sha256(payload).hexdigest()
+                os.unlink(temp_name)
+            except OSError:
+                pass
+            raise
+        self._source_sha256 = hashlib.sha256(payload).hexdigest()
 
     @classmethod
     def mutate(cls, path: str | Path, action, attempts: int = 8):

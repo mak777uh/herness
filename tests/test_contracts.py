@@ -1373,6 +1373,16 @@ def _():
     assert proc.returncode == 0, (proc.stdout or "") + (proc.stderr or "")
 
 
+@case("T-352: transactional dispatch outbox — deterministic events, idempotent ack, crash/lost-wake probe, stale writer", False)
+def _():
+    import subprocess
+
+    proc = subprocess.run(
+        [sys.executable, str(Path(__file__).with_name("t352_outbox_cases.py"))],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+    assert proc.returncode == 0, (proc.stdout or "") + (proc.stderr or "")
+
+
 @case("T-131: lead_cycle — fail делает цикл красным, warn не валит, отчёт содержит итог", False)
 def _():
     red = summarize([

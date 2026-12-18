@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-18T23:39:42Z",
+"updated_at": "2026-12-18T23:49:53Z",
 "tasks": [
 {
 "id": "T-101",
@@ -18951,18 +18951,109 @@
 "kind": "build",
 "goal": "T-346 design slice 2: make claim and dispatch message not diverge on crash/concurrency: board+outbox under same lock, deterministic event_id, append-only outbox events, idempotent delivery/ack and recovery probe (read-only by default); no automatic external delivery added; no new powers/agents; preserve D-136/T-347 lifecycle, owner/read-only boundaries. Slice 3 leases/heartbeat separate.",
 "acceptance": "Design+implement smallest tested slice; crash tests (after claim before dispatch, duplicate delivery, repeated ack, stale writer); no LLM/agent launching; backwards compat; report/commit; lead review.",
-"status": "claimed",
+"status": "done",
 "owner": "herness-dev",
 "impact": 5,
 "cost": "L",
 "tie": 90,
 "created_at": "2026-12-18T23:39:42Z",
 "claimed_at": "2026-12-18T23:39:42Z",
-"finished_at": null,
+"finished_at": "2026-12-18T23:49:53Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "T-352 PASS design+slice2 transactional dispatch outbox: deterministic event ids, append-only JSONL, idempotent deliver/ack, read-only probe + explicit repair, crash/lost-wake tests, stale writer; t352 22/22; T-346 8/8; T-347 25/25; no new powers/agents/LLM/network; lease not started",
+"rc": 0
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-352-OUTBOX-R1.md",
+"sha256": "b2ab69668793f3bcac090e734858298a1c32c81bd95f082027c6b881daa8b913"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-352-OUTBOX-R1.json",
+"sha256": "54a92fc834aadc008a76140751e09d289fe4b542684a09c84f7084f1bce34067"
+},
+{
+"kind": "file",
+"ref": "docs/TASK-LIFECYCLE-RELIABILITY.md",
+"sha256": "08243bc9f3b20ba9aea0016135934a5af1b6f78d62e53d2474762784d4a68be2"
+},
+{
+"kind": "file",
+"ref": "core/task_outbox.py",
+"sha256": "3709ca18d4b58aa5f22b846cae800d9e460940f960b5dbb28eda57069a98a476"
+},
+{
+"kind": "file",
+"ref": "core/task_dispatch.py",
+"sha256": "7e636e32169a77d519ecaf88e4fa7d89b00536ca9ef73aa0b4db73c22c854afa"
+},
+{
+"kind": "file",
+"ref": "core/task_protocol.py",
+"sha256": "9ff2b530de52c98de00fd7cbcce59edb88686cc0b7e655f2cdf29141e4dd429d"
+},
+{
+"kind": "file",
+"ref": "bin/task_outbox.py",
+"sha256": "9396a8a2c12d7bab4b0bf9a81ac71c70267f2879953a87a1da5a5fcabce70e01"
+},
+{
+"kind": "file",
+"ref": "bin/task_dispatch.py",
+"sha256": "70d1f3f37cb4b0a9efdc70c58fc090bbfec1ec62299499de1af732ccd1e2f37c"
+},
+{
+"kind": "file",
+"ref": "tests/t352_outbox_cases.py",
+"sha256": "627d5b397e4c728719278038948b953cb87d23490f84d1b24585936cf41a8e62"
+},
+{
+"kind": "file",
+"ref": "tests/test_contracts.py",
+"sha256": "6ba4d5f69a5d9ca4720c00f276fe335d0fc259e5659adcbbee7bf8aecaa16b24"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-352-evidence/summary.json",
+"sha256": "664b88513b318b10d7de6b5d39f31220a13f46b8e86e35279cac88ab97692794"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-352-evidence/t352-outbox-cases.log",
+"sha256": "d6b0c399e1f980de0fdd4024a7a388f60b4b4f96aeba3bee1bf9b31eccef0b52"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-352-evidence/t346-regression.log",
+"sha256": "7a8b2aaade5437e5c56b51d548b1b790b81d7475a2a1b8b0804b304bd184a2db"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-352-evidence/t347-regression.log",
+"sha256": "36ac16497f8ee99cc3c7c0642ed31a04f6a6e319d75eee2fef9386d120be5af4"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-352-evidence/t125-dispatch.log",
+"sha256": "716ff7779f67bd0ab30f8cf4471380656c1d8f676ef86d1522bcb6e12851cff1"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-352-evidence/test-contracts.log",
+"sha256": "1f817443729132c4a55617fb97cba71a67bdbf757dd932bde79ce8d6508c4ef8"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-352-evidence/finalize_t352.py",
+"sha256": "ae30000eb27d304409ea161364fa47c0da8e1077a8d64a93ee80f1e54003de67"
+}
+],
+"limitations": "Slice 2 only: transactional-equivalent claim+dispatch via board lock, board.save_locked, deterministic append-only outbox event ids, idempotent deliver/ack, read-only recovery probe + explicit repair of missing events. Not a single multi-file atomic transaction; no automatic delivery/send; lead uses existing send path; no agents/LLM/network/new powers; Task schema and D-136/T-347 gates unchanged. Lease/heartbeat/expiry (slice 3) not implemented. Local full test_contracts stops at unrelated local T-263 artifact; T-352 22/22, T-346 8/8, T-347 25/25, T-125 dispatch wrapper pass. Lead review requested.",
 "reason": null,
 "question": null,
 "controls": null,

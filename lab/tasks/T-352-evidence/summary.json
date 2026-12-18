@@ -1,0 +1,31 @@
+{
+  "task": "T-352 / T-346 slice 2: transactional claim + append-only dispatch outbox",
+  "verdict": "PASS design + smallest tested slice; lead review requested; slice 3 lease not started; no new powers",
+  "protocol": "board lock -> board.save_locked -> append deterministic claim.dispatch events (outbox lock) -> dispatch.json projection; read-only probe + explicit repair; append-only JSONL herness.taskdispatch.outbox.v1",
+  "files": [
+    "core/task_outbox.py",
+    "core/task_dispatch.py",
+    "core/task_protocol.py",
+    "bin/task_outbox.py",
+    "bin/task_dispatch.py",
+    "tests/t352_outbox_cases.py",
+    "tests/test_contracts.py",
+    "docs/TASK-LIFECYCLE-RELIABILITY.md"
+  ],
+  "tests": {
+    "t352_outbox": "22/22 rc0",
+    "t346_lifecycle": "8/8 rc0",
+    "t347_acceptance": "25/25 rc0",
+    "t125_dispatch": "existing wrapper passed",
+    "local_test_contracts": "stops at unrelated local T-263 saved-row artifact; T-125/T-352 wrappers pass individually"
+  },
+  "not_claimed": [
+    "single atomic multi-file transaction",
+    "automatic delivery/ack",
+    "agents/LLM/network/new powers",
+    "Task schema change",
+    "D-136/T-347 gate change",
+    "lease/heartbeat/expiry slice 3",
+    "production board/outbox mutation"
+  ]
+}
