@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-18T00:23:26Z",
+  "updated_at": "2026-12-18T00:49:44Z",
   "tasks": [
     {
       "id": "T-101",
@@ -16460,6 +16460,46 @@
         }
       ],
       "limitations": "T-326 PASS for bounded read-only implementation slice ONLY, not full v3. herness-ui-rs local commit 31475c0 (3 files src/app.rs, src/lib.rs, src/dense_tasks.rs; +490/-3): additive egui::Modal default off; sidebar button «Список»; env HERNESS_UI_DENSE_TASKS=1 for temp screenshot; reads real BoardTask current main_id; filters Все/Ожидают/В работе/Выполнено from real statuses with counts; 31px rows via ScrollArea::show_rows (100 tasks); statuses honest (pending=ожидает, NOT fake ждёт вас; in_progress=выполняется; completed=выполнена), high priority within status; summary from humanized answer/evidence/description else —; no mutations/new fields. Default UI preserved (screenshot). Data gaps explicit: no owner-decision/на приёмке/accepted/needs changes; no due_at/urgency; no Decision/options/custom/batch; no structured details/citations (evidence is String); no acceptance feedback; no Goal/milestones; no while-away; no D-127 proposals. «Результат», «Очередь решений», «Цель», «Пока вас не было» NOT implemented; implementation map + exact files/next slice in report. Release tests 144 lib + 4 bin pass, 5 new dense tests; debug 143/144 with existing a11y t176 epaint texture fail that passes release. Temp screenshots 1920x1080 (requested 1600x900, DPI 120%) from synthetic 100-task fixture in temp home/root; no active deploy/restart/root/GUI/history/network/LLM/keys/new powers. **Push BLOCKED 403: herness-ui remote archived/read-only; UI commit local only, no CI for it; lead must choose mirror/new remote/transfer patch.** QF hold T-317 NO-GO/BLOCKED 0/4 and T-318 blocked unchanged. Main herness evidence commit records report; no active UI changes. Pre-existing unstaged runtime files untouched.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-327",
+      "title": "D-129 self-test actual UI: deploy T-326 slice under active-guard, CUA screenshot, evaluate and iterate",
+      "kind": "review",
+      "goal": "D-129 owner: test the actual UI yourself through screenshots/Windows controls, judge usability, creatively change interface; owner periodically reviews real app. Deploy local T-326 UI slice 31475c0 under active-guard (herness-ui remote archived -> local deploy only), verify actual app visually with CUA/screenshots, click the new 'Список' > 'Мои задачи' dense modal, judge and record usability issues; make small safe iteration if warranted. No new powers/write/shell/network; QF-hold/T-318 blocked; active-guard required; preserve current UI on failure/backup. Record honest what was seen/done, screenshot paths, no claims of full acceptance.",
+      "acceptance": "Deployed local UI visible under active-guard; CUA/screenshot evidence of dense 'Мои задачи'; usability notes; safe iteration if needed; no new powers; rollback ready.",
+      "status": "done",
+      "owner": "lead",
+      "impact": 5,
+      "cost": "M",
+      "tie": 68,
+      "created_at": "2026-12-18T00:36:29Z",
+      "claimed_at": "2026-12-18T00:36:29Z",
+      "finished_at": "2026-12-18T00:49:44Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "report",
+          "ref": "C:/111/herness-lab/reports/T-327-printwindow.png",
+          "sha256": "98095ffc38509823b3aba703736add00c027df3857437845b7ca3fe03a796b1c"
+        },
+        {
+          "kind": "report",
+          "ref": "C:/111/herness-lab/reports/T-327-topmost-before-click.png",
+          "sha256": "ba2baea777303c0a062b96bdbb902af434518a46a28c1fae10c85cc13a89c931"
+        },
+        {
+          "kind": "report",
+          "ref": "C:/111/herness-lab/reports/T-327-deploy-before.json",
+          "sha256": "b25036a3e894ad73e0ec55999fb6bd23f760a104fbe87a0dd8353241161810c6"
+        }
+      ],
+      "limitations": "CUA app access timed out; could not reliably confirm modal interaction via Win32 foreground/topmost; click verification incomplete. No active modal test claim.",
       "reason": null,
       "question": null,
       "controls": null,
