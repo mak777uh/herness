@@ -582,6 +582,26 @@ mod t342_goal_r2_tests {
     }
 }
 
+#[cfg(test)]
+mod t344_map_hint_tests {
+    use super::*;
+
+    #[test]
+    fn narrow_map_hint_gets_short_text_and_reserved_toolbar_width() {
+        // Left-pane hint rows measured in the T-343 captures: narrow 900x700
+        // has about 460 px; 1280x720 has about 746 px.
+        let narrow = 460.0;
+        let wide = 746.0;
+        assert_eq!(goal_map_hint_text(narrow), GOAL_MAP_HINT_SHORT);
+        assert_eq!(goal_map_hint_text(wide), GOAL_MAP_HINT_FULL);
+        assert!(goal_map_hint_area_width(narrow) < GOAL_MAP_HINT_FULL_MIN);
+        assert!(goal_map_hint_area_width(wide) >= GOAL_MAP_HINT_FULL_MIN);
+        assert!(GOAL_MAP_HINT_SHORT.chars().count() < GOAL_MAP_HINT_FULL.chars().count());
+        assert!(goal_map_hint_area_width(narrow) > 0.0);
+        assert!(GOAL_GRAPH_TOOLBAR_RESERVE >= 160.0);
+    }
+}
+
 struct AutoShot {
     path: PathBuf,
     delay: Duration,
@@ -4214,24 +4234,43 @@ impl HerenessApp {
                                                         });
                                                     });
                                                     ui.horizontal(|ui| {
-                                                        let hint = if view_mode == GoalViewMode::Tree {
-                                                            "32 px на уровень · рельсы-вилки · клик → карточка"
-                                                        } else {
-                                                            "root → дети слева направо · колесо — масштаб · фон — панорама"
-                                                        };
-                                                        ui.label(
-                                                            RichText::new(hint)
-                                                                .color(DIM)
-                                                                .size(herness_ui::typography::px(10.0)),
-                                                        );
-                                                        if view_mode == GoalViewMode::Map {
-                                                            goal_graph_toolbar_ui(
-                                                                ui,
-                                                                &mut graph_zoom,
-                                                                &mut graph_pan,
-                                                                &mut graph_fit,
-                                                                graph_last_canvas,
+                                                        if view_mode == GoalViewMode::Tree {
+                                                            ui.label(
+                                                                RichText::new("32 px на уровень · рельсы-вилки · клик → карточка")
+                                                                    .color(DIM)
+                                                                    .size(herness_ui::typography::px(10.0)),
                                                             );
+                                                        } else {
+                                                            // T-344/VF-343-1: reserve the toolbar width first.
+                                                            // At narrow 900x700 the full legend no longer fits and
+                                                            // must become a short hint/tooltip instead of being clipped.
+                                                            let available = ui.available_width();
+                                                            let hint_width = goal_map_hint_area_width(available).max(60.0);
+                                                            let hint = goal_map_hint_text(available);
+                                                            ui.allocate_ui_with_layout(
+                                                                egui::vec2(hint_width, 24.0),
+                                                                Layout::left_to_right(Align::Center),
+                                                                |ui| {
+                                                                    ui.add(
+                                                                        Label::new(
+                                                                            RichText::new(hint)
+                                                                                .color(DIM)
+                                                                                .size(herness_ui::typography::px(10.0)),
+                                                                        )
+                                                                        .truncate(),
+                                                                    )
+                                                                    .on_hover_text(GOAL_MAP_HINT_FULL);
+                                                                },
+                                                            );
+                                                            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                                                                goal_graph_toolbar_ui(
+                                                                    ui,
+                                                                    &mut graph_zoom,
+                                                                    &mut graph_pan,
+                                                                    &mut graph_fit,
+                                                                    graph_last_canvas,
+                                                                );
+                                                            });
                                                         }
                                                     });
                                                     ui.separator();
@@ -9770,6 +9809,26 @@ fn goal_graph_toolbar_btn(ui: &mut egui::Ui, label: &str) -> bool {
         .min_size(egui::vec2(24.0, 24.0)),
     )
     .clicked()
+}
+
+const GOAL_MAP_HINT_FULL: &str =
+    "root → дети слева направо · колесо — масштаб · фон — панорама";
+const GOAL_MAP_HINT_SHORT: &str = "панорама: фон · масштаб: колесо";
+/// Space reserved on the right for «Вписать» + zoom % + −/+ toolbar.
+const GOAL_GRAPH_TOOLBAR_RESERVE: f32 = 172.0;
+/// The full legend is used only when its reserved label area is at least this wide.
+const GOAL_MAP_HINT_FULL_MIN: f32 = 350.0;
+
+fn goal_map_hint_area_width(available: f32) -> f32 {
+    (available - GOAL_GRAPH_TOOLBAR_RESERVE - 8.0).max(0.0)
+}
+
+fn goal_map_hint_text(available: f32) -> &'static str {
+    if goal_map_hint_area_width(available) >= GOAL_MAP_HINT_FULL_MIN {
+        GOAL_MAP_HINT_FULL
+    } else {
+        GOAL_MAP_HINT_SHORT
+    }
 }
 
 fn goal_graph_toolbar_ui(
