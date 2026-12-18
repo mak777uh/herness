@@ -21,6 +21,9 @@ use herness_ui::dense_tasks::{self, DenseFilter, DenseStatusKind};
 use herness_ui::gtd::{self, GtdStore};
 use herness_ui::goal_graph;
 use herness_ui::goal_map::{self, Author, GoalMapStore, GoalStatus};
+use herness_ui::taskqueue::{
+    self, QueueSummary, QueueTask, TaskQueueStore, TaskState,
+};
 use herness_ui::human;
 use herness_ui::live;
 use herness_ui::stream;
@@ -500,7 +503,7 @@ mod t342_goal_r2_tests {
         let mut row_pos = egui::Pos2::ZERO;
         let out = ctx.run_ui(raw_input(vec![]), |ui| {
             row_pos = ui.next_widget_position();
-            let _ = goal_tree_row_r2_ui(ui, view, node, depth, (1, 1), false, false);
+            let _ = goal_tree_row_r2_ui(ui, view, node, depth, (1, 1), false, false, None, false);
         });
         out.drop_without_applying_deltas();
         let target = row_pos + egui::vec2(x, 24.0);
@@ -529,7 +532,7 @@ mod t342_goal_r2_tests {
         for events in frames {
             let mut frame_hit = None;
             let out = ctx.run_ui(raw_input(events), |ui| {
-                frame_hit = goal_tree_row_r2_ui(ui, view, node, depth, (1, 1), false, false);
+                frame_hit = goal_tree_row_r2_ui(ui, view, node, depth, (1, 1), false, false, None, false);
             });
             out.drop_without_applying_deltas();
             if frame_hit.is_some() {
@@ -599,6 +602,42 @@ mod t344_map_hint_tests {
         assert!(GOAL_MAP_HINT_SHORT.chars().count() < GOAL_MAP_HINT_FULL.chars().count());
         assert!(goal_map_hint_area_width(narrow) > 0.0);
         assert!(GOAL_GRAPH_TOOLBAR_RESERVE >= 160.0);
+    }
+}
+
+#[cfg(test)]
+mod t345_queue_ui_tests {
+    use super::*;
+
+    #[test]
+    fn t345_queue_move_env_parses_task_and_zero_based_index() {
+        assert_eq!(
+            parse_queue_move_env("tq-6:0"),
+            Some(("tq-6".to_string(), 0))
+        );
+        assert_eq!(
+            parse_queue_move_env(" tq-3 : 2 "),
+            Some(("tq-3".to_string(), 2))
+        );
+        assert_eq!(parse_queue_move_env("tq-3"), None);
+        assert_eq!(parse_queue_move_env(":1"), None);
+        assert_eq!(parse_queue_move_env("tq-3:no"), None);
+    }
+
+    #[test]
+    fn t345_queue_state_markers_are_distinct_for_all_five_states() {
+        let states = [
+            TaskState::Queued,
+            TaskState::Running,
+            TaskState::WaitingOwner,
+            TaskState::Done,
+            TaskState::Blocked,
+        ];
+        let markers: BTreeSet<&str> = states.iter().map(|state| goal_queue_marker(*state)).collect();
+        assert_eq!(markers.len(), 5);
+        assert_eq!(goal_queue_marker(TaskState::WaitingOwner), "!");
+        assert_eq!(goal_queue_marker(TaskState::Done), "✓");
+        assert_eq!(goal_queue_marker(TaskState::Blocked), "✕");
     }
 }
 
@@ -731,6 +770,20 @@ enum GoalRowHit {
 enum GoalViewMode {
     Tree,
     Map,
+    Queue,
+}
+
+#[derive(Clone, Debug)]
+struct QueueDragUi {
+    task_id: String,
+    from_index: usize,
+    target_index: usize,
+}
+
+#[derive(Debug)]
+enum QueueUiAction {
+    SelectGoal(String),
+    Move { task_id: String, to_index: usize },
 }
 
 pub struct HerenessApp {
@@ -841,6 +894,12 @@ pub struct HerenessApp {
     goal_graph_pan: egui::Vec2,
     goal_graph_fit: bool,
     goal_graph_last_canvas: Option<egui::Vec2>,
+    /// D-138/T-345: separate shared task queue (data/taskqueue.json).
+    task_queue: TaskQueueStore,
+    queue_notice: Option<(String, bool)>,
+    queue_done_open: bool,
+    queue_drag: Option<QueueDragUi>,
+    queue_autostart_move: Option<(String, usize)>,
     /// D-135/T-340: GTD «Входящие» — persistent inbox and triage records.
     gtd: GtdStore,
     gtd_open: bool,
@@ -902,6 +961,7 @@ impl HerenessApp {
         }
         let board = Board::load(&data_dir);
         let goal_map = GoalMapStore::load(data_dir.join(goal_map::FILE_NAME));
+        let task_queue = TaskQueueStore::load(data_dir.join(taskqueue::FILE_NAME));
         let gtd = GtdStore::load(data_dir.join(gtd::FILE_NAME));
         let telemetry = read_telemetry_file(&root);
         let mut cells = cells::load_cells(&store, &root, &data_dir);
@@ -1126,15 +1186,22 @@ impl HerenessApp {
         goal_notice: None,
         goal_autostart_edit: std::env::var("HERNESS_UI_GOALMAP_EDIT").ok().as_deref() == Some("1"),
         goal_scroll_history: std::env::var("HERNESS_UI_GOALMAP_HISTORY").ok().as_deref() == Some("1"),
-        goal_view: if std::env::var("HERNESS_UI_GOALMAP_VIEW").ok().as_deref() == Some("map") {
-            GoalViewMode::Map
-        } else {
-            GoalViewMode::Tree
+        goal_view: match std::env::var("HERNESS_UI_GOALMAP_VIEW").ok().as_deref() {
+            Some("map") => GoalViewMode::Map,
+            Some("queue") => GoalViewMode::Queue,
+            _ => GoalViewMode::Tree,
         },
         goal_graph_zoom: 1.0,
         goal_graph_pan: egui::Vec2::ZERO,
         goal_graph_fit: true,
         goal_graph_last_canvas: None,
+        task_queue,
+        queue_notice: None,
+        queue_done_open: std::env::var("HERNESS_UI_QUEUE_DONE_OPEN").ok().as_deref() == Some("1"),
+        queue_drag: None,
+        queue_autostart_move: std::env::var("HERNESS_UI_QUEUE_MOVE")
+            .ok()
+            .and_then(|raw| parse_queue_move_env(&raw)),
         gtd,
         gtd_open: std::env::var("HERNESS_UI_GTD").ok().as_deref() == Some("1"),
         gtd_selected: std::env::var("HERNESS_UI_GTD_SELECT")
@@ -3961,6 +4028,12 @@ impl HerenessApp {
         if !self.goal_map_open {
             return;
         }
+        if self.queue_drag.is_none() {
+            self.task_queue_sync();
+        }
+        if let Some((task_id, to_index)) = self.queue_autostart_move.take() {
+            self.queue_move(&task_id, to_index);
+        }
         match self.goal_map.sync_from_disk() {
             goal_map::GoalSync::Unchanged => {}
             goal_map::GoalSync::Reloaded { added_revisions, last_author } => {
@@ -4001,6 +4074,19 @@ impl HerenessApp {
                 self.goal_selected = view.root_id.clone();
             }
         }
+        let (queue_file, queue_summaries, queue_overall) = match (&view, &self.task_queue.file) {
+            (Some(view), Some(file)) => match taskqueue::validate_goal_refs(file, view) {
+                Ok(()) => {
+                    let (by_goal, overall) = taskqueue::summaries(file);
+                    (Some(file.clone()), by_goal, overall)
+                }
+                Err(err) => {
+                    self.queue_notice = Some((format!("Очередь: {err}"), true));
+                    (None, std::collections::BTreeMap::new(), QueueSummary::default())
+                }
+            },
+            _ => (None, std::collections::BTreeMap::new(), QueueSummary::default()),
+        };
         if self.goal_autostart_edit {
             self.goal_autostart_edit = false;
             if self.goal_edit.is_none() {
@@ -4039,6 +4125,10 @@ impl HerenessApp {
         let mut graph_pan = self.goal_graph_pan;
         let mut graph_fit = self.goal_graph_fit;
         let mut graph_last_canvas = self.goal_graph_last_canvas;
+        let mut queue_done_open = self.queue_done_open;
+        let mut queue_drag = self.queue_drag.clone();
+        let mut queue_actions: Vec<QueueUiAction> = Vec::new();
+        let mut clear_queue_notice = false;
 
         let content = ctx.content_rect();
         let modal_w = (content.width() - 72.0).clamp(760.0, 1280.0);
@@ -4109,6 +4199,31 @@ impl HerenessApp {
                             });
                         });
                 }
+                if let Some((msg, warn)) = self.queue_notice.clone() {
+                    Frame::new()
+                        .fill(if warn { theme::DANGER_TINT } else { theme::INFO_TINT })
+                        .stroke(Stroke::new(
+                            1.0,
+                            if warn { theme::DANGER_BORDER } else { theme::INFO_BORDER },
+                        ))
+                        .corner_radius(CornerRadius::same(6))
+                        .inner_margin(Margin::symmetric(8, 4))
+                        .show(ui, |ui| {
+                            ui.horizontal(|ui| {
+                                ui.add(
+                                    Label::new(
+                                        RichText::new(&msg)
+                                            .color(if warn { WARN } else { ACCENT })
+                                            .size(herness_ui::typography::px(11.5)),
+                                    )
+                                    .wrap(),
+                                );
+                                if small_btn(ui, "×").clicked() {
+                                    clear_queue_notice = true;
+                                }
+                            });
+                        });
+                }
                 ui.add_space(5.0);
                 match &view {
                     None => {
@@ -4173,6 +4288,14 @@ impl HerenessApp {
                                             )
                                             .wrap(),
                                         );
+                                        if let Some(summary) = queue_summaries.get(root_id) {
+                                            goal_queue_summary_strip_ui(
+                                                ui,
+                                                summary,
+                                                false,
+                                                !self.reduce_motion,
+                                            );
+                                        }
                                         ui.horizontal(|ui| {
                                             let progress = if total > 0 {
                                                 format!("{done} из {total} подцелей")
@@ -4227,6 +4350,9 @@ impl HerenessApp {
                                                             }
                                                             view_mode = GoalViewMode::Map;
                                                         }
+                                                        if goal_view_tab_ui(ui, "Очередь", view_mode == GoalViewMode::Queue) {
+                                                            view_mode = GoalViewMode::Queue;
+                                                        }
                                                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                                                             if !editing && view_mode == GoalViewMode::Tree && small_btn(ui, "+ Подцель").clicked() {
                                                                 start_edit = Some(GoalEditMode::AddChild);
@@ -4240,7 +4366,7 @@ impl HerenessApp {
                                                                     .color(DIM)
                                                                     .size(herness_ui::typography::px(10.0)),
                                                             );
-                                                        } else {
+                                                        } else if view_mode == GoalViewMode::Map {
                                                             // T-344/VF-343-1: reserve the toolbar width first.
                                                             // At narrow 900x700 the full legend no longer fits and
                                                             // must become a short hint/tooltip instead of being clipped.
@@ -4271,6 +4397,17 @@ impl HerenessApp {
                                                                     graph_last_canvas,
                                                                 );
                                                             });
+                                                        } else {
+                                                            ui.add(
+                                                                Label::new(
+                                                                    RichText::new(
+                                                                        "Порядок = порядок queued в массиве · drag ≡ или ↑/↓",
+                                                                    )
+                                                                    .color(DIM)
+                                                                    .size(herness_ui::typography::px(10.0)),
+                                                                )
+                                                                .truncate(),
+                                                            );
                                                         }
                                                     });
                                                     ui.separator();
@@ -4303,6 +4440,8 @@ impl HerenessApp {
                                                                             progress,
                                                                             is_collapsed,
                                                                             is_selected,
+                                                                            queue_summaries.get(&id),
+                                                                            !self.reduce_motion,
                                                                         ) {
                                                                             if !editing {
                                                                                 match hit {
@@ -4326,19 +4465,56 @@ impl HerenessApp {
                                                                 view,
                                                                 &collapsed,
                                                                 selected_id.as_deref(),
+                                                                &queue_summaries,
                                                                 &mut graph_zoom,
                                                                 &mut graph_pan,
                                                                 &mut graph_fit,
                                                                 &mut graph_last_canvas,
+                                                                !self.reduce_motion,
                                                             );
                                                             if !editing {
                                                                 if let Some(id) = action.select {
                                                                     select_after = Some(id);
                                                                 }
-                                                                if let Some(id) = action.toggle {
-                                                                    toggle_after = Some(id);
-                                                                }
+                                                            if let Some(id) = action.toggle {
+                                                                toggle_after = Some(id);
                                                             }
+                                                        }
+                                                        }
+                                                        GoalViewMode::Queue => {
+                                                            let mut queue_area = ScrollArea::vertical()
+                                                                .id_salt("goal-queue-tab")
+                                                                .auto_shrink([false, false])
+                                                                .max_height(content_scroll_h);
+                                                            if std::env::var(
+                                                                "HERNESS_UI_QUEUE_SCROLL_BOTTOM",
+                                                            )
+                                                            .ok()
+                                                            .as_deref()
+                                                                == Some("1")
+                                                            {
+                                                                queue_area = queue_area.stick_to_bottom(true);
+                                                            } else if let Some(y) = std::env::var(
+                                                                "HERNESS_UI_QUEUE_SCROLL_Y",
+                                                            )
+                                                            .ok()
+                                                            .and_then(|value| value.parse::<f32>().ok())
+                                                            {
+                                                                queue_area = queue_area.vertical_scroll_offset(y);
+                                                            }
+                                                            queue_area.show(ui, |ui| {
+                                                                    goal_queue_tab_ui(
+                                                                        ui,
+                                                                        view,
+                                                                        queue_file.as_ref(),
+                                                                        &queue_overall,
+                                                                        selected_id.as_deref(),
+                                                                        &mut queue_done_open,
+                                                                        &mut queue_drag,
+                                                                        !self.reduce_motion,
+                                                                        &mut queue_actions,
+                                                                    );
+                                                                });
                                                         }
                                                     }
                                                 });
@@ -4383,6 +4559,8 @@ impl HerenessApp {
                                                             &breadcrumb,
                                                             inner_scroll_h,
                                                             self.goal_scroll_history,
+                                                            queue_file.as_ref(),
+                                                            !self.reduce_motion,
                                                             &mut edit_request,
                                                         );
                                                         if let Some(mode) = edit_request {
@@ -4465,7 +4643,7 @@ impl HerenessApp {
                 }
                 ui.add_space(3.0);
                 ui.label(
-                    RichText::new("Только локальный файл карты · ревизии append-only · внешние правки перечитываются по mtime")
+                    RichText::new("Локальные файлы: goalmap.json (карта) · taskqueue.json (очередь) · внешние правки перечитываются по mtime")
                         .color(DIM)
                         .size(herness_ui::typography::px(10.5)),
                 );
@@ -4476,6 +4654,20 @@ impl HerenessApp {
         self.goal_graph_pan = graph_pan;
         self.goal_graph_fit = graph_fit;
         self.goal_graph_last_canvas = graph_last_canvas;
+        self.queue_done_open = queue_done_open;
+        self.queue_drag = queue_drag;
+        if clear_queue_notice {
+            self.queue_notice = None;
+        }
+        for action in queue_actions {
+            match action {
+                QueueUiAction::SelectGoal(id) => select_after = Some(id),
+                QueueUiAction::Move {
+                    task_id,
+                    to_index,
+                } => self.queue_move(&task_id, to_index),
+            }
+        }
         if let Some(id) = select_after {
             self.goal_selected = Some(id);
         }
@@ -4575,6 +4767,65 @@ impl HerenessApp {
             self.goal_graph_last_canvas = None;
         } else {
             self.goal_edit = edit_state;
+        }
+    }
+
+    /// D-138/T-345: read-only task queue reload by mtime+len. Skipped during
+    /// an active owner drag so an external agent change is detected at drop
+    /// instead of silently shifting rows under the pointer.
+    fn task_queue_sync(&mut self) {
+        match self.task_queue.sync_from_disk() {
+            taskqueue::TaskQueueSync::Unchanged => {}
+            taskqueue::TaskQueueSync::Reloaded {
+                revision,
+                updated_by,
+                tasks,
+            } => {
+                let message = if tasks == 0 {
+                    "Очередь перечитана с диска: файл пуст или удалён.".to_string()
+                } else {
+                    format!(
+                        "Очередь перечитана с диска: рев. {revision} · автор — {} · задач {tasks}",
+                        updated_by.label()
+                    )
+                };
+                self.queue_notice = Some((message, false));
+            }
+            taskqueue::TaskQueueSync::Error(err) => {
+                self.queue_notice = Some((format!("Очередь не обновлена: {err}"), true));
+            }
+        }
+    }
+
+    /// Owner reorder goes through TaskQueueStore only (fresh disk stamp
+    /// check, temp+rename, revision++, updated_by owner).
+    fn queue_move(&mut self, task_id: &str, to_index: usize) {
+        match self.task_queue.move_queued(task_id, to_index) {
+            Ok(done) if done.changed => {
+                self.queue_notice = Some((
+                    format!("Очередь сохранена · {} → {}", done.from, done.to),
+                    false,
+                ));
+            }
+            Ok(_) => {}
+            Err(taskqueue::TaskQueueError::FileChanged) => {
+                let _ = self.task_queue.sync_from_disk();
+                let rev = self
+                    .task_queue
+                    .file
+                    .as_ref()
+                    .map(|file| file.revision)
+                    .unwrap_or(0);
+                self.queue_notice = Some((
+                    format!(
+                        "Очередь изменена извне — порядок перечитан (рев. {rev}), перетаскивание отменено."
+                    ),
+                    true,
+                ));
+            }
+            Err(err) => {
+                self.queue_notice = Some((format!("Очередь не сохранена: {err}"), true));
+            }
         }
     }
 
@@ -8609,17 +8860,21 @@ fn goal_tree_row_r2_ui(
     progress: (usize, usize),
     collapsed: bool,
     selected: bool,
+    queue: Option<&QueueSummary>,
+    reduce_motion: bool,
 ) -> Option<GoalRowHit> {
     let goal_id = node.current.goal_id.as_str();
     let status_color = goal_status_color(node.current.status);
     let has_children = !node.children.is_empty();
-    let row_h = if depth == 0 {
+    let base_row_h = if depth == 0 {
         64.0
     } else if depth == 1 {
         58.0
     } else {
         56.0
     };
+    let queue = queue.filter(|summary| !summary.is_empty());
+    let row_h = base_row_h + if queue.is_some() { 17.0 } else { 0.0 };
     let (rect, _) = ui.allocate_exact_size(
         egui::vec2(ui.available_width(), row_h),
         egui::Sense::click(),
@@ -8798,6 +9053,15 @@ fn goal_tree_row_r2_ui(
                             );
                         },
                     );
+                    if let Some(summary) = queue {
+                        ui.allocate_ui_with_layout(
+                            egui::vec2(text_w, 15.0),
+                            Layout::left_to_right(Align::Center),
+                            |ui| {
+                                goal_queue_summary_strip_ui(ui, summary, false, reduce_motion);
+                            },
+                        );
+                    }
                 },
             );
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -8899,6 +9163,602 @@ fn goal_breadcrumb_parts(
     parts
 }
 
+fn goal_queue_state_color(state: TaskState) -> Color32 {
+    match state {
+        TaskState::Queued => TEXT,
+        TaskState::Running => ACCENT,
+        TaskState::WaitingOwner => WARN,
+        TaskState::Done => OK,
+        TaskState::Blocked => BAD,
+    }
+}
+
+fn goal_queue_marker(state: TaskState) -> &'static str {
+    match state {
+        TaskState::Queued => "≡",
+        TaskState::Running => "●",
+        TaskState::WaitingOwner => "!",
+        TaskState::Done => "✓",
+        TaskState::Blocked => "✕",
+    }
+}
+
+fn goal_queue_goal_label(view: &goal_map::GoalView, goal_id: &str) -> String {
+    view.node(goal_id)
+        .map(|node| goal_short_label(&node.current.statement, 46))
+        .unwrap_or_else(|| format!("цель {goal_id}"))
+}
+
+/// Compact queue status strip used under a tree row. Spinner is animated only
+/// when reduced motion is off; reduced motion keeps a static dot.
+fn goal_queue_summary_strip_ui(
+    ui: &mut egui::Ui,
+    summary: &QueueSummary,
+    compact: bool,
+    reduce_motion: bool,
+) {
+    ui.spacing_mut().item_spacing.x = 4.0;
+    let font = herness_ui::typography::px(10.0);
+    if summary.running > 0 {
+        if reduce_motion {
+            ui.label(RichText::new("●").color(ACCENT).size(font));
+        } else {
+            let angle = live::spinner_angle((ui.input(|i| i.time) * 1000.0) as u64);
+            paint_spinner(ui, angle, 10.0, ACCENT);
+            ui.ctx().request_repaint_after(Duration::from_millis(120));
+        }
+        let text = if compact {
+            summary.running.to_string()
+        } else {
+            format!("{} в работе", summary.running)
+        };
+        ui.label(RichText::new(text).color(ACCENT).size(font));
+    }
+    if summary.waiting_owner > 0 {
+        let text = if compact {
+            format!("! {}", summary.waiting_owner)
+        } else {
+            format!("! {} ждёт вас", summary.waiting_owner)
+        };
+        ui.label(RichText::new(text).color(WARN).size(font).strong());
+    }
+    if summary.queued > 0 {
+        ui.label(
+            RichText::new(summary.queued_numbers_text())
+                .color(TEXT)
+                .size(font),
+        );
+    }
+    if summary.done > 0 {
+        ui.label(
+            RichText::new(format!("✓ {}", summary.done))
+                .color(OK)
+                .size(font),
+        );
+    }
+    if summary.blocked > 0 {
+        ui.label(
+            RichText::new(format!("✕ {} блок", summary.blocked))
+                .color(BAD)
+                .size(font),
+        );
+    }
+}
+
+fn goal_queue_inspector_task_ui(ui: &mut egui::Ui, task: &QueueTask, reduce_motion: bool) {
+    let color = goal_queue_state_color(task.state);
+    ui.add_space(3.0);
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing.x = 5.0;
+        if task.state == TaskState::Running && !reduce_motion {
+            let angle = live::spinner_angle((ui.input(|i| i.time) * 1000.0) as u64);
+            paint_spinner(ui, angle, 11.0, ACCENT);
+            ui.ctx().request_repaint_after(Duration::from_millis(120));
+        } else {
+            ui.label(
+                RichText::new(goal_queue_marker(task.state))
+                    .color(color)
+                    .size(herness_ui::typography::px(11.5))
+                    .strong(),
+            );
+        }
+        ui.add(
+            Label::new(
+                RichText::new(&task.title)
+                    .color(TEXT)
+                    .size(herness_ui::typography::px(12.0))
+                    .strong(),
+            )
+            .wrap(),
+        );
+        ui.label(
+            RichText::new(task.state.label())
+                .color(color)
+                .size(herness_ui::typography::px(10.5))
+                .strong(),
+        );
+    });
+    let mut meta: Vec<String> = Vec::new();
+    if let Some(worker) = task.worker.as_deref().map(str::trim).filter(|v| !v.is_empty()) {
+        meta.push(format!("worker: {worker}"));
+    }
+    if !task.note.trim().is_empty() {
+        meta.push(task.note.trim().to_string());
+    }
+    if !meta.is_empty() {
+        ui.add(
+            Label::new(
+                RichText::new(meta.join(" · "))
+                    .color(if task.state == TaskState::WaitingOwner {
+                        WARN
+                    } else {
+                        DIM
+                    })
+                    .size(herness_ui::typography::px(10.5)),
+            )
+            .wrap(),
+        );
+    }
+}
+
+fn goal_queue_card_ui(
+    ui: &mut egui::Ui,
+    task: &QueueTask,
+    view: &goal_map::GoalView,
+    selected_goal: Option<&str>,
+    reduce_motion: bool,
+) -> bool {
+    let color = goal_queue_state_color(task.state);
+    let selected = selected_goal == Some(task.goal_id.as_str());
+    let fill = if selected {
+        theme::S2
+    } else {
+        match task.state {
+            TaskState::Running => theme::INFO_TINT,
+            TaskState::WaitingOwner => theme::WARN_TINT,
+            TaskState::Blocked => theme::DANGER_TINT,
+            _ => PANEL,
+        }
+    };
+    let stroke = if selected {
+        theme::BORDER_STRONG
+    } else {
+        match task.state {
+            TaskState::WaitingOwner => theme::WARN_BORDER,
+            TaskState::Blocked => theme::DANGER_BORDER,
+            _ => theme::BORDER,
+        }
+    };
+    let inner = Frame::new()
+        .fill(fill)
+        .stroke(Stroke::new(1.0, stroke))
+        .corner_radius(CornerRadius::same(8))
+        .inner_margin(Margin::symmetric(9, 6))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 6.0;
+                if task.state == TaskState::Running && !reduce_motion {
+                    let angle = live::spinner_angle((ui.input(|i| i.time) * 1000.0) as u64);
+                    paint_spinner(ui, angle, 12.0, ACCENT);
+                    ui.ctx().request_repaint_after(Duration::from_millis(120));
+                } else {
+                    ui.label(
+                        RichText::new(goal_queue_marker(task.state))
+                            .color(color)
+                            .size(herness_ui::typography::px(14.0))
+                            .strong(),
+                    );
+                }
+                ui.add(
+                    Label::new(
+                        RichText::new(&task.title)
+                            .color(TEXT)
+                            .size(herness_ui::typography::px(12.5))
+                            .strong(),
+                    )
+                    .truncate(),
+                );
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    ui.label(
+                        RichText::new(task.state.label())
+                            .color(color)
+                            .size(herness_ui::typography::px(10.5))
+                            .strong(),
+                    );
+                });
+            });
+            let mut meta = format!("→ {}", goal_queue_goal_label(view, &task.goal_id));
+            if let Some(worker) = task.worker.as_deref().map(str::trim).filter(|v| !v.is_empty()) {
+                meta.push_str(" · worker: ");
+                meta.push_str(worker);
+            }
+            ui.add(
+                Label::new(
+                    RichText::new(meta)
+                        .color(DIM)
+                        .size(herness_ui::typography::px(10.5)),
+                )
+                .truncate(),
+            );
+            if task.state == TaskState::WaitingOwner && !task.note.trim().is_empty() {
+                ui.add(
+                    Label::new(
+                        RichText::new(task.note.trim())
+                            .color(WARN)
+                            .size(herness_ui::typography::px(11.0)),
+                    )
+                    .wrap(),
+                );
+            } else if task.state == TaskState::Blocked && !task.note.trim().is_empty() {
+                ui.add(
+                    Label::new(
+                        RichText::new(format!("причина: {}", task.note.trim()))
+                            .color(BAD)
+                            .size(herness_ui::typography::px(11.0)),
+                    )
+                    .wrap(),
+                );
+            }
+        });
+    ui.interact(
+        inner.response.rect,
+        ui.make_persistent_id(("goal-queue-card", task.id.as_str())),
+        egui::Sense::click(),
+    )
+    .clicked()
+}
+
+fn goal_queue_section_label(ui: &mut egui::Ui, text: String, color: Color32) {
+    ui.add_space(4.0);
+    ui.label(
+        RichText::new(text)
+            .color(color)
+            .size(herness_ui::typography::px(11.0))
+            .strong(),
+    );
+    ui.add_space(2.0);
+}
+
+fn goal_queue_tab_ui(
+    ui: &mut egui::Ui,
+    view: &goal_map::GoalView,
+    file: Option<&taskqueue::TaskQueueFile>,
+    overall: &QueueSummary,
+    selected_goal: Option<&str>,
+    done_open: &mut bool,
+    drag: &mut Option<QueueDragUi>,
+    reduce_motion: bool,
+    actions: &mut Vec<QueueUiAction>,
+) {
+    let Some(file) = file else {
+        ui.label(
+            RichText::new("Очередь не прочитана или не прошла проверку. Файл не перезаписан.")
+                .color(WARN)
+                .size(herness_ui::typography::px(12.0)),
+        );
+        return;
+    };
+    ui.horizontal(|ui| {
+        ui.label(
+            RichText::new(format!(
+                "Общая очередь задач · {} в очереди",
+                overall.queued
+            ))
+            .color(TEXT)
+            .size(herness_ui::typography::px(15.0))
+            .strong(),
+        );
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            ui.label(
+                RichText::new(format!("рев. {} · {}", file.revision, file.updated_by.label()))
+                    .color(DIM)
+                    .size(herness_ui::typography::px(10.0)),
+            );
+        });
+    });
+    let mut summary = format!(
+        "В работе {} · Ждут вас {} · В очереди {} · Готово {}",
+        overall.running, overall.waiting_owner, overall.queued, overall.done
+    );
+    if overall.blocked > 0 {
+        summary.push_str(&format!(" · Блокировано {}", overall.blocked));
+    }
+    ui.add(
+        Label::new(
+            RichText::new(summary)
+                .color(DIM)
+                .size(herness_ui::typography::px(11.0)),
+        )
+        .wrap(),
+    );
+    if file.tasks.is_empty() {
+        ui.add_space(18.0);
+        ui.label(
+            RichText::new("Очередь пока пуста")
+                .color(TEXT)
+                .size(herness_ui::typography::px(16.0))
+                .strong(),
+        );
+        ui.add(
+            Label::new(
+                RichText::new("Задачи появятся, когда главный агент запишет data/taskqueue.json. UI не выдумывает статусы и не запускает исполнителей.")
+                    .color(DIM)
+                    .size(herness_ui::typography::px(11.5)),
+            )
+            .wrap(),
+        );
+        return;
+    }
+
+    let running: Vec<&QueueTask> = file
+        .tasks
+        .iter()
+        .filter(|task| task.state == TaskState::Running)
+        .collect();
+    if !running.is_empty() {
+        goal_queue_section_label(ui, format!("Сейчас в работе · {}", running.len()), ACCENT);
+        for task in running {
+            if goal_queue_card_ui(ui, task, view, selected_goal, reduce_motion) {
+                actions.push(QueueUiAction::SelectGoal(task.goal_id.clone()));
+            }
+            ui.add_space(3.0);
+        }
+    }
+    let waiting: Vec<&QueueTask> = file
+        .tasks
+        .iter()
+        .filter(|task| task.state == TaskState::WaitingOwner)
+        .collect();
+    if !waiting.is_empty() {
+        goal_queue_section_label(ui, format!("Ждут вашего решения · {}", waiting.len()), WARN);
+        for task in waiting {
+            if goal_queue_card_ui(ui, task, view, selected_goal, reduce_motion) {
+                actions.push(QueueUiAction::SelectGoal(task.goal_id.clone()));
+            }
+            ui.add_space(3.0);
+        }
+    }
+    let queued: Vec<&QueueTask> = file
+        .tasks
+        .iter()
+        .filter(|task| task.state == TaskState::Queued)
+        .collect();
+    if !queued.is_empty() {
+        goal_queue_section_label(ui, format!("Очередь · {}", queued.len()), TEXT);
+        for (index, task) in queued.iter().enumerate() {
+            let number = index + 1;
+            let pointer_pos = ui.input(|i| i.pointer.interact_pos());
+            let (row_rect, _) = ui.allocate_exact_size(
+                egui::vec2(ui.available_width(), 52.0),
+                egui::Sense::hover(),
+            );
+            if let Some(active) = drag.as_mut() {
+                if let Some(pos) = pointer_pos {
+                    if row_rect.contains(pos) || (index == 0 && pos.y < row_rect.top()) {
+                        active.target_index = index;
+                    } else if index + 1 == queued.len() && pos.y > row_rect.bottom() {
+                        active.target_index = index;
+                    }
+                }
+            }
+            let is_dragged = drag
+                .as_ref()
+                .map(|active| active.task_id == task.id)
+                .unwrap_or(false);
+            let is_target = drag
+                .as_ref()
+                .map(|active| active.task_id != task.id && active.target_index == index)
+                .unwrap_or(false);
+            let selected = selected_goal == Some(task.goal_id.as_str());
+            let pointer_over = pointer_pos.map(|pos| row_rect.contains(pos)).unwrap_or(false);
+            let fill = if is_target || selected {
+                theme::ACCENT_SELECTION
+            } else if pointer_over && !is_dragged {
+                theme::S1_HOVER
+            } else {
+                PANEL
+            };
+            ui.painter().rect_filled(row_rect, CornerRadius::same(7), fill);
+            ui.painter().rect_stroke(
+                row_rect,
+                CornerRadius::same(7),
+                Stroke::new(
+                    1.0,
+                    if is_target {
+                        ACCENT
+                    } else {
+                        theme::BORDER_SUBTLE
+                    },
+                ),
+                egui::StrokeKind::Inside,
+            );
+            let row_response = ui.interact(
+                row_rect,
+                ui.make_persistent_id(("goal-queue-row", task.id.as_str())),
+                egui::Sense::click(),
+            );
+            let mut handle_response: Option<egui::Response> = None;
+            let inner = row_rect.shrink2(egui::vec2(7.0, 5.0));
+            ui.scope_builder(
+                egui::UiBuilder::new()
+                    .max_rect(inner)
+                    .layout(Layout::left_to_right(Align::Center)),
+                |ui| {
+                    ui.spacing_mut().item_spacing.x = 5.0;
+                    ui.add_sized(
+                        [24.0, 24.0],
+                        Label::new(
+                            RichText::new(number.to_string())
+                                .color(if is_dragged { ACCENT } else { TEXT })
+                                .size(herness_ui::typography::px(17.0))
+                                .strong(),
+                        ),
+                    );
+                    let (handle_rect, _) = ui.allocate_exact_size(
+                        egui::vec2(18.0, 24.0),
+                        egui::Sense::hover(),
+                    );
+                    ui.painter().text(
+                        handle_rect.center(),
+                        egui::Align2::CENTER_CENTER,
+                        "≡",
+                        egui::FontId::proportional(herness_ui::typography::px(17.0)),
+                        if is_dragged { ACCENT } else { DIM },
+                    );
+                    let handle = ui.interact(
+                        handle_rect,
+                        ui.make_persistent_id(("goal-queue-drag", task.id.as_str())),
+                        egui::Sense::drag(),
+                    );
+                    if handle.hovered() || handle.dragged() {
+                        ui.ctx().set_cursor_icon(if handle.dragged() {
+                            egui::CursorIcon::Grabbing
+                        } else {
+                            egui::CursorIcon::Grab
+                        });
+                    }
+                    if handle.drag_started() {
+                        *drag = Some(QueueDragUi {
+                            task_id: task.id.clone(),
+                            from_index: index,
+                            target_index: index,
+                        });
+                    }
+                    handle_response = Some(handle);
+                    let text_w = (ui.available_width() - 56.0).max(80.0);
+                    ui.allocate_ui_with_layout(
+                        egui::vec2(text_w, 40.0),
+                        Layout::top_down(Align::LEFT),
+                        |ui| {
+                            ui.spacing_mut().item_spacing.y = 2.0;
+                            ui.add(
+                                Label::new(
+                                    RichText::new(&task.title)
+                                        .color(if is_dragged { ACCENT } else { TEXT })
+                                        .size(herness_ui::typography::px(12.5))
+                                        .strong(),
+                                )
+                                .truncate(),
+                            );
+                            let mut meta = format!("→ {}", goal_queue_goal_label(view, &task.goal_id));
+                            if let Some(worker) = task.worker.as_deref().map(str::trim).filter(|v| !v.is_empty()) {
+                                meta.push_str(" · ");
+                                meta.push_str(worker);
+                            }
+                            ui.add(
+                                Label::new(
+                                    RichText::new(meta)
+                                        .color(DIM)
+                                        .size(herness_ui::typography::px(10.5)),
+                                )
+                                .truncate(),
+                            );
+                        },
+                    );
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        let down = ui.add_enabled(
+                            index + 1 < queued.len(),
+                            egui::Button::new("↓").min_size(egui::vec2(22.0, 24.0)),
+                        );
+                        let up = ui.add_enabled(
+                            index > 0,
+                            egui::Button::new("↑").min_size(egui::vec2(22.0, 24.0)),
+                        );
+                        if up.clicked() {
+                            actions.push(QueueUiAction::Move {
+                                task_id: task.id.clone(),
+                                to_index: index.saturating_sub(1),
+                            });
+                        }
+                        if down.clicked() {
+                            actions.push(QueueUiAction::Move {
+                                task_id: task.id.clone(),
+                                to_index: (index + 1).min(queued.len().saturating_sub(1)),
+                            });
+                        }
+                    });
+                },
+            );
+            let _ = handle_response;
+            if row_response.clicked() {
+                actions.push(QueueUiAction::SelectGoal(task.goal_id.clone()));
+            }
+            ui.add_space(3.0);
+        }
+        if let Some(active) = drag.clone() {
+            let primary_down = ui.input(|i| i.pointer.primary_down());
+            if !primary_down {
+                if active.target_index != active.from_index {
+                    actions.push(QueueUiAction::Move {
+                        task_id: active.task_id.clone(),
+                        to_index: active.target_index,
+                    });
+                }
+                *drag = None;
+            }
+        }
+    }
+    let blocked: Vec<&QueueTask> = file
+        .tasks
+        .iter()
+        .filter(|task| task.state == TaskState::Blocked)
+        .collect();
+    if !blocked.is_empty() {
+        goal_queue_section_label(ui, format!("Заблокировано · {}", blocked.len()), BAD);
+        for task in blocked {
+            if goal_queue_card_ui(ui, task, view, selected_goal, reduce_motion) {
+                actions.push(QueueUiAction::SelectGoal(task.goal_id.clone()));
+            }
+            ui.add_space(3.0);
+        }
+    }
+    let done: Vec<&QueueTask> = file
+        .tasks
+        .iter()
+        .filter(|task| task.state == TaskState::Done)
+        .collect();
+    if !done.is_empty() {
+        ui.add_space(5.0);
+        let header = format!(
+            "{} Готово · {}",
+            if *done_open { "▾" } else { "▸" },
+            done.len()
+        );
+        if ui
+            .add(
+                egui::Button::new(
+                    RichText::new(header)
+                        .color(DIM)
+                        .size(herness_ui::typography::px(11.0))
+                        .strong(),
+                )
+                .frame(false),
+            )
+            .clicked()
+        {
+            *done_open = !*done_open;
+        }
+        if *done_open {
+            for task in done {
+                ui.add_space(3.0);
+                if goal_queue_card_ui(ui, task, view, selected_goal, reduce_motion) {
+                    actions.push(QueueUiAction::SelectGoal(task.goal_id.clone()));
+                }
+            }
+        }
+    }
+}
+
+fn parse_queue_move_env(raw: &str) -> Option<(String, usize)> {
+    let (task_id, to_index) = raw.split_once(':')?;
+    let task_id = task_id.trim();
+    if task_id.is_empty() {
+        return None;
+    }
+    Some((task_id.to_string(), to_index.trim().parse::<usize>().ok()?))
+}
+
 fn goal_refs_block_ui(ui: &mut egui::Ui, label: &str, refs: &[String], tasks: &[BoardTask], empty: &str) {
     ui.label(
         RichText::new(label)
@@ -8931,6 +9791,8 @@ fn goal_inspector_ui(
     breadcrumb: &[String],
     scroll_h: f32,
     scroll_to_history: bool,
+    queue_file: Option<&taskqueue::TaskQueueFile>,
+    reduce_motion: bool,
     edit_request: &mut Option<GoalEditMode>,
 ) {
     if !breadcrumb.is_empty() {
@@ -9036,7 +9898,27 @@ fn goal_inspector_ui(
                 .wrap(),
             );
             ui.add_space(6.0);
-            goal_refs_block_ui(ui, "ЗАДАЧИ", &node.current.task_refs, tasks, "Задач пока нет.");
+            let queue_tasks: Vec<&taskqueue::QueueTask> = queue_file
+                .map(|file| {
+                    file.tasks
+                        .iter()
+                        .filter(|task| task.goal_id == node.current.goal_id)
+                        .collect()
+                })
+                .unwrap_or_default();
+            if queue_tasks.is_empty() {
+                goal_refs_block_ui(ui, "ЗАДАЧИ", &node.current.task_refs, tasks, "Задач пока нет.");
+            } else {
+                ui.label(
+                    RichText::new(format!("ЗАДАЧИ · {}", queue_tasks.len()))
+                        .color(DIM)
+                        .size(herness_ui::typography::px(10.0))
+                        .strong(),
+                );
+                for task in queue_tasks {
+                    goal_queue_inspector_task_ui(ui, task, reduce_motion);
+                }
+            }
             ui.add_space(4.0);
             goal_refs_block_ui(
                 ui,
@@ -9867,13 +10749,15 @@ fn goal_graph_canvas_ui(
     view: &goal_map::GoalView,
     collapsed: &BTreeSet<String>,
     selected: Option<&str>,
+    queue_summaries: &std::collections::BTreeMap<String, QueueSummary>,
     zoom: &mut f32,
     pan: &mut egui::Vec2,
     fit: &mut bool,
     last_canvas: &mut Option<egui::Vec2>,
+    animate: bool,
 ) -> GoalGraphAction {
     let mut action = GoalGraphAction::default();
-    let layout = goal_graph::layout(view, collapsed);
+    let layout = goal_graph::layout_with_tasks(view, collapsed, queue_summaries);
     let painter = ui.painter_at(rect);
     painter.rect_filled(rect, CornerRadius::same(8), theme::BG);
     painter.rect_stroke(
@@ -10078,6 +10962,66 @@ fn goal_graph_canvas_ui(
             egui::FontId::proportional(meta_px),
             meta_color,
         );
+        if !node.queue.is_empty() {
+            let task_px = (herness_ui::typography::px(9.2) * zoom_px).clamp(6.2, 10.2);
+            let task_color = if node.queue.running > 0 {
+                ACCENT
+            } else if node.queue.waiting_owner > 0 {
+                WARN
+            } else if node.queue.blocked > 0 {
+                BAD
+            } else {
+                theme::TEXT_CAPTION
+            };
+            if node.queue.running > 0 {
+                let center = egui::pos2(
+                    node_rect.left() + (11.0 * zoom_px).max(7.0),
+                    node_rect.bottom() - (18.0 * zoom_px).max(12.0),
+                );
+                let radius = (3.1 * zoom_px).clamp(2.0, 3.6);
+                painter.circle_stroke(center, radius, Stroke::new(1.2, theme::S3));
+                if animate {
+                    let angle = live::spinner_angle((ui.input(|i| i.time) * 1000.0) as u64);
+                    let sweep = std::f32::consts::PI * 1.35;
+                    let steps = 12usize;
+                    let mut pts = Vec::with_capacity(steps + 1);
+                    for i in 0..=steps {
+                        let a = angle + sweep * (i as f32 / steps as f32);
+                        pts.push(egui::pos2(
+                            center.x + radius * a.cos(),
+                            center.y + radius * a.sin(),
+                        ));
+                    }
+                    painter.add(egui::Shape::line(pts, Stroke::new(1.5, ACCENT)));
+                    ui.ctx().request_repaint_after(Duration::from_millis(120));
+                } else {
+                    painter.circle_filled(center, radius * 0.55, ACCENT);
+                }
+            }
+            let task_text = node.queue.map_text();
+            let icon_w = if node.queue.running > 0 {
+                (19.0 * zoom_px).max(13.0)
+            } else {
+                0.0
+            };
+            let max_chars = (((node_rect.width()
+                - (20.0 * zoom_px).max(12.0)
+                - icon_w)
+                / (task_px * 0.54))
+                .floor() as usize)
+                .max(5);
+            let task_text = goal_short_label(&task_text, max_chars);
+            painter.text(
+                egui::pos2(
+                    node_rect.left() + (10.0 * zoom_px).max(7.0) + icon_w,
+                    node_rect.bottom() - (13.0 * zoom_px).max(9.0),
+                ),
+                egui::Align2::LEFT_BOTTOM,
+                task_text,
+                egui::FontId::proportional(task_px),
+                task_color,
+            );
+        }
         if node.has_children {
             let toggle = goal_graph_toggle_rect(node_rect, *zoom);
             let toggle_hovered = pointer_pos

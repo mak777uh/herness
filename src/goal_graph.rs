@@ -4,10 +4,15 @@
 //! shared collapsed set as the tree; the goalmap.json schema is unchanged.
 
 use crate::goal_map::GoalView;
-use std::collections::BTreeSet;
+use crate::taskqueue::QueueSummary;
+use std::collections::{BTreeMap, BTreeSet};
 
 pub const NODE_W: f32 = 164.0;
 pub const NODE_H: f32 = 50.0;
+/// Extra one-line queue status strip inside each node when the project queue
+/// has any tasks. The same height is used for all nodes so layered geometry
+/// and centering stay deterministic and never overlap.
+pub const TASK_LINE_H: f32 = 16.0;
 pub const H_GAP: f32 = 36.0;
 pub const V_GAP: f32 = 8.0;
 pub const LEVEL_W: f32 = NODE_W + H_GAP;
@@ -25,6 +30,7 @@ pub struct GraphNode {
     pub collapsed: bool,
     pub hidden_children: usize,
     pub task_count: usize,
+    pub queue: QueueSummary,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -54,9 +60,23 @@ impl GoalGraphLayout {
 /// span of their children. Collapsed branches occupy one row and report how
 /// many direct children are hidden. Root is at x=0, depth 1 at x=LEVEL_W, ...
 pub fn layout(view: &GoalView, collapsed: &BTreeSet<String>) -> GoalGraphLayout {
+    layout_with_tasks(view, collapsed, &BTreeMap::new())
+}
+
+/// Same layered layout, plus a uniform +TASK_LINE_H node height whenever any
+/// goal has queue tasks. Empty queues keep the exact T-342 geometry.
+pub fn layout_with_tasks(
+    view: &GoalView,
+    collapsed: &BTreeSet<String>,
+    summaries: &BTreeMap<String, QueueSummary>,
+) -> GoalGraphLayout {
     let Some(root_id) = &view.root_id else {
         return GoalGraphLayout::default();
     };
+    let has_tasks = summaries
+        .values()
+        .any(|summary| !summary.is_empty());
+    let node_h = if has_tasks { NODE_H + TASK_LINE_H } else { NODE_H };
     let mut nodes: Vec<GraphNode> = Vec::new();
     let mut next_leaf_y = 0.0_f32;
     let mut max_depth = 0usize;
@@ -66,6 +86,8 @@ pub fn layout(view: &GoalView, collapsed: &BTreeSet<String>) -> GoalGraphLayout 
         id: &str,
         depth: usize,
         collapsed: &BTreeSet<String>,
+        summaries: &BTreeMap<String, QueueSummary>,
+        node_h: f32,
         next_leaf_y: &mut f32,
         max_depth: &mut usize,
         nodes: &mut Vec<GraphNode>,
@@ -82,6 +104,8 @@ pub fn layout(view: &GoalView, collapsed: &BTreeSet<String>) -> GoalGraphLayout 
                     child,
                     depth + 1,
                     collapsed,
+                    summaries,
+                    node_h,
                     next_leaf_y,
                     max_depth,
                     nodes,
@@ -92,7 +116,7 @@ pub fn layout(view: &GoalView, collapsed: &BTreeSet<String>) -> GoalGraphLayout 
         }
         let y = if child_ys.is_empty() {
             let y = *next_leaf_y;
-            *next_leaf_y += LEAF_STEP;
+            *next_leaf_y += node_h + V_GAP;
             y
         } else {
             (child_ys[0] + child_ys[child_ys.len() - 1]) / 2.0
@@ -103,11 +127,12 @@ pub fn layout(view: &GoalView, collapsed: &BTreeSet<String>) -> GoalGraphLayout 
             x: depth as f32 * LEVEL_W,
             y,
             w: NODE_W,
-            h: NODE_H,
+            h: node_h,
             has_children: !goal.children.is_empty(),
             collapsed: is_collapsed,
             hidden_children,
             task_count: goal.current.task_refs.len(),
+            queue: summaries.get(id).cloned().unwrap_or_default(),
         });
         Some(y)
     }
@@ -117,6 +142,8 @@ pub fn layout(view: &GoalView, collapsed: &BTreeSet<String>) -> GoalGraphLayout 
         root_id,
         0,
         collapsed,
+        summaries,
+        node_h,
         &mut next_leaf_y,
         &mut max_depth,
         &mut nodes,
@@ -165,7 +192,7 @@ pub fn layout(view: &GoalView, collapsed: &BTreeSet<String>) -> GoalGraphLayout 
             .then_with(|| a.child.cmp(&b.child))
     });
     let width = (max_depth as f32) * LEVEL_W + NODE_W;
-    let height = (next_leaf_y - V_GAP).max(NODE_H);
+    let height = (next_leaf_y - V_GAP).max(node_h);
     GoalGraphLayout {
         nodes,
         edges,
@@ -310,5 +337,34 @@ mod tests {
         assert_eq!(path_to(&view, "a"), vec!["r", "a"]);
         assert_eq!(path_to(&view, "r"), vec!["r"]);
         assert!(path_to(&view, "missing").is_empty());
+    }
+
+    #[test]
+    fn t345_task_strip_grows_all_nodes_uniformly_without_overlap() {
+        let view = sample_view();
+        let collapsed = BTreeSet::new();
+        let plain = layout(&view, &collapsed);
+        assert!(plain.nodes.iter().all(|node| node.h == NODE_H));
+        let mut summaries: BTreeMap<String, QueueSummary> = BTreeMap::new();
+        let mut a = QueueSummary::default();
+        a.running = 1;
+        a.queued = 2;
+        a.queued_numbers = vec![1, 2];
+        summaries.insert("a".to_string(), a);
+        let with_tasks = layout_with_tasks(&view, &collapsed, &summaries);
+        assert_eq!(with_tasks.nodes.len(), plain.nodes.len());
+        assert!(with_tasks
+            .nodes
+            .iter()
+            .all(|node| node.h == NODE_H + TASK_LINE_H));
+        assert_eq!(with_tasks.node("a").unwrap().queue.running, 1);
+        assert_eq!(with_tasks.node("b").unwrap().queue.running, 0);
+        // Leaf nodes in the same depth column must keep V_GAP air.
+        let mut leaves: Vec<_> = with_tasks.nodes.iter().filter(|n| n.depth == 2).collect();
+        leaves.sort_by(|a, b| a.y.total_cmp(&b.y));
+        for pair in leaves.windows(2) {
+            assert!(pair[0].y + pair[0].h + V_GAP <= pair[1].y + 0.01);
+        }
+        assert_eq!(with_tasks.height, with_tasks.node("b1").unwrap().y + NODE_H + TASK_LINE_H);
     }
 }
