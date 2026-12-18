@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-18T17:51:47Z",
+"updated_at": "2026-12-18T18:34:51Z",
 "tasks": [
 {
 "id": "T-101",
@@ -17901,6 +17901,114 @@
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "D-77 visual audit screenshot capture only; no UI product code change; changed surfaces from T-340/T-342 already ui_impact=yes."
+},
+{
+"id": "T-344",
+"title": "VF-343-1 P3 fix: narrow 900x700 Goal Map «Карта связей» hint clipped by toolbar — shorten/wrap/hide hint at narrow, new screenshot/regression",
+"kind": "fix",
+"goal": "D-77 visual audit T-343 finding VF-343-1: at narrow 900x700 the legend/hint 'root → дети слева направо · колесо — масштаб · фон — панорама' is crowded/clipped by «Вписать» toolbar (visible 'панорам…'). Fix layout so toolbar never clips hint; at narrow shorten legend (e.g. show compact hint/tooltip) and keep controls fully visible. No behavior/data/schema change. This is ui_impact=yes: new narrow 900x700 screenshot at 1280x720 too; tests; commit in herness-ui-rs; lead live verify and update ui_evidence.",
+"acceptance": "Hint/toolbar no longer overlap at narrow 900x700; controls remain reachable; fresh screenshot + test; 1280x720 unaffected; existing 166+13 tests pass; report to lead; ui_evidence required at close.",
+"status": "done",
+"owner": "room-ui",
+"impact": 2,
+"cost": "S",
+"tie": 70,
+"created_at": "2026-12-18T17:54:06Z",
+"claimed_at": "2026-12-18T17:54:06Z",
+"finished_at": "2026-12-18T18:34:51Z",
+"prereg": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "file",
+"ref": "lab/reports/T-344-VF343-1-NARROW-MAP-HINT.md",
+"sha256": "e58d0ffaf32d65d469e57b90f63d77c9fb520d80f01cfdca914c0ef52d9da03f"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-344-evidence/report.json",
+"sha256": "35fbffcadb886562fbc136e1b1151acd54174dafee5fec892c4d8d60c3376bdc"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-344-evidence/before-t343-map-selected-narrow-900x700.png",
+"sha256": "940282f9d809a905eaca2dc9812705c8fad0ce8bdf12f684ef31f581e019647e"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-344-evidence/before-t343-map-collapsed-narrow-900x700.png",
+"sha256": "20f953fe7cbaa284cf8cc66fdc3b22109a7ddfd6322aac25853a22283ad53139"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-344-evidence/t344-map-selected-narrow-900x700.png",
+"sha256": "0cd30169b1a3462d79fa0bb9f48e90fac3dc75d34cf1a9a592274fcc7c121d92"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-344-evidence/t344-map-collapsed-narrow-900x700.png",
+"sha256": "c3a680ca0e4d0abc9de2e56bf39587ae9d7b1c3897aca8384d5a098ca650b55e"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-344-evidence/t344-map-selected-1280x720.png",
+"sha256": "5621bab98406c87bad8abdca3f65f3267e7e3b493f3c7d0108ae06033d7588c4"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-344-evidence/t344-map-collapsed-1280x720.png",
+"sha256": "3b773ee708adf08886e8630a45e5646f61cb39bf84f7c396636dd35c14ec6ed9"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-344-evidence/ui-commit.txt",
+"sha256": "e589cbfa4529ec16800ab80416af152a6f0dd14b7f0306068751eee8a6fe3d1f"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-344-evidence/ui.patch",
+"sha256": "1261abdc2ddb4bc6655050b7c0f1f87749f3ca426f74bfeef7a1c84574aa5984"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-344-evidence/tests-t344.txt",
+"sha256": "3fc2d3dc62d2db18745bc081bdd9618f21bad412ec6ae1c2cabf6bb4705c3293"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-344-evidence/tests-release.txt",
+"sha256": "2f7e7410c3ab6e7c63020f7595847cb4b819c67b2b325a663fe491769a6ed981"
+},
+{
+"kind": "test",
+"ref": "herness-ui-rs c0ba4c7: cargo test --release 166 lib + 14 bin passed, 0 failed; t344 hint regression passed; 1280 map captures byte-identical T-343; narrow before/after evidence",
+"rc": 0
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-344-evidence/build-info.txt",
+"sha256": "1586f4674377af4b45cff6beca7c8e7ecab2ba47bbd8b3cfaceaf1d24c78a65c"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-344-LIVE-CUA.md",
+"sha256": "3fa26901bcd737f8574a4e5be83e1293338fb06c9364f5d16971bf545a70c352"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-344-evidence/t344-live-map-1477.png",
+"sha256": "0ec40d45288bab1c70834efec5babe0a4daef2b29608504b76fc03c7aaadc69b"
+}
+],
+"limitations": "Only VF-343-1 fixed; other T-343 P3 findings remain. Lead live CUA at 1477x1014 (regression/wide), narrow 900x700 after is room-ui temp-home screenshot, not lead live (UIA resize auto-minimized). No data/schema/behavior change besides hint width; no new powers/network; QF-hold unchanged.",
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "yes",
+"ui_note": "Goal Map map tab narrow toolbar/hint layout (cosmetic P3 fix); visible UI change in «Карта связей»",
+"ui_evidence": "Live deploy 18.12 21:30: UI c0ba4c7 exe 22F4F650..., PID 27424, map view 1477x1014: full legend unchanged, toolbar visible, no overlap (t344-live-map-1477.png). Narrow 900x700 after fix verified from room-ui T-344 evidence: short hint 'панорама: фон · масштаб: колесо' + Вписать/75%/−/+ fully visible, no clipping (t344-map-selected-narrow-900x700.png); lead live narrow resize not completed (UIA transform auto-minimized; restored). 166 lib + 14 bin tests pass. Report lab/reports/T-344-LIVE-CUA.md."
 }
 ]
 }

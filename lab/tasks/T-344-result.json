@@ -70,7 +70,18 @@
       "kind": "file",
       "ref": "lab/tasks/T-344-evidence/build-info.txt",
       "sha256": "1586f4674377af4b45cff6beca7c8e7ecab2ba47bbd8b3cfaceaf1d24c78a65c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-344-LIVE-CUA.md",
+      "sha256": "3fa26901bcd737f8574a4e5be83e1293338fb06c9364f5d16971bf545a70c352"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-344-evidence/t344-live-map-1477.png",
+      "sha256": "0ec40d45288bab1c70834efec5babe0a4daef2b29608504b76fc03c7aaadc69b"
     }
   ],
-  "limitations": "T-344 local fix ready for lead live CUA/ui_evidence: only VF-343-1. herness-ui-rs commit c0ba4c7 on 925d08b (src/app.rs only): Goal Map «Карта связей» hint/toolbar row reserves 172px+8 gap for toolbar, allocates/truncates hint in remaining width, uses short «панорама: фон · масштаб: колесо» when label slot <350px (narrow 900x700), keeps full legend at 1280x720 plus full-text tooltip; buttons/%/zoom unchanged. 1280x720 selected/collapsed screenshots byte-identical to T-343; narrow selected/collapsed after screenshots show short hint with visible gap and fully visible Вписать/75%/−/+. cargo test --release 166 lib + 14 bin passed; new t344 test. Board T-344 left claimed for lead deploy + live CUA + ui_evidence; active GUI/runtime/data untouched; other P3 findings not touched; no new deps/network/powers; push herness-ui 403 archived/read-only."
+  "limitations": "Only VF-343-1 fixed; other T-343 P3 findings remain. Lead live CUA at 1477x1014 (regression/wide), narrow 900x700 after is room-ui temp-home screenshot, not lead live (UIA resize auto-minimized). No data/schema/behavior change besides hint width; no new powers/network; QF-hold unchanged.",
+  "ui_evidence": "Live deploy 18.12 21:30: UI c0ba4c7 exe 22F4F650..., PID 27424, map view 1477x1014: full legend unchanged, toolbar visible, no overlap (t344-live-map-1477.png). Narrow 900x700 after fix verified from room-ui T-344 evidence: short hint 'панорама: фон · масштаб: колесо' + Вписать/75%/−/+ fully visible, no clipping (t344-map-selected-narrow-900x700.png); lead live narrow resize not completed (UIA transform auto-minimized; restored). 166 lib + 14 bin tests pass. Report lab/reports/T-344-LIVE-CUA.md."
 }
