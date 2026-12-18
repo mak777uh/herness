@@ -1,0 +1,21 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "docs/AUTO-POOL-R1.md",
+      "sha256": "0f967412266b6bc83d849b7a5f15529e43dbcfb9c814e2d153b8180975d2b418"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-351-AUTO-POOL-DESIGN.md",
+      "sha256": "117ce28805a642c20260c17fca49c7b027e3e59287432e38dce1a649d44999be"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-351-evidence/design-only.txt",
+      "sha256": "6e1c688a0fc65f32631c88c4ac0822b67e35fcebe9292211ed19a4cb5b54b242"
+    }
+  ],
+  "limitations": "T-351 design/spec + scope estimate only: no UI/code/data/schema changes, no screenshots/live/ui_evidence because no interface change (ui_impact=yes remains for future S1). Proposal covers tri-state auto inheritance (inherit/on/off, default off, nearest explicit ancestor, task rule then goal chain), two logical slots with global or subtree scopes, strict passport with required fields + goal_revision + board_task_id + role, fail-closed eligibility, T-347 submit/verify/accept authority, owner/lead changes with append-only revisions and reason, read-only slot cards and tri-state UI minimum. Scope estimate: S1 UI-safe ~4-8h, S2 passport ~3-6h, S3 claim/lease+accept ~8-16h + separate owner-approved prereg; no activation now; QF-hold/D-63 unchanged. Open questions listed in report. Board T-351 left claimed for lead/owner review; no board changes."
+}
