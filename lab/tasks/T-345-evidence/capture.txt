@@ -1,0 +1,18 @@
+tree-with-tasks-1477x1014 [1477, 1014] 674334 rc 0
+tree-with-tasks-1280x720 [1600, 900] 352078 rc 0
+tree-with-tasks-narrow-900x700 [1125, 875] 309381 rc 0
+map-with-tasks-1477x1014 [1477, 1014] 619527 rc 0
+map-with-tasks-1280x720 [1600, 900] 353605 rc 0
+map-with-tasks-narrow-900x700 [1125, 875] 319425 rc 0
+queue-populated-1477x1014 [1477, 1014] 734580 rc 0
+queue-populated-1280x720 [1600, 900] 365452 rc 0
+queue-populated-narrow-900x700 [1125, 875] 333304 rc 0
+queue-queued-1477x1014 [1477, 1014] 743567 rc 0
+queue-queued-1280x720 [1600, 900] 354319 rc 0
+queue-queued-narrow-900x700 [1125, 875] 325548 rc 0
+queue-empty-1280x720 [1600, 900] 314030 rc 0
+queue-running-animated-1280x720 [1600, 900] 365433 rc 0
+queue-after-reorder-1280x720 [1600, 900] 356003 rc 0
+queue-done-collapsed-1280x720 [1600, 900] 349094 rc 0
+queue-done-expanded-1280x720 [1600, 900] 322306 rc 0
+TOTAL 17 failures 0

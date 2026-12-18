@@ -1,0 +1,359 @@
+{
+  "captured_at_utc": "2026-12-18T19:59:34.934095+00:00",
+  "task": "T-345 Goal Map R3 / taskqueue screenshots",
+  "ui_head": "c0f66c670512a46a375a0185af9eaa28dba929f9",
+  "exe": "C:\\111\\herness-ui-rs\\target\\debug\\herness-ui.exe",
+  "exe_sha256": "f1f96ac86d4c156a329430e26ef9849209b627fa384d8c4d4eebb57fb2991b74",
+  "fixture": "T-299-derived temp home/root with current goalmap 7 goals/10 revisions + gtd 7/6 + fixture-taskqueue-10.json (10 tasks: running 1, waiting_owner 1, queued 4, blocked 1, done 3); synthetic only, no /ask/active data/keys",
+  "cases": [
+    {
+      "name": "tree-with-tasks-1477x1014",
+      "file": "screens/tree-with-tasks-1477x1014.png",
+      "width": 1477,
+      "height": 1014,
+      "raw_size": [
+        1477,
+        1014
+      ],
+      "logical_size": "1181.6x811.2",
+      "env": {
+        "HERNESS_UI_GOALMAP_VIEW": "tree"
+      },
+      "remove_taskqueue": false,
+      "exit": 0,
+      "elapsed_s": 4.14,
+      "bytes": 674334,
+      "sha256": "aef29858248fe34a12aeca008211d799b041375ccb34ea158fd75548ef9780d6",
+      "stderr_tail": ""
+    },
+    {
+      "name": "tree-with-tasks-1280x720",
+      "file": "screens/tree-with-tasks-1280x720.png",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "logical_size": "1280x720",
+      "env": {
+        "HERNESS_UI_GOALMAP_VIEW": "tree"
+      },
+      "remove_taskqueue": false,
+      "exit": 0,
+      "elapsed_s": 3.33,
+      "bytes": 352078,
+      "sha256": "a4b7d137093114f5eb53619ee1f36590631190b76db1324146a2d5a171b9ad4d",
+      "stderr_tail": ""
+    },
+    {
+      "name": "tree-with-tasks-narrow-900x700",
+      "file": "screens/tree-with-tasks-narrow-900x700.png",
+      "width": 900,
+      "height": 700,
+      "raw_size": [
+        1125,
+        875
+      ],
+      "logical_size": "900x700",
+      "env": {
+        "HERNESS_UI_GOALMAP_VIEW": "tree"
+      },
+      "remove_taskqueue": false,
+      "exit": 0,
+      "elapsed_s": 3.18,
+      "bytes": 309381,
+      "sha256": "60546463055af4f7d137c1e3f73484bec914bbd3a7a27ab9d3ae5b8ccbca8e8c",
+      "stderr_tail": ""
+    },
+    {
+      "name": "map-with-tasks-1477x1014",
+      "file": "screens/map-with-tasks-1477x1014.png",
+      "width": 1477,
+      "height": 1014,
+      "raw_size": [
+        1477,
+        1014
+      ],
+      "logical_size": "1181.6x811.2",
+      "env": {
+        "HERNESS_UI_GOALMAP_VIEW": "map"
+      },
+      "remove_taskqueue": false,
+      "exit": 0,
+      "elapsed_s": 3.13,
+      "bytes": 619527,
+      "sha256": "ad3b3eb960d70a57690c7892f404af44c21ad02a79b8a38366eea7ff129b0429",
+      "stderr_tail": ""
+    },
+    {
+      "name": "map-with-tasks-1280x720",
+      "file": "screens/map-with-tasks-1280x720.png",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "logical_size": "1280x720",
+      "env": {
+        "HERNESS_UI_GOALMAP_VIEW": "map"
+      },
+      "remove_taskqueue": false,
+      "exit": 0,
+      "elapsed_s": 3.25,
+      "bytes": 353605,
+      "sha256": "96457ea41a1615888b6b180c5ae8c61395ab94839661ea013e8d2007717f4312",
+      "stderr_tail": ""
+    },
+    {
+      "name": "map-with-tasks-narrow-900x700",
+      "file": "screens/map-with-tasks-narrow-900x700.png",
+      "width": 900,
+      "height": 700,
+      "raw_size": [
+        1125,
+        875
+      ],
+      "logical_size": "900x700",
+      "env": {
+        "HERNESS_UI_GOALMAP_VIEW": "map"
+      },
+      "remove_taskqueue": false,
+      "exit": 0,
+      "elapsed_s": 3.14,
+      "bytes": 319425,
+      "sha256": "d7dff12994bf6595e44865f5291881e7d7357181fe86555b4c5d6e15677df24b",
+      "stderr_tail": ""
+    },
+    {
+      "name": "queue-populated-1477x1014",
+      "file": "screens/queue-populated-1477x1014.png",
+      "width": 1477,
+      "height": 1014,
+      "raw_size": [
+        1477,
+        1014
+      ],
+      "logical_size": "1181.6x811.2",
+      "env": {
+        "HERNESS_UI_GOALMAP_VIEW": "queue"
+      },
+      "remove_taskqueue": false,
+      "exit": 0,
+      "elapsed_s": 3.14,
+      "bytes": 734580,
+      "sha256": "4a302d2da75475423d80e30fa1fc742ee40b6e2618c1d1cf852e13a3703f8799",
+      "stderr_tail": ""
+    },
+    {
+      "name": "queue-populated-1280x720",
+      "file": "screens/queue-populated-1280x720.png",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "logical_size": "1280x720",
+      "env": {
+        "HERNESS_UI_GOALMAP_VIEW": "queue"
+      },
+      "remove_taskqueue": false,
+      "exit": 0,
+      "elapsed_s": 3.29,
+      "bytes": 365452,
+      "sha256": "d3e35bb0f6b08e33cb29077c310cb05cbd47210ddcdb86541d9934c385f17a93",
+      "stderr_tail": ""
+    },
+    {
+      "name": "queue-populated-narrow-900x700",
+      "file": "screens/queue-populated-narrow-900x700.png",
+      "width": 900,
+      "height": 700,
+      "raw_size": [
+        1125,
+        875
+      ],
+      "logical_size": "900x700",
+      "env": {
+        "HERNESS_UI_GOALMAP_VIEW": "queue"
+      },
+      "remove_taskqueue": false,
+      "exit": 0,
+      "elapsed_s": 3.16,
+      "bytes": 333304,
+      "sha256": "ef73be07f8d20ef2a3f5b0f88d9cc456d248fd51ab1bac29151fa2b333a6083a",
+      "stderr_tail": ""
+    },
+    {
+      "name": "queue-queued-1477x1014",
+      "file": "screens/queue-queued-1477x1014.png",
+      "width": 1477,
+      "height": 1014,
+      "raw_size": [
+        1477,
+        1014
+      ],
+      "logical_size": "1181.6x811.2",
+      "env": {
+        "HERNESS_UI_GOALMAP_VIEW": "queue",
+        "HERNESS_UI_QUEUE_SCROLL_Y": "285"
+      },
+      "remove_taskqueue": false,
+      "exit": 0,
+      "elapsed_s": 3.02,
+      "bytes": 743567,
+      "sha256": "e771d0f461d7fd280a28fec9b8112ea540c00b7298012f8b4e8ff3cb91262147",
+      "stderr_tail": ""
+    },
+    {
+      "name": "queue-queued-1280x720",
+      "file": "screens/queue-queued-1280x720.png",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "logical_size": "1280x720",
+      "env": {
+        "HERNESS_UI_GOALMAP_VIEW": "queue",
+        "HERNESS_UI_QUEUE_SCROLL_Y": "285"
+      },
+      "remove_taskqueue": false,
+      "exit": 0,
+      "elapsed_s": 3.27,
+      "bytes": 354319,
+      "sha256": "f27f3e03232ba90db82378bf635632c3e6cbfce44b3bfe702d167780d4410703",
+      "stderr_tail": ""
+    },
+    {
+      "name": "queue-queued-narrow-900x700",
+      "file": "screens/queue-queued-narrow-900x700.png",
+      "width": 900,
+      "height": 700,
+      "raw_size": [
+        1125,
+        875
+      ],
+      "logical_size": "900x700",
+      "env": {
+        "HERNESS_UI_GOALMAP_VIEW": "queue",
+        "HERNESS_UI_QUEUE_SCROLL_Y": "285"
+      },
+      "remove_taskqueue": false,
+      "exit": 0,
+      "elapsed_s": 3.27,
+      "bytes": 325548,
+      "sha256": "a733f1cd4313b9071fae3aa845cc25efdc2f5688b77ad09fb879dcf667170bb9",
+      "stderr_tail": ""
+    },
+    {
+      "name": "queue-empty-1280x720",
+      "file": "screens/queue-empty-1280x720.png",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "logical_size": "1280x720",
+      "env": {
+        "HERNESS_UI_GOALMAP_VIEW": "queue"
+      },
+      "remove_taskqueue": true,
+      "exit": 0,
+      "elapsed_s": 3.24,
+      "bytes": 314030,
+      "sha256": "93fd0a8c4e0150b1ea3565622739e7e2d677355e3c1da2349d2c5667c01494e4",
+      "stderr_tail": ""
+    },
+    {
+      "name": "queue-running-animated-1280x720",
+      "file": "screens/queue-running-animated-1280x720.png",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "logical_size": "1280x720",
+      "env": {
+        "HERNESS_UI_GOALMAP_VIEW": "queue",
+        "HERNESS_UI_REDUCE_MOTION": "0"
+      },
+      "remove_taskqueue": false,
+      "exit": 0,
+      "elapsed_s": 3.42,
+      "bytes": 365433,
+      "sha256": "5776c90b6645ed7560aa86c6cc8bf0544b34e6d4b6cfa7e81d45418ba5a0bc0a",
+      "stderr_tail": ""
+    },
+    {
+      "name": "queue-after-reorder-1280x720",
+      "file": "screens/queue-after-reorder-1280x720.png",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "logical_size": "1280x720",
+      "env": {
+        "HERNESS_UI_GOALMAP_VIEW": "queue",
+        "HERNESS_UI_QUEUE_SCROLL_Y": "285",
+        "HERNESS_UI_QUEUE_MOVE": "tq-6:0"
+      },
+      "remove_taskqueue": false,
+      "exit": 0,
+      "elapsed_s": 3.25,
+      "bytes": 356003,
+      "sha256": "3e85fc6ba8cc004ffd157e740adfbace0282aa959911afd7fabed67a038ed507",
+      "stderr_tail": ""
+    },
+    {
+      "name": "queue-done-collapsed-1280x720",
+      "file": "screens/queue-done-collapsed-1280x720.png",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "logical_size": "1280x720",
+      "env": {
+        "HERNESS_UI_GOALMAP_VIEW": "queue",
+        "HERNESS_UI_QUEUE_SCROLL_BOTTOM": "1"
+      },
+      "remove_taskqueue": false,
+      "exit": 0,
+      "elapsed_s": 3.27,
+      "bytes": 349094,
+      "sha256": "8cae1e7e9a8befa04596791507e2f6b2b8e63bea28fa4e565e052c2fc945e3c7",
+      "stderr_tail": ""
+    },
+    {
+      "name": "queue-done-expanded-1280x720",
+      "file": "screens/queue-done-expanded-1280x720.png",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "logical_size": "1280x720",
+      "env": {
+        "HERNESS_UI_GOALMAP_VIEW": "queue",
+        "HERNESS_UI_QUEUE_SCROLL_BOTTOM": "1",
+        "HERNESS_UI_QUEUE_DONE_OPEN": "1"
+      },
+      "remove_taskqueue": false,
+      "exit": 0,
+      "elapsed_s": 3.32,
+      "bytes": 322306,
+      "sha256": "ed3768e47a51db9bb9b18edcc65534cd1c7df54bed9009ae3454703ff25d8eb2",
+      "stderr_tail": ""
+    }
+  ]
+}

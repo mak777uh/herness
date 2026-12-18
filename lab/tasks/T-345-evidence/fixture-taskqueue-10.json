@@ -1,0 +1,18 @@
+{
+  "schema": "herness.taskqueue.r1",
+  "revision": 7,
+  "updated_at": "2026-12-18T19:30:00Z",
+  "updated_by": "agent",
+  "tasks": [
+    {"id":"tq-1","goal_id":"g-1-3","title":"Проверить узкий экран 900×700","state":"running","worker":"agent-1","note":"","updated_at":"2026-12-18T19:20:00Z"},
+    {"id":"tq-2","goal_id":"g-root","title":"Решить: включать ли очередь R1 сейчас","state":"waiting_owner","worker":null,"note":"Нужно решение владельца: объём запуска очереди","updated_at":"2026-12-18T19:10:00Z"},
+    {"id":"tq-3","goal_id":"g-1-3","title":"Сверстать вкладку «Очередь»","state":"queued","worker":null,"note":"","updated_at":"2026-12-18T19:15:00Z"},
+    {"id":"tq-4","goal_id":"g-1-2","title":"Показать бейджи в дереве","state":"queued","worker":null,"note":"","updated_at":"2026-12-18T19:12:00Z"},
+    {"id":"tq-5","goal_id":"g-2-1","title":"Добавить drag и ↑/↓","state":"queued","worker":null,"note":"","updated_at":"2026-12-18T19:11:00Z"},
+    {"id":"tq-6","goal_id":"g-1-1","title":"Проверить reorder на 900×700","state":"queued","worker":null,"note":"","updated_at":"2026-12-18T19:10:00Z"},
+    {"id":"tq-7","goal_id":"g-2","title":"Ждём доступ к живому агенту","state":"blocked","worker":null,"note":"Нет свободного worker-слота; только очередь","updated_at":"2026-12-18T19:05:00Z"},
+    {"id":"tq-8","goal_id":"g-1","title":"Goal Map R2 — граф связей","state":"done","worker":null,"note":"","updated_at":"2026-12-18T18:30:00Z"},
+    {"id":"tq-9","goal_id":"g-1-2","title":"Инспектор и ревизии","state":"done","worker":null,"note":"","updated_at":"2026-12-18T18:20:00Z"},
+    {"id":"tq-10","goal_id":"g-1-3","title":"T-343 visual audit","state":"done","worker":null,"note":"","updated_at":"2026-12-18T18:10:00Z"}
+  ]
+}
