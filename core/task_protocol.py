@@ -414,7 +414,8 @@ class TaskBoard:
         target = Path(path)
         target.parent.mkdir(parents=True, exist_ok=True)
         temp = target.with_suffix(target.suffix + ".tmp")
-        temp.write_text(json.dumps(self.as_dict(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        # Board has a 1 MiB gate; indent=1 keeps it readable while preserving headroom.
+        temp.write_text(json.dumps(self.as_dict(), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         temp.replace(target)
 
 
