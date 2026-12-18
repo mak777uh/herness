@@ -1,0 +1,54 @@
+warning: variable does not need to be mutable
+    --> src/model.rs:1288:13
+     |
+1288 |         let mut link = HttpBridge::new("127.0.0.1", 9, "local-tk\r\nX: y", "m");
+     |             ----^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` on by default
+
+warning: field `citation` is never read
+    --> src/loopmod.rs:1878:5
+     |
+1877 | struct CitationCheck {
+     |        ------------- field in this struct
+1878 |     citation: Citation,
+     |     ^^^^^^^^
+     |
+     = note: `CitationCheck` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+     = note: `#[warn(dead_code)]` on by default
+
+warning: function `шаг_без_метки_TOOL_но_с_именем_инструмента_принимается` should have a snake case name
+    --> src/loopmod.rs:3885:8
+     |
+3885 |     fn шаг_без_метки_TOOL_но_с_именем_инструмента_принимается() {
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `шаг_без_метки_tool_но_с_именем_инструмента_принимается`
+     |
+     = note: `#[warn(non_snake_case)]` on by default
+
+warning: function `стаб_заканчивается_как_End_а_не_как_ошибка` should have a snake case name
+    --> src/model.rs:1528:8
+     |
+1528 |     fn стаб_заканчивается_как_End_а_не_как_ошибка() {
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `стаб_заканчивается_как_end_а_не_как_ошибка`
+
+warning: function `недоступный_мост_это_Error_а_не_End` should have a snake case name
+    --> src/model.rs:1573:8
+     |
+1573 |     fn недоступный_мост_это_Error_а_не_End() {
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `недоступный_мост_это_error_а_не_end`
+
+warning: `hs-core` (lib test) generated 5 warnings (run `cargo fix --lib -p hs-core --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 3.58s
+     Running unittests src/lib.rs (target/release/deps/hs_core-80a6eee5d8b178b3)
+
+running 5 tests
+test sandbox::platform::allowlist_tests::allowlist_only_filters_socket_and_rejects_foreign_arch_as_enosys ... ok
+test sandbox::platform::allowlist_tests::allowlist_verdicts_unix_and_inet_stream_only ... ok
+test sandbox::reach_tests::живой_адрес_доступен ... ok
+test sandbox::reach_tests::мёртвый_адрес_недоступен ... ok
+test sandbox::reach_tests::неразбираемый_адрес_даёт_ошибку_а_не_панику ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 254 filtered out; finished in 0.05s
+

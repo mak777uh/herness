@@ -5,7 +5,8 @@ iPXE (http://ipxe.org) 00:03.0 CA00 PCI2.10 PnP PMM+0EFD1D60+0EF31D60 CA00
 Press Ctrl-B to configure iPXE (PCI 00:03.0)...                                                                               
 
 
-Booting from ROM..c[?7l[2J[0m.Linux version 6.18.60 (root@DESKTOP-PE9BOJ5) (gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, GNU ld (GNU Binutils for Ubuntu) 2.46) #2 Sat Nov  7 07:41:39 MSK 2026
+Booting from ROM...
+c[?7l[2JLinux version 6.18.60 (root@DESKTOP-PE9BOJ5) (gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, GNU ld (GNU Binutils for Ubuntu) 2.46) #2 Sat Nov  7 07:41:39 MSK 2026
 Command line: console=ttyS0 panic=-1
 BIOS-provided physical RAM map:
 BIOS-e820: [mem 0x0000000000000000-0x000000000009fbff] usable
@@ -17,13 +18,11 @@ BIOS-e820: [mem 0x00000000fffc0000-0x00000000ffffffff] reserved
 BIOS-e820: [mem 0x000000fd00000000-0x000000ffffffffff] reserved
 NX (Execute Disable) protection: active
 APIC: Static calls initialized
-tsc: Fast TSC calibration using PIT
-tsc: Detected 2904.058 MHz processor
 last_pfn = 0xffe0 max_arch_pfn = 0x400000000
 x86/PAT: PAT support disabled because CONFIG_X86_PAT is disabled in the kernel.
 x86/PAT: Configuration [0-7]: WB  WT  UC- UC  WB  WT  UC- UC  
 found SMP MP-table at [mem 0x000f54c0-0x000f54cf]
-RAMDISK: [mem 0x0ff3e000-0x0ffdffff]
+RAMDISK: [mem 0x0ffa0000-0x0ffdffff]
 Intel MultiProcessor Specification v1.4
 MPTABLE: OEM ID: BOCHSCPU
 MPTABLE: Product ID: 0.1         
@@ -76,8 +75,10 @@ APIC: Switch to symmetric I/O mode setup
 ....... failed.
 ...trying to set up timer as Virtual Wire IRQ...
 ..... works.
-clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x29dc3ca74f5, max_idle_ns: 440795345781 ns
-Calibrating delay loop (skipped), value calculated using timer frequency.. 5808.11 BogoMIPS (lpj=11616232)
+tsc: Unable to calibrate against PIT
+tsc: No reference (HPET/PMTIMER) available
+tsc: Marking TSC unstable due to could not calculate TSC khz
+Calibrating delay loop... 1587.20 BogoMIPS (lpj=3174400)
 Last level iTLB entries: 4KB 512, 2MB 255, 4MB 127
 Last level dTLB entries: 4KB 512, 2MB 255, 4MB 127, 1GB 0
 CPU: AMD QEMU Virtual CPU version 2.5+ (family: 0xf, model: 0x6b, stepping: 0x1)
@@ -94,7 +95,7 @@ Mountpoint-cache hash table entries: 512 (order: 0, 4096 bytes, linear)
 Performance Events: PMU not available due to virtualization, using software events only.
 signal: max sigframe size: 1040
 APIC timer disabled due to verification failure
-Memory: 239392K/261624K available (7624K kernel code, 969K rwdata, 748K rodata, 1104K init, 304K bss, 20348K reserved, 0K cma-reserved)
+Memory: 239788K/261624K available (7624K kernel code, 969K rwdata, 748K rodata, 1104K init, 304K bss, 19952K reserved, 0K cma-reserved)
 devtmpfs: initialized
 futex hash table entries: 256 (6144 bytes on 1 NUMA nodes, total 6 KiB, linear).
 NET: Registered PF_NETLINK/PF_ROUTE protocol family
@@ -115,7 +116,7 @@ pci 0000:00:01.1: BAR 3 [io  0x0376]: legacy IDE quirk
 pci 0000:00:01.3: [8086:7113] type 00 class 0x068000 conventional PCI endpoint
 pci 0000:00:01.3: quirk: [io  0x0600-0x063f] claimed by PIIX4 ACPI
 pci 0000:00:01.3: quirk: [io  0x0700-0x070f] claimed by PIIX4 SMB
-pci 0000:00:01.3: 0xffffffffb87107d0 took 15625 usecs
+pci 0000:00:01.3: 0xffffffff831107d0 took 15625 usecs
 pci 0000:00:02.0: [1234:1111] type 00 class 0x030000 conventional PCI endpoint
 pci 0000:00:02.0: BAR 0 [mem 0xfd000000-0xfdffffff pref]
 pci 0000:00:02.0: BAR 2 [mem 0xfebf0000-0xfebf0fff]
@@ -131,7 +132,7 @@ pci 0000:00:02.0: vgaarb: setting as boot VGA device
 pci 0000:00:02.0: vgaarb: bridge control possible
 pci 0000:00:02.0: vgaarb: VGA device added: decodes=io+mem,owns=io+mem,locks=none
 vgaarb: loaded
-clocksource: Switched to clocksource tsc-early
+clocksource: Switched to clocksource refined-jiffies
 NET: Registered PF_INET protocol family
 IP idents hash table entries: 4096 (order: 3, 32768 bytes, linear)
 tcp_listen_portaddr_hash hash table entries: 512 (order: 0, 4096 bytes, linear)
@@ -153,14 +154,7 @@ workingset: timestamp_bits=62 max_order=16 bucket_order=0
 9p: Installing v9fs 9p2000 file system support
 io scheduler mq-deadline registered
 io scheduler kyber registered
-Freeing initrd memory: 648K
-clocksource: timekeeping watchdog on CPU0: Marking clocksource 'tsc-early' as unstable because the skew is too large:
-clocksource:                       'refined-jiffies' wd_nsec: 480030000 wd_now: fffedc18 wd_last: fffedba0 mask: ffffffff
-clocksource:                       'tsc-early' cs_nsec: 949634629 cs_now: 3a18e8ee8 cs_last: 2fd2df633 mask: ffffffffffffffff
-clocksource:                       Clocksource 'tsc-early' skewed 469604629 ns (469 ms) over watchdog 'refined-jiffies' interval of 480030000 ns (480 ms)
-clocksource:                       'tsc-early' is current clocksource.
-tsc: Marking TSC unstable due to clocksource watchdog
-clocksource: Switched to clocksource refined-jiffies
+Freeing initrd memory: 256K
 Serial: 8250/16550 driver, 4 ports, IRQ sharing disabled
 serial8250: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
 serio: i8042 KBD port at 0x60,0x64 irq 1
@@ -177,14 +171,6 @@ Write protecting the kernel read-only data: 10240k
 Freeing unused kernel image (text/rodata gap) memory: 564K
 Freeing unused kernel image (rodata/data gap) memory: 1300K
 Run /init as init process
-hs-core: я инициализировал систему сам, PID 1
-ядро: 6.18.60
-landlock ABI: 7
-время до init: 2.09 с
-dev: devtmpfs смонтирован
-proc: смонтирован
-perf: счётчики закрыты (paranoid=3)
-sys: смонтирован
 sandbox-allowlist: unix stream не запрещён: да, unix dgram не запрещён: да, unix seqpacket не запрещён: да, tcp4 не запрещён: да, tcp4 CLOEXEC не запрещён: да, tcp6 не запрещён: да, udp4 EACCES: да, udp6 EACCES: да, raw4 EACCES: да, seqpacket4 EACCES: да, packet EACCES: да, netlink EACCES: да, alg EACCES: да, vsock EACCES: да, key EACCES: да, unknown family EACCES: да
 Kernel panic - not syncing: Attempted to kill init! exitcode=0x00000000
-Kernel Offset: 0x37200000 from 0xffffffff81000000 (relocation range: 0xffffffff80000000-0xffffffffbfffffff)
+Kernel Offset: 0x1c00000 from 0xffffffff81000000 (relocation range: 0xffffffff80000000-0xffffffffbfffffff)

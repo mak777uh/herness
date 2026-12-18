@@ -1,11 +1,12 @@
-param([string]$Kernel = 'vmlinuz-lts', [int]$Seconds = 25)
+param([string]$Kernel = 'vmlinuz-lts', [int]$Seconds = 25, [string]$Initrd = '')
 $ErrorActionPreference = 'Stop'
 $root = 'C:\111\herness'
 $qemu = 'C:\Program Files\qemu\qemu-system-x86_64.exe'
 $out = Join-Path $root ('lab\tasks\T-348-evidence\guest-' + $Kernel + '.out.txt')
 $err = $out + '.err'
 Remove-Item $out, $err -ErrorAction SilentlyContinue
-$args = @('-m','256','-smp','1','-kernel',(Join-Path $root ('core-rs\boot\' + $Kernel)),'-initrd',(Join-Path $root 'core-rs\boot\initramfs.cpio.gz'),'-append','"console=ttyS0 panic=-1"','-nographic','-no-reboot')
+$initrdPath = if ($Initrd) { $Initrd } else { Join-Path $root 'core-rs\boot\initramfs.cpio.gz' }
+$args = @('-m','256','-smp','1','-kernel',(Join-Path $root ('core-rs\boot\' + $Kernel)),'-initrd',$initrdPath,'-append','"console=ttyS0 panic=-1"','-nographic','-no-reboot')
 $p = Start-Process -FilePath $qemu -ArgumentList $args -RedirectStandardOutput $out -RedirectStandardError $err -PassThru
 Start-Sleep -Seconds $Seconds
 if (-not $p.HasExited) { try { $p.Kill() } catch {} }

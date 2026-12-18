@@ -1,5 +1,3 @@
 QEMU_RC=0
-hs-core: я инициализировал систему сам, PID 1
-ядро: 6.6.134-0-lts
 sandbox-allowlist: unix stream не запрещён: да, unix dgram не запрещён: да, unix seqpacket не запрещён: да, tcp4 не запрещён: да, tcp4 CLOEXEC не запрещён: да, tcp6 не запрещён: да, udp4 EACCES: да, udp6 EACCES: да, raw4 EACCES: да, seqpacket4 EACCES: да, packet EACCES: да, netlink EACCES: да, alg EACCES: да, vsock EACCES: да, key EACCES: да, unknown family EACCES: да
-[    4.984769] Kernel panic - not syncing: Attempted to kill init! exitcode=0x00000000
+[    6.924138] Kernel panic - not syncing: Attempted to kill init! exitcode=0x00000000

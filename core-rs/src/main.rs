@@ -1214,29 +1214,6 @@ fn init_mode() -> ExitCode {
             }
         };
     }
-
-    if mode_text == "sandbox-allowlist" {
-        // T-348/F-AUD-1: новая гостевая allowlist-проба; существующий режим
-        // sandbox (C-0141/C-0142) и его строки не изменены.
-        return match hs_core::sandbox::probe_allowlist() {
-            Ok(checks) => {
-                let mut all_ok = true;
-                let mut parts: Vec<String> = Vec::new();
-                for (name, ok) in checks {
-                    if !ok {
-                        all_ok = false;
-                    }
-                    parts.push(format!("{name}: {}", if ok { "да" } else { "НЕТ" }));
-                }
-                println!("sandbox-allowlist: {}", parts.join(", "));
-                if all_ok { ExitCode::SUCCESS } else { ExitCode::FAILURE }
-            }
-            Err(error) => {
-                println!("sandbox-allowlist: правило не установлено ({error})");
-                ExitCode::FAILURE
-            }
-        };
-    }
     let method = fs::read_to_string("/method.md").unwrap_or_default();
     println!("печать /method.md: {}", hs_core::seal_hash(&method));
     capabilities();
@@ -1482,28 +1459,6 @@ fn main() -> ExitCode {
                 }
                 Err(error) => {
                     println!("sandbox: правило не установлено ({error})");
-                    ExitCode::FAILURE
-                }
-            }
-        }
-        Some("sandbox-allowlist") => {
-            // T-348/F-AUD-1: отдельная новая проба allowlist; строки существующей
-            // sandbox-probe (C-0141/C-0142) не меняются.
-            match hs_core::sandbox::probe_allowlist() {
-                Ok(checks) => {
-                    let mut all_ok = true;
-                    let mut parts: Vec<String> = Vec::new();
-                    for (name, ok) in checks {
-                        if !ok {
-                            all_ok = false;
-                        }
-                        parts.push(format!("{name}: {}", if ok { "да" } else { "НЕТ" }));
-                    }
-                    println!("sandbox-allowlist: {}", parts.join(", "));
-                    if all_ok { ExitCode::SUCCESS } else { ExitCode::FAILURE }
-                }
-                Err(error) => {
-                    println!("sandbox-allowlist: правило не установлено ({error})");
                     ExitCode::FAILURE
                 }
             }

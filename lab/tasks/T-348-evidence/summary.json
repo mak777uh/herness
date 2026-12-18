@@ -1,6 +1,6 @@
 {
   "task": "T-348 F-AUD-1 P1 seccomp socket allowlist",
-  "verdict": "PASS defensive tightening + BPF unit tests + Linux and guest probes; ready for lead review; no new powers/network/activation",
+  "verdict": "PASS defensive tightening + BPF unit tests + Linux and guest probes; ready for lead review; no new powers/network/activation; sealed main.rs untouched",
   "source_facts": {
     "before": "old program() blocklist only AF_INET/AF_INET6 DGRAM/RAW; all other families ALLOW",
     "negative_control": "WSL old BPF: AF_NETLINK SOCK_RAW fd-ok, AF_ALG SOCK_SEQPACKET fd-ok, AF_VSOCK SOCK_STREAM fd-ok; AF_PACKET/AF_KEY EPERM; unknown EAFNOSUPPORT"
@@ -8,26 +8,29 @@
   "fix": {
     "files": [
       "core-rs/src/sandbox.rs",
-      "core-rs/src/main.rs"
+      "core-rs/src/bin/sandbox_allowlist.rs"
     ],
     "program": "15-instruction BPF allowlist: AF_UNIX any type ALLOW; AF_INET/6 SOCK_STREAM (mask 0xF incl CLOEXEC/NONBLOCK) ALLOW; else ERRNO|EACCES; non-socket ALLOW; foreign arch ENOSYS",
-    "new_probe": "probe_allowlist 16 checks; CLI hs-core sandbox-allowlist; guest /mode sandbox-allowlist",
-    "existing_probe": "probe() 5 strings untouched; sandbox-probe untouched; C-0141/C-0142 rc0",
+    "new_probe": "probe_allowlist 16 checks; standalone cargo binary sandbox_allowlist; custom evidence initramfs /init",
+    "existing_probe": "probe() 5 strings untouched; sandbox-probe untouched; C-0141/C-0142 rc0; main.rs unchanged (W03 review3 9/9; repo_digest 9/9)",
     "socketpair": "not filtered (pre-existing scope)"
   },
   "tests": {
-    "cargo_test_wsl": "259 passed, 0 failed (+2 BPF interpreter tests)",
+    "cargo_test_wsl_full": "259 passed before concurrent T-349 NOT-CLAIMED working edit; later full 258/259 due unrelated t262 golden; sandbox filter 5/5 rc0",
     "wsl_probes": "16/16 da; existing sandbox-probe 5/5 same strings",
     "guest_lts": "6.6.134-0-lts sandbox-allowlist 16/16 da",
     "guest_own": "6.18.60 sandbox-allowlist 16/16 da",
     "c0141": "rc0",
     "c0142": "rc0",
-    "build_musl": "rc0"
+    "build_musl": "rc0",
+    "w03_review3": "9/9 rc0",
+    "repo_digest": "9/9 rc0"
   },
+  "evidence_note": "Guest probes used custom evidence-only initramfs with sandbox_allowlist as /init; default boot initramfs restored check. main.rs reverted to pre-T-348 baseline to preserve W03 sealed hashes; no hs-core CLI/guest mode changes.",
   "not_claimed": [
     "no new powers",
     "no network/active change",
-    "no loopmod/accept/policy change",
+    "no main.rs/loopmod/accept/policy change",
     "existing probe strings/gates unchanged",
     "socketpair/already-open descriptors outside slice",
     "no universal syscall confinement claim"

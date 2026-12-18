@@ -1,0 +1,10 @@
+[ok] (a) CRLF и LF версии непиннутого файла дают один digest
+[ok] (a) digest CRLF-файла = sha256 LF-байт
+[ok] (a) lone CR нормализуется в LF
+[ok] (b) CRLF_PINNED: канон сохраняет CRLF-байты
+[ok] (b) CRLF_PINNED: LF-байты не «добавляют» CR
+[ok] (b) реальный loopmod.rs: digest = sha256 сырых checkout-байт (CRLF pin)
+[ok] (c) repo_digest ≠ seal.digest на файле с маркером (prefix vs whole-file)
+[ok] (c) без маркера и на каноничных байтах каноны дают один хэш (законно)
+[ok] (d) repo_file_digest(HSJ3-ACCEPT-BASELINE-R1.json) == записанный baseline c5e1b042
+проверок: 9 | провалов: 0
