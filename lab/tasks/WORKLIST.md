@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-18T03:54:56Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-18T04:18:15Z`.
 
 ## Сводка
-- всего задач: 230
-- open: 0; active: 0; blocked: 56; done: 174
+- всего задач: 231
+- open: 0; active: 0; blocked: 56; done: 175
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -137,6 +137,7 @@
 
 ## Закрытые (последние)
 
+- `T-336` — PASS · 2026-12-18T04:18:15Z — BUG: T-334 fix not in /ask response path — result rows still generic «Не понял задачу» (user-message.json correct)
 - `T-335` — PASS · 2026-12-18T03:54:56Z — HP-42/Q-18: normal-row calls undercount (e.g. 3 llm_start vs calls=2) — audit and bounded fix
 - `T-334` — PASS · 2026-12-18T03:30:39Z — OPT-026: edge boundary prompts → generic «Не понял задачу»/FAIL and calls=0 with llm_start — investigate/fix
 - `T-333` — PASS · 2026-12-18T03:02:55Z — CI flake: test_bridge shutdown(SHUT_WR) ENOTCONN after server close — make harness robust
@@ -156,7 +157,6 @@
 - `T-319` — PASS · 2026-12-17T22:29:59Z — P0 enforcement remediation after T-313: reconcile active read/list/search cards vs runtime + missing exceed tests
 - `T-313` — PASS · 2026-12-17T22:11:24Z — P0 full enforcement coverage for active read/list/search — classification + exceed tests
 - `T-315` — PASS · 2026-12-17T22:08:36Z — P1 EXTERNAL-USE-2 — genuinely new frozen benchmark design (distinct from v2)
-- `T-317` — PASS · 2026-12-17T21:16:20Z — QF living-organism gates: E1/E2/E6/E3 cheap refutations with kill criteria
 
 ## Stuck-guard
 

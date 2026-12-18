@@ -870,7 +870,11 @@ def run_task(task: str, timeout: int = 420, enqueued_at: float | None = None,
     _emit("ui.ask.finish", "ask finish",
           outcome="ok" if verdict == "PASS" and not delivery_failed else "error",
           duration_ms=float((time.time() - enqueued_at) * 1000), run_id=name)
-    shown = user_message_mod.human_message(answer, verdict, False, structured)
+    blocked_detail = user_message_mod.model_blocked_detail(journal if fresh_journal else None)
+    if blocked_detail:
+        shown = user_message_mod.human_message(answer, verdict, False, structured, blocked_detail)
+    else:
+        shown = user_message_mod.human_message(answer, verdict, False, structured)
     message, kind = shown
     diagnostic = finalization.get("diagnostic") if delivery_failed else None
     if delivery_failed:

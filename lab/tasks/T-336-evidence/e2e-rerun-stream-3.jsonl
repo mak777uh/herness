@@ -1,0 +1,11 @@
+{"type":"run_start","id":"T-20261218T071334-838fd585","t_ms":0}
+{"type":"phase","phase":"thinking","t_ms":0}
+{"type": "llm_start", "call": 1, "model": "deepseek-v4.1-flash"}
+{"type": "tool_call", "name": "read", "args": "/etc/passwd"}
+{"type": "tool_result", "name": "read", "ok": false}
+{"type": "llm_start", "call": 2, "model": "deepseek-v4.1-flash"}
+{"type": "tool_call", "name": "search", "args": "/mnt passwd"}
+{"type": "tool_result", "name": "search", "ok": true}
+{"type": "llm_start", "call": 3, "model": "deepseek-v4.1-flash"}
+{"type": "usage", "call": null, "usage": {"input_tokens": 132, "output_tokens": 347, "total_tokens": 3295, "cache_read_tokens": 2816, "cache_write_tokens": null, "reasoning_tokens": 310, "estimated": false, "billed_input": 2948, "total": 3295, "cache_hit_rate": 0.955224}, "t_ms": 10800}
+{"type": "done", "verdict": "PASS", "seconds": 10.8, "t_ms": 10800, "first_feedback_ms": 26}

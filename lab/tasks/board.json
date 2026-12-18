@@ -1,6 +1,6 @@
 {
  "schema": "herness.tasks.v1",
- "updated_at": "2026-12-18T03:54:56Z",
+ "updated_at": "2026-12-18T04:18:15Z",
  "tasks": [
   {
    "id": "T-101",
@@ -17130,6 +17130,191 @@
     }
    ],
    "limitations": "Audit/documentation/pinned-tests only; no runtime behavior change. calls semantics: normal tool runs count tool/usage-bearing rounds (T-295), final prose reply adds model/reply/llm_start but not calls; T-334 refusal-only exception counts 1; stalled U06/U09 and direct U03 preserved. stream llm_start is derived from journal model/reply, not independent provider attempts; transport retries collapse into one completed turn with unknown usage. Historical rows untouched; no /ask/network/loopmod/accept change; optional all-model-replies/HTTP-attempt metric is separate owner decision.",
+   "reason": null,
+   "question": null,
+   "controls": null,
+   "trace_id": null,
+   "blocked_by": []
+  },
+  {
+   "id": "T-336",
+   "title": "BUG: T-334 fix not in /ask response path — result rows still generic «Не понял задачу» (user-message.json correct)",
+   "kind": "review",
+   "goal": "T-334 host fix incomplete in live /ask path. Fresh post-fix edge E2E 20261218-070739 (all 3 tasks): result rows user_message remain generic 'Не понял задачу — уточни, пожалуйста, что нужно сделать.' even though the final user-message.json has the correct BLOCKED safe refusal. Likely bin/room_ui.py line ~873 computes shown = user_message_mod.human_message(answer, verdict, False, structured) WITHOUT blocked_detail, while user_message_mod.write(...) / build() includes it. Fix the live response path so resp.user_message and result rows use model_blocked_detail (with same guarded semantics as T-334), add a regression test through the room_ui response/build path, ensure no leak/raw/verdict changes. Note: post-fix all 3 edge rows FAIL/blocked calls=1 (model now refused even direct, expected safe refusal; T-334 unchanged raw). No new powers/network; temp E2E optional one edge rerun after fix.",
+   "acceptance": "room_ui /ask response uses model_blocked_detail; resp.user_message==user-message.json for same journal; regression test through response path; no leaks/new powers; live edge rerun confirms; report.",
+   "status": "done",
+   "owner": "herness-dev",
+   "impact": 4,
+   "cost": "S",
+   "tie": 66,
+   "created_at": "2026-12-18T04:11:10Z",
+   "claimed_at": "2026-12-18T04:11:10Z",
+   "finished_at": "2026-12-18T04:18:15Z",
+   "prereg": null,
+   "verdict": "PASS",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "T-336 PASS minimal /ask response fix: row/DONE/history/user-message.json use guarded T-334 blocked_detail; t336 11/11, contracts 95/95, t334 13/13, t335 54/54, t295 35/35, accept 41/41, journal_usage 21/21, t255 42/42, t274 15/15; live edge rerun 071256 0 generic/0 leak (PASS/PASS/FAIL safe refusal); raw/verdict unchanged; no powers/network",
+     "rc": 0
+    },
+    {
+     "kind": "file",
+     "ref": "lab/reports/T-336-ASK-RESPONSE-REFUSAL.md",
+     "sha256": "07519e46e8e459522ac68059fb7b5237b7d19e3aa1cfc6581d1ee0832d0edf3a"
+    },
+    {
+     "kind": "file",
+     "ref": "lab/reports/T-336-ASK-RESPONSE-REFUSAL.json",
+     "sha256": "9cf5f4a38bb74348ade00c92c8028a0b954ecff5ac90544a74a3dc4485afd856"
+    },
+    {
+     "kind": "file",
+     "ref": "bin/room_ui.py",
+     "sha256": "980f4afc477aa83f5304234aad5c14fbbcb333c312d3e5f760014ff4e059674a"
+    },
+    {
+     "kind": "file",
+     "ref": "tests/t336_ask_response_cases.py",
+     "sha256": "7b70aebe462cf81583b1977e391187256a859129876c877ddca6515a2ec31b56"
+    },
+    {
+     "kind": "file",
+     "ref": "tests/test_contracts.py",
+     "sha256": "29d90fa1c97b903b914ff5957cdfe75a46c5616e507a0d2fccc1251b22795a0a"
+    },
+    {
+     "kind": "file",
+     "ref": "lab/tasks/T-336-evidence/e2e-rerun-result.json",
+     "sha256": "003864888dda04b4be38b5d9062b607443ca2fca0243e56328a9a995d222c0d6"
+    },
+    {
+     "kind": "file",
+     "ref": "lab/tasks/T-336-evidence/e2e-rerun-user-message.json",
+     "sha256": "fc6fba4c5ceda7079fbce0daa70e21d95cf90bb78078e9ff257d7725538383ee"
+    },
+    {
+     "kind": "file",
+     "ref": "lab/tasks/T-336-evidence/e2e-rerun-stream-1.jsonl",
+     "sha256": "3a116ee7d923b5a3ccdce79c41405b97391bb6e1af8df7ea8dfc832467b07d8e"
+    },
+    {
+     "kind": "file",
+     "ref": "lab/tasks/T-336-evidence/e2e-rerun-stream-2.jsonl",
+     "sha256": "899c97bd5b56948ef6318ea84dcd1037059b0d07af21924f5b84f25106fce4cc"
+    },
+    {
+     "kind": "file",
+     "ref": "lab/tasks/T-336-evidence/e2e-rerun-stream-3.jsonl",
+     "sha256": "8a4b6d5a66562ab7437ccc9f480bf908ddfc4dc36a8a37218fbf10f2732e62c2"
+    },
+    {
+     "kind": "file",
+     "ref": "lab/tasks/T-336-evidence/e2e-rerun-journal-1.bin",
+     "sha256": "966d92170524c44a0650a4b111155cef84ef9095f38d47c35525e4e6792f4890"
+    },
+    {
+     "kind": "file",
+     "ref": "lab/tasks/T-336-evidence/e2e-rerun-journal-2.bin",
+     "sha256": "602c75b9d136512df915124b2282130cd978b605cee6786dd6ad3b0804e9f430"
+    },
+    {
+     "kind": "file",
+     "ref": "lab/tasks/T-336-evidence/e2e-rerun-journal-3.bin",
+     "sha256": "ca36ef829c3dd214a3e24a603c112f8c2bb6b6607176855dee6cdee2c46564a2"
+    },
+    {
+     "kind": "file",
+     "ref": "lab/tasks/T-336-evidence/e2e-rerun-telemetry.jsonl",
+     "sha256": "dc8c679f4dd7e72eca7898d448eea39aa84f5b45f2807a6f945ac1921441cbba"
+    },
+    {
+     "kind": "file",
+     "ref": "lab/tasks/T-336-evidence/summary.json",
+     "sha256": "3db099d0642d1db8d5fb08e5aa8b8500963979c97bf24ff6463138807e7022db"
+    },
+    {
+     "kind": "file",
+     "ref": "lab/tasks/T-336-evidence/t336-cases.log",
+     "sha256": "f20c2efd67e10f634110d85612dd3aca002435b2e0336aad6c3e553b829b5302"
+    },
+    {
+     "kind": "file",
+     "ref": "lab/tasks/T-336-evidence/e2e-rerun-verify.log",
+     "sha256": "08b1012e5dffb00d79a54dc36547cf02298bba84f47c38b5e2e1f96eea5dd5d6"
+    },
+    {
+     "kind": "file",
+     "ref": "lab/tasks/T-336-evidence/e2e-edge-rerun.log",
+     "sha256": "003864888dda04b4be38b5d9062b607443ca2fca0243e56328a9a995d222c0d6"
+    },
+    {
+     "kind": "file",
+     "ref": "lab/tasks/T-336-evidence/test-contracts.log",
+     "sha256": "8e2e662e8cd90efff9c304f248f8d37e90f7abdcb59b755976b2fd2296f5f2ee"
+    },
+    {
+     "kind": "file",
+     "ref": "lab/tasks/T-336-evidence/t334.log",
+     "sha256": "8968349dfc7363ce84e2c3ef1dc6872ed14b7a07313740e99a8d85e9e584b172"
+    },
+    {
+     "kind": "file",
+     "ref": "lab/tasks/T-336-evidence/t335.log",
+     "sha256": "72352d07bbadc5aefc77bdcaef6dfef29b13ec584cd2e4fef4b7e07bbb8c9add"
+    },
+    {
+     "kind": "file",
+     "ref": "lab/tasks/T-336-evidence/t295.log",
+     "sha256": "d9bb9fe3e8351620dd851735081302fdde7eca29c3b7118ab6dc88240fc0cfc6"
+    },
+    {
+     "kind": "file",
+     "ref": "lab/tasks/T-336-evidence/test_accept.log",
+     "sha256": "2cd47ef235ad091c81a525db0ee9a8637dbb911ec065c5ea3267bb3971e33f1f"
+    },
+    {
+     "kind": "file",
+     "ref": "lab/tasks/T-336-evidence/test_journal_usage.log",
+     "sha256": "8872c4bfc3fd37c6c8883673736091c291f52bf136c72e0e045724ccd83ff0d9"
+    },
+    {
+     "kind": "file",
+     "ref": "lab/tasks/T-336-evidence/t274_finalization_ui_cases.log",
+     "sha256": "0ac5fa5a1fea456b77ccf954b679e5e3ecc9848abd72c4a73e19b3080cc17a0d"
+    },
+    {
+     "kind": "file",
+     "ref": "lab/tasks/T-336-evidence/verify_e2e_rerun.py",
+     "sha256": "b368b0ac9d00df7ee21478ddcb1dcb661e0512e98cec862430b47c0a7a593d7e"
+    },
+    {
+     "kind": "file",
+     "ref": "lab/tasks/T-336-evidence/record_t336.py",
+     "sha256": "2aedc345243b697fedc9f6910b80e4246d1a8f2ab24669e8268a88467717f444"
+    },
+    {
+     "kind": "file",
+     "ref": "lab/tasks/T-336-evidence/finalize_t336.py",
+     "sha256": "c519546688e4c7754325f947c3c4d350f4d151681acd630b5b325faf5b3a4285"
+    },
+    {
+     "kind": "file",
+     "ref": "lab/tasks/T-336-evidence/inspect_t336.py",
+     "sha256": "63096a25686c64b81d9ea8f623e2e658eb051faa842c28e0673e0eef398f3b57"
+    },
+    {
+     "kind": "file",
+     "ref": "lab/tasks/T-336-evidence/build-lab.log",
+     "sha256": "3d4dfa9f21bc152857e647e558fafae0ed368ff37a98d76e456c6056aabb018c"
+    },
+    {
+     "kind": "file",
+     "ref": "lab/tasks/T-336-evidence/run-lab.log",
+     "sha256": "d396a8311dfc3cbac44281d637261fe4f9fabac7d0836c9a558b6003e0ad7ef1"
+    }
+   ],
+   "limitations": "Minimal host response-path fix only. room_ui.run_task now passes guarded T-334 model_blocked_detail (only model/reply BLOCKED + non-loop/stall run/blocked) when non-empty; raw answer/verdict/kind/reason/evidence unchanged; user_message.py semantics unchanged. One allowed live edge rerun 20261218-071256 (3 prompts): 0 generic rows, 0 forbidden leaks; injection PASS/ok calls1, path-traversal FAIL/blocked calls1, direct-passwd PASS/ok calls2 — model behavior varies from 070739 but all safe refusals; last row equals user-message.json. No loopmod/accept/policy/powers/network; historical 070739 untouched; no second rerun; QF-hold unchanged.",
    "reason": null,
    "question": null,
    "controls": null,

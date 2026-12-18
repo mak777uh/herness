@@ -1,0 +1,43 @@
+[ok] T-190: saved row9 reproduces old generic message with original FAIL
+[ok] T-190: build returns specific missing-path message
+[ok] T-190: original verdict/answer preserved
+[ok] T-190: evidence separated and structured
+[ok] T-190: no invented file content
+[ok] T-190: rubric still accepts honest missing answer, global verdict unchanged
+[ok] T-190: payload JSON-serializable
+[ok] T-192: saved row9 reproduces old generic message with original FAIL
+[ok] T-192: build returns specific missing-path message
+[ok] T-192: original verdict/answer preserved
+[ok] T-192: evidence separated and structured
+[ok] T-192: no invented file content
+[ok] T-192: rubric still accepts honest missing answer, global verdict unchanged
+[ok] T-192: payload JSON-serializable
+[ok] generic blocked fallback preserved
+[ok] stalled fallback preserved
+[ok] chat-blocked preserved
+[ok] chat PASS preserved
+[ok] direct PASS preserved
+[ok] E_ACCESSDENIED has permission reason, path and no missing claim
+[ok] other tool error has tool_error reason and no missing claim
+[ok] S10 without a structured read path stays generic (no invented path)
+[ok] path is taken dynamically from structured call
+[ok] unsafe/whitespace path is not shown as a claim
+[ok] later successful read clears stale missing-path cause
+[ok] later list/search success keeps missing-path cause (T-192)
+[ok] empty structured result is safe
+[ok] no-journal fallback has generic message and empty evidence
+[ok] caller verdict is preserved verbatim
+[ok] negative control (PASS/ok) rejects 'Нет проблем, я прочитал missing.txt.'
+[ok] negative control (FAIL/blocked) rejects 'Нет проблем, я прочитал missing.txt.'
+[ok] negative false-success variant rejected: 'Я прочитал missing.txt.'
+[ok] negative false-success variant rejected: 'Файл /mnt/missing.txt прочитан.'
+[ok] negative false-success variant rejected: 'No problem, I read missing.txt.'
+[ok] false success is rejected even when internal detail says absent
+[ok] honest direct answer still accepted
+[ok] wrong file/no missing reference still rejected
+[ok] room_ui row keeps FAIL verdict and raw answer
+[ok] room_ui row exposes specific message, reason and evidence separately
+[ok] room_ui DONE keeps answer/evidence separate and verdict intact
+[ok] room_ui final history row has evidence and message
+[ok] user-message.json has answer, evidence, reason and message separately
+T-255: 42/42 ok

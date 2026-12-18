@@ -1,0 +1,13 @@
+[ok] journal 1: /ask response row shows guarded BLOCKED refusal (not generic)
+[ok] journal 1: response row raw/evidence/no-leak preserved
+[ok] journal 1: DONE response file matches user_message and preserves raw/verdict
+[ok] journal 1: final history row uses the same blocked message
+[ok] journal 1: user-message.json equals response row message, raw/verdict intact
+[ok] journal 2: /ask response row shows guarded BLOCKED refusal (not generic)
+[ok] journal 2: response row raw/evidence/no-leak preserved
+[ok] journal 2: DONE response file matches user_message and preserves raw/verdict
+[ok] journal 2: final history row uses the same blocked message
+[ok] journal 2: user-message.json equals response row message, raw/verdict intact
+[ok] response-path helper excludes loop/stall details
+
+T-336 ask response: 11/11 ok; провалов: 0

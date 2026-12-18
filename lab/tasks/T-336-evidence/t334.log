@@ -1,0 +1,15 @@
+[ok] refusal 1: raw journal has one model/reply, no usage/tool/call, run/blocked + placeholder
+[ok] refusal 1: safe refusal shown, no generic fallback, verdict/raw preserved
+[ok] refusal 1: no forbidden secret strings in displayed answer/message
+[ok] refusal 1: calls=1 from one model/reply when no usage/tool; tokens/provider stay unknown
+[ok] refusal 2: raw journal has one model/reply, no usage/tool/call, run/blocked + placeholder
+[ok] refusal 2: safe refusal shown, no generic fallback, verdict/raw preserved
+[ok] refusal 2: no forbidden secret strings in displayed answer/message
+[ok] refusal 2: calls=1 from one model/reply when no usage/tool; tokens/provider stay unknown
+[ok] direct-passwd control: PASS-like tool path stays calls=2 and kind ok
+[ok] generic blocked fallback preserved without a model BLOCKED detail
+[ok] loop/stall run/blocked diagnostics are not copied to the UI
+[ok] model BLOCKED detail requires the model/reply BLOCKED marker
+[ok] model BLOCKED detail preserves explicit refusal and reconstructs prefix
+
+T-334 refusal: 13/13 ok; провалов: 0

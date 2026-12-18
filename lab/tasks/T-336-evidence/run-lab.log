@@ -1,0 +1,26 @@
+записаны FEATURE-MAP.md, QUEUE.md
+OK: карта/очередь и ссылки согласованы
+OK: карта/очередь и ссылки согласованы
+OK: записей 35, E2E-файлов 153, провалов 0
+[WARN] PREDICTIONS E-009-warm-room: измерение/исход ещё не заполнены
+[WARN] PREDICTIONS E-008-stream: измерение/исход ещё не заполнены
+[WARN] PREDICTIONS E-021-interop-adapters: измерение/исход ещё не заполнены
+[WARN] PREDICTIONS E-022-interop-control: измерение/исход ещё не заполнены
+[WARN] PREDICTIONS E-027-verify-scope: измерение/исход ещё не заполнены
+[WARN] PREDICTIONS E-029-multiharness-chat: измерение/исход ещё не заполнены
+[WARN] PREDICTIONS E-030-skills-rooms: измерение/исход ещё не заполнены
+[WARN] PREDICTIONS E-031-catalog: измерение/исход ещё не заполнены
+[WARN] PREDICTIONS E-032-budgets: измерение/исход ещё не заполнены
+[WARN] PREDICTIONS E-034-home: измерение/исход ещё не заполнены
+[WARN] PREDICTIONS E-035-memory: измерение/исход ещё не заполнены
+[WARN] PREDICTIONS E-037-cells: измерение/исход ещё не заполнены
+[WARN] PREDICTIONS E-038-host-core: измерение/исход ещё не заполнены
+[WARN] PREDICTIONS E-042-tool-pools: измерение/исход ещё не заполнены
+[WARN] PREDICTIONS E-043-human-pool: измерение/исход ещё не заполнены
+[WARN] PREDICTIONS E-044-ui-hot-reload: измерение/исход ещё не заполнены
+[WARN] PREDICTIONS E-045-cell-forge: измерение/исход ещё не заполнены
+[WARN] PREDICTIONS E-047-economy: измерение/исход ещё не заполнены
+[WARN] PREDICTIONS E-048-goal-review: измерение/исход ещё не заполнены
+[WARN] PREDICTIONS E-049-body-map: измерение/исход ещё не заполнены
+[WARN] PREDICTIONS E-050-body-map-ui: измерение/исход ещё не заполнены
+check_plan: ошибок 0, предупреждений 21
