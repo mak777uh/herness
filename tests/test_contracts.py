@@ -1319,6 +1319,16 @@ def _():
     assert proc.returncode == 0, (proc.stdout or "") + (proc.stderr or "")
 
 
+@case("T-335: HP-42 calls semantics audited — normal rows count tool rounds; refusal-only exception; llm_start=model/reply", False)
+def _():
+    import subprocess
+
+    proc = subprocess.run(
+        [sys.executable, str(Path(__file__).with_name("t335_calls_semantics_cases.py"))],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+    assert proc.returncode == 0, (proc.stdout or "") + (proc.stderr or "")
+
+
 @case("T-131: lead_cycle — fail делает цикл красным, warn не валит, отчёт содержит итог", False)
 def _():
     red = summarize([

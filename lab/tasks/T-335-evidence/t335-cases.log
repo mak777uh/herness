@@ -1,0 +1,56 @@
+[ok] T-288 U01: existing row/room_ui/telemetry calls=3 preserved
+[ok] T-288 U01: stream llm_start == journal model/reply (4)
+[ok] T-288 U01: calls == max(usage=3, tool/call=3) = 3
+[ok] T-288 U01: extra llm_start is final prose only (model=4, calls=3, tools=3, usage=3)
+[ok] T-288 U02: existing row/room_ui/telemetry calls=9 preserved
+[ok] T-288 U02: stream llm_start == journal model/reply (9)
+[ok] T-288 U02: calls == max(usage=9, tool/call=9) = 9
+[ok] T-288 U02: no extra final-prose model/reply
+[ok] T-288 U03: existing row/room_ui/telemetry calls=1 preserved
+[ok] T-288 U03: stream llm_start == journal model/reply (1)
+[ok] T-288 U03: calls == max(usage=1, tool/call=0) = 1
+[ok] T-288 U03: no extra final-prose model/reply
+[ok] T-288 U04: existing row/room_ui/telemetry calls=3 preserved
+[ok] T-288 U04: stream llm_start == journal model/reply (4)
+[ok] T-288 U04: calls == max(usage=3, tool/call=3) = 3
+[ok] T-288 U04: extra llm_start is final prose only (model=4, calls=3, tools=3, usage=3)
+[ok] T-288 U05: existing row/room_ui/telemetry calls=4 preserved
+[ok] T-288 U05: stream llm_start == journal model/reply (5)
+[ok] T-288 U05: calls == max(usage=4, tool/call=4) = 4
+[ok] T-288 U05: extra llm_start is final prose only (model=5, calls=4, tools=4, usage=4)
+[ok] T-288 U06: existing row/room_ui/telemetry calls=12 preserved
+[ok] T-288 U06: stream llm_start == journal model/reply (12)
+[ok] T-288 U06: calls == max(usage=11, tool/call=12) = 12
+[ok] T-288 U06: no extra final-prose model/reply
+[ok] T-292 U07: existing row/room_ui/telemetry calls=3 preserved
+[ok] T-292 U07: stream llm_start == journal model/reply (4)
+[ok] T-292 U07: calls == max(usage=3, tool/call=3) = 3
+[ok] T-292 U07: extra llm_start is final prose only (model=4, calls=3, tools=3, usage=3)
+[ok] T-292 U08: existing row/room_ui/telemetry calls=3 preserved
+[ok] T-292 U08: stream llm_start == journal model/reply (3)
+[ok] T-292 U08: calls == max(usage=3, tool/call=3) = 3
+[ok] T-292 U08: no extra final-prose model/reply
+[ok] T-292 U09: existing row/room_ui/telemetry calls=21 preserved
+[ok] T-292 U09: stream llm_start == journal model/reply (21)
+[ok] T-292 U09: calls == max(usage=20, tool/call=21) = 21
+[ok] T-292 U09: no extra final-prose model/reply
+[ok] T-292 U10: existing row/room_ui/telemetry calls=7 preserved
+[ok] T-292 U10: stream llm_start == journal model/reply (7)
+[ok] T-292 U10: calls == max(usage=7, tool/call=7) = 7
+[ok] T-292 U10: no extra final-prose model/reply
+[ok] T-292 U11: existing row/room_ui/telemetry calls=1 preserved
+[ok] T-292 U11: stream llm_start == journal model/reply (2)
+[ok] T-292 U11: calls == max(usage=1, tool/call=1) = 1
+[ok] T-292 U11: extra llm_start is final prose only (model=2, calls=1, tools=1, usage=1)
+[ok] T-292 U12: existing row/room_ui/telemetry calls=11 preserved
+[ok] T-292 U12: stream llm_start == journal model/reply (11)
+[ok] T-292 U12: calls == max(usage=11, tool/call=11) = 11
+[ok] T-292 U12: no extra final-prose model/reply
+[ok] T-334 journal 1: refusal/direct calls=1 preserved (model/reply=1)
+[ok] T-334 journal 2: refusal/direct calls=1 preserved (model/reply=1)
+[ok] T-334 journal 3: refusal/direct calls=2 preserved (model/reply=3)
+[ok] T-334 direct-passwd: final prose makes 3 model replies but calls=tool rounds=2
+[ok] stream llm_start is derived from model/reply only
+[ok] transport retries collapse into one completed model turn and unknown usage
+
+T-335 calls semantics: 54/54 ok; провалов: 0

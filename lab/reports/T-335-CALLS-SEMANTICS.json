@@ -1,0 +1,23 @@
+{
+ "schema":"herness.t335.calls-semantics.v1",
+ "task":"T-335",
+ "status":"PASS audit + documented expected semantics + pinned tests; no behavior change; T-295/T-334 preserved",
+ "scope":{"rows":15,"sources":["T-288 U01-U06","T-292 U07-U12","T-334 journals 1-3"],"journal_fields":["model/reply","usage","tool/call"],"stream_fields":["llm_start","tool_call","usage"]},
+ "findings":{
+  "stream_llm_start_equals_model_reply":true,
+  "stream_source":"bin/stream_base.py::_events_from_journal emits one llm_start for each model/reply; stream is a journal projection, not an independent provider counter",
+  "retries":"core-rs/src/model.rs::complete retries retryable transport failures up to 2; retried sets last_usage None; no per-attempt journal/stream event; calls counts completed model/tool turns, not HTTP attempts",
+  "normal_extra_reply_rows":["T-288 U01","T-288 U04","T-288 U05","T-292 U07","T-292 U11","T-334 direct-passwd"],
+  "normal_extra_reply_explanation":"model/reply=llm_start=max(usage,tool/call)+1; extra is final prose answer after tool loop; calls is T-295 tool/usage-bearing round count, not llm_start count",
+  "stalled":{"T-288 U06":{"model_reply":12,"usage":11,"tool_call":12,"calls":12},"T-292 U09":{"model_reply":21,"usage":20,"tool_call":21,"calls":21}},
+  "direct_no_tool":{"T-288 U03":{"model_reply":1,"usage":1,"tool_call":0,"calls":1}},
+  "refusal_only":{"journals":[1,2],"model_reply":1,"usage":0,"tool_call":0,"calls":1,"note":"T-334 refusal-only exception preserved"},
+  "direct_passwd":{"journal":3,"model_reply":3,"usage":2,"tool_call":2,"calls":2,"note":"final prose not a tool round; preserved"}
+ },
+ "decision":"documented expected semantics; no room_ui/telemetry/loopmod/accept behavior change; T-295/T-334/accept/telemetry results preserved",
+ "tests":{"t335_calls_semantics":"54/54 rc0","test_contracts":"94/94 rc0","t295":"35/35 rc0","t334":"13/13 rc0","test_accept":"41/41 rc0","test_journal_usage":"21/21 rc0","t255":"42/42 rc0"},
+ "not_claimed":["no behavior change","no new powers/network/active","no loopmod/accept change","no /ask rerun","no historical row rewrite"],
+ "owner_decision":"If calls must count all completed model replies (U01=4/U04=4/U05=5/U07=4/U11=2/T-334 direct=3) or HTTP attempts, add a separate explicit metric/definition and owner-approved migration; do not silently reinterpret T-295 historical rows/claims.",
+ "qf_hold":"T-317 NO-GO; T-318 blocked",
+ "evidence":["lab/reports/T-335-CALLS-SEMANTICS.md","lab/tasks/T-335-evidence/audit_calls.py","lab/tasks/T-335-evidence/audit.log","lab/tasks/T-335-evidence/t335-cases.log","tests/t335_calls_semantics_cases.py"]
+}

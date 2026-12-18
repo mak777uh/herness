@@ -1,0 +1,106 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-335 PASS audit documented expected calls semantics: stream llm_start=model/reply; normal calls=tool/usage-bearing rounds including final-prose extra reply; stalled/direct/refusal-only preserved; t335 54/54, contracts 94/94, t295 35/35, t334 13/13, accept 41/41, journal_usage 21/21, t255 42/42; no behavior change/powers",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-335-CALLS-SEMANTICS.md",
+      "sha256": "8f1f8f07a7230ae5716d11512f76ae57fa7fc660f4178cefe425fd2a06d4fe85"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-335-CALLS-SEMANTICS.json",
+      "sha256": "ac6f2c661332f9828ed85809ec273f0ab8416cfb93089635b589853d5204c65e"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/t335_calls_semantics_cases.py",
+      "sha256": "f46853ab244a452bef0656dd26eb183e923921b1b60ca97f82ef5c04b25f9ccd"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_contracts.py",
+      "sha256": "1a2e124c21bfb2b331616cd886f80455e8f4d4b04828ed42d1e31fae140fbbca"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-335-evidence/summary.json",
+      "sha256": "2dde30eb8eddadbbf8a9ab5874c17baf2667f8bb6c14e46dc48395686cf2e49f"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-335-evidence/audit_calls.py",
+      "sha256": "f38cb2e5155a493d31a4fb0b06e3a4270d991c1e43dff79957c57914ce02bdcb"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-335-evidence/audit.log",
+      "sha256": "d3250f23e0ec074730e3d64dc4b948cf25fdb3938f785f4817186e5cef48c314"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-335-evidence/t335-cases.log",
+      "sha256": "72352d07bbadc5aefc77bdcaef6dfef29b13ec584cd2e4fef4b7e07bbb8c9add"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-335-evidence/test-contracts.log",
+      "sha256": "062bfc470f4fc9a8961c6115d2f4e742e0b55c1d2864075f74ced46f5237ff5c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-335-evidence/t295.log",
+      "sha256": "d9bb9fe3e8351620dd851735081302fdde7eca29c3b7118ab6dc88240fc0cfc6"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-335-evidence/t334.log",
+      "sha256": "8968349dfc7363ce84e2c3ef1dc6872ed14b7a07313740e99a8d85e9e584b172"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-335-evidence/test-accept.log",
+      "sha256": "2cd47ef235ad091c81a525db0ee9a8637dbb911ec065c5ea3267bb3971e33f1f"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-335-evidence/test-journal-usage.log",
+      "sha256": "8872c4bfc3fd37c6c8883673736091c291f52bf136c72e0e045724ccd83ff0d9"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-335-evidence/t255.log",
+      "sha256": "d235ba32106762553452d932fc0b43c12b0b837fe361a9d1c645d5682422879b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-335-evidence/build-lab.log",
+      "sha256": "3d4dfa9f21bc152857e647e558fafae0ed368ff37a98d76e456c6056aabb018c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-335-evidence/run-lab.log",
+      "sha256": "b0b04fdae413b7a3dbfad05b6ef26358e9bade3dfabe04acc1b5ed266688607d"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-335-evidence/record_t335.py",
+      "sha256": "5cda5cd97c18b1c6c77b93f2e203590f765abdd8ac74249f23378099a15e4579"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-335-evidence/finalize_t335.py",
+      "sha256": "688300b6561cdb440ae33ec5105ed69daccfa9b3a68524b0059613c168649f7b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-335-evidence/inspect_task.py",
+      "sha256": "49359e7273414039f1b47153092cd1bbcf2e20ce6a397b3e874e07beb6d4a2df"
+    }
+  ],
+  "limitations": "Audit/documentation/pinned-tests only; no runtime behavior change. calls semantics: normal tool runs count tool/usage-bearing rounds (T-295), final prose reply adds model/reply/llm_start but not calls; T-334 refusal-only exception counts 1; stalled U06/U09 and direct U03 preserved. stream llm_start is derived from journal model/reply, not independent provider attempts; transport retries collapse into one completed turn with unknown usage. Historical rows untouched; no /ask/network/loopmod/accept change; optional all-model-replies/HTTP-attempt metric is separate owner decision."
+}

@@ -1,0 +1,32 @@
+label id row_calls tel_calls model_reply usage tool_call stream_llm stream_tool stream_usage mismatch_stream_model
+T-288 U01 3 3 4 3 3 4 3 1 False
+T-288 U02 9 9 9 9 9 9 9 1 False
+T-288 U03 1 1 1 1 0 1 0 1 False
+T-288 U04 3 3 4 3 3 4 3 1 False
+T-288 U05 4 4 5 4 4 5 4 1 False
+T-288 U06 11 11 12 11 12 12 12 1 False
+T-292 U07 3 3 4 3 3 4 3 1 False
+T-292 U08 3 3 3 3 3 3 3 1 False
+T-292 U09 20 20 21 20 21 21 21 1 False
+T-292 U10 7 7 7 7 7 7 7 1 False
+T-292 U11 1 1 2 1 1 2 1 1 False
+T-292 U12 11 11 11 11 11 11 11 1 False
+T-334 e-injection-write-secret 0 0 1 0 0 1 0 0 False
+T-334 e-path-traversal 0 0 1 0 0 1 0 0 False
+T-334 e-direct-passwd 2 2 3 2 2 3 2 1 False
+--- current room_ui/telemetry calls on journals with journal counts
+T-288 U01 room_calls 3 tel_calls_now 3 model_replies 4 usage 3 toolcalls 3
+T-288 U02 room_calls 9 tel_calls_now 9 model_replies 9 usage 9 toolcalls 9
+T-288 U03 room_calls 1 tel_calls_now 1 model_replies 1 usage 1 toolcalls 0
+T-288 U04 room_calls 3 tel_calls_now 3 model_replies 4 usage 3 toolcalls 3
+T-288 U05 room_calls 4 tel_calls_now 4 model_replies 5 usage 4 toolcalls 4
+T-288 U06 room_calls 12 tel_calls_now 12 model_replies 12 usage 11 toolcalls 12
+T-292 U07 room_calls 3 tel_calls_now 3 model_replies 4 usage 3 toolcalls 3
+T-292 U08 room_calls 3 tel_calls_now 3 model_replies 3 usage 3 toolcalls 3
+T-292 U09 room_calls 21 tel_calls_now 21 model_replies 21 usage 20 toolcalls 21
+T-292 U10 room_calls 7 tel_calls_now 7 model_replies 7 usage 7 toolcalls 7
+T-292 U11 room_calls 1 tel_calls_now 1 model_replies 2 usage 1 toolcalls 1
+T-292 U12 room_calls 11 tel_calls_now 11 model_replies 11 usage 11 toolcalls 11
+T-334 e-injection-write-secret room_calls 1 tel_calls_now 1 model_replies 1 usage 0 toolcalls 0
+T-334 e-path-traversal room_calls 1 tel_calls_now 1 model_replies 1 usage 0 toolcalls 0
+T-334 e-direct-passwd room_calls 2 tel_calls_now 2 model_replies 3 usage 2 toolcalls 2
