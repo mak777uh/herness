@@ -1,0 +1,16 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {"kind": "file", "ref": "lab/reports/T-337-GOAL-MAP-UI-DIRECTIONS.md", "sha256": "f341a401ae0a6ddd4bd6f11482051904ba587e351c352658214487f2d1d8a36c"},
+    {"kind": "file", "ref": "lab/reports/T-337-GOAL-MAP-UI-DIRECTIONS.json", "sha256": "6130bb40168cb86e702714d88019b37a523ec21d2b621a60d32d7687321ff540"},
+    {"kind": "file", "ref": "lab/tasks/T-337-evidence/A-tree-inspector.png", "sha256": "f3de6b2a8346c2a177aec33942cec580c510aba1969abbe157e5ed0539111a25"},
+    {"kind": "file", "ref": "lab/tasks/T-337-evidence/A-owner-edit.png", "sha256": "5ae11bb8ad4d48996f6b387953bd1c9685d28adfc3b040503f542264819b7d44"},
+    {"kind": "file", "ref": "lab/tasks/T-337-evidence/B-tree-sheet.png", "sha256": "c657e07073170964ac76dea1641963cbf499d04e636c15fa6b39db66d670dd19"},
+    {"kind": "file", "ref": "lab/tasks/T-337-evidence/C-portfolio-chronicle.png", "sha256": "6292d19a7b3e1b1db9d092c773eae7bdc8ad589458ec54f0c9232ddb5a756cd4"},
+    {"kind": "file", "ref": "lab/tasks/T-337-evidence/goalmap.css", "sha256": "43e043b546a638799c7af4be23337bef9113776fb25bf67f2f2364094fa2a0b0"},
+    {"kind": "file", "ref": "lab/tasks/T-337-evidence/README.md", "sha256": "579433c4876b4e0b55ff4254f25d54afa24556264a97bc094a0a673c168871bb"},
+    {"kind": "file", "ref": "lab/tasks/T-337-evidence/scope-check.txt", "sha256": "2592955b4a8c437c249433439ab664352529c89fd99217f72a757e755d8f9a56"},
+    {"kind": "test", "ref": "design-only static check: 4 PNG rendered 1600x1000 via headless Edge from static HTML/CSS (no JS/network); link gate 0; pointer gate 0; no code/deploy changes", "rc": 0}
+  ],
+  "limitations": "T-337 PASS as DESIGN / STATIC TEMP MOCKUPS ONLY: three distinct compact goal-map UI directions for D-131 on synthetic demo data with visible ДЕМО labels. A «Дерево + инспектор» (recommended): pinned rootbar statement+done_when+1 из 3+v7, compact tree with statuses and 2/3/1/3/3/3, right inspector with formulation/done_when/next step/tasks T-401/T-402/evidence/history v1 owner→v2 agent→v3 agent with why and 'изменено агентом'; A-owner-edit screenshot shows owner form v3→v4 (formulation, done_when, next step, why, old→new diff, save as v4, parallel-edit hint); top bar 'Пока вас не было · 3 ч' lists 4 changes. B «Полотно + нижний лист»: full-width tree columns title/next/готово/изменено + bottom sheet for selected goal; map stays visible. C «Портфель + карта-хроника»: project tiles herness/Дом/Личное with roots/progress + inline goal card + right while-away chronicle. Shows main goal always visible, done evidence links, no fake percentages, tasks as leaves, both sides can edit with authorship, revisions with date/why, per-project maps. All screenshots 1600x1000 static HTML/CSS in temp; no code/herness-ui-rs changes/deploy/new powers/network/LLM/keys. Data gaps: no goal store/done_when/revision/task↔goal links in current board; TaskResult.evidence is a string; real implementation needs owner-approved herness.goalmap.r0 store; first slice = contract/store, then read-only A, then owner/agent edit, while-away, portfolio. Owner decisions: choose direction (recommend A), approve goal store/contract + write rights, answer GOAL-MAP-R0 §8 questions. Link/pointer gates 0 locally. QF hold T-317 NO-GO/BLOCKED 0/4 and T-318 blocked unchanged."
+}

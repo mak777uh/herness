@@ -1,0 +1,15 @@
+f341a401ae0a6ddd4bd6f11482051904ba587e351c352658214487f2d1d8a36c 16039 lab/reports/T-337-GOAL-MAP-UI-DIRECTIONS.md
+6130bb40168cb86e702714d88019b37a523ec21d2b621a60d32d7687321ff540 7957 lab/reports/T-337-GOAL-MAP-UI-DIRECTIONS.json
+f3de6b2a8346c2a177aec33942cec580c510aba1969abbe157e5ed0539111a25 200968 lab/tasks/T-337-evidence/A-tree-inspector.png
+5ae11bb8ad4d48996f6b387953bd1c9685d28adfc3b040503f542264819b7d44 193615 lab/tasks/T-337-evidence/A-owner-edit.png
+c657e07073170964ac76dea1641963cbf499d04e636c15fa6b39db66d670dd19 195679 lab/tasks/T-337-evidence/B-tree-sheet.png
+6292d19a7b3e1b1db9d092c773eae7bdc8ad589458ec54f0c9232ddb5a756cd4 317622 lab/tasks/T-337-evidence/C-portfolio-chronicle.png
+5a8af9e25bf0a3dbb1740f68870ef33aa9f20ce2d9a816ef64ef72a55826b6fc 11670 lab/tasks/T-337-evidence/A-tree-inspector.html
+13132de785307ee5285eef00870300d6f0a36a99d616fd6fcec319750672b34e 10804 lab/tasks/T-337-evidence/A-owner-edit.html
+2072c495b95f086262eff3cf0d48179d60262f1862345ce81b740146c27681eb 11850 lab/tasks/T-337-evidence/B-tree-sheet.html
+4a2ef43f2a1ebeda1b65baf65b0942310e447331afcd292a71679891f4aab70a 14130 lab/tasks/T-337-evidence/C-portfolio-chronicle.html
+43e043b546a638799c7af4be23337bef9113776fb25bf67f2f2364094fa2a0b0 22305 lab/tasks/T-337-evidence/goalmap.css
+9c67c142cec08c29d5c5994da66db41bca153e2762999f99a2f3384370082b0a 3534 lab/tasks/T-337-evidence/make_edit.py
+579433c4876b4e0b55ff4254f25d54afa24556264a97bc094a0a673c168871bb 1182 lab/tasks/T-337-evidence/README.md
+2592955b4a8c437c249433439ab664352529c89fd99217f72a757e755d8f9a56 256 lab/tasks/T-337-evidence/scope-check.txt
+48e3e9d632c599bf1f414beeb3fe0aea0b846f4c35edc64d9f9ae354fbff9b09 9677 lab/tasks/T-337-evidence/build_t337.py

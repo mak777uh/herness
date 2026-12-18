@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>T-337 A — Дерево + инспектор</title>
+<link rel="stylesheet" href="goalmap.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">herness <em>карта целей</em></div>
+    <div class="crumb">Проект</div>
+    <div class="project-pill">herness <span class="caret">▾</span></div>
+    <div class="demo-pill"><b>ДЕМО</b> · вымышленные цели и доказательства</div>
+    <div class="who">
+      <span class="avatar">В</span><span>Вы — владелец</span>
+      <span class="sep-dot"></span>
+      <span class="avatar agent">А</span><span>Агент — тоже может менять</span>
+    </div>
+  </header>
+
+  <section class="rootbar">
+    <div class="rootmain">
+      <div class="rootkick"><span class="pin">▣</span> Главная цель проекта <span class="sep-dot"></span> видна всегда</div>
+      <div class="root-statement">herness помогает владельцу доводить важные цели до проверенного результата — без ручного трекера.</div>
+      <div class="root-done"><b>Done when</b> 3 из 3 подцелей закрыты по своим критериям; владелец подтвердил: путь от цели до доказанного результата занимает меньше дня.</div>
+    </div>
+    <div class="rootright">
+      <div class="rootcount"><span class="big">1 из 3</span><span class="lbl">подцелей готово</span></div>
+      <div class="segbar"><i class="on"></i><i></i><i></i></div>
+      <div class="verline"><span class="verchip agent">v7 · агент · 40 мин назад</span><span>главная цель</span></div>
+      <button class="editlink"><span class="pen">✎</span> Изменить</button>
+    </div>
+  </section>
+
+  <div class="whilebar">
+    <span class="while-title"><span class="spark">✦</span> Пока вас не было</span>
+    <span class="while-age">3 ч</span>
+    <span class="change-inline"><b>Главная цель</b> → v7 <span class="whoagent">агент</span></span>
+    <span class="change-inline"><b>1.3</b> → v3 <span class="whoagent">агент</span></span>
+    <span class="change-inline"><b>3.2</b> закрыта <span style="color:var(--green)">✓</span></span>
+    <span class="change-inline"><b>2.3</b> ждёт вас <span style="color:var(--amber)">●</span></span>
+    <span class="morelink">все 4 изменения ›</span>
+  </div>
+
+  <main class="workspace">
+    <section class="pane tree-pane">
+      <div class="pane-head">
+        <span class="pane-title">Дерево целей</span>
+        <span class="pane-sub">herness · 10 целей</span>
+        <div class="tabs">
+          <span class="tab on">Всё дерево</span>
+          <span class="tab">Требует меня <b>1</b></span>
+          <span class="tab">Готово <b>7</b></span>
+        </div>
+        <div class="right"><span class="subtlebtn">+ Подцель</span></div>
+      </div>
+      <div class="tree-scroll">
+        <div class="row">
+          <span class="caret">▾</span><span class="dot active"></span>
+          <div class="grow"><div class="gtitle">1. Владелец видит, что происходит</div><div class="gsub next"><span class="arrow">→</span>Показать карту целей на herness</div></div>
+          <span class="verchip agent">v4 · агент</span><span class="count">2/3</span>
+        </div>
+        <div class="row child">
+          <span class="caret"></span><span class="dot done"></span>
+          <div class="grow"><div class="gtitle done">1.1. Плотный список задач</div><div class="gsub">✓ подтверждено доказательством</div></div>
+          <span class="count tasks">2 задачи</span>
+        </div>
+        <div class="row child">
+          <span class="caret"></span><span class="dot done"></span>
+          <div class="grow"><div class="gtitle done">1.2. Результат с одного экрана</div><div class="gsub">✓ подтверждено доказательством</div></div>
+          <span class="count tasks">2 задачи</span>
+        </div>
+        <div class="row child sel">
+          <span class="caret"></span><span class="dot active"></span>
+          <div class="grow"><div class="gtitle">1.3. Цели видны как дерево</div><div class="gsub next"><span class="arrow">→</span>Выбрать направление и показать владельцу</div></div>
+          <span class="verchip agent">v3 · агент</span><span class="count tasks">2 задачи</span>
+        </div>
+        <div class="row">
+          <span class="caret">▾</span><span class="dot active"></span>
+          <div class="grow"><div class="gtitle">2. Результат можно проверить</div><div class="gsub next"><span class="arrow">→</span>Привязать доказательства к целям</div></div>
+          <span class="count">1/3</span>
+        </div>
+        <div class="row child">
+          <span class="caret"></span><span class="dot done"></span>
+          <div class="grow"><div class="gtitle done">2.1. У каждой цели есть критерий</div><div class="gsub">✓ подтверждено доказательством</div></div>
+          <span class="count tasks">1 задача</span>
+        </div>
+        <div class="row child">
+          <span class="caret"></span><span class="dot active"></span>
+          <div class="grow"><div class="gtitle">2.2. Доказательства привязаны к задаче</div><div class="gsub next"><span class="arrow">→</span>Добавить evidence в карточку цели</div></div>
+          <span class="count tasks">2 задачи</span>
+        </div>
+        <div class="row child">
+          <span class="caret"></span><span class="dot waiting"></span>
+          <div class="grow"><div class="gtitle">2.3. Владелец принимает результат</div><div class="gsub next"><span class="arrow">→</span>Ждёт вашего решения: принимать по evidence или вручную</div></div>
+          <span class="needme">ВАС</span><span class="count tasks">1 задача</span>
+        </div>
+        <div class="row">
+          <span class="caret">▸</span><span class="dot done"></span>
+          <div class="grow"><div class="gtitle done">3. Карта живёт вместе с работой</div><div class="gsub">✓ 3 из 3 подцелей готово · доказательство приложено</div></div>
+          <span class="count done">3/3</span>
+        </div>
+      </div>
+      <div class="pane-foot">
+        <span class="legend"><span class="dot done"></span>готово</span>
+        <span class="legend"><span class="dot active"></span>в работе</span>
+        <span class="legend"><span class="dot waiting"></span>ждёт вас</span>
+        <span class="right">клик по строке → карточка цели · задачи — листья в карточке</span>
+      </div>
+    </section>
+
+    <aside class="pane inspector">
+      <div class="ins-head">
+        <div class="ins-top"><span>Цель 1.3</span><span class="dot active"></span><span>в работе</span><span class="spacer"></span><span>подцель 1</span></div>
+        <div class="ins-statement">Цели видны как дерево, а не как ещё один список задач.</div>
+        <div class="ins-verline"><span class="verchip agent">v3 · изменено агентом · 2 ч назад</span><span class="why">почему: «не копия трекера»</span></div>
+      </div>
+      <div class="ins-body">
+        <div><div class="label">Критерий готовности · done_when</div><div class="donewhen">Владелец находит подцель и её доказательство за два клика; агент читает ту же карту без пересказа.</div></div>
+        <div class="nextbox"><div class="label">Следующий шаг</div><div class="nexttext">Выбрать направление и показать владельцу.</div></div>
+        <div>
+          <div class="label" style="margin-bottom:3px">Задачи · листья</div>
+          <div class="mini-list">
+            <div class="mini-row"><span class="dot active"></span><span class="tid">T-401</span><span class="tname">Выбрать направление карты</span><span class="state active">в работе</span></div>
+            <div class="mini-row"><span class="dot waiting"></span><span class="tid">T-402</span><span class="tname">Показать владельцу и снять вопрос</span><span class="state waiting">ждёт</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="label" style="margin-bottom:3px">Доказательства</div>
+          <div class="mini-row"><span class="dot done"></span><span class="tname">Демо-прогон: 3 правки → v3</span><span class="link">открыть ›</span></div>
+        </div>
+        <div class="history">
+          <div class="label" style="margin-bottom:4px">История формулировки · 3 версии</div>
+          <div class="hrow cur">
+            <span class="hdot"></span>
+            <div class="hbody">
+              <div class="hline"><span class="who agent">агент</span><span>v3 · 2 ч назад</span><span class="when">сейчас</span></div>
+              <div class="htext diff"><span class="was">Карта целей — часть плотного «Мои задачи».</span><br><span class="now">Цели видны как дерево, а не как ещё один список задач.</span><br><span class="why">почему: владелец сказал «не копия трекера».</span></div>
+            </div>
+          </div>
+          <div class="hrow">
+            <span class="hdot"></span>
+            <div class="hbody"><div class="hline"><span class="who agent">агент</span><span>v2 · 1 д назад</span></div><div class="htext old">Карта целей — часть плотного «Мои задачи».</div></div>
+          </div>
+          <div class="hrow">
+            <span class="hdot"></span>
+            <div class="hbody"><div class="hline"><span class="who owner">владелец</span><span>v1 · 2 д назад</span></div><div class="htext old">Нужен отдельный экран карты целей.</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="ins-actions">
+        <button class="btn primary">✎ Изменить</button>
+        <button class="btn">Открыть доказательство</button>
+        <span class="hint">Владелец и агент правят одну карту.<br>Каждая правка — новая версия с автором и why.</span>
+      </div>
+    </aside>
+  </main>
+
+  <div class="footer">
+    <span>ДЕМО · вымышленные цели и доказательства · не подключено к данным</span>
+    <span class="right">A · «Дерево + инспектор» · рекомендуется · темп-макет T-337</span>
+  </div>
+</div>
+</body>
+</html>

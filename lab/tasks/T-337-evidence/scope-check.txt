@@ -1,0 +1,1 @@
+T-337 DESIGN ONLY / static temp mockups: 3 compact goal-map directions (A/B/C) + owner edit state; synthetic demo data, no implementation/no herness-ui-rs changes/no deploy/new powers/network/LLM; QF-hold T-317 and T-318 blocked unchanged; recommended A.
