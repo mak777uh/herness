@@ -1,6 +1,6 @@
 {
  "schema": "herness.tasks.v1",
- "updated_at": "2026-12-18T04:46:19Z",
+ "updated_at": "2026-12-18T05:39:28Z",
  "tasks": [
   {
    "id": "T-101",
@@ -17391,6 +17391,45 @@
    ],
    "limitations": "T-337 PASS as DESIGN / STATIC TEMP MOCKUPS ONLY: three distinct compact goal-map UI directions for D-131 on synthetic demo data with visible ДЕМО labels. A «Дерево + инспектор» (recommended): pinned rootbar statement+done_when+1 из 3+v7, compact tree with statuses and 2/3/1/3/3/3, right inspector with formulation/done_when/next step/tasks T-401/T-402/evidence/history v1 owner→v2 agent→v3 agent with why and 'изменено агентом'; A-owner-edit screenshot shows owner form v3→v4 (formulation, done_when, next step, why, old→new diff, save as v4, parallel-edit hint); top bar 'Пока вас не было · 3 ч' lists 4 changes. B «Полотно + нижний лист»: full-width tree columns title/next/готово/изменено + bottom sheet for selected goal; map stays visible. C «Портфель + карта-хроника»: project tiles herness/Дом/Личное with roots/progress + inline goal card + right while-away chronicle. Shows main goal always visible, done evidence links, no fake percentages, tasks as leaves, both sides can edit with authorship, revisions with date/why, per-project maps. All screenshots 1600x1000 static HTML/CSS in temp; no code/herness-ui-rs changes/deploy/new powers/network/LLM/keys. Data gaps: no goal store/done_when/revision/task↔goal links in current board; TaskResult.evidence is a string; real implementation needs owner-approved herness.goalmap.r0 store; first slice = contract/store, then read-only A, then owner/agent edit, while-away, portfolio. Owner decisions: choose direction (recommend A), approve goal store/contract + write rights, answer GOAL-MAP-R0 §8 questions. Link/pointer gates 0 locally. QF hold T-317 NO-GO/BLOCKED 0/4 and T-318 blocked unchanged.",
    "reason": null,
+   "question": null,
+   "controls": null,
+   "trace_id": null,
+   "blocked_by": []
+  },
+  {
+   "id": "T-338",
+   "title": "D-132: non-currency blockchain audit R0 — 3 external models + literature; what (if anything) to test",
+   "kind": "research",
+   "goal": "D-132: creative non-currency blockchain audit. Research-only audit for herness using multiple external models (Qwen4-Max, GLM 5.3 High, DeepSeek) + primary literature + independent critique. Deliver docs/BLOCKCHAIN-HERNESS-R0.md: what problem truly needs neutral external ordering/timestamp, which primitives add value (signed Merkle checkpoints, owner witness signatures, content addressing, evidence envelopes, optional external timestamps, DID/VC only for external trust domains), anti-ideas (tokens, DAO, on-chain goal map/smart-contract policy), and 2–4 falsifiable cheap pilot hypotheses with prereg criteria for future. No runtime implementation/network/new powers; QF-hold/T-318 blocked. Save raw model answers + screenshots in lab/external-chats/BLOCKCHAIN-R0 and report lab/reports/T-338-BLOCKCHAIN-AUDIT.md.",
+   "acceptance": "Report with 3 model answers saved raw, primary sources/caveats, convergence/divergence, own recommendation and falsifiable pilot candidates; no implementation/powers; board/report/plan updated.",
+   "status": "done",
+   "owner": "lead",
+   "impact": 4,
+   "cost": "M",
+   "tie": 68,
+   "created_at": "2026-12-18T05:34:23Z",
+   "claimed_at": "2026-12-18T05:34:23Z",
+   "finished_at": "2026-12-18T05:39:28Z",
+   "prereg": null,
+   "verdict": "PASS",
+   "evidence": [
+    {
+     "kind": "report",
+     "ref": "docs/BLOCKCHAIN-HERNESS-R0.md",
+     "sha256": "3a514d8d268477a08d002e4d12d1b981776666fcea5a7562fa0dfb673d29f179"
+    },
+    {
+     "kind": "report",
+     "ref": "lab/reports/T-338-BLOCKCHAIN-AUDIT.md",
+     "sha256": "9db6940cfbf500e88c27c4ab55d34523f3fa08c0da54aea5d7216056d9ce3c04"
+    },
+    {
+     "kind": "file",
+     "ref": "C:\\111\\herness-lab\\external-chats\\BLOCKCHAIN-R0\\manifest.json"
+    }
+   ],
+   "limitations": "Model answers are untrusted opinions; GLM prompt duplicated by UI; Qwen raw had homoglyphs; no implementation; external OTS/DID not tested; single owner/no external verifier so public chain deferred.",
+   "reason": "R0 research-only audit: 3 external model answers (Qwen4-Max, GLM 5.3 High, DeepSeek DeepThink) + 2 internal independent reviews + primary sources; convergence, anti-ideas, and future preregistered hypotheses documented. No code/new powers.",
    "question": null,
    "controls": null,
    "trace_id": null,
