@@ -52,6 +52,89 @@ enum BgEvent {
     },
 }
 
+#[cfg(test)]
+mod t331_dense_row_click_tests {
+    use super::*;
+
+    fn row() -> dense_tasks::DenseRow {
+        dense_tasks::DenseRow {
+            id: "T-331".to_string(),
+            title: "Проверить клик по строке".to_string(),
+            summary: "Короткий ответ".to_string(),
+            status_label: "ожидает",
+            status_kind: DenseStatusKind::Pending,
+            high_priority: false,
+        }
+    }
+
+    fn input(events: Vec<egui::Event>) -> egui::RawInput {
+        let mut raw = egui::RawInput::default();
+        raw.screen_rect = Some(egui::Rect::from_min_size(
+            egui::pos2(0.0, 0.0),
+            egui::vec2(1000.0, 300.0),
+        ));
+        raw.events = events;
+        raw
+    }
+
+    fn pointer_button(pos: egui::Pos2, pressed: bool) -> egui::Event {
+        egui::Event::PointerButton {
+            pos,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        }
+    }
+
+    /// T-331 regression: the labels inside a dense row are painted after the
+    /// row's initial allocation and used to receive the pointer instead of the
+    /// row. The top-most interact response registered after the labels must
+    /// receive the click. Click over the status label area (x=60), not empty
+    /// background, so this fails if a Label swallows the pointer again.
+    #[test]
+    fn dense_row_click_is_received_on_top_of_labels() {
+        herness_ui::typography::set_scale_percent(100);
+        let ctx = egui::Context::default();
+        herness_ui::typography::apply(&ctx);
+        let row = row();
+
+        let mut row_pos = egui::Pos2::ZERO;
+        let mut first_clicked = false;
+        let out = ctx.run_ui(input(Vec::new()), |ui| {
+            row_pos = ui.next_widget_position();
+            first_clicked = dense_row_ui(ui, &row);
+        });
+        out.drop_without_applying_deltas();
+        assert!(!first_clicked, "no click without pointer input");
+        let target = row_pos + egui::vec2(60.0, 14.0);
+
+        let mut clicked = false;
+        let frames = [
+            vec![egui::Event::PointerMoved(target)],
+            vec![
+                egui::Event::PointerMoved(target),
+                pointer_button(target, true),
+            ],
+            vec![
+                egui::Event::PointerMoved(target),
+                pointer_button(target, false),
+            ],
+        ];
+        for events in frames {
+            let mut frame_clicked = false;
+            let out = ctx.run_ui(input(events), |ui| {
+                frame_clicked = dense_row_ui(ui, &row);
+            });
+            out.drop_without_applying_deltas();
+            clicked |= frame_clicked;
+        }
+        assert!(
+            clicked,
+            "dense row click was not received at {target:?} on top of labels (row at {row_pos:?})"
+        );
+    }
+}
+
 struct AutoShot {
     path: PathBuf,
     delay: Duration,
@@ -6535,9 +6618,18 @@ fn dense_status_color(kind: DenseStatusKind) -> Color32 {
 /// action exists here. Real tasks.json fields only.
 fn dense_row_ui(ui: &mut egui::Ui, row: &dense_tasks::DenseRow) -> bool {
     let status_color = dense_status_color(row.status_kind);
-    let (rect, response) =
+    let (rect, _) =
         ui.allocate_exact_size(egui::vec2(ui.available_width(), 29.0), egui::Sense::click());
-    if response.hovered() {
+    // Paint the hover tint before the labels. The clickable interaction is
+    // deliberately registered only after the labels below, so it is the
+    // top-most widget in this rect and Label hover/click sensing cannot
+    // swallow the row click (T-331 live CUA defect).
+    let pointer_over = ui
+        .ctx()
+        .input(|i| i.pointer.hover_pos())
+        .map(|p| rect.contains(p))
+        .unwrap_or(false);
+    if pointer_over {
         ui.painter().rect_filled(rect, CornerRadius::same(4), theme::S1_HOVER);
     }
     let inner_rect = rect.shrink2(egui::vec2(4.0, 2.0));
@@ -6593,6 +6685,11 @@ fn dense_row_ui(ui: &mut egui::Ui, row: &dense_tasks::DenseRow) -> bool {
         rect.x_range(),
         rect.bottom(),
         Stroke::new(1.0, theme::BORDER_SUBTLE),
+    );
+    let response = ui.interact(
+        rect,
+        ui.make_persistent_id(("dense-row", row.id.as_str())),
+        egui::Sense::click(),
     );
     response.clicked()
 }
