@@ -1,0 +1,1 @@
+T-331 bounded bug-fix local herness-ui-rs commit f01e56e; only dense row interaction order + test; temp screenshot; no active deploy/restart; no new powers/network/LLM/keys; old UI/read-only/statuses unchanged; QF hold/T-318 blocked; live CUA confirmation by lead pending.

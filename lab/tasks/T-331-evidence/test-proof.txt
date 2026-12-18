@@ -1,0 +1,6 @@
+- T-331 click regression probe (temporary source mutation, restored afterward):
+  - old interaction order (allocate_exact_size response returned; labels drawn after): `cargo test t331` FAILED — dense row click was not received at [60.0 14.0] on top of labels (row at [0.0 0.0]).
+  - fixed order (top-most ui.interact after labels): `cargo test t331` PASSED.
+  - full release after restore: 145 lib passed; 5 bin passed; 0 failed.
+- Temp screenshot t331-result-detail-ui.png: 1920x1080, 925278 bytes, rendered after fix with temp home/root and HERNESS_UI_DENSE_TASK=EU-017 (preselected; NOT a live click proof).
+- Lead must deploy locally under active-guard and repeat CUA click end-to-end.

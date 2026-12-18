@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-18T01:41:02Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-18T01:55:33Z`.
 
 ## Сводка
-- всего задач: 225
-- open: 0; active: 0; blocked: 56; done: 169
+- всего задач: 226
+- open: 0; active: 0; blocked: 56; done: 170
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -137,6 +137,7 @@
 
 ## Закрытые (последние)
 
+- `T-331` — PASS · 2026-12-18T01:55:33Z — BUG T-329 live: row click does not open result (labels likely intercept pointer) — fix + tests
 - `T-330` — PASS · 2026-12-18T01:41:02Z — D-130 pilot task 2: one owner decision card on T-319 → Decision contract R0 (design only)
 - `T-329` — PASS · 2026-12-18T01:05:28Z — D-130 follow-up: read-only «Результат» by clicking a task — short answer + collapsed details/evidence on existing TaskResult
 - `T-328` — PASS · 2026-12-18T00:56:29Z — D-130 Pilot A: owner-A test tasks ↔ agent-mediator; let the interface emerge from real work
@@ -156,7 +157,6 @@
 - `T-312` — PASS · 2026-12-17T21:02:18Z — P0 Model Egress / Data Disclosure Policy — design/prereg (project→LLM provider)
 - `T-311` — PASS · 2026-12-17T21:00:42Z — S0-live: safe temp/non-active runner for owner-approved read-only baseline (2-4 tasks)
 - `T-308` — PASS · 2026-12-17T20:52:16Z — S1 envelope+grep prereg (no new powers; blocked_by T-307): spec update from T-302 facts
-- `T-307` — PASS · 2026-12-17T20:29:21Z — S0/H1/H9 owner-gated measurement + owner decision inventory (weekly behavioural metric, OC-1..8, meta quota/sunset; no new powers)
 
 ## Stuck-guard
 

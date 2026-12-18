@@ -1,0 +1,6 @@
+commit=f01e56ebf1be1030989a7df86677abedf274309b
+subject=T-331: fix dense-row click/hover swallowed by labels — register top-most ui.interact(rect, persistent row id, Sense::click()) after labels, hover tint before labels via pointer position; add egui synthetic regression test (fails on old interaction order); 145 lib + 5 bin release tests pass; no acceptance/new powers; temp screenshot.
+f01e56e T-331: fix dense-row click/hover swallowed by labels — register top-most ui.interact(rect, persistent row id, Sense::click()) after labels, hover tint before labels via pointer position; add egui synthetic regression test (fails on old interaction order); 145 lib + 5 bin release tests pass; no acceptance/new powers; temp screenshot.
+ src/app.rs | 101 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++--
+ 1 file changed, 99 insertions(+), 2 deletions(-)
+

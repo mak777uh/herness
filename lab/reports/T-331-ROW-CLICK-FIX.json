@@ -1,0 +1,65 @@
+{
+  "id": "T-331-ROW-CLICK-FIX",
+  "task": "T-331",
+  "status": "PASS for local bug fix in herness-ui-rs; live CUA click after deploy still to be confirmed by lead",
+  "verdict": "PASS",
+  "at": "2026-12-18T01:55:00Z",
+  "authority": "D-130 pilot follow-up; T-329 live CUA defect reported by lead; T-331; QF hold T-317 NO-GO/BLOCKED 0/4 and T-318 blocked unchanged",
+  "primary_doc": {
+    "ref": "lab/reports/T-331-ROW-CLICK-FIX.md",
+    "sha256": "d05d8b591524812d2d9f49b761e6cf7b5c421ffe11ae56d9b481fbb7588651ed",
+    "bytes": 6395
+  },
+  "ui_repo": {
+    "path": "C:\\111\\herness-ui-rs",
+    "local_commit": "f01e56e",
+    "base_commit": "07f824a",
+    "files": [
+      "src/app.rs"
+    ],
+    "push_status": "BLOCKED 403: remote archived/read-only; local commit only; remote CI not run",
+    "patch_ref": "lab/tasks/T-331-evidence/ui.patch",
+    "patch_sha256": "c1b1079bb26cea56b650a88d24d616b2af14fc872fc8bd5b7436ba3af7110454",
+    "worktree_note": "pre-existing unstaged runtime/sitecustomize.py and runtime/vision_probe.py untouched/not staged"
+  },
+  "root_cause": "dense_row_ui allocated Sense::click response before drawing Labels via scope_builder; later labels in same layer sit on top and intercept pointer hover/click (live CUA: Список/Закрыть work, row click/hover no effect).",
+  "fix": {
+    "interaction": "after labels: ui.interact(rect, ui.make_persistent_id((\"dense-row\", row.id.as_str())), egui::Sense::click()); return response.clicked()",
+    "hover": "before labels: pointer_over from ctx.input(|i| i.pointer.hover_pos()) within rect -> theme::S1_HOVER fill, so highlight shows without covering text",
+    "preserved": "row height 29px, statuses/titles/summary/filter/sort/show_rows unchanged; result view read-only, no accept buttons; old sidebar/board/chat unchanged",
+    "no_new_powers": true
+  },
+  "regression_test": {
+    "module": "app::t331_dense_row_click_tests",
+    "test": "dense_row_click_is_received_on_top_of_labels",
+    "how": "egui Context frames: pointer move -> press -> release at x=60 (status label area) within row; asserts clicked true",
+    "old_order_probe": "temporary source mutation back to pre-fix interaction order: FAILED 'dense row click was not received at [60.0 14.0] on top of labels'; restored fixed code: PASSED",
+    "proof_ref": "lab/tasks/T-331-evidence/test-proof.txt",
+    "proof_sha256": "52ad5534f128c7593852729e7f4d0fd9e085ce6f42c500baf10bef3f85bae753",
+    "is_live_cua": false
+  },
+  "screenshot": {
+    "ref": "lab/tasks/T-331-evidence/t331-result-detail-ui.png",
+    "sha256": "ac704ee0e3e69b5c2c2980aa846913e62bc9bafc5ed44470a9aa99745fa0213c",
+    "bytes": 925278,
+    "dimensions": "1920x1080",
+    "kind": "temp debug binary after fix; temp home/root + synthetic fixture; EU-017 preselected via dev env HERNESS_UI_DENSE_TASK=EU-017; NOT live click proof",
+    "visual_note": "same result view: short answer, collapsed Подробности/Доказательства, ← К списку, no accept buttons"
+  },
+  "checks": {
+    "cargo_test_t331": "1 passed in bin tests",
+    "cargo_test_release": "145 lib passed + 5 bin passed, 0 failed",
+    "temp_screenshot": true,
+    "link_gate_local": 0,
+    "active_deploy": false,
+    "manual_cua_click": "NOT DONE — lead deploys f01e56e/ui.patch under active-guard and repeats CUA click"
+  },
+  "not_claimed": [
+    "not active deploy/restart",
+    "not live CUA click verified by me",
+    "no acceptance/Decision/new powers/network/LLM/keys",
+    "push/remote CI not run (archived 403)",
+    "QF hold/T-318 unchanged"
+  ],
+  "limitations": "T-331 PASS for local bug fix in herness-ui-rs, commit f01e56e on 07f824a: dense_row_ui no longer returns pre-label allocation response; it registers top-most ui.interact(rect, persistent row id, Sense::click()) after labels and returns clicked; hover tint drawn before labels from pointer position; no data/acceptance/status changes; old UI preserved. Regression egui test app::t331_dense_row_click_tests::dense_row_click_is_received_on_top_of_labels simulates move/press/release over status label area (x=60) and passes; verified old interaction order fails that test (temporary mutation, restored). cargo test t331 1 passed; cargo test --release 145 lib + 5 bin passed; temp debug screenshot 1920x1080 from synthetic fixture with HERNESS_UI_DENSE_TASK=EU-017 (preselected, not live click proof). No active deploy; push herness-ui 403 archived/read-only, local commit only, remote CI not run; ui.patch in evidence. Lead must active-guard deploy and repeat CUA click end-to-end. QF hold T-317 NO-GO/BLOCKED 0/4 and T-318 blocked unchanged; no new powers/network/LLM/keys."
+}

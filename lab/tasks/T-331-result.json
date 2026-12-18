@@ -1,0 +1,15 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {"kind": "file", "ref": "lab/reports/T-331-ROW-CLICK-FIX.md", "sha256": "d05d8b591524812d2d9f49b761e6cf7b5c421ffe11ae56d9b481fbb7588651ed"},
+    {"kind": "file", "ref": "lab/reports/T-331-ROW-CLICK-FIX.json", "sha256": "4a65c0ad51e64e243aba8cf4c1f421cc2d33e65079cf9e4acf43103077a6419b"},
+    {"kind": "file", "ref": "lab/tasks/T-331-evidence/t331-result-detail-ui.png", "sha256": "ac704ee0e3e69b5c2c2980aa846913e62bc9bafc5ed44470a9aa99745fa0213c"},
+    {"kind": "file", "ref": "lab/tasks/T-331-evidence/ui-commit.txt", "sha256": "2fc0b5e5526d53759320e694a6bb65851835c0c668298ed27b0feeccbfe74667"},
+    {"kind": "file", "ref": "lab/tasks/T-331-evidence/ui.patch", "sha256": "c1b1079bb26cea56b650a88d24d616b2af14fc872fc8bd5b7436ba3af7110454"},
+    {"kind": "file", "ref": "lab/tasks/T-331-evidence/test-proof.txt", "sha256": "52ad5534f128c7593852729e7f4d0fd9e085ce6f42c500baf10bef3f85bae753"},
+    {"kind": "file", "ref": "lab/tasks/T-331-evidence/README.md", "sha256": "46269cd42807f6cd245ebb73c7c0366c827c8b8c600536de0ec9b588130f733c"},
+    {"kind": "file", "ref": "lab/tasks/T-331-evidence/scope-check.txt", "sha256": "2757f093f16c57848b7cae297e3aafab7588376ca6a5f43455af031e417ecbb4"},
+    {"kind": "test", "ref": "herness-ui-rs local commit f01e56e on 07f824a: cargo test t331 1 passed (bin); cargo test --release 145 lib + 5 bin passed, 0 failed; old interaction order probe failed regression test, fixed passes; temp screenshot; local link/pointer gate 0", "rc": 0}
+  ],
+  "limitations": "T-331 PASS for the local bug fix in herness-ui-rs, commit f01e56e on 07f824a (src/app.rs only): dense_row_ui no longer uses the pre-label allocate response; after labels it registers top-most ui.interact(rect, ui.make_persistent_id((\"dense-row\", row.id)), Sense::click()) and returns clicked; hover tint drawn before labels from pointer position; row height/statuses/filter/sort/show_rows and read-only result/old UI unchanged. New egui regression test app::t331_dense_row_click_tests::dense_row_click_is_received_on_top_of_labels simulates move/press/release over status label area (x=60) and passes; old interaction order was temporarily restored to prove it fails ('dense row click was not received at [60.0 14.0] on top of labels'), then fixed code restored. cargo test t331: 1 passed; cargo test --release: 145 lib passed + 5 bin passed, 0 failed. Temp debug screenshot t331-result-detail-ui.png 1920x1080 (synthetic fixture 100 tasks, EU-017 preselected via HERNESS_UI_DENSE_TASK=EU-017; NOT live click proof). No active deploy/restart; lead must deploy f01e56e/ui.patch under active-guard and repeat the CUA click end-to-end. Push herness-ui blocked 403 archived/read-only; local commit only; remote CI not run. No acceptance/Decision/new powers/network/LLM/keys; QF hold T-317 NO-GO/BLOCKED 0/4 and T-318 blocked unchanged; pre-existing unstaged runtime files untouched. Local link gate 0 and pointer gate 0."
+}

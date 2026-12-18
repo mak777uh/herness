@@ -1,0 +1,9 @@
+d05d8b591524812d2d9f49b761e6cf7b5c421ffe11ae56d9b481fbb7588651ed 6395 lab/reports/T-331-ROW-CLICK-FIX.md
+4a65c0ad51e64e243aba8cf4c1f421cc2d33e65079cf9e4acf43103077a6419b 4731 lab/reports/T-331-ROW-CLICK-FIX.json
+ac704ee0e3e69b5c2c2980aa846913e62bc9bafc5ed44470a9aa99745fa0213c 925278 lab/tasks/T-331-evidence/t331-result-detail-ui.png
+2fc0b5e5526d53759320e694a6bb65851835c0c668298ed27b0feeccbfe74667 875 lab/tasks/T-331-evidence/ui-commit.txt
+c1b1079bb26cea56b650a88d24d616b2af14fc872fc8bd5b7436ba3af7110454 5693 lab/tasks/T-331-evidence/ui.patch
+52ad5534f128c7593852729e7f4d0fd9e085ce6f42c500baf10bef3f85bae753 693 lab/tasks/T-331-evidence/test-proof.txt
+46269cd42807f6cd245ebb73c7c0366c827c8b8c600536de0ec9b588130f733c 1454 lab/tasks/T-331-evidence/README.md
+2757f093f16c57848b7cae297e3aafab7588376ca6a5f43455af031e417ecbb4 274 lab/tasks/T-331-evidence/scope-check.txt
+3c5e44c93abd3f849fb9e2c9d115a289ca5101188b43b0e3c5929cad1e5ebd15 7144 lab/tasks/T-331-evidence/build_t331.py
