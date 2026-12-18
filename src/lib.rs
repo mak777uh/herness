@@ -21,6 +21,7 @@ pub mod live;
 pub mod metrics;
 pub mod plan;
 pub mod focus;
+pub mod goal_map;
 pub mod human;
 pub mod room;
 pub mod safe_mode;

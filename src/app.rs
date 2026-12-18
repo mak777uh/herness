@@ -2,6 +2,7 @@
 //! расписание, вложения, настройки; task-4 + task-6).
 
 use std::path::PathBuf;
+use std::collections::BTreeSet;
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::Arc;
 use std::thread;
@@ -17,6 +18,7 @@ use herness_ui::attach;
 use herness_ui::board::{Board, BoardTask, TaskResult};
 use herness_ui::bridge;
 use herness_ui::dense_tasks::{self, DenseFilter, DenseStatusKind};
+use herness_ui::goal_map::{self, Author, GoalMapStore, GoalStatus};
 use herness_ui::human;
 use herness_ui::live;
 use herness_ui::stream;
@@ -197,6 +199,127 @@ mod t332_dense_result_scroll_tests {
     }
 }
 
+#[cfg(test)]
+mod t339_goal_map_tests {
+    use super::*;
+
+    fn rev(goal_id: &str, revision: u32, parent_id: Option<&str>, statement: &str) -> goal_map::GoalRevision {
+        goal_map::GoalRevision {
+            goal_id: goal_id.to_string(),
+            revision,
+            parent_id: parent_id.map(|s| s.to_string()),
+            statement: statement.to_string(),
+            done_when: "done".to_string(),
+            next_step: "next".to_string(),
+            status: GoalStatus::Active,
+            task_refs: vec![],
+            evidence_refs: vec![],
+            author: Author::Owner,
+            at: "2026-12-18T09:00:00Z".to_string(),
+            why: "test".to_string(),
+        }
+    }
+
+    fn node(id: &str, parent: Option<&str>, children: Vec<&str>) -> goal_map::GoalNode {
+        let current = rev(id, 1, parent, id);
+        goal_map::GoalNode {
+            history: vec![current.clone()],
+            current,
+            children: children.into_iter().map(|s| s.to_string()).collect(),
+        }
+    }
+
+    #[test]
+    fn visible_rows_respect_collapsed_nodes() {
+        let mut nodes = std::collections::BTreeMap::new();
+        nodes.insert("g-root".to_string(), node("g-root", None, vec!["g-1", "g-2"]));
+        nodes.insert("g-1".to_string(), node("g-1", Some("g-root"), vec!["g-1-1"]));
+        nodes.insert("g-1-1".to_string(), node("g-1-1", Some("g-1"), vec![]));
+        nodes.insert("g-2".to_string(), node("g-2", Some("g-root"), vec![]));
+        let view = goal_map::GoalView {
+            project_id: "main".to_string(),
+            title: "test".to_string(),
+            root_id: Some("g-root".to_string()),
+            nodes,
+            order: vec!["g-root".into(), "g-1".into(), "g-1-1".into(), "g-2".into()],
+        };
+        let open: Vec<String> = goal_visible_rows(&view, &BTreeSet::new()).into_iter().map(|(id, _)| id).collect();
+        assert_eq!(open, vec!["g-1", "g-1-1", "g-2"]);
+        let mut collapsed = BTreeSet::new();
+        collapsed.insert("g-1".to_string());
+        let closed: Vec<String> = goal_visible_rows(&view, &collapsed).into_iter().map(|(id, _)| id).collect();
+        assert_eq!(closed, vec!["g-1", "g-2"]);
+    }
+
+    fn raw_input(events: Vec<egui::Event>) -> egui::RawInput {
+        let mut raw = egui::RawInput::default();
+        raw.screen_rect = Some(egui::Rect::from_min_size(
+            egui::pos2(0.0, 0.0),
+            egui::vec2(1000.0, 300.0),
+        ));
+        raw.events = events;
+        raw
+    }
+
+    fn click_goal_row(ctx: &egui::Context, node: &goal_map::GoalNode, x: f32) -> Option<GoalRowHit> {
+        let mut row_pos = egui::Pos2::ZERO;
+        let out = ctx.run_ui(raw_input(vec![]), |ui| {
+            row_pos = ui.next_widget_position();
+            let _ = goal_tree_row_ui(ui, node, 0, (0, 1), false, false);
+        });
+        out.drop_without_applying_deltas();
+        let target = row_pos + egui::vec2(x, 21.0);
+        let mut hit = None;
+        let frames = [
+            vec![egui::Event::PointerMoved(target)],
+            vec![
+                egui::Event::PointerMoved(target),
+                egui::Event::PointerButton {
+                    pos: target,
+                    button: egui::PointerButton::Primary,
+                    pressed: true,
+                    modifiers: egui::Modifiers::NONE,
+                },
+            ],
+            vec![
+                egui::Event::PointerMoved(target),
+                egui::Event::PointerButton {
+                    pos: target,
+                    button: egui::PointerButton::Primary,
+                    pressed: false,
+                    modifiers: egui::Modifiers::NONE,
+                },
+            ],
+        ];
+        for events in frames {
+            let mut frame_hit = None;
+            let out = ctx.run_ui(raw_input(events), |ui| {
+                frame_hit = goal_tree_row_ui(ui, node, 0, (0, 1), false, false);
+            });
+            out.drop_without_applying_deltas();
+            if frame_hit.is_some() {
+                hit = frame_hit;
+            }
+        }
+        hit
+    }
+
+    /// T-339: goal rows use the same top-most interaction pattern as T-331,
+    /// so clicking the title/row (over its labels) selects the goal, while
+    /// clicking the disclosure caret toggles only the branch.
+    #[test]
+    fn goal_row_click_selects_and_caret_toggles_on_top_of_labels() {
+        herness_ui::typography::set_scale_percent(100);
+        let node = node("g-1", Some("g-root"), vec!["g-1-1"]);
+        let select_ctx = egui::Context::default();
+        herness_ui::typography::apply(&select_ctx);
+        assert_eq!(click_goal_row(&select_ctx, &node, 80.0), Some(GoalRowHit::Select));
+        let toggle_ctx = egui::Context::default();
+        herness_ui::typography::apply(&toggle_ctx);
+        assert_eq!(click_goal_row(&toggle_ctx, &node, 10.0), Some(GoalRowHit::Toggle));
+    }
+}
+
 struct AutoShot {
     path: PathBuf,
     delay: Duration,
@@ -239,6 +362,87 @@ enum SchedKind {
     Once,
     Every,
     Daily,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum GoalEditMode {
+    Edit,
+    AddChild,
+    AddRoot,
+}
+
+struct GoalEditUi {
+    mode: GoalEditMode,
+    goal_id: String,
+    parent_id: Option<String>,
+    expected_revision: Option<u32>,
+    statement: String,
+    done_when: String,
+    next_step: String,
+    status: GoalStatus,
+    task_refs: String,
+    evidence_refs: String,
+    why: String,
+    error: Option<String>,
+}
+
+impl GoalEditUi {
+    fn from_node(node: &goal_map::GoalNode) -> Self {
+        Self {
+            mode: GoalEditMode::Edit,
+            goal_id: node.current.goal_id.clone(),
+            parent_id: node.current.parent_id.clone(),
+            expected_revision: Some(node.current.revision),
+            statement: node.current.statement.clone(),
+            done_when: node.current.done_when.clone(),
+            next_step: node.current.next_step.clone(),
+            status: node.current.status,
+            task_refs: node.current.task_refs.join(", "),
+            evidence_refs: node.current.evidence_refs.join(", "),
+            why: String::new(),
+            error: None,
+        }
+    }
+
+    fn new_child(parent_id: String, goal_id: String) -> Self {
+        Self {
+            mode: GoalEditMode::AddChild,
+            goal_id,
+            parent_id: Some(parent_id),
+            expected_revision: None,
+            statement: String::new(),
+            done_when: String::new(),
+            next_step: String::new(),
+            status: GoalStatus::Active,
+            task_refs: String::new(),
+            evidence_refs: String::new(),
+            why: "новая подцель".to_string(),
+            error: None,
+        }
+    }
+
+    fn new_root(goal_id: String) -> Self {
+        Self {
+            mode: GoalEditMode::AddRoot,
+            goal_id,
+            parent_id: None,
+            expected_revision: None,
+            statement: String::new(),
+            done_when: String::new(),
+            next_step: String::new(),
+            status: GoalStatus::Active,
+            task_refs: String::new(),
+            evidence_refs: String::new(),
+            why: "первая формулировка".to_string(),
+            error: None,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum GoalRowHit {
+    Select,
+    Toggle,
 }
 
 pub struct HerenessApp {
@@ -334,6 +538,15 @@ pub struct HerenessApp {
     dense_result_expand: bool,
     /// T-332: dev-only temp screenshot flag to show the bottom of result scroll.
     dense_result_scroll_bottom: bool,
+    /// D-131/T-339: real persisted goal map modal (tree + inspector).
+    goal_map: GoalMapStore,
+    goal_map_open: bool,
+    goal_selected: Option<String>,
+    goal_collapsed: BTreeSet<String>,
+    goal_edit: Option<GoalEditUi>,
+    goal_notice: Option<(String, bool)>,
+    goal_autostart_edit: bool,
+    goal_scroll_history: bool,
     board_clear_done_confirm: Option<usize>,
     board_clear_all_confirm: Option<usize>,
     board_auto: bool,
@@ -386,6 +599,7 @@ impl HerenessApp {
             }
         }
         let board = Board::load(&data_dir);
+        let goal_map = GoalMapStore::load(data_dir.join(goal_map::FILE_NAME));
         let telemetry = read_telemetry_file(&root);
         let mut cells = cells::load_cells(&store, &root, &data_dir);
         for cell in &mut cells {
@@ -591,6 +805,16 @@ impl HerenessApp {
             .ok()
             .as_deref()
             == Some("1"),
+        goal_map,
+        goal_map_open: std::env::var("HERNESS_UI_GOALMAP").ok().as_deref() == Some("1"),
+        goal_selected: std::env::var("HERNESS_UI_GOALMAP_SELECT")
+            .ok()
+            .filter(|id| !id.trim().is_empty()),
+        goal_collapsed: BTreeSet::new(),
+        goal_edit: None,
+        goal_notice: None,
+        goal_autostart_edit: std::env::var("HERNESS_UI_GOALMAP_EDIT").ok().as_deref() == Some("1"),
+        goal_scroll_history: std::env::var("HERNESS_UI_GOALMAP_HISTORY").ok().as_deref() == Some("1"),
         board_clear_done_confirm: None,
             board_clear_all_confirm: None,
             board_auto: false,
@@ -2798,14 +3022,25 @@ impl HerenessApp {
                 {
                     self.board_show_create = !self.board_show_create;
                 }
-                if ui
-                    .small_btn_ui("Мои задачи")
-                    .on_hover_text("Мои задачи: плотный список (только чтение)")
-                    .clicked()
-                {
-                    self.dense_tasks_open = true;
-                }
             });
+        });
+        ui.horizontal(|ui| {
+            if ui
+                .small_btn_ui("Мои задачи")
+                .on_hover_text("Мои задачи: плотный список (только чтение)")
+                .clicked()
+            {
+                self.dense_tasks_open = true;
+            }
+            if ui
+                .small_btn_ui("Карта целей")
+                .on_hover_text("Карта целей проекта: дерево, ревизии, доказательства")
+                .clicked()
+            {
+                self.goal_map_open = true;
+                self.goal_edit = None;
+                self.goal_notice = None;
+            }
         });
         ui.label(
             RichText::new(format!("в работе {in_progress} · ждут {pending} · готово {completed}"))
@@ -3371,6 +3606,543 @@ impl HerenessApp {
         if close || response.should_close() {
             self.dense_tasks_open = false;
             self.dense_selected = None;
+        }
+    }
+
+    /// D-131/T-339: real goal-map R1 modal (recommended A: pinned root,
+    /// collapsible tree, inspector/history, owner edit; external agent
+    /// revisions arrive through data/goalmap.json and reload by file stamp).
+    fn goal_map_ui(&mut self, ctx: &egui::Context) {
+        if !self.goal_map_open {
+            return;
+        }
+        match self.goal_map.sync_from_disk() {
+            goal_map::GoalSync::Unchanged => {}
+            goal_map::GoalSync::Reloaded { added_revisions, last_author } => {
+                let who = last_author.map(|a| a.label()).unwrap_or("—");
+                let msg = if added_revisions > 0 {
+                    format!("Карта перечитана с диска: +{added_revisions} рев. · последний автор — {who}")
+                } else {
+                    "Карта перечитана с диска.".to_string()
+                };
+                self.goal_notice = Some((msg, false));
+            }
+            goal_map::GoalSync::Error(err) => {
+                self.goal_notice = Some((format!("Карта не обновлена: {err}"), true));
+            }
+        }
+
+        let project_id = self.current_main_id();
+        let project_title = self
+            .cells
+            .iter()
+            .find(|cell| cell.id == project_id)
+            .map(|cell| cell.name.clone())
+            .unwrap_or_else(|| project_id.clone());
+        let view = match self.goal_map.view(&project_id) {
+            Ok(view) => Some(view),
+            Err(err) => {
+                self.goal_notice = Some((format!("Карта целей: {err}"), true));
+                None
+            }
+        };
+        if let Some(view) = &view {
+            if self
+                .goal_selected
+                .as_ref()
+                .map(|id| !view.nodes.contains_key(id))
+                .unwrap_or(true)
+            {
+                self.goal_selected = view.root_id.clone();
+            }
+        }
+        if self.goal_autostart_edit {
+            self.goal_autostart_edit = false;
+            if self.goal_edit.is_none() {
+                if let Some(view) = &view {
+                    if let Some(node) = self
+                        .goal_selected
+                        .as_deref()
+                        .and_then(|id| view.node(id))
+                    {
+                        self.goal_edit = Some(GoalEditUi::from_node(node));
+                    }
+                }
+            }
+        }
+
+        let collapsed = self.goal_collapsed.clone();
+        let selected_id = self.goal_selected.clone();
+        let tasks: Vec<BoardTask> = self
+            .board
+            .state
+            .tasks
+            .iter()
+            .filter(|task| task.main_id == project_id)
+            .cloned()
+            .collect();
+        let mut edit_state = self.goal_edit.take();
+        let mut close = false;
+        let mut select_after: Option<String> = None;
+        let mut toggle_after: Option<String> = None;
+        let mut start_edit: Option<GoalEditMode> = None;
+        let mut save_requested = false;
+        let mut cancel_edit = false;
+        let mut clear_notice = false;
+
+        let content = ctx.content_rect();
+        let modal_w = (content.width() - 72.0).clamp(760.0, 1280.0);
+        let modal_h = (content.height() - 72.0).clamp(420.0, 820.0);
+        let body_h = (modal_h - 248.0).max(220.0);
+        let content_w = (modal_w - 36.0).max(300.0);
+        let inspector_w = 392.0_f32.min((content_w * 0.36).max(300.0));
+        let tree_w = (content_w - inspector_w - 12.0).max(280.0);
+        let response = egui::Modal::new(egui::Id::new("goal-map-modal"))
+            .frame(
+                Frame::new()
+                    .fill(PANEL)
+                    .stroke(Stroke::new(1.0, theme::BORDER_STRONG))
+                    .corner_radius(CornerRadius::same(12))
+                    .inner_margin(Margin::symmetric(18, 14)),
+            )
+            .show(ctx, |ui| {
+                ui.set_width(modal_w);
+                ui.horizontal(|ui| {
+                    ui.label(
+                        RichText::new("Карта целей")
+                            .size(herness_ui::typography::px(23.0))
+                            .strong()
+                            .color(TEXT),
+                    );
+                    let counts = view
+                        .as_ref()
+                        .map(|v| format!("{} · {} целей · {} ревизий", project_title, v.nodes.len(), v.total_revisions()))
+                        .unwrap_or_else(|| project_title.clone());
+                    ui.label(
+                        RichText::new(counts)
+                            .color(DIM)
+                            .size(herness_ui::typography::px(12.5)),
+                    );
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        if small_btn(ui, "Закрыть").clicked() {
+                            close = true;
+                        }
+                    });
+                });
+                ui.label(
+                    RichText::new("Цель — утверждение и критерий готовности. Каждая правка создаёт новую ревизию; старые формулировки сохраняются.")
+                        .color(DIM)
+                        .size(herness_ui::typography::px(11.5)),
+                );
+                if let Some((msg, warn)) = &self.goal_notice {
+                    Frame::new()
+                        .fill(if *warn { theme::DANGER_TINT } else { theme::INFO_TINT })
+                        .stroke(Stroke::new(
+                            1.0,
+                            if *warn { theme::DANGER_BORDER } else { theme::INFO_BORDER },
+                        ))
+                        .corner_radius(CornerRadius::same(6))
+                        .inner_margin(Margin::symmetric(8, 4))
+                        .show(ui, |ui| {
+                            ui.horizontal(|ui| {
+                                ui.add(
+                                    Label::new(
+                                        RichText::new(msg)
+                                            .color(if *warn { WARN } else { ACCENT })
+                                            .size(herness_ui::typography::px(11.5)),
+                                    )
+                                    .wrap(),
+                                );
+                                if small_btn(ui, "×").clicked() {
+                                    clear_notice = true;
+                                }
+                            });
+                        });
+                }
+                ui.add_space(5.0);
+                match &view {
+                    None => {
+                        ui.label(
+                            RichText::new("Карта не прочитана. Файл карты не перезаписан; исправьте файл и он перечитается автоматически.")
+                                .color(WARN)
+                                .size(herness_ui::typography::px(13.0)),
+                        );
+                    }
+                    Some(view) => {
+                        if let Some(root_id) = &view.root_id {
+                            if let Some(root) = view.node(root_id) {
+                                let (done, total) = view.progress(root_id);
+                                let editing = edit_state.is_some();
+                                Frame::new()
+                                    .fill(PANEL)
+                                    .stroke(Stroke::new(1.0, theme::BORDER_STRONG))
+                                    .corner_radius(CornerRadius::same(10))
+                                    .inner_margin(Margin::symmetric(14, 9))
+                                    .show(ui, |ui| {
+                                        ui.set_width(content_w - 28.0);
+                                        ui.horizontal(|ui| {
+                                            ui.label(
+                                                RichText::new("ГЛАВНАЯ ЦЕЛЬ ПРОЕКТА")
+                                                    .color(DIM)
+                                                    .size(herness_ui::typography::px(10.0))
+                                                    .strong(),
+                                            );
+                                            ui.label(
+                                                RichText::new(format!("● {}", root.current.status.label()))
+                                                    .color(goal_status_color(root.current.status))
+                                                    .size(herness_ui::typography::px(11.5)),
+                                            );
+                                            ui.label(
+                                                RichText::new(format!(
+                                                    "v{} · {} · {}",
+                                                    root.current.revision,
+                                                    root.current.author.label(),
+                                                    goal_short_at(&root.current.at)
+                                                ))
+                                                .color(goal_author_color(root.current.author))
+                                                .size(herness_ui::typography::px(10.5)),
+                                            );
+                                        });
+                                        ui.add(
+                                            Label::new(
+                                                RichText::new(&root.current.statement)
+                                                    .size(herness_ui::typography::px(18.0))
+                                                    .strong()
+                                                    .color(TEXT),
+                                            )
+                                            .wrap(),
+                                        );
+                                        ui.add(
+                                            Label::new(
+                                                RichText::new(format!(
+                                                    "Done when: {}",
+                                                    root.current.done_when
+                                                ))
+                                                .color(DIM)
+                                                .size(herness_ui::typography::px(11.5)),
+                                            )
+                                            .wrap(),
+                                        );
+                                        ui.horizontal(|ui| {
+                                            let progress = if total > 0 {
+                                                format!("{done} из {total} подцелей")
+                                            } else {
+                                                "подцелей пока нет".to_string()
+                                            };
+                                            ui.label(
+                                                RichText::new(progress)
+                                                    .color(if total > 0 && done == total { OK } else { TEXT })
+                                                    .size(herness_ui::typography::px(12.0))
+                                                    .strong(),
+                                            );
+                                            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                                                if !editing && small_btn(ui, "✎ Изменить").clicked() {
+                                                    select_after = Some(root.current.goal_id.clone());
+                                                    start_edit = Some(GoalEditMode::Edit);
+                                                }
+                                                if !editing && small_btn(ui, "Открыть").clicked() {
+                                                    select_after = Some(root.current.goal_id.clone());
+                                                }
+                                            });
+                                        });
+                                    });
+                            }
+                            ui.add_space(5.0);
+                            let editing = edit_state.is_some();
+                            ui.allocate_ui_with_layout(
+                                egui::vec2(content_w, body_h),
+                                Layout::left_to_right(Align::Min),
+                                |ui| {
+                                    ui.spacing_mut().item_spacing.x = 12.0;
+                                    ui.allocate_ui_with_layout(
+                                        egui::vec2(tree_w, body_h),
+                                        Layout::top_down(Align::Min),
+                                        |ui| {
+                                            Frame::new()
+                                                .fill(PANEL)
+                                                .stroke(Stroke::new(1.0, theme::BORDER))
+                                                .corner_radius(CornerRadius::same(8))
+                                                .inner_margin(Margin::same(10))
+                                                .show(ui, |ui| {
+                                                    ui.set_width((tree_w - 20.0).max(100.0));
+                                                    ui.set_min_height((body_h - 20.0).max(80.0));
+                                                    ui.horizontal(|ui| {
+                                                        ui.label(
+                                                            RichText::new("Дерево целей")
+                                                                .color(TEXT)
+                                                                .size(herness_ui::typography::px(12.5))
+                                                                .strong(),
+                                                        );
+                                                        ui.label(
+                                                            RichText::new("сворачиваемое · клик → карточка")
+                                                                .color(DIM)
+                                                                .size(herness_ui::typography::px(10.5)),
+                                                        );
+                                                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                                                            if !editing && small_btn(ui, "+ Подцель").clicked() {
+                                                                start_edit = Some(GoalEditMode::AddChild);
+                                                            }
+                                                        });
+                                                    });
+                                                    ui.separator();
+                                                    let visible = goal_visible_rows(view, &collapsed);
+                                                    let tree_scroll_h = (body_h - 72.0).max(120.0);
+                                                    ScrollArea::vertical()
+                                                        .id_salt("goal-map-tree")
+                                                        .auto_shrink([false, false])
+                                                        .max_height(tree_scroll_h)
+                                                        .show(ui, |ui| {
+                                                            if visible.is_empty() {
+                                                                ui.label(
+                                                                    RichText::new("Подцелей пока нет. Нажмите «+ Подцель», чтобы добавить первую.")
+                                                                        .color(DIM)
+                                                                        .size(herness_ui::typography::px(12.0)),
+                                                                );
+                                                            }
+                                                            for (id, depth) in visible {
+                                                                let Some(node) = view.node(&id) else { continue };
+                                                                let progress = view.progress(&id);
+                                                                let is_collapsed = collapsed.contains(&id);
+                                                                let is_selected = selected_id.as_deref() == Some(id.as_str());
+                                                                if let Some(hit) = goal_tree_row_ui(
+                                                                    ui,
+                                                                    node,
+                                                                    depth,
+                                                                    progress,
+                                                                    is_collapsed,
+                                                                    is_selected,
+                                                                ) {
+                                                                    if !editing {
+                                                                        match hit {
+                                                                            GoalRowHit::Select => select_after = Some(id.clone()),
+                                                                            GoalRowHit::Toggle => toggle_after = Some(id.clone()),
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        });
+                                                });
+                                        },
+                                    );
+                                    ui.allocate_ui_with_layout(
+                                        egui::vec2(inspector_w, body_h),
+                                        Layout::top_down(Align::Min),
+                                        |ui| {
+                                            Frame::new()
+                                                .fill(PANEL)
+                                                .stroke(Stroke::new(1.0, theme::BORDER))
+                                                .corner_radius(CornerRadius::same(8))
+                                                .inner_margin(Margin::same(10))
+                                                .show(ui, |ui| {
+                                                    ui.set_width((inspector_w - 20.0).max(100.0));
+                                                    ui.set_min_height((body_h - 20.0).max(80.0));
+                                                    let inner_scroll_h = (body_h - 68.0).max(120.0);
+                                                    let edit_scroll_h = (body_h - 235.0).max(120.0);
+                                                    if let Some(edit) = edit_state.as_mut() {
+                                                        goal_edit_form_ui(
+                                                            ui,
+                                                            edit,
+                                                            view,
+                                                            edit_scroll_h,
+                                                            &mut save_requested,
+                                                            &mut cancel_edit,
+                                                        );
+                                                    } else if let Some(node) = selected_id
+                                                        .as_deref()
+                                                        .and_then(|id| view.node(id))
+                                                    {
+                                                        let mut edit_request: Option<GoalEditMode> = None;
+                                                        goal_inspector_ui(
+                                                            ui,
+                                                            node,
+                                                            &tasks,
+                                                            inner_scroll_h,
+                                                            self.goal_scroll_history,
+                                                            &mut edit_request,
+                                                        );
+                                                        if let Some(mode) = edit_request {
+                                                            start_edit = Some(mode);
+                                                        }
+                                                    } else {
+                                                        ui.label(
+                                                            RichText::new("Выберите цель в дереве.")
+                                                                .color(DIM)
+                                                                .size(herness_ui::typography::px(12.0)),
+                                                        );
+                                                    }
+                                                });
+                                        },
+                                    );
+                                },
+                            );
+                        } else {
+                            let editing_root = edit_state
+                                .as_ref()
+                                .map(|e| e.mode == GoalEditMode::AddRoot)
+                                .unwrap_or(false);
+                            Frame::new()
+                                .fill(PANEL)
+                                .stroke(Stroke::new(1.0, theme::BORDER))
+                                .corner_radius(CornerRadius::same(8))
+                                .inner_margin(Margin::symmetric(16, 14))
+                                .show(ui, |ui| {
+                                    ui.set_width((modal_w - 24.0).min(760.0));
+                                    if let Some(edit) = edit_state.as_mut() {
+                                        if editing_root {
+                                            let scroll_h = (body_h - 255.0).max(120.0);
+                                            goal_edit_form_ui(
+                                                ui,
+                                                edit,
+                                                view,
+                                                scroll_h,
+                                                &mut save_requested,
+                                                &mut cancel_edit,
+                                            );
+                                        } else {
+                                            ui.label(
+                                                RichText::new("Сначала завершите или отмените текущую правку.")
+                                                    .color(DIM)
+                                                    .size(herness_ui::typography::px(12.0)),
+                                            );
+                                        }
+                                    } else {
+                                        ui.add_space(12.0);
+                                        ui.label(
+                                            RichText::new("Карта целей пока пуста")
+                                                .color(TEXT)
+                                                .size(herness_ui::typography::px(18.0))
+                                                .strong(),
+                                        );
+                                        ui.add(
+                                            Label::new(
+                                                RichText::new("Главная цель — это утверждение о будущем и критерий, по которому поймём, что оно наступило. Сформулируйте её первой; дальше её можно уточнять, а старые версии останутся.")
+                                                    .color(TEXT)
+                                                    .size(herness_ui::typography::px(12.5)),
+                                            )
+                                            .wrap(),
+                                        );
+                                        ui.add(
+                                            Label::new(
+                                                RichText::new("Пустая карта честная: демо-цели не подставляются. Всё сохраняется в goalmap.json.")
+                                                    .color(DIM)
+                                                    .size(herness_ui::typography::px(11.5)),
+                                            )
+                                            .wrap(),
+                                        );
+                                        ui.add_space(8.0);
+                                        if small_btn(ui, "Создать главную цель").clicked() {
+                                            start_edit = Some(GoalEditMode::AddRoot);
+                                        }
+                                    }
+                                });
+                        }
+                    }
+                }
+                ui.add_space(3.0);
+                ui.label(
+                    RichText::new("Только локальный файл карты · ревизии append-only · внешние правки перечитываются по mtime")
+                        .color(DIM)
+                        .size(herness_ui::typography::px(10.5)),
+                );
+            });
+
+        if let Some(id) = select_after {
+            self.goal_selected = Some(id);
+        }
+        if let Some(id) = toggle_after {
+            if !self.goal_collapsed.remove(&id) {
+                self.goal_collapsed.insert(id);
+            }
+        }
+        if clear_notice {
+            self.goal_notice = None;
+        }
+        if save_requested {
+            if let Some(mut edit) = edit_state.take() {
+                let change = match edit.mode {
+                    GoalEditMode::Edit => goal_map::GoalChange::Edit {
+                        goal_id: edit.goal_id.clone(),
+                        expected_revision: edit.expected_revision.unwrap_or(0),
+                    },
+                    GoalEditMode::AddChild => goal_map::GoalChange::AddChild {
+                        parent_id: edit.parent_id.clone().unwrap_or_default(),
+                        goal_id: edit.goal_id.clone(),
+                    },
+                    GoalEditMode::AddRoot => goal_map::GoalChange::CreateRoot {
+                        goal_id: edit.goal_id.clone(),
+                    },
+                };
+                let fields = goal_map::GoalFields {
+                    statement: edit.statement.clone(),
+                    done_when: edit.done_when.clone(),
+                    next_step: edit.next_step.clone(),
+                    status: edit.status,
+                    task_refs: goal_parse_refs(&edit.task_refs),
+                    evidence_refs: goal_parse_refs(&edit.evidence_refs),
+                };
+                match self.goal_map.save_change(
+                    &project_id,
+                    &project_title,
+                    change,
+                    fields,
+                    Author::Owner,
+                    &goal_map::now_utc(),
+                    &edit.why,
+                ) {
+                    Ok(rev) => {
+                        self.goal_selected = Some(rev.goal_id.clone());
+                        self.goal_notice = Some((
+                            format!("Сохранено: v{} · {}", rev.revision, rev.author.label()),
+                            false,
+                        ));
+                        edit_state = None;
+                    }
+                    Err(err) => {
+                        edit.error = Some(err.to_string());
+                        edit_state = Some(edit);
+                    }
+                }
+            }
+        }
+        if cancel_edit {
+            edit_state = None;
+        }
+        if let Some(mode) = start_edit {
+            if edit_state.is_none() {
+                if let Some(view) = &view {
+                    match mode {
+                        GoalEditMode::Edit => {
+                            if let Some(node) = self
+                                .goal_selected
+                                .as_deref()
+                                .and_then(|id| view.node(id))
+                            {
+                                edit_state = Some(GoalEditUi::from_node(node));
+                            }
+                        }
+                        GoalEditMode::AddChild => {
+                            if let Some(parent) = self
+                                .goal_selected
+                                .clone()
+                                .or_else(|| view.root_id.clone())
+                            {
+                                let id = goal_new_id(view);
+                                edit_state = Some(GoalEditUi::new_child(parent, id));
+                            }
+                        }
+                        GoalEditMode::AddRoot => {
+                            edit_state = Some(GoalEditUi::new_root(goal_new_id(view)));
+                        }
+                    }
+                }
+            }
+        }
+        if close || response.should_close() {
+            self.goal_map_open = false;
+            self.goal_edit = None;
+            self.goal_notice = None;
+        } else {
+            self.goal_edit = edit_state;
         }
     }
 
@@ -4944,6 +5716,7 @@ impl eframe::App for HerenessApp {
             });
         self.cell_archive_confirm_ui(&ctx);
         self.project_archive_confirm_ui(&ctx);
+        self.goal_map_ui(&ctx);
         self.dense_tasks_ui(&ctx);
         self.shortcuts_help_ui(&ctx);
     }
@@ -6679,6 +7452,632 @@ fn status_color_for_board(status: &str) -> Color32 {
         "blocked" => WARN,
         _ => DIM,
     }
+}
+
+fn goal_status_color(status: GoalStatus) -> Color32 {
+    match status {
+        GoalStatus::Done => OK,
+        GoalStatus::Active => ACCENT,
+        GoalStatus::Waiting => WARN,
+        GoalStatus::Blocked => BAD,
+        GoalStatus::Draft | GoalStatus::Paused => DIM,
+    }
+}
+
+fn goal_author_color(author: Author) -> Color32 {
+    match author {
+        Author::Owner => ACCENT,
+        Author::Agent => theme::VIOLET,
+    }
+}
+
+fn goal_short_at(at: &str) -> String {
+    let trimmed = at.trim();
+    if trimmed.is_empty() {
+        return "—".to_string();
+    }
+    let compact = trimmed.replace('T', " ");
+    compact.chars().take(16).collect()
+}
+
+fn goal_parse_refs(text: &str) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for raw in text.split(|c| c == ',' || c == ';' || c == '\n') {
+        let value = raw.trim();
+        if !value.is_empty() && !out.iter().any(|existing| existing == value) {
+            out.push(value.to_string());
+        }
+    }
+    out
+}
+
+fn goal_task_count_text(count: usize) -> String {
+    match count {
+        0 => String::new(),
+        1 => "1 задача".to_string(),
+        2..=4 => format!("{count} задачи"),
+        _ => format!("{count} задач"),
+    }
+}
+
+fn goal_new_id(view: &goal_map::GoalView) -> String {
+    for _ in 0..50 {
+        let id = format!("g-{}", herness_ui::room::rand_hex(5));
+        if !view.nodes.contains_key(&id) {
+            return id;
+        }
+    }
+    format!("g-{}", goal_map::now_utc().replace([':', 'T', 'Z', '-'], ""))
+}
+
+fn goal_visible_rows(
+    view: &goal_map::GoalView,
+    collapsed: &BTreeSet<String>,
+) -> Vec<(String, usize)> {
+    fn walk(
+        view: &goal_map::GoalView,
+        id: &str,
+        depth: usize,
+        collapsed: &BTreeSet<String>,
+        out: &mut Vec<(String, usize)>,
+    ) {
+        let Some(node) = view.node(id) else { return };
+        out.push((id.to_string(), depth));
+        if !collapsed.contains(id) {
+            for child in &node.children {
+                walk(view, child, depth + 1, collapsed, out);
+            }
+        }
+    }
+    let mut out = Vec::new();
+    if let Some(root_id) = &view.root_id {
+        if let Some(root) = view.node(root_id) {
+            for child in &root.children {
+                walk(view, child, 0, collapsed, &mut out);
+            }
+        }
+    }
+    out
+}
+
+fn goal_tree_row_ui(
+    ui: &mut egui::Ui,
+    node: &goal_map::GoalNode,
+    depth: usize,
+    progress: (usize, usize),
+    collapsed: bool,
+    selected: bool,
+) -> Option<GoalRowHit> {
+    let status_color = goal_status_color(node.current.status);
+    let (rect, _) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 42.0), egui::Sense::click());
+    let pointer_over = ui
+        .ctx()
+        .input(|i| i.pointer.hover_pos())
+        .map(|p| rect.contains(p))
+        .unwrap_or(false);
+    if selected || pointer_over {
+        let fill = if selected { theme::ACCENT_SELECTION } else { theme::S1_HOVER };
+        ui.painter().rect_filled(rect, CornerRadius::same(6), fill);
+    }
+    let inner = rect.shrink2(egui::vec2(6.0, 2.0));
+    let has_children = !node.children.is_empty();
+    ui.scope_builder(
+        egui::UiBuilder::new()
+            .max_rect(inner)
+            .layout(Layout::left_to_right(Align::Center)),
+        |ui| {
+            ui.spacing_mut().item_spacing.x = 5.0;
+            let indent = (depth as f32) * 16.0;
+            ui.add_space(indent);
+            let caret = if !has_children { " " } else if collapsed { "▸" } else { "▾" };
+            ui.add_sized(
+                [12.0, 22.0],
+                Label::new(RichText::new(caret).color(DIM).size(herness_ui::typography::px(11.0))),
+            );
+            ui.label(RichText::new("●").color(status_color).size(herness_ui::typography::px(11.0)));
+            let text_w = (inner.width() - 6.0 - indent - 24.0 - 150.0).max(100.0);
+            ui.allocate_ui_with_layout(
+                egui::vec2(text_w, inner.height()),
+                Layout::top_down(Align::LEFT),
+                |ui| {
+                    ui.spacing_mut().item_spacing.y = 1.0;
+                    let title_color = if node.current.status == GoalStatus::Done { DIM } else { TEXT };
+                    ui.allocate_ui_with_layout(
+                        egui::vec2(text_w, 20.0),
+                        Layout::left_to_right(Align::Center),
+                        |ui| {
+                            ui.add(
+                                Label::new(
+                                    RichText::new(&node.current.statement)
+                                        .color(title_color)
+                                        .size(herness_ui::typography::px(13.0))
+                                        .strong(),
+                                )
+                                .truncate(),
+                            );
+                        },
+                    );
+                    let next = node.current.next_step.trim();
+                    let sub = if next.is_empty() { "—".to_string() } else { format!("→ {next}") };
+                    ui.allocate_ui_with_layout(
+                        egui::vec2(text_w, 15.0),
+                        Layout::left_to_right(Align::Center),
+                        |ui| {
+                            ui.add(
+                                Label::new(
+                                    RichText::new(sub)
+                                        .color(DIM)
+                                        .size(herness_ui::typography::px(11.0)),
+                                )
+                                .truncate(),
+                            );
+                        },
+                    );
+                },
+            );
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                let count_text = if progress.1 > 0 {
+                    format!("{}/{}", progress.0, progress.1)
+                } else if !node.current.task_refs.is_empty() {
+                    goal_task_count_text(node.current.task_refs.len())
+                } else {
+                    String::new()
+                };
+                if !count_text.is_empty() {
+                    let count_color = if progress.1 > 0 && progress.0 == progress.1 { OK } else { DIM };
+                    ui.label(
+                        RichText::new(count_text)
+                            .color(count_color)
+                            .size(herness_ui::typography::px(11.5)),
+                    );
+                }
+                let chip_text = if node.current.author == Author::Agent {
+                    format!("v{} · агент", node.current.revision)
+                } else if selected {
+                    format!("v{} · {}", node.current.revision, node.current.author.label())
+                } else {
+                    format!("v{}", node.current.revision)
+                };
+                let chip_color = if node.current.author == Author::Agent {
+                    goal_author_color(Author::Agent)
+                } else if selected {
+                    ACCENT
+                } else {
+                    DIM
+                };
+                ui.label(
+                    RichText::new(chip_text)
+                        .color(chip_color)
+                        .size(herness_ui::typography::px(10.5)),
+                );
+            });
+        },
+    );
+    ui.painter().hline(
+        rect.x_range(),
+        rect.bottom(),
+        Stroke::new(1.0, theme::BORDER_SUBTLE),
+    );
+    let response = ui.interact(
+        rect,
+        ui.make_persistent_id(("goal-row", node.current.goal_id.as_str())),
+        egui::Sense::click(),
+    );
+    if response.clicked() {
+        let hit_caret = response
+            .interact_pointer_pos()
+            .map(|p| p.x <= rect.left() + 6.0 + (depth as f32) * 16.0 + 18.0)
+            .unwrap_or(false);
+        if has_children && hit_caret {
+            Some(GoalRowHit::Toggle)
+        } else {
+            Some(GoalRowHit::Select)
+        }
+    } else {
+        None
+    }
+}
+
+fn goal_refs_block_ui(ui: &mut egui::Ui, label: &str, refs: &[String], tasks: &[BoardTask], empty: &str) {
+    ui.label(
+        RichText::new(label)
+            .color(DIM)
+            .size(herness_ui::typography::px(10.0)),
+    );
+    if refs.is_empty() {
+        ui.label(RichText::new(empty).color(DIM).size(herness_ui::typography::px(11.5)));
+        return;
+    }
+    for reference in refs {
+        let text = match tasks.iter().find(|task| task.id == *reference) {
+            Some(task) => format!("{reference} · {}", task.subject),
+            None => reference.clone(),
+        };
+        ui.horizontal_wrapped(|ui| {
+            ui.label(RichText::new("•").color(ACCENT).size(herness_ui::typography::px(11.0)));
+            ui.add(
+                Label::new(RichText::new(text).color(TEXT).size(herness_ui::typography::px(11.5)))
+                    .wrap(),
+            );
+        });
+    }
+}
+
+fn goal_inspector_ui(
+    ui: &mut egui::Ui,
+    node: &goal_map::GoalNode,
+    tasks: &[BoardTask],
+    scroll_h: f32,
+    scroll_to_history: bool,
+    edit_request: &mut Option<GoalEditMode>,
+) {
+    ui.horizontal(|ui| {
+        ui.label(
+            RichText::new("ЦЕЛЬ")
+                .color(DIM)
+                .size(herness_ui::typography::px(10.5))
+                .strong(),
+        );
+        let status_color = goal_status_color(node.current.status);
+        ui.label(
+            RichText::new(format!("● {}", node.current.status.label()))
+                .color(status_color)
+                .size(herness_ui::typography::px(12.0)),
+        );
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            if small_btn(ui, "✎ Изменить").clicked() {
+                *edit_request = Some(GoalEditMode::Edit);
+            }
+        });
+    });
+    ui.separator();
+    let mut area = ScrollArea::vertical();
+    if scroll_to_history {
+        area = area.stick_to_bottom(true);
+    }
+    area
+        .id_salt(("goal-inspector", node.current.goal_id.as_str()))
+        .auto_shrink([false, false])
+        .max_height(scroll_h)
+        .show(ui, |ui| {
+            ui.add(
+                Label::new(
+                    RichText::new(&node.current.statement)
+                        .size(herness_ui::typography::px(18.0))
+                        .strong()
+                        .color(TEXT),
+                )
+                .wrap(),
+            );
+            ui.horizontal_wrapped(|ui| {
+                let author_color = goal_author_color(node.current.author);
+                ui.label(
+                    RichText::new(format!("v{} · {}", node.current.revision, node.current.author.label()))
+                        .color(author_color)
+                        .size(herness_ui::typography::px(11.0))
+                        .strong(),
+                );
+                ui.label(
+                    RichText::new(goal_short_at(&node.current.at))
+                        .color(DIM)
+                        .size(herness_ui::typography::px(11.0)),
+                );
+            });
+            if !node.current.next_step.trim().is_empty() || node.current.status == GoalStatus::Active {
+                ui.add_space(6.0);
+                Frame::new()
+                    .fill(theme::INFO_TINT)
+                    .stroke(Stroke::new(1.0, theme::INFO_BORDER))
+                    .corner_radius(CornerRadius::same(6))
+                    .inner_margin(Margin::symmetric(10, 7))
+                    .show(ui, |ui| {
+                        ui.label(
+                            RichText::new("Следующий шаг")
+                                .color(ACCENT)
+                                .size(herness_ui::typography::px(10.0))
+                                .strong(),
+                        );
+                        let next = node.current.next_step.trim();
+                        ui.add(
+                            Label::new(
+                                RichText::new(if next.is_empty() { "—" } else { next })
+                                    .color(TEXT)
+                                    .size(herness_ui::typography::px(12.5)),
+                            )
+                            .wrap(),
+                        );
+                    });
+            }
+            ui.add_space(6.0);
+            ui.label(
+                RichText::new("Критерий готовности · done_when")
+                    .color(DIM)
+                    .size(herness_ui::typography::px(10.0)),
+            );
+            ui.add(
+                Label::new(
+                    RichText::new(&node.current.done_when)
+                        .color(TEXT)
+                        .size(herness_ui::typography::px(12.5)),
+                )
+                .wrap(),
+            );
+            ui.add_space(6.0);
+            goal_refs_block_ui(ui, "ЗАДАЧИ", &node.current.task_refs, tasks, "Задач пока нет.");
+            ui.add_space(4.0);
+            goal_refs_block_ui(
+                ui,
+                "ДОКАЗАТЕЛЬСТВА",
+                &node.current.evidence_refs,
+                tasks,
+                "Ссылок-доказательств пока нет.",
+            );
+            ui.add_space(8.0);
+            ui.separator();
+            ui.label(
+                RichText::new(format!(
+                    "ИСТОРИЯ ФОРМУЛИРОВКИ · {} {}",
+                    node.history.len(),
+                    if node.history.len() == 1 { "версия" } else { "версии" }
+                ))
+                .color(DIM)
+                .size(herness_ui::typography::px(10.0))
+                .strong(),
+            );
+            for (index, rev) in node.history.iter().enumerate().rev() {
+                let prev = index.checked_sub(1).and_then(|i| node.history.get(i));
+                let diffs = goal_map::diff_revision(prev, rev);
+                let author_color = goal_author_color(rev.author);
+                ui.add_space(5.0);
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(
+                        RichText::new(format!("v{}", rev.revision))
+                            .color(author_color)
+                            .size(herness_ui::typography::px(11.5))
+                            .strong(),
+                    );
+                    ui.label(
+                        RichText::new(rev.author.label())
+                            .color(author_color)
+                            .size(herness_ui::typography::px(11.0)),
+                    );
+                    ui.label(
+                        RichText::new(goal_short_at(&rev.at))
+                            .color(DIM)
+                            .size(herness_ui::typography::px(10.5)),
+                    );
+                });
+                if !rev.why.trim().is_empty() {
+                    ui.add(
+                        Label::new(
+                            RichText::new(format!("почему: {}", rev.why))
+                                .color(DIM)
+                                .size(herness_ui::typography::px(11.0)),
+                        )
+                        .wrap(),
+                    );
+                }
+                if prev.is_none() {
+                    ui.label(
+                        RichText::new("первая версия")
+                            .color(DIM)
+                            .size(herness_ui::typography::px(10.5)),
+                    );
+                } else if diffs.is_empty() {
+                    ui.label(
+                        RichText::new("поля не менялись")
+                            .color(DIM)
+                            .size(herness_ui::typography::px(10.5)),
+                    );
+                }
+                for diff in diffs {
+                    ui.label(
+                        RichText::new(format!("{}:", diff.label))
+                            .color(DIM)
+                            .size(herness_ui::typography::px(10.5)),
+                    );
+                    ui.add(
+                        Label::new(
+                            RichText::new(format!("было: {}", diff.old))
+                                .color(DIM)
+                                .size(herness_ui::typography::px(11.0)),
+                        )
+                        .wrap(),
+                    );
+                    ui.add(
+                        Label::new(
+                            RichText::new(format!("стало: {}", diff.new))
+                                .color(TEXT)
+                                .size(herness_ui::typography::px(11.0)),
+                        )
+                        .wrap(),
+                    );
+                }
+                if index > 0 {
+                    ui.separator();
+                }
+            }
+        });
+}
+
+fn goal_edit_form_ui(
+    ui: &mut egui::Ui,
+    edit: &mut GoalEditUi,
+    view: &goal_map::GoalView,
+    scroll_h: f32,
+    save_requested: &mut bool,
+    cancel_edit: &mut bool,
+) {
+    let title = match edit.mode {
+        GoalEditMode::Edit => "Редактировать цель",
+        GoalEditMode::AddChild => "Новая подцель",
+        GoalEditMode::AddRoot => "Создать главную цель",
+    };
+    ui.horizontal(|ui| {
+        ui.label(
+            RichText::new(title)
+                .color(TEXT)
+                .size(herness_ui::typography::px(16.0))
+                .strong(),
+        );
+        ui.label(
+            RichText::new(match edit.mode {
+                GoalEditMode::Edit => format!(
+                    "v{} → v{}",
+                    edit.expected_revision.unwrap_or(0),
+                    edit.expected_revision.unwrap_or(0) + 1
+                ),
+                GoalEditMode::AddChild => "v1 · новая ветка".to_string(),
+                GoalEditMode::AddRoot => "v1 · первая цель".to_string(),
+            })
+            .color(DIM)
+            .size(herness_ui::typography::px(11.0)),
+        );
+    });
+    ui.label(
+        RichText::new(match edit.mode {
+            GoalEditMode::Edit => "Сохраним новую ревизию; старые останутся в истории.",
+            GoalEditMode::AddChild => "Подцель появится внутри выбранной цели. Её можно будет уточнять так же.",
+            GoalEditMode::AddRoot => "Цель — это утверждение и способ проверить, что оно наступило.",
+        })
+        .color(DIM)
+        .size(herness_ui::typography::px(11.0)),
+    );
+    if edit.mode == GoalEditMode::AddChild {
+        if let Some(parent_id) = &edit.parent_id {
+            if let Some(parent) = view.node(parent_id) {
+                ui.add(
+                    Label::new(
+                        RichText::new(format!("Родитель: {}", parent.current.statement))
+                            .color(DIM)
+                            .size(herness_ui::typography::px(11.0)),
+                    )
+                    .truncate(),
+                );
+            }
+        }
+    }
+    ui.separator();
+    ScrollArea::vertical()
+        .id_salt(("goal-edit", edit.goal_id.as_str()))
+        .auto_shrink([false, false])
+        .max_height(scroll_h)
+        .show(ui, |ui| {
+            ui.label(RichText::new("Формулировка").color(DIM).size(herness_ui::typography::px(10.5)));
+            ui.add(
+                TextEdit::multiline(&mut edit.statement)
+                    .desired_rows(2)
+                    .desired_width(f32::INFINITY)
+                    .hint_text("Одно-два простых предложения: к чему идём…"),
+            );
+            ui.label(
+                RichText::new("Критерий готовности · done_when")
+                    .color(DIM)
+                    .size(herness_ui::typography::px(10.5)),
+            );
+            ui.add(
+                TextEdit::multiline(&mut edit.done_when)
+                    .desired_rows(2)
+                    .desired_width(f32::INFINITY)
+                    .hint_text("По какому наблюдаемому признаку поймём, что готово…"),
+            );
+            ui.label(RichText::new("Следующий шаг").color(DIM).size(herness_ui::typography::px(10.5)));
+            ui.add(
+                TextEdit::singleline(&mut edit.next_step)
+                    .desired_width(f32::INFINITY)
+                    .hint_text("Что делаем сейчас или что ждёт владельца…"),
+            );
+            ui.horizontal(|ui| {
+                ui.label(RichText::new("Статус").color(DIM).size(herness_ui::typography::px(10.5)));
+                egui::ComboBox::from_id_salt(("goal-edit-status", edit.goal_id.as_str()))
+                    .selected_text(edit.status.label())
+                    .show_ui(ui, |ui| {
+                        for status in GoalStatus::ALL {
+                            ui.selectable_value(&mut edit.status, status, status.label());
+                        }
+                    });
+            });
+            if edit.status == GoalStatus::Done {
+                ui.label(
+                    RichText::new("Для статуса «готова» нужна хотя бы одна ссылка-доказательство.")
+                        .color(WARN)
+                        .size(herness_ui::typography::px(10.5)),
+                );
+            }
+            egui::CollapsingHeader::new(
+                RichText::new("Задачи и доказательства · ссылки")
+                    .color(DIM)
+                    .size(herness_ui::typography::px(11.0)),
+            )
+            .id_salt(("goal-edit-refs", edit.goal_id.as_str()))
+            .default_open(false)
+            .show(ui, |ui| {
+                ui.label(
+                    RichText::new("Задачи · id через запятую")
+                        .color(DIM)
+                        .size(herness_ui::typography::px(10.5)),
+                );
+                ui.add(
+                    TextEdit::singleline(&mut edit.task_refs)
+                        .desired_width(f32::INFINITY)
+                        .hint_text("например T-339, T-340"),
+                );
+                ui.label(
+                    RichText::new("Доказательства · ссылки через запятую")
+                        .color(DIM)
+                        .size(herness_ui::typography::px(10.5)),
+                );
+                ui.add(
+                    TextEdit::singleline(&mut edit.evidence_refs)
+                        .desired_width(f32::INFINITY)
+                        .hint_text("например lab/reports/T-339.md, docs/GOAL.md"),
+                );
+            });
+        });
+    ui.label(
+        RichText::new("Почему изменилось · why")
+            .color(DIM)
+            .size(herness_ui::typography::px(10.5)),
+    );
+    ui.add(
+        TextEdit::singleline(&mut edit.why)
+            .desired_width(f32::INFINITY)
+            .hint_text("Коротко: что стало яснее или что изменилось…"),
+    );
+    if let Some(err) = &edit.error {
+        Frame::new()
+            .fill(theme::DANGER_TINT)
+            .stroke(Stroke::new(1.0, theme::DANGER_BORDER))
+            .corner_radius(CornerRadius::same(6))
+            .inner_margin(Margin::symmetric(8, 5))
+            .show(ui, |ui| {
+                ui.add(
+                    Label::new(RichText::new(err).color(WARN).size(herness_ui::typography::px(11.0)))
+                        .wrap(),
+                );
+            });
+    }
+    ui.add_space(4.0);
+    ui.horizontal(|ui| {
+        let save_label = match edit.mode {
+            GoalEditMode::Edit => format!(
+                "Сохранить как v{}",
+                edit.expected_revision.unwrap_or(0) + 1
+            ),
+            _ => "Создать".to_string(),
+        };
+        if small_btn(ui, &save_label).clicked() {
+            *save_requested = true;
+        }
+        if small_btn(ui, "Отменить").clicked() {
+            *cancel_edit = true;
+        }
+    });
+    ui.label(
+        RichText::new("Новая ревизия: автор — владелец. Если файл на диске уже изменился, сохранение остановится и попросит перечитать.")
+            .color(DIM)
+            .size(herness_ui::typography::px(10.5)),
+    );
 }
 
 fn dense_status_color(kind: DenseStatusKind) -> Color32 {
