@@ -19,6 +19,7 @@ use herness_ui::board::{Board, BoardTask, TaskResult};
 use herness_ui::bridge;
 use herness_ui::dense_tasks::{self, DenseFilter, DenseStatusKind};
 use herness_ui::gtd::{self, GtdStore};
+use herness_ui::goal_graph;
 use herness_ui::goal_map::{self, Author, GoalMapStore, GoalStatus};
 use herness_ui::human;
 use herness_ui::live;
@@ -434,6 +435,153 @@ mod t340_gtd_tests {
     }
 }
 
+#[cfg(test)]
+mod t342_goal_r2_tests {
+    use super::*;
+    use std::collections::BTreeMap;
+
+    fn rev(id: &str, parent: Option<&str>) -> goal_map::GoalRevision {
+        goal_map::GoalRevision {
+            goal_id: id.to_string(),
+            revision: 1,
+            parent_id: parent.map(|s| s.to_string()),
+            statement: format!("Цель {id}"),
+            done_when: "done".to_string(),
+            next_step: "next".to_string(),
+            status: GoalStatus::Active,
+            task_refs: vec![],
+            evidence_refs: vec![],
+            author: Author::Owner,
+            at: "2026-12-18T19:00:00Z".to_string(),
+            why: "test".to_string(),
+        }
+    }
+
+    fn sample_view() -> goal_map::GoalView {
+        fn node(id: &str, parent: Option<&str>, children: Vec<&str>) -> goal_map::GoalNode {
+            let current = rev(id, parent);
+            goal_map::GoalNode {
+                history: vec![current.clone()],
+                current,
+                children: children.into_iter().map(|s| s.to_string()).collect(),
+            }
+        }
+        let mut nodes = BTreeMap::new();
+        nodes.insert("r".into(), node("r", None, vec!["a", "b"]));
+        nodes.insert("a".into(), node("a", Some("r"), vec!["a1"]));
+        nodes.insert("a1".into(), node("a1", Some("a"), vec![]));
+        nodes.insert("b".into(), node("b", Some("r"), vec![]));
+        goal_map::GoalView {
+            project_id: "main".into(),
+            title: "test".into(),
+            root_id: Some("r".into()),
+            nodes,
+            order: vec!["r".into(), "a".into(), "a1".into(), "b".into()],
+        }
+    }
+
+    fn raw_input(events: Vec<egui::Event>) -> egui::RawInput {
+        let mut raw = egui::RawInput::default();
+        raw.screen_rect = Some(egui::Rect::from_min_size(
+            egui::pos2(0.0, 0.0),
+            egui::vec2(1000.0, 300.0),
+        ));
+        raw.events = events;
+        raw
+    }
+
+    fn click_tree_row(
+        ctx: &egui::Context,
+        view: &goal_map::GoalView,
+        node: &goal_map::GoalNode,
+        depth: usize,
+        x: f32,
+    ) -> Option<GoalRowHit> {
+        let mut row_pos = egui::Pos2::ZERO;
+        let out = ctx.run_ui(raw_input(vec![]), |ui| {
+            row_pos = ui.next_widget_position();
+            let _ = goal_tree_row_r2_ui(ui, view, node, depth, (1, 1), false, false);
+        });
+        out.drop_without_applying_deltas();
+        let target = row_pos + egui::vec2(x, 24.0);
+        let mut hit = None;
+        let frames = [
+            vec![egui::Event::PointerMoved(target)],
+            vec![
+                egui::Event::PointerMoved(target),
+                egui::Event::PointerButton {
+                    pos: target,
+                    button: egui::PointerButton::Primary,
+                    pressed: true,
+                    modifiers: egui::Modifiers::NONE,
+                },
+            ],
+            vec![
+                egui::Event::PointerMoved(target),
+                egui::Event::PointerButton {
+                    pos: target,
+                    button: egui::PointerButton::Primary,
+                    pressed: false,
+                    modifiers: egui::Modifiers::NONE,
+                },
+            ],
+        ];
+        for events in frames {
+            let mut frame_hit = None;
+            let out = ctx.run_ui(raw_input(events), |ui| {
+                frame_hit = goal_tree_row_r2_ui(ui, view, node, depth, (1, 1), false, false);
+            });
+            out.drop_without_applying_deltas();
+            if frame_hit.is_some() {
+                hit = frame_hit;
+            }
+        }
+        hit
+    }
+
+    #[test]
+    fn hierarchy_indent_and_ancestor_chain_are_explicit() {
+        let view = sample_view();
+        assert!(GOAL_TREE_INDENT >= 30.0);
+        assert_eq!(goal_ancestor_ids(&view, "a1"), vec!["a"]);
+        assert_eq!(goal_ancestor_ids(&view, "a"), Vec::<String>::new());
+        assert!(goal_is_last_child(&view, "r", "b"));
+        assert!(!goal_is_last_child(&view, "r", "a"));
+        assert!(goal_is_last_child(&view, "a", "a1"));
+    }
+
+    #[test]
+    fn r2_tree_row_click_selects_and_caret_toggles_on_top_of_labels() {
+        herness_ui::typography::set_scale_percent(100);
+        let view = sample_view();
+        let node = view.node("a").unwrap();
+        let select_ctx = egui::Context::default();
+        herness_ui::typography::apply(&select_ctx);
+        assert_eq!(click_tree_row(&select_ctx, &view, node, 0, 120.0), Some(GoalRowHit::Select));
+        let toggle_ctx = egui::Context::default();
+        herness_ui::typography::apply(&toggle_ctx);
+        assert_eq!(click_tree_row(&toggle_ctx, &view, node, 0, 8.0), Some(GoalRowHit::Toggle));
+    }
+
+    #[test]
+    fn breadcrumb_and_card_wrap_helpers_are_deterministic() {
+        let view = sample_view();
+        assert_eq!(
+            goal_breadcrumb_parts(&view, "a1", "Главная"),
+            vec!["Главная", "Цель a", "Цель a1"]
+        );
+        assert_eq!(
+            goal_breadcrumb_parts(&view, "r", "Главная"),
+            vec!["Главная", "Цель r"]
+        );
+        let lines = goal_graph_wrap_title("Очень длинная формулировка цели для проверки переноса", 16, 2);
+        assert!(lines.len() <= 2);
+        assert!(lines.iter().all(|line| line.chars().count() <= 17));
+        assert!(lines.last().unwrap().ends_with('…'));
+        assert_eq!(goal_graph_wrap_title("Короткая цель", 20, 2), vec!["Короткая цель"]);
+    }
+}
+
 struct AutoShot {
     path: PathBuf,
     delay: Duration,
@@ -559,6 +707,12 @@ enum GoalRowHit {
     Toggle,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum GoalViewMode {
+    Tree,
+    Map,
+}
+
 pub struct HerenessApp {
     root: PathBuf,
     runtime: PathBuf,
@@ -661,6 +815,12 @@ pub struct HerenessApp {
     goal_notice: Option<(String, bool)>,
     goal_autostart_edit: bool,
     goal_scroll_history: bool,
+    /// D-137/T-342: tree | connection map; same goalmap data and selection.
+    goal_view: GoalViewMode,
+    goal_graph_zoom: f32,
+    goal_graph_pan: egui::Vec2,
+    goal_graph_fit: bool,
+    goal_graph_last_canvas: Option<egui::Vec2>,
     /// D-135/T-340: GTD «Входящие» — persistent inbox and triage records.
     gtd: GtdStore,
     gtd_open: bool,
@@ -933,11 +1093,28 @@ impl HerenessApp {
         goal_selected: std::env::var("HERNESS_UI_GOALMAP_SELECT")
             .ok()
             .filter(|id| !id.trim().is_empty()),
-        goal_collapsed: BTreeSet::new(),
+        goal_collapsed: std::env::var("HERNESS_UI_GOALMAP_COLLAPSE")
+            .ok()
+            .map(|raw| {
+                raw.split(',')
+                    .map(|part| part.trim().to_string())
+                    .filter(|part| !part.is_empty())
+                    .collect::<BTreeSet<String>>()
+            })
+            .unwrap_or_default(),
         goal_edit: None,
         goal_notice: None,
         goal_autostart_edit: std::env::var("HERNESS_UI_GOALMAP_EDIT").ok().as_deref() == Some("1"),
         goal_scroll_history: std::env::var("HERNESS_UI_GOALMAP_HISTORY").ok().as_deref() == Some("1"),
+        goal_view: if std::env::var("HERNESS_UI_GOALMAP_VIEW").ok().as_deref() == Some("map") {
+            GoalViewMode::Map
+        } else {
+            GoalViewMode::Tree
+        },
+        goal_graph_zoom: 1.0,
+        goal_graph_pan: egui::Vec2::ZERO,
+        goal_graph_fit: true,
+        goal_graph_last_canvas: None,
         gtd,
         gtd_open: std::env::var("HERNESS_UI_GTD").ok().as_deref() == Some("1"),
         gtd_selected: std::env::var("HERNESS_UI_GTD_SELECT")
@@ -3837,6 +4014,11 @@ impl HerenessApp {
         let mut save_requested = false;
         let mut cancel_edit = false;
         let mut clear_notice = false;
+        let mut view_mode = self.goal_view;
+        let mut graph_zoom = self.goal_graph_zoom;
+        let mut graph_pan = self.goal_graph_pan;
+        let mut graph_fit = self.goal_graph_fit;
+        let mut graph_last_canvas = self.goal_graph_last_canvas;
 
         let content = ctx.content_rect();
         let modal_w = (content.width() - 72.0).clamp(760.0, 1280.0);
@@ -4015,60 +4197,111 @@ impl HerenessApp {
                                                     ui.set_width((tree_w - 20.0).max(100.0));
                                                     ui.set_min_height((body_h - 20.0).max(80.0));
                                                     ui.horizontal(|ui| {
-                                                        ui.label(
-                                                            RichText::new("Дерево целей")
-                                                                .color(TEXT)
-                                                                .size(herness_ui::typography::px(12.5))
-                                                                .strong(),
-                                                        );
-                                                        ui.label(
-                                                            RichText::new("сворачиваемое · клик → карточка")
-                                                                .color(DIM)
-                                                                .size(herness_ui::typography::px(10.5)),
-                                                        );
+                                                        if goal_view_tab_ui(ui, "Дерево", view_mode == GoalViewMode::Tree) {
+                                                            view_mode = GoalViewMode::Tree;
+                                                        }
+                                                        if goal_view_tab_ui(ui, "Карта связей", view_mode == GoalViewMode::Map) {
+                                                            if view_mode != GoalViewMode::Map {
+                                                                graph_fit = true;
+                                                                graph_last_canvas = None;
+                                                            }
+                                                            view_mode = GoalViewMode::Map;
+                                                        }
                                                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                                                            if !editing && small_btn(ui, "+ Подцель").clicked() {
+                                                            if !editing && view_mode == GoalViewMode::Tree && small_btn(ui, "+ Подцель").clicked() {
                                                                 start_edit = Some(GoalEditMode::AddChild);
                                                             }
                                                         });
                                                     });
+                                                    ui.horizontal(|ui| {
+                                                        let hint = if view_mode == GoalViewMode::Tree {
+                                                            "32 px на уровень · рельсы-вилки · клик → карточка"
+                                                        } else {
+                                                            "root → дети слева направо · колесо — масштаб · фон — панорама"
+                                                        };
+                                                        ui.label(
+                                                            RichText::new(hint)
+                                                                .color(DIM)
+                                                                .size(herness_ui::typography::px(10.0)),
+                                                        );
+                                                        if view_mode == GoalViewMode::Map {
+                                                            goal_graph_toolbar_ui(
+                                                                ui,
+                                                                &mut graph_zoom,
+                                                                &mut graph_pan,
+                                                                &mut graph_fit,
+                                                                graph_last_canvas,
+                                                            );
+                                                        }
+                                                    });
                                                     ui.separator();
-                                                    let visible = goal_visible_rows(view, &collapsed);
-                                                    let tree_scroll_h = (body_h - 72.0).max(120.0);
-                                                    ScrollArea::vertical()
-                                                        .id_salt("goal-map-tree")
-                                                        .auto_shrink([false, false])
-                                                        .max_height(tree_scroll_h)
-                                                        .show(ui, |ui| {
-                                                            if visible.is_empty() {
-                                                                ui.label(
-                                                                    RichText::new("Подцелей пока нет. Нажмите «+ Подцель», чтобы добавить первую.")
-                                                                        .color(DIM)
-                                                                        .size(herness_ui::typography::px(12.0)),
-                                                                );
-                                                            }
-                                                            for (id, depth) in visible {
-                                                                let Some(node) = view.node(&id) else { continue };
-                                                                let progress = view.progress(&id);
-                                                                let is_collapsed = collapsed.contains(&id);
-                                                                let is_selected = selected_id.as_deref() == Some(id.as_str());
-                                                                if let Some(hit) = goal_tree_row_ui(
-                                                                    ui,
-                                                                    node,
-                                                                    depth,
-                                                                    progress,
-                                                                    is_collapsed,
-                                                                    is_selected,
-                                                                ) {
-                                                                    if !editing {
-                                                                        match hit {
-                                                                            GoalRowHit::Select => select_after = Some(id.clone()),
-                                                                            GoalRowHit::Toggle => toggle_after = Some(id.clone()),
+                                                    let content_scroll_h = (body_h - 102.0).max(120.0);
+                                                    match view_mode {
+                                                        GoalViewMode::Tree => {
+                                                            let visible = goal_visible_rows(view, &collapsed);
+                                                            ScrollArea::vertical()
+                                                                .id_salt("goal-map-tree")
+                                                                .auto_shrink([false, false])
+                                                                .max_height(content_scroll_h)
+                                                                .show(ui, |ui| {
+                                                                    if visible.is_empty() {
+                                                                        ui.label(
+                                                                            RichText::new("Подцелей пока нет. Нажмите «+ Подцель», чтобы добавить первую.")
+                                                                                .color(DIM)
+                                                                                .size(herness_ui::typography::px(12.0)),
+                                                                        );
+                                                                    }
+                                                                    for (id, depth) in visible {
+                                                                        let Some(node) = view.node(&id) else { continue };
+                                                                        let progress = view.progress(&id);
+                                                                        let is_collapsed = collapsed.contains(&id);
+                                                                        let is_selected = selected_id.as_deref() == Some(id.as_str());
+                                                                        if let Some(hit) = goal_tree_row_r2_ui(
+                                                                            ui,
+                                                                            view,
+                                                                            node,
+                                                                            depth,
+                                                                            progress,
+                                                                            is_collapsed,
+                                                                            is_selected,
+                                                                        ) {
+                                                                            if !editing {
+                                                                                match hit {
+                                                                                    GoalRowHit::Select => select_after = Some(id.clone()),
+                                                                                    GoalRowHit::Toggle => toggle_after = Some(id.clone()),
+                                                                                }
+                                                                            }
                                                                         }
                                                                     }
+                                                                });
+                                                        }
+                                                        GoalViewMode::Map => {
+                                                            let canvas_h = content_scroll_h;
+                                                            let (canvas_rect, _) = ui.allocate_exact_size(
+                                                                egui::vec2(ui.available_width().max(100.0), canvas_h),
+                                                                egui::Sense::hover(),
+                                                            );
+                                                            let action = goal_graph_canvas_ui(
+                                                                ui,
+                                                                canvas_rect,
+                                                                view,
+                                                                &collapsed,
+                                                                selected_id.as_deref(),
+                                                                &mut graph_zoom,
+                                                                &mut graph_pan,
+                                                                &mut graph_fit,
+                                                                &mut graph_last_canvas,
+                                                            );
+                                                            if !editing {
+                                                                if let Some(id) = action.select {
+                                                                    select_after = Some(id);
+                                                                }
+                                                                if let Some(id) = action.toggle {
+                                                                    toggle_after = Some(id);
                                                                 }
                                                             }
-                                                        });
+                                                        }
+                                                    }
                                                 });
                                         },
                                     );
@@ -4100,10 +4333,15 @@ impl HerenessApp {
                                                         .and_then(|id| view.node(id))
                                                     {
                                                         let mut edit_request: Option<GoalEditMode> = None;
+                                                        let breadcrumb = selected_id
+                                                            .as_deref()
+                                                            .map(|id| goal_breadcrumb_parts(view, id, &project_title))
+                                                            .unwrap_or_default();
                                                         goal_inspector_ui(
                                                             ui,
                                                             node,
                                                             &tasks,
+                                                            &breadcrumb,
                                                             inner_scroll_h,
                                                             self.goal_scroll_history,
                                                             &mut edit_request,
@@ -4194,6 +4432,11 @@ impl HerenessApp {
                 );
             });
 
+        self.goal_view = view_mode;
+        self.goal_graph_zoom = graph_zoom;
+        self.goal_graph_pan = graph_pan;
+        self.goal_graph_fit = graph_fit;
+        self.goal_graph_last_canvas = graph_last_canvas;
         if let Some(id) = select_after {
             self.goal_selected = Some(id);
         }
@@ -4289,6 +4532,8 @@ impl HerenessApp {
             self.goal_map_open = false;
             self.goal_edit = None;
             self.goal_notice = None;
+            self.goal_graph_fit = true;
+            self.goal_graph_last_canvas = None;
         } else {
             self.goal_edit = edit_state;
         }
@@ -8069,6 +8314,14 @@ fn goal_task_count_text(count: usize) -> String {
     }
 }
 
+fn goal_subgoal_count_text(count: usize) -> String {
+    match count {
+        1 => "1 подцель".to_string(),
+        2..=4 => format!("{count} подцели"),
+        _ => format!("{count} подцелей"),
+    }
+}
+
 fn goal_new_id(view: &goal_map::GoalView) -> String {
     for _ in 0..50 {
         let id = format!("g-{}", herness_ui::room::rand_hex(5));
@@ -8247,6 +8500,366 @@ fn goal_tree_row_ui(
     }
 }
 
+const GOAL_TREE_INDENT: f32 = 32.0;
+const GOAL_TREE_TWISTY_W: f32 = 18.0;
+const GOAL_TREE_LEFT_PAD: f32 = 8.0;
+
+fn goal_ancestor_ids(view: &goal_map::GoalView, id: &str) -> Vec<String> {
+    let root_id = view.root_id.as_deref();
+    let mut current = view.node(id).and_then(|node| node.current.parent_id.clone());
+    let mut out: Vec<String> = Vec::new();
+    let mut guard = 0usize;
+    while let Some(parent_id) = current {
+        if Some(parent_id.as_str()) == root_id {
+            break;
+        }
+        let Some(parent) = view.node(&parent_id) else { break };
+        out.push(parent_id.clone());
+        current = parent.current.parent_id.clone();
+        guard += 1;
+        if guard > view.nodes.len() + 1 {
+            break;
+        }
+    }
+    out.reverse();
+    out
+}
+
+fn goal_is_last_child(view: &goal_map::GoalView, parent_id: &str, child_id: &str) -> bool {
+    view.node(parent_id)
+        .map(|parent| parent.children.last().map(|last| last == child_id).unwrap_or(true))
+        .unwrap_or(false)
+}
+
+fn goal_tree_level_badge_ui(ui: &mut egui::Ui, depth: usize) {
+    let label = if depth == 0 {
+        "подцель".to_string()
+    } else {
+        format!("подцель · {}", depth + 1)
+    };
+    let (fill, border, color) = if depth == 0 {
+        (theme::INFO_TINT, theme::INFO_BORDER, ACCENT)
+    } else if depth == 1 {
+        (theme::S2, theme::BORDER, theme::TEXT_CAPTION)
+    } else {
+        (theme::BG_DEEP, theme::BORDER_SUBTLE, DIM)
+    };
+    Frame::new()
+        .fill(fill)
+        .stroke(Stroke::new(1.0, border))
+        .corner_radius(CornerRadius::same(4))
+        .inner_margin(Margin::symmetric(4, 0))
+        .show(ui, |ui| {
+            ui.label(
+                RichText::new(label)
+                    .color(color)
+                    .size(herness_ui::typography::px(8.8))
+                    .strong(),
+            );
+        });
+}
+
+/// D-137/T-342 tree row: 32px per level, fixed twisty column, hand-drawn
+/// vertical rails and elbows per ancestor, tinted capsules for descendants,
+/// larger semibold top-level rows with an accent stripe, and level badges.
+fn goal_tree_row_r2_ui(
+    ui: &mut egui::Ui,
+    view: &goal_map::GoalView,
+    node: &goal_map::GoalNode,
+    depth: usize,
+    progress: (usize, usize),
+    collapsed: bool,
+    selected: bool,
+) -> Option<GoalRowHit> {
+    let goal_id = node.current.goal_id.as_str();
+    let status_color = goal_status_color(node.current.status);
+    let has_children = !node.children.is_empty();
+    let row_h = if depth == 0 {
+        64.0
+    } else if depth == 1 {
+        58.0
+    } else {
+        56.0
+    };
+    let (rect, _) = ui.allocate_exact_size(
+        egui::vec2(ui.available_width(), row_h),
+        egui::Sense::click(),
+    );
+    let pointer_over = ui
+        .ctx()
+        .input(|i| i.pointer.hover_pos())
+        .map(|p| rect.contains(p))
+        .unwrap_or(false);
+    let capsule = rect.shrink2(egui::vec2(0.0, 1.0));
+    if depth >= 1 {
+        ui.painter().rect_filled(
+            capsule,
+            CornerRadius::same(6),
+            if depth == 1 { theme::BG } else { theme::BG_DEEP },
+        );
+    }
+    if selected || pointer_over {
+        let fill = if selected {
+            theme::ACCENT_SELECTION
+        } else {
+            theme::S1_HOVER
+        };
+        ui.painter().rect_filled(capsule, CornerRadius::same(6), fill);
+    }
+    if selected {
+        ui.painter().rect_stroke(
+            capsule,
+            CornerRadius::same(6),
+            Stroke::new(1.0, ACCENT),
+            egui::StrokeKind::Inside,
+        );
+    }
+    if depth == 0 {
+        let stripe = egui::Rect::from_min_size(
+            egui::pos2(rect.left() + 1.0, rect.top() + 7.0),
+            egui::vec2(3.0, (rect.height() - 14.0).max(8.0)),
+        );
+        ui.painter().rect_filled(
+            stripe,
+            CornerRadius::same(2),
+            if selected { ACCENT } else { status_color },
+        );
+    }
+    let ancestors = goal_ancestor_ids(view, goal_id);
+    let rail_color = if selected { ACCENT } else { theme::BORDER_STRONG };
+    let rail_stroke = Stroke::new(1.25, rail_color);
+    let depth_twisty_x = rect.left() + GOAL_TREE_LEFT_PAD + (depth as f32) * GOAL_TREE_INDENT;
+    for (ancestor_level, ancestor_id) in ancestors.iter().enumerate() {
+        let path_child = if ancestor_level + 1 < ancestors.len() {
+            ancestors[ancestor_level + 1].as_str()
+        } else {
+            goal_id
+        };
+        let is_last = goal_is_last_child(view, ancestor_id, path_child);
+        let rail_x = rect.left()
+            + GOAL_TREE_LEFT_PAD
+            + (ancestor_level as f32) * GOAL_TREE_INDENT
+            + GOAL_TREE_TWISTY_W / 2.0;
+        if ancestor_level + 1 == ancestors.len() {
+            let bottom = if is_last { rect.center().y } else { rect.bottom() };
+            ui.painter().line_segment(
+                [egui::pos2(rail_x, rect.top() + 1.0), egui::pos2(rail_x, bottom)],
+                rail_stroke,
+            );
+            ui.painter().line_segment(
+                [
+                    egui::pos2(rail_x, rect.center().y),
+                    egui::pos2(depth_twisty_x + GOAL_TREE_TWISTY_W, rect.center().y),
+                ],
+                rail_stroke,
+            );
+        } else if !is_last {
+            ui.painter().line_segment(
+                [egui::pos2(rail_x, rect.top()), egui::pos2(rail_x, rect.bottom())],
+                rail_stroke,
+            );
+        }
+    }
+    if has_children && !collapsed {
+        let own_x = depth_twisty_x + GOAL_TREE_TWISTY_W / 2.0;
+        ui.painter().line_segment(
+            [
+                egui::pos2(own_x, rect.center().y),
+                egui::pos2(own_x, rect.bottom()),
+            ],
+            rail_stroke,
+        );
+    }
+
+    let inner = rect.shrink2(egui::vec2(6.0, 2.0));
+    ui.scope_builder(
+        egui::UiBuilder::new()
+            .max_rect(inner)
+            .layout(Layout::left_to_right(Align::Center)),
+        |ui| {
+            ui.spacing_mut().item_spacing.x = 5.0;
+            let indent = (depth as f32) * GOAL_TREE_INDENT;
+            ui.add_space(indent + 2.0);
+            let caret = if !has_children {
+                " "
+            } else if collapsed {
+                "▸"
+            } else {
+                "▾"
+            };
+            ui.add_sized(
+                [GOAL_TREE_TWISTY_W, 22.0],
+                Label::new(
+                    RichText::new(caret)
+                        .color(if selected {
+                            ACCENT
+                        } else if has_children {
+                            DIM
+                        } else {
+                            Color32::TRANSPARENT
+                        })
+                        .size(herness_ui::typography::px(if depth == 0 { 13.0 } else { 12.0 })),
+                ),
+            );
+            ui.label(
+                RichText::new("●")
+                    .color(status_color)
+                    .size(herness_ui::typography::px(if depth == 0 { 12.0 } else { 10.5 })),
+            );
+            let text_w = (inner.width() - indent - 40.0 - 154.0).max(100.0);
+            ui.allocate_ui_with_layout(
+                egui::vec2(text_w, inner.height()),
+                Layout::top_down(Align::LEFT),
+                |ui| {
+                    ui.spacing_mut().item_spacing.y = 1.0;
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 5.0;
+                        goal_tree_level_badge_ui(ui, depth);
+                        let title_size = if depth == 0 {
+                            15.0
+                        } else if depth == 1 {
+                            13.5
+                        } else {
+                            12.8
+                        };
+                        let title_color = if node.current.status == GoalStatus::Done {
+                            DIM
+                        } else {
+                            TEXT
+                        };
+                        let mut title = RichText::new(&node.current.statement)
+                            .color(title_color)
+                            .size(herness_ui::typography::px(title_size));
+                        if depth == 0 {
+                            title = title.strong();
+                        }
+                        ui.add(Label::new(title).truncate());
+                    });
+                    let next = node.current.next_step.trim();
+                    let sub = if next.is_empty() {
+                        "—".to_string()
+                    } else {
+                        format!("→ {next}")
+                    };
+                    ui.allocate_ui_with_layout(
+                        egui::vec2(text_w, 15.0),
+                        Layout::left_to_right(Align::Center),
+                        |ui| {
+                            ui.add(
+                                Label::new(
+                                    RichText::new(sub)
+                                        .color(if depth == 0 { DIM } else { theme::TEXT_CAPTION })
+                                        .size(herness_ui::typography::px(if depth == 0 {
+                                            11.0
+                                        } else {
+                                            10.5
+                                        })),
+                                )
+                                .truncate(),
+                            );
+                        },
+                    );
+                },
+            );
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                let count_text = if progress.1 > 0 {
+                    format!("{}/{} подцелей", progress.0, progress.1)
+                } else if !node.current.task_refs.is_empty() {
+                    goal_task_count_text(node.current.task_refs.len())
+                } else {
+                    String::new()
+                };
+                if !count_text.is_empty() {
+                    let count_color = if progress.1 > 0 && progress.0 == progress.1 {
+                        OK
+                    } else {
+                        DIM
+                    };
+                    ui.label(
+                        RichText::new(count_text)
+                            .color(count_color)
+                            .size(herness_ui::typography::px(10.5)),
+                    );
+                }
+                let chip_text = if node.current.author == Author::Agent {
+                    format!("v{} · агент", node.current.revision)
+                } else if selected {
+                    format!("v{} · {}", node.current.revision, node.current.author.label())
+                } else {
+                    format!("v{}", node.current.revision)
+                };
+                let chip_color = if node.current.author == Author::Agent {
+                    goal_author_color(Author::Agent)
+                } else if selected {
+                    ACCENT
+                } else {
+                    DIM
+                };
+                ui.label(
+                    RichText::new(chip_text)
+                        .color(chip_color)
+                        .size(herness_ui::typography::px(10.5)),
+                );
+            });
+        },
+    );
+    ui.painter().hline(
+        rect.x_range(),
+        rect.bottom(),
+        Stroke::new(1.0, theme::BORDER_SUBTLE),
+    );
+    let response = ui.interact(
+        rect,
+        ui.make_persistent_id(("goal-row-r2", goal_id)),
+        egui::Sense::click(),
+    );
+    if response.clicked() {
+        let hit_caret = response
+            .interact_pointer_pos()
+            .map(|p| p.x <= rect.left() + GOAL_TREE_LEFT_PAD + (depth as f32) * GOAL_TREE_INDENT + GOAL_TREE_TWISTY_W)
+            .unwrap_or(false);
+        if has_children && hit_caret {
+            Some(GoalRowHit::Toggle)
+        } else {
+            Some(GoalRowHit::Select)
+        }
+    } else {
+        None
+    }
+}
+
+fn goal_short_label(text: &str, max_chars: usize) -> String {
+    let trimmed = text.trim();
+    if trimmed.chars().count() <= max_chars {
+        trimmed.to_string()
+    } else {
+        let mut out: String = trimmed.chars().take(max_chars.saturating_sub(1)).collect();
+        out.push('…');
+        out
+    }
+}
+
+fn goal_breadcrumb_parts(
+    view: &goal_map::GoalView,
+    selected_id: &str,
+    project_title: &str,
+) -> Vec<String> {
+    let mut parts: Vec<String> = vec![project_title.to_string()];
+    let path = goal_graph::path_to(view, selected_id);
+    if path.len() <= 1 {
+        if let Some(node) = view.node(selected_id) {
+            parts.push(goal_short_label(&node.current.statement, 44));
+        }
+    } else {
+        for id in path.iter().skip(1) {
+            if let Some(node) = view.node(id) {
+                parts.push(goal_short_label(&node.current.statement, 34));
+            }
+        }
+    }
+    parts
+}
+
 fn goal_refs_block_ui(ui: &mut egui::Ui, label: &str, refs: &[String], tasks: &[BoardTask], empty: &str) {
     ui.label(
         RichText::new(label)
@@ -8276,10 +8889,22 @@ fn goal_inspector_ui(
     ui: &mut egui::Ui,
     node: &goal_map::GoalNode,
     tasks: &[BoardTask],
+    breadcrumb: &[String],
     scroll_h: f32,
     scroll_to_history: bool,
     edit_request: &mut Option<GoalEditMode>,
 ) {
+    if !breadcrumb.is_empty() {
+        ui.add(
+            Label::new(
+                RichText::new(breadcrumb.join(" › "))
+                    .color(DIM)
+                    .size(herness_ui::typography::px(10.5)),
+            )
+            .wrap(),
+        );
+        ui.add_space(3.0);
+    }
     ui.horizontal(|ui| {
         ui.label(
             RichText::new("ЦЕЛЬ")
@@ -8966,6 +9591,508 @@ fn gtd_detail_ui(
                     .size(herness_ui::typography::px(10.5)),
             );
         });
+}
+
+#[derive(Default)]
+struct GoalGraphAction {
+    select: Option<String>,
+    toggle: Option<String>,
+}
+
+fn goal_view_tab_ui(ui: &mut egui::Ui, label: &str, active: bool) -> bool {
+    ui.add(
+        egui::Button::new(
+            RichText::new(label)
+                .color(if active { TEXT } else { DIM })
+                .size(herness_ui::typography::px(12.0))
+                .strong(),
+        )
+        .fill(if active { theme::S2 } else { PANEL })
+        .stroke(Stroke::new(
+            1.0,
+            if active { theme::BORDER_STRONG } else { theme::BORDER },
+        ))
+        .corner_radius(CornerRadius::same(6))
+        .min_size(egui::vec2(0.0, 30.0)),
+    )
+    .clicked()
+}
+
+fn goal_graph_wrap_title(text: &str, max_chars: usize, max_lines: usize) -> Vec<String> {
+    if max_chars == 0 || max_lines == 0 {
+        return Vec::new();
+    }
+    let mut lines: Vec<String> = Vec::new();
+    let mut current = String::new();
+    for word in text.split_whitespace() {
+        let candidate = if current.is_empty() {
+            word.to_string()
+        } else {
+            format!("{current} {word}")
+        };
+        if candidate.chars().count() <= max_chars {
+            current = candidate;
+            continue;
+        }
+        if !current.is_empty() {
+            lines.push(std::mem::take(&mut current));
+        }
+        if word.chars().count() > max_chars {
+            let mut chunk = String::new();
+            for ch in word.chars() {
+                if chunk.chars().count() >= max_chars {
+                    lines.push(std::mem::take(&mut chunk));
+                }
+                chunk.push(ch);
+            }
+            current = chunk;
+        } else {
+            current = word.to_string();
+        }
+    }
+    if !current.is_empty() {
+        lines.push(current);
+    }
+    if lines.len() > max_lines {
+        lines.truncate(max_lines);
+        if let Some(last) = lines.last_mut() {
+            let mut shortened: String = last.chars().take(max_chars.saturating_sub(1)).collect();
+            shortened.push('…');
+            *last = shortened;
+        }
+    } else if lines.len() == max_lines && text.split_whitespace().count() > 0 {
+        // A full final line is already complete; no marker is needed. If the
+        // last word itself was split exactly at the limit the line has no
+        // truncation marker, which is preferable to a false ellipsis.
+    }
+    lines
+}
+
+fn goal_graph_zoom_around(
+    zoom: &mut f32,
+    pan: &mut egui::Vec2,
+    anchor: egui::Vec2,
+    new_zoom: f32,
+) {
+    let old = *zoom;
+    let new = new_zoom.clamp(0.35, 2.4);
+    if old <= 0.001 {
+        *zoom = new;
+        return;
+    }
+    *pan = anchor - (anchor - *pan) * (new / old);
+    *zoom = new;
+}
+
+fn goal_graph_edge_curve(
+    painter: &egui::Painter,
+    from: egui::Pos2,
+    to: egui::Pos2,
+    stroke: Stroke,
+) {
+    let dx = (to.x - from.x) * 0.5;
+    let c1 = egui::pos2(from.x + dx, from.y);
+    let c2 = egui::pos2(to.x - dx, to.y);
+    let mut previous = from;
+    for step in 1..=24 {
+        let t = step as f32 / 24.0;
+        let u = 1.0 - t;
+        let x = u * u * u * from.x
+            + 3.0 * u * u * t * c1.x
+            + 3.0 * u * t * t * c2.x
+            + t * t * t * to.x;
+        let y = u * u * u * from.y
+            + 3.0 * u * u * t * c1.y
+            + 3.0 * u * t * t * c2.y
+            + t * t * t * to.y;
+        let point = egui::pos2(x, y);
+        painter.line_segment([previous, point], stroke);
+        previous = point;
+    }
+}
+
+fn goal_graph_toggle_rect(node_rect: egui::Rect, zoom: f32) -> egui::Rect {
+    let btn = (16.0 * zoom).clamp(13.0, 18.0);
+    egui::Rect::from_min_size(
+        egui::pos2(
+            node_rect.right() - btn - (4.0 * zoom).max(3.0),
+            node_rect.top() + (4.0 * zoom).max(3.0),
+        ),
+        egui::vec2(btn, btn),
+    )
+}
+
+fn goal_graph_control_ui(
+    ui: &mut egui::Ui,
+    painter: &egui::Painter,
+    rect: egui::Rect,
+    label: &str,
+    id: &'static str,
+    pointer_pos: Option<egui::Pos2>,
+) -> bool {
+    let response = ui.interact(
+        rect,
+        ui.make_persistent_id(("goal-graph-control", id)),
+        egui::Sense::click(),
+    );
+    let hovered = pointer_pos.map(|p| rect.contains(p)).unwrap_or(false);
+    painter.rect_filled(
+        rect,
+        CornerRadius::same(5),
+        if hovered { theme::S1_HOVER } else { theme::S2 },
+    );
+    painter.rect_stroke(
+        rect,
+        CornerRadius::same(5),
+        Stroke::new(1.0, theme::BORDER_STRONG),
+        egui::StrokeKind::Inside,
+    );
+    painter.text(
+        rect.center(),
+        egui::Align2::CENTER_CENTER,
+        label,
+        egui::FontId::proportional(herness_ui::typography::px(10.5)),
+        if hovered { TEXT } else { DIM },
+    );
+    response.clicked()
+}
+
+fn goal_graph_toolbar_btn(ui: &mut egui::Ui, label: &str) -> bool {
+    ui.add(
+        egui::Button::new(
+            RichText::new(label)
+                .color(DIM)
+                .size(herness_ui::typography::px(10.5)),
+        )
+        .fill(theme::S1)
+        .stroke(Stroke::new(1.0, theme::BORDER_STRONG))
+        .corner_radius(CornerRadius::same(5))
+        .min_size(egui::vec2(24.0, 24.0)),
+    )
+    .clicked()
+}
+
+fn goal_graph_toolbar_ui(
+    ui: &mut egui::Ui,
+    zoom: &mut f32,
+    pan: &mut egui::Vec2,
+    fit: &mut bool,
+    last_canvas: Option<egui::Vec2>,
+) {
+    let anchor_size = last_canvas.unwrap_or(egui::vec2(500.0, 360.0));
+    let anchor = egui::vec2(anchor_size.x / 2.0, anchor_size.y / 2.0);
+    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+        ui.spacing_mut().item_spacing.x = 3.0;
+        if goal_graph_toolbar_btn(ui, "+") {
+            goal_graph_zoom_around(zoom, pan, anchor, *zoom * 1.15);
+            *fit = false;
+        }
+        if goal_graph_toolbar_btn(ui, "−") {
+            goal_graph_zoom_around(zoom, pan, anchor, *zoom / 1.15);
+            *fit = false;
+        }
+        ui.label(
+            RichText::new(format!("{:.0}%", *zoom * 100.0))
+                .color(DIM)
+                .size(herness_ui::typography::px(10.0)),
+        );
+        if goal_graph_toolbar_btn(ui, "Вписать") {
+            *fit = true;
+        }
+    });
+}
+
+fn goal_graph_canvas_ui(
+    ui: &mut egui::Ui,
+    rect: egui::Rect,
+    view: &goal_map::GoalView,
+    collapsed: &BTreeSet<String>,
+    selected: Option<&str>,
+    zoom: &mut f32,
+    pan: &mut egui::Vec2,
+    fit: &mut bool,
+    last_canvas: &mut Option<egui::Vec2>,
+) -> GoalGraphAction {
+    let mut action = GoalGraphAction::default();
+    let layout = goal_graph::layout(view, collapsed);
+    let painter = ui.painter_at(rect);
+    painter.rect_filled(rect, CornerRadius::same(8), theme::BG);
+    painter.rect_stroke(
+        rect,
+        CornerRadius::same(8),
+        Stroke::new(1.0, theme::BORDER),
+        egui::StrokeKind::Inside,
+    );
+    if layout.nodes.is_empty() {
+        return action;
+    }
+    if *fit || *last_canvas != Some(rect.size()) {
+        let pad = 18.0_f32;
+        let fit_zoom = ((rect.width() - 2.0 * pad).max(50.0) / layout.width)
+            .min((rect.height() - 2.0 * pad).max(50.0) / layout.height)
+            .clamp(0.35, 1.25);
+        *zoom = fit_zoom;
+        *pan = egui::vec2(
+            (rect.width() - layout.width * fit_zoom) / 2.0,
+            (rect.height() - layout.height * fit_zoom) / 2.0,
+        );
+        *fit = false;
+        *last_canvas = Some(rect.size());
+    }
+    let pointer_pos = ui.ctx().input(|i| i.pointer.hover_pos());
+    let pointer_local = pointer_pos.map(|point| point - rect.min);
+    let scroll = ui.input(|i| i.smooth_scroll_delta.y);
+    let pointer_inside = pointer_pos.map(|point| rect.contains(point)).unwrap_or(false);
+    if pointer_inside && scroll.abs() > 0.01 {
+        if let Some(anchor) = pointer_local {
+            let factor = (scroll * 0.0015).exp().clamp(0.75, 1.35);
+            let new_zoom = (*zoom * factor).clamp(0.35, 2.4);
+            goal_graph_zoom_around(zoom, pan, anchor, new_zoom);
+            *fit = false;
+        }
+    }
+    let background = ui.interact(
+        rect,
+        ui.make_persistent_id("goal-graph-background"),
+        egui::Sense::click_and_drag(),
+    );
+    if background.dragged_by(egui::PointerButton::Primary) {
+        let delta = background.drag_delta();
+        if delta != egui::Vec2::ZERO {
+            *pan += delta;
+            *fit = false;
+        }
+    }
+
+    let screen_rect = |node: &goal_graph::GraphNode| -> egui::Rect {
+        egui::Rect::from_min_size(
+            rect.min
+                + *pan
+                + egui::vec2(node.x * *zoom, node.y * *zoom),
+            egui::vec2(node.w * *zoom, node.h * *zoom),
+        )
+    };
+    let path_ids = selected
+        .map(|id| goal_graph::path_to(view, id))
+        .unwrap_or_default();
+    let path_set: BTreeSet<&str> = path_ids.iter().map(String::as_str).collect();
+
+    for edge in &layout.edges {
+        if path_set.contains(edge.parent.as_str()) && path_set.contains(edge.child.as_str()) {
+            continue;
+        }
+        let (Some(parent), Some(child)) = (layout.node(&edge.parent), layout.node(&edge.child))
+        else {
+            continue;
+        };
+        let parent_rect = screen_rect(parent);
+        let child_rect = screen_rect(child);
+        goal_graph_edge_curve(
+            &painter,
+            egui::pos2(parent_rect.right(), parent_rect.center().y),
+            egui::pos2(child_rect.left(), child_rect.center().y),
+            Stroke::new(1.35, theme::BORDER_STRONG),
+        );
+    }
+    for edge in &layout.edges {
+        if !(path_set.contains(edge.parent.as_str()) && path_set.contains(edge.child.as_str())) {
+            continue;
+        }
+        let (Some(parent), Some(child)) = (layout.node(&edge.parent), layout.node(&edge.child))
+        else {
+            continue;
+        };
+        let parent_rect = screen_rect(parent);
+        let child_rect = screen_rect(child);
+        goal_graph_edge_curve(
+            &painter,
+            egui::pos2(parent_rect.right(), parent_rect.center().y),
+            egui::pos2(child_rect.left(), child_rect.center().y),
+            Stroke::new(2.2, ACCENT),
+        );
+    }
+
+    let draw_node = |node: &goal_graph::GraphNode, is_selected: bool| {
+        let Some(goal) = view.node(&node.id) else { return };
+        let node_rect = screen_rect(node);
+        let is_path = path_set.contains(node.id.as_str());
+        let hovered = pointer_pos
+            .map(|point| node_rect.contains(point))
+            .unwrap_or(false);
+        if is_selected {
+            painter.rect_filled(
+                node_rect.translate(egui::vec2(0.0, 2.5)),
+                CornerRadius::same(8),
+                theme::SHADOW,
+            );
+        }
+        let fill = if is_selected {
+            theme::S2
+        } else if hovered {
+            theme::S1_HOVER
+        } else {
+            PANEL
+        };
+        painter.rect_filled(node_rect, CornerRadius::same(8), fill);
+        let border = if is_selected {
+            Stroke::new(1.8, ACCENT)
+        } else if is_path {
+            Stroke::new(1.3, ACCENT)
+        } else {
+            Stroke::new(1.0, theme::BORDER_STRONG)
+        };
+        painter.rect_stroke(
+            node_rect,
+            CornerRadius::same(8),
+            border,
+            egui::StrokeKind::Inside,
+        );
+        let zoom_px = zoom.max(0.55);
+        let dot_radius = (3.2 * zoom_px).clamp(2.1, 3.8);
+        let dot_pos = egui::pos2(
+            node_rect.left() + (10.0 * zoom_px).max(7.0),
+            node_rect.top() + (13.0 * zoom_px).max(9.0),
+        );
+        painter.circle_filled(
+            dot_pos,
+            dot_radius,
+            goal_status_color(goal.current.status),
+        );
+        let title_font_px = (herness_ui::typography::px(13.0) * zoom_px).clamp(7.0, 14.0);
+        let title_left = node_rect.left() + (20.0 * zoom_px).max(15.0);
+        let title_top = node_rect.top() + (5.0 * zoom_px).max(3.0);
+        let max_chars = (((node_rect.width() - (30.0 * zoom_px).max(22.0))
+            / (title_font_px * 0.52))
+            .floor() as usize)
+            .max(7);
+        let lines = goal_graph_wrap_title(&goal.current.statement, max_chars, 2);
+        let line_height = title_font_px + 1.0 * zoom_px;
+        let title_color = if goal.current.status == GoalStatus::Done {
+            DIM
+        } else {
+            TEXT
+        };
+        for (index, line) in lines.iter().enumerate() {
+            painter.text(
+                egui::pos2(title_left, title_top + (index as f32) * line_height),
+                egui::Align2::LEFT_TOP,
+                line,
+                egui::FontId::proportional(title_font_px),
+                title_color,
+            );
+        }
+        let meta_px = (herness_ui::typography::px(9.5) * zoom_px).clamp(6.5, 10.5);
+        let meta = if node.collapsed {
+            format!(
+                "+{} · v{}",
+                goal_subgoal_count_text(node.hidden_children), goal.current.revision
+            )
+        } else if node.has_children {
+            format!(
+                "v{} · {}",
+                goal.current.revision,
+                goal_subgoal_count_text(goal.children.len())
+            )
+        } else if node.task_count > 0 {
+            format!(
+                "v{} · {}",
+                goal.current.revision,
+                goal_task_count_text(node.task_count)
+            )
+        } else {
+            format!("v{}", goal.current.revision)
+        };
+        let meta_color = if node.collapsed {
+            WARN
+        } else if goal.current.author == Author::Agent {
+            theme::VIOLET
+        } else {
+            theme::TEXT_CAPTION
+        };
+        painter.text(
+            egui::pos2(
+                node_rect.left() + (10.0 * zoom_px).max(7.0),
+                node_rect.bottom() - (3.0 * zoom_px).max(2.0),
+            ),
+            egui::Align2::LEFT_BOTTOM,
+            meta,
+            egui::FontId::proportional(meta_px),
+            meta_color,
+        );
+        if node.has_children {
+            let toggle = goal_graph_toggle_rect(node_rect, *zoom);
+            let toggle_hovered = pointer_pos
+                .map(|point| toggle.contains(point))
+                .unwrap_or(false);
+            painter.rect_filled(
+                toggle,
+                CornerRadius::same(4),
+                if toggle_hovered {
+                    theme::S1_HOVER
+                } else {
+                    theme::S2
+                },
+            );
+            painter.rect_stroke(
+                toggle,
+                CornerRadius::same(4),
+                Stroke::new(1.0, theme::BORDER),
+                egui::StrokeKind::Inside,
+            );
+            painter.text(
+                toggle.center(),
+                egui::Align2::CENTER_CENTER,
+                if node.collapsed { "+" } else { "−" },
+                egui::FontId::proportional((11.0 * zoom_px).clamp(9.0, 12.0)),
+                if node.collapsed { WARN } else { DIM },
+            );
+        }
+    };
+    for node in &layout.nodes {
+        if selected == Some(node.id.as_str()) {
+            continue;
+        }
+        draw_node(node, false);
+    }
+    if let Some(selected_node) = selected.and_then(|id| layout.node(id)) {
+        draw_node(selected_node, true);
+    }
+
+    for node in &layout.nodes {
+        let node_rect = screen_rect(node);
+        let toggle = if node.has_children {
+            Some(goal_graph_toggle_rect(node_rect, *zoom))
+        } else {
+            None
+        };
+        let response = ui.interact(
+            node_rect,
+            ui.make_persistent_id(("goal-graph-node", node.id.as_str())),
+            egui::Sense::click(),
+        );
+        if response.double_clicked() && node.has_children {
+            action.toggle = Some(node.id.clone());
+        } else if response.clicked() {
+            let hit_toggle = response
+                .interact_pointer_pos()
+                .map(|point| toggle.map(|rect| rect.contains(point)).unwrap_or(false))
+                .unwrap_or(false);
+            if hit_toggle && node.has_children {
+                action.toggle = Some(node.id.clone());
+            } else {
+                action.select = Some(node.id.clone());
+            }
+        }
+    }
+
+    painter.text(
+        egui::pos2(rect.left() + 10.0, rect.bottom() - 8.0),
+        egui::Align2::LEFT_BOTTOM,
+        format!("{:.0}%", *zoom * 100.0),
+        egui::FontId::proportional(herness_ui::typography::px(9.5)),
+        DIM,
+    );
+    action
 }
 
 fn dense_status_color(kind: DenseStatusKind) -> Color32 {
