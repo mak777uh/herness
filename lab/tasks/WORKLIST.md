@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-18T01:05:28Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-18T01:41:02Z`.
 
 ## Сводка
-- всего задач: 224
-- open: 0; active: 0; blocked: 56; done: 168
+- всего задач: 225
+- open: 0; active: 0; blocked: 56; done: 169
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -137,6 +137,7 @@
 
 ## Закрытые (последние)
 
+- `T-330` — PASS · 2026-12-18T01:41:02Z — D-130 pilot task 2: one owner decision card on T-319 → Decision contract R0 (design only)
 - `T-329` — PASS · 2026-12-18T01:05:28Z — D-130 follow-up: read-only «Результат» by clicking a task — short answer + collapsed details/evidence on existing TaskResult
 - `T-328` — PASS · 2026-12-18T00:56:29Z — D-130 Pilot A: owner-A test tasks ↔ agent-mediator; let the interface emerge from real work
 - `T-327` — PASS · 2026-12-18T00:49:44Z — D-129 self-test actual UI: deploy T-326 slice under active-guard, CUA screenshot, evaluate and iterate
@@ -156,7 +157,6 @@
 - `T-311` — PASS · 2026-12-17T21:00:42Z — S0-live: safe temp/non-active runner for owner-approved read-only baseline (2-4 tasks)
 - `T-308` — PASS · 2026-12-17T20:52:16Z — S1 envelope+grep prereg (no new powers; blocked_by T-307): spec update from T-302 facts
 - `T-307` — PASS · 2026-12-17T20:29:21Z — S0/H1/H9 owner-gated measurement + owner decision inventory (weekly behavioural metric, OC-1..8, meta quota/sunset; no new powers)
-- `T-306` — PASS · 2026-12-17T20:26:35Z — Audit 2 P0 security prereg: N-01 DNS pin/K-03, N-02 per-run net session, N-03 browser cookie copy removal, N-04 unify webfetch/net
 
 ## Stuck-guard
 

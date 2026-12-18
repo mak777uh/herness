@@ -1,0 +1,1 @@
+T-330 DESIGN/TEXT ONLY: one T-319 owner decision card + Decision contract R0 (schema + design-only example). No code/implementation, no persisted decision, no active deploy; no new powers/network/LLM/keys; QF-hold T-317 and T-318 blocked unchanged; owner decisions explicitly marked in report.

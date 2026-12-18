@@ -1,0 +1,6 @@
+T-330 design-only checks:
+- decision-r0.schema.json parsed: OK ($id herness.decision.r0)
+- decision-card-t319.json parsed: OK (dec-t319-001)
+- jsonschema.validate(card, schema): OK
+- card is design-only example, not persisted; status open; answer null
+- no code/runtime/deploy changes

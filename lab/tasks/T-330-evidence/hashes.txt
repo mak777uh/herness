@@ -1,0 +1,8 @@
+2e4bfccda63bf102514a1876e77d24bac4a9c58f2c479aa573eb9d2b9a5c2ad1 17701 lab/reports/T-330-DECISION-CONTRACT-R0.md
+550b723e5f43046665588177cee27a43b74a8293a3f8153d3be079870f1ca4e4 9262 lab/reports/T-330-DECISION-CONTRACT-R0.json
+77e5549f9281b22c76b16ba00c352359f239ecc0a787fedf86c35a2e5a89aaea 4497 lab/tasks/T-330-evidence/decision-r0.schema.json
+49c339dff989bd2cba9ee9ee3c08cae92f0fb4c573745f38e4fa85af504eed0e 3309 lab/tasks/T-330-evidence/decision-card-t319.json
+edfc9b8e100db90dee836d657222f177172babdd78253e7003aa0b172bebc982 1452 lab/tasks/T-330-evidence/README.md
+756f75122759767c9f8c17baa8754988547d05cb56d0091891dd00cfeaf830b1 295 lab/tasks/T-330-evidence/scope-check.txt
+0b6d732fd1a4b63d02847142a9886a2bf0f7a20e5ed1a019fbc7324079e2227a 286 lab/tasks/T-330-evidence/schema-validation.txt
+3418861110b4cf10ffd1c17fe224bcf5276885231c715959bc602a4b4804f57f 11489 lab/tasks/T-330-evidence/build_t330.py

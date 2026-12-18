@@ -1,0 +1,57 @@
+{
+  "schema": "herness.decision.r0",
+  "decision_id": "dec-t319-001",
+  "task_ref": "T-319",
+  "asked_by": "agent-mediator",
+  "title": "T-319: карточки и реальные лимиты read/list/search",
+  "question": "Как поступить с карточками и реальными лимитами read/list/search?",
+  "context": "Активные чтение и поиск работают не так, как обещают карточки; часть лимитов не enforced. Без вашей подписи карточки нельзя исправить — выберите путь.",
+  "options": [
+    {
+      "code": "A",
+      "label": "Сделать описание правдой",
+      "description": "Owner-signed re-admission исправленных read/search-карточек (D1); D2/D3 — явные declarative waiver'ы; D4 — узкий W03 successor только на недостающие exceed-тесты.",
+      "consequence": "Вы отдельно подписываете re-admission; карточки приводятся к runtime; D2/D3 фиксируются как waiver; W03 добавляет тесты; поведение не меняется, новых прав нет."
+    },
+    {
+      "code": "B",
+      "label": "Waiver без изменений",
+      "description": "Оставить карточки и runtime как есть; подписать явный waiver на расхождения D1–D4; ничего не исправлять сейчас.",
+      "consequence": "Долг зафиксирован, T-319 закрывается; код и карточки не меняются; описания остаются неточными, enforcement не обещаем."
+    },
+    {
+      "code": "C",
+      "label": "Сначала enforcement",
+      "description": "Отдельные owner-approved задачи на D2 (output caps), D3 (OS-лимиты), D4 (тесты и query/line-count enforcement); карточки пока не трогаем или re-admit после реализации.",
+      "consequence": "T-319 остаётся открытым/ждёт новых задач и W03 successor; до их выполнения — статус-кво; дольше и дороже; поведение меняется только после отдельного согласования."
+    }
+  ],
+  "recommendation": {
+    "code": "A",
+    "reason": "Сначала убрать расхождение между описанием и реальностью; enforcement — только отдельными задачами, если/когда понадобится."
+  },
+  "evidence": [
+    {
+      "label": "T-319: решения D1–D4",
+      "ref": "lab/reports/T-319-ENFORCEMENT-REMEDIATION.md",
+      "anchor": "L30-L34",
+      "kind": "file"
+    },
+    {
+      "label": "T-319 gap-register",
+      "ref": "lab/tasks/T-319-evidence/gap-register.json",
+      "kind": "file"
+    }
+  ],
+  "custom_allowed": true,
+  "batch_allowed": true,
+  "status": "open",
+  "urgency": "normal",
+  "created_at": "2026-12-18T01:30:00Z",
+  "waiting_since": "2026-12-18T01:30:00Z",
+  "due_at": null,
+  "defer_until": null,
+  "deferred_at": null,
+  "blocking": true,
+  "answer": null
+}
