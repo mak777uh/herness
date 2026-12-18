@@ -20,6 +20,7 @@ T-329 (UI `07f824a`) после active-guard deploy: CUA-клик по «Спи�
 2. клик по строке «ищи» → [«Результат» read-only](../tasks/T-331-evidence/live-cua/03-result.png): короткий ответ, статус «выполнена», ID, свёрнутые «Подробности»/«Доказательства», явная пометка «без приёмки и решений».
 3. клик «Подробности» → [развёрнутые детали](../tasks/T-331-evidence/live-cua/04-details-expanded.png): Задача, ID, Статус, Приоритет, Вердикт PASS, Run.
 4. клик «← К списку» → [возврат к списку](../tasks/T-331-evidence/live-cua/05-back-to-list.png) работает.
+5. клавиша Esc → [модалка закрылась](../tasks/T-331-evidence/live-cua/06-esc-closed.png), вернулся обычный чат.
 
 **Не проверено live:** прокрутка вниз для блока «Доказательства» после раскрытия подробностей. `scroll` вернул `FOREGROUND_REQUIRED`; `app.activate()` вернул `FOREGROUND_DENIED` (Windows refused foreground). После этого действия остановлены; ждём, пока владелец переведёт окно herness-ui в фокус. Это не провал UI, а ограничение проверки.
 **Скриншоты** лежат в [папке live-cua](../tasks/T-331-evidence/live-cua/03-result.png) (скопированы из CUA attachments; sha исходных CUA-изображений: 01 eec3fd3a…, 02 d3f0f1e9…, 03 f54b59ab…, 04 ab90cd8e…, 05 b7748a03…).
