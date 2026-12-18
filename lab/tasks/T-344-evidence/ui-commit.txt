@@ -1,0 +1,6 @@
+commit=c0ba4c7ca3936b8c21acafe4dd26025b7ff328a6
+subject=T-344/VF-343-1: Goal Map «Карта связей» narrow hint layout — reserve toolbar width and switch legend to short «панорама: фон · масштаб: колесо» (full text tooltip) when label area <350px; 1280x720 still full legend and byte-identical screenshots; regression test t344; release 166 lib + 14 bin passed; only this VF, no other P3 fixes.
+c0ba4c7 T-344/VF-343-1: Goal Map «Карта связей» narrow hint layout — reserve toolbar width and switch legend to short «панорама: фон · масштаб: колесо» (full text tooltip) when label area <350px; 1280x720 still full legend and byte-identical screenshots; regression test t344; release 166 lib + 14 bin passed; only this VF, no other P3 fixes.
+ src/app.rs | 91 +++++++++++++++++++++++++++++++++++++++++++++++++++-----------
+ 1 file changed, 75 insertions(+), 16 deletions(-)
+

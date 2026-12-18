@@ -1,0 +1,9 @@
+commit=c0ba4c7ca3936b8c21acafe4dd26025b7ff328a6; base=925d08b
+release_exe=C:\111\herness-ui-rs\target\release\herness-ui.exe
+release_sha256=22f4f65048ce41191fd899221146a32d8336819551927638b3ea85ffd4cb0426
+release_bytes=29695976
+debug_exe=C:\111\herness-ui-rs\target\debug\herness-ui.exe
+debug_sha256=90d15914c94a7e0f191ce2344bb05ffe77e79885d669733867915e5f42bd297d
+debug_bytes=356485589
+cargo_test_release=166 lib + 14 bin passed, 0 failed
+ui_push=403 remote archived/read-only (local commit only)

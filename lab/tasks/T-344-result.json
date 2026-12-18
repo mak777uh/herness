@@ -1,0 +1,76 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-344-VF343-1-NARROW-MAP-HINT.md",
+      "sha256": "e58d0ffaf32d65d469e57b90f63d77c9fb520d80f01cfdca914c0ef52d9da03f"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-344-evidence/report.json",
+      "sha256": "35fbffcadb886562fbc136e1b1151acd54174dafee5fec892c4d8d60c3376bdc"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-344-evidence/before-t343-map-selected-narrow-900x700.png",
+      "sha256": "940282f9d809a905eaca2dc9812705c8fad0ce8bdf12f684ef31f581e019647e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-344-evidence/before-t343-map-collapsed-narrow-900x700.png",
+      "sha256": "20f953fe7cbaa284cf8cc66fdc3b22109a7ddfd6322aac25853a22283ad53139"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-344-evidence/t344-map-selected-narrow-900x700.png",
+      "sha256": "0cd30169b1a3462d79fa0bb9f48e90fac3dc75d34cf1a9a592274fcc7c121d92"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-344-evidence/t344-map-collapsed-narrow-900x700.png",
+      "sha256": "c3a680ca0e4d0abc9de2e56bf39587ae9d7b1c3897aca8384d5a098ca650b55e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-344-evidence/t344-map-selected-1280x720.png",
+      "sha256": "5621bab98406c87bad8abdca3f65f3267e7e3b493f3c7d0108ae06033d7588c4"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-344-evidence/t344-map-collapsed-1280x720.png",
+      "sha256": "3b773ee708adf08886e8630a45e5646f61cb39bf84f7c396636dd35c14ec6ed9"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-344-evidence/ui-commit.txt",
+      "sha256": "e589cbfa4529ec16800ab80416af152a6f0dd14b7f0306068751eee8a6fe3d1f"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-344-evidence/ui.patch",
+      "sha256": "1261abdc2ddb4bc6655050b7c0f1f87749f3ca426f74bfeef7a1c84574aa5984"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-344-evidence/tests-t344.txt",
+      "sha256": "3fc2d3dc62d2db18745bc081bdd9618f21bad412ec6ae1c2cabf6bb4705c3293"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-344-evidence/tests-release.txt",
+      "sha256": "2f7e7410c3ab6e7c63020f7595847cb4b819c67b2b325a663fe491769a6ed981"
+    },
+    {
+      "kind": "test",
+      "ref": "herness-ui-rs c0ba4c7: cargo test --release 166 lib + 14 bin passed, 0 failed; t344 hint regression passed; 1280 map captures byte-identical T-343; narrow before/after evidence",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-344-evidence/build-info.txt",
+      "sha256": "1586f4674377af4b45cff6beca7c8e7ecab2ba47bbd8b3cfaceaf1d24c78a65c"
+    }
+  ],
+  "limitations": "T-344 local fix ready for lead live CUA/ui_evidence: only VF-343-1. herness-ui-rs commit c0ba4c7 on 925d08b (src/app.rs only): Goal Map «Карта связей» hint/toolbar row reserves 172px+8 gap for toolbar, allocates/truncates hint in remaining width, uses short «панорама: фон · масштаб: колесо» when label slot <350px (narrow 900x700), keeps full legend at 1280x720 plus full-text tooltip; buttons/%/zoom unchanged. 1280x720 selected/collapsed screenshots byte-identical to T-343; narrow selected/collapsed after screenshots show short hint with visible gap and fully visible Вписать/75%/−/+. cargo test --release 166 lib + 14 bin passed; new t344 test. Board T-344 left claimed for lead deploy + live CUA + ui_evidence; active GUI/runtime/data untouched; other P3 findings not touched; no new deps/network/powers; push herness-ui 403 archived/read-only."
+}
