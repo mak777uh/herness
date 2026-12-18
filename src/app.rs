@@ -16,6 +16,7 @@ use egui_commonmark::{CommonMarkCache, CommonMarkViewer};
 use herness_ui::attach;
 use herness_ui::board::{Board, BoardTask, TaskResult};
 use herness_ui::bridge;
+use herness_ui::dense_tasks::{self, DenseFilter, DenseStatusKind};
 use herness_ui::human;
 use herness_ui::live;
 use herness_ui::stream;
@@ -179,6 +180,9 @@ pub struct HerenessApp {
     board_show_pending: bool,
     board_show_completed: bool,
     board_selected: Option<String>,
+    /// D-128/T-326: additive read-only dense "Мои задачи" modal; off by default.
+    dense_tasks_open: bool,
+    dense_filter: DenseFilter,
     board_clear_done_confirm: Option<usize>,
     board_clear_all_confirm: Option<usize>,
     board_auto: bool,
@@ -424,9 +428,11 @@ impl HerenessApp {
             board_show_create: false,
             board_show_progress: shot_board_open != "none",
             board_show_pending: shot_board_open != "none",
-            board_show_completed: shot_board_open.contains("completed"),
-            board_selected: None,
-            board_clear_done_confirm: None,
+        board_show_completed: shot_board_open.contains("completed"),
+        board_selected: None,
+        dense_tasks_open: std::env::var("HERNESS_UI_DENSE_TASKS").ok().as_deref() == Some("1"),
+        dense_filter: DenseFilter::All,
+        board_clear_done_confirm: None,
             board_clear_all_confirm: None,
             board_auto: false,
             board_next_cell: 0,
@@ -2633,6 +2639,13 @@ impl HerenessApp {
                 {
                     self.board_show_create = !self.board_show_create;
                 }
+                if ui
+                    .small_btn_ui("Список")
+                    .on_hover_text("Мои задачи: плотный список (read-only)")
+                    .clicked()
+                {
+                    self.dense_tasks_open = true;
+                }
             });
         });
         ui.label(
@@ -3010,6 +3023,149 @@ impl HerenessApp {
                 },
                 BoardAction::OpenChat(owner, sid) => self.open_board_task_chat(&owner, &sid),
             }
+        }
+    }
+
+    /// D-128/T-326: additive read-only dense «Мои задачи» modal. It reads the
+    /// same `Board` as the existing sidebar and offers only real statuses;
+    /// no new fields/actions/powers and the old task UI stays the default.
+    fn dense_tasks_ui(&mut self, ctx: &egui::Context) {
+        if !self.dense_tasks_open {
+            return;
+        }
+        let content = ctx.content_rect();
+        let modal_w = (content.width() - 96.0).clamp(620.0, 1280.0);
+        let modal_h = (content.height() - 88.0).clamp(420.0, 760.0);
+        let main_id = self.current_main_id();
+        let tasks: Vec<BoardTask> = self
+            .board
+            .state
+            .tasks
+            .iter()
+            .filter(|task| task.main_id == main_id)
+            .cloned()
+            .collect();
+        let warning = self.board.warning.clone();
+        let mut close = false;
+        let response = egui::Modal::new(egui::Id::new("dense-tasks-modal"))
+            .frame(
+                Frame::new()
+                    .fill(PANEL)
+                    .stroke(Stroke::new(1.0, theme::BORDER_STRONG))
+                    .corner_radius(CornerRadius::same(12))
+                    .inner_margin(Margin::symmetric(18, 14)),
+            )
+            .show(ctx, |ui| {
+                ui.set_width(modal_w);
+                ui.horizontal(|ui| {
+                    ui.label(
+                        RichText::new("Мои задачи")
+                            .size(herness_ui::typography::px(23.0))
+                            .strong()
+                            .color(TEXT),
+                    );
+                    ui.label(
+                        RichText::new(format!("плотный список · {} задач", tasks.len()))
+                            .color(DIM)
+                            .size(herness_ui::typography::px(13.0)),
+                    );
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        if small_btn(ui, "Закрыть").clicked() {
+                            close = true;
+                        }
+                    });
+                });
+                ui.label(
+                    RichText::new("Плотный список v3 · только реальные поля tasks.json · сроки, решения и приёмка пока не хранятся в доске")
+                        .color(DIM)
+                        .size(herness_ui::typography::px(12.0)),
+                );
+                if let Some(warning) = &warning {
+                    ui.label(
+                        RichText::new(format!("Доска: {warning}"))
+                            .color(WARN)
+                            .size(herness_ui::typography::px(13.0)),
+                    );
+                }
+                ui.add_space(6.0);
+                let mut filter_changed: Option<DenseFilter> = None;
+                ui.horizontal_wrapped(|ui| {
+                    for filter in DenseFilter::ALL {
+                        let text = format!(
+                            "{} · {}",
+                            filter.label(),
+                            dense_tasks::count(&tasks, filter)
+                        );
+                        if nav_selectable(
+                            ui,
+                            self.dense_filter == filter,
+                            RichText::new(text).size(herness_ui::typography::px(13.0)),
+                        )
+                        .clicked()
+                        {
+                            filter_changed = Some(filter);
+                        }
+                    }
+                });
+                if let Some(filter) = filter_changed {
+                    self.dense_filter = filter;
+                }
+                ui.label(
+                    RichText::new("Сортировка: ожидают/блок. → в работе → выполнено; внутри — высокий приоритет")
+                        .color(DIM)
+                        .size(herness_ui::typography::px(12.0)),
+                );
+                ui.separator();
+                let rows = dense_tasks::build_rows(&tasks, self.dense_filter);
+                if rows.is_empty() {
+                    ui.label(
+                        RichText::new("В этом фильтре задач нет.")
+                            .color(DIM)
+                            .size(herness_ui::typography::px(14.0)),
+                    );
+                } else {
+                    ui.horizontal(|ui| {
+                        ui.add_sized(
+                            [116.0, 22.0],
+                            Label::new(
+                                RichText::new("СТАТУС")
+                                    .color(DIM)
+                                    .size(herness_ui::typography::px(11.0)),
+                            ),
+                        );
+                        ui.add_sized(
+                            [360.0, 22.0],
+                            Label::new(
+                                RichText::new("ЗАДАЧА")
+                                    .color(DIM)
+                                    .size(herness_ui::typography::px(11.0)),
+                            ),
+                        );
+                        ui.label(
+                            RichText::new("КРАТКИЙ РЕЗУЛЬТАТ")
+                                .color(DIM)
+                                .size(herness_ui::typography::px(11.0)),
+                        );
+                    });
+                    ScrollArea::vertical()
+                        .id_salt("dense-tasks-scroll")
+                        .auto_shrink([false, false])
+                        .max_height((modal_h - 178.0).max(200.0))
+                        .show_rows(ui, 31.0, rows.len(), |ui, range| {
+                            for row in &rows[range] {
+                                dense_row_ui(ui, row);
+                            }
+                        });
+                }
+                ui.add_space(4.0);
+                ui.label(
+                    RichText::new("Только чтение: изменения задач остаются в обычной панели «Задачи».")
+                        .color(DIM)
+                        .size(herness_ui::typography::px(12.0)),
+                );
+            });
+        if close || response.should_close() {
+            self.dense_tasks_open = false;
         }
     }
 
@@ -4583,6 +4739,7 @@ impl eframe::App for HerenessApp {
             });
         self.cell_archive_confirm_ui(&ctx);
         self.project_archive_confirm_ui(&ctx);
+        self.dense_tasks_ui(&ctx);
         self.shortcuts_help_ui(&ctx);
     }
 }
@@ -6317,6 +6474,74 @@ fn status_color_for_board(status: &str) -> Color32 {
         "blocked" => WARN,
         _ => DIM,
     }
+}
+
+/// One compact read-only row for the D-128 dense «Мои задачи» modal. The
+/// status dot/label, title and one-line preview come from dense_tasks::build_rows
+/// (real tasks.json only); no click actions or fake result labels.
+fn dense_row_ui(ui: &mut egui::Ui, row: &dense_tasks::DenseRow) {
+    let status_color = match row.status_kind {
+        DenseStatusKind::Pending => WARN,
+        DenseStatusKind::InProgress => ACCENT,
+        DenseStatusKind::Completed => OK,
+        DenseStatusKind::Blocked => BAD,
+        DenseStatusKind::Other => DIM,
+    };
+    let row_rect = ui
+        .allocate_ui_with_layout(
+            egui::vec2(ui.available_width(), 29.0),
+            Layout::left_to_right(Align::Center),
+            |ui| {
+                ui.spacing_mut().item_spacing.x = 8.0;
+                ui.add_sized(
+                    [116.0, 24.0],
+                    Label::new(
+                        RichText::new(format!("● {}", row.status_label))
+                            .color(status_color)
+                            .size(herness_ui::typography::px(12.5)),
+                    )
+                    .truncate(),
+                );
+                let title_color = if row.high_priority {
+                    WARN
+                } else if row.status_kind == DenseStatusKind::Completed {
+                    DIM
+                } else {
+                    TEXT
+                };
+                let title = if row.high_priority {
+                    format!("! {}", row.title)
+                } else {
+                    row.title.clone()
+                };
+                ui.add_sized(
+                    [360.0, 24.0],
+                    Label::new(
+                        RichText::new(title)
+                            .color(title_color)
+                            .size(herness_ui::typography::px(13.5)),
+                    )
+                    .truncate(),
+                );
+                let summary_w = (ui.available_width() - 4.0).max(80.0);
+                ui.add_sized(
+                    [summary_w, 24.0],
+                    Label::new(
+                        RichText::new(&row.summary)
+                            .color(DIM)
+                            .size(herness_ui::typography::px(12.5)),
+                    )
+                    .truncate(),
+                );
+            },
+        )
+        .response
+        .rect;
+    ui.painter().hline(
+        row_rect.x_range(),
+        row_rect.bottom(),
+        Stroke::new(1.0, theme::BORDER_SUBTLE),
+    );
 }
 
 #[allow(clippy::too_many_arguments)]
