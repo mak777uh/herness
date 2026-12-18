@@ -1,0 +1,41 @@
+{
+  "task": "T-346 task lifecycle reliability: design + slice 1",
+  "verdict": "PASS design + smallest implemented/tested slice; outbox/lease design-only not enabled; no new powers",
+  "slice1": {
+    "files": [
+      "core/task_protocol.py",
+      "bin/task_protocol.py",
+      "tests/t346_lifecycle_cases.py",
+      "tests/test_contracts.py",
+      "docs/TASK-LIFECYCLE-RELIABILITY.md"
+    ],
+    "changes": [
+      "load private sha256",
+      "interprocess board lock fcntl/msvcrt",
+      "TaskBoardConflict optimistic save",
+      "unique temp+fsync+atomic replace/crash cleanup",
+      "TaskBoard.mutate retry conflicts only",
+      "CLI claim/finish/plan use mutate"
+    ],
+    "compatibility": "board schema/status/verdict/owner/read-only unchanged; old in-memory TaskBoard(...).save works"
+  },
+  "design_only": [
+    "atomic claim+dispatch outbox/idempotent delivery",
+    "lease/heartbeat/expiry explicit lead/owner reaper",
+    "slice2/3 tests",
+    "schema migration decision"
+  ],
+  "tests": {
+    "t346_lifecycle": "8/8 rc0",
+    "plan_cases": "35/35 rc0",
+    "task_scope_cases": "20/20 rc0",
+    "task_protocol_validate": "OK 246 tasks",
+    "test_contracts": "local stops at T-157 due concurrent T-349 loopmod pin mismatch; T-346 helper passes"
+  },
+  "not_claimed": [
+    "outbox/lease implemented",
+    "new powers/agents/network/active",
+    "schema/status/verdict changes",
+    "automatic reaping"
+  ]
+}

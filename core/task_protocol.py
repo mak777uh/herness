@@ -13,7 +13,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
+import tempfile
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -58,6 +61,44 @@ def _created_before_ui_policy(value: object) -> bool:
 
 class TaskProtocolError(ValueError):
     """Задача/вердикт нарушает контракт: это отказ, а не замечание."""
+
+
+class TaskBoardConflict(TaskProtocolError):
+    """Оптимистический конфликт: доска изменилась после load до save."""
+
+
+@contextmanager
+def _board_lock(target: Path):
+    """Межпроцессная блокировка writer'а доски (отдельный lock-файл).
+
+    POSIX: fcntl.flock; Windows: msvcrt.locking. Блокировка снимается ОС при
+    падении процесса; lock-файл остаётся (удалять его между open/close нельзя).
+    """
+    lock_path = target.with_name(target.name + ".lock")
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(str(lock_path), os.O_CREAT | os.O_RDWR, 0o600)
+    try:
+        if os.name == "nt":
+            import msvcrt  # noqa: PLC0415 — Windows-only
+            if os.fstat(fd).st_size == 0:
+                os.write(fd, b"\0")
+            os.lseek(fd, 0, os.SEEK_SET)
+            msvcrt.locking(fd, msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl  # noqa: PLC0415 — POSIX-only
+            fcntl.flock(fd, fcntl.LOCK_EX)
+        yield
+    finally:
+        try:
+            if os.name == "nt":
+                import msvcrt  # noqa: PLC0415
+                os.lseek(fd, 0, os.SEEK_SET)
+                msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+            else:
+                import fcntl  # noqa: PLC0415
+                fcntl.flock(fd, fcntl.LOCK_UN)
+        finally:
+            os.close(fd)
 
 
 def utc_now() -> str:
@@ -350,6 +391,9 @@ class TaskBoard:
     schema: str = SCHEMA
     updated_at: str = field(default_factory=utc_now)
     tasks: list[Task] = field(default_factory=list)
+    # T-346: digest of the file bytes this board was loaded from; not serialized.
+    # A save refuses to overwrite a newer board; None keeps old in-memory fixtures.
+    _source_sha256: str | None = field(default=None, repr=False, compare=False)
 
     def validate(self) -> None:
         if self.schema != SCHEMA:
@@ -479,17 +523,63 @@ class TaskBoard:
 
     @classmethod
     def load(cls, path: str | Path) -> "TaskBoard":
-        return cls.from_dict(json.loads(Path(path).read_text(encoding="utf-8")))
+        raw = Path(path).read_bytes()
+        board = cls.from_dict(json.loads(raw.decode("utf-8")))
+        board._source_sha256 = hashlib.sha256(raw).hexdigest()
+        return board
 
     def save(self, path: str | Path) -> None:
         self.validate()
         target = Path(path)
         target.parent.mkdir(parents=True, exist_ok=True)
-        temp = target.with_suffix(target.suffix + ".tmp")
         # Board has a 1 MiB gate; indent=0 keeps one line per value while preserving headroom
         # (1 MiB gate reached with T-340; measured size ~959 KB vs ~1.048 MB with indent=1).
-        temp.write_text(json.dumps(self.as_dict(), ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
-        temp.replace(target)
+        payload = (json.dumps(self.as_dict(), ensure_ascii=False, indent=0) + "\n").encode("utf-8")
+        with _board_lock(target):
+            current = target.read_bytes() if target.exists() else None
+            if self._source_sha256 is not None:
+                current_sha = hashlib.sha256(current).hexdigest() if current is not None else None
+                if current_sha != self._source_sha256:
+                    raise TaskBoardConflict(
+                        f"{target}: доска изменилась после загрузки; перезагрузите и повторите"
+                    )
+            # Unique temp in target dir + atomic replace: a crash before replace leaves
+            # the previous board bytes intact; under the lock no stale .tmp can win.
+            fd, temp_name = tempfile.mkstemp(prefix=target.name + ".", suffix=".tmp",
+                                             dir=str(target.parent))
+            try:
+                with os.fdopen(fd, "wb") as handle:
+                    handle.write(payload)
+                    handle.flush()
+                    os.fsync(handle.fileno())
+                os.replace(temp_name, target)
+            except BaseException:
+                try:
+                    os.unlink(temp_name)
+                except OSError:
+                    pass
+                raise
+            self._source_sha256 = hashlib.sha256(payload).hexdigest()
+
+    @classmethod
+    def mutate(cls, path: str | Path, action, attempts: int = 8):
+        """Locked read-modify-write with retry on optimistic conflict.
+
+        The action gets a freshly loaded/validated board and returns its result.
+        On a conflict the board is reloaded; semantic errors (e.g. task already
+        claimed) propagate to the caller. No in-memory rollback is attempted.
+        """
+        last: TaskBoardConflict | None = None
+        for _ in range(max(1, int(attempts))):
+            board = cls.load(path)
+            board.validate()
+            result = action(board)
+            try:
+                board.save(path)
+                return result
+            except TaskBoardConflict as error:
+                last = error
+        raise last or TaskBoardConflict(f"{path}: конкурентное изменение доски")
 
 
 def _legacy_sort_key(item: dict) -> tuple:

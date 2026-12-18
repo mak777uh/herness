@@ -1,15 +1,15 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-18T21:14:54Z`; задач: 246; open: 4; active: 1; blocked: 56; done: 185; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-18T21:55:15Z`; задач: 246; open: 2; active: 1; blocked: 56; done: 187; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-346` — Task lifecycle reliability: file lock, atomic dispatch outbox, lease/heartbeat, crash recovery
-- acceptance: Design/tests/evidence; compatibility/regressions; no new powers; lead review.
+- `T-350` — D-139 task comments: per-task chat-like comment thread incl. voice dictation + all comments in executor context pack
+- acceptance: Design/UX/spec + owner-approved staged implementation; ui_impact=yes needs screenshots/tests/live ui_evidence; no new powers; QF-hold unchanged.
 
 ## Активные
 
-- `T-349` — F-AUD-2 P1: Landlock ruleset actually applied OR honest boundary docs; no false implication (openat2+seccomp) (owner: room-ui)
+- `T-347` — Independent acceptance: SUBMITTED → VERIFIED → ACCEPTED with separate verifier (design + slice) (owner: room-ui)
 
 ## Вопросы, требующие ответа
 

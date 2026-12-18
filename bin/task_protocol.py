@@ -69,9 +69,9 @@ def cmd_next(args: argparse.Namespace) -> int:
 
 def cmd_claim(args: argparse.Namespace) -> int:
     try:
-        board = _load(args.board)
-        task = board.claim(args.task, args.owner)
-        board.save(args.board)
+        task = TaskBoard.mutate(
+            args.board, lambda board: board.claim(args.task, args.owner)
+        )
     except (TaskProtocolError, OSError, json.JSONDecodeError) as error:
         return _print_error(error)
     print(f"claimed {task.id} -> {task.owner} at {task.claimed_at}")
@@ -81,15 +81,15 @@ def cmd_claim(args: argparse.Namespace) -> int:
 def cmd_plan(args: argparse.Namespace) -> int:
     """T-152: записать whole-list план в задачу доски (revision +1)."""
     try:
-        board = _load(args.board)
         if args.todos_file:
             todos = json.loads(Path(args.todos_file).read_text(encoding="utf-8"))
         else:
             todos = json.loads(args.todos or "[]")
         if isinstance(todos, dict):
             todos = todos.get("todos", todos.get("items", todos))
-        task = board.set_plan(args.task, todos)
-        board.save(args.board)
+        task = TaskBoard.mutate(
+            args.board, lambda board: board.set_plan(args.task, todos)
+        )
     except (TaskProtocolError, OSError, json.JSONDecodeError, ValueError) as error:
         return _print_error(error)
     plan = task.plan or {}
@@ -99,10 +99,10 @@ def cmd_plan(args: argparse.Namespace) -> int:
 
 def cmd_finish(args: argparse.Namespace) -> int:
     try:
-        board = _load(args.board)
         result = json.loads(Path(args.result).read_text(encoding="utf-8"))
-        task = board.finish(args.task, args.owner, result)
-        board.save(args.board)
+        task = TaskBoard.mutate(
+            args.board, lambda board: board.finish(args.task, args.owner, result)
+        )
     except (TaskProtocolError, OSError, json.JSONDecodeError) as error:
         return _print_error(error)
     print(f"done {task.id}: {task.verdict}; evidence {len(task.evidence)}; limitations: yes")

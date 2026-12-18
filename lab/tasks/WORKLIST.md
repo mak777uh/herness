@@ -1,25 +1,21 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-18T21:14:54Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-18T21:55:15Z`.
 
 ## Сводка
 - всего задач: 246
-- open: 4; active: 1; blocked: 56; done: 185
+- open: 2; active: 1; blocked: 56; done: 187
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-346` — Task lifecycle reliability: file lock, atomic dispatch outbox, lease/heartbeat, crash recovery
-  - goal: External architecture audit 18.12: make task lifecycle reliable under concurrency and crash. Design + tests first: interprocess board lock/optimistic revision; atomic claim+dispatch outbox or idempotent delivery; lease/heartbeat/expiry and crash recovery; preserve current read-only and owner boundaries; no new agents/powers.
-  - acceptance: Design/tests/evidence; compatibility/regressions; no new powers; lead review.
+- `T-350` — D-139 task comments: per-task chat-like comment thread incl. voice dictation + all comments in executor context pack
+  - goal: Owner 21:14: comment under any task (tree/map/queue), chat-like window, voice dictation; every new agent sees all task fields and owner comments and uses them. Design+implement separate taskcomments.json (herness.taskcomments.r1) append-only, strict; UI thread/input; external agent reload; comments included in brief/context pack; conflicts newest comment wins but shown. ui_impact=yes; no new STT service/powers.
+  - acceptance: Design/UX/spec + owner-approved staged implementation; ui_impact=yes needs screenshots/tests/live ui_evidence; no new powers; QF-hold unchanged.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-346` · impact 5 · L · tie 86 — Task lifecycle reliability: file lock, atomic dispatch outbox, lease/heartbeat, crash recovery
-  - acceptance: Design/tests/evidence; compatibility/regressions; no new powers; lead review.
-- `T-347` · impact 5 · L · tie 86 — Independent acceptance: SUBMITTED → VERIFIED → ACCEPTED with separate verifier (design + slice)
-  - acceptance: Design/tests/evidence; compatibility/regressions; no new powers; lead review.
 - `T-350` · impact 4 · L · tie 80 — D-139 task comments: per-task chat-like comment thread incl. voice dictation + all comments in executor context pack
   - acceptance: Design/UX/spec + owner-approved staged implementation; ui_impact=yes needs screenshots/tests/live ui_evidence; no new powers; QF-hold unchanged.
 - `T-351` · impact 4 · L · tie 80 — D-140 auto-pool design: auto checkboxes on goals/tasks, two scoped worker slots (global pool or own subgoals), claim→execute→submit→main/owner accept
@@ -27,7 +23,7 @@
 
 ## Активные
 
-- `T-349` — F-AUD-2 P1: Landlock ruleset actually applied OR honest boundary docs; no false implication (openat2+seccomp) · owner: room-ui · status: claimed
+- `T-347` — Independent acceptance: SUBMITTED → VERIFIED → ACCEPTED with separate verifier (design + slice) · owner: room-ui · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -146,6 +142,8 @@
 
 ## Закрытые (последние)
 
+- `T-346` — PASS · 2026-12-18T21:55:15Z — Task lifecycle reliability: file lock, atomic dispatch outbox, lease/heartbeat, crash recovery
+- `T-349` — PASS · 2026-12-18T21:38:17Z — F-AUD-2 P1: Landlock ruleset actually applied OR honest boundary docs; no false implication (openat2+seccomp)
 - `T-348` — PASS · 2026-12-18T21:14:54Z — F-AUD-1 P1: verify and close seccomp AF_PACKET/other-family bypass — allowlist patch + guest negative controls
 - `T-345` — PASS · 2026-12-18T20:29:06Z — D-138 Goal Map R3: third tab «Очередь» + taskqueue.json + queue badges/spinner/waiting-owner/task summaries on tree and graph; drag/↑↓ reorder
 - `T-344` — PASS · 2026-12-18T18:34:51Z — VF-343-1 P3 fix: narrow 900x700 Goal Map «Карта связей» hint clipped by toolbar — shorten/wrap/hide hint at narrow, new screenshot/regression
@@ -164,8 +162,6 @@
 - `T-331` — PASS · 2026-12-18T01:55:33Z — BUG T-329 live: row click does not open result (labels likely intercept pointer) — fix + tests
 - `T-330` — PASS · 2026-12-18T01:41:02Z — D-130 pilot task 2: one owner decision card on T-319 → Decision contract R0 (design only)
 - `T-329` — PASS · 2026-12-18T01:05:28Z — D-130 follow-up: read-only «Результат» by clicking a task — short answer + collapsed details/evidence on existing TaskResult
-- `T-328` — PASS · 2026-12-18T00:56:29Z — D-130 Pilot A: owner-A test tasks ↔ agent-mediator; let the interface emerge from real work
-- `T-327` — PASS · 2026-12-18T00:49:44Z — D-129 self-test actual UI: deploy T-326 slice under active-guard, CUA screenshot, evaluate and iterate
 
 ## Stuck-guard
 
