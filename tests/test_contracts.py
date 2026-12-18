@@ -1359,6 +1359,69 @@ def _():
     assert "FAIL" in report and "сломан check_lab" in report
 
 
+@case("D-136: отсутствие ui_impact — legacy только до cutoff, после него unknown", False)
+def _():
+    common = {
+        "id": "T-901", "title": "UI classification", "kind": "build",
+        "goal": "g", "acceptance": "a", "status": "open",
+    }
+    old = Task.from_dict({**common, "created_at": "2026-12-18T15:54:59Z"})
+    new = Task.from_dict({**common, "created_at": "2026-12-18T15:55:01Z"})
+    assert old.ui_impact == "legacy"
+    assert new.ui_impact == "unknown"
+    old.validate()
+    new.validate()
+
+
+@case("D-136: новая задача не может самоназначить ui_impact=legacy", True)
+def _():
+    task = Task.from_dict({
+        "id": "T-902", "title": "Bypass", "kind": "build", "goal": "g",
+        "acceptance": "a", "status": "open", "created_at": "2026-12-18T16:00:00Z",
+        "ui_impact": "legacy",
+    })
+    task.validate()
+
+
+@case("D-136: PASS UI-задачи требует ui_evidence, связанный с хешированным отчётом", True)
+def _():
+    task = Task(
+        id="T-903", title="UI change", kind="build", goal="g", acceptance="a",
+        status="claimed", owner="lead", claimed_at="2026-12-18T16:00:00Z",
+        ui_impact="yes", ui_note="Изменён видимый экран",
+    )
+    board = TaskBoard(tasks=[task])
+    board.finish("T-903", "lead", {
+        "verdict": "PASS",
+        "evidence": [
+            {"kind": "test", "ref": "cargo test --release", "rc": 0},
+            {"kind": "report", "ref": "lab/reports/T-903-UI.md", "sha256": "a" * 64},
+        ],
+        "limitations": "Ограничения перечислены в отчёте",
+        "ui_evidence": "CUA: кнопка нажата, результат виден; скриншоты в lab/tasks/T-903-evidence/",
+    })
+
+
+@case("D-136: PASS UI-задачи принимает ссылку на конкретный хешированный отчёт", False)
+def _():
+    task = Task(
+        id="T-904", title="UI change", kind="build", goal="g", acceptance="a",
+        status="claimed", owner="lead", claimed_at="2026-12-18T16:00:00Z",
+        ui_impact="yes", ui_note="Изменён видимый экран",
+    )
+    board = TaskBoard(tasks=[task])
+    board.finish("T-904", "lead", {
+        "verdict": "PASS",
+        "evidence": [
+            {"kind": "test", "ref": "cargo test --release", "rc": 0},
+            {"kind": "report", "ref": "lab/reports/T-904-UI.md", "sha256": "b" * 64},
+        ],
+        "limitations": "Только один экран",
+        "ui_evidence": "CUA: проверен сценарий; подробности: lab/reports/T-904-UI.md",
+    })
+    assert task.status == "done"
+
+
 def main() -> int:
     failed = 0
     for name, should_raise, fn in CASES:

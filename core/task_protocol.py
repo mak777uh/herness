@@ -38,6 +38,22 @@ EVIDENCE_KINDS = ("command", "test", "ci", "file", "report", "prereg", "question
 # D-136 (owner): every new task must say whether it touches the shell UI;
 # "legacy" = task created before the field existed, "unknown" = omission.
 UI_IMPACTS = ("legacy", "unknown", "yes", "no")
+# D-136 became active at 18:55 MSK (15:55 UTC) on 2026-12-18.
+# Only tasks created before this instant may inherit the legacy exemption.
+UI_IMPACT_POLICY_AT = datetime(2026, 12, 18, 15, 55, tzinfo=timezone.utc)
+
+
+def _created_before_ui_policy(value: object) -> bool:
+    """Return True only for an unambiguous, timezone-aware pre-D-136 timestamp."""
+    if not isinstance(value, str) or not value.strip():
+        return False
+    try:
+        created = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    if created.tzinfo is None:
+        return False
+    return created.astimezone(timezone.utc) < UI_IMPACT_POLICY_AT
 
 
 class TaskProtocolError(ValueError):
@@ -217,6 +233,10 @@ class Task:
             _text(blocker, f"{self.id}.blocked_by")
         if self.ui_impact not in UI_IMPACTS:
             raise TaskProtocolError(f"{self.id}.ui_impact: неизвестное значение {self.ui_impact!r}")
+        if self.ui_impact == "legacy" and not _created_before_ui_policy(self.created_at):
+            raise TaskProtocolError(
+                f"{self.id}: ui_impact=legacy разрешён только задачам, созданным до D-136"
+            )
         if self.ui_impact in ("yes", "no") and not self.ui_note:
             raise TaskProtocolError(f"{self.id}: ui_impact={self.ui_impact} требует ui_note")
         if self.ui_note is not None:
@@ -224,10 +244,20 @@ class Task:
         if self.ui_evidence is not None:
             _text(self.ui_evidence, f"{self.id}.ui_evidence")
         if (self.status == "done" and self.ui_impact == "yes"
-                and self.verdict in ("PASS", "PARTIAL") and not self.ui_evidence):
-            raise TaskProtocolError(
-                f"{self.id}: ui_impact=yes требует ui_evidence (что изменено/как проверено) при закрытии"
-            )
+                and self.verdict in ("PASS", "PARTIAL")):
+            if not self.ui_evidence:
+                raise TaskProtocolError(
+                    f"{self.id}: ui_impact=yes требует ui_evidence (что изменено/как проверено) при закрытии"
+                )
+            hashed_ui_refs = [
+                item.ref for item in self.evidence
+                if item.kind in ("file", "report") and item.sha256
+            ]
+            if not any(ref in self.ui_evidence for ref in hashed_ui_refs):
+                raise TaskProtocolError(
+                    f"{self.id}: ui_evidence должен ссылаться на конкретный file/report "
+                    "из evidence с SHA-256"
+                )
         if self.plan is not None:
             try:
                 validate_plan(self.plan)
@@ -303,7 +333,11 @@ class Task:
             trace_id=data.get("trace_id"),
             blocked_by=tuple(str(item) for item in blocked),
             plan=data.get("plan") if isinstance(data.get("plan"), dict) else None,
-            ui_impact=str(data.get("ui_impact") or "legacy"),
+            ui_impact=(
+                str(data.get("ui_impact"))
+                if data.get("ui_impact") is not None
+                else ("legacy" if _created_before_ui_policy(data.get("created_at")) else "unknown")
+            ),
             ui_note=data.get("ui_note"),
             ui_evidence=data.get("ui_evidence"),
         )
