@@ -1,0 +1,9 @@
+rc 0
+callgraph: файлов 16, функций 302, авторизовано 220, macro-узлов 0, рёбер 597, sink 36
+корней 7, нарушений 0
+Вердикт: PASS
+   Compiling callgraph v0.1.0 (/mnt/c/Users/Admin/Documents/Qoder/2026-11-23/59e41fc7/herness/tools/callgraph)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 24.71s
+     Running `target/debug/callgraph --src ../../core-rs/src --clippy ../../core-rs/clippy.toml --out ../../research/outputs/.callgraph-report.tmp.json`
+
+updated C:\111\herness\research\outputs\callgraph-report.json bytes 5211
