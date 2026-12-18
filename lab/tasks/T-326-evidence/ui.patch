@@ -1,0 +1,596 @@
+From 31475c0605cba3f532241c5e6d1881915d39c5ec Mon Sep 17 00:00:00 2001
+From: herness-ui <herness-ui@localhost>
+Date: Fri, 18 Dec 2026 03:20:03 +0300
+Subject: [PATCH] =?UTF-8?q?T-326/D-128:=20read-only=20dense=20=C2=AB=D0=9C?=
+ =?UTF-8?q?=D0=BE=D0=B8=20=D0=B7=D0=B0=D0=B4=D0=B0=D1=87=D0=B8=C2=BB=20sli?=
+ =?UTF-8?q?ce=20=E2=80=94=20additive=20modal=20from=20real=20tasks.json=20?=
+ =?UTF-8?q?(statuses=20=D0=BE=D0=B6=D0=B8=D0=B4=D0=B0=D0=B5=D1=82/=D0=B2?=
+ =?UTF-8?q?=D1=8B=D0=BF=D0=BE=D0=BB=D0=BD=D1=8F=D0=B5=D1=82=D1=81=D1=8F/?=
+ =?UTF-8?q?=D0=B2=D1=8B=D0=BF=D0=BE=D0=BB=D0=BD=D0=B5=D0=BD=D0=B0,=20high?=
+ =?UTF-8?q?=20priority=20within=20status,=20one-line=20humanized=20result/?=
+ =?UTF-8?q?description),=20filters=20by=20real=20statuses,=20100=20tasks?=
+ =?UTF-8?q?=20scroll;=20sidebar=20=C2=AB=D0=A1=D0=BF=D0=B8=D1=81=D0=BE?=
+ =?UTF-8?q?=D0=BA=C2=BB=20entry;=20env=20HERNESS=5FUI=5FDENSE=5FTASKS=3D1?=
+ =?UTF-8?q?=20for=20temp=20screenshots;=20data=20gaps=20(no=20=D0=B6=D0=B4?=
+ =?UTF-8?q?=D1=91=D1=82=20=D0=B2=D0=B0=D1=81/=D0=BD=D0=B0=20=D0=BF=D1=80?=
+ =?UTF-8?q?=D0=B8=D1=91=D0=BC=D0=BA=D0=B5,=20due=20date,=20decision/accept?=
+ =?UTF-8?q?ance,=20structured=20evidence)=20not=20faked;=20no=20runtime/de?=
+ =?UTF-8?q?ploy/new=20powers;=20144=20lib=20+=204=20bin=20release=20tests?=
+ =?UTF-8?q?=20pass.?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ src/app.rs         | 231 ++++++++++++++++++++++++++++++++++++++-
+ src/dense_tasks.rs | 261 +++++++++++++++++++++++++++++++++++++++++++++
+ src/lib.rs         |   1 +
+ 3 files changed, 490 insertions(+), 3 deletions(-)
+ create mode 100644 src/dense_tasks.rs
+
+diff --git a/src/app.rs b/src/app.rs
+index 9370b1c..044ea97 100644
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -16,6 +16,7 @@ use egui_commonmark::{CommonMarkCache, CommonMarkViewer};
+ use herness_ui::attach;
+ use herness_ui::board::{Board, BoardTask, TaskResult};
+ use herness_ui::bridge;
++use herness_ui::dense_tasks::{self, DenseFilter, DenseStatusKind};
+ use herness_ui::human;
+ use herness_ui::live;
+ use herness_ui::stream;
+@@ -179,6 +180,9 @@ pub struct HerenessApp {
+     board_show_pending: bool,
+     board_show_completed: bool,
+     board_selected: Option<String>,
++    /// D-128/T-326: additive read-only dense "Мои задачи" modal; off by default.
++    dense_tasks_open: bool,
++    dense_filter: DenseFilter,
+     board_clear_done_confirm: Option<usize>,
+     board_clear_all_confirm: Option<usize>,
+     board_auto: bool,
+@@ -424,9 +428,11 @@ impl HerenessApp {
+             board_show_create: false,
+             board_show_progress: shot_board_open != "none",
+             board_show_pending: shot_board_open != "none",
+-            board_show_completed: shot_board_open.contains("completed"),
+-            board_selected: None,
+-            board_clear_done_confirm: None,
++        board_show_completed: shot_board_open.contains("completed"),
++        board_selected: None,
++        dense_tasks_open: std::env::var("HERNESS_UI_DENSE_TASKS").ok().as_deref() == Some("1"),
++        dense_filter: DenseFilter::All,
++        board_clear_done_confirm: None,
+             board_clear_all_confirm: None,
+             board_auto: false,
+             board_next_cell: 0,
+@@ -2633,6 +2639,13 @@ impl HerenessApp {
+                 {
+                     self.board_show_create = !self.board_show_create;
+                 }
++                if ui
++                    .small_btn_ui("Список")
++                    .on_hover_text("Мои задачи: плотный список (read-only)")
++                    .clicked()
++                {
++                    self.dense_tasks_open = true;
++                }
+             });
+         });
+         ui.label(
+@@ -3013,6 +3026,149 @@ impl HerenessApp {
+         }
+     }
+ 
++    /// D-128/T-326: additive read-only dense «Мои задачи» modal. It reads the
++    /// same `Board` as the existing sidebar and offers only real statuses;
++    /// no new fields/actions/powers and the old task UI stays the default.
++    fn dense_tasks_ui(&mut self, ctx: &egui::Context) {
++        if !self.dense_tasks_open {
++            return;
++        }
++        let content = ctx.content_rect();
++        let modal_w = (content.width() - 96.0).clamp(620.0, 1280.0);
++        let modal_h = (content.height() - 88.0).clamp(420.0, 760.0);
++        let main_id = self.current_main_id();
++        let tasks: Vec<BoardTask> = self
++            .board
++            .state
++            .tasks
++            .iter()
++            .filter(|task| task.main_id == main_id)
++            .cloned()
++            .collect();
++        let warning = self.board.warning.clone();
++        let mut close = false;
++        let response = egui::Modal::new(egui::Id::new("dense-tasks-modal"))
++            .frame(
++                Frame::new()
++                    .fill(PANEL)
++                    .stroke(Stroke::new(1.0, theme::BORDER_STRONG))
++                    .corner_radius(CornerRadius::same(12))
++                    .inner_margin(Margin::symmetric(18, 14)),
++            )
++            .show(ctx, |ui| {
++                ui.set_width(modal_w);
++                ui.horizontal(|ui| {
++                    ui.label(
++                        RichText::new("Мои задачи")
++                            .size(herness_ui::typography::px(23.0))
++                            .strong()
++                            .color(TEXT),
++                    );
++                    ui.label(
++                        RichText::new(format!("плотный список · {} задач", tasks.len()))
++                            .color(DIM)
++                            .size(herness_ui::typography::px(13.0)),
++                    );
++                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
++                        if small_btn(ui, "Закрыть").clicked() {
++                            close = true;
++                        }
++                    });
++                });
++                ui.label(
++                    RichText::new("Плотный список v3 · только реальные поля tasks.json · сроки, решения и приёмка пока не хранятся в доске")
++                        .color(DIM)
++                        .size(herness_ui::typography::px(12.0)),
++                );
++                if let Some(warning) = &warning {
++                    ui.label(
++                        RichText::new(format!("Доска: {warning}"))
++                            .color(WARN)
++                            .size(herness_ui::typography::px(13.0)),
++                    );
++                }
++                ui.add_space(6.0);
++                let mut filter_changed: Option<DenseFilter> = None;
++                ui.horizontal_wrapped(|ui| {
++                    for filter in DenseFilter::ALL {
++                        let text = format!(
++                            "{} · {}",
++                            filter.label(),
++                            dense_tasks::count(&tasks, filter)
++                        );
++                        if nav_selectable(
++                            ui,
++                            self.dense_filter == filter,
++                            RichText::new(text).size(herness_ui::typography::px(13.0)),
++                        )
++                        .clicked()
++                        {
++                            filter_changed = Some(filter);
++                        }
++                    }
++                });
++                if let Some(filter) = filter_changed {
++                    self.dense_filter = filter;
++                }
++                ui.label(
++                    RichText::new("Сортировка: ожидают/блок. → в работе → выполнено; внутри — высокий приоритет")
++                        .color(DIM)
++                        .size(herness_ui::typography::px(12.0)),
++                );
++                ui.separator();
++                let rows = dense_tasks::build_rows(&tasks, self.dense_filter);
++                if rows.is_empty() {
++                    ui.label(
++                        RichText::new("В этом фильтре задач нет.")
++                            .color(DIM)
++                            .size(herness_ui::typography::px(14.0)),
++                    );
++                } else {
++                    ui.horizontal(|ui| {
++                        ui.add_sized(
++                            [116.0, 22.0],
++                            Label::new(
++                                RichText::new("СТАТУС")
++                                    .color(DIM)
++                                    .size(herness_ui::typography::px(11.0)),
++                            ),
++                        );
++                        ui.add_sized(
++                            [360.0, 22.0],
++                            Label::new(
++                                RichText::new("ЗАДАЧА")
++                                    .color(DIM)
++                                    .size(herness_ui::typography::px(11.0)),
++                            ),
++                        );
++                        ui.label(
++                            RichText::new("КРАТКИЙ РЕЗУЛЬТАТ")
++                                .color(DIM)
++                                .size(herness_ui::typography::px(11.0)),
++                        );
++                    });
++                    ScrollArea::vertical()
++                        .id_salt("dense-tasks-scroll")
++                        .auto_shrink([false, false])
++                        .max_height((modal_h - 178.0).max(200.0))
++                        .show_rows(ui, 31.0, rows.len(), |ui, range| {
++                            for row in &rows[range] {
++                                dense_row_ui(ui, row);
++                            }
++                        });
++                }
++                ui.add_space(4.0);
++                ui.label(
++                    RichText::new("Только чтение: изменения задач остаются в обычной панели «Задачи».")
++                        .color(DIM)
++                        .size(herness_ui::typography::px(12.0)),
++                );
++            });
++        if close || response.should_close() {
++            self.dense_tasks_open = false;
++        }
++    }
++
+     /// T-134: read-only панель заявок self-spawn (T-130). Owner-gate: approve/deny
+     /// делает только владелец через CLI; UI не вызывает approve/deny и не пишет state.
+     fn spawn_panel_ui(&mut self, ui: &mut egui::Ui) {
+@@ -4583,6 +4739,7 @@ impl eframe::App for HerenessApp {
+             });
+         self.cell_archive_confirm_ui(&ctx);
+         self.project_archive_confirm_ui(&ctx);
++        self.dense_tasks_ui(&ctx);
+         self.shortcuts_help_ui(&ctx);
+     }
+ }
+@@ -6319,6 +6476,74 @@ fn status_color_for_board(status: &str) -> Color32 {
+     }
+ }
+ 
++/// One compact read-only row for the D-128 dense «Мои задачи» modal. The
++/// status dot/label, title and one-line preview come from dense_tasks::build_rows
++/// (real tasks.json only); no click actions or fake result labels.
++fn dense_row_ui(ui: &mut egui::Ui, row: &dense_tasks::DenseRow) {
++    let status_color = match row.status_kind {
++        DenseStatusKind::Pending => WARN,
++        DenseStatusKind::InProgress => ACCENT,
++        DenseStatusKind::Completed => OK,
++        DenseStatusKind::Blocked => BAD,
++        DenseStatusKind::Other => DIM,
++    };
++    let row_rect = ui
++        .allocate_ui_with_layout(
++            egui::vec2(ui.available_width(), 29.0),
++            Layout::left_to_right(Align::Center),
++            |ui| {
++                ui.spacing_mut().item_spacing.x = 8.0;
++                ui.add_sized(
++                    [116.0, 24.0],
++                    Label::new(
++                        RichText::new(format!("● {}", row.status_label))
++                            .color(status_color)
++                            .size(herness_ui::typography::px(12.5)),
++                    )
++                    .truncate(),
++                );
++                let title_color = if row.high_priority {
++                    WARN
++                } else if row.status_kind == DenseStatusKind::Completed {
++                    DIM
++                } else {
++                    TEXT
++                };
++                let title = if row.high_priority {
++                    format!("! {}", row.title)
++                } else {
++                    row.title.clone()
++                };
++                ui.add_sized(
++                    [360.0, 24.0],
++                    Label::new(
++                        RichText::new(title)
++                            .color(title_color)
++                            .size(herness_ui::typography::px(13.5)),
++                    )
++                    .truncate(),
++                );
++                let summary_w = (ui.available_width() - 4.0).max(80.0);
++                ui.add_sized(
++                    [summary_w, 24.0],
++                    Label::new(
++                        RichText::new(&row.summary)
++                            .color(DIM)
++                            .size(herness_ui::typography::px(12.5)),
++                    )
++                    .truncate(),
++                );
++            },
++        )
++        .response
++        .rect;
++    ui.painter().hline(
++        row_rect.x_range(),
++        row_rect.bottom(),
++        Stroke::new(1.0, theme::BORDER_SUBTLE),
++    );
++}
++
+ #[allow(clippy::too_many_arguments)]
+ fn board_group_ui(
+     ui: &mut egui::Ui,
+diff --git a/src/dense_tasks.rs b/src/dense_tasks.rs
+new file mode 100644
+index 0000000..2f478c7
+--- /dev/null
++++ b/src/dense_tasks.rs
+@@ -0,0 +1,261 @@
++//! D-128/T-326: read-only projection of the real task board for the dense
++//! «Мои задачи» slice. No new task fields, no mutations and no synthetic
++//! production data: rows only reflect what is present in `tasks.json`.
++
++use crate::board::BoardTask;
++use crate::cells::truncate_title;
++use crate::human;
++
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub enum DenseFilter {
++    All,
++    Pending,
++    InProgress,
++    Completed,
++}
++
++impl DenseFilter {
++    pub const ALL: [DenseFilter; 4] = [
++        DenseFilter::All,
++        DenseFilter::Pending,
++        DenseFilter::InProgress,
++        DenseFilter::Completed,
++    ];
++
++    /// Only real BoardTask statuses are offered; "ждёт вас"/"на приёмке" do
++    /// not exist in tasks.json yet and are deliberately not invented here.
++    pub fn label(self) -> &'static str {
++        match self {
++            DenseFilter::All => "Все",
++            DenseFilter::Pending => "Ожидают",
++            DenseFilter::InProgress => "В работе",
++            DenseFilter::Completed => "Выполнено",
++        }
++    }
++
++    pub fn matches(self, status: &str) -> bool {
++        match self {
++            DenseFilter::All => true,
++            DenseFilter::Pending => status == "pending",
++            DenseFilter::InProgress => status == "in_progress",
++            DenseFilter::Completed => status == "completed",
++        }
++    }
++}
++
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub enum DenseStatusKind {
++    Pending,
++    InProgress,
++    Completed,
++    Blocked,
++    Other,
++}
++
++pub fn status_kind(status: &str) -> DenseStatusKind {
++    match status {
++        "pending" => DenseStatusKind::Pending,
++        "in_progress" => DenseStatusKind::InProgress,
++        "completed" => DenseStatusKind::Completed,
++        "blocked" => DenseStatusKind::Blocked,
++        _ => DenseStatusKind::Other,
++    }
++}
++
++/// Short, honest status labels for the existing three-state board. `pending`
++/// is not renamed to "ждёт вас": that would imply an owner-decision flow that
++/// the current data does not have.
++pub fn status_label(status: &str) -> &'static str {
++    match status {
++        "pending" => "ожидает",
++        "in_progress" => "выполняется",
++        "completed" => "выполнена",
++        "blocked" => "заблокирована",
++        _ => "?",
++    }
++}
++
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub struct DenseRow {
++    pub id: String,
++    pub title: String,
++    pub summary: String,
++    pub status_label: &'static str,
++    pub status_kind: DenseStatusKind,
++    pub high_priority: bool,
++}
++
++fn collapse_ws(text: &str) -> String {
++    text.split_whitespace().collect::<Vec<_>>().join(" ")
++}
++
++/// One-line result preview from existing data only: humanized TaskResult.answer
++/// (falling back to evidence), else the task description, else an em dash.
++/// It does not invent a "готово" prefix for tasks without a result.
++pub fn summary(task: &BoardTask, max_chars: usize) -> String {
++    if let Some(result) = &task.result {
++        let human_answer = collapse_ws(&human::human_from_raw(&result.answer, &result.verdict));
++        if !human_answer.is_empty() {
++            return truncate_title(&human_answer, max_chars);
++        }
++        let evidence = collapse_ws(&result.evidence);
++        if !evidence.is_empty() {
++            return truncate_title(&evidence, max_chars);
++        }
++    }
++    let description = collapse_ws(&task.description);
++    if !description.is_empty() {
++        return truncate_title(&description, max_chars);
++    }
++    "—".to_string()
++}
++
++fn status_rank(status: &str) -> u8 {
++    match status {
++        "blocked" => 0,
++        "pending" => 0,
++        "in_progress" => 1,
++        "completed" => 2,
++        _ => 3,
++    }
++}
++
++/// Read-only rows for the modal: filter by the real status, pending/blocked
++/// first, then in-progress, then completed; inside each status high priority
++/// first. No due-date or "requires decision" ordering is claimed because
++/// tasks.json has neither field; see the T-326 data-gap report.
++pub fn build_rows(tasks: &[BoardTask], filter: DenseFilter) -> Vec<DenseRow> {
++    let mut selected: Vec<&BoardTask> = tasks
++        .iter()
++        .filter(|task| filter.matches(&task.status))
++        .collect();
++    selected.sort_by_key(|task| {
++        (
++            status_rank(&task.status),
++            if task.priority == "high" { 0u8 } else { 1u8 },
++        )
++    });
++    selected
++        .into_iter()
++        .map(|task| DenseRow {
++            id: task.id.clone(),
++            title: task.subject.clone(),
++            summary: summary(task, 120),
++            status_label: status_label(&task.status),
++            status_kind: status_kind(&task.status),
++            high_priority: task.priority == "high",
++        })
++        .collect()
++}
++
++pub fn count(tasks: &[BoardTask], filter: DenseFilter) -> usize {
++    tasks.iter().filter(|task| filter.matches(&task.status)).count()
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::board::TaskResult;
++
++    fn task(id: &str, status: &str, priority: &str) -> BoardTask {
++        BoardTask {
++            id: id.to_string(),
++            subject: format!("Задача {id}"),
++            description: String::new(),
++            status: status.to_string(),
++            owner: None,
++            created_by: "owner".to_string(),
++            created_at: "2026-12-18T00:00:00".to_string(),
++            claimed_at: None,
++            completed_at: None,
++            blocked_by: Vec::new(),
++            result: None,
++            priority: priority.to_string(),
++            tags: Vec::new(),
++            session_id: None,
++            main_id: "main".to_string(),
++            plan: None,
++        }
++    }
++
++    #[test]
++    fn statuses_are_honest_and_not_invented() {
++        assert_eq!(status_label("pending"), "ожидает");
++        assert_eq!(status_label("in_progress"), "выполняется");
++        assert_eq!(status_label("completed"), "выполнена");
++        assert_eq!(status_label("unknown"), "?");
++        assert_ne!(status_label("pending"), "ждёт вас");
++    }
++
++    #[test]
++    fn rows_filter_real_statuses_and_keep_all() {
++        let tasks = vec![
++            task("1", "pending", "normal"),
++            task("2", "in_progress", "normal"),
++            task("3", "completed", "normal"),
++            task("4", "pending", "high"),
++        ];
++        assert_eq!(build_rows(&tasks, DenseFilter::All).len(), 4);
++        assert_eq!(build_rows(&tasks, DenseFilter::Pending).len(), 2);
++        assert_eq!(build_rows(&tasks, DenseFilter::InProgress).len(), 1);
++        assert_eq!(build_rows(&tasks, DenseFilter::Completed).len(), 1);
++        assert_eq!(count(&tasks, DenseFilter::Pending), 2);
++    }
++
++    #[test]
++    fn pending_then_progress_then_completed_and_high_priority_within_status() {
++        let tasks = vec![
++            task("done", "completed", "normal"),
++            task("pending", "pending", "normal"),
++            task("progress", "in_progress", "normal"),
++            task("high", "pending", "high"),
++        ];
++        let ids: Vec<_> = build_rows(&tasks, DenseFilter::All)
++            .into_iter()
++            .map(|row| row.id)
++            .collect();
++        assert_eq!(ids, vec!["high", "pending", "progress", "done"]);
++    }
++
++    #[test]
++    fn summary_uses_real_result_then_description_never_panics() {
++        let mut with_result = task("1", "completed", "normal");
++        with_result.result = Some(TaskResult {
++            verdict: "PASS".to_string(),
++            answer: "Готово: сводка на одну страницу.\nВторая строка".to_string(),
++            run_id: "r1".to_string(),
++            evidence: "3 источника".to_string(),
++        });
++        assert_eq!(summary(&with_result, 120), "Готово: сводка на одну страницу. Вторая строка");
++
++        let mut with_desc = task("2", "pending", "normal");
++        with_desc.description = "Собрать 4 условия и 2 риска".to_string();
++        assert_eq!(summary(&with_desc, 120), "Собрать 4 условия и 2 риска");
++
++        assert_eq!(summary(&task("3", "pending", "normal"), 120), "—");
++    }
++
++    #[test]
++    fn dense_rows_keep_all_100_real_rows() {
++        let tasks: Vec<_> = (0..100)
++            .map(|i| {
++                let status = if i < 7 {
++                    "pending"
++                } else if i < 12 {
++                    "in_progress"
++                } else {
++                    "completed"
++                };
++                task(&formatted_id(i), status, if i % 9 == 0 { "high" } else { "normal" })
++            })
++            .collect();
++        let rows = build_rows(&tasks, DenseFilter::All);
++        assert_eq!(rows.len(), 100);
++        assert_eq!(rows.iter().filter(|r| r.high_priority).count(), 12);
++        assert!(rows.iter().all(|r| !r.title.contains('∞')));
++    }
++
++    fn formatted_id(i: usize) -> String {
++        format!("task-{i}")
++    }
++}
+diff --git a/src/lib.rs b/src/lib.rs
+index 8deab49..633b4ca 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -16,6 +16,7 @@ pub mod board;
+ pub mod bridge;
+ pub mod cells;
+ pub mod composer;
++pub mod dense_tasks;
+ pub mod live;
+ pub mod metrics;
+ pub mod plan;
+-- 
+2.53.0.windows.1
+
