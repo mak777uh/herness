@@ -90,7 +90,38 @@
       "kind": "test",
       "ref": "herness-ui-rs local commit 925d08b on ca2d246: cargo test --release 166 lib + 13 bin passed, 0 failed (3 goal_graph layout + 3 UI t342; R1/T-339/Gtd/T-340/T-331/T-332 kept); temp screenshots 1477x1014 and 1280x900 tree/map selected/collapsed; link gate T-342 report 0",
       "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-342-LIVE-CUA.md",
+      "sha256": "b7aee69a9f912cd813262edc951db05f90811d63a97bafac75b8f3c4c0d43c10"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-342-evidence/live-cua/t342-live-tree-root.png",
+      "sha256": "5261bc74e825b2aef6693e41a8285b63957b07b0e9300801fa853ac83bc2a75d"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-342-evidence/live-cua/t342-live-map-root.png",
+      "sha256": "56d2f6b990e0d2a57eda9b469c7fdbdff2550fe5ba5a5b6f09cf17690e2a150e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-342-evidence/live-cua/t342-live-map-selected-child.png",
+      "sha256": "f4aa63bb4faa36bf7e9d6e487d44a624fdee5a2dcb85f492f7d2a6aeb24cad7b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-342-evidence/live-cua/t342-live-tree-selected-child.png",
+      "sha256": "23a5d0f4181a9d3524143cbcadbd67a274f3d8119719ba7c1e16668b163c6425"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-342-evidence/live-cua/t342-live-map-collapsed-root.png",
+      "sha256": "f6b93c28d9c6e3812486648cc7079a72b7764b60affba43201c3a748db6c24a3"
     }
   ],
-  "limitations": "T-342 READY for lead deploy + live CUA / ui_evidence; board left claimed, NOT closed by room-ui. Local PASS implementation in herness-ui-rs commit 925d08b on ca2d246: new src/goal_graph.rs pure horizontal layered layout, src/app.rs tree R2 (32px indent, fixed 18px twisty column, painter rails/elbows, level badges/capsules/semibold top-level, selected accent, counts, breadcrumb) and new read-only «Карта связей» tab on same goalmap.json (bezier edges, status dots, selected path accent, collapse −/+ or double-click shared with tree, fit/zoom/pan toolbar, card click → same inspector/edit/history). Schema/store/edit/history/reload unchanged; no new deps/network/powers. Tests cargo test --release 166 lib + 13 bin passed; 3 goal_graph + 3 UI t342; 8 acceptance screenshots at 1477x1014 and 1280x900 on temp synthetic 7-goal 3-level fixture + dense 10-node 1280 sanity at 66% with zoom. Active GUI/runtime/deploy untouched; no live CUA/ui_evidence by room-ui — lead must deploy 925d08b/ui.patch and verify; close after live ui_evidence. No drag/drop/force/radial/map edit; QF hold T-317/T-318 unchanged; push herness-ui 403 archived/read-only. Link gate T-342 0; other broken pointers belong to lead/other docs before our commit."
+  "limitations": "Map is read-only (selection -> same inspector/edit/history; no map editing). No schema change/new deps/network. Lead live CUA at 1477x1014 only; 1280x900 and 10-node dense fixture are room-ui temp screens; pan/double-click exercised temp only; R1 edit/history not re-edited live in this pass (existing tests pass). QF-hold unchanged.",
+  "ui_evidence": "Deployed UI 925d08b (exe 3188CF90…, PID 15636, active-guard backup before-T342) live 1477x1014: tree 32px rails/elbow badges + breadcrumb; «Карта связей» node-link map with bezier edges/status dots; click «Понятный интерфейс…» node -> same inspector; switch back to tree preserves selection; root collapse shows +4 подцели and expand restores; zoom + 126% -> Вписать 110%. Screens lab/tasks/T-342-evidence/live-cua/; report lab/reports/T-342-LIVE-CUA.md."
 }

@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-18T16:06:16Z",
+"updated_at": "2026-12-18T17:08:05Z",
 "tasks": [
 {
 "id": "T-101",
@@ -17646,6 +17646,154 @@
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "meta-протокол проверки и документация; видимая UI-поверхность не меняется. Проверка будущих задач: yes → live UI evidence; no → ui_note."
+},
+{
+"id": "T-342",
+"title": "D-137 Goal Map R2: clear hierarchy rails in tree + second view «Карта связей» (hierarchical node-link map, same goalmap data, shared inspector)",
+"kind": "build",
+"goal": "Owner feedback on Goal Map tab: tree is fine but hierarchy is unclear — subtask indent only ~12px, child merges with following sibling; add a second geometric connection-map view (main goal → subgoals → children) without changing the data model. Implement docs/GOAL-MAP-R2-VISUAL-R0.md recommendation in herness-ui-rs: segmented tabs «Дерево» | «Карта связей»; tree indent 30–32px + vertical rails/elbows, level hierarchy badges; horizontal layered node-link map with curved bezier edges, status dots, selected path, collapse toggle, fit/zoom controls; click selects same right inspector; breadcrumb; no edit-on-map; no external deps. `ui_impact=yes` (D-136), must include live-proxy UI evidence. Design research in docs.",
+"acceptance": "herness-ui-rs implementation commit + tests/screens at 1477x1014 and 1280x900: tree selected, deep child + collapsed, map selected, map collapsed, inspector; both tabs share selection; existing R1 edit/history/conflict/reload/tests still pass; goalmap schema unchanged; report+hashes; lead deploy/live CUA pending. ui_evidence required for close.",
+"status": "done",
+"owner": "room-ui",
+"impact": 5,
+"cost": "L",
+"tie": 90,
+"created_at": "2026-12-18T16:15:34Z",
+"claimed_at": "2026-12-18T16:15:34Z",
+"finished_at": "2026-12-18T17:08:05Z",
+"prereg": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "file",
+"ref": "lab/reports/T-342-GOAL-MAP-R2.md",
+"sha256": "593ebcb6bd45f5e078ffbe700819abb44667b731df32196557807da71f293fd6"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-342-GOAL-MAP-R2.json",
+"sha256": "fd4f53bfdc0d532123dc3dcebcd904cb6594a1593d972bdb10d7fc0a3742b342"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-342-evidence/t342-tree-selected-1477x1014.png",
+"sha256": "af15e9f1f483486eab2258794470c468bc49b928add4d8f66832563d6dcb87f2"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-342-evidence/t342-tree-collapsed-1477x1014.png",
+"sha256": "26ddc553f318935409ba3cda54611079f81098cc28e0a329d54b0f01ddbb09ab"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-342-evidence/t342-map-selected-1477x1014.png",
+"sha256": "f808e4f3a9cb9c2c9cf4e89a2a1c5755116bc39e927ef00729ea9f1596f75222"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-342-evidence/t342-map-collapsed-1477x1014.png",
+"sha256": "63e3c1ab1e8c07e389fbe925ea827f3c399c9a7cacd81c5ebe081fa8dcac0121"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-342-evidence/t342-tree-selected-1280x900.png",
+"sha256": "66f09362946a0cec6ec291c3797921b72a51a499ff7093e20475b301fd51efc3"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-342-evidence/t342-tree-collapsed-1280x900.png",
+"sha256": "d7694e6a6e15927e2fd54334dc574ab2ebe8257e8064b5eb1e21a389e06c7a0a"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-342-evidence/t342-map-selected-1280x900.png",
+"sha256": "4ba08d4f22da12ba734b621cef01de3e245f9d2255e02ceae58e5079cc59f3d0"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-342-evidence/t342-map-collapsed-1280x900.png",
+"sha256": "43737191022055e4759a02fd564c6e71b3220544c3ba4da95f6ed708fc3e8e92"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-342-evidence/t342-map-10nodes-1280x900.png",
+"sha256": "a158865353872cb6070d85cec3a82067f7a7b1c227217d0cb9fbe88273d80405"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-342-evidence/GOAL-MAP-R2.md",
+"sha256": "b90740103278b2c3c3c0f951e694a51f116efb1b03865f6ed6666ca7c0403fbd"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-342-evidence/fixture-goalmap-7goals-10revisions.json",
+"sha256": "9dc9fae88873873fac730dab5b7f675bd8c1e3c01a866c2da2295447653f41cc"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-342-evidence/ui-commit.txt",
+"sha256": "9cc0f18527ef0758c5f8be6c73a6bb29c1e725767623e0f75bede83e7b2d371d"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-342-evidence/ui.patch",
+"sha256": "f9118ecea95b60a023354db117f71c17116c9b8e4a7b58b045f1f5e7875a27d2"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-342-evidence/README.md",
+"sha256": "aef61c84805ff0be3c2236c0fe7402e4cdffb8862436727c0775c3dca3c46653"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-342-evidence/scope-check.txt",
+"sha256": "31ebf5fb221a2fa5bdef5a05ba8854cce8eb90869f3794de91a76760d47f0a10"
+},
+{
+"kind": "test",
+"ref": "herness-ui-rs local commit 925d08b on ca2d246: cargo test --release 166 lib + 13 bin passed, 0 failed (3 goal_graph layout + 3 UI t342; R1/T-339/Gtd/T-340/T-331/T-332 kept); temp screenshots 1477x1014 and 1280x900 tree/map selected/collapsed; link gate T-342 report 0",
+"rc": 0
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-342-LIVE-CUA.md",
+"sha256": "b7aee69a9f912cd813262edc951db05f90811d63a97bafac75b8f3c4c0d43c10"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-342-evidence/live-cua/t342-live-tree-root.png",
+"sha256": "5261bc74e825b2aef6693e41a8285b63957b07b0e9300801fa853ac83bc2a75d"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-342-evidence/live-cua/t342-live-map-root.png",
+"sha256": "56d2f6b990e0d2a57eda9b469c7fdbdff2550fe5ba5a5b6f09cf17690e2a150e"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-342-evidence/live-cua/t342-live-map-selected-child.png",
+"sha256": "f4aa63bb4faa36bf7e9d6e487d44a624fdee5a2dcb85f492f7d2a6aeb24cad7b"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-342-evidence/live-cua/t342-live-tree-selected-child.png",
+"sha256": "23a5d0f4181a9d3524143cbcadbd67a274f3d8119719ba7c1e16668b163c6425"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-342-evidence/live-cua/t342-live-map-collapsed-root.png",
+"sha256": "f6b93c28d9c6e3812486648cc7079a72b7764b60affba43201c3a748db6c24a3"
+}
+],
+"limitations": "Map is read-only (selection -> same inspector/edit/history; no map editing). No schema change/new deps/network. Lead live CUA at 1477x1014 only; 1280x900 and 10-node dense fixture are room-ui temp screens; pan/double-click exercised temp only; R1 edit/history not re-edited live in this pass (existing tests pass). QF-hold unchanged.",
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "yes",
+"ui_note": "Goal Map tab: readable tree hierarchy + new «Карта связей» geometric node-link view; shared inspector; visible UI change",
+"ui_evidence": "Deployed UI 925d08b (exe 3188CF90…, PID 15636, active-guard backup before-T342) live 1477x1014: tree 32px rails/elbow badges + breadcrumb; «Карта связей» node-link map with bezier edges/status dots; click «Понятный интерфейс…» node -> same inspector; switch back to tree preserves selection; root collapse shows +4 подцели and expand restores; zoom + 126% -> Вписать 110%. Screens lab/tasks/T-342-evidence/live-cua/; report lab/reports/T-342-LIVE-CUA.md."
 }
 ]
 }
