@@ -4,7 +4,7 @@
  "question": "Как легально закрепить T-264 prompt exception: для явного «Ответь только числом» system/DONE prompt не требует DONE-цитату в answer, answer ровно одно число, evidence остаётся tool/result meta/journal — через W03 R19 и новые пины?",
  "hypothesis": "T-263 strict false rows 070815/071244 имеют T-262 meta, runtime PASS, answer 44 + DONE explanation; причина — system_for/compose_prompt требуют DONE с путём/цитатой, а HS_DIRECT_PLAIN принимает plain ответ как финальный. Явное исключение в system_for (main.rs) и compose_prompt (loopmod) должно дать exact 44, без удаления первого числа и без ослабления гейтов; evidence остаётся в meta/journal.",
  "criterion": "PASS: carrier E-0206 + R19 E-0207 sealed; W03 review3 9/9; W18 14/14 clean-clone; T157 helper 8/8; Rust t264 1/1; T-264 3 fresh strict count runtime PASS + strict PASS exact 44 (≤3 calls, lock, no retries); old read/claim/S15/T-262/T-263 tests; test_contracts; callgraph; CI gates success; historical R1..R18 intact.",
- "sensitivity": "Новый loopmod checkout all-CRLF 304894/5645 bytes SHA-256 294763d5…; Git blob LF 299249 bytes b3827331…; main repo_file_digest b27a10e9… (prompt exception); accept b5a7c2f0 unchanged; answer '44\\n\\nDONE 44 — …' strict false, exact '44' strict true; evidence metadata must stay separate.",
+ "sensitivity": "Новый loopmod checkout all-CRLF 304939/5646 bytes SHA-256 e189bed6…; Git blob LF 299293 bytes 6c490b7b…; main repo_file_digest b27a10e9… (prompt exception); accept b5a7c2f0 unchanged; answer '44\\n\\nDONE 44 — …' strict false, exact '44' strict true; evidence metadata must stay separate.",
  "implementation_scope": "Carrier E-0206 + R19 E-0207 (+sidecars); main.rs prompt exception, loopmod compose_prompt strict-numeric exception/test; W03 R19 block, W18 pins, T157 helper, docs R19 note, registry, callgraph; no gates/accept/READ_OUTPUT weakening.",
  "success_criteria": "3/3 fresh strict count pass; exact answer 44; runtime PASS; evidence metadata; old tests; CI; no post-hoc extraction; historical R1..R18 untouched.",
  "primary_metric": "3 strict count samples strict PASS + runtime PASS; W03/W18/T157/Rust/test_contracts/callgraph/CI green.",
@@ -28,7 +28,7 @@
   "tests/t264_strict_count_prompt_cases.py"
  ],
  "baseline_sha256": {
-  "core-rs/src/loopmod.rs": "294763d5142946bfe5fbd8e0b903c5269a323eb07928274c731f22e599dd5f0e",
+  "core-rs/src/loopmod.rs": "e189bed61ea4b5080b2fcf7fb92c775169699ea027e7f2a57974733e4bf11028",
   "core-rs/src/main.rs": "b27a10e93ff2e55f45c2edb45387bd9a20ca7e0b0d86b897ce62684bcde1c02d",
   "bin/accept.py": "b5a7c2f041af944444f545b512f64fdde93875f2cb217a566af5d7fe03ed2b69"
  },

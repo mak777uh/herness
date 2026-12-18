@@ -21,7 +21,7 @@
 - `NOT-CLAIMED.md`: новая запись **NC-030** — Landlock в core-rs НЕ применяется; `landlock_create_ruleset(NULL, 0, VERSION_FLAG)` — только ABI-проба; нет `landlock_add_rule`/`landlock_restrict_self`/`LANDLOCK_RULE_*`; фактическая граница — `openat2` + RESOLVE_* и seccomp-BPF socket filter (+ `PR_SET_NO_NEW_PRIVS`); Landlock LSM включён в ядре (ABI 7), но процесс его не активирует; `net.py`/NC-018 — отдельный Python-барьер, не core-rs Landlock. Явно сказано, что это не утверждение о полноте seccomp/путей и не K9.
 - `core-rs/src/lib.rs`: комментарий прямо перед `pub mod sandbox` — ABI probe only, no ruleset, no `add_rule`/`restrict_self`; enforcement = openat2 + seccomp-BPF, not Landlock.
 - `core-rs/tests/t349_landlock_boundary.rs`: 3 статических теста: (1) main/sandbox/lib действительно probe-only и NE имеют application tokens, есть seccomp/openat2-слой и lib comment; (2) **negative control** — подложенные `landlock_restrict_self`/`landlock_add_rule` ловятся; комментарий с этими словами — нет; (3) NC-030 содержит границу и фактические слои.
-- `core-rs/src/loopmod.rs`: обновлён независимый golden теста `t262_read_digest_scope_not_claimed_golden` под новый NOT-CLAIMED: 44→45 строк, новый полный sha16 `748c0ac1966862cc`, `shown_range` (`from43` теперь `[43,45]`); это необходимо, потому что golden жёстко пинит байты NOT-CLAIMED и без обновления падал после законного NC-030.
+- `core-rs/src/loopmod.rs`: обновлён независимый golden теста `t262_read_digest_scope_not_claimed_golden` под новый NOT-CLAIMED: 44→45 строк, новый полный sha16 `aee6d6ddca96bcbe` (LF blob; на Windows checkout с CRLF локальный raw hash отличался — golden должен быть LF/CI-каноном), `shown_range` (`from43` теперь `[43,45]`); это необходимо, потому что golden жёстко пинит байты NOT-CLAIMED и без обновления падал после законного NC-030.
 - `docs/AUDIT-TRIAGE-20261218.md`: к F-AUD-2 добавлена короткая строка о результате T-349 (repeat confirmed, NC-030, comment, test, lead review pending); исходный факт не переписан.
 
 ## Тесты / гейты
@@ -29,6 +29,13 @@
 - `wsl cargo test --release --test t349_landlock_boundary` → **3 passed; 0 failed**.
 - `python bin/rust_tests.py` (полный `core-rs` release suite в WSL) → **272 passed; 0 failed** (включая новые 3; счёт включает незакоммиченные тесты T-348 в общем рабочем дереве; наш срез их не staged). До обновления golden было 258 passed + 1 failed (t262 из-за изменившегося NOT-CLAIMED); после refresh — 272/0.
 - `python bin/gate_docs.py` → 0 проблем; `python bin/pointers.py --check` → 0 проблем.
+
+## CI pin-fix addendum (19.12.2026)
+
+- После T-349 CI 50397840579 был красный из-за двух классов: (1) Rust `t262` golden ожидал LF-канонический NOT-CLAIMED (наш первый sha16 был снят с Windows CRLF), (2) `core-rs/src/loopmod.rs` изменил golden-строку → его checkout CRLF/blob LF и seals R19/T157/W18/T-157 docs нужно согласовать.
+- Исправлено: NOT-CLAIMED нормализован в LF (18043 B, sha256 `aee6d6ddca96bcbe…`), golden `t262` теперь `aee6d6ddca96bcbe`; loopmod checkout CRLF **304939 B / 5646 CRLF**, sha256 `e189bed61ea4b5080b2fcf7fb92c775169699ea027e7f2a57974733e4bf11028`; LF blob **299293 B**, sha256 `6c490b7b34aa1ea3bfcebc5237c7c3ffe6a1aa04fe3e492c29b6733fbdf2a35a`.
+- Согласованы пины: `core-rs/src/loopmod.rs` golden, `tests/t157_big_task_cases.py`, `tests/test_w18_clean_clone.py`, `docs/BIG-TASKS-T157.md`; обновлены и пере-запечатаны carrier `lab/prereg/OPT-024-STRICT-COUNT-R1-BASELINE.json` (+sidecar) и `lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R19.json` (+sidecar) с новым loopmod/новыми hash carrier/sidecar; старые R1..R18 не менялись. Тесты не ослаблялись — только точные значения/ссылки.
+- Проверки после фикса: `t157_big_task_cases.py` **8/8**; `test_w03_lifecycle_review3.py` **9/9**; `rust_tests.py` **272 passed / 0 failed** (включая t262); W18 первые 3 пина зелёные; W18 полный clean-clone ожидает чистый CI checkout (в рабочем дереве — T-347 WIP).
 - Evidence: `lab/tasks/T-349-evidence/boundary-probe.txt` (source scan + negative control), `boundary-probe.json`, `runtime-evidence.txt`, `rust-tests.txt`, `landlock_boundary_probe.py`.
 
 ## Граница / NOT CLAIMED

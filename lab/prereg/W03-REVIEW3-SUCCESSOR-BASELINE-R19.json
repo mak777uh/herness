@@ -1,25 +1,25 @@
 {
  "id": "E-0207",
- "title": "W03-REVIEW3-SUCCESSOR-BASELINE-R19: strict-only-number prompt exception (T-264; loopmod 294763d5…; main prompt b27a10e9…; accept b5a7c2f0…)",
+ "title": "W03-REVIEW3-SUCCESSOR-BASELINE-R19: strict-only-number prompt exception (T-264; loopmod e189bed6…; main prompt b27a10e9…; accept b5a7c2f0…)",
  "question": "Как авторизовать T-264 изменение loopmod compose_prompt и main system_for (строгий ответ только числом без DONE-цитаты в answer; evidence в meta/journal), сохранив R1..R18 и accept b5a7c2f0?",
  "hypothesis": "R19 с carrier E-0206; R18 skip loopmod; system_for и compose_prompt содержат исключение для «Ответь только числом»; T-264 fresh 3 strict count pass exact 44; DONE/цитаты остаются для остальных; post-hoc extraction запрещено; W18/T157 пины обновлены.",
- "criterion": "PASS: W03 Review3 9/9; R19 carrier/sidecar + loopmod hash 294763d5… + main b27a10e9…; accept b5a7c2f0…; W18 14/14; T157 8/8; test_contracts; Rust; callgraph; CI; sealed R1..R18 не переписаны.",
- "sensitivity": "loopmod all-CRLF 304894/5645 bytes 294763d5…; Git blob LF 299249 b3827331…; main LF b27a10e9…; accept b5a7c2f0; strict answer 44 + DONE explanation must remain fail, exact 44 pass; caller evidence metadata unchanged; any drift → RED.",
+ "criterion": "PASS: W03 Review3 9/9; R19 carrier/sidecar + loopmod hash e189bed6… + main b27a10e9…; accept b5a7c2f0…; W18 14/14; T157 8/8; test_contracts; Rust; callgraph; CI; sealed R1..R18 не переписаны.",
+ "sensitivity": "loopmod all-CRLF 304939/5646 bytes e189bed6…; Git blob LF 299293 6c490b7b…; main LF b27a10e9…; accept b5a7c2f0; strict answer 44 + DONE explanation must remain fail, exact 44 pass; caller evidence metadata unchanged; any drift → RED.",
  "authorized_successor": {
   "prereg": "lab/prereg/OPT-024-STRICT-COUNT-R1-BASELINE.json",
   "baseline_commit": "b114ed18d7c4f2b4536c5f26767c8fceea525747",
   "path": "core-rs/src/loopmod.rs",
-  "sha256": "294763d5142946bfe5fbd8e0b903c5269a323eb07928274c731f22e599dd5f0e",
-  "representation": "all-CRLF checkout 304894 байт, 5645 CRLF; Git blob LF отдельно (W18)"
+  "sha256": "e189bed61ea4b5080b2fcf7fb92c775169699ea027e7f2a57974733e4bf11028",
+  "representation": "all-CRLF checkout 304939 байт, 5646 CRLF; Git blob LF отдельно (W18)"
  },
  "primary_metric": "review3 9/9; W18 14/14; T-157 helper 8/8; test_contracts; Rust; callgraph; CI success.",
  "baseline_red": "T-264 RED current rows 070815/071244: T-262 meta active, runtime PASS, calls1, answer 44 + DONE explanation strict false. T-263 strict projection works; root cause prompt conflict with HS_DIRECT_PLAIN final path.",
  "baseline_sha256": {
-  "core-rs/src/loopmod.rs": "294763d5142946bfe5fbd8e0b903c5269a323eb07928274c731f22e599dd5f0e",
+  "core-rs/src/loopmod.rs": "e189bed61ea4b5080b2fcf7fb92c775169699ea027e7f2a57974733e4bf11028",
   "core-rs/src/main.rs": "b27a10e93ff2e55f45c2edb45387bd9a20ca7e0b0d86b897ce62684bcde1c02d",
   "bin/accept.py": "b5a7c2f041af944444f545b512f64fdde93875f2cb217a566af5d7fe03ed2b69",
-  "lab/prereg/OPT-024-STRICT-COUNT-R1-BASELINE.json": "82bb092bde877ef42329db9be38986048b2d88aae4be7838c324d63fa98f3369",
-  "lab/prereg/OPT-024-STRICT-COUNT-R1-BASELINE.json.sha256": "693c5c1df203df2c3fdbdb2511e5e5202bfb646ba082f935264c580404e4454e"
+  "lab/prereg/OPT-024-STRICT-COUNT-R1-BASELINE.json": "e33f694b2c58156a83b668d6898914c4ec227d0742be45e45b2bd200ae945931",
+  "lab/prereg/OPT-024-STRICT-COUNT-R1-BASELINE.json.sha256": "551c3044ca177494b188d2cf9efaa90cebcea4818ad0c845b569a14190aacf67"
  },
  "date": "2026-12-17",
  "baseline_commit": "b114ed18d7c4f2b4536c5f26767c8fceea525747",

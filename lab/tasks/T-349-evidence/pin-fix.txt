@@ -1,0 +1,5 @@
+T-349 CI pin fix 19.12.2026
+NOT-CLAIMED.md LF 18043 bytes sha256 aee6d6ddca96bcbe87ace10e7f7b65307db4fddc83ace97955cba461afe9bf43; t262 golden aee6d6ddca96bcbe
+loopmod checkout CRLF 304939 bytes / 5646 CRLF sha256 e189bed61ea4b5080b2fcf7fb92c775169699ea027e7f2a57974733e4bf11028
+loopmod Git blob LF 299293 bytes sha256 6c490b7b34aa1ea3bfcebc5237c7c3ffe6a1aa04fe3e492c29b6733fbdf2a35a
+R19 carrier E-0206 and successor E-0207 re-sealed for new loopmod/carrier hashes; R1..R18 untouched; tests t157 8/8, w03 9/9, rust_tests 272/0; W18 checkout/blob pin checks green (full clean-clone left to CI due uncommitted T-347 WIP).

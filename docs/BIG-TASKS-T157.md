@@ -193,7 +193,7 @@ python bin/seal.py --verify                       # все sidecar сходят�
 - Штатный W03 successor R19: carrier E-0206
   lab/prereg/OPT-024-STRICT-COUNT-R1-BASELINE.json + R19 E-0207
   lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R19.json (+ sidecars). Новый
-  checkout loopmod: all-CRLF 304894 байт / 5645 CRLF, SHA-256 294763d5…;
-  Git blob LF 299249 байт, SHA-256 b3827331…; main prompt repo digest
+  checkout loopmod: all-CRLF 304939 байт / 5646 CRLF, SHA-256 e189bed6…;
+  Git blob LF 299293 байт, SHA-256 6c490b7b…; main prompt repo digest
   b27a10e9…. W18/T-157 пины обновлены на R19; R1..R18 не переписаны;
   bin/accept.py остаётся R15.

@@ -35,9 +35,9 @@ def main() -> int:
           "seen_results" in loop_text and "stop_reason" in loop_text
           and "provider-empty" in loop_text and "ошибка модели или провайдера" in loop_text
           and "seen_words" not in loop_text)
-    check("loopmod W03 R19 checkout pin: all-CRLF 304894/5645, SHA-256 294763d5…",
-          len(loop) == 304894 and loop.count(b"\r\n") == 5645
-          and loop_hash.startswith("294763d5"))
+    check("loopmod W03 R19 checkout pin: all-CRLF 304939/5646, SHA-256 e189bed6…",
+          len(loop) == 304939 and loop.count(b"\r\n") == 5646
+          and loop_hash.startswith("e189bed6"))
     check("accept.py canonical pin b5a7c2f0… не изменён (R15)",
           repo_digest.repo_file_digest(ROOT / "bin/accept.py").startswith("b5a7c2f0"))
     carrier = ROOT / "lab/prereg/OPT-024-STRICT-COUNT-R1-BASELINE.json"
@@ -64,11 +64,11 @@ def main() -> int:
           "SUCCESSOR-BASELINE-R19.json" in w03 and "T-264" in w03
           and "continue  # loopmod авторизован successor R19 (E-0207)" in w03
           and "SUCCESSOR-BASELINE-R18.json" in w03)
-    check("W18: новые CHECKOUT/BLOB пины R19 (304894/5645, b3827331…)",
-          "294763d5142946bfe5fbd8e0b903c5269a323eb07928274c731f22e599dd5f0e" in w18
-          and "b3827331ac78acd6edb1a2031a3e5c27e1389e7ae9f18ba4accb6dbc51725faa" in w18
-          and "len(checkout) == 304894" in w18 and "checkout.count(CRLF) == 5645" in w18
-          and "len(blob) == 299249" in w18)
+    check("W18: новые CHECKOUT/BLOB пины R19 (304939/5646, 6c490b7b…)",
+          "e189bed61ea4b5080b2fcf7fb92c775169699ea027e7f2a57974733e4bf11028" in w18
+          and "6c490b7b34aa1ea3bfcebc5237c7c3ffe6a1aa04fe3e492c29b6733fbdf2a35a" in w18
+          and "len(checkout) == 304939" in w18 and "checkout.count(CRLF) == 5646" in w18
+          and "len(blob) == 299293" in w18)
     main = (ROOT / "core-rs/src/main.rs").read_text(encoding="utf-8")
     check("main.rs: скрытый дефолт 8 шагов заменён на 24/300; plan-prompt добавлен",
           "steps: 24, seconds: 300.0" in main

@@ -5012,7 +5012,7 @@ mod tests {
         std::fs::write(dir.join("NOT-CLAIMED.md"), &bytes).unwrap();
         // Independent golden from T-261/E-0202, refreshed 19.12.2026 for NC-030:
         // NOT-CLAIMED bytes, 45 lines, full file hash.
-        let full16 = "748c0ac1966862cc";
+        let full16 = "aee6d6ddca96bcbe";
         let from1 = tool_read_in("NOT-CLAIMED.md", &dir).unwrap();
         assert!(from1.contains(&format!("sha256:{full16}")), "{from1}");
         assert_eq!(
