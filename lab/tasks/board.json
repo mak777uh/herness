@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-18T15:26:51Z",
+"updated_at": "2026-12-18T16:06:16Z",
 "tasks": [
 {
 "id": "T-101",
@@ -17609,6 +17609,43 @@
 "controls": null,
 "trace_id": null,
 "blocked_by": []
+},
+{
+"id": "T-341",
+"title": "D-136 UI-impact gate: ui_impact/ui_note on new tasks, lead_cycle fail on unknown, ui_evidence for yes at close; human-proxy shell testing policy",
+"kind": "review",
+"goal": "Owner D-136: shell is the main human-agent layer; everything discussed should land in the shell and be tested there when applicable. Every task add/claim/close must automatically check whether it touches the interface: classify new tasks with ui_impact yes/no + ui_note; lead_cycle fails on unknown; a yes task requires ui_evidence (what changed and how it was tested as human proxy) when closed PASS/PARTIAL; no new powers/network.",
+"acceptance": "Task fields + validation in core/task_protocol.py; lead_cycle ui-impact gate; tests/contracts pass; docs UI-IMPACT-POLICY + D-136 + plan; commit; no UI surface change so ui_impact=no.",
+"status": "done",
+"owner": "lead",
+"impact": 5,
+"cost": "S",
+"tie": 95,
+"created_at": "2026-12-18T16:00:39Z",
+"claimed_at": "2026-12-18T16:00:39Z",
+"finished_at": "2026-12-18T16:06:16Z",
+"prereg": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "command",
+"ref": "python tests/test_contracts.py (95/95 ok)",
+"rc": 0
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-341-UI-IMPACT-GATE.md",
+"sha256": "f413c5d3473335ea87ab0ec6da940b84f69ac73d8eff2e5c62bceaf8672c6da6"
+}
+],
+"limitations": "ui_impact=no — meta-protocol only, no visible UI surface changed; keyword warning only covers build/fix text; direct manual claim still possible before next lead_cycle.",
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "meta-протокол проверки и документация; видимая UI-поверхность не меняется. Проверка будущих задач: yes → live UI evidence; no → ui_note."
 }
 ]
 }

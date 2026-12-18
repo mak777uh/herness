@@ -35,6 +35,9 @@ COST_ORDER = {name: index for index, name in enumerate(COSTS)}
 VERDICTS = ("PASS", "FAIL", "PARTIAL", "VOID", "N-A", "UNKNOWN")
 DONE_VERDICTS = ("PASS", "FAIL", "PARTIAL", "VOID", "N-A")
 EVIDENCE_KINDS = ("command", "test", "ci", "file", "report", "prereg", "question", "log")
+# D-136 (owner): every new task must say whether it touches the shell UI;
+# "legacy" = task created before the field existed, "unknown" = omission.
+UI_IMPACTS = ("legacy", "unknown", "yes", "no")
 
 
 class TaskProtocolError(ValueError):
@@ -126,6 +129,11 @@ class Task:
     blocked_by: tuple[str, ...] = ()
     # T-152: optional agent plan {items, revision, updated_at}; old tasks have none.
     plan: dict | None = None
+    # D-136 UI-impact gate: "legacy" for old tasks; new tasks default "unknown"
+    # (must be explicitly "yes" or "no" with ui_note before lead_cycle passes).
+    ui_impact: str = "unknown"
+    ui_note: str | None = None
+    ui_evidence: str | None = None
 
     def validate(self) -> None:
         if not re.fullmatch(r"T-\d{3,}", self.id):
@@ -207,6 +215,19 @@ class Task:
                         raise TaskProtocolError(f"{self.id}: experiment требует controls.{key}")
         for blocker in self.blocked_by:
             _text(blocker, f"{self.id}.blocked_by")
+        if self.ui_impact not in UI_IMPACTS:
+            raise TaskProtocolError(f"{self.id}.ui_impact: неизвестное значение {self.ui_impact!r}")
+        if self.ui_impact in ("yes", "no") and not self.ui_note:
+            raise TaskProtocolError(f"{self.id}: ui_impact={self.ui_impact} требует ui_note")
+        if self.ui_note is not None:
+            _text(self.ui_note, f"{self.id}.ui_note")
+        if self.ui_evidence is not None:
+            _text(self.ui_evidence, f"{self.id}.ui_evidence")
+        if (self.status == "done" and self.ui_impact == "yes"
+                and self.verdict in ("PASS", "PARTIAL") and not self.ui_evidence):
+            raise TaskProtocolError(
+                f"{self.id}: ui_impact=yes требует ui_evidence (что изменено/как проверено) при закрытии"
+            )
         if self.plan is not None:
             try:
                 validate_plan(self.plan)
@@ -240,6 +261,12 @@ class Task:
         }
         if self.plan is not None:
             result["plan"] = self.plan
+        if self.ui_impact != "legacy":
+            result["ui_impact"] = self.ui_impact
+        if self.ui_note is not None:
+            result["ui_note"] = self.ui_note
+        if self.ui_evidence is not None:
+            result["ui_evidence"] = self.ui_evidence
         return result
 
     @classmethod
@@ -276,6 +303,9 @@ class Task:
             trace_id=data.get("trace_id"),
             blocked_by=tuple(str(item) for item in blocked),
             plan=data.get("plan") if isinstance(data.get("plan"), dict) else None,
+            ui_impact=str(data.get("ui_impact") or "legacy"),
+            ui_note=data.get("ui_note"),
+            ui_evidence=data.get("ui_evidence"),
         )
 
 
@@ -363,6 +393,13 @@ class TaskBoard:
         evidence_data = result.get("evidence") or []
         if not isinstance(evidence_data, list):
             raise TaskProtocolError("result.evidence: ожидался список")
+        ui_before = (task.ui_impact, task.ui_note, task.ui_evidence)
+        if "ui_impact" in result:
+            task.ui_impact = str(result.get("ui_impact") or "")
+        if "ui_note" in result:
+            task.ui_note = result.get("ui_note")
+        if "ui_evidence" in result:
+            task.ui_evidence = result.get("ui_evidence")
         task.verdict = result.get("verdict")
         task.evidence = tuple(Evidence.from_dict(item) for item in evidence_data)
         task.limitations = result.get("limitations")
@@ -382,6 +419,7 @@ class TaskBoard:
             task.finished_at = None
             task.limitations = None
             task.reason = None
+            task.ui_impact, task.ui_note, task.ui_evidence = ui_before
             raise
         return task
 

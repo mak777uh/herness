@@ -1,0 +1,17 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "python tests/test_contracts.py (95/95 ok)",
+      "rc": 0
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-341-UI-IMPACT-GATE.md",
+      "sha256": "f413c5d3473335ea87ab0ec6da940b84f69ac73d8eff2e5c62bceaf8672c6da6"
+    }
+  ],
+  "limitations": "ui_impact=no — meta-protocol only, no visible UI surface changed; keyword warning only covers build/fix text; direct manual claim still possible before next lead_cycle.",
+  "ui_evidence": null
+}

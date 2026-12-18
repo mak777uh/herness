@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -107,6 +108,52 @@ def _check_ui(args, checks: list[Check], root: Path) -> None:
         f"exe {datetime.fromtimestamp(exe_ts, timezone.utc).isoformat()} · "
         + ("STALE — нужен build/deploy" if stale else "deployed актуален"),
     ))
+
+
+_UI_WORDS = re.compile(
+    r"(?i)(?:\bui\b|\bgui\b|интерфейс|оболочк|сайдбар|модал|кнопк|экран|"
+    r"goal.?map|карт\w* целей|входящ)"
+)
+
+
+def _check_ui_impact(root: Path, checks: list[Check]) -> None:
+    """D-136: automatic UI-impact check at task add/claim/close.
+
+    Old tasks (loaded without the field) are "legacy". New tasks default to
+    "unknown" and block the lead cycle until the creator says yes/no and why.
+    A "yes" task must carry ui_evidence when closed PASS/PARTIAL (enforced in
+    Task.validate). A "no" declaration whose text clearly mentions the shell is
+    surfaced for human review rather than silently trusted.
+    """
+    try:
+        board = TaskBoard.load(root / "lab" / "tasks" / "board.json")
+    except (OSError, ValueError, TaskProtocolError):
+        return  # the mandatory "board" check reports the load error
+    unknown = [task.id for task in board.tasks if task.ui_impact == "unknown"]
+    if unknown:
+        checks.append(Check(
+            "ui-impact", False, "fail",
+            "не оценено влияние на интерфейс (ui_impact): " + ", ".join(unknown[:20])
+            + (" …" if len(unknown) > 20 else ""),
+        ))
+    else:
+        active_yes = [task.id for task in board.tasks if task.ui_impact == "yes"
+                      and task.status not in ("done", "blocked")]
+        checks.append(Check(
+            "ui-impact", True, "info",
+            f"ui_impact оценён: yes-активных {len(active_yes)}; done-yes с evidence "
+            f"{sum(1 for t in board.tasks if t.ui_impact == 'yes' and t.status == 'done' and t.ui_evidence)}",
+        ))
+    suspects = [
+        task.id for task in board.tasks
+        if task.ui_impact == "no" and task.kind in ("build", "fix")
+        and _UI_WORDS.search(" ".join((task.title, task.goal, task.acceptance)))
+    ]
+    if suspects:
+        checks.append(Check(
+            "ui-impact-suspect", False, "warn",
+            "ui_impact=no, но текст похож на UI — проверить: " + ", ".join(suspects[:20]),
+        ))
 
 
 def _last_e2e(lab: Path) -> tuple[str | None, float | None]:
@@ -203,6 +250,7 @@ def main(argv: list[str] | None = None) -> int:
         checks.append(Check("board", False, "fail", f"доска: {error}"))
 
     _check_ui(args, checks, root)
+    _check_ui_impact(root, checks)
 
     e2e_stamp, e2e_ts = _last_e2e(lab)
     if e2e_stamp:

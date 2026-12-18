@@ -486,9 +486,12 @@ def _():
     with tempfile.TemporaryDirectory() as td:
         board_path = Path(td) / "board.json"
         board = TaskBoard(tasks=[
-            Task(id="T-301", title="A", kind="build", goal="g", acceptance="a", impact=5, cost="S", tie=1),
-            Task(id="T-302", title="B", kind="build", goal="g", acceptance="a", impact=4, cost="S", tie=1),
-            Task(id="T-303", title="C", kind="build", goal="g", acceptance="a", impact=3, cost="S", tie=1),
+            Task(id="T-301", title="A", kind="build", goal="g", acceptance="a", impact=5, cost="S", tie=1,
+                 ui_impact="no", ui_note="test: no UI"),
+            Task(id="T-302", title="B", kind="build", goal="g", acceptance="a", impact=4, cost="S", tie=1,
+                 ui_impact="no", ui_note="test: no UI"),
+            Task(id="T-303", title="C", kind="build", goal="g", acceptance="a", impact=3, cost="S", tie=1,
+                 ui_impact="no", ui_note="test: no UI"),
             Task(id="T-304", title="blocked", kind="build", goal="g", acceptance="a", status="blocked",
                  question="нужен ответ владельца"),
         ])
@@ -511,7 +514,8 @@ def _():
 
         dry_path = Path(td) / "dry.json"
         dry = TaskBoard(tasks=[
-            Task(id="T-305", title="D", kind="build", goal="g", acceptance="a", impact=2, cost="S"),
+            Task(id="T-305", title="D", kind="build", goal="g", acceptance="a", impact=2, cost="S",
+                 ui_impact="no", ui_note="test: no UI"),
         ])
         dry.save(dry_path)
         preview = dispatch(dry_path, write=False)

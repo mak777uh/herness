@@ -29,11 +29,23 @@ def _priority(task) -> tuple:
 
 
 def _message(task, agent: str) -> str:
+    ui_line = (
+        f"UI-влияние: ui_impact={task.ui_impact} — {task.ui_note}\n"
+        + (
+            "Это UI-задача: обнови herness-ui и проверь сценарий как прокси-человек "
+            "(клик/результат/скриншот), затем укажи ui_evidence в result.json. "
+            "Закрыть PASS/PARTIAL без ui_evidence нельзя.\n"
+            if task.ui_impact == "yes" else
+            "UI не затронут по оценке создателя; если в работе окажется иначе — "
+            "переклассифицируй задачу до закрытия и делай UI-срез.\n"
+        )
+    )
     return (
         f"Ты — {agent}. Автодиспетчер назначил тебе задачу {task.id} (owner={agent}, status=claimed).\n\n"
         f"Заголовок: {task.title}\n"
         f"Цель: {task.goal}\n"
         f"Acceptance: {task.acceptance}\n\n"
+        f"{ui_line}"
         f"Ограничения: {CONSTRAINTS}.\n"
         f"Не переоткрывай/не дублируй задачу; если блокер — не закрывай её, сообщи причину и evidence.\n"
         f"По завершении: python bin/task_protocol.py finish lab/tasks/board.json {task.id} "
@@ -68,6 +80,7 @@ def dispatch(
         if task.status == "open"
         and all(blocker in done_ids for blocker in task.blocked_by)
         and not task.question
+        and task.ui_impact in ("yes", "no")
     ]
     candidates.sort(key=_priority)
 
@@ -111,6 +124,10 @@ def dispatch(
         "max_per_agent": max_per_agent,
         "assignments": assignments,
         "remaining_open": sum(1 for task in board.tasks if task.status == "open"),
+        "unclassified_open": [
+            task.id for task in board.tasks
+            if task.status == "open" and task.ui_impact not in ("yes", "no")
+        ],
     }
     if write:
         board.save(board_path)
