@@ -24,9 +24,9 @@
 **Что нужно от вас:** выбрать A / B / C (или написать свой вариант). Выбор A — это ваше решение инициировать исправление карточек и waivers, но **не** подпись и не разрешение на новые полномочия: owner-signed re-admission и W03 successor — отдельные ваши действия/задачи.
 
 **Доказательства:**
-- [T-319-ENFORCEMENT-REMEDIATION.md](C:/111/herness/lab/reports/T-319-ENFORCEMENT-REMEDIATION.md#L30-L34) — перечень T319-D1…D4; [факты и gap-by-gap disposition](C:/111/herness/lab/reports/T-319-ENFORCEMENT-REMEDIATION.md#L3-L24).
-- [gap-register.json](C:/111/herness/lab/tasks/T-319-evidence/gap-register.json) — машинный список пробелов (D1–D5).
-- [T-319 board result](C:/111/herness/lab/tasks/T-319-result.json) — PASS как bounded assessment; no card/runtime change; all gaps need owner decision/waiver.
+- [T-319-ENFORCEMENT-REMEDIATION.md](T-319-ENFORCEMENT-REMEDIATION.md#L30-L34) — перечень T319-D1…D4; [факты и gap-by-gap disposition](T-319-ENFORCEMENT-REMEDIATION.md#L3-L24).
+- [gap-register.json](../tasks/T-319-evidence/gap-register.json) — машинный список пробелов (D1–D5).
+- [T-319 board result](../tasks/T-319-result.json) — PASS как bounded assessment; no card/runtime change; all gaps need owner decision/waiver.
 
 ## 2. Decision/question data-contract R0 — выведен из этой карточки
 

@@ -3,12 +3,12 @@
   "task": "T-330",
   "status": "DESIGN/TEXT ONLY — PASS for pilot task 2 output; no implementation, no persisted decision, no new powers",
   "verdict": "PASS",
-  "at": "2026-12-18T01:40:28Z",
+  "at": "2026-12-18T01:42:33Z",
   "authority": "D-130 pilot task 2 (lead=owner A, room-ui=agent-mediator); T-319; QF hold T-317 NO-GO/BLOCKED 0/4 and T-318 blocked unchanged",
   "primary_doc": {
     "ref": "lab/reports/T-330-DECISION-CONTRACT-R0.md",
-    "sha256": "2e4bfccda63bf102514a1876e77d24bac4a9c58f2c479aa573eb9d2b9a5c2ad1",
-    "bytes": 17701
+    "sha256": "551e23ad29f9b6ce677d24ebb1e1a5e75db7d5df1348318468c17854a2af3d31",
+    "bytes": 17615
   },
   "artifacts": {
     "decision_schema": {

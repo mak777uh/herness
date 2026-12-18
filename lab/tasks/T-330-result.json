@@ -1,14 +1,46 @@
 {
   "verdict": "PASS",
   "evidence": [
-    {"kind":"file","ref":"lab/reports/T-330-DECISION-CONTRACT-R0.md","sha256":"2e4bfccda63bf102514a1876e77d24bac4a9c58f2c479aa573eb9d2b9a5c2ad1"},
-    {"kind":"file","ref":"lab/reports/T-330-DECISION-CONTRACT-R0.json","sha256":"550b723e5f43046665588177cee27a43b74a8293a3f8153d3be079870f1ca4e4"},
-    {"kind":"file","ref":"lab/tasks/T-330-evidence/decision-r0.schema.json","sha256":"77e5549f9281b22c76b16ba00c352359f239ecc0a787fedf86c35a2e5a89aaea"},
-    {"kind":"file","ref":"lab/tasks/T-330-evidence/decision-card-t319.json","sha256":"49c339dff989bd2cba9ee9ee3c08cae92f0fb4c573745f38e4fa85af504eed0e"},
-    {"kind":"file","ref":"lab/tasks/T-330-evidence/README.md","sha256":"edfc9b8e100db90dee836d657222f177172babdd78253e7003aa0b172bebc982"},
-    {"kind":"file","ref":"lab/tasks/T-330-evidence/scope-check.txt","sha256":"756f75122759767c9f8c17baa8754988547d05cb56d0091891dd00cfeaf830b1"},
-    {"kind":"file","ref":"lab/tasks/T-330-evidence/schema-validation.txt","sha256":"0b6d732fd1a4b63d02847142a9886a2bf0f7a20e5ed1a019fbc7324079e2227a"},
-    {"kind":"test","ref":"design-only validation: decision-r0.schema.json + decision-card-t319.json JSON parse OK; jsonschema.validate(card, schema) OK; pointer gate 0","rc":0}
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-330-DECISION-CONTRACT-R0.md",
+      "sha256": "551e23ad29f9b6ce677d24ebb1e1a5e75db7d5df1348318468c17854a2af3d31"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-330-DECISION-CONTRACT-R0.json",
+      "sha256": "c08752557bbfa0eb9e35dcb816fbad2054f6f74b0d5d5951a83d2100a5aca17b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-330-evidence/decision-r0.schema.json",
+      "sha256": "77e5549f9281b22c76b16ba00c352359f239ecc0a787fedf86c35a2e5a89aaea"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-330-evidence/decision-card-t319.json",
+      "sha256": "49c339dff989bd2cba9ee9ee3c08cae92f0fb4c573745f38e4fa85af504eed0e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-330-evidence/README.md",
+      "sha256": "edfc9b8e100db90dee836d657222f177172babdd78253e7003aa0b172bebc982"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-330-evidence/scope-check.txt",
+      "sha256": "756f75122759767c9f8c17baa8754988547d05cb56d0091891dd00cfeaf830b1"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-330-evidence/schema-validation.txt",
+      "sha256": "0b6d732fd1a4b63d02847142a9886a2bf0f7a20e5ed1a019fbc7324079e2227a"
+    },
+    {
+      "kind": "test",
+      "ref": "design-only validation: decision-r0.schema.json + decision-card-t319.json JSON parse OK; jsonschema.validate(card, schema) OK; pointer gate 0",
+      "rc": 0
+    }
   ],
   "limitations": "T-330 PASS as DESIGN/TEXT ONLY for D-130 pilot task 2. One owner-facing decision card on T-319: question «Как поступить с карточками и реальными лимитами read/list/search?»; 3 options A (make description true: owner-signed re-admission D1 + explicit declarative waivers D2/D3 + narrow W03 successor for missing tests D4; recommended), B (waiver unchanged), C (enforcement first in separate tasks); consequence/what next for each; evidence links T-319 report/gap-register. Derived minimal Decision/question contract R0 (`herness.decision.r0`): fields decision_id/task_ref/asked_by/title/question/context/options[2–4]/recommendation(code,reason)/evidence[]{label,ref,kind?,anchor?}/custom_allowed/batch_allowed/status/urgency/created_at/waiting_since/due_at/defer_until/blocking/answer; states open/deferred/answered/withdrawn/expired; answers option one-click, custom text, later deferred, batch shared batch_id; recommendation never auto-selected; waiting/urgency sorting; owner-only answers. Mapped to gaps: BoardTask/TaskResult lack Decision/options/recommendation/urgency/answer/batch; TaskResult.evidence is plain String; T-326/T-329 have dense list/read-only result but no «что от меня» card/answer buttons; requires new persisted Decision model/write path → separate owner approval. Owner decisions explicitly: choose A/B/C (recommend A); if A separately sign re-admission D1/W03 D4; approve R0 + persisted write path for real answers; approve bounded next read-only UI card slice (no answer buttons before write contract). No code/implementation/persisted decision/active deploy; no new powers/network/LLM/keys/active; QF hold T-317 NO-GO/BLOCKED 0/4 and T-318 blocked unchanged. decision-card-t319.json is design-only example (not saved decision). JSON Schema/example validated OK; pointer gate 0. Recommendation A means card truth now, waivers D2/D3, narrow W03 tests D4, runtime behavior unchanged/new powers none."
 }
