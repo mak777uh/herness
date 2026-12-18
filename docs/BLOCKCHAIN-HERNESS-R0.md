@@ -85,3 +85,7 @@
 - Модельные ответы: `C:\111\herness-lab\external-chats\BLOCKCHAIN-R0\` — `qwen.png`, `qwen-answer-raw.txt`, `mistral.png`, `mistral-answer-raw.txt`, `deepseek.png`, `deepseek-answer-raw.txt`, рядом `*.tree.txt` (сырой UIA-дамп).
 - Внутренний доказательный обзор и red-team — в истории T-338; краткие выводы отражены в §4 и §5.
 - Тематически связано: D-129/D-130 (UI/pilot), D-131 goal map, QF-hold/T-317 NO-GO, T-318 blocked. Никаких новых прав/сети/кода этот R0 не даёт.
+
+---
+
+**D-134 addendum (18.12.2026 16:56 MSK).** Владелец напомнил: у браузерных чатов Qwen, Mistral Work, ChatGPT, Arena есть песочница — если давать публичную ссылку на репозиторий, ответы предметнее. Этот R0-аудит шёл без ссылки на репозиторий (только текстовый контекст), поэтому выводы следует перепроверить/уточнить с https://github.com/mak777uh/herness + commit SHA + конкретными путями при следующем внешнем вопросе. Не давать секреты/приватные данные. См. OWNER-DIRECTIVES D-134 и lab playbook.
