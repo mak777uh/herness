@@ -1,0 +1,53 @@
+{
+ "schema": "herness.t325.policy-vectors.v1",
+ "task": "T-325",
+ "status": "PASS bounded implementation/evidence; real Lean differential NOT_RUN/N/A because toolchain unavailable; stub-oracle clean+planted checks pass; QF-hold unchanged",
+ "corpus": {
+  "path": "tests/vectors/policy_evaluate_vectors.json",
+  "schema": "herness.policy-evaluate-vectors.v1",
+  "version": "T-325-1",
+  "cases": 49,
+  "policy_sha256": "2f135171a355fbd7cffdafbf179013556682e5756c4bde3dc3d1a64ce0539802",
+  "corpus_sha256": "a51f058f47c03d24ad0383dc3f23962ea5c7bc412dc269d2e5c92ca1f2871c1f",
+  "file_sha256": "60879b470a177691fd791056b2ff397836d0dd8c747d50b0ec22ba9e4a376f8b",
+  "generator": "bin/make_policy_vectors.py",
+  "deterministic": true
+ },
+ "runner": {
+  "file": "bin/policy_diff.py",
+  "modes": ["--templates", "--self-test", "--vectors [ROOT]", "--vectors --self-test"],
+  "artifact": "research/outputs/policy-diff-vectors.txt",
+  "existing_modes_unchanged": true
+ },
+ "coverage": {
+  "live_rules_total": 23,
+  "live_rules_exercised": 21,
+  "live_rules_not_exercised": ["netprobe-allow", "net-allow-bridge"],
+  "reason_not_exercised": "bridge endpoint deliberately not duplicated in new corpus; existing policy_diff --templates/registry cover it",
+  "star_branch": "inline star_fixture rules exercise single-* because live policy has zero single-* rules",
+  "branches": ["literal/rule_match", "glob_star", "glob_starstar", "negation", "implied", "unknown_tool", "unknown_action", "empty_input", "dot_segment", "scheme_mismatch", "skip_by_two"],
+  "declared_not_covered": ["exhaustive/fuzz/unbounded inputs", "live bridge allow endpoint", "universal Rust=Lean equality proof", "compiled Rust binary differential; Python literal mirror is existing seam"]
+ },
+ "planted_divergence": {
+  "class": "skip_by_two",
+  "case": "V-SKIP-BY-TWO",
+  "input": {"tool": "search", "action": "read", "resource": "file:/mnt/a/b/c"},
+  "expected": true,
+  "behavior": "stub oracle one-side flip -> rc=1; output contains FOUND-ERROR class=skip_by_two case=V-SKIP-BY-TWO exact input; clean corpus rc=0"
+ },
+ "checks": {
+  "vectors_self_test": "4/4 rc0",
+  "vectors_self_test_cases": ["clean 49-vector corpus rc0", "planted skip_by_two rc1 named", "missing Lean rc2 honest N/A", "corpus hash tamper rc1 CORPUS-ERROR"],
+  "e2e_subprocess_stub": "clean rc0; planted rc1 named (WSL)",
+  "actual_vectors": "rc2 N/A: Lean toolchain unavailable",
+  "existing_self_test_wsl": "5/5 rc0",
+  "existing_templates_test_wsl": "6/6 rc0",
+  "check_policy_parity": "rc0",
+  "py_compile": "rc0",
+  "local_windows_existing_self_test": "historical POSIX stub shell not executable; pre-existing environment limitation; WSL 5/5 and new in-process --vectors self-test 4/4"
+ },
+ "lean": {"status": "NOT_RUN/N/A", "reason": "resolve_lean() path C:\\Users\\Admin\\.elan\\toolchains\\leanprover--lean4---v4.36.0-rc2\\bin has no lean.exe; no toolchain install/network used"},
+ "not_claimed": ["real Lean execution", "Rust=Lean equality proof", "exhaustive coverage", "compiled Rust binary differential", "bridge allow endpoint coverage", "new powers/active/network/audit"],
+ "qf_hold": "T-317 NO-GO; T-318 blocked",
+ "evidence": ["lab/reports/T-325-POLICY-VECTORS.md", "lab/tasks/T-325-evidence/", "research/outputs/policy-diff-vectors.txt"]
+}

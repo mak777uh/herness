@@ -1,6 +1,6 @@
 {
   "schema": "herness.tasks.v1",
-  "updated_at": "2026-12-17T23:41:46Z",
+  "updated_at": "2026-12-18T00:00:24Z",
   "tasks": [
     {
       "id": "T-101",
@@ -16255,6 +16255,141 @@
         }
       ],
       "limitations": "T-324 PASS for D-127 design/prereg + optional static mock ONLY. Triggers: T1 new task class, T2 repeated UI friction (>=2 cases in 7 days), T3 costly ambiguity (>15 owner minutes or full redo), T4 owner preference needed, T5 cheap variants (2–4, draft <=5 agent min/<=8k tokens), T6 explicit owner request; show only if T4+T5+one trigger, no existing/suppressed preference, budgets; when-not list and must-be-true-for-optimal included. Budgets draft <=1 active/task, <=1 new/day, <=3/7d, same class 14d cooldown, defer 24h, never_for_class suppress; two ignored/deferred in row pause. Format: 2–4 materially distinct variants, exactly one recommended with reason, honest upside/downside, one-click choose + custom field + later/never; recommendation not auto-selected/default/prefilled in batch; non-blocking provisional default or status ждёт вас; no silent final choice. Placement: task context + decision queue (ui_preference item) + one while-away mention; not meta-chat. Choice record schema (variant/custom/later/never, matched recommendation, latency, optional fit feedback, outcome/cost) + reuse preference; owner-only acceptance. Evaluation: baseline NOT_RUN/UNKNOWN; first 6–8 triggered proposals or 14 days; primary owner_accepted_without_manual_fix/time_to_acceptance/manual_fix_count vs baseline; secondary answer/recommendation/custom/defer/ignore/never/time/cost/changed_later; continue/pause/stop rules (owner noise -> immediate; 2 ignored/deferred or >50% ignore; <50% answer; no benefit after window). Optional mock proposal-in-context.png 1600x860 synthetic: «Как показывать 100 задач?» A1 dense rows recommended, A2 focus inbox, A3 two tabs; trade-offs; custom, later, never; demo only. No implementation/runtime/deploy/restart/UI/state/network/LLM/keys/active/write/shell/new powers/agents/cells; QF hold T-317 NO-GO/BLOCKED 0/4 and T-318 blocked unchanged; owner approval not claimed; static mocks T-321/322/323 not baseline; no life/autonomy/impact/QF claim.",
+      "reason": null,
+      "question": null,
+      "controls": null,
+      "trace_id": null,
+      "blocked_by": []
+    },
+    {
+      "id": "T-325",
+      "title": "D-121 C1 P0: Rust↔Lean policy differential vector corpus with planted divergence tests",
+      "kind": "review",
+      "goal": "D-121 C1 P0 (Cicada transfer): extend existing Rust↔Lean policy differential to a shared byte/vector corpus with planted divergences. Existing: bin/policy_diff.py --templates/--self-test, docs/REFINEMENT.md, C-0451 forward simulation, tests/vectors/journal_frame.json pattern. Target: a shared vector corpus for policy evaluation across core-rs/src/admit.rs + proofs/Proofs/Policy.lean (and Match.lean where relevant). Include raw inputs (tool/action/resource, * and **, !, implied, unknown tool, invalid input), expected allow/deny, corpus version/hash, generation process. Declare coverage (rules/fields/actions/branches); use same bytes both sides; planted divergence must make the test fail and name the mismatch (skip_by_two class), matching corpus passes. Do not duplicate existing policy_diff or weaken parity; no new powers/write-shell/network/active; QF-hold unchanged. If Lean/toolchain unavailable → NOT_RUN/N/A with reason. Deliver bounded slice, tests, evidence, CI. Optional roll into plan but no big-bang.",
+      "acceptance": "Shared vector corpus + runner/tests; planted divergence caught on same bytes, clean corpus passes, coverage declared; existing parity preserved; no new powers; CI/evidence.",
+      "status": "done",
+      "owner": "herness-dev",
+      "impact": 5,
+      "cost": "M",
+      "tie": 78,
+      "created_at": "2026-12-17T23:49:46Z",
+      "claimed_at": "2026-12-17T23:49:46Z",
+      "finished_at": "2026-12-18T00:00:24Z",
+      "prereg": null,
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "T-325 PASS bounded: shared 49-vector corpus + --vectors/--vectors --self-test; clean stub rc0, planted skip_by_two rc1 named; actual Lean N/A (toolchain missing), no new powers/active; QF-hold unchanged",
+          "rc": 0
+        },
+        {
+          "kind": "file",
+          "ref": "lab/reports/T-325-POLICY-VECTORS.md",
+          "sha256": "653767320f49c7444e71a552f8688374ac5687998fa0ca4792505e7e2754467c"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/reports/T-325-POLICY-VECTORS.json",
+          "sha256": "5458ee222aa551e95fc926bdfcda888c7e741327c9eb060c3becb25f44a98363"
+        },
+        {
+          "kind": "file",
+          "ref": "tests/vectors/policy_evaluate_vectors.json",
+          "sha256": "60879b470a177691fd791056b2ff397836d0dd8c747d50b0ec22ba9e4a376f8b"
+        },
+        {
+          "kind": "file",
+          "ref": "bin/make_policy_vectors.py",
+          "sha256": "e26561af5cee177a9cf4e5fd381b20057b37c48121651a669aa3fa0acf4a8bba"
+        },
+        {
+          "kind": "file",
+          "ref": "bin/policy_diff.py",
+          "sha256": "95e0088c22f53fe5869a71711a6c28dc5de52e36302048f840ff96176cdc9cf5"
+        },
+        {
+          "kind": "file",
+          "ref": "research/outputs/policy-diff-vectors.txt",
+          "sha256": "21da52f21caac1bae8217689cf5b1c1236b3d66a17b3b56f96476f451b3b3205"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-325-evidence/REPORT.md",
+          "sha256": "3cc0d04c204eb75f08a229b20822972301d30389743861430c9c023d34c512a5"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-325-evidence/summary.json",
+          "sha256": "f8e1c0d137025e5107853dc64da0486bbe5a2d3157ed5b1863859819b5f5e447"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-325-evidence/generator.log",
+          "sha256": "da18ff7cb0bc7d7a1ce10f83dc0a7db3672801038fb47fd2e9069beea57519ef"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-325-evidence/vectors-self-test.log",
+          "sha256": "1f107095fb4d98a86b4f7af1c09e3579b073b577c65006e99d5552dbcc75967c"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-325-evidence/vectors-real.log",
+          "sha256": "8b323846f01ccd24de78aa9250179079550f7217dc7450113aa445a1e7bbd39e"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-325-evidence/e2e-stub-vectors.log",
+          "sha256": "648ee39933e0e7241ce912a8d163a09e0dba68f2769a76ff4872e2adf53dcae6"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-325-evidence/e2e_stub_vectors.py",
+          "sha256": "a6e784f43fca3a1811adcc468e8c0649d8d7819180d4d61186f84c0651accbbe"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-325-evidence/test-policy-diff-templates.log",
+          "sha256": "9c0facbe75da93f495b88211680e516f0ef76f38deedf1a01cc00a81c233c57c"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-325-evidence/policy-diff-self-test-wsl.log",
+          "sha256": "2a69687bc59ab691d109ab538fc27b4e863bbdac2650e6aedb8da4f231529227"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-325-evidence/policy-diff-self-test-windows-stub.log",
+          "sha256": "8b1e7e30bb6a64466b943eda7c847fa01149ea884671a45a73805309fb2372fb"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-325-evidence/parity-check.log",
+          "sha256": "6ed6af0a70cbcdb6efe2d7f4b512b4660a9cf6bb9b1b1519ab518f06a67ffa3b"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-325-evidence/build-lab.log",
+          "sha256": "3d4dfa9f21bc152857e647e558fafae0ed368ff37a98d76e456c6056aabb018c"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-325-evidence/run-lab.log",
+          "sha256": "e4c5675ad370b6f5a99cd87452a21226105e7c5fb869e93c3079b82d9c90ecb0"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-325-evidence/record_t325.py",
+          "sha256": "816866614bd5d22793896c68fa084b94e4a329350457cff995b1bc40293bcb92"
+        },
+        {
+          "kind": "file",
+          "ref": "lab/tasks/T-325-evidence/finalize_t325.py",
+          "sha256": "d50ca647317002ba5b9359e7cfb04f575e64c248d405ba260b1d733540db23ea"
+        }
+      ],
+      "limitations": "Bounded slice: actual Lean differential NOT_RUN/N/A because toolchain absent; clean corpus and planted skip_by_two detection verified with in-process/subprocess stub oracle; existing --templates/--self-test semantics unchanged; no compiled Rust binary differential, no exhaustive/universal proof, bridge allow endpoint omitted from new corpus; no new powers/active/network; QF-hold T-317 NO-GO; T-318 blocked.",
       "reason": null,
       "question": null,
       "controls": null,

@@ -21,6 +21,12 @@ research/outputs/policy-diff-templates.txt. rc=0 — совпадение, rc=1 
 ВРУЧНУЮ по семантике admit.rs, НЕ зеркалом — иначе сверка сравнивала бы два
 мнения прибора.
 
+3. `--vectors [ROOT]`: общий корпус сырых векторов политики (T-325,
+   tests/vectors/policy_evaluate_vectors.json) для Python-зеркала admit.rs и
+   Lean Match.policyAllowsG; `--vectors --self-test` — stub-оракул, посаженное
+   расхождение класса skip_by_two обязано дать FOUND-ERROR. Живой Lean
+   отсутствует → rc=2, честный N/A с причиной; корпус не подменяется.
+
 Модель сравнения берётся буквально из Rust (`policy_allows` + `resource_matches`
 из core-rs/src/admit.rs; политика переехала туда из loopmod.rs в ADMIT-R1/E-0129 —
 устаревшая ссылка исправлена), а не переписывается «как кажется правильным».
@@ -35,6 +41,7 @@ check, не proof (граница C-0303/C-0277; Verus и дифф-fuzz — пу
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import subprocess
@@ -426,8 +433,251 @@ def self_test() -> int:
     return 1 if failed else 0
 
 
+VECTOR_CORPUS_REL = "tests/vectors/policy_evaluate_vectors.json"
+VECTOR_OUT_REL = "research/outputs/policy-diff-vectors.txt"
+
+
+def _vector_corpus_hash(data: dict) -> str:
+    body = {k: v for k, v in data.items() if k != "corpus_sha256"}
+    raw = json.dumps(body, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def load_vector_corpus(root: Path):
+    """Load and integrity-check the shared policy vector corpus.
+
+    Returns ((data, rulesets), None) or (None, error). Corpus/staleness errors are
+    failures (rc=1), not N/A; only a missing Lean oracle may be rc=2.
+    """
+    path = root / VECTOR_CORPUS_REL
+    if not path.is_file():
+        return None, f"corpus не найден: {path}"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return None, f"corpus не читается: {type(exc).__name__}: {exc}"
+    if not isinstance(data, dict) or data.get("schema") != "herness.policy-evaluate-vectors.v1":
+        return None, "corpus: неверная schema"
+    for key in ("version", "policy_sha256", "corpus_sha256", "rulesets", "cases", "coverage"):
+        if key not in data:
+            return None, f"corpus: нет поля {key}"
+    if data.get("corpus_sha256") != _vector_corpus_hash(data):
+        return None, "corpus: sha256 не сходится — корпус изменён/устарел"
+    policy_path = root / "lab" / "tools" / "policy.json"
+    if not policy_path.is_file():
+        return None, f"policy.json не найден: {policy_path}"
+    policy_sha = hashlib.sha256(policy_path.read_bytes()).hexdigest()
+    if data.get("policy_sha256") != policy_sha:
+        return None, "corpus: policy_sha256 не совпадает с текущей policy.json — перегенерировать корпус"
+    try:
+        live_rules = json.loads(policy_path.read_text(encoding="utf-8"))["rules"]
+    except (OSError, KeyError, json.JSONDecodeError) as exc:
+        return None, f"policy.json не читается: {type(exc).__name__}: {exc}"
+    rulesets = {"live": live_rules}
+    raw_rulesets = data.get("rulesets")
+    if not isinstance(raw_rulesets, dict):
+        return None, "corpus: rulesets должен быть объектом"
+    for name, value in raw_rulesets.items():
+        if name == "live":
+            continue
+        if not isinstance(value, list) or not all(isinstance(r, dict) for r in value):
+            return None, f"corpus: ruleset {name!r} должен быть списком правил"
+        rulesets[name] = value
+    cases = data.get("cases")
+    if not isinstance(cases, list) or not cases:
+        return None, "corpus: cases должен быть непустым списком"
+    seen = set()
+    for index, case in enumerate(cases):
+        if not isinstance(case, dict):
+            return None, f"corpus: case[{index}] не объект"
+        for key in ("id", "ruleset", "tool", "action", "resource", "expected", "class"):
+            if key not in case:
+                return None, f"corpus: case[{index}] нет поля {key}"
+        if case["ruleset"] not in rulesets:
+            return None, f"corpus: case {case['id']} неизвестный ruleset {case['ruleset']!r}"
+        if not isinstance(case["expected"], bool):
+            return None, f"corpus: case {case['id']} expected не bool"
+        if not all(isinstance(case[k], str) for k in ("id", "ruleset", "tool", "action", "resource", "class")):
+            return None, f"corpus: case {case['id']} raw/kind поля должны быть строками"
+        if case["id"] in seen:
+            return None, f"corpus: дублирующийся case id {case['id']!r}"
+        seen.add(case["id"])
+    return (data, rulesets), None
+
+
+def _lean_quote(value: str) -> str:
+    return (value.replace("\\", "\\\\").replace('"', '\\"')
+            .replace("\n", "\\n").replace("\r", "\\r"))
+
+
+def lean_eval_vectors(root: Path, rulesets: dict[str, list[dict]],
+                      cases: list[dict]) -> list[bool]:
+    """Run Lean Match.policyAllowsG on the exact raw corpus strings."""
+    lines = ["import Proofs.Match", "", "open Proofs.Policy", ""]
+    for name, rules in rulesets.items():
+        lines.append(lean_full_policy(rules).replace("def fullPolicy", f"def {name}", 1))
+        lines.append("")
+    for case in cases:
+        lines.append(
+            f'#eval Match.policyAllowsG {case["ruleset"]} '
+            f'"{_lean_quote(case["tool"])}" "{_lean_quote(case["action"])}" '
+            f'"{_lean_quote(case["resource"])}"')
+    probe = root / "proofs" / "ProbeVectors.lean"
+    probe.parent.mkdir(parents=True, exist_ok=True)
+    probe.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    env = dict(os.environ)
+    env["LEAN_PATH"] = str(root / "proofs" / ".lake" / "build" / "lib" / "lean")
+    try:
+        result = subprocess.run([str(resolve_lean()), "ProbeVectors.lean"],
+                                cwd=str(root / "proofs"), capture_output=True, text=True,
+                                encoding="utf-8", errors="replace", env=env, timeout=600)
+    finally:
+        probe.unlink(missing_ok=True)
+    out = (result.stdout or "") + (result.stderr or "")
+    return [line.strip() == "true" for line in out.splitlines()
+            if line.strip() in ("true", "false")]
+
+
+def run_vectors(root: Path, lean_eval=None) -> int:
+    """Differential corpus: Python literal admit.rs mirror vs Lean policyAllowsG."""
+    out_path = root / VECTOR_OUT_REL
+    loaded, error = load_vector_corpus(root)
+    lines = ["# Сверка политики на общих векторах (T-325): Python-зеркало admit.rs ↔ Lean Match.policyAllowsG", ""]
+    if error:
+        lines += [f"CORPUS-ERROR: {error}", "", "корпус не принят; это не N/A и не зелёный"]
+        _write_artifact(out_path, lines)
+        return 1
+    data, rulesets = loaded
+    cases = data["cases"]
+    lines += [
+        f"version: {data['version']}",
+        f"corpus_sha256: {data['corpus_sha256']}",
+        f"policy_sha256: {data['policy_sha256']}",
+        f"cases: {len(cases)}",
+        "",
+    ]
+    py_values = [policy_allows(rulesets[c["ruleset"]], c["tool"], c["action"], c["resource"])
+                 for c in cases]
+    expected = [c["expected"] for c in cases]
+    if lean_eval is None:
+        if resolve_lean() is None:
+            lines += [f"Lean недоступен: {lean_bin()} — сверка не сделана (это N/A, не зелёный)", ""]
+            _write_artifact(out_path, lines)
+            return 2
+        lean_values = lean_eval_vectors(root, rulesets, cases)
+    else:
+        lean_values = list(lean_eval(root, rulesets, cases))
+    if len(lean_values) != len(cases):
+        lines += [f"Lean вернул {len(lean_values)} значений вместо {len(cases)} — сверка не сделана (это N/A, не зелёный)"]
+        _write_artifact(out_path, lines)
+        return 2
+    lines.append("| case | class | tool | action | resource | expected | python | lean | ok |")
+    lines.append("|---|---|---|---|---|---|---|---|---|")
+    mismatches = []
+    for case, explicit, py_value, lean_value in zip(cases, expected, py_values, lean_values):
+        ok = (py_value == explicit and lean_value == explicit and py_value == lean_value)
+        if not ok:
+            mismatches.append((case, explicit, py_value, lean_value))
+        lines.append(f"| {case['id']} | {case['class']} | {case['tool']} | {case['action']} | {case['resource']} | {explicit} | {py_value} | {lean_value} | {'да' if ok else 'НЕТ'} |")
+    if mismatches:
+        lines.append("")
+        for case, explicit, py_value, lean_value in mismatches:
+            lines.append(
+                f"FOUND-ERROR class={case['class']} case={case['id']} expected={explicit} "
+                f"python={py_value} lean={lean_value} input=({case['tool']!r},{case['action']!r},{case['resource']!r})")
+        lines.append("")
+        lines.append(f"mismatches: {len(mismatches)} of {len(cases)} — НЕ PASS")
+        _write_artifact(out_path, lines)
+        return 1
+    lines += [
+        "",
+        f"совпало: {len(cases)} из {len(cases)} (expected == python == lean)",
+        "",
+        "# Что это доказывает: на объявленном конечном корпусе сырых входов Python-зеркало",
+        "# admit.rs и Lean Match.policyAllowsG дают один и тот же вердикт, совпадающий с",
+        "# закреплённым expected. Это differential corpus, не доказательство равенства функций.",
+        "# Посаженное расхождение обязано дать FOUND-ERROR с классом/входом; чистый корпус — rc=0.",
+        "",
+        "# coverage: " + json.dumps(data.get("coverage", {}), ensure_ascii=False, sort_keys=True),
+        "# not claimed: универсальность/полный охват/равенство функций; Rust-код проверяется",
+        "# литеральным переносом и отдельными tests/check_policy_parity.py.",
+    ]
+    _write_artifact(out_path, lines)
+    return 0
+
+
+def vectors_self_test() -> int:
+    """Stub-oracle checks for the vector runner (no real Lean/toolchain required)."""
+    checks: list[tuple[bool, str]] = []
+    with tempfile.TemporaryDirectory(prefix="policy-vectors-") as base0:
+        base = Path(base0)
+        root = base / "tree"
+        (root / "lab" / "tools").mkdir(parents=True, exist_ok=True)
+        (root / "tests" / "vectors").mkdir(parents=True, exist_ok=True)
+        (root / "proofs").mkdir(exist_ok=True)
+        (root / "research" / "outputs").mkdir(parents=True, exist_ok=True)
+        (root / "lab" / "tools" / "policy.json").write_bytes((ROOT / "lab" / "tools" / "policy.json").read_bytes())
+        (root / VECTOR_CORPUS_REL).write_bytes((ROOT / VECTOR_CORPUS_REL).read_bytes())
+        loaded, _ = load_vector_corpus(root)
+        cases = loaded[0]["cases"]
+        expected = [c["expected"] for c in cases]
+        clean_values = list(expected)
+
+        rc = run_vectors(root, lean_eval=lambda *_: list(clean_values))
+        clean_text = (root / VECTOR_OUT_REL).read_text(encoding="utf-8")
+        checks.append((rc == 0 and "совпало:" in clean_text and "FOUND-ERROR class=" not in clean_text,
+                       f"чистый корпус проходит: rc={rc}, {len(cases)} векторов"))
+
+        mut = list(clean_values)
+        target_index = next(i for i, c in enumerate(cases) if c["id"] == "V-SKIP-BY-TWO")
+        mut[target_index] = not mut[target_index]
+        rcm = run_vectors(root, lean_eval=lambda *_: mut)
+        bad_text = (root / VECTOR_OUT_REL).read_text(encoding="utf-8")
+        checks.append((rcm == 1 and "FOUND-ERROR" in bad_text
+                       and "class=skip_by_two" in bad_text and "V-SKIP-BY-TWO" in bad_text,
+                       f"посаженное расхождение поймано и названо: rc={rcm}, class=skip_by_two, case=V-SKIP-BY-TWO"))
+
+        old_env = os.environ.get("HERNESS_LEAN_BIN")
+        os.environ["HERNESS_LEAN_BIN"] = str(base / "nolean-bin")
+        (base / "nolean-bin").mkdir(exist_ok=True)
+        try:
+            rcn = run_vectors(root)
+            nolean_text = (root / VECTOR_OUT_REL).read_text(encoding="utf-8")
+        finally:
+            if old_env is None:
+                os.environ.pop("HERNESS_LEAN_BIN", None)
+            else:
+                os.environ["HERNESS_LEAN_BIN"] = old_env
+        checks.append((rcn == 2 and "N/A, не зелёный" in nolean_text,
+                       f"Lean недоступен → rc=2, честный N/A (rc={rcn})"))
+
+        original = (root / VECTOR_CORPUS_REL).read_bytes()
+        try:
+            bad = json.loads(original.decode("utf-8"))
+            bad["cases"][0]["tool"] = "tampered-without-hash"
+            (root / VECTOR_CORPUS_REL).write_text(
+                json.dumps(bad, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+            rch = run_vectors(root, lean_eval=lambda *_: list(clean_values))
+            hash_text = (root / VECTOR_OUT_REL).read_text(encoding="utf-8")
+        finally:
+            (root / VECTOR_CORPUS_REL).write_bytes(original)
+        checks.append((rch == 1 and "CORPUS-ERROR" in hash_text,
+                       f"подмена корпуса без hash → rc=1, CORPUS-ERROR (rc={rch})"))
+
+    failed = sum(0 if ok else 1 for ok, _ in checks)
+    for ok, message in checks:
+        print(f"[{'ok' if ok else 'FAIL'}] {message}")
+    print(f"проверок: {len(checks)}; провалов: {failed}")
+    return 1 if failed else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] == "--vectors":
+        if "--self-test" in argv[1:]:
+            return vectors_self_test()
+        root = Path(argv[1]).resolve() if len(argv) > 1 and argv[1] and not argv[1].startswith("--") else ROOT
+        return run_vectors(root)
     if argv and argv[0] == "--self-test":
         return self_test()
     if argv and argv[0] == "--templates":

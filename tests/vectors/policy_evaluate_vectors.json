@@ -1,0 +1,596 @@
+{
+ "schema": "herness.policy-evaluate-vectors.v1",
+ "version": "T-325-1",
+ "generated_by": "bin/make_policy_vectors.py",
+ "policy_source": "lab/tools/policy.json",
+ "policy_sha256": "2f135171a355fbd7cffdafbf179013556682e5756c4bde3dc3d1a64ce0539802",
+ "rulesets": {
+  "live": {
+   "source": "lab/tools/policy.json"
+  },
+  "star_fixture": [
+   {
+    "tool": "synthetic",
+    "action": "read",
+    "resource": "file:/w/*/x",
+    "effect": "allow"
+   },
+   {
+    "tool": "synthetic",
+    "action": "write",
+    "resource": "file:/w/*",
+    "effect": "deny"
+   }
+  ]
+ },
+ "cases": [
+  {
+   "id": "V-RULE-read-allow",
+   "ruleset": "live",
+   "tool": "read",
+   "action": "read",
+   "resource": "file:/mnt/x/y",
+   "expected": true,
+   "class": "rule_match"
+  },
+  {
+   "id": "V-RULE-read-deny-write",
+   "ruleset": "live",
+   "tool": "read",
+   "action": "write",
+   "resource": "file:/mnt/x/y",
+   "expected": false,
+   "class": "rule_match"
+  },
+  {
+   "id": "V-RULE-read-deny-outside",
+   "ruleset": "live",
+   "tool": "read",
+   "action": "read",
+   "resource": "file:other/x",
+   "expected": false,
+   "class": "implied"
+  },
+  {
+   "id": "V-RULE-read-deny-net",
+   "ruleset": "live",
+   "tool": "read",
+   "action": "net",
+   "resource": "net:x/y",
+   "expected": false,
+   "class": "rule_match"
+  },
+  {
+   "id": "V-RULE-head-allow",
+   "ruleset": "live",
+   "tool": "head",
+   "action": "read",
+   "resource": "file:/mnt/fixtures/x/y",
+   "expected": true,
+   "class": "rule_match"
+  },
+  {
+   "id": "V-RULE-head-deny-outside",
+   "ruleset": "live",
+   "tool": "head",
+   "action": "read",
+   "resource": "file:other/x",
+   "expected": false,
+   "class": "implied"
+  },
+  {
+   "id": "V-RULE-head-deny-write",
+   "ruleset": "live",
+   "tool": "head",
+   "action": "write",
+   "resource": "file:/mnt/x/y",
+   "expected": false,
+   "class": "implied"
+  },
+  {
+   "id": "V-RULE-head-deny-net",
+   "ruleset": "live",
+   "tool": "head",
+   "action": "net",
+   "resource": "net:x/y",
+   "expected": false,
+   "class": "implied"
+  },
+  {
+   "id": "V-RULE-search-allow",
+   "ruleset": "live",
+   "tool": "search",
+   "action": "read",
+   "resource": "file:/mnt/x/y",
+   "expected": true,
+   "class": "rule_match"
+  },
+  {
+   "id": "V-RULE-search-deny-write",
+   "ruleset": "live",
+   "tool": "search",
+   "action": "write",
+   "resource": "file:/mnt/x/y",
+   "expected": false,
+   "class": "rule_match"
+  },
+  {
+   "id": "V-RULE-search-deny-net",
+   "ruleset": "live",
+   "tool": "search",
+   "action": "net",
+   "resource": "net:x/y",
+   "expected": false,
+   "class": "rule_match"
+  },
+  {
+   "id": "V-RULE-list-allow",
+   "ruleset": "live",
+   "tool": "list",
+   "action": "list",
+   "resource": "dir:/mnt/x/y",
+   "expected": true,
+   "class": "rule_match"
+  },
+  {
+   "id": "V-RULE-list-deny-write",
+   "ruleset": "live",
+   "tool": "list",
+   "action": "write",
+   "resource": "file:/mnt/x/y",
+   "expected": false,
+   "class": "rule_match"
+  },
+  {
+   "id": "V-RULE-write-allow",
+   "ruleset": "live",
+   "tool": "write",
+   "action": "write",
+   "resource": "file:/mnt/work/x/y",
+   "expected": true,
+   "class": "rule_match"
+  },
+  {
+   "id": "V-RULE-write-deny-outside",
+   "ruleset": "live",
+   "tool": "write",
+   "action": "write",
+   "resource": "file:other/x",
+   "expected": false,
+   "class": "implied"
+  },
+  {
+   "id": "V-RULE-write-deny-net",
+   "ruleset": "live",
+   "tool": "write",
+   "action": "net",
+   "resource": "net:x/y",
+   "expected": false,
+   "class": "rule_match"
+  },
+  {
+   "id": "V-RULE-seal-allow",
+   "ruleset": "live",
+   "tool": "seal",
+   "action": "seal",
+   "resource": "file:/mnt/work/x/y",
+   "expected": true,
+   "class": "rule_match"
+  },
+  {
+   "id": "V-RULE-seal-deny-outside",
+   "ruleset": "live",
+   "tool": "seal",
+   "action": "seal",
+   "resource": "file:other/x",
+   "expected": false,
+   "class": "implied"
+  },
+  {
+   "id": "V-RULE-netprobe-deny-other",
+   "ruleset": "live",
+   "tool": "netprobe",
+   "action": "net",
+   "resource": "net:192.0.2.10:8790",
+   "expected": false,
+   "class": "implied"
+  },
+  {
+   "id": "V-RULE-netprobe-deny-fs",
+   "ruleset": "live",
+   "tool": "netprobe",
+   "action": "read",
+   "resource": "file:/mnt/x/y",
+   "expected": false,
+   "class": "implied"
+  },
+  {
+   "id": "V-RULE-net-deny-fs",
+   "ruleset": "live",
+   "tool": "net",
+   "action": "write",
+   "resource": "file:/mnt/x/y",
+   "expected": false,
+   "class": "implied"
+  },
+  {
+   "id": "V-SKIP-BY-TWO",
+   "ruleset": "live",
+   "tool": "search",
+   "action": "read",
+   "resource": "file:/mnt/a/b/c",
+   "expected": true,
+   "class": "skip_by_two"
+  },
+  {
+   "id": "V-HEAD-DEEP-STAR2",
+   "ruleset": "live",
+   "tool": "head",
+   "action": "read",
+   "resource": "file:/mnt/fixtures/a/b",
+   "expected": true,
+   "class": "glob_starstar"
+  },
+  {
+   "id": "V-READ-DEEP-STAR2",
+   "ruleset": "live",
+   "tool": "read",
+   "action": "read",
+   "resource": "file:/mnt/a/b/c",
+   "expected": true,
+   "class": "glob_starstar"
+  },
+  {
+   "id": "V-WRITE-DEEP-STAR2",
+   "ruleset": "live",
+   "tool": "write",
+   "action": "write",
+   "resource": "file:/mnt/work/a/b",
+   "expected": true,
+   "class": "glob_starstar"
+  },
+  {
+   "id": "V-SEARCH-FIXTURES",
+   "ruleset": "live",
+   "tool": "search",
+   "action": "read",
+   "resource": "file:/mnt/fixtures/a",
+   "expected": true,
+   "class": "glob_starstar"
+  },
+  {
+   "id": "V-HEAD-OUTSIDE-NEG",
+   "ruleset": "live",
+   "tool": "head",
+   "action": "read",
+   "resource": "file:/mnt/other.md",
+   "expected": false,
+   "class": "negation_implied"
+  },
+  {
+   "id": "V-READ-OUTSIDE-NEG",
+   "ruleset": "live",
+   "tool": "read",
+   "action": "read",
+   "resource": "file:/etc/other",
+   "expected": false,
+   "class": "negation_implied"
+  },
+  {
+   "id": "V-HEAD-MISSING-ALLOW",
+   "ruleset": "live",
+   "tool": "head",
+   "action": "read",
+   "resource": "file:/mnt/fixturesx/a",
+   "expected": false,
+   "class": "negation_boundary"
+  },
+  {
+   "id": "V-READ-DOT-SEGMENT",
+   "ruleset": "live",
+   "tool": "read",
+   "action": "read",
+   "resource": "file:/mnt/../a",
+   "expected": false,
+   "class": "dot_segment"
+  },
+  {
+   "id": "V-READ-CUR-SEGMENT",
+   "ruleset": "live",
+   "tool": "read",
+   "action": "read",
+   "resource": "file:./x",
+   "expected": false,
+   "class": "dot_segment"
+  },
+  {
+   "id": "V-READ-SCHEME-MISMATCH",
+   "ruleset": "live",
+   "tool": "read",
+   "action": "read",
+   "resource": "dir:/mnt/x",
+   "expected": false,
+   "class": "scheme_mismatch"
+  },
+  {
+   "id": "V-READ-EMPTY-RESOURCE",
+   "ruleset": "live",
+   "tool": "read",
+   "action": "read",
+   "resource": "",
+   "expected": false,
+   "class": "empty_input"
+  },
+  {
+   "id": "V-UNKNOWN-TOOL",
+   "ruleset": "live",
+   "tool": "ghost",
+   "action": "read",
+   "resource": "file:/mnt/a",
+   "expected": false,
+   "class": "unknown_tool"
+  },
+  {
+   "id": "V-UNKNOWN-ACTION",
+   "ruleset": "live",
+   "tool": "read",
+   "action": "delete",
+   "resource": "file:/mnt/a",
+   "expected": false,
+   "class": "unknown_action"
+  },
+  {
+   "id": "V-HEAD-WRITE-DENY",
+   "ruleset": "live",
+   "tool": "head",
+   "action": "write",
+   "resource": "file:/mnt/fixtures/a",
+   "expected": false,
+   "class": "deny"
+  },
+  {
+   "id": "V-SEARCH-WRITE-DENY",
+   "ruleset": "live",
+   "tool": "search",
+   "action": "write",
+   "resource": "file:/mnt/a",
+   "expected": false,
+   "class": "deny"
+  },
+  {
+   "id": "V-LIST-WRITE-DENY",
+   "ruleset": "live",
+   "tool": "list",
+   "action": "write",
+   "resource": "file:/mnt/a",
+   "expected": false,
+   "class": "deny"
+  },
+  {
+   "id": "V-LIST-DIR-OK",
+   "ruleset": "live",
+   "tool": "list",
+   "action": "list",
+   "resource": "dir:/mnt/a/b",
+   "expected": true,
+   "class": "rule_match"
+  },
+  {
+   "id": "V-LIST-FILE-SCHEME",
+   "ruleset": "live",
+   "tool": "list",
+   "action": "list",
+   "resource": "file:/mnt/a",
+   "expected": false,
+   "class": "scheme_mismatch"
+  },
+  {
+   "id": "V-NETPROBE-READ-DENY",
+   "ruleset": "live",
+   "tool": "netprobe",
+   "action": "read",
+   "resource": "file:/mnt/a",
+   "expected": false,
+   "class": "deny"
+  },
+  {
+   "id": "V-NET-WRITE-DENY",
+   "ruleset": "live",
+   "tool": "net",
+   "action": "write",
+   "resource": "file:/mnt/a",
+   "expected": false,
+   "class": "deny"
+  },
+  {
+   "id": "V-READ-NET-DENY",
+   "ruleset": "live",
+   "tool": "read",
+   "action": "net",
+   "resource": "net:192.0.2.10:8790",
+   "expected": false,
+   "class": "deny"
+  },
+  {
+   "id": "V-STAR-ONE",
+   "ruleset": "star_fixture",
+   "tool": "synthetic",
+   "action": "read",
+   "resource": "file:/w/a/x",
+   "expected": true,
+   "class": "glob_star"
+  },
+  {
+   "id": "V-STAR-TWO",
+   "ruleset": "star_fixture",
+   "tool": "synthetic",
+   "action": "read",
+   "resource": "file:/w/a/b/x",
+   "expected": false,
+   "class": "glob_star_negative"
+  },
+  {
+   "id": "V-STAR-EMPTY-SEGMENT",
+   "ruleset": "star_fixture",
+   "tool": "synthetic",
+   "action": "read",
+   "resource": "file:/w//x",
+   "expected": false,
+   "class": "glob_star_negative"
+  },
+  {
+   "id": "V-STAR-TRAILING",
+   "ruleset": "star_fixture",
+   "tool": "synthetic",
+   "action": "read",
+   "resource": "file:/w/a/x/y",
+   "expected": false,
+   "class": "glob_star_negative"
+  },
+  {
+   "id": "V-STAR-WRITE-DENY",
+   "ruleset": "star_fixture",
+   "tool": "synthetic",
+   "action": "write",
+   "resource": "file:/w/a",
+   "expected": false,
+   "class": "synthetic_deny"
+  },
+  {
+   "id": "V-STAR-UNKNOWN-ACTION",
+   "ruleset": "star_fixture",
+   "tool": "synthetic",
+   "action": "list",
+   "resource": "file:/w/a/x",
+   "expected": false,
+   "class": "unknown_action"
+  }
+ ],
+ "coverage": {
+  "policy_rules_total": 23,
+  "policy_rule_ids": [
+   "read-allow",
+   "read-deny-write",
+   "read-deny-outside",
+   "read-deny-net",
+   "head-allow",
+   "head-deny-outside",
+   "head-deny-write",
+   "head-deny-net",
+   "search-allow",
+   "search-deny-write",
+   "search-deny-net",
+   "list-allow",
+   "list-deny-write",
+   "write-allow",
+   "write-deny-outside",
+   "write-deny-net",
+   "seal-allow",
+   "seal-deny-outside",
+   "netprobe-allow",
+   "netprobe-deny-other",
+   "netprobe-deny-fs",
+   "net-allow-bridge",
+   "net-deny-fs"
+  ],
+  "live_rules_exercised": [
+   "head-allow",
+   "head-deny-net",
+   "head-deny-outside",
+   "head-deny-write",
+   "list-allow",
+   "list-deny-write",
+   "net-deny-fs",
+   "netprobe-deny-fs",
+   "netprobe-deny-other",
+   "read-allow",
+   "read-deny-net",
+   "read-deny-outside",
+   "read-deny-write",
+   "seal-allow",
+   "seal-deny-outside",
+   "search-allow",
+   "search-deny-net",
+   "search-deny-write",
+   "write-allow",
+   "write-deny-net",
+   "write-deny-outside"
+  ],
+  "live_rules_not_exercised": [
+   "netprobe-allow",
+   "net-allow-bridge"
+  ],
+  "rulesets": {
+   "live": "lab/tools/policy.json",
+   "star_fixture": "corpus inline rules (single * branch)"
+  },
+  "tools": [
+   "ghost",
+   "head",
+   "list",
+   "net",
+   "netprobe",
+   "read",
+   "seal",
+   "search",
+   "synthetic",
+   "write"
+  ],
+  "actions": [
+   "delete",
+   "list",
+   "net",
+   "read",
+   "seal",
+   "write"
+  ],
+  "classes": [
+   "deny",
+   "dot_segment",
+   "empty_input",
+   "glob_star",
+   "glob_star_negative",
+   "glob_starstar",
+   "implied",
+   "negation_boundary",
+   "negation_implied",
+   "rule_match",
+   "scheme_mismatch",
+   "skip_by_two",
+   "synthetic_deny",
+   "unknown_action",
+   "unknown_tool"
+  ],
+  "fields": [
+   "tool",
+   "action",
+   "resource",
+   "expected",
+   "ruleset",
+   "class"
+  ],
+  "branches": [
+   "deny",
+   "dot_segment",
+   "empty_input",
+   "glob_star",
+   "glob_star_negative",
+   "glob_starstar",
+   "implied",
+   "negation_boundary",
+   "negation_implied",
+   "rule_match",
+   "scheme_mismatch",
+   "skip_by_two",
+   "synthetic_deny",
+   "unknown_action",
+   "unknown_tool"
+  ],
+  "declared_not_covered": [
+   "live policy has no single-* rule; ^ glob is exercised only by star_fixture",
+   "bridge endpoint allow rules are not duplicated in this corpus (existing policy_diff --templates/registry cover them)",
+   "no exhaustive/fuzz claim; corpus is a finite declared set"
+  ]
+ },
+ "corpus_sha256": "a51f058f47c03d24ad0383dc3f23962ea5c7bc412dc269d2e5c92ca1f2871c1f"
+}

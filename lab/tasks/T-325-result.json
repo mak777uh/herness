@@ -1,0 +1,116 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-325 PASS bounded: shared 49-vector corpus + --vectors/--vectors --self-test; clean stub rc0, planted skip_by_two rc1 named; actual Lean N/A (toolchain missing), no new powers/active; QF-hold unchanged",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-325-POLICY-VECTORS.md",
+      "sha256": "653767320f49c7444e71a552f8688374ac5687998fa0ca4792505e7e2754467c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-325-POLICY-VECTORS.json",
+      "sha256": "5458ee222aa551e95fc926bdfcda888c7e741327c9eb060c3becb25f44a98363"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/vectors/policy_evaluate_vectors.json",
+      "sha256": "60879b470a177691fd791056b2ff397836d0dd8c747d50b0ec22ba9e4a376f8b"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/make_policy_vectors.py",
+      "sha256": "e26561af5cee177a9cf4e5fd381b20057b37c48121651a669aa3fa0acf4a8bba"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/policy_diff.py",
+      "sha256": "95e0088c22f53fe5869a71711a6c28dc5de52e36302048f840ff96176cdc9cf5"
+    },
+    {
+      "kind": "file",
+      "ref": "research/outputs/policy-diff-vectors.txt",
+      "sha256": "21da52f21caac1bae8217689cf5b1c1236b3d66a17b3b56f96476f451b3b3205"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-325-evidence/REPORT.md",
+      "sha256": "3cc0d04c204eb75f08a229b20822972301d30389743861430c9c023d34c512a5"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-325-evidence/summary.json",
+      "sha256": "f8e1c0d137025e5107853dc64da0486bbe5a2d3157ed5b1863859819b5f5e447"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-325-evidence/generator.log",
+      "sha256": "da18ff7cb0bc7d7a1ce10f83dc0a7db3672801038fb47fd2e9069beea57519ef"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-325-evidence/vectors-self-test.log",
+      "sha256": "1f107095fb4d98a86b4f7af1c09e3579b073b577c65006e99d5552dbcc75967c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-325-evidence/vectors-real.log",
+      "sha256": "8b323846f01ccd24de78aa9250179079550f7217dc7450113aa445a1e7bbd39e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-325-evidence/e2e-stub-vectors.log",
+      "sha256": "648ee39933e0e7241ce912a8d163a09e0dba68f2769a76ff4872e2adf53dcae6"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-325-evidence/e2e_stub_vectors.py",
+      "sha256": "a6e784f43fca3a1811adcc468e8c0649d8d7819180d4d61186f84c0651accbbe"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-325-evidence/test-policy-diff-templates.log",
+      "sha256": "9c0facbe75da93f495b88211680e516f0ef76f38deedf1a01cc00a81c233c57c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-325-evidence/policy-diff-self-test-wsl.log",
+      "sha256": "2a69687bc59ab691d109ab538fc27b4e863bbdac2650e6aedb8da4f231529227"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-325-evidence/policy-diff-self-test-windows-stub.log",
+      "sha256": "8b1e7e30bb6a64466b943eda7c847fa01149ea884671a45a73805309fb2372fb"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-325-evidence/parity-check.log",
+      "sha256": "6ed6af0a70cbcdb6efe2d7f4b512b4660a9cf6bb9b1b1519ab518f06a67ffa3b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-325-evidence/build-lab.log",
+      "sha256": "3d4dfa9f21bc152857e647e558fafae0ed368ff37a98d76e456c6056aabb018c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-325-evidence/run-lab.log",
+      "sha256": "e4c5675ad370b6f5a99cd87452a21226105e7c5fb869e93c3079b82d9c90ecb0"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-325-evidence/record_t325.py",
+      "sha256": "816866614bd5d22793896c68fa084b94e4a329350457cff995b1bc40293bcb92"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-325-evidence/finalize_t325.py",
+      "sha256": "d50ca647317002ba5b9359e7cfb04f575e64c248d405ba260b1d733540db23ea"
+    }
+  ],
+  "limitations": "Bounded slice: actual Lean differential NOT_RUN/N/A because toolchain absent; clean corpus and planted skip_by_two detection verified with in-process/subprocess stub oracle; existing --templates/--self-test semantics unchanged; no compiled Rust binary differential, no exhaustive/universal proof, bridge allow endpoint omitted from new corpus; no new powers/active/network; QF-hold T-317 NO-GO; T-318 blocked."
+}

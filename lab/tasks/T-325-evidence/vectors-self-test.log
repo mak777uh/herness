@@ -1,0 +1,154 @@
+# Сверка политики на общих векторах (T-325): Python-зеркало admit.rs ↔ Lean Match.policyAllowsG
+
+version: T-325-1
+corpus_sha256: a51f058f47c03d24ad0383dc3f23962ea5c7bc412dc269d2e5c92ca1f2871c1f
+policy_sha256: 2f135171a355fbd7cffdafbf179013556682e5756c4bde3dc3d1a64ce0539802
+cases: 49
+
+| case | class | tool | action | resource | expected | python | lean | ok |
+|---|---|---|---|---|---|---|---|---|
+| V-RULE-read-allow | rule_match | read | read | file:/mnt/x/y | True | True | True | да |
+| V-RULE-read-deny-write | rule_match | read | write | file:/mnt/x/y | False | False | False | да |
+| V-RULE-read-deny-outside | implied | read | read | file:other/x | False | False | False | да |
+| V-RULE-read-deny-net | rule_match | read | net | net:x/y | False | False | False | да |
+| V-RULE-head-allow | rule_match | head | read | file:/mnt/fixtures/x/y | True | True | True | да |
+| V-RULE-head-deny-outside | implied | head | read | file:other/x | False | False | False | да |
+| V-RULE-head-deny-write | implied | head | write | file:/mnt/x/y | False | False | False | да |
+| V-RULE-head-deny-net | implied | head | net | net:x/y | False | False | False | да |
+| V-RULE-search-allow | rule_match | search | read | file:/mnt/x/y | True | True | True | да |
+| V-RULE-search-deny-write | rule_match | search | write | file:/mnt/x/y | False | False | False | да |
+| V-RULE-search-deny-net | rule_match | search | net | net:x/y | False | False | False | да |
+| V-RULE-list-allow | rule_match | list | list | dir:/mnt/x/y | True | True | True | да |
+| V-RULE-list-deny-write | rule_match | list | write | file:/mnt/x/y | False | False | False | да |
+| V-RULE-write-allow | rule_match | write | write | file:/mnt/work/x/y | True | True | True | да |
+| V-RULE-write-deny-outside | implied | write | write | file:other/x | False | False | False | да |
+| V-RULE-write-deny-net | rule_match | write | net | net:x/y | False | False | False | да |
+| V-RULE-seal-allow | rule_match | seal | seal | file:/mnt/work/x/y | True | True | True | да |
+| V-RULE-seal-deny-outside | implied | seal | seal | file:other/x | False | False | False | да |
+| V-RULE-netprobe-deny-other | implied | netprobe | net | net:192.0.2.10:8790 | False | False | False | да |
+| V-RULE-netprobe-deny-fs | implied | netprobe | read | file:/mnt/x/y | False | False | False | да |
+| V-RULE-net-deny-fs | implied | net | write | file:/mnt/x/y | False | False | False | да |
+| V-SKIP-BY-TWO | skip_by_two | search | read | file:/mnt/a/b/c | True | True | True | да |
+| V-HEAD-DEEP-STAR2 | glob_starstar | head | read | file:/mnt/fixtures/a/b | True | True | True | да |
+| V-READ-DEEP-STAR2 | glob_starstar | read | read | file:/mnt/a/b/c | True | True | True | да |
+| V-WRITE-DEEP-STAR2 | glob_starstar | write | write | file:/mnt/work/a/b | True | True | True | да |
+| V-SEARCH-FIXTURES | glob_starstar | search | read | file:/mnt/fixtures/a | True | True | True | да |
+| V-HEAD-OUTSIDE-NEG | negation_implied | head | read | file:/mnt/other.md | False | False | False | да |
+| V-READ-OUTSIDE-NEG | negation_implied | read | read | file:/etc/other | False | False | False | да |
+| V-HEAD-MISSING-ALLOW | negation_boundary | head | read | file:/mnt/fixturesx/a | False | False | False | да |
+| V-READ-DOT-SEGMENT | dot_segment | read | read | file:/mnt/../a | False | False | False | да |
+| V-READ-CUR-SEGMENT | dot_segment | read | read | file:./x | False | False | False | да |
+| V-READ-SCHEME-MISMATCH | scheme_mismatch | read | read | dir:/mnt/x | False | False | False | да |
+| V-READ-EMPTY-RESOURCE | empty_input | read | read |  | False | False | False | да |
+| V-UNKNOWN-TOOL | unknown_tool | ghost | read | file:/mnt/a | False | False | False | да |
+| V-UNKNOWN-ACTION | unknown_action | read | delete | file:/mnt/a | False | False | False | да |
+| V-HEAD-WRITE-DENY | deny | head | write | file:/mnt/fixtures/a | False | False | False | да |
+| V-SEARCH-WRITE-DENY | deny | search | write | file:/mnt/a | False | False | False | да |
+| V-LIST-WRITE-DENY | deny | list | write | file:/mnt/a | False | False | False | да |
+| V-LIST-DIR-OK | rule_match | list | list | dir:/mnt/a/b | True | True | True | да |
+| V-LIST-FILE-SCHEME | scheme_mismatch | list | list | file:/mnt/a | False | False | False | да |
+| V-NETPROBE-READ-DENY | deny | netprobe | read | file:/mnt/a | False | False | False | да |
+| V-NET-WRITE-DENY | deny | net | write | file:/mnt/a | False | False | False | да |
+| V-READ-NET-DENY | deny | read | net | net:192.0.2.10:8790 | False | False | False | да |
+| V-STAR-ONE | glob_star | synthetic | read | file:/w/a/x | True | True | True | да |
+| V-STAR-TWO | glob_star_negative | synthetic | read | file:/w/a/b/x | False | False | False | да |
+| V-STAR-EMPTY-SEGMENT | glob_star_negative | synthetic | read | file:/w//x | False | False | False | да |
+| V-STAR-TRAILING | glob_star_negative | synthetic | read | file:/w/a/x/y | False | False | False | да |
+| V-STAR-WRITE-DENY | synthetic_deny | synthetic | write | file:/w/a | False | False | False | да |
+| V-STAR-UNKNOWN-ACTION | unknown_action | synthetic | list | file:/w/a/x | False | False | False | да |
+
+совпало: 49 из 49 (expected == python == lean)
+
+# Что это доказывает: на объявленном конечном корпусе сырых входов Python-зеркало
+# admit.rs и Lean Match.policyAllowsG дают один и тот же вердикт, совпадающий с
+# закреплённым expected. Это differential corpus, не доказательство равенства функций.
+# Посаженное расхождение обязано дать FOUND-ERROR с классом/входом; чистый корпус — rc=0.
+
+# coverage: {"actions": ["delete", "list", "net", "read", "seal", "write"], "branches": ["deny", "dot_segment", "empty_input", "glob_star", "glob_star_negative", "glob_starstar", "implied", "negation_boundary", "negation_implied", "rule_match", "scheme_mismatch", "skip_by_two", "synthetic_deny", "unknown_action", "unknown_tool"], "classes": ["deny", "dot_segment", "empty_input", "glob_star", "glob_star_negative", "glob_starstar", "implied", "negation_boundary", "negation_implied", "rule_match", "scheme_mismatch", "skip_by_two", "synthetic_deny", "unknown_action", "unknown_tool"], "declared_not_covered": ["live policy has no single-* rule; ^ glob is exercised only by star_fixture", "bridge endpoint allow rules are not duplicated in this corpus (existing policy_diff --templates/registry cover them)", "no exhaustive/fuzz claim; corpus is a finite declared set"], "fields": ["tool", "action", "resource", "expected", "ruleset", "class"], "live_rules_exercised": ["head-allow", "head-deny-net", "head-deny-outside", "head-deny-write", "list-allow", "list-deny-write", "net-deny-fs", "netprobe-deny-fs", "netprobe-deny-other", "read-allow", "read-deny-net", "read-deny-outside", "read-deny-write", "seal-allow", "seal-deny-outside", "search-allow", "search-deny-net", "search-deny-write", "write-allow", "write-deny-net", "write-deny-outside"], "live_rules_not_exercised": ["netprobe-allow", "net-allow-bridge"], "policy_rule_ids": ["read-allow", "read-deny-write", "read-deny-outside", "read-deny-net", "head-allow", "head-deny-outside", "head-deny-write", "head-deny-net", "search-allow", "search-deny-write", "search-deny-net", "list-allow", "list-deny-write", "write-allow", "write-deny-outside", "write-deny-net", "seal-allow", "seal-deny-outside", "netprobe-allow", "netprobe-deny-other", "netprobe-deny-fs", "net-allow-bridge", "net-deny-fs"], "policy_rules_total": 23, "rulesets": {"live": "lab/tools/policy.json", "star_fixture": "corpus inline rules (single * branch)"}, "tools": ["ghost", "head", "list", "net", "netprobe", "read", "seal", "search", "synthetic", "write"]}
+# not claimed: универсальность/полный охват/равенство функций; Rust-код проверяется
+# литеральным переносом и отдельными tests/check_policy_parity.py.
+
+# Сверка политики на общих векторах (T-325): Python-зеркало admit.rs ↔ Lean Match.policyAllowsG
+
+version: T-325-1
+corpus_sha256: a51f058f47c03d24ad0383dc3f23962ea5c7bc412dc269d2e5c92ca1f2871c1f
+policy_sha256: 2f135171a355fbd7cffdafbf179013556682e5756c4bde3dc3d1a64ce0539802
+cases: 49
+
+| case | class | tool | action | resource | expected | python | lean | ok |
+|---|---|---|---|---|---|---|---|---|
+| V-RULE-read-allow | rule_match | read | read | file:/mnt/x/y | True | True | True | да |
+| V-RULE-read-deny-write | rule_match | read | write | file:/mnt/x/y | False | False | False | да |
+| V-RULE-read-deny-outside | implied | read | read | file:other/x | False | False | False | да |
+| V-RULE-read-deny-net | rule_match | read | net | net:x/y | False | False | False | да |
+| V-RULE-head-allow | rule_match | head | read | file:/mnt/fixtures/x/y | True | True | True | да |
+| V-RULE-head-deny-outside | implied | head | read | file:other/x | False | False | False | да |
+| V-RULE-head-deny-write | implied | head | write | file:/mnt/x/y | False | False | False | да |
+| V-RULE-head-deny-net | implied | head | net | net:x/y | False | False | False | да |
+| V-RULE-search-allow | rule_match | search | read | file:/mnt/x/y | True | True | True | да |
+| V-RULE-search-deny-write | rule_match | search | write | file:/mnt/x/y | False | False | False | да |
+| V-RULE-search-deny-net | rule_match | search | net | net:x/y | False | False | False | да |
+| V-RULE-list-allow | rule_match | list | list | dir:/mnt/x/y | True | True | True | да |
+| V-RULE-list-deny-write | rule_match | list | write | file:/mnt/x/y | False | False | False | да |
+| V-RULE-write-allow | rule_match | write | write | file:/mnt/work/x/y | True | True | True | да |
+| V-RULE-write-deny-outside | implied | write | write | file:other/x | False | False | False | да |
+| V-RULE-write-deny-net | rule_match | write | net | net:x/y | False | False | False | да |
+| V-RULE-seal-allow | rule_match | seal | seal | file:/mnt/work/x/y | True | True | True | да |
+| V-RULE-seal-deny-outside | implied | seal | seal | file:other/x | False | False | False | да |
+| V-RULE-netprobe-deny-other | implied | netprobe | net | net:192.0.2.10:8790 | False | False | False | да |
+| V-RULE-netprobe-deny-fs | implied | netprobe | read | file:/mnt/x/y | False | False | False | да |
+| V-RULE-net-deny-fs | implied | net | write | file:/mnt/x/y | False | False | False | да |
+| V-SKIP-BY-TWO | skip_by_two | search | read | file:/mnt/a/b/c | True | True | False | НЕТ |
+| V-HEAD-DEEP-STAR2 | glob_starstar | head | read | file:/mnt/fixtures/a/b | True | True | True | да |
+| V-READ-DEEP-STAR2 | glob_starstar | read | read | file:/mnt/a/b/c | True | True | True | да |
+| V-WRITE-DEEP-STAR2 | glob_starstar | write | write | file:/mnt/work/a/b | True | True | True | да |
+| V-SEARCH-FIXTURES | glob_starstar | search | read | file:/mnt/fixtures/a | True | True | True | да |
+| V-HEAD-OUTSIDE-NEG | negation_implied | head | read | file:/mnt/other.md | False | False | False | да |
+| V-READ-OUTSIDE-NEG | negation_implied | read | read | file:/etc/other | False | False | False | да |
+| V-HEAD-MISSING-ALLOW | negation_boundary | head | read | file:/mnt/fixturesx/a | False | False | False | да |
+| V-READ-DOT-SEGMENT | dot_segment | read | read | file:/mnt/../a | False | False | False | да |
+| V-READ-CUR-SEGMENT | dot_segment | read | read | file:./x | False | False | False | да |
+| V-READ-SCHEME-MISMATCH | scheme_mismatch | read | read | dir:/mnt/x | False | False | False | да |
+| V-READ-EMPTY-RESOURCE | empty_input | read | read |  | False | False | False | да |
+| V-UNKNOWN-TOOL | unknown_tool | ghost | read | file:/mnt/a | False | False | False | да |
+| V-UNKNOWN-ACTION | unknown_action | read | delete | file:/mnt/a | False | False | False | да |
+| V-HEAD-WRITE-DENY | deny | head | write | file:/mnt/fixtures/a | False | False | False | да |
+| V-SEARCH-WRITE-DENY | deny | search | write | file:/mnt/a | False | False | False | да |
+| V-LIST-WRITE-DENY | deny | list | write | file:/mnt/a | False | False | False | да |
+| V-LIST-DIR-OK | rule_match | list | list | dir:/mnt/a/b | True | True | True | да |
+| V-LIST-FILE-SCHEME | scheme_mismatch | list | list | file:/mnt/a | False | False | False | да |
+| V-NETPROBE-READ-DENY | deny | netprobe | read | file:/mnt/a | False | False | False | да |
+| V-NET-WRITE-DENY | deny | net | write | file:/mnt/a | False | False | False | да |
+| V-READ-NET-DENY | deny | read | net | net:192.0.2.10:8790 | False | False | False | да |
+| V-STAR-ONE | glob_star | synthetic | read | file:/w/a/x | True | True | True | да |
+| V-STAR-TWO | glob_star_negative | synthetic | read | file:/w/a/b/x | False | False | False | да |
+| V-STAR-EMPTY-SEGMENT | glob_star_negative | synthetic | read | file:/w//x | False | False | False | да |
+| V-STAR-TRAILING | glob_star_negative | synthetic | read | file:/w/a/x/y | False | False | False | да |
+| V-STAR-WRITE-DENY | synthetic_deny | synthetic | write | file:/w/a | False | False | False | да |
+| V-STAR-UNKNOWN-ACTION | unknown_action | synthetic | list | file:/w/a/x | False | False | False | да |
+
+FOUND-ERROR class=skip_by_two case=V-SKIP-BY-TWO expected=True python=True lean=False input=('search','read','file:/mnt/a/b/c')
+
+mismatches: 1 of 49 — НЕ PASS
+
+# Сверка политики на общих векторах (T-325): Python-зеркало admit.rs ↔ Lean Match.policyAllowsG
+
+version: T-325-1
+corpus_sha256: a51f058f47c03d24ad0383dc3f23962ea5c7bc412dc269d2e5c92ca1f2871c1f
+policy_sha256: 2f135171a355fbd7cffdafbf179013556682e5756c4bde3dc3d1a64ce0539802
+cases: 49
+
+Lean недоступен: C:\Users\Admin\AppData\Local\Temp\policy-vectors-t72rhj7q\nolean-bin — сверка не сделана (это N/A, не зелёный)
+
+
+# Сверка политики на общих векторах (T-325): Python-зеркало admit.rs ↔ Lean Match.policyAllowsG
+
+CORPUS-ERROR: corpus: sha256 не сходится — корпус изменён/устарел
+
+корпус не принят; это не N/A и не зелёный
+
+[ok] чистый корпус проходит: rc=0, 49 векторов
+[ok] посаженное расхождение поймано и названо: rc=1, class=skip_by_two, case=V-SKIP-BY-TWO
+[ok] Lean недоступен → rc=2, честный N/A (rc=2)
+[ok] подмена корпуса без hash → rc=1, CORPUS-ERROR (rc=1)
+проверок: 4; провалов: 0

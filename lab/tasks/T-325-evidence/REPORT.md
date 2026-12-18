@@ -1,0 +1,11 @@
+# T-325 — D-121 C1 P0 shared policy differential vector corpus (bounded slice)
+
+**PASS bounded implementation/evidence; real Lean differential NOT_RUN/N/A (toolchain absent).** No new powers/write/shell/network/active; QF-hold T-317 NO-GO; T-318 blocked.
+
+**Delivered:** shared corpus tests/vectors/policy_evaluate_vectors.json (49 raw cases, schema herness.policy-evaluate-vectors.v1, version T-325-1, policy_sha256 2f135171…, corpus_sha256 a51f058f…); deterministic generator bin/make_policy_vectors.py; bin/policy_diff.py `--vectors [ROOT]` and `--vectors --self-test` (existing --templates/--self-test unchanged); artifact research/outputs/policy-diff-vectors.txt (N/A honest, no Lean). Runner validates schema/version/corpus hash/current policy hash; same exact raw strings go to Python literal admit.rs mirror and Lean Match.policyAllowsG.
+
+**Coverage:** 21/23 live rules exercised; not exercised netprobe-allow/net-allow-bridge (bridge endpoint deliberately not duplicated; existing templates/registry cover). Live policy has no single-* rule, so inline star_fixture exercises `*`; live cases cover `**`, `!`, implied, unknown tool/action, empty, dot segments, scheme mismatch, deep/boundary paths. Declared not covered: exhaustive/fuzz/unbounded inputs, live bridge allow endpoint, universal Rust=Lean proof, compiled Rust binary differential (Python literal mirror is existing seam).
+
+**Planted divergence:** V-SKIP-BY-TWO class skip_by_two (search/read file:/mnt/a/b/c, expected allow). Stub oracle one-side flip -> rc=1, prints `FOUND-ERROR class=skip_by_two case=V-SKIP-BY-TWO ...` with exact input; clean corpus -> rc=0. Hash tamper -> rc=1 CORPUS-ERROR.
+
+**Result:** `--vectors --self-test` 4/4 (clean, planted caught/named, no-Lean N/A, hash tamper); e2e `--vectors` subprocess with stub (WSL) clean rc0/planted rc1 named; actual `--vectors` rc=2 N/A because Lean path C:\Users\Admin\.elan\toolchains\leanprover--lean4---v4.36.0-rc2\bin lacks lean.exe (no install/network). Existing regression WSL `--self-test` 5/5, test_policy_diff_templates 6/6; check_policy_parity rc=0; build_lab/run_lab rc0 (check_plan 0 errors/21 warnings); pointers 0. Local Windows historical --self-test stub shell failure is pre-existing environment limitation (renamed windows log); WSL verifies 5/5.

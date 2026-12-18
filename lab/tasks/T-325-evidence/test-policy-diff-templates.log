@@ -1,0 +1,7 @@
+[ok] прибор policy_diff.py: self-test 5/5 rc=0 (rc=0)
+[ok] статика: policy.json правил 23 (точных 2, шаблонных 21), пары 18 x ресурсы 16 = 288 фиксированы (True); без случайности (True); docstring admit.rs, устаревшая ссылка «loopmod.rs (после R8)» убрана (True)
+[ok] артефакт-разделение: policy-diff-templates.txt в приборе, старый policy-diff.txt «Lean недоступен» не тронут (True); match_gate --check rc=0 (True); lean_ci_negative --check rc=0 — контур цикла 37 (True)
+[ok] песочница через stub: rc=0 18/18 (True); артефакт повтор байт-в-байт (True)
+[ok] негатив-контроль: переворот → rc=1 (True); неверное число → rc=2 (True); lean отсутствует → rc=2 честный N/A (True)
+[ok] манифест: test_policy_diff_templates.py custom-main minimum_checks 6, Python 151/151; Proofs.lean импортирует Match (True)
+проверок: 6; провалов: 0

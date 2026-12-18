@@ -1,0 +1,9 @@
+# Сверка политики на общих векторах (T-325): Python-зеркало admit.rs ↔ Lean Match.policyAllowsG
+
+version: T-325-1
+corpus_sha256: a51f058f47c03d24ad0383dc3f23962ea5c7bc412dc269d2e5c92ca1f2871c1f
+policy_sha256: 2f135171a355fbd7cffdafbf179013556682e5756c4bde3dc3d1a64ce0539802
+cases: 49
+
+Lean недоступен: C:\Users\Admin\.elan\toolchains\leanprover--lean4---v4.36.0-rc2\bin — сверка не сделана (это N/A, не зелёный)
+

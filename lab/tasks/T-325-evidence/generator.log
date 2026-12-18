@@ -1,0 +1,2 @@
+cases=49 rules_exercised=21/23 sha256=a51f058f47c03d24ad0383dc3f23962ea5c7bc412dc269d2e5c92ca1f2871c1f
+not_exercised=['netprobe-allow', 'net-allow-bridge']
