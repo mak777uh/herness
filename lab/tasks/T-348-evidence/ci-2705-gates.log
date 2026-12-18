@@ -1,0 +1,238 @@
+гейты (профиль auto)	Set up job	﻿2026-12-18T21:31:00.9648637Z Current runner version: '2.338.2'
+гейты (профиль auto)	Set up job	2026-12-18T21:31:00.9673583Z ##[group]Runner Image Provisioner
+гейты (профиль auto)	Set up job	2026-12-18T21:31:00.9674536Z Hosted Compute Agent
+гейты (профиль auto)	Set up job	2026-12-18T21:31:00.9675087Z Version: 20261207.648
+гейты (профиль auto)	Set up job	2026-12-18T21:31:00.9675770Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+гейты (профиль auto)	Set up job	2026-12-18T21:31:00.9676447Z Build Date: 2026-12-07T12:11:09Z
+гейты (профиль auto)	Set up job	2026-12-18T21:31:00.9677113Z Worker ID: {e6ac4047-9dc1-406c-9273-db21bcdae9e7}
+гейты (профиль auto)	Set up job	2026-12-18T21:31:00.9678033Z Region: westus3
+гейты (профиль auto)	Set up job	2026-12-18T21:31:00.9678567Z Cloud: Azure
+гейты (профиль auto)	Set up job	2026-12-18T21:31:00.9679076Z ##[endgroup]
+гейты (профиль auto)	Set up job	2026-12-18T21:31:00.9680538Z ##[group]Operating System
+гейты (профиль auto)	Set up job	2026-12-18T21:31:00.9681145Z Ubuntu
+гейты (профиль auto)	Set up job	2026-12-18T21:31:00.9681687Z 26.04.1
+гейты (профиль auto)	Set up job	2026-12-18T21:31:00.9682146Z LTS
+гейты (профиль auto)	Set up job	2026-12-18T21:31:00.9682599Z ##[endgroup]
+гейты (профиль auto)	Set up job	2026-12-18T21:31:00.9683138Z ##[group]Runner Image
+гейты (профиль auto)	Set up job	2026-12-18T21:31:00.9683749Z Image: ubuntu-26.04
+гейты (профиль auto)	Set up job	2026-12-18T21:31:00.9684293Z Version: 20261214.36.1
+гейты (профиль auto)	Set up job	2026-12-18T21:31:00.9685258Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+гейты (профиль auto)	Set up job	2026-12-18T21:31:00.9686814Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+гейты (профиль auto)	Set up job	2026-12-18T21:31:00.9687739Z ##[endgroup]
+гейты (профиль auto)	Set up job	2026-12-18T21:31:00.9688905Z ##[group]GITHUB_TOKEN Permissions
+гейты (профиль auto)	Set up job	2026-12-18T21:31:00.9690877Z Contents: read
+гейты (профиль auto)	Set up job	2026-12-18T21:31:00.9691904Z Metadata: read
+гейты (профиль auto)	Set up job	2026-12-18T21:31:00.9692447Z ##[endgroup]
+гейты (профиль auto)	Set up job	2026-12-18T21:31:00.9695015Z Secret source: Actions
+гейты (профиль auto)	Set up job	2026-12-18T21:31:00.9695980Z Cache mode: write
+гейты (профиль auto)	Set up job	2026-12-18T21:31:00.9696779Z Prepare workflow directory
+гейты (профиль auto)	Set up job	2026-12-18T21:31:01.0040140Z Prepare all required actions
+гейты (профиль auto)	Set up job	2026-12-18T21:31:01.0111597Z Getting action download info
+гейты (профиль auto)	Set up job	2026-12-18T21:31:01.3993385Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+гейты (профиль auto)	Set up job	2026-12-18T21:31:01.4974529Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+гейты (профиль auto)	Set up job	2026-12-18T21:31:01.6756881Z Complete job name: гейты (профиль auto)
+гейты (профиль auto)	Run actions/checkout@v4	﻿2026-12-18T21:31:01.7762852Z ##[group]Run actions/checkout@v4
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.7764210Z with:
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.7764783Z   repository: mak777uh/herness
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.7769251Z   token: ***
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.7769848Z   ssh-strict: true
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.7770460Z   ssh-user: git
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.7771041Z   persist-credentials: true
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.7771650Z   clean: true
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.7772265Z   sparse-checkout-cone-mode: true
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.7772949Z   fetch-depth: 1
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.7773521Z   fetch-tags: false
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.7774128Z   show-progress: true
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.7774706Z   lfs: false
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.7775293Z   submodules: false
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.7775897Z   set-safe-directory: true
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.7776556Z   allow-unsafe-pr-checkout: false
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.7777573Z ##[endgroup]
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.8996160Z Syncing repository: mak777uh/herness
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.9000267Z ##[group]Getting Git version info
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.9001863Z Working directory is '/home/runner/work/herness/herness'
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.9004308Z [command]/usr/bin/git version
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.9005395Z git version 2.56.1
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.9013487Z ##[endgroup]
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.9037054Z Temporarily overriding HOME='/home/runner/work/_temp/358c200a-48e8-4602-9d75-d758db1c5b2d' before making global git config changes
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.9040714Z Adding repository directory to the temporary git global config as a safe directory
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.9045981Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/herness/herness
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.9129681Z Deleting the contents of '/home/runner/work/herness/herness'
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.9134225Z ##[group]Initializing the repository
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.9140676Z [command]/usr/bin/git init /home/runner/work/herness/herness
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.9247094Z hint: Using 'master' as the name for the initial branch. This default branch name
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.9249863Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.9253067Z hint: to use in all of your new repositories, which will suppress this warning,
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.9255324Z hint: call:
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.9256776Z hint:
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.9258533Z hint: 	git config --global init.defaultBranch <name>
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.9260406Z hint:
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.9262215Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.9264774Z hint: 'development'. The just-created branch can be renamed via this command:
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.9267042Z hint:
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.9279781Z hint: 	git branch -m <name>
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.9287606Z hint:
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.9309287Z hint: Disable this message with "git config set advice.defaultBranchName false"
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.9313104Z Initialized empty Git repository in /home/runner/work/herness/herness/.git/
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.9316467Z [command]/usr/bin/git remote add origin https://github.com/mak777uh/herness
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.9325636Z ##[endgroup]
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.9327554Z ##[group]Disabling automatic garbage collection
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.9330772Z [command]/usr/bin/git config --local gc.auto 0
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.9381897Z ##[endgroup]
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.9384488Z ##[group]Setting up auth
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.9386392Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.9427039Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.9891331Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:01.9924845Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:02.0175892Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:02.0217102Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:02.0468596Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:02.0512128Z ##[endgroup]
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:02.0525806Z ##[group]Fetching the repository
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:02.0527455Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +2705a31edd60b7aa967002d206ae08d0695517bf:refs/remotes/origin/main
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:05.4392761Z From https://github.com/mak777uh/herness
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:05.4395902Z  * [new ref]         2705a31edd60b7aa967002d206ae08d0695517bf -> origin/main
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:05.4401509Z ##[endgroup]
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:05.4404106Z ##[group]Determining the checkout info
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:05.4406667Z ##[endgroup]
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:05.4408094Z [command]/usr/bin/git sparse-checkout disable
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:05.4455224Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:05.4491646Z ##[group]Checking out the ref
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:05.4496280Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:06.2880550Z Switched to a new branch 'main'
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:06.2885348Z branch 'main' set up to track 'origin/main'.
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:06.2906866Z ##[endgroup]
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:06.2953245Z [command]/usr/bin/git log -1 --format=%H
+гейты (профиль auto)	Run actions/checkout@v4	2026-12-18T21:31:06.2976122Z 2705a31edd60b7aa967002d206ae08d0695517bf
+гейты (профиль auto)	Run actions/setup-python@v5	﻿2026-12-18T21:31:06.3243506Z ##[group]Run actions/setup-python@v5
+гейты (профиль auto)	Run actions/setup-python@v5	2026-12-18T21:31:06.3243885Z with:
+гейты (профиль auto)	Run actions/setup-python@v5	2026-12-18T21:31:06.3244103Z   python-version: 3.13
+гейты (профиль auto)	Run actions/setup-python@v5	2026-12-18T21:31:06.3244343Z   check-latest: false
+гейты (профиль auto)	Run actions/setup-python@v5	2026-12-18T21:31:06.3246863Z   token: ***
+гейты (профиль auto)	Run actions/setup-python@v5	2026-12-18T21:31:06.3247098Z   update-environment: true
+гейты (профиль auto)	Run actions/setup-python@v5	2026-12-18T21:31:06.3247363Z   allow-prereleases: false
+гейты (профиль auto)	Run actions/setup-python@v5	2026-12-18T21:31:06.3247608Z   freethreaded: false
+гейты (профиль auto)	Run actions/setup-python@v5	2026-12-18T21:31:06.3248112Z ##[endgroup]
+гейты (профиль auto)	Run actions/setup-python@v5	2026-12-18T21:31:06.4580270Z ##[group]Installed versions
+гейты (профиль auto)	Run actions/setup-python@v5	2026-12-18T21:31:06.4680314Z (node:2340) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+гейты (профиль auto)	Run actions/setup-python@v5	2026-12-18T21:31:06.4681285Z (Use `node --trace-deprecation ...` to show where the warning was created)
+гейты (профиль auto)	Run actions/setup-python@v5	2026-12-18T21:31:06.4681940Z Successfully set up CPython (3.13.18)
+гейты (профиль auto)	Run actions/setup-python@v5	2026-12-18T21:31:06.4682755Z ##[endgroup]
+гейты (профиль auto)	Зависимость jsonschema	﻿2026-12-18T21:31:06.4863567Z ##[group]Run python -m pip install jsonschema==4.26.0
+гейты (профиль auto)	Зависимость jsonschema	2026-12-18T21:31:06.4864296Z ^[[36;1mpython -m pip install jsonschema==4.26.0^[[0m
+гейты (профиль auto)	Зависимость jsonschema	2026-12-18T21:31:06.4932590Z shell: /usr/bin/bash -e {0}
+гейты (профиль auto)	Зависимость jsonschema	2026-12-18T21:31:06.4933117Z env:
+гейты (профиль auto)	Зависимость jsonschema	2026-12-18T21:31:06.4933586Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+гейты (профиль auto)	Зависимость jsonschema	2026-12-18T21:31:06.4934285Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+гейты (профиль auto)	Зависимость jsonschema	2026-12-18T21:31:06.4935015Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+гейты (профиль auto)	Зависимость jsonschema	2026-12-18T21:31:06.4935659Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+гейты (профиль auto)	Зависимость jsonschema	2026-12-18T21:31:06.4936382Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+гейты (профиль auto)	Зависимость jsonschema	2026-12-18T21:31:06.4937031Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+гейты (профиль auto)	Зависимость jsonschema	2026-12-18T21:31:06.4937594Z ##[endgroup]
+гейты (профиль auto)	Зависимость jsonschema	2026-12-18T21:31:08.5458283Z Collecting jsonschema==4.26.0
+гейты (профиль auto)	Зависимость jsonschema	2026-12-18T21:31:08.5904018Z   Downloading jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)
+гейты (профиль auto)	Зависимость jsonschema	2026-12-18T21:31:08.6127661Z Collecting attrs>=22.2.0 (from jsonschema==4.26.0)
+гейты (профиль auto)	Зависимость jsonschema	2026-12-18T21:31:08.6235465Z   Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+гейты (профиль auto)	Зависимость jsonschema	2026-12-18T21:31:08.6361726Z Collecting jsonschema-specifications>=2023.03.6 (from jsonschema==4.26.0)
+гейты (профиль auto)	Зависимость jsonschema	2026-12-18T21:31:08.6466065Z   Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)
+гейты (профиль auto)	Зависимость jsonschema	2026-12-18T21:31:08.6662778Z Collecting referencing>=0.28.4 (from jsonschema==4.26.0)
+гейты (профиль auto)	Зависимость jsonschema	2026-12-18T21:31:08.6765806Z   Downloading referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)
+гейты (профиль auto)	Зависимость jsonschema	2026-12-18T21:31:08.8909487Z Collecting rpds-py>=0.25.0 (from jsonschema==4.26.0)
+гейты (профиль auto)	Зависимость jsonschema	2026-12-18T21:31:08.9015065Z   Downloading rpds_py-2026.9.1-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.1 kB)
+гейты (профиль auto)	Зависимость jsonschema	2026-12-18T21:31:08.9183409Z Downloading jsonschema-4.26.0-py3-none-any.whl (90 kB)
+гейты (профиль auto)	Зависимость jsonschema	2026-12-18T21:31:08.9418286Z Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+гейты (профиль auto)	Зависимость jsonschema	2026-12-18T21:31:08.9550061Z Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+гейты (профиль auto)	Зависимость jsonschema	2026-12-18T21:31:08.9675717Z Downloading referencing-0.37.0-py3-none-any.whl (26 kB)
+гейты (профиль auto)	Зависимость jsonschema	2026-12-18T21:31:08.9798668Z Downloading rpds_py-2026.9.1-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (370 kB)
+гейты (профиль auto)	Зависимость jsonschema	2026-12-18T21:31:09.1491820Z Installing collected packages: rpds-py, attrs, referencing, jsonschema-specifications, jsonschema
+гейты (профиль auto)	Зависимость jsonschema	2026-12-18T21:31:09.2936995Z 
+гейты (профиль auto)	Зависимость jsonschema	2026-12-18T21:31:09.2949789Z Successfully installed attrs-26.1.0 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 referencing-0.37.0 rpds-py-2026.9.1
+гейты (профиль auto)	Покрытие test manifest	﻿2026-12-18T21:31:09.3738459Z ##[group]Run python bin/test_manifest.py --check
+гейты (профиль auto)	Покрытие test manifest	2026-12-18T21:31:09.3738910Z ^[[36;1mpython bin/test_manifest.py --check^[[0m
+гейты (профиль auto)	Покрытие test manifest	2026-12-18T21:31:09.3761303Z shell: /usr/bin/bash -e {0}
+гейты (профиль auto)	Покрытие test manifest	2026-12-18T21:31:09.3761592Z env:
+гейты (профиль auto)	Покрытие test manifest	2026-12-18T21:31:09.3761884Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+гейты (профиль auto)	Покрытие test manifest	2026-12-18T21:31:09.3762317Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+гейты (профиль auto)	Покрытие test manifest	2026-12-18T21:31:09.3762741Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+гейты (профиль auto)	Покрытие test manifest	2026-12-18T21:31:09.3763119Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+гейты (профиль auto)	Покрытие test manifest	2026-12-18T21:31:09.3763493Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+гейты (профиль auto)	Покрытие test manifest	2026-12-18T21:31:09.3763864Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+гейты (профиль auto)	Покрытие test manifest	2026-12-18T21:31:09.3764184Z ##[endgroup]
+гейты (профиль auto)	Покрытие test manifest	2026-12-18T21:31:09.6907328Z [ok] manifest: 151 Python + 5 Rust entries
+гейты (профиль auto)	Гейты	﻿2026-12-18T21:31:09.7033437Z ##[group]Run python bin/hs.py gates --profile auto
+гейты (профиль auto)	Гейты	2026-12-18T21:31:09.7033847Z ^[[36;1mpython bin/hs.py gates --profile auto^[[0m
+гейты (профиль auto)	Гейты	2026-12-18T21:31:09.7064919Z shell: /usr/bin/bash -e {0}
+гейты (профиль auto)	Гейты	2026-12-18T21:31:09.7065391Z env:
+гейты (профиль auto)	Гейты	2026-12-18T21:31:09.7065705Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+гейты (профиль auto)	Гейты	2026-12-18T21:31:09.7066229Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+гейты (профиль auto)	Гейты	2026-12-18T21:31:09.7066731Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+гейты (профиль auto)	Гейты	2026-12-18T21:31:09.7067154Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+гейты (профиль auto)	Гейты	2026-12-18T21:31:09.7067524Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+гейты (профиль auto)	Гейты	2026-12-18T21:31:09.7068259Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+гейты (профиль auto)	Гейты	2026-12-18T21:31:09.7068793Z ##[endgroup]
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4190984Z [ok] секреты: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4191987Z [ok] критерии: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4193117Z [ok] отказы: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4193900Z [ok] политика: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4194745Z [ok] гигиена политики: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4195555Z [ok] типизация журнала: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4196347Z [ok] политика моста: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4196991Z [ok] замыкание записи: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4197437Z [ok] посредник: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4198101Z [FAIL] граф: 1 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4199341Z    - research/outputs/callgraph-report.json: свежий отчёт отличается от закоммиченного — дерево сменилось, рэтчет красный
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4200262Z [ok] генезис правил: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4200709Z [ok] модели: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4201147Z [ok] утверждения-проверка: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4201564Z [ok] самоссылка: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4202110Z [N/A] журналы: журналы есть, но ни одного с цепочкой событий: проверять нечего
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4202693Z [ok] автономия: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4203084Z [ok] способности: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4203486Z [ok] компиляция: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4203929Z [ok] векторы: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4204301Z [ok] требования: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4204934Z [N/A] rust: нет core-rs/target/release: Rust-тесты в этом окружении не собирались
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4205600Z [ok] утверждения: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4206026Z [ok] ссылки: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4206426Z [ok] аудит: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4206819Z [ok] процедуры: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4207229Z [ok] формулировки: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4207618Z [ok] README: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4208315Z [note] мерка: чисел 1, с командой 1, доля 1.0 (порог 0.9)
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4208815Z [ok] витрина: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4209202Z [ok] харнессы: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4209599Z [ok] глубины: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4209989Z [ok] решения: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4210372Z [ok] ядро утверждений: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4210771Z [ok] рецензии: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4211181Z [ok] пре-регистрация: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4211614Z [ok] лаборатория: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4212041Z [ok] allowlist: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4212428Z [ok] печати: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4212832Z [ok] отсутствие: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4213203Z [ok] покрытие: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4213595Z [ok] большие файлы: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4214235Z [N/A] индекс прогонов: нет runs/accept/*.bin: журналов для индекса в клоне нет
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4214850Z [ok] документы: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4215258Z [ok] живые числа: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4215674Z [ok] области приборов: 0 проблем
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4215923Z 
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4216312Z профиль auto: оценено 41 из 44 гейтов; N/A 3 (журналы, rust, индекс прогонов)
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4217058Z N/A — не «зелёный»: проверка не состоялась. Полный профиль: --profile full
+гейты (профиль auto)	Гейты	2026-12-18T21:32:39.4366895Z ##[error]Process completed with exit code 1.
+гейты (профиль auto)	Post Run actions/checkout@v4	﻿2026-12-18T21:32:39.4512111Z Post job cleanup.
+гейты (профиль auto)	Post Run actions/checkout@v4	2026-12-18T21:32:39.5410794Z [command]/usr/bin/git version
+гейты (профиль auto)	Post Run actions/checkout@v4	2026-12-18T21:32:39.5453557Z git version 2.56.1
+гейты (профиль auto)	Post Run actions/checkout@v4	2026-12-18T21:32:39.5499402Z Temporarily overriding HOME='/home/runner/work/_temp/03746a70-50ca-4ca4-8912-fa110d5a7bd6' before making global git config changes
+гейты (профиль auto)	Post Run actions/checkout@v4	2026-12-18T21:32:39.5504658Z Adding repository directory to the temporary git global config as a safe directory
+гейты (профиль auto)	Post Run actions/checkout@v4	2026-12-18T21:32:39.5559243Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/herness/herness
+гейты (профиль auto)	Post Run actions/checkout@v4	2026-12-18T21:32:39.5609444Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+гейты (профиль auto)	Post Run actions/checkout@v4	2026-12-18T21:32:39.5612888Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+гейты (профиль auto)	Post Run actions/checkout@v4	2026-12-18T21:32:39.5855566Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+гейты (профиль auto)	Post Run actions/checkout@v4	2026-12-18T21:32:39.5885827Z http.https://github.com/.extraheader
+гейты (профиль auto)	Post Run actions/checkout@v4	2026-12-18T21:32:39.5898180Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+гейты (профиль auto)	Post Run actions/checkout@v4	2026-12-18T21:32:39.5940094Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+гейты (профиль auto)	Post Run actions/checkout@v4	2026-12-18T21:32:39.6252916Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+гейты (профиль auto)	Post Run actions/checkout@v4	2026-12-18T21:32:39.6318804Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+гейты (профиль auto)	Complete job	﻿2026-12-18T21:32:39.6720405Z Cleaning up orphan processes
+гейты (профиль auto)	Complete job	2026-12-18T21:32:39.7106094Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

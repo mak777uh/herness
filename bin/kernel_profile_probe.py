@@ -355,8 +355,8 @@ def generate_docs(profile: dict, ka) -> str:
     out.append(f"- syscall-алфавит: {len(profile.get('syscalls') or [])} имён, {calls} вызова "
                f"file:line (lab/kernel_profile.json);")
     out.append(f"- флаги openat2: {flags};")
-    out.append(f"- namespaces: {ns}; сокет-фильтр seccomp-BPF (sandbox.rs: запрет")
-    out.append("  AF_INET/AF_INET6 DGRAM/RAW — UDP-дыра Landlock ABI 7 закрыта);")
+    out.append(f"- namespaces: {ns}; сокет-фильтр seccomp-BPF (sandbox.rs: allowlist")
+    out.append("  AF_UNIX любой тип; AF_INET/AF_INET6 только SOCK_STREAM; иначе EACCES);")
     out.append(f"- стены: {len(profile.get('walls') or [])} (kernel_audit.py WALLS; эталонный конфиг")
     out.append(f"  {profile.get('reference_config')}; {not_opts} — не применимы по NOT_OPTIONS);")
     out.append("- модули: MODULES отсутствует в конфигах (= n) — поверхность не растит.")

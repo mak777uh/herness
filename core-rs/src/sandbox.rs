@@ -232,7 +232,7 @@ mod platform {
 
         #[test]
         fn allowlist_only_filters_socket_and_rejects_foreign_arch_as_enosys() {
-            assert_eq!(eval(libc::SYS_read as u32, AUDIT_ARCH_X86_64, 2, 1), ALLOW);
+            assert_eq!(eval(0u32, AUDIT_ARCH_X86_64, 2, 1), ALLOW); // nr=0 (read), non-socket
             assert_eq!(eval(libc::SYS_socket as u32, 0, 2, 1),
                        SECCOMP_RET_ERRNO | 38);
         }

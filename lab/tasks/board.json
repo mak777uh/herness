@@ -18341,17 +18341,17 @@
 {
 "kind": "file",
 "ref": "lab/reports/T-348-SECCOMP-ALLOWLIST.md",
-"sha256": "db178be9ec0f6ebeb5799581ba207b995ea611641b7bc8602290f7f00d87d3cb"
+"sha256": "d0a1722b56190c4a4404452659b48963991f6e9532e73314e6dc4dab3dbb9cff"
 },
 {
 "kind": "file",
 "ref": "lab/reports/T-348-SECCOMP-ALLOWLIST.json",
-"sha256": "006b9333a9d38b0436368488aaf211daa46217857a54e3ba2cfad15f7039b48f"
+"sha256": "451d0318cc97b2f3f040733ddc0c17df440983cb9f11bdbdac7a1e7dc2328b4b"
 },
 {
 "kind": "file",
 "ref": "core-rs/src/sandbox.rs",
-"sha256": "d636f842704b87f18dac39634322f5dd56149f0a71d83fa2d4857ddf3e4bc834"
+"sha256": "42075f5d00160c7dd53292794bdf0875c2475b39e770ad27d6dfec7f17fe458a"
 },
 {
 "kind": "file",
@@ -18367,6 +18367,31 @@
 "kind": "file",
 "ref": "tests/test-manifest.json",
 "sha256": "01652cd9d8190a0bec8f39c31cb6fab81972ba27411bbc733ed968ffb5d325b6"
+},
+{
+"kind": "file",
+"ref": "lab/kernel_profile.json",
+"sha256": "62b18fc5e91adb56463657d6d2f74fcc096e63804e870a08eeac7ddaa8a55fbc"
+},
+{
+"kind": "file",
+"ref": "docs/KERNEL-SWAP.md",
+"sha256": "6496b4bd9d966c8b218adf33582fdc3dea5c85cf1efac6c9b10163d59866fed2"
+},
+{
+"kind": "file",
+"ref": "bin/kernel_profile_probe.py",
+"sha256": "4ca823c6b35848c1e6b665cb101d038e5c2baa75a9a51319b8c7bc7e285fb64a"
+},
+{
+"kind": "file",
+"ref": "tests/test_kernel_profile.py",
+"sha256": "43377b0855aba3031f68ac8be555b6746f27b743944c0640b9a52771d5564934"
+},
+{
+"kind": "file",
+"ref": "research/outputs/callgraph-report.json",
+"sha256": "90e513998d698181adf639975b03d4d7a9cf7035ad391d141de7c9615494903c"
 },
 {
 "kind": "file",
@@ -18501,7 +18526,7 @@
 {
 "kind": "file",
 "ref": "lab/tasks/T-348-evidence/finalize_t348.py",
-"sha256": "23918df18fa6e0ab940cea87350b971320e7e1dc25a367fe074b2947eebec8ea"
+"sha256": "505aa8f906407bbc31cf7551523cc710b6c681ba82e7d19b31312f05acb48bc3"
 },
 {
 "kind": "file",
@@ -18512,6 +18537,36 @@
 "kind": "file",
 "ref": "lab/tasks/T-348-evidence/run-lab.log",
 "sha256": "dc805ad8f8493aadd2ea13c0b86a240a0bd0af18f677ca7a832ae1e98d904cb2"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-348-evidence/update_kernel_profile.py",
+"sha256": "a44d72cdf84f5befed076e54bdb6ba2fb128efd10f9936b996a077b547279bb0"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-348-evidence/test-kernel-profile.log",
+"sha256": "f787a1a7958cbf398685707ad3356c6a5a1cc040fd48933ae73944f662247828"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-348-evidence/kernel-docs.log",
+"sha256": "dcd7688c061c3b0faeeb99afa5465b990f678b21237fa7e55c08db1af064549f"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-348-evidence/callgraph-gate.log",
+"sha256": "114dbca40aa649ec15d781a52795de59684ab27c333169042bdd5d01ee3eacc7"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-348-evidence/callgraph-refresh.log",
+"sha256": "d2cfd53386b9c146b96d4c4670dcee3a3dcbf695a164fe631fb0c885b1d2cbcc"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-348-evidence/refresh_callgraph.py",
+"sha256": "bd74d6cd63705dd896daeca2cf8e2a969f6f251aa7de171d8b775efd74f895da"
 }
 ],
 "limitations": "Defensive socket(2) allowlist only: AF_UNIX any type, AF_INET/6 SOCK_STREAM only, all other families incl AF_PACKET/AF_NETLINK/AF_ALG/AF_VSOCK/AF_KEY/unknown get EACCES. Existing probe strings C-0141/C-0142 and hs-core sandbox-probe mode untouched; sealed main.rs kept at pre-T-348 baseline (W03 review3 9/9, repo_digest 9/9); new probe_allowlist + standalone cargo binary sandbox_allowlist + custom evidence-only initramfs. socketpair and already-open descriptors remain outside this slice. WSL seccomp 16/16; guest QEMU kernels 6.6.134-0-lts and 6.18.60 16/16; Rust sandbox tests 5/5; full cargo 259 passed before concurrent T-349 NOT-CLAIMED edit (later 258/259 unrelated t262 due shared worktree; CI clean), musl build rc0. No new powers/network/active; loopmod/accept/policy untouched. Lead review pending.",

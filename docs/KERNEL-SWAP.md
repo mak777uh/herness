@@ -50,10 +50,10 @@
 
 ## Профиль (кратко)
 
-- syscall-алфавит: 20 имён, 32 вызова file:line (lab/kernel_profile.json);
+- syscall-алфавит: 20 имён, 38 вызова file:line (lab/kernel_profile.json);
 - флаги openat2: RESOLVE_BENEATH, RESOLVE_NO_MAGICLINKS, RESOLVE_NO_SYMLINKS, RESOLVE_NO_XDEV;
-- namespaces: CLONE_NEWNS, CLONE_NEWUSER; сокет-фильтр seccomp-BPF (sandbox.rs: запрет
-  AF_INET/AF_INET6 DGRAM/RAW — UDP-дыра Landlock ABI 7 закрыта);
+- namespaces: CLONE_NEWNS, CLONE_NEWUSER; сокет-фильтр seccomp-BPF (sandbox.rs: allowlist
+  AF_UNIX любой тип; AF_INET/AF_INET6 только SOCK_STREAM; иначе EACCES);
 - стены: 29 (kernel_audit.py WALLS; эталонный конфиг
   config-6.18.60-hardened2; MODULES, PAGE_TABLE_ISOLATION, SECURITY_PERF_EVENTS_RESTRICT, X86_SMAP, X86_SMEP — не применимы по NOT_OPTIONS);
 - модули: MODULES отсутствует в конфигах (= n) — поверхность не растит.

@@ -13,7 +13,7 @@ RED на baseline cfc3602 (прогноз prereg — 0/6): все шесть к�
 suite в манифесте отсутствует (133).
 
 GREEN 6/6: self-test 10/10 (P-K4 в кейсах), живой --check rc=0
-(syscall 20, источников 32, стен 29, конфигов 5, непереносимых
+(syscall 20, источников 38, стен 29, конфигов 5, непереносимых
 нативно 13, docs сверка ок), песочница (3 порчи → RED, восстановление
 → зелёный), docs-дрейф/N/A-контроль, статика (области J-01, 0 сетевых
 импортов, сид профиля), манифест 134.
@@ -59,7 +59,7 @@ def load_module():
 
 
 def _parse_summary(out: str) -> dict:
-    """«syscall: 20; источников: 32; стен: 29; …; docs: сверка ок»."""
+    """«syscall: 20; источников: 38; стен: 29; …; docs: сверка ок»."""
     data: dict[str, str] = {}
     for part in out.replace("\n", " ").split(";"):
         if ":" in part:
@@ -79,12 +79,12 @@ def main() -> int:
     else:
         check(False, "прибор bin/kernel_profile_probe.py существует (fail-closed)")
 
-    # 2. живой --check rc=0: syscall 20, источников 32, стен 29, конфигов 5,
+    # 2. живой --check rc=0: syscall 20, источников 38, стен 29, конфигов 5,
     #    непереносимых нативно 13, docs сверка ок
     proc = invoke(["--check"])
     data = _parse_summary(proc.stdout or "")
     ok = (proc.returncode == 0 and data.get("syscall") == "20"
-          and data.get("источников") == "32" and data.get("стен") == "29"
+          and data.get("источников") == "38" and data.get("стен") == "29"
           and data.get("конфигов") == "5"
           and "непереносимых нативно 13" in (proc.stdout or "")
           and "сверка ок" in (proc.stdout or ""))

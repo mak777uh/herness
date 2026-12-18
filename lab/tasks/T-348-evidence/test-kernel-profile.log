@@ -1,0 +1,7 @@
+[ok] прибор kernel_profile_probe.py: self-test 10/10 rc=0, негатив P-K4 kexec_load в кейсах (rc=0)
+[ok] живой --check rc=0: syscall 20; источников 38; стен 29; конфигов 5; матрица «15 механизмов, непереносимых нативно 13»; docs сверка ок (rc=0)
+[ok] песочница: подложенный syscall → RED (True); источник-враньё → RED (True); конфиг-стена → RED (True); восстановление → зелёный (True)
+[ok] docs-дрейф → RED (True); --docs регенерирует и --check зелёный (True); нет исходников → rc=2 честный N/A (True)
+[ok] статика: области J-01 объявлены (True); сетевых импортов 0 (0; имя «socket» в приборе — данные алфавита, не импорт); сид: 20 syscall-имён сортированы (True); флаги 4 по порядку (True)
+[ok] манифест: test_kernel_profile.py custom-main minimum_checks 6, Python 151/151
+проверок: 6; провалов: 0
