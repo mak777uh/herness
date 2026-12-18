@@ -79,7 +79,13 @@ def exchange(port: int, method: str, path: str, headers: list[tuple[str, str]],
         for name, value in headers:
             connection.putheader(name, value)
         connection.endheaders(body)
-        connection.sock.shutdown(socket.SHUT_WR)
+        try:
+            if connection.sock is not None:
+                connection.sock.shutdown(socket.SHUT_WR)
+        except OSError:
+            # Сервер может уже закрыть соединение (Connection: close) до нашего FIN.
+            # Это не ошибка запроса: ответ всё равно читаем через getresponse().
+            pass
         response = connection.getresponse()
         return int(response.status), response.read()
     finally:
