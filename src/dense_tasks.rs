@@ -89,13 +89,42 @@ fn collapse_ws(text: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
+/// Plain-language full answer from the existing TaskResult.answer only.
+/// Empty/missing answer is not replaced with evidence here: the result
+/// screen must fall back to the task description or an honest em dash.
+pub fn full_answer(task: &BoardTask) -> Option<String> {
+    let result = task.result.as_ref()?;
+    if result.answer.trim().is_empty() {
+        return None;
+    }
+    let text = collapse_ws(&human::human_from_raw(&result.answer, &result.verdict));
+    if text.is_empty() {
+        None
+    } else {
+        Some(text)
+    }
+}
+
+/// Short answer for the in-modal result screen: TaskResult.answer when it
+/// exists, otherwise description, otherwise an honest em dash. Evidence is
+/// shown separately in the collapsed «Доказательства» section.
+pub fn short_answer(task: &BoardTask, max_chars: usize) -> String {
+    if let Some(answer) = full_answer(task) {
+        return truncate_title(&answer, max_chars);
+    }
+    let description = collapse_ws(&task.description);
+    if !description.is_empty() {
+        return truncate_title(&description, max_chars);
+    }
+    "—".to_string()
+}
+
 /// One-line result preview from existing data only: humanized TaskResult.answer
 /// (falling back to evidence), else the task description, else an em dash.
 /// It does not invent a "готово" prefix for tasks without a result.
 pub fn summary(task: &BoardTask, max_chars: usize) -> String {
     if let Some(result) = &task.result {
-        let human_answer = collapse_ws(&human::human_from_raw(&result.answer, &result.verdict));
-        if !human_answer.is_empty() {
+        if let Some(human_answer) = full_answer(task) {
             return truncate_title(&human_answer, max_chars);
         }
         let evidence = collapse_ws(&result.evidence);
@@ -233,6 +262,33 @@ mod tests {
         assert_eq!(summary(&with_desc, 120), "Собрать 4 условия и 2 риска");
 
         assert_eq!(summary(&task("3", "pending", "normal"), 120), "—");
+    }
+
+    #[test]
+    fn short_answer_uses_answer_then_description_never_evidence_or_fake_text() {
+        let mut with_result = task("1", "completed", "normal");
+        with_result.result = Some(TaskResult {
+            verdict: "PASS".to_string(),
+            answer: "Короткий ответ.\nВторая строка.".to_string(),
+            run_id: "r1".to_string(),
+            evidence: "evidence-only".to_string(),
+        });
+        assert_eq!(short_answer(&with_result, 120), "Короткий ответ. Вторая строка.");
+        assert_eq!(full_answer(&with_result), Some("Короткий ответ. Вторая строка.".to_string()));
+
+        let mut with_evidence_only = task("2", "completed", "normal");
+        with_evidence_only.result = Some(TaskResult {
+            verdict: "PASS".to_string(),
+            answer: String::new(),
+            run_id: "r2".to_string(),
+            evidence: "evidence-only".to_string(),
+        });
+        with_evidence_only.description = "Описание задачи".to_string();
+        assert_eq!(short_answer(&with_evidence_only, 120), "Описание задачи");
+        assert_eq!(full_answer(&with_evidence_only), None);
+
+        assert_eq!(short_answer(&task("3", "pending", "normal"), 120), "—");
+        assert_eq!(full_answer(&task("3", "pending", "normal")), None);
     }
 
     #[test]
