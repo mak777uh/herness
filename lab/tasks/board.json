@@ -1,6 +1,6 @@
 {
  "schema": "herness.tasks.v1",
- "updated_at": "2026-12-18T06:39:25Z",
+ "updated_at": "2026-12-18T15:26:51Z",
  "tasks": [
   {
    "id": "T-101",
@@ -17529,6 +17529,81 @@
     }
    ],
    "limitations": "T-339 PASS for local Goal Map R1 implementation in herness-ui-rs, local commit bb7d12a on dece048: new src/goal_map.rs persistent append-only revision log data/goalmap.json schema herness.goalmap.r1 + src/app.rs modal + docs/GOALMAP-R1.md. Sidebar «Карта целей» next to «Мои задачи»; pinned root statement/done_when/status/version/progress; compact collapsible tree status dots/done-of-total (2/3 etc) and caret; click → inspector with statement/done_when/next_step/status/tasks/evidence refs/history author/time/why + diff; owner edit (statement/done_when/next_step/status/why + collapsed refs) appends new revision author owner, old history preserved; add child creates new revision 1; revision guard expected_revision checked against fresh disk read, conflict/file-changed/atomic tmp replace; external agent edits same JSON (author agent, why) reloaded by modified+len file stamp with notice, no form overwrite; corrupt file fail-closed; honest empty state creates root; per-project maps. Tests: cargo test --release 154 lib + 8 bin passed; 9 goal_map tests + 2 UI tests; screenshots 1477x1014 main/history/edit/empty and sidebars 1280/1477 temp synthetic fixture; seed candidate docs/GOAL.md R5 in evidence; path %LOCALAPPDATA%\\herness-ui\\data\\goalmap.json (or %HERNESS_UI_HOME%\\data\\goalmap.json); active data not modified. No active deploy/CUA (lead deploys bb7d12a/ui.patch under active-guard and verifies live button→modal→row→inspector/history→edit/save→add child→reload); no new powers/network/LLM/keys; QF hold T-317 NO-GO/BLOCKED 0/4 and T-318 blocked unchanged. Push herness-ui 403 archived/read-only; local commit only; remote CI not run. R1 limitations: no delete/reparent/drag, acceptance/Decision, automatic goal done, structured evidence, auto task-goal linking, while-away, portfolio; external reload detector mtime+length (atomic replace recommended). Local link gate for T-339 0; pointer gate only unrelated pre-existing E2E report pointer remains.",
+   "reason": null,
+   "question": null,
+   "controls": null,
+   "trace_id": null,
+   "blocked_by": []
+  },
+  {
+   "id": "T-340",
+   "title": "D-135 R1: GTD «Входящие» — quick capture, persistent inbox, main-agent triage records, UI",
+   "kind": "build",
+   "goal": "D-135 GTD attention pipeline R1 (implementation): add 'Входящие' (Inbox) to herness-ui-rs on top of T-339 goal map. Owner wants owner comments/ideas to land in an inbox without interrupting agent, then main agent triages into goals/tasks; this slice is only capture + triage display/model. Platform: local herness-ui-rs (bb7d12a). Build persistent data/gtd.json schema herness.gtd.r1, separate from goalmap.json; owner quick-capture text (Enter/button) creates immutable inbox item {id,text,author=owner,at,status new}; new UI entry sidebar «Входящие» with count badge; modal lists compact inbox rows newest first with text, author, timestamp, state, triage outcome; click row opens detail; empty state honest (no fake items). External main-agent contract: append a triage decision for item (outcome: task|subgoal|reference|someday|ignored|needs_context, why nonempty, goal_refs/task_refs optional, author=agent, at) via same JSON; UI reloads by mtime with a notice without overwriting unsaved owner text; old items/decisions never rewritten/deleted; validation/invariants; unknown fields strict. Do NOT implement worker subagents, auto-pool checkboxes, task execution or acceptance in this slice (R2/R3); no new powers/network. Tests + temp screenshots. Use existing theme/typography/a11y; no new deps. Commit local; do not touch active GUI; lead will deploy/seed/CUA.",
+   "acceptance": "herness-ui-rs builds/tests; sidebar «Входящие» count; owner quick capture persists; inbox rows/detail show text/author/time/status; agent triage decision via gtd.json reloaded by mtime with notice; append-only validation; no worker/auto-pool scope; report+screens.",
+   "status": "done",
+   "owner": "room-ui",
+   "impact": 5,
+   "cost": "L",
+   "tie": 82,
+   "created_at": "2026-12-18T14:58:52Z",
+   "claimed_at": "2026-12-18T14:58:52Z",
+   "finished_at": "2026-12-18T15:26:51Z",
+   "prereg": null,
+   "verdict": "PASS",
+   "evidence": [
+    {
+     "kind": "file",
+     "ref": "lab/reports/T-340-GTD-INBOX-R1.md",
+     "sha256": "9cc8ba5113be7bbb53c43f6b8feef63c25d39aceb617f5ce4c85ded6d90b1e18"
+    },
+    {
+     "kind": "file",
+     "ref": "lab/reports/T-340-GTD-INBOX-R1.json",
+     "sha256": "aa77b25624c7ab22ea818eb02046b627a1d1242f6c52a6032814a26000ab001c"
+    },
+    {
+     "kind": "file",
+     "ref": "lab/tasks/T-340-evidence/t340-gtd-main-1477x1014.png",
+     "sha256": "0cada58e602d18fcb10d663fc039468d68df699a3a30142aaab09815ac326c3e"
+    },
+    {
+     "kind": "file",
+     "ref": "lab/tasks/T-340-evidence/t340-gtd-reloaded-1477x1014.png",
+     "sha256": "4f52e6b3ea7bd158d57bdca8974cebc23a0f105c309b363a0960c9e248382824"
+    },
+    {
+     "kind": "file",
+     "ref": "lab/tasks/T-340-evidence/t340-gtd-empty-1477x1014.png",
+     "sha256": "e238fca136965cc25514184e6ae9a7ec1ac24456800f1cd72af02c91e9d2f4d2"
+    },
+    {
+     "kind": "file",
+     "ref": "lab/tasks/T-340-evidence/GTD-R1.md",
+     "sha256": "b412f80f612ac9eb2cf83069d7c23f4bdaa6c167ce671fa0f4218021c4e79a6b"
+    },
+    {
+     "kind": "file",
+     "ref": "lab/tasks/T-340-evidence/seed-gtd-r1-empty.json",
+     "sha256": "fa5f0af88443df3b2bdfce8a337e26dbbbcfe82e364afbc59433e63e2c66b325"
+    },
+    {
+     "kind": "file",
+     "ref": "lab/tasks/T-340-evidence/ui-commit.txt",
+     "sha256": "1b3a3e1ded7e45a05b8dcb39d70dcf82ebdf1ffc342cd370c2afc7d5c4b22eb9"
+    },
+    {
+     "kind": "file",
+     "ref": "lab/tasks/T-340-evidence/ui.patch",
+     "sha256": "e81539fa35842be31073f44e4200576aac55aa0b3c4d518290cfdcc232c9fbbf"
+    },
+    {
+     "kind": "test",
+     "ref": "herness-ui-rs local commit ca2d246 on bb7d12a: cargo test --release 163 lib + 10 bin passed 0 failed (9 gtd + 2 UI t340 tests; T-339/T-332/T-331 kept); actual temp reload test appended +1 agent decision while modal open: notice + updated state/counts + unsaved draft preserved (screenshot); link/pointer gates 0",
+     "rc": 0
+    }
+   ],
+   "limitations": "T-340 PASS local herness-ui-rs GTD «Входящие» R1, commit ca2d246 on bb7d12a: new src/gtd.rs persistent append-only data/gtd.json herness.gtd.r1 separate from goalmap; src/app.rs sidebar «Входящие · N» (new+needs_context) + modal quick capture Enter/button → immutable owner item; newest-first rows + detail with derived states and main-agent decisions (outcome/why/refs/author/at), honest no-decision; external agent appends decision author=agent/why, reload by modified+len notice preserving unsaved capture draft (actual temp reload test screenshot); strict validation unknown fields; corrupt fail-closed; honest empty. Tests cargo test --release 163 lib + 10 bin passed; 9 gtd + 2 UI t340; 7 temp screenshots. Active data not modified (gtd.json absent); no active deploy/CUA — lead deploys ca2d246/ui.patch, seeds real inbox, verifies live. No workers/auto-pool/acceptance/task execution/task creation/owner triage UI/chat auto-capture/delete/cross-store checks; no new powers/network/LLM/keys; QF hold T-317/T-318 unchanged. Push herness-ui 403 archived/read-only; local only; remote CI not run. Data path %LOCALAPPDATA%\\herness-ui\\data\\gtd.json (override %HERNESS_UI_HOME%\\data\\gtd.json); seed template in evidence; synthetic fixture not for production.",
    "reason": null,
    "question": null,
    "controls": null,

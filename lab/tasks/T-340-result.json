@@ -1,0 +1,56 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-340-GTD-INBOX-R1.md",
+      "sha256": "9cc8ba5113be7bbb53c43f6b8feef63c25d39aceb617f5ce4c85ded6d90b1e18"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-340-GTD-INBOX-R1.json",
+      "sha256": "aa77b25624c7ab22ea818eb02046b627a1d1242f6c52a6032814a26000ab001c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-340-evidence/t340-gtd-main-1477x1014.png",
+      "sha256": "0cada58e602d18fcb10d663fc039468d68df699a3a30142aaab09815ac326c3e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-340-evidence/t340-gtd-reloaded-1477x1014.png",
+      "sha256": "4f52e6b3ea7bd158d57bdca8974cebc23a0f105c309b363a0960c9e248382824"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-340-evidence/t340-gtd-empty-1477x1014.png",
+      "sha256": "e238fca136965cc25514184e6ae9a7ec1ac24456800f1cd72af02c91e9d2f4d2"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-340-evidence/GTD-R1.md",
+      "sha256": "b412f80f612ac9eb2cf83069d7c23f4bdaa6c167ce671fa0f4218021c4e79a6b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-340-evidence/seed-gtd-r1-empty.json",
+      "sha256": "fa5f0af88443df3b2bdfce8a337e26dbbbcfe82e364afbc59433e63e2c66b325"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-340-evidence/ui-commit.txt",
+      "sha256": "1b3a3e1ded7e45a05b8dcb39d70dcf82ebdf1ffc342cd370c2afc7d5c4b22eb9"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-340-evidence/ui.patch",
+      "sha256": "e81539fa35842be31073f44e4200576aac55aa0b3c4d518290cfdcc232c9fbbf"
+    },
+    {
+      "kind": "test",
+      "ref": "herness-ui-rs local commit ca2d246 on bb7d12a: cargo test --release 163 lib + 10 bin passed 0 failed (9 gtd + 2 UI t340 tests; T-339/T-332/T-331 kept); actual temp reload test appended +1 agent decision while modal open: notice + updated state/counts + unsaved draft preserved (screenshot); link/pointer gates 0",
+      "rc": 0
+    }
+  ],
+  "limitations": "T-340 PASS local herness-ui-rs GTD «Входящие» R1, commit ca2d246 on bb7d12a: new src/gtd.rs persistent append-only data/gtd.json herness.gtd.r1 separate from goalmap; src/app.rs sidebar «Входящие · N» (new+needs_context) + modal quick capture Enter/button → immutable owner item; newest-first rows + detail with derived states and main-agent decisions (outcome/why/refs/author/at), honest no-decision; external agent appends decision author=agent/why, reload by modified+len notice preserving unsaved capture draft (actual temp reload test screenshot); strict validation unknown fields; corrupt fail-closed; honest empty. Tests cargo test --release 163 lib + 10 bin passed; 9 gtd + 2 UI t340; 7 temp screenshots. Active data not modified (gtd.json absent); no active deploy/CUA — lead deploys ca2d246/ui.patch, seeds real inbox, verifies live. No workers/auto-pool/acceptance/task execution/task creation/owner triage UI/chat auto-capture/delete/cross-store checks; no new powers/network/LLM/keys; QF hold T-317/T-318 unchanged. Push herness-ui 403 archived/read-only; local only; remote CI not run. Data path %LOCALAPPDATA%\\herness-ui\\data\\gtd.json (override %HERNESS_UI_HOME%\\data\\gtd.json); seed template in evidence; synthetic fixture not for production."
+}

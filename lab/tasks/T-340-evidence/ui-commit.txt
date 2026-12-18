@@ -1,0 +1,9 @@
+commit=ca2d246c9b4d733c9ed3075c5b578900aa86a6a8
+subject=T-340/D-135 GTD «Входящие» R1: persistent data/gtd.json (herness.gtd.r1) separate from goalmap; immutable owner quick-capture items (Enter/button) and append-only main-agent triage decisions (task|subgoal|reference|someday|ignored|needs_context, why, optional refs, author=agent, at); derived states and open-count sidebar badge; modal newest-first inbox rows + detail/history; reload by modified+len with notice while preserving unsaved capture text; strict validation/unknown fields fail-closed; honest empty state; contract docs; 163 lib + 10 bin release tests (9 gtd + 2 UI t340).
+ca2d246 T-340/D-135 GTD «Входящие» R1: persistent data/gtd.json (herness.gtd.r1) separate from goalmap; immutable owner quick-capture items (Enter/button) and append-only main-agent triage decisions (task|subgoal|reference|someday|ignored|needs_context, why, optional refs, author=agent, at); derived states and open-count sidebar badge; modal newest-first inbox rows + detail/history; reload by modified+len with notice while preserving unsaved capture text; strict validation/unknown fields fail-closed; honest empty state; contract docs; 163 lib + 10 bin release tests (9 gtd + 2 UI t340).
+ docs/GTD-R1.md | 213 ++++++++++++++
+ src/app.rs     | 890 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ src/gtd.rs     | 741 +++++++++++++++++++++++++++++++++++++++++++++++
+ src/lib.rs     |   1 +
+ 4 files changed, 1844 insertions(+), 1 deletion(-)
+

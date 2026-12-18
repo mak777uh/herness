@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-18T06:39:25Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-18T15:26:51Z`.
 
 ## Сводка
-- всего задач: 234
-- open: 0; active: 0; blocked: 56; done: 178
+- всего задач: 235
+- open: 0; active: 0; blocked: 56; done: 179
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -137,6 +137,7 @@
 
 ## Закрытые (последние)
 
+- `T-340` — PASS · 2026-12-18T15:26:51Z — D-135 R1: GTD «Входящие» — quick capture, persistent inbox, main-agent triage records, UI
 - `T-339` — PASS · 2026-12-18T06:39:25Z — D-131 R1: goal map in herness-ui — real persisted tree + owner edit/revisions + agent-visible contract
 - `T-338` — PASS · 2026-12-18T05:39:28Z — D-132: non-currency blockchain audit R0 — 3 external models + literature; what (if anything) to test
 - `T-337` — PASS · 2026-12-18T04:46:19Z — D-131: Goal map UI directions — living tree, owner+agent edits, formulation revisions (design only)
@@ -156,7 +157,6 @@
 - `T-323` — PASS · 2026-12-17T23:26:03Z — D-126 UI v3: dense 100-task list, short result summary with collapsed details, one-click/batch decision queue
 - `T-322` — PASS · 2026-12-17T23:09:30Z — D-125 UI variant boards: 6 sheets of functional chunks × 4 numbered options for owner selection
 - `T-321` — PASS · 2026-12-17T22:58:55Z — D-124 UI v2: owner tasks ↔ agent results ↔ goal movement — simplified screens + simple questions
-- `T-320` — PASS · 2026-12-17T22:40:42Z — D-123 UI reframe: owner↔agent-mediator coordination surface — first concept/prototype for owner feedback
 
 ## Stuck-guard
 

@@ -1,0 +1,108 @@
+{
+  "id": "T-340-GTD-INBOX-R1",
+  "task": "T-340",
+  "status": "PASS for local herness-ui-rs GTD Inbox R1 implementation; no active GUI/runtime/data/deploy touched; lead deploys/seeds/verifies CUA",
+  "verdict": "PASS",
+  "at": "2026-12-18T15:25:30Z",
+  "authority": "D-135 GTD attention pipeline R0; T-340; owner wants owner capture + main-agent triage model/UI; R1 capture+triage only; QF hold T-317 NO-GO/BLOCKED 0/4 and T-318 blocked unchanged",
+  "primary_doc": {
+    "ref": "lab/reports/T-340-GTD-INBOX-R1.md",
+    "sha256": "9cc8ba5113be7bbb53c43f6b8feef63c25d39aceb617f5ce4c85ded6d90b1e18",
+    "bytes": 13847
+  },
+  "ui_repo": {
+    "path": "C:\\111\\herness-ui-rs",
+    "local_commit": "ca2d246",
+    "base_commit": "bb7d12a",
+    "files": [
+      "src/gtd.rs (new)",
+      "src/app.rs",
+      "src/lib.rs",
+      "docs/GTD-R1.md (new)"
+    ],
+    "push_status": "BLOCKED 403: remote archived/read-only; local commit only; remote CI not run",
+    "patch_ref": "lab/tasks/T-340-evidence/ui.patch",
+    "patch_sha256": "e81539fa35842be31073f44e4200576aac55aa0b3c4d518290cfdcc232c9fbbf",
+    "worktree_note": "pre-existing unstaged runtime files untouched/not staged"
+  },
+  "contract": {
+    "schema": "herness.gtd.r1",
+    "file": "data/gtd.json",
+    "separate_from": "data/goalmap.json",
+    "contract_ref": "lab/tasks/T-340-evidence/GTD-R1.md",
+    "contract_sha256": "b412f80f612ac9eb2cf83069d7c23f4bdaa6c167ce671fa0f4218021c4e79a6b",
+    "seed_empty_ref": "lab/tasks/T-340-evidence/seed-gtd-r1-empty.json",
+    "seed_empty_sha256": "fa5f0af88443df3b2bdfce8a337e26dbbbcfe82e364afbc59433e63e2c66b325",
+    "fixture_ref": "lab/tasks/T-340-evidence/fixture-gtd-7items-6decisions.json",
+    "fixture_sha256": "6ce04445b7425515163071b1727a6e77b02229bcbebee7fa4ca4a2f7d9876f88",
+    "data_path_default": "C:\\Users\\Admin\\AppData\\Local\\herness-ui\\data\\gtd.json",
+    "data_path_override": "%HERNESS_UI_HOME%\\data\\gtd.json",
+    "active_data_modified": false,
+    "active_gtd_file_present": false
+  },
+  "implemented": {
+    "sidebar_entry": "«Входящие · N» button alongside «Мои задачи»/«Карта целей» in wrapped row; N = open/waiting items (new or needs_context); hidden at 0; 1280/1477 sidebar screenshots",
+    "owner_capture": "modal single-line quick-capture; Enter or «Во Входящие» appends immutable item {id,text,author=owner,at UTC,status=new}; trim + empty rejection; draft app state not cleared by external reload/notice/error/close; clears only after successful capture",
+    "inbox_list": "newest first by at desc (tie append order), compact rows show text, author, timestamp, derived state and latest outcome; top-most click after labels opens detail; egui click regression test",
+    "detail": "raw text, author/time, status new, derived state, id, decisions newest-first with outcome, why, author/at, optional goal_refs/task_refs; current decision highlighted, previous retained; honest «Ещё не разобрано» block when no decision",
+    "states": "derived: none→new; task/subgoal/reference→triaged; someday/ignored→deferred; needs_context→needs_context; item.status remains new; badge = new + needs_context; all states shown in fixture",
+    "external_agent_contract": "same data/gtd.json; append decision {item_id,outcome,why nonempty,goal_refs[],task_refs[],author=agent,at}; no item/decision edit/delete; latest decision for item = last in array; earlier remain history; actual temp reload test appends task decision while modal open",
+    "reload_and_draft": "GtdStore sync compares modified+len every UI frame; reloads/validates; notice shows +items/+decisions/last author; no replacement of gtd_capture; screenshot t340-gtd-reloaded shows notice, updated state/counts, preserved unsaved draft",
+    "validation": "strict schema + deny_unknown_fields on root/item/decision; item id unique/nonempty, text/at nonempty; item status only new; author enum; decisions item exists, author only agent, why/at nonempty, refs nonempty strings; unknown outcome/enum rejected; corrupt file fail-closed and capture refuses without overwriting",
+    "empty_state": "absent file/empty items → honest «Входящих пока нет»; no demo items inserted; seed empty template provided",
+    "persistence": "GtdStore data_dir.join(gtd::FILE_NAME) separate from GoalMapStore; capture fresh-reads disk, append one item, validates, atomic tmp→gtd.json, double stamp check/FileChanged; no active data write"
+  },
+  "tests": {
+    "cargo_test_release": "163 lib passed + 10 bin passed, 0 failed",
+    "gtd_tests": "9 passed: immutable capture/append/persist; external decision reload by stamp; latest decision by append order/history intact; outcome→state/open_count; validation schema/dups/empty/unknown item/owner decision/refs; unknown fields/enum reject; corrupt fail-closed/capture no overwrite; file removal honest empty",
+    "ui_tests": "2 passed in app::t340_gtd_tests: newest-first ordering; row click opens detail on top of labels; T-339/T-332/T-331 regressions kept",
+    "temp_reload_test": "GtdStore + real temp UI app: external Python appended +1 agent decision while modal open; screenshot shows notice, state/count changes, unsaved draft retained; temp home/root only, not active/live CUA",
+    "screenshots": "7 PNG: main/history/new/empty/reloaded 1477x1014 + sidebar 1280x900/1477x900; temp synthetic fixture"
+  },
+  "screenshots": {
+    "t340-gtd-main-1477x1014.png": {
+      "ref": "lab/tasks/T-340-evidence/t340-gtd-main-1477x1014.png",
+      "sha256": "0cada58e602d18fcb10d663fc039468d68df699a3a30142aaab09815ac326c3e",
+      "bytes": 936642
+    },
+    "t340-gtd-history-1477x1014.png": {
+      "ref": "lab/tasks/T-340-evidence/t340-gtd-history-1477x1014.png",
+      "sha256": "a047750b0031b932bc1dacf0d1f41076f0ee41b653f93fe00549639e2f3024f5",
+      "bytes": 852711
+    },
+    "t340-gtd-new-1477x1014.png": {
+      "ref": "lab/tasks/T-340-evidence/t340-gtd-new-1477x1014.png",
+      "sha256": "330ea89ce1266029867ff9f1d99f11c0497bd0d0478c44493138a20631da5243",
+      "bytes": 764171
+    },
+    "t340-gtd-empty-1477x1014.png": {
+      "ref": "lab/tasks/T-340-evidence/t340-gtd-empty-1477x1014.png",
+      "sha256": "e238fca136965cc25514184e6ae9a7ec1ac24456800f1cd72af02c91e9d2f4d2",
+      "bytes": 795890
+    },
+    "t340-gtd-reloaded-1477x1014.png": {
+      "ref": "lab/tasks/T-340-evidence/t340-gtd-reloaded-1477x1014.png",
+      "sha256": "4f52e6b3ea7bd158d57bdca8974cebc23a0f105c309b363a0960c9e248382824",
+      "bytes": 889525
+    },
+    "t340-sidebar-1280.png": {
+      "ref": "lab/tasks/T-340-evidence/t340-sidebar-1280.png",
+      "sha256": "e62df326d3f64a803b0f138ce56497ed69794759c335a3ccfbfa7bb87f48c94c",
+      "bytes": 402726
+    },
+    "t340-sidebar-1477.png": {
+      "ref": "lab/tasks/T-340-evidence/t340-sidebar-1477.png",
+      "sha256": "6e788f7939cb6d003855b98256d49ca94af02a6d295d3ac5a2793af7782a287d",
+      "bytes": 431651
+    }
+  },
+  "not_claimed": [
+    "no active GUI/runtime/data/deploy touched",
+    "no live CUA clicks/Enter/capture/active external agent verified by me — lead deploys ca2d246 and verifies CUA",
+    "no real inbox items seeded into active data",
+    "no workers/auto-pool/acceptance/task execution/task creation/owner triage UI/chat auto-capture/delete/edit/cross-store validation",
+    "no new powers/network/LLM/keys; QF hold T-317/T-318 unchanged",
+    "push/remote CI not run (archived 403)"
+  ],
+  "limitations": "T-340 PASS for local herness-ui-rs GTD «Входящие» R1 implementation, local commit ca2d246 on bb7d12a: new src/gtd.rs persistent append-only revisionless inbox data/gtd.json schema herness.gtd.r1 separate from goalmap; src/app.rs sidebar «Входящие · N» (N = new+needs_context) with wrapped button row; additive modal: owner quick capture Enter/button appends immutable item author owner status new; newest-first compact rows with text/author/time/derived state/latest outcome; click opens detail with raw text and all main-agent decisions newest-first incl outcome/why/author/at/optional goal_refs/task_refs, honest no-decision block; derived states new/triaged/deferred/needs_context; external agent appends decision author=agent why outcome enum; reload by modified+len with notice and unsaved capture draft preserved (actual temp reload test + screenshot); validation unknown fields strict, corrupt fail-closed; honest empty state; seed empty template and path. Tests: cargo test --release 163 lib + 10 bin passed, 0 failed; 9 gtd tests + 2 UI t340 tests; 7 temp screenshots incl reload. Active data not modified (gtd.json absent); no active deploy/CUA (lead); no workers/auto-pool/acceptance/task execution/task creation/owner triage UI/chat auto-capture/delete/edit/cross-store checks; no new powers/network/LLM/keys; QF hold T-317 NO-GO/BLOCKED 0/4 and T-318 blocked unchanged. Push herness-ui 403 archived/read-only; local commit only; remote CI not run."
+}
