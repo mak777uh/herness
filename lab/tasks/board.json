@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-18T23:27:59Z",
+"updated_at": "2026-12-18T23:39:42Z",
 "tasks": [
 {
 "id": "T-101",
@@ -18944,6 +18944,32 @@
 "blocked_by": [],
 "ui_impact": "yes",
 "ui_note": "Видимая работа с задачами в оболочке: комментарии/автопули/статусы; требует UI-среза и live CUA."
+},
+{
+"id": "T-352",
+"title": "T-346 slice 2: transactional claim+dispatch outbox, idempotent delivery/ack, lost-wake recovery probe",
+"kind": "build",
+"goal": "T-346 design slice 2: make claim and dispatch message not diverge on crash/concurrency: board+outbox under same lock, deterministic event_id, append-only outbox events, idempotent delivery/ack and recovery probe (read-only by default); no automatic external delivery added; no new powers/agents; preserve D-136/T-347 lifecycle, owner/read-only boundaries. Slice 3 leases/heartbeat separate.",
+"acceptance": "Design+implement smallest tested slice; crash tests (after claim before dispatch, duplicate delivery, repeated ack, stale writer); no LLM/agent launching; backwards compat; report/commit; lead review.",
+"status": "claimed",
+"owner": "herness-dev",
+"impact": 5,
+"cost": "L",
+"tie": 90,
+"created_at": "2026-12-18T23:39:42Z",
+"claimed_at": "2026-12-18T23:39:42Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Протокол/бэкенд; видимая поверхность не меняется."
 }
 ]
 }
