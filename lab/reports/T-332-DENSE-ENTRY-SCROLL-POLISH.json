@@ -1,0 +1,87 @@
+{
+  "id": "T-332-DENSE-ENTRY-SCROLL-POLISH",
+  "task": "T-332",
+  "status": "PASS for bounded local UI polish in herness-ui-rs; no active deploy; live CUA check by lead pending",
+  "verdict": "PASS",
+  "at": "2026-12-18T02:35:46Z",
+  "authority": "D-129 live CUA UX polish; T-331 live click verified; T-332; QF hold T-317 NO-GO/BLOCKED 0/4 and T-318 blocked unchanged",
+  "primary_doc": {
+    "ref": "lab/reports/T-332-DENSE-ENTRY-SCROLL-POLISH.md",
+    "sha256": "3b34c0ae2595e7e059a20b87e969c825f80d971edd7c73c4aa2106fe1345f2c3",
+    "bytes": 8646
+  },
+  "ui_repo": {
+    "path": "C:\\111\\herness-ui-rs",
+    "local_commit": "dece048",
+    "base_commit": "f01e56e",
+    "files": [
+      "src/app.rs"
+    ],
+    "push_status": "BLOCKED 403: remote archived/read-only; local commit only; remote CI not run",
+    "patch_ref": "lab/tasks/T-332-evidence/ui.patch",
+    "patch_sha256": "130e7456ecf9d439e3926f5dd7a6ba9674e9ffc0692eab75507b6635ae9b1a16",
+    "worktree_note": "pre-existing unstaged runtime files untouched/not staged"
+  },
+  "implemented": {
+    "sidebar_entry": "small_btn_ui(\"Список\") -> small_btn_ui(\"Мои задачи\"); same dense_tasks_open toggle; hover «Мои задачи: плотный список (только чтение)»; same additive modal/old UI",
+    "layout_check": "default UI temp screenshots at actual 1280x900 and 1477x900: header row «Задачи · 100» + «Мои задачи» + «+» fits one row without wrap/overlap; old tabs/groups/chat/composer preserved",
+    "result_scroll": "new dense_result_scroll_ui: ScrollArea::vertical() id_salt((dense-result-scroll, task.id)), auto_shrink([false,false]), max_height body_max_h = (modal_h - 178.0).max(200.0) same as list; wraps status row, short answer, expanded details/evidence, inner note; modal header/back/close/external footer stay outside",
+    "plain_subtitles": "result small label «только чтение»; result subtitle «Короткий ответ; подробности и доказательства — ниже.»; list subtitle «Только реальные задачи · сроки, решения и приёмка пока не хранятся в доске»",
+    "read_only": "no accept/needs-fix/Decision controls, no fake statuses, no new data; details/evidence CollapsingHeaders default closed in normal run; old UI unchanged",
+    "dev_env_only": {
+      "HERNESS_UI_DENSE_TASKS": "1 opens modal",
+      "HERNESS_UI_DENSE_TASK": "EU-017 preselects task for temp screenshot",
+      "HERNESS_UI_DENSE_EXPAND": "1 default_open(true) both sections for screenshot",
+      "HERNESS_UI_DENSE_SCROLL_BOTTOM": "1 stick_to_bottom(true) for screenshot lower part; default off"
+    }
+  },
+  "screenshots": {
+    "expanded_top": {
+      "ref": "lab/tasks/T-332-evidence/t332-result-expanded-1600x900.png",
+      "sha256": "0a69a9b2da7cc532a25b1bd40aeb4c9238a925592f7da195407f27ea141e7924",
+      "bytes": 402102,
+      "dimensions": "1600x900 actual PNG (logical --size 1280x720 at DPI 125%)",
+      "describes": "expanded Подробности top, Доказательства header open; content bounded"
+    },
+    "evidence_bottom": {
+      "ref": "lab/tasks/T-332-evidence/t332-result-evidence-1600x900.png",
+      "sha256": "5e4674e1462dce3ee58772c2ed359cd534fefcd83e5e0f38994e54ec5eb18a3a",
+      "bytes": 431860,
+      "dimensions": "1600x900",
+      "describes": "same result scrolled to bottom via dev stick_to_bottom: evidence «17 источник» + evidence note + read-only footer reachable"
+    },
+    "sidebar_1280": {
+      "ref": "lab/tasks/T-332-evidence/t332-sidebar-1280.png",
+      "sha256": "394c8949ec715cd8f7540fae3cce1abc00b0d3133179d734b7316244c0d592b4",
+      "bytes": 397206,
+      "dimensions": "1280x900 actual PNG",
+      "describes": "default UI no modal; entry fits sidebar row"
+    },
+    "sidebar_1477": {
+      "ref": "lab/tasks/T-332-evidence/t332-sidebar-1477.png",
+      "sha256": "e73e62e01a7513f4916c1129043b38f397b65df79b05ccdea938242a555e7eeb",
+      "bytes": 426130,
+      "dimensions": "1477x900 actual PNG",
+      "describes": "default UI no modal; entry fits sidebar row"
+    }
+  },
+  "tests": {
+    "new": "app::t332_dense_result_scroll_tests::dense_result_scroll_is_bounded_and_scrollable_when_sections_expand: long task, both sections expanded, max_height=180 -> content_height > max_height and viewport_height <= max+1",
+    "click_unchanged": "app::t331_dense_row_click_tests::dense_row_click_is_received_on_top_of_labels still PASSED (same dense_row_ui click handling)",
+    "cargo_test_t33": "2 passed in bin tests",
+    "cargo_test_release": "145 lib + 6 bin passed, 0 failed"
+  },
+  "not_done": [
+    "active deploy/restart",
+    "live CUA verification (lead does)",
+    "no new data/Decision/acceptance/powers"
+  ],
+  "not_claimed": [
+    "no active deploy",
+    "no live CUA on T-332 yet",
+    "push/remote CI not run (archived 403)",
+    "no new powers/network/LLM/keys",
+    "QF hold/T-318 unchanged"
+  ],
+  "limitations": "T-332 PASS for bounded local UI polish in herness-ui-rs, commit dece048 on f01e56e (src/app.rs only): sidebar entry «Список» renamed «Мои задачи» (same additive modal), layout verified by default-UI temp screenshots at actual 1280x900 and 1477x900; result content wrapped in dense_result_scroll_ui vertical ScrollArea with id_salt (dense-result-scroll, task.id), auto_shrink false, max_height = (modal_h-178).max(200) same as list; header/back/close/external footer outside; plain result/list subtitles; dev-only HERNESS_UI_DENSE_EXPAND=1 and HERNESS_UI_DENSE_SCROLL_BOTTOM=1 for 1600x900 temp screenshots; default off. Tests: t332 scroll regression (content taller than 180 max, viewport <=180+1) PASSED; T-331 click regression still PASSED; cargo test --release 145 lib + 6 bin passed. Screenshots: actual 1600x900 expanded top and scrolled-to-bottom evidence (EU-017 preselected, synthetic fixture, temp home/root; not live click proof); actual 1280x900 and 1477x900 sidebar. No active deploy/restart (lead deploys under active-guard and verifies live CUA); push herness-ui blocked 403 archived/read-only, local commit only, remote CI not run; ui.patch in evidence. No new data/acceptance/Decision/powers/network/LLM/keys; QF hold T-317 NO-GO/BLOCKED 0/4 and T-318 blocked unchanged."
+}

@@ -1,0 +1,11 @@
+3b34c0ae2595e7e059a20b87e969c825f80d971edd7c73c4aa2106fe1345f2c3 8646 lab/reports/T-332-DENSE-ENTRY-SCROLL-POLISH.md
+8b982e353546302e9f3cefc2119878b2d6d0e016921421b2c8ca79cf1db5687c 6427 lab/reports/T-332-DENSE-ENTRY-SCROLL-POLISH.json
+0a69a9b2da7cc532a25b1bd40aeb4c9238a925592f7da195407f27ea141e7924 402102 lab/tasks/T-332-evidence/t332-result-expanded-1600x900.png
+5e4674e1462dce3ee58772c2ed359cd534fefcd83e5e0f38994e54ec5eb18a3a 431860 lab/tasks/T-332-evidence/t332-result-evidence-1600x900.png
+394c8949ec715cd8f7540fae3cce1abc00b0d3133179d734b7316244c0d592b4 397206 lab/tasks/T-332-evidence/t332-sidebar-1280.png
+e73e62e01a7513f4916c1129043b38f397b65df79b05ccdea938242a555e7eeb 426130 lab/tasks/T-332-evidence/t332-sidebar-1477.png
+7d6b170fd7811c70929f113043a8e6d999e8373b2660763aeee65b610803ce74 1155 lab/tasks/T-332-evidence/ui-commit.txt
+130e7456ecf9d439e3926f5dd7a6ba9674e9ffc0692eab75507b6635ae9b1a16 11022 lab/tasks/T-332-evidence/ui.patch
+3ea761ec3b1f8bbe21ea7e21c12194b69a32093d8142c4ed526444b30f25afd9 1259 lab/tasks/T-332-evidence/README.md
+fdc87089adde18cb0b3f76b0770b10c5ea146836d0217957891c2e19eee58376 345 lab/tasks/T-332-evidence/scope-check.txt
+80b380a144e2aee76abfc87048bfdfd1d9cec9ef24ce5b9242e85f5b2a9872b6 8894 lab/tasks/T-332-evidence/build_t332.py

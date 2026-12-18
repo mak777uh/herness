@@ -1,0 +1,1 @@
+T-332 bounded local UI polish herness-ui-rs commit dece048: sidebar entry rename to «Мои задачи»; result content in bounded vertical ScrollArea; plain subtitles; tests incl T-331 click; temp 1600x900 screenshots; no active deploy/restart; no new data/acceptance/powers/network/LLM/keys; QF hold/T-318 blocked; lead live CUA pending.

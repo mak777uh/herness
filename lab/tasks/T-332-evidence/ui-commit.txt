@@ -1,0 +1,6 @@
+commit=dece04867e1ae3094c6e4dd8b2ef8a38395834a9
+subject=T-332/D-129 UX polish: sidebar entry «Список» → «Мои задачи» (same additive modal); wrap result content in bounded vertical ScrollArea (modal_h-consistent max height) so expanded Подробности/Доказательства/footer stay reachable; plain result subtitle; dev-only expand/scroll env for 1600x900 temp screenshots; T-332 scroll regression test + T-331 click test still pass; 145 lib + 6 bin release tests; no active deploy/new powers.
+dece048 T-332/D-129 UX polish: sidebar entry «Список» → «Мои задачи» (same additive modal); wrap result content in bounded vertical ScrollArea (modal_h-consistent max height) so expanded Подробности/Доказательства/footer stay reachable; plain result subtitle; dev-only expand/scroll env for 1600x900 temp screenshots; T-332 scroll regression test + T-331 click test still pass; 145 lib + 6 bin release tests; no active deploy/new powers.
+ src/app.rs | 118 +++++++++++++++++++++++++++++++++++++++++++++++++++++++------
+ 1 file changed, 108 insertions(+), 10 deletions(-)
+
