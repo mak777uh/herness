@@ -135,6 +135,68 @@ mod t331_dense_row_click_tests {
     }
 }
 
+#[cfg(test)]
+mod t332_dense_result_scroll_tests {
+    use super::*;
+
+    fn raw_input() -> egui::RawInput {
+        let mut raw = egui::RawInput::default();
+        raw.screen_rect = Some(egui::Rect::from_min_size(
+            egui::pos2(0.0, 0.0),
+            egui::vec2(900.0, 700.0),
+        ));
+        raw
+    }
+
+    fn task_with_long_expanded_result() -> BoardTask {
+        let long_answer = "Короткий ответ. ".repeat(80);
+        let long_evidence = "evidence item; ".repeat(160);
+        serde_json::from_value(serde_json::json!({
+            "id": "T-332-test",
+            "subject": "Проверить прокрутку результата",
+            "description": "Описание задачи для проверки раскрытых подробностей. ".repeat(4),
+            "status": "completed",
+            "priority": "high",
+            "result": {
+                "verdict": "PASS",
+                "answer": long_answer,
+                "run_id": "run-t332",
+                "evidence": long_evidence
+            }
+        }))
+        .expect("test task json")
+    }
+
+    /// T-332: the result view is wrapped in a bounded vertical ScrollArea;
+    /// with both sections expanded the content is taller than its viewport
+    /// (so details/evidence can be scrolled to), while the viewport stays
+    /// bounded by the supplied max height.
+    #[test]
+    fn dense_result_scroll_is_bounded_and_scrollable_when_sections_expand() {
+        herness_ui::typography::set_scale_percent(100);
+        let ctx = egui::Context::default();
+        herness_ui::typography::apply(&ctx);
+        let task = task_with_long_expanded_result();
+        let max_height = 180.0;
+        let mut content_height = 0.0;
+        let mut viewport_height = 0.0;
+        let out = ctx.run_ui(raw_input(), |ui| {
+            let scroll = dense_result_scroll_ui(ui, &task, max_height, true, false);
+            content_height = scroll.content_size.y;
+            viewport_height = scroll.inner_rect.height();
+        });
+        out.drop_without_applying_deltas();
+        assert!(
+            content_height > max_height,
+            "expanded result must be taller than the bounded viewport: {content_height} <= {max_height}"
+        );
+        assert!(
+            viewport_height <= max_height + 1.0,
+            "result ScrollArea viewport escaped max_height: {viewport_height} > {max_height}"
+        );
+    }
+}
+
 struct AutoShot {
     path: PathBuf,
     delay: Duration,
@@ -268,6 +330,10 @@ pub struct HerenessApp {
     dense_filter: DenseFilter,
     /// T-329: selected task for the in-modal read-only result view.
     dense_selected: Option<String>,
+    /// T-332: dev-only temp screenshot flag to open result sections.
+    dense_result_expand: bool,
+    /// T-332: dev-only temp screenshot flag to show the bottom of result scroll.
+    dense_result_scroll_bottom: bool,
     board_clear_done_confirm: Option<usize>,
     board_clear_all_confirm: Option<usize>,
     board_auto: bool,
@@ -520,6 +586,11 @@ impl HerenessApp {
         dense_selected: std::env::var("HERNESS_UI_DENSE_TASK")
             .ok()
             .filter(|id| !id.trim().is_empty()),
+        dense_result_expand: std::env::var("HERNESS_UI_DENSE_EXPAND").ok().as_deref() == Some("1"),
+        dense_result_scroll_bottom: std::env::var("HERNESS_UI_DENSE_SCROLL_BOTTOM")
+            .ok()
+            .as_deref()
+            == Some("1"),
         board_clear_done_confirm: None,
             board_clear_all_confirm: None,
             board_auto: false,
@@ -2728,8 +2799,8 @@ impl HerenessApp {
                     self.board_show_create = !self.board_show_create;
                 }
                 if ui
-                    .small_btn_ui("Список")
-                    .on_hover_text("Мои задачи: плотный список (read-only)")
+                    .small_btn_ui("Мои задачи")
+                    .on_hover_text("Мои задачи: плотный список (только чтение)")
                     .clicked()
                 {
                     self.dense_tasks_open = true;
@@ -3124,6 +3195,7 @@ impl HerenessApp {
         let content = ctx.content_rect();
         let modal_w = (content.width() - 96.0).clamp(620.0, 1280.0);
         let modal_h = (content.height() - 88.0).clamp(420.0, 760.0);
+        let body_max_h = (modal_h - 178.0).max(200.0);
         let main_id = self.current_main_id();
         let tasks: Vec<BoardTask> = self
             .board
@@ -3159,7 +3231,7 @@ impl HerenessApp {
                     );
                     ui.label(
                         RichText::new(if selected_task.is_some() {
-                            "read-only · TaskResult".to_string()
+                            "только чтение".to_string()
                         } else {
                             format!("плотный список · {} задач", tasks.len())
                         })
@@ -3174,9 +3246,9 @@ impl HerenessApp {
                 });
                 ui.label(
                     RichText::new(if selected_task.is_some() {
-                        "Короткий ответ и свёрнутые подробности/доказательства · только реальные поля TaskResult.answer/evidence · без приёмки и решений"
+                        "Короткий ответ; подробности и доказательства — ниже."
                     } else {
-                        "Плотный список v3 · только реальные поля tasks.json · сроки, решения и приёмка пока не хранятся в доске"
+                        "Только реальные задачи · сроки, решения и приёмка пока не хранятся в доске"
                     })
                         .color(DIM)
                         .size(herness_ui::typography::px(12.0)),
@@ -3204,7 +3276,13 @@ impl HerenessApp {
                     if back_to_list {
                         self.dense_selected = None;
                     } else {
-                        dense_result_ui(ui, task);
+                        dense_result_scroll_ui(
+                            ui,
+                            task,
+                            body_max_h,
+                            self.dense_result_expand,
+                            self.dense_result_scroll_bottom,
+                        );
                     }
                 } else {
                 let mut filter_changed: Option<DenseFilter> = None;
@@ -3270,7 +3348,7 @@ impl HerenessApp {
                     ScrollArea::vertical()
                         .id_salt("dense-tasks-scroll")
                         .auto_shrink([false, false])
-                        .max_height((modal_h - 178.0).max(200.0))
+                        .max_height(body_max_h)
                         .show_rows(ui, 31.0, rows.len(), |ui, range| {
                             for row in &rows[range] {
                                 if dense_row_ui(ui, row) {
@@ -6716,7 +6794,27 @@ fn dense_detail_row(ui: &mut egui::Ui, label: &str, value: &str) {
 /// TaskResult.answer/evidence (and description fallback); all detail and
 /// evidence sections start collapsed. No accept/needs-fix buttons, no fake
 /// status or synthetic acceptance state.
-fn dense_result_ui(ui: &mut egui::Ui, task: &BoardTask) {
+fn dense_result_scroll_ui(
+    ui: &mut egui::Ui,
+    task: &BoardTask,
+    max_height: f32,
+    expand_by_default: bool,
+    scroll_to_bottom: bool,
+) -> egui::scroll_area::ScrollAreaOutput<()> {
+    let mut area = ScrollArea::vertical();
+    if scroll_to_bottom {
+        area = area.stick_to_bottom(true);
+    }
+    area
+        .id_salt(("dense-result-scroll", task.id.as_str()))
+        .auto_shrink([false, false])
+        .max_height(max_height)
+        .show(ui, |ui| dense_result_ui(ui, task, expand_by_default))
+}
+
+/// T-332: result content itself is inside dense_result_scroll_ui's bounded
+/// vertical ScrollArea; expand_by_default is only the temp screenshot flag.
+fn dense_result_ui(ui: &mut egui::Ui, task: &BoardTask, expand_by_default: bool) {
     let status_kind = dense_tasks::status_kind(&task.status);
     let status_color = dense_status_color(status_kind);
     ui.horizontal_wrapped(|ui| {
@@ -6769,7 +6867,7 @@ fn dense_result_ui(ui: &mut egui::Ui, task: &BoardTask) {
                 .color(TEXT)
                 .size(herness_ui::typography::px(14.0)),
         )
-        .default_open(false)
+        .default_open(expand_by_default)
         .show(ui, |ui| {
             dense_detail_row(ui, "Задача", &task.description);
             dense_detail_row(ui, "ID", &task.id);
@@ -6817,7 +6915,7 @@ fn dense_result_ui(ui: &mut egui::Ui, task: &BoardTask) {
                 .color(TEXT)
                 .size(herness_ui::typography::px(14.0)),
         )
-        .default_open(false)
+        .default_open(expand_by_default)
         .show(ui, |ui| {
             let evidence = task
                 .result
