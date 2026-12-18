@@ -1,0 +1,12 @@
+{
+ "schema":"herness.t348.seccomp-allowlist.v1",
+ "task":"T-348",
+ "status":"PASS defensive tightening + BPF unit tests + Linux and guest probes; ready for lead review; no new powers/network/activation",
+ "source_facts":{"before":"sandbox.rs program() blocklisted only AF_INET/AF_INET6 DGRAM/RAW via SOCK_TYPE_MASK; all other families fell through SECCOMP_RET_ALLOW","families_affected":["AF_PACKET","AF_NETLINK","AF_ALG","AF_VSOCK","AF_KEY","unknown"],"negative_control":"negative_before.py old BPF in throwaway WSL process: AF_NETLINK SOCK_RAW fd-ok, AF_ALG SOCK_SEQPACKET fd-ok, AF_VSOCK SOCK_STREAM fd-ok; AF_PACKET/AF_KEY EPERM (filter did not deny); unknown EAFNOSUPPORT"},
+ "fix":{"files":["core-rs/src/sandbox.rs","core-rs/src/main.rs"],"program":"15-instruction BPF allowlist: AF_UNIX any type ALLOW; AF_INET/AF_INET6 SOCK_STREAM (mask 0xF, includes CLOEXEC/NONBLOCK) ALLOW; all other family/type ERRNO|EACCES; non-socket ALLOW; foreign arch ENOSYS","new_probe":"probe_allowlist() 16 checks; new CLI hs-core sandbox-allowlist; new guest /mode sandbox-allowlist","existing_probe":"probe() five strings untouched; sandbox-probe untouched; C-0141/C-0142 rc0","socketpair":"not filtered, same pre-existing scope (filter targets socket(2) only)"},
+ "tests":{"cargo_test_wsl":"259 passed, 0 failed (+2 sandbox allowlist BPF interpreter tests)","wsl_probes":"16/16 da; existing sandbox-probe 5/5 same strings","guest_lts":{"kernel":"6.6.134-0-lts","result":"sandbox-allowlist 16/16 da"},"guest_own":{"kernel":"6.18.60","result":"sandbox-allowlist 16/16 da"},"c0141":"rc0","c0142":"rc0","build_musl":"rc0"},
+ "guest":{"kernel_lts":"vmlinuz-lts 6.6.134-0-lts","kernel_own":"vmlinuz-own-hardened2 6.18.60","initramfs_mode":"sandbox-allowlist for evidence; restored to check after run","note":"init exit 0 after probe; no active host touched"},
+ "not_claimed":["no new powers","no network/active changes","no loopmod/accept/policy change","no change to existing probe strings C-0141/C-0142","socketpair and already-open descriptors outside slice","no universal syscall confinement claim"],
+ "evidence":["lab/reports/T-348-SECCOMP-ALLOWLIST.md","lab/tasks/T-348-evidence/negative-before.log","lab/tasks/T-348-evidence/wsl-probes.log","lab/tasks/T-348-evidence/guest-vmlinuz-lts.out.txt","lab/tasks/T-348-evidence/guest-vmlinuz-own-hardened2.out.txt","lab/tasks/T-348-evidence/cargo-test-wsl.log","lab/tasks/T-348-evidence/check-C-0141.log","lab/tasks/T-348-evidence/check-C-0142.log"],
+ "qf_hold":"T-317 NO-GO; T-318 blocked"
+}

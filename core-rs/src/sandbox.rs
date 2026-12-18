@@ -4,9 +4,11 @@
 //! нет (UDP появляется в ABI 10, ядро 7.2). Значит «сеть в песочнице» без отдельного правила
 //! означала бы неограниченный UDP: дыру, которую нечем закрыть на уровне Landlock.
 //!
-//! Правило: запрещаем `socket(AF_INET, SOCK_DGRAM, …)`, считая тип с маской `SOCK_TYPE_MASK`.
-//! Маска обязательна: `SOCK_CLOEXEC` и `SOCK_NONBLOCK` лежат в том же аргументе, и проверка на
-//! точное равенство пропустила бы `SOCK_DGRAM | SOCK_CLOEXEC`.
+//! Правило (F-AUD-1/T-348): allowlist для `socket(2)`: `AF_UNIX` с любым типом,
+//! `AF_INET`/`AF_INET6` только `SOCK_STREAM`; все остальные семейства/типы получают
+//! `EACCES`. Тип считается с маской `SOCK_TYPE_MASK`: `SOCK_CLOEXEC` и `SOCK_NONBLOCK`
+//! лежат в том же аргументе, и проверка на точное равенство пропустила бы
+//! `SOCK_STREAM | SOCK_CLOEXEC`, а также DGRAM/RAW с флагами.
 //!
 //! Чего это правило НЕ делает: не мешает использовать уже открытые дескрипторы, переданные
 //! процессу, и не запрещает `socketpair`. Это следующий слой (и он должен проверяться отдельно).
@@ -30,16 +32,16 @@ mod platform {
     const PR_SET_SECCOMP: libc::c_int = 22;
     const SECCOMP_MODE_FILTER: libc::c_ulong = 2;
 
+    const AF_UNIX: u32 = 1;
     const AF_INET: u32 = 2;
     const AF_INET6: u32 = 10;
-    const SOCK_DGRAM: u32 = 2;
-    const SOCK_RAW: u32 = 3;
+    const SOCK_STREAM: u32 = 1;
     const SOCK_TYPE_MASK: u32 = 0xF;
     const EACCES: u32 = 13;
 
-    /// Собрать программу фильтра: запретить UDP и raw-сокеты для AF_INET/AF_INET6, остальное
-    /// разрешить. Two семейства и два типа, потому что «только DGRAM» оставило бы raw-сокет —
-    /// а в гостевой системе мы root, и CAP_NET_RAW у нас есть.
+    /// Собрать allowlist-программу фильтра: разрешить только AF_UNIX (любой тип) и
+    /// AF_INET/AF_INET6 SOCK_STREAM; остальные family/type — EACCES. Это закрывает
+    /// AF_PACKET/AF_NETLINK/AF_ALG/AF_VSOCK/AF_KEY и любые будущие семейства.
     fn program() -> Vec<libc::sock_filter> {
         let ins = |code: u16, jt: u8, jf: u8, k: u32| libc::sock_filter { code, jt, jf, k };
         vec![
@@ -49,20 +51,20 @@ mod platform {
             ins(BPF_RET_K, 0, 0, SECCOMP_RET_ERRNO | 38),
             // 3..4: интересует только socket(2)
             ins(BPF_LD_W_ABS, 0, 0, 0),
-            ins(BPF_JEQ_K, 0, 9, libc::SYS_socket as u32),
-            // 5..7: семейство AF_INET или AF_INET6
+            ins(BPF_JEQ_K, 0, 8, libc::SYS_socket as u32),
+            // 5..9: allowlist семейства; иначе EACCES (jump offsets below land on 13/10/9)
             ins(BPF_LD_W_ABS, 0, 0, 16),
-            ins(BPF_JEQ_K, 1, 0, AF_INET),
-            ins(BPF_JEQ_K, 0, 6, AF_INET6),
-            // 8..10: маска типа (SOCK_CLOEXEC живёт в том же аргументе)
+            ins(BPF_JEQ_K, 6, 0, AF_UNIX),
+            ins(BPF_JEQ_K, 2, 0, AF_INET),
+            ins(BPF_JEQ_K, 1, 0, AF_INET6),
+            ins(BPF_RET_K, 0, 0, SECCOMP_RET_ERRNO | EACCES),
+            // 10..12: маска типа (SOCK_CLOEXEC живёт в том же аргументе)
             ins(BPF_LD_W_ABS, 0, 0, 24),
             ins(BPF_ALU_AND_K, 0, 0, SOCK_TYPE_MASK),
-            ins(BPF_JEQ_K, 0, 1, SOCK_DGRAM),
-            ins(BPF_RET_K, 0, 0, SECCOMP_RET_ERRNO | EACCES),
-            // 12..14: raw-сокеты тоже закрыты
-            ins(BPF_JEQ_K, 0, 1, SOCK_RAW),
-            ins(BPF_RET_K, 0, 0, SECCOMP_RET_ERRNO | EACCES),
+            ins(BPF_JEQ_K, 0, 1, SOCK_STREAM),
+            // 13: разрешённые family/type; 14: всё остальное
             ins(BPF_RET_K, 0, 0, SECCOMP_RET_ALLOW),
+            ins(BPF_RET_K, 0, 0, SECCOMP_RET_ERRNO | EACCES),
         ]
     }
 
@@ -117,6 +119,124 @@ mod platform {
         ("tcp открыт", open(libc::AF_INET, libc::SOCK_STREAM)),
     ])
 }
+
+    /// Новая проба allowlist (T-348): не менять строки существующей пробы C-0141/C-0142.
+    /// Проверяет, что запрещённые family/type получают именно EACCES, а не «просто ошибка».
+    pub fn probe_allowlist() -> Result<Vec<(&'static str, bool)>, String> {
+        deny_udp()?;
+        let allowed = |domain: i32, kind: i32| -> bool {
+            // SAFETY: socket без указателей; дескриптор сразу закрывается.
+            let fd = unsafe { libc::socket(domain, kind, 0) };
+            if fd >= 0 {
+                unsafe { libc::close(fd) };
+                true
+            } else {
+                // Для AF_INET6 в ядре без IPv6 / AF_UNIX seqpacket EAFNOSUPPORT/EINVAL
+                // означает, что фильтр не запретил family/type; EACCES — запрет фильтра.
+                std::io::Error::last_os_error().raw_os_error() != Some(libc::EACCES)
+            }
+        };
+        let denied = |domain: i32, kind: i32| -> bool {
+            // SAFETY: socket без указателей; дескриптор сразу закрывается.
+            let fd = unsafe { libc::socket(domain, kind, 0) };
+            if fd >= 0 {
+                unsafe { libc::close(fd) };
+                false
+            } else {
+                std::io::Error::last_os_error().raw_os_error() == Some(libc::EACCES)
+            }
+        };
+        Ok(vec![
+            ("unix stream не запрещён", allowed(libc::AF_UNIX, libc::SOCK_STREAM)),
+            ("unix dgram не запрещён", allowed(libc::AF_UNIX, libc::SOCK_DGRAM)),
+            ("unix seqpacket не запрещён", allowed(libc::AF_UNIX, libc::SOCK_SEQPACKET)),
+            ("tcp4 не запрещён", allowed(libc::AF_INET, libc::SOCK_STREAM)),
+            ("tcp4 CLOEXEC не запрещён", allowed(libc::AF_INET, libc::SOCK_STREAM | libc::SOCK_CLOEXEC)),
+            ("tcp6 не запрещён", allowed(libc::AF_INET6, libc::SOCK_STREAM)),
+            ("udp4 EACCES", denied(libc::AF_INET, libc::SOCK_DGRAM)),
+            ("udp6 EACCES", denied(libc::AF_INET6, libc::SOCK_DGRAM)),
+            ("raw4 EACCES", denied(libc::AF_INET, libc::SOCK_RAW)),
+            ("seqpacket4 EACCES", denied(libc::AF_INET, libc::SOCK_SEQPACKET)),
+            ("packet EACCES", denied(libc::AF_PACKET, libc::SOCK_RAW)),
+            ("netlink EACCES", denied(libc::AF_NETLINK, libc::SOCK_RAW)),
+            ("alg EACCES", denied(libc::AF_ALG, libc::SOCK_SEQPACKET)),
+            ("vsock EACCES", denied(libc::AF_VSOCK, libc::SOCK_STREAM)),
+            ("key EACCES", denied(libc::AF_KEY, libc::SOCK_RAW)),
+            ("unknown family EACCES", denied(0x7fff, libc::SOCK_STREAM)),
+        ])
+    }
+
+    #[cfg(test)]
+    mod allowlist_tests {
+        use super::*;
+
+        fn word(offset: u32, nr: u32, arch: u32, domain: u32, kind: u32) -> u32 {
+            match offset {
+                0 => nr,
+                4 => arch,
+                16 => domain,
+                24 => kind,
+                _ => 0,
+            }
+        }
+
+        // Мини-интерпретатор ровно тех BPF-опкодов, которые использует program().
+        // Он проверяет семантику allowlist до установки фильтра и не требует root/гостя.
+        fn eval(nr: u32, arch: u32, domain: u32, kind: u32) -> u32 {
+            let prog = program();
+            let mut pc = 0usize;
+            let mut acc = 0u32;
+            while pc < prog.len() {
+                let i = prog[pc];
+                match i.code {
+                    BPF_LD_W_ABS => { acc = word(i.k, nr, arch, domain, kind); pc += 1; }
+                    BPF_ALU_AND_K => { acc &= i.k; pc += 1; }
+                    BPF_JEQ_K => {
+                        pc += 1 + if acc == i.k { i.jt as usize } else { i.jf as usize };
+                    }
+                    BPF_RET_K => return i.k,
+                    other => panic!("unexpected BPF opcode {other:#x}"),
+                }
+            }
+            panic!("BPF program fell off the end");
+        }
+
+        fn v(domain: u32, kind: u32) -> u32 {
+            eval(libc::SYS_socket as u32, AUDIT_ARCH_X86_64, domain, kind)
+        }
+
+        const ALLOW: u32 = SECCOMP_RET_ALLOW;
+        const DENY: u32 = SECCOMP_RET_ERRNO | EACCES;
+
+        #[test]
+        fn allowlist_verdicts_unix_and_inet_stream_only() {
+            for kind in [libc::SOCK_STREAM, libc::SOCK_DGRAM, libc::SOCK_SEQPACKET,
+                         libc::SOCK_RAW, libc::SOCK_STREAM | libc::SOCK_CLOEXEC] {
+                assert_eq!(v(libc::AF_UNIX as u32, kind as u32), ALLOW, "AF_UNIX kind={kind}");
+            }
+            for family in [libc::AF_INET, libc::AF_INET6] {
+                for kind in [libc::SOCK_STREAM, libc::SOCK_STREAM | libc::SOCK_CLOEXEC,
+                             libc::SOCK_STREAM | libc::SOCK_NONBLOCK] {
+                    assert_eq!(v(family as u32, kind as u32), ALLOW, "family={family} kind={kind}");
+                }
+                for kind in [libc::SOCK_DGRAM, libc::SOCK_RAW, libc::SOCK_SEQPACKET,
+                             libc::SOCK_DGRAM | libc::SOCK_CLOEXEC] {
+                    assert_eq!(v(family as u32, kind as u32), DENY, "family={family} kind={kind}");
+                }
+            }
+            for family in [libc::AF_PACKET, libc::AF_NETLINK, libc::AF_ALG,
+                           libc::AF_VSOCK, libc::AF_KEY, 0x7fff] {
+                assert_eq!(v(family as u32, libc::SOCK_STREAM as u32), DENY, "family={family}");
+            }
+        }
+
+        #[test]
+        fn allowlist_only_filters_socket_and_rejects_foreign_arch_as_enosys() {
+            assert_eq!(eval(libc::SYS_read as u32, AUDIT_ARCH_X86_64, 2, 1), ALLOW);
+            assert_eq!(eval(libc::SYS_socket as u32, 0, 2, 1),
+                       SECCOMP_RET_ERRNO | 38);
+        }
+    }
 }
 
 /// Ядро не умеет фильтровать системные вызовы — это не ошибка нашего кода.
@@ -168,6 +288,10 @@ mod platform {
     pub fn probe() -> Result<[(&'static str, bool); 5], String> {
         Err("проба песочницы есть только для linux/x86_64".to_string())
     }
+
+    pub fn probe_allowlist() -> Result<Vec<(&'static str, bool)>, String> {
+        Err("allowlist-проба песочницы есть только для linux/x86_64".to_string())
+    }
 }
 
 /// Проверить, доступен ли адрес `host:port` по TCP.
@@ -193,7 +317,7 @@ pub fn reach(address: &str) -> Result<(), String> {
     Err(last)
 }
 
-pub use platform::{deny_udp, probe};
+pub use platform::{deny_udp, probe, probe_allowlist};
 
 #[cfg(test)]
 mod reach_tests {

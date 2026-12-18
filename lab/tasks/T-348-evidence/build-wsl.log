@@ -1,0 +1,19 @@
+   Compiling typenum v1.20.1
+   Compiling cpufeatures v0.2.17
+   Compiling cfg-if v1.0.5
+   Compiling signature v2.2.0
+   Compiling zeroize v1.9.1
+   Compiling subtle v2.6.1
+error[E0463]: can't find crate for `core`
+  |
+  = note: the `x86_64-unknown-linux-musl` target may not be installed
+  = help: consider downloading the target with `rustup target add x86_64-unknown-linux-musl`
+
+For more information about this error, try `rustc --explain E0463`.
+error: could not compile `cfg-if` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `typenum` (lib) due to 1 previous error
+error: could not compile `cpufeatures` (lib) due to 1 previous error
+error: could not compile `signature` (lib) due to 1 previous error
+error: could not compile `zeroize` (lib) due to 1 previous error
+error: could not compile `subtle` (lib) due to 1 previous error

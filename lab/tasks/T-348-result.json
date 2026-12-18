@@ -1,0 +1,146 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-348 PASS defensive seccomp allowlist: BPF unit tests 259 passed (+2), WSL 16/16, guest LTS 6.6.134 16/16 + own 6.18.60 16/16; old probe strings/C-0141/C-0142 unchanged; no powers/network",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-348-SECCOMP-ALLOWLIST.md",
+      "sha256": "e51052ca6b1fa4414e9d39cf3cb69eca310cb20f366f039b4029ef92bbc387f7"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-348-SECCOMP-ALLOWLIST.json",
+      "sha256": "45919ef7d846349bd8dbfe58db80a2d0656a4ac86dbd51a71382b2d1c9254626"
+    },
+    {
+      "kind": "file",
+      "ref": "core-rs/src/sandbox.rs",
+      "sha256": "d636f842704b87f18dac39634322f5dd56149f0a71d83fa2d4857ddf3e4bc834"
+    },
+    {
+      "kind": "file",
+      "ref": "core-rs/src/main.rs",
+      "sha256": "5879495181382fc2113d5844e3a9c48413f2ac62e0ba78d1e8ea2aa38ce0f292"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-348-evidence/summary.json",
+      "sha256": "ca64cafac0293486830ca11c94726e7799324ba8c7daf2f9b2c85de8ab1a7945"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-348-evidence/negative_before.py",
+      "sha256": "a4b40c8b65c05b90e51e7f35f2f7a3953f0d9c5a700b4bc4a0d960dd3e2ca754"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-348-evidence/negative-before.log",
+      "sha256": "67b931860998f30ea368ebad4a8ab75c050fef36e60e5366d2dfc224d493021b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-348-evidence/wsl-probes.log",
+      "sha256": "a5250d0c1d877a30078791c35f2047ab849b51844fac46a3a94ab7877a5f589b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-348-evidence/guest-vmlinuz-lts.out.txt",
+      "sha256": "a2815048cfd9f95a0a33d88ad1bcd29a6db9bad06f6f34c671d5ce14ea250526"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-348-evidence/guest-vmlinuz-lts.out.txt.err",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-348-evidence/guest-vmlinuz-own-hardened2.out.txt",
+      "sha256": "cbd9c55d8cc9e903f7f127177ab28337d07735a77d2c7d1ee1fb0bbcd0bfcbbb"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-348-evidence/guest-vmlinuz-own-hardened2.out.txt.err",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-348-evidence/guest-run-lts.log",
+      "sha256": "62fd8b68bd67f8e4acee73421380ee4fc79bc42daa0aadadf0324e72af6e671b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-348-evidence/guest-run-own.log",
+      "sha256": "bb7a3349a311bce34c6271bfc059b80ac2eb9ea2db447333e7afcd76b4d6aee8"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-348-evidence/run_guest_probe.ps1",
+      "sha256": "243a39ca4a0a14826bba7e95383f6e07029811655209e2d402803bb7ad3ea664"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-348-evidence/cargo-test-wsl.log",
+      "sha256": "d8903dc105647b0d3d2fbb3506f69f93df46644904868e5ca18c304fdd1b88be"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-348-evidence/build-musl.log",
+      "sha256": "87aa05a30935d8acbeb2a574a6696fbe5e8f6375c3077fce354b504354c6fc92"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-348-evidence/build-wsl.log",
+      "sha256": "42e27096e88c27db2a6925cfe1507967eec9f65fac2505cc94edee4c2bf4b6d9"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-348-evidence/check-C-0141.log",
+      "sha256": "31f0a0f840c25749e5a6c523d1086d6299d53a9c3b13780656734684900fe3b1"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-348-evidence/check-C-0142.log",
+      "sha256": "ad6592ddc7899d9c8ec5f264e16fb30a1ac7682efbcc08e3c208c734b6faa460"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-348-evidence/run_gate_checks.py",
+      "sha256": "482971aa492b10e64701ed7ab15533caa1d32bf48d208bdbb470b14568b0da6f"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-348-evidence/make-initramfs.log",
+      "sha256": "c1e6922ddb9d2fffae1401bdec1705e44e2473d40b0b23d11de1802c338e91ac"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-348-evidence/make-initramfs-restore.log",
+      "sha256": "851224c11cb602097d4ea84ff8d6f68792fc8096331c80e4a2bdf29c2d9894c3"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-348-evidence/record_t348.py",
+      "sha256": "99d2549948c70cb8444d08b0a17a1a4dd29e2254fba6a9e5477dab8741c68977"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-348-evidence/finalize_t348.py",
+      "sha256": "d23542efec1247bb7cc027b0d18ae44003c5a67982b5c4a89fc4222f3e5886bc"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-348-evidence/build-lab.log",
+      "sha256": "3d4dfa9f21bc152857e647e558fafae0ed368ff37a98d76e456c6056aabb018c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-348-evidence/run-lab.log",
+      "sha256": "dc805ad8f8493aadd2ea13c0b86a240a0bd0af18f677ca7a832ae1e98d904cb2"
+    }
+  ],
+  "limitations": "Defensive socket(2) allowlist only: AF_UNIX any type, AF_INET/6 SOCK_STREAM only, all other families incl AF_PACKET/AF_NETLINK/AF_ALG/AF_VSOCK/AF_KEY/unknown get EACCES. Existing probe strings C-0141/C-0142 and sandbox-probe mode untouched; new probe_allowlist/CLI/guest mode added. socketpair and already-open descriptors remain outside this slice (pre-existing boundary); no universal syscall claim. WSL seccomp and guest QEMU kernels 6.6.134-0-lts and 6.18.60 probes all 16/16; Rust lib 259 passed; musl build rc0. No new powers/network/active; loopmod/accept/policy untouched. Lead review pending."
+}

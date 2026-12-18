@@ -1,0 +1,12 @@
+old blocklist program:
+AF_UNIX STREAM: fd-ok
+AF_INET STREAM: fd-ok
+AF_INET6 STREAM: fd-ok
+AF_INET SOCK_DGRAM: errno=13
+AF_INET SOCK_RAW: errno=13
+AF_PACKET SOCK_RAW: errno=1
+AF_NETLINK SOCK_RAW: fd-ok
+AF_ALG SOCK_SEQPACKET: fd-ok
+AF_VSOCK SOCK_STREAM: fd-ok
+AF_KEY SOCK_RAW: errno=1
+unknown family STREAM: errno=97

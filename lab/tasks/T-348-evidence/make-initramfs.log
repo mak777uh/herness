@@ -1,0 +1,2 @@
+ВНИМАНИЕ: ядра vmlinuz-own нет в boot/
+initramfs: 660169 байт | режим: sandbox-allowlist
