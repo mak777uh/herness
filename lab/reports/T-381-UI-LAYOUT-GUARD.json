@@ -1,0 +1,18 @@
+{
+ "task":"T-381 UI P1 adaptive layout guard + headless layout gate (UR-06/07/08; merged T-375 state)",
+ "status":"PASS tested minimal headless slice; ui_impact=yes; no redesign; no new powers/network/LLM/agents; active prod/root untouched; UI commit local-only",
+ "ui_commit":"8d7199f",
+ "implemented":{
+  "composer":"MIN_FEED_CENTRAL=200, DRAWER_BREAKPOINT=1100, central_width, feed_needs_relief; SidebarMode Hidden/Inline/Drawer, RightMode Hidden/Inline, AdaptiveLayout, adaptive_layout; <1100pt sidebar overlay drawer zero inline width; 1100+ sidebar inline if sidebar_open; right inline only if feed>=200 else auto-close; feed_w>=200 matrix; PROSE_CHAR_PX=8.66, PROSE_COMFORT_WIDTH=680, estimated_cpl 760->88 680->79 (measurement only)",
+  "app":"adaptive guard before render; sidebar closure rendered as existing Panel::left inline or egui::Window sidebar-drawer fixed overlay; Ctrl+B toggles persisted settings.sidebar_open (wide)/settings.sidebar_drawer_open (narrow); Esc closes; right panel auto-close when RightMode::Hidden with log; 900x600@150% logical600 right open feed260",
+  "cells":"Settings.sidebar_open default true (serde+manual Default), sidebar_drawer_open default false; persisted toggles/tests; T-375 scroll/tabs untouched",
+  "tests":"composer::ur06_tests 6/6 incl actual egui run_ui panel gate; app t381 wiring 1/1; settings defaults/persistence; T-363 lib 4/4 bin 2/2; cargo check --bins ok"
+ },
+ "tests":{
+  "focused":"lab/tasks/T-381-evidence/ui-t381-tests.log",
+  "full":"lab/tasks/T-381-evidence/ui-full-tests.log: lib 205/1 fail, bin 19/2 fail; same 3 pre-existing a11y/ask epaint Dropped TexturesDelta failures, not T-381 paths, not claimed green"
+ },
+ "kill_criterion":"Headless PASS: 900x600@150% logical 600 -> feed 260 with right open /600 no right / all combos >=200. Runtime screenshot NOT RUN: temp screenshot attempt hung/no file, cancelled; only lead active UI process remained; no live CUA claim. Runtime 150% screenshot must be captured by lead if mandatory.",
+ "limitations":["No runtime 150% DPI screenshot/live CUA; pure logical geometry + egui headless panels","Right panel auto-close only, no right overlay, right preference not persisted; auto-closed below ~540 logical","Header wrap not done; T-375 scroll/tabs untouched; CPL measurement not applied prose bound; no redesign","Full UI 3 epaint texture-delta failures remain; no active prod/root/deploy claim; unrelated runtime files untouched; no new tools/network/keys/LLM/agents/powers"],
+ "evidence":["docs/UI-LAYOUT-GUARD-R1.md","lab/reports/T-381-UI-LAYOUT-GUARD.md","lab/reports/T-381-UI-LAYOUT-GUARD.json","lab/tasks/T-381-evidence/ui-t381-tests.log","lab/tasks/T-381-evidence/ui-full-tests.log"]
+}

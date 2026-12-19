@@ -1,0 +1,8 @@
+{
+  "task": "T-381 UI P1 adaptive layout guard + headless layout gate (UR-06/07/08; merged T-375 state)",
+  "verdict": "PASS tested minimal headless slice in herness-ui-rs 8d7199f; ui_impact=yes; no redesign; no new powers/network/LLM/agents; active prod/root untouched; UI commit local-only",
+  "implemented": "composer.rs MIN_FEED_CENTRAL=200 / DRAWER_BREAKPOINT=1100 / central_width / feed_needs_relief / AdaptiveLayout / adaptive_layout; sidebar <1100 overlay drawer (0 inline width), wide inline only if sidebar_open; right inline only if feed>=200 otherwise auto-close; app guard + sidebar closure inline/drawer, Ctrl+B persisted settings.sidebar_open/sidebar_drawer_open, Esc; Settings defaults/persistence; CPL measurement 760->88 680->79 (not applied); headless egui panel gate + 960/1024/1280@150% matrix + 900x600@150% kill headless",
+  "tests": "focused UI t381 log: ur06 6/6, t381 wiring 1/1, T-363 lib 4/4 bin 2/2, cargo check --bins; full UI lib 205 pass/1 fail bin 19 pass/2 fail same 3 epaint texture-delta failures not T-381 paths",
+  "kill_criterion": "Headless PASS 900x600@150% logical600 feed260 right open /600 no right; runtime 150% screenshot NOT RUN (attempt hung/no file, cancelled; only lead active UI remained); no live CUA claim",
+  "limitations": "No runtime 150% screenshot/live CUA; right auto-close only no right overlay; right pref not persisted; header wrap not done; T-375 scroll/tabs untouched; CPL measurement not applied prose bound; full UI 3 unrelated epaint failures; no prod/deploy claim"
+}
