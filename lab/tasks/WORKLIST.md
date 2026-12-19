@@ -1,33 +1,23 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T10:33:43Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T10:46:52Z`.
 
 ## Сводка
 - всего задач: 143
-- open: 26; active: 4; blocked: 62; done: 51
+- open: 21; active: 4; blocked: 62; done: 56
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-374` — Full UI audit R2 per owner concept: fresh screens/source/live CUA, VF-343 recheck, prioritized fix queue with acceptance criteria (no redesign)
-  - goal: UI audit 19.12: review all main screens/work scenarios; fresh screenshots vs actual source vs live CUA where available; check VF-343-1..6 actual status after T-344..T-368; review usability of key workflows; produce concrete queue with acceptance criteria; preserve graphite/centered chat/palette; no subjective redesign; no UI code change in this audit. UI code review 19.12: include findings 1–13 and cheap polish in audit; runtime verify layout/focus/DPI/alpha-tint/CVD; reproduce 960@150% geometry headless first. UI static audit §8.2: add Windows interactive matrix — 1180×780@100%; 900×600 / 900–960 /130–150%, long project names; deletion undo/error; manual finish; mass reply; errors; keyboard/screenreader; motion/model. periodic probe screenshot-by-timer does not click. System audit H-028/§12: UI audit uses actual owner scenarios, metrics; entity inspector highest value; no redesign. Full audit F-18: UI impact owner-accepted not lead; owner attention per accepted artifact; prereg owner judgment.
-  - acceptance: UI audit 19.12; lead review; smallest tested slice; no new powers; report/commit; follow UI-IMPACT-POLICY. See docs/AGENT-ENV-UI-AUDIT-TRIAGE-20261219.md.
+- `T-420` — Build/room integrity: stamp hashes ALL inputs, check rejects extra files, path canonicalization, wsl argv quoting/unique dirs, accept-run stale journal check
+  - goal: F-16/F-17/F-21/F-25/F-26. build_room.stamp_fresh include CLAIMS.md/NOT-CLAIMED.md/lab/failures/runs/dump/history/gitlog; accept-run fails stale before side effects; check rejects unexpected extra file and .env path canonicalization not lstrip; wsl argv quoting/unique per-run dirs; first journal remove checked before side effects. Tests.
+  - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-374` · impact 4 · M · tie 980 — Full UI audit R2 per owner concept: fresh screens/source/live CUA, VF-343 recheck, prioritized fix queue with acceptance criteria (no redesign)
-  - acceptance: UI audit 19.12; lead review; smallest tested slice; no new powers; report/commit; follow UI-IMPACT-POLICY. See docs/AGENT-ENV-UI-AUDIT-TRIAGE-20261219.md.
 - `T-420` · impact 4 · M · tie 960 — Build/room integrity: stamp hashes ALL inputs, check rejects extra files, path canonicalization, wsl argv quoting/unique dirs, accept-run stale journal check
   - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
-- `T-422` · impact 4 · M · tie 960 — Automation truth: lead_cycle E2E selection by content/run identity/verdict/freshness; Check ok/info/warn/unknown/not_run; overall not OK if deployed UI unverified
-  - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
-- `T-425` · impact 4 · M · tie 960 — Release/CI provenance: SHA-pinned actions/toolchain, no curl|sh, split publish perms, no git mutation in build, actual ref/dirty state, immutable stable vs rolling, source tarball
-  - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
-- `T-364` · impact 4 · L · tie 977 — History/GTD concurrency integrity + idempotent cross-store placement saga (Agent Environment R0 Phase 2)
-  - acceptance: AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.
-- `T-394` · impact 4 · L · tie 976 — UI P1: UI board multi-file operation idempotency/recovery + stale-lock safety (mtime 15s cannot prove dead)
-  - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
 - `T-368` · impact 4 · L · tie 975 — Unified Inbox R1.1 / human UI R2: unclassified + intent, neutral labels, effective state, owner corrections, declutter, local time (Inbox audit P0/P2)
   - acceptance: AUDIT INBOX 19.12; lead review; smallest tested slice; no new powers; report/commit; preserve existing gates.
 - `T-382` · impact 4 · L · tie 974 — UI P1/P2 truthful errors + unified verdict + notification cap + confirm-dialog safety
@@ -72,7 +62,7 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-387` — UI P1/P2 message roles + model chip honesty + accessible names/custom controls/keyboard · owner: executor-ui · status: claimed
+- `T-394` — UI P1: UI board multi-file operation idempotency/recovery + stale-lock safety (mtime 15s cannot prove dead) · owner: executor-ui · status: claimed
 - `T-416` — Outbox recovery recognizes historical completed events; lease reap board+audit transaction/recovery with operation ID · owner: executor-code · status: claimed
 - `T-421` — Governance/lifecycle automation: enforce 1MiB board save gate, hs.py cmd_live nonzero on flail/budget, WIP counts include submitted/verified/needs_revision, fairness/aging eligibility, question lifecycle/block reasons, rejected resubmit · owner: executor-research · status: claimed
 
@@ -205,6 +195,11 @@
 
 ## Закрытые (последние)
 
+- `T-364` — PARTIAL · 2026-12-19T10:46:52Z — History/GTD concurrency integrity + idempotent cross-store placement saga (Agent Environment R0 Phase 2)
+- `T-425` — PASS · 2026-12-19T10:43:06Z — Release/CI provenance: SHA-pinned actions/toolchain, no curl|sh, split publish perms, no git mutation in build, actual ref/dirty state, immutable stable vs rolling, source tarball
+- `T-422` — PASS · 2026-12-19T10:39:07Z — Automation truth: lead_cycle E2E selection by content/run identity/verdict/freshness; Check ok/info/warn/unknown/not_run; overall not OK if deployed UI unverified
+- `T-374` — PARTIAL · 2026-12-19T10:36:37Z — Full UI audit R2 per owner concept: fresh screens/source/live CUA, VF-343 recheck, prioritized fix queue with acceptance criteria (no redesign)
+- `T-387` — PASS · 2026-12-19T10:34:37Z — UI P1/P2 message roles + model chip honesty + accessible names/custom controls/keyboard
 - `T-405` — PARTIAL · 2026-12-19T10:33:43Z — P1 DRT v0 policy parity (10^5–10^6 random inputs) + Lean negative witness/olean/lean4checker/F-0080 cleanup
 - `T-386` — PASS · 2026-12-19T10:31:57Z — UI P1 mass reply to open cards: one global action with count/preview, confirm, block double-submit, per-card results; else 13px warning
 - `T-436` — PASS · 2026-12-19T10:31:23Z — P2 hygiene backlog from external audit (N-PY-01,04,05,06,08,11,12,18,19,20,21,25,26,28,29,30: strict string None vs null, unified active+archive resolver, archive-dir location, plan closed-task actor gate, lead_cycle durable error report on corrupt board, watcher JSON error inbox+retry, skipped_agents reasons, declared AGENTS registry incl executor-*, remove inspect.stack in _plan_assignments, env override scope doc, CR-only hash normalization, streamed output byte limit, platform-gate sandbox tests, host site-packages boundary UNKNOWN, RW os.mkdir, fix stale T-427 comments)
@@ -220,11 +215,6 @@
 - `T-370` — PARTIAL · 2026-12-19T09:22:34Z — Inbox R2 conservation gate + planted-defect probe + metrics (inbox_check/gate_probe inbox profile)
 - `T-432` — PASS · 2026-12-19T09:17:41Z — External audit intake: HERNESS-T366-T429-EXTERNAL-AUDIT-20261219.md — read, triage, tasks
 - `T-424` — PARTIAL · 2026-12-19T09:09:38Z — Evidence truth R1: proof states + validate content hashes, append-only supersedes old results, verification_record digest, verify_claims/journal SKIP/UNKNOWN nonzero, portable refs, T-338 result
-- `T-431` — PARTIAL · 2026-12-19T09:04:56Z — Executor subagents R0: permanent executors pop tasks from board queue automatically (claim -> do -> evidence -> finish); watchdog/routing in DSH harness; start 2-3 executors
-- `T-430` — PARTIAL · 2026-12-19T08:54:24Z — Triad research contour R0 — auto loop for new tools: market/harness scan + science scan + first-principles experiments with prereg/negative controls, scoring and winner selection; starting tools search/web/file-write/coding
-- `T-407` — PARTIAL · 2026-12-19T08:29:50Z — P1 dynamic recovery proof prereg: kill -9 mid-run, corrupt journal tail, delete projection; time-to-restore, SELF/OWNER/EXTERNAL modes; no silent repair
-- `T-252` — PASS · 2026-12-19T08:11:15Z — P1 Dev-режим write/shell (owner 19.12 validated: enable coding/write/search in stages)
-- `T-429` — PARTIAL · 2026-12-19T08:03:17Z — P0 network search R0 (owner 19.12 validation): minimal host fetch/broker search/open/extract with per-run namespace, pinned peer, allowlist, redirect recheck, provenance/limits; S4 prereg + negative matrix
 
 ## Stuck-guard
 

@@ -1,0 +1,35 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "T-364 slice 1: TaskHistoryStore.save now acquires interprocess lock (msvcrt/fcntl lock file) and re-reads disk under lock; stale snapshot/entries not prefix or revision behind raises TaskHistoryError conflict (no silent overwrite); atomic temp replace remains. Two-process test (tests/t364_history_concurrency.py): A wins, B conflict rc3, after reload/retry both entries preserved; sequential stale snapshot refused. Regressions t355 35/35, t350 19/19. Remaining T-364 scope (TaskCommentsStore lock/CAS, knowledge_refs writers, placement_operation saga origin_message_id/operation_id, full lease audit gap) NOT implemented.",
+  "limitations": "Only TaskHistoryStore.save locked/CAS slice; TaskCommentsStore, knowledge writers, placement saga, concurrent append_entry (without save) not covered; conflict typed TaskHistoryError not separate retry API; Windows lock tested here only (POSIX fcntl branch untested); no DB. evidence logs are current.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "core/task_history.py",
+      "sha256": "f75bcf608e6b4300fdba5a1a9616ea71d411a2650b8668eda0be98a715f965a1"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/t364_history_concurrency.py",
+      "sha256": "8832a9d969eaad75697aa6fdb6f1e6e27c9c5dd3e4bbd3adf56603f40aefcd6e"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/tasks/T-364-evidence/concurrency.log",
+      "sha256": "9282ffdf2353ea2209fcb24b9acacb88137563dc305515170a2d9ce34f6540ec",
+      "rc": 0
+    },
+    {
+      "kind": "report",
+      "ref": "lab/tasks/T-364-evidence/history.log",
+      "sha256": "da891489166665b42b7240eb1e9824b9c2f8813a758781af238126b8b7146d32",
+      "rc": 0
+    },
+    {
+      "kind": "report",
+      "ref": "lab/tasks/T-364-evidence/comments.log",
+      "sha256": "6c16e41c025bc75234105fecaf0a0d5e5909ce44692ef3812441fb3157d0385c",
+      "rc": 0
+    }
+  ]
+}

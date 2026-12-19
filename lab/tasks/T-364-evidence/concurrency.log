@@ -1,0 +1,3 @@
+two_writers_names= ['A'] revision= 1 rcs= [0, 3] outs= ['SAVED A', 'CONFLICT B TaskHistoryError conflict: история изменена другим писателем (reload перед save)']
+after_retry= ['A', 'B'] revision= 2
+stale_refused= TaskHistoryError

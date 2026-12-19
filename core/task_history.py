@@ -283,21 +283,58 @@ class TaskHistoryStore:
         self.validate()
         target = Path(path)
         target.parent.mkdir(parents=True, exist_ok=True)
-        self._assert_append_only(target)
-        payload = (json.dumps(self.as_dict(), ensure_ascii=False, indent=2) + "\n").encode("utf-8")
-        fd, temp_name = tempfile.mkstemp(prefix=target.name + ".", suffix=".tmp", dir=str(target.parent))
+        lock_path = target.with_name(target.name + ".lock")
+        lock_fd = os.open(str(lock_path), os.O_CREAT | os.O_RDWR, 0o600)
         try:
-            with os.fdopen(fd, "wb") as handle:
-                handle.write(payload)
-                handle.flush()
-                os.fsync(handle.fileno())
-            os.replace(temp_name, target)
-        except BaseException:
+            if os.name == "nt":
+                import msvcrt
+                if os.fstat(lock_fd).st_size == 0:
+                    os.write(lock_fd, b"\0")
+                os.lseek(lock_fd, 0, os.SEEK_SET)
+                msvcrt.locking(lock_fd, msvcrt.LK_LOCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(lock_fd, fcntl.LOCK_EX)
+            # optimistic concurrency: under interprocess lock re-read current disk state;
+            # stale writer (loaded old state, disk has newer entries) must fail typed, not overwrite.
+            if target.exists():
+                current = self.load(target, missing_ok=False)
+                cur_entries = [e.as_dict() for e in current.entries]
+                my_entries = [e.as_dict() for e in self.entries]
+                if cur_entries != my_entries[:len(cur_entries)] or len(my_entries) < len(cur_entries):
+                    raise TaskHistoryError("conflict: история изменена другим писателем (reload перед save)")
+                cur_receipts = [r.as_dict() for r in current.receipts]
+                my_receipts = [r.as_dict() for r in self.receipts]
+                if cur_receipts != my_receipts[:len(cur_receipts)] or len(my_receipts) < len(cur_receipts):
+                    raise TaskHistoryError("conflict: receipts изменены другим писателем")
+                if current.revision > self.revision:
+                    raise TaskHistoryError("conflict: revision отстала от диска")
+            self._assert_append_only(target)
+            payload = (json.dumps(self.as_dict(), ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+            fd, temp_name = tempfile.mkstemp(prefix=target.name + ".", suffix=".tmp", dir=str(target.parent))
             try:
-                os.unlink(temp_name)
-            except OSError:
-                pass
-            raise
+                with os.fdopen(fd, "wb") as handle:
+                    handle.write(payload)
+                    handle.flush()
+                    os.fsync(handle.fileno())
+                os.replace(temp_name, target)
+            except BaseException:
+                try:
+                    os.unlink(temp_name)
+                except OSError:
+                    pass
+                raise
+        finally:
+            try:
+                if os.name == "nt":
+                    import msvcrt
+                    os.lseek(lock_fd, 0, os.SEEK_SET)
+                    msvcrt.locking(lock_fd, msvcrt.LK_UNLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(lock_fd, fcntl.LOCK_UN)
+            finally:
+                os.close(lock_fd)
 
     def append_entry(self, object_id: str, kind: str, author: str, text: str, *,
                      at: str | None = None, ref: str = "", source: str | None = None,
