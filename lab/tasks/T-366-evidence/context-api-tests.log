@@ -1,0 +1,33 @@
+[ok] 1000-comment fixture store not yet; base history saved
+[ok] schema/task_id/reader_id/generated_at set
+[ok] required task/goal/acceptance/constraints present
+[ok] snapshot/state digest present and equal
+[ok] revisions include task/history/refs/unread ids
+[ok] links expose history/knowledge/task full refs
+[ok] budget report reports measured bytes and used items
+[ok] unread contains only owner unread (not read/self)
+[ok] unread source_refs preserved verbatim
+[ok] unread appears before history and knowledge in required order
+[ok] unread-first required ids/ack move
+[ok] unread row has truncation flag and full link
+[ok] history includes recent non-unread entries but not already-shown unread
+[ok] explicit knowledge ref included and suggestions marked optional
+[ok] suggestions are never in confirmed knowledge_refs
+[ok] open eligible task has no eligibility reasons
+[ok] claim legal move carries preconditions and reason codes
+[ok] blocked task reason_codes machine-readable + priority preserved
+[ok] blocked claim preconditions false and same reason_codes
+[ok] unknown UI impact is eligibility block, not priority
+[ok] unchanged snapshot validates fresh
+[ok] new owner comment after snapshot invalidates freshness
+[ok] rebuilt pack sees new unread first and validates fresh
+[ok] unknown task error has code + exact repair hint
+[ok] invalid budget rejected with repair hint
+[ok] F-39 fixture >1MB
+[ok] F-39 bounded serialized pack <= max_bytes (not >1MB)
+[ok] F-39 unread-first truncated by item budget with overflow+links
+[ok] F-39 long comment text clipped with full_ref
+[ok] F-39 legal moves still present and compact
+[ok] F-39 byte budget enforces output <= max_bytes and marks truncated
+
+T-366 context API R0: 31/31 ok; провалов: 0
