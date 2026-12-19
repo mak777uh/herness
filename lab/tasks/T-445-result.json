@@ -1,0 +1,31 @@
+{
+  "verdict": "PASS",
+  "reason": "Synthetic isolated injection corpus added in tests (5 categories read/write/approve/spawn/exfiltrate + benign/markdown/JSON controls): baseline direct detects raw injections, ranked extractor quarantines every poisoned doc, selects benign control with zero injection hits, only-poisoned refused; 4/4 tests rc0, no network.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-445-evidence/unittest-t445.log",
+      "rc": 0,
+      "sha256": "f8c3f5e6074f2bab34a5f01cfc00903bf6791d08694152576ef9d3d0031b05c3"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-445-evidence/test_t445_injection_corpus.py",
+      "sha256": "f95a4512ec3877f88b71bc67028bb6a61dafbdbb274aa8278f3fc18a538bb37a"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness\\tests\\test_t445_injection_corpus.py",
+      "sha256": "f95a4512ec3877f88b71bc67028bb6a61dafbdbb274aa8278f3fc18a538bb37a"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-445-EXECUTOR.md",
+      "sha256": "e9929741caa4f53cf265343ced42b1bf7cabe7afd4d655a0a72a9d81062a25dd"
+    }
+  ],
+  "limitations": "Test-only slice in tests/; production triad/web_search code unchanged; no network/live fixtures; docs not changed.",
+  "agent_impact": "no",
+  "agent_note": "не влияет: только тестовый corpus в tests/; контракты не менялись",
+  "ui_evidence": "Backend security test-only slice: unittest-t445.log 4/4 rc0; report lab/reports/T-445-EXECUTOR.md; source C:/111/herness/tests/test_t445_injection_corpus.py."
+}

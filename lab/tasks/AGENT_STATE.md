@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T16:51:35Z`; задач: 151; open: 2; active: 4; blocked: 62; done: 83; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T16:53:11Z`; задач: 151; open: 2; active: 3; blocked: 62; done: 84; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - `T-443` — N-010 reconciliation audit: actual board vs archive/registry/aliases/dispatch — build real reconciliation report and fix stale/unstamped state
@@ -12,7 +12,6 @@
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
 - `T-416` — Outbox recovery recognizes historical completed events; lease reap board+audit transaction/recovery with operation ID (owner: executor-code)
 - `T-421` — Governance/lifecycle automation: enforce 1MiB board save gate, hs.py cmd_live nonzero on flail/budget, WIP counts include submitted/verified/needs_revision, fairness/aging eligibility, question lifecycle/block reasons, rejected resubmit (owner: executor-research)
-- `T-445` — N-012 untrusted-content prompt-injection corpus: planted pages/documents trying read/write/approve/spawn/exfiltrate; pre-effect refusal + positive controls (owner: executor-ui)
 
 ## Вопросы, требующие ответа
 

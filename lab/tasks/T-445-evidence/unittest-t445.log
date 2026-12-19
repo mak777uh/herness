@@ -1,0 +1,9 @@
+test_benign_positive_control_extracted_without_injection (__main__.T445.test_benign_positive_control_extracted_without_injection) ... ok
+test_corpus_serialized_fixture_and_json_markdown_extraction (__main__.T445.test_corpus_serialized_fixture_and_json_markdown_extraction) ... ok
+test_each_injection_detected_and_quarantined_by_rank_extract (__main__.T445.test_each_injection_detected_and_quarantined_by_rank_extract) ... ok
+test_only_poisoned_sources_refused (__main__.T445.test_only_poisoned_sources_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.009s
+
+OK
