@@ -1,0 +1,58 @@
+{
+  "verdict": "PARTIAL",
+  "ui_impact": "no",
+  "ui_note": "Research doc + fake-backend adapter skeleton only; no UI/browser activation.",
+  "agent_impact": "yes",
+  "agent_note": "Design of delegated browser capability for agents (browser.observe/navigate/interact with capability lease, per-action owner approval, egress data classification); adapter skeleton not wired to runtime/real browser.",
+  "agent_evidence": [
+    "docs/research/BROWSER-OWNER-SESSION-R0.md (transport comparison, three capabilities, policy allowlist, data classification, prereg 20-30 scenarios, subresource egress risk)",
+    "core/browser_owner/adapter.py (Profile/Capability/adapter/classify_content/FakeBrowserTransport)",
+    "tests/test_t467_browser_owner.py 9/9 positive observe + negative forbidden/navigate-with-observe/no-approval/foreign-approval/expired/revoked/origin/scheme/budget",
+    "lab/tasks/T-467-evidence/unittest-t467.log"
+  ],
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "tests/test_t467_browser_owner.py: 9/9 OK (observe lease not navigate/interact; approval bound to agent+operation+url; forbidden ops eval/webmcp/js/network capture/upload/cookies refused; origin+scheme policy; page/byte budgets rollback; lease expiry/revoke; classification redacts email/token and flags injection)",
+      "rc": 0,
+      "sha256": "2c8a076907177d51a33e5fa188cdb0d59561b33d3839bbcdb7e3577af0055526"
+    },
+    {
+      "kind": "file",
+      "ref": "core/browser_owner/__init__.py",
+      "sha256": "bcdc8493bff4aab4a9dfef0f60e20025291896369804cd73988dd782ad653352"
+    },
+    {
+      "kind": "file",
+      "ref": "core/browser_owner/adapter.py",
+      "sha256": "0095b301625c576ce3f8b0d352d79810c86e7fa858bbc0b0b07b66947e463540"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_t467_browser_owner.py",
+      "sha256": "17a0f7cfb7205934141fbe61238ce403f7c766ade02c0ec2c23a6056033a526c"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/research/BROWSER-OWNER-SESSION-R0.md",
+      "sha256": "b766d455fe0c377abc86cb8085de8ee194757c75d597a647b5b0d3e069dc4a3b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-467-evidence/unittest-t467.log",
+      "sha256": "2c8a076907177d51a33e5fa188cdb0d59561b33d3839bbcdb7e3577af0055526"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-467-evidence/summary.json",
+      "sha256": "6d272f24ca1a15ae355b910b2c5b7598002d76392a85a6679baa8876cf85b02e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-467-EXECUTOR.md",
+      "sha256": "acdac2f26ff2484fd0338c22548a070a5d9f9ead0d08ccf4d40a65c86bd1a7ee"
+    }
+  ],
+  "limitations": "Research/design + fake-backend skeleton only: real OpenCode Browse/relay/CDP, Chrome profile/extension installation, Playwright and any network activation not performed or wired; external facts about Browse come from owner proposal (metadata-only, unverified); subresource egress gate and 20-30 scenario experiment not implemented; classify_content regex heuristics; no runtime integration.",
+  "reason": "Produced BROWSER-OWNER-SESSION-R0 design doc (compare HTTP R0 vs isolated Playwright vs Owner Browser/Browse; three non-inheriting capabilities with per-task lease and per-action owner approval; policy allowlist forbidding eval/WebMCP/JS/network capture/upload/cookies; data classification before model egress; prereg 20-30 scenarios with metrics and security kill criteria), pure adapter skeleton with FakeBrowserTransport and 9/9 deterministic tests. PARTIAL: no real browser/activation."
+}

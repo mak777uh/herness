@@ -1,0 +1,14 @@
+test_classification_redacts_and_flags (__main__.ContentTests.test_classification_redacts_and_flags) ... ok
+test_budgets_pages_and_bytes (__main__.PolicyTests.test_budgets_pages_and_bytes) ... ok
+test_expired_and_revoked_lease (__main__.PolicyTests.test_expired_and_revoked_lease) ... ok
+test_forbidden_operations_never_allowed (__main__.PolicyTests.test_forbidden_operations_never_allowed) ... ok
+test_interact_requires_separate_owner_approval_per_action (__main__.PolicyTests.test_interact_requires_separate_owner_approval_per_action) ... ok
+test_navigate_lease_cannot_interact (__main__.PolicyTests.test_navigate_lease_cannot_interact) ... ok
+test_observe_lease_only_allows_observe_no_inheritance (__main__.PolicyTests.test_observe_lease_only_allows_observe_no_inheritance) ... ok
+test_origin_and_scheme_policy (__main__.PolicyTests.test_origin_and_scheme_policy) ... ok
+test_profile_requires_explicit_owner_enable (__main__.PolicyTests.test_profile_requires_explicit_owner_enable) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.025s
+
+OK

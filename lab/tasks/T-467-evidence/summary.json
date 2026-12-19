@@ -1,0 +1,13 @@
+{
+  "task": "T-467",
+  "date": "2026-12-19",
+  "tests": "9/9 OK",
+  "status": "research/design + fake-backend skeleton; PARTIAL; no real browser/network",
+  "sha256": {
+    "core/browser_owner/__init__.py": "bcdc8493bff4aab4a9dfef0f60e20025291896369804cd73988dd782ad653352",
+    "core/browser_owner/adapter.py": "0095b301625c576ce3f8b0d352d79810c86e7fa858bbc0b0b07b66947e463540",
+    "tests/test_t467_browser_owner.py": "17a0f7cfb7205934141fbe61238ce403f7c766ade02c0ec2c23a6056033a526c",
+    "docs/research/BROWSER-OWNER-SESSION-R0.md": "b766d455fe0c377abc86cb8085de8ee194757c75d597a647b5b0d3e069dc4a3b",
+    "lab/tasks/T-467-evidence/unittest-t467.log": "2c8a076907177d51a33e5fa188cdb0d59561b33d3839bbcdb7e3577af0055526"
+  }
+}
