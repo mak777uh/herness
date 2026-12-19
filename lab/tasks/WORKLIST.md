@@ -1,23 +1,21 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T07:01:42Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T07:09:52Z`.
 
 ## Сводка
 - всего задач: 133
-- open: 41; active: 1; blocked: 62; done: 29
+- open: 40; active: 1; blocked: 63; done: 29
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-418` — BLOCKED(QUOTA): Ask-user strict typed consent: actor/delivery/callId/answers validation Python+Rust, atomic batch
-  - goal: F-10/F-28/F-40. bool("false") fixed; valid actor=agent empty answers must not become answered; malformed JSON error not skip; injected second batch failure no partial answered; Rust write path validates selected labels/IDs/multi_select/allow_custom/MAX_CUSTOM; pending_deliveries rejects forged nested delivery actor/callId. Tests and ui evidence after. OWNER POLICY: herness-dev provider quota 429 twice 10:00-10:01; switch agents from Alibaba token-plan to lead Qwen Cloud subscription before retry/subsequent tasks (provider config not in board).
+- `T-424` — Evidence truth R1: proof states + validate content hashes, append-only supersedes old results, verification_record digest, verify_claims/journal SKIP/UNKNOWN nonzero, portable refs, T-338 result
+  - goal: F-41/F-42/F-43/F-51/F-52/F-53/F-54/F-60/F-63. Proof states asserted/stored/hash-verified/reproduced/accepted; Evidence.validate checks files/digests/content presence, not only format; corrections supersedes with old_hash/author/reason/evidence (T-195/T-196 narrative PASS vs PARTIAL); verification_record includes artifact digest/commit/controls; verify_claims not-runnable UNKNOWN nonzero; verify_journal external signed head/event count/mixed legacy+chained/torn tail/missing nonzero; missing cryptography suites SKIP distinct nonzero not PASS (T-402 anchor exists now); portable content-addressed refs for 298 abs/30 dup audit; publish/honest gap for T-338-result.json. Coordinate T-364/T-402, no silent rewrite of history.  Wide audit v2 §12.7/12.9: preregistered independent review sampling; recover_delivery positive pattern as projection without warm_room/accept/LLM; all four crash windows execute→submit→verify→accept→integrate→notify; proof state denominators (176 PASS ≠ reproduced).
   - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-418` · impact 5 · L · tie 960 — BLOCKED(QUOTA): Ask-user strict typed consent: actor/delivery/callId/answers validation Python+Rust, atomic batch
-  - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
 - `T-424` · impact 5 · L · tie 960 — Evidence truth R1: proof states + validate content hashes, append-only supersedes old results, verification_record digest, verify_claims/journal SKIP/UNKNOWN nonzero, portable refs, T-338 result
   - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
 - `T-391` · impact 4 · M · tie 987 — UI P1: corrupted tasks.json fail-closed — recovery_required instead of empty BoardState + mutation; explicit restore from backup
@@ -229,6 +227,8 @@
   - вопрос не в очереди: MERGED into T-378; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-378.
 - `T-389` — [MERGED -> T-377] UI style gate artifact integration + P1/P2/P3 patches: theme blended contrast, composer relief contract, primary_btn galley; nightly→CI after fixes
   - вопрос не в очереди: MERGED into T-377; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-377.
+- `T-418` — BLOCKED(QUOTA): Ask-user strict typed consent: actor/delivery/callId/answers validation Python+Rust, atomic batch
+  - вопрос не в очереди: BLOCKED(QUOTA 429): herness-dev provider quota exhausted; per owner policy switch agent provider to lead Qwen Cloud subscription before retry
 
 ## Закрытые (последние)
 

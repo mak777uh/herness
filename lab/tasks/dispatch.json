@@ -1,24 +1,12 @@
 {
-  "generated_at": "2026-12-19T07:01:42Z",
+  "generated_at": "2026-12-19T07:09:52Z",
   "agents": [
     "herness-dev",
     "room-ui"
   ],
   "max_per_agent": 1,
-  "assignments": [
-    {
-      "agent": "herness-dev",
-      "task_id": "T-418",
-      "title": "Ask-user strict typed consent: actor/delivery/callId/answers validation Python+Rust, atomic batch, no partial answered",
-      "goal": "F-10/F-28/F-40. bool(\"false\") fixed; valid actor=agent empty answers must not become answered; malformed JSON error not skip; injected second batch failure no partial answered; Rust write path validates selected labels/IDs/multi_select/allow_custom/MAX_CUSTOM; pending_deliveries rejects forged nested delivery actor/callId. Tests and ui evidence after.",
-      "acceptance": "Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.",
-      "owner": "herness-dev",
-      "status": "claimed",
-      "prompt": "Ты — herness-dev. Автодиспетчер назначил тебе задачу T-418 (owner=herness-dev, status=claimed).\n\nЗаголовок: Ask-user strict typed consent: actor/delivery/callId/answers validation Python+Rust, atomic batch, no partial answered\nЦель: F-10/F-28/F-40. bool(\"false\") fixed; valid actor=agent empty answers must not become answered; malformed JSON error not skip; injected second batch failure no partial answered; Rust write path validates selected labels/IDs/multi_select/allow_custom/MAX_CUSTOM; pending_deliveries rejects forged nested delivery actor/callId. Tests and ui evidence after.\nAcceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.\n\nUI-влияние: ui_impact=yes — UI/Python ask-user module: consent projection strictness.\nЭто UI-задача: обнови herness-ui и проверь сценарий как прокси-человек (клик/результат/скриншот), затем укажи ui_evidence в result.json. Закрыть PASS/PARTIAL без ui_evidence нельзя.\nОграничения: работай в общем workspace; не создавай новых постоянных агентов/ячеек; не трогай активный root/GUI/историю/интейк владельца; S13/owner-gated — только владельцу; write/shell вне owner-gate не включать; ключи не печатать; массовых /ask нет.\nНе переоткрывай/не дублируй задачу; если блокер — не закрывай её, сообщи причину и evidence.\nПо завершении: python bin/task_protocol.py finish lab/tasks/board.json T-418 --owner herness-dev --result lab/tasks/T-418-result.json; затем worklist --write. Evidence/limitations обязательны.",
-      "event_id": "evt-a875e70b8c12245d0e93689579123f6099a4c57ff1f6376e01cc6ec234b5c396"
-    }
-  ],
-  "remaining_open": 40,
+  "assignments": [],
+  "remaining_open": 39,
   "unclassified_open": [],
   "outbox_file": "lab\\tasks\\board.outbox.jsonl"
 }

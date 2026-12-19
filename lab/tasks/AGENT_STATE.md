@@ -1,10 +1,10 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T07:01:42Z`; задач: 133; open: 41; active: 1; blocked: 62; done: 29; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T07:09:52Z`; задач: 133; open: 40; active: 1; blocked: 63; done: 29; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-418` — BLOCKED(QUOTA): Ask-user strict typed consent: actor/delivery/callId/answers validation Python+Rust, atomic batch
+- `T-424` — Evidence truth R1: proof states + validate content hashes, append-only supersedes old results, verification_record digest, verify_claims/journal SKIP/UNKNOWN nonzero, portable refs, T-338 result
 - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
 
 ## Активные
