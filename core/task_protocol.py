@@ -793,6 +793,16 @@ class TaskBoard:
         _require_ui_classified(task, "claim")
         if task.question:
             raise TaskProtocolError(f"{task_id}: открытый вопрос мешает claim")
+        # T-434/N-PY-02: a direct claim must not bypass unresolved or nonexistent blockers.
+        for blocker in task.blocked_by:
+            try:
+                blocker_task = self.task(blocker)
+            except TaskProtocolError as exc:
+                raise TaskProtocolError(f"{task_id}: blocked_by ссылается на несуществующую задачу {blocker}") from exc
+            if blocker_task.status not in CLOSED_STATUSES:
+                raise TaskProtocolError(f"{task_id}: заблокирована незавершённой задачей {blocker} ({blocker_task.status})")
+            if blocker_task.verdict not in ("PASS", "N-A") and blocker_task.status == "done":
+                raise TaskProtocolError(f"{task_id}: блокер {blocker} завершён с вердиктом {blocker_task.verdict}, не PASS/N-A")
         previous = (
             task.owner, task.status, task.claimed_at, self.updated_at,
             task.lease_owner, task.lease_generation, task.lease_until, task.heartbeat_at,

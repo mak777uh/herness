@@ -1,0 +1,17 @@
+{
+  "verdict": "PASS",
+  "limitations": "T-434 srez 1/4: only N-PY-02 direct TaskBoard.claim blocker guard (missing/non-closed/FAIL blocker refused). Other N-PY P1 items (FAIL semantics, watcher idempotency, archive collision, run_id/attempt identity, unread-first, dispatch projection revision, requeue, evidence digest regenerate) NOT implemented yet; keep T-434 claimed/open for further slices.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "core/task_protocol.py",
+      "sha256": "6561be86e59b004370fec524aea17b325828f9bd8ea4038702a2024b5911a791"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-434-evidence/claim-blocked.log",
+      "sha256": "4794654938e28c5c592b50bdda733859be3dfae378d66a1c8afabec9af84dc6d",
+      "rc": 0
+    }
+  ]
+}

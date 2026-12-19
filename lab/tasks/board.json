@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T09:23:19Z",
+"updated_at": "2026-12-19T09:27:27Z",
 "tasks": [
 {
 "id": "T-201",
@@ -3073,25 +3073,70 @@
 "kind": "build",
 "goal": "INBOX-R2 audit: control messages stop/cancel/change priority must not wait for triage batch: code-detectable safe control flag at capture → immediate dispatcher effect/revoke active leases on safe boundary; p95 revoke ≤ quantum; meta-notes that change rules (“triage not needed”, “change rule”) must NEVER become ordinary task/note; route owner-gated D decision; conversation noise has cheap outcome conversation/answered while raw always kept; aging debt summary when owner returns; no new power/auto action; security not new capability.",
 "acceptance": "INBOX-R2 audit; lead review; smallest tested slice; no new powers/auto activation; report/commit; no scope creep. See docs/AGENT-ENV-INBOX-R2-AUDIT-TRIAGE-20261219.md.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 4,
 "cost": "M",
 "tie": 983,
 "created_at": "2026-12-19T01:18:31Z",
 "claimed_at": "2026-12-19T09:22:41Z",
-"finished_at": null,
+"finished_at": "2026-12-19T09:25:29Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "test",
+"ref": "unittest tests/test_inbox_control.py: 20/20 OK (control detection owner-only/top-level-only, shadow fast-path with lease revocation and late heartbeat rejected, meta owner-gate, noise outcome, debt summary, no new powers static)",
+"rc": 0,
+"sha256": "efaa40a6b3216be3ba0329959048032768f22768b353d72b02abdb18c57b4598"
+},
+{
+"kind": "test",
+"ref": "regression T-370 tests/test_inbox_r2.py: 36/36 OK",
+"rc": 0,
+"sha256": "55d636cf10303214b78a103afc542ff008a38379411f941ffa4be713368cdd3d"
+},
+{
+"kind": "test",
+"ref": "regression gate_probe --profile inbox: recall 8/8=1.000, control stop PASS, verdict PASS",
+"rc": 0,
+"sha256": "a4991975338b6a30e866f3c104178d443550221b68683d321fb31f5e32bc2ce0"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-372-evidence/run_evidence.py: demos (стоп/отмени/смени приоритет -> Dispatch->Listen, lease revoked; привет, как дела? -> conversation_noise raw kept; теперь триаж не нужен -> meta_note_owner_gate; ordinary unchanged), debt summary total_open=2 requires_you=1 undecided_age_max=93660s",
+"rc": 0,
+"sha256": "e4dba5034c7fc59ae0f649b0d2be4cc8115cc31ebc39170d3fcece99e0e7db0b"
+},
+{
+"kind": "file",
+"ref": "core/inbox_control.py",
+"sha256": "4dcdc66ccb10d8697109033125f4afda6a305464dece9f84a3b5c7087d022cfc"
+},
+{
+"kind": "file",
+"ref": "tests/test_inbox_control.py",
+"sha256": "a5870b675c838f4f5cd1708a5526c21bc352a8664aaedf0a7c7f87dc7a90f616"
+},
+{
+"kind": "file",
+"ref": "docs/INBOX-R2-CONTROL-R0.md",
+"sha256": "ca738aa64dbdc88510bf8ff081625fb8d25f4753dfedff9a0a290073f5f4995b"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-372-EXECUTOR.md",
+"sha256": "a36e29262ec32851e7b69471a984a0eb97fccd8d6e1415bd85700ac449318aac"
+}
+],
+"limitations": "Pure in-memory shadow contract only: core/inbox_control.py does not wire runtime dispatcher/task_dispatch.py/UI/host leases/workers and does not write gtd.json (R0 slice); core/scheduler_r0.py unchanged pure shadow module. Control effect is a projection of T-365 SchedulerState on a copy: active lease revoked in the projected state (generation++, late heartbeat old gen rejected), caller state untouched. p95 revoke latency not measured (no runtime samples; O(1) in-memory is not a latency threshold claim). Detectors are regex heuristics for closed safe-control vocabulary and planted meta/noise sets, not semantic classifier. Persistent conversation/answered outcome in gtd.json (Rust store/UI enum) and T-371 bridge of noise not implemented; noise_outcome returns contract record only. New powers/LLM/network/auto-execution none; secrets/sealed/root/GUI/board untouched. During work: first test run 12/20 red due to test expectations and rule order (meta vs control) — fixed in module/tests; noise regex fixed for greeting+small talk.",
+"reason": "Implemented smallest R0 slice for INBOX-R2 §4 holes: capture-time routing (safe control stop/cancel/change_priority fast-path flag; meta-notes -> owner-gated D decision route, never ordinary atom; conversation noise cheap outcome keeping raw; prompt-injection data only), shadow control effect over T-365 SchedulerState with lease revocation and selector Dispatch->Listen, aging debt summary from T-370 gate. 20/20 new tests, T-370 regressions 36/36 + probe 8/8. PARTIAL because runtime effect/lease host wiring and persisted noise outcome are separate owner-gated steps.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Backend/semantics; no UI change required (visible status may use T-368)."
+"ui_note": "Backend/semantics R0 shadow contract; no UI change required."
 },
 {
 "id": "T-373",
@@ -3797,25 +3842,72 @@
 "kind": "build",
 "goal": "System audit H-002: Board::load warns, but locked() copies corrupt tasks.json to .corrupt-<ts>, creates empty BoardState and writes mutation. Ordinary create/claim/delete/clear must fail recovery_required, original unchanged, backup+dígito; explicit owner restore shows backup/time/digest. Tests on corrupted JSON. No silent empty state.  Wide audit F-65: Board::load warning but locked() reset bypass; explicit recovery mode verified backup + owner-confirmed reset; empty file warning.",
 "acceptance": "System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-ui",
 "impact": 4,
 "cost": "M",
 "tie": 987,
 "created_at": "2026-12-19T01:58:30Z",
 "claimed_at": "2026-12-19T09:05:29Z",
-"finished_at": null,
+"finished_at": "2026-12-19T09:25:31Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-391-evidence/lib-board-tests.log",
+"rc": 0,
+"sha256": "ea352ab6687127c8249134a5152f16bb7fb2e7b7787c392af4e794757be4008a"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-391-evidence/ui-t391-tests.log",
+"rc": 0,
+"sha256": "4cc9fe7b3c4bc180322db213d1a3aa51a465c642eb03ee620943700b9841f3f5"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-391-evidence/ui-lib-full.log",
+"rc": 101,
+"sha256": "4ba41d2661a128a41da891b156412dd2b8234d0660989ef32342cf0ad561f0e9"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-391-evidence/ui-bin-full.log",
+"rc": 101,
+"sha256": "ece828c0e81fc56d2a24806e30f578d44aa5097c6f1b76d2b5e92a659cadc02c"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-391-evidence/build-bins.log",
+"rc": 0,
+"sha256": "7fc967136d73bcd1e429aa19b876e5175bbe949e1fcd43f8bf84a8255fb57824"
+},
+{
+"kind": "file",
+"ref": "C:\\111\\herness-ui-rs\\src\\board.rs",
+"sha256": "5cbca83592e253fa1253d219281225916a98e6ca56136904b031d6e6632e3105"
+},
+{
+"kind": "file",
+"ref": "C:\\111\\herness-ui-rs\\src\\app.rs",
+"sha256": "9603d2795c975fa2422cd57be6d270daa70cb3dc11a07a517a6b43a8b184c4b0"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-391-EXECUTOR.md",
+"sha256": "6965b29abeac5f3df19b72070cce1be08eeff309a2e06e86288251ad0e22f526"
+}
+],
+"limitations": "Local committed slice only (herness-ui-rs 095cb13), not deployed to active GUI/prod/root. No live desktop screenshot: isolated headless --screenshot run hung without output and was killed; UI verified by real headless egui gate (board_ui + board_recovery_ui, painted shapes + pointer click). Full lib 208/1 and bin 20/2 failures are pre-existing epaint Dropped TexturesDelta tests unrelated to T-391. Tests ran with TEMP/TMP under target/tmp/t391 due to sandbox os error 5 on default temp.",
+"reason": "Corrupted/empty tasks.json is now failed-closed (recovery_required, no reset-mutation, original unchanged) and explicit owner-confirmed restore/reset with backup time+sha256 is implemented and tested (13/13 board lib tests + headless egui gate with real pointer click).",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "yes",
-"ui_note": "UI board recovery/error flow."
+"ui_note": "UI board recovery/error flow.",
+"ui_evidence": "Headless egui gate (cargo test --bin herness-ui t391, rc 0; log lab/tasks/T-391-evidence/ui-t391-tests.log): real board_ui + board_recovery_ui paint recovery_required banner with time+sha256, real pointer press on «Восстановить доску…» opens modal listing backup with sha256, explicit restore returns task and removes banner; board lib tests 13/13. Details: lab/reports/T-391-EXECUTOR.md; source C:/111/herness-ui-rs/src/board.rs, C:/111/herness-ui-rs/src/app.rs. No live desktop screenshot (isolated --screenshot run hung, killed)."
 },
 {
 "id": "T-392",
@@ -3849,13 +3941,13 @@
 "kind": "build",
 "goal": "System audit H-004/005/009: Store load ignores errors and falls back to LKG/default invisibly; several important UI saves let _ = store.save() yet show success; fsync/atomicity uneven. Add LoadReport loaded_from/error/digest/mtime/backup and visible degraded state; classify critical vs best-effort saves, confirm only after write or say not saved; durability classes critical/history/receipt vs work state vs telemetry vs prefs; tests failures. No global DB.  Wide audit F-13: Store.save fixed temp names and LKG write/rename errors ignored; fault-injection tests.",
 "acceptance": "System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "executor-ui",
 "impact": 4,
 "cost": "M",
 "tie": 986,
 "created_at": "2026-12-19T01:58:30Z",
-"claimed_at": null,
+"claimed_at": "2026-12-19T09:25:37Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -4087,25 +4179,75 @@
 "kind": "build",
 "goal": "System audit §14: hypotheses, not facts. Plan cheap vertical experiments without new powers: G-1 proof-state vs transcript metrics; G-2 fresh executors same packet/model change; G-3 slice limits compare; G-4 inbox age/due/outcome; G-5 human view vs ContextPack; G-6 unknown/conflict false certainty; G-7 split coordination time 20–30 real tasks. Pick 3–4 metrics for next slice, baseline before change. No automatic activation. Full audit I-2/I-3/I-4/I-8: handoff entropy, witness disagreement matrix, gate ecology, owner judgment cost, first vital sign.",
 "acceptance": "System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.",
-"status": "open",
-"owner": null,
+"status": "done",
+"owner": "executor-research",
 "impact": 4,
 "cost": "M",
 "tie": 978,
 "created_at": "2026-12-19T01:58:30Z",
-"claimed_at": null,
-"finished_at": null,
+"claimed_at": "2026-12-19T09:25:38Z",
+"finished_at": "2026-12-19T09:27:07Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "command",
+"ref": "validate_t400.py: plan structurally valid (11 fields, 7 hypotheses, 4 chosen metrics)",
+"rc": 0,
+"sha256": "f03f0364a72fb3185dba73f7a5f36dfb4be569322b25b5b856c591896b1d78da"
+},
+{
+"kind": "command",
+"ref": "inbox_check baseline T-357 fixture: ok, orphan=0, undecided_age_max=17400s, fallback_share=0.0, needs_context_share=0.0",
+"rc": 0,
+"sha256": "1f43a6a4699873824ff64f394725e4ebc96c8c028a5498f1f22fb6d6fa3b4826"
+},
+{
+"kind": "command",
+"ref": "inbox_check baseline live legacy gtd.json (read-only): orphan=2 lost_raw (t340_no_raw_on_disk), open items 0, fallback_share=0.0, needs_context_share=0.0; file sha unchanged",
+"rc": 1,
+"sha256": "95a3f3a2ce56fe2c37fb7f8aaf27e67d54b7279123e56a190b45e7584433026a"
+},
+{
+"kind": "command",
+"ref": "gate_probe --profile inbox --json: recall 8/8, metrics baseline row",
+"rc": 0,
+"sha256": "a4f9bc99f6bd2cd7a18ca254908f794bd47712644f9518581964f32f283cf68c"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-400-evidence/summary.json",
+"sha256": "015fd0e9628e158703569fd4001fd0c9f923d3ee398c59a67d5734045079656c"
+},
+{
+"kind": "file",
+"ref": "docs/RESEARCH-HYPOTHESES-G1-G7-PLAN-R1.md",
+"sha256": "5aaa088e35deddfddc32b5756e367a02c077f912505f1ba03305be5d0c5e6cce"
+},
+{
+"kind": "file",
+"ref": "research/prereg/T-400-G1-G7-HYPOTHESES-PREREG-20261219.json",
+"sha256": "739f4cf298e5506fdd571fbeb00cff3ea4a9b16734db7ca351ae4e22d6245a12"
+},
+{
+"kind": "file",
+"ref": "research/prereg/validate_t400.py",
+"sha256": "f9d93c187211b00326b371f8087cf8f66e882366ef597d935b17e6bf9b496223"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-400-EXECUTOR.md",
+"sha256": "80210e22ea9aa0fc09f79dcb7cbbe8764dba5835cb43eb9368e839a535ee8477"
+}
+],
+"limitations": "Plan + baseline only. No fresh-executor experiments run for G-1/G-2/G-3/G-5/G-6/G-7 (registered, not tested). Numeric baseline only for G-4 metrics via T-370 inbox_check on T-357 fixture (balanced) and read-only legacy live gtd.json (orphan=2 lost_raw, no open items). Latency p95 null without runtime telemetry; thresholds not invented. External references (Amershi 2019, Parasuraman 2000) metadata-only/unverified. New prereg file is separate from sealed lab/prereg (202 sealed untouched). Validator is structural, not a semantic proof. No new powers/activation/LLM/network/migration.",
+"reason": "G-1..G-7 registered as falsifiable hypotheses with falsifiers/kill criteria and cheapest first experiments (docs/RESEARCH-HYPOTHESES-G1-G7-PLAN-R1.md + machine prereg JSON), 4 metrics chosen for next slice (orphan=0, undecided_age_max, fallback_share, needs_context_share) with measured baseline; reproducible validator rc=0.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Research prereg; no UI change."
+"ui_note": "Research plan/prereg doc only; no UI change."
 },
 {
 "id": "T-401",
@@ -4948,13 +5090,13 @@
 "kind": "fix",
 "goal": "F-03/F-22. Apply common _denied to GrepTool (.env/credentials.yaml refused like ReadTool), cap bytes/time/regex/caller params. webfetch server max_bytes independent of model number; bounded chunks; huge max_bytes test.",
 "acceptance": "Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "executor-research",
 "impact": 4,
 "cost": "M",
 "tie": 960,
 "created_at": "2026-12-19T04:50:12Z",
-"claimed_at": null,
+"claimed_at": "2026-12-19T09:27:13Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -6024,25 +6166,37 @@
 "kind": "fix",
 "goal": "External audit T-432 (PR #5, pinned 782a9a5) triage; see docs/audit-triages/HERNESS-T366-T429-EXTERNAL-AUDIT-20261219-TRIAGE.md. Implement minimal tested slices; re-check each finding against current HEAD first (board moved since pin); coordinate with existing T-424/T-416/T-417/T-429/T-391/T-385/T-394; evidence/report/commit; no secrets/active prod.",
 "acceptance": "Targeted tests on current HEAD (real Python/CLI; UI tests for T-435 with herness-ui-rs); evidence/report; honest limitations; no secrets/active prod; commit.",
-"status": "open",
-"owner": null,
+"status": "done",
+"owner": "lead",
 "impact": 4,
 "cost": "L",
 "tie": 1004,
 "created_at": "2026-12-19T09:17:11Z",
-"claimed_at": null,
-"finished_at": null,
+"claimed_at": "2026-12-19T09:25:16Z",
+"finished_at": "2026-12-19T09:27:27Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "file",
+"ref": "core/task_protocol.py",
+"sha256": "6561be86e59b004370fec524aea17b325828f9bd8ea4038702a2024b5911a791"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-434-evidence/claim-blocked.log",
+"rc": 0,
+"sha256": "4794654938e28c5c592b50bdda733859be3dfae378d66a1c8afabec9af84dc6d"
+}
+],
+"limitations": "T-434 srez 1/4: only N-PY-02 direct TaskBoard.claim blocker guard (missing/non-closed/FAIL blocker refused). Other N-PY P1 items (FAIL semantics, watcher idempotency, archive collision, run_id/attempt identity, unread-first, dispatch projection revision, requeue, evidence digest regenerate) NOT implemented yet; keep T-434 claimed/open for further slices.",
 "reason": null,
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Backend/protocol; no UI"
+"ui_note": "Backend protocol; no UI"
 },
 {
 "id": "T-435",

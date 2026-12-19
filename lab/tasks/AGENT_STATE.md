@@ -1,17 +1,17 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T09:23:19Z`; задач: 143; open: 37; active: 4; blocked: 62; done: 40; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T09:27:27Z`; задач: 143; open: 33; active: 4; blocked: 62; done: 44; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-393` — UI P1: Store recovery report (primary/LKG/default), surfaced critical save errors, durability classes/fsync contract
+- `T-392` — UI P1: chat history read_rows report — partial/missing/permission errors visible, no silent filter_map drop
 - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
-- `T-372` — Inbox R2 control fast-path + meta-notes owner-gate + conversation-noise/debt hygiene (audit §4 holes) (owner: executor-research)
-- `T-391` — UI P1: corrupted tasks.json fail-closed — recovery_required instead of empty BoardState + mutation; explicit restore from backup (owner: executor-ui)
+- `T-393` — UI P1: Store recovery report (primary/LKG/default), surfaced critical save errors, durability classes/fsync contract (owner: executor-ui)
+- `T-414` — GrepTool deny policy parity + bounded reads/regex time + webfetch server-side max_bytes clamp (owner: executor-research)
 - `T-416` — Outbox recovery recognizes historical completed events; lease reap board+audit transaction/recovery with operation ID (owner: executor-code)
 
 ## Вопросы, требующие ответа

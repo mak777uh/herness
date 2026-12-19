@@ -1,23 +1,21 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T09:23:19Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T09:27:27Z`.
 
 ## Сводка
 - всего задач: 143
-- open: 37; active: 4; blocked: 62; done: 40
+- open: 33; active: 4; blocked: 62; done: 44
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-393` — UI P1: Store recovery report (primary/LKG/default), surfaced critical save errors, durability classes/fsync contract
-  - goal: System audit H-004/005/009: Store load ignores errors and falls back to LKG/default invisibly; several important UI saves let _ = store.save() yet show success; fsync/atomicity uneven. Add LoadReport loaded_from/error/digest/mtime/backup and visible degraded state; classify critical vs best-effort saves, confirm only after write or say not saved; durability classes critical/history/receipt vs work state vs telemetry vs prefs; tests failures. No global DB.  Wide audit F-13: Store.save fixed temp names and LKG write/rename errors ignored; fault-injection tests.
+- `T-392` — UI P1: chat history read_rows report — partial/missing/permission errors visible, no silent filter_map drop
+  - goal: System audit H-003: read_rows returns empty on read error and drops bad JSONL lines. Return ReadReport {rows,file_state,skipped_lines,trailing_partial,read_error,last_valid_offset}; valid rows visible but label partial N skipped; distinguish absent vs error vs empty; no auto rewrite. Tests mid-corrupt/trailing partial/read denied/missing/valid empty.
   - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-393` · impact 4 · M · tie 986 — UI P1: Store recovery report (primary/LKG/default), surfaced critical save errors, durability classes/fsync contract
-  - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
 - `T-392` · impact 4 · M · tie 985 — UI P1: chat history read_rows report — partial/missing/permission errors visible, no silent filter_map drop
   - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
 - `T-386` · impact 4 · M · tie 982 — UI P1 mass reply to open cards: one global action with count/preview, confirm, block double-submit, per-card results; else 13px warning
@@ -26,10 +24,6 @@
   - acceptance: UI static audit 19.12; lead review; smallest tested slice; live CUA; no redesign; no new powers; see docs/AGENT-ENV-UI-STATIC-AUDIT-TRIAGE-20261219.md.
 - `T-374` · impact 4 · M · tie 980 — Full UI audit R2 per owner concept: fresh screens/source/live CUA, VF-343 recheck, prioritized fix queue with acceptance criteria (no redesign)
   - acceptance: UI audit 19.12; lead review; smallest tested slice; no new powers; report/commit; follow UI-IMPACT-POLICY. See docs/AGENT-ENV-UI-AUDIT-TRIAGE-20261219.md.
-- `T-400` · impact 4 · M · tie 978 — Research hypotheses G-1..G-7 prereg/measurement plan (proof-state, continuity, bounded slices, attention debt, two projections, unknown, coordination latency)
-  - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
-- `T-414` · impact 4 · M · tie 960 — GrepTool deny policy parity + bounded reads/regex time + webfetch server-side max_bytes clamp
-  - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
 - `T-420` · impact 4 · M · tie 960 — Build/room integrity: stamp hashes ALL inputs, check rejects extra files, path canonicalization, wsl argv quoting/unique dirs, accept-run stale journal check
   - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
 - `T-421` · impact 4 · M · tie 960 — Governance/lifecycle automation: enforce 1MiB board save gate, hs.py cmd_live nonzero on flail/budget, WIP counts include submitted/verified/needs_revision, fairness/aging eligibility, question lifecycle/block reasons, rejected resubmit
@@ -38,8 +32,6 @@
   - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
 - `T-425` · impact 4 · M · tie 960 — Release/CI provenance: SHA-pinned actions/toolchain, no curl|sh, split publish perms, no git mutation in build, actual ref/dirty state, immutable stable vs rolling, source tarball
   - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
-- `T-434` · impact 4 · L · tie 1004 — P1 protocol/dispatch/evidence invariants from external audit: N-PY-02/03/07/09/10/13/14/16/17/24/31/32 (claim blocked_by existence+terminal success; FAIL semantics; watcher idempotency (ref,SHA)+transaction report/marker; archive id collision; run_id/attempt_id; unread-first before side effects; dispatch projection revision; requeue actor+append-only; evidence digests regen; PARTIAL not accepted)
-  - acceptance: Targeted tests on current HEAD (real Python/CLI; UI tests for T-435 with herness-ui-rs); evidence/report; honest limitations; no secrets/active prod; commit.
 - `T-435` · impact 4 · L · tie 1003 — P1/P2 UI race/cancellation/late-Finished/settings hygiene from external audit (N-UI-01..11,15,19..22,25..35,37..39: manual cancel/invalidate active job, Retry preserves payload/kind, draft only after durable accept, job/attempt id on Finished, board_auto vs Continuous, UNKNOWN transport!=success, goal execution PASS, stale worker actor/owner/job/attempt, no local secret paths in detail, N-UI-17 duplicate Continuous block compile fix)
   - acceptance: Targeted tests on current HEAD (real Python/CLI; UI tests for T-435 with herness-ui-rs); evidence/report; honest limitations; no secrets/active prod; commit.
 - `T-364` · impact 4 · L · tie 977 — History/GTD concurrency integrity + idempotent cross-store placement saga (Agent Environment R0 Phase 2)
@@ -94,8 +86,8 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-372` — Inbox R2 control fast-path + meta-notes owner-gate + conversation-noise/debt hygiene (audit §4 holes) · owner: executor-research · status: claimed
-- `T-391` — UI P1: corrupted tasks.json fail-closed — recovery_required instead of empty BoardState + mutation; explicit restore from backup · owner: executor-ui · status: claimed
+- `T-393` — UI P1: Store recovery report (primary/LKG/default), surfaced critical save errors, durability classes/fsync contract · owner: executor-ui · status: claimed
+- `T-414` — GrepTool deny policy parity + bounded reads/regex time + webfetch server-side max_bytes clamp · owner: executor-research · status: claimed
 - `T-416` — Outbox recovery recognizes historical completed events; lease reap board+audit transaction/recovery with operation ID · owner: executor-code · status: claimed
 
 ## Заблокированные и вопросы
@@ -227,6 +219,10 @@
 
 ## Закрытые (последние)
 
+- `T-434` — PASS · 2026-12-19T09:27:27Z — P1 protocol/dispatch/evidence invariants from external audit: N-PY-02/03/07/09/10/13/14/16/17/24/31/32 (claim blocked_by existence+terminal success; FAIL semantics; watcher idempotency (ref,SHA)+transaction report/marker; archive id collision; run_id/attempt_id; unread-first before side effects; dispatch projection revision; requeue actor+append-only; evidence digests regen; PARTIAL not accepted)
+- `T-400` — PASS · 2026-12-19T09:27:07Z — Research hypotheses G-1..G-7 prereg/measurement plan (proof-state, continuity, bounded slices, attention debt, two projections, unknown, coordination latency)
+- `T-391` — PASS · 2026-12-19T09:25:31Z — UI P1: corrupted tasks.json fail-closed — recovery_required instead of empty BoardState + mutation; explicit restore from backup
+- `T-372` — PARTIAL · 2026-12-19T09:25:29Z — Inbox R2 control fast-path + meta-notes owner-gate + conversation-noise/debt hygiene (audit §4 holes)
 - `T-433` — PASS · 2026-12-19T09:23:19Z — P0 Workbench containment: N-PY-22/N-PY-23 — CLI must accept only server-side registered ws_id (no raw roots), close only registered snapshot, rollback bound to same workspace + expected hashes; verify production reachability via devmode/ToolRouter
 - `T-370` — PARTIAL · 2026-12-19T09:22:34Z — Inbox R2 conservation gate + planted-defect probe + metrics (inbox_check/gate_probe inbox profile)
 - `T-432` — PASS · 2026-12-19T09:17:41Z — External audit intake: HERNESS-T366-T429-EXTERNAL-AUDIT-20261219.md — read, triage, tasks
@@ -243,10 +239,6 @@
 - `T-366` — PASS · 2026-12-19T06:43:30Z — Unified Context API R0: ContextPack by task ID with required/unread-first, budget, freshness and eligibility reason codes (Phase 4+10)
 - `T-365` — PASS · 2026-12-19T06:07:47Z — Interactive/background scheduler R0: explicit owner turn state, interruptible bounded slices (Agent Environment R0 Phase 3; D-149)
 - `T-381` — PASS · 2026-12-19T06:00:04Z — UI P1 adaptive layout guard + headless layout gate: 960/1024/1280@150%, panels ≤ width, feed>0; overlays/collapsible; line-length CPL
-- `T-363` — PASS · 2026-12-19T05:39:34Z — Durable chat ingress capture before LLM (Agent Environment R0 Phase 1; D-145)
-- `T-426` — PASS · 2026-12-19T05:32:42Z — External-audit auto-intake: watcher for docs/external-audits + lead wake rule (read, triage, no dropped claim)
-- `T-417` — PASS · 2026-12-19T05:17:45Z — Task protocol reject-path integrity: finish/submit rollback all fields, from_dict strict null/types, rejected visible/requeue, ui_impact unknown blocked
-- `T-413` — PASS · 2026-12-19T05:01:12Z — Python tool trust boundary: unknown tool -> typed refusal (not ShellTool); LiveProvider all tool calls/IDs + malformed args protocol error
 
 ## Stuck-guard
 
