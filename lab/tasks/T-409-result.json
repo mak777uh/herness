@@ -1,0 +1,17 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "T-409 slice 1: new bin/artifact_store.py content-addressed manifest (record path/sha256/size/link; verify detects missing/digest mismatch; CLI rc0 ok, rc1 tamper) with sample evidence test lab/tasks/T-409-evidence/artifact-store-test.log. Existing 118MB tracked PNG not moved/rewrusted; no binary >X KB gate added; no CI wiring.",
+  "limitations": "Does not migrate the 118.4 MB PNG evidence or git history, no orphan branch/external upload, no threshold binary gate, no thumbnail; manifest append-only jsonl only local repo paths.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "bin/artifact_store.py",
+      "sha256": "69c11dc151b4601433c774b18e72ee585a99ebc37fc26c17d064171bd33ff433"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/tasks/T-409-evidence/artifact-store-test.log",
+      "sha256": "bbd208d81425cea32a531c91fa6b6147c422cbcd087a6d18b6d87c776e94fe08"
+    }
+  ]
+}

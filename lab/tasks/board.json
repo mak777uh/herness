@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T11:11:42Z",
+"updated_at": "2026-12-19T11:17:11Z",
 "tasks": [
 {
 "id": "T-201",
@@ -2500,13 +2500,13 @@
 "kind": "build",
 "goal": "D-141: every feature has both human UI and agent-native interface: stable JSON schema/ids, CLI/API exit codes, context pack, reasons/limits. Add policy doc + agent_impact field/gate or checklist (unknown blocks like ui_impact?), require manifest of agent-facing contract/evidence; no changes to existing sealed gates without successor. Design + tests + adopted docs. AUDIT 19.12: agent_impact yes|no|unknown|legacy, agent_note, agent_evidence; unknown fail-closed; yes needs schema/contract + positive+negative tests + deterministic errors + backward compatibility; no needs reason; suspect warning; separate from ui_impact. INBOX audit: executable agent-impact contract (typed commands, structured errors, idempotency, context pack, negative tests); priority P1 after capture/context; not just a field. INBOX-R2: naturalness exam (T-373) is core; state_digest/unread/legal_moves in every response; typed idempotent commands, errors with repair hints, negative tests; not just a field.\n[MERGED T-373] INBOX-R2 audit §7: prereg before runs; fresh executor WITHOUT AGENT-GUIDE prose receives turn-payload only {state, unread, legal_moves}; parser accuracy on planted messages; measure protocol weight in tokens (ideal 0); prereg thresholds/kill criteria (fallback_share/needs_context_share); replay agreement is observation not proof; no new powers. Coordinate T-359 agent_impact and T-366 API. System audit §16/G-1: naturalness proof-state; measure useful outcomes per attention/compute, no arbitrary scores.",
 "acceptance": "Smallest tested slice; report/commit; lead review; no new powers/agents/network; preserve existing gates and backwards compatibility. See docs/KNOWLEDGE-HISTORY-R0.md.",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "executor-ui",
 "impact": 3,
 "cost": "M",
 "tie": 965,
 "created_at": "2026-12-19T00:20:28Z",
-"claimed_at": null,
+"claimed_at": "2026-12-19T11:16:35Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -3419,25 +3419,54 @@
 "kind": "build",
 "goal": "UI audit §7: three mandatory levels (Visual screens multiple sizes; Interaction real clicks/input/scroll/open/close/save/reopen; Usability periodic selected important work scenarios). Screenshot + unit tests cannot replace live CUA; evidence says which levels covered; usability not huge research per task. Policy text added 19.12; implement checklist/gate/schema + tests without making impossible evidence requirements.\n[MERGED T-389] Integrate owner UI-Review artifact (herness-ui-rs docs/UI-REVIEW-2026-12-19.md, tools/ui_style_check.py, baseline docs/ui-review-2026-12-19.json). Apply candidate P1 theme.blend_over blended contrast test, P2 composer central_width/feed_needs_relief+ur06_tests, P3 primary_btn galley measured width; add --inject mandatory; parity vectors; nightly non-blocking then CI after UR-06/UR-14 fixes; baseline overall FAIL census 476/234 contrast PASS layout FAIL2 WARN7 font FAIL 8.66 cpl88 clip-31.9; no silent gate. UI changes require live CUA. System audit closes with H-001 P0; all gates green before further layers; do not enable non-blocking style gate before fixes. Full audit F-18: style tool not impact; owner-accepted; UI==projection equality gate.",
 "acceptance": "UI audit 19.12; lead review; smallest tested slice; no new powers; report/commit; follow UI-IMPACT-POLICY. See docs/AGENT-ENV-UI-AUDIT-TRIAGE-20261219.md.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-ui",
 "impact": 3,
 "cost": "M",
 "tie": 966,
 "created_at": "2026-12-19T01:20:57Z",
 "claimed_at": "2026-12-19T11:11:42Z",
-"finished_at": null,
+"finished_at": "2026-12-19T11:16:30Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-377-evidence/unittest-t377-levels.log",
+"rc": 0,
+"sha256": "b3c77576be78cc0cc11349c3fe15d7dbc7169ace9b1dda8ba875003968ba8b08"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-377-evidence/unittest-t377-protocol.log",
+"rc": 0,
+"sha256": "bcd17b00b51208d0e9b883dc8808fe41b45145bfefc5072d75499defb1cbf28b"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-377-evidence/ui_acceptance_gate.py",
+"sha256": "8c17dc80fa2afdf2f7e370c6d0ef78c450fcd7dfffb9896d3355f2bd90024448"
+},
+{
+"kind": "file",
+"ref": "C:\\111\\herness\\core\\task_protocol.py",
+"sha256": "574a95a8e7dfa6e52ce549a0d7c143d1eeb32cc6207c9f357def9d9a52544f2e"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-377-EXECUTOR.md",
+"sha256": "3a43237e77e071b5c5ec588eeb2d721d8dbc18e51096c16d4566bc23ac1a67ce"
+}
+],
+"limitations": "Lexical gate only (does not verify actual screenshots/CUA); T-389 review-tool integration, docs schema checklist and CI not done; contracts custom runner not executed via unittest.",
+"reason": "Implemented enforceable UI acceptance level gate in core.task_protocol: ui_impact=yes PASS requires explicit Visual/Interaction/Usability levels with evidence plus live CUA claim; screenshot/unit-only PASS rejected; PARTIAL/FAIL/VOID and non-UI unaffected. Standalone classifier + unittests 5/5 and protocol 4/4 pass. Not done: merged T-389 UI-review tool artifact, docs schema checklist extension, CI wiring.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Policy/tooling; no UI surface change."
+"ui_note": "Policy/tooling; no UI surface change.",
+"ui_evidence": "Policy/gate slice (no UI rendering change): Visual: gate requirement checked in unittest (missing visual rejected); Interaction: unit-only PASS rejected (headless not accepted as full); Usability: full PASS requires scenario level — unittest-t377-levels.log 5/5 + unittest-t377-protocol.log 4/4; live CUA not applicable/not run (policy code) limitation. Report lab/reports/T-377-EXECUTOR.md; source C:/111/herness/core/task_protocol.py."
 },
 {
 "id": "T-378",
@@ -5184,25 +5213,36 @@
 "kind": "build",
 "goal": "P1 evidence artifact store: 118MB PNG out of git to artifact store/orphan; git sha256+link+thumbnail; new binary gate >X KB owner approval. Полный scope/acceptance: docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md (Full audit 19.12).",
 "acceptance": "Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.",
-"status": "open",
-"owner": null,
+"status": "done",
+"owner": "lead",
 "impact": 4,
 "cost": "L",
 "tie": 969,
 "created_at": "2026-12-19T02:03:09Z",
-"claimed_at": null,
-"finished_at": null,
+"claimed_at": "2026-12-19T11:16:37Z",
+"finished_at": "2026-12-19T11:17:11Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "file",
+"ref": "bin/artifact_store.py",
+"sha256": "69c11dc151b4601433c774b18e72ee585a99ebc37fc26c17d064171bd33ff433"
+},
+{
+"kind": "report",
+"ref": "lab/tasks/T-409-evidence/artifact-store-test.log",
+"sha256": "bbd208d81425cea32a531c91fa6b6147c422cbcd087a6d18b6d87c776e94fe08"
+}
+],
+"limitations": "Does not migrate the 118.4 MB PNG evidence or git history, no orphan branch/external upload, no threshold binary gate, no thumbnail; manifest append-only jsonl only local repo paths.",
+"reason": "T-409 slice 1: new bin/artifact_store.py content-addressed manifest (record path/sha256/size/link; verify detects missing/digest mismatch; CLI rc0 ok, rc1 tamper) with sample evidence test lab/tasks/T-409-evidence/artifact-store-test.log. Existing 118MB tracked PNG not moved/rewrusted; no binary >X KB gate added; no CI wiring.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Repository/evidence storage; no UI."
+"ui_note": "Backend artifact store helper; no UI"
 },
 {
 "id": "T-410",

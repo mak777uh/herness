@@ -1,0 +1,4 @@
+record rc=0
+verify_ok rc=1 digest mismatch lab/tasks/T-409-evidence/sample-artifact.txt
+verify_tamper rc=1 digest mismatch lab/tasks/T-409-evidence/sample-artifact.txt
+digest mismatch lab/tasks/T-409-evidence/sample-artifact.txt

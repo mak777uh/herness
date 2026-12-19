@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T11:11:37Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T11:17:11Z`.
 
 ## Сводка
 - всего задач: 143
-- open: 15; active: 3; blocked: 62; done: 63
+- open: 12; active: 4; blocked: 62; done: 65
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -18,16 +18,10 @@
 
 - `T-420` · impact 4 · M · tie 960 — Build/room integrity: stamp hashes ALL inputs, check rejects extra files, path canonicalization, wsl argv quoting/unique dirs, accept-run stale journal check
   - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
-- `T-409` · impact 4 · L · tie 969 — P1 evidence artifact store: 118MB PNG out of git to artifact store/orphan; git sha256+link+thumbnail; new binary gate >X KB owner approval
-  - acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
 - `T-367` · impact 4 · L · tie 968 — Continuity Protocol R0: verified continuation state and handoff between executors (Phase 8; D-148)
   - acceptance: AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.
 - `T-396` · impact 3 · S · tie 967 — Security P1: head candidate dispatch branch + tests before admission; HSJ3 authenticity wording not cryptographic proof
   - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
-- `T-377` · impact 3 · M · tie 966 — UI acceptance levels policy→gate: Visual / Interaction / Usability evidence, no screenshot=PASS; D-136 update to checklist/schema
-  - acceptance: UI audit 19.12; lead review; smallest tested slice; no new powers; report/commit; follow UI-IMPACT-POLICY. See docs/AGENT-ENV-UI-AUDIT-TRIAGE-20261219.md.
-- `T-359` · impact 3 · M · tie 965 — Two-contour principle D-141: agent_impact gate/checklist — machine contract for every feature, symmetric with ui_impact
-  - acceptance: Smallest tested slice; report/commit; lead review; no new powers/agents/network; preserve existing gates and backwards compatibility. See docs/KNOWLEDGE-HISTORY-R0.md.
 - `T-378` · impact 3 · M · tie 964 — Accessibility & motion measurement: WCAG 2.2 contrast 4.5/3, target sizes ≥24 aim 32–40, keyboard/focus, prefers-reduced-motion, screen-reader gap
   - acceptance: UI audit 19.12; lead review; smallest tested slice; no new powers; report/commit; follow UI-IMPACT-POLICY. See docs/AGENT-ENV-UI-AUDIT-TRIAGE-20261219.md.
 - `T-406` · impact 3 · M · tie 963 — P1 canonical byte boundary: JCS+LF on seal boundary replaces per-file CRLF pins; EOL transport does not break digest tests
@@ -49,6 +43,7 @@
 
 ## Активные
 
+- `T-359` — Two-contour principle D-141: agent_impact gate/checklist — machine contract for every feature, symmetric with ui_impact · owner: executor-ui · status: claimed
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-416` — Outbox recovery recognizes historical completed events; lease reap board+audit transaction/recovery with operation ID · owner: executor-code · status: claimed
 - `T-421` — Governance/lifecycle automation: enforce 1MiB board save gate, hs.py cmd_live nonzero on flail/budget, WIP counts include submitted/verified/needs_revision, fairness/aging eligibility, question lifecycle/block reasons, rejected resubmit · owner: executor-research · status: claimed
@@ -182,6 +177,8 @@
 
 ## Закрытые (последние)
 
+- `T-409` — PARTIAL · 2026-12-19T11:17:11Z — P1 evidence artifact store: 118MB PNG out of git to artifact store/orphan; git sha256+link+thumbnail; new binary gate >X KB owner approval
+- `T-377` — PARTIAL · 2026-12-19T11:16:30Z — UI acceptance levels policy→gate: Visual / Interaction / Usability evidence, no screenshot=PASS; D-136 update to checklist/schema
 - `T-376` — PARTIAL · 2026-12-19T11:11:37Z — Unified entity inspector/work view: one task/goal shows queue state, goal, source/raw, history, comments, evidence, knowledge refs/context across tree/queue/Inbox
 - `T-356` — PARTIAL · 2026-12-19T11:09:48Z — Knowledge Base R1: working notes with tags/links/goal+task refs, nested outline + graph; new «Заметки» window; links optional (unplaced allowed)
 - `T-419` — PARTIAL · 2026-12-19T11:03:55Z — Trust boundary hardening: owner-auth limits/chmod, self-spawn CAS, activation_guard parser, KeyBroker nonce/revoke/capability, law_stack engine digest, dry-run scope
@@ -200,8 +197,6 @@
 - `T-392` — PASS · 2026-12-19T10:18:59Z — UI P1: chat history read_rows report — partial/missing/permission errors visible, no silent filter_map drop
 - `T-435` — PARTIAL · 2026-12-19T10:16:54Z — P1/P2 UI race/cancellation/late-Finished/settings hygiene from external audit (N-UI-01..11,15,19..22,25..35,37..39: manual cancel/invalidate active job, Retry preserves payload/kind, draft only after durable accept, job/attempt id on Finished, board_auto vs Continuous, UNKNOWN transport!=success, goal execution PASS, stale worker actor/owner/job/attempt, no local secret paths in detail, N-UI-17 duplicate Continuous block compile fix)
 - `T-414` — PASS · 2026-12-19T09:42:10Z — GrepTool deny policy parity + bounded reads/regex time + webfetch server-side max_bytes clamp
-- `T-393` — PASS · 2026-12-19T09:37:29Z — UI P1: Store recovery report (primary/LKG/default), surfaced critical save errors, durability classes/fsync contract
-- `T-434` — PASS · 2026-12-19T09:27:27Z — P1 protocol/dispatch/evidence invariants from external audit: N-PY-02/03/07/09/10/13/14/16/17/24/31/32 (claim blocked_by existence+terminal success; FAIL semantics; watcher idempotency (ref,SHA)+transaction report/marker; archive id collision; run_id/attempt_id; unread-first before side effects; dispatch projection revision; requeue actor+append-only; evidence digests regen; PARTIAL not accepted)
 
 ## Stuck-guard
 

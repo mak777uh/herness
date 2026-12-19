@@ -1,0 +1,2 @@
+{"schema": "herness.artifact.v1", "path": "lab/tasks/T-409-evidence/sample-artifact.txt", "sha256": "d6c73b2e39b35810beab6c0ef038666c653c9832e7f114d49ef7f011bf8a5384", "size": 38, "link": "lab/report/sample"}
+{"schema": "herness.artifact.v1", "path": "lab/tasks/T-409-evidence/sample-artifact.txt", "sha256": "2e2da105f2a625b6a3059c32fe17fcbe798d3c71fdb466a8c068958b71bcb5ce", "size": 27, "link": "lab/reports/sample"}
