@@ -1527,7 +1527,9 @@ impl HerenessApp {
         self.request_focus = true;
         let id = self.cells[index].id.clone();
         self.store.state.active_cell = id.clone();
-        let _ = self.store.save();
+        if let Err(err) = self.store.save() {
+            self.action_error = Some(safety::save_error_text("Выбор ячейки", &err));
+        }
         herness_ui::log_line(&format!("gui: выбрана ячейка {id}"));
     }
 
@@ -2329,7 +2331,9 @@ impl HerenessApp {
 
     fn title_from_task(&mut self, cell_id: &str, task: &str) {
         self.store.title_session_from_task(cell_id, task);
-        let _ = self.store.save();
+        if let Err(err) = self.store.save() {
+            herness_ui::log_line(&format!("title: не сохранено: {err}"));
+        }
     }
 
     fn handle_command(&mut self, raw: &str) {
@@ -2454,8 +2458,10 @@ impl HerenessApp {
                     self.plus_menu_open = true;
                 } else if bridge::VISION_MODELS.contains(&arg) {
                     self.store.state.settings.model = arg.to_string();
-                    let _ = self.store.save();
-                    self.notifications.push(format!("Модель: {arg} (vision-фоллбэк)"));
+                    match self.store.save() {
+                        Ok(()) => self.notifications.push(format!("Модель: {arg} (vision-фоллбэк)")),
+                        Err(err) => self.action_error = Some(safety::save_error_text("Модель", &err)),
+                    }
                 } else {
                     self.action_error = Some(format!(
                         "модель «{arg}» не из списка: {}",
@@ -2474,8 +2480,10 @@ impl HerenessApp {
                     }
                 } else if ["low", "high", "max"].contains(&arg) {
                     self.store.state.settings.reasoning_effort = arg.to_string();
-                    let _ = self.store.save();
-                    self.notifications.push(format!("Усилие: {arg}"));
+                    match self.store.save() {
+                        Ok(()) => self.notifications.push(format!("Усилие: {arg}")),
+                        Err(err) => self.action_error = Some(safety::save_error_text("Усилие", &err)),
+                    }
                 } else {
                     self.action_error = Some("усилие: low|high|max".to_string());
                 }
@@ -2595,14 +2603,16 @@ impl HerenessApp {
             c.enabled = false;
             c.blocked_reason = None;
         }
-        let _ = self.store.save();
-        self.notifications.push(format!(
-            "Continuous: {} (лимиты: {} раундов / {} с / {} ошибок подряд)",
-            if on { "вкл" } else { "выкл" },
-            self.store.state.continuous.max_rounds,
-            self.store.state.continuous.max_wall_time_s,
-            self.store.state.continuous.max_consecutive_failures
-        ));
+        match self.store.save() {
+            Ok(()) => self.notifications.push(format!(
+                "Continuous: {} (лимиты: {} раундов / {} с / {} ошибок подряд)",
+                if on { "вкл" } else { "выкл" },
+                self.store.state.continuous.max_rounds,
+                self.store.state.continuous.max_wall_time_s,
+                self.store.state.continuous.max_consecutive_failures
+            )),
+            Err(err) => self.action_error = Some(safety::save_error_text("Continuous", &err)),
+        }
         herness_ui::log_line(&format!("continuous: {}", if on { "on" } else { "off" }));
     }
 
@@ -2610,8 +2620,10 @@ impl HerenessApp {
         let c = &mut self.store.state.continuous;
         c.enabled = false;
         c.blocked_reason = Some(reason.to_string());
-        let _ = self.store.save();
-        self.notifications.push(format!("Continuous остановлен: {reason}"));
+        match self.store.save() {
+            Ok(()) => self.notifications.push(format!("Continuous остановлен: {reason}")),
+            Err(err) => self.action_error = Some(safety::save_error_text("Continuous", &err)),
+        }
         herness_ui::log_line(&format!("continuous: stop — {reason}"));
     }
 
@@ -2629,7 +2641,9 @@ impl HerenessApp {
                     let c = &self.store.state.continuous;
                     (c.max_rounds, c.max_wall_time_s, c.max_consecutive_failures)
                 };
-                let _ = self.store.save();
+                if let Err(err) = self.store.save() {
+                    self.action_error = Some(safety::save_error_text("Continuous", &err));
+                }
                 herness_ui::log_line(&format!(
                     "continuous: limits rounds={r} wall={w} failures={f} source={source}"
                 ));
@@ -2671,12 +2685,14 @@ impl HerenessApp {
                 );
             }
             herness_ui::cells::AgentLimitApply::Applied { value, stop_reason } => {
-                let _ = self.store.save();
+                match self.store.save() {
+                    Ok(()) => self.notifications
+                        .push(format!("Агент изменил лимит раундов Continuous: {value}")),
+                    Err(err) => self.action_error = Some(safety::save_error_text("Continuous", &err)),
+                }
                 herness_ui::log_line(&format!(
                     "continuous: агент изменил max_rounds={value} (аудит; директива herness-set)"
                 ));
-                self.notifications
-                    .push(format!("Агент изменил лимит раундов Continuous: {value}"));
                 if let Some(reason) = stop_reason {
                     self.continuous_stop(&reason);
                 }
@@ -2694,7 +2710,9 @@ impl HerenessApp {
             let c = &mut self.store.state.continuous;
             herness_ui::cells::note_continuous_run(c, ok, now)
         };
-        let _ = self.store.save();
+        if let Err(err) = self.store.save() {
+            herness_ui::log_line(&format!("continuous: не сохранено: {err}"));
+        }
         if let Some(reason) = reason {
             if !reason.starts_with("backoff") {
                 self.continuous_stop(&reason);
@@ -3430,8 +3448,10 @@ impl HerenessApp {
                 None => slot.enabled = false,
             }
         }
-        let _ = self.store.save();
-        self.notifications.push(format!("Сработало расписание: {}", item.title));
+        match self.store.save() {
+            Ok(()) => self.notifications.push(format!("Сработало расписание: {}", item.title)),
+            Err(err) => self.action_error = Some(safety::save_error_text("Расписание", &err)),
+        }
         herness_ui::log_line(&format!("schedule: сработало {} ({})", item.id, item.title));
     }
 
@@ -6953,7 +6973,9 @@ impl HerenessApp {
         .clicked()
         {
             self.store.state.settings.agent_can_set_rounds = Some(!agent_allowed);
-            let _ = self.store.save();
+            if let Err(err) = self.store.save() {
+                self.action_error = Some(safety::save_error_text("Настройки", &err));
+            }
             herness_ui::log_line(&format!(
                 "settings: agent_can_set_rounds = {}",
                 if agent_allowed { "false" } else { "true" }
@@ -7013,14 +7035,26 @@ impl HerenessApp {
         let cur_usage = self.store.state.settings.usage.clone();
         ui.horizontal(|ui| {
             if nav_selectable(ui, cur_usage == "compact", RichText::new("compact").size(herness_ui::typography::px(14.0))).clicked() {
+                let prev = self.store.state.settings.usage.clone();
                 self.store.state.settings.usage = "compact".to_string();
-                self.right_panel = None;
-                let _ = self.store.save();
+                match self.store.save() {
+                    Ok(()) => self.right_panel = None,
+                    Err(err) => {
+                        self.store.state.settings.usage = prev;
+                        self.action_error = Some(safety::save_error_text("Настройки", &err));
+                    }
+                }
             }
             if nav_selectable(ui, cur_usage == "detailed", RichText::new("detailed").size(herness_ui::typography::px(14.0))).clicked() {
+                let prev = self.store.state.settings.usage.clone();
                 self.store.state.settings.usage = "detailed".to_string();
-                self.right_panel = Some(RightPanel::Usage);
-                let _ = self.store.save();
+                match self.store.save() {
+                    Ok(()) => self.right_panel = Some(RightPanel::Usage),
+                    Err(err) => {
+                        self.store.state.settings.usage = prev;
+                        self.action_error = Some(safety::save_error_text("Настройки", &err));
+                    }
+                }
             }
         });
         ui.add_space(4.0);
@@ -7037,10 +7071,12 @@ impl HerenessApp {
         .clicked()
         {
             self.store.state.settings.reduce_motion = !self.store.state.settings.reduce_motion;
+            if let Err(err) = self.store.save() {
+                self.action_error = Some(safety::save_error_text("Настройки", &err));
+            }
             self.reduce_motion = self.store.state.settings.reduce_motion
                 || std::env::var("HERNESS_UI_REDUCE_MOTION").ok().as_deref() == Some("1")
                 || system_reduced_motion();
-            let _ = self.store.save();
         }
         ui.label(
             RichText::new(
@@ -7175,7 +7211,9 @@ impl HerenessApp {
         .clicked()
         {
             self.store.state.settings.agent_can_set_rounds = Some(!agent_allowed);
-            let _ = self.store.save();
+            if let Err(err) = self.store.save() {
+                self.action_error = Some(safety::save_error_text("Настройки", &err));
+            }
             herness_ui::log_line(&format!(
                 "settings: agent_can_set_rounds = {}",
                 if agent_allowed { "false" } else { "true" }
@@ -8617,6 +8655,38 @@ impl HerenessApp {
         // D-85: в шапке только «herness — комната» + кнопки/статусы; модель/провайдер/effort
         // перенесены к композеру (чип) и в «Модель и усилие». D-77: «(проверено HH:MM)» скрыто на узком.
         let wide = ui.available_width() >= 1080.0;
+        // T-393 (H-004): видимое degraded-состояние Store — не молчаливая подмена состояния.
+        let report = self.store.report.clone();
+        if report.loaded_from != herness_ui::cells::LoadedFrom::Primary && report.loaded_from != herness_ui::cells::LoadedFrom::Fresh {
+            let is_default = report.loaded_from == herness_ui::cells::LoadedFrom::Default;
+            let title = if is_default {
+                "Состояние не загружено (state.json и резервная копия не читаются) — показаны значения по умолчанию. Не сохраняйте, пока не разберётесь: текущие настройки/ячейки могут быть потеряны."
+            } else {
+                "Состояние восстановлено из резервной копии (state.json повреждён или недоступен)."
+            };
+            Frame::new()
+                .fill(if is_default { theme::DANGER_TINT } else { theme::WARN_TINT })
+                .stroke(Stroke::new(1.0, if is_default { theme::DANGER_BORDER } else { theme::WARN_BORDER }))
+                .corner_radius(CornerRadius::same(8))
+                .inner_margin(Margin::symmetric(10, 6))
+                .show(ui, |ui| {
+                    ui.label(RichText::new(title).color(TEXT).size(herness_ui::typography::px(13.0)));
+                    let mut meta = format!("источник: {}", match report.loaded_from {
+                        herness_ui::cells::LoadedFrom::Lkg => "резервная копия",
+                        herness_ui::cells::LoadedFrom::Default => "значения по умолчанию",
+                        herness_ui::cells::LoadedFrom::Fresh => "новая установка",
+                        herness_ui::cells::LoadedFrom::Primary => "state.json",
+                    });
+                    if let Some(b) = report.backup.as_ref() { meta.push_str(&format!(" · копия: {}", b.display())); }
+                    if let Some(m) = report.mtime.as_ref() { meta.push_str(&format!(" · время: {m}")); }
+                    if let Some(d) = report.digest.as_ref() { meta.push_str(&format!(" · sha256: {d}")); }
+                    ui.label(RichText::new(meta).color(DIM).monospace().size(herness_ui::typography::px(11.0)));
+                    if let Some(err) = report.error.as_ref() {
+                        ui.label(RichText::new(format!("причина: {err}")).color(WARN).size(herness_ui::typography::px(12.0)));
+                    }
+                });
+            ui.add_space(6.0);
+        }
         ui.horizontal(|ui| {
             let title = if ui.available_width() >= 1040.0 { "herness — комната" } else { "herness" };
             ui.label(RichText::new(title).size(herness_ui::typography::px(20.0)).strong().color(TEXT));
@@ -14469,5 +14539,64 @@ mod t391_board_recovery_tests {
         assert!(!joined.contains(RECOVERY_REQUIRED), "banner must disappear after restore: {joined}");
         assert!(joined.contains("T-391 сохранить"), "restored task must be shown: {joined}");
         let _ = std::fs::remove_dir_all(&app.board.paths.dir);
+    }
+}
+
+
+#[cfg(test)]
+mod t393_store_degraded_tests {
+    use super::*;
+
+    fn collect_shapes(shape: &egui::Shape, labels: &mut Vec<String>) {
+        match shape {
+            egui::Shape::Text(t) => labels.push(t.galley.text().to_string()),
+            egui::Shape::Vec(v) => for x in v { collect_shapes(x, labels); },
+            _ => {}
+        }
+    }
+
+    /// T-393 H-004: Store::load with valid LKG + corrupt primary loads from LKG and the real
+    /// header UI visibly reports degraded state (source/backup/digest/time), never silently.
+    #[test]
+    fn t393_degraded_header_banner_shows_lkg_source() {
+        let home = std::env::temp_dir().join(format!("herness-ui-t393-home-{}", herness_ui::room::rand_hex(6)));
+        std::fs::create_dir_all(&home).unwrap();
+        // NOTE: process-global HERNESS_UI_HOME is not changed here — concurrent tests (t391) share it.
+        let _ = &home;
+        let data = home.join("data");
+        std::fs::create_dir_all(&data).unwrap();
+        // build valid state + save twice so LKG is valid, then corrupt the primary (all under the per-test home)
+        let root = home.join("root");
+        let mut store = herness_ui::cells::Store::load(&data, &root);
+        store.create_subagent().unwrap();
+        store.save().unwrap();
+        store.save().unwrap();
+        assert!(data.join("state.json.lkg").is_file());
+        std::fs::write(data.join("state.json"), "{ broken state").unwrap();
+        let store2 = herness_ui::cells::Store::load(&data, &root);
+        assert_eq!(store2.report.loaded_from, herness_ui::cells::LoadedFrom::Lkg);
+        let ctx = egui::Context::default();
+        herness_ui::typography::apply(&ctx);
+        let mut app = HerenessApp::new_with_ctx(&egui::Context::default(), root);
+        // inject the report + state exactly as Store::load produced them for this home
+        app.store.report = store2.report.clone();
+        app.store.state = store2.state.clone();
+        let mut labels = Vec::new();
+        let mut out = ctx.run_ui({
+            let mut r = egui::RawInput::default();
+            r.screen_rect = Some(egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1180.0, 780.0)));
+            r
+        }, |ui| {
+            egui::Panel::left("t393-test-chat").min_size(600.0).show_inside(ui, |ui| {
+                app.header_ui(ui);
+            });
+        });
+        for clipped in &out.shapes { collect_shapes(&clipped.shape, &mut labels); }
+        out.textures_delta.clear();
+        let joined = labels.join("\n");
+        assert!(joined.contains("восстановлено из резервной копии"), "degraded banner missing: {joined}");
+        assert!(joined.contains("sha256"), "digest missing from banner: {joined}");
+        assert!(joined.contains("state.json.lkg"), "backup path missing: {joined}");
+        let _ = std::fs::remove_dir_all(&home);
     }
 }

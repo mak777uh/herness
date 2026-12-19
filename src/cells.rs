@@ -760,10 +760,163 @@ pub fn note_continuous_run(c: &mut ContinuousState, ok: bool, now: f64) -> Optio
     c.check_budget(now).err()
 }
 
+/// T-393 (H-004/H-009): откуда реально загружено состояние.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LoadedFrom {
+    /// state.json прочитан и валиден.
+    Primary,
+    /// основной файл отсутствует — новая установка.
+    Fresh,
+    /// основной файл не прочитан/битый — поднята предыдущая валидная копия.
+    Lkg,
+    /// ни основной, ни LKG не читаются — память начала с default-состояния (НЕ сохранять успех!).
+    Default,
+}
+
+/// T-393 (H-004): отчёт о загрузке Store — откуда, что не так, digest/mtime, что с копией.
+#[derive(Clone, Debug, Default)]
+pub struct LoadReport {
+    pub loaded_from: LoadedFrom,
+    /// Ошибка основного файла (битый JSON, нет доступа), если была.
+    pub error: Option<String>,
+    /// sha256 прочитанных байтов источника.
+    pub digest: Option<String>,
+    /// mtime источника, «ДД.ММ.ГГГГ ЧЧ:ММ:СС».
+    pub mtime: Option<String>,
+    /// Путь файла-копии, реально использованной при восстановлении.
+    pub backup: Option<PathBuf>,
+}
+
+impl Default for LoadedFrom {
+    fn default() -> Self {
+        LoadedFrom::Fresh
+    }
+}
+
+/// T-393 (H-004/H-005/H-009): класс долговечности данных.
+/// Critical — подтверждение только после успешной записи+fsync и LKG.
+/// WorkState — рабочее состояние, ошибка показывается, но не блокирует UI.
+/// BestEffort — история/квитанции: ошибка логируется, пользователю не обещается сохранение.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DurabilityClass {
+    Critical,
+    WorkState,
+    BestEffort,
+}
+
+impl DurabilityClass {
+    pub fn label(self) -> &'static str {
+        match self {
+            DurabilityClass::Critical => "critical",
+            DurabilityClass::WorkState => "workstate",
+            DurabilityClass::BestEffort => "best-effort",
+        }
+    }
+}
+
+/// Класс сохранения для пользовательской операции (T-393): CRUD задач/расписаний/ячеек — critical.
+pub fn save_class(action: &str) -> DurabilityClass {
+    match action {
+        "task" | "schedule" | "cell" | "session" | "settings" | "continuous" | "delete" | "restore"
+        | "archive" | "goal" | "rename" | "model" | "effort" | "sidebar" => DurabilityClass::Critical,
+        "active_cell" | "attention" => DurabilityClass::WorkState,
+        _ => DurabilityClass::WorkState,
+    }
+}
+
 pub struct Store {
     pub path: PathBuf,
     pub state: StateFile,
+    /// T-393: отчёт о загрузке (источник, ошибка, digest/mtime, backup) для видимого degraded-состояния.
+    pub report: LoadReport,
 }
+
+fn state_sha256(bytes: &[u8]) -> String {
+    use sha2::{Digest, Sha256};
+    let d = Sha256::digest(bytes);
+    d.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+fn state_mtime(path: &Path) -> Option<String> {
+    use chrono::TimeZone;
+    let t = fs::metadata(path).ok()?.modified().ok()?;
+    let secs = t.duration_since(std::time::UNIX_EPOCH).ok()?.as_secs();
+    chrono::Local.timestamp_opt(secs as i64, 0).single().map(|dt| dt.format("%d.%m.%Y %H:%M:%S").to_string())
+}
+
+/// T-393: попытка поднять LKG; если и он не читается — default с честным отчётом.
+fn load_lkg_or_default(lkg_path: &Path, primary_err: Option<String>) -> (StateFile, LoadReport) {
+    match fs::read(lkg_path) {
+        Ok(bytes) => {
+            let text = String::from_utf8_lossy(&bytes);
+            match serde_json::from_str::<StateFile>(&text) {
+                Ok(state) => (
+                    state,
+                    LoadReport {
+                        loaded_from: LoadedFrom::Lkg,
+                        error: primary_err,
+                        digest: Some(state_sha256(&bytes)),
+                        mtime: state_mtime(lkg_path),
+                        backup: Some(lkg_path.to_path_buf()),
+                    },
+                ),
+                Err(e) => (
+                    StateFile::default(),
+                    LoadReport {
+                        loaded_from: LoadedFrom::Default,
+                        error: Some(format!("{}; LKG тоже повреждён: {e}", primary_err.unwrap_or_default())),
+                        digest: None,
+                        mtime: None,
+                        backup: None,
+                    },
+                ),
+            }
+        }
+        Err(e) => (
+            StateFile::default(),
+            LoadReport {
+                loaded_from: LoadedFrom::Default,
+                error: Some(format!("{}; LKG недоступен: {e}", primary_err.unwrap_or_default())),
+                digest: None,
+                mtime: None,
+                backup: None,
+            },
+        ),
+    }
+}
+
+/// T-393/F-13: писать через уникальный tmp + fsync файла + атомарный rename + fsync каталога.
+fn write_atomic(dir: &Path, target: &Path, bytes: &[u8]) -> Result<(), String> {
+    let tag = std::process::id();
+    let tmp = dir.join(format!(
+        ".{}.{}.{}.tmp",
+        target.file_name().and_then(|n| n.to_str()).unwrap_or("state"),
+        tag,
+        crate::room::rand_hex(6)
+    ));
+    let write_res = (|| -> Result<(), String> {
+        let mut file = fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&tmp)
+            .map_err(|e| format!("не создать {}: {e}", tmp.display()))?;
+        file.write_all(bytes).map_err(|e| format!("не записать {}: {e}", tmp.display()))?;
+        file.sync_all().map_err(|e| format!("fsync {}: {e}", tmp.display()))?;
+        drop(file);
+        fs::rename(&tmp, target).map_err(|e| format!("не заменить {}: {e}", target.display()))?;
+        // fsync каталога (best-effort на Windows: каталоги нельзя открыть для записи)
+        #[cfg(unix)]
+        if let Ok(d) = fs::File::open(dir) {
+            let _ = d.sync_all();
+        }
+        Ok(())
+    })();
+    if write_res.is_err() {
+        let _ = fs::remove_file(&tmp);
+    }
+    write_res
+}
+
 
 impl Store {
     pub fn load(data_dir: &Path, root: &Path) -> Store {
@@ -777,18 +930,47 @@ impl Store {
 
     fn load_inner(data_dir: &Path, root: &Path, persist_migration: bool) -> Store {
         let path = data_dir.join("state.json");
-        // D-83/LKG slice: если state.json повреждён/нечитаем, поднимаем предыдущее
-        // валидное состояние (state.json.lkg), а не начинаем с пустого Store.
+        // T-393 (H-004): загрузка с явным отчётом — откуда взято, что не так, digest/mtime/backup.
         let lkg_path = path.with_file_name("state.json.lkg");
-        let mut state: StateFile = fs::read_to_string(&path)
-            .ok()
-            .and_then(|text| serde_json::from_str(&text).ok())
-            .or_else(|| {
-                fs::read_to_string(&lkg_path)
-                    .ok()
-                    .and_then(|text| serde_json::from_str(&text).ok())
-            })
-            .unwrap_or_default();
+        let (state, report) = match fs::read(&path) {
+            Ok(bytes) => {
+                let text = String::from_utf8_lossy(&bytes);
+                match serde_json::from_str::<StateFile>(&text) {
+                    Ok(state) => {
+                        let report = LoadReport {
+                            loaded_from: LoadedFrom::Primary,
+                            error: None,
+                            digest: Some(state_sha256(&bytes)),
+                            mtime: state_mtime(&path),
+                            backup: None,
+                        };
+                        (state, report)
+                    }
+                    Err(parse_err) => {
+                        let err = format!("state.json повреждён: {parse_err}");
+                        load_lkg_or_default(&lkg_path, Some(err))
+                    }
+                }
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                // Основного файла нет: возможно, его потеряли, но есть LKG — поднимаем с degraded.
+                if lkg_path.is_file() {
+                    let (s, mut rep) = load_lkg_or_default(&lkg_path, Some("state.json отсутствует".to_string()));
+                    rep.error = Some("state.json отсутствует; поднята резервная копия state.json.lkg".to_string());
+                    (s, rep)
+                } else {
+                    (
+                        StateFile::default(),
+                        LoadReport { loaded_from: LoadedFrom::Fresh, error: None, digest: None, mtime: None, backup: None },
+                    )
+                }
+            }
+            Err(e) => {
+                let err = format!("state.json не прочитать: {e}");
+                load_lkg_or_default(&lkg_path, Some(err))
+            }
+        };
+        let mut state = state;
         if state.version < 2 {
             state.version = 2;
         }
@@ -902,31 +1084,39 @@ impl Store {
                 goal.normalize();
             }
         }
-        let store = Store { path, state };
+        let store = Store { path, state, report };
         if parent_migrated && persist_migration {
             let _ = store.save();
         }
         store
     }
 
+    /// T-393: сохранение state.json с уникальным tmp, fsync и атомарной подменой; LKG обновляется
+    /// только успешно (ошибки LKG не глотаются, но и не ломают основную запись — отражаются в результате).
     pub fn save(&self) -> Result<(), String> {
-        if let Some(parent) = self.path.parent() {
-            fs::create_dir_all(parent).map_err(|e| format!("не создать {}: {e}", parent.display()))?;
+        let dir = self.path.parent().map(Path::to_path_buf).unwrap_or_default();
+        if !dir.as_os_str().is_empty() {
+            fs::create_dir_all(&dir).map_err(|e| format!("не создать {}: {e}", dir.display()))?;
         }
         // LKG: перед заменой state.json сохраняем последнее валидное состояние.
         let lkg = self.path.with_file_name("state.json.lkg");
+        let mut lkg_note: Option<String> = None;
         if let Ok(old) = fs::read_to_string(&self.path) {
             if serde_json::from_str::<StateFile>(&old).is_ok() {
-                let tmp_lkg = lkg.with_extension("lkg.tmp");
-                if fs::write(&tmp_lkg, &old).is_ok() {
-                    let _ = fs::rename(&tmp_lkg, &lkg);
+                if let Err(e) = write_atomic(&dir, &lkg, old.as_bytes()) {
+                    lkg_note = Some(format!("LKG не обновлён: {e}"));
                 }
             }
         }
         let text = serde_json::to_string_pretty(&self.state).map_err(|e| e.to_string())?;
-        let tmp = self.path.with_extension("json.tmp");
-        fs::write(&tmp, text + "\n").map_err(|e| format!("не записать {}: {e}", tmp.display()))?;
-        fs::rename(&tmp, &self.path).map_err(|e| format!("не заменить {}: {e}", self.path.display()))
+        let mut payload = text.into_bytes();
+        payload.push(b'\n');
+        write_atomic(&dir, &self.path, &payload)?;
+        if let Some(note) = lkg_note {
+            // Основная запись удалась — LKG-ошибка не должна выглядеть как «сохранено без оговорок».
+            return Err(note);
+        }
+        Ok(())
     }
 
     pub fn sessions_for(&self, cell_id: &str) -> Vec<&SessionMeta> {
@@ -2433,4 +2623,123 @@ mod tests {
         let _ = fs::remove_dir_all(&root);
     }
 
+}
+
+
+#[cfg(test)]
+mod t393_store_tests {
+    use super::*;
+
+    fn local_temp(tag: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("herness-ui-test-{tag}-{}", crate::room::rand_hex(6)));
+        let _ = fs::create_dir_all(&dir);
+        dir
+    }
+
+    fn dirs(tag: &str) -> (PathBuf, PathBuf) {
+        let d = local_temp(&format!("t393-{tag}"));
+        let r = local_temp(&format!("t393-{tag}-root"));
+        (d, r)
+    }
+
+    /// H-004: valid primary → report Primary + digest/mtime; corrupt primary with LKG → Lkg with
+    /// backup path; both corrupt → Default with honest error (never invisible fallback).
+    #[test]
+    fn t393_load_report_primary_lkg_default() {
+        // Primary
+        let (data, root) = dirs("primary");
+        let mut store = Store::load(&data, &root);
+        store.create_subagent().unwrap();
+        store.save().unwrap();
+        let re = Store::load(&data, &root);
+        assert_eq!(re.report.loaded_from, LoadedFrom::Primary);
+        assert!(re.report.error.is_none());
+        assert_eq!(re.report.digest.as_ref().unwrap().len(), 64);
+        assert_eq!(re.report.digest.as_ref().unwrap(), &state_sha256(&fs::read(data.join("state.json")).unwrap()));
+        assert!(re.report.mtime.as_deref().map(|m| m.contains("2026") || m.contains("20")).unwrap_or(false), "{:?}", re.report.mtime);
+        assert!(re.report.backup.is_none());
+        // LKG fallback (invisible before)
+        let lkg_name = store.state.cells.iter().find(|c| c.role == "subagent").unwrap().id.clone();
+        store.save().unwrap(); // LKG now contains lkg_name
+        fs::write(data.join("state.json"), "{ broken").unwrap();
+        let re = Store::load(&data, &root);
+        assert_eq!(re.report.loaded_from, LoadedFrom::Lkg);
+        assert!(re.report.error.as_deref().unwrap().contains("повреждён"));
+        assert_eq!(re.report.backup.as_ref().unwrap(), &data.join("state.json.lkg"));
+        assert_eq!(re.report.digest.as_ref().unwrap(), &state_sha256(&fs::read(data.join("state.json.lkg")).unwrap()));
+        assert!(re.report.mtime.is_some());
+        assert!(re.state.cells.iter().any(|c| c.id == lkg_name), "LKG actually restored");
+        // Default: both corrupt
+        fs::write(data.join("state.json.lkg"), "[not json").unwrap();
+        let re = Store::load(&data, &root);
+        assert_eq!(re.report.loaded_from, LoadedFrom::Default);
+        assert!(re.report.error.as_deref().unwrap().contains("LKG"));
+        assert!(re.report.backup.is_none());
+        assert!(re.report.digest.is_none());
+        let _ = fs::remove_dir_all(&data);
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    /// Fresh install (no state.json, no LKG) stays Fresh with no error; missing primary with LKG recovers.
+    #[test]
+    fn t393_fresh_and_missing_primary_with_lkg() {
+        let (data, root) = dirs("fresh");
+        let st = Store::load(&data, &root);
+        assert_eq!(st.report.loaded_from, LoadedFrom::Fresh);
+        assert!(st.report.error.is_none());
+        let mut st = st;
+        st.create_subagent().unwrap();
+        st.save().unwrap();
+        st.save().unwrap();
+        fs::remove_file(data.join("state.json")).unwrap();
+        let re = Store::load(&data, &root);
+        assert_eq!(re.report.loaded_from, LoadedFrom::Lkg);
+        assert!(re.report.error.as_deref().unwrap().contains("отсутствует"));
+        let _ = fs::remove_dir_all(&data);
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    /// F-13: save uses unique tmp (no fixed collision name), writes fsync'd payload and leaves no tmp;
+    /// failed save (state.json replaced by a directory) returns Err and does not claim success.
+    #[test]
+    fn t393_save_unique_tmp_fsync_and_failure_is_reported() {
+        let (data, root) = dirs("savefail");
+        let mut store = Store::load(&data, &root);
+        assert_eq!(store.report.loaded_from, LoadedFrom::Fresh);
+        // unique tmp names: two dirs/two saves must not leave fixed state.json.tmp behind
+        for i in 0..3 {
+            store.create_subagent().unwrap();
+            store.save().unwrap();
+            assert!(!data.join("state.json.tmp").exists(), "fixed tmp name must not be used");
+            let names: Vec<String> = fs::read_dir(&data).unwrap().filter_map(|e| e.ok()).map(|e| e.file_name().to_string_lossy().to_string()).collect();
+            assert!(names.iter().all(|n| !n.ends_with(".tmp")), "leftover tmp after save {i}: {names:?}");
+        }
+        // the main file is valid JSON after saves; LKG valid too
+        let st: StateFile = serde_json::from_str(&fs::read_to_string(data.join("state.json")).unwrap()).unwrap();
+        assert!(st.cells.len() >= 4);
+        assert!(data.join("state.json.lkg").is_file());
+        // fault injection: target blocked by directory → Err, no success
+        let target_dir = dirs("blocked");
+        fs::create_dir_all(target_dir.0.join("state.json")).unwrap();
+        let blocked = Store::load(&target_dir.0, &target_dir.1);
+        let e = blocked.save().unwrap_err();
+        assert!(e.contains("не заменить") || e.contains("не записать"), "{e}");
+        let leftover: Vec<String> = fs::read_dir(&target_dir.0).unwrap().filter_map(|e| e.ok()).map(|e| e.file_name().to_string_lossy().to_string()).filter(|n| n.ends_with(".tmp")).collect();
+        assert!(leftover.is_empty(), "failed save must clean its unique tmp: {leftover:?}");
+        // save_error_text surfaces "не сохранено" visibly
+        assert!(crate::safety::save_error_text("Задача", &e).contains("не сохранено"));
+        let _ = fs::remove_dir_all(&data);
+        let _ = fs::remove_dir_all(&root);
+        let _ = fs::remove_dir_all(&target_dir.0);
+        let _ = fs::remove_dir_all(&target_dir.1);
+    }
+
+    #[test]
+    fn t393_durability_classes_are_explicit() {
+        assert_eq!(save_class("task"), DurabilityClass::Critical);
+        assert_eq!(save_class("schedule"), DurabilityClass::Critical);
+        assert_eq!(save_class("settings"), DurabilityClass::Critical);
+        assert_eq!(save_class("active_cell"), DurabilityClass::WorkState);
+        assert_eq!(DurabilityClass::Critical.label(), "critical");
+    }
 }
