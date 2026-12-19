@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T07:09:52Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T07:28:19Z`.
 
 ## Сводка
 - всего задач: 133
-- open: 40; active: 1; blocked: 63; done: 29
+- open: 40; active: 2; blocked: 62; done: 29
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -100,6 +100,7 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
+- `T-418` — Ask-user strict typed consent: actor/delivery/callId/answers validation Python+Rust, atomic batch · owner: herness-dev · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -227,8 +228,6 @@
   - вопрос не в очереди: MERGED into T-378; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-378.
 - `T-389` — [MERGED -> T-377] UI style gate artifact integration + P1/P2/P3 patches: theme blended contrast, composer relief contract, primary_btn galley; nightly→CI after fixes
   - вопрос не в очереди: MERGED into T-377; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-377.
-- `T-418` — BLOCKED(QUOTA): Ask-user strict typed consent: actor/delivery/callId/answers validation Python+Rust, atomic batch
-  - вопрос не в очереди: BLOCKED(QUOTA 429): herness-dev provider quota exhausted; per owner policy switch agent provider to lead Qwen Cloud subscription before retry
 
 ## Закрытые (последние)
 
