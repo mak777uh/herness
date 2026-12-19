@@ -1,0 +1,8 @@
+tree-chooser-1280x720 [1600, 900] 479606 rc 0
+task-chooser-1280x720 [1600, 900] 492580 rc 0
+tree-assigned-1280x720 [1600, 900] 358168 rc 0
+tree-assigned-narrow-900x700 [1125, 875] 301990 rc 0
+map-assigned-1280x720 [1600, 900] 376119 rc 0
+queue-assigned-1280x720 [1600, 900] 395463 rc 0
+chooser-narrow-900x700 [1125, 875] 363913 rc 0
+TOTAL 7 failures 0

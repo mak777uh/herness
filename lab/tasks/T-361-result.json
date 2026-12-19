@@ -1,0 +1,108 @@
+{
+  "verdict": "PASS",
+  "ui_commit": "111253191ecac16122d339ad874b9b641fcf73ef",
+  "ui_repo": "C:/111/herness-ui-rs",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "docs/SUBTREE-ASSIGNMENT-S1.md",
+      "sha256": "8bf9f73c3d654a86b5191e31a0e95f80768edb9d3043936e1f4af83e959357ce"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-361-SUBTREE-ASSIGNMENT-S1.md",
+      "sha256": "9037ca63f306332b6ddd5c62f344f19e8f7c5a2e27eec23e5b374140e289f8db"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-361-evidence/ui-diff.patch",
+      "sha256": "029394f41987d4138c374b6697958eaf634c4f9b74d288e422e8bec0211ab2ac"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-361-evidence/ui-commit-note.txt",
+      "sha256": "4f40486fdb40de87b56717c0ef332aa8714ce8b63cfc7c689be4fcf9df36ffe8"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-361-evidence/cargo-test-release.log",
+      "sha256": "64d84243583f830a6612c4cd26f13d337f7acbf88b18571ee0508828f9b36e7c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-361-evidence/cargo-build-release.log",
+      "sha256": "049596aaa06550b24331e8749ba41eef2b7c166c3ef8b0d748fd9277e7e8354a"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-361-evidence/capture-manifest.json",
+      "sha256": "0816a543d4426b94eac61fee47f09eb013804f54bdcf6b9b7636e0efcfb2df1d"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-361-evidence/capture.log",
+      "sha256": "dd771f09dd7e022f2dd77858bc805f97a3e7305b50a9db9bc22e1f1c63b53055"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-361-evidence/assign-autosend-proof.json",
+      "sha256": "3f2c3a6d1a891804e778e966a35b954eecc9dabb7e6af8e640356d799133119e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-361-evidence/autosend.log",
+      "sha256": "3f2c3a6d1a891804e778e966a35b954eecc9dabb7e6af8e640356d799133119e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-361-evidence/capture_t361.py",
+      "sha256": "51ee1e14a112a4187f7e7f4b592c0e01ea79b54806a1d9ae6606f71d2487522d"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-361-evidence/verify_assign_autosend.py",
+      "sha256": "964bad35b6894e5467e40011cccdaafa6c81a7f41941ccd329459034e98590e6"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-361-evidence/screens/tree-chooser-1280x720.png",
+      "sha256": "4e0b4315242d77cec59f69d9a03d061ee3e2c5208fe57920d5e7e2a33d44d923"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-361-evidence/screens/task-chooser-1280x720.png",
+      "sha256": "daea431fc506e91a60e13461a9df77fbd214212ecef756e1950b4b7077b8875c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-361-evidence/screens/tree-assigned-1280x720.png",
+      "sha256": "72e6648fa8e271a2d6aa64f7f86136921151170348bcfb9b32ffb74c246c99dd"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-361-evidence/screens/tree-assigned-narrow-900x700.png",
+      "sha256": "2991aad560829076abdd960c52e4578a8e518339cf55776b2edcd52cbcf79868"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-361-evidence/screens/map-assigned-1280x720.png",
+      "sha256": "c1235e211a37eb2ab729085a6f62ca637215240db131ebb0f031ff1c16d7d67f"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-361-evidence/screens/queue-assigned-1280x720.png",
+      "sha256": "c863a7b7b13d60e43565efd3d20a39108784e5d7dcf8411059220c4b6f77bf09"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-361-evidence/screens/chooser-narrow-900x700.png",
+      "sha256": "b7f0b7ca84e871ce5d32d714387fb501b5365a2f5da7698c3272b2579594a9d7"
+    },
+    {
+      "kind": "test",
+      "ref": "cargo test --release UI: 192 lib + 18 bin passed, 0 failed (6 assignments t361 contract tests + synthetic tree click); capture 7/7 exit0; assign-autosend proof exit0 one g-1-3 active slot-1 record; goalmap/taskqueue unchanged",
+      "rc": 0
+    }
+  ],
+  "limitations": "T-361/D-144 S1 slice implemented in local herness-ui-rs commit 1112531 (master; UI remote archived/read-only as T-354; local commit + patch in evidence). Contract herness.assignments.r1 in assignments.json: goal subtree include-self / task leaf scope; free=queued only; active/paused conflict one agent; same-agent covered idempotent; explicit pause/resume/cancel; strict/atomic/mtime sync. UI: Назначить buttons in tree row/root card + map toolbar + queue rows + inspector, badges, count, chooser modal with two slots and existing assignment pause/resume/cancel; one shared store across views; no taskqueue/goalmap writes (proof hashes unchanged), no LLM/agents/claim/lease/new powers; QF-hold unchanged. Tests 192 lib+18 bin; 7 screens; autosend proof. Lead live CUA click-through pending; no actual claim/execution, no Python API/CLI, no append-only history, no full lease; board T-361 left claimed for lead review."
+}

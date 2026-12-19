@@ -1,0 +1,157 @@
+{
+  "captured_at_utc": "2026-12-19T01:30:10.582583+00:00",
+  "task": "T-361/D-144 subtree assignment S1 screenshots",
+  "ui_worktree_head": "111253191ecac16122d339ad874b9b641fcf73ef",
+  "exe": "C:\\111\\herness-ui-rs\\target\\release\\herness-ui.exe",
+  "exe_sha256": "7f690c2e1218c7fe406bce4805b8f8baf26c6c7045ce37a6eeabb70095957011",
+  "fixture": "synthetic T-354 temp-home/root copied to T-361; assignments fixture is goal g-1 active slot-1 (subtree g-1 incl g-1-1..3, 3 queued tasks); no production/active data",
+  "cases": [
+    {
+      "name": "tree-chooser-1280x720",
+      "file": "screens/tree-chooser-1280x720.png",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "logical_size": "1280x720",
+      "env": {
+        "HERNESS_UI_GOALMAP_VIEW": "tree",
+        "HERNESS_UI_ASSIGN_GOAL": "g-1-3",
+        "HERNESS_UI_ASSIGN_AGENT": "slot-1"
+      },
+      "assigned_fixture": false,
+      "exit": 0,
+      "elapsed_s": 7.0,
+      "bytes": 479606,
+      "sha256": "4e0b4315242d77cec59f69d9a03d061ee3e2c5208fe57920d5e7e2a33d44d923",
+      "stderr_tail": ""
+    },
+    {
+      "name": "task-chooser-1280x720",
+      "file": "screens/task-chooser-1280x720.png",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "logical_size": "1280x720",
+      "env": {
+        "HERNESS_UI_GOALMAP_VIEW": "queue",
+        "HERNESS_UI_ASSIGN_TASK": "tq-3",
+        "HERNESS_UI_ASSIGN_AGENT": "slot-2"
+      },
+      "assigned_fixture": false,
+      "exit": 0,
+      "elapsed_s": 7.06,
+      "bytes": 492580,
+      "sha256": "daea431fc506e91a60e13461a9df77fbd214212ecef756e1950b4b7077b8875c",
+      "stderr_tail": ""
+    },
+    {
+      "name": "tree-assigned-1280x720",
+      "file": "screens/tree-assigned-1280x720.png",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "logical_size": "1280x720",
+      "env": {
+        "HERNESS_UI_GOALMAP_VIEW": "tree"
+      },
+      "assigned_fixture": true,
+      "exit": 0,
+      "elapsed_s": 5.35,
+      "bytes": 358168,
+      "sha256": "72e6648fa8e271a2d6aa64f7f86136921151170348bcfb9b32ffb74c246c99dd",
+      "stderr_tail": ""
+    },
+    {
+      "name": "tree-assigned-narrow-900x700",
+      "file": "screens/tree-assigned-narrow-900x700.png",
+      "width": 900,
+      "height": 700,
+      "raw_size": [
+        1125,
+        875
+      ],
+      "logical_size": "900x700",
+      "env": {
+        "HERNESS_UI_GOALMAP_VIEW": "tree"
+      },
+      "assigned_fixture": true,
+      "exit": 0,
+      "elapsed_s": 5.24,
+      "bytes": 301990,
+      "sha256": "2991aad560829076abdd960c52e4578a8e518339cf55776b2edcd52cbcf79868",
+      "stderr_tail": ""
+    },
+    {
+      "name": "map-assigned-1280x720",
+      "file": "screens/map-assigned-1280x720.png",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "logical_size": "1280x720",
+      "env": {
+        "HERNESS_UI_GOALMAP_VIEW": "map"
+      },
+      "assigned_fixture": true,
+      "exit": 0,
+      "elapsed_s": 6.11,
+      "bytes": 376119,
+      "sha256": "c1235e211a37eb2ab729085a6f62ca637215240db131ebb0f031ff1c16d7d67f",
+      "stderr_tail": ""
+    },
+    {
+      "name": "queue-assigned-1280x720",
+      "file": "screens/queue-assigned-1280x720.png",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "logical_size": "1280x720",
+      "env": {
+        "HERNESS_UI_GOALMAP_VIEW": "queue",
+        "HERNESS_UI_QUEUE_SCROLL_Y": "290"
+      },
+      "assigned_fixture": true,
+      "exit": 0,
+      "elapsed_s": 6.41,
+      "bytes": 395463,
+      "sha256": "c863a7b7b13d60e43565efd3d20a39108784e5d7dcf8411059220c4b6f77bf09",
+      "stderr_tail": ""
+    },
+    {
+      "name": "chooser-narrow-900x700",
+      "file": "screens/chooser-narrow-900x700.png",
+      "width": 900,
+      "height": 700,
+      "raw_size": [
+        1125,
+        875
+      ],
+      "logical_size": "900x700",
+      "env": {
+        "HERNESS_UI_GOALMAP_VIEW": "tree",
+        "HERNESS_UI_ASSIGN_GOAL": "g-1-3",
+        "HERNESS_UI_ASSIGN_AGENT": "slot-1"
+      },
+      "assigned_fixture": false,
+      "exit": 0,
+      "elapsed_s": 5.9,
+      "bytes": 363913,
+      "sha256": "b7f0b7ca84e871ce5d32d714387fb501b5365a2f5da7698c3272b2579594a9d7",
+      "stderr_tail": ""
+    }
+  ]
+}
