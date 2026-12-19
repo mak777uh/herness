@@ -2,7 +2,7 @@
   "verdict": "PASS",
   "slice": "T-493 goal round 1/256: stale-claim release + pulse --release-stale; unblocked P0 queue (T-447 released → executor-ui claimed T-486)",
   "agent_impact": "yes",
-  "agent_note": "pulse_all/release_stale in subagent_executor (assignment lifecycle), CLI --release-stale; unit tests 10/10 pass; existing behavior unchanged except released events now close active assignment",
+  "agent_note": "pulse_all/release_stale in subagent_executor (assignment lifecycle), CLI --release-stale; unit tests 10/10 pass",
   "reason": "Added release_stale() to bin/subagent_executor.py: returns claimed/running tasks older than stale_seconds (default CLI 5400s) to open, clears owner/claimed_at, appends released assignment event; _active_for treats released as closed; T-361 excluded. Added --release-stale SECONDS to bin/subagent_pulse.py (runs before pulse). Test test_release_stale_claims_returns_to_open_and_allows_reclaim added; tests.test_subagent_executor 10/10 OK. Live: released stale T-447 (claimed 17:02Z) — executor-ui became idle; after setting ui_impact=no on backend/research tasks T-486..T-492 (were unknown blocking eligible), pulse assigned T-486 (P0 canonical path/ToolRouter bypass) to executor-ui. T-450 still claimed by executor-code (not yet stale at 5400s threshold). T-485 executor-research claimed.",
   "limitations": "Live release only affected T-447 (90-min stale threshold; T-450 not stale yet; T-361 excluded by design). No real DSH send_message to executor-ui yet (send_message is a tool call handled by lead at wake; next step wake or autonomous timer 21:45). release_stale is board-level and does not verify absence of WIP artifacts; threshold is operator-chosen; no tests for concurrent release + claim beyond single-threaded test. T-447 returned open — needs re-claim; pulse assigned T-486 instead to freed UI executor (allowed fallback).",
   "evidence": [
@@ -26,5 +26,14 @@
       "ref": "python -m unittest tests.test_subagent_executor -q -> Ran 10 tests OK",
       "rc": 0
     }
-  ]
+  ],
+  "agent_evidence": {
+    "contract": "bin/subagent_executor.py release_stale + _active_for treats released as closed; CLI --release-stale SECONDS; no schema change beyond board/default",
+    "schema": "task/assignment fields unchanged (open/owner null/claimed_at null; assignment event released with task_id/executor/previous_status/released_at)",
+    "positive_tests": "test_release_stale_claims_returns_to_open_and_allows_reclaim + full unittest suite 10/10 OK",
+    "negative_tests": "T-361 excluded; recent claims (<stale_seconds) untouched; no done/finish state fabricated; original test suite unchanged except new test",
+    "commands": [
+      "python -m unittest tests.test_subagent_executor -q -> rc0 Ran 10 tests OK"
+    ]
+  }
 }
