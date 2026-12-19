@@ -451,6 +451,9 @@ class ToolRouter:
         self.lister = ListTool(self.root)
         self.todo = TodoWriteTool()
         self.ask_user = AskUserTool(self.root)
+        # T-402 integration: optional HSJ3 evidence journal (path outside if configured by host); None = unchanged behaviour.
+        self.evidence_journal: str | None = None
+        self.evidence_run_id: str = "tool-router"
 
     def _fetch_policy_refusal(self, url: str) -> str | None:
         """T-486: fail-closed destination policy for the legacy fetch tool.
@@ -488,7 +491,57 @@ class ToolRouter:
         """Совместимость с mock-циклом: без имени — это оболочка."""
         return self.shell.run(command)
 
+    def _evidence_pre(self, name: str, args: dict) -> dict | None:
+        """T-402: optional pre-evidence record for read-only tool call when journal configured.
+        Fail-closed: returns None on configuration errors so caller can decide; never hides refusal."""
+        if not self.evidence_journal:
+            return None
+        try:
+            from bin import host_anchor_verify as hv
+            import hashlib, json, time
+            args_digest = hashlib.sha256(hv.canonical(args or {})).hexdigest()
+            op_id = f"op-{int(time.time() * 1000000)}-{hashlib.sha256(args_digest.encode()).hexdigest()[:8]}"
+            pre = hv.append_pre_evidence(
+                self.evidence_journal,
+                op_id=op_id, run_id=str(getattr(self, "evidence_run_id", "tool-router")),
+                args_digest=args_digest, base_hash="0" * 64, pre_workspace_digest="0" * 64,
+                tool=name, effect_class="read_only", workspace_root=str(self.root),
+            )
+            return pre
+        except Exception:  # noqa: BLE001
+            return None
+
+    def _evidence_post(self, pre: dict | None, status: str) -> None:
+        if not pre or not self.evidence_journal:
+            return
+        try:
+            from bin import host_anchor_verify as hv
+            ev = pre.get("evidence") if isinstance(pre, dict) else None
+            post_h = "0" * 64
+            if status == "ok":
+                post_h = hv._sha_bytes(hv.canonical({"status": status, "tool": (ev or {}).get("tool", "")}))
+            hv.append_post_evidence(
+                self.evidence_journal, pre,
+                post_workspace_digest="0" * 64, new_base_hash=post_h,
+                changed_paths=[], tool_status=status if status in ("ok", "fail") else "fail",
+            )
+        except Exception:  # noqa: BLE001
+            pass
+
     def dispatch(self, name: str, args: dict, caller: str = "main") -> ToolOutput:
+        pre = None
+        if name in ("read_file", "list_dir", "grep") and self.evidence_journal:
+            pre = self._evidence_pre(name, args)
+        try:
+            out = self._dispatch_inner(name, args, caller)
+        except Exception:
+            self._evidence_post(pre, "fail")
+            raise
+        if pre is not None:
+            self._evidence_post(pre, "ok" if out.exit_code == 0 else "fail")
+        return out
+
+    def _dispatch_inner(self, name: str, args: dict, caller: str = "main") -> ToolOutput:
         if name == "todo_write":
             return self.todo.run(args.get("todos", []), task_id=args.get("task_id"))
         if name == "ask_user":

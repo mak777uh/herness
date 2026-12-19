@@ -549,6 +549,8 @@ def append_hsj3_data(journal_path: str | Path, payload: bytes) -> dict:
         if j.tail:
             raise refuse("JOURNAL_INCOMPLETE", "нельзя дописывать evidence в журнал с оборванным/невалидным хвостом")
     else:
+        # Round 45 fix: new journal file had valid header only in memory; the file was
+        # opened "ab" and got just a frame without HSJ3 header, unreadable on reload.
         data = HSJ3_MAGIC + struct.pack("<I", HSJ3_VERSION)
         j = parse_hsj3(data)
     seq = (j.records[-1].seq if j.records else 0) + 1
@@ -556,7 +558,10 @@ def append_hsj3_data(journal_path: str | Path, payload: bytes) -> dict:
     head = struct.pack("<I", len(payload)) + struct.pack("<Q", seq)
     crc = int.from_bytes(hashlib.sha256(head + prev_crc + bytes([DATA]) + payload).digest()[:4], "little")
     frame = head + struct.pack("<I", crc) + bytes([DATA]) + payload
+    new_file = not p.exists()
     with p.open("ab") as fh:
+        if new_file:
+            fh.write(HSJ3_MAGIC + struct.pack("<I", HSJ3_VERSION))
         fh.write(frame)
         fh.flush()
         import os
