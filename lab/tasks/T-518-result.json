@@ -1,0 +1,20 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "Lead slice from docs/handoff-research-20261220 P0 egress canary: pure core/egress_canary.py CanaryScanner(Canary list, min_len) — scan text/bytes/dict, redact values to [REDACTED_CANARY], guard() report names only never secret values, fingerprint over names; too-short canary/non-JSON dict typed errors. tests/test_t518_egress_canary.py 6/6 OK; docs/EGRESS-CANARY-T518.md. Not wired into providers/web_search/NetworkBridge; no I/O/network.",
+  "limitations": "Standalone detector only; no mediator integration, no actual secret-env loading, no enforcement in provider/tool call paths; unit tests only.",
+  "agent_impact": "no",
+  "agent_note": "не влияет: standalone audit helper; no runtime/tool contract changes",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "core/egress_canary.py",
+      "sha256": "720d8dcbdee03ec24643bb202d23e3b8e08e0257dd4f24a6892afb8978cc4dff"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/tasks/T-518-evidence/unittest-t518.log",
+      "rc": 0,
+      "sha256": "59753171660350c6735ee4b12925f50e7f8606c102caf33752e5551608bad819"
+    }
+  ]
+}

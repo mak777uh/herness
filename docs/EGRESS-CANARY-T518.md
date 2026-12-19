@@ -1,0 +1,3 @@
+# T-518 — egress secret-canary scanner (lead slice, handoff P0)
+
+`core/egress_canary.py`: pure deterministic `CanaryScanner` with registered `Canary(name,value)` markers (min length enforced; too-short rejected). `scan(text|bytes)`, `scan_dict(json-obj)`, `redact()` → replaces matched values with `[REDACTED_CANARY]` and returns hit names, `guard()` → `CanaryReport(clean,hits,redacted)`; report contains only names (never values) + `fingerprint()` over names only. Tests 6/6 OK. **Not wired** into providers/web_search/NetworkBridge; no I/O/network. Next: call `guard()` on every outbound payload before send (single mediator) and include canary ids in refusal events.
