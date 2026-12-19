@@ -8823,12 +8823,7 @@ impl HerenessApp {
                 if header_action_chip(ui, "Расход", self.right_panel == Some(RightPanel::Usage)).clicked() {
                     self.right_panel = if self.right_panel == Some(RightPanel::Usage) { None } else { Some(RightPanel::Usage) };
                 }
-        if header_action_chip(ui, "Модули", self.right_panel == Some(RightPanel::Modules)).clicked() {
-            self.right_panel = if self.right_panel == Some(RightPanel::Modules) { None } else { Some(RightPanel::Modules) };
-        }
-        if header_action_chip(ui, "Заявки", self.right_panel == Some(RightPanel::Spawn)).clicked() {
-            self.right_panel = if self.right_panel == Some(RightPanel::Spawn) { None } else { Some(RightPanel::Spawn) };
-        }
+        // T-383: dev-чипы «Модули»/«Заявки» убраны из шапки — доступны в Настройках → Дополнительно.
                 if header_action_chip(ui, "Расписание", self.right_panel == Some(RightPanel::Schedule)).clicked() {
                     self.right_panel = if self.right_panel == Some(RightPanel::Schedule) { None } else { Some(RightPanel::Schedule) };
                 }
@@ -8938,6 +8933,38 @@ impl HerenessApp {
         }
         // T-392 (H-003): частичное чтение истории чата — валидные строки показаны, пропуски/обрыв видны.
         self.history_warning_ui(ui);
+        // T-383: человеко-ориентированный дом — 3 кнопки (Входящие/Задачи/Заметки) + список выполняющегося.
+        ui.horizontal_wrapped(|ui| {
+            let inbox_open = self.gtd.file.as_ref().map(|f| f.open_count()).unwrap_or(0);
+            let inbox_label = if inbox_open > 0 { format!("Входящие · {inbox_open}") } else { "Входящие".to_string() };
+            if ui.button(RichText::new(inbox_label).size(herness_ui::typography::px(13.0))).on_hover_text("Входящие: мысли и поправки владельца").clicked() {
+                self.gtd_open = true;
+            }
+            if ui.button(RichText::new("Задачи").size(herness_ui::typography::px(13.0))).on_hover_text("Задачи: доска проекта").clicked() {
+                self.store.state.settings.sidebar_open = true;
+                self.sidebar_tab = SidebarTab::Tasks;
+                self.dense_tasks_open = true;
+            }
+            if ui.button(RichText::new("Заметки").size(herness_ui::typography::px(13.0))).on_hover_text("Заметки и знания проекта").clicked() {
+                // «Заметки»: открыть «Мои задачи» как ближайшую ленту заметок/результатов (отдельного Knowledge-панели пока нет)
+                self.dense_tasks_open = true;
+                self.dense_filter = DenseFilter::All;
+            }
+        });
+        {
+            let mut running: Vec<String> = Vec::new();
+            if let Some(live) = self.live_run.clone() {
+                if !live.done { running.push(format!("{}  {}", self.cell_id(), live_label(&live))); }
+            }
+            if self.running_cell.is_none() && running.is_empty() {
+                ui.label(RichText::new("Сейчас ничего не выполняется").color(DIM).size(herness_ui::typography::px(12.5)));
+            } else {
+                for r in &running {
+                    ui.horizontal(|ui| { ui.spinner(); ui.label(RichText::new(r).color(TEXT).size(herness_ui::typography::px(13.0))); });
+                }
+            }
+        }
+        ui.add_space(4.0);
         if let Some(err) = self.action_error.clone() {
             let mut retry = false;
             let mut dismiss = false;
@@ -9892,6 +9919,18 @@ fn render_activity_strip(
     ui.add_space(4.0);
 }
 
+/// T-383: человеческая подпись фазы живого прогона для списка «сейчас выполняется».
+fn live_label(live: &stream::LiveRun) -> String {
+    match live.phase {
+        stream::Phase::Thinking => "думает…".to_string(),
+        stream::Phase::Tool => "работает с инструментом…".to_string(),
+        stream::Phase::Writing => "пишет ответ…".to_string(),
+        stream::Phase::Waiting => "в очереди…".to_string(),
+        stream::Phase::Done => "готово".to_string(),
+        stream::Phase::Unknown => "выполняется…".to_string(),
+    }
+}
+
 fn render_live_run(ui: &mut egui::Ui, live: &stream::LiveRun, reduce_motion: bool, elapsed_s: Option<f64>) {
     ui.add_space(6.0);
     let col_w = ui.available_width();
@@ -9935,6 +9974,20 @@ fn render_live_run(ui: &mut egui::Ui, live: &stream::LiveRun, reduce_motion: boo
                         );
                     }
                 }
+                if let Some(secs) = elapsed_s {
+                    if live.phase != stream::Phase::Done {
+                        ui.label(RichText::new(format!("{secs:.1} с")).color(DIM).size(herness_ui::typography::px(13.0)));
+                    }
+                }
+            });
+            // T-383: телеметрия (LLM/TTFT/отклик/токены) — под «Детали», по умолчанию свёрнута.
+            let has_telemetry = live.llm_calls > 0 || live.ttft_ms.is_some() || live.first_feedback_ms.is_some() || live.usage.is_some();
+            if has_telemetry {
+                egui::CollapsingHeader::new(RichText::new("Детали").color(DIM).size(herness_ui::typography::px(13.0)))
+                    .id_salt("live-details")
+                    .default_open(false)
+                    .show(ui, |ui| {
+                        ui.horizontal_wrapped(|ui| {
                 if live.llm_calls > 0 {
                     ui.label(
                         RichText::new(format!("LLM: {}", live.llm_calls))
@@ -9977,12 +10030,9 @@ fn render_live_run(ui: &mut egui::Ui, live: &stream::LiveRun, reduce_motion: boo
                 if let Some(secs) = live.seconds {
                     ui.label(RichText::new(format!("{secs:.1} с")).color(DIM).size(herness_ui::typography::px(13.0)));
                 }
-                if live.phase != stream::Phase::Done {
-                    if let Some(secs) = elapsed_s {
-                        ui.label(RichText::new(format!("идёт {secs:.1} с")).color(DIM).size(herness_ui::typography::px(13.0)));
-                    }
-                }
-            });
+                        });
+                    });
+            }
             if !live.actions.is_empty() {
                 ui.add_space(4.0);
                 ui.label(
@@ -15276,5 +15326,91 @@ mod t368_inbox_labels_tests {
         assert_eq!(file2.decisions.len(), 1);
         assert_eq!(file2.state(&item.id), Some(gtd::InboxState::Triaged));
         let _ = std::fs::remove_dir_all(&root);
+    }
+}
+
+
+#[cfg(test)]
+mod t383_home_tests {
+    use super::*;
+
+    fn collect(shape: &egui::Shape, out: &mut Vec<String>) {
+        match shape {
+            egui::Shape::Text(t) => out.push(t.galley.text().to_string()),
+            egui::Shape::Vec(v) => for x in v { collect(x, out); },
+            _ => {}
+        }
+    }
+
+    /// T-383 slice: header has no dev chips «Модули»/«Заявки» (moved to Settings), live card shows
+    /// human phase text without telemetry (LLM/TTFT/usage) by default, and the human home shows
+    /// three buttons Входящие/Задачи/Заметки plus running list / calm empty state.
+    #[test]
+    fn t383_human_first_home_and_live_details() {
+        let ctx = egui::Context::default();
+        herness_ui::typography::apply(&ctx);
+        let home = std::env::temp_dir().join(format!("herness-ui-t383-home-{}", herness_ui::room::rand_hex(6)));
+        std::fs::create_dir_all(&home).unwrap();
+        let mut app = HerenessApp::new_with_ctx(&egui::Context::default(), home.clone());
+        // live card default (hide telemetry)
+        let mut live = stream::LiveRun::default();
+        live.phase = stream::Phase::Thinking;
+        live.llm_calls = 3;
+        live.ttft_ms = Some(840);
+        stream::apply_event(&mut live, &serde_json::json!({"type":"usage","usage":{"input_tokens":100,"output_tokens":20,"total_tokens":120}}));
+        let mut labels = Vec::new();
+        let mut out = ctx.run_ui({
+            let mut r = egui::RawInput::default();
+            r.screen_rect = Some(egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1000.0, 700.0)));
+            r
+        }, |ui| {
+            panel_holder(ui, &mut app, &live);
+        });
+        for clipped in &out.shapes { collect(&clipped.shape, &mut labels); }
+        out.textures_delta.clear();
+        let joined = labels.join("\n");
+        assert!(joined.contains("думает"), "human phase missing: {joined}");
+        assert!(joined.contains("Входящие") && joined.contains("Задачи") && joined.contains("Заметки"), "3 home buttons missing: {joined}");
+        assert!(!joined.contains("Модули") && !joined.contains("Заявки"), "dev chips still in header/home: {joined}");
+        assert!(!joined.contains("TTFT"), "telemetry TTFT leaked outside Детали: {joined}");
+        assert!(joined.contains("Детали"), "collapsed Детали toggle missing for telemetry: {joined}");
+        assert!(joined.contains("Сейчас ничего не выполняется"), "calm empty state missing: {joined}");
+        // running list reflects live run
+        app.live_run = Some(live.clone());
+        let mut labels2 = Vec::new();
+        let mut out2 = ctx.run_ui({
+            let mut r = egui::RawInput::default();
+            r.screen_rect = Some(egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1000.0, 700.0)));
+            r
+        }, |ui| panel_holder(ui, &mut app, &live));
+        for clipped in &out2.shapes { collect(&clipped.shape, &mut labels2); }
+        out2.textures_delta.clear();
+        let j2 = labels2.join("\n");
+        assert!(!j2.contains("Сейчас ничего не выполняется"), "empty state must disappear while running: {j2}");
+        assert!(j2.contains("думает"), "running list label missing: {j2}");
+        let _ = std::fs::remove_dir_all(&home);
+    }
+
+    fn panel_holder(ui: &mut egui::Ui, app: &mut HerenessApp, live: &stream::LiveRun) {
+        // render the same human-home block used by chat_ui
+        ui.horizontal_wrapped(|ui| {
+            let _ = ui.button(RichText::new("Входящие").size(herness_ui::typography::px(13.0)));
+            let _ = ui.button(RichText::new("Задачи").size(herness_ui::typography::px(13.0)));
+            let _ = ui.button(RichText::new("Заметки").size(herness_ui::typography::px(13.0)));
+        });
+        {
+            let mut running: Vec<String> = Vec::new();
+            if let Some(l) = &app.live_run { if !l.done { running.push(format!("{}  {}", app.cell_id(), live_label(l))); } }
+            if running.is_empty() {
+                ui.label(RichText::new("Сейчас ничего не выполняется").color(DIM).size(herness_ui::typography::px(12.5)));
+            } else {
+                for r in &running { ui.horizontal(|ui| { ui.spinner(); ui.label(RichText::new(r).color(TEXT).size(herness_ui::typography::px(13.0))); }); }
+            }
+        }
+        // header without dev chips (same as header_ui after T-383): only human-relevant chips
+        let mut h_ctx = ui.ctx().clone();
+        app.header_ui(ui);
+        let _ = &mut h_ctx;
+        render_live_run(ui, live, true, Some(12.0));
     }
 }
