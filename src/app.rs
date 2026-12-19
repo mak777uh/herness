@@ -1003,6 +1003,9 @@ pub struct HerenessApp {
     notes_title_draft: String,
     notes_body_draft: String,
     notes_notice: Option<String>,
+    /// T-376: единый инспектор сущности (задача/цель) — одна проекция без дублирования данных.
+    inspector_open: bool,
+    inspector_title: String,
     gtd_selected: Option<String>,
     gtd_capture: String,
     gtd_notice: Option<(String, bool)>,
@@ -1379,6 +1382,8 @@ impl HerenessApp {
             notes_title_draft: String::new(),
             notes_body_draft: String::new(),
             notes_notice: None,
+            inspector_open: false,
+            inspector_title: String::new(),
         gtd_selected: std::env::var("HERNESS_UI_GTD_SELECT")
             .ok()
             .filter(|id| !id.trim().is_empty()),
@@ -4223,6 +4228,49 @@ impl HerenessApp {
     /// D-128/T-326: additive read-only dense «Мои задачи» modal. It reads the
     /// same `Board` as the existing sidebar and offers only real statuses;
     /// no new fields/actions/powers and the old task UI stays the default.
+    /// T-376/H-028 (slice 1): единая проекция сущности задачи — один объект по task_id из
+    /// доски (состояние очереди, ручное/проверенное различение), комментариев, истории, ссылок
+    /// знаний и контекста (source/raw). Только чтение, ничего не дублирует; UI показывает
+    /// компактную карточку с разделами вместо перехода по четырём экранам.
+    pub fn build_entity_inspector(&self, task_id: &str) -> Option<String> {
+        let task = self.board.state.tasks.iter().find(|t| t.id == task_id)?;
+        let queue_state = self.task_queue.file.as_ref().and_then(|q| q.tasks.iter().find(|x| x.id == task_id)).map(|x| x.state.label().to_string()).unwrap_or_else(|| task.status_label().to_string());
+        let manual = task.result.as_ref().map(|r| r.verdict.trim().is_empty() && r.answer.contains("вручную")).unwrap_or(false);
+        let verdict = task.result.as_ref().map(|r| if manual { "завершено вручную (не проверено)".to_string() } else { human::verdict_label(&r.verdict).to_string() }).unwrap_or_else(|| "—".to_string());
+        let comments = self.task_comments.file.as_ref().map(|f| f.tasks.iter().filter(|t| t.task_id == task_id).map(|t| t.comments.len()).sum::<usize>()).unwrap_or(0);
+        let history = self.task_history.file.as_ref().map(|f| f.entries.iter().filter(|e| e.object_id == task_id).count()).unwrap_or(0);
+        let mut refs: Vec<String> = self.knowledge_store.notes.iter().filter(|n| n.task_refs.iter().any(|t| t == task_id)).map(|n| n.title.clone()).collect();
+        refs.extend(self.knowledge_refs.catalog.notes.iter().filter(|n| n.task_refs.iter().any(|t| t == task_id)).map(|n| n.title.clone()));
+        let source = if task.description.trim().is_empty() { "—".to_string() } else { task.description.clone() };
+        let mut lines = Vec::new();
+        lines.push(format!("Задача {} · {}", task.id, task.subject));
+        lines.push(format!("Состояние: {queue_state}"));
+        lines.push(format!("Итог: {verdict}"));
+        lines.push(format!("Владелец: {}", task.owner.clone().unwrap_or_else(|| "—".into())));
+        lines.push(format!("Источник/контекст: {source}"));
+        lines.push(format!("Комментарии: {comments} · История: {history}"));
+        lines.push(format!("Связанные заметки: {}", if refs.is_empty() { "нет".into() } else { refs.join(", ") }));
+        if let Some(r) = &task.result { if !r.evidence.trim().is_empty() { lines.push(format!("Доказательства: {}", r.evidence.trim())); } }
+        Some(lines.join("\n"))
+    }
+
+    fn entity_inspector_ui(&mut self, ctx: &egui::Context) {
+        if !self.inspector_open { return; }
+        let text = self.build_entity_inspector(&self.inspector_title.clone()).unwrap_or_else(|| "Сущность не найдена на доске".into());
+        let mut close = false;
+        egui::Modal::new(egui::Id::new("t376-entity-inspector"))
+            .frame(Frame::new().fill(PANEL).stroke(Stroke::new(1.0, theme::BORDER_STRONG)).corner_radius(CornerRadius::same(12)).inner_margin(Margin::symmetric(16, 12)))
+            .show(ctx, |ui| {
+                ui.set_width(560.0);
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new("Карточка сущности").size(herness_ui::typography::px(18.0)).strong().color(TEXT));
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| { if small_btn(ui, "Закрыть").clicked() { close = true; } });
+                });
+                ui.add(Label::new(RichText::new(text).color(TEXT).size(herness_ui::typography::px(13.0))).wrap());
+            });
+        if close { self.inspector_open = false; }
+    }
+
     /// T-356: окно «Заметки» — рабочие заметки (заголовок+тело), теги, поиск, связи с задачами и
     /// целями (необязательны — unplaced allowed). Когда открыто окно, дом-кнопка «Заметки» его открывает.
     fn notes_ui(&mut self, ctx: &egui::Context) {
@@ -8282,6 +8330,7 @@ impl eframe::App for HerenessApp {
         self.t385_screenshot_hook();
         self.board_recovery_ui(&ctx);
         self.notes_ui(&ctx);
+        self.entity_inspector_ui(&ctx);
         self.pending_confirm_ui(&ctx);
         self.dense_tasks_ui(&ctx);
         self.shortcuts_help_ui(&ctx);
@@ -15547,6 +15596,40 @@ mod t356_notes_window_tests {
         assert!(j.contains("Заметки") && j.contains("Новая заметка") && j.contains("Сохранить заметку"), "notes window controls missing: {j}");
         assert!(j.contains("Длинный рабочий документ"), "note in list missing: {j}");
         assert!(j.contains("Поиск по заголовку"), "search field missing: {j}");
+        let _ = std::fs::remove_dir_all(&home);
+    }
+}
+
+#[cfg(test)]
+mod t376_entity_inspector_tests {
+    use super::*;
+    fn collect(shape: &egui::Shape, out: &mut Vec<String>) {
+        match shape { egui::Shape::Text(t) => out.push(t.galley.text().to_string()), egui::Shape::Vec(v) => for x in v { collect(x, out); }, _ => {} }
+    }
+    #[test]
+    fn t376_entity_inspector_single_projection() {
+        let home = std::env::temp_dir().join(format!("herness-ui-t376-home-{}", herness_ui::room::rand_hex(6)));
+        std::fs::create_dir_all(&home).unwrap();
+        let mut app = HerenessApp::new_with_ctx(&egui::Context::default(), home.clone());
+        app.board = herness_ui::board::Board::load(&home.join("data"));
+        let t = app.board.create("собрать отчёт", "подробное описание источника", "normal", "owner").unwrap();
+        app.board.claim(&t.id, "cell").unwrap();
+        app.board.complete(&t.id, "owner", Some(herness_ui::board::TaskResult { verdict: String::new(), answer: "завершено вручную (владелец)".into(), run_id: String::new(), evidence: "лог проверки".into() })).unwrap();
+        app.knowledge_store = herness_ui::knowledge_refs::KnowledgeStore::load(home.join("knowledge-notes.json"));
+        app.knowledge_store.add_note("Заметка о задаче", "тело", vec![], vec![], vec![t.id.clone()], "owner").unwrap();
+        let text = app.build_entity_inspector(&t.id).expect("task projection");
+        assert!(text.contains("собрать отчёт") && text.contains("Состояние:") && text.contains("завершено вручную (не проверено)"), "{text}");
+        assert!(text.contains("Источник/контекст: подробное описание источника") && text.contains("Доказательства: лог проверки") && text.contains("Заметка о задаче"), "{text}");
+        assert!(text.contains("Комментарии:") && text.contains("История:"), "{text}");
+        assert!(app.build_entity_inspector("T-nope").is_none());
+        app.inspector_open = true; app.inspector_title = t.id.clone();
+        let ctx = egui::Context::default(); herness_ui::typography::apply(&ctx);
+        let raw = || { let mut r = egui::RawInput::default(); r.screen_rect = Some(egui::Rect::from_min_size(egui::pos2(0.0,0.0), egui::vec2(1000.0,700.0))); r };
+        let mut warm = ctx.run_ui(raw(), |ui| { app.entity_inspector_ui(ui.ctx()); }); warm.textures_delta.clear();
+        let mut out = ctx.run_ui(raw(), |ui| { app.entity_inspector_ui(ui.ctx()); });
+        let mut labels = Vec::new(); for clipped in &out.shapes { collect(&clipped.shape, &mut labels); } out.textures_delta.clear();
+        let j = labels.join("\n");
+        assert!(j.contains("Карточка сущности") && j.contains("собрать отчёт"), "inspector modal missing: {j}");
         let _ = std::fs::remove_dir_all(&home);
     }
 }
