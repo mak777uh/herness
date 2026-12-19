@@ -1,16 +1,18 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T17:15:29Z`; задач: 157; open: 0; active: 3; blocked: 62; done: 92; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T17:16:29Z`; задач: 161; open: 3; active: 4; blocked: 62; done: 92; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- готовых open-задач нет; см. вопросы и blocked.
+- `T-453` — P1 web_search Q15: query decomposition planner helper (deterministic split into subqueries/synonyms/negative terms with caps, pure no LLM) tests
+- acceptance: Real tests temp fixtures/evidence/report; no live network/secrets/active root; honest PASS/PARTIAL; document limitations.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
 - `T-447` — N-008 egress gateway + T-429 deterministic corpus stabilization: make web_search R0 deterministic tests green and add gateway classification/data lineage/metrics (owner: executor-ui)
 - `T-450` — P1 web_search Q5/Q6: cache + TTL + freshness metadata helper (content digest, fetched_at, ttl, stale detection, no PII in keys) (owner: executor-code)
+- `T-452` — P1 web_search Q9/Q10: budget/rate-limit/retry/fallback controller helper (token bucket per agent+cell, typed refusals, bounded retry backoff, fallback provider chain, no sleep in tests) (owner: executor-research)
 
 ## Вопросы, требующие ответа
 
