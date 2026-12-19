@@ -1,79 +1,108 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T01:51:00Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T02:17:14Z`.
 
 ## Сводка
-- всего задач: 283
-- open: 29; active: 1; blocked: 56; done: 197
+- всего задач: 304
+- open: 43; active: 1; blocked: 62; done: 198
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-385` — UI P0 destructive actions: task/schedule delete confirmation+archive+undo+save-error surfaced; rename manual finish «Завершить вручную без проверки»
-  - goal: UI static audit 4.1/8.1: BoardAction::Delete currently removes task with no confirm/archive/undo; schedule retain immediate; let _ = save swallows error. Red tests first; unified confirm with name/consequences; cancel default; archive where possible + Undo toast; save failure visible/truthful; running task undeletable; manual finish current empty verdict/evidence and rename to «Завершить вручную без проверки» + confirm. Per T-347 no new done shortcut; no silent loss. Live CUA before/after.
-  - acceptance: UI static audit 19.12; lead review; smallest tested slice; live CUA; no redesign; no new powers; see docs/AGENT-ENV-UI-STATIC-AUDIT-TRIAGE-20261219.md.
+- `T-390` — P0 green gate: repair broken links/absolute paths, external-evidence manifest with SHA, rerun gates --profile auto; coordinate board T-379
+  - goal: System audit H-001: 9 link problems plus oversized files. Two T-361 raw removed c7a3c64f; board T-379 open. Fix only new broken refs: absolute C:/111/herness paths, knowledge://, missing data/gtd.json/src/gtd.rs/docs/INBOX-R2.md references; use repo-relative or external-evidence manifest; preserve compressed evidence + SHA of removed raw; do not merely delete proof; rerun gates --profile auto and obtain success; do not claim N/A green. Full audit F-01/F-03/F-13: green gate, broken refs, no gate weakening; N-01..04 statuses in registry.
+[MERGED T-369] INBOX audit §1/repro: public commits lack UI source because herness-ui-rs remote is 403/archived. Produce immutable source patch or snapshot for claimed UI commits 67ffc3e with sha256, attach to evidence/report; verify links/metadata; no product behavior change, no secrets/keys. Reference T-354/T-355/T-357/T-360/T-361 UI evidence.
+  - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-385` · impact 5 · M · tie 99 — UI P0 destructive actions: task/schedule delete confirmation+archive+undo+save-error surfaced; rename manual finish «Завершить вручную без проверки»
-  - acceptance: UI static audit 19.12; lead review; smallest tested slice; live CUA; no redesign; no new powers; see docs/AGENT-ENV-UI-STATIC-AUDIT-TRIAGE-20261219.md.
-- `T-380` · impact 5 · M · tie 98 — UI P1: focus/window autonomy + completion signal — auto-minimize setting default off, opt-in OS toast/FlashWindowEx, A/B counters
+- `T-390` · impact 5 · M · tie 999 — P0 green gate: repair broken links/absolute paths, external-evidence manifest with SHA, rerun gates --profile auto; coordinate board T-379
+  - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
+- `T-380` · impact 5 · M · tie 998 — UI P1: focus/window autonomy + completion signal — auto-minimize setting default off, opt-in OS toast/FlashWindowEx, A/B counters
   - acceptance: UI code review 19.12; lead review; smallest tested slice; live CUA where UI changed; no redesign; report/commit; see docs/AGENT-ENV-UI-CODE-AUDIT-TRIAGE-20261219.md.
-- `T-371` · impact 5 · M · tie 92 — Inbox↔history ack bridge: triage decisions append taskhistory comment/link, T-355 ack gate forces next executor to account
+- `T-401` · impact 5 · M · tie 997 — P0 truth in architecture: Landlock claim mismatch + two-substrate Windows/Linux model + verified-on evidence field
+  - acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
+- `T-371` · impact 5 · M · tie 996 — Inbox↔history ack bridge: triage decisions append taskhistory comment/link, T-355 ack gate forces next executor to account
   - acceptance: INBOX-R2 audit; lead review; smallest tested slice; no new powers/auto activation; report/commit; no scope creep. See docs/AGENT-ENV-INBOX-R2-AUDIT-TRIAGE-20261219.md.
-- `T-379` · impact 5 · L · tie 100 — Board >1 MiB gate: archive/compact completed tasks with lossless lookup, keep history and tests; headroom for new tasks
+- `T-379` · impact 5 · L · tie 995 — Board >1 MiB gate: archive/compact completed tasks with lossless lookup, keep history and tests; headroom for new tasks
   - acceptance: Lead review; lossless archive with hashes; board below 1MiB with headroom; all existing task references/tests still resolve; no silent history loss; report/commit.
-- `T-363` · impact 5 · L · tie 98 — Durable chat ingress capture before LLM (Agent Environment R0 Phase 1; D-145)
+- `T-402` · impact 5 · L · tie 994 — P0 host anchor T-309: owner-key signed Merkle head + prereg digests, verify outside agent-writable, HSJ3 pre/post hashes, rewritten-history negative
+  - acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
+- `T-403` · impact 5 · L · tie 993 — P0 egress enforcement: class-tag read output, mediator refusal before bridge, secret canary fixture must be 0 in payload, red repro first
+  - acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
+- `T-363` · impact 5 · L · tie 992 — Durable chat ingress capture before LLM (Agent Environment R0 Phase 1; D-145)
   - acceptance: AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.
-- `T-381` · impact 5 · L · tie 97 — UI P1 adaptive layout guard + headless layout gate: 960/1024/1280@150%, panels ≤ width, feed>0; overlays/collapsible; line-length CPL
+- `T-381` · impact 5 · L · tie 991 — UI P1 adaptive layout guard + headless layout gate: 960/1024/1280@150%, panels ≤ width, feed>0; overlays/collapsible; line-length CPL
   - acceptance: UI code review 19.12; lead review; smallest tested slice; live CUA where UI changed; no redesign; report/commit; see docs/AGENT-ENV-UI-CODE-AUDIT-TRIAGE-20261219.md.
-- `T-365` · impact 5 · L · tie 95 — Interactive/background scheduler R0: explicit owner turn state, interruptible bounded slices (Agent Environment R0 Phase 3; D-149)
+- `T-365` · impact 5 · L · tie 990 — Interactive/background scheduler R0: explicit owner turn state, interruptible bounded slices (Agent Environment R0 Phase 3; D-149)
   - acceptance: AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.
-- `T-366` · impact 5 · L · tie 93 — Unified Context API R0: ContextPack by task ID with required/unread-first, budget, freshness and eligibility reason codes (Phase 4+10)
+- `T-366` · impact 5 · L · tie 989 — Unified Context API R0: ContextPack by task ID with required/unread-first, budget, freshness and eligibility reason codes (Phase 4+10)
   - acceptance: AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.
-- `T-375` · impact 4 · M · tie 96 — UI P1/P2 fixes: scroll/overflow affordances (VF-343-2/-3/-6), active tab visibility (VF-343-5), narrow Goal Map hint/zoom verify (VF-343-1)
-  - acceptance: UI audit 19.12; lead review; smallest tested slice; no new powers; report/commit; follow UI-IMPACT-POLICY. See docs/AGENT-ENV-UI-AUDIT-TRIAGE-20261219.md.
-- `T-370` · impact 4 · M · tie 94 — Inbox R2 conservation gate + planted-defect probe + metrics (inbox_check/gate_probe inbox profile)
+- `T-395` · impact 5 · L · tie 988 — Security P1 pre-activation gaps N-01..N-04: DNS peer pinning, per-run session namespace, Chrome profile copying, two HTTP policy paths
+  - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
+- `T-391` · impact 4 · M · tie 987 — UI P1: corrupted tasks.json fail-closed — recovery_required instead of empty BoardState + mutation; explicit restore from backup
+  - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
+- `T-393` · impact 4 · M · tie 986 — UI P1: Store recovery report (primary/LKG/default), surfaced critical save errors, durability classes/fsync contract
+  - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
+- `T-392` · impact 4 · M · tie 985 — UI P1: chat history read_rows report — partial/missing/permission errors visible, no silent filter_map drop
+  - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
+- `T-370` · impact 4 · M · tie 984 — Inbox R2 conservation gate + planted-defect probe + metrics (inbox_check/gate_probe inbox profile)
   - acceptance: INBOX-R2 audit; lead review; smallest tested slice; no new powers/auto activation; report/commit; no scope creep. See docs/AGENT-ENV-INBOX-R2-AUDIT-TRIAGE-20261219.md.
-- `T-386` · impact 4 · M · tie 93 — UI P1 mass reply to open cards: one global action with count/preview, confirm, block double-submit, per-card results; else 13px warning
+- `T-372` · impact 4 · M · tie 983 — Inbox R2 control fast-path + meta-notes owner-gate + conversation-noise/debt hygiene (audit §4 holes)
+  - acceptance: INBOX-R2 audit; lead review; smallest tested slice; no new powers/auto activation; report/commit; no scope creep. See docs/AGENT-ENV-INBOX-R2-AUDIT-TRIAGE-20261219.md.
+- `T-386` · impact 4 · M · tie 982 — UI P1 mass reply to open cards: one global action with count/preview, confirm, block double-submit, per-card results; else 13px warning
   - acceptance: UI static audit 19.12; lead review; smallest tested slice; live CUA; no redesign; no new powers; see docs/AGENT-ENV-UI-STATIC-AUDIT-TRIAGE-20261219.md.
-- `T-387` · impact 4 · M · tie 92 — UI P1/P2 message roles + model chip honesty + accessible names/custom controls/keyboard
+- `T-387` · impact 4 · M · tie 981 — UI P1/P2 message roles + model chip honesty + accessible names/custom controls/keyboard
   - acceptance: UI static audit 19.12; lead review; smallest tested slice; live CUA; no redesign; no new powers; see docs/AGENT-ENV-UI-STATIC-AUDIT-TRIAGE-20261219.md.
-- `T-372` · impact 4 · M · tie 91 — Inbox R2 control fast-path + meta-notes owner-gate + conversation-noise/debt hygiene (audit §4 holes)
-  - acceptance: INBOX-R2 audit; lead review; smallest tested slice; no new powers/auto activation; report/commit; no scope creep. See docs/AGENT-ENV-INBOX-R2-AUDIT-TRIAGE-20261219.md.
-- `T-374` · impact 4 · M · tie 90 — Full UI audit R2 per owner concept: fresh screens/source/live CUA, VF-343 recheck, prioritized fix queue with acceptance criteria (no redesign)
+- `T-374` · impact 4 · M · tie 980 — Full UI audit R2 per owner concept: fresh screens/source/live CUA, VF-343 recheck, prioritized fix queue with acceptance criteria (no redesign)
   - acceptance: UI audit 19.12; lead review; smallest tested slice; no new powers; report/commit; follow UI-IMPACT-POLICY. See docs/AGENT-ENV-UI-AUDIT-TRIAGE-20261219.md.
-- `T-373` · impact 4 · M · tie 78 — Agent naturalness exam prereg: fresh executor with state+unread+legal_moves only, planted packet, protocol token weight, kill criteria (T-359 core)
-  - acceptance: INBOX-R2 audit; lead review; smallest tested slice; no new powers/auto activation; report/commit; no scope creep. See docs/AGENT-ENV-INBOX-R2-AUDIT-TRIAGE-20261219.md.
-- `T-368` · impact 4 · L · tie 97 — Unified Inbox R1.1 / human UI R2: unclassified + intent, neutral labels, effective state, owner corrections, declutter, local time (Inbox audit P0/P2)
+- `T-407` · impact 4 · M · tie 979 — P1 dynamic recovery proof prereg: kill -9 mid-run, corrupt journal tail, delete projection; time-to-restore, SELF/OWNER/EXTERNAL modes; no silent repair
+  - acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
+- `T-400` · impact 4 · M · tie 978 — Research hypotheses G-1..G-7 prereg/measurement plan (proof-state, continuity, bounded slices, attention debt, two projections, unknown, coordination latency)
+  - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
+- `T-364` · impact 4 · L · tie 977 — History/GTD concurrency integrity + idempotent cross-store placement saga (Agent Environment R0 Phase 2)
+  - acceptance: AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.
+- `T-394` · impact 4 · L · tie 976 — UI P1: UI board multi-file operation idempotency/recovery + stale-lock safety (mtime 15s cannot prove dead)
+  - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
+- `T-368` · impact 4 · L · tie 975 — Unified Inbox R1.1 / human UI R2: unclassified + intent, neutral labels, effective state, owner corrections, declutter, local time (Inbox audit P0/P2)
   - acceptance: AUDIT INBOX 19.12; lead review; smallest tested slice; no new powers; report/commit; preserve existing gates.
-- `T-364` · impact 4 · L · tie 96 — History/GTD concurrency integrity + idempotent cross-store placement saga (Agent Environment R0 Phase 2)
+- `T-382` · impact 4 · L · tie 974 — UI P1/P2 truthful errors + unified verdict + notification cap + confirm-dialog safety
+  - acceptance: UI code review 19.12; lead review; smallest tested slice; live CUA where UI changed; no redesign; report/commit; see docs/AGENT-ENV-UI-CODE-AUDIT-TRIAGE-20261219.md.
+- `T-405` · impact 4 · L · tie 973 — P1 DRT v0 policy parity (10^5–10^6 random inputs) + Lean negative witness/olean/lean4checker/F-0080 cleanup
+  - acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
+- `T-383` · impact 4 · L · tie 972 — UI P2 human-first home/flow: telemetry & dev chips behind Details/Settings; flatten god-menu; history click scroll-to-message + explicit insert (D-124)
+  - acceptance: UI code review 19.12; lead review; smallest tested slice; live CUA where UI changed; no redesign; report/commit; see docs/AGENT-ENV-UI-CODE-AUDIT-TRIAGE-20261219.md.
+- `T-356` · impact 4 · L · tie 971 — Knowledge Base R1: working notes with tags/links/goal+task refs, nested outline + graph; new «Заметки» window; links optional (unplaced allowed)
+  - acceptance: Smallest tested slice; report/commit; lead review; no new powers/agents/network; preserve existing gates and backwards compatibility. See docs/KNOWLEDGE-HISTORY-R0.md.
+- `T-376` · impact 4 · L · tie 970 — Unified entity inspector/work view: one task/goal shows queue state, goal, source/raw, history, comments, evidence, knowledge refs/context across tree/queue/Inbox
+  - acceptance: UI audit 19.12; lead review; smallest tested slice; no new powers; report/commit; follow UI-IMPACT-POLICY. See docs/AGENT-ENV-UI-AUDIT-TRIAGE-20261219.md.
+- `T-409` · impact 4 · L · tie 969 — P1 evidence artifact store: 118MB PNG out of git to artifact store/orphan; git sha256+link+thumbnail; new binary gate >X KB owner approval
+  - acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
+- `T-367` · impact 4 · L · tie 968 — Continuity Protocol R0: verified continuation state and handoff between executors (Phase 8; D-148)
   - acceptance: AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.
-- `T-382` · impact 4 · L · tie 94 — UI P1/P2 truthful errors + unified verdict + notification cap + confirm-dialog safety
-  - acceptance: UI code review 19.12; lead review; smallest tested slice; live CUA where UI changed; no redesign; report/commit; see docs/AGENT-ENV-UI-CODE-AUDIT-TRIAGE-20261219.md.
-- `T-383` · impact 4 · L · tie 88 — UI P2 human-first home/flow: telemetry & dev chips behind Details/Settings; flatten god-menu; history click scroll-to-message + explicit insert (D-124)
-  - acceptance: UI code review 19.12; lead review; smallest tested slice; live CUA where UI changed; no redesign; report/commit; see docs/AGENT-ENV-UI-CODE-AUDIT-TRIAGE-20261219.md.
-- `T-356` · impact 4 · L · tie 86 — Knowledge Base R1: working notes with tags/links/goal+task refs, nested outline + graph; new «Заметки» window; min 1 link
-  - acceptance: Smallest tested slice; report/commit; lead review; no new powers/agents/network; preserve existing gates and backwards compatibility. See docs/KNOWLEDGE-HISTORY-R0.md.
-- `T-376` · impact 4 · L · tie 85 — Unified entity inspector/work view: one task/goal shows queue state, goal, source/raw, history, comments, evidence, knowledge refs/context across tree/queue/Inbox
+- `T-396` · impact 3 · S · tie 967 — Security P1: head candidate dispatch branch + tests before admission; HSJ3 authenticity wording not cryptographic proof
+  - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
+- `T-377` · impact 3 · M · tie 966 — UI acceptance levels policy→gate: Visual / Interaction / Usability evidence, no screenshot=PASS; D-136 update to checklist/schema
   - acceptance: UI audit 19.12; lead review; smallest tested slice; no new powers; report/commit; follow UI-IMPACT-POLICY. See docs/AGENT-ENV-UI-AUDIT-TRIAGE-20261219.md.
-- `T-367` · impact 4 · L · tie 80 — Continuity Protocol R0: verified continuation state and handoff between executors (Phase 8; D-148)
-  - acceptance: AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.
-- `T-388` · impact 3 · S · tie 89 — UI P2 composer focus/border contrast: FOCUS 2px, TEXT_CAPTION on S3, focus vs nonfocus 1.5, blended token tests
-  - acceptance: UI static audit 19.12; lead review; smallest tested slice; live CUA; no redesign; no new powers; see docs/AGENT-ENV-UI-STATIC-AUDIT-TRIAGE-20261219.md.
-- `T-358` · impact 3 · S · tie 70 — Main-screen navigation: 3 top-level buttons Задачи / Знания / Входящие; remove crowded left expandable sidebar (D-142)
+- `T-359` · impact 3 · M · tie 965 — Two-contour principle D-141: agent_impact gate/checklist — machine contract for every feature, symmetric with ui_impact
   - acceptance: Smallest tested slice; report/commit; lead review; no new powers/agents/network; preserve existing gates and backwards compatibility. See docs/KNOWLEDGE-HISTORY-R0.md.
-- `T-377` · impact 3 · M · tie 91 — UI acceptance levels policy→gate: Visual / Interaction / Usability evidence, no screenshot=PASS; D-136 update to checklist/schema
+- `T-378` · impact 3 · M · tie 964 — Accessibility & motion measurement: WCAG 2.2 contrast 4.5/3, target sizes ≥24 aim 32–40, keyboard/focus, prefers-reduced-motion, screen-reader gap
   - acceptance: UI audit 19.12; lead review; smallest tested slice; no new powers; report/commit; follow UI-IMPACT-POLICY. See docs/AGENT-ENV-UI-AUDIT-TRIAGE-20261219.md.
-- `T-384` · impact 3 · M · tie 86 — UI P3 polish batch: type-scale gate, galley button width, Details width, env path privacy, copy/time, single live indicator, README/a11y name, slider presets, empty state
+- `T-406` · impact 3 · M · tie 963 — P1 canonical byte boundary: JCS+LF on seal boundary replaces per-file CRLF pins; EOL transport does not break digest tests
+  - acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
+- `T-398` · impact 3 · M · tie 962 — P2 current boot packet: generated CURRENT/BOOT, claim index, document taxonomy, AGENT-GUIDE build digest
+  - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
+- `T-408` · impact 3 · M · tie 961 — P1 instruments inventory/apoptosis: bin/INVENTORY.md, caught_by, D-114 rent; parts CI/secrets check and flaky quarantine
+  - acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
+- `T-399` · impact 3 · M · tie 960 — P2 goal_step declaration vs verified completion (H-026 only; H-027 settings honesty in T-387)
+  - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
+- `T-410` · impact 3 · M · tie 959 — P2 requirement↔invariant relevance + META-RATCHET current-state bytes gate; witness matrix/gate ecology research
+  - acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
+- `T-384` · impact 3 · M · tie 958 — UI P3 polish batch: type-scale gate, galley button width, Details width, env path privacy, copy/time, single live indicator, README/a11y name, slider presets, empty state
   - acceptance: UI code review 19.12; lead review; smallest tested slice; live CUA where UI changed; no redesign; report/commit; see docs/AGENT-ENV-UI-CODE-AUDIT-TRIAGE-20261219.md.
-- `T-378` · impact 3 · M · tie 82 — Accessibility & motion measurement: WCAG 2.2 contrast 4.5/3, target sizes ≥24 aim 32–40, keyboard/focus, prefers-reduced-motion, screen-reader gap
-  - acceptance: UI audit 19.12; lead review; smallest tested slice; no new powers; report/commit; follow UI-IMPACT-POLICY. See docs/AGENT-ENV-UI-AUDIT-TRIAGE-20261219.md.
-- `T-359` · impact 3 · M · tie 75 — Two-contour principle D-141: agent_impact gate/checklist — machine contract for every feature, symmetric with ui_impact
-  - acceptance: Smallest tested slice; report/commit; lead review; no new powers/agents/network; preserve existing gates and backwards compatibility. See docs/KNOWLEDGE-HISTORY-R0.md.
-- `T-369` · impact 2 · S · tie 87 — Reproducible UI source snapshots/patches for archived herness-ui-rs commits (67ffc3e and related) in evidence (audit P0)
-  - acceptance: AUDIT INBOX 19.12; lead review; smallest tested slice; no new powers; report/commit; preserve existing gates.
+- `T-397` · impact 3 · L · tie 957 — P2 module extraction by boundaries + cross-language parity map (app.rs, loopmod.rs, task_protocol.py, knowledge_refs.py)
+  - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
 
 ## Активные
 
@@ -193,9 +222,22 @@
   - вопрос не в очереди: Held by QF T-317 NO-GO/BLOCKED 0/4 and T-318 blocked: Code Workbench R0 is capability design, queued only after QF gates + QO proof; re-entry requires owner-approved QF measurement prereg; no capability work during hold.
 - `T-318` — QO ontology before capability: split loopmod + object model + anchor implementation + repair organ → Dynamic proof
   - вопрос не в очереди: QF T-317 NO-GO/BLOCKED 0/4 (E1 BLOCKED, E2/E6/E3 NOT_RUN): QO/capability/life-object held; re-entry only by separate owner-approved task/prereg with measured QF data and adjudication; sober read-only harness.
+- `T-358` — [MERGED -> T-383] Main-screen navigation: 3 top-level buttons Задачи / Знания / Входящие; remove crowded left expandable sidebar (D-142)
+  - вопрос не в очереди: MERGED into T-383; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-383.
+- `T-369` — [MERGED -> T-390] Reproducible UI source snapshots/patches for archived herness-ui-rs commits (67ffc3e and related) in evidence (audit P0)
+  - вопрос не в очереди: MERGED into T-390; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-390.
+- `T-373` — [MERGED -> T-359] Agent naturalness exam prereg: fresh executor with state+unread+legal_moves only, planted packet, protocol token weight, kill criteria (T-359 core)
+  - вопрос не в очереди: MERGED into T-359; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-359.
+- `T-375` — [MERGED -> T-381] UI P1/P2 fixes: scroll/overflow affordances (VF-343-2/-3/-6), active tab visibility (VF-343-5), narrow Goal Map hint/zoom verify (VF-343-1)
+  - вопрос не в очереди: MERGED into T-381; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-381.
+- `T-388` — [MERGED -> T-378] UI P2 composer focus/border contrast: FOCUS 2px, TEXT_CAPTION on S3, focus vs nonfocus 1.5, blended token tests
+  - вопрос не в очереди: MERGED into T-378; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-378.
+- `T-389` — [MERGED -> T-377] UI style gate artifact integration + P1/P2/P3 patches: theme blended contrast, composer relief contract, primary_btn galley; nightly→CI after fixes
+  - вопрос не в очереди: MERGED into T-377; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-377.
 
 ## Закрытые (последние)
 
+- `T-385` — PASS · 2026-12-19T02:17:14Z — UI P0 destructive actions: task/schedule delete confirmation+archive+undo+save-error surfaced; rename manual finish «Завершить вручную без проверки»
 - `T-362` — PASS · 2026-12-19T01:51:00Z — Agent Environment R0 Phase 0: coverage audit, call graph, authoritative writers and T-*/tq-* identity/dependency reconciliation
 - `T-360` — PASS · 2026-12-19T01:36:24Z — Task↔knowledge references: task_refs/knowledge_refs, auto «Справочники по теме» in task inspector and executor context
 - `T-357` — PASS · 2026-12-19T00:56:22Z — Unified Inbox R1: task|note atoms, auto-split owner chat/audit messages, Inbox triage flow; tasks first then knowledge (D-142)
@@ -215,7 +257,6 @@
 - `T-342` — PASS · 2026-12-18T17:08:05Z — D-137 Goal Map R2: clear hierarchy rails in tree + second view «Карта связей» (hierarchical node-link map, same goalmap data, shared inspector)
 - `T-341` — PASS · 2026-12-18T16:06:16Z — D-136 UI-impact gate: ui_impact/ui_note on new tasks, lead_cycle fail on unknown, ui_evidence for yes at close; human-proxy shell testing policy
 - `T-340` — PASS · 2026-12-18T15:26:51Z — D-135 R1: GTD «Входящие» — quick capture, persistent inbox, main-agent triage records, UI
-- `T-339` — PASS · 2026-12-18T06:39:25Z — D-131 R1: goal map in herness-ui — real persisted tree + owner edit/revisions + agent-visible contract
 
 ## Stuck-guard
 

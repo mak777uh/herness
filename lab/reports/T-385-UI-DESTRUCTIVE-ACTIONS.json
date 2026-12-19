@@ -1,0 +1,12 @@
+{
+ "task":"T-385 / UI P0 destructive actions — shared safe confirm, archive/undo, manual-finish rename",
+ "status":"PASS design + tested UI slice; ui_impact=yes; 6 temp-home screenshots + red→green logs; live CUA after deploy pending lead; no production data/deploy changes",
+ "ui":{"repo":"herness-ui-rs","commit":"c8e2a7f","exe_sha256":"49717b1e39831a729852aa7a48822cade218187836edc01f1683bfd4e0637e82","previous_installed_exe":"68ceed… (T-355-era, not T-385)"},
+ "tests":{"red":"t385-red.log unresolved safety module (tests first)","green":"195 lib + 18 bin + 6 integration tests/t385_safety.rs passed, 0 failed"},
+ "implemented":["src/safety.rs PendingConfirm model shared by task delete/schedule delete/manual finish; cancel primary/default; Enter/Escape cancel; only explicit confirm clicks","task delete Board::delete_archived archives to tasks-archive.jsonl, board lock, restore_deleted Undo + visible toast","schedule delete shared confirm; store.save error rollback+visible action_error; undo reinsert+save/rollback; toggle save errors surfaced","manual finish renamed «Завершить вручную без проверки» both buttons; confirm states verdict/evidence empty, not PASS/not T-347; existing Board::complete empty verdict/evidence unchanged","running in_progress task not deletable (UI, safety, board)"],
+ "screenshots":["screens/confirm-delete-task-1280x800.png","screens/confirm-delete-schedule-1280x800.png","screens/confirm-manual-finish-1280x800.png","screens/after-delete-task-undo-1280x800.png","screens/after-delete-schedule-undo-1280x800.png","screens/after-manual-finish-1280x800.png"],
+ "proof":"capture-manifest.json: after task confirm T-300 removed, archive contains T-300, task count 4→3; schedule list []; manual T-343 completed verdict='' evidence='' (not PASS); undo toast visible",
+ "not_claimed":["live CUA before/after (lead after deploy; CUA delegated approval unavailable)","deploy/active data changes","T-379 board compaction","T-347 acceptance change/done shortcut","global save cleanup/redesign/new powers","persistent schedule archive/undo across restart"],
+ "ui_evidence":"(T-385: lab/reports/T-385-UI-DESTRUCTIVE-ACTIONS.md; 6 temp-home screenshots + capture-manifest.json; UI commit c8e2a7f; live CUA by lead pending)",
+ "qf_hold":"T-317 NO-GO; T-318 blocked"
+}

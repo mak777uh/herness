@@ -1,0 +1,7 @@
+confirm-delete-task-1280x800 [1600, 1000] 357023 rc 0 None
+confirm-delete-schedule-1280x800 [1600, 1000] 425222 rc 0 None
+confirm-manual-finish-1280x800 [1600, 1000] 360688 rc 0 None
+after-delete-task-undo-1280x800 [1600, 1000] 327382 rc 0 ['sched-t385-1']
+after-delete-schedule-undo-1280x800 [1600, 1000] 368291 rc 0 []
+after-manual-finish-1280x800 [1600, 1000] 306061 rc 0 ['sched-t385-1']
+TOTAL 6 failures 0

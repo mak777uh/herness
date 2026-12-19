@@ -1,11 +1,11 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T01:51:00Z`; задач: 283; open: 29; active: 1; blocked: 56; done: 197; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T02:17:14Z`; задач: 304; open: 43; active: 1; blocked: 62; done: 198; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-385` — UI P0 destructive actions: task/schedule delete confirmation+archive+undo+save-error surfaced; rename manual finish «Завершить вручную без проверки»
-- acceptance: UI static audit 19.12; lead review; smallest tested slice; live CUA; no redesign; no new powers; see docs/AGENT-ENV-UI-STATIC-AUDIT-TRIAGE-20261219.md.
+- `T-390` — P0 green gate: repair broken links/absolute paths, external-evidence manifest with SHA, rerun gates --profile auto; coordinate board T-379
+- acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
 
 ## Активные
 

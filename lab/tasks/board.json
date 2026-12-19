@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T01:53:11Z",
+"updated_at": "2026-12-19T02:17:14Z",
 "tasks": [
 {
 "id": "T-101",
@@ -20521,25 +20521,112 @@
 "kind": "build",
 "goal": "UI static audit 4.1/8.1: BoardAction::Delete currently removes task with no confirm/archive/undo; schedule retain immediate; let _ = save swallows error. Red tests first; unified confirm with name/consequences; cancel default; archive where possible + Undo toast; save failure visible/truthful; running task undeletable; manual finish current empty verdict/evidence and rename to «Завершить вручную без проверки» + confirm. Per T-347 no new done shortcut; no silent loss. Live CUA before/after.",
 "acceptance": "UI static audit 19.12; lead review; smallest tested slice; live CUA; no redesign; no new powers; see docs/AGENT-ENV-UI-STATIC-AUDIT-TRIAGE-20261219.md.",
-"status": "claimed",
+"status": "done",
 "owner": "herness-dev",
 "impact": 5,
 "cost": "M",
 "tie": 99,
 "created_at": "2026-12-19T01:49:29Z",
 "claimed_at": "2026-12-19T01:53:11Z",
-"finished_at": null,
+"finished_at": "2026-12-19T02:17:14Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "file",
+"ref": "lab/reports/T-385-UI-DESTRUCTIVE-ACTIONS.md",
+"sha256": "b66521bc54c2bb78e211e8c41ecf36e1fb3a8bbad83abbfbe996fc2fc5dc06df"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-385-UI-DESTRUCTIVE-ACTIONS.json",
+"sha256": "a0ef4b7d080fa855f035d4e4fde2e82e203ac0d5b44c34dcc54ea8b6df238bb7"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-385-evidence/summary.json",
+"sha256": "126527807b681997a74c2ead27969933018c2651141c8b89913709f7f0804be6"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-385-evidence/T-385-UI-DESTRUCTIVE-ACTIONS.md",
+"sha256": "b66521bc54c2bb78e211e8c41ecf36e1fb3a8bbad83abbfbe996fc2fc5dc06df"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-385-evidence/t385-red.log",
+"sha256": "88e719dc06a58652e1a0dcfe274735309f3b69ca95f0b0a9c1a60337cdc527b5"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-385-evidence/t385-safety-tests.log",
+"sha256": "d94b0095ee9fb3a8509642729bfc16f6d036c57742e55d683068d4a02b755e3a"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-385-evidence/cargo-test-release.log",
+"sha256": "ec07c288cf07d859a11385149aa4998f94fee04ff4c1033dab5bfd166c8b8e2c"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-385-evidence/cargo-build-release.log",
+"sha256": "bbd7dabea7815df2a6942a16ce6aedc05814b929e2c445b74f7434099547ebab"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-385-evidence/capture-manifest.json",
+"sha256": "aba4fcadf03639bddaee318d131b8d3c05ef3e5fb611b623af85d4655804ec88"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-385-evidence/capture.log",
+"sha256": "88bc31aa62c08b9eddabc44633d70064179a6f5b227bceec352f1326b11ae640"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-385-evidence/capture_t385.py",
+"sha256": "6abd568db74847a3a4470b9c19280a704b761d1c2ebc3a976487edef9c512551"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-385-evidence/screens/after-delete-schedule-undo-1280x800.png",
+"sha256": "d24804395a78eb231a29bb46a4e0da6f5b901674750138428441aa777e5c1034"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-385-evidence/screens/after-delete-task-undo-1280x800.png",
+"sha256": "076fa5784895495d39e3384eb2472247f4aa94afada75f2522ec4cea50e23be2"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-385-evidence/screens/after-manual-finish-1280x800.png",
+"sha256": "a00c4f9b8b5ce812d0b4cf900ae3c2c26a797ca0789a07abf000d1713545befe"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-385-evidence/screens/confirm-delete-schedule-1280x800.png",
+"sha256": "1892141563228c4ceb110ae9d2bec275819ac103b2b0ecfe6bd70230543b1f8c"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-385-evidence/screens/confirm-delete-task-1280x800.png",
+"sha256": "6e24b11dd1062cf6d03a64d39dcfcb032ab39c2e9d1d0a55154555714304b594"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-385-evidence/screens/confirm-manual-finish-1280x800.png",
+"sha256": "055c093d3650716e36e119ec97b36fb978c4144c4071492cac02eeacd4ac63fd"
+}
+],
+"limitations": "Tested temp-home UI slice; live CUA before/after after deploy is lead (CUA delegated launch approval unavailable; installed live exe pre-T-385 not used for destructive actions); no production data/deploy changes; T-379 board >1MiB untouched; no T-347 acceptance change/done shortcut; no global cleanup of every let _=save outside delete/undo/schedule toggle; no redesign/new powers; schedule has no persistent archive/undo across restart; task archive append-only and restore logs event; CI may still fail unrelated big-files board/T-379; pointer warnings remaining are unrelated audit docs.",
 "reason": null,
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "yes",
-"ui_note": "Deletion/schedule/manual completion safety + texts."
+"ui_note": "Shared safe confirm for task delete/schedule delete/manual finish; cancel default, Enter/Esc cancel, archive+Undo toast, save errors visible, running task undeletable, manual finish renamed «Завершить вручную без проверки» with no-check/not-PASS confirm; 6 temp-home screenshots; live CUA after deploy by lead pending.",
+"ui_evidence": "(T-385 UI destructive actions: lab/reports/T-385-UI-DESTRUCTIVE-ACTIONS.md; 6 screenshots + capture-manifest.json; UI commit c8e2a7f; live CUA by lead pending)"
 },
 {
 "id": "T-386",

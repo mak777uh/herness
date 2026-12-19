@@ -1,0 +1,11 @@
+{
+  "task": "T-385 / UI P0 destructive actions",
+  "verdict": "PASS design + tested UI slice; ui_impact=yes; 6 temp-home screenshots + red→green; live CUA after deploy pending lead; no production data/deploy changes",
+  "ui": {
+    "repo": "herness-ui-rs",
+    "commit": "c8e2a7f",
+    "exe_sha256": "49717b1e39831a729852aa7a48822cade218187836edc01f1683bfd4e0637e82"
+  },
+  "tests": "195 lib + 18 bin + 6 integration; red log unresolved safety module first",
+  "implemented": "shared safe confirm name/consequences cancel default Enter/Esc cancel; task delete archive tasks-archive.jsonl + Undo restore; schedule delete confirm/save error rollback/Undo; manual finish renamed «Завершить вручную без проверки» + confirm no-check/not-PASS; running task undeletable; T-347 untouched"
+}

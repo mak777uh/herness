@@ -1,0 +1,200 @@
+{
+  "captured_at_utc": "2026-12-19T02:15:04.159491+00:00",
+  "task": "T-385 / UI P0 destructive actions screenshots",
+  "ui_worktree_head": "1a9656e3c4daadb4c49fec862a8f9772bbc98435",
+  "exe": "C:\\111\\herness-ui-rs\\target-t360\\release\\herness-ui.exe",
+  "exe_sha256": "49717b1e39831a729852aa7a48822cade218187836edc01f1683bfd4e0637e82",
+  "fixture": "T-345 temp-home/root + schedule sched-t385-1 (Утренний обзор, enabled) + tasks T-343 in_progress, T-300 pending, completed T-298/T-297; synthetic only; no production data",
+  "cases": [
+    {
+      "name": "confirm-delete-task-1280x800",
+      "file": "screens/confirm-delete-task-1280x800.png",
+      "width": 1280,
+      "height": 800,
+      "raw_size": [
+        1600,
+        1000
+      ],
+      "logical_size": "1280x800",
+      "env": {
+        "HERNESS_UI_T385_CONFIRM": "delete-task"
+      },
+      "exit": 0,
+      "elapsed_s": 5.31,
+      "bytes": 357023,
+      "sha256": "6e24b11dd1062cf6d03a64d39dcfcb032ab39c2e9d1d0a55154555714304b594",
+      "stderr_tail": ""
+    },
+    {
+      "name": "confirm-delete-schedule-1280x800",
+      "file": "screens/confirm-delete-schedule-1280x800.png",
+      "width": 1280,
+      "height": 800,
+      "raw_size": [
+        1600,
+        1000
+      ],
+      "logical_size": "1280x800",
+      "env": {
+        "HERNESS_UI_OPEN_PANEL": "schedule",
+        "HERNESS_UI_T385_CONFIRM": "delete-schedule"
+      },
+      "exit": 0,
+      "elapsed_s": 4.82,
+      "bytes": 425222,
+      "sha256": "1892141563228c4ceb110ae9d2bec275819ac103b2b0ecfe6bd70230543b1f8c",
+      "stderr_tail": ""
+    },
+    {
+      "name": "confirm-manual-finish-1280x800",
+      "file": "screens/confirm-manual-finish-1280x800.png",
+      "width": 1280,
+      "height": 800,
+      "raw_size": [
+        1600,
+        1000
+      ],
+      "logical_size": "1280x800",
+      "env": {
+        "HERNESS_UI_T385_CONFIRM": "manual-finish"
+      },
+      "exit": 0,
+      "elapsed_s": 4.68,
+      "bytes": 360688,
+      "sha256": "055c093d3650716e36e119ec97b36fb978c4144c4071492cac02eeacd4ac63fd",
+      "stderr_tail": ""
+    },
+    {
+      "name": "after-delete-task-undo-1280x800",
+      "file": "screens/after-delete-task-undo-1280x800.png",
+      "width": 1280,
+      "height": 800,
+      "raw_size": [
+        1600,
+        1000
+      ],
+      "logical_size": "1280x800",
+      "env": {
+        "HERNESS_UI_T385_CONFIRM": "delete-task",
+        "HERNESS_UI_T385_AUTOCONFIRM": "1"
+      },
+      "exit": 0,
+      "elapsed_s": 4.55,
+      "bytes": 327382,
+      "sha256": "076fa5784895495d39e3384eb2472247f4aa94afada75f2522ec4cea50e23be2",
+      "stderr_tail": "",
+      "tasks": {
+        "T-343": {
+          "status": "in_progress",
+          "verdict": null,
+          "evidence": null
+        },
+        "T-298": {
+          "status": "completed",
+          "verdict": "PASS",
+          "evidence": ""
+        },
+        "T-297": {
+          "status": "completed",
+          "verdict": "PASS",
+          "evidence": ""
+        }
+      },
+      "schedules": [
+        "sched-t385-1"
+      ],
+      "archive_has_deleted_task": true
+    },
+    {
+      "name": "after-delete-schedule-undo-1280x800",
+      "file": "screens/after-delete-schedule-undo-1280x800.png",
+      "width": 1280,
+      "height": 800,
+      "raw_size": [
+        1600,
+        1000
+      ],
+      "logical_size": "1280x800",
+      "env": {
+        "HERNESS_UI_OPEN_PANEL": "schedule",
+        "HERNESS_UI_T385_CONFIRM": "delete-schedule",
+        "HERNESS_UI_T385_AUTOCONFIRM": "1"
+      },
+      "exit": 0,
+      "elapsed_s": 4.53,
+      "bytes": 368291,
+      "sha256": "d24804395a78eb231a29bb46a4e0da6f5b901674750138428441aa777e5c1034",
+      "stderr_tail": "",
+      "tasks": {
+        "T-343": {
+          "status": "in_progress",
+          "verdict": null,
+          "evidence": null
+        },
+        "T-300": {
+          "status": "pending",
+          "verdict": null,
+          "evidence": null
+        },
+        "T-298": {
+          "status": "completed",
+          "verdict": "PASS",
+          "evidence": ""
+        },
+        "T-297": {
+          "status": "completed",
+          "verdict": "PASS",
+          "evidence": ""
+        }
+      },
+      "schedules": [],
+      "archive_has_deleted_task": false
+    },
+    {
+      "name": "after-manual-finish-1280x800",
+      "file": "screens/after-manual-finish-1280x800.png",
+      "width": 1280,
+      "height": 800,
+      "raw_size": [
+        1600,
+        1000
+      ],
+      "logical_size": "1280x800",
+      "env": {
+        "HERNESS_UI_T385_CONFIRM": "manual-finish",
+        "HERNESS_UI_T385_AUTOCONFIRM": "1"
+      },
+      "exit": 0,
+      "elapsed_s": 4.52,
+      "bytes": 306061,
+      "sha256": "a00c4f9b8b5ce812d0b4cf900ae3c2c26a797ca0789a07abf000d1713545befe",
+      "stderr_tail": "",
+      "tasks": {
+        "T-343": {
+          "status": "completed",
+          "verdict": "",
+          "evidence": ""
+        },
+        "T-300": {
+          "status": "pending",
+          "verdict": null,
+          "evidence": null
+        },
+        "T-298": {
+          "status": "completed",
+          "verdict": "PASS",
+          "evidence": ""
+        },
+        "T-297": {
+          "status": "completed",
+          "verdict": "PASS",
+          "evidence": ""
+        }
+      },
+      "schedules": [
+        "sched-t385-1"
+      ],
+      "archive_has_deleted_task": false
+    }
+  ]
+}
