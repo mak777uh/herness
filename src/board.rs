@@ -643,6 +643,53 @@ impl Board {
         Ok(())
     }
 
+    /// T-385: archive a non-running task before removing it from the board.
+    /// Returns the removed task so the UI can offer a truthful Undo toast.
+    pub fn delete_archived(&mut self, task_id: &str, actor: &str) -> Result<BoardTask, String> {
+        let actor_owned = actor.to_string();
+        let task_id_owned = task_id.to_string();
+        let paths = self.paths.clone();
+        let removed = locked(&paths, move |state, p| {
+            let index = state.tasks.iter().position(|t| t.id == task_id_owned)
+                .ok_or_else(|| format!("задача {task_id_owned} не найдена"))?;
+            if state.tasks[index].is_progress() {
+                return Err(format!("задача {task_id_owned} в работе — нельзя удалить (завершите/верните)"));
+            }
+            let task = state.tasks.remove(index);
+            append_line(
+                &p.archive,
+                &serde_json::to_value(ArchivedTask {
+                    task: task.clone(),
+                    archived_at: now_local(),
+                    archived_by: actor_owned.clone(),
+                }).map_err(|e| e.to_string())?,
+            )?;
+            log_event(p, "archived", &task.id, &actor_owned, "delete")?;
+            log_event(p, "deleted", &task.id, &actor_owned, "")?;
+            Ok(task)
+        })?;
+        self.reload();
+        Ok(removed)
+    }
+
+    /// T-385 Undo: restore a task removed by delete_archived(). The archive
+    /// line stays (append-only evidence); the active board gets the task back.
+    pub fn restore_deleted(&mut self, task: BoardTask, actor: &str) -> Result<(), String> {
+        let actor_owned = actor.to_string();
+        let paths = self.paths.clone();
+        locked(&paths, move |state, p| {
+            if state.tasks.iter().any(|t| t.id == task.id) {
+                return Err(format!("задача {} уже есть на доске", task.id));
+            }
+            let task_id = task.id.clone();
+            state.tasks.push(task);
+            log_event(p, "restored", &task_id, &actor_owned, "undo-delete")?;
+            Ok(())
+        })?;
+        self.reload();
+        Ok(())
+    }
+
     /// «Очистить выполненные»: completed → tasks-archive.jsonl, с доски убрать. Возвращает N.
     pub fn clear_completed(&mut self, actor: &str) -> Result<usize, String> {
         self.clear_completed_scope(None, actor)
@@ -1100,5 +1147,23 @@ mod tests {
         let cleared = board.set_plan(&task.id, Vec::new()).unwrap();
         assert!(cleared.plan.is_none(), "empty list clears the optional plan");
         let _ = fs::remove_dir_all(&data);
+    }
+
+    #[test]
+    fn t385_delete_archived_keeps_archive_and_restore_puts_task_back() {
+        let data = temp_data("t385-delete-archive");
+        let mut board = Board::load(&data);
+        let task = board.create("Удалить с архивом", "", "normal", "owner").unwrap();
+        let id = task.id.clone();
+        let removed = board.delete_archived(&id, "owner").unwrap();
+        assert_eq!(removed.id, id);
+        assert!(board.state.tasks.iter().all(|t| t.id != id));
+        let archive_path = data.join("tasks-archive.jsonl");
+        let archive = fs::read_to_string(&archive_path).unwrap();
+        assert!(archive.contains(&id), "archive must keep deleted task");
+        board.restore_deleted(removed, "owner").unwrap();
+        board.reload();
+        assert!(board.state.tasks.iter().any(|t| t.id == id), "undo restores task");
+        assert!(fs::read_to_string(&archive_path).unwrap().contains(&id), "archive remains append-only");
     }
 }

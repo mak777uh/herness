@@ -27,6 +27,7 @@ use herness_ui::taskqueue::{
 use herness_ui::taskcomments::{self, TaskCommentsStore, TaskCommentsSync};
 use herness_ui::taskhistory::{self, TaskHistoryStore, TaskHistorySync};
 use herness_ui::knowledge_refs::{self, KnowledgeRefsStore};
+use herness_ui::safety::{self, ConfirmDecision, ConfirmKey, ConfirmKind, PendingConfirm};
 use herness_ui::assignments::{self, AssignmentsStore, AssignmentsSync};
 use herness_ui::human;
 use herness_ui::live;
@@ -701,6 +702,12 @@ enum BoardAction {
     OpenChat(String, String),
 }
 
+#[derive(Clone, Debug)]
+enum UndoAction {
+    Task(BoardTask),
+    Schedule { item: ScheduleItem, index: usize },
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum SchedKind {
     Once,
@@ -983,6 +990,10 @@ pub struct HerenessApp {
     gtd_scroll_detail: bool,
     board_clear_done_confirm: Option<usize>,
     board_clear_all_confirm: Option<usize>,
+    /// T-385: shared safe confirm for task delete, schedule delete, manual finish.
+    pending_confirm: Option<PendingConfirm>,
+    /// T-385: last removed item for the visible Undo toast (task archive/restore or schedule re-insert).
+    undo_action: Option<UndoAction>,
     board_auto: bool,
     board_next_cell: usize,
     board_initialized: bool,
@@ -1336,7 +1347,9 @@ impl HerenessApp {
             .as_deref()
             == Some("1"),
         board_clear_done_confirm: None,
-            board_clear_all_confirm: None,
+        board_clear_all_confirm: None,
+        pending_confirm: None,
+        undo_action: None,
             board_auto: false,
             board_next_cell: 0,
             board_initialized: false,
@@ -3806,7 +3819,7 @@ impl HerenessApp {
                                 }
                             }
                             if task.is_progress() {
-                                if small_btn(ui, "Завершить").clicked() {
+                                if small_btn(ui, "Завершить вручную без проверки").clicked() {
                                     actions.push(BoardAction::Complete(task.id.clone()));
                                 }
                                 if small_btn(ui, "Вернуть").clicked() {
@@ -3893,18 +3906,11 @@ impl HerenessApp {
                     }
                 }
                 BoardAction::Complete(tid) => {
-                    let result = TaskResult {
-                        verdict: String::new(),
-                        answer: "завершено вручную (владелец)".to_string(),
-                        run_id: String::new(),
-                        evidence: String::new(),
-                    };
-                    match self.board.complete(&tid, "owner", Some(result)) {
-                        Ok(task) => self.notifications.push(format!(
-                            "Задача завершена вручную: {}",
-                            cells::truncate_title(&task.subject, 60)
-                        )),
-                        Err(err) => self.action_error = Some(format!("доска: {err}")),
+                    if let Some(task) = self.board.state.tasks.iter().find(|t| t.id == tid) {
+                        match PendingConfirm::manual_finish(&task.id, &task.subject) {
+                            Ok(confirm) => self.pending_confirm = Some(confirm),
+                            Err(err) => self.action_error = Some(format!("доска: {err}")),
+                        }
                     }
                 }
                 BoardAction::Release(tid) => {
@@ -3918,13 +3924,15 @@ impl HerenessApp {
                     }
                 }
                 BoardAction::Delete(tid) => {
-                    match self.board.delete(&tid, "owner") {
-                        Ok(()) => {
-                            if self.board_selected.as_deref() == Some(tid.as_str()) {
-                                self.board_selected = None;
+                    if let Some(task) = self.board.state.tasks.iter().find(|t| t.id == tid) {
+                        if task.is_progress() {
+                            self.action_error = Some("доска: задача в работе — удалить нельзя (сначала завершите или верните её)".to_string());
+                        } else {
+                            match PendingConfirm::delete_task(&task.id, &task.subject, false, true) {
+                                Ok(confirm) => self.pending_confirm = Some(confirm),
+                                Err(err) => self.action_error = Some(format!("доска: {err}")),
                             }
                         }
-                        Err(err) => self.action_error = Some(format!("доска: {err}")),
                     }
                 }
                 BoardAction::ClearCompleted => match self
@@ -5526,6 +5534,161 @@ impl HerenessApp {
 
     /// D-135/T-340: additive GTD «Входящие» modal — owner quick capture,
     /// newest-first inbox rows, detail and main-agent triage decisions.
+    /// T-385 dev-only screenshot hook (temp-home): open the shared confirm for
+    /// one named object; optional AUTOCONFIRM resolves it once for undo-toast tests.
+    fn t385_screenshot_hook(&mut self) {
+        if self.pending_confirm.is_some() {
+            if std::env::var("HERNESS_UI_T385_AUTOCONFIRM").ok().as_deref() == Some("1") {
+                let _ = std::env::remove_var("HERNESS_UI_T385_AUTOCONFIRM");
+                self.resolve_pending_confirm(ConfirmDecision::Confirm);
+            }
+            return;
+        }
+        let Ok(spec) = std::env::var("HERNESS_UI_T385_CONFIRM") else { return; };
+        let _ = std::env::remove_var("HERNESS_UI_T385_CONFIRM");
+        let confirm = match spec.as_str() {
+            "delete-task" => self.board.state.tasks.iter().find(|t| !t.is_progress())
+                .and_then(|t| PendingConfirm::delete_task(&t.id, &t.subject, false, true).ok()),
+            "delete-schedule" => self.store.state.schedules.first()
+                .and_then(|s| PendingConfirm::delete_schedule(&s.id, &s.title, s.enabled).ok()),
+            "manual-finish" => self.board.state.tasks.iter().find(|t| t.is_progress())
+                .and_then(|t| PendingConfirm::manual_finish(&t.id, &t.subject).ok()),
+            _ => None,
+        };
+        if let Some(confirm) = confirm { self.pending_confirm = Some(confirm); }
+    }
+
+    /// T-385: one shared confirm modal for task delete, schedule delete and
+    /// manual completion. Cancel is default; Enter/Escape cancel; only the
+    /// explicit confirm button proceeds.
+    fn pending_confirm_ui(&mut self, ctx: &egui::Context) {
+        let Some(confirm) = self.pending_confirm.clone() else { return; };
+        let mut cancel = false;
+        let mut confirm_clicked = false;
+        egui::Modal::new(egui::Id::new("t385-pending-confirm"))
+            .frame(Frame::new().fill(PANEL).stroke(Stroke::new(1.0, theme::BORDER_STRONG))
+                .corner_radius(CornerRadius::same(12)).inner_margin(Margin::symmetric(18, 14)))
+            .show(ctx, |ui| {
+                ui.set_width(520.0);
+                ui.label(RichText::new(&confirm.title).size(herness_ui::typography::px(18.0))
+                    .strong().color(TEXT));
+                ui.add_space(6.0);
+                ui.add(Label::new(RichText::new(&confirm.body).color(TEXT)
+                    .size(herness_ui::typography::px(13.0))).wrap());
+                ui.add_space(8.0);
+                ui.label(RichText::new("По умолчанию — Отмена; Enter и Esc отменяют.")
+                    .color(DIM).size(herness_ui::typography::px(11.0)));
+                ui.add_space(6.0);
+                ui.horizontal(|ui| {
+                    if primary_btn(ui, "Отмена", true).clicked() { cancel = true; }
+                    if ui.add(egui::Button::new(RichText::new(&confirm.confirm_label)
+                        .size(herness_ui::typography::px(13.0)).strong())
+                        .fill(theme::DANGER_TINT).stroke(Stroke::new(1.0, theme::DANGER_BORDER)))
+                        .clicked() { confirm_clicked = true; }
+                });
+            });
+        if ctx.input(|i| i.key_pressed(Key::Enter)) {
+            if safety::confirm_key_decision(ConfirmKey::Enter) == ConfirmDecision::Cancel { cancel = true; }
+        }
+        if ctx.input(|i| i.key_pressed(Key::Escape)) {
+            if safety::confirm_key_decision(ConfirmKey::Escape) == ConfirmDecision::Cancel { cancel = true; }
+        }
+        if cancel { self.resolve_pending_confirm(ConfirmDecision::Cancel); }
+        else if confirm_clicked { self.resolve_pending_confirm(ConfirmDecision::Confirm); }
+    }
+
+    fn resolve_pending_confirm(&mut self, decision: ConfirmDecision) {
+        let Some(confirm) = self.pending_confirm.take() else { return; };
+        if decision != ConfirmDecision::Confirm { return; }
+        match confirm.kind {
+            ConfirmKind::DeleteTask => {
+                match self.board.delete_archived(&confirm.id, "owner") {
+                    Ok(task) => {
+                        if self.board_selected.as_deref() == Some(task.id.as_str()) {
+                            self.board_selected = None;
+                        }
+                        let subject = task.subject.clone();
+                        self.undo_action = Some(UndoAction::Task(task));
+                        self.notifications.push(format!(
+                            "Задача удалена (архив сохранён): {}",
+                            cells::truncate_title(&subject, 60)
+                        ));
+                    }
+                    Err(err) => self.action_error = Some(format!("доска: не удалось удалить: {err}")),
+                }
+            }
+            ConfirmKind::DeleteSchedule => self.delete_schedule_confirmed(&confirm.id),
+            ConfirmKind::ManualFinish => {
+                let result = TaskResult {
+                    verdict: String::new(),
+                    answer: "завершено вручную (владелец)".to_string(),
+                    run_id: String::new(),
+                    evidence: String::new(),
+                };
+                match self.board.complete(&confirm.id, "owner", Some(result)) {
+                    Ok(task) => self.notifications.push(format!(
+                        "Завершена вручную без проверки (не PASS): {}",
+                        cells::truncate_title(&task.subject, 60)
+                    )),
+                    Err(err) => self.action_error = Some(format!("доска: {err}")),
+                }
+            }
+        }
+    }
+
+    fn delete_schedule_confirmed(&mut self, id: &str) {
+        let Some(index) = self.store.state.schedules.iter().position(|s| s.id == id) else {
+            self.action_error = Some("расписание уже удалено".to_string());
+            return;
+        };
+        let item = self.store.state.schedules.remove(index);
+        if let Err(err) = self.store.save() {
+            self.store.state.schedules.insert(index.min(self.store.state.schedules.len()), item);
+            self.action_error = Some(safety::save_error_text("Расписание", &err));
+            return;
+        }
+        let title = item.title.clone();
+        self.undo_action = Some(UndoAction::Schedule { item, index });
+        self.notifications.push(format!(
+            "Расписание удалено: {}. Можно отменить.",
+            cells::truncate_title(&title, 60)
+        ));
+    }
+
+    fn undo_last_delete(&mut self) {
+        let Some(action) = self.undo_action.take() else { return; };
+        match action {
+            UndoAction::Task(task) => match self.board.restore_deleted(task.clone(), "owner") {
+                Ok(()) => self.notifications.push(format!(
+                    "Удаление отменено: задача возвращена: {}",
+                    cells::truncate_title(&task.subject, 60)
+                )),
+                Err(err) => {
+                    self.undo_action = Some(UndoAction::Task(task));
+                    self.action_error = Some(format!("доска: не удалось вернуть задачу: {err}"));
+                }
+            },
+            UndoAction::Schedule { item, index } => {
+                let pos = index.min(self.store.state.schedules.len());
+                let id = item.id.clone();
+                let title = item.title.clone();
+                self.store.state.schedules.insert(pos, item.clone());
+                if let Err(err) = self.store.save() {
+                    if let Some(p) = self.store.state.schedules.iter().position(|s| s.id == id) {
+                        self.store.state.schedules.remove(p);
+                    }
+                    self.undo_action = Some(UndoAction::Schedule { item, index });
+                    self.action_error = Some(safety::save_error_text("Расписание", &err));
+                    return;
+                }
+                self.notifications.push(format!(
+                    "Удаление отменено: расписание возвращено: {}",
+                    cells::truncate_title(&title, 60)
+                ));
+            }
+        }
+    }
+
     fn gtd_ui(&mut self, ctx: &egui::Context) {
         if !self.gtd_open {
             return;
@@ -6781,11 +6944,17 @@ impl HerenessApp {
             if let Some(item) = self.store.state.schedules.iter_mut().find(|s| s.id == id) {
                 item.enabled = enabled;
             }
-            let _ = self.store.save();
+            if let Err(err) = self.store.save() {
+                self.action_error = Some(safety::save_error_text("Расписание", &err));
+            }
         }
         if let Some(id) = delete {
-            self.store.state.schedules.retain(|s| s.id != id);
-            let _ = self.store.save();
+            if let Some(item) = self.store.state.schedules.iter().find(|s| s.id == id) {
+                match PendingConfirm::delete_schedule(&item.id, &item.title, item.enabled) {
+                    Ok(confirm) => self.pending_confirm = Some(confirm),
+                    Err(err) => self.action_error = Some(format!("расписание: {err}")),
+                }
+            }
         }
         if let Some(id) = run_now {
             let item = self.store.state.schedules.iter().find(|s| s.id == id).cloned();
@@ -7473,6 +7642,8 @@ impl eframe::App for HerenessApp {
         self.goal_map_ui(&ctx);
         self.task_comments_ui(&ctx);
         self.gtd_ui(&ctx);
+        self.t385_screenshot_hook();
+        self.pending_confirm_ui(&ctx);
         self.dense_tasks_ui(&ctx);
         self.shortcuts_help_ui(&ctx);
     }
@@ -8189,6 +8360,30 @@ impl HerenessApp {
                 self.notifications.clear();
             }
             ui.add_space(6.0);
+        }
+
+        if let Some(action) = &self.undo_action {
+            let desc = match action {
+                UndoAction::Task(task) => format!(
+                    "Задача «{}» удалена; архив сохранён. Вернуть на доску?",
+                    cells::truncate_title(&task.subject, 60)
+                ),
+                UndoAction::Schedule { item, .. } => format!(
+                    "Расписание «{}» удалено. Вернуть?",
+                    cells::truncate_title(&item.title, 60)
+                ),
+            };
+            let mut undo_clicked = false;
+            Frame::new().fill(theme::WARN_TINT).stroke(Stroke::new(1.0, theme::WARN_BORDER))
+                .corner_radius(CornerRadius::same(10)).inner_margin(Margin::symmetric(12, 8))
+                .show(ui, |ui| {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(RichText::new(desc).color(TEXT).size(herness_ui::typography::px(13.0)).strong());
+                        if small_btn(ui, "Отменить").clicked() { undo_clicked = true; }
+                    });
+                });
+            ui.add_space(6.0);
+            if undo_clicked { self.undo_last_delete(); }
         }
 
         // плашка цели активной сессии
@@ -12711,8 +12906,8 @@ fn board_group_ui(
                     "in_progress" => {
                         ui.horizontal_wrapped(|ui| {
                             if ui
-                                .small_btn_ui("Завершить")
-                                .on_hover_text("Завершить вручную (без прогона) — результат «завершено владельцем»")
+                                .small_btn_ui("Завершить вручную без проверки")
+                                .on_hover_text("Завершить вручную без проверки: verdict/evidence пустые, это не PASS")
                                 .clicked()
                             {
                                 actions.push(BoardAction::Complete(task.id.clone()));
