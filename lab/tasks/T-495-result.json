@@ -22,5 +22,15 @@
       "ref": "cargo +stable-x86_64-pc-windows-gnu test --release --bin herness-ui automation_ui_tests -> 1 passed; build --release rc0",
       "rc": 0
     }
-  ]
+  ],
+  "ui_evidence": {
+    "changed": "herness-ui-rs src/app.rs: new button «Задачи автоматизации» + modal automation_ui() with «Этот агент» / «Все агенты» filter and per-timer actions; automation_open/automation_scope fields",
+    "how_checked": "cargo +gnu check/build --release rc0; headless egui test automation_ui_tests 1 passed; NOT deployed to live GUI, no live CUA screenshot",
+    "levels": {
+      "visual": "not verified (headless render only)",
+      "interaction": "not verified live (code + test for filtering only)",
+      "usability": "not verified"
+    },
+    "commit": "8481cc0 (local C:/111/herness-ui-rs master; push 403)"
+  }
 }
