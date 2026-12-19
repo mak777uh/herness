@@ -937,7 +937,8 @@
    "id": "test_web_search_r0.py",
    "path": "tests/test_web_search_r0.py",
    "runner": "unittest",
-   "minimum_checks": 35
+   "minimum_collected": 35,
+   "minimum_executed": 35
   }
  ],
  "rust": [
