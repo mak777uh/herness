@@ -1,0 +1,92 @@
+{
+  "schema": "herness.tool-call-hooks.v1",
+  "deny": {
+    "schema": "herness.tool-call-hooks.v1",
+    "event": "pre_tool",
+    "call_id": "c1",
+    "decision": "deny",
+    "reason": "lease-required",
+    "args_digest": "args-sha",
+    "handled_by": [
+      "audit",
+      "lease"
+    ],
+    "errors": []
+  },
+  "allow": {
+    "schema": "herness.tool-call-hooks.v1",
+    "event": "pre_tool",
+    "call_id": "c2",
+    "decision": "allow",
+    "reason": "",
+    "args_digest": "args-sha",
+    "handled_by": [
+      "audit",
+      "lease"
+    ],
+    "errors": []
+  },
+  "post": {
+    "schema": "herness.tool-call-hooks.v1",
+    "event": "post_tool",
+    "call_id": "c2",
+    "decision": "allow",
+    "reason": "",
+    "args_digest": "",
+    "handled_by": [
+      "post"
+    ],
+    "errors": []
+  },
+  "ordered": [
+    "audit",
+    "lease",
+    "audit",
+    "lease",
+    "post"
+  ],
+  "history": [
+    {
+      "call_id": "c1",
+      "agent": "agent",
+      "cell": "browser",
+      "tool": "click",
+      "capability": "browser.observe",
+      "args_digest": "args-sha",
+      "decision": "deny",
+      "reason": "lease-required",
+      "result_digest": "",
+      "error": "",
+      "phase": "pre_tool",
+      "seq": 1
+    },
+    {
+      "call_id": "c2",
+      "agent": "agent",
+      "cell": "web",
+      "tool": "search",
+      "capability": "browser.observe",
+      "args_digest": "args-sha",
+      "decision": "allow",
+      "reason": "",
+      "result_digest": "",
+      "error": "",
+      "phase": "pre_tool",
+      "seq": 2
+    },
+    {
+      "call_id": "c2",
+      "agent": "",
+      "cell": "",
+      "tool": "search",
+      "capability": "",
+      "args_digest": "",
+      "decision": "completed",
+      "reason": "",
+      "result_digest": "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+      "error": "",
+      "phase": "post_tool",
+      "seq": 3
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+test_allowlist_unknown_events_ignored (__main__.TelemetryTests.test_allowlist_unknown_events_ignored) ... ok
+test_count_increment_and_invalid (__main__.TelemetryTests.test_count_increment_and_invalid) ... ok
+test_disabled_by_default (__main__.TelemetryTests.test_disabled_by_default) ... ok
+test_event_name_sanitize_and_reset (__main__.TelemetryTests.test_event_name_sanitize_and_reset) ... ok
+test_max_distinct_cap (__main__.TelemetryTests.test_max_distinct_cap) ... ok
+test_no_posthog_import (__main__.TelemetryTests.test_no_posthog_import) ... ok
+test_opt_in_exact_env_only (__main__.TelemetryTests.test_opt_in_exact_env_only) ... ok
+test_properties_values_never_stored_and_sensitive_keys_dropped (__main__.TelemetryTests.test_properties_values_never_stored_and_sensitive_keys_dropped) ... ok
+test_thread_safety (__main__.TelemetryTests.test_thread_safety) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.005s
+
+OK

@@ -1,0 +1,58 @@
+{
+  "verdict": "PASS",
+  "ui_impact": "no",
+  "ui_note": "Pure Python classifier only; no UI change.",
+  "agent_impact": "yes",
+  "agent_note": "Agent-facing typed provider error contract (herness.provider-error.v1): classify_provider_error -> kind/retry_after_ms/reset_at/retryable/sanitized_message; not wired into runtime.",
+  "agent_evidence": [
+    "core/provider_errors.py classify_provider_error/ProviderError/sanitize_text/KINDS",
+    "tests/test_t476_provider_errors.py 23/23: positive samples + negative non-retryable billing/auth/invalid_request + secret sanitization",
+    "lab/tasks/T-476-evidence/sample-classify.json"
+  ],
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "tests/test_t476_provider_errors.py: 23/23 OK (OpenAI/Anthropic/DeepSeek/Qwen-like samples; rate/billing/usage/auth/invalid/overloaded/transient/unknown; Retry-After seconds/float/HTTP-date, retry-after-ms, x-ratelimit-reset/reset-at; reset_at hints; secret sanitization)",
+      "rc": 0,
+      "sha256": "8c81ac26c8fa052996ea2a2ab2dfbda16e4c77cfe3f97dfcae5bd44188a67069"
+    },
+    {
+      "kind": "command",
+      "ref": "sample classify 9 representative cases -> sample-classify.json (rate_limit retry 2000ms, billing not retryable, auth secret masked, overloaded/usage reset_at)",
+      "rc": 0,
+      "sha256": "dbb38f337bb7ecaaa2ad2f976dd0fc05a405ce2c66773583409aed908d5ba19e"
+    },
+    {
+      "kind": "file",
+      "ref": "core/provider_errors.py",
+      "sha256": "26b7d73e43c3e4c1b5a764ddff82dd6222cc2b2fd4d21dc40db776f1a6c9bbb8"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_t476_provider_errors.py",
+      "sha256": "e8f29c8d977fd69daffd914c3c983a73ff3b56fc615401fdce790ee53606d2da"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-476-evidence/unittest-t476.log",
+      "sha256": "8c81ac26c8fa052996ea2a2ab2dfbda16e4c77cfe3f97dfcae5bd44188a67069"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-476-evidence/sample-classify.json",
+      "sha256": "dbb38f337bb7ecaaa2ad2f976dd0fc05a405ce2c66773583409aed908d5ba19e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-476-evidence/summary.json",
+      "sha256": "cad4c48f0e663cc4f0cecd25e2c7b6f91a89113feb6052ce8aeab8fb48f8b9aa"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-476-EXECUTOR.md",
+      "sha256": "0819840ec616cf553842f4ca9d9ef90fa5653b74503d590f8ec1a87dff7342ea"
+    }
+  ],
+  "limitations": "Pure heuristic classifier over status/headers/body strings, not official provider parsers; quota kind in enum not emitted separately (usage_limit/billing); HTTP-date Retry-After without injected now_ms uses wall clock; relative reset without now_ms -> None; not wired to http_provider/web_call_budget; no network/LLM.",
+  "reason": "Implemented core/provider_errors.py: classify_provider_error(status, headers, body) -> ProviderError(kind usage_limit|rate_limit|billing|quota|auth|invalid_request|overloaded|transient|unknown, retry_after_ms, reset_at, retryable, sanitized_message, provider_code) parsing Retry-After/retry-after-ms/x-ratelimit-* headers and JSON/text error codes for OpenAI/Anthropic/DeepSeek/Qwen-like payloads, sanitizing secrets; usage/billing/quota non-retryable; 23/23 deterministic tests + samples."
+}

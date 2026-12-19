@@ -1,0 +1,92 @@
+{
+  "openai_rate_limit": {
+    "schema": "herness.provider-error.v1",
+    "kind": "rate_limit",
+    "retry_after_ms": 2000,
+    "reset_at": "2023-11-14T22:13:22Z",
+    "retryable": true,
+    "sanitized_message": "Rate limit reached for gpt-4o",
+    "provider_code": "rate_limit_exceeded",
+    "status": 429
+  },
+  "openai_insufficient_quota": {
+    "schema": "herness.provider-error.v1",
+    "kind": "billing",
+    "retry_after_ms": null,
+    "reset_at": null,
+    "retryable": false,
+    "sanitized_message": "You exceeded your current quota, please check your plan and billing details.",
+    "provider_code": "insufficient_quota",
+    "status": 429
+  },
+  "openai_invalid_key": {
+    "schema": "herness.provider-error.v1",
+    "kind": "auth",
+    "retry_after_ms": null,
+    "reset_at": null,
+    "retryable": false,
+    "sanitized_message": "Incorrect API key provided: <SECRET>",
+    "provider_code": "invalid_api_key",
+    "status": 401
+  },
+  "anthropic_rate_limit": {
+    "schema": "herness.provider-error.v1",
+    "kind": "rate_limit",
+    "retry_after_ms": 15000,
+    "reset_at": "2023-11-14T22:13:35Z",
+    "retryable": true,
+    "sanitized_message": "Number of request tokens has exceeded your per-minute rate limit.",
+    "provider_code": "rate_limit_error",
+    "status": 429
+  },
+  "anthropic_overloaded": {
+    "schema": "herness.provider-error.v1",
+    "kind": "overloaded",
+    "retry_after_ms": null,
+    "reset_at": null,
+    "retryable": true,
+    "sanitized_message": "Overloaded",
+    "provider_code": "overloaded_error",
+    "status": 529
+  },
+  "deepseek_insufficient_balance": {
+    "schema": "herness.provider-error.v1",
+    "kind": "billing",
+    "retry_after_ms": null,
+    "reset_at": null,
+    "retryable": false,
+    "sanitized_message": "Insufficient Balance",
+    "provider_code": "invalid_request_error",
+    "status": 402
+  },
+  "qwen_rate_limit": {
+    "schema": "herness.provider-error.v1",
+    "kind": "rate_limit",
+    "retry_after_ms": null,
+    "reset_at": null,
+    "retryable": true,
+    "sanitized_message": "Requests rate limit exceeded",
+    "provider_code": "rate_limit_exceeded",
+    "status": 429
+  },
+  "qwen_free_quota": {
+    "schema": "herness.provider-error.v1",
+    "kind": "billing",
+    "retry_after_ms": null,
+    "reset_at": null,
+    "retryable": false,
+    "sanitized_message": "The free quota has been exhausted. Please buy quota package or switch to a paid model.",
+    "provider_code": "",
+    "status": 400
+  },
+  "plain_usage_limit_reset": {
+    "schema": "herness.provider-error.v1",
+    "kind": "usage_limit",
+    "retry_after_ms": null,
+    "reset_at": "2026-01-02T00:00:00Z",
+    "retryable": false,
+    "sanitized_message": "You've hit your usage limit. Your limit will reset at 2026-01-02T00:00:00Z",
+    "provider_code": "",
+    "status": 429
+  }
+}

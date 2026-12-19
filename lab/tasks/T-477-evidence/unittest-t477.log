@@ -1,0 +1,14 @@
+test_as_dict_schema (__main__.HookTests.test_as_dict_schema) ... ok
+test_context_fields_and_args_digest (__main__.HookTests.test_context_fields_and_args_digest) ... ok
+test_exception_does_not_escape_and_fail_closed (__main__.HookTests.test_exception_does_not_escape_and_fail_closed) ... ok
+test_history_bounded_and_snapshot (__main__.HookTests.test_history_bounded_and_snapshot) ... ok
+test_post_refusal_error_phases (__main__.HookTests.test_post_refusal_error_phases) ... ok
+test_pre_deny_precedence_stops_further_hooks (__main__.HookTests.test_pre_deny_precedence_stops_further_hooks) ... ok
+test_pre_ordering_and_allow_default (__main__.HookTests.test_pre_ordering_and_allow_default) ... ok
+test_register_validation_and_ordered_priority (__main__.HookTests.test_register_validation_and_ordered_priority) ... ok
+test_rewrite_args_digest_and_deny_overrides_rewrite (__main__.HookTests.test_rewrite_args_digest_and_deny_overrides_rewrite) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.001s
+
+OK

@@ -1,0 +1,15 @@
+{
+  "task": "T-478",
+  "date": "2026-12-19",
+  "tests": "9/9 OK",
+  "default_enabled": false,
+  "optin_counters": {
+    "tool.call": 2
+  },
+  "sha256": {
+    "core/telemetry_opt_in.py": "0290f5f7f7980b55d804c0c49f667b3a489bba074c7f21ca8471a204a1cf7e6c",
+    "tests/test_t478_telemetry_opt_in.py": "07d0729add42452d5861f7ea809cde4e0ad2fb2a2f229e5ad0e12b6acc0debff",
+    "lab/tasks/T-478-evidence/unittest-t478.log": "aa7ca6c495e399d97aafe572dbde1dd56357495f9cc641ee416a833d226c122d",
+    "lab/tasks/T-478-evidence/sample-telemetry.json": "062b2cd1d094c3a38355ea9a39ce9a243fe266adcca7edc0efa2d7d666eb6dab"
+  }
+}

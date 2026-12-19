@@ -1,0 +1,18 @@
+{
+  "task": "T-476",
+  "date": "2026-12-19",
+  "tests": "23/23 OK",
+  "kinds": [
+    "auth",
+    "billing",
+    "overloaded",
+    "rate_limit",
+    "usage_limit"
+  ],
+  "sha256": {
+    "core/provider_errors.py": "26b7d73e43c3e4c1b5a764ddff82dd6222cc2b2fd4d21dc40db776f1a6c9bbb8",
+    "tests/test_t476_provider_errors.py": "e8f29c8d977fd69daffd914c3c983a73ff3b56fc615401fdce790ee53606d2da",
+    "lab/tasks/T-476-evidence/unittest-t476.log": "8c81ac26c8fa052996ea2a2ab2dfbda16e4c77cfe3f97dfcae5bd44188a67069",
+    "lab/tasks/T-476-evidence/sample-classify.json": "dbb38f337bb7ecaaa2ad2f976dd0fc05a405ce2c66773583409aed908d5ba19e"
+  }
+}

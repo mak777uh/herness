@@ -1,0 +1,58 @@
+{
+  "verdict": "PASS",
+  "ui_impact": "no",
+  "ui_note": "Pure Python boundary helper only; no UI change.",
+  "agent_impact": "yes",
+  "agent_note": "Agent-facing file edit containment contract (herness.file-edit-boundary.v1): resolve(root, rel_path) -> Decision allowed/code/canonical_path; protected .git/.ssh/.env/*.pem/*.key/credentials/secrets; traversal/absolute/symlink/junction typed refusals; not wired to runtime.",
+  "agent_evidence": [
+    "core/file_edit_boundary.py resolve/is_allowed/Decision/PROTECTED_*",
+    "tests/test_t475_file_edit_boundary.py 8 ran: 7 OK + 1 skipped symlink privilege; negative protected/traversal/absolute,junction; positive allowed/new",
+    "lab/tasks/T-475-evidence/sample-boundary.json"
+  ],
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "tests/test_t475_file_edit_boundary.py: 8 tests ran, 7 OK + 1 skipped (symlink creation not permitted in environment); junction escape test executed per log; allowed normal/new path; absolute/traversal/protected .git/.ssh/.env/pem/key/credentials refused; must_exist; bad-input",
+      "rc": 0,
+      "sha256": "bbb1291b072e28ae7d331bb01cc7cbe868bbe6aaf5a5dfb056135ab52af17146"
+    },
+    {
+      "kind": "command",
+      "ref": "sample boundary decisions -> sample-boundary.json (allowed src/app.py + src/new.py; refused absolute/traversal/.git/.ssh/.env/.pem/.key/credentials with typed codes)",
+      "rc": 0,
+      "sha256": "3dac74c2e9931f07b71fd2498ab444197089add3f3c9a4c114f9328075ba78ea"
+    },
+    {
+      "kind": "file",
+      "ref": "core/file_edit_boundary.py",
+      "sha256": "1c608c80a953c04135b07082510bffbd0bb8ae1c56734f38117013f2ca54e539"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_t475_file_edit_boundary.py",
+      "sha256": "25de2bcb152706b4b8835c19c18201d9067fa6d6151f486e99b9c12cac4c516e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-475-evidence/unittest-t475.log",
+      "sha256": "bbb1291b072e28ae7d331bb01cc7cbe868bbe6aaf5a5dfb056135ab52af17146"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-475-evidence/sample-boundary.json",
+      "sha256": "3dac74c2e9931f07b71fd2498ab444197089add3f3c9a4c114f9328075ba78ea"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-475-evidence/summary.json",
+      "sha256": "af691656d3e9abf9392a9423ba76117a06061c5a8c0fb952c9c0ebd5c71925a6"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-475-EXECUTOR.md",
+      "sha256": "147265f5e9df659e6c880a18655920a5f574ac5e6c79b15feafbad658a031f50"
+    }
+  ],
+  "limitations": "Symlink-escape test skipped in this environment (symlink creation not permitted); junction escape exercised only if mklink /J permitted; realpath/lstat check is TOCTOU-prone if used between check and write (no runtime wiring); no network; protected list heuristic; Unicode normalization not tested.",
+  "reason": "Implemented core/file_edit_boundary.py: resolve(root, rel_path) with realpath containment under workspace root, typed refusals absolute-not-relative/traversal/protected-path/symlink-escape/junction-escape/outside-root/not-exists/bad-input, protected names .git/.ssh/.env/*.pem/*.key/credentials/secrets; deterministic temp tests 7 OK + 1 skipped (symlink privilege) + samples; not wired."
+}

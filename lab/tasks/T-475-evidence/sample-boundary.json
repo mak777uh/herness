@@ -1,0 +1,75 @@
+{
+  "schema": "herness.file-edit-boundary.v1",
+  "samples": {
+    "allowed_file": {
+      "schema": "herness.file-edit-boundary.v1",
+      "allowed": true,
+      "code": "ok",
+      "canonical_path": "C:\\Users\\Admin\\AppData\\Local\\Temp\\t475-sample-aryqtqoy\\ws\\src\\app.py",
+      "detail": "inside workspace root"
+    },
+    "allowed_new": {
+      "schema": "herness.file-edit-boundary.v1",
+      "allowed": true,
+      "code": "ok",
+      "canonical_path": "C:\\Users\\Admin\\AppData\\Local\\Temp\\t475-sample-aryqtqoy\\ws\\src\\new.py",
+      "detail": "inside workspace root"
+    },
+    "absolute": {
+      "schema": "herness.file-edit-boundary.v1",
+      "allowed": false,
+      "code": "absolute-not-relative",
+      "canonical_path": "",
+      "detail": "path must be relative to workspace root"
+    },
+    "traversal": {
+      "schema": "herness.file-edit-boundary.v1",
+      "allowed": false,
+      "code": "traversal",
+      "canonical_path": "",
+      "detail": "'..' segments are not allowed"
+    },
+    "git": {
+      "schema": "herness.file-edit-boundary.v1",
+      "allowed": false,
+      "code": "protected-path",
+      "canonical_path": "C:\\Users\\Admin\\AppData\\Local\\Temp\\t475-sample-aryqtqoy\\ws\\.git\\config",
+      "detail": "protected segment: .git"
+    },
+    "ssh": {
+      "schema": "herness.file-edit-boundary.v1",
+      "allowed": false,
+      "code": "protected-path",
+      "canonical_path": "C:\\Users\\Admin\\AppData\\Local\\Temp\\t475-sample-aryqtqoy\\ws\\.ssh\\id_rsa",
+      "detail": "protected segment: .ssh"
+    },
+    "env": {
+      "schema": "herness.file-edit-boundary.v1",
+      "allowed": false,
+      "code": "protected-path",
+      "canonical_path": "C:\\Users\\Admin\\AppData\\Local\\Temp\\t475-sample-aryqtqoy\\ws\\.env",
+      "detail": "protected segment: .env"
+    },
+    "pem": {
+      "schema": "herness.file-edit-boundary.v1",
+      "allowed": false,
+      "code": "protected-path",
+      "canonical_path": "C:\\Users\\Admin\\AppData\\Local\\Temp\\t475-sample-aryqtqoy\\ws\\cert.pem",
+      "detail": "protected segment: cert.pem"
+    },
+    "key": {
+      "schema": "herness.file-edit-boundary.v1",
+      "allowed": false,
+      "code": "protected-path",
+      "canonical_path": "C:\\Users\\Admin\\AppData\\Local\\Temp\\t475-sample-aryqtqoy\\ws\\key.key",
+      "detail": "protected segment: key.key"
+    },
+    "credentials": {
+      "schema": "herness.file-edit-boundary.v1",
+      "allowed": false,
+      "code": "protected-path",
+      "canonical_path": "C:\\Users\\Admin\\AppData\\Local\\Temp\\t475-sample-aryqtqoy\\ws\\credentials.json",
+      "detail": "protected segment: credentials.json"
+    }
+  }
+}

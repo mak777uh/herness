@@ -1,15 +1,13 @@
-test_auth_error (__main__.T475.test_auth_error) ... ok
-test_billing_refusal_terminal (__main__.T475.test_billing_refusal_terminal) ... ok
-test_context_and_invalid (__main__.T475.test_context_and_invalid) ... ok
-test_no_secret_echo (__main__.T475.test_no_secret_echo) ... ok
-test_policy_refusal_not_confused (__main__.T475.test_policy_refusal_not_confused) ... ok
-test_provider_unavailable_retryable (__main__.T475.test_provider_unavailable_retryable) ... ok
-test_rate_limited_retry_after_header (__main__.T475.test_rate_limited_retry_after_header) ... ok
-test_reset_wait_terminal (__main__.T475.test_reset_wait_terminal) ... ok
-test_timeout_exception (__main__.T475.test_timeout_exception) ... ok
-test_usage_limit_no_auto_retry (__main__.T475.test_usage_limit_no_auto_retry) ... ok
+test_absolute_and_traversal_refused (__main__.BoundaryTests.test_absolute_and_traversal_refused) ... ok
+test_allowed_normal_edit_and_new_file (__main__.BoundaryTests.test_allowed_normal_edit_and_new_file) ... ok
+test_bad_input (__main__.BoundaryTests.test_bad_input) ... ok
+test_junction_escape_refused (__main__.BoundaryTests.test_junction_escape_refused) ... ok
+test_must_exist (__main__.BoundaryTests.test_must_exist) ... ok
+test_outside_root_via_abs_not_allowed_and_is_allowed_false (__main__.BoundaryTests.test_outside_root_via_abs_not_allowed_and_is_allowed_false) ... ok
+test_protected_names_refused (__main__.BoundaryTests.test_protected_names_refused) ... ok
+test_symlink_escape_refused (__main__.BoundaryTests.test_symlink_escape_refused) ... skipped 'symlink creation not permitted'
 
 ----------------------------------------------------------------------
-Ran 10 tests in 0.001s
+Ran 8 tests in 0.116s
 
-OK
+OK (skipped=1)

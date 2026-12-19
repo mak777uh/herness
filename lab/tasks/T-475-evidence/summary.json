@@ -1,0 +1,12 @@
+{
+  "task": "T-475",
+  "date": "2026-12-19",
+  "tests": "8 tests run: 7 OK + 1 skipped (symlink creation not permitted); junction escape test ran/skipped per log",
+  "samples_ok": true,
+  "sha256": {
+    "core/file_edit_boundary.py": "1c608c80a953c04135b07082510bffbd0bb8ae1c56734f38117013f2ca54e539",
+    "tests/test_t475_file_edit_boundary.py": "25de2bcb152706b4b8835c19c18201d9067fa6d6151f486e99b9c12cac4c516e",
+    "lab/tasks/T-475-evidence/unittest-t475.log": "bbb1291b072e28ae7d331bb01cc7cbe868bbe6aaf5a5dfb056135ab52af17146",
+    "lab/tasks/T-475-evidence/sample-boundary.json": "3dac74c2e9931f07b71fd2498ab444197089add3f3c9a4c114f9328075ba78ea"
+  }
+}

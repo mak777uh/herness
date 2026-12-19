@@ -1,34 +1,26 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T17:55:45Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T18:00:32Z`.
 
 ## Сводка
 - всего задач: 184
-- open: 3; active: 4; blocked: 62; done: 115
+- open: 0; active: 3; blocked: 62; done: 119
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-475` — P1 ORCA adoption P0: core/file_edit_boundary.py scratch-edit containment (realpath containment inside workspace root, deny .git/.ssh/secrets, symlink/junction escape, temp files typed refusal) + tests
-  - goal: From ORCA audit T-468/T-470 adoption P0 idea: pure core/file_edit_boundary.py: resolve(realpath, strict parent) path for edit/write, must stay under workspace root, deny protected names (.git,.ssh,.env,*.pem,*.key,credentials), reject symlink/junction escapes, reject absolute/.. traversal, return typed Decision(allowed, code, canonical_path); deterministic temp tests incl Windows junction/symlink skip if privilege; no runtime wiring; evidence/report.
-  - acceptance: Deterministic temp tests/evidence/report; honest PASS/PARTIAL; no runtime wiring; no network/secrets/active root.
+- нет готовых open-задач.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-475` · impact 4 · M · tie 950 — P1 ORCA adoption P0: core/file_edit_boundary.py scratch-edit containment (realpath containment inside workspace root, deny .git/.ssh/secrets, symlink/junction escape, temp files typed refusal) + tests
-  - acceptance: Deterministic temp tests/evidence/report; honest PASS/PARTIAL; no runtime wiring; no network/secrets/active root.
-- `T-477` · impact 4 · M · tie 950 — P1 ORCA adoption P1: core/agent_tool_call_hooks.py generic lifecycle hooks for tool calls (pre_tool/post_tool/on_refusal/on_error) with event list, ordered dispatch, capability arg, no real runtime wiring + tests
-  - acceptance: Deterministic temp tests/evidence/report; honest PASS/PARTIAL; no runtime wiring; no network/secrets/active root.
-- `T-478` · impact 4 · M · tie 950 — P2 ORCA adoption: core/telemetry_opt_in.py — local-only zero-PII metrics counter design (opt-in flag, counter names allowlist, no URLs/args, no PostHog import, disabled by default) + tests
-  - acceptance: Deterministic temp tests/evidence/report; honest PASS/PARTIAL; no runtime wiring; no network/secrets/active root.
+- —
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-447` — N-008 egress gateway + T-429 deterministic corpus stabilization: make web_search R0 deterministic tests green and add gateway classification/data lineage/metrics · owner: executor-ui · status: claimed
 - `T-450` — P1 web_search Q5/Q6: cache + TTL + freshness metadata helper (content digest, fetched_at, ttl, stale detection, no PII in keys) · owner: executor-code · status: claimed
-- `T-476` — P1 ORCA adoption P0: core/provider_errors.py provider error classifier (usage limit/billing/quota/rate limit/reset/retryAfterMs/auth/invalid request/down) typed enum + parse from status/body headers + tests · owner: executor-research · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -159,6 +151,10 @@
 
 ## Закрытые (последние)
 
+- `T-478` — PASS · 2026-12-19T18:00:32Z — P2 ORCA adoption: core/telemetry_opt_in.py — local-only zero-PII metrics counter design (opt-in flag, counter names allowlist, no URLs/args, no PostHog import, disabled by default) + tests
+- `T-477` — PASS · 2026-12-19T17:59:53Z — P1 ORCA adoption P1: core/agent_tool_call_hooks.py generic lifecycle hooks for tool calls (pre_tool/post_tool/on_refusal/on_error) with event list, ordered dispatch, capability arg, no real runtime wiring + tests
+- `T-475` — PASS · 2026-12-19T17:59:01Z — P1 ORCA adoption P0: core/file_edit_boundary.py scratch-edit containment (realpath containment inside workspace root, deny .git/.ssh/secrets, symlink/junction escape, temp files typed refusal) + tests
+- `T-476` — PASS · 2026-12-19T17:57:52Z — P1 ORCA adoption P0: core/provider_errors.py provider error classifier (usage limit/billing/quota/rate limit/reset/retryAfterMs/auth/invalid request/down) typed enum + parse from status/body headers + tests
 - `T-479` — PARTIAL · 2026-12-19T17:55:45Z — ORCA P0-3 supplementary lead slice: deterministic provider error classifier helper (core/provider_error_classifier.py) — billing/usage/reset terminal, rate_limited retryable, Retry-After, secret-safe; independent from T-476 core/provider_errors.py (not wired)
 - `T-474` — PARTIAL · 2026-12-19T17:54:27Z — AGENT-FRIENDLY BROWSER PROFILE R0: отдельный «Herness Browser Profile» для агентов (не личный профиль владельца), удобный агенту, по идее OpenCode Browse, постепенные входы владельца (Google и т.д.), снижение bot-блокировок
 - `T-471` — PARTIAL · 2026-12-19T17:53:54Z — ORCA SUBTASK: UI/UX & REMOTE/MOBILE deep dive + adoption product review (stablyai/orca)
@@ -175,10 +171,6 @@
 - `T-460` — PASS · 2026-12-19T17:37:13Z — P2 web_search Q18: record/replay + CI harness split: StubTransport test-only dry by default, live smoke gated by explicit HERNESS_WEB_SMOKE=1 + --allow-live; skip reasons recorded; tests
 - `T-459` — PASS · 2026-12-19T17:33:54Z — P1 web_search Q14: provenance record + verification helper core/web_provenance.py — record(url,final_url,fetched_at,sha256,peer,redirects,query_hash), verify quote appears in stored bytes normalized, tamper detection tests
 - `T-463` — PARTIAL · 2026-12-19T17:33:53Z — External audit intake (network-search): preserve raw + triage F1-F8 and 25 recommendations as plan (input accepted, no activation)
-- `T-458` — PASS · 2026-12-19T17:33:06Z — P1 web_search Q13: query/provider privacy scrubbing helper core/web_privacy.py — remove PII (email/phone/paths/tokens/hostnames) before egress with provenance flags and tests
-- `T-456` — PARTIAL · 2026-12-19T17:24:21Z — LONG UI AUDIT (owner 19.12): полный аудит интерфейса Herness и контура человека+агента — все экраны/кнопки/состояния/скриншоты + пути главного и субагентов (выдача, приём, завершение, мосты, доска, вопросы)
-- `T-457` — PARTIAL · 2026-12-19T17:24:05Z — P1 web_search integration: unified pipeline over tested helpers (query plan -> budget -> egress -> normalize/dedup -> metrics) deterministic tests
-- `T-455` — PASS · 2026-12-19T17:22:49Z — P1 web_search Q11/Q12: egress policy helper hardening: URL/IP/redirect/DNS-rebinding/SSRF decision table with typed reasons (pure) + tests incl IPv6/IPv4-mapped/private ranges
 
 ## Stuck-guard
 

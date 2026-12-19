@@ -1,0 +1,28 @@
+test_429_rate_limit_anthropic_headers (__main__.AnthropicLike.test_429_rate_limit_anthropic_headers) ... ok
+test_authentication_error (__main__.AnthropicLike.test_authentication_error) ... ok
+test_invalid_request_error_context (__main__.AnthropicLike.test_invalid_request_error_context) ... ok
+test_overloaded_error_type (__main__.AnthropicLike.test_overloaded_error_type) ... ok
+test_permission_error_403_auth (__main__.AnthropicLike.test_permission_error_403_auth) ... ok
+test_insufficient_balance_402_billing (__main__.DeepSeekLike.test_insufficient_balance_402_billing) ... ok
+test_rate_limit_429_plain_or_json (__main__.DeepSeekLike.test_rate_limit_429_plain_or_json) ... ok
+test_500_server_error_transient (__main__.OpenAILike.test_500_server_error_transient) ... ok
+test_503_overloaded (__main__.OpenAILike.test_503_overloaded) ... ok
+test_context_length_invalid_request (__main__.OpenAILike.test_context_length_invalid_request) ... ok
+test_insufficient_quota_billing (__main__.OpenAILike.test_insufficient_quota_billing) ... ok
+test_invalid_api_key_auth (__main__.OpenAILike.test_invalid_api_key_auth) ... ok
+test_rate_limit_429_and_retry_after (__main__.OpenAILike.test_rate_limit_429_and_retry_after) ... ok
+test_plain_usage_limit (__main__.QwenLike.test_plain_usage_limit) ... ok
+test_qwen_free_quota_usage_limit (__main__.QwenLike.test_qwen_free_quota_usage_limit) ... ok
+test_qwen_quota_or_usage (__main__.QwenLike.test_qwen_quota_or_usage) ... ok
+test_qwen_throttling_code (__main__.QwenLike.test_qwen_throttling_code) ... ok
+test_as_dict_and_kinds (__main__.TimingAndSanitize.test_as_dict_and_kinds) ... ok
+test_body_bytes_and_nested (__main__.TimingAndSanitize.test_body_bytes_and_nested) ... ok
+test_retry_after_http_date_and_seconds_float (__main__.TimingAndSanitize.test_retry_after_http_date_and_seconds_float) ... ok
+test_retry_after_ms_header_and_reset_iso (__main__.TimingAndSanitize.test_retry_after_ms_header_and_reset_iso) ... ok
+test_sanitize_secrets (__main__.TimingAndSanitize.test_sanitize_secrets) ... ok
+test_unknown_and_none (__main__.TimingAndSanitize.test_unknown_and_none) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.003s
+
+OK

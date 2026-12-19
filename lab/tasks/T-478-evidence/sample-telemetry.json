@@ -1,0 +1,62 @@
+{
+  "default": {
+    "enabled": false,
+    "record": false,
+    "snapshot": {
+      "schema": "herness.telemetry-opt-in.v1",
+      "enabled": false,
+      "counters": {},
+      "ignored_events": 0,
+      "records_ignored_disabled": 1,
+      "dropped_sensitive_key_names": [],
+      "allowed_events": [
+        "cache.hit",
+        "cache.miss",
+        "hook.denied",
+        "hook.error",
+        "provider.error",
+        "provider.retry",
+        "refusal",
+        "scratch.edit.denied",
+        "session.end",
+        "session.start",
+        "task.claimed",
+        "task.completed",
+        "task.failed",
+        "tool.call",
+        "tool.error"
+      ]
+    }
+  },
+  "optin": {
+    "schema": "herness.telemetry-opt-in.v1",
+    "enabled": true,
+    "counters": {
+      "tool.call": 2
+    },
+    "ignored_events": 1,
+    "records_ignored_disabled": 0,
+    "dropped_sensitive_key_names": [
+      "email",
+      "token",
+      "url"
+    ],
+    "allowed_events": [
+      "cache.hit",
+      "cache.miss",
+      "hook.denied",
+      "hook.error",
+      "provider.error",
+      "provider.retry",
+      "refusal",
+      "scratch.edit.denied",
+      "session.end",
+      "session.start",
+      "task.claimed",
+      "task.completed",
+      "task.failed",
+      "tool.call",
+      "tool.error"
+    ]
+  }
+}
