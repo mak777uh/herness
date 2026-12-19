@@ -1,0 +1,11 @@
+test_bad_schema_rejected (__main__.TestHypothesisCard.test_bad_schema_rejected) ... ok
+test_missing_fields_and_non_claims_fail_closed (__main__.TestHypothesisCard.test_missing_fields_and_non_claims_fail_closed) ... ok
+test_old_evidence_level_and_controls_roundtrip (__main__.TestHypothesisCard.test_old_evidence_level_and_controls_roundtrip) ... ok
+test_old_invalid_evidence_level_and_exceeds_card (__main__.TestHypothesisCard.test_old_invalid_evidence_level_and_exceeds_card) ... ok
+test_result_check_requires_falsifier_and_verdict (__main__.TestHypothesisCard.test_result_check_requires_falsifier_and_verdict) ... ok
+test_valid_roundtrip (__main__.TestHypothesisCard.test_valid_roundtrip) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+OK

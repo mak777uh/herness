@@ -1,0 +1,13 @@
+test_apportion_exact (__main__.T512.test_apportion_exact) ... ok
+test_bad_inputs (__main__.T512.test_bad_inputs) ... ok
+test_corroboration_beats_single_engine_rank1 (__main__.T512.test_corroboration_beats_single_engine_rank1) ... ok
+test_degraded_engine_detection_and_reallocation (__main__.T512.test_degraded_engine_detection_and_reallocation) ... ok
+test_domain_cap_and_limit (__main__.T512.test_domain_cap_and_limit) ... ok
+test_same_engine_repetition_is_not_corroboration (__main__.T512.test_same_engine_repetition_is_not_corroboration) ... ok
+test_schedule_eligibility_filetype_and_unplaced (__main__.T512.test_schedule_eligibility_filetype_and_unplaced) ... ok
+test_smooth_swrr_interleaved_deterministic (__main__.T512.test_smooth_swrr_interleaved_deterministic) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.001s
+
+OK

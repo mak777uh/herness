@@ -1,0 +1,10 @@
+test_categories_and_unknown_category (__main__.T491.test_categories_and_unknown_category) ... ok
+test_destination_allowlist_fail_closed_and_fallback_terminal (__main__.T491.test_destination_allowlist_fail_closed_and_fallback_terminal) ... ok
+test_provider_terms_separate_from_robots_and_allowlist (__main__.T491.test_provider_terms_separate_from_robots_and_allowlist) ... ok
+test_robots_parser (__main__.T491.test_robots_parser) ... ok
+test_robots_unknown_5xx_not_permission (__main__.T491.test_robots_unknown_5xx_not_permission) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.004s
+
+OK

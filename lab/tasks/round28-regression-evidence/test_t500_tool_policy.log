@@ -1,0 +1,10 @@
+test_classify_text_codes (__main__.T500.test_classify_text_codes) ... ok
+test_classify_tool_output (__main__.T500.test_classify_tool_output) ... ok
+test_conditional_dispatch_does_not_invoke_hidden (__main__.T500.test_conditional_dispatch_does_not_invoke_hidden) ... ok
+test_conditional_visibility (__main__.T500.test_conditional_visibility) ... ok
+test_error_for_unavailable_and_as_dict (__main__.T500.test_error_for_unavailable_and_as_dict) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+OK

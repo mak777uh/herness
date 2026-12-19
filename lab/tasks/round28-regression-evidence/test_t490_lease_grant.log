@@ -1,0 +1,10 @@
+test_atomic_concurrent_bound_single_use (__main__.T490.test_atomic_concurrent_bound_single_use) ... ok
+test_consume_bound_success_receipt_and_replay_refused (__main__.T490.test_consume_bound_success_receipt_and_replay_refused) ... ok
+test_expired_and_revoked (__main__.T490.test_expired_and_revoked) ... ok
+test_grant_is_frozen_and_snapshot_dict (__main__.T490.test_grant_is_frozen_and_snapshot_dict) ... ok
+test_mismatches_audience_nonce_action_scope (__main__.T490.test_mismatches_audience_nonce_action_scope) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.036s
+
+OK

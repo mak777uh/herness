@@ -1,0 +1,98 @@
+{
+  "at": "2026-12-20T00:59:00Z",
+  "purpose": "round28 regression sweep of herness pure policy/helper test suites after concurrent edits",
+  "tests": [
+    {
+      "test": "tests/test_t500_tool_policy.py",
+      "rc": 0,
+      "tail": "OK",
+      "sha256": "74fb96a19598f2c89b7f728cf2fe69d9c7dbdcb4dd54a5cc057614c8c917b5e9"
+    },
+    {
+      "test": "tests/test_t486_tool_fetch_policy.py",
+      "rc": 0,
+      "tail": "OK",
+      "sha256": "ab38069cd8effc9fb014973e5828d08afaf9ed52b1ce99cc77a931b0d71a26a3"
+    },
+    {
+      "test": "tests/test_t414_tools_hardening.py",
+      "rc": 0,
+      "tail": "OK",
+      "sha256": "4c0cebe63dc83cbb959a821cfc7e427a9e488f75a7e19a3deb718ae5939961cc"
+    },
+    {
+      "test": "tests/test_t514_executor_pulse_stale_reclaim.py",
+      "rc": 0,
+      "tail": "OK",
+      "sha256": "1e89a2010e7c4cad0a4106818ee9d0c755e7327005e4f0555bef48348caa63b0"
+    },
+    {
+      "test": "tests/test_hypothesis_card.py",
+      "rc": 0,
+      "tail": "OK",
+      "sha256": "5a25f933efc8154171a0d397f3fab15bcdf6aa142024ea85ffea1defcdd9f974"
+    },
+    {
+      "test": "tests/test_executor_liveness.py",
+      "rc": 0,
+      "tail": "OK",
+      "sha256": "d70e95ccc6388ae84e8a960f7209ac12100441fe969f447e7f4cc3df554152f8"
+    },
+    {
+      "test": "tests/test_executor_liveness_report.py",
+      "rc": 0,
+      "tail": "OK",
+      "sha256": "c73435da6c6b432a15f455ff60308b80b07f45e2792ede39423a0bb82ddc9916"
+    },
+    {
+      "test": "tests/test_t512_search_fanout.py",
+      "rc": 0,
+      "tail": "OK",
+      "sha256": "bb28c6186049e6f5d3532528dac02c348f8e3c8cc0fb5169d8e9834888a395dc"
+    },
+    {
+      "test": "tests/test_t490_lease_grant.py",
+      "rc": 0,
+      "tail": "OK",
+      "sha256": "4216c6217f81a9704e4f41d4150d43b07b087f591a7cef4c2e6fb40ecf369c97"
+    },
+    {
+      "test": "tests/test_t491_egress_gateway_policy.py",
+      "rc": 0,
+      "tail": "OK",
+      "sha256": "a66d96b613e9704932cb46e71700309c1f02e88d31de7a2c4969ba9a4f72776b"
+    },
+    {
+      "test": "tests/test_t496_schedule_semantics.py",
+      "rc": 0,
+      "tail": "OK",
+      "sha256": "943862bc04ccd8c1162e921012a036df730f6fc4f1cdeb7b3060fff23339016b"
+    },
+    {
+      "test": "tests/test_t511_weight_preflight.py",
+      "rc": 0,
+      "tail": "OK",
+      "sha256": "d604a4bbe50ef9f70fa4816bb6dab748fcaabc94d690f309b894a777550ee4a2"
+    },
+    {
+      "test": "tests/test_web_cache.py",
+      "rc": 0,
+      "tail": "OK",
+      "sha256": "33363f795b4944f9a108627e0b6898fa7a54bfb705670722b7f0398c200cd952"
+    },
+    {
+      "test": "tests/test_web_cache_compact.py",
+      "rc": 0,
+      "tail": "OK",
+      "sha256": "4db91a211e780678ac08a1f81ba5826ade3ac5601361175bedae40ad00c29d8e"
+    },
+    {
+      "test": "tests/test_subagent_executor.py",
+      "rc": 0,
+      "tail": "OK",
+      "sha256": "b6f2a5207198ff7dc254db5a26e171bd708d7eed0144e8608d5535563989a988"
+    }
+  ],
+  "all_rc0": true,
+  "count": 15
+}

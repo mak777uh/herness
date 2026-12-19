@@ -1,0 +1,10 @@
+test_claim_without_observations_is_dead (__main__.T.test_claim_without_observations_is_dead) ... ok
+test_fresh_observation_active_and_stale_dead (__main__.T.test_fresh_observation_active_and_stale_dead) ... ok
+test_invalid_inputs_degrade_safely (__main__.T.test_invalid_inputs_degrade_safely) ... ok
+test_non_active_status_idle (__main__.T.test_non_active_status_idle) ... ok
+test_summarize_claims (__main__.T.test_summarize_claims) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.000s
+
+OK
