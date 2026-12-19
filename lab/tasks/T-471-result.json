@@ -1,0 +1,27 @@
+{
+  "verdict": "PARTIAL",
+  "ui_impact": "no",
+  "ui_note": "Research report only; no UI code change; real Orca/mobile UI not launched.",
+  "agent_impact": "no",
+  "agent_note": "no agent-contract change: UI/UX and remote/mobile findings + adoption table (docs only); no runtime change.",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "10 pinned MDX docs downloaded from stablyai/orca@a897b7b and hashed; tree.json (T-470) gives renderer/mobile/cloud counts",
+      "rc": 0,
+      "sha256": "e222697ee788c598d320fbf0f4759096937dabde64fc676b94c7f19d36afaba9"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/audits/ORCA-UI-REMOTE-20261219.md",
+      "sha256": "11e14162d8e1d7dcd9e113ec08c9c5090eb85da63ccd1f43dafa39b61736e3d2"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-471-EXECUTOR.md",
+      "sha256": "26c87b2a56c66f2f7bf90750b51bddbcfc23d0814a1e1da3b29a123942f2fa97"
+    }
+  ],
+  "limitations": "Docs-level UI/remote/mobile review at pinned SHA: 10 MDX docs read (REPORTED); screenshots/videos not downloaded; renderer/mobile/cloud source not reviewed beyond file names; remote/rpc/relay protocols and accessibility UNKNOWN; no app/account/keys launched.",
+  "reason": "ORCA UI/UX & remote/mobile deep dive: desktop renderer structure, themes/contrast rules, tabs/panes/splits, session restore, notifications/activity inbox, markdown editor; mobile companion; remote worktrees/cloud/relay names; adoption table for Herness UI/herness-ui-rs (P1 status model, session restore, inbox/notifications, theme tokens; P2 mobile/markdown) + license notes. PARTIAL: documentation-level."
+}

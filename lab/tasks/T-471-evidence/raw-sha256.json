@@ -1,0 +1,42 @@
+{
+  "activity.mdx": {
+    "sha256": "454795d123490f3cc07f63506ab5298ec1c87e5ffc292d2ee9696396205deaaa",
+    "bytes": 3136
+  },
+  "android-apk.mdx": {
+    "sha256": "f332c559c914dc9d6bee14358acc5acdfae948e5c9369bc44b0a31075a5aea08",
+    "bytes": 1525
+  },
+  "editing__markdown.mdx": {
+    "sha256": "86a98c9d4d44d7ec67ae4a2ab74593eb5615592c6bb09ccc1b9f8d85b9c03868",
+    "bytes": 5276
+  },
+  "mobile.mdx": {
+    "sha256": "6c70a6df535d2b9a9e424bb67f63c7eff4c9f9ea11880526216934840233078c",
+    "bytes": 25529
+  },
+  "model__quick-open.mdx": {
+    "sha256": "b4e17ff20976ac46c36254a74d7398390144947834a81674fc6644d9e286bebe",
+    "bytes": 5663
+  },
+  "model__session-restore.mdx": {
+    "sha256": "c4499e5e57aea9912b277128c22623feb11161e6cc63bdd06abde3e0fe6290e5",
+    "bytes": 4201
+  },
+  "model__tabs-panes-splits.mdx": {
+    "sha256": "ef7ecd3169b09f6b18a8481385585a2c3c3fae55f400592d5ae3c97ca72ff972",
+    "bytes": 3735
+  },
+  "notifications.mdx": {
+    "sha256": "e7df1238bc699c499140e88fadd048aa2663dbda7189af356ee6cfe0c953fe9e",
+    "bytes": 4124
+  },
+  "recipes__parallel-agents.mdx": {
+    "sha256": "74daa4ca2e56e0154d7bbc163c1a30026f25541a70b928ea031f9d54b59d99a9",
+    "bytes": 1325
+  },
+  "recipes__remote-worktrees.mdx": {
+    "sha256": "c58f5137fb593e27c9c92087ec72fd311e24a094af016212a27db31498574f25",
+    "bytes": 1256
+  }
+}
