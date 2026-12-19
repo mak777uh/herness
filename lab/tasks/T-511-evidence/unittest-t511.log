@@ -1,0 +1,10 @@
+test_gguf_bad_magic_version_short (__main__.T511.test_gguf_bad_magic_version_short) ... ok
+test_gguf_header_parse (__main__.T511.test_gguf_header_parse) ... ok
+test_layout_ok_and_issues (__main__.T511.test_layout_ok_and_issues) ... ok
+test_safetensors_header_and_range (__main__.T511.test_safetensors_header_and_range) ... ok
+test_tail_scan_and_entry (__main__.T511.test_tail_scan_and_entry) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+OK

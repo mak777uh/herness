@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T20:12:23Z`; задач: 211; open: 7; active: 4; blocked: 63; done: 137; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T20:15:16Z`; задач: 211; open: 6; active: 4; blocked: 63; done: 138; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - `T-502` — T-450a cache core split: deterministic TTL/digest/roundtrip core (no scrub) after T-450 claimed stall; scrub PII/path separately
