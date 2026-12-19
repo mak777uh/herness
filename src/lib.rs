@@ -25,6 +25,7 @@ pub mod goal_graph;
 pub mod gtd;
 pub mod goal_map;
 pub mod human;
+pub mod human_errors;
 pub mod room;
 pub mod safe_mode;
 pub mod schedule;
