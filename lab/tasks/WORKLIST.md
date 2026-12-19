@@ -4,17 +4,22 @@
 Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T13:15:53Z`.
 
 ## Сводка
-- всего задач: 144
-- open: 0; active: 3; blocked: 62; done: 79
+- всего задач: 146
+- open: 2; active: 3; blocked: 62; done: 79
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- нет готовых open-задач.
+- `T-438` — P1 dispatch projection stale: rebuild lab/tasks/dispatch.json from live board stamped source revision; reject stale open/remaining_open/timestamp mismatch (N-PY-16, future audit T-437)
+  - goal: Rebuild dispatch projection from live lab/tasks/board.json with source revision/stamp; verify open==remaining_open and timestamps; add check/CLI tests; it is currently stale board open 0 vs dispatch 44.
+  - acceptance: Real tests on HEAD (temp fixtures), evidence/report, no secrets/active root; honest verdict.
 
 ## Готовые к взятию (порядок `next`)
 
-- —
+- `T-438` · impact 4 · S · tie 1002 — P1 dispatch projection stale: rebuild lab/tasks/dispatch.json from live board stamped source revision; reject stale open/remaining_open/timestamp mismatch (N-PY-16, future audit T-437)
+  - acceptance: Real tests on HEAD (temp fixtures), evidence/report, no secrets/active root; honest verdict.
+- `T-439` · impact 4 · M · tie 1001 — P1 T-434 follow-up: remaining protocol/dispatch P1 invariants from audit — FAIL precondition semantics, watcher idempotency ref+SHA, archive ID collision, run_id/attempt identity, unread-first, dispatch projection revision, requeue actor+append-only verification, evidence digests regeneration; only slice N-PY-02 done
+  - acceptance: Real tests on HEAD (temp fixtures), evidence/report, no secrets/active root; honest verdict.
 
 ## Активные
 

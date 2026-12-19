@@ -1,10 +1,11 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T13:15:53Z`; задач: 144; open: 0; active: 3; blocked: 62; done: 79; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T13:15:53Z`; задач: 146; open: 2; active: 3; blocked: 62; done: 79; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- готовых open-задач нет; см. вопросы и blocked.
+- `T-438` — P1 dispatch projection stale: rebuild lab/tasks/dispatch.json from live board stamped source revision; reject stale open/remaining_open/timestamp mismatch (N-PY-16, future audit T-437)
+- acceptance: Real tests on HEAD (temp fixtures), evidence/report, no secrets/active root; honest verdict.
 
 ## Активные
 
