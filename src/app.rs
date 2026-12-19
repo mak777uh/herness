@@ -7278,7 +7278,26 @@ impl eframe::App for HerenessApp {
             && ctx.input(|i| i.key_pressed(Key::Escape))
             && !self.plus_menu_open
         {
+            self.store.state.settings.sidebar_drawer_open = false;
             self.right_panel = None;
+        }
+        if ctx.input(|i| i.modifiers.command && i.key_pressed(Key::B)) {
+            let window_w = ui.available_width();
+            if window_w >= herness_ui::composer::DRAWER_BREAKPOINT {
+                self.store.state.settings.sidebar_open =
+                    !self.store.state.settings.sidebar_open;
+            } else {
+                self.store.state.settings.sidebar_drawer_open =
+                    !self.store.state.settings.sidebar_drawer_open;
+            }
+            if let Err(err) = self.store.save() {
+                self.action_error = Some(err);
+            }
+            herness_ui::log_line(&format!(
+                "gui: Ctrl+B sidebar toggled width={window_w:.0} open={} drawer={}",
+                self.store.state.settings.sidebar_open,
+                self.store.state.settings.sidebar_drawer_open
+            ));
         }
         if ctx.input(|i| i.modifiers.command && i.key_pressed(Key::K)) {
             // Ctrl+K explicitly focuses the composer; do not restore old focus.
@@ -7552,15 +7571,27 @@ impl eframe::App for HerenessApp {
         let mut sidebar_fill: Option<String> = None;
         let mut session_switch: Option<String> = None;
         let mut session_new = false;
-        let sidebar_panel = egui::Panel::left("sidebar")
-            .resizable(false)
-            .exact_size(theme::SIDEBAR_W)
-            .frame(
-                Frame::new()
-                    .fill(PANEL)
-                    .inner_margin(Margin::symmetric(12, 10)),
-            )
-            .show(ui, |ui| {
+        // T-381/UR-06: adaptive layout guard. Plan is computed before the
+        // sidebar closure borrows self; inline panel sum never starves the feed.
+        {
+            let window_w = ui.available_width().max(0.0);
+            let adaptive_layout = herness_ui::composer::adaptive_layout(
+                window_w,
+                theme::SIDEBAR_W,
+                340.0,
+                self.store.state.settings.sidebar_open,
+                self.store.state.settings.sidebar_drawer_open,
+                self.right_panel.is_some(),
+            );
+            if self.right_panel.is_some()
+                && adaptive_layout.right_mode == herness_ui::composer::RightMode::Hidden
+            {
+                herness_ui::log_line(&format!(
+                    "gui: adaptive guard auto-closed right panel width={window_w:.0}pt"
+                ));
+                self.right_panel = None;
+            }
+            let mut draw_sidebar = |ui: &mut egui::Ui| {
                 // VF-6/D-77: футер-подсказка доски — отдельная нижняя панель, высота по
                 // фактическому тексту (не 64 px); на 960×600 и 1600×900 виден целиком,
                 // прокручивается только содержимое выше.
@@ -7742,8 +7773,37 @@ impl eframe::App for HerenessApp {
                         );
                         }
                     });
-            });
-        zone_vline(ui, sidebar_panel.response.rect, sidebar_panel.response.rect.right() - 0.5, theme::BORDER_STRONG);
+            };
+            if adaptive_layout.sidebar_mode == herness_ui::composer::SidebarMode::Inline {
+                let sidebar_panel = egui::Panel::left("sidebar")
+                    .resizable(false)
+                    .exact_size(theme::SIDEBAR_W)
+                    .frame(Frame::new().fill(PANEL).inner_margin(Margin::symmetric(12, 10)))
+                    .show(ui, |ui| draw_sidebar(ui));
+                zone_vline(ui, sidebar_panel.response.rect, sidebar_panel.response.rect.right() - 0.5, theme::BORDER_STRONG);
+            } else if adaptive_layout.sidebar_mode == herness_ui::composer::SidebarMode::Drawer {
+                let drawer_h = (ctx
+                    .input(|i| {
+                        i.viewport()
+                            .inner_rect
+                            .map(|r| r.height())
+                            .unwrap_or(900.0)
+                    })
+                    - 112.0)
+                    .clamp(320.0, 560.0);
+                egui::Window::new("sidebar-drawer")
+                    .title_bar(false)
+                    .collapsible(false)
+                    .resizable(false)
+                    .anchor(egui::Align2::LEFT_TOP, [8.0, 96.0])
+                    .fixed_size([theme::SIDEBAR_W, drawer_h])
+                    .frame(Frame::new().fill(PANEL).inner_margin(Margin::symmetric(12, 10)))
+                    .show(&ctx, |ui| {
+                        ui.set_width(theme::SIDEBAR_W);
+                        draw_sidebar(ui);
+                    });
+            }
+        }
         if let Some(index) = sidebar_switch {
             self.select_cell(index);
         }
@@ -14077,5 +14137,26 @@ mod t363_chat_ingress_tests {
         assert_eq!(file.source_message_id, first.source_message_id);
         assert_eq!(file.content_sha256, gtd::raw_text_sha256("durable message"));
         assert!(file.pending_reply);
+    }
+}
+
+#[cfg(test)]
+mod t381_layout_guard_tests {
+    #[test]
+    fn t381_adaptive_guard_and_ctrl_b_are_wired_in_update() {
+        let src = include_str!("app.rs");
+        let update = src.find("impl eframe::App for HerenessApp").expect("App impl");
+        let body = &src[update..];
+        let ctrl_b = body.find("key_pressed(Key::B)").expect("Ctrl+B toggle");
+        let settings_toggle = body.find("settings.sidebar_open").expect("persisted sidebar");
+        let plan = body.find("adaptive_layout(").expect("adaptive plan call");
+        let drawer = body.find("SidebarMode::Drawer").expect("drawer render");
+        let guard = body.find("RightMode::Hidden").expect("right auto-close guard");
+        let right_render = body.find("Panel::right(\"right-panel\")").expect("right panel");
+        assert!(ctrl_b < settings_toggle, "Ctrl+B updates persisted sidebar_open");
+        assert!(settings_toggle < plan, "plan reads persisted sidebar state");
+        assert!(plan < drawer && plan < guard, "adaptive plan drives drawer/guard");
+        assert!(guard < right_render, "right guard runs before right panel render");
+        assert!(body.contains("sidebar-drawer"), "narrow overlay drawer exists");
     }
 }

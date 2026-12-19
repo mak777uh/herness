@@ -424,7 +424,7 @@ pub struct SessionMeta {
     pub archived: bool,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize, Default)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Settings {
     #[serde(default)]
     pub root: String,
@@ -457,6 +457,33 @@ pub struct Settings {
     /// T-380 / UR-02: opt-in OS completion signal (FlashWindowEx); default OFF.
     #[serde(default)]
     pub completion_notify: bool,
+    /// T-381 / UR-07: левый sidebar свёрнут/развёрнут и это запоминается между запусками.
+    #[serde(default = "default_true")]
+    pub sidebar_open: bool,
+    /// T-381/UR-07: узкий overlay-drawer (ниже 1100pt) тоже запоминается; default closed.
+    #[serde(default)]
+    pub sidebar_drawer_open: bool,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            root: String::new(),
+            model: String::new(),
+            reasoning_effort: String::new(),
+            bridge_port: 0,
+            upstream: String::new(),
+            max_goal_rounds: default_goal_rounds(),
+            usage: default_usage_mode(),
+            reduce_motion: false,
+            text_scale: default_text_scale(),
+            agent_can_set_rounds: None,
+            auto_minimize: false,
+            completion_notify: false,
+            sidebar_open: true,
+            sidebar_drawer_open: false,
+        }
+    }
 }
 
 impl Settings {
@@ -2069,6 +2096,21 @@ mod tests {
     #[test]
     fn agent_can_set_rounds_setting_defaults_on_and_old_state_is_on() {
         assert!(Settings::default().agent_can_set_continuous_rounds(), "default ON");
+        // T-381/UR-07: sidebar open by default and remembered across state JSON.
+        assert!(Settings::default().sidebar_open, "sidebar default open");
+        let old_sidebar: Settings = serde_json::from_str("{}").unwrap();
+        assert!(old_sidebar.sidebar_open, "legacy state without sidebar_open → open");
+        let closed_sidebar: Settings =
+            serde_json::from_str(r#"{"sidebar_open":false}"#).unwrap();
+        assert!(!closed_sidebar.sidebar_open);
+        let roundtrip: Settings = serde_json::from_str(
+            &serde_json::to_string(&closed_sidebar).unwrap(),
+        ).unwrap();
+        assert!(!roundtrip.sidebar_open, "collapsed state persists");
+        assert!(!Settings::default().sidebar_drawer_open, "narrow drawer default closed");
+        let drawer_open: Settings =
+            serde_json::from_str(r#"{"sidebar_drawer_open":true}"#).unwrap();
+        assert!(drawer_open.sidebar_drawer_open, "narrow drawer state persists");
         let old: Settings = serde_json::from_str("{}").unwrap();
         assert!(old.agent_can_set_continuous_rounds(), "старый state без поля → ON");
         let off: Settings = serde_json::from_str(r#"{"agent_can_set_rounds":false}"#).unwrap();
