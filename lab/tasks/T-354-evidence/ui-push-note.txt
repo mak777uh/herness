@@ -1,0 +1,1 @@
+T-354 UI remote push: origin https://github.com/mak777uh/herness-ui.git archived/read-only; git push origin master -> HTTP 403; local commit 691df88e97817a4b50d09d1968b59ac5fa98de50 retained.

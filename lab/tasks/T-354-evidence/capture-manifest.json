@@ -1,0 +1,108 @@
+{
+  "captured_at_utc": "2026-12-19T00:06:56.867550+00:00",
+  "task": "T-354 / D-139 follow-up comments screenshots (voice UI removed)",
+  "ui_worktree_head": "691df88e97817a4b50d09d1968b59ac5fa98de50",
+  "exe": "C:\\111\\herness-ui-rs\\target\\release\\herness-ui.exe",
+  "exe_sha256": "696855d976ed394b73d13b34266b350b8bbfb61a010f26d6d6bab828bd87ddfa",
+  "fixture": "synthetic T-354 copy of T-350 temp-home/root; taskcomments tq-1 has 2 typed + 1 retained legacy source=voice record; no production/active data",
+  "cases": [
+    {
+      "name": "comments-thread-1280x720",
+      "file": "screens/comments-thread-1280x720.png",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "logical_size": "1280x720",
+      "env": {
+        "HERNESS_UI_GOALMAP_COMMENTS": "tq-1"
+      },
+      "exit": 0,
+      "elapsed_s": 4.74,
+      "bytes": 380137,
+      "sha256": "1550b3a251e775744d53d3683c1a44d3614146f30c5b909475add425741a21e0",
+      "stderr_tail": ""
+    },
+    {
+      "name": "comments-thread-narrow-900x700",
+      "file": "screens/comments-thread-narrow-900x700.png",
+      "width": 900,
+      "height": 700,
+      "raw_size": [
+        1125,
+        875
+      ],
+      "logical_size": "900x700",
+      "env": {
+        "HERNESS_UI_GOALMAP_COMMENTS": "tq-1"
+      },
+      "exit": 0,
+      "elapsed_s": 4.63,
+      "bytes": 236126,
+      "sha256": "cefe19426e80012513f632cfb8253408e9feee5392984719228f0bf7e9ae2f98",
+      "stderr_tail": ""
+    },
+    {
+      "name": "comments-draft-1280x720",
+      "file": "screens/comments-draft-1280x720.png",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "logical_size": "1280x720",
+      "env": {
+        "HERNESS_UI_GOALMAP_COMMENTS": "tq-1",
+        "HERNESS_UI_COMMENTS_DRAFT": "Обычный текст в поле комментария."
+      },
+      "exit": 0,
+      "elapsed_s": 4.77,
+      "bytes": 382957,
+      "sha256": "d97142266c416cc7ee17961396d4163ec4bc45b5858f4f07fb798c00720edd1f",
+      "stderr_tail": ""
+    },
+    {
+      "name": "comments-sent-1280x720",
+      "file": "screens/comments-sent-1280x720.png",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "logical_size": "1280x720",
+      "env": {
+        "HERNESS_UI_GOALMAP_COMMENTS": "tq-1",
+        "HERNESS_UI_COMMENTS_DRAFT": "Обычный комментарий через UI без голосового режима.",
+        "HERNESS_UI_COMMENTS_AUTOSEND": "1"
+      },
+      "exit": 0,
+      "elapsed_s": 4.76,
+      "bytes": 404098,
+      "sha256": "3629fa08024766dc30adbdaeb0e5e83db2f4d752b34c6676726bc7cc23254876",
+      "stderr_tail": ""
+    },
+    {
+      "name": "comments-empty-1280x720",
+      "file": "screens/comments-empty-1280x720.png",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "logical_size": "1280x720",
+      "env": {
+        "HERNESS_UI_GOALMAP_COMMENTS": "tq-4"
+      },
+      "exit": 0,
+      "elapsed_s": 4.71,
+      "bytes": 332377,
+      "sha256": "46589d033392e3fbab1a882ed780098a4b10e096e4101629307524c763a70f20",
+      "stderr_tail": ""
+    }
+  ]
+}

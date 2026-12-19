@@ -1,0 +1,352 @@
+   Compiling herness-ui v0.1.0 (C:\111\herness-ui-rs)
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+   --> src\a11y.rs:135:31
+    |
+135 |     egui::Area::new(egui::Id::new("herness-shortcuts-help"))
+    |                               ^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: variable does not need to be mutable
+   --> src\human.rs:804:13
+    |
+804 |         let mut r = row("x", text, "PASS", "2026-12-15T19:00:00");
+    |             ----^
+    |             |
+    |             help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `herness-ui` (lib) generated 1 warning
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+    --> src\app.rs:3878:51
+     |
+3878 |         let response = egui::Modal::new(egui::Id::new("dense-tasks-modal"))
+     |                                                   ^^^
+     |
+     = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+    --> src\app.rs:4163:51
+     |
+4163 |         let response = egui::Modal::new(egui::Id::new("goal-map-modal"))
+     |                                                   ^^^
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+    --> src\app.rs:4934:51
+     |
+4934 |         let response = egui::Modal::new(egui::Id::new("task-comments-modal"))
+     |                                                   ^^^
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+    --> src\app.rs:5100:51
+     |
+5100 |         let response = egui::Modal::new(egui::Id::new("gtd-inbox-modal"))
+     |                                                   ^^^
+
+warning: use of deprecated method `egui::Panel::show_inside`: Renamed to `show`
+    --> src\app.rs:6763:26
+     |
+6763 |                         .show_inside(ui, |ui| {
+     |                          ^^^^^^^^^^^
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+    --> src\app.rs:7051:46
+     |
+7051 |         let area = egui::Area::new(egui::Id::new("herness-plus-menu"))
+     |                                              ^^^
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+    --> src\app.rs:7143:55
+     |
+7143 | ...                   .id(egui::Id::new("plus-goal-input"))
+     |                                     ^^^
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+    --> src\app.rs:7948:34
+     |
+7948 |         let input_id = egui::Id::new(("herness-input", cell_id.clone()));
+     |                                  ^^^
+
+warning: use of deprecated method `egui::ColorImage::size`: Renamed 'resolution'
+     --> src\app.rs:12399:33
+      |
+12399 |     let [width, height] = image.size();
+      |                                 ^^^^
+
+warning: unused variable: `project_name`
+    --> src\app.rs:3397:13
+     |
+3397 |         let project_name = self
+     |             ^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_project_name`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> src\app.rs:8607:9
+     |
+8607 |     let mut switch_request: Option<usize> = None;
+     |         ----^^^^^^^^^^^^^^
+     |         |
+     |         help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> src\app.rs:8610:9
+     |
+8610 |     let mut delete_request: Option<String> = None;
+     |         ----^^^^^^^^^^^^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: fields `board_initialized` and `schedule_edit_id` are never read
+   --> src\app.rs:922:5
+    |
+791 | pub struct HerenessApp {
+    |            ----------- fields in this struct
+...
+922 |     board_initialized: bool,
+    |     ^^^^^^^^^^^^^^^^^
+...
+943 |     schedule_edit_id: Option<String>,
+    |     ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `stop_goal` is never used
+    --> src\app.rs:2179:8
+     |
+ 946 | impl HerenessApp {
+     | ---------------- method in this implementation
+...
+2179 |     fn stop_goal(&mut self) {
+     |        ^^^^^^^^^
+
+warning: function `goal_graph_control_ui` is never used
+     --> src\app.rs:10888:4
+      |
+10888 | fn goal_graph_control_ui(
+      |    ^^^^^^^^^^^^^^^^^^^^^
+
+warning: `herness-ui` (lib test) generated 2 warnings (1 duplicate) (run `cargo fix --lib -p herness-ui --tests` to apply 1 suggestion)
+warning: `herness-ui` (bin "herness-ui" test) generated 15 warnings (run `cargo fix --bin "herness-ui" -p herness-ui --tests` to apply 3 suggestions)
+    Finished `release` profile [optimized] target(s) in 28.48s
+     Running unittests src\lib.rs (target\release\deps\herness_ui-02f6589aab61f885.exe)
+
+running 177 tests
+test a11y::tests::hit_target_floor_is_explicit_and_above_wcag_minimum ... ok
+test a11y::tests::shortcut_help_is_discoverable_and_safe ... ok
+test ask_user::tests::answer_by_card_id_keeps_call_id ... ok
+test actions::tests::registry_covers_all_sections_and_ids_unique ... ok
+test actions::tests::menu_and_slash_share_one_id ... ok
+test actions::tests::slash_maps_to_registry_ids ... ok
+test a11y::tests::shortcut_overlay_colors_pass_contrast_on_its_surface ... ok
+test ask_user::tests::card_keeps_call_id_questions_and_recommended_first ... ok
+test attach::tests::compose_adds_text_block_with_boundaries ... ok
+test bridge::tests::parses_plain_and_quoted_credentials ... ok
+test cells::tests::agent_can_set_rounds_setting_defaults_on_and_old_state_is_on ... ok
+test cells::tests::agent_round_directive_respects_toggle_clamp_and_stop ... ok
+test ask_user::tests::store_answers_are_readable_without_new_stream_and_missing_cards_skip ... ok
+test ask_user::tests::store_answer_events_refresh_live_cards_and_python_skipped_state ... ok
+test cells::tests::actions_trace_is_lenient_in_history ... ok
+test cells::tests::append_and_read_rows_tolerates_corrupt_tail ... ok
+test cells::tests::continuous_budget_stops_and_resume_rules ... ok
+test ask_user::tests::submit_answer_appends_owner_event_with_call_id ... ok
+test cells::tests::continuous_limits_clamp_and_stop_on_lower ... ok
+test cells::tests::continuous_command_parses_on_off_rounds_aliases_and_errors ... ok
+test cells::tests::goal_phases_pause_resume_block_complete ... ok
+test cells::tests::goal_step_rules ... ok
+test a11y::tests::t176_modal_traps_tab_closes_esc_and_restores_focus ... ok
+test cells::tests::archive_subagent_protects_main_and_blocks_running ... ok
+test cells::tests::pending_row_with_legacy_answer_is_still_pending ... ok
+test cells::tests::pending_row_with_null_seconds_parses ... ok
+test attach::tests::load_text_truncates_and_limits ... ok
+test board::tests::corrupt_tasks_json_fails_closed_with_warning_and_backup ... ok
+test cells::tests::pending_history_row_roundtrips_and_final_replacement_removes_it ... ok
+test board::tests::parallel_claim_has_exactly_one_winner ... ok
+test cells::tests::schedule_persists_in_store ... ok
+test composer::tests::enter_sends_and_shift_enter_is_newline ... ok
+test composer::tests::feed_column_is_single_centered_column_like_composer ... ok
+test board::tests::tasks_are_scoped_by_project_and_old_tasks_default_to_main ... ok
+test composer::tests::input_rows_and_height_are_bounded ... ok
+test composer::tests::model_chip_label_is_compact_by_available_width ... ok
+test composer::tests::narrow_window_adaptive_margins ... ok
+test composer::tests::right_panel_keeps_composer_centered_in_visible_feed ... ok
+test composer::tests::user_bubble_width_is_compact_and_right_band ... ok
+test composer::tests::width_is_compact_and_centered_in_chat_area ... ok
+test composer::tests::width_never_exceeds_max_or_available ... ok
+test dense_tasks::tests::pending_then_progress_then_completed_and_high_priority_within_status ... ok
+test dense_tasks::tests::dense_rows_keep_all_100_real_rows ... ok
+test dense_tasks::tests::rows_filter_real_statuses_and_keep_all ... ok
+test dense_tasks::tests::short_answer_uses_answer_then_description_never_evidence_or_fake_text ... ok
+test dense_tasks::tests::statuses_are_honest_and_not_invented ... ok
+test dense_tasks::tests::summary_uses_real_result_then_description_never_panics ... ok
+test focus::tests::already_minimized_and_disabled_never_minimize ... ok
+test focus::tests::alt_tab_cycle_can_minimize_again_after_restore ... ok
+test focus::tests::auto_minimize_guard_combinations ... ok
+test focus::tests::dialog_guard_blocks_and_resumes_after_focus_cycle ... ok
+test focus::tests::focused_then_unfocused_minimizes_once ... ok
+test focus::tests::plus_menu_guard_is_same_as_dialog_guard ... ok
+test focus::tests::running_guard_blocks_auto_minimize_until_run_ends ... ok
+test focus::tests::startup_none_and_initial_unfocused_do_not_minimize ... ok
+test goal_graph::tests::collapsed_branch_is_one_node_and_reports_hidden_direct_children ... ok
+test goal_graph::tests::layered_layout_places_depth_in_columns_and_centers_parents ... ok
+test goal_graph::tests::path_to_selected_contains_full_root_chain ... ok
+test cells::tests::legacy_subagent_without_parent_migrates_to_main ... ok
+test goal_graph::tests::t345_task_strip_grows_all_nodes_uniformly_without_overlap ... ok
+test board::tests::lifecycle_create_claim_complete_reopen_persist ... ok
+test board::tests::task_plan_is_optional_revisioned_validated_and_persisted ... ok
+test goal_map::tests::diff_reports_statement_status_and_refs_changes ... ok
+test cells::tests::load_readonly_does_not_write_state_but_migrates_in_memory ... ok
+test goal_map::tests::done_requires_evidence_refs_and_empty_fields_are_rejected ... ok
+test goal_map::tests::edit_with_stale_expected_revision_conflicts_without_changing_project ... ok
+test goal_map::tests::root_edit_and_add_child_append_revisions_and_keep_old_ones ... ok
+test goal_map::tests::second_root_and_bad_tree_shapes_are_rejected ... ok
+test cells::tests::sessions_new_switch_title_goal_persist ... ok
+test cells::tests::store_loads_main_cell_and_creates_subagent_session ... ok
+test goal_map::tests::invalid_file_fails_closed_and_save_does_not_overwrite_it ... ok
+test cells::tests::state_lkg_falls_back_when_state_is_corrupt ... ok
+test gtd::tests::latest_decision_is_last_appended_and_history_stays_intact ... ok
+test goal_map::tests::external_agent_revision_is_reloaded_by_stamp_and_keeps_history ... ok
+test gtd::tests::outcomes_map_to_owner_visible_states ... ok
+test cells::tests::projects_have_multiple_mains_and_subagents_belong_to_parent ... ok
+test gtd::tests::unknown_fields_and_enum_values_are_rejected ... ok
+test cells::tests::archive_subagent_keeps_history_and_removes_local_sources ... ok
+test gtd::tests::validation_rejects_bad_items_decisions_and_schema ... ok
+test gtd::tests::file_removal_becomes_honest_empty_notice ... ok
+test goal_map::tests::stale_save_after_external_edit_conflicts_and_preserves_disk_revision ... ok
+test human::tests::agent_directive_off_ignored_and_stripped_allow_on_applies ... ok
+test human::tests::agent_set_directive_parses_strictly_clamps_and_strips ... ok
+test goal_map::tests::add_child_after_external_change_keeps_agent_revision_and_appends ... ok
+test human::tests::archive_marks_old_and_legacy_rows_only ... ok
+test human::tests::human_mapping_blocked_stall_errors_and_markers ... ok
+test human::tests::last_n_rows_stay_visible_and_older_go_to_archive ... ok
+test gtd::tests::corrupt_file_fails_closed_and_capture_never_overwrites_it ... ok
+test human::tests::latency_summary_reads_telemetry_and_details ... ok
+test human::tests::pending_row_is_human_retryable_and_never_archived ... ok
+test human::tests::stale_pending_shows_not_received_and_keeps_retry ... ok
+test live::tests::auto_ask_off_by_default_and_once_per_launch ... ok
+test live::tests::spinner_period_is_about_one_second_one_turn ... ok
+test gtd::tests::external_decision_reloads_by_stamp_and_derives_state ... ok
+test live::tests::timer_formats_and_handles_missing ... ok
+test live::tests::captions_carry_status_without_color ... ok
+test live::tests::spinner_only_active_visible_not_reduced ... ok
+test gtd::tests::capture_appends_immutable_item_and_persists ... ok
+test metrics::tests::anthropic_fields_and_billed ... ok
+test metrics::tests::deepseek_hit_miss_semantics ... ok
+test metrics::tests::compact_line_real_vision_fixture ... ok
+test metrics::tests::latest_with_usage_skips_null_usage_and_uses_latest_usage_row ... ok
+test metrics::tests::formatting_helpers ... ok
+test metrics::tests::openai_like_subtracts_cache_and_keeps_reasoning_in_output ... ok
+test metrics::tests::composer_meters_prefers_live_usage_and_marks_estimated_tps ... ok
+test metrics::tests::tps_estimated_vs_exact ... ok
+test metrics::tests::session_totals_sum_only_known_usage ... ok
+test metrics::tests::context_pct_and_thresholds ... ok
+test plan::tests::board_plan_roundtrip_is_backward_compatible ... ok
+test metrics::tests::unknown_usage_is_none_not_zero ... ok
+test plan::tests::strict_contract_whole_list_3_to_7_and_one_in_progress ... ok
+test plan::tests::tolerant_plan_projection_and_progress ... ok
+test plan::tests::history_row_without_plan_remains_readable ... ok
+test room::tests::criteria_is_single_direct_path_without_chat_gate ... ok
+test room::tests::manifest_error_classifier_retries_only_transient ... ok
+test room::tests::tail_text_keeps_last_chars ... ok
+test room::tests::check_room_reports_missing_root_with_hint ... ok
+test gtd::tests::capture_preserves_decisions_appended_externally_while_store_was_stale ... ok
+test room::tests::warm_prestart_missing_script_is_noop ... ok
+test schedule::tests::next_run_advances ... ok
+test schedule::tests::parses_once_every_daily ... ok
+test board::tests::next_pending_prefers_high_then_fifo_and_skips_blocked ... ok
+test cells::tests::archive_project_archives_main_and_subagents_without_touching_foreign ... ok
+test board::tests::archive_project_tasks_moves_only_project_and_blocks_main_or_progress ... ok
+test safe_mode::tests::safe_mode_flag_activates_and_disappears ... ok
+test stream::tests::ask_cards_from_stream_accumulate_and_owner_answer_applies ... ok
+test stream::tests::confirmed_contract_canonical_usage_and_first_feedback ... ok
+test stream::tests::pending_card_is_immediate_and_worker_started_keeps_stream_phase ... ok
+test room::readiness_tests::fingerprint_is_fast_and_stable ... ok
+test stream::tests::phases_llm_ttft_delta_tool_and_done ... ok
+test stream::tests::todo_write_whole_list_clear_and_activity_strip_are_separate ... ok
+test stream::tests::tool_trace_collects_llm_and_tools_with_statuses ... ok
+test room::readiness_tests::cache_roundtrip_and_corrupt_tolerated ... ok
+test self_spawn::tests::missing_or_invalid_request_dir_does_not_break ... ok
+test stream::tests::unknown_events_ignored_and_text_is_capped ... ok
+test room::tests::user_message_reads_fresh_file_and_ignores_stale ... ok
+test stream::tests::usage_raw_and_canonical_and_journal_metrics ... ok
+test taskcomments::tests::strict_schema_unknown_fields_and_order ... ok
+test taskcomments::tests::legacy_voice_comments_remain_readable_after_ui_cleanup ... ok
+test taskqueue::tests::queue_numbers_and_goal_summaries_ignore_nonqueued_states ... ok
+test taskqueue::tests::reorder_only_queued_slots_preserves_other_states_and_order ... ok
+test taskqueue::tests::validates_strict_schema_ids_blocked_note_and_goal_refs ... ok
+test theme::tests::accent_only_links_focus_info ... ok
+test theme::tests::palette_v2_no_old_blues ... ok
+test theme::tests::primary_buttons_pass_aaa ... ok
+test room::tests::journal_answer_reads_run_end_event ... ok
+test theme::tests::status_colors_on_surfaces ... ok
+test room::tests::journal_usage_reads_last_canonical_metrics ... ok
+test theme::tests::text_pairs_pass_aa ... ok
+test room::readiness_tests::fingerprint_changes_when_manifest_source_changes ... ok
+test theme::tests::user_bubble_is_neutral ... ok
+test typography::tests::scaled_tokens_do_not_double_apply_zoom ... ok
+test typography::tests::settings_text_scale_defaults_to_100_and_roundtrips ... ok
+test typography::tests::text_scale_clamps_and_scales_tokens ... ok
+test room::readiness_tests::content_hash_detects_same_size_same_mtime_manifest_change ... ok
+test ui_modules::tests::digest_detects_tampering_and_requires_sha256_format ... ok
+test typography::tests::type_role_tokens_cover_base_scale_and_effective_sizes ... ok
+test ui_modules::tests::digest_matches_documented_python_canonical_fixture ... ok
+test self_spawn::tests::requests_read_all_statuses_tolerates_broken_and_hides_extras ... ok
+test board::tests::clearing_completed_is_scoped_to_one_project ... ok
+test ui_modules::tests::forbidden_permissions_and_unknown_fields_fail ... ok
+test taskqueue::tests::missing_file_is_honest_empty_and_sync_tracks_creation ... ok
+test room::readiness_tests::fast_readiness_requires_matching_fingerprint_and_ok ... ok
+test ui_modules::tests::valid_declarative_module_passes ... ok
+test taskcomments::tests::sync_reloads_external_append_and_missing_is_empty ... ok
+test ui_modules::tests::audit_reader_keeps_last_n_and_hides_prompt_secrets ... ok
+test stream::tests::tail_reads_only_complete_lines_and_resets_on_truncate ... ok
+test ui_modules::tests::load_dir_reports_bad_and_keeps_good_modules ... ok
+test live::tests::auto_ask_lock_is_single_flight_and_recovers_stale ... ok
+test taskqueue::tests::external_change_during_drag_returns_file_changed_and_sync_reloads ... ok
+test ui_modules::tests::corrupted_enabled_state_falls_back_to_lkg ... ok
+test taskcomments::tests::append_owner_preserves_old_and_unknown_task_fails ... ok
+test taskqueue::tests::owner_reorder_is_atomic_revisioned_and_preserves_fields ... ok
+test ui_modules::tests::module_action_audit_has_no_prompt_text ... ok
+test ui_modules::tests::enabled_state_roundtrips_and_defaults_off ... ok
+test board::tests::clear_completed_archives_and_clear_all_respects_in_progress ... ok
+test worker::tests::stream_monitor_emits_live_snapshots_without_room ... ok
+
+test result: ok. 177 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+
+     Running unittests src\cli.rs (target\release\deps\herness_cli-2b91f63347fb0fc7.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\main.rs (target\release\deps\herness_ui-f650af80d0500ba8.exe)
+
+running 17 tests
+test app::t339_goal_map_tests::visible_rows_respect_collapsed_nodes ... ok
+test app::t340_gtd_tests::inbox_rows_are_newest_first_even_if_seed_order_is_odd ... ok
+test app::t345_queue_ui_tests::t345_queue_move_env_parses_task_and_zero_based_index ... ok
+test app::t344_map_hint_tests::narrow_map_hint_gets_short_text_and_reserved_toolbar_width ... ok
+test app::t342_goal_r2_tests::breadcrumb_and_card_wrap_helpers_are_deterministic ... ok
+test app::t342_goal_r2_tests::hierarchy_indent_and_ancestor_chain_are_explicit ... ok
+test app::t345_queue_ui_tests::t345_queue_state_markers_are_distinct_for_all_five_states ... ok
+test app::t354_comment_modal_tests::t354_comment_modal_has_no_voice_affordances ... ok
+test app::t331_dense_row_click_tests::dense_row_click_is_received_on_top_of_labels ... ok
+test app::t340_gtd_tests::gtd_row_click_opens_detail_on_top_of_labels ... ok
+test app::t339_goal_map_tests::goal_row_click_selects_and_caret_toggles_on_top_of_labels ... ok
+test app::t342_goal_r2_tests::r2_tree_row_click_selects_and_caret_toggles_on_top_of_labels ... ok
+test app::t332_dense_result_scroll_tests::dense_result_scroll_is_bounded_and_scrollable_when_sections_expand ... ok
+test app::t161_ask_form_tests::ask_answer_all_handler_answers_selected_and_skips_empty_on_temp ... ok
+test app::t161_ask_form_tests::ask_form_handlers_select_custom_skip_multi_and_refresh_on_temp ... ok
+test app::t161_ask_form_tests::t170_tab_focus_reaches_named_ask_controls ... ok
+test app::t161_ask_form_tests::t170_accesskit_audits_ask_and_plan_accessible_names ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+   Doc-tests herness_ui
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,0 +1,26 @@
+{
+  "task": "T-354 UI ordinary typed append proof (voice env ignored)",
+  "exe": "C:\\111\\herness-ui-rs\\target\\release\\herness-ui.exe",
+  "exe_sha256": "696855d976ed394b73d13b34266b350b8bbfb61a010f26d6d6bab828bd87ddfa",
+  "ui_exit": 0,
+  "before_revision": 3,
+  "after_revision": 4,
+  "before_comments": 3,
+  "after_comments": 4,
+  "old_comments_preserved": true,
+  "legacy_voice_preserved": true,
+  "new_comments": [
+    {
+      "id": "tc-ui-3bec85ca",
+      "author": "owner",
+      "at": "2026-12-19T00:06:57Z",
+      "text": "Обычный комментарий через UI; источник должен быть typed.",
+      "source": "typed"
+    }
+  ],
+  "new_source_typed": true,
+  "new_source_not_voice": true,
+  "new_author_owner": true,
+  "new_text": "Обычный комментарий через UI; источник должен быть typed.",
+  "old_voice_env_was_set": true
+}
