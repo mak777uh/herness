@@ -1,0 +1,13 @@
+{
+ "task":"T-411 / Continuous «не спать» — лимит ошибок подряд до 15",
+ "status":"PASS tested UI slice; ui_impact=yes; 4 red→green tests + 3 temp-home screenshots; live CUA after deploy pending lead; no active prod/root",
+ "ui_commit":"cd51a3a",
+ "exe_sha256":"3d54c430aaeaf1e0b1989b6bb44cd323b0e2820bc737ee901e8506d1986ff84d",
+ "implemented":["CONT_FAILURES_MAX 50→15, min 1, default 3 unchanged","shared CONTINUOUS_RANGES_HINT «ошибки 1..=15» at both Settings hint sites; DragValue range uses constants","existing stored >15 retained on load with visible warning, clamps to 15 on next apply; 0→1, 16/999→15","note_continuous_run extracted/testable; success resets failures; failure/backoff/budget semantics unchanged; rounds/wall unchanged","agent directive can set only max_rounds; failures/time/on-off still forbidden"],
+ "tests":{"red":"t411-red.log: unresolved imports note_continuous_run, CONTINUOUS_RANGES_HINT","green":"195 lib + 18 bin + 4 t380_attention + 6 t385_safety + 4 t411_continuous_fail_limit passed, 0 failed"},
+ "screenshots":["screens/continuous-fail-limit-default-3.png","screens/continuous-fail-limit-set-15.png","screens/continuous-fail-limit-legacy-50.png"],
+ "proof":"capture-manifest.json state after: default None (default 3), set 15, legacy 50 retained; visible hint 1..=15, DragValue 15, warning for stored 50; temp-home only",
+ "not_claimed":["live CUA after deploy (lead pending)","CI green","automatic rewrite/migration of stored >15 state (clamp on apply only)","changes to T-380 scope/T-347/T-385/T-379","active prod/root","randomized trials/new powers"],
+ "ui_evidence":"(T-411: lab/reports/T-411-CONTINUOUS-FAIL-LIMIT.md; 3 temp-home screenshots + capture-manifest.json; UI commit cd51a3a; exe 3d54c430…; live CUA by lead after deploy pending)",
+ "qf_hold":"T-317 NO-GO; T-318 blocked"
+}

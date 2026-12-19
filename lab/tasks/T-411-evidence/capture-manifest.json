@@ -1,0 +1,64 @@
+{
+  "captured_at_utc": "2026-12-19T03:10:08.551411+00:00",
+  "task": "T-411 / Continuous consecutive failure limit max 15 screenshots",
+  "ui_worktree_head": "f71d2de5f021518e381ef77946114f8e10436913",
+  "exe": "C:\\111\\herness-ui-rs\\target-t360\\release\\herness-ui.exe",
+  "exe_sha256": "3d54c430aaeaf1e0b1989b6bb44cd323b0e2820bc737ee901e8506d1986ff84d",
+  "fixture": "synthetic T-345 temp-home/root; Settings panel; default state has no continuous max (default 3); set-15 and legacy-50 fixtures; synthetic only/no production data",
+  "cases": [
+    {
+      "name": "continuous-fail-limit-default-3",
+      "file": "screens/continuous-fail-limit-default-3.png",
+      "width": 1280,
+      "height": 1000,
+      "raw_size": [
+        1600,
+        1080
+      ],
+      "exit": 0,
+      "elapsed_s": 5.19,
+      "bytes": 542288,
+      "sha256": "b2bd66f4a751fd0cbcfe059efc364967311e9c73dcb53c7da2c66e572a4db3a5",
+      "input_limit": null,
+      "state_limit_after": null,
+      "state_enabled": false,
+      "stderr_tail": ""
+    },
+    {
+      "name": "continuous-fail-limit-set-15",
+      "file": "screens/continuous-fail-limit-set-15.png",
+      "width": 1280,
+      "height": 1000,
+      "raw_size": [
+        1600,
+        1080
+      ],
+      "exit": 0,
+      "elapsed_s": 4.61,
+      "bytes": 542605,
+      "sha256": "eecfa869c24485026c90ee990b91d3652d99e71889a07bd6dcae32d3dcb9bfc4",
+      "input_limit": 15,
+      "state_limit_after": 15,
+      "state_enabled": false,
+      "stderr_tail": ""
+    },
+    {
+      "name": "continuous-fail-limit-legacy-50",
+      "file": "screens/continuous-fail-limit-legacy-50.png",
+      "width": 1280,
+      "height": 1000,
+      "raw_size": [
+        1600,
+        1080
+      ],
+      "exit": 0,
+      "elapsed_s": 4.66,
+      "bytes": 542574,
+      "sha256": "55b9d5b30b0685bb99d003bbde3d65b517f0abf206bab5269c5be3176b7fea4a",
+      "input_limit": 50,
+      "state_limit_after": 50,
+      "state_enabled": false,
+      "stderr_tail": ""
+    }
+  ]
+}

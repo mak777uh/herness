@@ -1,0 +1,8 @@
+{
+  "task": "T-411 Continuous «не спать» — лимит ошибок подряд до 15",
+  "verdict": "PASS tested UI slice; ui_impact=yes; UI cd51a3a; 4 red→green tests; 3 temp-home screenshots; live CUA after deploy pending lead",
+  "ui_commit": "cd51a3a",
+  "exe_sha256": "3d54c430aaeaf1e0b1989b6bb44cd323b0e2820bc737ee901e8506d1986ff84d",
+  "tests": "195 lib +18 bin +4 t380 +6 t385 +4 t411 integration passed",
+  "implemented": "CONT_FAILURES_MAX 50→15 min1 default3; hint 1..=15; DragValue range; legacy >15 retained then clamps on next apply with warning; success reset tested; agent-set failures forbidden unchanged"
+}

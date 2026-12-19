@@ -1,0 +1,4 @@
+continuous-fail-limit-default-3 input None state_after None [1600, 1080] 542288 rc 0
+continuous-fail-limit-set-15 input 15 state_after 15 [1600, 1080] 542605 rc 0
+continuous-fail-limit-legacy-50 input 50 state_after 50 [1600, 1080] 542574 rc 0
+TOTAL 3 failures 0
