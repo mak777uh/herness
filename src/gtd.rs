@@ -9,14 +9,39 @@
 //! by modified+len stamp and never touches an unsaved capture draft.
 
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
 use std::fmt;
 use std::fs;
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
 pub const SCHEMA: &str = "herness.gtd.r1";
 pub const FILE_NAME: &str = "gtd.json";
+
+fn sha256_hex(bytes: &[u8]) -> String {
+    let digest = Sha256::digest(bytes);
+    digest.iter().map(|byte| format!("{byte:02x}")).collect()
+}
+
+/// Canonical raw-message hash used by capture receipts and validation.
+pub fn raw_text_sha256(text: &str) -> String {
+    sha256_hex(text.as_bytes())
+}
+
+/// Deterministic raw id for one source-message id (idempotency key).
+pub fn raw_id_for_source_message(source_message_id: &str) -> String {
+    let mut hasher = Sha256::new();
+    hasher.update(b"herness.raw.v1\0");
+    hasher.update(source_message_id.as_bytes());
+    let digest: String = hasher.finalize().iter().map(|byte| format!("{byte:02x}")).collect();
+    format!("raw-{}", &digest[..16])
+}
+
+fn default_pending_reply() -> bool {
+    true
+}
 
 /// UTC timestamp written to new records (RFC3339, seconds, Z).
 pub fn now_utc() -> String {
@@ -81,6 +106,50 @@ impl ItemSource {
             ItemSource::QuickCapture => "быстрый захват",
             ItemSource::Chat => "сообщение владельца",
             ItemSource::Audit => "аудит владельца",
+        }
+    }
+}
+
+/// T-363/D-145: raw capture is committed before any model call. A raw message
+/// is never a task/note until a separate interpretation validates atoms.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq, Hash, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum CaptureState {
+    #[default]
+    Committed,
+    Pending,
+    Failed,
+}
+
+impl CaptureState {
+    pub fn label(self) -> &'static str {
+        match self {
+            CaptureState::Committed => "committed",
+            CaptureState::Pending => "pending",
+            CaptureState::Failed => "failed",
+        }
+    }
+}
+
+/// Interpretation starts unclassified; task/note assignment is only a later
+/// validated interpretation, never forced at capture.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq, Hash, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum InterpretationState {
+    #[default]
+    Unclassified,
+    Pending,
+    Failed,
+    Interpreted,
+}
+
+impl InterpretationState {
+    pub fn label(self) -> &'static str {
+        match self {
+            InterpretationState::Unclassified => "unclassified",
+            InterpretationState::Pending => "pending",
+            InterpretationState::Failed => "failed",
+            InterpretationState::Interpreted => "interpreted",
         }
     }
 }
@@ -200,6 +269,34 @@ pub struct RawMessage {
     pub author: Author,
     pub at: String,
     #[serde(default)]
+    pub source: ItemSource,
+    /// T-363 host idempotency key: stable across capture/retry.
+    #[serde(default)]
+    pub source_message_id: String,
+    /// SHA-256 of canonical raw text (trimmed `text`).
+    #[serde(default)]
+    pub content_sha256: String,
+    #[serde(default)]
+    pub capture_state: CaptureState,
+    #[serde(default)]
+    pub interpretation_state: InterpretationState,
+    #[serde(default = "default_pending_reply")]
+    pub pending_reply: bool,
+    /// Optional raw→outcome link filled after a run/outcome exists.
+    #[serde(default)]
+    pub outcome_ref: String,
+    #[serde(default)]
+    pub outcome_verdict: String,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct CaptureReceipt {
+    pub source_message_id: String,
+    pub raw_id: String,
+    pub capture_state: CaptureState,
+    pub duplicate: bool,
+    pub received_at: String,
+    pub content_sha256: String,
     pub source: ItemSource,
 }
 
@@ -391,6 +488,13 @@ impl GtdFile {
             author: Author::Owner,
             at: at.to_string(),
             source,
+            source_message_id: String::new(),
+            content_sha256: raw_text_sha256(raw_text),
+            capture_state: CaptureState::Committed,
+            interpretation_state: InterpretationState::Interpreted,
+            pending_reply: true,
+            outcome_ref: String::new(),
+            outcome_verdict: String::new(),
         };
         self.raw_messages.push(raw_message.clone());
         let mut items = Vec::new();
@@ -416,6 +520,94 @@ impl GtdFile {
         }
         validate_file(self).map_err(GtdError::Validation)?;
         Ok((raw_message, items))
+    }
+
+    /// T-363/D-145: append a raw-only owner message before any LLM call.
+    /// No task/note atom is created here; interpretation stays unclassified.
+    /// Same source_message_id + same text returns the existing message with
+    /// duplicate=true; same id + different text is an explicit conflict.
+    pub fn append_raw_capture(
+        &mut self,
+        source_message_id: &str,
+        source: ItemSource,
+        raw_text: &str,
+        at: &str,
+    ) -> Result<(RawMessage, bool), GtdError> {
+        let source_message_id = source_message_id.trim();
+        let raw_text = raw_text.trim();
+        let at = at.trim();
+        if source_message_id.is_empty() {
+            return Err(GtdError::Validation("source_message_id пустой".to_string()));
+        }
+        if raw_text.is_empty() {
+            return Err(GtdError::Validation("сырое сообщение пустое".to_string()));
+        }
+        if at.is_empty() {
+            return Err(GtdError::Validation("at сообщения пустой".to_string()));
+        }
+        if let Some(existing) = self.raw_messages.iter()
+            .find(|m| m.source_message_id == source_message_id)
+        {
+            if existing.text == raw_text {
+                return Ok((existing.clone(), true));
+            }
+            return Err(GtdError::Conflict(format!(
+                "source_message_id {source_message_id} уже захвачен с другим текстом"
+            )));
+        }
+        let raw_id = raw_id_for_source_message(source_message_id);
+        if self.raw_messages.iter().any(|m| m.id == raw_id)
+            || self.items.iter().any(|i| i.id == raw_id)
+        {
+            return Err(GtdError::Conflict(format!(
+                "raw id {raw_id} уже существует (source_message_id {source_message_id})"
+            )));
+        }
+        let raw = RawMessage {
+            id: raw_id,
+            text: raw_text.to_string(),
+            author: Author::Owner,
+            at: at.to_string(),
+            source,
+            source_message_id: source_message_id.to_string(),
+            content_sha256: raw_text_sha256(raw_text),
+            capture_state: CaptureState::Committed,
+            interpretation_state: InterpretationState::Unclassified,
+            pending_reply: true,
+            outcome_ref: String::new(),
+            outcome_verdict: String::new(),
+        };
+        self.raw_messages.push(raw.clone());
+        validate_file(self).map_err(GtdError::Validation)?;
+        Ok((raw, false))
+    }
+
+    /// Raw→outcome link: keep the raw message untouched except its outcome
+    /// metadata. Repeating the same link is idempotent.
+    pub fn link_raw_outcome(
+        &mut self,
+        raw_id: &str,
+        outcome_ref: &str,
+        verdict: &str,
+    ) -> Result<RawMessage, GtdError> {
+        let raw_id = raw_id.trim();
+        let outcome_ref = outcome_ref.trim();
+        let verdict = verdict.trim();
+        if raw_id.is_empty() || outcome_ref.is_empty() || verdict.is_empty() {
+            return Err(GtdError::Validation(
+                "link_raw_outcome: raw_id/outcome_ref/verdict не должны быть пустыми".to_string(),
+            ));
+        }
+        let raw = self.raw_messages.iter_mut().find(|m| m.id == raw_id)
+            .ok_or_else(|| GtdError::Validation(format!("raw message {raw_id} не найден")))?;
+        if raw.outcome_ref == outcome_ref && raw.outcome_verdict == verdict {
+            return Ok(raw.clone());
+        }
+        raw.outcome_ref = outcome_ref.to_string();
+        raw.outcome_verdict = verdict.to_string();
+        let updated = raw.clone();
+        validate_file(self).map_err(GtdError::Validation)?;
+        Ok(updated)
     }
 }
 
@@ -461,6 +653,7 @@ pub fn validate_file(file: &GtdFile) -> Result<(), String> {
         }
     }
     let mut raw_ids = BTreeSet::new();
+    let mut source_ids = BTreeSet::new();
     for (index, raw) in file.raw_messages.iter().enumerate() {
         if raw.id.trim().is_empty() {
             return Err(format!("сырое сообщение #{index}: пустой id"));
@@ -470,6 +663,28 @@ pub fn validate_file(file: &GtdFile) -> Result<(), String> {
         }
         if raw.text.trim().is_empty() || raw.at.trim().is_empty() {
             return Err(format!("сырое сообщение {}: пустой текст/at", raw.id));
+        }
+        if !raw.source_message_id.trim().is_empty()
+            && !source_ids.insert(raw.source_message_id.as_str())
+        {
+            return Err(format!(
+                "сырое сообщение {}: source_message_id {} повторяется",
+                raw.id, raw.source_message_id
+            ));
+        }
+        if !raw.content_sha256.is_empty() {
+            if raw.content_sha256 != raw_text_sha256(&raw.text) {
+                return Err(format!(
+                    "сырое сообщение {}: content_sha256 не совпадает с canonical raw text",
+                    raw.id
+                ));
+            }
+        }
+        if raw.outcome_ref.is_empty() != raw.outcome_verdict.is_empty() {
+            return Err(format!(
+                "сырое сообщение {}: outcome_ref и outcome_verdict должны быть заданы вместе",
+                raw.id
+            ));
         }
     }
     for (index, item) in file.items.iter().enumerate() {
@@ -524,6 +739,11 @@ pub fn normalize_legacy(file: &mut GtdFile) {
             item.raw = item.text.clone();
         }
     }
+    for raw in &mut file.raw_messages {
+        if raw.content_sha256.is_empty() {
+            raw.content_sha256 = raw_text_sha256(&raw.text);
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -532,6 +752,7 @@ pub enum GtdError {
     InvalidFile(String),
     Io(String),
     FileChanged,
+    Conflict(String),
 }
 
 impl fmt::Display for GtdError {
@@ -544,6 +765,7 @@ impl fmt::Display for GtdError {
                 f,
                 "gtd.json изменился во время сохранения — ваша заметка осталась в поле, попробуйте ещё раз"
             ),
+            GtdError::Conflict(message) => write!(f, "конфликт capture: {message}"),
         }
     }
 }
@@ -572,6 +794,80 @@ fn new_item_id(file: &GtdFile) -> String {
         }
     }
     format!("in-{}", chrono::Utc::now().timestamp_micros())
+}
+
+fn read_gtd_for_update(path: &Path) -> Result<GtdFile, GtdError> {
+    match fs::read_to_string(path) {
+        Ok(text) => {
+            let mut parsed = serde_json::from_str::<GtdFile>(&text).map_err(|err| {
+                GtdError::InvalidFile(format!("gtd.json не разобран: {err}"))
+            })?;
+            normalize_legacy(&mut parsed);
+            validate_file(&parsed).map_err(GtdError::InvalidFile)?;
+            Ok(parsed)
+        }
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(GtdFile::empty()),
+        Err(err) => Err(GtdError::Io(format!(
+            "не прочитать {}: {err}", path.display()
+        ))),
+    }
+}
+
+/// Durable atomic replacement used by T-363 capture/link operations. A crash
+/// before rename leaves the previous gtd.json intact; the leftover temp file is
+/// never treated as live state, and retry is idempotent by source id.
+fn persist_gtd_atomic(path: &Path, file: &GtdFile, stamp_before: Option<FileStamp>) -> Result<(), GtdError> {
+    let serialized = serde_json::to_string_pretty(file)
+        .map_err(|err| GtdError::Io(err.to_string()))? + "\n";
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent)
+            .map_err(|err| GtdError::Io(format!("не создать {}: {err}", parent.display())))?;
+    }
+    let name = path.file_name().and_then(|v| v.to_str()).unwrap_or(FILE_NAME);
+    let tmp = path.with_file_name(format!(
+        "{name}.{}.{}.tmp", std::process::id(), crate::room::rand_hex(6)
+    ));
+    let write_result = (|| -> Result<(), GtdError> {
+        let mut handle = fs::File::create(&tmp)
+            .map_err(|err| GtdError::Io(format!("не записать {}: {err}", tmp.display())))?;
+        handle.write_all(serialized.as_bytes())
+            .map_err(|err| GtdError::Io(format!("не записать {}: {err}", tmp.display())))?;
+        handle.sync_all()
+            .map_err(|err| GtdError::Io(format!("не сбросить {}: {err}", tmp.display())))?;
+        if file_stamp(path) != stamp_before {
+            return Err(GtdError::FileChanged);
+        }
+        fs::rename(&tmp, path).map_err(|err| {
+            GtdError::Io(format!("не заменить {}: {err}", path.display()))
+        })
+    })();
+    if write_result.is_err() {
+        let _ = fs::remove_file(&tmp);
+    }
+    write_result
+}
+
+/// UI ingress helper: one stable message id is kept in `pending` until the
+/// caller accepts the job (or finishes/clears it), so retrying a failed
+/// capture/enqueue with the same text returns the same receipt, never a duplicate.
+pub fn capture_chat_pending(
+    store: &mut GtdStore,
+    pending: &mut Option<(String, String)>,
+    session_id: &str,
+    cell_id: &str,
+    text: &str,
+) -> Result<CaptureReceipt, GtdError> {
+    let normalized = text.trim().to_string();
+    if normalized.is_empty() {
+        return Err(GtdError::Validation("пустое сообщение владельца".to_string()));
+    }
+    let source_message_id = match pending {
+        Some((pending_text, id)) if pending_text == &normalized => id.clone(),
+        _ => format!("chat-{}-{}-{}", cell_id, session_id, crate::room::rand_hex(12)),
+    };
+    let receipt = store.capture_raw(&source_message_id, ItemSource::Chat, &normalized)?;
+    *pending = Some((normalized, source_message_id));
+    Ok(receipt)
 }
 
 /// Result of checking data/gtd.json for external changes (mtime + length).
@@ -729,6 +1025,79 @@ impl GtdStore {
         self.warning = None;
         self.stamp = file_stamp(&self.path);
         Ok(item)
+    }
+
+    /// T-363/D-145: durable raw-only chat capture before any LLM call.
+    /// Same source id + same text is idempotent; same id + different text is
+    /// an explicit Conflict and never overwrites the original raw message.
+    pub fn capture_raw(
+        &mut self,
+        source_message_id: &str,
+        source: ItemSource,
+        full_text: &str,
+    ) -> Result<CaptureReceipt, GtdError> {
+        let source_message_id = source_message_id.trim();
+        let full_text = full_text.trim();
+        if source_message_id.is_empty() {
+            return Err(GtdError::Validation("source_message_id пустой".to_string()));
+        }
+        if full_text.is_empty() {
+            return Err(GtdError::Validation("сырое сообщение пустое".to_string()));
+        }
+        for _ in 0..4 {
+            let stamp_before = file_stamp(&self.path);
+            let mut file = read_gtd_for_update(&self.path)?;
+            let at = now_utc();
+            let (raw, duplicate) =
+                file.append_raw_capture(source_message_id, source, full_text, &at)?;
+            if !duplicate {
+                validate_file(&file).map_err(GtdError::InvalidFile)?;
+                persist_gtd_atomic(&self.path, &file, stamp_before)?;
+            }
+            self.file = Some(file);
+            self.warning = None;
+            self.stamp = file_stamp(&self.path);
+            return Ok(CaptureReceipt {
+                source_message_id: raw.source_message_id.clone(),
+                raw_id: raw.id.clone(),
+                capture_state: raw.capture_state,
+                duplicate,
+                received_at: raw.at.clone(),
+                content_sha256: raw.content_sha256.clone(),
+                source: raw.source,
+            });
+        }
+        Err(GtdError::FileChanged)
+    }
+
+    pub fn capture_chat_raw(
+        &mut self,
+        source_message_id: &str,
+        full_text: &str,
+    ) -> Result<CaptureReceipt, GtdError> {
+        self.capture_raw(source_message_id, ItemSource::Chat, full_text)
+    }
+
+    /// Persist raw→outcome metadata after a run exists. Same raw text/id remains
+    /// immutable; only outcome_ref/outcome_verdict are linked (latest link wins).
+    pub fn link_raw_outcome(
+        &mut self,
+        raw_id: &str,
+        outcome_ref: &str,
+        verdict: &str,
+    ) -> Result<RawMessage, GtdError> {
+        for _ in 0..4 {
+            let stamp_before = file_stamp(&self.path);
+            let mut file = read_gtd_for_update(&self.path)?;
+            let raw = file.link_raw_outcome(raw_id, outcome_ref, verdict)?;
+            validate_file(&file).map_err(GtdError::InvalidFile)?;
+            persist_gtd_atomic(&self.path, &file, stamp_before)?;
+            self.file = Some(file);
+            self.warning = None;
+            self.stamp = file_stamp(&self.path);
+            return Ok(raw);
+        }
+        Err(GtdError::FileChanged)
     }
 
     /// T-357: atomically append one raw owner message + its atomic cards.
@@ -1119,5 +1488,115 @@ mod tests {
         assert_eq!(item.parent_id, "");
         assert_eq!(file.raw_messages.len(), 0);
         assert_eq!(file.state("in-old"), Some(InboxState::Triaged));
+    }
+
+    #[test]
+    fn t363_capture_raw_is_durable_idempotent_raw_only() {
+        let path = temp_path("t363-raw");
+        let mut store = GtdStore::load(&path);
+        let raw_text = "Привет, сделай X";
+        let first = store.capture_raw("msg-1", ItemSource::Chat, "  Привет, сделай X  ").unwrap();
+        assert!(!first.duplicate);
+        assert_eq!(first.source_message_id, "msg-1");
+        assert_eq!(first.capture_state, CaptureState::Committed);
+        assert_eq!(first.content_sha256, raw_text_sha256(raw_text));
+        assert!(!first.received_at.trim().is_empty());
+        let file = store.file.as_ref().unwrap();
+        assert_eq!(file.items.len(), 0, "raw capture must not force task/note atoms");
+        assert_eq!(file.raw_messages.len(), 1);
+        let raw = &file.raw_messages[0];
+        assert_eq!(raw.text, raw_text);
+        assert_eq!(raw.source_message_id, "msg-1");
+        assert_eq!(raw.content_sha256, raw_text_sha256(&raw.text));
+        assert_eq!(raw.source, ItemSource::Chat);
+        assert_eq!(raw.capture_state, CaptureState::Committed);
+        assert_eq!(raw.interpretation_state, InterpretationState::Unclassified);
+        assert!(raw.pending_reply);
+        assert_eq!(raw.outcome_ref, "");
+        assert_eq!(raw.at, first.received_at);
+
+        let retry = store.capture_raw("msg-1", ItemSource::Chat, raw_text).unwrap();
+        assert!(retry.duplicate);
+        assert_eq!(retry.raw_id, first.raw_id);
+        assert_eq!(retry.received_at, first.received_at);
+        assert_eq!(retry.content_sha256, first.content_sha256);
+        assert_eq!(store.file.as_ref().unwrap().raw_messages.len(), 1);
+        assert!(matches!(
+            store.capture_raw("msg-1", ItemSource::Chat, "Другой текст").unwrap_err(),
+            GtdError::Conflict(_)
+        ));
+        assert_eq!(store.file.as_ref().unwrap().raw_messages.len(), 1);
+        assert_eq!(store.file.as_ref().unwrap().raw_messages[0].text, raw_text);
+
+        let reloaded = GtdStore::load(&path);
+        let file = reloaded.file.as_ref().expect("durable reload");
+        assert_eq!(file.raw_messages.len(), 1);
+        assert_eq!(file.raw_messages[0].source_message_id, "msg-1");
+        assert_eq!(file.raw_messages[0].content_sha256, raw_text_sha256(raw_text));
+    }
+
+    #[test]
+    fn t363_retry_and_stale_temp_never_duplicate_raw() {
+        let path = temp_path("t363-retry");
+        let mut store = GtdStore::load(&path);
+        let first = store.capture_chat_raw("msg-r", "retry me").unwrap();
+        let bytes_before = fs::read(&path).unwrap();
+        // A crash before rename may leave a temp file; it is not live state.
+        fs::write(path.with_extension("json.stale.tmp"), "{ partial capture").unwrap();
+        let retry = store.capture_chat_raw("msg-r", "retry me").unwrap();
+        assert!(retry.duplicate);
+        assert_eq!(retry.raw_id, first.raw_id);
+        assert_eq!(fs::read(&path).unwrap(), bytes_before);
+        assert_eq!(store.file.as_ref().unwrap().raw_messages.len(), 1);
+
+        // UI ingress helper keeps the same source id for a pending retry.
+        let path2 = temp_path("t363-pending");
+        let mut store2 = GtdStore::load(&path2);
+        let mut pending = None;
+        let a = capture_chat_pending(&mut store2, &mut pending, "sess-1", "main", "  hello  ").unwrap();
+        let b = capture_chat_pending(&mut store2, &mut pending, "sess-1", "main", "hello").unwrap();
+        assert!(!a.duplicate);
+        assert!(b.duplicate);
+        assert_eq!(a.raw_id, b.raw_id);
+        assert_eq!(store2.file.as_ref().unwrap().raw_messages.len(), 1);
+        assert_eq!(store2.file.as_ref().unwrap().raw_messages[0].text, "hello");
+        let c = capture_chat_pending(&mut store2, &mut pending, "sess-1", "main", "new text").unwrap();
+        assert!(!c.duplicate);
+        assert_ne!(c.raw_id, a.raw_id);
+        assert_eq!(store2.file.as_ref().unwrap().raw_messages.len(), 2);
+    }
+
+    #[test]
+    fn t363_raw_outcome_link_and_legacy_raw_normalization() {
+        let path = temp_path("t363-outcome");
+        let mut store = GtdStore::load(&path);
+        let receipt = store.capture_chat_raw("msg-o", "owner message").unwrap();
+        let linked = store.link_raw_outcome(&receipt.raw_id, "outcome-1", "PASS").unwrap();
+        assert_eq!(linked.outcome_ref, "outcome-1");
+        assert_eq!(linked.outcome_verdict, "PASS");
+        let repeat = store.link_raw_outcome(&receipt.raw_id, "outcome-1", "PASS").unwrap();
+        assert_eq!(repeat.outcome_ref, "outcome-1");
+        let reloaded = GtdStore::load(&path);
+        let raw = &reloaded.file.as_ref().unwrap().raw_messages[0];
+        assert_eq!(raw.text, "owner message");
+        assert_eq!(raw.outcome_ref, "outcome-1");
+        assert_eq!(raw.outcome_verdict, "PASS");
+        assert!(store.link_raw_outcome("raw-missing", "x", "PASS").is_err());
+
+        let legacy_path = temp_path("t363-legacy-raw");
+        let legacy = r#"{
+          "schema":"herness.gtd.r1",
+          "items":[],
+          "decisions":[],
+          "raw_messages":[{"id":"raw-old","text":"old raw","author":"owner","at":"2026-12-18T15:00:00Z","source":"chat"}]
+        }"#;
+        fs::write(&legacy_path, legacy).unwrap();
+        let legacy_store = GtdStore::load(&legacy_path);
+        let file = legacy_store.file.as_ref().expect("legacy raw loads");
+        let raw = &file.raw_messages[0];
+        assert_eq!(raw.content_sha256, raw_text_sha256("old raw"));
+        assert_eq!(raw.source_message_id, "");
+        assert_eq!(raw.interpretation_state, InterpretationState::Unclassified);
+        validate_file(file).unwrap();
     }
 }

@@ -29,6 +29,9 @@ pub struct RunJob {
     /// D-96: выбранное усилие (low/medium/high) — пробрасывается в accept-run/warm.
     pub effort: String,
     pub chat_path: PathBuf,
+    /// T-363: durable pre-LLM raw capture receipt carried to the room.
+    pub source_message_id: Option<String>,
+    pub raw_id: Option<String>,
 }
 
 #[derive(Clone, Debug)]
@@ -48,6 +51,8 @@ pub enum WorkerEvent {
         task_id: Option<String>,
         task: String,
         chat_path: PathBuf,
+        source_message_id: Option<String>,
+        raw_id: Option<String>,
         result: Result<RunOutcome, String>,
     },
 }
@@ -149,7 +154,7 @@ pub fn spawn_worker(
                 stream_stop.clone(),
             );
             let result = match crate::bridge::ensure_bridge(&root, &runtime) {
-                Ok(_) => room::run_task_ex(
+                Ok(_) => room::run_task_ex_with_capture(
                     &root,
                     &full_task,
                     job.display.clone(),
@@ -157,6 +162,8 @@ pub fn spawn_worker(
                     &job.chat_path,
                     &runtime,
                     &job.effort,
+                    job.source_message_id.as_deref(),
+                    job.raw_id.as_deref(),
                 ),
                 Err(err) => Err(format!("мост не поднят: {err}")),
             };
@@ -197,6 +204,8 @@ pub fn spawn_worker(
                 task_id,
                 task: job.display.unwrap_or(job.task),
                 chat_path: job.chat_path,
+                source_message_id: job.source_message_id,
+                raw_id: job.raw_id,
                 result,
             });
             wake();

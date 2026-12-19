@@ -903,6 +903,9 @@ pub struct HerenessApp {
     auto_ask_lock: Option<live::AutoAskLock>,
     running_cell: Option<String>,
     running_session: Option<String>,
+    /// T-363: (normalized text, stable source_message_id) until a captured
+    /// message finishes/clears; retries reuse the same id/receipt, not a duplicate.
+    pending_chat_capture: Option<(String, String)>,
     /// Живое состояние прогона (task-37: stream.jsonl → фазы/TTFT/usage/дельты).
     live_run: Option<stream::LiveRun>,
     action_error: Option<String>,
@@ -1219,6 +1222,7 @@ impl HerenessApp {
             auto_ask_lock: None,
             running_cell: if demo_pending || demo_live { Some("main".to_string()) } else { None },
             running_session: None,
+            pending_chat_capture: None,
             live_run: if demo_live {
                 let mut live = stream::LiveRun::default();
                 stream::apply_event(&mut live, &serde_json::json!({"type": "run_start", "id": "demo"}));
@@ -2198,6 +2202,8 @@ impl HerenessApp {
         model: self.store.state.settings.model.clone(),
         effort: self.store.state.settings.reasoning_effort.clone(),
         chat_path,
+        source_message_id: None,
+        raw_id: None,
         }
     }
 
@@ -2705,41 +2711,19 @@ impl HerenessApp {
             self.handle_command(&raw);
             return;
         }
-        if self.running_cell.is_some() {
-            herness_ui::log_line(&format!(
-                "gui: send_selected отклонено: уже выполняется {}",
-                self.running_cell.as_deref().unwrap_or("?")
-            ));
-            return;
-        }
-        if !self.room_ready() {
-            herness_ui::log_line("gui: send_selected отклонено: комната не готова");
-            if let Some(cell) = self.cells.get_mut(self.selected) {
-                cell.last_error = Some(
-                    "комната не готова — задача не запущена; причина в сообщении выше (или нажмите «Проверить снова»)".to_string(),
-                );
-            }
-            return;
-        }
         let cell_id = self.cell_id();
-        let Some(session_id) = self.active_session_id() else {
-            herness_ui::log_line(&format!(
-                "gui: send_selected отклонено: нет активной сессии cell={cell_id}"
-            ));
-            return;
-        };
-        let Some(cell) = self.cells.get_mut(self.selected) else {
+        let Some(cell_snapshot) = self.cells.get(self.selected) else {
             herness_ui::log_line("gui: send_selected отклонено: ячейка не найдена");
             return;
         };
-        let base = cell.input.trim().to_string();
-        if base.is_empty() && cell.attachments.is_empty() {
+        let base = cell_snapshot.input.trim().to_string();
+        if base.is_empty() && cell_snapshot.attachments.is_empty() {
             herness_ui::log_line(&format!(
                 "gui: send_selected отклонено: пустой ввод cell={cell_id}"
             ));
             return;
         }
-        let attachments = std::mem::take(&mut cell.attachments);
+        let attachments = cell_snapshot.attachments.clone();
         let files: Vec<String> = attachments.iter().map(|a| a.label()).collect();
         let text_blocks: Vec<(String, String)> = attachments
             .iter()
@@ -2755,8 +2739,52 @@ impl HerenessApp {
         } else {
             base.clone()
         };
-        cell.input.clear();
-        let chat_path = cell.chat_path.clone();
+        let chat_path = cell_snapshot.chat_path.clone();
+        let capture_session = self.active_session_id().unwrap_or_else(|| "no-session".to_string());
+        // T-363/D-145: durable raw capture MUST happen synchronously before
+        // clearing the composer / any readiness check that could refuse a run.
+        // If the room is not ready, the raw message still remains pending.
+        let mut pending_capture = self.pending_chat_capture.take();
+        let receipt = match gtd::capture_chat_pending(
+            &mut self.gtd, &mut pending_capture, &capture_session, &cell_id, &user_text,
+        ) {
+            Ok(receipt) => receipt,
+            Err(err) => {
+                self.pending_chat_capture = pending_capture;
+                let message = format!("входящее не сохранено — сообщение не отправлено: {err}");
+                if let Some(cell) = self.cells.get_mut(self.selected) {
+                    cell.last_error = Some(message.clone());
+                }
+                self.gtd_capture_error = Some(message.clone());
+                herness_ui::log_line(&format!(
+                    "gui: send_selected capture failed cell={cell_id}: {err}"
+                ));
+                return;
+            }
+        };
+        self.pending_chat_capture = pending_capture;
+        if self.running_cell.is_some() {
+            herness_ui::log_line(&format!(
+                "gui: send_selected отклонено: уже выполняется {} (raw сохранён)",
+                self.running_cell.as_deref().unwrap_or("?")
+            ));
+            return;
+        }
+        if !self.room_ready() {
+            herness_ui::log_line("gui: send_selected отклонено: комната не готова (raw сохранён)");
+            if let Some(cell) = self.cells.get_mut(self.selected) {
+                cell.last_error = Some(
+                    "комната не готова — задача не запущена; сообщение сохранено во Входящие как pending; причина в сообщении выше (или нажмите «Проверить снова»)".to_string(),
+                );
+            }
+            return;
+        }
+        let Some(session_id) = self.active_session_id() else {
+            herness_ui::log_line(&format!(
+                "gui: send_selected отклонено: нет активной сессии cell={cell_id} (raw сохранён)"
+            ));
+            return;
+        };
         let model = self.store.state.settings.model.clone();
         let job = RunJob {
             cell_id: cell_id.clone(),
@@ -2771,11 +2799,20 @@ impl HerenessApp {
             model,
             effort: self.store.state.settings.reasoning_effort.clone(),
             chat_path,
+            source_message_id: Some(receipt.source_message_id.clone()),
+            raw_id: Some(receipt.raw_id.clone()),
         };
-        self.title_from_task(&cell_id, &user_text);
         let queued = self.enqueue_job(job);
+        if queued {
+            if let Some(cell) = self.cells.get_mut(self.selected) {
+                cell.input.clear();
+                cell.attachments.clear();
+            }
+            self.title_from_task(&cell_id, &user_text);
+        }
         herness_ui::log_line(&format!(
-            "gui: send_selected enqueued={queued} cell={cell_id} session={session_id}"
+            "gui: send_selected enqueued={queued} cell={cell_id} session={session_id} raw={} duplicate={}",
+            receipt.raw_id, receipt.duplicate
         ));
         if queued {
             self.request_focus = true;
@@ -2819,6 +2856,8 @@ impl HerenessApp {
                     task_id,
                     task,
                     chat_path,
+                    source_message_id,
+                    raw_id,
                     result,
                 } => {
                     self.live_run = None;
@@ -2847,6 +2886,31 @@ impl HerenessApp {
                         .unwrap_or(false);
                     match result {
                         Ok(mut outcome) => {
+                            let outcome_ref = outcome.row.id.clone()
+                                .or_else(|| source_message_id.clone())
+                                .unwrap_or_else(|| format!("run:{}:{}", cell_id, session_id));
+                            let outcome_verdict = outcome.row.verdict.clone();
+                            let outcome_raw_id = outcome.row.extra.get("raw_id")
+                                .and_then(|value| value.as_str())
+                                .map(str::to_string)
+                                .or_else(|| raw_id.clone());
+                            if let Some(raw_id) = outcome_raw_id {
+                                if let Err(err) = self.gtd.link_raw_outcome(
+                                    &raw_id, &outcome_ref, &outcome_verdict,
+                                ) {
+                                    herness_ui::log_line(&format!(
+                                        "gtd: raw→outcome link не записан: {err}"
+                                    ));
+                                }
+                            }
+                            if let Some(source_id) = &source_message_id {
+                                if self.pending_chat_capture.as_ref()
+                                    .map(|(_, id)| id == source_id)
+                                    .unwrap_or(false)
+                                {
+                                    self.pending_chat_capture = None;
+                                }
+                            }
                             // D-84: директивы агента из ответа/человеческого текста — строго
                             // continuous.max_rounds; вырезаем из отображаемого/сохраняемого текста.
                             let mut agent_rounds: Vec<u32> = Vec::new();
@@ -2945,6 +3009,16 @@ impl HerenessApp {
                             self.completion_attention_signal("ok");
                         }
                         Err(err) => {
+                            if let Some(raw_id) = raw_id.clone() {
+                                let outcome_ref = format!("run-error:{}:{}", cell_id, session_id);
+                                if let Err(link_err) = self.gtd.link_raw_outcome(
+                                    &raw_id, &outcome_ref, "UNKNOWN",
+                                ) {
+                                    herness_ui::log_line(&format!(
+                                        "gtd: raw→error outcome link не записан: {link_err}"
+                                    ));
+                                }
+                            }
                             herness_ui::log_line(&format!("gui: прогон не выполнен: {err}"));
                             if active_for_cell {
                                 // D-91: после ошибки host уже мог заменить pending финальным
@@ -3396,6 +3470,8 @@ impl HerenessApp {
             model: self.store.state.settings.model.clone(),
             effort: self.store.state.settings.reasoning_effort.clone(),
             chat_path,
+            source_message_id: None,
+            raw_id: None,
         };
         self.title_from_task(cell_id, &claimed.subject);
         self.board.record_session(&claimed.id, &job.session_id);
@@ -13949,5 +14025,57 @@ mod t354_comment_modal_tests {
         assert!(modal.contains("Напишите комментарий…"));
         assert!(modal.contains("taskcomments::CommentSource::Typed"));
         assert!(modal.contains("Ctrl+Enter — отправить · Esc — закрыть"));
+    }
+}
+
+#[cfg(test)]
+mod t363_chat_ingress_tests {
+    use super::*;
+
+    #[test]
+    fn t363_send_selected_captures_raw_before_clear_and_enqueue() {
+        let src = include_str!("app.rs");
+        let start = src.find("fn send_selected").expect("send_selected");
+        let tail = &src[start..];
+        let end = tail.find("fn pump_events").expect("pump_events after send_selected");
+        let body = &tail[..end];
+        let capture = body.find("capture_chat_pending").expect("capture_raw call");
+        let clear = body.find("cell.input.clear()").expect("input clear");
+        let enqueue = body.find("self.enqueue_job(job)").expect("enqueue call");
+        let running_gate = body.find("if self.running_cell.is_some() {").expect("running gate");
+        let room_gate = body.find("if !self.room_ready() {").expect("room gate");
+        assert!(capture < clear, "capture must happen before clearing the draft");
+        assert!(capture < enqueue, "capture must happen before enqueue/LLM");
+        assert!(capture < running_gate, "capture must happen before the running refusal");
+        assert!(capture < room_gate, "capture must happen before the room-readiness refusal");
+        assert!(body.contains("source_message_id: Some(receipt.source_message_id.clone())"));
+        assert!(body.contains("raw_id: Some(receipt.raw_id.clone())"));
+        assert!(!body[..capture].contains("cell.input.clear()"), "no clear before capture");
+    }
+
+    #[test]
+    fn t363_chat_ingress_helper_pending_retry_returns_same_receipt() {
+        let dir = std::env::temp_dir().join(format!(
+            "herness-t363-app-{}-{}", std::process::id(), herness_ui::room::rand_hex(6)
+        ));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join(gtd::FILE_NAME);
+        let mut store = GtdStore::load(&path);
+        let mut pending = None;
+        let first = gtd::capture_chat_pending(
+            &mut store, &mut pending, "session-a", "main", "  durable message  ",
+        ).unwrap();
+        assert!(!first.duplicate);
+        assert_eq!(first.source_message_id, pending.as_ref().unwrap().1);
+        let retry = gtd::capture_chat_pending(
+            &mut store, &mut pending, "session-a", "main", "durable message",
+        ).unwrap();
+        assert!(retry.duplicate);
+        assert_eq!(retry.raw_id, first.raw_id);
+        assert!(store.file.as_ref().unwrap().items.is_empty());
+        let file = &store.file.as_ref().unwrap().raw_messages[0];
+        assert_eq!(file.source_message_id, first.source_message_id);
+        assert_eq!(file.content_sha256, gtd::raw_text_sha256("durable message"));
+        assert!(file.pending_reply);
     }
 }

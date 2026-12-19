@@ -50,6 +50,21 @@ pub fn tail_text(text: &str, max_chars: usize) -> String {
     }
 }
 
+#[cfg(test)]
+mod t363_ingress_tests {
+    use super::*;
+
+    #[test]
+    fn t363_room_row_carries_raw_capture_identity() {
+        let extra = capture_extra_fields(Some("chat-msg-1"), Some("raw-abc"));
+        assert_eq!(extra.get("source_message_id").and_then(|v| v.as_str()), Some("chat-msg-1"));
+        assert_eq!(extra.get("raw_id").and_then(|v| v.as_str()), Some("raw-abc"));
+        // No capture identity for auto/board jobs; old behavior unchanged.
+        assert!(capture_extra_fields(None, None).is_empty());
+        assert!(capture_extra_fields(Some(" "), Some("")).is_empty());
+    }
+}
+
 pub fn find_in_path(file_name: &str) -> Option<PathBuf> {
     let path = std::env::var_os("PATH")?;
     for dir in std::env::split_paths(&path) {
@@ -630,6 +645,36 @@ pub fn run_task_ex(
     runtime: &Path,
     effort: &str,
 ) -> Result<RunOutcome, String> {
+    run_task_ex_with_capture(root, task, display, files, chat_path, runtime, effort, None, None)
+}
+
+/// T-363: same room run, carrying the durable raw-capture identity into the
+/// outcome row and done JSON. No LLM/provider/tool changes.
+pub fn capture_extra_fields(
+    source_message_id: Option<&str>,
+    raw_id: Option<&str>,
+) -> std::collections::HashMap<String, serde_json::Value> {
+    let mut extra = std::collections::HashMap::new();
+    if let Some(value) = source_message_id.filter(|v| !v.trim().is_empty()) {
+        extra.insert("source_message_id".to_string(), json!(value));
+    }
+    if let Some(value) = raw_id.filter(|v| !v.trim().is_empty()) {
+        extra.insert("raw_id".to_string(), json!(value));
+    }
+    extra
+}
+
+pub fn run_task_ex_with_capture(
+    root: &Path,
+    task: &str,
+    display: Option<String>,
+    files: Vec<String>,
+    chat_path: &Path,
+    runtime: &Path,
+    effort: &str,
+    source_message_id: Option<&str>,
+    raw_id: Option<&str>,
+) -> Result<RunOutcome, String> {
     crate::ensure_runtime(runtime)?;
     let task = task.trim();
     if task.is_empty() {
@@ -691,6 +736,12 @@ pub fn run_task_ex(
     if !effort.is_empty() {
         // D-96: backend читает HS_REASONING_EFFORT (warm_room/HttpBridge); без этого чип effort — ложный.
         cmd.env("HS_REASONING_EFFORT", effort);
+    }
+    if let Some(value) = source_message_id.filter(|v| !v.trim().is_empty()) {
+        cmd.env("HS_SOURCE_MESSAGE_ID", value);
+    }
+    if let Some(value) = raw_id.filter(|v| !v.trim().is_empty()) {
+        cmd.env("HS_RAW_MESSAGE_ID", value);
     }
 
     crate::log_line(&format!(
@@ -757,6 +808,7 @@ pub fn run_task_ex(
                 .to_string(),
         );
     }
+    let capture_extra = capture_extra_fields(source_message_id, raw_id);
     let row = ChatRow {
         task: task.to_string(),
         display,
@@ -771,7 +823,7 @@ pub fn run_task_ex(
         todos: Vec::new(),
         pending: false,
         id: Some(id.clone()),
-        extra: std::collections::HashMap::new(),
+        extra: capture_extra,
     };
     crate::log_line(&format!(
         "run: финиш id={id} verdict={verdict} seconds={seconds} answer_len={} diagnostic={}",
@@ -797,6 +849,12 @@ pub fn run_task_ex(
     }
     if let Some(diag) = &row.diagnostic {
         done["diagnostic"] = json!(diag);
+    }
+    if let Some(value) = source_message_id.filter(|v| !v.trim().is_empty()) {
+        done["source_message_id"] = json!(value);
+    }
+    if let Some(value) = raw_id.filter(|v| !v.trim().is_empty()) {
+        done["raw_id"] = json!(value);
     }
     let _ = fs::write(
         done_dir.join(format!("{id}.json")),
