@@ -23,14 +23,5 @@
       "rc": 0
     }
   ],
-  "ui_evidence": {
-    "changed": "herness-ui-rs src/app.rs: new button «Задачи автоматизации» + modal automation_ui() with «Этот агент» / «Все агенты» filter and per-timer actions; automation_open/automation_scope fields",
-    "how_checked": "cargo +gnu check/build --release rc0; headless egui test automation_ui_tests 1 passed; NOT deployed to live GUI, no live CUA screenshot",
-    "levels": {
-      "visual": "not verified (headless render only)",
-      "interaction": "not verified live (code + test for filtering only)",
-      "usability": "not verified"
-    },
-    "commit": "8481cc0 (local C:/111/herness-ui-rs master; push 403)"
-  }
+  "ui_evidence": "Changed: herness-ui-rs src/app.rs (local commit 8481cc0): new button «Задачи автоматизации» next to Входящие/Задачи/Заметки; modal automation_ui() with tabs «Этот агент» and «Все агенты»; fields automation_open/automation_scope; human rows (task/agent/repeat/next run/runs/enabled); toggle/run now/delete/open schedule. Checked: cargo +gnu check/build --release rc0; headless egui test automation_ui_tests 1 passed (this-agent filter hides other session, all-agents shows both). NOT deployed to live GUI; not pushed (UI repo push 403); visual/interaction/usability NOT verified by live CUA — verdict PARTIAL honestly."
 }
