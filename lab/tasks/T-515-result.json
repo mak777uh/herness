@@ -2,7 +2,7 @@
   "verdict": "PARTIAL",
   "reason": "Goal round 27/256 T-515: implemented bin/executor_liveness_report.py read-only CLI using core.executor_liveness.summarize_claims. Reads board + attempts.jsonl + executor-assignments.jsonl only (no writes/network/DSH calls); active only on recent real observations (attempt or closed assignment), claim time alone not execution proof. Tests temp fixtures 2/2 OK (exit 1 when any dead claim; exit 0 all active). Live snapshot lab/tasks/executor-liveness-report.json: 4 claimed tasks (T-361 room-ui, T-485 executor-ui, T-498 executor-research, T-502 executor-code) all dead/no attempt or result observed at 2026-12-19T21:36:29Z -> confirms claims not proof of active work.",
   "agent_impact": "no",
-  "agent_note": "не влияет: read-only audit CLI и тест; рантайм агентов не изменён",
+  "agent_note": "не влияет: читаемый отчёт и тест; существующий helper не менялся, агентский контракт не затронут",
   "limitations": "Read-only report CLI not wired into executor_loop/pulse/board decisions; observations limited to local attempts.jsonl and closed assignment events (no DSH turn transcript probing); current snapshot shows 0 active/4 dead claims because three subagents unavailable in session tree; no send_message/network; all-dead exit code 1 is diagnostic not automatic release; no live subagent turns; heuristic not foolproof (old closed observation may false-dead if attempts logging absent).",
   "evidence": [
     {

@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T21:36:54Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T21:37:23Z`.
 
 ## Сводка
 - всего задач: 213
-- open: 0; active: 5; blocked: 63; done: 145
+- open: 0; active: 4; blocked: 63; done: 146
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -22,7 +22,6 @@
 - `T-485` — P0 BROWSER-OWNER-ADAPTER-R0: capability adapter for OpenCode Browse MCP (already installed in owner Chrome) — policy filter & observe/navigate/interact lease, no direct unrestricted MCP to agents · owner: executor-ui · status: claimed
 - `T-498` — P2 SUBAGENT-TREE-STEER-RESUME: pure subagent tree model per DSH subagent.md — lineage/root, continuable vs one-shot/external, send_message admission, running => steer, absent continuable => cold-resume, listDescendants/drain; fake transport tests · owner: executor-research · status: claimed
 - `T-502` — T-450a cache core split: deterministic TTL/digest/roundtrip core (no scrub) after T-450 claimed stall; scrub PII/path separately · owner: executor-code · status: claimed
-- `T-515` — executor liveness report CLI: claim != execution; read-only artifacts-based active/dead/idle report · owner: lead · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -155,6 +154,7 @@
 
 ## Закрытые (последние)
 
+- `T-515` — PARTIAL · 2026-12-19T21:37:23Z — executor liveness report CLI: claim != execution; read-only artifacts-based active/dead/idle report
 - `T-514` — PASS · 2026-12-19T21:25:27Z — executor_loop regression: stale-claim release auto-reassign bug + fake-pulse isolated loop test (no live board)
 - `T-494` — PARTIAL · 2026-12-19T21:22:30Z — P2 DSH AGENT-TEAMS PILOT (isolated temp profile): evaluate @nanmicoder/dsh-agent-teams@0.1.34 (3.4k★ MIT; DAG, mailbox, Approve&Run, live Team UI) for persistent subagents — NOT on active desktop profile without owner OK
 - `T-492` — PARTIAL · 2026-12-19T21:21:16Z — P1 DEXTER-1 0.8B VLA (Steelman Labs): research/eval/pilot plan for open-weight computer-use model (MCP/client/server) — mouse-action manipulator for browser-agent cell; NOT personal Chrome by default; no install without owner approval
@@ -174,7 +174,6 @@
 - `T-490` — PARTIAL · 2026-12-19T19:13:19Z — P0 NETWORK-SEARCH: capability lease/bridge — immutable lease + atomic check-and-consume in actuator, full-action binding (scope/TTL/budget/audience/nonce/revocation)
 - `T-497` — PASS · 2026-12-19T19:08:49Z — P2 TASKBOARD-REVISION-CAS: add revision/CAS + writeScopes advisory prefixes (+ optional event log/replay) to TaskBoard per DSH agent-team.md
 - `T-495` — PARTIAL · 2026-12-19T18:59:24Z — Automation timers tab in herness-ui (owner 19.12): button "Задачи автоматизации" near Входящие/Задачи/Заметки; modal with switcher Этот агент / Все агенты; human summary of timers (task, agent/session, repeat, next run, runs, enabled); toggle/run now/delete/open schedule; herness-ui-rs commit 8481cc0, build + headless test passed
-- `T-489` — PARTIAL · 2026-12-19T18:46:05Z — P0 NETWORK-SEARCH: CallController budget — reserve before contact, refund ONLY on proven no external contact; no refund on timeout/ambiguous send; durable anti-replay
 
 ## Stuck-guard
 
