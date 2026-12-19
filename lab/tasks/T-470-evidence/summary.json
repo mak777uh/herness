@@ -1,0 +1,29 @@
+{
+  "task": "T-470",
+  "date": "2026-12-19",
+  "pinned_commit": "a897b7b6541ec3511bd7cd82026a711f486ceb84",
+  "tree_entries": 53782,
+  "blobs": 49091,
+  "test_files": 7671,
+  "code_files_read": 10,
+  "runtime_executed": false,
+  "sha256": {
+    "docs/audits/ORCA-ARCHITECTURE-20261219.md": "fe19ad7895f5a508da6347813c378e42e3c29ddf424fb0e8de71c00c9d14c477",
+    "lab/tasks/T-470-evidence/raw-sha256.json": "21258d39b0947ff519d214f602c8b032ebdb78f2163d76096ba11f89bc41cb83",
+    "lab/tasks/T-470-evidence/raw/AGENTS.md": "ad5c49578409c4b70aa9763247368280c063350ac124968ff5ea4744bfae8160",
+    "lab/tasks/T-470-evidence/raw/package.json": "4f8e756c96549e7a369c32f880953fede0523ba985471cab405bb654501333bb",
+    "lab/tasks/T-470-evidence/raw/pnpm-workspace.yaml": "25a6907b74b31e1ad012b6b29cc35d6079c93ec019da01af58e90d581b58b79b",
+    "lab/tasks/T-470-evidence/raw/README.md": "f33a047de6137e857812de8d03f49b9b970f0a0ed023d86a118094b2b23c01ad",
+    "lab/tasks/T-470-evidence/raw/src__cli__runtime__session-tool-caller.ts": "25879dece08883116a5aece1a54358e685203d24bc77c74c03ac07d8363aaa73",
+    "lab/tasks/T-470-evidence/raw/src__main__acp__acp-dialects__provider-billing-refusal.ts": "35f0bfb3e6ee9bc205a137f63894e20bcbc6792b2c748e05c288af839ed791fe",
+    "lab/tasks/T-470-evidence/raw/src__main__acp__launch__acp-launch-permission-modes.ts": "c408776c85ea4783d1de4388c4a3a0105957b018036aa67b35a548ca5efb190e",
+    "lab/tasks/T-470-evidence/raw/src__main__acp__options__acp-deferred-permission-hooks.ts": "eeb9a990f7ee7a7a786dafa55226692f725448ddeabf14ce79845d6905f074dd",
+    "lab/tasks/T-470-evidence/raw/src__main__acp__options__acp-deferred-permission-mode.ts": "4fe2cc5ca100d853739f2f95f09a0c6f258d31a473230abf5b7e81cd5f84b00a",
+    "lab/tasks/T-470-evidence/raw/src__main__acp__requests__acp-scratch-edit-approval.ts": "ee424f32e8993c2c8017308ef67a47a89fc1d31ffa43c5b7fa874c0d6b3286d0",
+    "lab/tasks/T-470-evidence/raw/src__main__acp__transport__acp-write-queue.ts": "e1225f34232f2e41700a54a9da47c5b5d12ea501dddf11948e4eab795250351e",
+    "lab/tasks/T-470-evidence/raw/src__main__agent-hooks__tool-events__agent-tool-call-reader.ts": "b0d77e92eaeffb97126bf91291d22a50a00dd4851abef61a832a043259205958",
+    "lab/tasks/T-470-evidence/raw/src__main__daemon__AGENTS.md": "606506157615911eb6b12e2ef3646a1c8a008f4ea346b33c062c4e1d82c8646f",
+    "lab/tasks/T-470-evidence/raw/src__main__runtime__agent-session__agent-session-publication-fence.ts": "5a3f9c2a989153ff3839230b78f21589ce4d132e66d7cfff6cdcdd4b26af2fa9",
+    "lab/tasks/T-470-evidence/raw/tree.json": "c8e3fe83f80a321e71a88dabcce07f062bf83fa99ea679e5916093eaf743b42d"
+  }
+}

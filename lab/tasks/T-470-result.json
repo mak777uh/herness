@@ -1,0 +1,32 @@
+{
+  "verdict": "PARTIAL",
+  "ui_impact": "no",
+  "ui_note": "Research report only; no UI change.",
+  "agent_impact": "no",
+  "agent_note": "no agent-contract change: research report docs/audits/ORCA-ARCHITECTURE-20261219.md only; recommendations documented, no runtime change.",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "GitHub tree API pinned SHA a897b7b6541ec3511bd7cd82026a711f486ceb84: 53782 entries, 49091 blobs, 7671 .test. files, truncated=false; raw files stored with sha256",
+      "rc": 0,
+      "sha256": "21258d39b0947ff519d214f602c8b032ebdb78f2163d76096ba11f89bc41cb83"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/audits/ORCA-ARCHITECTURE-20261219.md",
+      "sha256": "fe19ad7895f5a508da6347813c378e42e3c29ddf424fb0e8de71c00c9d14c477"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-470-EXECUTOR.md",
+      "sha256": "6bb60d107a6c0b7f16ea034df876c2a7dc5505677409a3cad404ea0999a37071"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-470-evidence/summary.json",
+      "sha256": "a7cce97a4959fc5619ab7a2c8afd3c18922833f6fc9a6d237bdb5ee2a8d6ca86"
+    }
+  ],
+  "limitations": "Partial code audit: full pinned tree enumerated and 10 key files + README/AGENTS/package.json read; agent loop/context compaction/memory internals, provider auth/sessions and remaining ~49k files not reviewed; no runtime/tests executed; docs-level facts marked REPORTED; no keys/subscriptions.",
+  "reason": "ORCA CORE ARCHITECTURE deep dive at pinned SHA: repo layout (Electron TS main+renderer+shared+cli, mobile, cloud, Rust native), agents via ACP dialects, bounded stdio write queue, permission modes/deferred retry/scratch-edit boundary, tool-call hooks/MCP/plugins, CI gates; comparison with Herness and adoption recommendations. PARTIAL: read-only sample of code."
+}
