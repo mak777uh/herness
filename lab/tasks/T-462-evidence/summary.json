@@ -1,0 +1,14 @@
+{
+  "task": "T-462",
+  "date": "2026-12-19",
+  "t347": "25/25 ok",
+  "regressions": "t346 8/8, t353 33/33, t417 32/32, t415 6/6",
+  "sha256": {
+    "tests/t347_acceptance_cases.py": "9ade992e4c76368820d94fdb7e4a9312ae8fb8432010c50f2baf7d37ab232af7",
+    "lab/tasks/T-462-evidence/unittest-t347.log": "36ac16497f8ee99cc3c7c0642ed31a04f6a6e319d75eee2fef9386d120be5af4",
+    "lab/tasks/T-462-evidence/reg-t346.log": "7a8b2aaade5437e5c56b51d548b1b790b81d7475a2a1b8b0804b304bd184a2db",
+    "lab/tasks/T-462-evidence/reg-t353.log": "693346d68fd47293f413b89807607ff14aa478798202bbe6317e9a3bcc586f43",
+    "lab/tasks/T-462-evidence/reg-t417.log": "e8ef8e57da81ebd74903c869349c6cb90a00f814755004b2cc139777e0ba2805",
+    "lab/tasks/T-462-evidence/reg-t415.log": "7b70b177531cbc4e0b2d702e17c7d41446872179d544acda88bc7928b45dc9cd"
+  }
+}

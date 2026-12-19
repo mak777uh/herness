@@ -43,6 +43,8 @@ def task(tid: str = "T-901", *, owner: str = "worker", impact: int = 3,
         ui_impact=ui_impact, ui_note="protocol fixture only",
         acceptance_authority=acceptance_authority,
         owner=owner, claimed_at="2026-12-19T00:00:01Z", status="claimed",
+        # T-462 fixture alignment with D-141 agent_impact gate (new tasks require explicit yes/no + note)
+        agent_impact="no", agent_note="ui-only acceptance fixture; no agent change",
     )
 
 
@@ -166,7 +168,11 @@ ui_sub = submission(
         {"kind": "test", "ref": "cargo test", "rc": 0},
         {"kind": "report", "ref": "lab/reports/T-908-UI.md", "sha256": "a" * 64},
     ],
-    ui_evidence="CUA: checked screen; report lab/reports/T-908-UI.md",
+    # T-462 / AUD-001: align fixture with T-377 PASS contract (visual/interaction/usability + live CUA)
+    ui_evidence=("live CUA: screen checked at 1280x720; "
+                 "visual: passed with screenshot evidence lab/reports/T-908-UI.md; "
+                 "interaction: passed click/pointer checks; "
+                 "usability: passed scenario checks; report lab/reports/T-908-UI.md"),
 )
 ui_board.submit("T-908", "worker", ui_sub)
 ui_board.verify("T-908", "reviewer", verification())

@@ -1,0 +1,8 @@
+[ok] attempt failure: error propagates, lock released, board claimed (no finished)
+[ok] question save failure before board: disk claimed, no question file, lock released
+[ok] board save failure after question exposes partial window: question on disk, board claimed
+[ok] board finish save failure: disk claimed, no durable done/result
+[ok] history receipt save failure: unread remains, disk claimed, no false final
+[ok] fault matrix: all injected windows fail closed (no false final, lock released)
+
+T-415 task_loop fault matrix: 6/6 ok; провалов: 0
