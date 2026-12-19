@@ -1,0 +1,30 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "T-450 follow-up lead slice: core/web_cache.py compact(path, now, keep_stale=False) opt-in maintenance: under same advisory lock keeps newest valid record per key, drops expired records when freshness status != fresh (stale or clock-before-fetch) unless keep_stale=True, drops corrupt lines, writes temp + fsync + os.replace atomically; returns before/after/dropped_expired/dropped_corrupt counters; idempotent second compact. tests/test_web_cache_compact.py 2/2 OK + tests/test_web_cache.py 6/6 OK. Not integrated into search runtime; scrub remains heuristic; no live network.",
+  "limitations": "Opt-in helper only; no runtime/CLI wiring/scheduled maintenance; freshness semantics used status not stale key; no live network; partial slice of full T-450 scope.",
+  "agent_impact": "no",
+  "agent_note": "не влияет: additive cache maintenance helper; existing cache API unchanged (6/6 tests)",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "core/web_cache.py",
+      "sha256": "b00b6e14f4577b287f5eec8c2925b1c7f5a35c92dee83df6082ae9a926f5cfb9"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_web_cache_compact.py",
+      "sha256": "4db91a211e780678ac08a1f81ba5826ade3ac5601361175bedae40ad00c29d8e"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/tasks/T-450-evidence/unittest-t450-compact.log",
+      "rc": 0,
+      "sha256": "0851e1461488a04415681530932cb7ab30a3867e9587d824bb76fa231b01e222"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/tasks/T-450-evidence/regression-t450-cache.log",
+      "rc": 0
+    }
+  ]
+}

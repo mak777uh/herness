@@ -283,3 +283,50 @@ def freshness(record: dict, *, now: datetime) -> dict:
     status = validate_record(record, now=now)
     remaining = int((_parse_time(record["expires_at"]) - _utc(now)).total_seconds())
     return {"status": status, "remaining_seconds": None if status == "clock-before-fetch" else max(0, remaining), "fetched_at": record["fetched_at"], "expires_at": record["expires_at"], "content_sha256": record["content_sha256"]}
+
+
+def compact(path: str | Path, *, now: datetime, keep_stale: bool = False) -> dict:
+    """Opt-in maintenance: rewrite the log keeping only the newest valid record per key.
+
+    Expired records (freshness(record, now)['stale']) are dropped unless keep_stale=True.
+    Corrupt lines are dropped. Under the same advisory lock, write temp + os.replace.
+    Returns {before, after, dropped_expired, dropped_corrupt}. No network.
+    """
+    target = Path(path)
+    if not target.exists():
+        return {"before": 0, "after": 0, "dropped_expired": 0, "dropped_corrupt": 0}
+    with _lock(target):
+        latest: dict[str, dict] = {}
+        before = 0; corrupt = 0; expired = 0
+        for raw in target.read_text(encoding="utf-8", errors="replace").splitlines():
+            if not raw.strip():
+                continue
+            before += 1
+            try:
+                rec = json.loads(raw)
+                key = rec.get("key") if isinstance(rec, dict) else None
+                validate_record(rec, key=key)
+            except Exception:
+                corrupt += 1
+                continue
+            latest[str(key)] = rec
+        keep: list[dict] = []
+        for key, rec in latest.items():
+            try:
+                # freshness() returns status "stale"/"clock-before-fetch" rather than a
+                # bool 'stale' key; remaining_seconds == 0 or future-clock status means
+                # the record must not be treated as fresh.
+                fr = freshness(rec, now=now)
+                stale = fr.get("status") != "fresh" or fr.get("remaining_seconds") == 0
+            except Exception:
+                stale = True
+            if stale and not keep_stale:
+                expired += 1
+                continue
+            keep.append(rec)
+        tmp = target.with_name(target.name + ".compact.tmp")
+        data = "".join(json.dumps(r, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n" for r in keep)
+        with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(data); fh.flush(); os.fsync(fh.fileno())
+        os.replace(tmp, target)
+    return {"before": before, "after": len(keep), "dropped_expired": expired, "dropped_corrupt": corrupt}
