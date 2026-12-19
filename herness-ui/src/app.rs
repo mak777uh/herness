@@ -3986,6 +3986,17 @@ impl HerenessApp {
                 self.dense_tasks_open = true;
             }
             if ui
+                .small_btn_ui("Карта связей")
+                .on_hover_text("Граф целей и задач: дерево, карта связей, очередь")
+                .clicked()
+            {
+                self.goal_map_open = true;
+                self.goal_view = GoalViewMode::Map;
+                self.goal_graph_fit = true;
+                self.goal_edit = None;
+                self.goal_notice = None;
+            }
+            if ui
                 .small_btn_ui("Карта целей")
                 .on_hover_text("Карта целей проекта: дерево, ревизии, доказательства")
                 .clicked()
@@ -4587,19 +4598,18 @@ impl HerenessApp {
             Err(_) => Vec::new(),
         };
         let content = ctx.content_rect();
-        // Владелец 20.12.2026: окно заметок не должно выходить за экран (раньше было clamp 640..1000 x 420..720
-        // и на узком/масштабированном окне верх/низ обрезались). Берём строго по доступной области окна.
-        let w = (content.width() - 48.0).clamp(320.0, 1000.0);
-        let h = (content.height() - 96.0).clamp(260.0, 860.0);
+        // Владелец 20.12.2026: вкладка «Заметки» разворачивается на всё окно (рабочий стол), а не маленькое окно 640x420.
+        let w = (content.width() - 24.0).max(320.0);
+        let h = (content.height() - 24.0).max(260.0);
         let mut close = false;
         let mut add = false;
         let mut pick_goal: Option<String> = None;
         let response = egui::Modal::new(egui::Id::new("t356-notes-modal"))
-            .frame(Frame::new().fill(PANEL).stroke(Stroke::new(1.0, theme::BORDER_STRONG)).corner_radius(CornerRadius::same(12)).inner_margin(Margin::symmetric(16, 12)))
+            .frame(Frame::new().fill(PANEL).stroke(Stroke::new(1.0, theme::BORDER_STRONG)).corner_radius(CornerRadius::same(8)).inner_margin(Margin::symmetric(12, 8)))
             .show(ctx, |ui| {
                 ScrollArea::vertical()
                     .id_salt("t356-notes-scroll-all")
-                    .max_height((h - 16.0).max(200.0))
+                    .max_height((h - 8.0).max(200.0))
                     .auto_shrink([false, false])
                     .show(ui, |ui| {
                 ui.set_width(w);
@@ -4648,7 +4658,7 @@ impl HerenessApp {
                     let found: Vec<herness_ui::knowledge_refs::WorkingNote> = self.knowledge_store.search(&self.notes_query).into_iter().cloned().collect();
                     ui.label(RichText::new("Граф заметок → цели: клик по заметке открывает текст, ниже — привязка к цели").color(DIM).size(herness_ui::typography::px(12.0)));
                     let selected_for_graph = self.notes_selected.clone();
-                    ScrollArea::vertical().id_salt("t356-notes-graph").max_height((h - 260.0).max(120.0)).auto_shrink([false, false]).show(ui, |ui| {
+                    ScrollArea::vertical().id_salt("t356-notes-graph").max_height((h - 300.0).max(160.0)).auto_shrink([false, false]).show(ui, |ui| {
                         if found.is_empty() {
                             ui.label(RichText::new("Заметок пока нет — сохраните первую.").color(DIM).size(herness_ui::typography::px(13.0)));
                         }
@@ -5311,11 +5321,12 @@ impl HerenessApp {
         let mut assign_request: Option<AssignTargetUi> = None;
 
         let content = ctx.content_rect();
-        let modal_w = (content.width() - 72.0).clamp(760.0, 1280.0);
-        let modal_h = (content.height() - 72.0).clamp(420.0, 820.0);
-        let body_h = (modal_h - 248.0).max(220.0);
-        let content_w = (modal_w - 36.0).max(300.0);
-        let inspector_w = 392.0_f32.min((content_w * 0.36).max(300.0));
+        // Владелец 20.12.2026: раздел «Задачи» (дерево / карта связей / очередь) — на всё окно, а не 1280x820.
+        let modal_w = (content.width() - 24.0).max(760.0);
+        let modal_h = (content.height() - 24.0).max(420.0);
+        let body_h = (modal_h - 132.0).max(220.0);
+        let content_w = (modal_w - 32.0).max(300.0);
+        let inspector_w = 380.0_f32.min((content_w * 0.34).max(300.0));
         let tree_w = (content_w - inspector_w - 12.0).max(280.0);
         let response = egui::Modal::new(egui::Id::new("goal-map-modal"))
             .frame(
@@ -5323,7 +5334,7 @@ impl HerenessApp {
                     .fill(PANEL)
                     .stroke(Stroke::new(1.0, theme::BORDER_STRONG))
                     .corner_radius(CornerRadius::same(12))
-                    .inner_margin(Margin::symmetric(18, 14)),
+                    .inner_margin(Margin::symmetric(12, 8)),
             )
             .show(ctx, |ui| {
                 ui.set_width(modal_w);
@@ -9546,10 +9557,12 @@ impl HerenessApp {
             if ui.button(RichText::new(inbox_label).size(herness_ui::typography::px(12.5))).on_hover_text("Входящие: мысли и поправки владельца").clicked() {
                 self.gtd_open = true;
             }
-            if ui.button(RichText::new("Задачи").size(herness_ui::typography::px(12.5))).on_hover_text("Задачи: доска проекта").clicked() {
+            if ui.button(RichText::new("Задачи").size(herness_ui::typography::px(12.5))).on_hover_text("Задачи: дерево целей, карта связей и очередь задач").clicked() {
                 self.store.state.settings.sidebar_open = true;
                 self.sidebar_tab = SidebarTab::Tasks;
-                self.dense_tasks_open = true;
+                self.goal_map_open = true;
+                self.goal_edit = None;
+                self.goal_notice = None;
             }
             if ui.button(RichText::new("Заметки").size(herness_ui::typography::px(12.5))).on_hover_text("Заметки и знания проекта").clicked() {
                 self.notes_open = true;
