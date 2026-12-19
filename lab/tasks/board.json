@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T19:46:01Z",
+"updated_at": "2026-12-19T20:05:40Z",
 "tasks": [
 {
 "id": "T-201",
@@ -11217,6 +11217,35 @@
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Backend helper; no UI",
+"auto": true
+},
+{
+"id": "T-510",
+"title": "Idea from the-shop/pi-the-shop + osx-window-manager: transcript-only latency/run-time counters and window chrome UX review",
+"kind": "research",
+"goal": "From pi-the-shop (MITNC-1.0): per-message TTFT/tok/s/run time/timestamps as transcript-only custom entries (never sent to LLM), toggleable settings, cold-start first message excluded from averages, erroneous/aborted streams skipped. From osx-window-manager (MITNC-1.0, unmaintained macOS experiment): window chrome/control patterns (multi-space, maximize rules, no decorations gaps). Read both; herness-ui already has TTFT/tok/s metrics (metrics.rs) and custom graphite titlebar. Evaluate gaps (per-message transcript timestamp lines, session runtime ticker, settings toggles; window manager ideas portability limits macOS vs Windows). Implement only safe additive UI improvements with tests, or produce findings doc.",
+"acceptance": "Doc/impl backed by herness-ui tests (cargo test relevant) + no LLM-context pollution; upstream pinned commits/licenses; honest PASS/PARTIAL.",
+"status": "open",
+"owner": null,
+"impact": 2,
+"cost": "M",
+"tie": 955,
+"created_at": "2026-12-19T20:05:40.017538Z",
+"claimed_at": null,
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "yes",
+"ui_note": "UI metrics/titlebar related research",
+"agent_impact": "no",
+"agent_note": "UI-only research/helper; no agent-facing contract change",
 "auto": true
 }
 ]

@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T19:46:01Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T20:05:40Z`.
 
 ## Сводка
-- всего задач: 207
-- open: 5; active: 4; blocked: 63; done: 135
+- всего задач: 208
+- open: 6; active: 4; blocked: 63; done: 135
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -22,6 +22,8 @@
   - acceptance: Research doc with honest limits, mapping to Herness adapter, prereg; no installation; evidence/report/commit.
 - `T-498` · impact 2 · M · tie 960 — P2 SUBAGENT-TREE-STEER-RESUME: pure subagent tree model per DSH subagent.md — lineage/root, continuable vs one-shot/external, send_message admission, running => steer, absent continuable => cold-resume, listDescendants/drain; fake transport tests
   - acceptance: Tests temp/no live network; report/evidence/commit; honest PASS/PARTIAL.
+- `T-510` · impact 2 · M · tie 955 — Idea from the-shop/pi-the-shop + osx-window-manager: transcript-only latency/run-time counters and window chrome UX review
+  - acceptance: Doc/impl backed by herness-ui tests (cargo test relevant) + no LLM-context pollution; upstream pinned commits/licenses; honest PASS/PARTIAL.
 - `T-500` · impact 2 · M · tie 945 — P3 TYPED-TOOL-ERRORS-CONDITIONAL-TOOLS: typed tool-error codes in ToolRouter + policy-driven conditional tool visibility (DSH v0.2.2-rc.2 docs) + tests
   - acceptance: Tests temp/no live network; report/evidence/commit; honest PASS/PARTIAL.
 - `T-494` · impact 2 · M · tie 930 — P2 DSH AGENT-TEAMS PILOT (isolated temp profile): evaluate @nanmicoder/dsh-agent-teams@0.1.34 (3.4k★ MIT; DAG, mailbox, Approve&Run, live Team UI) for persistent subagents — NOT on active desktop profile without owner OK
