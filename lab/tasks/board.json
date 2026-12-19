@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T05:17:45Z",
+"updated_at": "2026-12-19T05:20:37Z",
 "tasks": [
 {
 "id": "T-201",
@@ -2493,13 +2493,13 @@
 "kind": "build",
 "goal": "P0 after T-362. Durable raw capture in actual host/chat ingress before first LLM request. Stable message ID/idempotency; raw-only pending interpretation; conflict same ID/different text; pass receipt into model turn; validate structured atoms separately; invalid/missing keeps raw pending/failed; no silent loss; reuse gtd.json/GtdStore; no second inbox; no new LLM classifier; integration test through real ingress; T-357/T-340 compatibility. INBOX audit: captured|unclassified ingress; intent class (question/task/note/decision/preference/correction) not forced task|note at capture; deterministic atom ids raw+index+split_version; raw copy hash equals canonical; pending_reply obligation; fallback=unclassified, never note.",
 "acceptance": "AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "herness-dev",
 "impact": 5,
 "cost": "L",
 "tie": 992,
 "created_at": "2026-12-19T01:12:34Z",
-"claimed_at": null,
+"claimed_at": "2026-12-19T05:20:37Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
