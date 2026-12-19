@@ -1,23 +1,21 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T20:42:19Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T21:04:58Z`.
 
 ## Сводка
 - всего задач: 211
-- open: 4; active: 4; blocked: 63; done: 140
+- open: 3; active: 4; blocked: 63; done: 141
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-486` — P0 NETWORK-SEARCH: one canonical entry/policy path — close direct ToolRouter.fetch→webfetch bypass; align wsr0 schema/docs/manifest
-  - goal: From AUDIT-NETWORK-SEARCH-25-OPEN-QUESTIONS-20261219 P0 (lead spot-check confirmed ToolRouter.dispatch fetch calls core.webfetch.fetch directly; CallController.refund on any exception confirmed). Fix: ToolRouter fetch/webfetch must go through one canonical policy/egress path (no direct bypass of net_security); add negative test that tool fetch cannot bypass destination policy; align docs/NETWORK-SEARCH-R0.md, manifest test summary, wsr0 response schema. Keep legacy wrapper clearly deprecated. Tests+evidence+report; no live calls; honest verdict.
-  - acceptance: Tests rc0 temp/no live network; evidence/report/commit; honest PASS/PARTIAL.
+- `T-450` — P1 web_search Q5/Q6: cache + TTL + freshness metadata helper (content digest, fetched_at, ttl, stale detection, no PII in keys)
+  - goal: From OPEN-QUESTIONS-NETWORK-SEARCH-20261219 Q5/Q6: implement core/web_cache.py local JSONL cache keyed by canonical query+locale+provider with TTL/freshness/stale detection, content sha256, fetched_at/expires_at, query scrubbing helper for PII/paths, deterministic tests temp dirs; no network/secrets; evidence/report; optimize atomic jsonl append/lock.
+  - acceptance: Real tests temp fixtures/evidence/report; no live network/secrets/active root; honest PASS/PARTIAL.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-486` · impact 4 · M · tie 999 — P0 NETWORK-SEARCH: one canonical entry/policy path — close direct ToolRouter.fetch→webfetch bypass; align wsr0 schema/docs/manifest
-  - acceptance: Tests rc0 temp/no live network; evidence/report/commit; honest PASS/PARTIAL.
 - `T-450` · impact 4 · M · tie 975 — P1 web_search Q5/Q6: cache + TTL + freshness metadata helper (content digest, fetched_at, ttl, stale detection, no PII in keys)
   - acceptance: Real tests temp fixtures/evidence/report; no live network/secrets/active root; honest PASS/PARTIAL.
 - `T-492` · impact 2 · M · tie 960 — P1 DEXTER-1 0.8B VLA (Steelman Labs): research/eval/pilot plan for open-weight computer-use model (MCP/client/server) — mouse-action manipulator for browser-agent cell; NOT personal Chrome by default; no install without owner approval
@@ -163,6 +161,7 @@
 
 ## Закрытые (последние)
 
+- `T-486` — PARTIAL · 2026-12-19T21:04:58Z — P0 NETWORK-SEARCH: one canonical entry/policy path — close direct ToolRouter.fetch→webfetch bypass; align wsr0 schema/docs/manifest
 - `T-500` — PARTIAL · 2026-12-19T20:42:19Z — P3 TYPED-TOOL-ERRORS-CONDITIONAL-TOOLS: typed tool-error codes in ToolRouter + policy-driven conditional tool visibility (DSH v0.2.2-rc.2 docs) + tests
 - `T-510` — PARTIAL · 2026-12-19T20:16:44Z — Idea from the-shop/pi-the-shop + osx-window-manager: transcript-only latency/run-time counters and window chrome UX review
 - `T-511` — PARTIAL · 2026-12-19T20:15:16Z — Idea from the-shop/weightscan: zero-download artifact preflight (HTTP Range) before model weights download
@@ -182,7 +181,6 @@
 - `T-484` — PARTIAL · 2026-12-19T18:16:08Z — P0 BROWSER-BRIDGE-R0: simple working bridge right now — expose HTTP fetch (core/webfetch/core/tools) as safe CLI/tool behind policy, tests; then OpenCode Browse adapter capability gate skeleton (one bridge, multiple backends)
 - `T-483` — PASS · 2026-12-19T18:05:21Z — P2 ORCA adoption: core/lease_consent.py — per-agent per-cell consent record (explicit owner consent version/expiry, revoke, list outstanding asks) + tests
 - `T-482` — PASS · 2026-12-19T18:03:46Z — P2 ORCA adoption: core/process_containment.py — scratch-edit + protected path + symlink/junction/TOCTOU-aware open helper design (prefer os.open nofollow where available) + tests
-- `T-481` — PASS · 2026-12-19T18:02:49Z — P1 ORCA adoption: bounded stdio/write queue helper core/bounded_write_queue.py — memory budget maxBytes, capacity, closed state, typed errors, backpressure/timeout tests
 
 ## Stuck-guard
 

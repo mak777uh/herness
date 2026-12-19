@@ -1,0 +1,10 @@
+test_default_egress_allowlist_host_permitted (__main__.T486.test_default_egress_allowlist_host_permitted) ... ok
+test_explicit_deny_policy_and_fail_closed (__main__.T486.test_explicit_deny_policy_and_fail_closed) ... ok
+test_internal_and_loopback_refused_by_default (__main__.T486.test_internal_and_loopback_refused_by_default) ... ok
+test_missing_host_refused (__main__.T486.test_missing_host_refused) ... ok
+test_non_allowlisted_destination_refused_before_webfetch (__main__.T486.test_non_allowlisted_destination_refused_before_webfetch) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.084s
+
+OK

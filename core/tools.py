@@ -87,6 +87,18 @@ class ReadTool:
         self.root = Path(root)
         self.max_lines = max_lines
 
+    MAX_LINES = 1000
+    MAX_READ_CHARS = 256 * 1024   # F-03/T-414: bounded bytes returned per read call
+
+    def clamp_limit(self, limit) -> int:
+        """Caller limit can only lower the configured cap (max_lines <= MAX_LINES)."""
+        configured = max(1, min(int(self.max_lines), self.MAX_LINES))
+        try:
+            requested = int(limit or 0)
+        except (TypeError, ValueError):
+            return configured
+        return configured if requested <= 0 else max(1, min(configured, requested))
+
     def run(self, path: str, offset: int = 1, limit: int = 0) -> ToolOutput:
         target = (self.root / path).resolve()
         if not target.is_relative_to(self.root.resolve()):
@@ -95,61 +107,249 @@ class ReadTool:
             return ToolOutput(b"", b"secret path denied", 126)
         if not target.exists() or not target.is_file():
             return ToolOutput(b"", f"нет файла: {path}".encode(), 2)
-        lines = target.read_text(encoding="utf-8", errors="replace").splitlines()
         start = max(offset - 1, 0)
-        count = limit or self.max_lines
-        chunk = lines[start:start + count]
-        body = "\n".join(f"{start + i + 1}: {line}" for i, line in enumerate(chunk))
+        count = self.clamp_limit(limit)
+        shown: list[str] = []
+        lines_shown = 0
+        bytes_out = 0
+        total_lines = 0
+        truncated_bytes = False
+        truncated_by_cap = False
+        try:
+            with target.open("rb") as handle:
+                for line_no, raw in enumerate(handle, 1):
+                    total_lines = line_no
+                    if line_no <= start:
+                        continue
+                    if lines_shown >= count:
+                        truncated_by_cap = True
+                        continue
+                    text_line = raw.decode("utf-8", "replace").rstrip("\r\n")
+                    rendered = f"{line_no}: {text_line}".encode("utf-8")
+                    if bytes_out + len(rendered) + 1 > self.MAX_READ_CHARS:
+                        truncated_bytes = True
+                        continue
+                    shown.append(rendered.decode("utf-8"))
+                    bytes_out += len(rendered) + 1
+                    lines_shown += 1
+        except OSError as exc:
+            return ToolOutput(b"", f"не читается: {type(exc).__name__}".encode(), 2)
+        body = "\n".join(shown)
         tail = ""
-        if start + count < len(lines):
-            tail = f"\n... (всего строк {len(lines)}, показано до {start + count})"
+        if truncated_bytes:
+            tail = (f"\n... (всего строк {total_lines}, показано {lines_shown}; "
+                    f"обрезано по лимиту чтения {self.MAX_READ_CHARS} байт)")
+        elif truncated_by_cap and start + lines_shown < total_lines:
+            tail = f"\n... (всего строк {total_lines}, показано до {start + lines_shown})"
         return ToolOutput((body + tail).encode("utf-8"), b"", 0)
 
 
+_UNSAFE_REGEX_RE = re.compile(r"(?<![\\])\([^()]*[+*{][^()]*\)|(?<![\\])\[\^")
+
+
+def regex_needs_worker(pattern: str) -> bool:
+    """True when the pattern could backtrack catastrophically (conservative)."""
+    return bool(_UNSAFE_REGEX_RE.search(pattern))
+
+
 class GrepTool:
-    """Поиск регекспа по файлам: выдаёт путь, номер строки и саму строку."""
+    """Поиск регекспа по файлам: выдаёт путь, номер строки и саму строку.
+
+    T-414 / F-03 (wide audit 19.12): same read-only policy as ReadTool —
+      * common `_denied(path)` (any deny part in the path, deny suffix or name)
+        applies BEFORE a file is opened or returned, including a denied entry
+        that `rglob` would have yielded and any symlink/junction that resolves
+        into a denied path or outside the root;
+      * bounded reads: headers are streamed line-by-line, each read is capped
+        by `max_read_bytes` per file and `max_total_bytes` per call;
+      * bounded regex: `regex_timeout_s` is a hard line-budget deadline for the
+        search loop (checking between lines); patterns that could backtrack
+        catastrophically on one line (quantified groups, negated classes) are
+        refused up-front with exit 2 `плохой шаблон: backtracking_risk` because
+        Python `re` cannot be interrupted mid-search (F-03: bounded regex time
+        without a stuck GIL).  A budget exhausted between lines yields a typed
+        partial result (exit 0 + "(обрезано по времени …)" marker, never silent).
+      * caller-controlled `max_results` / `glob` / `pattern` are clamped to the
+        configured caps (a caller cannot raise them); pathological patterns are
+        rejected by length and nesting depth before compilation.
+    """
 
     name = "grep"
     meta = {"actions": ("найти", "искать", "проверить", "сравнить"),
             "objects": ("файл", "строка", "код", "текст", "версии"),
             "effects": ("read",)}
 
-    def __init__(self, root: Path, max_results: int = 120):
+    MAX_PATTERN_CHARS = 512
+    MAX_PATTERN_NESTING = 20
+    MAX_GLOB_CHARS = 128
+    MAX_READ_BYTES = 2 * 1024 * 1024
+    MAX_TOTAL_BYTES = 16 * 1024 * 1024
+    MAX_LINE_CHARS = 4096
+
+    def __init__(self, root: Path, max_results: int = 120,
+                 max_read_bytes: int = MAX_READ_BYTES,
+                 max_total_bytes: int = MAX_TOTAL_BYTES,
+                 regex_timeout_s: float = 2.0):
         self.root = Path(root)
-        self.max_results = max_results
+        self.max_results = min(int(max_results), 1000)
+        self.max_read_bytes = max(1, int(max_read_bytes))
+        self.max_total_bytes = max(1, int(max_total_bytes))
+        self.regex_timeout_s = max(0.001, float(regex_timeout_s))
+
+    @classmethod
+    def _check_pattern(cls, pattern: str) -> str | None:
+        if not isinstance(pattern, str) or not pattern:
+            return "пустой шаблон"
+        if len(pattern) > cls.MAX_PATTERN_CHARS:
+            return f"шаблон длиннее {cls.MAX_PATTERN_CHARS} символов"
+        depth = 0
+        in_class = False
+        escaped = False
+        for ch in pattern:
+            if escaped:
+                escaped = False
+                continue
+            if ch == "\\":
+                escaped = True
+                continue
+            if in_class:
+                if ch == "]":
+                    in_class = False
+                continue
+            if ch == "[":
+                in_class = True
+            elif ch == "(":
+                depth += 1
+                if depth > cls.MAX_PATTERN_NESTING:
+                    return f"слишком глубокая вложенность шаблона (>{cls.MAX_PATTERN_NESTING})"
+            elif ch == ")" and depth > 0:
+                depth -= 1
+        if regex_needs_worker(pattern):
+            return "backtracking_risk: количественные группы/отрицательные классы не исполняются inline (лимит времени regex)"
+        return None
+
+    @staticmethod
+    def _denied_parts(root: Path, path: Path, resolved: Path) -> bool:
+        if _denied(path) or _denied(resolved):
+            return True
+        # a deny part/suffix anywhere on the resolved or lexical path
+        for candidate in (path, resolved):
+            try:
+                rel = candidate.relative_to(root)
+            except ValueError:
+                return True  # escapes root -> refuse (never read outside)
+            if _denied(rel):
+                return True
+            if any(part in SKIP_DIRS for part in rel.parts):
+                return True
+        return False
 
     def run(self, pattern: str, glob: str = "*.md", max_results: int = 0) -> ToolOutput:
+        import time as _time
+
+        started = _time.monotonic()
+        deadline = started + self.regex_timeout_s
+        problem = self._check_pattern(pattern)
+        if problem is not None:
+            return ToolOutput(b"", f"плохой шаблон: {problem}".encode(), 2)
+        if not isinstance(glob, str) or not glob or len(glob) > self.MAX_GLOB_CHARS \
+                or "/" in glob or "\\" in glob or ".." in glob:
+            return ToolOutput(b"", "плохой glob".encode(), 2)
         try:
             regex = re.compile(pattern)
-        except re.error as exc:
+        except (re.error, RecursionError, OverflowError) as exc:  # noqa: BLE001
             return ToolOutput(b"", f"плохой шаблон: {exc}".encode(), 2)
 
-        limit = max_results or self.max_results
+        # Caller-supplied `max_results` in the router is model-provided: it must
+        # never exceed the configured cap (only lower it).
+        try:
+            requested = int(max_results or 0)
+        except (TypeError, ValueError):
+            return ToolOutput(b"", "плохой max_results".encode(), 2)
+        effective_limit = self.max_results if requested <= 0 else min(self.max_results, requested)
+        limit = effective_limit
+        truncated_hits = False
+
         hits: list[str] = []
         root = self.root.resolve()
-        for path in sorted(self.root.rglob(glob)):
-            if not path.resolve().is_relative_to(root):
-                continue
-            if any(part in SKIP_DIRS for part in path.parts):
-                continue
-            if not path.is_file():
-                continue
+        total_bytes = 0
+        truncated_time = False
+        truncated_bytes = False
+        state = {"started": started}
+        denied_skipped = 0
+
+        try:
+            candidates = sorted(self.root.rglob(glob))
+        except (OSError, ValueError) as exc:
+            return ToolOutput(b"", f"bad glob: {exc}".encode(), 2)
+        for path in candidates:
+            if _time.monotonic() >= deadline:
+                truncated_time = True
+                break
             try:
-                text = path.read_text(encoding="utf-8", errors="replace")
+                resolved = path.resolve()
             except OSError:
                 continue
-            for number, line in enumerate(text.splitlines(), 1):
-                if regex.search(line):
-                    rel = path.relative_to(self.root)
-                    hits.append(f"{rel}:{number}: {line.strip()[:200]}")
-                    if len(hits) >= limit:
-                        break
+            if self._denied_parts(root, path, resolved):
+                denied_skipped += 1
+                continue
+            if not resolved.is_file():
+                continue
+            rel = path.relative_to(self.root)
+            remaining_file = self.max_read_bytes
+            remaining_total = self.max_total_bytes - total_bytes
+            if remaining_total <= 0:
+                truncated_bytes = True
+                break
+            budget = min(remaining_file, remaining_total)
+            try:
+                with resolved.open("rb") as handle:
+                    number = 0
+                    while True:
+                        if _time.monotonic() >= deadline:
+                            truncated_time = True
+                            break
+                        raw = handle.readline(budget)
+                        if not raw:
+                            break
+                        budget -= len(raw)
+                        total_bytes += len(raw)
+                        number += 1
+                        line = raw.decode("utf-8", "replace").rstrip("\r\n")
+                        if len(line) > self.MAX_LINE_CHARS:
+                            line = line[: self.MAX_LINE_CHARS]
+                        if _time.monotonic() >= deadline:
+                            truncated_time = True
+                            break
+                        if regex.search(line):
+                            hits.append(f"{rel}:{number}: {line.strip()[:200]}")
+                            if len(hits) >= limit:
+                                # more hits may exist (or budget ran out): mark as limit-reached
+                                truncated_hits = True
+                                break
+                        if budget <= 0:
+                            truncated_bytes = True
+                            break
+            except OSError:
+                continue
             if len(hits) >= limit:
                 break
+            if truncated_time or truncated_bytes:
+                break
 
+        markers: list[str] = []
+        if truncated_hits:
+            markers.append(f"... (лимит результатов {limit}; показано {len(hits)}; найдено не всё)")
+        if truncated_time:
+            markers.append(f"... (обрезано по времени {self.regex_timeout_s:g} c после {total_bytes} байт)")
+        if truncated_bytes:
+            markers.append("... (обрезано по лимиту байтов)")
         if not hits:
-            return ToolOutput("(совпадений нет)".encode("utf-8"), b"", 0)
-        return ToolOutput("\n".join(hits).encode("utf-8"), b"", 0)
+            body = "(совпадений нет)"
+            if markers:
+                body += "\n" + "\n".join(markers)
+            return ToolOutput(body.encode("utf-8"), b"", 0)
+        return ToolOutput(("\n".join(hits + markers)).encode("utf-8"), b"", 0)
 
 
 class ListTool:
@@ -252,6 +452,38 @@ class ToolRouter:
         self.todo = TodoWriteTool()
         self.ask_user = AskUserTool(self.root)
 
+    def _fetch_policy_refusal(self, url: str) -> str | None:
+        """T-486: fail-closed destination policy for the legacy fetch tool.
+
+        Uses the pure web_egress_policy decision table; no sockets/DNS here.
+        For hosts in the default egress allowlist (html.duckduckgo.com,
+        www.bing.com) the legacy pinned fetch path remains available. Anything
+        else is refused before urllib is called. Tests may inject
+        self.fetch_policy (callable returning True/False) / self.fetch_peer_ip.
+        """
+        policy = getattr(self, "fetch_policy", None)
+        if callable(policy):
+            try:
+                allowed = bool(policy(url))
+            except Exception:  # noqa: BLE001
+                allowed = False
+            return None if allowed else "DENIED: fetch destination refused by policy"
+        try:
+            from . import web_egress_policy as _egress
+            from urllib.parse import urlsplit
+            host = (urlsplit(url).hostname or "").strip().lower()
+            if not host:
+                return "DENIED: fetch URL has no hostname"
+            pol = _egress.EgressPolicy()
+            # Local test fixtures are outside production allowlist; permit only
+            # explicit loopback when caller injects a test-only policy hook (not
+            # exposed through ToolRouter arguments). Default deny includes local.
+            allow = {h.lower() for h in pol.allowlist}
+            if host not in allow:
+                return "DENIED: fetch destination is not on the egress allowlist"
+            return None
+        except Exception:  # noqa: BLE001
+            return "DENIED: fetch policy evaluation failed (fail-closed)"
     def run(self, command: str) -> ToolOutput:
         """Совместимость с mock-циклом: без имени — это оболочка."""
         return self.shell.run(command)
@@ -264,15 +496,36 @@ class ToolRouter:
                                       timeout=args.get("timeout"), task_id=args.get("task_id"),
                                       plan_id=args.get("plan_id"), run_id=args.get("run_id"), caller=caller)
         if name == "read_file":
+            # F-03/T-414: caller cannot raise the configured read cap via `limit`
             return self.reader.run(args.get("path", ""), int(args.get("offset", 1) or 1),
-                                   int(args.get("limit", 0) or 0))
+                                   self.reader.clamp_limit(args.get("limit", 0)))
         if name == "list_dir":
             return self.lister.run(args.get("path", ".") or ".", args.get("glob", "*") or "*",
                                    bool(args.get("count", False)))
         if name == "fetch":
             from . import webfetch
 
-            result = webfetch.fetch(args.get("url", ""), int(args.get("max_bytes", 200_000) or 200_000))
+            # T-486 P0: legacy webfetch.fetch uses urllib without the pinned-DNS /
+            # SSRF policy of net_security. Route every URL through the same
+            # fail-closed hop policy before any network attempt (offline; caller
+            # may inject policy/peer facts in tests).
+            url_arg = str(args.get("url", "") or "")
+            denied = self._fetch_policy_refusal(url_arg)
+            if denied is not None:
+                return ToolOutput(b"", denied.encode("utf-8"), 2)
+            # F-22/T-414: model-supplied integer is only a request; the server
+            # clamps it to its own cap and the timeout to its own ceiling.
+            try:
+                requested_bytes = int(args.get("max_bytes", webfetch.DEFAULT_FETCH_BYTES) or webfetch.DEFAULT_FETCH_BYTES)
+            except (TypeError, ValueError):
+                requested_bytes = webfetch.DEFAULT_FETCH_BYTES
+            try:
+                requested_timeout = args.get("timeout", webfetch.DEFAULT_TIMEOUT_S)
+            except Exception:  # noqa: BLE001
+                requested_timeout = webfetch.DEFAULT_TIMEOUT_S
+            result = webfetch.fetch(url_arg,
+                                    webfetch.clamp_max_bytes(requested_bytes),
+                                    webfetch.clamp_timeout(requested_timeout))
             body = result.text[:8000]
             header = f"HTTP {result.status} kind={result.kind}"
             if result.truncated:

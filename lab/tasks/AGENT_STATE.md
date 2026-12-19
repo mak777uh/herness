@@ -1,11 +1,11 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T20:42:19Z`; задач: 211; open: 4; active: 4; blocked: 63; done: 140; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T21:04:58Z`; задач: 211; open: 3; active: 4; blocked: 63; done: 141; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-486` — P0 NETWORK-SEARCH: one canonical entry/policy path — close direct ToolRouter.fetch→webfetch bypass; align wsr0 schema/docs/manifest
-- acceptance: Tests rc0 temp/no live network; evidence/report/commit; honest PASS/PARTIAL.
+- `T-450` — P1 web_search Q5/Q6: cache + TTL + freshness metadata helper (content digest, fetched_at, ttl, stale detection, no PII in keys)
+- acceptance: Real tests temp fixtures/evidence/report; no live network/secrets/active root; honest PASS/PARTIAL.
 
 ## Активные
 

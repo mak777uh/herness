@@ -1,0 +1,31 @@
+{
+  "verdict": "PARTIAL",
+  "slice": "T-486 goal round 17/256 P0 network-search slice: ToolRouter.dispatch(fetch) now fails closed via _fetch_policy_refusal BEFORE core.webfetch.fetch: missing host / non-allowlisted destinations / loopback / internal addresses refused with DENIED exit 2 and zero network attempts; default EgressPolicy allowlist hosts permitted; optional router.fetch_policy test hook (callable; exceptions fail closed). Legacy webfetch.fetch itself still uses urllib without pinned DNS/SSRF (bypass remains if called directly). tests 5/5 new + T-414 hardened suite 15/15 (test clamp injects offline fetch_policy hook).",
+  "agent_impact": "yes",
+  "agent_note": "ToolRouter.dispatch fetch path now refuses non-allowlisted URL before webfetch (agent-facing fetch errors now DENIED exit2 for disallowed hosts); adds optional router.fetch_policy test hook; T-414 clamp test adapted to inject hook for loopback fake; no URLs beyond default allowlist can be fetched via tool dispatch",
+  "agent_evidence": [
+    "contract: core/tools.py ToolRouter._fetch_policy_refusal(url) -> None/allow or DENIED:... string; dispatch(fetch) calls it first and returns ToolOutput(b\"\", DENIED..., 2) if refused; optional self.fetch_policy callable override; default uses web_egress_policy.EgressPolicy().allowlist (html.duckduckgo.com, www.bing.com)",
+    "schema: refusal via stderr text starting DENIED:, exit_code 2; normal allowed path unchanged (WebResult header+body exit 0/1)",
+    "positive: tests/test_t486_tool_fetch_policy.py 5/5 OK — non-allowlisted evil.example refused before webfetch (calls []), 127.0.0.1/169.254.169.254/file:// refused, allowlisted html.duckduckgo.com permitted (one fake webfetch call), explicit deny & exception fail closed; T-414 regression 15/15 OK",
+    "negative: evil.example/non-allowlist -> exit 2 DENIED and zero webfetch calls; loopback/internal refused; missing host refused; policy exception fails closed"
+  ],
+  "reason": "P0 T-486 partial slice: close ToolRouter.fetch direct→webfetch bypass using fail-closed destination allowlist gate before network call (T-486 goal: no direct bypass of net_security). Implemented _fetch_policy_refusal in ToolRouter using EgressPolicy allowlist; refused destinations get DENIED exit 2 without webfetch invocation; default allows only html.duckduckgo.com/www.bing.com; tests 5/5 + T-414 15/15. Claimed lead -> PARTIAL because: only ToolRouter fetch gate added (not full canonical network_bridge/net_security pinned-DNS egress and legacy webfetch.fetch remains urllib bypass if called directly); no real pinned DNS/IP/SSRF enforcement or peer verification in this slice; no robots/provider terms integration; no docs/NETWORK-SEARCH-R0/manifest/wsr0 schema alignment; no live calls; T-486 earlier claimed by executor-ui at 18:38 then auto-released at 20:20 (16:38Z? 20:20Z) as stale and was open; re-claimed by lead now.",
+  "limitations": "Only fail-closed host-allowlist gate before legacy webfetch.fetch in ToolRouter.dispatch; no pinned-DNS/TLS/peer-IP verification actually enforced in this path (webfetch.fetch still urllib); default allowlist permits only html.duckduckgo.com/www.bing.com; explicit router.fetch_policy hook is intended for tests (not exposed via agent args); direct calls to core.webfetch.fetch(url) bypass this gate; no robots/provider terms/T-491 integration; no docs/NETWORK-SEARCH-R0/manifest/wsr0 schema alignment done; no real network/live calls; no CallController refund exception changes (T-489 already partial); T-485 executor still owns browser adapter; T-486 re-claimed by lead after stale auto-release (executor-ui claim was released at 20:20:16Z).",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "core/tools.py",
+      "sha256": "61ceda55dddb5565a0e8a0d3502f776a7e858509d64b75ccaf90b03506e29150"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_t486_tool_fetch_policy.py",
+      "sha256": "ab38069cd8effc9fb014973e5828d08afaf9ed52b1ce99cc77a931b0d71a26a3"
+    },
+    {
+      "kind": "test",
+      "ref": "python tests/test_t486_tool_fetch_policy.py -> 5 tests OK; tests/test_t414_tools_hardening.py -> 15 tests OK",
+      "rc": 0
+    }
+  ]
+}
