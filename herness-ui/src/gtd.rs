@@ -1020,6 +1020,33 @@ impl GtdStore {
         Ok(decision)
     }
 
+    /// Владелец 20.12.2026: авторазбор сообщения из чата. Создаёт (если ещё нет)
+    /// входящее-карточку для raw-сообщения и добавляет решение (task/ignored/reference).
+    /// Исходный raw не изменяется; используется для видимости исхода в «Входящих».
+    pub fn triage_raw_message(&mut self, raw_id: &str, raw_text: &str, outcome: Outcome, why: &str) -> Result<GtdDecision, GtdError> {
+        let _ = self.reload_from_disk();
+        let stamp = self.stamp;
+        let mut file = read_gtd_for_update(&self.path)?;
+        let item_id = if let Some(i) = file.items.iter().find(|i| i.parent_id == raw_id || i.id == raw_id) { i.id.clone() } else {
+            let text = raw_text.trim();
+            if text.is_empty() { return Err(GtdError::Validation("пустой текст для авторазбора".into())); }
+            let id = new_item_id(&file);
+            let now = now_utc();
+            let item = GtdItem { id: id.clone(), text: text.to_string(), author: Author::Owner, at: now, status: ItemStatus::New,
+                kind: if outcome == Outcome::Task { ItemKind::Task } else { ItemKind::Note },
+                raw: text.to_string(), parent_id: raw_id.to_string(), source: ItemSource::Chat, why: "авторазбор".into(),
+                links: Vec::new(), linked_goal: String::new(), linked_note: String::new() };
+            file.items.push(item);
+            id
+        };
+        let decision = file.append_owner_decision(&item_id, outcome, why)?;
+        persist_gtd_atomic(&self.path, &file, stamp)?;
+        self.stamp = file_stamp(&self.path);
+        self.file = Some(file);
+        self.warning = None;
+        Ok(decision)
+    }
+
     pub fn capture(&mut self, text: &str) -> Result<GtdItem, GtdError> {
         let stamp_before = file_stamp(&self.path);
         let mut file = match fs::read_to_string(&self.path) {
@@ -1678,6 +1705,35 @@ mod t368_owner_correction_tests {
         let before_err = fs::read_to_string(&path).unwrap();
         assert!(store.owner_correct("in-nope", Outcome::Task, "x").is_err());
         assert_eq!(fs::read_to_string(&path).unwrap(), before_err);
+        let _ = fs::remove_dir_all(&dir);
+    }
+}
+
+
+#[cfg(test)]
+mod auto_triage_gtd_tests {
+    use super::*;
+    #[test]
+    fn triage_raw_message_creates_item_and_decision_idempotent_lookup() {
+        let dir = std::env::temp_dir().join(format!("herness-gtd-triage-{}-{}", std::process::id(), crate::room::rand_hex(6)));
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("gtd.json");
+        let mut store = GtdStore::load(&path);
+        let rec = store.capture_chat_raw("chat-test-1", "ок").unwrap();
+        let d = store.triage_raw_message(&rec.raw_id, "ок", Outcome::Ignored, "авторазбор: незначимо").unwrap();
+        assert_eq!(d.outcome, Outcome::Ignored);
+        let file = store.file.as_ref().unwrap();
+        assert_eq!(file.items.len(), 1);
+        assert_eq!(file.items[0].parent_id, rec.raw_id);
+        assert_eq!(file.items[0].text, "ок");
+        // idempotent target: second call reuses item, adds decision
+        let d2 = store.triage_raw_message(&rec.raw_id, "ок", Outcome::Task, "авторазбор: задача").unwrap();
+        assert_eq!(d2.outcome, Outcome::Task);
+        let file2 = store.file.as_ref().unwrap();
+        assert_eq!(file2.items.len(), 1);
+        assert_eq!(file2.decisions.len(), 2);
+        let reloaded = GtdStore::load(&path);
+        assert_eq!(reloaded.file.as_ref().unwrap().decisions.len(), 2);
         let _ = fs::remove_dir_all(&dir);
     }
 }
