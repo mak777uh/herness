@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T20:06:07Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T20:08:02Z`.
 
 ## Сводка
 - всего задач: 211
-- open: 9; active: 4; blocked: 63; done: 135
+- open: 8; active: 4; blocked: 63; done: 136
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -20,8 +20,6 @@
   - acceptance: Tests temp no network; report/evidence/commit; honest PASS/PARTIAL.
 - `T-511` · impact 3 · M · tie 980 — Idea from the-shop/weightscan: zero-download artifact preflight (HTTP Range) before model weights download
   - acceptance: Research doc with pinned commit/license, threat model, applicability to herness (default none / opt-in), pure test prototype if useful; no weights downloaded, no live network; evidence/commit; honest PASS/PARTIAL/REJECT.
-- `T-512` · impact 3 · M · tie 975 — Idea from the-shop/pi-browser-search: smooth weighted round-robin query fan-out + cross-engine corroboration ranking + degraded engine reporting
-  - acceptance: Design note pinned upstream commit/license + pure offline tests for weighted scheduler/corroboration/degraded detection; integration proposal for T-457 pipeline with no runtime network; evidence/commit honest PARTIAL/PASS.
 - `T-513` · impact 2 · S · tie 965 — Idea from the-shop/ts-skills: import/adapt engineering discipline skills (rootcause, verify, review, plan, handoff, context, think, elon) as portable Agent Skills
   - acceptance: Pinned upstream commit + license notices; vendored skills (if kept) validated with node scripts (validators pass) or explicit reject; evidence+commit; honest PASS/PARTIAL.
 - `T-492` · impact 2 · M · tie 960 — P1 DEXTER-1 0.8B VLA (Steelman Labs): research/eval/pilot plan for open-weight computer-use model (MCP/client/server) — mouse-action manipulator for browser-agent cell; NOT personal Chrome by default; no install without owner approval
@@ -173,6 +171,7 @@
 
 ## Закрытые (последние)
 
+- `T-512` — PARTIAL · 2026-12-19T20:08:02Z — Idea from the-shop/pi-browser-search: smooth weighted round-robin query fan-out + cross-engine corroboration ranking + degraded engine reporting
 - `T-501` — PARTIAL · 2026-12-19T19:46:01Z — P3 SESSION-PROJECTION-STATUS: Herness agent/subagent/task status projection (DSH session-projection/status ideas; subagent visibility in UI) — design + pure helper
 - `T-487` — PARTIAL · 2026-12-19T19:22:57Z — P0 NETWORK-SEARCH: canonical R0 offline tests RED (fix failures/errors) and enforce socket-attempt guard (zero sockets, N/A!=PASS)
 - `T-491` — PARTIAL · 2026-12-19T19:17:44Z — P0 NETWORK-SEARCH: unified fail-closed egress gateway for HTTP/browser/provider/redirect; separate robots policy vs provider terms vs destination allowlist (robots 5xx/timeout != allow)
@@ -192,7 +191,6 @@
 - `T-478` — PASS · 2026-12-19T18:00:32Z — P2 ORCA adoption: core/telemetry_opt_in.py — local-only zero-PII metrics counter design (opt-in flag, counter names allowlist, no URLs/args, no PostHog import, disabled by default) + tests
 - `T-477` — PASS · 2026-12-19T17:59:53Z — P1 ORCA adoption P1: core/agent_tool_call_hooks.py generic lifecycle hooks for tool calls (pre_tool/post_tool/on_refusal/on_error) with event list, ordered dispatch, capability arg, no real runtime wiring + tests
 - `T-475` — PASS · 2026-12-19T17:59:01Z — P1 ORCA adoption P0: core/file_edit_boundary.py scratch-edit containment (realpath containment inside workspace root, deny .git/.ssh/secrets, symlink/junction escape, temp files typed refusal) + tests
-- `T-476` — PASS · 2026-12-19T17:57:52Z — P1 ORCA adoption P0: core/provider_errors.py provider error classifier (usage limit/billing/quota/rate limit/reset/retryAfterMs/auth/invalid request/down) typed enum + parse from status/body headers + tests
 
 ## Stuck-guard
 

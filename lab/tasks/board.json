@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T20:06:07Z",
+"updated_at": "2026-12-19T20:08:02Z",
 "tasks": [
 {
 "id": "T-201",
@@ -11283,19 +11283,35 @@
 "kind": "research",
 "goal": "From pi-browser-search (MITNC-1.0): one web_search call fans out >=10 query reformulations; engines assigned by smooth weighted round-robin (exact proportions, interleaved, no random clustering); cross-engine corroboration ranks consensus results; decoy engine detected/reported as degraded instead of silently absorbed; per-process isolated temp profile cleaned after shutdown; never user browser profile. Evaluate adopting pure fan-out weights + corroboration ranking helper into herness web search pipeline (T-457/T-485/T-491) without API keys. Do not copy cookie/bootstrap tricks; legal/robots gates must hold (T-491).",
 "acceptance": "Design note pinned upstream commit/license + pure offline tests for weighted scheduler/corroboration/degraded detection; integration proposal for T-457 pipeline with no runtime network; evidence/commit honest PARTIAL/PASS.",
-"status": "open",
-"owner": null,
+"status": "done",
+"owner": "lead",
 "impact": 3,
 "cost": "M",
 "tie": 975,
 "created_at": "2026-12-19T20:06:07.746847Z",
-"claimed_at": null,
-"finished_at": null,
+"claimed_at": "2026-12-19T20:08:02Z",
+"finished_at": "2026-12-19T20:08:02Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "file",
+"ref": "core/search_fanout.py",
+"sha256": "3c84e2acf67551f06fb783642656624dae8102c88b6b5ae7b2ad7d0dd3bdbd17"
+},
+{
+"kind": "file",
+"ref": "tests/test_t512_search_fanout.py",
+"sha256": "bb28c6186049e6f5d3532528dac02c348f8e3c8cc0fb5169d8e9834888a395dc"
+},
+{
+"kind": "test",
+"ref": "python tests/test_t512_search_fanout.py -> 8 tests OK",
+"rc": 0
+}
+],
+"limitations": "Pure helper only NOT integrated into herness web search pipeline (herness_search/wsr0.py / T-457 / T-485 / T-491); ranking formula is simplified research prototype (no recency/authority/query-term match despite signature param unused — now parameter recency_sensitive, now accepted but not implemented; no trust weights, no spam hints, no snippet merging); degraded detection is lexical recall==0 heuristic only (can false-positive on vocabulary gap); schedule eligibility uses conservative duckduckgo exclusion for filetype (upstream measured, not re-measured here); no browser profile/browser isolation implemented (out of scope, explicitly not copied from upstream); no live network/tests.",
+"reason": "Implemented pure deterministic prototype for T-512 ideas from the-shop/pi-browser-search (MITNC-1.0): Hamilton apportion, smooth weighted round-robin, eligibility-aware probe scheduling with target vs achieved/unplaced reporting, cross-engine corroboration ranking (independent engines strongest, distinct strategies, log-discount position, domain cap) and degraded/decoy engine reporting with weight reallocation. Tests 8/8 OK; NOT wired into herness web search pipeline and not tied to T-491 robots/terms gates. No browser/cookies/profile code copied.",
 "question": null,
 "controls": null,
 "trace_id": null,
@@ -11303,7 +11319,14 @@
 "ui_impact": "no",
 "ui_note": "backend search research only",
 "agent_impact": "yes",
-"agent_note": "research note + pure helper/tests; agent-facing search unchanged",
+"agent_note": "new pure helper core/search_fanout.py + tests/test_t512_search_fanout.py; agent-facing search API unchanged (not wired)",
+"agent_evidence": [
+"contract: core/search_fanout.py apportion(total,weights), smooth_sequence(count,weights), schedule_probes(probes,weights)->assignments/targets/achieved/unplaced, Occurrence(engine,probe,strategy,position,title,url,snippet), corroborate(occurrences,limit,max_per_domain,weights)->ranked dicts with engines/strategies/best_position/occurrences/corroborated/score, detect_degraded(engine,query_terms,results,weights)->degraded/term_recall/reason/reallocation; FanoutError",
+"schema: output pure dicts/lists; not serialized to runtime; no network/browser/profile code; derived concept from upstream MITNC-1.0, attribution in module docstring; no upstream code copied verbatim except algorithm concept",
+"positive: tests/test_t512_search_fanout.py 8/8 OK — Hamilton 7/3 exact; SWRR deterministic interleaved 7/3; eligibility filetype excludes duckduckgo, unplaced engines; corroboration beats single-engine rank1; same-engine repeat not corroborated; domain cap+limit; degraded engine unrelated results flagged + reallocation to remaining healthy; bad input FanoutError",
+"negative: empty/zero-sum/negative weights bad-total/bad-count/position0/empty-url raise FanoutError"
+],
+"revision": 2,
 "auto": true
 },
 {
