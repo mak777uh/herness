@@ -22,5 +22,11 @@
       "rc": 0
     }
   ],
-  "slice": "T-450 goal round 18/256: repaired core/web_cache.py — (1) scrub_query collapses consecutive [path] markers and strips token/password/key=value → normalization matches expected canonical form; (2) append creates parent directory before validation (tamper test yields CacheError and existing dir for lookup); (3) lookup stale record no longer overrides fresher fresh; all tests.test_web_cache 6/6 OK (was 3 pass/2 fail/1 error)."
+  "slice": "T-450 goal round 18/256: repaired core/web_cache.py — (1) scrub_query collapses consecutive [path] markers and strips token/password/key=value → normalization matches expected canonical form; (2) append creates parent directory before validation (tamper test yields CacheError and existing dir for lookup); (3) lookup stale record no longer overrides fresher fresh; all tests.test_web_cache 6/6 OK (was 3 pass/2 fail/1 error).",
+  "agent_evidence": [
+    "contract: core/web_cache.py scrub_query collapses adjacent [path] markers and strips token/password/api_key/secret assignments; append creates parent dir before validation; lookup stale record does not override newer fresh record; public API cache_key/make_record/append/lookup/validate_record/freshness unchanged",
+    "schema: no schema/file fields changed; records remain herness.web-cache.v1 with key/content_sha256/fetched_at/expires_at/results",
+    "positive: python -m unittest tests.test_web_cache -v -> 6 tests OK (roundtrip hash/TTL boundary 59s fresh 60s stale, tamper denied, future clock corrupt, new-seen then old append returns latest, scrub normalized canonical hash, corrupt lines isolated, multiprocess 160 appends)",
+    "negative: tampered snippet/ttl/corrupt json raise CacheError or status corrupt (no hit); future clock (now before fetched_at) not hit; scrub token/path/PII normalized expected; bad ttl/empty results rejected"
+  ]
 }
