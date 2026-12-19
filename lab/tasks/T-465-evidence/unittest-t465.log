@@ -1,0 +1,15 @@
+test_budget_key_includes_lease_agent_cell (__main__.PreCallReservation.test_budget_key_includes_lease_agent_cell) ... ok
+test_concurrent_budget_not_overrun (__main__.PreCallReservation.test_concurrent_budget_not_overrun) ... ok
+test_concurrent_same_call_id_reaches_handler_once (__main__.PreCallReservation.test_concurrent_same_call_id_reaches_handler_once) ... ok
+test_handler_exception_refunds_and_reraises_typed (__main__.PreCallReservation.test_handler_exception_refunds_and_reraises_typed) ... ok
+test_honest_naming_and_untrusted_flag (__main__.PreCallReservation.test_honest_naming_and_untrusted_flag) ... ok
+test_missing_lease_and_call_id_refused (__main__.PreCallReservation.test_missing_lease_and_call_id_refused) ... ok
+test_oversize_result_refused_before_handler_and_refunds (__main__.PreCallReservation.test_oversize_result_refused_before_handler_and_refunds) ... ok
+test_replay_and_budget_refused_before_handler_runs (__main__.PreCallReservation.test_replay_and_budget_refused_before_handler_runs) ... ok
+test_reservation_happens_before_handler (__main__.PreCallReservation.test_reservation_happens_before_handler) ... ok
+test_restart_in_memory_state_is_lost_documented (__main__.PreCallReservation.test_restart_in_memory_state_is_lost_documented) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.017s
+
+OK

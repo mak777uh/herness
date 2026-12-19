@@ -1,0 +1,13 @@
+test_default_skip_with_reason (__main__.GateTests.test_default_skip_with_reason) ... ok
+test_requires_both_env_and_flag (__main__.GateTests.test_requires_both_env_and_flag) ... ok
+test_run_live_or_skip_default_never_calls_live_fn (__main__.GateTests.test_run_live_or_skip_default_never_calls_live_fn) ... ok
+test_record_then_replay_equal_and_offline (__main__.RecordReplayTests.test_record_then_replay_equal_and_offline) ... ok
+test_replay_missing_does_not_fall_back (__main__.RecordReplayTests.test_replay_missing_does_not_fall_back) ... ok
+test_save_refuses_record_with_wrong_sha_and_bad_schema (__main__.RecordReplayTests.test_save_refuses_record_with_wrong_sha_and_bad_schema) ... ok
+test_stub_transport_equality_roundtrip (__main__.RecordReplayTests.test_stub_transport_equality_roundtrip) ... ok
+test_tampered_or_corrupt_record_typed (__main__.RecordReplayTests.test_tampered_or_corrupt_record_typed) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.118s
+
+OK

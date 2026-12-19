@@ -1,0 +1,15 @@
+test_benign_ru_en_preserved (__main__.ScrubTests.test_benign_ru_en_preserved) ... ok
+test_deterministic_and_dict (__main__.ScrubTests.test_deterministic_and_dict) ... ok
+test_email_ru_en (__main__.ScrubTests.test_email_ru_en) ... ok
+test_empty_none_and_multi (__main__.ScrubTests.test_empty_none_and_multi) ... ok
+test_file_name_with_action_words (__main__.ScrubTests.test_file_name_with_action_words) ... ok
+test_generic_hex_only_when_labelled_and_benign_hash_ok (__main__.ScrubTests.test_generic_hex_only_when_labelled_and_benign_hash_ok) ... ok
+test_paths_windows_unix (__main__.ScrubTests.test_paths_windows_unix) ... ok
+test_phones_ru_international (__main__.ScrubTests.test_phones_ru_international) ... ok
+test_private_ips_and_hosts (__main__.ScrubTests.test_private_ips_and_hosts) ... ok
+test_secrets (__main__.ScrubTests.test_secrets) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.005s
+
+OK

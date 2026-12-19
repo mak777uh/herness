@@ -1,0 +1,37 @@
+{
+  "record": {
+    "schema": "herness.web-provenance.v1",
+    "url": "https://example.com/a",
+    "final_url": "https://example.com/b",
+    "fetched_at": "2026-12-19T17:00:00Z",
+    "sha256": "2f1d6473d71277253a3fc5489331e4d06a43cfc77218f06e1319b68bc552d6ba",
+    "size": 33,
+    "peer": "93.184.216.34",
+    "redirect_chain": [
+      "https://example.com/a",
+      "https://example.com/b"
+    ],
+    "query_hash": "050579eeae87a0436e1ff56d7a8388c2ee9b71b5f9170eb7aaaec1bcb405ca12",
+    "engine": "bing",
+    "raw_path": "raw/b.bin",
+    "self_digest": "4bfe1f8c6e1c0ebfbb14c7e6e933d40f8e104882311818a081277d747de1c877"
+  },
+  "verify_ok": {
+    "ok": true,
+    "mismatches": [],
+    "detail": {
+      "quote_checked": true
+    }
+  },
+  "tampered": {
+    "ok": false,
+    "mismatches": [
+      "sha256-mismatch",
+      "quote-not-found"
+    ],
+    "detail": {
+      "quote_checked": true
+    }
+  },
+  "jsonl_lines": 1
+}

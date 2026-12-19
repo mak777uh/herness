@@ -1,0 +1,18 @@
+{
+  "task": "T-459",
+  "date": "2026-12-19",
+  "tests": "10/10 OK",
+  "verify_ok": true,
+  "tampered_mismatches": [
+    "sha256-mismatch",
+    "quote-not-found"
+  ],
+  "jsonl_lines": 1,
+  "sha256": {
+    "core/web_provenance.py": "671326326af5556a01ba85f04060698b6dd51e034bd990b11fc0879688c3ca65",
+    "tests/test_t459_web_provenance.py": "71269b4c526107f8cbc59f23a37c22a412aabba32ddc1fc26befd3c8afefb7a6",
+    "lab/tasks/T-459-evidence/unittest-t459.log": "f029ad7188aff8c70a21fd1e196d76b3a36f23a629f4c252cb8d3a7f5ce3baca",
+    "lab/tasks/T-459-evidence/sample-verify.json": "7cc3adf2f010de2f9a3469e78e0e0d2f758f2cdd9eab282e4a460968897c0894",
+    "lab/tasks/T-459-evidence/sample-provenance.jsonl": "aa9186083a2d527ab2725649aca0e3e501a44e87131477463c5a87a417b90f98"
+  }
+}

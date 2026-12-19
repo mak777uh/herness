@@ -1,0 +1,13 @@
+{
+  "task": "T-465",
+  "date": "2026-12-19",
+  "tests": "t465 10/10 OK; regression t446 13/13 OK",
+  "sha256": {
+    "triad/tool_cells.py": "5c99c2b0da9bfeca6595773781b97657a272cdd348fcaccce5ab0f7974fcb381",
+    "tests/test_t465_tool_cells_f5.py": "b0426707000a41114a9f8f3d5d6fb66a62f09d7c120609bd499cf9fa3ad850fa",
+    "tests/test_t446_tool_cells.py": "1d19d2ddbf6bbf0de7031b878be7d09f06c7d93da26b8f435c96b7389a1c3cd1",
+    "docs/tool-architecture/TRIAD-TOOL-CELLS-R0.md": "4d63b26230a3d38b9a32132d93e0deae0907ba02dac3d768b2d4cc6b5fa023c0",
+    "lab/tasks/T-465-evidence/unittest-t465.log": "91895a05ffa5f59c4adbffda6eae6aaf8c1692ec0006bb903bb8ec4cca175241",
+    "lab/tasks/T-465-evidence/reg-test-t446.log": "0dc99009bb28ffb581809f98e280334c2b4c9af253cde08e79d42a149deb741e"
+  }
+}

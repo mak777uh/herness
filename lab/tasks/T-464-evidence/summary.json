@@ -1,0 +1,17 @@
+{
+  "task": "T-464",
+  "helper": "tests/_web_r0_imports.py",
+  "helper_sha256": "2e2139c50da5f353a9860519dfc08fb7452f078cf203f5eaad25bfc3a0f08732",
+  "commit": "39fb24d6",
+  "local_unittest_rc": 1,
+  "tail": [
+    "Ran 34 tests in 1.325s",
+    "",
+    "FAILED (failures=12, errors=1)"
+  ],
+  "clean_clone": "tests/_web_r0_imports.py present; python -B -m unittest tests.test_web_search_r0 -> Ran 34 tests, failures=12, errors=1 (same T-429 baseline, not import error)",
+  "sha256": {
+    "tests/_web_r0_imports.py": "2e2139c50da5f353a9860519dfc08fb7452f078cf203f5eaad25bfc3a0f08732",
+    "local-main-unittest.log": "7966db89c5a32989ee7e258208870631f5db9de9865d6e61bd06752d3007436e"
+  }
+}

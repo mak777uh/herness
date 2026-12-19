@@ -1,0 +1,16 @@
+{
+  "task": "T-460",
+  "date": "2026-12-19",
+  "tests": "8/8 OK",
+  "default_allowed": false,
+  "default_reason": "live-smoke-skipped: missing HERNESS_WEB_SMOKE=1 and --allow-live",
+  "both_allowed": true,
+  "replay_equal": true,
+  "sha256": {
+    "core/web_test_gate.py": "13c2cdd79d8fb709cff99f19bb78c290f614a3b344d15a119c6b1a49ecfdf55a",
+    "tests/test_web_live_gating.py": "57598ebfa215ec05ede14bbc5e2dc198858004b07d00a51b54af2f007f1def12",
+    "lab/tasks/T-460-evidence/unittest-t460.log": "32c0c0c42964edb2266662df528626ddf465964c1a478e698ac42513f407452d",
+    "lab/tasks/T-460-evidence/sample-gate.json": "15a41e32ce6bafd486e84b25fc40ada6169e8133127df77802d83045aaaa2299",
+    "lab/tasks/T-460-evidence/sample-records.jsonl": "23ce528eab1f81818efe13c6b06a278876f0234b41ace1abe820058c05127ae0"
+  }
+}

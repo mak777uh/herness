@@ -1,0 +1,81 @@
+{
+  "default": {
+    "schema": "herness.web-test-gate.v1",
+    "allowed": false,
+    "reason": "live-smoke-skipped: missing HERNESS_WEB_SMOKE=1 and --allow-live",
+    "env_set": false,
+    "flag_set": false,
+    "skipped": true,
+    "skip_reason": "live-smoke-skipped: missing HERNESS_WEB_SMOKE=1 and --allow-live",
+    "status": "skipped"
+  },
+  "env_only": {
+    "schema": "herness.web-test-gate.v1",
+    "allowed": false,
+    "reason": "live-smoke-skipped: missing --allow-live",
+    "env_set": true,
+    "flag_set": false,
+    "skipped": true,
+    "skip_reason": "live-smoke-skipped: missing --allow-live",
+    "status": "skipped"
+  },
+  "flag_only": {
+    "schema": "herness.web-test-gate.v1",
+    "allowed": false,
+    "reason": "live-smoke-skipped: missing HERNESS_WEB_SMOKE=1",
+    "env_set": false,
+    "flag_set": true,
+    "skipped": true,
+    "skip_reason": "live-smoke-skipped: missing HERNESS_WEB_SMOKE=1",
+    "status": "skipped"
+  },
+  "both": {
+    "schema": "herness.web-test-gate.v1",
+    "allowed": true,
+    "reason": "live-smoke-allowed",
+    "env_set": true,
+    "flag_set": true,
+    "skipped": false,
+    "skip_reason": "",
+    "status": "passed"
+  },
+  "run_skip": {
+    "schema": "herness.web-test-gate.v1",
+    "gate": {
+      "schema": "herness.web-test-gate.v1",
+      "allowed": false,
+      "reason": "live-smoke-skipped: missing HERNESS_WEB_SMOKE=1 and --allow-live",
+      "env_set": false,
+      "flag_set": false,
+      "skipped": true,
+      "skip_reason": "live-smoke-skipped: missing HERNESS_WEB_SMOKE=1 and --allow-live",
+      "status": "skipped"
+    },
+    "status": "skipped",
+    "reason": "live-smoke-skipped: missing HERNESS_WEB_SMOKE=1 and --allow-live",
+    "executed": false,
+    "skipped": true
+  },
+  "live_sentinel_calls_after_default": 0,
+  "replay": {
+    "equal": true,
+    "count": 2,
+    "path": "lab\\tasks\\T-460-evidence\\sample-records.jsonl",
+    "details": [
+      {
+        "url": "https://s/a",
+        "equal": true,
+        "bytes": 5
+      },
+      {
+        "url": "https://s/b",
+        "equal": true,
+        "bytes": 4
+      }
+    ],
+    "replayed_calls": [
+      "https://s/a",
+      "https://s/b"
+    ]
+  }
+}

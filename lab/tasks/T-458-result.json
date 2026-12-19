@@ -1,0 +1,58 @@
+{
+  "verdict": "PASS",
+  "ui_impact": "no",
+  "ui_note": "Pure Python helper only; no UI change.",
+  "agent_impact": "yes",
+  "agent_note": "Agent-facing privacy scrub contract (herness.web-privacy.v1): ScrubbedQuery text/redactions/flags before web egress; metadata-only, not wired to runtime.",
+  "agent_evidence": [
+    "core/web_privacy.py scrub_query -> ScrubbedQuery schema herness.web-privacy.v1",
+    "tests/test_t458_web_privacy.py 10/10: positive ru/en benign preserved + negative email/phone/path/token/private IP/host/file redacted",
+    "lab/tasks/T-458-evidence/sample-scrub.json"
+  ],
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "tests/test_t458_web_privacy.py: 10/10 OK (email/phones ru+intl/paths/secrets sk ghp AWS slack jwt hex b64/private IP v4+v6/private hosts/file_name, benign ru/en preserved, deterministic dict output)",
+      "rc": 0,
+      "sha256": "3c248309aba124f86e556670c639e86db6320bbdfc5c36eb52ebd97e060ea43f"
+    },
+    {
+      "kind": "command",
+      "ref": "sample scrub_query outputs: email+phone, ru pdf filename, Windows path, token hex, private IP/host redacted; benign en/ru unchanged flags=[]",
+      "rc": 0,
+      "sha256": "7febb70d8ae981005a5d41f7de845918be146f1bedfb62bbe00cd00c2e32091a"
+    },
+    {
+      "kind": "file",
+      "ref": "core/web_privacy.py",
+      "sha256": "5ac1b8a5b569da6f2f8730f2f5720ef8eea57de33ffa36fcd193bb35e796abae"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_t458_web_privacy.py",
+      "sha256": "61e1fb7dc55be5225aeb036de2216f045aa9d69f9aadece943de209b4143623f"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-458-evidence/unittest-t458.log",
+      "sha256": "3c248309aba124f86e556670c639e86db6320bbdfc5c36eb52ebd97e060ea43f"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-458-evidence/sample-scrub.json",
+      "sha256": "7febb70d8ae981005a5d41f7de845918be146f1bedfb62bbe00cd00c2e32091a"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-458-evidence/summary.json",
+      "sha256": "762f766b2475be7480f02bfd655410d07e789c85d08cf476f879c4139cc32fdb"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-458-EXECUTOR.md",
+      "sha256": "e36a633752dae48bb193b7dcffa5a88e7e4e0c9640be630171231e2b3604a7a9"
+    }
+  ],
+  "limitations": "Pure regex heuristics, not ML PII detector; may miss unusual phone formats/non-Latin emails/arbitrary personal names; filenames with known extensions always redacted; local/lan/private-suffix-only host heuristic; unlabelled long hex kept by design; not wired into wsr0/Broker; no network/LLM.",
+  "reason": "Implemented core/web_privacy.py scrub_query: redacts emails, ru/intl phones, Windows/Unix local paths, secret tokens (sk/ghp/AWS/slack/jwt/labelled hex+b64), private IPv4/IPv6 and private hosts, filenames; returns ScrubbedQuery(text, redactions, flags) with placeholders and spans; benign ru/en queries preserved; 10/10 deterministic tests + samples."
+}

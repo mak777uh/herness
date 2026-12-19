@@ -1,0 +1,58 @@
+{
+  "task": "T-458",
+  "date": "2026-12-19",
+  "tests": "10/10 OK",
+  "samples": {
+    "email ivan.petrov@example.com and phone +7 999 123-45-67": [
+      [
+        "email",
+        "phone_intl"
+      ],
+      "email <EMAIL> and phone <PHONE>"
+    ],
+    "отправь договор.pdf на support@company.ru": [
+      [
+        "email",
+        "file_name"
+      ],
+      "отправь <FILE_NAME> на <EMAIL>"
+    ],
+    "open C:\\\\Users\\\\Ivan\\\\Documents\\\\report.txt": [
+      [
+        "windows_path"
+      ],
+      "open <LOCAL_PATH>"
+    ],
+    "token=0123456789abcdef0123456789abcdef": [
+      [
+        "labelled_hex"
+      ],
+      "token=<SECRET:hex>"
+    ],
+    "connect 192.168.1.10 and http://intranet.corp.local/wiki": [
+      [
+        "ipv4",
+        "private_host"
+      ],
+      "connect <PRIVATE_IP> and http://<PRIVATE_HOST>/wiki"
+    ],
+    "Python asyncio tutorial 3.13": [
+      [],
+      "Python asyncio tutorial 3.13"
+    ],
+    "как приготовить борщ": [
+      [],
+      "как приготовить борщ"
+    ],
+    "site:example.com docs": [
+      [],
+      "site:example.com docs"
+    ]
+  },
+  "sha256": {
+    "core/web_privacy.py": "5ac1b8a5b569da6f2f8730f2f5720ef8eea57de33ffa36fcd193bb35e796abae",
+    "tests/test_t458_web_privacy.py": "61e1fb7dc55be5225aeb036de2216f045aa9d69f9aadece943de209b4143623f",
+    "lab/tasks/T-458-evidence/unittest-t458.log": "3c248309aba124f86e556670c639e86db6320bbdfc5c36eb52ebd97e060ea43f",
+    "lab/tasks/T-458-evidence/sample-scrub.json": "7febb70d8ae981005a5d41f7de845918be146f1bedfb62bbe00cd00c2e32091a"
+  }
+}

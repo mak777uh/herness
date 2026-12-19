@@ -1,0 +1,116 @@
+{
+  "email ivan.petrov@example.com and phone +7 999 123-45-67": {
+    "schema": "herness.web-privacy.v1",
+    "text": "email <EMAIL> and phone <PHONE>",
+    "redactions": [
+      {
+        "kind": "email",
+        "placeholder": "<EMAIL>",
+        "start": 6,
+        "end": 29
+      },
+      {
+        "kind": "phone_intl",
+        "placeholder": "<PHONE>",
+        "start": 40,
+        "end": 56
+      }
+    ],
+    "flags": [
+      "email",
+      "phone_intl"
+    ]
+  },
+  "отправь договор.pdf на support@company.ru": {
+    "schema": "herness.web-privacy.v1",
+    "text": "отправь <FILE_NAME> на <EMAIL>",
+    "redactions": [
+      {
+        "kind": "file_name",
+        "placeholder": "<FILE_NAME>",
+        "start": 8,
+        "end": 19
+      },
+      {
+        "kind": "email",
+        "placeholder": "<EMAIL>",
+        "start": 23,
+        "end": 41
+      }
+    ],
+    "flags": [
+      "email",
+      "file_name"
+    ]
+  },
+  "open C:\\\\Users\\\\Ivan\\\\Documents\\\\report.txt": {
+    "schema": "herness.web-privacy.v1",
+    "text": "open <LOCAL_PATH>",
+    "redactions": [
+      {
+        "kind": "windows_path",
+        "placeholder": "<LOCAL_PATH>",
+        "start": 5,
+        "end": 43
+      }
+    ],
+    "flags": [
+      "windows_path"
+    ]
+  },
+  "token=0123456789abcdef0123456789abcdef": {
+    "schema": "herness.web-privacy.v1",
+    "text": "token=<SECRET:hex>",
+    "redactions": [
+      {
+        "kind": "labelled_hex",
+        "placeholder": "<SECRET:hex>",
+        "start": 6,
+        "end": 38
+      }
+    ],
+    "flags": [
+      "labelled_hex"
+    ]
+  },
+  "connect 192.168.1.10 and http://intranet.corp.local/wiki": {
+    "schema": "herness.web-privacy.v1",
+    "text": "connect <PRIVATE_IP> and http://<PRIVATE_HOST>/wiki",
+    "redactions": [
+      {
+        "kind": "ipv4",
+        "placeholder": "<PRIVATE_IP>",
+        "start": 8,
+        "end": 20
+      },
+      {
+        "kind": "private_host",
+        "placeholder": "<PRIVATE_HOST>",
+        "start": 32,
+        "end": 51
+      }
+    ],
+    "flags": [
+      "ipv4",
+      "private_host"
+    ]
+  },
+  "Python asyncio tutorial 3.13": {
+    "schema": "herness.web-privacy.v1",
+    "text": "Python asyncio tutorial 3.13",
+    "redactions": [],
+    "flags": []
+  },
+  "как приготовить борщ": {
+    "schema": "herness.web-privacy.v1",
+    "text": "как приготовить борщ",
+    "redactions": [],
+    "flags": []
+  },
+  "site:example.com docs": {
+    "schema": "herness.web-privacy.v1",
+    "text": "site:example.com docs",
+    "redactions": [],
+    "flags": []
+  }
+}

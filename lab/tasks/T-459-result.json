@@ -1,0 +1,63 @@
+{
+  "verdict": "PASS",
+  "ui_impact": "no",
+  "ui_note": "Pure Python helper only; no UI change.",
+  "agent_impact": "yes",
+  "agent_note": "Agent-facing provenance contract (herness.web-provenance.v1): ProvenanceRecord with self_digest, append-only JSONL, verify(raw_bytes, quote) with typed mismatches — not wired to runtime yet.",
+  "agent_evidence": [
+    "core/web_provenance.py ProvenanceRecord/record_fetch/append_record/verify/verify_record_integrity",
+    "tests/test_t459_web_provenance.py 10/10: positive verify/quote normalization + negative tampered bytes/record fields/empty quote/broken jsonl",
+    "lab/tasks/T-459-evidence/sample-verify.json"
+  ],
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "tests/test_t459_web_provenance.py: 10/10 OK (record_fetch digest/size/query_hash; verify quote normalized whitespace+HTML entities+case; empty quote; tampered raw bytes detected; tampered record fields -> self-digest-mismatch; append-only JSONL + broken line typed error; refuse append tampered; raw content not stored)",
+      "rc": 0,
+      "sha256": "f029ad7188aff8c70a21fd1e196d76b3a36f23a629f4c252cb8d3a7f5ce3baca"
+    },
+    {
+      "kind": "command",
+      "ref": "sample verify: ok=True; tampered raw bytes mismatches=['sha256-mismatch', 'quote-not-found']; jsonl_lines=1",
+      "rc": 0,
+      "sha256": "7cc3adf2f010de2f9a3469e78e0e0d2f758f2cdd9eab282e4a460968897c0894"
+    },
+    {
+      "kind": "file",
+      "ref": "core/web_provenance.py",
+      "sha256": "671326326af5556a01ba85f04060698b6dd51e034bd990b11fc0879688c3ca65"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_t459_web_provenance.py",
+      "sha256": "71269b4c526107f8cbc59f23a37c22a412aabba32ddc1fc26befd3c8afefb7a6"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-459-evidence/unittest-t459.log",
+      "sha256": "f029ad7188aff8c70a21fd1e196d76b3a36f23a629f4c252cb8d3a7f5ce3baca"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-459-evidence/sample-verify.json",
+      "sha256": "7cc3adf2f010de2f9a3469e78e0e0d2f758f2cdd9eab282e4a460968897c0894"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-459-evidence/sample-provenance.jsonl",
+      "sha256": "aa9186083a2d527ab2725649aca0e3e501a44e87131477463c5a87a417b90f98"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-459-evidence/summary.json",
+      "sha256": "aa64cde6fb82f407a7460c1db793bbfc4e3e6af53338245445fa9557311f71ca"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-459-EXECUTOR.md",
+      "sha256": "0ac82870e99577abbc89f492f4aa59c4445270dc78ab2c984a0bc1fa4c7721bb"
+    }
+  ],
+  "limitations": "self_digest is unkeyed tamper-evidence, not a cryptographic signature (active attacker can recompute); peer/redirect fields integrity-protected only by self_digest not TLS proof; quote normalization strips angle-bracket markup to spaces and may not match literal tag text; pure helper not wired to Broker/wsr0; no network/LLM.",
+  "reason": "Implemented core/web_provenance.py: ProvenanceRecord schema with canonical self_digest, record_fetch from raw bytes, append-only JSONL writer (refuses tampered) + reader, verify() checking digest/size and normalized quote (whitespace/HTML entities/case) with typed mismatches, verify_record_integrity(); tamper tests 10/10 OK."
+}

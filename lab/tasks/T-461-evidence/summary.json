@@ -1,0 +1,17 @@
+{
+  "task": "T-461",
+  "date": "2026-12-19",
+  "tests": "9/9 OK",
+  "demo": {
+    "initial_check_allowed": true,
+    "wrong_cap_code": "capability-mismatch",
+    "after_consume_status": "consumed",
+    "replay_code": "lease-consumed"
+  },
+  "sha256": {
+    "core/web_tool_lease.py": "e876fd828112ff0752e7eb253b575cbb0176826b44675ce0b6e071a1f2f1dc5b",
+    "tests/test_t461_web_tool_lease.py": "326674bd27c6a5c0b044f75f82351aa9cdd25d3fedf4db5a5293c5cd88932cf4",
+    "lab/tasks/T-461-evidence/unittest-t461.log": "df5270df7a2dbd5bb881bc673b2fab4ec92f51a13a07122ada973a3f13d340d7",
+    "lab/tasks/T-461-evidence/sample-lease.json": "553b7415c40b84bd6093e702b854b57650854a5e2743635f9478dfd022946c9d"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "issued": {
+    "schema": "herness.web-tool-lease.v1",
+    "lease_id": "L-b0505ded8206",
+    "agent": "executor-research",
+    "cell": "web",
+    "capability": "search",
+    "scope": "agent:executor-research@cell:web/search",
+    "ttl_s": 30.0,
+    "issued_at": 100.0,
+    "issuer": "owner",
+    "single_use": true,
+    "generation": 1,
+    "revoked_at": null,
+    "consumed_at": null,
+    "uses": 0
+  },
+  "check_ok": {
+    "allowed": true,
+    "status": "active",
+    "lease_id": "L-b0505ded8206"
+  },
+  "check_wrong_cap": {
+    "allowed": false,
+    "code": "capability-mismatch",
+    "status": "active",
+    "lease_id": "L-b0505ded8206"
+  },
+  "after_consume_status": "consumed",
+  "replay_check": {
+    "allowed": false,
+    "code": "lease-consumed",
+    "status": "consumed",
+    "lease_id": "L-b0505ded8206"
+  }
+}

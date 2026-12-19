@@ -1,0 +1,15 @@
+test_jsonl_append_only_and_roundtrip (__main__.RecordTests.test_jsonl_append_only_and_roundtrip) ... ok
+test_no_raw_content_stored_in_record (__main__.RecordTests.test_no_raw_content_stored_in_record) ... ok
+test_query_hash_and_schema_validation (__main__.RecordTests.test_query_hash_and_schema_validation) ... ok
+test_quote_empty (__main__.RecordTests.test_quote_empty) ... ok
+test_quote_normalized_whitespace_and_entities (__main__.RecordTests.test_quote_normalized_whitespace_and_entities) ... ok
+test_record_and_verify_ok (__main__.RecordTests.test_record_and_verify_ok) ... ok
+test_refuses_append_tampered (__main__.RecordTests.test_refuses_append_tampered) ... ok
+test_self_digest_missing_rejected (__main__.RecordTests.test_self_digest_missing_rejected) ... ok
+test_tampered_raw_bytes_detected (__main__.RecordTests.test_tampered_raw_bytes_detected) ... ok
+test_tampered_record_fields_detected_by_integrity (__main__.RecordTests.test_tampered_record_fields_detected_by_integrity) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.040s
+
+OK

@@ -1,0 +1,205 @@
+test_cli_without_secret_reads_stub_and_refusal_rc (tests.test_web_search_r0.JournalAndSafetyTests.test_cli_without_secret_reads_stub_and_refusal_rc) ... FAIL
+test_journal_holds_bound_peer_and_exposes_no_body (tests.test_web_search_r0.JournalAndSafetyTests.test_journal_holds_bound_peer_and_exposes_no_body) ... ok
+test_negative_raw_control_characters (tests.test_web_search_r0.JournalAndSafetyTests.test_negative_raw_control_characters) ... ok
+test_refusal_does_not_return_body_or_raw_html (tests.test_web_search_r0.JournalAndSafetyTests.test_refusal_does_not_return_body_or_raw_html) ... ok
+test_same_host_allowlist_is_exact (tests.test_web_search_r0.JournalAndSafetyTests.test_same_host_allowlist_is_exact) ... ok
+test_n01_allowlist_refusal_precedes_transport_and_bytes (tests.test_web_search_r0.NegativeControlTests.test_n01_allowlist_refusal_precedes_transport_and_bytes) ... ok
+test_n01b_credentials_ports_lookalike_and_literals (tests.test_web_search_r0.NegativeControlTests.test_n01b_credentials_ports_lookalike_and_literals) ... 
+  test_n01b_credentials_ports_lookalike_and_literals (tests.test_web_search_r0.NegativeControlTests.test_n01b_credentials_ports_lookalike_and_literals) (bad='https://user:pass@example.test/') ... FAIL
+  test_n01b_credentials_ports_lookalike_and_literals (tests.test_web_search_r0.NegativeControlTests.test_n01b_credentials_ports_lookalike_and_literals) (bad='https://example.test./') ... FAIL
+  test_n01b_credentials_ports_lookalike_and_literals (tests.test_web_search_r0.NegativeControlTests.test_n01b_credentials_ports_lookalike_and_literals) (bad='https://example.test\\@evil.test/') ... FAIL
+test_n02_redirect_denied_no_target_request (tests.test_web_search_r0.NegativeControlTests.test_n02_redirect_denied_no_target_request) ... FAIL
+test_n02b_protocol_relative_and_relative_redirect_requires_same_origin (tests.test_web_search_r0.NegativeControlTests.test_n02b_protocol_relative_and_relative_redirect_requires_same_origin) ... ok
+test_n02c_too_many_redirects_bounded (tests.test_web_search_r0.NegativeControlTests.test_n02c_too_many_redirects_bounded) ... ok
+test_n02d_live_redirect_rechecks_before_second_dns_or_connect (tests.test_web_search_r0.NegativeControlTests.test_n02d_live_redirect_rechecks_before_second_dns_or_connect) ... ok
+test_n02e_live_same_host_redirect_gets_pinned_and_peer_checked (tests.test_web_search_r0.NegativeControlTests.test_n02e_live_same_host_redirect_gets_pinned_and_peer_checked) ... ok
+test_n03_stub_and_actual_adapter_peer_mismatch (tests.test_web_search_r0.NegativeControlTests.test_n03_stub_and_actual_adapter_peer_mismatch) ... ok
+test_n04_connect_and_read_timeout_live_adapter (tests.test_web_search_r0.NegativeControlTests.test_n04_connect_and_read_timeout_live_adapter) ... 
+  test_n04_connect_and_read_timeout_live_adapter (tests.test_web_search_r0.NegativeControlTests.test_n04_connect_and_read_timeout_live_adapter) (mode='read') ... FAIL
+test_n04b_stub_timeouts_unreachable_http (tests.test_web_search_r0.NegativeControlTests.test_n04b_stub_timeouts_unreachable_http) ... ok
+test_n05_oversize_declared_and_bounded_read (tests.test_web_search_r0.NegativeControlTests.test_n05_oversize_declared_and_bounded_read) ... FAIL
+test_n05b_unbounded_or_invalid_policy_refused (tests.test_web_search_r0.NegativeControlTests.test_n05b_unbounded_or_invalid_policy_refused) ... ok
+test_n06_namespace_required_and_reuse (tests.test_web_search_r0.NegativeControlTests.test_n06_namespace_required_and_reuse) ... ok
+test_n06b_live_cannot_switch_to_stub_or_back (tests.test_web_search_r0.NegativeControlTests.test_n06b_live_cannot_switch_to_stub_or_back) ... FAIL
+test_n07_redirect_without_location_is_typed (tests.test_web_search_r0.NegativeControlTests.test_n07_redirect_without_location_is_typed) ... ok
+test_n07b_traversal_and_dot_names_blocked_before_write (tests.test_web_search_r0.NegativeControlTests.test_n07b_traversal_and_dot_names_blocked_before_write) ... ok
+test_n08_auto_fallback_only_on_provider_availability (tests.test_web_search_r0.NegativeControlTests.test_n08_auto_fallback_only_on_provider_availability) ... ERROR
+test_all_results_disallowed_is_not_success (tests.test_web_search_r0.SearchAndExtractionTests.test_all_results_disallowed_is_not_success) ... ok
+test_bad_query_and_engine_are_typed (tests.test_web_search_r0.SearchAndExtractionTests.test_bad_query_and_engine_are_typed) ... ok
+test_bing_rss_strips_markup_and_does_not_follow_links (tests.test_web_search_r0.SearchAndExtractionTests.test_bing_rss_strips_markup_and_does_not_follow_links) ... FAIL
+test_ddg_challenge_is_refusal_not_empty_success (tests.test_web_search_r0.SearchAndExtractionTests.test_ddg_challenge_is_refusal_not_empty_success) ... ok
+test_ddg_proxy_redirect_decoded_as_data (tests.test_web_search_r0.SearchAndExtractionTests.test_ddg_proxy_redirect_decoded_as_data) ... ok
+test_extract_entities_not_reexecuted_as_html_and_whitespace (tests.test_web_search_r0.SearchAndExtractionTests.test_extract_entities_not_reexecuted_as_html_and_whitespace) ... FAIL
+test_https_result_gate_and_dropped_count (tests.test_web_search_r0.SearchAndExtractionTests.test_https_result_gate_and_dropped_count) ... ok
+test_non_text_and_unsupported_charset (tests.test_web_search_r0.SearchAndExtractionTests.test_non_text_and_unsupported_charset) ... ok
+test_rss_dtd_refused_and_html_rejected (tests.test_web_search_r0.SearchAndExtractionTests.test_rss_dtd_refused_and_html_rejected) ... ok
+test_stub_open_strips_scripts_markup_and_links (tests.test_web_search_r0.SearchAndExtractionTests.test_stub_open_strips_scripts_markup_and_links) ... FAIL
+test_stub_search_allowlist_and_provenance (tests.test_web_search_r0.SearchAndExtractionTests.test_stub_search_allowlist_and_provenance) ... FAIL
+test_text_character_limit_is_explicit (tests.test_web_search_r0.SearchAndExtractionTests.test_text_character_limit_is_explicit) ... ok
+
+======================================================================
+ERROR: test_n08_auto_fallback_only_on_provider_availability (tests.test_web_search_r0.NegativeControlTests.test_n08_auto_fallback_only_on_provider_availability)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_web_search_r0.py", line 373, in test_n08_auto_fallback_only_on_provider_availability
+    r = b.search("herness", engine="auto", journal=self.journal())
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\herness_search\wsr0.py", line 550, in search
+    raise _refuse("unreachable", "search providers failed; see refused attempts", "search")
+herness_search.wsr0.Refusal: unreachable: search providers failed; see refused attempts
+
+======================================================================
+FAIL: test_cli_without_secret_reads_stub_and_refusal_rc (tests.test_web_search_r0.JournalAndSafetyTests.test_cli_without_secret_reads_stub_and_refusal_rc)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_web_search_r0.py", line 418, in test_cli_without_secret_reads_stub_and_refusal_rc
+    self.assertEqual(0, hello.returncode, hello.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_n01b_credentials_ports_lookalike_and_literals (tests.test_web_search_r0.NegativeControlTests.test_n01b_credentials_ports_lookalike_and_literals) (bad='https://user:pass@example.test/')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_web_search_r0.py", line 237, in test_n01b_credentials_ports_lookalike_and_literals
+    self.refuse("not-allowed", ws.check_url, bad, self.policy())
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\111\herness\tests\test_web_search_r0.py", line 129, in refuse
+    self.assertEqual(code, cm.exception.code)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'not-allowed' != 'bad-input'
+- not-allowed
++ bad-input
+
+
+======================================================================
+FAIL: test_n01b_credentials_ports_lookalike_and_literals (tests.test_web_search_r0.NegativeControlTests.test_n01b_credentials_ports_lookalike_and_literals) (bad='https://example.test./')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_web_search_r0.py", line 237, in test_n01b_credentials_ports_lookalike_and_literals
+    self.refuse("not-allowed", ws.check_url, bad, self.policy())
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\111\herness\tests\test_web_search_r0.py", line 129, in refuse
+    self.assertEqual(code, cm.exception.code)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'not-allowed' != 'bad-input'
+- not-allowed
++ bad-input
+
+
+======================================================================
+FAIL: test_n01b_credentials_ports_lookalike_and_literals (tests.test_web_search_r0.NegativeControlTests.test_n01b_credentials_ports_lookalike_and_literals) (bad='https://example.test\\@evil.test/')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_web_search_r0.py", line 237, in test_n01b_credentials_ports_lookalike_and_literals
+    self.refuse("not-allowed", ws.check_url, bad, self.policy())
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\111\herness\tests\test_web_search_r0.py", line 129, in refuse
+    self.assertEqual(code, cm.exception.code)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'not-allowed' != 'bad-input'
+- not-allowed
++ bad-input
+
+
+======================================================================
+FAIL: test_n02_redirect_denied_no_target_request (tests.test_web_search_r0.NegativeControlTests.test_n02_redirect_denied_no_target_request)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_web_search_r0.py", line 242, in test_n02_redirect_denied_no_target_request
+    e = self.refuse("not-allowed", b.open_url, HTTPS + "?same=true", journal=self.journal())
+  File "C:\111\herness\tests\test_web_search_r0.py", line 129, in refuse
+    self.assertEqual(code, cm.exception.code)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'not-allowed' != 'unreachable'
+- not-allowed
++ unreachable
+
+
+======================================================================
+FAIL: test_n04_connect_and_read_timeout_live_adapter (tests.test_web_search_r0.NegativeControlTests.test_n04_connect_and_read_timeout_live_adapter) (mode='read')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_web_search_r0.py", line 314, in test_n04_connect_and_read_timeout_live_adapter
+    self.assertEqual("read", e.stage)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: 'read' != 'connect'
+- read
++ connect
+
+
+======================================================================
+FAIL: test_n05_oversize_declared_and_bounded_read (tests.test_web_search_r0.NegativeControlTests.test_n05_oversize_declared_and_bounded_read)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_web_search_r0.py", line 328, in test_n05_oversize_declared_and_bounded_read
+    self.refuse("oversize", ws.live_fetch, "https://www.bing.com/search?q=example&format=rss",
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                self.policy(max_bytes=12), self.journal().hook, connection_factory=factory,
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                policy_check=lambda _: [GOOD_BING_IP])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\111\herness\tests\test_web_search_r0.py", line 127, in refuse
+    with self.assertRaises(R) as cm:
+         ~~~~~~~~~~~~~~~~~^^^
+AssertionError: Refusal not raised
+
+======================================================================
+FAIL: test_n06b_live_cannot_switch_to_stub_or_back (tests.test_web_search_r0.NegativeControlTests.test_n06b_live_cannot_switch_to_stub_or_back)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_web_search_r0.py", line 354, in test_n06b_live_cannot_switch_to_stub_or_back
+    self.refuse("state-error", b.open_url, "https://www.bing.com/search?q=example&format=rss", journal=self.journal(), transport=ws.live_fetch)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\111\herness\tests\test_web_search_r0.py", line 127, in refuse
+    with self.assertRaises(R) as cm:
+         ~~~~~~~~~~~~~~~~~^^^
+AssertionError: Refusal not raised
+
+======================================================================
+FAIL: test_bing_rss_strips_markup_and_does_not_follow_links (tests.test_web_search_r0.SearchAndExtractionTests.test_bing_rss_strips_markup_and_does_not_follow_links)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_web_search_r0.py", line 181, in test_bing_rss_strips_markup_and_does_not_follow_links
+    self.assertEqual("note & more", result["results"][0]["snippet"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'note & more' != '‹b›note‹/b› & more'
+- note & more
++ ‹b›note‹/b› & more
+? +++    ++++
+
+
+======================================================================
+FAIL: test_extract_entities_not_reexecuted_as_html_and_whitespace (tests.test_web_search_r0.SearchAndExtractionTests.test_extract_entities_not_reexecuted_as_html_and_whitespace)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_web_search_r0.py", line 168, in test_extract_entities_not_reexecuted_as_html_and_whitespace
+    self.assertEqual("first ‹script›alert(1)‹/script› & text last", text)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'first ‹script›alert(1)‹/script› & text last' != ' first ‹script›alert(1)‹/script› & text last '
+- first ‹script›alert(1)‹/script› & text last
++  first ‹script›alert(1)‹/script› & text last 
+? +                                           +
+
+
+======================================================================
+FAIL: test_stub_open_strips_scripts_markup_and_links (tests.test_web_search_r0.SearchAndExtractionTests.test_stub_open_strips_scripts_markup_and_links)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_web_search_r0.py", line 157, in test_stub_open_strips_scripts_markup_and_links
+    self.assertIn("Plain text extraction is deterministic & offline.", result["text"])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Plain text extraction is deterministic & offline.' not found in ' Reference & Notes Deterministic reference notes for the offline search fixture. Blocked ‹b›result‹/b› This result is deliberately not allowed. Bing result parser proof The second allowed host is parseable as inert result data. '
+
+======================================================================
+FAIL: test_stub_search_allowlist_and_provenance (tests.test_web_search_r0.SearchAndExtractionTests.test_stub_search_allowlist_and_provenance)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_web_search_r0.py", line 136, in test_stub_search_allowlist_and_provenance
+    self.assertEqual(2, len(result["results"]))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 1
+
+----------------------------------------------------------------------
+Ran 34 tests in 1.325s
+
+FAILED (failures=12, errors=1)
