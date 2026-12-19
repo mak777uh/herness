@@ -9076,7 +9076,7 @@ impl HerenessApp {
                         .id_salt("bridge-details")
                         .show(ui, |ui| {
                             ui.add(Label::new(RichText::new(&self.bridge_note).color(DIM).monospace().size(herness_ui::typography::px(13.0))).wrap());
-                            ui.add(Label::new(RichText::new("Ключ: C:\\111\\env\\secrets\\bailian_key.txt, токен: C:\\111\\env\\bridge-token.txt, bin/bridge.py в root.").color(DIM).size(herness_ui::typography::px(13.0))).wrap());
+                            ui.add(Label::new(RichText::new(format!("Ключ и токен: файлы в {}", bridge_env_dir_human())).color(DIM).size(herness_ui::typography::px(13.0))).wrap());
                         });
                     if ui.button("Проверить снова").clicked() {
                         recheck = true;
@@ -14160,10 +14160,12 @@ fn primary_btn(ui: &mut egui::Ui, text: &str, enabled: bool) -> egui::Response {
     let px = herness_ui::typography::px;
     let font = egui::FontId::proportional(px(14.5));
     let text_color = if enabled { theme::ON_ACCENT } else { theme::TEXT3 };
-    // Оценка ширины по числу знаков (14.5 px Inter при 100%); запас, чтобы подпись не обрезалась.
+    // T-384: ширина измеряется через реальные шрифты (galley), а не эвристикой chars*8.6,
+    // чтобы длинные подписи не клипались; минимальный размер — TARGET_MIN.
+    let galley = ui.fonts_mut(|f| f.layout_no_wrap(text.to_string(), font.clone(), text_color));
     let desired = egui::vec2(
-        (text.chars().count() as f32 * px(8.6) + px(28.0)).max(theme::TARGET_MIN),
-        px(38.0).max(theme::TARGET_MIN),
+        (galley.size().x + px(28.0)).max(theme::TARGET_MIN),
+        px(38.0).max(theme::TARGET_MIN).max(galley.size().y + px(12.0)),
     );
     let sense = if enabled { egui::Sense::click() } else { egui::Sense::hover() };
     let (rect, response) = ui.allocate_exact_size(desired, sense);
@@ -14203,6 +14205,15 @@ fn primary_btn(ui: &mut egui::Ui, text: &str, enabled: bool) -> egui::Response {
         } else {
             resp
         };
+    }
+}
+
+/// T-384: никаких захардкоженных путей машины в UI — каталог секретов берётся из HERNESS_ENV_DIR
+/// (или нейтрально «переменная окружения HERNESS_ENV_DIR»), чтобы скриншоты не раскрывали layout.
+fn bridge_env_dir_human() -> String {
+    match std::env::var("HERNESS_ENV_DIR") {
+        Ok(v) if !v.trim().is_empty() => format!("HERNESS_ENV_DIR={}", v.trim()),
+        _ => "переменная окружения HERNESS_ENV_DIR (каталог секретов, не отображается)".to_string(),
     }
 }
 
@@ -15666,4 +15677,40 @@ mod t399_goal_completion_tests {
         assert!(!v2.agent_declared_complete && !v2.verified_complete);
     }
     fn gtd_unused() -> cells::GoalCompletion { cells::goal_completion("x", None) }
+}
+
+#[cfg(test)]
+mod t384_polish_tests {
+    use super::*;
+    #[test]
+    fn t384_primary_btn_uses_measured_galley_no_clip() {
+        let ctx = egui::Context::default();
+        herness_ui::typography::apply(&ctx);
+        let long = "Очень длинная подпись главной кнопки для проверки ширины";
+        let mut width = 0.0f32;
+        let mut resp_w = 0.0;
+        let mut ri = egui::RawInput::default();
+        ri.screen_rect = Some(egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1200.0, 600.0)));
+        let mut raw = ctx.run_ui(ri, |ui| {
+            let resp = primary_btn(ui, long, true);
+            resp_w = resp.rect.width();
+            // galley measured with the same font must fit within the button width minus padding
+            let font = egui::FontId::proportional(herness_ui::typography::px(14.5));
+            let g = ui.fonts_mut(|f| f.layout_no_wrap(long.to_string(), font, theme::ON_ACCENT));
+            width = g.size().x;
+        });
+        assert!(resp_w >= width + herness_ui::typography::px(20.0), "button width {resp_w} too small for galley {width} (clip)");
+        assert!(resp_w >= theme::TARGET_MIN, "min target");
+        raw.textures_delta.clear();
+    }
+
+    #[test]
+    fn t384_env_path_privacy_no_hardcoded_machine_path() {
+        let src = include_str!("app.rs");
+        // UI must not print the owner's machine layout path C:\111\env\secrets in visible labels
+        assert!(!src.contains("C:\\\\111\\\\env\\\\secrets\\\\bailian_key"), "hardcoded machine secret path still in UI source");
+        let h = bridge_env_dir_human();
+        assert!(h.contains("HERNESS_ENV_DIR"), "{h}");
+        assert!(!h.contains("bailian_key"), "no key file names in UI text");
+    }
 }
