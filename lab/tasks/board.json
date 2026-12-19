@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T08:11:15Z",
+"updated_at": "2026-12-19T08:12:11Z",
 "tasks": [
 {
 "id": "T-201",
@@ -4247,13 +4247,13 @@
 "kind": "build",
 "goal": "P1 dynamic recovery proof prereg: kill -9 mid-run, corrupt journal tail, delete projection; time-to-restore, SELF/OWNER/EXTERNAL modes; no silent repair. Полный scope/acceptance: docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md (Full audit 19.12).",
 "acceptance": "Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "qwen-evidence",
 "impact": 4,
 "cost": "M",
 "tie": 979,
 "created_at": "2026-12-19T02:03:09Z",
-"claimed_at": null,
+"claimed_at": "2026-12-19T08:12:11Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
