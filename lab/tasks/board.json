@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T19:22:57Z",
+"updated_at": "2026-12-19T19:46:01Z",
 "tasks": [
 {
 "id": "T-201",
@@ -11151,25 +11151,45 @@
 "kind": "research",
 "goal": "From DSH docs/subsystems/session-projection.md and session-telemetry/status package (v0.2.2-rc.2): clients see projections of durable events; status from projections; ties T-495 Automation timers UI and owner 'не вижу субагентов в интерфейсе'. Build pure projection helper for lab/tasks board/assignments -> agents/subagents status (idle/claimed/running/released/done, timers count per agent, next timer), JSON schema + tests; document UI integration plan; no UI deployment.",
 "acceptance": "Tests temp/no live network; report/evidence/commit; honest PASS/PARTIAL.",
-"status": "open",
-"owner": null,
+"status": "done",
+"owner": "lead",
 "impact": 2,
 "cost": "M",
 "tie": 940,
 "created_at": "2026-12-19T19:06:33Z",
-"claimed_at": null,
-"finished_at": null,
+"claimed_at": "2026-12-19T19:45:19Z",
+"finished_at": "2026-12-19T19:46:01Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "file",
+"ref": "core/status_projection.py",
+"sha256": "3af79000c1a334d6d1b77de8259ea95fc52e5b3e2a91a8b4644b02b3e4f31f05"
+},
+{
+"kind": "file",
+"ref": "tests/test_t501_status_projection.py",
+"sha256": "27712756d92fbbf3a7f73388c7225750267f526a1c0ffde5adc202c7877e074a"
+},
+{
+"kind": "report",
+"ref": "lab/tasks/T-501-evidence/unittest-t501.log",
+"rc": 0,
+"sha256": "a61344b045e606f8c60b7bedd5887cf9bc54b365f7688b9445a5ec8eab25f7e3"
+}
+],
+"limitations": "Pure read-only helper; no UI/API integration or deployment; no timers/schedules events (only board + assignments); no persistence; UI plan documented only.",
+"reason": "T-501 P3 pure status projection core/status_projection.py: project_agents (busy/idle per executor from assignments log, closed clears active, latest claim wins, closed_count, malformed lines ignored), project_tasks, project() schema herness.status-projection.v1 with summary; docs/STATUS-PROJECTION-T501.md + sample real projection; tests/test_t501_status_projection.py 5/5 OK. Not wired to UI/API/schedules.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Backend/research semantics; no UI changes",
+"agent_impact": "no",
+"agent_note": "не влияет: standalone read-only helper; existing contracts/UI unchanged",
+"revision": 2,
 "auto": false
 },
 {

@@ -1,0 +1,1489 @@
+{
+  "schema": "herness.status-projection.v1",
+  "agents": [
+    {
+      "executor": "executor-code",
+      "status": "busy",
+      "task_id": "T-450",
+      "assignment_id": "A-T-450-executor-code-20261219T171051Z",
+      "last_event": "claimed",
+      "last_at": "2026-12-19T17:10:51Z",
+      "closed_count": 3
+    },
+    {
+      "executor": "executor-ui",
+      "status": "busy",
+      "task_id": "T-486",
+      "assignment_id": "A-T-486-executor-ui-20261219T183849Z",
+      "last_event": "claimed",
+      "last_at": "2026-12-19T18:38:49Z",
+      "closed_count": 34
+    },
+    {
+      "executor": "executor-research",
+      "status": "busy",
+      "task_id": "T-485",
+      "assignment_id": "A-T-485-executor-research-20261219T181119Z",
+      "last_event": "claimed",
+      "last_at": "2026-12-19T18:11:19Z",
+      "closed_count": 36
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "T-201",
+      "title": "Ячейки-сабагенты: механика (создание, изоляция, связь)",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-202",
+      "title": "Клиент: вложения/файлы/картинки, goal, таймер, модель/усилие, сессии",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-203",
+      "title": "Runtime: vision/вложения, стриминг, тёплые ячейки, сессии/память, usage",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-204",
+      "title": "Литературный граф: Q1–Q8 (память, поиск, контекст, мультиагенты, верификация)",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-205",
+      "title": "Верифицированный мост между агентами/ячейками: протокол, доверие, прототип",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-206",
+      "title": "Первые научные записи: E-019, E-001, E-009, E-013",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-207",
+      "title": "Верификация первого моста (E-020): Lean-модель + Python-зеркало + diff + негативные контроли (+ точечно Kani/Verus)",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-208",
+      "title": "Inbound: внешние агенты/харнессы как работяги (ACP/CLI/MCP/A2A; внешние ячейки T0; комната/журнал)",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-209",
+      "title": "Outbound: управление herness извне доверенным мозгом (control API/MCP-сервер; реестр ключей; цепочки делегирования)",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-210",
+      "title": "Общий список задач в сайдбаре (как в DSH): модель/API, UI (Задачи/История; группы; сворачивание; очистка), claim ячейками, авто-разбор; E-023",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-211",
+      "title": "Режимы/композер: плюс-меню (скрепка/файлы), Goal/Continuous (непрерывная работа), выбор модели/усилия, провайдеры (просто); E-024/E-025",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-212",
+      "title": "Скоуп верификации: матрица мостов/стен; точечная L3-проверка 1–2 Rust-ядер (Kani/Verus) — оценить цену/пользу; E-027",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-213",
+      "title": "Будущее (после M8): объединение харнессов в одном чате — принципы Vibe Kanban/claude-squad/LibreChat/LobeHub/Open WebUI/big-AGI/sno-station; профили-адаптеры, task→ячейка, attach/background; E-029",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-214",
+      "title": "Навыки-комнаты (будущее): базовые комнаты в ядрах + тяжёлые навыки отдельными комнатами через мосты; MCP/ACP/CLI за мостом; namespacing; E-030",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-215",
+      "title": "Автокаталог/граф комнат, мостов и инструментов (будущее): манифест рантайма с подписью → host-каталог → авто-карта главного агента + UI; E-031",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-216",
+      "title": "Бюджеты сабагентов (будущее): задача+бюджет (ходы/токены/время/стоимость), host-учёт/ledger, жёсткая остановка, видимость, инструменты budget.*/usage.*; E-032 (B)",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-217",
+      "title": "Обучение главного бюджету (будущее): статистика ledger → budget.suggest/ZEBRA-lite, калибровка, success/cost; E-032 (C)",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-218",
+      "title": "Дом агента (будущее): безопасность как ясность — единый формат отказов, home-инструмент/авто-сводка/UI, честные мосты/ячейки, события-«кожа»; E-034",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-219",
+      "title": "Память агента (будущее): L0–L4, memory.remember/recall/search/forget/list, провенанс/trust, защита от poisoning, честное забывание, персист; E-035",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-220",
+      "title": "E2E-тестирование харнесса через /ask (лид, D-50): исторические вопросы владельца + функциональные/границы/память/забывание/повторы; банк/раннер/прогон; E-036",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-221",
+      "title": "Единый базис ячейки (D-51): immutable base (ядро/ОС/базовые инструменты) + read-only контент + CoW-оверлей + RAM-профиль/пауза; тяжёлые навыки через мост; универсальные сервисы; E-037",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-222",
+      "title": "Хост-ядро/рабочая среда агентов (D-52; Herdr/Orca/BB): hernessd вне окна, статусы/инбокс, дерево агентов/отчёты, reconnect/restart; E-038",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-223",
+      "title": "Тёплая комната + стриминг + короткий путь (D-56): persistent QEMU/hs-core без boot на ask, streaming провайдер→UI (TTFT), 1 LLM-вызов для простого чата, кэш/контекст; E-009/E-008",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-224",
+      "title": "Карта инструментов и пул на сабагента (D-60): каталог капабилити, грант/пул от главного, сжатая карта агента, enforcement, дед-по-умолчанию, child⊆parent, без self-escalation; E-042",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-225",
+      "title": "[deferred] UI-выбор пула инструментов/ячеек человеком (D-60): сжатые описания, превью карты, сборка пула + задача, owner-gated подтверждение; E-043",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-226",
+      "title": "D-92/M31: саморасширяемый UI — остаток после T-109..116/127: WASM/слоты/hot-swap/ui.edit; декларативные модули и журнал уже есть",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-227",
+      "title": "D-92/M31: cell forge — остаток после T-124/T-126: builder/создание ячейки, cell.create, verify→каталог/карта; read-only spec+sandbox уже есть",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-228",
+      "title": "Экономия и анти-зацикливание (D-64A): cache-first, бюджеты/стопы, детекторы повторов/застоя, останов+отчёт, эволюционные уроки/аудит; E-047",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-229",
+      "title": "Глобальная цель G0 и периодический пересмотр (D-64B): версионируемая goal card, таймер/цепочка/события/адаптация, главный + sub-1 read-only, аудит/уроки; E-048",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-230",
+      "title": "Карта тела агента (D-65): живая карта cells/tools/bridges/grants/access/working/history; body card + GET /body + delta; self-service delete/cleanup; E-049",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-231",
+      "title": "[deferred] UI-карта тела (D-65): cells/tools/bridges/grants/access/working/history; фильтры/live; scoped; без секретов; E-050",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-232",
+      "title": "Оркестрация контура: lock, coverage, ops-status, goal-review, CI-preflight, чистка таймеров",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-233",
+      "title": "G2 optimality: prereg, baseline 084dc9c vs 6fad34e, story ×N, ≤4с, cache/usage",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-234",
+      "title": "D-92/M30: streaming/TTFT backend — warm room T-223 done (T-112/113/114); остаток: stream events + short path",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-235",
+      "title": "D-92/M28: recovery core — остаток после T-105..108,117..123: owner break-glass, watchdog, минимальный rescue-агент, R1–R10 E2E; без self-mod",
+      "status": "done",
+      "owner": "herness-dev",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-236",
+      "title": "D-87: встроить verify_release.ps1 в make_bundle/release gate; hard-fail install/deep; notes по RELEASE-FORMAT",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-237",
+      "title": "D-89: автоматическое обновление AGENT-GUIDE агентом/harness (будущее)",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-238",
+      "title": "D-90: guard active root/README rebuild при активном прогоне/intaке + замер простого чата после D-89",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-239",
+      "title": "D-91/BUG-018: room_ui — немедленно сохранять сообщение пользователя (PENDING), атомарно заменять ответом, история/лимит",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-240",
+      "title": "D-92/M31: self-extension MVP spec — owner-gated UI+harness change, capability/flow, tests/rollback, recovery prerequisites (no code)",
+      "status": "done",
+      "owner": "herness-dev",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-241",
+      "title": "D-95: восстановить/запинить старые части (flowguard-spec, lexspec, nomos) и инвентарь parts; найти кодогенератор/уточнить DESIGN-0002",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-242",
+      "title": "D-95: верификация стен/мостов V2 — law/closure schema из flowguard+lexspec+nomos, TCB-леджер, single-control-point/noninterference/composition в Lean, policy_diff 3, L3 Kani/Verus PoC, план L4/walls",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-243",
+      "title": "D-96 P0: скорость — разобрать «привет»/3 tok/s/бесконечное ожидание; инструментировать end-to-end latency; исправить причину",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-244",
+      "title": "D-96: логи харнесса — научный выбор (event log/trace, JSONL+zstd, SQLite FTS5/Parquet/DuckDB/Tantivy), схема и первая вертикаль + агентские tools",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-245",
+      "title": "D-97: верифицированное ядро — список/критерии (K0), PoC seL4 на QEMU (K1), решение A/B (K2), native/Linux guest",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-246",
+      "title": "D-98: типографика/читаемость — role-токены 16/14/13, масштаб текста 100–150%, зоны чата/настроек; A/B 1280/1536/960",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-247",
+      "title": "D-100: карта агента, генерируемая кодом — Guide/JSON, guide tool/CLI, GET /v1/guide, кнопка UI; авто-обновление tool/grant/cell; per-cell; prompt без файла",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-248",
+      "title": "D-103/D-102 follow-up: SQLite WAL+FTS5 индекс памяти/архива; замеры и миграция из JSONL (по согласованию)",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-249",
+      "title": "D-104 follow-up: R3 контракт частей (входы/выходы/границы/доказательства) и R4 мост; R2 для flowguard/VecDHT; независимые ячейки R5 — после owner",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-250",
+      "title": "D-106 K1: установить, что подходит — native seL4/LionsOS (+Linux/Windows tool-мосты) vs seL4+Linux guest",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-251",
+      "title": "D-107: оболочки агентской ОС — seL4/LionsOS гость под Linux/Windows, WASM/WASI/браузер; H3 universal core + разные TCB; разобрать пример владельца",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-252",
+      "title": "P1 Dev-режим write/shell (owner 19.12 validated: enable coding/write/search in stages)",
+      "status": "done",
+      "owner": "qwen-dev",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-253",
+      "title": "Root-параметризация accept-run/build (убрать жёсткий $root=C:\\111\\herness): старый --root не изолирован",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-137",
+      "title": "D-92: научный отбор технологий — матрица компонентов/языков, prereg-эксперименты, PoC и ADR; Python/Rust — только гипотезы",
+      "status": "done",
+      "owner": "herness-dev",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-138",
+      "title": "D-92: криптография и ключевая иерархия herness — at-rest AEAD, key broker, per-project DEK, делегирование subkey, PQ hybrid, замеры; без «невозможно сломать»",
+      "status": "done",
+      "owner": "herness-dev",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-139",
+      "title": "D-92: GUS-профиль herness — узкий read-only узел на llm.asm/UEFI + host tool bridge (feasibility spike, без замены комнат)",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-140",
+      "title": "D-92/M7/M32: GAS/GOS verified bridge P1 — read-only owner-signed capability → manifest/health/cell-forge artifact/deed; не доверять открытому /auth",
+      "status": "done",
+      "owner": "room-ui",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-141",
+      "title": "D-92/M7/M32: herness.provider.v1 v0 — law-aware API provider для ячейки-гражданина (одна единица); manifest/health/cells/law/policy.evaluate/bridges.check; reuse nomos/lexspec; координация с GAS/GOS",
+      "status": "done",
+      "owner": "herness-dev",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-142",
+      "title": "D-92/M32: law→software bridge R3/R4 pilot — одна ячейка-гражданин с law stack; nomos/lexspec + norms_pipeline/bridge_contract; policy bundle; fail-closed; generated read-only bridge + tests",
+      "status": "done",
+      "owner": "herness-dev",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-143",
+      "title": "D-92/M7: GAS/GOS compatibility kit — black-box fixtures provider↔GAS/GOS, COMPATIBILITY-GAS.md, issue/PR drafts, pinned commits; без копирования кода",
+      "status": "done",
+      "owner": "herness-dev",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-144",
+      "title": "D-92/M7/M32: VecDHT — подтвердить R2 (cargo test workspace), зафиксировать v1 readiness/остаток; R3/R4 контракт discovery с herness.provider; обновить parts README/пины",
+      "status": "done",
+      "owner": "room-ui",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-146",
+      "title": "D-92/M33 (future): Union/Charter layer — произвольные рекурсивные союзы ячеек-граждан (family, settlement, city, country, digital community); consent/authority, graph/multi-membership, conflict/forum; Domus не базовый тип",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-149",
+      "title": "Future: интерактивная демонстрация/лендинг herness — только на релизной версии, качественно; текущая демо скрыта (index/site/assets/README banner удалены)",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-316",
+      "title": "P1 Code Workbench R0 offline execution — design/prereg (after S2/S3, before S4)",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-317",
+      "title": "QF living-organism gates: E1/E2/E6/E3 cheap refutations with kill criteria",
+      "status": "done",
+      "owner": "room-ui",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-318",
+      "title": "QO ontology before capability: split loopmod + object model + anchor implementation + repair organ → Dynamic proof",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-356",
+      "title": "Knowledge Base R1: working notes with tags/links/goal+task refs, nested outline + graph; new «Заметки» window; links optional (unplaced allowed)",
+      "status": "done",
+      "owner": "executor-ui",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-358",
+      "title": "[MERGED -> T-383] Main-screen navigation: 3 top-level buttons Задачи / Знания / Входящие; remove crowded left expandable sidebar (D-142)",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-359",
+      "title": "Two-contour principle D-141: agent_impact gate/checklist — machine contract for every feature, symmetric with ui_impact",
+      "status": "done",
+      "owner": "executor-ui",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-361",
+      "title": "Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144)",
+      "status": "claimed",
+      "owner": "room-ui",
+      "verdict": null
+    },
+    {
+      "task_id": "T-363",
+      "title": "Durable chat ingress capture before LLM (Agent Environment R0 Phase 1; D-145)",
+      "status": "done",
+      "owner": "herness-dev",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-364",
+      "title": "History/GTD concurrency integrity + idempotent cross-store placement saga (Agent Environment R0 Phase 2)",
+      "status": "done",
+      "owner": "lead",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-365",
+      "title": "Interactive/background scheduler R0: explicit owner turn state, interruptible bounded slices (Agent Environment R0 Phase 3; D-149)",
+      "status": "done",
+      "owner": "herness-dev",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-366",
+      "title": "Unified Context API R0: ContextPack by task ID with required/unread-first, budget, freshness and eligibility reason codes (Phase 4+10)",
+      "status": "done",
+      "owner": "herness-dev",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-367",
+      "title": "Continuity Protocol R0: verified continuation state and handoff between executors (Phase 8; D-148)",
+      "status": "done",
+      "owner": "executor-ui",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-368",
+      "title": "Unified Inbox R1.1 / human UI R2: unclassified + intent, neutral labels, effective state, owner corrections, declutter, local time (Inbox audit P0/P2)",
+      "status": "done",
+      "owner": "executor-ui",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-369",
+      "title": "[MERGED -> T-390] Reproducible UI source snapshots/patches for archived herness-ui-rs commits (67ffc3e and related) in evidence (audit P0)",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-370",
+      "title": "Inbox R2 conservation gate + planted-defect probe + metrics (inbox_check/gate_probe inbox profile)",
+      "status": "done",
+      "owner": "executor-research",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-371",
+      "title": "Inbox↔history ack bridge: triage decisions append taskhistory comment/link, T-355 ack gate forces next executor to account",
+      "status": "done",
+      "owner": "herness-dev",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-372",
+      "title": "Inbox R2 control fast-path + meta-notes owner-gate + conversation-noise/debt hygiene (audit §4 holes)",
+      "status": "done",
+      "owner": "executor-research",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-373",
+      "title": "[MERGED -> T-359] Agent naturalness exam prereg: fresh executor with state+unread+legal_moves only, planted packet, protocol token weight, kill criteria (T-359 core)",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-374",
+      "title": "Full UI audit R2 per owner concept: fresh screens/source/live CUA, VF-343 recheck, prioritized fix queue with acceptance criteria (no redesign)",
+      "status": "done",
+      "owner": "executor-ui",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-375",
+      "title": "[MERGED -> T-381] UI P1/P2 fixes: scroll/overflow affordances (VF-343-2/-3/-6), active tab visibility (VF-343-5), narrow Goal Map hint/zoom verify (VF-343-1)",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-376",
+      "title": "Unified entity inspector/work view: one task/goal shows queue state, goal, source/raw, history, comments, evidence, knowledge refs/context across tree/queue/Inbox",
+      "status": "done",
+      "owner": "executor-ui",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-377",
+      "title": "UI acceptance levels policy→gate: Visual / Interaction / Usability evidence, no screenshot=PASS; D-136 update to checklist/schema",
+      "status": "done",
+      "owner": "executor-ui",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-378",
+      "title": "Accessibility & motion measurement: WCAG 2.2 contrast 4.5/3, target sizes ≥24 aim 32–40, keyboard/focus, prefers-reduced-motion, screen-reader gap",
+      "status": "done",
+      "owner": "executor-ui",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-379",
+      "title": "Board >1 MiB gate: archive/compact completed tasks with lossless lookup, keep history and tests; headroom for new tasks",
+      "status": "done",
+      "owner": "lead",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-380",
+      "title": "UI P1: focus/window autonomy + completion signal — auto-minimize setting default off, opt-in OS toast/FlashWindowEx, A/B counters",
+      "status": "done",
+      "owner": "herness-dev",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-381",
+      "title": "UI P1 adaptive layout guard + headless layout gate: 960/1024/1280@150%, panels ≤ width, feed>0; overlays/collapsible; line-length CPL",
+      "status": "done",
+      "owner": "herness-dev",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-382",
+      "title": "UI P1/P2 truthful errors + unified verdict + notification cap + confirm-dialog safety",
+      "status": "done",
+      "owner": "executor-ui",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-383",
+      "title": "UI P2 human-first home/flow: telemetry & dev chips behind Details/Settings; flatten god-menu; history click scroll-to-message + explicit insert (D-124)",
+      "status": "done",
+      "owner": "executor-ui",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-384",
+      "title": "UI P3 polish batch: type-scale gate, galley button width, Details width, env path privacy, copy/time, single live indicator, README/a11y name, slider presets, empty state",
+      "status": "done",
+      "owner": "executor-ui",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-386",
+      "title": "UI P1 mass reply to open cards: one global action with count/preview, confirm, block double-submit, per-card results; else 13px warning",
+      "status": "done",
+      "owner": "executor-ui",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-387",
+      "title": "UI P1/P2 message roles + model chip honesty + accessible names/custom controls/keyboard",
+      "status": "done",
+      "owner": "executor-ui",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-388",
+      "title": "[MERGED -> T-378] UI P2 composer focus/border contrast: FOCUS 2px, TEXT_CAPTION on S3, focus vs nonfocus 1.5, blended token tests",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-389",
+      "title": "[MERGED -> T-377] UI style gate artifact integration + P1/P2/P3 patches: theme blended contrast, composer relief contract, primary_btn galley; nightly→CI after fixes",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-390",
+      "title": "P0 green gate: repair broken links/absolute paths, external-evidence manifest with SHA, rerun gates --profile auto; coordinate board T-379",
+      "status": "done",
+      "owner": "herness-dev",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-391",
+      "title": "UI P1: corrupted tasks.json fail-closed — recovery_required instead of empty BoardState + mutation; explicit restore from backup",
+      "status": "done",
+      "owner": "executor-ui",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-392",
+      "title": "UI P1: chat history read_rows report — partial/missing/permission errors visible, no silent filter_map drop",
+      "status": "done",
+      "owner": "executor-ui",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-393",
+      "title": "UI P1: Store recovery report (primary/LKG/default), surfaced critical save errors, durability classes/fsync contract",
+      "status": "done",
+      "owner": "executor-ui",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-394",
+      "title": "UI P1: UI board multi-file operation idempotency/recovery + stale-lock safety (mtime 15s cannot prove dead)",
+      "status": "done",
+      "owner": "executor-ui",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-395",
+      "title": "Security P1 pre-activation gaps N-01..N-04: DNS peer pinning, per-run session namespace, Chrome profile copying, two HTTP policy paths",
+      "status": "done",
+      "owner": "herness-dev",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-396",
+      "title": "Security P1: head candidate dispatch branch + tests before admission; HSJ3 authenticity wording not cryptographic proof",
+      "status": "done",
+      "owner": "executor-ui",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-397",
+      "title": "P2 module extraction by boundaries + cross-language parity map (app.rs, loopmod.rs, task_protocol.py, knowledge_refs.py)",
+      "status": "done",
+      "owner": "executor-ui",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-398",
+      "title": "P2 current boot packet: generated CURRENT/BOOT, claim index, document taxonomy, AGENT-GUIDE build digest",
+      "status": "done",
+      "owner": "executor-ui",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-399",
+      "title": "P2 goal_step declaration vs verified completion (H-026 only; H-027 settings honesty in T-387)",
+      "status": "done",
+      "owner": "executor-ui",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-400",
+      "title": "Research hypotheses G-1..G-7 prereg/measurement plan (proof-state, continuity, bounded slices, attention debt, two projections, unknown, coordination latency)",
+      "status": "done",
+      "owner": "executor-research",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-401",
+      "title": "P0 truth in architecture: Landlock claim mismatch + two-substrate Windows/Linux model + verified-on evidence field",
+      "status": "done",
+      "owner": "herness-dev",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-402",
+      "title": "P0 host anchor T-309: owner-key signed Merkle head + prereg digests, verify outside agent-writable, HSJ3 pre/post hashes, rewritten-history negative",
+      "status": "done",
+      "owner": "herness-dev",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-403",
+      "title": "P0 egress enforcement: class-tag read output, mediator refusal before bridge, secret canary fixture must be 0 in payload, red repro first",
+      "status": "done",
+      "owner": "herness-dev",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-405",
+      "title": "P1 DRT v0 policy parity (10^5–10^6 random inputs) + Lean negative witness/olean/lean4checker/F-0080 cleanup",
+      "status": "done",
+      "owner": "lead",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-406",
+      "title": "P1 canonical byte boundary: JCS+LF on seal boundary replaces per-file CRLF pins; EOL transport does not break digest tests",
+      "status": "done",
+      "owner": "executor-ui",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-407",
+      "title": "P1 dynamic recovery proof prereg: kill -9 mid-run, corrupt journal tail, delete projection; time-to-restore, SELF/OWNER/EXTERNAL modes; no silent repair",
+      "status": "done",
+      "owner": "qwen-evidence",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-408",
+      "title": "P1 instruments inventory/apoptosis: bin/INVENTORY.md, caught_by, D-114 rent; parts CI/secrets check and flaky quarantine",
+      "status": "done",
+      "owner": "executor-ui",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-409",
+      "title": "P1 evidence artifact store: 118MB PNG out of git to artifact store/orphan; git sha256+link+thumbnail; new binary gate >X KB owner approval",
+      "status": "done",
+      "owner": "lead",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-410",
+      "title": "P2 requirement↔invariant relevance + META-RATCHET current-state bytes gate; witness matrix/gate ecology research",
+      "status": "done",
+      "owner": "executor-ui",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-152",
+      "title": "Future: реализовать plan/todo-чеклист и полосу активности в herness (чат + board-планы; P0/P1/P2); требует решения владельца по D-38",
+      "status": "done",
+      "owner": "room-ui",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-411",
+      "title": "Owner request: Continuous (не спать) — consecutive failure limit configurable up to 15 (now max 50/default 3)",
+      "status": "done",
+      "owner": "herness-dev",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-412",
+      "title": "Owner fix: inline Continuous error limit control in main-chat + menu (slider 1..=15), not only Settings",
+      "status": "done",
+      "owner": "lead",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-413",
+      "title": "Python tool trust boundary: unknown tool -> typed refusal (not ShellTool); LiveProvider all tool calls/IDs + malformed args protocol error",
+      "status": "done",
+      "owner": "herness-dev",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-414",
+      "title": "GrepTool deny policy parity + bounded reads/regex time + webfetch server-side max_bytes clamp",
+      "status": "done",
+      "owner": "executor-research",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-415",
+      "title": "Coordination state fail-closed/CAS/idempotent events/lost-wakeup + task_loop multi-file fault matrix",
+      "status": "done",
+      "owner": "herness-dev",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-416",
+      "title": "Outbox recovery recognizes historical completed events; lease reap board+audit transaction/recovery with operation ID",
+      "status": "done",
+      "owner": "executor-code",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-417",
+      "title": "Task protocol reject-path integrity: finish/submit rollback all fields, from_dict strict null/types, rejected visible/requeue, ui_impact unknown blocked",
+      "status": "done",
+      "owner": "herness-dev",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-418",
+      "title": "Ask-user strict typed consent: actor/delivery/callId/answers validation Python+Rust, atomic batch",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-419",
+      "title": "Trust boundary hardening: owner-auth limits/chmod, self-spawn CAS, activation_guard parser, KeyBroker nonce/revoke/capability, law_stack engine digest, dry-run scope",
+      "status": "done",
+      "owner": "lead",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-420",
+      "title": "Build/room integrity: stamp hashes ALL inputs, check rejects extra files, path canonicalization, wsl argv quoting/unique dirs, accept-run stale journal check",
+      "status": "done",
+      "owner": "executor-ui",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-421",
+      "title": "Governance/lifecycle automation: enforce 1MiB board save gate, hs.py cmd_live nonzero on flail/budget, WIP counts include submitted/verified/needs_revision, fairness/aging eligibility, question lifecycle/block reasons, rejected resubmit",
+      "status": "done",
+      "owner": "executor-research",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-422",
+      "title": "Automation truth: lead_cycle E2E selection by content/run identity/verdict/freshness; Check ok/info/warn/unknown/not_run; overall not OK if deployed UI unverified",
+      "status": "done",
+      "owner": "executor-ui",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-423",
+      "title": "Stream/test oracle: malformed/unpaired stream cases around last_tool; canonical Rust fixture exact expected events",
+      "status": "done",
+      "owner": "executor-ui",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-424",
+      "title": "Evidence truth R1: proof states + validate content hashes, append-only supersedes old results, verification_record digest, verify_claims/journal SKIP/UNKNOWN nonzero, portable refs, T-338 result",
+      "status": "done",
+      "owner": "executor-code",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-425",
+      "title": "Release/CI provenance: SHA-pinned actions/toolchain, no curl|sh, split publish perms, no git mutation in build, actual ref/dirty state, immutable stable vs rolling, source tarball",
+      "status": "done",
+      "owner": "executor-ui",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-426",
+      "title": "External-audit auto-intake: watcher for docs/external-audits + lead wake rule (read, triage, no dropped claim)",
+      "status": "done",
+      "owner": "lead",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-427",
+      "title": "P0 Code Workbench R0 (owner 19.12 validation): minimal coding loop — workspace snapshot + anchored single-hunk patch with base_hash/refusal + dry-run diff + test runner; no network/host exec as agent",
+      "status": "done",
+      "owner": "qwen-codework",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-428",
+      "title": "P0 file-write R0 (owner 19.12 validation): anchored write/create/patch proposal in isolated workspace with base_hash, rollback/snapshot, typed refusal; no host shell",
+      "status": "done",
+      "owner": "qwen-filewrite",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-429",
+      "title": "P0 network search R0 (owner 19.12 validation): minimal host fetch/broker search/open/extract with per-run namespace, pinned peer, allowlist, redirect recheck, provenance/limits; S4 prereg + negative matrix",
+      "status": "done",
+      "owner": "qwen-search",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-430",
+      "title": "Triad research contour R0 — auto loop for new tools: market/harness scan + science scan + first-principles experiments with prereg/negative controls, scoring and winner selection; starting tools search/web/file-write/coding",
+      "status": "done",
+      "owner": "qwen-research",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-431",
+      "title": "Executor subagents R0: permanent executors pop tasks from board queue automatically (claim -> do -> evidence -> finish); watchdog/routing in DSH harness; start 2-3 executors",
+      "status": "done",
+      "owner": "qwen-orchestrator",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-432",
+      "title": "External audit intake: HERNESS-T366-T429-EXTERNAL-AUDIT-20261219.md — read, triage, tasks",
+      "status": "done",
+      "owner": "lead",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-433",
+      "title": "P0 Workbench containment: N-PY-22/N-PY-23 — CLI must accept only server-side registered ws_id (no raw roots), close only registered snapshot, rollback bound to same workspace + expected hashes; verify production reachability via devmode/ToolRouter",
+      "status": "done",
+      "owner": "lead",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-434",
+      "title": "P1 protocol/dispatch/evidence invariants from external audit: N-PY-02/03/07/09/10/13/14/16/17/24/31/32 (claim blocked_by existence+terminal success; FAIL semantics; watcher idempotency (ref,SHA)+transaction report/marker; archive id collision; run_id/attempt_id; unread-first before side effects; dispatch projection revision; requeue actor+append-only; evidence digests regen; PARTIAL not accepted)",
+      "status": "done",
+      "owner": "lead",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-435",
+      "title": "P1/P2 UI race/cancellation/late-Finished/settings hygiene from external audit (N-UI-01..11,15,19..22,25..35,37..39: manual cancel/invalidate active job, Retry preserves payload/kind, draft only after durable accept, job/attempt id on Finished, board_auto vs Continuous, UNKNOWN transport!=success, goal execution PASS, stale worker actor/owner/job/attempt, no local secret paths in detail, N-UI-17 duplicate Continuous block compile fix)",
+      "status": "done",
+      "owner": "lead",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-436",
+      "title": "P2 hygiene backlog from external audit (N-PY-01,04,05,06,08,11,12,18,19,20,21,25,26,28,29,30: strict string None vs null, unified active+archive resolver, archive-dir location, plan closed-task actor gate, lead_cycle durable error report on corrupt board, watcher JSON error inbox+retry, skipped_agents reasons, declared AGENTS registry incl executor-*, remove inspect.stack in _plan_assignments, env override scope doc, CR-only hash normalization, streamed output byte limit, platform-gate sandbox tests, host site-packages boundary UNKNOWN, RW os.mkdir, fix stale T-427 comments)",
+      "status": "done",
+      "owner": "lead",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-437",
+      "title": "External audit intake: AUDIT-FUTURE-PLANS-2026-12-19-HERNESS.md — read, triage, tasks",
+      "status": "done",
+      "owner": "lead",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-438",
+      "title": "P1 dispatch projection stale: rebuild lab/tasks/dispatch.json from live board stamped source revision; reject stale open/remaining_open/timestamp mismatch (N-PY-16, future audit T-437)",
+      "status": "done",
+      "owner": "executor-ui",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-439",
+      "title": "P1 T-434 follow-up: remaining protocol/dispatch P1 invariants from audit — FAIL precondition semantics, watcher idempotency ref+SHA, archive ID collision, run_id/attempt identity, unread-first, dispatch projection revision, requeue actor+append-only verification, evidence digests regeneration; only slice N-PY-02 done",
+      "status": "done",
+      "owner": "executor-ui",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-440",
+      "title": "P1 T-434 follow-up: two-phase idempotent side-effect apply(op_id, input_hash, journal) — N-PY-09/10/13/14 identity+unread-first guards",
+      "status": "done",
+      "owner": "executor-ui",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-441",
+      "title": "P2 T-436 follow-up: unified archive-aware blocked_by resolver + declared executor AGENTS registry + skipped_agents reasons (N-PY-04/18/19)",
+      "status": "done",
+      "owner": "executor-ui",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-443",
+      "title": "N-010 reconciliation audit: actual board vs archive/registry/aliases/dispatch — build real reconciliation report and fix stale/unstamped state",
+      "status": "done",
+      "owner": "executor-ui",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-444",
+      "title": "N-013 acceptance oracle consistency: independent expected outcomes, trivial-agent negative controls (empty, whitespace, echo, marker) for acceptance fixtures",
+      "status": "done",
+      "owner": "executor-code",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-445",
+      "title": "N-012 untrusted-content prompt-injection corpus: planted pages/documents trying read/write/approve/spawn/exfiltrate; pre-effect refusal + positive controls",
+      "status": "done",
+      "owner": "executor-ui",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-446",
+      "title": "N-005/architecture-first-principles: tool cells + verified bridges + tool map (from-first-principles design: separate untrusted tool cells e.g. web/browser/code, agent safe room/keys, verified bridges, shared tool map, optimize safety/speed/parallelism for multiple agents/subagents; survey market/OSS/science, prereg experiment, build prototype scaffold)",
+      "status": "done",
+      "owner": "executor-research",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-447",
+      "title": "N-008 egress gateway + T-429 deterministic corpus stabilization: make web_search R0 deterministic tests green and add gateway classification/data lineage/metrics",
+      "status": "blocked",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-448",
+      "title": "N-007 fresh external benchmark bank for tool families: frozen dev/holdout with answer keys, blind adjudication protocol for triad experiments",
+      "status": "done",
+      "owner": "executor-research",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-449",
+      "title": "P1 web_search Q3/Q4: result normalization + dedup + injection metadata (canonicalize URLs, strip tracking, cluster duplicates, rank/annotate data-only provenance; tests)",
+      "status": "done",
+      "owner": "executor-research",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-450",
+      "title": "P1 web_search Q5/Q6: cache + TTL + freshness metadata helper (content digest, fetched_at, ttl, stale detection, no PII in keys)",
+      "status": "claimed",
+      "owner": "executor-code",
+      "verdict": null
+    },
+    {
+      "task_id": "T-451",
+      "title": "P1 web_search Q7/Q5: robust content extraction (charset cp1251/utf-8, strip scripts/styles, PDF/archive detection typed refusal, max bytes) tests",
+      "status": "done",
+      "owner": "executor-research",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-452",
+      "title": "P1 web_search Q9/Q10: budget/rate-limit/retry/fallback controller helper (token bucket per agent+cell, typed refusals, bounded retry backoff, fallback provider chain, no sleep in tests)",
+      "status": "done",
+      "owner": "executor-research",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-453",
+      "title": "P1 web_search Q15: query decomposition planner helper (deterministic split into subqueries/synonyms/negative terms with caps, pure no LLM) tests",
+      "status": "done",
+      "owner": "executor-research",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-454",
+      "title": "P1 web_search Q16/Q4: evaluation metrics + report formatter for search results (recall@k, MRR, source diversity, unsafe rate, latency/cost, provenance) over triad benchmark and injection corpus fixtures",
+      "status": "done",
+      "owner": "executor-research",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-455",
+      "title": "P1 web_search Q11/Q12: egress policy helper hardening: URL/IP/redirect/DNS-rebinding/SSRF decision table with typed reasons (pure) + tests incl IPv6/IPv4-mapped/private ranges",
+      "status": "done",
+      "owner": "executor-research",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-456",
+      "title": "LONG UI AUDIT (owner 19.12): полный аудит интерфейса Herness и контура человека+агента — все экраны/кнопки/состояния/скриншоты + пути главного и субагентов (выдача, приём, завершение, мосты, доска, вопросы)",
+      "status": "done",
+      "owner": "executor-research",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-457",
+      "title": "P1 web_search integration: unified pipeline over tested helpers (query plan -> budget -> egress -> normalize/dedup -> metrics) deterministic tests",
+      "status": "done",
+      "owner": "lead",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-458",
+      "title": "P1 web_search Q13: query/provider privacy scrubbing helper core/web_privacy.py — remove PII (email/phone/paths/tokens/hostnames) before egress with provenance flags and tests",
+      "status": "done",
+      "owner": "executor-research",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-459",
+      "title": "P1 web_search Q14: provenance record + verification helper core/web_provenance.py — record(url,final_url,fetched_at,sha256,peer,redirects,query_hash), verify quote appears in stored bytes normalized, tamper detection tests",
+      "status": "done",
+      "owner": "executor-research",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-460",
+      "title": "P2 web_search Q18: record/replay + CI harness split: StubTransport test-only dry by default, live smoke gated by explicit HERNESS_WEB_SMOKE=1 + --allow-live; skip reasons recorded; tests",
+      "status": "done",
+      "owner": "executor-research",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-461",
+      "title": "P2 web_search Q17/Q19: tool-map capability lease contract helper core/web_tool_lease.py — CapabilityLease(scope, ttl, single_use, issuer, revoke), check capability for web_search/browser in tool router integration design; tests",
+      "status": "done",
+      "owner": "executor-research",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-462",
+      "title": "AUD-001 P1 (T-456 follow-up): fix tests/t347_acceptance_cases.py red after T-377 ui_evidence gate (fixture ui_sub lacks visual/interaction/usability/live CUA evidence); align fixture with T-377 contract without weakening gate",
+      "status": "done",
+      "owner": "executor-research",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-463",
+      "title": "External audit intake (network-search): preserve raw + triage F1-F8 and 25 recommendations as plan (input accepted, no activation)",
+      "status": "done",
+      "owner": "lead",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-464",
+      "title": "web_search audit F2 P0: publish missing test helper(s) so clean checkout unittest tests.test_web_search_r0 collects (currently cannot import _web_r0_imports) — verify from temp copy",
+      "status": "done",
+      "owner": "executor-research",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-465",
+      "title": "web_search audit F5 P0: tool_cells scaffold is not a verified/authenticated bridge — rename/doc-honesty + minimal authenticated capability lease + budget record BEFORE handler (call id, (lease,agent,cell) key) tests",
+      "status": "done",
+      "owner": "executor-research",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-466",
+      "title": "P0 EONP audit: canonical R0 network search inventory — one canonical module/CLI/API contract, test manifest, deprecated paths, fix contradictory docs",
+      "status": "done",
+      "owner": "executor-research",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-467",
+      "title": "BROWSER-OWNER-SESSION-R0: delegated browser transport research (OpenCode Browse as candidate) vs HTTP R0 vs isolated Playwright — policy, capability, evidence, egress questions (owner proposal)",
+      "status": "done",
+      "owner": "executor-research",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-468",
+      "title": "ORCA FULL AUDIT (owner 19.12): полный неспешный аудит stablyai/orca — код, плагины, архитектура, функции, платформа desktop/mobile/remote и bots/subscription; выбрать всё интересное для Herness и предложить как забрать себе (отчёт + план + прототип-срезы)",
+      "status": "done",
+      "owner": "executor-research",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-469",
+      "title": "ORCA SUBTASK: PLUGINS & EXTENSION SYSTEM deep dive (stablyai/orca)",
+      "status": "done",
+      "owner": "executor-research",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-470",
+      "title": "ORCA SUBTASK: CORE ARCHITECTURE & CODE deep dive (stablyai/orca)",
+      "status": "done",
+      "owner": "executor-research",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-471",
+      "title": "ORCA SUBTASK: UI/UX & REMOTE/MOBILE deep dive + adoption product review (stablyai/orca)",
+      "status": "done",
+      "owner": "executor-research",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-472",
+      "title": "GAS/GOS/GUS coordination v0.2: update compat pin to 73885bac + re-run bilateral kit 18/18 + docs/COORDINATION-GAS.md handoff (owner will pass file; no external message sent)",
+      "status": "done",
+      "owner": "lead",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-474",
+      "title": "AGENT-FRIENDLY BROWSER PROFILE R0: отдельный «Herness Browser Profile» для агентов (не личный профиль владельца), удобный агенту, по идее OpenCode Browse, постепенные входы владельца (Google и т.д.), снижение bot-блокировок",
+      "status": "done",
+      "owner": "executor-research",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-475",
+      "title": "P1 ORCA adoption P0: core/file_edit_boundary.py scratch-edit containment (realpath containment inside workspace root, deny .git/.ssh/secrets, symlink/junction escape, temp files typed refusal) + tests",
+      "status": "done",
+      "owner": "executor-research",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-476",
+      "title": "P1 ORCA adoption P0: core/provider_errors.py provider error classifier (usage limit/billing/quota/rate limit/reset/retryAfterMs/auth/invalid request/down) typed enum + parse from status/body headers + tests",
+      "status": "done",
+      "owner": "executor-research",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-477",
+      "title": "P1 ORCA adoption P1: core/agent_tool_call_hooks.py generic lifecycle hooks for tool calls (pre_tool/post_tool/on_refusal/on_error) with event list, ordered dispatch, capability arg, no real runtime wiring + tests",
+      "status": "done",
+      "owner": "executor-research",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-478",
+      "title": "P2 ORCA adoption: core/telemetry_opt_in.py — local-only zero-PII metrics counter design (opt-in flag, counter names allowlist, no URLs/args, no PostHog import, disabled by default) + tests",
+      "status": "done",
+      "owner": "executor-research",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-479",
+      "title": "ORCA P0-3 supplementary lead slice: deterministic provider error classifier helper (core/provider_error_classifier.py) — billing/usage/reset terminal, rate_limited retryable, Retry-After, secret-safe; independent from T-476 core/provider_errors.py (not wired)",
+      "status": "done",
+      "owner": "lead",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-480",
+      "title": "P1 ORCA follow-up C: core/tool_cell_manifest.py — capability manifest v1 + execution profiles (data/declarative/sandboxed-ui/trusted-worker) strict unknown-key validation + tests",
+      "status": "done",
+      "owner": "executor-research",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-481",
+      "title": "P1 ORCA adoption: bounded stdio/write queue helper core/bounded_write_queue.py — memory budget maxBytes, capacity, closed state, typed errors, backpressure/timeout tests",
+      "status": "done",
+      "owner": "executor-research",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-482",
+      "title": "P2 ORCA adoption: core/process_containment.py — scratch-edit + protected path + symlink/junction/TOCTOU-aware open helper design (prefer os.open nofollow where available) + tests",
+      "status": "done",
+      "owner": "executor-research",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-483",
+      "title": "P2 ORCA adoption: core/lease_consent.py — per-agent per-cell consent record (explicit owner consent version/expiry, revoke, list outstanding asks) + tests",
+      "status": "done",
+      "owner": "executor-research",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-484",
+      "title": "P0 BROWSER-BRIDGE-R0: simple working bridge right now — expose HTTP fetch (core/webfetch/core/tools) as safe CLI/tool behind policy, tests; then OpenCode Browse adapter capability gate skeleton (one bridge, multiple backends)",
+      "status": "done",
+      "owner": "lead",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-485",
+      "title": "P0 BROWSER-OWNER-ADAPTER-R0: capability adapter for OpenCode Browse MCP (already installed in owner Chrome) — policy filter & observe/navigate/interact lease, no direct unrestricted MCP to agents",
+      "status": "claimed",
+      "owner": "executor-research",
+      "verdict": null
+    },
+    {
+      "task_id": "T-486",
+      "title": "P0 NETWORK-SEARCH: one canonical entry/policy path — close direct ToolRouter.fetch→webfetch bypass; align wsr0 schema/docs/manifest",
+      "status": "claimed",
+      "owner": "executor-ui",
+      "verdict": null
+    },
+    {
+      "task_id": "T-487",
+      "title": "P0 NETWORK-SEARCH: canonical R0 offline tests RED (fix failures/errors) and enforce socket-attempt guard (zero sockets, N/A!=PASS)",
+      "status": "done",
+      "owner": "lead",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-488",
+      "title": "P0 NETWORK-SEARCH: remove browser anti-bot bypass; challenge => typed refusal, no automatic browser fallback/personal profile without explicit owner consent",
+      "status": "done",
+      "owner": "lead",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-489",
+      "title": "P0 NETWORK-SEARCH: CallController budget — reserve before contact, refund ONLY on proven no external contact; no refund on timeout/ambiguous send; durable anti-replay",
+      "status": "done",
+      "owner": "lead",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-490",
+      "title": "P0 NETWORK-SEARCH: capability lease/bridge — immutable lease + atomic check-and-consume in actuator, full-action binding (scope/TTL/budget/audience/nonce/revocation)",
+      "status": "done",
+      "owner": "lead",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-491",
+      "title": "P0 NETWORK-SEARCH: unified fail-closed egress gateway for HTTP/browser/provider/redirect; separate robots policy vs provider terms vs destination allowlist (robots 5xx/timeout != allow)",
+      "status": "done",
+      "owner": "lead",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-492",
+      "title": "P1 DEXTER-1 0.8B VLA (Steelman Labs): research/eval/pilot plan for open-weight computer-use model (MCP/client/server) — mouse-action manipulator for browser-agent cell; NOT personal Chrome by default; no install without owner approval",
+      "status": "open",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-493",
+      "title": "Goal round 1/256: stale claim release + pulse --release-stale (auto-unstick claimed without finish after N sec; T-361 excluded); releases T-447 reopened; pulse assigned P0 T-486 to executor-ui",
+      "status": "done",
+      "owner": "lead",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-494",
+      "title": "P2 DSH AGENT-TEAMS PILOT (isolated temp profile): evaluate @nanmicoder/dsh-agent-teams@0.1.34 (3.4k★ MIT; DAG, mailbox, Approve&Run, live Team UI) for persistent subagents — NOT on active desktop profile without owner OK",
+      "status": "open",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-495",
+      "title": "Automation timers tab in herness-ui (owner 19.12): button \"Задачи автоматизации\" near Входящие/Задачи/Заметки; modal with switcher Этот агент / Все агенты; human summary of timers (task, agent/session, repeat, next run, runs, enabled); toggle/run now/delete/open schedule; herness-ui-rs commit 8481cc0, build + headless test passed",
+      "status": "done",
+      "owner": "lead",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-496",
+      "title": "P2 SCHEDULE-SEMANTICS: Herness timers -> DSH schedule.md semantics (durable delivery records/targets session|new_once|new, versioned storage compatibleVersions, fixed-rate anchor rules, downtime coalescing, kinds after/at/every/daily/weekly/cron/rrule)",
+      "status": "done",
+      "owner": "lead",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-497",
+      "title": "P2 TASKBOARD-REVISION-CAS: add revision/CAS + writeScopes advisory prefixes (+ optional event log/replay) to TaskBoard per DSH agent-team.md",
+      "status": "done",
+      "owner": "lead",
+      "verdict": "PASS"
+    },
+    {
+      "task_id": "T-498",
+      "title": "P2 SUBAGENT-TREE-STEER-RESUME: pure subagent tree model per DSH subagent.md — lineage/root, continuable vs one-shot/external, send_message admission, running => steer, absent continuable => cold-resume, listDescendants/drain; fake transport tests",
+      "status": "open",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-499",
+      "title": "P3 GOAL-EVENT-SOURCING-ACTIVATION: GoalRef {id,revision} CAS; durable phase separate from process-local activation/continuation consumer (DSH goal.md); tests",
+      "status": "done",
+      "owner": "lead",
+      "verdict": "PARTIAL"
+    },
+    {
+      "task_id": "T-500",
+      "title": "P3 TYPED-TOOL-ERRORS-CONDITIONAL-TOOLS: typed tool-error codes in ToolRouter + policy-driven conditional tool visibility (DSH v0.2.2-rc.2 docs) + tests",
+      "status": "open",
+      "owner": null,
+      "verdict": null
+    },
+    {
+      "task_id": "T-501",
+      "title": "P3 SESSION-PROJECTION-STATUS: Herness agent/subagent/task status projection (DSH session-projection/status ideas; subagent visibility in UI) — design + pure helper",
+      "status": "claimed",
+      "owner": "lead",
+      "verdict": null
+    },
+    {
+      "task_id": "T-502",
+      "title": "T-450a cache core split: deterministic TTL/digest/roundtrip core (no scrub) after T-450 claimed stall; scrub PII/path separately",
+      "status": "open",
+      "owner": null,
+      "verdict": null
+    }
+  ],
+  "summary": {
+    "tasks": 207,
+    "claimed": 5,
+    "done": 134,
+    "open": 5
+  }
+}

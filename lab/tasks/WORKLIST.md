@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T19:22:57Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T19:46:01Z`.
 
 ## Сводка
 - всего задач: 207
-- open: 6; active: 4; blocked: 63; done: 134
+- open: 5; active: 4; blocked: 63; done: 135
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -23,8 +23,6 @@
 - `T-498` · impact 2 · M · tie 960 — P2 SUBAGENT-TREE-STEER-RESUME: pure subagent tree model per DSH subagent.md — lineage/root, continuable vs one-shot/external, send_message admission, running => steer, absent continuable => cold-resume, listDescendants/drain; fake transport tests
   - acceptance: Tests temp/no live network; report/evidence/commit; honest PASS/PARTIAL.
 - `T-500` · impact 2 · M · tie 945 — P3 TYPED-TOOL-ERRORS-CONDITIONAL-TOOLS: typed tool-error codes in ToolRouter + policy-driven conditional tool visibility (DSH v0.2.2-rc.2 docs) + tests
-  - acceptance: Tests temp/no live network; report/evidence/commit; honest PASS/PARTIAL.
-- `T-501` · impact 2 · M · tie 940 — P3 SESSION-PROJECTION-STATUS: Herness agent/subagent/task status projection (DSH session-projection/status ideas; subagent visibility in UI) — design + pure helper
   - acceptance: Tests temp/no live network; report/evidence/commit; honest PASS/PARTIAL.
 - `T-494` · impact 2 · M · tie 930 — P2 DSH AGENT-TEAMS PILOT (isolated temp profile): evaluate @nanmicoder/dsh-agent-teams@0.1.34 (3.4k★ MIT; DAG, mailbox, Approve&Run, live Team UI) for persistent subagents — NOT on active desktop profile without owner OK
   - acceptance: Research + isolated temp-profile test plan/result; no active-profile install; report with version compat and risks; evidence.
@@ -167,6 +165,7 @@
 
 ## Закрытые (последние)
 
+- `T-501` — PARTIAL · 2026-12-19T19:46:01Z — P3 SESSION-PROJECTION-STATUS: Herness agent/subagent/task status projection (DSH session-projection/status ideas; subagent visibility in UI) — design + pure helper
 - `T-487` — PARTIAL · 2026-12-19T19:22:57Z — P0 NETWORK-SEARCH: canonical R0 offline tests RED (fix failures/errors) and enforce socket-attempt guard (zero sockets, N/A!=PASS)
 - `T-491` — PARTIAL · 2026-12-19T19:17:44Z — P0 NETWORK-SEARCH: unified fail-closed egress gateway for HTTP/browser/provider/redirect; separate robots policy vs provider terms vs destination allowlist (robots 5xx/timeout != allow)
 - `T-488` — PARTIAL · 2026-12-19T19:16:26Z — P0 NETWORK-SEARCH: remove browser anti-bot bypass; challenge => typed refusal, no automatic browser fallback/personal profile without explicit owner consent
@@ -186,7 +185,6 @@
 - `T-477` — PASS · 2026-12-19T17:59:53Z — P1 ORCA adoption P1: core/agent_tool_call_hooks.py generic lifecycle hooks for tool calls (pre_tool/post_tool/on_refusal/on_error) with event list, ordered dispatch, capability arg, no real runtime wiring + tests
 - `T-475` — PASS · 2026-12-19T17:59:01Z — P1 ORCA adoption P0: core/file_edit_boundary.py scratch-edit containment (realpath containment inside workspace root, deny .git/.ssh/secrets, symlink/junction escape, temp files typed refusal) + tests
 - `T-476` — PASS · 2026-12-19T17:57:52Z — P1 ORCA adoption P0: core/provider_errors.py provider error classifier (usage limit/billing/quota/rate limit/reset/retryAfterMs/auth/invalid request/down) typed enum + parse from status/body headers + tests
-- `T-479` — PARTIAL · 2026-12-19T17:55:45Z — ORCA P0-3 supplementary lead slice: deterministic provider error classifier helper (core/provider_error_classifier.py) — billing/usage/reset terminal, rate_limited retryable, Retry-After, secret-safe; independent from T-476 core/provider_errors.py (not wired)
 
 ## Stuck-guard
 

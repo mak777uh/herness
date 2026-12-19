@@ -1,0 +1,25 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "T-501 P3 pure status projection core/status_projection.py: project_agents (busy/idle per executor from assignments log, closed clears active, latest claim wins, closed_count, malformed lines ignored), project_tasks, project() schema herness.status-projection.v1 with summary; docs/STATUS-PROJECTION-T501.md + sample real projection; tests/test_t501_status_projection.py 5/5 OK. Not wired to UI/API/schedules.",
+  "limitations": "Pure read-only helper; no UI/API integration or deployment; no timers/schedules events (only board + assignments); no persistence; UI plan documented only.",
+  "agent_impact": "no",
+  "agent_note": "не влияет: standalone read-only helper; existing contracts/UI unchanged",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "core/status_projection.py",
+      "sha256": "3af79000c1a334d6d1b77de8259ea95fc52e5b3e2a91a8b4644b02b3e4f31f05"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_t501_status_projection.py",
+      "sha256": "27712756d92fbbf3a7f73388c7225750267f526a1c0ffde5adc202c7877e074a"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/tasks/T-501-evidence/unittest-t501.log",
+      "rc": 0,
+      "sha256": "a61344b045e606f8c60b7bedd5887cf9bc54b365f7688b9445a5ec8eab25f7e3"
+    }
+  ]
+}
