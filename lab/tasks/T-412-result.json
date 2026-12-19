@@ -1,0 +1,34 @@
+{
+  "verdict": "PASS",
+  "limitations": "T-412 implementation + unit/source-level tests; deployed-exe screenshot from synthetic temp-home; interactive CUA click remains pending. Legacy >15 warning visible. No new powers; default 3, max 15.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "src/app.rs",
+      "sha256": "d8a07a76a5b2eb82141eeb708f52cf65f8271064468347f45c3352abdb8f834d"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/t412_inline_continuous_fail_control.rs",
+      "sha256": "f39148d090de38069aa5eea82d982f57e731dc0d683447a1843e98b81d80477c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-412-INLINE-CONTINUOUS-FAIL-CONTROL.md",
+      "sha256": "cad1d9f944db4cca071171583548e50c04d1d6cd7a7100d0fc91367e9ec6f145"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-412-evidence/screens/lead-deployed-plus-menu-errors15.png",
+      "sha256": "0f4d382607f2b99b7b6f06302107a592fefee3bc607f08d033e5a2cf8b6a4ac2"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-412-evidence/cargo-test-release.log",
+      "sha256": "32e80d1e31bdf0329539544e53cbaf6a005b70a097222437f51c3f741f5a0f22"
+    }
+  ],
+  "ui_impact": "yes",
+  "ui_note": "Main-chat + menu Continuous: inline Ошибок подряд slider+DragValue 1..=15; no change in Settings.",
+  "ui_evidence": "lab/reports/T-412-INLINE-CONTINUOUS-FAIL-CONTROL.md; deployed-exe screenshot lab/tasks/T-412-evidence/screens/lead-deployed-plus-menu-errors15.png (error 0/15, slider 15); UI commit c3e0776; full cargo test release passed; interactive click pending."
+}

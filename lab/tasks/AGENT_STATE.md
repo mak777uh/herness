@@ -1,11 +1,11 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T02:46:20Z`; задач: 116; open: 41; active: 1; blocked: 62; done: 12; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T03:38:41Z`; задач: 119; open: 40; active: 1; blocked: 62; done: 16; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-380` — UI P1: focus/window autonomy + completion signal — auto-minimize setting default off, opt-in OS toast/FlashWindowEx, A/B counters
-- acceptance: UI code review 19.12; lead review; smallest tested slice; live CUA where UI changed; no redesign; report/commit; see docs/AGENT-ENV-UI-CODE-AUDIT-TRIAGE-20261219.md.
+- `T-401` — P0 truth in architecture: Landlock claim mismatch + two-substrate Windows/Linux model + verified-on evidence field
+- acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
 
 ## Активные
 

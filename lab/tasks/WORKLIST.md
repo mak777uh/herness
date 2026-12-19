@@ -1,23 +1,21 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T02:46:20Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T03:38:41Z`.
 
 ## Сводка
-- всего задач: 116
-- open: 41; active: 1; blocked: 62; done: 12
+- всего задач: 119
+- open: 40; active: 1; blocked: 62; done: 16
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-380` — UI P1: focus/window autonomy + completion signal — auto-minimize setting default off, opt-in OS toast/FlashWindowEx, A/B counters
-  - goal: UI code review 19.12 findings 1–2: auto_minimize (focus.rs BUG-010) hides window on Alt+Tab, breaks D-124; add visible setting default not-minimize; no env-only; instead opt-in completion notification (FlashWindowEx/toast) so result reaches attention; test focus logic, default, restore cycles; preserve current BUG-010 history; no new powers. UI-REVIEW artifact UR-01/02: default no auto-minimize (lead direction), visible setting persisted; completion signal opt-in; A/B restore cycles; guard BUG-017 preserved.
-  - acceptance: UI code review 19.12; lead review; smallest tested slice; live CUA where UI changed; no redesign; report/commit; see docs/AGENT-ENV-UI-CODE-AUDIT-TRIAGE-20261219.md.
+- `T-401` — P0 truth in architecture: Landlock claim mismatch + two-substrate Windows/Linux model + verified-on evidence field
+  - goal: P0 truth in architecture: Landlock claim mismatch + two-substrate Windows/Linux model + verified-on evidence field. Полный scope/acceptance: docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md (Full audit 19.12).
+  - acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-380` · impact 5 · M · tie 998 — UI P1: focus/window autonomy + completion signal — auto-minimize setting default off, opt-in OS toast/FlashWindowEx, A/B counters
-  - acceptance: UI code review 19.12; lead review; smallest tested slice; live CUA where UI changed; no redesign; report/commit; see docs/AGENT-ENV-UI-CODE-AUDIT-TRIAGE-20261219.md.
 - `T-401` · impact 5 · M · tie 997 — P0 truth in architecture: Landlock claim mismatch + two-substrate Windows/Linux model + verified-on evidence field
   - acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
 - `T-371` · impact 5 · M · tie 996 — Inbox↔history ack bridge: triage decisions append taskhistory comment/link, T-355 ack gate forces next executor to account
@@ -232,9 +230,13 @@
 
 ## Закрытые (последние)
 
+- `T-412` — PASS · 2026-12-19T03:38:41Z — Owner fix: inline Continuous error limit control in main-chat + menu (slider 1..=15), not only Settings
+- `T-411` — PASS · 2026-12-19T03:12:59Z — Owner request: Continuous (не спать) — consecutive failure limit configurable up to 15 (now max 50/default 3)
+- `T-380` — PASS · 2026-12-19T03:01:33Z — UI P1: focus/window autonomy + completion signal — auto-minimize setting default off, opt-in OS toast/FlashWindowEx, A/B counters
 - `T-390` — PASS · 2026-12-19T02:46:20Z — P0 green gate: repair broken links/absolute paths, external-evidence manifest with SHA, rerun gates --profile auto; coordinate board T-379
 - `T-379` — PASS · 2026-12-19T02:30:42Z — Board >1 MiB gate: archive/compact completed tasks with lossless lookup, keep history and tests; headroom for new tasks
 - `T-317` — PASS · 2026-12-17T21:16:20Z — QF living-organism gates: E1/E2/E6/E3 cheap refutations with kill criteria
+- `T-152` — PASS · 2026-12-16T18:31:10Z — Future: реализовать plan/todo-чеклист и полосу активности в herness (чат + board-планы; P0/P1/P2); требует решения владельца по D-38
 - `T-140` — PASS · 2026-12-16T18:01:19Z — D-92/M7/M32: GAS/GOS verified bridge P1 — read-only owner-signed capability → manifest/health/cell-forge artifact/deed; не доверять открытому /auth
 - `T-138` — PASS · 2026-12-16T17:48:50Z — D-92: криптография и ключевая иерархия herness — at-rest AEAD, key broker, per-project DEK, делегирование subkey, PQ hybrid, замеры; без «невозможно сломать»
 - `T-144` — PASS · 2026-12-16T16:53:56Z — D-92/M7/M32: VecDHT — подтвердить R2 (cargo test workspace), зафиксировать v1 readiness/остаток; R3/R4 контракт discovery с herness.provider; обновить parts README/пины
