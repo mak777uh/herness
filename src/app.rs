@@ -6179,9 +6179,9 @@ impl HerenessApp {
                                     .strong(),
                             );
                             ui.label(
-                                RichText::new("мысль → заметка (kind note) · source quick_capture · raw = текст · статус new")
+                                RichText::new("мысль сохраняется как есть → Не разобрано · разберёте позже")
                                     .color(DIM)
-                                    .size(herness_ui::typography::px(10.5)),
+                                    .size(herness_ui::typography::px(11.0)),
                             );
                         });
                         ui.horizontal(|ui| {
@@ -6397,12 +6397,22 @@ impl HerenessApp {
                 }
                 ui.add_space(3.0);
                 ui.label(
-                    RichText::new("data/gtd.json · herness.gtd.r1 · решения главного агента только добавляются · исполнители и автопул в этот срез не входят")
+                    RichText::new("Решения только добавляются; исходный текст не изменяется. Технические данные — в разделе «Происхождение и технические данные».")
                         .color(DIM)
-                        .size(herness_ui::typography::px(10.5)),
+                        .size(herness_ui::typography::px(11.0)),
                 );
             });
 
+        // T-368: применить выбранное владельцем действие к свежему gtd.json (append-only решение владельца)
+        let pending_owner = GTD_OWNER_PENDING.with(|p| p.borrow_mut().take());
+        if let Some((item_id, outcome)) = pending_owner {
+            let why = "поправка владельца из UI";
+            let res = self.gtd.owner_correct(&item_id, outcome, why);
+            match res {
+                Ok(_) => self.gtd_notice = Some(("Поправка владельца сохранена (решение добавлено; исходный текст не изменён)".to_string(), false)),
+                Err(err) => self.gtd_capture_error = Some(format!("поправка не сохранена: {err}")),
+            }
+        }
         self.gtd_selected = selected_id;
         if let Some(id) = select_after {
             self.gtd_selected = Some(id);
@@ -6420,7 +6430,7 @@ impl HerenessApp {
                     self.gtd_selected = Some(item.id);
                     self.gtd_capture_error = None;
                     self.gtd_notice = Some((
-                        format!("Добавлено во Входящие · {}", goal_short_at(&item.at)),
+                        format!("Добавлено во Входящие · {}", gtd_local_when(&item.at)),
                         false,
                     ));
                 }
@@ -12244,6 +12254,36 @@ fn gtd_state_color(state: gtd::InboxState) -> Color32 {
 
 /// Show the newest inbox item first regardless of how a seed file ordered its
 /// items array. `at` is UTC RFC3339 in normal writes; ties use append order.
+/// T-368: человеческие подписи вместо внутренних enum-значений.
+fn gtd_state_label(state: gtd::InboxState) -> &'static str {
+    match state { gtd::InboxState::New => "Ждёт разбора", gtd::InboxState::Triaged => "Разобрано", gtd::InboxState::Deferred => "Отложено", gtd::InboxState::NeedsContext => "Нужен контекст" }
+}
+fn gtd_outcome_label(o: gtd::Outcome) -> &'static str {
+    match o { gtd::Outcome::Task => "В задачу", gtd::Outcome::Subgoal => "Подцель", gtd::Outcome::Reference => "В заметку", gtd::Outcome::Someday => "Отложить", gtd::Outcome::Ignored => "Это неверно", gtd::Outcome::NeedsContext => "Нужен контекст" }
+}
+fn gtd_author_label(a: gtd::Author) -> &'static str { match a { gtd::Author::Owner => "Вы", gtd::Author::Agent => "herness" } }
+/// T-368: локальное относительное/человеческое время в UI (UTC остаётся в данных).
+fn gtd_local_when(at: &str) -> String {
+    if let Ok(dt) = chrono::DateTime::parse_from_rfc3339(at) {
+        let local = dt.with_timezone(&chrono::Local);
+        let now = chrono::Local::now();
+        let mins = (now - local).num_minutes();
+        if mins >= 0 && mins < 1 { return "только что".to_string(); }
+        if mins >= 0 && mins < 60 { return format!("{mins} мин назад"); }
+        if mins >= 0 && mins < 24 * 60 { return format!("{} ч назад", mins / 60); }
+        return local.format("%d.%m %H:%M").to_string();
+    }
+    goal_short_at(at)
+}
+
+thread_local! {
+    /// T-368: pending owner correction action chosen in detail panel (item_id, outcome), applied by gtd_ui.
+    static GTD_OWNER_PENDING: std::cell::RefCell<Option<(String, gtd::Outcome)>> = const { std::cell::RefCell::new(None) };
+}
+fn gtd_owner_action_set(item_id: String, outcome: gtd::Outcome) {
+    GTD_OWNER_PENDING.with(|p| *p.borrow_mut() = Some((item_id, outcome)));
+}
+
 fn gtd_items_newest_first(file: &gtd::GtdFile) -> Vec<&gtd::GtdItem> {
     let mut rows: Vec<(usize, &gtd::GtdItem)> = file.items.iter().enumerate().collect();
     rows.sort_by(|a, b| b.1.at.cmp(&a.1.at).then_with(|| b.0.cmp(&a.0)));
@@ -12327,50 +12367,38 @@ fn gtd_row_ui(
             ui.spacing_mut().item_spacing.y = 2.0;
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 5.0;
+                // T-368: нейтральная человеческая метка вместо внутренних «[знание]»/source/status
+                let kind_human = if item.kind == gtd::ItemKind::Task { "Задача" } else { "Не разобрано" };
                 ui.label(
-                    RichText::new(format!("[{}]", item.kind.label()))
-                        .color(ACCENT)
-                        .size(herness_ui::typography::px(10.5))
+                    RichText::new(kind_human)
+                        .color(if item.kind == gtd::ItemKind::Task { ACCENT } else { DIM })
+                        .size(herness_ui::typography::px(12.0))
                         .strong(),
                 );
                 ui.label(
-                    RichText::new(item.source.label())
-                        .color(DIM)
-                        .size(herness_ui::typography::px(9.5)),
-                );
-                ui.label(
-                    RichText::new("●")
+                    RichText::new(format!("● {}", gtd_state_label(state)))
                         .color(state_color)
-                        .size(herness_ui::typography::px(11.0)),
-                );
-                ui.label(
-                    RichText::new(state.label())
-                        .color(state_color)
-                        .size(herness_ui::typography::px(11.0))
+                        .size(herness_ui::typography::px(12.0))
                         .strong(),
                 );
                 if let Some(decision) = latest {
                     ui.label(
-                        RichText::new(format!("→ {}", decision.outcome.label()))
+                        RichText::new(format!("→ {}", gtd_outcome_label(decision.outcome)))
                             .color(gtd_outcome_color(decision.outcome))
-                            .size(herness_ui::typography::px(11.0)),
+                            .size(herness_ui::typography::px(12.0)),
                     );
                 } else {
                     ui.label(
                         RichText::new("→ ждёт разбора")
                             .color(DIM)
-                            .size(herness_ui::typography::px(11.0)),
+                            .size(herness_ui::typography::px(12.0)),
                     );
                 }
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     ui.label(
-                        RichText::new(format!(
-                            "{} · {}",
-                            item.author.label(),
-                            goal_short_at(&item.at)
-                        ))
+                        RichText::new(format!("{} · {}", gtd_author_label(item.author), gtd_local_when(&item.at)))
                         .color(DIM)
-                        .size(herness_ui::typography::px(10.5)),
+                        .size(herness_ui::typography::px(11.0)),
                     );
                 });
             });
@@ -12418,19 +12446,20 @@ fn gtd_detail_ui(
         ui.label(
             RichText::new("ВХОДЯЩЕЕ")
                 .color(DIM)
-                .size(herness_ui::typography::px(10.5))
+                .size(herness_ui::typography::px(11.0))
                 .strong(),
         );
         ui.label(
-            RichText::new(format!("● {}", state.label()))
+            RichText::new(format!("● {}", gtd_state_label(state)))
                 .color(state_color)
-                .size(herness_ui::typography::px(12.0)),
+                .size(herness_ui::typography::px(12.5))
+                .strong(),
         );
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             ui.label(
-                RichText::new(&item.id)
+                RichText::new(gtd_local_when(&item.at))
                     .color(DIM)
-                    .size(herness_ui::typography::px(10.0)),
+                    .size(herness_ui::typography::px(11.0)),
             );
         });
     });
@@ -12455,20 +12484,21 @@ fn gtd_detail_ui(
             );
             ui.horizontal_wrapped(|ui| {
                 ui.label(
-                    RichText::new(item.author.label())
+                    RichText::new(gtd_author_label(item.author))
                         .color(gtd_author_color(item.author))
-                        .size(herness_ui::typography::px(11.5))
+                        .size(herness_ui::typography::px(12.5))
                         .strong(),
                 );
                 ui.label(
-                    RichText::new(goal_short_at(&item.at))
+                    RichText::new(gtd_local_when(&item.at))
                         .color(DIM)
-                        .size(herness_ui::typography::px(11.0)),
+                        .size(herness_ui::typography::px(12.0)),
                 );
+                let kind_human = if item.kind == gtd::ItemKind::Task { "Задача" } else { "Не разобрано" };
                 ui.label(
-                    RichText::new(format!("{} · {} · status {}", item.kind.label(), item.source.label(), item.status.label()))
+                    RichText::new(kind_human)
                         .color(DIM)
-                        .size(herness_ui::typography::px(10.5)),
+                        .size(herness_ui::typography::px(12.0)),
                 );
             });
             if !item.why.trim().is_empty() {
@@ -12477,23 +12507,29 @@ fn gtd_detail_ui(
             for link in &item.links {
                 ui.label(RichText::new(format!("ссылка: {link}")).color(ACCENT).size(herness_ui::typography::px(11.0)));
             }
-            if !item.linked_goal.trim().is_empty() {
-                ui.label(RichText::new(format!("связанная цель: {}", item.linked_goal)).color(ACCENT).size(herness_ui::typography::px(11.0)));
-            }
-            if !item.linked_note.trim().is_empty() {
-                ui.label(RichText::new(format!("связанная заметка: {}", item.linked_note)).color(ACCENT).size(herness_ui::typography::px(11.0)));
-            }
-            if !item.parent_id.trim().is_empty() {
-                ui.label(RichText::new(format!("родительское сообщение: {}", item.parent_id)).color(DIM).size(herness_ui::typography::px(10.5)));
-            }
-            if !item.raw.trim().is_empty() && item.raw.trim() != item.text.trim() {
-                Frame::new().fill(theme::S1).stroke(Stroke::new(1.0, theme::BORDER_SUBTLE))
-                    .corner_radius(CornerRadius::same(6)).inner_margin(Margin::symmetric(8, 5))
-                    .show(ui, |ui| {
-                        ui.label(RichText::new("СЫРОЕ СООБЩЕНИЕ · raw").color(DIM).size(herness_ui::typography::px(9.5)).strong());
-                        ui.add(Label::new(RichText::new(&item.raw).color(TEXT).size(herness_ui::typography::px(11.0))).wrap());
-                    });
-            }
+            // T-368: технические поля (id, source, parent_id, raw) по умолчанию скрыты под «Происхождение и технические данные»; исходный текст доступен.
+            egui::CollapsingHeader::new(RichText::new("Происхождение и технические данные").color(DIM).size(herness_ui::typography::px(12.0)))
+                .id_salt(("gtd-tech", item.id.as_str()))
+                .default_open(false)
+                .show(ui, |ui| {
+                    ui.label(RichText::new(format!("Исходная запись: {}", if item.parent_id.trim().is_empty() { "—" } else { item.parent_id.as_str() })).color(DIM).size(herness_ui::typography::px(11.0)));
+                    ui.label(RichText::new(format!("Источник: {}", match item.source { gtd::ItemSource::QuickCapture => "Быстрый захват", gtd::ItemSource::Chat => "Чат", gtd::ItemSource::Audit => "Аудит" })).color(DIM).size(herness_ui::typography::px(11.0)));
+                    ui.label(RichText::new(format!("id: {}", item.id)).color(DIM).size(herness_ui::typography::px(11.0)));
+                    if !item.raw.trim().is_empty() && item.raw.trim() != item.text.trim() {
+                        ui.label(RichText::new("Исходное сообщение").color(DIM).size(herness_ui::typography::px(11.0)).strong());
+                        ui.add(Label::new(RichText::new(&item.raw).color(TEXT).size(herness_ui::typography::px(12.0))).wrap());
+                    }
+                });
+            ui.add_space(7.0);
+            // T-368: видимые действия владельца — исходная запись не переписывается, поправка добавляется решением владельца
+            ui.label(RichText::new("Ваш вердикт (поправка владельца)").color(DIM).size(herness_ui::typography::px(12.0)).strong());
+            ui.horizontal_wrapped(|ui| {
+                for (label, outcome) in [("В задачу", gtd::Outcome::Task), ("В заметку", gtd::Outcome::Reference), ("Отложить", gtd::Outcome::Someday), ("Это неверно", gtd::Outcome::Ignored)] {
+                    if ui.button(RichText::new(label).size(herness_ui::typography::px(12.5))).clicked() {
+                        gtd_owner_action_set(item.id.clone(), outcome);
+                    }
+                }
+            });
             ui.add_space(7.0);
             ui.label(
                 RichText::new(format!(
@@ -15172,5 +15208,66 @@ mod t387_role_and_model_tests {
             .unwrap_or_default();
         assert!(names.iter().any(|(l, d)| l == "Отправить" && !*d), "enabled primary button accessible name missing: {names:?}");
         assert!(names.iter().any(|(l, d)| l == "Недоступно" && *d), "disabled primary button state missing: {names:?}");
+    }
+}
+
+
+#[cfg(test)]
+mod t368_inbox_labels_tests {
+    use super::*;
+
+    fn collect(shape: &egui::Shape, out: &mut Vec<String>) {
+        match shape {
+            egui::Shape::Text(t) => out.push(t.galley.text().to_string()),
+            egui::Shape::Vec(v) => for x in v { collect(x, out); },
+            _ => {}
+        }
+    }
+
+    /// T-368: inbox row/detail use human labels (Не разобрано / Ждёт разбора / Вы / Вы),
+    /// no internal `[знание]`, no raw `status new` / `kind note` / `source quick_capture`,
+    /// owner actions В задачу/В заметку/Отложить/Это неверно are visible; technical data collapsed.
+    #[test]
+    fn t368_inbox_rows_and_detail_human_labels_and_owner_actions() {
+        let root = std::env::temp_dir().join(format!("herness-ui-t368-home-{}", herness_ui::room::rand_hex(6)));
+        std::fs::create_dir_all(&root).unwrap();
+        let path = root.join("gtd.json");
+        let mut store = gtd::GtdStore::load(&path);
+        let item = store.capture("купить молоко").unwrap();
+        let file = store.file.clone().unwrap();
+        let history: Vec<&gtd::GtdDecision> = file.decision_history(&item.id);
+        let ctx = egui::Context::default();
+        herness_ui::typography::apply(&ctx);
+        let mut labels = Vec::new();
+        let mut out = ctx.run_ui({
+            let mut r = egui::RawInput::default();
+            r.screen_rect = Some(egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1180.0, 780.0)));
+            r
+        }, |ui| {
+            ui.set_width(520.0);
+            let _ = gtd_row_ui(ui, &item, None, gtd::InboxState::New, true);
+            ui.separator();
+            gtd_detail_ui(ui, &item, gtd::InboxState::New, &history, 400.0, false);
+        });
+        for clipped in &out.shapes { collect(&clipped.shape, &mut labels); }
+        out.textures_delta.clear();
+        let joined = labels.join("\n");
+        assert!(joined.contains("Не разобрано"), "human kind label missing: {joined}");
+        assert!(joined.contains("Ждёт разбора"), "human state label missing: {joined}");
+        assert!(!joined.contains("[знание]"), "internal [знание] still visible: {joined}");
+        assert!(!joined.contains("status new") && !joined.contains("quick_capture") && !joined.contains("kind note"), "internal enum text leaked: {joined}");
+        for action in ["В задачу", "В заметку", "Отложить", "Это неверно"] {
+            assert!(joined.contains(action), "owner action {action} missing: {joined}");
+        }
+        assert!(joined.contains("Ваш вердикт"), "owner actions caption missing: {joined}");
+        assert!(joined.contains("Происхождение и технические данные"), "tech details toggle missing: {joined}");
+        // owner_correct persists a decision with author owner; item text unchanged
+        let dec = store.owner_correct(&item.id, gtd::Outcome::Task, "поправка владельца из UI").unwrap();
+        assert_eq!(dec.author, gtd::Author::Owner);
+        let file2 = serde_json::from_str::<gtd::GtdFile>(&std::fs::read_to_string(&path).unwrap()).unwrap();
+        assert_eq!(file2.items[0].text, "купить молоко");
+        assert_eq!(file2.decisions.len(), 1);
+        assert_eq!(file2.state(&item.id), Some(gtd::InboxState::Triaged));
+        let _ = std::fs::remove_dir_all(&root);
     }
 }

@@ -81,7 +81,8 @@ impl ItemKind {
     pub fn label(self) -> &'static str {
         match self {
             ItemKind::Task => "задача",
-            ItemKind::Note => "знание",
+            // T-368: «[знание]» → «Не разобрано» (захват не является знанием, пока не разобран)
+            ItemKind::Note => "Не разобрано",
         }
     }
 }
@@ -447,6 +448,27 @@ impl GtdFile {
         Ok(item)
     }
 
+    /// T-368 (Inbox R1.1): видимая владельцу поправка — добавить решение ОТ ВЛАДЕЛЬЦА
+    /// в append-only историю решений; исходная запись не переписывается. Возвращает решение.
+    pub fn append_owner_decision(&mut self, item_id: &str, outcome: Outcome, why: &str) -> Result<GtdDecision, GtdError> {
+        if !self.items.iter().any(|i| i.id == item_id) {
+            return Err(GtdError::Validation(format!("входящее {item_id} не найдено")));
+        }
+        let decision = GtdDecision {
+            item_id: item_id.to_string(),
+            outcome,
+            why: why.trim().to_string(),
+            goal_refs: Vec::new(),
+            task_refs: Vec::new(),
+            note_refs: Vec::new(),
+            author: Author::Owner,
+            at: now_utc(),
+        };
+        self.decisions.push(decision.clone());
+        validate_file(self).map_err(GtdError::Validation)?;
+        Ok(decision)
+    }
+
     /// T-357: append one raw owner message envelope plus its atomic task/note
     /// cards. Raw text is duplicated into every card (`raw`) and retained once
     /// in `raw_messages` (parent_id=raw-id), so a split can never lose it.
@@ -705,9 +727,11 @@ pub fn validate_file(file: &GtdFile) -> Result<(), String> {
                 decision.item_id
             ));
         }
-        if decision.author != Author::Agent {
+        // T-368: решения может добавлять главный агент (author=agent) и владелец (author=owner,
+        // видимая поправка «Это неверно»/«В задачу»/…). Прочие авторы недопустимы; исходная запись не переписывается.
+        if decision.author != Author::Agent && decision.author != Author::Owner {
             return Err(format!(
-                "решение #{index}: в R1 решения разбора добавляет только главный агент (author=agent)"
+                "решение #{index}: автор должен быть agent или owner"
             ));
         }
         if decision.why.trim().is_empty() {
@@ -981,6 +1005,21 @@ impl GtdStore {
     /// items/decisions are copied untouched. If the file changes during the
     /// short write, the temp file is removed and FileChanged is returned; the
     /// caller keeps the owner's unsaved text.
+    /// T-368: владельческая поправка «Это неверно» / «В задачу» / «В заметку» / «Отложить».
+    /// Читает свежий gtd.json, дописывает решение автора Owner (append-only, исходный текст
+    /// и решения агента не переписываются), атомарно сохраняет; при внешнем изменении — FileChanged.
+    pub fn owner_correct(&mut self, item_id: &str, outcome: Outcome, why: &str) -> Result<GtdDecision, GtdError> {
+        let _ = self.reload_from_disk();
+        let stamp = self.stamp;
+        let mut file = read_gtd_for_update(&self.path)?;
+        let decision = file.append_owner_decision(item_id, outcome, why)?;
+        persist_gtd_atomic(&self.path, &file, stamp)?;
+        self.stamp = file_stamp(&self.path);
+        self.file = Some(file);
+        self.warning = None;
+        Ok(decision)
+    }
+
     pub fn capture(&mut self, text: &str) -> Result<GtdItem, GtdError> {
         let stamp_before = file_stamp(&self.path);
         let mut file = match fs::read_to_string(&self.path) {
@@ -1309,11 +1348,12 @@ mod tests {
         bad.decisions.push(decision("in-unknown", Outcome::Task, "why"));
         assert!(validate_file(&bad).is_err());
 
-        let mut bad = file.clone();
-        let mut owner_decision = decision("in-1", Outcome::Task, "why");
+        // T-368: owner decision is accepted (visible owner correction); empty why still rejected below.
+        let mut good = file.clone();
+        let mut owner_decision = decision("in-1", Outcome::Task, "поправка владельца");
         owner_decision.author = Author::Owner;
-        bad.decisions.push(owner_decision);
-        assert!(validate_file(&bad).is_err());
+        good.decisions.push(owner_decision);
+        assert!(validate_file(&good).is_ok());
 
         let mut bad = file.clone();
         bad.decisions.push(decision("in-1", Outcome::Task, "  "));
@@ -1598,5 +1638,46 @@ mod tests {
         assert_eq!(raw.source_message_id, "");
         assert_eq!(raw.interpretation_state, InterpretationState::Unclassified);
         validate_file(file).unwrap();
+    }
+}
+
+#[cfg(test)]
+mod t368_owner_correction_tests {
+    use super::*;
+
+    #[test]
+    fn t368_owner_correction_appends_decision_not_rewrites_item() {
+        let dir = std::env::temp_dir().join(format!("herness-ui-t368-{}", crate::room::rand_hex(6)));
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("gtd.json");
+        let mut store = GtdStore::load(&path);
+        let item = store.capture("купить молоко").unwrap();
+        let before = fs::read_to_string(&path).unwrap();
+        assert!(before.contains("купить молоко"));
+        // label changed: note is not knowledge
+        assert_eq!(ItemKind::Note.label(), "Не разобрано");
+        assert_eq!(ItemKind::Task.label(), "задача");
+        // owner correction: append-only decision by Owner, original item text/kind unchanged
+        let d = store.owner_correct(&item.id, Outcome::Task, "владелец: это задача").unwrap();
+        assert_eq!(d.author, Author::Owner);
+        assert_eq!(d.outcome, Outcome::Task);
+        let after = serde_json::from_str::<GtdFile>(&fs::read_to_string(&path).unwrap()).unwrap();
+        assert_eq!(after.items.len(), 1);
+        assert_eq!(after.items[0].text, "купить молоко");
+        assert_eq!(after.items[0].kind, ItemKind::Note, "original capture kind is not rewritten");
+        assert_eq!(after.decisions.len(), 1);
+        assert_eq!(after.decisions[0].author, Author::Owner);
+        assert_eq!(after.state(&item.id), Some(InboxState::Triaged));
+        // agent decision then owner correction overrides effective state; history keeps both
+        let mut file = after.clone();
+        file.decisions.insert(0, GtdDecision { item_id: item.id.clone(), outcome: Outcome::Ignored, why: "агент".into(), goal_refs: vec![], task_refs: vec![], note_refs: vec![], author: Author::Agent, at: "2026-12-19T00:00:00Z".into() });
+        validate_file(&file).unwrap();
+        assert_eq!(file.state(&item.id), Some(InboxState::Triaged));
+        assert_eq!(file.decision_history(&item.id).len(), 2);
+        // unknown item rejected, file unchanged
+        let before_err = fs::read_to_string(&path).unwrap();
+        assert!(store.owner_correct("in-nope", Outcome::Task, "x").is_err());
+        assert_eq!(fs::read_to_string(&path).unwrap(), before_err);
+        let _ = fs::remove_dir_all(&dir);
     }
 }
