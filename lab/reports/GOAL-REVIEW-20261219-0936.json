@@ -1,0 +1,102 @@
+{
+  "date": "2026-12-19",
+  "time": "09:36 MSK",
+  "goal_revision": "R5 (unchanged; evidence confirms strategy, no new D-ID)",
+  "done_last_day": [
+    "T-401 architecture truth: Landlock/Windows-Linux substrates + verified-on (5a816053)",
+    "T-402 host anchor T-309 minimal Ed25519 signer/verifier + HSJ3 pre/post (d9c03a22)",
+    "T-403 egress guard/classification before bridge, canary 0 (63d744ec)",
+    "T-404 owner QF package NOT done — owner-gated (2 adjudication + 12 questions + prereg)",
+    "T-379 lossless board archive (47d1d977) + CI manifest fix (4fdf129f)",
+    "T-385 destructive actions confirm/archive/undo (dcaf88b4/c8e2a7f)",
+    "T-390 green gate refs/manifests/UI snapshots (c85c858e/b1cb14f8)",
+    "T-411/T-412 continuous failure limit max 15 in Settings AND main-chat + menu slider (cd51a3a/c3e0776)",
+    "T-413 Python tool trust boundary unknown→UNKNOWN_TOOL/no shell; LiveProvider all calls/IDs/malformed protocol error (b552a244)",
+    "T-417 reject-path integrity rollback/strict null/unknown gates/rejected requeue/packet schema (21f4e570)",
+    "T-363 durable pre-LLM ingress capture in GtdStore with source id/hash/receipt (f52a4348/8115f0f)",
+    "T-365 shadow scheduler R0 7 phases/attention lease, pure no execution (d4172dcb)",
+    "T-371 inbox↔history ack bridge append-only source_refs (e684fa99/38a0929)",
+    "T-380 focus/attention prefs, T-381 headless adaptive guard (8d7199f); UI stable release ui-v0.2.7 published+verify PASS",
+    "T-426 external audit watcher/auto-intake into OPEN board tasks",
+    "Wide audit F-01..F-71 + v2 role runs triaged to T-413..T-426; system audit H-001..H-028 triaged to T-390..T-410"
+  ],
+  "fails_or_blocked": [
+    "CI gates on main d4172dcb completed failure (loopmod W03 R19 pin/golden mismatch after T-403; graph/vitrina F-0094 environment) — must fix before declaring green; UI release workflow success",
+    "Owner QF blocked: UNJUDGED; T-404 owner package not supplied",
+    "T-361 claimed by room-ui, interactive live CUA pending; UI release notes state headless checks only",
+    "E2E: last completed M1 PARTIAL latency (9h old); G3 06:22 ABORTED_BEFORE_TASKS; no fresh rough/G1/G2; stable full runtime bundle NOT released",
+    "Stable full bundle is v0.2.2 old; only UI ui-v0.2.7 new"
+  ],
+  "plan_next_24h": [
+    {
+      "action": "Fix CI gates loopmod golden pins for T-403/Loopmod hash (authorized successor/re-pin tests; no weakening) and graph/vitrina truth",
+      "owner": "lead",
+      "evidence": "gates CI success id",
+      "task": "T-424/T-421"
+    },
+    {
+      "action": "T-366 Unified Context API R0: ContextPack required/unread-first budget/freshness/legal moves; bounded comments",
+      "owner": "herness-dev",
+      "evidence": "tests + report/commit",
+      "task": "T-366"
+    },
+    {
+      "action": "Owner QF package (2 adjudication T-311 + 12 questions + prereg) to unblock owner_accepted",
+      "owner": "owner",
+      "evidence": "owner_accepted no longer UNJUDGED"
+    }
+  ],
+  "board_top_open": [
+    [
+      "T-395",
+      5,
+      "L",
+      988
+    ],
+    [
+      "T-415",
+      5,
+      "L",
+      960
+    ],
+    [
+      "T-418",
+      5,
+      "L",
+      960
+    ],
+    [
+      "T-424",
+      5,
+      "L",
+      960
+    ],
+    [
+      "T-391",
+      4,
+      "M",
+      987
+    ],
+    [
+      "T-393",
+      4,
+      "M",
+      986
+    ],
+    [
+      "T-392",
+      4,
+      "M",
+      985
+    ],
+    [
+      "T-370",
+      4,
+      "M",
+      984
+    ]
+  ],
+  "queue_note": "lab/queue.json is legacy job queue from Oct 30; not rewritten. Board (lab/tasks/board.json) is operational priority source; docs/ROADMAP.md is stable M-track roadmap.",
+  "coverage": "M1 PARTIAL latency, M2 PASS, M16 UNTESTED (no recovery), M14 not tested; INBOX/WIDE findings open",
+  "goal_summary": "R5 unchanged; focus = substrate repair per wide audit (stages/proof/packet/context), not more autonomy. No new D-ID; goal-card runtime task-46 still open concept."
+}
