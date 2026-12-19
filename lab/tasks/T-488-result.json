@@ -1,0 +1,31 @@
+{
+  "verdict": "PARTIAL",
+  "slice": "T-488 goal round 5/256: browser_search challenge => typed refusal (kind refused, note challenge_requires_owner_consent) with no bypass/retry/fallback; added is_challenge_page helper; fake-MCP tests 3/3 + legacy 6/6; CDP opt-in still required, no live browser",
+  "agent_impact": "yes",
+  "agent_note": "core/browser_search.py: challenge branch now returns BrowserResult kind refused with note challenge_requires_owner_consent (was kind blocked); new is_challenge_page helper; tests added; no other public signatures changed",
+  "agent_evidence": [
+    "contract: core/browser_search.py search() on challenge page returns BrowserResult(kind=\"refused\", note=\"challenge_requires_owner_consent: ...\") and no hits; new is_challenge_page(page_text) checks captcha/challenge/unusual traffic/verify you are human/checking your browser/cf-chl/markers; legacy _parse_payload/_decode/relevance untouched",
+    "schema: BrowserResult.kind values unchanged (ok/empty/blocked/error/refused now used instead of blocked for challenge); to_dict unchanged",
+    "positive: tests/test_t488_browser_challenge_refusal.py 3/3 OK — challenge detection true/false, fake MCP search returns refused/no hits/one navigation attempt/no fallback call; CDP opt-in required still errors; legacy tests/test_browser_search.py 6/6 OK",
+    "negative: challenge not retried and no fallback engine call; disabled CDP opt-in returns error before any client use; is_challenge_page false on normal page"
+  ],
+  "reason": "AUDIT-25 Q02/T-488 partial: browser_search.search challenge handling changed from generic blocked to typed refusal kind=refused with note challenge_requires_owner_consent; added is_challenge_page helper covering CAPTCHA/anti-bot markers; no auto-retry or fallback; fake MCP client tests verify single navigate call and no bypass. Claimed lead -> PARTIAL because browser_search is a legacy CLI/CDP path (per explicit CDP opt-in, isolated temp profile only), not wired to new network_bridge/ToolRouter unified gateway; audit concern about anti-bot bypass code is addressed only for challenge response branch, and no live browser test.",
+  "limitations": "Only challenge detection branch changed — no live browser, no evaluation of real challenge pages; browser_search remains an explicit CDP opt-in path launching Chrome via CLI/node (C:\\111\\browser-mcp\\@playwright/mcp cli.js) for isolated profile only; not integrated with unified egress gateway T-491 / ToolRouter T-486; behavior for non-challenge pages with hits unchanged; challenge text matching heuristic can false-positive (word challenge on normal page); legacy tests 6/6 still pass.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "core/browser_search.py",
+      "sha256": "d2a2485ffdc0d2f8c08fb4cfe8319946a4f7f6d41be8fc858eeb65d6c6db06ee"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_t488_browser_challenge_refusal.py",
+      "sha256": "ad298d308db0fa63e6f18b484752dd840efe9af58effdb2c23358387ea582873"
+    },
+    {
+      "kind": "test",
+      "ref": "python tests/test_t488_browser_challenge_refusal.py -> 3 tests OK; legacy tests/test_browser_search.py 6/6 OK",
+      "rc": 0
+    }
+  ]
+}

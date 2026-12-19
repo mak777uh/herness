@@ -1,0 +1,8 @@
+test_challenge_page_detection (__main__.T488.test_challenge_page_detection) ... ok
+test_search_challenge_returns_refused_without_fallback (__main__.T488.test_search_challenge_returns_refused_without_fallback) ... ok
+test_search_requires_cdp_opt_in (__main__.T488.test_search_requires_cdp_opt_in) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK

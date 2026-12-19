@@ -192,6 +192,15 @@ def relevance(hits: list[Hit], query: str) -> float:
     return sum(1 for word in words if word in text) / len(words)
 
 
+def is_challenge_page(page_text: str) -> bool:
+    """Typed challenge detection: CAPTCHA/anti-bot interstitials (pure text check)."""
+    low = (page_text or "").lower()
+    return any(marker in low for marker in (
+        "captcha", "подозрительный трафик", "проверки безопасности", "unusual traffic",
+        "verify you are human", "checking your browser", "cf-chl", "challenge",
+    ))
+
+
 def search(query: str, engine: str = "ddg", limit: int = 10,
            endpoint: str = ENDPOINT, wait: float = 8.0, ensure: bool = False) -> BrowserResult:
     if not net_security.browser_cdp_enabled():
@@ -216,9 +225,10 @@ def search(query: str, engine: str = "ddg", limit: int = 10,
     finally:
         client.close()
 
-    if any(marker in page.lower() for marker in ("captcha", "подозрительный трафик",
-                                                 "проверки безопасности", "unusual traffic")):
-        return BrowserResult(query, engine, "blocked", note="страница-заглушка вместо выдачи")
+    if is_challenge_page(page):
+        # T-488/AUDIT-25 Q02: never bypass or silently retry/fallback on a challenge.
+        # Typed refusal only; requires explicit owner decision (consent) for any follow-up.
+        return BrowserResult(query, engine, "refused", note="challenge_requires_owner_consent: CAPTCHA/anti-bot page; no bypass, no automatic fallback")
 
     own = OWN_HOSTS[engine]
     hits: list[Hit] = []
