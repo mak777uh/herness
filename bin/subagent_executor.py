@@ -327,6 +327,15 @@ def claim_next(board_path: str | Path, executor: dict, *, assignments_path: str 
             if _task_family(task.as_dict()) not in families:
                 continue
             candidates.append(task)
+        # T-431 fallback: an idle executor whose own family queue is empty takes any
+        # eligible open task (owner wants idle executors to keep working; no family starvation).
+        fallback = False
+        if not candidates:
+            for task in board.tasks:
+                ok, _ = eligible(task, done_ids=done, family=None)
+                if ok and task.id not in taken:
+                    candidates.append(task)
+            fallback = bool(candidates)
         if not candidates:
             return {"assigned": False, "duplicate": False, "reason": "no_eligible_task", "executor": name}
         candidates.sort(key=_priority_key)

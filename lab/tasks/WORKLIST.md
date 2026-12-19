@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T11:33:25Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T11:36:17Z`.
 
 ## Сводка
 - всего задач: 143
-- open: 8; active: 3; blocked: 62; done: 70
+- open: 7; active: 3; blocked: 62; done: 71
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -30,8 +30,6 @@
   - acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
 - `T-410` · impact 3 · M · tie 959 — P2 requirement↔invariant relevance + META-RATCHET current-state bytes gate; witness matrix/gate ecology research
   - acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
-- `T-397` · impact 3 · L · tie 957 — P2 module extraction by boundaries + cross-language parity map (app.rs, loopmod.rs, task_protocol.py, knowledge_refs.py)
-  - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
 
 ## Активные
 
@@ -168,6 +166,7 @@
 
 ## Закрытые (последние)
 
+- `T-397` — PARTIAL · 2026-12-19T11:36:17Z — P2 module extraction by boundaries + cross-language parity map (app.rs, loopmod.rs, task_protocol.py, knowledge_refs.py)
 - `T-384` — PARTIAL · 2026-12-19T11:33:25Z — UI P3 polish batch: type-scale gate, galley button width, Details width, env path privacy, copy/time, single live indicator, README/a11y name, slider presets, empty state
 - `T-423` — PASS · 2026-12-19T11:29:07Z — Stream/test oracle: malformed/unpaired stream cases around last_tool; canonical Rust fixture exact expected events
 - `T-399` — PARTIAL · 2026-12-19T11:25:31Z — P2 goal_step declaration vs verified completion (H-026 only; H-027 settings honesty in T-387)
@@ -187,7 +186,6 @@
 - `T-422` — PASS · 2026-12-19T10:39:07Z — Automation truth: lead_cycle E2E selection by content/run identity/verdict/freshness; Check ok/info/warn/unknown/not_run; overall not OK if deployed UI unverified
 - `T-374` — PARTIAL · 2026-12-19T10:36:37Z — Full UI audit R2 per owner concept: fresh screens/source/live CUA, VF-343 recheck, prioritized fix queue with acceptance criteria (no redesign)
 - `T-387` — PASS · 2026-12-19T10:34:37Z — UI P1/P2 message roles + model chip honesty + accessible names/custom controls/keyboard
-- `T-405` — PARTIAL · 2026-12-19T10:33:43Z — P1 DRT v0 policy parity (10^5–10^6 random inputs) + Lean negative witness/olean/lean4checker/F-0080 cleanup
 
 ## Stuck-guard
 

@@ -1,0 +1,44 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "Slice 1: extracted human_errors.rs boundary (taxonomy+verbs) from human.rs with API-preserving pub use re-exports; tests human 8/8 + human_errors 1/1 + cargo check rc0. Not done: full monolith boundaries, cross-language parity map/vectors/gate.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-397-evidence/lib-human.log",
+      "rc": 0,
+      "sha256": "1dcb0b6316b9d629d437432d76a9a95f9e13a03d234c012fcfb423a0bf8bb432"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-397-evidence/lib-human-errors.log",
+      "rc": 0,
+      "sha256": "03d183480f38635820453125ef5456619ec407975d1154a0e1a431a601ffa9a1"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-397-evidence/check-bins.log",
+      "rc": 0,
+      "sha256": "2b9a8ac266b79d801a5e115dd046b78f055e32b615202e4bd70fff26eaa2aba9"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness-ui-rs\\src\\human_errors.rs",
+      "sha256": "0d9aab1b0f56c76ed16b6a494d95b9ad721fbec51882629328644b00567e37d3"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness-ui-rs\\src\\human.rs",
+      "sha256": "3b13eed03a5174a6e49dab73c530986251d5f72b3d066d16ce7e6c07b733bb55"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-397-EXECUTOR.md",
+      "sha256": "8739920f32456d1a82e771e81d330ad467b06ebb388d2f087e1d3b92aaa71e0e"
+    }
+  ],
+  "limitations": "Single small boundary; no parity map; no live UI.",
+  "ui_evidence": "Refactor slice (no visible UI change): tests lib-human.log 8/8 + lib-human-errors.log 1/1 + check-bins.log rc0; Visual/Interaction/Usability not applicable (no visual change), live CUA not run; report lab/reports/T-397-EXECUTOR.md; source C:/111/herness-ui-rs/src/human_errors.rs, C:/111/herness-ui-rs/src/human.rs.",
+  "commit": "930a7db",
+  "agent_impact": "no",
+  "agent_note": "refactor only (local Rust module extraction preserving public API); не влияет на агентские контракты"
+}
