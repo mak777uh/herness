@@ -1,23 +1,21 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T10:16:54Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T10:31:23Z`.
 
 ## Сводка
 - всего задач: 143
-- open: 30; active: 4; blocked: 62; done: 47
+- open: 28; active: 4; blocked: 62; done: 49
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-386` — UI P1 mass reply to open cards: one global action with count/preview, confirm, block double-submit, per-card results; else 13px warning
-  - goal: UI static audit 4.2: «Ответить все открытые» repeated inside every card and no count/confirm; unify one control above list: «Ответить на N открытых», preview X answers/Y skips, confirm/cancel, disable during submit, show per-card result no duplicates; primary local submit, skip secondary; empty=skip warning ≥13px and not color-only. Tests: 3 cards (1 filled 2 empty) -> preview 1 answer,2 skips, cancel nothing, confirm exactly 3 results no dup.  Wide audit F-70/F-28: batch answer preview/groups/consent; Rust submit_answer missing validation; coordinate T-418.
+- `T-387` — UI P1/P2 message roles + model chip honesty + accessible names/custom controls/keyboard
+  - goal: UI static audit 4.5/4.8: README says «Вы»/«herness» but code has no labels; add explicit compact role labels/accessible name per message (no color/position-only meaning) or align docs consciously; model chip opens plus menu and settings not propagated: separate read-only room model from local UI settings, disable non-working choices with explanation; accessible names for primary_btn and all custom controls (widget_info/name_button), test keyboard/screen reader, long project names/×/+ targets/tooltips. No false control. System audit H-027: Vision/Reasoning settings scope/honesty; no controls that look wired but are not.
   - acceptance: UI static audit 19.12; lead review; smallest tested slice; live CUA; no redesign; no new powers; see docs/AGENT-ENV-UI-STATIC-AUDIT-TRIAGE-20261219.md.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-386` · impact 4 · M · tie 982 — UI P1 mass reply to open cards: one global action with count/preview, confirm, block double-submit, per-card results; else 13px warning
-  - acceptance: UI static audit 19.12; lead review; smallest tested slice; live CUA; no redesign; no new powers; see docs/AGENT-ENV-UI-STATIC-AUDIT-TRIAGE-20261219.md.
 - `T-387` · impact 4 · M · tie 981 — UI P1/P2 message roles + model chip honesty + accessible names/custom controls/keyboard
   - acceptance: UI static audit 19.12; lead review; smallest tested slice; live CUA; no redesign; no new powers; see docs/AGENT-ENV-UI-STATIC-AUDIT-TRIAGE-20261219.md.
 - `T-374` · impact 4 · M · tie 980 — Full UI audit R2 per owner concept: fresh screens/source/live CUA, VF-343 recheck, prioritized fix queue with acceptance criteria (no redesign)
@@ -52,8 +50,6 @@
   - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
 - `T-396` · impact 3 · S · tie 967 — Security P1: head candidate dispatch branch + tests before admission; HSJ3 authenticity wording not cryptographic proof
   - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
-- `T-436` · impact 3 · M · tie 1002 — P2 hygiene backlog from external audit (N-PY-01,04,05,06,08,11,12,18,19,20,21,25,26,28,29,30: strict string None vs null, unified active+archive resolver, archive-dir location, plan closed-task actor gate, lead_cycle durable error report on corrupt board, watcher JSON error inbox+retry, skipped_agents reasons, declared AGENTS registry incl executor-*, remove inspect.stack in _plan_assignments, env override scope doc, CR-only hash normalization, streamed output byte limit, platform-gate sandbox tests, host site-packages boundary UNKNOWN, RW os.mkdir, fix stale T-427 comments)
-  - acceptance: Targeted tests on current HEAD (real Python/CLI; UI tests for T-435 with herness-ui-rs); evidence/report; honest limitations; no secrets/active prod; commit.
 - `T-377` · impact 3 · M · tie 966 — UI acceptance levels policy→gate: Visual / Interaction / Usability evidence, no screenshot=PASS; D-136 update to checklist/schema
   - acceptance: UI audit 19.12; lead review; smallest tested slice; no new powers; report/commit; follow UI-IMPACT-POLICY. See docs/AGENT-ENV-UI-AUDIT-TRIAGE-20261219.md.
 - `T-359` · impact 3 · M · tie 965 — Two-contour principle D-141: agent_impact gate/checklist — machine contract for every feature, symmetric with ui_impact
@@ -80,7 +76,7 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-392` — UI P1: chat history read_rows report — partial/missing/permission errors visible, no silent filter_map drop · owner: executor-ui · status: claimed
+- `T-386` — UI P1 mass reply to open cards: one global action with count/preview, confirm, block double-submit, per-card results; else 13px warning · owner: executor-ui · status: claimed
 - `T-416` — Outbox recovery recognizes historical completed events; lease reap board+audit transaction/recovery with operation ID · owner: executor-code · status: claimed
 - `T-421` — Governance/lifecycle automation: enforce 1MiB board save gate, hs.py cmd_live nonzero on flail/budget, WIP counts include submitted/verified/needs_revision, fairness/aging eligibility, question lifecycle/block reasons, rejected resubmit · owner: executor-research · status: claimed
 
@@ -213,6 +209,8 @@
 
 ## Закрытые (последние)
 
+- `T-436` — PASS · 2026-12-19T10:31:23Z — P2 hygiene backlog from external audit (N-PY-01,04,05,06,08,11,12,18,19,20,21,25,26,28,29,30: strict string None vs null, unified active+archive resolver, archive-dir location, plan closed-task actor gate, lead_cycle durable error report on corrupt board, watcher JSON error inbox+retry, skipped_agents reasons, declared AGENTS registry incl executor-*, remove inspect.stack in _plan_assignments, env override scope doc, CR-only hash normalization, streamed output byte limit, platform-gate sandbox tests, host site-packages boundary UNKNOWN, RW os.mkdir, fix stale T-427 comments)
+- `T-392` — PASS · 2026-12-19T10:18:59Z — UI P1: chat history read_rows report — partial/missing/permission errors visible, no silent filter_map drop
 - `T-435` — PARTIAL · 2026-12-19T10:16:54Z — P1/P2 UI race/cancellation/late-Finished/settings hygiene from external audit (N-UI-01..11,15,19..22,25..35,37..39: manual cancel/invalidate active job, Retry preserves payload/kind, draft only after durable accept, job/attempt id on Finished, board_auto vs Continuous, UNKNOWN transport!=success, goal execution PASS, stale worker actor/owner/job/attempt, no local secret paths in detail, N-UI-17 duplicate Continuous block compile fix)
 - `T-414` — PASS · 2026-12-19T09:42:10Z — GrepTool deny policy parity + bounded reads/regex time + webfetch server-side max_bytes clamp
 - `T-393` — PASS · 2026-12-19T09:37:29Z — UI P1: Store recovery report (primary/LKG/default), surfaced critical save errors, durability classes/fsync contract
@@ -231,8 +229,6 @@
 - `T-429` — PARTIAL · 2026-12-19T08:03:17Z — P0 network search R0 (owner 19.12 validation): minimal host fetch/broker search/open/extract with per-run namespace, pinned peer, allowlist, redirect recheck, provenance/limits; S4 prereg + negative matrix
 - `T-428` — PASS · 2026-12-19T07:52:34Z — P0 file-write R0 (owner 19.12 validation): anchored write/create/patch proposal in isolated workspace with base_hash, rollback/snapshot, typed refusal; no host shell
 - `T-427` — PASS · 2026-12-19T07:48:10Z — P0 Code Workbench R0 (owner 19.12 validation): minimal coding loop — workspace snapshot + anchored single-hunk patch with base_hash/refusal + dry-run diff + test runner; no network/host exec as agent
-- `T-415` — PASS · 2026-12-19T07:00:45Z — Coordination state fail-closed/CAS/idempotent events/lost-wakeup + task_loop multi-file fault matrix
-- `T-395` — PASS · 2026-12-19T06:54:08Z — Security P1 pre-activation gaps N-01..N-04: DNS peer pinning, per-run session namespace, Chrome profile copying, two HTTP policy paths
 
 ## Stuck-guard
 

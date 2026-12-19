@@ -92,9 +92,13 @@ class TaskComment:
     @classmethod
     def from_dict(cls, data: object, where: str = "comment") -> "TaskComment":
         raw = _exact_keys(data, {"id", "author", "at", "text", "source"}, where)
+        for key in ("id", "author", "at", "text", "source"):
+            value = raw[key]
+            if not isinstance(value, str) or value.strip().lower() in ("none", "null"):
+                raise TaskCommentsError(f"{where}.{key}: ожидалась строка, не null/None")
         result = cls(
-            id=str(raw["id"]), author=str(raw["author"]), at=str(raw["at"]),
-            text=str(raw["text"]), source=str(raw["source"]),
+            id=raw["id"], author=raw["author"], at=raw["at"],
+            text=raw["text"], source=raw["source"],
         )
         result.validate(where)
         return result

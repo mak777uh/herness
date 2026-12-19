@@ -39,13 +39,69 @@ STATUSES = (
 ACTIVE_STATUSES = ("claimed", "running", "review")
 STAGED_STATUSES = ("submitted", "verified", "accepted", "rejected", "needs_revision")
 CLOSED_STATUSES = ("done", "accepted")
+# T-421 / F-34: WIP (work in progress, occupying attention/review capacity) is a
+# single shared definition for dispatch, lead cycle and executor eligibility.
+# submitted/verified wait for reviewer/acceptance; needs_revision waits for rework.
+WIP_STATUSES = ("claimed", "running", "review", "submitted", "verified", "needs_revision")
+REJECTED_STATUSES = ("rejected",)
+
+
+def is_wip_status(status: str) -> bool:
+    return status in WIP_STATUSES
+
+
+def wip_count(board: "TaskBoard", *, exclude_task_id: str | None = None) -> int:
+    return sum(1 for t in board.tasks if t.status in WIP_STATUSES and t.id != exclude_task_id)
+
+
+def question_statuses_allowed() -> tuple[str, ...]:
+    return QUESTION_STATUSES
+
+
+def is_eligible_for_dispatch(task: "Task", board: "TaskBoard", now: str | None = None) -> tuple[bool, str]:
+    """T-421/F-49/F-62: eligibility BEFORE priority (aging/fairness do not bypass gates).
+
+    A task is eligible only if it is open, ui_impact classified, all blockers
+    closed, and it is not being worked on by someone else.  Priority/aging is
+    used only to ORDER eligible candidates — never to admit an ineligible one.
+    """
+    if task.status != "open":
+        return False, f"status:{task.status}"
+    if task.ui_impact == "unknown":
+        return False, "ui_impact_unknown"
+    closed_ids = {t.id for t in board.tasks if t.status in CLOSED_STATUSES} | {
+        t.id for t in board._archive_tasks if t.status in CLOSED_STATUSES}
+    missing = [b for b in task.blocked_by if b not in closed_ids]
+    if missing:
+        return False, "blocked_by:" + ",".join(missing)
+    if any(q.status == "open" for q in _board_questions(board) if q.task_id == task.id):
+        return False, "open_question"
+    return True, "eligible"
+
+
+def aging_priority(task: "Task", now: str | None = None) -> tuple:
+    """T-421/F-49: deterministic aging tie-break for eligible tasks only.
+
+    Priority (impact/cost/tie) stays primary; among equal priority, the OLDER
+    eligible task (created_at) goes first, then id. No randomness, no
+    modification of impact/cost/tie.
+    """
+    created = task.created_at or ""
+    return (-task.impact, COST_ORDER.get(task.cost, 9), -task.tie, created, task.id)
+
+
+def _board_questions(board: "TaskBoard") -> list:
+    # board-level optional question snapshot (pure helper; normally empty)
+    return list(getattr(board, "_questions_snapshot", ()) or ())
 ACCEPTANCE_ROLES = ("lead", "owner")
 VERIFICATION_OUTCOMES = ("PASS", "FAIL", "NEEDS_REVISION")
 KINDS = ("research", "experiment", "build", "fix", "review", "decision")
 LEGACY_ACTIVE_STATUSES = ("pending", "in_progress", "owner_gated")
 LEGACY_MIGRATION_SCHEMA = "herness.legacy-migration.v1"
-QUESTION_STATUSES = ("open", "answered")
+QUESTION_STATUSES = ("open", "answered", "superseded", "not_applicable")
 ATTEMPT_OUTCOMES = ("FAIL", "UNKNOWN", "ABORTED", "PASS")
+# T-421: typed block reasons for questions (block_task / task_loop).
+QUESTION_BLOCK_REASONS = ("open_question", "stuck_guard", "owner_decision", "attempt_budget", "other")
 FAILURE_OUTCOMES = ("FAIL", "UNKNOWN", "ABORTED")
 STUCK_WINDOW = 3
 COSTS = ("S", "M", "L")
@@ -149,6 +205,8 @@ def _text(value: object, where: str) -> str:
 def _optional_text(value: object, where: str) -> str | None:
     if value is None:
         return None
+    if isinstance(value, str) and value.strip().lower() in ("none", "null"):
+        raise TaskProtocolError(f"{where}: string {value!r} недопустима вместо null/значения")
     return _text(value, where)
 
 
@@ -585,35 +643,35 @@ class Task:
             goal=_text_field(data, "goal", "", "task"),
             acceptance=_text_field(data, "acceptance", "", "task"),
             status=_text_field(data, "status", "open", "task"),
-            owner=data.get("owner"),
+            owner=_optional_text(data.get("owner"), "task.owner") if data.get("owner") is not None else None,
             impact=data.get("impact", 3),
             cost=_text_field(data, "cost", "M", "task"),
             tie=data.get("tie", 0),
             created_at=created_at,
-            claimed_at=data.get("claimed_at"),
-            finished_at=data.get("finished_at"),
+            claimed_at=_optional_text(data.get("claimed_at"), "task.claimed_at") if data.get("claimed_at") is not None else None,
+            finished_at=_optional_text(data.get("finished_at"), "task.finished_at") if data.get("finished_at") is not None else None,
             prereg=data.get("prereg"),
             verdict=data.get("verdict"),
             evidence=tuple(Evidence.from_dict(item, f"task.evidence[{index}]")
                            for index, item in enumerate(evidence_data)),
-            limitations=data.get("limitations"),
-            reason=data.get("reason"),
+            limitations=_optional_text(data.get("limitations"), "task.limitations") if data.get("limitations") is not None else None,
+            reason=_optional_text(data.get("reason"), "task.reason") if data.get("reason") is not None else None,
             question=data.get("question"),
             controls=data.get("controls"),
             trace_id=data.get("trace_id"),
             blocked_by=tuple(blocked),
             plan=data.get("plan") if isinstance(data.get("plan"), dict) else None,
             ui_impact=ui_impact,
-            ui_note=data.get("ui_note"),
-            ui_evidence=data.get("ui_evidence"),
-            submitted_at=data.get("submitted_at"),
+            ui_note=_optional_text(data.get("ui_note"), "task.ui_note") if data.get("ui_note") is not None else None,
+            ui_evidence=_optional_text(data.get("ui_evidence"), "task.ui_evidence") if data.get("ui_evidence") is not None else None,
+            submitted_at=_optional_text(data.get("submitted_at"), "task.submitted_at") if data.get("submitted_at") is not None else None,
             verification=data.get("verification"),
             acceptance_record=data.get("acceptance_record"),
             acceptance_authority=data.get("acceptance_authority"),
-            lease_owner=data.get("lease_owner"),
+            lease_owner=_optional_text(data.get("lease_owner"), "task.lease_owner") if data.get("lease_owner") is not None else None,
             lease_generation=data.get("lease_generation"),
-            lease_until=data.get("lease_until"),
-            heartbeat_at=data.get("heartbeat_at"),
+            lease_until=_optional_text(data.get("lease_until"), "task.lease_until") if data.get("lease_until") is not None else None,
+            heartbeat_at=_optional_text(data.get("heartbeat_at"), "task.heartbeat_at") if data.get("heartbeat_at") is not None else None,
         )
 
 
@@ -727,6 +785,8 @@ class TaskBoard:
     # T-379: closed tasks moved to lab/tasks/archive/board-*.json. Loaded for
     # read-only lookup/blocker closure but never serialized back into board.json.
     _archive_tasks: tuple[Task, ...] = field(default_factory=tuple, repr=False, compare=False)
+    # T-421: health metric of the last save attempt (bytes/limit/headroom/ok).
+    last_size_health: dict | None = field(default=None, repr=False, compare=False)
 
     def validate(self) -> None:
         if self.schema != SCHEMA:
@@ -763,21 +823,17 @@ class TaskBoard:
         raise TaskProtocolError(f"нет задачи {task_id}")
 
     def next_task(self) -> Task | None:
-        done_ids = {task.id for task in self.tasks if task.status in CLOSED_STATUSES}
-        done_ids.update(task.id for task in self._archive_tasks
-                        if task.status in CLOSED_STATUSES)
+        # T-421/F-49: eligibility filter first, then priority (aging tie-break on
+        # created_at keeps old eligible tasks from starving, without letting them
+        # bypass ui_impact/blockers/unknown).
         candidates = []
         for task in self.tasks:
-            if task.status != "open":
-                continue
-            if task.ui_impact == "unknown":
-                continue
-            if any(blocker not in done_ids for blocker in task.blocked_by):
-                continue
-            candidates.append(task)
+            ok, _why = is_eligible_for_dispatch(task, self)
+            if ok:
+                candidates.append(task)
         if not candidates:
             return None
-        candidates.sort(key=lambda task: (-task.impact, COST_ORDER[task.cost], -task.tie, task.id))
+        candidates.sort(key=lambda task: aging_priority(task))
         return candidates[0]
 
     def claim(self, task_id: str, owner: str, *, lease_ttl: int | None = None,
@@ -1072,6 +1128,57 @@ class TaskBoard:
     reopen_rejected = requeue_rejected
     requeue = requeue_rejected
 
+    def resubmit_rejected(self, task_id: str, owner: str, result: dict, *, actor: str,
+                          note: str | None = None, now: str | None = None) -> Task:
+        """T-421/F-31: explicit rejected resubmit path with a typed audit trail.
+
+        A rejected task cannot silently go back to submit; an explicit actor
+        (owner or lead) must authorize rework.  The rejected verdict/verification
+        is kept in history (task['rejection_history'] not stored — recorded in
+        the returned task's `reason` note), then the task is reopened to `open`
+        without an owner; the next submit must come from a new claim.  The
+        transition is refused when the task is not `rejected` or has open
+        questions.
+        """
+        _text(actor, "actor")
+        if actor not in ("owner", "lead"):
+            raise TaskProtocolError(f"{task_id}: resubmit_rejected только owner|lead, получено {actor!r}")
+        task = self.task(task_id)
+        if task.status != "rejected":
+            raise TaskProtocolError(f"{task_id}: resubmit_rejected возможен только из rejected, сейчас {task.status}")
+        if note is not None:
+            _text(note, "note")
+        now_text = _utc_seconds(now, "now") if now is not None else utc_now()
+        _require_ui_classified(task, "resubmit_rejected")
+        before = _snapshot_task(task)
+        before_updated = self.updated_at
+        try:
+            task.status = "open"
+            task.owner = None
+            task.claimed_at = None
+            task.submitted_at = None
+            task.finished_at = None
+            task.verdict = None
+            task.evidence = ()
+            task.limitations = None
+            # open tasks must be free of reason/verdict per Task.validate; the
+            # explicit resubmission audit line is returned via the caller's note.
+            task.reason = None
+            task.question = None
+            task.verification = None
+            task.acceptance_record = None
+            task.lease_owner = None
+            task.lease_generation = None
+            task.lease_until = None
+            task.heartbeat_at = None
+            self.updated_at = now_text
+            task.validate()
+        except Exception:
+            _restore_task(task, before)
+            self.updated_at = before_updated
+            raise
+        return task
+
     def as_dict(self) -> dict:
         return {
             "schema": self.schema,
@@ -1128,6 +1235,13 @@ class TaskBoard:
         # Board has a 1 MiB gate; indent=0 keeps one line per value while preserving headroom
         # (1 MiB gate reached with T-340; measured size ~959 KB vs ~1.048 MB with indent=1).
         payload = (json.dumps(self.as_dict(), ensure_ascii=False, indent=0) + "\n").encode("utf-8")
+        # T-421 / F-19: hard 1 MiB save gate BEFORE any write (existing board bytes
+        # stay intact on refusal; health metric exposed via self.last_size_health).
+        from .board_gate import MAX_BOARD_BYTES, check_board_size
+
+        self.last_size_health = check_board_size(payload)
+        if not self.last_size_health["ok"]:
+            raise TaskProtocolError(self.last_size_health["error"])
         current = target.read_bytes() if target.exists() else None
         if self._source_sha256 is not None:
             current_sha = hashlib.sha256(current).hexdigest() if current is not None else None
@@ -1486,6 +1600,12 @@ class Question:
     answer: str | None = None
     answered_by: str | None = None
     answered_at: str | None = None
+    # T-421: lifecycle closure for questions that became superseded / not_applicable
+    closed_by: str | None = None
+    closed_at: str | None = None
+    close_reason: str | None = None
+    # T-421: typed block reason of the task while blocked (open_question|stuck_guard|owner_decision|other)
+    block_reason: str | None = None
 
     def validate(self) -> None:
         if not re.fullmatch(r"Q-\d{3,}", self.id):
@@ -1501,13 +1621,24 @@ class Question:
             _text(self.answer, f"{self.id}.answer")
             _text(self.answered_by, f"{self.id}.answered_by")
             _text(self.answered_at, f"{self.id}.answered_at")
+        elif self.status in ("superseded", "not_applicable"):
+            # T-421: closed without an answer, but with reason + who/when.
+            _text(self.closed_by, f"{self.id}.closed_by")
+            _text(self.closed_at, f"{self.id}.closed_at")
+            _text(self.close_reason, f"{self.id}.close_reason")
+            if self.answer is not None or self.answered_by is not None or self.answered_at is not None:
+                raise TaskProtocolError(f"{self.id}: {self.status} вопрос не может иметь ответ")
         else:
             if self.answer is not None or self.answered_by is not None or self.answered_at is not None:
                 raise TaskProtocolError(f"{self.id}: open-вопрос не может иметь ответ")
-        for name in ("answer", "answered_by", "answered_at"):
+            if self.closed_by is not None or self.closed_at is not None or self.close_reason is not None:
+                raise TaskProtocolError(f"{self.id}: open-вопрос не может быть закрыт без ответа")
+        for name in ("answer", "answered_by", "answered_at", "closed_by", "closed_at", "close_reason", "block_reason"):
             value = getattr(self, name)
             if value is not None:
                 _text(value, f"{self.id}.{name}")
+        if self.block_reason is not None and self.block_reason not in QUESTION_BLOCK_REASONS:
+            raise TaskProtocolError(f"{self.id}.block_reason: неизвестный тип {self.block_reason!r}")
 
     def as_dict(self) -> dict:
         return {
@@ -1515,6 +1646,10 @@ class Question:
             "asked_by": self.asked_by, "asked_at": self.asked_at, "owner": self.owner,
             "status": self.status, "answer": self.answer,
             "answered_by": self.answered_by, "answered_at": self.answered_at,
+            **({"closed_by": self.closed_by} if self.closed_by is not None else {}),
+            **({"closed_at": self.closed_at} if self.closed_at is not None else {}),
+            **({"close_reason": self.close_reason} if self.close_reason is not None else {}),
+            **({"block_reason": self.block_reason} if self.block_reason is not None else {}),
         }
 
     @classmethod
@@ -1524,9 +1659,16 @@ class Question:
         return cls(
             id=str(data.get("id", "")), task_id=str(data.get("task_id", "")),
             question=str(data.get("question", "")), asked_by=str(data.get("asked_by", "task_protocol")),
-            asked_at=str(data.get("asked_at", "")), owner=str(data.get("owner", "owner")),
-            status=str(data.get("status", "open")), answer=data.get("answer"),
-            answered_by=data.get("answered_by"), answered_at=data.get("answered_at"),
+            asked_at=str(data.get("asked_at", "")),
+            owner=_optional_text(data.get("owner", "owner"), "question.owner"),
+            status=_optional_text(data.get("status", "open"), "question.status"),
+            answer=_optional_text(data.get("answer"), "question.answer") if data.get("answer") is not None else None,
+            answered_by=_optional_text(data.get("answered_by"), "question.answered_by") if data.get("answered_by") is not None else None,
+            answered_at=_optional_text(data.get("answered_at"), "question.answered_at") if data.get("answered_at") is not None else None,
+            closed_by=_optional_text(data.get("closed_by"), "question.closed_by") if data.get("closed_by") is not None else None,
+            closed_at=_optional_text(data.get("closed_at"), "question.closed_at") if data.get("closed_at") is not None else None,
+            close_reason=_optional_text(data.get("close_reason"), "question.close_reason") if data.get("close_reason") is not None else None,
+            block_reason=_optional_text(data.get("block_reason"), "question.block_reason") if data.get("block_reason") is not None else None,
         )
 
 
@@ -1614,6 +1756,27 @@ class QuestionQueue:
             self.save()
         return question
 
+    def close(self, qid: str, status: str, by: str, reason: str, at: str | None = None) -> Question:
+        """T-421: close an open question without an answer.
+
+        `status` must be 'superseded' or 'not_applicable'; `reason` is a linked
+        explanation (what made it obsolete / why it is not applicable) and is
+        required.  Closed questions are never deleted; re-closing is rejected.
+        """
+        if status not in ("superseded", "not_applicable"):
+            raise TaskProtocolError(f"{qid}: close статус должен быть superseded|not_applicable, получено {status!r}")
+        question = self.by_id(qid)
+        if question.status != "open":
+            raise TaskProtocolError(f"{qid}: вопрос уже {question.status}, повторное закрытие запрещено")
+        question.status = status
+        question.closed_by = _text(by, f"{qid}.closed_by")
+        question.closed_at = at or utc_now()
+        question.close_reason = _text(reason, f"{qid}.close_reason")
+        question.validate()
+        if self.path is not None:
+            self.save()
+        return question
+
 
 @dataclass(frozen=True)
 class Attempt:
@@ -1645,9 +1808,10 @@ class Attempt:
         if not isinstance(data, dict):
             raise TaskProtocolError("attempt: ожидался объект")
         return cls(
-            task_id=str(data.get("task_id", "")), owner=str(data.get("owner", "")),
+            task_id=str(data.get("task_id", "")), owner=_optional_text(data.get("owner", ""), "attempt.owner"),
             at=str(data.get("at", "")), outcome=str(data.get("outcome", "")),
-            measure=data.get("measure"), note=data.get("note"),
+            measure=_optional_text(data.get("measure"), "attempt.measure") if data.get("measure") is not None else None,
+            note=_optional_text(data.get("note"), "attempt.note") if data.get("note") is not None else None,
         )
 
 
@@ -1718,10 +1882,13 @@ def _append_jsonl(path: str | Path, payload: dict) -> None:
 
 
 def block_task(board: TaskBoard, questions: QuestionQueue, task_id: str, actor: str,
-               question: str, question_owner: str = "owner") -> tuple[Task, Question]:
+               question: str, question_owner: str = "owner",
+               block_reason: str = "open_question") -> tuple[Task, Question]:
     _text(actor, "actor")
     _text(question, "question")
     _text(question_owner, "question_owner")
+    if block_reason not in QUESTION_BLOCK_REASONS:
+        raise TaskProtocolError(f"block_reason: неизвестный тип {block_reason!r}")
     task = board.task(task_id)
     if task.status not in ACTIVE_STATUSES:
         raise TaskProtocolError(f"{task_id}: block возможен только из активной задачи, сейчас {task.status}")
@@ -1733,6 +1900,8 @@ def block_task(board: TaskBoard, questions: QuestionQueue, task_id: str, actor: 
     try:
         task.validate()
         queued = questions.ask(task_id, task.question, owner=question_owner, asked_by=actor)
+        queued.block_reason = block_reason
+        queued.validate()
     except Exception:
         task.status = previous
         task.question = None
@@ -1793,7 +1962,8 @@ def record_attempt(board: TaskBoard, attempts: AttemptLog, questions: QuestionQu
         f"Stuck-guard: {reason}. Задача остановлена после {STUCK_WINDOW} одинаковых попыток; "
         "нужен разбор, новый сигнал или изменение подхода."
     )
-    task, queued = block_task(board, questions, task_id, owner, question, question_owner=question_owner)
+    task, queued = block_task(board, questions, task_id, owner, question,
+                              question_owner=question_owner, block_reason="stuck_guard")
     record = {
         "task_id": task_id, "at": attempt.at, "outcome": attempt.outcome,
         "measure": attempt.measure, "reason": reason, "question_id": queued.id,

@@ -123,10 +123,19 @@ class HistoryEntry:
             raise TaskHistoryError(f"{where}.source_refs: ожидался список")
         if any(not isinstance(value, str) for value in source_refs):
             raise TaskHistoryError(f"{where}.source_refs: ожидались строки")
+        for key in ("id", "object_id", "kind", "author", "at", "text"):
+            value = raw[key]
+            if not isinstance(value, str) or value.strip().lower() in ("none", "null"):
+                raise TaskHistoryError(f"{where}.{key}: ожидалась строка, не null/None")
+        for key in ("ref", "source"):
+            if key in raw:
+                value = raw[key]
+                if not isinstance(value, str) or value.strip().lower() in ("none", "null"):
+                    raise TaskHistoryError(f"{where}.{key}: ожидалась строка, не null/None")
         result = cls(
-            id=str(raw["id"]), object_id=str(raw["object_id"]), kind=str(raw["kind"]),
-            author=str(raw["author"]), at=str(raw["at"]), text=str(raw["text"]),
-            ref=str(raw.get("ref", "")), source=str(raw.get("source", "")),
+            id=raw["id"], object_id=raw["object_id"], kind=raw["kind"],
+            author=raw["author"], at=raw["at"], text=raw["text"],
+            ref=raw.get("ref", ""), source=raw.get("source", ""),
             source_refs=list(source_refs),
         )
         result.validate(where)
