@@ -1,0 +1,166 @@
+======================================================================
+ERROR: test_n08_auto_fallback_only_on_provider_availability (tests.test_web_search_r0.NegativeControlTests.test_n08_auto_fallback_only_on_provider_availability)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_web_search_r0.py", line 373, in test_n08_auto_fallback_only_on_provider_availability
+    r = b.search("herness", engine="auto", journal=self.journal())
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\herness_search\wsr0.py", line 550, in search
+    raise _refuse("unreachable", "search providers failed; see refused attempts", "search")
+herness_search.wsr0.Refusal: unreachable: search providers failed; see refused attempts
+
+======================================================================
+FAIL: test_cli_without_secret_reads_stub_and_refusal_rc (tests.test_web_search_r0.JournalAndSafetyTests.test_cli_without_secret_reads_stub_and_refusal_rc)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_web_search_r0.py", line 418, in test_cli_without_secret_reads_stub_and_refusal_rc
+    self.assertEqual(0, hello.returncode, hello.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_n01b_credentials_ports_lookalike_and_literals (tests.test_web_search_r0.NegativeControlTests.test_n01b_credentials_ports_lookalike_and_literals) (bad='https://user:pass@example.test/')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_web_search_r0.py", line 237, in test_n01b_credentials_ports_lookalike_and_literals
+    self.refuse("not-allowed", ws.check_url, bad, self.policy())
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\111\herness\tests\test_web_search_r0.py", line 129, in refuse
+    self.assertEqual(code, cm.exception.code)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'not-allowed' != 'bad-input'
+- not-allowed
++ bad-input
+
+
+======================================================================
+FAIL: test_n01b_credentials_ports_lookalike_and_literals (tests.test_web_search_r0.NegativeControlTests.test_n01b_credentials_ports_lookalike_and_literals) (bad='https://example.test./')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_web_search_r0.py", line 237, in test_n01b_credentials_ports_lookalike_and_literals
+    self.refuse("not-allowed", ws.check_url, bad, self.policy())
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\111\herness\tests\test_web_search_r0.py", line 129, in refuse
+    self.assertEqual(code, cm.exception.code)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'not-allowed' != 'bad-input'
+- not-allowed
++ bad-input
+
+
+======================================================================
+FAIL: test_n01b_credentials_ports_lookalike_and_literals (tests.test_web_search_r0.NegativeControlTests.test_n01b_credentials_ports_lookalike_and_literals) (bad='https://example.test\\@evil.test/')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_web_search_r0.py", line 237, in test_n01b_credentials_ports_lookalike_and_literals
+    self.refuse("not-allowed", ws.check_url, bad, self.policy())
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\111\herness\tests\test_web_search_r0.py", line 129, in refuse
+    self.assertEqual(code, cm.exception.code)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'not-allowed' != 'bad-input'
+- not-allowed
++ bad-input
+
+
+======================================================================
+FAIL: test_n02_redirect_denied_no_target_request (tests.test_web_search_r0.NegativeControlTests.test_n02_redirect_denied_no_target_request)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_web_search_r0.py", line 242, in test_n02_redirect_denied_no_target_request
+    e = self.refuse("not-allowed", b.open_url, HTTPS + "?same=true", journal=self.journal())
+  File "C:\111\herness\tests\test_web_search_r0.py", line 129, in refuse
+    self.assertEqual(code, cm.exception.code)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'not-allowed' != 'unreachable'
+- not-allowed
++ unreachable
+
+
+======================================================================
+FAIL: test_n04_connect_and_read_timeout_live_adapter (tests.test_web_search_r0.NegativeControlTests.test_n04_connect_and_read_timeout_live_adapter) (mode='read')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_web_search_r0.py", line 314, in test_n04_connect_and_read_timeout_live_adapter
+    self.assertEqual("read", e.stage)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: 'read' != 'connect'
+- read
++ connect
+
+
+======================================================================
+FAIL: test_n05_oversize_declared_and_bounded_read (tests.test_web_search_r0.NegativeControlTests.test_n05_oversize_declared_and_bounded_read)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_web_search_r0.py", line 328, in test_n05_oversize_declared_and_bounded_read
+    self.refuse("oversize", ws.live_fetch, "https://www.bing.com/search?q=example&format=rss",
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                self.policy(max_bytes=12), self.journal().hook, connection_factory=factory,
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                policy_check=lambda _: [GOOD_BING_IP])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\111\herness\tests\test_web_search_r0.py", line 127, in refuse
+    with self.assertRaises(R) as cm:
+         ~~~~~~~~~~~~~~~~~^^^
+AssertionError: Refusal not raised
+
+======================================================================
+FAIL: test_n06b_live_cannot_switch_to_stub_or_back (tests.test_web_search_r0.NegativeControlTests.test_n06b_live_cannot_switch_to_stub_or_back)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_web_search_r0.py", line 354, in test_n06b_live_cannot_switch_to_stub_or_back
+    self.refuse("state-error", b.open_url, "https://www.bing.com/search?q=example&format=rss", journal=self.journal(), transport=ws.live_fetch)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\111\herness\tests\test_web_search_r0.py", line 127, in refuse
+    with self.assertRaises(R) as cm:
+         ~~~~~~~~~~~~~~~~~^^^
+AssertionError: Refusal not raised
+
+======================================================================
+FAIL: test_bing_rss_strips_markup_and_does_not_follow_links (tests.test_web_search_r0.SearchAndExtractionTests.test_bing_rss_strips_markup_and_does_not_follow_links)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_web_search_r0.py", line 181, in test_bing_rss_strips_markup_and_does_not_follow_links
+    self.assertEqual("note & more", result["results"][0]["snippet"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'note & more' != '‹b›note‹/b› & more'
+- note & more
++ ‹b›note‹/b› & more
+? +++    ++++
+
+
+======================================================================
+FAIL: test_extract_entities_not_reexecuted_as_html_and_whitespace (tests.test_web_search_r0.SearchAndExtractionTests.test_extract_entities_not_reexecuted_as_html_and_whitespace)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_web_search_r0.py", line 168, in test_extract_entities_not_reexecuted_as_html_and_whitespace
+    self.assertEqual("first ‹script›alert(1)‹/script› & text last", text)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'first ‹script›alert(1)‹/script› & text last' != ' first ‹script›alert(1)‹/script› & text last '
+- first ‹script›alert(1)‹/script› & text last
++  first ‹script›alert(1)‹/script› & text last 
+? +                                           +
+
+
+======================================================================
+FAIL: test_stub_open_strips_scripts_markup_and_links (tests.test_web_search_r0.SearchAndExtractionTests.test_stub_open_strips_scripts_markup_and_links)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_web_search_r0.py", line 157, in test_stub_open_strips_scripts_markup_and_links
+    self.assertIn("Plain text extraction is deterministic & offline.", result["text"])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Plain text extraction is deterministic & offline.' not found in ' Reference & Notes Deterministic reference notes for the offline search fixture. Blocked ‹b›result‹/b› This result is deliberately not allowed. Bing result parser proof The second allowed host is parseable as inert result data. '
+
+======================================================================
+FAIL: test_stub_search_allowlist_and_provenance (tests.test_web_search_r0.SearchAndExtractionTests.test_stub_search_allowlist_and_provenance)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_web_search_r0.py", line 136, in test_stub_search_allowlist_and_provenance
+    self.assertEqual(2, len(result["results"]))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 1
+
+----------------------------------------------------------------------
+Ran 34 tests in 1.348s
+
+FAILED (failures=12, errors=1)

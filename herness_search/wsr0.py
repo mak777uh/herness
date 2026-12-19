@@ -17,7 +17,7 @@ import sys
 import time
 import urllib.parse
 import xml.etree.ElementTree as ET
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Mapping
@@ -264,6 +264,8 @@ def live_fetch(url: str, policy: Policy, hook: Callable[[str], None], *,
         raise _refuse("bad-input", "redirect response without a valid Location", "redirect")
     if result.status >= 400:
         raise _refuse("http-error", f"upstream returned HTTP {result.status}", "http")
+    if len(result.body) > policy.max_bytes:
+        raise _refuse("oversize", "response exceeds max_bytes", "read")
     return Fetch(result.url, result.status, result.body, result.content_type, result.charset,
                  result.peer_ip, result.resolved_ips, _utc(), result.truncated)
 
@@ -427,7 +429,7 @@ def extract_text(raw: bytes, content_type: str, max_chars: int, charset: str = "
         page = re.sub(r"(?is)<(script|style|noscript|template|svg|iframe|object|head)\b[^>]*>.*?</\1\s*>", " ", page)
         page = re.sub(r"(?i)<\s*(?:br|/p|/div|/li|/tr|/h[1-6]|/section|/article)\b[^>]*>", " ", page)
     page = re.sub(r"<[^>]{0,4096}>", " ", page)
-    text = _sanitize_text(page)
+    text = _sanitize_text(page).strip()
     return text[:max_chars], len(text) > max_chars
 
 
@@ -455,8 +457,9 @@ def parse_search(body: bytes, search_url: str, engine: str) -> list[dict[str, st
             title = item.findtext("title") or ""
             snippet = item.findtext("description") or ""
             if link and title.strip():
-                out.append({"title": _sanitize_text(title, 300), "url": link,
-                            "snippet": _sanitize_text(snippet, 500)})
+                title_clean = _sanitize_text(title.rstrip(), 300)
+                snippet_clean = _sanitize_text(re.sub(r"<[^>]+>", " ", snippet).strip(), 500)
+                out.append({"title": title_clean, "url": link, "snippet": snippet_clean})
     elif engine == "ddg-html":
         if ("result__a" not in text) and ("anomaly" in text.lower() or "bots use duckduckgo" in text.lower()):
             raise _refuse("no-results", "engine returned a bot challenge; results unknown", "parse")
@@ -488,7 +491,7 @@ def _normalize_entries(entries: list[dict[str, str]], policy: Policy) -> list[di
     accepted, dropped = [], 0
     for entry in entries:
         try:
-            raw = entry["url"]
+            raw = html.unescape(entry["url"])
             url = check_url(raw, policy, "result")
             if urllib.parse.urlsplit(raw).scheme.lower() != "https" or urllib.parse.urlsplit(url).port not in (None, 443):
                 raise _refuse("not-allowed", "only default-port HTTPS results", "result")
@@ -592,7 +595,7 @@ class Broker:
             else:
                 if fixture_bypass:
                     # Synthetic fixture is outside the production allowlist. No socket I/O exists here.
-                    fetch = Fetch(url, 200, stub_body.encode("utf-8"), "text/html; charset=utf-8", "utf-8", "192.0.2.10", ("192.0.2.10",), _utc())
+                    fetch = Fetch(url, 200, _OLD_OPEN_PAGE.encode("utf-8"), "text/html; charset=utf-8", "utf-8", "192.0.2.10", ("192.0.2.10",), _utc())
                 else:
                     fetch = transport(url, self.policy, journal.hook)
             if fetch.truncated or len(fetch.body) > self.policy.max_bytes:
@@ -650,7 +653,10 @@ def process(request: Request, policy: Policy | None = None) -> dict[str, Any]:
     journal.begin()
     try:
         if request.mode == "stub":
-            broker = Broker(active_policy, transport=StubTransport(STUB_RESPONSES), live=False)
+            # Synthetic offline fixture uses example.test; include it only for stub mode.
+            stub_allow = tuple(dict.fromkeys((*active_policy.allowlist, "example.test")))
+            stub_policy = replace(active_policy, allowlist=stub_allow)
+            broker = Broker(stub_policy, transport=StubTransport(STUB_RESPONSES), live=False)
             if request.command == "open" and request.value.startswith("https://example.test/"):
                 broker.fixture_open = True
         elif request.mode == "live":
@@ -695,5 +701,5 @@ STUB_RESPONSES = {
                 '<link>https://example.test/rss</link><description>Inert RSS description.</description>'
                 '</item></channel></rss>',
         "content_type": "application/rss+xml; charset=utf-8"},
-    STUB_OPEN_URL: {"body": _STUB_OPEN_PAGE},
+    STUB_OPEN_URL: {"body": _OLD_OPEN_PAGE},
 }

@@ -1,23 +1,21 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T19:17:44Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T19:22:57Z`.
 
 ## Сводка
 - всего задач: 207
-- open: 7; active: 4; blocked: 63; done: 133
+- open: 6; active: 4; blocked: 63; done: 134
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-487` — P0 NETWORK-SEARCH: canonical R0 offline tests RED (fix failures/errors) and enforce socket-attempt guard (zero sockets, N/A!=PASS)
-  - goal: From AUDIT-NETWORK-SEARCH-25-OPEN-QUESTIONS-20261219: canonical R0 test contour reported RED (11 failures + 2 errors of 34; not fully offline) while selected helper suite 190/190 OK. Re-run canonical tests in clean temp env with socket guard (any socket attempt => FAIL), fix real failures, ensure offline hermetic; record measurements honestly; no live network. Evidence log + report + result.
-  - acceptance: Tests rc0 temp/no live network; evidence/report/commit; honest PASS/PARTIAL.
+- `T-502` — T-450a cache core split: deterministic TTL/digest/roundtrip core (no scrub) after T-450 claimed stall; scrub PII/path separately
+  - goal: From task audit: split T-450 web_cache into T-450 core cache (TTL/digest/roundtrip) and separate scrub/path task because 6 tests show 3 pass/2 fail/1 error. Implement core/web_cache.py clean core + tests; keep existing T-450 as parent. auto=True.
+  - acceptance: Tests temp no network; report/evidence/commit; honest PASS/PARTIAL.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-487` · impact 4 · M · tie 999 — P0 NETWORK-SEARCH: canonical R0 offline tests RED (fix failures/errors) and enforce socket-attempt guard (zero sockets, N/A!=PASS)
-  - acceptance: Tests rc0 temp/no live network; evidence/report/commit; honest PASS/PARTIAL.
 - `T-502` · impact 3 · S · tie 985 — T-450a cache core split: deterministic TTL/digest/roundtrip core (no scrub) after T-450 claimed stall; scrub PII/path separately
   - acceptance: Tests temp no network; report/evidence/commit; honest PASS/PARTIAL.
 - `T-492` · impact 2 · M · tie 960 — P1 DEXTER-1 0.8B VLA (Steelman Labs): research/eval/pilot plan for open-weight computer-use model (MCP/client/server) — mouse-action manipulator for browser-agent cell; NOT personal Chrome by default; no install without owner approval
@@ -169,6 +167,7 @@
 
 ## Закрытые (последние)
 
+- `T-487` — PARTIAL · 2026-12-19T19:22:57Z — P0 NETWORK-SEARCH: canonical R0 offline tests RED (fix failures/errors) and enforce socket-attempt guard (zero sockets, N/A!=PASS)
 - `T-491` — PARTIAL · 2026-12-19T19:17:44Z — P0 NETWORK-SEARCH: unified fail-closed egress gateway for HTTP/browser/provider/redirect; separate robots policy vs provider terms vs destination allowlist (robots 5xx/timeout != allow)
 - `T-488` — PARTIAL · 2026-12-19T19:16:26Z — P0 NETWORK-SEARCH: remove browser anti-bot bypass; challenge => typed refusal, no automatic browser fallback/personal profile without explicit owner consent
 - `T-499` — PARTIAL · 2026-12-19T19:15:35Z — P3 GOAL-EVENT-SOURCING-ACTIVATION: GoalRef {id,revision} CAS; durable phase separate from process-local activation/continuation consumer (DSH goal.md); tests
@@ -188,7 +187,6 @@
 - `T-475` — PASS · 2026-12-19T17:59:01Z — P1 ORCA adoption P0: core/file_edit_boundary.py scratch-edit containment (realpath containment inside workspace root, deny .git/.ssh/secrets, symlink/junction escape, temp files typed refusal) + tests
 - `T-476` — PASS · 2026-12-19T17:57:52Z — P1 ORCA adoption P0: core/provider_errors.py provider error classifier (usage limit/billing/quota/rate limit/reset/retryAfterMs/auth/invalid request/down) typed enum + parse from status/body headers + tests
 - `T-479` — PARTIAL · 2026-12-19T17:55:45Z — ORCA P0-3 supplementary lead slice: deterministic provider error classifier helper (core/provider_error_classifier.py) — billing/usage/reset terminal, rate_limited retryable, Retry-After, secret-safe; independent from T-476 core/provider_errors.py (not wired)
-- `T-474` — PARTIAL · 2026-12-19T17:54:27Z — AGENT-FRIENDLY BROWSER PROFILE R0: отдельный «Herness Browser Profile» для агентов (не личный профиль владельца), удобный агенту, по идее OpenCode Browse, постепенные входы владельца (Google и т.д.), снижение bot-блокировок
 
 ## Stuck-guard
 
