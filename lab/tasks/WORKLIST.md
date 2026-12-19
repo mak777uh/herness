@@ -1,29 +1,25 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T03:38:41Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T04:45:15Z`.
 
 ## Сводка
-- всего задач: 119
-- open: 40; active: 1; blocked: 62; done: 16
+- всего задач: 132
+- open: 49; active: 2; blocked: 62; done: 19
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-401` — P0 truth in architecture: Landlock claim mismatch + two-substrate Windows/Linux model + verified-on evidence field
-  - goal: P0 truth in architecture: Landlock claim mismatch + two-substrate Windows/Linux model + verified-on evidence field. Полный scope/acceptance: docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md (Full audit 19.12).
-  - acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
+- `T-413` — Python tool trust boundary: unknown tool -> typed refusal (not ShellTool); LiveProvider all tool calls/IDs + malformed args protocol error
+  - goal: F-01/F-02 confirmed micro. Unknown tool must fail before ShellTool; negative test no file side effect. LiveProvider must keep all tool calls, real IDs, malformed JSON protocol error (not {"command":""}). Tests fake client two calls/broken JSON.
+  - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-401` · impact 5 · M · tie 997 — P0 truth in architecture: Landlock claim mismatch + two-substrate Windows/Linux model + verified-on evidence field
-  - acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
-- `T-371` · impact 5 · M · tie 996 — Inbox↔history ack bridge: triage decisions append taskhistory comment/link, T-355 ack gate forces next executor to account
-  - acceptance: INBOX-R2 audit; lead review; smallest tested slice; no new powers/auto activation; report/commit; no scope creep. See docs/AGENT-ENV-INBOX-R2-AUDIT-TRIAGE-20261219.md.
-- `T-402` · impact 5 · L · tie 994 — P0 host anchor T-309: owner-key signed Merkle head + prereg digests, verify outside agent-writable, HSJ3 pre/post hashes, rewritten-history negative
-  - acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
-- `T-403` · impact 5 · L · tie 993 — P0 egress enforcement: class-tag read output, mediator refusal before bridge, secret canary fixture must be 0 in payload, red repro first
-  - acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
+- `T-413` · impact 5 · M · tie 960 — Python tool trust boundary: unknown tool -> typed refusal (not ShellTool); LiveProvider all tool calls/IDs + malformed args protocol error
+  - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
+- `T-417` · impact 5 · M · tie 960 — Task protocol reject-path integrity: finish/submit rollback all fields, from_dict strict null/types, rejected visible/requeue, ui_impact unknown blocked
+  - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
 - `T-363` · impact 5 · L · tie 992 — Durable chat ingress capture before LLM (Agent Environment R0 Phase 1; D-145)
   - acceptance: AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.
 - `T-381` · impact 5 · L · tie 991 — UI P1 adaptive layout guard + headless layout gate: 960/1024/1280@150%, panels ≤ width, feed>0; overlays/collapsible; line-length CPL
@@ -34,6 +30,12 @@
   - acceptance: AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.
 - `T-395` · impact 5 · L · tie 988 — Security P1 pre-activation gaps N-01..N-04: DNS peer pinning, per-run session namespace, Chrome profile copying, two HTTP policy paths
   - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
+- `T-415` · impact 5 · L · tie 960 — Coordination state fail-closed/CAS/idempotent events/lost-wakeup + task_loop multi-file fault matrix
+  - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
+- `T-418` · impact 5 · L · tie 960 — Ask-user strict typed consent: actor/delivery/callId/answers validation Python+Rust, atomic batch, no partial answered
+  - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
+- `T-424` · impact 5 · L · tie 960 — Evidence truth R1: proof states + validate content hashes, append-only supersedes old results, verification_record digest, verify_claims/journal SKIP/UNKNOWN nonzero, portable refs, T-338 result
+  - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
 - `T-391` · impact 4 · M · tie 987 — UI P1: corrupted tasks.json fail-closed — recovery_required instead of empty BoardState + mutation; explicit restore from backup
   - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
 - `T-393` · impact 4 · M · tie 986 — UI P1: Store recovery report (primary/LKG/default), surfaced critical save errors, durability classes/fsync contract
@@ -54,6 +56,18 @@
   - acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
 - `T-400` · impact 4 · M · tie 978 — Research hypotheses G-1..G-7 prereg/measurement plan (proof-state, continuity, bounded slices, attention debt, two projections, unknown, coordination latency)
   - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
+- `T-414` · impact 4 · M · tie 960 — GrepTool deny policy parity + bounded reads/regex time + webfetch server-side max_bytes clamp
+  - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
+- `T-416` · impact 4 · M · tie 960 — Outbox recovery recognizes historical completed events; lease reap board+audit transaction/recovery with operation ID
+  - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
+- `T-420` · impact 4 · M · tie 960 — Build/room integrity: stamp hashes ALL inputs, check rejects extra files, path canonicalization, wsl argv quoting/unique dirs, accept-run stale journal check
+  - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
+- `T-421` · impact 4 · M · tie 960 — Governance/lifecycle automation: enforce 1MiB board save gate, hs.py cmd_live nonzero on flail/budget, WIP counts include submitted/verified/needs_revision, fairness/aging eligibility, question lifecycle/block reasons, rejected resubmit
+  - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
+- `T-422` · impact 4 · M · tie 960 — Automation truth: lead_cycle E2E selection by content/run identity/verdict/freshness; Check ok/info/warn/unknown/not_run; overall not OK if deployed UI unverified
+  - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
+- `T-425` · impact 4 · M · tie 960 — Release/CI provenance: SHA-pinned actions/toolchain, no curl|sh, split publish perms, no git mutation in build, actual ref/dirty state, immutable stable vs rolling, source tarball
+  - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
 - `T-364` · impact 4 · L · tie 977 — History/GTD concurrency integrity + idempotent cross-store placement saga (Agent Environment R0 Phase 2)
   - acceptance: AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.
 - `T-394` · impact 4 · L · tie 976 — UI P1: UI board multi-file operation idempotency/recovery + stale-lock safety (mtime 15s cannot prove dead)
@@ -74,6 +88,8 @@
   - acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
 - `T-367` · impact 4 · L · tie 968 — Continuity Protocol R0: verified continuation state and handoff between executors (Phase 8; D-148)
   - acceptance: AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.
+- `T-419` · impact 4 · L · tie 960 — Trust boundary hardening: owner-auth limits/chmod, self-spawn CAS, activation_guard parser, KeyBroker nonce/revoke/capability, law_stack engine digest, dry-run scope
+  - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
 - `T-396` · impact 3 · S · tie 967 — Security P1: head candidate dispatch branch + tests before admission; HSJ3 authenticity wording not cryptographic proof
   - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
 - `T-377` · impact 3 · M · tie 966 — UI acceptance levels policy→gate: Visual / Interaction / Usability evidence, no screenshot=PASS; D-136 update to checklist/schema
@@ -90,6 +106,8 @@
   - acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
 - `T-399` · impact 3 · M · tie 960 — P2 goal_step declaration vs verified completion (H-026 only; H-027 settings honesty in T-387)
   - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
+- `T-423` · impact 3 · M · tie 960 — Stream/test oracle: malformed/unpaired stream cases around last_tool; canonical Rust fixture exact expected events
+  - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
 - `T-410` · impact 3 · M · tie 959 — P2 requirement↔invariant relevance + META-RATCHET current-state bytes gate; witness matrix/gate ecology research
   - acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
 - `T-384` · impact 3 · M · tie 958 — UI P3 polish batch: type-scale gate, galley button width, Details width, env path privacy, copy/time, single live indicator, README/a11y name, slider presets, empty state
@@ -100,6 +118,7 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
+- `T-403` — P0 egress enforcement: class-tag read output, mediator refusal before bridge, secret canary fixture must be 0 in payload, red repro first · owner: herness-dev · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -230,6 +249,9 @@
 
 ## Закрытые (последние)
 
+- `T-402` — PASS · 2026-12-19T04:34:45Z — P0 host anchor T-309: owner-key signed Merkle head + prereg digests, verify outside agent-writable, HSJ3 pre/post hashes, rewritten-history negative
+- `T-371` — PASS · 2026-12-19T04:12:54Z — Inbox↔history ack bridge: triage decisions append taskhistory comment/link, T-355 ack gate forces next executor to account
+- `T-401` — PASS · 2026-12-19T03:57:46Z — P0 truth in architecture: Landlock claim mismatch + two-substrate Windows/Linux model + verified-on evidence field
 - `T-412` — PASS · 2026-12-19T03:38:41Z — Owner fix: inline Continuous error limit control in main-chat + menu (slider 1..=15), not only Settings
 - `T-411` — PASS · 2026-12-19T03:12:59Z — Owner request: Continuous (не спать) — consecutive failure limit configurable up to 15 (now max 50/default 3)
 - `T-380` — PASS · 2026-12-19T03:01:33Z — UI P1: focus/window autonomy + completion signal — auto-minimize setting default off, opt-in OS toast/FlashWindowEx, A/B counters
