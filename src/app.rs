@@ -26,6 +26,8 @@ use herness_ui::taskqueue::{
 };
 use herness_ui::taskcomments::{self, TaskCommentsStore, TaskCommentsSync};
 use herness_ui::taskhistory::{self, TaskHistoryStore, TaskHistorySync};
+use herness_ui::knowledge_refs::{self, KnowledgeRefsStore};
+use herness_ui::assignments::{self, AssignmentsStore, AssignmentsSync};
 use herness_ui::human;
 use herness_ui::live;
 use herness_ui::stream;
@@ -514,7 +516,7 @@ mod t342_goal_r2_tests {
         let mut row_pos = egui::Pos2::ZERO;
         let out = ctx.run_ui(raw_input(vec![]), |ui| {
             row_pos = ui.next_widget_position();
-            let _ = goal_tree_row_r2_ui(ui, view, node, depth, (1, 1), false, false, None, false);
+        let _ = goal_tree_row_r2_ui(ui, view, node, depth, (1, 1), false, false, None, false, None);
         });
         out.drop_without_applying_deltas();
         let target = row_pos + egui::vec2(x, 24.0);
@@ -543,7 +545,7 @@ mod t342_goal_r2_tests {
         for events in frames {
             let mut frame_hit = None;
             let out = ctx.run_ui(raw_input(events), |ui| {
-                frame_hit = goal_tree_row_r2_ui(ui, view, node, depth, (1, 1), false, false, None, false);
+    frame_hit = goal_tree_row_r2_ui(ui, view, node, depth, (1, 1), false, false, None, false, None);
             });
             out.drop_without_applying_deltas();
             if frame_hit.is_some() {
@@ -575,6 +577,16 @@ mod t342_goal_r2_tests {
         let toggle_ctx = egui::Context::default();
         herness_ui::typography::apply(&toggle_ctx);
         assert_eq!(click_tree_row(&toggle_ctx, &view, node, 0, 8.0), Some(GoalRowHit::Toggle));
+    }
+
+    #[test]
+    fn t361_tree_assign_region_click_returns_assign() {
+        herness_ui::typography::set_scale_percent(100);
+        let view = sample_view();
+        let node = view.node("a").unwrap();
+        let ctx = egui::Context::default();
+        herness_ui::typography::apply(&ctx);
+        assert_eq!(click_tree_row(&ctx, &view, node, 0, 950.0), Some(GoalRowHit::Assign));
     }
 
     #[test]
@@ -775,6 +787,7 @@ impl GoalEditUi {
 enum GoalRowHit {
     Select,
     Toggle,
+    Assign,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -796,6 +809,34 @@ enum QueueUiAction {
     SelectGoal(String),
     Move { task_id: String, to_index: usize },
     OpenComments(String),
+    AssignTask(String),
+}
+
+#[derive(Clone, Debug)]
+struct AssignTargetUi {
+    scope_kind: assignments::ScopeKind,
+    goal_id: String,
+    task_id: Option<String>,
+}
+
+impl AssignTargetUi {
+    fn goal(goal_id: &str) -> Self {
+        Self { scope_kind: assignments::ScopeKind::Goal, goal_id: goal_id.to_string(), task_id: None }
+    }
+
+    fn task(goal_id: &str, task_id: &str) -> Self {
+        Self {
+            scope_kind: assignments::ScopeKind::Task,
+            goal_id: goal_id.to_string(),
+            task_id: Some(task_id.to_string()),
+        }
+    }
+}
+
+enum AssignmentUiAction {
+    Pause(String),
+    Resume(String),
+    Cancel(String),
 }
 
 pub struct HerenessApp {
@@ -922,6 +963,16 @@ pub struct HerenessApp {
     history_target_task: Option<String>,
     history_draft: String,
     history_notice: Option<(String, bool)>,
+    /// T-360: task/goal ↔ knowledge refs (read boundary + explicit side index).
+    knowledge_refs: KnowledgeRefsStore,
+    knowledge_refs_path: std::path::PathBuf,
+    knowledge_notice: Option<(String, bool)>,
+    /// D-144/T-361: read-for-lead subtree assignment overlay (not execution).
+    assignments: AssignmentsStore,
+    assign_target: Option<AssignTargetUi>,
+    assign_agent: String,
+    assign_notice: Option<(String, bool)>,
+    assign_autosend: bool,
     /// D-135/T-340: GTD «Входящие» — persistent inbox and triage records.
     gtd: GtdStore,
     gtd_open: bool,
@@ -986,9 +1037,31 @@ impl HerenessApp {
         let task_queue = TaskQueueStore::load(data_dir.join(taskqueue::FILE_NAME));
         let task_comments = TaskCommentsStore::load(data_dir.join(taskcomments::FILE_NAME));
         let task_history = TaskHistoryStore::load(data_dir.join(taskhistory::FILE_NAME));
+        let knowledge_refs_path = data_dir.join(knowledge_refs::REFS_FILE);
+        let knowledge_refs = KnowledgeRefsStore::load(
+            &data_dir.join(knowledge_refs::KNOWLEDGE_FILE), &knowledge_refs_path);
+        let assignments = AssignmentsStore::load(data_dir.join(assignments::FILE_NAME));
         let comments_initial = std::env::var("HERNESS_UI_GOALMAP_COMMENTS")
             .ok()
             .filter(|id| !id.trim().is_empty());
+        let assign_initial = std::env::var("HERNESS_UI_ASSIGN_GOAL")
+            .ok()
+            .filter(|id| !id.trim().is_empty())
+            .map(|id| AssignTargetUi::goal(id.trim()))
+            .or_else(|| {
+                let task_id = std::env::var("HERNESS_UI_ASSIGN_TASK")
+                    .ok()
+                    .filter(|id| !id.trim().is_empty())?;
+                let goal_id = task_queue
+                    .file
+                    .as_ref()?
+                    .tasks
+                    .iter()
+                    .find(|task| task.id == task_id.trim())?
+                    .goal_id
+                    .clone();
+                Some(AssignTargetUi::task(&goal_id, task_id.trim()))
+            });
         let gtd = GtdStore::load(data_dir.join(gtd::FILE_NAME));
         let telemetry = read_telemetry_file(&root);
         let mut cells = cells::load_cells(&store, &root, &data_dir);
@@ -1197,7 +1270,8 @@ impl HerenessApp {
             == Some("1"),
         goal_map,
         goal_map_open: std::env::var("HERNESS_UI_GOALMAP").ok().as_deref() == Some("1")
-            || comments_initial.is_some(),
+            || comments_initial.is_some()
+            || assign_initial.is_some(),
         goal_selected: std::env::var("HERNESS_UI_GOALMAP_SELECT")
             .ok()
             .filter(|id| !id.trim().is_empty()),
@@ -1238,6 +1312,17 @@ impl HerenessApp {
         history_target_task: std::env::var("HERNESS_UI_HISTORY_TASK").ok().filter(|v| !v.trim().is_empty()),
         history_draft: std::env::var("HERNESS_UI_HISTORY_DRAFT").unwrap_or_default(),
         history_notice: None,
+        knowledge_refs,
+        knowledge_refs_path,
+        knowledge_notice: None,
+        assignments,
+        assign_target: assign_initial,
+        assign_agent: std::env::var("HERNESS_UI_ASSIGN_AGENT")
+            .ok()
+            .filter(|a| assignments::SLOTS.contains(&a.as_str()))
+            .unwrap_or_else(|| "slot-1".to_string()),
+        assign_notice: None,
+        assign_autosend: std::env::var("HERNESS_UI_ASSIGN_AUTOSEND").ok().as_deref() == Some("1"),
         gtd,
         gtd_open: std::env::var("HERNESS_UI_GTD").ok().as_deref() == Some("1"),
         gtd_selected: std::env::var("HERNESS_UI_GTD_SELECT")
@@ -4069,6 +4154,7 @@ impl HerenessApp {
         }
         self.task_comments_sync();
         self.task_history_sync();
+        self.assignments_sync();
         if let Some((task_id, to_index)) = self.queue_autostart_move.take() {
             self.queue_move(&task_id, to_index);
         }
@@ -4134,6 +4220,7 @@ impl HerenessApp {
         let comment_known = self.known_task_ids();
         let comment_unknown = self.task_comments.file.as_ref()
             .map(|file| taskcomments::unknown_task_ids(file, &comment_known)).unwrap_or_default();
+        let assignments_file = self.assignments.file.clone();
         if self.goal_autostart_edit {
             self.goal_autostart_edit = false;
             if self.goal_edit.is_none() {
@@ -4168,6 +4255,10 @@ impl HerenessApp {
         let mut history_send_requested = false;
         let mut history_read_requested: Vec<String> = Vec::new();
         let mut history_clear_notice = false;
+        let mut knowledge_snapshot = self.knowledge_refs.clone();
+        let knowledge_notice = self.knowledge_notice.clone();
+        let mut knowledge_clear_notice = false;
+        let mut knowledge_action: Option<(String, String, String, String)> = None;
         let tasks: Vec<BoardTask> = self
             .board
             .state
@@ -4194,6 +4285,7 @@ impl HerenessApp {
         let mut queue_actions: Vec<QueueUiAction> = Vec::new();
         let mut clear_queue_notice = false;
         let mut open_comments_request: Option<String> = None;
+        let mut assign_request: Option<AssignTargetUi> = None;
 
         let content = ctx.content_rect();
         let modal_w = (content.width() - 72.0).clamp(760.0, 1280.0);
@@ -4374,6 +4466,9 @@ impl HerenessApp {
                                                     .strong(),
                                             );
                                             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                                                if !editing && small_btn(ui, "Назначить").clicked() {
+                                                    assign_request = Some(AssignTargetUi::goal(&root.current.goal_id));
+                                                }
                                                 if !editing && small_btn(ui, "✎ Изменить").clicked() {
                                                     select_after = Some(root.current.goal_id.clone());
                                                     start_edit = Some(GoalEditMode::Edit);
@@ -4419,6 +4514,11 @@ impl HerenessApp {
                                                             view_mode = GoalViewMode::Queue;
                                                         }
                                                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                                                            if !editing && small_btn(ui, "Назначить").clicked() {
+                                                                if let Some(id) = selected_id.as_deref() {
+                                                                    assign_request = Some(AssignTargetUi::goal(id));
+                                                                }
+                                                            }
                                                             if !editing && view_mode == GoalViewMode::Tree && small_btn(ui, "+ Подцель").clicked() {
                                                                 start_edit = Some(GoalEditMode::AddChild);
                                                             }
@@ -4461,6 +4561,11 @@ impl HerenessApp {
                                                                     &mut graph_fit,
                                                                     graph_last_canvas,
                                                                 );
+                                                                if small_btn(ui, "Назначить").clicked() {
+                                                                    if let Some(id) = selected_id.as_deref() {
+                                                                        assign_request = Some(AssignTargetUi::goal(id));
+                                                                    }
+                                                                }
                                                             });
                                                         } else {
                                                             ui.add(
@@ -4497,6 +4602,14 @@ impl HerenessApp {
                                                                         let progress = view.progress(&id);
                                                                         let is_collapsed = collapsed.contains(&id);
                                                                         let is_selected = selected_id.as_deref() == Some(id.as_str());
+                                                                        let assignment_info = assignments_file.as_ref().and_then(|file| {
+                                                                            assignments::assignment_for_goal(file, view, &id).map(|assignment| {
+                                                                                let free = queue_file.as_ref().map(|queue| {
+                                                                                    assignments::free_for_assignment(view, queue, assignment)
+                                                                                }).unwrap_or(0);
+                                                                                (assignment, free)
+                                                                            })
+                                                                        });
                                                                         if let Some(hit) = goal_tree_row_r2_ui(
                                                                             ui,
                                                                             view,
@@ -4507,11 +4620,13 @@ impl HerenessApp {
                                                                             is_selected,
                                                                             queue_summaries.get(&id),
                                                                             !self.reduce_motion,
+                                                                            assignment_info,
                                                                         ) {
                                                                             if !editing {
                                                                                 match hit {
                                                                                     GoalRowHit::Select => select_after = Some(id.clone()),
                                                                                     GoalRowHit::Toggle => toggle_after = Some(id.clone()),
+                                                                                    GoalRowHit::Assign => assign_request = Some(AssignTargetUi::goal(&id)),
                                                                                 }
                                                                             }
                                                                         }
@@ -4536,6 +4651,8 @@ impl HerenessApp {
                                                                 &mut graph_fit,
                                                                 &mut graph_last_canvas,
                                                                 !self.reduce_motion,
+                                                                assignments_file.as_ref(),
+                                                                queue_file.as_ref(),
                                                             );
                                                             if !editing {
                                                                 if let Some(id) = action.select {
@@ -4543,6 +4660,9 @@ impl HerenessApp {
                                                                 }
                                                             if let Some(id) = action.toggle {
                                                                 toggle_after = Some(id);
+                                                            }
+                                                            if let Some(id) = action.assign {
+                                                                assign_request = Some(AssignTargetUi::goal(&id));
                                                             }
                                                         }
                                                         }
@@ -4580,6 +4700,7 @@ impl HerenessApp {
                                                                         &comment_counts,
                                                                         &unread_counts,
                                                                         &mut queue_actions,
+                                                                        assignments_file.as_ref(),
                                                                     );
                                                                 });
                                                         }
@@ -4642,6 +4763,13 @@ impl HerenessApp {
                                                             &mut history_send_requested,
                                                             &mut history_read_requested,
                                                             &mut history_clear_notice,
+                                                            view,
+                                                            assignments_file.as_ref(),
+                                                            &mut assign_request,
+                                                            &mut knowledge_snapshot,
+                                                            knowledge_notice.as_ref(),
+                                                            &mut knowledge_clear_notice,
+                                                            &mut knowledge_action,
                                                         );
                                                         if let Some(mode) = edit_request {
                                                             start_edit = Some(mode);
@@ -4738,6 +4866,25 @@ impl HerenessApp {
 
         self.goal_view = view_mode;
         self.history_draft = history_draft;
+        self.knowledge_refs = knowledge_snapshot;
+        if knowledge_clear_notice { self.knowledge_notice = None; }
+        if let Some((kind, note_id, object_id, object_type)) = knowledge_action {
+            let result = match kind.as_str() {
+                "confirm" => self.knowledge_refs.confirm_suggestion(
+                    &self.knowledge_refs_path, &note_id, &object_id, &object_type, "owner",
+                    "подтверждено владельцем в инспекторе"),
+                "reject" => self.knowledge_refs.reject_suggestion(
+                    &self.knowledge_refs_path, &note_id, &object_id, &object_type, "owner",
+                    "отклонено владельцем в инспекторе"),
+                _ => self.knowledge_refs.append_explicit(
+                    &self.knowledge_refs_path, &note_id, &object_id, &object_type, "owner",
+                    "прикреплено владельцем из инспектора"),
+            };
+            self.knowledge_notice = Some(match result {
+                Ok(()) => ("Справочник: решение сохранено".to_string(), false),
+                Err(err) => (format!("Справочник не сохранён: {err}"), true),
+            });
+        }
         if std::env::var("HERNESS_UI_HISTORY_AUTOSEND").ok().as_deref() == Some("1")
             && !self.history_draft.trim().is_empty()
         {
@@ -4778,6 +4925,13 @@ impl HerenessApp {
                 QueueUiAction::OpenComments(task_id) => {
                     open_comments_request = Some(task_id);
                 }
+                QueueUiAction::AssignTask(task_id) => {
+                    if let Some(task) = self.task_queue.file.as_ref().and_then(|f| {
+                        f.tasks.iter().find(|task| task.id == task_id)
+                    }) {
+                        assign_request = Some(AssignTargetUi::task(&task.goal_id, &task.id));
+                    }
+                }
             }
         }
         if let Some(id) = select_after {
@@ -4798,6 +4952,11 @@ impl HerenessApp {
             if !self.goal_collapsed.remove(&id) {
                 self.goal_collapsed.insert(id);
             }
+        }
+        if let Some(request) = assign_request {
+            self.assign_target = Some(request);
+            self.assign_notice = None;
+            self.assign_autosend = false;
         }
         if clear_notice {
             self.goal_notice = None;
@@ -4890,6 +5049,9 @@ impl HerenessApp {
             self.goal_graph_last_canvas = None;
         } else {
             self.goal_edit = edit_state;
+        }
+        if self.goal_map_open {
+            self.assignment_modal_ui(ctx, view.as_ref(), queue_file.as_ref());
         }
     }
 
@@ -4992,6 +5154,199 @@ impl HerenessApp {
                 self.history_notice = Some((message, false));
             }
             TaskHistorySync::Error(err) => self.history_notice = Some((format!("История не обновлена: {err}"), true)),
+        }
+    }
+
+    /// T-361/D-144: re-read assignments.json by mtime+len. Read-for-lead only;
+    /// this never mutates taskqueue or launches an executor.
+    fn assignments_sync(&mut self) {
+        match self.assignments.sync_from_disk() {
+            AssignmentsSync::Unchanged => {}
+            AssignmentsSync::Reloaded { revision, count, active } => {
+                self.assign_notice = Some((
+                    format!(
+                        "Назначения перечитаны с диска: рев. {revision} · записей {count} · активных {active}"
+                    ),
+                    false,
+                ));
+            }
+            AssignmentsSync::Error(err) => {
+                self.assign_notice = Some((format!("Назначения не обновлены: {err}"), true));
+            }
+        }
+    }
+
+    /// T-361/D-144: compact chooser over the Goal Map. Writes assignments.json
+    /// only; never changes taskqueue, starts workers or accepts work.
+    fn assignment_modal_ui(
+        &mut self,
+        ctx: &egui::Context,
+        view: Option<&goal_map::GoalView>,
+        queue: Option<&taskqueue::TaskQueueFile>,
+    ) {
+        let Some(target) = self.assign_target.clone() else { return; };
+        let (Some(view), Some(queue)) = (view, queue) else { return; };
+        let Some(assignments_file) = self.assignments.file.clone() else {
+            self.goal_notice = Some(("Назначения не прочитаны: проверьте assignments.json.".to_string(), true));
+            self.assign_target = None;
+            return;
+        };
+        let existing = match target.scope_kind {
+            assignments::ScopeKind::Goal => {
+                assignments::assignment_for_goal(&assignments_file, view, &target.goal_id).cloned()
+            }
+            assignments::ScopeKind::Task => target.task_id.as_deref().and_then(|task_id| {
+                assignments::assignment_for_task(&assignments_file, view, queue, task_id).cloned()
+            }),
+        };
+        let free = assignments::free_task_count(
+            view,
+            queue,
+            &target.goal_id,
+            target.task_id.as_deref(),
+        );
+        let goal_title = view
+            .node(&target.goal_id)
+            .map(|node| node.current.statement.clone())
+            .unwrap_or_else(|| target.goal_id.clone());
+        let task_title = target.task_id.as_deref().and_then(|task_id| {
+            queue.tasks.iter().find(|task| task.id == task_id).map(|task| task.title.clone())
+        });
+        let scope_text = match target.scope_kind {
+            assignments::ScopeKind::Goal => format!(
+                "Область: цель «{}» и всё её поддерево (включая выбранную цель).",
+                goal_title
+            ),
+            assignments::ScopeKind::Task => format!(
+                "Область: только эта задача — «{}» ({}).",
+                task_title.as_deref().unwrap_or("задача"),
+                target.task_id.as_deref().unwrap_or("?")
+            ),
+        };
+        let mut agent = self.assign_agent.clone();
+        if !assignments::SLOTS.contains(&agent.as_str()) {
+            agent = "slot-1".to_string();
+        }
+        let mut close = false;
+        let mut clear_notice = false;
+        let mut do_assign = false;
+        let mut action: Option<AssignmentUiAction> = None;
+        let notice = self.assign_notice.clone();
+        let response = egui::Modal::new(egui::Id::new("assignment-modal"))
+            .frame(Frame::new().fill(PANEL)
+                .stroke(Stroke::new(1.0, theme::BORDER_STRONG))
+                .corner_radius(CornerRadius::same(12))
+                .inner_margin(Margin::symmetric(16, 12)))
+            .show(ctx, |ui| {
+                ui.set_width(540.0);
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new("НАЗНАЧИТЬ АГЕНТА").size(herness_ui::typography::px(20.0)).strong().color(TEXT));
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        if small_btn(ui, "Закрыть").clicked() { close = true; }
+                    });
+                });
+                ui.add(Label::new(RichText::new("Назначение — разрешение для будущего dispatch; исполнители и LLM сейчас не запускаются.").color(DIM).size(herness_ui::typography::px(10.5))).wrap());
+                ui.add(Label::new(RichText::new(&scope_text).color(TEXT).size(herness_ui::typography::px(12.0))).wrap());
+                let count_text = if free == 0 { "Свободных задач: 0 — нет свободных задач".to_string() } else { format!("Свободных задач: {free}") };
+                ui.label(RichText::new(count_text).color(if free > 0 { ACCENT } else { WARN }).size(herness_ui::typography::px(12.5)).strong());
+                if let Some((msg, warn)) = &notice {
+                    Frame::new().fill(if *warn { theme::DANGER_TINT } else { theme::INFO_TINT })
+                        .stroke(Stroke::new(1.0, if *warn { theme::DANGER_BORDER } else { theme::INFO_BORDER }))
+                        .corner_radius(CornerRadius::same(6)).inner_margin(Margin::symmetric(8, 4))
+                        .show(ui, |ui| {
+                            ui.horizontal(|ui| {
+                                ui.add(Label::new(RichText::new(msg).color(if *warn { WARN } else { ACCENT }).size(herness_ui::typography::px(11.0))).wrap());
+                                if small_btn(ui, "×").clicked() { clear_notice = true; }
+                            });
+                        });
+                }
+                ui.separator();
+                if let Some(assignment) = &existing {
+                    let state_color = if assignment.state == assignments::AssignmentState::Paused { WARN } else { ACCENT };
+                    ui.label(RichText::new(format!(
+                        "Уже назначено: → {} · {} свободных · {}",
+                        assignments::slot_label(&assignment.agent), free, assignment.state.label()
+                    )).color(state_color).size(herness_ui::typography::px(13.0)).strong());
+                    ui.add(Label::new(RichText::new("Другой агент не может занять эту область, пока назначение не снято. Пауза и снятие останавливают только новые claim; уже взятые задачи не трогаются.").color(DIM).size(herness_ui::typography::px(10.5))).wrap());
+                    ui.horizontal(|ui| {
+                        if assignment.state == assignments::AssignmentState::Active && small_btn(ui, "Пауза").clicked() {
+                            action = Some(AssignmentUiAction::Pause(assignment.id.clone()));
+                        }
+                        if assignment.state == assignments::AssignmentState::Paused && small_btn(ui, "Продолжить").clicked() {
+                            action = Some(AssignmentUiAction::Resume(assignment.id.clone()));
+                        }
+                        if small_btn(ui, "Снять").clicked() {
+                            action = Some(AssignmentUiAction::Cancel(assignment.id.clone()));
+                        }
+                    });
+                } else {
+                    ui.label(RichText::new("КОГО НАЗНАЧИТЬ").color(DIM).size(herness_ui::typography::px(10.0)).strong());
+                    ui.horizontal(|ui| {
+                        for slot in assignments::SLOTS {
+                            ui.selectable_value(
+                                &mut agent,
+                                slot.to_string(),
+                                format!("{} ({slot})", assignments::slot_label(slot)),
+                            );
+                        }
+                    });
+                    ui.add(Label::new(RichText::new("Один агент на область. Повторное назначение того же слота на уже покрытую область не создаёт дубликат; другой слот получит явный конфликт.").color(DIM).size(herness_ui::typography::px(10.0))).wrap());
+                    if ui.add(egui::Button::new("Назначить")).clicked() {
+                        do_assign = true;
+                    }
+                }
+                ui.add_space(2.0);
+                ui.label(RichText::new("Назначение читает главный агент; worker по-прежнему проходит claim → execute → submit → verify → accept.").color(DIM).size(herness_ui::typography::px(10.0)));
+                if ui.input(|i| i.key_pressed(egui::Key::Escape)) { close = true; }
+            });
+        self.assign_agent = agent.clone();
+        if clear_notice { self.assign_notice = None; }
+        if let Some(action) = action {
+            let result = match action {
+                AssignmentUiAction::Pause(id) => self.assignments.pause(&id),
+                AssignmentUiAction::Resume(id) => self.assignments.resume(&id),
+                AssignmentUiAction::Cancel(id) => self.assignments.cancel(&id),
+            };
+            match result {
+                Ok(assignment) => {
+                    self.assign_notice = Some((format!(
+                        "Назначение обновлено: {} · {} · {} свободных",
+                        assignments::slot_label(&assignment.agent),
+                        assignment.state.label(),
+                        free
+                    ), false));
+                }
+                Err(err) => self.assign_notice = Some((format!("Назначение не обновлено: {err}"), true)),
+            }
+        } else if do_assign || (self.assign_autosend && existing.is_none()) {
+            self.assign_autosend = false;
+            let result = match target.scope_kind {
+                assignments::ScopeKind::Goal => self.assignments.assign_goal(view, queue, &target.goal_id, &agent),
+                assignments::ScopeKind::Task => {
+                    match target.task_id.as_deref() {
+                        Some(task_id) => self.assignments.assign_task(view, queue, task_id, &agent),
+                        None => Err(assignments::AssignmentsError::InvalidTarget("нет task_id".to_string())),
+                    }
+                }
+            };
+            match result {
+                Ok(done) => {
+                    let msg = if done.created {
+                        format!("Назначено: → {} · {} свободных", assignments::slot_label(&done.assignment.agent), assignments::free_for_assignment(view, queue, &done.assignment))
+                    } else {
+                        format!("Уже назначено: → {} · {} свободных", assignments::slot_label(&done.assignment.agent), assignments::free_for_assignment(view, queue, &done.assignment))
+                    };
+                    self.goal_notice = Some((msg, false));
+                    self.assign_target = None;
+                    self.assign_notice = None;
+                    self.assign_agent = "slot-1".to_string();
+                }
+                Err(err) => self.assign_notice = Some((format!("Назначение не сохранено: {err}"), true)),
+            }
+        }
+        if close || response.should_close() {
+            self.assign_target = None;
+            self.assign_notice = None;
         }
     }
 
@@ -9016,6 +9371,7 @@ fn goal_tree_row_ui(
                 },
             );
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                ui.add_space(104.0);
                 let count_text = if progress.1 > 0 {
                     format!("{}/{}", progress.0, progress.1)
                 } else if !node.current.task_refs.is_empty() {
@@ -9150,6 +9506,7 @@ fn goal_tree_row_r2_ui(
     selected: bool,
     queue: Option<&QueueSummary>,
     reduce_motion: bool,
+    assignment_info: Option<(&assignments::Assignment, usize)>,
 ) -> Option<GoalRowHit> {
     let goal_id = node.current.goal_id.as_str();
     let status_color = goal_status_color(node.current.status);
@@ -9162,7 +9519,9 @@ fn goal_tree_row_r2_ui(
         56.0
     };
     let queue = queue.filter(|summary| !summary.is_empty());
-    let row_h = base_row_h + if queue.is_some() { 17.0 } else { 0.0 };
+    let row_h = base_row_h
+        + if queue.is_some() { 17.0 } else { 0.0 }
+        + if assignment_info.is_some() { 16.0 } else { 0.0 };
     let (rect, _) = ui.allocate_exact_size(
         egui::vec2(ui.available_width(), row_h),
         egui::Sense::click(),
@@ -9288,7 +9647,7 @@ fn goal_tree_row_r2_ui(
                     .color(status_color)
                     .size(herness_ui::typography::px(if depth == 0 { 12.0 } else { 10.5 })),
             );
-            let text_w = (inner.width() - indent - 40.0 - 154.0).max(100.0);
+            let text_w = (inner.width() - indent - 40.0 - 190.0).max(100.0);
             ui.allocate_ui_with_layout(
                 egui::vec2(text_w, inner.height()),
                 Layout::top_down(Align::LEFT),
@@ -9350,6 +9709,28 @@ fn goal_tree_row_r2_ui(
                             },
                         );
                     }
+                    if let Some((assignment, free)) = assignment_info {
+                        ui.allocate_ui_with_layout(
+                            egui::vec2(text_w, 14.0),
+                            Layout::left_to_right(Align::Center),
+                            |ui| {
+                                let color = if assignment.state == assignments::AssignmentState::Paused { WARN } else { ACCENT };
+                                ui.add(
+                                    Label::new(
+                                        RichText::new(format!(
+                                            "→ {} · {} своб. · {}",
+                                            assignments::slot_label(&assignment.agent),
+                                            free,
+                                            assignment.state.label()
+                                        ))
+                                        .color(color)
+                                        .size(herness_ui::typography::px(9.5)),
+                                    )
+                                    .truncate(),
+                                );
+                            },
+                        );
+                    }
                 },
             );
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -9404,6 +9785,38 @@ fn goal_tree_row_r2_ui(
         ui.make_persistent_id(("goal-row-r2", goal_id)),
         egui::Sense::click(),
     );
+    let assign_rect = egui::Rect::from_min_size(
+        egui::pos2(rect.right() - 100.0, rect.top() + 2.0),
+        egui::vec2(96.0, 24.0),
+    );
+    let assign_hovered = ui.ctx().input(|i| i.pointer.hover_pos())
+        .map(|point| assign_rect.contains(point))
+        .unwrap_or(false);
+    ui.painter().rect_filled(
+        assign_rect,
+        CornerRadius::same(4),
+        if assign_hovered { theme::S1_HOVER } else { theme::S2 },
+    );
+    ui.painter().rect_stroke(
+        assign_rect,
+        CornerRadius::same(4),
+        Stroke::new(1.0, if assign_hovered || selected { ACCENT } else { theme::BORDER }),
+        egui::StrokeKind::Inside,
+    );
+    ui.painter().text(
+        assign_rect.center(),
+        egui::Align2::CENTER_CENTER,
+        "Назначить",
+        egui::FontId::proportional(herness_ui::typography::px(9.5)),
+        if assign_hovered || selected { ACCENT } else { TEXT },
+    );
+    let assign_clicked = response.clicked()
+        && response.interact_pointer_pos()
+            .map(|point| assign_rect.contains(point))
+            .unwrap_or(false);
+    if assign_clicked {
+        return Some(GoalRowHit::Assign);
+    }
     if response.clicked() {
         let hit_caret = response
             .interact_pointer_pos()
@@ -9414,6 +9827,8 @@ fn goal_tree_row_r2_ui(
         } else {
             Some(GoalRowHit::Select)
         }
+    } else if response.secondary_clicked() {
+        Some(GoalRowHit::Assign)
     } else {
         None
     }
@@ -9540,6 +9955,8 @@ fn goal_queue_inspector_task_ui(
     comment_count: usize,
     unread: usize,
     comments_request: &mut Option<String>,
+    assignment: Option<(&assignments::Assignment, usize)>,
+    assign_request: &mut Option<AssignTargetUi>,
 ) {
     let color = goal_queue_state_color(task.state);
     ui.add_space(3.0);
@@ -9575,8 +9992,19 @@ fn goal_queue_inspector_task_ui(
         if small_btn(ui, &if unread > 0 { format!("💬 {comment_count} !{unread}") } else { format!("💬 {comment_count}") }).clicked() {
             *comments_request = Some(task.id.clone());
         }
+        if small_btn(ui, "Назначить").clicked() {
+            *assign_request = Some(AssignTargetUi::task(&task.goal_id, &task.id));
+        }
     });
     let mut meta: Vec<String> = Vec::new();
+    if let Some((assignment, free)) = assignment {
+        meta.push(format!(
+            "→ {} · {} своб. · {}",
+            assignments::slot_label(&assignment.agent),
+            free,
+            assignment.state.label()
+        ));
+    }
     if let Some(worker) = task.worker.as_deref().map(str::trim).filter(|v| !v.is_empty()) {
         meta.push(format!("worker: {worker}"));
     }
@@ -9736,6 +10164,7 @@ fn goal_queue_tab_ui(
     comment_counts: &std::collections::BTreeMap<String, usize>,
     unread_counts: &std::collections::BTreeMap<String, usize>,
     actions: &mut Vec<QueueUiAction>,
+    assignments_file: Option<&assignments::AssignmentsFile>,
 ) {
     let Some(file) = file else {
         ui.label(
@@ -9848,6 +10277,12 @@ fn goal_queue_tab_ui(
         goal_queue_section_label(ui, format!("Очередь · {}", queued.len()), TEXT);
         for (index, task) in queued.iter().enumerate() {
             let number = index + 1;
+            let assignment_info = assignments_file.and_then(|assignments| {
+                assignments::assignment_for_task(assignments, view, file, &task.id).map(|assignment| {
+                    let free = assignments::free_for_assignment(view, file, assignment);
+                    (assignment, free)
+                })
+            });
             let pointer_pos = ui.input(|i| i.pointer.interact_pos());
             let (row_rect, _) = ui.allocate_exact_size(
                 egui::vec2(ui.available_width(), 52.0),
@@ -9900,6 +10335,7 @@ fn goal_queue_tab_ui(
             );
             let mut handle_response: Option<egui::Response> = None;
             let mut row_comment_clicked = false;
+            let mut row_assign_clicked = false;
             let inner = row_rect.shrink2(egui::vec2(7.0, 5.0));
             ui.scope_builder(
                 egui::UiBuilder::new()
@@ -9947,7 +10383,7 @@ fn goal_queue_tab_ui(
                         });
                     }
                     handle_response = Some(handle);
-                    let text_w = (ui.available_width() - 56.0).max(80.0);
+                    let text_w = (ui.available_width() - 132.0).max(80.0);
                     ui.allocate_ui_with_layout(
                         egui::vec2(text_w, 40.0),
                         Layout::top_down(Align::LEFT),
@@ -9967,6 +10403,13 @@ fn goal_queue_tab_ui(
                                 meta.push_str(" · ");
                                 meta.push_str(worker);
                             }
+                            if let Some((assignment, free)) = assignment_info {
+                                meta.push_str(&format!(
+                                    " · → {} · {} своб.",
+                                    assignments::slot_label(&assignment.agent),
+                                    free
+                                ));
+                            }
                             ui.add(
                                 Label::new(
                                     RichText::new(meta)
@@ -9982,6 +10425,9 @@ fn goal_queue_tab_ui(
                         let unread = *unread_counts.get(task.id.as_str()).unwrap_or(&0);
                         if small_btn(ui, &if unread > 0 { format!("💬 {count} !{unread}") } else { format!("💬 {count}") }).clicked() {
                             row_comment_clicked = true;
+                        }
+                        if small_btn(ui, "Назначить").clicked() {
+                            row_assign_clicked = true;
                         }
                         let down = ui.add_enabled(
                             index + 1 < queued.len(),
@@ -10007,7 +10453,9 @@ fn goal_queue_tab_ui(
                 },
             );
             let _ = handle_response;
-            if row_comment_clicked {
+            if row_assign_clicked {
+                actions.push(QueueUiAction::AssignTask(task.id.clone()));
+            } else if row_comment_clicked {
                 actions.push(QueueUiAction::OpenComments(task.id.clone()));
             } else if row_response.clicked() {
                 actions.push(QueueUiAction::SelectGoal(task.goal_id.clone()));
@@ -10149,6 +10597,13 @@ fn goal_inspector_ui(
     history_send_requested: &mut bool,
     history_read_requested: &mut Vec<String>,
     history_clear_notice: &mut bool,
+    view: &goal_map::GoalView,
+    assignments_file: Option<&assignments::AssignmentsFile>,
+    assign_request: &mut Option<AssignTargetUi>,
+    knowledge: &mut KnowledgeRefsStore,
+    knowledge_notice: Option<&(String, bool)>,
+    knowledge_clear_notice: &mut bool,
+    knowledge_action: &mut Option<(String, String, String, String)>,
 ) {
     if !breadcrumb.is_empty() {
         ui.add(
@@ -10175,6 +10630,9 @@ fn goal_inspector_ui(
                 .size(herness_ui::typography::px(12.0)),
         );
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            if small_btn(ui, "Назначить").clicked() {
+                *assign_request = Some(AssignTargetUi::goal(&node.current.goal_id));
+            }
             if small_btn(ui, "✎ Изменить").clicked() {
                 *edit_request = Some(GoalEditMode::Edit);
             }
@@ -10213,6 +10671,38 @@ fn goal_inspector_ui(
                         .size(herness_ui::typography::px(11.0)),
                 );
             });
+            if let Some(assignment) = assignments_file.and_then(|file| {
+                assignments::assignment_for_goal(file, view, &node.current.goal_id)
+            }) {
+                let free = queue_file
+                    .map(|queue| assignments::free_for_assignment(view, queue, assignment))
+                    .unwrap_or(0);
+                let color = if assignment.state == assignments::AssignmentState::Paused { WARN } else { ACCENT };
+                Frame::new()
+                    .fill(theme::INFO_TINT)
+                    .stroke(Stroke::new(1.0, theme::INFO_BORDER))
+                    .corner_radius(CornerRadius::same(6))
+                    .inner_margin(Margin::symmetric(9, 6))
+                    .show(ui, |ui| {
+                        ui.horizontal_wrapped(|ui| {
+                            ui.label(RichText::new("НАЗНАЧЕНИЕ").color(DIM).size(herness_ui::typography::px(10.0)).strong());
+                            ui.label(
+                                RichText::new(format!(
+                                    "→ {} · {} свободных · {}",
+                                    assignments::slot_label(&assignment.agent),
+                                    free,
+                                    assignment.state.label()
+                                ))
+                                .color(color)
+                                .size(herness_ui::typography::px(11.0))
+                                .strong(),
+                            );
+                        });
+                        if small_btn(ui, "Открыть выбор").clicked() {
+                            *assign_request = Some(AssignTargetUi::goal(&node.current.goal_id));
+                        }
+                    });
+            }
             if !node.current.next_step.trim().is_empty() || node.current.status == GoalStatus::Active {
                 ui.add_space(6.0);
                 Frame::new()
@@ -10270,10 +10760,23 @@ fn goal_inspector_ui(
                         .size(herness_ui::typography::px(10.0))
                         .strong(),
                 );
-                for task in queue_tasks {
+                for task in &queue_tasks {
                     let count = *comment_counts.get(task.id.as_str()).unwrap_or(&0);
                     let unread = *unread_counts.get(task.id.as_str()).unwrap_or(&0);
-                    goal_queue_inspector_task_ui(ui, task, reduce_motion, count, unread, comments_request);
+                    let task_assignment = assignments_file.and_then(|file| {
+                        queue_file.and_then(|queue| {
+                            assignments::assignment_for_task(file, view, queue, &task.id)
+                        })
+                    }).map(|assignment| {
+                        let free = queue_file
+                            .map(|queue| assignments::free_for_assignment(view, queue, assignment))
+                            .unwrap_or(0);
+                        (assignment, free)
+                    });
+                    goal_queue_inspector_task_ui(
+                        ui, task, reduce_motion, count, unread, comments_request,
+                        task_assignment, assign_request,
+                    );
                 }
             }
             ui.add_space(4.0);
@@ -10374,6 +10877,12 @@ fn goal_inspector_ui(
                 history_unread_ids, history_draft, history_notice,
                 history_send_requested, history_read_requested, history_clear_notice,
             );
+            if let Some(object_id) = history_object_id {
+                goal_knowledge_refs_ui(
+                    ui, knowledge, object_id, history_is_task, node, tasks, &queue_tasks,
+                    knowledge_notice, knowledge_clear_notice, knowledge_action,
+                );
+            }
         });
 }
 
@@ -10461,6 +10970,120 @@ fn goal_history_panel_ui(
     });
     if ui.input(|i| i.modifiers.command && i.key_pressed(egui::Key::Enter)) && !draft.trim().is_empty() {
         *send_requested = true;
+    }
+}
+
+fn goal_knowledge_refs_ui(
+    ui: &mut egui::Ui,
+    knowledge: &KnowledgeRefsStore,
+    object_id: &str,
+    is_task: bool,
+    node: &goal_map::GoalNode,
+    tasks: &[BoardTask],
+    queue_tasks: &[&taskqueue::QueueTask],
+    notice: Option<&(String, bool)>,
+    clear_notice: &mut bool,
+    action: &mut Option<(String, String, String, String)>,
+) {
+    let mut parts = vec![object_id.to_string()];
+    if is_task {
+        if let Some(task) = queue_tasks.iter().find(|task| task.id == object_id) {
+            parts.push(task.title.clone()); parts.push(task.goal_id.clone()); parts.push(task.note.clone());
+            if let Some(worker) = &task.worker { parts.push(worker.clone()); }
+        }
+        if let Some(task) = tasks.iter().find(|task| task.id == object_id) {
+            parts.push(task.subject.clone()); parts.push(task.description.clone()); parts.push(task.tags.join(" "));
+        }
+    } else if node.current.goal_id == object_id {
+        parts.push(node.current.statement.clone()); parts.push(node.current.done_when.clone());
+        parts.push(node.current.next_step.clone());
+    }
+    let object_type = if is_task { "task" } else { "goal" };
+    let refs = knowledge.relevant_refs(object_id, &parts.join(" "), object_type);
+    let confirmed = refs.iter().filter(|r| r.source != "suggestion").count();
+    let hints = refs.len().saturating_sub(confirmed);
+    ui.add_space(9.0);
+    ui.separator();
+    ui.horizontal_wrapped(|ui| {
+        ui.label(RichText::new(format!("СПРАВОЧНИКИ ПО ТЕМЕ · {confirmed}"))
+            .color(DIM).size(herness_ui::typography::px(10.5)).strong());
+        if hints > 0 {
+            ui.label(RichText::new(format!("+ {hints} подсказок")).color(WARN)
+                .size(herness_ui::typography::px(10.0)).strong());
+        }
+    });
+    if let Some((msg, warn)) = notice {
+        Frame::new().fill(if *warn { theme::DANGER_TINT } else { theme::INFO_TINT })
+            .stroke(Stroke::new(1.0, if *warn { theme::DANGER_BORDER } else { theme::INFO_BORDER }))
+            .corner_radius(CornerRadius::same(6)).inner_margin(Margin::symmetric(8, 4))
+            .show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    ui.add(Label::new(RichText::new(msg).color(if *warn { WARN } else { ACCENT })
+                        .size(herness_ui::typography::px(11.5))).wrap());
+                    if small_btn(ui, "×").clicked() { *clear_notice = true; }
+                });
+            });
+    }
+    if let Some(warning) = &knowledge.warning {
+        ui.label(RichText::new(format!("Справочники не прочитаны: {warning}"))
+            .color(WARN).size(herness_ui::typography::px(10.5)));
+    }
+    if refs.is_empty() {
+        ui.label(RichText::new("Готовых связей и совпадений пока нет; справочник можно прикрепить явно ниже.")
+            .color(DIM).size(herness_ui::typography::px(11.0)));
+    }
+    for r in &refs {
+        let is_suggestion = r.source == "suggestion";
+        Frame::new().fill(if is_suggestion { theme::WARN_TINT } else { theme::S1 })
+            .stroke(Stroke::new(1.0, if is_suggestion { theme::WARN_BORDER } else { theme::BORDER_SUBTLE }))
+            .corner_radius(CornerRadius::same(6)).inner_margin(Margin::symmetric(8, 6))
+            .show(ui, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    let (tag, color) = match r.source.as_str() {
+                        "suggestion" => ("ПОДСКАЗКА · не подтверждена", WARN),
+                        "note_ref" => ("ОБРАТНАЯ ССЫЛКА", ACCENT),
+                        "confirmed" => ("ПОДТВЕРЖДЕНО", OK),
+                        _ => ("ЯВНАЯ СВЯЗЬ", OK),
+                    };
+                    ui.label(RichText::new(tag).color(color).size(herness_ui::typography::px(9.5)).strong());
+                    ui.label(RichText::new(&r.title).color(TEXT).size(herness_ui::typography::px(11.5)).strong());
+                    ui.label(RichText::new(&r.note_id).color(DIM).size(herness_ui::typography::px(9.5)));
+                });
+                if !r.summary.trim().is_empty() {
+                    ui.add(Label::new(RichText::new(&r.summary).color(TEXT).size(herness_ui::typography::px(11.0))).wrap());
+                }
+                if !r.link.trim().is_empty() {
+                    ui.label(RichText::new(&r.link).color(ACCENT).size(herness_ui::typography::px(10.0)));
+                }
+                if !r.reason.trim().is_empty() {
+                    ui.add(Label::new(RichText::new(format!("причина: {}", r.reason)).color(DIM)
+                        .size(herness_ui::typography::px(10.0))).wrap());
+                }
+                if is_suggestion {
+                    ui.horizontal(|ui| {
+                        if small_btn(ui, "Подтвердить").clicked() {
+                            *action = Some(("confirm".into(), r.note_id.clone(), object_id.to_string(), object_type.to_string()));
+                        }
+                        if small_btn(ui, "Отклонить").clicked() {
+                            *action = Some(("reject".into(), r.note_id.clone(), object_id.to_string(), object_type.to_string()));
+                        }
+                    });
+                }
+            });
+        ui.add_space(3.0);
+    }
+    let confirmed_ids: Vec<&str> = refs.iter().filter(|r| r.source != "suggestion")
+        .map(|r| r.note_id.as_str()).collect();
+    let candidates: Vec<&knowledge_refs::KnowledgeNote> = knowledge.catalog.notes.iter()
+        .filter(|n| !confirmed_ids.contains(&n.id.as_str())).collect();
+    if !candidates.is_empty() {
+        ui.collapsing(format!("＋ Прикрепить справочник · {}", candidates.len()), |ui| {
+            for note in candidates {
+                if small_btn(ui, &format!("＋ {} · {}", note.title, note.id)).clicked() {
+                    *action = Some(("attach".into(), note.id.clone(), object_id.to_string(), object_type.to_string()));
+                }
+            }
+        });
     }
 }
 
@@ -11002,6 +11625,7 @@ fn gtd_detail_ui(
 struct GoalGraphAction {
     select: Option<String>,
     toggle: Option<String>,
+    assign: Option<String>,
 }
 
 fn goal_view_tab_ui(ui: &mut egui::Ui, label: &str, active: bool) -> bool {
@@ -11239,6 +11863,8 @@ fn goal_graph_canvas_ui(
     fit: &mut bool,
     last_canvas: &mut Option<egui::Vec2>,
     animate: bool,
+    assignments_file: Option<&assignments::AssignmentsFile>,
+    queue_file: Option<&taskqueue::TaskQueueFile>,
 ) -> GoalGraphAction {
     let mut action = GoalGraphAction::default();
     let layout = goal_graph::layout_with_tasks(view, collapsed, queue_summaries);
@@ -11429,6 +12055,23 @@ fn goal_graph_canvas_ui(
         } else {
             format!("v{}", goal.current.revision)
         };
+        let meta = if let Some(file) = assignments_file {
+            if let Some(assignment) = assignments::assignment_for_goal(file, view, &node.id) {
+                let free = queue_file
+                    .map(|queue| assignments::free_for_assignment(view, queue, assignment))
+                    .unwrap_or(0);
+                format!(
+                    "{} · → {} · {} своб.",
+                    meta,
+                    assignments::slot_label(&assignment.agent),
+                    free
+                )
+            } else {
+                meta
+            }
+        } else {
+            meta
+        };
         let meta_color = if node.collapsed {
             WARN
         } else if goal.current.author == Author::Agent {
@@ -11557,7 +12200,9 @@ fn goal_graph_canvas_ui(
             ui.make_persistent_id(("goal-graph-node", node.id.as_str())),
             egui::Sense::click(),
         );
-        if response.double_clicked() && node.has_children {
+        if response.secondary_clicked() {
+            action.assign = Some(node.id.clone());
+        } else if response.double_clicked() && node.has_children {
             action.toggle = Some(node.id.clone());
         } else if response.clicked() {
             let hit_toggle = response

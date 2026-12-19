@@ -33,6 +33,7 @@ pub mod stream;
 pub mod taskqueue;
 pub mod taskcomments;
 pub mod taskhistory;
+pub mod assignments;
 pub mod theme;
 pub mod typography;
 pub mod ui_modules;
