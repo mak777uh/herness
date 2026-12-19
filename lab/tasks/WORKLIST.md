@@ -1,21 +1,25 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T07:28:19Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T07:42:55Z`.
 
 ## Сводка
-- всего задач: 133
-- open: 40; active: 2; blocked: 62; done: 29
+- всего задач: 136
+- open: 42; active: 3; blocked: 62; done: 29
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-424` — Evidence truth R1: proof states + validate content hashes, append-only supersedes old results, verification_record digest, verify_claims/journal SKIP/UNKNOWN nonzero, portable refs, T-338 result
-  - goal: F-41/F-42/F-43/F-51/F-52/F-53/F-54/F-60/F-63. Proof states asserted/stored/hash-verified/reproduced/accepted; Evidence.validate checks files/digests/content presence, not only format; corrections supersedes with old_hash/author/reason/evidence (T-195/T-196 narrative PASS vs PARTIAL); verification_record includes artifact digest/commit/controls; verify_claims not-runnable UNKNOWN nonzero; verify_journal external signed head/event count/mixed legacy+chained/torn tail/missing nonzero; missing cryptography suites SKIP distinct nonzero not PASS (T-402 anchor exists now); portable content-addressed refs for 298 abs/30 dup audit; publish/honest gap for T-338-result.json. Coordinate T-364/T-402, no silent rewrite of history.  Wide audit v2 §12.7/12.9: preregistered independent review sampling; recover_delivery positive pattern as projection without warm_room/accept/LLM; all four crash windows execute→submit→verify→accept→integrate→notify; proof state denominators (176 PASS ≠ reproduced).
-  - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
+- `T-429` — P0 network search R0 (owner 19.12 validation): minimal host fetch/broker search/open/extract with per-run namespace, pinned peer, allowlist, redirect recheck, provenance/limits; S4 prereg + negative matrix
+  - goal: Owner 19.12.2026: grants full validation to lead for agent coding/search/file-write — do not block on old read-only owner-gated decisions; implement ASAP or reorder queue. Scope for this slice only: P0 network search R0 (owner 19.12 validation): minimal host fetch/broker search/open/extract with per-run namespace, pinned peer, allowlist, redirect recheck, provenance/limits; S4 prereg + negative matrix. Preserve typed refusals, bounds, evidence, rollback; no secret/key handling.
+  - acceptance: Minimal working slice with tests incl negative controls, evidence, report, commit; lead reviews and deploys via active-guard. No new permanent agents/cells.
 
 ## Готовые к взятию (порядок `next`)
 
+- `T-429` · impact 5 · S · tie 998 — P0 network search R0 (owner 19.12 validation): minimal host fetch/broker search/open/extract with per-run namespace, pinned peer, allowlist, redirect recheck, provenance/limits; S4 prereg + negative matrix
+  - acceptance: Minimal working slice with tests incl negative controls, evidence, report, commit; lead reviews and deploys via active-guard. No new permanent agents/cells.
+- `T-252` · impact 5 · M · tie 997 — P1 Dev-режим write/shell (owner 19.12 validated: enable coding/write/search in stages)
+  - acceptance: Legacy-перенос: критерий приёмки не формализован; подтвердить критерий и владельца до взятия (старые completed не переписываются).
 - `T-424` · impact 5 · L · tie 960 — Evidence truth R1: proof states + validate content hashes, append-only supersedes old results, verification_record digest, verify_claims/journal SKIP/UNKNOWN nonzero, portable refs, T-338 result
   - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
 - `T-391` · impact 4 · M · tie 987 — UI P1: corrupted tasks.json fail-closed — recovery_required instead of empty BoardState + mutation; explicit restore from backup
@@ -100,7 +104,8 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-418` — Ask-user strict typed consent: actor/delivery/callId/answers validation Python+Rust, atomic batch · owner: herness-dev · status: claimed
+- `T-427` — P0 Code Workbench R0 (owner 19.12 validation): minimal coding loop — workspace snapshot + anchored single-hunk patch with base_hash/refusal + dry-run diff + test runner; no network/host exec as agent · owner: qwen-codework · status: claimed
+- `T-428` — P0 file-write R0 (owner 19.12 validation): anchored write/create/patch proposal in isolated workspace with base_hash, rollback/snapshot, typed refusal; no host shell · owner: qwen-filewrite · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -208,8 +213,6 @@
   - `Q-0050` (owner, open): Legacy-задача task-95 (in_progress): подтвердить актуальность, владельца и критерий приёмки до взятия. Исходная причина: Владелец снял аксиому Linux. Первичные требования, кандидаты A native, B seL4+Linux guest, C baseline, D native+Linux tool-appliance — docs/KERNEL-CANDIDATES-R2.md. K1: E0 запинить LionsOS 0.4.0/тулчейн/QEMU/диск; E1 минимальный WASI-агент в LionsOS: файл+TCP+журнал без Linux; E2 Linux-гость (libvmm) и/или Linux-хост + Windows-хост-мост: read/search, tool-call, негативный контроль прав; E3 таблица 29 стен/15 механизмов → seL4 caps, TCB, negative controls; E4 verdict PASS/PARTIAL/FAIL/N-A с limitations и выбор H1/H0 или отложить. H1 native leading, H0 fallback; до K1 победителя не объявлять. Не менять активную комнату/root/GUI/историю/ключи/S13/intake; не качать >5GB без решения; диск ~30GB; Morphogenesis в WSL не останавливать; старые части/бэкапы не удалять. | docs/KERNEL-CANDIDATES-R2.md; LionsOS 0.4.0; libvmm 0.2.0; seL4 16.0.0. | E0 PARTIAL 16.12: пины LionsOS 0.4.0 ad4c35ea/seL4 16.0.0 6e7c3b73/Microkit 2.3.0 8780fab8 + SDK 301MB; wasm_test qemu_virt_aarch64, Windows QEMU aarch64; нет clang/lld/zig/nix, sudo недоступен; сборка не начата. E1 not started; оценка 0.5–3GB/1–3ч + 3–6ч; отчёт lab/K1-E0-E1-STATUS.md; жду решения владельца о ресурсах/таргете.
 - `T-251` — D-107: оболочки агентской ОС — seL4/LionsOS гость под Linux/Windows, WASM/WASI/браузер; H3 universal core + разные TCB; разобрать пример владельца
   - `Q-0051` (owner, open): Legacy-задача task-96 (pending): подтвердить актуальность, владельца и критерий приёмки до взятия. Исходная причина: D-107: владелец хочет свою ОС внутри любой ОС, Linux — одна из оболочек; рассмотреть seL4-компоненты не как отдельное ядро/замену хоста. §10 KERNEL-CANDIDATES-R2: seL4 микроядро; LionsOS-компоненты не переносятся как библиотеки; оболочки: bare metal, guest под Linux/Windows (хост-гипервизор), Linux-комната, WASM/WASI/браузер, native process; H3 один core/контракт, разные assurance/TCB; E5/E6 после E0/E1; браузерный путь отдельный TCB, не seL4. Ждать пример микро-ОС в браузере и решение владельца о E0/E5 ресурсах; не смешивать с K1 E0/E1.
-- `T-252` — Dev-режим write/shell (агент сам разрабатывает herness)
-  - `Q-0052` (owner, open): Legacy-задача owner-q1 (owner_gated): подтвердить актуальность, владельца и критерий приёмки до взятия. Исходная причина: Q-1; D-27; не входит в переезд
 - `T-253` — Root-параметризация accept-run/build (убрать жёсткий $root=C:\111\herness): старый --root не изолирован
   - `Q-0053` (owner, open): Legacy-задача root-fix (pending): подтвердить актуальность, владельца и критерий приёмки до взятия. Исходная причина: после S13/task-25 (небольшой срез): убрать жёсткий $root=C:\111\herness в accept-run/build; старый --root не изолирован; нужен до task-5/реальной приёмки
 - `T-316` — P1 Code Workbench R0 offline execution — design/prereg (after S2/S3, before S4)
@@ -228,6 +231,8 @@
   - вопрос не в очереди: MERGED into T-378; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-378.
 - `T-389` — [MERGED -> T-377] UI style gate artifact integration + P1/P2/P3 patches: theme blended contrast, composer relief contract, primary_btn galley; nightly→CI after fixes
   - вопрос не в очереди: MERGED into T-377; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-377.
+- `T-418` — Ask-user strict typed consent: actor/delivery/callId/answers validation Python+Rust, atomic batch
+  - вопрос не в очереди: QUOTA 429 persists after DSH profile edit (qwen-cloud-subscription/deepseek-v4.1-flash-1214); subagent route still qwen-token-plan; need runtime/provider reload
 
 ## Закрытые (последние)
 

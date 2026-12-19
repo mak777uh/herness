@@ -1,12 +1,14 @@
 {
-  "generated_at": "2026-12-19T07:30:52Z",
+  "generated_at": "2026-12-19T07:41:10Z",
   "agents": [
     "herness-dev",
     "room-ui"
   ],
   "max_per_agent": 1,
   "assignments": [],
-  "remaining_open": 40,
-  "unclassified_open": [],
+  "remaining_open": 44,
+  "unclassified_open": [
+    "T-252"
+  ],
   "outbox_file": "lab\\tasks\\board.outbox.jsonl"
 }

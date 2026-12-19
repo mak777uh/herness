@@ -1,16 +1,17 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T07:28:19Z`; задач: 133; open: 40; active: 2; blocked: 62; done: 29; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T07:42:55Z`; задач: 136; open: 42; active: 3; blocked: 62; done: 29; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-424` — Evidence truth R1: proof states + validate content hashes, append-only supersedes old results, verification_record digest, verify_claims/journal SKIP/UNKNOWN nonzero, portable refs, T-338 result
-- acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
+- `T-429` — P0 network search R0 (owner 19.12 validation): minimal host fetch/broker search/open/extract with per-run namespace, pinned peer, allowlist, redirect recheck, provenance/limits; S4 prereg + negative matrix
+- acceptance: Minimal working slice with tests incl negative controls, evidence, report, commit; lead reviews and deploys via active-guard. No new permanent agents/cells.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
-- `T-418` — Ask-user strict typed consent: actor/delivery/callId/answers validation Python+Rust, atomic batch (owner: herness-dev)
+- `T-427` — P0 Code Workbench R0 (owner 19.12 validation): minimal coding loop — workspace snapshot + anchored single-hunk patch with base_hash/refusal + dry-run diff + test runner; no network/host exec as agent (owner: qwen-codework)
+- `T-428` — P0 file-write R0 (owner 19.12 validation): anchored write/create/patch proposal in isolated workspace with base_hash, rollback/snapshot, typed refusal; no host shell (owner: qwen-filewrite)
 
 ## Вопросы, требующие ответа
 
