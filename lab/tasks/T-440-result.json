@@ -1,0 +1,33 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "Two-phase idempotent apply helper implemented with intent journal op_id+canonical input hash fsync before apply, applied receipt fsync, duplicate replay same receipt without second effect, typed InputHashMismatch, crash-intent recovery exactly-once, unread/first-check guards before journal; 5/5 temp-dir tests. Not wired into real callers; no multi-process lock.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-440-evidence/unittest-t440.log",
+      "rc": 0,
+      "sha256": "a4ee05807e599d26acf511e48b28a6e94098619fbd5e3a6f99bddcd90591ee36"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-440-evidence/test_t440_side_effect_apply.py",
+      "rc": 0,
+      "sha256": "4074a004e9ffc29c09ac36252246fc10bf0dee6a91f53abc115e847090dce921"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness\\core\\side_effect_apply.py",
+      "sha256": "332eba6662d44c007d26ffa9676ffe175de94a4ca7e7bd82fa7917ede2cba81d"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-440-EXECUTOR.md",
+      "sha256": "b13d425b6de7f3f8f1a98e5e47be0216755475368e6ec10a977755dcb10b5964"
+    }
+  ],
+  "limitations": "Standalone helper; not integrated with runner/outbox/claims; single-process append only; no external receipt reconciliation.",
+  "ui_evidence": "Backend idempotency helper (no UI): unittest-t440.log 5/5 rc0; source C:/111/herness/core/side_effect_apply.py; report lab/reports/T-440-EXECUTOR.md.",
+  "commit": "f06481d6",
+  "agent_impact": "no",
+  "agent_note": "не влияет: новый локальный helper, существующие контракты не изменены"
+}
