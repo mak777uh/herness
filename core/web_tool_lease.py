@@ -82,6 +82,109 @@ def scope_matches(scope: str, *, agent: str, cell: str, capability: str) -> bool
     return False
 
 
+
+
+@dataclass(frozen=True)
+class LeaseGrant:
+    """T-490 immutable lease grant (DSH: full-action binding, audience, nonce, revocation)."""
+    lease_id: str
+    agent: str
+    cell: str
+    capability: str
+    scope: str
+    ttl_s: float
+    issued_at: float
+    issuer: str
+    audience: str
+    nonce: str
+    action_digest: str
+    budget: int
+    revocation_epoch: int = 1
+    single_use: bool = True
+
+    def status(self, now: float, *, revocation_epoch: int = 1) -> str:
+        if revocation_epoch > self.revocation_epoch:
+            return "revoked"
+        if self.single_use and self.budget <= 0:
+            return "consumed"
+        if now >= self.issued_at + self.ttl_s:
+            return "expired"
+        return "active"
+
+
+def _action_digest(agent: str, cell: str, capability: str, scope: str, action: str) -> str:
+    import hashlib
+    return hashlib.sha256(f"{agent}|{cell}|{capability}|{scope}|{action}".encode("utf-8")).hexdigest()
+
+
+class LeaseGrantTable:
+    """T-490 immutable grant table with atomic check+consume bound to whole action, audience, nonce, revocation epoch and budget. Pure in-memory; NOT wired into runtime/ToolRouter."""
+
+    def __init__(self, *, clock: Callable[[], float] | None = None):
+        self._clock = clock or time.monotonic
+        self._lock = threading.Lock()
+        self._grants: dict[str, LeaseGrant] = {}
+        self._spent_nonces: set[tuple[str, str]] = set()
+        self._revocation_epoch = 1
+        self.receipts: list[dict[str, Any]] = []
+
+    def now(self) -> float:
+        return float(self._clock())
+
+    def issue(self, *, agent: str, cell: str, capability: str, scope: str, ttl_s: float,
+              issuer: str, audience: str, nonce: str, action: str, budget: int = 1,
+              single_use: bool = True) -> LeaseGrant:
+        if not agent or not cell or not capability or not issuer or not audience or not nonce:
+            raise LeaseRefusal("bad-input", "agent, cell, capability, issuer, audience, nonce required")
+        if ttl_s <= 0 or budget <= 0:
+            raise LeaseRefusal("bad-input", "ttl_s and budget must be > 0")
+        if not scope_matches(scope, agent=agent, cell=cell, capability=capability):
+            raise LeaseRefusal("scope-mismatch", "scope does not match request identity")
+        if self._revocation_epoch > 1:
+            self._revocation_epoch += 1
+        digest = _action_digest(agent, cell, capability, scope, action)
+        with self._lock:
+            g = LeaseGrant(lease_id="G-" + uuid.uuid4().hex[:12], agent=agent, cell=cell, capability=capability,
+                           scope=scope, ttl_s=float(ttl_s), issued_at=self.now(), issuer=issuer,
+                           audience=audience, nonce=nonce, action_digest=digest, budget=int(budget),
+                           revocation_epoch=self._revocation_epoch, single_use=single_use)
+            self._grants[g.lease_id] = g
+            return g
+
+    def revoke_all(self) -> int:
+        with self._lock:
+            self._revocation_epoch += 1
+            return self._revocation_epoch
+
+    def consume_bound(self, grant: LeaseGrant, *, agent: str, cell: str, capability: str, scope: str,
+                      audience: str, action: str, nonce: str, now: float | None = None) -> dict[str, Any]:
+        with self._lock:
+            g = self._grants.get(grant.lease_id) or grant
+            current_now = self.now() if now is None else now
+            st = g.status(current_now, revocation_epoch=self._revocation_epoch)
+            codes = {"revoked": "lease-revoked", "expired": "lease-expired", "consumed": "lease-consumed"}
+            if st != "active":
+                raise LeaseRefusal(codes.get(st, "lease-" + st), "grant not active", lease_id=g.lease_id)
+            if (g.agent, g.cell, g.capability, g.scope) != (agent, cell, capability, scope):
+                raise LeaseRefusal("capability-mismatch", "grant identity/scope mismatch", lease_id=g.lease_id)
+            if g.audience != audience:
+                raise LeaseRefusal("audience-mismatch", "audience mismatch", lease_id=g.lease_id)
+            if g.nonce != nonce:
+                raise LeaseRefusal("nonce-mismatch", "nonce mismatch", lease_id=g.lease_id)
+            if (g.lease_id, nonce) in self._spent_nonces:
+                raise LeaseRefusal("lease-consumed", "replay refused (nonce spent)", lease_id=g.lease_id)
+            if _action_digest(agent, cell, capability, scope, action) != g.action_digest:
+                raise LeaseRefusal("action-mismatch", "full-action digest mismatch", lease_id=g.lease_id)
+            self._spent_nonces.add((g.lease_id, nonce))
+            remaining = g.budget - 1
+            self._grants[g.lease_id] = replace(g, budget=remaining, single_use=g.single_use and remaining <= 0)
+            receipt = {"lease_id": g.lease_id, "grant_id": g.lease_id, "agent": agent, "cell": cell,
+                       "capability": capability, "scope": scope, "audience": audience, "action_digest": g.action_digest,
+                       "nonce": nonce, "remaining": remaining, "at": current_now}
+            self.receipts.append(receipt)
+            return receipt
+
+
 class LeaseTable:
     def __init__(self, *, clock: Callable[[], float] | None = None):
         self._clock = clock or time.monotonic

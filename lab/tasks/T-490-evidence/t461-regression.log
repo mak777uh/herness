@@ -1,0 +1,14 @@
+test_adapter_against_tool_map (__main__.LeaseTests.test_adapter_against_tool_map) ... ok
+test_capability_and_agent_mismatch (__main__.LeaseTests.test_capability_and_agent_mismatch) ... ok
+test_consume_atomic_concurrent_single_use (__main__.LeaseTests.test_consume_atomic_concurrent_single_use) ... ok
+test_invalid_inputs (__main__.LeaseTests.test_invalid_inputs) ... ok
+test_issue_check_consume_expire (__main__.LeaseTests.test_issue_check_consume_expire) ... ok
+test_revoke_invalidates_and_bumps_generation (__main__.LeaseTests.test_revoke_invalidates_and_bumps_generation) ... ok
+test_scope_mismatch_rejected_at_issue (__main__.LeaseTests.test_scope_mismatch_rejected_at_issue) ... ok
+test_single_use_replay_refused (__main__.LeaseTests.test_single_use_replay_refused) ... ok
+test_snapshot_and_serialization (__main__.LeaseTests.test_snapshot_and_serialization) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.052s
+
+OK

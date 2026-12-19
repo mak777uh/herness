@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T19:11:26Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T19:13:19Z`.
 
 ## Сводка
 - всего задач: 207
-- open: 12; active: 4; blocked: 63; done: 128
+- open: 11; active: 4; blocked: 63; done: 129
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -19,8 +19,6 @@
 - `T-487` · impact 4 · M · tie 999 — P0 NETWORK-SEARCH: canonical R0 offline tests RED (fix failures/errors) and enforce socket-attempt guard (zero sockets, N/A!=PASS)
   - acceptance: Tests rc0 temp/no live network; evidence/report/commit; honest PASS/PARTIAL.
 - `T-488` · impact 4 · M · tie 999 — P0 NETWORK-SEARCH: remove browser anti-bot bypass; challenge => typed refusal, no automatic browser fallback/personal profile without explicit owner consent
-  - acceptance: Tests rc0 temp/no live network; evidence/report/commit; honest PASS/PARTIAL.
-- `T-490` · impact 4 · M · tie 999 — P0 NETWORK-SEARCH: capability lease/bridge — immutable lease + atomic check-and-consume in actuator, full-action binding (scope/TTL/budget/audience/nonce/revocation)
   - acceptance: Tests rc0 temp/no live network; evidence/report/commit; honest PASS/PARTIAL.
 - `T-491` · impact 4 · M · tie 999 — P0 NETWORK-SEARCH: unified fail-closed egress gateway for HTTP/browser/provider/redirect; separate robots policy vs provider terms vs destination allowlist (robots 5xx/timeout != allow)
   - acceptance: Tests rc0 temp/no live network; evidence/report/commit; honest PASS/PARTIAL.
@@ -179,6 +177,7 @@
 
 ## Закрытые (последние)
 
+- `T-490` — PARTIAL · 2026-12-19T19:13:19Z — P0 NETWORK-SEARCH: capability lease/bridge — immutable lease + atomic check-and-consume in actuator, full-action binding (scope/TTL/budget/audience/nonce/revocation)
 - `T-497` — PASS · 2026-12-19T19:08:49Z — P2 TASKBOARD-REVISION-CAS: add revision/CAS + writeScopes advisory prefixes (+ optional event log/replay) to TaskBoard per DSH agent-team.md
 - `T-495` — PARTIAL · 2026-12-19T18:59:24Z — Automation timers tab in herness-ui (owner 19.12): button "Задачи автоматизации" near Входящие/Задачи/Заметки; modal with switcher Этот агент / Все агенты; human summary of timers (task, agent/session, repeat, next run, runs, enabled); toggle/run now/delete/open schedule; herness-ui-rs commit 8481cc0, build + headless test passed
 - `T-489` — PARTIAL · 2026-12-19T18:46:05Z — P0 NETWORK-SEARCH: CallController budget — reserve before contact, refund ONLY on proven no external contact; no refund on timeout/ambiguous send; durable anti-replay
@@ -198,7 +197,6 @@
 - `T-472` — PASS · 2026-12-19T17:53:06Z — GAS/GOS/GUS coordination v0.2: update compat pin to 73885bac + re-run bilateral kit 18/18 + docs/COORDINATION-GAS.md handoff (owner will pass file; no external message sent)
 - `T-468` — PARTIAL · 2026-12-19T17:52:30Z — ORCA FULL AUDIT (owner 19.12): полный неспешный аудит stablyai/orca — код, плагины, архитектура, функции, платформа desktop/mobile/remote и bots/subscription; выбрать всё интересное для Herness и предложить как забрать себе (отчёт + план + прототип-срезы)
 - `T-470` — PARTIAL · 2026-12-19T17:51:17Z — ORCA SUBTASK: CORE ARCHITECTURE & CODE deep dive (stablyai/orca)
-- `T-469` — PARTIAL · 2026-12-19T17:49:20Z — ORCA SUBTASK: PLUGINS & EXTENSION SYSTEM deep dive (stablyai/orca)
 
 ## Stuck-guard
 

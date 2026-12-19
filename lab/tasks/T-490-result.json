@@ -1,0 +1,31 @@
+{
+  "verdict": "PARTIAL",
+  "slice": "T-490 goal round 3/256: immutable LeaseGrant + LeaseGrantTable atomic consume_bound (action digest/audience/nonce/revocation epoch/budget, receipts) in core/web_tool_lease.py; tests 5/5 + legacy T-461 9/9; helper only, NOT wired into ToolRouter/actuator",
+  "agent_impact": "yes",
+  "agent_note": "web_tool_lease.py additive classes LeaseGrant (frozen dataclass) and LeaseGrantTable.consume_bound; legacy CapabilityLease/LeaseTable untouched (mutable for legacy tests) — frozen grant is separate new API; pure in-memory no runtime wiring",
+  "agent_evidence": [
+    "contract: core/web_tool_lease.py adds frozenset LeaseGrant(lease_id, agent, cell, capability, scope, ttl_s, issued_at, issuer, audience, nonce, action_digest, budget, revocation_epoch, single_use) and LeaseGrantTable(issue, revoke_all, consume_bound) with receipts; _action_digest sha256(agent|cell|capability|scope|action)",
+    "schema: additive dataclasses; existing SCHEMA herness.web-tool-lease.v1 legacy unchanged; legacy tests 9/9 pass",
+    "positive: tests/test_t490_lease_grant.py 5/5 OK — frozen immutability, success receipt/replay refused even new grant with spent nonce, audience/nonce/action/scope mismatches, expired/revoked, 8-thread concurrent consume_bound exactly 1 receipt",
+    "negative: mutation of frozen grant raises FrozenInstanceError; replay/duplicate nonce raises lease-consumed; wrong audience/nonce/action/scope raise typed LeaseRefusal codes; expired/revoked refused"
+  ],
+  "reason": "Implemented DSH/AUDIT-25 Q17/Q23 T-490 helper upgrade: immutable LeaseGrant + LeaseGrantTable with atomic check+consume bound to whole action digest, audience, nonce, revocation epoch, budget and receipts. Pure in-memory; legacy LeaseTable/CapabilityLease preserved unchanged. Added tests; T-490 claimed lead finished PARTIAL (not wired to ToolRouter/actuator, no durable persisted anti-replay).",
+  "limitations": "Pure in-memory helper; NOT wired into ToolRouter/actuator or actual web/request flow; _spent_nonces is in-memory (not durable across process restart, contrary audit durable anti-replay); revoke_all is global epoch not per-lease revocation; receipts unsigned (no issuer signature); action_digest is canonical string hash not HTTP request binding; old mutable CapabilityLease remains for legacy compatibility. No real network/secrets touched.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "core/web_tool_lease.py",
+      "sha256": "0538c671c846cdca468b23c711235a0b6b759d76f6f1c6ce25d6149e6165884b"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_t490_lease_grant.py",
+      "sha256": "4216c6217f81a9704e4f41d4150d43b07b087f591a7cef4c2e6fb40ecf369c97"
+    },
+    {
+      "kind": "test",
+      "ref": "python tests/test_t490_lease_grant.py -> 5 tests OK; legacy test_t461_web_tool_lease.py 9/9 OK",
+      "rc": 0
+    }
+  ]
+}
