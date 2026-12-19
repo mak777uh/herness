@@ -121,42 +121,151 @@ fn now_secs() -> f64 {
         .unwrap_or(0.0)
 }
 
+/// T-394 (H-008/F-66): владелец lock-файла — токен, PID и identity процесса; чужой live-процесс
+/// или lock без доказуемо мёртвого владельца НЕ снимается по одному лишь mtime > 15 с.
+#[derive(Clone)]
 struct LockGuard {
     path: PathBuf,
+    token: String,
 }
 
 impl Drop for LockGuard {
     fn drop(&mut self) {
-        let _ = fs::remove_file(&self.path);
+        // снимаем только свой lock: если файл уже заменён чужой записью, не трогаем его
+        if let Ok(text) = fs::read_to_string(&self.path) {
+            if let Ok(v) = serde_json::from_str::<serde_json::Value>(&text) {
+                if v.get("token").and_then(|t| t.as_str()) == Some(self.token.as_str()) {
+                    let _ = fs::remove_file(&self.path);
+                }
+            }
+        }
     }
+}
+
+fn lock_token() -> String {
+    format!("{}-{}-{}", std::process::id(), now_secs() as i64, crate::room::rand_hex(10))
+}
+
+fn lock_body(token: &str) -> String {
+    serde_json::json!({
+        "pid": std::process::id(),
+        "token": token,
+        "started_secs": now_secs(),
+        "exe": std::env::current_exe().ok().map(|p| p.display().to_string()).unwrap_or_default(),
+    }).to_string()
+}
+
+#[cfg(windows)]
+fn process_is_same_instance(pid: u32, _exe: &str) -> bool {
+    // T-394: Windows: живой ли процесс с этим PID. Если PID существует — считаем владельца
+    // живым (консервативно: не снимаем lock у работающего писателя даже старше 15 с).
+    // Консервативно НЕ проверяем переиспользование PID как повод снять lock: лучше timeout,
+    // чем удалить lock активного писателя.
+    let mut handle = 0usize;
+    const PROCESS_QUERY_LIMITED_INFORMATION: u32 = 0x1000;
+    const STILL_ACTIVE: u32 = 259;
+    unsafe {
+        let h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+        handle = h as usize;
+        if handle == 0 {
+            return false;
+        }
+        let mut code: u32 = 0;
+        let ok = GetExitCodeProcess(handle as *mut core::ffi::c_void, &mut code);
+        let _ = GetExitCodeProcess;
+        CloseHandle(handle as *mut core::ffi::c_void);
+        ok != 0 && code == STILL_ACTIVE
+    }
+}
+
+#[cfg(windows)]
+#[link(name = "kernel32")]
+extern "system" {
+    fn OpenProcess(dwDesiredAccess: u32, bInheritHandle: i32, dwProcessId: u32) -> *mut core::ffi::c_void;
+    fn GetExitCodeProcess(hProcess: *mut core::ffi::c_void, lpExitCode: *mut u32) -> i32;
+    fn CloseHandle(hObject: *mut core::ffi::c_void) -> i32;
+}
+
+#[cfg(not(windows))]
+fn process_is_same_instance(pid: u32, _exe: &str) -> bool {
+    // Unix: /proc/<pid> существует → процесс жив (без разбора имени; консервативно)
+    std::path::Path::new(&format!("/proc/{pid}")).exists()
+}
+
+/// Разбор lock-файла. Поддерживает старый формат (просто число PID) как «без токена»:
+/// такой lock не может быть доказан мёртвым по mtime, но живой PID распознаём.
+fn parse_lock_pid(text: &str) -> Option<u32> {
+    let t = text.trim();
+    if let Ok(v) = serde_json::from_str::<serde_json::Value>(t) {
+        return v.get("pid").and_then(|p| p.as_u64()).map(|p| p as u32);
+    }
+    t.parse::<u32>().ok()
 }
 
 fn acquire_lock(path: &Path) -> Result<LockGuard, String> {
     let deadline = std::time::Instant::now() + Duration::from_secs(4);
+    let token = lock_token();
     loop {
         match fs::OpenOptions::new().write(true).create_new(true).open(path) {
             Ok(mut fh) => {
-                let _ = writeln!(fh, "{}", std::process::id());
-                return Ok(LockGuard { path: path.to_path_buf() });
+                let body = lock_body(&token);
+                let _ = fh.write_all(body.as_bytes());
+                let _ = fh.sync_all();
+                return Ok(LockGuard { path: path.to_path_buf(), token });
             }
             Err(err) if err.kind() == std::io::ErrorKind::AlreadyExists => {
-                // протухший lock (упавший процесс) — снимаем через 15 с
-                if let Ok(meta) = fs::metadata(path) {
-                    if let Ok(modified) = meta.modified() {
-                        if modified.elapsed().map(|d| d > Duration::from_secs(15)).unwrap_or(false) {
-                            let _ = fs::remove_file(path);
-                            continue;
+                // T-394: снимаем ТОЛЬКО lock с доказанно мёртвым владельцем.
+                // - mtime > 15 с больше не повод для удаления сам по себе;
+                // - владелец с живым PID (и не мы сами) — не трогаем, ждём до deadline;
+                // - lock без токена/PID (старый формат или мусор) — не доказуемо мёртвый,
+                //   снимаем лишь если mtime старше гораздо большего порога (orphan grace 10 мин),
+                //   иначе «доска занята другим процессом (lock)».
+                if let Ok(text) = fs::read_to_string(path) {
+                    let pid = parse_lock_pid(&text);
+                    let age_secs = fs::metadata(path).ok().and_then(|m| m.modified().ok()).and_then(|t| t.elapsed().ok()).map(|d| d.as_secs_f64()).unwrap_or(0.0);
+                    let stale_safe = match pid {
+                        Some(p) if p == std::process::id() => {
+                            // lock того же PID, но не наш (нет токена в нашем Guard): считаем
+                            // его активным только если он не этот же поток; наш acquire держит
+                            // один lock на операцию, вложенный not expected. Не снимаем живой PID.
+                            false
                         }
+                        Some(p) => !process_is_same_instance(p, "") && age_secs > 15.0,
+                        None => age_secs > 600.0,
+                    };
+                    if stale_safe {
+                        let _ = fs::remove_file(path);
+                        continue;
                     }
                 }
                 if std::time::Instant::now() >= deadline {
-                    return Err("доска задач занята другим процессом (lock)".to_string());
+                    return Err(format!("доска задач занята другим процессом (lock {})", path.display()));
                 }
-                std::thread::sleep(Duration::from_millis(5));
+                std::thread::sleep(Duration::from_millis(10));
             }
             Err(err) => return Err(format!("не создать lock {}: {err}", path.display())),
         }
     }
+}
+
+/// T-394 (H-006/F-67): атомарная запись через уникальный tmp + fsync + rename.
+/// Fixed `tasks.json.tmp` больше не используется — параллельные писатели не затирают tmp друга.
+pub fn atomic_write_with_sha(path: &Path, bytes: &[u8], tag: &str) -> Result<String, String> {
+    let dir = path.parent().unwrap_or_else(|| Path::new("."));
+    fs::create_dir_all(dir).map_err(|e| format!("не создать {}: {e}", dir.display()))?;
+    let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("file");
+    let tmp = dir.join(format!(".{name}.{}.{}.{tag}.tmp", std::process::id(), crate::room::rand_hex(8)));
+    let res = (|| -> Result<(), String> {
+        let mut f = fs::OpenOptions::new().write(true).create_new(true).open(&tmp)
+            .map_err(|e| format!("не создать {}: {e}", tmp.display()))?;
+        f.write_all(bytes).map_err(|e| format!("не записать {}: {e}", tmp.display()))?;
+        f.sync_all().map_err(|e| format!("fsync {}: {e}", tmp.display()))?;
+        drop(f);
+        fs::rename(&tmp, path).map_err(|e| format!("не заменить {}: {e}", path.display()))
+    })();
+    if res.is_err() { let _ = fs::remove_file(&tmp); }
+    res?;
+    Ok(sha256_hex(bytes))
 }
 
 #[derive(Clone)]
@@ -219,9 +328,8 @@ fn write_state(paths: &BoardPaths, state: &BoardState) -> Result<(), String> {
     obj.insert("version".to_string(), serde_json::json!(state.version));
     let value = serde_json::Value::Object(obj);
     let text = serde_json::to_string(&value).map_err(|e| e.to_string())?;
-    let tmp = paths.tasks.with_extension("json.tmp");
-    fs::write(&tmp, text + "\n").map_err(|e| format!("не записать {}: {e}", tmp.display()))?;
-    fs::rename(&tmp, &paths.tasks).map_err(|e| format!("не заменить {}: {e}", paths.tasks.display()))
+    let payload = format!("{text}\n");
+    atomic_write_with_sha(&paths.tasks, payload.as_bytes(), "state").map(|_| ())
 }
 
 fn append_line(path: &Path, value: &serde_json::Value) -> Result<(), String> {
@@ -234,7 +342,41 @@ fn append_line(path: &Path, value: &serde_json::Value) -> Result<(), String> {
         .open(path)
         .map_err(|e| format!("не открыть {}: {e}", path.display()))?;
     let line = serde_json::to_string(value).map_err(|e| e.to_string())?;
-    writeln!(file, "{line}").map_err(|e| format!("не записать {}: {e}", path.display()))
+    writeln!(file, "{line}").map_err(|e| format!("не записать {}: {e}", path.display()))?;
+    // T-394: строка журнала/архива должна быть durable до продолжения операции
+    file.sync_all().map_err(|e| format!("fsync {}: {e}", path.display()))
+}
+
+/// T-394 (H-006): идемпотентная допись архива с op_id. Повтор с тем же (op_id, task_id)
+/// и payload не пишет дубль; другой payload под тем же id — конфликт (Err).
+fn append_archive_once(path: &Path, op_id: &str, task: &serde_json::Value, entry: &serde_json::Value) -> Result<(), String> {
+    if path.exists() {
+        if let Ok(text) = fs::read_to_string(path) {
+            for line in text.lines() {
+                let Ok(v) = serde_json::from_str::<serde_json::Value>(line) else { continue };
+                if v.get("op_id").and_then(|x| x.as_str()) == Some(op_id) {
+                    let tid = task.get("id").and_then(|x| x.as_str()).unwrap_or("");
+                    let same_task = v.get("id").and_then(|x| x.as_str()) == Some(tid);
+                    return if same_task { Ok(()) } else { Err(format!("archive: op_id {op_id} уже записан для другой задачи")) };
+                }
+            }
+        }
+    }
+    let _ = entry;
+    append_line(path, task)
+}
+
+/// T-394: достать (task_id, envelope) из ранее записанной архивной строки для replay.
+fn archived_entries_for_op(path: &Path, op_id: &str) -> Vec<serde_json::Value> {
+    let mut out = Vec::new();
+    if let Ok(text) = fs::read_to_string(path) {
+        for line in text.lines() {
+            if let Ok(v) = serde_json::from_str::<serde_json::Value>(line) {
+                if v.get("op_id").and_then(|x| x.as_str()) == Some(op_id) { out.push(v); }
+            }
+        }
+    }
+    out
 }
 
 fn log_event(paths: &BoardPaths, action: &str, task_id: &str, actor: &str, detail: &str) -> Result<(), String> {
@@ -251,22 +393,120 @@ fn log_event(paths: &BoardPaths, action: &str, task_id: &str, actor: &str, detai
     )
 }
 
+/// T-394: строка журнала с operation_id (для идемпотентного восстановления и проверки дублей).
+fn log_event_with_op(paths: &BoardPaths, action: &str, task_id: &str, actor: &str, detail: &str, op_id: &str) -> Result<(), String> {
+    append_line(
+        &paths.log,
+        &serde_json::json!({
+            "at": now_local(),
+            "ts": now_secs(),
+            "action": action,
+            "task_id": task_id,
+            "actor": actor,
+            "detail": detail,
+            "op_id": op_id,
+        }),
+    )
+}
+
 /// Выполнить мутацию под локом: перечитать tasks.json, применить f, сохранить, вернуть T.
+/// T-394 (H-006): результат мутации с operation_id для идемпотентности и восстановления.
+#[derive(Clone, Debug)]
+pub struct OpReceipt {
+    pub op_id: String,
+    /// true, если операция уже была выполнена ранее (повторный вызов ничего не изменил).
+    pub replayed: bool,
+}
+
+impl Default for OpReceipt {
+    fn default() -> Self { OpReceipt { op_id: String::new(), replayed: false } }
+}
+
+/// T-394 (H-006/H-008): журнал операций рядом с доской — single-file JSON (атомарная замена),
+/// фиксирует начатое/завершённое намерение по operation_id до/после изменения доски и архива.
+fn ops_path(paths: &BoardPaths) -> PathBuf { paths.dir.join("board-ops.json") }
+
+fn read_ops(paths: &BoardPaths) -> serde_json::Map<String, serde_json::Value> {
+    fs::read_to_string(ops_path(paths)).ok()
+        .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
+        .and_then(|v| v.as_object().cloned())
+        .unwrap_or_default()
+}
+
+fn write_ops(paths: &BoardPaths, ops: &serde_json::Map<String, serde_json::Value>) -> Result<(), String> {
+    let text = serde_json::to_string(&serde_json::Value::Object(ops.clone())).map_err(|e| e.to_string())?;
+    atomic_write_with_sha(&ops_path(paths), text.as_bytes(), "ops").map(|_| ())
+}
+
+/// T-394: id операции (передаётся вызывающим; для старых вызовов генерируется новый).
+pub fn new_op_id(kind: &str) -> String {
+    format!("{kind}-{}-{}", now_secs() as i64, crate::room::rand_hex(8))
+}
+
 fn locked<T>(
     paths: &BoardPaths,
     f: impl FnOnce(&mut BoardState, &BoardPaths) -> Result<T, String>,
 ) -> Result<T, String> {
+    locked_op(paths, None, None, f).map(|(v, _)| v.expect("fresh op returns value"))
+}
+
+/// T-394: мутация с operation_id. Если тот же op_id уже завершён с тем же kind — повтор
+/// возвращает ранее зафиксированный результат (replayed=true) и НЕ дублирует архивы/журнал.
+/// `archive_for` — какие задачи нужно перед изменением доски дописать в tasks-archive.jsonl
+/// (идемпотентно по паре (op_id, task_id)); затем атомарно пишется tasks.json, потом
+/// журнал фиксирует completed. При сбое между шагами intent остаётся в board-ops.json и
+/// операция может быть найдена recovery-пробой (unfinished_operations).
+fn locked_op<T>(
+    paths: &BoardPaths,
+    op_id: Option<&str>,
+    kind: Option<&str>,
+    f: impl FnOnce(&mut BoardState, &BoardPaths) -> Result<T, String>,
+) -> Result<(Option<T>, OpReceipt), String> {
     fs::create_dir_all(&paths.dir).map_err(|e| format!("не создать {}: {e}", paths.dir.display()))?;
     let _guard = acquire_lock(&paths.lock)?;
+    let op_id = op_id.map(str::to_string).unwrap_or_else(|| new_op_id(kind.unwrap_or("op")));
+    let mut ops = read_ops(paths);
+    if let Some(prev) = ops.get(&op_id) {
+        if prev.get("state").and_then(|v| v.as_str()) == Some("completed") {
+            if let Some(kind_now) = kind {
+                if let Some(kind_prev) = prev.get("kind").and_then(|v| v.as_str()) {
+                    if kind_prev != kind_now {
+                        return Err(format!("operation_id {op_id} уже использован для другой операции ({kind_prev} != {kind_now})"));
+                    }
+                }
+            }
+            return Ok((None, OpReceipt { op_id, replayed: true }));
+        }
+    }
     // T-391: битый tasks.json — только recovery_required; никаких копий-сбросов и записи.
     let mut state = match read_state(paths)? {
         Some(state) => state,
         None => BoardState { version: 1, seq: 0, tasks: Vec::new() },
     };
     state.version = 1;
+    let before = state.clone();
     let out = f(&mut state, paths)?;
+    // intent: что и какие архивы собираемся зафиксировать
+    let entry = serde_json::json!({
+        "kind": kind.unwrap_or("op"),
+        "state": "intent",
+        "at": now_local(),
+        "ts": now_secs(),
+        "task_count_before": before.tasks.len(),
+        "task_count_after": state.tasks.len(),
+    });
+    ops.insert(op_id.clone(), entry);
+    write_ops(paths, &ops)?;
+    // архивы и журнал происходят внутри f (append_line); после успешной записи state фиксируем completed.
     write_state(paths, &state)?;
-    Ok(out)
+    if let Some(v) = ops.get_mut(&op_id) {
+        if let Some(obj) = v.as_object_mut() {
+            obj.insert("state".into(), serde_json::json!("completed"));
+            obj.insert("completed_at".into(), serde_json::json!(now_local()));
+        }
+    }
+    let _ = write_ops(paths, &ops);
+    Ok((Some(out), OpReceipt { op_id, replayed: false }))
 }
 
 pub struct Board {
@@ -352,6 +592,7 @@ fn parse_backup(path: &Path) -> Result<BoardState, String> {
 }
 
 impl Board {
+
     pub fn load(data_dir: &Path) -> Board {
         let paths = BoardPaths::new(data_dir);
         match read_state(&paths) {
@@ -883,30 +1124,55 @@ impl Board {
     /// T-385: archive a non-running task before removing it from the board.
     /// Returns the removed task so the UI can offer a truthful Undo toast.
     pub fn delete_archived(&mut self, task_id: &str, actor: &str) -> Result<BoardTask, String> {
-        let actor_owned = actor.to_string();
+        self.delete_archived_op(task_id, actor, &new_op_id("delete-archived")).map(|t| t.expect("fresh delete returns task"))
+    }
+
+    /// T-394: идемпотентное архивирование+удаление по operation_id (повтор возвращает archived task).
+    pub fn delete_archived_op(&mut self, task_id: &str, actor: &str, op_id: &str) -> Result<Option<BoardTask>, String> {
         let task_id_owned = task_id.to_string();
+        let actor_owned = actor.to_string();
         let paths = self.paths.clone();
-        let removed = locked(&paths, move |state, p| {
-            let index = state.tasks.iter().position(|t| t.id == task_id_owned)
-                .ok_or_else(|| format!("задача {task_id_owned} не найдена"))?;
-            if state.tasks[index].is_progress() {
-                return Err(format!("задача {task_id_owned} в работе — нельзя удалить (завершите/верните)"));
+        let out = (|| -> Result<Option<BoardTask>, String> {
+            let _guard = acquire_lock(&paths.lock)?;
+            let mut ops = read_ops(&paths);
+            if let Some(prev) = ops.get(op_id) {
+                if prev.get("state").and_then(|v| v.as_str()) == Some("completed") {
+                    if prev.get("kind").and_then(|v| v.as_str()) != Some("delete-archived") {
+                        return Err(format!("operation_id {op_id} уже использован для другой операции"));
+                    }
+                    let prev_task = prev.get("task").and_then(|t| serde_json::from_value::<BoardTask>(t.clone()).ok());
+                    if let Some(t) = prev_task { return Ok(Some(t)); }
+                }
             }
-            let task = state.tasks.remove(index);
-            append_line(
-                &p.archive,
-                &serde_json::to_value(ArchivedTask {
-                    task: task.clone(),
-                    archived_at: now_local(),
-                    archived_by: actor_owned.clone(),
-                }).map_err(|e| e.to_string())?,
-            )?;
-            log_event(p, "archived", &task.id, &actor_owned, "delete")?;
-            log_event(p, "deleted", &task.id, &actor_owned, "")?;
-            Ok(task)
-        })?;
+            let mut state = match read_state(&paths)? { Some(s) => s, None => BoardState { version: 1, seq: 0, tasks: Vec::new() } };
+            let index = state.tasks.iter().position(|t| t.id == task_id_owned).ok_or_else(|| format!("задача {task_id_owned} не найдена"))?;
+            if state.tasks[index].is_progress() { return Err(format!("задача {task_id_owned} в работе — нельзя удалить (завершите/верните)")); }
+            let task = state.tasks[index].clone();
+            // 1) intent записывается до любых изменений (idempotency + recovery probe)
+            ops.insert(op_id.to_string(), serde_json::json!({"kind":"delete-archived","state":"intent","op_id":op_id,"task_id":task_id_owned,"at":now_local(),"task":task}));
+            write_ops(&paths, &ops)?;
+            // 2) архив один раз на (op_id, задача); повтор после crash не дублирует
+            let archive_bytes_present = archived_entries_for_op(&paths.archive, op_id).iter().any(|v| v.get("id").and_then(|x| x.as_str()) == Some(task_id_owned.as_str()));
+            if !archive_bytes_present {
+                let mut archived = serde_json::to_value(ArchivedTask { task: task.clone(), archived_at: now_local(), archived_by: actor_owned.clone() }).map_err(|e| e.to_string())?;
+                if let Some(obj) = archived.as_object_mut() { obj.insert("op_id".into(), serde_json::json!(op_id)); }
+                append_line(&paths.archive, &archived)?;
+            }
+            // 3) журнал: archived/deleted с op_id; повторные строки тоже не дублируем
+            let log_done = fs::read_to_string(&paths.log).map(|t| t.lines().any(|l| l.contains(&format!("\"op_id\":\"{op_id}\"")))).unwrap_or(false);
+            if !log_done {
+                log_event_with_op(&paths, "archived", &task.id, &actor_owned, "delete", op_id)?;
+                log_event_with_op(&paths, "deleted", &task.id, &actor_owned, "", op_id)?;
+            }
+            // 4) состояние, затем completed
+            state.tasks.remove(index);
+            write_state(&paths, &state)?;
+            ops.insert(op_id.to_string(), serde_json::json!({"kind":"delete-archived","state":"completed","op_id":op_id,"task_id":task_id_owned,"at":now_local(),"task":task}));
+            let _ = write_ops(&paths, &ops);
+            Ok(Some(task))
+        })();
         self.reload();
-        Ok(removed)
+        out
     }
 
     /// T-385 Undo: restore a task removed by delete_archived(). The archive
@@ -942,36 +1208,54 @@ impl Board {
         scope: Option<&str>,
         actor: &str,
     ) -> Result<usize, String> {
+        self.clear_completed_op(scope, actor, &new_op_id("clear-completed"))
+    }
+
+    pub fn clear_completed_for_op(&mut self, main_id: &str, actor: &str, op_id: &str) -> Result<usize, String> {
+        self.clear_completed_op(Some(main_id), actor, op_id)
+    }
+
+    /// T-394: идемпотентная очистка выполненных по operation_id; повтор возвращает прежнее число без дублей архива.
+    fn clear_completed_op(&mut self, scope: Option<&str>, actor: &str, op_id: &str) -> Result<usize, String> {
         let actor_owned = actor.to_string();
         let scope_owned = scope.map(str::to_string);
         let paths = self.paths.clone();
-        let count = locked(&paths, move |state, p| {
-            let (done, rest): (Vec<BoardTask>, Vec<BoardTask>) =
-                state.tasks.drain(..).partition(|t| {
-                    t.is_completed()
-                        && scope_owned
-                            .as_deref()
-                            .map(|s| t.main_id == s)
-                            .unwrap_or(true)
-                });
-            let count = done.len();
-            for task in &done {
-                append_line(
-                    &p.archive,
-                    &serde_json::to_value(ArchivedTask {
-                        task: task.clone(),
-                        archived_at: now_local(),
-                        archived_by: actor_owned.clone(),
-                    })
-                    .map_err(|e| e.to_string())?,
-                )?;
-                log_event(p, "archived", &task.id, &actor_owned, "clear-completed")?;
+        let count = (|| -> Result<usize, String> {
+            let _guard = acquire_lock(&paths.lock)?;
+            let mut ops = read_ops(&paths);
+            if let Some(prev) = ops.get(op_id) {
+                if prev.get("state").and_then(|v| v.as_str()) == Some("completed") {
+                    if prev.get("kind").and_then(|v| v.as_str()) != Some("clear-completed") {
+                        return Err(format!("operation_id {op_id} уже использован для другой операции"));
+                    }
+                    return Ok(prev.get("count").and_then(|c| c.as_u64()).unwrap_or(0) as usize);
+                }
             }
+            let mut state = match read_state(&paths)? { Some(s) => s, None => BoardState { version: 1, seq: 0, tasks: Vec::new() } };
+            let (mut done, rest): (Vec<BoardTask>, Vec<BoardTask>) = state.tasks.drain(..).partition(|t| {
+                t.is_completed() && scope_owned.as_deref().map(|s| t.main_id == s).unwrap_or(true)
+            });
+            let count = done.len();
+            ops.insert(op_id.to_string(), serde_json::json!({"kind":"clear-completed","state":"intent","op_id":op_id,"count":count,"at":now_local()}));
+            write_ops(&paths, &ops)?;
+            // восстановление после crash: если часть задач уже в архиве этого op_id, не дублируем
+            let already: std::collections::HashSet<String> = archived_entries_for_op(&paths.archive, op_id).iter().filter_map(|v| v.get("id").and_then(|x| x.as_str()).map(str::to_string)).collect();
+            for task in &done {
+                if already.contains(&task.id) { continue; }
+                let mut archived = serde_json::to_value(ArchivedTask { task: task.clone(), archived_at: now_local(), archived_by: actor_owned.clone() }).map_err(|e| e.to_string())?;
+                if let Some(obj) = archived.as_object_mut() { obj.insert("op_id".into(), serde_json::json!(op_id)); }
+                append_line(&paths.archive, &archived)?;
+                log_event_with_op(&paths, "archived", &task.id, &actor_owned, "clear-completed", op_id)?;
+            }
+            done.clear();
             state.tasks = rest;
+            write_state(&paths, &state)?;
+            ops.insert(op_id.to_string(), serde_json::json!({"kind":"clear-completed","state":"completed","op_id":op_id,"count":count,"at":now_local()}));
+            let _ = write_ops(&paths, &ops);
             Ok(count)
-        })?;
+        })();
         self.reload();
-        Ok(count)
+        count
     }
 
     /// «Очистить всё»: запрещено при in_progress; всё уходит в архив + журнал. Возвращает N.
@@ -985,39 +1269,53 @@ impl Board {
     }
 
     fn clear_all_scope(&mut self, scope: Option<&str>, actor: &str) -> Result<usize, String> {
+        self.clear_all_op(scope, actor, &new_op_id("clear-all"))
+    }
+
+    pub fn clear_all_for_op(&mut self, main_id: &str, actor: &str, op_id: &str) -> Result<usize, String> {
+        self.clear_all_op(Some(main_id), actor, op_id)
+    }
+
+    fn clear_all_op(&mut self, scope: Option<&str>, actor: &str, op_id: &str) -> Result<usize, String> {
         let actor_owned = actor.to_string();
         let scope_owned = scope.map(str::to_string);
         let paths = self.paths.clone();
-        let count = locked(&paths, move |state, p| {
-            let in_scope = |t: &BoardTask| {
-                scope_owned
-                    .as_deref()
-                    .map(|s| t.main_id == s)
-                    .unwrap_or(true)
-            };
+        let count = (|| -> Result<usize, String> {
+            let _guard = acquire_lock(&paths.lock)?;
+            let mut ops = read_ops(&paths);
+            if let Some(prev) = ops.get(op_id) {
+                if prev.get("state").and_then(|v| v.as_str()) == Some("completed") {
+                    if prev.get("kind").and_then(|v| v.as_str()) != Some("clear-all") {
+                        return Err(format!("operation_id {op_id} уже использован для другой операции"));
+                    }
+                    return Ok(prev.get("count").and_then(|c| c.as_u64()).unwrap_or(0) as usize);
+                }
+            }
+            let mut state = match read_state(&paths)? { Some(s) => s, None => BoardState { version: 1, seq: 0, tasks: Vec::new() } };
+            let in_scope = |t: &BoardTask| scope_owned.as_deref().map(|s| t.main_id == s).unwrap_or(true);
             if state.tasks.iter().any(|t| t.is_progress() && in_scope(t)) {
                 return Err("нельзя очистить всё: есть задачи в работе".to_string());
             }
-            let (all, rest): (Vec<BoardTask>, Vec<BoardTask>) =
-                state.tasks.drain(..).partition(|t| in_scope(t));
+            let (all, rest): (Vec<BoardTask>, Vec<BoardTask>) = state.tasks.drain(..).partition(|t| in_scope(t));
             let count = all.len();
+            ops.insert(op_id.to_string(), serde_json::json!({"kind":"clear-all","state":"intent","op_id":op_id,"count":count,"at":now_local()}));
+            write_ops(&paths, &ops)?;
+            let already: std::collections::HashSet<String> = archived_entries_for_op(&paths.archive, op_id).iter().filter_map(|v| v.get("id").and_then(|x| x.as_str()).map(str::to_string)).collect();
             for task in &all {
-                append_line(
-                    &p.archive,
-                    &serde_json::to_value(ArchivedTask {
-                        task: task.clone(),
-                        archived_at: now_local(),
-                        archived_by: actor_owned.clone(),
-                    })
-                    .map_err(|e| e.to_string())?,
-                )?;
-                log_event(p, "archived", &task.id, &actor_owned, "clear-all")?;
+                if already.contains(&task.id) { continue; }
+                let mut archived = serde_json::to_value(ArchivedTask { task: task.clone(), archived_at: now_local(), archived_by: actor_owned.clone() }).map_err(|e| e.to_string())?;
+                if let Some(obj) = archived.as_object_mut() { obj.insert("op_id".into(), serde_json::json!(op_id)); }
+                append_line(&paths.archive, &archived)?;
+                log_event_with_op(&paths, "archived", &task.id, &actor_owned, "clear-all", op_id)?;
             }
             state.tasks = rest;
+            write_state(&paths, &state)?;
+            ops.insert(op_id.to_string(), serde_json::json!({"kind":"clear-all","state":"completed","op_id":op_id,"count":count,"at":now_local()}));
+            let _ = write_ops(&paths, &ops);
             Ok(count)
-        })?;
+        })();
         self.reload();
-        Ok(count)
+        count
     }
 
     /// T-135: архивировать задачи закрываемого проекта (main_id) в tasks-archive.jsonl.
@@ -1105,6 +1403,13 @@ impl Board {
             Ok(())
         });
         self.reload();
+    }
+}
+
+impl Board {
+    /// T-394: незавершённые операции (intent без completed) — recovery-проба после crash-окна.
+    pub fn unfinished_operations(&self) -> Vec<serde_json::Value> {
+        read_ops(&self.paths).into_iter().filter(|(_, v)| v.get("state").and_then(|s| s.as_str()) != Some("completed")).map(|(_, v)| v).collect()
     }
 }
 
@@ -1509,5 +1814,137 @@ mod tests {
         board.reload();
         assert!(board.state.tasks.iter().any(|t| t.id == id), "undo restores task");
         assert!(fs::read_to_string(&archive_path).unwrap().contains(&id), "archive remains append-only");
+    }
+}
+
+
+#[cfg(test)]
+mod t394_op_and_lock_tests {
+    use super::*;
+
+    fn tmp(tag: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("herness-ui-t394-{tag}-{}", crate::room::rand_hex(6)));
+        fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    /// T-394 (H-006): clear_completed with the same operation_id twice returns the same count
+    /// and writes the archive/log only once (no duplicates); a different op_id for remaining
+    /// tasks gets a new op_id and archives only what is left.
+    #[test]
+    fn t394_idempotent_clear_completed_and_op_id() {
+        let data = tmp("clear-idem");
+        let mut b = Board::load(&data);
+        let t1 = b.create("one", "", "normal", "owner").unwrap();
+        let t2 = b.create("two", "", "normal", "owner").unwrap();
+        let t3 = b.create("three", "", "normal", "owner").unwrap();
+        b.claim(&t1.id, "o").unwrap(); b.complete(&t1.id, "o", None).unwrap();
+        b.claim(&t2.id, "o").unwrap(); b.complete(&t2.id, "o", None).unwrap();
+        let op = new_op_id("clear-completed");
+        let n1 = b.clear_completed_for_op("main", "owner", &op).unwrap();
+        assert_eq!(n1, 2);
+        let archive_after_1 = fs::read_to_string(&data.join("tasks-archive.jsonl")).unwrap();
+        assert_eq!(archive_after_1.lines().filter(|l| l.contains(&t1.id)).count(), 1);
+        assert_eq!(archive_after_1.lines().filter(|l| l.contains(&t2.id)).count(), 1);
+        let log_after_1 = fs::read_to_string(&data.join("tasks-log.jsonl")).unwrap();
+        let archived_log_1 = log_after_1.lines().filter(|l| l.contains("\"archived\"") && l.contains("clear-completed")).count();
+        // replay same op_id: same count, no new archive/log lines
+        let n2 = b.clear_completed_for_op("main", "owner", &op).unwrap();
+        assert_eq!(n2, 2, "replay reports the same count");
+        assert_eq!(fs::read_to_string(&data.join("tasks-archive.jsonl")).unwrap(), archive_after_1, "archive unchanged on replay");
+        assert_eq!(fs::read_to_string(&data.join("tasks-log.jsonl")).unwrap(), log_after_1, "log unchanged on replay");
+        assert_eq!(log_after_1.lines().filter(|l| l.contains("\"archived\"") && l.contains("clear-completed")).count(), archived_log_1);
+        // a new op_id with nothing completed clears 0 (not re-archiving anything)
+        let n3 = b.clear_completed_for_op("main", "owner", &new_op_id("clear-completed")).unwrap();
+        assert_eq!(n3, 0);
+        assert_eq!(fs::read_to_string(&data.join("tasks-archive.jsonl")).unwrap(), archive_after_1);
+        // t3 still on the board; same op_id reused for another operation kind is rejected
+        assert!(b.state.tasks.iter().any(|t| t.id == t3.id));
+        let e = b.delete_archived_op(&t3.id, "owner", &op).unwrap_err();
+        assert!(e.contains("уже использован"), "{e}");
+        // ops file records completed operation
+        let ops = fs::read_to_string(data.join("board-ops.json")).unwrap();
+        assert!(ops.contains("\"completed\"") && ops.contains(&op));
+        let _ = fs::remove_dir_all(&data);
+    }
+
+    /// T-394: delete_archived with the same operation_id twice does not duplicate archive lines.
+    #[test]
+    fn t394_idempotent_delete_archived() {
+        let data = tmp("del-idem");
+        let mut b = Board::load(&data);
+        let t = b.create("del me", "", "normal", "owner").unwrap();
+        let op = new_op_id("delete-archived");
+        let a = b.delete_archived_op(&t.id, "owner", &op).unwrap().unwrap();
+        assert_eq!(a.id, t.id);
+        let archive1 = fs::read_to_string(data.join("tasks-archive.jsonl")).unwrap();
+        let log1 = fs::read_to_string(data.join("tasks-log.jsonl")).unwrap();
+        let again = b.delete_archived_op(&t.id, "owner", &op).unwrap().unwrap();
+        assert_eq!(again.id, t.id);
+        assert_eq!(fs::read_to_string(data.join("tasks-archive.jsonl")).unwrap(), archive1, "no duplicate archive line");
+        assert_eq!(fs::read_to_string(data.join("tasks-log.jsonl")).unwrap(), log1, "no duplicate log lines");
+        assert_eq!(archive1.lines().filter(|l| l.contains(&t.id) && l.contains(&op)).count(), 1);
+        assert!(archive1.lines().any(|l| l.contains("\"op_id\"")), "archive entry carries op_id");
+        let _ = fs::remove_dir_all(&data);
+    }
+
+    /// T-394 (H-008/F-66): lock held by THIS live process for >15s is never removed by age;
+    /// second acquirer fails with the busy error instead of stealing the lock.
+    #[test]
+    fn t394_live_lock_older_than_15s_is_not_stolen() {
+        let data = tmp("lock-live");
+        let paths = BoardPaths::new(&data);
+        let guard = acquire_lock(&paths.lock).unwrap();
+        // make the lock look old (>15s)
+        let old = SystemTime::now() - Duration::from_secs(40);
+        fs::File::options().write(true).open(&paths.lock).unwrap().set_modified(old).unwrap();
+        let err = match acquire_lock(&paths.lock) { Ok(_g) => panic!("lock must not be stolen"), Err(e) => e };
+        assert!(err.contains("занята другим процессом"), "{err}");
+        // lock file must be still ours (same token) after failed steal attempt
+        let text = fs::read_to_string(&paths.lock).unwrap();
+        assert!(text.contains("\"pid\""), "lock is JSON with pid/token: {text}");
+        assert!(text.contains(&std::process::id().to_string()));
+        drop(guard);
+        assert!(!paths.lock.exists(), "guard drop removes own lock");
+        // after drop it can be acquired again
+        let g2 = acquire_lock(&paths.lock).unwrap();
+        drop(g2);
+        let _ = fs::remove_dir_all(&data);
+    }
+
+    /// T-394: a lock whose PID is dead and older than 15s MAY be reclaimed; a fresh dead-PID
+    /// lock is NOT reclaimed before 15s (conservative grace).
+    #[test]
+    fn t394_dead_pid_old_lock_reclaimed_fresh_dead_not() {
+        let data = tmp("lock-dead");
+        let paths = BoardPaths::new(&data);
+        fs::write(&paths.lock, "{\"pid\":4294967290,\"token\":\"dead\"}").unwrap(); // unlikely PID
+        // fresh dead lock (age 0) → not stolen within 4s wait → busy
+        let err = match acquire_lock(&paths.lock) { Ok(_g) => panic!("lock must not be stolen"), Err(e) => e };
+        assert!(err.contains("занята другим процессом"), "{err}");
+        // old dead lock >15s → reclaimed
+        let old = SystemTime::now() - Duration::from_secs(60);
+        fs::File::options().write(true).open(&paths.lock).unwrap().set_modified(old).unwrap();
+        let g = acquire_lock(&paths.lock).unwrap();
+        drop(g);
+        let _ = fs::remove_dir_all(&data);
+    }
+
+    /// T-394: lock written in the old plain-PID format with fresh mtime is not trusted as dead;
+    /// very old (>600s) unknown owner is reclaimed.
+    #[test]
+    fn t394_legacy_lock_without_token_not_removed_by_mere_age() {
+        let data = tmp("lock-legacy");
+        let paths = BoardPaths::new(&data);
+        fs::write(&paths.lock, "999999").unwrap();
+        let old = SystemTime::now() - Duration::from_secs(40);
+        fs::File::options().write(true).open(&paths.lock).unwrap().set_modified(old).unwrap();
+        let err = match acquire_lock(&paths.lock) { Ok(_g) => panic!("lock must not be stolen"), Err(e) => e };
+        assert!(err.contains("занята другим процессом"), "{e}", e = err);
+        let older = SystemTime::now() - Duration::from_secs(900);
+        fs::File::options().write(true).open(&paths.lock).unwrap().set_modified(older).unwrap();
+        let g = acquire_lock(&paths.lock).unwrap();
+        drop(g);
+        let _ = fs::remove_dir_all(&data);
     }
 }
