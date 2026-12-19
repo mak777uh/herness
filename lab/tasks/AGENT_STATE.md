@@ -1,15 +1,18 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T09:04:56Z`; задач: 138; open: 39; active: 1; blocked: 62; done: 36; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T09:05:29Z`; задач: 138; open: 36; active: 4; blocked: 62; done: 36; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-424` — Evidence truth R1: proof states + validate content hashes, append-only supersedes old results, verification_record digest, verify_claims/journal SKIP/UNKNOWN nonzero, portable refs, T-338 result
-- acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
+- `T-393` — UI P1: Store recovery report (primary/LKG/default), surfaced critical save errors, durability classes/fsync contract
+- acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
+- `T-370` — Inbox R2 conservation gate + planted-defect probe + metrics (inbox_check/gate_probe inbox profile) (owner: executor-research)
+- `T-391` — UI P1: corrupted tasks.json fail-closed — recovery_required instead of empty BoardState + mutation; explicit restore from backup (owner: executor-ui)
+- `T-424` — Evidence truth R1: proof states + validate content hashes, append-only supersedes old results, verification_record digest, verify_claims/journal SKIP/UNKNOWN nonzero, portable refs, T-338 result (owner: executor-code)
 
 ## Вопросы, требующие ответа
 

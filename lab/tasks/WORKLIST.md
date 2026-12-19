@@ -1,31 +1,25 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T09:04:56Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T09:05:29Z`.
 
 ## Сводка
 - всего задач: 138
-- open: 39; active: 1; blocked: 62; done: 36
+- open: 36; active: 4; blocked: 62; done: 36
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-424` — Evidence truth R1: proof states + validate content hashes, append-only supersedes old results, verification_record digest, verify_claims/journal SKIP/UNKNOWN nonzero, portable refs, T-338 result
-  - goal: F-41/F-42/F-43/F-51/F-52/F-53/F-54/F-60/F-63. Proof states asserted/stored/hash-verified/reproduced/accepted; Evidence.validate checks files/digests/content presence, not only format; corrections supersedes with old_hash/author/reason/evidence (T-195/T-196 narrative PASS vs PARTIAL); verification_record includes artifact digest/commit/controls; verify_claims not-runnable UNKNOWN nonzero; verify_journal external signed head/event count/mixed legacy+chained/torn tail/missing nonzero; missing cryptography suites SKIP distinct nonzero not PASS (T-402 anchor exists now); portable content-addressed refs for 298 abs/30 dup audit; publish/honest gap for T-338-result.json. Coordinate T-364/T-402, no silent rewrite of history.  Wide audit v2 §12.7/12.9: preregistered independent review sampling; recover_delivery positive pattern as projection without warm_room/accept/LLM; all four crash windows execute→submit→verify→accept→integrate→notify; proof state denominators (176 PASS ≠ reproduced).
-  - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
+- `T-393` — UI P1: Store recovery report (primary/LKG/default), surfaced critical save errors, durability classes/fsync contract
+  - goal: System audit H-004/005/009: Store load ignores errors and falls back to LKG/default invisibly; several important UI saves let _ = store.save() yet show success; fsync/atomicity uneven. Add LoadReport loaded_from/error/digest/mtime/backup and visible degraded state; classify critical vs best-effort saves, confirm only after write or say not saved; durability classes critical/history/receipt vs work state vs telemetry vs prefs; tests failures. No global DB.  Wide audit F-13: Store.save fixed temp names and LKG write/rename errors ignored; fault-injection tests.
+  - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-424` · impact 5 · L · tie 960 — Evidence truth R1: proof states + validate content hashes, append-only supersedes old results, verification_record digest, verify_claims/journal SKIP/UNKNOWN nonzero, portable refs, T-338 result
-  - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
-- `T-391` · impact 4 · M · tie 987 — UI P1: corrupted tasks.json fail-closed — recovery_required instead of empty BoardState + mutation; explicit restore from backup
-  - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
 - `T-393` · impact 4 · M · tie 986 — UI P1: Store recovery report (primary/LKG/default), surfaced critical save errors, durability classes/fsync contract
   - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
 - `T-392` · impact 4 · M · tie 985 — UI P1: chat history read_rows report — partial/missing/permission errors visible, no silent filter_map drop
   - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
-- `T-370` · impact 4 · M · tie 984 — Inbox R2 conservation gate + planted-defect probe + metrics (inbox_check/gate_probe inbox profile)
-  - acceptance: INBOX-R2 audit; lead review; smallest tested slice; no new powers/auto activation; report/commit; no scope creep. See docs/AGENT-ENV-INBOX-R2-AUDIT-TRIAGE-20261219.md.
 - `T-372` · impact 4 · M · tie 983 — Inbox R2 control fast-path + meta-notes owner-gate + conversation-noise/debt hygiene (audit §4 holes)
   - acceptance: INBOX-R2 audit; lead review; smallest tested slice; no new powers/auto activation; report/commit; no scope creep. See docs/AGENT-ENV-INBOX-R2-AUDIT-TRIAGE-20261219.md.
 - `T-386` · impact 4 · M · tie 982 — UI P1 mass reply to open cards: one global action with count/preview, confirm, block double-submit, per-card results; else 13px warning
@@ -98,6 +92,9 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
+- `T-370` — Inbox R2 conservation gate + planted-defect probe + metrics (inbox_check/gate_probe inbox profile) · owner: executor-research · status: claimed
+- `T-391` — UI P1: corrupted tasks.json fail-closed — recovery_required instead of empty BoardState + mutation; explicit restore from backup · owner: executor-ui · status: claimed
+- `T-424` — Evidence truth R1: proof states + validate content hashes, append-only supersedes old results, verification_record digest, verify_claims/journal SKIP/UNKNOWN nonzero, portable refs, T-338 result · owner: executor-code · status: claimed
 
 ## Заблокированные и вопросы
 
