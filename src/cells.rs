@@ -556,7 +556,10 @@ pub const CONT_ROUNDS_MAX: u32 = 1000;
 pub const CONT_WALL_MIN: u64 = 60;
 pub const CONT_WALL_MAX: u64 = 86400;
 pub const CONT_FAILURES_MIN: u32 = 1;
-pub const CONT_FAILURES_MAX: u32 = 50;
+pub const CONT_FAILURES_MAX: u32 = 15;
+/// T-411: one visible hint source for Settings → Continuous ranges.
+pub const CONTINUOUS_RANGES_HINT: &str =
+    "диапазоны: раунды 1..=1000 · время 60..=86400 с · ошибки 1..=15";
 
 /// Результат применения лимитов из UI/команды.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -567,7 +570,7 @@ pub enum ContinuousLimitsApply {
     Applied { stop_reason: Option<String> },
 }
 
-/// Применить лимиты Continuous (клампы 1..=1000 / 60..=86400 / 1..=50). Если включён и
+/// Применить лимиты Continuous (клампы 1..=1000 / 60..=86400 / 1..=15). Если включён и
 /// `max_rounds` уменьшен до `rounds` или ниже — вернуть причину остановки (UI/лог).
 pub fn apply_continuous_limits(
     c: &mut ContinuousState,
@@ -711,6 +714,23 @@ impl ContinuousState {
         }
         Ok(())
     }
+}
+
+/// T-411: testable run accounting for Continuous: increment rounds, reset
+/// consecutive failures on success, increment/backoff on failure, check budget.
+/// Existing stored limits above the UI maximum remain untouched until apply.
+pub fn note_continuous_run(c: &mut ContinuousState, ok: bool, now: f64) -> Option<String> {
+    if !c.enabled {
+        return None;
+    }
+    c.rounds = c.rounds.saturating_add(1);
+    if ok {
+        c.failures = 0;
+    } else {
+        c.failures = c.failures.saturating_add(1);
+        c.cooldown_until = now + (5.0 * c.failures as f64).min(60.0);
+    }
+    c.check_budget(now).err()
 }
 
 pub struct Store {
@@ -1947,7 +1967,7 @@ mod tests {
         let mut c = ContinuousState::default();
         assert_eq!((c.max_rounds, c.max_wall_time_s, c.max_consecutive_failures), (10, 1800, 3));
         let r = apply_continuous_limits(&mut c, 5000, 1, 999);
-        assert_eq!((c.max_rounds, c.max_wall_time_s, c.max_consecutive_failures), (1000, 60, 50));
+        assert_eq!((c.max_rounds, c.max_wall_time_s, c.max_consecutive_failures), (1000, 60, 15));
         assert_eq!(r, ContinuousLimitsApply::Applied { stop_reason: None }, "выключен — без остановки");
         assert_eq!(apply_continuous_limits(&mut c, 5000, 1, 999), ContinuousLimitsApply::Unchanged);
         // включён: уменьшение лимита до/ниже уже пройденного → причина остановки

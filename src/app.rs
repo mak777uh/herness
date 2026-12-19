@@ -2663,14 +2663,7 @@ impl HerenessApp {
         let now = schedule::now_secs();
         let reason = {
             let c = &mut self.store.state.continuous;
-            c.rounds = c.rounds.saturating_add(1);
-            if ok {
-                c.failures = 0;
-            } else {
-                c.failures = c.failures.saturating_add(1);
-                c.cooldown_until = now + (5.0 * c.failures as f64).min(60.0);
-            }
-            c.check_budget(now).err()
+            herness_ui::cells::note_continuous_run(c, ok, now)
         };
         let _ = self.store.save();
         if let Some(reason) = reason {
@@ -6681,10 +6674,20 @@ impl HerenessApp {
             }
         });
         ui.label(
-            RichText::new("диапазоны: раунды 1..=1000 · время 60..=86400 с · ошибки 1..=50")
+            RichText::new(herness_ui::cells::CONTINUOUS_RANGES_HINT)
                 .color(DIM)
                 .size(herness_ui::typography::px(13.0)),
         );
+        if cont_snapshot.max_consecutive_failures > herness_ui::cells::CONT_FAILURES_MAX {
+            ui.label(
+                RichText::new(format!(
+                    "Сохранённый лимит ошибок {} больше 15 — будет снижен до 15 при следующем применении.",
+                    cont_snapshot.max_consecutive_failures
+                ))
+                .color(WARN)
+                .size(herness_ui::typography::px(13.0)),
+            );
+        }
         if cont_snapshot.enabled && cont_rounds_ui <= cont_snapshot.rounds {
             ui.label(
                 RichText::new(format!(
@@ -6893,10 +6896,20 @@ impl HerenessApp {
             }
         });
         ui.label(
-            RichText::new("диапазоны: раунды 1..=1000 · время 60..=86400 с · ошибки 1..=50")
+            RichText::new(herness_ui::cells::CONTINUOUS_RANGES_HINT)
                 .color(DIM)
                 .size(herness_ui::typography::px(13.0)),
         );
+        if cont_snapshot.max_consecutive_failures > herness_ui::cells::CONT_FAILURES_MAX {
+            ui.label(
+                RichText::new(format!(
+                    "Сохранённый лимит ошибок {} больше 15 — будет снижен до 15 при следующем применении.",
+                    cont_snapshot.max_consecutive_failures
+                ))
+                .color(WARN)
+                .size(herness_ui::typography::px(13.0)),
+            );
+        }
         if cont_snapshot.enabled && cont_rounds_ui <= cont_snapshot.rounds {
             ui.label(
                 RichText::new(format!(
@@ -7677,9 +7690,18 @@ impl eframe::App for HerenessApp {
                         .inner_margin(Margin::symmetric(12, 10)),
                 )
                 .show(ui, |ui| {
-                    ScrollArea::vertical()
+                    let mut panel_scroll = ScrollArea::vertical()
                         .id_salt("right-panel-scroll")
-                        .auto_shrink([false, false])
+                        .auto_shrink([false, false]);
+                    // T-380/T-411 dev-only temp screenshot hook: reveal lower settings rows.
+                    if matches!(panel, RightPanel::Settings) {
+                        if let Ok(raw) = std::env::var("HERNESS_UI_RIGHT_PANEL_SCROLL_Y") {
+                            if let Ok(y) = raw.parse::<f32>() {
+                                panel_scroll = panel_scroll.vertical_scroll_offset(y.max(0.0));
+                            }
+                        }
+                    }
+                    panel_scroll
                         .show(ui, |ui| match panel {
                             RightPanel::Schedule => self.ui_schedule_panel(ui),
                             RightPanel::Settings => self.ui_settings_panel(ui),
