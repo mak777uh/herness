@@ -1,0 +1,27 @@
+{
+  "verdict": "PARTIAL",
+  "slice": "UI sync for new task features (herness-ui-rs commit 69158b8): BoardTask/DenseRow auto_dispatch flag; task list АВТО/ВРУЧНУЮ badge; Automation modal hint about auto-dispatch; gnu release check rc0 + automation_ui_tests 1 passed; UI repo herness-ui archived/read-only push 403; not deployed",
+  "agent_impact": "no",
+  "agent_note": "UI-only change in local herness-ui-rs (not in root herness main); no root contracts changed",
+  "reason": "Owner reminder: work with UI and update it for new functions. Added auto_dispatch field to UI BoardTask and DenseRow (serde optional) and dense row badge АВТО/ВРУЧНУЮ from shared board auto flag; Automation modal now hints that new tasks can be marked Автораздача. Changed defaults None to keep old tasks. cargo +gnu check rc0, automation_ui_tests 1 passed. Local commit 69158b8; push to herness-ui failed 403 (repository archived read-only). No GUI deployment done.",
+  "limitations": "UI repo archived read-only (push 403) so not on GitHub; no standalone deploy of herness-ui.exe to active GUI (owner-gated active root/GUI); badge rendering not visually verified by live CUA; auto toggle control not yet added in UI (display only; shared board flag via lab board file). Only automation_ui test run (1 passed), not full UI suite.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-ui-rs/src/app.rs"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-ui-rs/src/board.rs"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-ui-rs/src/dense_tasks.rs"
+    },
+    {
+      "kind": "test",
+      "ref": "cargo +stable-x86_64-pc-windows-gnu check --release rc0; automation_ui_tests 1 passed",
+      "rc": 0
+    }
+  ]
+}
