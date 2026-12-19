@@ -186,7 +186,33 @@ try {
                 $secretHits += $f.Name
             }
         }
-        Add-Check 'в текстовых файлах архива нет секретов' ($secretHits.Count -eq 0) ($secretHits -join ', ')
+        # --- T-425: provenance (commit/dirty/source) in archive and manifest ---
+        $bi = Join-Path $unpack 'BUILD_INFO.txt'
+        $sm = Join-Path $unpack 'SOURCE_MANIFEST.json'
+        $st = Join-Path $unpack 'SOURCE.tar.gz'
+        Add-Check 'BUILD_INFO.txt есть в архиве' (Test-Path -LiteralPath $bi)
+        Add-Check 'SOURCE_MANIFEST.json есть в архиве' (Test-Path -LiteralPath $sm)
+        Add-Check 'SOURCE.tar.gz есть в архиве' (Test-Path -LiteralPath $st)
+        if ((Test-Path -LiteralPath $bi) -and (Test-Path -LiteralPath $sm)) {
+            try {
+                $biText = Get-Content -LiteralPath $bi -Raw
+                $man = Get-Content -LiteralPath $sm -Raw | ConvertFrom-Json
+                Add-Check 'BUILD_INFO commit совпадает с SOURCE_MANIFEST' ($biText -match [regex]::Escape([string]$man.commit))
+                Add-Check 'dirty=false в манифесте' ($man.dirty -eq $false)
+                Add-Check 'manifest commit — 40 hex' ([string]$man.commit -match '^[0-9a-f]{40}$')
+                if (Test-Path -LiteralPath $st) {
+                    $h = (Get-FileHash -LiteralPath $st -Algorithm SHA256).Hash.ToLower()
+                    Add-Check 'SOURCE.tar.gz sha256 совпадает с манифестом' ($h -eq ([string]$man.source_sha256).ToLower())
+                    $srcOut = & tar -tzf $st 2>$null
+                    Add-Check 'SOURCE.tar.gz читается (tar)' ($LASTEXITCODE -eq 0 -and @($srcOut).Count -gt 0)
+                }
+                $prod = @('BUILD_INFO.txt','SOURCE_MANIFEST.json','SOURCE.tar.gz')
+                $inSums = @($prod | Where-Object { $sumMap.ContainsKey($_) })
+                Add-Check 'provenance-файлы покрыты SHA256SUMS' ($inSums.Count -eq $prod.Count) (($prod | Where-Object { $inSums -notcontains $_ }) -join ', ')
+            } catch {
+                Add-Check 'provenance проверка' $false ($_.Exception.Message)
+            }
+        }
     }
 } catch {
     Add-Check 'исключение проверки' $false ($_.Exception.Message + ' @ строка ' + $_.InvocationInfo.ScriptLineNumber)

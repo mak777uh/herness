@@ -1,0 +1,24 @@
+name: herness-provenance
+description: >-
+  T-425: record actual build provenance (ref/SHA/dirty/rustc/cargo), SOURCE_MANIFEST.json,
+  SOURCE.tar.gz and BUILD_INFO.txt; refuses to run on a dirty tree; never mutates git.
+inputs:
+  dist:
+    description: output directory for provenance files
+    required: false
+    default: dist
+  label:
+    description: stable|daily label (informational)
+    required: false
+    default: daily
+runs:
+  using: composite
+  steps:
+    - name: Record provenance and source snapshot
+      shell: pwsh
+      env:
+        HERNESS_DIST: ${{ inputs.dist }}
+        HERNESS_PROVENANCE_LABEL: ${{ inputs.label }}
+      run: |
+        $ErrorActionPreference = "Stop"
+        pwsh -NoProfile -File "$env:GITHUB_ACTION_PATH/../../scripts/write_build_provenance.ps1" -Dist $env:HERNESS_DIST -Label $env:HERNESS_PROVENANCE_LABEL
