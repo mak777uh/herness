@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T06:54:43Z",
+  "generated_at": "2026-12-19T07:01:42Z",
   "agents": [
     "herness-dev",
     "room-ui"
@@ -8,17 +8,17 @@
   "assignments": [
     {
       "agent": "herness-dev",
-      "task_id": "T-415",
-      "title": "Coordination state fail-closed/CAS/idempotent events/lost-wakeup + task_loop multi-file fault matrix",
-      "goal": "F-05/F-33/F-27. Corrupt state -> CONFLICT/quarantine not empty; single-writer/CAS; seen updated only with recoverable events/report; idempotent event ID; Escape Markdown subject; fault injection attempt/question/board/history; operation ID/recovery. Prior T-391/T-394 separate UI scope.  Wide audit v2 §12.9/12.10: recovery matrix, idempotent operation IDs; file ownership/base HEAD/context rev before dispatch; conflict stops auto-merge; no last-write-wins; semantic compatibility not textual no-merge-conflict.",
+      "task_id": "T-418",
+      "title": "Ask-user strict typed consent: actor/delivery/callId/answers validation Python+Rust, atomic batch, no partial answered",
+      "goal": "F-10/F-28/F-40. bool(\"false\") fixed; valid actor=agent empty answers must not become answered; malformed JSON error not skip; injected second batch failure no partial answered; Rust write path validates selected labels/IDs/multi_select/allow_custom/MAX_CUSTOM; pending_deliveries rejects forged nested delivery actor/callId. Tests and ui evidence after.",
       "acceptance": "Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.",
       "owner": "herness-dev",
       "status": "claimed",
-      "prompt": "Ты — herness-dev. Автодиспетчер назначил тебе задачу T-415 (owner=herness-dev, status=claimed).\n\nЗаголовок: Coordination state fail-closed/CAS/idempotent events/lost-wakeup + task_loop multi-file fault matrix\nЦель: F-05/F-33/F-27. Corrupt state -> CONFLICT/quarantine not empty; single-writer/CAS; seen updated only with recoverable events/report; idempotent event ID; Escape Markdown subject; fault injection attempt/question/board/history; operation ID/recovery. Prior T-391/T-394 separate UI scope.  Wide audit v2 §12.9/12.10: recovery matrix, idempotent operation IDs; file ownership/base HEAD/context rev before dispatch; conflict stops auto-merge; no last-write-wins; semantic compatibility not textual no-merge-conflict.\nAcceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.\n\nUI-влияние: ui_impact=no — Coordination/transaction backend; no UI.\nUI не затронут по оценке создателя; если в работе окажется иначе — переклассифицируй задачу до закрытия и делай UI-срез.\nОграничения: работай в общем workspace; не создавай новых постоянных агентов/ячеек; не трогай активный root/GUI/историю/интейк владельца; S13/owner-gated — только владельцу; write/shell вне owner-gate не включать; ключи не печатать; массовых /ask нет.\nНе переоткрывай/не дублируй задачу; если блокер — не закрывай её, сообщи причину и evidence.\nПо завершении: python bin/task_protocol.py finish lab/tasks/board.json T-415 --owner herness-dev --result lab/tasks/T-415-result.json; затем worklist --write. Evidence/limitations обязательны.",
-      "event_id": "evt-97827ce4fcd635b0176c1d6ada085f7c654183f550ff1caa8ba95445fde912a6"
+      "prompt": "Ты — herness-dev. Автодиспетчер назначил тебе задачу T-418 (owner=herness-dev, status=claimed).\n\nЗаголовок: Ask-user strict typed consent: actor/delivery/callId/answers validation Python+Rust, atomic batch, no partial answered\nЦель: F-10/F-28/F-40. bool(\"false\") fixed; valid actor=agent empty answers must not become answered; malformed JSON error not skip; injected second batch failure no partial answered; Rust write path validates selected labels/IDs/multi_select/allow_custom/MAX_CUSTOM; pending_deliveries rejects forged nested delivery actor/callId. Tests and ui evidence after.\nAcceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.\n\nUI-влияние: ui_impact=yes — UI/Python ask-user module: consent projection strictness.\nЭто UI-задача: обнови herness-ui и проверь сценарий как прокси-человек (клик/результат/скриншот), затем укажи ui_evidence в result.json. Закрыть PASS/PARTIAL без ui_evidence нельзя.\nОграничения: работай в общем workspace; не создавай новых постоянных агентов/ячеек; не трогай активный root/GUI/историю/интейк владельца; S13/owner-gated — только владельцу; write/shell вне owner-gate не включать; ключи не печатать; массовых /ask нет.\nНе переоткрывай/не дублируй задачу; если блокер — не закрывай её, сообщи причину и evidence.\nПо завершении: python bin/task_protocol.py finish lab/tasks/board.json T-418 --owner herness-dev --result lab/tasks/T-418-result.json; затем worklist --write. Evidence/limitations обязательны.",
+      "event_id": "evt-a875e70b8c12245d0e93689579123f6099a4c57ff1f6376e01cc6ec234b5c396"
     }
   ],
-  "remaining_open": 41,
+  "remaining_open": 40,
   "unclassified_open": [],
   "outbox_file": "lab\\tasks\\board.outbox.jsonl"
 }
