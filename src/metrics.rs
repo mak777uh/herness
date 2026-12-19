@@ -696,3 +696,81 @@ mod tests {
     }
 
 }
+
+// T-510: transcript-only timing summary (pi-the-shop idea). Pure helper: takes rows of one
+// session and produces display counters that are NEVER sent to the LLM/context.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct TranscriptTimingSummary {
+    pub calls: usize,
+    pub avg_ttft_ms: Option<u64>,
+    pub avg_wall_ms: Option<u64>,
+    pub avg_tps: Option<f32>,
+    pub excluded_cold_start: usize,
+    pub excluded_errored: usize,
+}
+
+/// Summary for the transcript footer/ticker: excludes the first (cold-start) call of a
+/// session and any row marked with an error/aborted note or zero wall time, so averages
+/// are not skewed by warmup or broken streams.
+pub fn transcript_timing_summary(rows: &[MetricRow], session_id: &str) -> TranscriptTimingSummary {
+    let mut out = TranscriptTimingSummary::default();
+    let mut first = true;
+    let mut ttft_sum: u128 = 0;
+    let mut ttft_n: u64 = 0;
+    let mut wall_sum: u128 = 0;
+    let mut wall_n: u64 = 0;
+    let mut tps_sum: f64 = 0.0;
+    let mut tps_n: u64 = 0;
+    for row in rows.iter().filter(|r| r.session_id == session_id) {
+        if first { first = false; out.excluded_cold_start += 1; continue; }
+        let note = row.note.as_deref().unwrap_or("").to_ascii_lowercase();
+        if note.contains("error") || note.contains("abort") || note.contains("fail") || note.contains("ошибк") {
+            out.excluded_errored += 1;
+            continue;
+        }
+        out.calls += 1;
+        if let Some(v) = row.ttft_ms { ttft_sum += v as u128; ttft_n += 1; }
+        if let Some(v) = row.wall_ms { if v > 0 { wall_sum += v as u128; wall_n += 1; } }
+        if let Some(v) = row.tokens_per_second { if v.is_finite() && v > 0.0 { tps_sum += v as f64; tps_n += 1; } }
+    }
+    if ttft_n > 0 { out.avg_ttft_ms = Some((ttft_sum / ttft_n as u128) as u64); }
+    if wall_n > 0 { out.avg_wall_ms = Some((wall_sum / wall_n as u128) as u64); }
+    if tps_n > 0 { out.avg_tps = Some((tps_sum / tps_n as f64) as f32); }
+    out
+}
+
+/// One transcript footer line, data-only (no Markdown/HTML from notes).
+pub fn transcript_timing_line(s: &TranscriptTimingSummary) -> String {
+    let ttft = s.avg_ttft_ms.map(|v| format!("{v} ms")).unwrap_or_else(|| "—".into());
+    let wall = s.avg_wall_ms.map(|v| format!("{v} ms")).unwrap_or_else(|| "—".into());
+    let tps = s.avg_tps.map(|v| format!("{v:.1} tok/s")).unwrap_or_else(|| "—".into());
+    format!("среднее по {} ответам: TTFT {ttft} · {wall} · {tps} (холодный старт исключён: {})", s.calls, s.excluded_cold_start)
+}
+
+#[cfg(test)]
+mod t510_timing_tests {
+    use super::*;
+    fn row(sid: &str, ttft: Option<u64>, wall: Option<u64>, tps: Option<f32>, note: Option<&str>) -> MetricRow {
+        MetricRow { at: "2026-12-19T00:00:00Z".into(), kind: "room".into(), cell_id: "c".into(), session_id: sid.into(), model: None, wall_ms: wall, ttft_ms: ttft, gen_ms: None, usage: None, context_window: None, tokens_per_second: tps, speed_estimated: false, context_used_tokens: None, context_used_pct: None, note: note.map(|s| s.to_string()) }
+    }
+    #[test]
+    fn excludes_cold_start_and_errors() {
+        let rows = vec![row("s", Some(9000), Some(9900), Some(5.0), None), row("s", Some(100), Some(1000), Some(10.0), None), row("s", Some(300), Some(3000), Some(20.0), None), row("s", Some(50), None, None, Some("aborted stream")), row("other", Some(1), Some(1), Some(1.0), None)];
+        let s = transcript_timing_summary(&rows, "s");
+        assert_eq!(s.calls, 2); assert_eq!(s.excluded_cold_start, 1); assert_eq!(s.excluded_errored, 1);
+        assert_eq!(s.avg_ttft_ms, Some(200)); assert_eq!(s.avg_wall_ms, Some(2000)); assert_eq!(s.avg_tps, Some(15.0));
+    }
+    #[test]
+    fn empty_and_single_cold_start_rows() {
+        assert_eq!(transcript_timing_summary(&[], "s").calls, 0);
+        let s = transcript_timing_summary(&[row("s", Some(5), Some(5), Some(1.0), None)], "s");
+        assert_eq!(s.calls, 0); assert_eq!(s.excluded_cold_start, 1); assert_eq!(s.avg_ttft_ms, None);
+        assert!(transcript_timing_line(&s).contains("—"));
+    }
+    #[test]
+    fn line_is_plain_russian_data_only() {
+        let rows = vec![row("s", Some(10), Some(20), Some(3.0), None), row("s", Some(20), Some(40), Some(5.0), None)];
+        let line = transcript_timing_line(&transcript_timing_summary(&rows, "s"));
+        assert!(line.contains("TTFT 20 ms")); assert!(!line.contains('<'));
+    }
+}
