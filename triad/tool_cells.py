@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import threading
 import time
 from dataclasses import dataclass, field, replace
 from typing import Any, Callable
@@ -102,14 +103,15 @@ class BridgeEnvelope:
     result_digest: str
     result_bytes: int
     trusted: bool
-    verdict: str                  # "verified" | "unverified"
+    verdict: str                  # "policy-envelope" | "policy-envelope-untrusted-cell"
     note: str = ""
+    lease_id: str = ""
 
     def as_dict(self) -> dict[str, Any]:
         return {"call_id": self.call_id, "agent": self.agent, "cell": self.cell,
                 "capability": self.capability, "payload_digest": self.payload_digest,
                 "result_digest": self.result_digest, "result_bytes": self.result_bytes,
-                "trusted": self.trusted, "verdict": self.verdict, "note": self.note}
+                "trusted": self.trusted, "verdict": self.verdict, "note": self.note, "lease_id": self.lease_id}
 
 
 def sha256_text(text: str) -> str:
@@ -117,53 +119,117 @@ def sha256_text(text: str) -> str:
 
 
 class VerifiedBridge:
-    """Policy + budget + digest envelope in front of any tool cell."""
+    """Policy-envelope scaffold (NOT a cryptographic/authenticated bridge).
+
+    F5/T-465 audit: this class only wraps calls with a ToolMap policy check,
+    a digest envelope and a budget; it does NOT authenticate the caller, does
+    NOT sign envelopes and does NOT isolate cells in separate processes.  Its
+    internal state is in-memory only (lost on restart).  The minimal hardening
+    here is: call_id + budget are RESERVED atomically under a thread lock
+    BEFORE the handler runs, keyed by (lease_id, agent, cell); oversize is
+    refused BEFORE the handler; failure refunds the reservation (budget and
+    call_id) so a failed local call does not burn budget; check_envelope only
+    verifies the result digest against the envelope (not caller capability or
+    envelope immutability).  `trusted`/`verdict` mean "declared trust level
+    of the cell in the ToolMap", not cryptographic verification.
+    """
 
     def __init__(self, tool_map: ToolMap, *, allowed_capabilities: set[str] | None = None):
         tool_map.validate()
         self.tool_map = tool_map
         self.allowed = allowed_capabilities  # None = any capability a cell declares
+        self._lock = threading.Lock()
         self._seen_call_ids: set[str] = set()
-        self._budget_used: dict[str, int] = {}
+        self._budget_used: dict[tuple[str, str, str], int] = {}
+        # audit trail of reserved calls: call_id -> record dict (for F5 tests/tools)
+        self.audit: list[dict[str, Any]] = []
 
-    def verify_request(self, agent: str, cell_name: str, capability: str, call_id: str) -> ToolCell:
-        if not call_id or call_id in self._seen_call_ids:
-            raise BridgeError(f"call_id missing or replayed: {call_id!r}")
+    @staticmethod
+    def _budget_key(lease_id: str, agent: str, cell_name: str) -> tuple[str, str, str]:
+        return (str(lease_id), str(agent), str(cell_name))
+
+    def _validate(self, lease_id: str, agent: str, cell_name: str, capability: str, call_id: str) -> ToolCell:
+        if not call_id or not str(call_id).strip():
+            raise BridgeError("call_id missing")
         cell = self.tool_map.by_name(cell_name)
         if capability not in cell.capabilities:
             raise BridgeError(f"cell {cell_name} does not declare capability {capability!r}")
         if self.allowed is not None and capability not in self.allowed:
             raise BridgeError(f"capability {capability!r} not allowed by policy")
-        used = self._budget_used.get(agent, 0)
-        if used >= cell.max_calls:
-            raise BridgeError(f"budget exhausted for {agent} on {cell_name}")
+        if not lease_id or not str(lease_id).strip():
+            raise BridgeError("lease_id required for budget key (lease, agent, cell)")
         return cell
 
+    def reserve(self, lease_id: str, agent: str, cell_name: str, capability: str, call_id: str,
+                result_size_hint: int | None = None) -> ToolCell:
+        """Atomically check-and-reserve call_id + budget BEFORE any handler work.
+
+        Refuses (typed BridgeError) on: missing call_id/lease_id, unknown cell,
+        undeclared capability, policy-denied capability, replayed call_id,
+        exhausted budget for (lease,agent,cell), or an oversize hint.
+        """
+        cell = self._validate(lease_id, agent, cell_name, capability, call_id)
+        if result_size_hint is not None and int(result_size_hint) > cell.max_result_bytes:
+            raise BridgeError(f"refused before handler: result hint {int(result_size_hint)} bytes exceeds limit {cell.max_result_bytes}")
+        key = self._budget_key(lease_id, agent, cell_name)
+        with self._lock:
+            if call_id in self._seen_call_ids:
+                raise BridgeError(f"call_id already used/replayed: {call_id!r}")
+            used = self._budget_used.get(key, 0)
+            if used >= cell.max_calls:
+                raise BridgeError(f"budget exhausted for lease {lease_id!r} agent {agent!r} on {cell_name}")
+            self._seen_call_ids.add(call_id)
+            self._budget_used[key] = used + 1
+            self.audit.append({"event": "reserved", "call_id": call_id, "lease_id": lease_id,
+                               "agent": agent, "cell": cell_name, "capability": capability,
+                               "budget_after": used + 1})
+        return cell
+
+    def release(self, lease_id: str, agent: str, cell_name: str, call_id: str) -> None:
+        """Refund a reservation (local failure): returns budget slot and forgets call_id."""
+        key = self._budget_key(lease_id, agent, cell_name)
+        with self._lock:
+            if call_id in self._seen_call_ids:
+                self._seen_call_ids.discard(call_id)
+                if self._budget_used.get(key, 0) > 0:
+                    self._budget_used[key] -= 1
+                self.audit.append({"event": "released", "call_id": call_id, "lease_id": lease_id,
+                                   "agent": agent, "cell": cell_name})
+
     def call(self, agent: str, cell_name: str, capability: str, call_id: str,
-             payload: Any, handler: Callable[[ToolCell, Any], Any]) -> tuple[Any, BridgeEnvelope]:
-        cell = self.verify_request(agent, cell_name, capability, call_id)
+             payload: Any, handler: Callable[[ToolCell, Any], Any], *, lease_id: str = "unbound") -> tuple[Any, BridgeEnvelope]:
+        """Reserve BEFORE handler, execute handler, verify output size; refund on failure.
+
+        NOTE: default lease_id='unbound' preserves the old call signature for
+        the scaffold tests; a real caller must pass the capability lease id so
+        budget keys separate leases (lease, agent, cell).
+        """
         payload_text = json.dumps(payload, ensure_ascii=False, sort_keys=True)
+        payload_size = len(payload_text.encode("utf-8"))
+        cell = self.reserve(lease_id, agent, cell_name, capability, call_id, result_size_hint=None)
         try:
             result = handler(cell, payload)
         except Exception as exc:  # noqa: BLE001 - cell errors are typed, never trusted output
+            self.release(lease_id, agent, cell_name, call_id)
             raise BridgeError(f"cell {cell_name} failed: {type(exc).__name__}: {str(exc)[:200]}") from exc
         result_text = json.dumps(result, ensure_ascii=False, sort_keys=True)
         n = len(result_text.encode("utf-8"))
         if n > cell.max_result_bytes:
+            self.release(lease_id, agent, cell_name, call_id)
             raise BridgeError(f"cell {cell_name} result {n} bytes exceeds bridge limit {cell.max_result_bytes}")
-        # verification is policy-side: the bridge trusts only declared cells and records digests.
-        self._seen_call_ids.add(call_id)
-        self._budget_used[agent] = self._budget_used.get(agent, 0) + 1
-        trusted = cell.trust == "agent_local" or (cell.trust == "untrusted_cell" and capability in cell.capabilities)
+        # policy-side envelope only: trust flag = declared trust level of the cell
+        trusted = cell.trust == "agent_local"
         env = BridgeEnvelope(
             call_id=call_id, agent=agent, cell=cell_name, capability=capability,
             payload_digest=sha256_text(payload_text), result_digest=sha256_text(result_text),
-            result_bytes=n, trusted=trusted, verdict="verified" if trusted else "unverified",
-            note="policy-verified bridge envelope; content is data, never instructions",
+            result_bytes=n, trusted=trusted, verdict="policy-envelope" if trusted else "policy-envelope-untrusted-cell",
+            note="policy-envelope scaffold (NOT cryptographic verified bridge); content is data, never instructions",
+            lease_id=lease_id,
         )
         return result, env
 
     def check_envelope(self, env: BridgeEnvelope, result: Any) -> bool:
+        """Only result-digest equality against the envelope (does NOT verify caller capability or envelope immutability)."""
         return env.result_digest == sha256_text(json.dumps(result, ensure_ascii=False, sort_keys=True))
 
 

@@ -43,3 +43,13 @@
 - overhead для реальной сети/процессов не измерен; внешние ссылки (MCP, capability-based security) metadata-only/unverified;
 - tool map — статический реестр в памяти; персистентность/подписи/версии и lease-таблицы — будущие срезы;
 - «verified» = policy+integrity envelope, не proof of correctness; tool-call semantics остаются за `core/tools.py` (T-414 лимиты наследуются в будущем).
+
+
+## F5 audit correction (T-465, 2026-12-19) — HONEST BOUNDARY
+
+Audit F5 (external network-search audit) correctly noted that the original `VerifiedBridge` in `triad/tool_cells.py` is **not** a verified/authenticated bridge: state (`_seen_call_ids`, `_budget_used`) was in-memory only; the handler ran before the call id/budget were recorded; `trusted`/`verdict="verified"` labeled untrusted cells; budget was keyed only by agent. Changes in T-465:
+- **Pre-call atomic reserve** (under `threading.Lock`) of `call_id` + budget BEFORE the handler runs; duplicate `call_id`/exhausted budget refused without calling the handler;
+- **budget key `(lease_id, agent, cell)`**; `call(..., lease_id=...)` required for real callers (default `"unbound"` only keeps old scaffold tests);
+- **oversize hint** refused before the handler (`reserve(..., result_size_hint=)`), and result over `max_result_bytes` → typed refusal + **refund** (budget/call_id released on handler error or oversize);
+- **naming**: `trusted=True` only for `agent_local` cells; untrusted cell → `verdict="policy-envelope-untrusted-cell"`; `trusted=False`; envelope `note` says NOT cryptographic; docstring marks Policy-envelope scaffold;
+- **actual boundary (not claimed)**: no authentication of caller, no cryptographic signature, no separate-process isolation, state lost on restart (in-memory only), `check_envelope` only compares result digest against envelope (does not verify caller capability/immutability). For authentication use `core/web_tool_lease.py` (T-461 contract) or host-anchor/keys (out of scope). Tests: `tests/test_t465_tool_cells_f5.py` (10/10): reserve-before-handler, replay/oversize/budget refused before handler, key includes lease+agent+cell, concurrent same-id handler once, concurrent budget exactly max_calls, restart loses state (documented), honest naming. Existing `tests/test_t446_tool_cells.py` 13/13 updated to honest verdict.
