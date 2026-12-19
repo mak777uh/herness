@@ -9558,6 +9558,12 @@ impl HerenessApp {
                 self.automation_open = true;
             }
         });
+        // Владелец 20.12.2026: итог авторазбора сообщения (заметка/задача/игнор) виден в меню сразу, не только внутри окна «Заметки».
+        if let Some(n) = self.notes_notice.clone() {
+            if n.starts_with("Авторазбор") {
+                ui.add(Label::new(RichText::new(cells::truncate_title(&n, 110)).color(OK).size(herness_ui::typography::px(11.5))).wrap());
+            }
+        }
         {
             let mut running: Vec<String> = Vec::new();
             if let Some(live) = self.live_run.clone() {
