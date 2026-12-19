@@ -1,0 +1,17 @@
+{
+  "schema": "herness.hypothesis-card.v1",
+  "id": "H-DEXTER-492",
+  "intent": "preregistered small mouse-task comparison plan for Dexter VLA vs current browser adapter (docs only; no pilot yet)",
+  "hypothesis": "On 12 recorded benign UI mouse tasks, planner+Dexter succeeds more within 120s than baseline browser adapter without false clicks on hidden controls; false-click rate increase <=2pp acceptable only with isolation lease",
+  "falsifier": "if Dexter+planner success <= baseline on prereg test tasks or any uncontained action outside allowed window or miss on hidden-control false clicks >0",
+  "baseline": "current browser adapter (Playwright/OpenCode Browse) + human/manual reference on same tasks",
+  "witness": "none yet: plan card with one benign fixture example (scripted mock click) and host facts GPU RTX 3070 Laptop, Intel UHD 630; GPU not tested",
+  "non_claims": [
+    "vendor HardBench 92.1% claim unverified",
+    "no install/download done",
+    "host GPU/CUDA fitness untested",
+    "no claim of safety with raw screen capture"
+  ],
+  "prereg_at": "2026-12-20T00:20:00Z",
+  "task_id": "T-492"
+}

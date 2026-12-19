@@ -1,0 +1,19 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "Goal round 20/256 T-492: existing draft research note docs/research/DEXTER-1-VLA-R0-20261219.md already covers source-based mapping, risks, draft prereg. Added herness.hypothesis-card.v1 JSON hypothesis card H-DEXTER-492 with explicit falsifier/baseline/witness/non_claims and actual host GPU observed via Win32_VideoController (RTX 3070 Laptop + Intel UHD 630; note from env, not benchmark). No install/model download; claims stay unverified. Research plan only; pilot not executed.",
+  "limitations": "No live GitHub/HF fetch in this round; vendor claims (HardBench 92.1%, 200ms forward) not independently verified; no CUDA/Torch installed or GPU benchmark performed; Windows host GPU is RTX 3070 Laptop (observed hardware name only); no Dexter code/weight reviewed in depth; prereg sample size 12 tasks and threshold are draft/proposal, not approved; no safety test; no actual mouse-task pilot; isolated/VM profile and Owner-Lent Tab required before any install.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "docs/research/DEXTER-1-VLA-R0-20261219.md",
+      "sha256": "4addfdc2fd887d577ecbecaac88dacf92f0cbb1023c51671237ac054ae2af824"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/research/DEXTER-1-VLA-R0-20261219-HYPOTHESIS.json",
+      "sha256": "a72eaba65776536cfa3711129d615fa3afb1c0994213c52fd7c8959a78af64e2"
+    }
+  ],
+  "agent_impact": "no",
+  "agent_note": "не влияет: research note + hypothesis-card JSON only; no code/config/runtime change"
+}
