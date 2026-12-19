@@ -1,7 +1,8 @@
 //! D-139 / T-350: append-only per-task comments (`data/taskcomments.json`,
 //! `herness.taskcomments.r1`). Comments are chat-like, chronological and never
-//! rewritten in place. Voice = system/browser dictation into the same field;
-//! no STT service/audio storage here.
+//! rewritten in place. The UI has one ordinary text field; external dictation
+//! (e.g. Hex) simply types into it. Legacy `source="voice"` records remain
+//! readable for backend/schema compatibility; no STT/audio storage is added.
 
 use crate::goal_map::{self, Author};
 use serde::{Deserialize, Serialize};
@@ -462,6 +463,17 @@ mod tests {
         assert!(serde_json::from_str::<TaskCommentsFile>(unknown).is_err());
         let unknown_comment = r#"{"schema":"herness.taskcomments.r1","revision":0,"updated_at":"","updated_by":"owner","tasks":[{"task_id":"T-1","comments":[{"id":"c","author":"owner","at":"2026-12-19T01:00:00Z","text":"x","source":"typed","extra":1}]}]}"#;
         assert!(serde_json::from_str::<TaskCommentsFile>(unknown_comment).is_err());
+    }
+
+    #[test]
+    fn legacy_voice_comments_remain_readable_after_ui_cleanup() {
+        let legacy = r#"{"schema":"herness.taskcomments.r1","revision":1,"updated_at":"2026-12-19T01:00:00Z","updated_by":"owner","tasks":[{"task_id":"T-350","comments":[{"id":"tc-1","author":"owner","at":"2026-12-19T01:00:00Z","text":"Старый голосовой комментарий","source":"voice"}]}]}"#;
+        let file: TaskCommentsFile = serde_json::from_str(legacy).unwrap();
+        assert!(validate_file(&file).is_ok());
+        assert_eq!(file.tasks[0].comments[0].source, CommentSource::Voice);
+        assert_eq!(file.tasks[0].comments[0].text, "Старый голосовой комментарий");
+        let typed = serde_json::to_string(&file).unwrap();
+        assert!(typed.contains("\"source\":\"voice\""));
     }
 
     #[test]

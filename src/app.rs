@@ -24,7 +24,7 @@ use herness_ui::goal_map::{self, Author, GoalMapStore, GoalStatus};
 use herness_ui::taskqueue::{
     self, QueueSummary, QueueTask, TaskQueueStore, TaskState,
 };
-use herness_ui::taskcomments::{self, CommentSource, TaskCommentsStore, TaskCommentsSync};
+use herness_ui::taskcomments::{self, TaskCommentsStore, TaskCommentsSync};
 use herness_ui::human;
 use herness_ui::live;
 use herness_ui::stream;
@@ -906,7 +906,6 @@ pub struct HerenessApp {
     task_comments: TaskCommentsStore,
     comments_task: Option<String>,
     comments_draft: String,
-    comments_voice: bool,
     comments_notice: Option<(String, bool)>,
     /// D-135/T-340: GTD «Входящие» — persistent inbox and triage records.
     gtd: GtdStore,
@@ -1218,7 +1217,6 @@ impl HerenessApp {
         task_comments,
         comments_task: comments_initial,
         comments_draft: std::env::var("HERNESS_UI_COMMENTS_DRAFT").unwrap_or_default(),
-        comments_voice: std::env::var("HERNESS_UI_COMMENTS_VOICE").ok().as_deref() == Some("1"),
         comments_notice: None,
         gtd,
         gtd_open: std::env::var("HERNESS_UI_GTD").ok().as_deref() == Some("1"),
@@ -4901,13 +4899,13 @@ impl HerenessApp {
     fn open_comments(&mut self, task_id: &str) {
         self.comments_task = Some(task_id.to_string());
         self.comments_draft.clear();
-        self.comments_voice = false;
         self.task_comments_sync();
     }
 
-    /// D-139/T-350: chat-like per-task comment modal. Owner can type or use
-    /// system dictation into the same field; comments append-only and preserve
-    /// unsaved draft on external reload. Voice source stores text only.
+    /// D-139/T-350, simplified by T-354: chat-like per-task comment modal with
+    /// one ordinary text field (external dictation simply types into it).
+    /// Comments are append-only and preserve an unsaved draft on external reload;
+    /// legacy source=voice records stay readable in storage without a UI chip.
     fn task_comments_ui(&mut self, ctx: &egui::Context) {
         let Some(task_id) = self.comments_task.clone() else { return; };
         self.task_comments_sync();
@@ -4925,7 +4923,6 @@ impl HerenessApp {
         let unknown = file.as_ref()
             .map(|f| taskcomments::unknown_task_ids(f, &known)).unwrap_or_default();
         let mut draft = std::mem::take(&mut self.comments_draft);
-        let mut voice = self.comments_voice;
         let notice = self.comments_notice.clone();
         let mut close = false;
         let autosend = std::env::var("HERNESS_UI_COMMENTS_AUTOSEND").ok().as_deref() == Some("1");
@@ -4979,7 +4976,6 @@ impl HerenessApp {
                                     ui.horizontal_wrapped(|ui| {
                                         ui.label(RichText::new(c.author.label()).color(author_color).size(herness_ui::typography::px(11.5)).strong());
                                         ui.label(RichText::new(&c.at).color(DIM).size(herness_ui::typography::px(10.5)));
-                                        ui.label(RichText::new(if c.source == CommentSource::Voice { "🎙 голос" } else { "текст" }).color(if c.source == CommentSource::Voice { ACCENT } else { DIM }).size(herness_ui::typography::px(10.5)));
                                     });
                                     ui.add(Label::new(RichText::new(&c.text).color(TEXT).size(herness_ui::typography::px(12.5))).wrap());
                                 });
@@ -4993,10 +4989,6 @@ impl HerenessApp {
                     .desired_width(f32::INFINITY).desired_rows(3)
                     .hint_text("Напишите комментарий…"));
                 ui.horizontal(|ui| {
-                    ui.checkbox(&mut voice, "Голосовая диктовка в поле (source=voice)");
-                });
-                ui.add(Label::new(RichText::new("Win+H — системная диктовка прямо в это поле; звук не сохраняется").color(DIM).size(herness_ui::typography::px(10.0))).wrap());
-                ui.horizontal(|ui| {
                     let can_send = !draft.trim().is_empty();
                     if ui.add_enabled(can_send, egui::Button::new("Отправить")).clicked() { send = true; }
                     ui.label(RichText::new("Ctrl+Enter — отправить · Esc — закрыть").color(DIM).size(herness_ui::typography::px(10.0)));
@@ -5005,16 +4997,13 @@ impl HerenessApp {
                 if ui.input(|i| i.modifiers.command && i.key_pressed(egui::Key::Enter)) && !draft.trim().is_empty() { send = true; }
             });
         self.comments_draft = draft;
-        self.comments_voice = voice;
         if clear_notice { self.comments_notice = None; }
         if send {
-            let source = if voice { CommentSource::Voice } else { CommentSource::Typed };
             let text = self.comments_draft.clone();
-            match self.task_comments.append_owner(&task_id, &text, source, &known) {
+            match self.task_comments.append_owner(&task_id, &text, taskcomments::CommentSource::Typed, &known) {
                 Ok(c) => {
                     self.comments_draft.clear();
-                    self.comments_voice = false;
-                    self.comments_notice = Some((format!("Комментарий сохранён · {} · {}", c.author.label(), c.source.label()), false));
+                    self.comments_notice = Some((format!("Комментарий сохранён · {}", c.author.label()), false));
                 }
                 Err(err) => {
                     self.comments_notice = Some((format!("Комментарий не сохранён: {err}"), true));
@@ -5025,7 +5014,6 @@ impl HerenessApp {
             self.comments_task = None;
             self.comments_notice = None;
             self.comments_draft.clear();
-            self.comments_voice = false;
         }
     }
 
@@ -12664,4 +12652,33 @@ mod t161_ask_form_tests {
         assert!(n.label().map_or(false, |l| !l.trim().is_empty()), "Tab-focused ask control has no accessible name");
     }
 
+}
+
+#[cfg(test)]
+mod t354_comment_modal_tests {
+    /// T-354: the comments modal has one ordinary text field. External
+    /// dictation (Hex) types into it; the old in-app voice toggle/hint/source
+    /// chip must not come back. Legacy `source=voice` stays readable in store.
+    #[test]
+    fn t354_comment_modal_has_no_voice_affordances() {
+        let src = include_str!("app.rs");
+        let start = src.find("fn task_comments_ui").expect("comments modal function");
+        let tail = &src[start..];
+        let end = tail.find("fn gtd_sync").expect("gtd_sync after comments modal");
+        let modal = &tail[..end];
+        for forbidden in [
+            "comments_voice",
+            "COMMENTS_VOICE",
+            "Голосовая диктовка",
+            "Win+H",
+            "Win+h",
+            "🎙 голос",
+        ] {
+            assert!(!modal.contains(forbidden), "voice affordance returned: {forbidden}");
+        }
+        assert!(modal.contains("task-comments-draft"));
+        assert!(modal.contains("Напишите комментарий…"));
+        assert!(modal.contains("taskcomments::CommentSource::Typed"));
+        assert!(modal.contains("Ctrl+Enter — отправить · Esc — закрыть"));
+    }
 }
