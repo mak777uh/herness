@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T06:54:08Z",
+"updated_at": "2026-12-19T06:54:43Z",
 "tasks": [
 {
 "id": "T-201",
@@ -4756,13 +4756,13 @@
 "kind": "fix",
 "goal": "F-05/F-33/F-27. Corrupt state -> CONFLICT/quarantine not empty; single-writer/CAS; seen updated only with recoverable events/report; idempotent event ID; Escape Markdown subject; fault injection attempt/question/board/history; operation ID/recovery. Prior T-391/T-394 separate UI scope.  Wide audit v2 §12.9/12.10: recovery matrix, idempotent operation IDs; file ownership/base HEAD/context rev before dispatch; conflict stops auto-merge; no last-write-wins; semantic compatibility not textual no-merge-conflict.",
 "acceptance": "Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "herness-dev",
 "impact": 5,
 "cost": "L",
 "tie": 960,
 "created_at": "2026-12-19T04:50:12Z",
-"claimed_at": null,
+"claimed_at": "2026-12-19T06:54:43Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,

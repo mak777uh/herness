@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T06:44:09Z",
+  "generated_at": "2026-12-19T06:54:43Z",
   "agents": [
     "herness-dev",
     "room-ui"
@@ -8,17 +8,17 @@
   "assignments": [
     {
       "agent": "herness-dev",
-      "task_id": "T-395",
-      "title": "Security P1 pre-activation gaps N-01..N-04: DNS peer pinning, per-run session namespace, Chrome profile copying, two HTTP policy paths",
-      "goal": "System audit H-016: network currently inactive (only read/list/search). Before activation: N-01 resolve→verify IP→connect pinned with SNI/Host→verify peer every redirect; N-02 runs/net session per-run/cell not shared; N-03 browser_search copies Chrome Cookies/Login Data to C:/111/chrome-cdp — don’t connect to agent tool; owner-approved isolated temp profile, no personal profile copy by default; N-04 net.py vs core/webfetch.py differing HTTP policy — common adapter or host-only + unreachable test. No activation/new powers/QF. Tests. Full audit F-03: N-01..N-04 authoritative status closure artifacts; plan generated projection; no contradiction.  Wide audit F-04/F-22: CDP copies cookies/debug port explicit opt-in; webfetch unbounded max_bytes clamp; coordinate T-414.",
-      "acceptance": "System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.",
+      "task_id": "T-415",
+      "title": "Coordination state fail-closed/CAS/idempotent events/lost-wakeup + task_loop multi-file fault matrix",
+      "goal": "F-05/F-33/F-27. Corrupt state -> CONFLICT/quarantine not empty; single-writer/CAS; seen updated only with recoverable events/report; idempotent event ID; Escape Markdown subject; fault injection attempt/question/board/history; operation ID/recovery. Prior T-391/T-394 separate UI scope.  Wide audit v2 §12.9/12.10: recovery matrix, idempotent operation IDs; file ownership/base HEAD/context rev before dispatch; conflict stops auto-merge; no last-write-wins; semantic compatibility not textual no-merge-conflict.",
+      "acceptance": "Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.",
       "owner": "herness-dev",
       "status": "claimed",
-      "prompt": "Ты — herness-dev. Автодиспетчер назначил тебе задачу T-395 (owner=herness-dev, status=claimed).\n\nЗаголовок: Security P1 pre-activation gaps N-01..N-04: DNS peer pinning, per-run session namespace, Chrome profile copying, two HTTP policy paths\nЦель: System audit H-016: network currently inactive (only read/list/search). Before activation: N-01 resolve→verify IP→connect pinned with SNI/Host→verify peer every redirect; N-02 runs/net session per-run/cell not shared; N-03 browser_search copies Chrome Cookies/Login Data to C:/111/chrome-cdp — don’t connect to agent tool; owner-approved isolated temp profile, no personal profile copy by default; N-04 net.py vs core/webfetch.py differing HTTP policy — common adapter or host-only + unreachable test. No activation/new powers/QF. Tests. Full audit F-03: N-01..N-04 authoritative status closure artifacts; plan generated projection; no contradiction.  Wide audit F-04/F-22: CDP copies cookies/debug port explicit opt-in; webfetch unbounded max_bytes clamp; coordinate T-414.\nAcceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.\n\nUI-влияние: ui_impact=no — Security pre-activation backend; no UI.\nUI не затронут по оценке создателя; если в работе окажется иначе — переклассифицируй задачу до закрытия и делай UI-срез.\nОграничения: работай в общем workspace; не создавай новых постоянных агентов/ячеек; не трогай активный root/GUI/историю/интейк владельца; S13/owner-gated — только владельцу; write/shell вне owner-gate не включать; ключи не печатать; массовых /ask нет.\nНе переоткрывай/не дублируй задачу; если блокер — не закрывай её, сообщи причину и evidence.\nПо завершении: python bin/task_protocol.py finish lab/tasks/board.json T-395 --owner herness-dev --result lab/tasks/T-395-result.json; затем worklist --write. Evidence/limitations обязательны.",
-      "event_id": "evt-84ff41d2c4245df43220af63e6cb1e29100cfccf298df73d820619cf6960592c"
+      "prompt": "Ты — herness-dev. Автодиспетчер назначил тебе задачу T-415 (owner=herness-dev, status=claimed).\n\nЗаголовок: Coordination state fail-closed/CAS/idempotent events/lost-wakeup + task_loop multi-file fault matrix\nЦель: F-05/F-33/F-27. Corrupt state -> CONFLICT/quarantine not empty; single-writer/CAS; seen updated only with recoverable events/report; idempotent event ID; Escape Markdown subject; fault injection attempt/question/board/history; operation ID/recovery. Prior T-391/T-394 separate UI scope.  Wide audit v2 §12.9/12.10: recovery matrix, idempotent operation IDs; file ownership/base HEAD/context rev before dispatch; conflict stops auto-merge; no last-write-wins; semantic compatibility not textual no-merge-conflict.\nAcceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.\n\nUI-влияние: ui_impact=no — Coordination/transaction backend; no UI.\nUI не затронут по оценке создателя; если в работе окажется иначе — переклассифицируй задачу до закрытия и делай UI-срез.\nОграничения: работай в общем workspace; не создавай новых постоянных агентов/ячеек; не трогай активный root/GUI/историю/интейк владельца; S13/owner-gated — только владельцу; write/shell вне owner-gate не включать; ключи не печатать; массовых /ask нет.\nНе переоткрывай/не дублируй задачу; если блокер — не закрывай её, сообщи причину и evidence.\nПо завершении: python bin/task_protocol.py finish lab/tasks/board.json T-415 --owner herness-dev --result lab/tasks/T-415-result.json; затем worklist --write. Evidence/limitations обязательны.",
+      "event_id": "evt-97827ce4fcd635b0176c1d6ada085f7c654183f550ff1caa8ba95445fde912a6"
     }
   ],
-  "remaining_open": 42,
+  "remaining_open": 41,
   "unclassified_open": [],
   "outbox_file": "lab\\tasks\\board.outbox.jsonl"
 }
