@@ -1,0 +1,62 @@
+{
+  "verdict": "PARTIAL",
+  "ui_impact": "no",
+  "ui_note": "Audit documents only; no UI change.",
+  "agent_impact": "no",
+  "agent_note": "no agent-contract change: audit report + adoption plan + findings JSON (docs only); no runtime/agent code modified.",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "GitHub pinned tree a897b7b6541ec3511bd7cd82026a711f486ceb84: 53782 entries / 49091 blobs / 7671 tests, truncated=false; raw docs+code sha256 in T-469/T-470/T-468 evidence",
+      "rc": 0,
+      "sha256": "dc118e40f85c9cc428b4cce5064a0cdc90095dffd5c840049911aec0731ab275"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/audits/ORCA-FULL-AUDIT-20261219.md",
+      "sha256": "acbd307e6404cc03b607834bdfdb21d0f906b18d355bc61672dc50e21a7e1b07"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/audits/ORCA-ADOPTION-PLAN-20261219.md",
+      "sha256": "50bbb6e7e9ea92087f8410e1e636f1775bf37cf98f84fb21e9c0bac27c5ade76"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/audits/ORCA-FINDINGS-20261219.json",
+      "sha256": "e92d1a72806e71b0792dfefe746b2610999309f427b6ec9668addc7da60d6fb4"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/audits/ORCA-PLUGINS-20261219.md",
+      "sha256": "9f86ae134dd916b1ba37689b94c052c4d64446ee7cdfb7f88ee02416b57dcc1e"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/audits/ORCA-ARCHITECTURE-20261219.md",
+      "sha256": "fe19ad7895f5a508da6347813c378e42e3c29ddf424fb0e8de71c00c9d14c477"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-468-evidence/raw-sha256.json",
+      "sha256": "5a2aa31bc0d6a48d2809d66ee694095874763a735e4ef199885594b5475a10fb"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-470-evidence/raw-sha256.json",
+      "sha256": "21258d39b0947ff519d214f602c8b032ebdb78f2163d76096ba11f89bc41cb83"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-468-evidence/summary.json",
+      "sha256": "dc118e40f85c9cc428b4cce5064a0cdc90095dffd5c840049911aec0731ab275"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-468-EXECUTOR.md",
+      "sha256": "00a46a8c5fa170d95bea96fad10e143e5234da23699746313754d9837a55ef39"
+    }
+  ],
+  "limitations": "First big phase only (PARTIAL): 10+ code files and plugin/bot/security/license docs read at pinned SHA; ~49k files, agent loop/context/memory, provider auth/sessions, cloud/relay/mobile UI not reviewed (T-471 sibling); no runtime/tests executed; statements marked CODE/TEST/REPORTED/UNKNOWN; no secrets/keys.",
+  "reason": "ORCA full audit first phase: main index docs/audits/ORCA-FULL-AUDIT-20261219.md (summary/10 findings/architecture/plugins/code/UI-unknown/bots/tests/license/comparison), adoption plan P0/P1/P2 with what not to take, 12 findings JSON, pinned refs a897b7b and raw evidence; based on T-469 plugin and T-470 architecture subtasks plus LICENSE/SECURITY/bot security docs."
+}

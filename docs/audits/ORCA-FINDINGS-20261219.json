@@ -1,0 +1,124 @@
+{
+  "audit": "ORCA-FULL-AUDIT-20261219",
+  "task": "T-468",
+  "date": "2026-12-19",
+  "pinned_commit": "a897b7b6541ec3511bd7cd82026a711f486ceb84",
+  "status": "PARTIAL (first big phase)",
+  "findings": [
+    {
+      "id": "ORCA-01",
+      "severity": "P1",
+      "area": "plugins",
+      "title": "Manifest v2 strict + execution profiles data/declarative/sandboxed-ui/trusted-worker",
+      "evidence": "docs/reference/plugin-manifest.md (T-469)",
+      "marker": "REPORTED",
+      "adopt": "P0 capability manifest/execution profiles"
+    },
+    {
+      "id": "ORCA-02",
+      "severity": "P1",
+      "area": "safety",
+      "title": "Capability+consent model (15+ capabilities, capability_denied/consent_required)",
+      "evidence": "docs/reference/plugin-manifest.md, plugin-host-api.md (T-469)",
+      "marker": "REPORTED",
+      "adopt": "P0/P1 lease+capability"
+    },
+    {
+      "id": "ORCA-03",
+      "severity": "P1",
+      "area": "safety",
+      "title": "Default chat permission = Full access; docs admit agent decides and none is guarantee",
+      "evidence": "docs/site/content/docs/bots/security.mdx",
+      "marker": "REPORTED",
+      "adopt": "NOT adopt default; keep fail-closed"
+    },
+    {
+      "id": "ORCA-04",
+      "severity": "P1",
+      "area": "safety",
+      "title": "Scratch-edit auto-approve boundary: realpath containment, .git/.ssh sensitive, write_file/patch only",
+      "evidence": "src/main/acp/requests/acp-scratch-edit-approval.ts",
+      "marker": "CODE",
+      "adopt": "P0 file edit boundary"
+    },
+    {
+      "id": "ORCA-05",
+      "severity": "P2",
+      "area": "agent-path",
+      "title": "Provider error dialects: billing refusal without timer reset, usage-limit ending, reset wait, deferred permission retries",
+      "evidence": "src/main/acp/acp-dialects/provider-billing-refusal.ts; options/acp-deferred-permission-*.ts",
+      "marker": "CODE",
+      "adopt": "P0 provider error classifier"
+    },
+    {
+      "id": "ORCA-06",
+      "severity": "P2",
+      "area": "speed",
+      "title": "Bounded stdio write queue (maxBytes; capacity exceeded / closed typed errors)",
+      "evidence": "src/main/acp/transport/acp-write-queue.ts",
+      "marker": "CODE",
+      "adopt": "P1 bounded buffer semantics"
+    },
+    {
+      "id": "ORCA-07",
+      "severity": "P2",
+      "area": "agent-path",
+      "title": "Agent-tool-call hook reader normalizes provider hook events (pre_tool_call, Cursor/Antigravity/Copilot)",
+      "evidence": "src/main/agent-hooks/tool-events/agent-tool-call-reader.ts",
+      "marker": "CODE",
+      "adopt": "P1 tool-call audit reader"
+    },
+    {
+      "id": "ORCA-08",
+      "severity": "P2",
+      "area": "other",
+      "title": "Marketplace trust: publisher=repo owner, pinned numeric GitHub ids, pause after rename/transfer",
+      "evidence": "docs/reference/plugin-catalog.md (T-469)",
+      "marker": "REPORTED",
+      "adopt": "P2 marketplace lessons"
+    },
+    {
+      "id": "ORCA-09",
+      "severity": "P2",
+      "area": "safety",
+      "title": "Bot security: Who can ask checked by cloud, others use your access, scheduled read-only, memory tidy-up no tools, import skips key/login/session/db",
+      "evidence": "docs/site/content/docs/bots/security.mdx",
+      "marker": "REPORTED",
+      "adopt": "P1 who-can-ask policy"
+    },
+    {
+      "id": "ORCA-10",
+      "severity": "P2",
+      "area": "other",
+      "title": "Telemetry present (PostHog dashboards in config/scripts/telemetry) — do not import",
+      "evidence": "config/scripts/telemetry/*, docs/agents-md-refs/protected-telemetry-milestones/*",
+      "marker": "CODE (names)",
+      "adopt": "NOT adopt"
+    },
+    {
+      "id": "ORCA-11",
+      "severity": "P3",
+      "area": "UI",
+      "title": "UI/UX, remote/mobile, relay details, agent loop/context/memory, provider auth — UNKNOWN (not reviewed in this phase; T-471 sibling)",
+      "evidence": "tree.json (src/renderer 15728, mobile 4508, cloud 408)",
+      "marker": "UNKNOWN",
+      "adopt": "P2 pending T-471"
+    },
+    {
+      "id": "ORCA-12",
+      "severity": "P2",
+      "area": "other",
+      "title": "License MIT © 2026 Lovecast Inc.; reuse allowed with copyright notice; prefer clean-room ideas",
+      "evidence": "LICENSE",
+      "marker": "CODE",
+      "adopt": "attribution required"
+    }
+  ],
+  "unverified": [
+    "runtime/tests not executed",
+    "agent loop/memory not read",
+    "provider auth/sessions/keys not inspected",
+    "UI screenshots not reviewed",
+    "remaining ~49k files not read"
+  ]
+}

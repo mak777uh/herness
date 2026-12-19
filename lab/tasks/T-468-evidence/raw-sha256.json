@@ -1,0 +1,14 @@
+{
+  ".github__SECURITY.md": {
+    "sha256": "c6a73f7b64aa1a72f931375d93dfb38e7fabcfee71b8c19a6c5f4ca6a297003e",
+    "bytes": 4744
+  },
+  "docs__site__content__docs__bots__security.mdx": {
+    "sha256": "cecf8b735fa3ca06cb41811b1c6e514a59fe17d5f07ee1f3c8515cf96a96849d",
+    "bytes": 11308
+  },
+  "LICENSE": {
+    "sha256": "ff1b611f80580d49f4b97e93a97b24eb050b0671b26b8afe16341fab699112f3",
+    "bytes": 1070
+  }
+}
