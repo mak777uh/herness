@@ -29,6 +29,8 @@ pub struct RunJob {
     /// D-96: выбранное усилие (low/medium/high) — пробрасывается в accept-run/warm.
     pub effort: String,
     pub chat_path: PathBuf,
+    /// T-435: assigned by UI enqueue (monotonic), carried back in Finished.
+    pub job_id: Option<u64>,
     /// T-363: durable pre-LLM raw capture receipt carried to the room.
     pub source_message_id: Option<String>,
     pub raw_id: Option<String>,
@@ -53,6 +55,7 @@ pub enum WorkerEvent {
         chat_path: PathBuf,
         source_message_id: Option<String>,
         raw_id: Option<String>,
+        job_id: Option<u64>,
         result: Result<RunOutcome, String>,
     },
 }
@@ -206,6 +209,7 @@ pub fn spawn_worker(
                 chat_path: job.chat_path,
                 source_message_id: job.source_message_id,
                 raw_id: job.raw_id,
+                job_id: job.job_id,
                 result,
             });
             wake();
