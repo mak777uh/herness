@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-19T21:27:29Z",
+  "at": "2026-12-19T21:45:29Z",
   "closed": [
     "executor-code:T-424:2026-12-19T09:09:38Z",
     "executor-research:T-370:2026-12-19T09:22:34Z",
@@ -77,11 +77,24 @@
   ],
   "extra": {
     "last_pass": {
-      "at": "2026-12-19T21:27:29Z",
+      "at": "2026-12-19T21:45:29Z",
       "event": "loop_pass",
       "closed_since_last": [],
       "assigned": 0,
-      "assignments": []
+      "assignments": [],
+      "liveness": {
+        "counts": {
+          "active": 0,
+          "dead": 4,
+          "claimed_total": 4
+        },
+        "dead_ids": [
+          "T-361",
+          "T-485",
+          "T-498",
+          "T-502"
+        ]
+      }
     }
   }
 }

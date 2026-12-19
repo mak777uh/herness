@@ -56,6 +56,27 @@ def write_state(extra=None):
     data={"at":now(),"closed":keys,"extra":extra or {}}
     STATE.write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 
+def liveness_diag(board=None, attempts=None, assignments=None):
+    """Read-only liveness summary for outbox diagnostics (claim != execution).
+
+    Returns counts only, or None when local artifacts are unavailable in an
+    isolated test environment (never fail the loop on diagnostic errors).
+    """
+    try:
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0, str(ROOT))
+        from bin.executor_liveness_report import build_report
+        from pathlib import Path as _Path
+        b = _Path(board) if board else ROOT / "lab/tasks/board.json"
+        a = _Path(attempts) if attempts else ROOT / "lab/tasks/attempts.jsonl"
+        s = _Path(assignments) if assignments else ASSIGN
+        if not b.exists():
+            return None
+        r = build_report(b, a, s)
+        return {"counts": r.get("counts"), "dead_ids": [c["task_id"] for c in r.get("claims", []) if c.get("liveness") == "dead"]}
+    except Exception:  # diagnostics must never break assignment
+        return None
+
 def run_pulse(release_stale: int = 0):
     cmd=[PY,str(ROOT/"bin/subagent_pulse.py"),"--all","--json"]
     if release_stale and release_stale > 0:
@@ -81,6 +102,9 @@ def one_pass(interval_event=None, release_stale: int = 0):
         append_outbox({"at":now(),"event":"queue_starved","idle_executors":idle_empty})
     summary={"at":now(),"event":"loop_pass","closed_since_last":closed,"assigned":len(assigned),
              "assignments":[{"executor":r.get("executor"),"task_id":r.get("task_id"),"assignment_id":r.get("assignment_id")} for r in assigned]}
+    live = liveness_diag()
+    if live is not None:
+        summary["liveness"] = live
     append_outbox(summary)
     write_state({"last_pass":summary})
     return {"ok":True,"closed":closed,"assigned":assigned,"all":result}
