@@ -1,0 +1,19 @@
+{
+  "verdict": "PASS",
+  "slice": "T-514 goal round 22/256: added isolated temp-board/assignments regression tests/test_t514_executor_pulse_stale_reclaim.py invoking bin/subagent_pulse.py --all --json --release-stale 3600 on temp fixtures (no live board/DSH): stale claimed T-951 owned executor-code (claimed 17:10Z) released back to open; executor-code gets fresh code task T-952, executor-ui T-953, executor-research T-954; second pulse returns assigned=0 (no duplicate); fresh claimed count>=3 with unique (executor,task). Fixture tasks auto=True (pulse respects explicit auto consent), valid kinds/title family routing, executors schema herness.executors.v1. All PASS: new test 1/1 OK + existing tests/test_subagent_executor.py 11/11 OK.",
+  "agent_impact": "no",
+  "agent_note": "не влияет: test-only added (tests/test_t514...py) plus evidence/result; no runtime/contract/API changes to executor/pulse",
+  "limitations": "Isolated fixture test only — no live DSH subagent execution/no network; tests temp board only (not live lab/tasks); manual-only auto=False tasks intentionally excluded; single test covers stale release→reassign→idempotency, does not cover race/multi-process concurrency or subagent actual send_message delivery (docs/SUBAGENT-CONTINUOUS.md notes lead must send_message).",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "tests/test_t514_executor_pulse_stale_reclaim.py",
+      "sha256": "1e89a2010e7c4cad0a4106818ee9d0c755e7327005e4f0555bef48348caa63b0"
+    },
+    {
+      "kind": "test",
+      "ref": "python tests/test_t514_executor_pulse_stale_reclaim.py -> 1 test OK; tests/test_subagent_executor.py -> 11 tests OK",
+      "rc": 0
+    }
+  ]
+}

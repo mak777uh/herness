@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T21:22:30Z",
+"updated_at": "2026-12-19T21:25:27Z",
 "tasks": [
 {
 "id": "T-201",
@@ -11526,6 +11526,47 @@
 ],
 "revision": 2,
 "auto": true
+},
+{
+"id": "T-514",
+"title": "executor_loop regression: stale-claim release auto-reassign bug + fake-pulse isolated loop test (no live board)",
+"kind": "fix",
+"goal": "From round 24 live bug: executor claims stale >1.5h, subagent_pulse reported all busy, claim_next treated released assignments as taken (fixed e9264852). Add deterministic isolated integration test for executor_loop + pulse release-reclaim path using temp board/assignments with controlled timestamps; verify stale claim released -> idle executor gets fresh assignment once (no duplicates); no live board/network/DSH subagent calls.",
+"acceptance": "Isolated temp tests, evidence report, honest PASS/PARTIAL; no live mutation beyond board record; no network; no DSH calls.",
+"status": "done",
+"owner": "lead",
+"impact": 4,
+"cost": "S",
+"tie": 950,
+"created_at": "2026-12-20T00:45:00Z",
+"claimed_at": "2026-12-19T21:23:44Z",
+"finished_at": "2026-12-19T21:25:27Z",
+"prereg": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "file",
+"ref": "tests/test_t514_executor_pulse_stale_reclaim.py",
+"sha256": "1e89a2010e7c4cad0a4106818ee9d0c755e7327005e4f0555bef48348caa63b0"
+},
+{
+"kind": "test",
+"ref": "python tests/test_t514_executor_pulse_stale_reclaim.py -> 1 test OK; tests/test_subagent_executor.py -> 11 tests OK",
+"rc": 0
+}
+],
+"limitations": "Isolated fixture test only — no live DSH subagent execution/no network; tests temp board only (not live lab/tasks); manual-only auto=False tasks intentionally excluded; single test covers stale release→reassign→idempotency, does not cover race/multi-process concurrency or subagent actual send_message delivery (docs/SUBAGENT-CONTINUOUS.md notes lead must send_message).",
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "нет UI-изменений: тесты для executor-протокола",
+"agent_impact": "no",
+"agent_note": "не влияет: test-only added (tests/test_t514...py) plus evidence/result; no runtime/contract/API changes to executor/pulse",
+"revision": 2,
+"auto": false
 }
 ]
 }

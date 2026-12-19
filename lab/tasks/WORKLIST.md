@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T21:22:30Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T21:25:27Z`.
 
 ## Сводка
-- всего задач: 211
-- open: 0; active: 4; blocked: 63; done: 144
+- всего задач: 212
+- open: 0; active: 4; blocked: 63; done: 145
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -154,6 +154,7 @@
 
 ## Закрытые (последние)
 
+- `T-514` — PASS · 2026-12-19T21:25:27Z — executor_loop regression: stale-claim release auto-reassign bug + fake-pulse isolated loop test (no live board)
 - `T-494` — PARTIAL · 2026-12-19T21:22:30Z — P2 DSH AGENT-TEAMS PILOT (isolated temp profile): evaluate @nanmicoder/dsh-agent-teams@0.1.34 (3.4k★ MIT; DAG, mailbox, Approve&Run, live Team UI) for persistent subagents — NOT on active desktop profile without owner OK
 - `T-492` — PARTIAL · 2026-12-19T21:21:16Z — P1 DEXTER-1 0.8B VLA (Steelman Labs): research/eval/pilot plan for open-weight computer-use model (MCP/client/server) — mouse-action manipulator for browser-agent cell; NOT personal Chrome by default; no install without owner approval
 - `T-450` — PARTIAL · 2026-12-19T21:12:59Z — P1 web_search Q5/Q6: cache + TTL + freshness metadata helper (content digest, fetched_at, ttl, stale detection, no PII in keys)
@@ -173,7 +174,6 @@
 - `T-497` — PASS · 2026-12-19T19:08:49Z — P2 TASKBOARD-REVISION-CAS: add revision/CAS + writeScopes advisory prefixes (+ optional event log/replay) to TaskBoard per DSH agent-team.md
 - `T-495` — PARTIAL · 2026-12-19T18:59:24Z — Automation timers tab in herness-ui (owner 19.12): button "Задачи автоматизации" near Входящие/Задачи/Заметки; modal with switcher Этот агент / Все агенты; human summary of timers (task, agent/session, repeat, next run, runs, enabled); toggle/run now/delete/open schedule; herness-ui-rs commit 8481cc0, build + headless test passed
 - `T-489` — PARTIAL · 2026-12-19T18:46:05Z — P0 NETWORK-SEARCH: CallController budget — reserve before contact, refund ONLY on proven no external contact; no refund on timeout/ambiguous send; durable anti-replay
-- `T-493` — PASS · 2026-12-19T18:39:31Z — Goal round 1/256: stale claim release + pulse --release-stale (auto-unstick claimed without finish after N sec; T-361 excluded); releases T-447 reopened; pulse assigned P0 T-486 to executor-ui
 
 ## Stuck-guard
 

@@ -1,0 +1,6 @@
+test_stale_release_then_fresh_assignment_and_idempotent (__main__.PulseStaleReclaim.test_stale_release_then_fresh_assignment_and_idempotent) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.407s
+
+OK
