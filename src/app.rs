@@ -9468,6 +9468,73 @@ fn ask_draft_clear(card_id: &str) {
     ASK_DRAFTS.with(|m| m.borrow_mut().retain(|(cid, _), _| cid != card_id));
 }
 
+/// T-386: состояние единого массового действия «Ответить на N открытых» (глобально на список карточек).
+#[derive(Clone, Debug, Default)]
+struct AskBatchUi {
+    /// Открыт предпросмотр (preview) с кнопками подтвердить/отмена.
+    preview_open: bool,
+    /// Идёт отправка батча — кнопки заблокированы (от повторного нажатия).
+    submitting: bool,
+    /// Последний результат батча (сводка по карточкам) — показывается под списком.
+    last_result: Option<String>,
+}
+
+thread_local! {
+    static ASK_BATCH: std::cell::RefCell<AskBatchUi> = std::cell::RefCell::new(AskBatchUi::default());
+}
+
+fn ask_batch_get() -> AskBatchUi {
+    ASK_BATCH.with(|m| m.borrow().clone())
+}
+
+fn ask_batch_update(f: impl FnOnce(&mut AskBatchUi)) {
+    ASK_BATCH.with(|m| f(&mut m.borrow_mut()));
+}
+
+/// T-386: план массового ответа из текущих черновиков (только open-карточки).
+fn ask_batch_plan(cards: &[herness_ui::ask_user::AskCard]) -> Vec<herness_ui::ask_user::BatchPlanItem> {
+    herness_ui::ask_user::plan_batch_answers(cards, &|c| ask_answers_from_drafts(c, false))
+}
+
+/// T-386: подтверждение батча — отправляет каждую карточку плана по одной, собирает результат
+/// per-card; уже не-open карточки не пишутся повторно (submit отказывает). Никаких дублей.
+fn ask_batch_confirm(cards: &[herness_ui::ask_user::AskCard]) -> String {
+    let plan = ask_batch_plan(cards);
+    let summary = herness_ui::ask_user::summarize_batch(&plan);
+    let Some(root) = herness_ui::ask_user::ui_root() else {
+        return "ошибка: UI root не задан".to_string();
+    };
+    let mut lines = Vec::new();
+    let mut ok = 0usize;
+    let mut failed = 0usize;
+    for item in &plan {
+        let Some(card) = cards.iter().find(|c| c.card_id == item.card_id) else { continue };
+        match herness_ui::ask_user::submit_batch_item(&root, card, item) {
+            Ok(()) => {
+                ok += 1;
+                ask_draft_clear(&card.card_id);
+                let text = if item.skipped {
+                    "отправлено: пропуск (не согласие)".to_string()
+                } else {
+                    "отправлено: ответ владельца".to_string()
+                };
+                ask_status_set(&card.card_id, text.clone());
+                lines.push(format!("{} — {text}", card.call_id));
+            }
+            Err(e) => {
+                failed += 1;
+                ask_status_set(&card.card_id, format!("не отправлено: {e}"));
+                lines.push(format!("{} — ошибка: {e}", card.call_id));
+            }
+        }
+    }
+    let head = format!(
+        "Массовый ответ: карточек в плане {} (ответов: {}, пропусков: {}); отправлено {}, отклонено {}.",
+        plan.len(), summary.answered, summary.skipped, ok, failed
+    );
+    if lines.is_empty() { head } else { format!("{head} {}", lines.join("; ")) }
+}
+
 fn ask_status(card_id: &str) -> String {
     ASK_STATUS.with(|m| m.borrow().get(card_id).cloned().unwrap_or_default())
 }
@@ -9520,6 +9587,80 @@ fn ask_submit_card(card: &herness_ui::ask_user::AskCard, force_skip: bool) -> St
 fn ask_cards_block(ui: &mut egui::Ui, cards: &[herness_ui::ask_user::AskCard]) {
     if cards.is_empty() {
         return;
+    }
+    // T-386: одно глобальное действие над списком «Ответить на N открытых» с предпросмотром,
+    // подтверждением/отменой, блокировкой на время отправки и результатами по карточкам.
+    let open_count = cards.iter().filter(|c| c.state == "open").count();
+    if open_count > 0 {
+        let mut batch = ask_batch_get();
+        let plan = ask_batch_plan(cards);
+        let summary = herness_ui::ask_user::summarize_batch(&plan);
+        ui.add_space(4.0);
+        Frame::new()
+            .fill(theme::WARN_TINT)
+            .stroke(Stroke::new(1.0, theme::WARN_BORDER))
+            .corner_radius(CornerRadius::same(8))
+            .inner_margin(Margin::symmetric(10, 6))
+            .show(ui, |ui| {
+                ui.add_enabled_ui(!batch.submitting, |ui| {
+                    if !batch.preview_open {
+                        if primary_btn(ui, &format!("Ответить на {open_count} открытых"), true).clicked() {
+                            batch.preview_open = true;
+                            batch.last_result = None;
+                        }
+                        let warn = if summary.skipped > 0 {
+                            format!("Пустые поля уходят как пропуск: {} из {} карточек будут пропущены целиком (пропуск — не согласие).", summary.skipped, summary.open_cards)
+                        } else {
+                            format!("Будет отправлено ответов на все {} открытых карточек.", summary.open_cards)
+                        };
+                        ui.label(RichText::new(warn).color(TEXT).size(herness_ui::typography::px(13.0)));
+                    } else {
+                        let preview = herness_ui::ask_user::summarize_batch_text(&plan, &summary);
+                        ui.label(RichText::new("Предпросмотр массового ответа").strong().color(TEXT).size(herness_ui::typography::px(14.0)));
+                        ui.label(RichText::new(preview).color(TEXT).size(herness_ui::typography::px(13.0)));
+                        for item in &plan {
+                            let card = cards.iter().find(|c| c.card_id == item.card_id);
+                            let mut parts = Vec::new();
+                            for a in &item.answers {
+                                if a.skipped { parts.push("пропуск".to_string()); }
+                                else {
+                                    let mut t = a.selected.join(", ");
+                                    if !a.custom.trim().is_empty() {
+                                        if !t.is_empty() { t.push_str("; "); }
+                                        t.push_str(a.custom.trim());
+                                    }
+                                    parts.push(t);
+                                }
+                            }
+                            let title = card.map(|c| c.call_id.as_str()).unwrap_or(item.call_id.as_str());
+                            let line = format!("{title}: {}", parts.join(" · "));
+                            ui.label(RichText::new(line).color(DIM).size(herness_ui::typography::px(13.0)));
+                        }
+                        ui.horizontal_wrapped(|ui| {
+                            if primary_btn(ui, "Подтвердить и отправить", true).clicked() && !batch.submitting {
+                                // блокируем повторную отправку до завершения прохода
+                                batch.submitting = true;
+                                let result = ask_batch_confirm(cards);
+                                batch.submitting = false;
+                                batch.preview_open = false;
+                                batch.last_result = Some(result);
+                            }
+                            if small_btn(ui, "Отмена").clicked() {
+                                // отмена ничего не отправляет
+                                batch.preview_open = false;
+                            }
+                        });
+                    }
+                    if batch.submitting {
+                        ui.label(RichText::new("Отправка…").color(WARN).size(herness_ui::typography::px(13.0)));
+                    }
+                });
+            });
+        if let Some(result) = batch.last_result.clone() {
+            ui.label(RichText::new(result).color(TEXT).size(herness_ui::typography::px(13.0)));
+        }
+        ask_batch_update(|b| { b.preview_open = batch.preview_open; b.submitting = batch.submitting; b.last_result = batch.last_result.clone(); });
+        ui.add_space(6.0);
     }
     for card in cards {
         ui.add_space(4.0);
@@ -9595,19 +9736,14 @@ fn ask_cards_block(ui: &mut egui::Ui, cards: &[herness_ui::ask_user::AskCard]) {
                     let status = ask_submit_card(card, true);
                     ask_status_set(&card.card_id, status);
                 }
-                if ui.button("Ответить все открытые (пустые = пропуск)").clicked() {
-                    for c in cards.iter().filter(|c| c.state == "open") {
-                        let s = ask_submit_card(c, false);
-                        ask_status_set(&c.card_id, s);
-                    }
-                }
             });
             ui.label(RichText::new("Ответ можно дать позже; карточка остаётся. Пустые поля = пропуск, не согласие.")
-                .color(DIM).size(herness_ui::typography::px(12.0)));
+                .color(DIM).size(herness_ui::typography::px(13.0)));
         }
         let status = ask_status(&card.card_id);
         if !status.is_empty() {
-            ui.label(RichText::new(status).color(DIM).size(herness_ui::typography::px(12.0)));
+            let color = if status.starts_with("ошибка") || status.starts_with("не отправлено") || status.starts_with("карточка уже") { BAD } else { DIM };
+            ui.label(RichText::new(status).color(color).size(herness_ui::typography::px(13.0)));
         }
     }
 }
@@ -14135,6 +14271,10 @@ mod t161_ask_form_tests {
         ASK_FORM_TEST_LOCK.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 
+    pub(super) fn shared_ask_lock() -> std::sync::MutexGuard<'static, ()> {
+        ASK_FORM_TEST_LOCK.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+    }
+
     fn cards() -> Vec<herness_ui::ask_user::AskCard> {
         herness_ui::ask_user::cards_from_value(&serde_json::json!([
             {"card_id":"qcard-ui-a","call_id":"ask-ui-a","state":"open","owner_only":true,
@@ -14799,5 +14939,135 @@ mod t435_late_finished_tests {
         assert!(active_blocks_manual_finish);
         app.running_cell = None;
         app.running_job_id = None;
+    }
+}
+
+
+#[cfg(test)]
+mod t386_mass_reply_tests {
+    use super::*;
+    use herness_ui::ask_user::{AskAnswer, AskCard, AskQuestion, AskOption};
+
+    fn cards3() -> Vec<AskCard> {
+        let mk = |cid: &str, call: &str, qid: &str, opts: &[&str]| AskCard {
+            card_id: cid.into(), call_id: call.into(), state: "open".into(),
+            questions: vec![AskQuestion { id: qid.into(), prompt: format!("{qid}?"),
+                options: opts.iter().map(|l| AskOption { label: l.to_string(), ..Default::default() }).collect(),
+                ..Default::default() }],
+            ..Default::default()
+        };
+        vec![mk("qcard-386-a", "ask-386-a", "q1", &["A1", "A2"]), mk("qcard-386-b", "ask-386-b", "q2", &["B1", "B2"]), mk("qcard-386-c", "ask-386-c", "q3", &["C1", "C2"])]
+    }
+
+    fn collect_shapes(shape: &egui::Shape, labels: &mut Vec<String>) {
+        match shape {
+            egui::Shape::Text(t) => labels.push(t.galley.text().to_string()),
+            egui::Shape::Vec(v) => for x in v { collect_shapes(x, labels); },
+            _ => {}
+        }
+    }
+
+    fn frame(ctx: &egui::Context, cards: &[AskCard]) -> Vec<String> {
+        let mut labels = Vec::new();
+        let mut out = ctx.run_ui({
+            let mut r = egui::RawInput::default();
+            r.screen_rect = Some(egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(900.0, 1400.0)));
+            r
+        }, |ui| {
+            egui::ScrollArea::vertical().show(ui, |ui| ask_cards_block(ui, cards));
+        });
+        for clipped in &out.shapes { collect_shapes(&clipped.shape, &mut labels); }
+        out.textures_delta.clear();
+        labels
+    }
+
+    static ASK_UI_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    fn ask_test_guard() -> std::sync::MutexGuard<'static, ()> {
+        ASK_UI_TEST_LOCK.lock().unwrap_or_else(|p| p.into_inner())
+    }
+
+    fn read_events(root: &std::path::Path) -> Vec<serde_json::Value> {
+        herness_ui::ask_user::read_store_events(root)
+    }
+
+    /// T-386: one global control «Ответить на N открытых» above the list (no per-card mass button);
+    /// preview shows X answers / Y skips; cancel sends nothing; confirm sends exactly 3 per-card
+    /// results with no duplicates (1 filled + 2 empty → 1 answer, 2 skips); warning text ≥13px.
+    #[test]
+    fn t386_mass_reply_preview_cancel_confirm_no_dup() {
+        // T-386/T-163: process-global ui_root is shared with ask-form tests → same lock as t161.
+        let _guard = t161_ask_form_tests::shared_ask_lock();
+        let root = std::env::temp_dir().join(format!("herness-ui-t386-app-{}", herness_ui::room::rand_hex(6)));
+        std::fs::create_dir_all(&root).unwrap();
+        herness_ui::ask_user::set_ui_root(root.clone());
+        let cards = cards3();
+        for c in &cards { ask_draft_clear(&c.card_id); ask_status_set(&c.card_id, String::new()); }
+        ask_batch_update(|b| { b.preview_open = false; b.submitting = false; b.last_result = None; });
+        ask_draft_set("qcard-386-a", "q1", AskDraft { selected: vec!["A1".into()], custom: String::new(), skipped: false });
+        // card b: explicit skip checkbox; card c: empty
+        ask_draft_set("qcard-386-b", "q2", AskDraft { selected: vec![], custom: String::new(), skipped: true });
+        let ctx = egui::Context::default();
+        herness_ui::typography::apply(&ctx);
+        // 1) initial: one global button with N, no per-card mass button
+        let mut labels = frame(&ctx, &cards);
+        let joined = labels.join("\n");
+        assert!(joined.contains("Ответить на 3 открытых"), "{joined}");
+        assert_eq!(joined.matches("Ответить все открытые").count(), 0, "per-card mass button must be gone");
+        assert!(joined.contains("пропуск"), "warning about skips missing: {joined}");
+        // 2) preview: count text + per-card preview + cancel
+        ask_batch_update(|b| b.preview_open = true);
+        labels = frame(&ctx, &cards);
+        let joined = labels.join("\n");
+        assert!(joined.contains("Предпросмотр массового ответа"), "{joined}");
+        assert!(joined.contains("ответов: 1") && joined.contains("пропусков: 2"), "{joined}");
+        assert!(joined.contains("ask-386-a: A1") && joined.contains("ask-386-b: пропуск") && joined.contains("ask-386-c: пропуск"), "{joined}");
+        assert!(joined.contains("Подтвердить и отправить") && joined.contains("Отмена"), "{joined}");
+        // cancel: nothing sent
+        ask_batch_update(|b| b.preview_open = false);
+        assert_eq!(read_events(&root).iter().filter(|e| e["type"] == "answer").count(), 0, "cancel writes nothing");
+        // 3) confirm: exactly 3 answer events, 1 answered + 2 skipped
+        ask_batch_update(|b| b.preview_open = true);
+        let result = ask_batch_confirm(&cards);
+        assert!(result.contains("отправлено 3") && result.contains("отклонено 0"), "{result}");
+        let events = read_events(&root);
+        let answers: Vec<_> = events.iter().filter(|e| e["type"] == "answer").collect();
+        assert_eq!(answers.len(), 3, "exactly 3 owner answers: {answers:?}");
+        let a = answers.iter().find(|e| e["card_id"] == "qcard-386-a").unwrap();
+        assert_eq!(a["state"], "answered");
+        assert_eq!(a["answers"][0]["selected"], serde_json::json!(["A1"]));
+        for id in ["qcard-386-b", "qcard-386-c"] {
+            let e = answers.iter().find(|e| &e["card_id"] == id).unwrap();
+            assert_eq!(e["state"], "skipped", "{id} must be skipped, not consent");
+            assert_eq!(e["delivery"]["consent_auto"], false);
+        }
+        // per-card status recorded for each; result shown
+        for c in &cards { assert!(!ask_status(&c.card_id).is_empty(), "status for {}", c.card_id); }
+        ask_batch_update(|b| { b.preview_open = false; b.last_result = Some(result.clone()); });
+        labels = frame(&ctx, &cards);
+        let joined = labels.join("\n");
+        assert!(joined.contains("Массовый ответ: карточек в плане 3"), "per-card result summary missing: {joined}");
+        // 4) duplicate confirm / double submit: re-running after events does nothing new when cards closed
+        let mut closed = cards.clone();
+        herness_ui::ask_user::apply_answer_events(&mut closed, &herness_ui::ask_user::answer_events(&root));
+        assert!(closed.iter().all(|c| c.state != "open"));
+        let plan_after = ask_batch_plan(&closed);
+        assert!(plan_after.is_empty(), "closed cards must not be in a new plan: {plan_after:?}");
+        let _ = ask_batch_confirm(&closed);
+        assert_eq!(read_events(&root).iter().filter(|e| e["type"] == "answer").count(), 3, "no duplicate answers on re-confirm");
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// T-386: submitting flag blocks the confirm button (double-submit guard in UI state).
+    #[test]
+    fn t386_submitting_flag_makes_action_disabled() {
+        let ctx = egui::Context::default();
+        herness_ui::typography::apply(&ctx);
+        let cards = cards3();
+        ask_batch_update(|b| { b.preview_open = true; b.submitting = true; b.last_result = None; });
+        let labels = frame(&ctx, &cards);
+        let joined = labels.join("\n");
+        assert!(joined.contains("Отправка"), "submitting notice missing: {joined}");
+        ask_batch_update(|b| { b.preview_open = false; b.submitting = false; b.last_result = None; });
+        let _ = (AskAnswer::default(),);
     }
 }

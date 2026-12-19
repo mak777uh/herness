@@ -183,6 +183,85 @@ pub fn apply_answer_events(cards: &mut Vec<AskCard>, events: &[Value]) -> bool {
 /// T-160: owner нажал «Отправить» в UI-карточке. Пишем owner-only answer event в
 /// тот же append-only store `lab/ask-user/cards.jsonl`, который читает Python backend.
 /// UI — это владелец; изменять можно только открытую карточку. Recommended не выбираем.
+/// T-386: одна карточка в плане массового ответа владельца (одинаково для UI и submit).
+#[derive(Clone, Debug, PartialEq)]
+pub struct BatchPlanItem {
+    pub card_id: String,
+    pub call_id: String,
+    pub answers: Vec<AskAnswer>,
+    /// true, если все вопросы этой карточки уйдут как пропуск (пустые поля = пропуск, не согласие).
+    pub skipped: bool,
+}
+
+/// T-386: сводка плана: сколько карточек будет отвечено, сколько пропущено, сколько уже не open.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct BatchPlanSummary {
+    pub open_cards: usize,
+    pub answered: usize,
+    pub skipped: usize,
+    pub answers: usize,
+    pub skipped_questions: usize,
+}
+
+/// T-386: детерминированный план массового ответа: только open-карточки, порядок как в списке,
+/// пустые вопросы = пропуск. Ничего не пишет — используется и для preview, и для confirm.
+pub fn plan_batch_answers(
+    cards: &[AskCard],
+    answers_for: &dyn Fn(&AskCard) -> Vec<AskAnswer>,
+) -> Vec<BatchPlanItem> {
+    cards
+        .iter()
+        .filter(|c| c.state == "open")
+        .map(|c| {
+            let mut answers: Vec<AskAnswer> = answers_for(c);
+            for a in &mut answers {
+                if a.selected.is_empty() && a.custom.trim().is_empty() {
+                    a.skipped = true;
+                }
+            }
+            let skipped = !answers.is_empty() && answers.iter().all(|a| a.skipped);
+            BatchPlanItem { card_id: c.card_id.clone(), call_id: c.call_id.clone(), answers, skipped }
+        })
+        .collect()
+}
+
+pub fn summarize_batch(plan: &[BatchPlanItem]) -> BatchPlanSummary {
+    let mut s = BatchPlanSummary { open_cards: plan.len(), ..Default::default() };
+    for item in plan {
+        if item.skipped {
+            s.skipped += 1;
+        } else {
+            s.answered += 1;
+        }
+        s.answers += item.answers.iter().filter(|a| !a.skipped).count();
+        s.skipped_questions += item.answers.iter().filter(|a| a.skipped).count();
+    }
+    s
+}
+
+/// T-386: описание предпросмотра «X ответов, Y пропусков» + карточки, которые станут пропуском.
+pub fn summarize_batch_text(plan: &[BatchPlanItem], s: &BatchPlanSummary) -> String {
+    let mut out = format!(
+        "Открытых карточек: {}. Будет ответов: {} (вопросов с ответом: {}), пропусков: {} (вопросов-пропусков: {}). Пустые поля уходят как пропуск — это не согласие.",
+        s.open_cards, s.answered, s.answers, s.skipped, s.skipped_questions
+    );
+    if s.skipped > 0 {
+        let skipped_cards: Vec<&str> = plan.iter().filter(|i| i.skipped).map(|i| i.card_id.as_str()).collect();
+        out.push_str(&format!(" Целиком пропущены: {}.", skipped_cards.join(", ")));
+    }
+    out
+}
+
+/// T-386: выполнить план по одной карточке. Возвращает статус на карточку; не бросает,
+/// чтобы частичный сбой не отменял уже отправленные. Повторный вызов для уже не-open
+/// карточки ничего не пишет (submit_answer откажет с «уже не открыта»).
+pub fn submit_batch_item(root: &Path, card: &AskCard, item: &BatchPlanItem) -> Result<(), String> {
+    if card.card_id != item.card_id || card.call_id != item.call_id {
+        return Err("план не соответствует карточке (card_id/call_id)".into());
+    }
+    submit_answer(root, card, item.answers.clone(), item.skipped)
+}
+
 pub fn submit_answer(root: &Path, card: &AskCard, answers: Vec<AskAnswer>, skip: bool) -> Result<(), String> {
     if card.card_id.trim().is_empty() || card.call_id.trim().is_empty() {
         return Err("карточка без card_id/callId".into());
@@ -190,7 +269,55 @@ pub fn submit_answer(root: &Path, card: &AskCard, answers: Vec<AskAnswer>, skip:
     if card.state != "open" {
         return Err(format!("карточка уже не открыта: {}", card.state));
     }
+    // T-386 (F-70/F-28): валидация перед записью — вопрос без id/текста, ответ на
+    // неизвестный/дублирующийся вопрос, выбор не из списка или пустой выбор с skipped=false
+    // не должны попадать в журнал как «ответ владельца».
+    if card.questions.is_empty() {
+        return Err("карточка без вопросов — отвечать не на что".into());
+    }
+    let mut seen_q = std::collections::HashSet::new();
+    for q in &card.questions {
+        if q.id.trim().is_empty() {
+            return Err("вопрос без id".into());
+        }
+        if !seen_q.insert(q.id.as_str()) {
+            return Err(format!("дублирующийся id вопроса: {}", q.id));
+        }
+    }
     let mut normalized = answers;
+    if normalized.len() != card.questions.len() {
+        return Err(format!(
+            "ответов {}, а вопросов в карточке {} — нужен ровно один ответ на каждый вопрос",
+            normalized.len(),
+            card.questions.len()
+        ));
+    }
+    let mut seen_a = std::collections::HashSet::new();
+    for a in &normalized {
+        let Some(q) = card.questions.iter().find(|q| q.id == a.id) else {
+            return Err(format!("ответ на неизвестный вопрос: {}", a.id));
+        };
+        if !seen_a.insert(a.id.as_str()) {
+            return Err(format!("дублирующийся ответ на вопрос: {}", a.id));
+        }
+        if !skip && !a.skipped && a.selected.is_empty() && a.custom.trim().is_empty() {
+            return Err(format!("пустой ответ на вопрос {}: выберите вариант, впишите текст или отметьте пропуск", a.id));
+        }
+        if !skip && !q.options.is_empty() {
+            for sel in &a.selected {
+                if !q.options.iter().any(|o| &o.label == sel) {
+                    return Err(format!("вариант «{sel}» не из списка вопроса {}", a.id));
+                }
+            }
+        }
+        if !skip && !q.multi_select && a.selected.len() > 1 {
+            return Err(format!("вопрос {} допускает только один вариант", a.id));
+        }
+        if !skip && !q.allow_custom && !a.custom.trim().is_empty() {
+            // custom не разрешён — не принимаем пользовательский текст как ответ
+            return Err(format!("вопрос {} не допускает свой ответ", a.id));
+        }
+    }
     if skip {
         for a in &mut normalized {
             a.selected.clear();
@@ -346,6 +473,109 @@ mod tests {
         assert_eq!(events.len(), 1, "invalid line skipped; answer event parsed");
         assert!(!apply_answer_events(&mut cards, &events), "unknown card must not break current card");
         assert_eq!(cards[0].state, "open");
+        let _ = std::fs::remove_dir_all(&root);
+    }
+}
+
+#[cfg(test)]
+mod t386_validation_tests {
+    use super::*;
+
+    fn card3() -> Vec<AskCard> {
+        cards_from_value(&serde_json::json!([
+            {"card_id":"qcard-386-a","call_id":"ask-386-a","state":"open","questions":[
+                {"id":"q1","prompt":"A?","options":[{"label":"A1"},{"label":"A2"}],"allow_custom":true}]},
+            {"card_id":"qcard-386-b","call_id":"ask-386-b","state":"open","questions":[
+                {"id":"q2","prompt":"B?","options":[{"label":"B1"},{"label":"B2"}],"allow_custom":false}]},
+            {"card_id":"qcard-386-c","call_id":"ask-386-c","state":"open","questions":[
+                {"id":"q3","prompt":"C?","options":[{"label":"C1"},{"label":"C2"}],"allow_custom":true}]}
+        ]))
+    }
+
+    fn root(tag: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("herness-ui-test-t386-{tag}-{}", crate::room::rand_hex(6)));
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn t386_submit_answer_rejects_invalid_without_writing() {
+        let root = root("invalid");
+        let cards = card3();
+        let c = &cards[0];
+        // wrong count
+        assert!(submit_answer(&root, c, vec![], false).unwrap_err().contains("вопросов"));
+        // unknown question id
+        let e = submit_answer(&root, c, vec![AskAnswer { id: "zz".into(), selected: vec!["A1".into()], ..Default::default() }], false).unwrap_err();
+        assert!(e.contains("неизвестный вопрос"), "{e}");
+        // empty answer not marked skipped
+        assert!(submit_answer(&root, c, vec![AskAnswer { id: "q1".into(), ..Default::default() }], false).unwrap_err().contains("пустой ответ"));
+        // selected not in options
+        let e = submit_answer(&root, c, vec![AskAnswer { id: "q1".into(), selected: vec!["NOPE".into()], ..Default::default() }], false).unwrap_err();
+        assert!(e.contains("не из списка"), "{e}");
+        // custom disallowed on card b (q2) — custom only still accepted as text? allow_custom=false → reject custom
+        let e = submit_answer(&root, &cards[1], vec![AskAnswer { id: "q2".into(), custom: "hack".into(), ..Default::default() }], false).unwrap_err();
+        assert!(e.contains("не допускает свой ответ") || e.contains("пустой"), "{e}");
+        // duplicate answers (two-question card)
+        let c2 = cards_from_value(&serde_json::json!([{"card_id":"qcard-386-2q","call_id":"ask-386-2q","state":"open","questions":[
+            {"id":"q1","prompt":"1?","options":[{"label":"A1"}],"allow_custom":true},
+            {"id":"q2","prompt":"2?","options":[{"label":"B1"}],"allow_custom":true}]}]))[0].clone();
+        let e = submit_answer(&root, &c2, vec![
+            AskAnswer { id: "q1".into(), selected: vec!["A1".into()], ..Default::default() },
+            AskAnswer { id: "q1".into(), selected: vec!["A1".into()], ..Default::default() },
+        ], false).unwrap_err();
+        assert!(e.contains("дублирующийся"), "{e}");
+        // nothing written for rejected submissions
+        assert!(!root.join("lab/ask-user/cards.jsonl").exists(), "rejected submit must not write");
+        // valid answer + skip still work
+        submit_answer(&root, c, vec![AskAnswer { id: "q1".into(), selected: vec!["A1".into()], ..Default::default() }], false).unwrap();
+        let events = read_store_events(&root);
+        assert_eq!(events.iter().filter(|v| v["type"] == "answer" && v["card_id"] == "qcard-386-a").count(), 1);
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn t386_plan_summary_preview_and_partial_submit() {
+        let root = root("plan");
+        let mut cards = card3();
+        // 3 cards: 1 filled (a.answered) + b filled as skip checkbox + c empty=skip → answers 1, skips 2
+        let answers_for = |c: &AskCard| -> Vec<AskAnswer> {
+            match c.card_id.as_str() {
+                "qcard-386-a" => vec![AskAnswer { id: "q1".into(), selected: vec!["A1".into()], ..Default::default() }],
+                _ => vec![AskAnswer { id: c.questions[0].id.clone(), selected: vec![], custom: String::new(), skipped: true }],
+            }
+        };
+        let plan = plan_batch_answers(&cards, &answers_for);
+        assert_eq!(plan.len(), 3);
+        let s = summarize_batch(&plan);
+        assert_eq!((s.open_cards, s.answered, s.skipped, s.answers, s.skipped_questions), (3, 1, 2, 1, 2));
+        let text = summarize_batch_text(&plan, &s);
+        assert!(text.contains("ответов: 1") && text.contains("пропусков: 2") && text.contains("qcard-386-b") && text.contains("qcard-386-c"), "{text}");
+        assert!(text.contains("не согласие"));
+        // preview writes nothing
+        assert!(!root.join("lab/ask-user/cards.jsonl").exists(), "plan/preview must not write");
+        // confirm → exactly 3 answers, no dup; a answered, b/c skipped
+        for item in &plan {
+            let c = cards.iter().find(|c| c.card_id == item.card_id).unwrap();
+            submit_batch_item(&root, c, item).unwrap();
+        }
+        let events = read_store_events(&root);
+        let answers: Vec<_> = events.iter().filter(|v| v["type"] == "answer").collect();
+        assert_eq!(answers.len(), 3, "ровно 3 ответа без дублей");
+        assert_eq!(answers.iter().filter(|v| v["state"] == "answered").count(), 1);
+        assert_eq!(answers.iter().filter(|v| v["state"] == "skipped").count(), 2);
+        // repeated confirm on already-closed cards writes nothing new (state answered/skipped)
+        cards[0].state = "answered".into();
+        cards[1].state = "skipped".into();
+        cards[2].state = "skipped".into();
+        let again = plan_batch_answers(&cards, &answers_for);
+        assert!(again.is_empty(), "closed cards must not be planned again");
+        for item in &again {
+            let c = cards.iter().find(|c| c.card_id == item.card_id).unwrap();
+            let _ = submit_batch_item(&root, c, item);
+        }
+        let events2 = read_store_events(&root);
+        assert_eq!(events2.iter().filter(|v| v["type"] == "answer").count(), 3, "no duplicates after re-run on closed cards");
         let _ = std::fs::remove_dir_all(&root);
     }
 }
