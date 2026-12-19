@@ -3400,11 +3400,13 @@ impl HerenessApp {
         }
         match cells::goal_step(&goal, &row.answer) {
             GoalStep::Done => {
+                // T-399/H-026: маркер — только заявление агента, не подтверждённое достижение.
+                // Цель помечается «агент заявил (не проверено)»; verified отдельно через приёмку.
                 let mut g = goal;
-                g.complete("маркер ЦЕЛЬ ДОСТИГНУТА в ответе");
+                g.block("агент заявил о завершении (маркер ЦЕЛЬ ДОСТИГНУТА) — ожидает проверки/приёмки");
                 let _ = self.store.set_goal_by_session(session_id, Some(g));
-                self.notifications.push("Цель достигнута (маркер в ответе)".to_string());
-                herness_ui::log_line("goal: done (маркер)");
+                self.notifications.push("Агент заявил о завершении цели (маркер в ответе) — не подтверждено проверкой".to_string());
+                herness_ui::log_line("goal: agent_declared (маркер, не verified)");
             }
             GoalStep::Limit => {
                 let mut g = goal;
@@ -9241,6 +9243,15 @@ impl HerenessApp {
                             .color(DIM)
                             .size(herness_ui::typography::px(13.0)),
                         );
+                        // T-399/H-026: оба флага показываются раздельно; маркер ≠ подтверждение
+                        {
+                            let declared = goal.note.to_uppercase().contains(cells::GOAL_DONE_MARKER) || goal.block_reason.as_deref().map(|r| r.contains("заявил")).unwrap_or(false);
+                            let verified = goal.status == "done" && goal.note.contains("verified");
+                            let comp = cells::GoalCompletion { agent_declared_complete: declared, verified_complete: verified };
+                            for line in cells::goal_completion_lines(&comp) {
+                                ui.label(RichText::new(line).color(DIM).size(herness_ui::typography::px(12.0)));
+                            }
+                        }
                         if goal.status == "active" {
                             if small_btn(ui, "Пауза").clicked() {
                                 goal_action = Some(("pause", sid.clone()));
@@ -15632,4 +15643,27 @@ mod t376_entity_inspector_tests {
         assert!(j.contains("Карточка сущности") && j.contains("собрать отчёт"), "inspector modal missing: {j}");
         let _ = std::fs::remove_dir_all(&home);
     }
+}
+
+#[cfg(test)]
+mod t399_goal_completion_tests {
+    use super::*;
+    #[test]
+    fn t399_marker_is_agent_declared_not_verified() {
+        // H-026: marker alone must not claim verified completion
+        let c = gtd_unused();
+        let _ = c;
+        let cells::GoalCompletion { .. } = cells::goal_completion("готово, ЦЕЛЬ ДОСТИГНУТА", None);
+        let c = cells::goal_completion("готово, ЦЕЛЬ ДОСТИГНУТА", None);
+        assert!(c.agent_declared_complete && !c.verified_complete);
+        assert!(c.label().contains("не проверено"));
+        let lines = cells::goal_completion_lines(&c);
+        assert!(lines[0].contains("заявил") && lines[1].contains("не подтверждено"), "{lines:?}");
+        let v = cells::goal_completion("готово, ЦЕЛЬ ДОСТИГНУТА", Some("PASS"));
+        assert!(v.agent_declared_complete && v.verified_complete);
+        assert!(v.label().contains("подтверждено"));
+        let v2 = cells::goal_completion("работаю", Some("FAIL"));
+        assert!(!v2.agent_declared_complete && !v2.verified_complete);
+    }
+    fn gtd_unused() -> cells::GoalCompletion { cells::goal_completion("x", None) }
 }

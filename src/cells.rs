@@ -471,7 +471,8 @@ impl GoalState {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum GoalStep {
-    /// В ответе есть маркер завершения — цель достигнута.
+    /// В ответе есть маркер «ЦЕЛЬ ДОСТИГНУТА» — агент ЗАЯВИЛ о достижении.
+    /// T-399/H-026: это НЕ подтверждённое достижение; verification отдельно (GoalCompletion).
     Done,
     /// Продолжать: следующий раунд (номер).
     Continue(u32),
@@ -479,7 +480,50 @@ pub enum GoalStep {
     Limit,
 }
 
-/// Чистое правило раундов: маркер в ответе → Done; иначе round+1, если ≤ max_rounds, иначе Limit.
+/// T-399/H-026: разделение «агент заявил» и «подтверждено» (маркер — не доказательство).
+/// `agent_declared_complete` = в ответе есть маркер; `verified_complete` = есть отдельная
+/// приёмка (T-347 acceptance verdict PASS / verified), а не просто строка-маркер.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct GoalCompletion {
+    pub agent_declared_complete: bool,
+    pub verified_complete: bool,
+}
+
+impl GoalCompletion {
+    pub fn label(&self) -> &'static str {
+        match (self.agent_declared_complete, self.verified_complete) {
+            (true, true) => "подтверждено (agent заявил + verified)",
+            (true, false) => "агент заявил о завершении — не проверено",
+            (false, true) => "подтверждено приёмкой",
+            (false, false) => "в процессе",
+        }
+    }
+}
+
+/// T-399: маркер «ЦЕЛЬ ДОСТИГНУТА» в ответе означает только заявление агента.
+pub fn goal_agent_declared(answer: &str) -> bool {
+    answer.to_uppercase().contains(GOAL_DONE_MARKER)
+}
+
+/// T-399: подтверждённое завершение — только явная проверка (acceptance PASS/verified),
+/// маркер сам по себе НЕ подтверждает достижение цели (H-026).
+pub fn goal_verified(acceptance_verdict: Option<&str>) -> bool {
+    matches!(acceptance_verdict.map(|v| v.trim().to_ascii_uppercase()).as_deref(), Some("PASS") | Some("VERIFIED"))
+}
+
+pub fn goal_completion(answer: &str, acceptance_verdict: Option<&str>) -> GoalCompletion {
+    GoalCompletion { agent_declared_complete: goal_agent_declared(answer), verified_complete: goal_verified(acceptance_verdict) }
+}
+
+/// T-399: строки статуса для UI — показываются оба флага раздельно (агент заявил / подтверждено).
+pub fn goal_completion_lines(c: &GoalCompletion) -> Vec<&'static str> {
+    vec![
+        if c.agent_declared_complete { "Агент заявил о завершении (маркер в ответе)" } else { "Агент не заявлял о завершении" },
+        if c.verified_complete { "Подтверждено проверкой (acceptance PASS)" } else { "Проверкой не подтверждено" },
+    ]
+}
+
+/// Чистое правило раундов: маркер в ответе → Done (агент заявил); иначе round+1, если ≤ max_rounds, иначе Limit.
 pub fn goal_step(goal: &GoalState, answer: &str) -> GoalStep {
     if answer.to_uppercase().contains(GOAL_DONE_MARKER) {
         return GoalStep::Done;
