@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T11:49:48Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T13:15:53Z`.
 
 ## Сводка
-- всего задач: 143
-- open: 0; active: 3; blocked: 62; done: 78
+- всего задач: 144
+- open: 0; active: 3; blocked: 62; done: 79
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -151,6 +151,7 @@
 
 ## Закрытые (последние)
 
+- `T-437` — PASS · 2026-12-19T13:15:53Z — External audit intake: AUDIT-FUTURE-PLANS-2026-12-19-HERNESS.md — read, triage, tasks
 - `T-410` — PARTIAL · 2026-12-19T11:49:48Z — P2 requirement↔invariant relevance + META-RATCHET current-state bytes gate; witness matrix/gate ecology research
 - `T-408` — PARTIAL · 2026-12-19T11:46:37Z — P1 instruments inventory/apoptosis: bin/INVENTORY.md, caught_by, D-114 rent; parts CI/secrets check and flaky quarantine
 - `T-398` — PARTIAL · 2026-12-19T11:45:44Z — P2 current boot packet: generated CURRENT/BOOT, claim index, document taxonomy, AGENT-GUIDE build digest
@@ -170,7 +171,6 @@
 - `T-356` — PARTIAL · 2026-12-19T11:09:48Z — Knowledge Base R1: working notes with tags/links/goal+task refs, nested outline + graph; new «Заметки» window; links optional (unplaced allowed)
 - `T-419` — PARTIAL · 2026-12-19T11:03:55Z — Trust boundary hardening: owner-auth limits/chmod, self-spawn CAS, activation_guard parser, KeyBroker nonce/revoke/capability, law_stack engine digest, dry-run scope
 - `T-383` — PARTIAL · 2026-12-19T11:02:47Z — UI P2 human-first home/flow: telemetry & dev chips behind Details/Settings; flatten god-menu; history click scroll-to-message + explicit insert (D-124)
-- `T-382` — PARTIAL · 2026-12-19T10:56:59Z — UI P1/P2 truthful errors + unified verdict + notification cap + confirm-dialog safety
 
 ## Stuck-guard
 

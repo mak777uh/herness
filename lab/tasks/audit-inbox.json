@@ -1,6 +1,13 @@
 {
-  "generated_at": "2026-12-19T09:14:57Z",
+  "generated_at": "2026-12-19T13:15:33Z",
   "files": [
+    {
+      "id": "EXT-052179376e94",
+      "ref": "docs/external-audits/AUDIT-FUTURE-PLANS-2026-12-19-HERNESS.md",
+      "name": "AUDIT-FUTURE-PLANS-2026-12-19-HERNESS.md",
+      "bytes": 946279,
+      "sha256": "052179376e94f680a9012cb83884c465232b5a21a9248d74fb740ea5dfb6e448"
+    },
     {
       "id": "EXT-60bef4d1e7c8",
       "ref": "docs/external-audits/HERNESS-T366-T429-EXTERNAL-AUDIT-20261219.md",
@@ -9,6 +16,15 @@
       "sha256": "60bef4d1e7c8b1125445391b0b09c901384e97f1ba607a636c03ef73d32cea69"
     }
   ],
-  "added": [],
+  "added": [
+    {
+      "task_id": "T-437",
+      "id": "EXT-052179376e94",
+      "ref": "docs/external-audits/AUDIT-FUTURE-PLANS-2026-12-19-HERNESS.md",
+      "name": "AUDIT-FUTURE-PLANS-2026-12-19-HERNESS.md",
+      "bytes": 946279,
+      "sha256": "052179376e94f680a9012cb83884c465232b5a21a9248d74fb740ea5dfb6e448"
+    }
+  ],
   "errors": []
 }

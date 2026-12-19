@@ -1,0 +1,19 @@
+{
+  "verdict": "PASS",
+  "reason": "T-437 intake: external future-plans audit from PR #6 preserved raw and triaged; external 460-line triage attached verbatim; 295 action cards / 344 IDs noted, none dispatched; scope contradiction review for T-433/434/436 recorded without rewriting historical verdicts. Follow-ups remain existing partial limitations.",
+  "limitations": "Docs-only intake triage; external audit itself says full gates/CI NOT_RUN, post-pin semantic rescan NOT_RUN (169 added text paths UNKNOWN), Rust runtime/UI/CUA NOT_RUN; no external verdicts rewritten; PR #6 not merged by lead.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "docs/external-audits/AUDIT-FUTURE-PLANS-2026-12-19-HERNESS.md",
+      "sha256": "052179376e94f680a9012cb83884c465232b5a21a9248d74fb740ea5dfb6e448"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/audit-triages/HERNESS-FUTURE-PLANS-2026-12-19-AUDIT-TRIAGE.md",
+      "sha256": "b209e711aac9f90036a7453446fc7cddefb10fc9c57a806703d79c899e818bfd"
+    }
+  ],
+  "agent_impact": "no",
+  "agent_note": "не влияет: docs-only intake/triage; код/агенты/конфиги не изменены, external audit actions dispatchable_now=false."
+}
