@@ -874,3 +874,113 @@ mod tests {
         assert!(live.cards.is_empty(), "new run clears live cards; history keeps its own");
     }
 }
+
+#[cfg(test)]
+mod t423_oracle_tests {
+    use super::*;
+    use serde_json::json;
+
+    fn kinds(live: &LiveRun) -> Vec<(String, ActionStatus)> {
+        live.actions.iter().filter(|a| a.kind == ActionKind::Tool).map(|a| (a.title.clone(), a.status)).collect()
+    }
+
+    /// T-423 (F-24/F-61): canonical positive controls — todo_write/ask_user events project to their own
+    /// fields; tool calls produce exact ordered action list; malformed/unpaired tool_result does not
+    /// misattribute status to an unrelated action, and last_tool tracking ends the previous tool on
+    /// a new tool_call; stray results without pair stay explicit.
+    #[test]
+    fn t423_canonical_positive_controls_exact_events() {
+        let mut live = LiveRun::default();
+        apply_event(&mut live, &json!({"type":"run_start","id":"T-423"}));
+        apply_event(&mut live, &json!({"type":"llm_start","call":1,"model":"deepseek-v4.1-flash"}));
+        apply_event(&mut live, &json!({"type":"tool_call","name":"todo_write","args":"{\"todos\":[{\"content\":\"a\",\"status\":\"pending\"}]}"}));
+        apply_event(&mut live, &json!({"type":"tool_result","name":"todo_write","ok":true}));
+        apply_event(&mut live, &json!({"type":"todo_write","todos":[{"content":"a","status":"in_progress"},{"content":"b","status":"pending"}]}));
+        apply_event(&mut live, &json!({"type":"tool_call","name":"ask_user","args":"{\"question\":\"Q?\"}"}));
+        apply_event(&mut live, &json!({"type":"tool_result","name":"ask_user","ok":true}));
+        apply_event(&mut live, &json!({"type":"ask_user_card","card_id":"qcard-423","call_id":"ask-423","state":"open","questions":[{"id":"q1","prompt":"Q?","options":[{"label":"A"}]}]}));
+        assert_eq!(live.todos.len(), 2, "todo_write whole-list projected");
+        assert_eq!(live.todos[0].status, "in_progress");
+        assert_eq!(live.cards.len(), 1);
+        assert_eq!(live.cards[0].card_id, "qcard-423");
+        let tools = kinds(&live);
+        assert_eq!(tools, vec![("todo_write".to_string(), ActionStatus::Done), ("ask_user".to_string(), ActionStatus::Done)], "exact canonical tool events");
+        assert_eq!(live.phase, Phase::Thinking);
+    }
+
+    /// T-423 F-24: malformed / unpaired stream cases around tool results.
+    #[test]
+    fn t423_malformed_unpaired_tool_result_not_misattributed() {
+        // 1) unpaired result with no running tool of that name → explicit synthetic failed/done row (tolerant), others untouched
+        let mut live = LiveRun::default();
+        apply_event(&mut live, &json!({"type":"tool_call","name":"read","args":"a"}));
+        apply_event(&mut live, &json!({"type":"tool_call","name":"search","args":"b"}));
+        apply_event(&mut live, &json!({"type":"tool_result","name":"read","ok":false}));
+        let tools = kinds(&live);
+        assert_eq!(tools[0], ("read".to_string(), ActionStatus::Failed), "read failed");
+        assert_eq!(tools[1], ("search".to_string(), ActionStatus::Running), "search still running (not misattributed)");
+        // 2) result for a name never called → extra tolerant row, running calls untouched
+        apply_event(&mut live, &json!({"type":"tool_result","name":"orphan","ok":true}));
+        let tools = kinds(&live);
+        assert!(tools.iter().any(|(n,s)| n=="orphan" && *s==ActionStatus::Done), "orphan tolerant row");
+        assert!(tools.iter().any(|(n,s)| n=="search" && *s==ActionStatus::Running), "search stays running");
+        // 3) malformed tool_call without name → titled «инструмент», result without name marks it; never panics
+        let mut m = LiveRun::default();
+        apply_event(&mut m, &json!({"type":"tool_call"}));
+        assert_eq!(m.actions.len(), 1);
+        apply_event(&mut m, &json!({"type":"tool_result","ok":false}));
+        assert_eq!(kinds(&m)[0], ("инструмент".to_string(), ActionStatus::Failed), "nameless pair resolves");
+        // 4) result with missing ok → treated as ok (tolerant)
+        let mut o = LiveRun::default();
+        apply_event(&mut o, &json!({"type":"tool_call","name":"list","args":"/"}));
+        apply_event(&mut o, &json!({"type":"tool_result","name":"list"}));
+        assert_eq!(kinds(&o)[0], ("list".to_string(), ActionStatus::Done));
+        // 5) malformed tool_call with numeric/odd args: no panic, action still recorded
+        let mut q = LiveRun::default();
+        apply_event(&mut q, &json!({"type":"tool_call","name":"read","args":12345}));
+        assert_eq!(q.actions.len(), 1);
+        assert_eq!(q.actions[0].args, None, "non-string args ignored safely");
+        // 6) nameless tool_result after a nameless tool_call resolves to first running nameless tool
+        let mut n = LiveRun::default();
+        apply_event(&mut n, &json!({"type":"tool_call"}));
+        apply_event(&mut n, &json!({"type":"tool_result","ok":true}));
+        assert_eq!(kinds(&n)[0].1, ActionStatus::Done);
+    }
+
+    /// T-423 F-61: canonical Rust fixture format {name} {arg} (tool_call name + args) for todo_write with
+    /// call id c1 is accepted; exact expected events list; no noncanonical c1 wrapper.
+    #[test]
+    fn t423_canonical_todo_write_fixture_exact_expected_events() {
+        let stream = [
+            json!({"type":"run_start","id":"T-423"}),
+            json!({"type":"llm_start","call":1,"model":"deepseek-v4.1-flash"}),
+            json!({"type":"tool_call","name":"todo_write","args":"{\"todos\":[{\"content\":\"one\",\"status\":\"pending\"}]}"}),
+            json!({"type":"tool_result","name":"todo_write","ok":true}),
+            json!({"type":"todo_write","todos":[{"content":"one","status":"in_progress"},{"content":"two","status":"pending"}]}),
+            json!({"type":"llm_start","call":2,"model":"deepseek-v4.1-flash"}),
+            json!({"type":"delta","text":"ok"}),
+            json!({"type":"done"}),
+        ];
+        let mut live = LiveRun::default();
+        for ev in &stream { apply_event(&mut live, ev); }
+        // exact expected event list after projection:
+        assert_eq!(live.llm_calls, 2);
+        assert_eq!(live.phase, Phase::Done);
+        let tools = kinds(&live);
+        assert_eq!(tools.len(), 1);
+        assert_eq!(tools[0], ("todo_write".to_string(), ActionStatus::Done), "exactly one canonical todo_write tool event");
+        assert_eq!(live.todos.len(), 2);
+        assert_eq!(live.todos[0].status, "in_progress");
+        assert_eq!(live.todos[1].content, "two");
+        assert_eq!(live.actions.iter().filter(|a| a.kind == ActionKind::Model).count(), 2, "two LLM model actions");
+        // canonical positive-control stream for ask_user produces card + action, no todo confusion
+        let mut a = LiveRun::default();
+        apply_event(&mut a, &json!({"type":"tool_call","name":"ask_user","args":"{\"question\":\"Q?\"}"}));
+        apply_event(&mut a, &json!({"type":"tool_result","name":"ask_user","ok":true}));
+        apply_event(&mut a, &json!({"type":"ask_user_card","card_id":"qcard-423b","call_id":"ask-423b","state":"open","questions":[{"id":"q1","prompt":"Q?","options":[{"label":"A"}]}]}));
+        assert_eq!(a.todos.len(), 0, "ask_user does not touch todo list");
+        assert_eq!(a.actions.len(), 1);
+        assert_eq!(a.actions[0].title, "ask_user");
+        assert_eq!(a.cards.len(), 1);
+    }
+}
