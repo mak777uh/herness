@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T11:39:45Z",
+"updated_at": "2026-12-19T11:41:23Z",
 "tasks": [
 {
 "id": "T-201",
@@ -2837,25 +2837,54 @@
 "kind": "build",
 "goal": "P1/P2 after Context API. Compute continuation_state from task state/history/revisions/submissions/verification/evidence/dependencies/lease; separate reported vs verified; new executor gets ContextPack + open work + next_safe_action; check stale revisions/unread comments/lease generation/unresolved side effects; reuse T-347/T-352/T-353/T-355; no auto-reaper/new agents.",
 "acceptance": "AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-ui",
 "impact": 4,
 "cost": "L",
 "tie": 968,
 "created_at": "2026-12-19T01:12:34Z",
 "claimed_at": "2026-12-19T11:39:45Z",
-"finished_at": null,
+"finished_at": "2026-12-19T11:41:22Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-367-evidence/unittest-t367.log",
+"rc": 0,
+"sha256": "cc8a6a9f35061558ae878c40d62a16d25819157fc9ca5b77fe7e86ce7ab4dc91"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-367-evidence/test_t367_continuity.py",
+"sha256": "6ea56eee94fc5d65200ed440a2c0206a1156d6f75db8f2f3bc5472620f163b88"
+},
+{
+"kind": "file",
+"ref": "C:\\111\\herness\\core\\continuity.py",
+"sha256": "1a23ac81893cc2e18d80f3194fedcde4e94f408ac8b7593a85ae0ad20a829ff0"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-367-EXECUTOR.md",
+"sha256": "2309bc75566daf1e2d73c4cd5df49b4015b83c238b63663606f73843765c064f"
+}
+],
+"limitations": "Standalone function only; ContextPack integration and automatic discovery not done; no UI/CUA.",
+"reason": "R0 pure function compute_continuation_state implemented (reported vs verified, blockers stale revision/unread comments/lease/unresolved side effects/unverified completion, open_work, next_safe_action) with 5/5 unit tests. Not wired into ContextApi/ContextPack/CLI yet; no automatic discovery of side effects/comments/lease.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Бэкенд/протокол; UI не меняется."
+"ui_note": "Бэкенд/протокол; UI не меняется.",
+"ui_evidence": "Backend protocol slice (no UI): unittest-t367.log 5/5 rc0; source C:/111/herness/core/continuity.py; report lab/reports/T-367-EXECUTOR.md.",
+"agent_impact": "yes",
+"agent_note": "new read-only Python handoff function for executors (no existing agent contract changed yet; integration pending)",
+"agent_evidence": [
+"positive/negative unit cases for reported vs verified, stale revision, unread comments, lease, side effects",
+"unittest-t367.log 5/5"
+]
 },
 {
 "id": "T-368",
@@ -4719,13 +4748,13 @@
 "kind": "build",
 "goal": "System audit H-017/H-018: loopmod KNOWN_TOOLS includes head but run_tool_g has no dispatch branch, registry candidate; keep candidate until branch/tests/policy parity evidence. HSJ3 CRC-chain is corruption detection not adversarial authenticity; don’t overclaim; host anchor/T-309 separate. No activation.",
 "acceptance": "System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "executor-ui",
 "impact": 3,
 "cost": "S",
 "tie": 967,
 "created_at": "2026-12-19T01:58:30Z",
-"claimed_at": null,
+"claimed_at": "2026-12-19T11:41:23Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,

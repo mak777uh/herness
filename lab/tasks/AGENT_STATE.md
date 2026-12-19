@@ -1,11 +1,11 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T11:39:45Z`; задач: 143; open: 6; active: 3; blocked: 62; done: 72; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T11:41:22Z`; задач: 143; open: 5; active: 3; blocked: 62; done: 73; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-367` — Continuity Protocol R0: verified continuation state and handoff between executors (Phase 8; D-148)
-- acceptance: AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.
+- `T-396` — Security P1: head candidate dispatch branch + tests before admission; HSJ3 authenticity wording not cryptographic proof
+- acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
 
 ## Активные
 

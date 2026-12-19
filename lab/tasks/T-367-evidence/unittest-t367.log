@@ -1,0 +1,10 @@
+test_missing_evidence_and_limitations_block_done (__main__.T367.test_missing_evidence_and_limitations_block_done) ... ok
+test_open_work_continuation_when_clean (__main__.T367.test_open_work_continuation_when_clean) ... ok
+test_reported_done_but_unverified_is_blocked (__main__.T367.test_reported_done_but_unverified_is_blocked) ... ok
+test_stale_revision_unread_comments_lease_and_side_effects (__main__.T367.test_stale_revision_unread_comments_lease_and_side_effects) ... ok
+test_verified_done_with_evidence_is_ready (__main__.T367.test_verified_done_with_evidence_is_ready) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.000s
+
+OK

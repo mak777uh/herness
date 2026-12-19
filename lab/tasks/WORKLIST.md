@@ -1,23 +1,21 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T11:39:45Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T11:41:22Z`.
 
 ## Сводка
 - всего задач: 143
-- open: 6; active: 3; blocked: 62; done: 72
+- open: 5; active: 3; blocked: 62; done: 73
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-367` — Continuity Protocol R0: verified continuation state and handoff between executors (Phase 8; D-148)
-  - goal: P1/P2 after Context API. Compute continuation_state from task state/history/revisions/submissions/verification/evidence/dependencies/lease; separate reported vs verified; new executor gets ContextPack + open work + next_safe_action; check stale revisions/unread comments/lease generation/unresolved side effects; reuse T-347/T-352/T-353/T-355; no auto-reaper/new agents.
-  - acceptance: AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.
+- `T-396` — Security P1: head candidate dispatch branch + tests before admission; HSJ3 authenticity wording not cryptographic proof
+  - goal: System audit H-017/H-018: loopmod KNOWN_TOOLS includes head but run_tool_g has no dispatch branch, registry candidate; keep candidate until branch/tests/policy parity evidence. HSJ3 CRC-chain is corruption detection not adversarial authenticity; don’t overclaim; host anchor/T-309 separate. No activation.
+  - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-367` · impact 4 · L · tie 968 — Continuity Protocol R0: verified continuation state and handoff between executors (Phase 8; D-148)
-  - acceptance: AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.
 - `T-396` · impact 3 · S · tie 967 — Security P1: head candidate dispatch branch + tests before admission; HSJ3 authenticity wording not cryptographic proof
   - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
 - `T-406` · impact 3 · M · tie 963 — P1 canonical byte boundary: JCS+LF on seal boundary replaces per-file CRLF pins; EOL transport does not break digest tests
@@ -164,6 +162,7 @@
 
 ## Закрытые (последние)
 
+- `T-367` — PARTIAL · 2026-12-19T11:41:22Z — Continuity Protocol R0: verified continuation state and handoff between executors (Phase 8; D-148)
 - `T-420` — PARTIAL · 2026-12-19T11:39:45Z — Build/room integrity: stamp hashes ALL inputs, check rejects extra files, path canonicalization, wsl argv quoting/unique dirs, accept-run stale journal check
 - `T-397` — PARTIAL · 2026-12-19T11:36:17Z — P2 module extraction by boundaries + cross-language parity map (app.rs, loopmod.rs, task_protocol.py, knowledge_refs.py)
 - `T-384` — PARTIAL · 2026-12-19T11:33:25Z — UI P3 polish batch: type-scale gate, galley button width, Details width, env path privacy, copy/time, single live indicator, README/a11y name, slider presets, empty state
@@ -183,7 +182,6 @@
 - `T-364` — PARTIAL · 2026-12-19T10:46:52Z — History/GTD concurrency integrity + idempotent cross-store placement saga (Agent Environment R0 Phase 2)
 - `T-425` — PASS · 2026-12-19T10:43:06Z — Release/CI provenance: SHA-pinned actions/toolchain, no curl|sh, split publish perms, no git mutation in build, actual ref/dirty state, immutable stable vs rolling, source tarball
 - `T-422` — PASS · 2026-12-19T10:39:07Z — Automation truth: lead_cycle E2E selection by content/run identity/verdict/freshness; Check ok/info/warn/unknown/not_run; overall not OK if deployed UI unverified
-- `T-374` — PARTIAL · 2026-12-19T10:36:37Z — Full UI audit R2 per owner concept: fresh screens/source/live CUA, VF-343 recheck, prioritized fix queue with acceptance criteria (no redesign)
 
 ## Stuck-guard
 

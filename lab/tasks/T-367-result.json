@@ -1,0 +1,36 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "R0 pure function compute_continuation_state implemented (reported vs verified, blockers stale revision/unread comments/lease/unresolved side effects/unverified completion, open_work, next_safe_action) with 5/5 unit tests. Not wired into ContextApi/ContextPack/CLI yet; no automatic discovery of side effects/comments/lease.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-367-evidence/unittest-t367.log",
+      "rc": 0,
+      "sha256": "cc8a6a9f35061558ae878c40d62a16d25819157fc9ca5b77fe7e86ce7ab4dc91"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-367-evidence/test_t367_continuity.py",
+      "sha256": "6ea56eee94fc5d65200ed440a2c0206a1156d6f75db8f2f3bc5472620f163b88"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness\\core\\continuity.py",
+      "sha256": "1a23ac81893cc2e18d80f3194fedcde4e94f408ac8b7593a85ae0ad20a829ff0"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-367-EXECUTOR.md",
+      "sha256": "2309bc75566daf1e2d73c4cd5df49b4015b83c238b63663606f73843765c064f"
+    }
+  ],
+  "limitations": "Standalone function only; ContextPack integration and automatic discovery not done; no UI/CUA.",
+  "ui_evidence": "Backend protocol slice (no UI): unittest-t367.log 5/5 rc0; source C:/111/herness/core/continuity.py; report lab/reports/T-367-EXECUTOR.md.",
+  "commit": "c09239c6",
+  "agent_impact": "yes",
+  "agent_note": "new read-only Python handoff function for executors (no existing agent contract changed yet; integration pending)",
+  "agent_evidence": [
+    "positive/negative unit cases for reported vs verified, stale revision, unread comments, lease, side effects",
+    "unittest-t367.log 5/5"
+  ]
+}
