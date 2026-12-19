@@ -1,0 +1,10 @@
+test_budget_limits_subqueries (__main__.T457.test_budget_limits_subqueries) ... ok
+test_dedup_tracking (__main__.T457.test_dedup_tracking) ... ok
+test_egress_refuses_private (__main__.T457.test_egress_refuses_private) ... ok
+test_fetcher_error_typed (__main__.T457.test_fetcher_error_typed) ... ok
+test_injection_marked (__main__.T457.test_injection_marked) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.039s
+
+OK

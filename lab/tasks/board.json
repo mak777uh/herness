@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T17:20:14Z",
+"updated_at": "2026-12-19T17:24:05Z",
 "tasks": [
 {
 "id": "T-201",
@@ -8527,25 +8527,75 @@
 "kind": "fix",
 "goal": "From OPEN-QUESTIONS Q11/Q12: read core/net_security.py, net policy; extract/implement pure core/web_egress_policy.py decision table (allow scheme http/https only, deny private/loopback/link-local/metadata IPs incl 169.254.169.254, IPv6 ULA/link-local/IPv4-mapped, credentials in URL, port allowlist, redirect hop limit, downgrade deny, per-hop peer requirement; data vs instruction classification flags); deterministic tests; do not weaken net_security; evidence/report; no network.",
 "acceptance": "Real tests temp fixtures/evidence/report; no live network/secrets/active root; honest PASS/PARTIAL; document limitations.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 4,
 "cost": "M",
 "tie": 970,
 "created_at": "2026-12-19T17:16:28Z",
 "claimed_at": "2026-12-19T17:20:14Z",
-"finished_at": null,
+"finished_at": "2026-12-19T17:22:49Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "tests/test_t455_web_egress_policy.py: 20/20 OK (URL scheme/credentials/allowlist/ports/authority, blocked IP v4/v6/IPv4-mapped/metadata, per-hop peer required, DNS rebinding mismatch, redirect chain hop limit/downgrade/cross-host/without-location, data-vs-instruction classification, decision table, parse_authority)",
+"rc": 0,
+"sha256": "2298e0c9666081b0a0b83adaff351f67c13a9f7c119811d72e312c065a52c506"
+},
+{
+"kind": "command",
+"ref": "sample decisions: ok allowed=true; metadata_ip/rebinding/downgrade/scheme denied with typed reasons; decision_table 13 rows",
+"rc": 0,
+"sha256": "e3121a51664c3c386cdb8d2d2108e795a9a2f70866c5e4b3ff7f6c0770b2b975"
+},
+{
+"kind": "file",
+"ref": "core/web_egress_policy.py",
+"sha256": "05697ff69c321c5e4e8d77b9a1ecd123c6cc10622065333c57689473dad80ef8"
+},
+{
+"kind": "file",
+"ref": "tests/test_t455_web_egress_policy.py",
+"sha256": "f47c237dca23217b8e770fd4d7ea9c2b86aa04b327e2f409b673fba7292935ef"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-455-evidence/unittest-t455.log",
+"sha256": "2298e0c9666081b0a0b83adaff351f67c13a9f7c119811d72e312c065a52c506"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-455-evidence/sample-decisions.json",
+"sha256": "e3121a51664c3c386cdb8d2d2108e795a9a2f70866c5e4b3ff7f6c0770b2b975"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-455-evidence/summary.json",
+"sha256": "3bbe85373e4b9119c1ccdbb829f5807f9efc92d2ae753c32163b91eca02e5184"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-455-EXECUTOR.md",
+"sha256": "94d6a07343cc51f342d6ac355be620954fd9ff0d8be7e4eb3216199e8f47317f"
+}
+],
+"limitations": "Pure helper, not wired into net_security/Broker/wsr0 and net_security.py unchanged. No real DNS/socket; caller supplies peer IP and DNS answer set; pinning checks membership only; only exact host allowlist (no wildcard); embedded IPv4 in NAT64/Teredo/6to4 not explicitly unwrapped; redirect chain modeled from supplied hops, not followed; content classification regex metadata only.",
+"reason": "Implemented core/web_egress_policy.py pure decision table: http/https only, credentials refused, exact allowlist, scheme-consistent ports, blocked private/loopback/link-local/metadata/IPv6 ULA/mapped IPs, per-hop peer requirement and DNS pin membership (rebinding), redirect hop limit/downgrade/cross-host/without-location, data-vs-instruction metadata; 20/20 deterministic tests + samples.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Backend web_search; no UI"
+"ui_note": "Pure Python policy helper only; no UI change.",
+"agent_impact": "yes",
+"agent_note": "Agent-facing egress decision contract (herness.web-egress-policy.v1): typed reasons for URL/IP/redirect/DNS pinning and data-only content classification; not wired to runtime.",
+"agent_evidence": [
+"core/web_egress_policy.py EgressPolicy/Decision/check_url_hop/check_redirect_chain/classify_content/decision_table",
+"tests/test_t455_web_egress_policy.py 20/20: positive allowed global/public + negative scheme/credentials/private/metadata/rebinding/redirect downgrade/hop limit",
+"lab/tasks/T-455-evidence/sample-decisions.json"
+]
 },
 {
 "id": "T-456",
@@ -8553,13 +8603,13 @@
 "kind": "research",
 "goal": "Владелец 2026-12-19 20:20: долгое тестирование интерфейса — проверки кнопок и всех скриншотов всех пунктов интерфейса; полный аудит всего, что работает/оптимально/не оптимально; искать ошибки уже сделанного в интерфейсе с точки зрения человека и агента; пройти все пути главного и субагентов: выдача задачи, приём, работа, завершение; весь контур; писать по ходу большой документ-отчёт.\n\nВЕДИ СРАЗУ, НЕ ТОЛЬКО В КОНЦЕ: lab/reports/LONG-UI-AUDIT-20261219.md (большой отчёт, добавляй разделы по мере работы, с датой/временем, evidence, ссылками на файлы, скрины, строки) и lab/reports/UI-AUDIT-FINDINGS-20261219.json (список находок: id, severity P0/P1/P2, area UI|agent-path|safety|speed|other, title, evidence, repro, expected, actual, suggestion, file refs). Регулярно коммить/пушить в main (не теряй работу), коммит после каждого крупного блока.\n\nОХВАТ UI (если доступен запуск herness-ui на temp-home без активного GUI): все экраны/панели и состояния: чат, композер (1 строка/много строк/фокус/растяжение), pending/live/streaming, error/retry, кнопка «Детали», архив свернут/раскрыт, доска задач, настройки, «Расход», плюс-меню/вложения, сессии, модалки/баннеры, восстановление/corrupt state (T-391), отмена/остановка; все кнопки/меню/клавиши/тултипы — пройти и зафиксировать; скриншоты 1280x720, 1536x864, узкое окно; long text; читать картинки (read_image) и оценивать раскладку, обрезку, контраст, палитру, дубли статусов, выравнивание. Сохраняй скрины в lab/reports/LONG-UI-AUDIT-20261219-screens/ или docs (не секреты). Если нельзя запустить UI — честно зафиксируй что недоступно и проверь код/существующие скрины/тесты, помечай UNKNOWN, не выдумывай.\n\nОХВАТ КОНТУРА АГЕНТОВ: (а) главный агент, все постоянные исполнители executor-ui/executor-code/executor-research/room-ui; выдача задачи — pulse/claim/assign/новые задачи, T-449 executor_loop (continuous loop, queue_starved), очереди/worklist/AGENT_STATE/dispatch projection; (б) приём и выполнение — send_message/resume, мосты, tools: core/tools.py, triad/tool_cells.py, web_search R0/T-429, file_write/code workbench/devmode; (в) завершение — record-result/finish, evidence, verdict PASS/PARTIAL, ui_evidence/T-377, agent_impact gate; приёмка/переоткрытие; вопросы (QuestionQueue); (г) что работает, что сломано или неоптимально по скорости/безопасности/параллельности/удобству. Проверяй реальные тесты/логи/скрины, не полагайся только на отчёты агентов. Найденные ошибки — как BUG/OPT с приоритетом и предложением фикса; можно мелкие безопасные исправления в своём коде с тестами, но приоритет — полный чистый отчёт-аудит.\n\nОГРАНИЧЕНИЯ: не трогать активный GUI/root/secrets/историю владельца; temp-home/изолированные папки; без /ask; не выдумывать PASS, честные FAIL/UNKNOWN. Итог: когда закончишь раунд — финальный большой отчёт в репозитории, закрыть задачу честным PASS/PARTIAL с evidence и worklist write; если долгий процесс — промежуточный PARTIAL-результат, остаток — новой задачей.",
 "acceptance": "Большой структурированный отчёт-документ lab/reports/LONG-UI-AUDIT-20261219.md (дополняется по ходу) + JSON findings + evidence; честные PASS/FAIL/UNKNOWN; конкретные ссылки; регулярные коммиты/пуши; не менять активный GUI/root/история.",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "executor-research",
 "impact": 5,
 "cost": "L",
 "tie": 2000,
 "created_at": "2026-12-19T17:20:21Z",
-"claimed_at": null,
+"claimed_at": "2026-12-19T17:22:50Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -8572,6 +8622,51 @@
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Аудит UI; сам код интерфейса не меняется"
+},
+{
+"id": "T-457",
+"title": "P1 web_search integration: unified pipeline over tested helpers (query plan -> budget -> egress -> normalize/dedup -> metrics) deterministic tests",
+"kind": "fix",
+"goal": "Integrate tested web_search helpers into core/web_search_pipeline.py; tests 5/5 OK; live R0/StubTransport wire-in not done, cache not actually consulted. Honest PARTIAL.",
+"acceptance": "tests temp fixtures rc0, evidence/report; honest PARTIAL.",
+"status": "done",
+"owner": "lead",
+"impact": 4,
+"cost": "M",
+"tie": 970,
+"created_at": "2026-12-19T17:24:00Z",
+"claimed_at": "2026-12-19T17:24:00Z",
+"finished_at": "2026-12-19T17:24:05Z",
+"prereg": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "file",
+"ref": "core/web_search_pipeline.py",
+"sha256": "2a2feadb851c43b8423b93c840a770409cc2c4a82eb046633738c6dbe3613e88"
+},
+{
+"kind": "file",
+"ref": "tests/test_t457_web_search_pipeline.py",
+"sha256": "97dbabbcfb5f5d906b8487a5aa7d86dae4676d1f142e3b3dc469f6d82c70a037"
+},
+{
+"kind": "report",
+"ref": "lab/tasks/T-457-evidence/unittest-t457.log",
+"rc": 0,
+"sha256": "6332df6cd82b0c85a83a28e2c8e153ee7e46dd7d71e49a3b11613fb63ef890ce"
+}
+],
+"limitations": "Only 5 tests; egress allowlist hardcoded to 3 test hosts and require_peer/pinned_dns disabled in this helper; cache helper not actually consulted (optional pass-through only); no StubTransport/live R0 wire-in; no live network/LLM; production web_search_r0/wsr0 unchanged.",
+"reason": "Lead integrated tested web_search helpers into deterministic core/web_search_pipeline.py run_pipeline: query plan -> budget -> egress policy (T-455 check_url_hop fail-closed) -> fetch -> normalize/dedup -> metrics; tests tests/test_t457_web_search_pipeline.py 5/5 OK (dedup tracking params, budget calls capped, private IP refused, fetcher error typed, injection flagged).",
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Backend web_search helper; no UI",
+"agent_impact": "no",
+"agent_note": "не влияет: new internal helper module only, no existing contract changed"
 }
 ]
 }

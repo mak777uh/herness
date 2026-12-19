@@ -1,0 +1,26 @@
+{
+  "verdict": "PARTIAL",
+  "slice": "lead goal round 48",
+  "agent_impact": "no",
+  "agent_note": "не влияет: new internal helper module only, no existing contract changed",
+  "reason": "Lead integrated tested web_search helpers into deterministic core/web_search_pipeline.py run_pipeline: query plan -> budget -> egress policy (T-455 check_url_hop fail-closed) -> fetch -> normalize/dedup -> metrics; tests tests/test_t457_web_search_pipeline.py 5/5 OK (dedup tracking params, budget calls capped, private IP refused, fetcher error typed, injection flagged).",
+  "limitations": "Only 5 tests; egress allowlist hardcoded to 3 test hosts and require_peer/pinned_dns disabled in this helper; cache helper not actually consulted (optional pass-through only); no StubTransport/live R0 wire-in; no live network/LLM; production web_search_r0/wsr0 unchanged.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "core/web_search_pipeline.py",
+      "sha256": "2a2feadb851c43b8423b93c840a770409cc2c4a82eb046633738c6dbe3613e88"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_t457_web_search_pipeline.py",
+      "sha256": "97dbabbcfb5f5d906b8487a5aa7d86dae4676d1f142e3b3dc469f6d82c70a037"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/tasks/T-457-evidence/unittest-t457.log",
+      "sha256": "6332df6cd82b0c85a83a28e2c8e153ee7e46dd7d71e49a3b11613fb63ef890ce",
+      "rc": 0
+    }
+  ]
+}

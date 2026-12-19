@@ -1,38 +1,27 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T17:20:14Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T17:24:05Z`.
 
 ## Сводка
-- всего задач: 162
-- open: 1; active: 4; blocked: 62; done: 95
+- всего задач: 163
+- open: 0; active: 4; blocked: 62; done: 97
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-456` — LONG UI AUDIT (owner 19.12): полный аудит интерфейса Herness и контура человека+агента — все экраны/кнопки/состояния/скриншоты + пути главного и субагентов (выдача, приём, завершение, мосты, доска, вопросы)
-  - goal: Владелец 2026-12-19 20:20: долгое тестирование интерфейса — проверки кнопок и всех скриншотов всех пунктов интерфейса; полный аудит всего, что работает/оптимально/не оптимально; искать ошибки уже сделанного в интерфейсе с точки зрения человека и агента; пройти все пути главного и субагентов: выдача задачи, приём, работа, завершение; весь контур; писать по ходу большой документ-отчёт.
-
-ВЕДИ СРАЗУ, НЕ ТОЛЬКО В КОНЦЕ: lab/reports/LONG-UI-AUDIT-20261219.md (большой отчёт, добавляй разделы по мере работы, с датой/временем, evidence, ссылками на файлы, скрины, строки) и lab/reports/UI-AUDIT-FINDINGS-20261219.json (список находок: id, severity P0/P1/P2, area UI|agent-path|safety|speed|other, title, evidence, repro, expected, actual, suggestion, file refs). Регулярно коммить/пушить в main (не теряй работу), коммит после каждого крупного блока.
-
-ОХВАТ UI (если доступен запуск herness-ui на temp-home без активного GUI): все экраны/панели и состояния: чат, композер (1 строка/много строк/фокус/растяжение), pending/live/streaming, error/retry, кнопка «Детали», архив свернут/раскрыт, доска задач, настройки, «Расход», плюс-меню/вложения, сессии, модалки/баннеры, восстановление/corrupt state (T-391), отмена/остановка; все кнопки/меню/клавиши/тултипы — пройти и зафиксировать; скриншоты 1280x720, 1536x864, узкое окно; long text; читать картинки (read_image) и оценивать раскладку, обрезку, контраст, палитру, дубли статусов, выравнивание. Сохраняй скрины в lab/reports/LONG-UI-AUDIT-20261219-screens/ или docs (не секреты). Если нельзя запустить UI — честно зафиксируй что недоступно и проверь код/существующие скрины/тесты, помечай UNKNOWN, не выдумывай.
-
-ОХВАТ КОНТУРА АГЕНТОВ: (а) главный агент, все постоянные исполнители executor-ui/executor-code/executor-research/room-ui; выдача задачи — pulse/claim/assign/новые задачи, T-449 executor_loop (continuous loop, queue_starved), очереди/worklist/AGENT_STATE/dispatch projection; (б) приём и выполнение — send_message/resume, мосты, tools: core/tools.py, triad/tool_cells.py, web_search R0/T-429, file_write/code workbench/devmode; (в) завершение — record-result/finish, evidence, verdict PASS/PARTIAL, ui_evidence/T-377, agent_impact gate; приёмка/переоткрытие; вопросы (QuestionQueue); (г) что работает, что сломано или неоптимально по скорости/безопасности/параллельности/удобству. Проверяй реальные тесты/логи/скрины, не полагайся только на отчёты агентов. Найденные ошибки — как BUG/OPT с приоритетом и предложением фикса; можно мелкие безопасные исправления в своём коде с тестами, но приоритет — полный чистый отчёт-аудит.
-
-ОГРАНИЧЕНИЯ: не трогать активный GUI/root/secrets/историю владельца; temp-home/изолированные папки; без /ask; не выдумывать PASS, честные FAIL/UNKNOWN. Итог: когда закончишь раунд — финальный большой отчёт в репозитории, закрыть задачу честным PASS/PARTIAL с evidence и worklist write; если долгий процесс — промежуточный PARTIAL-результат, остаток — новой задачей.
-  - acceptance: Большой структурированный отчёт-документ lab/reports/LONG-UI-AUDIT-20261219.md (дополняется по ходу) + JSON findings + evidence; честные PASS/FAIL/UNKNOWN; конкретные ссылки; регулярные коммиты/пуши; не менять активный GUI/root/история.
+- нет готовых open-задач.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-456` · impact 5 · L · tie 2000 — LONG UI AUDIT (owner 19.12): полный аудит интерфейса Herness и контура человека+агента — все экраны/кнопки/состояния/скриншоты + пути главного и субагентов (выдача, приём, завершение, мосты, доска, вопросы)
-  - acceptance: Большой структурированный отчёт-документ lab/reports/LONG-UI-AUDIT-20261219.md (дополняется по ходу) + JSON findings + evidence; честные PASS/FAIL/UNKNOWN; конкретные ссылки; регулярные коммиты/пуши; не менять активный GUI/root/история.
+- —
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-447` — N-008 egress gateway + T-429 deterministic corpus stabilization: make web_search R0 deterministic tests green and add gateway classification/data lineage/metrics · owner: executor-ui · status: claimed
 - `T-450` — P1 web_search Q5/Q6: cache + TTL + freshness metadata helper (content digest, fetched_at, ttl, stale detection, no PII in keys) · owner: executor-code · status: claimed
-- `T-455` — P1 web_search Q11/Q12: egress policy helper hardening: URL/IP/redirect/DNS-rebinding/SSRF decision table with typed reasons (pure) + tests incl IPv6/IPv4-mapped/private ranges · owner: executor-research · status: claimed
+- `T-456` — LONG UI AUDIT (owner 19.12): полный аудит интерфейса Herness и контура человека+агента — все экраны/кнопки/состояния/скриншоты + пути главного и субагентов (выдача, приём, завершение, мосты, доска, вопросы) · owner: executor-research · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -163,6 +152,8 @@
 
 ## Закрытые (последние)
 
+- `T-457` — PARTIAL · 2026-12-19T17:24:05Z — P1 web_search integration: unified pipeline over tested helpers (query plan -> budget -> egress -> normalize/dedup -> metrics) deterministic tests
+- `T-455` — PASS · 2026-12-19T17:22:49Z — P1 web_search Q11/Q12: egress policy helper hardening: URL/IP/redirect/DNS-rebinding/SSRF decision table with typed reasons (pure) + tests incl IPv6/IPv4-mapped/private ranges
 - `T-454` — PASS · 2026-12-19T17:20:14Z — P1 web_search Q16/Q4: evaluation metrics + report formatter for search results (recall@k, MRR, source diversity, unsafe rate, latency/cost, provenance) over triad benchmark and injection corpus fixtures
 - `T-453` — PASS · 2026-12-19T17:18:59Z — P1 web_search Q15: query decomposition planner helper (deterministic split into subqueries/synonyms/negative terms with caps, pure no LLM) tests
 - `T-452` — PASS · 2026-12-19T17:17:33Z — P1 web_search Q9/Q10: budget/rate-limit/retry/fallback controller helper (token bucket per agent+cell, typed refusals, bounded retry backoff, fallback provider chain, no sleep in tests)
@@ -181,8 +172,6 @@
 - `T-438` — PARTIAL · 2026-12-19T13:47:31Z — P1 dispatch projection stale: rebuild lab/tasks/dispatch.json from live board stamped source revision; reject stale open/remaining_open/timestamp mismatch (N-PY-16, future audit T-437)
 - `T-437` — PASS · 2026-12-19T13:15:53Z — External audit intake: AUDIT-FUTURE-PLANS-2026-12-19-HERNESS.md — read, triage, tasks
 - `T-410` — PARTIAL · 2026-12-19T11:49:48Z — P2 requirement↔invariant relevance + META-RATCHET current-state bytes gate; witness matrix/gate ecology research
-- `T-408` — PARTIAL · 2026-12-19T11:46:37Z — P1 instruments inventory/apoptosis: bin/INVENTORY.md, caught_by, D-114 rent; parts CI/secrets check and flaky quarantine
-- `T-398` — PARTIAL · 2026-12-19T11:45:44Z — P2 current boot packet: generated CURRENT/BOOT, claim index, document taxonomy, AGENT-GUIDE build digest
 
 ## Stuck-guard
 
