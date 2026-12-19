@@ -1,23 +1,11 @@
 {
-  "generated_at": "2026-12-19T07:28:19Z",
+  "generated_at": "2026-12-19T07:30:52Z",
   "agents": [
     "herness-dev",
     "room-ui"
   ],
   "max_per_agent": 1,
-  "assignments": [
-    {
-      "agent": "herness-dev",
-      "task_id": "T-418",
-      "title": "BLOCKED(QUOTA): Ask-user strict typed consent: actor/delivery/callId/answers validation Python+Rust, atomic batch",
-      "goal": "F-10/F-28/F-40. bool(\"false\") fixed; valid actor=agent empty answers must not become answered; malformed JSON error not skip; injected second batch failure no partial answered; Rust write path validates selected labels/IDs/multi_select/allow_custom/MAX_CUSTOM; pending_deliveries rejects forged nested delivery actor/callId. Tests and ui evidence after. OWNER POLICY: herness-dev provider quota 429 twice 10:00-10:01; switch agents from Alibaba token-plan to lead Qwen Cloud subscription before retry/subsequent tasks (provider config not in board).",
-      "acceptance": "Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.",
-      "owner": "herness-dev",
-      "status": "claimed",
-      "prompt": "Ты — herness-dev. Автодиспетчер назначил тебе задачу T-418 (owner=herness-dev, status=claimed).\n\nЗаголовок: BLOCKED(QUOTA): Ask-user strict typed consent: actor/delivery/callId/answers validation Python+Rust, atomic batch\nЦель: F-10/F-28/F-40. bool(\"false\") fixed; valid actor=agent empty answers must not become answered; malformed JSON error not skip; injected second batch failure no partial answered; Rust write path validates selected labels/IDs/multi_select/allow_custom/MAX_CUSTOM; pending_deliveries rejects forged nested delivery actor/callId. Tests and ui evidence after. OWNER POLICY: herness-dev provider quota 429 twice 10:00-10:01; switch agents from Alibaba token-plan to lead Qwen Cloud subscription before retry/subsequent tasks (provider config not in board).\nAcceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.\n\nUI-влияние: ui_impact=yes — UI/Python ask-user module: consent projection strictness.\nЭто UI-задача: обнови herness-ui и проверь сценарий как прокси-человек (клик/результат/скриншот), затем укажи ui_evidence в result.json. Закрыть PASS/PARTIAL без ui_evidence нельзя.\nОграничения: работай в общем workspace; не создавай новых постоянных агентов/ячеек; не трогай активный root/GUI/историю/интейк владельца; S13/owner-gated — только владельцу; write/shell вне owner-gate не включать; ключи не печатать; массовых /ask нет.\nНе переоткрывай/не дублируй задачу; если блокер — не закрывай её, сообщи причину и evidence.\nПо завершении: python bin/task_protocol.py finish lab/tasks/board.json T-418 --owner herness-dev --result lab/tasks/T-418-result.json; затем worklist --write. Evidence/limitations обязательны.",
-      "event_id": "evt-1982bd280177d803fa87dafd4b733b530f1f089e63eba6aee428b8a816485b16"
-    }
-  ],
+  "assignments": [],
   "remaining_open": 40,
   "unclassified_open": [],
   "outbox_file": "lab\\tasks\\board.outbox.jsonl"
