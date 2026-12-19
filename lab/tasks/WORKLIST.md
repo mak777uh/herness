@@ -1,23 +1,21 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T21:04:58Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T21:12:00Z`.
 
 ## Сводка
 - всего задач: 211
-- open: 3; active: 4; blocked: 63; done: 141
+- open: 2; active: 5; blocked: 63; done: 141
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-450` — P1 web_search Q5/Q6: cache + TTL + freshness metadata helper (content digest, fetched_at, ttl, stale detection, no PII in keys)
-  - goal: From OPEN-QUESTIONS-NETWORK-SEARCH-20261219 Q5/Q6: implement core/web_cache.py local JSONL cache keyed by canonical query+locale+provider with TTL/freshness/stale detection, content sha256, fetched_at/expires_at, query scrubbing helper for PII/paths, deterministic tests temp dirs; no network/secrets; evidence/report; optimize atomic jsonl append/lock.
-  - acceptance: Real tests temp fixtures/evidence/report; no live network/secrets/active root; honest PASS/PARTIAL.
+- `T-492` — P1 DEXTER-1 0.8B VLA (Steelman Labs): research/eval/pilot plan for open-weight computer-use model (MCP/client/server) — mouse-action manipulator for browser-agent cell; NOT personal Chrome by default; no install without owner approval
+  - goal: Owner 19.12 shared Steelman Labs Dexter-1 0.8B release: open-weight vision-language-action model (screen as video -> cursor moves/clicks/drag/scroll), MCP + client + server on GitHub, plugins for Claude Code/Codex/Pi, runs on Mac M1 / 4090 GPU (~200ms per forward on 4090). Claims: SOTA ComponentBench; 92.1% HardBench @120s paired with gpt-6.2-sol vs Claude Fable 5.2 with >3x speed (vendor blog). Limitations from vendor: prompt-sensitive, unreliable stopping, 1-3 step horizon (needs planner). Research task: (1) read-only review of github.com/Steelman-Labs/dexter README/code structure/license (Apache-2.0 per repo) and HF SteelmanLabs/Dexter-1-0.8B; (2) map where it fits Herness: System-1 pointer manipulator under our agent bridge (T-484/485) as alternative to Playwright/OpenCode Browse for visual mouse tasks — NOT a replacement for semantic HTTP/browser; security/consent: raw screen+input access is high-risk → isolated agent browser profile / VM or explicit Owner-Lent Tab only; typed refusal at CAPTCHA/login/payments; no personal Chrome default; no install without owner approval; (3) feasibility on this Windows host (WSL2/GPU? CPU only?) and cost/latency; (4) prereg for a small offline/recorded comparison (Dexter+planner vs current browser adapter on 10-20 mouse tasks: success, time, bystander risk, false clicks) with negative controls and honest limits; (5) note vendor claims unverified. Deliver docs/research/DEXTER-1-VLA-R0-20261219.md + report/evidence; no network install/no model download until owner approves. Related: T-467/474/484/485 browser profile/bridges.
+  - acceptance: Research doc with honest limits, mapping to Herness adapter, prereg; no installation; evidence/report/commit.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-450` · impact 4 · M · tie 975 — P1 web_search Q5/Q6: cache + TTL + freshness metadata helper (content digest, fetched_at, ttl, stale detection, no PII in keys)
-  - acceptance: Real tests temp fixtures/evidence/report; no live network/secrets/active root; honest PASS/PARTIAL.
 - `T-492` · impact 2 · M · tie 960 — P1 DEXTER-1 0.8B VLA (Steelman Labs): research/eval/pilot plan for open-weight computer-use model (MCP/client/server) — mouse-action manipulator for browser-agent cell; NOT personal Chrome by default; no install without owner approval
   - acceptance: Research doc with honest limits, mapping to Herness adapter, prereg; no installation; evidence/report/commit.
 - `T-494` · impact 2 · M · tie 930 — P2 DSH AGENT-TEAMS PILOT (isolated temp profile): evaluate @nanmicoder/dsh-agent-teams@0.1.34 (3.4k★ MIT; DAG, mailbox, Approve&Run, live Team UI) for persistent subagents — NOT on active desktop profile without owner OK
@@ -26,6 +24,7 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
+- `T-450` — P1 web_search Q5/Q6: cache + TTL + freshness metadata helper (content digest, fetched_at, ttl, stale detection, no PII in keys) · owner: lead · status: claimed
 - `T-485` — P0 BROWSER-OWNER-ADAPTER-R0: capability adapter for OpenCode Browse MCP (already installed in owner Chrome) — policy filter & observe/navigate/interact lease, no direct unrestricted MCP to agents · owner: executor-research · status: claimed
 - `T-498` — P2 SUBAGENT-TREE-STEER-RESUME: pure subagent tree model per DSH subagent.md — lineage/root, continuable vs one-shot/external, send_message admission, running => steer, absent continuable => cold-resume, listDescendants/drain; fake transport tests · owner: executor-ui · status: claimed
 - `T-502` — T-450a cache core split: deterministic TTL/digest/roundtrip core (no scrub) after T-450 claimed stall; scrub PII/path separately · owner: executor-code · status: claimed
