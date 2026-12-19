@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T04:55:38Z",
+  "generated_at": "2026-12-19T05:01:38Z",
   "agents": [
     "herness-dev",
     "room-ui"
@@ -8,17 +8,17 @@
   "assignments": [
     {
       "agent": "herness-dev",
-      "task_id": "T-413",
-      "title": "Python tool trust boundary: unknown tool -> typed refusal (not ShellTool); LiveProvider all tool calls/IDs + malformed args protocol error",
-      "goal": "F-01/F-02 confirmed micro. Unknown tool must fail before ShellTool; negative test no file side effect. LiveProvider must keep all tool calls, real IDs, malformed JSON protocol error (not {\"command\":\"\"}). Tests fake client two calls/broken JSON.",
+      "task_id": "T-417",
+      "title": "Task protocol reject-path integrity: finish/submit rollback all fields, from_dict strict null/types, rejected visible/requeue, ui_impact unknown blocked",
+      "goal": "F-08/F-09/F-18/F-23/F-29/F-31. Validate before mutation or full rollback incl prereg/controls/updated_at/running status; reject JSON null coerced to \"None\"; rejected appears worklist with reason/owner/resubmit path; ui_impact unknown must not next/claim/finish; staged contract coordinated T-421/T-347 (no silent direct done).  Wide audit v2 §12.1/12.3/12.6/12.12/12.13: typed durable submission packet (task/attempt/parent_intent/idempotency/schema, intent/goal/Context revisions, base HEAD/dirty, authenticated principal/grant ref, deliverable digests, executed commands/rc/count/journal/proof state, limitations/not_claimed/questions, requested next transition); glossary roles owner/lead/host/worker/verifier/acceptor/integrator; ack≠submitted≠verified≠accepted≠integrated≠released; UI board.complete→completed without verify/accept (12.6) targeted test; typed cancellation op.",
       "acceptance": "Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.",
       "owner": "herness-dev",
       "status": "claimed",
-      "prompt": "Ты — herness-dev. Автодиспетчер назначил тебе задачу T-413 (owner=herness-dev, status=claimed).\n\nЗаголовок: Python tool trust boundary: unknown tool -> typed refusal (not ShellTool); LiveProvider all tool calls/IDs + malformed args protocol error\nЦель: F-01/F-02 confirmed micro. Unknown tool must fail before ShellTool; negative test no file side effect. LiveProvider must keep all tool calls, real IDs, malformed JSON protocol error (not {\"command\":\"\"}). Tests fake client two calls/broken JSON.\nAcceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.\n\nUI-влияние: ui_impact=no — Backend tool/provider; no UI change.\nUI не затронут по оценке создателя; если в работе окажется иначе — переклассифицируй задачу до закрытия и делай UI-срез.\nОграничения: работай в общем workspace; не создавай новых постоянных агентов/ячеек; не трогай активный root/GUI/историю/интейк владельца; S13/owner-gated — только владельцу; write/shell вне owner-gate не включать; ключи не печатать; массовых /ask нет.\nНе переоткрывай/не дублируй задачу; если блокер — не закрывай её, сообщи причину и evidence.\nПо завершении: python bin/task_protocol.py finish lab/tasks/board.json T-413 --owner herness-dev --result lab/tasks/T-413-result.json; затем worklist --write. Evidence/limitations обязательны.",
-      "event_id": "evt-c259319d6fdda905678cbc793609f0aeb10dea6ca84b6ae22f45b112ad1de961"
+      "prompt": "Ты — herness-dev. Автодиспетчер назначил тебе задачу T-417 (owner=herness-dev, status=claimed).\n\nЗаголовок: Task protocol reject-path integrity: finish/submit rollback all fields, from_dict strict null/types, rejected visible/requeue, ui_impact unknown blocked\nЦель: F-08/F-09/F-18/F-23/F-29/F-31. Validate before mutation or full rollback incl prereg/controls/updated_at/running status; reject JSON null coerced to \"None\"; rejected appears worklist with reason/owner/resubmit path; ui_impact unknown must not next/claim/finish; staged contract coordinated T-421/T-347 (no silent direct done).  Wide audit v2 §12.1/12.3/12.6/12.12/12.13: typed durable submission packet (task/attempt/parent_intent/idempotency/schema, intent/goal/Context revisions, base HEAD/dirty, authenticated principal/grant ref, deliverable digests, executed commands/rc/count/journal/proof state, limitations/not_claimed/questions, requested next transition); glossary roles owner/lead/host/worker/verifier/acceptor/integrator; ack≠submitted≠verified≠accepted≠integrated≠released; UI board.complete→completed without verify/accept (12.6) targeted test; typed cancellation op.\nAcceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.\n\nUI-влияние: ui_impact=no — Task protocol backend; no UI.\nUI не затронут по оценке создателя; если в работе окажется иначе — переклассифицируй задачу до закрытия и делай UI-срез.\nОграничения: работай в общем workspace; не создавай новых постоянных агентов/ячеек; не трогай активный root/GUI/историю/интейк владельца; S13/owner-gated — только владельцу; write/shell вне owner-gate не включать; ключи не печатать; массовых /ask нет.\nНе переоткрывай/не дублируй задачу; если блокер — не закрывай её, сообщи причину и evidence.\nПо завершении: python bin/task_protocol.py finish lab/tasks/board.json T-417 --owner herness-dev --result lab/tasks/T-417-result.json; затем worklist --write. Evidence/limitations обязательны.",
+      "event_id": "evt-6a3c0e6f182914873e85249770f2d45c2a9a4609e35155d5b4fd9b77417eb653"
     }
   ],
-  "remaining_open": 48,
+  "remaining_open": 47,
   "unclassified_open": [],
   "outbox_file": "lab\\tasks\\board.outbox.jsonl"
 }

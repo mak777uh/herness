@@ -1,16 +1,16 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T04:45:15Z`; задач: 132; open: 49; active: 2; blocked: 62; done: 19; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T05:01:38Z`; задач: 132; open: 47; active: 2; blocked: 62; done: 21; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-413` — Python tool trust boundary: unknown tool -> typed refusal (not ShellTool); LiveProvider all tool calls/IDs + malformed args protocol error
-- acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
+- `T-363` — Durable chat ingress capture before LLM (Agent Environment R0 Phase 1; D-145)
+- acceptance: AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
-- `T-403` — P0 egress enforcement: class-tag read output, mediator refusal before bridge, secret canary fixture must be 0 in payload, red repro first (owner: herness-dev)
+- `T-417` — Task protocol reject-path integrity: finish/submit rollback all fields, from_dict strict null/types, rejected visible/requeue, ui_impact unknown blocked (owner: herness-dev)
 
 ## Вопросы, требующие ответа
 
