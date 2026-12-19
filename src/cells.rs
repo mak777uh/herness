@@ -136,20 +136,140 @@ where
     Ok(crate::plan::clean_items(&items))
 }
 
-pub fn read_rows(path: &Path) -> Vec<ChatRow> {
-    let Ok(text) = fs::read_to_string(path) else {
-        return Vec::new();
-    };
-    text.lines()
-        .filter_map(|line| {
-            let line = line.trim();
-            if line.is_empty() {
-                None
-            } else {
-                serde_json::from_str::<ChatRow>(line).ok()
+/// T-392 (H-003): состояние файла истории чата.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum HistoryFileState {
+    /// Файла нет (новая сессия) — не ошибка.
+    Missing,
+    /// Файл есть и пуст (0 байт).
+    Empty,
+    /// Прочитан; могут быть пропущенные строки/незавершённый хвост — см. поля отчёта.
+    Ok,
+    /// Файл не прочитан (нет прав/директория/ошибка ввода-вывода).
+    Error,
+}
+
+/// T-392 (H-003): отчёт чтения JSONL истории — без молчаливого filter_map-выбрасывания строк.
+#[derive(Clone, Debug, Default)]
+pub struct ReadReport {
+    /// Валидные строки, реально показанные пользователю.
+    pub rows: Vec<ChatRow>,
+    pub file_state: HistoryFileState,
+    /// Сколько непустых строк не распарсились (битый JSON / неверная схема / середины файла).
+    pub skipped_lines: usize,
+    /// Последняя строка не заканчивается переводом строки и не распарсилась (обрыв записи).
+    pub trailing_partial: bool,
+    /// Текст ошибки чтения (нет прав / I/O), если файл не прочитан.
+    pub read_error: Option<String>,
+    /// Байтовое смещение после последней завершённой валидной строки (0 — валидных строк нет).
+    pub last_valid_offset: u64,
+}
+
+impl Default for HistoryFileState {
+    fn default() -> Self {
+        HistoryFileState::Missing
+    }
+}
+
+impl ReadReport {
+    pub fn is_degraded(&self) -> bool {
+        self.file_state == HistoryFileState::Error || self.skipped_lines > 0 || self.trailing_partial
+    }
+
+    /// Человеческая сводка для баннера; None — обычное состояние.
+    pub fn warning_text(&self) -> Option<String> {
+        match self.file_state {
+            HistoryFileState::Error => Some(format!(
+                "История чата не прочитана: {}. Показано строк: {}. Файл не изменён.",
+                self.read_error.clone().unwrap_or_else(|| "ошибка доступа".to_string()),
+                self.rows.len()
+            )),
+            _ if self.skipped_lines > 0 || self.trailing_partial => {
+                let mut parts = Vec::new();
+                if self.skipped_lines > 0 {
+                    parts.push(format!("пропущено строк: {}", self.skipped_lines));
+                }
+                if self.trailing_partial {
+                    parts.push("последняя строка недописана (обрыв записи)".to_string());
+                }
+                Some(format!(
+                    "История чата прочитана частично: {}. Показано валидных строк: {}. Файл не изменён.",
+                    parts.join(", "),
+                    self.rows.len()
+                ))
             }
-        })
-        .collect()
+            _ => None,
+        }
+    }
+}
+
+/// T-392: чтение истории с отчётом. Валидные строки доступны, ошибки/пропуски/обрыв видны.
+/// Никогда не перезаписывает и не чинит файл.
+pub fn read_rows_report(path: &Path) -> ReadReport {
+    let bytes = match fs::read(path) {
+        Ok(b) => b,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+            // На Windows открытие каталога как файла иногда даёт NotFound: Missing — только
+            // когда пути действительно нет; существующий не-файл/каталог — это Error чтения.
+            if std::path::Path::new(path).exists() {
+                return ReadReport {
+                    file_state: HistoryFileState::Error,
+                    read_error: Some(format!("{}: не файл или нет доступа ({e})", path.display())),
+                    ..Default::default()
+                };
+            }
+            return ReadReport { file_state: HistoryFileState::Missing, ..Default::default() };
+        }
+        Err(e) => {
+            return ReadReport {
+                file_state: HistoryFileState::Error,
+                read_error: Some(format!("{}: {e}", path.display())),
+                ..Default::default()
+            };
+        }
+    };
+    if bytes.is_empty() {
+        return ReadReport { file_state: HistoryFileState::Empty, ..Default::default() };
+    }
+    let text = String::from_utf8_lossy(&bytes);
+    let mut report = ReadReport { file_state: HistoryFileState::Ok, ..Default::default() };
+    // Обходим по байтовым смещениям исходного буфера (lossy-замена могла изменить длину,
+    // поэтому считаем по тексту, а разницу UTF-8 учитываем через исходную длину строки).
+    let raw = &bytes[..];
+    let mut offset = 0usize;
+    let total = raw.len();
+    while offset < total {
+        let (line_bytes, term_len) = match raw[offset..].iter().position(|&b| b == b'\n') {
+            Some(i) => (&raw[offset..offset + i], 1usize),
+            None => (&raw[offset..], 0usize),
+        };
+        let next_offset = offset + line_bytes.len() + term_len;
+        let line = String::from_utf8_lossy(line_bytes);
+        let trimmed = line.trim();
+        let is_last = next_offset >= total;
+        if !trimmed.is_empty() {
+            match serde_json::from_str::<ChatRow>(trimmed) {
+                Ok(row) => {
+                    report.rows.push(row);
+                    report.last_valid_offset = next_offset as u64;
+                }
+                Err(_) => {
+                    if is_last && term_len == 0 {
+                        report.trailing_partial = true;
+                    } else {
+                        report.skipped_lines += 1;
+                    }
+                }
+            }
+        }
+        offset = next_offset;
+    }
+    let _ = text;
+    report
+}
+
+pub fn read_rows(path: &Path) -> Vec<ChatRow> {
+    read_rows_report(path).rows
 }
 
 pub fn append_row(path: &Path, row: &ChatRow) -> Result<(), String> {
@@ -1895,6 +2015,8 @@ pub struct Cell {
     pub parent: Option<String>,
     pub chat_path: PathBuf,
     pub rows: Vec<ChatRow>,
+    /// T-392: отчёт последнего чтения истории (пропуски/обрыв/ошибка чтения для баннера).
+    pub history_report: ReadReport,
     pub running: bool,
     pub last_error: Option<String>,
     pub notice: Option<String>,
@@ -1904,7 +2026,8 @@ pub struct Cell {
 
 impl Cell {
     pub fn from_meta(meta: &CellMeta, chat_path: PathBuf) -> Cell {
-        let rows = read_rows(&chat_path);
+        let report = read_rows_report(&chat_path);
+        let rows = report.rows.clone();
         Cell {
             id: meta.id.clone(),
             name: meta.name.clone(),
@@ -1912,6 +2035,7 @@ impl Cell {
             parent: meta.parent.clone(),
             chat_path,
             rows,
+            history_report: report,
             running: false,
             last_error: None,
             notice: None,
@@ -2741,5 +2865,98 @@ mod t393_store_tests {
         assert_eq!(save_class("settings"), DurabilityClass::Critical);
         assert_eq!(save_class("active_cell"), DurabilityClass::WorkState);
         assert_eq!(DurabilityClass::Critical.label(), "critical");
+    }
+}
+
+
+#[cfg(test)]
+mod t392_history_report_tests {
+    use super::*;
+
+    fn d(tag: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("herness-ui-test-t392-{tag}-{}", crate::room::rand_hex(6)));
+        let _ = fs::create_dir_all(&dir);
+        dir
+    }
+    fn good(task: &str, answer: &str) -> String {
+        format!(r#"{{"task":"{task}","answer":"{answer}","verdict":"PASS","seconds":1.0,"at":"2026-12-15T11:00:00"}}"#)
+    }
+
+    /// H-003: absent ≠ empty ≠ error; valid rows with bad middle lines are shown with skipped label;
+    /// trailing partial line is flagged separately; read is never rewritten.
+    #[test]
+    fn t392_missing_empty_valid_and_errors() {
+        // missing
+        let dir = d("missing");
+        let p = dir.join("nope.jsonl");
+        let r = read_rows_report(&p);
+        assert_eq!(r.file_state, HistoryFileState::Missing);
+        assert!(!r.is_degraded());
+        assert!(r.warning_text().is_none());
+        assert_eq!(r.last_valid_offset, 0);
+        // empty 0-byte → Empty, not Missing, not error
+        fs::write(&p, "").unwrap();
+        let r = read_rows_report(&p);
+        assert_eq!(r.file_state, HistoryFileState::Empty);
+        assert!(!r.is_degraded());
+        assert!(r.warning_text().is_none());
+        // valid only
+        let text = format!("{}\n{}\n", good("a", "1"), good("b", "2"));
+        fs::write(&p, &text).unwrap();
+        let r = read_rows_report(&p);
+        assert_eq!(r.file_state, HistoryFileState::Ok);
+        assert_eq!(r.rows.len(), 2);
+        assert_eq!(r.skipped_lines, 0);
+        assert!(!r.trailing_partial);
+        assert_eq!(r.last_valid_offset as usize, text.len());
+        assert!(r.warning_text().is_none());
+        // error: path is a directory → Error with text, not empty
+        let r = read_rows_report(&dir);
+        assert_eq!(r.file_state, HistoryFileState::Error);
+        assert!(r.read_error.is_some());
+        assert!(r.warning_text().unwrap().contains("не прочитана"));
+        let _ = fs::remove_dir_all(&dir);
+        // error: permission denied (file locked with deny sharing on Windows; read-only dir on Unix)
+        let dir2 = d("denied");
+        let p2 = dir2.join("chat.jsonl");
+        fs::write(&p2, format!("{}\n", good("ok", "yes"))).unwrap();
+        #[cfg(windows)]
+        {
+            use std::os::windows::fs::OpenOptionsExt;
+            let locked = fs::OpenOptions::new().read(true).write(true).share_mode(0).open(&p2);
+            if let Ok(_h) = locked {
+                let r = read_rows_report(&p2);
+                assert_eq!(r.file_state, HistoryFileState::Error, "{:?}", r.read_error);
+                assert!(r.read_error.is_some());
+            }
+        }
+        let _ = fs::remove_dir_all(&dir2);
+    }
+
+    #[test]
+    fn t392_mid_corrupt_and_trailing_partial_are_reported_without_rewrite() {
+        let dir = d("mid");
+        let p = dir.join("chat.jsonl");
+        let text = format!(
+            "{}\n{{ broken middle line\n[]\n{}\n{{\"task\": \"обрыв",
+            good("a", "1"), good("c", "3")
+        );
+        fs::write(&p, &text).unwrap();
+        let r = read_rows_report(&p);
+        assert_eq!(r.file_state, HistoryFileState::Ok);
+        assert_eq!(r.rows.len(), 2, "валидные строки вокруг битых видны");
+        assert_eq!(r.rows[0].task, "a");
+        assert_eq!(r.rows[1].task, "c");
+        assert_eq!(r.skipped_lines, 2, "битая середина и не-объект считаются пропуском");
+        assert!(r.trailing_partial, "незавершённый хвост — отдельный флаг");
+        assert!(r.is_degraded());
+        let w = r.warning_text().unwrap();
+        assert!(w.contains("частично") && w.contains("2") && w.contains("недописана"), "{w}");
+        let expected_off = text.find("{\"task\": \"обрыв").unwrap() as u64;
+        assert_eq!(r.last_valid_offset, expected_off);
+        assert_eq!(fs::read_to_string(&p).unwrap(), text, "файл не переписан");
+        // convenience wrapper still returns valid rows only
+        assert_eq!(read_rows(&p).len(), 2);
+        let _ = fs::remove_dir_all(&dir);
     }
 }

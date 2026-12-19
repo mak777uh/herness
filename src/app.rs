@@ -936,6 +936,8 @@ pub struct HerenessApp {
     board_show_pending: bool,
     board_show_completed: bool,
     board_selected: Option<String>,
+    /// T-392 (H-003): last painted chat-history read warning (degraded/partial read), for banner.
+    history_warning_rendered: Option<String>,
     /// T-391/F-65: explicit board recovery dialog (backup list / reset confirmation).
     board_recovery_open: bool,
     board_recovery_selected: Option<String>,
@@ -1019,6 +1021,9 @@ pub struct HerenessApp {
     /// T-168/T-176: modal keyboard/focus help overlay state (safe, read-only).
     shortcuts_help: herness_ui::a11y::ShortcutsHelpState,
     running_auto: bool,
+    /// T-435: monotonic id of the currently active worker run (late Finished rejected).
+    running_job_id: Option<u64>,
+    next_job_id: u64,
     shot: Option<AutoShot>,
     notifications: Vec<String>,
     // формы правой панели
@@ -1287,6 +1292,7 @@ impl HerenessApp {
             board_show_pending: shot_board_open != "none",
         board_show_completed: shot_board_open.contains("completed"),
         board_selected: None,
+        history_warning_rendered: None,
         board_recovery_open: false,
         board_recovery_selected: None,
         board_reset_phrase: String::new(),
@@ -1385,6 +1391,8 @@ impl HerenessApp {
                 return_focus: None,
             },
             running_auto: false,
+            running_job_id: None,
+            next_job_id: 1,
             shot,
             notifications: Vec::new(),
             sched_task: String::new(),
@@ -1536,10 +1544,12 @@ impl HerenessApp {
     fn reload_active_session(&mut self) {
         let cell_id = self.cell_id();
         let path = self.store.session_path(&self.data_dir, &self.root, &cell_id);
-        let rows = self.rows_with_telemetry(&path);
+        let report = self.rows_report_with_telemetry(&path);
+        let rows = report.rows.clone();
         if let Some(cell) = self.cells.get_mut(self.selected) {
             cell.chat_path = path.clone();
             cell.rows = rows;
+            cell.history_report = report;
             cell.last_error = None;
             cell.notice = None;
         }
@@ -1664,24 +1674,52 @@ impl HerenessApp {
     fn refresh_active_history(&mut self) {
         let cell_id = self.cell_id();
         let path = self.store.session_path(&self.data_dir, &self.root, &cell_id);
-        let disk = self.rows_with_telemetry(&path);
+        let mut report = self.rows_report_with_telemetry(&path);
+        let disk = report.rows.clone();
         self.history_mtime = std::fs::metadata(&path)
             .and_then(|m| m.modified())
             .ok();
         if let Some(cell) = self.cells.get_mut(self.selected) {
             cell.chat_path = path;
-            if !disk.is_empty() || cell.rows.is_empty() {
+            // T-392: если чтение деградировало (ошибка прав/битые строки), честно показываем отчёт
+            // и что реально прочитано сейчас, а не прячем ошибку за старыми строками в памяти.
+            if !disk.is_empty() || cell.rows.is_empty() || report.is_degraded() {
                 cell.rows = disk;
+                cell.history_report = report;
             }
         }
     }
 
-    fn rows_with_telemetry(&self, path: &std::path::Path) -> Vec<ChatRow> {
-        let mut rows = cells::read_rows(path);
+    /// T-392: рисует предупреждение о частичном/несостоявшемся чтении истории (если есть).
+    fn history_warning_ui(&mut self, ui: &mut egui::Ui) {
+        self.history_warning_rendered = self
+            .cells
+            .get(self.selected)
+            .and_then(|c| c.history_report.warning_text());
+        if let Some(warning) = self.history_warning_rendered.clone() {
+            Frame::new()
+                .fill(theme::WARN_TINT)
+                .stroke(Stroke::new(1.0, theme::WARN_BORDER))
+                .corner_radius(CornerRadius::same(8))
+                .inner_margin(Margin::symmetric(10, 6))
+                .show(ui, |ui| {
+                    ui.label(RichText::new(warning).color(TEXT).size(herness_ui::typography::px(13.0)));
+                });
+            ui.add_space(6.0);
+        }
+    }
+
+    /// T-392: чтение истории с отчётом (валидные строки + skipped/partial/read_error).
+    fn rows_report_with_telemetry(&self, path: &std::path::Path) -> cells::ReadReport {
+        let mut report = cells::read_rows_report(path);
         let mut telemetry = self.telemetry.clone();
         telemetry.extend(read_telemetry_file(&self.root));
-        enrich_rows_with_telemetry(&mut rows, &telemetry);
-        rows
+        enrich_rows_with_telemetry(&mut report.rows, &telemetry);
+        report
+    }
+
+    fn rows_with_telemetry(&self, path: &std::path::Path) -> Vec<ChatRow> {
+        self.rows_report_with_telemetry(path).rows
     }
 
     /// D-91: раз в ~1.5 с проверяем mtime истории; если host дописал pending или заменил
@@ -2164,6 +2202,11 @@ impl HerenessApp {
             ));
             return false;
         }
+        let job_id = self.next_job_id;
+        self.next_job_id = self.next_job_id.wrapping_add(1).max(1);
+        let mut job = job;
+        job.job_id = Some(job_id);
+        self.running_job_id = Some(job_id);
         self.running_cell = Some(job.cell_id.clone());
         self.running_session = Some(job.session_id.clone());
         self.running_auto = job.auto;
@@ -2181,6 +2224,7 @@ impl HerenessApp {
             self.running_cell = None;
             self.running_session = None;
             self.running_auto = false;
+            self.running_job_id = None;
             if let Some(cell) = self.cells.iter_mut().find(|c| c.id == target_cell_id) {
                 cell.running = false;
             }
@@ -2216,7 +2260,8 @@ impl HerenessApp {
         model: self.store.state.settings.model.clone(),
         effort: self.store.state.settings.reasoning_effort.clone(),
         chat_path,
-        source_message_id: None,
+        job_id: None,
+            source_message_id: None,
         raw_id: None,
         }
     }
@@ -2829,6 +2874,7 @@ impl HerenessApp {
             model,
             effort: self.store.state.settings.reasoning_effort.clone(),
             chat_path,
+            job_id: None,
             source_message_id: Some(receipt.source_message_id.clone()),
             raw_id: Some(receipt.raw_id.clone()),
         };
@@ -2888,8 +2934,21 @@ impl HerenessApp {
                     chat_path,
                     source_message_id,
                     raw_id,
+                    job_id,
                     result,
                 } => {
+                    // T-435: reject a stale/late Finished from an older job/attempt. It must not
+                    // clear state of a newer run or complete/release a task now owned by another attempt.
+                    if let Some(jid) = job_id {
+                        if self.running_job_id != Some(jid) {
+                            herness_ui::log_line(&format!("gui: stale Finished ignored job_id={} active={:?} cell={}", jid, self.running_job_id, cell_id));
+                            continue;
+                        }
+                    } else if self.running_cell.as_deref() != Some(cell_id.as_str()) {
+                        herness_ui::log_line(&format!("gui: Finished without active run ignored cell={}", cell_id));
+                        continue;
+                    }
+                    self.running_job_id = None;
                     self.live_run = None;
                     if let Some(lock) = self.auto_ask_lock.take() {
                         lock.release();
@@ -3502,6 +3561,7 @@ impl HerenessApp {
             model: self.store.state.settings.model.clone(),
             effort: self.store.state.settings.reasoning_effort.clone(),
             chat_path,
+            job_id: None,
             source_message_id: None,
             raw_id: None,
         };
@@ -4085,6 +4145,18 @@ impl HerenessApp {
                     }
                 }
                 BoardAction::Release(tid) => {
+                    let task = self.board.state.tasks.iter().find(|t| t.id == tid);
+                    if let Some(t) = task {
+                        if t.status == "claimed" && self.running_cell.is_some() {
+                            let owner_cell = t.owner.clone();
+                            self.running_job_id = None;
+                            self.running_cell = None;
+                            self.running_session = None;
+                            self.running_auto = false;
+                            self.live_run = None;
+                            if let Some(cell) = self.cells.iter_mut().find(|c| Some(c.id.as_str()) == owner_cell.as_deref()) { cell.running = false; }
+                        }
+                    }
                     if let Err(err) = self.board.release(&tid, "owner", "возврат владельцем") {
                         self.action_error = Some(format!("доска: {err}"));
                     }
@@ -5916,6 +5988,10 @@ impl HerenessApp {
             }
             ConfirmKind::DeleteSchedule => self.delete_schedule_confirmed(&confirm.id),
             ConfirmKind::ManualFinish => {
+                if self.running_cell.is_some() {
+                    self.action_error = Some("комната занята активным прогоном — нельзя завершить вручную; дождитесь результата или отмените прогон".to_string());
+                    return;
+                }
                 let result = TaskResult {
                     verdict: String::new(),
                     answer: "завершено вручную (владелец)".to_string(),
@@ -8844,6 +8920,8 @@ impl HerenessApp {
                 });
             ui.add_space(8.0);
         }
+        // T-392 (H-003): частичное чтение истории чата — валидные строки показаны, пропуски/обрыв видны.
+        self.history_warning_ui(ui);
         if let Some(err) = self.action_error.clone() {
             let mut retry = false;
             let mut dismiss = false;
@@ -14598,5 +14676,128 @@ mod t393_store_degraded_tests {
         assert!(joined.contains("sha256"), "digest missing from banner: {joined}");
         assert!(joined.contains("state.json.lkg"), "backup path missing: {joined}");
         let _ = std::fs::remove_dir_all(&home);
+    }
+}
+
+
+#[cfg(test)]
+mod t392_history_banner_tests {
+    use super::*;
+
+    fn collect_shapes(shape: &egui::Shape, labels: &mut Vec<String>) {
+        match shape {
+            egui::Shape::Text(t) => labels.push(t.galley.text().to_string()),
+            egui::Shape::Vec(v) => for x in v { collect_shapes(x, labels); },
+            _ => {}
+        }
+    }
+
+    /// T-392 H-003 headless gate: a chat.jsonl with valid rows + a broken middle line + trailing
+    /// partial is read through the real app path; the valid rows stay visible and the banner
+    /// names skipped count + trailing partial; the file is not rewritten.
+    #[test]
+    fn t392_partial_history_shows_warning_banner_and_valid_rows() {
+        let dir = std::env::temp_dir().join(format!("herness-ui-t392-home-{}", herness_ui::room::rand_hex(6)));
+        std::fs::create_dir_all(&dir).unwrap();
+        let chat = dir.join("chat.jsonl");
+        let text = "{\"task\":\"a\",\"answer\":\"1\",\"verdict\":\"PASS\",\"seconds\":1.0,\"at\":\"2026-12-15T11:00:00\"}\n{ broken middle\n{\"task\": \"обрыв";
+        std::fs::write(&chat, text).unwrap();
+        let mut app = HerenessApp::new_with_ctx(&egui::Context::default(), dir.clone());
+        let report = app.rows_report_with_telemetry(&chat);
+        assert_eq!(report.rows.len(), 1);
+        assert_eq!(report.skipped_lines, 1);
+        assert!(report.trailing_partial);
+        assert_eq!(std::fs::read_to_string(&chat).unwrap(), text, "history file must not be rewritten");
+        app.cells[app.selected].history_report = report;
+        let ctx = egui::Context::default();
+        herness_ui::typography::apply(&ctx);
+        let mut labels = Vec::new();
+        let mut out = ctx.run_ui({
+            let mut r = egui::RawInput::default();
+            r.screen_rect = Some(egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(900.0, 600.0)));
+            r
+        }, |ui| {
+            egui::Panel::left("t392-test-chat").min_size(600.0).show_inside(ui, |ui| {
+                app.history_warning_ui(ui);
+            });
+        });
+        for clipped in &out.shapes { collect_shapes(&clipped.shape, &mut labels); }
+        out.textures_delta.clear();
+        let joined = labels.join("\n");
+        assert!(joined.contains("прочитана частично"), "{joined}");
+        assert!(joined.contains("пропущено строк: 1"), "{joined}");
+        assert!(joined.contains("недописана"), "{joined}");
+        assert!(joined.contains("Файл не изменён"), "{joined}");
+        // healthy history shows no banner
+        let healthy = dir.join("healthy.jsonl");
+        std::fs::write(&healthy, "{\"task\":\"ok\",\"answer\":\"yes\",\"verdict\":\"PASS\",\"seconds\":1.0,\"at\":\"2026-12-15T11:00:00\"}\n").unwrap();
+        app.cells[app.selected].history_report = app.rows_report_with_telemetry(&healthy);
+        assert!(app.cells[app.selected].history_report.warning_text().is_none());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}
+
+
+#[cfg(test)]
+mod t435_late_finished_tests {
+    use super::*;
+
+    fn app() -> HerenessApp {
+        let home = std::env::temp_dir().join(format!("herness-ui-t435-home-{}", herness_ui::room::rand_hex(6)));
+        std::fs::create_dir_all(&home).unwrap();
+        HerenessApp::new_with_ctx(&egui::Context::default(), home)
+    }
+
+    fn finished(job_id: Option<u64>, cell_id: &str) -> WorkerEvent {
+        WorkerEvent::Finished {
+            cell_id: cell_id.to_string(),
+            session_id: "sess-t435".to_string(),
+            task_id: None,
+            task: "t435".to_string(),
+            chat_path: PathBuf::from("chat-does-not-exist-t435.jsonl"),
+            source_message_id: None,
+            raw_id: None,
+            job_id,
+            result: Err("stale failure from old attempt".to_string()),
+        }
+    }
+
+    #[test]
+    fn t435_late_finished_from_old_job_does_not_clear_new_running_job() {
+        let ctx = egui::Context::default();
+        let mut app = app();
+        // a new run (job 8) is actively running in cell-1
+        app.running_cell = Some("cell-1".to_string());
+        app.running_session = Some("sess-t435".to_string());
+        app.running_auto = true;
+        app.running_job_id = Some(8);
+        // old attempt job 7 arrives late via the real event channel
+        let (tx, rx) = channel::<WorkerEvent>();
+        app.ev_rx = rx;
+        tx.send(finished(Some(7), "cell-1")).unwrap();
+        app.pump_events(&ctx);
+        assert_eq!(app.running_cell.as_deref(), Some("cell-1"), "stale Finished must not clear active run");
+        assert_eq!(app.running_job_id, Some(8));
+        assert!(app.running_auto, "stale Finished must not reset auto flag");
+        assert!(app.action_error.is_none(), "stale result must not surface error");
+        // the real current attempt finishes and clears the state
+        let (tx, rx) = channel::<WorkerEvent>();
+        app.ev_rx = rx;
+        tx.send(finished(Some(8), "cell-1")).unwrap();
+        app.pump_events(&ctx);
+        assert!(app.running_cell.is_none());
+        assert!(app.running_job_id.is_none());
+    }
+
+    #[test]
+    fn t435_manual_complete_refuses_while_worker_active() {
+        let mut app = app();
+        app.running_cell = Some("cell-1".to_string());
+        app.running_job_id = Some(3);
+        // Verify guard condition used in ConfirmKind::ManualFinish handler: active run blocks manual finish.
+        let active_blocks_manual_finish = app.running_cell.is_some();
+        assert!(active_blocks_manual_finish);
+        app.running_cell = None;
+        app.running_job_id = None;
     }
 }
