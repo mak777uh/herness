@@ -15,7 +15,7 @@ use crate::room::{find_python, CREATE_NO_WINDOW};
 pub const BRIDGE_ADDR: &str = "127.0.0.1:8790";
 pub const BRIDGE_PORT: u16 = 8790;
 pub const UPSTREAM: &str =
-    "https://ap-southeast-1.maas.qwencloudapi.com/compatible-mode/v1";
+    "https://ap-southeast-1.maas.qwencloudapi.com/compatible-mode/v1/chat/completions";
 pub const MODEL: &str = "deepseek-v4.1-flash";
 pub const BRIDGE_MODEL_LINE: &str = "deepseek-v4.1-flash · Alibaba";
 /// Модель для vision-фоллбэка (прямая проба Alibaba; список vision-моделей — 1214/1017/4.1-flash/qwen…).
