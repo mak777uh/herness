@@ -37,6 +37,7 @@ def make_task(task_id: str, *, status: str = "open", owner: str | None = None, i
         status=status, owner=owner, impact=impact, cost=cost, tie=tie, ui_impact=ui_impact,
         ui_note=("no shell UI change (T-431 fixture)" if ui_impact == "no" else ("visual UI change (T-431 fixture)" if ui_impact == "yes" else None)),
         blocked_by=blocked_by, question=question, claimed_at=claimed_at,
+        agent_impact="no", agent_note="не влияет: temporary fixture data only, no contracts or callers modified",
     )
 
 

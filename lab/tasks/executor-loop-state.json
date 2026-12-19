@@ -1,0 +1,69 @@
+{
+  "at": "2026-12-19T17:03:12Z",
+  "closed": [
+    "executor-code:T-424:2026-12-19T09:09:38Z",
+    "executor-research:T-370:2026-12-19T09:22:34Z",
+    "executor-research:T-372:2026-12-19T09:25:29Z",
+    "executor-ui:T-391:2026-12-19T09:25:31Z",
+    "executor-research:T-400:2026-12-19T09:27:07Z",
+    "executor-ui:T-393:2026-12-19T09:37:29Z",
+    "executor-research:T-414:2026-12-19T09:42:11Z",
+    "executor-ui:T-392:2026-12-19T10:18:59Z",
+    "executor-ui:T-386:2026-12-19T10:31:57Z",
+    "executor-ui:T-387:2026-12-19T10:34:37Z",
+    "executor-ui:T-374:2026-12-19T10:36:37Z",
+    "executor-ui:T-422:2026-12-19T10:39:07Z",
+    "executor-ui:T-425:2026-12-19T10:43:06Z",
+    "executor-ui:T-394:2026-12-19T10:51:14Z",
+    "executor-ui:T-368:2026-12-19T10:55:39Z",
+    "executor-ui:T-382:2026-12-19T10:56:59Z",
+    "executor-ui:T-383:2026-12-19T11:02:47Z",
+    "executor-ui:T-356:2026-12-19T11:09:48Z",
+    "executor-ui:T-376:2026-12-19T11:11:37Z",
+    "executor-ui:T-377:2026-12-19T11:16:30Z",
+    "executor-ui:T-359:2026-12-19T11:19:49Z",
+    "executor-ui:T-378:2026-12-19T11:22:40Z",
+    "executor-ui:T-399:2026-12-19T11:25:31Z",
+    "executor-ui:T-423:2026-12-19T11:29:07Z",
+    "executor-ui:T-384:2026-12-19T11:33:25Z",
+    "executor-ui:T-397:2026-12-19T11:36:17Z",
+    "executor-ui:T-420:2026-12-19T11:39:45Z",
+    "executor-ui:T-367:2026-12-19T11:41:22Z",
+    "executor-ui:T-396:2026-12-19T11:43:08Z",
+    "executor-ui:T-406:2026-12-19T11:44:32Z",
+    "executor-ui:T-398:2026-12-19T11:45:44Z",
+    "executor-ui:T-408:2026-12-19T11:46:37Z",
+    "executor-ui:T-410:2026-12-19T16:46:00Z",
+    "executor-ui:T-438:2026-12-19T13:47:31Z",
+    "executor-ui:T-439:2026-12-19T13:48:37Z",
+    "executor-ui:T-440:2026-12-19T15:16:22Z",
+    "executor-ui:T-441:2026-12-19T15:46:13Z",
+    "executor-ui:T-445:2026-12-19T16:53:11Z",
+    "executor-code:T-416:2026-12-19T17:02:19Z",
+    "executor-ui:T-443:2026-12-19T17:02:30Z"
+  ],
+  "extra": {
+    "last_pass": {
+      "at": "2026-12-19T17:03:12Z",
+      "event": "loop_pass",
+      "closed_since_last": [
+        {
+          "executor": "executor-code",
+          "task_id": "T-416",
+          "verdict": "PARTIAL",
+          "status": "done",
+          "closed_at": "2026-12-19T17:02:19Z"
+        },
+        {
+          "executor": "executor-ui",
+          "task_id": "T-443",
+          "verdict": "PARTIAL",
+          "status": "done",
+          "closed_at": "2026-12-19T17:02:30Z"
+        }
+      ],
+      "assigned": 0,
+      "assignments": []
+    }
+  }
+}
