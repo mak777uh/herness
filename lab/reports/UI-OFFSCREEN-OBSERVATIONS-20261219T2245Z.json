@@ -1,0 +1,32 @@
+{
+  "timestamp_utc": "2026-12-19T22:45:00Z",
+  "checked_local": "2026-12-20T01:45:03+03:00",
+  "kind": "visual_finding_from_committed_offscreen_screenshot",
+  "source": "docs/ui-home-side-round40.png (commit 98ac129c owner screenshot request); NOT live GUI capture by lead; read-only view; active GUI not touched",
+  "image_sha256": "720a1de516fbc14756c1f759e50f8b95e0c2de5ee3040addf2dca1c4f44aa44f",
+  "observations": [
+    {
+      "id": "V-01",
+      "severity": "minor/subjective",
+      "where": "left sidebar status box and top-right status chip",
+      "finding": "«Комната временно не готова» shown as large red-highlighted block in sidebar with «Проверить снова», and again in top-right chip «комната: временно не готова» with red dot; composer shows orange «комната не готова — см. статус слева». Three simultaneous readiness warnings in one screen; may be noisy but conveys real error state; owner-subjective whether reduce redundancy.",
+      "recommendation": "consider one primary readiness banner + compact chip without words duplicate, but keep red truth; do not hide warning while not ready."
+    },
+    {
+      "id": "V-02",
+      "severity": "minor/observation",
+      "where": "composer placeholder",
+      "finding": "placeholder «Напиши сообщение…» looks low contrast / dark-teal on dark background; typed-text contrast might differ; measure theme blend_over contrast before changing (T-378 tests exist in herness-ui-rs theme blend_over contrast tests).",
+      "recommendation": "verify contrast ratio of placeholder in theme tokens (a11y); room-ui/executor-ui check; do not touch active GUI."
+    },
+    {
+      "id": "V-03",
+      "severity": "positive",
+      "where": "sidebar and chat",
+      "finding": "Home buttons Входящие/Задачи/Заметки/Задачи автоматизации and «Сейчас ничего не выполняется» now in left sidebar rather than chat; chat area free of home bar; tabs/segments look aligned; Сабагенты: 0 block visible; graphite titlebar present; top bar buttons Настройки/Расписание/Расход clear.",
+      "recommendation": "keep; collect next screenshot after owner UI change settles."
+    }
+  ],
+  "limitations": "Only one committed offscreen screenshot (1475x975) inspected; no live CUA interaction, no multi-size (1280x720/1536x864/narrow), no pending/live/error/archive/detail tabs, settings, расход panel, plus-menu, sessions, no measurements; subjective palette/placeholder findings require owner/UI-dev decision; not a substitute for UI-VISUAL daily multi-shot audit.",
+  "not_claimed": "PASS for UI visual audit; no new UI fix code from lead; no deploy."
+}
