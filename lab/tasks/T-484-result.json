@@ -1,0 +1,24 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "T-484 R0 bridge slice: core/network_bridge.py NetworkBridge typed envelope over existing core.webfetch.fetch: default-deny exact hostname allowlist, http/https without credentials, capability network.fetch, injectable capability_check fail-closed, clamp max_bytes/timeout via net_security ceiling, typed error kinds, data_only flag; HttpFetchBackend delegates to existing webfetch only when fetcher not injected; tests tests/test_t484_network_bridge.py 9/9 OK. Docs docs/tool-architecture/NETWORK-BRIDGE-R0.md. NOT wired into ToolRouter/devmode/LoopMod/CLI; real network not called; OpenCode Browse owner adapter capability gate skeleton NOT part of this slice (executor-research T-485).",
+  "limitations": "Policy boundary only, not sandbox; no runtime integration, no live fetch, no browser backend; data_only is an envelope flag not sanitization; DNS/IP/SSRF constraints remain in net_security/webfetch; tests fake backend only.",
+  "agent_impact": "no",
+  "agent_note": "не влияет: new standalone backend module, no existing contracts/tool definitions changed yet",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "core/network_bridge.py",
+      "sha256": "4f0b32a06d72c27972c49ea53757bb9925303980f6d4b11f192470463c7c8c9e"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_t484_network_bridge.py",
+      "sha256": "44b5c53d94f68f0a83e61bdfc4189d12c1110b504887b48483925dd7920f8ad0"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/tasks/T-484-evidence/unittest-t484.log",
+      "sha256": "d44fdd06f007c697ad293beabbcd5a1e66d03934c3df3ca59315500b9bb6c963"
+    }
+  ]
+}

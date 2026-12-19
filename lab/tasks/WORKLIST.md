@@ -1,31 +1,27 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T18:05:21Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T18:16:08Z`.
 
 ## Сводка
 - всего задач: 190
-- open: 2; active: 3; blocked: 62; done: 123
+- open: 0; active: 4; blocked: 62; done: 124
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-485` — P0 BROWSER-OWNER-ADAPTER-R0: capability adapter for OpenCode Browse MCP (already installed in owner Chrome) — policy filter & observe/navigate/interact lease, no direct unrestricted MCP to agents
-  - goal: Owner 19.12 answers: OpenCode Browse extension already installed in owner personal Chrome, owner allows its use; one shared browser profile; hybrid: headless/fast for simple public research, Owner Chrome with window for challenge sites; primary concern is safe bridges. Implement pure core/browser_owner_adapter.py (frozen dataclasses): operation allowlist (observe: snapshot/page_text/screenshot/wait; navigate: goto/back; interact: click/fill/select/submit only with separate capability + approval for state-changing/dangerous), deny eval/WebMCP/free JS/cookies/storage read/network capture/upload/unrestricted tab control; capability lease {agent_id, task_id, capability in observe|navigate|interact, domains:[], max_pages/max_bytes/expires_at}; validate request(operation,url/node,lease,approved) -> Decision{allowed,reasons,min_capability_required}; typed refusals; denied operations never forwarded to MCP; fake MCP transport test double records forwarded calls only for allowed ones; unit tests for each allow/deny and approval gating, no real Chrome/MCP network/installs. Plus docs/bridges/BROWSER-OWNER-ADAPTER-R0.md explaining integration with OpenCode Browse local relay (wrap, not expose universal MCP to agents), egress caveats (subresources not net_security), untrusted content; report/evidence/commit; NOT live-wired.
-  - acceptance: Unit tests rc0 temp/fake transport; evidence/report/commit; no live network/install; honest PASS/PARTIAL.
+- нет готовых open-задач.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-485` · impact 5 · M · tie 991 — P0 BROWSER-OWNER-ADAPTER-R0: capability adapter for OpenCode Browse MCP (already installed in owner Chrome) — policy filter & observe/navigate/interact lease, no direct unrestricted MCP to agents
-  - acceptance: Unit tests rc0 temp/fake transport; evidence/report/commit; no live network/install; honest PASS/PARTIAL.
-- `T-484` · impact 4 · M · tie 992 — P0 BROWSER-BRIDGE-R0: simple working bridge right now — expose HTTP fetch (core/webfetch/core/tools) as safe CLI/tool behind policy, tests; then OpenCode Browse adapter capability gate skeleton (one bridge, multiple backends)
-  - acceptance: Unit tests rc0 temp/fake transport; evidence/report/commit; no live network/install; honest PASS/PARTIAL.
+- —
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-447` — N-008 egress gateway + T-429 deterministic corpus stabilization: make web_search R0 deterministic tests green and add gateway classification/data lineage/metrics · owner: executor-ui · status: claimed
 - `T-450` — P1 web_search Q5/Q6: cache + TTL + freshness metadata helper (content digest, fetched_at, ttl, stale detection, no PII in keys) · owner: executor-code · status: claimed
+- `T-485` — P0 BROWSER-OWNER-ADAPTER-R0: capability adapter for OpenCode Browse MCP (already installed in owner Chrome) — policy filter & observe/navigate/interact lease, no direct unrestricted MCP to agents · owner: executor-research · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -156,6 +152,7 @@
 
 ## Закрытые (последние)
 
+- `T-484` — PARTIAL · 2026-12-19T18:16:08Z — P0 BROWSER-BRIDGE-R0: simple working bridge right now — expose HTTP fetch (core/webfetch/core/tools) as safe CLI/tool behind policy, tests; then OpenCode Browse adapter capability gate skeleton (one bridge, multiple backends)
 - `T-483` — PASS · 2026-12-19T18:05:21Z — P2 ORCA adoption: core/lease_consent.py — per-agent per-cell consent record (explicit owner consent version/expiry, revoke, list outstanding asks) + tests
 - `T-482` — PASS · 2026-12-19T18:03:46Z — P2 ORCA adoption: core/process_containment.py — scratch-edit + protected path + symlink/junction/TOCTOU-aware open helper design (prefer os.open nofollow where available) + tests
 - `T-481` — PASS · 2026-12-19T18:02:49Z — P1 ORCA adoption: bounded stdio/write queue helper core/bounded_write_queue.py — memory budget maxBytes, capacity, closed state, typed errors, backpressure/timeout tests
@@ -175,7 +172,6 @@
 - `T-462` — PASS · 2026-12-19T17:45:49Z — AUD-001 P1 (T-456 follow-up): fix tests/t347_acceptance_cases.py red after T-377 ui_evidence gate (fixture ui_sub lacks visual/interaction/usability/live CUA evidence); align fixture with T-377 contract without weakening gate
 - `T-466` — PARTIAL · 2026-12-19T17:44:22Z — P0 EONP audit: canonical R0 network search inventory — one canonical module/CLI/API contract, test manifest, deprecated paths, fix contradictory docs
 - `T-465` — PASS · 2026-12-19T17:43:15Z — web_search audit F5 P0: tool_cells scaffold is not a verified/authenticated bridge — rename/doc-honesty + minimal authenticated capability lease + budget record BEFORE handler (call id, (lease,agent,cell) key) tests
-- `T-461` — PASS · 2026-12-19T17:41:34Z — P2 web_search Q17/Q19: tool-map capability lease contract helper core/web_tool_lease.py — CapabilityLease(scope, ttl, single_use, issuer, revoke), check capability for web_search/browser in tool router integration design; tests
 
 ## Stuck-guard
 

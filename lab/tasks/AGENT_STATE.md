@@ -1,17 +1,17 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T18:05:21Z`; задач: 190; open: 2; active: 3; blocked: 62; done: 123; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T18:16:08Z`; задач: 190; open: 0; active: 4; blocked: 62; done: 124; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-485` — P0 BROWSER-OWNER-ADAPTER-R0: capability adapter for OpenCode Browse MCP (already installed in owner Chrome) — policy filter & observe/navigate/interact lease, no direct unrestricted MCP to agents
-- acceptance: Unit tests rc0 temp/fake transport; evidence/report/commit; no live network/install; honest PASS/PARTIAL.
+- готовых open-задач нет; см. вопросы и blocked.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
 - `T-447` — N-008 egress gateway + T-429 deterministic corpus stabilization: make web_search R0 deterministic tests green and add gateway classification/data lineage/metrics (owner: executor-ui)
 - `T-450` — P1 web_search Q5/Q6: cache + TTL + freshness metadata helper (content digest, fetched_at, ttl, stale detection, no PII in keys) (owner: executor-code)
+- `T-485` — P0 BROWSER-OWNER-ADAPTER-R0: capability adapter for OpenCode Browse MCP (already installed in owner Chrome) — policy filter & observe/navigate/interact lease, no direct unrestricted MCP to agents (owner: executor-research)
 
 ## Вопросы, требующие ответа
 

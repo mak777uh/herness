@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T18:11:19Z",
+"updated_at": "2026-12-19T18:16:08Z",
 "tasks": [
 {
 "id": "T-201",
@@ -10419,25 +10419,43 @@
 "kind": "fix",
 "goal": "Owner 19.12: «дело именно в мостах; уже сейчас можно передать дополнение агенту, и он может управлять браузером и уходить в сеть; есть ещё fetch через командную строку — может, для него более прилично; всё из первых принципов». Do concrete R0 bridge slice: (1) verify & document existing HTTP fetch tool path (core/webfetch.py, core/tools.py ToolRouter fetch) as the simplest backend behind one typed interface (fetch(url) -> structured {ok,status,text/bytes,error_kind}; use existing net_security policies; no new network permission; no live calls without owner); add thin adapter module core/network_bridge.py with uniform request{op:fetch|status, url/query, agent_id, task_id, capability} -> response, backend selection hook (http/fetch, headless/playwright later, owner_chrome/browse later) with capability check (no literal bypass): default allowlist exact hosts only and size caps, typed refusals; stubbed/injected fetcher tests (no sockets) for allowed/denied/host_not_allowed/oversize/agent capability absent; plus README docs/bridges/BRIDGE-R0.md describing one bridge multiple backends; NOT wiring into live runtime / not sending network yet. Tests/evidence/report/commit.",
 "acceptance": "Unit tests rc0 temp/fake transport; evidence/report/commit; no live network/install; honest PASS/PARTIAL.",
-"status": "open",
-"owner": null,
+"status": "done",
+"owner": "lead",
 "impact": 4,
 "cost": "M",
 "tie": 992,
 "created_at": "2026-12-19T18:11:18Z",
-"claimed_at": null,
-"finished_at": null,
+"claimed_at": "2026-12-19T18:15:33Z",
+"finished_at": "2026-12-19T18:16:08Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "file",
+"ref": "core/network_bridge.py",
+"sha256": "4f0b32a06d72c27972c49ea53757bb9925303980f6d4b11f192470463c7c8c9e"
+},
+{
+"kind": "file",
+"ref": "tests/test_t484_network_bridge.py",
+"sha256": "44b5c53d94f68f0a83e61bdfc4189d12c1110b504887b48483925dd7920f8ad0"
+},
+{
+"kind": "report",
+"ref": "lab/tasks/T-484-evidence/unittest-t484.log",
+"sha256": "d44fdd06f007c697ad293beabbcd5a1e66d03934c3df3ca59315500b9bb6c963"
+}
+],
+"limitations": "Policy boundary only, not sandbox; no runtime integration, no live fetch, no browser backend; data_only is an envelope flag not sanitization; DNS/IP/SSRF constraints remain in net_security/webfetch; tests fake backend only.",
+"reason": "T-484 R0 bridge slice: core/network_bridge.py NetworkBridge typed envelope over existing core.webfetch.fetch: default-deny exact hostname allowlist, http/https without credentials, capability network.fetch, injectable capability_check fail-closed, clamp max_bytes/timeout via net_security ceiling, typed error kinds, data_only flag; HttpFetchBackend delegates to existing webfetch only when fetcher not injected; tests tests/test_t484_network_bridge.py 9/9 OK. Docs docs/tool-architecture/NETWORK-BRIDGE-R0.md. NOT wired into ToolRouter/devmode/LoopMod/CLI; real network not called; OpenCode Browse owner adapter capability gate skeleton NOT part of this slice (executor-research T-485).",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Backend bridge/adapter; no UI"
+"ui_note": "Backend bridge/adapter; no UI",
+"agent_impact": "no",
+"agent_note": "не влияет: new standalone backend module, no existing contracts/tool definitions changed yet"
 },
 {
 "id": "T-485",
