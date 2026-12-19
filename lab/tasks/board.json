@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-18T23:49:53Z",
+"updated_at": "2026-12-19T00:05:09Z",
 "tasks": [
 {
 "id": "T-101",
@@ -18925,25 +18925,41 @@
 "kind": "build",
 "goal": "Owner 21:28: auto checkbox turns on auto-pool; two universal subagents can take any tasks or only their subpoints; they submit to main agent/owner, main agent usually accepts. Design only for now: inherited tri-state auto, scoped worker slots, passport-required eligibility, claim/lease → submit → acceptance; no activation until owner-approved prereg; D-63 no new agents/cells now; QF hold unchanged.",
 "acceptance": "Design/UX/spec + owner-approved staged implementation; ui_impact=yes needs screenshots/tests/live ui_evidence; no new powers; QF-hold unchanged.",
-"status": "claimed",
+"status": "done",
 "owner": "room-ui",
 "impact": 4,
 "cost": "L",
 "tie": 80,
 "created_at": "2026-12-18T20:50:04Z",
 "claimed_at": "2026-12-18T23:22:06Z",
-"finished_at": null,
+"finished_at": "2026-12-18T23:59:34Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "file",
+"ref": "docs/AUTO-POOL-R1.md",
+"sha256": "0f967412266b6bc83d849b7a5f15529e43dbcfb9c814e2d153b8180975d2b418"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-351-AUTO-POOL-DESIGN.md",
+"sha256": "117ce28805a642c20260c17fca49c7b027e3e59287432e38dce1a649d44999be"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-351-evidence/design-only.txt",
+"sha256": "6e1c688a0fc65f32631c88c4ac0822b67e35fcebe9292211ed19a4cb5b54b242"
+}
+],
+"limitations": "T-351 design/spec + scope estimate only: no UI/code/data/schema changes, no screenshots/live/ui_evidence because no interface change (ui_impact=yes remains for future S1). Proposal covers tri-state auto inheritance (inherit/on/off, default off, nearest explicit ancestor, task rule then goal chain), two logical slots with global or subtree scopes, strict passport with required fields + goal_revision + board_task_id + role, fail-closed eligibility, T-347 submit/verify/accept authority, owner/lead changes with append-only revisions and reason, read-only slot cards and tri-state UI minimum. Scope estimate: S1 UI-safe ~4-8h, S2 passport ~3-6h, S3 claim/lease+accept ~8-16h + separate owner-approved prereg; no activation now; QF-hold/D-63 unchanged. Open questions listed in report. Board T-351 left claimed for lead/owner review; no board changes.",
 "reason": null,
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
-"ui_impact": "yes",
-"ui_note": "Видимая работа с задачами в оболочке: комментарии/автопули/статусы; требует UI-среза и live CUA."
+"ui_impact": "no",
+"ui_note": "Design-only D-140; no UI/code/data changes (result commit f83b38c6)."
 },
 {
 "id": "T-352",
@@ -19061,6 +19077,149 @@
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Протокол/бэкенд; видимая поверхность не меняется."
+},
+{
+"id": "T-353",
+"title": "T-346 slice 3: lease/heartbeat/expiry + read-only stale-lease probe and explicit reaper (not auto)",
+"kind": "build",
+"goal": "T-346 design slice 3: add backward-compatible optional lease_owner/lease_generation/lease_until/heartbeat_at to claim; heartbeat only by current owner+generation; expiry probe read-only; explicit lead/owner reap/requeue with generation guards and audit; never auto-reap/new powers/agents; preserve D-136/T-347/lifecycle/outbox tests. Tests with controlled clock; stale lease, expired, wrong generation, heartbeat, no silent lost claim.",
+"acceptance": "Design+smallest tested slice; backward-compatible schema; controlled-clock negative/positive tests; old tasks validate; no auto reaper/new powers; report/commit; lead review.",
+"status": "done",
+"owner": "herness-dev",
+"impact": 5,
+"cost": "L",
+"tie": 88,
+"created_at": "2026-12-18T23:56:28Z",
+"claimed_at": "2026-12-18T23:56:29Z",
+"finished_at": "2026-12-19T00:05:09Z",
+"prereg": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "T-353 PASS design+slice3: optional lease fields, controlled-clock claim/heartbeat (owner+generation+not expired), read-only expiry probe, explicit lead/owner reap/requeue generation guard + append-only audit; t353 33/33; T-125/T-346/T-347/T-350/T-352 focused wrappers ok; no auto-reap/agents/LLM/network/new powers",
+"rc": 0
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-353-LEASE-R1.md",
+"sha256": "3f049716776b0930e27c04d05339ad1e1521bdf339dce36eef521ce11a771805"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-353-LEASE-R1.json",
+"sha256": "a1ed4a4fc6aa24503f6d311e74d9d5f297b85917f7e2a7c934ee9a550687728c"
+},
+{
+"kind": "file",
+"ref": "docs/TASK-LIFECYCLE-RELIABILITY.md",
+"sha256": "d9d1db610fd6f9c6e2f9ee55d7f56db68d8c024de9842295784b0d2131e262fa"
+},
+{
+"kind": "file",
+"ref": "core/task_protocol.py",
+"sha256": "7ad6d80908e286de80dfdb427dcee1c4b7e9dfe05facf404c66a6fed2a13f3b0"
+},
+{
+"kind": "file",
+"ref": "core/task_lease.py",
+"sha256": "92b3c83addda1a38bebc999cad86af55ac2e51518781f925529bb0539d39f1b7"
+},
+{
+"kind": "file",
+"ref": "bin/task_lease.py",
+"sha256": "c2e8731a26da3858c2cbe6bbd5840a6c728da2a940738702c2a3056f8a7c65b7"
+},
+{
+"kind": "file",
+"ref": "bin/task_protocol.py",
+"sha256": "19ff0cc948c745821d94b8bb47fbde295de3ec0fbf232240e97aeea9e39a19d0"
+},
+{
+"kind": "file",
+"ref": "tests/t353_lease_cases.py",
+"sha256": "5b205ca0af7e9b78acb808238ddce165d3297c56b38ab3cabbb069a18ad7dee4"
+},
+{
+"kind": "file",
+"ref": "tests/test_contracts.py",
+"sha256": "e7b81e32bdba6b97da77a83b95ca87cb629ef2804c5563b1e017dbf463112be0"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-353-evidence/summary.json",
+"sha256": "3040d91950f41714cd1fe8e45f8185adb56edba42037b13d8e825b9b4957b522"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-353-evidence/t353-lease-cases.log",
+"sha256": "693346d68fd47293f413b89807607ff14aa478798202bbe6317e9a3bcc586f43"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-353-evidence/t346-regression.log",
+"sha256": "7a8b2aaade5437e5c56b51d548b1b790b81d7475a2a1b8b0804b304bd184a2db"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-353-evidence/t347-regression.log",
+"sha256": "36ac16497f8ee99cc3c7c0642ed31a04f6a6e319d75eee2fef9386d120be5af4"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-353-evidence/t350-regression.log",
+"sha256": "6c16e41c025bc75234105fecaf0a0d5e5909ce44692ef3812441fb3157d0385c"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-353-evidence/t352-regression.log",
+"sha256": "d6b0c399e1f980de0fdd4024a7a388f60b4b4f96aeba3bee1bf9b31eccef0b52"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-353-evidence/focused-contract-wrappers.log",
+"sha256": "730726b25a0978fe9588c5471c38a9b15c519dc76d7394d485cf07d5e9272b06"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-353-evidence/finalize_t353.py",
+"sha256": "e8688d0b074530d31aa257afddbfcc62409b726d4fa1d8df5cbde2d89759eb59"
+}
+],
+"limitations": "Slice 3 only: optional lease_owner/lease_generation/lease_until/heartbeat_at fields, opt-in lease claim with controlled clock, heartbeat only current owner+generation and only before expiry, read-only expiry probe, explicit lead/owner reap/requeue with generation guard and append-only audit. No automatic reaping/watcher; no agents/LLM/network/new powers; legacy claims unleased and only listed; heartbeat requires caller TTL; audit appended after board commit (crash between board save/audit not repaired here); no Task status/schema bump; D-136/T-347/outbox/T-346 tests preserved (focused wrappers all ok; local full test_contracts stops at unrelated T-263 artifact). Lease-aware dispatch wiring future; lead review requested.",
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Протокол/бэкенд; видимая поверхность не меняется."
+},
+{
+"id": "T-354",
+"title": "D-139 follow-up: remove in-app voice-dictation toggle/hint from comments — owner uses external Hex dictation into any field",
+"kind": "fix",
+"goal": "Owner 19.12: built-in voice dictation is NOT needed; owner uses external Hex app to dictate into any window. Remove comments-modal voice toggle/checkbox, source=voice UI affordance and hint; keep plain chat-like text comments (external dictation lands in the same field naturally). Keep backend compatibility (source typed; optionally accept legacy voice). Update docs/TASK-COMMENTS-R1.md, screenshots/tests; no STT/audio/network. ui_impact=yes, live CUA evidence.",
+"acceptance": "Comments modal has no voice checkbox/voice hint/source toggle; ordinary text field works with external dictation; comments schema compatibility retained; docs/tests/screens updated; lead live verification; old comments preserved.",
+"status": "claimed",
+"owner": "room-ui",
+"impact": 2,
+"cost": "S",
+"tie": 65,
+"created_at": "2026-12-18T23:59:34Z",
+"claimed_at": "2026-12-18T23:59:35Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "yes",
+"ui_note": "Удаление голосовой галочки/подсказки в модалке комментариев; видимое упрощение UI."
 }
 ]
 }

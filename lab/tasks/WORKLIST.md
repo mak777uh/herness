@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-18T23:49:53Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T00:05:09Z`.
 
 ## Сводка
-- всего задач: 247
-- open: 0; active: 1; blocked: 56; done: 190
+- всего задач: 249
+- open: 0; active: 1; blocked: 56; done: 192
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -18,7 +18,7 @@
 
 ## Активные
 
-- `T-351` — D-140 auto-pool design: auto checkboxes on goals/tasks, two scoped worker slots (global pool or own subgoals), claim→execute→submit→main/owner accept · owner: room-ui · status: claimed
+- `T-354` — D-139 follow-up: remove in-app voice-dictation toggle/hint from comments — owner uses external Hex dictation into any field · owner: room-ui · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -137,6 +137,8 @@
 
 ## Закрытые (последние)
 
+- `T-353` — PASS · 2026-12-19T00:05:09Z — T-346 slice 3: lease/heartbeat/expiry + read-only stale-lease probe and explicit reaper (not auto)
+- `T-351` — PASS · 2026-12-18T23:59:34Z — D-140 auto-pool design: auto checkboxes on goals/tasks, two scoped worker slots (global pool or own subgoals), claim→execute→submit→main/owner accept
 - `T-352` — PASS · 2026-12-18T23:49:53Z — T-346 slice 2: transactional claim+dispatch outbox, idempotent delivery/ack, lost-wake recovery probe
 - `T-350` — PASS · 2026-12-18T23:27:59Z — D-139 task comments: per-task chat-like comment thread incl. voice dictation + all comments in executor context pack
 - `T-347` — PASS · 2026-12-18T23:20:18Z — Independent acceptance: SUBMITTED → VERIFIED → ACCEPTED with separate verifier (design + slice)
@@ -155,8 +157,6 @@
 - `T-336` — PASS · 2026-12-18T04:18:15Z — BUG: T-334 fix not in /ask response path — result rows still generic «Не понял задачу» (user-message.json correct)
 - `T-335` — PASS · 2026-12-18T03:54:56Z — HP-42/Q-18: normal-row calls undercount (e.g. 3 llm_start vs calls=2) — audit and bounded fix
 - `T-334` — PASS · 2026-12-18T03:30:39Z — OPT-026: edge boundary prompts → generic «Не понял задачу»/FAIL and calls=0 with llm_start — investigate/fix
-- `T-333` — PASS · 2026-12-18T03:02:55Z — CI flake: test_bridge shutdown(SHUT_WR) ENOTCONN after server close — make harness robust
-- `T-332` — PASS · 2026-12-18T02:36:20Z — D-129 UX polish: explicit «Мои задачи» entry + scrollable result details/evidence
 
 ## Stuck-guard
 

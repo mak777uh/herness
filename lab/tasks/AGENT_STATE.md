@@ -1,14 +1,14 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-18T23:49:53Z`; задач: 247; open: 0; active: 1; blocked: 56; done: 190; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T00:05:09Z`; задач: 249; open: 0; active: 1; blocked: 56; done: 192; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - готовых open-задач нет; см. вопросы и blocked.
 
 ## Активные
 
-- `T-351` — D-140 auto-pool design: auto checkboxes on goals/tasks, two scoped worker slots (global pool or own subgoals), claim→execute→submit→main/owner accept (owner: room-ui)
+- `T-354` — D-139 follow-up: remove in-app voice-dictation toggle/hint from comments — owner uses external Hex dictation into any field (owner: room-ui)
 
 ## Вопросы, требующие ответа
 

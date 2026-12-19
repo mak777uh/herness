@@ -1,0 +1,6 @@
+ok T-125: автодиспетчер — round-robin open→двум агентам, не более max/агента, blocked не назначается, dry-run
+ok T-346: board lifecycle — optimistic conflict, interprocess lock, concurrent claims, crash-safe save/retry
+ok T-347: staged independent acceptance — submit/verify/accept, no self-acceptance, authority, legacy finish compat
+ok T-350: task comments — append-only contract, voice/text source, unknown task, executor context pack
+ok T-352: transactional dispatch outbox — deterministic events, idempotent ack, crash/lost-wake probe, stale writer
+ok T-353: optional leases — controlled clock claim/heartbeat, read-only expiry probe, explicit lead/owner reap audit + generation guard

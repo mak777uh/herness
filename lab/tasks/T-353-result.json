@@ -1,0 +1,96 @@
+{
+  "verdict": "PASS",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-353 PASS design+slice3: optional lease fields, controlled-clock claim/heartbeat (owner+generation+not expired), read-only expiry probe, explicit lead/owner reap/requeue generation guard + append-only audit; t353 33/33; T-125/T-346/T-347/T-350/T-352 focused wrappers ok; no auto-reap/agents/LLM/network/new powers",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-353-LEASE-R1.md",
+      "sha256": "3f049716776b0930e27c04d05339ad1e1521bdf339dce36eef521ce11a771805"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-353-LEASE-R1.json",
+      "sha256": "a1ed4a4fc6aa24503f6d311e74d9d5f297b85917f7e2a7c934ee9a550687728c"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/TASK-LIFECYCLE-RELIABILITY.md",
+      "sha256": "d9d1db610fd6f9c6e2f9ee55d7f56db68d8c024de9842295784b0d2131e262fa"
+    },
+    {
+      "kind": "file",
+      "ref": "core/task_protocol.py",
+      "sha256": "7ad6d80908e286de80dfdb427dcee1c4b7e9dfe05facf404c66a6fed2a13f3b0"
+    },
+    {
+      "kind": "file",
+      "ref": "core/task_lease.py",
+      "sha256": "92b3c83addda1a38bebc999cad86af55ac2e51518781f925529bb0539d39f1b7"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/task_lease.py",
+      "sha256": "c2e8731a26da3858c2cbe6bbd5840a6c728da2a940738702c2a3056f8a7c65b7"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/task_protocol.py",
+      "sha256": "19ff0cc948c745821d94b8bb47fbde295de3ec0fbf232240e97aeea9e39a19d0"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/t353_lease_cases.py",
+      "sha256": "5b205ca0af7e9b78acb808238ddce165d3297c56b38ab3cabbb069a18ad7dee4"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_contracts.py",
+      "sha256": "e7b81e32bdba6b97da77a83b95ca87cb629ef2804c5563b1e017dbf463112be0"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-353-evidence/summary.json",
+      "sha256": "3040d91950f41714cd1fe8e45f8185adb56edba42037b13d8e825b9b4957b522"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-353-evidence/t353-lease-cases.log",
+      "sha256": "693346d68fd47293f413b89807607ff14aa478798202bbe6317e9a3bcc586f43"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-353-evidence/t346-regression.log",
+      "sha256": "7a8b2aaade5437e5c56b51d548b1b790b81d7475a2a1b8b0804b304bd184a2db"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-353-evidence/t347-regression.log",
+      "sha256": "36ac16497f8ee99cc3c7c0642ed31a04f6a6e319d75eee2fef9386d120be5af4"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-353-evidence/t350-regression.log",
+      "sha256": "6c16e41c025bc75234105fecaf0a0d5e5909ce44692ef3812441fb3157d0385c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-353-evidence/t352-regression.log",
+      "sha256": "d6b0c399e1f980de0fdd4024a7a388f60b4b4f96aeba3bee1bf9b31eccef0b52"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-353-evidence/focused-contract-wrappers.log",
+      "sha256": "730726b25a0978fe9588c5471c38a9b15c519dc76d7394d485cf07d5e9272b06"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-353-evidence/finalize_t353.py",
+      "sha256": "e8688d0b074530d31aa257afddbfcc62409b726d4fa1d8df5cbde2d89759eb59"
+    }
+  ],
+  "limitations": "Slice 3 only: optional lease_owner/lease_generation/lease_until/heartbeat_at fields, opt-in lease claim with controlled clock, heartbeat only current owner+generation and only before expiry, read-only expiry probe, explicit lead/owner reap/requeue with generation guard and append-only audit. No automatic reaping/watcher; no agents/LLM/network/new powers; legacy claims unleased and only listed; heartbeat requires caller TTL; audit appended after board commit (crash between board save/audit not repaired here); no Task status/schema bump; D-136/T-347/outbox/T-346 tests preserved (focused wrappers all ok; local full test_contracts stops at unrelated T-263 artifact). Lease-aware dispatch wiring future; lead review requested."
+}

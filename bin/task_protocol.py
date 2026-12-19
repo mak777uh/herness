@@ -70,7 +70,11 @@ def cmd_next(args: argparse.Namespace) -> int:
 def cmd_claim(args: argparse.Namespace) -> int:
     try:
         task = TaskBoard.mutate(
-            args.board, lambda board: board.claim(args.task, args.owner)
+            args.board, lambda board: board.claim(
+                args.task, args.owner,
+                lease_ttl=getattr(args, "lease_ttl", None),
+                now=getattr(args, "now", None),
+            )
         )
     except (TaskProtocolError, OSError, json.JSONDecodeError) as error:
         return _print_error(error)
@@ -339,6 +343,8 @@ def main(argv: list[str] | None = None) -> int:
     p_claim.add_argument("board")
     p_claim.add_argument("task")
     p_claim.add_argument("--owner", required=True)
+    p_claim.add_argument("--lease-ttl", type=int, help="T-353: необязательный lease TTL в секундах")
+    p_claim.add_argument("--now", help="T-353: контролируемое UTC-время YYYY-MM-DDTHH:MM:SSZ")
     p_claim.set_defaults(func=cmd_claim)
 
     p_plan = sub.add_parser("plan", help="T-152: whole-list план задачи (items/revision/updated_at)")

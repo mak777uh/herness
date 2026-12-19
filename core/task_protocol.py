@@ -18,7 +18,7 @@ import re
 import tempfile
 from contextlib import contextmanager
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from .plan_state import PlanError, make_plan, validate_plan
@@ -114,6 +114,26 @@ def utc_now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+_UTC_SECONDS_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
+
+
+def _utc_seconds(value: object, where: str) -> str:
+    """Validate canonical UTC seconds (used by T-353 lease timestamps)."""
+    text = _text(value, where)
+    if not _UTC_SECONDS_RE.match(text):
+        raise TaskProtocolError(f"{where}: ожидалось UTC YYYY-MM-DDTHH:MM:SSZ")
+    try:
+        datetime.strptime(text, "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError as error:
+        raise TaskProtocolError(f"{where}: некорректное время {text!r}") from error
+    return text
+
+
+def _lease_deadline(now_text: str, ttl_seconds: int) -> str:
+    base = datetime.strptime(now_text, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    return (base + timedelta(seconds=ttl_seconds)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 def _text(value: object, where: str) -> str:
     if not isinstance(value, str) or not value.strip():
         raise TaskProtocolError(f"{where}: требуется непустая строка")
@@ -206,6 +226,12 @@ class Task:
     verification: dict | None = None
     acceptance_record: dict | None = None
     acceptance_authority: str | None = None
+    # T-353 / T-346 slice 3: optional lease metadata. Absent on legacy tasks;
+    # as_dict omits all absent values so old boards stay byte-compatible.
+    lease_owner: str | None = None
+    lease_generation: int | None = None
+    lease_until: str | None = None
+    heartbeat_at: str | None = None
 
     def validate(self) -> None:
         if not re.fullmatch(r"T-\d{3,}", self.id):
@@ -230,11 +256,34 @@ class Task:
                            "question", "trace_id", "submitted_at"):
             if getattr(self, field_name) is not None:
                 _text(getattr(self, field_name), f"{self.id}.{field_name}")
+        if self.lease_generation is not None:
+            if (isinstance(self.lease_generation, bool)
+                    or not isinstance(self.lease_generation, int)
+                    or self.lease_generation < 1):
+                raise TaskProtocolError(f"{self.id}.lease_generation: ожидалось целое >= 1")
+        if self.lease_owner is not None:
+            _text(self.lease_owner, f"{self.id}.lease_owner")
+        if self.lease_until is not None:
+            _utc_seconds(self.lease_until, f"{self.id}.lease_until")
+        if self.heartbeat_at is not None:
+            _utc_seconds(self.heartbeat_at, f"{self.id}.heartbeat_at")
+        if (self.lease_owner is not None or self.lease_until is not None) and (
+                self.lease_owner is None or self.lease_until is None
+                or self.lease_generation is None):
+            raise TaskProtocolError(
+                f"{self.id}: активный lease требует lease_owner, lease_until и lease_generation"
+            )
+        if self.heartbeat_at is not None and self.lease_owner is None:
+            raise TaskProtocolError(f"{self.id}: heartbeat_at возможен только с активным lease")
+        if (self.status in ACTIVE_STATUSES and self.lease_owner is not None
+                and self.lease_owner != self.owner):
+            raise TaskProtocolError(f"{self.id}: lease_owner должен совпадать с owner активной задачи")
         if self.verdict is not None and self.verdict not in VERDICTS:
             raise TaskProtocolError(f"{self.id}.verdict: неизвестный вердикт {self.verdict!r}")
         if self.status == "open":
             if any(value is not None for value in (self.owner, self.claimed_at, self.finished_at, self.verdict,
-                                                   self.limitations, self.reason, self.question)):
+                                                   self.limitations, self.reason, self.question,
+                                                   self.lease_owner, self.lease_until, self.heartbeat_at)):
                 raise TaskProtocolError(f"{self.id}: open-задача не может иметь владельца/вердикт/причину/вопрос")
             if self.evidence:
                 raise TaskProtocolError(f"{self.id}: open-задача не может иметь свидетельства")
@@ -443,6 +492,16 @@ class Task:
             result["acceptance_record"] = self.acceptance_record
         if self.acceptance_authority is not None:
             result["acceptance_authority"] = self.acceptance_authority
+        # T-353 lease metadata is omitted when absent so legacy task JSON stays
+        # byte-compatible; only lease-aware claims add these keys.
+        if self.lease_owner is not None:
+            result["lease_owner"] = self.lease_owner
+        if self.lease_generation is not None:
+            result["lease_generation"] = self.lease_generation
+        if self.lease_until is not None:
+            result["lease_until"] = self.lease_until
+        if self.heartbeat_at is not None:
+            result["heartbeat_at"] = self.heartbeat_at
         return result
 
     @classmethod
@@ -490,6 +549,10 @@ class Task:
             verification=data.get("verification"),
             acceptance_record=data.get("acceptance_record"),
             acceptance_authority=data.get("acceptance_authority"),
+            lease_owner=data.get("lease_owner"),
+            lease_generation=data.get("lease_generation"),
+            lease_until=data.get("lease_until"),
+            heartbeat_at=data.get("heartbeat_at"),
         )
 
 
@@ -632,23 +695,36 @@ class TaskBoard:
         candidates.sort(key=lambda task: (-task.impact, COST_ORDER[task.cost], -task.tie, task.id))
         return candidates[0]
 
-    def claim(self, task_id: str, owner: str) -> Task:
+    def claim(self, task_id: str, owner: str, *, lease_ttl: int | None = None,
+              now: str | None = None) -> Task:
         _text(owner, "owner")
+        if lease_ttl is not None and (
+                isinstance(lease_ttl, bool) or not isinstance(lease_ttl, int) or lease_ttl <= 0):
+            raise TaskProtocolError("lease_ttl: целое число секунд > 0")
+        now_text = _utc_seconds(now, "now") if now is not None else utc_now()
         task = self.task(task_id)
         if task.status != "open":
             raise TaskProtocolError(f"{task_id}: claim возможен только из open, сейчас {task.status}")
         if task.question:
             raise TaskProtocolError(f"{task_id}: открытый вопрос мешает claim")
+        previous = (
+            task.owner, task.status, task.claimed_at, self.updated_at,
+            task.lease_owner, task.lease_generation, task.lease_until, task.heartbeat_at,
+        )
         task.owner = owner
         task.status = "claimed"
-        task.claimed_at = utc_now()
-        self.updated_at = utc_now()
+        task.claimed_at = now_text
+        if lease_ttl is not None:
+            task.lease_owner = owner
+            task.lease_generation = (task.lease_generation or 0) + 1
+            task.lease_until = _lease_deadline(now_text, lease_ttl)
+            task.heartbeat_at = now_text
+        self.updated_at = now_text
         try:
             task.validate()
         except Exception:
-            task.owner = None
-            task.status = "open"
-            task.claimed_at = None
+            (task.owner, task.status, task.claimed_at, self.updated_at,
+             task.lease_owner, task.lease_generation, task.lease_until, task.heartbeat_at) = previous
             raise
         return task
 

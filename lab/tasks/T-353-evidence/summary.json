@@ -1,0 +1,31 @@
+{
+  "task": "T-353 / T-346 slice 3: optional leases, heartbeat, expiry probe, explicit reap audit",
+  "verdict": "PASS design + smallest tested slice; lead review requested; no auto-reaping/agents/LLM/network/new powers",
+  "fields": [
+    "lease_owner",
+    "lease_generation",
+    "lease_until",
+    "heartbeat_at"
+  ],
+  "opt_in": "TaskBoard.claim(..., lease_ttl, now); legacy claim unchanged; no implicit lease fields in dispatch/old boards",
+  "heartbeat": "current owner==lease_owner + exact generation + before expiry; extends heartbeat_at/lease_until; expired not resurrected",
+  "probe": "read-only expiry_probe + CLI probe; unleased active listed, never reaps/writes",
+  "reap": "explicit lead/owner actor + generation guard + expired only -> requeue open; lease_generation preserved; append-only <board>.lease-audit.jsonl (herness.tasklease.audit.v1); no auto reaper",
+  "tests": {
+    "t353": "33/33 rc0",
+    "focused_wrappers": "T-125/T-346/T-347/T-350/T-352/T-353 all ok",
+    "t346": "8/8",
+    "t347": "25/25",
+    "t350": "19/19",
+    "t352": "22/22",
+    "local_full_contracts": "stops at unrelated local T-263 saved-row artifact"
+  },
+  "not_claimed": [
+    "automatic reaping/watcher",
+    "automatic agents/LLM/network/new powers",
+    "mandatory lease for legacy claims",
+    "lease-aware dispatch wiring",
+    "crash repair of audit append gap",
+    "Task status/schema bump"
+  ]
+}
