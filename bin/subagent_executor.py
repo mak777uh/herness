@@ -152,7 +152,8 @@ def read_assignments(path: str | Path) -> list[dict]:
 
 def _active_for(assignments: list[dict], executor: str) -> list[dict]:
     """Активные (не закрытые) assignment конкретного исполнителя."""
-    closed = {(a.get("task_id"), a.get("executor")) for a in assignments if a.get("event") == "closed"}
+    closed = {(a.get("task_id"), a.get("executor")) for a in assignments
+              if a.get("event") in ("closed", "released")}
     active = []
     seen = set()
     for a in assignments:
@@ -169,6 +170,67 @@ def _active_for(assignments: list[dict], executor: str) -> list[dict]:
 
 def _is_active(task, executor: str) -> bool:
     return task.status in ACTIVE and task.owner == executor
+
+
+def _parse_utc(stamp: str | None) -> float | None:
+    if not stamp:
+        return None
+    try:
+        return datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp()
+    except (ValueError, TypeError):
+        return None
+
+
+def release_stale(board_path: str | Path = DEFAULT_BOARD, *,
+                  stale_seconds: int = 5400, assignments_path: str | Path = DEFAULT_ASSIGNMENTS,
+                  now: str | None = None, only_owner: str | None = None) -> dict:
+    """Return old claimed/running tasks (no finish/done/artifact) to 'open'.
+
+    Only tasks whose claimed_at is older than stale_seconds are considered. T-361 is
+    never released (legacy/owner-excluded). Appends a 'released' assignment event so
+    _active_for() stops treating the old claim as active; never marks done/accepted.
+    """
+    now_ts = _parse_utc(now) if now else time.time()
+    if now_ts is None:
+        now_ts = time.time()
+    assignments_path = Path(assignments_path)
+    released: list[dict] = []
+    lock_path = Path(board_path).with_name(Path(board_path).name + ".lock")
+    board_fd = os.open(str(lock_path), os.O_CREAT | os.O_RDWR, 0o600)
+    try:
+        _lock(board_fd)
+        board = TaskBoard.load(board_path)
+        board.validate()
+        now_stamp = now or now_utc()
+        for task in board.tasks:
+            if task.status not in ACTIVE or task.id in EXCLUDED_IDS:
+                continue
+            owner = task.owner or ""
+            if only_owner and owner != only_owner:
+                continue
+            claimed = _parse_utc(task.claimed_at)
+            if claimed is None or (now_ts - claimed) < stale_seconds:
+                continue
+            prior = task.status
+            old_claimed = task.claimed_at
+            task.status = "open"
+            task.owner = None
+            task.claimed_at = None
+            board.updated_at = now_stamp
+            released.append({"task_id": task.id, "executor": owner, "status_before": prior,
+                             "claimed_at": old_claimed, "at": now_stamp})
+            _append_assignment(assignments_path, {
+                "event": "released", "task_id": task.id, "executor": owner,
+                "previous_status": prior, "released_at": now_stamp,
+            })
+        if released:
+            board.save_locked(board_path)
+        return {"at": now_stamp, "released": released, "count": len(released)}
+    finally:
+        try:
+            _unlock(board_fd)
+        finally:
+            os.close(board_fd)
 
 
 def _append_assignment(path: Path, payload: dict) -> bool:

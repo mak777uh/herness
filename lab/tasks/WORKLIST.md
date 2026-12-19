@@ -1,27 +1,43 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T18:16:08Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T18:38:49Z`.
 
 ## Сводка
-- всего задач: 197
-- open: 7; active: 4; blocked: 62; done: 124
+- всего задач: 198
+- open: 7; active: 5; blocked: 62; done: 124
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- нет готовых open-задач.
+- `T-487` — P0 NETWORK-SEARCH: canonical R0 offline tests RED (fix failures/errors) and enforce socket-attempt guard (zero sockets, N/A!=PASS)
+  - goal: From AUDIT-NETWORK-SEARCH-25-OPEN-QUESTIONS-20261219: canonical R0 test contour reported RED (11 failures + 2 errors of 34; not fully offline) while selected helper suite 190/190 OK. Re-run canonical tests in clean temp env with socket guard (any socket attempt => FAIL), fix real failures, ensure offline hermetic; record measurements honestly; no live network. Evidence log + report + result.
+  - acceptance: Tests rc0 temp/no live network; evidence/report/commit; honest PASS/PARTIAL.
 
 ## Готовые к взятию (порядок `next`)
 
-- —
+- `T-487` · impact 4 · M · tie 999 — P0 NETWORK-SEARCH: canonical R0 offline tests RED (fix failures/errors) and enforce socket-attempt guard (zero sockets, N/A!=PASS)
+  - acceptance: Tests rc0 temp/no live network; evidence/report/commit; honest PASS/PARTIAL.
+- `T-488` · impact 4 · M · tie 999 — P0 NETWORK-SEARCH: remove browser anti-bot bypass; challenge => typed refusal, no automatic browser fallback/personal profile without explicit owner consent
+  - acceptance: Tests rc0 temp/no live network; evidence/report/commit; honest PASS/PARTIAL.
+- `T-489` · impact 4 · M · tie 999 — P0 NETWORK-SEARCH: CallController budget — reserve before contact, refund ONLY on proven no external contact; no refund on timeout/ambiguous send; durable anti-replay
+  - acceptance: Tests rc0 temp/no live network; evidence/report/commit; honest PASS/PARTIAL.
+- `T-490` · impact 4 · M · tie 999 — P0 NETWORK-SEARCH: capability lease/bridge — immutable lease + atomic check-and-consume in actuator, full-action binding (scope/TTL/budget/audience/nonce/revocation)
+  - acceptance: Tests rc0 temp/no live network; evidence/report/commit; honest PASS/PARTIAL.
+- `T-491` · impact 4 · M · tie 999 — P0 NETWORK-SEARCH: unified fail-closed egress gateway for HTTP/browser/provider/redirect; separate robots policy vs provider terms vs destination allowlist (robots 5xx/timeout != allow)
+  - acceptance: Tests rc0 temp/no live network; evidence/report/commit; honest PASS/PARTIAL.
+- `T-447` · impact 4 · M · tie 990 — N-008 egress gateway + T-429 deterministic corpus stabilization: make web_search R0 deterministic tests green and add gateway classification/data lineage/metrics
+  - acceptance: Real tests temp fixtures + evidence/report; honest PASS/PARTIAL; no secrets/active root; owner 19.12: tools architecture from first principles (tool cells + verified bridges + tool map, safety/speed/parallelism), take useful audit items, optimize technically.
+- `T-492` · impact 4 · M · tie 990 — P1 DEXTER-1 0.8B VLA (Steelman Labs): research/eval/pilot plan for open-weight computer-use model (MCP/client/server) — mouse-action manipulator for browser-agent cell; NOT personal Chrome by default; no install without owner approval
+  - acceptance: Research doc with honest limits, mapping to Herness adapter, prereg; no installation; evidence/report/commit.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-447` — N-008 egress gateway + T-429 deterministic corpus stabilization: make web_search R0 deterministic tests green and add gateway classification/data lineage/metrics · owner: executor-ui · status: claimed
 - `T-450` — P1 web_search Q5/Q6: cache + TTL + freshness metadata helper (content digest, fetched_at, ttl, stale detection, no PII in keys) · owner: executor-code · status: claimed
 - `T-485` — P0 BROWSER-OWNER-ADAPTER-R0: capability adapter for OpenCode Browse MCP (already installed in owner Chrome) — policy filter & observe/navigate/interact lease, no direct unrestricted MCP to agents · owner: executor-research · status: claimed
+- `T-486` — P0 NETWORK-SEARCH: one canonical entry/policy path — close direct ToolRouter.fetch→webfetch bypass; align wsr0 schema/docs/manifest · owner: executor-ui · status: claimed
+- `T-493` — Goal round 1/256: stale claim release + pulse --release-stale (auto-unstick claimed without finish after N sec; T-361 excluded); releases T-447 reopened; pulse assigned P0 T-486 to executor-ui · owner: lead · status: claimed
 
 ## Заблокированные и вопросы
 

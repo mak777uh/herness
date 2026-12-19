@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T18:16:08Z",
+"updated_at": "2026-12-19T18:38:49Z",
 "tasks": [
 {
 "id": "T-201",
@@ -8001,13 +8001,13 @@
 "kind": "fix",
 "goal": "Owner 19.12 tool priority web_search; audit N-008: fix T-429 R0 red tests on deterministic StubTransport corpus (currently PARTIAL 23/34 pass, DDG HTML bot challenge typed refusal, Bing RSS 10 items live probe) then add minimal egress gateway module (allowlist, per-request classification, data lineage) with tests; no live network/credentials, lane separate from agent safe room per architecture.",
 "acceptance": "Real tests temp fixtures + evidence/report; honest PASS/PARTIAL; no secrets/active root; owner 19.12: tools architecture from first principles (tool cells + verified bridges + tool map, safety/speed/parallelism), take useful audit items, optimize technically.",
-"status": "claimed",
-"owner": "executor-ui",
+"status": "open",
+"owner": null,
 "impact": 4,
 "cost": "M",
 "tie": 990,
 "created_at": "2026-12-19T17:00:54Z",
-"claimed_at": "2026-12-19T17:02:31Z",
+"claimed_at": null,
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -10489,13 +10489,13 @@
 "kind": "fix",
 "goal": "From AUDIT-NETWORK-SEARCH-25-OPEN-QUESTIONS-20261219 P0 (lead spot-check confirmed ToolRouter.dispatch fetch calls core.webfetch.fetch directly; CallController.refund on any exception confirmed). Fix: ToolRouter fetch/webfetch must go through one canonical policy/egress path (no direct bypass of net_security); add negative test that tool fetch cannot bypass destination policy; align docs/NETWORK-SEARCH-R0.md, manifest test summary, wsr0 response schema. Keep legacy wrapper clearly deprecated. Tests+evidence+report; no live calls; honest verdict.",
 "acceptance": "Tests rc0 temp/no live network; evidence/report/commit; honest PASS/PARTIAL.",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "executor-ui",
 "impact": 4,
 "cost": "M",
 "tie": 999,
 "created_at": "2026-12-19T18:30:59Z",
-"claimed_at": null,
+"claimed_at": "2026-12-19T18:38:49Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -10506,7 +10506,8 @@
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
-"ui_impact": "unknown"
+"ui_impact": "no",
+"ui_note": "Backend/policy/research task; no UI changes"
 },
 {
 "id": "T-487",
@@ -10531,7 +10532,8 @@
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
-"ui_impact": "unknown"
+"ui_impact": "no",
+"ui_note": "Backend/policy/research task; no UI changes"
 },
 {
 "id": "T-488",
@@ -10556,7 +10558,8 @@
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
-"ui_impact": "unknown"
+"ui_impact": "no",
+"ui_note": "Backend/policy/research task; no UI changes"
 },
 {
 "id": "T-489",
@@ -10581,7 +10584,8 @@
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
-"ui_impact": "unknown"
+"ui_impact": "no",
+"ui_note": "Backend/policy/research task; no UI changes"
 },
 {
 "id": "T-490",
@@ -10606,7 +10610,8 @@
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
-"ui_impact": "unknown"
+"ui_impact": "no",
+"ui_note": "Backend/policy/research task; no UI changes"
 },
 {
 "id": "T-491",
@@ -10631,7 +10636,8 @@
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
-"ui_impact": "unknown"
+"ui_impact": "no",
+"ui_note": "Backend/policy/research task; no UI changes"
 },
 {
 "id": "T-492",
@@ -10656,7 +10662,34 @@
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
-"ui_impact": "unknown"
+"ui_impact": "no",
+"ui_note": "Backend/policy/research task; no UI changes"
+},
+{
+"id": "T-493",
+"title": "Goal round 1/256: stale claim release + pulse --release-stale (auto-unstick claimed without finish after N sec; T-361 excluded); releases T-447 reopened; pulse assigned P0 T-486 to executor-ui",
+"kind": "fix",
+"goal": "Lead implemented release_stale in bin/subagent_executor.py and --release-stale SECONDS in bin/subagent_pulse.py; released stale claimed T-447 (17:02Z) after 90min; set ui_impact=no on backend T-486..492 so eligible; pulse assigned T-486 to executor-ui. Tests 10/10 OK. Addresses owner question «работают ли агенты пока ты спишь» by unblocking queue and making loop release stale claims.",
+"acceptance": "tests rc0, evidence/result, live release/pulse evidence.",
+"status": "claimed",
+"owner": "lead",
+"impact": 4,
+"cost": "S",
+"tie": 995,
+"created_at": "2026-12-19T18:39:12Z",
+"claimed_at": "2026-12-19T18:39:00Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Backend scheduler fix; no UI"
 }
 ]
 }

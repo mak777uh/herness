@@ -26,7 +26,7 @@ if str(ROOT) not in sys.path:
 
 from bin.subagent_executor import (  # noqa: E402
     DEFAULT_ASSIGNMENTS, DEFAULT_BOARD, DEFAULT_EXECUTORS, ExecutorError,
-    load_executors, pulse_all,
+    load_executors, pulse_all, release_stale,
 )
 
 
@@ -38,12 +38,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--executors", default=DEFAULT_EXECUTORS)
     parser.add_argument("--assignments", default=DEFAULT_ASSIGNMENTS)
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--release-stale", type=int, default=0, metavar="SECONDS", help="вернуть в open задачи в claimed/running старше SECONDS без результата (кроме T-361)")
     args = parser.parse_args(argv)
     if not args.all and not args.executor:
         parser.error("укажите --all или --executor <name>")
+    released = None
     try:
+        if args.release_stale and args.release_stale > 0:
+            released = release_stale(args.board, stale_seconds=args.release_stale, assignments_path=args.assignments)
         config = load_executors(args.executors)
         result = pulse_all(args.board, config, assignments_path=args.assignments, only=args.executor)
+        if released is not None:
+            result["released"] = released
     except (ExecutorError, OSError, ValueError) as error:
         print(f"FAIL: {error}", file=sys.stderr)
         return 2

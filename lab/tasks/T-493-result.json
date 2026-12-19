@@ -1,0 +1,30 @@
+{
+  "verdict": "PASS",
+  "slice": "T-493 goal round 1/256: stale-claim release + pulse --release-stale; unblocked P0 queue (T-447 released → executor-ui claimed T-486)",
+  "agent_impact": "yes",
+  "agent_note": "pulse_all/release_stale in subagent_executor (assignment lifecycle), CLI --release-stale; unit tests 10/10 pass; existing behavior unchanged except released events now close active assignment",
+  "reason": "Added release_stale() to bin/subagent_executor.py: returns claimed/running tasks older than stale_seconds (default CLI 5400s) to open, clears owner/claimed_at, appends released assignment event; _active_for treats released as closed; T-361 excluded. Added --release-stale SECONDS to bin/subagent_pulse.py (runs before pulse). Test test_release_stale_claims_returns_to_open_and_allows_reclaim added; tests.test_subagent_executor 10/10 OK. Live: released stale T-447 (claimed 17:02Z) — executor-ui became idle; after setting ui_impact=no on backend/research tasks T-486..T-492 (were unknown blocking eligible), pulse assigned T-486 (P0 canonical path/ToolRouter bypass) to executor-ui. T-450 still claimed by executor-code (not yet stale at 5400s threshold). T-485 executor-research claimed.",
+  "limitations": "Live release only affected T-447 (90-min stale threshold; T-450 not stale yet; T-361 excluded by design). No real DSH send_message to executor-ui yet (send_message is a tool call handled by lead at wake; next step wake or autonomous timer 21:45). release_stale is board-level and does not verify absence of WIP artifacts; threshold is operator-chosen; no tests for concurrent release + claim beyond single-threaded test. T-447 returned open — needs re-claim; pulse assigned T-486 instead to freed UI executor (allowed fallback).",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "bin/subagent_executor.py",
+      "sha256": "df46e6c7844646103343529bf76a5b1642f3d55b039fd65952dc13fb627bc911"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/subagent_pulse.py",
+      "sha256": "b680a471eb3afe20efee8aa1253fcfae94d76eab578de584d242c949ab19daea"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_subagent_executor.py",
+      "sha256": "bd184ef4554804be0d85742be7ced00591681e08a164a0a3c7039e91fcd83d85"
+    },
+    {
+      "kind": "test",
+      "ref": "python -m unittest tests.test_subagent_executor -q -> Ran 10 tests OK",
+      "rc": 0
+    }
+  ]
+}

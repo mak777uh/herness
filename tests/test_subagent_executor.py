@@ -279,5 +279,22 @@ class ExecutorTests(unittest.TestCase):
         self.assertEqual(TaskBoard.load(self.fx.board).task("T-971").status, "claimed")
 
 
+    def test_release_stale_claims_returns_to_open_and_allows_reclaim(self):
+        write_board(self.fx.board, [
+            make_task("T-961", status="claimed", owner="executor-code", claimed_at="2026-01-01T00:00:00Z", impact=5),
+            make_task("T-962", status="open", owner=None, impact=3),
+        ])
+        # stale claim is blocking; release it at a later 'now'
+        res = ex.release_stale(self.fx.board, stale_seconds=3600, assignments_path=self.fx.assignments, now="2026-01-02T00:00:00Z")
+        self.assertEqual([x["task_id"] for x in res["released"]], ["T-961"])
+        b = TaskBoard.load(self.fx.board)
+        self.assertEqual(b.task("T-961").status, "open")
+        self.assertIsNone(b.task("T-961").owner)
+        cfg = ex.load_executors(self.fx.config)
+        out = ex.claim_next(self.fx.board, ex.get_executor(cfg, "executor-code"), assignments_path=self.fx.assignments, config=cfg)
+        self.assertTrue(out.get("assigned"))
+        self.assertEqual(out["task_id"], "T-961")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
