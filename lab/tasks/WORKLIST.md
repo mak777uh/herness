@@ -1,33 +1,22 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T05:32:42Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T07:01:42Z`.
 
 ## Сводка
 - всего задач: 133
-- open: 46; active: 2; blocked: 62; done: 23
+- open: 41; active: 1; blocked: 62; done: 29
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-381` — UI P1 adaptive layout guard + headless layout gate: 960/1024/1280@150%, panels ≤ width, feed>0; overlays/collapsible; line-length CPL
-  - goal: UI code review findings 6–8: reproduce CentralPanel 0px at 960@150% with sidebar300+right340 via layout_with_right/feed_column/headless tests; invariant panels sum≤width and feed>0 for 960/1024/1280 at 150%; sidebar overlay/drawer Ctrl+B below ~1100pt, right overlay/auto-close/clamp; make sidebars collapsible with remembered state; measure line length 88 CPL at 760→prose ~680 (79 CPL), code can be wider; tests; no redesign. UI static audit 4.8/8.2: include 900×600, 900–960, 130/150%, long project names, header overflow in headless and live matrix; static audit says runtime overflow unproven so reproduce before claiming. UI-REVIEW artifact UR-06/07/08: apply P2 composer relief contract + ur06_tests; kill criterion: if screenshot 900×600@150% after fix does not show feed ≥200pt → rollback; matrix 900/960/1152/1280/1440/1600 × zoom1/1.15/1.3/1.5 × right on/off; header wrap; tool baseline; CPL 760→680 A/B.
-[MERGED T-375] UI audit 19.12: all scroll containers visible affordance (scrollbar/continuation cue), last row not clipped, wheel+keyboard; sidebar/inbox/tree/composer/extras; active tab consistently clear; narrow Goal Map hint not overlapping zoom; check 1280×720,1536×864,900×700; no redesign; live CUA interaction evidence. Recheck VF-343-1 against T-344 fixed state.
-  - acceptance: UI code review 19.12; lead review; smallest tested slice; live CUA where UI changed; no redesign; report/commit; see docs/AGENT-ENV-UI-CODE-AUDIT-TRIAGE-20261219.md.
+- `T-418` — BLOCKED(QUOTA): Ask-user strict typed consent: actor/delivery/callId/answers validation Python+Rust, atomic batch
+  - goal: F-10/F-28/F-40. bool("false") fixed; valid actor=agent empty answers must not become answered; malformed JSON error not skip; injected second batch failure no partial answered; Rust write path validates selected labels/IDs/multi_select/allow_custom/MAX_CUSTOM; pending_deliveries rejects forged nested delivery actor/callId. Tests and ui evidence after. OWNER POLICY: herness-dev provider quota 429 twice 10:00-10:01; switch agents from Alibaba token-plan to lead Qwen Cloud subscription before retry/subsequent tasks (provider config not in board).
+  - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-381` · impact 5 · L · tie 991 — UI P1 adaptive layout guard + headless layout gate: 960/1024/1280@150%, panels ≤ width, feed>0; overlays/collapsible; line-length CPL
-  - acceptance: UI code review 19.12; lead review; smallest tested slice; live CUA where UI changed; no redesign; report/commit; see docs/AGENT-ENV-UI-CODE-AUDIT-TRIAGE-20261219.md.
-- `T-365` · impact 5 · L · tie 990 — Interactive/background scheduler R0: explicit owner turn state, interruptible bounded slices (Agent Environment R0 Phase 3; D-149)
-  - acceptance: AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.
-- `T-366` · impact 5 · L · tie 989 — Unified Context API R0: ContextPack by task ID with required/unread-first, budget, freshness and eligibility reason codes (Phase 4+10)
-  - acceptance: AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.
-- `T-395` · impact 5 · L · tie 988 — Security P1 pre-activation gaps N-01..N-04: DNS peer pinning, per-run session namespace, Chrome profile copying, two HTTP policy paths
-  - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
-- `T-415` · impact 5 · L · tie 960 — Coordination state fail-closed/CAS/idempotent events/lost-wakeup + task_loop multi-file fault matrix
-  - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
-- `T-418` · impact 5 · L · tie 960 — Ask-user strict typed consent: actor/delivery/callId/answers validation Python+Rust, atomic batch, no partial answered
+- `T-418` · impact 5 · L · tie 960 — BLOCKED(QUOTA): Ask-user strict typed consent: actor/delivery/callId/answers validation Python+Rust, atomic batch
   - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
 - `T-424` · impact 5 · L · tie 960 — Evidence truth R1: proof states + validate content hashes, append-only supersedes old results, verification_record digest, verify_claims/journal SKIP/UNKNOWN nonzero, portable refs, T-338 result
   - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
@@ -113,7 +102,6 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-363` — Durable chat ingress capture before LLM (Agent Environment R0 Phase 1; D-145) · owner: herness-dev · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -244,6 +232,12 @@
 
 ## Закрытые (последние)
 
+- `T-415` — PASS · 2026-12-19T07:00:45Z — Coordination state fail-closed/CAS/idempotent events/lost-wakeup + task_loop multi-file fault matrix
+- `T-395` — PASS · 2026-12-19T06:54:08Z — Security P1 pre-activation gaps N-01..N-04: DNS peer pinning, per-run session namespace, Chrome profile copying, two HTTP policy paths
+- `T-366` — PASS · 2026-12-19T06:43:30Z — Unified Context API R0: ContextPack by task ID with required/unread-first, budget, freshness and eligibility reason codes (Phase 4+10)
+- `T-365` — PASS · 2026-12-19T06:07:47Z — Interactive/background scheduler R0: explicit owner turn state, interruptible bounded slices (Agent Environment R0 Phase 3; D-149)
+- `T-381` — PASS · 2026-12-19T06:00:04Z — UI P1 adaptive layout guard + headless layout gate: 960/1024/1280@150%, panels ≤ width, feed>0; overlays/collapsible; line-length CPL
+- `T-363` — PASS · 2026-12-19T05:39:34Z — Durable chat ingress capture before LLM (Agent Environment R0 Phase 1; D-145)
 - `T-426` — PASS · 2026-12-19T05:32:42Z — External-audit auto-intake: watcher for docs/external-audits + lead wake rule (read, triage, no dropped claim)
 - `T-417` — PASS · 2026-12-19T05:17:45Z — Task protocol reject-path integrity: finish/submit rollback all fields, from_dict strict null/types, rejected visible/requeue, ui_impact unknown blocked
 - `T-413` — PASS · 2026-12-19T05:01:12Z — Python tool trust boundary: unknown tool -> typed refusal (not ShellTool); LiveProvider all tool calls/IDs + malformed args protocol error
@@ -258,12 +252,6 @@
 - `T-379` — PASS · 2026-12-19T02:30:42Z — Board >1 MiB gate: archive/compact completed tasks with lossless lookup, keep history and tests; headroom for new tasks
 - `T-317` — PASS · 2026-12-17T21:16:20Z — QF living-organism gates: E1/E2/E6/E3 cheap refutations with kill criteria
 - `T-152` — PASS · 2026-12-16T18:31:10Z — Future: реализовать plan/todo-чеклист и полосу активности в herness (чат + board-планы; P0/P1/P2); требует решения владельца по D-38
-- `T-140` — PASS · 2026-12-16T18:01:19Z — D-92/M7/M32: GAS/GOS verified bridge P1 — read-only owner-signed capability → manifest/health/cell-forge artifact/deed; не доверять открытому /auth
-- `T-138` — PASS · 2026-12-16T17:48:50Z — D-92: криптография и ключевая иерархия herness — at-rest AEAD, key broker, per-project DEK, делегирование subkey, PQ hybrid, замеры; без «невозможно сломать»
-- `T-144` — PASS · 2026-12-16T16:53:56Z — D-92/M7/M32: VecDHT — подтвердить R2 (cargo test workspace), зафиксировать v1 readiness/остаток; R3/R4 контракт discovery с herness.provider; обновить parts README/пины
-- `T-143` — PASS · 2026-12-16T16:48:56Z — D-92/M7: GAS/GOS compatibility kit — black-box fixtures provider↔GAS/GOS, COMPATIBILITY-GAS.md, issue/PR drafts, pinned commits; без копирования кода
-- `T-142` — PASS · 2026-12-16T16:30:39Z — D-92/M32: law→software bridge R3/R4 pilot — одна ячейка-гражданин с law stack; nomos/lexspec + norms_pipeline/bridge_contract; policy bundle; fail-closed; generated read-only bridge + tests
-- `T-141` — PASS · 2026-12-16T16:17:14Z — D-92/M7/M32: herness.provider.v1 v0 — law-aware API provider для ячейки-гражданина (одна единица); manifest/health/cells/law/policy.evaluate/bridges.check; reuse nomos/lexspec; координация с GAS/GOS
 
 ## Stuck-guard
 
