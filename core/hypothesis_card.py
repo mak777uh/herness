@@ -16,6 +16,8 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 SCHEMA = "herness.hypothesis-card.v1"
+# OLD-001 (2026-12-20) methodology addition: optional evidence levels S0..S5.
+EVIDENCE_LEVELS = ("S0", "S1", "S2", "S3", "S4", "S5")
 
 
 class HypothesisError(ValueError):
@@ -33,6 +35,8 @@ class HypothesisCard:
     non_claims: tuple[str, ...] = field(default_factory=tuple)
     prereg_at: str = ""
     task_id: str = ""
+    evidence_level: str = ""            # optional S0..S5 (OLD-001)
+    controls: tuple[str, ...] = field(default_factory=tuple)  # optional sham/no-channel/random/shuffled/replay controls
 
     def validate(self) -> None:
         for name in ("id", "intent", "hypothesis", "falsifier", "baseline", "witness"):
@@ -43,13 +47,17 @@ class HypothesisCard:
             raise HypothesisError("non_claims must be a tuple of non-empty strings")
         if not self.prereg_at.strip():
             raise HypothesisError("prereg_at (UTC timestamp) must be stated before running the experiment")
+        if not isinstance(self.evidence_level, str) or (self.evidence_level and self.evidence_level not in EVIDENCE_LEVELS):
+            raise HypothesisError(f"evidence_level must be empty or one of {', '.join(EVIDENCE_LEVELS)}")
+        if not isinstance(self.controls, tuple) or any(not isinstance(x, str) or not x.strip() for x in self.controls):
+            raise HypothesisError("controls must be a tuple of non-empty control mode names")
         # A non-claim is required to make the unverifiable boundary explicit.
         if not self.non_claims:
             raise HypothesisError("non_claims: at least one explicit 'what this does NOT establish' item required")
 
     def to_dict(self) -> dict[str, Any]:
         self.validate()
-        return {"schema": SCHEMA, **asdict(self), "non_claims": list(self.non_claims)}
+        return {"schema": SCHEMA, **asdict(self), "non_claims": list(self.non_claims), "controls": list(self.controls)}
 
     @classmethod
     def from_dict(cls, data: object) -> "HypothesisCard":
@@ -64,6 +72,8 @@ class HypothesisCard:
             baseline=str(data.get("baseline", "")), witness=str(data.get("witness", "")),
             non_claims=tuple(non_claims), prereg_at=str(data.get("prereg_at", "")),
             task_id=str(data.get("task_id", "")),
+            evidence_level=str(data.get("evidence_level", "") or ""),
+            controls=tuple(data.get("controls", []) or ()),
         )
         card.validate()
         return card
@@ -92,4 +102,10 @@ def check_result_against_card(card: HypothesisCard, result: dict[str, Any]) -> l
         problems.append("result.evidence must be a non-empty list")
     if result.get("card_id") != card.id:
         problems.append("result.card_id must match card.id")
+    # OLD-001: if a card declares evidence_level, results should not exceed it silently.
+    if result.get("evidence_level") is not None:
+        if not isinstance(result["evidence_level"], str) or result["evidence_level"] not in EVIDENCE_LEVELS:
+            problems.append(f"result.evidence_level must be one of {', '.join(EVIDENCE_LEVELS)}")
+        elif card.evidence_level and int(result["evidence_level"][1:]) > int(card.evidence_level[1:]):
+            problems.append("result.evidence_level exceeds the pre-registered card evidence_level")
     return problems

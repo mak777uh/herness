@@ -49,5 +49,29 @@ class TestHypothesisCard(unittest.TestCase):
         self.assertEqual(len(hc.check_result_against_card(c, r)), 1)
 
 
+    def test_old_evidence_level_and_controls_roundtrip(self):
+        c = hc.HypothesisCard(id="H-OLD", intent="intent", hypothesis="h", falsifier="f", baseline="b", witness="w",
+                              non_claims=("n",), prereg_at="2026-12-20T00:00:00Z", evidence_level="S2",
+                              controls=("No-channel", "Shuffled-channel", "Replay-channel"))
+        d = c.to_dict()
+        self.assertEqual(d["evidence_level"], "S2")
+        self.assertEqual(d["controls"], ["No-channel", "Shuffled-channel", "Replay-channel"])
+        self.assertEqual(hc.HypothesisCard.from_dict(d), c)
+
+    def test_old_invalid_evidence_level_and_exceeds_card(self):
+        with self.assertRaises(hc.HypothesisError):
+            card(evidence_level="S9").to_dict()
+        with self.assertRaises(hc.HypothesisError):
+            card(controls=("ok", "")).to_dict()
+        c = card(evidence_level="S1")
+        r = {"card_id": "H-HER-1", "verdict": "PARTIAL", "falsifier_hit": False, "evidence": [{"kind": "test", "ref": "x"}], "evidence_level": "S3"}
+        probs = hc.check_result_against_card(c, r)
+        self.assertTrue(any("exceeds" in p for p in probs), probs)
+        r["evidence_level"] = "S1"
+        self.assertEqual(hc.check_result_against_card(c, r), [])
+        r["evidence_level"] = "S7"
+        self.assertTrue(any("must be one of" in p for p in hc.check_result_against_card(c, r)))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
