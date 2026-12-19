@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T04:35:06Z",
+  "generated_at": "2026-12-19T04:55:38Z",
   "agents": [
     "herness-dev",
     "room-ui"
@@ -8,17 +8,17 @@
   "assignments": [
     {
       "agent": "herness-dev",
-      "task_id": "T-403",
-      "title": "P0 egress enforcement: class-tag read output, mediator refusal before bridge, secret canary fixture must be 0 in payload, red repro first",
-      "goal": "P0 egress enforcement: class-tag read output, mediator refusal before bridge, secret canary fixture must be 0 in payload, red repro first. Полный scope/acceptance: docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md (Full audit 19.12).",
-      "acceptance": "Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.",
+      "task_id": "T-413",
+      "title": "Python tool trust boundary: unknown tool -> typed refusal (not ShellTool); LiveProvider all tool calls/IDs + malformed args protocol error",
+      "goal": "F-01/F-02 confirmed micro. Unknown tool must fail before ShellTool; negative test no file side effect. LiveProvider must keep all tool calls, real IDs, malformed JSON protocol error (not {\"command\":\"\"}). Tests fake client two calls/broken JSON.",
+      "acceptance": "Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.",
       "owner": "herness-dev",
       "status": "claimed",
-      "prompt": "Ты — herness-dev. Автодиспетчер назначил тебе задачу T-403 (owner=herness-dev, status=claimed).\n\nЗаголовок: P0 egress enforcement: class-tag read output, mediator refusal before bridge, secret canary fixture must be 0 in payload, red repro first\nЦель: P0 egress enforcement: class-tag read output, mediator refusal before bridge, secret canary fixture must be 0 in payload, red repro first. Полный scope/acceptance: docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md (Full audit 19.12).\nAcceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.\n\nUI-влияние: ui_impact=no — Security egress enforcement; no UI.\nUI не затронут по оценке создателя; если в работе окажется иначе — переклассифицируй задачу до закрытия и делай UI-срез.\nОграничения: работай в общем workspace; не создавай новых постоянных агентов/ячеек; не трогай активный root/GUI/историю/интейк владельца; S13/owner-gated — только владельцу; write/shell вне owner-gate не включать; ключи не печатать; массовых /ask нет.\nНе переоткрывай/не дублируй задачу; если блокер — не закрывай её, сообщи причину и evidence.\nПо завершении: python bin/task_protocol.py finish lab/tasks/board.json T-403 --owner herness-dev --result lab/tasks/T-403-result.json; затем worklist --write. Evidence/limitations обязательны.",
-      "event_id": "evt-396bfcee8c90fe2c2b97a4920b61c64c9b5e1b1f4dbd29c73d02f42739ffefda"
+      "prompt": "Ты — herness-dev. Автодиспетчер назначил тебе задачу T-413 (owner=herness-dev, status=claimed).\n\nЗаголовок: Python tool trust boundary: unknown tool -> typed refusal (not ShellTool); LiveProvider all tool calls/IDs + malformed args protocol error\nЦель: F-01/F-02 confirmed micro. Unknown tool must fail before ShellTool; negative test no file side effect. LiveProvider must keep all tool calls, real IDs, malformed JSON protocol error (not {\"command\":\"\"}). Tests fake client two calls/broken JSON.\nAcceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.\n\nUI-влияние: ui_impact=no — Backend tool/provider; no UI change.\nUI не затронут по оценке создателя; если в работе окажется иначе — переклассифицируй задачу до закрытия и делай UI-срез.\nОграничения: работай в общем workspace; не создавай новых постоянных агентов/ячеек; не трогай активный root/GUI/историю/интейк владельца; S13/owner-gated — только владельцу; write/shell вне owner-gate не включать; ключи не печатать; массовых /ask нет.\nНе переоткрывай/не дублируй задачу; если блокер — не закрывай её, сообщи причину и evidence.\nПо завершении: python bin/task_protocol.py finish lab/tasks/board.json T-413 --owner herness-dev --result lab/tasks/T-413-result.json; затем worklist --write. Evidence/limitations обязательны.",
+      "event_id": "evt-c259319d6fdda905678cbc793609f0aeb10dea6ca84b6ae22f45b112ad1de961"
     }
   ],
-  "remaining_open": 36,
+  "remaining_open": 48,
   "unclassified_open": [],
   "outbox_file": "lab\\tasks\\board.outbox.jsonl"
 }
