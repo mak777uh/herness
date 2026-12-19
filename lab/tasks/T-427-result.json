@@ -1,0 +1,57 @@
+{
+  "verdict": "PASS",
+  "limitations": "R0 vertical slice; isolation is an in-process Python audit hook (trusted test files), not an OS sandbox: native code/ctypes bypass is out of scope. Symlink vector skipped (WinError 1314 in this session). Full repo tests and hs gates were not run here (lead review/deploy via active-guard). No network, no host shell, no new agents.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "core/workbench.py",
+      "sha256": "b639cb1ca3faad8fe746a1dc0d91cbff6a66b8dfbfbc9c09b6764a9c0103282b"
+    },
+    {
+      "kind": "file",
+      "ref": "core/workbench_child.py",
+      "sha256": "5d0ec0d8c07b20d6e14d784cfe3d6822b3068db6cc3b6c0f862745fbcfcd5caf"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/workbench.py",
+      "sha256": "d058b9d2c6d14251a5cae8cc72f51458a07e40cddcf19bd1fb5632ff3b2579dc"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_workbench.py",
+      "sha256": "c117bccd097a5763c5ef41ee6f16e79fd1c5f96e3f657d281e1e0bfb8ad5cb68"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/CODE-WORKBENCH-R0.md",
+      "sha256": "625e484cf012fb909904f19563a30a26aeaef0c7cadee8db04b13ad8f2c62647"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-427-CODE-WORKBENCH-R0.md",
+      "sha256": "937e3b85e536659e31c7ecd6b32b12df3350dbd8067d309c4e981d9337923a8c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-427-evidence/unittest.json",
+      "sha256": "526e364577598a14d39a6248218b9bcf4b5809293fd133c78be8064f6e8796d7"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-427-evidence/unittest.log",
+      "sha256": "f7c371885de2ad766563d184bb17bdf079fe73168f94d784fae5df8c7a121dc0"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-427-evidence/cli-smoke.json",
+      "sha256": "00e33b189b196786c8a6ba88d76ef1ab86b90abf22165b3cc508f1ef1e46d8e0"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-427-evidence/collect_evidence.py",
+      "sha256": "897f7fdf36fd1ea358fffb611d14e2291a2b7633819a381d57bfa6792e0ea344"
+    }
+  ],
+  "reason": "Minimal coding loop works end-to-end: snapshot->read->dry-run diff->anchored single-hunk patch with base_hash->sandboxed test runner->verify->rollback; 17 tests (16 passed, 1 skipped symlink-only, 0 failed) and 10-step CLI smoke on fixture; negative controls WRONG_BASE_HASH, CONFLICT, PATH_ESCAPE, DANGEROUS_COMMAND, TIMEOUT, sandbox refusals (network/shell/outside-write/readonly), verify tamper."
+}

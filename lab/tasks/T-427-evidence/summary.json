@@ -1,0 +1,28 @@
+{
+  "task": "T-427",
+  "verdict": "PASS",
+  "tests": {
+    "task": "T-427",
+    "owner": "qwen-codework",
+    "started_at": "2026-12-19T07:47:22Z",
+    "python": "3.13.15",
+    "unittest_rc": 0,
+    "tests_total": 17,
+    "passed": 16,
+    "skipped": 1,
+    "failed": 0,
+    "skipped_names": [
+      "test_23_path_escape_vectors (__main__.WorkbenchR0.test_23_path_escape_vectors)"
+    ],
+    "cli_smoke_ok": true,
+    "cli_steps": 10,
+    "file_sha256": {
+      "core/workbench.py": "b639cb1ca3faad8fe746a1dc0d91cbff6a66b8dfbfbc9c09b6764a9c0103282b",
+      "core/workbench_child.py": "5d0ec0d8c07b20d6e14d784cfe3d6822b3068db6cc3b6c0f862745fbcfcd5caf",
+      "bin/workbench.py": "d058b9d2c6d14251a5cae8cc72f51458a07e40cddcf19bd1fb5632ff3b2579dc",
+      "tests/test_workbench.py": "c117bccd097a5763c5ef41ee6f16e79fd1c5f96e3f657d281e1e0bfb8ad5cb68"
+    },
+    "verdict": "PASS"
+  },
+  "cli_smoke_ok": true
+}

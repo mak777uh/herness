@@ -1,0 +1,22 @@
+test_01_snapshot_and_read (__main__.WorkbenchR0.test_01_snapshot_and_read) ... ok
+test_02_dry_run_matches_and_touches_nothing (__main__.WorkbenchR0.test_02_dry_run_matches_and_touches_nothing) ... ok
+test_03_tests_fail_before_patch (__main__.WorkbenchR0.test_03_tests_fail_before_patch) ... ok
+test_10_apply_then_tests_pass_and_verify (__main__.WorkbenchR0.test_10_apply_then_tests_pass_and_verify) ... ok
+test_20_wrong_base_hash_refused_by_dry_run_and_apply (__main__.WorkbenchR0.test_20_wrong_base_hash_refused_by_dry_run_and_apply) ... ok
+test_21_conflict_anchor_missing_and_ambiguous (__main__.WorkbenchR0.test_21_conflict_anchor_missing_and_ambiguous) ... ok
+test_22_noop_and_invalid_patch (__main__.WorkbenchR0.test_22_noop_and_invalid_patch) ... ok
+test_23_path_escape_vectors (__main__.WorkbenchR0.test_23_path_escape_vectors) ... skipped 'symlink privilege unavailable'
+test_24_snapshot_rejects_binary_and_escape_vectors (__main__.WorkbenchR0.test_24_snapshot_rejects_binary_and_escape_vectors) ... ok
+test_25_dangerous_command_refusals (__main__.WorkbenchR0.test_25_dangerous_command_refusals) ... ok
+test_26_timeout_kills_child (__main__.WorkbenchR0.test_26_timeout_kills_child) ... ok
+test_27_sandbox_blocks_network_shell_outside_write_and_read (__main__.WorkbenchR0.test_27_sandbox_blocks_network_shell_outside_write_and_read) ... ok
+test_28_readonly_verify_refuses_writes (__main__.WorkbenchR0.test_28_readonly_verify_refuses_writes) ... ok
+test_29_verify_detects_tamper (__main__.WorkbenchR0.test_29_verify_detects_tamper) ... ok
+test_30_timeout_bounds_invalid (__main__.WorkbenchR0.test_30_timeout_bounds_invalid) ... ok
+test_31_snapshot_limits (__main__.WorkbenchR0.test_31_snapshot_limits) ... ok
+test_32_stdin_script_not_reachable_and_bad_rollback (__main__.WorkbenchR0.test_32_stdin_script_not_reachable_and_bad_rollback) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 2.437s
+
+OK (skipped=1)

@@ -1,0 +1,178 @@
+{
+  "ok": true,
+  "steps": [
+    {
+      "args": [
+        "snapshot",
+        "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\tasks\\T-427-evidence\\fixtures\\ws"
+      ],
+      "rc": 0,
+      "out": {
+        "ok": true,
+        "root": "C:\\Users\\Admin\\AppData\\Local\\Temp\\dsh-wb-zub4m28e",
+        "files": {
+          "app.py": "64bf492ddd630b8c9d396f7acad68242eedef97987f8173266ce958036fc8966",
+          "README.md": "51ff40de339369e4ee5d4d20368d0b1611000b2566ab3abb32c7ad4e0809178d",
+          "tests/test_app.py": "3fbb987ede3ef04e9b766798a06008afac8a742cb46f7c495b30e1a8051ee949"
+        },
+        "created": "2026-12-19T07:47:24Z"
+      }
+    },
+    {
+      "args": [
+        "read",
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\dsh-wb-zub4m28e",
+        "app.py"
+      ],
+      "rc": 0,
+      "out": {
+        "ok": true,
+        "path": "app.py",
+        "sha256": "64bf492ddd630b8c9d396f7acad68242eedef97987f8173266ce958036fc8966",
+        "content": "def add(a, b):\n    return a - b\n\n\ndef mul(a, b):\n    return a * b\n"
+      }
+    },
+    {
+      "args": [
+        "dry-run",
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\dsh-wb-zub4m28e",
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\wb-p-0zfjc5_w\\patch.json"
+      ],
+      "rc": 0,
+      "out": {
+        "ok": true,
+        "path": "app.py",
+        "diff": "--- a/app.py\n+++ b/app.py\n@@ -1,5 +1,5 @@\n def add(a, b):\n-    return a - b\n+    return a + b\n \n \n def mul(a, b):\n",
+        "changed": true,
+        "base_hash": "64bf492ddd630b8c9d396f7acad68242eedef97987f8173266ce958036fc8966",
+        "new_hash": "0825f76e4924c2e610b2ac94d5f2cc4d708272ee7bded5f40955d62e19b18871",
+        "old_lines": 6,
+        "new_lines": 6
+      }
+    },
+    {
+      "args": [
+        "apply",
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\dsh-wb-zub4m28e",
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\wb-p-0zfjc5_w\\patch.json"
+      ],
+      "rc": 0,
+      "out": {
+        "ok": true,
+        "path": "app.py",
+        "base_hash": "64bf492ddd630b8c9d396f7acad68242eedef97987f8173266ce958036fc8966",
+        "new_hash": "0825f76e4924c2e610b2ac94d5f2cc4d708272ee7bded5f40955d62e19b18871",
+        "rollback": {
+          "path": "app.py",
+          "content": "def add(a, b):\n    return a - b\n\n\ndef mul(a, b):\n    return a * b\n",
+          "root": "C:\\Users\\Admin\\AppData\\Local\\Temp\\dsh-wb-zub4m28e"
+        }
+      }
+    },
+    {
+      "args": [
+        "test",
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\dsh-wb-zub4m28e",
+        "tests/test_app.py"
+      ],
+      "rc": 0,
+      "out": {
+        "ok": true,
+        "error": null,
+        "returncode": 0,
+        "timed_out": false,
+        "elapsed_s": 0.0989,
+        "stdout": "TESTS_OK\r\n",
+        "stderr": "",
+        "truncated": false,
+        "command": [
+          "python",
+          "tests/test_app.py"
+        ]
+      }
+    },
+    {
+      "args": [
+        "verify",
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\dsh-wb-zub4m28e",
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\wb-p-0zfjc5_w\\expected.json",
+        "--test",
+        "tests/test_app.py"
+      ],
+      "rc": 0,
+      "out": {
+        "ok": true,
+        "files": {
+          "app.py": "0825f76e4924c2e610b2ac94d5f2cc4d708272ee7bded5f40955d62e19b18871",
+          "README.md": "51ff40de339369e4ee5d4d20368d0b1611000b2566ab3abb32c7ad4e0809178d",
+          "tests/test_app.py": "3fbb987ede3ef04e9b766798a06008afac8a742cb46f7c495b30e1a8051ee949"
+        },
+        "mismatches": [],
+        "tests": {
+          "ok": true,
+          "error": null,
+          "returncode": 0,
+          "timed_out": false,
+          "elapsed_s": 0.0989,
+          "stdout": "TESTS_OK\r\n",
+          "stderr": "",
+          "truncated": false,
+          "command": [
+            "python",
+            "tests/test_app.py"
+          ]
+        }
+      }
+    },
+    {
+      "args": [
+        "rollback",
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\dsh-wb-zub4m28e",
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\wb-p-0zfjc5_w\\applied.json"
+      ],
+      "rc": 0,
+      "out": {
+        "ok": true,
+        "path": "app.py",
+        "sha256": "64bf492ddd630b8c9d396f7acad68242eedef97987f8173266ce958036fc8966"
+      }
+    },
+    {
+      "args": [
+        "apply",
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\dsh-wb-zub4m28e",
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\wb-p-0zfjc5_w\\bad.json"
+      ],
+      "rc": 1,
+      "out": {
+        "ok": false,
+        "error": "WRONG_BASE_HASH",
+        "detail": "file changed since read"
+      }
+    },
+    {
+      "args": [
+        "apply",
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\dsh-wb-zub4m28e",
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\wb-p-0zfjc5_w\\esc.json"
+      ],
+      "rc": 1,
+      "out": {
+        "ok": false,
+        "error": "PATH_ESCAPE",
+        "detail": "parent traversal"
+      }
+    },
+    {
+      "args": [
+        "close",
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\dsh-wb-zub4m28e"
+      ],
+      "rc": 0,
+      "out": {
+        "ok": true,
+        "closed": "C:\\Users\\Admin\\AppData\\Local\\Temp\\dsh-wb-zub4m28e"
+      }
+    }
+  ]
+}

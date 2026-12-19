@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T07:42:55Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T07:48:10Z`.
 
 ## Сводка
 - всего задач: 136
-- open: 42; active: 3; blocked: 62; done: 29
+- open: 42; active: 2; blocked: 62; done: 30
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -104,7 +104,6 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-427` — P0 Code Workbench R0 (owner 19.12 validation): minimal coding loop — workspace snapshot + anchored single-hunk patch with base_hash/refusal + dry-run diff + test runner; no network/host exec as agent · owner: qwen-codework · status: claimed
 - `T-428` — P0 file-write R0 (owner 19.12 validation): anchored write/create/patch proposal in isolated workspace with base_hash, rollback/snapshot, typed refusal; no host shell · owner: qwen-filewrite · status: claimed
 
 ## Заблокированные и вопросы
@@ -236,6 +235,7 @@
 
 ## Закрытые (последние)
 
+- `T-427` — PASS · 2026-12-19T07:48:10Z — P0 Code Workbench R0 (owner 19.12 validation): minimal coding loop — workspace snapshot + anchored single-hunk patch with base_hash/refusal + dry-run diff + test runner; no network/host exec as agent
 - `T-415` — PASS · 2026-12-19T07:00:45Z — Coordination state fail-closed/CAS/idempotent events/lost-wakeup + task_loop multi-file fault matrix
 - `T-395` — PASS · 2026-12-19T06:54:08Z — Security P1 pre-activation gaps N-01..N-04: DNS peer pinning, per-run session namespace, Chrome profile copying, two HTTP policy paths
 - `T-366` — PASS · 2026-12-19T06:43:30Z — Unified Context API R0: ContextPack by task ID with required/unread-first, budget, freshness and eligibility reason codes (Phase 4+10)
@@ -255,7 +255,6 @@
 - `T-390` — PASS · 2026-12-19T02:46:20Z — P0 green gate: repair broken links/absolute paths, external-evidence manifest with SHA, rerun gates --profile auto; coordinate board T-379
 - `T-379` — PASS · 2026-12-19T02:30:42Z — Board >1 MiB gate: archive/compact completed tasks with lossless lookup, keep history and tests; headroom for new tasks
 - `T-317` — PASS · 2026-12-17T21:16:20Z — QF living-organism gates: E1/E2/E6/E3 cheap refutations with kill criteria
-- `T-152` — PASS · 2026-12-16T18:31:10Z — Future: реализовать plan/todo-чеклист и полосу активности в herness (чат + board-планы; P0/P1/P2); требует решения владельца по D-38
 
 ## Stuck-guard
 
