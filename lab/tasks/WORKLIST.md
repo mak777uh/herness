@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T02:30:42Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T02:46:20Z`.
 
 ## Сводка
 - всего задач: 116
-- open: 41; active: 2; blocked: 62; done: 11
+- open: 41; active: 1; blocked: 62; done: 12
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -102,7 +102,6 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-390` — P0 green gate: repair broken links/absolute paths, external-evidence manifest with SHA, rerun gates --profile auto; coordinate board T-379 · owner: herness-dev · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -233,6 +232,7 @@
 
 ## Закрытые (последние)
 
+- `T-390` — PASS · 2026-12-19T02:46:20Z — P0 green gate: repair broken links/absolute paths, external-evidence manifest with SHA, rerun gates --profile auto; coordinate board T-379
 - `T-379` — PASS · 2026-12-19T02:30:42Z — Board >1 MiB gate: archive/compact completed tasks with lossless lookup, keep history and tests; headroom for new tasks
 - `T-317` — PASS · 2026-12-17T21:16:20Z — QF living-organism gates: E1/E2/E6/E3 cheap refutations with kill criteria
 - `T-140` — PASS · 2026-12-16T18:01:19Z — D-92/M7/M32: GAS/GOS verified bridge P1 — read-only owner-signed capability → manifest/health/cell-forge artifact/deed; не доверять открытому /auth
