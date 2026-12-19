@@ -2045,7 +2045,7 @@ impl HerenessApp {
         let mut open = true;
         let mut confirm = false;
         let mut close = false;
-        egui::Window::new("Закрыть проект?")
+        let win = egui::Window::new("Закрыть проект?")
             .collapsible(false)
             .resizable(false)
             .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
@@ -2086,9 +2086,10 @@ impl HerenessApp {
                     }
                 });
             });
+        let clicked_outside = ctx.input(|i| i.pointer.any_click() && i.pointer.interact_pos().map(|pos| !win.map(|w| w.response.rect.contains(pos)).unwrap_or(true)).unwrap_or(false));
         if confirm {
             self.archive_project_by_id(&id);
-        } else if close || !open {
+        } else if close || !open || clicked_outside {
             self.project_archive_confirm = None;
         }
     }
@@ -2106,7 +2107,7 @@ impl HerenessApp {
         let mut open = true;
         let mut confirm = false;
         let mut close = false;
-        egui::Window::new("Удалить ячейку?")
+        let win = egui::Window::new("Удалить ячейку?")
             .collapsible(false)
             .resizable(false)
             .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
@@ -2147,9 +2148,10 @@ impl HerenessApp {
                     }
                 });
             });
+        let clicked_outside = ctx.input(|i| i.pointer.any_click() && i.pointer.interact_pos().map(|pos| !win.map(|w| w.response.rect.contains(pos)).unwrap_or(true)).unwrap_or(false));
         if confirm {
             self.archive_cell_by_id(&id);
-        } else if close || !open {
+        } else if close || !open || clicked_outside {
             self.cell_archive_confirm = None;
         }
     }
@@ -4418,7 +4420,7 @@ impl HerenessApp {
         if !self.inspector_open { return; }
         let text = self.build_entity_inspector(&self.inspector_title.clone()).unwrap_or_else(|| "Сущность не найдена на доске".into());
         let mut close = false;
-        egui::Modal::new(egui::Id::new("t376-entity-inspector"))
+        let response = egui::Modal::new(egui::Id::new("t376-entity-inspector"))
             .frame(Frame::new().fill(PANEL).stroke(Stroke::new(1.0, theme::BORDER_STRONG)).corner_radius(CornerRadius::same(12)).inner_margin(Margin::symmetric(16, 12)))
             .show(ctx, |ui| {
                 ui.set_width(560.0);
@@ -4428,7 +4430,7 @@ impl HerenessApp {
                 });
                 ui.add(Label::new(RichText::new(text).color(TEXT).size(herness_ui::typography::px(13.0))).wrap());
             });
-        if close { self.inspector_open = false; }
+        if close || response.should_close() { self.inspector_open = false; }
     }
 
     /// Задачи автоматизации (таймеры): окно со списком таймеров этого агента
@@ -4459,7 +4461,7 @@ impl HerenessApp {
             })
             .cloned()
             .collect();
-        egui::Modal::new(egui::Id::new("automation-timers-modal"))
+        let response = egui::Modal::new(egui::Id::new("automation-timers-modal"))
             .frame(Frame::new().fill(PANEL).stroke(Stroke::new(1.0, theme::BORDER_STRONG)).corner_radius(CornerRadius::same(12)).inner_margin(Margin::symmetric(16, 12)))
             .show(ctx, |ui| {
                 ui.set_width(w);
@@ -4561,7 +4563,7 @@ impl HerenessApp {
             }
         }
         if open_right_schedule { self.right_panel = Some(RightPanel::Schedule); self.automation_open = false; }
-        if close { self.automation_open = false; }
+        if close || response.should_close() { self.automation_open = false; }
     }
 
     /// T-356: окно «Заметки» — рабочие заметки (заголовок+тело), теги, поиск, связи с задачами и
@@ -4585,14 +4587,21 @@ impl HerenessApp {
             Err(_) => Vec::new(),
         };
         let content = ctx.content_rect();
-        let w = (content.width() - 96.0).clamp(640.0, 1000.0);
-        let h = (content.height() - 88.0).clamp(420.0, 720.0);
+        // Владелец 20.12.2026: окно заметок не должно выходить за экран (раньше было clamp 640..1000 x 420..720
+        // и на узком/масштабированном окне верх/низ обрезались). Берём строго по доступной области окна.
+        let w = (content.width() - 48.0).clamp(320.0, 1000.0);
+        let h = (content.height() - 96.0).clamp(260.0, 860.0);
         let mut close = false;
         let mut add = false;
         let mut pick_goal: Option<String> = None;
-        egui::Modal::new(egui::Id::new("t356-notes-modal"))
+        let response = egui::Modal::new(egui::Id::new("t356-notes-modal"))
             .frame(Frame::new().fill(PANEL).stroke(Stroke::new(1.0, theme::BORDER_STRONG)).corner_radius(CornerRadius::same(12)).inner_margin(Margin::symmetric(16, 12)))
             .show(ctx, |ui| {
+                ScrollArea::vertical()
+                    .id_salt("t356-notes-scroll-all")
+                    .max_height((h - 16.0).max(200.0))
+                    .auto_shrink([false, false])
+                    .show(ui, |ui| {
                 ui.set_width(w);
                 ui.horizontal(|ui| {
                     ui.label(RichText::new("Заметки").size(herness_ui::typography::px(21.0)).strong().color(TEXT));
@@ -4639,7 +4648,7 @@ impl HerenessApp {
                     let found: Vec<herness_ui::knowledge_refs::WorkingNote> = self.knowledge_store.search(&self.notes_query).into_iter().cloned().collect();
                     ui.label(RichText::new("Граф заметок → цели: клик по заметке открывает текст, ниже — привязка к цели").color(DIM).size(herness_ui::typography::px(12.0)));
                     let selected_for_graph = self.notes_selected.clone();
-                    ScrollArea::vertical().id_salt("t356-notes-graph").max_height((h - 310.0).max(150.0)).auto_shrink([false, false]).show(ui, |ui| {
+                    ScrollArea::vertical().id_salt("t356-notes-graph").max_height((h - 260.0).max(120.0)).auto_shrink([false, false]).show(ui, |ui| {
                         if found.is_empty() {
                             ui.label(RichText::new("Заметок пока нет — сохраните первую.").color(DIM).size(herness_ui::typography::px(13.0)));
                         }
@@ -4820,6 +4829,7 @@ impl HerenessApp {
                         }
                     });
                 }
+                    });
             });
         if add {
             let title = self.notes_title_draft.clone();
@@ -4840,7 +4850,7 @@ impl HerenessApp {
                 Err(e) => self.notes_notice = Some(format!("Связь не сохранена: {e}")),
             }
         }
-        if close { self.notes_open = false; }
+        if close || response.should_close() { self.notes_open = false; }
     }
 
     /// T-391/F-65: явное восстановление битой/пустой доски.
@@ -4865,7 +4875,7 @@ impl HerenessApp {
         let mut chosen: Option<RecoveryBackup> = None;
         let mut do_restore: Option<RecoveryBackup> = None;
         let mut do_reset = false;
-        egui::Modal::new(egui::Id::new("t391-board-recovery"))
+        let response = egui::Modal::new(egui::Id::new("t391-board-recovery"))
             .frame(
                 Frame::new()
                     .fill(PANEL)
@@ -4930,7 +4940,7 @@ impl HerenessApp {
                     }
                 });
             });
-        if close {
+        if close || response.should_close() {
             self.board_recovery_open = false;
             return;
         }
@@ -6570,7 +6580,7 @@ impl HerenessApp {
         let Some(confirm) = self.pending_confirm.clone() else { return; };
         let mut cancel = false;
         let mut confirm_clicked = false;
-        egui::Modal::new(egui::Id::new("t385-pending-confirm"))
+        let response = egui::Modal::new(egui::Id::new("t385-pending-confirm"))
             .frame(Frame::new().fill(PANEL).stroke(Stroke::new(1.0, theme::BORDER_STRONG))
                 .corner_radius(CornerRadius::same(12)).inner_margin(Margin::symmetric(18, 14)))
             .show(ctx, |ui| {
@@ -6598,7 +6608,7 @@ impl HerenessApp {
         if ctx.input(|i| i.key_pressed(Key::Escape)) {
             if safety::confirm_key_decision(ConfirmKey::Escape) == ConfirmDecision::Cancel { cancel = true; }
         }
-        if cancel { self.resolve_pending_confirm(ConfirmDecision::Cancel); }
+        if cancel || response.should_close() { self.resolve_pending_confirm(ConfirmDecision::Cancel); }
         else if confirm_clicked { self.resolve_pending_confirm(ConfirmDecision::Confirm); }
     }
 
@@ -8744,7 +8754,7 @@ impl eframe::App for HerenessApp {
                     })
                     - 112.0)
                     .clamp(320.0, 560.0);
-                egui::Window::new("sidebar-drawer")
+                let drawer_win = egui::Window::new("sidebar-drawer")
                     .title_bar(false)
                     .collapsible(false)
                     .resizable(false)
@@ -8755,6 +8765,11 @@ impl eframe::App for HerenessApp {
                         ui.set_width(theme::SIDEBAR_W);
                         draw_sidebar(ui);
                     });
+                // Владелец 20.12.2026: клик по пустому месту вне выдвижной панели закрывает её.
+                let drawer_clicked_outside = ctx.input(|i| i.pointer.any_click() && i.pointer.interact_pos().map(|pos| !drawer_win.map(|w| w.response.rect.contains(pos)).unwrap_or(true)).unwrap_or(false));
+                if drawer_clicked_outside {
+                    self.store.state.settings.sidebar_open = false;
+                }
             }
         }
         if sidebar_room_recheck {
