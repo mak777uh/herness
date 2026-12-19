@@ -1,0 +1,9 @@
+test_crlf_transport_does_not_break_digest (__main__.T406.test_crlf_transport_does_not_break_digest) ... ok
+test_empty_and_order_independence (__main__.T406.test_empty_and_order_independence) ... ok
+test_jcs_sorted_compact_utf8_lf (__main__.T406.test_jcs_sorted_compact_utf8_lf) ... ok
+test_lone_cr_normalized (__main__.T406.test_lone_cr_normalized) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK

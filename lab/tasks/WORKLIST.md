@@ -1,23 +1,21 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T11:43:08Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T11:44:32Z`.
 
 ## Сводка
 - всего задач: 143
-- open: 4; active: 3; blocked: 62; done: 74
+- open: 3; active: 3; blocked: 62; done: 75
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-406` — P1 canonical byte boundary: JCS+LF on seal boundary replaces per-file CRLF pins; EOL transport does not break digest tests
-  - goal: P1 canonical byte boundary: JCS+LF on seal boundary replaces per-file CRLF pins; EOL transport does not break digest tests. Полный scope/acceptance: docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md (Full audit 19.12).
-  - acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
+- `T-398` — P2 current boot packet: generated CURRENT/BOOT, claim index, document taxonomy, AGENT-GUIDE build digest
+  - goal: System audit H-022..H-025: AGENTS reading order includes outdated WHERE-I-STOPPED/STATUS/plan and 716KB CLAIMS; make one short generated CURRENT/BOOT (head, QF/permissions, queue, blockers, canonical specs); CLAIMS generated index by ID/domain/short statement/verdict/evidence/updated/not_claimed then range retrieval; document types normative/decision/status/evidence/proposal with owner/version/superseded/check; build-time check embedded AGENT-GUIDE digest equals acc.img/current. Keep history not delete; no second truth. Full audit F-07/F-14/F-15: AGENT-GUIDE generated from decision-log/GOAL/plan+revision gate; CURRENT ≤1 page; age-gate README metrics; stale plan/job labels.  Wide audit F-15/F-47/F-64: stale TASKS.md/WHERE-I-STOPPED/GOAL-MAP R0/README v5; propagate D-145..D-152+triage to entrypoints; generated current projection source_revision/generated_at.  Wide audit v2 §12.1/12.6/12.13: normative docs, owner glossary/statuses (owner_closed, submitted, verified, accepted, rejected, integrated, released); keep docs aligned with ledger projection.
+  - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-406` · impact 3 · M · tie 963 — P1 canonical byte boundary: JCS+LF on seal boundary replaces per-file CRLF pins; EOL transport does not break digest tests
-  - acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
 - `T-398` · impact 3 · M · tie 962 — P2 current boot packet: generated CURRENT/BOOT, claim index, document taxonomy, AGENT-GUIDE build digest
   - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
 - `T-408` · impact 3 · M · tie 961 — P1 instruments inventory/apoptosis: bin/INVENTORY.md, caught_by, D-114 rent; parts CI/secrets check and flaky quarantine
@@ -160,6 +158,7 @@
 
 ## Закрытые (последние)
 
+- `T-406` — PARTIAL · 2026-12-19T11:44:32Z — P1 canonical byte boundary: JCS+LF on seal boundary replaces per-file CRLF pins; EOL transport does not break digest tests
 - `T-396` — PARTIAL · 2026-12-19T11:43:08Z — Security P1: head candidate dispatch branch + tests before admission; HSJ3 authenticity wording not cryptographic proof
 - `T-367` — PARTIAL · 2026-12-19T11:41:22Z — Continuity Protocol R0: verified continuation state and handoff between executors (Phase 8; D-148)
 - `T-420` — PARTIAL · 2026-12-19T11:39:45Z — Build/room integrity: stamp hashes ALL inputs, check rejects extra files, path canonicalization, wsl argv quoting/unique dirs, accept-run stale journal check
@@ -179,7 +178,6 @@
 - `T-368` — PARTIAL · 2026-12-19T10:55:39Z — Unified Inbox R1.1 / human UI R2: unclassified + intent, neutral labels, effective state, owner corrections, declutter, local time (Inbox audit P0/P2)
 - `T-394` — PASS · 2026-12-19T10:51:14Z — UI P1: UI board multi-file operation idempotency/recovery + stale-lock safety (mtime 15s cannot prove dead)
 - `T-364` — PARTIAL · 2026-12-19T10:46:52Z — History/GTD concurrency integrity + idempotent cross-store placement saga (Agent Environment R0 Phase 2)
-- `T-425` — PASS · 2026-12-19T10:43:06Z — Release/CI provenance: SHA-pinned actions/toolchain, no curl|sh, split publish perms, no git mutation in build, actual ref/dirty state, immutable stable vs rolling, source tarball
 
 ## Stuck-guard
 

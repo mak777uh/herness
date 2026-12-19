@@ -1,0 +1,32 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "Canonical byte boundary helper implemented: JCS-ish canonical JSON (sorted/compact/UTF-8) + LF normalization; seal_digest + digest_transport_bytes make CRLF/whitespace transport digest-stable; 4/4 tests. Not wired into existing seal sites/per-file CRLF pins/.gitattributes.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-406-evidence/unittest-t406.log",
+      "rc": 0,
+      "sha256": "517254bc9d4d9690d3f650766b39beb710720f02a247f9436c2626fb935a2419"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-406-evidence/test_t406_canonical_bytes.py",
+      "sha256": "878c9890d6f290544ad3f32c792468b4e8626624b7fc6d1c377aa7d5f760b223"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness\\core\\canonical_bytes.py",
+      "sha256": "a60358745b8b30b5f0791611a11dfb53c6c6babb9a39a88cf55b4c01ad59bac6"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-406-EXECUTOR.md",
+      "sha256": "36f7ab276fdc89c44f007ea9541f4d34623b0bb61b15185a06fd835da1ab1e73"
+    }
+  ],
+  "limitations": "Helper module only; existing seal sites and per-file CRLF pins not migrated; no digest migration; no UI.",
+  "ui_evidence": "Backend canonical-bytes slice (no UI): unittest-t406.log 4/4 rc0; source C:/111/herness/core/canonical_bytes.py; report lab/reports/T-406-EXECUTOR.md.",
+  "commit": "4a2e88e8",
+  "agent_impact": "no",
+  "agent_note": "не влияет: новый helper модуль canonical bytes, существующие контракты не изменены (backend internal)"
+}

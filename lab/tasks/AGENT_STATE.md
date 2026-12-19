@@ -1,11 +1,11 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T11:43:08Z`; задач: 143; open: 4; active: 3; blocked: 62; done: 74; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T11:44:32Z`; задач: 143; open: 3; active: 3; blocked: 62; done: 75; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-406` — P1 canonical byte boundary: JCS+LF on seal boundary replaces per-file CRLF pins; EOL transport does not break digest tests
-- acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
+- `T-398` — P2 current boot packet: generated CURRENT/BOOT, claim index, document taxonomy, AGENT-GUIDE build digest
+- acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
 
 ## Активные
 
