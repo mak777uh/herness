@@ -2,7 +2,7 @@
 
 [![гейты](https://github.com/mak777uh/herness/actions/workflows/gates.yml/badge.svg)](https://github.com/mak777uh/herness/actions/workflows/gates.yml)
 [![последний релиз](https://img.shields.io/github/v/release/mak777uh/herness)](https://github.com/mak777uh/herness/releases)
-[![лицензия](https://img.shields.io/github/license/mak777uh/herness)](https://github.com/mak777uh/herness/blob/main/LICENSE)
+[![лицензия: MITNC-1.0](https://img.shields.io/badge/license-MITNC--1.0-red)](https://github.com/mak777uh/herness/blob/main/LICENSE)
 
 **herness — исследовательский харнесс для AI-агента: изолированная Linux-комната, инструменты для чтения файлов и понятный журнал действий. Сегодня это Windows-предпросмотр для разработчиков и первых пользователей.**
 
@@ -187,7 +187,7 @@ research/     источники, артефакты прогонов, зада�
 
 ## Лицензия
 
-[MIT](LICENSE).
+[MIT + NO CLAUDE (MITNC-1.0)](LICENSE) — permissive MIT-style terms для всех, кроме Anthropic PBC и связанных с ней сторон (см. текст лицензии в [LICENSE](LICENSE)).
 
 ## Сетевой поиск (предварительная версия)
 

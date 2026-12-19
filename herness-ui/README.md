@@ -149,4 +149,4 @@ DESIGN.md         заметки о дизайне и исследованиях
 
 ## Лицензия
 
-Код herness-ui распространяется по **MIT** — см. [LICENSE](LICENSE). Шрифты Inter и JetBrains Mono остаются под OFL — см. [LICENSES/](LICENSES/).
+Код herness-ui распространяется по **[MIT + NO CLAUDE (MITNC-1.0)](LICENSE)** — см. [LICENSE](LICENSE); для всех, кроме Anthropic PBC и связанных сторон. Шрифты Inter и JetBrains Mono остаются под OFL — см. [LICENSES/](LICENSES/).
