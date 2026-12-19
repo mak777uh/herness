@@ -4,8 +4,8 @@
 Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T18:16:08Z`.
 
 ## Сводка
-- всего задач: 190
-- open: 0; active: 4; blocked: 62; done: 124
+- всего задач: 196
+- open: 6; active: 4; blocked: 62; done: 124
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 

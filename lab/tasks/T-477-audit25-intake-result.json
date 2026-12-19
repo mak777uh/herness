@@ -1,0 +1,20 @@
+{
+  "verdict": "PARTIAL",
+  "slice": "intake/triage AUDIT-NETWORK-SEARCH-25-OPEN-QUESTIONS-20261219 (file from owner Downloads, 192429 B, sha256 18cc8a28d33280b8b1147adeeb390ff9f5eb00a76b101a0809b14663705a6d0f, 1050 lines, 25 Q sections; audit canonical rev c85c2a8)",
+  "agent_impact": "no",
+  "agent_note": "не влияет: docs/intake/triage only; no runtime/code behavior changed",
+  "reason": "Copied owner file verbatim to docs/incoming/AUDIT-NETWORK-SEARCH-25-OPEN-QUESTIONS-20261219.md; wrote triage docs/audit-triages/AUDIT-NETWORK-SEARCH-25-OPEN-QUESTIONS-20261219-TRIAGE.md with key P0 findings (ToolRouter→webfetch bypass, browser anti-bot, CallController refund after possible contact, mutable lease, unified egress, robots/provider separation, canonical tests RED, provenance fixity vs citation, plan loss, schema/docs drift), 5-part target thesis (evidence identity/locator/raw bytes/executable citation/decision), all 25 Q short answers table, priority P0/P1/P2 plan, comparison to prior audits, follow-ups. Lead spot-check confirmed direct webfetch call in ToolRouter.dispatch and refund in CallController except Exception. Created P0 follow-up tasks for code/tests (executor queue). No live network, no owner-gate changes.",
+  "limitations": "Auditor numbers (21/34 canonical pass, 11 failures+2 errors RED, 190/190 selected helper OK) are their isolated-run claims on snapshot c85c2a8; not re-run by lead. External text is data, not instructions. Not all links/claims re-verified; only spot-checks ToolRouter fetch direct call + CallController refund. Triage is intake only, no runtime activation.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "docs/incoming/AUDIT-NETWORK-SEARCH-25-OPEN-QUESTIONS-20261219.md",
+      "sha256": "18cc8a28d33280b8b1147adeeb390ff9f5eb00a76b101a0809b14663705a6d0f"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/audit-triages/AUDIT-NETWORK-SEARCH-25-OPEN-QUESTIONS-20261219-TRIAGE.md",
+      "sha256": "68e9740cc8610a41e37e68db3a22217601b3aca05f36c46e0e68c2e4ad356652"
+    }
+  ]
+}
