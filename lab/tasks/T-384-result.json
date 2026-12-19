@@ -1,0 +1,39 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "Slice 1: primary_btn galley-measured width + hardcoded secrets path removed from bridge UI; t384 tests 2/2, t387 reg 2/2, cargo check rc0. Remaining polish bullets (type-scale gate, CollapsingHeader, Copy+time, single live channel, docs sync, slider presets, empty state, census) not done.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-384-evidence/bin-t384.log",
+      "rc": 0,
+      "sha256": "4f3eabeddbcfe069f592f12e041d2878679daf66f1d7497b805783fc7eb0042b"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-384-evidence/bin-t387-reg.log",
+      "rc": 0,
+      "sha256": "01fdd5020460455e3793a6b269a599bba1c8f6c20c5de934c5965fcf33c21aee"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-384-evidence/check-bins.log",
+      "rc": 0,
+      "sha256": "b71b6b48e5c8846360aacd7524b11130f122755228023c922ac5da552378d527"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness-ui-rs\\src\\app.rs",
+      "sha256": "a7d98dae01ee55b098d827919c09f9a5b3bcdb38bd71cb49fe08f6f3e3648907"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-384-EXECUTOR.md",
+      "sha256": "1f9e27b4b7161749059a7d80657933374dd0eec0c4ffd9b826425a57ae161df8"
+    }
+  ],
+  "limitations": "Partial batch; only 2 items; no live CUA/screenshots; gnu toolchain TEMP=target/tmp/t391.",
+  "ui_evidence": "Headless egui gate cargo test --bin herness-ui t384 rc0; Visual: not evaluated live (button geometry asserted headless via galley width, no screenshot limitation); Interaction: not run live (headless measurement only); Usability: not run; live CUA not run — limitation. bin-t384.log 2/2 + bin-t387-reg.log 2/2 + check-bins.log rc0. Report lab/reports/T-384-EXECUTOR.md; source C:/111/herness-ui-rs/src/app.rs.",
+  "commit": "5f9148e",
+  "agent_impact": "no",
+  "agent_note": "ui-only visual polish (primary button width, local secrets path text); не влияет на агентские контракты"
+}

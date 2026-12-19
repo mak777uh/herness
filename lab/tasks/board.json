@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T11:29:09Z",
+"updated_at": "2026-12-19T11:33:27Z",
 "tasks": [
 {
 "id": "T-201",
@@ -3909,25 +3909,57 @@
 "kind": "build",
 "goal": "UI code review polish bullets: 0 off-token font sizes gate (12/12.5 below floor 13); primary_btn measure with ui.fonts (avoid 32px clip); CollapsingHeader outside horizontal_wrapped, body width ≥ column−ε; remove hardcoded C:\\111\\env\\secrets path, use HERNESS_ENV_DIR and no machine layout in screenshots; Copy button + message time; one live animation channel; README sync D-102, accessible name per message, ↑/↓ tooltips; rounds slider presets/log + numeric; empty state starter tasks. Tests per item. UI static audit 4.8: sync DESIGN.md (no attachments/Goal/timer outdated) and Cargo.toml (outside repo outdated); README roles; WCAG2ICT only advisory; use measurable language. UI-REVIEW artifact UR-14..20: full census 476/234 (not 23), apply TypeRole/Dot etc; P1/P3 patches; docs drift; copy/time/a11y name; slider/empty; census→0; tool nightly then gate.",
 "acceptance": "UI code review 19.12; lead review; smallest tested slice; live CUA where UI changed; no redesign; report/commit; see docs/AGENT-ENV-UI-CODE-AUDIT-TRIAGE-20261219.md.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-ui",
 "impact": 3,
 "cost": "M",
 "tie": 958,
 "created_at": "2026-12-19T01:47:16Z",
 "claimed_at": "2026-12-19T11:29:09Z",
-"finished_at": null,
+"finished_at": "2026-12-19T11:33:25Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-384-evidence/bin-t384.log",
+"rc": 0,
+"sha256": "4f3eabeddbcfe069f592f12e041d2878679daf66f1d7497b805783fc7eb0042b"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-384-evidence/bin-t387-reg.log",
+"rc": 0,
+"sha256": "01fdd5020460455e3793a6b269a599bba1c8f6c20c5de934c5965fcf33c21aee"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-384-evidence/check-bins.log",
+"rc": 0,
+"sha256": "b71b6b48e5c8846360aacd7524b11130f122755228023c922ac5da552378d527"
+},
+{
+"kind": "file",
+"ref": "C:\\111\\herness-ui-rs\\src\\app.rs",
+"sha256": "a7d98dae01ee55b098d827919c09f9a5b3bcdb38bd71cb49fe08f6f3e3648907"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-384-EXECUTOR.md",
+"sha256": "1f9e27b4b7161749059a7d80657933374dd0eec0c4ffd9b826425a57ae161df8"
+}
+],
+"limitations": "Partial batch; only 2 items; no live CUA/screenshots; gnu toolchain TEMP=target/tmp/t391.",
+"reason": "Slice 1: primary_btn galley-measured width + hardcoded secrets path removed from bridge UI; t384 tests 2/2, t387 reg 2/2, cargo check rc0. Remaining polish bullets (type-scale gate, CollapsingHeader, Copy+time, single live channel, docs sync, slider presets, empty state, census) not done.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "yes",
-"ui_note": "UI polish, readability, consistency and privacy."
+"ui_note": "UI polish, readability, consistency and privacy.",
+"ui_evidence": "Headless egui gate cargo test --bin herness-ui t384 rc0; Visual: not evaluated live (button geometry asserted headless via galley width, no screenshot limitation); Interaction: not run live (headless measurement only); Usability: not run; live CUA not run — limitation. bin-t384.log 2/2 + bin-t387-reg.log 2/2 + check-bins.log rc0. Report lab/reports/T-384-EXECUTOR.md; source C:/111/herness-ui-rs/src/app.rs.",
+"agent_impact": "no",
+"agent_note": "ui-only visual polish (primary button width, local secrets path text); не влияет на агентские контракты"
 },
 {
 "id": "T-386",
@@ -4713,13 +4745,13 @@
 "kind": "build",
 "goal": "System audit H-019/H-020: monoliths 333/253/75/26KB; gradual extract app/state/chat/tasks/goals/inbox/inspector/settings/shell, loopmod lifecycle/tool registry/fs filesystem/network/journal/budgets/recovery, task_protocol model/board/attempts/acceptance/dispatch/leases; preserve public API re-exports/tests; no big-bang/plugin framework. For Python/Rust/Lean policy mirrors: canonical representation+version+differential vectors/parity gate; don’t migrate to one language. Full audit F-08: split loopmod after anchor/DRT with equivalence tests; DRT tracked T-405.  Wide audit F-48: monolith validators (~230–342 lines) shared state machine; characterization tests first.",
 "acceptance": "System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "executor-ui",
 "impact": 3,
 "cost": "L",
 "tie": 957,
 "created_at": "2026-12-19T01:58:30Z",
-"claimed_at": null,
+"claimed_at": "2026-12-19T11:33:27Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
