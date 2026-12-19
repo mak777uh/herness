@@ -80,3 +80,17 @@
 - **Главная ось сейчас** — сетевой поиск P0 (5 задач) + закрыть T-450; затем T-485 и DSH-семантика T-496.
 - **Дубли/устаревшее**: T-447 → T-491, T-479 → T-476, `[MERGED]` tombstone, T-450 разделить, T-361 вернуть.
 - **Автораздача**: уже работает в текущем контуре (pulse/executor_loop/DSH timer); не хватает **`auto`-флага** и чистки зависших: добавить, выставить флаги по очереди выше.
+
+
+## 7. Приложение: что фактически применено в доске (2026-12-19 22:20, после аудита)
+
+- Добавлен `Task.auto: bool|None` (None — legacy, поведение как раньше; False — только вручную, `eligible()` возвращает `auto:manual_only`; True — участвует в pulse). Тест `test_t497_task_revision_cas.py` 7/7 OK.
+- Проставлено `auto=True`: T-450, T-485, T-486, T-487, T-488, T-490, T-491, T-496, T-498, T-502. `auto=False`: T-447, T-492, T-494, T-499, T-500, T-501.
+- T-447 → blocked с вопросом `superseded by T-491` (дубль N-008; не раздавать).
+- T-479: примечание «superseded by T-476 core/provider_errors.py» (дубль классификатора).
+- T-496: в goal добавлена декомпозиция A storage/versioning, B targets/delivery records, C recurrence/anchors/coalescing; выполнять A+B первыми.
+- T-492/Dexter: impact 4→2, tie 950; T-494: impact 3→2, tie 930; T-498..T-501: impact→2, tie 940–960; T-485 tie 999 (P0 адаптер выше). T-502 (T-450a cache core) impact3 S tie985 auto=True.
+- Статусы после правок: 207 задач, done 128 (74 PASS/54 PARTIAL), open 12, claimed 4, blocked 63. `executor_loop --once` rc0, назначено 0 (все три исполнителя busy при пульсе); старые claimed T-450/T-485/T-486 не сняты принудительно (T-493 расклеит при следующем wake, если зависнут).
+- T-361 всё ещё claimed room-ui (нет в executors.json) — оставлен для лида/владельца; рекомендация — вернуть в open и назначить executor-ui после T-486.
+
+Вердикт аудита — PARTIAL: отчёт/флаги/дубли/очередь применены; 59 legacy blocked без зависимостей оставлены backlog-архивом (не удалены); отсутствие резидентных субагентов в DSH не исправляется флагом auto — нужен DSH timer/send_message.
