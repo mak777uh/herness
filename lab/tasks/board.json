@@ -10719,6 +10719,32 @@
 "positive: unittest tests.test_subagent_executor 10/10 OK including new test_release_stale_claims_returns_to_open_and_allows_reclaim",
 "negative: recent claims < stale_seconds untouched; T-361 never released; no done/verdict fabricated"
 ]
+},
+{
+"id": "T-494",
+"title": "P2 DSH AGENT-TEAMS PILOT (isolated temp profile): evaluate @nanmicoder/dsh-agent-teams@0.1.34 (3.4k★ MIT; DAG, mailbox, Approve&Run, live Team UI) for persistent subagents — NOT on active desktop profile without owner OK",
+"kind": "fix",
+"goal": "From docs/research/DSH-PLUGINS-MULTIAGENT-SURVEY-20261219.md: owner asked to inspect plugin store for popular persistent/multiagent DSH plugins. Top candidate dsh-agent-teams (@nanmicoder/dsh-agent-teams 0.1.34, published 2026-12-13, 3358★, install-verified risk-low in index) turns a session into captain: plan roster + task DAG before spawning, Approve & Run, dependency scheduling, direct mailbox, mixed models, live Team collaboration UI; and DS-Bot (10.6k★, full bot company). Our installed DSH is 0.3.0-rc.3; their compatibility.json lists recommended 0.2.2-rc.5 and preview 0.3.0-rc.1 — 0.3.0-rc.3 not explicitly listed. Task: (1) read repo README/docs/usage/compatibility/LICENSE (MIT) at pinned 0.1.34; (2) evaluate on an ISOLATED/TEMP DSH profile or copy (never active desktop profile until owner approves): install plugin, check boot with 0.3.0-rc.3, test minimal team (2 members, 1 dependent task, mailbox message, UI panel visibility in web/desktop); (3) report risks (third-party plugin permissions, one active team per captain, file-backed state single process, maxMembers 8), and how it maps to our board/executor loop; (4) do NOT install into active profile without explicit owner OK; no live external commands/money. Evidence/report/commit; honest PASS/PARTIAL.",
+"acceptance": "Research + isolated temp-profile test plan/result; no active-profile install; report with version compat and risks; evidence.",
+"status": "open",
+"owner": null,
+"impact": 3,
+"cost": "M",
+"tie": 940,
+"created_at": "2026-12-19T18:43:08Z",
+"claimed_at": null,
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Plugin evaluation/backend; UI visibility observations only"
 }
 ]
 }

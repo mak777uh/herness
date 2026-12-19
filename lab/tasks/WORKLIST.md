@@ -4,8 +4,8 @@
 Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T18:39:31Z`.
 
 ## Сводка
-- всего задач: 198
-- open: 7; active: 4; blocked: 62; done: 125
+- всего задач: 199
+- open: 8; active: 4; blocked: 62; done: 125
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -30,6 +30,8 @@
   - acceptance: Real tests temp fixtures + evidence/report; honest PASS/PARTIAL; no secrets/active root; owner 19.12: tools architecture from first principles (tool cells + verified bridges + tool map, safety/speed/parallelism), take useful audit items, optimize technically.
 - `T-492` · impact 4 · M · tie 990 — P1 DEXTER-1 0.8B VLA (Steelman Labs): research/eval/pilot plan for open-weight computer-use model (MCP/client/server) — mouse-action manipulator for browser-agent cell; NOT personal Chrome by default; no install without owner approval
   - acceptance: Research doc with honest limits, mapping to Herness adapter, prereg; no installation; evidence/report/commit.
+- `T-494` · impact 3 · M · tie 940 — P2 DSH AGENT-TEAMS PILOT (isolated temp profile): evaluate @nanmicoder/dsh-agent-teams@0.1.34 (3.4k★ MIT; DAG, mailbox, Approve&Run, live Team UI) for persistent subagents — NOT on active desktop profile without owner OK
+  - acceptance: Research + isolated temp-profile test plan/result; no active-profile install; report with version compat and risks; evidence.
 
 ## Активные
 
