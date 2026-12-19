@@ -1,0 +1,11 @@
+test_future_clock_does_not_hit_and_stale_not_resurrected (tests.test_web_cache.CacheTests.test_future_clock_does_not_hit_and_stale_not_resurrected) ... ok
+test_invalid_input_and_tamper_refused (tests.test_web_cache.CacheTests.test_invalid_input_and_tamper_refused) ... ok
+test_multiprocess_locked_append (tests.test_web_cache.CacheTests.test_multiprocess_locked_append) ... ok
+test_no_query_payload_in_file_and_corrupt_lines_isolated (tests.test_web_cache.CacheTests.test_no_query_payload_in_file_and_corrupt_lines_isolated) ... ok
+test_roundtrip_content_hash_and_ttl_boundary (tests.test_web_cache.CacheTests.test_roundtrip_content_hash_and_ttl_boundary) ... ok
+test_scrub_keys_pii_unique_only_normalized (tests.test_web_cache.CacheTests.test_scrub_keys_pii_unique_only_normalized) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 3.850s
+
+OK

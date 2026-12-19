@@ -1,0 +1,25 @@
+{
+  "verdict": "PARTIAL",
+  "task": "T-450 lead repair slice",
+  "agent_impact": "yes",
+  "agent_note": "core/web_cache.py fixes: scrub_query collapses adjacent path markers, removes token=...</ значение; append mkdir parent before validation; lookup stale does not override newer fresh record; tests 6/6 OK; T-450 claimed by executor-code, lead applied repair to shared repo",
+  "reason": "Goal round 18/256: T-450 web_cache.py 6 tests had 2 failures + 1 error (future clock/stale selection, scrub path/PII normalized mismatch, missing parent dir on append). Fixed lookup stale no-over-long fresher, scrub path/token normalization, append mkdir. all 6 tests OK. Task T-450 still claimed by executor-code (auto), so not finishing/owning task board; code changes committed by lead.",
+  "limitations": "T-450 auto task claimed by executor-code: lead applied repair while stale claim active; executor must not overwrite conflicting work; scrub here heuristic (not guarantee anonymity); no integration into search runtime; no live network.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "core/web_cache.py",
+      "sha256": "c48abc90729f8e8354fc7c4c8fda63c147039d3b412eea6df022c93e310efd5c"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_web_cache.py",
+      "sha256": "33363f795b4944f9a108627e0b6898fa7a54bfb705670722b7f0398c200cd952"
+    },
+    {
+      "kind": "test",
+      "ref": "python -m unittest tests.test_web_cache -> 6 tests OK",
+      "rc": 0
+    }
+  ]
+}
