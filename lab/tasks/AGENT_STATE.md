@@ -1,17 +1,18 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T17:33:54Z`; задач: 169; open: 3; active: 3; blocked: 62; done: 101; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T17:41:35Z`; задач: 172; open: 2; active: 4; blocked: 62; done: 104; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-462` — AUD-001 P1 (T-456 follow-up): fix tests/t347_acceptance_cases.py red after T-377 ui_evidence gate (fixture ui_sub lacks visual/interaction/usability/live CUA evidence); align fixture with T-377 contract without weakening gate
-- acceptance: tests rc0, evidence/report, honest PARTIAL.
+- `T-466` — P0 EONP audit: canonical R0 network search inventory — one canonical module/CLI/API contract, test manifest, deprecated paths, fix contradictory docs
+- acceptance: Manifest committed; docs consistent; canonical entry clearly named; tests/inventory evidence; honest PARTIAL/PASS.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
 - `T-447` — N-008 egress gateway + T-429 deterministic corpus stabilization: make web_search R0 deterministic tests green and add gateway classification/data lineage/metrics (owner: executor-ui)
 - `T-450` — P1 web_search Q5/Q6: cache + TTL + freshness metadata helper (content digest, fetched_at, ttl, stale detection, no PII in keys) (owner: executor-code)
+- `T-465` — web_search audit F5 P0: tool_cells scaffold is not a verified/authenticated bridge — rename/doc-honesty + minimal authenticated capability lease + budget record BEFORE handler (call id, (lease,agent,cell) key) tests (owner: executor-research)
 
 ## Вопросы, требующие ответа
 

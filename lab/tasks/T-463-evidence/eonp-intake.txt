@@ -1,0 +1,1 @@
+EONP architecture audit received in owner chat (not file) and preserved to docs\external-audits\HERNESS-EONP-ARCHITECTURE-AUDIT-2026-12-19.md; sha256=b0dfecc7471288262e5abbcf9bb1f6c3364257cb749874abaa32a6db023b177d; triage sha256=78e11fe3541075271d9dea75f480d2d01d5043e09b3e46bfd0b0b64ca969a5f8

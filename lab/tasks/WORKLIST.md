@@ -1,33 +1,32 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T17:33:54Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T17:41:35Z`.
 
 ## Сводка
-- всего задач: 169
-- open: 3; active: 3; blocked: 62; done: 101
+- всего задач: 172
+- open: 2; active: 4; blocked: 62; done: 104
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-462` — AUD-001 P1 (T-456 follow-up): fix tests/t347_acceptance_cases.py red after T-377 ui_evidence gate (fixture ui_sub lacks visual/interaction/usability/live CUA evidence); align fixture with T-377 contract without weakening gate
-  - goal: From T-456 audit AUD-001: tests/t347_acceptance_cases.py rc=1 TaskProtocolError T-377 ui_evidence PASS неполный: missing visual/interaction/usability/live CUA levels. Read core/task_protocol.py T-377 gate; update test fixture to provide valid ui_evidence record with concrete repo evidence file+sha256, or if ambiguous propose minimal gate fix without weakening T-377. Verify t347 green + t346/t353/t417 unaffected. Evidence/report/commit. Tests only, no UI code change.
-  - acceptance: tests rc0, evidence/report, honest PARTIAL.
+- `T-466` — P0 EONP audit: canonical R0 network search inventory — one canonical module/CLI/API contract, test manifest, deprecated paths, fix contradictory docs
+  - goal: From owner EONP architecture audit (docs/audit-triages/HERNESS-EONP-ARCHITECTURE-AUDIT-2026-12-19-TRIAGE.md and raw docs/external-audits/HERNESS-EONP-ARCHITECTURE-AUDIT-2026-12-19.md): reconcile three R0 paths: devmode/registry imports herness_search.wsr0 with mode=live; core/web_search_r0.py draft; docs/NETWORK-SEARCH-R0.md and OPEN-QUESTIONS mention bin/web_search_r0 vs T-429 report canonical herness_search/wsr0.py + bin/wsr0_search.py. Produce network_search_manifest.json (canonical_module, canonical_cli, api_version, test_command, readiness_status PARTIAL/not-production, deprecated/draft paths), inventory tests; update docs/NETWORK-SEARCH-R0.md, docs/OPEN-QUESTIONS-NETWORK-SEARCH-20261219.md and README links to ONE canonical entry; no live network/activation, no behaviour changes; honest status. Evidence/report/commit.
+  - acceptance: Manifest committed; docs consistent; canonical entry clearly named; tests/inventory evidence; honest PARTIAL/PASS.
 
 ## Готовые к взятию (порядок `next`)
 
+- `T-466` · impact 4 · S · tie 980 — P0 EONP audit: canonical R0 network search inventory — one canonical module/CLI/API contract, test manifest, deprecated paths, fix contradictory docs
+  - acceptance: Manifest committed; docs consistent; canonical entry clearly named; tests/inventory evidence; honest PARTIAL/PASS.
 - `T-462` · impact 4 · S · tie 960 — AUD-001 P1 (T-456 follow-up): fix tests/t347_acceptance_cases.py red after T-377 ui_evidence gate (fixture ui_sub lacks visual/interaction/usability/live CUA evidence); align fixture with T-377 contract without weakening gate
   - acceptance: tests rc0, evidence/report, honest PARTIAL.
-- `T-460` · impact 4 · M · tie 960 — P2 web_search Q18: record/replay + CI harness split: StubTransport test-only dry by default, live smoke gated by explicit HERNESS_WEB_SMOKE=1 + --allow-live; skip reasons recorded; tests
-  - acceptance: Deterministic temp tests/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root.
-- `T-461` · impact 4 · M · tie 960 — P2 web_search Q17/Q19: tool-map capability lease contract helper core/web_tool_lease.py — CapabilityLease(scope, ttl, single_use, issuer, revoke), check capability for web_search/browser in tool router integration design; tests
-  - acceptance: Deterministic temp tests/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-447` — N-008 egress gateway + T-429 deterministic corpus stabilization: make web_search R0 deterministic tests green and add gateway classification/data lineage/metrics · owner: executor-ui · status: claimed
 - `T-450` — P1 web_search Q5/Q6: cache + TTL + freshness metadata helper (content digest, fetched_at, ttl, stale detection, no PII in keys) · owner: executor-code · status: claimed
+- `T-465` — web_search audit F5 P0: tool_cells scaffold is not a verified/authenticated bridge — rename/doc-honesty + minimal authenticated capability lease + budget record BEFORE handler (call id, (lease,agent,cell) key) tests · owner: executor-research · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -158,6 +157,9 @@
 
 ## Закрытые (последние)
 
+- `T-461` — PASS · 2026-12-19T17:41:34Z — P2 web_search Q17/Q19: tool-map capability lease contract helper core/web_tool_lease.py — CapabilityLease(scope, ttl, single_use, issuer, revoke), check capability for web_search/browser in tool router integration design; tests
+- `T-464` — PASS · 2026-12-19T17:40:45Z — web_search audit F2 P0: publish missing test helper(s) so clean checkout unittest tests.test_web_search_r0 collects (currently cannot import _web_r0_imports) — verify from temp copy
+- `T-460` — PASS · 2026-12-19T17:37:13Z — P2 web_search Q18: record/replay + CI harness split: StubTransport test-only dry by default, live smoke gated by explicit HERNESS_WEB_SMOKE=1 + --allow-live; skip reasons recorded; tests
 - `T-459` — PASS · 2026-12-19T17:33:54Z — P1 web_search Q14: provenance record + verification helper core/web_provenance.py — record(url,final_url,fetched_at,sha256,peer,redirects,query_hash), verify quote appears in stored bytes normalized, tamper detection tests
 - `T-463` — PARTIAL · 2026-12-19T17:33:53Z — External audit intake (network-search): preserve raw + triage F1-F8 and 25 recommendations as plan (input accepted, no activation)
 - `T-458` — PASS · 2026-12-19T17:33:06Z — P1 web_search Q13: query/provider privacy scrubbing helper core/web_privacy.py — remove PII (email/phone/paths/tokens/hostnames) before egress with provenance flags and tests
@@ -175,9 +177,6 @@
 - `T-421` — PARTIAL · 2026-12-19T17:04:33Z — Governance/lifecycle automation: enforce 1MiB board save gate, hs.py cmd_live nonzero on flail/budget, WIP counts include submitted/verified/needs_revision, fairness/aging eligibility, question lifecycle/block reasons, rejected resubmit
 - `T-443` — PARTIAL · 2026-12-19T17:02:30Z — N-010 reconciliation audit: actual board vs archive/registry/aliases/dispatch — build real reconciliation report and fix stale/unstamped state
 - `T-416` — PARTIAL · 2026-12-19T17:02:19Z — Outbox recovery recognizes historical completed events; lease reap board+audit transaction/recovery with operation ID
-- `T-445` — PASS · 2026-12-19T16:53:11Z — N-012 untrusted-content prompt-injection corpus: planted pages/documents trying read/write/approve/spawn/exfiltrate; pre-effect refusal + positive controls
-- `T-441` — PARTIAL · 2026-12-19T15:46:13Z — P2 T-436 follow-up: unified archive-aware blocked_by resolver + declared executor AGENTS registry + skipped_agents reasons (N-PY-04/18/19)
-- `T-440` — PARTIAL · 2026-12-19T15:16:22Z — P1 T-434 follow-up: two-phase idempotent side-effect apply(op_id, input_hash, journal) — N-PY-09/10/13/14 identity+unread-first guards
 
 ## Stuck-guard
 

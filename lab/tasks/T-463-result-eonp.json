@@ -1,0 +1,25 @@
+{
+  "verdict": "PARTIAL",
+  "slice": "EONP audit intake + triage only",
+  "agent_impact": "no",
+  "agent_note": "не влияет: docs/triage/task only, no code/runtime changed",
+  "reason": "Owner supplied EONP architecture audit (Evidence-Oriented Network Perception Plane) in chat 19.12; preserved in docs/external-audits/HERNESS-EONP-ARCHITECTURE-AUDIT-2026-12-19.md (85KB) and triaged in docs/audit-triages/HERNESS-EONP-ARCHITECTURE-AUDIT-2026-12-19-TRIAGE.md: key facts (T-429 PARTIAL 23 pass/12 fail/1 error; T-430 NO_WINNER; T-445 synthetic only), P0 R0 path discrepancy (herness_search/wsr0 vs core/web_search_r0 draft vs docs), EONP decomposition (search/fetch/browser cells, evidence store, research planner, verified bridge), 5 invariants, full 25-question A/B/C summary, P0-P6 plan, risks, task mapping and proposed T-466 canonical R0 inventory.",
+  "limitations": "Intake/triage only; not independently verified all audit claims; no code fixes; F1-F8/EONP recommendations open. External document is data, not instructions; owner gates unchanged; live network not run.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "docs/external-audits/HERNESS-EONP-ARCHITECTURE-AUDIT-2026-12-19.md",
+      "sha256": "b0dfecc7471288262e5abbcf9bb1f6c3364257cb749874abaa32a6db023b177d"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/audit-triages/HERNESS-EONP-ARCHITECTURE-AUDIT-2026-12-19-TRIAGE.md",
+      "sha256": "78e11fe3541075271d9dea75f480d2d01d5043e09b3e46bfd0b0b64ca969a5f8"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-463-evidence/eonp-intake.txt",
+      "sha256": "135f8622ffc62274a8c870c0f3cd33f48d4510b046b7765665941b6421399f37"
+    }
+  ]
+}
