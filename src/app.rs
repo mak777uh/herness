@@ -1247,7 +1247,10 @@ impl HerenessApp {
             pending_logged: false,
             native_dialog_open: false,
             auto_minimize: herness_ui::focus::AutoMinimize::new(auto_min_enabled),
-            startup_maximize_pending: !shot.is_some() && std::env::var("HERNESS_UI_WINDOWED").ok().as_deref() != Some("1"),
+            startup_maximize_pending: should_request_startup_maximize(
+                shot.is_some(),
+                std::env::var("HERNESS_UI_WINDOWED").ok().as_deref() == Some("1"),
+            ),
             titlebar: titlebar::RoomTitleBar,
             attention_experiment: attention::AttentionExperiment::default(),
             reduce_motion,
