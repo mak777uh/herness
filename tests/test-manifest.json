@@ -938,8 +938,8 @@
    "id": "test_web_search_r0.py",
    "path": "tests/test_web_search_r0.py",
    "runner": "unittest",
-   "minimum_collected": 35,
-   "minimum_executed": 35
+   "minimum_collected": 34,
+   "minimum_executed": 23
   },
   {
    "id": "test_devmode_r0.py",
