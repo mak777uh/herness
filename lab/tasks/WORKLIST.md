@@ -4,8 +4,8 @@
 Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T18:59:24Z`.
 
 ## Сводка
-- всего задач: 200
-- open: 7; active: 4; blocked: 62; done: 127
+- всего задач: 206
+- open: 13; active: 4; blocked: 62; done: 127
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -28,8 +28,20 @@
   - acceptance: Real tests temp fixtures + evidence/report; honest PASS/PARTIAL; no secrets/active root; owner 19.12: tools architecture from first principles (tool cells + verified bridges + tool map, safety/speed/parallelism), take useful audit items, optimize technically.
 - `T-492` · impact 4 · M · tie 990 — P1 DEXTER-1 0.8B VLA (Steelman Labs): research/eval/pilot plan for open-weight computer-use model (MCP/client/server) — mouse-action manipulator for browser-agent cell; NOT personal Chrome by default; no install without owner approval
   - acceptance: Research doc with honest limits, mapping to Herness adapter, prereg; no installation; evidence/report/commit.
+- `T-496` · impact 3 · M · tie 980 — P2 SCHEDULE-SEMANTICS: Herness timers -> DSH schedule.md semantics (durable delivery records/targets session|new_once|new, versioned storage compatibleVersions, fixed-rate anchor rules, downtime coalescing, kinds after/at/every/daily/weekly/cron/rrule)
+  - acceptance: Tests temp/no live network; report/evidence/commit; honest PASS/PARTIAL.
+- `T-497` · impact 3 · M · tie 979 — P2 TASKBOARD-REVISION-CAS: add revision/CAS + writeScopes advisory prefixes (+ optional event log/replay) to TaskBoard per DSH agent-team.md
+  - acceptance: Tests temp/no live network; report/evidence/commit; honest PASS/PARTIAL.
+- `T-498` · impact 3 · M · tie 978 — P2 SUBAGENT-TREE-STEER-RESUME: pure subagent tree model per DSH subagent.md — lineage/root, continuable vs one-shot/external, send_message admission, running => steer, absent continuable => cold-resume, listDescendants/drain; fake transport tests
+  - acceptance: Tests temp/no live network; report/evidence/commit; honest PASS/PARTIAL.
 - `T-494` · impact 3 · M · tie 940 — P2 DSH AGENT-TEAMS PILOT (isolated temp profile): evaluate @nanmicoder/dsh-agent-teams@0.1.34 (3.4k★ MIT; DAG, mailbox, Approve&Run, live Team UI) for persistent subagents — NOT on active desktop profile without owner OK
   - acceptance: Research + isolated temp-profile test plan/result; no active-profile install; report with version compat and risks; evidence.
+- `T-499` · impact 2 · M · tie 970 — P3 GOAL-EVENT-SOURCING-ACTIVATION: GoalRef {id,revision} CAS; durable phase separate from process-local activation/continuation consumer (DSH goal.md); tests
+  - acceptance: Tests temp/no live network; report/evidence/commit; honest PASS/PARTIAL.
+- `T-500` · impact 2 · M · tie 968 — P3 TYPED-TOOL-ERRORS-CONDITIONAL-TOOLS: typed tool-error codes in ToolRouter + policy-driven conditional tool visibility (DSH v0.2.2-rc.2 docs) + tests
+  - acceptance: Tests temp/no live network; report/evidence/commit; honest PASS/PARTIAL.
+- `T-501` · impact 2 · M · tie 966 — P3 SESSION-PROJECTION-STATUS: Herness agent/subagent/task status projection (DSH session-projection/status ideas; subagent visibility in UI) — design + pure helper
+  - acceptance: Tests temp/no live network; report/evidence/commit; honest PASS/PARTIAL.
 
 ## Активные
 
