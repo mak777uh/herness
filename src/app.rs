@@ -338,6 +338,14 @@ mod t340_gtd_tests {
             author: gtd::Author::Owner,
             at: at.to_string(),
             status: gtd::ItemStatus::New,
+            kind: gtd::ItemKind::Note,
+            raw: text.to_string(),
+            parent_id: String::new(),
+            source: gtd::ItemSource::QuickCapture,
+            why: String::new(),
+            links: vec![],
+            linked_goal: String::new(),
+            linked_note: String::new(),
         }
     }
 
@@ -348,6 +356,7 @@ mod t340_gtd_tests {
             why: "why".to_string(),
             goal_refs: vec![],
             task_refs: vec![],
+            note_refs: vec![],
             author: gtd::Author::Agent,
             at: "2026-12-18T15:00:00Z".to_string(),
         }
@@ -5270,7 +5279,7 @@ impl HerenessApp {
                                     .strong(),
                             );
                             ui.label(
-                                RichText::new("сырая мысль · автор — вы · статус new")
+                                RichText::new("мысль → заметка (kind note) · source quick_capture · raw = текст · статус new")
                                     .color(DIM)
                                     .size(herness_ui::typography::px(10.5)),
                             );
@@ -10730,6 +10739,17 @@ fn gtd_row_ui(
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 5.0;
                 ui.label(
+                    RichText::new(format!("[{}]", item.kind.label()))
+                        .color(ACCENT)
+                        .size(herness_ui::typography::px(10.5))
+                        .strong(),
+                );
+                ui.label(
+                    RichText::new(item.source.label())
+                        .color(DIM)
+                        .size(herness_ui::typography::px(9.5)),
+                );
+                ui.label(
                     RichText::new("●")
                         .color(state_color)
                         .size(herness_ui::typography::px(11.0)),
@@ -10857,11 +10877,34 @@ fn gtd_detail_ui(
                         .size(herness_ui::typography::px(11.0)),
                 );
                 ui.label(
-                    RichText::new(format!("сырая запись · status {}", item.status.label()))
+                    RichText::new(format!("{} · {} · status {}", item.kind.label(), item.source.label(), item.status.label()))
                         .color(DIM)
                         .size(herness_ui::typography::px(10.5)),
                 );
             });
+            if !item.why.trim().is_empty() {
+                ui.label(RichText::new(format!("почему: {}", item.why)).color(TEXT).size(herness_ui::typography::px(11.5)));
+            }
+            for link in &item.links {
+                ui.label(RichText::new(format!("ссылка: {link}")).color(ACCENT).size(herness_ui::typography::px(11.0)));
+            }
+            if !item.linked_goal.trim().is_empty() {
+                ui.label(RichText::new(format!("связанная цель: {}", item.linked_goal)).color(ACCENT).size(herness_ui::typography::px(11.0)));
+            }
+            if !item.linked_note.trim().is_empty() {
+                ui.label(RichText::new(format!("связанная заметка: {}", item.linked_note)).color(ACCENT).size(herness_ui::typography::px(11.0)));
+            }
+            if !item.parent_id.trim().is_empty() {
+                ui.label(RichText::new(format!("родительское сообщение: {}", item.parent_id)).color(DIM).size(herness_ui::typography::px(10.5)));
+            }
+            if !item.raw.trim().is_empty() && item.raw.trim() != item.text.trim() {
+                Frame::new().fill(theme::S1).stroke(Stroke::new(1.0, theme::BORDER_SUBTLE))
+                    .corner_radius(CornerRadius::same(6)).inner_margin(Margin::symmetric(8, 5))
+                    .show(ui, |ui| {
+                        ui.label(RichText::new("СЫРОЕ СООБЩЕНИЕ · raw").color(DIM).size(herness_ui::typography::px(9.5)).strong());
+                        ui.add(Label::new(RichText::new(&item.raw).color(TEXT).size(herness_ui::typography::px(11.0))).wrap());
+                    });
+            }
             ui.add_space(7.0);
             ui.label(
                 RichText::new(format!(
@@ -10941,6 +10984,7 @@ fn gtd_detail_ui(
                             );
                             gtd_refs_ui(ui, "ЦЕЛИ · goal_refs", &decision.goal_refs);
                             gtd_refs_ui(ui, "ЗАДАЧИ · task_refs", &decision.task_refs);
+                            gtd_refs_ui(ui, "ЗАМЕТКИ · note_refs", &decision.note_refs);
                         });
                     ui.add_space(4.0);
                 }

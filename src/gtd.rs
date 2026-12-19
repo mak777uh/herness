@@ -39,6 +39,52 @@ impl Author {
     }
 }
 
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq, Hash)]
+#[serde(rename_all = "snake_case")]
+pub enum ItemKind {
+    Task,
+    Note,
+}
+
+impl Default for ItemKind {
+    fn default() -> Self {
+        ItemKind::Note
+    }
+}
+
+impl ItemKind {
+    pub fn label(self) -> &'static str {
+        match self {
+            ItemKind::Task => "задача",
+            ItemKind::Note => "знание",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq, Hash)]
+#[serde(rename_all = "snake_case")]
+pub enum ItemSource {
+    QuickCapture,
+    Chat,
+    Audit,
+}
+
+impl Default for ItemSource {
+    fn default() -> Self {
+        ItemSource::QuickCapture
+    }
+}
+
+impl ItemSource {
+    pub fn label(self) -> &'static str {
+        match self {
+            ItemSource::QuickCapture => "быстрый захват",
+            ItemSource::Chat => "сообщение владельца",
+            ItemSource::Audit => "аудит владельца",
+        }
+    }
+}
+
 /// The immutable capture state is always `new`. Effective inbox state is
 /// derived from decisions (see `InboxState`).
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq, Hash)]
@@ -125,6 +171,58 @@ pub struct GtdItem {
     pub author: Author,
     pub at: String,
     pub status: ItemStatus,
+    /// T-357 / D-142: atomic inbox card kind task|note.
+    #[serde(default)]
+    pub kind: ItemKind,
+    /// Full original owner message (never lost when one message splits into atoms).
+    #[serde(default)]
+    pub raw: String,
+    /// Raw-message envelope id (`raw-*`) or parent item id; empty for plain quick capture.
+    #[serde(default)]
+    pub parent_id: String,
+    #[serde(default)]
+    pub source: ItemSource,
+    #[serde(default)]
+    pub why: String,
+    #[serde(default)]
+    pub links: Vec<String>,
+    #[serde(default)]
+    pub linked_goal: String,
+    #[serde(default)]
+    pub linked_note: String,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct RawMessage {
+    pub id: String,
+    pub text: String,
+    pub author: Author,
+    pub at: String,
+    #[serde(default)]
+    pub source: ItemSource,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct InboxAtom {
+    pub kind: ItemKind,
+    pub text: String,
+    pub why: String,
+    pub links: Vec<String>,
+    pub linked_goal: String,
+    pub linked_note: String,
+}
+
+impl InboxAtom {
+    pub fn task(text: impl Into<String>) -> Self {
+        Self { kind: ItemKind::Task, text: text.into(), why: String::new(),
+               links: Vec::new(), linked_goal: String::new(), linked_note: String::new() }
+    }
+
+    pub fn note(text: impl Into<String>) -> Self {
+        Self { kind: ItemKind::Note, text: text.into(), why: String::new(),
+               links: Vec::new(), linked_goal: String::new(), linked_note: String::new() }
+    }
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -137,6 +235,8 @@ pub struct GtdDecision {
     pub goal_refs: Vec<String>,
     #[serde(default)]
     pub task_refs: Vec<String>,
+    #[serde(default)]
+    pub note_refs: Vec<String>,
     pub author: Author,
     pub at: String,
 }
@@ -149,6 +249,8 @@ pub struct GtdFile {
     pub items: Vec<GtdItem>,
     #[serde(default)]
     pub decisions: Vec<GtdDecision>,
+    #[serde(default)]
+    pub raw_messages: Vec<RawMessage>,
 }
 
 impl Default for GtdFile {
@@ -163,6 +265,7 @@ impl GtdFile {
             schema: SCHEMA.to_string(),
             items: Vec::new(),
             decisions: Vec::new(),
+            raw_messages: Vec::new(),
         }
     }
 
@@ -233,10 +336,86 @@ impl GtdFile {
             author: Author::Owner,
             at: at.to_string(),
             status: ItemStatus::New,
+            kind: ItemKind::Note,
+            raw: text.to_string(),
+            parent_id: String::new(),
+            source: ItemSource::QuickCapture,
+            why: String::new(),
+            links: Vec::new(),
+            linked_goal: String::new(),
+            linked_note: String::new(),
         };
         self.items.push(item.clone());
         validate_file(self).map_err(GtdError::Validation)?;
         Ok(item)
+    }
+
+    /// T-357: append one raw owner message envelope plus its atomic task/note
+    /// cards. Raw text is duplicated into every card (`raw`) and retained once
+    /// in `raw_messages` (parent_id=raw-id), so a split can never lose it.
+    pub fn append_split(
+        &mut self,
+        raw_text: &str,
+        atoms: &[InboxAtom],
+        source: ItemSource,
+        at: &str,
+        raw_id: &str,
+    ) -> Result<(RawMessage, Vec<GtdItem>), GtdError> {
+        let raw_text = raw_text.trim();
+        if raw_text.is_empty() {
+            return Err(GtdError::Validation("сырое сообщение пустое".to_string()));
+        }
+        if raw_id.trim().is_empty() {
+            return Err(GtdError::Validation("id сырого сообщения пустой".to_string()));
+        }
+        if at.trim().is_empty() {
+            return Err(GtdError::Validation("at сообщения пустой".to_string()));
+        }
+        if self.raw_messages.iter().any(|m| m.id == raw_id)
+            || self.items.iter().any(|i| i.id == raw_id)
+        {
+            return Err(GtdError::Validation(format!("id {raw_id} уже существует")));
+        }
+        let mut fallback_atom = InboxAtom::note(raw_text);
+        fallback_atom.why = "fallback: автосплит не дал атомов — сообщение сохранено как заметка".into();
+        let fallback = [fallback_atom];
+        let atoms: &[InboxAtom] = if atoms.is_empty() { &fallback } else { atoms };
+        for (index, atom) in atoms.iter().enumerate() {
+            if atom.text.trim().is_empty() {
+                return Err(GtdError::Validation(format!("атом #{index}: пустой текст")));
+            }
+        }
+        let raw_message = RawMessage {
+            id: raw_id.to_string(),
+            text: raw_text.to_string(),
+            author: Author::Owner,
+            at: at.to_string(),
+            source,
+        };
+        self.raw_messages.push(raw_message.clone());
+        let mut items = Vec::new();
+        for atom in atoms {
+            let id = new_item_id(self);
+            let item = GtdItem {
+                id,
+                text: atom.text.trim().to_string(),
+                author: Author::Owner,
+                at: at.to_string(),
+                status: ItemStatus::New,
+                kind: atom.kind,
+                raw: raw_text.to_string(),
+                parent_id: raw_message.id.clone(),
+                source,
+                why: atom.why.trim().to_string(),
+                links: atom.links.iter().map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect(),
+                linked_goal: atom.linked_goal.trim().to_string(),
+                linked_note: atom.linked_note.trim().to_string(),
+            };
+            self.items.push(item.clone());
+            items.push(item);
+        }
+        validate_file(self).map_err(GtdError::Validation)?;
+        Ok((raw_message, items))
     }
 }
 
@@ -263,6 +442,46 @@ pub fn validate_file(file: &GtdFile) -> Result<(), String> {
         if item.at.trim().is_empty() {
             return Err(format!("входящее {}: пустой at", item.id));
         }
+        if item.raw.trim().is_empty() {
+            return Err(format!("входящее {}: пустой raw (сырое сообщение не должно теряться)", item.id));
+        }
+        if !item.why.is_empty() && item.why.trim().is_empty() {
+            return Err(format!("входящее {}: пустой why", item.id));
+        }
+        for link in &item.links {
+            if link.trim().is_empty() {
+                return Err(format!("входящее {}: пустая ссылка в links", item.id));
+            }
+        }
+        if !item.linked_goal.is_empty() && item.linked_goal.trim().is_empty() {
+            return Err(format!("входящее {}: пустой linked_goal", item.id));
+        }
+        if !item.linked_note.is_empty() && item.linked_note.trim().is_empty() {
+            return Err(format!("входящее {}: пустой linked_note", item.id));
+        }
+    }
+    let mut raw_ids = BTreeSet::new();
+    for (index, raw) in file.raw_messages.iter().enumerate() {
+        if raw.id.trim().is_empty() {
+            return Err(format!("сырое сообщение #{index}: пустой id"));
+        }
+        if !raw_ids.insert(raw.id.as_str()) {
+            return Err(format!("сырое сообщение {}: id повторяется", raw.id));
+        }
+        if raw.text.trim().is_empty() || raw.at.trim().is_empty() {
+            return Err(format!("сырое сообщение {}: пустой текст/at", raw.id));
+        }
+    }
+    for (index, item) in file.items.iter().enumerate() {
+        if !item.parent_id.trim().is_empty()
+            && !raw_ids.contains(item.parent_id.as_str())
+            && !ids.contains(item.parent_id.as_str())
+        {
+            return Err(format!(
+                "входящее {}: parent_id {} не найден среди raw_messages/items",
+                item.id, item.parent_id
+            ));
+        }
     }
     for (index, decision) in file.decisions.iter().enumerate() {
         if !ids.contains(decision.item_id.as_str()) {
@@ -284,15 +503,27 @@ pub fn validate_file(file: &GtdFile) -> Result<(), String> {
         if decision.at.trim().is_empty() {
             return Err(format!("решение #{index}: пустой at"));
         }
-        for reference in decision.goal_refs.iter().chain(decision.task_refs.iter()) {
+        for reference in decision.goal_refs.iter().chain(decision.task_refs.iter())
+            .chain(decision.note_refs.iter())
+        {
             if reference.trim().is_empty() {
                 return Err(format!(
-                    "решение #{index}: пустая ссылка в goal_refs/task_refs"
+                    "решение #{index}: пустая ссылка в goal_refs/task_refs/note_refs"
                 ));
             }
         }
     }
     Ok(())
+}
+
+/// T-340 files had no provenance fields. They stay readable: a legacy item's
+/// raw message is its own text, source quick_capture, kind note (serde defaults).
+pub fn normalize_legacy(file: &mut GtdFile) {
+    for item in &mut file.items {
+        if item.raw.trim().is_empty() {
+            item.raw = item.text.clone();
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -386,7 +617,7 @@ impl GtdStore {
         let stamp = file_stamp(&self.path);
         match fs::read_to_string(&self.path) {
             Ok(text) => {
-                let parsed = match serde_json::from_str::<GtdFile>(&text) {
+                let mut parsed = match serde_json::from_str::<GtdFile>(&text) {
                     Ok(file) => file,
                     Err(err) => {
                         let message = format!("gtd.json не разобран: {err}");
@@ -396,6 +627,7 @@ impl GtdStore {
                         return Err(message);
                     }
                 };
+                normalize_legacy(&mut parsed);
                 if let Err(err) = validate_file(&parsed) {
                     let message = format!("gtd.json не прошёл проверку: {err}");
                     self.file = None;
@@ -457,9 +689,10 @@ impl GtdStore {
         let stamp_before = file_stamp(&self.path);
         let mut file = match fs::read_to_string(&self.path) {
             Ok(text_on_disk) => {
-                let parsed = serde_json::from_str::<GtdFile>(&text_on_disk).map_err(|err| {
+                let mut parsed = serde_json::from_str::<GtdFile>(&text_on_disk).map_err(|err| {
                     GtdError::InvalidFile(format!("gtd.json не разобран: {err}"))
                 })?;
+                normalize_legacy(&mut parsed);
                 validate_file(&parsed).map_err(GtdError::InvalidFile)?;
                 parsed
             }
@@ -497,6 +730,63 @@ impl GtdStore {
         self.stamp = file_stamp(&self.path);
         Ok(item)
     }
+
+    /// T-357: atomically append one raw owner message + its atomic cards.
+    /// Re-reads fresh disk, fails FileChanged on concurrent edit; caller keeps
+    /// the original text. Never changes existing items/decisions/raw messages.
+    pub fn split_message(
+        &mut self,
+        raw_text: &str,
+        atoms: &[InboxAtom],
+        source: ItemSource,
+    ) -> Result<(RawMessage, Vec<GtdItem>), GtdError> {
+        for _ in 0..4 {
+            let stamp_before = file_stamp(&self.path);
+            let mut file = match fs::read_to_string(&self.path) {
+                Ok(text_on_disk) => {
+                    let mut parsed = serde_json::from_str::<GtdFile>(&text_on_disk).map_err(|err| {
+                        GtdError::InvalidFile(format!("gtd.json не разобран: {err}"))
+                    })?;
+                    normalize_legacy(&mut parsed);
+                    validate_file(&parsed).map_err(GtdError::InvalidFile)?;
+                    parsed
+                }
+                Err(err) if err.kind() == std::io::ErrorKind::NotFound => GtdFile::empty(),
+                Err(err) => return Err(GtdError::Io(format!("не прочитать {}: {err}", self.path.display()))),
+            };
+            let mut raw_id = format!("raw-{}", crate::room::rand_hex(6));
+            while file.raw_messages.iter().any(|m| m.id == raw_id)
+                || file.items.iter().any(|i| i.id == raw_id)
+            {
+                raw_id = format!("raw-{}", crate::room::rand_hex(6));
+            }
+            let at = now_utc();
+            let (raw, items) = file.append_split(raw_text, atoms, source, &at, &raw_id)?;
+            validate_file(&file).map_err(GtdError::InvalidFile)?;
+            let serialized = serde_json::to_string_pretty(&file)
+                .map_err(|err| GtdError::Io(err.to_string()))? + "\n";
+            if let Some(parent) = self.path.parent() {
+                fs::create_dir_all(parent)
+                    .map_err(|err| GtdError::Io(format!("не создать {}: {err}", parent.display())))?;
+            }
+            let tmp = self.path.with_extension("json.tmp");
+            fs::write(&tmp, serialized)
+                .map_err(|err| GtdError::Io(format!("не записать {}: {err}", tmp.display())))?;
+            if file_stamp(&self.path) != stamp_before {
+                let _ = fs::remove_file(&tmp);
+                continue;
+            }
+            fs::rename(&tmp, &self.path).map_err(|err| {
+                let _ = fs::remove_file(&tmp);
+                GtdError::Io(format!("не заменить {}: {err}", self.path.display()))
+            })?;
+            self.file = Some(file);
+            self.warning = None;
+            self.stamp = file_stamp(&self.path);
+            return Ok((raw, items));
+        }
+        Err(GtdError::FileChanged)
+    }
 }
 
 #[cfg(test)]
@@ -524,6 +814,7 @@ mod tests {
             why: why.to_string(),
             goal_refs: vec!["g-root".to_string()],
             task_refs: vec!["T-340".to_string()],
+            note_refs: vec![],
             author: Author::Agent,
             at: "2026-12-18T15:05:00Z".to_string(),
         }
@@ -737,5 +1028,96 @@ mod tests {
         }
         assert_eq!(store.file, Some(GtdFile::empty()));
         assert_eq!(store.file.as_ref().unwrap().open_count(), 0);
+    }
+
+    #[test]
+    fn t357_split_message_creates_atomic_task_and_note_with_full_raw_provenance() {
+        let path = temp_path("t357-split");
+        let mut store = GtdStore::load(&path);
+        let raw = "Сделать обзор до вечера. Заметка: владелец любит короткие отчёты.";
+        let mut task = InboxAtom::task("Сделать обзор до вечера");
+        task.why = "владелец просит результат сегодня".into();
+        task.links = vec!["docs/report.md".into()];
+        let note = InboxAtom::note("Владелец любит короткие отчёты");
+        let (message, items) = store
+            .split_message(raw, &[task, note], ItemSource::Chat)
+            .unwrap();
+        assert_eq!(message.text, raw);
+        assert_eq!(message.source, ItemSource::Chat);
+        assert_eq!(message.author, Author::Owner);
+        assert_eq!(items.len(), 2);
+        assert_eq!(items[0].kind, ItemKind::Task);
+        assert_eq!(items[1].kind, ItemKind::Note);
+        assert_eq!(items[0].raw, raw);
+        assert_eq!(items[1].raw, raw);
+        assert_eq!(items[0].parent_id, message.id);
+        assert_eq!(items[1].parent_id, message.id);
+        assert_eq!(items[0].source, ItemSource::Chat);
+        assert_eq!(items[0].why, "владелец просит результат сегодня");
+        assert_eq!(items[0].links, vec!["docs/report.md".to_string()]);
+        let file = store.file.as_ref().unwrap();
+        assert_eq!(file.raw_messages, vec![message]);
+        assert_eq!(file.items.len(), 2);
+        assert_eq!(file.open_count(), 2);
+        let reloaded = GtdStore::load(&path);
+        assert_eq!(reloaded.file.as_ref().unwrap().items.len(), 2);
+        assert_eq!(reloaded.file.as_ref().unwrap().raw_messages[0].text, raw);
+    }
+
+    #[test]
+    fn t357_split_without_atoms_never_loses_raw_input() {
+        let path = temp_path("t357-fallback");
+        let mut store = GtdStore::load(&path);
+        let raw = "Одно сырое сообщение без готовых атомов";
+        let (message, items) = store
+            .split_message(raw, &[], ItemSource::Audit)
+            .unwrap();
+        assert_eq!(message.source, ItemSource::Audit);
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0].kind, ItemKind::Note);
+        assert_eq!(items[0].text, raw);
+        assert_eq!(items[0].raw, raw);
+        assert_eq!(items[0].parent_id, message.id);
+        assert!(items[0].why.contains("fallback"));
+        assert_eq!(store.file.as_ref().unwrap().raw_messages.len(), 1);
+    }
+
+    #[test]
+    fn t357_parent_provenance_and_note_refs_are_validated() {
+        let mut file = GtdFile::empty();
+        file.append_split(
+            "Сырое", &[InboxAtom::task("Задача")], ItemSource::Chat,
+            "2026-12-18T15:00:00Z", "raw-1",
+        ).unwrap();
+        validate_file(&file).unwrap();
+        file.items[0].parent_id = "raw-missing".into();
+        assert!(validate_file(&file).is_err());
+        file.items[0].parent_id = "raw-1".into();
+        let mut d = decision("in-unknown", Outcome::Task, "почему");
+        d.note_refs = vec!["".into()];
+        file.decisions.push(d);
+        assert!(validate_file(&file).is_err());
+        assert!(file.raw_messages.iter().all(|m| !m.id.is_empty()));
+        // add_decision literals in existing tests compile via helper; note_refs defaults empty.
+    }
+
+    #[test]
+    fn t357_legacy_r1_items_without_provenance_stay_readable() {
+        let path = temp_path("t357-legacy");
+        let legacy = r#"{
+          "schema":"herness.gtd.r1",
+          "items":[{"id":"in-old","text":"Старая мысль","author":"owner","at":"2026-12-18T15:00:00Z","status":"new"}],
+          "decisions":[{"item_id":"in-old","outcome":"reference","why":"старое решение","author":"agent","at":"2026-12-18T15:01:00Z"}]
+        }"#;
+        fs::write(&path, legacy).unwrap();
+        let store = GtdStore::load(&path);
+        let file = store.file.as_ref().expect("legacy r1 loads");
+        let item = file.item("in-old").unwrap();
+        assert_eq!(item.kind, ItemKind::Note);
+        assert_eq!(item.raw, "Старая мысль");
+        assert_eq!(item.source, ItemSource::QuickCapture);
+        assert_eq!(item.parent_id, "");
+        assert_eq!(file.raw_messages.len(), 0);
+        assert_eq!(file.state("in-old"), Some(InboxState::Triaged));
     }
 }
