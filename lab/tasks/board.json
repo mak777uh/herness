@@ -4430,7 +4430,7 @@
 "id": "T-413",
 "title": "Python tool trust boundary: unknown tool -> typed refusal (not ShellTool); LiveProvider all tool calls/IDs + malformed args protocol error",
 "kind": "fix",
-"goal": "F-01/F-02 confirmed micro. Unknown tool must fail before ShellTool; negative test no file side effect. LiveProvider must keep all tool calls, real IDs, malformed JSON protocol error (not {\"command\":\"\"}). Tests fake client two calls/broken JSON.",
+"goal": "F-01/F-02 confirmed micro. Unknown tool must fail before ShellTool; negative test no file side effect. LiveProvider must keep all tool calls, real IDs, malformed JSON protocol error (not {\"command\":\"\"}). Tests fake client two calls/broken JSON. OWNER 19.12: after current Alibaba/Qwen-Cloud token-plan quota is nearly exhausted (98%), switch agents to the same Qwen Cloud subscription as lead, do not interrupt in-flight tasks mid-run; plan provider/model switch at task boundaries, no secrets printed. dispatch.json currently has no provider/model fields — this is an owner policy note, not auto-config.",
 "acceptance": "Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.",
 "status": "claimed",
 "owner": "herness-dev",
