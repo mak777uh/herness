@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T02:30:42Z",
+"updated_at": "2026-12-19T02:36:42Z",
 "tasks": [
 {
 "id": "T-201",
@@ -2933,7 +2933,7 @@
 {
 "kind": "file",
 "ref": "tests/test_t379_board_archive.py",
-"sha256": "f6d1ac335424181c1d93b20afd268846a6cae8231c0de86e19f16dd65d40497f"
+"sha256": "45c2063041689093984832fca229628e88bb484c69cc3b8cee448d26edfc1a0d"
 },
 {
 "kind": "file",
@@ -2964,6 +2964,11 @@
 "kind": "file",
 "ref": "lab/tasks/T-379-evidence/verify.log",
 "sha256": "66218a05b31fc12f0fb6657fc7b107f527d08aca337515d6fe6860ce913680e8"
+},
+{
+"kind": "file",
+"ref": "tests/test-manifest.json",
+"sha256": "0c7bf72677e011fb3b5bffe986d2fd9429ad15ae37864ea31afaa1b3cf7c104d"
 }
 ],
 "limitations": "Lossless archive changes storage only; one unrelated T-263 saved-row strict test failure in tests/test_contracts.py (86/87 pass). Archived tasks are read-only via TaskBoard.task; restore to active board not implemented. ui_impact=no; no new powers.",

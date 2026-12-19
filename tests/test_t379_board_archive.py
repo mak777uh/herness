@@ -70,6 +70,11 @@ def test_archive_lossless_lookup_and_bloat() -> None:
         assert TaskBoard.load(path).task("T-902").status == "done"
 
 
-if __name__ == "__main__":
+def main() -> int:
     test_archive_lossless_lookup_and_bloat()
     print("ok test_t379_board_archive")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
