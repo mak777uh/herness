@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T03:38:41Z",
+"updated_at": "2026-12-19T03:41:09Z",
 "tasks": [
 {
 "id": "T-201",
@@ -3664,13 +3664,13 @@
 "kind": "build",
 "goal": "P0 truth in architecture: Landlock claim mismatch + two-substrate Windows/Linux model + verified-on evidence field. Полный scope/acceptance: docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md (Full audit 19.12).",
 "acceptance": "Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "herness-dev",
 "impact": 5,
 "cost": "M",
 "tie": 997,
 "created_at": "2026-12-19T02:03:09Z",
-"claimed_at": null,
+"claimed_at": "2026-12-19T03:41:09Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
