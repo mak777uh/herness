@@ -999,7 +999,6 @@ class TaskBoard:
         if task.owner != owner:
             raise TaskProtocolError(f"{task_id}: владелец {owner!r} не совпадает с {task.owner!r}")
         _require_ui_classified(task, "finish")
-        _require_agent_classified(task, "finish")
         if not isinstance(result, dict):
             raise TaskProtocolError("result: ожидался объект")
         evidence_data = result.get("evidence", [])
@@ -1020,6 +1019,10 @@ class TaskBoard:
                 task.ui_note = result.get("ui_note")
             if "ui_evidence" in result:
                 task.ui_evidence = result.get("ui_evidence")
+            if "agent_impact" in result:
+                task.agent_impact = result.get("agent_impact")
+                task.agent_note = result.get("agent_note")
+                task.agent_evidence = result.get("agent_evidence")
             task.verdict = result.get("verdict")
             task.evidence = parsed_evidence
             task.limitations = result.get("limitations")
@@ -1029,6 +1032,8 @@ class TaskBoard:
             task.finished_at = result.get("finished_at") or utc_now()
             task.status = "done"
             self.updated_at = utc_now()
+            if task.agent_impact == "unknown" and "agent_impact" not in result:
+                _require_agent_classified(task, "finish")
             if task.verdict == "PASS" and task.ui_impact == "yes":
                 require_t377_pass(task.ui_evidence)
             task.validate()
