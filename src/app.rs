@@ -890,6 +890,8 @@ pub struct HerenessApp {
     native_dialog_open: bool,
     /// BUG-010/task-51: авто-сворачивание при потере фокуса (D-77).
     auto_minimize: herness_ui::focus::AutoMinimize,
+    /// One-shot request: maximize the main window on the first real frame (never in screenshots).
+    startup_maximize_pending: bool,
     titlebar: titlebar::RoomTitleBar,
     /// T-380: A/B focus/restore counter machine + attention metrics in state.
     attention_experiment: attention::AttentionExperiment,
@@ -1245,6 +1247,7 @@ impl HerenessApp {
             pending_logged: false,
             native_dialog_open: false,
             auto_minimize: herness_ui::focus::AutoMinimize::new(auto_min_enabled),
+            startup_maximize_pending: !shot.is_some() && std::env::var("HERNESS_UI_WINDOWED").ok().as_deref() != Some("1"),
             titlebar: titlebar::RoomTitleBar,
             attention_experiment: attention::AttentionExperiment::default(),
             reduce_motion,
@@ -7841,6 +7844,10 @@ fn chat_path_unused() {}
 
 impl eframe::App for HerenessApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        if self.startup_maximize_pending {
+            self.startup_maximize_pending = false;
+            ui.ctx().send_viewport_cmd(egui::ViewportCommand::Maximized(true));
+        }
         herness_ui::ask_user::set_ui_root(self.root.clone());
         let ctx = ui.ctx().clone();
         herness_ui::typography::set_scale_percent(self.store.state.settings.text_scale);
