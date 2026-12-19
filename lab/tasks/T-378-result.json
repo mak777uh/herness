@@ -1,0 +1,39 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "Slice 1: blended alpha-tint contrast measurement (blend_over + 15 tint pairs text>=4.5/component>=3.0) and focus ring/border measurements pass in theme:: tests 2/2; translucent hairline gap honestly measured (<3). Not done: target-size/keyboard/motion/CVD/screen-reader sweeps, live CUA.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-378-evidence/lib-t378-theme.log",
+      "rc": 0,
+      "sha256": "5e391ab2e808ea5804c5ec64a6a48740cc334355d5f31d5bf9566eafa613d998"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-378-evidence/lib-theme-reg.log",
+      "rc": 0,
+      "sha256": "d11d29f7d953b9ad62ed5ae98c971209a190f7f5e1511bbfc94047a8a3400981"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-378-evidence/lib-a11y-reg.log",
+      "rc": 101,
+      "sha256": "ca882302ad2a0df61a20dff9b8a30c06a7525ebffce15d4554f392f0388afee4"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness-ui-rs\\src\\theme.rs",
+      "sha256": "d1d74e9a574522619c96f4e7b2345c6d20d89e59184a830a4da384499840946e"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-378-EXECUTOR.md",
+      "sha256": "b49ecb7502fedab1b7ff777f587603fac153dd9bec6451d052e4f48e4a98563a"
+    }
+  ],
+  "limitations": "Measurement slice only; no full WCAG claim; translucent focus hairline gap documented; no live screenshots; a11y:: regression has pre-existing epaint failure.",
+  "ui_evidence": "Measurement/calculation slice (no visual redesign): Visual: not evaluated live (only color contrast calculations); Interaction: not run; Usability: not run; live CUA not run — limitation. Evidence: lib-t378-theme.log 2/2 + lib-theme-reg.log 8/8; report lab/reports/T-378-EXECUTOR.md; source C:/111/herness-ui-rs/src/theme.rs.",
+  "commit": "e1d9151",
+  "agent_impact": "no",
+  "agent_note": "ui-only color contrast measurement tests in theme.rs; не влияет на агентские контракты — изменения только в локальной палитре/тестах оформления"
+}

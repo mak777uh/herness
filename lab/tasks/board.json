@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T11:20:01Z",
+"updated_at": "2026-12-19T11:22:40Z",
 "tasks": [
 {
 "id": "T-201",
@@ -3498,25 +3498,57 @@
 "kind": "build",
 "goal": "UI audit §4: measure contrast/target sizes/keyboard nav/focus; respect reduced-motion; minimal animation only for real activity; no color-only status; honest WCAG/screenreader gap; prioritized fixes; no redecorating palette; live evidence. Do not claim WCAG PASS without measurement. UI code review 19.12: add blended alpha-tint contrast test in theme.rs; CVD tab-status check; per-message accessible name (T-384); confirm focus trap belongs T-382. UI static audit 4.6: add composer focus/border contrast measurements, TEXT_CAPTION S3 4.4289, focus/nonfocus 1.5062; native WCAG2ICT advisory (not certification). UI-REVIEW artifact P1 blended contrast: all 26 pairs PASS now; blend_over test; contrast not full WCAG; native WCAG2ICT advisory.\n[MERGED T-388] UI static audit 4.6: focus frame composer #48484A/BG 1.9985 (1px), focus vs nonfocus 1.5062, FOCUS #9BB1CC/BG 8.2973; TEXT_CAPTION on S3 4.4289 invalid; verify actual rendered states; use FOCUS 2px/other clear indicator, stable boundaries where only recognition; do not globally lighten borders; add blended token tests; WCAG non-text 3:1 orientation, Focus Appearance AAA not claimed AA; report measured.",
 "acceptance": "UI audit 19.12; lead review; smallest tested slice; no new powers; report/commit; follow UI-IMPACT-POLICY. See docs/AGENT-ENV-UI-AUDIT-TRIAGE-20261219.md.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-ui",
 "impact": 3,
 "cost": "M",
 "tie": 964,
 "created_at": "2026-12-19T01:20:57Z",
 "claimed_at": "2026-12-19T11:20:01Z",
-"finished_at": null,
+"finished_at": "2026-12-19T11:22:39Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-378-evidence/lib-t378-theme.log",
+"rc": 0,
+"sha256": "5e391ab2e808ea5804c5ec64a6a48740cc334355d5f31d5bf9566eafa613d998"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-378-evidence/lib-theme-reg.log",
+"rc": 0,
+"sha256": "d11d29f7d953b9ad62ed5ae98c971209a190f7f5e1511bbfc94047a8a3400981"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-378-evidence/lib-a11y-reg.log",
+"rc": 101,
+"sha256": "ca882302ad2a0df61a20dff9b8a30c06a7525ebffce15d4554f392f0388afee4"
+},
+{
+"kind": "file",
+"ref": "C:\\111\\herness-ui-rs\\src\\theme.rs",
+"sha256": "d1d74e9a574522619c96f4e7b2345c6d20d89e59184a830a4da384499840946e"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-378-EXECUTOR.md",
+"sha256": "b49ecb7502fedab1b7ff777f587603fac153dd9bec6451d052e4f48e4a98563a"
+}
+],
+"limitations": "Measurement slice only; no full WCAG claim; translucent focus hairline gap documented; no live screenshots; a11y:: regression has pre-existing epaint failure.",
+"reason": "Slice 1: blended alpha-tint contrast measurement (blend_over + 15 tint pairs text>=4.5/component>=3.0) and focus ring/border measurements pass in theme:: tests 2/2; translucent hairline gap honestly measured (<3). Not done: target-size/keyboard/motion/CVD/screen-reader sweeps, live CUA.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "yes",
-"ui_note": "Accessibility/motion audit and priority fixes."
+"ui_note": "Accessibility/motion audit and priority fixes.",
+"ui_evidence": "Measurement/calculation slice (no visual redesign): Visual: not evaluated live (only color contrast calculations); Interaction: not run; Usability: not run; live CUA not run — limitation. Evidence: lib-t378-theme.log 2/2 + lib-theme-reg.log 8/8; report lab/reports/T-378-EXECUTOR.md; source C:/111/herness-ui-rs/src/theme.rs.",
+"agent_impact": "no",
+"agent_note": "ui-only color contrast measurement tests in theme.rs; не влияет на агентские контракты — изменения только в локальной палитре/тестах оформления"
 },
 {
 "id": "T-379",
@@ -4733,13 +4765,13 @@
 "kind": "build",
 "goal": "System audit H-026/H-027: goal_step returns Done on string marker «ЦЕЛЬ ДОСТИГНУТА»; separate agent_declared_complete vs verified_complete; show both in UI; marker not proof, use T-347 acceptance. Vision model/Reasoning effort controls not wired to room; read-only/experimental with scope or connect after test; no fake settings. No new powers. H-027 ownership: settings honesty now T-387; T-399 scope only goal_step.",
 "acceptance": "System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "executor-ui",
 "impact": 3,
 "cost": "M",
 "tie": 960,
 "created_at": "2026-12-19T01:58:30Z",
-"claimed_at": null,
+"claimed_at": "2026-12-19T11:22:40Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
