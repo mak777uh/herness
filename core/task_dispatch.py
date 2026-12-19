@@ -64,8 +64,31 @@ def _message(task, agent: str) -> str:
     )
 
 
+def agent_quota_blocked(agent: str) -> str | None:
+    """Return a reason if an agent is known to be quota-blocked (owner policy).
+
+    The durable marker is an operator-owned file in the workspace: an env var
+    HERNESS_AGENT_QUOTA_BLOCKED (comma-separated agent ids) or a file at
+    lab/tasks/agent-quota-blocked.<agent>.txt.  It is not a new power: dispatch
+    simply skips assigning tasks to an agent that cannot run until the operator
+    clears the marker after switching the provider.
+    """
+    import os
+    from pathlib import Path as _Path
+    env = os.environ.get("HERNESS_AGENT_QUOTA_BLOCKED", "").strip()
+    if agent in {piece.strip() for piece in env.split(",") if piece.strip()}:
+        return "HERNESS_AGENT_QUOTA_BLOCKED"
+    marker = _Path(__file__).resolve().parents[1] / "lab" / "tasks" / f"agent-quota-blocked.{agent}.txt"
+    if marker.exists():
+        return marker.read_text(encoding="utf-8", errors="replace").strip() or "quota-blocked marker"
+    return None
+
+
 def _plan_assignments(board: TaskBoard, agent_list: list[str], max_per_agent: int) -> list[dict]:
     """Claim ready open tasks in-memory and return assignment rows (no IO)."""
+    blocked_reasons = {agent: agent_quota_blocked(agent) for agent in agent_list}
+    agent_list = [agent for agent in agent_list if not blocked_reasons.get(agent)]
+
     done_ids = {task.id for task in board.tasks if task.status in CLOSED_STATUSES}
     candidates = [
         task for task in board.tasks
