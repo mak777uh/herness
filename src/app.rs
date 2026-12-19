@@ -2885,12 +2885,9 @@ impl HerenessApp {
                 }
             }
             auto_triage::TriageKind::Task => {
-                let item_id = self.gtd.file.as_ref().and_then(|f| f.items.iter().rev().find(|i| i.parent_id == receipt_raw_id || i.parent_id == receipt_source_id || i.id == receipt_raw_id || i.id == receipt_source_id).map(|i| i.id.clone()));
-                if let Some(item_id) = item_id {
-                    match self.gtd.owner_correct(&item_id, gtd::Outcome::Task, "авторазбор: похоже на задачу (маркер императива)") {
-                        Ok(_) => {}
-                        Err(e) => herness_ui::log_line(&format!("auto-triage: решение task не записано: {e}")),
-                    }
+                match self.gtd.triage_raw_message(receipt_raw_id, text, gtd::Outcome::Task, "авторазбор: похоже на задачу (маркер императива)") {
+                    Ok(_) => {}
+                    Err(e) => herness_ui::log_line(&format!("auto-triage: решение task не записано: {e}")),
                 }
                 // Also create a real board task (pending, normal priority) in current project.
                 let main_id = self.current_main_id();
@@ -2904,9 +2901,8 @@ impl HerenessApp {
                 }
             }
             auto_triage::TriageKind::Ignore => {
-                let item_id = self.gtd.file.as_ref().and_then(|f| f.items.iter().rev().find(|i| i.parent_id == receipt_raw_id || i.parent_id == receipt_source_id || i.id == receipt_raw_id || i.id == receipt_source_id).map(|i| i.id.clone()));
-                if let Some(item_id) = item_id {
-                    let _ = self.gtd.owner_correct(&item_id, gtd::Outcome::Ignored, "авторазбор: низкая значимость/подтверждение (можно переоткрыть как задачу)");
+                if let Err(e) = self.gtd.triage_raw_message(receipt_raw_id, text, gtd::Outcome::Ignored, "авторазбор: низкая значимость/подтверждение (можно переоткрыть как задачу)") {
+                    herness_ui::log_line(&format!("auto-triage: решение ignored не записано: {e}"));
                 }
             }
         }
