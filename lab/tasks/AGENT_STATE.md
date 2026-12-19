@@ -1,11 +1,11 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T11:36:17Z`; задач: 143; open: 7; active: 3; blocked: 62; done: 71; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T11:39:45Z`; задач: 143; open: 6; active: 3; blocked: 62; done: 72; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-420` — Build/room integrity: stamp hashes ALL inputs, check rejects extra files, path canonicalization, wsl argv quoting/unique dirs, accept-run stale journal check
-- acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
+- `T-367` — Continuity Protocol R0: verified continuation state and handoff between executors (Phase 8; D-148)
+- acceptance: AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.
 
 ## Активные
 

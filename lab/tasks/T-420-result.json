@@ -1,0 +1,32 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "Slice 1: build_room stamp_fresh covers all manifest copy inputs (missing → stale), check() safe ./ normalization (dotfiles kept) and rejects unexpected extra files; unittests 2/2 + --stamp-fresh rc0. Not done: accept-run stale fail before side effects, wsl argv quoting/unique dirs, first-journal-remove checks.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-420-evidence/unittest-t420-build-room.log",
+      "rc": 0,
+      "sha256": "05c4782c32425ed4113c077a63efb92ab396327ea9cc7b2dd312284150a9c6a3"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-420-evidence/test_t420_build_room.py",
+      "sha256": "7342ccfa84a814cd319cb17f38131d4de7de0a9fd5e4de8f023f579ecc996104"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness\\bin\\build_room.py",
+      "sha256": "25e076e5b460bb278ded6759a36af4bd204309a37c2a725642b01271e3384ab7"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-420-EXECUTOR.md",
+      "sha256": "368c438184ecd4cf49d5a9ac03c7d7384c1f5ab1e5e6726883e312b99b93c0c9"
+    }
+  ],
+  "limitations": "PARTIAL: accept-run.ps1 and wsl quoting/unique-dir/journal-remove not changed; no WSL full check; build_room only.",
+  "ui_evidence": "Backend build/room integrity task (no UI). Evidence unittest-t420-build-room.log 2/2 + build_room.py --stamp-fresh rc0; report lab/reports/T-420-EXECUTOR.md; source C:/111/herness/bin/build_room.py.",
+  "commit": "2f38f414",
+  "agent_impact": "no",
+  "agent_note": "build_room.py is internal build/room tooling; не влияет на агентские контракты задач/UI"
+}

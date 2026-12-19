@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T11:37:38Z",
+"updated_at": "2026-12-19T11:39:45Z",
 "tasks": [
 {
 "id": "T-201",
@@ -2837,13 +2837,13 @@
 "kind": "build",
 "goal": "P1/P2 after Context API. Compute continuation_state from task state/history/revisions/submissions/verification/evidence/dependencies/lease; separate reported vs verified; new executor gets ContextPack + open work + next_safe_action; check stale revisions/unread comments/lease generation/unresolved side effects; reuse T-347/T-352/T-353/T-355; no auto-reaper/new agents.",
 "acceptance": "AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "executor-ui",
 "impact": 4,
 "cost": "L",
 "tie": 968,
 "created_at": "2026-12-19T01:12:34Z",
-"claimed_at": null,
+"claimed_at": "2026-12-19T11:39:45Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -6160,25 +6160,50 @@
 "kind": "fix",
 "goal": "F-16/F-17/F-21/F-25/F-26. build_room.stamp_fresh include CLAIMS.md/NOT-CLAIMED.md/lab/failures/runs/dump/history/gitlog; accept-run fails stale before side effects; check rejects unexpected extra file and .env path canonicalization not lstrip; wsl argv quoting/unique per-run dirs; first journal remove checked before side effects. Tests.",
 "acceptance": "Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-ui",
 "impact": 4,
 "cost": "M",
 "tie": 960,
 "created_at": "2026-12-19T04:50:12Z",
 "claimed_at": "2026-12-19T11:37:38Z",
-"finished_at": null,
+"finished_at": "2026-12-19T11:39:45Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-420-evidence/unittest-t420-build-room.log",
+"rc": 0,
+"sha256": "05c4782c32425ed4113c077a63efb92ab396327ea9cc7b2dd312284150a9c6a3"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-420-evidence/test_t420_build_room.py",
+"sha256": "7342ccfa84a814cd319cb17f38131d4de7de0a9fd5e4de8f023f579ecc996104"
+},
+{
+"kind": "file",
+"ref": "C:\\111\\herness\\bin\\build_room.py",
+"sha256": "25e076e5b460bb278ded6759a36af4bd204309a37c2a725642b01271e3384ab7"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-420-EXECUTOR.md",
+"sha256": "368c438184ecd4cf49d5a9ac03c7d7384c1f5ab1e5e6726883e312b99b93c0c9"
+}
+],
+"limitations": "PARTIAL: accept-run.ps1 and wsl quoting/unique-dir/journal-remove not changed; no WSL full check; build_room only.",
+"reason": "Slice 1: build_room stamp_fresh covers all manifest copy inputs (missing → stale), check() safe ./ normalization (dotfiles kept) and rejects unexpected extra files; unittests 2/2 + --stamp-fresh rc0. Not done: accept-run stale fail before side effects, wsl argv quoting/unique dirs, first-journal-remove checks.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Build/CI scripts; no UI."
+"ui_note": "Build/CI scripts; no UI.",
+"ui_evidence": "Backend build/room integrity task (no UI). Evidence unittest-t420-build-room.log 2/2 + build_room.py --stamp-fresh rc0; report lab/reports/T-420-EXECUTOR.md; source C:/111/herness/bin/build_room.py.",
+"agent_impact": "no",
+"agent_note": "build_room.py is internal build/room tooling; не влияет на агентские контракты задач/UI"
 },
 {
 "id": "T-421",

@@ -1,23 +1,21 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T11:36:17Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T11:39:45Z`.
 
 ## Сводка
 - всего задач: 143
-- open: 7; active: 3; blocked: 62; done: 71
+- open: 6; active: 3; blocked: 62; done: 72
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-420` — Build/room integrity: stamp hashes ALL inputs, check rejects extra files, path canonicalization, wsl argv quoting/unique dirs, accept-run stale journal check
-  - goal: F-16/F-17/F-21/F-25/F-26. build_room.stamp_fresh include CLAIMS.md/NOT-CLAIMED.md/lab/failures/runs/dump/history/gitlog; accept-run fails stale before side effects; check rejects unexpected extra file and .env path canonicalization not lstrip; wsl argv quoting/unique per-run dirs; first journal remove checked before side effects. Tests.
-  - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
+- `T-367` — Continuity Protocol R0: verified continuation state and handoff between executors (Phase 8; D-148)
+  - goal: P1/P2 after Context API. Compute continuation_state from task state/history/revisions/submissions/verification/evidence/dependencies/lease; separate reported vs verified; new executor gets ContextPack + open work + next_safe_action; check stale revisions/unread comments/lease generation/unresolved side effects; reuse T-347/T-352/T-353/T-355; no auto-reaper/new agents.
+  - acceptance: AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-420` · impact 4 · M · tie 960 — Build/room integrity: stamp hashes ALL inputs, check rejects extra files, path canonicalization, wsl argv quoting/unique dirs, accept-run stale journal check
-  - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
 - `T-367` · impact 4 · L · tie 968 — Continuity Protocol R0: verified continuation state and handoff between executors (Phase 8; D-148)
   - acceptance: AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.
 - `T-396` · impact 3 · S · tie 967 — Security P1: head candidate dispatch branch + tests before admission; HSJ3 authenticity wording not cryptographic proof
@@ -166,6 +164,7 @@
 
 ## Закрытые (последние)
 
+- `T-420` — PARTIAL · 2026-12-19T11:39:45Z — Build/room integrity: stamp hashes ALL inputs, check rejects extra files, path canonicalization, wsl argv quoting/unique dirs, accept-run stale journal check
 - `T-397` — PARTIAL · 2026-12-19T11:36:17Z — P2 module extraction by boundaries + cross-language parity map (app.rs, loopmod.rs, task_protocol.py, knowledge_refs.py)
 - `T-384` — PARTIAL · 2026-12-19T11:33:25Z — UI P3 polish batch: type-scale gate, galley button width, Details width, env path privacy, copy/time, single live indicator, README/a11y name, slider presets, empty state
 - `T-423` — PASS · 2026-12-19T11:29:07Z — Stream/test oracle: malformed/unpaired stream cases around last_tool; canonical Rust fixture exact expected events
@@ -185,7 +184,6 @@
 - `T-425` — PASS · 2026-12-19T10:43:06Z — Release/CI provenance: SHA-pinned actions/toolchain, no curl|sh, split publish perms, no git mutation in build, actual ref/dirty state, immutable stable vs rolling, source tarball
 - `T-422` — PASS · 2026-12-19T10:39:07Z — Automation truth: lead_cycle E2E selection by content/run identity/verdict/freshness; Check ok/info/warn/unknown/not_run; overall not OK if deployed UI unverified
 - `T-374` — PARTIAL · 2026-12-19T10:36:37Z — Full UI audit R2 per owner concept: fresh screens/source/live CUA, VF-343 recheck, prioritized fix queue with acceptance criteria (no redesign)
-- `T-387` — PASS · 2026-12-19T10:34:37Z — UI P1/P2 message roles + model chip honesty + accessible names/custom controls/keyboard
 
 ## Stuck-guard
 
