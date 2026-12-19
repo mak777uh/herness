@@ -1,0 +1,14 @@
+{"elapsed_ms": 354.66, "kind": "recovery", "name": "child/journal_torn", "status": "FAIL: AssertionError: ('journal_torn', 43, '')"}
+{"elapsed_ms": 352.81, "kind": "recovery", "name": "child/index_torn", "status": "FAIL: AssertionError: ('index_torn', 43, '')"}
+{"elapsed_ms": 293.138, "kind": "refusal", "name": "child/host_anchor_torn", "status": "FAIL: AssertionError: ('host_torn', 43, '')"}
+{"elapsed_ms": 346.574, "kind": "recovery", "name": "child/terminate_replacement", "status": "FAIL: AssertionError: T407_READY READY"}
+{"elapsed_ms": 131.518, "kind": "refusal", "name": "tamper/corrupt_middle", "record": {"chain_ok": false, "not_silently_repaired": true, "quarantine_keeps_corrupt_candidate": false, "refusal": "COMMITTED_EVIDENCE_PREFIX_CHANGED"}, "status": "refusal_ok"}
+{"elapsed_ms": 132.711, "kind": "recovery", "name": "tamper/hash_and_receipt", "status": "FAIL: Refusal: POST_JOURNAL_CHAIN_INVALID: хеш события не совпал"}
+{"elapsed_ms": 134.275, "kind": "recovery", "name": "modes/self_owner_external", "status": "FAIL: Refusal: POST_JOURNAL_CHAIN_INVALID: хеш события не совпал"}
+{"elapsed_ms": 113.655, "kind": "recovery", "name": "missing_or_stale_projection", "status": "FAIL: FileNotFoundError: [Errno 2] No such file or directory: 'C:\\\\Users\\\\Admin\\\\Documents\\\\Qoder\\\\2026-11-23\\\\59e41fc7\\\\herness\\\\t407-75syfkn3\\\\delete_projection\\\\projection.json'"}
+{"elapsed_ms": 235.933, "kind": "refusal", "name": "missing_backup/no_silent_repair", "record": {"bytes_changed_after_refusal": false, "hash_only_recovery_forbidden": true, "refusal": "NO_VERIFIED_BACKUP"}, "status": "refusal_ok"}
+{"elapsed_ms": 124.043, "kind": "refusal", "name": "wrong_signer_and_lease_fencing", "status": "FAIL: Refusal: POST_JOURNAL_CHAIN_INVALID: хеш события не совпал"}
+{"elapsed_ms": 326.923, "kind": "writer", "name": "real_child_replay_after_stage_crash", "status": "FAIL: AssertionError: ('crash_after_stage', 43, '')"}
+{"elapsed_ms": 318.418, "kind": "writer", "name": "real_child_replay_after_commit_crash", "status": "FAIL: AssertionError: ('crash_after_stage', 43, '')"}
+{"elapsed_ms": 362.682, "kind": "writer", "name": "real_child_partial_recovery_holds_fence", "status": "FAIL: AssertionError: ('crash_before_stage', 43, '')"}
+{"elapsed_ms": 346.016, "kind": "writer", "name": "real_child_missing_evidence_backup", "status": "FAIL: AssertionError: ('crash_before_stage', 43, '')"}

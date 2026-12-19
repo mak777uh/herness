@@ -1,0 +1,31 @@
+{
+ "suite": "T-407 Dynamic Recovery R0",
+ "scope": "t407-recovery-r0/1",
+ "runs": 1,
+ "cases_per_run": 14,
+ "passed": 2,
+ "failed": 12,
+ "returncode": 1,
+ "cases_sha256": "352b80d20d7b2aca1da216791f390c5acd0f37a1cdb0282724c8902e454112b9",
+ "elapsed_s": 3.721,
+ "platform": "Windows-11-10.0.26300-SP0",
+ "python": "3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)]",
+ "python_executable": "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+ "command": [
+  "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+  "-B",
+  "tests/t407_dynamic_recovery.py",
+  "--out",
+  "C:/111/herness/lab/tasks/T-407-evidence",
+  "--runs",
+  "1"
+ ],
+ "not_claimed": [
+  "production Recovery",
+  "crash-consistent disk/ext4 rename durability",
+  "host independent trust anchor",
+  "secure production lease/owner authentication",
+  "measured production MTTR",
+  "automatic repair on torn host anchor"
+ ]
+}

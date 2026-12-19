@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T08:12:11Z",
+"updated_at": "2026-12-19T08:29:50Z",
 "tasks": [
 {
 "id": "T-201",
@@ -4247,19 +4247,65 @@
 "kind": "build",
 "goal": "P1 dynamic recovery proof prereg: kill -9 mid-run, corrupt journal tail, delete projection; time-to-restore, SELF/OWNER/EXTERNAL modes; no silent repair. Полный scope/acceptance: docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md (Full audit 19.12).",
 "acceptance": "Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.",
-"status": "claimed",
+"status": "done",
 "owner": "qwen-evidence",
 "impact": 4,
 "cost": "M",
 "tie": 979,
 "created_at": "2026-12-19T02:03:09Z",
 "claimed_at": "2026-12-19T08:12:11Z",
-"finished_at": null,
+"finished_at": "2026-12-19T08:29:50Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "test",
+"ref": "tests/t407_dynamic_recovery.py primary raw run 2/14 passed, rc=1: lab/tasks/T-407-evidence-probe/summary.json; cases_jsonl_sha256=46e0486fdc366341330fe521135360b1a17fc8b771c2780c328ef27f1e92bafb",
+"rc": 1
+},
+{
+"kind": "test",
+"ref": "recovery_proof/t407_batch.py focused bounded slice rc=0, NOT full recovery PASS; captured outcomes in lab/tasks/T-407-evidence-r0/dynamic-slice.json",
+"rc": 0
+},
+{
+"kind": "file",
+"ref": "docs/DYNAMIC-RECOVERY-R0.md",
+"sha256": "2ce7bea797aff430b1e390f1d392d58c0741ab8fa5a360a2b7ce4c0068dc6ac9"
+},
+{
+"kind": "file",
+"ref": "tests/t407_dynamic_recovery.py",
+"sha256": "be0b2d0568430e9025d900a0e5a2bab1a8d3bbf57cc79c321a5c8c33a2ecc664"
+},
+{
+"kind": "file",
+"ref": "recovery_proof/t407_batch.py",
+"sha256": "b47f06dc4dc3a22a13a9d474b9b516dca58034c72a452325cb938406df891acc"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-407-evidence-probe/summary.json",
+"sha256": "314be544f13473608a6df51f5cf30bd20267eaec8ab1e7ce4f2098d3b3d0f30f"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-407-evidence-probe/cases.jsonl",
+"sha256": "46e0486fdc366341330fe521135360b1a17fc8b771c2780c328ef27f1e92bafb"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-407-evidence-r0/dynamic-slice.json",
+"sha256": "b430916101098b44ccc1cc09acc6c22f42b3b06b9015b1aa9c3817ea37059600"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-407-evidence-r0/focused-run.log",
+"sha256": "30d62dbfeb046082a0b8232971aadd30a641df1fc22c331f4bb5124af81091f0"
+}
+],
+"limitations": "R0 only. 12/14 primary failures, prototype unhandled hash refusal and failed child handshakes not relabeled PASS. No positive end-to-end production recovery or crash-consistent rename/external root claim. Batch host splice failed to create a torn anchor; no production MTTR. No active production/root/GUI/history/loopmod/gates touched; no new agents.",
+"reason": "Honest PARTIAL/FAIL integration proof: primary 2/14 passed rc=1; actual abrupt child journal prefix + explicit quarantine produced tight incomplete-run NO_PASS, frozen HSJ3 negative control and some typed refusals observed. Never a claim of passing full recovery.",
 "question": null,
 "controls": null,
 "trace_id": null,

@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T08:12:11Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T08:29:50Z`.
 
 ## Сводка
 - всего задач: 136
-- open: 39; active: 2; blocked: 62; done: 33
+- open: 39; active: 1; blocked: 62; done: 34
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -98,7 +98,6 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-407` — P1 dynamic recovery proof prereg: kill -9 mid-run, corrupt journal tail, delete projection; time-to-restore, SELF/OWNER/EXTERNAL modes; no silent repair · owner: qwen-evidence · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -229,6 +228,7 @@
 
 ## Закрытые (последние)
 
+- `T-407` — PARTIAL · 2026-12-19T08:29:50Z — P1 dynamic recovery proof prereg: kill -9 mid-run, corrupt journal tail, delete projection; time-to-restore, SELF/OWNER/EXTERNAL modes; no silent repair
 - `T-252` — PASS · 2026-12-19T08:11:15Z — P1 Dev-режим write/shell (owner 19.12 validated: enable coding/write/search in stages)
 - `T-429` — PARTIAL · 2026-12-19T08:03:17Z — P0 network search R0 (owner 19.12 validation): minimal host fetch/broker search/open/extract with per-run namespace, pinned peer, allowlist, redirect recheck, provenance/limits; S4 prereg + negative matrix
 - `T-428` — PASS · 2026-12-19T07:52:34Z — P0 file-write R0 (owner 19.12 validation): anchored write/create/patch proposal in isolated workspace with base_hash, rollback/snapshot, typed refusal; no host shell
@@ -248,7 +248,6 @@
 - `T-401` — PASS · 2026-12-19T03:57:46Z — P0 truth in architecture: Landlock claim mismatch + two-substrate Windows/Linux model + verified-on evidence field
 - `T-412` — PASS · 2026-12-19T03:38:41Z — Owner fix: inline Continuous error limit control in main-chat + menu (slider 1..=15), not only Settings
 - `T-411` — PASS · 2026-12-19T03:12:59Z — Owner request: Continuous (не спать) — consecutive failure limit configurable up to 15 (now max 50/default 3)
-- `T-380` — PASS · 2026-12-19T03:01:33Z — UI P1: focus/window autonomy + completion signal — auto-minimize setting default off, opt-in OS toast/FlashWindowEx, A/B counters
 
 ## Stuck-guard
 
