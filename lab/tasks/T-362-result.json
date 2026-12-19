@@ -1,0 +1,27 @@
+{
+  "verdict": "PASS",
+  "ui_impact": "no",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-362-AGENT-ENV-PHASE0-AUDIT.md",
+      "sha256": "a524d49042e6a4ba0a570e2d6fefc5883457f1269302470bf3b3d75aee381c84"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-362-AGENT-ENV-PHASE0-AUDIT.json",
+      "sha256": "39b1f55591ec484e3188abe0653296cb37e02d7f40a612211870265c6ccb1c95"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-362-evidence/summary.json",
+      "sha256": "6939afdd7b55d7903f2a545b818de41f406c00b75fa393cad5823d2736d1cc6a"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-362-evidence/T-362-report.md",
+      "sha256": "a524d49042e6a4ba0a570e2d6fefc5883457f1269302470bf3b3d75aee381c84"
+    }
+  ],
+  "limitations": "Docs-only AUDIT R0; no runtime/source/data changes; T-356 still open (T-360 provisional); T-361 claimed with UI commit; T-355/T-357 per-store slices not end-to-end Agent Environment; I-01/I-12/I-14 absent; raw-before-LLM absent; history/gtd concurrency races static candidate not reproduced (T-364); T-363 next; board >1MiB T-379 queued; live CUA/CI not green; six INBOX ownership answers + Agent Environment §19 decisions in report; no new powers/agents/network/QF change."
+}

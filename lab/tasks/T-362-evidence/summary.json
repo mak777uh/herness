@@ -1,0 +1,17 @@
+{
+  "task": "T-362 / Agent Environment R0 Phase 0 coverage audit",
+  "status": "AUDIT R0 docs-only PASS; no runtime/owner/queue/gate changes; lead review pending",
+  "head": "a33579f4 + 6df93b3c; UI local 3c943c7/1112531",
+  "headline": "per-store substrate exists; durable chat ingress/raw-before-LLM absent; no scheduler/context/KG/complete Agent Environment",
+  "raw_before_llm": "ABSENT: app.rs send_selected clears input/builds RunJob before any durable raw; room.rs appends ChatRow after run; GtdStore::capture only manual gtd_ui",
+  "invariants": "I-01 absent; I-02 partial; I-03 partial; I-04 partial; I-05 partial; I-06 partial; I-07 partial; I-08 partial; I-09 implemented history slice; I-10 partial; I-11 implemented; I-12 absent; I-13 partial; I-14 absent",
+  "capability_matrix": "store_contract partial/green per store; synthetic_ui PASS synthetic only; ingress_automation ABSENT; idle_scheduler ABSENT; live_cua UNKNOWN/NOT RUN; ci NOT GREEN/NOT RUN; source_snapshot ABSENT for T-357/T-360/T-361",
+  "conflicts": [
+    "UI data/taskhistory.json vs task_loop board.parent/taskhistory.json (same taskcomments)",
+    "board T-* vs queue tq-* vs UI tasks.json; no canonical map; do not auto-merge",
+    "two boards: UI data/tasks.json vs lab/tasks/board.json",
+    "T-360 provisional boundary depends T-356",
+    "board >1MiB; T-379 queued; not fixed here"
+  ],
+  "next_slice": "T-363 durable chat ingress before LLM: src/gtd.rs capture_raw stable source_message_id/receipt/state/idempotency/conflict/raw-only pending; src/app.rs send_selected capture before clear/enqueue, failure retains draft/no LLM; src/worker.rs RunJob carries raw/source id; src/room.rs keeps receipt; tests; no scheduler/context/KG/auto execution"
+}
