@@ -4,28 +4,33 @@
 Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T16:53:11Z`.
 
 ## Сводка
-- всего задач: 151
-- open: 2; active: 3; blocked: 62; done: 84
+- всего задач: 154
+- open: 4; active: 4; blocked: 62; done: 84
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-443` — N-010 reconciliation audit: actual board vs archive/registry/aliases/dispatch — build real reconciliation report and fix stale/unstamped state
-  - goal: Consult P2 reconciliation: one canonical ID per record; archive/board/registry/questions/aliases/dispatch consistent; T-438/T-439 projection stamps integrated (not one-shot); T-432 ID collision resolved by canonical crosswalk; read-only report; tests.
-  - acceptance: Real tests temp fixtures + evidence/report; honest PASS/PARTIAL; no secrets/active root; docs updated where relevant.
+- `T-446` — N-005/architecture-first-principles: tool cells + verified bridges + tool map (from-first-principles design: separate untrusted tool cells e.g. web/browser/code, agent safe room/keys, verified bridges, shared tool map, optimize safety/speed/parallelism for multiple agents/subagents; survey market/OSS/science, prereg experiment, build prototype scaffold)
+  - goal: Owner 19.12 architecture directive: think from first principles whether tools belong in agent room or separate cells; own cells for web/browser (untrusted) connected by verified bridges, code possibly with agent but determine optimal; tool cell registers in tool map so any agent automatically uses; priority convenience/speed/parallel agents; study research/OSS/other harnesses and beyond; hypothesize, prereg, test. Start with docs/tool-architecture/TRIAD-TOOL-CELLS-R0.md and experiment skeleton — no production activation.
+  - acceptance: Real tests temp fixtures + evidence/report; honest PASS/PARTIAL; no secrets/active root; owner 19.12: tools architecture from first principles (tool cells + verified bridges + tool map, safety/speed/parallelism), take useful audit items, optimize technically.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-443` · impact 4 · M · tie 995 — N-010 reconciliation audit: actual board vs archive/registry/aliases/dispatch — build real reconciliation report and fix stale/unstamped state
-  - acceptance: Real tests temp fixtures + evidence/report; honest PASS/PARTIAL; no secrets/active root; docs updated where relevant.
+- `T-446` · impact 5 · L · tie 1005 — N-005/architecture-first-principles: tool cells + verified bridges + tool map (from-first-principles design: separate untrusted tool cells e.g. web/browser/code, agent safe room/keys, verified bridges, shared tool map, optimize safety/speed/parallelism for multiple agents/subagents; survey market/OSS/science, prereg experiment, build prototype scaffold)
+  - acceptance: Real tests temp fixtures + evidence/report; honest PASS/PARTIAL; no secrets/active root; owner 19.12: tools architecture from first principles (tool cells + verified bridges + tool map, safety/speed/parallelism), take useful audit items, optimize technically.
 - `T-444` · impact 4 · M · tie 990 — N-013 acceptance oracle consistency: independent expected outcomes, trivial-agent negative controls (empty, whitespace, echo, marker) for acceptance fixtures
   - acceptance: Real tests temp fixtures + evidence/report; honest PASS/PARTIAL; no secrets/active root; docs updated where relevant.
+- `T-447` · impact 4 · M · tie 990 — N-008 egress gateway + T-429 deterministic corpus stabilization: make web_search R0 deterministic tests green and add gateway classification/data lineage/metrics
+  - acceptance: Real tests temp fixtures + evidence/report; honest PASS/PARTIAL; no secrets/active root; owner 19.12: tools architecture from first principles (tool cells + verified bridges + tool map, safety/speed/parallelism), take useful audit items, optimize technically.
+- `T-448` · impact 4 · M · tie 985 — N-007 fresh external benchmark bank for tool families: frozen dev/holdout with answer keys, blind adjudication protocol for triad experiments
+  - acceptance: Real tests temp fixtures + evidence/report; honest PASS/PARTIAL; no secrets/active root; owner 19.12: tools architecture from first principles (tool cells + verified bridges + tool map, safety/speed/parallelism), take useful audit items, optimize technically.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-416` — Outbox recovery recognizes historical completed events; lease reap board+audit transaction/recovery with operation ID · owner: executor-code · status: claimed
 - `T-421` — Governance/lifecycle automation: enforce 1MiB board save gate, hs.py cmd_live nonzero on flail/budget, WIP counts include submitted/verified/needs_revision, fairness/aging eligibility, question lifecycle/block reasons, rejected resubmit · owner: executor-research · status: claimed
+- `T-443` — N-010 reconciliation audit: actual board vs archive/registry/aliases/dispatch — build real reconciliation report and fix stale/unstamped state · owner: executor-ui · status: claimed
 
 ## Заблокированные и вопросы
 

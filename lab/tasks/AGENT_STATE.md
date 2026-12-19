@@ -1,17 +1,18 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T16:53:11Z`; задач: 151; open: 2; active: 3; blocked: 62; done: 84; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T16:53:11Z`; задач: 154; open: 4; active: 4; blocked: 62; done: 84; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-443` — N-010 reconciliation audit: actual board vs archive/registry/aliases/dispatch — build real reconciliation report and fix stale/unstamped state
-- acceptance: Real tests temp fixtures + evidence/report; honest PASS/PARTIAL; no secrets/active root; docs updated where relevant.
+- `T-446` — N-005/architecture-first-principles: tool cells + verified bridges + tool map (from-first-principles design: separate untrusted tool cells e.g. web/browser/code, agent safe room/keys, verified bridges, shared tool map, optimize safety/speed/parallelism for multiple agents/subagents; survey market/OSS/science, prereg experiment, build prototype scaffold)
+- acceptance: Real tests temp fixtures + evidence/report; honest PASS/PARTIAL; no secrets/active root; owner 19.12: tools architecture from first principles (tool cells + verified bridges + tool map, safety/speed/parallelism), take useful audit items, optimize technically.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
 - `T-416` — Outbox recovery recognizes historical completed events; lease reap board+audit transaction/recovery with operation ID (owner: executor-code)
 - `T-421` — Governance/lifecycle automation: enforce 1MiB board save gate, hs.py cmd_live nonzero on flail/budget, WIP counts include submitted/verified/needs_revision, fairness/aging eligibility, question lifecycle/block reasons, rejected resubmit (owner: executor-research)
+- `T-443` — N-010 reconciliation audit: actual board vs archive/registry/aliases/dispatch — build real reconciliation report and fix stale/unstamped state (owner: executor-ui)
 
 ## Вопросы, требующие ответа
 
