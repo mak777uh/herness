@@ -74,6 +74,28 @@ enum BgEvent {
 struct NotesGraphNodeView { id: String, label: String, pos: egui::Pos2, is_note: bool, is_folder: bool, selected: bool }
 #[derive(Clone, Debug)]
 struct NotesGraphView { nodes: Vec<NotesGraphNodeView>, edges: Vec<(egui::Pos2, egui::Pos2)>, height: f32 }
+/// Владелец 20.12.2026: середина ребра (в экранных координатах) для крестика «отвязать».
+fn notes_edge_midpoint(origin: egui::Pos2, edge: &(egui::Pos2, egui::Pos2)) -> egui::Pos2 {
+    origin + ((edge.0.to_vec2() + edge.1.to_vec2()) * 0.5)
+}
+/// Владелец 20.12.2026: ближайшая вершина к точке (для drop-перетаскивания связи).
+fn notes_graph_drop_target(nodes: &[NotesGraphNodeView], origin: egui::Pos2, pointer: egui::Pos2, want_goal: bool, want_folder: bool) -> Option<String> {
+    let mut best: Option<(f32, String)> = None;
+    for nd in nodes {
+        let want_note = !want_goal && !want_folder;
+        if nd.is_note { if !want_note { continue; } }
+        else if want_goal { if nd.is_folder { continue; } }
+        else if want_folder { if !nd.is_folder { continue; } }
+        else { continue; }
+        let center = origin + nd.pos.to_vec2();
+        let hit = egui::Rect::from_center_size(center, egui::vec2(190.0, 34.0)).expand(12.0);
+        if hit.contains(pointer) { return Some(nd.id.clone()); }
+        let d = center.distance(pointer);
+        if d < 90.0 && best.as_ref().map(|(bd, _)| d < *bd).unwrap_or(true) { best = Some((d, nd.id.clone())); }
+    }
+    best.map(|(_, id)| id)
+}
+
 fn notes_graph_layout(notes: &[herness_ui::knowledge_refs::WorkingNote], goals: &[(String, String)]) -> NotesGraphView {
     let mut nodes = Vec::new();
     let mut positions: std::collections::HashMap<String, egui::Pos2> = std::collections::HashMap::new();
@@ -139,6 +161,18 @@ mod notes_graph_tests {
         assert_eq!(g3.nodes.len(), 4);
         assert_eq!(g3.edges.len(), 2);
         assert!(g3.nodes.iter().any(|x| x.is_folder && x.label.contains("Тема А")));
+        // round 44: edge midpoint helper and drop-target hit-test
+        let mid = notes_edge_midpoint(egui::pos2(10.0, 20.0), &(egui::pos2(2.0, 4.0), egui::pos2(8.0, 10.0)));
+        assert!((mid.x - 15.0).abs() < 0.01 && (mid.y - 27.0).abs() < 0.01);
+        let origin = egui::pos2(0.0, 0.0);
+        let goal_id = notes_graph_drop_target(&g3.nodes, origin, egui::pos2(400.0, 34.0), true, false);
+        assert_eq!(goal_id.as_deref(), Some("g1"));
+        let folder_center = g3.nodes.iter().find(|n| n.is_folder).unwrap().pos;
+        assert_eq!(notes_graph_drop_target(&g3.nodes, origin, folder_center, false, true).as_deref(), Some("Тема А"));
+        assert!(notes_graph_drop_target(&g3.nodes, origin, folder_center, true, false).is_none());
+        let first_note_center = g3.nodes.iter().find(|n| n.is_note).unwrap().pos;
+        assert_eq!(notes_graph_drop_target(&g3.nodes, origin, first_note_center, false, false).as_deref(), Some("note-1"));
+        assert!(notes_graph_drop_target(&g3.nodes, origin, egui::pos2(5.0, 500.0), true, false).is_none());
     }
 }
 
@@ -1091,6 +1125,8 @@ pub struct HerenessApp {
     notes_folder_pick: Option<String>,
     /// Черновик связи с другой заметкой (поиск по id/заголовку).
     notes_link_query: String,
+    /// Активное перетаскивание связи на графе заметок: (id заметки, экранная точка заметки).
+    notes_dragging: Option<(String, egui::Pos2)>,
     notes_title_draft: String,
     notes_body_draft: String,
     notes_notice: Option<String>,
@@ -1484,6 +1520,7 @@ impl HerenessApp {
             notes_folder_draft: String::new(),
             notes_folder_pick: None,
             notes_link_query: String::new(),
+            notes_dragging: None,
             notes_title_draft: String::new(),
             notes_body_draft: String::new(),
             notes_notice: None,
@@ -4618,6 +4655,7 @@ impl HerenessApp {
                     ui.label(RichText::new(format!("{} заметок", self.knowledge_store.notes.len())).color(DIM).size(herness_ui::typography::px(13.0)));
                     if ui.selectable_label(!self.notes_view_graph, RichText::new("Список").size(herness_ui::typography::px(13.0))).clicked() { self.notes_view_graph = false; }
                     if ui.selectable_label(self.notes_view_graph, RichText::new("Граф заметок").size(herness_ui::typography::px(13.0))).clicked() { self.notes_view_graph = true; }
+                    if ui.add(egui::Button::new(RichText::new("✕ Закрыть (Esc)").size(herness_ui::typography::px(13.0)).color(TEXT)).fill(theme::S2).stroke(Stroke::new(1.0, theme::BORDER_STRONG))).on_hover_text("Закрыть окно заметок (Esc или клик вне окна)").clicked() { close = true; }
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if small_btn(ui, "Закрыть").clicked() { close = true; }
                     });
@@ -4664,13 +4702,49 @@ impl HerenessApp {
                         }
                         let mut graph = notes_graph_layout(&found, &goal_list);
                         for nd in &mut graph.nodes { nd.selected = nd.is_note && selected_for_graph.as_deref() == Some(nd.id.as_str()); }
-                        let (rect, _) = ui.allocate_exact_size(egui::vec2(ui.available_width().max(380.0), graph.height), egui::Sense::hover());
+                        let canvas_w = ui.available_width().max(380.0);
+                        let canvas_h = (graph.height + 74.0).max(360.0);
+                        let (rect, _) = ui.allocate_exact_size(egui::vec2(canvas_w, canvas_h), egui::Sense::hover());
                         let painter = ui.painter_at(rect);
                         painter.rect_filled(rect, CornerRadius::same(8), theme::BG_DEEP);
                         let origin = rect.min;
                         for edge in &graph.edges {
                             painter.line_segment([origin + edge.0.to_vec2(), origin + edge.1.to_vec2()], Stroke::new(1.2, theme::BORDER_STRONG));
                         }
+                        // Владелец 20.12.2026: крестик «×» на стрелке — быстро отвязать прямо на графе (цель/заметка/папка).
+                        let mut pending_remove: Option<usize> = None;
+                        for (ei, edge) in graph.edges.iter().enumerate() {
+                            let mid = notes_edge_midpoint(origin, edge);
+                            let xr = egui::Rect::from_center_size(mid, egui::vec2(18.0, 18.0));
+                            let xrsp = ui.interact(xr, egui::Id::new(("notes-edge-unlink", edge.0.x.to_bits(), edge.0.y.to_bits(), edge.1.x.to_bits(), edge.1.y.to_bits())), egui::Sense::click());
+                            if xrsp.hovered() { painter.rect_filled(xr, CornerRadius::same(9), theme::DANGER_TINT); }
+                            else { painter.rect_filled(xr, CornerRadius::same(9), PANEL); }
+                            painter.rect_stroke(xr, CornerRadius::same(9), Stroke::new(1.0, theme::BORDER_STRONG), egui::StrokeKind::Inside);
+                            painter.text(mid, egui::Align2::CENTER_CENTER, "×", egui::FontId::proportional(13.0), if xrsp.hovered() { BAD } else { DIM });
+                            if xrsp.clicked() { pending_remove = Some(ei); }
+                        }
+                        if let Some(ei) = pending_remove {
+                            if let Some(edge) = graph.edges.get(ei) {
+                                let find_node = |p: egui::Pos2| -> Option<&NotesGraphNodeView> { graph.nodes.iter().find(|nd| (origin + nd.pos.to_vec2() - p).length() < 1.0) };
+                                if let (Some(a), Some(b)) = (find_node(edge.0), find_node(edge.1)) {
+                                    let (a_note, b_note, a_folder, b_folder) = ((a.is_note && !a.is_folder), (b.is_note && !b.is_folder), (a.is_folder), (b.is_folder));
+                                    if a_note && !b_note && !b_folder {
+                                        let _ = self.knowledge_store.unlink_goal(&a.id, &b.id); self.notes_notice = Some(format!("Заметка «{}» откреплена от цели {} (× на графе)", cells::truncate_title(&a.label, 28), b.id));
+                                    } else if b_note && !a_note && !a_folder {
+                                        let _ = self.knowledge_store.unlink_goal(&b.id, &a.id); self.notes_notice = Some(format!("Заметка «{}» откреплена от цели {} (× на графе)", cells::truncate_title(&b.label, 28), a.id));
+                                    } else if a_note && b_note {
+                                        let _ = self.knowledge_store.unlink_notes(&a.id, &b.id); self.notes_notice = Some(format!("Связь между «{}» и «{}» удалена (× на графе)", cells::truncate_title(&a.label, 24), cells::truncate_title(&b.label, 24)));
+                                    } else if a_note && b_folder {
+                                        let _ = self.knowledge_store.remove_from_folder(&a.id, &b.id); self.notes_notice = Some(format!("Заметка убрана из папки {} (× на графе)", b.id));
+                                    } else if b_note && a_folder {
+                                        let _ = self.knowledge_store.remove_from_folder(&b.id, &a.id); self.notes_notice = Some(format!("Заметка убрана из папки {} (× на графе)", a.id));
+                                    }
+                                }
+                            }
+                            ui.ctx().request_repaint();
+                        }
+                        // Узлы поверх линий; перетаскивание заметки к цели/заметке/папке.
+                        let mut started_drag: Option<(String, egui::Pos2)> = None;
                         for nd in &graph.nodes {
                             let is_note = nd.is_note;
                             let col = if is_note { PANEL_HI } else if nd.is_folder { theme::WARN_TINT } else { theme::INFO_TINT };
@@ -4679,14 +4753,51 @@ impl HerenessApp {
                             painter.rect_filled(r, CornerRadius::same(10), col);
                             painter.rect_stroke(r, CornerRadius::same(10), stroke, egui::StrokeKind::Inside);
                             let text_col = if is_note { TEXT } else if nd.is_folder { WARN } else { ACCENT };
-                            painter.text(r.center(), egui::Align2::CENTER_CENTER, cells::truncate_title(&nd.label, if is_note { 20 } else { 25 }), egui::FontId::proportional(herness_ui::typography::px(11.5)), text_col);
-                            let resp = ui.interact(r, egui::Id::new(("notes-graph-node", &nd.id)), if is_note { egui::Sense::click() } else { egui::Sense::hover() });
+                            painter.text(r.center(), egui::Align2::CENTER_CENTER, cells::truncate_title(&nd.label, if is_note { 20 } else { 25 }), egui::FontId::proportional(12.0), text_col);
+                            let resp = ui.interact(r, egui::Id::new(("notes-graph-node", &nd.id)), if is_note { egui::Sense::click_and_drag() } else { egui::Sense::hover() });
                             if is_note && resp.clicked() { self.notes_selected = Some(nd.id.clone()); }
+                            if is_note && resp.drag_started() { started_drag = Some((nd.id.clone(), origin + nd.pos.to_vec2())); }
                         }
-                        if let Some(sel) = self.notes_selected.as_deref().and_then(|id| self.knowledge_store.notes.iter().find(|n| n.id == id)) {
-                            ui.add_space(6.0);
-                            ui.add(Label::new(RichText::new(format!("{}: {}", sel.title, sel.body)).color(TEXT).size(herness_ui::typography::px(13.0))).wrap());
+                        if let Some(s) = started_drag { self.notes_dragging = Some(s); }
+                        let pointer = ui.ctx().input(|i| i.pointer.interact_pos());
+                        if let Some((from_id, from_pos)) = self.notes_dragging.clone() {
+                            if let Some(p) = pointer {
+                                painter.line_segment([from_pos, p], Stroke::new(2.2, ACCENT));
+                                if let Some(target) = notes_graph_drop_target(&graph.nodes, origin, p, true, false) {
+                                    if let Some(tn) = graph.nodes.iter().find(|n| n.id == target && !n.is_note) {
+                                        let tr = egui::Rect::from_center_size(origin + tn.pos.to_vec2(), egui::vec2(190.0, 30.0)).expand(4.0);
+                                        painter.rect_stroke(tr, CornerRadius::same(10), Stroke::new(2.0, ACCENT), egui::StrokeKind::Inside);
+                                    }
+                                }
+                            }
+                            let released = ui.ctx().input(|i| i.pointer.any_released());
+                            if released {
+                                if let Some(p) = pointer {
+                                    let goal_t = notes_graph_drop_target(&graph.nodes, origin, p, true, false);
+                                    let note_t = notes_graph_drop_target(&graph.nodes, origin, p, false, false).filter(|id| id != &from_id);
+                                    let folder_t = notes_graph_drop_target(&graph.nodes, origin, p, false, true);
+                                    if let Some(gid) = goal_t {
+                                        match self.knowledge_store.link_goal(&from_id, &gid) {
+                                            Ok(_) => self.notes_notice = Some(format!("Заметка привязана к цели {} (перетаскиванием)", gid)),
+                                            Err(e) => self.notes_notice = Some(format!("Не привязать: {e}")),
+                                        }
+                                    } else if let Some(nid) = note_t {
+                                        match self.knowledge_store.link_notes(&from_id, &nid) {
+                                            Ok(_) => self.notes_notice = Some("Заметки связаны (перетаскиванием)".into()),
+                                            Err(e) => self.notes_notice = Some(format!("Не связать: {e}")),
+                                        }
+                                    } else if let Some(folder) = folder_t {
+                                        match self.knowledge_store.add_to_folder(&from_id, &folder) {
+                                            Ok(_) => self.notes_notice = Some(format!("Заметка помещена в папку {folder} (перетаскиванием)")),
+                                            Err(e) => self.notes_notice = Some(format!("Не в папку: {e}")),
+                                        }
+                                    }
+                                }
+                                self.notes_dragging = None;
+                                ui.ctx().request_repaint();
+                            }
                         }
+                        painter.text(rect.left_bottom() + egui::vec2(8.0, -6.0), egui::Align2::LEFT_BOTTOM, "Потяните от заметки к цели / заметке / папке, чтобы связать. Крестик × на стрелке — отвязать.", egui::FontId::proportional(11.0), DIM);
                     });
                     ui.separator();
                     if let Some(note) = self.notes_selected.as_deref().and_then(|id| self.knowledge_store.notes.iter().find(|n| n.id == id)).cloned() {
@@ -5354,6 +5465,7 @@ impl HerenessApp {
                             .color(DIM)
                             .size(herness_ui::typography::px(12.5)),
                     );
+                                        if ui.add(egui::Button::new(RichText::new("✕ Закрыть (Esc)").size(herness_ui::typography::px(13.0)).color(TEXT)).fill(theme::S2).stroke(Stroke::new(1.0, theme::BORDER_STRONG))).on_hover_text("Закрыть раздел задач (Esc или клик вне окна)").clicked() { close = true; }
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if small_btn(ui, "Закрыть").clicked() {
                             close = true;
@@ -8874,6 +8986,11 @@ impl eframe::App for HerenessApp {
             });
         self.cell_archive_confirm_ui(&ctx);
         self.project_archive_confirm_ui(&ctx);
+        // Владелец 20.12.2026: Esc надёжно закрывает полноэкранные Заметки/Задачи (даже если модалка не получила фокус).
+        if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
+            if self.notes_open { self.notes_open = false; }
+            if self.goal_map_open { self.goal_map_open = false; self.goal_edit = None; self.goal_notice = None; }
+        }
         self.goal_map_ui(&ctx);
         self.task_comments_ui(&ctx);
         self.gtd_ui(&ctx);
