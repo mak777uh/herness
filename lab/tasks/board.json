@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T06:07:47Z",
+"updated_at": "2026-12-19T06:32:15Z",
 "tasks": [
 {
 "id": "T-201",
@@ -2653,13 +2653,13 @@
 "kind": "build",
 "goal": "P0/P1 after scheduler. Unify T-355 build_context_pack with task loop/dispatcher: context.get(task_id, reader_id, budget) → required (id/revision, goal ancestry, acceptance/constraints, eligibility, unread owner comments first, dependencies, knowledge ref IDs) + relevant + optional; no full history in prompt; revision snapshot/freshness; comment ack reuse T-355; priority≠eligibility; reuse D-136/T-347/T-350/T-352/T-353; machine reason_codes; no parallel engine. INBOX audit: minimal verbs capture/propose/accept/reclassify/route/link/defer/ask/supersede; queries inbox by state/raw by id/context/knowledge search/explain/allowed transitions; deterministic bounded ContextPack with sources/validity/supersede; proposed links optional, not facts. INBOX-R2: every state/tool response includes state_digest, unread[], legal_moves[] with preconditions; errors carry exact repair hint; context push includes knowledge refs (explicit), suggestions optional; no hidden mode. System audit H-011/H-012: snapshot_digest/revisions, bounded history, budget reasons, unread-first, legal_moves/reason_codes, freshness invalidates on critical comments after snapshot.  Wide audit F-39: ContextPack unbounded 1000 comments >1MB; bounded item/byte budget with links.",
 "acceptance": "AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "herness-dev",
 "impact": 5,
 "cost": "L",
 "tie": 989,
 "created_at": "2026-12-19T01:12:34Z",
-"claimed_at": null,
+"claimed_at": "2026-12-19T06:32:15Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
