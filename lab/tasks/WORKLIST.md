@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T18:46:05Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T18:59:24Z`.
 
 ## Сводка
 - всего задач: 200
-- open: 7; active: 5; blocked: 62; done: 126
+- open: 7; active: 4; blocked: 62; done: 127
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -37,7 +37,6 @@
 - `T-450` — P1 web_search Q5/Q6: cache + TTL + freshness metadata helper (content digest, fetched_at, ttl, stale detection, no PII in keys) · owner: executor-code · status: claimed
 - `T-485` — P0 BROWSER-OWNER-ADAPTER-R0: capability adapter for OpenCode Browse MCP (already installed in owner Chrome) — policy filter & observe/navigate/interact lease, no direct unrestricted MCP to agents · owner: executor-research · status: claimed
 - `T-486` — P0 NETWORK-SEARCH: one canonical entry/policy path — close direct ToolRouter.fetch→webfetch bypass; align wsr0 schema/docs/manifest · owner: executor-ui · status: claimed
-- `T-495` — Automation timers tab in herness-ui (owner 19.12): button "Задачи автоматизации" near Входящие/Задачи/Заметки; modal with switcher Этот агент / Все агенты; human summary of timers (task, agent/session, repeat, next run, runs, enabled); toggle/run now/delete/open schedule; herness-ui-rs commit 8481cc0, build + headless test passed · owner: lead · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -168,6 +167,7 @@
 
 ## Закрытые (последние)
 
+- `T-495` — PARTIAL · 2026-12-19T18:59:24Z — Automation timers tab in herness-ui (owner 19.12): button "Задачи автоматизации" near Входящие/Задачи/Заметки; modal with switcher Этот агент / Все агенты; human summary of timers (task, agent/session, repeat, next run, runs, enabled); toggle/run now/delete/open schedule; herness-ui-rs commit 8481cc0, build + headless test passed
 - `T-489` — PARTIAL · 2026-12-19T18:46:05Z — P0 NETWORK-SEARCH: CallController budget — reserve before contact, refund ONLY on proven no external contact; no refund on timeout/ambiguous send; durable anti-replay
 - `T-493` — PASS · 2026-12-19T18:39:31Z — Goal round 1/256: stale claim release + pulse --release-stale (auto-unstick claimed without finish after N sec; T-361 excluded); releases T-447 reopened; pulse assigned P0 T-486 to executor-ui
 - `T-484` — PARTIAL · 2026-12-19T18:16:08Z — P0 BROWSER-BRIDGE-R0: simple working bridge right now — expose HTTP fetch (core/webfetch/core/tools) as safe CLI/tool behind policy, tests; then OpenCode Browse adapter capability gate skeleton (one bridge, multiple backends)
@@ -187,7 +187,6 @@
 - `T-470` — PARTIAL · 2026-12-19T17:51:17Z — ORCA SUBTASK: CORE ARCHITECTURE & CODE deep dive (stablyai/orca)
 - `T-469` — PARTIAL · 2026-12-19T17:49:20Z — ORCA SUBTASK: PLUGINS & EXTENSION SYSTEM deep dive (stablyai/orca)
 - `T-467` — PARTIAL · 2026-12-19T17:47:37Z — BROWSER-OWNER-SESSION-R0: delegated browser transport research (OpenCode Browse as candidate) vs HTTP R0 vs isolated Playwright — policy, capability, evidence, egress questions (owner proposal)
-- `T-462` — PASS · 2026-12-19T17:45:49Z — AUD-001 P1 (T-456 follow-up): fix tests/t347_acceptance_cases.py red after T-377 ui_evidence gate (fixture ui_sub lacks visual/interaction/usability/live CUA evidence); align fixture with T-377 contract without weakening gate
 
 ## Stuck-guard
 

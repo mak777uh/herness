@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T18:46:05Z`; задач: 200; open: 7; active: 5; blocked: 62; done: 126; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T18:59:24Z`; задач: 200; open: 7; active: 4; blocked: 62; done: 127; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - `T-487` — P0 NETWORK-SEARCH: canonical R0 offline tests RED (fix failures/errors) and enforce socket-attempt guard (zero sockets, N/A!=PASS)
@@ -13,7 +13,6 @@
 - `T-450` — P1 web_search Q5/Q6: cache + TTL + freshness metadata helper (content digest, fetched_at, ttl, stale detection, no PII in keys) (owner: executor-code)
 - `T-485` — P0 BROWSER-OWNER-ADAPTER-R0: capability adapter for OpenCode Browse MCP (already installed in owner Chrome) — policy filter & observe/navigate/interact lease, no direct unrestricted MCP to agents (owner: executor-research)
 - `T-486` — P0 NETWORK-SEARCH: one canonical entry/policy path — close direct ToolRouter.fetch→webfetch bypass; align wsr0 schema/docs/manifest (owner: executor-ui)
-- `T-495` — Automation timers tab in herness-ui (owner 19.12): button "Задачи автоматизации" near Входящие/Задачи/Заметки; modal with switcher Этот агент / Все агенты; human summary of timers (task, agent/session, repeat, next run, runs, enabled); toggle/run now/delete/open schedule; herness-ui-rs commit 8481cc0, build + headless test passed (owner: lead)
 
 ## Вопросы, требующие ответа
 

@@ -21,7 +21,18 @@
       "kind": "test",
       "ref": "cargo +stable-x86_64-pc-windows-gnu test --release --bin herness-ui automation_ui_tests -> 1 passed; build --release rc0",
       "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-495-evidence/REPORT.md",
+      "sha256": "04a2a6893b13220c2b830993265cb52609578cf546d516853258c5d80e6ac4de"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-ui-rs/src/app.rs",
+      "sha256": "0ba8afbfce6560f4c8972edfcd46b7c763628c64e9f7024274c26a2139636541",
+      "note": "commit 8481cc0 local"
     }
   ],
-  "ui_evidence": "Changed: herness-ui-rs src/app.rs (local commit 8481cc0): new button «Задачи автоматизации» next to Входящие/Задачи/Заметки; modal automation_ui() with tabs «Этот агент» and «Все агенты»; fields automation_open/automation_scope; human rows (task/agent/repeat/next run/runs/enabled); toggle/run now/delete/open schedule. Checked: cargo +gnu check/build --release rc0; headless egui test automation_ui_tests 1 passed (this-agent filter hides other session, all-agents shows both). NOT deployed to live GUI; not pushed (UI repo push 403); visual/interaction/usability NOT verified by live CUA — verdict PARTIAL honestly."
+  "ui_evidence": "Changed: herness-ui-rs src/app.rs (local commit 8481cc0): new button «Задачи автоматизации» next to Входящие/Задачи/Заметки; modal automation_ui() with tabs «Этот агент» and «Все агенты»; fields automation_open/automation_scope; human rows; toggle/run now/delete/open schedule. Checked: cargo +gnu check/build --release rc0; headless egui test automation_ui_tests 1 passed. NOT deployed to live GUI; not pushed (403); visual/interaction/usability NOT verified by live CUA — PARTIAL. Evidence: lab/tasks/T-495-evidence/REPORT.md sha256=04a2a6893b13220c2b830993265cb52609578cf546d516853258c5d80e6ac4de; C:/111/herness-ui-rs/src/app.rs sha256=0ba8afbfce6560f4c8972edfcd46b7c763628c64e9f7024274c26a2139636541"
 }
