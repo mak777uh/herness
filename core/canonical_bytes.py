@@ -26,8 +26,14 @@ def seal_digest(value: object) -> str:
     return "sha256:" + hashlib.sha256(canonical_bytes(value)).hexdigest()
 
 def digest_transport_bytes(data: bytes) -> str:
-    """Digest a JSON file whose EOL may be CRLF (transport) — canonicalizes first."""
-    return "sha256:" + hashlib.sha256(normalize_lf_bytes(data)).hexdigest()
+    """Digest a JSON file whose EOL may be CRLF (transport) — normalize EOL then re-serialize
+    canonically so transport whitespace/EOL does not change the seal digest."""
+    try:
+        value = json.loads(normalize_lf_bytes(data).decode("utf-8"))
+    except (ValueError, UnicodeDecodeError):
+        # non-JSON transport bytes: fall back to EOL-normalized bytes
+        return "sha256:" + hashlib.sha256(normalize_lf_bytes(data)).hexdigest()
+    return seal_digest(value)
 
 def canonical_text(value: object) -> str:
     return canonical_bytes(value).decode("utf-8")
