@@ -15,5 +15,6 @@
       "ref": "docs/TRANSCRIPT-TIMING-T510.md",
       "sha256": "6ac3b56f235c276bdad48bb7bc7e4f7329292770b0a3dd6621e6bdc46205b4fa"
     }
-  ]
+  ],
+  "ui_evidence": "Добавлены pure helpers в herness-ui-rs/src/metrics.rs (TranscriptTimingSummary, transcript_timing_summary, transcript_timing_line) + 3 unit-теста t510_timing_tests; UI пока не подключён, cargo test не выполнен — MSVC linker отсутствует в среде (log lab/tasks/T-510-evidence/cargo-test-t510.log, rc101); rustc syntax check only unresolved serde import. Visual/Interaction/Usability не проверялись (live CUA не запускался)."
 }

@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T20:15:25Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T20:16:44Z`.
 
 ## Сводка
 - всего задач: 211
-- open: 5; active: 5; blocked: 63; done: 138
+- open: 5; active: 4; blocked: 63; done: 139
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -33,7 +33,6 @@
 - `T-450` — P1 web_search Q5/Q6: cache + TTL + freshness metadata helper (content digest, fetched_at, ttl, stale detection, no PII in keys) · owner: executor-code · status: claimed
 - `T-485` — P0 BROWSER-OWNER-ADAPTER-R0: capability adapter for OpenCode Browse MCP (already installed in owner Chrome) — policy filter & observe/navigate/interact lease, no direct unrestricted MCP to agents · owner: executor-research · status: claimed
 - `T-486` — P0 NETWORK-SEARCH: one canonical entry/policy path — close direct ToolRouter.fetch→webfetch bypass; align wsr0 schema/docs/manifest · owner: executor-ui · status: claimed
-- `T-510` — Idea from the-shop/pi-the-shop + osx-window-manager: transcript-only latency/run-time counters and window chrome UX review · owner: lead · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -166,6 +165,7 @@
 
 ## Закрытые (последние)
 
+- `T-510` — PARTIAL · 2026-12-19T20:16:44Z — Idea from the-shop/pi-the-shop + osx-window-manager: transcript-only latency/run-time counters and window chrome UX review
 - `T-511` — PARTIAL · 2026-12-19T20:15:16Z — Idea from the-shop/weightscan: zero-download artifact preflight (HTTP Range) before model weights download
 - `T-513` — PARTIAL · 2026-12-19T20:12:23Z — Idea from the-shop/ts-skills: import/adapt engineering discipline skills (rootcause, verify, review, plan, handoff, context, think, elon) as portable Agent Skills
 - `T-512` — PARTIAL · 2026-12-19T20:08:02Z — Idea from the-shop/pi-browser-search: smooth weighted round-robin query fan-out + cross-engine corroboration ranking + degraded engine reporting
@@ -185,7 +185,6 @@
 - `T-482` — PASS · 2026-12-19T18:03:46Z — P2 ORCA adoption: core/process_containment.py — scratch-edit + protected path + symlink/junction/TOCTOU-aware open helper design (prefer os.open nofollow where available) + tests
 - `T-481` — PASS · 2026-12-19T18:02:49Z — P1 ORCA adoption: bounded stdio/write queue helper core/bounded_write_queue.py — memory budget maxBytes, capacity, closed state, typed errors, backpressure/timeout tests
 - `T-480` — PASS · 2026-12-19T18:02:09Z — P1 ORCA follow-up C: core/tool_cell_manifest.py — capability manifest v1 + execution profiles (data/declarative/sandboxed-ui/trusted-worker) strict unknown-key validation + tests
-- `T-478` — PASS · 2026-12-19T18:00:32Z — P2 ORCA adoption: core/telemetry_opt_in.py — local-only zero-PII metrics counter design (opt-in flag, counter names allowlist, no URLs/args, no PostHog import, disabled by default) + tests
 
 ## Stuck-guard
 
