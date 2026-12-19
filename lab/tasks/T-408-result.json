@@ -1,0 +1,32 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "Inventory generator + generated bin/INVENTORY.md with caught_by/rent/candidates; 2/2 tests rc0. Not done: parts CI R-level certification/secrets/flaky quarantine/automatic apoptosis.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-408-evidence/unittest-t408.log",
+      "rc": 0,
+      "sha256": "983c71e5913d8bbe96beea28fec205328ac06400d410193e33ecf54c2592f1f9"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-408-evidence/INVENTORY-preview.md",
+      "sha256": "e2a0c9cdc6e62b43de8a05e3e29fe06a8af3240fac4eaf677dfb0600eb47752c"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness\\bin\\inventory_gen.py",
+      "sha256": "c90564a822490aedf773b118d670a26819cec919f1f9372f639d24701b7d9577"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-408-EXECUTOR.md",
+      "sha256": "f9547276182ed4e2eeea7c489f47088d4befa9c1b1ed2313bf73df25357a7776"
+    }
+  ],
+  "limitations": "Text-scan caught_by; no call-graph coverage; parts CI/secrets/flaky not implemented.",
+  "ui_evidence": "Backend tooling slice (no UI): unittest-t408.log 2/2 rc0 + INVENTORY preview; source C:/111/herness/bin/inventory_gen.py; report lab/reports/T-408-EXECUTOR.md.",
+  "commit": "f58b0e54",
+  "agent_impact": "no",
+  "agent_note": "не влияет: новый generator + generated inventory markdown; контракты не изменены"
+}

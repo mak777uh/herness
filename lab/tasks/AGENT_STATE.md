@@ -1,10 +1,10 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T11:45:44Z`; задач: 143; open: 2; active: 3; blocked: 62; done: 76; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T11:46:37Z`; задач: 143; open: 1; active: 3; blocked: 62; done: 77; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-408` — P1 instruments inventory/apoptosis: bin/INVENTORY.md, caught_by, D-114 rent; parts CI/secrets check and flaky quarantine
+- `T-410` — P2 requirement↔invariant relevance + META-RATCHET current-state bytes gate; witness matrix/gate ecology research
 - acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
 
 ## Активные
