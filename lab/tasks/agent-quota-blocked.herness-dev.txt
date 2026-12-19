@@ -1,1 +1,1 @@
-BLOCKED(QUOTA 429): Alibaba token-plan exhausted 2026-12-19 10:00 MSK; owner policy: switch provider to Qwen Cloud subscription before dispatching. Delete this marker after the switch.
+BLOCKED(QUOTA 429): still HTTP 429 immediately after switching subagent-model-selection to qwen-cloud-subscription deepseek-v4.1-flash-1214; DSH subagent route cache/list_subagent_models still shows qwen-token-plan. Needs DSH profile/provider reload/reset.
