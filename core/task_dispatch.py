@@ -93,7 +93,7 @@ def agent_quota_blocked(agent: str) -> str | None:
                     _board_arg = _sys.argv[i + 1]
             if _board_arg is not None:
                 _bp = _Path(_board_arg).resolve()
-                _is_real = str(_bp).lower() == str(marker.parents[1].joinpath("board.json").resolve()).lower()
+                _is_real = str(_bp).lower() == str(marker.parent.joinpath("board.json").resolve()).lower()
                 if not _is_real:
                     return None
         except Exception:
