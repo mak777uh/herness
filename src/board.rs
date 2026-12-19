@@ -62,6 +62,9 @@ pub struct BoardTask {
     /// Old tasks without `plan` stay readable; UI only displays, never invents items.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub plan: Option<BoardPlan>,
+    /// Shared lab/tasks board auto-dispatch flag (true = executor pulse may take it; false = manual only; None legacy).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub auto_dispatch: Option<bool>,
 }
 
 fn default_priority() -> String {
@@ -848,6 +851,7 @@ impl Board {
                 session_id: None,
                 main_id: main_id_owned.clone(),
                 plan: None,
+                auto_dispatch: None,
             };
             state.tasks.push(task.clone());
             log_event(

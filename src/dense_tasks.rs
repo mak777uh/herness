@@ -83,6 +83,8 @@ pub struct DenseRow {
     pub status_label: &'static str,
     pub status_kind: DenseStatusKind,
     pub high_priority: bool,
+    /// Auto-dispatch marker from the shared board (`auto: true` opt-in; false manual-only).
+    pub auto_dispatch: Option<bool>,
 }
 
 fn collapse_ws(text: &str) -> String {
@@ -173,6 +175,7 @@ pub fn build_rows(tasks: &[BoardTask], filter: DenseFilter) -> Vec<DenseRow> {
             status_label: status_label(&task.status),
             status_kind: status_kind(&task.status),
             high_priority: task.priority == "high",
+            auto_dispatch: task.auto_dispatch,
         })
         .collect()
 }
@@ -204,6 +207,7 @@ mod tests {
             session_id: None,
             main_id: "main".to_string(),
             plan: None,
+            auto_dispatch: None,
         }
     }
 

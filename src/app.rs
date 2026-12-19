@@ -77,6 +77,7 @@ mod t331_dense_row_click_tests {
             status_label: "ожидает",
             status_kind: DenseStatusKind::Pending,
             high_priority: false,
+            auto_dispatch: None,
         }
     }
 
@@ -4380,6 +4381,7 @@ impl HerenessApp {
                 });
                 ui.separator();
                 ui.label(RichText::new("Сейчас: главный агент и его субагенты — это отдельные агенты (сессии), у каждого свои таймеры. Вкладка «Все агенты» показывает сводку по всем.").color(DIM).size(herness_ui::typography::px(12.0)));
+                ui.label(RichText::new("Новые задачи можно помечать «Автораздача» в панели задач: такие задачи субагенты берут сами (при наличии свободного исполнителя).").color(DIM).size(herness_ui::typography::px(12.0)));
             });
         if let Some((id, enabled)) = toggle {
             if let Some(item) = self.store.state.schedules.iter_mut().find(|s| s.id == id) {
@@ -13655,6 +13657,17 @@ fn dense_row_ui(ui: &mut egui::Ui, row: &dense_tasks::DenseRow) -> bool {
                 )
                 .truncate(),
             );
+            let auto_badge = match row.auto_dispatch {
+                Some(true) => Some(("АВТО", OK)),
+                Some(false) => Some(("ВРУЧНУЮ", DIM)),
+                None => None,
+            };
+            if let Some((label, color)) = auto_badge {
+                ui.add_sized(
+                    [64.0, 24.0],
+                    Label::new(RichText::new(label).color(color).size(herness_ui::typography::px(11.0))),
+                );
+            }
             let summary_w = (ui.available_width() - 4.0).max(80.0);
             ui.add_sized(
                 [summary_w, 24.0],
