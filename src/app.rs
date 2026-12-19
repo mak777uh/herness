@@ -8951,7 +8951,7 @@ impl HerenessApp {
                     ui.horizontal(|ui| {
                         let shown = if is_recovery { "Доска не изменена: tasks.json повреждён или пуст — нужно восстановление из резервной копии" } else { human::human_error(&err) };
                         ui.label(RichText::new(shown).color(BAD).size(herness_ui::typography::px(14.0)));
-                        if self.running_cell.is_none() && small_btn(ui, "Повторить").clicked() {
+                        if self.running_cell.is_none() && human::error_retryable(&err) && small_btn(ui, "Повторить").clicked() {
                             retry = true;
                         }
                         if herness_ui::a11y::name_button(small_btn(ui, "×"), "Скрыть уведомление").clicked() {
@@ -8984,8 +8984,15 @@ impl HerenessApp {
                 .show(ui, |ui| {
                     ui.horizontal_wrapped(|ui| {
                         ui.label(RichText::new("Уведомления:").color(ACCENT).strong().size(herness_ui::typography::px(14.0)));
-                        for note in &notes {
+                        // T-382 (findings 9–13): показываем максимум 3 последних, остальные свёрнуты в «ещё N»
+                        const MAX_VISIBLE: usize = 3;
+                        let total = notes.len();
+                        let start = total.saturating_sub(MAX_VISIBLE);
+                        for note in &notes[start..] {
                             ui.label(RichText::new(format!("• {note}")).color(TEXT).size(herness_ui::typography::px(14.0)));
+                        }
+                        if total > MAX_VISIBLE {
+                            ui.label(RichText::new(format!("ещё {}", total - MAX_VISIBLE)).color(DIM).size(herness_ui::typography::px(13.0)));
                         }
                         if small_btn(ui, "скрыть").clicked() {
                             dismiss_all = true;
