@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T21:27:10Z",
+"updated_at": "2026-12-19T21:36:54Z",
 "tasks": [
 {
 "id": "T-201",
@@ -11566,6 +11566,36 @@
 "agent_impact": "no",
 "agent_note": "не влияет: test-only added (tests/test_t514...py) plus evidence/result; no runtime/contract/API changes to executor/pulse",
 "revision": 2,
+"auto": false
+},
+{
+"id": "T-515",
+"title": "executor liveness report CLI: claim != execution; read-only artifacts-based active/dead/idle report",
+"kind": "fix",
+"goal": "Derived from OLD-001 shared-state leakage caution + executor incident: implement bin/executor_liveness_report.py read-only using core/executor_liveness.py; observations only from attempt log + closed assignments; default no writes/network; tests temp fixtures; report shows current claims dead when no observations. Honest partial: not wired into pulse/loop decisions.",
+"acceptance": "temp tests, evidence, report commit; honest PASS/PARTIAL.",
+"status": "claimed",
+"owner": "lead",
+"impact": 3,
+"cost": "S",
+"tie": 940,
+"created_at": "2026-12-20T00:55:00Z",
+"claimed_at": "2026-12-19T21:36:54Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "нет UI изменений",
+"agent_impact": "no",
+"agent_note": "не влияет: чисто исследовательский read-only отчёт и тесты; рантайм-поведение агентов не меняется (helper уже был добавлен)",
+"revision": 1,
 "auto": false
 }
 ]

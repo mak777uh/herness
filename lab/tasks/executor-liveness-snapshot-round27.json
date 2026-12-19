@@ -1,0 +1,48 @@
+{
+  "now": "2026-12-19T21:36:01Z",
+  "counts": {
+    "active": 0,
+    "dead": 4,
+    "claimed_total": 4
+  },
+  "claims": [
+    {
+      "task_id": "T-361",
+      "owner": "room-ui",
+      "status": "claimed",
+      "liveness": "dead",
+      "last_observation": null,
+      "age_seconds": null,
+      "reason": "no_attempt_or_result_observed: claim is not proof of execution"
+    },
+    {
+      "task_id": "T-485",
+      "owner": "executor-ui",
+      "status": "claimed",
+      "liveness": "dead",
+      "last_observation": null,
+      "age_seconds": null,
+      "reason": "no_attempt_or_result_observed: claim is not proof of execution"
+    },
+    {
+      "task_id": "T-498",
+      "owner": "executor-research",
+      "status": "claimed",
+      "liveness": "dead",
+      "last_observation": null,
+      "age_seconds": null,
+      "reason": "no_attempt_or_result_observed: claim is not proof of execution"
+    },
+    {
+      "task_id": "T-502",
+      "owner": "executor-code",
+      "status": "claimed",
+      "liveness": "dead",
+      "last_observation": null,
+      "age_seconds": null,
+      "reason": "no_attempt_or_result_observed: claim is not proof of execution"
+    }
+  ],
+  "observations_source": "lab/tasks/attempts.jsonl + closed events in executor-assignments.jsonl",
+  "live_send_message": "unavailable (subagents not in tree)"
+}

@@ -1,0 +1,52 @@
+{
+  "at": "2026-12-19T21:36:29Z",
+  "counts": {
+    "active": 0,
+    "dead": 4,
+    "claimed_total": 4
+  },
+  "claims": [
+    {
+      "task_id": "T-361",
+      "owner": "room-ui",
+      "status": "claimed",
+      "liveness": "dead",
+      "last_observation": null,
+      "age_seconds": null,
+      "reason": "no_attempt_or_result_observed: claim is not proof of execution"
+    },
+    {
+      "task_id": "T-485",
+      "owner": "executor-ui",
+      "status": "claimed",
+      "liveness": "dead",
+      "last_observation": null,
+      "age_seconds": null,
+      "reason": "no_attempt_or_result_observed: claim is not proof of execution"
+    },
+    {
+      "task_id": "T-498",
+      "owner": "executor-research",
+      "status": "claimed",
+      "liveness": "dead",
+      "last_observation": null,
+      "age_seconds": null,
+      "reason": "no_attempt_or_result_observed: claim is not proof of execution"
+    },
+    {
+      "task_id": "T-502",
+      "owner": "executor-code",
+      "status": "claimed",
+      "liveness": "dead",
+      "last_observation": null,
+      "age_seconds": null,
+      "reason": "no_attempt_or_result_observed: claim is not proof of execution"
+    }
+  ],
+  "source": {
+    "board": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\tasks\\board.json",
+    "attempts": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\tasks\\attempts.jsonl",
+    "assignments": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\tasks\\executor-assignments.jsonl"
+  },
+  "note": "claim is not proof of execution; only recent attempt/closed observations count as active"
+}
