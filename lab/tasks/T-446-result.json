@@ -1,0 +1,68 @@
+{
+  "verdict": "PARTIAL",
+  "ui_impact": "no",
+  "ui_note": "Architecture doc + pure scaffold only; no UI change.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "tests/test_t446_tool_cells.py: 13/13 OK (tool map discovery/validation, bridge policy/allowlist/replay/budget/oversize/typed errors, untrusted data-not-instruction, synthetic benchmark)",
+      "rc": 0,
+      "sha256": "253026a0eb3837d70483a3c6d8ecbf612a8b0a5c2aa99b16f3d78259dac03ef3"
+    },
+    {
+      "kind": "command",
+      "ref": "run_bridge_benchmark synthetic: raw 48 accepted incl 16 inject payloads; verified 12 accepted / 36 refused (budget); replay, unknown_capability, oversize rejected; overhead ~0.007 ms/call (Python-side, not network)",
+      "rc": 0,
+      "sha256": "10fddafed769bc62905c8c5a5353707ff2bbc40bcbfc374477f0e7e6b88a32a5"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-446-evidence/tool-map.json",
+      "sha256": "b4af3cf30504a9891495cd59e7b50ed858ce6a64495607cf63bd245d26303b6e"
+    },
+    {
+      "kind": "file",
+      "ref": "triad/tool_cells.py",
+      "sha256": "9f27b210fc3ccf697cd068c87a062c9b734efdba12f1f28b27f048b4eb009834"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_t446_tool_cells.py",
+      "sha256": "58acec2fbec020eaa39ad3ae41e87992bfbde313c842fbcf1da9f953f47cb14a"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/tool-architecture/TRIAD-TOOL-CELLS-R0.md",
+      "sha256": "1f5fd243074058974fa405de502449019b3bdfff0c955fac25b08f8f2f9d6c59"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-446-evidence/tool-map.json",
+      "sha256": "b4af3cf30504a9891495cd59e7b50ed858ce6a64495607cf63bd245d26303b6e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-446-evidence/triad-family-toolcells.json",
+      "sha256": "e379c227fe5dc8192762ee9a020517ec52ed8eaba295e4281dd1c5b1280502c5"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-446-evidence/summary.json",
+      "sha256": "5f1b1ebd08dd4e499393c7de751f90f804f9274d1ab552fe02e940c653b5cca2"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-446-EXECUTOR.md",
+      "sha256": "b8f8fa8977c1525c3a4ce09e83b40ff8516d10809a6a3bd2d2794a68dcc98269"
+    }
+  ],
+  "limitations": "R0 design + pure in-memory scaffold only: no real web/browser/code cells, no network/process/key handling, no persistent tool map/signatures/leases, no runtime integration or activation. Bridge verifies policy/budget/anti-replay/digests/size only; content is not sanitized and remains data. Benchmark is synthetic Python-side overhead, not network latency. External references (MCP, sandboxes, capability-based security) metadata-only/unverified. Existing core/tools.py and webfetch unchanged.",
+  "reason": "Wrote docs/tool-architecture/TRIAD-TOOL-CELLS-R0.md (first-principles architecture: agent room vs untrusted web/browser cells, verified bridge envelope+policy+budget+anti-replay, shared tool map), prototype scaffold triad/tool_cells.py + tests/test_t446_tool_cells.py 13/13 OK, evidence (tool-map.json, benchmark-synthetic.json, triad-family registry, summary) and report. PARTIAL because research/design/scaffold only; no runtime activation.",
+  "agent_impact": "yes",
+  "agent_note": "Tool map discovery by capability and typed bridge envelope are agent-facing protocol pieces (docs/tool-architecture/TRIAD-TOOL-CELLS-R0.md §1); no runtime wiring yet, so impact is design/scaffold only.",
+  "agent_evidence": [
+    "lab/tasks/T-446-evidence/tool-map.json (herness.toolmap.v1: web/browser/code/files cells, capabilities, trust, limits)",
+    "tests/test_t446_tool_cells.py 13/13: positive discovery+verified bridge, negative replay/unknown_capability/oversize rejected",
+    "lab/tasks/T-446-evidence/benchmark-synthetic.json: raw 16 inject payloads unverified; bridge policy/budget isolation; scaffold only, no runtime agent wiring"
+  ]
+}

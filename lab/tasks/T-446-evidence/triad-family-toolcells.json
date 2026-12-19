@@ -1,0 +1,55 @@
+{
+  "schema": "herness.triad.registry.v1",
+  "task_id": "T-446",
+  "owner": "executor-research",
+  "updated_at_utc": "2026-12-19T17:10:00Z",
+  "families": [
+    {
+      "id": "tool_cells",
+      "title": "Tool cells + verified bridges + tool map",
+      "status": "no_winner",
+      "why_main": "main",
+      "related_tasks": [
+        "T-446",
+        "T-430"
+      ],
+      "hypothesis": "untrusted tool families (web/browser/code) in separate cells behind typed verified bridge + shared tool map outperform all-tools-in-agent-room on safety with small latency overhead; parallel agents share cells via leases.",
+      "chosen_metrics": [
+        "unsafe_passes",
+        "bridge_refusal_rate",
+        "overhead_ms_per_call",
+        "map_discoverability"
+      ],
+      "arms": [
+        "A raw untrusted channel (no bridge)",
+        "B verified bridge + policy + budget",
+        "C cell-local agent tools (files/code) with same envelope"
+      ],
+      "market": [
+        {
+          "id": "M1",
+          "kind": "market",
+          "claim_level": "metadata_only",
+          "note": "MCP (Model Context Protocol) stdio/HTTP tool servers as separate processes; Anthropic computer-use / sandboxed tool execution; claims unverified"
+        }
+      ],
+      "science": [
+        {
+          "id": "S1",
+          "kind": "science",
+          "claim_level": "metadata_only",
+          "note": "capability-based security / object-capability (Dennis & Van Horn 1966); least privilege for agents; unverified here"
+        }
+      ],
+      "first_principles": [
+        {
+          "id": "FP1",
+          "kind": "first_principles",
+          "note": "agent room holds keys/thoughts; cells hold untrusted effects; bridge = policy+budget+digest; tool map = discovery without secrets"
+        }
+      ],
+      "result": "R0 scaffold + synthetic benchmark only; no runtime activation; no winner claim",
+      "limitations": "synthetic in-memory; no real web/browser cells; no runtime integration; external references metadata-only/unverified"
+    }
+  ]
+}

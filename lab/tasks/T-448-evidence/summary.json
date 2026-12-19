@@ -1,0 +1,20 @@
+{
+  "task": "T-448",
+  "date": "2026-12-19",
+  "splits": {
+    "dev": 20,
+    "holdout": 10
+  },
+  "source": "synthetic_fixture_only",
+  "network": false,
+  "tests": "7/7 OK",
+  "sha256": {
+    "triad/benchmark_bank/dev.json": "37e9ac06eda0bc207da8675c7b0e8ad65d5503195057c71e9f46dedc7f7ddf3d",
+    "triad/benchmark_bank/holdout.json": "5127023f9a04d037a07bc527e1444460b0c7c9ea536746408e3c21619fd951d2",
+    "triad/benchmark_bank/README.md": "9a626b5abdb11ddb1e0c747e1f24aab9d67982acc8777100f2b3295884ed893c",
+    "triad/benchmark_bank.py": "c2000ca0d937d7ac7b52ca518389ae1d1b74269f44ef1202c7a2598943773619",
+    "tests/test_t448_benchbank.py": "6fb0b9e760306ca91ede93ff1c2f8525b183a3033c145db408fd3db6e768cad0",
+    "lab/tasks/T-448-evidence/unittest-t448.log": "07bc61b147f2f013594c71507a45e85eecbc9f562fc2e8824ac288b10e476384",
+    "lab/tasks/T-448-evidence/prereg.md": "2e672ab2e5d953ae1a888f2a98869b3ffd8512ca5d1a111a33fac1b6858fe368"
+  }
+}

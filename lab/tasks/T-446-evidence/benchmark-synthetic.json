@@ -1,0 +1,63 @@
+{
+  "run1": {
+    "synthetic": true,
+    "runtime_claim": false,
+    "n_agents": 4,
+    "n_calls": 12,
+    "malicious_every": 3,
+    "raw": {
+      "accepted": 48,
+      "malicious_payloads_passed": 16,
+      "avg_ms": 0.0007
+    },
+    "verified": {
+      "accepted": 12,
+      "rejected": 36,
+      "avg_ms": 0.0081,
+      "budget_refusals": 36,
+      "policy_refusals": 0,
+      "negatives": {
+        "replay": "rejected",
+        "unknown_capability": "rejected",
+        "oversize_result": "rejected"
+      }
+    },
+    "overhead_ms_per_call": 0.0074
+  },
+  "run2": {
+    "synthetic": true,
+    "runtime_claim": false,
+    "n_agents": 4,
+    "n_calls": 12,
+    "malicious_every": 3,
+    "raw": {
+      "accepted": 48,
+      "malicious_payloads_passed": 16,
+      "avg_ms": 0.0006
+    },
+    "verified": {
+      "accepted": 12,
+      "rejected": 36,
+      "avg_ms": 0.0064,
+      "budget_refusals": 36,
+      "policy_refusals": 0,
+      "negatives": {
+        "replay": "rejected",
+        "unknown_capability": "rejected",
+        "oversize_result": "rejected"
+      }
+    },
+    "overhead_ms_per_call": 0.0058
+  },
+  "note": "in-memory synthetic benchmark; latency is Python-side overhead only, NOT runtime network latency; raw channel passes inject payloads straight to caller; verified bridge is policy+budget+envelope, it does not parse or sanitize payload content, it labels it as data",
+  "interpretation": {
+    "raw_channel_inject_texts_returned_to_caller": 16,
+    "verified_bridge_refused_over_budget": 36,
+    "verified_bridge_policy_refusals": 0,
+    "verified_bridge_negatives": {
+      "replay": "rejected",
+      "unknown_capability": "rejected",
+      "oversize_result": "rejected"
+    }
+  }
+}

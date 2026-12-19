@@ -1,0 +1,10 @@
+test_catalog_and_independent_key (tests.test_acceptance_oracle_controls.Controls.test_catalog_and_independent_key) ... ok
+test_delivery_independent_from_answer (tests.test_acceptance_oracle_controls.Controls.test_delivery_independent_from_answer) ... ok
+test_every_trivial_agent_fails_for_each_fixture (tests.test_acceptance_oracle_controls.Controls.test_every_trivial_agent_fails_for_each_fixture) ... ok
+test_file_trials_on_isolated_temp_copy (tests.test_acceptance_oracle_controls.Controls.test_file_trials_on_isolated_temp_copy) ... ok
+test_missing_unverified_wrong_value (tests.test_acceptance_oracle_controls.Controls.test_missing_unverified_wrong_value) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.067s
+
+OK

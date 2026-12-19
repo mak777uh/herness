@@ -1,16 +1,14 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T17:04:33Z`; задач: 154; open: 2; active: 3; blocked: 62; done: 87; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T17:09:17Z`; задач: 154; open: 0; active: 2; blocked: 62; done: 90; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-446` — N-005/architecture-first-principles: tool cells + verified bridges + tool map (from-first-principles design: separate untrusted tool cells e.g. web/browser/code, agent safe room/keys, verified bridges, shared tool map, optimize safety/speed/parallelism for multiple agents/subagents; survey market/OSS/science, prereg experiment, build prototype scaffold)
-- acceptance: Real tests temp fixtures + evidence/report; honest PASS/PARTIAL; no secrets/active root; owner 19.12: tools architecture from first principles (tool cells + verified bridges + tool map, safety/speed/parallelism), take useful audit items, optimize technically.
+- готовых open-задач нет; см. вопросы и blocked.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
-- `T-444` — N-013 acceptance oracle consistency: independent expected outcomes, trivial-agent negative controls (empty, whitespace, echo, marker) for acceptance fixtures (owner: executor-code)
 - `T-447` — N-008 egress gateway + T-429 deterministic corpus stabilization: make web_search R0 deterministic tests green and add gateway classification/data lineage/metrics (owner: executor-ui)
 
 ## Вопросы, требующие ответа

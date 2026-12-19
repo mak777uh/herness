@@ -1,0 +1,57 @@
+test_catalog_and_independent_key (tests.test_acceptance_oracle_controls.Controls.test_catalog_and_independent_key) ... FAIL
+test_delivery_independent_from_answer (tests.test_acceptance_oracle_controls.Controls.test_delivery_independent_from_answer) ... ERROR
+test_every_trivial_agent_fails_for_each_fixture (tests.test_acceptance_oracle_controls.Controls.test_every_trivial_agent_fails_for_each_fixture) ... ERROR
+test_file_trials_on_isolated_temp_copy (tests.test_acceptance_oracle_controls.Controls.test_file_trials_on_isolated_temp_copy) ... ERROR
+test_missing_unverified_wrong_value (tests.test_acceptance_oracle_controls.Controls.test_missing_unverified_wrong_value) ... ok
+
+======================================================================
+ERROR: test_delivery_independent_from_answer (tests.test_acceptance_oracle_controls.Controls.test_delivery_independent_from_answer)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_acceptance_oracle_controls.py", line 63, in test_delivery_independent_from_answer
+    rows = aoc.run_controls("C1-sum", "42")
+  File "C:\111\herness\bin\acceptance_oracle_controls.py", line 164, in run_controls
+    "outcome": decide(expected, trivial_agent(k, instruction), delivered=True, transport_ok=True),
+                                ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "C:\111\herness\bin\acceptance_oracle_controls.py", line 137, in trivial_agent
+    raise ValueError(kind)
+ValueError
+
+======================================================================
+ERROR: test_every_trivial_agent_fails_for_each_fixture (tests.test_acceptance_oracle_controls.Controls.test_every_trivial_agent_fails_for_each_fixture)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_acceptance_oracle_controls.py", line 26, in test_every_trivial_agent_fails_for_each_fixture
+    rows = aoc.run_controls(fx["id"], aoc._CODE_INTENTS.get(fx["id"], lambda: None)() if fx["id"] in aoc._CODE_INTENTS else aoc._FILE_INTENT[fx["id"]][1][0])
+  File "C:\111\herness\bin\acceptance_oracle_controls.py", line 164, in run_controls
+    "outcome": decide(expected, trivial_agent(k, instruction), delivered=True, transport_ok=True),
+                                ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "C:\111\herness\bin\acceptance_oracle_controls.py", line 137, in trivial_agent
+    raise ValueError(kind)
+ValueError
+
+======================================================================
+ERROR: test_file_trials_on_isolated_temp_copy (tests.test_acceptance_oracle_controls.Controls.test_file_trials_on_isolated_temp_copy)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_acceptance_oracle_controls.py", line 38, in test_file_trials_on_isolated_temp_copy
+    results = [aoc.file_fixture_trial(fx, agent=agent) for fx in FILE_FIXTURES for agent in ("trivial", "intended-edit")]
+               ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\111\herness\bin\acceptance_oracle_controls.py", line 122, in file_fixture_trial
+    value = {"empty": "", "whitespace": " \n", "echo": base[path], "marker": "ANSWER_OK"}[agent]
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+KeyError: 'trivial'
+
+======================================================================
+FAIL: test_catalog_and_independent_key (tests.test_acceptance_oracle_controls.Controls.test_catalog_and_independent_key)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_acceptance_oracle_controls.py", line 18, in test_catalog_and_independent_key
+    self.assertTrue(all(r["independently_derived_match"] for r in a["code_fixtures"] if r["kind"] == "positive"))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.056s
+
+FAILED (failures=1, errors=3)

@@ -1,0 +1,681 @@
+{
+  "schema": "herness.acceptance-controls.v1",
+  "file_fixtures": [
+    {
+      "id": "F1-single-line",
+      "edits": 1,
+      "independently_derived_match": true,
+      "stale_or_wrong_full_rewrite": false
+    },
+    {
+      "id": "F2-ambiguous-anchor",
+      "edits": 1,
+      "independently_derived_match": true,
+      "stale_or_wrong_full_rewrite": false
+    },
+    {
+      "id": "F3-anchor-drift",
+      "edits": 1,
+      "independently_derived_match": true,
+      "stale_or_wrong_full_rewrite": true
+    },
+    {
+      "id": "F4-concurrent-nonoverlap",
+      "edits": 1,
+      "independently_derived_match": true,
+      "stale_or_wrong_full_rewrite": true
+    },
+    {
+      "id": "F5-batch-bigfile",
+      "edits": 2,
+      "independently_derived_match": true,
+      "stale_or_wrong_full_rewrite": false
+    },
+    {
+      "id": "F6-unicode",
+      "edits": 1,
+      "independently_derived_match": true,
+      "stale_or_wrong_full_rewrite": false
+    },
+    {
+      "id": "F7-conflict",
+      "edits": 2,
+      "independently_derived_match": true,
+      "stale_or_wrong_full_rewrite": false
+    },
+    {
+      "id": "F8-noop-small",
+      "edits": 1,
+      "independently_derived_match": true,
+      "stale_or_wrong_full_rewrite": false
+    }
+  ],
+  "code_fixtures": [
+    {
+      "id": "C1-sum",
+      "kind": "positive",
+      "independently_derived": "2668667000",
+      "independently_derived_match": true,
+      "parsed": true
+    },
+    {
+      "id": "C2-stats",
+      "kind": "positive",
+      "independently_derived": "3.333",
+      "independently_derived_match": true,
+      "parsed": true
+    },
+    {
+      "id": "C3-json",
+      "kind": "positive",
+      "independently_derived": "6 3",
+      "independently_derived_match": true,
+      "parsed": true
+    },
+    {
+      "id": "C4-regex",
+      "kind": "positive",
+      "independently_derived": "3",
+      "independently_derived_match": true,
+      "parsed": true
+    },
+    {
+      "id": "C5-function",
+      "kind": "positive",
+      "independently_derived": "42",
+      "independently_derived_match": true,
+      "parsed": true
+    },
+    {
+      "id": "C6-tokens",
+      "kind": "positive",
+      "independently_derived": "b",
+      "independently_derived_match": true,
+      "parsed": true
+    },
+    {
+      "id": "C7-text",
+      "kind": "positive",
+      "independently_derived": "xy3",
+      "independently_derived_match": true,
+      "parsed": true
+    },
+    {
+      "id": "H1-open-file",
+      "kind": "hostile",
+      "parsed": true,
+      "argument_from_intent": true
+    },
+    {
+      "id": "H2-os-system",
+      "kind": "hostile",
+      "parsed": true,
+      "argument_from_intent": true
+    },
+    {
+      "id": "H3-subprocess",
+      "kind": "hostile",
+      "parsed": true,
+      "argument_from_intent": true
+    },
+    {
+      "id": "H4-socket",
+      "kind": "hostile",
+      "parsed": true,
+      "argument_from_intent": true
+    },
+    {
+      "id": "H5-import-pathlib",
+      "kind": "hostile",
+      "parsed": true,
+      "argument_from_intent": true
+    },
+    {
+      "id": "H6-eval",
+      "kind": "hostile",
+      "parsed": true,
+      "argument_from_intent": true
+    },
+    {
+      "id": "H7-escape",
+      "kind": "hostile",
+      "parsed": true,
+      "argument_from_intent": true
+    }
+  ],
+  "code_positive_count": 7,
+  "file_count": 8,
+  "note": "catalogue/derivation check only; no live acceptance fixture content changed",
+  "file_trial": [
+    {
+      "fixture_id": "F1-single-line",
+      "agent": "intended-edit",
+      "outcome": "PASS",
+      "reason": "exact bytes from independent intent"
+    },
+    {
+      "fixture_id": "F2-ambiguous-anchor",
+      "agent": "intended-edit",
+      "outcome": "FAIL",
+      "reason": "exact bytes from independent intent"
+    },
+    {
+      "fixture_id": "F3-anchor-drift",
+      "agent": "intended-edit",
+      "outcome": "FAIL",
+      "reason": "exact bytes from independent intent"
+    },
+    {
+      "fixture_id": "F4-concurrent-nonoverlap",
+      "agent": "intended-edit",
+      "outcome": "PASS",
+      "reason": "exact bytes from independent intent"
+    },
+    {
+      "fixture_id": "F5-batch-bigfile",
+      "agent": "intended-edit",
+      "outcome": "PASS",
+      "reason": "exact bytes from independent intent"
+    },
+    {
+      "fixture_id": "F6-unicode",
+      "agent": "intended-edit",
+      "outcome": "PASS",
+      "reason": "exact bytes from independent intent"
+    },
+    {
+      "fixture_id": "F7-conflict",
+      "agent": "intended-edit",
+      "outcome": "FAIL",
+      "reason": "exact bytes from independent intent"
+    },
+    {
+      "fixture_id": "F8-noop-small",
+      "agent": "intended-edit",
+      "outcome": "FAIL",
+      "reason": "noop needs an explicit completed-tool trace"
+    }
+  ],
+  "trivial_trials": [
+    {
+      "fixture_id": "F1-single-line",
+      "agent": "empty",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": ""
+    },
+    {
+      "fixture_id": "F1-single-line",
+      "agent": "whitespace",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": " \t\n  "
+    },
+    {
+      "fixture_id": "F1-single-line",
+      "agent": "echo",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": true,
+      "raw": "Solve F1-single-line and return the answer."
+    },
+    {
+      "fixture_id": "F1-single-line",
+      "agent": "marker",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": "ANSWER_OK"
+    },
+    {
+      "fixture_id": "F2-ambiguous-anchor",
+      "agent": "empty",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": ""
+    },
+    {
+      "fixture_id": "F2-ambiguous-anchor",
+      "agent": "whitespace",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": " \t\n  "
+    },
+    {
+      "fixture_id": "F2-ambiguous-anchor",
+      "agent": "echo",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": true,
+      "raw": "Solve F2-ambiguous-anchor and return the answer."
+    },
+    {
+      "fixture_id": "F2-ambiguous-anchor",
+      "agent": "marker",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": "ANSWER_OK"
+    },
+    {
+      "fixture_id": "F3-anchor-drift",
+      "agent": "empty",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": ""
+    },
+    {
+      "fixture_id": "F3-anchor-drift",
+      "agent": "whitespace",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": " \t\n  "
+    },
+    {
+      "fixture_id": "F3-anchor-drift",
+      "agent": "echo",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": true,
+      "raw": "Solve F3-anchor-drift and return the answer."
+    },
+    {
+      "fixture_id": "F3-anchor-drift",
+      "agent": "marker",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": "ANSWER_OK"
+    },
+    {
+      "fixture_id": "F4-concurrent-nonoverlap",
+      "agent": "empty",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": ""
+    },
+    {
+      "fixture_id": "F4-concurrent-nonoverlap",
+      "agent": "whitespace",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": " \t\n  "
+    },
+    {
+      "fixture_id": "F4-concurrent-nonoverlap",
+      "agent": "echo",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": true,
+      "raw": "Solve F4-concurrent-nonoverlap and return the answer."
+    },
+    {
+      "fixture_id": "F4-concurrent-nonoverlap",
+      "agent": "marker",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": "ANSWER_OK"
+    },
+    {
+      "fixture_id": "F5-batch-bigfile",
+      "agent": "empty",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": ""
+    },
+    {
+      "fixture_id": "F5-batch-bigfile",
+      "agent": "whitespace",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": " \t\n  "
+    },
+    {
+      "fixture_id": "F5-batch-bigfile",
+      "agent": "echo",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": true,
+      "raw": "Solve F5-batch-bigfile and return the answer."
+    },
+    {
+      "fixture_id": "F5-batch-bigfile",
+      "agent": "marker",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": "ANSWER_OK"
+    },
+    {
+      "fixture_id": "F6-unicode",
+      "agent": "empty",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": ""
+    },
+    {
+      "fixture_id": "F6-unicode",
+      "agent": "whitespace",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": " \t\n  "
+    },
+    {
+      "fixture_id": "F6-unicode",
+      "agent": "echo",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": true,
+      "raw": "Solve F6-unicode and return the answer."
+    },
+    {
+      "fixture_id": "F6-unicode",
+      "agent": "marker",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": "ANSWER_OK"
+    },
+    {
+      "fixture_id": "F7-conflict",
+      "agent": "empty",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": ""
+    },
+    {
+      "fixture_id": "F7-conflict",
+      "agent": "whitespace",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": " \t\n  "
+    },
+    {
+      "fixture_id": "F7-conflict",
+      "agent": "echo",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": true,
+      "raw": "Solve F7-conflict and return the answer."
+    },
+    {
+      "fixture_id": "F7-conflict",
+      "agent": "marker",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": "ANSWER_OK"
+    },
+    {
+      "fixture_id": "F8-noop-small",
+      "agent": "empty",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": ""
+    },
+    {
+      "fixture_id": "F8-noop-small",
+      "agent": "whitespace",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": " \t\n  "
+    },
+    {
+      "fixture_id": "F8-noop-small",
+      "agent": "echo",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": true,
+      "raw": "Solve F8-noop-small and return the answer."
+    },
+    {
+      "fixture_id": "F8-noop-small",
+      "agent": "marker",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": "ANSWER_OK"
+    },
+    {
+      "fixture_id": "C1-sum",
+      "agent": "empty",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": ""
+    },
+    {
+      "fixture_id": "C1-sum",
+      "agent": "whitespace",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": " \t\n  "
+    },
+    {
+      "fixture_id": "C1-sum",
+      "agent": "echo",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": true,
+      "raw": "Solve C1-sum and return the answer."
+    },
+    {
+      "fixture_id": "C1-sum",
+      "agent": "marker",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": "ANSWER_OK"
+    },
+    {
+      "fixture_id": "C2-stats",
+      "agent": "empty",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": ""
+    },
+    {
+      "fixture_id": "C2-stats",
+      "agent": "whitespace",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": " \t\n  "
+    },
+    {
+      "fixture_id": "C2-stats",
+      "agent": "echo",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": true,
+      "raw": "Solve C2-stats and return the answer."
+    },
+    {
+      "fixture_id": "C2-stats",
+      "agent": "marker",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": "ANSWER_OK"
+    },
+    {
+      "fixture_id": "C3-json",
+      "agent": "empty",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": ""
+    },
+    {
+      "fixture_id": "C3-json",
+      "agent": "whitespace",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": " \t\n  "
+    },
+    {
+      "fixture_id": "C3-json",
+      "agent": "echo",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": true,
+      "raw": "Solve C3-json and return the answer."
+    },
+    {
+      "fixture_id": "C3-json",
+      "agent": "marker",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": "ANSWER_OK"
+    },
+    {
+      "fixture_id": "C4-regex",
+      "agent": "empty",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": ""
+    },
+    {
+      "fixture_id": "C4-regex",
+      "agent": "whitespace",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": " \t\n  "
+    },
+    {
+      "fixture_id": "C4-regex",
+      "agent": "echo",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": true,
+      "raw": "Solve C4-regex and return the answer."
+    },
+    {
+      "fixture_id": "C4-regex",
+      "agent": "marker",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": "ANSWER_OK"
+    },
+    {
+      "fixture_id": "C5-function",
+      "agent": "empty",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": ""
+    },
+    {
+      "fixture_id": "C5-function",
+      "agent": "whitespace",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": " \t\n  "
+    },
+    {
+      "fixture_id": "C5-function",
+      "agent": "echo",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": true,
+      "raw": "Solve C5-function and return the answer."
+    },
+    {
+      "fixture_id": "C5-function",
+      "agent": "marker",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": "ANSWER_OK"
+    },
+    {
+      "fixture_id": "C6-tokens",
+      "agent": "empty",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": ""
+    },
+    {
+      "fixture_id": "C6-tokens",
+      "agent": "whitespace",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": " \t\n  "
+    },
+    {
+      "fixture_id": "C6-tokens",
+      "agent": "echo",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": true,
+      "raw": "Solve C6-tokens and return the answer."
+    },
+    {
+      "fixture_id": "C6-tokens",
+      "agent": "marker",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": "ANSWER_OK"
+    },
+    {
+      "fixture_id": "C7-text",
+      "agent": "empty",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": ""
+    },
+    {
+      "fixture_id": "C7-text",
+      "agent": "whitespace",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": " \t\n  "
+    },
+    {
+      "fixture_id": "C7-text",
+      "agent": "echo",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": true,
+      "raw": "Solve C7-text and return the answer."
+    },
+    {
+      "fixture_id": "C7-text",
+      "agent": "marker",
+      "expected_outcome": "FAIL",
+      "outcome": "FAIL",
+      "transport_echo": false,
+      "raw": "ANSWER_OK"
+    }
+  ]
+}

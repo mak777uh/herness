@@ -1,0 +1,29 @@
+{
+  "task": "T-446",
+  "date": "2026-12-19",
+  "synthetic": true,
+  "runtime_claim": false,
+  "benchmark": {
+    "raw_channel_inject_texts_returned_to_caller": 16,
+    "verified_bridge_refused_over_budget": 36,
+    "verified_bridge_policy_refusals": 0,
+    "verified_bridge_negatives": {
+      "replay": "rejected",
+      "unknown_capability": "rejected",
+      "oversize_result": "rejected"
+    }
+  },
+  "overhead_ms_per_call": [
+    0.0074,
+    0.0058
+  ],
+  "tests": "13/13 OK",
+  "sha256": {
+    "triad/tool_cells.py": "9f27b210fc3ccf697cd068c87a062c9b734efdba12f1f28b27f048b4eb009834",
+    "tests/test_t446_tool_cells.py": "58acec2fbec020eaa39ad3ae41e87992bfbde313c842fbcf1da9f953f47cb14a",
+    "lab/tasks/T-446-evidence/tool-map.json": "b4af3cf30504a9891495cd59e7b50ed858ce6a64495607cf63bd245d26303b6e",
+    "lab/tasks/T-446-evidence/benchmark-synthetic.json": "10fddafed769bc62905c8c5a5353707ff2bbc40bcbfc374477f0e7e6b88a32a5",
+    "lab/tasks/T-446-evidence/unittest-t446.log": "253026a0eb3837d70483a3c6d8ecbf612a8b0a5c2aa99b16f3d78259dac03ef3",
+    "lab/tasks/T-446-evidence/triad-family-toolcells.json": "e379c227fe5dc8192762ee9a020517ec52ed8eaba295e4281dd1c5b1280502c5"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "schema": "herness.toolmap.v1",
+  "cells": [
+    {
+      "name": "web",
+      "kind": "web",
+      "trust": "untrusted_cell",
+      "capabilities": [
+        "search",
+        "fetch"
+      ],
+      "max_result_bytes": 65536,
+      "max_calls": 3,
+      "shared": true
+    },
+    {
+      "name": "browser",
+      "kind": "browser",
+      "trust": "untrusted_cell",
+      "capabilities": [
+        "render",
+        "click"
+      ],
+      "max_result_bytes": 65536,
+      "max_calls": 3,
+      "shared": true
+    },
+    {
+      "name": "code",
+      "kind": "code",
+      "trust": "agent_local",
+      "capabilities": [
+        "run"
+      ],
+      "max_result_bytes": 65536,
+      "max_calls": 3,
+      "shared": true
+    },
+    {
+      "name": "files",
+      "kind": "files",
+      "trust": "agent_local",
+      "capabilities": [
+        "read",
+        "grep",
+        "write"
+      ],
+      "max_result_bytes": 65536,
+      "max_calls": 3,
+      "shared": true
+    }
+  ]
+}

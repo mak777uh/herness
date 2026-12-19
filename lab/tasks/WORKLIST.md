@@ -1,30 +1,24 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T17:04:33Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T17:09:17Z`.
 
 ## Сводка
 - всего задач: 154
-- open: 2; active: 3; blocked: 62; done: 87
+- open: 0; active: 2; blocked: 62; done: 90
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-446` — N-005/architecture-first-principles: tool cells + verified bridges + tool map (from-first-principles design: separate untrusted tool cells e.g. web/browser/code, agent safe room/keys, verified bridges, shared tool map, optimize safety/speed/parallelism for multiple agents/subagents; survey market/OSS/science, prereg experiment, build prototype scaffold)
-  - goal: Owner 19.12 architecture directive: think from first principles whether tools belong in agent room or separate cells; own cells for web/browser (untrusted) connected by verified bridges, code possibly with agent but determine optimal; tool cell registers in tool map so any agent automatically uses; priority convenience/speed/parallel agents; study research/OSS/other harnesses and beyond; hypothesize, prereg, test. Start with docs/tool-architecture/TRIAD-TOOL-CELLS-R0.md and experiment skeleton — no production activation.
-  - acceptance: Real tests temp fixtures + evidence/report; honest PASS/PARTIAL; no secrets/active root; owner 19.12: tools architecture from first principles (tool cells + verified bridges + tool map, safety/speed/parallelism), take useful audit items, optimize technically.
+- нет готовых open-задач.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-446` · impact 5 · L · tie 1005 — N-005/architecture-first-principles: tool cells + verified bridges + tool map (from-first-principles design: separate untrusted tool cells e.g. web/browser/code, agent safe room/keys, verified bridges, shared tool map, optimize safety/speed/parallelism for multiple agents/subagents; survey market/OSS/science, prereg experiment, build prototype scaffold)
-  - acceptance: Real tests temp fixtures + evidence/report; honest PASS/PARTIAL; no secrets/active root; owner 19.12: tools architecture from first principles (tool cells + verified bridges + tool map, safety/speed/parallelism), take useful audit items, optimize technically.
-- `T-448` · impact 4 · M · tie 985 — N-007 fresh external benchmark bank for tool families: frozen dev/holdout with answer keys, blind adjudication protocol for triad experiments
-  - acceptance: Real tests temp fixtures + evidence/report; honest PASS/PARTIAL; no secrets/active root; owner 19.12: tools architecture from first principles (tool cells + verified bridges + tool map, safety/speed/parallelism), take useful audit items, optimize technically.
+- —
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-444` — N-013 acceptance oracle consistency: independent expected outcomes, trivial-agent negative controls (empty, whitespace, echo, marker) for acceptance fixtures · owner: executor-code · status: claimed
 - `T-447` — N-008 egress gateway + T-429 deterministic corpus stabilization: make web_search R0 deterministic tests green and add gateway classification/data lineage/metrics · owner: executor-ui · status: claimed
 
 ## Заблокированные и вопросы
@@ -156,6 +150,9 @@
 
 ## Закрытые (последние)
 
+- `T-448` — PARTIAL · 2026-12-19T17:09:17Z — N-007 fresh external benchmark bank for tool families: frozen dev/holdout with answer keys, blind adjudication protocol for triad experiments
+- `T-444` — PASS · 2026-12-19T17:07:37Z — N-013 acceptance oracle consistency: independent expected outcomes, trivial-agent negative controls (empty, whitespace, echo, marker) for acceptance fixtures
+- `T-446` — PARTIAL · 2026-12-19T17:07:16Z — N-005/architecture-first-principles: tool cells + verified bridges + tool map (from-first-principles design: separate untrusted tool cells e.g. web/browser/code, agent safe room/keys, verified bridges, shared tool map, optimize safety/speed/parallelism for multiple agents/subagents; survey market/OSS/science, prereg experiment, build prototype scaffold)
 - `T-421` — PARTIAL · 2026-12-19T17:04:33Z — Governance/lifecycle automation: enforce 1MiB board save gate, hs.py cmd_live nonzero on flail/budget, WIP counts include submitted/verified/needs_revision, fairness/aging eligibility, question lifecycle/block reasons, rejected resubmit
 - `T-443` — PARTIAL · 2026-12-19T17:02:30Z — N-010 reconciliation audit: actual board vs archive/registry/aliases/dispatch — build real reconciliation report and fix stale/unstamped state
 - `T-416` — PARTIAL · 2026-12-19T17:02:19Z — Outbox recovery recognizes historical completed events; lease reap board+audit transaction/recovery with operation ID
@@ -173,9 +170,6 @@
 - `T-367` — PARTIAL · 2026-12-19T11:41:22Z — Continuity Protocol R0: verified continuation state and handoff between executors (Phase 8; D-148)
 - `T-420` — PARTIAL · 2026-12-19T11:39:45Z — Build/room integrity: stamp hashes ALL inputs, check rejects extra files, path canonicalization, wsl argv quoting/unique dirs, accept-run stale journal check
 - `T-397` — PARTIAL · 2026-12-19T11:36:17Z — P2 module extraction by boundaries + cross-language parity map (app.rs, loopmod.rs, task_protocol.py, knowledge_refs.py)
-- `T-384` — PARTIAL · 2026-12-19T11:33:25Z — UI P3 polish batch: type-scale gate, galley button width, Details width, env path privacy, copy/time, single live indicator, README/a11y name, slider presets, empty state
-- `T-423` — PASS · 2026-12-19T11:29:07Z — Stream/test oracle: malformed/unpaired stream cases around last_tool; canonical Rust fixture exact expected events
-- `T-399` — PARTIAL · 2026-12-19T11:25:31Z — P2 goal_step declaration vs verified completion (H-026 only; H-027 settings honesty in T-387)
 
 ## Stuck-guard
 

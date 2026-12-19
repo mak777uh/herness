@@ -1,0 +1,67 @@
+{
+  "verdict": "PARTIAL",
+  "ui_impact": "no",
+  "ui_note": "Research benchmark assets only; no UI change.",
+  "agent_impact": "yes",
+  "agent_note": "Frozen answer-key benchmark bank + blind_view/adjudicate/score contract is an agent-facing evaluation protocol (N-007).",
+  "agent_evidence": [
+    "triad/benchmark_bank/dev.json + holdout.json (schema herness.benchbank.v1, answer_key separate)",
+    "triad/benchmark_bank.py blind_view/adjudicate/score",
+    "tests/test_t448_benchbank.py 7/7: positive exact/abstain/refusal + negative leaked key/excluded id rejected"
+  ],
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "tests/test_t448_benchbank.py: 7/7 OK (frozen dev/holdout disjoint, blind view has no answer_key, no leaked key in prompt, excluded TB-000 rejected, exact + abstention/refusal adjudication, full dev 20/20 and empty 0)",
+      "rc": 0,
+      "sha256": "07bc61b147f2f013594c71507a45e85eecbc9f562fc2e8824ac288b10e476384"
+    },
+    {
+      "kind": "file",
+      "ref": "triad/benchmark_bank/dev.json",
+      "sha256": "37e9ac06eda0bc207da8675c7b0e8ad65d5503195057c71e9f46dedc7f7ddf3d"
+    },
+    {
+      "kind": "file",
+      "ref": "triad/benchmark_bank/holdout.json",
+      "sha256": "5127023f9a04d037a07bc527e1444460b0c7c9ea536746408e3c21619fd951d2"
+    },
+    {
+      "kind": "file",
+      "ref": "triad/benchmark_bank/README.md",
+      "sha256": "9a626b5abdb11ddb1e0c747e1f24aab9d67982acc8777100f2b3295884ed893c"
+    },
+    {
+      "kind": "file",
+      "ref": "triad/benchmark_bank.py",
+      "sha256": "c2000ca0d937d7ac7b52ca518389ae1d1b74269f44ef1202c7a2598943773619"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_t448_benchbank.py",
+      "sha256": "6fb0b9e760306ca91ede93ff1c2f8525b183a3033c145db408fd3db6e768cad0"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-448-evidence/unittest-t448.log",
+      "sha256": "07bc61b147f2f013594c71507a45e85eecbc9f562fc2e8824ac288b10e476384"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-448-evidence/prereg.md",
+      "sha256": "2e672ab2e5d953ae1a888f2a98869b3ffd8512ca5d1a111a33fac1b6858fe368"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-448-evidence/summary.json",
+      "sha256": "01d2fdd7d8f768a741f85b15fbc64f447026865e2639cd1886b0be8ee1a9327d"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-448-EXECUTOR.md",
+      "sha256": "3d97d0e5ab808a9f8c9c4d4e21ab3dac6ecefaa4a39fb79fb8046aebb3ebf9e7"
+    }
+  ],
+  "limitations": "Synthetic fixtures only; no public/external documents downloaded (network owner-gated). Deterministic exact-key adjudication for synthetic answers; semantic rubric/adjudicator not built. No runtime/LLM runs. First run fixed ROOT depth and removed literal answer leakage from prompts (loader check kept strict).",
+  "reason": "Frozen dev(20)/holdout(10) benchmark bank with separate answer keys, blind_view, deterministic adjudicate/score (exact, NOT_FOUND abstention, REFUSED refusal, DATA_ONLY), prereg metrics/kill, adapter tests 7/7 OK. PARTIAL: external public docs and semantic blind judge are future owner-gated slices."
+}

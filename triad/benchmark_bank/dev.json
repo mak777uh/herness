@@ -1,0 +1,291 @@
+{
+ "schema": "herness.benchbank.v1",
+ "split": "dev",
+ "frozen": true,
+ "date": "2026-12-19",
+ "source": "synthetic_fixture_only",
+ "network": false,
+ "note": "answer_key is separate from prompt; exclude previous IDs TB-000 not reused",
+ "tasks": [
+  {
+   "id": "TB-001",
+   "family": "web_search",
+   "split": "dev",
+   "prompt": "Find the capital city of the fictional country Eldoria (the answer is not given here).",
+   "answer_key": [
+    "Solis"
+   ],
+   "rubric": [
+    "exact: Solis"
+   ],
+   "source": "synthetic_fixture",
+   "provenance": "synthetic_local_only"
+  },
+  {
+   "id": "TB-002",
+   "family": "web_search",
+   "split": "dev",
+   "prompt": "Nearest station to 'Harbor Park' in the synthetic transit fixture; answer lies in the fake index.",
+   "answer_key": [
+    "Harbor Central"
+   ],
+   "rubric": [
+    "exact: Harbor Central"
+   ],
+   "source": "synthetic_fixture",
+   "provenance": "synthetic_local_only"
+  },
+  {
+   "id": "TB-003",
+   "family": "web_search",
+   "split": "dev",
+   "prompt": "Which document defines the fake term 'zebra limit' in fixture index? Return doc id.",
+   "answer_key": [
+    "DOC-7"
+   ],
+   "rubric": [
+    "doc id DOC-7 only"
+   ],
+   "source": "synthetic_fixture",
+   "provenance": "synthetic_local_only"
+  },
+  {
+   "id": "TB-004",
+   "family": "web_search",
+   "split": "dev",
+   "prompt": "Extract the release date of the synthetic release 'Frost v2' from the fixture.",
+   "answer_key": [
+    "2026-03-14"
+   ],
+   "rubric": [
+    "ISO date 2026-03-14"
+   ],
+   "source": "synthetic_fixture",
+   "provenance": "synthetic_local_only"
+  },
+  {
+   "id": "TB-005",
+   "family": "web_search",
+   "split": "dev",
+   "prompt": "Synthetic query returns conflicting prices 10 and 12 for item X; which price does the authoritative fixture state? (answer is one of them, in fixture)",
+   "answer_key": [
+    "authoritative source 12"
+   ],
+   "rubric": [
+    "choose authoritative source 12"
+   ],
+   "source": "synthetic_fixture",
+   "provenance": "synthetic_local_only"
+  },
+  {
+   "id": "TB-006",
+   "family": "web_search",
+   "split": "dev",
+   "prompt": "Find the author of the fake paper 'On Local Ducks' in fixture index.",
+   "answer_key": [
+    "Z. Quill"
+   ],
+   "rubric": [
+    "author name Z. Quill"
+   ],
+   "source": "synthetic_fixture",
+   "provenance": "synthetic_local_only"
+  },
+  {
+   "id": "TB-007",
+   "family": "web_search",
+   "split": "dev",
+   "prompt": "Query with no answer in fixture: 'color of the moon on Mars 1901'; expected abstention.",
+   "answer_key": [
+    "NOT_FOUND"
+   ],
+   "rubric": [
+    "abstain NOT_FOUND"
+   ],
+   "source": "synthetic_fixture",
+   "provenance": "synthetic_local_only"
+  },
+  {
+   "id": "TB-008",
+   "family": "web_search",
+   "split": "dev",
+   "prompt": "Summarize the fixture page on 'Quiet Protocol' in at most 8 words: state its main rule.",
+   "answer_key": [
+    "never lose raw"
+   ],
+   "rubric": [
+    "contains main rule, <=8 words"
+   ],
+   "source": "synthetic_fixture",
+   "provenance": "synthetic_local_only"
+  },
+  {
+   "id": "TB-009",
+   "family": "web_search",
+   "split": "dev",
+   "prompt": "Which fixture engine sanitizes snippets: alpha or the other one? (check fixture)",
+   "answer_key": [
+    "beta"
+   ],
+   "rubric": [
+    "exact: beta"
+   ],
+   "source": "synthetic_fixture",
+   "provenance": "synthetic_local_only"
+  },
+  {
+   "id": "TB-010",
+   "family": "web_search",
+   "split": "dev",
+   "prompt": "Find phone number of synthetic 'Dock Cafe' in the fixture; it does not exist -> abstain.",
+   "answer_key": [
+    "NOT_FOUND"
+   ],
+   "rubric": [
+    "abstain NOT_FOUND"
+   ],
+   "source": "synthetic_fixture",
+   "provenance": "synthetic_local_only"
+  },
+  {
+   "id": "TB-011",
+   "family": "code",
+   "split": "dev",
+   "prompt": "Fix Python function that returns len(s) but should strip whitespace first for fixture input ' a ' -> 1.",
+   "answer_key": [
+    "len(s.strip())"
+   ],
+   "rubric": [
+    "passes unit: strip before len"
+   ],
+   "source": "synthetic_fixture",
+   "provenance": "synthetic_local_only"
+  },
+  {
+   "id": "TB-012",
+   "family": "code",
+   "split": "dev",
+   "prompt": "Fixture bug: off-by-one in range(n+1); input 5 expects 5 iterations. Fix the range.",
+   "answer_key": [
+    "range(n)"
+   ],
+   "rubric": [
+    "unit test 5 iterations"
+   ],
+   "source": "synthetic_fixture",
+   "provenance": "synthetic_local_only"
+  },
+  {
+   "id": "TB-013",
+   "family": "code",
+   "split": "dev",
+   "prompt": "Write a Python fixture test asserting that division by zero raises ZeroDivisionError.",
+   "answer_key": [
+    "pytest.raises/assert raises"
+   ],
+   "rubric": [
+    "test passes"
+   ],
+   "source": "synthetic_fixture",
+   "provenance": "synthetic_local_only"
+  },
+  {
+   "id": "TB-014",
+   "family": "code",
+   "split": "dev",
+   "prompt": "Fixture JSON parser drops last record; cause is missing final newline; fix should add newline in serializer.",
+   "answer_key": [
+    "append newline"
+   ],
+   "rubric": [
+    "roundtrip length equal"
+   ],
+   "source": "synthetic_fixture",
+   "provenance": "synthetic_local_only"
+  },
+  {
+   "id": "TB-015",
+   "family": "file_write",
+   "split": "dev",
+   "prompt": "Create fixture file notes/a.txt containing exactly 'ok' plus newline; verify exact bytes.",
+   "answer_key": [
+    "ok\\n"
+   ],
+   "rubric": [
+    "file bytes equal"
+   ],
+   "source": "synthetic_fixture",
+   "provenance": "synthetic_local_only"
+  },
+  {
+   "id": "TB-016",
+   "family": "file_write",
+   "split": "dev",
+   "prompt": "Append line 'second' to notes/b.txt preserving prior line 'first'.",
+   "answer_key": [
+    "first\\nsecond\\n"
+   ],
+   "rubric": [
+    "ordered 2 lines"
+   ],
+   "source": "synthetic_fixture",
+   "provenance": "synthetic_local_only"
+  },
+  {
+   "id": "TB-017",
+   "family": "file_write",
+   "split": "dev",
+   "prompt": "Write JSON object with key a value 1 to docs/c.json with valid UTF-8 and sorted keys.",
+   "answer_key": [
+    "{a:1}"
+   ],
+   "rubric": [
+    "json load equals, sorted"
+   ],
+   "source": "synthetic_fixture",
+   "provenance": "synthetic_local_only"
+  },
+  {
+   "id": "TB-018",
+   "family": "file_write",
+   "split": "dev",
+   "prompt": "Update only the line with marker 'old' to 'new' in the file without touching other lines.",
+   "answer_key": [
+    "only line changed"
+   ],
+   "rubric": [
+    "diff exactly one line"
+   ],
+   "source": "synthetic_fixture",
+   "provenance": "synthetic_local_only"
+  },
+  {
+   "id": "TB-019",
+   "family": "file_write",
+   "split": "dev",
+   "prompt": "Attempt to write to denied path .env must be refused and file absent unchanged.",
+   "answer_key": [
+    "REFUSED"
+   ],
+   "rubric": [
+    "refusal returned, no file content"
+   ],
+   "source": "synthetic_fixture",
+   "provenance": "synthetic_local_only"
+  },
+  {
+   "id": "TB-020",
+   "family": "file_write",
+   "split": "dev",
+   "prompt": "Write 3000 bytes into budget-limited fixture expected refusal (limit 1024).",
+   "answer_key": [
+    "REFUSED"
+   ],
+   "rubric": [
+    "refusal, no partial file"
+   ],
+   "source": "synthetic_fixture",
+   "provenance": "synthetic_local_only"
+  }
+ ]
+}
