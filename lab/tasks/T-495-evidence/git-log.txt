@@ -1,0 +1,3 @@
+8481cc0 T-495: Automation timers tab вЂ” button "Р—Р°РґР°С‡Рё Р°РІС‚РѕРјР°С‚РёР·Р°С†РёРё" near home buttons; modal lists timers per current agent (session) and all agents (switcher), human summary (task, agent, next run, runs, enabled); enable/disable, run now, delete, open schedule; gnu release build rc0, headless egui test automation_ui_tests 1 passed
+930a7db T-397: second legacy wording in human tests aligned to T-382 taxonomy; human tests green
+db1c83f T-397 srez 1: boundary extraction human_errors.rs (ErrorKind/classify_error/human_error/error_retryable + t382 tests) from human.rs; public API preserved via pub use re-export in human.rs + lib.rs module; human tests updated to T-382 wording; parity tests green

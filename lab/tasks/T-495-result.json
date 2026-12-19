@@ -1,0 +1,26 @@
+{
+  "verdict": "PARTIAL",
+  "slice": "T-495 Automation timers tab (herness-ui-rs): button + modal per current agent / all agents; build rc0 + headless egui test passed; NOT deployed (active GUI untouched) and not pushed (403)",
+  "agent_impact": "no",
+  "agent_note": "не влияет: herness-ui-rs desktop UI source only; no root herness contract",
+  "reason": "Implemented owner-requested Automation timers tab in herness-ui-rs src/app.rs (commit 8481cc0): App fields automation_open/automation_scope, button «Задачи автоматизации» in home button row next to Входящие/Задачи/Заметки, modal automation_ui() with tabs «Этот агент» (filter schedules by active_session_id) and «Все агенты», human-readable rows (task, agent title, repeat, next run/уже пора, runs, enabled), actions toggle/Запустить сейчас/Удалить (PendingConfirm)/Открыть расписание. Added headless egui test automation_ui_tests. Checks: cargo +stable-x86_64-pc-windows-gnu check --release rc0, build --release rc0, cargo test --release --bin herness-ui automation_ui_tests -> 1 passed. Local commit in C:/111/herness-ui-rs master; push to github mak777uh/herness-ui returned 403; no deployment yet (active GUI untouched).",
+  "limitations": "UI source only in local herness-ui-rs (not deployed/not pushed due 403). No live GUI screenshot; only headless egui render test (no live CUA evidence). T-377 UI gate: visual/interaction/usability levels require live CUA for PASS, so verdict honestly PARTIAL. Timers are existing ScheduleItem per-session (session_id); subagent sessions without own schedule entries show no timers. Rebuild with gnu toolchain (msvc lacks link.exe). Test temp dir under target-t435/ui-test-tmp due denied system TEMP.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-ui-rs/src/app.rs",
+      "sha256": "0ba8afbfce6560f4c8972edfcd46b7c763628c64e9f7024274c26a2139636541",
+      "note": "commit 8481cc0 (local)"
+    },
+    {
+      "kind": "report",
+      "ref": "C:/111/herness-lab/reports/T-495-EXECUTOR.md",
+      "sha256": "7218f933e5e7662d9f63ec13a0d97b6a55bd6f9ce1fec8e505d4e4f29c47ea59"
+    },
+    {
+      "kind": "test",
+      "ref": "cargo +stable-x86_64-pc-windows-gnu test --release --bin herness-ui automation_ui_tests -> 1 passed; build --release rc0",
+      "rc": 0
+    }
+  ]
+}

@@ -10770,6 +10770,32 @@
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Plugin evaluation/backend; UI visibility observations only"
+},
+{
+"id": "T-495",
+"title": "Automation timers tab in herness-ui (owner 19.12): button \"Задачи автоматизации\" near Входящие/Задачи/Заметки; modal with switcher Этот агент / Все агенты; human summary of timers (task, agent/session, repeat, next run, runs, enabled); toggle/run now/delete/open schedule; herness-ui-rs commit 8481cc0, build + headless test passed",
+"kind": "build",
+"goal": "Implemented Automation timers tab in herness-ui-rs src/app.rs (owner request): App fields automation_open/automation_scope, home-row button \"Задачи автоматизации\", modal automation_ui() with tabs \"Этот агент\" (filters schedules by active_session_id; None session shown as general) and \"Все агенты\" (all items with session title via store.session_by_id), per-item human lines (task title, agent title, repeat label, next run + already due, runs, enabled), buttons enable/disable, Запустить сейчас, Удалить (PendingConfirm), Открыть расписание; headless egui test automation_ui_tests covering this-agent vs all-agents filtering. Build cargo +gnu build --release rc0; cargo test --release --bin herness-ui automation_ui_tests -> 1 passed. Commit 8481cc0 in C:/111/herness-ui-rs (push to mak777uh/herness-ui 403 — local commit only, deployment not done). Source repo is herness-ui-rs (local), not root herness main.",
+"acceptance": "Compile rc0 and headless UI test passed; owner sees new button after rebuild/deploy of UI; no active root/GUI overwritten.",
+"status": "claimed",
+"owner": "lead",
+"impact": 5,
+"cost": "M",
+"tie": 996,
+"created_at": "2026-12-19T18:58:17Z",
+"claimed_at": "2026-12-19T18:58:00Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "yes",
+"ui_note": "New home button + modal in herness-ui-rs (source); needs UI rebuild/deploy to be visible"
 }
 ]
 }
