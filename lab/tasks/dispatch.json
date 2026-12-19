@@ -1,14 +1,19 @@
 {
-  "generated_at": "2026-12-19T07:41:10Z",
+  "schema": "herness.dispatch-projection.r1",
+  "generated_at": "2026-12-19T13:47:21Z",
+  "source": {
+    "source_path": "board.json",
+    "source_revision": "2026-12-19T13:46:16Z",
+    "source_sha256": "fe9c6fbe3745cdeef5d5365680c3a47a90ec387449500179c410b71152728334"
+  },
   "agents": [
     "herness-dev",
     "room-ui"
   ],
   "max_per_agent": 1,
   "assignments": [],
-  "remaining_open": 44,
-  "unclassified_open": [
-    "T-252"
-  ],
+  "open": 1,
+  "remaining_open": 1,
+  "unclassified_open": [],
   "outbox_file": "lab\\tasks\\board.outbox.jsonl"
 }
