@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""T-427: detect new owner-provided audits in docs/external-audits and make intake durable.
+"""T-426: detect new owner-provided audits in docs/external-audits and make intake durable.
 
     python bin/audit_watch.py scan        # read-only; print unseen audit files
     python bin/audit_watch.py register    # add T-xxx tasks to lab/tasks/board.json (idempotent)
