@@ -1,25 +1,30 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T17:09:17Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T17:10:51Z`.
 
 ## Сводка
-- всего задач: 154
-- open: 0; active: 2; blocked: 62; done: 90
+- всего задач: 157
+- open: 1; active: 4; blocked: 62; done: 90
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- нет готовых open-задач.
+- `T-451` — P1 web_search Q7/Q5: robust content extraction (charset cp1251/utf-8, strip scripts/styles, PDF/archive detection typed refusal, max bytes) tests
+  - goal: From OPEN-QUESTIONS Q5/Q7: improve extraction from HTML/plain text with charset (UTF-8/cp1251/windows-1252), strip scripts/styles/nav, preserve title/canonical URL, detect non-HTML (application/pdf, gzip zip binary) typed refusal, cap input bytes; deterministic fixtures incl malicious markup; tests/evidence; no network.
+  - acceptance: Real tests temp fixtures/evidence/report; no live network/secrets/active root; honest PASS/PARTIAL.
 
 ## Готовые к взятию (порядок `next`)
 
-- —
+- `T-451` · impact 4 · M · tie 975 — P1 web_search Q7/Q5: robust content extraction (charset cp1251/utf-8, strip scripts/styles, PDF/archive detection typed refusal, max bytes) tests
+  - acceptance: Real tests temp fixtures/evidence/report; no live network/secrets/active root; honest PASS/PARTIAL.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-447` — N-008 egress gateway + T-429 deterministic corpus stabilization: make web_search R0 deterministic tests green and add gateway classification/data lineage/metrics · owner: executor-ui · status: claimed
+- `T-449` — P1 web_search Q3/Q4: result normalization + dedup + injection metadata (canonicalize URLs, strip tracking, cluster duplicates, rank/annotate data-only provenance; tests) · owner: executor-research · status: claimed
+- `T-450` — P1 web_search Q5/Q6: cache + TTL + freshness metadata helper (content digest, fetched_at, ttl, stale detection, no PII in keys) · owner: executor-code · status: claimed
 
 ## Заблокированные и вопросы
 

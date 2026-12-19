@@ -69,6 +69,11 @@ def one_pass(interval_event=None):
     if result is None:
         append_outbox({"at":now(),"event":"pulse_error","error":err}); return {"ok":False,"error":err}
     assigned=[r for r in result.get("executors",[]) if r.get("assigned")]
+    # T-449b: if nothing assigned but an idle executor reports no_eligible_task, flag
+    # starvation loudly in the outbox so lead knows the queue is empty (not silently idle).
+    idle_empty=[r.get("executor") for r in result.get("executors",[]) if not r.get("assigned") and r.get("reason")=="no_eligible_task"]
+    if not assigned and idle_empty:
+        append_outbox({"at":now(),"event":"queue_starved","idle_executors":idle_empty})
     summary={"at":now(),"event":"loop_pass","closed_since_last":closed,"assigned":len(assigned),
              "assignments":[{"executor":r.get("executor"),"task_id":r.get("task_id"),"assignment_id":r.get("assignment_id")} for r in assigned]}
     append_outbox(summary)

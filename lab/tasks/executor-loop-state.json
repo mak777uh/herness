@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-19T17:04:47Z",
+  "at": "2026-12-19T17:11:08Z",
   "closed": [
     "executor-code:T-424:2026-12-19T09:09:38Z",
     "executor-research:T-370:2026-12-19T09:22:34Z",
@@ -41,29 +41,40 @@
     "executor-ui:T-445:2026-12-19T16:53:11Z",
     "executor-code:T-416:2026-12-19T17:02:19Z",
     "executor-ui:T-443:2026-12-19T17:02:30Z",
-    "executor-research:T-421:2026-12-19T17:10:00Z"
+    "executor-research:T-421:2026-12-19T17:10:00Z",
+    "executor-research:T-446:2026-12-19T17:07:16Z",
+    "executor-code:T-444:2026-12-19T17:07:37Z",
+    "executor-research:T-448:2026-12-19T17:09:17Z"
   ],
   "extra": {
     "last_pass": {
-      "at": "2026-12-19T17:04:47Z",
+      "at": "2026-12-19T17:11:08Z",
       "event": "loop_pass",
       "closed_since_last": [
         {
           "executor": "executor-research",
-          "task_id": "T-421",
+          "task_id": "T-446",
           "verdict": "PARTIAL",
           "status": "done",
-          "closed_at": "2026-12-19T17:10:00Z"
-        }
-      ],
-      "assigned": 1,
-      "assignments": [
+          "closed_at": "2026-12-19T17:07:16Z"
+        },
+        {
+          "executor": "executor-code",
+          "task_id": "T-444",
+          "verdict": "PASS",
+          "status": "done",
+          "closed_at": "2026-12-19T17:07:37Z"
+        },
         {
           "executor": "executor-research",
-          "task_id": "T-446",
-          "assignment_id": "A-T-446-executor-research-20261219T170447Z"
+          "task_id": "T-448",
+          "verdict": "PARTIAL",
+          "status": "done",
+          "closed_at": "2026-12-19T17:09:17Z"
         }
-      ]
+      ],
+      "assigned": 0,
+      "assignments": []
     }
   }
 }
