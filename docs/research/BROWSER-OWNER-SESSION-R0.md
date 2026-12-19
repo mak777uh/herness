@@ -42,3 +42,8 @@
 - `tests/test_t467_browser_owner.py` → **9/9 OK**: profile explicit enable; observe lease не может goto/follow_link; navigate нельзя interact; interact требует approval per action/target/agent, чужой approval не действует; все forbidden ops → operation-not-allowed (backend actions пусто); origin/scheme policy (subdomain allowed, other origin denied, file/javascript → scheme-not-allowed); pages/bytes budgets с rollback; expired/revoked lease; classify_content redacts email/token + flags injection, benign не тронут.
 - Реального Chrome/расширения/сети/Playwright не запускалось; `core/browser_search.py` не менялся; новый backend — только skeleton за `TransportBackend` с `FakeBrowserTransport`.
 - Не реализовано: реальный Browse relay API клиент, security gate для subrequest-egress (требует контейнер/прокси), screenshot pipeline, owner-UI управления вкладками, замер 20–30 сценариев.
+
+
+## T-474 appendix — Agent-friendly Herness Browser Profile (2026-12-19)
+
+См. `docs/research/BROWSER-AGENT-FRIENDLY-PROFILE-R0-20261219.md`: основным выделен отдельный постоянный **Herness Browser Profile** (не личный профиль владельца), с agent-friendly API (structured DOM/ARIA snapshot, детерминированные ref-селекторы, tabs/leases, наблюдаемость, скриншоты по запросу), человеко-в-цикле для логина/2FA/капч, typed refusal, без обещаний обхода защит; Owner-Lent Tab — отдельный ресурс; prereg 4 ветки (HTTP R0 / isolated Playwright / OpenCode Browse-agent profile / Owner-Lent Tab).

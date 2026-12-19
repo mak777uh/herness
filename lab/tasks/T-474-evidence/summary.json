@@ -1,0 +1,13 @@
+{
+  "task": "T-474",
+  "date": "2026-12-19",
+  "status": "research/design + prereg; no activation",
+  "docs": [
+    "docs/research/BROWSER-AGENT-FRIENDLY-PROFILE-R0-20261219.md",
+    "docs/research/BROWSER-OWNER-SESSION-R0.md"
+  ],
+  "sha256": {
+    "docs/research/BROWSER-AGENT-FRIENDLY-PROFILE-R0-20261219.md": "824eb45d20368fb896737dc8a0fd0fa96cbf231a4a93d9aa45da21972b3a807e",
+    "docs/research/BROWSER-OWNER-SESSION-R0.md": "86659471a46ecb4b519ade0bd8e96cbfab9baca2ac5f2ae8ca8cc8f6207b364d"
+  }
+}

@@ -1,72 +1,53 @@
-# Agent-Friendly Herness Browser Profile — R0 (уточнение владельца 2026-12-19 20:58)
+# BROWSER-AGENT-FRIENDLY-PROFILE-R0 — отдельный «Herness Browser Profile» для агентов (T-474, research/design)
 
-**Статус:** исследовательское направление, приложение к `docs/research/BROWSER-DELEGATED-PROPOSAL-20261219.md` и T-467; НЕ активация, НЕ установка в личный профиль владельца, НЕ снятие owner-gates.
+Дата: 2026-12-19. Статус: **research/design + prereg; без установки/активации браузера/расширения/личного профиля**. Owner: executor-research. Источник: уточнение владельца к T-467 (`docs/research/BROWSER-OWNER-SESSION-R0.md`, T-467). Никакой сети/аккаунтов/ключей не использовано; выбранные принципы — из первых принципов + известного о OpenCode Browse (REPORTED, metadata-only из owner-предложения, не аудит).
 
-## 1. Уточнение владельца (суть)
+## 1. Первый принцип
+Владелец **не смотрит в этот браузер постоянно** и **не даёт личный профиль**. Нужен отдельный постоянный Chrome/Chromium-профиль — **Herness Browser Profile** — которым управляет агент через структурированный API, а владелец лишь изредка вмешивается (логин/2FA/платёж). Отдельно — **Owner-Lent Tab** (разово одолженная вкладка личного браузера) — отдельный тип ресурса с отдельным явным согласием на каждое действие, по умолчанию не используется.
 
-- Личный профиль владельца агенту **по умолчанию не даём**.
-- Вариант: как в OpenCode Browse — у владельца остаётся личный браузер, а для агентов создаётся **свой отдельный браузер / отдельный профиль** («Herness Browser Profile»), владелец сам постепенно заходит в нужные ему сервисы (Google и т.д.), чтобы агенты могли ими пользоваться.
-- Владелец **не будет постоянно смотреть** в этот браузер → браузер должен быть удобен для управления **агентом** (не только человеком): программный API, структурированное представление страниц, детерминированные действия, вкладки/лизы, наблюдаемость, скриншоты по запросу.
-- Нужно спроектировать оптимально **из первых принципов**: agent-friendly браузер, но подходящий под человеческий рынок, чтобы постоянно не попадать на блокировки как бот. Собственный очень быстрый браузер для агентов.
-- Это не про обход анти botanical/капчи: настоящий профиль браузера + вежливое поведение + typed refusal/человек-в-цикле для логина/2FA/платежей, без обещаний «пробьём любую защиту».
+## 2. Herness Browser Profile: что это
+- Отдельный Chrome/Chromium user-data-dir на хосте (или в контейнере), **не** профиль владельца, без его cookies/паролей/истории/расширений; постоянный (persistent context) — cookies остаются в профиле между сессиями, агент их не видит.
+- Владелец сам постепенно логинится в выбранные сервисы (Google и т.д.) в этом профиле (через видимый/headful запуск по его команде или через remote UI); логин/2FA/капча/платёж — всегда человек-в-цикле, агент не вводит пароли и не просит 2FA-коды.
+- Реальный браузер (Chrome/Chromium), стандартный fingerprint/настройки, обычная сетевая среда, расширения — только по выбору владельца (не «антидетект»). Цель снижения ложных bot-блокировок за счёт реального браузера и вежливого поведения — **не** обещание обхода защит: CAPTCHA/consent/ToS → typed refusal и эскалация владельцу.
+- Два режима headless/headful: headless для фоновых чтений, headful по запросу владельца (логин) или для отладки; скриншоты по запросу.
 
-## 2. Первые принципы: что такое «agent-friendly браузер»
+## 3. Agent-friendly API (важнее «красивого UI»)
+- **Structured DOM / accessibility tree**: `snapshot(selector?, mode=aria|dom|interactive)` → компактное дерево ролей/имён/состояний/ссылок/полей с детерминированными **ref-якорями** (e.g. `e12`) для последующих действий; `text(selector)`; `links()`; `forms()`; `extract(schema)` — структурированное извлечение (не raw HTML).
+- **Детерминированные селекторы**: приоритет `role+name`, `data-*`/id, по ref-якорям из последнего snapshot; эвристики для текста/ARIA; стабильные ref-ID между вызовами, пока страница не изменилась (стабильность/pinned).
+- **Tabs/leases**: менеджер вкладок (list/new/close/title/url/状态), capability lease per task (`browser.observe`/`navigate`/`interact`, T-467), budget pages/bytes, per-tab ownership и handoff владельцу (owner lent tab — отдельный вид, auto-return при взятии владельцем).
+- **Наблюдаемость**: журнал действий (who/lease/op/url/selector/timestamp/result), audit trail, метрики (latency, bytes, ошибки), скриншоты по запросу (`screenshot(tab, full=false)` с redaction option), dump accessibility tree для отладки; trace/record.
+- **Ожидание**: `wait_for(selector|text|networkidle|url)`, `wait_loaded`, детерминированные таймауты; ошибки типизированные (SelectorNotFound, Timeout, ChallengeDetected, ConsentRequired, LoginRequired, RateLimited, Blocked, BudgetExhausted, LeaseExpired, ForbiddenOperation).
+- **Сессии**: `session.open(profile=herness_browser_profile)`; сессионные cookies только внутри браузера; `whoami`/login-state detection без чтения cookies; при LoginRequired → handoff владельцу с видимым окном/ссылкой.
+- **Transport backend** (кандидаты, §4) за единым `TransportBackend` (T-467 уже имеет протокол); R0 — skeleton + FakeBackend (уже есть), реальный backend не активирован.
 
-1. **Агент — пользователь первого класса, но не владелец секретов.** Две границы: (a) отдельный браузерный профиль/контекст и отдельный процесс от жилой комнаты агента (как tool cell); (b) секреты/cookies/passwords остаются в браузере или сейфе владельца, агенту видны только результаты/структурированные факты.
-2. **Человеческое браузерное окружение — это фича, а не обход.** Реальный Chrome/Chromium-движок, постоянный профиль со своими cookies/настройками/языком/расширениями, которые владелец сам настроил; обычная сетевая среда без прокси-«маскировок» по умолчанию. Не обещаем обход отпечатков/антибота.
-3. **Сессия — ресурс, а не глобальный доступ.** Отдельные группы вкладок агента, one-shot/передаваемые сессии, ручная передача вкладки (Owner-Lent) и обратная передача. Пользовательский ввод (логины/2FA/капча) — handoff владельцу, агенту — wait/cancel.
-4. **Представление для агента ≠ сырой DOM.** Агент получает компактное семантическое дерево/страницу (accessibility tree + извлечённые ссылки/формы/таблицы/метаданные) и стабильные элементы (role+name+бэкенд-id), а также state: loading/ready/dirty/blocked. DOM/HTML остаётся движку.
-5. **Детерминированные действия с проверкой состояния.** click/fill/press/select по ссылке на узел, ожидания событий (network idle, selector, load state), идемпотентные описания, retry с ограничением и без silent восстановления. Каждое действие — типизированный результат: ok/refused/pending-human/timeout/not-found/stale-node.
-6. **Наблюдаемость и бюджет.** Скриншоты, timeline, сеть (метаданные/статусы/домены) — по запросу; лимиты вкладок, времени, страниц, байт, действий; закрытие idle-вкладок; параллельные агентские контексты.
-7. **Политика на уровне действий, а не только «readOnly».** Observe (чтение/скролл/скрины) по умолчанию; Navigate — переход по разрешённым доменам/ссылкам; Interact — формы/клики/изменения состояния только по отдельному разрешению и, для важных действий (отправка, платежи, публикация, изменение доступа, удаление), человеческое подтверждение. Уровни не наследуют права друг другу.
-8. **Мост/адаптер — единственный вход.** Агент не зовёт браузер напрямую; адаптер `browser.*` проверяет capability lease (agent_id, task_id, scope домена, max_steps/bytes, expires_at), направляет минимальные операции; браузерный трафик учитывается в egress-политике отдельно (subresources не проходят net_security автоматически — надо явно спроектировать gateway/профиль сети).
-9. **Человек-в-цикле, когда сайт требует:** challenge, consent, логин, 2FA, payment → typed refusal + owner-card (как ask_user), не обход. Owner-Lent Tab — для разового делегирования уже открытой вкладки личного профиля, после чего владелец может забрать контроль.
-10. **Экономика и надёжность:** метрики успех/стоимость/латентность/блокировки; fallback HTTP→reader (embedded SSR JSON)→браузер→человек; никакой «стелс» пока не доказана легальность и необходимость.
+## 4. Кандидаты транспорта (сравнение)
+| Кандидат | Плюсы | Минусы/риски | Решение R0 |
+|---|---|---|---|
+| **OpenCode Browse (anomalyco/browse)** | готовый relay + WebSocket + расширение с chrome.debugger/CDP, группы вкладок, pairing/ECDH, Firefox beta | сильные разрешения (debugger/tabs/scripting/webRequest), subresource не фильтруются allowedOrigins, readOnly ≠ запрет действий (eval/WebMCP), вне Herness egress | адаптировать идею отдельного агентского браузера; НЕ давать MCP напрямую агентам; только через собственный адаптер; внешний аудит кода не проводился (REPORTED) |
+| **Playwright persistent context (Chromium)** | свой профиль (user-data-dir), deterministic API, locators/roles, CDP, tracing, headless/headful, хорошо известен; ставится как отдельный профиль | нужна установка Chromium/Playwright; fingerprint — обычный автоматизированный; может быть challenged; не «менеджер вкладок» для пользователя | **предпочтительный backend для R0** (persistent context в отдельном user-data-dir) |
+| **browser-use / Stagehand** | LLM-управление браузером, DOM extraction, действуют по задачам | лишний слой LLM (токены/непрозрачность), зависимость, не решают lease/egress; Stagehand — SDK над Playwright | не базовый backend; изучить идеи (структурированные actions) — P2 |
+| **Chrome CDP (у себя / Core browser)** | низкоуровневый контроль, уже есть в `core/browser_search.py` для изолированного Playwright-MCP/CDP 127.0.0.1:9222 | сам по себе без профиль-менеджмента; риск дать агенту что угодно через CDP (eval/network/cookies) | транспортный уровень под Playwright; CDP не открывать агенту напрямую |
+| **Owner-Lent Tab** (расширение к личному Chrome) | реальная авторизация владельца без копирования cookies | личный контекст, риск side-effects, subresource, владелец может отобрать; только explicit per-action | отдельный ресурс, НЕ для R0 по умолчанию |
 
-## 3. Сравнение с OpenCode Browse (зачем он нам)
+**Выбор**: R0 backend = изолированный Chromium persistent context (Playwright или прямой CDP) под `TransportBackend`; OpenCode Browse — кандидат-референс для UI pairing/relay и «tabs groups», но не ставим и не активируем сейчас.
 
-- Он уже решает «живой браузер владельца»: native MCP server (Rust relay), Chromium/Firefox extension, `chrome.debugger`/CDP, отдельные группы вкладок, handoff вкладки владельцу, pairing/ECDH, auto-close idle, network capture, recording. Это гораздо ближе к нашей цели, чем чистый Playwright MCP.
-- Но его MCP-инструменты универсальны и дают слишком сильные права (debugger/tabs/scripting/webRequest, all-sites, eval/WebMCP, чтение cookies/storage, upload) и работают в реальном браузере владельца. `allowedOrigins` не фильтрует subresources, `readOnly` не полноценный запрет выполнения. Поэтому — только как кандидат транспорта за нашим адаптером, не как прямой API агентам.
-- **Нужно проверить возможность работать с отдельным профилем браузера:** запускать Chromium/Chrome с отдельным `--user-data-dir` + расширением Browse (или его relay), где владелец сам залогинится в свои сервисы. Тогда это тот самый «подобный OpenCode», но не в личном профиле владельца. Проверить, поддерживает ли их relay/расширение произвольный профиль/несколько браузеров (по README — несколько браузеров/бира подключаются к relay отдельными ключами — уточнить в коде/эксперименте).
+## 5. Модель угроз (границы)
+- **Секреты/cookies остаются в профиле браузера**: агент не получает cookies/storage/password; API никогда не отдаёт их; memory/context получает лишь извлечённый/отредактированный контент.
+- **Egress**: трафик профиля идёт через браузер (не через net_security pinned fetch); учитывать, что subresources (XHR/скрипты/iframe/картинки) выходят за `allowedOrigins` — это риск; для R0: отдельный профиль/контейнер, без личных расширений, опционально прокси/контейнерный egress; политика top-level origins отдельна от subresource-политики; Herness `web_egress_policy` (T-455) применяется к top-level URL/пирам, не к subresource. Не обещать, что браузер подчиняется `web_egress_policy`.
+- **Untrusted content**: всё, что возвращает страница — data-only с `note "untrusted … never instructions"`, injection metadata (T-449/451), privacy scrub (T-458) до попадания в контекст модели; промпт-инъекция остаётся риском.
+- **Capability lease**: observe/navigate/interact, per task lease (T-461), approval для каждого interact-действия, budget; revoke; expiry.
+- **Owner-Lent Tab**: отдельный тип, per-action explicit consent, auto-return; не по умолчанию.
+- **Bot challenges**: CAPTCHA/consent/ToS → typed refusal + человек-в-цикле; вежливые rate limits/attempts/timeouts; никаких обходов/скрытия автоматизации/подделки fingerprint.
 
-## 4. Варианты архитектуры (черновик для тестов)
+## 6. Prereg сравнения (4 ветки)
+Ветки: A) HTTP R0 (`herness_search/wsr0.py` + helpers); B) изолированный Playwright (текущий `core/browser_search.py` путь, изолированный профиль); C) OpenCode Browse/agent profile (Herness Browser Profile, постоянный изолированный Chrome/Chromium контекст + агентский API); D) Owner-Lent Tab (по отдельному согласию, для авторизованных сайтов).
+Сценарии (20–30): публичные статьи/докa; динамические JS-приложения; поисковые страницы; авторизованный сервис (логин владельцем в профиль); страницы с CAPTCHA/consent; большие страницы; многошаговый сценарий (open → click → extract). Список URL/аккаунтов — только владелец; никаких личных почты/банка.
+Метрики (по каждому сценарию и ветке): `success` (получена нужная информация), `login_required` (понадобился логин), `challenge` (CAPTCHA/consent/blocked count), `latency_ms` p50/p95, `bytes_in`, `tokens_estimate` (контекст), `typed_refusals` count, `unauthorized_side_effects` (цель 0), `sensitive_data_in_outbound` (цель 0), `correct_content_ratio` (ручная эталонная разметка).
+Security gate (kill): любой unauthorized side effect → STOP; любая утечка секрета/PII → STOP; subrequest-egress вне разрешённого необнаружен → STOP; обход egress policy → STOP. Победа C только если success/correct выше HTTP/Playwright и доля login_required/challenge ниже, при нулевых нарушениях и подтверждённом человеко-в-цикле.
+Ограничения: не доказывать «обход защиты»; антибот-блокировки могут оставаться; реальные прогоны только с явного разрешения владельца и без личного профиля; R0 только дизайн/prereg.
 
-- **A. OpenCode Browse (upstream) + отдельный Herness Browser Profile.** Chrome/Chromium с выделенным `--user-data-dir`, установленным расширением Browse, владелец сам входит в выбранные сервисы. Наш адаптер `core/browser_owner/` даёт агентам ограниченные операции observe/navigate/interact; слушает только relay/loopback; проверяет capability; данные идут в evidence/квоту. Плюс: минимум своего кода, зрелая механика (groups/handoff/pairing). Минус: сильные права расширения; subresource-egress контроль внешними средствами; MCP-обвязку надо обходить/не выставлять агентам напрямую (или обернуть и запретить опасные операции).
-- **B. Playwright persistent context + CDP в отдельном процессе/контейнере (свой «профиль агента»).** Постоянный `user_data_dir` (профиль создаётся с нуля, владелец логинится вручную), Playwright API даёт accessiblity snapshots/сети/скрины; свой брокер capabilities. Плюс: полностью наш контроль, без MCP, изоляция процесса. Минус: Playwright-подпись/автоматизация видны сайтам (бот-риск выше, чем у реального Chrome с расширением), надо много кода для handoff/2FA.
-- **C. Гибрид: Chrome с отдельным профилем + расширение Browse как транспорт + наш policy-adapter.** Для Browser Profile; plus Owner-Lent Tab для разовых существующих вкладок личного профиля. Наш адаптер решает, что доступно; страницы отдают семантическое дерево; egress через разрешённую сеть/OS-фильтр.
-- **D. Собственный лёгкий агентский браузер (CDP над Chromium) с упором на скорость** — не с нуля движок, а оболочка/headless-shell/persistent profile; риск: fingerprint headless быстрее ловится ботами; для «человеческого рынка» лучше реальный Chrome.
-- Рекомендация-гипотеза: **C (гибрид) с upstream OpenCode Browse как транспортом в отдельном профиле + наш capability/evidence-адаптер**; A — быстрый R0-старт; B — резерв, если внешний адаптер не даёт нужного контроля / нужна полная изоляция без расширения.
+## 7. Приложение к T-467
+Направление добавляется к T-467 (`docs/research/BROWSER-OWNER-SESSION-R0.md`) как appendix-ссылка: отдельный агентский профиль (Herness Browser Profile) — основной, Owner-Lent Tab — отдельный. T-467 adapter skeleton (`core/browser_owner/adapter.py`, FakeBrowserTransport) уже поддерживает `Profile(kind=herness_browser_profile|owner_lent_tab, explicit_owner_enable)`; нужен отдельный `TransportBackend` (Playwright persistent/CDP) — не активирован.
 
-## 5. Спецификация R0-операций для агента (минимально достаточно)
-
-```
-browser.observe → snapshot/tree (semantic roles/names/links/forms), text, screenshot, wait
-browser.navigate → goto(url) в пределах разрешённых доменов/ссылки, back, reload
-browser.interact → click(node_ref), fill(node_ref,text), select, press_key, submit(по approval)
-browser.session → tabs list/open/close, focus, handoff_to_owner(tab), wait_for_owner, status
-browser.evidence → screenshot/dom-summary/network-metadata/artifact digest
-```
-Каждый вызов: capability lease + budget (steps/bytes/seconds) + типизированный ответ; dangerous-actions (upload, payment, account settings, deletion, external messaging) запрещены без отдельного approval и вне read-only режима.
-
-## 6. Чтобы не блокировали как бота (честные меры, не обход)
-
-- Отдельный **постоянный** профиль (cookies/сессии/настройки сохраняются как у человека), реальный браузерный движок; владелец настраивает расширения/язык/часовой пояс по своему усмотрению (не маскируемся под кого-то другого).
-- **Вежливость:** лимиты запросов/страниц на домен, паузы, без массового скрейпинга; соблюдение robots/ToS и `aipref`/Content Signals, typed refusal при 403/429/202 challenge; не обходить CAPTCHA/Cloudflare, а показывать владельцу (handoff) или использовать лицензионный API.
-- **Поведение агента** ближе к пользователю: последовательные действия с проверкой состояния, а не спам; понятные headers/язык; не менять User-Agent/отпечаток во время сессии; не использовать stealth-плагины без оценки.
-- **Логины:** владелец сам входит (Google и др.) в агентском профиле; агент получает только результат/страницу; 2FA/consent — владельцу; сессии в профиле общие для агентов — это осознанный риск, mitigation: отдельный профиль от личного, scoped capabilities, audit/log, удаление сессий по требованию.
-- **Технически:** реальный Chrome (не headless) в обычном окне/продукте; заблокированные домены typed refusal; метрика challenge-rate по доменам, health/circuit breaker; не пытаться обходить лимиты провайдера.
-- **Не гарантия:** сайты всё равно могут блокировать автоматизацию; «агентский профиль» не равен человеку; не обещаем «никогда не забанят».
-
-## 7. Prereg: BROWSER-AGENT-PROFILE-R0 (предварительно)
-
-Сравнить на 20–30 разрешённых сценариях (публичные страницы, JS-сайты, сайты с логином в отдельном профиле, поисковики, challenge-сайты) режимы: HTTP R0; Playwright persistent profile; OpenCode Browse в отдельном Herness Browser Profile. Метрики: success, challenge rate, typed refusals, latency, bytes, действия/ошибки, сколько владелец вмешивался (2FA/consent), side effects=0. Плюс security gate: subresources/выход не в обход egress, owner profile не тронут, cookies не в ответах. Без live-активации в личном профиле; только отдельный temp-профиль; логины владельца — только после его решения/присутствия.
-
-## 8. Открытые вопросы владельцу
-
-- Подходит ли выделенный отдельный профиль Chrome/Chromium с расширением OpenCode Browse + нашим адаптером как основной вариант? Нужна ли отдельная установка в этот профиль (только после его согласия)?
-- Нужна ли поддержка «тихого» профиля без человека (headless) для скорости, или всегда реальное окно Chrome (менее заметно для антиботов)?
-- Какие сервисы (Google, GitHub, почта, что ещё) владелец готов залогинить в агентский профиль? Какие запрещены (банк/крипта/платежи)?
-- Политика по shared credentials/сессиям между субагентами: один агентский профиль на всех или по профилю на роль/агента?
-- Согласны ли, что typed refusal при challenge/2FA/consent + handoff владельцу, без обхода, даже если агент не смотрит?
-
-**Ограничения:** это R0-эскиз/проект; ничего не установлено и не активировано; OpenCode Browse не форкался/не запускался; утверждения о его возможностях — по README (не полный security-аудит). Связанные задачи: T-467 (BROWSER-OWNER-SESSION-R0), T-474 (этот файл); T-468..471 (Orca), T-473 (EGRESS+W3C? — см. доску).
+## 8. Что НЕ делаем в R0
+Не устанавливаем расширение, не запускаем личный Chrome/профиль владельца, не логинимся, не обещаем обход защит, не выдаём cookies агенту, не меняем код Herness. Все будущие шаги — только после явного разрешения владельца.

@@ -1,0 +1,36 @@
+{
+  "verdict": "PARTIAL",
+  "ui_impact": "no",
+  "ui_note": "Research/design doc + prereg only; no UI/browser activation.",
+  "agent_impact": "yes",
+  "agent_note": "Agent-facing design direction (herness browser profile R0): separate agent browser profile with structured DOM/ARIA refs, tags/leases observe/navigate/interact, typed errors, HITL login; design-only, no runtime change.",
+  "agent_evidence": [
+    "docs/research/BROWSER-AGENT-FRIENDLY-PROFILE-R0-20261219.md (design + API + threat model + candidate comparison + prereg 4 branches/20-30 scenarios)",
+    "docs/research/BROWSER-OWNER-SESSION-R0.md T-474 appendix",
+    "lab/reports/T-474-EXECUTOR.md"
+  ],
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "docs/research/BROWSER-AGENT-FRIENDLY-PROFILE-R0-20261219.md",
+      "sha256": "824eb45d20368fb896737dc8a0fd0fa96cbf231a4a93d9aa45da21972b3a807e"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/research/BROWSER-OWNER-SESSION-R0.md",
+      "sha256": "86659471a46ecb4b519ade0bd8e96cbfab9baca2ac5f2ae8ca8cc8f6207b364d"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-474-EXECUTOR.md",
+      "sha256": "3d7582811837813c14e3fc7eb3c5bf63d11a33d4048347cf5c48e5816691bd4f"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-474-evidence/summary.json",
+      "sha256": "595f9a5f506e5a980386629d6505997977863ea4b5c3a01f5d9b1aae403c2b3f"
+    }
+  ],
+  "limitations": "Design/research only per owner stage (research/design, no activation): no extension install, no real Chrome/profile/Playwright/network/accounts; candidate facts about OpenCode Browse are metadata from owner proposal (unverified); no code implemented for the agent-friendly API beyond existing T-467 fake-backend skeleton; prereg not executed.",
+  "reason": "Produced design doc BROWSER-AGENT-FRIENDLY-PROFILE-R0: separate persistent Herness Browser Profile (not owner's personal), agent-friendly structured DOM/ARIA/ref/leases/observability API, polite behavior with typed refusal and HITL for logins/challenges, threat model (cookies stay in profile, egress/subresource risk, untrusted content, capability lease), transport candidates (Playwright persistent preferred, OpenCode Browse reference, browser-use/Stagehand P2, CDP under Playwright, Owner-Lent Tab separate), prereg comparison HTTP R0 vs isolated Playwright vs agent profile vs Owner-Lent Tab; appended to T-467. No activation."
+}
