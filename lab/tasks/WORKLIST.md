@@ -4,20 +4,45 @@
 Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T17:44:23Z`.
 
 ## Сводка
-- всего задач: 173
-- open: 1; active: 4; blocked: 62; done: 106
+- всего задач: 177
+- open: 5; active: 4; blocked: 62; done: 106
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-467` — BROWSER-OWNER-SESSION-R0: delegated browser transport research (OpenCode Browse as candidate) vs HTTP R0 vs isolated Playwright — policy, capability, evidence, egress questions (owner proposal)
-  - goal: Owner proposal docs/research/BROWSER-DELEGATED-PROPOSAL-20261219.md: OpenCode Browse (anomalyco/browse) is candidate real-browser transport but NOT directly exposing MCP to Herness agents. Research/design-only (no installing extension/launching personal Chrome profile/sessions; no network activation): (1) compare available relay/broker API by reading public repo README/code only; (2) document Herness Delegated Browser three capabilities browser.observe/navigate/interact with capability lease per task and separate owner approval for interact/state changes; two profiles (Herness Browser Profile vs Owner-Lent Tab); (3) policy adapter sketch core/browser_owner/.. with operations allowlist (no eval/WebMCP/free JS/network capture/upload/cookies), data classification before model egress, subresource egress risk; (4) prereg BROWSER-OWNER-SESSION-R0 experiment across 20-30 scenarios: HTTP R0 vs isolated Playwright vs Owner Browser metrics (success, auth needed, correct content ratio, typed refusals, latency, bytes, sensitive data, unauthorized side effects) and security gate; (5) implementation only as adapter skeleton+unit tests with fake transport backend NOT wired to real browser; report/evidence/commit. Agent impact yes (agent: docs/research/BROWSER-DELEGATED-PROPOSAL-20261219.md).
-  - acceptance: Research doc + fake-backend adapter tests (if implemented) + evidence/report; honest PARTIAL/PASS; no real browser installation/activation.
+- `T-468` — ORCA FULL AUDIT (owner 19.12): полный неспешный аудит stablyai/orca — код, плагины, архитектура, функции, платформа desktop/mobile/remote и bots/subscription; выбрать всё интересное для Herness и предложить как забрать себе (отчёт + план + прототип-срезы)
+  - goal: Владелец 2026-12-19 20:45: https://github.com/stablyai/orca — «Запусти агентам полный аудит Орка. Чтобы он выбрал оттуда всё нам интересное, что он может забрать себе продукт. Пускай полностью изучит там плагины, код, вообще всё, что можно, не спеша.»
+
+ОРГАНИЗАЦИЯ: это большая долгая исследовательская задача; лидер может разделить её на подзадачи/срезы (T-xxx) и раздать нескольким постоянным исполнителям (executor-code — код/архитектура/CLI/runtime; executor-ui — desktop/mobile UI, UX, layout, доступность; executor-research — лицензии, сравнение, roadmap, отчёт). Главный отчёт ведётся в репозитории: docs/audits/ORCA-FULL-AUDIT-20261219.md (или lab/reports/ORCA-FULL-AUDIT-20261219.md) — большой, структурированный, дополняется по ходу, коммиты/пуши в main регулярно. Второй файл — docs/audits/ORCA-ADOPTION-PLAN-20261219.md: что именно забираем, почему, как интегрируем в Herness (ссылки на наши файлы), приоритеты P0/P1/P2, оценка усилий/рисков/лицензий, что НЕ берём и почему. JSON findings — docs/audits/ORCA-FINDINGS-20261219.json.
+
+ЧТО ИЗУЧАТЬ (полно, неспешно, по публичному репо https://github.com/stablyai/orca, не только README):
+1) Всё о продукте/архитектуре: README, docs/, ADR, architecture/design, диаграммы, roadmap, CHANGELOG, release notes, issues/обсуждения (публично), package.json/workspaces, Cargo.toml/tauri/electron/etc. — каков стек, как устроены fleet of bots, subscriptions (Claude Code, Grok, Agy, Codex), desktop/mobile/remote runtime, оркестрация, планировщики, управление сессиями.
+2) Плагины/расширения/провайдеры: полный каталог плагинов, формат манифеста, SDK/API/хуки, sandbox/изоляция, permissions/capabilities, плагинная загрузка/маркетплейс/локальная установка, примеры, тесты; всё, что применимо к нашим tool cells/tool map/verified bridges и плагинам Herness.
+3) Код и ключевые модули: агентный цикл, управление контекстом/памятью, субагенты/параллельность, планирование, очередь/задачи, tool calling, MCP, интеграции, провайдеры LLM/subscriptions, auth/сессии/ключи, безопасность/permission model/approvals, sandbox, логирование/трассировка, телеметрия, error handling/UB.
+4) UI/UX (desktop/mobile/web): экраны, панели, состояния, навигация, accessibility, дизайн-система, темы; скриншоты/медиа из репо и документации; что можно перенять для Herness UI/herness-ui-rs.
+5) Remote runtime / облако / мобильное: протоколы, реквизиты безопасности, мультиустройство, синхронизация, оффлайн, сохрани и выгрузка, контракты; как это ложится на наши UNION/мосты/GAS/GUS идеи.
+6) Тесты/CI/качество/лицензии: лицензия (MIT по API), third-party, NOTICE, ограничения использования, что копируем (с атрибуцией) vs переосмысливаем (clean-room), security-практики, CI/test suite; как проверяют агентов/плагины, бенчмарки.
+7) Сравнение с Herness по каждой области: что уже есть у нас (ссылки на файлы), чего нет, где Orca сильнее, где мы, что «забрать себе» (адаптировать идеи/код с соблюдением лицензии MIT + атрибуция), что не брать (чужой бренд, зависимости, телеметрия, лишние права). Приоритеты и план внедрения в наш контур: плагины, tool cells/verified bridges, оркестрация субагентов/continuous loop, dispatch, browser/network, UI, remote/GUS, безопасность. Обязательно увязать с нашими OPEN-QUESTIONS (сетевой поиск), EONP-аудитом, BROWSER-DELEGATED-PROPOSAL и будущими GAS/GOS/GUS-координациями.
+
+КАК РАБОТАТЬ: клонируйте/читайте репо в отдельную temp/opg папку ВНЕ активного root (например C:\111\herness-lab\orca-readonly или temp — не в git-рабочее дерево целиком), можно использовать git clone --depth 1/крупные репо не тащить в herness. Только чтение/анализ; не запускайте чужой код на хосте без песочницы; не подключайте реальные ключи/subscriptions/аккаунты. Можно запускать безопасные локальные тесты/скрипты только в изолированной temp среде, если не требуется секретов/сети; иначе — CODE-анализ с пометкой. Не меняйте код Herness в рамках аудита (только отчёт/план/находки); если найдёте конкретный небольшой полезный срез — заведите отдельную follow-up задачу T-xxx с описанием (не делайте в этом же аудите). Никаких секретов в отчёт/логи; security issues Orca — не публиковать в общий issue без согласования, только в отчёте с пометкой private.
+
+ДОКУМЕНТ-ОТЧЁТ: большой markdown с разделами: 0) резюме для владельца (что Orca такое, чем сильнее/слабее, главные 10 находок); 1) метод/пин-коммит/размер/объём просмотренного; 2) архитектура Orca; 3) плагины (подробно); 4) код-модули/алгоритмы; 5) UI/UX; 6) remote/mobile; 7) тесты/качество/лицензии; 8) сравнение с Herness по таблице; 9) что забрать себе (план adoption, приоритеты, куда интегрировать, честные оценки); 10) что не брать; 11) риски/вопросы владельцу; 12) ссылки на файлы Orca (с pinned commit SHA) и на наши файлы. Веди его по ходу, коммить регулярно в main, при больших срезах можно разбивать на части (часть 1, 2, ...), но держать один главный индекс. Честно помечай: просмотрено CODE / запускалось TEST / только REPORTED; не выдумывай «полностью изучили всё», если часть не смотрели.
+
+ЗАВЕРШЕНИЕ: когда аудит завершён (или первый большой этап) — коммит итогового большого документа + adoption-plan + findings JSON + отчёт в lab/reports/T-<id>-EXECUTOR.md и result (verdict PASS/PARTIAL c evidence), finish/record-result, worklist write. Если объём большой — верните промежуточный PARTIAL с закоммиченным отчётом и списком остатков новых задачами.
+  - acceptance: Большой структурированный отчёт-документ + adoption plan + findings JSON в репо, pinned SHA, регулярные коммиты; честные пометки CODE/TEST/REPORTED; никаких секретов/активаций/чужих ключей; при необходимости — разбить на подзадачи исполнителям.
 
 ## Готовые к взятию (порядок `next`)
 
+- `T-468` · impact 5 · L · tie 2100 — ORCA FULL AUDIT (owner 19.12): полный неспешный аудит stablyai/orca — код, плагины, архитектура, функции, платформа desktop/mobile/remote и bots/subscription; выбрать всё интересное для Herness и предложить как забрать себе (отчёт + план + прототип-срезы)
+  - acceptance: Большой структурированный отчёт-документ + adoption plan + findings JSON в репо, pinned SHA, регулярные коммиты; честные пометки CODE/TEST/REPORTED; никаких секретов/активаций/чужих ключей; при необходимости — разбить на подзадачи исполнителям.
 - `T-467` · impact 5 · L · tie 985 — BROWSER-OWNER-SESSION-R0: delegated browser transport research (OpenCode Browse as candidate) vs HTTP R0 vs isolated Playwright — policy, capability, evidence, egress questions (owner proposal)
   - acceptance: Research doc + fake-backend adapter tests (if implemented) + evidence/report; honest PARTIAL/PASS; no real browser installation/activation.
+- `T-471` · impact 4 · M · tie 2000 — ORCA SUBTASK: UI/UX & REMOTE/MOBILE deep dive + adoption product review (stablyai/orca)
+  - acceptance: Report in docs/audits/ with pinned refs, regular commits, honest CODE/TEST/REPORTED, no secrets/activation; result/evidence/report.
+- `T-469` · impact 4 · L · tie 2000 — ORCA SUBTASK: PLUGINS & EXTENSION SYSTEM deep dive (stablyai/orca)
+  - acceptance: Report in docs/audits/ with pinned refs, regular commits, honest CODE/TEST/REPORTED, no secrets/activation; result/evidence/report.
+- `T-470` · impact 4 · L · tie 2000 — ORCA SUBTASK: CORE ARCHITECTURE & CODE deep dive (stablyai/orca)
+  - acceptance: Report in docs/audits/ with pinned refs, regular commits, honest CODE/TEST/REPORTED, no secrets/activation; result/evidence/report.
 
 ## Активные
 

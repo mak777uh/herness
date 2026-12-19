@@ -1,11 +1,11 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T17:44:23Z`; задач: 173; open: 1; active: 4; blocked: 62; done: 106; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T17:44:23Z`; задач: 177; open: 5; active: 4; blocked: 62; done: 106; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-467` — BROWSER-OWNER-SESSION-R0: delegated browser transport research (OpenCode Browse as candidate) vs HTTP R0 vs isolated Playwright — policy, capability, evidence, egress questions (owner proposal)
-- acceptance: Research doc + fake-backend adapter tests (if implemented) + evidence/report; honest PARTIAL/PASS; no real browser installation/activation.
+- `T-468` — ORCA FULL AUDIT (owner 19.12): полный неспешный аудит stablyai/orca — код, плагины, архитектура, функции, платформа desktop/mobile/remote и bots/subscription; выбрать всё интересное для Herness и предложить как забрать себе (отчёт + план + прототип-срезы)
+- acceptance: Большой структурированный отчёт-документ + adoption plan + findings JSON в репо, pinned SHA, регулярные коммиты; честные пометки CODE/TEST/REPORTED; никаких секретов/активаций/чужих ключей; при необходимости — разбить на подзадачи исполнителям.
 
 ## Активные
 
