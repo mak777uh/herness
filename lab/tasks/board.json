@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T19:14:50Z",
+"updated_at": "2026-12-19T19:15:35Z",
 "tasks": [
 {
 "id": "T-201",
@@ -10997,25 +10997,45 @@
 "kind": "research",
 "goal": "From DSH docs/subsystems/goal.md: GoalRef branded id + positive revision; every accepted durable mutation increments revision; durable phase answers what happened to objective; process-local activation separately answers whether continuation consumer may start another round. Implement pure event-sourced goal state + CAS transitions + separate activation flag; unit tests; docs; ties T-492/goal rounds.",
 "acceptance": "Tests temp/no live network; report/evidence/commit; honest PASS/PARTIAL.",
-"status": "open",
-"owner": null,
+"status": "done",
+"owner": "lead",
 "impact": 2,
 "cost": "M",
 "tie": 950,
 "created_at": "2026-12-19T19:06:33Z",
-"claimed_at": null,
-"finished_at": null,
+"claimed_at": "2026-12-19T19:15:22Z",
+"finished_at": "2026-12-19T19:15:35Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "file",
+"ref": "core/goal_events.py",
+"sha256": "6587612bc4282ab59638f2fd72e058fa6d611cef73a47521e4beffa926f7b2f8"
+},
+{
+"kind": "file",
+"ref": "tests/test_t499_goal_events.py",
+"sha256": "fbaaf06f5d6658d4bdf89a1557fb0ce24fdc22bfc4bac3af9f5f5d322d2a29ac"
+},
+{
+"kind": "report",
+"ref": "lab/tasks/T-499-evidence/unittest-t499.log",
+"rc": 0,
+"sha256": "59753171660350c6735ee4b12925f50e7f8606c102caf33752e5551608bad819"
+}
+],
+"limitations": "Pure helper; no durable append-only event log persisted to disk, no runtime wiring to core/goal_completion.py or DSH goal continuation; events() returns summary only.",
+"reason": "T-499 P3 lead slice: pure event-sourced goal state core/goal_events.py GoalRef{id,revision} CAS mutate (stale-ref/bad-phase/unknown-field/terminal typed errors, revision increments), separate GoalActivation flag for start_round (not-activated/not-active/round-limit), events() projection; docs/GOAL-EVENTS-T499.md; tests tests/test_t499_goal_events.py 6/6 OK. Not integrated into runtime goal loop/GoalCompletion/T-495.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Backend/research semantics; no UI changes",
+"agent_impact": "no",
+"agent_note": "не влияет: new standalone helper module; no existing contracts modified",
+"revision": 2,
 "auto": false
 },
 {

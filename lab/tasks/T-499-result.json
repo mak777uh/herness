@@ -1,0 +1,25 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "T-499 P3 lead slice: pure event-sourced goal state core/goal_events.py GoalRef{id,revision} CAS mutate (stale-ref/bad-phase/unknown-field/terminal typed errors, revision increments), separate GoalActivation flag for start_round (not-activated/not-active/round-limit), events() projection; docs/GOAL-EVENTS-T499.md; tests tests/test_t499_goal_events.py 6/6 OK. Not integrated into runtime goal loop/GoalCompletion/T-495.",
+  "limitations": "Pure helper; no durable append-only event log persisted to disk, no runtime wiring to core/goal_completion.py or DSH goal continuation; events() returns summary only.",
+  "agent_impact": "no",
+  "agent_note": "не влияет: new standalone helper module; no existing contracts modified",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "core/goal_events.py",
+      "sha256": "6587612bc4282ab59638f2fd72e058fa6d611cef73a47521e4beffa926f7b2f8"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_t499_goal_events.py",
+      "sha256": "fbaaf06f5d6658d4bdf89a1557fb0ce24fdc22bfc4bac3af9f5f5d322d2a29ac"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/tasks/T-499-evidence/unittest-t499.log",
+      "rc": 0,
+      "sha256": "59753171660350c6735ee4b12925f50e7f8606c102caf33752e5551608bad819"
+    }
+  ]
+}

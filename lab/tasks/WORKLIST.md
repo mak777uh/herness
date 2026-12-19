@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T19:14:50Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T19:15:35Z`.
 
 ## Сводка
 - всего задач: 207
-- open: 10; active: 4; blocked: 63; done: 130
+- open: 9; active: 4; blocked: 63; done: 131
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -27,8 +27,6 @@
 - `T-492` · impact 2 · M · tie 960 — P1 DEXTER-1 0.8B VLA (Steelman Labs): research/eval/pilot plan for open-weight computer-use model (MCP/client/server) — mouse-action manipulator for browser-agent cell; NOT personal Chrome by default; no install without owner approval
   - acceptance: Research doc with honest limits, mapping to Herness adapter, prereg; no installation; evidence/report/commit.
 - `T-498` · impact 2 · M · tie 960 — P2 SUBAGENT-TREE-STEER-RESUME: pure subagent tree model per DSH subagent.md — lineage/root, continuable vs one-shot/external, send_message admission, running => steer, absent continuable => cold-resume, listDescendants/drain; fake transport tests
-  - acceptance: Tests temp/no live network; report/evidence/commit; honest PASS/PARTIAL.
-- `T-499` · impact 2 · M · tie 950 — P3 GOAL-EVENT-SOURCING-ACTIVATION: GoalRef {id,revision} CAS; durable phase separate from process-local activation/continuation consumer (DSH goal.md); tests
   - acceptance: Tests temp/no live network; report/evidence/commit; honest PASS/PARTIAL.
 - `T-500` · impact 2 · M · tie 945 — P3 TYPED-TOOL-ERRORS-CONDITIONAL-TOOLS: typed tool-error codes in ToolRouter + policy-driven conditional tool visibility (DSH v0.2.2-rc.2 docs) + tests
   - acceptance: Tests temp/no live network; report/evidence/commit; honest PASS/PARTIAL.
@@ -175,6 +173,7 @@
 
 ## Закрытые (последние)
 
+- `T-499` — PARTIAL · 2026-12-19T19:15:35Z — P3 GOAL-EVENT-SOURCING-ACTIVATION: GoalRef {id,revision} CAS; durable phase separate from process-local activation/continuation consumer (DSH goal.md); tests
 - `T-496` — PARTIAL · 2026-12-19T19:14:50Z — P2 SCHEDULE-SEMANTICS: Herness timers -> DSH schedule.md semantics (durable delivery records/targets session|new_once|new, versioned storage compatibleVersions, fixed-rate anchor rules, downtime coalescing, kinds after/at/every/daily/weekly/cron/rrule)
 - `T-490` — PARTIAL · 2026-12-19T19:13:19Z — P0 NETWORK-SEARCH: capability lease/bridge — immutable lease + atomic check-and-consume in actuator, full-action binding (scope/TTL/budget/audience/nonce/revocation)
 - `T-497` — PASS · 2026-12-19T19:08:49Z — P2 TASKBOARD-REVISION-CAS: add revision/CAS + writeScopes advisory prefixes (+ optional event log/replay) to TaskBoard per DSH agent-team.md
@@ -194,7 +193,6 @@
 - `T-474` — PARTIAL · 2026-12-19T17:54:27Z — AGENT-FRIENDLY BROWSER PROFILE R0: отдельный «Herness Browser Profile» для агентов (не личный профиль владельца), удобный агенту, по идее OpenCode Browse, постепенные входы владельца (Google и т.д.), снижение bot-блокировок
 - `T-471` — PARTIAL · 2026-12-19T17:53:54Z — ORCA SUBTASK: UI/UX & REMOTE/MOBILE deep dive + adoption product review (stablyai/orca)
 - `T-472` — PASS · 2026-12-19T17:53:06Z — GAS/GOS/GUS coordination v0.2: update compat pin to 73885bac + re-run bilateral kit 18/18 + docs/COORDINATION-GAS.md handoff (owner will pass file; no external message sent)
-- `T-468` — PARTIAL · 2026-12-19T17:52:30Z — ORCA FULL AUDIT (owner 19.12): полный неспешный аудит stablyai/orca — код, плагины, архитектура, функции, платформа desktop/mobile/remote и bots/subscription; выбрать всё интересное для Herness и предложить как забрать себе (отчёт + план + прототип-срезы)
 
 ## Stuck-guard
 
