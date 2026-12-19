@@ -27,7 +27,7 @@ class LoopIsolated(unittest.TestCase):
 
     def test_closed_detected_once_and_state_written(self):
         loop.ASSIGN.write_text(json.dumps({"event":"closed","task_id":"T-1","executor":"executor-code","closed_at":"2026-12-20T00:00:00Z","verdict":"PASS"})+"\n", encoding="utf-8")
-        loop.run_pulse = lambda: ({"executors":[{"executor":"executor-code","assigned":False,"reason":"busy"}]}, None)
+        loop.run_pulse = lambda release_stale=0: ({"executors":[{"executor":"executor-code","assigned":False,"reason":"busy"}]}, None)
         r = loop.one_pass()
         self.assertTrue(r["ok"]); self.assertEqual([x["task_id"] for x in r["closed"]], ["T-1"]); self.assertEqual(r["assigned"], [])
         state = json.loads(loop.STATE.read_text(encoding="utf-8")); self.assertIn("executor-code:T-1:2026-12-20T00:00:00Z", state["closed"])
@@ -37,17 +37,42 @@ class LoopIsolated(unittest.TestCase):
         r2 = loop.one_pass(); self.assertEqual(r2["closed"], [])
 
     def test_queue_starved_event_when_idle_and_empty(self):
-        loop.run_pulse = lambda: ({"executors":[{"executor":"executor-research","assigned":False,"reason":"no_eligible_task"},{"executor":"executor-code","assigned":False,"reason":"busy"}]}, None)
+        loop.run_pulse = lambda release_stale=0: ({"executors":[{"executor":"executor-research","assigned":False,"reason":"no_eligible_task"},{"executor":"executor-code","assigned":False,"reason":"busy"}]}, None)
         r = loop.one_pass(); self.assertTrue(r["ok"])
         events = [json.loads(x) for x in loop.OUTBOX.read_text(encoding="utf-8").splitlines() if x.strip()]
         starved = [e for e in events if e["event"] == "queue_starved"]
         self.assertEqual(len(starved), 1); self.assertEqual(starved[0]["idle_executors"], ["executor-research"])
 
     def test_pulse_error_returns_not_ok_and_outbox_error(self):
-        loop.run_pulse = lambda: (None, "boom")
+        loop.run_pulse = lambda release_stale=0: (None, "boom")
         r = loop.one_pass(); self.assertFalse(r["ok"]); self.assertIn("boom", r["error"])
         events = [json.loads(x) for x in loop.OUTBOX.read_text(encoding="utf-8").splitlines() if x.strip()]
         self.assertEqual(events[-1]["event"], "pulse_error")
+
+    def test_run_pulse_passes_release_stale_flag_only_when_positive(self):
+        seen = []
+        class R:  # subprocess result stub
+            returncode = 0; stdout = '{"executors":[]}'; stderr = ''
+        def fake_run(cmd, **kw):
+            seen.append(cmd); return R()
+        orig_sub = loop.subprocess.run; orig_py = loop.PY
+        loop.subprocess.run = fake_run
+        try:
+            res, err = loop.run_pulse(3600)
+            self.assertIsNone(err); self.assertIsNotNone(res)
+            self.assertIn("--release-stale", seen[0]); self.assertEqual(seen[0][-2:], ["--release-stale", "3600"])
+            loop.run_pulse(0)
+            self.assertNotIn("--release-stale", seen[1])
+        finally:
+            loop.subprocess.run = orig_sub
+
+    def test_one_pass_forwards_release_stale(self):
+        got = []
+        def stub(release_stale=0):
+            got.append(release_stale); return ({"executors":[]}, None)
+        loop.run_pulse = stub
+        r = loop.one_pass(release_stale=1800)
+        self.assertTrue(r["ok"]); self.assertEqual(got[-1], 1800)
 
 
 if __name__ == "__main__":

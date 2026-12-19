@@ -56,8 +56,11 @@ def write_state(extra=None):
     data={"at":now(),"closed":keys,"extra":extra or {}}
     STATE.write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 
-def run_pulse():
-    p=subprocess.run([PY,str(ROOT/"bin/subagent_pulse.py"),"--all","--json"],cwd=ROOT,capture_output=True,text=True,encoding="utf-8",errors="replace",timeout=60)
+def run_pulse(release_stale: int = 0):
+    cmd=[PY,str(ROOT/"bin/subagent_pulse.py"),"--all","--json"]
+    if release_stale and release_stale > 0:
+        cmd += ["--release-stale", str(int(release_stale))]
+    p=subprocess.run(cmd,cwd=ROOT,capture_output=True,text=True,encoding="utf-8",errors="replace",timeout=60)
     if p.returncode!=0: return None,p.stderr[-500:]
     try: return json.loads(p.stdout),None
     except json.JSONDecodeError: return None,p.stdout[-500:]
@@ -65,9 +68,9 @@ def run_pulse():
 def append_outbox(obj):
     with OUTBOX.open("a",encoding="utf-8") as fh: fh.write(json.dumps(obj,ensure_ascii=False)+"\n")
 
-def one_pass(interval_event=None):
+def one_pass(interval_event=None, release_stale: int = 0):
     closed=closed_since_last_state()
-    result,err=run_pulse()
+    result,err=run_pulse(release_stale)
     if result is None:
         append_outbox({"at":now(),"event":"pulse_error","error":err}); return {"ok":False,"error":err}
     assigned=[r for r in result.get("executors",[]) if r.get("assigned")]
@@ -84,13 +87,14 @@ def one_pass(interval_event=None):
 
 def main(argv=None):
     ap=argparse.ArgumentParser(description="T-449 continuous executor loop"); ap.add_argument("--once",action="store_true"); ap.add_argument("--watch",action="store_true"); ap.add_argument("--interval",type=float,default=20.0); ap.add_argument("--json",action="store_true")
+    ap.add_argument("--release-stale",type=int,default=0,metavar="SECONDS",help="T-515 follow-up: before assigning pass --release-stale SECONDS to pulse (0=off; e.g. 3600 releases claims older than 1h)")
     a=ap.parse_args(argv)
     if a.watch:
         try:
             while True:
-                res=one_pass(); print(json.dumps(res,ensure_ascii=False) if a.json else f"loop at {res.get('at')} closed={len(res.get('closed',[]))} assigned={len(res.get('assigned',[]))}",flush=True)
+                res=one_pass(release_stale=a.release_stale); print(json.dumps(res,ensure_ascii=False) if a.json else f"loop at {res.get('at')} closed={len(res.get('closed',[]))} assigned={len(res.get('assigned',[]))}",flush=True)
                 time.sleep(max(2.0,a.interval))
         except KeyboardInterrupt: return 0
-    res=one_pass(); print(json.dumps(res,ensure_ascii=False) if a.json else f"loop at {res.get('at')} closed={len(res.get('closed',[]))} assigned={len(res.get('assigned',[]))}"); return 0 if res.get("ok") else 2
+    res=one_pass(release_stale=a.release_stale); print(json.dumps(res,ensure_ascii=False) if a.json else f"loop at {res.get('at')} closed={len(res.get('closed',[]))} assigned={len(res.get('assigned',[]))}"); return 0 if res.get("ok") else 2
 
 if __name__=="__main__": raise SystemExit(main())
