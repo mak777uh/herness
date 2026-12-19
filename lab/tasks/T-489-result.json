@@ -1,0 +1,31 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "T-489 P0 lead slice: core/web_call_budget.CallController no longer refunds reserved budget slot on generic exceptions/provider_unavailable after invoke (may have contacted network). Refund ONLY explicit local no-contact Refusal with detail no-contact/not-sent/local; added tests/test_t489_call_budget_conservative.py 2/2 OK (TimeoutError keeps slot total_calls=1; explicit no-contact refund total_calls=0); T-452 suite 17/17 OK after updating 2 legacy assertions to conservative semantics. Remaining: pre-send validation hook/outcome classification API from full audit, actor wiring is not done.",
+  "limitations": "Only CallController conservative refund; no pre-send validation phase API/no integration with web_call_budget callers/broker; no live network; legacy T-452 expected refunds for provider_unavailable updated to conservative values; full T-489 scope (explicit outcome classification, idempotent retry caps etc.) not all done.",
+  "agent_impact": "no",
+  "agent_note": "не влияет: internal backend helper policy; no external tool definitions/UI changed; tests updated",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "core/web_call_budget.py",
+      "sha256": "5b68569f27cbc49a0f667bde7761332423134e5b04a5e3fbec96b15dc0ff9f4e"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_t489_call_budget_conservative.py",
+      "sha256": "58e81e5480a65bf8f108d477e65a99e66f382fa323bf91febfda9da63a3a4b6f"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/tasks/T-489-evidence/unittest-t489.log",
+      "rc": 0,
+      "sha256": "4cd49ad0c73a8aa832fab522c6a78b7c7920d0020aa82b81b4234fa118a1a5f0"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/tasks/T-489-evidence/regression-t452.log",
+      "rc": 0,
+      "sha256": "35a7b04503b2563f0fdc21fbd7085a9ea4d6fe57e5ffc6996e6ce0ac6fe50b96"
+    }
+  ]
+}

@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T18:39:31Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T18:46:05Z`.
 
 ## Сводка
 - всего задач: 199
-- open: 8; active: 4; blocked: 62; done: 125
+- open: 7; active: 4; blocked: 62; done: 126
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -19,8 +19,6 @@
 - `T-487` · impact 4 · M · tie 999 — P0 NETWORK-SEARCH: canonical R0 offline tests RED (fix failures/errors) and enforce socket-attempt guard (zero sockets, N/A!=PASS)
   - acceptance: Tests rc0 temp/no live network; evidence/report/commit; honest PASS/PARTIAL.
 - `T-488` · impact 4 · M · tie 999 — P0 NETWORK-SEARCH: remove browser anti-bot bypass; challenge => typed refusal, no automatic browser fallback/personal profile without explicit owner consent
-  - acceptance: Tests rc0 temp/no live network; evidence/report/commit; honest PASS/PARTIAL.
-- `T-489` · impact 4 · M · tie 999 — P0 NETWORK-SEARCH: CallController budget — reserve before contact, refund ONLY on proven no external contact; no refund on timeout/ambiguous send; durable anti-replay
   - acceptance: Tests rc0 temp/no live network; evidence/report/commit; honest PASS/PARTIAL.
 - `T-490` · impact 4 · M · tie 999 — P0 NETWORK-SEARCH: capability lease/bridge — immutable lease + atomic check-and-consume in actuator, full-action binding (scope/TTL/budget/audience/nonce/revocation)
   - acceptance: Tests rc0 temp/no live network; evidence/report/commit; honest PASS/PARTIAL.
@@ -169,6 +167,7 @@
 
 ## Закрытые (последние)
 
+- `T-489` — PARTIAL · 2026-12-19T18:46:05Z — P0 NETWORK-SEARCH: CallController budget — reserve before contact, refund ONLY on proven no external contact; no refund on timeout/ambiguous send; durable anti-replay
 - `T-493` — PASS · 2026-12-19T18:39:31Z — Goal round 1/256: stale claim release + pulse --release-stale (auto-unstick claimed without finish after N sec; T-361 excluded); releases T-447 reopened; pulse assigned P0 T-486 to executor-ui
 - `T-484` — PARTIAL · 2026-12-19T18:16:08Z — P0 BROWSER-BRIDGE-R0: simple working bridge right now — expose HTTP fetch (core/webfetch/core/tools) as safe CLI/tool behind policy, tests; then OpenCode Browse adapter capability gate skeleton (one bridge, multiple backends)
 - `T-483` — PASS · 2026-12-19T18:05:21Z — P2 ORCA adoption: core/lease_consent.py — per-agent per-cell consent record (explicit owner consent version/expiry, revoke, list outstanding asks) + tests
@@ -188,7 +187,6 @@
 - `T-469` — PARTIAL · 2026-12-19T17:49:20Z — ORCA SUBTASK: PLUGINS & EXTENSION SYSTEM deep dive (stablyai/orca)
 - `T-467` — PARTIAL · 2026-12-19T17:47:37Z — BROWSER-OWNER-SESSION-R0: delegated browser transport research (OpenCode Browse as candidate) vs HTTP R0 vs isolated Playwright — policy, capability, evidence, egress questions (owner proposal)
 - `T-462` — PASS · 2026-12-19T17:45:49Z — AUD-001 P1 (T-456 follow-up): fix tests/t347_acceptance_cases.py red after T-377 ui_evidence gate (fixture ui_sub lacks visual/interaction/usability/live CUA evidence); align fixture with T-377 contract without weakening gate
-- `T-466` — PARTIAL · 2026-12-19T17:44:22Z — P0 EONP audit: canonical R0 network search inventory — one canonical module/CLI/API contract, test manifest, deprecated paths, fix contradictory docs
 
 ## Stuck-guard
 

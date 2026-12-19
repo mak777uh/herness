@@ -178,8 +178,9 @@ class ControllerTests(unittest.TestCase):
         self.assertEqual(c.call("a", "web", invoke), "ddg-result")
         self.assertEqual(seen, ["bing", "bing", "ddg"])  # google never reached
         self.assertEqual(clk.slept, [0.05])
-        # budget consumed only by successful call (failed attempts refunded)
-        self.assertEqual(c.budget.snapshot("a", "web")["total_calls"], 1)
+        # T-489: failed provider_unavailable attempts may have contacted the network; slots stay
+        # consumed conservatively (2 bing attempts + 1 ddg success = 3).
+        self.assertEqual(c.budget.snapshot("a", "web")["total_calls"], 3)
 
     def test_non_retryable_refusal_propagates(self) -> None:
         c = CallController(["bing", "ddg"], budget=CallBudget(tokens_per_sec=100, burst=10, clock=lambda: 1.0))
@@ -218,7 +219,9 @@ class ControllerTests(unittest.TestCase):
             c.call("a", "web", boom)
         self.assertEqual(ctx.exception.code, "provider_unavailable")
         self.assertEqual(len(c.last_attempts), 4)
-        self.assertEqual(c.budget.snapshot("a", "web")["total_calls"], 0)  # all refunded
+        # T-489: provider_unavailable after provider contact may have reached the network;
+        # conservative policy does NOT refund those slots (only no-contact refunds).
+        self.assertEqual(c.budget.snapshot("a", "web")["total_calls"], 4)
 
     def test_default_no_sleep_real_callable(self) -> None:
         c = CallController(["bing"], budget=CallBudget(tokens_per_sec=100, burst=5))

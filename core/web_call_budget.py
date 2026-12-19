@@ -207,14 +207,20 @@ class CallController:
                         attempts.append({"provider": provider, "attempt": attempt + 1, "ok": False, "code": exc.code})
                         self.last_attempts = attempts
                         raise
-                    self.budget.refund(agent, cell)
+                    # T-489: only an explicit local "not contacted" refusal may refund the
+                    # reserved slot. Unknown provider_unavailable / exceptions after invoke
+                    # may have reached the network: keep the slot consumed (conservative).
+                    if getattr(exc, "detail", None) in ("no-contact", "not-sent", "local"):
+                        self.budget.refund(agent, cell)
                     attempts.append({"provider": provider, "attempt": attempt + 1, "ok": False, "code": exc.code})
                     last_error = exc.message
                     attempt += 1
                     if attempt < self.retry.max_attempts:
                         self._sleep(self.retry.delay_for(attempt - 1))
                 except Exception as exc:  # noqa: BLE001
-                    self.budget.refund(agent, cell)
+                    # T-489: exception can happen after bytes were sent (timeout/OSError);
+                    # do NOT refund the reserved slot. Only caller-side pre-validation
+                    # failures explicitly classified at call site (no-contact) may refund.
                     attempts.append({"provider": provider, "attempt": attempt + 1, "ok": False,
                                      "code": "unavailable", "detail": type(exc).__name__})
                     last_error = f"{type(exc).__name__}: {str(exc)[:120]}"

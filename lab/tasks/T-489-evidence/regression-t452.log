@@ -1,0 +1,22 @@
+test_budget_max_calls_per_ttl (__main__.BucketTests.test_budget_max_calls_per_ttl) ... ok
+test_invalid_params (__main__.BucketTests.test_invalid_params) ... ok
+test_isolation_between_agents_and_cells (__main__.BucketTests.test_isolation_between_agents_and_cells) ... ok
+test_token_refill_and_rate_limit (__main__.BucketTests.test_token_refill_and_rate_limit) ... ok
+test_concurrent_acquire_no_overrun (__main__.ConcurrencyTests.test_concurrent_acquire_no_overrun) ... ok
+test_concurrent_agents_isolated (__main__.ConcurrencyTests.test_concurrent_agents_isolated) ... ok
+test_concurrent_token_bucket_no_overrun (__main__.ConcurrencyTests.test_concurrent_token_bucket_no_overrun) ... ok
+test_all_providers_failed_typed_unavailable (__main__.ControllerTests.test_all_providers_failed_typed_unavailable) ... ok
+test_allowlist_filters_unknown_providers (__main__.ControllerTests.test_allowlist_filters_unknown_providers) ... ok
+test_backoff_capped_and_bounded_attempts (__main__.ControllerTests.test_backoff_capped_and_bounded_attempts) ... ok
+test_budget_exhausted_refusal_not_retried (__main__.ControllerTests.test_budget_exhausted_refusal_not_retried) ... ok
+test_default_no_sleep_real_callable (__main__.ControllerTests.test_default_no_sleep_real_callable) ... ok
+test_fallback_chain_after_exhaustion (__main__.ControllerTests.test_fallback_chain_after_exhaustion) ... ok
+test_non_retryable_refusal_propagates (__main__.ControllerTests.test_non_retryable_refusal_propagates) ... ok
+test_rate_limited_after_burst_no_sleep (__main__.ControllerTests.test_rate_limited_after_burst_no_sleep) ... ok
+test_refusal_dict_shape (__main__.ControllerTests.test_refusal_dict_shape) ... ok
+test_retry_backoff_bounded_with_fake_clock (__main__.ControllerTests.test_retry_backoff_bounded_with_fake_clock) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.047s
+
+OK
