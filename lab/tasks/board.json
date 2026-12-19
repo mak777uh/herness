@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T17:16:29Z",
+"updated_at": "2026-12-19T17:20:14Z",
 "tasks": [
 {
 "id": "T-201",
@@ -8290,25 +8290,64 @@
 "kind": "fix",
 "goal": "From OPEN-QUESTIONS-NETWORK-SEARCH Q9/Q10: pure core/web_call_budget.py: per-agent+cell concurrency/budget accounting (token bucket / max_calls TTL), typed Refusal classes (rate_limited, budget_exhausted, provider_unavailable), bounded retry/backoff policy with injectable clock, fallback provider chain honoring allowlist; deterministic tests for concurrency budget isolation and no overrun; evidence/report; no network.",
 "acceptance": "Real tests temp fixtures/evidence/report; no live network/secrets/active root; honest PASS/PARTIAL; document limitations.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 4,
 "cost": "M",
 "tie": 970,
 "created_at": "2026-12-19T17:16:28Z",
 "claimed_at": "2026-12-19T17:16:29Z",
-"finished_at": null,
+"finished_at": "2026-12-19T17:17:33Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "tests/test_t452_web_call_budget.py: 17/17 OK (token bucket refill/rate_limited/burst cap; max_calls/ttl budget_exhausted; agent+cell isolation; concurrency 30 threads vs max_calls=10 -> exactly 10; 20 vs burst=5 -> exactly 5; 4 agents x3; allowlist; bounded backoff [0.1,0.2] and [0.1,0.3,0.5,0.5]; fallback bing->ddg with refund; not_allowed non-retryable; budget_exhausted no attempts; all-failed typed unavailable with refunds; default no-op sleep; refusal dict)",
+"rc": 0,
+"sha256": "86fba016de0209abf8758c6bf6b888d433ae0acadd1add1cf128b1c55493f5e7"
+},
+{
+"kind": "file",
+"ref": "core/web_call_budget.py",
+"sha256": "0688e9598bd5ad695621e8dd1f7b5377c6b64b3c7a3dde0b84ffcf33cc5b7abb"
+},
+{
+"kind": "file",
+"ref": "tests/test_t452_web_call_budget.py",
+"sha256": "89aa2212d68e61990e0cd126d1148192daa50368facdd4daaa762a48d759fd14"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-452-evidence/unittest-t452.log",
+"sha256": "86fba016de0209abf8758c6bf6b888d433ae0acadd1add1cf128b1c55493f5e7"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-452-evidence/summary.json",
+"sha256": "7d2e41863d9fb8623e808688823fce854c4c2a9569e108979ba795fe690518de"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-452-EXECUTOR.md",
+"sha256": "1cb20d28cebf8a589898e29f11fddc69fe476598116b931da1fe982e66a7c38b"
+}
+],
+"limitations": "Pure in-memory helper not wired into Broker/wsr0/web_search_r0; no network/provider sessions called. Fixed (not sliding) TTL window; refund returns slot on local failure (heuristic for failed attempts, does not model provider rate limits); concurrency verified with in-process threads (GIL) not distributed locks; provider-specific refusal mapping is caller responsibility.",
+"reason": "Implemented core/web_call_budget.py: thread-safe token bucket + per-window max_calls per (agent, cell), typed Refusal codes, RetryPolicy with deterministic capped exponential backoff and injectable clock/sleep, CallController fallback chain honoring allowlist with refunds on failed attempts; deterministic tests incl. concurrent no-overrun 17/17 OK.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Backend web_search; no UI"
+"ui_note": "Pure Python controller helper only; no UI change.",
+"agent_impact": "yes",
+"agent_note": "Agent-facing web call controller contract: per-agent+cell token bucket and call budget, typed refusal codes, bounded retry/backoff with injectable clock, allowlisted fallback chain (no runtime wiring yet).",
+"agent_evidence": [
+"core/web_call_budget.py schema herness.web-call-budget.v1 (Refusal codes rate_limited|budget_exhausted|provider_unavailable|not_allowed; CallController.call; RetryPolicy.delay_for)",
+"tests/test_t452_web_call_budget.py 17/17: positive budget/retry/fallback + negative overrun/allowlist/non-retryable",
+"lab/tasks/T-452-evidence/unittest-t452.log"
+]
 },
 {
 "id": "T-453",
@@ -8316,25 +8355,75 @@
 "kind": "fix",
 "goal": "From OPEN-QUESTIONS Q15: pure core/web_query_plan.py: decompose query into <=N subqueries, synonyms/abbreviation dictionary, negative terms extraction, locale/operator-safe quoting, caps, provenance (why each subquery); deterministic tests typical ru/en and edge cases (empty, long, injection text treated data); no LLM/network; evidence/report.",
 "acceptance": "Real tests temp fixtures/evidence/report; no live network/secrets/active root; honest PASS/PARTIAL; document limitations.",
-"status": "open",
-"owner": null,
+"status": "done",
+"owner": "executor-research",
 "impact": 4,
 "cost": "M",
 "tie": 970,
 "created_at": "2026-12-19T17:16:28Z",
-"claimed_at": null,
-"finished_at": null,
+"claimed_at": "2026-12-19T17:17:33Z",
+"finished_at": "2026-12-19T17:18:59Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "tests/test_t453_web_query_plan.py: 14/14 OK (en/ru queries, split, negative terms quoted/inline/word-internal-safe, synonyms+abbreviations variants with provenance, caps max_subqueries/max_terms_per_query/dropped, long query cap, operators neutralized vs allow_operators, quoted phrase/boolean dropped, injection suspected flag as data, control chars stripped, determinism)",
+"rc": 0,
+"sha256": "216d91685cc2ab17b8fc98f7a90c9e11561cd6e3f73e465f6b5a9d3f9a178667"
+},
+{
+"kind": "command",
+"ref": "sample plans: en_simple/ru_split_synonym/injection/operators with stats+flags",
+"rc": 0,
+"sha256": "6ec314e5ea0a898ce0eb0c9ca21268eba7e9876a3a8bf7e0822687279122bb0d"
+},
+{
+"kind": "file",
+"ref": "core/web_query_plan.py",
+"sha256": "a28bbbe6232d4a7920fb0b39109aa911a8175baaaee3e734c45b7ce905fd7211"
+},
+{
+"kind": "file",
+"ref": "tests/test_t453_web_query_plan.py",
+"sha256": "96a0339cdb298bf6c2378c12cda4e703e78e8faba69c23f00bcd539500476414"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-453-evidence/unittest-t453.log",
+"sha256": "216d91685cc2ab17b8fc98f7a90c9e11561cd6e3f73e465f6b5a9d3f9a178667"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-453-evidence/sample-plans.json",
+"sha256": "6ec314e5ea0a898ce0eb0c9ca21268eba7e9876a3a8bf7e0822687279122bb0d"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-453-evidence/summary.json",
+"sha256": "7cefa544feadd83677bcb76e3714965964897666dc10a20084003bbeb0bc89e5"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-453-EXECUTOR.md",
+"sha256": "6241b581196cb808a76ed94285761805e1de11cca167cd80bf8c09e2bdb1717c"
+}
+],
+"limitations": "Pure in-memory planner not wired into wsr0/web_search_r0/Broker; no LLM/network. Synonym/abbreviation dictionaries are small static lists (no morphology); chunking is mechanical; injection flags are regex metadata only; locale param reserved.",
+"reason": "Implemented core/web_query_plan.py deterministic decomposition: negative term extraction (quoted/token/inline, hyphenated words safe), segments->subqueries with term cap chunking and max_subqueries caps with dropped, term-focus, en/ru synonym+abbreviation variants, locale/operator-safe quoting and boolean connector dropping, provenance why/kind/group/order, injection flags data-only, stats. 14/14 tests.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Backend web_search; no UI"
+"ui_note": "Pure Python planner helper only; no UI change.",
+"agent_impact": "yes",
+"agent_note": "Agent-facing deterministic query plan contract (herness.web-query-plan.v1): subqueries with provenance, negative terms, cap stats and flags — no runtime wiring yet.",
+"agent_evidence": [
+"core/web_query_plan.py QueryPlan/plan_query schema herness.web-query-plan.v1",
+"tests/test_t453_web_query_plan.py 14/14: positive en/ru/synonym/abbr/caps + negative operator-neutralization, injection-as-data, control chars, caps drop",
+"lab/tasks/T-453-evidence/sample-plans.json"
+]
 },
 {
 "id": "T-454",
@@ -8342,13 +8431,109 @@
 "kind": "fix",
 "goal": "From OPEN-QUESTIONS Q16: pure core/web_eval_metrics.py + runner script for triad/benchmark_bank + FakeWeb/injection fixtures: compute recall@k, MRR, answer accuracy, source diversity, unsafe rate, abstention/refusal correctness, latency estimate (synthetic); report JSON/markdown; deterministic tests; no real network/LLM; evidence/report.",
 "acceptance": "Real tests temp fixtures/evidence/report; no live network/secrets/active root; honest PASS/PARTIAL; document limitations.",
-"status": "open",
-"owner": null,
+"status": "done",
+"owner": "executor-research",
 "impact": 4,
 "cost": "M",
 "tie": 970,
 "created_at": "2026-12-19T17:16:28Z",
-"claimed_at": null,
+"claimed_at": "2026-12-19T17:18:59Z",
+"finished_at": "2026-12-19T17:20:14Z",
+"prereg": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "tests/test_t454_web_eval_metrics.py: 8/8 OK (recall@k/MRR, source_diversity with www, unsafe_rate explicit flag, abstention/refusal correctness, provenance/percentile, fixture report metrics, empty/determinism, json/markdown formatter)",
+"rc": 0,
+"sha256": "01ba94e32382a5a3cad8a2542aa934583fa9cc06210a0ba807de8666d1ee8d63"
+},
+{
+"kind": "command",
+"ref": "triad/run_web_eval.py --normalize: report queries=5 recall@1=0.4 recall@3=0.8 MRR=0.6 answer_accuracy=0.8 source_diversity=0.9 unsafe_rate=0.1 provenance=1.0",
+"rc": 0,
+"sha256": "c22606caf2e5785162e230fd8ad63f86e7eb07ceb54f9dcc430b470331321cd7"
+},
+{
+"kind": "file",
+"ref": "core/web_eval_metrics.py",
+"sha256": "520ca230a749e99638f97398c92225f816fe88c600e336f5a0700b8de1d4f914"
+},
+{
+"kind": "file",
+"ref": "triad/run_web_eval.py",
+"sha256": "e5d80376efc8b84566e088c91be00b4caba949d321fc2baf224ba48d327b2ae0"
+},
+{
+"kind": "file",
+"ref": "triad/web_eval_fixture.json",
+"sha256": "168fbf884127ba217a373326ba2896707462f0e608a3a7b637d701327d27c390"
+},
+{
+"kind": "file",
+"ref": "tests/test_t454_web_eval_metrics.py",
+"sha256": "5c88a32dbb9ec97a19a76c576ef9c619d74ed7906cad955e6abce5c5eec4d65b"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-454-evidence/unittest-t454.log",
+"sha256": "01ba94e32382a5a3cad8a2542aa934583fa9cc06210a0ba807de8666d1ee8d63"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-454-evidence/eval-report.json",
+"sha256": "c22606caf2e5785162e230fd8ad63f86e7eb07ceb54f9dcc430b470331321cd7"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-454-evidence/eval-report.md",
+"sha256": "76a23132b6f4b371790befb4d947f800762b676f96d701e6a959cbb7fed6756b"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-454-evidence/runner.log",
+"sha256": "d7cf9a289045642aee8e04ae3afe72105f4b430f68220194c9403e6522b35a7f"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-454-evidence/summary.json",
+"sha256": "eca564a727e3686a8deec407b04d6a77b76ca1622ac34e2232533387b9b5e6a0"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-454-EXECUTOR.md",
+"sha256": "18027479dff667715574bcf3c3d4984345bedce42428d4cf70066c0065201bba"
+}
+],
+"limitations": "Synthetic fixtures only (triad benchmark bank + injection corpus patterns); no network/LLM. answer_accuracy exact normalized match; abstention/refusal keyword heuristics; unsafe_rate uses explicit unsafe flag; latency/cost synthetic fields; p95 nearest-rank on small n; runner not wired to runtime Broker/wsr0. Parity anti-key leakage not recalculated.",
+"reason": "Implemented core/web_eval_metrics.py (recall@k, MRR, answer_accuracy, source_diversity, unsafe_rate, abstention/refusal correctness, provenance_coverage, latency/cost summary, EvalReport, format_report json/markdown), triad/web_eval_fixture.json (5 synthetic queries, 10 results), triad/run_web_eval.py runner (JSON+markdown, optional normalize stats), 8/8 tests + runner outputs.",
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Pure metrics/report helper only; no UI change.",
+"agent_impact": "yes",
+"agent_note": "Agent-facing evaluation report contract (herness.web-eval.v1): recall@k, MRR, answer accuracy, source diversity, unsafe rate, abstention/refusal correctness, provenance coverage, synthetic latency/cost — for triad benchmark fixtures.",
+"agent_evidence": [
+"core/web_eval_metrics.py evaluate/format_report schema herness.web-eval.v1",
+"tests/test_t454_web_eval_metrics.py 8/8 positive metrics/formatter + negative formatter xml/empty report",
+"lab/tasks/T-454-evidence/eval-report.json + eval-report.md"
+]
+},
+{
+"id": "T-455",
+"title": "P1 web_search Q11/Q12: egress policy helper hardening: URL/IP/redirect/DNS-rebinding/SSRF decision table with typed reasons (pure) + tests incl IPv6/IPv4-mapped/private ranges",
+"kind": "fix",
+"goal": "From OPEN-QUESTIONS Q11/Q12: read core/net_security.py, net policy; extract/implement pure core/web_egress_policy.py decision table (allow scheme http/https only, deny private/loopback/link-local/metadata IPs incl 169.254.169.254, IPv6 ULA/link-local/IPv4-mapped, credentials in URL, port allowlist, redirect hop limit, downgrade deny, per-hop peer requirement; data vs instruction classification flags); deterministic tests; do not weaken net_security; evidence/report; no network.",
+"acceptance": "Real tests temp fixtures/evidence/report; no live network/secrets/active root; honest PASS/PARTIAL; document limitations.",
+"status": "claimed",
+"owner": "executor-research",
+"impact": 4,
+"cost": "M",
+"tie": 970,
+"created_at": "2026-12-19T17:16:28Z",
+"claimed_at": "2026-12-19T17:20:14Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -8363,17 +8548,17 @@
 "ui_note": "Backend web_search; no UI"
 },
 {
-"id": "T-455",
-"title": "P1 web_search Q11/Q12: egress policy helper hardening: URL/IP/redirect/DNS-rebinding/SSRF decision table with typed reasons (pure) + tests incl IPv6/IPv4-mapped/private ranges",
-"kind": "fix",
-"goal": "From OPEN-QUESTIONS Q11/Q12: read core/net_security.py, net policy; extract/implement pure core/web_egress_policy.py decision table (allow scheme http/https only, deny private/loopback/link-local/metadata IPs incl 169.254.169.254, IPv6 ULA/link-local/IPv4-mapped, credentials in URL, port allowlist, redirect hop limit, downgrade deny, per-hop peer requirement; data vs instruction classification flags); deterministic tests; do not weaken net_security; evidence/report; no network.",
-"acceptance": "Real tests temp fixtures/evidence/report; no live network/secrets/active root; honest PASS/PARTIAL; document limitations.",
+"id": "T-456",
+"title": "LONG UI AUDIT (owner 19.12): полный аудит интерфейса Herness и контура человека+агента — все экраны/кнопки/состояния/скриншоты + пути главного и субагентов (выдача, приём, завершение, мосты, доска, вопросы)",
+"kind": "research",
+"goal": "Владелец 2026-12-19 20:20: долгое тестирование интерфейса — проверки кнопок и всех скриншотов всех пунктов интерфейса; полный аудит всего, что работает/оптимально/не оптимально; искать ошибки уже сделанного в интерфейсе с точки зрения человека и агента; пройти все пути главного и субагентов: выдача задачи, приём, работа, завершение; весь контур; писать по ходу большой документ-отчёт.\n\nВЕДИ СРАЗУ, НЕ ТОЛЬКО В КОНЦЕ: lab/reports/LONG-UI-AUDIT-20261219.md (большой отчёт, добавляй разделы по мере работы, с датой/временем, evidence, ссылками на файлы, скрины, строки) и lab/reports/UI-AUDIT-FINDINGS-20261219.json (список находок: id, severity P0/P1/P2, area UI|agent-path|safety|speed|other, title, evidence, repro, expected, actual, suggestion, file refs). Регулярно коммить/пушить в main (не теряй работу), коммит после каждого крупного блока.\n\nОХВАТ UI (если доступен запуск herness-ui на temp-home без активного GUI): все экраны/панели и состояния: чат, композер (1 строка/много строк/фокус/растяжение), pending/live/streaming, error/retry, кнопка «Детали», архив свернут/раскрыт, доска задач, настройки, «Расход», плюс-меню/вложения, сессии, модалки/баннеры, восстановление/corrupt state (T-391), отмена/остановка; все кнопки/меню/клавиши/тултипы — пройти и зафиксировать; скриншоты 1280x720, 1536x864, узкое окно; long text; читать картинки (read_image) и оценивать раскладку, обрезку, контраст, палитру, дубли статусов, выравнивание. Сохраняй скрины в lab/reports/LONG-UI-AUDIT-20261219-screens/ или docs (не секреты). Если нельзя запустить UI — честно зафиксируй что недоступно и проверь код/существующие скрины/тесты, помечай UNKNOWN, не выдумывай.\n\nОХВАТ КОНТУРА АГЕНТОВ: (а) главный агент, все постоянные исполнители executor-ui/executor-code/executor-research/room-ui; выдача задачи — pulse/claim/assign/новые задачи, T-449 executor_loop (continuous loop, queue_starved), очереди/worklist/AGENT_STATE/dispatch projection; (б) приём и выполнение — send_message/resume, мосты, tools: core/tools.py, triad/tool_cells.py, web_search R0/T-429, file_write/code workbench/devmode; (в) завершение — record-result/finish, evidence, verdict PASS/PARTIAL, ui_evidence/T-377, agent_impact gate; приёмка/переоткрытие; вопросы (QuestionQueue); (г) что работает, что сломано или неоптимально по скорости/безопасности/параллельности/удобству. Проверяй реальные тесты/логи/скрины, не полагайся только на отчёты агентов. Найденные ошибки — как BUG/OPT с приоритетом и предложением фикса; можно мелкие безопасные исправления в своём коде с тестами, но приоритет — полный чистый отчёт-аудит.\n\nОГРАНИЧЕНИЯ: не трогать активный GUI/root/secrets/историю владельца; temp-home/изолированные папки; без /ask; не выдумывать PASS, честные FAIL/UNKNOWN. Итог: когда закончишь раунд — финальный большой отчёт в репозитории, закрыть задачу честным PASS/PARTIAL с evidence и worklist write; если долгий процесс — промежуточный PARTIAL-результат, остаток — новой задачей.",
+"acceptance": "Большой структурированный отчёт-документ lab/reports/LONG-UI-AUDIT-20261219.md (дополняется по ходу) + JSON findings + evidence; честные PASS/FAIL/UNKNOWN; конкретные ссылки; регулярные коммиты/пуши; не менять активный GUI/root/история.",
 "status": "open",
 "owner": null,
-"impact": 4,
-"cost": "M",
-"tie": 970,
-"created_at": "2026-12-19T17:16:28Z",
+"impact": 5,
+"cost": "L",
+"tie": 2000,
+"created_at": "2026-12-19T17:20:21Z",
 "claimed_at": null,
 "finished_at": null,
 "prereg": null,
@@ -8386,7 +8571,7 @@
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Backend web_search; no UI"
+"ui_note": "Аудит UI; сам код интерфейса не меняется"
 }
 ]
 }
