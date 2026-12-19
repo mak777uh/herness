@@ -1,0 +1,20 @@
+{
+  "verdict": "PASS",
+  "reason": "Lead additive offline composition test T-517: tests/test_t517_web_helpers_compose.py exercises plan_query→CallController(budget/retry fake)→normalize_results (canonical URL dedup/tracking removal, data_only, unsafe_count)→extract HTML (strip script)→recall_at_k→EgressPolicy/check_url_hop allow path; 1/1 OK via PYTHONPATH=repo root; no network/sockets. Evidence lab/tasks/T-517-evidence/unittest-t517.log.",
+  "limitations": "Only tests composition of helpers; no runtime wiring into web_search_r0/ToolRouter; single test case; no live/HTTP. Pre-existing unit suites for each helper remain separately owned.",
+  "agent_impact": "no",
+  "agent_note": "не влияет: test-only additive file; no runtime/tool/contract change",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "tests/test_t517_web_helpers_compose.py",
+      "sha256": "279b33e047647c6f105249770137b98f44c82ca9e2e14f2f50cb84060dfd4557"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/tasks/T-517-evidence/unittest-t517.log",
+      "rc": 0,
+      "sha256": "2e79c339ac192d7d710d7e5b8afe77787ee343e6c7f7923c66c9b2db7f973fc7"
+    }
+  ]
+}
