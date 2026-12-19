@@ -2392,6 +2392,17 @@ impl HerenessApp {
                 }
                 close_menu = false;
             }
+            "continuous-failures" => {
+                // T-412: тот же inline-контрол для лимита последовательных ошибок.
+                if let Ok(n) = arg.trim().parse::<u32>() {
+                    let (rounds, wall) = {
+                        let c = &self.store.state.continuous;
+                        (c.max_rounds, c.max_wall_time_s)
+                    };
+                    self.apply_continuous_limits_ui(rounds, wall, n, "меню +");
+                }
+                close_menu = false;
+            }
             "new-session" => {
                 if let Some(cell) = self.cells.get_mut(self.selected) {
                     cell.input.clear();
@@ -7812,7 +7823,14 @@ impl HerenessApp {
                             )
                             .clicked()
                         };
-                        ScrollArea::vertical().max_height(480.0).show(ui, |ui| {
+                        let mut menu_scroll = ScrollArea::vertical().max_height(480.0);
+                        // T-412 dev-only screenshot hook: reveal lower Continuous rows in the plus menu.
+                        if let Ok(raw) = std::env::var("HERNESS_UI_MENU_SCROLL_Y") {
+                            if let Ok(y) = raw.parse::<f32>() {
+                                menu_scroll = menu_scroll.vertical_scroll_offset(y.max(0.0));
+                            }
+                        }
+                        menu_scroll.show(ui, |ui| {
                             ui.label(RichText::new("Файлы").color(DIM).size(herness_ui::typography::px(13.0)).strong());
                             for id in ["attach-file", "attach-image"] {
                                 if let Some(def) = herness_ui::actions::find(id) {
@@ -7965,6 +7983,60 @@ impl HerenessApp {
                                     actions.push(("continuous-rounds".into(), quick_rounds.to_string()));
                                 }
                             });
+                            // T-412: владелец хочет менять лимит последовательных ошибок прямо
+                            // здесь, рядом с переключателем Continuous, а не только в Настройках.
+                            let mut quick_failures = cont.max_consecutive_failures.clamp(
+                                herness_ui::cells::CONT_FAILURES_MIN,
+                                herness_ui::cells::CONT_FAILURES_MAX,
+                            );
+                            ui.horizontal(|ui| {
+                                ui.label(
+                                    RichText::new("Ошибок подряд:")
+                                        .color(DIM)
+                                        .size(herness_ui::typography::px(13.0)),
+                                );
+                                let mut quick_fail_changed = false;
+                                if ui
+                                    .add_sized(
+                                        [130.0, herness_ui::a11y::MIN_TARGET_PX],
+                                        egui::Slider::new(
+                                            &mut quick_failures,
+                                            herness_ui::cells::CONT_FAILURES_MIN
+                                                ..=herness_ui::cells::CONT_FAILURES_MAX,
+                                        )
+                                        .show_value(false),
+                                    )
+                                    .changed()
+                                {
+                                    quick_fail_changed = true;
+                                }
+                                if ui
+                                    .add(
+                                        egui::DragValue::new(&mut quick_failures)
+                                            .range(
+                                                herness_ui::cells::CONT_FAILURES_MIN
+                                                    ..=herness_ui::cells::CONT_FAILURES_MAX,
+                                            )
+                                            .speed(1),
+                                    )
+                                    .changed()
+                                {
+                                    quick_fail_changed = true;
+                                }
+                                if quick_fail_changed {
+                                    actions.push(("continuous-failures".into(), quick_failures.to_string()));
+                                }
+                            });
+                            if cont.max_consecutive_failures > herness_ui::cells::CONT_FAILURES_MAX {
+                                ui.label(
+                                    RichText::new(format!(
+                                        "Сохранённый лимит ошибок {} больше 15 — будет снижен до 15 при следующем применении.",
+                                        cont.max_consecutive_failures
+                                    ))
+                                    .color(WARN)
+                                    .size(herness_ui::typography::px(12.0)),
+                                );
+                            }
                             ui.label(
                                 RichText::new("Обычный (single-shot) — по умолчанию; Plan не делаем (D-38).")
                                     .color(DIM)
