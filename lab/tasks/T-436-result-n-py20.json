@@ -1,0 +1,24 @@
+{
+  "verdict": "PARTIAL",
+  "slice": "N-PY-20 only",
+  "reason": "T-436 follow-up slice N-PY-20: core/task_dispatch._plan_assignments no longer introspects caller frames via inspect.stack; board_path is explicit keyword parameter passed from dispatch(); private planner calls cannot inherit workspace marker from caller locals. Test tests/test_t436_private_planner_no_stack.py 1/1 OK; T-439 dispatch stamp test 1/1 OK. Remaining T-436 scope (unified resolver active+archive, archive-dir location, closed-task plan actor gate, durable lead_cycle error, watcher JSON error inbox+retry, skipped_agents reasons, declared AGENTS registry including executor-*, env override scope doc, CR-only hash normalization, streamed output cap, platform-gated sandbox vectors, host site-packages boundary UNKNOWN, RW os.mkdir, stale T-427 comments) NOT done.",
+  "limitations": "Only N-PY-20 planner inspect.stack removal; operator env HERNESS_AGENT_QUOTA_BLOCKED still applies even explicit board_path (existing policy; test uses fresh agent name for temp board) — not changed; no AGENTS registry/skipped reasons implemented; last working tree dirty with executor-research T-421 WIP unrelated.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "core/task_dispatch.py",
+      "sha256": "d0f68c2070bc9bf97af2d70a9938c1842e6ab2e77739624a58d02310fd821f11"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_t436_private_planner_no_stack.py",
+      "sha256": "ebefe387d40afc21ff1e5308e4d8e59a699730eacb63e55d0fc446a4541fab8f"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/tasks/T-436-evidence/t436-planner-no-stack.log",
+      "sha256": "961791e786972d421d9350e99fcc1645eff73fa9aea5bc1583302ff993330060",
+      "rc": 0
+    }
+  ]
+}

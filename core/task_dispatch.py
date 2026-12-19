@@ -90,20 +90,13 @@ def agent_quota_blocked(agent: str, board_path=None) -> str | None:
     return marker.read_text(encoding="utf-8", errors="replace").strip() or "quota-blocked marker"
 
 
-def _plan_assignments(board: TaskBoard, agent_list: list[str], max_per_agent: int) -> list[dict]:
-    """Claim ready open tasks in-memory and return assignment rows (no IO)."""
-    board_path = None
-    try:
-        # Only the real workspace board is subject to operator quota markers.
-        # Tests/temp boards pass through untouched.
-        import inspect as _inspect
-        callers = _inspect.stack()
-        for frame in callers:
-            if frame.function == "dispatch" and "board_path" in frame.frame.f_locals:
-                board_path = frame.frame.f_locals.get("board_path")
-                break
-    except Exception:
-        board_path = None
+def _plan_assignments(board: TaskBoard, agent_list: list[str], max_per_agent: int,
+                      *, board_path: str | Path | None = None) -> list[dict]:
+    """Claim ready open tasks in-memory and return assignment rows (no IO).
+
+    T-436/N-PY-20: board_path is an explicit parameter (no caller-frame introspection,
+    so private planner calls cannot pick up a workspace marker by accident).
+    """
     blocked_reasons = {agent: agent_quota_blocked(agent, board_path=board_path) for agent in agent_list}
     agent_list = [agent for agent in agent_list if not blocked_reasons.get(agent)]
 
@@ -217,7 +210,7 @@ def dispatch(
     if not write:
         board = TaskBoard.load(board_path)
         board.validate()
-        assignments = _plan_assignments(board, agent_list, max_per_agent)
+        assignments = _plan_assignments(board, agent_list, max_per_agent, board_path=board_path)
         return {
             "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
             "agents": agent_list,
@@ -234,7 +227,7 @@ def dispatch(
     with _board_lock(Path(board_path)):
         board = TaskBoard.load(board_path)
         board.validate()
-        assignments = _plan_assignments(board, agent_list, max_per_agent)
+        assignments = _plan_assignments(board, agent_list, max_per_agent, board_path=board_path)
         board.updated_at = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
         result = {
             "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
