@@ -1,11 +1,11 @@
 {
   "verdict": "PASS",
-  "limitations": "Lossless archive changes storage only; one unrelated T-263 saved-row strict test failure in tests/test_contracts.py (86/87 pass). Archived tasks are read-only via TaskBoard.task; restore to active board not implemented. ui_impact=no; no new powers.",
+  "limitations": "Lossless archive: 187 closed unreferenced tasks archived; 11 done tasks kept (10 blockers + pinned T-152 for plan_cases). Tests: embedded T-379 case passes, manifest check 151+5; local test_contracts stops at unrelated T-263 saved-row failure. board.json mutates on save; no board self-hash in evidence. ui_impact=no; no new powers.",
   "evidence": [
     {
       "kind": "file",
       "ref": "core/task_protocol.py",
-      "sha256": "da926d7f2fa8558803c09d2dc5726d93c44079bd8ee789ab05c67683e032fd06"
+      "sha256": "fc58e845f240e2afbc0dcc7b7bd7f4e645a85b38b98677bcfaf4966706ce6440"
     },
     {
       "kind": "file",
@@ -14,43 +14,48 @@
     },
     {
       "kind": "file",
-      "ref": "tests/test_t379_board_archive.py",
-      "sha256": "45c2063041689093984832fca229628e88bb484c69cc3b8cee448d26edfc1a0d"
-    },
-    {
-      "kind": "file",
-      "ref": "docs/BOARD-ARCHIVE.md",
-      "sha256": "2394acde4f46f76ec6ab41b7a30636aa713d960efbb1edfa08bbd19ec7a3bc5b"
-    },
-    {
-      "kind": "file",
-      "ref": "lab/tasks/archive/board-20261219T023004Z-6076e786.json",
-      "sha256": "6076e7865ca900dc4619dc5dd2c25408cc71c7b2d1d74c50dd435e8151cd0c9a"
-    },
-    {
-      "kind": "file",
-      "ref": "lab/tasks/T-379-evidence/archive-result.json",
-      "sha256": "0527c78e314ea848cbbd294a2c8317733ffc823f64381711b56bdd62cbc910c8"
-    },
-    {
-      "kind": "file",
-      "ref": "lab/tasks/T-379-evidence/test.log",
-      "sha256": "07e9c7092165009ac4e61955fd648e4d1804c27818d87d8e81ab64c556875b7e"
-    },
-    {
-      "kind": "file",
-      "ref": "lab/tasks/T-379-evidence/validate.log",
-      "sha256": "428593b3b54c57b9f964b951b53bf177293b6e31cee6eefffaf47df54e4e5a50"
-    },
-    {
-      "kind": "file",
-      "ref": "lab/tasks/T-379-evidence/verify.log",
-      "sha256": "66218a05b31fc12f0fb6657fc7b107f527d08aca337515d6fe6860ce913680e8"
+      "ref": "tests/test_contracts.py",
+      "sha256": "5dcdeca82950d77ae929391a1fb16bc8abfbfa3b1725741742fa9d25dc1e13f3"
     },
     {
       "kind": "file",
       "ref": "tests/test-manifest.json",
-      "sha256": "0c7bf72677e011fb3b5bffe986d2fd9429ad15ae37864ea31afaa1b3cf7c104d"
+      "sha256": "af39be1d9fc4fe5cbc0a120b3758f3230bfc3353eb54464e3e39989e2d437c93"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/BOARD-ARCHIVE.md",
+      "sha256": "b08eb83698a64a28b8e83c55db30c68067a7c5a802dfbe89e050f518a27f9f35"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/archive/board-20261219T023004Z-978c7c5c.json",
+      "sha256": "978c7c5cebde54b481a817e1bcc0b2a4002f1926f3b9a6d1d93e7c3d07333f34"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-379-evidence/archive-result.json",
+      "sha256": "2f7d4476de6e4066299d39173220b3790ac1be5ef0216aaa714d627c095d5137"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-379-evidence/test.log",
+      "sha256": "f0f3c23065dcdb75b5a48ed1545b3478e0b3ae95883d1980b964d985419a9aaa"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-379-evidence/validate.log",
+      "sha256": "0d71215aa156ea7fea5a77db1c19c50b490fe5271cb8ae2b7b4bb7b7765f3e2e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-379-evidence/verify.log",
+      "sha256": "97e09ed825aebcfc4fe81449346cb3ca9c0403a65dcc4e2e87450e665607c501"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-379-evidence/manifest-check.log",
+      "sha256": "4e41976579626814a59f90b28be5e833a896cc353739bf1b6cca5ae0a23bd6a2"
     }
   ]
 }

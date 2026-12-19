@@ -16,7 +16,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from core.contracts import Artifact, Boundary, Claim, ContractError, Event, Report, Request, verdict  # noqa: E402
 from core.task_protocol import (  # noqa: E402
     AttemptLog, Evidence, QuestionQueue, Task, TaskBoard, TaskProtocolError,
-    block_task, ensure_questions, import_legacy, load_stuck, record_attempt,
+    archive_board, block_task, ensure_questions, import_legacy, load_stuck, load_task_archive,
+    record_attempt,
     render_agent_state, render_worklist, unblock_task,
 )
 from core.task_dispatch import dispatch  # noqa: E402
@@ -1490,6 +1491,43 @@ def _():
         "ui_evidence": "CUA: проверен сценарий; подробности: lab/reports/T-904-UI.md",
     })
     assert task.status == "done"
+
+
+@case("T-379: board archive lossless, hashed, lookup resolves and referenced blocker stays", False)
+def _():
+    import hashlib
+    with tempfile.TemporaryDirectory() as td:
+        path = Path(td) / "board.json"
+        done = _task(
+            id="T-900", status="done", owner="lead",
+            claimed_at="2026-12-15T20:01:00Z", finished_at="2026-12-15T20:02:00Z",
+            verdict="PASS", limitations="synthetic fixture",
+            evidence=(Evidence(kind="command", ref="python -c pass", rc=0),),
+        )
+        blocker = _task(
+            id="T-901", status="done", owner="lead",
+            claimed_at="2026-12-15T20:01:00Z", finished_at="2026-12-15T20:02:00Z",
+            verdict="PASS", limitations="synthetic fixture",
+            evidence=(Evidence(kind="command", ref="python -c pass", rc=0),),
+        )
+        open_task = _task(id="T-902", blocked_by=["T-901"])
+        TaskBoard(tasks=[done, blocker, open_task]).save(path)
+        original = {t["id"]: t for t in json.loads(path.read_text(encoding="utf-8"))["tasks"]}
+        result = archive_board(path)
+        assert result["archived"] == 1 and result["remaining"] == 2, result
+        board = TaskBoard.load(path)
+        board.validate()
+        assert board.task("T-900").status == "done"
+        assert board.task("T-901").id in {t.id for t in board.tasks}
+        assert board.next_task().id == "T-902", board.next_task().id
+        assert [t.id for t in load_task_archive(path)] == ["T-900"]
+        shard = next((Path(td) / "archive").glob("board-*.json"))
+        wrapped = json.loads(shard.read_text(encoding="utf-8"))["tasks"][0]
+        assert wrapped["task"] == original["T-900"]
+        assert wrapped["sha256"] == hashlib.sha256(json.dumps(
+            wrapped["task"], ensure_ascii=False, sort_keys=True,
+            separators=(",", ":")).encode("utf-8")).hexdigest()
+        assert archive_board(path)["archived"] == 0
 
 
 def main() -> int:

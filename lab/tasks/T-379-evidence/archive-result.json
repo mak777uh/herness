@@ -1,10 +1,16 @@
 {
-  "archived": 188,
-  "archived_total": 188,
-  "remaining": 116,
-  "archive_dir": "lab\\tasks\\archive",
-  "before_bytes": 1134018,
-  "after_bytes": 246136,
-  "board_sha256": "584ad1900718a6aa9b4c42447d43120449ad840815cd661cac0b712175e0818b",
-  "shard": "lab\\tasks\\archive\\board-20261219T023004Z-6076e786.json"
+  "archived_total": 187,
+  "remaining": 117,
+  "open": 40,
+  "claimed": 2,
+  "done": 13,
+  "blocked": 62,
+  "board_bytes": 259478,
+  "board_sha256": "ecd5c86cc92746b8e86f6fc85eb6f9f126ffb98b20087dc50c88d09d3694788c",
+  "shards": [
+    {
+      "path": "lab\\tasks\\archive\\board-20261219T023004Z-978c7c5c.json",
+      "bytes": 869453
+    }
+  ]
 }

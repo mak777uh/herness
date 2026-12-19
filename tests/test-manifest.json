@@ -920,12 +920,6 @@
    "path": "tests/test_assumptions_registry.py",
    "runner": "custom-main",
    "minimum_checks": 6
-  },
-  {
-   "id": "test_t379_board_archive.py",
-   "path": "tests/test_t379_board_archive.py",
-   "runner": "custom-main",
-   "minimum_checks": 1
   }
  ],
  "rust": [

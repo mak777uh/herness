@@ -25,6 +25,10 @@ from .plan_state import PlanError, make_plan, validate_plan
 
 SCHEMA = "herness.tasks.v1"
 TASK_ARCHIVE_SCHEMA = "herness.task-archive.v1"
+# Kept on the hot board: tests/plan_cases.py checks optional plan round-trip on
+# the live board (from_dict(as_dict()).task("T-152")); it is a test fixture,
+# not active work. All other unreferenced closed tasks may be archived.
+ARCHIVE_PINNED_IDS = frozenset({"T-152"})
 STATUSES = (
     "open", "claimed", "running", "review", "done", "blocked",
     # T-347 staged independent acceptance. Legacy "done" stays terminal for
@@ -1101,7 +1105,8 @@ def archive_board(board_path: str | Path, *, archive_dir: str | Path | None = No
                       if task.status not in CLOSED_STATUSES
                       for blocker in task.blocked_by}
         candidates = [task for task in board.tasks
-                      if task.status in CLOSED_STATUSES and task.id not in referenced]
+                      if task.status in CLOSED_STATUSES and task.id not in referenced
+                      and task.id not in ARCHIVE_PINNED_IDS]
         existing_tasks, existing_entries = _read_task_archive(target)
         existing_ids = {task.id for task in existing_tasks}
         to_archive = [task for task in candidates if task.id not in existing_ids]
