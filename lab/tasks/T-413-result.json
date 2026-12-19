@@ -1,0 +1,47 @@
+{
+  "verdict": "PASS",
+  "ui_impact": "no",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "tests/test_live.py 7/7 ok after red: unknown UNKNOWN_TOOL no marker/shell side effect; two calls real IDs and observe IDs; broken JSON PROTOCOL_ERROR",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-413-PYTHON-TOOL-TRUST.md",
+      "sha256": "5a8d7e7904407bbbdf25e3fc6e33bc626d94948fc5d5eefe0432b963647baaaa"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-413-PYTHON-TOOL-TRUST.json",
+      "sha256": "348aca30f5e548ca8a3513df590c4500a087d0cac6f1f07e076833c4234e197d"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-413-evidence/summary.json",
+      "sha256": "baebce1fa740882fee7cc44019ef23c232d73c8d08a859165ad8dda69ebded8e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-413-evidence/T-413-PYTHON-TOOL-TRUST.md",
+      "sha256": "5a8d7e7904407bbbdf25e3fc6e33bc626d94948fc5d5eefe0432b963647baaaa"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-413-evidence/t413-red.log",
+      "sha256": "8b48de0354af4f4594e6b1876a81b20f55d0976dc8451f5f4947936809d7c56d"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-413-evidence/t413-green.log",
+      "sha256": "98cbaf33a67ffd1f14ee66f99e39658ad7e9a601695632626507c0ed17464ef8"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-413-evidence/t413-regression.log",
+      "sha256": "aaa7825fed6e67eb88a72722bc6a4031ac128be801fc4223d0bd27932ef93467"
+    }
+  ],
+  "limitations": "Minimal Python hs live/ToolRouter/LiveProvider slice only, not Rust core-rs admit; explicit shell remains exposed by hs live. Unknown tool returns typed UNKNOWN_TOOL exit 2 before shell with no side effect; LiveProvider preserves all calls and real IDs, malformed/non-object JSON raises ProtocolError PROTOCOL_ERROR with call id and no fallback; observe uses actual tool_call_id; loop executes all calls and passes real IDs. Envelope/JSON-object validation only, no full per-tool JSON-schema or capability allowlist changes; no network/keys/new powers/production; no full manifest/CI claim; ui_impact=no."
+}

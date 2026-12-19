@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import hashlib
+import inspect
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -43,6 +44,7 @@ class Step:
     """Что «модель» предлагает на шаге: либо вызов инструмента, либо финальный ответ."""
     text: str = ""
     tool: dict | None = None
+    tools: list[dict] = field(default_factory=list)
 
 
 @dataclass
@@ -81,51 +83,77 @@ def run(task: str, provider: MockProvider, tool, journal: Journal, max_steps: in
             steps += 1
             step = provider.next()
 
-            if step.tool:
-                call_id = f"call-{steps}"
-                journal.tool_call(call_id, step.tool.get("name", "?"), step.tool.get("args", {}))
-                if hasattr(tool, "dispatch"):
-                    out = tool.dispatch(step.tool.get("name", "shell"), step.tool.get("args", {}))
-                else:
-                    out = tool.run(step.tool.get("args", {}).get("command", ""))
-                ref = journal.put_artifact(out.text.encode("utf-8"))
-                if step.tool.get("name") == "todo_write" and out.ok:
-                    from .plan_state import PlanError
-                    try:
-                        plan_revision += 1
-                        journal.todo_write(
-                            step.tool.get("args", {}).get("todos", []),
-                            task_id=step.tool.get("args", {}).get("task_id"),
-                            revision=plan_revision,
-                        )
-                    except PlanError:
-                        plan_revision -= 1
-                if step.tool.get("name") == "ask_user" and out.ok:
-                    try:
-                        data = json.loads(out.text)
-                        from .ask_user import QuestionCardStore
-                        root = Path(getattr(tool, "root", "."))
-                        card = QuestionCardStore(root).get(data.get("card_id", ""))
-                        if card is not None:
-                            journal.ask_card(card)
-                    except (ValueError, AttributeError, OSError):
-                        pass
-                journal.tool_result(call_id, ref, ok=out.ok, preview=out.text[:400])
-                if hasattr(provider, "observe"):
-                    provider.observe(out.text, out.ok)
+            if step.tool or step.tools:
+                calls = step.tools or [step.tool]
+                flail = False
+                for index, call in enumerate(calls):
+                    name = call.get("name", "shell")
+                    raw_args = call.get("args", {})
+                    args = raw_args if isinstance(raw_args, dict) else {}
+                    explicit_id = call.get("id")
+                    if explicit_id:
+                        call_id = str(explicit_id)
+                    elif len(calls) == 1:
+                        call_id = f"call-{steps}"
+                    else:
+                        call_id = f"call-{steps}-{index + 1}"
+                    journal.tool_call(call_id, name, args)
+                    if hasattr(tool, "dispatch"):
+                        out = tool.dispatch(name, args)
+                    else:
+                        out = tool.run(args.get("command", ""))
+                    ref = journal.put_artifact(out.text.encode("utf-8"))
+                    if name == "todo_write" and out.ok:
+                        from .plan_state import PlanError
+                        try:
+                            plan_revision += 1
+                            journal.todo_write(
+                                args.get("todos", []),
+                                task_id=args.get("task_id"),
+                                revision=plan_revision,
+                            )
+                        except PlanError:
+                            plan_revision -= 1
+                    if name == "ask_user" and out.ok:
+                        try:
+                            data = json.loads(out.text)
+                            from .ask_user import QuestionCardStore
+                            root = Path(getattr(tool, "root", "."))
+                            card = QuestionCardStore(root).get(data.get("card_id", ""))
+                            if card is not None:
+                                journal.ask_card(card)
+                        except (ValueError, AttributeError, OSError):
+                            pass
+                    journal.tool_result(call_id, ref, ok=out.ok, preview=out.text[:400])
+                    if hasattr(provider, "observe"):
+                        try:
+                            parameters = inspect.signature(provider.observe).parameters
+                            supports_id = "tool_call_id" in parameters or any(
+                                p.kind == inspect.Parameter.VAR_KEYWORD for p in parameters.values()
+                            )
+                        except (TypeError, ValueError):
+                            supports_id = False
+                        if supports_id:
+                            provider.observe(out.text, out.ok, tool_call_id=call_id)
+                        else:
+                            provider.observe(out.text, out.ok)
 
-                # барахтание: подряд идут отказы или один и тот же вызов
-                signature = (step.tool.get("name", "?"), str(step.tool.get("args", {})))
-                same_call_streak = same_call_streak + 1 if signature == last_call else 1
-                last_call = signature
-                failed_streak = failed_streak + 1 if not out.ok else 0
-                if failed_streak >= FAIL_STREAK_LIMIT:
-                    journal.event("run/flail", {"reason": "три отказа подряд", "steps": steps})
-                    status = "flail"
-                    break
-                if same_call_streak >= SAME_CALL_LIMIT:
-                    journal.event("run/flail", {"reason": "три одинаковых вызова", "steps": steps})
-                    status = "flail"
+                    # барахтание: подряд идут отказы или один и тот же вызов
+                    signature = (name, str(args))
+                    same_call_streak = same_call_streak + 1 if signature == last_call else 1
+                    last_call = signature
+                    failed_streak = failed_streak + 1 if not out.ok else 0
+                    if failed_streak >= FAIL_STREAK_LIMIT:
+                        journal.event("run/flail", {"reason": "три отказа подряд", "steps": steps})
+                        status = "flail"
+                        flail = True
+                        break
+                    if same_call_streak >= SAME_CALL_LIMIT:
+                        journal.event("run/flail", {"reason": "три одинаковых вызова", "steps": steps})
+                        status = "flail"
+                        flail = True
+                        break
+                if flail:
                     break
                 continue
 
@@ -141,4 +169,3 @@ def run(task: str, provider: MockProvider, tool, journal: Journal, max_steps: in
         journal.close()
 
     return {"steps": steps, "status": status}
-

@@ -1,0 +1,7 @@
+{
+  "task": "T-413 wide audit F-01/F-02 Python tool trust boundary",
+  "verdict": "PASS tested minimal slice; ui_impact=no; no new powers/network/keys; red tests before fix",
+  "implemented": "ToolRouter unknown typed UNKNOWN_TOOL before ShellTool; LiveProvider all calls/real IDs/ProtocolError malformed args; observe real tool_call_id; loop all calls + old compat",
+  "tests": "t413 red 4/7 -> green 7/7; related suites green: loop_flail/budget, provider/http_provider, capabilities, m1_journal, report, ask_user, plan",
+  "limitations": "Python hs live only; explicit shell still exposed; envelope validation only; no full manifest/CI claim"
+}

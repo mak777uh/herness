@@ -15,6 +15,13 @@ from pathlib import Path
 from .loop import Step
 from .provider import ModelReply
 
+
+class ProtocolError(ValueError):
+    """Ответ модели нарушил tool-call протокол — отказ, а не пустая команда."""
+
+
+ToolProtocolError = ProtocolError
+
 TOOL_SPEC = [
     {
         "type": "function",
@@ -219,6 +226,7 @@ class LiveProvider:
         self.last: ModelReply | None = None
         self.calls = 0
         self.use_tools = use_tools
+        self._pending_ids: list[str] = []
 
     def next(self) -> Step:
         self.calls += 1
@@ -235,21 +243,36 @@ class LiveProvider:
         self.last = reply
 
         if reply.tool_calls:
-            call = reply.tool_calls[0]
+            normalized_calls = []
+            parsed_tools = []
+            for call in reply.tool_calls:
+                call_id = str(getattr(call, "id", "") or "")
+                if not call_id.strip():
+                    raise ProtocolError("PROTOCOL_ERROR: tool call id is missing")
+                raw_arguments = getattr(call, "arguments", "") or ""
+                try:
+                    args = json.loads(raw_arguments) if raw_arguments.strip() else {}
+                except (json.JSONDecodeError, TypeError) as exc:
+                    raise ProtocolError(
+                        f"PROTOCOL_ERROR: malformed tool arguments for call {call_id}: {exc}"
+                    ) from exc
+                if not isinstance(args, dict):
+                    raise ProtocolError(
+                        f"PROTOCOL_ERROR: tool arguments for call {call_id} must be a JSON object"
+                    )
+                normalized_calls.append({
+                    "id": call_id,
+                    "type": "function",
+                    "function": {"name": call.name, "arguments": raw_arguments or "{}"},
+                })
+                parsed_tools.append({"id": call_id, "name": call.name, "args": args})
             self.messages.append({
                 "role": "assistant",
                 "content": reply.text or "",
-                "tool_calls": [{
-                    "id": call.id or "call",
-                    "type": "function",
-                    "function": {"name": call.name, "arguments": call.arguments or "{}"},
-                }],
+                "tool_calls": normalized_calls,
             })
-            try:
-                args = json.loads(call.arguments or "{}")
-            except json.JSONDecodeError:
-                args = {"command": ""}
-            return Step(tool={"name": call.name, "args": args})
+            self._pending_ids = [call["id"] for call in parsed_tools]
+            return Step(tool=parsed_tools[0], tools=parsed_tools)
 
         text = reply.text or ""
         if not self.use_tools and ("<tool_call" in text.lower() or "invoke name=" in text.lower()):
@@ -263,14 +286,17 @@ class LiveProvider:
         self.messages.append({"role": "assistant", "content": text})
         return Step(text=text)
 
-    def observe(self, output: str, ok: bool) -> None:
+    def observe(self, output: str, ok: bool, tool_call_id: str | None = None) -> None:
         """Возвращает модели результат вызова инструмента."""
+        if tool_call_id is None:
+            tool_call_id = self._pending_ids.pop(0) if self._pending_ids else "call"
+        elif tool_call_id in self._pending_ids:
+            self._pending_ids.remove(tool_call_id)
         self.messages.append({
             "role": "tool",
-            "tool_call_id": "call",
+            "tool_call_id": tool_call_id,
             "content": ("exit=0\n" if ok else "exit!=0\n") + output[:8000],
         })
-
 
 
 

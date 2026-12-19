@@ -1,0 +1,17 @@
+{
+ "task":"T-413 wide audit F-01/F-02 Python tool trust boundary",
+ "status":"PASS tested minimal slice; ui_impact=no; no new powers/network/keys; red repro before fix",
+ "implemented":{
+  "F-01":"core/tools.py ToolRouter.dispatch: explicit shell branch; unknown names return typed ToolOutput UNKNOWN_TOOL exit 2 before ShellTool; no marker side effect",
+  "F-02":"core/live.py LiveProvider: preserves all tool calls and real IDs in assistant message; malformed/non-object JSON raises ProtocolError with PROTOCOL_ERROR and call id, no command fallback; observe uses actual pending/explicit tool_call_id",
+  "loop":"core/loop.py: Step.tools; executes all calls in order; real IDs in journal and observe; old single Step.tool and 2-arg observe compatibility",
+  "docs":"docs/PYTHON-TOOL-TRUST-R1.md"
+ },
+ "tests":{
+  "red":"lab/tasks/T-413-evidence/t413-red.log: 4/7 ok, all three new cases failed before fix (unknown shell side effect, first-call/call-ID, malformed fallback)",
+  "green":"lab/tasks/T-413-evidence/t413-green.log: 7/7 ok; unknown UNKNOWN_TOOL no marker/shell; two calls call_a/call_b retained and loop call_1/call_2 observed; broken JSON PROTOCOL_ERROR with call_bad and no assistant append",
+  "regression":"lab/tasks/T-413-evidence/t413-regression.log: test_live 7, loop_flail 4, loop_budget 3, provider 5, http_provider 5, capabilities 4, m1_journal 5, report 5, ask_user 28, plan 35 all green"
+ },
+ "limitations":["Python hs live/ToolRouter/LiveProvider only, not Rust core-rs admit","hs live still intentionally exposes explicit shell tool","envelope/JSON-object validation only, not full per-tool JSON-schema validation","no tool allowlist/capability admission changes, no network/keys/new powers","no full manifest/CI claim; ui_impact=no"],
+ "evidence":["lab/reports/T-413-PYTHON-TOOL-TRUST.md","lab/reports/T-413-PYTHON-TOOL-TRUST.json","lab/tasks/T-413-evidence/t413-red.log","lab/tasks/T-413-evidence/t413-green.log","lab/tasks/T-413-evidence/t413-regression.log"]
+}

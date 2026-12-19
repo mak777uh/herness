@@ -283,4 +283,7 @@ class ToolRouter:
         if name == "grep":
             return self.grepper.run(args.get("pattern", ""), args.get("glob", "*.md") or "*.md",
                                     int(args.get("max_results", 0) or 0))
-        return self.shell.run(str(args.get("command", "")))
+        if name == "shell":
+            return self.shell.run(str(args.get("command", "")))
+        # F-01/T-413: unknown names are a typed refusal, never a shell fallback.
+        return ToolOutput(b"", f"UNKNOWN_TOOL: {name}".encode("utf-8"), 2)
