@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T17:41:35Z",
+"updated_at": "2026-12-19T17:44:23Z",
 "tasks": [
 {
 "id": "T-201",
@@ -9017,13 +9017,13 @@
 "kind": "fix",
 "goal": "From T-456 audit AUD-001: tests/t347_acceptance_cases.py rc=1 TaskProtocolError T-377 ui_evidence PASS неполный: missing visual/interaction/usability/live CUA levels. Read core/task_protocol.py T-377 gate; update test fixture to provide valid ui_evidence record with concrete repo evidence file+sha256, or if ambiguous propose minimal gate fix without weakening T-377. Verify t347 green + t346/t353/t417 unaffected. Evidence/report/commit. Tests only, no UI code change.",
 "acceptance": "tests rc0, evidence/report, honest PARTIAL.",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "executor-research",
 "impact": 4,
 "cost": "S",
 "tie": 960,
 "created_at": "2026-12-19T17:31:29Z",
-"claimed_at": null,
+"claimed_at": "2026-12-19T17:44:23Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -9137,25 +9137,85 @@
 "kind": "fix",
 "goal": "Owner external network-search audit F5 (P0 formulation): triad/tool_cells.py:125-167 memory of call ID/budget in separate process structures; handler runs before ID/budget recorded; check_envelope only result digest, not caller capability/immutability; budget key agent not (lease,agent,cell); trusted=True for untrusted_cell ambiguous. Code self-names scaffold. Make it honest: rename/mark as policy-envelope scaffold not secured bridge in docs/tool-architecture/TRIAD-TOOL-CELLS-R0.md; implement minimal pre-call reserve ID+budget atomically BEFORE handler (thread lock), key (lease,agent,cell), deny on oversize before call, negative tests concurrency/restart; no claim of cryptographic verification — document actual boundary. Tests/report/commit.",
 "acceptance": "Real tests/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 4,
 "cost": "L",
 "tie": 965,
 "created_at": "2026-12-19T17:34:03Z",
 "claimed_at": "2026-12-19T17:41:35Z",
-"finished_at": null,
+"finished_at": "2026-12-19T17:43:15Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "tests/test_t465_tool_cells_f5.py: 10/10 OK (pre-call atomic reserve call_id+budget keyed (lease,agent,cell); replay/budget/oversize refused before handler; refund on handler error; concurrent same call_id handler once (1 ok/19 replay); concurrent budget max_calls=5 -> 5 ok/20 budget/handler calls=5; restart loses state documented; honest untrusted verdict/trusted False/NOT cryptographic)",
+"rc": 0,
+"sha256": "91895a05ffa5f59c4adbffda6eae6aaf8c1692ec0006bb903bb8ec4cca175241"
+},
+{
+"kind": "test",
+"ref": "regression tests/test_t446_tool_cells.py: 13/13 OK (expectations updated to honest policy-envelope naming)",
+"rc": 0,
+"sha256": "0dc99009bb28ffb581809f98e280334c2b4c9af253cde08e79d42a149deb741e"
+},
+{
+"kind": "file",
+"ref": "triad/tool_cells.py",
+"sha256": "5c99c2b0da9bfeca6595773781b97657a272cdd348fcaccce5ab0f7974fcb381"
+},
+{
+"kind": "file",
+"ref": "tests/test_t465_tool_cells_f5.py",
+"sha256": "b0426707000a41114a9f8f3d5d6fb66a62f09d7c120609bd499cf9fa3ad850fa"
+},
+{
+"kind": "file",
+"ref": "tests/test_t446_tool_cells.py",
+"sha256": "1d19d2ddbf6bbf0de7031b878be7d09f06c7d93da26b8f435c96b7389a1c3cd1"
+},
+{
+"kind": "file",
+"ref": "docs/tool-architecture/TRIAD-TOOL-CELLS-R0.md",
+"sha256": "4d63b26230a3d38b9a32132d93e0deae0907ba02dac3d768b2d4cc6b5fa023c0"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-465-evidence/unittest-t465.log",
+"sha256": "91895a05ffa5f59c4adbffda6eae6aaf8c1692ec0006bb903bb8ec4cca175241"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-465-evidence/reg-test-t446.log",
+"sha256": "0dc99009bb28ffb581809f98e280334c2b4c9af253cde08e79d42a149deb741e"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-465-evidence/summary.json",
+"sha256": "a8689310f92cf06f0cb6f2bc1e31a86a3290a66668ec82471b9fced5d436c3ff"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-465-EXECUTOR.md",
+"sha256": "d6d24183bf7ecb286e2599cd4cd532b69b2cb4d4f422f2cc6cc2fca554493f9a"
+}
+],
+"limitations": "Still a policy-envelope scaffold, NOT an authenticated/cryptographic bridge: no caller authentication, no signatures, no process isolation, in-memory state lost on restart (documented test); check_envelope only result digest; not wired to runtime ToolRouter; no network.",
+"reason": "F5 hardening: VerifiedBridge reserves call_id+budget atomically under lock BEFORE handler keyed (lease,agent,cell), refuses replay/budget/oversize before handler, refunds on handler error/oversize, honest naming (untrusted cells trusted=False verdict policy-envelope-untrusted-cell note NOT cryptographic; docstring), doc honesty section; 10/10 F5 tests + 13/13 T-446 regression + concurrent exact-once tests; committed.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Backend/tooling; no UI"
+"ui_note": "Scaffold/library change only; no UI change.",
+"agent_impact": "yes",
+"agent_note": "Agent-facing tool-cell bridge contract hardened: pre-call reservation/budget keyed (lease,agent,cell), honest policy-envelope naming (untrusted cell not trusted), typed refusals; still in-memory scaffold not wired to runtime.",
+"agent_evidence": [
+"triad/tool_cells.py VerifiedBridge.reserve/release/call(lease_id) + BridgeEnvelope.verdict policy-envelope[-untrusted-cell] + note NOT cryptographic",
+"tests/test_t465_tool_cells_f5.py 10/10 + tests/test_t446_tool_cells.py 13/13: positive reserve-before-handler, negative replay/budget/oversize before handler, concurrent exact-once, refunds",
+"docs/tool-architecture/TRIAD-TOOL-CELLS-R0.md F5 audit correction section"
+]
 },
 {
 "id": "T-466",
@@ -9163,12 +9223,92 @@
 "kind": "research",
 "goal": "From owner EONP architecture audit (docs/audit-triages/HERNESS-EONP-ARCHITECTURE-AUDIT-2026-12-19-TRIAGE.md and raw docs/external-audits/HERNESS-EONP-ARCHITECTURE-AUDIT-2026-12-19.md): reconcile three R0 paths: devmode/registry imports herness_search.wsr0 with mode=live; core/web_search_r0.py draft; docs/NETWORK-SEARCH-R0.md and OPEN-QUESTIONS mention bin/web_search_r0 vs T-429 report canonical herness_search/wsr0.py + bin/wsr0_search.py. Produce network_search_manifest.json (canonical_module, canonical_cli, api_version, test_command, readiness_status PARTIAL/not-production, deprecated/draft paths), inventory tests; update docs/NETWORK-SEARCH-R0.md, docs/OPEN-QUESTIONS-NETWORK-SEARCH-20261219.md and README links to ONE canonical entry; no live network/activation, no behaviour changes; honest status. Evidence/report/commit.",
 "acceptance": "Manifest committed; docs consistent; canonical entry clearly named; tests/inventory evidence; honest PARTIAL/PASS.",
-"status": "open",
-"owner": null,
+"status": "done",
+"owner": "executor-research",
 "impact": 4,
 "cost": "S",
 "tie": 980,
 "created_at": "2026-12-19T17:41:50Z",
+"claimed_at": "2026-12-19T17:43:16Z",
+"finished_at": "2026-12-19T17:44:22Z",
+"prereg": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "test",
+"ref": "tests/test_t466_manifest_inventory.py: 6/6 OK (manifest schema/canonical paths exist, deprecated notes not canonical, docs point to single canonical entry, test_manifest files exist, helper modules exist, wsr0 exports API symbols)",
+"rc": 0,
+"sha256": "bf9474dfe5ff324dfa9de8e1485eec72174e6ee55d79d568149f667e723acc5e"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/network_search_manifest.json",
+"sha256": "e8e0af7728a53d478a2602f195abac5534291c873140843806bad44b4f7691c5"
+},
+{
+"kind": "file",
+"ref": "tests/test_t466_manifest_inventory.py",
+"sha256": "db1adcd28e9010a19484d283b6028473de5d2aafe697b7768ecb83dc3851bce9"
+},
+{
+"kind": "file",
+"ref": "docs/NETWORK-SEARCH-R0.md",
+"sha256": "daa57fb65f0db906410234bcd59a038e4001ba5b7a243f8695cd699eecba8fb0"
+},
+{
+"kind": "file",
+"ref": "docs/OPEN-QUESTIONS-NETWORK-SEARCH-20261219.md",
+"sha256": "2b92ca4ebebca7ffd52b8ff76b8d48c829920ecb0a74c106466641a25a567e2e"
+},
+{
+"kind": "file",
+"ref": "README.md",
+"sha256": "ae7379f2a03126e780d55b4aadc2bfbab9ea387f405f37df8e2cb6971f6326cd"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-466-evidence/unittest-t466.log",
+"sha256": "bf9474dfe5ff324dfa9de8e1485eec72174e6ee55d79d568149f667e723acc5e"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-466-evidence/summary.json",
+"sha256": "7889bd51ec59ca44422ab6e3527a09a47bacd81ee8f75bf5d3034c5d654a2c7b"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-466-EXECUTOR.md",
+"sha256": "5aa6fbe2a85b94eca70c10d8af9b8a92d07570629dc611ac613ab873cf62a28f"
+}
+],
+"limitations": "Inventory/doc reconciliation only: runtime behavior and wsr0/web_search_r0 code unchanged; T-429 baseline 12 failures + 1 error remains (not green); helper modules are pure/offline not integrated into wsr0; F5 tool_cells is policy-envelope scaffold; no live network/activation. Manifest test statuses taken from prior recorded evidence, T-457 suite not re-run here.",
+"reason": "Produced network_search_manifest.json (canonical herness_search/wsr0.py + bin/wsr0_search.py, api_version herness.search.r0.v1, PARTIAL/not-production, deprecated/draft paths), inventory test 6/6, reconciled docs (NETWORK-SEARCH-R0, OPEN-QUESTIONS, README) to ONE canonical entry; no behavior change. PARTIAL because only inventory/documentation, runtime still T-429 baseline red pieces and helpers unwired.",
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Documentation/manifest only; no UI change.",
+"agent_impact": "yes",
+"agent_note": "Agent-facing canonical inventory: one canonical module/CLI/API version documented in manifest and docs; helper modules listed as pure/offline and not wired; no runtime behavior change.",
+"agent_evidence": [
+"lab/tasks/network_search_manifest.json (schema herness.network-search.manifest.v1: canonical_module, canonical_cli, api_version, test_command, readiness PARTIAL, deprecated paths)",
+"tests/test_t466_manifest_inventory.py 6/6: positive canonical paths exist + negative deprecated not marked canonical + docs single entry",
+"docs/NETWORK-SEARCH-R0.md canonical banner; docs/OPEN-QUESTIONS... note; README section"
+]
+},
+{
+"id": "T-467",
+"title": "BROWSER-OWNER-SESSION-R0: delegated browser transport research (OpenCode Browse as candidate) vs HTTP R0 vs isolated Playwright — policy, capability, evidence, egress questions (owner proposal)",
+"kind": "research",
+"goal": "Owner proposal docs/research/BROWSER-DELEGATED-PROPOSAL-20261219.md: OpenCode Browse (anomalyco/browse) is candidate real-browser transport but NOT directly exposing MCP to Herness agents. Research/design-only (no installing extension/launching personal Chrome profile/sessions; no network activation): (1) compare available relay/broker API by reading public repo README/code only; (2) document Herness Delegated Browser three capabilities browser.observe/navigate/interact with capability lease per task and separate owner approval for interact/state changes; two profiles (Herness Browser Profile vs Owner-Lent Tab); (3) policy adapter sketch core/browser_owner/.. with operations allowlist (no eval/WebMCP/free JS/network capture/upload/cookies), data classification before model egress, subresource egress risk; (4) prereg BROWSER-OWNER-SESSION-R0 experiment across 20-30 scenarios: HTTP R0 vs isolated Playwright vs Owner Browser metrics (success, auth needed, correct content ratio, typed refusals, latency, bytes, sensitive data, unauthorized side effects) and security gate; (5) implementation only as adapter skeleton+unit tests with fake transport backend NOT wired to real browser; report/evidence/commit. Agent impact yes (agent: docs/research/BROWSER-DELEGATED-PROPOSAL-20261219.md).",
+"acceptance": "Research doc + fake-backend adapter tests (if implemented) + evidence/report; honest PARTIAL/PASS; no real browser installation/activation.",
+"status": "open",
+"owner": null,
+"impact": 5,
+"cost": "L",
+"tie": 985,
+"created_at": "2026-12-19T17:44:51Z",
 "claimed_at": null,
 "finished_at": null,
 "prereg": null,
@@ -9181,7 +9321,7 @@
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Docs/manifest only; no UI"
+"ui_note": "Backend research; no UI"
 }
 ]
 }
