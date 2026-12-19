@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T18:38:49Z",
+"updated_at": "2026-12-19T18:39:31Z",
 "tasks": [
 {
 "id": "T-201",
@@ -10671,25 +10671,54 @@
 "kind": "fix",
 "goal": "Lead implemented release_stale in bin/subagent_executor.py and --release-stale SECONDS in bin/subagent_pulse.py; released stale claimed T-447 (17:02Z) after 90min; set ui_impact=no on backend T-486..492 so eligible; pulse assigned T-486 to executor-ui. Tests 10/10 OK. Addresses owner question «работают ли агенты пока ты спишь» by unblocking queue and making loop release stale claims.",
 "acceptance": "tests rc0, evidence/result, live release/pulse evidence.",
-"status": "claimed",
+"status": "done",
 "owner": "lead",
 "impact": 4,
 "cost": "S",
 "tie": 995,
 "created_at": "2026-12-19T18:39:12Z",
 "claimed_at": "2026-12-19T18:39:00Z",
-"finished_at": null,
+"finished_at": "2026-12-19T18:39:31Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "file",
+"ref": "bin/subagent_executor.py",
+"sha256": "df46e6c7844646103343529bf76a5b1642f3d55b039fd65952dc13fb627bc911"
+},
+{
+"kind": "file",
+"ref": "bin/subagent_pulse.py",
+"sha256": "b680a471eb3afe20efee8aa1253fcfae94d76eab578de584d242c949ab19daea"
+},
+{
+"kind": "file",
+"ref": "tests/test_subagent_executor.py",
+"sha256": "bd184ef4554804be0d85742be7ced00591681e08a164a0a3c7039e91fcd83d85"
+},
+{
+"kind": "test",
+"ref": "python -m unittest tests.test_subagent_executor -q -> Ran 10 tests OK",
+"rc": 0
+}
+],
+"limitations": "Live release only affected T-447 (90-min stale threshold; T-450 not stale yet; T-361 excluded by design). No real DSH send_message to executor-ui yet (send_message is a tool call handled by lead at wake; next step wake or autonomous timer 21:45). release_stale is board-level and does not verify absence of WIP artifacts; threshold is operator-chosen; no tests for concurrent release + claim beyond single-threaded test. T-447 returned open — needs re-claim; pulse assigned T-486 instead to freed UI executor (allowed fallback).",
+"reason": "Added release_stale() to bin/subagent_executor.py: returns claimed/running tasks older than stale_seconds (default CLI 5400s) to open, clears owner/claimed_at, appends released assignment event; _active_for treats released as closed; T-361 excluded. Added --release-stale SECONDS to bin/subagent_pulse.py (runs before pulse). Test test_release_stale_claims_returns_to_open_and_allows_reclaim added; tests.test_subagent_executor 10/10 OK. Live: released stale T-447 (claimed 17:02Z) — executor-ui became idle; after setting ui_impact=no on backend/research tasks T-486..T-492 (were unknown blocking eligible), pulse assigned T-486 (P0 canonical path/ToolRouter bypass) to executor-ui. T-450 still claimed by executor-code (not yet stale at 5400s threshold). T-485 executor-research claimed.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Backend scheduler fix; no UI"
+"ui_note": "Backend scheduler fix; no UI",
+"agent_impact": "yes",
+"agent_note": "pulse_all/release_stale in subagent_executor (assignment lifecycle), CLI --release-stale; unit tests 10/10 pass",
+"agent_evidence": [
+"contract: release_stale in bin/subagent_executor.py + --release-stale SECONDS in bin/subagent_pulse.py; _active_for treats released events as closed; T-361 excluded",
+"schema: no board schema change; released task -> status open owner null claimed_at null; assignment event released with task_id executor previous_status released_at",
+"positive: unittest tests.test_subagent_executor 10/10 OK including new test_release_stale_claims_returns_to_open_and_allows_reclaim",
+"negative: recent claims < stale_seconds untouched; T-361 never released; no done/verdict fabricated"
+]
 }
 ]
 }

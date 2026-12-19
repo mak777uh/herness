@@ -27,13 +27,10 @@
       "rc": 0
     }
   ],
-  "agent_evidence": {
-    "contract": "bin/subagent_executor.py release_stale + _active_for treats released as closed; CLI --release-stale SECONDS; no schema change beyond board/default",
-    "schema": "task/assignment fields unchanged (open/owner null/claimed_at null; assignment event released with task_id/executor/previous_status/released_at)",
-    "positive_tests": "test_release_stale_claims_returns_to_open_and_allows_reclaim + full unittest suite 10/10 OK",
-    "negative_tests": "T-361 excluded; recent claims (<stale_seconds) untouched; no done/finish state fabricated; original test suite unchanged except new test",
-    "commands": [
-      "python -m unittest tests.test_subagent_executor -q -> rc0 Ran 10 tests OK"
-    ]
-  }
+  "agent_evidence": [
+    "contract: release_stale in bin/subagent_executor.py + --release-stale SECONDS in bin/subagent_pulse.py; _active_for treats released events as closed; T-361 excluded",
+    "schema: no board schema change; released task -> status open owner null claimed_at null; assignment event released with task_id executor previous_status released_at",
+    "positive: unittest tests.test_subagent_executor 10/10 OK including new test_release_stale_claims_returns_to_open_and_allows_reclaim",
+    "negative: recent claims < stale_seconds untouched; T-361 never released; no done/verdict fabricated"
+  ]
 }

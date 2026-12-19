@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T18:38:49Z`; задач: 198; open: 7; active: 5; blocked: 62; done: 124; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T18:39:31Z`; задач: 198; open: 7; active: 4; blocked: 62; done: 125; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - `T-487` — P0 NETWORK-SEARCH: canonical R0 offline tests RED (fix failures/errors) and enforce socket-attempt guard (zero sockets, N/A!=PASS)
@@ -13,7 +13,6 @@
 - `T-450` — P1 web_search Q5/Q6: cache + TTL + freshness metadata helper (content digest, fetched_at, ttl, stale detection, no PII in keys) (owner: executor-code)
 - `T-485` — P0 BROWSER-OWNER-ADAPTER-R0: capability adapter for OpenCode Browse MCP (already installed in owner Chrome) — policy filter & observe/navigate/interact lease, no direct unrestricted MCP to agents (owner: executor-research)
 - `T-486` — P0 NETWORK-SEARCH: one canonical entry/policy path — close direct ToolRouter.fetch→webfetch bypass; align wsr0 schema/docs/manifest (owner: executor-ui)
-- `T-493` — Goal round 1/256: stale claim release + pulse --release-stale (auto-unstick claimed without finish after N sec; T-361 excluded); releases T-447 reopened; pulse assigned P0 T-486 to executor-ui (owner: lead)
 
 ## Вопросы, требующие ответа
 
