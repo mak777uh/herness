@@ -1,0 +1,80 @@
+{
+  "verdict": "PASS",
+  "ui_impact": "no",
+  "ui_note": "Backend Python tool hardening only; no UI change.",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "repro-before.txt: pre-fix GrepTool read .env and credentials.yaml secrets; max_results=100000 returned 300 lines; ToolRouter passed 10**12 to webfetch.fetch",
+      "rc": 0,
+      "sha256": "749c6ae346e73c68b940b73a4363c9599e808a788860eb8165e93ec3249605f1"
+    },
+    {
+      "kind": "command",
+      "ref": "repro-after.txt: GrepTool refuses .env/credentials.yaml (no secrets), max_results=100000 capped to 120 results; webfetch.MAX_FETCH_BYTES=1000000 exported, ToolRouter passes clamped 1000000",
+      "rc": 0,
+      "sha256": "92a35bb7d07a8957ad6fe9442bdb266b6ef984f4cbfa49347872c938c8463393"
+    },
+    {
+      "kind": "test",
+      "ref": "unittest tests/test_t414_tools_hardening.py: 15/15 OK (GrepTool deny parity with ReadTool, nested denied paths, caller caps, backtracking regex refused exit 2, bytes/time markers, webfetch server clamp huge max_bytes bounded chunks, router clamps model bytes/timeout, read limit cannot exceed cap)",
+      "rc": 0,
+      "sha256": "57ae5357f4f81530f5b00fc884271113024835dbc419e19f7b52126462209436"
+    },
+    {
+      "kind": "test",
+      "ref": "regression tests/test_tools.py: 6/6 ok",
+      "rc": 0,
+      "sha256": "21adc855442c2ea9549c7a667d82c43bb510ce7f7af8fd37ea0579446a16feb8"
+    },
+    {
+      "kind": "test",
+      "ref": "regression tests/test_webfetch.py: 6/6 ok (local loopback only)",
+      "rc": 0,
+      "sha256": "073c64636b954c216c6f4306cde123a84989f00d0e55bd22a50f783b3836bb0b"
+    },
+    {
+      "kind": "test",
+      "ref": "regression tests/t395_net_security_cases.py: 23/23 ok",
+      "rc": 0,
+      "sha256": "440bbc14e4bbcfbaa7a2fe573648f7cb007da76ed08eace4f23968e797b1090e"
+    },
+    {
+      "kind": "test",
+      "ref": "regressions test_capabilities 4/4, test_live 7/7, test_report 5/5, test_m1_journal 0 failures, test_devmode_r0 OK, test_loop_flail 4/4, ask_user_cases 28/28, plan_cases 35/35 (rc=0, logs in lab/tasks/T-414-evidence/)",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "core/tools.py",
+      "sha256": "649079c68aee6f5840d234a3a1efeec8125e83d4a2583c5d426124720dda2739"
+    },
+    {
+      "kind": "file",
+      "ref": "core/webfetch.py",
+      "sha256": "b9be697ccfbae8fd1e089886b16fccae3d9a926de72ed9ebedbf924a0c0ac90e"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_t414_tools_hardening.py",
+      "sha256": "1f2292c6cb30ba5d47d785210c61822a2061ecdf32236d4e02b5a1d57e1e553d"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-414-evidence/repro.py",
+      "sha256": "6de9d03458888394e37624d8c8a985fc58975f2017630f827a33e27b33bca056"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-414-evidence/repro-before.txt",
+      "sha256": "749c6ae346e73c68b940b73a4363c9599e808a788860eb8165e93ec3249605f1"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-414-EXECUTOR.md",
+      "sha256": "12bde6b18c3d13f7e78af559d285d2d3661691881bd322e1b2215840ed7dff1c"
+    }
+  ],
+  "limitations": "Regex-time bound is fail-closed rejection of backtracking-prone patterns (quantified groups/negated classes heuristic) plus deadline checks between lines; not a universal Python re timeout (re cannot be interrupted; a worker thread hangs on GIL as reproduced). Deny policy is path-based before open, same as ReadTool; content-based secret detection not covered. ListTool unchanged. No external network; loopback-only tests; synthetic temp secrets only. Tests test_t414_tools_hardening 15/15, existing tools 6/6, webfetch 6/6, t395 23/23 plus regressions rc=0. Python 3.13. Repo context has unrelated untracked files from other executors, untouched.",
+  "reason": "F-03 fixed for GrepTool: common _denied applied before opening (incl nested/symlink), bounded streaming reads with byte/time budgets, caller max_results/glob/pattern capped and validated; ReadTool limit+bytes bounded. F-22 fixed: webfetch server-side MAX_FETCH_BYTES clamp + bounded chunk reads + timeout ceiling, ToolRouter clamps model-supplied max_bytes/timeout. Repro before/after and 15 new tests + regressions green."
+}

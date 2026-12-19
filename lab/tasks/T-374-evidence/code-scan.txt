@@ -1,0 +1,37 @@
+# T-374 code scan (read-only), herness-ui-rs HEAD 79d4b29, 15177 lines app.rs
+
+## Scroll containers (ScrollArea::vertical occurrences = 19; ScrollBarVisibility occurrences = 0)
+  app.rs:4253: ScrollArea::vertical().id_salt("t391-recovery-backups").max_height(220.0).show(ui, |ui| {
+  app.rs:4493: ScrollArea::vertical()
+  app.rs:4965: ScrollArea::vertical()
+  app.rs:5047: let mut queue_area = ScrollArea::vertical()
+  app.rs:5805: ScrollArea::vertical().id_salt(("task-comments-scroll", task_id.as_str()))
+  app.rs:6328: ScrollArea::vertical()
+  app.rs:7893: ScrollArea::vertical()
+  app.rs:8113: let mut panel_scroll = ScrollArea::vertical()
+  app.rs:8236: let mut menu_scroll = ScrollArea::vertical().max_height(480.0);
+  app.rs:9105: let (switch_request, retry_requested, retry_task, delete_request) = ScrollArea::vertical()
+  app.rs:9318: ScrollArea::vertical()
+  app.rs:11608: let mut area = ScrollArea::vertical();
+  app.rs:12114: ScrollArea::vertical()
+  app.rs:12438: let mut area = ScrollArea::vertical();
+  app.rs:13316: let mut area = ScrollArea::vertical();
+  app.rs:14422: egui::ScrollArea::vertical().show(ui, |ui| add(ui));
+  app.rs:14512: egui::ScrollArea::vertical().show(ui, |ui| ask_cards_block(ui, &cards));
+  app.rs:14523: egui::ScrollArea::vertical().show(ui, |ui| ask_cards_block(ui, &cards));
+  app.rs:15005: egui::ScrollArea::vertical().show(ui, |ui| ask_cards_block(ui, cards));
+
+## Sidebar: ScrollArea id_salt sidebar-scroll at app.rs:7893; bottom footer 'sidebar-board-footer' only when tall_enough (height>=680) at :7871-7892
+  7894: .id_salt("sidebar-scroll")
+
+## Goal map view tabs: goal_view_tab_ui (active = S2 fill + BORDER_STRONG + TEXT strong, inactive DIM) at app.rs:12597
+  12597: fn goal_view_tab_ui(ui: &mut egui::Ui, label: &str, active: bool) -> bool {
+  4880: if goal_view_tab_ui(ui, "Дерево", view_mode == GoalViewMode::Tree) {
+  4883: if goal_view_tab_ui(ui, "Карта связей", view_mode == GoalViewMode::Map) {
+  4890: if goal_view_tab_ui(ui, "Очередь", view_mode == GoalViewMode::Queue) {
+
+## Plus menu scroll: app.rs:8236 ScrollArea::vertical().max_height(480.0)
+
+## Dense tasks / board: ScrollArea at app.rs:4493 (goal_map), :11608 (?), :12114, :12438; board groups inside sidebar-scroll
+
+## Existing automated gates (from cargo test listing T-387 evidence): T-375-era t381 suite, t386, t387, t391, t392, t393, t435, dense/goal/gtd row-hit tests, ur06 layout matrix

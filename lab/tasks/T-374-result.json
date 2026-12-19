@@ -1,0 +1,24 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "Audit R2 done as source scan + real headless gates: prior T-386/T-387/T-391/T-392/T-393 fixes listed; VF-343-2/4/6 (scroll cue/clipping) and VF-343-3 (board fold) remain open by source; prioritized queue with acceptance criteria produced. Live Windows GUI/CUA and fresh screenshots unavailable in this executor environment, so visual/live claims are unverified.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness\\lab\\tasks\\T-374-evidence\\code-scan.txt",
+      "sha256": "fadffb6959c7d4bc74a90c3b63b8493749ae87a3ce24b593d2b3aa82f8d2bab5"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness\\lab\\tasks\\T-387-evidence\\bin-t387-ui.log",
+      "rc": 0,
+      "sha256": "c8ff9a0bc7e3bbf8d34a3bbad6c88e1e378e79b04f0fa2ef641976345bf8dee0"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-374-EXECUTOR.md",
+      "sha256": "01dbaccc789b8eb7966befe75ddcb02c62046e57351cb42d5960120742c85682"
+    }
+  ],
+  "limitations": "No live desktop GUI/CUA and no fresh screenshots (isolated --screenshot hangs, killed). VF-343 statuses are code-level, not owner-accepted live; F-18 owner acceptance required. Audit-only, no UI code changed by T-374.",
+  "ui_evidence": "Audit source scan lab/tasks/T-374-evidence/code-scan.txt + headless gates from T-387 evidence (bin-t387-ui.log rc 0; T-386/T-391/T-392/T-393 logs green); report lab/reports/T-374-EXECUTOR.md; source C:/111/herness-ui-rs/src/app.rs."
+}

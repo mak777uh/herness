@@ -1,0 +1,3 @@
+workflow static checks: OK
+provenance clean OK, dirty refused rc= 1
+all passed

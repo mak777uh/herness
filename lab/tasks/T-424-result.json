@@ -1,0 +1,61 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "Tested additive evidence inspection (9/9), live read-only audit, verify_claims UNKNOWN nonzero, crypto dependency fail-closed probe. Full Evidence.validate/supersedes integration not done; v2 verification_record is incompatible with legacy v1 (3/10 existing checks and 107/107 closure passports fail): regression needs revision before any acceptance. No board history rewritten.",
+  "limitations": "No independent reproduced/accepted proof implementation, no external Ed25519 head integration in journal CLI, no canonical rewrite of legacy refs, no T-338 manifest gap publication, no full recovery/independent review sample; new v2 passport validator regression against v1 is disclosed; running GUI untouched.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-424-evidence/unittest.log",
+      "sha256": "51c0cc73d61389069bce8898bd49fd8c86c1c27f5c8187d232dbf944a25447dc",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-424-evidence/audit.log",
+      "sha256": "8ad1aa085ae57684bcbc80e84d8ef32acb28e1b783a8f968d4caeaa675436750",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-424-evidence/legacy-verification.log",
+      "sha256": "d5448f44a69e579ec6f3266575e513a0eade38ace9202fb9b5bdcc7ea89f2047",
+      "rc": 1
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-424-evidence/unittest-verification.log",
+      "sha256": "b0281afc5a8f851fedc2bba09c88d720f4dcc47a2a487e40928c779cb967ff8c",
+      "rc": 5
+    },
+    {
+      "kind": "file",
+      "ref": "bin/evidence_truth.py",
+      "sha256": "3c0f7441ae89e0638448ae7931241dbf3066583e7c17a46b1f99a63e5cb9efa3"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_evidence_truth.py",
+      "sha256": "90c97167ddf7b6d3f51f2d1f279986a3bf63c9cfe96f105c0e739e59a6de4f11"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/verify_claims.py",
+      "sha256": "c80a24ce74e10a5a466fd12bdb7dd44be54662b15e8d692d1625dfc139d6aa3f"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/verification_record.py",
+      "sha256": "b33765cdfa700e02d51d5551f878240e2ba035d019b9a23f2ebe6abf13eae18b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-424-evidence/board-audit.json",
+      "sha256": "fdf6f64276a7acf8ceb2c475bf2f816c25c0ed09e2d77b545fcbe819a01aa8f8"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-424-EXECUTOR.md",
+      "sha256": "c8240db8865ceb9de4cb68cc34f6cd90d706698970b81d8c5e72b5e4e4c184e2"
+    }
+  ]
+}

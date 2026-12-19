@@ -1,0 +1,40 @@
+{
+  "verdict": "PASS",
+  "reason": "lead_cycle now selects/evaluates E2E results by content (verdict/rows/run identity/freshness) not mtime; fresh FAIL/abort/empty/unreadable never green; stale PASS warn not ok; Check summary exposes DEGRADED for warn/degraded and overall green requires no fail/warn; explicit release-channel not-verified warn. 7/7 unittest + real --no-write CLI run.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-422-evidence/test_t422_e2e_truth.py",
+      "sha256": "26c17ea3165ecfac93add3a68d87c5c0fe486e02ba70d256b23860ad803cfaa9"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-422-evidence/unittest-t422.log",
+      "sha256": "5686985610d43ec3a6b8885f5d68b125e59714fb62e5634b1c5bc4cba106d103",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-422-evidence/lead-cycle-real.json",
+      "sha256": "178b1662a13a9bb2cfc3ec759a9f6b81b7be4a4a78293cbd12102995e240f158",
+      "rc": 1
+    },
+    {
+      "kind": "file",
+      "ref": "bin/lead_cycle.py",
+      "sha256": "3f1e5bb098f562acd7f82ed195bd489d382b49890aedb12a98274d32d75841e7"
+    },
+    {
+      "kind": "file",
+      "ref": "core/lead_cycle.py",
+      "sha256": "9c251f8fd14a56515dd73858dbd8ce4c51bbeb659a345cb41c547e04bfd67332"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-422-EXECUTOR.md",
+      "sha256": "e462cefae4f14917fb0ea5b78c54c16c5570734592d42b1107d498d4d395ed36"
+    }
+  ],
+  "limitations": "Automation-only slice, not deployed to active root; lead_cycle remains a local readiness probe, actual release channel/artifact is not verified (honest release-channel warn). Legacy global-verdict-absent E2E evaluated by rows. T-421 governance test suite has 3 pre-existing unrelated errors. Real lab untouched (--no-write).",
+  "commit": "f1b5c65d"
+}

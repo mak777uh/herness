@@ -1,0 +1,84 @@
+{
+  "verdict": "PASS",
+  "reason": "One global mass-reply control over open ask cards with count, explicit empty=skip warning (13px, not color-only), preview (X answers/Y skips, per-card lines), confirm/cancel (cancel writes nothing), submitting guard, per-card results and no duplicates; submit_answer now validates count/unknown/duplicate/empty/option/custom/multi before any write.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-386-evidence/lib-t386.log",
+      "rc": 0,
+      "sha256": "a0ab4a52186b4a81951bbc36ef271170df1e73a9ee868ce3e09643d97fcaa6bd"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-386-evidence/lib-ask-user.log",
+      "rc": 0,
+      "sha256": "99b97c374a46cb92308d658b6fc89f0da86081b4df008f774b6d9dbfc30533ae"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-386-evidence/bin-t386-ui.log",
+      "rc": 0,
+      "sha256": "ec814fb594f173d059a186623fe1468c6c31b3db87fd33508eb60efa146ee1bb"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-386-evidence/bin-t391-reg.log",
+      "rc": 0,
+      "sha256": "d04c88dbd36ca5a8ca2087ccdb70699e1123646b67247a950d63074ea09bdd7a"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-386-evidence/bin-t392-reg.log",
+      "rc": 0,
+      "sha256": "e559dcd8d3c6ece9d3d9e1499aa7ba424b853f705b76bac70a7f0f19297c4ed3"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-386-evidence/bin-t393-reg.log",
+      "rc": 0,
+      "sha256": "fd00ba18284491dd8fb4e8c44da9ccb4b85add042c9aa5a621d02c726c625d66"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-386-evidence/bin-ask-form.log",
+      "rc": 101,
+      "sha256": "e851cbf8847130900ac7c54ce00c6a6497a882a5956722152493279b35cf7a9a"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-386-evidence/lib-full.log",
+      "rc": 101,
+      "sha256": "49816bc712b3b5e4db093451b0a2a7762f23e7c60af205f2f2e79873efa3314e"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-386-evidence/bin-full.log",
+      "rc": 101,
+      "sha256": "3b3c1f6d73897a6b24454f0904afe53933b219ee6670972ce68865b0b420ace5"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-386-evidence/build-bins.log",
+      "rc": 0,
+      "sha256": "63a955bbe4691e4d0777ada1f8171a84f82d435e82726c99a416caa86bd7d407"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness-ui-rs\\src\\app.rs",
+      "sha256": "dbf7fb7e8cfa075f00fbc7ddc1d790296c9ed4715894798f4fc6a0fd51c82e57"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness-ui-rs\\src\\ask_user.rs",
+      "sha256": "c13e51d3e139dc8206f51ebf56425908b18af963fb5becea81e3b5ae947680e0"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-386-EXECUTOR.md",
+      "sha256": "ba68b5d80cb8c24759dbe43927227259d6d7c536baf5a084c109a37d8912671d"
+    }
+  ],
+  "limitations": "Local committed slice only (herness-ui-rs 688ec76), not deployed to active GUI/prod/root. No live desktop screenshot; UI verified via headless egui painted-shape gates + real temp-root submits. Full lib 216/1 and bin 26/2 failures are pre-existing epaint Dropped TexturesDelta tests. Python side T-418 not changed. Tests ran with TEMP/TMP=target/tmp/t391.",
+  "ui_evidence": "Headless egui gate (cargo test --bin herness-ui t386, rc 0; log lab/tasks/T-386-evidence/bin-t386-ui.log): single «Ответить на 3 открытых» global control (no per-card mass button), skip warning, preview «ответов: 1 / пропусков: 2» with per-card lines and confirm/cancel; cancel writes nothing; confirm → exactly 3 answer events (1 answered, 2 skipped, consent_auto false), per-card statuses, summary painted, re-confirm no duplicates; «Отправка…» notice while submitting=true. Details lab/reports/T-386-EXECUTOR.md; sources C:/111/herness-ui-rs/src/app.rs, C:/111/herness-ui-rs/src/ask_user.rs.",
+  "commit": "688ec76"
+}

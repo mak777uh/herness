@@ -1,0 +1,53 @@
+{
+  "verdict": "PARTIAL",
+  "ui_impact": "no",
+  "ui_note": "Backend/semantics R0 shadow contract; no UI change required.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "unittest tests/test_inbox_control.py: 20/20 OK (control detection owner-only/top-level-only, shadow fast-path with lease revocation and late heartbeat rejected, meta owner-gate, noise outcome, debt summary, no new powers static)",
+      "rc": 0,
+      "sha256": "efaa40a6b3216be3ba0329959048032768f22768b353d72b02abdb18c57b4598"
+    },
+    {
+      "kind": "test",
+      "ref": "regression T-370 tests/test_inbox_r2.py: 36/36 OK",
+      "rc": 0,
+      "sha256": "55d636cf10303214b78a103afc542ff008a38379411f941ffa4be713368cdd3d"
+    },
+    {
+      "kind": "test",
+      "ref": "regression gate_probe --profile inbox: recall 8/8=1.000, control stop PASS, verdict PASS",
+      "rc": 0,
+      "sha256": "a4991975338b6a30e866f3c104178d443550221b68683d321fb31f5e32bc2ce0"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-372-evidence/run_evidence.py: demos (стоп/отмени/смени приоритет -> Dispatch->Listen, lease revoked; привет, как дела? -> conversation_noise raw kept; теперь триаж не нужен -> meta_note_owner_gate; ordinary unchanged), debt summary total_open=2 requires_you=1 undecided_age_max=93660s",
+      "rc": 0,
+      "sha256": "e4dba5034c7fc59ae0f649b0d2be4cc8115cc31ebc39170d3fcece99e0e7db0b"
+    },
+    {
+      "kind": "file",
+      "ref": "core/inbox_control.py",
+      "sha256": "4dcdc66ccb10d8697109033125f4afda6a305464dece9f84a3b5c7087d022cfc"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_inbox_control.py",
+      "sha256": "a5870b675c838f4f5cd1708a5526c21bc352a8664aaedf0a7c7f87dc7a90f616"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/INBOX-R2-CONTROL-R0.md",
+      "sha256": "ca738aa64dbdc88510bf8ff081625fb8d25f4753dfedff9a0a290073f5f4995b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-372-EXECUTOR.md",
+      "sha256": "a36e29262ec32851e7b69471a984a0eb97fccd8d6e1415bd85700ac449318aac"
+    }
+  ],
+  "limitations": "Pure in-memory shadow contract only: core/inbox_control.py does not wire runtime dispatcher/task_dispatch.py/UI/host leases/workers and does not write gtd.json (R0 slice); core/scheduler_r0.py unchanged pure shadow module. Control effect is a projection of T-365 SchedulerState on a copy: active lease revoked in the projected state (generation++, late heartbeat old gen rejected), caller state untouched. p95 revoke latency not measured (no runtime samples; O(1) in-memory is not a latency threshold claim). Detectors are regex heuristics for closed safe-control vocabulary and planted meta/noise sets, not semantic classifier. Persistent conversation/answered outcome in gtd.json (Rust store/UI enum) and T-371 bridge of noise not implemented; noise_outcome returns contract record only. New powers/LLM/network/auto-execution none; secrets/sealed/root/GUI/board untouched. During work: first test run 12/20 red due to test expectations and rule order (meta vs control) — fixed in module/tests; noise regex fixed for greeting+small talk.",
+  "reason": "Implemented smallest R0 slice for INBOX-R2 §4 holes: capture-time routing (safe control stop/cancel/change_priority fast-path flag; meta-notes -> owner-gated D decision route, never ordinary atom; conversation noise cheap outcome keeping raw; prompt-injection data only), shadow control effect over T-365 SchedulerState with lease revocation and selector Dispatch->Listen, aging debt summary from T-370 gate. 20/20 new tests, T-370 regressions 36/36 + probe 8/8. PARTIAL because runtime effect/lease host wiring and persisted noise outcome are separate owner-gated steps."
+}

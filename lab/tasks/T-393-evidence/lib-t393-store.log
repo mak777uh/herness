@@ -1,0 +1,64 @@
+   Compiling herness-ui v0.1.0 (C:\111\herness-ui-rs)
+warning: unused import: `PathBuf`
+  --> src\knowledge_refs.rs:10:23
+   |
+10 | use std::path::{Path, PathBuf};
+   |                       ^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `QueueTask`
+  --> src\assignments.rs:11:30
+   |
+11 | use crate::taskqueue::{self, QueueTask, TaskQueueFile, TaskState};
+   |                              ^^^^^^^^^
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+   --> src\a11y.rs:135:31
+    |
+135 |     egui::Area::new(egui::Id::new("herness-shortcuts-help"))
+    |                               ^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: unused variable: `index`
+   --> src\gtd.rs:690:10
+    |
+690 |     for (index, item) in file.items.iter().enumerate() {
+    |          ^^^^^ help: if this is intentional, prefix it with an underscore: `_index`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> src\human.rs:804:13
+    |
+804 |         let mut r = row("x", text, "PASS", "2026-12-15T19:00:00");
+    |             ----^
+    |             |
+    |             help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `append_line` is never used
+   --> src\taskhistory.rs:325:8
+    |
+223 | impl TaskHistoryStore {
+    | --------------------- method in this implementation
+...
+325 |     fn append_line(&self, mut file: TaskHistoryFile) -> Result<TaskHistoryFile, TaskHistoryError> {
+    |        ^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `herness-ui` (lib test) generated 6 warnings (run `cargo fix --lib -p herness-ui --tests` to apply 4 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 39.38s
+     Running unittests src\lib.rs (target\debug\deps\herness_ui-c52483c9e64a4079.exe)
+
+running 4 tests
+test cells::t393_store_tests::t393_durability_classes_are_explicit ... ok
+test cells::t393_store_tests::t393_fresh_and_missing_primary_with_lkg ... ok
+test cells::t393_store_tests::t393_load_report_primary_lkg_default ... ok
+test cells::t393_store_tests::t393_save_unique_tmp_fsync_and_failure_is_reported ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 209 filtered out; finished in 0.34s
+

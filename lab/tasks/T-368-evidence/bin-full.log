@@ -1,0 +1,322 @@
+warning: unused import: `PathBuf`
+  --> src\knowledge_refs.rs:10:23
+   |
+10 | use std::path::{Path, PathBuf};
+   |                       ^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused imports: `QueueTask` and `self`
+  --> src\assignments.rs:11:24
+   |
+11 | use crate::taskqueue::{self, QueueTask, TaskQueueFile, TaskState};
+   |                        ^^^^  ^^^^^^^^^
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+   --> src\a11y.rs:135:31
+    |
+135 |     egui::Area::new(egui::Id::new("herness-shortcuts-help"))
+    |                               ^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: value assigned to `handle` is never read
+   --> src\board.rs:164:22
+    |
+164 |     let mut handle = 0usize;
+    |                      ^^^^^^ this value is reassigned later and never used
+...
+169 |         handle = h as usize;
+    |         ------------------- `handle` is overwritten here before the previous value is read
+    |
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `index`
+   --> src\gtd.rs:712:10
+    |
+712 |     for (index, item) in file.items.iter().enumerate() {
+    |          ^^^^^ help: if this is intentional, prefix it with an underscore: `_index`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `append_archive_once` is never used
+   --> src\board.rs:352:4
+    |
+352 | fn append_archive_once(path: &Path, op_id: &str, task: &serde_json::Value, entry: &serde_json::Value) -> Result<(), String> {
+    |    ^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `append_line` is never used
+   --> src\taskhistory.rs:325:8
+    |
+223 | impl TaskHistoryStore {
+    | --------------------- method in this implementation
+...
+325 |     fn append_line(&self, mut file: TaskHistoryFile) -> Result<TaskHistoryFile, TaskHistoryError> {
+    |        ^^^^^^^^^^^
+
+warning: `herness-ui` (lib) generated 7 warnings (run `cargo fix --lib -p herness-ui` to apply 3 suggestions)
+warning: use of deprecated type alias `egui::WidgetType`: Renamed to `egui::Role` (a re-export of `accesskit::Role`). Note that some variants were renamed too, e.g. `WidgetType::TextEdit` is now `Role::TextInput`.
+     --> src\app.rs:13982:61
+      |
+13982 |         resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, &label));
+      |                                                             ^^^^^^^^^^
+      |
+      = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+    --> src\app.rs:4232:36
+     |
+4232 |         egui::Modal::new(egui::Id::new("t391-board-recovery"))
+     |                                    ^^^
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+    --> src\app.rs:4349:51
+     |
+4349 |         let response = egui::Modal::new(egui::Id::new("dense-tasks-modal"))
+     |                                                   ^^^
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+    --> src\app.rs:4674:51
+     |
+4674 |         let response = egui::Modal::new(egui::Id::new("goal-map-modal"))
+     |                                                   ^^^
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+    --> src\app.rs:5621:51
+     |
+5621 |         let response = egui::Modal::new(egui::Id::new("assignment-modal"))
+     |                                                   ^^^
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+    --> src\app.rs:5774:51
+     |
+5774 |         let response = egui::Modal::new(egui::Id::new("task-comments-modal"))
+     |                                                   ^^^
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+    --> src\app.rs:5937:36
+     |
+5937 |         egui::Modal::new(egui::Id::new("t385-pending-confirm"))
+     |                                    ^^^
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+    --> src\app.rs:6099:51
+     |
+6099 |         let response = egui::Modal::new(egui::Id::new("gtd-inbox-modal"))
+     |                                                   ^^^
+
+warning: use of deprecated method `egui::Panel::show_inside`: Renamed to `show`
+    --> src\app.rs:7893:26
+     |
+7893 |                         .show_inside(ui, |ui| {
+     |                          ^^^^^^^^^^^
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+    --> src\app.rs:8222:46
+     |
+8222 |         let area = egui::Area::new(egui::Id::new("herness-plus-menu"))
+     |                                              ^^^
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+    --> src\app.rs:8321:55
+     |
+8321 | ...                   .id(egui::Id::new("plus-goal-input"))
+     |                                     ^^^
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+    --> src\app.rs:9242:34
+     |
+9242 |         let input_id = egui::Id::new(("herness-input", cell_id.clone()));
+     |                                  ^^^
+
+warning: use of deprecated method `egui::ColorImage::size`: Renamed 'resolution'
+     --> src\app.rs:14310:33
+      |
+14310 |     let [width, height] = image.size();
+      |                                 ^^^^
+
+warning: use of deprecated method `egui::Panel::show_inside`: Renamed to `show`
+     --> src\app.rs:14730:72
+      |
+14730 |                 egui::Panel::left("t391-test-sidebar").min_size(380.0).show_inside(ui, |ui| {
+      |                                                                        ^^^^^^^^^^^
+
+warning: use of deprecated method `egui::Panel::show_inside`: Renamed to `show`
+     --> src\app.rs:14757:68
+      |
+14757 |             egui::Panel::left("t391-test-sidebar").min_size(380.0).show_inside(ui, |ui| {
+      |                                                                    ^^^^^^^^^^^
+
+warning: use of deprecated method `egui::Panel::show_inside`: Renamed to `show`
+     --> src\app.rs:14780:72
+      |
+14780 |                 egui::Panel::left("t391-test-sidebar").min_size(380.0).show_inside(ui, |ui| {
+      |                                                                        ^^^^^^^^^^^
+
+warning: use of deprecated method `egui::Panel::show_inside`: Renamed to `show`
+     --> src\app.rs:14789:72
+      |
+14789 |                 egui::Panel::left("t391-test-sidebar").min_size(380.0).show_inside(ui, |ui| {
+      |                                                                        ^^^^^^^^^^^
+
+warning: use of deprecated method `egui::Panel::show_inside`: Renamed to `show`
+     --> src\app.rs:14872:65
+      |
+14872 |             egui::Panel::left("t393-test-chat").min_size(600.0).show_inside(ui, |ui| {
+      |                                                                 ^^^^^^^^^^^
+
+warning: use of deprecated method `egui::Panel::show_inside`: Renamed to `show`
+     --> src\app.rs:14924:65
+      |
+14924 |             egui::Panel::left("t392-test-chat").min_size(600.0).show_inside(ui, |ui| {
+      |                                                                 ^^^^^^^^^^^
+
+warning: variable does not need to be mutable
+    --> src\app.rs:1677:13
+     |
+1677 |         let mut report = self.rows_report_with_telemetry(&path);
+     |             ----^^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `project_name`
+    --> src\app.rs:3729:13
+     |
+3729 |         let project_name = self
+     |             ^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_project_name`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: value assigned to `batch.submitting` is never read
+    --> src\app.rs:9658:33
+     |
+9658 | ...                   batch.submitting = true;
+     |                       ^^^^^^^^^^^^^^^^^^^^^^^ this value is reassigned later and never used
+9659 | ...                   let result = ask_batch_confirm(cards);
+9660 | ...                   batch.submitting = false;
+     |                       ------------------------ `batch.submitting` is overwritten here before the previous value is read
+     |
+     = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+     --> src\app.rs:10037:9
+      |
+10037 |     let mut switch_request: Option<usize> = None;
+      |         ----^^^^^^^^^^^^^^
+      |         |
+      |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+     --> src\app.rs:10040:9
+      |
+10040 |     let mut delete_request: Option<String> = None;
+      |         ----^^^^^^^^^^^^^^
+      |         |
+      |         help: remove this `mut`
+
+warning: fields `board_initialized` and `schedule_edit_id` are never read
+    --> src\app.rs:1011:5
+     |
+ 850 | pub struct HerenessApp {
+     |            ----------- fields in this struct
+...
+1011 |     board_initialized: bool,
+     |     ^^^^^^^^^^^^^^^^^
+...
+1035 |     schedule_edit_id: Option<String>,
+     |     ^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `stop_goal` and `open_comments` are never used
+    --> src\app.rs:2367:8
+     |
+1038 | impl HerenessApp {
+     | ---------------- methods in this implementation
+...
+2367 |     fn stop_goal(&mut self) {
+     |        ^^^^^^^^^
+...
+5739 |     fn open_comments(&mut self, task_id: &str) {
+     |        ^^^^^^^^^^^^^
+
+warning: function `goal_graph_control_ui` is never used
+     --> src\app.rs:12756:4
+      |
+12756 | fn goal_graph_control_ui(
+      |    ^^^^^^^^^^^^^^^^^^^^^
+
+warning: static `ASK_UI_TEST_LOCK` is never used
+     --> src\app.rs:15048:12
+      |
+15048 |     static ASK_UI_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+      |            ^^^^^^^^^^^^^^^^
+
+warning: function `ask_test_guard` is never used
+     --> src\app.rs:15049:8
+      |
+15049 |     fn ask_test_guard() -> std::sync::MutexGuard<'static, ()> {
+      |        ^^^^^^^^^^^^^^
+
+warning: `herness-ui` (bin "herness-ui" test) generated 29 warnings (run `cargo fix --bin "herness-ui" -p herness-ui --tests` to apply 4 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.64s
+     Running unittests src\main.rs (target\debug\deps\herness_ui-cc23b59081adf2b2.exe)
+
+running 31 tests
+test app::t340_gtd_tests::inbox_rows_are_newest_first_even_if_seed_order_is_odd ... ok
+test app::t342_goal_r2_tests::hierarchy_indent_and_ancestor_chain_are_explicit ... ok
+test app::t339_goal_map_tests::visible_rows_respect_collapsed_nodes ... ok
+test app::t342_goal_r2_tests::breadcrumb_and_card_wrap_helpers_are_deterministic ... ok
+test app::t344_map_hint_tests::narrow_map_hint_gets_short_text_and_reserved_toolbar_width ... ok
+test app::t345_queue_ui_tests::t345_queue_move_env_parses_task_and_zero_based_index ... ok
+test app::t345_queue_ui_tests::t345_queue_state_markers_are_distinct_for_all_five_states ... ok
+test app::t363_chat_ingress_tests::t363_send_selected_captures_raw_before_clear_and_enqueue ... ok
+test app::t354_comment_modal_tests::t354_comment_modal_has_no_voice_affordances ... ok
+test app::t381_layout_guard_tests::t381_adaptive_guard_and_ctrl_b_are_wired_in_update ... ok
+test app::t363_chat_ingress_tests::t363_chat_ingress_helper_pending_retry_returns_same_receipt ... ok
+test app::t387_role_and_model_tests::t387_primary_btn_has_accessible_name ... ok
+test app::t161_ask_form_tests::ask_answer_all_handler_answers_selected_and_skips_empty_on_temp ... ok
+test app::t331_dense_row_click_tests::dense_row_click_is_received_on_top_of_labels ... ok
+test app::t342_goal_r2_tests::t361_tree_assign_region_click_returns_assign ... ok
+test app::t339_goal_map_tests::goal_row_click_selects_and_caret_toggles_on_top_of_labels ... ok
+test app::t435_late_finished_tests::t435_manual_complete_refuses_while_worker_active ... ok
+test app::t435_late_finished_tests::t435_late_finished_from_old_job_does_not_clear_new_running_job ... ok
+test app::t340_gtd_tests::gtd_row_click_opens_detail_on_top_of_labels ... ok
+test app::t387_role_and_model_tests::t387_message_roles_are_explicit_text_labels ... ok
+test app::t161_ask_form_tests::ask_form_handlers_select_custom_skip_multi_and_refresh_on_temp ... ok
+test app::t342_goal_r2_tests::r2_tree_row_click_selects_and_caret_toggles_on_top_of_labels ... ok
+test app::t392_history_banner_tests::t392_partial_history_shows_warning_banner_and_valid_rows ... ok
+test app::t386_mass_reply_tests::t386_submitting_flag_makes_action_disabled ... ok
+test app::t161_ask_form_tests::t170_accesskit_audits_ask_and_plan_accessible_names ... FAILED
+test app::t368_inbox_labels_tests::t368_inbox_rows_and_detail_human_labels_and_owner_actions ... ok
+test app::t332_dense_result_scroll_tests::dense_result_scroll_is_bounded_and_scrollable_when_sections_expand ... ok
+test app::t161_ask_form_tests::t170_tab_focus_reaches_named_ask_controls ... FAILED
+test app::t393_store_degraded_tests::t393_degraded_header_banner_shows_lkg_source ... ok
+test app::t386_mass_reply_tests::t386_mass_reply_preview_cancel_confirm_no_dup ... ok
+test app::t391_board_recovery_tests::t391_corrupt_board_shows_recovery_banner_and_explicit_restore_ui ... ok
+
+failures:
+
+---- app::t161_ask_form_tests::t170_accesskit_audits_ask_and_plan_accessible_names stdout ----
+
+thread 'app::t161_ask_form_tests::t170_accesskit_audits_ask_and_plan_accessible_names' (27892) panicked at C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\epaint-0.38.0\src\textures.rs:337:9:
+Dropped TexturesDelta with 1 unapplied deltas. Deltas need to be handled. If you want to drop this intentionally call `clear` before dropping.
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- app::t161_ask_form_tests::t170_tab_focus_reaches_named_ask_controls stdout ----
+
+thread 'app::t161_ask_form_tests::t170_tab_focus_reaches_named_ask_controls' (26216) panicked at C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\epaint-0.38.0\src\textures.rs:337:9:
+Dropped TexturesDelta with 1 unapplied deltas. Deltas need to be handled. If you want to drop this intentionally call `clear` before dropping.
+
+
+failures:
+    app::t161_ask_form_tests::t170_accesskit_audits_ask_and_plan_accessible_names
+    app::t161_ask_form_tests::t170_tab_focus_reaches_named_ask_controls
+
+test result: FAILED. 29 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+
+error: test failed, to rerun pass `--bin herness-ui`

@@ -1,0 +1,58 @@
+{
+  "verdict": "PASS",
+  "ui_impact": "no",
+  "ui_note": "Research plan/prereg doc only; no UI change.",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "validate_t400.py: plan structurally valid (11 fields, 7 hypotheses, 4 chosen metrics)",
+      "rc": 0,
+      "sha256": "f03f0364a72fb3185dba73f7a5f36dfb4be569322b25b5b856c591896b1d78da"
+    },
+    {
+      "kind": "command",
+      "ref": "inbox_check baseline T-357 fixture: ok, orphan=0, undecided_age_max=17400s, fallback_share=0.0, needs_context_share=0.0",
+      "rc": 0,
+      "sha256": "1f43a6a4699873824ff64f394725e4ebc96c8c028a5498f1f22fb6d6fa3b4826"
+    },
+    {
+      "kind": "command",
+      "ref": "inbox_check baseline live legacy gtd.json (read-only): orphan=2 lost_raw (t340_no_raw_on_disk), open items 0, fallback_share=0.0, needs_context_share=0.0; file sha unchanged",
+      "rc": 1,
+      "sha256": "95a3f3a2ce56fe2c37fb7f8aaf27e67d54b7279123e56a190b45e7584433026a"
+    },
+    {
+      "kind": "command",
+      "ref": "gate_probe --profile inbox --json: recall 8/8, metrics baseline row",
+      "rc": 0,
+      "sha256": "a4f9bc99f6bd2cd7a18ca254908f794bd47712644f9518581964f32f283cf68c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-400-evidence/summary.json",
+      "sha256": "015fd0e9628e158703569fd4001fd0c9f923d3ee398c59a67d5734045079656c"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/RESEARCH-HYPOTHESES-G1-G7-PLAN-R1.md",
+      "sha256": "5aaa088e35deddfddc32b5756e367a02c077f912505f1ba03305be5d0c5e6cce"
+    },
+    {
+      "kind": "file",
+      "ref": "research/prereg/T-400-G1-G7-HYPOTHESES-PREREG-20261219.json",
+      "sha256": "739f4cf298e5506fdd571fbeb00cff3ea4a9b16734db7ca351ae4e22d6245a12"
+    },
+    {
+      "kind": "file",
+      "ref": "research/prereg/validate_t400.py",
+      "sha256": "f9d93c187211b00326b371f8087cf8f66e882366ef597d935b17e6bf9b496223"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-400-EXECUTOR.md",
+      "sha256": "80210e22ea9aa0fc09f79dcb7cbbe8764dba5835cb43eb9368e839a535ee8477"
+    }
+  ],
+  "limitations": "Plan + baseline only. No fresh-executor experiments run for G-1/G-2/G-3/G-5/G-6/G-7 (registered, not tested). Numeric baseline only for G-4 metrics via T-370 inbox_check on T-357 fixture (balanced) and read-only legacy live gtd.json (orphan=2 lost_raw, no open items). Latency p95 null without runtime telemetry; thresholds not invented. External references (Amershi 2019, Parasuraman 2000) metadata-only/unverified. New prereg file is separate from sealed lab/prereg (202 sealed untouched). Validator is structural, not a semantic proof. No new powers/activation/LLM/network/migration.",
+  "reason": "G-1..G-7 registered as falsifiable hypotheses with falsifiers/kill criteria and cheapest first experiments (docs/RESEARCH-HYPOTHESES-G1-G7-PLAN-R1.md + machine prereg JSON), 4 metrics chosen for next slice (orphan=0, undecided_age_max, fallback_share, needs_context_share) with measured baseline; reproducible validator rc=0."
+}

@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T10:46:52Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T10:56:59Z`.
 
 ## Сводка
 - всего задач: 143
-- open: 21; active: 4; blocked: 62; done: 56
+- open: 19; active: 3; blocked: 62; done: 59
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -18,10 +18,6 @@
 
 - `T-420` · impact 4 · M · tie 960 — Build/room integrity: stamp hashes ALL inputs, check rejects extra files, path canonicalization, wsl argv quoting/unique dirs, accept-run stale journal check
   - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
-- `T-368` · impact 4 · L · tie 975 — Unified Inbox R1.1 / human UI R2: unclassified + intent, neutral labels, effective state, owner corrections, declutter, local time (Inbox audit P0/P2)
-  - acceptance: AUDIT INBOX 19.12; lead review; smallest tested slice; no new powers; report/commit; preserve existing gates.
-- `T-382` · impact 4 · L · tie 974 — UI P1/P2 truthful errors + unified verdict + notification cap + confirm-dialog safety
-  - acceptance: UI code review 19.12; lead review; smallest tested slice; live CUA where UI changed; no redesign; report/commit; see docs/AGENT-ENV-UI-CODE-AUDIT-TRIAGE-20261219.md.
 - `T-383` · impact 4 · L · tie 972 — UI P2 human-first home/flow: telemetry & dev chips behind Details/Settings; flatten god-menu; history click scroll-to-message + explicit insert (D-124)
   - acceptance: UI code review 19.12; lead review; smallest tested slice; live CUA where UI changed; no redesign; report/commit; see docs/AGENT-ENV-UI-CODE-AUDIT-TRIAGE-20261219.md.
 - `T-356` · impact 4 · L · tie 971 — Knowledge Base R1: working notes with tags/links/goal+task refs, nested outline + graph; new «Заметки» window; links optional (unplaced allowed)
@@ -62,7 +58,6 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-394` — UI P1: UI board multi-file operation idempotency/recovery + stale-lock safety (mtime 15s cannot prove dead) · owner: executor-ui · status: claimed
 - `T-416` — Outbox recovery recognizes historical completed events; lease reap board+audit transaction/recovery with operation ID · owner: executor-code · status: claimed
 - `T-421` — Governance/lifecycle automation: enforce 1MiB board save gate, hs.py cmd_live nonzero on flail/budget, WIP counts include submitted/verified/needs_revision, fairness/aging eligibility, question lifecycle/block reasons, rejected resubmit · owner: executor-research · status: claimed
 
@@ -195,6 +190,9 @@
 
 ## Закрытые (последние)
 
+- `T-382` — PARTIAL · 2026-12-19T10:56:59Z — UI P1/P2 truthful errors + unified verdict + notification cap + confirm-dialog safety
+- `T-368` — PARTIAL · 2026-12-19T10:55:39Z — Unified Inbox R1.1 / human UI R2: unclassified + intent, neutral labels, effective state, owner corrections, declutter, local time (Inbox audit P0/P2)
+- `T-394` — PASS · 2026-12-19T10:51:14Z — UI P1: UI board multi-file operation idempotency/recovery + stale-lock safety (mtime 15s cannot prove dead)
 - `T-364` — PARTIAL · 2026-12-19T10:46:52Z — History/GTD concurrency integrity + idempotent cross-store placement saga (Agent Environment R0 Phase 2)
 - `T-425` — PASS · 2026-12-19T10:43:06Z — Release/CI provenance: SHA-pinned actions/toolchain, no curl|sh, split publish perms, no git mutation in build, actual ref/dirty state, immutable stable vs rolling, source tarball
 - `T-422` — PASS · 2026-12-19T10:39:07Z — Automation truth: lead_cycle E2E selection by content/run identity/verdict/freshness; Check ok/info/warn/unknown/not_run; overall not OK if deployed UI unverified
@@ -212,9 +210,6 @@
 - `T-391` — PASS · 2026-12-19T09:25:31Z — UI P1: corrupted tasks.json fail-closed — recovery_required instead of empty BoardState + mutation; explicit restore from backup
 - `T-372` — PARTIAL · 2026-12-19T09:25:29Z — Inbox R2 control fast-path + meta-notes owner-gate + conversation-noise/debt hygiene (audit §4 holes)
 - `T-433` — PASS · 2026-12-19T09:23:19Z — P0 Workbench containment: N-PY-22/N-PY-23 — CLI must accept only server-side registered ws_id (no raw roots), close only registered snapshot, rollback bound to same workspace + expected hashes; verify production reachability via devmode/ToolRouter
-- `T-370` — PARTIAL · 2026-12-19T09:22:34Z — Inbox R2 conservation gate + planted-defect probe + metrics (inbox_check/gate_probe inbox profile)
-- `T-432` — PASS · 2026-12-19T09:17:41Z — External audit intake: HERNESS-T366-T429-EXTERNAL-AUDIT-20261219.md — read, triage, tasks
-- `T-424` — PARTIAL · 2026-12-19T09:09:38Z — Evidence truth R1: proof states + validate content hashes, append-only supersedes old results, verification_record digest, verify_claims/journal SKIP/UNKNOWN nonzero, portable refs, T-338 result
 
 ## Stuck-guard
 

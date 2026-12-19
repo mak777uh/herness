@@ -1,0 +1,85 @@
+warning: unused import: `PathBuf`
+  --> src\knowledge_refs.rs:10:23
+   |
+10 | use std::path::{Path, PathBuf};
+   |                       ^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `QueueTask`
+  --> src\assignments.rs:11:30
+   |
+11 | use crate::taskqueue::{self, QueueTask, TaskQueueFile, TaskState};
+   |                              ^^^^^^^^^
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+   --> src\a11y.rs:135:31
+    |
+135 |     egui::Area::new(egui::Id::new("herness-shortcuts-help"))
+    |                               ^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: unused variable: `index`
+   --> src\gtd.rs:690:10
+    |
+690 |     for (index, item) in file.items.iter().enumerate() {
+    |          ^^^^^ help: if this is intentional, prefix it with an underscore: `_index`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> src\human.rs:804:13
+    |
+804 |         let mut r = row("x", text, "PASS", "2026-12-15T19:00:00");
+    |             ----^
+    |             |
+    |             help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `append_line` is never used
+   --> src\taskhistory.rs:325:8
+    |
+223 | impl TaskHistoryStore {
+    | --------------------- method in this implementation
+...
+325 |     fn append_line(&self, mut file: TaskHistoryFile) -> Result<TaskHistoryFile, TaskHistoryError> {
+    |        ^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `herness-ui` (lib test) generated 6 warnings (run `cargo fix --lib -p herness-ui --tests` to apply 4 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.51s
+     Running unittests src\lib.rs (target\debug\deps\herness_ui-c52483c9e64a4079.exe)
+
+running 26 tests
+test cells::t393_store_tests::t393_durability_classes_are_explicit ... ok
+test cells::tests::continuous_limits_clamp_and_stop_on_lower ... ok
+test cells::tests::continuous_command_parses_on_off_rounds_aliases_and_errors ... ok
+test cells::tests::goal_step_rules ... ok
+test cells::tests::agent_round_directive_respects_toggle_clamp_and_stop ... ok
+test cells::tests::archive_subagent_protects_main_and_blocks_running ... ok
+test cells::tests::append_and_read_rows_tolerates_corrupt_tail ... ok
+test cells::tests::continuous_budget_stops_and_resume_rules ... ok
+test cells::tests::goal_phases_pause_resume_block_complete ... ok
+test cells::tests::agent_can_set_rounds_setting_defaults_on_and_old_state_is_on ... ok
+test cells::t393_store_tests::t393_fresh_and_missing_primary_with_lkg ... ok
+test cells::t393_store_tests::t393_load_report_primary_lkg_default ... ok
+test cells::tests::pending_row_with_legacy_answer_is_still_pending ... ok
+test cells::tests::pending_row_with_null_seconds_parses ... ok
+test cells::tests::pending_history_row_roundtrips_and_final_replacement_removes_it ... ok
+test cells::tests::load_readonly_does_not_write_state_but_migrates_in_memory ... ok
+test cells::tests::legacy_subagent_without_parent_migrates_to_main ... ok
+test cells::tests::archive_subagent_keeps_history_and_removes_local_sources ... ok
+test cells::tests::actions_trace_is_lenient_in_history ... ok
+test cells::tests::schedule_persists_in_store ... ok
+test cells::tests::projects_have_multiple_mains_and_subagents_belong_to_parent ... ok
+test cells::tests::store_loads_main_cell_and_creates_subagent_session ... ok
+test cells::tests::sessions_new_switch_title_goal_persist ... ok
+test cells::tests::state_lkg_falls_back_when_state_is_corrupt ... ok
+test cells::tests::archive_project_archives_main_and_subagents_without_touching_foreign ... ok
+test cells::t393_store_tests::t393_save_unique_tmp_fsync_and_failure_is_reported ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 187 filtered out; finished in 0.61s
+

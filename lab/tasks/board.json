@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T10:46:52Z",
+"updated_at": "2026-12-19T10:56:59Z",
 "tasks": [
 {
 "id": "T-201",
@@ -2798,25 +2798,84 @@
 "kind": "build",
 "goal": "INBOX audit accepted. On ingress use captured|unclassified, then intent types (question/task/note candidate/decision/preference/correction); fallback/quick capture never called knowledge; deterministic atom ids raw+index+version. Human UI: hide internal IDs/schema/source raw; one effective state; [знание]→Не разобрано; visible owner actions В задачу/В заметку/Отложить/Связать/Это неверно; lower density+filters; hide empty groups/raw by default; 2 атома из одного сообщения; terminology Задача/Заметка/Не разобрано; local/relative time in UI, UTC in API. Preserve good: dark UI, list+detail, quick capture, provenance, decisions. Capability matrix labels. Live CUA required. INBOX-R2: main human surface = очередь «требует тебя» (questions needs_context acceptances) with default+deadline; silence only for reversible records, never irreversible/execution; selector status bar from same state; no buttons making owner dispatcher (D-144 assignment allowed); meta-notes owner-gated; conversation noise outcome; debt summary; preserve graph/list/task attachment requirements. UI audit 19.12: human labels raw→Исходное сообщение, parent_id→Исходная запись, source=quick_capture→Быстрый захват, note_refs→Связанные заметки, status=new→Ждёт разбора; technical details in collapsed «Происхождение и технические данные»; keep original text accessible.",
 "acceptance": "AUDIT INBOX 19.12; lead review; smallest tested slice; no new powers; report/commit; preserve existing gates.",
-"status": "open",
-"owner": null,
+"status": "done",
+"owner": "executor-ui",
 "impact": 4,
 "cost": "L",
 "tie": 975,
 "created_at": "2026-12-19T01:15:54Z",
-"claimed_at": null,
-"finished_at": null,
+"claimed_at": "2026-12-19T10:51:19Z",
+"finished_at": "2026-12-19T10:55:39Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-368-evidence/lib-gtd.log",
+"rc": 0,
+"sha256": "40cdd0ccc0f89663d5255094d73790bcc344fb5d73cdf37d15c88aa68da84584"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-368-evidence/bin-t368-ui.log",
+"rc": 0,
+"sha256": "05be207bbc2dc7d1b998372fd753186e52f749aff9bc63b5657b556e80946514"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-368-evidence/bin-t363-reg.log",
+"rc": 0,
+"sha256": "91f0b5624ebc3542e649f8d6c5308f3354bc6d1733ba612b5f327d2fad55282b"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-368-evidence/bin-t386-reg.log",
+"rc": 0,
+"sha256": "0e941d604cde5134273907f46d403fa0c6ff4e91ee55d940aea00564c37f73e7"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-368-evidence/lib-full.log",
+"rc": 101,
+"sha256": "b1dad26c7b82acab65053251452c86bf76232b815174150c7755743121a7b393"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-368-evidence/bin-full.log",
+"rc": 101,
+"sha256": "5b797ad037d920be80a58e39abd7962441f927f8fa6cb949409e6a31f2c041c2"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-368-evidence/build-bins.log",
+"rc": 0,
+"sha256": "67c55ab00e680a06b08f2d31e274ddf73093e29c05e759264256a67e4507957c"
+},
+{
+"kind": "file",
+"ref": "C:\\111\\herness-ui-rs\\src\\gtd.rs",
+"sha256": "3f6f507934d8623d453341924d55f9f6940d34c48d25a42525ce4e470e329ecd"
+},
+{
+"kind": "file",
+"ref": "C:\\111\\herness-ui-rs\\src\\app.rs",
+"sha256": "e80f8f1e80ab19ae38fe839f9ccf0520125e23f3842e53380540a0b3d54c8063"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-368-EXECUTOR.md",
+"sha256": "290f285b8cef50ecd3c8ab6eba0cb5a1ef93c5eb532ec907db996b82ca26c722"
+}
+],
+"limitations": "PARTIAL: live CUA walkthrough/screenshots unavailable (headless only); INBOX-R2 queue/deadline/status bar/debt/flags, filters/declutter and real task/goal linking not implemented. Tests ran with TEMP/TMP=target/tmp/t391 and RUSTUP_TOOLCHAIN=stable-x86_64-pc-windows-gnu. Full lib 222/1 and bin 29/2 failures are pre-existing epaint Dropped TexturesDelta.",
+"reason": "Slice 1 done: Inbox human labels (Не разобрано/Ждёт разбора/Вы), local relative time, technical data collapsed, owner correction actions В задачу/В заметку/Отложить/Это неверно persisted as append-only owner decisions; gtd 17/17 and headless t368 UI gate pass. Not done: INBOX-R2 requires-you queue with default/deadline, selector status bar, debt summary, filters/declutter, atom ids, live CUA.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "yes",
-"ui_note": "Inbox human UI R2 + visible owner correction actions/labels."
+"ui_note": "Inbox human UI R2 + visible owner correction actions/labels.",
+"ui_evidence": "Headless egui gate (cargo test --bin herness-ui t368, rc 0; log lab/tasks/T-368-evidence/bin-t368-ui.log): real gtd_row_ui/gtd_detail_ui paint «Не разобрано», «Ждёт разбора», owner actions «В задачу/В заметку/Отложить/Это неверно», collapsed «Происхождение и технические данные», no internal enum text; lib-gtd.log 17/17 incl owner correction append-only decision. Details lab/reports/T-368-EXECUTOR.md; sources C:/111/herness-ui-rs/src/gtd.rs, C:/111/herness-ui-rs/src/app.rs."
 },
 {
 "id": "T-369",
@@ -3595,25 +3654,48 @@
 "kind": "build",
 "goal": "UI code review findings 9–13: tabs status shape+color (no color-only, active keeps status); human_error taxonomy refusal/validation/connectivity/readiness/internal with correct recovery verbs (retry not for refusal); one human verdict_label both feed/sidebar + FAIL badge; notifications cap3+more N, success auto-expire ~6s, errors sticky, per-item close; confirm safe default, destructive danger, Esc/focus trap, undo toast for archive only where reversible; tests. UI static audit 4.3/4.7: structured error type reason/explanation/next action with original details; no substring guessing; retry only transient; no retry for refusal; activity one indicator; consistent Russian tone, PASS/FAIL in details only, PENDING_TEXT no double. UI-REVIEW artifact UR-09..13: status glyph, ErrorKind classification, unified verdict, notification cap, confirm safe default/Esc/focus trap/undo; tests.",
 "acceptance": "UI code review 19.12; lead review; smallest tested slice; live CUA where UI changed; no redesign; report/commit; see docs/AGENT-ENV-UI-CODE-AUDIT-TRIAGE-20261219.md.",
-"status": "open",
-"owner": null,
+"status": "done",
+"owner": "executor-ui",
 "impact": 4,
 "cost": "L",
 "tie": 974,
 "created_at": "2026-12-19T01:47:16Z",
-"claimed_at": null,
-"finished_at": null,
+"claimed_at": "2026-12-19T10:55:45Z",
+"finished_at": "2026-12-19T10:56:59Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-382-evidence/lib-t382.log",
+"rc": 0,
+"sha256": "def046d42d432d1fa941472f803b54b599ddf7a6088392c6d1c65d4151eb21f4"
+},
+{
+"kind": "file",
+"ref": "C:\\111\\herness-ui-rs\\src\\human.rs",
+"sha256": "865c85a56a783f08b9c10271a6ed7392a54b883329cb9290fcb17e785fab5758"
+},
+{
+"kind": "file",
+"ref": "C:\\111\\herness-ui-rs\\src\\app.rs",
+"sha256": "a7b36f7efd5e2ddad69773c6d671e4f98cd65df3d07c4ddc031901128b4c6124"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-382-EXECUTOR.md",
+"sha256": "3ee27fa868c513a063c8ea35379e784c2b17af416d4d095e126a377d133cdcfa"
+}
+],
+"limitations": "Partial slice; remaining items open; tests run with gnu toolchain (MSVC link.exe missing for pinned 1.95.0); no live screenshot.",
+"reason": "Error taxonomy Refusal/Validation/Connectivity/Readiness/Internal implemented in human_error with correct recovery verbs; retry button gated by error_retryable; notifications capped to 3 + ещё N. Remaining findings 9-13 (tabs status shape, unified verdict/badge, auto-expire/sticky/per-item close, confirm tests) not done in this slice.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "yes",
-"ui_note": "Statuses/errors/verdict/notifications/confirm dialogs."
+"ui_note": "Statuses/errors/verdict/notifications/confirm dialogs.",
+"ui_evidence": "human::t382_error_taxonomy_tests pass (lab/tasks/T-382-evidence/lib-t382.log); code in C:/111/herness-ui-rs/src/human.rs and C:/111/herness-ui-rs/src/app.rs; report lab/reports/T-382-EXECUTOR.md."
 },
 {
 "id": "T-383",
@@ -3621,13 +3703,13 @@
 "kind": "build",
 "goal": "UI code review findings 3–5: default live card human-first (“думает… 12с”); TTFT/LLM/usage/trace under Детали; dev chips «Модули/Заявки» → Настройки→Дополнительно; human home «мои дела ↔ что сделал агент» direction, chat drill-down; + menu flat command list (files/commands) with create-goal small dialog and Continuous limits only Settings (no duplicate 3×); history click=scroll-to-message, separate explicit insert button with tooltip; Esc/focus; no redesign. UI static audit 4.4: proposed four-zone home «Мои дела», «Результаты и решения», «Сейчас выполняется», «Детали» as hypothesis to compare on real owner scenarios; not redesign; telemetry/dev under details. UI-REVIEW artifact UR-03..05: human-first default, telemetry behind details, dev chips settings, plus-menu, history click; compare prototype on real owner scenarios.\n[MERGED T-358] D-142: replace the initial-chat left expandable menu list with three clear action buttons opening functions: Задачи→Goal Map (Дерево/Карта связей/Очередь), Знания→Knowledge Base (Список/Граф), Входящие→unified Inbox. No hidden capabilities lost; accessible from chat; clean, not over-crowded. Depends on T-356 knowledge window API; can stub/disable until ready. Live UI evidence. D-143: below the buttons show live list of currently running tasks (title + spinner + worker/status), calm empty state; buttons order Входящие, Задачи, Заметки. AUDIT §10: human view shows plain provenance (message date, split count, source text, why) and hides technical IDs in expandable details; both projections share state; D-143 running list under buttons. UI audit 19.12: sidebar overload on 1280×720/900×700; replace with 3 buttons + visible summary/running list; summary counts visible; collapsible groups not fill screen; do not bring back the full sidebar.",
 "acceptance": "UI code review 19.12; lead review; smallest tested slice; live CUA where UI changed; no redesign; report/commit; see docs/AGENT-ENV-UI-CODE-AUDIT-TRIAGE-20261219.md.",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "executor-ui",
 "impact": 4,
 "cost": "L",
 "tie": 972,
 "created_at": "2026-12-19T01:47:16Z",
-"claimed_at": null,
+"claimed_at": "2026-12-19T10:56:59Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -4275,25 +4357,67 @@
 "kind": "build",
 "goal": "System audit H-006/H-008: tasks.json + tasks-log + tasks-archive partial crash windows; repeated clear duplicates archive; lock deleted solely by >15s mtime may kill live writer. Minimal operation_id/intent/idempotent archive/log/commit receipt/recovery probe; OS-level lock or PID+start identity robust stale check; tests crash windows and lock held >15s. No universal DB.  Wide audit F-66/F-67: 15s stale lock without owner token; fixed tasks.json.tmp; cross-file atomicity/operation ID/fault injection.",
 "acceptance": "System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-ui",
 "impact": 4,
 "cost": "L",
 "tie": 976,
 "created_at": "2026-12-19T01:58:30Z",
 "claimed_at": "2026-12-19T10:43:14Z",
-"finished_at": null,
+"finished_at": "2026-12-19T10:51:14Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-394-evidence/lib-t394.log",
+"rc": 0,
+"sha256": "87df98182265ac7cb265e5a8f034928d6ee4ea935875466d287373facd70779b"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-394-evidence/lib-board.log",
+"rc": 0,
+"sha256": "494829c9ebb2fad2cb52eb682d5838e4f5f0b7f6828bf2b2c44ca2d61ae5ea29"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-394-evidence/lib-board-all.log",
+"rc": 0,
+"sha256": "ad49f895e43d52353b5a921e5f5361042956e2bf34b186d572f29f471c2011cd"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-394-evidence/lib-full.log",
+"rc": 101,
+"sha256": "d36f780ace2a3797722a2934276f76ab0a198a21cdc2fab45eea2cf283860bd5"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-394-evidence/build-bins.log",
+"rc": 0,
+"sha256": "81a25f8c34ee6a03514869949c95d2a4b4c988a91723fda5c5f71ef22a780376"
+},
+{
+"kind": "file",
+"ref": "C:\\111\\herness-ui-rs\\src\\board.rs",
+"sha256": "f647a3aa587cc3e4affcffd484fa056c2df341c63c70328b6446cd8d4df68147"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-394-EXECUTOR.md",
+"sha256": "ad4b937133c181845c6dfa8e2fc7c3ed00d51e919c4845b1aa31d72e626fbdd9"
+}
+],
+"limitations": "Local commit 600b450 only, not deployed. Crash recovery relies on re-calling same op_id; unfinished_operations is a probe not a daemon. No DB. Live-PID check conservative (no PID-reuse handling). Tests run with stable-x86_64-pc-windows-gnu because pinned 1.95.0 MSVC linker is unavailable on this host; lib full 221/1 pre-existing epaint failure unrelated.",
+"reason": "Board lock now records token+PID identity, never removes a live PID lock by 15s mtime alone, token-checked Drop; atomic unique-tmp fsync writes for state/ops/log; operation_id idempotency (intent/completed in board-ops.json, archive/log op_id, replay clear/delete without duplicates); tests t394 5/5 + board 18/18 pass.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "yes",
-"ui_note": "Board multi-file recovery + lock error messages."
+"ui_note": "Board multi-file recovery + lock error messages.",
+"ui_evidence": "Backend UI-family slice (board persistence); recovery_required banner from T-391 unchanged and old board tests 13/13 pass. Evidence logs lab/tasks/T-394-evidence/lib-t394.log + lib-board-all.log; report lab/reports/T-394-EXECUTOR.md; source C:/111/herness-ui-rs/src/board.rs."
 },
 {
 "id": "T-395",

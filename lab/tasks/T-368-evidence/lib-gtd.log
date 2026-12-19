@@ -1,0 +1,94 @@
+   Compiling herness-ui v0.1.0 (C:\111\herness-ui-rs)
+warning: unused import: `PathBuf`
+  --> src\knowledge_refs.rs:10:23
+   |
+10 | use std::path::{Path, PathBuf};
+   |                       ^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `QueueTask`
+  --> src\assignments.rs:11:30
+   |
+11 | use crate::taskqueue::{self, QueueTask, TaskQueueFile, TaskState};
+   |                              ^^^^^^^^^
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+   --> src\a11y.rs:135:31
+    |
+135 |     egui::Area::new(egui::Id::new("herness-shortcuts-help"))
+    |                               ^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: value assigned to `handle` is never read
+   --> src\board.rs:164:22
+    |
+164 |     let mut handle = 0usize;
+    |                      ^^^^^^ this value is reassigned later and never used
+...
+169 |         handle = h as usize;
+    |         ------------------- `handle` is overwritten here before the previous value is read
+    |
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `index`
+   --> src\gtd.rs:712:10
+    |
+712 |     for (index, item) in file.items.iter().enumerate() {
+    |          ^^^^^ help: if this is intentional, prefix it with an underscore: `_index`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> src\human.rs:804:13
+    |
+804 |         let mut r = row("x", text, "PASS", "2026-12-15T19:00:00");
+    |             ----^
+    |             |
+    |             help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `append_archive_once` is never used
+   --> src\board.rs:352:4
+    |
+352 | fn append_archive_once(path: &Path, op_id: &str, task: &serde_json::Value, entry: &serde_json::Value) -> Result<(), String> {
+    |    ^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `append_line` is never used
+   --> src\taskhistory.rs:325:8
+    |
+223 | impl TaskHistoryStore {
+    | --------------------- method in this implementation
+...
+325 |     fn append_line(&self, mut file: TaskHistoryFile) -> Result<TaskHistoryFile, TaskHistoryError> {
+    |        ^^^^^^^^^^^
+
+warning: `herness-ui` (lib test) generated 8 warnings (run `cargo fix --lib -p herness-ui --tests` to apply 4 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.16s
+     Running unittests src\lib.rs (target\debug\deps\herness_ui-c52483c9e64a4079.exe)
+
+running 17 tests
+test gtd::tests::outcomes_map_to_owner_visible_states ... ok
+test gtd::tests::latest_decision_is_last_appended_and_history_stays_intact ... ok
+test gtd::tests::t357_parent_provenance_and_note_refs_are_validated ... ok
+test gtd::tests::validation_rejects_bad_items_decisions_and_schema ... ok
+test gtd::tests::unknown_fields_and_enum_values_are_rejected ... ok
+test gtd::tests::t357_legacy_r1_items_without_provenance_stay_readable ... ok
+test gtd::tests::t357_split_without_atoms_never_loses_raw_input ... ok
+test gtd::tests::file_removal_becomes_honest_empty_notice ... ok
+test gtd::tests::corrupt_file_fails_closed_and_capture_never_overwrites_it ... ok
+test gtd::tests::t357_split_message_creates_atomic_task_and_note_with_full_raw_provenance ... ok
+test gtd::tests::external_decision_reloads_by_stamp_and_derives_state ... ok
+test gtd::tests::capture_appends_immutable_item_and_persists ... ok
+test gtd::tests::t363_capture_raw_is_durable_idempotent_raw_only ... ok
+test gtd::tests::capture_preserves_decisions_appended_externally_while_store_was_stale ... ok
+test gtd::t368_owner_correction_tests::t368_owner_correction_appends_decision_not_rewrites_item ... ok
+test gtd::tests::t363_retry_and_stale_temp_never_duplicate_raw ... ok
+test gtd::tests::t363_raw_outcome_link_and_legacy_raw_normalization ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 206 filtered out; finished in 0.05s
+

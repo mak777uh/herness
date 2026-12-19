@@ -1,0 +1,49 @@
+{
+  "verdict": "PASS",
+  "reason": "Board lock now records token+PID identity, never removes a live PID lock by 15s mtime alone, token-checked Drop; atomic unique-tmp fsync writes for state/ops/log; operation_id idempotency (intent/completed in board-ops.json, archive/log op_id, replay clear/delete without duplicates); tests t394 5/5 + board 18/18 pass.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-394-evidence/lib-t394.log",
+      "rc": 0,
+      "sha256": "87df98182265ac7cb265e5a8f034928d6ee4ea935875466d287373facd70779b"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-394-evidence/lib-board.log",
+      "rc": 0,
+      "sha256": "494829c9ebb2fad2cb52eb682d5838e4f5f0b7f6828bf2b2c44ca2d61ae5ea29"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-394-evidence/lib-board-all.log",
+      "rc": 0,
+      "sha256": "ad49f895e43d52353b5a921e5f5361042956e2bf34b186d572f29f471c2011cd"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-394-evidence/lib-full.log",
+      "rc": 101,
+      "sha256": "d36f780ace2a3797722a2934276f76ab0a198a21cdc2fab45eea2cf283860bd5"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-394-evidence/build-bins.log",
+      "rc": 0,
+      "sha256": "81a25f8c34ee6a03514869949c95d2a4b4c988a91723fda5c5f71ef22a780376"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness-ui-rs\\src\\board.rs",
+      "sha256": "f647a3aa587cc3e4affcffd484fa056c2df341c63c70328b6446cd8d4df68147"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-394-EXECUTOR.md",
+      "sha256": "ad4b937133c181845c6dfa8e2fc7c3ed00d51e919c4845b1aa31d72e626fbdd9"
+    }
+  ],
+  "limitations": "Local commit 600b450 only, not deployed. Crash recovery relies on re-calling same op_id; unfinished_operations is a probe not a daemon. No DB. Live-PID check conservative (no PID-reuse handling). Tests run with stable-x86_64-pc-windows-gnu because pinned 1.95.0 MSVC linker is unavailable on this host; lib full 221/1 pre-existing epaint failure unrelated.",
+  "ui_evidence": "Backend UI-family slice (board persistence); recovery_required banner from T-391 unchanged and old board tests 13/13 pass. Evidence logs lab/tasks/T-394-evidence/lib-t394.log + lib-board-all.log; report lab/reports/T-394-EXECUTOR.md; source C:/111/herness-ui-rs/src/board.rs.",
+  "commit": "600b450"
+}
