@@ -1,55 +1,27 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T17:44:23Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T17:53:06Z`.
 
 ## Сводка
-- всего задач: 177
-- open: 5; active: 4; blocked: 62; done: 106
+- всего задач: 178
+- open: 0; active: 4; blocked: 62; done: 112
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-468` — ORCA FULL AUDIT (owner 19.12): полный неспешный аудит stablyai/orca — код, плагины, архитектура, функции, платформа desktop/mobile/remote и bots/subscription; выбрать всё интересное для Herness и предложить как забрать себе (отчёт + план + прототип-срезы)
-  - goal: Владелец 2026-12-19 20:45: https://github.com/stablyai/orca — «Запусти агентам полный аудит Орка. Чтобы он выбрал оттуда всё нам интересное, что он может забрать себе продукт. Пускай полностью изучит там плагины, код, вообще всё, что можно, не спеша.»
-
-ОРГАНИЗАЦИЯ: это большая долгая исследовательская задача; лидер может разделить её на подзадачи/срезы (T-xxx) и раздать нескольким постоянным исполнителям (executor-code — код/архитектура/CLI/runtime; executor-ui — desktop/mobile UI, UX, layout, доступность; executor-research — лицензии, сравнение, roadmap, отчёт). Главный отчёт ведётся в репозитории: docs/audits/ORCA-FULL-AUDIT-20261219.md (или lab/reports/ORCA-FULL-AUDIT-20261219.md) — большой, структурированный, дополняется по ходу, коммиты/пуши в main регулярно. Второй файл — docs/audits/ORCA-ADOPTION-PLAN-20261219.md: что именно забираем, почему, как интегрируем в Herness (ссылки на наши файлы), приоритеты P0/P1/P2, оценка усилий/рисков/лицензий, что НЕ берём и почему. JSON findings — docs/audits/ORCA-FINDINGS-20261219.json.
-
-ЧТО ИЗУЧАТЬ (полно, неспешно, по публичному репо https://github.com/stablyai/orca, не только README):
-1) Всё о продукте/архитектуре: README, docs/, ADR, architecture/design, диаграммы, roadmap, CHANGELOG, release notes, issues/обсуждения (публично), package.json/workspaces, Cargo.toml/tauri/electron/etc. — каков стек, как устроены fleet of bots, subscriptions (Claude Code, Grok, Agy, Codex), desktop/mobile/remote runtime, оркестрация, планировщики, управление сессиями.
-2) Плагины/расширения/провайдеры: полный каталог плагинов, формат манифеста, SDK/API/хуки, sandbox/изоляция, permissions/capabilities, плагинная загрузка/маркетплейс/локальная установка, примеры, тесты; всё, что применимо к нашим tool cells/tool map/verified bridges и плагинам Herness.
-3) Код и ключевые модули: агентный цикл, управление контекстом/памятью, субагенты/параллельность, планирование, очередь/задачи, tool calling, MCP, интеграции, провайдеры LLM/subscriptions, auth/сессии/ключи, безопасность/permission model/approvals, sandbox, логирование/трассировка, телеметрия, error handling/UB.
-4) UI/UX (desktop/mobile/web): экраны, панели, состояния, навигация, accessibility, дизайн-система, темы; скриншоты/медиа из репо и документации; что можно перенять для Herness UI/herness-ui-rs.
-5) Remote runtime / облако / мобильное: протоколы, реквизиты безопасности, мультиустройство, синхронизация, оффлайн, сохрани и выгрузка, контракты; как это ложится на наши UNION/мосты/GAS/GUS идеи.
-6) Тесты/CI/качество/лицензии: лицензия (MIT по API), third-party, NOTICE, ограничения использования, что копируем (с атрибуцией) vs переосмысливаем (clean-room), security-практики, CI/test suite; как проверяют агентов/плагины, бенчмарки.
-7) Сравнение с Herness по каждой области: что уже есть у нас (ссылки на файлы), чего нет, где Orca сильнее, где мы, что «забрать себе» (адаптировать идеи/код с соблюдением лицензии MIT + атрибуция), что не брать (чужой бренд, зависимости, телеметрия, лишние права). Приоритеты и план внедрения в наш контур: плагины, tool cells/verified bridges, оркестрация субагентов/continuous loop, dispatch, browser/network, UI, remote/GUS, безопасность. Обязательно увязать с нашими OPEN-QUESTIONS (сетевой поиск), EONP-аудитом, BROWSER-DELEGATED-PROPOSAL и будущими GAS/GOS/GUS-координациями.
-
-КАК РАБОТАТЬ: клонируйте/читайте репо в отдельную temp/opg папку ВНЕ активного root (например C:\111\herness-lab\orca-readonly или temp — не в git-рабочее дерево целиком), можно использовать git clone --depth 1/крупные репо не тащить в herness. Только чтение/анализ; не запускайте чужой код на хосте без песочницы; не подключайте реальные ключи/subscriptions/аккаунты. Можно запускать безопасные локальные тесты/скрипты только в изолированной temp среде, если не требуется секретов/сети; иначе — CODE-анализ с пометкой. Не меняйте код Herness в рамках аудита (только отчёт/план/находки); если найдёте конкретный небольшой полезный срез — заведите отдельную follow-up задачу T-xxx с описанием (не делайте в этом же аудите). Никаких секретов в отчёт/логи; security issues Orca — не публиковать в общий issue без согласования, только в отчёте с пометкой private.
-
-ДОКУМЕНТ-ОТЧЁТ: большой markdown с разделами: 0) резюме для владельца (что Orca такое, чем сильнее/слабее, главные 10 находок); 1) метод/пин-коммит/размер/объём просмотренного; 2) архитектура Orca; 3) плагины (подробно); 4) код-модули/алгоритмы; 5) UI/UX; 6) remote/mobile; 7) тесты/качество/лицензии; 8) сравнение с Herness по таблице; 9) что забрать себе (план adoption, приоритеты, куда интегрировать, честные оценки); 10) что не брать; 11) риски/вопросы владельцу; 12) ссылки на файлы Orca (с pinned commit SHA) и на наши файлы. Веди его по ходу, коммить регулярно в main, при больших срезах можно разбивать на части (часть 1, 2, ...), но держать один главный индекс. Честно помечай: просмотрено CODE / запускалось TEST / только REPORTED; не выдумывай «полностью изучили всё», если часть не смотрели.
-
-ЗАВЕРШЕНИЕ: когда аудит завершён (или первый большой этап) — коммит итогового большого документа + adoption-plan + findings JSON + отчёт в lab/reports/T-<id>-EXECUTOR.md и result (verdict PASS/PARTIAL c evidence), finish/record-result, worklist write. Если объём большой — верните промежуточный PARTIAL с закоммиченным отчётом и списком остатков новых задачами.
-  - acceptance: Большой структурированный отчёт-документ + adoption plan + findings JSON в репо, pinned SHA, регулярные коммиты; честные пометки CODE/TEST/REPORTED; никаких секретов/активаций/чужих ключей; при необходимости — разбить на подзадачи исполнителям.
+- нет готовых open-задач.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-468` · impact 5 · L · tie 2100 — ORCA FULL AUDIT (owner 19.12): полный неспешный аудит stablyai/orca — код, плагины, архитектура, функции, платформа desktop/mobile/remote и bots/subscription; выбрать всё интересное для Herness и предложить как забрать себе (отчёт + план + прототип-срезы)
-  - acceptance: Большой структурированный отчёт-документ + adoption plan + findings JSON в репо, pinned SHA, регулярные коммиты; честные пометки CODE/TEST/REPORTED; никаких секретов/активаций/чужих ключей; при необходимости — разбить на подзадачи исполнителям.
-- `T-467` · impact 5 · L · tie 985 — BROWSER-OWNER-SESSION-R0: delegated browser transport research (OpenCode Browse as candidate) vs HTTP R0 vs isolated Playwright — policy, capability, evidence, egress questions (owner proposal)
-  - acceptance: Research doc + fake-backend adapter tests (if implemented) + evidence/report; honest PARTIAL/PASS; no real browser installation/activation.
-- `T-471` · impact 4 · M · tie 2000 — ORCA SUBTASK: UI/UX & REMOTE/MOBILE deep dive + adoption product review (stablyai/orca)
-  - acceptance: Report in docs/audits/ with pinned refs, regular commits, honest CODE/TEST/REPORTED, no secrets/activation; result/evidence/report.
-- `T-469` · impact 4 · L · tie 2000 — ORCA SUBTASK: PLUGINS & EXTENSION SYSTEM deep dive (stablyai/orca)
-  - acceptance: Report in docs/audits/ with pinned refs, regular commits, honest CODE/TEST/REPORTED, no secrets/activation; result/evidence/report.
-- `T-470` · impact 4 · L · tie 2000 — ORCA SUBTASK: CORE ARCHITECTURE & CODE deep dive (stablyai/orca)
-  - acceptance: Report in docs/audits/ with pinned refs, regular commits, honest CODE/TEST/REPORTED, no secrets/activation; result/evidence/report.
+- —
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-447` — N-008 egress gateway + T-429 deterministic corpus stabilization: make web_search R0 deterministic tests green and add gateway classification/data lineage/metrics · owner: executor-ui · status: claimed
 - `T-450` — P1 web_search Q5/Q6: cache + TTL + freshness metadata helper (content digest, fetched_at, ttl, stale detection, no PII in keys) · owner: executor-code · status: claimed
-- `T-462` — AUD-001 P1 (T-456 follow-up): fix tests/t347_acceptance_cases.py red after T-377 ui_evidence gate (fixture ui_sub lacks visual/interaction/usability/live CUA evidence); align fixture with T-377 contract without weakening gate · owner: executor-research · status: claimed
+- `T-471` — ORCA SUBTASK: UI/UX & REMOTE/MOBILE deep dive + adoption product review (stablyai/orca) · owner: executor-research · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -180,6 +152,12 @@
 
 ## Закрытые (последние)
 
+- `T-472` — PASS · 2026-12-19T17:53:06Z — GAS/GOS/GUS coordination v0.2: update compat pin to 73885bac + re-run bilateral kit 18/18 + docs/COORDINATION-GAS.md handoff (owner will pass file; no external message sent)
+- `T-468` — PARTIAL · 2026-12-19T17:52:30Z — ORCA FULL AUDIT (owner 19.12): полный неспешный аудит stablyai/orca — код, плагины, архитектура, функции, платформа desktop/mobile/remote и bots/subscription; выбрать всё интересное для Herness и предложить как забрать себе (отчёт + план + прототип-срезы)
+- `T-470` — PARTIAL · 2026-12-19T17:51:17Z — ORCA SUBTASK: CORE ARCHITECTURE & CODE deep dive (stablyai/orca)
+- `T-469` — PARTIAL · 2026-12-19T17:49:20Z — ORCA SUBTASK: PLUGINS & EXTENSION SYSTEM deep dive (stablyai/orca)
+- `T-467` — PARTIAL · 2026-12-19T17:47:37Z — BROWSER-OWNER-SESSION-R0: delegated browser transport research (OpenCode Browse as candidate) vs HTTP R0 vs isolated Playwright — policy, capability, evidence, egress questions (owner proposal)
+- `T-462` — PASS · 2026-12-19T17:45:49Z — AUD-001 P1 (T-456 follow-up): fix tests/t347_acceptance_cases.py red after T-377 ui_evidence gate (fixture ui_sub lacks visual/interaction/usability/live CUA evidence); align fixture with T-377 contract without weakening gate
 - `T-466` — PARTIAL · 2026-12-19T17:44:22Z — P0 EONP audit: canonical R0 network search inventory — one canonical module/CLI/API contract, test manifest, deprecated paths, fix contradictory docs
 - `T-465` — PASS · 2026-12-19T17:43:15Z — web_search audit F5 P0: tool_cells scaffold is not a verified/authenticated bridge — rename/doc-honesty + minimal authenticated capability lease + budget record BEFORE handler (call id, (lease,agent,cell) key) tests
 - `T-461` — PASS · 2026-12-19T17:41:34Z — P2 web_search Q17/Q19: tool-map capability lease contract helper core/web_tool_lease.py — CapabilityLease(scope, ttl, single_use, issuer, revoke), check capability for web_search/browser in tool router integration design; tests
@@ -194,12 +172,6 @@
 - `T-454` — PASS · 2026-12-19T17:20:14Z — P1 web_search Q16/Q4: evaluation metrics + report formatter for search results (recall@k, MRR, source diversity, unsafe rate, latency/cost, provenance) over triad benchmark and injection corpus fixtures
 - `T-453` — PASS · 2026-12-19T17:18:59Z — P1 web_search Q15: query decomposition planner helper (deterministic split into subqueries/synonyms/negative terms with caps, pure no LLM) tests
 - `T-452` — PASS · 2026-12-19T17:17:33Z — P1 web_search Q9/Q10: budget/rate-limit/retry/fallback controller helper (token bucket per agent+cell, typed refusals, bounded retry backoff, fallback provider chain, no sleep in tests)
-- `T-451` — PASS · 2026-12-19T17:15:29Z — P1 web_search Q7/Q5: robust content extraction (charset cp1251/utf-8, strip scripts/styles, PDF/archive detection typed refusal, max bytes) tests
-- `T-449` — PASS · 2026-12-19T17:14:28Z — P1 web_search Q3/Q4: result normalization + dedup + injection metadata (canonicalize URLs, strip tracking, cluster duplicates, rank/annotate data-only provenance; tests)
-- `T-448` — PARTIAL · 2026-12-19T17:09:17Z — N-007 fresh external benchmark bank for tool families: frozen dev/holdout with answer keys, blind adjudication protocol for triad experiments
-- `T-444` — PASS · 2026-12-19T17:07:37Z — N-013 acceptance oracle consistency: independent expected outcomes, trivial-agent negative controls (empty, whitespace, echo, marker) for acceptance fixtures
-- `T-446` — PARTIAL · 2026-12-19T17:07:16Z — N-005/architecture-first-principles: tool cells + verified bridges + tool map (from-first-principles design: separate untrusted tool cells e.g. web/browser/code, agent safe room/keys, verified bridges, shared tool map, optimize safety/speed/parallelism for multiple agents/subagents; survey market/OSS/science, prereg experiment, build prototype scaffold)
-- `T-421` — PARTIAL · 2026-12-19T17:04:33Z — Governance/lifecycle automation: enforce 1MiB board save gate, hs.py cmd_live nonzero on flail/budget, WIP counts include submitted/verified/needs_revision, fairness/aging eligibility, question lifecycle/block reasons, rejected resubmit
 
 ## Stuck-guard
 

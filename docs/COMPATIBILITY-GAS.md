@@ -113,7 +113,7 @@ Security-детали — только приватно, не в публичн�
 ### 7.1 Pinned commit и лицензии
 
 - Репозиторий: `https://github.com/maerolove/gas-gos-gus` (атрибуция).
-- Pinned commit: `a008190d63ea15535a65c5325774a802f1006c9d`
+- Pinned commit: `73885bac0d605d8778d86e5ba5e5efce40534a2e`
   (2026-12-16T17:42:42+03:00), Apache-2.0; herness — MIT.
 - Зафиксировано в `compat/gas/PINNED.json`; scope — публичные поля
   `gnu.verify`/manifest/capability/deed/task pinned commit, без копирования кода.

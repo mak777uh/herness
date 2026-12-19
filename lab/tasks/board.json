@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T17:44:23Z",
+"updated_at": "2026-12-19T17:53:06Z",
 "tasks": [
 {
 "id": "T-201",
@@ -9017,25 +9017,79 @@
 "kind": "fix",
 "goal": "From T-456 audit AUD-001: tests/t347_acceptance_cases.py rc=1 TaskProtocolError T-377 ui_evidence PASS неполный: missing visual/interaction/usability/live CUA levels. Read core/task_protocol.py T-377 gate; update test fixture to provide valid ui_evidence record with concrete repo evidence file+sha256, or if ambiguous propose minimal gate fix without weakening T-377. Verify t347 green + t346/t353/t417 unaffected. Evidence/report/commit. Tests only, no UI code change.",
 "acceptance": "tests rc0, evidence/report, honest PARTIAL.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 4,
 "cost": "S",
 "tie": 960,
 "created_at": "2026-12-19T17:31:29Z",
 "claimed_at": "2026-12-19T17:44:23Z",
-"finished_at": null,
+"finished_at": "2026-12-19T17:45:49Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "tests/t347_acceptance_cases.py: 25/25 ok (fixture ui_evidence aligned with T-377 levels+live CUA; fixture task agent_impact=no ui-only)",
+"rc": 0,
+"sha256": "36ac16497f8ee99cc3c7c0642ed31a04f6a6e319d75eee2fef9386d120be5af4"
+},
+{
+"kind": "test",
+"ref": "regressions t346 8/8, t353 33/33, t417 32/32, t415 6/6 (rc=0 each)",
+"rc": 0
+},
+{
+"kind": "file",
+"ref": "tests/t347_acceptance_cases.py",
+"sha256": "9ade992e4c76368820d94fdb7e4a9312ae8fb8432010c50f2baf7d37ab232af7"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-462-evidence/unittest-t347.log",
+"sha256": "36ac16497f8ee99cc3c7c0642ed31a04f6a6e319d75eee2fef9386d120be5af4"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-462-evidence/reg-t346.log",
+"sha256": "7a8b2aaade5437e5c56b51d548b1b790b81d7475a2a1b8b0804b304bd184a2db"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-462-evidence/reg-t353.log",
+"sha256": "693346d68fd47293f413b89807607ff14aa478798202bbe6317e9a3bcc586f43"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-462-evidence/reg-t417.log",
+"sha256": "e8ef8e57da81ebd74903c869349c6cb90a00f814755004b2cc139777e0ba2805"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-462-evidence/reg-t415.log",
+"sha256": "7b70b177531cbc4e0b2d702e17c7d41446872179d544acda88bc7928b45dc9cd"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-462-evidence/summary.json",
+"sha256": "7ba8c9cf0587ba0417eef50d15651d382cdaa047b02651ea5bbb9bf4224d1e6e"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-462-EXECUTOR.md",
+"sha256": "739c076c94dc2267cff98c339b599a218df8542e721d30495f02295d829718be"
+}
+],
+"limitations": "Only tests/t347_acceptance_cases.py fixture changed (ui_evidence string + agent_impact/agent_note defaults in helper); gates unchanged; ui_evidence is synthetic protocol fixture, not real UI run; test_contracts/full CI not run; T-377 declarative text gate remains AUD-002 open.",
+"reason": "AUD-001 fixed: T-347 fixture ui_sub now provides T-377-compliant ui_evidence (visual/interaction/usability evidence + live CUA) and helper task() sets agent_impact=no ui-only note for D-141 gate; T-347 25/25 ok, regressions t346/t353/t417/t415 green; no gate weakening.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Tests only, no interface code changed"
+"ui_note": "Test fixture only; no UI code change.",
+"agent_impact": "no",
+"agent_note": "ui-only test fixture alignment; no agent change (gates unchanged, tests only)"
 },
 {
 "id": "T-463",
@@ -9303,25 +9357,75 @@
 "kind": "research",
 "goal": "Owner proposal docs/research/BROWSER-DELEGATED-PROPOSAL-20261219.md: OpenCode Browse (anomalyco/browse) is candidate real-browser transport but NOT directly exposing MCP to Herness agents. Research/design-only (no installing extension/launching personal Chrome profile/sessions; no network activation): (1) compare available relay/broker API by reading public repo README/code only; (2) document Herness Delegated Browser three capabilities browser.observe/navigate/interact with capability lease per task and separate owner approval for interact/state changes; two profiles (Herness Browser Profile vs Owner-Lent Tab); (3) policy adapter sketch core/browser_owner/.. with operations allowlist (no eval/WebMCP/free JS/network capture/upload/cookies), data classification before model egress, subresource egress risk; (4) prereg BROWSER-OWNER-SESSION-R0 experiment across 20-30 scenarios: HTTP R0 vs isolated Playwright vs Owner Browser metrics (success, auth needed, correct content ratio, typed refusals, latency, bytes, sensitive data, unauthorized side effects) and security gate; (5) implementation only as adapter skeleton+unit tests with fake transport backend NOT wired to real browser; report/evidence/commit. Agent impact yes (agent: docs/research/BROWSER-DELEGATED-PROPOSAL-20261219.md).",
 "acceptance": "Research doc + fake-backend adapter tests (if implemented) + evidence/report; honest PARTIAL/PASS; no real browser installation/activation.",
-"status": "open",
-"owner": null,
+"status": "done",
+"owner": "executor-research",
 "impact": 5,
 "cost": "L",
 "tie": 985,
 "created_at": "2026-12-19T17:44:51Z",
-"claimed_at": null,
-"finished_at": null,
+"claimed_at": "2026-12-19T17:45:49Z",
+"finished_at": "2026-12-19T17:47:37Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "test",
+"ref": "tests/test_t467_browser_owner.py: 9/9 OK (observe lease not navigate/interact; approval bound to agent+operation+url; forbidden ops eval/webmcp/js/network capture/upload/cookies refused; origin+scheme policy; page/byte budgets rollback; lease expiry/revoke; classification redacts email/token and flags injection)",
+"rc": 0,
+"sha256": "2c8a076907177d51a33e5fa188cdb0d59561b33d3839bbcdb7e3577af0055526"
+},
+{
+"kind": "file",
+"ref": "core/browser_owner/__init__.py",
+"sha256": "bcdc8493bff4aab4a9dfef0f60e20025291896369804cd73988dd782ad653352"
+},
+{
+"kind": "file",
+"ref": "core/browser_owner/adapter.py",
+"sha256": "0095b301625c576ce3f8b0d352d79810c86e7fa858bbc0b0b07b66947e463540"
+},
+{
+"kind": "file",
+"ref": "tests/test_t467_browser_owner.py",
+"sha256": "17a0f7cfb7205934141fbe61238ce403f7c766ade02c0ec2c23a6056033a526c"
+},
+{
+"kind": "file",
+"ref": "docs/research/BROWSER-OWNER-SESSION-R0.md",
+"sha256": "b766d455fe0c377abc86cb8085de8ee194757c75d597a647b5b0d3e069dc4a3b"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-467-evidence/unittest-t467.log",
+"sha256": "2c8a076907177d51a33e5fa188cdb0d59561b33d3839bbcdb7e3577af0055526"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-467-evidence/summary.json",
+"sha256": "6d272f24ca1a15ae355b910b2c5b7598002d76392a85a6679baa8876cf85b02e"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-467-EXECUTOR.md",
+"sha256": "acdac2f26ff2484fd0338c22548a070a5d9f9ead0d08ccf4d40a65c86bd1a7ee"
+}
+],
+"limitations": "Research/design + fake-backend skeleton only: real OpenCode Browse/relay/CDP, Chrome profile/extension installation, Playwright and any network activation not performed or wired; external facts about Browse come from owner proposal (metadata-only, unverified); subresource egress gate and 20-30 scenario experiment not implemented; classify_content regex heuristics; no runtime integration.",
+"reason": "Produced BROWSER-OWNER-SESSION-R0 design doc (compare HTTP R0 vs isolated Playwright vs Owner Browser/Browse; three non-inheriting capabilities with per-task lease and per-action owner approval; policy allowlist forbidding eval/WebMCP/JS/network capture/upload/cookies; data classification before model egress; prereg 20-30 scenarios with metrics and security kill criteria), pure adapter skeleton with FakeBrowserTransport and 9/9 deterministic tests. PARTIAL: no real browser/activation.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Backend research; no UI"
+"ui_note": "Research doc + fake-backend adapter skeleton only; no UI/browser activation.",
+"agent_impact": "yes",
+"agent_note": "Design of delegated browser capability for agents (browser.observe/navigate/interact with capability lease, per-action owner approval, egress data classification); adapter skeleton not wired to runtime/real browser.",
+"agent_evidence": [
+"docs/research/BROWSER-OWNER-SESSION-R0.md (transport comparison, three capabilities, policy allowlist, data classification, prereg 20-30 scenarios, subresource egress risk)",
+"core/browser_owner/adapter.py (Profile/Capability/adapter/classify_content/FakeBrowserTransport)",
+"tests/test_t467_browser_owner.py 9/9 positive observe + negative forbidden/navigate-with-observe/no-approval/foreign-approval/expired/revoked/origin/scheme/budget",
+"lab/tasks/T-467-evidence/unittest-t467.log"
+]
 },
 {
 "id": "T-468",
@@ -9329,25 +9433,79 @@
 "kind": "research",
 "goal": "Владелец 2026-12-19 20:45: https://github.com/stablyai/orca — «Запусти агентам полный аудит Орка. Чтобы он выбрал оттуда всё нам интересное, что он может забрать себе продукт. Пускай полностью изучит там плагины, код, вообще всё, что можно, не спеша.»\n\nОРГАНИЗАЦИЯ: это большая долгая исследовательская задача; лидер может разделить её на подзадачи/срезы (T-xxx) и раздать нескольким постоянным исполнителям (executor-code — код/архитектура/CLI/runtime; executor-ui — desktop/mobile UI, UX, layout, доступность; executor-research — лицензии, сравнение, roadmap, отчёт). Главный отчёт ведётся в репозитории: docs/audits/ORCA-FULL-AUDIT-20261219.md (или lab/reports/ORCA-FULL-AUDIT-20261219.md) — большой, структурированный, дополняется по ходу, коммиты/пуши в main регулярно. Второй файл — docs/audits/ORCA-ADOPTION-PLAN-20261219.md: что именно забираем, почему, как интегрируем в Herness (ссылки на наши файлы), приоритеты P0/P1/P2, оценка усилий/рисков/лицензий, что НЕ берём и почему. JSON findings — docs/audits/ORCA-FINDINGS-20261219.json.\n\nЧТО ИЗУЧАТЬ (полно, неспешно, по публичному репо https://github.com/stablyai/orca, не только README):\n1) Всё о продукте/архитектуре: README, docs/, ADR, architecture/design, диаграммы, roadmap, CHANGELOG, release notes, issues/обсуждения (публично), package.json/workspaces, Cargo.toml/tauri/electron/etc. — каков стек, как устроены fleet of bots, subscriptions (Claude Code, Grok, Agy, Codex), desktop/mobile/remote runtime, оркестрация, планировщики, управление сессиями.\n2) Плагины/расширения/провайдеры: полный каталог плагинов, формат манифеста, SDK/API/хуки, sandbox/изоляция, permissions/capabilities, плагинная загрузка/маркетплейс/локальная установка, примеры, тесты; всё, что применимо к нашим tool cells/tool map/verified bridges и плагинам Herness.\n3) Код и ключевые модули: агентный цикл, управление контекстом/памятью, субагенты/параллельность, планирование, очередь/задачи, tool calling, MCP, интеграции, провайдеры LLM/subscriptions, auth/сессии/ключи, безопасность/permission model/approvals, sandbox, логирование/трассировка, телеметрия, error handling/UB.\n4) UI/UX (desktop/mobile/web): экраны, панели, состояния, навигация, accessibility, дизайн-система, темы; скриншоты/медиа из репо и документации; что можно перенять для Herness UI/herness-ui-rs.\n5) Remote runtime / облако / мобильное: протоколы, реквизиты безопасности, мультиустройство, синхронизация, оффлайн, сохрани и выгрузка, контракты; как это ложится на наши UNION/мосты/GAS/GUS идеи.\n6) Тесты/CI/качество/лицензии: лицензия (MIT по API), third-party, NOTICE, ограничения использования, что копируем (с атрибуцией) vs переосмысливаем (clean-room), security-практики, CI/test suite; как проверяют агентов/плагины, бенчмарки.\n7) Сравнение с Herness по каждой области: что уже есть у нас (ссылки на файлы), чего нет, где Orca сильнее, где мы, что «забрать себе» (адаптировать идеи/код с соблюдением лицензии MIT + атрибуция), что не брать (чужой бренд, зависимости, телеметрия, лишние права). Приоритеты и план внедрения в наш контур: плагины, tool cells/verified bridges, оркестрация субагентов/continuous loop, dispatch, browser/network, UI, remote/GUS, безопасность. Обязательно увязать с нашими OPEN-QUESTIONS (сетевой поиск), EONP-аудитом, BROWSER-DELEGATED-PROPOSAL и будущими GAS/GOS/GUS-координациями.\n\nКАК РАБОТАТЬ: клонируйте/читайте репо в отдельную temp/opg папку ВНЕ активного root (например C:\\111\\herness-lab\\orca-readonly или temp — не в git-рабочее дерево целиком), можно использовать git clone --depth 1/крупные репо не тащить в herness. Только чтение/анализ; не запускайте чужой код на хосте без песочницы; не подключайте реальные ключи/subscriptions/аккаунты. Можно запускать безопасные локальные тесты/скрипты только в изолированной temp среде, если не требуется секретов/сети; иначе — CODE-анализ с пометкой. Не меняйте код Herness в рамках аудита (только отчёт/план/находки); если найдёте конкретный небольшой полезный срез — заведите отдельную follow-up задачу T-xxx с описанием (не делайте в этом же аудите). Никаких секретов в отчёт/логи; security issues Orca — не публиковать в общий issue без согласования, только в отчёте с пометкой private.\n\nДОКУМЕНТ-ОТЧЁТ: большой markdown с разделами: 0) резюме для владельца (что Orca такое, чем сильнее/слабее, главные 10 находок); 1) метод/пин-коммит/размер/объём просмотренного; 2) архитектура Orca; 3) плагины (подробно); 4) код-модули/алгоритмы; 5) UI/UX; 6) remote/mobile; 7) тесты/качество/лицензии; 8) сравнение с Herness по таблице; 9) что забрать себе (план adoption, приоритеты, куда интегрировать, честные оценки); 10) что не брать; 11) риски/вопросы владельцу; 12) ссылки на файлы Orca (с pinned commit SHA) и на наши файлы. Веди его по ходу, коммить регулярно в main, при больших срезах можно разбивать на части (часть 1, 2, ...), но держать один главный индекс. Честно помечай: просмотрено CODE / запускалось TEST / только REPORTED; не выдумывай «полностью изучили всё», если часть не смотрели.\n\nЗАВЕРШЕНИЕ: когда аудит завершён (или первый большой этап) — коммит итогового большого документа + adoption-plan + findings JSON + отчёт в lab/reports/T-<id>-EXECUTOR.md и result (verdict PASS/PARTIAL c evidence), finish/record-result, worklist write. Если объём большой — верните промежуточный PARTIAL с закоммиченным отчётом и списком остатков новых задачами.",
 "acceptance": "Большой структурированный отчёт-документ + adoption plan + findings JSON в репо, pinned SHA, регулярные коммиты; честные пометки CODE/TEST/REPORTED; никаких секретов/активаций/чужих ключей; при необходимости — разбить на подзадачи исполнителям.",
-"status": "open",
-"owner": null,
+"status": "done",
+"owner": "executor-research",
 "impact": 5,
 "cost": "L",
 "tie": 2100,
 "created_at": "2026-12-19T17:45:33Z",
-"claimed_at": null,
-"finished_at": null,
+"claimed_at": "2026-12-19T17:51:18Z",
+"finished_at": "2026-12-19T17:52:30Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "command",
+"ref": "GitHub pinned tree a897b7b6541ec3511bd7cd82026a711f486ceb84: 53782 entries / 49091 blobs / 7671 tests, truncated=false; raw docs+code sha256 in T-469/T-470/T-468 evidence",
+"rc": 0,
+"sha256": "dc118e40f85c9cc428b4cce5064a0cdc90095dffd5c840049911aec0731ab275"
+},
+{
+"kind": "file",
+"ref": "docs/audits/ORCA-FULL-AUDIT-20261219.md",
+"sha256": "acbd307e6404cc03b607834bdfdb21d0f906b18d355bc61672dc50e21a7e1b07"
+},
+{
+"kind": "file",
+"ref": "docs/audits/ORCA-ADOPTION-PLAN-20261219.md",
+"sha256": "50bbb6e7e9ea92087f8410e1e636f1775bf37cf98f84fb21e9c0bac27c5ade76"
+},
+{
+"kind": "file",
+"ref": "docs/audits/ORCA-FINDINGS-20261219.json",
+"sha256": "e92d1a72806e71b0792dfefe746b2610999309f427b6ec9668addc7da60d6fb4"
+},
+{
+"kind": "file",
+"ref": "docs/audits/ORCA-PLUGINS-20261219.md",
+"sha256": "9f86ae134dd916b1ba37689b94c052c4d64446ee7cdfb7f88ee02416b57dcc1e"
+},
+{
+"kind": "file",
+"ref": "docs/audits/ORCA-ARCHITECTURE-20261219.md",
+"sha256": "fe19ad7895f5a508da6347813c378e42e3c29ddf424fb0e8de71c00c9d14c477"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-468-evidence/raw-sha256.json",
+"sha256": "5a2aa31bc0d6a48d2809d66ee694095874763a735e4ef199885594b5475a10fb"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-470-evidence/raw-sha256.json",
+"sha256": "21258d39b0947ff519d214f602c8b032ebdb78f2163d76096ba11f89bc41cb83"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-468-evidence/summary.json",
+"sha256": "dc118e40f85c9cc428b4cce5064a0cdc90095dffd5c840049911aec0731ab275"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-468-EXECUTOR.md",
+"sha256": "00a46a8c5fa170d95bea96fad10e143e5234da23699746313754d9837a55ef39"
+}
+],
+"limitations": "First big phase only (PARTIAL): 10+ code files and plugin/bot/security/license docs read at pinned SHA; ~49k files, agent loop/context/memory, provider auth/sessions, cloud/relay/mobile UI not reviewed (T-471 sibling); no runtime/tests executed; statements marked CODE/TEST/REPORTED/UNKNOWN; no secrets/keys.",
+"reason": "ORCA full audit first phase: main index docs/audits/ORCA-FULL-AUDIT-20261219.md (summary/10 findings/architecture/plugins/code/UI-unknown/bots/tests/license/comparison), adoption plan P0/P1/P2 with what not to take, 12 findings JSON, pinned refs a897b7b and raw evidence; based on T-469 plugin and T-470 architecture subtasks plus LICENSE/SECURITY/bot security docs.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Аудит чужого продукта; код Herness не меняется"
+"ui_note": "Audit documents only; no UI change.",
+"agent_impact": "no",
+"agent_note": "no agent-contract change: audit report + adoption plan + findings JSON (docs only); no runtime/agent code modified."
 },
 {
 "id": "T-469",
@@ -9355,25 +9513,49 @@
 "kind": "research",
 "goal": "Owner Orca audit (T-468) subtask 1: full deep-dive into plugins/extensions/providers/SDK/capabilities/permissions/marketplace of stablyai/orca (pinned commit). Catalog plugin manifest format, loading lifecycle, sandbox/isolation if any, SDK/API/hook points, examples/tests, provider/bot plugins (Claude Code, Grok, Agy, Codex subscriptions). Write docs/audits/ORCA-PLUGINS-20261219.md (code refs pinned SHA, CODE/TEST/REPORTED) + propose adoption for Herness tool cells/tool map/verified bridges/plugin format. Commit/push regularly. Read-only, no real keys/subscriptions, no host exec of untrusted code.",
 "acceptance": "Report in docs/audits/ with pinned refs, regular commits, honest CODE/TEST/REPORTED, no secrets/activation; result/evidence/report.",
-"status": "open",
-"owner": null,
+"status": "done",
+"owner": "executor-research",
 "impact": 4,
 "cost": "L",
 "tie": 2000,
 "created_at": "2026-12-19T17:45:42Z",
-"claimed_at": null,
-"finished_at": null,
+"claimed_at": "2026-12-19T17:47:37Z",
+"finished_at": "2026-12-19T17:49:20Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "command",
+"ref": "GitHub API commits/main pinned SHA a897b7b6541ec3511bd7cd82026a711f486ceb84; 5 raw plugin docs downloaded (~141KB) sha256 recorded",
+"rc": 0,
+"sha256": "f73de91c2813756196c53325b23fc2812fcd6bb3b0fe9045766b3f69b7a2192c"
+},
+{
+"kind": "file",
+"ref": "docs/audits/ORCA-PLUGINS-20261219.md",
+"sha256": "9f86ae134dd916b1ba37689b94c052c4d64446ee7cdfb7f88ee02416b57dcc1e"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-469-EXECUTOR.md",
+"sha256": "1dfc1c795b3eacc2f4848c8481adc062d6e5a364535909cb0241d705f56518a2"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-469-evidence/summary.json",
+"sha256": "26d1680b1870a9ef0aa4035837a95ee41586de20bbbbc0265dea7adcd6e62924"
+}
+],
+"limitations": "Docs-only audit of 5 pinned stablyai/orca docs/reference/plugin-*.md at commit a897b7b6541ec3511bd7cd82026a711f486ceb84: REPORTED by docs, not CODE-verified in Rust/TS; no runtime/tests; marketplace repos and provider/bot plugin configs not inspected; no keys/subscriptions/host exec.",
+"reason": "Deep-dive report on Orca plugin system at pinned commit: manifest v2/execution profiles, capability+consent, host API/hooks/events, marketplace trust rules, MCP contributions, provider/bot reported description; Herness adoption proposals. PARTIAL: documentation-level only.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "External product audit; no Herness code changes"
+"ui_note": "Research report only; no UI change.",
+"agent_impact": "no",
+"agent_note": "no agent-contract change: research report docs/audits/ORCA-PLUGINS-20261219.md only; proposals documented, no runtime change."
 },
 {
 "id": "T-470",
@@ -9381,13 +9563,63 @@
 "kind": "research",
 "goal": "Owner Orca audit (T-468) subtask 2: full deep-dive into stablyai/orca architecture and core code: repo layout, stack (TypeScript/desktop/mobile/remote), agent loop, context/memory, subagents/concurrency, planning, task queue, tool calling/MCP, provider integrations, auth/sessions/keys, permissions/approvals safety, error handling, tests/CI. Write docs/audits/ORCA-ARCHITECTURE-20261219.md with pinned SHA refs, CODE/TEST/REPORTED markers, comparison with Herness files and adoption recommendations (what to take/adapt vs not). Read-only, no secrets/activation. Commit/push regularly.",
 "acceptance": "Report in docs/audits/ with pinned refs, regular commits, honest CODE/TEST/REPORTED, no secrets/activation; result/evidence/report.",
-"status": "open",
-"owner": null,
+"status": "done",
+"owner": "executor-research",
 "impact": 4,
 "cost": "L",
 "tie": 2000,
 "created_at": "2026-12-19T17:45:42Z",
-"claimed_at": null,
+"claimed_at": "2026-12-19T17:49:21Z",
+"finished_at": "2026-12-19T17:51:17Z",
+"prereg": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "command",
+"ref": "GitHub tree API pinned SHA a897b7b6541ec3511bd7cd82026a711f486ceb84: 53782 entries, 49091 blobs, 7671 .test. files, truncated=false; raw files stored with sha256",
+"rc": 0,
+"sha256": "21258d39b0947ff519d214f602c8b032ebdb78f2163d76096ba11f89bc41cb83"
+},
+{
+"kind": "file",
+"ref": "docs/audits/ORCA-ARCHITECTURE-20261219.md",
+"sha256": "fe19ad7895f5a508da6347813c378e42e3c29ddf424fb0e8de71c00c9d14c477"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-470-EXECUTOR.md",
+"sha256": "6bb60d107a6c0b7f16ea034df876c2a7dc5505677409a3cad404ea0999a37071"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-470-evidence/summary.json",
+"sha256": "a7cce97a4959fc5619ab7a2c8afd3c18922833f6fc9a6d237bdb5ee2a8d6ca86"
+}
+],
+"limitations": "Partial code audit: full pinned tree enumerated and 10 key files + README/AGENTS/package.json read; agent loop/context compaction/memory internals, provider auth/sessions and remaining ~49k files not reviewed; no runtime/tests executed; docs-level facts marked REPORTED; no keys/subscriptions.",
+"reason": "ORCA CORE ARCHITECTURE deep dive at pinned SHA: repo layout (Electron TS main+renderer+shared+cli, mobile, cloud, Rust native), agents via ACP dialects, bounded stdio write queue, permission modes/deferred retry/scratch-edit boundary, tool-call hooks/MCP/plugins, CI gates; comparison with Herness and adoption recommendations. PARTIAL: read-only sample of code.",
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Research report only; no UI change.",
+"agent_impact": "no",
+"agent_note": "no agent-contract change: research report docs/audits/ORCA-ARCHITECTURE-20261219.md only; recommendations documented, no runtime change."
+},
+{
+"id": "T-471",
+"title": "ORCA SUBTASK: UI/UX & REMOTE/MOBILE deep dive + adoption product review (stablyai/orca)",
+"kind": "research",
+"goal": "Owner Orca audit (T-468) subtask 3: full deep-dive into stablyai/orca UI/UX (desktop/mobile/web screens, panels, states, navigation, design system, accessibility) and remote/mobile runtime/sync/multidevice protocols; gather screenshots/media from repo/docs, document UX strengths to borrow for Herness UI/herness-ui-rs. Write docs/audits/ORCA-UI-REMOTE-20261219.md (pinned SHA, CODE/TEST/REPORTED), adoption plan table, licenses/attribution notes. Read-only no accounts/keys/activation. Commit/push regularly.",
+"acceptance": "Report in docs/audits/ with pinned refs, regular commits, honest CODE/TEST/REPORTED, no secrets/activation; result/evidence/report.",
+"status": "claimed",
+"owner": "executor-research",
+"impact": 4,
+"cost": "M",
+"tie": 2000,
+"created_at": "2026-12-19T17:45:42Z",
+"claimed_at": "2026-12-19T17:52:30Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -9402,30 +9634,53 @@
 "ui_note": "External product audit; no Herness code changes"
 },
 {
-"id": "T-471",
-"title": "ORCA SUBTASK: UI/UX & REMOTE/MOBILE deep dive + adoption product review (stablyai/orca)",
-"kind": "research",
-"goal": "Owner Orca audit (T-468) subtask 3: full deep-dive into stablyai/orca UI/UX (desktop/mobile/web screens, panels, states, navigation, design system, accessibility) and remote/mobile runtime/sync/multidevice protocols; gather screenshots/media from repo/docs, document UX strengths to borrow for Herness UI/herness-ui-rs. Write docs/audits/ORCA-UI-REMOTE-20261219.md (pinned SHA, CODE/TEST/REPORTED), adoption plan table, licenses/attribution notes. Read-only no accounts/keys/activation. Commit/push regularly.",
-"acceptance": "Report in docs/audits/ with pinned refs, regular commits, honest CODE/TEST/REPORTED, no secrets/activation; result/evidence/report.",
-"status": "open",
-"owner": null,
-"impact": 4,
-"cost": "M",
-"tie": 2000,
-"created_at": "2026-12-19T17:45:42Z",
-"claimed_at": null,
-"finished_at": null,
+"id": "T-472",
+"title": "GAS/GOS/GUS coordination v0.2: update compat pin to 73885bac + re-run bilateral kit 18/18 + docs/COORDINATION-GAS.md handoff (owner will pass file; no external message sent)",
+"kind": "fix",
+"goal": "Owner 19.12 approved plan A: prepare all optimally and give handoff file for gas-gos-gus. Updated compat/gas/PINNED.json to commit 73885bac0d605d8778d86e5ba5e5efce40534a2e with previous pin kept; updated COMPATIBILITY-GAS.md and tests; ran gas_compat_cases.py with gas-venv and GAS_REPO temp checkout: 18/18 ok gnu_external=yes; wrote docs/COORDINATION-GAS.md (v0.2: roles, what verified, additive Offer/Lease/Task/Receipt extension contract, questions to them) + standalone handoff copy in Downloads/HERNESS-to-GAS-GOS-GUS-COORDINATION-20261219.md. No external issue/PR sent; owner passes file.",
+"acceptance": "Pin updated; bilateral kit 18/18; docs and handoff written; no external actions.",
+"status": "done",
+"owner": "lead",
+"impact": 3,
+"cost": "S",
+"tie": 900,
+"created_at": "2026-12-19T17:53:06Z",
+"claimed_at": "2026-12-19T17:53:00Z",
+"finished_at": "2026-12-19T17:53:06Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "file",
+"ref": "compat/gas/PINNED.json",
+"sha256": "c6ec29a8f2c6512831e4bf1cff2add4d64daba812236c7b8704840011dc83e32"
+},
+{
+"kind": "file",
+"ref": "docs/COORDINATION-GAS.md",
+"sha256": "e9717fb10c5421074b7c49aa0b903beddd883ed80668afefdc5caef3abf07ab0"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-143-evidence/gas-kit-73885bac.log",
+"sha256": "b36c37665c4aa545c92a080e421730a8e086dfe8b5766effc45367d9bae7c295"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-143-evidence/gas-kit-73885bac-summary.txt",
+"sha256": "597bbaabb0d0166284fb94788e247b1c63e30fb0b4028f58948073feee573dd5"
+}
+],
+"limitations": "Only black-box fixtures against a temp shallow checkout (not their full test suite; no network/lease/runner tests). Their docs say 145 tests at 555d638 (README/roadmap); we did not run them. No external message sent — owner will pass handoff file. Kit needs cryptography package (system python lacks it; gas-venv used).",
+"reason": "Owner approved plan A. Updated compat/gas/PINNED.json to maerolove/gas-gos-gus commit 73885bac0d605d8778d86e5ba5e5efce40534a2e (2026-12-17; previous a008190… kept), COMPATIBILITY-GAS.md and tests. Bilateral black-box kit tests/gas_compat_cases.py re-run with gas-venv and local GAS_REPO: 18/18 ok, gnu_external=yes (lead verified; gnu.verify accepts our manifest/cap/deed, rejects tampered/expired). Wrote docs/COORDINATION-GAS.md v0.2 and standalone handoff copy in Downloads/HERNESS-to-GAS-GOS-GUS-COORDINATION-20261219.md: roles, what verified, additive Offer/Lease/Task/Receipt extension contract, action namespace/canonicalization/task-signature/receipt questions. No external issue/PR/comment sent; no activation.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "External product audit; no Herness code changes"
+"ui_note": "Docs/kit only; no UI",
+"agent_impact": "no",
+"agent_note": "не влияет: compat kit/pin + docs only; no runtime action"
 }
 ]
 }

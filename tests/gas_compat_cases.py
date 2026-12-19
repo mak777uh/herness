@@ -213,7 +213,7 @@ def main() -> int:
           pcap.get("action") not in ALLOWED_ACTIONS and pman.get("schema") == "herness.provider.v1")
 
     # 6. Pinned commit, drafts, docs, task-gap; CI offline.
-    check("PINNED.json: commit/license/attribution", pinned_commit == "a008190d63ea15535a65c5325774a802f1006c9d"
+    check("PINNED.json: commit/license/attribution", pinned_commit == "73885bac0d605d8778d86e5ba5e5efce40534a2e"
           and pinned.get("license") == "Apache-2.0" and pinned.get("herness_license") == "MIT")
     docs = (ROOT / "docs" / "COMPATIBILITY-GAS.md").read_text(encoding="utf-8")
     drafts = ROOT / "compat" / "gas" / "drafts"

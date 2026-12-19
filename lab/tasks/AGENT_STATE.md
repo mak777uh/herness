@@ -1,18 +1,17 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T17:44:23Z`; задач: 177; open: 5; active: 4; blocked: 62; done: 106; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T17:53:06Z`; задач: 178; open: 0; active: 4; blocked: 62; done: 112; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-468` — ORCA FULL AUDIT (owner 19.12): полный неспешный аудит stablyai/orca — код, плагины, архитектура, функции, платформа desktop/mobile/remote и bots/subscription; выбрать всё интересное для Herness и предложить как забрать себе (отчёт + план + прототип-срезы)
-- acceptance: Большой структурированный отчёт-документ + adoption plan + findings JSON в репо, pinned SHA, регулярные коммиты; честные пометки CODE/TEST/REPORTED; никаких секретов/активаций/чужих ключей; при необходимости — разбить на подзадачи исполнителям.
+- готовых open-задач нет; см. вопросы и blocked.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
 - `T-447` — N-008 egress gateway + T-429 deterministic corpus stabilization: make web_search R0 deterministic tests green and add gateway classification/data lineage/metrics (owner: executor-ui)
 - `T-450` — P1 web_search Q5/Q6: cache + TTL + freshness metadata helper (content digest, fetched_at, ttl, stale detection, no PII in keys) (owner: executor-code)
-- `T-462` — AUD-001 P1 (T-456 follow-up): fix tests/t347_acceptance_cases.py red after T-377 ui_evidence gate (fixture ui_sub lacks visual/interaction/usability/live CUA evidence); align fixture with T-377 contract without weakening gate (owner: executor-research)
+- `T-471` — ORCA SUBTASK: UI/UX & REMOTE/MOBILE deep dive + adoption product review (stablyai/orca) (owner: executor-research)
 
 ## Вопросы, требующие ответа
 

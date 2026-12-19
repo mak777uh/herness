@@ -1,0 +1,20 @@
+[ok] наш verifier: GAS manifest/capability/deed/task positive
+[ok] GAS fixture: manifest extension herness/cell/law/policy digests; capability action=docs
+[ok] task fixture: GAS-поля + capability_hash; GAS task не подписан (finding)
+[ok] keys: только публичные base64, без private key; fixtures без секретов
+[ok] наш verifier negative: tampered manifest/capability/deed → fail
+[ok] pinned GAS commit совпадает с PINNED.json
+[ok] двусторонне: gnu.* принимает committed manifest/capability/deed
+[ok] двусторонне negative: gnu.* отвергает tampered manifest/capability/deed
+[ok] наши generated GAS fixtures: наш verifier positive (manifest/cap/deed/task)
+[ok] наш verifier: expired capability → fail
+[ok] двусторонне: gnu.* принимает наши generated manifest/cap/deed; expired → fail
+[ok] herness provider fixtures: наш verifier принимает manifest/capability
+[ok] несовместимость зафиксирована: provider action не входит в GAS ALLOWED_ACTIONS; manifest не GAS-схемы
+[ok] PINNED.json: commit/license/attribution
+[ok] drafts: issue/PR для gas-gos-gus и herness; не отправлены (локальные черновики)
+[ok] COMPATIBILITY-GAS.md: pinned commit, kit, tests, no-certification/security note
+[ok] GAS task: в pinned commit нет криптографического verifier (только структурная проверка)
+[ok] CI offline: внешняя gnu.* часть не требует сети/загрузок; при отсутствии checkout — skip
+
+T-143: 18/18 ok; провалов: 0; gnu_external=yes
