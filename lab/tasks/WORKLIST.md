@@ -1,23 +1,21 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T07:48:10Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T07:48:56Z`.
 
 ## Сводка
 - всего задач: 136
-- open: 42; active: 2; blocked: 62; done: 30
+- open: 41; active: 3; blocked: 62; done: 30
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-429` — P0 network search R0 (owner 19.12 validation): minimal host fetch/broker search/open/extract with per-run namespace, pinned peer, allowlist, redirect recheck, provenance/limits; S4 prereg + negative matrix
-  - goal: Owner 19.12.2026: grants full validation to lead for agent coding/search/file-write — do not block on old read-only owner-gated decisions; implement ASAP or reorder queue. Scope for this slice only: P0 network search R0 (owner 19.12 validation): minimal host fetch/broker search/open/extract with per-run namespace, pinned peer, allowlist, redirect recheck, provenance/limits; S4 prereg + negative matrix. Preserve typed refusals, bounds, evidence, rollback; no secret/key handling.
-  - acceptance: Minimal working slice with tests incl negative controls, evidence, report, commit; lead reviews and deploys via active-guard. No new permanent agents/cells.
+- `T-252` — P1 Dev-режим write/shell (owner 19.12 validated: enable coding/write/search in stages)
+  - goal: Owner 19.12.2026: validates lead to let agent write files/code/search and reorders queue; old D-27 owner-q1 block removed for dev-mode coding contour. Start with bounded coding loop + independent verification; preserve owner-gated production/secrets.
+  - acceptance: Legacy-перенос: критерий приёмки не формализован; подтвердить критерий и владельца до взятия (старые completed не переписываются).
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-429` · impact 5 · S · tie 998 — P0 network search R0 (owner 19.12 validation): minimal host fetch/broker search/open/extract with per-run namespace, pinned peer, allowlist, redirect recheck, provenance/limits; S4 prereg + negative matrix
-  - acceptance: Minimal working slice with tests incl negative controls, evidence, report, commit; lead reviews and deploys via active-guard. No new permanent agents/cells.
 - `T-252` · impact 5 · M · tie 997 — P1 Dev-режим write/shell (owner 19.12 validated: enable coding/write/search in stages)
   - acceptance: Legacy-перенос: критерий приёмки не формализован; подтвердить критерий и владельца до взятия (старые completed не переписываются).
 - `T-424` · impact 5 · L · tie 960 — Evidence truth R1: proof states + validate content hashes, append-only supersedes old results, verification_record digest, verify_claims/journal SKIP/UNKNOWN nonzero, portable refs, T-338 result
@@ -105,6 +103,7 @@
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-428` — P0 file-write R0 (owner 19.12 validation): anchored write/create/patch proposal in isolated workspace with base_hash, rollback/snapshot, typed refusal; no host shell · owner: qwen-filewrite · status: claimed
+- `T-429` — P0 network search R0 (owner 19.12 validation): minimal host fetch/broker search/open/extract with per-run namespace, pinned peer, allowlist, redirect recheck, provenance/limits; S4 prereg + negative matrix · owner: qwen-search · status: claimed
 
 ## Заблокированные и вопросы
 

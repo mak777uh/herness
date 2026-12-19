@@ -1,16 +1,17 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T07:48:10Z`; задач: 136; open: 42; active: 2; blocked: 62; done: 30; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T07:48:56Z`; задач: 136; open: 41; active: 3; blocked: 62; done: 30; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-429` — P0 network search R0 (owner 19.12 validation): minimal host fetch/broker search/open/extract with per-run namespace, pinned peer, allowlist, redirect recheck, provenance/limits; S4 prereg + negative matrix
-- acceptance: Minimal working slice with tests incl negative controls, evidence, report, commit; lead reviews and deploys via active-guard. No new permanent agents/cells.
+- `T-252` — P1 Dev-режим write/shell (owner 19.12 validated: enable coding/write/search in stages)
+- acceptance: Legacy-перенос: критерий приёмки не формализован; подтвердить критерий и владельца до взятия (старые completed не переписываются).
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
 - `T-428` — P0 file-write R0 (owner 19.12 validation): anchored write/create/patch proposal in isolated workspace with base_hash, rollback/snapshot, typed refusal; no host shell (owner: qwen-filewrite)
+- `T-429` — P0 network search R0 (owner 19.12 validation): minimal host fetch/broker search/open/extract with per-run namespace, pinned peer, allowlist, redirect recheck, provenance/limits; S4 prereg + negative matrix (owner: qwen-search)
 
 ## Вопросы, требующие ответа
 
