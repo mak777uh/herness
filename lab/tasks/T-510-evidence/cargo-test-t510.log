@@ -1,0 +1,37 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling thiserror v2.0.21
+   Compiling windows_x86_64_msvc v0.52.6
+   Compiling num-traits v0.2.19
+   Compiling polycool v0.4.0
+   Compiling khronos_api v3.1.0
+   Compiling zerocopy v0.8.66
+   Compiling parking_lot_core v0.9.12
+   Compiling ahash v0.8.17
+   Compiling log v0.4.35
+   Compiling utf_types v1.0.0
+   Compiling litemap v0.8.3
+   Compiling unicode-general-category v1.1.0
+   Compiling unicode-segmentation v1.14.0
+   Compiling scopeguard v1.2.0
+error: linker `link.exe` not found
+  |
+  = note: program not found
+
+note: the msvc targets depend on the msvc linker but `link.exe` was not found
+
+note: please ensure that Visual Studio 2017 or later, or Build Tools for Visual Studio were installed with the Visual C++ option
+
+note: VS Code is a different product, and is not sufficient
+
+error: could not compile `num-traits` (build script) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `windows_x86_64_msvc` (build script) due to 1 previous error
+error: could not compile `quote` (build script) due to 1 previous error
+error: could not compile `khronos_api` (build script) due to 1 previous error
+error: could not compile `ahash` (build script) due to 1 previous error
+error: could not compile `parking_lot_core` (build script) due to 1 previous error
+error: could not compile `thiserror` (build script) due to 1 previous error
+error: could not compile `proc-macro2` (build script) due to 1 previous error
+error: could not compile `zerocopy` (build script) due to 1 previous error
+error: could not compile `unicode-general-category` (build script) due to 1 previous error

@@ -1,0 +1,1 @@
+cargo test --bin herness-ui t510_timing -> failed to compile native build scripts (num-traits/windows_x86_64_msvc/ahash/...) because Visual C++ Build Tools MSVC linker is not installed in this environment; rustc present; syntax check with rustc reached unresolved serde import only (no syntax errors reported in metrics.rs).
