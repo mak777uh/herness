@@ -2874,9 +2874,11 @@ impl HerenessApp {
         match out.kind {
             auto_triage::TriageKind::Note => {
                 let title = if out.title.trim().is_empty() { "Заметка из чата".to_string() } else { out.title.trim().to_string() };
-                match self.knowledge_store.add_note(&title, text, vec!["auto-triage".to_string()], Vec::new(), vec![receipt_source_id.to_string()], "auto-triage") {
+                let project_for_note = self.current_main_id();
+                let root_goal: Vec<String> = self.goal_map.view(&project_for_note).ok().and_then(|v| v.root_id).into_iter().collect();
+                match self.knowledge_store.add_note(&title, text, vec!["auto-triage".to_string()], root_goal, vec![receipt_source_id.to_string()], "auto-triage") {
                     Ok(note) => {
-                        self.notes_notice = Some(format!("Авторазбор: сообщение сохранено как заметка «{}» (тег #auto-triage)", cells::truncate_title(&note.title, 46)));
+                        self.notes_notice = Some(format!("Авторазбор: сообщение сохранено как заметка «{}» (тег #auto-triage{})", cells::truncate_title(&note.title, 46), if note.goal_refs.is_empty() { "" } else { ", привязана к цели" }));
                         self.notes_selected = Some(note.id);
                     }
                     Err(e) => herness_ui::log_line(&format!("auto-triage: заметка не сохранена: {e}")),
@@ -2886,11 +2888,19 @@ impl HerenessApp {
                 let item_id = self.gtd.file.as_ref().and_then(|f| f.items.iter().rev().find(|i| i.parent_id == receipt_raw_id || i.parent_id == receipt_source_id || i.id == receipt_raw_id || i.id == receipt_source_id).map(|i| i.id.clone()));
                 if let Some(item_id) = item_id {
                     match self.gtd.owner_correct(&item_id, gtd::Outcome::Task, "авторазбор: похоже на задачу (маркер императива)") {
-                        Ok(_) => self.notes_notice = Some(format!("Авторазбор: задача/решение добавлено во Входящие ({item_id}) — проверьте в «Входящих»")),
+                        Ok(_) => {}
                         Err(e) => herness_ui::log_line(&format!("auto-triage: решение task не записано: {e}")),
                     }
-                } else {
-                    herness_ui::log_line("auto-triage: item для задачи не найден во входящих (raw сохранён)");
+                }
+                // Also create a real board task (pending, normal priority) in current project.
+                let main_id = self.current_main_id();
+                let subject = cells::truncate_title(out.title.trim(), 90);
+                match self.board.create_for(&main_id, &subject, text, "normal", "auto-triage") {
+                    Ok(task) => {
+                        self.board_selected = Some(task.id.clone());
+                        self.notes_notice = Some(format!("Авторазбор: создана задача «{}» ({}) на доске", cells::truncate_title(&task.subject, 46), task.id));
+                    }
+                    Err(e) => herness_ui::log_line(&format!("auto-triage: задача на доске не создана: {e}")),
                 }
             }
             auto_triage::TriageKind::Ignore => {
