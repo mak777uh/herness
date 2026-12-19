@@ -382,7 +382,7 @@ def claim_next(board_path: str | Path, executor: dict, *, assignments_path: str 
                     "prompt": existing.get("prompt") or build_prompt(
                         executor, task, existing.get("assignment_id") or "", board_label=str(board_path))}
         done = _done_ids(board)
-        closed = {a.get("task_id") for a in assignments if a.get("event") == "closed"}
+        closed = {a.get("task_id") for a in assignments if a.get("event") in ("closed", "released")}
         taken = {a.get("task_id") for a in assignments
                  if a.get("event") in ("claimed", "assigned") and a.get("task_id")} - closed
         candidates = []

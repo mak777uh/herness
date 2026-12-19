@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-19T20:24:53.804280Z",
+  "finding": "persistent-executors were not actually working automatically: all three stuck claimed >1.5-3h; now released stale and reassigned fresh tasks",
+  "claimed": {
+    "T-361": {
+      "status": "claimed",
+      "owner": "room-ui",
+      "claimed_at": "2026-12-19T00:52:53Z",
+      "title": "Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144)"
+    },
+    "T-485": {
+      "status": "claimed",
+      "owner": "executor-research",
+      "claimed_at": "2026-12-19T20:23:17Z",
+      "title": "P0 BROWSER-OWNER-ADAPTER-R0: capability adapter for OpenCode Browse MCP (already installed in owner Chrome) — policy filter & observe/navigate/interact lease, no direct unrestricted MCP to agents"
+    },
+    "T-498": {
+      "status": "claimed",
+      "owner": "executor-ui",
+      "claimed_at": "2026-12-19T20:20:16Z",
+      "title": "P2 SUBAGENT-TREE-STEER-RESUME: pure subagent tree model per DSH subagent.md — lineage/root, continuable vs one-shot/external, send_message admission, running => steer, absent continuable => cold-resume, listDescendants/drain; fake transport tests"
+    },
+    "T-502": {
+      "status": "claimed",
+      "owner": "executor-code",
+      "claimed_at": "2026-12-19T20:20:16Z",
+      "title": "T-450a cache core split: deterministic TTL/digest/roundtrip core (no scrub) after T-450 claimed stall; scrub PII/path separately"
+    }
+  },
+  "gate": "DSH subagents are not resident between turns: script can claim/outbox but cannot call DSH send_message; lead wake must call send_message on existing executor-code/ui/research. Without that, board shows phantom busy while no turns run.",
+  "next": "On every DSH wake: call subagent_pulse --all --json (with --release-stale on heartbeat); for assigned:true existing subagents send_message(agent=<name>, message=<prompt>); execute task; finish -> next assignment"
+}
