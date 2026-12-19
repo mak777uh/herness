@@ -1,0 +1,28 @@
+{
+  "task": "T-451",
+  "date": "2026-12-19",
+  "tests": "16/16 OK",
+  "samples": {
+    "cp1251_html": {
+      "ok": true,
+      "charset": "cp1251",
+      "text_len": 13
+    },
+    "pdf": {
+      "ok": false,
+      "charset": null,
+      "text_len": null
+    },
+    "gzip": {
+      "ok": false,
+      "charset": null,
+      "text_len": null
+    }
+  },
+  "sha256": {
+    "core/web_content_extract.py": "985f988576952adfb777d2470e39cfcff08486a968adda7b6229b4b25abf3868",
+    "tests/test_t451_web_content_extract.py": "c87b2d4ca9f893a01760a6b87bab0ea9f0d665243ed86e3f4e09f7b27367ce84",
+    "lab/tasks/T-451-evidence/unittest-t451.log": "25a3d7954a62ee192e57c70cba64de0a36a57d324f831b70ed2907a27add7adb",
+    "lab/tasks/T-451-evidence/sample-extract.json": "79a2d3dfb4bd1d19c124879fc3b9c588c461be44fad1c51076414178b3ece773"
+  }
+}

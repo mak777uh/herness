@@ -1,0 +1,21 @@
+test_extract_or_refusal_dict_shapes (__main__.ExtractionJsonTests.test_extract_or_refusal_dict_shapes) ... ok
+test_basic_html_title_canonical_and_text (__main__.HtmlExtractTests.test_basic_html_title_canonical_and_text) ... ok
+test_cp1251_fallback_for_undeclared_russian (__main__.HtmlExtractTests.test_cp1251_fallback_for_undeclared_russian) ... ok
+test_empty_body (__main__.HtmlExtractTests.test_empty_body) ... ok
+test_header_charset_wins (__main__.HtmlExtractTests.test_header_charset_wins) ... ok
+test_malicious_markup_and_entities_not_emitted (__main__.HtmlExtractTests.test_malicious_markup_and_entities_not_emitted) ... ok
+test_max_bytes_refusal (__main__.HtmlExtractTests.test_max_bytes_refusal) ... ok
+test_max_chars_and_truncated_flag (__main__.HtmlExtractTests.test_max_chars_and_truncated_flag) ... ok
+test_meta_charset_detected_without_header (__main__.HtmlExtractTests.test_meta_charset_detected_without_header) ... ok
+test_plain_text_and_whitespace (__main__.HtmlExtractTests.test_plain_text_and_whitespace) ... ok
+test_script_style_iframe_object_svg_template_removed (__main__.HtmlExtractTests.test_script_style_iframe_object_svg_template_removed) ... ok
+test_unclosed_script_block_removed (__main__.HtmlExtractTests.test_unclosed_script_block_removed) ... ok
+test_unknown_charset_warns_and_falls_back (__main__.HtmlExtractTests.test_unknown_charset_warns_and_falls_back) ... ok
+test_utf8_and_windows1252 (__main__.HtmlExtractTests.test_utf8_and_windows1252) ... ok
+test_binary_nul_in_html_head_refused (__main__.RefusalTests.test_binary_nul_in_html_head_refused) ... ok
+test_pdf_gzip_zip_octet_refused (__main__.RefusalTests.test_pdf_gzip_zip_octet_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.009s
+
+OK

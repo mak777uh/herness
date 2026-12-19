@@ -1,0 +1,31 @@
+{
+  "cp1251_html": {
+    "ok": true,
+    "schema": "herness.web-extract.v1",
+    "text": "Русский текст",
+    "title": "Привет",
+    "canonical_url": "",
+    "charset": "cp1251",
+    "mime": "text/html",
+    "bytes_in": 195,
+    "chars_out": 13,
+    "truncated": false,
+    "warnings": []
+  },
+  "pdf": {
+    "ok": false,
+    "error": {
+      "code": "unsupported-binary",
+      "message": "PDF content is not text; refused (no OCR/PDF parser)",
+      "stage": "extract"
+    }
+  },
+  "gzip": {
+    "ok": false,
+    "error": {
+      "code": "unsupported-binary",
+      "message": "gzip archive content refused",
+      "stage": "extract"
+    }
+  }
+}

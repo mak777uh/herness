@@ -1,0 +1,19 @@
+test_case_default_ports_fragment (__main__.CanonicalizeTests.test_case_default_ports_fragment) ... ok
+test_idn_and_ipv6 (__main__.CanonicalizeTests.test_idn_and_ipv6) ... ok
+test_invalid_refused (__main__.CanonicalizeTests.test_invalid_refused) ... ok
+test_tracking_params_removed_and_query_sorted (__main__.CanonicalizeTests.test_tracking_params_removed_and_query_sorted) ... ok
+test_content_sha_dedup_across_urls (__main__.NormalizeResultsTests.test_content_sha_dedup_across_urls) ... ok
+test_injection_annotated_and_penalized_not_removed (__main__.NormalizeResultsTests.test_injection_annotated_and_penalized_not_removed) ... ok
+test_input_cap_and_args (__main__.NormalizeResultsTests.test_input_cap_and_args) ... ok
+test_invalid_and_tracking_hosts_dropped (__main__.NormalizeResultsTests.test_invalid_and_tracking_hosts_dropped) ... ok
+test_merge_unsafe_flag_and_determinism (__main__.NormalizeResultsTests.test_merge_unsafe_flag_and_determinism) ... ok
+test_simhash_near_dup_merges_but_different_does_not (__main__.NormalizeResultsTests.test_simhash_near_dup_merges_but_different_does_not) ... ok
+test_url_dedup_merges_sources_and_tracking (__main__.NormalizeResultsTests.test_url_dedup_merges_sources_and_tracking) ... ok
+test_injection_benign_vs_malicious (__main__.SanitizeAndInjectionTests.test_injection_benign_vs_malicious) ... ok
+test_sanitize_plain_text_no_markup (__main__.SanitizeAndInjectionTests.test_sanitize_plain_text_no_markup) ... ok
+test_sha_and_simhash (__main__.SanitizeAndInjectionTests.test_sha_and_simhash) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.045s
+
+OK

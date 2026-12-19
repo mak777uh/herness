@@ -1,0 +1,58 @@
+{
+  "verdict": "PASS",
+  "ui_impact": "no",
+  "ui_note": "Pure Python helper only; no UI change.",
+  "agent_impact": "yes",
+  "agent_note": "Agent-facing web content envelope gains typed extraction result (text/title/canonical_url/charset/truncated/warnings) and typed refusal codes for binary content.",
+  "agent_evidence": [
+    "core/web_content_extract.py extract/extract_or_refusal schema herness.web-extract.v1",
+    "tests/test_t451_web_content_extract.py 16/16: positive html/cp1251/plain extraction + negative PDF/gzip/zip/PNG/octet/invalid refused",
+    "lab/tasks/T-451-evidence/sample-extract.json"
+  ],
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "tests/test_t451_web_content_extract.py: 16/16 OK (HTML title/canonical, strip scripts/styles/nav/footer, cp1251/utf-8/cp1252/unknown charset, malicious markup neutralized, plain text, max_chars/max_bytes, PDF/gzip/zip/PNG json typed refusal, NUL head)",
+      "rc": 0,
+      "sha256": "25a3d7954a62ee192e57c70cba64de0a36a57d324f831b70ed2907a27add7adb"
+    },
+    {
+      "kind": "command",
+      "ref": "sample extract_or_refusal: cp1251 HTML ok with title+canonical; PDF/gzip typed unsupported-binary",
+      "rc": 0,
+      "sha256": "79a2d3dfb4bd1d19c124879fc3b9c588c461be44fad1c51076414178b3ece773"
+    },
+    {
+      "kind": "file",
+      "ref": "core/web_content_extract.py",
+      "sha256": "985f988576952adfb777d2470e39cfcff08486a968adda7b6229b4b25abf3868"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_t451_web_content_extract.py",
+      "sha256": "c87b2d4ca9f893a01760a6b87bab0ea9f0d665243ed86e3f4e09f7b27367ce84"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-451-evidence/unittest-t451.log",
+      "sha256": "25a3d7954a62ee192e57c70cba64de0a36a57d324f831b70ed2907a27add7adb"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-451-evidence/sample-extract.json",
+      "sha256": "79a2d3dfb4bd1d19c124879fc3b9c588c461be44fad1c51076414178b3ece773"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-451-evidence/summary.json",
+      "sha256": "ee98d53b46a047b3b6c868297ecdb7d35e6958e69920dd291b678b2651dc32d3"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-451-EXECUTOR.md",
+      "sha256": "193a55bf5b58f657cdba0616926d684a901ab3100fafe65a8ae3e4229f516d6f"
+    }
+  ],
+  "limitations": "Pure in-memory helper not wired into wsr0/web_search_r0. No network, no PDF/OCR/archive parsing (typed refusal). HTML tag stripping is regex heuristic, not an HTML5 parser. cp1251 fallback heuristic for Russian pages. No secrets/active root.",
+  "reason": "Implemented core/web_content_extract.py: HTML/plain extraction with charset detection (header/meta/utf-8/cp1251 fallback), script/style/nav/footer removal, title and canonical URL preservation, markup-neutralizing sanitization, max_bytes/max_chars caps, typed refusal for PDF/gzip/zip/images/octet/json and oversize; 16/16 tests + samples."
+}

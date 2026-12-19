@@ -1,0 +1,21 @@
+{
+  "task": "T-449",
+  "date": "2026-12-19",
+  "tests": "14/14 OK",
+  "sample_stats": {
+    "input": 5,
+    "dropped_invalid_url": 0,
+    "dropped_tracking_host": 1,
+    "merged_url_duplicates": 1,
+    "merged_content_duplicates": 0,
+    "merged_near_duplicates": 0
+  },
+  "sample_count": 3,
+  "unsafe_count": 1,
+  "sha256": {
+    "core/web_result_normalize.py": "5888e9746439fcfb22d8082734129f8cfe5bb63b373dd601e8a6d867a36412b0",
+    "tests/test_t449_web_result_normalize.py": "1dbf2b27846d7b32cde8553496e5dc33989855527944762e299e746567314d77",
+    "lab/tasks/T-449-evidence/unittest-t449.log": "72ea71a6beced60a8ede735d3fed777119d46258f5b61d9ff873bb5bbf25319d",
+    "lab/tasks/T-449-evidence/sample-normalize.json": "ee2f1c80cf0c8cea11ba1d45b943fa6dc488add970b49d3b12e16b96fa79eba4"
+  }
+}
