@@ -4868,6 +4868,15 @@ impl HerenessApp {
         self.history_draft = history_draft;
         self.knowledge_refs = knowledge_snapshot;
         if knowledge_clear_notice { self.knowledge_notice = None; }
+        if knowledge_action.is_none() {
+            if let Ok(raw) = std::env::var("HERNESS_UI_KNOWLEDGE_ACTION") {
+                let parts: Vec<&str> = raw.splitn(4, ':').collect();
+                if parts.len() == 4 {
+                    knowledge_action = Some((parts[0].to_string(), parts[1].to_string(),
+                        parts[2].to_string(), parts[3].to_string()));
+                }
+            }
+        }
         if let Some((kind, note_id, object_id, object_type)) = knowledge_action {
             let result = match kind.as_str() {
                 "confirm" => self.knowledge_refs.confirm_suggestion(
