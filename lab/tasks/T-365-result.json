@@ -1,0 +1,47 @@
+{
+  "verdict": "PASS",
+  "ui_impact": "no",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "tests/t365_scheduler_cases.py: 52/52 ok",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "tests/test_contracts.py existing regression: 2 unrelated pre-existing loopmod pin failures (W03/E-0206/E-0207), no existing code changed",
+      "rc": 1
+    },
+    {
+      "kind": "file",
+      "ref": "docs/INTERACTIVE-SCHEDULER-R0.md",
+      "sha256": "ad208f6be310f7bf80a865b5f0b4fb2757567d45c5dab0371a3621386d9cee49"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-365-SCHEDULER-R0.md",
+      "sha256": "091dd4c99bd813dbe63d47fc490ddaa61ca37f9655abeadd5fca8e8f9f89cbba"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-365-SCHEDULER-R0.json",
+      "sha256": "cae0fe4d80f77d0dd72b754c9c3b2017cf8e659be5c5fd8488e6555f29117c5e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-365-evidence/summary.json",
+      "sha256": "16a5bc2cdf4780d444516560b17c7c3ca6926c64db963733f026a358cc9ad168"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-365-evidence/scheduler-tests.log",
+      "sha256": "4a9a8aecabb08542b4ce6320a3f17bea4e85e1e485f860f33c464d3547106884"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-365-evidence/contracts-regression.log",
+      "sha256": "b1042fa49e41575192ac69a1047b2891138bc4d0dcd26d1242b313833567a125"
+    }
+  ],
+  "limitations": "Minimal shadow scheduler R0 in core/scheduler_r0.py: explicit H-015 states owner_turn/owner_waiting_for_answer/background_allowed/background_slice_running/interrupted/handoff_required/stopped_for_owner_decision; SchedulerState flags owner_turn_pending/assistant_response_pending/background_allowed/current_slice_id/pending_reply/unread_owner_msg/owner_presence_known/host_confirmed_idle/quiet_window_elapsed/epoch/owner_lease/slice budget/completed_ops; AttentionLease holder/since/ttl_s/last_heartbeat/generation with explicit TTL, active before expiry, current-generation heartbeat only, revoke generation++, late/expired cannot revive; owner message increments epoch, sets pending/unread/pending_reply, revokes lease, idle->owner_turn, mid-slice->interrupted keeping slice/completed_ops, stopped remains stopped; host_confirmed_idle+quiet_window_elapsed+owner_presence_known+no pending+no active lease+no slice required for background; quiet timer alone -> handoff/timer_not_proof; bounded slice 1..5 with quantum budget exhaustion; checkpoint clears slice preserves completed_ops; stop_for_owner_decision only explicit resume; total next_action -> Reply/Dispatch/TriageBatch(n<=5)/ExecuteQuantum/Listen, IntendedAction shadow=true executed=false; ShadowScheduler.decide logs intended_action in memory and mutates nothing; tests/t365_scheduler_cases.py 52/52 ok, py_compile ok; tests/test_contracts.py existing 2 unrelated pre-existing loopmod pin failures; pure shadow module NOT wired to task_loop/UI/host/runtime or persistent store; in-memory shadow history only; no real slice/worker/LLM/network/external send; fair alternation/aging not implemented (deterministic priority Dispatch->Triage->Execute->Listen, bounded one-quantum shape only); TTL caller supplied; owner presence proxy explicit host signals/lease, unknown->handoff; no new powers/agents/tools; no runtime CUA; active prod/root untouched."
+}

@@ -1,0 +1,54 @@
+[ok] seven explicit H-015 phase names
+[ok] default state is handoff, background false
+[ok] unknown state selects Listen/handoff_required (no dispatch)
+[ok] cannot start background from unknown
+[ok] active lease alone blocks background (Listen owner_present)
+[ok] owner message increments epoch and revokes lease
+[ok] owner message sets owner_turn pending/pending_reply/unread and no background
+[ok] late heartbeat with revoked generation cannot revive
+[ok] owner pending Reply has priority over Dispatch/Triage
+[ok] owner_waiting_for_answer has response pending and Reply
+[ok] quiet timer without host_confirmed_idle -> handoff/listen
+[ok] timer alone still cannot authorize background
+[ok] host idle without quiet window is still not background_allowed
+[ok] host-confirmed idle + quiet window -> background_allowed
+[ok] unknown owner presence -> handoff, no background
+[ok] lease active before deadline, expired at deadline
+[ok] current generation heartbeat extends before expiry
+[ok] old generation heartbeat rejected
+[ok] expired heartbeat rejected and never revives
+[ok] revoked lease holder none and old generation heartbeat rejected
+[ok] TTL must be explicit positive
+[ok] active lease revokes background_allowed even when host flags present
+[ok] Dispatch first when permitted ready task and free slot
+[ok] TriageBatch after no free slot and batch capped at 5
+[ok] TriageBatch honors smaller configured max
+[ok] TriageBatch when no ready task
+[ok] ExecuteQuantum claimed task when no dispatch/triage
+[ok] Listen when no work
+[ok] Reply beats Dispatch when response pending
+[ok] Reply beats Dispatch when unread owner msg
+[ok] shadow logs intended_action before any action and does not execute
+[ok] shadow decision is deterministic/repeatable without starting work
+[ok] bounded slice starts only after allowed gate
+[ok] cannot start second slice while running
+[ok] quantum decrements budget and retains completed op
+[ok] slice budget ends at zero and further quantum rejected
+[ok] slice finishes bounded and rechecks owner gate
+[ok] slice finish without host idle holds, never auto-background
+[ok] owner mid-slice -> interrupted with epoch++/lease revoked and kept slice
+[ok] interrupted holds new operations until safe boundary
+[ok] safe boundary clears slice, preserves confirmed op, yields to owner Turn
+[ok] stopped_for_owner_decision holds and block background
+[ok] owner msg while stopped keeps stopped phase and pending epoch
+[ok] explicit resume with pending owner goes to owner_turn, not background
+[ok] explicit resume with confirmed idle allows background again
+[ok] resume only from stopped
+[ok] handoff_required listens/no background
+[ok] owner message resolves handoff to owner_turn/Reply
+[ok] unknown presence stays handoff
+[ok] total selector covers all 7 phases with allowed shadow action
+[ok] shadow record JSON has intended_action/executed false/epoch
+[ok] shadow module imports no execution/network modules
+
+T-365 scheduler R0 shadow: 52/52 ok; провалов: 0

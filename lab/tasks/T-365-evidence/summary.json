@@ -1,0 +1,7 @@
+{
+  "task": "T-365 Interactive/background scheduler R0 explicit owner turn state, interruptible bounded slices (D-149 / H-015 / R2 selector shadow)",
+  "verdict": "PASS tested minimal shadow-only state machine; ui_impact=no; no runtime activation; no new workers/agents/network/LLM/external sends; active prod/root untouched",
+  "module": "core/scheduler_r0.py; SchedulerPhase seven H-015 states; SchedulerState explicit flags/epoch/lease/slice; AttentionLease generation/ttl/heartbeat/revoke; next_action total shadow selector Reply/Dispatch/TriageBatch(n<=5)/ExecuteQuantum/Listen; ShadowScheduler in-memory intended_action log; owner message epoch++/revoke lease/owner_turn or interrupted; host_confirmed_idle+quiet+known+no active lease gate; timer alone not proof; bounded slice 1..5; checkpoint preserves completed_ops; stopped requires explicit resume",
+  "tests": "tests/t365_scheduler_cases.py 52/52 ok; py_compile ok; contracts-regression.log test_contracts.py 2 unrelated pre-existing loopmod pin failures",
+  "limitations": "Shadow-only pure module, not wired to task_loop/UI/host/runtime or persistent store; in-memory history only; no real slice/worker/LLM/network; fair alternation/aging not implemented; TTL caller-supplied; owner presence proxy explicit host signals/lease unknown->handoff; no new powers/agents/tools; no runtime CUA; active prod/root untouched"
+}
