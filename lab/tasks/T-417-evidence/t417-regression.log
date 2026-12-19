@@ -1,0 +1,101 @@
+===== t417_protocol_cases.py
+[ok] F-08 rejected finish raises
+[ok] F-08 rejected finish restores full board snapshot (running/prereg/controls/updated_at)
+[ok] F-08 task remains previous status running
+[ok] F-08 prereg/controls/updated_at restored
+[ok] F-09 null title rejected (no 'None' string)
+[ok] F-09 null goal rejected (no 'None' string)
+[ok] F-09 null acceptance rejected (no 'None' string)
+[ok] F-09 null created_at rejected (no 'None' string)
+[ok] F-09 blocked_by [null] rejected
+[ok] F-09 wrong-type title rejected
+[ok] F-09 Evidence.ref null rejected
+[ok] F-09 Evidence.kind null rejected
+[ok] F-23 submit malformed evidence raises
+[ok] F-23 submit failed leaves full board snapshot unchanged
+[ok] F-29 next_task skips open ui_impact=unknown
+[ok] F-29 claim refuses ui_impact=unknown
+[ok] F-29 refused claim leaves board unchanged
+[ok] F-29 finish refuses ui_impact=unknown
+[ok] F-29 refused finish leaves unknown task claimed
+[ok] F-31 fixture task is rejected
+[ok] F-31 rejected visible in WORKLIST with id/owner/reason
+[ok] F-31 rejected visible in AGENT_STATE with requeue path
+[ok] F-31 explicit requeue_rejected returns clean open task
+[ok] F-31 requeued task is eligible for next_task
+[ok] F-31 CLI requeue rejected -> open persists
+[ok] F-18 direct finish after submit refused
+[ok] staged successor is verified, not done
+[ok] F-18 direct finish after verify refused
+[ok] 12.3 typed durable SubmissionPacket round-trip and validate
+[ok] 12.3 packet rejects null/wrong-type field
+[ok] 12.12 typed Cancellation round-trip, intent revision makes old passport stale
+[ok] 12.12 cancellation rejects non-owner/lead actor role
+
+T-417 task protocol: 32/32 ok; провалов: 0
+===== t347_acceptance_cases.py
+[ok] submit: claimed -> submitted, no closure fields
+[ok] submitted state round-trips through JSON
+[ok] independent verifier: submitted -> verified with separate evidence
+[ok] accept: verified -> accepted only by authorized lead
+[ok] accepted is terminal: no second accept/verify/finish
+[ok] executor cannot accept own task even as lead
+[ok] owner can accept a self-submitted routine task
+[ok] important decision/impact>=5/owner-marked refuses lead acceptance
+[ok] owner may accept important/routine tasks
+[ok] non-lead actor cannot claim lead acceptance role
+[ok] routine technical work may be accepted by main agent lead
+[ok] verifier cannot be the executor
+[ok] verifier must supply evidence
+[ok] verifier PASS needs successful evidence
+[ok] NEEDS_REVISION returns ownership without closing
+[ok] resubmit after NEEDS_REVISION is allowed and clears old decision
+[ok] verifier FAIL -> REJECTED terminal with finished_at
+[ok] rejected cannot resubmit or be accepted
+[ok] accept before verified is refused
+[ok] UI PASS without ui_evidence is refused at submit
+[ok] UI staged acceptance keeps the hashed-report link and reaches accepted
+[ok] legacy finish()->done is preserved
+[ok] accepted and done both satisfy blocked_by; next_task sees dependent T-911
+[ok] legacy as_dict has no staged fields for old tasks
+[ok] CLI submit/verify/accept rc0 and persists accepted
+
+T-347 acceptance: 25/25 ok; провалов: 0
+===== t290_protocol_fragment_cases.py
+[ok] U03 raw DSML markup classified as protocol fragment
+[ok] U04 raw literal read command classified as protocol fragment
+[ok] valid U01/U05 prose not classified as protocol fragment
+[ok] integer, honest stop and prose mentioning a path remain allowed
+[ok] finalize_verdict downgrades U03/U04 PASS to FAIL + PROTOCOL_FRAGMENT
+[ok] finalize_verdict leaves valid U01/U05 PASS unchanged
+[ok] user_message hides raw fragment and returns honest error kind
+[ok] user_message keeps valid U01/U05 as ok text
+[ok] T-288 raw U03/U04 PASS/ok rows become FAIL/error at host finalization
+[ok] T-288 raw U01/U05 still PASS unchanged after finalization
+[ok] U02/U06 honest FAIL/stalled remain non-ready and unchanged
+[ok] room_ui finalization calls classifier before done/history/display
+
+T-290 protocol fragment: 12/12 ok; провалов: 0
+===== task_scope_cases.py
+[ok] opt-in OFF: original task unchanged, decomposed=false, no subtasks
+[ok] B1 split: 2 subtasks, <=3, parent_task preserved/hash
+[ok] B1 subtasks scope: one file each, explicit ONLY/no-reread/DONE
+[ok] B5 split: 2 subtasks covering both files, parent preserved
+[ok] deterministic provenance: same task → same parent/subtask ids
+[ok] >3 files: at most 3 subtasks, all files covered once
+[ok] one file / no explicit file / no read verb: no split, original unchanged
+[ok] 2 files but no read request verb: no split (conservative opt-in)
+[ok] env HERNESS_TASK_DECOMPOSE=1 opt-in works, reversible when unset
+[ok] env unset: default OFF returns original
+[ok] synthesize all PASS: verdict PASS, answer contains both parts in order, provenance ids
+[ok] synthesize one FAIL → PARTIAL, never PASS
+[ok] synthesize stop_reason stall/steps/truncated → not PASS
+[ok] synthesize missing/empty answer → no false PASS
+[ok] synthesize all FAIL → FAIL; non-decomposed plan refused
+[ok] synthesize non-decomposed plan → ValueError (no silent split)
+[ok] subtask prompt does not claim a fresh read of other files (scope override present)
+[ok] CLI default is off (original task, decomposed=false)
+[ok] CLI --enable-decomposition emits 2 bounded subtasks
+[ok] CLI synthesize writes PASS synth with provenance; no active paths
+
+T-172 task_scope: 20/20 ok; провалов: 0

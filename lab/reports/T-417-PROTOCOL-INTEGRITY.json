@@ -1,0 +1,21 @@
+{
+ "task":"T-417 task protocol reject-path integrity (wide audit F-08/F-09/F-18/F-23/F-29/F-31 + v2 12.1/12.3/12.6/12.12)",
+ "status":"PASS tested minimal protocol slice; ui_impact=no; no new powers/network/keys; red tests before fix",
+ "implemented":{
+  "F-08":"core/task_protocol.py finish: Evidence parsed before mutation; full Task __dict__ + board.updated_at snapshot and restore on any exception; running/prereg/controls/updated_at preserved",
+  "F-23":"submit: full snapshot restore around whole mutation; malformed Evidence raises with unchanged board",
+  "F-09":"strict Evidence.from_dict and Task.from_dict/TaskBoard.from_dict: null/wrong types for title/goal/acceptance/created_at/id/kind/status/cost/ui_impact/blocked_by/Evidence.ref/kind rejected; no str(None) coercion",
+  "F-29":"next_task skips ui_impact=unknown; claim/finish/submit/verify/accept refuse unknown before mutation; validate rejects unknown in active/closure/staged statuses",
+  "F-31":"rejected visible in WORKLIST/AGENT_STATE with owner/verdict/reason/requeue path; TaskBoard.requeue_rejected/reopen_rejected/requeue explicit rejected->open; CLI requeue; submit from rejected still refused",
+  "F-18":"staged contract preserved: direct finish after submit/verify refused; legacy finish compatibility retained per T-347; full loop/dispatcher/UI board.complete integration not changed/claimed",
+  "packet":"core/task_packet.py SubmissionPacket herness.submission-packet.v1 strict round-trip contract; Cancellation herness.cancellation.v1 with intent revision/stale passport concept; concept only, not wired",
+  "docs":"docs/TASK-PROTOCOL-INTEGRITY-R1.md (roles/glossary/state route/limitations)"
+ },
+ "tests":{
+  "red":"lab/tasks/T-417-evidence/t417-red.log: 7/26 ok before fix (19 failures across F-08/F-09/F-23/F-29/F-31)",
+  "green":"lab/tasks/T-417-evidence/t417-green.log: 32/32 ok after fix (rollback snapshots, strict null/types, unknown gates, rejected visible/requeue+CLI, staged non-bypass, packet/cancellation)",
+  "regression":"lab/tasks/T-417-evidence/t417-regression.log: T-347 25/25, T-290 12/12, task_scope 20/20; test-contracts.log T-102/T-125 pass, stops at unrelated T-157 loopmod pin baseline (6/8)"
+ },
+ "limitations":["F-18 full task_loop/dispatcher/UI board.complete->completed integration not changed (ui_impact=no; T-421/T-347/T-424)","legacy finish->done remains compatibility path; no silent bypass from submitted/verified","requeue does not persist actor/note audit; no cancellation state transition/passport issuer/idempotent store/authenticated principals (F-30)","packet/cancellation concept only, not wired; no new tools/network/write/shell/keys/LLM/agents/production","no full manifest/CI claim; test_contracts stops at unrelated T-157 loopmod R19 pin"],
+ "evidence":["lab/reports/T-417-PROTOCOL-INTEGRITY.md","lab/reports/T-417-PROTOCOL-INTEGRITY.json","lab/tasks/T-417-evidence/t417-red.log","lab/tasks/T-417-evidence/t417-green.log","lab/tasks/T-417-evidence/t417-regression.log","lab/tasks/T-417-evidence/test-contracts.log"]
+}

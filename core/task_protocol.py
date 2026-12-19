@@ -17,6 +17,7 @@ import os
 import re
 import tempfile
 from contextlib import contextmanager
+import copy
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -151,6 +152,33 @@ def _optional_text(value: object, where: str) -> str | None:
     return _text(value, where)
 
 
+def _snapshot_task(task: Task) -> dict:
+    """Full mutable field snapshot for reject-path rollback"""
+    return copy.deepcopy(task.__dict__)
+
+
+def _restore_task(task: Task, snapshot: dict) -> None:
+    task.__dict__.clear()
+    task.__dict__.update(snapshot)
+
+
+def _require_ui_classified(task: Task, action: str) -> None:
+    """D-136 domain gate: unknown ui_impact must not advance/close a task."""
+    if task.ui_impact == "unknown":
+        raise TaskProtocolError(
+            f"{task.id}: ui_impact=unknown запрещает {action} (D-136; нужен явный yes/no + ui_note)"
+        )
+
+
+def _text_field(data: dict, key: str, default: str, where: str) -> str:
+    if key not in data:
+        return default
+    value = data[key]
+    if not isinstance(value, str):
+        raise TaskProtocolError(f"{where}.{key}: ожидалась строка")
+    return value
+
+
 @dataclass(frozen=True)
 class Evidence:
     """Свидетельство: команда с rc, файл с sha256 или ссылка на отчёт."""
@@ -184,11 +212,23 @@ class Evidence:
     def from_dict(cls, data: object, where: str = "evidence") -> "Evidence":
         if not isinstance(data, dict):
             raise TaskProtocolError(f"{where}: ожидался объект")
+        kind = data.get("kind")
+        ref = data.get("ref")
+        if not isinstance(kind, str):
+            raise TaskProtocolError(f"{where}.kind: ожидалась строка")
+        if not isinstance(ref, str):
+            raise TaskProtocolError(f"{where}.ref: ожидалась строка")
+        rc = data.get("rc")
+        if rc is not None and (isinstance(rc, bool) or not isinstance(rc, int)):
+            raise TaskProtocolError(f"{where}.rc: ожидалось целое или null")
+        sha256 = data.get("sha256")
+        if sha256 is not None and not isinstance(sha256, str):
+            raise TaskProtocolError(f"{where}.sha256: ожидалась строка или null")
         return cls(
-            kind=str(data.get("kind", "")),
-            ref=str(data.get("ref", "")),
-            rc=data.get("rc"),
-            sha256=data.get("sha256"),
+            kind=kind,
+            ref=ref,
+            rc=rc,
+            sha256=sha256,
         )
 
 
@@ -395,6 +435,13 @@ class Task:
             _text(self.ui_note, f"{self.id}.ui_note")
         if self.ui_evidence is not None:
             _text(self.ui_evidence, f"{self.id}.ui_evidence")
+        if self.ui_impact == "unknown" and self.status in (
+                "claimed", "running", "review", "done", "submitted", "verified",
+                "accepted", "rejected", "needs_revision"):
+            raise TaskProtocolError(
+                f"{self.id}: ui_impact=unknown запрещает статус {self.status} "
+                "(D-136: нужен явный yes/no + ui_note до next/claim/finish)"
+            )
         if (self.status in ("done", "submitted", "verified", "needs_revision", "rejected", "accepted")
                 and self.ui_impact == "yes"
                 and self.verdict in ("PASS", "PARTIAL")):
@@ -513,41 +560,50 @@ class Task:
     def from_dict(cls, data: object) -> "Task":
         if not isinstance(data, dict):
             raise TaskProtocolError("task: ожидался объект")
-        evidence_data = data.get("evidence") or []
+        evidence_data = data.get("evidence", [])
         if not isinstance(evidence_data, list):
             raise TaskProtocolError("task.evidence: ожидался список")
-        blocked = data.get("blocked_by") or []
-        if not isinstance(blocked, list):
+        blocked_data = data.get("blocked_by", [])
+        if not isinstance(blocked_data, list):
             raise TaskProtocolError("task.blocked_by: ожидался список")
+        blocked: list[str] = []
+        for item in blocked_data:
+            if not isinstance(item, str):
+                raise TaskProtocolError("task.blocked_by: элементы должны быть строками")
+            blocked.append(item)
+        created_at = _text_field(data, "created_at", "", "task")
+        if "ui_impact" in data:
+            ui_impact = data["ui_impact"]
+            if not isinstance(ui_impact, str):
+                raise TaskProtocolError("task.ui_impact: ожидалась строка")
+        else:
+            ui_impact = "legacy" if _created_before_ui_policy(created_at) else "unknown"
         return cls(
-            id=str(data.get("id", "")),
-            title=str(data.get("title", "")),
-            kind=str(data.get("kind", "")),
-            goal=str(data.get("goal", "")),
-            acceptance=str(data.get("acceptance", "")),
-            status=str(data.get("status", "open")),
+            id=_text_field(data, "id", "", "task"),
+            title=_text_field(data, "title", "", "task"),
+            kind=_text_field(data, "kind", "", "task"),
+            goal=_text_field(data, "goal", "", "task"),
+            acceptance=_text_field(data, "acceptance", "", "task"),
+            status=_text_field(data, "status", "open", "task"),
             owner=data.get("owner"),
             impact=data.get("impact", 3),
-            cost=str(data.get("cost", "M")),
+            cost=_text_field(data, "cost", "M", "task"),
             tie=data.get("tie", 0),
-            created_at=str(data.get("created_at", "")),
+            created_at=created_at,
             claimed_at=data.get("claimed_at"),
             finished_at=data.get("finished_at"),
             prereg=data.get("prereg"),
             verdict=data.get("verdict"),
-            evidence=tuple(Evidence.from_dict(item) for item in evidence_data),
+            evidence=tuple(Evidence.from_dict(item, f"task.evidence[{index}]")
+                           for index, item in enumerate(evidence_data)),
             limitations=data.get("limitations"),
             reason=data.get("reason"),
             question=data.get("question"),
             controls=data.get("controls"),
             trace_id=data.get("trace_id"),
-            blocked_by=tuple(str(item) for item in blocked),
+            blocked_by=tuple(blocked),
             plan=data.get("plan") if isinstance(data.get("plan"), dict) else None,
-            ui_impact=(
-                str(data.get("ui_impact"))
-                if data.get("ui_impact") is not None
-                else ("legacy" if _created_before_ui_policy(data.get("created_at")) else "unknown")
-            ),
+            ui_impact=ui_impact,
             ui_note=data.get("ui_note"),
             ui_evidence=data.get("ui_evidence"),
             submitted_at=data.get("submitted_at"),
@@ -700,6 +756,8 @@ class TaskBoard:
         for task in self.tasks:
             if task.status != "open":
                 continue
+            if task.ui_impact == "unknown":
+                continue
             if any(blocker not in done_ids for blocker in task.blocked_by):
                 continue
             candidates.append(task)
@@ -718,6 +776,7 @@ class TaskBoard:
         task = self.task(task_id)
         if task.status != "open":
             raise TaskProtocolError(f"{task_id}: claim возможен только из open, сейчас {task.status}")
+        _require_ui_classified(task, "claim")
         if task.question:
             raise TaskProtocolError(f"{task_id}: открытый вопрос мешает claim")
         previous = (
@@ -761,38 +820,42 @@ class TaskBoard:
             raise TaskProtocolError(f"{task_id}: finish возможен только из активной задачи")
         if task.owner != owner:
             raise TaskProtocolError(f"{task_id}: владелец {owner!r} не совпадает с {task.owner!r}")
+        _require_ui_classified(task, "finish")
         if not isinstance(result, dict):
             raise TaskProtocolError("result: ожидался объект")
-        evidence_data = result.get("evidence") or []
+        evidence_data = result.get("evidence", [])
         if not isinstance(evidence_data, list):
             raise TaskProtocolError("result.evidence: ожидался список")
-        ui_before = (task.ui_impact, task.ui_note, task.ui_evidence)
-        if "ui_impact" in result:
-            task.ui_impact = str(result.get("ui_impact") or "")
-        if "ui_note" in result:
-            task.ui_note = result.get("ui_note")
-        if "ui_evidence" in result:
-            task.ui_evidence = result.get("ui_evidence")
-        task.verdict = result.get("verdict")
-        task.evidence = tuple(Evidence.from_dict(item) for item in evidence_data)
-        task.limitations = result.get("limitations")
-        task.reason = result.get("reason")
-        task.prereg = result.get("prereg", task.prereg)
-        task.controls = result.get("controls", task.controls)
-        task.finished_at = result.get("finished_at") or utc_now()
-        task.status = "done"
-        self.updated_at = utc_now()
+        parsed_evidence = tuple(
+            Evidence.from_dict(item, f"{task.id}.finish.evidence[{index}]")
+            for index, item in enumerate(evidence_data)
+        )
+        before = _snapshot_task(task)
+        before_updated = self.updated_at
         try:
+            if "ui_impact" in result:
+                if not isinstance(result.get("ui_impact"), str):
+                    raise TaskProtocolError("result.ui_impact: ожидалась строка")
+                task.ui_impact = result["ui_impact"]
+            if "ui_note" in result:
+                task.ui_note = result.get("ui_note")
+            if "ui_evidence" in result:
+                task.ui_evidence = result.get("ui_evidence")
+            task.verdict = result.get("verdict")
+            task.evidence = parsed_evidence
+            task.limitations = result.get("limitations")
+            task.reason = result.get("reason")
+            task.prereg = result.get("prereg", task.prereg)
+            task.controls = result.get("controls", task.controls)
+            task.finished_at = result.get("finished_at") or utc_now()
+            task.status = "done"
+            self.updated_at = utc_now()
             task.validate()
         except Exception:
-            # Не оставлять полузакрытую задачу: откатываем закрывающие поля.
-            task.status = "claimed"
-            task.verdict = None
-            task.evidence = ()
-            task.finished_at = None
-            task.limitations = None
-            task.reason = None
-            task.ui_impact, task.ui_note, task.ui_evidence = ui_before
+            # T-417/F-08: restore every field (including prereg/controls,
+            # previous running/claimed status and board.updated_at).
+            _restore_task(task, before)
+            self.updated_at = before_updated
             raise
         return task
 
@@ -812,42 +875,43 @@ class TaskBoard:
             )
         if task.owner != owner:
             raise TaskProtocolError(f"{task_id}: владелец {owner!r} не совпадает с {task.owner!r}")
+        _require_ui_classified(task, "submit")
         if not isinstance(result, dict):
             raise TaskProtocolError("result: ожидался объект")
-        evidence_data = result.get("evidence") or []
+        evidence_data = result.get("evidence", [])
         if not isinstance(evidence_data, list):
             raise TaskProtocolError("result.evidence: ожидался список")
-        before = (
-            task.status, task.submitted_at, task.finished_at, task.verdict,
-            task.evidence, task.limitations, task.reason, task.prereg,
-            task.controls, task.ui_impact, task.ui_note, task.ui_evidence,
-            task.verification, task.acceptance_record,
+        parsed_evidence = tuple(
+            Evidence.from_dict(item, f"{task.id}.submit.evidence[{index}]")
+            for index, item in enumerate(evidence_data)
         )
-        if "ui_impact" in result:
-            task.ui_impact = str(result.get("ui_impact") or "")
-        if "ui_note" in result:
-            task.ui_note = result.get("ui_note")
-        if "ui_evidence" in result:
-            task.ui_evidence = result.get("ui_evidence")
-        task.verdict = result.get("verdict")
-        task.evidence = tuple(Evidence.from_dict(item) for item in evidence_data)
-        task.limitations = result.get("limitations")
-        task.reason = result.get("reason")
-        task.prereg = result.get("prereg", task.prereg)
-        task.controls = result.get("controls", task.controls)
-        task.submitted_at = result.get("submitted_at") or utc_now()
-        task.finished_at = None
-        task.verification = None
-        task.acceptance_record = None
-        task.status = "submitted"
-        self.updated_at = utc_now()
+        before = _snapshot_task(task)
+        before_updated = self.updated_at
         try:
+            if "ui_impact" in result:
+                if not isinstance(result.get("ui_impact"), str):
+                    raise TaskProtocolError("result.ui_impact: ожидалась строка")
+                task.ui_impact = result["ui_impact"]
+            if "ui_note" in result:
+                task.ui_note = result.get("ui_note")
+            if "ui_evidence" in result:
+                task.ui_evidence = result.get("ui_evidence")
+            task.verdict = result.get("verdict")
+            task.evidence = parsed_evidence
+            task.limitations = result.get("limitations")
+            task.reason = result.get("reason")
+            task.prereg = result.get("prereg", task.prereg)
+            task.controls = result.get("controls", task.controls)
+            task.submitted_at = result.get("submitted_at") or utc_now()
+            task.finished_at = None
+            task.verification = None
+            task.acceptance_record = None
+            task.status = "submitted"
+            self.updated_at = utc_now()
             task.validate()
         except Exception:
-            (task.status, task.submitted_at, task.finished_at, task.verdict,
-             task.evidence, task.limitations, task.reason, task.prereg,
-             task.controls, task.ui_impact, task.ui_note, task.ui_evidence,
-             task.verification, task.acceptance_record) = before
+            _restore_task(task, before)
+            self.updated_at = before_updated
             raise
         return task
 
@@ -866,6 +930,7 @@ class TaskBoard:
             raise TaskProtocolError(
                 f"{task_id}: исполнитель {task.owner!r} не может быть независимым верификатором"
             )
+        _require_ui_classified(task, "verify")
         if not isinstance(result, dict):
             raise TaskProtocolError("result: ожидался объект")
         outcome = result.get("outcome")
@@ -878,22 +943,24 @@ class TaskBoard:
         if result.get("note") is not None:
             record["note"] = result.get("note")
         validate_verification_record(task, record)
-        before = (task.status, task.verification, task.finished_at)
-        task.verification = record
-        if outcome == "PASS":
-            task.status = "verified"
-            task.finished_at = None
-        elif outcome == "NEEDS_REVISION":
-            task.status = "needs_revision"
-            task.finished_at = None
-        else:
-            task.status = "rejected"
-            task.finished_at = record["at"]
-        self.updated_at = utc_now()
+        before = _snapshot_task(task)
+        before_updated = self.updated_at
         try:
+            task.verification = record
+            if outcome == "PASS":
+                task.status = "verified"
+                task.finished_at = None
+            elif outcome == "NEEDS_REVISION":
+                task.status = "needs_revision"
+                task.finished_at = None
+            else:
+                task.status = "rejected"
+                task.finished_at = record["at"]
+            self.updated_at = utc_now()
             task.validate()
         except Exception:
-            task.status, task.verification, task.finished_at = before
+            _restore_task(task, before)
+            self.updated_at = before_updated
             raise
         return task
 
@@ -909,6 +976,7 @@ class TaskBoard:
             raise TaskProtocolError(
                 f"{task_id}: исполнитель {task.owner!r} не может принимать собственную работу"
             )
+        _require_ui_classified(task, "accept")
         record: dict = {
             "accepted_by": actor,
             "role": role,
@@ -918,17 +986,67 @@ class TaskBoard:
         if note is not None:
             record["note"] = note
         validate_acceptance_record(task, record, expected_decision="ACCEPTED")
-        before = (task.status, task.acceptance_record, task.finished_at)
-        task.acceptance_record = record
-        task.status = "accepted"
-        task.finished_at = record["at"]
-        self.updated_at = utc_now()
+        before = _snapshot_task(task)
+        before_updated = self.updated_at
         try:
+            task.acceptance_record = record
+            task.status = "accepted"
+            task.finished_at = record["at"]
+            self.updated_at = utc_now()
             task.validate()
         except Exception:
-            task.status, task.acceptance_record, task.finished_at = before
+            _restore_task(task, before)
+            self.updated_at = before_updated
             raise
         return task
+
+    def requeue_rejected(self, task_id: str, actor: str, note: str | None = None,
+                         *, now: str | None = None) -> Task:
+        """T-417/F-31: explicit requeue path for a rejected task.
+
+        Rejected is terminal for automatic submit/accept; a human/lead must
+        explicitly requeue it to open before a new claim.  The prior rejection
+        verdict/evidence could not be closed without this explicit step.
+        """
+        _text(actor, "actor")
+        if note is not None:
+            _text(note, "note")
+        now_text = _utc_seconds(now, "now") if now is not None else utc_now()
+        task = self.task(task_id)
+        if task.status != "rejected":
+            raise TaskProtocolError(
+                f"{task_id}: requeue_rejected возможен только из rejected, сейчас {task.status}"
+            )
+        _require_ui_classified(task, "requeue_rejected")
+        before = _snapshot_task(task)
+        before_updated = self.updated_at
+        try:
+            task.status = "open"
+            task.owner = None
+            task.claimed_at = None
+            task.submitted_at = None
+            task.finished_at = None
+            task.verdict = None
+            task.evidence = ()
+            task.limitations = None
+            task.reason = None
+            task.question = None
+            task.verification = None
+            task.acceptance_record = None
+            task.lease_owner = None
+            task.lease_generation = None
+            task.lease_until = None
+            task.heartbeat_at = None
+            self.updated_at = now_text
+            task.validate()
+        except Exception:
+            _restore_task(task, before)
+            self.updated_at = before_updated
+            raise
+        return task
+
+    reopen_rejected = requeue_rejected
+    requeue = requeue_rejected
 
     def as_dict(self) -> dict:
         return {
@@ -944,9 +1062,15 @@ class TaskBoard:
         tasks = data.get("tasks")
         if not isinstance(tasks, list):
             raise TaskProtocolError("board.tasks: ожидался список")
+        schema = data.get("schema", SCHEMA)
+        if not isinstance(schema, str):
+            raise TaskProtocolError("board.schema: ожидалась строка")
+        updated_at = data.get("updated_at", utc_now())
+        if not isinstance(updated_at, str):
+            raise TaskProtocolError("board.updated_at: ожидалась строка")
         return cls(
-            schema=str(data.get("schema", SCHEMA)),
-            updated_at=str(data.get("updated_at", utc_now())),
+            schema=schema,
+            updated_at=updated_at,
             tasks=[Task.from_dict(item) for item in tasks],
         )
 
@@ -1661,6 +1785,14 @@ def _priority(task: Task) -> tuple:
     return (-task.impact, COST_ORDER[task.cost], -task.tie, task.id)
 
 
+def _rejection_reason(task: Task) -> str:
+    verification = task.verification if isinstance(task.verification, dict) else {}
+    acceptance = task.acceptance_record if isinstance(task.acceptance_record, dict) else {}
+    text = (verification.get("note") or acceptance.get("note") or task.reason
+            or task.limitations or "")
+    return " ".join(str(text).split())[:300]
+
+
 def _load_stuck(path: str | Path | None) -> list[dict]:
     if path is None:
         return []
@@ -1688,15 +1820,18 @@ def render_worklist(board: TaskBoard, questions: QuestionQueue, attempts: Attemp
     attempts = attempts or AttemptLog()
     stuck_records = stuck_records or _load_stuck(None)
     closed_ids = {x.id for x in board.tasks if x.status in CLOSED_STATUSES}
-    open_tasks = sorted([t for t in board.tasks if t.status == "open" and all(
+    open_tasks = sorted([t for t in board.tasks if t.status == "open"
+                         and t.ui_impact != "unknown" and all(
         b in closed_ids for b in t.blocked_by)], key=_priority)
     active = sorted([t for t in board.tasks if t.status in ACTIVE_STATUSES], key=lambda t: t.id)
     awaiting = sorted([t for t in board.tasks if t.status in ("submitted", "verified", "needs_revision")],
                       key=lambda t: t.id)
+    rejected = sorted([t for t in board.tasks if t.status == "rejected"], key=lambda t: t.id)
     blocked = sorted([t for t in board.tasks if t.status == "blocked"], key=lambda t: t.id)
     done = sorted([t for t in board.tasks if t.status in CLOSED_STATUSES],
                   key=lambda t: (t.finished_at or "", t.id), reverse=True)
     awaiting_bit = f" awaiting: {len(awaiting)};" if awaiting else ""
+    rejected_bit = f" rejected: {len(rejected)};" if rejected else ""
     lines = [
         "# WORKLIST — HERNESS",
         "",
@@ -1706,7 +1841,7 @@ def render_worklist(board: TaskBoard, questions: QuestionQueue, attempts: Attemp
         "## Сводка",
         f"- всего задач: {len(board.tasks)}",
         f"- open: {sum(1 for t in board.tasks if t.status == 'open')}; "
-        f"active: {len(active)};{awaiting_bit} blocked: {len(blocked)}; done: {len(done)}",
+        f"active: {len(active)};{awaiting_bit}{rejected_bit} blocked: {len(blocked)}; done: {len(done)}",
         f"- вопросов: {len(questions.questions)} (open {len(questions.open_questions())})",
         f"- stuck-записей: {len(stuck_records)}",
         "",
@@ -1733,6 +1868,18 @@ def render_worklist(board: TaskBoard, questions: QuestionQueue, attempts: Attemp
         for task in awaiting:
             lines.append(
                 f"- `{task.id}` — {task.title} · owner: {task.owner} · status: {task.status}"
+            )
+    if rejected:
+        lines += ["", "## Отклонённые (rejected — нужна явная переочередь)", ""]
+        for task in rejected:
+            lines.append(
+                f"- `{task.id}` — {task.title} · owner: {task.owner} · status: rejected · "
+                f"verdict: {task.verdict} · rejected_at: {task.finished_at}"
+            )
+            lines.append(f"  - причина: {_rejection_reason(task) or '—'}")
+            lines.append(
+                f"  - requeue: python bin/task_protocol.py requeue <board> {task.id} "
+                "--actor <lead|owner> [--note ...]"
             )
     lines += ["", "## Заблокированные и вопросы", ""]
     if not blocked:
@@ -1768,6 +1915,7 @@ def render_agent_state(board: TaskBoard, questions: QuestionQueue, attempts: Att
     open_q = questions.open_questions()
     active = [t for t in board.tasks if t.status in ACTIVE_STATUSES]
     awaiting = [t for t in board.tasks if t.status in ("submitted", "verified", "needs_revision")]
+    rejected = [t for t in board.tasks if t.status == "rejected"]
     blocked = [t for t in board.tasks if t.status == "blocked"]
     nxt = board.next_task()
     lines = [
@@ -1777,6 +1925,7 @@ def render_agent_state(board: TaskBoard, questions: QuestionQueue, attempts: Att
         f"Доска обновлена: `{board.updated_at}`; задач: {len(board.tasks)}; "
         f"open: {sum(1 for t in board.tasks if t.status == 'open')}; active: {len(active)}; "
         + (f"awaiting: {len(awaiting)}; " if awaiting else "")
+        + (f"rejected: {len(rejected)}; " if rejected else "")
         + f"blocked: {len(blocked)}; done: {sum(1 for t in board.tasks if t.status in CLOSED_STATUSES)}; "
         f"вопросов open: {len(open_q)}; stuck: {len(stuck_records)}.",
         "",
@@ -1795,6 +1944,14 @@ def render_agent_state(board: TaskBoard, questions: QuestionQueue, attempts: Att
         lines += ["", "## Ждут проверки/приёмки", ""]
         for task in awaiting:
             lines.append(f"- `{task.id}` — {task.title} (owner: {task.owner}; status: {task.status})")
+    if rejected:
+        lines += ["", "## Отклонённые (rejected — нужна явная переочередь)", ""]
+        for task in rejected:
+            lines.append(
+                f"- `{task.id}` — {task.title} (owner: {task.owner}; verdict: {task.verdict}; "
+                f"{_rejection_reason(task) or '—'}) — requeue: "
+                f"python bin/task_protocol.py requeue <board> {task.id} --actor <lead|owner>"
+            )
     lines += ["", "## Вопросы, требующие ответа", ""]
     if not open_q:
         lines.append("- —")

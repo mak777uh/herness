@@ -182,6 +182,9 @@ def _task(**overrides):
         "goal": "D-101 / M34",
         "acceptance": "validate() и тест дают rc=0",
         "created_at": "2026-12-15T20:00:00Z",
+        # D-136: fixture predates the UI-impact policy; keep it legacy so it
+        # remains a valid pre-policy task under the T-417 unknown gate.
+        "ui_impact": "legacy",
     }
     values.update(overrides)
     return Task(**values)
@@ -1420,6 +1423,16 @@ def _():
 
     proc = subprocess.run(
         [sys.executable, str(Path(__file__).with_name("t402_host_anchor_cases.py"))],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
+    assert proc.returncode == 0, (proc.stdout or "") + (proc.stderr or "")
+
+
+@case("T-417: task protocol reject-path integrity — full rollback, strict from_dict, unknown ui_impact gate, visible rejected/requeue, packet+cancellation", False)
+def _():
+    import subprocess
+
+    proc = subprocess.run(
+        [sys.executable, str(Path(__file__).with_name("t417_protocol_cases.py"))],
         capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
     assert proc.returncode == 0, (proc.stdout or "") + (proc.stderr or "")
 

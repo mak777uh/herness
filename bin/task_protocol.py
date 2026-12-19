@@ -163,6 +163,20 @@ def cmd_accept(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_requeue(args: argparse.Namespace) -> int:
+    """T-417/F-31: explicit requeue of a rejected task into open."""
+    try:
+        task = TaskBoard.mutate(
+            args.board,
+            lambda board: board.requeue_rejected(args.task, args.actor, args.note,
+                                                 now=args.now),
+        )
+    except (TaskProtocolError, OSError, json.JSONDecodeError) as error:
+        return _print_error(error)
+    print(f"requeued {task.id}: status {task.status}; next claim needs an explicit owner")
+    return 0
+
+
 def cmd_stats(args: argparse.Namespace) -> int:
     try:
         board = _load(args.board)
@@ -381,6 +395,14 @@ def main(argv: list[str] | None = None) -> int:
     p_accept.add_argument("--by", required=True, choices=("lead", "owner"))
     p_accept.add_argument("--note", default=None)
     p_accept.set_defaults(func=cmd_accept)
+
+    p_requeue = sub.add_parser("requeue", help="T-417/F-31: вернуть rejected-задачу в open (явная переочередь)")
+    p_requeue.add_argument("board")
+    p_requeue.add_argument("task")
+    p_requeue.add_argument("--actor", required=True, help="кто явно переочередил (lead|owner)")
+    p_requeue.add_argument("--note", default=None)
+    p_requeue.add_argument("--now", default=None, help="контролируемое UTC-время YYYY-MM-DDTHH:MM:SSZ")
+    p_requeue.set_defaults(func=cmd_requeue)
 
     p_stats = sub.add_parser("stats", help="сводка")
     p_stats.add_argument("board")

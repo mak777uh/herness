@@ -1,0 +1,28 @@
+[ok] F-08 rejected finish raises
+[FAIL] F-08 rejected finish restores full board snapshot (running/prereg/controls/updated_at)
+[FAIL] F-08 task remains previous status running
+[FAIL] F-08 prereg/controls/updated_at restored
+[FAIL] F-09 null title rejected (no 'None' string)
+[FAIL] F-09 null goal rejected (no 'None' string)
+[FAIL] F-09 null acceptance rejected (no 'None' string)
+[FAIL] F-09 null created_at rejected (no 'None' string)
+[FAIL] F-09 blocked_by [null] rejected
+[FAIL] F-09 wrong-type title rejected
+[FAIL] F-09 Evidence.ref null rejected
+[ok] F-09 Evidence.kind null rejected
+[ok] F-23 submit malformed evidence raises
+[FAIL] F-23 submit failed leaves full board snapshot unchanged
+[FAIL] F-29 next_task skips open ui_impact=unknown
+[FAIL] F-29 claim refuses ui_impact=unknown
+[FAIL] F-29 refused claim leaves board unchanged
+[FAIL] F-29 finish refuses ui_impact=unknown
+[FAIL] F-29 refused finish leaves unknown task claimed
+[ok] F-31 fixture task is rejected
+[FAIL] F-31 rejected visible in WORKLIST with id/owner/reason
+[FAIL] F-31 rejected visible in AGENT_STATE with requeue path
+[FAIL] F-31 explicit requeue_rejected returns clean open task
+[ok] F-18 direct finish after submit refused
+[ok] staged successor is verified, not done
+[ok] F-18 direct finish after verify refused
+
+T-417 task protocol: 7/26 ok; провалов: 19

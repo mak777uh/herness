@@ -1,0 +1,52 @@
+{
+  "verdict": "PASS",
+  "ui_impact": "no",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "tests/t417_protocol_cases.py 32/32 ok after red: rollback snapshots, strict null/types, unknown ui gate, rejected visible+requeue+CLI, staged non-bypass, packet/cancellation",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-417-PROTOCOL-INTEGRITY.md",
+      "sha256": "5f825c52219d63fbd4c87800a7f030d8720d38aefc6d85519b9005088d5c5a67"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-417-PROTOCOL-INTEGRITY.json",
+      "sha256": "854ccdb57f79981a154f445ebbca4dfd9191b0aa597983808bbadf880d928c19"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-417-evidence/summary.json",
+      "sha256": "63e93de05df099ee632f994f8998c21210395c118505be7d796961d6cc4af3e9"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-417-evidence/T-417-PROTOCOL-INTEGRITY.md",
+      "sha256": "5f825c52219d63fbd4c87800a7f030d8720d38aefc6d85519b9005088d5c5a67"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-417-evidence/t417-red.log",
+      "sha256": "32040375c4602e111c6755f45bbd4196acc85bfb319489614483c11372c0d312"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-417-evidence/t417-green.log",
+      "sha256": "e8ef8e57da81ebd74903c869349c6cb90a00f814755004b2cc139777e0ba2805"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-417-evidence/t417-regression.log",
+      "sha256": "0ce79e7a9cd0fc5345900bed6ef15ad0fc224b4c4461db1836b01e91ea763a06"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-417-evidence/test-contracts.log",
+      "sha256": "1bde25d8accca37e510504943ab5441f66f4b6395d9b966b0ecebd9f6acce15b"
+    }
+  ],
+  "limitations": "Minimal protocol slice only: F-08/F-23 full snapshot rollback and F-09 strict from_dict null/type refusal; F-29 unknown ui_impact gate next/claim/finish/submit/verify/accept; F-31 rejected visible in WORKLIST/AGENT_STATE + explicit requeue_rejected/reopen_rejected/requeue object and CLI; staged submit/verify cannot be bypassed by finish, T-347 legacy finish compatibility preserved. Full F-18 task_loop/dispatcher/docs/UI board.complete->completed integration not changed (ui_impact=no; T-421/T-347/T-424); legacy finish->done remains documented; requeue does not persist actor/note audit; cancellation/packet concept module only, no state transition/passport issuer/idempotent store/authenticated principals (F-30); no new tools/network/write/shell/keys/LLM/agents/production. test_contracts stops at unrelated T-157 loopmod R19 pin baseline; no full CI claim."
+}

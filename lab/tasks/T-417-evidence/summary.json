@@ -1,0 +1,7 @@
+{
+  "task": "T-417 task protocol reject-path integrity F-08/F-09/F-18/F-23/F-29/F-31 + v2 12.1/12.3/12.6/12.12",
+  "verdict": "PASS tested minimal protocol slice; ui_impact=no; no new powers/network/keys; red tests before fix",
+  "implemented": "full snapshot rollback finish/submit; strict from_dict null/type refusal; ui_impact unknown gate next/claim/finish/submit/verify/accept; rejected visible in WORKLIST/AGENT_STATE + explicit requeue object/CLI; staged non-bypass preserved; typed SubmissionPacket/Cancellation concept module",
+  "tests": "t417 red 7/26 -> green 32/32; T-347 25/25, T-290 12/12, task_scope 20/20; test_contracts T-102/T-125 pass then stops at unrelated T-157 loopmod pin baseline",
+  "limitations": "F-18 full loop/dispatcher/UI board.complete integration not changed (T-421/T-347/T-424); legacy finish->done remains; requeue no actor audit; packet/cancellation concept not wired; no full CI claim"
+}
