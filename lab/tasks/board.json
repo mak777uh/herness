@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T09:17:41Z",
+"updated_at": "2026-12-19T09:17:57Z",
 "tasks": [
 {
 "id": "T-201",
@@ -5828,13 +5828,13 @@
 "kind": "fix",
 "goal": "External audit T-432 (PR #5, pinned 782a9a5): REAL_CLI_DISPOSABLE_FIXTURE P0 candidates N-PY-22 (bin/workbench.py read/apply/close accept arbitrary roots) and N-PY-23 (rollback trusts root from request outside supplied workspace). Contain immediately: server-side registry of workspaces with unguessable ws_id; reject raw/or absolute root; close only registered snapshot; rollback requires registered same workspace_id and expected current/new hashes; add negative tests for arbitrary root/foreign rollback/close unregistered. Re-check devmode wrapper + bin/workbench.py CLI. Production agent reachability UNKNOWN; do not claim remote exploit. Source docs/audit-triages/HERNESS-T366-T429-EXTERNAL-AUDIT-20261219-TRIAGE.md.",
 "acceptance": "CLI negative tests prove arbitrary root refused for read/apply/close and rollback bound to same registered ws_id; existing T-427 tests still pass (update platform-specific expectations honestly); evidence/report/commit; no new secrets/active root touched.",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "lead",
 "impact": 5,
 "cost": "M",
 "tie": 1005,
 "created_at": "2026-12-19T09:16:42Z",
-"claimed_at": null,
+"claimed_at": "2026-12-19T09:17:57Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
