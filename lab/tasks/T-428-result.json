@@ -28,35 +28,29 @@
       "sha256": "e1b3e71a3b957caf2683cae31752d9c8b370a772be0f99f445d53b4ad83f14ac"
     },
     {
-      "kind": "file",
-      "ref": "lab/tasks/T-428-evidence/test-t428.log",
-      "sha256": "3449485402cbd2057809651f97389a72e8663f5bb20a8b765b69425e7687c3d9"
+      "kind": "report",
+      "ref": "lab/tasks/T-428-evidence/test-t428.log"
     },
     {
-      "kind": "file",
-      "ref": "lab/tasks/T-428-evidence/junction-dir.log",
-      "sha256": "64c05d34d5981796da65a94721e02e7d2a42febef710fa8262772be97e8b6a28"
+      "kind": "report",
+      "ref": "lab/tasks/T-428-evidence/junction-dir.log"
     },
     {
-      "kind": "file",
-      "ref": "lab/tasks/T-428-evidence/junction-file.log",
-      "sha256": "5ac56fd4dbc9c81ecea992912bd70feebe720e6d0f8c8743a7b519b7df238eaf"
+      "kind": "report",
+      "ref": "lab/tasks/T-428-evidence/junction-file.log"
     },
     {
-      "kind": "file",
-      "ref": "lab/tasks/T-428-evidence/misc-negative.log",
-      "sha256": "0c45e86d62e92812de2029f071c82545ed856013950311c9f405a89562cac2bf"
+      "kind": "report",
+      "ref": "lab/tasks/T-428-evidence/misc-negative.log"
     },
     {
-      "kind": "file",
-      "ref": "lab/tasks/T-428-evidence/atomic-proof.log",
-      "sha256": "61e1e4f053e65e9f671098ad7bda8ed1407617c00477559deb6f0de27aee3025"
+      "kind": "report",
+      "ref": "lab/tasks/T-428-evidence/atomic-proof.log"
     },
     {
       "kind": "test",
       "ref": "py -3.13 tests/test_t428_ww.py",
-      "rc": 0,
-      "sha256": "3449485402cbd2057809651f97389a72e8663f5bb20a8b765b69425e7687c3d9"
+      "rc": 0
     }
   ],
   "executed": "py -3.13 tests/test_t428_ww.py -> rc=0, 42 [ok]; py -3.13 lab/tasks/T-428-evidence/runall.py -> ALL_GREEN (42+10+7+5+3 checks)"

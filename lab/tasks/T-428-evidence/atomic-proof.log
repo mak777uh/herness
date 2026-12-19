@@ -1,4 +1,4 @@
-[ok] temp file was in the same dir with prefix (.herness-fw-24480-2063df054e89e441.tmp)
+[ok] temp file was in the same dir with prefix (.herness-fw-5396-1d9005fb04824e26.tmp)
 [ok] swap happens old→new in one os.replace; temp holds full new content
 [ok] final state new, temp gone
 atomic rename proof: 3 checks ok

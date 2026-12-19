@@ -1,4 +1,4 @@
-mklink: 0 Junction created for C:\Users\Admin\AppData\Local\Temp\t428j-an0boa8g\ws\jdir <<===>> C:\Users\Admin\AppData\Local\Temp\t428j-an0boa8g\external 
+mklink: 0 Junction created for C:\Users\Admin\AppData\Local\Temp\t428j-kbj_jodd\ws\jdir <<===>> C:\Users\Admin\AppData\Local\Temp\t428j-kbj_jodd\external 
 [ok] junction created inside ws pointing to external dir
 [ok] create through junction refused (SYMLINK_ESCAPE)
 [ok] write through junction refused before hash (SYMLINK_ESCAPE)

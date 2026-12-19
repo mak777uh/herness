@@ -920,6 +920,24 @@
    "path": "tests/test_assumptions_registry.py",
    "runner": "custom-main",
    "minimum_checks": 6
+  },
+  {
+   "id": "test_t428_ww.py",
+   "path": "tests/test_t428_ww.py",
+   "runner": "custom-main",
+   "minimum_checks": 42
+  },
+  {
+   "id": "test_workbench.py",
+   "path": "tests/test_workbench.py",
+   "runner": "custom-main",
+   "minimum_checks": 17
+  },
+  {
+   "id": "test_web_search_r0.py",
+   "path": "tests/test_web_search_r0.py",
+   "runner": "unittest",
+   "minimum_checks": 35
   }
  ],
  "rust": [
