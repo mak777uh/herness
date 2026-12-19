@@ -7093,18 +7093,22 @@ impl HerenessApp {
         for m in bridge::VISION_MODELS {
             if nav_selectable(ui, current_model == *m, RichText::new(*m).size(herness_ui::typography::px(14.0))).clicked() {
                 self.store.state.settings.model = (*m).to_string();
-            }
-        }
-        ui.label(RichText::new("Vision-модель влияет только на vision-пробу/фоллбэк; в комнату не пробрасывается (E-010).").color(DIM).size(herness_ui::typography::px(13.0)));
-        ui.add_space(6.0);
-        ui.label(RichText::new("Reasoning effort (сохраняется; в комнату пока не пробрасывается)").color(DIM).size(herness_ui::typography::px(13.0)));
-        let current_effort = self.store.state.settings.reasoning_effort.clone();
-        ui.horizontal(|ui| {
-            for e in ["low", "high", "max"] {
-                if nav_selectable(ui, current_effort == e, RichText::new(e).size(herness_ui::typography::px(14.0))).clicked() {
-                    self.store.state.settings.reasoning_effort = e.to_string();
+                if let Err(err) = self.store.save() {
+                    self.action_error = Some(safety::save_error_text("Настройки", &err));
                 }
             }
+        }
+        ui.label(RichText::new("Vision-модель (локальная настройка): влияет только на vision-пробу/фоллбэк; это НЕ модель комнаты, в комнату не пробрасывается (E-010).").color(DIM).size(herness_ui::typography::px(13.0)));
+        ui.add_space(6.0);
+        ui.label(RichText::new("Усилие reasoning комнаты: не поддерживается комнатой — выбор недоступен (сохранённое значение не действует)").color(DIM).size(herness_ui::typography::px(13.0)));
+        let current_effort = self.store.state.settings.reasoning_effort.clone();
+        ui.add_enabled_ui(false, |ui| {
+            ui.horizontal(|ui| {
+                for e in ["low", "high", "max"] {
+                    let r = nav_selectable(ui, current_effort == e, RichText::new(e).size(herness_ui::typography::px(14.0)));
+                    r.on_disabled_hover_text("Недоступно: комната не принимает reasoning effort из UI (E-010)");
+                }
+            });
         });
         ui.add_space(6.0);
         ui.label(RichText::new("Шкала расхода (usage)").color(DIM).size(herness_ui::typography::px(13.0)));
@@ -8472,7 +8476,7 @@ impl HerenessApp {
                             }
                             ui.label(
                                 RichText::new(format!(
-                                    "Модель комнаты (общая для всех ячеек): {} · усилие {}",
+                                    "Комната (только чтение): {} · фактическое усилие {}",
                                     bridge::BRIDGE_MODEL_LINE, effort
                                 ))
                                 .color(TEXT)
@@ -8480,22 +8484,24 @@ impl HerenessApp {
                                 .strong(),
                             );
                             ui.label(
-                                RichText::new("В комнату модель/усилие пока не пробрасываются (E-010/task-7); vision-фоллбэк — сразу; поведение не меняется.")
+                                RichText::new("Модель комнаты зашита в accept-run.ps1 на сервере и управляется не этим окном; выбор ниже — только локальная настройка vision-фоллбэка и сохранённое предпочтение, в комнату оно НЕ передаётся (E-010).")
                                     .color(DIM)
                                     .size(herness_ui::typography::px(13.0)),
                             );
-                            ui.label(
-                                RichText::new("Усилие (reasoning effort; сохраняется, в комнату пока не пробрасывается)")
-                                    .color(DIM)
-                                    .size(herness_ui::typography::px(13.0)),
-                            );
-                            ui.horizontal(|ui| {
-                                for e in ["low", "high", "max"] {
-                                    let mark = if effort == e { "✓ " } else { "" };
-                                    if small_btn(ui, format!("{mark}{e}")).clicked() {
-                                        actions.push(("effort".into(), e.to_string()));
+                            ui.add_enabled_ui(false, |ui| {
+                                ui.label(
+                                    RichText::new("Усилие комнаты: недоступно (задаётся не в UI; пункт «max» не поддерживается комнатой)")
+                                        .color(DIM)
+                                        .size(herness_ui::typography::px(13.0)),
+                                );
+                                ui.horizontal(|ui| {
+                                    for e in ["low", "high", "max"] {
+                                        let mark = if effort == e { "✓ " } else { "" };
+                                        small_btn(ui, format!("{mark}{e}")).on_disabled_hover_text(
+                                            "Недоступно: это значение не передаётся комнате; выбор отключён, чтобы не выглядеть работающей настройкой",
+                                        );
                                     }
-                                }
+                                });
                             });
                             ui.add_space(2.0);
                             ui.label(
@@ -13933,10 +13939,16 @@ fn primary_btn(ui: &mut egui::Ui, text: &str, enabled: bool) -> egui::Response {
         font,
         text_color,
     );
-    if enabled {
-        response.on_hover_cursor(egui::CursorIcon::PointingHand)
-    } else {
-        response
+    // T-387: accessible name for the painted primary controls (AccessKit/screen readers).
+    {
+        let label = text.to_string();
+        let resp = response;
+        resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, &label));
+        return if enabled {
+            resp.on_hover_cursor(egui::CursorIcon::PointingHand)
+        } else {
+            resp
+        };
     }
 }
 
@@ -13967,6 +13979,14 @@ fn user_bubble(ui: &mut egui::Ui, row: &ChatRow, max_w: f32) {
             egui::vec2(bubble_w, 0.0),
             Layout::top_down(Align::LEFT),
             |ui| {
+                // T-387: роль сообщения — явный текстовый лейбл (не только цвет/позиция).
+                ui.label(
+                    RichText::new("Вы")
+                        .color(DIM)
+                        .size(herness_ui::typography::px(12.0))
+                        .strong(),
+                );
+                ui.add_space(1.0);
                 Frame::new()
                     .fill(theme::USER_BUBBLE)
                     .stroke(Stroke::new(1.0, theme::USER_BUBBLE_BORDER))
@@ -14044,6 +14064,14 @@ fn assistant_bubble(
     let mut retry_clicked = false;
     ui.vertical(|ui| {
         ui.set_width(max_w);
+        // T-387: роль ответа — явный текстовый лейбл «herness» (README: «Вы» / «herness»).
+        ui.label(
+            RichText::new("herness")
+                .color(DIM)
+                .size(herness_ui::typography::px(12.0))
+                .strong(),
+        );
+        ui.add_space(1.0);
         if human_text.trim().is_empty() {
             ui.add(
                 Label::new(
@@ -15069,5 +15097,80 @@ mod t386_mass_reply_tests {
         assert!(joined.contains("Отправка"), "submitting notice missing: {joined}");
         ask_batch_update(|b| { b.preview_open = false; b.submitting = false; b.last_result = None; });
         let _ = (AskAnswer::default(),);
+    }
+}
+
+
+#[cfg(test)]
+mod t387_role_and_model_tests {
+    use super::*;
+
+    fn collect_shapes(shape: &egui::Shape, labels: &mut Vec<String>) {
+        match shape {
+            egui::Shape::Text(t) => labels.push(t.galley.text().to_string()),
+            egui::Shape::Vec(v) => for x in v { collect_shapes(x, labels); },
+            _ => {}
+        }
+    }
+
+    fn row(task: &str, answer: &str) -> ChatRow {
+        ChatRow {
+            task: task.into(), display: Some(task.into()), files: vec![], answer: answer.into(),
+            verdict: "PASS".into(), seconds: 1.2, at: "2026-12-15T11:00:00".into(), user_message: None,
+            diagnostic: None, actions: vec![], todos: vec![], pending: false, id: None, extra: Default::default(),
+        }
+    }
+
+    /// T-387: each message carries an explicit text role label («Вы» / «herness»), not only
+    /// color/position; the assistant label precedes the answer text.
+    #[test]
+    fn t387_message_roles_are_explicit_text_labels() {
+        let ctx = egui::Context::default();
+        herness_ui::typography::apply(&ctx);
+        let mut cache = CommonMarkCache::default();
+        let r = row("Привет", "Здравствуйте, это ответ агента");
+        let mut labels = Vec::new();
+        let mut out = ctx.run_ui({
+            let mut ri = egui::RawInput::default();
+            ri.screen_rect = Some(egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(900.0, 600.0)));
+            ri
+        }, |ui| {
+            ui.set_max_width(720.0);
+            user_bubble(ui, &r, 720.0);
+            let _ = assistant_bubble(ui, &r, &mut cache, 720.0, false, true);
+        });
+        for clipped in &out.shapes { collect_shapes(&clipped.shape, &mut labels); }
+        out.textures_delta.clear();
+        let joined = labels.join("\n");
+        assert!(joined.contains("Вы"), "user role label missing: {joined}");
+        assert!(joined.contains("herness"), "assistant role label missing: {joined}");
+        let ai_pos = labels.iter().position(|l| l == "herness").unwrap();
+        assert!(labels.iter().skip(ai_pos).any(|l| l.contains("Здравствуйте")), "answer must follow role label");
+        let user_pos = labels.iter().position(|l| l == "Вы").unwrap();
+        assert!(labels.iter().skip(user_pos).any(|l| l.contains("Привет")), "user text follows Вы");
+    }
+
+    /// T-387: painted primary_btn has an accessible name (widget_info labeled button) and
+    /// disabled state is exposed, so screen readers get «Отправить…», not an unlabeled rect.
+    #[test]
+    fn t387_primary_btn_has_accessible_name() {
+        let ctx = egui::Context::default();
+        ctx.enable_accesskit();
+        herness_ui::typography::apply(&ctx);
+        let mut out = ctx.run_ui({
+            let mut ri = egui::RawInput::default();
+            ri.screen_rect = Some(egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(600.0, 300.0)));
+            ri
+        }, |ui| {
+            let _ = primary_btn(ui, "Отправить", true);
+            let _ = primary_btn(ui, "Недоступно", false);
+        });
+        let update = out.platform_output.accesskit_update.clone();
+        out.textures_delta.clear();
+        let names: Vec<(String, bool)> = update
+            .map(|u| u.nodes.into_iter().filter_map(|(_, n)| Some((n.label().unwrap_or_default().to_string(), n.is_disabled()))).collect())
+            .unwrap_or_default();
+        assert!(names.iter().any(|(l, d)| l == "Отправить" && !*d), "enabled primary button accessible name missing: {names:?}");
+        assert!(names.iter().any(|(l, d)| l == "Недоступно" && *d), "disabled primary button state missing: {names:?}");
     }
 }
