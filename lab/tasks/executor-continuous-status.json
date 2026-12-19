@@ -1,30 +1,26 @@
 {
-  "at": "2026-12-19T20:24:53.804280Z",
-  "finding": "persistent-executors were not actually working automatically: all three stuck claimed >1.5-3h; now released stale and reassigned fresh tasks",
+  "at": "2026-12-19T21:28:25Z",
+  "finding": "round 23: all three fresh executor claims from 20:20-20:23Z became stale >1h; released via pulse --release-stale 3600 at 21:27:09Z and re-assigned T-502 code, T-485 ui, T-498 research; send_message(agent=executor-code/ui/research) returned unavailable because subagents not resident in session tree (DSH capacity running=0, only lead). Actual turns require host send_message/resume or subagent creation; scripts can only claim/outbox.",
   "claimed": {
     "T-361": {
       "status": "claimed",
       "owner": "room-ui",
-      "claimed_at": "2026-12-19T00:52:53Z",
-      "title": "Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144)"
+      "claimed_at": "2026-12-19T00:52:53Z"
     },
     "T-485": {
       "status": "claimed",
-      "owner": "executor-research",
-      "claimed_at": "2026-12-19T20:23:17Z",
-      "title": "P0 BROWSER-OWNER-ADAPTER-R0: capability adapter for OpenCode Browse MCP (already installed in owner Chrome) — policy filter & observe/navigate/interact lease, no direct unrestricted MCP to agents"
+      "owner": "executor-ui",
+      "claimed_at": "2026-12-19T21:27:09Z"
     },
     "T-498": {
       "status": "claimed",
-      "owner": "executor-ui",
-      "claimed_at": "2026-12-19T20:20:16Z",
-      "title": "P2 SUBAGENT-TREE-STEER-RESUME: pure subagent tree model per DSH subagent.md — lineage/root, continuable vs one-shot/external, send_message admission, running => steer, absent continuable => cold-resume, listDescendants/drain; fake transport tests"
+      "owner": "executor-research",
+      "claimed_at": "2026-12-19T21:27:10Z"
     },
     "T-502": {
       "status": "claimed",
       "owner": "executor-code",
-      "claimed_at": "2026-12-19T20:20:16Z",
-      "title": "T-450a cache core split: deterministic TTL/digest/roundtrip core (no scrub) after T-450 claimed stall; scrub PII/path separately"
+      "claimed_at": "2026-12-19T21:27:09Z"
     }
   },
   "gate": "DSH subagents are not resident between turns: script can claim/outbox but cannot call DSH send_message; lead wake must call send_message on existing executor-code/ui/research. Without that, board shows phantom busy while no turns run.",

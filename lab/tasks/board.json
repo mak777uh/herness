@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T21:25:27Z",
+"updated_at": "2026-12-19T21:27:10Z",
 "tasks": [
 {
 "id": "T-201",
@@ -10491,12 +10491,12 @@
 "goal": "Owner 19.12 answers: OpenCode Browse extension already installed in owner personal Chrome, owner allows its use; one shared browser profile; hybrid: headless/fast for simple public research, Owner Chrome with window for challenge sites; primary concern is safe bridges. Implement pure core/browser_owner_adapter.py (frozen dataclasses): operation allowlist (observe: snapshot/page_text/screenshot/wait; navigate: goto/back; interact: click/fill/select/submit only with separate capability + approval for state-changing/dangerous), deny eval/WebMCP/free JS/cookies/storage read/network capture/upload/unrestricted tab control; capability lease {agent_id, task_id, capability in observe|navigate|interact, domains:[], max_pages/max_bytes/expires_at}; validate request(operation,url/node,lease,approved) -> Decision{allowed,reasons,min_capability_required}; typed refusals; denied operations never forwarded to MCP; fake MCP transport test double records forwarded calls only for allowed ones; unit tests for each allow/deny and approval gating, no real Chrome/MCP network/installs. Plus docs/bridges/BROWSER-OWNER-ADAPTER-R0.md explaining integration with OpenCode Browse local relay (wrap, not expose universal MCP to agents), egress caveats (subresources not net_security), untrusted content; report/evidence/commit; NOT live-wired.",
 "acceptance": "Unit tests rc0 temp/fake transport; evidence/report/commit; no live network/install; honest PASS/PARTIAL.",
 "status": "claimed",
-"owner": "executor-research",
+"owner": "executor-ui",
 "impact": 5,
 "cost": "M",
 "tie": 999,
 "created_at": "2026-12-19T18:11:18Z",
-"claimed_at": "2026-12-19T20:23:17Z",
+"claimed_at": "2026-12-19T21:27:09Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -10509,7 +10509,7 @@
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Backend bridge/adapter; no UI",
-"revision": 1,
+"revision": 2,
 "auto": true
 },
 {
@@ -11134,12 +11134,12 @@
 "goal": "From DSH docs/subsystems/subagent.md: creation ancestry, runtime ownership and communication belong to subagent tree; startActivation capability flags; continuable vs start; sendMessage requires exact live sender and target Session id in same root tree, revalidates at admission; running target gets Steer, absent target cold-resumes; external executions reject follow-ups; results/diagnostics/status go to direct creator only while online; listDescendants durable enumeration/catalog; drainDescendants awaits whole-tree teardown. Implement pure core/subagent_tree.py + tests fake transport (no real DSH/network); maps to owner continuous subagents visibility.",
 "acceptance": "Tests temp/no live network; report/evidence/commit; honest PASS/PARTIAL.",
 "status": "claimed",
-"owner": "executor-ui",
+"owner": "executor-research",
 "impact": 2,
 "cost": "M",
 "tie": 960,
 "created_at": "2026-12-19T19:06:33Z",
-"claimed_at": "2026-12-19T20:20:16Z",
+"claimed_at": "2026-12-19T21:27:10Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -11152,7 +11152,7 @@
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Backend/research semantics; no UI changes",
-"revision": 1,
+"revision": 2,
 "auto": true
 },
 {
@@ -11313,7 +11313,7 @@
 "cost": "S",
 "tie": 985,
 "created_at": "2026-12-19T19:11:26Z",
-"claimed_at": "2026-12-19T20:20:16Z",
+"claimed_at": "2026-12-19T21:27:09Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -11326,7 +11326,7 @@
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Backend helper; no UI",
-"revision": 1,
+"revision": 2,
 "auto": true
 },
 {
