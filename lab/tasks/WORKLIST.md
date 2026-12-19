@@ -1,20 +1,31 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T00:05:09Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T00:40:19Z`.
 
 ## Сводка
-- всего задач: 249
-- open: 0; active: 1; blocked: 56; done: 192
+- всего задач: 255
+- open: 5; active: 1; blocked: 56; done: 193
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- нет готовых open-задач.
+- `T-357` — Unified Inbox R1: task|note atoms, auto-split owner chat/audit messages, Inbox triage flow; tasks first then knowledge (D-142)
+  - goal: D-142: every owner message is automatically split into atomic task/note cards into one Inbox with labels and provenance; never silently lost; owner can quick-capture too. When owner present: listen/reply, accumulate; when absent: dispatch ready tasks first, then triage Inbox (task→goal, note→knowledge), state explicit. Extend gtd.json with kind task|note, raw message/parent id, source, status, linked goal/note. Smallest tested slice + clear contract; no new powers/auto execution without owner gates.
+  - acceptance: Smallest tested slice; report/commit; lead review; no new powers/agents/network; preserve existing gates and backwards compatibility. See docs/KNOWLEDGE-HISTORY-R0.md.
 
 ## Готовые к взятию (порядок `next`)
 
-- —
+- `T-357` · impact 5 · L · tie 84 — Unified Inbox R1: task|note atoms, auto-split owner chat/audit messages, Inbox triage flow; tasks first then knowledge (D-142)
+  - acceptance: Smallest tested slice; report/commit; lead review; no new powers/agents/network; preserve existing gates and backwards compatibility. See docs/KNOWLEDGE-HISTORY-R0.md.
+- `T-360` · impact 4 · M · tie 82 — Task↔knowledge references: task_refs/knowledge_refs, auto «Справочники по теме» in task inspector and executor context
+  - acceptance: Smallest tested slice; link both sides; auto suggestions matched deterministically; no lost refs; tests/context pack/UI screenshots; lead review.
+- `T-356` · impact 4 · L · tie 86 — Knowledge Base R1: working notes with tags/links/goal+task refs, nested outline + graph; new «Заметки» window; min 1 link
+  - acceptance: Smallest tested slice; report/commit; lead review; no new powers/agents/network; preserve existing gates and backwards compatibility. See docs/KNOWLEDGE-HISTORY-R0.md.
+- `T-358` · impact 3 · S · tie 70 — Main-screen navigation: 3 top-level buttons Задачи / Знания / Входящие; remove crowded left expandable sidebar (D-142)
+  - acceptance: Smallest tested slice; report/commit; lead review; no new powers/agents/network; preserve existing gates and backwards compatibility. See docs/KNOWLEDGE-HISTORY-R0.md.
+- `T-359` · impact 3 · M · tie 75 — Two-contour principle D-141: agent_impact gate/checklist — machine contract for every feature, symmetric with ui_impact
+  - acceptance: Smallest tested slice; report/commit; lead review; no new powers/agents/network; preserve existing gates and backwards compatibility. See docs/KNOWLEDGE-HISTORY-R0.md.
 
 ## Активные
 
@@ -137,6 +148,7 @@
 
 ## Закрытые (последние)
 
+- `T-355` — PASS · 2026-12-19T00:40:19Z — Goal/task history + quick comments with read/unread receipts in the same inspector (D-142)
 - `T-353` — PASS · 2026-12-19T00:05:09Z — T-346 slice 3: lease/heartbeat/expiry + read-only stale-lease probe and explicit reaper (not auto)
 - `T-351` — PASS · 2026-12-18T23:59:34Z — D-140 auto-pool design: auto checkboxes on goals/tasks, two scoped worker slots (global pool or own subgoals), claim→execute→submit→main/owner accept
 - `T-352` — PASS · 2026-12-18T23:49:53Z — T-346 slice 2: transactional claim+dispatch outbox, idempotent delivery/ack, lost-wake recovery probe
@@ -156,7 +168,6 @@
 - `T-337` — PASS · 2026-12-18T04:46:19Z — D-131: Goal map UI directions — living tree, owner+agent edits, formulation revisions (design only)
 - `T-336` — PASS · 2026-12-18T04:18:15Z — BUG: T-334 fix not in /ask response path — result rows still generic «Не понял задачу» (user-message.json correct)
 - `T-335` — PASS · 2026-12-18T03:54:56Z — HP-42/Q-18: normal-row calls undercount (e.g. 3 llm_start vs calls=2) — audit and bounded fix
-- `T-334` — PASS · 2026-12-18T03:30:39Z — OPT-026: edge boundary prompts → generic «Не понял задачу»/FAIL and calls=0 with llm_start — investigate/fix
 
 ## Stuck-guard
 

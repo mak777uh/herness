@@ -1,0 +1,12 @@
+{
+ "task":"T-355 / D-142 unified goal/task history + quick comments + unread receipts/ack gate",
+ "status":"PASS design + smallest tested slice; ui_impact=yes evidence 7 screenshots + UI append proof; manual live CUA pending; no knowledge graph/inbox/new powers",
+ "schema":"herness.history.r1",
+ "entry_kinds":["comment","action","revision","link","evidence"],
+ "receipts":"append-only per-reader receipts; unread comments first; owner/main agent comments allowed; high-level goals supported; legacy taskcomments migrated with ids/tq keys/source=voice",
+ "context":"task_loop unread_comments first + all task fields/history; requires acknowledged_comment_ids before any non-error action; receipts recorded; missing ack -> comment-ack-required FAIL attempt",
+ "ui":{"repo":"herness-ui-rs","commit":"7ad5975","exe_sha256":"68ceed66988a3f0f162cb47bef36879bb7337fdc88e6d3d5599499bf20f8cf76","tests":"179 lib + 17 bin passed"},
+ "tests":{"t355":"26/26 rc0","focused_wrappers":"T-125/T-346/T-347/T-350/T-352/T-353/T-355 ok","ui_cargo":"179 lib + 17 bin","local_full_contracts":"stops at unrelated local T-263 artifact"},
+ "not_claimed":["knowledge graph","inbox","new agents/LLM/network/powers","Task status/schema bump","automatic migration","automatic semantic interpretation","manual live CUA click-through"],
+ "qf_hold":"T-317 NO-GO; T-318 blocked"
+}

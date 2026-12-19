@@ -21,6 +21,9 @@ from core.task_protocol import (
     render_worklist, utc_now,
 )
 from core.task_comments import TaskCommentsError, TaskCommentsStore, build_context_pack
+from core.task_history import (
+    TaskHistoryError, TaskHistoryStore, build_context_pack as build_history_context_pack,
+)
 
 
 class LoopError(ValueError):
@@ -40,6 +43,7 @@ class LoopPaths:
     out_dir: Path
     lock: Path | None = None
     comments: Path | None = None
+    history: Path | None = None
 
 
 Executor = Callable[[dict], dict]
@@ -151,6 +155,13 @@ def run_loop(paths: LoopPaths, owner: str, executor: Executor, max_tasks: int = 
             TaskCommentsStore.load(comments_path)
         except TaskCommentsError as error:
             raise LoopError(f"taskcomments: {error}") from error
+        history_path = paths.history if paths.history is not None else paths.board.parent / "taskhistory.json"
+        history_active = history_path.exists() or paths.history is not None
+        if history_active:
+            try:
+                TaskHistoryStore.load(history_path)
+            except TaskHistoryError as error:
+                raise LoopError(f"taskhistory: {error}") from error
         added = ensure_questions(board, questions)
         if added:
             questions.save(paths.questions)
@@ -195,13 +206,33 @@ def run_loop(paths: LoopPaths, owner: str, executor: Executor, max_tasks: int = 
                 except TaskCommentsError as error:
                     raise LoopError(f"taskcomments: {error}") from error
                 task_dict = task.as_dict()
-                context_pack = build_context_pack(task_dict, comments_now)
-                context = {
+                history_entries = []
+                unread_entries = []
+                if history_active:
+                    try:
+                        history_now = TaskHistoryStore.load(history_path)
+                    except TaskHistoryError as error:
+                        raise LoopError(f"taskhistory: {error}") from error
+                    history_entries = history_now.entries_for(task.id)
+                    unread_entries = history_now.unread_comments(task.id, owner)
+                    context_pack = build_history_context_pack(
+                        task_dict, history_entries=history_entries, unread_entries=unread_entries,
+                        legacy_comments=comments_now, history_file=str(history_path),
+                    )
+                else:
+                    context_pack = build_context_pack(task_dict, comments_now)
+                # Dict order is intentional: unread comments come FIRST, then all
+                # task fields, then the complete timeline/comments.
+                context = {"unread_comments": context_pack.get("unread_comments", [])}
+                context.update({
                     "task": task_dict, "attempt": attempt_no, "max_attempts": max_attempts,
                     "owner": owner, "board": str(paths.board), "questions": str(paths.questions),
                     "comments": context_pack["comments"], "context_pack": context_pack,
                     "comments_file": str(comments_path),
-                }
+                })
+                if history_active:
+                    context.update({"history": history_entries, "history_file": str(history_path),
+                                    "unread_comment_ids": context_pack.get("unread_comment_ids", [])})
                 response = _call_executor(executor, context)
                 action = response.get("action")
                 if action is None:
@@ -209,6 +240,27 @@ def run_loop(paths: LoopPaths, owner: str, executor: Executor, max_tasks: int = 
                         action = "finish"
                     elif "outcome" in response:
                         action = "attempt"
+                unread_ids = context_pack.get("unread_comment_ids", []) if history_active else []
+                if history_active and unread_ids and action != "error":
+                    raw_ack = response.get("acknowledged_comment_ids")
+                    acked = {x for x in raw_ack if isinstance(x, str)} if isinstance(raw_ack, list) else set()
+                    missing_ack = [entry_id for entry_id in unread_ids if entry_id not in acked]
+                    if missing_ack:
+                        if fail_attempt(
+                            attempt_no, "FAIL", "comment-ack-required",
+                            "непрочитанные комментарии требуют acknowledged_comment_ids до работы: "
+                            + ", ".join(missing_ack),
+                        ):
+                            task_stopped = True
+                            break
+                        continue
+                    try:
+                        marked = TaskHistoryStore.load(history_path)
+                        receipts = marked.mark_read(owner, list(unread_ids))
+                        if receipts:
+                            marked.save(history_path)
+                    except TaskHistoryError as error:
+                        raise LoopError(f"taskhistory: {error}") from error
                 if action == "error":
                     note = str(response.get("error", "executor error"))[:2000]
                     if fail_attempt(attempt_no, "FAIL", "executor-error", note):
@@ -338,6 +390,8 @@ class SubprocessExecutor:
                 "HERNESS_RESULT_JSON": str(result_path),
                 "HERNESS_TASK_COMMENTS_JSON": json.dumps(context.get("comments") or [], ensure_ascii=False),
                 "HERNESS_CONTEXT_PACK_JSON": json.dumps(context.get("context_pack") or {}, ensure_ascii=False),
+                "HERNESS_UNREAD_COMMENTS_JSON": json.dumps(context.get("unread_comments") or [], ensure_ascii=False),
+                "HERNESS_TASK_HISTORY_JSON": json.dumps(context.get("history") or [], ensure_ascii=False),
             })
             proc = subprocess.run(
                 self.command, cwd=self.workdir, env=env, capture_output=True, text=True,

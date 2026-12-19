@@ -1,0 +1,21 @@
+[ok] missing comments file is honest empty store
+[ok] append owner typed persists schema/revision/text/source
+[ok] append stays chronological and preserves old comment
+[ok] unknown top-level field rejected
+[ok] empty text rejected
+[ok] bad source rejected
+[ok] bad author rejected
+[ok] unknown task rejected when known set provided
+[ok] out-of-order timestamp rejected
+[ok] duplicate comment id rejected
+[ok] save refuses to rewrite old comment (append-only guard)
+[ok] strict append-only blocks modified existing file
+[ok] CLI add known task voice rc0
+[ok] CLI unknown task fails honestly and does not write file
+[ok] CLI validate rc0
+[ok] context pack includes every task field
+[ok] context pack includes all comments in order + latest/policy/conflict notice
+[ok] run_loop passes comments/context pack to executor and finishes
+[ok] SubprocessExecutor exposes comments/context in env
+
+T-350 task comments: 19/19 ok; провалов: 0

@@ -1,0 +1,26 @@
+{
+  "task": "T-355 UI owner history comment append proof",
+  "ui_exit": 0,
+  "screenshot": "C:\\111\\herness\\lab\\tasks\\T-355-evidence\\raw\\history-append-proof-raw.png",
+  "screenshot_exists": true,
+  "exe_sha256": "68ceed66988a3f0f162cb47bef36879bb7337fdc88e6d3d5599499bf20f8cf76",
+  "before_revision": 7,
+  "after_revision": 8,
+  "before_entries": 7,
+  "after_entries": 8,
+  "old_entries_preserved": true,
+  "new_entries": [
+    {
+      "id": "he-ui-8e6ccfd4",
+      "object_id": "g-root",
+      "kind": "comment",
+      "author": "owner",
+      "at": "2026-12-19T00:36:57Z",
+      "text": "Комментарий владельца из быстрого поля инспектора.",
+      "ref": "",
+      "source": "typed"
+    }
+  ],
+  "new_is_owner_goal_comment": true,
+  "new_text": "Комментарий владельца из быстрого поля инспектора."
+}

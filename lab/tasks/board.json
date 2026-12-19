@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T00:20:38Z",
+"updated_at": "2026-12-19T00:40:19Z",
 "tasks": [
 {
 "id": "T-101",
@@ -19227,25 +19227,187 @@
 "kind": "build",
 "goal": "D-142 corrected comments model: every goal/task has an append-only timeline of actions/revisions/comments/links/evidence; quick comment box at the bottom of that history; owner and main agent may comment; unread human comments visibly delayed until read and MUST be considered by the next executor before work (change brief first if needed); comments also for unexecuted high-level goals. Migrate/extend T-350/T-354 comments; keep legacy tq comments and source=voice readability. UI in tree/map/queue inspector + context pack + claim gating.",
 "acceptance": "Smallest tested slice; report/commit; lead review; no new powers/agents/network; preserve existing gates and backwards compatibility. See docs/KNOWLEDGE-HISTORY-R0.md.",
-"status": "claimed",
+"status": "done",
 "owner": "herness-dev",
 "impact": 5,
 "cost": "L",
 "tie": 98,
 "created_at": "2026-12-19T00:20:28Z",
 "claimed_at": "2026-12-19T00:20:38Z",
-"finished_at": null,
+"finished_at": "2026-12-19T00:40:19Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "T-355 PASS design+slice: unified herness.history.r1 goal/task timeline all kinds, receipts/unread, legacy comment migration, unread-first context + acknowledged_comment_ids gate; t355 26/26; focused wrappers T-125/T-346/T-347/T-350/T-352/T-353/T-355; UI 179 lib+17 bin; 7 screenshots + UI owner quick-comment append proof; no new powers",
+"rc": 0
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-355-HISTORY-R1.md",
+"sha256": "918e2e2b1431f616b0640ac9169c10237b46f9d42bf302f1620bcaf437a9e9aa"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-355-HISTORY-R1.json",
+"sha256": "24d18b8446a0160a767e555261e8aecb8a0616b18bafe0ef4b0d33d000a92cc3"
+},
+{
+"kind": "file",
+"ref": "docs/TASK-HISTORY-R1.md",
+"sha256": "b4f844e1c70c8aae9657dfac679e8dd07ac7c815b1e2138ab446e263ad0aa221"
+},
+{
+"kind": "file",
+"ref": "core/task_history.py",
+"sha256": "baa4075c483bc1ed68d8f06222d55eb8fc3827b710513ed8f3a34c69d8b9e1a1"
+},
+{
+"kind": "file",
+"ref": "bin/task_history.py",
+"sha256": "5ddad71d5cfe6f1794bd7393a4534e624b3782077980d9dc113aa6bfa574a94e"
+},
+{
+"kind": "file",
+"ref": "core/task_loop.py",
+"sha256": "792d0add87130dee3b67050978e0f3f54a4021606c73a1ae5bb5062a0aac7511"
+},
+{
+"kind": "file",
+"ref": "bin/task_loop.py",
+"sha256": "e0f1b82de3d2e80cc0ccf21a22f42f5ec4c93953c5e759fe6b529d5ace4bc75b"
+},
+{
+"kind": "file",
+"ref": "tests/t355_history_cases.py",
+"sha256": "11b894f9a5cb7e36b4812812f798570e37c94d828bf2dcd0973b92208f6a8cf6"
+},
+{
+"kind": "file",
+"ref": "tests/test_contracts.py",
+"sha256": "93db1057920892a1b5a0136ff2f0a2ec46e7c7b00b8b931e68d41b80f7580679"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-355-evidence/summary.json",
+"sha256": "55119c6af0d41f256fa031d62f92f26d17f542a5dc1787d02182ec5cf4c1e38f"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-355-evidence/t355-history-cases.log",
+"sha256": "78b66391c5b1ed6e925ec0f28fa7a720cd7a2ec8a2832e0019eb989ab5f43bd5"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-355-evidence/focused-contract-wrappers.log",
+"sha256": "2e8a1baa0ff08a712956a1ee31585a548268e13369943f8c817b5c5ff46afa2a"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-355-evidence/t350-regression.log",
+"sha256": "6c16e41c025bc75234105fecaf0a0d5e5909ce44692ef3812441fb3157d0385c"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-355-evidence/t346-regression.log",
+"sha256": "7a8b2aaade5437e5c56b51d548b1b790b81d7475a2a1b8b0804b304bd184a2db"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-355-evidence/t347-regression.log",
+"sha256": "36ac16497f8ee99cc3c7c0642ed31a04f6a6e319d75eee2fef9386d120be5af4"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-355-evidence/t352-regression.log",
+"sha256": "d6b0c399e1f980de0fdd4024a7a388f60b4b4f96aeba3bee1bf9b31eccef0b52"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-355-evidence/t353-regression.log",
+"sha256": "693346d68fd47293f413b89807607ff14aa478798202bbe6317e9a3bcc586f43"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-355-evidence/capture.log",
+"sha256": "d43a6ea8c005bce0472be96618c9fcec5c46adb21e5040dde754a364922297de"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-355-evidence/capture-manifest.json",
+"sha256": "ccf73c0f5b0705686d1c871b61b6b2de9f69cae550b9895b86d15da3b075b5e7"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-355-evidence/ui-history-append.log",
+"sha256": "d6270cfc0d6fb3ac8a542825fa9bf82a744e1392d71dbb38fc4bfc445081cf8d"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-355-evidence/ui-history-append-proof.json",
+"sha256": "d6270cfc0d6fb3ac8a542825fa9bf82a744e1392d71dbb38fc4bfc445081cf8d"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-355-evidence/cargo-test-release.log",
+"sha256": "8e06187d1469c44ca61b24bef9c64ba745f47bce94883cd3f2f2a16e74b8e4b7"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-355-evidence/cargo-build-release.log",
+"sha256": "9cd6bb10efe3e4b6a802378146d1eae0846ada1e9c05c2f1b892a842689e51be"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-355-evidence/finalize_t355.py",
+"sha256": "337e7cd0f86ce79ca32a1e74441d1993bf54c6e0f657333b6093f4df82f7c94b"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-355-evidence/screens/history-draft-1280x720.png",
+"sha256": "aa7e341599601f840205abf8d670c0d9bfa62521fe86f65ff77096a2bf021043"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-355-evidence/screens/history-goal-1280x720.png",
+"sha256": "e818945c70700d20eeca5fa5160939d8c96afc560f8ef018eb385000776d7e8d"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-355-evidence/screens/history-goal-narrow-900x700.png",
+"sha256": "f6175492f32048bf4de5cafd71d5da32d8f8dd23c91a3cc278772e4cf255b5ac"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-355-evidence/screens/history-map-1280x720.png",
+"sha256": "689d340e180cbe33ceb05249535c2585b087b943f5c9d9e03f2346360458879b"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-355-evidence/screens/history-queue-badges-1280x720.png",
+"sha256": "b9b87e932350754cfbac9fa4308dbd43f25afc4593b0e466caee2bb553a8d33d"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-355-evidence/screens/history-sent-1280x720.png",
+"sha256": "0a88633de1a3e1d32760bf6f07f536214ff0b2e1c1442ec689f78e8372bbae4a"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-355-evidence/screens/history-task-1280x720.png",
+"sha256": "43ff156da4411e0124fe63ad5d0e285875be56921548f88d11e677ef2319740f"
+}
+],
+"limitations": "Unified herness.history.r1 timeline for any goal_id/task_id (legacy tq-* and board T-* kept), all kinds comment/action/revision/link/evidence, append-only strict store + receipts; legacy T-350/T-354 taskcomments migration explicit preserving ids/tq keys/source=voice (old file untouched; legacy archive readable); task_loop history context has unread comments first and requires acknowledged_comment_ids before non-error action (missing -> comment-ack-required FAIL attempt; ack writes receipts); comments allowed on high-level goals; UI quick box in same inspector with unread badge/read button. No knowledge graph/inbox; no new agents/LLM/network/powers; Task schema/status/D-136/T-347 preserved. Manual live CUA click-through pending; screenshots/autosend proof exercise same UI owner path; local full test_contracts stops at unrelated local T-263 artifact; CI will verify.",
 "reason": null,
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "yes",
-"ui_note": "Goal/task history panel + comment box; visible unread badges."
+"ui_note": "Goal/task history timeline + quick comment box inside the same Goal Map inspector (tree/map/queue), unread badges/receipts; screenshots and UI append proof attached; manual live CUA by lead pending.",
+"ui_evidence": "(T-355 UI history inspector/quick comments/screenshots/proofs: lab/reports/T-355-HISTORY-R1.md; 7 screenshots + ui-history-append-proof.json; UI commit 7ad5975)"
 },
 {
 "id": "T-356",

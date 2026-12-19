@@ -1,10 +1,11 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T00:05:09Z`; задач: 249; open: 0; active: 1; blocked: 56; done: 192; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T00:40:19Z`; задач: 255; open: 5; active: 1; blocked: 56; done: 193; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- готовых open-задач нет; см. вопросы и blocked.
+- `T-357` — Unified Inbox R1: task|note atoms, auto-split owner chat/audit messages, Inbox triage flow; tasks first then knowledge (D-142)
+- acceptance: Smallest tested slice; report/commit; lead review; no new powers/agents/network; preserve existing gates and backwards compatibility. See docs/KNOWLEDGE-HISTORY-R0.md.
 
 ## Активные
 

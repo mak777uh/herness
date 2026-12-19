@@ -1,0 +1,35 @@
+[ok] legacy task has no lease fields and validates unchanged
+[ok] as_dict omits absent lease metadata
+[ok] claim with lease_ttl sets owner/generation/until/heartbeat from controlled clock
+[ok] leased board round-trips through strict validation and serialization
+[ok] claim without lease_ttl keeps legacy shape (no implicit lease fields)
+[ok] outbox dispatch adds no implicit lease fields
+[ok] heartbeat by current owner+generation extends lease
+[ok] heartbeat wrong owner rejected
+[ok] heartbeat wrong generation rejected
+[ok] heartbeat after expiry rejected and does not resurrect
+[ok] failed heartbeats do not mutate task
+[ok] heartbeat on non-active task rejected
+[ok] expiry probe at exact deadline reports expired and is read-only
+[ok] reap requires lead/owner actor
+[ok] reap wrong generation rejected (stale guard)
+[ok] reap before expiry rejected (no early reaping)
+[ok] reap rejection leaves task untouched
+[ok] explicit lead reap requeues open with generation preserved and audit record
+[ok] reap appends one structured audit record and audit is readable
+[ok] no automatic second reap (task no longer active)
+[ok] next claim after reap increments lease_generation
+[ok] stale old-generation heartbeat rejected
+[ok] old-owner heartbeat rejected
+[ok] new current owner+generation heartbeat persists
+[ok] owner actor allowed and audit append-only accumulates records
+[ok] probe does not write board/audit
+[ok] stale board writer rejected for lease mutations
+[ok] CLI claim --lease-ttl works
+[ok] CLI probe is read-only/exit 1 on expired
+[ok] CLI heartbeat works
+[ok] CLI explicit reap audits and requeues
+[ok] audit parser rejects non-lead/owner actor
+[ok] audit parser rejects unknown fields
+
+T-353 leases: 33/33 ok; провалов: 0
