@@ -1,0 +1,86 @@
+{
+  "captured_at_utc": "2026-12-19T00:54:55.950410+00:00",
+  "task": "T-357 / D-142 unified Inbox labels/provenance screenshots",
+  "ui_worktree_head": "7ad5975999c9933ac541577aadaebd505475b202",
+  "exe": "C:\\111\\herness-ui-rs\\target\\release\\herness-ui.exe",
+  "exe_sha256": "118b3ef10f4ab045d3ffc4b9cc49d2f6497c4feb10b51679eeeb59edaceb35f4",
+  "fixture": "T-345 temp template home/root with T-357 synthetic gtd.json: 5 atomic cards from 2 raw_messages (chat/audit) + quick capture; task/note labels, source, parent, raw; note decisions with note_refs; no production data",
+  "cases": [
+    {
+      "name": "inbox-task-1477x1014",
+      "file": "screens/inbox-task-1477x1014.png",
+      "width": 1477,
+      "height": 1014,
+      "raw_size": [
+        1846,
+        1080
+      ],
+      "logical_size": "1477x1014",
+      "env": {
+        "HERNESS_UI_GTD_SELECT": "in-357-task1"
+      },
+      "exit": 0,
+      "elapsed_s": 5.66,
+      "bytes": 588268,
+      "sha256": "d3abc1014c1881adb36f3d2fbbb84b96e0b9ea26b1baed2765e3bd48657e75e6",
+      "stderr_tail": ""
+    },
+    {
+      "name": "inbox-note-1477x1014",
+      "file": "screens/inbox-note-1477x1014.png",
+      "width": 1477,
+      "height": 1014,
+      "raw_size": [
+        1846,
+        1080
+      ],
+      "logical_size": "1477x1014",
+      "env": {
+        "HERNESS_UI_GTD_SELECT": "in-357-note1"
+      },
+      "exit": 0,
+      "elapsed_s": 5.04,
+      "bytes": 601918,
+      "sha256": "28815fa04ecf994663c752996c9571eefeea28c11943193346028c2ea5e590d2",
+      "stderr_tail": ""
+    },
+    {
+      "name": "inbox-quick-1280x800",
+      "file": "screens/inbox-quick-1280x800.png",
+      "width": 1280,
+      "height": 800,
+      "raw_size": [
+        1600,
+        1000
+      ],
+      "logical_size": "1280x800",
+      "env": {
+        "HERNESS_UI_GTD_SELECT": "in-357-quick"
+      },
+      "exit": 0,
+      "elapsed_s": 4.72,
+      "bytes": 422470,
+      "sha256": "d57aded9846514163f4a67978d6cba51b09cf552ee881ac5ed084abe14b5c989",
+      "stderr_tail": ""
+    },
+    {
+      "name": "inbox-audit-1280x800",
+      "file": "screens/inbox-audit-1280x800.png",
+      "width": 1280,
+      "height": 800,
+      "raw_size": [
+        1600,
+        1000
+      ],
+      "logical_size": "1280x800",
+      "env": {
+        "HERNESS_UI_GTD_SELECT": "in-357-task2"
+      },
+      "exit": 0,
+      "elapsed_s": 4.68,
+      "bytes": 453354,
+      "sha256": "d6a51c3f0df3063b0c279daa667b7f430b049ab0fbe95e2243b8552798771cc7",
+      "stderr_tail": ""
+    }
+  ]
+}

@@ -1,15 +1,15 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T00:40:19Z`; задач: 255; open: 5; active: 1; blocked: 56; done: 193; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T00:56:22Z`; задач: 256; open: 4; active: 1; blocked: 56; done: 195; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-357` — Unified Inbox R1: task|note atoms, auto-split owner chat/audit messages, Inbox triage flow; tasks first then knowledge (D-142)
-- acceptance: Smallest tested slice; report/commit; lead review; no new powers/agents/network; preserve existing gates and backwards compatibility. See docs/KNOWLEDGE-HISTORY-R0.md.
+- `T-360` — Task↔knowledge references: task_refs/knowledge_refs, auto «Справочники по теме» in task inspector and executor context
+- acceptance: Smallest tested slice; link both sides; auto suggestions matched deterministically; no lost refs; tests/context pack/UI screenshots; lead review.
 
 ## Активные
 
-- `T-354` — D-139 follow-up: remove in-app voice-dictation toggle/hint from comments — owner uses external Hex dictation into any field (owner: room-ui)
+- `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
 
 ## Вопросы, требующие ответа
 

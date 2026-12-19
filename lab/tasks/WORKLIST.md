@@ -1,23 +1,21 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T00:40:19Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T00:56:22Z`.
 
 ## Сводка
-- всего задач: 255
-- open: 5; active: 1; blocked: 56; done: 193
+- всего задач: 256
+- open: 4; active: 1; blocked: 56; done: 195
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-357` — Unified Inbox R1: task|note atoms, auto-split owner chat/audit messages, Inbox triage flow; tasks first then knowledge (D-142)
-  - goal: D-142: every owner message is automatically split into atomic task/note cards into one Inbox with labels and provenance; never silently lost; owner can quick-capture too. When owner present: listen/reply, accumulate; when absent: dispatch ready tasks first, then triage Inbox (task→goal, note→knowledge), state explicit. Extend gtd.json with kind task|note, raw message/parent id, source, status, linked goal/note. Smallest tested slice + clear contract; no new powers/auto execution without owner gates.
-  - acceptance: Smallest tested slice; report/commit; lead review; no new powers/agents/network; preserve existing gates and backwards compatibility. See docs/KNOWLEDGE-HISTORY-R0.md.
+- `T-360` — Task↔knowledge references: task_refs/knowledge_refs, auto «Справочники по теме» in task inspector and executor context
+  - goal: D-143: task about Harness interface automatically pulls relevant knowledge notes/reference links. Add many-to-many task_refs/knowledge_refs; backlinks; deterministic topic/tag/alias matching plus explicit links; show reference block in task/goal inspector (title, id, short summary, link to note) and include in executor context pack; agent can add from either side via structured API. Source/reason visible, no invented links. Integrates with T-356 knowledge; UI evidence.
+  - acceptance: Smallest tested slice; link both sides; auto suggestions matched deterministically; no lost refs; tests/context pack/UI screenshots; lead review.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-357` · impact 5 · L · tie 84 — Unified Inbox R1: task|note atoms, auto-split owner chat/audit messages, Inbox triage flow; tasks first then knowledge (D-142)
-  - acceptance: Smallest tested slice; report/commit; lead review; no new powers/agents/network; preserve existing gates and backwards compatibility. See docs/KNOWLEDGE-HISTORY-R0.md.
 - `T-360` · impact 4 · M · tie 82 — Task↔knowledge references: task_refs/knowledge_refs, auto «Справочники по теме» in task inspector and executor context
   - acceptance: Smallest tested slice; link both sides; auto suggestions matched deterministically; no lost refs; tests/context pack/UI screenshots; lead review.
 - `T-356` · impact 4 · L · tie 86 — Knowledge Base R1: working notes with tags/links/goal+task refs, nested outline + graph; new «Заметки» window; min 1 link
@@ -29,7 +27,7 @@
 
 ## Активные
 
-- `T-354` — D-139 follow-up: remove in-app voice-dictation toggle/hint from comments — owner uses external Hex dictation into any field · owner: room-ui · status: claimed
+- `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -148,6 +146,8 @@
 
 ## Закрытые (последние)
 
+- `T-357` — PASS · 2026-12-19T00:56:22Z — Unified Inbox R1: task|note atoms, auto-split owner chat/audit messages, Inbox triage flow; tasks first then knowledge (D-142)
+- `T-354` — PASS · 2026-12-19T00:52:10Z — D-139 follow-up: remove in-app voice-dictation toggle/hint from comments — owner uses external Hex dictation into any field
 - `T-355` — PASS · 2026-12-19T00:40:19Z — Goal/task history + quick comments with read/unread receipts in the same inspector (D-142)
 - `T-353` — PASS · 2026-12-19T00:05:09Z — T-346 slice 3: lease/heartbeat/expiry + read-only stale-lease probe and explicit reaper (not auto)
 - `T-351` — PASS · 2026-12-18T23:59:34Z — D-140 auto-pool design: auto checkboxes on goals/tasks, two scoped worker slots (global pool or own subgoals), claim→execute→submit→main/owner accept
@@ -166,8 +166,6 @@
 - `T-339` — PASS · 2026-12-18T06:39:25Z — D-131 R1: goal map in herness-ui — real persisted tree + owner edit/revisions + agent-visible contract
 - `T-338` — PASS · 2026-12-18T05:39:28Z — D-132: non-currency blockchain audit R0 — 3 external models + literature; what (if anything) to test
 - `T-337` — PASS · 2026-12-18T04:46:19Z — D-131: Goal map UI directions — living tree, owner+agent edits, formulation revisions (design only)
-- `T-336` — PASS · 2026-12-18T04:18:15Z — BUG: T-334 fix not in /ask response path — result rows still generic «Не понял задачу» (user-message.json correct)
-- `T-335` — PASS · 2026-12-18T03:54:56Z — HP-42/Q-18: normal-row calls undercount (e.g. 3 llm_start vs calls=2) — audit and bounded fix
 
 ## Stuck-guard
 

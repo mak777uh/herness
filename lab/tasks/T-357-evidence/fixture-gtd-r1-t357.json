@@ -1,0 +1,131 @@
+{
+  "schema": "herness.gtd.r1",
+  "items": [
+    {
+      "id": "in-357-task1",
+      "text": "Сделать обзор входящих до вечера",
+      "author": "owner",
+      "at": "2026-12-18T23:10:00Z",
+      "status": "new",
+      "kind": "task",
+      "raw": "Сделать обзор входящих до вечера. Владелец любит короткие отчёты.",
+      "parent_id": "raw-357-1",
+      "source": "chat",
+      "why": "нужен результат сегодня",
+      "links": [
+        "docs/INBOX-R1.md"
+      ],
+      "linked_goal": "g-root",
+      "linked_note": ""
+    },
+    {
+      "id": "in-357-note1",
+      "text": "Владелец любит короткие отчёты",
+      "author": "owner",
+      "at": "2026-12-18T23:10:01Z",
+      "status": "new",
+      "kind": "note",
+      "raw": "Сделать обзор входящих до вечера. Владелец любит короткие отчёты.",
+      "parent_id": "raw-357-1",
+      "source": "chat",
+      "why": "информация для базы знаний",
+      "links": [
+        "notes/short-reports"
+      ],
+      "linked_goal": "",
+      "linked_note": "notes/short-reports"
+    },
+    {
+      "id": "in-357-task2",
+      "text": "Проверить, что ни одно сообщение не теряется",
+      "author": "agent",
+      "at": "2026-12-18T23:12:00Z",
+      "status": "new",
+      "kind": "task",
+      "raw": "Аудит: проверить, что ни одно сообщение не теряется; заметка про provenance.",
+      "parent_id": "raw-357-2",
+      "source": "audit",
+      "why": "аудит provenance",
+      "links": [
+        "docs/INBOX-R1.md"
+      ],
+      "linked_goal": "",
+      "linked_note": ""
+    },
+    {
+      "id": "in-357-note2",
+      "text": "Заметка про provenance: raw и parent_id у каждого атома",
+      "author": "agent",
+      "at": "2026-12-18T23:12:01Z",
+      "status": "new",
+      "kind": "note",
+      "raw": "Аудит: проверить, что ни одно сообщение не теряется; заметка про provenance.",
+      "parent_id": "raw-357-2",
+      "source": "audit",
+      "why": "справка",
+      "links": [
+        "docs/INBOX-R1.md"
+      ],
+      "linked_goal": "",
+      "linked_note": "notes/provenance"
+    },
+    {
+      "id": "in-357-quick",
+      "text": "Быстрая мысль владельца: не потерять сырой текст",
+      "author": "owner",
+      "at": "2026-12-18T23:13:00Z",
+      "status": "new",
+      "kind": "note",
+      "raw": "Быстрая мысль владельца: не потерять сырой текст",
+      "parent_id": "",
+      "source": "quick_capture",
+      "why": "",
+      "links": [],
+      "linked_goal": "",
+      "linked_note": ""
+    }
+  ],
+  "decisions": [
+    {
+      "item_id": "in-357-note1",
+      "outcome": "reference",
+      "why": "короткие отчёты — справочная привычка владельца",
+      "goal_refs": [],
+      "task_refs": [],
+      "note_refs": [
+        "notes/short-reports"
+      ],
+      "author": "agent",
+      "at": "2026-12-18T23:11:00Z"
+    },
+    {
+      "item_id": "in-357-note2",
+      "outcome": "reference",
+      "why": "provenance связан с контрактом INBOX-R1",
+      "goal_refs": [],
+      "task_refs": [],
+      "note_refs": [
+        "notes/provenance",
+        "docs/INBOX-R1.md"
+      ],
+      "author": "agent",
+      "at": "2026-12-18T23:12:30Z"
+    }
+  ],
+  "raw_messages": [
+    {
+      "id": "raw-357-1",
+      "text": "Сделать обзор входящих до вечера. Владелец любит короткие отчёты.",
+      "author": "owner",
+      "at": "2026-12-18T23:10:00Z",
+      "source": "chat"
+    },
+    {
+      "id": "raw-357-2",
+      "text": "Аудит: проверить, что ни одно сообщение не теряется; заметка про provenance.",
+      "author": "owner",
+      "at": "2026-12-18T23:12:00Z",
+      "source": "audit"
+    }
+  ]
+}

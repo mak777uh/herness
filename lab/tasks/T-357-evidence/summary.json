@@ -1,0 +1,12 @@
+{
+  "task": "T-357 / D-142 Unified Inbox R1",
+  "verdict": "PASS design + smallest tested slice; ui_impact=yes; 4 screenshots + cargo tests; manual live CUA pending; no KG/agents/LLM/network/new powers",
+  "ui": {
+    "repo": "herness-ui-rs",
+    "commit": "67ffc3e",
+    "exe_sha256": "118b3ef10f4ab045d3ffc4b9cc49d2f6497c4feb10b51679eeeb59edaceb35f4"
+  },
+  "tests": "183 lib + 17 bin; gtd 13 (9 T-340 + 4 T-357)",
+  "schema": "herness.gtd.r1 extended: kind/raw/parent_id/source/why/links/linked_goal/linked_note + raw_messages + decision note_refs",
+  "procedure": "docs/INBOX-R1.md §3"
+}

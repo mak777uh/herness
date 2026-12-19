@@ -1,0 +1,13 @@
+{
+ "task":"T-357 / D-142 Unified Inbox R1: task|note atoms, raw/parent provenance, split contract, procedure",
+ "status":"PASS design + smallest tested slice; ui_impact=yes, 4 screenshots + cargo tests; manual live CUA/lead review pending; no knowledge graph/agents/LLM/network/new powers",
+ "schema":"herness.gtd.r1 backward-compatible extension",
+ "item_fields":["id","text","author","at","status=new","kind task|note","raw","parent_id","source quick_capture|chat|audit","why","links[]","linked_goal","linked_note"],
+ "raw_messages":"immutable raw-* envelopes; each split item retains full raw + parent_id; empty atoms -> fallback note with why fallback",
+ "decisions":"append-only author agent; goal_refs/task_refs + new note_refs; existing outcomes/states preserved",
+ "procedure":"docs/INBOX-R1.md §3 mandatory checklist: capture raw first; owner present reply/listen/queue; absent dispatch ready tasks first then triage Inbox in batches; explicit reason for every item; return to listening; no new powers",
+ "ui":{"repo":"herness-ui-rs","commit":"67ffc3e","exe_sha256":"118b3ef10f4ab045d3ffc4b9cc49d2f6497c4feb10b51679eeeb59edaceb35f4","screenshots":4,"labels":"[задача]/[знание], source, why, links, linked_goal/note, parent_id, raw block, note_refs"},
+ "tests":{"cargo":"183 lib + 17 bin passed; 0 failed","gtd":"13 passed = 9 T-340 + 4 T-357 (split, fallback, validation, legacy readable)","t355/t340 preserved":true},
+ "not_claimed":["knowledge graph","LLM/natural-language splitter","automatic owner-presence detection/chat orchestration","new workers/powers/network","Task/goal schema changes","owner UI task/note selector","manual live CUA"],
+ "qf_hold":"T-317 NO-GO; T-318 blocked"
+}

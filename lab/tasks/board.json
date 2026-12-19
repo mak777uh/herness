@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T00:52:10Z",
+"updated_at": "2026-12-19T00:56:22Z",
 "tasks": [
 {
 "id": "T-101",
@@ -19533,25 +19533,112 @@
 "kind": "build",
 "goal": "D-142: every owner message is automatically split into atomic task/note cards into one Inbox with labels and provenance; never silently lost; owner can quick-capture too. When owner present: listen/reply, accumulate; when absent: dispatch ready tasks first, then triage Inbox (task→goal, note→knowledge), state explicit. Extend gtd.json with kind task|note, raw message/parent id, source, status, linked goal/note. Smallest tested slice + clear contract; no new powers/auto execution without owner gates.",
 "acceptance": "Smallest tested slice; report/commit; lead review; no new powers/agents/network; preserve existing gates and backwards compatibility. See docs/KNOWLEDGE-HISTORY-R0.md.",
-"status": "claimed",
+"status": "done",
 "owner": "herness-dev",
 "impact": 5,
 "cost": "L",
 "tie": 84,
 "created_at": "2026-12-19T00:20:28Z",
 "claimed_at": "2026-12-19T00:45:07Z",
-"finished_at": null,
+"finished_at": "2026-12-19T00:56:22Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "T-357 PASS design+slice: unified Inbox atom cards kind task|note with raw/parent/source/why/links and raw_messages; split_message atomic no-loss fallback; legacy T-340 readable; UI labels/provenance/note_refs; mandatory main-agent procedure contract (reply/listen/queue when present; dispatch then triage when absent); 183 lib+17 bin; gtd 13; 4 screenshots; no KG/agents/LLM/network/new powers",
+"rc": 0
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-357-INBOX-R1.md",
+"sha256": "323498d59a3136f5bc391d72116a8cf91f0e9d15c6564715f4a07843e2b0ee48"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-357-INBOX-R1.json",
+"sha256": "8cb33058a8f848a793a9be28fff5e0efa7219cda8854c84ad755337fb8ecbc6d"
+},
+{
+"kind": "file",
+"ref": "docs/INBOX-R1.md",
+"sha256": "3fb1b1200cc0c58941a779d88c537deba20e6fd5ea98bd2920b20d01f68f426b"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-357-evidence/summary.json",
+"sha256": "36240871f95803a3514bb50052735e40ddb18f90ae6b8f02e0fcc2acab3b1020"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-357-evidence/fixture-gtd-r1-t357.json",
+"sha256": "ba663ca7ee8a39779e31d9d097ab6827c756ea22938907224713f6f9a573029a"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-357-evidence/INBOX-R1.md",
+"sha256": "3fb1b1200cc0c58941a779d88c537deba20e6fd5ea98bd2920b20d01f68f426b"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-357-evidence/capture-manifest.json",
+"sha256": "186faa8831b798dfa96510447a5974efe06be32138fc22991816bf41302c51eb"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-357-evidence/capture.log",
+"sha256": "68ec1b7d473165628c9c25d37d1c69e3f0ea7d739cbbcf85a916668af4e5ed5e"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-357-evidence/capture_t357.py",
+"sha256": "a111fddf79240b3d28a0e9897dbe16910551ccb62dd78cd858b5a4290fa0c796"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-357-evidence/cargo-gtd.log",
+"sha256": "b4cc418ab1c90680eae6342f3d9d246f8a1820b905dcfee842ff318c4312b8e6"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-357-evidence/cargo-test-release.log",
+"sha256": "5ecd95c406387550d3517e3a2b6bf1af7e4a3f5040c7923e588abad6ac796495"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-357-evidence/cargo-build-release.log",
+"sha256": "0c1a716f9a8f5dced956f59c6b28de4478109719bc8403a162aae500cc95f940"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-357-evidence/screens/inbox-audit-1280x800.png",
+"sha256": "d6a51c3f0df3063b0c279daa667b7f430b049ab0fbe95e2243b8552798771cc7"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-357-evidence/screens/inbox-note-1477x1014.png",
+"sha256": "28815fa04ecf994663c752996c9571eefeea28c11943193346028c2ea5e590d2"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-357-evidence/screens/inbox-quick-1280x800.png",
+"sha256": "d57aded9846514163f4a67978d6cba51b09cf552ee881ac5ed084abe14b5c989"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-357-evidence/screens/inbox-task-1477x1014.png",
+"sha256": "d3abc1014c1881adb36f3d2fbbb84b96e0b9ea26b1baed2765e3bd48657e75e6"
+}
+],
+"limitations": "gtd.json herness.gtd.r1 backward-compatible fields: kind task|note, full raw on every card + raw_messages parent_id, source quick_capture|chat|audit, why/links/linked_goal/linked_note, decisions note_refs; split_message atomically records supplied atoms and falls back to full-raw note if atoms empty (never loses raw); legacy T-340 items load as note/raw=text/quick_capture; UI labels/source/provenance/raw/why/links/parent/note_refs; mandatory procedure docs/INBOX-R1.md (capture raw first; owner present reply/listen/queue; absent dispatch ready tasks first then triage Inbox in batches; explicit reasons; return to listening). Atoms supplied by main agent (no LLM/NL splitter); owner-presence detection/live loop orchestration is contract/main-agent duty, not automated; quick capture has no task/note selector (note); no knowledge graph/inbox search/auto execution/agents/LLM/network/new powers; Task/goal schema and existing gates untouched; manual live CUA pending; local full test_contracts stops at unrelated T-263 artifact; CI pending.",
 "reason": null,
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "yes",
-"ui_note": "Unified Inbox UI with task/note labels and provenance."
+"ui_note": "Unified Inbox list/detail labels task/note, source, raw message, parent_id, why/links, note_refs; synthetic screenshots attached; manual live CUA by lead pending.",
+"ui_evidence": "(T-357 Inbox labels/provenance: lab/reports/T-357-INBOX-R1.md; 4 screenshots; UI commit 67ffc3e)"
 },
 {
 "id": "T-358",
@@ -19637,13 +19724,13 @@
 "kind": "build",
 "goal": "D-144 (extends D-140/T-351): owner opened any view in Задачи, clicks Назначить on a goal (or subgoal/task) → chooses available slot/agent → assignment covers selected node plus all descendants; all free nonblocked tasks in subtree eligible; single task = leaf only; existing assignment shown; conflict explicit; pause/cancel only stops new claims; no auto new agents/cells; no direct execution bypass: worker still claim→T-347 verify→lead/owner accept. UI buttons in tree/graph/list+context menu/inspector, modal showing agent + scope + count; badges and running list hooks. Two-contour API/CLI. Design + smallest tested slice; T-351 open question scope includes self resolved.",
 "acceptance": "Design + small tested UI+contract slice; assign/cancel/pause/conflict/count subtree tests; all three views share state; no new powers/agents, no QF change, no auto LLM; report/commit; lead review.",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "room-ui",
 "impact": 5,
 "cost": "L",
 "tie": 97,
 "created_at": "2026-12-19T00:52:10Z",
-"claimed_at": null,
+"claimed_at": "2026-12-19T00:52:53Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
