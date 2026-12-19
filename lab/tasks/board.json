@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T04:12:54Z",
+"updated_at": "2026-12-19T04:13:53Z",
 "tasks": [
 {
 "id": "T-201",
@@ -3797,13 +3797,13 @@
 "kind": "build",
 "goal": "P0 host anchor T-309: owner-key signed Merkle head + prereg digests, verify outside agent-writable, HSJ3 pre/post hashes, rewritten-history negative. Полный scope/acceptance: docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md (Full audit 19.12).",
 "acceptance": "Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "herness-dev",
 "impact": 5,
 "cost": "L",
 "tie": 994,
 "created_at": "2026-12-19T02:03:09Z",
-"claimed_at": null,
+"claimed_at": "2026-12-19T04:13:53Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
