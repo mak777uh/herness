@@ -1,10 +1,11 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T18:05:21Z`; задач: 188; open: 0; active: 3; blocked: 62; done: 123; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T18:05:21Z`; задач: 190; open: 2; active: 3; blocked: 62; done: 123; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- готовых open-задач нет; см. вопросы и blocked.
+- `T-485` — P0 BROWSER-OWNER-ADAPTER-R0: capability adapter for OpenCode Browse MCP (already installed in owner Chrome) — policy filter & observe/navigate/interact lease, no direct unrestricted MCP to agents
+- acceptance: Unit tests rc0 temp/fake transport; evidence/report/commit; no live network/install; honest PASS/PARTIAL.
 
 ## Активные
 

@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T18:05:21Z",
+"updated_at": "2026-12-19T18:11:19Z",
 "tasks": [
 {
 "id": "T-201",
@@ -10412,6 +10412,58 @@
 "tests/test_t483_lease_consent.py 8/8: explicit owner validation, expiry/revoke generation, check lease-required/lease-expired/ok, append-only JSONL replay/corrupt-log",
 "lab/tasks/T-483-evidence/sample-consent.json"
 ]
+},
+{
+"id": "T-484",
+"title": "P0 BROWSER-BRIDGE-R0: simple working bridge right now — expose HTTP fetch (core/webfetch/core/tools) as safe CLI/tool behind policy, tests; then OpenCode Browse adapter capability gate skeleton (one bridge, multiple backends)",
+"kind": "fix",
+"goal": "Owner 19.12: «дело именно в мостах; уже сейчас можно передать дополнение агенту, и он может управлять браузером и уходить в сеть; есть ещё fetch через командную строку — может, для него более прилично; всё из первых принципов». Do concrete R0 bridge slice: (1) verify & document existing HTTP fetch tool path (core/webfetch.py, core/tools.py ToolRouter fetch) as the simplest backend behind one typed interface (fetch(url) -> structured {ok,status,text/bytes,error_kind}; use existing net_security policies; no new network permission; no live calls without owner); add thin adapter module core/network_bridge.py with uniform request{op:fetch|status, url/query, agent_id, task_id, capability} -> response, backend selection hook (http/fetch, headless/playwright later, owner_chrome/browse later) with capability check (no literal bypass): default allowlist exact hosts only and size caps, typed refusals; stubbed/injected fetcher tests (no sockets) for allowed/denied/host_not_allowed/oversize/agent capability absent; plus README docs/bridges/BRIDGE-R0.md describing one bridge multiple backends; NOT wiring into live runtime / not sending network yet. Tests/evidence/report/commit.",
+"acceptance": "Unit tests rc0 temp/fake transport; evidence/report/commit; no live network/install; honest PASS/PARTIAL.",
+"status": "open",
+"owner": null,
+"impact": 4,
+"cost": "M",
+"tie": 992,
+"created_at": "2026-12-19T18:11:18Z",
+"claimed_at": null,
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Backend bridge/adapter; no UI"
+},
+{
+"id": "T-485",
+"title": "P0 BROWSER-OWNER-ADAPTER-R0: capability adapter for OpenCode Browse MCP (already installed in owner Chrome) — policy filter & observe/navigate/interact lease, no direct unrestricted MCP to agents",
+"kind": "fix",
+"goal": "Owner 19.12 answers: OpenCode Browse extension already installed in owner personal Chrome, owner allows its use; one shared browser profile; hybrid: headless/fast for simple public research, Owner Chrome with window for challenge sites; primary concern is safe bridges. Implement pure core/browser_owner_adapter.py (frozen dataclasses): operation allowlist (observe: snapshot/page_text/screenshot/wait; navigate: goto/back; interact: click/fill/select/submit only with separate capability + approval for state-changing/dangerous), deny eval/WebMCP/free JS/cookies/storage read/network capture/upload/unrestricted tab control; capability lease {agent_id, task_id, capability in observe|navigate|interact, domains:[], max_pages/max_bytes/expires_at}; validate request(operation,url/node,lease,approved) -> Decision{allowed,reasons,min_capability_required}; typed refusals; denied operations never forwarded to MCP; fake MCP transport test double records forwarded calls only for allowed ones; unit tests for each allow/deny and approval gating, no real Chrome/MCP network/installs. Plus docs/bridges/BROWSER-OWNER-ADAPTER-R0.md explaining integration with OpenCode Browse local relay (wrap, not expose universal MCP to agents), egress caveats (subresources not net_security), untrusted content; report/evidence/commit; NOT live-wired.",
+"acceptance": "Unit tests rc0 temp/fake transport; evidence/report/commit; no live network/install; honest PASS/PARTIAL.",
+"status": "claimed",
+"owner": "executor-research",
+"impact": 5,
+"cost": "M",
+"tie": 991,
+"created_at": "2026-12-19T18:11:18Z",
+"claimed_at": "2026-12-19T18:11:19Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Backend bridge/adapter; no UI"
 }
 ]
 }
