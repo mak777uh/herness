@@ -1,0 +1,56 @@
+{
+  "verdict": "PASS",
+  "limitations": "Lossless archive changes storage only; one unrelated T-263 saved-row strict test failure in tests/test_contracts.py (86/87 pass). Archived tasks are read-only via TaskBoard.task; restore to active board not implemented. ui_impact=no; no new powers.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "core/task_protocol.py",
+      "sha256": "da926d7f2fa8558803c09d2dc5726d93c44079bd8ee789ab05c67683e032fd06"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/board_archive.py",
+      "sha256": "bc9c50e55b300f1c89f957b17572bd0929dcbcbfc5f2e747131294db2dc9f6e0"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_t379_board_archive.py",
+      "sha256": "f6d1ac335424181c1d93b20afd268846a6cae8231c0de86e19f16dd65d40497f"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/BOARD-ARCHIVE.md",
+      "sha256": "58bc5a699906b80373744b9038a9f04600d9d6b39304d2b47e9466db86c74895"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/board.json",
+      "sha256": "584ad1900718a6aa9b4c42447d43120449ad840815cd661cac0b712175e0818b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/archive/board-20261219T023004Z-6076e786.json",
+      "sha256": "6076e7865ca900dc4619dc5dd2c25408cc71c7b2d1d74c50dd435e8151cd0c9a"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-379-evidence/archive-result.json",
+      "sha256": "0527c78e314ea848cbbd294a2c8317733ffc823f64381711b56bdd62cbc910c8"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-379-evidence/test.log",
+      "sha256": "07e9c7092165009ac4e61955fd648e4d1804c27818d87d8e81ab64c556875b7e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-379-evidence/validate.log",
+      "sha256": "428593b3b54c57b9f964b951b53bf177293b6e31cee6eefffaf47df54e4e5a50"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-379-evidence/verify.log",
+      "sha256": "66218a05b31fc12f0fb6657fc7b107f527d08aca337515d6fe6860ce913680e8"
+    }
+  ]
+}

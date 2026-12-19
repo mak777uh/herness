@@ -1,0 +1,10 @@
+{
+  "archived": 188,
+  "archived_total": 188,
+  "remaining": 116,
+  "archive_dir": "lab\\tasks\\archive",
+  "before_bytes": 1134018,
+  "after_bytes": 246136,
+  "board_sha256": "584ad1900718a6aa9b4c42447d43120449ad840815cd661cac0b712175e0818b",
+  "shard": "lab\\tasks\\archive\\board-20261219T023004Z-6076e786.json"
+}

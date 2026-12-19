@@ -1,32 +1,27 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T02:17:14Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T02:30:42Z`.
 
 ## Сводка
-- всего задач: 304
-- open: 43; active: 1; blocked: 62; done: 198
+- всего задач: 116
+- open: 41; active: 2; blocked: 62; done: 11
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-390` — P0 green gate: repair broken links/absolute paths, external-evidence manifest with SHA, rerun gates --profile auto; coordinate board T-379
-  - goal: System audit H-001: 9 link problems plus oversized files. Two T-361 raw removed c7a3c64f; board T-379 open. Fix only new broken refs: absolute C:/111/herness paths, knowledge://, missing data/gtd.json/src/gtd.rs/docs/INBOX-R2.md references; use repo-relative or external-evidence manifest; preserve compressed evidence + SHA of removed raw; do not merely delete proof; rerun gates --profile auto and obtain success; do not claim N/A green. Full audit F-01/F-03/F-13: green gate, broken refs, no gate weakening; N-01..04 statuses in registry.
-[MERGED T-369] INBOX audit §1/repro: public commits lack UI source because herness-ui-rs remote is 403/archived. Produce immutable source patch or snapshot for claimed UI commits 67ffc3e with sha256, attach to evidence/report; verify links/metadata; no product behavior change, no secrets/keys. Reference T-354/T-355/T-357/T-360/T-361 UI evidence.
-  - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
+- `T-380` — UI P1: focus/window autonomy + completion signal — auto-minimize setting default off, opt-in OS toast/FlashWindowEx, A/B counters
+  - goal: UI code review 19.12 findings 1–2: auto_minimize (focus.rs BUG-010) hides window on Alt+Tab, breaks D-124; add visible setting default not-minimize; no env-only; instead opt-in completion notification (FlashWindowEx/toast) so result reaches attention; test focus logic, default, restore cycles; preserve current BUG-010 history; no new powers. UI-REVIEW artifact UR-01/02: default no auto-minimize (lead direction), visible setting persisted; completion signal opt-in; A/B restore cycles; guard BUG-017 preserved.
+  - acceptance: UI code review 19.12; lead review; smallest tested slice; live CUA where UI changed; no redesign; report/commit; see docs/AGENT-ENV-UI-CODE-AUDIT-TRIAGE-20261219.md.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-390` · impact 5 · M · tie 999 — P0 green gate: repair broken links/absolute paths, external-evidence manifest with SHA, rerun gates --profile auto; coordinate board T-379
-  - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
 - `T-380` · impact 5 · M · tie 998 — UI P1: focus/window autonomy + completion signal — auto-minimize setting default off, opt-in OS toast/FlashWindowEx, A/B counters
   - acceptance: UI code review 19.12; lead review; smallest tested slice; live CUA where UI changed; no redesign; report/commit; see docs/AGENT-ENV-UI-CODE-AUDIT-TRIAGE-20261219.md.
 - `T-401` · impact 5 · M · tie 997 — P0 truth in architecture: Landlock claim mismatch + two-substrate Windows/Linux model + verified-on evidence field
   - acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
 - `T-371` · impact 5 · M · tie 996 — Inbox↔history ack bridge: triage decisions append taskhistory comment/link, T-355 ack gate forces next executor to account
   - acceptance: INBOX-R2 audit; lead review; smallest tested slice; no new powers/auto activation; report/commit; no scope creep. See docs/AGENT-ENV-INBOX-R2-AUDIT-TRIAGE-20261219.md.
-- `T-379` · impact 5 · L · tie 995 — Board >1 MiB gate: archive/compact completed tasks with lossless lookup, keep history and tests; headroom for new tasks
-  - acceptance: Lead review; lossless archive with hashes; board below 1MiB with headroom; all existing task references/tests still resolve; no silent history loss; report/commit.
 - `T-402` · impact 5 · L · tie 994 — P0 host anchor T-309: owner-key signed Merkle head + prereg digests, verify outside agent-writable, HSJ3 pre/post hashes, rewritten-history negative
   - acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
 - `T-403` · impact 5 · L · tie 993 — P0 egress enforcement: class-tag read output, mediator refusal before bridge, secret canary fixture must be 0 in payload, red repro first
@@ -107,6 +102,7 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
+- `T-390` — P0 green gate: repair broken links/absolute paths, external-evidence manifest with SHA, rerun gates --profile auto; coordinate board T-379 · owner: herness-dev · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -237,26 +233,17 @@
 
 ## Закрытые (последние)
 
-- `T-385` — PASS · 2026-12-19T02:17:14Z — UI P0 destructive actions: task/schedule delete confirmation+archive+undo+save-error surfaced; rename manual finish «Завершить вручную без проверки»
-- `T-362` — PASS · 2026-12-19T01:51:00Z — Agent Environment R0 Phase 0: coverage audit, call graph, authoritative writers and T-*/tq-* identity/dependency reconciliation
-- `T-360` — PASS · 2026-12-19T01:36:24Z — Task↔knowledge references: task_refs/knowledge_refs, auto «Справочники по теме» in task inspector and executor context
-- `T-357` — PASS · 2026-12-19T00:56:22Z — Unified Inbox R1: task|note atoms, auto-split owner chat/audit messages, Inbox triage flow; tasks first then knowledge (D-142)
-- `T-354` — PASS · 2026-12-19T00:52:10Z — D-139 follow-up: remove in-app voice-dictation toggle/hint from comments — owner uses external Hex dictation into any field
-- `T-355` — PASS · 2026-12-19T00:40:19Z — Goal/task history + quick comments with read/unread receipts in the same inspector (D-142)
-- `T-353` — PASS · 2026-12-19T00:05:09Z — T-346 slice 3: lease/heartbeat/expiry + read-only stale-lease probe and explicit reaper (not auto)
-- `T-351` — PASS · 2026-12-18T23:59:34Z — D-140 auto-pool design: auto checkboxes on goals/tasks, two scoped worker slots (global pool or own subgoals), claim→execute→submit→main/owner accept
-- `T-352` — PASS · 2026-12-18T23:49:53Z — T-346 slice 2: transactional claim+dispatch outbox, idempotent delivery/ack, lost-wake recovery probe
-- `T-350` — PASS · 2026-12-18T23:27:59Z — D-139 task comments: per-task chat-like comment thread incl. voice dictation + all comments in executor context pack
-- `T-347` — PASS · 2026-12-18T23:20:18Z — Independent acceptance: SUBMITTED → VERIFIED → ACCEPTED with separate verifier (design + slice)
-- `T-346` — PASS · 2026-12-18T21:55:15Z — Task lifecycle reliability: file lock, atomic dispatch outbox, lease/heartbeat, crash recovery
-- `T-349` — PASS · 2026-12-18T21:38:17Z — F-AUD-2 P1: Landlock ruleset actually applied OR honest boundary docs; no false implication (openat2+seccomp)
-- `T-348` — PASS · 2026-12-18T21:14:54Z — F-AUD-1 P1: verify and close seccomp AF_PACKET/other-family bypass — allowlist patch + guest negative controls
-- `T-345` — PASS · 2026-12-18T20:29:06Z — D-138 Goal Map R3: third tab «Очередь» + taskqueue.json + queue badges/spinner/waiting-owner/task summaries on tree and graph; drag/↑↓ reorder
-- `T-344` — PASS · 2026-12-18T18:34:51Z — VF-343-1 P3 fix: narrow 900x700 Goal Map «Карта связей» hint clipped by toolbar — shorten/wrap/hide hint at narrow, new screenshot/regression
-- `T-343` — PASS · 2026-12-18T17:51:47Z — D-77 daily visual audit 18.12: fresh temp-home screenshot set after T-340/T-342 (1280x720, 1536x864, narrow; changed Goal Map tabs + Inbox + core states)
-- `T-342` — PASS · 2026-12-18T17:08:05Z — D-137 Goal Map R2: clear hierarchy rails in tree + second view «Карта связей» (hierarchical node-link map, same goalmap data, shared inspector)
-- `T-341` — PASS · 2026-12-18T16:06:16Z — D-136 UI-impact gate: ui_impact/ui_note on new tasks, lead_cycle fail on unknown, ui_evidence for yes at close; human-proxy shell testing policy
-- `T-340` — PASS · 2026-12-18T15:26:51Z — D-135 R1: GTD «Входящие» — quick capture, persistent inbox, main-agent triage records, UI
+- `T-379` — PASS · 2026-12-19T02:30:42Z — Board >1 MiB gate: archive/compact completed tasks with lossless lookup, keep history and tests; headroom for new tasks
+- `T-317` — PASS · 2026-12-17T21:16:20Z — QF living-organism gates: E1/E2/E6/E3 cheap refutations with kill criteria
+- `T-140` — PASS · 2026-12-16T18:01:19Z — D-92/M7/M32: GAS/GOS verified bridge P1 — read-only owner-signed capability → manifest/health/cell-forge artifact/deed; не доверять открытому /auth
+- `T-138` — PASS · 2026-12-16T17:48:50Z — D-92: криптография и ключевая иерархия herness — at-rest AEAD, key broker, per-project DEK, делегирование subkey, PQ hybrid, замеры; без «невозможно сломать»
+- `T-144` — PASS · 2026-12-16T16:53:56Z — D-92/M7/M32: VecDHT — подтвердить R2 (cargo test workspace), зафиксировать v1 readiness/остаток; R3/R4 контракт discovery с herness.provider; обновить parts README/пины
+- `T-143` — PASS · 2026-12-16T16:48:56Z — D-92/M7: GAS/GOS compatibility kit — black-box fixtures provider↔GAS/GOS, COMPATIBILITY-GAS.md, issue/PR drafts, pinned commits; без копирования кода
+- `T-142` — PASS · 2026-12-16T16:30:39Z — D-92/M32: law→software bridge R3/R4 pilot — одна ячейка-гражданин с law stack; nomos/lexspec + norms_pipeline/bridge_contract; policy bundle; fail-closed; generated read-only bridge + tests
+- `T-141` — PASS · 2026-12-16T16:17:14Z — D-92/M7/M32: herness.provider.v1 v0 — law-aware API provider для ячейки-гражданина (одна единица); manifest/health/cells/law/policy.evaluate/bridges.check; reuse nomos/lexspec; координация с GAS/GOS
+- `T-235` — PASS · 2026-12-16T15:41:51Z — D-92/M28: recovery core — остаток после T-105..108,117..123: owner break-glass, watchdog, минимальный rescue-агент, R1–R10 E2E; без self-mod
+- `T-240` — PASS · 2026-12-16T15:32:27Z — D-92/M31: self-extension MVP spec — owner-gated UI+harness change, capability/flow, tests/rollback, recovery prerequisites (no code)
+- `T-137` — PASS · 2026-12-16T15:23:05Z — D-92: научный отбор технологий — матрица компонентов/языков, prereg-эксперименты, PoC и ADR; Python/Rust — только гипотезы
 
 ## Stuck-guard
 

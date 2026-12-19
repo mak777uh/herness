@@ -24,6 +24,7 @@ from pathlib import Path
 from .plan_state import PlanError, make_plan, validate_plan
 
 SCHEMA = "herness.tasks.v1"
+TASK_ARCHIVE_SCHEMA = "herness.task-archive.v1"
 STATUSES = (
     "open", "claimed", "running", "review", "done", "blocked",
     # T-347 staged independent acceptance. Legacy "done" stays terminal for
@@ -663,6 +664,9 @@ class TaskBoard:
     # T-346: digest of the file bytes this board was loaded from; not serialized.
     # A save refuses to overwrite a newer board; None keeps old in-memory fixtures.
     _source_sha256: str | None = field(default=None, repr=False, compare=False)
+    # T-379: closed tasks moved to lab/tasks/archive/board-*.json. Loaded for
+    # read-only lookup/blocker closure but never serialized back into board.json.
+    _archive_tasks: tuple[Task, ...] = field(default_factory=tuple, repr=False, compare=False)
 
     def validate(self) -> None:
         if self.schema != SCHEMA:
@@ -679,10 +683,15 @@ class TaskBoard:
         for item in self.tasks:
             if item.id == task_id:
                 return item
+        for item in self._archive_tasks:
+            if item.id == task_id:
+                return item
         raise TaskProtocolError(f"нет задачи {task_id}")
 
     def next_task(self) -> Task | None:
         done_ids = {task.id for task in self.tasks if task.status in CLOSED_STATUSES}
+        done_ids.update(task.id for task in self._archive_tasks
+                        if task.status in CLOSED_STATUSES)
         candidates = []
         for task in self.tasks:
             if task.status != "open":
@@ -942,6 +951,7 @@ class TaskBoard:
         raw = Path(path).read_bytes()
         board = cls.from_dict(json.loads(raw.decode("utf-8")))
         board._source_sha256 = hashlib.sha256(raw).hexdigest()
+        board._archive_tasks = load_task_archive(path)
         return board
 
     def save(self, path: str | Path) -> None:
@@ -1010,6 +1020,147 @@ class TaskBoard:
             except TaskBoardConflict as error:
                 last = error
         raise last or TaskBoardConflict(f"{path}: конкурентное изменение доски")
+
+
+def _archive_entry_sha256(entry: dict) -> str:
+    """Canonical digest of one original board entry (stable across EOL)."""
+    canonical = json.dumps(entry, ensure_ascii=False, sort_keys=True,
+                           separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(canonical).hexdigest()
+
+
+def _archive_dir(board_path: str | Path) -> Path:
+    return Path(board_path).parent / "archive"
+
+
+def _read_task_archive(board_path: str | Path) -> tuple[tuple[Task, ...], dict[str, dict]]:
+    """Read all board-*.json archive shards; verify every stored task digest."""
+    directory = _archive_dir(board_path)
+    if not directory.is_dir():
+        return (), {}
+    tasks: list[Task] = []
+    by_id: dict[str, dict] = {}
+    seen: set[str] = set()
+    for shard in sorted(directory.glob("board-*.json")):
+        data = json.loads(shard.read_text(encoding="utf-8"))
+        if data.get("schema") != TASK_ARCHIVE_SCHEMA:
+            raise TaskProtocolError(f"{shard}: неожиданная схема архива")
+        entries = data.get("tasks")
+        if not isinstance(entries, list):
+            raise TaskProtocolError(f"{shard}: archive.tasks ожидался список")
+        for item in entries:
+            if not isinstance(item, dict) or not isinstance(item.get("task"), dict):
+                raise TaskProtocolError(f"{shard}: повреждённая запись архива")
+            entry = item["task"]
+            task_id = entry.get("id")
+            if not isinstance(task_id, str) or not task_id:
+                raise TaskProtocolError(f"{shard}: запись без id")
+            if task_id in seen:
+                raise TaskProtocolError(f"{shard}: дубль id в архиве {task_id}")
+            actual = _archive_entry_sha256(entry)
+            if item.get("sha256") != actual:
+                raise TaskProtocolError(f"{shard}: sha256 не совпадает для {task_id}")
+            task = Task.from_dict(entry)
+            task.validate()
+            if task.status not in CLOSED_STATUSES:
+                raise TaskProtocolError(f"{shard}: {task_id} не closed ({task.status})")
+            seen.add(task_id)
+            tasks.append(task)
+            by_id[task_id] = entry
+    return tuple(tasks), by_id
+
+
+def load_task_archive(board_path: str | Path) -> tuple[Task, ...]:
+    """Load all verified archive shards adjacent to a board path (T-379)."""
+    return _read_task_archive(board_path)[0]
+
+
+def archive_board(board_path: str | Path, *, archive_dir: str | Path | None = None,
+                  now: str | None = None, attempts: int = 4) -> dict:
+    """Archive closed, unreferenced tasks from board.json with hashes.
+
+    A done task referenced by blocked_by of a non-closed task stays on the
+    active board so ``next_task`` and UI readers need no special archive path.
+    Archived entries are byte-for-byte the original JSON objects (canonical
+    digest stored per entry); the board keeps all open/blocked/claimed state.
+    """
+    target = Path(board_path)
+    directory = Path(archive_dir) if archive_dir is not None else _archive_dir(target)
+    last_conflict: TaskBoardConflict | None = None
+    for _ in range(max(1, int(attempts))):
+        before = target.read_bytes()
+        raw_board = json.loads(before.decode("utf-8"))
+        raw_entries = raw_board.get("tasks")
+        if not isinstance(raw_entries, list):
+            raise TaskProtocolError("board.tasks: ожидался список")
+        raw_by_id = {entry.get("id"): entry for entry in raw_entries
+                     if isinstance(entry, dict) and isinstance(entry.get("id"), str)}
+        board = TaskBoard.load(target)
+        board.validate()
+        referenced = {blocker for task in board.tasks
+                      if task.status not in CLOSED_STATUSES
+                      for blocker in task.blocked_by}
+        candidates = [task for task in board.tasks
+                      if task.status in CLOSED_STATUSES and task.id not in referenced]
+        existing_tasks, existing_entries = _read_task_archive(target)
+        existing_ids = {task.id for task in existing_tasks}
+        to_archive = [task for task in candidates if task.id not in existing_ids]
+        if to_archive:
+            directory.mkdir(parents=True, exist_ok=True)
+            entries = []
+            for task in to_archive:
+                if task.id not in raw_by_id:
+                    raise TaskProtocolError(f"{task.id}: нет исходной записи для архива")
+                original = raw_by_id[task.id]
+                entries.append({"id": task.id, "sha256": _archive_entry_sha256(original),
+                                "task": original})
+            stamp = utc_now().replace("-", "").replace(":", "").replace("+00:00", "Z")
+            payload = {
+                "schema": TASK_ARCHIVE_SCHEMA,
+                "archived_at": now or utc_now(),
+                "source_board_sha256": hashlib.sha256(before).hexdigest(),
+                "tasks": entries,
+            }
+            encoded = (json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n")
+            content = encoded.encode("utf-8")
+            shard = directory / f"board-{stamp}-{hashlib.sha256(content).hexdigest()[:8]}.json"
+            # unique tmp + atomic replace; a retry after a conflict reuses the
+            # already-written archive entries through existing_ids.
+            fd, tmp_name = tempfile.mkstemp(prefix=shard.name + ".", suffix=".tmp",
+                                            dir=str(directory))
+            try:
+                with os.fdopen(fd, "wb") as handle:
+                    handle.write(content)
+                    handle.flush()
+                    os.fsync(handle.fileno())
+                os.replace(tmp_name, shard)
+            except BaseException:
+                try:
+                    os.unlink(tmp_name)
+                except OSError:
+                    pass
+                raise
+        archived_ids = existing_ids | {task.id for task in to_archive}
+        board.tasks = [task for task in board.tasks if task.id not in archived_ids]
+        board.updated_at = utc_now()
+        # Persist full original objects elsewhere and keep no copies in board.
+        try:
+            board.save(target)
+        except TaskBoardConflict as error:
+            last_conflict = error
+            continue
+        after_bytes = target.read_bytes()
+        return {
+            "archived": len(to_archive),
+            "archived_total": len(archived_ids),
+            "remaining": len(board.tasks),
+            "archive_dir": str(directory),
+            "before_bytes": len(before),
+            "after_bytes": len(after_bytes),
+            "board_sha256": hashlib.sha256(after_bytes).hexdigest(),
+            "shard": str(shard) if to_archive else None,
+        }
+    raise last_conflict or TaskBoardConflict(f"{target}: архив не применён")
 
 
 def _legacy_sort_key(item: dict) -> tuple:
