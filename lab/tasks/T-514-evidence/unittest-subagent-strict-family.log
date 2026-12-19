@@ -1,0 +1,17 @@
+test_blocked_and_unknown_and_question_skip (__main__.ExecutorTests.test_blocked_and_unknown_and_question_skip) ... ok
+test_cli_json_next_and_run_one_wait (__main__.ExecutorTests.test_cli_json_next_and_run_one_wait) ... ok
+test_concurrent_claim_race_through_lock (__main__.ExecutorTests.test_concurrent_claim_race_through_lock) ... ok
+test_evidence_required_finish (__main__.ExecutorTests.test_evidence_required_finish) ... ok
+test_filter_family_and_priority (__main__.ExecutorTests.test_filter_family_and_priority) ... ok
+test_other_executor_can_claim_task_after_owner_stale_claim_released (__main__.ExecutorTests.test_other_executor_can_claim_task_after_owner_stale_claim_released) ... ok
+test_pulse_all_assigns_idle_only_and_no_duplicate (__main__.ExecutorTests.test_pulse_all_assigns_idle_only_and_no_duplicate) ... ok
+test_record_result_cli_fail_closed (__main__.ExecutorTests.test_record_result_cli_fail_closed) ... ok
+test_release_stale_claims_returns_to_open_and_allows_reclaim (__main__.ExecutorTests.test_release_stale_claims_returns_to_open_and_allows_reclaim) ... ok
+test_single_claim_idempotency_and_no_duplicate_assignment (__main__.ExecutorTests.test_single_claim_idempotency_and_no_duplicate_assignment) ... ok
+test_strict_family_prevents_cross_family_fallback_but_default_keeps_fallback (__main__.ExecutorTests.test_strict_family_prevents_cross_family_fallback_but_default_keeps_fallback) ... ok
+test_t361_excluded_and_question_rejected (__main__.ExecutorTests.test_t361_excluded_and_question_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 6.423s
+
+OK

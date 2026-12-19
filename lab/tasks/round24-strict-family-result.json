@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-20T00:32:00Z",
+  "finding": "round 24: after stale release at 21:27:09Z pulse gave executor-ui the P0 browser adapter T-485 (classified family=research) and executor-research T-498 research; cross-family fallback in claim_next ignored executor families when own queue empty. Added opt-in strict_family flag in subagent_executor claim_next (executor or config level) to block cross-family fallback; default fallback preserved for compatibility. Enabled strict_family=true on all 3 executors in lab/tasks/executors.json. Regression test test_strict_family_prevents_cross_family_fallback_but_default_keeps_fallback added; suite 12/12 OK.",
+  "existing_mismatched_claims": "T-485 held by executor-ui and T-498 held by executor-research remain as claimed until released/finished (not modified by flag); future pulse with strict_family will not create new cross-family assignments.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "bin/subagent_executor.py",
+      "sha256": "356031abe250f12337126b2d2839a7942a515464c730f17597dd9266ea344540"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_subagent_executor.py",
+      "sha256": "b6f2a5207198ff7dc254db5a26e171bd708d7eed0144e8608d5535563989a988"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/executors.json",
+      "sha256": "7dfc89ab98c9946702c31afb452299474ba905635955d457206dac7f1dcfe0a5"
+    },
+    {
+      "kind": "test",
+      "ref": "tests/test_subagent_executor.py -> 12 tests OK",
+      "rc": 0
+    }
+  ]
+}

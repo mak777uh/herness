@@ -396,7 +396,11 @@ def claim_next(board_path: str | Path, executor: dict, *, assignments_path: str 
         # T-431 fallback: an idle executor whose own family queue is empty takes any
         # eligible open task (owner wants idle executors to keep working; no family starvation).
         fallback = False
-        if not candidates:
+        # T-431 fallback kept for compatibility; optional strict_family config
+        # prevents cross-family drift (e.g. UI worker getting a research task when
+        # its queue is empty) at the expense of reporting no_eligible_task.
+        strict_families = bool(executor.get("strict_family") or (config or {}).get("strict_family"))
+        if not candidates and not strict_families:
             for task in board.tasks:
                 ok, _ = eligible(task, done_ids=done, family=None)
                 if ok and task.id not in taken:
@@ -417,6 +421,7 @@ def claim_next(board_path: str | Path, executor: dict, *, assignments_path: str 
             "event": "claimed", "assignment_id": assignment_id, "task_id": chosen.id, "executor": name,
             "assigned_at": now_utc(), "claimed_at": stamp, "status": "claimed",
             "families": executor["families"], "provider": executor.get("provider"), "model": executor.get("model"),
+            "fallback": fallback,
             "prompt": prompt,
         }
         line = json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
@@ -424,7 +429,7 @@ def claim_next(board_path: str | Path, executor: dict, *, assignments_path: str 
             handle.write(line)
             handle.flush()
             os.fsync(handle.fileno())
-        return {"assigned": True, "duplicate": False, "reason": "claimed", "executor": name,
+        return {"assigned": True, "duplicate": False, "reason": "claimed", "executor": name, "fallback": fallback,
                 "assignment_id": assignment_id, "task_id": chosen.id, "task": task.as_dict(), "prompt": prompt}
     finally:
         try:

@@ -318,6 +318,28 @@ class ExecutorTests(unittest.TestCase):
         self.assertEqual(second["task_id"], "T-981")
         self.assertEqual(second["executor"], "executor-research")
 
+    def test_strict_family_prevents_cross_family_fallback_but_default_keeps_fallback(self):
+        write_board(self.fx.board, [
+            make_task("T-986", impact=5, title="backend task code", kind="fix"),
+            make_task("T-987", impact=5, title="research survey hypothesis", kind="research"),
+        ])
+        cfg = ex.load_executors(self.fx.config)
+        code = ex.get_executor(cfg, "executor-code")
+        res_code = ex.claim_next(self.fx.board, code, assignments_path=self.fx.assignments, config=cfg)
+        self.assertTrue(res_code["assigned"])
+        self.assertEqual(res_code["task_id"], "T-986")
+        ui = dict(ex.get_executor(cfg, "executor-ui"))
+        ui["strict_family"] = True
+        res_strict = ex.claim_next(self.fx.board, ui, assignments_path=self.fx.assignments, config=cfg)
+        self.assertFalse(res_strict["assigned"])
+        self.assertEqual(res_strict["reason"], "no_eligible_task")
+        self.assertEqual(TaskBoard.load(self.fx.board).task("T-987").status, "open")
+        ui_default = ex.get_executor(cfg, "executor-ui")
+        res_default = ex.claim_next(self.fx.board, ui_default, assignments_path=self.fx.assignments, config=cfg)
+        self.assertTrue(res_default["assigned"])
+        self.assertEqual(res_default["task_id"], "T-987")
+        self.assertTrue(res_default.get("fallback"))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

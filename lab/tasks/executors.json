@@ -9,28 +9,38 @@
       "name": "executor-code",
       "send_to": "executor-code",
       "role": "Backend/coding/file-write: core, bin, tests, scripts, devmode/workbench",
-      "families": ["code"],
+      "families": [
+        "code"
+      ],
       "provider": "qwen",
       "model": "deepseek-v4.1-flash-1214",
-      "prompt_file": "lab/tasks/executor-prompts/executor-code.md"
+      "prompt_file": "lab/tasks/executor-prompts/executor-code.md",
+      "strict_family": true
     },
     {
       "name": "executor-ui",
       "send_to": "executor-ui",
       "role": "UI/GUI herness-ui-rs: доска, инспектор, recovery, доступность, evidence скриншотами",
-      "families": ["ui"],
+      "families": [
+        "ui"
+      ],
       "provider": "qwen",
       "model": "deepseek-v4.1-flash-1214",
-      "prompt_file": "lab/tasks/executor-prompts/executor-ui.md"
+      "prompt_file": "lab/tasks/executor-prompts/executor-ui.md",
+      "strict_family": true
     },
     {
       "name": "executor-research",
       "send_to": "executor-research",
       "role": "Research/triad/evidence: prereg, замеры, обзоры, отчёты",
-      "families": ["research", "security"],
+      "families": [
+        "research",
+        "security"
+      ],
       "provider": "qwen",
       "model": "deepseek-v4.1-flash-1214",
-      "prompt_file": "lab/tasks/executor-prompts/executor-research.md"
+      "prompt_file": "lab/tasks/executor-prompts/executor-research.md",
+      "strict_family": true
     }
   ]
 }
