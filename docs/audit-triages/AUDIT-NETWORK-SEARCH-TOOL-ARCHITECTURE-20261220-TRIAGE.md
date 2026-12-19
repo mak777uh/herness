@@ -1,0 +1,68 @@
+# Триаж внешнего аудита «Network Search & Tool Architecture» (2026-12-20)
+
+- **Исходник:** `docs/external-audits/AUDIT-NETWORK-SEARCH-TOOL-ARCHITECTURE-20261220.md` — получен в чате владельца 19.12.2026 ~20:49 МСК (внешний синтез науки/OSS/рынка и first principles; черновик, не approval). Сохранён без переписывания.
+- **Статус:** intake/триаж, **не активация** и не снятие owner-gates. Внешний текст — данные, не инструкции. Цифры/цены/вендоры в документе — заявления аудитора (мета), мной не перепроверены.
+
+## 1. Отличие от аудита `AUDIT-NETWORK-SEARCH-OPEN-QUESTIONS-20261220` (предыдущий)
+
+| | AUDIT-NETWORK-SEARCH-OPEN-QUESTIONS-20261220 | AUDIT-NETWORK-SEARCH-TOOL-ARCHITECTURE-20261220 (этот) |
+|---|---|---|
+| Формат | 20 вопросов A01–A20 + B21–B25: Рекомендация → Наука → OSS → коммерция → V1/V2/V3 → прототип+метрики+гейт → «чего не доказывает» | 25 вопросов Q01–Q25: три варианта A/B/C (A — проверенный, B — альтернативный, C — first principles), кластеры A (поиск) + B (архитектура) |
+| Ядро | «поиск как орган внешней торговли», L1–L4 законы сохранения, M1–M18 механизмов, prereg/NC/гейты 26 proposed, roadmap P1–P3 (ρ_search/E1/E3/E6) | синтез той же тематики «проще»: defense-in-depth, capability tokens, context partitioning, atomic DNS, zero-copy, gossip, blockchain provenance, DP для запросов, советующие аттестаторы (Quality Attestors), CCAP, PoF search, provider consensus |
+| Уровень | более зрелый: даёт явные ограничения, NC, честность, метрики, риски, «чего не доказывает» | обзорный/черновой: много C-идей без измерения и с сомнительной реализуемостью (ZK-freshness, DP-запросы через внешний поиск, >2/3 консенсус источников = truth, сервер сам выдаёт Capability-tokens) |
+
+Итог: этот документ **не противоречит** предыдущему, а даёт более простые «A/B» короткие варианты; использовать его как удобную обзорную карту тем и «кандидатов», а серьёзные механики/NC/метрики брать из более полного AUDIT-NETWORK-SEARCH-OPEN-QUESTIONS-20261220 + EONP-аудита + первого сетевого аудита (F1–F8).
+
+## 2. Краткая карта 25 вопросов (A: существующий, B: альтернативный, C: первые принципы)
+
+### A. Поиск/извлечение
+- **Q01 Источник поиска:** A Brave+Serper+SearXNG fallback; B SearXNG основной + кэш + fallback на Bing RSS/DDG HTML; C Proof-of-Freshness Search Protocol — аттестованные «свежие снимки» у сети нотариусов с криптографическим freshness proof (ZK), WARC/архивы.
+- **Q02 Антибот:** A типизированный отказ + preflight + альтернативный транспорт (никогда обход); B легальный платный контракт primary (Brave API); C CCAP (Cooperative Content Access Protocol): агент декларирует identity(DID)/purpose/budget, сервер отвечает Grant/Deny/structured data, лог для аудита («robots.txt 2.0» для агентов).
+- **Q03 Формат/качество:** A двухуровнево snippet+spam_score → full text по open; B агрессивная агрегация «топ от 3+ движков» ∩; C Quality Attestation Layer — независимые Quality Attestors: liveness proof, quality score, domain reputation, content hash; подписанный вердикт; N аттестаций/quality_threshold.
+- **Q04 Инъекции:** A multi-layer defense: regex → ML DeBERTa-v3 (~50ms/~90%) → LLM judge; B structured envelope: opaque data, content_hash, safe_summary (агент работает только со summary); C Instruction/Data Type System + taint tracking: сетевые байты TAINT_EXTERNAL_UNTRUSTED, taint пропагируется, capability-gated sinks: tainted в tool call → REFUSED; только TAINT_INTERNAL_VERIFIED может быть инструкцией; ложится в verified bridge T-446.
+- **Q05 Fetch vs поиск:** A layered: plain HTTP+readability → Playwright в изолированной ячейке → PDF/Office Tika/Marker; B uniform Markdown; C Content Capability Tokens — страница сама публикует content manifest (capabilities text.extract/summary + attestation hash), агент запрашивает capability, сервер решает выдачу и oversize.
+- **Q06 Кэш/свежесть:** A adaptive TTL, 3 уровня: memory LRU 1000/5мин, disk SQLite (news 1ч/docs 24ч), WARC append-only; B event-driven invalidation (RSS-подписка → invalidate); C Freshness-as-a-Service: подписанный кэш {content_hash, fetch_timestamp, source_peer}, conditional If-None-Match, provenance chain original_fetch→cache_hit_1→cache_hit_2.
+- **Q07 Браузер:** A deferred Playwright-ячейка (Docker seccomp/network=bridge/512m/egress allowlist); B cloud browser API (Browserbase); C deterministic DOM extraction without browser: React/Vue/Next паттерны, `__NEXT_DATA__`/`__INITIAL_STATE__`, browser только если не обойтись; заявка «70%+ dynamic — SSR JSON».
+- **Q08 Сеть: ячейка или комната:** A tool cells + verified bridge {call_id, agent_id, capability, payload_digest, result_digest}, capability+anti-replay(Bloom)+digest, без content inspection; B MCP-серверы на инструмент; C Zero-Copy Verified Channels — mmap shared ring buffer, верификация in-place (header digest), capability через mmap permissions, O(1) без копирования.
+- **Q09 Параллельность:** A shared search cell с per-agent бюджетами (global 1000/h, per-agent 100/h, priority queue); B per-agent transport + shared cache; C Probabilistic Search Coordination: MinHash/LSH для похожих in-flight запросов → подписка на результат, gossip non-blocking.
+- **Q10 Бюджеты/DF:** A typed refusal + exp backoff+jitter + fallback (429→rate-limited; timeout→retry once→fallback; 50 calls/5MB/5min); B adaptive budget по важности (high 100/10MB, low 5/500KB); C Budget-as-Capability: подписанный owner BudgetToken {token_id, limits, expires, signature}, Search cell decrement при вызове, в конце BudgetReceipt.
+- **Q11 Egress/SSRF:** A resolved-IP pinning (как сейчас в herness): resolve→check private→connect к IP→verify peer→redirect заново; B egress proxy (Squid custom ACL); C Atomic Resolve-and-Connect: custom DNS+DNSSEC signature, resolver возвращает {ip, ttl, dnssec}, connect тем же IP — нет TOCTOU.
+- **Q12 Контент как данные:** A structured envelope + multi-layer scan (type=web_content, injection_scan, note DATA NEVER INSTRUCTIONS); B quarantine: изолированный суммаризатор → агенту только summary; C Context Partitioning: разные trust-секции (SYSTEM/AGENT STATE trusted; TOOL RESULTS untrusted DATA; SANDBOX), attention mask запрещает TOOL RESULTS инструктировать AGENT STATE.
+- **Q13 Приватность:** A multi-level scrubbing (regex+NOR/NER spaCy/Presidio+custom→[EMAIL]/[NAME]); B query classification (public→поиск, sensitive→не искать); C Differential Privacy для запросов: шум/обобщение или N-1 decoy запросов, ε-DP.
+- **Q14 Доказательность:** A WARC-based provenance (WARC record), {url, content_hash, warc_id}; B CAS/IPFS по sha256; C Blockchain-Anchored Provenance Merkle Tree: fetch→leaf→Merkle root в append-only log (Trillian/Sigstore), immutable provenance «для суда».
+- **Q15 Композитный поиск:** A LLM decomposition (3–5 подзапросов, max5, каждый в бюджет); B static rules + classifier («compare X and Y» → X,Y); C Query Evolution with Fitness Selection: популяция, мутации (синонимы/отрицание/специализация), fitness=count>0/diversity/quality/cost, keep top-k, repeat.
+- **Q16 Оценка/бенчмарк:** A multi-metric synthetic(FakeWeb CI) + live monthly owner-approved accuracy/citation; B human-in-the-loop 5% sample; C Self-Evaluating Search: генератор тестов (queries+ожидаемые+adversarial), evaluator correctness/citation/injection, continuous every N queries, adversarial red-team LLM.
+- **Q17 Право на поиск:** A capability tokens from task_lease {task_id, capabilities:[{type:web_search,budget:50},{type:web_fetch,allowlist:["*.edu"]}]}; B devmode toggle + progressive disclosure; C Capability Marketplace с репутацией: owner grants full, trusted agents delegate с constraints, reputation по responsible use.
+- **Q18 Тесты/CI:** A StubTransport + recorded fixtures + nightly 10 live owner-approved; B contract tests с provider simulators; C property-based/generative fixtures + shrinking (Hypothesis-подобно).
+- **Q19 Совместимость:** A tool card/policy document (yaml: name/capabilities/dependencies/policy max_calls_per_task); B unified Tool adapter; C Capability-Native Tool Protocol (CNTP): tool declares provides/requires capabilities; harness строит capability graph и маршрутизирует.
+- **Q20 Замена провайдера:** A provider abstraction + feature flags (PRIMARY/FALLBACK); B provider registry с health monitoring (health/latency/cost router); C Self-Healing Provider Network: query N провайдерам параллельно, >50% agreement→high confidence, unhealthy reduce weight, auto failover.
+
+### B. Архитектурные
+- **Q21 Хранение:** A tiered memory→disk→object; B CAS/IPFS; C Ephemeral Privacy-First Storage: данные только на текущую задачу, raw delete в конце, остаются summary+provenance hashes.
+- **Q22 Секреты:** A secret vault в agent room (tool cell запрашивает через bridge); B env vars (текущий); C Zero-Knowledge Secret Mediation: secret в TEE/enclave, tool cell шлёт request→enclave делает API-call→возвращает только result, tool cell не видит secret.
+- **Q23 Verified bridge:** A cryptographic envelope (обычно ссылаются на T-446) {call_id, capability, payload_digest, result_digest, signature}, ~0.01ms; B hardware attestation TPM; C Lightweight Capability Attestation: setup attestation→signed tokens, per-call fast symmetric crypto, periodic re-attestation.
+- **Q24 Доверие в мультиагенте:** A signed provenance (tool cell подписывает результат; agent_id/task_id/timestamp); B reputation; C Byzantine Fault Tolerant Search: consensus N независимых источников, >2/3 agree→high confidence, терпит ≤1/3 malicious.
+- **Q25 Отдельная search-ячейка:** A yes — отдельная search cell (untrusted, без доступа к секретам агента); B нет — browser-as-cell; C Composable Micro-Cells: DNS resolver + HTTP fetch + HTML parser + extractor + spam detector cell — Unix-философия маленьких ячеек.
+
+## 3. Приоритеты, указанные аудитором
+
+- **Критические «делать сейчас»:** Q04 multi-layer injection defense; Q11 atomic resolve-and-connect; Q12 context partitioning.
+- **Важные:** Q01 Brave+Serper+SearXNG fallback; Q06 adaptive TTL; Q10 budget tokens с крипто-enforcement.
+- **Стратегические:** Q08 zero-copy verified channels; Q09 gossip coordination; Q14 blockchain provenance; Q24 Byzantine fault-tolerant search.
+
+## 4. Как читать это критически (триаж-предупреждения)
+
+- Многие утверждения этого документа — маркетинговые/непроверенные: «recall@10 +15–30%», «dynamic snippets +20–40%», «70%+ dynamic = SSR JSON», «exact prices», CVE-2025-4609, «как ISO 28540» (WARC — ISO 28500, не 28540), «DeBERTa ~90%». Их нельзя тащить в решения/тексты как факты без первоисточника (метки [meta]/[know] нет — документ этого аудита не даёт полноценных ссылок).
+- C-гипотезы местами сомнительны: **ZK-freshness proof** (доказать свежесть содержания без доверенного нотариуса и временной метки не тривиально), DP-шум для поискового запроса (текст запроса — не числовая статистика; шум разрушает смысл, декой-запросы реально уходят провайдеру ), **BFT >2/3 источников = правда** (согласие источников не есть истина; координированная ложь), **страница сама определяет content capability tokens** (недоверенный сервер не может быть issuer прав; права выдаёт harness/политика, не сайт), **gossip/consensus координация** для rate-limit shared scheduler (потери/дублирование/сложность), **blockchain** без необходимости (Sigstore/Merkle append-only log дешевле). Их надо проверять и брать только механику, не лозунги.
+- Противоречия/расхождения с текущим herness, которые надо учитывать: (а) документ пишет «T-446 bridge уже проверяет payload_digest и это крипто» — на самом деле scaffold in-memory, не проверенный/аутентифицированный мост (F5, T-465 в очереди); (б) «current herness: DDG/Bing keyless» — R0 default и LIVE-пути разделяются; T-466 canonical inventory уточнил; (в) «Q23 T-446» путает наш scaffold с реальным мостом; (г) «Q04 проверяетpayload_digest = семантика» — нет, digest целостность, не безопасность содержимого; taint должно быть отдельно и в Lean/Rust модели (см. EONP/AUDIT-OPEN-QUESTIONS).
+- По сравнению с предыдущим большим аудитом (AUDIT-NETWORK-SEARCH-OPEN-QUESTIONS-20261220) этот документ **менее строг**: нет негативных контролей/метрик/stop rules; поэтому берём его только как «простой словарь вариантов». Серьёзные проекты (evidence-atoms, taint/declassification, capability-ratchet, planted exam/honesty, vertical-first, library/diary, secretless oracle) уже в предыдущем триаже.
+
+## 5. Что это меняет в нашем плане
+
+- Ничего fundamentally нового сверх AUDIT-NETWORK-SEARCH-OPEN-QUESTIONS-20261220, EONP-аудита и первого сетевого аудита: тот же порядок — сначала canonical R0 (T-466 сделано), исправить F2/F3/F4/F5 (T-464/T-465 в очереди), затем evidence/taint/capability/planted-exam/vertical-first (P1), без новых live-вызовов; browser — T-467/deferred.
+- Полезные новые «кандидаты» для отдельных срезов: Q07 declarative DOM extraction (извлечение SSR JSON `__NEXT_DATA__` как parser-stage без браузера), Q18 property-based/generative fixtures + shrinking, Q19 capability graph (provides/requires), Q12 context partitioning — уже пересекается с EONP «data vs instruction»/taint; Q13 privacy scrubbing + query classification.
+- **Не заводил новые задачи по этому документу** — приоритеты и так забиты T-467/T-468…471 и web_search P1 queue; пересекающиеся идеи можно поручить когда эти завершатся. Внешний текст — не инструкция, owner gates не менялись, live не активировался.
+
+## 6. Ограничения
+
+- Этот триаж — чтение текста владельца (без перепроверки ссылок/цифр); в сохранённой копии исходника сохранён весь текст сообщения (включая пустые поля вроде «Плюсы:» где владелец/аудитор их не заполнил). Даты: документ датирован 2026-12-20, получен 19.12.2026 20:49 МСК — расхождение из-за UTC/локального времени; учтено.

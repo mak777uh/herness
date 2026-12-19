@@ -1,0 +1,25 @@
+{
+  "verdict": "PARTIAL",
+  "slice": "intake/triage AUDIT-NETWORK-SEARCH-TOOL-ARCHITECTURE-20261220 (25 Q A/B/C, draft)",
+  "agent_impact": "no",
+  "agent_note": "не влияет: docs/triage only, no code/runtime changed",
+  "reason": "Owner pasted third network-search audit (Network Search & Tool Architecture, 2026-12-20, 25 questions Q01-Q25 with A/B/C variants incl CCAP, Quality Attestors, content capability tokens, zero-copy mmap bridge, gossip/consensus, blockchain provenance, DP queries, context partitioning, secret mediation in enclave, BFT search). Preserved docs/external-audits/AUDIT-NETWORK-SEARCH-TOOL-ARCHITECTURE-20261220.md + triage docs/audit-triages/AUDIT-NETWORK-SEARCH-TOOL-ARCHITECTURE-20261220-TRIAGE.md: per-question map; critical warnings: claims unsourced (prices/percent/CVE/ISO typo), C-ideas dubious (ZK freshness, DP text queries, BFT consensus=truth, site-issued capability tokens); inconsistent with real T-446 scaffold (not crypto verified), same direction as previous AUDIT-OPEN-QUESTIONS-20261220 & EONP; no new tasks created.",
+  "limitations": "Not independently verified; document is draft/synthesis lacking NC/metrics; only intake/triage. Raw copy preserved as received (some empty Pros fields in owner text). No activation, no code changes.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "docs/external-audits/AUDIT-NETWORK-SEARCH-TOOL-ARCHITECTURE-20261220.md",
+      "sha256": "f3ec573568b56aa028b6f3b252182c86f5b37127c5552918f1a4eeb0330cc86b"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/audit-triages/AUDIT-NETWORK-SEARCH-TOOL-ARCHITECTURE-20261220-TRIAGE.md",
+      "sha256": "d4f8c19d4f90f72331a9581f846e4dc65a4ef709a1e54532fd8c076186623744"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-463-evidence/tool-arch-20261220-intake.txt",
+      "sha256": "43d93cffef7746f70a2e2690d0652ae1f131797924611308312c0ff8bf48ef74"
+    }
+  ]
+}
