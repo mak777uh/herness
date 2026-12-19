@@ -1,23 +1,22 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T05:01:38Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T05:32:42Z`.
 
 ## Сводка
-- всего задач: 132
-- open: 47; active: 2; blocked: 62; done: 21
+- всего задач: 133
+- open: 46; active: 2; blocked: 62; done: 23
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-363` — Durable chat ingress capture before LLM (Agent Environment R0 Phase 1; D-145)
-  - goal: P0 after T-362. Durable raw capture in actual host/chat ingress before first LLM request. Stable message ID/idempotency; raw-only pending interpretation; conflict same ID/different text; pass receipt into model turn; validate structured atoms separately; invalid/missing keeps raw pending/failed; no silent loss; reuse gtd.json/GtdStore; no second inbox; no new LLM classifier; integration test through real ingress; T-357/T-340 compatibility. INBOX audit: captured|unclassified ingress; intent class (question/task/note/decision/preference/correction) not forced task|note at capture; deterministic atom ids raw+index+split_version; raw copy hash equals canonical; pending_reply obligation; fallback=unclassified, never note.
-  - acceptance: AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.
+- `T-381` — UI P1 adaptive layout guard + headless layout gate: 960/1024/1280@150%, panels ≤ width, feed>0; overlays/collapsible; line-length CPL
+  - goal: UI code review findings 6–8: reproduce CentralPanel 0px at 960@150% with sidebar300+right340 via layout_with_right/feed_column/headless tests; invariant panels sum≤width and feed>0 for 960/1024/1280 at 150%; sidebar overlay/drawer Ctrl+B below ~1100pt, right overlay/auto-close/clamp; make sidebars collapsible with remembered state; measure line length 88 CPL at 760→prose ~680 (79 CPL), code can be wider; tests; no redesign. UI static audit 4.8/8.2: include 900×600, 900–960, 130/150%, long project names, header overflow in headless and live matrix; static audit says runtime overflow unproven so reproduce before claiming. UI-REVIEW artifact UR-06/07/08: apply P2 composer relief contract + ur06_tests; kill criterion: if screenshot 900×600@150% after fix does not show feed ≥200pt → rollback; matrix 900/960/1152/1280/1440/1600 × zoom1/1.15/1.3/1.5 × right on/off; header wrap; tool baseline; CPL 760→680 A/B.
+[MERGED T-375] UI audit 19.12: all scroll containers visible affordance (scrollbar/continuation cue), last row not clipped, wheel+keyboard; sidebar/inbox/tree/composer/extras; active tab consistently clear; narrow Goal Map hint not overlapping zoom; check 1280×720,1536×864,900×700; no redesign; live CUA interaction evidence. Recheck VF-343-1 against T-344 fixed state.
+  - acceptance: UI code review 19.12; lead review; smallest tested slice; live CUA where UI changed; no redesign; report/commit; see docs/AGENT-ENV-UI-CODE-AUDIT-TRIAGE-20261219.md.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-363` · impact 5 · L · tie 992 — Durable chat ingress capture before LLM (Agent Environment R0 Phase 1; D-145)
-  - acceptance: AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.
 - `T-381` · impact 5 · L · tie 991 — UI P1 adaptive layout guard + headless layout gate: 960/1024/1280@150%, panels ≤ width, feed>0; overlays/collapsible; line-length CPL
   - acceptance: UI code review 19.12; lead review; smallest tested slice; live CUA where UI changed; no redesign; report/commit; see docs/AGENT-ENV-UI-CODE-AUDIT-TRIAGE-20261219.md.
 - `T-365` · impact 5 · L · tie 990 — Interactive/background scheduler R0: explicit owner turn state, interruptible bounded slices (Agent Environment R0 Phase 3; D-149)
@@ -114,7 +113,7 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-417` — Task protocol reject-path integrity: finish/submit rollback all fields, from_dict strict null/types, rejected visible/requeue, ui_impact unknown blocked · owner: herness-dev · status: claimed
+- `T-363` — Durable chat ingress capture before LLM (Agent Environment R0 Phase 1; D-145) · owner: herness-dev · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -245,6 +244,8 @@
 
 ## Закрытые (последние)
 
+- `T-426` — PASS · 2026-12-19T05:32:42Z — External-audit auto-intake: watcher for docs/external-audits + lead wake rule (read, triage, no dropped claim)
+- `T-417` — PASS · 2026-12-19T05:17:45Z — Task protocol reject-path integrity: finish/submit rollback all fields, from_dict strict null/types, rejected visible/requeue, ui_impact unknown blocked
 - `T-413` — PASS · 2026-12-19T05:01:12Z — Python tool trust boundary: unknown tool -> typed refusal (not ShellTool); LiveProvider all tool calls/IDs + malformed args protocol error
 - `T-403` — PASS · 2026-12-19T04:55:02Z — P0 egress enforcement: class-tag read output, mediator refusal before bridge, secret canary fixture must be 0 in payload, red repro first
 - `T-402` — PASS · 2026-12-19T04:34:45Z — P0 host anchor T-309: owner-key signed Merkle head + prereg digests, verify outside agent-writable, HSJ3 pre/post hashes, rewritten-history negative
@@ -263,8 +264,6 @@
 - `T-143` — PASS · 2026-12-16T16:48:56Z — D-92/M7: GAS/GOS compatibility kit — black-box fixtures provider↔GAS/GOS, COMPATIBILITY-GAS.md, issue/PR drafts, pinned commits; без копирования кода
 - `T-142` — PASS · 2026-12-16T16:30:39Z — D-92/M32: law→software bridge R3/R4 pilot — одна ячейка-гражданин с law stack; nomos/lexspec + norms_pipeline/bridge_contract; policy bundle; fail-closed; generated read-only bridge + tests
 - `T-141` — PASS · 2026-12-16T16:17:14Z — D-92/M7/M32: herness.provider.v1 v0 — law-aware API provider для ячейки-гражданина (одна единица); manifest/health/cells/law/policy.evaluate/bridges.check; reuse nomos/lexspec; координация с GAS/GOS
-- `T-235` — PASS · 2026-12-16T15:41:51Z — D-92/M28: recovery core — остаток после T-105..108,117..123: owner break-glass, watchdog, минимальный rescue-агент, R1–R10 E2E; без self-mod
-- `T-240` — PASS · 2026-12-16T15:32:27Z — D-92/M31: self-extension MVP spec — owner-gated UI+harness change, capability/flow, tests/rollback, recovery prerequisites (no code)
 
 ## Stuck-guard
 

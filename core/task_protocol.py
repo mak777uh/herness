@@ -739,6 +739,20 @@ class TaskBoard:
                 raise TaskProtocolError(f"board: дубль id {task.id}")
             seen.add(task.id)
 
+    def add_task(self, task: Task) -> Task:
+        """Add a new task by stable ID; raise if the ID already exists.
+
+        T-427: used by the external-audit watcher for idempotent intake.
+        """
+        task.validate()
+        if any(item.id == task.id for item in self.tasks):
+            raise TaskProtocolError(f"board: дубль id {task.id}")
+        if any(item.id == task.id for item in self._archive_tasks):
+            raise TaskProtocolError(f"board: id {task.id} уже в архиве")
+        self.tasks.append(task)
+        self.updated_at = utc_now()
+        return task
+
     def task(self, task_id: str) -> Task:
         for item in self.tasks:
             if item.id == task_id:

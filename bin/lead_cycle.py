@@ -260,6 +260,21 @@ def main(argv: list[str] | None = None) -> int:
     else:
         checks.append(Check("e2e", False, "warn", "нет записей E2E-PERIODIC"))
 
+    import importlib.util as _iu
+    _spec = _iu.spec_from_file_location("_audit_watch", root / "bin" / "audit_watch.py")
+    _mod = _iu.module_from_spec(_spec); _spec.loader.exec_module(_mod)
+    _audits = _mod.scan(root)
+    _registered = _mod._tasks_by_ref(board)
+    _pending = [x for x in _audits if x["ref"] not in _registered]
+    if _pending:
+        checks.append(Check("external-audit-pending", False, "fail",
+                            "новые файлы external-audits: " +
+                            ", ".join(x["name"] for x in _pending) + " — run python bin/audit_watch.py register"))
+    else:
+        checks.append(Check("external-audit-pending", True, "info",
+                            f"external-audits: {len(_audits)} файл(ов), все зарегистрированы"))
+
+
     dirty = _git_count(root)
     checks.append(Check("tree", True, "info", "git dirty: " + ("?" if dirty is None else str(dirty))))
 

@@ -1,16 +1,16 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T05:01:38Z`; задач: 132; open: 47; active: 2; blocked: 62; done: 21; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T05:32:42Z`; задач: 133; open: 46; active: 2; blocked: 62; done: 23; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-363` — Durable chat ingress capture before LLM (Agent Environment R0 Phase 1; D-145)
-- acceptance: AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.
+- `T-381` — UI P1 adaptive layout guard + headless layout gate: 960/1024/1280@150%, panels ≤ width, feed>0; overlays/collapsible; line-length CPL
+- acceptance: UI code review 19.12; lead review; smallest tested slice; live CUA where UI changed; no redesign; report/commit; see docs/AGENT-ENV-UI-CODE-AUDIT-TRIAGE-20261219.md.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
-- `T-417` — Task protocol reject-path integrity: finish/submit rollback all fields, from_dict strict null/types, rejected visible/requeue, ui_impact unknown blocked (owner: herness-dev)
+- `T-363` — Durable chat ingress capture before LLM (Agent Environment R0 Phase 1; D-145) (owner: herness-dev)
 
 ## Вопросы, требующие ответа
 

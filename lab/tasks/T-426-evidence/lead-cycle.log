@@ -1,0 +1,6 @@
+LEAD-CYCLE: FAIL · проверок 13 · fail 1 · warn 3
+  [warn] board-active: активных задач больше двух: 3 (лимит 1/агент)
+  [fail] ui-deploy: UI HEAD 38a0929 · source 2026-12-19T05:32:01.322713+00:00 · exe 2026-12-19T04:07:58+00:00 · STALE — нужен build/deploy
+  [warn] ui-impact-suspect: ui_impact=no, но текст похож на UI — проверить: T-359, T-369, T-374, T-377, T-390, T-398, T-415, T-417, T-422, T-425
+  [warn] e2e: последний 20261218-234114, 8.8 ч назад
+отчёт: C:\111\herness-lab\ops\LEAD-CYCLE.md

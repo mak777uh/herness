@@ -1553,6 +1553,28 @@ def _():
         assert archive_board(path)["archived"] == 0
 
 
+@case("T-426: audit watcher detects/registers external audit idempotently", False)
+def _():
+    import subprocess
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        (root / "docs/external-audits").mkdir(parents=True)
+        (root / "lab/tasks").mkdir(parents=True)
+        (root / "docs/external-audits/README.md").write_text("rules", encoding="utf-8")
+        TaskBoard(tasks=[]).save(root / "lab/tasks/board.json")
+        script = Path(__file__).resolve().parents[1] / "bin" / "audit_watch.py"
+        cmd = [sys.executable, str(script), "register", "--root", str(root)]
+        assert subprocess.run(cmd, capture_output=True).returncode == 0
+        assert TaskBoard.load(root / "lab/tasks/board.json").tasks == []
+        (root / "docs/external-audits/NEW.md").write_text("# Audit\nF-01 test\n", encoding="utf-8")
+        assert subprocess.run(cmd, capture_output=True).returncode == 0
+        b = TaskBoard.load(root / "lab/tasks/board.json")
+        assert len(b.tasks) == 1 and b.tasks[0].title.startswith("External audit intake:")
+        assert b.tasks[0].status == "open" and b.tasks[0].impact == 5
+        assert subprocess.run(cmd, capture_output=True).returncode == 0
+        assert len(TaskBoard.load(root / "lab/tasks/board.json").tasks) == 1
+
+
 def main() -> int:
     failed = 0
     for name, should_raise, fn in CASES:
