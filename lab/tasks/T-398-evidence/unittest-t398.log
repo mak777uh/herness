@@ -1,0 +1,11 @@
+test_generated_header_revision_and_sections (__main__.T398.test_generated_header_revision_and_sections) ... ok
+test_no_second_truth_and_limits (__main__.T398.test_no_second_truth_and_limits) ... ok
+test_write_current_creates_lf_file (__main__.T398.test_write_current_creates_lf_file) ... C:\111\herness\lab\tasks\T-398-evidence\test_t398_current_boot.py:41: ResourceWarning: unclosed file <_io.BufferedReader name='C:\\Users\\Admin\\AppData\\Local\\Temp\\t398-current.md'>
+  b = open(p, "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.158s
+
+OK

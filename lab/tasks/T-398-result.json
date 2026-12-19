@@ -1,0 +1,32 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "Generator of short CURRENT/BOOT derived view (head/queue/blockers/canonical specs/claims index/document taxonomy, source_revision+generated_at) + LF write; 3/3 tests and real-board preview. Not done: AGENTS reading order replacement, AGENT-GUIDE digest gate, CLAIMS.md index/search, README age-gate.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-398-evidence/unittest-t398.log",
+      "rc": 0,
+      "sha256": "137468d7dbda9c135c34137a8c0e2145fd05fd93fec9654c511572450f85fefb"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-398-evidence/CURRENT-preview.md",
+      "sha256": "9cd05bfe23c04d4276589b165b4da23370a5c7e0596873a28f4949af7ba5ffdd"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness\\core\\current_boot.py",
+      "sha256": "d7fe617e5aa5bba95f902f78c60981effb2e9f7caeb44fa9b4fe5456be703697"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-398-EXECUTOR.md",
+      "sha256": "b6bb1cb3d55dd07668dfa39c35f1fb4219c99410642149b7b233284142807a3b"
+    }
+  ],
+  "limitations": "Generator + preview only; no docs entrypoint integration; no digest gate; no CLAIMS index.",
+  "ui_evidence": "Backend docs-projection slice (no UI): unittest-t398.log 3/3 rc0 + CURRENT-preview.md; source C:/111/herness/core/current_boot.py; report lab/reports/T-398-EXECUTOR.md.",
+  "commit": "cbd47786",
+  "agent_impact": "no",
+  "agent_note": "не влияет: новый генератор производного CURRENT/BOOT; board.json контракт не изменён"
+}
