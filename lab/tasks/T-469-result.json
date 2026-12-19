@@ -1,0 +1,32 @@
+{
+  "verdict": "PARTIAL",
+  "ui_impact": "no",
+  "ui_note": "Research report only; no UI change.",
+  "agent_impact": "no",
+  "agent_note": "no agent-contract change: research report docs/audits/ORCA-PLUGINS-20261219.md only; proposals documented, no runtime change.",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "GitHub API commits/main pinned SHA a897b7b6541ec3511bd7cd82026a711f486ceb84; 5 raw plugin docs downloaded (~141KB) sha256 recorded",
+      "rc": 0,
+      "sha256": "f73de91c2813756196c53325b23fc2812fcd6bb3b0fe9045766b3f69b7a2192c"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/audits/ORCA-PLUGINS-20261219.md",
+      "sha256": "9f86ae134dd916b1ba37689b94c052c4d64446ee7cdfb7f88ee02416b57dcc1e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-469-EXECUTOR.md",
+      "sha256": "1dfc1c795b3eacc2f4848c8481adc062d6e5a364535909cb0241d705f56518a2"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-469-evidence/summary.json",
+      "sha256": "26d1680b1870a9ef0aa4035837a95ee41586de20bbbbc0265dea7adcd6e62924"
+    }
+  ],
+  "limitations": "Docs-only audit of 5 pinned stablyai/orca docs/reference/plugin-*.md at commit a897b7b6541ec3511bd7cd82026a711f486ceb84: REPORTED by docs, not CODE-verified in Rust/TS; no runtime/tests; marketplace repos and provider/bot plugin configs not inspected; no keys/subscriptions/host exec.",
+  "reason": "Deep-dive report on Orca plugin system at pinned commit: manifest v2/execution profiles, capability+consent, host API/hooks/events, marketplace trust rules, MCP contributions, provider/bot reported description; Herness adoption proposals. PARTIAL: documentation-level only."
+}

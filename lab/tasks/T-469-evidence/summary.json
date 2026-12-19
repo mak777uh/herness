@@ -1,0 +1,17 @@
+{
+  "task": "T-469",
+  "date": "2026-12-19",
+  "pinned_commit": "a897b7b6541ec3511bd7cd82026a711f486ceb84",
+  "docs_fetched": 5,
+  "runtime_executed": false,
+  "sha256": {
+    "docs/audits/ORCA-PLUGINS-20261219.md": "9f86ae134dd916b1ba37689b94c052c4d64446ee7cdfb7f88ee02416b57dcc1e",
+    "lab/tasks/T-469-evidence/raw-sha256.json": "f73de91c2813756196c53325b23fc2812fcd6bb3b0fe9045766b3f69b7a2192c",
+    "lab/reports/T-469-EXECUTOR.md": "1dfc1c795b3eacc2f4848c8481adc062d6e5a364535909cb0241d705f56518a2",
+    "lab\\tasks\\T-469-evidence\\raw\\docs__reference__plugin-authoring.md": "ea62e8af92817efccd16d1fde4d6d114555c7f728e630c43fee18c4048949b02",
+    "lab\\tasks\\T-469-evidence\\raw\\docs__reference__plugin-catalog.md": "7f9f1bd9760590c6f0b88839a44163a54589521291f7c3397b8dd1a721a0a8a5",
+    "lab\\tasks\\T-469-evidence\\raw\\docs__reference__plugin-host-api.md": "351de331404646dba93267f489b625e85b54278830e50dba5dadde7595b6e95d",
+    "lab\\tasks\\T-469-evidence\\raw\\docs__reference__plugin-listing-policy.md": "a2d2bcc5057c895a52babc9f3b95d24d93893cbbe8e16ba0dc04ceac30ad7fea",
+    "lab\\tasks\\T-469-evidence\\raw\\docs__reference__plugin-manifest.md": "45fe426b116995a8d833e479b404d6c6a87d91c61b1a433cd16392c5771c543b"
+  }
+}
