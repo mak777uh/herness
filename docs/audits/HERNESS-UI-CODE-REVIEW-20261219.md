@@ -54,4 +54,4 @@
 5. «Копировать»/время + вынос dev-чипов/телеметрии под «Детали» (п.3, полировка) — первый шаг к D-124.
 
 ## Предложение
-Оформить `docs/UI-REVIEW-2026-12-19.md` + патч с headless-тестами (матрица layout, off-token sizes, blended-contrast, details-width, tab-status-shape) в формате «находка → проверка → артефакт».
+Оформить внешний UI-review 2026-12-19 (не в этом репозитории) + патч с headless-тестами (матрица layout, off-token sizes, blended-contrast, details-width, tab-status-shape) в формате «находка → проверка → артефакт».

@@ -1,0 +1,79 @@
+{
+  "schema": "herness.ui-source-snapshots.r1",
+  "task": "T-390 (merged T-369)",
+  "repo": "herness-ui-rs (local git; remote archived/403; not required to verify snapshot hashes)",
+  "source_repo_head_at_capture": "c8e2a7f99f77f8e9fca4b82d77aacba999403376",
+  "note": "Immutable source archives created with git archive from the exact commits; verify sha256 against this manifest. Local UI repo commits are the provenance; snapshots are the portable source in main repo evidence. No keys/secrets included; no product behavior change.",
+  "snapshots": [
+    {
+      "task": "T-350",
+      "commit": "e338bc5da4ce61d6b456b4df742e0d0ff654c08c",
+      "subject": "T-350/D-139: per-task chat-like comments — append-only taskcomments.json (herness.taskcomments.r1) store + strict validation/mtime sync; 💬 count buttons on queue rows/cards and inspector tasks; comment modal (thread, source typed/voice via system dictation field, owner Append, external reload notice); no STT/audio/new powers. Tests 176 lib + 16 bin.",
+      "parent": "c0f66c670512a46a375a0185af9eaa28dba929f9",
+      "archive": "lab/tasks/T-390-evidence/ui-snapshots/e338bc5-herness-ui-rs-src.zip",
+      "bytes": 318004,
+      "sha256": "345cebc00fdc98c8f8f5850725a1b0677409ce3a4c46dc03df037e55593768ad",
+      "contents": "src/ tests/ Cargo.toml Cargo.lock README.md from git archive at commit (source snapshot; not a binary)"
+    },
+    {
+      "task": "T-354",
+      "commit": "691df88e97817a4b50d09d1968b59ac5fa98de50",
+      "subject": "T-354/D-139 follow-up: remove in-app voice dictation affordances from comment modal — no voice checkbox/Win+H hint/source chip; one ordinary text field (Hex external dictation types into it); UI always appends source=typed; legacy source=voice stays readable/preserved; backend schema unchanged; 177 lib + 17 bin release tests",
+      "parent": "e338bc5da4ce61d6b456b4df742e0d0ff654c08c",
+      "archive": "lab/tasks/T-390-evidence/ui-snapshots/691df88-herness-ui-rs-src.zip",
+      "bytes": 318547,
+      "sha256": "54adbc8f3879058ffb35469af9fa319e88f52e697f35b51bcdd97b4eec22f943",
+      "contents": "src/ tests/ Cargo.toml Cargo.lock README.md from git archive at commit (source snapshot; not a binary)"
+    },
+    {
+      "task": "T-355",
+      "commit": "7ad5975999c9933ac541577aadaebd505475b202",
+      "subject": "T-355/D-142: unified goal/task history in same inspector — taskhistory.json herness.history.r1 (comments/actions/revisions/links/evidence), append-only owner comments + owner receipts/unread badges, inline quick comment box at bottom of tree/map/queue inspector, legacy T-350 comments shown as archive; comments allowed on high-level goals and queue/board task ids; unread counts in queue rows/cards/inspector; tests 179 lib + 17 bin.",
+      "parent": "691df88e97817a4b50d09d1968b59ac5fa98de50",
+      "archive": "lab/tasks/T-390-evidence/ui-snapshots/7ad5975-herness-ui-rs-src.zip",
+      "bytes": 325763,
+      "sha256": "8d4fbe59336eaf09815f112b56c987de3603afc260a3107a29bb49d955cd4b97",
+      "contents": "src/ tests/ Cargo.toml Cargo.lock README.md from git archive at commit (source snapshot; not a binary)"
+    },
+    {
+      "task": "T-357",
+      "commit": "67ffc3e24e3ab72730df91815d6cf80d8e81e6ba",
+      "subject": "T-357/D-142: unified Inbox R1 — gtd.json atoms kind task|note with full raw + raw_messages parent provenance, source, why/links/linked_goal/note, note_refs decisions; append_split/split_message atomic no-loss fallback; legacy T-340 items readable; UI labels/source/raw/parent/why/links/note_refs. Tests 183 lib + 17 bin; no KG/agents/LLM/network/new powers.",
+      "parent": "7ad5975999c9933ac541577aadaebd505475b202",
+      "archive": "lab/tasks/T-390-evidence/ui-snapshots/67ffc3e-herness-ui-rs-src.zip",
+      "bytes": 329087,
+      "sha256": "80ca18e16f6b75996806ef18a872c830cbe2b50f9b955b40920b69792e121b9e",
+      "contents": "src/ tests/ Cargo.toml Cargo.lock README.md from git archive at commit (source snapshot; not a binary)"
+    },
+    {
+      "task": "T-361",
+      "commit": "111253191ecac16122d339ad874b9b641fcf73ef",
+      "subject": "T-361/D-144 subtree assignment S1: assignments.json herness.assignments.r1 contract (goal subtree include-self/task leaf; free queued counts; conflict/one-agent; pause/resume/cancel; atomic sync); UI Назначить buttons in tree/map/list/inspector + chooser modal/badges/count; no execution/claim/LLM/taskqueue-goalmap changes. 192 lib+18 bin tests; evidence in main repo",
+      "parent": "67ffc3e24e3ab72730df91815d6cf80d8e81e6ba",
+      "archive": "lab/tasks/T-390-evidence/ui-snapshots/1112531-herness-ui-rs-src.zip",
+      "bytes": 343707,
+      "sha256": "ddfec845127a5f85c399ec1350ae7f83a0b0862a2a985627a93c2c67c4201887",
+      "contents": "src/ tests/ Cargo.toml Cargo.lock README.md from git archive at commit (source snapshot; not a binary)"
+    },
+    {
+      "task": "T-360",
+      "commit": "3c943c72cc220bfc33f84104fbe9f12d9587b951",
+      "subject": "T-360/D-143: task/goal ↔ knowledge refs — read boundary notes + provisional knowledgerefs.json explicit links/backlinks; deterministic tag/alias suggestions with suggested|confirmed|rejected states, match_reason, explicit authoritative; inspector «Справочники по теме» for goal/task with confirm/reject/attach owner path, source labels, warnings; tests 193 lib + 18 bin. No full T-356 schema/graph; no KG writer/new powers.",
+      "parent": "111253191ecac16122d339ad874b9b641fcf73ef",
+      "archive": "lab/tasks/T-390-evidence/ui-snapshots/3c943c7-herness-ui-rs-src.zip",
+      "bytes": 349804,
+      "sha256": "7b0b01500734d42cd7d0129f65d7de10a3924228f009b3bb77e88fd3cb15b50d",
+      "contents": "src/ tests/ Cargo.toml Cargo.lock README.md from git archive at commit (source snapshot; not a binary)"
+    },
+    {
+      "task": "T-385",
+      "commit": "c8e2a7f99f77f8e9fca4b82d77aacba999403376",
+      "subject": "T-385 UI P0 destructive actions: shared safe confirm (name/consequences, cancel default, Enter/Esc cancel) for task delete, schedule delete and manual finish; task delete archives to tasks-archive.jsonl and offers Undo restore; schedule delete rollback on save error + Undo; save errors surfaced; running tasks undeletable; rename manual finish «Завершить вручную без проверки» with explicit no-check/not-PASS confirm (T-347 untouched). Tests 195 lib+18 bin+6 integration (red first).",
+      "parent": "1a9656e3c4daadb4c49fec862a8f9772bbc98435",
+      "archive": "lab/tasks/T-390-evidence/ui-snapshots/c8e2a7f-herness-ui-rs-src.zip",
+      "bytes": 355259,
+      "sha256": "c39789c1de0546033f32718f6b5e4d191b29eb1c5219171eb447dfc826881487",
+      "contents": "src/ tests/ Cargo.toml Cargo.lock README.md from git archive at commit (source snapshot; not a binary)"
+    }
+  ]
+}

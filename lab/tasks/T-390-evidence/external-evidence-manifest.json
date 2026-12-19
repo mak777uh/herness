@@ -1,0 +1,47 @@
+{
+  "schema": "herness.external-evidence.r1",
+  "task": "T-390",
+  "note": "Oversized raw screenshots removed from active tree to keep 1 MiB active-file gate; original SHA-256/byte size preserved here; readable compressed screenshot remains. External raw bytes are not stored in this repo; use compressed proof and this manifest.",
+  "entries": [
+    {
+      "original": "lab/tasks/T-361-evidence/raw/task-chooser-1280x720-raw.png",
+      "bytes": 1372901,
+      "sha256": "ac06ff169010367913c342ac343f360e72795ea71853674e9b902aeb83f31230",
+      "removed_in": "c7a3c64f (lead)",
+      "compressed": "lab/tasks/T-361-evidence/screens/task-chooser-1280x720.png",
+      "compressed_exists": true,
+      "compressed_bytes": 492580,
+      "compressed_sha256": "daea431fc506e91a60e13461a9df77fbd214212ecef756e1950b4b7077b8875c"
+    },
+    {
+      "original": "lab/tasks/T-361-evidence/raw/tree-chooser-1280x720-raw.png",
+      "bytes": 1267871,
+      "sha256": "b2215d9a89c1756e4b052e5c3c1ad9d96260b0e4cf7eff1203dfff8ed1e20701",
+      "removed_in": "c7a3c64f (lead)",
+      "compressed": "lab/tasks/T-361-evidence/screens/tree-chooser-1280x720.png",
+      "compressed_exists": true,
+      "compressed_bytes": 479606,
+      "compressed_sha256": "4e0b4315242d77cec59f69d9a03d061ee3e2c5208fe57920d5e7e2a33d44d923"
+    },
+    {
+      "original": "lab/tasks/T-357-evidence/raw/inbox-note-1477x1014-raw.png",
+      "bytes": 1146652,
+      "sha256": "a7c5b40b42755b067d75fa281d26fe135331151f4f8e750ffbb5238fa216a815",
+      "removed_in": "6df93b3c",
+      "compressed": "lab/tasks/T-357-evidence/screens/inbox-note-1477x1014.png",
+      "compressed_exists": true,
+      "compressed_bytes": 601918,
+      "compressed_sha256": "28815fa04ecf994663c752996c9571eefeea28c11943193346028c2ea5e590d2"
+    },
+    {
+      "original": "lab/tasks/T-385-evidence/raw/confirm-delete-schedule-1280x800-raw.png",
+      "bytes": 1117538,
+      "sha256": "aa98911dffdd7d6d91955540febcf55c205feaa8209a18ce4ae588eee9133450",
+      "removed_in": "T-390 (this commit)",
+      "compressed": "lab/tasks/T-385-evidence/screens/confirm-delete-schedule-1280x800.png",
+      "compressed_exists": true,
+      "compressed_bytes": 425222,
+      "compressed_sha256": "1892141563228c4ceb110ae9d2bec275819ac103b2b0ecfe6bd70230543b1f8c"
+    }
+  ]
+}

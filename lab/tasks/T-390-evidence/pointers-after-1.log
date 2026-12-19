@@ -1,0 +1,4 @@
+новый exists_elsewhere-указатель: docs/audits/HERNESS-SYSTEM-AUDIT-2026-12-19.md -> `data/tasks.json` (нет в baseline-множестве храповика)
+новый exists_elsewhere-указатель: docs/audits/HERNESS-SYSTEM-AUDIT-2026-12-19.md -> `src/app.rs` (нет в baseline-множестве храповика)
+храповик указателей: новых exists_elsewhere 2 (baseline 26, долг вырос)
+проблем: 3

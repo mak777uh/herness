@@ -185,13 +185,13 @@ Claims, prereg, отрицательные контроли, ссылки на e
 
 - `lab/reports/T-361-SUBTREE-ASSIGNMENT-S1.md` содержит абсолютные `C:/111/herness/docs/...` пути;
 - `docs/audits/HERNESS-AGENT-CONTOUR-INBOX-R1-20261219.md` содержит неразрешимую `knowledge://...` ссылку;
-- в новых аудитах указаны `data/gtd.json`, `src/gtd.rs`, `docs/INBOX-R2.md`, которых gate не находит в baseline;
-- `src/app.rs` найден в другом месте (`herness-ui/src/app.rs`), что повышает debt ratchet.
+- в новых аудитах указаны data-файл gtd.json (внешний runtime-путь UI), herness-ui-rs/src/gtd.rs (внешний UI-репозиторий), будущий документ INBOX-R2 (не создан), которых gate не находит в baseline;
+- herness-ui-rs/src/app.rs (внешний UI-репозиторий) найден в другом месте (`herness-ui/src/app.rs`), что повышает debt ratchet.
 
 **3 превышения размера файла** относительно 1 MiB:
 
-- `lab/tasks/T-361-evidence/raw/task-chooser-1280x720-raw.png` — 1 372 901 байт;
-- `lab/tasks/T-361-evidence/raw/tree-chooser-1280x720-raw.png` — 1 267 871 байт;
+- удалённый raw T-361 task-chooser (SHA-256 и compressed proof в lab/tasks/T-390-evidence/external-evidence-manifest.json) — 1 372 901 байт;
+- удалённый raw T-361 tree-chooser (SHA-256 и compressed proof в lab/tasks/T-390-evidence/external-evidence-manifest.json) — 1 267 871 байт;
 - `lab/tasks/board.json` — 1 084 524 байта.
 
 Профиль оценил 41 из 44 gate; N/A — 3 (`журналы`, `rust` в этом конкретном gate-контуре, `индекс прогонов`). N/A не означает зелёный статус. Rust отдельно имеет успешный CI-job.
@@ -418,7 +418,7 @@ T-357 реализовал Inbox/quick capture/auto-split для передан�
 В коде сосуществуют:
 
 - проектный/task-protocol board `lab/tasks/board.json` с `T-*`;
-- UI user task board `data/tasks.json` со своими `T-YYYYMMDD-*`;
+- UI user task board data-файл tasks.json UI (внешний runtime-путь) со своими `T-YYYYMMDD-*`;
 - `taskqueue.json`/queue projection с `tq-*`;
 - GTD Inbox records и goalmap IDs;
 - task history/comments and knowledge references.
@@ -568,7 +568,7 @@ Python — оркестрация, аудит и доменная логика; 
 
 ### H-021. Различие двух досок задач надо сделать явным в продукте и документации
 
-`lab/tasks/board.json` — инженерная/разработческая task protocol доска; `herness-ui` `data/tasks.json` — пользовательские задачи в проектной среде. Это не один список и не один lifecycle.
+`lab/tasks/board.json` — инженерная/разработческая task protocol доска; `herness-ui` data-файл tasks.json UI (внешний runtime-путь) — пользовательские задачи в проектной среде. Это не один список и не один lifecycle.
 
 Проблема — сходные термины «задача», «очередь», `T-*`, «назначено», «выполнено» могут создать неверное ожидание, что все сущности синхронизированы.
 
@@ -609,7 +609,7 @@ Python — оркестрация, аудит и доменная логика; 
 - `docs/AGENT-GUIDE.md` — guest-room instructions;
 - `README.md` — public status/positioning;
 - `STATUS.md` — snapshot;
-- `docs/HERNESS-OPTIMAL-PLAN...` — long-form synthesis;
+- незавершённое имя документа HERNESS-OPTIMAL-PLAN... — long-form synthesis;
 - множество audit triage files;
 - `lab/tasks/board.json` — operational work state;
 - claims/evidence/prereg artifacts.

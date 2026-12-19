@@ -1,0 +1,78 @@
+[ok] секреты: 0 проблем
+[ok] критерии: 0 проблем
+[ok] отказы: 0 проблем
+[ok] политика: 0 проблем
+[ok] гигиена политики: 0 проблем
+[ok] типизация журнала: 0 проблем
+[ok] политика моста: 0 проблем
+[ok] замыкание записи: 0 проблем
+[ok] посредник: 0 проблем
+[ok] граф: 0 проблем
+[ok] генезис правил: 0 проблем
+[ok] модели: 0 проблем
+[FAIL] утверждения-проверка: 7 проблем
+   - C-0001: Python
+   - C-0002: Python
+   - C-0003: Python
+   - C-0009: Python
+   - C-0282: Python
+   - C-0288: Python
+   - verify_claims --fast:  утверждений: 437; провалено: 435 (быстрый режим: без сетевых и живых команд)
+[ok] самоссылка: 0 проблем
+[N/A] журналы: журналы есть, но ни одного с цепочкой событий: проверять нечего
+[ok] автономия: 0 проблем
+[ok] способности: 0 проблем
+[ok] компиляция: 0 проблем
+[ok] векторы: 0 проблем
+[ok] требования: 0 проблем
+[ok] rust: 0 проблем
+[ok] утверждения: 0 проблем
+[FAIL] ссылки: 23 проблем
+   - docs\audits\HERNESS-AGENT-CONTOUR-INBOX-R1-20261219.md: битая ссылка -> knowledge://knowledge/herness/KNOWLEDGE.md
+   - lab\reports\T-361-SUBTREE-ASSIGNMENT-S1.md: абсолютный Windows-путь -> C:/111/herness/docs/SUBTREE-ASSIGNMENT-S1.md
+   - lab\reports\T-361-SUBTREE-ASSIGNMENT-S1.md: абсолютный Windows-путь -> C:/111/herness/docs/SUBTREE-ASSIGNMENT-R0.md
+   - новый broken-указатель: docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md -> `data/gtd.json` (нет в baseline-множестве храповика)
+   - новый broken-указатель: docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md -> `docs/INBOX-R2.md` (нет в baseline-множестве храповика)
+   - новый broken-указатель: docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md -> `src/gtd.rs` (нет в baseline-множестве храповика)
+   - новый broken-указатель: docs/audits/HERNESS-AGENT-CONTOUR-INBOX-R1-20261219.md -> `data/gtd.json` (нет в baseline-множестве храповика)
+   - новый broken-указатель: docs/audits/HERNESS-AGENT-CONTOUR-INBOX-R1-20261219.md -> `src/gtd.rs` (нет в baseline-множестве храповика)
+   - новый broken-указатель: docs/audits/HERNESS-INBOX-R2-20261219.md -> `docs/INBOX-R2.md` (нет в baseline-множестве храповика)
+   - новый broken-указатель: docs/audits/HERNESS-SYSTEM-AUDIT-2026-12-19.md -> `data/gtd.json` (нет в baseline-множестве храповика)
+   - новый broken-указатель: docs/audits/HERNESS-SYSTEM-AUDIT-2026-12-19.md -> `docs/HERNESS-OPTIMAL-PLAN...` (нет в baseline-множестве храповика)
+   - новый broken-указатель: docs/audits/HERNESS-SYSTEM-AUDIT-2026-12-19.md -> `docs/INBOX-R2.md` (нет в baseline-множестве храповика)
+   - новый broken-указатель: docs/audits/HERNESS-SYSTEM-AUDIT-2026-12-19.md -> `lab/tasks/T-361-evidence/raw/task-chooser-1280x720-raw.png` (нет в baseline-множестве храповика)
+   - новый broken-указатель: docs/audits/HERNESS-SYSTEM-AUDIT-2026-12-19.md -> `lab/tasks/T-361-evidence/raw/tree-chooser-1280x720-raw.png` (нет в baseline-множестве храповика)
+   - новый broken-указатель: docs/audits/HERNESS-SYSTEM-AUDIT-2026-12-19.md -> `src/gtd.rs` (нет в baseline-множестве храповика)
+   - новый broken-указатель: docs/audits/HERNESS-UI-CODE-REVIEW-20261219.md -> `docs/UI-REVIEW-2026-12-19.md` (нет в baseline-множестве храповика)
+   - новый broken-указатель: lab/reports/T-385-LEAD-DEPLOY-VERIFY.md -> `lab/../temp-ui-t385/template` (нет в baseline-множестве храповика)
+   - новый broken-указатель: lab/reports/T-385-LEAD-DEPLOY-VERIFY.md -> `lab/reports/ui-backups/herness-ui-before-T385-20261219-0516.exe` (нет в baseline-множестве храповика)
+   - храповик указателей: новых broken 15 (baseline 152, долг вырос)
+   - новый exists_elsewhere-указатель: docs/audits/HERNESS-AGENT-CONTOUR-INBOX-R1-20261219.md -> `src/app.rs` (нет в baseline-множестве храповика)
+[ok] аудит: 0 проблем
+[ok] процедуры: 0 проблем
+[ok] формулировки: 0 проблем
+[ok] README: 0 проблем
+[note] мерка: чисел 1, с командой 1, доля 1.0 (порог 0.9)
+[ok] витрина: 0 проблем
+[ok] харнессы: 0 проблем
+[ok] глубины: 0 проблем
+[ok] решения: 0 проблем
+[ok] ядро утверждений: 0 проблем
+[ok] рецензии: 0 проблем
+[ok] пре-регистрация: 0 проблем
+[ok] лаборатория: 0 проблем
+[ok] allowlist: 0 проблем
+[ok] печати: 0 проблем
+[ok] отсутствие: 0 проблем
+[ok] покрытие: 0 проблем
+[FAIL] большие файлы: 2 проблем
+   - lab/tasks/T-385-evidence/raw/confirm-delete-schedule-1280x800-raw.png: 1117538 байт — больше 1048576
+   - lab/tasks/board.json: 1133995 байт — больше 1048576
+[FAIL] индекс прогонов: 1 проблем
+   - индекс прогонов не сходится
+[ok] документы: 0 проблем
+[ok] живые числа: 0 проблем
+[ok] области приборов: 0 проблем
+
+профиль auto: оценено 43 из 44 гейтов; N/A 1 (журналы)
+N/A — не «зелёный»: проверка не состоялась. Полный профиль: --profile full

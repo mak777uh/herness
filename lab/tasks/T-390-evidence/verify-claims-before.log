@@ -1,0 +1,876 @@
+[FAIL] C-0001 `dsh --version` на этой машине = `0.2.1-rc.5` (29.10.2026 было rc.3: с
+        Python
+[FAIL] C-0002 DSH поднимается из изолированного DSH_HOME с профилем headless; неизме
+        Python
+[FAIL] C-0003 Пакеты DSH опубликованы в npm и допускают использование вне Electron-п
+        Python
+[FAIL] C-0009 Записать результат инструмента без проверенного артефакта невозможно; 
+        Python
+[FAIL] C-0282 Вкладка «Комната» в DSH не появлялась, потому что package.json плагина
+        Python
+[FAIL] C-0288 Замер поисковых эндпоинтов 08.11.2026: Google с `udm=14` и `gbv=1` отд
+        Python
+[FAIL] C-0289 `bin/net.py` — выход в сеть для агента одним инструментом с глаголами 
+        Python
+[FAIL] C-0290 Инструмент `net` в Rust-ядре комнаты: `net search · open · links · fol
+        Python
+[FAIL] C-0294 F-DOC-1: `docs/CONTINUE.md` заявлял «NOT-CLAIMED.md — 29 записей» при 
+        Python
+[FAIL] C-0295 Серия 50 после правок: **49 из 50** (было 47 до правок). Порог 47 объя
+        Python
+[FAIL] C-0296 Этап 1.6 (READONLY-ACCEPT-R1): приёмка извлекает журнал с КОПИИ образа
+        Python
+[FAIL] C-0297 Этап 2.1 (HSJ2-KIND-R1): kind включён в CRC записи журнала (HSJ1→HSJ2,
+        Python
+[FAIL] C-0298 Живая приёмка комнаты после развёртывания HSJ2 (E-0019, ROOM-HSJ2-LIVE
+        Python
+[FAIL] C-0299 Аудит честно считает покрытие гейтов пробами (F-0088, ADR-0057, E-0020
+        Python
+[FAIL] C-0300 Прибор покрытия различает «якорено» и «строго проверяемо» и не льстит 
+        Python
+[FAIL] C-0301 Тест преемственности двух агентов CONTINUITY-R1 проведён по запечатанн
+        Python
+[FAIL] C-0302 Тест преемственности CONTINUITY-R2 — повторный прогон после исправлени
+        Python
+[FAIL] C-0303 F-0080 закрыт (ADR-0061, E-0024): модели Lean разведены по namespace P
+        Python
+[—   ] C-0014 Выборка 30 сессий (20 % без инструментов, медиана 11 вызовов) заменена
+        команда не исполняемая (описание)
+[FAIL] C-0015 По всем 266 сессиям: 16,9 % без вызовов инструментов; медиана 40,5 выз
+        Python
+[FAIL] C-0016 INSTEAD OF-триггер по умолчанию выполняется как вызывающий пользовател
+        Python
+[FAIL] C-0017 На схеме sample2 у app_rw ровно один рабочий обход: прямой вызов SECUR
+        Python
+[FAIL] C-0019 Из 44 507 вызовов инструментов 19 372 (43,5 %) начинаются с `cd` — слу
+        Python
+[FAIL] C-0020 В журналах 14 729 команд вызывают venv-python, 2164 задают PYTHONIOENC
+        Python
+[FAIL] C-0021 В docs/PRINCIPLES.md 25 принципов портфеля
+        Python
+[FAIL] C-0023 Шаг не выполняется, если прогон уже превысил потолок шагов/времени/объ
+        Python
+[FAIL] C-0026 Живой прогон нашим циклом на deepseek-v4.1-flash: 2 шага, один вызов s
+        Python
+[FAIL] C-0027 Выдуманный вызов возникал из-за промпта, который упоминал инструмент п
+        Python
+[FAIL] C-0028 Модель без инструментов (deepseek-v4.1-flash, max_tokens 16000) нашла 
+        Python
+[FAIL] C-0029 Рассуждение модели считается в max_tokens: при 4096 ответ пустой (всё 
+        Python
+[FAIL] C-0032 С инструментом grep аудит STATUS.md занял 4 шага и дал проверяемый рез
+        Python
+[FAIL] C-0035 Класс «уточнение» с краткой справкой о проекте отвечает верно: herness
+        Python
+[FAIL] C-0038 Повтор задач из архива: 8 из 8 отвечены после повтора с удвоенным лими
+        Python
+[FAIL] C-0039 Внешний аудит: три HIGH закрыты — контур CI, единственный владелец ожи
+        Python
+[FAIL] C-0040 Последняя доступная flash-модель у ключа — deepseek-v4.1-flash (create
+        Python
+[FAIL] C-0041 Инструменты не отдают секреты: read_file и list_dir отказывают по deny
+        Python
+[FAIL] C-0042 По переписи 19 репозиториев: цикл, инструменты и состояние универсальн
+        Python
+[FAIL] C-0043 Реестр 19 харнессов: звёзды/лицензии/даты проверены API, свойства поме
+        Python
+[FAIL] C-0044 Справочник 11 проблем харнесса: у каждой 4–5 подходов; наши отличия (с
+        Python
+[FAIL] C-0045 Разметка по путям: изоляция есть у 20 из 30, интерфейс у 23, параллель
+        Python
+[FAIL] C-0046 [отозвано 31.10.2026; см. C-0107] WSL2 с Ubuntu 24.04 использовался ка
+        Python
+[FAIL] C-0047 В nixpkgs есть пакет lean4 (файл pkgs/by-name/le/lean4/package.nix отд
+        Python
+[FAIL] C-0048 Четыре ответа сходятся: системный откат есть у NixOS, Guix, openSUSE, 
+        Python
+[FAIL] C-0049 Проверено напрямую: пакет lean4 есть в Guix (HTTP 200), отсутствует в 
+        Python
+[FAIL] C-0051 Инструмент fetch работает: example.com 200, обрезка по лимиту отмечает
+        Python
+[FAIL] C-0052 Лестница глубины D0-D5 заведена для шести классов; наше положение: ядр
+        Python
+[FAIL] C-0053 Linux 6.18 и 6.12 — LTS с одинаковым EOL 2028-12-31 (endoflife.date); 
+        Python
+[FAIL] C-0054 Карта глубин покрывает 19 классов и все 32 ADR; гейт «глубины» падает 
+        Python
+[FAIL] C-0055 [отозвано 31.10.2026] Bing без сессии отдавал заглушку; канал `hs sear
+        Python
+[FAIL] C-0056 P15: подтверждено нами — OpenHands Secret Registry маскирует секреты в
+        Python
+[FAIL] C-0057 Плагин dsh-free-search обновлён 0.9.7 -> 0.9.21; 43 движка проверены н
+        Python
+[FAIL] C-0060 В чате нашлись 7 материалов, отвечающих на открытые пункты Т-0..Т-6 (о
+        Python
+[FAIL] C-0061 Четыре публичных разбора описывают обход границ моделями: rm -rf через
+        Python
+[FAIL] C-0062 Пилот: дисциплина свидетельств даёт 3/3 против 1/3 по названию противо
+        Python
+[FAIL] C-0063 На реальных задачах (EOL NixOS, lean4 в openSUSE) правильность одинако
+        Python
+[FAIL] C-0064 putnambench-deepseek: 672 задачи PutnamBench в Lean 4 решены агентом н
+        Python
+[FAIL] C-0065 ironclaw: WASM-песочница с правами по возможностям, секреты вне инстру
+        Python
+[FAIL] C-0066 refs watch 30.10: изменились lexspec (10-SPEC, interop), морфогенез (C
+        Python
+[FAIL] C-0067 switch (244★, MIT): decision-модель выбирает из конечного списка шагов
+        Python
+[FAIL] C-0068 В lexspec есть §8 coverage and escapes и §10 коды отказа с лечением; в
+        Python
+[FAIL] C-0069 Покрытие утверждений считается машинно: битая строка входит в знаменат
+        Python
+[FAIL] C-0070 Тесты привязки подтверждают: полная привязка даёт ANCHORED, противопол
+        Python
+[FAIL] C-0071 Периодическая команда без проверялки отвергается (S4_NO_CHECKER), неоп
+        Python
+[FAIL] C-0072 Большая задача: обе руки 8/8 по содержанию; ссылки на файлы 2/2 против
+        Python
+[FAIL] C-0073 Батч 5 задач: 3 дошли и все 3 верны (43/33, 72/71, 10 случаев), 2 упёр
+        Python
+[FAIL] C-0074 После трёх правок батч даёт 4 из 5 (было 3 из 5): gates снялся (12 шаг
+        Python
+[FAIL] C-0075 Цепочка журнала ловит правку и удаление события; legacy-журналы пропус
+        Python
+[FAIL] C-0076 LongTails (26★, Apache-2.0, Lean): 98 PR, 93 закрыто, 86 веток agent/*
+        Python
+[FAIL] C-0077 Допущения стали полем запроса: declared проходит, measured без свидете
+        Python
+[FAIL] C-0079 В закрепе 6 репозиториев; ближайший по философии — Morphogenesis: прио
+        Python
+[FAIL] C-0080 Роль рецензента работает: 6 рецензий, все upheld; до сужения утвержден
+        Python
+[FAIL] C-0081 Оценка Proof of Usefulness не сводится к тяге: PMB получил 115 без тяг
+        Python
+[FAIL] C-0082 Пре-регистрация введена: файл с гипотезой, критерием и арифметикой чув
+        Python
+[FAIL] C-0083 Обзор 37 отчётов: 49 из 50 записей собраны через Chrome; в топе HOL Gu
+        Python
+[FAIL] C-0084 Введён научный цикл: реестр программы (фаза, состояние, 4 следующие ги
+        Python
+[FAIL] C-0085 Новый чат (4749 сообщений, 2024–2026): найден слой «прошивок» с eviden
+        Python
+[FAIL] C-0086 Совет по стеку (Python-бэкенд, React + shadcn + tanstack, NestJS/Hono)
+        Python
+[FAIL] C-0087 P16/P17: проверены 5 статей (2605.06635, 2605.24660, 2607.01641, 2606.
+        Python
+[FAIL] C-0088 P17: MethodSeal существует (OSF, MIT, PreToolUse-хук); шортлист 7 прот
+        Python
+[FAIL] C-0089 Печать методологии: хеш канонического префикса (CRLF→LF, отсечение пос
+        Python
+[FAIL] C-0090 Наша собственная работа — первая реальная задача: 89 утверждений, 15 о
+        Python
+[FAIL] C-0091 Отсутствие проверяется журналом попыток: первая попытка открыть arXiv 
+        Python
+[FAIL] C-0092 В одном случае (1 задача, 5 источников, 3 прогона на плечо) доля утвер
+        Python
+[FAIL] C-0093 Проверка правдивости ответов моделью-судьёй неустойчива: на одних данн
+        Python
+[FAIL] C-0094 Приёмка как пользователь выявила: review-debt показывал «долг 0» при б
+        Python
+[FAIL] C-0095 Очередь работ работает: работа без пре-регистрации и скорера отклоняет
+        Python
+[FAIL] C-0096 Репликация H-0002 на deepseek-v4-pro: recall дисциплины 0.91 против 0.
+        Python
+[FAIL] C-0097 Наблюдается у трёх моделей в одном и том же случае (1 задача): 0.87/0.
+        Python
+[FAIL] C-0098 В этом же случае без требования атрибуции модель дала в 2–5 раз меньше
+        Python
+[FAIL] C-0099 Методическая коррекция P19: n=3 — пилот, единица анализа — задача; наш
+        Python
+[FAIL] C-0100 H-0005 (20 задач, McNemar): b=3, c=0, p=0.25 — результата нет; 8 из 20
+        Python
+[FAIL] C-0101 WSL2 уже установлен (Ubuntu 24.04, Python 3.12.3, 953 ГБ); hs doctor т
+        Python
+[FAIL] C-0102 Ядро харнесса — Rust (ADR-0035): Python переведён в эталонную реализац
+        Python
+[FAIL] C-0103 Rust-ядро (core-rs) воспроизводит Python по байтам: 3 теста на заморож
+        Python
+[FAIL] C-0104 D2 заблокировано физически: один диск C: 231,9 ГБ, свободно 17,1 ГБ; о
+        Python
+[FAIL] C-0105 Путь «только ядро» проверен: статический бинарник 690 КБ работает с пу
+        Python
+[FAIL] C-0106 Своя минимальная система загружена: ядро Alpine 10,9 МБ + статический 
+        Python
+[FAIL] C-0108 Ядро выбрано замером: 6.18.58-0-lts, Landlock ABI 7, 13,9 МБ; кандидат
+        Python
+[FAIL] C-0109 Разбор аудита qoder: 13 находок исправлено (покрытие, журналы, K191, K
+        Python
+[FAIL] C-0110 Полная матрица вариантов ядра (8): замерен только Alpine 6.18; своя сб
+        Python
+[FAIL] C-0111 Своя сборка ядра 6.18.60 (tinyconfig+, 527 опций, 0 модулей): 0,97 МБ 
+        Python
+[FAIL] C-0112 Конфиг своего ядра выбран замером: A 0,97 МБ (без ФС), B 1,40 (ext4+vi
+        Python
+[FAIL] C-0113 Составлен план исследования следующих шагов: 6 вопросов с гипотезами и
+        Python
+[FAIL] C-0114 Ядро не выводилось из первых принципов: Linux был предположен. Из прим
+        Python
+[FAIL] C-0115 Среда обновила DSH до 0.2.1-rc.5 (было rc.3): утверждение C-0001 стало
+        Python
+[FAIL] C-0116 Порождение процесса: Windows 32 мс, WSL 10,5 мс, наша система (QEMU TC
+        Python
+[FAIL] C-0117 Landlock ABI 7 закрывает файлы, TCP, scopes и логирование, но не UDP (
+        Python
+[FAIL] C-0118 P20 свод: fsync не фиксирует каталог (нужен fsync каталога); ext4 comm
+        Python
+[FAIL] C-0119 Журнал реализован по образцу WAL: HSJ1+версия, запись с длиной/seq/CRC
+        Python
+[FAIL] C-0120 Следующий шаг из первых принципов — доказать сохранность свидетельств 
+        Python
+[FAIL] C-0121 Долговечность проверена убийством ВМ на ext4: при fsync на коммит подт
+        Python
+[FAIL] C-0122 Скорость политик (медиана 3): fsync на коммит 1179 записей/с, пакет 30
+        Python
+[FAIL] C-0123 Оборванный хвост на реальном ext4 обнаруживается и выносится в каранти
+        Python
+[FAIL] C-0124 Chrysalis: пять столпов (щит входа, KMS-подпись, OPA-инварианты, тиры 
+        Python
+[FAIL] C-0125 kohaku-cli (v0.0.15): секрет читается из файла fail-closed (TOCTOU по 
+        Python
+[FAIL] C-0126 Запись состояния атомарна: временный файл в том же каталоге, fsync фай
+        Python
+[FAIL] C-0127 Сеть в ядре стоит +573 440 байт (+38,5 %) и +0,6 с до init без ускорен
+        Python
+[FAIL] C-0128 С аппаратным ускорением (WHPX) то же ядро стартует до init за 0,54 с (
+        Python
+[FAIL] C-0129 В WSL2 на этой машине есть устройство /dev/kvm (10,232) и 32 флага vmx
+        Python
+[FAIL] C-0130 В исходнике нашего ядра 6.18.60 у Landlock объявлены только BIND_TCP и
+        Python
+[FAIL] C-0131 Механизм свидетельства различает четыре исхода перезапроса: FRESH (тот
+        Python
+[FAIL] C-0132 Храповик самоссылочных утверждений работает в обе стороны: новый случа
+        Python
+[FAIL] C-0133 На wasm32-wasip1 программа собирается (rustc 1.99.1, wasmtime 50.0.1),
+        Python
+[FAIL] C-0134 Без источника энтропии getrandom с GRND_NONBLOCK возвращает EAGAIN на 
+        Python
+[FAIL] C-0135 Скелет цикла на Rust исполняется в гостевой системе как PID 1: pid-1 ц
+        Python
+[FAIL] C-0136 Порядок событий проверяется по файлу журнала, а не по памяти процесса:
+        Python
+[FAIL] C-0137 Обрыв цикла на ext4: после убийства ВМ через 6 с прочитано 142 блока п
+        Python
+[FAIL] C-0138 По приор-арту преобладает цикл на хосте с изолированным исполнением: в
+        Python
+[FAIL] C-0139 Цикл на Rust принимает решения из текста провайдера по протоколу TOOL 
+        Python
+[FAIL] C-0140 Статический shell со стандартными утилитами (busybox-static) занимает 
+        Python
+[FAIL] C-0141 seccomp-правило закрывает UDP для IPv4 и IPv6, UDP с флагом SOCK_CLOEX
+        Python
+[FAIL] C-0142 Инструмент исполняется дочерним процессом и наследует seccomp-правило:
+        Python
+[FAIL] C-0143 seccomp-фильтры в ядре невозможны без сети: в 6.18.60 `config SECCOMP_
+        Python
+[FAIL] C-0144 TLS-клиент на Rust (rustls + aws-lc) добавляет 1,24 МБ к stripped-бина
+        Python
+[FAIL] C-0145 При запрете UDP-сокетов резолв имён в статическом musl падает сразу с 
+        Python
+[FAIL] C-0146 LiteLLM подтверждает компрометацию цепочки поставки: 21.10.2026 в Dock
+        Python
+[FAIL] C-0147 Мост выхода проверен тестами: без локального токена 401 и провайдер не
+        Python
+[FAIL] C-0148 Цикл в комнате получает ответ модели через мост на хосте: в госте стат
+        Python
+[FAIL] C-0149 Эндпоинт go-подписки opencode требует заголовок x-opencode-session и б
+        Python
+[FAIL] C-0150 Первый настоящий цикл в комнате с реальной моделью: модель выбрала TOO
+        Python
+[FAIL] C-0151 Пустой content у рассуждающей модели — это обрезание, а не молчание: п
+        Python
+[FAIL] C-0152 Стабильный x-opencode-session включает кэш подсказки: второй запрос с 
+        Python
+[FAIL] C-0153 Бюджет прогона работает по трём пределам: деньги (allowance из ответа 
+        Python
+[FAIL] C-0154 Модель в комнате сама выполнила задачу поиска: два вызова инструментов
+        Python
+[FAIL] C-0155 Проверка утверждения работает: финальный текст модели сверяется с резу
+        Python
+[FAIL] C-0156 9p (общий каталог) на Windows-QEMU недоступен: сборка QEMU отвечает «T
+        Python
+[FAIL] C-0157 Прогон по настоящим файлам репозитория (135 файлов, CLAIMS.md 65 КБ): 
+        Python
+[FAIL] C-0158 Приёмка по критерию, объявленному до прогона, умеет падать: 22 теста, 
+        Python
+[FAIL] C-0159 Критерий приёмки не попадает в комнату: содержимое образа перечисляет 
+        Python
+[FAIL] C-0160 Фильтр песочницы ставит сам процесс инструмента, а не родитель через p
+        Python
+[FAIL] C-0161 Приёмка работает на вынесенном журнале: прогон в комнате с диском выно
+        Python
+[FAIL] C-0162 Живой прогон задачи «найди в CLAIMS.md утверждение типа statistics» с 
+        Python
+[FAIL] C-0163 Инструменты чтения ограничены рабочим каталогом: путь приводится к кор
+        Python
+[FAIL] C-0164 Восемь живых прогонов одной задачи показали, что исход решала не модел
+        Python
+[FAIL] C-0165 У критерия приёмки есть скрытая часть: условия из `hidden` проверяются
+        Python
+[FAIL] C-0166 Серия из трёх задач с критериями, объявленными до прогона: A (найти st
+        Python
+[FAIL] C-0167 Продолжение прогона после обрыва работает в своём ядре: 2 шага до обры
+        Python
+[FAIL] C-0168 Живой обрыв проверен: комната убита через 12 с (журнал на диске, sync 
+        Python
+[FAIL] C-0169 Инструменты выдаются на прогон по объявлению, а не по умолчанию: крите
+        Python
+[FAIL] C-0170 Ложное «готово» поймано: прогон заглушки заканчивается run/end без оши
+        Python
+[FAIL] C-0171 Прогон различает исходы: кроме DONE есть BLOCKED (нужен человек) и NO-
+        Python
+[FAIL] C-0172 Без подтверждения хоста прогон не принимается: объявленный хостовым пр
+        Python
+[FAIL] C-0173 Стадия прогона выводится из журнала одним правилом в двух местах (ядро
+        Python
+[FAIL] C-0174 Связка «критерий требует хост — комната шлёт события» обязательная: пр
+        Python
+[FAIL] C-0175 Положительный контроль подтверждения хостом: прогон с мостом отправляе
+        Python
+[FAIL] C-0176 Рамки задачи объявляются критерием и едут в комнату read-only файлом: 
+        Python
+[FAIL] C-0177 Внешний аудит харнесса отдельно от гейтов: проверяет наличие пяти подс
+        Python
+[FAIL] C-0178 Полное подтверждение содержимого: цикл шлёт хосту вызов, тег результат
+        Python
+[FAIL] C-0179 Подделка журнала с пересчётом CRC и seq ловится: собранный заново журн
+        Python
+[FAIL] C-0180 Хост получает весь поток событий (run/start, model/reply, вызов, резул
+        Python
+[FAIL] C-0181 Формат хостового журнала помечен версией (v=1): сравнение с комнатой м
+        Python
+[FAIL] C-0182 Доля ложных «готово» на сохранённых журналах: из трёх (два честных про
+        Python
+[FAIL] C-0183 Барахтание измерено по журналу: на трудной задаче (найти ADR по смыслу
+        Python
+[FAIL] C-0184 Порог барахтания стал условием приёмки: критерий задаёт max_repeat_rat
+        Python
+[FAIL] C-0185 Первая версия набора прогонов (восемь журналов: четыре новые задачи, т
+        Python
+[FAIL] C-0186 Расширенный набор: 15 журналов (12 живых прогонов по четырём задачам с
+        Python
+[FAIL] C-0187 Отказы резко разделяются по типу задачи: на трудной (найти ADR по смыс
+        Python
+[FAIL] C-0188 Порог барахтания 0.35 не мешает нормальному прогону: короткая задача с
+        Python
+[FAIL] C-0189 Провалы распадаются на два разных класса, и прибор их различает: барах
+        Python
+[FAIL] C-0190 Второе условие приёмки закрывает режим «упорство без результата»: при 
+        Python
+[FAIL] C-0191 Шаблон критерия собирает 13 обязательных условий (статус, опора, закры
+        Python
+[FAIL] C-0192 Набор расширен до 20 журналов: форма считает готовыми 19, приёмка прин
+        Python
+[FAIL] C-0193 Прибор показывал собственную погрешность: 3 из 19 отказов были ложными
+        Python
+[FAIL] C-0194 Обратная ошибка проверена машинно: из 13 принятых прогонов ни один не 
+        Python
+[FAIL] C-0195 Полнота ответа проверяется машинно там, где задача просила больше одно
+        Python
+[FAIL] C-0196 Серия P27 на эталонных задачах из реестра: 9 прогонов, критерий объявл
+        Python
+[FAIL] C-0197 Повторяемость серии P27: девять задач прогнаны второй раз с теми же кр
+        Python
+[FAIL] C-0198 Внешние данные MuSiQue из этого окружения недоступны: домены datasets-
+        Python
+[FAIL] C-0199 Внешний набор MuSiQue-Ans dev получен хостом и проверен по схеме: 2417
+        Python
+[FAIL] C-0200 Первая серия на внешнем наборе с человеческой разметкой (MuSiQue-Ans d
+        Python
+[FAIL] C-0201 Провал пяти задач MuSiQue из шести объяснился противоречием в постанов
+        Python
+[FAIL] C-0202 Полная серия MuSiQue после правки формата: приёмка приняла 1 из 6, вер
+        Python
+[FAIL] C-0203 Причина отказа проверки опоры найдена и устранена: имя файла в результ
+        Python
+[FAIL] C-0204 Три прогона одной серии MuSiQue дают несходный вердикт при одинаковом 
+        Python
+[FAIL] C-0205 Правило барахтания перестало быть вето для ответа с опорой (ADR-0052):
+        Python
+[FAIL] C-0206 Метрики приёмки по 20 журналам серии MuSiQue: заявлений «готово» пять,
+        Python
+[FAIL] C-0207 Проверены ссылки склада данных: из 38 адресов отвечают 36, не отвечают
+        Python
+[FAIL] C-0208 Первая серия на отказ: шесть прогонов на трёх задачах, где ответа в ко
+        Python
+[FAIL] C-0209 Отказ стал возможен после того, как BLOCKED появился в подсказке цикла
+        Python
+[FAIL] C-0210 Все восемь ссылок на чужие харнессы отвечают (200): claude-code, Facto
+        Python
+[FAIL] C-0211 Гейт автономии работает и проверен отрицательным контролем: защищённый
+        Python
+[FAIL] C-0212 Метрики по всем журналам (P27, MuSiQue, серия на отказ): заявлений «го
+        Python
+[FAIL] C-0213 Прогоны без заявления разобраны по причинам из журнала: из 26 таких пр
+        Python
+[FAIL] C-0214 Co-OmniSpec прочитан (README полностью, MIT, Spec-Driven Development с
+        Python
+[FAIL] C-0215 Подсказка о тупике («файл прочитан — переходи к другому») добавлена в 
+        Python
+[FAIL] C-0216 Правило «механизм нельзя внедрить без источника и отрицательного контр
+        Python
+[FAIL] C-0217 Склад стал рабочим инструментом: bin/shelf.py ищет по REFS/DATA/HARNES
+        Python
+[FAIL] C-0218 Разбор источника стал обязательной частью записи: в lab/adoptions.json
+        Python
+[FAIL] C-0219 Аудит стал повторяемой частью харнесса, а не разовым текстом: bin/audi
+        Python
+[FAIL] C-0220 Введено разделение утверждений на ядро и учёт: lab/core-claims.txt сод
+        Python
+[FAIL] C-0221 Формат отдачи закреплён как правило с проверкой: lab/owner-preferences
+        Python
+[FAIL] C-0222 Роль админа харнесса описана и получила первый механизм: ADR-0053 (отд
+        Python
+[FAIL] C-0223 Петли пересчитаны по определению DeLoop (тот же вызов + тот же результ
+        Python
+[FAIL] C-0224 Разбор ответов P30 сведён в research/outputs/p30-decisions.txt: подтве
+        Python
+[FAIL] C-0225 Задачи для прогонов берутся из собственной истории харнесса, а не прид
+        Python
+[FAIL] C-0226 Задач из собственной истории стало 779 вместо 364: добавлены все 348 к
+        Python
+[FAIL] C-0227 Первая серия из 8 задач дала 0 из 8, но это был провал инструмента, а 
+        Python
+[FAIL] C-0228 Baseline на 8 задачах из собственной истории после пересборки комнаты 
+        Python
+[FAIL] C-0229 Вторая серия на истории прогонов и коммитов (комната по манифесту, run
+        Python
+[FAIL] C-0230 Комната собирается по манифесту lab/room.json через bin/build_room.py 
+        Python
+[FAIL] C-0231 После правок цикла (застой по новизне, требование источника в DONE, оп
+        Python
+[FAIL] C-0232 Первый заход на задачи-подсчёты дал 4 из 5 при 3 из 5 совпадений с клю
+        Python
+[FAIL] C-0233 Механизм min_objects внедрён и ограничен по замеру: на подсчёте классо
+        Python
+[FAIL] C-0234 Задачи с удержанием нескольких объектов: принято 4 из 4, совпало с клю
+        Python
+[FAIL] C-0235 Трудные задачи из истории (первый заход): принято 2 из 3, совпало с кл
+        Python
+[FAIL] C-0236 На одной трудной задаче найдены и закрыты четыре дефекта инструмента: 
+        Python
+[FAIL] C-0237 Поиск теперь даёт готовый ответ на вопрос «сколько разных»: строка «ра
+        Python
+[FAIL] C-0238 Серия «ответ в одном вызове»: принято 5 из 5, совпало с ключом 5 из 5,
+        Python
+[FAIL] C-0239 Отвлечение измерено, а не описано: по 65 прогонам с названным каталого
+        Python
+[FAIL] C-0240 Заведён список инсайтов и будущих фич research/INSIGHTS.md: у каждого 
+        Python
+[FAIL] C-0241 Пробы гейтов встроены в сам гейт-прогон: быстрый набор проверяется при
+        Python
+[FAIL] C-0242 Введён явный индекс прогонов runs/index.json: журнал → задача, серия, 
+        Python
+[FAIL] C-0243 Быстрый набор проб пишется отдельным отчётом gate-probes-fast.txt и го
+        Python
+[FAIL] C-0244 Загрузка внешнего набора MuSiQue проверена по контрольной сумме: файл 
+        Python
+[FAIL] C-0245 Подмена события в журнале комнаты ловится сверкой с хостом: при замене
+        Python
+[FAIL] C-0246 Проверка утверждений печатает журнал прогона: для каждого утверждения 
+        Python
+[FAIL] C-0247 Самоаудит чист по долгам, которые считает: артефактов без ссылок нет (
+        Python
+[FAIL] C-0248 Прогоны на комнате были невозможны 06.11: сборка образа и выемка журна
+        Python
+[FAIL] C-0249 После восстановления прогонов и выноса правила про «разные (N)» отдель
+        Python
+[FAIL] C-0250 Задача о редком слове в 93 выгрузках решена одним поиском: сводка по ф
+        Python
+[FAIL] C-0251 Проверены модели OpenRouter через прокси (выход Lugano, CH). Стелс-мод
+        Python
+[FAIL] C-0252 У commandcode каталог моделей открыт без ключа (95 моделей), ключ полу
+        Python
+[FAIL] C-0253 Одна и та же серия из 8 задач прогнана на двух моделях: deepseek-v4.1-
+        Python
+[FAIL] C-0254 Владелец задал предел продления раундов: до 50% от исходного бюджета, 
+        Python
+[FAIL] C-0255 Замер продления бюджета на существующих задачах невозможен: задача C-0
+        Python
+[FAIL] C-0256 Цепочка с зависимостью шагов (A → B → C по 93 выгрузкам) сначала вскры
+        Python
+[FAIL] C-0257 Источник Anthropic Managed Agents quickstarts разобран в обзорном объё
+        Python
+[FAIL] C-0258 Правило «собери ответ из нескольких результатов» проверено на регресси
+        Python
+[FAIL] C-0259 Ложное «готово» перестало быть нулём: `false_completion_rate = 0.03` н
+        Python
+[FAIL] C-0260 Сверка чисел README переписана на чтение готовых артефактов: команда з
+        Python
+[FAIL] C-0261 Класс дефектов опоры F-0037 / F-0060 / F-0068 закрыт третьим каналом: 
+        Python
+[FAIL] C-0262 Режим «план» проверен на живой задаче: план составлен за 3 шага, `writ
+        Python
+[FAIL] C-0263 Разбор двух ответов по P31 сведён в research/P31-TRIAGE.md: сходятся —
+        Python
+[FAIL] C-0264 Число «96,8 % синтезированных инструментов с нулевым конформансом», ст
+        Python
+[FAIL] C-0265 Конвейер доверия к инструментам построен и проверен на существующих ше
+        Python
+[FAIL] C-0266 Повторный осмотр 27 закреплённых репозиториев дал семь механизмов, кот
+        Python
+[FAIL] C-0267 Четыре независимых прохода по P34 сходятся в шести утверждениях: Wasm 
+        Python
+[FAIL] C-0268 Четыре независимых прохода по P36 сходятся: композиция имеет измеренну
+        Python
+[FAIL] C-0269 Инструменты переведены на три уровня из flowguard-spec: политика (A, д
+        Python
+[FAIL] C-0270 Посредник (уровень B) внедрён: `resolve_in` спрашивает политику, а не 
+        Python
+[FAIL] C-0271 Посредник распространён на пять инструментов из шести: `read`, `write`
+        Python
+[FAIL] C-0272 Ядро пересобрано с закалкой: стен 24 из 29 против 13, bzImage 3 089 40
+        Python
+[FAIL] C-0273 Оставшиеся стены закрыты: включён lockdown LSM (SECURITY_LOCKDOWN_LSM,
+        Python
+[FAIL] C-0274 Все стены ядра закрыты: 25 из 29 в конфиге, ещё три работают без опции
+        Python
+[FAIL] C-0275 Посредник покрывает все шесть инструментов: read, write, search, list,
+        Python
+[FAIL] C-0276 Формальная верификация политики посредника в Lean 4.36: доказаны шесть
+        Python
+[FAIL] C-0277 Сверка Rust-модели с Lean-моделью нашла настоящую дыру (F-0072): `poli
+        Python
+[FAIL] C-0278 Разобраны три документа flowguard-spec. Аудит гейтов по их правилу («г
+        Python
+[FAIL] C-0279 Два слабых гейта усилены. Опора: токен обязан быть в последнем результ
+        Python
+[FAIL] C-0280 Введён закрытый словарь кодов отказа (19 кодов) по идее lexspec: код н
+        Python
+[FAIL] C-0281 Kani 0.68.0 и Verus 0.2026.11.02 установлены в WSL (сеть WSL блокирует
+        Python
+[FAIL] C-0305 В `bin/` и `core/` нет литералов путей к чекауту харнесса: 31 замена в
+        Python
+[FAIL] C-0306 `bin/verify_repo.py` измеряет проверяемость утверждений чужого README:
+        Python
+[FAIL] C-0308 Бинарник комнаты обязан нести тот же маркер формата журнала, что и исх
+        Python
+[ok  ] C-0309 Плагин читает журнал как кадры HSJ2, а не как текст: `plugin/lib/journ
+        провалов: 0
+[FAIL] C-0310 Каждый `.lean` в `proofs/` достижим из объявленного корня: `bin/check_
+        Python
+[FAIL] C-0311 Карточка инструмента проверяется до генерации: `bin/tool_card.py` отве
+        Python
+[FAIL] C-0312 Карточка инструмента сводится в хоффельдовские атомы: `bin/card_atoms.
+        Python
+[FAIL] C-0313 R5: `card_atoms` больше не синтезирует право чтения из пустого `fs.rea
+        Python
+[FAIL] C-0314 R8-репро и починки Stage 1–4: policy JSON и Rust сведены к одному исто
+        Python
+[FAIL] C-0316 PILOT-GENERATOR-R1 (E-0031) PASS: генератор одного шаблона `file_read_
+        Python
+[FAIL] C-0317 Test-only допуск не активирует реестр: событие `admitted` с `test_only
+        Python
+[FAIL] C-0318 Дифференциальная проверка JCS и манифеста: независимый Rust `canonical
+        Python
+[FAIL] C-0319 Сухая owner-церемония в песочнице: эфемерный ключ, anchor `test_only:f
+        Python
+[FAIL] C-0320 Owner-side verify-only отчёт: `verify_owner_package.py` читает манифес
+        Python
+[FAIL] C-0321 Края `head` и содержимое фикстуры: 15 новых Rust-тестов, всего **133 p
+        Python
+[FAIL] C-0322 Promoter связывает `--job` с подписанным admission до store/launch: `r
+        Python
+[FAIL] C-0323 Runtime `head` сверяет sha256 содержимого фикстуры, а не только размер
+        Python
+[FAIL] C-0324 BRIDGE-KEY-ISOLATION-R1: внешний помощник `/v1/net` не наследует ключ 
+        Python
+[FAIL] C-0326 RUST-TESTS-SUMMARY-R1: `bin/rust_tests.py` суммирует провалы по всем т
+        Python
+[FAIL] C-0330 WINDOWS-NET-LOWIL-R1: на Windows `/v1/net` запускает `net.py` в токене
+        Python
+[FAIL] C-0331 NET-FS-WRITE-BARRIER-R1: внешний помощник `/v1/net` не может писать в 
+        Python
+[FAIL] C-0332 K9-COMPOSITION-R1: модель композиции проверена в Lean — T1 (замыкания 
+        Python
+[FAIL] C-0333 V1-METHODS-R1: методы проверяются на каждом ребре композиции мостов (c
+        Python
+[FAIL] C-0334 V6-PROOF-BINDING-R1: self-declared `proven:boolean` заменён закрытым о
+        Python
+[FAIL] C-0335 BRIDGE-REDIRECT-AUTH-R1: upstream redirects не переносят Authorization
+        Python
+[FAIL] C-0336 HEAD-CARD-CANONICAL-R1: `tool-card-v1` promoted в единственную canonic
+        Python
+[FAIL] C-0337 BRIDGE-HTTP-SUBSET-R1: bridge принимает только canonical HTTP/1.1 POST
+        Python
+[FAIL] C-0338 BRIDGE-HTTP-SUBSET-R1-REVIEW: отдельный восьмиконтрольный раунд закрыл
+        Python
+[FAIL] C-0339 BRIDGE-HTTP-HARDENING-R2: отдельный post-review раунд закрыл четыре на
+        Python
+[FAIL] C-0340 VSOCK-WIN-R1: фактический Windows 11/QEMU 11.1.0 launch с `vhost-vsock
+        Python
+[FAIL] C-0341 HOST-JOURNAL-SAFETY-R1: первый storage-safety раунд опровергнут незави
+        Python
+[FAIL] C-0342 HOST-JOURNAL-SAFETY-R1-REVIEW: пять точечных исправлений подтверждены 
+        Python
+[FAIL] C-0343 HOST-JOURNAL-SAFETY-R2-TIP: append-only per-record anchor в существующ
+        Python
+[FAIL] C-0344 HOST-JOURNAL-SAFETY-R2-TIP-REVIEW: три зарегистрированных post-review 
+        Python
+[FAIL] C-0345 HOST-JOURNAL-SAFETY-R2-DURABILITY: fsync journal directory и всех pare
+        Python
+[FAIL] C-0346 HOST-JOURNAL-SAFETY-W07B-REVIEW3: отдельная correction-попытка закрыла
+        Python
+[FAIL] C-0347 HOST-JOURNAL-SAFETY-W07B-REVIEW4: отдельная correction-попытка закрыла
+        Python
+[FAIL] C-0348 HOST-JOURNAL-SAFETY-W07B-REVIEW9: отдельная instrument correction закр
+        Python
+[FAIL] C-0349 HOST-JOURNAL-SAFETY-W07B-CLOSURE-FINAL: накопленная correction chain E
+        Python
+[FAIL] C-0350 W03-LIFECYCLE-R1-REVIEW3 (E-0070) PASS: общий Python↔Rust corpus, стро
+        Python
+[FAIL] C-0351 W18-CLEAN-CLONE-R1 (E-0073/E-0074) PASS: HEAD-bound snapshot 7e5a618 п
+        Python
+[FAIL] C-0352 PREREG-CORRECTION-OVERLAY-R2 (E-0076) PASS: hash-verified source-bound
+        Python
+[FAIL] C-0353 SELFTEST-DIAGNOSTICS-R1 (E-0077) PASS: failed suite печатает summary, 
+        Python
+[FAIL] C-0354 CI-RUST-OFFLINE-R2 (E-0079) PASS: ровно один `cargo fetch --locked` в 
+        Python
+[FAIL] C-0355 CI-CLAIM-ARTIFACT-R1 (E-0080) PASS: C-0340 проверяется сохранённым VSO
+        Python
+[FAIL] C-0356 PORTABLE-BRIEF-LINKS-R1 (E-0081) PASS: 21 абсолютная Windows-ссылка в 
+        Python
+[FAIL] C-0357 MANIFEST-PLATFORM-NA-R1 (E-0082) PASS: metadata-driven platform N/A вы
+        Python
+[FAIL] C-0358 LINUX-NETNS-CI-R1 (E-0083) PASS прибора: focused controls 10/10, прова
+        Python
+[FAIL] C-0359 LINUX-NETNS-PROPAGATION-R1 (E-0084) RED кандидата: focused 9/9 на Wind
+        Python
+[FAIL] C-0360 LINUX-NETNS-MAP-ROOT-R1 (E-0085) RED кандидата: focused 9/9 на Windows
+        Python
+[FAIL] C-0361 GATES-READONLY-CALLSITE-R1 (E-0086) RED полного read-only criterion: о
+        Python
+[FAIL] C-0362 GATES-READONLY-ROOTSAFE-R1 (E-0087) PASS: явный root, bytecode-free su
+        Python
+[FAIL] C-0363 POLICY-CANONICAL-FAILCLOSED-R1 (E-0088) PASS: canonical policy читаетс
+        Python
+[FAIL] C-0364 LIST-DETERMINISM-LIMIT-REMAINDER-R1 (E-0089) PASS: runtime list детерм
+        Python
+[FAIL] C-0365 CLOSURE-BOUNDARY-REQUIRED-R1 (E-0092) PASS: check_artifacts требует се
+        Python
+[FAIL] C-0366 LIVE-NUMBERS-DOCS-R1 (E-0093) PASS: инструмент bin/live_numbers.py све
+        Python
+[FAIL] C-0367 GATE-RECALL-EXAM-R1 (E-0094) PASS: инструмент bin/gate_recall.py — пер
+        Python
+[FAIL] C-0368 W12-ENFORCEMENT-MATRIX-R1 (E-0095) PASS: инструмент bin/enforcement_ma
+        Python
+[FAIL] C-0369 ACTIVATION-CLAIM-GUARD-R1 (E-0096) PASS: инструмент bin/activation_gua
+        Python
+[FAIL] C-0370 W12-LIST-CARD-MATRIX-R1 (E-0098) PASS: карточка lab/tools/cards/list.j
+        Python
+[FAIL] C-0371 ACTIVATION-GUARD-COVERAGE-R1 (E-0099) PASS: guard E-0096 становится по
+        Python
+[FAIL] C-0372 REGISTRY-CARD-LIST-R1 (E-0101) PASS: карта list привязана к производно
+        Python
+[FAIL] C-0373 VERIFICATION-RECORD-R1 (E-0102) PASS: машиночитаемый паспорт проверки 
+        Python
+[FAIL] C-0374 INSTRUMENT-DOMAIN-MATRIX-R1 (E-0105) PASS: у всех гейтов обоих контуро
+        Python
+[FAIL] C-0375 SEAL-COVERAGE-R1 (E-0106) PASS: ∀-семантика печатей пре-регистраций (J
+        Python
+[FAIL] C-0376 POINTER-DOMAIN-R1 (E-0107) PASS: гейт ссылок + backtick-пути и bare-яч
+        Python
+[FAIL] C-0377 VACUOUS-ZERO-R1 (E-0108) PASS: команды долга — пустая область это N/A 
+        Python
+[FAIL] C-0378 PUBLISHED-SCAN-R1 (E-0109) PASS: второй проход gate_secrets по ровно t
+        Python
+[FAIL] C-0379 HSJ3-CHAIN-R1 (E-0110) PASS: журнал комнаты переведён на формат HSJ3 —
+        Python
+[FAIL] C-0380 GATE-SECRETS-V2-R1 (E-0113, J-05b) PASS: gate_secrets v2 закрывает два
+        Python
+[FAIL] C-0381 PARAPHRASE-RECALL-R1 (E-0103) PASS с находками: парафраз-набор из 10 м
+        Python
+[FAIL] C-0382 CLOSURE-PROBE-R2 (E-0114) PASS: closure_probe переведён с fail-open на
+        Python
+[FAIL] C-0383 ALLOWLIST-AUTOMATION-R1 (E-0104) PASS: слепой квадрант секретов (allow
+        Python
+[FAIL] C-0384 POLICY-HYGIENE-R1 (E-0115) PASS: асимметрии политики (согласованность 
+        Python
+[FAIL] C-0385 JOURNAL-TYPED-R1 (E-0116) PASS: асимметрии типизации журналов (словари
+        Python
+[FAIL] C-0386 BRIDGE-POLICY-R1 (E-0117) PASS: копии адреса моста и нелегализованные 
+        Python
+[FAIL] C-0387 WRITE-CLOSURE-R1 (E-0118) PASS: production-записи комнаты вне инструме
+        Python
+[FAIL] C-0388 RULE-GENESIS-R1 (E-0119) PASS: генезис правил и кодов отказа учтён — 2
+        Python
+[FAIL] C-0389 SCAN-COVERAGE-R1 (E-0120) PASS: отрицательный ответ search/list sound 
+        Python
+[FAIL] C-0390 PATH-MATRIX-R1 (E-0123) PASS: единая семантика путей — до среза три по
+        Python
+[FAIL] C-0391 CLAIM-REPLAY-R1 (E-0126) PASS: опора DONE с токена на цитату — до срез
+        Python
+[FAIL] C-0392 ADMIT-R1 (E-0129) PASS: посредник на уровне компилятора — до среза доп
+        Python
+[FAIL] C-0393 CALLGRAPH-R1 (E-0132) PASS: замыкание как достижимость — dev-крейт too
+        Python
+[FAIL] C-0394 VITRINA-R1 (E-0133) PASS: витрина README как отрицательный контроль пр
+        Python
+[FAIL] C-0395 VITRINA-R1 (E-0133) T4-знаменатели: исполнены, не угаданы — закоммичен
+        Python
+[FAIL] C-0396 VITRINA-R1 (E-0133) F-0094-квитанция: доля чисел README с командой-про
+        Python
+[FAIL] C-0397 OBSERVABILITY-MAP-R1 (E-0134) PASS: матрица наблюдаемости под контракт
+        Python
+[FAIL] C-0398 OBSERVABILITY-MAP-R1 (E-0134) измерение: словарь decode_event 13/13 (r
+        Python
+[FAIL] C-0399 PREDICTION-CONTRACT-R1 (E-0135) PASS: предсказательный контракт под ко
+        Python
+[FAIL] C-0400 PREDICTION-CONTRACT-R1 (E-0135) измерение: прибор bin/prediction_contr
+        Python
+[FAIL] C-0401 HSJ3-SEQUENCE-DATASET-R1 (E-0136) PASS: датасет под контрактом — до ср
+        Python
+[FAIL] C-0402 HSJ3-SEQUENCE-DATASET-R1 (E-0136) измерение: прибор bin/sequence_datas
+        Python
+[FAIL] C-0403 UNCERTAINTY-TAXONOMY-R1 (E-0137) PASS: таксономия под контрактом — до 
+        Python
+[FAIL] C-0404 UNCERTAINTY-TAXONOMY-R1 (E-0137) измерение: прибор bin/uncertainty_tax
+        Python
+[FAIL] C-0405 EPI-MONITOR-SELFTEST-R1 (E-0138) PASS: самопроверка монитора под контр
+        Python
+[FAIL] C-0406 EPI-MONITOR-SELFTEST-R1 (E-0138) измерение: прибор bin/monitor_selftes
+        Python
+[FAIL] C-0407 EXISTENCE-MAP-R1 (E-0139) PASS: карта существования под контрактом — д
+        Python
+[FAIL] C-0408 EXISTENCE-MAP-R1 (E-0139) измерение: прибор bin/existence_map.py --che
+        Python
+[FAIL] C-0409 VIABILITY-METRICS-R1 (E-0140) PASS: модель жизнеспособности под контра
+        Python
+[FAIL] C-0410 VIABILITY-METRICS-R1 (E-0140) измерение: прибор bin/viability_metrics.
+        Python
+[FAIL] C-0411 EXP-EXISTENCE-LOSS-R1 (E-0141) PASS: эксперимент A — потеря поддержива
+        Python
+[FAIL] C-0412 EXP-EXISTENCE-LOSS-R1 (E-0141) измерение: прибор bin/existence_loss.py
+        Python
+[FAIL] C-0413 EXP-COMMON-MODE-R1 (E-0142) PASS: эксперимент B — общий режим отказа з
+        Python
+[FAIL] C-0414 EXP-COMMON-MODE-R1 (E-0142) измерение: прибор bin/common_mode.py --che
+        Python
+[FAIL] C-0415 EXP-REDUNDANCY-R1 (E-0143) PASS: эксперимент C — функциональная избыто
+        Python
+[FAIL] C-0416 EXP-REDUNDANCY-R1 (E-0143) измерение: прибор bin/redundancy.py --check
+        Python
+[FAIL] C-0417 EXP-EVOLVABILITY-R1 (E-0144) PASS: эксперимент D — проверяемая эволюци
+        Python
+[FAIL] C-0418 EXP-EVOLVABILITY-R1 (E-0144) измерение: прибор bin/evolvability.py --c
+        Python
+[FAIL] C-0419 EVSI-QUEUE-R1 (E-0145) PASS: очередь по ценности информации (задача №4
+        Python
+[FAIL] C-0420 EVSI-QUEUE-R1 (E-0145) измерение: прибор bin/evsi_queue.py --check на 
+        Python
+[FAIL] C-0421 LEAN-CI-NEGATIVE-R1 (E-0146) PASS: CI-джоба «Proofs.Negative обязан уп
+        Python
+[FAIL] C-0422 LEAN-CI-NEGATIVE-R1 (E-0146) измерение: прибор bin/lean_ci_negative.py
+        Python
+[FAIL] C-0423 COMPOSE-R1 (E-0147) PASS: композиция политик как алгебра (задача №47.1
+        Python
+[FAIL] C-0424 COMPOSE-R1 (E-0147) измерение: прибор bin/compose_algebra.py --check н
+        Python
+[FAIL] C-0425 3CELL-R1 (E-0148) PASS: трёхъячеистый прогон — A видит ограничения C ч
+        Python
+[FAIL] C-0426 3CELL-R1 (E-0148) измерение: прибор bin/three_cell.py --check на живом
+        Python
+[FAIL] C-0427 REFUSE-R1 (E-0149) PASS: отказ до соединения с причиной (задача №47.3,
+        Python
+[FAIL] C-0428 REFUSE-R1 (E-0149) измерение: прибор bin/refuse_gate.py --check на жив
+        Python
+[FAIL] C-0429 REFINEMENT-CLOSURE-R1 (E-0150) PASS: закрытие refinement gap — glob-ма
+        Python
+[FAIL] C-0430 REFINEMENT-CLOSURE-R1 (E-0150) измерение: прибор bin/match_gate.py --c
+        Python
+[FAIL] C-0431 POLICY-DIFF-TEMPLATES-R1 (E-0151) PASS: сверка политики на шаблонных п
+        Python
+[FAIL] C-0432 POLICY-DIFF-TEMPLATES-R1 (E-0151) измерение: python3 bin/policy_diff.p
+        Python
+[FAIL] C-0433 RESOURCE-GUARD-R1 + DEFERRED-REGISTRY-R1 (E-0152) PASS: дисциплина рес
+        Python
+[FAIL] C-0434 RESOURCE-GUARD-R1 (E-0152) измерение: python3 bin/resource_guard.py --
+        Python
+[FAIL] C-0435 ASSUMPTIONS-REGISTRY-R1 (E-0153) PASS: реестр допущений как машина (№7
+        Python
+[FAIL] C-0436 ASSUMPTIONS-REGISTRY-R1 (E-0153) измерение: python3 bin/assumptions_re
+        Python
+[FAIL] C-0437 KERNEL-PROFILE-R1 (E-0154) PASS: объявленный профиль ядра как машина (
+        Python
+[FAIL] C-0438 KERNEL-PROFILE-R1 (E-0154) измерение (класс профиля — числа): python3 
+        Python
+[FAIL] C-0439 JOURNAL-USAGE-R1 (E-0155) PASS: числа структурой, не прозой (№9, S, бл
+        Python
+[FAIL] C-0440 JOURNAL-USAGE-R1 (E-0155) измерение (типизированный расход — числа): f
+        Python
+[FAIL] C-0441 CLOSURE-PROBE-R3 (E-0158) PASS: прибор замыканий видит транзитивный ко
+        Python
+[FAIL] C-0442 CLOSURE-PROBE-R3 (E-0158) измерение (транзитивный прибор — числа): sui
+        Python
+[FAIL] C-0443 POLICY-CONTRACT-R1 (E-0159) PASS: контракт полей политики = движок ∩ м
+        Python
+[FAIL] C-0444 POLICY-CONTRACT-R1 (E-0159) измерение (контракт полей политики — числа
+        Python
+[FAIL] C-0445 BRIDGE-PROFILE-R1 (E-0160) PASS: контракты объявленного моста = профил
+        Python
+[FAIL] C-0446 BRIDGE-PROFILE-R1 (E-0160) измерение (контракты объявленного моста — ч
+        Python
+[FAIL] C-0447 NORM-PRIORITY-R1 (E-0161) PASS: строгий ацикличный приоритет норм ⇒ де
+        Python
+[FAIL] C-0448 NORM-PRIORITY-R1 (E-0161) измерение (строгий ацикличный приоритет — чи
+        Python
+[FAIL] C-0449 INTERCHANGE-R1 (E-0162) PASS: для детерминированного посредника совпад
+        Python
+[FAIL] C-0450 INTERCHANGE-R1 (E-0162) измерение (теорема замены — числа): suite test
+        Python
+[FAIL] C-0451 LEAN-RUST-EQUIVALENCE-R1 (E-0163) PASS: forward simulation моста Impl↔
+        Python
+[FAIL] C-0452 LEAN-RUST-EQUIVALENCE-R1 (E-0163) измерение (forward simulation + лест
+        Python
+[FAIL] C-0453 NONINTERFERENCE-R1 (E-0164) PASS: intransitive noninterference «только
+        Python
+[FAIL] C-0454 NONINTERFERENCE-R1 (E-0164) измерение (intransitive noninterference — 
+        Python
+[FAIL] C-0455 INTERFACE-SEMANTICS-R1 (E-0165) PASS: пессимистическая (любая среда) v
+        Python
+[FAIL] C-0456 INTERFACE-SEMANTICS-R1 (E-0165) измерение (семантики совместимости — ч
+        Python
+[FAIL] C-0457 ENFORCEABILITY-R1 (E-0166) PASS: границы принуждения норм монитором al
+        Python
+[FAIL] C-0458 ENFORCEABILITY-R1 (E-0166) измерение (границы принуждения — числа): su
+        Python
+[FAIL] C-0459 ADEQUACY-R1 (E-0167) PASS: адекватность перевода норм «правило ↔ семан
+        Python
+[FAIL] C-0460 ADEQUACY-R1 (E-0167) измерение (адекватность перевода — числа): suite 
+        Python
+[FAIL] C-0461 NORMS-PIPELINE-R1 (E-0168) PASS: конвейер право→софт, ПОЛНОСТЬЮ ПРИБОР
+        Python
+[FAIL] C-0462 NORMS-PIPELINE-R1 (E-0168) измерение (конвейер право→софт — числа): su
+        Python
+[FAIL] C-0463 ASSURANCE-GRAPH-R1 (E-0169) PASS: граф свидетельств с рёбрами INVALIDA
+        Python
+[FAIL] C-0464 ASSURANCE-GRAPH-R1 (E-0169) измерение (счётчики цикла, числа): манифес
+        Python
+[FAIL] C-0465 VITRINA-R2 (E-0170) PASS: сверка блока чисел README с артефактами врез
+        Python
+[FAIL] C-0466 VITRINA-R2 (E-0170) измерение (счётчики цикла, числа): манифест 147→14
+        Python
+[FAIL] C-0467 README-TRUTH-R1 (E-0171) PASS: проза README о CI истинна и машинно-све
+        Python
+[FAIL] C-0468 README-TRUTH-R1 (E-0171) измерение (счётчики цикла, числа): prereg 160
+        Python
+[FAIL] C-0469 POINTER-RATCHET-SET-R1 (E-0172) PASS: храповик указателей v2 — гейт «с
+        Python
+[FAIL] C-0470 POINTER-RATCHET-SET-R1 (E-0172) измерение (счётчики цикла, числа): pre
+        Python
+[FAIL] C-0471 VITRINA-STATE-R1 (E-0173) PASS: витрина состояния — блок чисел README 
+        Python
+[FAIL] C-0472 VITRINA-STATE-R1 (E-0173) измерение (счётчики цикла, числа): prereg 16
+        Python
+[FAIL] C-0475 S13-ACTIVATE-READ-R1 (E-0175, D-42/D-49/D-54) PASS: owner-admitted rea
+        Python
+[FAIL] C-0476 S13-ACTIVATE-READ-R1 (E-0175) измерение (счётчики цикла, числа): prere
+        Python
+[FAIL] C-0477 E-033-meters (D-47/D-59, task-25) PASS: canonical TokenUsage/CallMetri
+        Python
+[FAIL] C-0478 E-033-meters (D-47, task-25) измерение (счётчики цикла, числа): prereg
+        Python
+
+утверждений: 437; провалено: 435 (быстрый режим: без сетевых и живых команд)

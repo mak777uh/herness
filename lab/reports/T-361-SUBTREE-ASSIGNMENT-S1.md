@@ -2,7 +2,7 @@
 
 **Статус:** реализованный минимальный S1-срез; `ui_impact=yes`; board T-361 оставлен `claimed` для lead review/live. Назначение только записывается в `assignments.json` и читается главным агентом/UI; **исполнители, LLM, claim/lease, taskqueue-состояния и новые права не включались**. T-347/D-136/QF-hold не обходились. QF-hold T-317/T-318 и D-63 не менялись.
 
-Основание/контракт: [SUBTREE-ASSIGNMENT-S1.md](C:/111/herness/docs/SUBTREE-ASSIGNMENT-S1.md) (дополняет [SUBTREE-ASSIGNMENT-R0.md](C:/111/herness/docs/SUBTREE-ASSIGNMENT-R0.md), AUTO-POOL-R1/T-351).
+Основание/контракт: [SUBTREE-ASSIGNMENT-S1.md](../../docs/SUBTREE-ASSIGNMENT-S1.md) (дополняет [SUBTREE-ASSIGNMENT-R0.md](../../docs/SUBTREE-ASSIGNMENT-R0.md), AUTO-POOL-R1/T-351).
 
 ## Что сделано
 
