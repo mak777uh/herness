@@ -1,0 +1,7 @@
+{
+  "task": "T-363 durable chat ingress capture before LLM (Agent Environment R0 Phase 1; D-145; H-010/I-01)",
+  "verdict": "PASS tested minimal vertical slice in herness-ui-rs 8115f0f; ui_impact=no; no new powers/network/LLM/agents; active prod/root untouched",
+  "implemented": "GtdStore.capture_raw raw-only committed/unclassified with source_message_id/canonical sha256/at/source/pending_reply, deterministic raw id, idempotent retry + conflict; send_selected captures before draft clear/readiness gates/enqueue, capture failure keeps draft/no LLM; RunJob/worker/room carry raw ids; outcome linked to raw",
+  "tests": "UI focused T-363 lib 4/4 + bin 2/2 + cargo check --bins; GTD module 16/16; full UI lib 199/200 bin 18/20 with 3 unrelated epaint texture-delta failures",
+  "limitations": "UI send_selected/GtdStore ingress only; raw-only no interpretation/atoms/scheduler/semantic classes; receipt IDs propagated into job/room/row/done/env but not LLM prompt; outcome link last-wins mutable; no multi-process GTD lock/CAS; full UI suite not green; UI commit local-only"
+}

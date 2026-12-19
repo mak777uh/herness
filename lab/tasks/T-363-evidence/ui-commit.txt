@@ -1,0 +1,2 @@
+ui_commit 8115f0f
+ui_repo C:/111/herness-ui-rs

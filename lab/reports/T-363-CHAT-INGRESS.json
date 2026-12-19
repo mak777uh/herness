@@ -1,0 +1,17 @@
+{
+ "task":"T-363 durable chat ingress capture before LLM (Agent Environment R0 Phase 1 / D-145 / H-010 / I-01)",
+ "status":"PASS tested minimal vertical slice; ui_impact=no; no new powers/network/LLM/agents; active prod/root untouched",
+ "ui_commit":"8115f0f",
+ "implemented":{
+  "gtd":"herness-ui-rs src/gtd.rs: GtdStore.capture_raw/capture_chat_raw + CaptureReceipt; raw-only committed/unclassified, deterministic raw id, source_message_id, content_sha256 canonical, received_at/at, source, pending_reply; duplicate same ID+text, Conflict same ID+different text; link_raw_outcome; legacy normalization; atomic unique temp+sync+rename",
+  "app":"send_selected captures synchronously before draft clear, before running/room-ready refusal gates, before enqueue/LLM; capture failure keeps draft/no job; pending_chat_capture stable id for same-text retry; RunJob/Finished carry ids; finished links outcome to raw (success verdict or error UNKNOWN)",
+  "worker_room":"RunJob/WorkerEvent::Finished source_message_id/raw_id; run_task_ex_with_capture (old wrapper compatible); row.extra raw_id/source_message_id + done JSON + HS_RAW_MESSAGE_ID/HS_SOURCE_MESSAGE_ID env",
+  "docs":"docs/CHAT-INGRESS-R1.md"
+ },
+ "tests":{
+  "focused":"lab/tasks/T-363-evidence/ui-t363-tests.log: lib T-363 4/4, bin T-363 2/2, cargo check --bins ok; GTD module 16/16 earlier",
+  "full":"lab/tasks/T-363-evidence/ui-cargo-tests.log: lib 199/200, bin 18/20; 3 focus/a11y epaint Dropped TexturesDelta failures unrelated to T-363 paths, not claimed green"
+ },
+ "limitations":["UI Rust send_selected/GtdStore only, not DSH Web/external bridge; auto/board/goal jobs not owner raw captures","raw-only: no interpretation/atoms/deterministic atom ids/split_version/scheduler/context/knowledge; no new LLM classifier or fallback note","receipt identity propagated into job/room/row/done/env but not inserted into LLM prompt; env not consumed by accept-run yet","outcome link is last-wins mutable metadata, not append-only history; no multi-process GTD lock/CAS (T-364)","full UI suite 3 epaint failures; no live CUA/prod/deploy claim; unrelated runtime files untouched"],
+ "evidence":["lab/reports/T-363-CHAT-INGRESS.md","lab/reports/T-363-CHAT-INGRESS.json","lab/tasks/T-363-evidence/ui-t363-tests.log","lab/tasks/T-363-evidence/ui-cargo-tests.log"]
+}

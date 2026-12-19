@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T05:32:42Z",
+"updated_at": "2026-12-19T05:39:34Z",
 "tasks": [
 {
 "id": "T-201",
@@ -2493,18 +2493,59 @@
 "kind": "build",
 "goal": "P0 after T-362. Durable raw capture in actual host/chat ingress before first LLM request. Stable message ID/idempotency; raw-only pending interpretation; conflict same ID/different text; pass receipt into model turn; validate structured atoms separately; invalid/missing keeps raw pending/failed; no silent loss; reuse gtd.json/GtdStore; no second inbox; no new LLM classifier; integration test through real ingress; T-357/T-340 compatibility. INBOX audit: captured|unclassified ingress; intent class (question/task/note/decision/preference/correction) not forced task|note at capture; deterministic atom ids raw+index+split_version; raw copy hash equals canonical; pending_reply obligation; fallback=unclassified, never note.",
 "acceptance": "AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.",
-"status": "claimed",
+"status": "done",
 "owner": "herness-dev",
 "impact": 5,
 "cost": "L",
 "tie": 992,
 "created_at": "2026-12-19T01:12:34Z",
 "claimed_at": "2026-12-19T05:20:37Z",
-"finished_at": null,
+"finished_at": "2026-12-19T05:39:34Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "herness-ui-rs commit 8115f0f: focused T-363 lib 4/4 + bin 2/2; GTD 16/16; raw capture idempotency/retry/conflict/outcome + UI order tests",
+"rc": 0
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-363-CHAT-INGRESS.md",
+"sha256": "102353ea49591f530b8864e0634b3f4079bc586e8cb9b0e6ee515bc23dff7ee9"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-363-CHAT-INGRESS.json",
+"sha256": "cfbbd6468732cc1283974838b7c7d3616eb199170be45a0915fdd925922b3b30"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-363-evidence/summary.json",
+"sha256": "546db3fc350aa5a5709ef91e1384720baa5818ad7d7667e313c433e79ad6c777"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-363-evidence/T-363-CHAT-INGRESS.md",
+"sha256": "102353ea49591f530b8864e0634b3f4079bc586e8cb9b0e6ee515bc23dff7ee9"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-363-evidence/ui-t363-tests.log",
+"sha256": "f922e45bfce4ffca82d12b9df581699898ecf243d47f5cdb919f074ddcf6c676"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-363-evidence/ui-cargo-tests.log",
+"sha256": "e77be3ba2c4ac85ffd7ab26534179d546f7f2c72698cb42768c170afcfc2d359"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-363-evidence/ui-commit.txt",
+"sha256": "35c2ce8f1951f2bba73e930df4e06fd4f2c51f3a875c613e2dedd8f8fe0bbc8e"
+}
+],
+"limitations": "Minimal slice in herness-ui-rs commit 8115f0f: durable raw-only GtdStore.capture_raw before LLM with deterministic raw id, source_message_id, canonical content_sha256, at/received_at, source, capture_state=committed, interpretation_state=unclassified, pending_reply; duplicate same ID+text no rewrite, conflict same ID+different text; UI send_selected captures synchronously before draft clear, running/room-readiness gates, enqueue/LLM; capture failure keeps draft and no job; pending id reused on retry; RunJob/worker/room carry raw identity into row/done/env and app links raw outcome (success verdict or error UNKNOWN). Raw-only: no interpretation/atoms/deterministic atom IDs/split_version/scheduler/semantic classification/fallback note/no second inbox; receipt not inserted into LLM prompt text and env vars not consumed by accept-run; outcome link last-wins mutable metadata not append-only history; no multi-process GTD lock/CAS (T-364). Full UI lib 199/200 and bin 18/20 with 3 focus/a11y epaint texture-delta failures unrelated to T-363 paths; no full green/CI claim. Active prod/root untouched; UI commit local-only; unrelated runtime files untouched. No new tools/network/keys/LLM/agents/powers.",
 "reason": null,
 "question": null,
 "controls": null,
