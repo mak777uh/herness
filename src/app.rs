@@ -7842,6 +7842,26 @@ fn parse_hhmm_local(token: &str) -> Result<(u32, u32), String> {
 
 fn chat_path_unused() {}
 
+/// Pure decision: should the first real frame request a window maximize?
+/// Screenshot mode and an explicit HERNESS_UI_WINDOWED=1 opt-out must never be
+/// overridden (automatic snapshots rely on the requested size; windowed is an
+/// explicit user/environment choice). Pure for unit testing.
+fn should_request_startup_maximize(screenshot_mode: bool, windowed_opt_out: bool) -> bool {
+    !screenshot_mode && !windowed_opt_out
+}
+
+#[cfg(test)]
+mod startup_maximize_tests {
+    use super::should_request_startup_maximize;
+    #[test]
+    fn maximized_unless_screenshot_or_windowed() {
+        assert!(should_request_startup_maximize(false, false));
+        assert!(!should_request_startup_maximize(true, false));
+        assert!(!should_request_startup_maximize(false, true));
+        assert!(!should_request_startup_maximize(true, true));
+    }
+}
+
 impl eframe::App for HerenessApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         if self.startup_maximize_pending {
