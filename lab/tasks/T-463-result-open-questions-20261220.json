@@ -1,0 +1,25 @@
+{
+  "verdict": "PARTIAL",
+  "slice": "intake/triage of AUDIT-NETWORK-SEARCH-OPEN-QUESTIONS-20261220",
+  "agent_impact": "no",
+  "agent_note": "не влияет: docs/triage only, no code/runtime changed",
+  "reason": "Owner pasted external audit (2026-12-20) on 20+5 network-search open questions with first-principles synthesis: EONP-like organ model, 4 conservation laws (L1-L4), 18 mechanisms M1-M18 (capability ratchet, quarantine/taint/declassification, quote-addressable evidence atoms/epistemic ledger, bitemporal freshness, intent privacy funnel, vertical-first routing/provider genome, VoI budgeting, rho_search, planted exam/honesty tags, library/diary, secretless oracle, render ladder, treaty crawling, egress airgap, trust ledger, tools-as-laws, regulated commons, three-contour pyramid), per-question recommendation/science/OSS/commercial/V1-V3/prototype+NC+gate sections A01-A20/B21-B25, proposed prereg/NC/gates, prioritized roadmap. Preserved to docs/external-audits/ (106940B) and triaged docs/audit-triages/...-TRIAGE.md; cross-links to T-466 canonical R0, T-464/T-465, T-467, Orca audit tasks.",
+  "limitations": "Audit claims not independently verified (external sources [meta]/[know] possibly stale); source list in saved copy condensed; no new proposed prototype/gates created in this intake; conflict note: external task IDs T-450..T-474 are not our board IDs; all V3 are hypotheses. No code changes, no live network.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "docs/external-audits/AUDIT-NETWORK-SEARCH-OPEN-QUESTIONS-20261220.md",
+      "sha256": "1edbe32b0841acf9b789b2fab6fc4c08960f10a69bd709ded6920d0ebca8eb8c"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/audit-triages/AUDIT-NETWORK-SEARCH-OPEN-QUESTIONS-20261220-TRIAGE.md",
+      "sha256": "9a1ee53ecab5d2826a5ddf27de6a26cc2a64acbb9a87e357d662b9a8ec906d85"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-463-evidence/open-questions-20261220-intake.txt",
+      "sha256": "520ef0913fc93014d4b1f51bfeb984f80b982a6474a6f105baee306bde862bc9"
+    }
+  ]
+}

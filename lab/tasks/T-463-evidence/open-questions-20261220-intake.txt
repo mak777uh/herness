@@ -1,0 +1,1 @@
+External audit intake (network open questions 2026-12-20): saved in docs\external-audits\AUDIT-NETWORK-SEARCH-OPEN-QUESTIONS-20261220.md sha256=1edbe32b0841acf9b789b2fab6fc4c08960f10a69bd709ded6920d0ebca8eb8c; triage docs\audit-triages\AUDIT-NETWORK-SEARCH-OPEN-QUESTIONS-20261220-TRIAGE.md sha256=9a1ee53ecab5d2826a5ddf27de6a26cc2a64acbb9a87e357d662b9a8ec906d85
