@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T06:00:04Z",
+"updated_at": "2026-12-19T06:02:08Z",
 "tasks": [
 {
 "id": "T-201",
@@ -2586,13 +2586,13 @@
 "kind": "build",
 "goal": "P0 after capture: host/runtime state owner_turn_pending, assistant_response_pending, interactive/hold/yielding/background/recovery, current_slice_id; background LLM forbidden until host-confirmed no pending owner turn; bounded slices; owner message yields at safe boundary; unknown→interactive hold; not timer alone; permitted dispatch/probe then bounded inbox triage then listening; no new workers/external sends; no extra LLM. INBOX audit: pending_reply is priority; idle lease + epoch; new message increments epoch and revokes idle lease; safe preemption/checkpoint; separate fair bounded streams dispatch vs Inbox; no starvation; host state not timer; no new workers/external sends. INBOX-R2: supersedes mode enum with ONE total selector next(state) over attention lease (holder/since/ttl_s/last_heartbeat/generation); pending_reply priority; new owner message increments epoch/revokes active lease at safe boundary; shadow mode first writes intended_action but executes nothing; bounded one quantum; no mode flags; no new powers. System audit H-015: scheduler state explicit incl owner_turn/owner_waiting_for_answer/background_allowed/background_slice_running/interrupted/handoff_required/stopped_for_owner_decision; shadow first; timer not proof.",
 "acceptance": "AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "herness-dev",
 "impact": 5,
 "cost": "L",
 "tie": 990,
 "created_at": "2026-12-19T01:12:34Z",
-"claimed_at": null,
+"claimed_at": "2026-12-19T06:02:08Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
