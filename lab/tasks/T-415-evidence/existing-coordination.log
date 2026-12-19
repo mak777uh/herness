@@ -1,0 +1,7 @@
+[ok] empty/new+idempotent
+[ok] changed
+[ok] ignore README/dotfiles
+[ok] invalid names/ext
+[ok] size/utf8
+[ok] no-write
+coordination: 6/6 ok

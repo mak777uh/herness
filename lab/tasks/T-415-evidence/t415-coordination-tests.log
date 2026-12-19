@@ -1,0 +1,18 @@
+[ok] normal sync: new + revision + deterministic event_id
+[ok] second sync idempotent: no new/changed, no duplicate event
+[ok] corrupt state -> CONFLICT + quarantine copy, original not empty/overwritten
+[ok] corrupt state remains CONFLICT on retry (no empty re-seen)
+[ok] invalid schema -> CONFLICT
+[ok] held lock -> LOCKED, no state/report write, foreign lock preserved
+[ok] lock released after sync; retry succeeds
+[ok] events failure: no state/seen/report commit (no lost wakeup)
+[ok] retry after events failure still reports new + one event
+[ok] after recovery, seen committed; retry no duplicate event/no new
+[ok] report failure: state not updated, event already durable
+[ok] retry after report failure re-reports new, same event id no duplicate
+[ok] CAS detects external state change during sync (CONFLICT)
+[ok] untrusted Markdown subject is escaped in report
+[ok] events filenames/paths remain valid JSON after sync
+[ok] read-only sync returns new without writing state/report
+
+T-415 coordination: 16/16 ok; провалов: 0

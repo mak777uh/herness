@@ -1,0 +1,8 @@
+{
+  "task": "T-415 Coordination state fail-closed/CAS/idempotent events/lost-wakeup + task_loop multi-file fault matrix",
+  "verdict": "PASS tested coordination hardening slice + task_loop fault-injection matrix; ui_impact=no; no new powers; active prod/root untouched",
+  "coordination": "core/coordination.py: corrupt state CONFLICT + unique quarantine copy original intact; O_EXCL own-token lock -> LOCKED; CAS expected state bytes before replace; events->report->state commit order, seen/revision only after durable events+report; injected events failure retry new; report failure state unchanged retry re-reports; deterministic idempotent event IDs dedupe/conflict; Markdown escaping; read-only preserved",
+  "task_loop_matrix": "tests/t415_task_loop_faults.py: attempt append failure, question save failure, board save after question (partial question on disk/board claimed), board save after finish (disk claimed/no verdict), history receipt save failure (unread remains); 6/6 asserts fail-closed no false final/lock released; no cross-file transaction/operation IDs/recovery implemented",
+  "tests": "tests/t415_coordination_cases.py 16/16 ok; tests/coordination_cases.py 6/6 ok; tests/t415_task_loop_faults.py 6/6 ok; py_compile ok",
+  "limitations": "task_loop multi-file writes remain non-transactional, partial windows exposed (question on disk while board claimed; no operation IDs/recovery) matrix is evidence not atomic fix; coordination lock no stale-owner heartbeat/recovery, quarantine operator-resolved, legacy event rows without event_id conflict; no migration; no new powers; ui_impact=no; active prod/root untouched"
+}
