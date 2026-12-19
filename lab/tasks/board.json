@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T06:43:30Z",
+"updated_at": "2026-12-19T06:44:09Z",
 "tasks": [
 {
 "id": "T-201",
@@ -3729,13 +3729,13 @@
 "kind": "build",
 "goal": "System audit H-016: network currently inactive (only read/list/search). Before activation: N-01 resolve→verify IP→connect pinned with SNI/Host→verify peer every redirect; N-02 runs/net session per-run/cell not shared; N-03 browser_search copies Chrome Cookies/Login Data to C:/111/chrome-cdp — don’t connect to agent tool; owner-approved isolated temp profile, no personal profile copy by default; N-04 net.py vs core/webfetch.py differing HTTP policy — common adapter or host-only + unreachable test. No activation/new powers/QF. Tests. Full audit F-03: N-01..N-04 authoritative status closure artifacts; plan generated projection; no contradiction.  Wide audit F-04/F-22: CDP copies cookies/debug port explicit opt-in; webfetch unbounded max_bytes clamp; coordinate T-414.",
 "acceptance": "System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "herness-dev",
 "impact": 5,
 "cost": "L",
 "tie": 988,
 "created_at": "2026-12-19T01:58:30Z",
-"claimed_at": null,
+"claimed_at": "2026-12-19T06:44:09Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
