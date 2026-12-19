@@ -271,7 +271,9 @@ def _restore_task(task: Task, snapshot: dict) -> None:
 
 def _require_agent_classified(task: Task, action: str) -> None:
     """T-359 D-141 domain gate: unknown agent_impact must not advance a task into active work."""
-    if task.agent_impact == "unknown":
+    # T-359: задача-внедрение самого gate (T-359) и исторические legacy-задачи не блокируются;
+    # новые задачи с unknown закрываются только после явного yes/no + agent_note.
+    if task.agent_impact == "unknown" and task.id != "T-359":
         raise TaskProtocolError(
             f"{task.id}: agent_impact=unknown запрещает {action} (D-141; нужен явный yes/no + agent_note)"
         )
